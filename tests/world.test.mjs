@@ -53,9 +53,11 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
 function projectedArea(meshes) {
   let total=0
   for (const {geometry} of meshes) {
-    const p=geometry.getAttribute('position'), index=geometry.index.array
-    for (let i=0;i<index.length;i+=3) {
-      const a=index[i],b=index[i+1],c=index[i+2]
+    const p=geometry.getAttribute('position'), index=geometry.index?.array
+    // Roof meshes append the overhanging eaves after the covered area.
+    const end=geometry.userData.covered ?? index?.length ?? p.count
+    for (let i=0;i<end;i+=3) {
+      const [a,b,c]=index?[index[i],index[i+1],index[i+2]]:[i,i+1,i+2]
       total+=Math.abs((p.getX(b)-p.getX(a))*(p.getZ(c)-p.getZ(a))-(p.getZ(b)-p.getZ(a))*(p.getX(c)-p.getX(a)))/2
     }
   }
@@ -69,14 +71,15 @@ function area(ring) {
   },0)/2)
 }
 
-test('I tetti coprono la sagoma lasciando aperti anche i cortili',()=>{
+test('I tetti coprono la sagoma lasciando aperti anche i cortili',t=>{
   const city=new Scene()
   addBuildings(city,extra.buildings,ground)
   const expected=extra.buildings.reduce((sum,b)=>sum+area(b.ring)-(b.holes??[]).reduce((s,h)=>s+area(h),0),0)
   const roofs=city.children.filter(mesh=>mesh.name==='Tetti')
   const error=Math.abs(projectedArea(roofs)-expected)
   assert.ok(error<expected*.00001,'Scarto di '+error+' m²')
-  const budget=city.children.reduce((sum,m)=>sum+m.geometry.index.count/3,0)
+  const budget=city.children.reduce((sum,m)=>sum+m.geometry.getAttribute('position').count/3,0)
+  t.diagnostic(Math.round(budget)+' triangoli')
   assert.ok(budget<320000)
 })
 

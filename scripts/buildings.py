@@ -4,13 +4,15 @@
 # ///
 
 import json
+import zlib
 from pathlib import Path
 
 import duckdb
 import numpy as np
 from pyproj import Transformer
 from shapely import wkb
-from shapely.geometry import box, LineString
+from shapely import STRtree
+from shapely.geometry import LineString, Point, box
 from shapely.ops import split
 from shapely import transform as transform_geom
 
@@ -45,33 +47,84 @@ def rings(geom, *, simplify=0.0, integer=False):
     return output
 
 
-def terraces(poly, count, terrain, refine=True):
-    if count <= 1:
+def modern(poly):
+    """The regular blocks north of the Busento, outside the old town."""
+    x, y = poly.centroid.coords[0]
+    x, z = x - ORIGIN_E, ORIGIN_N - y
+    return x < 30 and z < -344 + (30 - x) * 0.566
+
+
+def wide_enough(poly):
+    return poly.area > 55 and 4 * poly.area / poly.length > 7
+
+
+def houses(poly, rng, target):
+    """Cut a block across its longer side until every part has the size of a house."""
+    box_ = poly.minimum_rotated_rectangle
+    corners = np.array(box_.exterior.coords)
+    sides = np.diff(corners[:3], axis=0)
+    lengths = np.linalg.norm(sides, axis=1)
+    longest = lengths.argmax()
+    limit = rng.uniform(*target)
+    if not poly.interiors and poly.area < limit and lengths[longest] < 2.2 * limit ** 0.5:
         return [poly]
-    center = np.array(poly.centroid.coords[0])
-    coords = np.array(poly.exterior.coords[:-1])
-    cols, rows = np.rint((coords - [ORIGIN_E, ORIGIN_N]) / [5, -5] + 150).astype(int).T
-    if not refine and np.ptp(terrain[rows, cols]) < 145:
-        return [poly]
-    slope = np.linalg.lstsq(coords - coords.mean(axis=0), terrain[rows, cols], rcond=None)[0]
-    if np.linalg.norm(slope) < 1e-6:
-        return [poly]
-    slope /= np.linalg.norm(slope)
-    normal = np.array([-slope[1], slope[0]])
-    s = (coords - center) @ slope
-    parts = [poly]
-    for level in np.linspace(s.min(), s.max(), count + 1)[1:-1]:
-        for offset in (0, 1, -1, 2, -2, 3, -3, 5, -5):
-            point = center + (level + offset) * slope
+    along = sides[longest] / lengths[longest]
+    across = np.array([-along[1], along[0]])
+    middle = np.array(box_.centroid.coords[0])
+    trials = [rng.uniform(-0.13, 0.13), 0, 0.07, -0.07, 0.14, -0.14, 0.21, -0.21, 0.28, -0.28, 0.35, -0.35]
+    for direction, normal, length in ((along, across, lengths[longest]), (across, along, lengths[1 - longest])):
+        for shift in trials:
+            point = middle + shift * length * direction
             line = LineString([point - 500 * normal, point + 500 * normal])
-            pieces = [piece for p in parts for piece in split(p, line).geoms]
-            if len(pieces) > len(parts) and min(p.area for p in pieces) > 12:
-                parts = pieces
-                break
-    if refine:
-        parts = [piece for p in parts for piece in terraces(p, 2, terrain, refine=False)]
+            pieces = [g for g in split(poly, line).geoms if g.geom_type == "Polygon"]
+            if len(pieces) > 1 and all(map(wide_enough, pieces)):
+                return [h for piece in pieces for h in houses(piece, rng, target)]
+    return [poly]
+
+
+def shared_walls(parts):
+    """For each ring, the sides that touch another building."""
+    tree = STRtree(parts)
+    result = []
+    for i, poly in enumerate(parts):
+        ring = np.array(poly.exterior.coords)
+        flags = []
+        for k, (a, b) in enumerate(zip(ring, ring[1:])):
+            edge = b - a
+            length = np.linalg.norm(edge)
+            if length < 0.05:
+                continue
+            outward = np.array([edge[1], -edge[0]]) / length * (1 if poly.exterior.is_ccw else -1)
+            probes = [Point(a + edge * t + outward * 0.3) for t in (0.2, 0.5, 0.8)]
+            touching = sum(any(j != i for j in tree.query(p, predicate="within")) for p in probes)
+            if touching >= 2:
+                flags.append(k)
+        result.append(flags)
+    return result
+
+
+def subdivide(ident, poly, h, edit, terrain):
+    """House-sized parts with their height above the ground. `y` keeps one eave line on large single buildings."""
+    rng = np.random.default_rng(zlib.crc32(ident.encode()))
+    new = modern(poly)
+    single = edit.get("single", False)
+    target = (280, 480) if single else (330, 640) if new else (130, 340)
+    parts = sorted(houses(poly, rng, target), key=lambda p: tuple(p.centroid.coords[0]))
     assert abs(poly.area - sum(p.area for p in parts)) < 0.01
-    return sorted(parts, key=lambda p: tuple(p.centroid.coords[0]))
+    corners = np.array(poly.exterior.coords[:-1])
+    cols, rows = np.rint((corners - [ORIGIN_E, ORIGIN_N]) / [5, -5] + 150).astype(int).T
+    level = float(terrain[rows.clip(0, 300), cols.clip(0, 300)].mean()) / 10
+    for part in parts:
+        item = {}
+        height = h
+        if single:
+            item["y"] = round(level, 1)
+        elif len(parts) > 1:
+            storeys = rng.choice([-1, -1, 0, 0, 0, 1])
+            height = max(5.5, h * (0.94 if new else 0.8) + 3.1 * storeys + rng.uniform(-0.9, 0.9))
+        if new:
+            item["modern"] = True
+        yield part, height, item
 
 
 def main():
@@ -85,7 +138,7 @@ def main():
            FROM read_parquet(?) WHERE city_id = ? ORDER BY id""",
         [str(PARQUET), CITY_ID],
     ).fetchall()
-    selected, context = [], []
+    selected, shapes, context = [], [], []
     for ident, height, floors, height_source, blob in rows:
         geom = transform_geom(
             wkb.loads(bytes(blob)),
@@ -103,24 +156,24 @@ def main():
         if edit.get("exclude"):
             continue
         parts = [
-            pair for _, poly in rings(geom)
-            for block in terraces(poly, edit.get("steps", 1), terrain)
-            for pair in rings(block)
+            part for _, poly in rings(geom)
+            for part in subdivide(str(ident), poly, h, edit, terrain)
         ] if geom.intersects(WINDOW) else []
-        for part_ix, (ring, poly) in enumerate(parts):
-            if poly.area >= 0.02:
-                part_id = str(ident) if len(parts) == 1 else f"{ident}:{part_ix + 1}"
-                item = {"id": part_id, "ring": ring, "h": round(h, 1), "source": source}
-                holes = [
-                    local_points(list(interior.coords)[:-1])
-                    for interior in poly.interiors
-                ]
-                if holes:
-                    item["holes"] = holes
-                selected.append(item)
+        for part_ix, (poly, height, extra) in enumerate(parts):
+            part_id = str(ident) if len(parts) == 1 else f"{ident}:{part_ix + 1}"
+            item = {"id": part_id, "ring": local_points(list(poly.exterior.coords)[:-1]),
+                    "h": round(height, 1), "source": source, **extra}
+            holes = [local_points(list(interior.coords)[:-1]) for interior in poly.interiors]
+            if holes:
+                item["holes"] = holes
+            selected.append(item)
+            shapes.append(poly)
         if not geom.intersects(WINDOW):
             for ring, _ in rings(geom, simplify=1.0, integer=True):
                 context.append([ring, int(round(h))])
+    for item, party in zip(selected, shared_walls(shapes)):
+        if party:
+            item["party"] = party
     BUILDINGS_OUT.parent.mkdir(parents=True, exist_ok=True)
     CONTEXT_OUT.parent.mkdir(parents=True, exist_ok=True)
     BUILDINGS_OUT.write_text(json.dumps(selected, separators=(",", ":")) + "\n")

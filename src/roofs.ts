@@ -1,0 +1,80 @@
+import { ShapeUtils, Vector2 } from 'three'
+import type { Point } from './geo.ts'
+
+// Height above the eaves is a·x + b·z + c. A roof is the lowest of its planes.
+export type Plane = [number,number,number]
+export type RoofKind = 'gable'|'hip'|'mono'|'flat'
+
+const at=([a,b,c]:Plane,[x,z]:Point)=>a*x+b*z+c
+export const lift=(planes:Plane[],p:Point)=>Math.min(...planes.map(plane=>at(plane,p)))
+
+type Frame = { u:Point, v:Point, u0:number, u1:number, v0:number, v1:number }
+const dot=(a:Point,b:Point)=>a[0]*b[0]+a[1]*b[1]
+
+function smallestFrame(ring:Point[]) {
+  let best:Frame|undefined, area=Infinity
+  ring.forEach((a,i)=>{
+    const b=ring[(i+1)%ring.length], length=Math.hypot(b[0]-a[0],b[1]-a[1])
+    if (length<.8) return
+    const u:Point=[(b[0]-a[0])/length,(b[1]-a[1])/length], v:Point=[-u[1],u[0]]
+    const us=ring.map(p=>dot(p,u)), vs=ring.map(p=>dot(p,v))
+    const frame={u,v,u0:Math.min(...us),u1:Math.max(...us),v0:Math.min(...vs),v1:Math.max(...vs)}
+    const size=(frame.u1-frame.u0)*(frame.v1-frame.v0)
+    if (size<area-.01) { area=size; best=frame }
+  })
+  return best!
+}
+
+export function roofPlanes(ring:Point[],kind:RoofKind,slope:number,rand:()=>number):{planes:Plane[],rise:number} {
+  if (kind==='flat') return {planes:[[0,0,0]],rise:0}
+  let {u,v,u0,u1,v0,v1}=smallestFrame(ring)
+  if ((v1-v0)>(u1-u0)*(rand()<.5?1:1.25)) [u,v,u0,u1,v0,v1]=[v,u,v0,v1,u0,u1]
+  const width=v1-v0, up=(axis:Point,start:number,t:number):Plane=>[axis[0]*t,axis[1]*t,-start*t]
+  const down=(axis:Point,end:number,t:number):Plane=>[-axis[0]*t,-axis[1]*t,end*t]
+  if (kind==='mono') {
+    const t=Math.min(slope*.8,2.6/width)
+    return {planes:[rand()<.5?up(v,v0,t):down(v,v1,t)],rise:t*width}
+  }
+  const t=Math.min(slope,3.6/(width/2)), planes=[up(v,v0,t),down(v,v1,t)]
+  if (kind==='hip') planes.push(up(u,u0,t*1.15),down(u,u1,t*1.15))
+  return {planes,rise:t*width/2}
+}
+
+function clip(poly:Point[],inside:(p:Point)=>number) {
+  const result:Point[]=[]
+  poly.forEach((a,i)=>{
+    const b=poly[(i+1)%poly.length], da=inside(a), db=inside(b)
+    if (da>=0) result.push(a)
+    if (da*db<0) {
+      const t=da/(da-db)
+      result.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])
+    }
+  })
+  return result
+}
+
+// Triangles in plan, each lying on a single plane.
+export function roofTriangles(ring:Point[],holes:Point[][],planes:Plane[]):{plane:Plane,triangle:Point[]}[] {
+  const contour=ring.map(p=>new Vector2(...p)), inner=holes.map(h=>h.map(p=>new Vector2(...p)))
+  const points=[...contour,...inner.flat()].map(p=>[p.x,p.y] as Point)
+  return ShapeUtils.triangulateShape(contour,inner).flatMap(t=>planes.flatMap(plane=>{
+    let part=t.map(i=>points[i])
+    for (const other of planes) if (other!==plane && part.length) part=clip(part,p=>at(other,p)-at(plane,p))
+    return Array.from({length:Math.max(0,part.length-2)},(_,i)=>({plane,triangle:[part[0],part[i+1],part[i+2]]}))
+  }))
+}
+
+// Positions along a side, from 0 to 1, where the roof changes plane.
+export function roofBreaks(a:Point,b:Point,planes:Plane[]) {
+  const cuts=[0,1]
+  planes.forEach((p,i)=>planes.slice(i+1).forEach(q=>{
+    const da=at(p,a)-at(q,a), db=at(p,b)-at(q,b)
+    if (da*db>=0) return
+    const t=da/(da-db), point:Point=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+    if (at(p,point)<lift(planes,point)+.001) cuts.push(t)
+  }))
+  return cuts.sort((x,y)=>x-y)
+}
+
+export const planeAt=(planes:Plane[],p:Point)=>planes.reduce((best,plane)=>at(plane,p)<at(best,p)?plane:best)
+export { at as planeHeight }

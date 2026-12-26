@@ -3,6 +3,50 @@ import { random } from './geo.ts'
 
 const maps=new Map<string,THREE.CanvasTexture>()
 
+// Cells of the plaster atlas with a full-height window, where balconies belong.
+export const frenchWindow=(col:number,row:number)=>(col*5+row*3)%8<3
+
+const spots=`
+  varying vec3 vSpot;
+  float speck(vec2 p) {
+    vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+    a+=dot(a,a.yzx+33.33);
+    return fract((a.x+a.y)*a.z);
+  }
+  float patches(vec2 p) {
+    vec2 i=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(speck(i),speck(i+vec2(1.,0.)),f.x),mix(speck(i+vec2(0.,1.)),speck(i+1.),f.x),f.y);
+  }
+`
+const ageing={
+  tiles:`
+    float worn=patches(vSpot.xz*.21)*.6+patches(vSpot.xz*.83)*.4;
+    diffuseColor.rgb*=mix(.86,1.2,worn);
+    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.33))*vec3(1.12,1.02,.84),.45*smoothstep(.5,.85,patches(vSpot.xz*.37+40.)));
+    #ifdef USE_MAP
+      vec2 grid=vMapUv*vec2(20.,12.);
+      float near=1.-smoothstep(.3,1.1,max(fwidth(grid.x),fwidth(grid.y)));
+      float tone=speck(floor(grid))-.5;
+      diffuseColor.rgb*=1.+near*tone*vec3(.36,.46,.52)+near*vec3(.0,-.01,-.02);
+    #endif`,
+  plaster:`
+    float along=vSpot.x*.8+vSpot.z*.62;
+    float worn=patches(vec2(along*.85,vSpot.y*.2))*.5+patches(vec2(along*.24,vSpot.y*.31)+17.)*.5;
+    diffuseColor.rgb*=mix(vec3(.84,.82,.79),vec3(1.16,1.15,1.13),worn);`,
+}
+
+// Stains and faded areas in world space, so repeated textures do not look tiled.
+export function weather<T extends THREE.Material>(material:T,kind:keyof typeof ageing) {
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;')
+    shader.fragmentShader=spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
+  }
+  material.customProgramCacheKey=()=>'weather-'+kind
+  return material
+}
+
 export function surface(style:'roof'|'stone'|'plaster'|'modern') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
@@ -28,19 +72,23 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern') {
       }
     }
   } else if (style==='roof') {
+    const w=512/20, h=512/12
+    rect('#a08d7f',0,0,512,512)
     for(let row=0;row<12;row++) for(let col=0;col<20;col++) {
-      const x=col*25.6, y=row*512/12
-      const tile=g.createLinearGradient(x,0,x+25.6,0)
-      tile.addColorStop(0,'#b99987')
-      tile.addColorStop(.4,'#e1cec1')
-      tile.addColorStop(.6,'#fff9e9')
-      tile.addColorStop(.94,'#d7c1af')
-      tile.addColorStop(1,'#a89284')
+      const x=col*w, y=row*h+rand()*2.4
+      const [r,k,b]=[[240,214,192],[252,236,216],[228,198,176],[222,206,190],[230,188,164],[246,224,202]][Math.floor(rand()*6)]
+      const l=.9+rand()*.18, shade=(m:number)=>'rgb('+[r,k,b].map(v=>Math.round(v*l*m)).join(',')+')'
+      const tile=g.createLinearGradient(x,0,x+w,0)
+      tile.addColorStop(0,shade(.72))
+      tile.addColorStop(.22,shade(.92))
+      tile.addColorStop(.5,shade(1.06))
+      tile.addColorStop(.76,shade(.95))
+      tile.addColorStop(1,shade(.68))
       g.fillStyle=tile
-      g.fillRect(x,y,26,43)
-      rect('rgba(84,46,22,'+rand()*.16+')',x,y,26,43)
-      rect('#fff5c872',x+3,y+1,19,1.5)
-      rect('#7842257a',x+2,y+41,23,2)
+      g.fillRect(x,y,w+.5,h+1)
+      rect('rgba(255,246,226,.38)',x+w*.3,y+1,w*.42,1.6)
+      rect('rgba(84,60,46,.42)',x+1,y+h-3,w-1.5,2.6)
+      if (rand()<.12) rect('rgba(96,92,74,.35)',x+2,y+rand()*h*.6,w*.7,h*.3)
     }
   } else {
     const modern=style==='modern'
@@ -49,16 +97,29 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern') {
       g.save()
       g.translate(col*size,row*size)
       g.scale(size/128,size/128)
-      const w=modern?58:42, x=64-w/2
-      const blind=rand()<.22, top=modern?28:27+row%2*4, h=modern?63:68
-      const tint=['#4a624f','#486860','#746252','#56544a','#576c59'][Math.floor(rand()*5)]
-      if (row%3===0) {
+      const french=!modern && frenchWindow(col,row)
+      const w=modern?58:38+rand()*6, x=64-w/2
+      const blind=rand()<(modern?.22:.3), top=modern?28:30, h=modern?63:french?86:58+rand()*6
+      const tint=(modern?['#4a624f','#486860','#746252','#56544a','#576c59']:['#5d5f4c','#6b5644','#7a6652','#5a5148','#6f6a58','#4f5b50'])[Math.floor(rand()*(modern?5:6))]
+      if (!modern) {
+        for (let i=0;i<3;i++) {
+          const stain=g.createLinearGradient(0,20,0,128)
+          stain.addColorStop(0,'rgba(92,80,64,'+(.05+rand()*.12)+')')
+          stain.addColorStop(1,'rgba(92,80,64,0)')
+          g.fillStyle=stain
+          g.fillRect(rand()*116,top+h*rand(),4+rand()*16,128)
+        }
+        if (row%4===1) {
+          rect('#8a7d6c55',0,5,128,3)
+          rect('#ffffff66',0,0,128,5)
+        }
+        if ((col*3+row*5)%13===0) {g.restore();continue}
+      } else if (row%3===0) {
         rect('#a79a9170',0,6,128,4)
         rect('#ffffff',0,0,128,5)
       }
-      if (!modern && rand()<.06) {g.restore();continue}
       rect('#7b695b6b',x-4,top-5,w+10,h+12)
-      rect('#fffcf2',x-5,top-6,w+10,h+10)
+      rect(modern?'#fffcf2':rand()<.6?'#efe8da':'#cfc4b2',x-5,top-6,w+10,h+10)
       rect('#322e2b',x,top,w,h)
       rect(blind?tint:rand()<.5?'#646e75':'#43515b',x+3,top+5,w-6,h-8)
       rect('#2b292a71',x,top,w,6)
@@ -67,7 +128,7 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern') {
         rect('#c1bbad',x+2,top+24,w-4,2)
         rect('#d5e0e62e',x+5,top+6,w/2-9,15)
       }
-      if (!modern && !blind && rand()<.83) for (const a of [x-20,x+w+3]) {
+      if (!modern && !blind && rand()<.4) for (const a of [x-20,x+w+3]) {
         rect('#53443b66',a+2,top+3,17,h)
         rect(tint,a,top,17,h)
         for(let i=3;i<h-1;i+=5) rect('#282c2d80',a+2,top+i,13,1.3)
