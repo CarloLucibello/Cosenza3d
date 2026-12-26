@@ -1,0 +1,47 @@
+# Chiesa e convento di San Francesco d'Assisi
+
+Modulo `san-francesco-assisi`: chiesa a tre navate con facciata neoclassica, braccio a padiglione, abside con cupola a gradoni di coppi, campanile e convento intorno al chiostro. Ingresso `src/places/san-francesco-assisi.place.ts`, modello in `src/places/san-francesco-assisi/model.ts`.
+
+## Fonti
+
+- OSM relazione 19271527 (membri scaricati da Overpass con `out geom`, ODbL): contorno esterno e cortile. Sagome EUBUCCO: posizioni in pianta. Terreno di gioco: quote.
+- Per i volumi mi sono basato solo sulle foto: non ho letto voci o schede sulla chiesa.
+- Foto da Wikimedia Commons, usate solo come riferimento (copie in `.cache`, non nel repository):
+
+| File | Autore | Licenza |
+| --- | --- | --- |
+| [veduta da corso Vittorio Emanuele II, 02 San Francesco](https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_02_san_francesco.jpg), [03](https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_03.jpg) | Sailko | CC BY-SA 4.0 |
+| [Tetto San Francesco d'Assisi](https://commons.wikimedia.org/wiki/File:Tetto_San_Francesco_d%27Assisi_-_panoramio.jpg) | Salvatore Migliari | CC BY 3.0 |
+| [Chiesa di San Francesco d'Assisi (Cosenza) 01](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_d%27Assisi_(Cosenza)_01.jpg) | Superchilum | CC BY-SA 4.0 |
+| [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg) | Pianopera | CC BY-SA 4.0 |
+
+## Misure
+
+Non ho trovato misure documentate. Tutto è **stimato** dalle foto, con un errore di 2–3 m.
+
+- Sulle sagome: facciata larga 18,3 m, chiesa lunga 35 m, braccio nord-est di circa 13 × 15 m, campanile di 7,3 × 6,3 m.
+- Dalla foto della facciata, con il portale alto circa 4,5 m come scala: fregio a 7 m, spalle laterali a 8,3 m, gronda del corpo centrale a 13,2 m, apice del timpano a 16 m sopra il piano della facciata. Navata con gronda a 14,4 m e colmo a 18,4 m, navate laterali con gronda a 7,4 m.
+- Abside con raggio di 7,3 m, otto gradoni alti 0,95 m, lanterna con apertura ad arco e cappello a coppi. Campanile con cella a 19,5 m e cuspide a 27,4 m sopra il suo terreno. Il braccio nord-est ha un tetto a padiglione.
+- Convento: gronda del lato nord-est a circa 11 m sul terreno del centro dell'ala (più alta verso il fiume), striscia accanto alla navata a 9,4 m sopra il piano della facciata, altre ali 5,5–8 m sopra il loro punto più alto. File di finestre ogni 3,4 m, la più alta ad arco sul fronte nord-est come nella foto dal fiume.
+- Colori: facciata crema con fascia ocra, convento grigio-crema, coppi come le case ordinarie.
+
+## Sagome
+
+`replace`: `73eb9917fa60403b-0` (sei parti), `-2` e `-3`. La `-2` (799 m²) è la chiesa, la `-3` (46 m²) è il campanile, la `-0:3` contiene l'abside e l'ala sud-ovest, la `-0:5` l'ala nord e nord-est, la `-0:6` la striscia accanto alla navata, la `-0:2` e la `-0:1` l'ala lunga verso ovest.
+
+La `-0` esce dalla relazione OSM per circa 700 m² (30 % dei 2322 m²), verso ovest e nord-ovest: le parti `:1` e `:2` sono un'ala lunga 60 m lungo la strada, che ho modellato come parte del convento senza una foto che la mostri. La `73eb9917fa60403b-1` (217 m², a (−80, −85)) è fuori dalla relazione e non è sostituita.
+
+Collisioni: 13 ingombri (navata, navate laterali, braccio, abside a 16 lati, campanile e le ali del convento), ciascuno con la propria quota.
+
+## Limiti
+
+- Quote del convento convenzionali: il terreno scende di circa 20 m verso il fiume e la sagoma non dice come l'edificio lo segue. La facciata nord-est ha più file di finestre sotto quella ad arco; nelle foto dal fiume sono nascoste da altre case.
+- Finestre, nicchie e portale semplificati, senza statue; l'interno del chiostro è solo un cortile con pareti lisce.
+- Navate laterali, braccio e campanile sono letti da foto oblique: gli errori di quota possono arrivare a 2–3 m.
+- Il campanile ha una cuspide a piramide semplice; nelle foto sembra più massiccio.
+- Nessun albero. L'ala lunga verso ovest non è verificata.
+- Provato con `npm run check:world` (7 prove superate, margine minimo del volo guidato 7,56 m a 39,6 s, 22,4 m fra 46 e 60 s; il punto più vicino del percorso ai due moduli dista circa 112 m dal centro) e `npm run check:flight` (desktop e touch emulato superati, Chromium su Linux). Nessuna prova su telefono.
+
+## Anteprime
+
+In `san-francesco-assisi/`: `da-sudovest.jpg` (come la foto 02 da corso Vittorio Emanuele II), `obliqua.jpg` (da nord-est, verso il fiume), `facciata.jpg` (da sud-est).
