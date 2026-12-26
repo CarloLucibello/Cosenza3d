@@ -52,6 +52,7 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
+  const reticle=el('reticle')
   const view=el<HTMLCanvasElement>('map')
   let labels=true, guided=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
   let noLandingUntil=0
@@ -298,6 +299,11 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
       lastMap=lastUpdate=-Infinity
     }
     const p=flight.pose
+    if (!walking) {
+      const horizonY=(1+Math.tan(p.pitch*rad)*camera.projectionMatrix.elements[5])*50
+      reticle.hidden=horizonY<=0 || horizonY>=100
+      if (!reticle.hidden) reticle.style.top=horizonY+'%'
+    }
     if (labels) {
       const shown:[number,number,number][]=[]
       for (const {button,target,lift,distance,width,river} of marks) {
