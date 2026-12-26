@@ -235,7 +235,7 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
   pending.length=0
   for (const [x,z,v] of trees) {
     const kind=Math.floor(v/1000)
-    if (Math.abs(x+92)<7 && Math.abs(z-295)<11) continue
+    if (Math.abs(x+88)<12 && Math.abs(z-284)<26) continue // approach to the castle gate
     if (mobile && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
     all.push(plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1))
   }

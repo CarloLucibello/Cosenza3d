@@ -213,7 +213,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 @media (min-width:560px) and (orientation:landscape) {
   #panel.atlas{max-width:min(750px,94vw);max-height:96dvh}
   .atlas #content{display:grid;grid-template-columns:1fr minmax(238px,.96fr);gap:0 18px;align-items:center}
-  #atlas{grid-row:span 7;max-height:64dvh;margin:0}
+  #atlas{grid-row:span 8;max-height:64dvh;margin:0}
   .atlas .link{min-height:40px;height:auto;font-size:clamp(12px,1.9vw,15px)}
 }
 @media (max-height:480px) and (orientation:landscape) {

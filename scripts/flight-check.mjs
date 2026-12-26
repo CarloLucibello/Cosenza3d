@@ -46,7 +46,7 @@ async function controls(page) {
   await page.locator('#content button').nth(1).click()
   assert.ok((await pose(page)).z>-50)
   await page.click('#home')
-  for (const [label,x,z] of [['San Domenico',-135,-280],['San Francesco di Paola',76,-264],['Teatro Rendano',295,313]]) {
+  for (const [label,x,z] of [['San Domenico',-135,-280],['San Francesco di Paola',76,-264],['Palazzo Arnone',226,-80],['Teatro Rendano',295,313]]) {
     await page.keyboard.press('m')
     await page.locator('#content button').filter({hasText:label}).click()
     const p=await pose(page)
@@ -70,7 +70,7 @@ async function controls(page) {
   await page.keyboard.press('a')
   await page.click('#home')
   assert.deepEqual(await pose(page),start)
-  console.log('Desktop OK · pilotaggio, etichette, mappa, tre luoghi, pausa e pannello prestazioni')
+  console.log('Desktop OK · pilotaggio, etichette, mappa, quattro luoghi, pausa e pannello prestazioni')
 }
 
 async function mobile() {
