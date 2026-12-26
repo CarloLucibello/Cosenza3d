@@ -41,12 +41,12 @@ function quad(batch: Batch, points: [[number, number, number], [number, number, 
 }
 
 const walls = [
-  '#d8c6a9', '#cbb89c', '#dfc9ad', '#bda88e', '#e3d3bb', '#c7bfad',
-  '#d2ba9f', '#c3ada0', '#d2b5a8', '#d9c7bc', '#b7b4ad', '#e5dfd1',
-  '#c9a981', '#d7bd91', '#ba9873', '#d8c7af', '#ded4c3', '#b99b80',
+  '#ebe6dc', '#e2dbcd', '#f0ece4', '#d9d3c7', '#efe6d2', '#d6d5d0',
+  '#e6cfae', '#e3c39a', '#dfb9a0', '#eadcc6', '#cfcac0', '#f3efe8',
+  '#d9c2a0', '#ead6a8', '#cf9f82', '#e4ddd0', '#dedbd4', '#c9b7a2',
 ].map(c => new THREE.Color(c));
-const concrete = ['#89877f', '#97948b', '#a6a195', '#b2ab9e', '#817f79', '#aaa99f', '#c0b9ab'].map(c => new THREE.Color(c));
-const terracotta = ['#a8583c', '#b96343', '#95513b', '#c1734d'].map(c => new THREE.Color(c));
+const concrete = ['#b9b7b1', '#c9c7c1', '#d8d6d0', '#c4bcae', '#aaa9a5', '#dcdad6', '#cfc6b8'].map(c => new THREE.Color(c));
+const terracotta = ['#b8755a', '#c08469', '#a96c55', '#c79378', '#b98a73'].map(c => new THREE.Color(c));
 
 function addContextBuilding(batch: Batch, ring: Point[], height: number, ground: (x: number, z: number) => number, rand: () => number) {
   const bases = ring.map(([x, z]) => ground(x, z));
@@ -55,7 +55,7 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
   const h = Math.max(4, Math.min(38, height));
   const roofY = bases.reduce((sum, y) => sum + y, 0) / bases.length + h;
   const wallColor = walls[Math.floor(rand() * walls.length)].clone().multiplyScalar(0.94 + rand() * 0.12);
-  const roofPalette = rand() < 0.16 ? terracotta : concrete;
+  const roofPalette = rand() < (height < 14 ? 0.62 : 0.3) ? terracotta : concrete;
   const roofColor = roofPalette[Math.floor(rand() * roofPalette.length)].clone().multiplyScalar(0.94 + rand() * 0.12);
 
   const bottom=Math.min(...bases)-1.4
