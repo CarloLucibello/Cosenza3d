@@ -8,12 +8,12 @@
 import json
 import re
 import zlib
-from multiprocessing import Pool
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
 from scipy.ndimage import map_coordinates
-from shapely import STRtree, get_coordinates
+from shapely import STRtree, contains_xy, get_coordinates
 from shapely.geometry import LineString, Point, box
 from shapely.ops import split, unary_union
 
@@ -28,6 +28,7 @@ CONTEXT_OUT = ROOT / "public/data/context.json"
 OVERRIDES = ROOT / "scripts/building_overrides.json"
 GRID = (-990, -1740, 349, 499)  # west, north, columns and rows of terrain.bin
 RASTER = (-850, -1600, 580, 580)  # LiDAR heights around the houses, in local coordinates
+SURROUNDINGS = (-3500, -3800, 2900, 2600)
 STEP = 0.5
 
 # The old town and the Corso Mazzini district, the parts of `center` in src/areas.ts.
@@ -132,13 +133,13 @@ def estimated(ident, poly, h, edit, terrain):
 class Heights:
     """Surface and height above the ground at any point, by bilinear interpolation."""
 
-    def __init__(self):
-        self.surface = lidar.grid("last", RASTER, STEP)
-        ground = bare_ground(RASTER)
-        self.ground = np.nan_to_num(ground)
+    def __init__(self, bounds):
+        self.corner = bounds[:2]
+        self.surface = lidar.grid("last", bounds, STEP)
+        self.ground = bare_ground(bounds)
 
     def __call__(self, x, z):
-        x, z = np.asarray(x) - RASTER[0], np.asarray(z) - RASTER[1]
+        x, z = np.asarray(x) - self.corner[0], np.asarray(z) - self.corner[1]
         surface = map_coordinates(self.surface, [z / STEP, x / STEP], order=1, cval=np.nan)
         return surface, surface - map_coordinates(self.ground, [z, x], order=1, cval=np.nan)
 
@@ -182,6 +183,35 @@ def measured(poly):
     return result
 
 
+def measure(polygons, bounds):
+    """`measured` for many footprints inside a rectangle covered by the LiDAR."""
+    global HEIGHTS
+    HEIGHTS = Heights(bounds)
+    with get_context("fork").Pool() as pool:  # the workers share the heights
+        return pool.map(measured, polygons, chunksize=1)
+
+
+def overall(polygons, estimates, bounds):
+    """One height for each building of the background. None where the LiDAR shows no building."""
+    above = lidar.grid("last", bounds, 2) - lidar.grid("dtm", bounds, 2)
+    result = []
+    for poly, estimate in zip(polygons, estimates):
+        x0, z0, x1, z1 = poly.bounds
+        xs, zs = np.meshgrid(np.arange(x0 + .5, x1, 2), np.arange(z0 + .5, z1, 2))
+        inside = contains_xy(poly, xs.ravel(), zs.ravel())
+        cols = np.rint((xs.ravel()[inside] - bounds[0]) / 2).astype(int)
+        rows = np.rint((zs.ravel()[inside] - bounds[1]) / 2).astype(int)
+        seen = (rows >= 0) & (cols >= 0) & (rows < above.shape[0]) & (cols < above.shape[1])
+        found = above[rows[seen], cols[seen]]
+        found = found[np.isfinite(found)]
+        if len(found) < max(4, .8 * inside.sum()):
+            result.append(estimate)
+        else:
+            roof = found[found > roofs.OPEN]
+            result.append(float(np.percentile(roof, 60)) if len(roof) > .3 * len(found) else None)
+    return result
+
+
 def modelled():
     """Footprints named in the source: a model replaces them, so they must stay in the data."""
     files = [p for folder in ("places", "corso") for p in (ROOT / "src" / folder).rglob("*.ts")]
@@ -189,11 +219,9 @@ def modelled():
 
 
 def main():
-    global HEIGHTS
     overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
     terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(GRID[3], GRID[2])
-    HEIGHTS = Heights()
-    selected, shapes, context, jobs = [], [], [], []
+    selected, shapes, distant, jobs = [], [], [], []
     for ident, height, floors, height_source, geom in records():
         edit = overrides.get(ident, {})
         if geom.is_empty or edit.get("exclude"):
@@ -203,9 +231,10 @@ def main():
             jobs += [(ident, poly, h, f"EUBUCCO v0.2:{height_source or 'height missing; fallback'}", edit)
                      for _, poly in rings(geom)]
         else:
-            context += [[ring, int(round(h))] for ring, _ in rings(geom, simplify=1.0, integer=True)]
-    with Pool() as pool:
-        fitted = pool.map(measured, [job[1] for job in jobs], chunksize=1)
+            distant += [(ring, poly, h) for ring, poly in rings(geom, simplify=1.0, integer=True)]
+    fitted = measure([job[1] for job in jobs], RASTER)
+    outlines, polygons, estimates = zip(*distant)
+    context = [[ring, round(h)] for ring, h in zip(outlines, overall(polygons, estimates, SURROUNDINGS)) if h]
     parts, kept, wrong = {}, modelled(), []
     for (ident, poly, h, source, edit), found in zip(jobs, fitted):
         if found:
@@ -239,7 +268,7 @@ def main():
     BUILDINGS_OUT.write_text(json.dumps(selected, separators=(",", ":")) + "\n")
     CONTEXT_OUT.write_text(json.dumps(context, separators=(",", ":")) + "\n")
     print(f"{len(jobs)} sagome, {len(selected)} parti; {len(wrong)} sagome escluse perché il LiDAR non mostra un edificio")
-    print(f"Contesto: {len(context)} componenti")
+    print(f"Contesto: {len(context)} componenti su {len(distant)}")
 
 
 if __name__ == "__main__":
