@@ -106,6 +106,28 @@ const roofs=[
     height:11.45, material:'white', closed:false, column:(u:number)=>81.6-8*(u/57)**2}
 ] as const
 
+// Seats under the west roof, between the measured stand and the rear wall. The laser cannot see them: their slope is assumed.
+function upperTier(kit:Kit,f:Frame,y:number,obstacles:Obstacle[],back:(u:number)=>number) {
+  const rows=14, low=4.6, high=15.4, front=(u:number)=>-75.2+4.4*(u/52)**2
+  const line=(u:number,k:number)=>front(u)+(back(u)-front(u))*k/rows
+  const level=(k:number)=>y+low+(high-low)*k/rows
+  for (let u=-52;u<52;u+=2) for (let k=0;k<rows;k++) {
+    const p=(s:number,j:number,h:number)=>f.p3(s,h,line(s,j)), h=level(k+1)
+    const aisle=(u+52)%16===0 || k===7, m=aisle?'concrete':(Math.floor((u+52)/16)+Math.floor(k/7))%2?'blue':'red'
+    kit.face(m,up,p(u,k,h),p(u+2,k,h),p(u+2,k+1,h),p(u,k+1,h))
+    const [ax,,az]=p(u,k,h)
+    kit.face(m,[cx-ax,0,cz-az],p(u,k,k?level(k):y),p(u+2,k,k?level(k):y),p(u+2,k,h),p(u,k,h))
+  }
+  for (const u of [-52,52]) for (let k=0;k<rows;k++) {
+    const p=(j:number,h:number)=>f.p3(u,h,line(u,j)), a=f.p3(0,0,0), b=f.p3(Math.sign(u),0,0)
+    kit.face('concrete',[b[0]-a[0],0,b[2]-a[2]],p(k,y-.5),p(k+1,y-.5),p(k+1,level(k+1)),p(k,level(k+1)))
+  }
+  for (let u=-52;u<52;u+=26) for (let k=0;k<rows;k+=7) {
+    const corner=(s:number,j:number)=>f.p2(s,line(s,j)), across=[0,1,2].map(i=>u+13*i)
+    obstacles.push({ring:[...across.map(s=>corner(s,k)),...across.reverse().map(s=>corner(s,k+7))],top:level(k+7)})
+  }
+}
+
 function covers(kit:Kit,f:Frame,y:number,ground:Ground,obstacles:Obstacle[]) {
   for (const {outline,height,material,closed,column} of roofs) {
     const ring=outline.map(([u,v])=>f.p2(u,v)), top=y+height
@@ -117,13 +139,13 @@ function covers(kit:Kit,f:Frame,y:number,ground:Ground,obstacles:Obstacle[]) {
       kit.prism('steel',post,(x,z)=>ground(x,z)-.5,top-.7)
       obstacles.push({ring:post,top})
     }
-    // The tribune is closed behind, as the photos show: a dark wall under the roof, on the line of the columns.
+    if (closed) upperTier(kit,f,y,obstacles,column)
+    // The tribune is closed behind, as the photos show, on the line of the columns.
     if (closed) for (let u=-56;u<56;u+=4) {
       const a=f.p2(u,column(u)+.4), b=f.p2(u+4,column(u+4)+.4)
       const base=Math.min(ground(...a),ground(...b))-.5, inward:P2=[cx-a[0],cz-a[1]]
       kit.panel('rear',a,b,base,top-.7,[a[0]-cx,a[1]-cz],0)
       kit.panel('rear',a,b,base,top-.7,inward,0)
-      for (const [from,to] of [[5,8],[11,14],[17,19.5]]) if (from+y<top-1.5) kit.panel('dark',a,b,y+from,y+to,inward,.1)
     }
   }
 }

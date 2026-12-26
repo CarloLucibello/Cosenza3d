@@ -10,6 +10,8 @@ Il centro del campo è a (−2.431, −2.244) m in coordinate locali, a 232,5 m 
 
 Le gradinate sono misurate dal LiDAR del 2009 e il modello iniziale, con 28 gradoni alti fino a 15 m, era sbagliato di circa 6 m. In realtà sono rilevati bassi: 3–4 m sui lati lunghi, 11 m a nord, con un muro posteriore alto altrettanto, e 7 m a sud. Per ognuno dei 128 settori dell’anello `scripts/ovest.py` ricava dal rilievo distanza e quota del bordo basso e del bordo alto e le liscia lungo l’anello. Il modello costruisce 16 file regolari fra i due bordi, con le alzate e un muro verso l’esterno. Nel terreno le gradinate sono ribassate di 2 m, perché le file stiano sempre sopra il suolo. I settori sono a blocchi rossi e blu, con il settore verde a nord e la scritta COSENZA sul lato est, davanti alla copertura, come nelle foto del 2023. Le coperture sono due lastre su pilastri, misurate: quella ovest, grigia, a 21,4 m sopra il campo, chiusa dietro da un muro come nelle foto; quella est, bianca e più stretta, a 11,5 m. Gli ostacoli seguono le gradinate a blocchi, più le coperture, i pilastri, le porte e le quattro torri faro.
 
+Sotto il tetto ovest il laser non vede. L’ordine superiore della tribuna, da 4,6 a 15,4 m sul campo, è una ricostruzione fra la gradinata misurata e il muro posteriore. Tetto e pilastri sono misurati.
+
 Le torri faro non si vedono nel LiDAR del 2009: sono state aggiunte dopo e restano come nelle foto del 2023, alte 42 m. Sotto la copertura ovest il rilievo non mostra le file, perché il laser vede solo il tetto: l’interno è ricostruito. La disposizione dei settori e i colori sono approssimati.
 
 ## Torri di via degli Stadi
