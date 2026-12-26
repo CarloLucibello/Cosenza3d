@@ -1,9 +1,9 @@
 # Corso Mazzini nord
 
-Da Via Marini Serra a Piazza Bilotti: 28 palazzi nei 14 isolati elencati in `src/corso/nord.ts`, generati da `src/corso/palazzo.ts` attraverso `src/places/corso-nord.place.ts`. Autore: Claude Code, 26 dicembre 2026. Circa 81 000 triangoli, a fronte dei 70 000 indicati: i fronti sul retro sono muri pieni (`blank`) per restare vicino al limite.
+Da Via Marini Serra a Piazza Bilotti: 28 palazzi nei 14 isolati elencati in `src/corso/nord.ts`, generati da `src/corso/palazzo.ts` attraverso `src/places/corso-nord.place.ts`. Autore: Claude Code, 26 dicembre 2026. Circa 92 800 triangoli (limite 95 000): i fronti sul retro hanno finestre semplici e larghe campate (`rear`), nessun muro cieco tranne le pareti in comune.
 
 ## Cosa è documentato
-- **Torre di mattoni con MANGO** (`39b755d80029423a-0`, parte nord): piano terra alto più 6 piani, fronte nord di 5 campate, fianco est con ZARA. Altezza totale circa 24 m dalla scala della foto, più dei 22 m EUBUCCO.
+- **Torre di mattoni con MANGO** (`39b755d80029423a-0`, parte nord): piano terra scuro con fascia nera più 6 piani; fronte nord di 5 campate con logge rientranti nelle campate 1, 3 e 5, parapetti di mattoni e cordoli di cemento grigio a ogni piano; fianco est con ZARA. Altezza totale 24 m: la scala di Kennedy 2 dà 24-25 m contro i 22 m EUBUCCO.
 - **6c28**, il lungo blocco rosa e verde: 5 piani con attico a logge, fronte est di 95 m diviso in 31 campate da 3,06 m e due torri di scale rivestite di ceramica verde; diviso in cinque palazzi per colorare le scale.
 - **bbe9**: diviso con i sei edifici di OpenStreetMap (altezze 24, 12, 18, 7, 23, 21 m). L'edificio bianco curvo sulla piazza ha 5 piani con attico di vetro e il cortile a mezzaluna.
 - **6d8f**, il palazzo della Farmacia: 4 fasce balconiere continue e attico arretrato.

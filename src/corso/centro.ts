@@ -19,7 +19,7 @@ const block: Block = {
     '3a7ff67e691e4284-0',
     '1f5373ebe2514dfd-0',
     '326c486a455c4690-0',
-    'b691882376d64899-0', // small outline in the middle of the Corso at Via Cesare Marini, absent from the photos of 2026
+    'b691882376d64899-0',
   ],
   palazzi: [
     // ---- 398077861a54458e-0

@@ -103,16 +103,42 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
     const r = clipX(deck, x, x + 6), top = Math.max(...[[x, -1470], [x, -1368], [x + 6, -1470], [x + 6, -1368]].map(([a, b]) => h(a, b))) + 0.1
     if (r.length > 2) obstacles.push({ ring: r, top })
   }
-  // Sail: stacked tiers scaled about the right-angle corner, steps facing the square.
-  const corner = sail[0], tiers = 8
-  for (let i = 1; i <= tiers; i++) {
-    const f = 1 - (i - 1) / tiers * 0.86, r = sail.map(([x, z]): P2 => [corner[0] + (x - corner[0]) * f, corner[1] + (z - corner[1]) * f])
-    const top = (x: number, z: number) => h(x, z) + SAIL_HEIGHT * i / tiers, base = (x: number, z: number) => h(x, z) + SAIL_HEIGHT * (i - 1) / tiers
+  // Sail: three long low steps along the whole hypotenuse, then one inclined surface rising to the corner.
+  const corner = sail[0], scaled = (f: number) => sail.map(([x, z]): P2 => [corner[0] + (x - corner[0]) * f, corner[1] + (z - corner[1]) * f])
+  const steps: [number, number][] = [[1, 0.3], [0.86, 0.6], [0.73, 0.9]]
+  steps.forEach(([f, rise], i) => {
+    const r = scaled(f), top = (x: number, z: number) => h(x, z) + rise, base = (x: number, z: number) => h(x, z) + (i ? steps[i - 1][1] : 0)
     sheet(k, 'paving', r, top)
     k.walls('white', dense(r, 2.5), base, top)
-    if (!mobile) k.walls('band', dense(r.map(([x, z]): P2 => [corner[0] + (x - corner[0]) * (f + 0.004), corner[1] + (z - corner[1]) * (f + 0.004)]), 2.5), (x, z) => top(x, z) - 0.05, (x, z) => top(x, z) + 0.01)
+  })
+  const slope = scaled(0.6), foot = steps[2][1], legs = [slope[1], slope[slope.length - 1]]
+  const crest = (x: number, z: number) => {
+    for (const v of legs) {
+      const dx = v[0] - corner[0], dz = v[1] - corner[1], s = ((x - corner[0]) * dx + (z - corner[1]) * dz) / (dx * dx + dz * dz)
+      if (s > -1e-6 && s < 1 + 1e-6 && Math.hypot(x - corner[0] - s * dx, z - corner[1] - s * dz) < 0.05) return SAIL_HEIGHT - (SAIL_HEIGHT - foot) * s
+    }
+    return foot
   }
+  for (let i = 1; i < slope.length - 1; i++) k.face('paving', [0, 1, 0], ...[corner, slope[i], slope[i + 1]].map((q): P3 => [q[0], h(...q) + crest(...q), q[1]]))
+  k.walls('white', dense(slope, 2.5), (x, z) => h(x, z) + foot, (x, z) => h(x, z) + crest(x, z))
   obstacles.push({ ring: sail, top: h(...corner) + SAIL_HEIGHT + 0.1 })
+  // A second raised edge along the north-east side of the deck, a ramp 4 m wide rising 1 m towards the street.
+  const E: P2[] = [[-572.6, -1445.1], [-566, -1436], [-562, -1428.5]], I: P2[] = [[-576, -1441.8], [-570.2, -1434.5], [-566.2, -1428.2]]
+  const lift = new Map([...E.map(q => [q.join(), 1] as const), ...I.map(q => [q.join(), 0] as const)])
+  sheet(k, 'paving', [...E, ...I.slice().reverse()], (x, z) => h(x, z) + (lift.get([x, z].join()) ?? 0))
+  for (let i = 1; i < E.length; i++) k.face('wall', [9.1, 0, -6.6], [E[i - 1][0], h(...E[i - 1]), E[i - 1][1]], [E[i][0], h(...E[i]), E[i][1]], [E[i][0], h(...E[i]) + 1, E[i][1]], [E[i - 1][0], h(...E[i - 1]) + 1, E[i - 1][1]])
+  k.face('wall', [0, 0, 1], [E[2][0], h(...E[2]), E[2][1]], [E[2][0], h(...E[2]) + 1, E[2][1]], [I[2][0], h(...I[2]), I[2][1]])
+  obstacles.push({ ring: [...E, ...I.slice().reverse()], top: h(...E[1]) + 1.1 })
+  // Street level apron between the square, the sail and the shops of the Farmacia building, laid on the ground.
+  const apron: P2[] = [[-609, -1361.8], [-604.5, -1361.8], [-571.2, -1360.8], [-568.7, -1360], [-563.5, -1355.7], [-553.5, -1376.5], [-566, -1378], [-585.3, -1370], [-605, -1369.4], [-607.5, -1375], [-609, -1375]]
+  const cut = (a: P2, b: P2, c: P2, n = 0): P2[][] => {
+    const e = [[a, b], [b, c], [c, a]], l = e.map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1])), m = l.indexOf(Math.max(...l))
+    if (l[m] < 4.5 || n > 6) return [[a, b, c]]
+    const [p, q] = e[m], o = [a, b, c].find(v => v !== p && v !== q)!, mid: P2 = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
+    return [...cut(p, mid, o, n + 1), ...cut(mid, q, o, n + 1)]
+  }
+  for (const t of THREE.ShapeUtils.triangulateShape(vec(apron), []))
+    for (const tri of cut(...(t.map(i => apron[i]) as [P2, P2, P2]))) k.face('planter', [0, 1, 0], ...tri.map((q): P3 => [q[0], ground(...q) + 0.06, q[1]]))
   // Glass fences: along the west street and east of the sail on the south edge.
   fence(k, [[-612.5, -1464.5], [-606.4, -1392]], h)
   // Stair openings with glass parapets, dark inside.

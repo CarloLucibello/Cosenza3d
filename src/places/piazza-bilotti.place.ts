@@ -8,7 +8,7 @@ import { arredo } from '../corso/bilotti-arredo.ts'
 function build(ground: Ground, _: unknown, mobile = false) {
   const k = new Kit(), obstacles: Obstacle[] = [], h = plane(ground)
   square(k, ground, h, obstacles, mobile)
-  arredo(k, h, obstacles, mobile)
+  arredo(k, ground, h, obstacles, mobile)
   const object = k.build(materials())
   object.traverse(o => { if (o instanceof THREE.Mesh && (o.material as THREE.Material).transparent) o.castShadow = false })
   return { object, obstacles }

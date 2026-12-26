@@ -4,11 +4,12 @@ Piazza Carlo Bilotti, ricostruita fra il 2012 e il 2017 sopra un parcheggio inte
 
 ## Cosa è modellato
 - **Piano**: poligono di circa 3 600 m² da z -1466 a z -1370. Superficie piana inclinata come il terreno (piano ai minimi quadrati sul terreno lungo il bordo, alzato di 0,3 m), con muri di contenimento fino sotto il terreno e lastre di pietra 0,6 x 1,2 m. Resta sopra il terreno di almeno 0,05 m e ha ostacoli a fasce di 6 m che ne seguono la pendenza.
-- **Vela sud-ovest**: cuneo di 22 x 20 m (impronta OSM) a 8 gradoni, alto 2,4 m nell'angolo.
+- **Vela sud-ovest**: cuneo di 22 x 20 m (impronta OSM): tre lunghi gradini bassi (0,3 m) lungo l'ipotenusa, poi un'unica superficie inclinata che sale a 2,4 m nell'angolo. Una seconda rampa, larga 4 m e alta 1 m sul bordo, corre lungo il lato nord-est (da Carlo Bilotti, posizione incerta).
+- **Piazzale a quota strada** fra la piazza, la vela e i negozi della Farmacia, in lastre grigie sul terreno.
 - **Parapetti** di vetro alti 1,1 m sul bordo ovest, due aperture con parapetto per le scale del parcheggio e del museo.
 - **Padiglione**: cubo di vetro verde su due livelli, alto 8 m, a ovest; a est il volume bianco della scala con il tetto inclinato.
-- **Gruppo "I filosofi guerrieri"**: 12 sagome di corten alte circa 4,4 m su un cerchio di 3,7 m di raggio, anello a 3,4 m, lupo, toro, cane, cilindro inclinato, corona e stemma. Pavimento con anello e tre bande radiali.
-- **Arredi**: 4 fioriere con giovani alberi sul bordo est, 6 vasche grigie e 2 vasche di corten sul bordo sud, 5 pali neri alti 9-10 m.
+- **Gruppo "I filosofi guerrieri"**: 12 figure sottili di corten alte 3,4-3,9 m su un cerchio di 3,7 m di raggio, con braccia piegate o tese, anello a 3,4 m, trave curva lunga fra due figure (Filosofi 3 e 7), lupo, toro, cilindro inclinato, corona e stemma. Pavimento con anello e tre bande radiali.
+- **Arredi**: 4 fioriere con giovani alberi sul bordo est, 6 vasche grigie e 2 vasche di corten sul bordo sud, 5 pali neri alti 9-10 m, 3 ombrelloni chiari da 4 m davanti ai negozi (Carlo Bilotti).
 
 ## Misurato e stimato
 - Misurato: contorni (ortofoto 10 ottobre 2025, impronte OpenStreetMap e EUBUCCO), quote del terreno.
@@ -23,4 +24,4 @@ Foto usate come riferimento visivo, non come texture. Tutte su Wikimedia Commons
 - Dati: OpenStreetMap contributors (ODbL), EUBUCCO.
 
 ## Confronti
-Punto di vista e foto: Carlo Bilotti (-568,-1366, verso 318°), Kennedy 1 e 2, Filosofi 0, 2, 3 e 7. Differenze rimaste: il pavimento reale è più vario, le figure di Gallo hanno sagome più complesse, il padiglione ha montanti più sottili, la vela vera è una rampa liscia.
+Punto di vista e foto: Carlo Bilotti (-568,-1366, verso 318°), Kennedy 1 e 2, Filosofi 0, 2, 3 e 7. Differenze rimaste: il pavimento reale è più vario, le figure di Gallo hanno sagome più complesse, il padiglione ha montanti più sottili, la posizione di aperture, pali e seconda rampa è incerta.
