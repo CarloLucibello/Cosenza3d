@@ -2,7 +2,9 @@
 
 ![Vista di gioco della rotatoria verso il sottopasso](../volo/citta-2000.jpg)
 
-Il centro della rotatoria è a circa (−1.381, −2.259) m nel piano XZ. La disposizione dei rami segue l’incrocio di via degli Stadi con via Edoardo Galli e via Enrico De Nicola. Il portale e i muri di contenimento accompagnano la discesa lungo i 110 m della rampa. Ai lati, le due strade rimangono alla quota del quartiere.
+Il centro della rotatoria è a circa (−1.381, −2.259) m nel piano XZ, a 253,3 m sul mare. Il suolo non è piano, ma inclinato di circa 0,7 m, e dischi, bordi e aiuole lo seguono. La disposizione dei rami segue l’incrocio di via degli Stadi con via Edoardo Galli e via Enrico De Nicola.
+
+La rampa del sottopasso segue il profilo misurato dal LiDAR lungo l’asse: la carreggiata scende di 9,3 m in 108 m, circa l’8,5%, da 253,0 a 243,8 m, e finisce nel portale sotto l’A2, con 5 m di luce libera. Il portale e i muri di contenimento accompagnano la discesa. Ai lati, le due strade rimangono alla quota del quartiere, cioè a quella del bordo della trincea.
 
 ## Le fotografie di novembre 2024
 
@@ -12,14 +14,16 @@ Il centro della rotatoria è a circa (−1.381, −2.259) m nel piano XZ. La dis
 
 ## I condomini
 
-I modelli di [Città 2000](../../src/places/ovest/citta2000.place.ts) usano le stesse sagome EUBUCCO per le facciate e le collisioni. Le altezze riportate sono le stime di partenza. Cornici, falde e vani scala possono superarle. Il ritmo delle finestre, le tapparelle e i balconi sono ricostruzioni indicative.
+I modelli di [Città 2000](../../src/places/ovest/citta2000.place.ts) usano le stesse sagome EUBUCCO per le facciate e le collisioni, spostate di 1–2 m dove il tetto del LiDAR sta altrove. I tetti sono quelli misurati dal rilievo del 2009: a falde, con pendenze fra 11° e 33°, e non piani come nelle stime di partenza. Le pareti salgono fino alla linea di gronda e seguono i frontoni. Il numero di piani si ricava dalla gronda. Il ritmo delle finestre, le tapparelle e i balconi sono ricostruzioni indicative.
 
-| ID EUBUCCO | Altezza | Elementi riconoscibili |
-|---|---:|---|
-| `d55791979e084427-0` | 15,6 m | Condominio a ovest, vetrine e tende azzurre |
-| `43b8c3926c5849eb-0` | 20,5 m | Isolato a nord-est, sette livelli, falde sulle ali e negozio G22 |
-| `15b40722f63d4939-0` | 17,2 m | Corpo lineare con balconi e fasce marcapiano |
-| `3a037557a04d4dbd-0` | 17,0 m | Isolato residenziale a più corpi |
-| `42e5a7e5e7b64fcc-0` | 16,5 m | Blocco residenziale articolato |
+| ID EUBUCCO | Colmo sul suolo | Piani | Elementi riconoscibili |
+|---|---:|---:|---|
+| `d55791979e084427-0` | 25,7 m | 7 | Condominio a ovest, vetrine e tende azzurre |
+| `43b8c3926c5849eb-0` | 27,6 m | 7 | Isolato a nord-est, falde sulle ali e negozio G22 |
+| `15b40722f63d4939-0` | 12,4 m | 3 | Corpo lineare con balconi e fasce marcapiano |
+| `3a037557a04d4dbd-0` | 26,7 m | 7 | Isolato residenziale a più corpi |
+| `42e5a7e5e7b64fcc-0` | 29,8 m | 8 | Blocco residenziale articolato |
+
+Le stime precedenti, da 15,6 a 20,5 m, erano troppo basse di 4–12 m. Lo scarto medio dal LiDAR dei cinque modelli è 1,1 m.
 
 [Via degli Stadi e dati della zona](via-stadi.md) · [Stadio, torri e Campo Scuola](marulla.md)

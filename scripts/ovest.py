@@ -87,7 +87,6 @@ def platform(ground, corner):
     """The athletics field stands on a level platform: its edge is steep, the 5 m grid would round it off inside."""
     x0, z0 = corner
     z, x = np.mgrid[z0:z0 + ground.shape[0], x0:x0 + ground.shape[1]]
-    centre = ground[round(CAMPO[1] - z0), round(CAMPO[0] - x0)]
     level = np.median(ground[np.hypot(x - CAMPO[0], z - CAMPO[1]) < 15])
     flat, _ = ndimage.label(abs(ground - level) < .3)
     mine = ndimage.binary_fill_holes(flat == flat[round(CAMPO[1] - z0), round(CAMPO[0] - x0)])
