@@ -88,24 +88,31 @@ def houses(poly, rng, target):
     return [poly]
 
 
-def shared_walls(parts):
-    """For each ring, the sides that touch another building."""
+def shared_walls(parts, tops):
+    """For each ring, the sides that touch another building and the lowest roof met along each of them.
+
+    `tops(i, points)` gives the roof heights of part i, or None if they are not known.
+    """
     tree = STRtree(parts)
     result = []
-    for i, poly in enumerate(parts):
+    for poly in parts:
         ring = np.array(poly.exterior.coords)
-        flags = []
+        flags, over = [], []
         for k, (a, b) in enumerate(zip(ring, ring[1:])):
             edge = b - a
             length = np.linalg.norm(edge)
             if length < 0.05:
                 continue
             outward = np.array([edge[1], -edge[0]]) / length * (1 if poly.exterior.is_ccw else -1)
-            probes = [Point(a + edge * t + outward * 0.3) for t in (0.2, 0.5, 0.8)]
-            touching = sum(any(j != i for j in tree.query(p, predicate="within")) for p in probes)
-            if touching >= 2:
-                flags.append(k)
-        result.append(flags)
+            count = max(3, int(length / 1.5))
+            probes = a + edge * ((np.arange(count) + .5) / count)[:, None] + outward * 0.3
+            met = [next((j for j in tree.query(Point(p), predicate="within") if parts[j] is not poly), None) for p in probes]
+            if sum(j is not None for j in met) < 0.6 * count:
+                continue
+            heights = [None if j is None else tops(j, p) for j, p in zip(met, probes)]
+            flags.append(k)
+            over.append(None if None in heights else round(float(min(heights)), 1))
+        result.append((flags, over))
     return result
 
 
@@ -262,9 +269,19 @@ def main():
                 item["flat"] = True
             selected.append(item)
             shapes.append(poly)
-    for item, party in zip(selected, shared_walls(shapes)):
+
+    def top(i, point):
+        item = selected[i]
+        if "roof" not in item or item["id"].split(":")[0] in kept:
+            return None
+        x, z = point - item["ring"][0]
+        return min(a * x + b * z + c for a, b, c in item["roof"])
+
+    for item, (party, over) in zip(selected, shared_walls(shapes, top)):
         if party:
             item["party"] = party
+            if "roof" in item:
+                item["over"] = over
     BUILDINGS_OUT.write_text(json.dumps(selected, separators=(",", ":")) + "\n")
     CONTEXT_OUT.write_text(json.dumps(context, separators=(",", ":")) + "\n")
     print(f"{len(jobs)} sagome, {len(selected)} parti; {len(wrong)} sagome escluse perché il LiDAR non mostra un edificio")

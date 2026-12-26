@@ -11,6 +11,8 @@ export type Building = {
   h: number
   source: string
   party?: number[]
+  // For each party side, the lowest roof of the neighbours along it. Null if unknown.
+  over?: (number|null)[]
   // Measured planes, relative to the first corner, with absolute heights.
   roof?: Plane[]
   // Parts with the same number belong to one house.
@@ -217,18 +219,24 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           return [x+normal[0]*out,y,z+normal[1]*out]
         }
         const cuts=roofBreaks(a,c,planes), tops=cuts.map(t=>eave+lift(planes,spot(t))+parapet)
-        const low=Math.min(...tops), plain=shared || length<2
+        const low=Math.min(...tops), next=shared && !hole?b.over?.[b.party!.indexOf(i)]:undefined
+        const hidden=next==null?bottom:Math.max(bottom,Math.min(low,next-.4))
+        // A wall that rises a storey or more above the neighbours has windows of its own.
+        const upper=shared && next!=null && length>4 && low-hidden>4.2
+        const plain=shared && !upper || length<2
         for (let k=1;k<cuts.length;k++) {
           if (Math.max(tops[k-1],tops[k])<low+.02) continue
           quad(details,point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1]),shared?rough:wall,facing)
         }
-        if (plain) quad(details,point(0,bottom),point(1,bottom),point(1,low),point(0,low),shared?rough:wall,facing)
+        if (plain) {
+          if (low>hidden+.02) quad(details,point(0,hidden),point(1,hidden),point(1,low),point(0,low),shared?rough:wall,facing)
+        }
         else {
           const bays=Math.max(1,Math.round(length/(b.modern?3.9:3.3))), column=Math.floor(rand()*8)
           const middle=ground(...spot(.5))
           const street=Math.min(ground(...a),ground(...c),middle)-1.2
           const shop=shopEdges?.has(a)
-          let base=street
+          let base=upper?hidden:street
           if (shop) {
             const floors=Math.max(0,Math.floor((low-parapet-middle-2.95)/storey))
             base=low-parapet-floors*storey
@@ -262,7 +270,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
               }
             }
           }
-          if (detailed && !hole) {
+          if (detailed && !hole && !upper) {
             const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
             const casing=half+.14/length
             const door=rand()<.5?wood:frame
@@ -295,7 +303,8 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
             if (rand()<.35) quad(details,point(.12/length,base,.1),point(.24/length,base,.1),point(.24/length,low,.1),point(.12/length,low,.1),edge,facing)
           }
         }
-        if (shared || kind==='flat') return
+        const exposed=!shared || next!=null && low>next+.6
+        if (!exposed || kind==='flat') return
         // The overhang follows the roof plane beyond the wall, mitred with the next exposed side.
         const reach=hole?.25:.42
         const corner=(at:Point,other:Wall):Point=>{
