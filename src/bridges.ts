@@ -299,7 +299,7 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
     m.setPosition(start.lerp(end,.5));shapes.push([m,tint])
   }
   const strip=(s1:number,s2:number,t:number,h:number,width:number,depth:number,tint:number)=>{
-    const n=Math.max(1,Math.ceil((s2-s1)/12))
+    const n=Math.max(1,Math.ceil((s2-s1)/30))
     for(let k=0;k<n;k++) beamLegacy(pos(s1+(s2-s1)*k/n,t,h),pos(s1+(s2-s1)*(k+1)/n,t,h),width,depth,tint)
   }
   const pillar=(s:number,t:number,y1:number,y2:number,width:number,thickness:number,tint:number)=>strip(s-thickness/2,s+thickness/2,t,(y1+y2)/2,width,y2-y1,tint)
