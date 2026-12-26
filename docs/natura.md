@@ -1,6 +1,6 @@
 # Natura: alberi, boschi, fiumi e suolo
 
-Alberi, chiome e rilievo del suolo sono misurati sul LiDAR (voli 2009–2014); la specie degli alberi, i colori e le quote delle rive sono stime del modello. I riferimenti visivi sono le foto Wikimedia in `.cache/refs` (Cosenza20231, Cosenza_centro_storico, Crati_River_and_Busento_River_Cosenza, Cosenza_Vecchia_panoramio, Cosenza_Centro_Storico_panoramio, Cosenza_vista_dal_castello, Centro_storico_Fiume_Crati_panoramio, Colle_del_Castello_Svevo_panoramio).
+Alberi, chiome e rilievo del suolo sono misurati sul LiDAR (voli 2009–2014); la specie degli alberi, i colori e le piante lungo l'acqua sono stime. I riferimenti visivi sono le foto Wikimedia in `.cache/refs` (Cosenza20231, Cosenza_centro_storico, Crati_River_and_Busento_River_Cosenza, Cosenza_Vecchia_panoramio, Cosenza_Centro_Storico_panoramio, Cosenza_vista_dal_castello, Centro_storico_Fiume_Crati_panoramio, Colle_del_Castello_Svevo_panoramio).
 
 ## Alberi (`src/vegetation.ts`)
 
@@ -25,11 +25,11 @@ Il centro (`streets.py`) e la fascia fra centro e ovest (`collegamento.py`) usan
 - **Bordo.** Il suolo misurato sfuma in 120 m verso il metodo precedente solo dove oltre il riquadro c'è la valle (lati est e sud del centro); nella fascia intermedia sfuma nei colori di `valley.webp`. Dove i riquadri si sovrappongono resta la sfumatura di 30 m dello shader. `valley.webp` non cambia nel metodo.
 - **Passeggiata e viali.** Gli alberi entro 1,4 m (più il tronco) dal tracciato di `src/walk/route.ts` si tolgono. I due viali di Corso Mazzini, tracciati sulla vista aerea del 2025, sostituiscono gli alberi giovani visti dal LiDAR.
 - **Fuori dalla copertura LiDAR** restano il bosco, l'uliveto e il giardino procedurali (`plant()`): oggi nessun riquadro ne ha bisogno.
-- **Rive.** Salici e pioppi sono quelli misurati: la vecchia fascia stimata lungo il fiume non si usa dove c'è il LiDAR. Canne e cespugli bassi si aggiungono a runtime da `src/banks.ts`.
+- **Rive.** Il volo sul centro è del 18 marzo 2009, prima delle foglie, e lungo l'acqua mostra poche piante. Le foto del 2023 mostrano salici, pioppi e arbusti folti. `waterside()` in `streets.py` ne aggiunge circa 330 fra l'acqua e i muri, a posizioni stimate, lontano da strade, case e piante misurate. Canne e cespugli bassi si aggiungono a runtime da `src/banks.ts`.
 
 Il poligono OSM `landuse=residential` copre da solo 1,2 km² dei 2,25 km² della mappa vicina, colline comprese: non si disegna come suolo costruito. Il suolo da cortile compare solo vicino alle sagome e sulle piazze.
 
-Cambiamenti dopo il volo (2009–2014) che le foto recenti mostrano e il LiDAR no: i salici, i pioppi e i canneti sulle rive del Crati e del Busento (Cosenza20231, Crati_River_and_Busento_River_Cosenza), che nel rilievo sono quasi assenti; il secondo viale di Corso Mazzini, già presente nelle viste del 2025.
+Fra le differenze dal rilievo c'è il secondo viale di Corso Mazzini, presente nelle viste del 2025.
 
 Si rigenera in quest'ordine (il secondo legge `valley.webp` del primo):
 
