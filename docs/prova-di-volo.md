@@ -15,6 +15,26 @@ La versione integrata ha superato i sette test di `npm run check:world`. In 4.50
 
 Con `npm test` sono stati provati comandi, ritorno, mappa, interruzione, pausa e pannello delle prestazioni. Il collaudo touch usa Chrome con schermi simulati di 844 × 390 e 568 × 320. In verticale a 390 × 844 il volo resta fermo anche con un comando premuto. La rotazione in orizzontale lo fa riprendere.
 
+## Centro storico rifinito
+
+Misure sulla versione con case, boschi e monumenti nuovi, su Linux con NVIDIA RTX 5090, Chromium headless 156.0.8078.4 e la stessa area di 1440 × 900 pixel. La scheda grafica è molto più potente di quella di un telefono, quindi questi FPS non dicono nulla sui dispositivi mobili.
+
+| Durata | Fotogrammi | FPS mediani | p95 | Massimo | Trasferimento iniziale |
+|---:|---:|---:|---:|---:|---:|
+| 90 s | 5.400 | 59,9 | 16,7 ms | 16,8 ms | 3,35 MB |
+| 600 s | 36.002 | 59,9 | 16,7 ms | 16,8 ms | 3,35 MB |
+
+Nella prova di dieci minuti, dopo i primi 90 secondi, l'heap JavaScript resta fra 66,7 e 68,1 MB, con 254 geometrie e 13 texture costanti.
+
+| Triangoli disegnati, in migliaia | 0 s | 9 s | 18 s | 34 s | 46 s | 60 s | 75 s | 90 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Telefono, prima | 688 | 652 | 591 | 478 | 443 | 391 | 638 | 670 |
+| Telefono, dopo | 635 | 593 | 516 | 414 | 378 | 312 | 556 | 589 |
+| Desktop, prima | 912 | 880 | 754 | 620 | 569 | 501 | 805 | 860 |
+| Desktop, dopo | 976 | 914 | 716 | 584 | 513 | 566 | 846 | 865 |
+
+Le chiamate di disegno arrivano al massimo a 185 su desktop e 202 con le impostazioni per telefono. Il margine minimo del percorso rispetto a terreno e ostacoli è 7,56 m, a 39,64 s.
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
