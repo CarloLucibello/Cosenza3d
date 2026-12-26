@@ -100,7 +100,7 @@ function build(ground: Ground, _: unknown, mobile = false) {
   stand([-469.5, -948.5], 9.5, 4.8, 165, 'flat')
 
   const object = k.build({
-    ochre: paint(0xd4b560, 'smooth'),
+    leaf: paint(0x56783a, 'smooth'), ochre: paint(0xd4b560, 'smooth'),
     stone: paint(0xdad2bd, 'stone'), planter: paint(0xe2ddcf, 'smooth'), canvas: paint(0xf0e8d2, 'smooth'),
     metal: paint(0x2d2f30, 'smooth'), chair: paint(0x4b4036, 'smooth'), kiosk: paint(0x3f5a4a, 'smooth'),
   })
