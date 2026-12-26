@@ -2,19 +2,38 @@ import * as THREE from 'three'
 import { type Ground, type WaterPoint, clamp, weir } from './geo.ts'
 import { contains, type Area } from './areas.ts'
 
-function groundMaterial(map:THREE.Texture,soil?:THREE.Texture) {
+function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Sheet[]=[]) {
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=4
   const material=new THREE.MeshLambertMaterial({map})
+  material.customProgramCacheKey=()=>String(layers.length)
+  for (const {map} of layers) {
+    map.colorSpace=THREE.SRGBColorSpace
+    map.anisotropy=4
+  }
   material.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
     shader.uniforms.soil={value:soil}
+    const overlays=layers.map(({map,area},i)=>{
+      shader.uniforms[`overlayMap${i}`]={value:map}
+      shader.uniforms[`overlayArea${i}`]={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
+      return `{
+        vec4 r=overlayArea${i};
+        float edge=min(r.z*.5-abs(vGround.x-r.x),r.w*.5-abs(vGround.y-r.y));
+        if (edge>0.) {
+          vec2 uv=vec2(.5+(vGround.x-r.x)/r.z,.5-(vGround.y-r.y)/r.w);
+          diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(overlayMap${i},uv).rgb,smoothstep(0.,30.,edge));
+        }
+      }`
+    }).join('\n')
     shader.fragmentShader = `varying vec2 vGround;
       uniform sampler2D soil;
+      ${layers.map((_,i)=>`uniform sampler2D overlayMap${i}; uniform vec4 overlayArea${i};`).join('\n')}
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
       ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      ${overlays}
       {
         float dist=length(vViewPosition);
         float luma=dot(diffuseColor.rgb,vec3(.3,.55,.15));
@@ -44,7 +63,9 @@ function groundMaterial(map:THREE.Texture,soil?:THREE.Texture) {
 
 export type Sheet={ map:THREE.Texture, area:Area }
 
-export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture) {
+export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false) {
+  const sheets=blend?detail.slice(0,1):detail
+  const overlays=blend?detail.slice(1):[]
   const [west,north]=[Math.min(...detail.map(({area:a})=>a.x-a.width/2)),Math.min(...detail.map(({area:a})=>a.z-a.depth/2))]
   const [east,south]=[Math.max(...detail.map(({area:a})=>a.x+a.width/2)),Math.max(...detail.map(({area:a})=>a.z+a.depth/2))]
   // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
@@ -57,9 +78,9 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
   const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
     const axis=close?narrow:wide, xs=axis(west,east), zs=axis(north,south)
-    const sheets:Sheet[]=close?detail:[{map:farMap,area:{x:0,z:0,width:12000,depth:12000}}]
+    const layer:Sheet[]=close?sheets:[{map:farMap,area:{x:0,z:0,width:12000,depth:12000}}]
     const n=xs.length, count=n*zs.length, points=new Float32Array(count*3)
-    const uv=sheets.map(()=>new Float32Array(count*2))
+    const uv=layer.map(()=>new Float32Array(count*2))
     const surface=new THREE.BufferGeometry()
     const sectors=new Map<number,number[]>()
     for (let row=0;row<zs.length;row++) for (let col=0;col<n;col++) {
@@ -67,14 +88,14 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
       points[3*i]=x
       points[3*i+1]=ground(x,z)
       points[3*i+2]=z
-      sheets.forEach(({area},k)=>{
+      layer.forEach(({area},k)=>{
         uv[k][2*i]=.5+(x-area.x)/area.width
         uv[k][2*i+1]=.5-(z-area.z)/area.depth
       })
       if (row===zs.length-1 || col===n-1) continue
       const mx=(x+xs[col+1])/2, mz=(z+zs[row+1])/2
       // Where sheets overlap the last one wins.
-      const sheet=detail.reduce((best,{area},k)=>contains(area,mx,mz)?k:best,-1)
+      const sheet=sheets.reduce((best,{area},k)=>contains(area,mx,mz)?k:best,-1)
       if ((sheet>=0)!==close) continue
       const key=(Math.floor(row/50)*n+Math.floor(col/50))*8+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
@@ -85,7 +106,7 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
     surface.setIndex([...sectors.values()].flat())
     surface.computeVertexNormals()
     const coords=uv.map(a=>new THREE.BufferAttribute(a,2))
-    const materials=sheets.map(({map})=>groundMaterial(map,soil))
+    const materials=layer.map(({map})=>groundMaterial(map,soil,close?overlays:[]))
     for (const [key,indices] of sectors) {
       const geo=new THREE.BufferGeometry()
       for (const [name,attr] of Object.entries(surface.attributes)) geo.setAttribute(name,attr)

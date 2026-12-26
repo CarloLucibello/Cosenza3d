@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { rad } from './geo.ts'
-import { center, contains, corso, oldTown, west, type Area } from './areas.ts'
+import { city, corso, oldTown, west, type Area } from './areas.ts'
 import { type Flight, type Pose, type Route, duration, tourPose } from './flight.ts'
 import { controls } from './input.ts'
 import { type chart, corsoVisits, locationName, modern, stops, visits, westVisits } from './map.ts'
@@ -41,14 +41,13 @@ const touchHelp = '<p>Muoviti con la leva sinistra. Con la destra ruoti e regoli
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p>'+walkHelp+
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
-  <p>Esplora Cosenza a piedi e in volo. Il centro storico e Corso Mazzini coprono circa 1,8 km², Città 2000 e via degli Stadi circa 2,6 km². Le altezze degli edifici sono stimate. Le botteghe e gli arredi di Corso Telesio sono di fantasia.</p>
+  <p>Circa 11,8 km² da esplorare in volo e a piedi, dal centro storico a via degli Stadi. Le altezze degli edifici sono stimate. Le botteghe e gli arredi di Corso Telesio sono di fantasia.</p>
   <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
   <p>Rilievo riproiettato, ricampionato e adattato agli alvei, agli impianti sportivi e alla rotatoria. Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="./data/README.txt">Fonti e dati scaricabili</a> · Three.js · Manrope · IBM Plex Mono</p>`
 type Page='pause'|'help'|'map'|'info'|'results'
 
-export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>ReturnType<typeof chart>,
-  prepareWest:()=>Promise<void>,go:(start:number|Pose,route?:Route)=>void) {
+export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof chart>,go:(start:number|Pose,route?:Route)=>void) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
@@ -145,7 +144,7 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
   })
   function open(page:Page) {
     input.clear()
-    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:'Punti di partenza',info:'Fonti e crediti',results:'Prestazioni in volo'}
+    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:'Mappa e punti di partenza',info:'Fonti e crediti',results:'Prestazioni in volo'}
     text('title',heading[page])
     const body=el('content')
     dialog.classList.toggle('atlas',page==='map')
@@ -178,55 +177,45 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
         '<p>'+sorted.length+' fotogrammi in '+duration+' secondi di volo. Il 95% ha richiesto al massimo '+number(percentile(.95))+' ms.</p>'
       action('speed','Ripeti la prova',measure,duration+' s')
     } else if (page==='map') {
-      body.innerHTML='<div id="areas"><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button></div>'+
-        '<canvas id="atlas" width="880" height="880"></canvas><div id="destinations">'+
+      body.innerHTML='<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button></div>'+
+        '<canvas id="atlas" width="880" height="796" aria-label="Mappa di Cosenza"></canvas><div id="destinations">'+
         '<div id="travel"><button>'+svg('drone')+'In volo</button><button>'+svg('walk')+'A piedi</button></div>'+
         '<div id="locations" aria-live="polite"></div></div>'
       const buttons=body.querySelectorAll<HTMLButtonElement>('#areas button')
       const travel=body.querySelectorAll<HTMLButtonElement>('#travel button')
       const atlas=el<HTMLCanvasElement>('atlas'), list=el('locations')
       actions=list
-      const districts=[oldTown,corso,west]
-      let request=0, pedestrian=!!flight.walker, selected=flight.area===west?west:modern(flight.pose)?corso:oldTown
-      async function display(area:Area) {
+      const districts=[city,oldTown,corso,west]
+      let pedestrian=!!flight.walker, selected=city
+      function display(area:Area) {
         selected=area
         travel.forEach((b,i)=>b.setAttribute('aria-pressed',String(pedestrian===(i===1))))
-        const version=++request
-        const current=()=>list.isConnected && version===request && dialog.open
-        const outer=area===west
+        const all=area===city, historic=all || area===oldTown, modernDistrict=all || area===corso
         districts.forEach((d,i)=>buttons[i].setAttribute('aria-pressed',String(d===area)))
         list.replaceChildren()
         list.scrollTop=0
-        atlas.height=outer?468:880
-        if (outer) {
-          list.textContent='Caricamento della zona…'
-          try { await prepareWest() }
-          catch {
-            if (!current()) return
-            list.textContent='Zona non disponibile. '
-            action('map','Riprova',()=>display(area))
-            return
-          }
-          if (!current()) return
-          list.replaceChildren()
-        }
-        mapFor(outer?west:center)(atlas,flight.pose,area,pedestrian)
+        atlas.height=all?796:area===west?468:880
+        drawMap(atlas,flight.pose,area,pedestrian)
+        const departures=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[])]
         if(pedestrian) {
-          if(area!==oldTown) for(const {pose,walk,name} of outer?westVisits:corsoVisits) action('walk',name,()=>{jump(pose);land(walk)},'↗')
-          else {
+          if(historic) {
             for(const {at,name} of walkStops) action('walk',name,()=>walkFrom(at),'↗')
             action('play','Passeggiata guidata',()=>walkFrom(0,true),Math.round(walkLength)+' m')
           }
+          for(const {pose,walk,name} of departures) action('walk',name,()=>{jump(pose);land(walk)},'↗')
           return
         }
-        if (area===oldTown) for (const {t,name} of stops) action('goto',name,()=>jump(t),'↗')
-        for (const {pose,name} of outer?westVisits:area===corso?corsoVisits:visits) action('goto',name,()=>jump(pose),'↗')
-        if (area===corso) action('play','Volo guidato sul Corso',()=>{ jump(0,'corso'); flight.elapsed=0 })
-        if (area===oldTown) action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
+        if (historic) {
+          for (const {t,name} of stops) action('goto',name,()=>jump(t),'↗')
+          for (const {pose,name} of visits) action('goto',name,()=>jump(pose),'↗')
+          action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
+        }
+        for (const {pose,name} of departures) action('goto',name,()=>jump(pose),'↗')
+        if (modernDistrict) action('play','Volo guidato sul Corso',()=>{ jump(0,'corso'); flight.elapsed=0 })
       }
       districts.forEach((d,i)=>{ buttons[i].onclick=()=>display(d) })
-      travel.forEach((b,i)=>b.onclick=()=>{pedestrian=i===1;void display(selected)})
-      void display(selected)
+      travel.forEach((b,i)=>b.onclick=()=>{pedestrian=i===1;display(selected)})
+      display(selected)
     } else {
       body.innerHTML=page==='help'?(matchMedia('(pointer:coarse)').matches?touchHelp:help):credits
       body.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})
@@ -307,13 +296,13 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
     if (labels) {
       const shown:[number,number,number][]=[]
       for (const {button,target,lift,distance,width,river} of marks) {
-        if (walking || !contains(flight.area,target.x,target.z)) { button.hidden=true; continue }
+        if (walking) { button.hidden=true; continue }
         target.y=flight.floor(target.x,target.z)+lift
         pin.copy(target).project(camera)
         const x=(pin.x+1)*innerWidth/2, y=(1-pin.y)*innerHeight/2
         const d=camera.position.distanceTo(target), w=width*(innerWidth<740?.44:.51)
         button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:125) ||
-          y>innerHeight-(river?140:100) || d<(river?45:109) || (flight.area===center && d>900) || (guided && y<210 && Math.abs(x-innerWidth/2)<185) ||
+          y>innerHeight-(river?140:100) || d<(river?45:109) || d>1500 || (guided && y<210 && Math.abs(x-innerWidth/2)<185) ||
           shown.some(([a,b,c])=> Math.abs(x-a)<c+w+10 && Math.abs(y-b)<47)
         if (button.hidden) continue
         shown.push([x,y,w])
@@ -344,7 +333,7 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
     if (now-lastMap<95) return
     lastMap=now
     text('location',locationName(p,walking))
-    mapFor(flight.area)(view,p,undefined,walking)
+    drawMap(view,p,undefined,walking)
   }
   return { update, input, paused:()=>dialog.open }
 }

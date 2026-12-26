@@ -1,13 +1,14 @@
 import './style.css'
 import * as THREE from 'three'
-import { center, contains, corsoTile, oldTownTile, west, type Area } from './areas.ts'
+import { connectedWater } from './acque.ts'
+import { center, city, cityTile, corsoTile, oldTownTile, west, westTile } from './areas.ts'
 import { riverbanks } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
-import { addContext } from './context.ts'
+import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { daylight, photograph } from './daylight.ts'
-import { duration, Flight, insideArea, spatialIndex, type Pose, type Route } from './flight.ts'
-import { clamp, landscape, type Network, type Point, rad } from './geo.ts'
+import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
+import { clamp, landscape, type Network, rad, westGround } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
@@ -20,7 +21,7 @@ import { addRiverside } from './walk/riverside.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 import { addShops } from './walk/shops.ts'
 import { walkingSurface } from './walk/surface.ts'
-import type { District } from './west.ts'
+import { buildWest, type District } from './west.ts'
 
 const query=new URLSearchParams(location.search)
 async function data(file:string) {
@@ -71,96 +72,82 @@ async function start() {
   resize()
 
   const textures=new THREE.TextureLoader()
-  const [near,far,buildings,context,network,cityMap,corsoMap,valleyMap,panorama,branches,soil]=await Promise.all([
-    dem('terrain.bin'),dem('valley.bin'),loadJSON<Building[]>('buildings.json'),
-    loadJSON<[Point[],number][]>('context.json'),loadJSON<Network>('network.json'),
+  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,soil]=await Promise.all([
+    dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),
+    loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
+    loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/city.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/corso.webp'),
+    textures.loadAsync(import.meta.env.BASE_URL+'data/collegamento.webp'),
+    textures.loadAsync(import.meta.env.BASE_URL+'data/ovest.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/valley.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/sky.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/branches.webp'),
     loadSurfaces(textures,mobile),
   ])
-  const {ground,valley,water,floor}=landscape(near,far,network.rivers)
+  const historic=landscape(near,far,network.rivers,connection)
+  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
+  const treeData=[...network.trees,...link.network.trees,...district.network.trees]
+  const {ground,water,floor:waterFloor}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const {sky,light}=daylight(scene,mobile,panorama)
-  terrain(scene,ground,[{map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile}],valleyMap,soil)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
-  const walls=riverbanks(scene,water,ground)
+  const walls=riverbanks(scene,historic.water,ground)
   const bridges=crossings(scene,network.bridges,ground)
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile)
   const shopEdges=addShops(scene,ground,extra.buildings)
   addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
-  addContext(scene,context,ground)
-  const trees=vegetation(scene,network.trees,ground,mobile,branches,spatialIndex(bridges))
+  const outer=buildWest(scene,district,ground,mobile)
+  const between=buildLink(scene,link,ground,mobile)
+  terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
+    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,soil,true)
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
   }))
-  const structures=[...solids,...landmarks,...extra.obstacles]
-  const flight=new Flight(floor,[...structures,...bridges,...walls])
-  const furniture=streetDetails(scene,network,ground,flight.obstacle)
-  furniture.push(...addRiverside(scene,ground))
-  const footway=walkingSurface({area:center,ground,floor,buildings:structures,barriers:[...bridges,...walls],
-    bridges:network.bridges,furniture,trees})
-  const historic={scene,sky,light,area:center,floor,footway,obstacle:flight.obstacle,drawMap:chart(network,buildings,context)}
-  flight.airspace=historic
-  let active=historic, outer:typeof historic | undefined, loading:Promise<void> | undefined
-  async function loadWest() {
-    const [{buildWest},district,heights,map]=await Promise.all([
-      import('./west.ts'),loadJSON<District>('ovest.json'),dem('ovest.bin'),
-      textures.loadAsync(import.meta.env.BASE_URL+'data/ovest.webp')
-    ])
-    outer=buildWest(district,heights,valley,mobile,map,valleyMap,panorama,branches,soil)
-  }
-  function prepareWest() {
-    return loading??=loadWest().catch(error=>{loading=undefined;throw error})
-  }
-  function world(area:Area) {
-    if (area===center) return historic
-    if (!outer) throw new Error('Dati della zona ovest non ancora caricati')
-    return outer
-  }
-  const areaFor=(start:number|Pose)=>typeof start!=='number' && contains(west,start.x,start.z)?west:center
+  const structures=[...solids,...landmarks,...extra.obstacles,...outer.structures,...between.structures]
+  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges]
+  const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
+  const flight=new Flight(floor,[...structures,...barriers],city)
+  const trees=vegetation(scene,treeData,ground,mobile,branches,flight.obstacle)
+  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center),
+    ...streetDetails(scene,link.network,ground,flight.obstacle,city),
+    ...streetDetails(scene,district.network,ground,flight.obstacle,west),...addRiverside(scene,ground)]
+  flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
+    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees})
+  const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
+    [...buildings,...link.buildings,...district.buildings],link.context)
   function go(start:number|Pose,route:Route='centro') {
-    const destination=world(areaFor(start))
-    if (active!==destination) {
-      active=destination
-      flight.airspace=active
-      renderer.shadowMap.needsUpdate=true
-      last=0
-    }
     flight.reset(start,route)
+    renderer.shadowMap.needsUpdate=true
+    last=0
   }
-  async function visit(start:number|Pose,route:Route='centro') {
-    if (areaFor(start)===west) await prepareWest()
-    go(start,route)
-  }
-  const instruments=hud(flight,camera,area=>world(area).drawMap,prepareWest,go)
+  const instruments=hud(flight,camera,atlas,go)
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
-  const visitWest=westVisits.find(v=>v.id===query.get('luogo'))
+  const place=query.get('luogo')
+  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):westVisits.find(v=>v.id===place)
   const route=query.has('corso')?'corso':'centro'
   const onFoot=query.has('piedi')
-  if (onFoot && (query.has('tour') || (!view && !visitWest && route==='centro'))) {
+  if (onFoot && (query.has('tour') || (!view && !destination && route==='centro'))) {
     const stop=walkStops.find(s=>s.id===query.get('piedi'))??walkStops[0]
     flight.land(walkAt(stop.at))
     if(query.has('tour') && flight.walker) flight.walker.guided=stop.at
   } else if (query.has('tour')) { go(0,route); flight.elapsed=0 }
   else if (view?.length===5 && view.every(Number.isFinite)) {
     const [x,y,z,heading,pitch]=view
-    const [px,pz]=insideArea(contains(west,x,z)?west:center,x,z)
-    await visit({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)})
+    const [px,pz]=insideArea(city,x,z)
+    go({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)})
     if(onFoot) flight.land()
-  } else if (visitWest) {
-    await visit(visitWest.pose)
-    if(onFoot) flight.land(visitWest.walk)
+  } else if (destination) {
+    go(destination.pose)
+    if(onFoot) flight.land(destination.walk)
   } else if(onFoot && route==='corso') {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,get scene(){return active.scene},visit,walkAt}})
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt}})
   clearInput=instruments.input.clear
   // Small parts that are invisible from afar, and with a negative range their stand-ins. The shadows still go into the static map.
   const fine:[THREE.Mesh,THREE.Sphere,number][]=[]
@@ -194,14 +181,14 @@ async function start() {
     camera.position.set(x,ease?y+(camera.position.y-y)*Math.exp(-dt*17):y,z)
     lastWalker=flight.walker
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
-    active.sky.position.copy(camera.position)
-    active.light(x,z,renderer.shadowMap)
+    sky.position.copy(camera.position)
+    light(x,z,renderer.shadowMap)
     for (const [mesh,{center,radius},range] of fine) {
       const near=center.distanceTo(camera.position)-radius<Math.abs(range)
       mesh.visible=range<0?!near:near || renderer.shadowMap.needsUpdate
     }
     clock.value+=Math.min(.1,dt)
-    draw(active.scene)
+    draw(scene)
     if (first) {
       first=false
       el('loading').hidden=true

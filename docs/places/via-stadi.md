@@ -2,7 +2,7 @@
 
 ![Via degli Stadi verso il Marulla, con la Cittadella del Volontariato a destra e le torri a sinistra](../volo/via-degli-stadi.jpg)
 
-Dalla mappa scegli **Città 2000 e via degli Stadi**. A est si parte dalla [rotatoria di Città 2000](citta2000.md). Seguendo la via verso ovest si passa sotto le due carreggiate dell’A2 e si raggiungono la Cittadella del Volontariato, le torri, lo [stadio San Vito-Gigi Marulla e il Campo Scuola](marulla.md). Per spostarsi tra questa zona e il centro storico si usa la mappa. Il limite di volo resta attivo intorno a ciascuna zona.
+Da Piazza Bilotti si raggiunge Città 2000 volando verso nord-ovest. La mappa offre una partenza dalla [rotatoria di Città 2000](citta2000.md). Seguendo la via verso ovest si incontrano le due carreggiate dell’A2, la Cittadella del Volontariato, le torri, lo [stadio San Vito-Gigi Marulla e il Campo Scuola](marulla.md).
 
 ## Il civico 140
 
@@ -17,7 +17,7 @@ La sagoma conserva i rientri delle ali sul retro. L’altezza di riferimento è 
 
 ## Dati e riproducibilità
 
-Nel sistema locale di Cosenza3d la zona ovest misura 2.280 × 1.140 m, da −3.120 a −840 m su X e da −2.760 a −1.620 m su Z. Il riquadro di terreno è più ampio per mantenere il contesto oltre il limite di volo. Il modello digitale del terreno è campionato ogni 5 m e raccordato alla valle lungo una fascia di 60 m. I piani di gioco dello stadio e del Campo Scuola e il centro della rotatoria sono livellati per evitare avvallamenti dovuti all’interpolazione.
+Il riquadro del terreno a ovest misura 2.880 × 1.800 m. Il modello digitale del terreno è campionato ogni 5 m e raccordato al rilievo continuo lungo una fascia di 60 m. I piani di gioco dello stadio e del Campo Scuola e il centro della rotatoria sono livellati per evitare avvallamenti dovuti all’interpolazione.
 
 Dopo aver preparato le sorgenti [TINITALY](../rilievo.md) ed [EUBUCCO](../edifici.md), esegui `uv run --script scripts/ovest.py`. I tre file `public/data/ovest.*` contengono quote, superfici e dati vettoriali. Nell’estratto del 26 dicembre 2026 ci sono 974 sagome di dettaglio, 6.546 edifici sullo sfondo e 808 tratti stradali. Il programma usa i tracciati OpenStreetMap per disegnare la viabilità e colloca in 3D i 19 attraversamenti rilevati lungo via degli Stadi. La cartografia [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) ha aiutato a controllare gli allineamenti. Le [attribuzioni dei dati](../../public/data/README.txt) indicano sorgenti e licenze.
 

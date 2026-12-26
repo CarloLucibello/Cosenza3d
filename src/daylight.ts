@@ -1,11 +1,11 @@
 import * as THREE from 'three'
 import { rad } from './geo.ts'
-import { center, contains, corso, type Area } from './areas.ts'
+import { contains, corso, oldTown, west } from './areas.ts'
 
 const altitude=47.86*rad, bearing=246*rad
 const direction=new THREE.Vector3(Math.sin(bearing)*Math.cos(altitude),Math.sin(altitude),-Math.cos(bearing)*Math.cos(altitude))
 
-export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture,area=center) {
+export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture) {
   const sun=new THREE.DirectionalLight(0xffebce,3.98)
   sun.castShadow=true
   const size=mobile?1536:4096
@@ -15,13 +15,15 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   scene.add(sun,sun.target,new THREE.HemisphereLight(0xc3defd,0xf2ccad,1.19))
 
   // The static shadow map covers one district at a time and is redrawn when the drone crosses over.
-  const districts=area.parts ?? [area]
-  let lit:Area|undefined
+  const districts=[oldTown,corso,west]
+  let litX=Infinity, litZ=Infinity
   function light(x:number,z:number,shadows:THREE.WebGLShadowMap) {
-    if (lit && contains(lit,x,z,30)) return
-    const next=lit=districts.filter(d=>contains(d,x,z)).at(-1) ?? lit ?? districts[0]
-    const radius=Math.max(685,next.width/2+150), height=Math.max(650,radius-35), distance=Math.max(1100,radius*1.35)
-    sun.target.position.set(next.x,next===corso?233:276,next.z)
+    const district=districts.filter(d=>contains(d,x,z)).at(-1)
+    const cx=district?.x??Math.round(x/500)*500, cz=district?.z??Math.round(z/500)*500
+    if (cx===litX && cz===litZ) return
+    litX=cx; litZ=cz
+    const radius=Math.max(685,(district?.width??0)/2+150), height=Math.max(650,radius-35), distance=Math.max(1100,radius*1.35)
+    sun.target.position.set(cx,district===corso?233:276,cz)
     sun.position.copy(sun.target.position).addScaledVector(direction,distance)
     sun.target.updateMatrixWorld()
     Object.assign(sun.shadow.camera,{near:40,far:distance*2,left:-radius,right:radius,top:height,bottom:-height})

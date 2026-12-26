@@ -82,24 +82,40 @@ async function controls(page) {
   console.log('Desktop OK · pilotaggio, etichette, mappa, sei luoghi, volo sul Corso, pausa e pannello prestazioni')
 }
 
-async function west(page) {
+async function connectedCity(page) {
   const origin=await pose(page)
-  const requests=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/ovest.')).length)
-  assert.equal(await requests(),0)
+  const scene=await page.evaluate(()=>window.sim.scene.uuid)
+  const area=await page.evaluate(()=>window.sim.flight.area)
+  assert.deepEqual(area,{x:-1310,z:-1130,width:3620,depth:3260})
+  await page.evaluate(()=>window.sim.visit({x:-590,y:460,z:-1498,heading:0,pitch:-12}))
+  await page.keyboard.down('w')
+  await page.waitForFunction(()=>window.sim.flight.pose.z< -1500,null,{timeout:5000})
+  await page.keyboard.up('w')
+  await page.evaluate(()=>{
+    const f=window.sim.flight
+    f.pose.heading=315
+    for (let i=0;i<320;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
+  })
+  const crossed=await pose(page)
+  assert.ok(crossed.x< -840 && crossed.z< -1620,'Il volo raggiunge il precedente settore ovest')
+  assert.equal(await page.evaluate(()=>window.sim.scene.uuid),scene)
+  assert.deepEqual(await page.evaluate(()=>window.sim.flight.area),area)
+  await page.keyboard.press('r')
+  assert.deepEqual(await pose(page),origin)
+
   await page.keyboard.press('m')
   const tabs=page.locator('#areas button')
-  await tabs.last().click()
-  await tabs.first().click()
-  await page.locator('#locations button').filter({hasText:'Duomo'}).waitFor()
-  await tabs.last().click()
-  for (const [i,name] of ['Città 2000','Via degli Stadi','Marulla','Campo Scuola'].entries()) {
+  const names=['Città 2000','Via degli Stadi','Marulla','Campo Scuola']
+  assert.equal(await tabs.first().textContent(),'Tutta Cosenza')
+  assert.equal(await tabs.first().getAttribute('aria-pressed'),'true')
+  assert.equal(await page.locator('#atlas').count(),1)
+  assert.equal(await page.locator('#locations button').count(),18)
+  await shot(page,'mappa-unica')
+  for (const [i,name] of names.entries()) {
     if (i) await page.click('#mini')
-    const destination=page.locator('#locations button').filter({hasText:name})
-    await destination.waitFor()
-    if (!i) await shot(page,'mappa-ovest')
+    await tabs.last().click()
     assert.equal(await tabs.last().getAttribute('aria-pressed'),'true')
-    await destination.click()
-    await page.waitForFunction(()=>window.sim.flight.area.x<-1000 && !document.querySelector('#panel').open)
+    await page.locator('#locations button').filter({hasText:name}).click()
     const p=await pose(page)
     assert.ok(p.x<-840 && p.z<-1620)
     if (!i) {
@@ -109,17 +125,20 @@ async function west(page) {
       await page.keyboard.up('w')
     }
   }
-  assert.equal(await requests(),3)
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
-  assert.ok(await page.evaluate(()=>window.sim.flight.area.x)>-1000)
   const direct=await open(false,'&luogo=marulla')
   await ready(direct)
   assert.ok((await pose(direct)).x<-2200)
   await direct.keyboard.press('g')
-  await direct.waitForFunction(()=>window.sim.flight.elapsed>0 && window.sim.flight.area.x>-1000)
+  await direct.waitForFunction(()=>window.sim.flight.elapsed>0 && window.sim.flight.route==='centro')
   await direct.close()
-  console.log('Zona ovest OK · caricamento su richiesta, quattro partenze, link diretto e ritorno al centro')
+  const bilotti=await open(false,'&luogo=piazza-bilotti')
+  await ready(bilotti)
+  const p=await pose(bilotti)
+  assert.deepEqual([p.x,p.z],[-545,-1350])
+  await bilotti.close()
+  console.log('Città connessa OK · attraversamento dal Corso a ovest, mappa unica, partenze e link diretti')
 }
 
 async function walking(page) {
@@ -348,7 +367,7 @@ try {
     await benchmark(page,args.includes('--soak')?600:90,args.includes('--corso')?'corso':'centro')
   } else {
     await controls(page)
-    await west(page)
+    await connectedCity(page)
     await walking(page)
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)
