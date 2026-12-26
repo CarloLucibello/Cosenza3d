@@ -344,10 +344,10 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Soletta bianca con balconi grigi (BNL)',
     ring: [[-328.2, -706.1], [-322.9, -693.28], [-300.84, -702.88], [-301.94, -704.46], [-306.21, -704.68], [-309.64, -711.14], [-311.54, -712.18]],
-    ground: 5.7, floor: 2.8, floors: 4,
+    ground: 3.65, floor: 2.65, floors: 5,
     look: { wall: '#e6e6e1', trim: '#b5b5b0', base: '#8f8c86', shutters: null, blind: '#bdb7aa', rail: 'bars', railColor: '#c4c4c0', pilasters: '#f0f0ec' },
     sides: {
-      0: { shops: 'SSPS', rows: ['CCCC', 'CCCC', 'CCCC', 'CCCC', 'CCCC', 'CCCC'] },
+      0: { shops: 'SSPS', rows: ['CCCC', 'CCCC', 'CCCC', 'CCCC', 'CCCC'] },
       1: { blank: true },
       2: { rear: true },
       3: { rear: true },
