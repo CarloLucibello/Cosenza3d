@@ -14,9 +14,9 @@ Foto di riferimento: [frontale](https://commons.wikimedia.org/wiki/File:Facciata
 
 **Coperture.** Navata a due falde (colmo a 18,1 m sopra la soglia, gronda a 16,4 m) con lesene e finestre ad arco sotto la gronda; navate laterali a una falda più bassa, scure; bracci del transetto e abside a padiglione. Nessuna superficie ondulata: ogni falda è piana. Come per le case intorno, i coppi usano `surface('roof')` con `weather`.
 
-**Tiburio.** Quadrato di 13,6 m di lato sopra la crociera, intonaco color pesca, quattro archi per lato con fusti, fregio a mensole, tetto a piramide bassa con sporgenza. Gronda a 25,0 m, colmo a 28,4 m.
+**Tiburio.** Quadrato di 14,2 m di lato sopra la crociera, intonaco color pesca, quattro archi per lato con fusti, fregio a mensole, tetto a piramide bassa con sporgenza. Gronda a 25,0 m, colmo a 28,4 m.
 
-**Annesso.** Sette case con muri a intonaco (atlante delle finestre dei vicini), tetti a due e quattro falde e camini: sei sulla sagoma -1 e una su quella -3. Due cortili. Quello a nord-est della navata ha muri di macerie bassi e pavimento di terra.
+**Annesso.** Sette case con muri a intonaco (atlante delle finestre dei vicini), tetti a due e quattro falde e camini: sei sulla sagoma -1 e una su quella -3. Due cortili. Quello a nord-est della navata ha muri di macerie bassi e pavimento scuro.
 
 **Piazza.** Gradinata sulla larghezza della facciata: pianerottolo, nove gradini da 0,16 × 0,42 m, terrazza, poi gradini da 0,17 × 0,55 m che scendono finché incontrano il terreno. Il rilievo digitale inclina la piazza di circa l'11% verso nord-est, quindi la gradinata è a cuneo: i gradini a sinistra continuano più a lungo e a destra si fondono con il pendio. I gradini sono di pietra scura, con fianchi pieni che scendono sotto il terreno. Oltre i gradini il lastricato chiaro segue il rilievo a +2 cm e sfuma nel terreno ai bordi.
 
@@ -28,6 +28,6 @@ Sedici volumi: navata centrale (colmo + croce, 18,4 m sopra la soglia), due nava
 
 Tutte le quote sopra sono stime ricavate dalle foto, senza sopralluogo. In particolare sono stime l'altezza del tiburio, le navate laterali (nascoste dalle case nelle foto) e l'interno dell'isolato a nord-est. L'abside è rettangolare come la sagoma, senza la parte semicircolare. Il rilievo della piazza è quello del modello digitale, più inclinato di quello reale.
 
-Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 8.433 triangoli, contro sei mesh e 8.112 triangoli prima. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`.
+Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 8.425 triangoli, contro sei mesh e 8.112 triangoli prima. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`.
 
 [Vista nel gioco senza etichette](volo/piazza.jpg) · [Dati e attribuzioni](../public/data/README.txt)

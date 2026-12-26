@@ -23,7 +23,7 @@ export function addSquare(b: Builder, g: G) {
   b.frame = frame
   const gf = (a: number, d: number) => { const [u, , v] = frame.p([a, 0, d]); return g(u, v) }
   const { levels, end } = profile()
-  const AL = 13.2, AR = -13.2, step = .75, skin = .04
+  const AL = 13.2, AR = -13.2, step = .75, skin = .05
   const cols = Array.from({ length: Math.round((AL - AR) / step) + 1 }, (_, i) => AR + i * step)
   const height = (y: number, a: number, d: number) => Math.max(y, gf(a, d) + skin)
 
@@ -61,7 +61,7 @@ export function addSquare(b: Builder, g: G) {
   const ds = Array.from({ length: rows + 1 }, (_, j) => end + j * (dMax - end) / rows)
   const as = Array.from({ length: Math.round((aMax - aMin) / 1.5) + 1 }, (_, i) => aMin + i * (aMax - aMin) / Math.round((aMax - aMin) / 1.5))
   const fade = (a: number, d: number) => smooth(Math.min(a - aMin, aMax - a, dMax - d) / 1.8)
-  const H = (a: number, d: number) => gf(a, d) + .02 + (skin + .02) * fade(a, d)
+  const H = (a: number, d: number) => gf(a, d) + .04 + .04 * fade(a, d)
   for (let j = 0; j < ds.length - 1; j++) for (let i = 0; i < as.length - 1; i++) {
     const p = (a: number, d: number): V3 => [a, H(a, d), d]
     const [a0, a1, d0, d1] = [as[i], as[i + 1], ds[j], ds[j + 1]]

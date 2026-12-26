@@ -11,8 +11,8 @@ const backV = (u: number) => frontV(u) + FACADE.thick / Math.cos(front.turn)
 const aisleY = (u: number) => FACADE.aisle - .42 * (Math.abs(u) - N)
 const grey = (k: number): [number, number, number] => [k, k * .97, k * .94]
 
-export const TIB = { half: 6.8, cv: 15.3 }
-export const COLORS = { nave: 0xe6d1b1, trim: 0xf0e1c8, tiburio: 0xe0c0a0, tiburioTrim: 0xefd8b5, cornice: 0xd3ad82, window: 0x3a3330 }
+export const TIB = { half: 7.1, cv: 15.3 }
+export const COLORS = { nave: 0xe6d1b1, trim: 0xf0e1c8, tiburio: 0xdcc2a6, tiburioTrim: 0xefd8b5, cornice: 0xd3ad82, window: 0x3a3330 }
 
 /** Flat panel on a vertical wall, optionally round-headed. `at` is the wall point where along = 0. */
 export function panel(b: Builder, kind: 'dark' | 'wall' | 'stone', at: [number, number], tangent: [number, number], normal: [number, number],
@@ -57,8 +57,9 @@ function nave(b: Builder, g: G) {
   b.walls('stone', [[11.6, -29.49], [11.68, -24.48], [13.22, -24.21], [13.56, -17.67], [13.5, 9.3]], ground, aisleY, grey(.74), { closed: false })
   b.walls('stone', [[-12.24, 9.3], [-11.77, -31.16]], ground, aisleY, grey(.78), { closed: false })
   for (const v of [-10, 2]) {
-    panel(b, 'stone', [13.5, 0], [0, 1], [1, 0], v, .95, 4.4, 8.3, .95, .03, 0xa85f43)
-    panel(b, 'dark', [13.5, 0], [0, 1], [1, 0], v, .55, 4.9, 8.0, .55, .06, COLORS.window)
+    const u = 13.56 - .06 * (v + 17.67) / 26.97
+    panel(b, 'stone', [u, 0], [0, 1], [1, 0], v, .95, 4.4, 8.3, .95, .03, 0xa85f43)
+    panel(b, 'dark', [u, 0], [0, 1], [1, 0], v, .55, 4.9, 8.0, .55, .06, COLORS.window)
   }
 
   const lean = (s: 1 | -1) => {
@@ -104,15 +105,15 @@ function tiburio(b: Builder, g: G) {
   ]
   b.walls('wall', [[-half, v0], [half, v0], [half, v1], [-half, v1]], (u, v) => Math.min(base, g(u, v) - .5), () => eave, COLORS.tiburio)
   for (const { at, t, n } of faces) {
-    const c = n[0] ? cv : 0, lift = (o: number) => o
-    panel(b, 'wall', at, t, n, c, 4.4, 20.1, 23.4, 0, lift(.04), COLORS.tiburioTrim)
-    for (let k = 0; k < 4; k++) panel(b, 'dark', at, t, n, c + (k - 1.5) * 2.0, .64, 20.5, 23.1, .64, lift(.09), COLORS.window)
+    const c = n[0] ? cv : 0
+    panel(b, 'wall', at, t, n, c, 4.7, 20.1, 23.4, 0, .04, COLORS.tiburioTrim)
+    for (let k = 0; k < 4; k++) panel(b, 'dark', at, t, n, c + (k - 1.5) * 2.15, .68, 20.5, 23.1, .68, .09, COLORS.window)
     for (let k = 0; k < 5; k++) {
-      const x = at[0] + t[0] * (c + (k - 2) * 2.0) + n[0] * .1, z = at[1] + t[1] * (c + (k - 2) * 2.0) + n[1] * .1
+      const x = at[0] + t[0] * (c + (k - 2) * 2.15) + n[0] * .1, z = at[1] + t[1] * (c + (k - 2) * 2.15) + n[1] * .1
       const w = n[0] ? [.09, .11] : [.11, .09]
       b.box('wall', [x - w[0], x + w[0]], [20.2, 23.3], [z - w[1], z + w[1]], COLORS.tiburioTrim)
     }
-    for (let k = 0; k < 24; k++) panel(b, 'dark', at, t, n, c + (k - 11.5) * .52, .13, 23.95, 24.35, 0, .51, COLORS.window)
+    for (let k = 0; k < 26; k++) panel(b, 'dark', at, t, n, c + (k - 12.5) * .52, .13, 23.95, 24.35, 0, .51, COLORS.window)
   }
   for (const [y0, y1, o, col] of [[19.85, 20.1, .16, COLORS.tiburioTrim], [23.85, 24.45, .5, COLORS.cornice]] as const) {
     for (const s of [-1, 1]) {
