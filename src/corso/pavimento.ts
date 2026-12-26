@@ -16,7 +16,7 @@ const KENNEDY:Area[]=[
 ]
 
 // Stone, read off the 2026 photographs: brown-grey porphyry setts, darker at the fronts, grey slabs in the middle lane, pale limestone bands.
-const SETT='#a2917c', LANE='#9a8e82', GREY='#8f8a84', PALE='#d8cfbf'
+const SETT='#8e8078', LANE='#807875', GREY='#8f8a84', PALE='#d8cfbf'
 const LIFT=.035, TOP=.05
 
 const unit=(a:Point,b:Point):Point=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[0]-a[0])/l,(b[1]-a[1])/l] }
@@ -62,8 +62,16 @@ function bands():Slab[] {
   s.push(line([[-304.5,-631.4],[-300.5,-621.4],[-294.5,-608.2],[-287.7,-592.7],[-284.1,-583.6],[-279.5,-572.7],[-277.7,-567.3]],.5))
   // Via Piave to Via Isonzo: straight strip with square tiles to the west and dashes to the east
   const axis=unit([-340.5,-703.2],[-318.6,-647.7])
-  s.push(line([[-340.5,-703.2],[-318.6,-647.7]],.6))
-  for (const c of [[-342.7,-700.0],[-339.5,-691.6],[-336.4,-683.4],[-333.2,-675.3],[-329.5,-666.8],[-326.4,-658.5],[-323.2,-650.5]] as Point[]) s.push(rect(c,axis,1,1))
+  s.push({...line([[-340.5,-703.2],[-318.6,-647.7]],.6),kind:'grooves'})
+  for (const c of [[-342.7,-700.0],[-339.5,-691.6],[-336.4,-683.4],[-333.2,-675.3],[-329.5,-666.8],[-326.4,-658.5],[-323.2,-650.5]] as Point[]) {
+    s.push({...rect(c,axis,6,5.9,LANE),kind:'slabs',lift:.04})
+    s.push({...rect(c,axis,3.2,3.2,SETT),kind:'inlay',lift:.045})
+    s.push({...rect(c,axis,1,1,'#d6b98d'),kind:'tile'})
+  }
+  // Tactile spur at the foot of Modigliani's Cariatide.
+  s.push({...rect([-317.9,-655.6],axis,12,4,LANE),kind:'slabs',lift:.04})
+  s.push({...line([[-318.85,-654.72],[-318.3,-653.33]],.45),kind:'grooves'})
+  s.push({...line([[-320.28,-652.77],[-318.6,-653.43]],.45),kind:'grooves'})
   for (const c of [[-329.8,-695.8],[-331.3,-685.4],[-325.2,-668.8]] as Point[]) s.push(rect(c,axis,1.5,.3))
   // beyond Via Isonzo: tile chain and the long pale band along the west front
   for (const c of [[-352.1,-726.3],[-355.0,-734.6],[-357.9,-742.9],[-360.8,-750.8],[-364.2,-759.2],[-367.4,-767.6]] as Point[]) s.push(rect(c,[.37,.93],1,1))

@@ -34,12 +34,12 @@ Il LiDAR mostra la città prima del 2014: dove le foto del 2017-2026 contano pi�
 
 ## Fuori dal Corso
 
-- **Ponte San Francesco di Paola** di Calatrava, `src/corso/calatrava.ts`. L'asse viene da OpenStreetMap. Pilone, tirante e cavi sono in scala su una [foto dal Castello](https://commons.wikimedia.org/wiki/File:Cosenza_-_View_from_the_castle_-_1.jpg) dell'8 marzo 2026, a partire dai [104 m di altezza](https://en.wikipedia.org/wiki/San_Francesco_di_Paola_Bridge). Larghezza e appoggi sono stimati.
+- **Ponte San Francesco di Paola** di Calatrava, `src/corso/calatrava.ts`. L’asse viene da OpenStreetMap. La [scheda del ponte](../ponti.md#ponte-san-francesco-di-paola) distingue le misure di progetto dalle stime su foto e ortofoto.
 - **Palazzo con giardino pensile** di via Macallè, `src/corso/giardino.ts`. Il fronte viene dalla foto [Corso Mazzini 1](https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Mazzini_-_1.jpg), prato e piscina sul tetto dalla veduta aerea. I lati sulle altre strade sono stimati.
 
 ## Cosa resta stimato
 
 - Le altezze dei piani. Gronda e tetti sono quelli del LiDAR (vedi sotto), il numero di piani viene dalle foto e l'altezza di piano è il resto.
 - I fronti senza foto e i lati sulle strade laterali. Hanno finestre generiche.
-- La posizione di molte sculture, con uno scarto di 3–8 m. Quella della Spirale di Pomodoro può sbagliare di 15 m lungo il Corso, quella del Bifrontale in Piazza Bilotti è un'ipotesi.
+- La posizione di molte sculture, con uno scarto di alcuni metri. Per la [Spirale di Pomodoro](spirale.md) il riferimento è la fascia chiara vicino a Viale Trieste. Per il [Bifrontale di Consagra](consagra.md) sono gli ombrelloni accanto alla vela di Piazza Bilotti.
 - Gli edifici oltre il primo fronte, generati dalle sagome.

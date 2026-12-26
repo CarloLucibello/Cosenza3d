@@ -1,4 +1,4 @@
-# Ponti della confluenza
+# Ponti della confluenza e del Crati
 
 ## Riferimenti e scala
 
@@ -29,3 +29,15 @@ Il controllo geometrico usa il terreno effettivo di `landscape()` e verifica il 
 `footbridges()` in `src/bridges.ts` calcola la quota del cammino sugli impalcati stradali e pedonali. Esclude autostrade e ferrovie, lascia 45 cm per lato ai parapetti e raccorda gli imbocchi al terreno. Fuori dall’impalcato e dai raccordi restituisce `-Infinity`. Il percorso a piedi usa quindi i controlli ordinari su argini e acqua.
 
 Il test in `tests/world.test.mjs` attraversa il Ponte Alarico e il Ponte dei Pignatari a intervalli di 10 cm e controlla i raccordi su entrambe le sponde. Presso gli argini la pendenza può essere elevata perché l’impalcato segue il rilievo misurato.
+
+## Ponte San Francesco di Paola
+
+Verifica del 26 dicembre 2026. Il modello di Calatrava in `src/corso/calatrava.ts` usa l’asse di OpenStreetMap, compresi i raccordi alle rotatorie.
+
+- Il [progetto esecutivo SGAI](https://www.sgai.net/projects/crati-bridge/) indica 20 coppie di stralli, un impalcato largo 24 m e una campata di 30 m sopra la ferrovia. La [variante Seteco, p. 67](https://www.provincia.imperia.it/sites/default/files/allegati/incarichi-professionali/Curriculum%20Vitae_65.pdf#page=67) specifica anche il passo di 5,50 m, il percorso centrale largo 6,20 m e le due carreggiate da 7 m.
+- Le fonti divergono sull’altezza dell’antenna. Per la quota sopra l’impalcato il gioco usa gli 82 m indicati dal [costruttore Cimolai](https://www.cimolai.com/it/progetti/ponte-sul-crati/). Seteco riporta 79,60 m e SGAI oltre 90 m. I 64 m di arretramento della cima sono stimati dall’inclinazione di circa 51°.
+- Nella [veduta dal Castello dell’8 marzo 2026](https://commons.wikimedia.org/wiki/File:Cosenza_-_View_from_the_castle_-_1.jpg) di Benjamin Smith (CC BY-SA 4.0) si distinguono la curvatura in cima, il tirante posteriore con la traversa e gli attacchi sul piano stradale. L’[ortofoto Vantor del 10 ottobre 2025](places/corso-mazzini.md#fonti) aiuta a collocare il piede dell’antenna a est dei binari, circa 105 m dall’imbocco ovest. Sono approssimati i raccordi, il rialzo massimo di 8 m sulla linea fra gli imbocchi, i due tiranti di ritenuta e la geometria degli attacchi.
+
+Il drone incontra l’impalcato alla quota di ogni tratto e, nella fascia centrale, un ostacolo che segue la coppia di stralli più alta. Rimangono libere le corsie laterali sopra i parapetti. Il modello protegge tutto il ventaglio e non consente di passare tra i singoli cavi.
+
+Vista di profilo [prima](volo/calatrava-prima.jpg) e [dopo](volo/calatrava-dopo.jpg) con `node scripts/views.mjs .cache/viste "ponte=87,272,-834,12,0"`.

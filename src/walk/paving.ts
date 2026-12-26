@@ -5,48 +5,70 @@ import { riverside, telesio } from './route.ts'
 
 type Corner = [number, number, number, number] // x, z, u, v
 
+const slabWidth=356
+
 function stonework() {
   const rand=random(9127)
   const canvas=document.createElement('canvas')
   canvas.width=1024
   canvas.height=2048
   const g=canvas.getContext('2d')!
-  g.fillStyle='#827e74'
+  g.fillStyle='#565049'
   g.fillRect(0,0,1024,2048)
-  const widths=[0,56,89,183,277,371,465,559,653,747,841,935,968,1024]
-  for(let i=1;i<widths.length;i++) {
-    const x=widths[i-1], w=widths[i]-x
-    const kerb=w===56, channel=w===33
-    const count=kerb?17:channel?14:12
-    const stops=Array.from({length:count},(_,j)=>(j+rand()*.36)*2048/count)
-    stops.push(2048+stops[0])
-    for(let j=0;j<count;j++) {
-      const y=stops[j], h=stops[j+1]-y
-      const shade=Math.round((kerb?159:channel?202:184)+rand()*28)
-      for(const top of [y,y-2048]) {
+  for(const start of [0,1024-slabWidth]) {
+    let y=0
+    for(let i=0;i<42;i++) {
+      const bottom=i===41?2048:Math.round((i+1+rand()*.16)*2048/42)
+      for(let x=start-(i%2?44:0);x<start+slabWidth;) {
+        const w=76+Math.floor(rand()*38)
+        const left=Math.max(x,start), right=Math.min(x+w,start+slabWidth)
+        x+=w
+        if(right-left<6) continue
+        const shade=Math.round(164+rand()*26)
+        g.fillStyle='rgb('+shade+','+(shade-5)+','+(shade-13)+')'
         g.beginPath()
-        g.roundRect(x+1.1,top+1.2,w-2.2,h-2.4,1.8+rand()*2.2)
-        g.fillStyle='rgb('+shade+','+(shade-6)+','+(shade-15)+')'
+        g.roundRect(left+1,y+1,right-left-2,bottom-y-2,1.3+rand()*1.8)
         g.fill()
-        g.strokeStyle='#40332640'
-        g.lineWidth=1.5
-        g.stroke()
-        g.fillStyle='#fff4dc70'
-        g.fillRect(x+3,top+2,w-6,1.4)
-        g.fillRect(x+2,top+3,1,h-6)
+        g.fillStyle='#fff4dc52'
+        g.fillRect(left+3,y+1,right-left-6,1+rand())
+        for(let j=0;j<7;j++) {
+          g.fillStyle=rand()<.5?'#30282020':'#f9ebce16'
+          g.fillRect(left+rand()*(right-left),y+rand()*(bottom-y),2+rand()*7,1+rand()*2)
+        }
       }
-    }
-    if(kerb) {
-      const y=i===1?408:1440
-      g.fillStyle='#655e51'
-      g.fillRect(x+3,y,w-6,88)
-      g.fillStyle='#302e29'
-      for(let j=0;j<10;j++) g.fillRect(x+7,y+6+j*8,w-14,4)
+      y=bottom
     }
   }
+  for(const x of [slabWidth,1024-slabWidth-25]) for(let y=0;y<2048;y+=128) {
+    g.fillStyle=rand()<.5?'#9b938a':'#918b82'
+    g.fillRect(x+1,y+1,23,126)
+  }
+
+  // Worn river pebbles between two longitudinal rows of kerbstones.
+  const edge=slabWidth+25
+  g.fillStyle='#928471'
+  g.fillRect(edge,0,1024-2*edge,2048)
+  for(let y=8;y<2048;y+=16) {
+    for(let x=edge+9+rand()*6;x<1024-edge-7;x+=15+rand()*5) {
+      const z=y+rand()*5-2.5, shade=Math.round(108+rand()*76)
+      g.beginPath()
+      g.ellipse(x,z,6+rand()*5,4+rand()*4,rand()*Math.PI,0,Math.PI*2)
+      g.fillStyle='rgb('+shade+','+(shade-6)+','+(shade-13)+')'
+      g.fill()
+      g.strokeStyle='#31291e60'
+      g.lineWidth=1.3
+      g.stroke()
+      g.fillStyle='#fff9de55'
+      g.fillRect(x-4,z-4,2+rand()*5,1.6)
+    }
+  }
+  g.fillStyle='#5b534b'
+  g.fillRect(edge,1380,1024-2*edge,56)
+  g.fillStyle='#292824'
+  for(let x=edge+6;x<1024-edge-6;x+=8) g.fillRect(x,1386,4,44)
   const pixels=g.getImageData(0,0,1024,2048)
   for(let i=0;i<pixels.data.length;i+=4) {
-    const grit=rand()*22-11
+    const grit=rand()*12-6
     for(let j=0;j<3;j++) pixels.data[i+j]+=grit
   }
   g.putImageData(pixels,0,0)
@@ -87,23 +109,26 @@ export function addPaving(scene:THREE.Scene,ground:Ground) {
       }
     }
   }
-  function pave(path:Point[],half:number,lift:number) {
+  function pave(path:Point[],half:number,lift:number,pebbles=false) {
+    // Outside Telesio repeat only the flagstones, at the same scale.
+    const strips=pebbles?1:Math.max(1,Math.round(half/1.03)), span=pebbles?1:slabWidth/1024
     let along=0
     const edges=path.map(([x,z],i)=>{
       const prev=path[Math.max(0,i-1)],next=path[Math.min(path.length-1,i+1)]
       const k=half/dist(prev,next)
       const dx=(next[0]-prev[0])*k, dz=(next[1]-prev[1])*k
       if(i) along+=dist(prev,path[i])
-      const row=along/(4*half)
-      return [[x+dz,z-dx,0,row],[x-dz,z+dx,1,row]] as [Corner,Corner]
+      const row=along*strips*span/(4*half)
+      return (k:number,u:number):Corner=>[x+dz*k,z-dx*k,u,row]
     })
-    for(let i=1;i<edges.length;i++) {
-      const [a,b]=edges[i-1], [c,d]=edges[i]
-      patch([a,c,d,b],lift)
+    for(let i=1;i<edges.length;i++) for(let j=0;j<strips;j++) {
+      const a=1-2*j/strips, b=1-2*(j+1)/strips
+      const prev=edges[i-1], next=edges[i]
+      patch([prev(a,0),next(a,0),next(b,span),prev(b,span)],lift)
     }
   }
   pave([...riverside,telesio[0]],1.08,.015)
-  pave([...telesio,[284.8,315]],2.95,.024)
+  pave([...telesio,[284.8,315]],2.95,.024,true)
   const ring:Point[]=Array.from({length:33},(_,i)=>{
     const a=2*Math.PI*i/32
     return [280.7+10.2*Math.cos(a),325.1+10.2*Math.sin(a)]
