@@ -21,9 +21,32 @@
 | TINITALY, usato fino a dicembre 2026 | 5,05 m | 12,80 m |
 | LiDAR ridotto alla griglia di gioco da 5 m | 0,17 m | 0,65 m |
 
-Il confronto è con il `dtm` a 1 m nell'area centrale. Muretti e gradini più stretti di 5 m non si vedono nel terreno: li disegnano i modelli.
+Il confronto è con il `dtm` a 1 m nell'area centrale. Muretti e gradini più stretti di 5 m non si vedono nel terreno: li disegnano i modelli. Lungo le rive del centro la griglia è tre volte più fitta.
 
 Sotto le case il laser tocca terra di rado e il `dtm` ha punte spurie. `scripts/terrain.py` ignora quelle celle e raccorda il suolo dalle strade intorno.
+
+### Edifici, monumenti e ponti
+
+![Prima a sinistra e dopo a destra. Dall'alto: la vista dal Ponte Alarico, il colle del Castello, il Castello, il centro storico](volo/lidar.jpg)
+
+Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri. "Prima" è la versione pubblicata il 26 dicembre 2026.
+
+| | Prima | Dopo |
+|---|---:|---:|
+| Case generate, centro e Corso | 6,76 | 0,79 |
+| Case generate, zona ovest | 8,51 | 1,06 |
+| Castello | 22,44 | 2,05 |
+| Duomo | 5,22 | 1,09 |
+| Rendano | 3,73 | 1,05 |
+| Palazzo Arnone | 4,58 | 1,44 |
+| San Francesco di Paola | 4,65 | 1,68 |
+| Cappuccinelle | 6,36 | 1,13 |
+| Palazzi di Corso Mazzini, quattro gruppi | 4,26–7,67 | 1,74–1,86 |
+| Ponti del centro | 6,04 | 0,34 |
+
+Lo scarto che resta viene soprattutto dai bordi dei tetti, che a 1 m sfumano, dagli alberi sopra i tetti e dalle parti cambiate dopo i voli. Nel Castello pesa l'ala est: il LiDAR ne vede il pavimento, il modello ha la terrazza delle foto.
+
+**Verifica con una foto.** La posizione da cui è stata scattata [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg) si ricava dal profilo del colle nel LiDAR, da cupola e campanile di San Domenico e dalla quota del Ponte Alarico. Il profilo coincide entro 11 pixel su un'immagine larga 1.512. Per rivedere il punto apri `?view=57.6,240.4,-412.4,209.7,-0.3&hud=0`.
 
 ## File e convenzioni
 

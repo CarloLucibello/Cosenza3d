@@ -78,6 +78,21 @@ Per ripetere le inquadrature della passeggiata dopo la build, indica la distanza
 node scripts/views.mjs docs/volo piedi-busento=piedi:79 piedi-telesio=piedi:184 piedi-duomo=piedi:471 piedi-rendano=piedi:824
 ```
 
+## Città sul rilievo LiDAR
+
+Misure del 27 dicembre 2026 su Linux con RTX 5090, Chromium headless 156.0.8078.4 e viewport di 1440 × 900 pixel. "Prima" è `main` a `14e82f9`, misurato sullo stesso computer.
+
+| | Prima | Dopo |
+|---|---:|---:|
+| FPS mediani, p95 | 59,9 · 16,7 ms | 59,9 · 16,7 ms |
+| Trasferimento iniziale | 10,54 MB | 11,56 MB |
+| Triangoli, massimo dei campioni sul volo del centro | 3.341.087 | 3.237.587 |
+| Heap JavaScript a 45 s | 279 MB | 320 MB |
+
+L'avvio su localhost dura circa 0,4 s in più, su circa 3,2 s misurati con il profilatore attivo. Sul volo lungo il Corso un fotogramma su 5.393 ha superato i 100 ms.
+
+Passano i 24 controlli del mondo e il collaudo desktop, a piedi e touch emulato. Il margine minimo del volo guidato è 9,25 m nel centro e 5,92 m sul Corso. Restano da provare i telefoni reali.
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.

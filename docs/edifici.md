@@ -14,7 +14,7 @@
 
 **Sono misurati** volumi, altezze, pendenze e cortili. **Restano verosimili** i colori, il numero dei piani e la posizione delle finestre. I confini fra due case con lo stesso tetto non si possono vedere dall'alto.
 
-Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi con una vista aerea del 2025 ha trovato alberi, parcheggi, cortili e il monumento di Piazza XV Marzo. Lo script ne esclude 68. Conserva quelle sostituite da un modello e cinque edifici costruiti dopo i voli.
+Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi con una vista aerea del 2025 ha trovato alberi, parcheggi, cortili e il monumento di Piazza XV Marzo. Lo script ne esclude 68. Conserva quelle sostituite da un modello e cinque edifici costruiti dopo i voli. In periferia vale il contrario: le sagome grandi che mancano sono quasi sempre edifici nuovi. Nella fascia intermedia le 96 più grandi sono state guardate una per una e 47 sono segnate con `new`. A ovest restano quelle sopra i 100 m² fuori da strade, campi e parcheggi.
 
 | Correzione in `scripts/building_overrides.json` | Effetto |
 |---|---|
@@ -32,6 +32,8 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `party` | Indici dei lati a contatto con un altro edificio |
 | `over` | Per ogni lato in `party`, la quota più bassa del tetto vicino. Se il muro la supera di oltre 4 m ha finestre. |
 | `modern` | Isolato a nord del Busento |
+
+`scripts/ovest.py` e `scripts/collegamento.py` usano le stesse funzioni per la zona ovest e per la fascia intermedia.
 
 `context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. La scena mostra quelli con centro entro circa 3,2 km.
 
