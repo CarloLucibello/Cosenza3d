@@ -26,6 +26,13 @@ export function plant(x:number, y:number, z:number, kind:number, dm:number, rand
 // Plants created before vegetation() (river banks) join the same instanced sets.
 export function addPlants(list: Plant[]) { pending.push(...list) }
 
+const noise=`float hash31(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float vnoise(vec3 x){
+  vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
+  return mix(mix(mix(hash31(i),hash31(i+vec3(1,0,0)),f.x),mix(hash31(i+vec3(0,1,0)),hash31(i+vec3(1,1,0)),f.x),f.y),
+             mix(mix(hash31(i+vec3(0,0,1)),hash31(i+vec3(1,0,1)),f.x),mix(hash31(i+vec3(0,1,1)),hash31(i+vec3(1,1,1)),f.x),f.y),f.z);
+}
+`
 const common = /* glsl */`
 attribute vec3 offset;
 attribute vec4 shape;
@@ -34,12 +41,7 @@ attribute float part;
 varying vec4 vTree;
 varying vec3 vLocal;
 varying vec3 vTint;
-float hash31(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float vnoise(vec3 x){
-  vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
-  return mix(mix(mix(hash31(i),hash31(i+vec3(1,0,0)),f.x),mix(hash31(i+vec3(0,1,0)),hash31(i+vec3(1,1,0)),f.x),f.y),
-             mix(mix(hash31(i+vec3(0,0,1)),hash31(i+vec3(1,0,1)),f.x),mix(hash31(i+vec3(0,1,1)),hash31(i+vec3(1,1,1)),f.x),f.y),f.z);
-}
+${noise}
 vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   int k=int(s.x+.5);
   float H=s.y, W=s.z, seed=s.w;
@@ -52,8 +54,9 @@ vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
     vert=d.y*.25;
     return vec3(d.x,0.,d.z)*r*H*(1.-.5*d.y)+vec3(0.,d.y*H*(b+.5*(1.-b)),0.);
   }
+  if (part>1.5 && (k==1 || k==2 || k==7)) { vert=0.; return vec3(0.,H*.6,0.); }
   float amp=k==0?.3:k==1?.22:k==2?.1:k==3?.34:k==4?.12:k==5?.2:k==6?.36:.2;
-  float y01=d.y*.5+.5, f=1., yy=d.y, lo=-1., hi=1.;
+  float y01=clamp(d.y*.5+.5,0.,1.), f=1., yy=d.y, lo=-1., hi=1.;
   if (k==2) f=pow(1.-y01,.62)*(.5+.5*smoothstep(0.,.4,y01));
   if (k==4) f=pow(1.-y01,.42)*(.62+.38*smoothstep(0.,.3,y01));
   if (k==7) f=pow(1.-y01,.5);
@@ -68,7 +71,13 @@ vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   float fq=1.8;
   #endif
   float n=vnoise(d*fq+seed*17.3)-.5, n2=vnoise(d*fq*2.5+seed*5.1)-.5;
-  float lump=1.+amp*(n*1.8+n2*.9);
+  float n3=vnoise(d*7.1+seed*23.9)-.5;
+  #ifdef VFAR
+  float detailAmp=.2;
+  #else
+  float detailAmp=.075;
+  #endif
+  float lump=1.+amp*(n*1.8+n2*.9)+n3*(k==2?.025:detailAmp);
   vec3 p;
   p.xz=d.xz*W*f*lump;
   vert=clamp((yy-lo)/(hi-lo),0.,1.);
@@ -83,61 +92,79 @@ vec3 treeRotate(vec3 p, float seed) {
 
 type Lod = 'near'|'mid'|'far'
 
-function shaders(material: THREE.Material, depth: boolean, leafy: boolean) {
+function shaders(material: THREE.Material, depth: boolean, branches?: THREE.Texture) {
   material.onBeforeCompile = shader => {
-    shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\n'+common)
+    if (branches) shader.uniforms.foliageMask={value:branches}
+    const leafVaryings=branches?'varying vec2 vMaskUv; varying float vMaskPart;':''
+    const uv=branches?'vMaskUv=foliageUv; vMaskPart=part;':''
     const place = 'float tv; vec3 treeP=treeLocal(position,part,shape,tv);'
-    if (depth) shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>',place+'\nvec3 transformed=treeRotate(treeP,shape.w)+offset;')
-    else {
+    const vertex='vec3 transformed=treeRotate(treeP,shape.w)+offset;'+uv
+    shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\n'+common+'attribute vec2 foliageUv;'+leafVaryings)
+    if (branches) shader.fragmentShader='uniform sampler2D foliageMask;'+leafVaryings+'\n'+shader.fragmentShader
+      .replace('#include <alphamap_fragment>',`
+        if (vMaskPart>1.5) {
+          vec4 leaf=texture2D(foliageMask,vMaskUv);
+          diffuseColor*=vec4(leaf.rgb*2.85,leaf.a);
+        }`)
+    if (depth) {
+      shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',place+vertex)
+    } else {
       shader.vertexShader = shader.vertexShader
         .replace('#include <beginnormal_vertex>',place+`
           int tk=int(shape.x+.5);
           vec3 objectNormal=treeRotate(normalize(normal+vec3(0.,part<.5?0.:(tk==2||tk==4?.1:.42),0.)),shape.w);`)
-        .replace('#include <begin_vertex>','vec3 transformed=treeRotate(treeP,shape.w)+offset;\nvTree=vec4(tv,shape.w,part,shape.x);\nvLocal=treeP;\nvTint=tint;')
+        .replace('#include <begin_vertex>',vertex+'vTree=vec4(tv,shape.w,part,shape.x); vLocal=treeP; vTint=tint;')
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>',`#include <common>
           varying vec4 vTree;
           varying vec3 vLocal;
           varying vec3 vTint;
-          float hash31(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-          float vnoise(vec3 x){
-            vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f);
-            return mix(mix(mix(hash31(i),hash31(i+vec3(1,0,0)),f.x),mix(hash31(i+vec3(0,1,0)),hash31(i+vec3(1,1,0)),f.x),f.y),
-                       mix(mix(hash31(i+vec3(0,0,1)),hash31(i+vec3(1,0,1)),f.x),mix(hash31(i+vec3(0,1,1)),hash31(i+vec3(1,1,1)),f.x),f.y),f.z);
-          }`)
+          ${noise}`)
         .replace('#include <color_fragment>',`
           float tdist=length(vViewPosition);
-          float tnear=${leafy ? '1.-smoothstep(50.,190.,tdist)' : '0.'};
+          float tnear=${branches ? '1.-smoothstep(50.,190.,tdist)' : '0.'};
           if (vTree.z<.5) diffuseColor.rgb=vec3(.11,.085,.065)*(.75+.5*vTree.x);
           else {
             float vert=vTree.x, seed=vTree.y;
-            float c1=vnoise(vLocal*.42+seed*9.);
-            float c2=vnoise(vLocal*1.35+seed*3.7);
-            float seam=1.-abs(vnoise(vLocal*1.7+seed*5.)*2.-1.);
-            float c=c1*.55+c2*.45*(.3+.7*tnear);
+            float c=vnoise(vLocal*.48+seed*3.), seam=vnoise(vLocal*1.35+seed*7.);
+            c=mix(c,seam,.42);
             float ao=mix(.5,1.08,pow(vert,.65));
-            float s=ao*(.86+.72*c)*(1.-.16*pow(seam,3.)*(.4+.6*tnear));
+            float s=ao*(.48+1.14*c)*(.74+.52*seam);
             vec3 warm=vec3(1.05,1.01,.86), cool=vec3(.78,.9,.92);
             diffuseColor.rgb*=vTint*s*mix(cool,warm,smoothstep(.3,.85,vert*.5+c*.6));
-            ${leafy ? `
+            ${branches ? `
             // Leaf clusters: light tips, dark gaps, and a frayed outline.
-            float tleaf=1.-smoothstep(45.,150.,tdist);
-            float leaves=vnoise(vLocal*3.6+seed*11.)*.5+vnoise(vLocal*8.3+seed*2.)*.5;
-            float clump=smoothstep(.3,.68,leaves);
-            diffuseColor.rgb*=mix(1.,.5+.86*clump,tleaf);
+            float tleaf=1.-smoothstep(70.,520.,tdist);
+            if (tdist<520.) {
+              float leaves=vnoise(vLocal*2.8+seed*11.)*.56+vnoise(vLocal*6.7+seed*2.)*.44;
+              float clump=smoothstep(.28,.7,leaves);
+              float sun=vnoise(vLocal*.65+seed*19.);
+              diffuseColor.rgb*=mix(1.,.4+.8*clump,tleaf);
+              diffuseColor.rgb*=1.+tleaf*(sun-.5)*.24;
+              if (tdist<240. && vTree.z<1.5) {
+                vec2 patchUv=(vLocal.xz+vLocal.y*vec2(.73,.88))*.37+seed;
+                vec4 leaf=texture2D(foliageMask,patchUv);
+                diffuseColor.rgb*=mix(1.,.72+leaf.g*leaf.a*2.7,tnear);
+                float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
+                float ragged=smoothstep(.22,.9,rim)*(1.-smoothstep(90.,240.,tdist));
+                float edgeNoise=vnoise(vLocal*4.9+seed*13.);
+                if (leaves<.18+ragged*(.22+edgeNoise*.42) && ragged>.0) discard;
+              }
+            }
+            ` : `
             float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
-            float ragged=smoothstep(.3,.95,rim)*(1.-smoothstep(90.,240.,tdist));
-            if (leaves<.2+ragged*.42*step(.02,ragged) && ragged>.0) discard;` : ''}
+            if (seam<.34*smoothstep(.35,.8,rim)) discard;
+            `}
           }`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-          ${leafy ? `if (vTree.z>.5) {
+          ${branches ? `if (vTree.z>.5 && tnear>.001) {
             vec3 q=vLocal*1.1+vTree.y*7., q2=vLocal*4.4+vTree.y*3.;
             normal=normalize(normal+(vec3(vnoise(q),vnoise(q+17.1),vnoise(q+31.7))-.5)*1.1*tnear
               +(vec3(vnoise(q2),vnoise(q2+17.1),vnoise(q2+31.7))-.5)*1.5*(1.-smoothstep(30.,110.,length(vViewPosition))));
           }` : ''}`)
     }
   }
-  material.customProgramCacheKey = () => (depth?'d':'l')+(leafy?'1':'0')
+  material.customProgramCacheKey = () => (depth?'d':'l')+(branches?'1':'0')
 }
 
 function crownGeometry(level: number) {
@@ -170,7 +197,7 @@ const octahedron = { pos:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
   faces:[[0,2,4],[4,2,1],[1,2,5],[5,2,0],[4,3,0],[1,3,4],[5,3,1],[0,3,5]] }
 
 function template(lod: Lod, detail: number) {
-  const position:number[]=[], normal:number[]=[], part:number[]=[], index:number[]=[]
+  const position:number[]=[], normal:number[]=[], uv:number[]=[], part:number[]=[], index:number[]=[]
   const shapes=lod==='near'?lobes:[[0,0,0,1,0]]
   for (const [cx,cy,cz,r,level] of shapes) {
     const {pos,faces}=detail<0 ? octahedron : crownGeometry(lod==='near'?(level??0):detail)
@@ -179,14 +206,42 @@ function template(lod: Lod, detail: number) {
       const l=Math.hypot(...p), u=[p[0]/l,p[1]/l,p[2]/l]
       const q=[cx+u[0]*r,cy+u[1]*r,cz+u[2]*r], m=Math.hypot(...q)||1
       position.push(...q)
+      uv.push(0,0)
       // Lobe and crown directions are mixed so the lobes read as one crown.
       const nx=u[0]*.55+q[0]/m*.45, ny=u[1]*.55+q[1]/m*.45, nz=u[2]*.55+q[2]/m*.45, nl=Math.hypot(nx,ny,nz)
       normal.push(nx/nl,ny/nl,nz/nl); part.push(1)
     }
     for (const f of faces) index.push(f[0]+base,f[1]+base,f[2]+base)
   }
+  if (lod!=='far') {
+    const rand=random(lod==='near'?827:detail<1?431:973), sprigs=lod==='near'?42:detail<1?9:16
+    for (let i=0;i<sprigs;i++) {
+      const a=rand()*Math.PI*2, y=(rand()-.49)*1.68, r=.86*Math.sqrt(1-y*y)
+      const center=[Math.cos(a)*r,y,Math.sin(a)*r]
+      const out=new THREE.Vector3(...center).normalize()
+      let tangent=new THREE.Vector3().crossVectors(out,new THREE.Vector3(0,1,0))
+      if (tangent.lengthSq()<.01) tangent.set(1,0,0)
+      tangent.normalize()
+      const bitangent=new THREE.Vector3().crossVectors(out,tangent).normalize()
+      const tile=Math.floor(rand()*4), tx=tile%2, ty=Math.floor(tile/2)
+      const base=position.length/3, width=.21+rand()*.1, height=.24+rand()*.11
+      for (let plane=0;plane<2;plane++) {
+        const angle=plane*Math.PI*.56+rand()*.35, u=tangent.clone().multiplyScalar(Math.cos(angle)).addScaledVector(bitangent,Math.sin(angle))
+        const v=new THREE.Vector3().crossVectors(out,u).addScaledVector(out,plane===0?.85:-1.6).normalize()
+        const c=new THREE.Vector3(...center)
+        const corners=[c.clone().addScaledVector(u,-width).addScaledVector(v,-height),c.clone().addScaledVector(u,width).addScaledVector(v,-height),
+          c.clone().addScaledVector(u,width).addScaledVector(v,height),c.clone().addScaledVector(u,-width).addScaledVector(v,height)]
+        for (const [j,p] of corners.entries()) {
+          position.push(p.x,p.y,p.z); normal.push(out.x,out.y,out.z); part.push(2)
+          const lx=j===1||j===2?1:0, ly=j>=2?1:0
+          uv.push((tx+.02+lx*.96)/2,(ty+.02+ly*.96)/2)
+        }
+        index.push(base+4*plane,base+4*plane+1,base+4*plane+2,base+4*plane,base+4*plane+2,base+4*plane+3)
+      }
+    }
+  }
   const base=position.length/3
-  const push=(x:number,y:number,z:number,nx:number,nz:number)=>{ position.push(x,y,z); normal.push(nx,0,nz); part.push(0) }
+  const push=(x:number,y:number,z:number,nx:number,nz:number)=>{ position.push(x,y,z); normal.push(nx,0,nz); uv.push(.125,.125); part.push(0) }
   if (lod==='near') {
     for (const y of [0,1]) for (let i=0;i<4;i++) {
       const a=i*Math.PI/2+Math.PI/4
@@ -203,12 +258,13 @@ function template(lod: Lod, detail: number) {
   const g=new THREE.InstancedBufferGeometry()
   g.setAttribute('position',new THREE.Float32BufferAttribute(position,3))
   g.setAttribute('normal',new THREE.Float32BufferAttribute(normal,3))
+  g.setAttribute('foliageUv',new THREE.Float32BufferAttribute(uv,2))
   g.setAttribute('part',new THREE.Float32BufferAttribute(part,1))
   g.setIndex(index)
   return g
 }
 
-function instances(lod: Lod, capacity: number, leafy: boolean, detail: number) {
+function instances(lod: Lod, capacity: number, detail: number, branches?:THREE.Texture) {
   const geometry=template(lod,detail)
   const buffer=new THREE.InstancedInterleavedBuffer(new Float32Array(capacity*STRIDE),STRIDE)
   buffer.setUsage(THREE.DynamicDrawUsage)
@@ -219,9 +275,10 @@ function instances(lod: Lod, capacity: number, leafy: boolean, detail: number) {
   const defines=lod==='far'?{FAR:1,VFAR:1}:lod==='mid'&&detail<1?{FAR:1}:undefined
   const material=new THREE.MeshLambertMaterial()
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide})
+  if (branches) for (const m of [material,depth]) { m.alphaTest=.31; m.side=THREE.DoubleSide }
   if (defines) for (const m of [material,depth]) Object.assign(m,{defines})
-  shaders(material,false,leafy)
-  shaders(depth,true,false)
+  shaders(material,false,branches)
+  shaders(depth,true,branches)
   const mesh=new THREE.Mesh(geometry,material)
   mesh.customDepthMaterial=depth
   mesh.castShadow=mesh.receiveShadow=true
@@ -229,7 +286,8 @@ function instances(lod: Lod, capacity: number, leafy: boolean, detail: number) {
   return { mesh, buffer, geometry, array:buffer.array as Float32Array, count:0, capacity }
 }
 
-export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: Ground, mobile: boolean) {
+export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: Ground, mobile: boolean, branches: THREE.Texture, bridge: Ground) {
+  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   const rand=random(6631)
   const all: Plant[]=[...pending]
   pending.length=0
@@ -237,12 +295,16 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
     const kind=Math.floor(v/1000)
     if (Math.abs(x+88)<12 && Math.abs(z-284)<26) continue // approach to the castle gate
     if (mobile && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
-    all.push(plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1))
+    const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1)
+    const r=tree[5]*.73
+    if (bridge(x,z)>-Infinity || bridge(x-r,z)>-Infinity || bridge(x+r,z)>-Infinity ||
+        bridge(x,z-r)>-Infinity || bridge(x,z+r)>-Infinity) continue
+    all.push(tree)
   }
   const n=all.length, data=new Float32Array(n*STRIDE)
   all.forEach((p,i)=>data.set(p,i*STRIDE))
   const nearRange=mobile?0:230, midRange=mobile?330:480
-  const sets={ near:instances('near',mobile?1:4200,!mobile,0), mid:instances('mid',n,false,mobile?0:1), far:instances('far',n,false,mobile?-1:0) }
+  const sets={ near:instances('near',mobile?1:4200,0,branches), mid:instances('mid',n,mobile?0:1,branches), far:instances('far',n,mobile?-1:0) }
   const group=new THREE.Group()
   group.name='Alberi'
   group.userData.sets=sets

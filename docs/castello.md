@@ -65,12 +65,11 @@ Sul piano della corte (y = 0): ala nord 10,4 m alla gronda del portico, 13,4 m a
 
 ## Materiali
 
-Quattro tele su canvas in `src/castle/stone.ts` (512 px, senza dipendere da `surface()`):
+Il pietrame irregolare delle mura e il prato della corte usano [texture fotografiche](materiali.md). Il lucernario della terrazza ha una griglia di montanti e due controventi diagonali. Le tre texture da 512 px generate su canvas in `src/castle/stone.ts` coprono gli altri tipi di muratura e pavimentazione.
 
-- pietrame irregolare grigio-beige con malta scura, rare schegge di laterizio, colature e macchie chiare;
-- conci regolari color sabbia chiara per spigoli, stipiti, ghiere, cornici e per i piani delle terrazze;
-- pietrame con fasce di mattoni per i ruderi e per le toppe di restauro sul muro est;
-- ciottoli grigi per la strada di accesso.
+- Conci regolari color sabbia chiara per spigoli, stipiti, ghiere, cornici e i piani delle terrazze.
+- Pietrame con fasce di mattoni per i ruderi e per le toppe di restauro sul muro est.
+- Ciottoli grigi per la strada di accesso.
 
 Le tegole usano `surface('roof')` con tinta 0xccab93 (0xc2a38d sulla falda ovest) e `weather(…, 'tiles')`, la muratura `weather(…, 'plaster')`, come le case del centro. La luminosità sale con la quota, i piedi dei muri sono più scuri e verdastri.
 
@@ -86,8 +85,8 @@ Venti sagome in `solids`, tutte con la stessa quota della geometria visibile (±
 
 | | Prima | Dopo |
 |---|---|---|
-| Mesh (chiamate di disegno) | 3 | 6 (pietrame, conci, fasce di mattoni, ciottoli, tegole, tinte unite) |
-| Triangoli | 7.644 | 6.334 |
+| Mesh (chiamate di disegno) | 3 | 7 (pietrame, conci, fasce di mattoni, ciottoli, tegole, prato, tinte unite) |
+| Triangoli | 7.644 | 6.324 |
 
 Limite: 8 mesh e 20.000 triangoli. Il numero di triangoli è stampato da un controllo in Node, non è nel collaudo del repository.
 

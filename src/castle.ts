@@ -129,12 +129,8 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
 
   // ---- courtyard ----------------------------------------------------------------------------------
   const yard:Point[]=[[-23.3,-12.3],[3.4,-12.3],[3.4,19.1],[-22.8,19.1]]
-  cap('plain',C.grass,yard,0)
-  for (let x=-22.6;x<.8;x+=3.9) for (let z=-11.6;z<18.4;z+=3.75) {
-    const c=()=>new THREE.Color(C.grass).multiplyScalar(.94+rng()*.12).getHex()
-    b.face('plain',[c(),c(),c(),c()],[0,1,0],[x,.01,z],[x+3.9,.01,z],[x+3.9,.01,z+3.75],[x,.01,z+3.75])
-  }
-  cap('plain',C.path,rect(.9,3.4,-12.3,19.1),.04)
+  cap('soil',C.grass,yard,0)
+  cap('ashlar',C.path,rect(.9,3.4,-12.3,19.1),.04)
   for (const z of [-11.6,18.4]) box('ashlar',C.ash,-22.6,.9,0,.4,z-.2,z+.2)
   box('ashlar',C.ash,.6,1,0,.4,-11.8,18.6)
   box('ashlar',C.ash,-22.9,-22.5,0,.4,-12,19)
@@ -233,6 +229,9 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   solid(east,10.7)
   // skylight and utilities on the terrace
   b.face('plain',C.glass,[0,1,0],[7.8,8.95,4],[12.4,8.95,4],[12.4,8.95,16],[7.8,8.95,16])
+  for (let i=0;i<5;i++) box('plain',C.iron,7.8,12.4,8.95,9.07,3.94+3*i,4.06+3*i)
+  for (const [a,c] of [[[7.8,4],[12.4,16]],[[12.4,4],[7.8,16]]] as [Point,Point][])
+    prism('plain',0xb7b6ac,ring4(a,c,.14),9.06,9.18)
   box('plain',C.iron,7.6,7.8,8.7,9.1,4,16); box('plain',C.iron,12.4,12.6,8.7,9.1,4,16)
   box('plain',C.grey,5.4,6.6,8.7,9.6,-3,-1.6)
 
@@ -253,7 +252,11 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   const lift=frame([-1.8,19.1],[0,-1])
   flat(lift,'plain',C.glass,[[.9,1.8],[2.1,1.8],[2.1,12.4],[.9,12.4]],.04)
   fbox(lift,'plain',C.grey,-.1,3.9,14.2,14.7,-.1,.1)
-  solid(rect(-5.6,-1.8,19.1,22.9),14.6)
+  box('ashlar',C.ash,-5.7,-1.7,14.3,14.63,19,23)
+  box('plain',C.grey,-5.5,-1.9,14.63,14.69,19.2,22.8)
+  box('plain',C.dark,-4.47,-2.97,9.18,11.55,22.89,22.96)
+  box('plain',C.iron,-3.75,-3.69,9.18,11.55,22.95,22.98)
+  solid(rect(-5.7,-1.7,19,23),14.7)
   // roofless ruin: stone and brick bands, arches, jagged crest
   {
     const F=frame([3.2,15.8],[0,-1])

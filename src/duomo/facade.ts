@@ -7,7 +7,7 @@ export const FACADE = { half: 11.85, nave: 5.35, aisle: 12.7, eave: 16.4, apex: 
 type P2 = [number, number]
 const warm = (k: number): [number, number, number] => [k * 1.34, k * 1.31, k * 1.26]
 const AGED: [number, number, number] = [.42, .41, .4], GABLE: [number, number, number] = [1.06, 1.05, 1.03]
-const DARK = 0x2d2926, WOOD = 0x47291d, GLASS = 0x6f8199, IRON = 0x2a2a30, LEAD = 0x2a1c15
+const DARK = 0x262120, WOOD = 0x3e2720, GLASS = 0x536889, IRON = 0x2a2a30, LEAD = 0x231914
 
 /** Two-centred pointed arch from the base up the jambs to the apex and down again. */
 function outline(hw: number, base: number, spring: number, apex: number, n = 6): P2[] {
@@ -54,6 +54,10 @@ function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spri
     if (Math.abs(a - x) > .06) b.box('dark', [a - .014, a + .014], [.2, top], [.1, .12], LEAD)
   }
   for (let j = 0; j <= rows; j++) b.box('dark', [x - door.hw * .93, x + door.hw * .93], [.3 + j * .6 - .014, .3 + j * .6 + .014], [.1, .12], LEAD)
+  for (const u of [x - .18, x + .18]) {
+    disc(b, u, 1.24, .085, .14, 'dark', 0x947047, 12)
+    b.box('dark', [u - .023, u + .023], [1.01, 1.26], [.14, .21], 0xb19360)
+  }
   // jamb shafts with capitals
   for (const side of [-1, 1]) layers.slice(0, 3).forEach((l, k) => {
     if (k === 1) return
@@ -79,10 +83,10 @@ function ring(b: Builder, x: number, y: number, r0: number, r1: number, d: numbe
 function mainRose(b: Builder, y: number) {
   const r = 1.9
   disc(b, 0, y, r, .06, 'dark', GLASS, 32)
-  for (let k = -2; k <= 2; k++) {
-    const q = k * r / 3, span = Math.sqrt(r * r - q * q)
-    b.box('dark', [q - .022, q + .022], [y - span, y + span], [.06, .09], IRON)
-    b.box('dark', [-span, span], [y + q - .022, y + q + .022], [.06, .09], IRON)
+  for (let k = -1; k <= 1; k++) {
+    const q = k * r / 2, span = Math.sqrt(r * r - q * q)
+    b.box('dark', [q - .028, q + .028], [y - span, y + span], [.06, .09], IRON)
+    b.box('dark', [-span, span], [y + q - .028, y + q + .028], [.06, .09], IRON)
   }
   ring(b, 0, y, r, r + .2, .1, warm(.62))
   ring(b, 0, y, r + .2, r + .75, .12, warm(1.32))
@@ -105,11 +109,14 @@ function hood(b: Builder, y: number, r0: number, r1: number, d: number) {
 }
 
 function smallRose(b: Builder, x: number, y: number) {
-  disc(b, x, y, .72, .06, 'dark', DARK, 16)
-  for (const turn of [Math.PI / 4, 3 * Math.PI / 4]) {
-    const c = Math.cos(turn), s = Math.sin(turn), w = .07, l = .68
-    const p = (u: number, v: number): V3 => [x + u * c - v * s, y + u * s + v * c, .09]
-    b.quad('stone', [0, 0, 1], p(-l, -w), p(l, -w), p(l, w), p(-l, w), warm(.95))
+  disc(b, x, y, .73, .06, 'dark', DARK, 32)
+  const at = (i: number, inner: boolean): V3 => {
+    const a = i * Math.PI / 32
+    const r = inner ? .42 + Math.sqrt(Math.abs(Math.cos(4*a))) * .18 : .74
+    return [x + r * Math.cos(a), y + r * Math.sin(a), .15]
+  }
+  for (let i = 0; i < 64; i++) {
+    b.quad('stone', [0, 0, 1], at(i, true), at(i+1, true), at(i+1, false), at(i, false), warm(.61))
   }
   ring(b, x, y, .72, 1.12, .12, warm(1.3), 20)
   ring(b, x, y, 1.12, 1.24, .1, warm(.66), 20)

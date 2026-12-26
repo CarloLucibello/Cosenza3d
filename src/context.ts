@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import {surface} from './materials.ts'
+import {surface,weather} from './materials.ts'
 
 type Point = [number, number];
 type Batch = { positions: number[]; colors: number[]; indices: number[]; uv:number[] };
@@ -56,7 +56,7 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
   const roofY = bases.reduce((sum, y) => sum + y, 0) / bases.length + h;
   const wallColor = walls[Math.floor(rand() * walls.length)].clone().multiplyScalar(0.94 + rand() * 0.12);
   const roofPalette = rand() < (height < 14 ? 0.62 : 0.3) ? terracotta : concrete;
-  const roofColor = roofPalette[Math.floor(rand() * roofPalette.length)].clone().multiplyScalar(0.94 + rand() * 0.12);
+  const roofColor = roofPalette[Math.floor(rand() * roofPalette.length)].clone().multiplyScalar(0.63 + rand() * 0.32);
 
   const bottom=Math.min(...bases)-1.4
   for (let i = 0; i < ring.length; i++) {
@@ -64,6 +64,7 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
     const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
     if (length < 0.2) continue;
     quad(batch, [[a[0],bottom,a[1]],[b[0],bottom,b[1]], [b[0],roofY,b[1]],[a[0],roofY,a[1]]],wallColor)
+    for (let j=batch.colors.length-12;j<batch.colors.length-6;j++) batch.colors[j]*=.52
     const u=length>2?Math.max(1,Math.round(length/3.5))/8:0
     const v=Math.max(1,Math.round((roofY-bottom)/3.35))/8
     batch.uv.push(0,0,u,0,u,v,0,v)
@@ -108,7 +109,7 @@ export function addContext(scene: THREE.Scene, context: [Point[], number][], gro
     addContextBuilding(batch, ring, height, ground, seeded(i + 1));
   }
 
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, map:surface('modern'), side: THREE.DoubleSide });
+  const material = weather(new THREE.MeshLambertMaterial({ vertexColors: true, map:surface('modern'), side: THREE.DoubleSide }),'plaster')
   for (const batch of zones.values()) {
     if (!batch.indices.length) continue;
     const mesh = new THREE.Mesh(makeGeometry(batch), material);

@@ -3,12 +3,14 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { Scene, Texture } from 'three'
 import { landscape } from '../src/geo.ts'
-import { Flight, neutral, duration, tourPose } from '../src/flight.ts'
+import { Flight, neutral, duration, spatialIndex, tourPose } from '../src/flight.ts'
 import { addBuildings, buildingTop } from '../src/buildings.ts'
 import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
 import { terrain } from '../src/landscape.ts'
 import { crossings } from '../src/bridges.ts'
+import { riverbanks } from '../src/banks.ts'
+import { streetDetails } from '../src/streets.ts'
 import { visits } from '../src/map.ts'
 
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
@@ -28,7 +30,8 @@ const extra=addPlaces(scene,buildings,ground,modules)
 const solids=extra.buildings.map(b=>({...b,top:buildingTop(b,ground)}))
 const monuments=addLandmarks(scene,ground)
 const bridges=crossings(scene,network.bridges,ground)
-const flight=new Flight(floor,[...solids,...monuments,...extra.obstacles,...bridges])
+const walls=riverbanks(scene,water,ground)
+const flight=new Flight(floor,[...solids,...monuments,...extra.obstacles,...bridges,...walls])
 
 test('I due fiumi scendono lungo tutto il corso e si incontrano alla stessa quota',()=>{
   assert.equal(water.length,2)
@@ -36,6 +39,30 @@ test('I due fiumi scendono lungo tutto il corso e si incontrano alla stessa quot
     for(let i=1;i<path.length;i++) assert.ok(path[i].y<=path[i-1].y)
     const p=path.find(p=>Math.abs(p.along)<.001)
     assert.ok(Math.hypot(p.x-30.3,p.z+343.6,p.y-225.4)<.001)
+  }
+})
+
+test('Le collisioni degli argini lasciano liberi entrambi gli alvei',()=>{
+  assert.ok(walls.length>0)
+  const bank=spatialIndex(walls)
+  for (const {ring,top} of walls) {
+    assert.ok(Number.isFinite(top) && area(ring)>0)
+    assert.ok(bank(...ring[0])>=top)
+  }
+  for (const river of water) for (const {x,z} of river) assert.equal(bank(x,z),-Infinity)
+})
+
+test('Auto e lampioni poggiano sul terreno fuori dagli ostacoli e dai fiumi',()=>{
+  const street=new Scene()
+  streetDetails(street,network,ground,flight.obstacle)
+  for (const name of ['Carrozzerie','Lampioni']) {
+    const mesh=street.getObjectByName(name)
+    assert.ok(mesh.count>0 && mesh.instanceMatrix.array.every(Number.isFinite))
+    for (let i=0;i<mesh.count;i++) {
+      const [x,y,z]=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15)
+      assert.equal(flight.obstacle(x,z),-Infinity)
+      assert.ok(Math.abs(y-floor(x,z))<.001)
+    }
   }
 })
 

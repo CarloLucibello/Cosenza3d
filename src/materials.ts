@@ -1,10 +1,30 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 
-const maps=new Map<string,THREE.CanvasTexture>()
+const maps=new Map<string,THREE.Texture>()
+
+export async function loadSurfaces(loader:THREE.TextureLoader,mobile:boolean) {
+  async function load(name:string,file:string) {
+    const texture=await loader.loadAsync(import.meta.env.BASE_URL+'data/'+file+'.webp')
+    texture.wrapS=texture.wrapT=THREE.RepeatWrapping
+    texture.anisotropy=mobile?2:4
+    if (name==='roof' || name==='roof-normal') texture.repeat.set(2,2)
+    if (!name.endsWith('-normal')) texture.colorSpace=THREE.SRGBColorSpace
+    maps.set(name,texture)
+    return texture
+  }
+  const [soil]=await Promise.all([
+    load('soil','soil'),load('patina','patina'),load('roof','tiles'),
+    load('masonry','masonry'),
+    mobile?null:load('roof-normal','tiles-normal'),
+    mobile?null:load('masonry-normal','masonry-normal')
+  ])
+  return soil
+}
 
 // Cells of the plaster atlas with a full-height window, where balconies belong.
-export const frenchWindow=(col:number,row:number)=>(col*5+row*3)%8<3
+const blank=(col:number,row:number)=>(col*3+row*5)%13===0
+export const frenchWindow=(col:number,row:number)=>!blank(col,row) && (col*5+row*3)%8<3
 
 const spots=`
   varying vec3 vSpot;
@@ -21,19 +41,27 @@ const spots=`
 `
 const ageing={
   tiles:`
-    float worn=patches(vSpot.xz*.21)*.6+patches(vSpot.xz*.83)*.4;
-    diffuseColor.rgb*=mix(.86,1.2,worn);
-    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.33))*vec3(1.12,1.02,.84),.45*smoothstep(.5,.85,patches(vSpot.xz*.37+40.)));
-    #ifdef USE_MAP
-      vec2 grid=vMapUv*vec2(20.,12.);
-      float near=1.-smoothstep(.3,1.1,max(fwidth(grid.x),fwidth(grid.y)));
-      float tone=speck(floor(grid))-.5;
-      diffuseColor.rgb*=1.+near*tone*vec3(.36,.46,.52)+near*vec3(.0,-.01,-.02);
-    #endif`,
+    float worn=patches(vSpot.xz*.19)*.64+patches(vSpot.xz*.76)*.36;
+    // Remove the large light patch that would repeat every 2.4 m.
+    float lod=log2(max(length(dFdx(vMapUv)),length(dFdy(vMapUv)))*768.);
+    vec3 base=textureLod(map,vMapUv,max(6.45,lod)).rgb;
+    diffuseColor.rgb*=vec3(.58,.43,.33)/max(base,vec3(.07));
+    diffuseColor.rgb*=mix(.54,1.40,worn);
+    vec2 grid=vMapUv*vec2(11.,6.)+vec2(.35,.38);
+    float unit=speck(floor(grid))-.5;
+    float near=1.-smoothstep(.2,1.3,max(fwidth(grid.x),fwidth(grid.y)));
+    diffuseColor.rgb*=1.+near*unit*vec3(.52,.63,.74);
+    float ash=smoothstep(.43,.88,patches(vSpot.xz*.35+40.));
+    diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.36,.51,.13))*vec3(1.1,1.02,.92),.5*ash);`,
   plaster:`
-    float along=vSpot.x*.8+vSpot.z*.62;
-    float worn=patches(vec2(along*.85,vSpot.y*.2))*.5+patches(vec2(along*.24,vSpot.y*.31)+17.)*.5;
-    diffuseColor.rgb*=mix(vec3(.84,.82,.79),vec3(1.16,1.15,1.13),worn);
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=n.x>n.z?vSpot.z:vSpot.x;
+    vec2 wall=n.y>max(n.x,n.z)?vSpot.xz:vec2(along,vSpot.y);
+    float worn=patches(wall*vec2(.48,.16))*.5+patches(wall*vec2(.095,.12)+17.)*.5;
+    vec3 dirt=texture2D(patina,wall/7.6).rgb*vec3(2.5,2.7,3.0);
+    float stain=smoothstep(.27,.75,worn);
+    diffuseColor.rgb*=mix(vec3(.79,.76,.72),vec3(1.15,1.14,1.11),worn);
+    diffuseColor.rgb*=mix(vec3(1.),dirt,.59-.46*stain);
     #ifndef USE_MAP
       float grain=patches(vec2(along*2.6,vSpot.y*3.1))*.6+patches(vec2(along*7.3,vSpot.y*8.7))*.4;
       diffuseColor.rgb*=mix(.9,1.09,grain);
@@ -45,19 +73,35 @@ const ageing={
 }
 
 // Stains and faded areas in world space, so repeated textures do not look tiled.
-export function weather<T extends THREE.Material>(material:T,kind:keyof typeof ageing) {
+export function weather(material:THREE.MeshLambertMaterial,kind:keyof typeof ageing) {
+  if (kind==='tiles' && maps.has('roof-normal')) {
+    material.normalMap=maps.get('roof-normal')!
+    material.normalScale.set(.85,.85)
+  }
   material.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;')
-    shader.fragmentShader=spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
+    if (kind==='plaster') shader.uniforms.patina={value:maps.get('patina')}
+    shader.fragmentShader='uniform sampler2D patina;\n'+spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
   }
   material.customProgramCacheKey=()=>'weather-'+kind
   return material
 }
 
-export function surface(style:'roof'|'stone'|'plaster'|'modern') {
+export function masonry() {
+  const material=new THREE.MeshLambertMaterial({
+    vertexColors:true,side:THREE.DoubleSide,map:maps.get('masonry')??null,
+    normalMap:maps.get('masonry-normal')??null
+  })
+  material.color.setRGB(3.45,3.98,4.52)
+  material.normalScale.set(.83,.83)
+  return weather(material,'plaster')
+}
+
+export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
+  if (style==='roof' || style==='soil') return null
   const rand=random(84744)
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=style==='plaster'?1024:512
@@ -78,25 +122,6 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern') {
         rect('#ffffff65',x+1,y+1,w-2,1.3)
         x+=w
       }
-    }
-  } else if (style==='roof') {
-    const w=512/20, h=512/12
-    rect('#a08d7f',0,0,512,512)
-    for(let row=0;row<12;row++) for(let col=0;col<20;col++) {
-      const x=col*w, y=row*h+rand()*2.4
-      const [r,k,b]=[[240,214,192],[252,236,216],[228,198,176],[222,206,190],[230,188,164],[246,224,202]][Math.floor(rand()*6)]
-      const l=.9+rand()*.18, shade=(m:number)=>'rgb('+[r,k,b].map(v=>Math.round(v*l*m)).join(',')+')'
-      const tile=g.createLinearGradient(x,0,x+w,0)
-      tile.addColorStop(0,shade(.72))
-      tile.addColorStop(.22,shade(.92))
-      tile.addColorStop(.5,shade(1.06))
-      tile.addColorStop(.76,shade(.95))
-      tile.addColorStop(1,shade(.68))
-      g.fillStyle=tile
-      g.fillRect(x,y,w+.5,h+1)
-      rect('rgba(255,246,226,.38)',x+w*.3,y+1,w*.42,1.6)
-      rect('rgba(84,60,46,.42)',x+1,y+h-3,w-1.5,2.6)
-      if (rand()<.12) rect('rgba(96,92,74,.35)',x+2,y+rand()*h*.6,w*.7,h*.3)
     }
   } else {
     const modern=style==='modern'
@@ -121,29 +146,39 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern') {
           rect('#8a7d6c55',0,5,128,3)
           rect('#ffffff66',0,0,128,5)
         }
-        if ((col*3+row*5)%13===0) {g.restore();continue}
+        if (blank(col,row)) {g.restore();continue}
       } else if (row%3===0) {
         rect('#a79a9170',0,6,128,4)
         rect('#ffffff',0,0,128,5)
       }
-      rect('#7b695b6b',x-4,top-5,w+10,h+12)
-      rect(modern?'#fffcf2':rand()<.6?'#efe8da':'#cfc4b2',x-5,top-6,w+10,h+10)
-      rect('#322e2b',x,top,w,h)
-      rect(blind?tint:rand()<.5?'#646e75':'#43515b',x+3,top+5,w-6,h-8)
-      rect('#2b292a71',x,top,w,6)
+      rect('#75675e9c',x-6,top-7,w+12,h+15)
+      rect(modern?'#f2eee5':rand()<.55?'#d8cbb8':'#c4b39d',x-5,top-6,w+10,h+10)
+      rect('#a99a86',x-2,top-3,w+4,h+5)
+      rect('#292725',x,top,w,h)
+      rect(tint,x+3,top+5,w-6,h-8)
       if (!blind) {
+        const sky=rand(), pane=g.createLinearGradient(0,top,0,top+h)
+        pane.addColorStop(0,sky<.64?'#72888d':'#364046')
+        pane.addColorStop(.55,sky<.27?'#a4a8a4':'#393936')
+        pane.addColorStop(1,sky<.27?'#70706c':'#231f1c')
+        g.fillStyle=pane
+        g.fillRect(x+3,top+5,w-6,h-8)
+        if (sky>.83) rect('#e2d9bfaa',x+4,top+7,w*.3,h-10)
         rect('#cdc1ac',63,top+4,2,h-6)
         rect('#c1bbad',x+2,top+24,w-4,2)
         rect('#d5e0e62e',x+5,top+6,w/2-9,15)
       }
-      if (!modern && !blind && rand()<.4) for (const a of [x-20,x+w+3]) {
+      rect('#1f2020a8',x,top,w,9)
+      rect('#16141677',x,top,6,h)
+      if (!modern && !blind && rand()<.58) for (const a of [x-20,x+w+3]) {
         rect('#53443b66',a+2,top+3,17,h)
         rect(tint,a,top,17,h)
         for(let i=3;i<h-1;i+=5) rect('#282c2d80',a+2,top+i,13,1.3)
       }
       if (blind) for(let i=5;i<h;i+=6) rect('#2e3332',x+2,top+i,w-4,1.4)
-      rect('#86797088',x-7,top+h+4,w+14,6)
-      rect('#fff9ec',x-6,top+h,w+12,5)
+      rect('#66584b',x-8,top+h+3,w+16,8)
+      rect('#d6c6ad',x-8,top+h,w+16,6)
+      rect('#f1e7d4',x-6,top+h,w+12,3)
       if (modern && row%2===0) {
         rect('#82878b',9,79,110,24)
         rect('#edecea',7,102,114,9)

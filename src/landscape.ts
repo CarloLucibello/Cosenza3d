@@ -1,67 +1,7 @@
 import * as THREE from 'three'
 import { type Ground, type WaterPoint, clamp, weir } from './geo.ts'
 
-export function daylight(scene: THREE.Scene, mobile: boolean) {
-  const sun = new THREE.DirectionalLight(0xffedd3, 2.59)
-  const direction = new THREE.Vector3(-0.84, 0.94, 0.32).normalize()
-  sun.position.copy(direction).multiplyScalar(1100)
-  sun.position.y += 276
-  sun.target.position.set(0,276,0)
-  sun.castShadow = true
-  const size = mobile ? 1536 : 4096
-  sun.shadow.mapSize.set(size,size)
-  Object.assign(sun.shadow.camera, { near: 40, far: 2200, left:-685,right:685,top:650,bottom:-650 })
-  sun.shadow.camera.updateProjectionMatrix()
-  sun.shadow.normalBias = 0.38
-  sun.shadow.bias = -0.00006
-  sun.shadow.radius = 1.7
-  scene.add(sun,sun.target,new THREE.HemisphereLight(0xe4f1ff, 0xffe6d3,1.76))
-  scene.fog = new THREE.FogExp2(0xc3d7e1,0.000426)
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(9400,40,22),new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite:false,
-    uniforms: { lightDir:{ value:direction } },
-    vertexShader: `
-      varying vec3 v;
-      void main() {
-        v=position;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
-      }`,
-    fragmentShader: `
-      varying vec3 v;
-      uniform vec3 lightDir;
-      float hash(vec2 p) {
-        vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-        a+=dot(a,a.yzx+33.33);
-        return fract((a.x+a.y)*a.z);
-      }
-      float noise(vec2 p){
-        vec2 i=floor(p), f=fract(p);
-        f=f*f*(3.-2.*f);
-        return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),
-                   mix(hash(i+vec2(0.,1.)),hash(i+1.),f.x),f.y);
-      }
-      void main() {
-        vec3 d=normalize(v);
-        float h=max(0.,d.y);
-        vec3 col=mix(vec3(.64,.77,.84),vec3(.115,.396,.73),smoothstep(.0,.48,pow(h,.78)));
-        col=mix(col,vec3(.036,.202,.545),smoothstep(.36,1.,h));
-        vec2 u=(d.xz/(h+.04))*vec2(1.2,2.4)+14.;
-        float n=noise(u)*.53+noise(2.17*u)*.27+noise(4.4*u)*.14+noise(9.*u)*.06;
-        float clouds=smoothstep(.56,.74,n)*smoothstep(.025,.19,h);
-        col=mix(col,vec3(.94,.949,.947),.71*clouds);
-        float sun=max(0.,dot(d,lightDir));
-        col+=vec3(1.,.86,.56)*(.22*pow(sun,9.)+.36*pow(sun,190.)+smoothstep(.99989,.99999,sun));
-        gl_FragColor=vec4(col,1.);
-        #include <colorspace_fragment>
-      }`
-  }))
-  sky.renderOrder=-5
-  sky.frustumCulled=false
-  scene.add(sky)
-  return sky
-}
-
-export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Texture, farMap: THREE.Texture) {
+export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Texture, farMap: THREE.Texture, soil?:THREE.Texture) {
   for (const close of [false,true]) {
     const radius=close?750:6000, map=close?nearMap:farMap
     const axis:number[]=[]
@@ -92,7 +32,9 @@ export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Textu
     const material=new THREE.MeshLambertMaterial({map})
     material.onBeforeCompile = shader => {
       shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
+      shader.uniforms.soil={value:soil}
       shader.fragmentShader = `varying vec2 vGround;
+        uniform sampler2D soil;
         float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
         float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
           return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
@@ -101,12 +43,21 @@ export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Textu
           float dist=length(vViewPosition);
           float luma=dot(diffuseColor.rgb,vec3(.3,.55,.15));
           float woody=1.-smoothstep(.07,.16,luma);
-          float near=1.-smoothstep(40.,380.,dist), near2=1.-smoothstep(10.,70.,dist);
-          float grain=(n2(vGround*.7)-.5)*.5+(n2(vGround*2.3+9.1)-.5)*.34+(n2(vGround*6.1+3.7)-.5)*.2+(n2(vGround*17.+1.3)-.5)*.12*near2;
+          float near=1.-smoothstep(80.,490.,dist);
+          float grass=smoothstep(.15,.43,1.-diffuseColor.b/max(.02,diffuseColor.g));
+          float paving=(1.-grass)*smoothstep(.26,.41,luma);
+          float grain=dot(texture2D(soil,vGround/6.).rgb,vec3(1.,1.95,1.3))-1.;
+          grain+=.45*(texture2D(soil,mat2(.032,.024,-.024,.032)*vGround).g*4.2-1.);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.91,1.02),grass);
+          vec2 block=vGround*vec2(1.82,2.7);
+          block.x+=.5*mod(floor(block.y),2.);
+          vec2 seam=abs(fract(block)-.5);
+          float joint=smoothstep(.441,.493,max(seam.x,seam.y));
+          diffuseColor.rgb*=1.+paving*(1.-smoothstep(20.,95.,dist))*((h21(floor(block))-.5)*.15-joint*.22);
           float blot=n2(vGround*.075+4.2)-.5;
           float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
           float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
-          diffuseColor.rgb*=1.+grain*near*(1.-.5*woody)+blot*.3*near+crowns*woody*(.45+.55*far)*(.4+.6*near+far);
+          diffuseColor.rgb*=1.+grain*near*(.19+.57*grass)+blot*.26*near+crowns*(woody+.33*grass)*(.45+far)*(.4+.6*near+far);
           float green=clamp((diffuseColor.g-diffuseColor.b)*4.,0.,1.)*(1.-woody);
           diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.1,.72),smoothstep(.05,.3,n2(vGround*.06+11.)-.35)*green*near*.8);
           diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.92,.8),smoothstep(.55,.8,n2(vGround*.11+5.))*green*near*.6);
@@ -130,6 +81,7 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
   const pos:number[]=[], uv:number[]=[], flow:number[]=[], depth:number[]=[], index:number[]=[]
   const bed=(c:number,half:number)=>.07-clamp((Math.abs(c)-half)*.52-.52,-2.4,4.2)
   for (const channel of channels) {
+    const fork=channels.filter(path=>path!==channel).flat().filter(p=>Math.abs(p.along)<42)
     channel.forEach(({x,z,y,half,along},i) => {
       const a=channel[Math.max(0,i-1)], b=channel[Math.min(i+1,channel.length-1)]
       const angle=Math.atan2(b.z-a.z,b.x-a.x), tx=Math.cos(angle), tz=Math.sin(angle)
@@ -137,10 +89,13 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
       // Offsets from the axis, in metres: the outer ones fade out over the sloping bank.
       const offsets=[-half-2.1,-half-1.2,-half-.5,-half+.6,-.55*half,0,.55*half,half-.6,half+.5,half+1.2,half+2.1]
       for (const c of offsets) {
-        pos.push(x-tz*c,y+0.07,z+tx*c)
+        const u=x-tz*c, v=z+tx*c
+        let d=bed(c,half)
+        if (Math.abs(along)<30) for (const p of fork) d=Math.max(d,bed(Math.hypot(u-p.x,v-p.z),p.half))
+        pos.push(u,y+0.07,v)
         uv.push(c,along)
         flow.push(tx,tz)
-        depth.push(bed(c,half))
+        depth.push(d)
       }
       if (!i) return
       const n=offsets.length
@@ -153,13 +108,18 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
   geo.setAttribute('flow',new THREE.Float32BufferAttribute(flow,2))
   geo.setAttribute('depth',new THREE.Float32BufferAttribute(depth,1))
   geo.setIndex(index)
-  const material = new THREE.MeshPhongMaterial({color:0xffffff,specular:0xaab6b6,shininess:70,transparent:true,depthWrite:false,side:THREE.FrontSide})
+  // The destination alpha records how much of the bank is still visible through the water.
+  const material = new THREE.MeshPhongMaterial({
+    color:0xffffff,specular:0xd9e4e6,shininess:135,transparent:true,
+    blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+    blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor
+  })
   const time = { value:0 }
   const tone=(hex:string)=>({value:new THREE.Color(hex)})
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,{
       seconds:time, lip:{value:weir},
-      deep:tone('#43544a'), shallow:tone('#a09878'), horizon:tone('#c3cdc8'), zenith:tone('#9db4bf'), foamColor:tone('#e4ebe5'),
+      deep:tone('#424637'), shallow:tone('#958264'), horizon:tone('#deebef'), zenith:tone('#779ac1'), foamColor:tone('#e4ebe5'),
     })
     shader.vertexShader = `varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater;
       attribute vec2 flow; attribute float depth;
@@ -174,10 +134,11 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
       .replace('#include <color_fragment>',`
         float u=river.x, s=river.y+seconds*1.1;
         float dp=max(vDepth,0.);
+        if (dp<.01) discard;
         // Gentle ripples as a sum of drifting waves in world space, so the two rivers agree where they meet.
         vec2 wp=vWater.xz-vFlow*seconds*1.1;
         // Bend the wave fronts, otherwise the sum reads as a woven pattern from above.
-        vec2 bent=wp+vec2(n2(wp*.19),n2(wp*.19+13.7))*9.+vec2(n2(wp*.71+5.),n2(wp*.71+21.))*1.7;
+        vec2 bent=wp+vec2(n2(wp*.19),n2(wp*.19+13.7))*3.+vec2(n2(wp*1.1+5.),n2(wp*1.1+21.))*.65;
         vec2 g=vec2(0.); float h=0.;
         vec4 k1=vec4(1.7,.6,.7,0.), k2=vec4(-2.9,1.4,1.1,2.), k3=vec4(4.6,-2.1,1.9,4.), k4=vec4(.9,3.8,.8,1.), k5=vec4(-6.3,-3.6,2.4,3.), k6=vec4(8.1,4.4,3.1,5.);
         float ph;
@@ -195,13 +156,13 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
         q=wp*8.3+7.7; a0=n2(q);
         g+=vec2(n2(q+vec2(.3,0.))-a0,n2(q+vec2(0.,.3))-a0)*(1./.3)*.4*closeUp;
         float calm=mix(.45,1.,smoothstep(.1,1.2,dp))*(1.-.75*smoothstep(90.,520.,length(vViewPosition)));
-        vec3 wn=normalize(vec3(-g.x*.03*calm,1.,-g.y*.03*calm));
+        vec3 wn=normalize(vec3(-g.x*.032*calm,1.,-g.y*.032*calm));
         vec3 V=normalize(cameraPosition-vWater);
         float cosv=clamp(dot(wn,V),0.,1.);
-        float fres=.06+.7*pow(1.-cosv,3.2);
+        float fres=.037+.77*pow(1.-cosv,3.55);
         vec3 R=reflect(-V,wn);
         vec3 sky=mix(horizon,zenith,smoothstep(.0,.65,R.y));
-        float depthT=smoothstep(.0,1.5,dp);
+        float depthT=smoothstep(.0,1.25,dp);
         vec3 body=mix(shallow,deep,depthT);
         body*=1.+h*.07*depthT+(n2(vec2(u*1.6,s*1.2))-.5)*.16;
         float shore=1.-smoothstep(.0,.45,dp);
@@ -211,11 +172,12 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
         float d=lip-river.y;
         float streak=n2(vec2(u*5.5,s*.7))*.6+n2(vec2(u*13.,s*1.9))*.4;
         float drop=smoothstep(-.2,.35,d)*(1.-smoothstep(.5,1.2,d));
-        float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,5.5,d+(streak-.5)*3.2+h*.4));
+        float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,5.2,d+(streak-.5)*5.5+h*.6));
         float lace=shore*smoothstep(.55,.85,wobble)*.34;
-        float whiteness=clamp(drop*(.5+streak*.6)+foam*(.55+streak*.5)+lace,0.,1.);
+        float fizz=n2(vec2(u*19.,s*6.));
+        float whiteness=clamp(drop*(.18+streak*.86)+foam*(.11+streak*.48+fizz*.39)+lace,0.,1.);
         diffuseColor.rgb=mix(diffuseColor.rgb,foamColor,whiteness);
-        diffuseColor.a=smoothstep(.0,.4,vDepth)*mix(.9,1.,depthT)*(1.-.0*shore);
+        diffuseColor.a=smoothstep(.0,.45,dp)*mix(.8,1.,depthT);
         float mirror=fres*(1.-whiteness)*(.6+.4*depthT);
       `)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>

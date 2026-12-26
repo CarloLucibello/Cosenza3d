@@ -13,7 +13,7 @@ export function addDuomo(scene: THREE.Scene, ground: Ground): Obstacle[] {
   const b = new Builder()
   addFacade(b)
   const solids = [...addChurch(b, g), ...addAnnex(b, g)]
-  addSquare(b, g)
+  addSquare(b, g, base)
   const group = b.meshes(materials())
   group.name = 'Duomo di Cosenza'
   group.position.set(origin[0], base, origin[1])

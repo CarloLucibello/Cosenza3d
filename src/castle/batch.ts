@@ -1,11 +1,11 @@
 import * as THREE from 'three'
-import { surface, weather } from '../materials.ts'
+import { masonry, surface, weather } from '../materials.ts'
 import { paintStone, type Stone } from './stone.ts'
 
 export type Vec = [number,number,number]
-export type Key = Stone|'roof'|'plain'
-const keys:Key[]=['rubble','ashlar','banded','cobble','roof','plain']
-const repeat:Record<Key,number>={rubble:5,ashlar:3.2,banded:5,cobble:3.2,roof:4.8,plain:1}
+export type Key = Stone|'roof'|'plain'|'soil'|'rubble'
+const repeat:Record<Key,number>={rubble:5,ashlar:3.2,banded:5,cobble:3.2,roof:4.8,plain:1,soil:6}
+const keys=Object.keys(repeat) as Key[]
 const maps=new Map<Stone,THREE.CanvasTexture|null>()
 
 function stoneMap(kind:Stone) {
@@ -96,10 +96,11 @@ export class Batch {
       g.setAttribute('normal',new THREE.BufferAttribute(n,3))
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3))
       g.setAttribute('uv',new THREE.BufferAttribute(uv,2))
-      const map=key==='roof'?surface('roof'):key==='plain'?null:stoneMap(key)
-      const material=new THREE.MeshLambertMaterial({vertexColors:true,map,side:THREE.DoubleSide})
+      const map=key==='roof'||key==='soil'?surface(key):key==='plain'||key==='rubble'?null:stoneMap(key)
+      const material=key==='rubble'?masonry():new THREE.MeshLambertMaterial({vertexColors:true,map,side:THREE.DoubleSide})
       if (key==='roof') weather(material,'tiles')
-      else if (key!=='plain'&&key!=='cobble') weather(material,'plaster')
+      if (key==='ashlar'||key==='banded') weather(material,'plaster')
+      if (key==='soil') material.color.setRGB(3.25,4.3,4.65)
       const mesh=new THREE.Mesh(g,material)
       mesh.name='castello-'+key
       mesh.castShadow=mesh.receiveShadow=true

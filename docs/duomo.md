@@ -28,6 +28,6 @@ Sedici volumi: navata centrale (colmo + croce, 18,4 m sopra la soglia), due nava
 
 Tutte le quote sopra sono stime ricavate dalle foto, senza sopralluogo. In particolare sono stime l'altezza del tiburio, le navate laterali (nascoste dalle case nelle foto) e l'interno dell'isolato a nord-est. L'abside è rettangolare come la sagoma, senza la parte semicircolare. Il rilievo della piazza è quello del modello digitale, più inclinato di quello reale.
 
-Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 8.425 triangoli, contro sei mesh e 8.112 triangoli prima. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`.
+Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 10.267 triangoli. I rosoni laterali hanno un bordo a otto lobi. Due fioriere poggiano sul pianerottolo, sopra la rampa inferiore dai bordi arrotondati. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`. I [materiali fotografici](materiali.md) aggiungono coppi, patina e fogliame.
 
 [Vista nel gioco senza etichette](volo/piazza.jpg) · [Dati e attribuzioni](../public/data/README.txt)

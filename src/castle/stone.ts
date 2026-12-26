@@ -1,12 +1,11 @@
 import { random } from '../geo.ts'
 
-export type Stone = 'rubble'|'ashlar'|'banded'|'cobble'
+export type Stone = 'ashlar'|'banded'|'cobble'
 const size=512
 
-// Seamless masonry canvases drawn here, so the castle does not depend on the shared textures.
 export function paintStone(kind:Stone):HTMLCanvasElement|null {
   if (typeof document==='undefined') return null
-  const rand=random({rubble:4177,ashlar:9013,banded:2207,cobble:6151}[kind])
+  const rand=random({ashlar:9013,banded:2207,cobble:6151}[kind])
   const pick=<T>(list:T[])=>list[Math.floor(rand()*list.length)]
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=size
@@ -53,8 +52,7 @@ export function paintStone(kind:Stone):HTMLCanvasElement|null {
   }
   g.fillStyle='#9b9383'
   g.fillRect(0,0,size,size)
-  if (kind==='rubble') courses(0,size+8,15,30,'')
-  else if (kind==='banded') {
+  if (kind==='banded') {
     const period=128
     for (let b=0;b<size/period;b++) {
       const y=b*period
