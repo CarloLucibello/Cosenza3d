@@ -1,25 +1,37 @@
-// Usage: node --experimental-strip-types scripts/heights.mjs [output folder]
-// Rasterises the top of every solid of the central area on a 1 m grid. scripts/heights.py compares it with the LiDAR.
+// Usage: node --experimental-strip-types scripts/heights.mjs [output folder] [ovest]
+// Rasterises the top of every solid of the central area (or, with `ovest`, of the western district) on a 1 m grid.
+// scripts/heights.py compares it with the LiDAR.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Group, Scene, Vector3 } from 'three'
-import { centerTile } from '../src/areas.ts'
+import { centerTile, west as westArea } from '../src/areas.ts'
+import { connectedWater } from '../src/acque.ts'
 import { crossings } from '../src/bridges.ts'
 import { addBuildings } from '../src/buildings.ts'
-import { landscape } from '../src/geo.ts'
+import { landscape, westGround } from '../src/geo.ts'
 import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
+import { westRoads } from '../src/westRoads.ts'
 
-const [out='.cache/lidar/gioco']=process.argv.slice(2)
+const args=process.argv.slice(2), ovest=args.includes('ovest')
+const [out=ovest?'.cache/lidar/gioco-ovest':'.cache/lidar/gioco']=args.filter(a=>a!=='ovest')
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
 const dem=name=>{
   const buf=raw(name)
   return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
 }
-const network=JSON.parse(raw('network.json')), buildings=JSON.parse(raw('buildings.json'))
-const {ground}=landscape(dem('terrain.bin'),dem('valley.bin'),network.rivers,dem('collegamento.bin'))
-const west=centerTile.x-centerTile.width/2, north=centerTile.z-centerTile.depth/2
-const cols=centerTile.width+1, rows=centerTile.depth+1
+const district=ovest ? JSON.parse(raw('ovest.json')) : null
+const network=district?.network ?? JSON.parse(raw('network.json')), buildings=district?.buildings ?? JSON.parse(raw('buildings.json'))
+const centre=JSON.parse(raw('network.json'))
+const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'))
+const base=ovest ? connectedWater([...centre.rivers,...district.network.rivers,...JSON.parse(raw('collegamento.json')).network.rivers],
+  westGround(dem('ovest.bin'),historic.ground)).ground : historic.ground
+const roads=ovest ? westRoads(network,base) : null
+// The terrain that is drawn: the western ramp lowers it under the underpass.
+const ground=roads ? roads.ramp.terrain : base
+const area=ovest ? westArea : centerTile
+const west=area.x-area.width/2, north=area.z-area.depth/2
+const cols=area.width+1, rows=area.depth+1
 
 function top(object) {
   const heights=new Float32Array(cols*rows).fill(NaN), p=[new Vector3(),new Vector3(),new Vector3()]
@@ -49,16 +61,19 @@ function top(object) {
 mkdirSync(out,{recursive:true})
 const save=(name,data)=>writeFileSync(join(out,name+'.f32'),data)
 const layer=build=>{ const scene=new Scene(); const result=build(scene); return [scene,result] }
+const folder=ovest ? 'places/ovest/' : 'places/'
 const modules={}
-for (const name of readdirSync(new URL('../src/places/',import.meta.url))) {
-  if (name.endsWith('.place.ts')) modules[name]=(await import('../src/places/'+name)).default
+for (const name of readdirSync(new URL('../src/'+folder,import.meta.url))) {
+  if (name.endsWith('.place.ts')) modules[name]=(await import('../src/'+folder+name)).default
 }
-const [places,extra]=layer(scene=>addPlaces(scene,buildings,ground,modules))
+const [places,extra]=layer(scene=>addPlaces(scene,buildings,base,modules))
 const objects=[...places.children]
-const [landmarks]=layer(scene=>addLandmarks(scene,ground))
-const [houses]=layer(scene=>addBuildings(scene,extra.buildings,ground))
-const [bridges]=layer(scene=>crossings(scene,network.bridges,ground))
-objects.push(...landmarks.children)
+const [houses]=layer(scene=>addBuildings(scene,extra.buildings,base,false,ovest?westArea:undefined))
+const [bridges]=layer(scene=>{
+  crossings(scene,network.bridges,base)
+  if (roads) scene.add(roads.object)
+})
+if (!ovest) objects.push(...layer(scene=>addLandmarks(scene,base))[0].children)
 const names=objects.map((object,i)=>{
   const holder=new Group()
   holder.add(object)

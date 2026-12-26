@@ -6,6 +6,8 @@
 
 uv run --script scripts/heights.py [folder]                      table of all the places
 uv run --script scripts/heights.py [folder] x0,z0,x1,z1 out.png  LiDAR, game and difference in one rectangle
+
+`ovest` stands for the folder written by `scripts/heights.mjs ovest`.
 """
 
 import json
@@ -18,7 +20,7 @@ from scipy.ndimage import binary_erosion
 
 import lidar
 
-folder = Path(sys.argv[1] if len(sys.argv) > 1 else ".cache/lidar/gioco")
+folder = Path(".cache/lidar/gioco-ovest" if sys.argv[1:2] == ["ovest"] else sys.argv[1] if len(sys.argv) > 1 else ".cache/lidar/gioco")
 index = json.loads((folder / "indice.json").read_text())
 west, north, cols, rows = (index[k] for k in ("west", "north", "cols", "rows"))
 BOUNDS = (west, north, west + cols - 1, north + rows - 1)
@@ -67,3 +69,7 @@ else:
     row("ponti", read("ponti"))
     valid = np.isfinite(bare)
     print(f"suolo: errore medio {np.abs(ground - bare)[valid].mean():.2f} m")
+    solids = np.fmax.reduce([read(n) for n in ("case", "ponti", *(n for n, _ in index["names"]))])
+    open_ground = valid & ~(np.nan_to_num(solids, nan=-1e9) > ground + 1.5)
+    print(f"suolo fuori da case e modelli: errore medio {np.abs(ground - bare)[open_ground].mean():.2f} m, "
+          f"mediano {np.median((ground - bare)[open_ground]):+.2f} m")

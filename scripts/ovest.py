@@ -1,86 +1,114 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "shapely>=2.1"]
+# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "scipy>=1.14", "shapely>=2.1"]
 # ///
-"""Dati della zona di volo Città 2000 – via degli Stadi."""
+"""Dati della zona di volo Città 2000 – via degli Stadi: terreno, edifici e alberi dal LiDAR."""
 
 import json
+from functools import cache
 
 import duckdb
 import numpy as np
+from affine import Affine
 from PIL import Image, ImageDraw, ImageFilter
 from pyproj import Transformer
+from rasterio.features import rasterize
+from scipy import ndimage
+from scipy.spatial import cKDTree
 import shapely
-from shapely.geometry import LineString, box
+from shapely.geometry import LineString, Polygon, box
 
 import buildings
+import footprints
+import lidar
+import roofs
+import terrain
 from streets import DATA, WIDTHS, download, local, smooth
-from terrain import ROOT, get_source, make_grid
+from terrain import ROOT
 
 QUERY = """[out:json][timeout:60][bbox:39.285,16.208,39.324,16.25];(way[highway];way[waterway];way[landuse];way[natural];way[leisure];way[railway];way[amenity];way[place];way[sport];node[highway=crossing];node[place];node[natural=tree];);out geom;"""
 CENTER = (-1980, -2220)
 WEST, NORTH, EAST, SOUTH = -3420, -3120, -540, -1320
 TILE = box(WEST, NORTH, EAST, SOUTH)
 DETAIL = box(-3180, -2820, -780, -1560)
+RASTER = (-3210, -2850, -750, -1530)  # LiDAR heights around the detailed houses
+SURROUNDINGS = (-5300, -5500, 1300, 1000)
 SIZE = (4096, 2560)
 SCALE = SIZE[0] / (EAST - WEST)
 RNG = np.random.default_rng(34922587)
+roofs.CUT = 100  # fewer, larger parts: the district has a triangle budget
+
+
+@cache
+def parcels():
+    """EUBUCCO footprints around the district, of every municipality, in local coordinates."""
+    cx, cy = Transformer.from_crs(32633, 3035, always_xy=True).transform(
+        footprints.ORIGIN_E + CENTER[0], footprints.ORIGIN_N - CENTER[1])
+    rows = duckdb.connect().execute("""
+        SELECT id, height, floors, ST_AsWKB(geometry)
+        FROM read_parquet(?) WHERE bbox.xmin BETWEEN ? AND ? AND bbox.ymin BETWEEN ? AND ?
+        ORDER BY id""", [str(footprints.PARQUET), cx-3400, cx+3400, cy-3400, cy+3400]).fetchall()
+    shapes = shapely.transform(shapely.from_wkb([bytes(r[-1]) for r in rows]), footprints.to_local)
+    return [(str(i), h, f, g) for (i, h, f, _), g in zip(rows, shapes) if not g.is_empty]
 
 
 def relief():
-    path = DATA / "ovest.bin"
-    dem = make_grid(get_source(), (WEST, NORTH, EAST, SOUTH), 5, path)
-    z, x = np.mgrid[NORTH:SOUTH+1:5, WEST:EAST+1:5]
-    # The 10 m DEM interpolates across the playing fields and roundabout.
-    def level(distance, radius, height, feather):
-        dem[:] += (height - dem) * (1 - smooth(distance, radius, radius + feather))
-
-    a = np.radians(12)
-    dx, dz = x + 2428.79, z + 2239.42
-    u, v = dx*np.cos(a) - dz*np.sin(a), dx*np.sin(a) + dz*np.cos(a)
-    level((abs(u/94)**2.4 + abs(v/124)**2.4)**(1/2.4), 1.04, 232.8, .26)
-    a = np.radians(48)
-    dx, dz = x + 2600, z + 2114
-    u, v = dx*np.sin(a) - dz*np.cos(a), dx*np.cos(a) + dz*np.sin(a)
-    level(np.hypot(np.maximum(abs(u)-42.2, 0), v), 50, 234.2, 15)
-    level(np.hypot(x+1381.1, z+2259.1), 18, 249.9, 15)
-    np.rint(dem*10).astype("<i2").tofile(path)
+    # The LiDAR ground sees under every footprint, not only those of the municipality of Cosenza.
+    terrain.footprints = lambda: [(i, g) for i, _, _, g in parcels()]
+    dem = terrain.near_grid((WEST, NORTH, EAST, SOUTH), 5)
+    terrain.save(dem, 5, DATA / "ovest.bin")
     return dem
 
 
 def housing():
-    e, n = buildings.ORIGIN_E, buildings.ORIGIN_N
-    cx, cy = Transformer.from_crs(32633, 3035, always_xy=True).transform(e+CENTER[0], n-CENTER[1])
-    rows = duckdb.connect().execute("""
-        SELECT id, height, floors, ST_AsWKB(geometry)
-        FROM read_parquet(?) WHERE bbox.xmin BETWEEN ? AND ? AND bbox.ymin BETWEEN ? AND ?
-        ORDER BY id""", [str(buildings.PARQUET), cx-3400, cx+3400, cy-3400, cy+3400]).fetchall()
-    geom = shapely.transform(shapely.from_wkb([bytes(r[-1]) for r in rows]),
-                             lambda xy: np.column_stack(buildings.TO_UTM(*xy.T)))
-    shapes, background, footprints = [], [], []
+    """Houses with measured roofs inside DETAIL, the outline of the others, and the footprints kept."""
     overrides = json.loads(buildings.OVERRIDES.read_text())
-    for (ident, h, floors, _), g in zip(rows, geom):
+    named = buildings.modelled()
+    jobs, outside = [], []
+    for ident, height, floors, geom in parcels():
         edit = overrides.get(ident, {})
-        if edit.get("exclude") or g.is_empty:
+        if edit.get("exclude"):
             continue
-        height = float(edit.get("h", h or (float(floors)*3 if floors else 6)))
-        for ring, poly in buildings.rings(g, simplify=.18):
-            center = poly.centroid
-            if np.hypot(center.x-e-CENTER[0], n-center.y-CENTER[1]) > 3200:
+        h = float(edit.get("h", height or (float(floors)*3 if floors else 6)))
+        for ring, poly in buildings.rings(geom, simplify=.18):
+            if np.hypot(poly.centroid.x-CENTER[0], poly.centroid.y-CENTER[1]) > 3200:
                 continue
-            bounds = box(poly.bounds[0]-e, n-poly.bounds[3], poly.bounds[2]-e, n-poly.bounds[1])
-            if TILE.intersects(bounds):
-                footprints.append(ring)
-            if DETAIL.intersects(bounds) and poly.area > 3:
-                item = dict(id=ident, ring=ring, h=height, modern=True, source="EUBUCCO v0.2")
-                if poly.interiors:
-                    item["holes"] = [buildings.local_points(hole.coords[:-1]) for hole in poly.interiors]
-                shapes.append(item)
+            if DETAIL.intersects(box(*poly.bounds)) and poly.area > 3:
+                jobs.append((ident, poly, h, edit))
             else:
-                outline = buildings.local_points(poly.simplify(1).exterior.coords[:-1], integer=True)
-                background.append([outline, round(height)])
-    assert len(shapes) == len({b["id"] for b in shapes})
-    return shapes, background, footprints
+                outside.append((poly, h))
+    fitted = buildings.measure([job[1] for job in jobs], RASTER)
+    parts, wrong = {}, []
+    for (ident, poly, h, edit), found in zip(jobs, fitted):
+        if ident in named:
+            # A model replaces the whole footprint and reads its height, so it stays in one piece.
+            top = buildings.overall([poly], [None], RASTER)[0]
+            parts[ident] = [(poly, {"h": round(top if top else h, 1)}, "LiDAR" if top else "EUBUCCO")]
+        elif found:
+            parts.setdefault(ident, []).extend((p, extra, "LiDAR") for p, extra in found)
+        elif edit.get("new"):
+            parts.setdefault(ident, []).append((poly, {"h": round(h, 1)}, "stima"))
+        else:
+            wrong.append((ident, poly))
+    shapes, selected = [], []
+    for ident, group in parts.items():
+        for number, (poly, extra, source) in enumerate(group):
+            item = {"id": ident if len(group) == 1 else f"{ident}:{number + 1}",
+                    "ring": buildings.local_points(list(poly.exterior.coords)[:-1]), "source": source, **extra, "modern": True}
+            holes = [buildings.local_points(list(i.coords)[:-1]) for i in poly.interiors]
+            if holes:
+                item["holes"] = holes
+            if overrides.get(ident, {}).get("flat"):
+                item["flat"] = True
+            selected.append(item)
+            shapes.append(poly)
+    for item, party in zip(selected, buildings.shared_walls(shapes)):
+        if party:
+            item["party"] = party
+    polygons, estimates = zip(*outside)
+    context = [[buildings.local_points(p.simplify(1).exterior.coords[:-1], integer=True), round(h)]
+               for p, h in zip(polygons, buildings.overall(polygons, estimates, SURROUNDINGS)) if h]
+    return selected, context, shapes, wrong
 
 
 def paths(points):
@@ -131,31 +159,19 @@ def xy(p):
     return [(round((x-WEST)*SCALE), round((z-NORTH)*SCALE)) for x, z in p]
 
 
-def ground(dem, footprints, roads, areas, rivers, crossings):
+def ground(dem, footprints, roads, areas, rivers, crossings, canopy):
     def mask():
         return Image.new("L", SIZE)
 
-    buildings_mask, woodland, yards, blocked = mask(), mask(), mask(), mask()
-    homes, woods, paved, avoid = map(ImageDraw.Draw, (buildings_mask, woodland, yards, blocked))
+    buildings_mask, woodland, yards = mask(), mask(), mask()
+    homes, woods, paved = map(ImageDraw.Draw, (buildings_mask, woodland, yards))
     for ring in footprints:
         homes.polygon(xy(ring), 255)
-        avoid.polygon(xy(ring), 255)
-        avoid.line(xy(ring+[ring[0]]), 255, 7)
     for kind, ring, _, _ in areas:
         if kind in ("forest", "wood", "orchard", "grass", "garden", "park", "scrub"):
             woods.polygon(xy(ring), 255 if kind in ("wood", "forest") else 140)
         if kind in ("parking", "school", "commercial", "retail", "industrial", "sports_centre", "stadium", "square"):
             paved.polygon(xy(ring), 255)
-        if kind in ("parking", "pitch", "stadium", "playground"):
-            avoid.polygon(xy(ring), 255)
-    avoid.polygon(xy([(-1368,-2265), (-1240,-2232), (-1245,-2201), (-1375,-2245)]), 255)
-    avoid.polygon(xy([(-2213,-2210), (-2186,-2220), (-2180,-2200), (-2207,-2191)]), 255)
-    for r in roads:
-        avoid.line(xy(r["p"]), 255, round((r["w"]+4)*SCALE), joint="curve")
-    for r in rivers:
-        avoid.line(xy(r["p"]), 255, 15)
-    for x, z, radius in [(-1381,-2259,15),(-1810,-2340,17),(-2285,-2155,18)]:
-        avoid.ellipse(xy([(x-radius,z-radius),(x+radius,z+radius)]),255)
     def blur(layer, metres):
         return np.asarray(layer.filter(ImageFilter.GaussianBlur(metres*SCALE)), np.float32)/255
     def noise(metres):
@@ -166,7 +182,8 @@ def ground(dem, footprints, roads, areas, rivers, crossings):
     slope = np.asarray(Image.fromarray(slope).resize(SIZE, Image.Resampling.BILINEAR))
     density = blur(buildings_mask, 16)
     urban = np.maximum(blur(yards, 2), smooth(density, .012, .29))
-    grove = np.maximum(blur(woodland, 3), smooth(slope+.035*noise(33), .08, .27))*(1-urban)
+    cover = ndimage.gaussian_filter(np.asarray(Image.fromarray(canopy.astype(np.uint8)*255).resize(SIZE), np.float32)/255, 1.5*SCALE)
+    grove = np.maximum.reduce([blur(woodland, 3), smooth(slope+.035*noise(33), .08, .27), smooth(cover, .15, .6)])*(1-urban)
     fine = noise(3)
     dry = smooth(noise(48)+fine*.26, -.8, 1.3)
     def blend(a, b, weight):
@@ -236,7 +253,7 @@ def ground(dem, footprints, roads, areas, rivers, crossings):
     im = im.resize(SIZE, Image.Resampling.LANCZOS)
     im.save(DATA / "ovest.webp", quality=86, method=5)
     im.resize((1440,900)).save(ROOT / ".cache/ovest-mappa.png")
-    return zebra, trees(blocked, grove, density, urban, roads, rivers)
+    return zebra
 
 
 def court(draw, ring, sport, pixels, factor):
@@ -265,58 +282,60 @@ def court(draw, ring, sport, pixels, factor):
         draw.ellipse(pixels([center-r,center+r]),outline="#d8d6bb", width=factor)
 
 
-def trees(blocked, grove, density, urban, roads, rivers):
+def capsule(x, z, azimuth, half, radius):
+    """Stadium-shaped area around the straights of a track, in the frame of src/places/kit.ts."""
+    a = np.radians(azimuth)
+    p = lambda u: (x + np.sin(a)*u, z - np.cos(a)*u)
+    return LineString([p(-half), p(half)]).buffer(radius)
+
+
+def crowns(rings, roads):
+    """Trees as [x, z, height_dm + 1000 * kind]: the local maxima of the canopy height of the LiDAR."""
+    bounds = (WEST, NORTH, EAST, SOUTH)
+    height = np.nan_to_num(lidar.grid("first", bounds, 1) - lidar.grid("dtm", bounds, 1))
+    # What the models and the houses already draw, and the decks of the bridges.
+    zones = [Polygon(r).buffer(1.5) for r in rings]
+    zones += [LineString(r["p"]).buffer(r["w"]/2 + 1.5) for r in roads if r["bridge"]]
+    zones += [capsule(-2430.6, -2243.5, -12, 42.2, 92), capsule(-2600, -2114, 48, 42.2, 52),
+              shapely.Point(-2608, -2201).buffer(20), shapely.Point(-1381, -2259).buffer(11),
+              capsule(-1353.9 + 58*np.cos(np.radians(16)), -2248.4 + 58*np.sin(np.radians(16)), 106, 58, 10.5)]
+    taken = rasterize([(g, 1) for g in zones], height.shape, transform=Affine(1, 0, WEST - .5, 0, 1, NORTH - .5)).astype(bool)
+    # Thin things such as wires and masts do not survive the opening; the crowns do.
+    canopy = ndimage.binary_opening((height > 2) & ~taken, np.ones((3, 3)))
+    smooth_ = ndimage.gaussian_filter(np.where(canopy, height, 0), 1)
+    rows, cols = np.nonzero((smooth_ == ndimage.maximum_filter(smooth_, 3)) & (smooth_ > 2.2))
+    tops = smooth_[rows, cols]
+    points = np.column_stack([cols, rows]).astype(float)
+    tree = cKDTree(points)
+    free = np.ones(len(tops), bool)
     result = []
-    avoid = ImageDraw.Draw(blocked)
-    def place(x,z,kind,h):
-        if not (WEST+5 < x < EAST-5 and NORTH+5 < z < SOUTH-5):
-            return
-        i,j = xy([(x,z)])[0]
-        if blocked.getpixel((i,j)):
-            return
-        u,v = (x+2600)*.743-(z+2114)*.669, (x+2600)*.669+(z+2114)*.743
-        if np.hypot(max(abs(u)-42.2,0), v)<47:
-            return
-        result.append([round(x,1),round(z,1),int(1000*kind+h*10)])
-        avoid.ellipse((i-5,j-5,i+5,j+5), 255)
-    # Canopies in the enclosed courtyard and on the two sides of the ramp.
-    for x,z,h in [(-1374,-2241,7), (-1381,-2234,10), (-1384,-2227,8), (-1390,-2218,8),
-                  (-1351,-2230,9), (-1343,-2228,8), (-1336,-2225,10), (-1328,-2223,7),
-                  (-1390,-2276,6), (-1399,-2281,6), (-1408,-2287,7), (-1364,-2254,5)]:
-        place(x,z,0,h)
-    for r in roads + rivers:
-        river = r["name"] == "Campagnano"
-        if not river and (r["name"] != "Via degli Stadi" or r["w"] < 9 or r["bridge"]):
+    for i in np.argsort(-tops):
+        if not free[i]:
             continue
-        line = LineString(r["p"])
-        for s in (-1,1):
-            for d in np.arange(5, line.length-4, 6 if river else 12):
-                a, b = line.interpolate(d), line.interpolate(d+1)
-                k = s*RNG.uniform(8,15 if river else 9.5)
-                place(a.x-(b.y-a.y)*k, a.y+(b.x-a.x)*k, 4 if river and RNG.random()<.54 else 0, RNG.uniform(7,15))
-    for x,z in RNG.uniform([WEST,NORTH],[EAST,SOUTH],size=(86000,2)):
-        i,j = xy([(x,z)])[0]
-        if i>=SIZE[0] or j>=SIZE[1]:
-            continue
-        p = .05 + grove[j,i]*.87 + min(density[j,i]*2,.22) - .08*urban[j,i]
-        if RNG.random() < p:
-            k = RNG.choice([0,1,2,3,6],p=[.62,.12,.07,.07,.12])
-            place(x,z,k,RNG.uniform(1,3) if k==6 else RNG.uniform(5,14))
-    return result
+        free[tree.query_ball_point(points[i], max(2, .35*tops[i]))] = False
+        x, z, h = cols[i] + WEST, rows[i] + NORTH, float(tops[i])
+        # Narrow tall crowns are cypresses; the rest is broadleaf, with a few pines and olives.
+        fill = (height[max(rows[i]-3, 0):rows[i]+4, max(cols[i]-3, 0):cols[i]+4] > .5*h).mean()
+        lot = RNG.random()
+        kind = 6 if h < 3.4 else 2 if h > 6 and fill < .2 else 1 if h > 11 and lot < .12 else 3 if h < 8 and lot < .14 else 0
+        result.append([float(x), float(z), int(round(h*10)) + 1000*kind])
+    return result, canopy
 
 
 def main():
     dem = relief()
-    houses, context, footprints = housing()
+    houses, context, shapes, wrong = housing()
+    rings = [list(poly.exterior.coords)[:-1] for poly in shapes]
     roads, areas, rivers, crossings = extract()
-    zebra, vegetation = ground(dem, footprints, roads, areas, rivers, crossings)
+    vegetation, canopy = crowns(rings, roads)
+    zebra = ground(dem, rings, roads, areas, rivers, crossings, canopy)
     avenue = [i for i,r in enumerate(roads) if r["name"] == "Via degli Stadi" and r["w"] == 10 and not r["bridge"]]
     network = dict(avenue=avenue, zebra=zebra, trees=vegetation, roads=[[r["p"], r["w"]] for r in roads], rivers=rivers,
                    bridges=[r for r in roads if r["bridge"] and r["w"] > 3
                             and r["id"] not in (95411797,709668908,30504105)])
     data = dict(buildings=houses, context=context, network=network)
     (DATA / "ovest.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",",":"))+"\n")
-    print(len(houses), "edifici,", len(context), "di sfondo,", len(roads), "strade,", len(network["trees"]), "alberi")
+    print(len(houses), "parti,", len(context), "di sfondo,", len(wrong), "sagome escluse,", len(roads), "strade,", len(vegetation), "alberi")
 
 
 if __name__ == "__main__":
