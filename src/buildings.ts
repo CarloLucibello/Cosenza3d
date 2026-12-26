@@ -24,7 +24,7 @@ export type Building = {
 
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
-type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[] }
+type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
 const plaster=palette('#d9ccb3','#cfc0a4','#e4dac6','#c4b8a3','#bcb3a4','#d8c598','#e6dab4','#d3b27c','#dcc3a6','#d7ab8e','#c9b79c','#e9e3d6','#b5a78f','#dfcfb4','#ad9f89','#cda78a')
@@ -64,8 +64,10 @@ function shapeOf(b:Building,ground:Ground):Shape {
     const planes=b.roof.map(([a,c,d]):Plane=>[a,c,d-a*x0-c*z0-eave])
     const flat=planes.length===1 && !planes[0][0] && !planes[0][1]
     // A hip or a ridge inside the outline can be higher than every corner.
-    const top=eave+Math.max(...roofTriangles(b.ring,b.holes??[],planes).flatMap(({plane,triangle})=>triangle.map(p=>planeHeight(plane,p))))
-    const shape={bottom:Math.min(...b.ring.map(([x,z])=>ground(x,z)))-1.2,eave,top,kind:flat?'flat' as const:'gable' as const,planes}
+    const faces=roofTriangles(b.ring,b.holes??[],planes)
+    let top=eave
+    for (const {plane,triangle} of faces) for (const p of triangle) top=Math.max(top,eave+planeHeight(plane,p))
+    const shape={bottom:Math.min(...b.ring.map(([x,z])=>ground(x,z)))-1.2,eave,top,kind:flat?'flat' as const:'gable' as const,planes,faces}
     shapes.set(b,shape)
     return shape
   }
@@ -76,7 +78,7 @@ function shapeOf(b:Building,ground:Ground):Shape {
   const levels=b.ring.map(([x,z])=>ground(x,z))
   // On a slope the uphill side must still show a wall.
   const eave=Math.max(buildingBase(b,ground)+h-rise,Math.max(...levels)+2.3)
-  const shape={bottom:Math.min(...levels)-1.2,eave,top:eave+rise,kind,planes}
+  const shape={bottom:Math.min(...levels)-1.2,eave,top:eave+rise,kind,planes,faces:roofTriangles(b.ring,b.holes??[],planes)}
   shapes.set(b,shape)
   return shape
 }
@@ -91,9 +93,13 @@ export const makeBatch=():Batch=>({positions:[],colors:[],uv:[]})
 export function tri(batch:Batch,[a,b,c]:Vec[],color:THREE.Color,facing:Vec,uv?:Point[]) {
   const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]]
   const side=(u[1]*v[2]-u[2]*v[1])*facing[0]+(u[2]*v[0]-u[0]*v[2])*facing[1]+(u[0]*v[1]-u[1]*v[0])*facing[2]
-  batch.positions.push(...a,...side<0?[...c,...b]:[...b,...c])
-  for (let i=0;i<3;i++) batch.colors.push(color.r,color.g,color.b)
-  if (uv) batch.uv.push(...uv[0],...side<0?[...uv[2],...uv[1]]:[...uv[1],...uv[2]])
+  const [p,q]=side<0?[c,b]:[b,c], {r,g,b:blue}=color
+  batch.positions.push(a[0],a[1],a[2],p[0],p[1],p[2],q[0],q[1],q[2])
+  batch.colors.push(r,g,blue,r,g,blue,r,g,blue)
+  if (uv) {
+    const [m,n]=side<0?[uv[2],uv[1]]:[uv[1],uv[2]]
+    batch.uv.push(uv[0][0],uv[0][1],m[0],m[1],n[0],n[1])
+  }
 }
 export function quad(batch:Batch,a:Vec,b:Vec,c:Vec,d:Vec,color:THREE.Color,facing:Vec) {
   tri(batch,[a,b,c],color,facing)
@@ -151,7 +157,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     const key=Math.floor(x0/250)+32*Math.floor(z0/250)
     if (!zones.has(key)) zones.set(key,{walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),terraces:makeBatch()})
     const {walls,roofs,eaves,details,terraces}=zones.get(key)!
-    const {bottom,eave,kind,planes}=shapeOf(b,ground), holes=b.holes??[]
+    const {bottom,eave,kind,planes,faces:parts}=shapeOf(b,ground), holes=b.holes??[]
     const detailed=area!==west && z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
     const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
     const wall=choose(b.modern || tint()<.13?freshPlaster:plaster).multiplyScalar(.93+tint()*.12)
@@ -162,7 +168,6 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     const row=Math.floor(rand()*8)
 
     const ridge=cover.clone().lerp(clay,.62)
-    const parts=roofTriangles(b.ring,holes,planes)
     const deck=kind==='flat' && b.modern && area!==west?choose(terrace):null
     for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])

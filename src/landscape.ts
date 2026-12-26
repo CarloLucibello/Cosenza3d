@@ -128,8 +128,8 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
     surface.computeVertexNormals()
     const normals=surface.getAttribute('normal')
     for (let i=nodes;i<count;i++) {
-      const x=points[3*i], z=points[3*i+2], slope=(a:number,b:number)=>Math.max(-1,Math.min(1,(a-b)/1.6))
-      const dx=slope(ground(x+.8,z),ground(x-.8,z)), dz=slope(ground(x,z+.8),ground(x,z-.8)), l=Math.hypot(dx,1,dz)
+      const x=points[3*i], y=points[3*i+1], z=points[3*i+2], slope=(h:number)=>Math.max(-1,Math.min(1,h-y))
+      const dx=slope(ground(x+1,z)), dz=slope(ground(x,z+1)), l=Math.hypot(dx,1,dz)
       normals.setXYZ(i,-dx/l,1/l,-dz/l)
     }
     const coords=uv.map(a=>new THREE.BufferAttribute(a,2))

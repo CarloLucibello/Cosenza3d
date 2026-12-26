@@ -94,22 +94,23 @@ export function connectedWater(rivers:River[], base:Ground) {
     if (d<2.5) waterAbove[i]=Math.max(0,level[i]+.07-heights[i])
   }
   const relief=sampleGrid(heights,grid), surface=sampleGrid(waterAbove,grid)
-  const cell=(x:number,z:number)=>{
-    const i=Math.min(rows-2,Math.floor((z-north)/step))*cols+Math.min(cols-2,Math.floor((x-left)/step))
-    return [i,i+1,i+cols,i+cols+1]
+  const cell=(x:number,z:number)=>
+    Math.min(rows-2,Math.floor((z-north)/step))*cols+Math.min(cols-2,Math.floor((x-left)/step))
+  // Cells along the banks of the centre, where a 5 m grid is too coarse for the edge of the water and the walls.
+  const banks=new Uint8Array(count)
+  for (let i=0;i<count-cols-1;i++) {
+    const d=[distances[i],distances[i+1],distances[i+cols],distances[i+cols+1]]
+    if (Math.min(...d)<9 && Math.max(...d)>-5)
+      banks[i]=Number(contains(center,left+(i%cols+.5)*step,north+(Math.floor(i/cols)+.5)*step,70))
   }
-  /** Cells along the banks of the centre, where a 5 m grid is too coarse for the edge of the water and the walls. */
-  const bank=(x:number,z:number)=>{
-    if (!contains(center,x,z,70)) return false
-    const d=cell(x,z).map(i=>distances[i])
-    return Math.min(...d)<9 && Math.max(...d)>-5
-  }
+  const bank=(x:number,z:number)=>banks[cell(x,z)]===1
   const ground:Ground=(x,z)=>{
     if (!contains(cityTile,x,z)) return base(x,z)
     let h=relief(x,z)
     if (!bank(x,z)) return h
     const paths=new Map<Channel,number>()
-    for (const i of cell(x,z)) if (closest[i]) paths.set(...closest[i])
+    const first=cell(x,z)
+    for (const i of [first,first+1,first+cols,first+cols+1]) if (closest[i]) paths.set(...closest[i])
     const beds:number[]=[]
     for (const [path,k] of paths) {
       const {from,y,half,wall}=section(path,k,x,z), beyond=from-half
