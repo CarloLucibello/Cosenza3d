@@ -171,8 +171,8 @@ function build(ground: Ground) {
   const kit = new Kit(), obstacles: Obstacle[] = []
   complex(kit, ground, obstacles)
   const object = kit.build({
-    plaster: paint(0xeadfae), ochre: paint(0xe5d1a0), house: paint(0xe9d6b0), cream: paint(0xefe2c0), stone: paint(0xcdb68e, 'stone'),
-    roof: paint(0xb08e78, 'roof'), glass: paint(0x4a3f36, 'smooth'),
+    plaster: paint(0xe6dcc0), ochre: paint(0xdfd0b0), house: paint(0xe9d6b0), cream: paint(0xefe2c0), stone: paint(0xcdb68e, 'stone'),
+    roof: paint(0xc6aa95, 'roof'), glass: paint(0x4a3f36, 'smooth'),
   })
   object.children.filter(c => c.name === 'stone').forEach(c => {
     const uv = (c as THREE.Mesh).geometry.getAttribute('uv') as THREE.BufferAttribute
