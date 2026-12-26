@@ -130,9 +130,10 @@ async function walking(page) {
   await sleep(120)
   await page.keyboard.up('e')
   assert.deepEqual(await pose(page),start)
-  await page.keyboard.down('Shift')
   await page.keyboard.down('w')
-  await page.waitForFunction(()=>window.sim.flight.walker.distance>.5 && window.sim.flight.speed>4)
+  await page.waitForFunction(()=>document.querySelector('#speed').textContent==='20')
+  await page.keyboard.down('Shift')
+  await page.waitForFunction(()=>document.querySelector('#speed').textContent==='30')
   await page.keyboard.up('w')
   await page.keyboard.up('Shift')
   await page.keyboard.press('r')
@@ -264,10 +265,10 @@ async function mobile() {
   const here=await pose(page), [left,right]=await sticks()
   await touch('touchStart',[{...left,id:4}])
   await touch('touchStart',[{...left,id:4},{...right,id:5}])
-  await touch('touchMove',[{x:left.x,y:left.y-26,id:4},{x:right.x,y:right.y-22,id:5}])
+  await touch('touchMove',[{x:left.x,y:left.y-36,id:4},{x:right.x,y:right.y-22,id:5}])
   await page.waitForFunction(p=>{
     const f=window.sim.flight
-    return f.pose.pitch>p.pitch+2 && f.walker.distance>.2
+    return f.pose.pitch>p.pitch+2 && f.walker.distance>.2 && Math.round(f.speed*3.6)===20
   },here)
   await touch('touchEnd',[])
   await page.tap('#mini')

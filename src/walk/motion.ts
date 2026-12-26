@@ -27,7 +27,7 @@ export class Walker {
 
   step(dt:number,k:Input,p:Pose) {
     if(k.forward || k.right || k.turn || k.tilt) this.guided=null
-    const speed=k.boost?4.2:1.75
+    const speed=(k.boost?30:20)/3.6
     if(this.guided!==null) {
       const along=Math.min(walkLength,this.guided+speed*dt)
       const next=walkAt(along), y=this.surface(next.x,next.z)+eyeHeight
