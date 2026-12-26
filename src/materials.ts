@@ -33,7 +33,15 @@ const ageing={
   plaster:`
     float along=vSpot.x*.8+vSpot.z*.62;
     float worn=patches(vec2(along*.85,vSpot.y*.2))*.5+patches(vec2(along*.24,vSpot.y*.31)+17.)*.5;
-    diffuseColor.rgb*=mix(vec3(.84,.82,.79),vec3(1.16,1.15,1.13),worn);`,
+    diffuseColor.rgb*=mix(vec3(.84,.82,.79),vec3(1.16,1.15,1.13),worn);
+    #ifndef USE_MAP
+      float grain=patches(vec2(along*2.6,vSpot.y*3.1))*.6+patches(vec2(along*7.3,vSpot.y*8.7))*.4;
+      diffuseColor.rgb*=mix(.9,1.09,grain);
+      float bare=smoothstep(.6,.72,patches(vec2(along*.31,vSpot.y*.43)+61.)*.75+grain*.25);
+      vec2 course=vec2(along*1.7+floor(vSpot.y*3.4)*.5,vSpot.y*3.4), joint=abs(fract(course)-.5);
+      float block=mix(.8,1.02,speck(floor(course)))*(1.-.16*smoothstep(.4,.48,max(joint.x,joint.y)));
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.93,.86,.77)*block,bare*(1.-smoothstep(.25,.8,fwidth(course.y))));
+    #endif`,
 }
 
 // Stains and faded areas in world space, so repeated textures do not look tiled.

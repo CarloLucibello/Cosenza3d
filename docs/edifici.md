@@ -10,19 +10,35 @@ Le correzioni persistenti in `scripts/building_overrides.json` sono indicizzate 
 |---|---|
 | `exclude` | Lascia spazio al Duomo, al Castello e agli annessi. |
 | `h` | Imposta un'altezza in metri. In `source` restano stima iniziale e provenienza. |
-| `steps` | Suddivide la sagoma in corpi che seguono il pendio. Il suffisso numerico dopo l'ID distingue le parti. |
+| `single` | Tratta la sagoma come un solo grande edificio, con la stessa linea di gronda e gli stessi colori. |
 
-Per i 17 isolati selezionati, la direzione di massima salita approssima i campioni del DEM sul contorno con un piano ai minimi quadrati. I tagli sono perpendicolari alla salita. La procedura cerca di evitare frammenti inferiori a 12 m² e verifica che la somma delle aree corrisponda alla superficie originale. Il numero di parti varia con la forma e il dislivello residuo. I confini interni sono una scelta grafica.
+## Dalle sagome alle case
 
-Il complesso `5dc582b09d6e4532-0`, alle spalle del Rendano, copre circa 35 m di dislivello. Ora è suddiviso in nove parti alte indicativamente 10,5 m. L'edificio `25dc88463fea4fdc-0`, a sud di San Domenico, è stato abbassato a 11,5 m per lasciare visibile la navata. Le due correzioni derivano dai [confronti visivi](places/confronti.md).
+EUBUCCO unisce spesso un intero isolato in una sola sagoma. Lo script la taglia ripetutamente di traverso al lato lungo, finché ogni parte ha la superficie di una casa: circa 130–340 m² nel centro antico, 330–640 m² negli isolati regolari a nord del Busento. La procedura evita parti sotto i 55 m² o troppo strette e controlla che la somma delle aree resti uguale. **I confini fra le case, il numero dei piani e i colori sono verosimili, non rilevati.** Dipendono solo dall'ID, quindi una nuova generazione dà lo stesso risultato.
 
-`buildings.json` contiene 457 componenti dopo le correzioni. All'avvio `addPlaces` sostituisce dieci di queste componenti con i modelli dedicati e le loro collisioni. `context.json` conserva 5.859 componenti comunali esterne al quadrato, semplificate con tolleranza 1 m. La scena visualizza quelle con centro approssimativo entro 3,2 km e altezza sufficiente.
+Nel centro antico le altezze partono dall'80% della stima dell'isolato e variano di un piano. Ogni casa poggia sulla quota media del proprio terreno, così gli isolati scendono a gradini lungo il pendio.
+
+| Campo in `buildings.json` | Significato |
+|---|---|
+| `id` | ID EUBUCCO, con `:1`, `:2`… per le parti. In `replace` di un luogo l'ID senza suffisso vale per tutte. |
+| `h` | Altezza del colmo sul terreno medio, in metri |
+| `party` | Indici dei lati a contatto con un altro edificio. Restano ciechi e senza gronda. |
+| `y` | Quota del terreno comune alle parti di un edificio `single` |
+| `modern` | Isolato a nord del Busento, con alcune coperture piane |
+
+`context.json` conserva 5.859 componenti comunali esterne al quadrato, semplificate con tolleranza 1 m. La scena visualizza quelle con centro approssimativo entro 3,2 km e altezza sufficiente.
+
+L'edificio `25dc88463fea4fdc-0`, a sud di San Domenico, è abbassato a 11,5 m per lasciare visibile la navata. Il complesso `5dc582b09d6e4532-0`, alle spalle del Rendano, è alto circa 10,5 m. Le due correzioni derivano dai [confronti visivi](places/confronti.md).
 
 ## Coperture e facciate
 
-Le piante rettangolari hanno un colmo lungo il lato maggiore. Per gli edifici irregolari il generatore triangola l'impronta con i cortili e alza i punti medi dei soli lati condivisi fra due triangoli. L'altezza dipende dalla distanza dal contorno. Restano fissi i bordi esterni e i bordi dei cortili. I comignoli e le antenne poggiano sui colmi. Le falde abbastanza ampie possono avere un lucernario rettangolare.
+`src/roofs.ts` descrive ogni tetto come il minimo di pochi piani inclinati: due per la capanna, quattro per il padiglione, uno per la falda unica. La pendenza va da circa 15 a 20 gradi. L'impronta viene triangolata, cortili compresi, e tagliata lungo colmi e displuvi. I muri salgono fino alla falda, quindi anche i timpani sono chiusi. Le gronde sporgono 42 cm sui lati liberi.
 
-Ogni settore da 250 m raggruppa facciate, tetti e dettagli usando tre materiali condivisi. `buildingTop` stima per eccesso la quota della copertura e dei piccoli elementi per le collisioni. `npm run check:world` controlla la superficie dei tetti in proiezione orizzontale, i cortili e il margine del percorso.
+Le file di finestre si allineano alla gronda e proseguono uguali intorno alla casa, anche se la strada è in pendenza. I balconi compaiono solo davanti alle finestre alte disegnate nella texture. I coppi seguono la pendenza della falda. Le macchie su coppi e intonaci sono calcolate nello shader in coordinate del mondo, per nascondere la ripetizione delle texture.
+
+Colori, pendenze e densità derivano dal confronto con le foto del centro storico su Wikimedia Commons, fra cui [Cosenza Vecchia](https://commons.wikimedia.org/wiki/File:Cosenza_Vecchia_-_panoramio.jpg) e [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg). Le foto non sono usate come texture.
+
+Ogni settore da 250 m raggruppa facciate, tetti e dettagli usando tre materiali condivisi. `buildingTop` stima per eccesso la quota di colmo e comignoli per le collisioni. `npm run check:world` controlla la superficie dei tetti in proiezione orizzontale, i cortili, il numero di triangoli e il margine del percorso.
 
 ## Rigenerazione
 

@@ -6,7 +6,7 @@ Le proporzioni di massima seguono i tracciati e le larghezze in `public/data/net
 
 | Manufatto | Tracciato OSM approssimato | Geometria resa |
 |---|---:|---|
-| Ferrovia Cosenza–Catanzaro Lido, ID 112628063 | 90 m; larghezza tag 3,1 m | Impalcato 4,1 m; trave reticolare ocra alta 3,55 m, campate di circa 4,5 m, rotaie e traverse; due pile in pietra a sezione arrotondata ai terzi della luce (circa 30 e 60 m). |
+| Ferrovia Cosenza–Catanzaro Lido, ID 112628063 | 90 m; larghezza tag 3,1 m | Impalcato 4,1 m; due travi a traliccio fitto alte circa 2,3 m, corrente superiore grigio chiaro e parte bassa color ruggine come nelle [foto recenti](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg), rotaie e traverse; due pile in pietra a sezione arrotondata ai terzi della luce (circa 30 e 60 m). |
 | Ponte Alarico, ID 36913600 | 115 m; larghezza tag 12,5 m | Impalcato continuo con quattro campate ad arco in muratura, pile arrotondate e parapetti in pietra. |
 | Ponte dei Pignatari, ID 120661967 | 47 m; larghezza tag 5,1 m | Impalcato continuo con due campate ad arco in muratura e parapetti bassi. |
 
@@ -16,10 +16,10 @@ I tre tracciati usano tutti i punti della polilinea OSM. Il piano del ponte segu
 
 Per il ponte ferroviario, la quota d'imbocco calcolata sui bordi è circa 229,6 m a ovest e 234,2 m a est: la pendenza complessiva è circa il 5%. Alarico raccorda circa 231,2–226,4 m; Pignatari circa 245,9–238,1 m. Il profilo locale si alza dove il terreno sale sotto il ponte, mantenendo il raccordo senza coprire terreno con l'impalcato.
 
-Le collisioni coprono l'impronta dell'impalcato allargata di 0,65 m per lato. La sommità conservativa è a circa 4,0 m sopra il binario per la reticolare e 1,35 m sopra l'impalcato per i ponti ad arco. Il volume di collisione è pieno: evita l'attraversamento dei manufatti e non consente di volare sotto l'impalcato.
+Le collisioni coprono l'impronta dell'impalcato allargata di 0,65 m per lato. La sommità conservativa è a circa 2,1 m sopra il binario per la travata ferroviaria e 1,35 m sopra l'impalcato per i ponti ad arco. Il volume di collisione è pieno: evita l'attraversamento dei manufatti e non consente di volare sotto l'impalcato.
 
 ## Peso e controllo
 
-Con i 21 elementi attuali di `network.json`, `crossings` produce due mesh: una mesh colorata unica per i tre ponti rifiniti e un instancing per gli altri ponti, lasciati invariati. Il conteggio generato è 40.396 triangoli complessivi, sotto il limite di 45.000; i buffer delle due mesh occupano circa 0,61 MB. Le collisioni restano 57 poligoni, includendo i raccordi dei ponti secondari.
+Con i 21 elementi attuali di `network.json`, `crossings` produce due mesh: una mesh colorata unica per i tre ponti rifiniti e un instancing per gli altri ponti, lasciati invariati. Il conteggio generato è 43.684 triangoli complessivi, sotto il limite di 45.000; i buffer delle due mesh occupano circa 0,61 MB. Le collisioni restano 57 poligoni, includendo i raccordi dei ponti secondari.
 
 Il controllo geometrico in locale usa il terreno effettivo di `landscape()` e verifica il campionamento lungo gli impalcati. La generazione visuale della pagina completa resta dipendente dal caricamento degli altri moduli della demo.
