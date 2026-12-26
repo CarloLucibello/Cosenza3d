@@ -40,8 +40,8 @@ test('La griglia rettangolare a ovest coincide con il rilievo della valle lungo 
       assert.ok(Math.abs(ground(...p)-valley(...p))<.001)
     }
   }
-  assert.ok(Math.abs(ground(-1381,-2259)-253.3)<.2)
-  assert.ok(Math.abs(ground(-2600,-2114)-235.1)<.2)
+  assert.ok(Math.abs(ground(-1381,-2259)-253.32)<.01)
+  assert.ok(Math.abs(ground(-2600,-2114)-235.1)<.01)
 })
 
 test('Ogni modello sostituisce le sue sagome e dispone di geometria e collisioni valide',()=>{
