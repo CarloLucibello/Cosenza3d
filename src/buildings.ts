@@ -127,7 +127,7 @@ function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:numbe
   }
 }
 
-export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center) {
+export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
   const zones=new Map<number,Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>>()
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || b.h<2) continue
@@ -211,7 +211,15 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
         if (plain) quad(details,point(0,bottom),point(1,bottom),point(1,low),point(0,low),shared?rough:wall,facing)
         else {
           const bays=Math.max(1,Math.round(length/(b.modern?3.9:3.3))), column=Math.floor(rand()*8)
-          const base=Math.min(ground(...a),ground(...c),ground(...spot(.5)))-1.2
+          const middle=ground(...spot(.5))
+          const street=Math.min(ground(...a),ground(...c),middle)-1.2
+          const shop=shopEdges?.has(a)
+          let base=street
+          if (shop) {
+            const floors=Math.max(0,Math.floor((low-parapet-middle-2.95)/storey))
+            base=low-parapet-floors*storey
+            quad(details,point(0,street),point(1,street),point(1,base),point(0,base),wall,facing)
+          }
           const uv=(t:number,y:number):Point=>[(column+t*bays)/8,1-(row+(low-parapet-y)/storey)/8]
           const top=low-parapet, corners:[number,number][]=[[0,base],[1,base],[1,top],[0,top]]
           if (parapet) quad(details,point(0,top),point(1,top),point(1,low),point(0,low),wall,facing)
@@ -243,11 +251,14 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           if (detailed && !hole) {
             const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
             const casing=half+.14/length
-            quad(details,point(d-casing,foot,.04),point(d+casing,foot,.04),point(d+casing,foot+2.91,.04),point(d-casing,foot+2.91,.04),slabColor,facing)
-            quad(details,point(d-half,foot,.08),point(d+half,foot,.08),point(d+half,foot+2.75,.08),point(d-half,foot+2.75,.08),rand()<.5?wood:frame,facing)
+            const door=rand()<.5?wood:frame
+            if(!shop) {
+              quad(details,point(d-casing,foot,.04),point(d+casing,foot,.04),point(d+casing,foot+2.91,.04),point(d-casing,foot+2.91,.04),slabColor,facing)
+              quad(details,point(d-half,foot,.08),point(d+half,foot,.08),point(d+half,foot+2.75,.08),point(d-half,foot+2.75,.08),door,facing)
+            }
             if (length>2.6) for (let f=0;f<9;f++) {
               const floor=low-parapet-(f+1)*storey+storey*.1
-              if (floor<foot+2.9) break
+              if (floor<(shop?base:foot+2.9)) break
               for (let bay=0;bay<bays;bay++) {
                 if (!frenchWindow((column+bay)%8,(row+f)%8) || rand()<.22) continue
                 const center=(bay+.5)/bays, half=Math.min(.59,length/bays*.22)/length

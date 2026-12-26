@@ -1,7 +1,8 @@
 import { duration, type Pose, tourPose } from './flight.ts'
 import { type Point, type Network, rad, clamp } from './geo.ts'
 import type { Building } from './buildings.ts'
-import { center, contains, oldTown, west, type Area } from './areas.ts'
+import { center, contains, corso, oldTown, west, type Area } from './areas.ts'
+import { nearestWalk, promenade, walkAt, walkStops } from './walk/route.ts'
 
 // `label` is the map caption: text, offset and alignment around the dot.
 type Caption=[string,number,number,CanvasTextAlign?]
@@ -19,22 +20,40 @@ export const visits = [
 
 // Views along the Corso, from south to north.
 export const corsoVisits = [
-  {name:'Piazza dei Bruzi',x:-222,z:-425,pose:{x:-205,y:262,z:-478,heading:190,pitch:-24},label:['Piazza dei Bruzi',22,14,'left'] as Caption},
-  {name:'Corso Mazzini',x:-333,z:-690,pose:{x:-262,y:266,z:-512,heading:338,pitch:-17},label:['Corso Mazzini',24,12,'left'] as Caption},
-  {name:'Piazza XI Settembre',x:-440,z:-922,pose:{x:-398,y:262,z:-850,heading:330,pitch:-22},label:['XI Settembre',24,12,'left'] as Caption},
-  {name:'Piazza Kennedy',x:-506,z:-1205,pose:{x:-489,y:255,z:-1172,heading:343,pitch:-19},label:['Piazza Kennedy',24,12,'left'] as Caption},
-  {name:'Piazza Bilotti',x:-592,z:-1420,pose:{x:-545,y:270,z:-1350,heading:322,pitch:-22},label:['Piazza Bilotti',26,12,'left'] as Caption},
+  {name:'Piazza dei Bruzi',x:-222,z:-425,pose:{x:-205,y:262,z:-478,heading:190,pitch:-24},
+    walk:{x:-225,z:-458,heading:170,pitch:6},label:['Piazza dei Bruzi',22,14,'left'] as Caption},
+  {name:'Corso Mazzini',x:-333,z:-690,pose:{x:-262,y:266,z:-512,heading:338,pitch:-17},
+    walk:{x:-310,z:-642,heading:338,pitch:6},label:['Corso Mazzini',24,12,'left'] as Caption},
+  {name:'Piazza XI Settembre',x:-440,z:-922,pose:{x:-398,y:262,z:-850,heading:330,pitch:-22},
+    walk:{x:-412,z:-891,heading:320,pitch:10},label:['XI Settembre',24,12,'left'] as Caption},
+  {name:'Piazza Kennedy',x:-506,z:-1205,pose:{x:-489,y:255,z:-1172,heading:343,pitch:-19},
+    walk:{x:-490,z:-1176,heading:331,pitch:6},label:['Piazza Kennedy',24,12,'left'] as Caption},
+  {name:'Piazza Bilotti',x:-592,z:-1420,pose:{x:-545,y:270,z:-1350,heading:322,pitch:-22},
+    walk:{x:-578,z:-1405,heading:330,pitch:6},label:['Piazza Bilotti',26,12,'left'] as Caption},
 ]
-export const modern=(p:{x:number,z:number})=>!contains(oldTown,p.x,p.z) && contains(center,p.x,p.z)
+export const modern=(p:{x:number,z:number})=>(!contains(oldTown,p.x,p.z) && contains(center,p.x,p.z)) || Math.hypot(p.x+222,p.z+425)<66
 
 export const westVisits = [
-  {id:'citta-2000',name:'Città 2000',x:-1381,z:-2259,lift:9,pose:{x:-1404,y:271,z:-2271,heading:117,pitch:-34},label:['Città 2000',0,-65] as Caption},
-  {id:'via-degli-stadi',name:'Via degli Stadi',x:-2100,z:-2225,lift:6,pose:{x:-2125,y:278,z:-2214,heading:249,pitch:-15},label:['Via degli Stadi',40,78,'left'] as Caption},
-  {id:'marulla',name:'Stadio San Vito-Gigi Marulla',x:-2429,z:-2239,lift:15,pose:{x:-2260,y:368,z:-2037,heading:313,pitch:-25},label:['Marulla',0,-76] as Caption},
-  {id:'campo-scuola',name:'Campo Scuola',x:-2600,z:-2114,lift:3,pose:{x:-2718,y:319,z:-2022,heading:55,pitch:-28},label:['Campo Scuola',0,108] as Caption},
+  {id:'citta-2000',name:'Città 2000',x:-1381,z:-2259,lift:9,pose:{x:-1404,y:271,z:-2271,heading:117,pitch:-34},
+    walk:{x:-1408,z:-2267,heading:104,pitch:4},label:['Città 2000',0,-65] as Caption},
+  {id:'via-degli-stadi',name:'Via degli Stadi',x:-2100,z:-2225,lift:6,pose:{x:-2125,y:278,z:-2214,heading:249,pitch:-15},
+    walk:{x:-2122,z:-2210,heading:249,pitch:3},label:['Via degli Stadi',40,78,'left'] as Caption},
+  {id:'marulla',name:'Stadio San Vito-Gigi Marulla',x:-2429,z:-2239,lift:15,pose:{x:-2260,y:368,z:-2037,heading:313,pitch:-25},
+    walk:{x:-2430.62,z:-2243.5,heading:78,pitch:3},label:['Marulla',0,-76] as Caption},
+  {id:'campo-scuola',name:'Campo Scuola',x:-2600,z:-2114,lift:3,pose:{x:-2718,y:319,z:-2022,heading:55,pitch:-28},
+    walk:{x:-2644,z:-2128,heading:49,pitch:1},label:['Campo Scuola',0,108] as Caption},
 ]
 
-export function locationName(p:Pose) {
+export function locationName(p:Pose,walking=false) {
+  if(walking && contains(center,p.x,p.z)) {
+    const {along,distance}=nearestWalk(p.x,p.z)
+    if(distance<18) {
+      if(along<139) return 'Confluenza'
+      if(Math.abs(along-walkStops[2].at)<34) return 'Piazza Duomo'
+      if(along>790) return 'Piazza XV Marzo'
+      return 'Corso Telesio'
+    }
+  }
   if (contains(west,p.x,p.z)) {
     const visit=westVisits.find(v=>Math.hypot(p.x-v.pose.x,p.z-v.pose.z)<45)
     if (visit) return visit.id==='marulla'?'Stadio Marulla':visit.name
@@ -97,41 +116,54 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
     ink.lineWidth=w*.85+1.15
     ink.stroke()
   }
-  ink.strokeStyle='#ffda65'
-  ink.lineWidth=3.6
-  ink.setLineDash([6,9])
-  if (area===center) for (const route of ['centro','corso'] as const) {
-    ink.beginPath()
-    for (let t=0;t<=duration;t++) {
+  const airRoute=new Path2D()
+  if (area===center) for(const route of ['centro','corso'] as const) {
+    for(let t=0;t<=duration;t++) {
       const p=tourPose(t,route)
-      ink.lineTo(p.x,p.z)
+      if(t===0) airRoute.moveTo(p.x,p.z)
+      else airRoute.lineTo(p.x,p.z)
     }
-    ink.stroke()
   }
-  // `full` draws a whole district instead of the surroundings of the drone.
-  return (canvas:HTMLCanvasElement,p:Pose,full?:Area)=>{
+  const walkRoute=new Path2D()
+  for(const [x,z] of promenade) walkRoute.lineTo(x,z)
+  const historicPins=walkStops.map(({at,name})=>({...walkAt(at),label:[name,0,-28] as Caption}))
+  const localPins=area===west?westVisits:corsoVisits
+  const departures=localPins.map(({walk,label})=>({...walk,label}))
+  const walkPins=area===west?departures:[...historicPins,...departures]
+  const airPins=area===west?westVisits:[...stops,...visits,...corsoVisits]
+  return (canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false)=>{
     const g=canvas.getContext('2d')!
-    const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/544
-    const cx=full?full.x:clamp(p.x,left+20,left+width-20), cz=full?full.z:clamp(p.z+24,top+20,top+depth-20)
-    const k=full?Math.max(full.width,full.depth)/1000:1
+    const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/(walking?142:544)
+    const cx=full?full.x:clamp(p.x,left+20,left+width-20), cz=full?full.z:clamp(p.z+(walking?6:24),top+20,top+depth-20)
+    const k=full?Math.max(full.width,full.depth)/1000:walking?.28:1
     g.save()
     g.translate(w/2-cx*scale,h/2-cz*scale)
     g.scale(scale,scale)
     g.fillStyle='#243b41'
     g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
     g.drawImage(tile,left-300,top-300,width+600,depth+600)
+    if(area===center) {
+      g.save()
+      g.strokeStyle=walking?'#9df4c8':'#ffda65'
+      g.lineWidth=(walking?5:3.6)*k
+      g.lineCap='round'
+      if(!walking) g.setLineDash([6,9])
+      g.stroke(walking?walkRoute:airRoute)
+      g.restore()
+    }
     if (full) {
       g.lineWidth=2
       g.strokeStyle='#a1b5b69a'
       g.strokeRect(full.x-full.width/2,full.z-full.depth/2,full.width,full.depth)
     }
-    for (const {x,z,label:[text,dx,dz,align]} of area===west?westVisits:[...stops,...visits,...corsoVisits]) {
-      if (full && !contains(full,x,z)) continue
+    const pins=full===corso || full===west ? (walking?departures:localPins)
+      : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
+    for (const {x,z,label:[text,dx,dz,align]} of pins) {
       g.beginPath()
-      g.arc(x,z,full?10*k:8,0,Math.PI*2)
+      g.arc(x,z,(full?10:8)*k,0,Math.PI*2)
       g.fillStyle='#ffcf54'
       g.fill()
-      g.lineWidth=full?4*k:3
+      g.lineWidth=(full?4:3)*k
       g.strokeStyle='#192e36'
       g.stroke()
       if (full) {

@@ -77,9 +77,9 @@ export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>bo
   return { clear, read:()=> blocked() ? neutral() : ({
     forward:has('KeyW')-has('KeyS')-pads[0].y,
     right:has('KeyD')-has('KeyA')+pads[0].x,
-    climb:has('KeyE','Space')-has('KeyQ','KeyC')-pads[1].y,
+    climb:flight.walker?0:has('KeyE','Space')-has('KeyQ','KeyC')-pads[1].y,
     turn:has('ArrowRight')-has('ArrowLeft')+pads[1].x,
-    tilt:has('ArrowUp')-has('ArrowDown'),
+    tilt:has('ArrowUp')-has('ArrowDown')-(flight.walker?pads[1].y:0),
     boost:!!has('ShiftLeft','ShiftRight')
   }) }
 }

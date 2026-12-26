@@ -2,7 +2,7 @@ import { centerTile, inset, westTile, type Area } from './areas.ts'
 
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
-export type Obstacle = { ring: Point[], top: number, holes?: Point[][] }
+export type Obstacle = { ring: Point[], top: number, holes?: Point[][], tread?: true | Ground, overhead?: boolean }
 export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string }
 export type River = { name: string, p: Point[], w: number }
 export type Network = { roads: [Point[],number][], rivers: River[], bridges: Bridge[], trees: [number,number,number][] }

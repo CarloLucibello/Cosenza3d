@@ -177,8 +177,10 @@ export function addFacade(b: Builder) {
   b.box('stone', [-H, H], [F.cornice - .35, F.cornice - .1], [0, .24], warm(1.12))
   b.box('stone', [-H, H], [F.cornice - .1, F.cornice + .06], [0, .36], AGED)
   for (const side of [-1, 1]) b.box('stone', side < 0 ? [-4.5, -2.6] : [2.6, 4.5], [6.9, 7.06], [0, .22], AGED)
-  b.box('stone', [-H, H], [3.95, 4.05], [0, .1], warm(1.04))
-  b.box('stone', [-H, H], [-.4, .6], [0, .12], warm(.86))
+  for (const [a, z] of [[-H, -1.8], [1.8, H]])
+    b.box('stone', [a, z], [3.95, 4.05], [0, .1], warm(1.04))
+  for (const [a, z] of [[-H, -8.85], [-6.65, -1.8], [1.8, 6.65], [8.85, H]])
+    b.box('stone', [a, z], [-.4, .6], [0, .12], warm(.86))
 
   mainRose(b, 12.2)
 

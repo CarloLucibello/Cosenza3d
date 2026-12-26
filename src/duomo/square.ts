@@ -1,7 +1,7 @@
 import { Builder, Frame, type V3 } from './build.ts'
 import type { G } from './church.ts'
 import { front, toWorld } from './plan.ts'
-import { random } from '../geo.ts'
+import { random, type Obstacle, type Point } from '../geo.ts'
 import { addPlants, kinds, plant } from '../vegetation.ts'
 
 interface Level { d0: number, d1: number, y: number }
@@ -19,7 +19,8 @@ function profile() {
 const DARK_TREAD: [number, number, number] = [.5, .49, .46], RISER: [number, number, number] = [.2, .195, .185], LIGHT: [number, number, number] = [.92, .91, .89]
 const smooth = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x) }
 
-export function addSquare(b: Builder, g: G, base: number) {
+export function addSquare(b: Builder, g: G, base: number): Obstacle[] {
+  const obstacles: Obstacle[] = []
   const c = Math.cos(front.turn), s = Math.sin(front.turn)
   const frame = new Frame([front.u, front.v], [c, s], [s, -c])
   b.frame = frame
@@ -56,8 +57,14 @@ export function addSquare(b: Builder, g: G, base: number) {
     if (top0 - b0 < .6 && top1 - b1 < .6) return
     b.poly('stone', [side, 0, 0], [[a, b0, l.d0], [a, b1, l.d1], [a, top1, l.d1], [a, top0, l.d0]], [.66, .63, .59])
   }
+  const corners = cols.filter(a => Math.abs(a) >= 10)
+  const edge = (d: number) => (d <= 5 ? [AR, AL] : corners).map((a): Point => {
+    const [u,,v] = frame.p([a, 0, depth(a, d)])
+    return [u, v]
+  })
   levels.forEach((l, i) => {
     tread(l, i === 0 ? LIGHT : DARK_TREAD)
+    obstacles.push({ ring: [...edge(l.d0), ...edge(l.d1).reverse()], top: l.y, tread: true })
     if (i + 1 < levels.length) riser(l, levels[i + 1])
     cheek(l, AL, 1); cheek(l, AR, -1)
   })
@@ -89,7 +96,13 @@ export function addSquare(b: Builder, g: G, base: number) {
     }
     b.poly('dark', [0,1,0], Array.from({length:16}, (_,i)=>pot(.68,.69,i)), 0x473326)
     const [u,,v] = frame.p([a,0,d]), [x,z] = toWorld(u,v)
+    const ring = Array.from({length:16}, (_,i): Point => {
+      const [u,,v] = frame.p(pot(.68, .7, i))
+      return [u,v]
+    })
+    obstacles.push({ring, top:h+.7})
     addPlants([plant(x,base+h+.54,z,kinds.shrub,10,rand,.88)])
   }
   b.frame = null
+  return obstacles
 }
