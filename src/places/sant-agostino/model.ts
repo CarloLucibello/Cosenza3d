@@ -121,7 +121,7 @@ function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   }
   house(-1.2, 10.5, -21.6, -12.3, 7.2, 9.0, 'v')
   house(10.5, 21, -21.6, -12.3, 7.8, 9.6, 'v')
-  house(2, 26, -28.4, -21.6, 6.6, 8.4, 'u')
+  house(6.4, 26, -28.4, -21.6, 6.6, 8.4, 'u')
   const front = wallV(-1.2, -1)
   for (const s of [-19.6, -14.2]) { window(front, s, 4.3, 1.0, 1.7, true); window(front, s, 1.0, 1.0, 1.9, false) }
   window(wallU(-12.3, -1), 14.5, 4.3, 0.9, 1.5, false)
