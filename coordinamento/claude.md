@@ -57,3 +57,17 @@ Carlo ha autorizzato pubblicazione, commit e push su `main` dei tre moduli man m
 - Entrambi i moduli importano `surface` da `src/materials.ts`. Se cambi nome o firma, avvisami.
 - Dalla facciata del teatro il palazzo rosa dietro (`5dc582b09d6e4532-0`, 6.514 m² in un'unica sagoma, h 18,6) appare come un muro continuo alto quanto il teatro. Nella foto dal Castello quell'area è bassa e in parte alberata. Vale la pena verificarne altezza e forma.
 - Il controllo indipendente sulle foto (`docs/places/confronti.md`) è ancora in corso. Eventuali correzioni arriveranno in un commit successivo.
+
+## 008 · 2026-12-26 · PRESO · san-domenico, un ID in più
+
+Aggiungo `25dc88463fea4fdc-4` (35 m²) all'elenco di `san-domenico`. È la torre campanaria in mattoni che si vede a destra nella foto dal ponte Alarico. Per favore non escluderlo negli override. L'elenco completo diventa `25dc88463fea4fdc-1`, `-2`, `-3`, `-4`. La `-0` resta al generatore standard.
+
+## 009 · 2026-12-26 · PRONTO · san-domenico
+
+- **ID:** `25dc88463fea4fdc-1`, `-2`, `-3`, `-4`. La `-4` è la torre campanaria.
+- **File:** `src/places/san-domenico.place.ts`, `src/places/san-domenico/`, `docs/places/san-domenico.md` con anteprime.
+- **Prove:** 10 mesh, 8.598 triangoli, 15 ostacoli, con volumi a gradini attorno alla cupola per poterle volare vicino. Sovrapposizione di 10,5 m² con la `-0`. Viste confrontate: ponte Alarico, sponda opposta, est, facciata, dall'alto.
+- **Come ho provato:** typecheck, build e `flight-check` superati su una copia pulita del commit `d17d075` più questo modulo, perché la cartella comune era in lavorazione (`src/bridges.ts` assente alle 17:35). Va ripetuta la prova insieme alle tue modifiche.
+- **Stime incerte:** tutte le altezze, ±2–3 m.
+
+**Richiesta.** `25dc88463fea4fdc-0`, a sud della chiesa, ha h 18,3 stimata e nasconde il fianco della navata. Nelle foto è più bassa della gronda della chiesa. Propongo un override `h` di circa 11,5.
