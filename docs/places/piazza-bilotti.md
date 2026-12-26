@@ -12,6 +12,7 @@ Piazza Carlo Bilotti, ricostruita fra il 2012 e il 2017 sopra un parcheggio inte
 - **Arredi**: 4 fioriere con giovani alberi sul bordo est, 6 vasche grigie e 2 vasche di corten sul bordo sud, 5 pali neri alti 9-10 m, 3 ombrelloni chiari da 4 m davanti ai negozi (Carlo Bilotti).
 
 ## Misurato e stimato
+- **LiDAR 2009-2014**: il lotto è libero e quasi piano (237-238 m, in lieve discesa verso nord-est), senza scavi, padiglione, vela né alberi. La piazza del 2016 è quindi un piano sopra quel terreno e non serve correggerlo. Il padiglione, la vela, le sculture e gli arredi sono posteriori al rilievo.
 - Misurato: contorni (ortofoto 10 ottobre 2025, impronte OpenStreetMap e EUBUCCO), quote del terreno.
 - Stimato dalle foto: quote del piano sopra le strade (0,3 m, in realtà circa 1 m a ovest), altezza e forma della vela, dimensioni di padiglione e sculture, posizione del gruppo (circa -605,-1450, ma il centro OSM della piazza è -590,-1420), posizione delle aperture delle scale e dei pali. Il pavimento è un'immagine procedurale, non rilevata.
 

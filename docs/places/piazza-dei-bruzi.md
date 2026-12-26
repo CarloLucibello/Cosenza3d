@@ -30,10 +30,11 @@ Le foto sono riferimenti visivi, non sono nel repository. Pagine Commons: `https
 Testi: [scheda 3313 del Censimento delle architetture contemporanee](https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=3313) (municipio, 1950-56, quattro livelli, lastre romboidali, portico in granito scuro); [Comune di Cosenza](https://www.comune.cosenza.it/it/novita/page/inaugurazione-di-piazza-dei-bruzi) (piazza); guida alle sculture del MAB, ott 2023. Ortofoto del 10 ott 2025 ed EUBUCCO v0.2 per i contorni.
 
 ## Misurato e stimato
-- **Misurato**: contorni (EUBUCCO) e suddivisione dei blocchi dall'ortofoto; altezza del volume nord del municipio, circa 20 m, dall'ombra (sole a circa 38°); posizione della fotocamera della foto 2024 (-203,-447), confermata dalle prospettive (asse a circa 172°, orizzonte a 12,6° sotto il centro).
+- **Misurato**: contorni (EUBUCCO) e suddivisione dei blocchi dall'ortofoto; altezza del volume nord del municipio, 20,4 m (il LiDAR dà 20-21 m); posizione della fotocamera della foto 2024 (-203,-447), confermata dalle prospettive (asse a circa 172°, orizzonte a 12,6° sotto il centro).
 - **Dalle foto, contati**: piani e campate del palazzo giallo (3 piani, 6 campate), del palazzo d'angolo (3 piani, 9 campate), della facciata del Carmine; 8 assi di finestre nel fronte del municipio.
-- **Stimato**: tutte le altezze dei piani, la posizione dell'elmo (-203,-441, circa 4 m di incertezza), le dimensioni di elmo e vasca (3,2 m e 4,2 x 15,5 m), la pianta della chiesa (10,5 x 24 m, 4 m), i palazzi senza foto e i lati non visti del municipio.
+- **LiDAR 2009-2014**: gronda e tetto dei 16 palazzi (scarto del gioco: mediana +0,04 m, medio 1,86 m), le due coperture basse del municipio (242,5 e 238,8 m) dentro il prisma di 20 m (mediana -0,27 m, medio 1,53 m) e la gronda dell'ex Banca d'Italia a 10,8 m con la copertura bassa della corte (mediana +0,04 m, medio 1,90 m).
+- **Stimato**: i piani di ogni palazzo (le altezze di piano sono il resto fra gronda e zoccolo), la posizione dell'elmo (-203,-441, circa 4 m di incertezza), le dimensioni di elmo e vasca (3,2 m e 4,2 x 15,5 m), la pianta della chiesa (10,5 x 24 m, 4 m), i palazzi senza foto e i lati non visti del municipio.
 
 ## Differenze note
 - La sagoma EUBUCCO `f529fdd37ec54e71-0` (31 m², circa -221,-464) è esclusa: nell'ortofoto è un furgone sul bordo della strada.
-- Le facciate sul retro e su Viale Trieste sono generiche; il tetto del municipio è schematico.
+- Le facciate sul retro e su Viale Trieste sono generiche; il tetto del municipio è schematico. Le palme e il cedro della chiesa hanno altezze plausibili ma posizioni diverse dalle chiome del LiDAR (medio 8 m sui 63 m² del luogo).

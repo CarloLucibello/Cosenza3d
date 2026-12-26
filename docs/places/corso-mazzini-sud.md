@@ -1,6 +1,6 @@
 # Corso Mazzini sud, da Viale Trieste a Via Adige
 
-Dodici isolati EUBUCCO divisi in 35 palazzi (`src/corso/sud.ts`, generati da `src/corso/palazzo.ts`) più i particolari che il generatore non sa fare (`src/corso/sud-dettagli.ts`: lame bianche e fascia grigia della banca, pensiline del palazzo giallo, lame della soletta bianca, toppa di mattoni della casa di mattoni, antenna, sottofondi verdi dei balconi). Luogo in `src/places/corso-sud.place.ts`. Circa 69.500 triangoli, 10 mesh. `b7397bb978034285-0` (piedistallo della testa di Modigliani, 22 m²) e `c946b80f704c4538-0` (pavimentazione con fioriere nell'ortofoto 2025) non sono edifici e sono esclusi dai dati.
+Dodici isolati EUBUCCO divisi in 54 palazzi (`src/corso/sud.ts`, generati da `src/corso/palazzo.ts`) più i particolari che il generatore non sa fare (`src/corso/sud-dettagli.ts`: lame bianche e fascia grigia della banca, pensiline del palazzo giallo, lame della soletta bianca, toppa di mattoni della casa di mattoni, antenna, sottofondi verdi dei balconi). Luogo in `src/places/corso-sud.place.ts`. Circa 69.500 triangoli, 10 mesh. `b7397bb978034285-0` (piedistallo della testa di Modigliani, 22 m²) e `c946b80f704c4538-0` (pavimentazione con fioriere nell'ortofoto 2025) non sono edifici e sono esclusi dai dati.
 
 ## Fonti
 
@@ -18,6 +18,7 @@ Le foto non sono nel repository.
 
 - **Misurato** (camera di `Cosenza_Corso_Mazzini_4` ricostruita su 5 punti noti: circa (-320, -645), azimut 341°, 24 mm, orizzonte a y = 905 px; ±25 px sul campo vicino, ±100 px lontano): ordine, posizione e altezza dei palazzi lungo il lato ovest (banca, casa di mattoni, casa verde chiaro, torre olivastra) e del palazzo giallo e della soletta a est; zoccoli di 5-6 m e piani di 4,2-4,4 m nelle case vecchie, 3,0-3,5 m in quelle moderne; la testa di Modigliani cade a 9,4 m dalla camera (2,27 m di altezza nota), dunque la camera è vicina alla bocca di Via Piave.
 - **Contato in foto**: campate e piani di banca (8 vetrine, 16 lame, 4 piani), casa di mattoni (6 campate, 3 piani), casa verde chiaro (5), torre olivastra (9, 7 piani), soletta bianca (6 piani), palazzo giallo, palazzi bianco e ocra (webcam), due case dell'isola (foto di novembre 2019).
+- **LiDAR 2009-2014**: gronda e tetto di ogni palazzo e i corpi interni (divisi lungo il rilievo, nomi con «corpo N»). Il corpo che nei dati era «bassi interni» a est è alto 22 m, la soletta BNL arriva a 17 m (le foto contano 6 piani, ne restano 4 sopra lo zoccolo) e la torre olivastra a 22 m (6 piani invece di 7).
 - **Stimato**: fronte ovest di `24325a…` (75 m), fronte est di `faaf…` lato sud, fronte di `71ed…` (75 m), tutti i corpi interni e i lati su altre strade (finestre generiche); colori dei palazzi non fotografati.
 - **Ipotesi**: l'angolo sud-ovest del palazzo giallo sta circa 14 m più a nord della punta del contorno EUBUCCO (misurato in foto 4), e la punta è occupata dal palazzo bianco a due piani; annesso basso con terrazza sotto la soletta bianca; altezza della torre olivastra (22-30 m, messa 25,8).
 
