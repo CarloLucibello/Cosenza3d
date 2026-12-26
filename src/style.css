@@ -95,7 +95,10 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 .link{width:100%;border-radius:5px;padding:9px 7px;justify-content:flex-start;gap:12px}
 .link svg{color:var(--gold);width:18px}
 .link small{margin-left:auto;font-family:var(--mono);font-size:12px;color:#f6d883}
-#atlas{width:100%;height:auto;max-height:43dvh;object-fit:contain;aspect-ratio:1;border-radius:13px;margin:0 auto 10px}
+#atlas{width:100%;height:auto;max-height:43dvh;object-fit:contain;border-radius:13px;margin:0 auto 10px}
+#areas{grid-column:1/-1;display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:13px;background:#0d1921}
+#areas button{flex:auto;font-size:13px;padding:4px 8px;height:auto;min-height:36px;border-radius:10px;color:#c5d3d9}
+#areas button[aria-pressed=true]{background:#344959;color:var(--gold)}
 .stick,.touch-only{display:none}
 @media (max-width:980px){
   :root{--edge:19px}
@@ -213,12 +216,15 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 @media (min-width:560px) and (orientation:landscape) {
   #panel.atlas{max-width:min(750px,94vw);max-height:96dvh}
   .atlas #content{display:grid;grid-template-columns:1fr minmax(238px,.96fr);gap:0 18px;align-items:center}
-  #atlas{grid-row:span 8;max-height:64dvh;margin:0}
+  #atlas{max-height:60dvh;margin:0}
   .atlas .link{min-height:40px;height:auto;font-size:clamp(12px,1.9vw,15px)}
 }
 @media (max-height:480px) and (orientation:landscape) {
   .atlas .dialog-body{padding:10px 16px}
   .atlas .dialog-title{margin:0 0 4px}
+  #areas{margin-bottom:5px}
+  #areas button{min-height:30px}
+  #locations{max-height:calc(96dvh - 116px);overflow:auto}
   .atlas h2{font-size:17px}
   .atlas .link{padding:4px 3px;min-height:33px;gap:6px}
   .atlas #resume{display:none}

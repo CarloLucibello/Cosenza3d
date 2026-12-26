@@ -1,18 +1,21 @@
 import './style.css'
 import * as THREE from 'three'
+import { center, contains, west, type Area } from './areas.ts'
 import { riverbanks } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { addContext } from './context.ts'
 import { daylight, photograph } from './daylight.ts'
-import { duration, Flight, spatialIndex } from './flight.ts'
+import { duration, Flight, spatialIndex, type Pose } from './flight.ts'
 import { clamp, landscape, type Network, type Point, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
+import { chart, westVisits } from './map.ts'
 import { loadSurfaces } from './materials.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
+import type { District } from './west.ts'
 
 const query=new URLSearchParams(location.search)
 async function data(file:string) {
@@ -73,11 +76,11 @@ async function start() {
     textures.loadAsync(import.meta.env.BASE_URL+'data/branches.webp'),
     loadSurfaces(textures,mobile),
   ])
-  const {ground,water,floor}=landscape(near,far,network.rivers)
+  const {ground,valley,water,floor}=landscape(near,far,network.rivers)
   const sky=daylight(scene,mobile,panorama)
   terrain(scene,ground,cityMap,valleyMap,soil)
   const clock=waterways(scene,water)
-  const draw=photograph(renderer,scene,camera,mobile,clock)
+  const draw=photograph(renderer,camera,mobile,clock)
   const walls=riverbanks(scene,water,ground)
   const bridges=crossings(scene,network.bridges,ground)
   const landmarks=addLandmarks(scene,ground)
@@ -90,16 +93,51 @@ async function start() {
   }))
   const flight=new Flight(floor,[...solids,...landmarks,...extra.obstacles,...bridges,...walls])
   streetDetails(scene,network,ground,flight.obstacle)
-  const instruments=hud(flight,camera,network,buildings,context)
+  const historic={scene,sky,area:center,floor,obstacle:flight.obstacle,drawMap:chart(network,buildings,context)}
+  let active=historic, outer:typeof historic | undefined, loading:Promise<void> | undefined
+  async function loadWest() {
+    const [{buildWest},district,heights,map]=await Promise.all([
+      import('./west.ts'),loadJSON<District>('ovest.json'),dem('ovest.bin'),
+      textures.loadAsync(import.meta.env.BASE_URL+'data/ovest.webp')
+    ])
+    outer=buildWest(district,heights,valley,mobile,map,valleyMap,panorama,branches,soil)
+  }
+  function prepareWest() {
+    return loading??=loadWest().catch(error=>{loading=undefined;throw error})
+  }
+  function world(area:Area) {
+    if (area===center) return historic
+    if (!outer) throw new Error('Dati della zona ovest non ancora caricati')
+    return outer
+  }
+  const areaFor=(start:number|Pose)=>typeof start!=='number' && contains(west,start.x,start.z)?west:center
+  function go(start:number|Pose) {
+    const destination=world(areaFor(start))
+    if (active!==destination) {
+      active=destination
+      flight.airspace=active
+      renderer.shadowMap.needsUpdate=true
+      last=0
+    }
+    flight.reset(start)
+  }
+  async function visit(start:number|Pose) {
+    if (areaFor(start)===west) await prepareWest()
+    go(start)
+  }
+  const instruments=hud(flight,camera,area=>world(area).drawMap,prepareWest,go)
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
-  if (Number.isFinite(at)) flight.reset(clamp(at,0,duration))
-  if (view?.length===5 && view.every(Number.isFinite)) {
-    const [x,y,z,heading,pitch]=view
-    flight.pose={x:clamp(x,-500,500),y:clamp(y,180,550),z:clamp(z,-500,500),heading,pitch:clamp(pitch,-90,90)}
-  }
+  const visitWest=westVisits.find(v=>v.id===query.get('luogo'))
   if (query.has('tour')) flight.elapsed=0
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene}})
+  else if (view?.length===5 && view.every(Number.isFinite)) {
+    const [x,y,z,heading,pitch]=view
+    const area=contains(west,x,z)?west:center
+    await visit({x:clamp(x,area.x-area.width/2,area.x+area.width/2),y:clamp(y,180,550),
+      z:clamp(z,area.z-area.depth/2,area.z+area.depth/2),heading,pitch:clamp(pitch,-90,90)})
+  } else if (visitWest) await visit(visitWest.pose)
+  else if (Number.isFinite(at)) go(clamp(at,0,duration))
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,get scene(){return active.scene},visit}})
   clearInput=instruments.input.clear
   const canvas=renderer.domElement
   canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
@@ -116,9 +154,9 @@ async function start() {
     const {x,y,z,heading,pitch}=flight.pose
     camera.position.set(x,y,z)
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
-    sky.position.copy(camera.position)
+    active.sky.position.copy(camera.position)
     clock.value+=Math.min(.1,dt)
-    draw()
+    draw(active.scene)
     if (first) {
       first=false
       el('loading').hidden=true

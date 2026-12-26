@@ -1,4 +1,5 @@
 import { clamp, type Ground, mix, type Obstacle, type Point, rad } from './geo.ts'
+import { center, type Area } from './areas.ts'
 
 export type Pose = { x: number, y:number, z:number, heading:number, pitch:number }
 export type Input = { forward:number, right:number, climb:number, turn:number, tilt:number, boost:boolean }
@@ -71,6 +72,8 @@ export function spatialIndex(solids:Obstacle[]):Ground {
   }
 }
 
+export type Airspace = { area:Area, floor:Ground, obstacle:Ground }
+
 export class Flight {
   pose = tourPose(0)
   speed = 0
@@ -80,13 +83,14 @@ export class Flight {
   private vx=0
   private vy=0
   private vz=0
-  readonly floor: Ground
-  readonly obstacle: Ground
+  airspace:Airspace
 
-  constructor(floor: Ground, solids: Obstacle[]) {
-    this.floor=floor
-    this.obstacle=spatialIndex(solids)
+  constructor(floor: Ground, solids: Obstacle[], area=center) {
+    this.airspace={area,floor,obstacle:spatialIndex(solids)}
   }
+  get area() { return this.airspace.area }
+  get floor() { return this.airspace.floor }
+  get obstacle() { return this.airspace.obstacle }
 
   reset(start:number|Pose=0) {
     this.pose=typeof start==='number'?tourPose(start):{...start}
@@ -131,18 +135,19 @@ export class Flight {
     this.vy=mix(this.vy,k.climb*(k.boost?21:11),drag)
     const steps=Math.max(1,Math.ceil(Math.hypot(this.vx,this.vz)*dt/.8))
     const h=dt/steps
+    const {x:cx,z:cz,width,depth}=this.area
     for (let i=0;i<steps;i++) {
       let x=p.x+this.vx*h, z=p.z+this.vz*h
-      if (Math.abs(x)>500) {
+      if (Math.abs(x-cx)>width/2) {
         this.warning='Limite dell’area di volo'
         this.vx=0
       }
-      if (Math.abs(z)>500) {
+      if (Math.abs(z-cz)>depth/2) {
         this.warning='Limite dell’area di volo'
         this.vz=0
       }
-      x=clamp(x,-500,500)
-      z=clamp(z,-500,500)
+      x=clamp(x,cx-width/2,cx+width/2)
+      z=clamp(z,cz-depth/2,cz+depth/2)
       const pass=(ex:number,ez:number)=>this.obstacle(ex,ez)+1.5<=p.y+.001
       if (pass(x,p.z)) p.x=x
       else { this.vx=0; this.warning='Ostacolo · Prendi quota' }

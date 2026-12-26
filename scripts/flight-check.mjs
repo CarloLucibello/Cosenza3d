@@ -11,11 +11,11 @@ const host=await preview({preview:{host:'127.0.0.1',port:4183,strictPort:false,o
 const url=host.resolvedUrls.local[0]+'?check=1'
 const browser=await launch()
 const errors=[]
-async function open(touch=false) {
+async function open(touch=false,query='') {
   const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:900},isMobile:touch,hasTouch:touch})
   page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
   page.on('pageerror',err=>errors.push(String(err)))
-  await page.goto(url)
+  await page.goto(url+query)
   return page
 }
 const ready=page=>page.waitForFunction(()=>document.body.dataset.ready==='true')
@@ -43,7 +43,7 @@ async function controls(page) {
   assert.ok(await page.locator('#marks').isHidden())
   await page.click('#pins')
   await page.click('#mini')
-  await page.locator('#content button').nth(1).click()
+  await page.locator('#locations button').filter({hasText:'Duomo'}).click()
   assert.ok((await pose(page)).z>-50)
   await page.click('#home')
   for (const [label,x,z] of [['San Domenico',-135,-280],['San Francesco di Paola',76,-264],['Palazzo Arnone',226,-80],['Teatro Rendano',295,313]]) {
@@ -71,6 +71,46 @@ async function controls(page) {
   await page.click('#home')
   assert.deepEqual(await pose(page),start)
   console.log('Desktop OK · pilotaggio, etichette, mappa, quattro luoghi, pausa e pannello prestazioni')
+}
+
+async function west(page) {
+  const origin=await pose(page)
+  const requests=()=>page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/ovest.')).length)
+  assert.equal(await requests(),0)
+  await page.keyboard.press('m')
+  const tabs=page.locator('#areas button')
+  await tabs.last().click()
+  await tabs.first().click()
+  await page.locator('#locations button').filter({hasText:'Duomo'}).waitFor()
+  await tabs.last().click()
+  for (const [i,name] of ['Città 2000','Via degli Stadi','Marulla','Campo Scuola'].entries()) {
+    if (i) await page.click('#mini')
+    const destination=page.locator('#locations button').filter({hasText:name})
+    await destination.waitFor()
+    if (!i) await shot(page,'mappa-ovest')
+    assert.equal(await tabs.last().getAttribute('aria-pressed'),'true')
+    await destination.click()
+    await page.waitForFunction(()=>window.sim.flight.area.x<0 && !document.querySelector('#panel').open)
+    const p=await pose(page)
+    assert.ok(p.x<-840 && p.z<-1620)
+    if (!i) {
+      await page.waitForFunction(()=>document.querySelector('#location').textContent==='Città 2000')
+      await page.keyboard.down('w')
+      await page.waitForFunction(x=>window.sim.flight.pose.x>x+1,p.x,{timeout:5000})
+      await page.keyboard.up('w')
+    }
+  }
+  assert.equal(await requests(),3)
+  await page.keyboard.press('r')
+  assert.deepEqual(await pose(page),origin)
+  assert.equal(await page.evaluate(()=>window.sim.flight.area.x),0)
+  const direct=await open(false,'&luogo=marulla')
+  await ready(direct)
+  assert.ok((await pose(direct)).x<-2200)
+  await direct.keyboard.press('g')
+  await direct.waitForFunction(()=>window.sim.flight.elapsed>0 && window.sim.flight.area.x===0)
+  await direct.close()
+  console.log('Zona ovest OK · caricamento su richiesta, quattro partenze, link diretto e ritorno al centro')
 }
 
 async function mobile() {
@@ -119,7 +159,20 @@ async function mobile() {
   await shot(page,'mappa-mobile')
   await page.locator('#content button').filter({hasText:'Teatro Rendano'}).tap()
   assert.equal((await pose(page)).x,295)
+  await page.tap('#mini')
+  await page.locator('#areas button').last().tap()
+  const west=page.locator('#locations button').filter({hasText:'Città 2000'})
+  await west.waitFor()
+  await shot(page,'mappa-ovest-mobile')
+  await west.tap()
+  assert.ok((await pose(page)).x<-1300)
+  await page.setViewportSize({width:390,height:844})
+  await page.locator('#rotate[open]').waitFor()
   await page.setViewportSize({width:568,height:320})
+  await page.locator('#rotate').waitFor({state:'hidden'})
+  await page.tap('#mini')
+  await page.locator('#locations button').filter({hasText:'Campo Scuola'}).tap()
+  assert.ok((await pose(page)).x<-2600)
   await page.tap('#home')
   await shot(page,'compatto')
   const buttons=await page.locator('.stick,#home,#guide,#pause,#mini,#pins').evaluateAll(nodes=>nodes.map(el=>{
@@ -199,6 +252,7 @@ try {
     await benchmark(page,args.includes('--soak')?600:90)
   } else {
     await controls(page)
+    await west(page)
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)
       await sleep(300)

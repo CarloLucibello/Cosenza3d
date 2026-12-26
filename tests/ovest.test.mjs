@@ -1,0 +1,100 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
+import { Scene } from 'three'
+import { contains, west, westTile } from '../src/areas.ts'
+import { buildingTop } from '../src/buildings.ts'
+import { crossings } from '../src/bridges.ts'
+import { Flight, neutral, spatialIndex } from '../src/flight.ts'
+import { westGround } from '../src/geo.ts'
+import { westVisits } from '../src/map.ts'
+import { addPlaces } from '../src/places.ts'
+import { frame } from '../src/places/kit.ts'
+import { underpass, westRoads } from '../src/westRoads.ts'
+
+const raw=name=>readFileSync(new URL('../public/data/ovest.'+name,import.meta.url))
+const {buildings,network}=JSON.parse(raw('json'))
+const buffer=raw('bin')
+const valley=(x,z)=>250+x*.002-z*.003
+const ground=westGround(new Int16Array(buffer.buffer,buffer.byteOffset,buffer.byteLength/2),valley)
+const scene=new Scene(), places={}
+const folder=new URL('../src/places/ovest/',import.meta.url)
+for (const name of readdirSync(folder)) {
+  if (name.endsWith('.place.ts')) places[name]=(await import(new URL(name,folder))).default
+}
+const models=addPlaces(scene,buildings,ground,places)
+const solids=models.buildings.map(b=>({...b,top:buildingTop(b,ground)}))
+const roads=westRoads(network,ground)
+scene.add(roads.object)
+const bridges=crossings(scene,network.bridges,ground)
+const flight=new Flight(underpass(ground).floor,[...models.obstacles,...roads.obstacles,...bridges,...solids],west)
+
+test('La griglia rettangolare a ovest coincide con il rilievo della valle lungo i bordi',()=>{
+  const {x,z,width,depth}=westTile
+  assert.throws(()=>westGround(new Int16Array(30),valley))
+  for (const s of [-1,1]) for (const t of [-.5,-.35,0,.4,.5]) {
+    for (const p of [[x+t*width,z+s*depth/2],[x+s*width/2,z+t*depth]]) {
+      assert.ok(Math.abs(ground(...p)-valley(...p))<.001)
+    }
+  }
+  assert.ok(Math.abs(ground(-1381,-2259)-249.9)<.01)
+  assert.ok(Math.abs(ground(-2600,-2114)-234.2)<.01)
+})
+
+test('Ogni modello sostituisce le sue sagome e dispone di geometria e collisioni valide',()=>{
+  const ids=new Set()
+  for (const place of Object.values(places)) {
+    assert.ok(scene.getObjectByName(place.name)?.children.length,place.name)
+    for (const id of place.replace) {
+      assert.ok(!ids.has(id) && buildings.some(b=>b.id===id),id)
+      ids.add(id)
+    }
+  }
+  assert.equal(models.buildings.length,buildings.length-ids.size)
+  scene.traverse(mesh=>{
+    if (!mesh.isMesh) return
+    for (const attr of Object.values(mesh.geometry.attributes)) assert.ok(attr.array.every(Number.isFinite),mesh.name)
+  })
+  for (const {ring,top} of [...models.obstacles,...roads.obstacles,...bridges])
+    assert.ok(ring.length>=3 && ring.flat().every(Number.isFinite) && Number.isFinite(top))
+})
+
+test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al loro posto',()=>{
+  const hit=spatialIndex(models.obstacles)
+  const f=frame(-2430.62,-2243.5,-12)
+  assert.equal(flight.obstacle(...f.p2(0,0)),-Infinity)
+  assert.equal(flight.obstacle(-2600,-2114),-Infinity)
+  assert.ok(hit(...f.p2(0,60))>235)
+  assert.ok(hit(...f.p2(0,75))>hit(...f.p2(0,60)))
+  assert.ok(hit(...f.p2(-86,-67))>270)
+  assert.ok(hit(...f.p2(0,-70))>253)
+  assert.ok(hit(-1381,-2259)>258)
+  assert.ok(hit(-2195.76,-2215.61)>247)
+  assert.equal(hit(-2176,-2180),-Infinity)
+  for (const id of places['torri-stadi.place.ts'].replace) {
+    const p=buildings.find(b=>b.id===id).ring[0]
+    assert.ok(hit(...p)-ground(...p)>48)
+  }
+  const ramp=frame(-1353.9,-2248.4,106)
+  const p=ramp.p2(95,0)
+  assert.ok(ground(...p)-flight.floor(...p)>4)
+  assert.equal(flight.obstacle(...p),-Infinity)
+  assert.ok(flight.obstacle(...ramp.p2(110,0))>ground(...p)-1)
+})
+
+test('Le partenze sono libere e il pilotaggio rispetta i quattro limiti del settore',()=>{
+  for (const {pose} of westVisits) {
+    assert.ok(contains(west,pose.x,pose.z))
+    flight.reset(pose)
+    assert.deepEqual(flight.pose,pose)
+    flight.step(.05,neutral())
+    assert.deepEqual(flight.pose,pose)
+  }
+  for (const [heading,dx,dz] of [[0,0,-1],[90,1,0],[180,0,1],[270,-1,0]]) {
+    const x=west.x+dx*west.width/2,z=west.z+dz*west.depth/2
+    flight.reset({x,y:430,z,heading,pitch:0})
+    flight.step(.1,{...neutral(),forward:1})
+    assert.ok(contains(west,flight.pose.x,flight.pose.z))
+    assert.match(flight.warning,/Limite/)
+  }
+})

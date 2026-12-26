@@ -69,15 +69,18 @@ def get_source() -> Path:
     return path
 
 
-def make_grid(source: Path, span: int, step: int, output: Path) -> np.ndarray:
+def make_grid(source: Path, span: int, step: int, output: Path, *,
+              center=(0, 0), span_z=None) -> np.ndarray:
+    span_z = span if span_z is None else span_z
     count = span * 2 // step + 1
-    first_e = ORIGIN_E - span
-    first_n = ORIGIN_N + span
+    rows = span_z * 2 // step + 1
+    first_e = ORIGIN_E + center[0] - span
+    first_n = ORIGIN_N - center[1] + span_z
     destination_transform = Affine(
         step, 0, first_e - step / 2,
         0, -step, first_n + step / 2,
     )
-    elevations = np.full((count, count), np.nan, dtype=np.float32)
+    elevations = np.full((rows, count), np.nan, dtype=np.float32)
     with rasterio.open(source) as src:
         reproject(
             source=rasterio.band(src, 1),
@@ -99,7 +102,7 @@ def make_grid(source: Path, span: int, step: int, output: Path) -> np.ndarray:
     output.parent.mkdir(parents=True, exist_ok=True)
     decimeters.astype("<i2").tofile(output)
     print(
-        f"{output.relative_to(ROOT)}: {count}x{count}, passo {step} m, "
+        f"{output.relative_to(ROOT)}: {count}x{rows}, passo {step} m, "
         f"{elevations.min():.2f}–{elevations.max():.2f} m"
     )
     return elevations

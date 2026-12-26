@@ -2,13 +2,19 @@
 
 **[Gioca a Cosenza3d nel browser](https://carlolucibello.github.io/cosenza3d-play/)**
 
-Pilota un drone sopra il centro storico di Cosenza direttamente nel browser. Puoi esplorare in volo libero o seguire un percorso di 90 secondi dalla confluenza del Crati e del Busento al Castello normanno-svevo, passando davanti al Duomo.
+Pilota un drone sul centro storico di Cosenza, su Città 2000 e lungo via degli Stadi direttamente nel browser. Puoi esplorare in volo libero o seguire un percorso di 90 secondi dalla confluenza del Crati e del Busento al Castello normanno-svevo, passando davanti al Duomo.
 
 ![Vista dal drone alla partenza, sopra la confluenza del Crati e del Busento](docs/volo/partenza.jpg)
 
 ## Come giocare
 
-Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno degli otto punti di partenza.
+Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno dei dodici punti di partenza.
+
+Per volare nella zona ovest apri la **mappa** con **M** o tocca la minimappa. Seleziona **Città 2000 e via degli Stadi**, poi scegli la rotatoria di Città 2000, via degli Stadi, lo stadio San Vito-Gigi Marulla o il Campo Scuola. Usa la stessa mappa per tornare nel centro storico. **R**, l’icona della casa e l’avvio del volo guidato riportano alla confluenza.
+
+![La rotatoria di Città 2000 vista verso il sottopasso](docs/volo/citta-2000.jpg)
+
+[Via degli Stadi](docs/volo/via-degli-stadi.jpg) · [Stadio, torri e Campo Scuola](docs/volo/marulla.jpg) · [Riferimenti fotografici](docs/places/via-stadi.md)
 
 ### Da computer
 
@@ -45,7 +51,7 @@ npm ci
 npm run dev
 ```
 
-Apri nel browser l'indirizzo stampato nel terminale.
+Apri nel browser l'indirizzo stampato nel terminale. Per iniziare direttamente a ovest aggiungi `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla` o `?luogo=campo-scuola`.
 
 Per provare la build locale sul telefono, collegalo alla stessa rete Wi-Fi privata del computer. Dalla cartella del progetto, dopo `npm ci`, esegui i comandi qui sotto sul computer e apri sul telefono l'indirizzo indicato accanto a **Network**.
 
@@ -56,7 +62,7 @@ npm run preview -- --host 0.0.0.0
 
 ## Stato della demo
 
-La prima demo esplorabile copre **1 km² del centro storico**. Intorno all'area di volo si vedono la città moderna e i rilievi della valle. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
+Il centro storico copre **1 km²**. La zona ovest aggiunge **circa 2,6 km²** e viene caricata alla prima visita. Le due aree sono separate e il passaggio avviene dalla mappa. Intorno si vedono la città moderna e i rilievi della valle. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
 Le altezze degli edifici sono stimate e molte facciate e coperture sono generate a partire dalle sagome. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. Alberi, auto in sosta e piccoli arredi sono attraversabili.
 

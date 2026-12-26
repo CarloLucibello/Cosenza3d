@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import {surface,weather} from './materials.ts'
+import { center } from './areas.ts'
 
 type Point = [number, number];
 type Batch = { positions: number[]; colors: number[]; indices: number[]; uv:number[] };
@@ -90,7 +91,7 @@ function makeGeometry(batch: Batch) {
   return geometry;
 }
 
-export function addContext(scene: THREE.Scene, context: [Point[], number][], ground: (x: number, z: number) => number): void {
+export function addContext(scene: THREE.Scene, context: [Point[], number][], ground: (x: number, z: number) => number, district=center): void {
   const zones = new Map<string, Batch>();
   for (let i = 0; i < context.length; i++) {
     const [inputRing, height] = context[i];
@@ -101,7 +102,7 @@ export function addContext(scene: THREE.Scene, context: [Point[], number][], gro
     if (ring.length < 3 || area(ring) < 4) continue;
     const x = ring.reduce((sum, p) => sum + p[0], 0) / ring.length;
     const z = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
-    if (Math.hypot(x, z) > 3200) continue;
+    if (Math.hypot(x-district.x, z-district.z) > 3200) continue;
 
     const key = `${Math.floor(x / 1000)},${Math.floor(z / 1000)}`;
     let batch = zones.get(key);
