@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { Building } from '../../buildings.ts'
 import { type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
-import { Kit, frame, paint, type Frame, type P2, type P3 } from '../kit.ts'
+import { Kit, frame, offset, paint, type Frame, type P2, type P3 } from '../kit.ts'
 import { oval, stadium, track } from './pista.ts'
 
 const id='3492258727714c79-0', cx=-2430.62, cz=-2243.5
@@ -60,14 +60,16 @@ const inside=(ring:P2[],[x,z]:P2)=>ring.reduce((on,[ax,az],i)=>{
 },false)
 
 // The terraces are part of the ground, which follows the LiDAR surface here: the seats are painted on it.
-function seats(kit:Kit,f:Frame,ground:Ground,y:number,{ring,holes=[]}:Building) {
+function seats(kit:Kit,f:Frame,ground:Ground,y:number,site:Building) {
+  // The outline of the footprint is a few metres off the stands: a margin on both sides.
+  const outer=offset(site.ring,3), pitch=(site.holes??[]).map(h=>offset(h,-3))
   const step=1.08, first=49
   for (let row=0;first+row*step<92;row++) {
     const r=first+row*step
     for (let t=0;t<128;t++) {
       const corners=[[t,r],[t+1,r],[t+1,r+step],[t,r+step]].map(([k,d])=>oval(f,d,k))
       const x=corners.reduce((s,c)=>s+c[0],0)/4, z=corners.reduce((s,c)=>s+c[1],0)/4
-      if (!inside(ring,[x,z]) || holes.some(h=>inside(h,[x,z])) || ground(x,z)<y+.5) continue
+      if (!inside(outer,[x,z]) || pitch.some(h=>inside(h,[x,z])) || ground(x,z)<y+.2) continue
       const aisle=t%8===0 || row%14===13
       const letter=t>=2 && t<30 && row>=15 && row<25 && letters[Math.floor((24-row)/2)][t-2]==='1'
       const m=letter?'white':aisle?'concrete':t>=116 && t<124?'green':Math.floor(t/8)%3===0?'blue':'red'

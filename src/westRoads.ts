@@ -1,5 +1,5 @@
 import { DoubleSide } from 'three'
-import { dist, rad, type Ground, type Network, type Obstacle } from './geo.ts'
+import { dist, mix, rad, type Ground, type Network, type Obstacle } from './geo.ts'
 import { frame, Kit, paint, type Frame, type P2, type P3 } from './places/kit.ts'
 
 export type WestNetwork=Network & {avenue:number[], zebra:[number,number,number][]}
@@ -7,9 +7,16 @@ const x0=-1353.9, z0=-2248.4, angle=106, length=110
 const ramp=frame(x0,z0,angle), sin=Math.sin(angle*rad), cos=Math.cos(angle*rad)
 const up:P3=[0,1,0]
 
+// Road surface along the axis of the ramp, every 12 m from the roundabout, as the LiDAR shows it.
+const profile=[252.97,252.54,251.71,250.7,249.53,248.35,247.18,246,244.71,243.77]
+const bedAt=(u:number)=>{
+  const t=Math.max(0,Math.min(u/12,profile.length-1.0001)), i=Math.floor(t)
+  return mix(profile[i],profile[i+1],t-i)
+}
+
 // Lower only the terrain mesh under the ramp. The two side roads retain their original grade.
 export function underpass(ground:Ground) {
-  const bed=(u:number)=>ground(...ramp.p2(u,0))+.16-.049*u
+  const bed=bedAt
   const height=(x:number,z:number,cut:boolean)=>{
     const u=(x-x0)*sin-(z-z0)*cos, v=(x-x0)*cos+(z-z0)*sin
     if (u>=0 && u<=(cut?length+6:length) && Math.abs(v)<(cut?10:4))
@@ -22,7 +29,8 @@ export function underpass(ground:Ground) {
 }
 
 function rampModel(kit:Kit,ground:Ground,obstacles:Obstacle[],bed:(u:number)=>number) {
-  const level=(u:number,v:number)=>ground(...ramp.p2(u,v))+.22
+  // The 5 m ground averages the trench with its rim: the walls and the side roads take the level of the rim.
+  const level=(u:number,v:number)=>ground(...ramp.p2(u,Math.sign(v||1)*Math.max(Math.abs(v),9)))+.22
   for (let u=0;u<length;u+=2) {
     const end=u+2
     const stripe=(m:string,a:number,b:number,h:number)=>{

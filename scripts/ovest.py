@@ -40,6 +40,7 @@ RNG = np.random.default_rng(34922587)
 
 
 STADIUM = "3492258727714c79-0"
+CAMPO = (-2600, -2114)  # centre of the athletics field, as in src/places/ovest/campo-scuola.place.ts
 TOWERS = box(-2495, -2040, -2380, -1895)  # the pit of the foundations when the LiDAR flew
 
 
@@ -82,10 +83,22 @@ def foundations(ground, corner):
     ground[:] = terrain.bridge_gaps(ground, ~pit)
 
 
+def platform(ground, corner):
+    """The athletics field stands on a level platform: its edge is steep, the 5 m grid would round it off inside."""
+    x0, z0 = corner
+    z, x = np.mgrid[z0:z0 + ground.shape[0], x0:x0 + ground.shape[1]]
+    centre = ground[round(CAMPO[1] - z0), round(CAMPO[0] - x0)]
+    level = np.median(ground[np.hypot(x - CAMPO[0], z - CAMPO[1]) < 15])
+    flat, _ = ndimage.label(abs(ground - level) < .3)
+    mine = ndimage.binary_fill_holes(flat == flat[round(CAMPO[1] - z0), round(CAMPO[0] - x0)])
+    ground[ndimage.binary_erosion(mine, iterations=2)] = level
+
+
 def relief():
     dem = terrain.near_grid((WEST, NORTH, EAST, SOUTH), 5)
     window(dem, (-2545, -2395, -2315, -2095), stands)
     window(dem, (-2515, -2065, -2350, -1870), foundations)
+    window(dem, (-2670, -2190, -2530, -2040), platform)
     terrain.save(dem, 5, DATA / "ovest.bin")
     return dem
 
@@ -139,7 +152,7 @@ def housing(areas, roads):
                 (models if ident in named else jobs).append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
             elif not LINK.intersects(poly):
                 outside.append((poly, h))
-    roofs.CUT = 100  # fewer, larger parts: the district has a triangle budget
+    roofs.CUT = 130  # fewer, larger parts: the district has a triangle budget
     selected = buildings.assemble(jobs, RASTER, set())
     # A model replaces the whole footprint and reads its height, so the footprint stays in one piece.
     # The roof planes of a model of ordinary size are kept as `parts`, for models that follow the LiDAR roofs.

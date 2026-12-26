@@ -252,7 +252,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           }
           if (area===west && length>=6 && !hole && b.h>=8) {
             const count=Math.floor((low-parapet-base)/storey)
-            const glassFront=length>12 && rand()<.74
+            const glassFront=length>12 && rand()<.45
             const rail=rand()<.42?iron:edge
             for (let f=1;f<count;f++) {
               const y=low-parapet-storey*f+.22
@@ -321,7 +321,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           const loop=[inner[k-1],inner[k],outer[k],outer[k-1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(eaves,t.map(j=>p(loop[j])),cover,up,t.map(j=>tileUV(loop[j],plane)))
           quad(details,p(outer[k-1]),p(outer[k]),p(outer[k],.17),p(outer[k-1],.17),edge,facing)
-          quad(details,p(outer[k-1],.17),p(outer[k],.17),p(inner[k],.17),p(inner[k-1],.17),edge,down)
+          if (area!==west) quad(details,p(outer[k-1],.17),p(outer[k],.17),p(inner[k],.17),p(inner[k-1],.17),edge,down)
         }
       })
     }

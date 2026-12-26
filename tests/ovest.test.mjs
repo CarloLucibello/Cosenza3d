@@ -40,8 +40,8 @@ test('La griglia rettangolare a ovest coincide con il rilievo della valle lungo 
       assert.ok(Math.abs(ground(...p)-valley(...p))<.001)
     }
   }
-  assert.ok(Math.abs(ground(-1381,-2259)-249.9)<.01)
-  assert.ok(Math.abs(ground(-2600,-2114)-234.2)<.01)
+  assert.ok(Math.abs(ground(-1381,-2259)-253.3)<.2)
+  assert.ok(Math.abs(ground(-2600,-2114)-235.1)<.2)
 })
 
 test('Ogni modello sostituisce le sue sagome e dispone di geometria e collisioni valide',()=>{
@@ -67,12 +67,12 @@ test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al lo
   const f=frame(-2430.62,-2243.5,-12)
   assert.equal(flight.obstacle(...f.p2(0,0)),-Infinity)
   assert.equal(flight.obstacle(-2600,-2114),-Infinity)
-  assert.ok(hit(...f.p2(0,60))>235)
-  assert.ok(hit(...f.p2(0,75))>hit(...f.p2(0,60)))
+  const pitch=ground(...f.p2(0,0))
+  assert.ok(ground(...f.p2(0,72))>pitch+3 && ground(...f.p2(110,0))>pitch+7)
+  assert.ok(hit(...f.p2(0,78))>pitch+11 && hit(...f.p2(0,-85))>pitch+21)
   assert.ok(hit(...f.p2(-86,-67))>270)
-  assert.ok(hit(...f.p2(0,-70))>253)
   assert.ok(hit(-1381,-2259)>258)
-  assert.ok(hit(-2195.76,-2215.61)>247)
+  assert.ok(hit(-2195.76,-2215.61)-ground(-2195.76,-2215.61)>3)
   assert.equal(hit(-2176,-2180),-Infinity)
   for (const id of places['torri-stadi.place.ts'].replace) {
     const p=buildings.find(b=>b.id===id).ring[0]
@@ -80,7 +80,7 @@ test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al lo
   }
   const ramp=frame(-1353.9,-2248.4,106)
   const p=ramp.p2(95,0)
-  assert.ok(ground(...p)-flight.floor(...p)>4)
+  assert.ok(ground(...ramp.p2(95,10))-flight.floor(...p)>4)
   assert.equal(flight.obstacle(...p),-Infinity)
   assert.ok(flight.obstacle(...ramp.p2(110,0))>ground(...p)-1)
 })

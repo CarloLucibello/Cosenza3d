@@ -30,12 +30,22 @@ function build(ground:Ground) {
   const kit=new Kit(), y=ground(cx,cz), rng=random(20241121), up:P3=[0,1,0]
   const circle=(r:number):P2[]=>Array.from({length:96},(_,i)=>
     [cx+Math.cos(i*Math.PI/48)*r,cz+Math.sin(i*Math.PI/48)*r])
-  const disk=(m:string,r:number,h:number,inner:number)=>kit.cap(m,circle(r),y+h,[circle(inner)])
-  disk('stone',10.5,.085,10.06)
-  disk('paving',10.06,.08,5.25)
+  // The ground is not level here (about 0.7 m across the roundabout): the surfaces follow it.
+  const lifted=(h:number)=>(x:number,z:number):P3=>[x,ground(x,z)+h,z]
+  function disk(m:string,r:number,h:number,inner:number) {
+    const at=lifted(h), rings=Math.max(1,Math.ceil((r-inner)/1.5))
+    for (let k=0;k<rings;k++) for (let i=0;i<48;i++) {
+      const p=(j:number,q:number)=>at(cx+Math.cos(j*Math.PI/24)*q,cz+Math.sin(j*Math.PI/24)*q)
+      const a=inner+(r-inner)*k/rings, b=inner+(r-inner)*(k+1)/rings
+      if (a===0) kit.face(m,up,p(i,b),p(i+1,b),p(0,0))
+      else kit.face(m,up,p(i,a),p(i+1,a),p(i+1,b),p(i,b))
+    }
+  }
+  disk('stone',10.5,.14,10.06)
+  disk('paving',10.06,.14,5.25)
   disk('stone',5.25,.25,4.84)
-  kit.walls('stone',circle(5.25),y+.08,y+.25)
-  kit.cap('white',circle(4.84),y+.23)
+  kit.walls('stone',circle(5.25),(x,z)=>ground(x,z)+.08,(x,z)=>ground(x,z)+.25)
+  disk('white',4.84,.23,0)
   const garden=frame(cx,cz,106)
   const wave=(v:number)=>.38*Math.cos(.69*v)-.19*v
   function plant([x,z]:P2,h:number,r:number) {
@@ -43,7 +53,8 @@ function build(ground:Ground) {
   }
   function pink(v:number,side:number) {
     const limit=Math.sqrt(4.82**2-v*v)
-    return garden.p3(Math.max(-limit,Math.min(limit,wave(v)+side*1.52)),y+.246,v)
+    const [x,z]=garden.p2(Math.max(-limit,Math.min(limit,wave(v)+side*1.52)),v)
+    return [x,ground(x,z)+.246,z] as P3
   }
   for (let i=-32;i<32;i++) {
     const v=i*.15
@@ -52,7 +63,8 @@ function build(ground:Ground) {
   for (let i=-6;i<=6;i++) for (let j=-6;j<=6;j++) {
     const u=i*.68+rng()*.26, v=j*.68+rng()*.26
     if (Math.hypot(u,v)>4.57 || (Math.abs(u-wave(v))<1.53 && (i%2 || j%2))) continue
-    plant(garden.p2(u,v),y+.23,.11+rng()*.085)
+    const p=garden.p2(u,v)
+    plant(p,ground(...p)+.23,.11+rng()*.085)
   }
   kit.add('metal',new THREE.CylinderGeometry(.048,.1,8.5,10).translate(cx,y+4.4,cz))
   kit.prism('metal',garden.rect(-.82,.82,-.055,.055),y+8.54,y+8.65)
@@ -61,8 +73,9 @@ function build(ground:Ground) {
 
   for (const angle of [18,106,210,298]) {
     const f=frame(cx,cz,angle)
+    const near=ground(...f.p2(11.2,0))
     const r=4.6
-    kit.prism('yellow',f.rect(r-.08,r+.08,-.09,.09),y+.25,y+1.66)
+    kit.prism('yellow',f.rect(r-.08,r+.08,-.09,.09),(x,z)=>ground(x,z)+.25,ground(...f.p2(r,0))+1.66)
     const front=f.p2(1,0), normal:P3=[front[0]-cx,0,front[1]-cz]
     const point=(v:number,h:number,d=.025)=>f.p3(r+.08+d,y+1.64+h,v)
     for (const [m,radius,depth] of [['stone',.38,0],['blue',.345,.012]] as const) {
@@ -75,18 +88,19 @@ function build(ground:Ground) {
     const offset=angle===106?1.2:angle===18?0:1.75
     for (let i=0;i<5;i++) {
       const v=-offset-.77*i
-      kit.face('white',up,f.p3(10.91,y+.09,v-.32),f.p3(10.91,y+.09,v+.32),f.p3(11.65,y+.09,v))
+      kit.face('white',up,f.p3(10.91,near+.09,v-.32),f.p3(10.91,near+.09,v+.32),f.p3(11.65,near+.09,v))
     }
     if (angle!==18) {
       const end=angle===106?24:angle===298?18:15
       const ring=[f.p2(10.78,-1.23),f.p2(end,0),f.p2(10.78,1.23),f.p2(10.55,0)]
-      kit.prism('stone',ring,(x,z)=>ground(x,z)-.1,y+.14,'white')
+      const island=ground(...f.p2((10.78+end)/2,0))
+      kit.prism('stone',ring,(x,z)=>ground(x,z)-.1,island+.14,'white')
       for (const side of [-1,1]) for (let u=10.95;u<end-1;u+=2.4) {
         const v=(d:number)=>side*1.23*(end-d)/(end-10.78)
         const p=f.p2(u,v(u)), q=f.p2(u+1.2,v(u+1.2))
-        kit.panel('red',p,q,y-.04,y+.15,[p[0]-cx,p[1]-cz],.03)
+        kit.panel('red',p,q,island-.04,island+.15,[p[0]-cx,p[1]-cz],.03)
       }
-      for (let u=11.4;u<end-1;u+=1.3) plant(f.p2(u,0),y+.16,.17)
+      for (let u=11.4;u<end-1;u+=1.3) plant(f.p2(u,0),island+.16,.17)
     }
   }
   for (const [u0,u1,v] of [[14,48,-10.9],[53,80,-10.9],[15,26,12.6]]) {
