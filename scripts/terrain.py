@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "numpy>=2.0", "rasterio>=1.4", "pyproj>=3.7"]
+# dependencies = ["certifi>=2025.1", "numpy>=2.0", "rasterio>=1.4", "pyproj>=3.7", "scipy>=1.14",
+#                 "duckdb>=1.2", "shapely>=2.0"]
 # ///
+"""Terrain of the game: LiDAR where it is available, TINITALY further away."""
 
 from __future__ import annotations
 
@@ -18,8 +20,12 @@ import rasterio
 from affine import Affine
 from pyproj import Transformer
 from rasterio.enums import Resampling
+from rasterio.features import rasterize
 from rasterio.warp import reproject
+from scipy.ndimage import distance_transform_edt, zoom
 
+import lidar
+from footprints import footprints
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/rilievo"
@@ -29,6 +35,7 @@ ORIGIN_E = 608550.0
 ORIGIN_N = 4349660.0
 # Local bounds of the detailed grid, the same as `centerTile` in src/areas.ts.
 NEAR = (-990, -1740, 750, 750)
+VALLEY = (-6000, -6000, 6000, 6000)
 
 
 def get_source() -> Path:
@@ -71,17 +78,10 @@ def get_source() -> Path:
     return path
 
 
-def make_grid(source: Path, bounds: tuple[int, int, int, int], step: int, output: Path) -> np.ndarray:
+def tinitaly(source: Path, bounds: tuple[int, int, int, int], step: int) -> np.ndarray:
     """Heights on the local rectangle (west, north, east, south), rows from north to south."""
     x0, z0, x1, z1 = bounds
-    shape = ((z1 - z0) // step + 1, (x1 - x0) // step + 1)
-    first_e = ORIGIN_E + x0
-    first_n = ORIGIN_N - z0
-    destination_transform = Affine(
-        step, 0, first_e - step / 2,
-        0, -step, first_n + step / 2,
-    )
-    elevations = np.full(shape, np.nan, dtype=np.float32)
+    elevations = np.full(((z1 - z0) // step + 1, (x1 - x0) // step + 1), np.nan, dtype=np.float32)
     with rasterio.open(source) as src:
         reproject(
             source=rasterio.band(src, 1),
@@ -89,35 +89,79 @@ def make_grid(source: Path, bounds: tuple[int, int, int, int], step: int, output
             src_transform=src.transform,
             src_crs=src.crs,
             src_nodata=src.nodata,
-            dst_transform=destination_transform,
+            dst_transform=Affine(step, 0, ORIGIN_E + x0 - step / 2, 0, -step, ORIGIN_N - z0 + step / 2),
             dst_crs="EPSG:32633",
             dst_nodata=np.nan,
             resampling=Resampling.bilinear,
             num_threads=2,
         )
+    return elevations
+
+
+def bridge_gaps(heights: np.ndarray, known: np.ndarray) -> np.ndarray:
+    """Smooth surface through the known cells, solved from coarse to fine."""
+    if min(heights.shape) > 8 and not known.all():
+        rows, cols = (n // 2 * 2 for n in heights.shape)
+        block = lambda a: a[:rows, :cols].reshape(rows // 2, 2, cols // 2, 2).sum(axis=(1, 3))
+        weight = block(known.astype(np.float64))
+        coarse = block(np.where(known, heights, 0).astype(np.float64)) / np.maximum(weight, 1)
+        coarse = bridge_gaps(coarse, weight > 0)
+        fine = np.pad(zoom(coarse, 2, order=1), ((0, heights.shape[0] - rows), (0, heights.shape[1] - cols)), "edge")
+    else:
+        near = distance_transform_edt(~known, return_distances=False, return_indices=True)
+        fine = heights[tuple(near)].astype(np.float64)
+    result = np.where(known, heights, fine)
+    for _ in range(30):
+        around = np.pad(result, 1, "edge")
+        mean = (around[:-2, 1:-1] + around[2:, 1:-1] + around[1:-1, :-2] + around[1:-1, 2:]) / 4
+        result = np.where(known, heights, mean)
+    return result
+
+
+def bare_ground(bounds: tuple[int, int, int, int]) -> np.ndarray:
+    """LiDAR ground at 1 m. Under the buildings, where few pulses reach it, it follows the streets around them."""
+    ground = lidar.grid("dtm", bounds, 1)
+    houses = rasterize(
+        [shape.buffer(0.3) for _, shape in footprints()], ground.shape,
+        transform=Affine(1, 0, bounds[0] - 0.5, 0, 1, bounds[1] - 0.5),
+    ).astype(bool)
+    return bridge_gaps(np.nan_to_num(ground), ~houses & np.isfinite(ground))
+
+
+def save(elevations: np.ndarray, step: int, output: Path) -> None:
     if not np.isfinite(elevations).all():
         raise RuntimeError(f"La griglia {output.name} contiene celle senza dato.")
-    decimeters = np.rint(elevations * 10)
-    if decimeters.min() < np.iinfo(np.int16).min or decimeters.max() > np.iinfo(np.int16).max:
-        raise RuntimeError("Quote fuori dal campo int16 in decimetri.")
     output.parent.mkdir(parents=True, exist_ok=True)
-    decimeters.astype("<i2").tofile(output)
+    np.rint(elevations * 10).astype("<i2").tofile(output)
     print(
-        f"{output.relative_to(ROOT)}: {shape[1]}x{shape[0]}, passo {step} m, "
+        f"{output.relative_to(ROOT)}: {elevations.shape[1]}x{elevations.shape[0]}, passo {step} m, "
         f"{elevations.min():.2f}–{elevations.max():.2f} m"
     )
-    return elevations
+
+
+def near_grid(bounds: tuple[int, int, int, int], step: int = 5) -> np.ndarray:
+    """Mean of the bare ground around each node of the detailed grid."""
+    x0, z0, x1, z1 = bounds
+    half = step // 2
+    ground = bare_ground((x0 - half, z0 - half, x1 + half, z1 + half))
+    rows, cols = ground.shape[0] // step, ground.shape[1] // step
+    return ground.reshape(rows, step, cols, step).mean(axis=(1, 3))
+
+
+def far_grid(source: Path, step: int = 30) -> np.ndarray:
+    """TINITALY with the LiDAR ground blended in over the last 300 m of its coverage."""
+    far = tinitaly(source, VALLEY, step)
+    town = lidar.grid("dtm", VALLEY, step)
+    missing = np.pad(~np.isfinite(town), 1, constant_values=True)
+    inside = distance_transform_edt(~missing)[1:-1, 1:-1] * step
+    share = np.clip(inside / 300, 0, 1)
+    return np.where(share > 0, far + share * (np.nan_to_num(town) - far), far)
 
 
 def main() -> None:
     source = get_source()
-    with rasterio.open(source) as ds:
-        print(f"DEM sorgente: {ds.width}x{ds.height}, {ds.res[0]:g} m, {ds.crs}, nodata={ds.nodata}")
-    central = make_grid(source, NEAR, 5, ROOT / "public/data/terrain.bin")
-    make_grid(source, (-6000, -6000, 6000, 6000), 30, ROOT / "public/data/valley.bin")
-    row, col = (-500 - NEAR[1]) // 5, (-500 - NEAR[0]) // 5
-    interior = central[row:row + 201, col:col + 201]
-    print(f"Quadrato centrale 1 km²: {interior.min():.2f}–{interior.max():.2f} m")
+    save(near_grid(NEAR), 5, ROOT / "public/data/terrain.bin")
+    save(far_grid(source), 30, ROOT / "public/data/valley.bin")
 
 
 if __name__ == "__main__":

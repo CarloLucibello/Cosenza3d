@@ -1,0 +1,34 @@
+"""Building footprints of the municipality from EUBUCCO, in local coordinates."""
+
+from functools import cache
+from pathlib import Path
+
+import duckdb
+import numpy as np
+from pyproj import Transformer
+from shapely import transform, wkb
+
+PARQUET = Path(__file__).resolve().parents[1] / ".cache/edifici/ITF6.parquet"
+CITY_ID = "IT078045"
+ORIGIN_E, ORIGIN_N = 608550, 4349660
+TO_UTM = Transformer.from_crs(3035, 32633, always_xy=True).transform
+
+
+def to_local(coordinates):
+    x, y = TO_UTM(coordinates[:, 0], coordinates[:, 1])
+    return np.column_stack([x - ORIGIN_E, ORIGIN_N - y])
+
+
+@cache
+def records():
+    if not PARQUET.is_file():
+        raise SystemExit(f"Manca {PARQUET}; scaricare EUBUCCO v0.2 ITF6.parquet")
+    rows = duckdb.connect().execute(
+        """SELECT id, height, floors, height_source, ST_AsWKB(geometry)
+           FROM read_parquet(?) WHERE city_id = ? ORDER BY id""", [str(PARQUET), CITY_ID]).fetchall()
+    return [(str(ident), height, floors, source, transform(wkb.loads(bytes(blob)), to_local))
+            for ident, height, floors, source, blob in rows]
+
+
+def footprints():
+    return [(ident, shape) for ident, _, _, _, shape in records() if not shape.is_empty]
