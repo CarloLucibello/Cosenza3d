@@ -44,7 +44,7 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
         const rib=[
           point(d-.45,y-.48),point(d,h-.38),point(d-.06,h-.38),
           point(d-.06,h+.27),point(d-.11,h+.27),point(d+.51,h+.27),
-          point(d+.51,h+.11),point(d+.43,h-.44),point(d+1.8,h-.44),point(d+1.8,y-.55)
+          point(d+.51,h+.11),point(d+.43,h-.44),point(d+3.2,h-.44),point(d+3.2,y-.55)
         ]
         if (previous) {
           for (let j=0;j<courses.length;j++)

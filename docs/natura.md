@@ -52,6 +52,8 @@ Quote, assi, briglie e muri di Busento e Crati sono misurati sul LiDAR a 1 m. `u
 - **Rive**: `riverbanks()` costruisce un muro solo dove i dati ne hanno uno, con la faccia alla distanza misurata e la sommità alla quota del suolo dietro il muro (più 0,2 m). Ha un parapetto basso e un retro di 1,8 m che copre la sfumatura del terreno a 5 m. Le collisioni sono strette (faccia e parapetto). I muri si disegnano solo nel centro storico e in Corso Mazzini. Ghiaia, massi e canne seguono il bordo dell'acqua.
 - **Percorso lungo il Busento**: la passeggiata a piedi (`riverside` in `src/walk/route.ts`) corre ora almeno 3 m dietro il muro della sponda destra, che nel rilievo è dove passava prima.
 
+- **Bordo dell'acqua.** Lungo le rive del centro `terrain()` divide ogni cella da 5 m in nove. Davanti ai muri il suolo scende dritto verso il letto, dietro sale subito alla quota della strada. Le celle da dividere le sceglie `bank` in `src/acque.ts`. Il riflesso del sole sull'acqua ha un'intensità realistica: prima copriva di bianco intere anse.
+
 ## Suolo (`src/landscape.ts`)
 
 Il gioco sovrappone alla mappa due campionamenti di terreno fotografato, con orientamento e scala diversi. Vicino al drone distingue le fughe delle pavimentazioni e le chiazze di erba secca e verde. La [scheda dei materiali](materiali.md) descrive luce, riflessi e foschia.

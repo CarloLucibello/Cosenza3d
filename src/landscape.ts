@@ -63,7 +63,7 @@ function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Sheet[]=[])
 
 export type Sheet={ map:THREE.Texture, area:Area }
 
-export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false) {
+export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false, dense?:(x:number,z:number)=>boolean) {
   const sheets=blend?detail.slice(0,1):detail
   const overlays=blend?detail.slice(1):[]
   const [west,north]=[Math.min(...detail.map(({area:a})=>a.x-a.width/2)),Math.min(...detail.map(({area:a})=>a.z-a.depth/2))]
@@ -79,19 +79,27 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
   for (const close of [false,true]) {
     const axis=close?narrow:wide, xs=axis(west,east), zs=axis(north,south)
     const layer:Sheet[]=close?sheets:[{map:farMap,area:{x:0,z:0,width:12000,depth:12000}}]
-    const n=xs.length, count=n*zs.length, points=new Float32Array(count*3)
+    const n=xs.length, nodes=n*zs.length
+    // Cells drawn with a finer grid of their own. Its edges stay straight where it meets a coarse cell.
+    const split=new Map<number,number>(), parts=3, own=(parts+1)**2
+    if (close && dense) for (let row=0;row<zs.length-1;row++) for (let col=0;col<n-1;col++)
+      if (dense(xs[col]+2.5,zs[row]+2.5)) split.set(row*n+col,nodes+split.size*own)
+    const count=nodes+split.size*own, points=new Float32Array(count*3)
     const uv=layer.map(()=>new Float32Array(count*2))
     const surface=new THREE.BufferGeometry()
     const sectors=new Map<number,number[]>()
-    for (let row=0;row<zs.length;row++) for (let col=0;col<n;col++) {
-      const i=row*n+col, x=xs[col], z=zs[row]
+    const place=(i:number,x:number,y:number,z:number)=>{
       points[3*i]=x
-      points[3*i+1]=ground(x,z)
+      points[3*i+1]=y
       points[3*i+2]=z
       layer.forEach(({area},k)=>{
         uv[k][2*i]=.5+(x-area.x)/area.width
         uv[k][2*i+1]=.5-(z-area.z)/area.depth
       })
+    }
+    for (let row=0;row<zs.length;row++) for (let col=0;col<n;col++) {
+      const i=row*n+col, x=xs[col], z=zs[row]
+      place(i,x,ground(x,z),z)
       if (row===zs.length-1 || col===n-1) continue
       const mx=(x+xs[col+1])/2, mz=(z+zs[row+1])/2
       // Where sheets overlap the last one wins.
@@ -99,12 +107,31 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
       if ((sheet>=0)!==close) continue
       const key=(Math.floor(row/50)*n+Math.floor(col/50))*8+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
-      sectors.get(key)!.push(i,i+n,i+1,i+1,i+n,i+n+1)
+      const first=split.get(i)
+      if (first===undefined) {
+        sectors.get(key)!.push(i,i+n,i+1,i+1,i+n,i+n+1)
+        continue
+      }
+      const m=parts+1
+      for (let v=0;v<m;v++) for (let u=0;u<m;u++) {
+        const px=x+5*u/parts, pz=z+5*v/parts, j=first+v*m+u
+        const alongX=v===0 && !split.has(i-n) || v===parts && !split.has(i+n)
+        const alongZ=u===0 && !split.has(i-1) || u===parts && !split.has(i+1)
+        const a=u/parts, b=v/parts
+        place(j,px,alongX?ground(x,pz)*(1-a)+ground(x+5,pz)*a:alongZ?ground(px,z)*(1-b)+ground(px,z+5)*b:ground(px,pz),pz)
+        if (u<parts && v<parts) sectors.get(key)!.push(j,j+m,j+1,j+1,j+m,j+m+1)
+      }
     }
     // Shared normals avoid a change of light along sector boundaries.
     surface.setAttribute('position',new THREE.BufferAttribute(points,3))
     surface.setIndex([...sectors.values()].flat())
     surface.computeVertexNormals()
+    const normals=surface.getAttribute('normal')
+    for (let i=nodes;i<count;i++) {
+      const x=points[3*i], z=points[3*i+2], slope=(a:number,b:number)=>Math.max(-1,Math.min(1,(a-b)/1.6))
+      const dx=slope(ground(x+.8,z),ground(x-.8,z)), dz=slope(ground(x,z+.8),ground(x,z-.8)), l=Math.hypot(dx,1,dz)
+      normals.setXYZ(i,-dx/l,1/l,-dz/l)
+    }
     const coords=uv.map(a=>new THREE.BufferAttribute(a,2))
     const materials=layer.map(({map})=>groundMaterial(map,soil,close?overlays:[]))
     for (const [key,indices] of sectors) {
@@ -160,7 +187,7 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
   geo.setIndex(index)
   // The destination alpha records how much of the bank is still visible through the water.
   const material = new THREE.MeshPhongMaterial({
-    color:0xffffff,specular:0xd9e4e6,shininess:135,transparent:true,
+    color:0xffffff,specular:0x343738,shininess:135,transparent:true,
     blending:THREE.CustomBlending,blendSrc:THREE.SrcAlphaFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
     blendSrcAlpha:THREE.ZeroFactor,blendDstAlpha:THREE.OneMinusSrcAlphaFactor
   })
