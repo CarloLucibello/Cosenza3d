@@ -19,7 +19,6 @@ export class Frame {
   d([a, y, d]: V3): V3 { return [a * this.ea[0] + d * this.ed[0], y, a * this.ea[1] + d * this.ed[1]] }
 }
 
-const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 const tmp = new THREE.Color()
 export const rgb = (c: Tint, k = 1): [number, number, number] => {
   if (typeof c !== 'number') return [c[0] * k, c[1] * k, c[2] * k]

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
-import { Kit, frame, offset, paint, type Frame, type P2, type P3 } from '../kit.ts'
+import { Kit, frame, paint, type Frame, type P2, type P3 } from '../kit.ts'
 
 // Footprints of 73a4df1d34af4aa9-0 (parts 1 and 2) and 1a12edde3ea84c88-0, world coordinates (EUBUCCO).
 // Part 2 is cut in three: the long curved block, the gabled head at its north-west end and the tip at the south-east end.

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
-import { Kit, frame, paint, type P2, type P3 } from '../kit.ts'
+import { Kit, frame, paint, type P2 } from '../kit.ts'
 
 // u runs along the street front towards the clock tower (azimuth 128°), v towards the street (south-west).
 // Origin: north-west corner of the front. Plan from the OSM outline (an orthogonal polygon in this frame).

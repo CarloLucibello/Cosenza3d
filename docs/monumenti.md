@@ -14,6 +14,20 @@ L'origine del gruppo è (−77, 346). La pianta segue la [sagoma OSM](https://ww
 
 La [scheda del Castello](castello.md) elenca le foto usate per ogni scelta, le misure e le parti ancora stimate. La corte, le ali, l'accesso e la torre hanno ingombri di collisione distinti.
 
+## Altri luoghi
+
+| Luogo | Scheda |
+|---|---|
+| San Domenico | [san-domenico](places/san-domenico.md) |
+| San Francesco di Paola | [san-francesco-paola](places/san-francesco-paola.md) |
+| Teatro Rendano e piazza XV Marzo | [rendano](places/rendano.md) |
+| Palazzo Arnone, Galleria Nazionale | [palazzo-arnone](places/palazzo-arnone.md) |
+| Sant'Agostino, Museo dei Brettii e degli Enotri | [sant-agostino](places/sant-agostino.md) |
+| Cappuccinelle, l'edificio giallo sotto il Castello | [cappuccinelle](places/cappuccinelle.md) |
+| San Francesco d'Assisi | [san-francesco-assisi](places/san-francesco-assisi.md) |
+
+Boschi, fiumi e terreno sono descritti in [natura](natura.md), le case in [edifici](edifici.md).
+
 ## Confluenza
 
 [Vista di partenza](volo/partenza.jpg) con `?t=0&hud=0`. Per avvicinarti alla prospettiva del ponte Alarico usa `?view=26,245,-414,178,-6&hud=0`.

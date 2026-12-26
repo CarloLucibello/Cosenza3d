@@ -95,7 +95,7 @@ export default {
 
     // --- Church ---
     const y0 = ground(...f.p2(0, 0)), aisle = y0 + 7.4, naveEave = y0 + 14.4, naveRidge = y0 + 18.4
-    const body = f.rect(0, 35.3, -9.1, 9.2), arm = f.rect(24.6, 38, 9.2, 23.4)
+    const arm = f.rect(24.6, 38, 9.2, 23.4)
     k.walls('wall', CHURCH, foot, aisle)
     k.cap('tiles', CHURCH, aisle)
     k.band('trim', CHURCH, aisle - 0.6, aisle - 0.25, 0.2)

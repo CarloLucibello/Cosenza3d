@@ -40,16 +40,6 @@ function seeded(id:string) {
   return random(state)
 }
 
-export function distanceToBoundary(p:Point,rings:Point[][]) {
-  let distance=Infinity
-  for (const ring of rings) ring.forEach(([x,z],i)=>{
-    const [u,v]=ring[(i+1)%ring.length], dx=u-x, dz=v-z
-    const t=THREE.MathUtils.clamp(((p[0]-x)*dx+(p[1]-z)*dz)/(dx*dx+dz*dz || 1),0,1)
-    distance=Math.min(distance,Math.hypot(p[0]-x-dx*t,p[1]-z-dz*t))
-  })
-  return distance
-}
-
 export function buildingBase(b:Building,ground:Ground) {
   return b.y ?? b.ring.reduce((sum,[x,z])=>sum+ground(x,z),0)/b.ring.length
 }
