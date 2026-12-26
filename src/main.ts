@@ -4,12 +4,15 @@ import { riverbanks } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { addContext } from './context.ts'
-import { duration, Flight } from './flight.ts'
+import { daylight, photograph } from './daylight.ts'
+import { duration, Flight, spatialIndex } from './flight.ts'
 import { clamp, landscape, type Network, type Point, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { addLandmarks } from './landmarks.ts'
-import { daylight, terrain, vegetation, waterways } from './landscape.ts'
+import { terrain, vegetation, waterways } from './landscape.ts'
+import { loadSurfaces } from './materials.ts'
 import { addPlaces } from './places.ts'
+import { streetDetails } from './streets.ts'
 
 const query=new URLSearchParams(location.search)
 async function data(file:string) {
@@ -43,7 +46,7 @@ async function start() {
   vertical.addEventListener('change',orientation)
   window.addEventListener('resize',orientation)
   orientation()
-  const renderer=new THREE.WebGLRenderer({canvas:el('view'),antialias:!mobile,alpha:false,powerPreference:'high-performance'})
+  const renderer=new THREE.WebGLRenderer({canvas:el('view'),alpha:false,powerPreference:'high-performance'})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.needsUpdate=true
@@ -61,27 +64,32 @@ async function start() {
   resize()
 
   const textures=new THREE.TextureLoader()
-  const [near,far,buildings,context,network,cityMap,valleyMap]=await Promise.all([
+  const [near,far,buildings,context,network,cityMap,valleyMap,panorama,branches,soil]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),loadJSON<Building[]>('buildings.json'),
     loadJSON<[Point[],number][]>('context.json'),loadJSON<Network>('network.json'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/city.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/valley.webp'),
+    textures.loadAsync(import.meta.env.BASE_URL+'data/sky.webp'),
+    textures.loadAsync(import.meta.env.BASE_URL+'data/branches.webp'),
+    loadSurfaces(textures,mobile),
   ])
   const {ground,water,floor}=landscape(near,far,network.rivers)
-  const sky=daylight(scene,mobile)
-  terrain(scene,ground,cityMap,valleyMap)
+  const sky=daylight(scene,mobile,panorama)
+  terrain(scene,ground,cityMap,valleyMap,soil)
   const clock=waterways(scene,water)
-  riverbanks(scene,water,ground)
+  const draw=photograph(renderer,scene,camera,mobile,clock)
+  const walls=riverbanks(scene,water,ground)
   const bridges=crossings(scene,network.bridges,ground)
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground)
   addBuildings(scene,extra.buildings,ground,mobile)
   addContext(scene,context,ground)
-  vegetation(scene,network.trees,ground,mobile)
+  vegetation(scene,network.trees,ground,mobile,branches,spatialIndex(bridges))
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
   }))
-  const flight=new Flight(floor,[...solids,...landmarks,...extra.obstacles,...bridges])
+  const flight=new Flight(floor,[...solids,...landmarks,...extra.obstacles,...bridges,...walls])
+  streetDetails(scene,network,ground,flight.obstacle)
   const instruments=hud(flight,camera,network,buildings,context)
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
@@ -110,7 +118,7 @@ async function start() {
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
     clock.value+=Math.min(.1,dt)
-    renderer.render(scene,camera)
+    draw()
     if (first) {
       first=false
       el('loading').hidden=true

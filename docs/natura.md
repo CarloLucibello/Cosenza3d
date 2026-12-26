@@ -6,11 +6,11 @@ Le misure e le quote qui sotto sono stime del modello, non rilievi. I riferiment
 
 Ogni albero è una riga `[x, z, altezza_dm + 1000 · tipo]` in `network.trees`. I tipi sono latifoglia (0), pino domestico (1), cipresso (2), ulivo (3), pioppo (4), salice (5), arbusto (6) e canna (7, solo dalle rive).
 
-- **Forma nello shader.** Tutte le specie usano la stessa maglia: una sfera irregolare per la chioma e un tronco. Il vertex shader sposta i vertici per tipo (fiamma del cipresso, ombrello del pino, chioma bassa dell'ulivo, chioma pendente del salice) e li increspa con rumore a due scale. Nessuna texture.
+- **Forma delle chiome.** Il vertex shader modella la fiamma del cipresso, l’ombrello del pino, la chioma bassa dell’ulivo e quella pendente del salice. Sulle latifoglie e sugli arbusti vicini aggiunge gruppi di foglie fotografate su coppie di piani inclinati. La trasparenza lascia intravedere la chioma sottostante.
 - **Luce e volume.** Il fragment shader scurisce la base della chioma, schiarisce la cima e aggiunge ciuffi di foglie con rumore 3D. Vicino al drone perturba le normali e scarta qualche pixel sul bordo, così il profilo è frastagliato.
-- **Tre livelli per albero.** La CPU ripartisce gli alberi a ogni cambio di vista (4 m di spostamento, 1,4° di rotazione) in tre insiemi, ognuno un solo `Mesh` istanziato: vicino (fino a 230 m, sette lobi, circa 210 triangoli), medio (fino a 480 m, sfera da 80 triangoli più tronco) e lontano (icosaedro da 20 triangoli). Gli alberi fuori dal campo visivo non entrano in nessun insieme. Su telefono il livello vicino manca, il medio (fino a 330 m) è da 24 triangoli e il lontano da 8.
+- **Tre livelli per albero.** A ogni cambio di vista di almeno 4 m o 1,4°, la CPU suddivide le piante in tre gruppi istanziati. Su desktop la chioma vicina ha sette lobi e 42 coppie di piani fino a 230 m, quella media una sfera e 16 coppie fino a 480 m. Più lontano rimane un icosaedro deformato. Su telefono il livello medio arriva a 330 m con 9 coppie e il lontano ha 8 triangoli.
 - **Ombre.** La mappa delle ombre è statica e si disegna al primo fotogramma: in quel fotogramma tutti gli alberi stanno nell'insieme lontano (20 triangoli), poi la ripartizione normale prende il posto.
-- **Telefoni.** Niente arbusti, il 45% degli alberi in meno entro 470 m e il 60% oltre, con chiome più larghe del 22% per coprire i vuoti.
+- **Telefoni.** Per le piante di `network.json` si omettono gli arbusti e si diradano gli alberi del 45% entro 470 m e del 60% oltre. Le chiome sono più larghe del 22%. Restano i cespugli aggiunti sulle sponde e nelle fioriere.
 
 I tre insiemi sono tre chiamate di disegno in totale. Prima gli alberi ne usavano fino a 29.
 
@@ -43,13 +43,15 @@ Case, piazze e strade si disegnano a doppia risoluzione e si mediano (LANCZOS) p
 - **Mesh dell'acqua**: 11 vertici per sezione, che si assottigliano sulla riva. Un attributo `depth` ricalca la profondità dell'alveo scavato da `landscape()`: dà trasparenza e colore. L'orlo sfuma in un metro, senza taglio netto.
 - **Colore**: grigio-verde e bruno (verde cupo sul fondo, sabbia sulle secche), riflesso del cielo con Fresnel e increspature a onde in coordinate del mondo, così i due fiumi coincidono alla confluenza. Sul fondo, altre due ondine fini che compaiono solo vicino.
 - **Briglia**: schiuma lungo la caduta con striature, più merletto sul bordo delle secche. Il livello e la quota dell'acqua non cambiano: `channels()` è intatta e il test sui due fiumi passa.
-- **Rive**: nella mappa, ghiaia chiara e scura con orlo irregolare, poi erbe selvatiche e prato. In 3D, canne nelle secche, cespugli sulla golena e ciottoli più piccoli delle versioni precedenti.
+- **Rive.** Nei tratti urbani le sezioni seguono il terreno e formano un paramento in pietra, un parapetto e un camminamento. Le collisioni derivano dagli stessi vertici. Ghiaia, massi e canne seguono il bordo dell’acqua. Alla confluenza ogni sezione considera la profondità di entrambi gli alvei.
 
 ## Suolo (`src/landscape.ts`)
 
-Il materiale del terreno riceve un dettaglio procedurale: rumore a quattro scale moltiplica il colore della mappa fino a 380 m, con chiazze di erba secca e verde scuro, e dà alle ombre delle chiome una grana sulle colline lontane. La nebbia e le colline restano quelle di prima.
+Il gioco sovrappone alla mappa due campionamenti di terreno fotografato, con orientamento e scala diversi. Vicino al drone distingue le fughe delle pavimentazioni e le chiazze di erba secca e verde. La [scheda dei materiali](materiali.md) descrive luce, riflessi e foschia.
 
-## Costi
+## Misure precedenti ai materiali fotografici
+
+Per le misure aggiornate vedi la [prova di volo](prova-di-volo.md).
 
 Misure con il volo guidato a 0, 9, 52, 60, 68, 75, 82 e 90 s (chiamate di disegno / triangoli dell'ultimo fotogramma; finestra 1440 × 900 per il desktop, 640 × 400 per il telefono). Il confronto parte da `cl/centro-storico`, quindi con le case nuove.
 
@@ -73,5 +75,5 @@ File che cambiano in `public/data`: da 2,12 MB a 2,55 MB (+0,43 MB): `city.webp`
 
 - Gli alberi sono 16.000 circa più canne e cespugli delle rive. Non si usa la specie OSM: il tipo si ricava da pendenza, quota e vicinanza a case e fiume.
 - La ripartizione in livelli usa la CPU a ogni cambio di vista; su telefono la soglia è più larga (9 m, 3°).
-- L'acqua non riceve ombre dagli alberi, solo dai ponti e dagli edifici.
+- I riflessi di ponti e vegetazione sono disponibili su desktop e dipendono da quanto è visibile nell’inquadratura.
 - Le terrazze sono solo linee nel colore del suolo, non gradini.

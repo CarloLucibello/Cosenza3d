@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { weather } from './materials.ts'
 import { type Ground, type Network, type Point, type Obstacle, dist } from './geo.ts'
 
 type Vec = [number, number, number]
@@ -336,7 +337,7 @@ export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:
     } else legacyBridge(shapes,obstacles,p,w,kind,id,ground)
   }
   if(detailed.indices.length) {
-    const mesh=new THREE.Mesh(geometry(detailed),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))
+    const mesh=new THREE.Mesh(geometry(detailed),weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'plaster'))
     mesh.castShadow=mesh.receiveShadow=true
     scene.add(mesh)
   }

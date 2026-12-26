@@ -35,6 +35,18 @@ Nella prova di dieci minuti, dopo i primi 90 secondi, l'heap JavaScript resta fr
 
 Le chiamate di disegno arrivano al massimo a 185 su desktop e 202 con le impostazioni per telefono. Il margine minimo del percorso rispetto a terreno e ostacoli è 7,56 m, a 39,64 s.
 
+## Luce e materiali fotografici
+
+Il [confronto visivo](volo/materiali.jpg) affianca quattro viste della versione `1e3739f` e della nuova scena. La misura riguarda la nuova scena, con Chromium headless 156.0.8078.4 su Linux, RTX 5090 e viewport di 1440 × 900 pixel.
+
+| Durata | Fotogrammi | FPS mediani | p95 | Massimo | Oltre 100 ms | Trasferimento iniziale |
+|---:|---:|---:|---:|---:|---:|---:|
+| 90 s | 5.400 | 59,9 | 16,8 ms | 16,8 ms | 0 | 4,35 MB |
+
+Il primo fotogramma è arrivato dopo 1,35 s su localhost. I campioni a intervalli di 15 s hanno registrato 21 texture e fino a 1.244.883 triangoli. Il trasferimento iniziale è cresciuto di circa 1 MB rispetto alla precedente misura sullo stesso computer.
+
+Sono passati i nove controlli del mondo, compresi quelli sulle collisioni degli argini e sul posizionamento di auto e lampioni. Gli edifici generici usano 314.792 triangoli. Il margine minimo del percorso resta 7,56 m a 39,64 s. Il collaudo desktop e touch emulato ha incluso il cambio di orientamento. I tempi della tabella si riferiscono al desktop.
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.

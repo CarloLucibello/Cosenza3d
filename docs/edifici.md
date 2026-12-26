@@ -34,7 +34,7 @@ L'edificio `25dc88463fea4fdc-0`, a sud di San Domenico, è abbassato a 11,5 m pe
 
 `src/roofs.ts` descrive ogni tetto come il minimo di pochi piani inclinati: due per la capanna, quattro per il padiglione, uno per la falda unica. La pendenza va da circa 15 a 20 gradi. L'impronta viene triangolata, cortili compresi, e tagliata lungo colmi e displuvi. I muri salgono fino alla falda, quindi anche i timpani sono chiusi. Le gronde sporgono 42 cm sui lati liberi.
 
-Le file di finestre si allineano alla gronda e proseguono uguali intorno alla casa, anche se la strada è in pendenza. I balconi compaiono solo davanti alle finestre alte disegnate nella texture. I coppi seguono la pendenza della falda. Le macchie su coppi e intonaci sono calcolate nello shader in coordinate del mondo, per nascondere la ripetizione delle texture.
+Le file di finestre si allineano alla gronda e proseguono intorno alla casa, anche se la strada è in pendenza. I balconi compaiono solo davanti alle finestre alte. Alcuni hanno tende da sole. I coppi seguono la pendenza della falda. I colmi in rilievo seguono le intersezioni fra le falde e i lucernari stanno dentro un triangolo del tetto. Le variazioni di colore dei coppi e degli intonaci si calcolano in coordinate del mondo per attenuare la ripetizione delle [texture fotografiche](materiali.md).
 
 Colori, pendenze e densità derivano dal confronto con le foto del centro storico su Wikimedia Commons, fra cui [Cosenza Vecchia](https://commons.wikimedia.org/wiki/File:Cosenza_Vecchia_-_panoramio.jpg) e [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg). Le foto non sono usate come texture.
 

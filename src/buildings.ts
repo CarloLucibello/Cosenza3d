@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { frenchWindow, surface, weather } from './materials.ts'
-import { random, type Ground, type Point } from './geo.ts'
+import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 
 export type Building = {
@@ -25,6 +25,9 @@ const tiles=palette('#cbb7a3','#bfa995','#d3c3b0','#c0a08a','#b7a596','#c9b09b',
 const newTiles=palette('#cf9076','#c5836a','#d29c80')
 const membrane=palette('#b9b1a4','#a8a49b','#c1a996','#b5a08d')
 const shutters=palette('#4d5b48','#5d4a3b','#6b5846'), iron=new THREE.Color('#3b3936'), wood=new THREE.Color('#5a4334')
+const trim=palette('#eee2cb','#d8c6a9','#c9b99f','#f3e8d2')
+const canvas=palette('#a06852','#ede1c4','#d4b87b','#6f8274','#eeeada')
+const clay=new THREE.Color('#914e33'), glass=new THREE.Color('#465664')
 const raw=new THREE.Color('#c3b5a0'), slabColor=new THREE.Color('#cfc2ac'), gutter=palette('#8d7a68','#77695c','#b8a88f','#6d6660')
 
 function signedArea(ring:Point[]) {
@@ -139,9 +142,46 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     const storey=3.15+tint()*.35, parapet=kind==='flat'?.8:0
     const row=Math.floor(rand()*8)
 
-    for (const {plane,triangle} of roofTriangles(b.ring,holes,planes)) {
+    const ridge=cover.clone().lerp(clay,.62)
+    const parts=roofTriangles(b.ring,holes,planes)
+    for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
       tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
+      // Exactly one of the planes sharing a ridge contributes its cap.
+      for (let k=0;k<planes.indexOf(plane);k++) {
+        const seam=(p:Point)=>Math.abs(planeHeight(planes[k],p)-planeHeight(plane,p))<.0001
+        const ends=triangle.filter(seam)
+        if (ends.length!==2) continue
+        const [a,c]=ends, dx=c[0]-a[0], dz=c[1]-a[1], length=Math.hypot(dx,dz)
+        if (length<1.6) continue
+        const crest=([x,z]:Point,s:number):Vec=>{
+          const q:Point=[x-dz/length*s,z+dx/length*s]
+          return [q[0],eave+lift(planes,q)+(s?.022:.115),q[1]]
+        }
+        for (const s of [-.135,.135]) quad(details,crest(a,0),crest(c,0),crest(c,s),crest(a,s),ridge,up)
+      }
+    }
+    const accents=seeded(b.id+':fixtures')
+    if (kind!=='flat' && detailed && accents()<.37) {
+      for (const {plane,triangle:[a,c,d]} of parts) {
+        const ac=dist(a,c), cd=dist(c,d), da=dist(d,a), perimeter=ac+cd+da
+        const radius=Math.abs((c[0]-a[0])*(d[1]-a[1])-(c[1]-a[1])*(d[0]-a[0]))/perimeter
+        if (!(radius>.89)) continue
+        const centre=(i:number)=>(a[i]*cd+c[i]*da+d[i]*ac)/perimeter
+        const x=centre(0), z=centre(1), angle=Math.atan2(plane[1],plane[0])
+        const u=Math.cos(angle), v=Math.sin(angle)
+        const pane=(w:number,h:number,rise:number,color:THREE.Color)=>{
+          const at=(s:number,t:number):Vec=>{
+            const p:Point=[x+u*t-v*s,z+v*t+u*s]
+            return [p[0],eave+planeHeight(plane,p)+rise,p[1]]
+          }
+          quad(details,at(-w,-h),at(w,-h),at(w,h),at(-w,h),color,up)
+        }
+        pane(.51,.66,.055,iron)
+        pane(.44,.59,.085,glass)
+        pane(.026,.59,.106,iron)
+        break
+      }
     }
 
     for (const [ring,hole] of [[b.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
@@ -174,13 +214,29 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           }
           if (detailed && !hole) {
             const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
-            quad(details,point(d-half,foot,.06),point(d+half,foot,.06),point(d+half,foot+2.75,.06),point(d-half,foot+2.75,.06),rand()<.5?wood:frame,facing)
+            const casing=half+.14/length
+            quad(details,point(d-casing,foot,.04),point(d+casing,foot,.04),point(d+casing,foot+2.91,.04),point(d-casing,foot+2.91,.04),slabColor,facing)
+            quad(details,point(d-half,foot,.08),point(d+half,foot,.08),point(d+half,foot+2.75,.08),point(d-half,foot+2.75,.08),rand()<.5?wood:frame,facing)
             if (length>2.6) for (let f=0;f<9;f++) {
               const floor=low-parapet-(f+1)*storey+storey*.1
               if (floor<foot+2.9) break
               for (let bay=0;bay<bays;bay++) {
                 if (!frenchWindow((column+bay)%8,(row+f)%8) || rand()<.22) continue
+                const center=(bay+.5)/bays, half=Math.min(.59,length/bays*.22)/length
+                const sill=floor+.14, head=floor+storey*.67
+                if (rand()<.72) {
+                  const frameColor=trim[Math.floor(tint()*trim.length)].clone().multiplyScalar(.92+tint()*.12)
+                  quad(details,point(center-half-.035/length,head,.06),point(center+half+.035/length,head,.06),point(center+half+.035/length,head+.075,.06),point(center-half-.035/length,head+.075,.06),frameColor,facing)
+                  quad(details,point(center-half-.05/length,sill-.035,.13),point(center+half+.05/length,sill-.035,.13),point(center+half+.05/length,sill+.04,.13),point(center-half-.05/length,sill+.04,.13),frameColor,facing)
+                }
                 balcony(details,point,length,(bay+.5)/bays,floor,Math.min(.95,length/bays*.42),facing)
+                if (accents()<.13) {
+                  const tint=canvas[Math.floor(accents()*canvas.length)]
+                  const l=center-half*1.48, r=center+half*1.48
+                  const a=point(l,head-.33,.96), p=point(r,head-.33,.96)
+                  quad(details,point(l,head+.21),point(r,head+.21),p,a,tint,up)
+                  quad(details,a,p,point(r,head-.48,.96),point(l,head-.48,.96),tint,facing)
+                }
               }
             }
             if (rand()<.35) quad(details,point(.12/length,base,.1),point(.24/length,base,.1),point(.24/length,low,.1),point(.12/length,low,.1),edge,facing)
@@ -209,7 +265,9 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     }
 
     if (kind!=='flat' && Math.abs(signedArea(b.ring))>55 && rand()<.5) {
-      const x=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length+rand()*2-1, z=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length+rand()*2-1
+      const face=parts.find(({triangle:t})=>Math.abs(signedArea(t))>6)
+      if (!face) continue
+      const x=face.triangle.reduce((s,p)=>s+p[0],0)/3, z=face.triangle.reduce((s,p)=>s+p[1],0)/3
       const height=lift(planes,[x,z])
       if (height>.5) {
         const angle=Math.atan2(planes[0][1],planes[0][0])
@@ -235,7 +293,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
       if (name==='Tetti') geo.userData.covered=covered
       const mesh=new THREE.Mesh(geo,look)
       mesh.name=name
-      mesh.castShadow=name!=='Dettagli'
+      mesh.castShadow=true
       mesh.receiveShadow=true
       scene.add(mesh)
     }
