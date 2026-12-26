@@ -98,12 +98,22 @@ const forms:Record<string,Form>={
     for (const [a,b] of [[-.4,.28],[-.4,-.28],[.7,.28],[.7,-.28]]) p.cyl(.08,.06,.4,c,[a,y+.06,b])
   },
   modigliani:(p,w,y)=>{
-    const c=w.color, d=dark(c,.7)
-    // long neck column, narrow chin, almond face under a flat-topped hair block
-    p.loft([{ y, a:.17, b:.26, turn:0 },{ y:y+.45, a:.19, b:.28, turn:0 },{ y:y+.75, a:.2, b:.31, turn:0 },{ y:y+1.1, a:.27, b:.36, turn:0 },{ y:y+1.5, a:.33, b:.4, turn:0 }],c,[0,0,0])
-    p.ball(.4,dark(c,.85),[0,y+1.62,0],[.95,.34,1.02]).box(.74,.56,.8,dark(c,.8),[0,y+1.98,0]).box(.62,.04,.66,dark(c,.65),[0,y+2.26,0])
-    p.box(.075,.95,.1,d,[0,y+.95,.4]).box(.34,.035,.05,d,[0,y+1.32,.4]).box(.2,.03,.05,d,[0,y+.62,.37]).box(.14,.1,.05,d,[0,y+.46,.35])
-    for (const dx of [-.1,.1]) p.box(.12,.025,.04,d,[dx,y+1.2,.41],[0,0,dx*1.5])
+    const c=w.color, light=dark(c,1.25), d=dark(c,.55)
+    // Long oval face tapering to the chin, on a column neck, in front of a flat slab.
+    const head=new THREE.SphereGeometry(1,20,16), v=head.getAttribute('position')
+    for (let i=0;i<v.count;i++) {
+      const [u,t,f]=[v.getX(i),v.getY(i),v.getZ(i)], taper=t<0?1-.42*t*t:1-.12*t*t
+      v.setXYZ(i,u*.37*taper,t*.8,(f>0?f*.34:f*.3)*(t<0?1-.3*t*t:1))
+    }
+    head.computeVertexNormals()
+    p.add(head,c,[0,y+1.16,.08]).cyl(.21,.19,.75,c,[0,y,0],14,[0,0,0],[1,1,1.1]).box(.56,1.3,.2,dark(c,.85),[0,y+1.615,-.2])
+    p.box(.055,.62,.13,light,[0,y+1.2,.42],[-.09,0,0]).ball(.05,light,[0,y+.92,.43],[1.1,.8,1])
+    for (const side of [-1,1]) {
+      p.ball(.1,light,[side*.155,y+1.31,.345],[1,.42,.5],[0,side*.35,side*.12]).box(.17,.014,.03,d,[side*.155,y+1.3,.395],[0,side*.4,side*.12])
+      p.box(.2,.026,.05,light,[side*.13,y+1.47,.355],[0,side*.4,side*-.2])
+    }
+    p.ball(.075,light,[0,y+.735,.335],[1.15,.34,.5]).box(.11,.012,.03,d,[0,y+.735,.375])
+    for (let i=-4;i<=4;i++) p.ball(.07,dark(c,.8),[Math.sin(i*.36)*.35,y+1.66+.09*Math.cos(i*.36)-.012*i*i,.08+Math.cos(i*.36)*.24],[1,.8,.7])
   },
   cardinale:(p,w,y)=>{
     const c=w.color
