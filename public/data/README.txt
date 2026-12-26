@@ -6,7 +6,7 @@ I file seguenti sono disponibili direttamente accanto a questo avviso.
 buildings.json e context.json
 EUBUCCO v0.2, Calabria ITF6, filtro IT078045. Sagome riproiettate,
 semplificate per il contesto, con esclusioni per i due monumenti principali.
-Nel centro gli isolati sono suddivisi in case con confini e piani stimati.
+Nel centro e sul Corso case, altezze e tetti sono ricavati dal LiDAR.
 https://docs.eubucco.com/latest/license/
 
 network.json, city.webp, corso.webp e valley.webp
@@ -42,7 +42,15 @@ presenti nella cache locale.
 Le banche dati elaborate da EUBUCCO e OpenStreetMap sono disponibili
 con licenza ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 
-terrain.bin, valley.bin, ovest.bin e collegamento.bin
+terrain.bin, valley.bin, ovest.bin, collegamento.bin, altezze e tetti degli edifici
+Ministero dell'Ambiente e della Sicurezza Energetica, Piano Straordinario
+di Telerilevamento Ambientale, prodotti LiDAR a 1 m della Calabria, voli
+del 2009, 2011 e 2014. https://sim.mase.gov.it/pst
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Tavole unite, riproiettate e ricampionate. Falde dei tetti
+adattate alle quote rilevate.
+
+valley.bin, rilievi lontani
 Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023).
 TINITALY, a digital elevation model of Italy with a 10 meters cell size
 (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV).

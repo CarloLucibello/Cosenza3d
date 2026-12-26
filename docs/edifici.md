@@ -1,39 +1,43 @@
 # Edifici
 
-## Geometrie ed eccezioni
+## Dalle sagome alle case misurate
 
-[Il dataset EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce sagome e altezze stimate. Lo script `scripts/buildings.py` legge il parquet della Calabria, seleziona il comune `IT078045` e passa da EPSG:3035 a EPSG:32633. Per ogni vertice calcola le coordinate locali in metri `[E − 608550, 4349660 − N]`. I fabbricati che attraversano il bordo dell'area di volo restano interi.
+[EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce le sagome del comune `IT078045`, spesso un intero isolato in un pezzo solo. Altezze, tetti e cortili vengono dal [LiDAR](rilievo.md). Rispetto al rilievo lo scarto medio delle case generate è 0,79 m. Con le vecchie altezze stimate era 6,76 m.
 
-Le correzioni persistenti in `scripts/building_overrides.json` sono indicizzate per ID EUBUCCO.
+`scripts/buildings.py` lavora così, con le funzioni di `scripts/roofs.py`:
 
-| Campo | Effetto |
+1. Per ogni sagoma cerca il tetto che spiega meglio le quote: piano, a una, due, tre o quattro falde.
+2. Taglia l'isolato dove due tetti distinti spiegano i dati meglio di uno solo, per esempio lungo un gradino fra due case. Il criterio è quello di informazione bayesiano: un taglio in più deve guadagnarsi il posto.
+3. Allinea le falde ai lati della casa, così gronde e colmi sono orizzontali.
+4. Toglie le parti più basse di 2,2 m: sono cortili e giardini.
+5. Dà la stessa facciata alle parti i cui tetti si toccano senza gradino.
+
+**Sono misurati** volumi, altezze, pendenze e cortili. **Restano verosimili** i colori, il numero dei piani e la posizione delle finestre. I confini fra due case con lo stesso tetto non si possono vedere dall'alto.
+
+Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi con una vista aerea del 2025 ha trovato alberi, parcheggi, cortili e il monumento di Piazza XV Marzo. Lo script ne esclude 68. Conserva quelle sostituite da un modello e cinque edifici costruiti dopo i voli.
+
+| Correzione in `scripts/building_overrides.json` | Effetto |
 |---|---|
 | `exclude` | Lascia spazio al Duomo, al Castello e agli annessi. |
-| `h` | Imposta un'altezza in metri. In `source` restano stima iniziale e provenienza. |
-| `flat` | Copre la sagoma con una terrazza. |
-| `single` | Tratta la sagoma come un solo grande edificio, con la stessa linea di gronda e gli stessi colori. |
-
-## Dalle sagome alle case
-
-EUBUCCO unisce spesso un intero isolato in una sola sagoma. Lo script la taglia ripetutamente di traverso al lato lungo, finché ogni parte ha la superficie di una casa: circa 130–340 m² nel centro antico, 330–640 m² negli isolati regolari a nord del Busento. La procedura evita parti sotto i 55 m² o troppo strette e controlla che la somma delle aree resti uguale. **I confini fra le case, il numero dei piani e i colori sono verosimili, non rilevati.** Dipendono solo dall'ID, quindi una nuova generazione dà lo stesso risultato.
-
-Nel centro antico le altezze partono dall'80% della stima dell'isolato e variano di un piano. Ogni casa poggia sulla quota media del proprio terreno, così gli isolati scendono a gradini lungo il pendio.
+| `new` | Conserva un edificio costruito dopo il LiDAR. L'altezza va indicata in `h`, in metri. |
+| `single` | Dà a tutte le parti della sagoma la stessa facciata. |
 
 | Campo in `buildings.json` | Significato |
 |---|---|
 | `id` | ID EUBUCCO, con `:1`, `:2`… per le parti. In `replace` di un luogo l'ID senza suffisso vale per tutte. |
+| `source` | `LiDAR`, oppure la provenienza della stima |
 | `h` | Altezza del colmo sul terreno medio, in metri |
-| `party` | Indici dei lati a contatto con un altro edificio. Restano ciechi e senza gronda. |
-| `y` | Quota del terreno comune alle parti di un edificio `single` |
-| `modern` | Isolato a nord del Busento. Quasi metà ha una terrazza con il vano scale. |
+| `roof` | Falde `[a, b, c]`: quota assoluta `a·x + b·z + c`, con x e z dal primo vertice di `ring`. Il tetto è la più bassa. |
+| `look` | Parti con lo stesso numero hanno la stessa facciata |
+| `party` | Indici dei lati a contatto con un altro edificio |
+| `over` | Per ogni lato in `party`, la quota più bassa del tetto vicino. Se il muro la supera di oltre 4 m ha finestre. |
+| `modern` | Isolato a nord del Busento |
 
-`context.json` conserva 5.415 componenti comunali esterne all'area di volo, semplificate con tolleranza 1 m. La scena visualizza quelle con centro approssimativo entro 3,2 km e altezza sufficiente.
-
-L'edificio `25dc88463fea4fdc-0`, a sud di San Domenico, è abbassato a 11,5 m per lasciare visibile la navata. Il complesso `5dc582b09d6e4532-0`, alle spalle del Rendano, è alto circa 10,5 m. Le due correzioni derivano dai [confronti visivi](places/confronti.md).
+`context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. La scena mostra quelli con centro entro circa 3,2 km.
 
 ## Coperture e facciate
 
-`src/roofs.ts` descrive ogni tetto come il minimo di pochi piani inclinati: due per la capanna, quattro per il padiglione, uno per la falda unica. La pendenza va da circa 15 a 20 gradi. L'impronta viene triangolata, cortili compresi, e tagliata lungo colmi e displuvi. I muri salgono fino alla falda, quindi anche i timpani sono chiusi. Le gronde sporgono 42 cm sui lati liberi.
+`src/roofs.ts` descrive ogni tetto come il minimo di pochi piani inclinati: due per la capanna, quattro per il padiglione, uno per la falda unica. Se una casa non ha `roof`, le falde sono inventate con pendenze fra 15 e 20 gradi. L'impronta viene triangolata, cortili compresi, e tagliata lungo colmi e displuvi. I muri salgono fino alla falda, quindi anche i timpani sono chiusi. Le gronde sporgono 42 cm sui lati liberi.
 
 Le file di finestre si allineano alla gronda e proseguono intorno alla casa, anche se la strada è in pendenza. I balconi compaiono solo davanti alle finestre alte. Alcuni hanno tende da sole. I coppi seguono la pendenza della falda. I colmi in rilievo seguono le intersezioni fra le falde e i lucernari stanno dentro un triangolo del tetto. Le variazioni di colore dei coppi e degli intonaci si calcolano in coordinate del mondo per attenuare la ripetizione delle [texture fotografiche](materiali.md).
 
@@ -43,7 +47,7 @@ Ogni settore da 250 m raggruppa facciate, tetti, terrazze e dettagli usando mate
 
 ## Rigenerazione
 
-Prepara prima [il terreno](rilievo.md). Il file regionale resta nella cache locale.
+Prepara prima [il LiDAR e il terreno](rilievo.md). Il file regionale resta nella cache locale.
 
 ```sh
 mkdir -p .cache/edifici
