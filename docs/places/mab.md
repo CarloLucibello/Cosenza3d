@@ -1,12 +1,12 @@
 # Pavimento, arredo e sculture del MAB su Corso Mazzini (`mab`)
 
-Sorgente: `src/corso/pavimento.ts`, `arredo.ts`, `sculture.ts`, `sculture-forme.ts`; ingressi `src/places/corso-pavimento.place.ts`, `corso-arredo.place.ts`, `mab.place.ts`, `mab-bifrontale.place.ts` (nessuna sagoma sostituita, `replace: []`). Dati di lavoro, schede e foto in `.cache/mazzini/refs/mab/` (non nel repository).
+Sorgente: `src/corso/pavimento.ts`, `arredo.ts`, `sculture.ts`, `sculture-forme.ts`; ingressi `src/places/corso-pavimento.place.ts`, `corso-arredo.place.ts`, `mab.place.ts`, `mab-bifrontale.place.ts` (`corso-arredo` sostituisce solo le due sagome sotto i chioschi, `749928c791e44890-0` e `f712dc43bff7409f-0`; gli altri `replace: []`). Dati di lavoro, schede e foto in `.cache/mazzini/refs/mab/` (non nel repository).
 
 ## Che cosa è modellato
 
-- **Pavimento** (1 mesh, circa 17.700 triangoli): cubetti di porfido grigio-bruno su tutta l'area pedonale da piazza Carratelli (z -462) al piede di piazza Bilotti (z -1366), compresi piazza XI Settembre, piazza Kennedy e il tratto di Via Arabia con i Paracarri, meno le sagome (tagliate 25 cm sotto i muri) e Viale Trieste. Corsia centrale di lastre grigie fra Via Isonzo e piazza XI, lastre sabbia in piazza XI, grigio-azzurre in piazza Kennedy. Fasce chiare lette sull'ortofoto 2025-10: catena di celle con tessera quadrata e bordo a gradini (z -640..-505), due cornici a U in piazza Carratelli, striscia dritta con tessere e trattini (z -703..-648), catena di tessere e fascia lungo il fronte ovest (z -770..-720, -894..-720), trattini tattili a Via Arabia, cerchi, reticolo e archi concentrici in piazza Kennedy.
-- **Sculture** (1 mesh, circa 8.500 triangoli, 29 ostacoli): le 32 opere del Corso con plinto, colore e sagoma da foto; Spirale '82 alta 10,2 m, Metafisico, Cardinale, Paracarri, colonne di Sosno, Guerrieri rossi, 7 di Cuori, Modigliani, Ettore e Andromaca sono ostacoli. Il Bifrontale è in `mab-bifrontale.place.ts` (costanti `X`, `Z`, `HEADING`, `BASE_LIFT`).
-- **Arredo** (6 mesh istanziate, circa 19.600 triangoli): 196 lampade a globo su braccio (opale 0,40 m, a 3,2 m, ogni 6,8 m lungo i fronti), 53 panche, 6 aiuole tonde, 5 fioriere, 14 alberelli, 19 platani di piazza XI, 16 ombrelloni, 2 chioschi. Con `mobile` si dimezzano le lampade e si toglie una chioma per platano.
+- **Pavimento** (1 mesh, circa 17.300 triangoli): cubetti di porfido bruno-grigio, caldo, su tutta l'area pedonale da piazza Carratelli (z -462) al piede di piazza Bilotti (z -1366), compresi piazza XI Settembre (stessa pietra del resto), piazza Kennedy (lastre grigie) e il tratto di Via Arabia con i Paracarri, meno le sagome (tagliate 25 cm sotto i muri) e Viale Trieste. Corsia centrale di lastre grigie fra Via Isonzo e piazza XI. Fasce di pietra chiara (`#d8cfbf`). Fasce chiare lette sull'ortofoto 2025-10: catena di celle con tessera quadrata e bordo a gradini (z -640..-505), due cornici a U in piazza Carratelli, striscia dritta con tessere e trattini (z -703..-648), catena di tessere e fascia lungo il fronte ovest (z -770..-720, -894..-720), trattini tattili a Via Arabia, cerchi, reticolo e archi concentrici in piazza Kennedy.
+- **Sculture** (1 mesh, circa 10.700 triangoli, 29 ostacoli): le 32 opere del Corso con plinto, colore e sagoma da foto; Spirale '82 alta 10,2 m, Metafisico, Cardinale, Paracarri, colonne di Sosno, Guerrieri rossi, 7 di Cuori, Modigliani, Ettore e Andromaca sono ostacoli. Il Bifrontale è in `mab-bifrontale.place.ts` (costanti `X`, `Z`, `HEADING`, `BASE_LIFT`).
+- **Arredo** (5 mesh istanziate, circa 11.900 triangoli, più le piante): 196 lampade a globo su braccio (opale 0,40 m, a 3,2 m, ogni 6,8 m lungo i fronti), 53 panche, 6 aiuole tonde, 5 fioriere, 16 ombrelloni, 2 chioschi. Alberelli (14, latifoglie rosso-porpora), arbusti delle aiuole e cipressini delle fioriere sono piante del gioco (`addPlants`); le vasche di piazza Kennedy sono cordoli bassi con una massa fitta di arbusti grigio-verdi. I platani di piazza XI sono di `centro`. Con `mobile` si dimezzano le lampade.
 
 ## Misurato e stimato
 
@@ -20,6 +20,8 @@ Sorgente: `src/corso/pavimento.ts`, `arredo.ts`, `sculture.ts`, `sculture-forme.
 | Misure delle opere | dalla guida (2023); plinti, colori e forme da foto |
 | Lampade, panche, platani | posizioni da fronti EUBUCCO e nodi OSM; quote e misure da foto |
 | Alberelli, ombrelloni, aiuole tonde | schema da foto, posizioni stimate |
+| Colori del pavimento | foto 2026 (Corso 1, 3, 4): porfido bruno-grigio, riscaldato perché l'ombra non diventi azzurra; pietra chiara circa `#d8cfbf` |
+| Dalí, Modigliani, Cardinale, Ettore e Andromaca | sagome riviste su foto della guida (2023) e Commons 2017 e 2026; Dalí con fronte a sud e cavallo rivolto a ovest |
 
 ## Fonti fotografiche
 
@@ -37,5 +39,4 @@ Altre fonti: Enzo Le Pera, *Guida alle sculture di Cosenza*, Pellegrini, stampat
 
 - Le geolocalizzazioni delle foto 2026 sono sbagliate di 5-15 m (una cade dentro un edificio): i confronti usano posizioni corrette a mano.
 - Ettore e Andromaca sta sul lato ovest come nella foto 2026, non all'angolo di Via Molinella come dice la guida.
-- Le sagome EUBUCCO `c946b80f704c4538-0`, `f712dc43bff7409f-0` e `749928c791e44890-0` restano fuori dal ritaglio del pavimento; la prima è sospetta, le altre due sono i chioschi.
-- Auto generiche compaiono ancora sul Corso (strade OSM di larghezza 5,1 in `src/streets.ts`): non dipende da questo modulo.
+- I due chioschi hanno la pianta e l'altezza (3,4 m) delle sagome EUBUCCO che sostituiscono; la sagoma `c946b80f704c4538-0` resta sospetta.

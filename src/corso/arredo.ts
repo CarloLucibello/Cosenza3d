@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { random, type Ground, type Obstacle } from '../geo.ts'
+import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
 
 // Positions in metres, local frame. Lamps: [x, z, azimuth of the outward normal]; benches: [x, z, azimuth of the long side].
 export const LAMPS:[number,number,number][]=[
@@ -56,16 +57,15 @@ export const BENCHES:[number,number,number][]=[
   [-554.2,-1354.9,325]
 ]
 export const ARCS:[number,number,number][]=[[-375.9,-811.8,340],[-383.1,-820.2,340],[-434.3,-990.2,345],[-443.3,-1023,345]]
-export const PLANES:[number,number][]=[[-434.6,-946.1],[-419.8,-899.6],[-423.6,-932.4],[-437.5,-934.3],[-431.4,-915.5],[-420,-918.5],[-428.4,-947.4],[-418.2,-912.4],[-429.2,-909.2],[-425.4,-897.8],[-440.9,-943.9],[-426.8,-942.8],[-439.1,-939.1],[-425.3,-937.8],[-416.3,-906.7],[-427.3,-903.8],[-425.5,-917.3],[-435.8,-929.2],[-429.4,-930.8]]
 export const YOUNG:[number,number][]=[[-311.1,-650.3],[-328.8,-659.4],[-322.3,-678.1],[-340,-687.2],[-333.5,-706],[-351.1,-715.3],[-343.9,-733.8],[-361.2,-743.6],[-354,-762.1],[-371.3,-771.8],[-364.1,-790.3],[-381.4,-800.1],[-391.5,-828.3],[-409.8,-885.9]]
 export const UMBRELLAS:[number,number][]=[[-265.2,-496.4],[-267,-501.1],[-268.8,-505.8],[-448.6,-1031.9],[-450.4,-1036.6],[-451.2,-1041.6],[-453,-1046.3],[-403.6,-913.6],[-405.1,-919.4],[-408.3,-930.9],[-410,-936.9],[-411.8,-942.7],[-413.6,-948.4],[-499.5,-1170],[-494.5,-1168.5],[-487,-1174]]
 export const BOXES:[number,number,number][]=[[-405.4,-917.2,345],[-407.5,-924.9,345],[-409.6,-932.8,344],[-412,-940.5,343],[-414.4,-948.2,343]]
 export const DRUMS:[number,number,number][]=[[-379.6,-816.7,3.3],[-392.6,-856.6,3.3],[-439.7,-1021.8,3.6],[-489.5,-1193,9],[-491.5,-1214.5,7],[-491,-1206,6]]
 
-// Kiosks: footprint rectangles of the EUBUCCO outlines inside the pedestrian area. [x, z, azimuth, width, depth, height]
+// Kiosks stand on the EUBUCCO outlines 749928c791e44890-0 and f712dc43bff7409f-0 (replaced by the place). [x, z, azimuth, width, depth, height]
 const KIOSKS:[number,number,number,number,number,number,string][]=[
-  [-444,-1036.5,345,6.5,5,3.5,'#d8d4cc'],
-  [-545.2,-1347.5,325,5.5,5.5,3.2,'#d9c98f']
+  [-443.8,-1033.7,261.4,5.83,5.71,3.4,'#d8d4cc'],
+  [-542.6,-1347.4,244.5,6.19,5.13,3.4,'#d9c98f']
 ]
 
 const turn=(h:number)=>Math.PI-h*Math.PI/180
@@ -85,12 +85,11 @@ const p=new THREE.Vector3(), q=new THREE.Quaternion(), s=new THREE.Vector3(), up
 const place=(x:number,y:number,z:number,angle=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(p.set(x,y,z),q.setFromAxisAngle(up,angle),s.set(sx,sy,sz))
 
 export function arredo(ground:Ground,mobile=false) {
-  const group=new THREE.Group(), rng=random(4409), obstacles:Obstacle[]=[]
+  const group=new THREE.Group(), obstacles:Obstacle[]=[], vr=random(7121)
   const lambert=(extra:THREE.MeshLambertMaterialParameters={})=>new THREE.MeshLambertMaterial({ color:0xffffff, ...extra })
   const box=new THREE.BoxGeometry(1,1,1).translate(0,.5,0)
   const cylinder=new THREE.CylinderGeometry(1,1,1,8).translate(0,.5,0)
-  const blob=new THREE.IcosahedronGeometry(1,1)
-  const solids:{ m:THREE.Matrix4, color:THREE.Color }[]=[], posts:{ m:THREE.Matrix4, color:THREE.Color }[]=[], foliage:{ m:THREE.Matrix4, color:THREE.Color }[]=[]
+  const solids:{ m:THREE.Matrix4, color:THREE.Color }[]=[], posts:{ m:THREE.Matrix4, color:THREE.Color }[]=[], plants:Plant[]=[]
 
   // Wall lamps: opal globe, 0.40 m, on a black arm that projects 0.55 m, 3.2 m above the street.
   const globes:{ m:THREE.Matrix4 }[]=[]
@@ -106,32 +105,35 @@ export function arredo(ground:Ground,mobile=false) {
   for (const [x,z,h] of BOXES) {
     const y=ground(x,z)
     solids.push({ m:place(x,y,z,Math.PI/2-h*Math.PI/180,1.2,.6,.6), color:hex('#e3dccb') })
-    foliage.push({ m:place(x,y+1.35,z,0,.42,.8,.42), color:hex('#3d6535') })
+    plants.push(plant(x,y+.5,z,kinds.cypress,14+Math.floor(vr()*5),vr,2.6))
   }
 
-  // Round stone planters with a pruned shrub; Piazza Kennedy has wide, low basins with small bushes.
+  // Round stone planters with a pruned shrub; Piazza Kennedy has wide, low basins filled with a dense mass of grey-green shrubs.
+  const grey=(p:Plant,hexColor:string)=>{ const c=new THREE.Color(hexColor).multiplyScalar(.85+vr()*.3); p[7]=c.r; p[8]=c.g; p[9]=c.b; return p }
   for (const [x,z,d] of DRUMS) {
-    const y=ground(x,z), r=d/2, rim=d>5?.5:.55
+    const y=ground(x,z), r=d/2, rim=d>5?.45:.55
     posts.push({ m:place(x,y,z,0,r,rim,r), color:hex('#cbbb92') })
     if (d>5) {
-      posts.push({ m:place(x,y+rim,z,0,r*.88,.04,r*.88), color:hex('#7b8a52') })
-      for (let i=0;i<5;i++) { const a=i*1.26+x, k=r*.45; foliage.push({ m:place(x+Math.cos(a)*k,y+rim+.35,z+Math.sin(a)*k,0,.7,.45,.7), color:hex('#5f7d3b') }) }
-    } else foliage.push({ m:place(x,y+rim+r*.62,z,0,r*.78,r*.68,r*.78), color:hex('#4f7a38') })
+      posts.push({ m:place(x,y+rim,z,0,r*.9,.03,r*.9), color:hex('#8a8a6c') })
+      const n=Math.round(d*1.6)
+      for (let i=0;i<n;i++) {
+        const a=vr()*Math.PI*2, k=Math.sqrt(vr())*r*.72
+        plants.push(grey(plant(x+Math.cos(a)*k,y+rim-.1,z+Math.sin(a)*k,kinds.shrub,7+Math.floor(vr()*7),vr,1.15),'#6f7c62'))
+      }
+    } else {
+      plants.push(plant(x,y+rim-.05,z,kinds.shrub,20+Math.floor(vr()*4),vr,.82))
+      plants.push(plant(x+r*.35,y+rim-.05,z-r*.2,kinds.shrub,13,vr,.8))
+    }
   }
 
-  // Young street trees on stakes, purple-leaved.
+  // Young street trees on stakes, purple-leaved: the game's own broadleaf, tinted dark purple-red.
   for (const [x,z] of YOUNG) {
     const y=ground(x,z)
-    posts.push({ m:place(x,y,z,0,.07,4.4,.07), color:hex('#4a3c30') })
-    foliage.push({ m:place(x,y+3.7,z,0,.95+rng()*.2,1.5,.95+rng()*.2), color:hex('#5c4650') })
-    foliage.push({ m:place(x+.25,y+4.8,z-.15,0,.6,.7,.6), color:hex('#664e56') })
-  }
-  // Plane trees of Piazza XI Settembre.
-  for (const [x,z] of PLANES) {
-    const y=ground(x,z), r=2.9+rng()*.9
-    posts.push({ m:place(x,y,z,0,.26,7,.26), color:hex('#6b5f50') })
-    foliage.push({ m:place(x,y+9+r*.3,z,0,r,r*.8,r), color:hex(rng()<.5?'#5a7e34':'#4f7430') })
-    if (!mobile) foliage.push({ m:place(x+rng()*2-1,y+11.4,z+rng()*2-1,0,r*.6,r*.5,r*.6), color:hex('#678a3a') })
+    const tree=plant(x,y-.1,z,kinds.broadleaf,44+Math.floor(vr()*8),vr,.62)
+    const c=new THREE.Color('#5a3b47').multiplyScalar(.85+vr()*.3)
+    tree[7]=c.r; tree[8]=c.g; tree[9]=c.b
+    plants.push(tree)
+    posts.push({ m:place(x+.12,y,z,0,.03,2.6,.03), color:hex('#4a3c30') })
   }
 
   // Café umbrellas, ivory squares of 4 m on a black pole.
@@ -153,7 +155,7 @@ export function arredo(ground:Ground,mobile=false) {
 
   group.add(instances('Arredo, volumi',box,lambert(),solids))
   group.add(instances('Arredo, pali e tronchi',cylinder,lambert(),posts))
-  group.add(instances('Arredo, verde',blob,lambert(),foliage))
+  addPlants(plants)
   group.add(instances('Lampade a globo',new THREE.SphereGeometry(1,6,4),lambert({ color:0xf5f0e2, emissive:0x4a4638 }),globes))
   group.add(instances('Ombrelloni',new THREE.ConeGeometry(1,1,4,1).translate(0,.5,0),lambert({ side:THREE.DoubleSide }),canopies))
 

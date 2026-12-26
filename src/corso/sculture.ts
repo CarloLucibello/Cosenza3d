@@ -15,7 +15,7 @@ export const WORKS:Work[]=[
   { id:'sosno-colonna-1', x:-351.3, z:-721.7, heading:160, height:2.51, width:1.075, depth:0.048, color:'#f1efe9', plinth:{ kind:'slab', size:[1.4,0.2,0.5], color:'#8a5a46' } },
   { id:'sosno-colonna-2', x:-353.4, z:-730.5, heading:160, height:2.51, width:1.075, depth:0.048, color:'#f1efe9', plinth:{ kind:'slab', size:[1.4,0.2,0.5], color:'#8a5a46' } },
   { id:'sosno-colonna-3', x:-355.4, z:-739.3, heading:160, height:2.51, width:1.075, depth:0.048, color:'#f1efe9', plinth:{ kind:'slab', size:[1.4,0.2,0.5], color:'#8a5a46' } },
-  { id:'dali-san-giorgio', x:-374.1, z:-798, heading:270, height:1.41, width:1.35, depth:0.84, color:'#6a4a34', plinth:{ kind:'glass-box', size:[2.3,1.05,1.7], color:'#cfe0d6' } },
+  { id:'dali-san-giorgio', x:-374.1, z:-798, heading:180, height:1.41, width:1.35, depth:0.84, color:'#6a4a34', plinth:{ kind:'glass-box', size:[2.3,1.05,1.7], color:'#cfe0d6' } },
   { id:'dechirico-archeologi', x:-415, z:-897, heading:170, height:1.7, width:1.2, depth:1.2, color:'#4a3d33', plinth:{ kind:'glass-box', size:[1.7,0.85,1.4], color:'#cfe0d6' } },
   { id:'rotella-rinascita', x:-411, z:-922, heading:250, height:2.1, width:1.09, depth:1.2, color:'#5a4a38', plinth:{ kind:'block', size:[1.6,1.1,0.9], color:'#d8d3c6' } },
   { id:'dechirico-metafisico', x:-428.7, z:-925.4, heading:160, height:3.2, width:0.86, depth:1.04, color:'#4a3f34', plinth:{ kind:'block', size:[1.1,0.7,1.2], color:'#c9c5ba' } },
