@@ -10,6 +10,8 @@ Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul 
 
 Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per scegliere la zona, la modalità e il punto di partenza.
 
+In volo il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
+
 ### Passeggiata nel centro storico
 
 Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare liberamente, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
