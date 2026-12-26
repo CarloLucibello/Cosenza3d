@@ -194,8 +194,8 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
       const sides=outline(ring,hole,b.party??[])
       sides.forEach(({a,b:c,normal,shared},i)=>{
         const length=Math.hypot(c[0]-a[0],c[1]-a[1])
-        const inner=shared && b.flat && b.y!==undefined // parts of one large roof
-        if (length<.02 || inner) return
+        const joined=shared && b.flat && b.y!==undefined // parts of one large roof
+        if (length<.02 || joined) return
         const facing:Vec=[normal[0],0,normal[1]]
         const spot=(t:number):Point=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]
         const point=(t:number,y:number,out=0):Vec=>{
