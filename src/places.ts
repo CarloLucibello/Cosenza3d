@@ -6,7 +6,7 @@ export interface Place {
   name: string
   // EUBUCCO ids. An id also covers its parts, which are named id:1, id:2 and so on.
   replace: string[]
-  build: (ground: Ground) => { object: Object3D, obstacles: Obstacle[] }
+  build: (ground: Ground, buildings: Building[]) => { object: Object3D, obstacles: Obstacle[] }
 }
 
 export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
@@ -21,7 +21,7 @@ export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
       console.warn('Sostituzione non applicata', file, invalid)
       continue
     }
-    const model = place.build(ground)
+    const model = place.build(ground,buildings)
     if (!model.object || !model.obstacles.length || model.obstacles.some(b =>
       !Number.isFinite(b.top) || b.ring.length < 3 || !b.ring.flat().every(Number.isFinite))) {
       console.warn('Modello incompleto', file)

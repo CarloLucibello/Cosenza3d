@@ -1,24 +1,34 @@
 import * as THREE from 'three'
 import { type Ground, type WaterPoint, clamp, weir } from './geo.ts'
+import { contains, oldTownTile, type Area } from './areas.ts'
 
-export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Texture, farMap: THREE.Texture, soil?:THREE.Texture) {
+export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Texture, farMap: THREE.Texture, soil?:THREE.Texture, tile:Area=oldTownTile) {
+  function axis(close:boolean,c:number,span:number) {
+    const values:number[]=[]
+    if (close) {
+      for (let x=c-span/2;x<=c+span/2;x+=5) values.push(x)
+    } else {
+      const reach=Math.ceil(Math.max(1500,span/2+120)/60)*60
+      for (let x=-6000;x<=6000;x+=x<c-reach || x>=c+reach?60:30) values.push(x)
+    }
+    return values
+  }
   for (const close of [false,true]) {
-    const radius=close?750:6000, map=close?nearMap:farMap
-    const axis:number[]=[]
-    for (let x=-radius;x<=radius;x+=close?5:x< -1500 || x>=1500?60:30) axis.push(x)
-    const n=axis.length, points=new Float32Array(n*n*3), uv=new Float32Array(n*n*2)
+    const map=close?nearMap:farMap
+    const xs=axis(close,tile.x,tile.width), zs=axis(close,tile.z,tile.depth)
+    const n=xs.length, count=n*zs.length, points=new Float32Array(count*3), uv=new Float32Array(count*2)
     const grid=new THREE.BufferGeometry()
     const sectors=new Map<number,number[]>()
-    for (let row=0;row<n;row++) for (let col=0;col<n;col++) {
-      const i=row*n+col, x=axis[col], z=axis[row]
+    for (let row=0;row<zs.length;row++) for (let col=0;col<n;col++) {
+      const i=row*n+col, x=xs[col], z=zs[row]
       points[3*i]=x
       points[3*i+1]=ground(x,z)
       points[3*i+2]=z
-      uv[2*i]=.5+x/(2*radius)
-      uv[2*i+1]=.5-z/(2*radius)
-      if (row===n-1 || col===n-1) continue
-      if (!close && Math.max(Math.abs(x+15),Math.abs(z+15))<750) continue
-      const key=Math.floor(row/50)*10+Math.floor(col/50)
+      uv[2*i]=.5+(close?(x-tile.x)/tile.width:x/12000)
+      uv[2*i+1]=.5-(close?(z-tile.z)/tile.depth:z/12000)
+      if (row===zs.length-1 || col===n-1) continue
+      if (!close && contains(tile,x+15,z+15)) continue
+      const key=Math.floor(row/50)*n+Math.floor(col/50)
       if (!sectors.has(key)) sectors.set(key,[])
       sectors.get(key)!.push(i,i+n,i+1,i+1,i+n,i+n+1)
     }

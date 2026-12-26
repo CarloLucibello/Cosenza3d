@@ -1,17 +1,20 @@
 import * as THREE from 'three'
 import { rad } from './geo.ts'
+import { center } from './areas.ts'
 
 const altitude=47.86*rad, bearing=246*rad
 const direction=new THREE.Vector3(Math.sin(bearing)*Math.cos(altitude),Math.sin(altitude),-Math.cos(bearing)*Math.cos(altitude))
 
-export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture) {
+export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture,area=center) {
   const sun=new THREE.DirectionalLight(0xffebce,3.98)
-  sun.target.position.set(0,276,0)
-  sun.position.copy(sun.target.position).addScaledVector(direction,1100)
+  const radius=Math.max(685,area.width/2+150), distance=Math.max(1100,radius*1.35)
+  sun.target.position.set(area.x,276,area.z)
+  sun.position.copy(sun.target.position).addScaledVector(direction,distance)
   sun.castShadow=true
   const size=mobile?1536:4096
   sun.shadow.mapSize.set(size,size)
-  Object.assign(sun.shadow.camera,{near:40,far:2200,left:-685,right:685,top:650,bottom:-650})
+  const height=Math.max(650,radius-35)
+  Object.assign(sun.shadow.camera,{near:40,far:distance*2,left:-radius,right:radius,top:height,bottom:-height})
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias=mobile?.38:.19
   sun.shadow.bias=-.000047
@@ -163,7 +166,7 @@ const finish=/* glsl */`
   }
 `
 
-export function photograph(renderer:THREE.WebGLRenderer,scene:THREE.Scene,camera:THREE.PerspectiveCamera,mobile:boolean,clock:{value:number}) {
+export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,mobile:boolean,clock:{value:number}) {
   const hdr=!mobile && renderer.extensions.has('EXT_color_buffer_float')
   const gl=renderer.getContext() as WebGL2RenderingContext
   const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,hdr?gl.RGBA16F:gl.SRGB8_ALPHA8,gl.SAMPLES) as Int32Array
@@ -190,7 +193,7 @@ export function photograph(renderer:THREE.WebGLRenderer,scene:THREE.Scene,camera
   quad.frustumCulled=false
   const screen=new THREE.Camera()
   renderer.info.autoReset=false
-  return ()=>{
+  return (scene:THREE.Scene)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
     pixel.set(1/pixel.x,1/pixel.y)

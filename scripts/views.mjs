@@ -19,9 +19,11 @@ try {
   for (const [name,value] of views) {
     const n=value.split(',').map(Number)
     await page.evaluate(n=>{
-      const {flight}=window.sim
-      if (n.length===1) flight.reset(n[0])
-      else flight.pose={x:n[0],y:n[1],z:n[2],heading:n[3],pitch:n[4]}
+      const {flight,visit}=window.sim
+      const start=n.length===1?n[0]:{x:n[0],y:n[1],z:n[2],heading:n[3],pitch:n[4]}
+      if (visit) return visit(start)
+      if (typeof start==='number') flight.reset(start)
+      else flight.pose=start
     },n)
     await page.waitForTimeout(150)
     await page.screenshot({path:join(out,name+'.jpg'),quality:90})

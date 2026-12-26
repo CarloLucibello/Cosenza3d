@@ -257,7 +257,9 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
   const point=(s:number,t:number):Point=>[a[0]+s*dx-t*dz,a[1]+s*dz+t*dx]
   let deck=Math.max(ground(...a),ground(...b))+.35
   for(let s=1;s<length;s+=1.8) for(const t of [-1,0,1]) deck=Math.max(deck,ground(...point(s,t*w*.5))+.28)
-  const spans=Math.max(1,Math.round(length/29)), segment=length/spans
+  const motorway=kind==='motorway'
+  if (motorway) deck=Math.max(deck,ground(...point(length/2,0))+7)
+  const spans=motorway?1:Math.max(1,Math.round(length/29)), segment=length/spans
   const pos=(s:number,t:number,h:number):Vec=>{const [x,z]=point(s,t);return [x,deck+h,z]}
   function beamLegacy(a:Vec,b:Vec,width:number,depth:number,tint:number) {
     const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),u=end.clone().sub(start),len=u.length()
@@ -278,7 +280,7 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
     const bottom=Math.min(ground(...point(s,0)),ground(...point(s,-w*.5)),ground(...point(s,w*.5)))-deck-3
     pillar(s,0,bottom,-.9,w*.87,2,block)
     pillar(s,0,-1.7,-.85,w+1,3.3,stone)
-    if(i===spans||railway||segment<13)continue
+    if(i===spans||railway||motorway||segment<13)continue
     for(const side of [-1,1]) {
       for(let j=0;j<12;j++) {
         const arc=(k:number)=>pos(s+segment*k/12,side*w*.385,-1.15-3*(2*k/12-1)**2)
@@ -296,7 +298,7 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
       strip(0,length,side*w/2,-.55,.25,.49,stone)
       for(const h of [.65,1.21])strip(0,length,t,h,.10,.10,steel)
       for(let s=0;s<length;s+=2.2)pillar(s,t,.2,1.26,.105,.115,steel)
-      if(w>7)for(let s=6;s<length-3;s+=20) {
+      if(w>7 && !motorway)for(let s=6;s<length-3;s+=20) {
         pillar(s,t,.18,4.8,.135,.145,steel)
         pillar(s,t,.19,1.14,.28,.28,steel)
         beamLegacy(pos(s,t,4.74),pos(s,t-side*.8,5.15),.13,.14,steel)

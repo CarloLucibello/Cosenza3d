@@ -22,9 +22,9 @@ Per un confronto visivo, apri il gioco con `?tour&hud=0` per seguire il percorso
 ## Scena, coordinate e collisioni
 
 - `src/main.ts` assembla la scena e carica i dati tramite `import.meta.env.BASE_URL`. `src/flight.ts` gestisce pilotaggio e traiettoria guidata. I comandi, l'interfaccia e la mappa sono in `src/input.ts`, `src/hud.ts` e `src/map.ts`.
-- Il terreno vicino e gli edifici centrali sono raggruppati in settori da 250 m. Il gioco carica l'intero riquadro esplorabile all'avvio.
-- Le coordinate locali sono in metri a partire da WGS 84 / UTM 33N (EPSG:32633). Usa `x = E - 608550`, `z = 4349660 - N` e Y per la quota assoluta. Est è +X, sud +Z. L'area di volo va da −500 a +500 m su X e Z. Usa il terreno campionato da `landscape` in `src/geo.ts` per posizionare i modelli.
-- Per ogni nuovo luogo, esporta un oggetto `Place` come export di default da `src/places/<nome>.place.ts`. Vite carica questi file tramite `src/places.ts`. In `replace` usa gli ID EUBUCCO delle sagome che il modello sostituisce in `public/data/buildings.json`. L'ID senza suffisso vale per tutte le sue parti (`:1`, `:2`…). Per geometrie e materiali comuni usa `src/places/kit.ts`. La sostituzione vale per i modelli generici e per le loro collisioni.
+- Il terreno vicino e gli edifici centrali sono raggruppati in settori da 250 m. Il centro storico è caricato all’avvio, la zona ovest alla prima apertura dalla mappa o con `?luogo=citta-2000`.
+- Le coordinate locali sono in metri a partire da WGS 84 / UTM 33N (EPSG:32633). Usa `x = E - 608550`, `z = 4349660 - N` e Y per la quota assoluta. Est è +X, sud +Z. I limiti sono in `src/areas.ts`. Il centro va da −500 a +500 m su X e Z. A ovest X va da −3120 a −840 e Z da −2760 a −1620. Usa il terreno campionato da `landscape` o `westGround` in `src/geo.ts` per posizionare i modelli.
+- Per ogni nuovo luogo, esporta un oggetto `Place` come export di default da `src/places/<nome>.place.ts`. Vite carica questi file tramite `src/places.ts`. In `replace` usa gli ID EUBUCCO delle sagome che il modello sostituisce in `public/data/buildings.json`. Per la zona ovest usa `src/places/ovest/<nome>.place.ts`, caricato da `src/west.ts`, e le sagome di `public/data/ovest.json`. L'ID senza suffisso vale per tutte le sue parti (`:1`, `:2`…). Per geometrie e materiali comuni usa `src/places/kit.ts`. La sostituzione vale per i modelli generici e per le loro collisioni.
 - Mantieni geometrie visibili e collisioni allineate. Un `Obstacle` usa un contorno `ring` ed eventuali `holes` sul piano XZ. `top` è la quota assoluta superiore del volume, incluso il tetto. Verifica ingombri, quote e cortili sulle viste di gioco. [Monumenti](docs/monumenti.md) · [Ponti](docs/ponti.md) · [Confronti fotografici](docs/places/confronti.md)
 
 ## Dati geografici
@@ -36,6 +36,8 @@ uv run --script scripts/terrain.py
 uv run --script scripts/buildings.py
 uv run --script scripts/streets.py
 ```
+
+Per rigenerare solo la zona ovest con le stesse sorgenti usa `uv run --script scripts/ovest.py`. [Rilievo e foto della zona ovest](docs/places/via-stadi.md)
 
 Gli script aggiornano i file in `public/data/`. Le interrogazioni OpenStreetMap possono restituire dati diversi dall'estratto incluso. Conserva le correzioni EUBUCCO in `scripts/building_overrides.json` e i download temporanei in `.cache/`. Documenta fonti, licenze e modifiche ai dati. [Attribuzioni](public/data/README.txt)
 

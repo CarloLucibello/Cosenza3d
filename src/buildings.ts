@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { frenchWindow, surface, weather } from './materials.ts'
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
+import { center, west } from './areas.ts'
 
 export type Building = {
   id: string
@@ -124,12 +125,12 @@ function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:numbe
   }
 }
 
-export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false) {
+export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center) {
   const zones=new Map<number,Record<'walls'|'roofs'|'eaves'|'details',Batch>>()
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || b.h<2) continue
     const rand=seeded(b.id), tint=b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
-    const key=Math.floor(x0/250)+10*Math.floor(z0/250)
+    const key=Math.floor(x0/250)+32*Math.floor(z0/250)
     if (!zones.has(key)) zones.set(key,{walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch()})
     const {walls,roofs,eaves,details}=zones.get(key)!
     const {bottom,eave,kind,planes}=shapeOf(b,ground), holes=b.holes??[]
@@ -146,7 +147,8 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     const parts=roofTriangles(b.ring,holes,planes)
     for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
-      tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
+      if (area===west && kind==='flat') tri(details,points,cover,up)
+      else tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
       // Exactly one of the planes sharing a ridge contributes its cap.
       for (let k=0;k<planes.indexOf(plane);k++) {
         const seam=(p:Point)=>Math.abs(planeHeight(planes[k],p)-planeHeight(plane,p))<.0001
@@ -211,6 +213,26 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
             tri(walls,loop.map(j=>point(...corners[j])),wall,facing,loop.map(j=>uv(...corners[j])))
             // Damp and dirt towards the street.
             for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<low-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.76
+          }
+          if (area===west && length>=6 && !hole && b.h>=8) {
+            const count=Math.floor((low-parapet-base)/storey)
+            const glassFront=length>12 && rand()<.74
+            const rail=rand()<.42?iron:edge
+            for (let f=1;f<count;f++) {
+              const y=low-parapet-storey*f+.22
+              if (!glassFront || y<base+3.6) continue
+              for (let j=0;j<bays;j+=4) {
+                const l=(j+.06)/bays, r=(Math.min(bays,j+3)-.06)/bays
+                if (r-l<.07) continue
+                quad(details,point(l,y),point(r,y),point(r,y,1.08),point(l,y,1.08),slabColor,up)
+                quad(details,point(l,y-.18,1.08),point(r,y-.18,1.08),point(r,y,1.08),point(l,y,1.08),trim[0],facing)
+                quad(details,point(l,y,1.06),point(r,y,1.06),point(r,y+.84,1.06),point(l,y+.84,1.06),rail,facing)
+                if (accents()<.16) {
+                  const tint=canvas[Math.floor(accents()*canvas.length)]
+                  quad(details,point(l,y+2.67),point(r,y+2.67),point(r,y+2.13,1.2),point(l,y+2.13,1.2),tint,up)
+                }
+              }
+            }
           }
           if (detailed && !hole) {
             const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
@@ -279,7 +301,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
 
   const material=(map:THREE.Texture|null,kind:'tiles'|'plaster')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
-  const facade=material(surface('plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,'plaster')
+  const facade=material(surface(area===west?'modern':'plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,'plaster')
   for (const {walls,roofs,eaves,details} of zones.values()) {
     const covered=roofs.positions.length/3
     for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)

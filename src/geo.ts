@@ -1,3 +1,5 @@
+import { westTile } from './areas.ts'
+
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
 export type Obstacle = { ring: Point[], top: number, holes?: Point[][] }
@@ -17,16 +19,30 @@ export function random(seed: number) {
   }
 }
 
-export function sampleGrid(data: Float32Array, size: number, step: number): Ground {
+export function sampleGrid(data: Float32Array, size: number, step: number, rows=size): Ground {
   return (x,z) => {
     const u = clamp(x / step + (size-1)/2, 0, size-1)
-    const v = clamp(z / step + (size-1)/2, 0, size-1)
-    const column = Math.min(Math.floor(u),size-2), row = Math.min(Math.floor(v),size-2)
+    const v = clamp(z / step + (rows-1)/2, 0, rows-1)
+    const column = Math.min(Math.floor(u),size-2), row = Math.min(Math.floor(v),rows-2)
     const i = row * size + column, tx = u-column, tz = v-row
     // Same diagonal as the triangles of the terrain.
     if (tx + tz <= 1) return data[i] * (1-tx-tz) + data[i+1]*tx + data[i+size]*tz
     return data[i+size+1]*(tx+tz-1) + data[i+1]*(1-tz) + data[i+size]*(1-tx)
   }
+}
+
+export function westGround(near:Int16Array, valley:Ground):Ground {
+  const {x:cx,z:cz,width,depth}=westTile
+  const cols=width/5+1, rows=depth/5+1
+  if (near.length!==cols*rows) throw new Error('Dati altimetrici incompleti a ovest')
+  const heights=Float32Array.from(near,h=>h/10)
+  for (let i=0;i<heights.length;i++) {
+    const x=(i%cols)*5-width/2, z=Math.floor(i/cols)*5-depth/2
+    const margin=Math.min(width/2-Math.abs(x),depth/2-Math.abs(z))
+    if (margin<60) heights[i]=mix(valley(x+cx,z+cz),heights[i],smooth(margin/60))
+  }
+  const local=sampleGrid(heights,cols,5,rows)
+  return (x,z)=>Math.abs(x-cx)<=width/2 && Math.abs(z-cz)<=depth/2 ? local(x-cx,z-cz) : valley(x,z)
 }
 
 export type WaterPoint = { x:number, z:number, y:number, half:number, along:number }

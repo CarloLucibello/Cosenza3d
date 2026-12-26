@@ -1,6 +1,8 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Point } from './geo.ts'
+import { frame } from './places/kit.ts'
+import { center, contains, west } from './areas.ts'
 
 type Spot={ matrix:THREE.Matrix4, paint?:number }
 
@@ -55,9 +57,32 @@ function vehicles(scene:THREE.Scene,cars:Spot[]) {
 
 const paint=[0xd3cfc5,0xf5f3ea,0x818991,0x2c3033,0x344c61,0xaf352b,0x8e948f,0x41454b,0xe5e7e6]
 
-export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground) {
+export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center) {
   const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
+  if (area===west) {
+    for (const [x,z,azimuth,n,spacing,lift] of [
+      [-1360,-2267,106,22,2.77,.17],
+      [-1369,-2272,88,3,2.75,0],
+      [-2244,-2191,69,14,2.9,0],
+      [-2475,-2060,69,12,2.9,0],
+      [-2436,-2046,69,11,2.9,0],
+    ]) {
+      const row=frame(x,z,azimuth)
+      for (let i=0;i<n;i++) {
+        const u=i*spacing, p=row.p2(u,0)
+        if (rng()<.22 || occupied.some(q=>dist(q,p)<2.6) ||
+          [-2,0,2].some(v=>obstacle(...row.p2(u,v))!==-Infinity)) continue
+        const matrix=row.matrix(u,ground(...p)+lift,0)
+        const slope=(ground(...row.p2(u,2))-ground(...row.p2(u,-2)))/4
+        matrix.multiply(new THREE.Matrix4().makeRotationZ(Math.atan(slope)))
+        if (rng()<.4) matrix.multiply(new THREE.Matrix4().makeRotationY(Math.PI))
+        cars.push({matrix,paint:paint[Math.floor(rng()*paint.length)]})
+        occupied.push(p)
+      }
+    }
+  }
   for (const [path,width] of network.roads) {
+    if (area===west && width===11) continue
     if (width<7.5 && width!==5.1) continue
     const wide=width>=7.5
     let lamp=wide?9+11*rng():Infinity, car=6+rng()*(wide?12:32)
@@ -67,7 +92,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
       if (!length) continue
       const dx=(b[0]-a[0])/length, dz=(b[1]-a[1])/length
       const point=(t:number,d:number):Point=>[a[0]+t*dx-d*dz,a[1]+t*dz+d*dx]
-      const clear=([x,z]:Point,gap:number)=>Math.max(Math.abs(x),Math.abs(z))<510 &&
+      const clear=([x,z]:Point,gap:number)=>contains(area,x,z,10) &&
+        (area!==west || (Math.hypot(x+1381,z+2259)>32 && Math.hypot(x+1810,z+2340)>22 && Math.hypot(x+2285,z+2155)>23)) &&
         obstacle(x,z)===-Infinity && occupied.every(q=>dist(q,[x,z])>gap)
       for (;lamp<length;lamp+=35) {
         const p=point(lamp,verge*(width/2+.34))

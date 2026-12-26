@@ -1,9 +1,9 @@
 import * as THREE from 'three'
-import { type Network, type Point, rad } from './geo.ts'
-import type { Building } from './buildings.ts'
+import { rad } from './geo.ts'
+import { center, contains, west, type Area } from './areas.ts'
 import { type Flight, type Pose, duration } from './flight.ts'
 import { controls } from './input.ts'
-import { chart, locationName, stops, visits } from './map.ts'
+import { type chart, locationName, stops, visits, westVisits } from './map.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
@@ -39,35 +39,35 @@ const touchHelp = '<p>Muovi la leva sinistra per volare. Con la destra sali, sce
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera. Rilascia i comandi per restare in volo stazionario.</p>' +
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
-  <p>Prima area esplorabile di 1 km² intorno al centro storico di Cosenza. Quote in metri sopra il suolo, edifici e monumenti ricostruiti con altezze stimate.</p>
+  <p>Due aree di volo a Cosenza. Il centro storico copre 1 km², Città 2000 e via degli Stadi circa 2,6 km². Quote in metri sopra il suolo, altezze degli edifici stimate.</p>
   <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
-  <p>Rilievo riproiettato, ricampionato e adattato agli alvei. Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
+  <p>Rilievo riproiettato, ricampionato e adattato agli alvei, agli impianti sportivi e alla rotatoria. Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="./data/README.txt">Fonti e dati scaricabili</a> · Three.js · Manrope · IBM Plex Mono</p>`
 type Page='pause'|'help'|'map'|'info'|'results'
 
-export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:Building[],context:[Point[],number][]) {
+export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>ReturnType<typeof chart>,
+  prepareWest:()=>Promise<void>,go:(start:number|Pose)=>void) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
-  const drawMap=chart(network,buildings,context)
   const view=el<HTMLCanvasElement>('map')
   let labels=true, guided=false, lastUpdate=-Infinity, lastMap=-Infinity
   let samples:number[]|null=null
-  const marks=stops.map((stop,i)=>{
+  const marks=[...stops,...westVisits].map((stop,i)=>{
     const button=document.createElement('button')
     button.className=i===0?'mark river':'mark'
     button.innerHTML='<span>'+stop.name+'<em></em></span>'
     button.title='Vai a '+stop.name
-    button.onclick=()=>jump(stop.t)
+    button.onclick=()=>jump('t' in stop?stop.t:stop.pose)
     el('marks').append(button)
-    const target=new THREE.Vector3(stop.x,flight.floor(stop.x,stop.z)+stop.lift,stop.z)
-    return {button, distance:button.querySelector('em')!, target, width:[152,110,239][i],river:i===0}
+    const target=new THREE.Vector3(stop.x,0,stop.z)
+    return {button, distance:button.querySelector('em')!, target,lift:stop.lift,width:[152,110,239,135,162,251,153][i],river:i===0}
   })
 
   function jump(t:number|Pose=0) {
     input.clear()
     samples=null
-    flight.reset(t)
+    go(t)
     if (dialog.open) dialog.close()
     lastMap=lastUpdate=-Infinity
   }
@@ -103,12 +103,13 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
     const body=el('content')
     dialog.classList.toggle('atlas',page==='map')
     body.replaceChildren()
+    let actions=body
     const action=(icon:string,label:string,cb:()=>void,meta='')=>{
       const b=document.createElement('button')
       b.className='link'
       b.innerHTML=svg(icon)+label+'<small>'+meta+'</small>'
       b.onclick=cb
-      body.appendChild(b)
+      actions.appendChild(b)
     }
     if (page==='pause') {
       action('home','Torna alla partenza',()=>jump(),'R')
@@ -130,11 +131,41 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
         '<p>'+sorted.length+' fotogrammi in '+duration+' secondi di volo. Il 95% ha richiesto al massimo '+number(percentile(.95))+' ms.</p>'
       action('speed','Ripeti la prova',measure,duration+' s')
     } else if (page==='map') {
-      body.innerHTML='<canvas id="atlas" width="880" height="880"></canvas>'
-      drawMap(el('atlas'),flight.pose,true)
-      for (const {t,name} of stops) action('goto',name,()=>jump(t),'↗')
-      for (const {pose,name} of visits) action('goto',name,()=>jump(pose),'↗')
-      action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
+      body.innerHTML='<div id="areas"><button>Centro storico</button><button>Città 2000 e via degli Stadi</button></div>'+
+        '<canvas id="atlas" width="880" height="880"></canvas><div id="locations" aria-live="polite"></div>'
+      const buttons=body.querySelectorAll<HTMLButtonElement>('#areas button')
+      const atlas=el<HTMLCanvasElement>('atlas'), list=el('locations')
+      actions=list
+      let request=0
+      async function display(area:Area) {
+        const version=++request
+        const current=()=>list.isConnected && version===request && dialog.open
+        const outer=area===west
+        buttons[0].setAttribute('aria-pressed',String(!outer))
+        buttons[1].setAttribute('aria-pressed',String(outer))
+        list.replaceChildren()
+        list.scrollTop=0
+        atlas.height=outer?468:880
+        if (outer) {
+          list.textContent='Caricamento della zona…'
+          try { await prepareWest() }
+          catch {
+            if (!current()) return
+            list.textContent='Zona non disponibile. '
+            action('map','Riprova',()=>display(area))
+            return
+          }
+          if (!current()) return
+          list.replaceChildren()
+        }
+        mapFor(area)(atlas,flight.pose,true)
+        if (!outer) for (const {t,name} of stops) action('goto',name,()=>jump(t),'↗')
+        for (const {pose,name} of outer?westVisits:visits) action('goto',name,()=>jump(pose),'↗')
+        if (!outer) action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
+      }
+      buttons[0].onclick=()=>display(center)
+      buttons[1].onclick=()=>display(west)
+      void display(flight.area)
     } else {
       body.innerHTML=page==='help'?(matchMedia('(pointer:coarse)').matches?touchHelp:help):credits
       body.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})
@@ -152,7 +183,7 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
   el('home').onclick=()=>jump()
   el('close').onclick=el('resume').onclick=()=>dialog.close()
   dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-  dialog.onclose=()=>{input.clear();(document.activeElement as HTMLElement)?.blur()}
+  dialog.onclose=()=>(document.activeElement as HTMLElement)?.blur()
   document.addEventListener('pointerup',e=>{
     if ((e.target as Element).closest('button')) (document.activeElement as HTMLElement)?.blur()
   })
@@ -191,7 +222,9 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
     const p=flight.pose
     if (labels) {
       const shown:[number,number,number][]=[]
-      for (const {button,target,distance,width,river} of marks) {
+      for (const {button,target,lift,distance,width,river} of marks) {
+        if (!contains(flight.area,target.x,target.z)) { button.hidden=true; continue }
+        target.y=flight.floor(target.x,target.z)+lift
         pin.copy(target).project(camera)
         const x=(pin.x+1)*innerWidth/2, y=(1-pin.y)*innerHeight/2
         const d=camera.position.distanceTo(target), w=width*(innerWidth<740?.44:.51)
@@ -221,7 +254,7 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
     if (now-lastMap<95) return
     lastMap=now
     text('location',locationName(p))
-    drawMap(view,p)
+    mapFor(flight.area)(view,p)
   }
   return { update, input, paused:()=>dialog.open }
 }
