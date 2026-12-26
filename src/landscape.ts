@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { type Ground, type WaterPoint, clamp, weir } from './geo.ts'
+import { type Channel, type Ground, bedAt } from './geo.ts'
 import { contains, type Area } from './areas.ts'
 
 function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Sheet[]=[]) {
@@ -122,10 +122,10 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
   }
 }
 
-export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
-  const pos:number[]=[], uv:number[]=[], flow:number[]=[], depth:number[]=[], index:number[]=[]
-  const bed=(c:number,half:number)=>.07-clamp((Math.abs(c)-half)*.52-.52,-2.4,4.2)
-  for (const channel of channels) {
+export function waterways(scene: THREE.Scene, channels: Channel[]) {
+  const pos:number[]=[], uv:number[]=[], flow:number[]=[], depth:number[]=[], lane:number[]=[], index:number[]=[]
+  const bed=(c:number,half:number)=>.07-bedAt(Math.abs(c)-half)
+  channels.forEach((channel,k) => {
     const fork=channels.filter(path=>path!==channel).flat().filter(p=>Math.abs(p.along)<42)
     channel.forEach(({x,z,y,half,along},i) => {
       const a=channel[Math.max(0,i-1)], b=channel[Math.min(i+1,channel.length-1)]
@@ -141,17 +141,22 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
         uv.push(c,along)
         flow.push(tx,tz)
         depth.push(d)
+        lane.push(k)
       }
       if (!i) return
       const n=offsets.length
       for (let j=0;j<n-1;j++) index.push(off-n+j,off-n+j+1,off+j,off-n+j+1,off+j+1,off+j)
     })
-  }
+  })
+  // Crests of the weirs as (river, metres upstream of the confluence); the shader draws the fall below each.
+  const lips=channels.flatMap((channel,k)=>channel.weirs.map(d=>new THREE.Vector2(k,d))).slice(0,32)
+  while (lips.length<32) lips.push(new THREE.Vector2(-1,0))
   const geo=new THREE.BufferGeometry()
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   geo.setAttribute('flow',new THREE.Float32BufferAttribute(flow,2))
   geo.setAttribute('depth',new THREE.Float32BufferAttribute(depth,1))
+  geo.setAttribute('lane',new THREE.Float32BufferAttribute(lane,1))
   geo.setIndex(index)
   // The destination alpha records how much of the bank is still visible through the water.
   const material = new THREE.MeshPhongMaterial({
@@ -163,15 +168,15 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
   const tone=(hex:string)=>({value:new THREE.Color(hex)})
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,{
-      seconds:time, lip:{value:weir},
+      seconds:time, lips:{value:lips},
       deep:tone('#424637'), shallow:tone('#958264'), horizon:tone('#deebef'), zenith:tone('#779ac1'), foamColor:tone('#e4ebe5'),
     })
-    shader.vertexShader = `varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater;
-      attribute vec2 flow; attribute float depth;
-      ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vFlow = flow; vDepth = depth;')
+    shader.vertexShader = `varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater; varying float vLane;
+      attribute vec2 flow; attribute float depth; attribute float lane;
+      ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vFlow = flow; vDepth = depth; vLane = lane;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = position;')
-    shader.fragmentShader = `uniform float seconds, lip; uniform vec3 deep, shallow, horizon, zenith, foamColor;
-      varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater;
+    shader.fragmentShader = `uniform float seconds; uniform vec2 lips[32]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
+      varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater; varying float vLane;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
@@ -214,7 +219,8 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
         float wobble=n2(vec2(u*3.,s*2.2+seconds*.7));
         diffuseColor.rgb=body;
         // Foam at the weir and thin lines on the shallows.
-        float d=lip-river.y;
+        float d=-9.;
+        for (int i=0;i<32;i++) if (abs(lips[i].x-vLane)<.5) { float t=lips[i].y-river.y; if (t>-.6 && t<14.) d=t; }
         float streak=n2(vec2(u*5.5,s*.7))*.6+n2(vec2(u*13.,s*1.9))*.4;
         float drop=smoothstep(-.2,.35,d)*(1.-smoothstep(.5,1.2,d));
         float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,5.2,d+(streak-.5)*5.5+h*.6));

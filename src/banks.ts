@@ -27,7 +27,7 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
     const insideFork=busento?side===1:side===-1
     let previous:Vec[]|undefined
     for (let i=1;i<river.length-1;i++) {
-      const {x,z,half,y,along}=river[i]
+      const {x,z,half,y,along,walls}=river[i]
       if (!contains(center,x,z,60)) continue
       const a=river[Math.max(0,i-3)], b=river[Math.min(river.length-1,i+3)]
       const angle=Math.atan2(b.z-a.z,b.x-a.x)
@@ -35,19 +35,21 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
       const point=(d:number,h:number):Vec=>[x+dx*d,h,z+dz*d]
       const floor=(d:number)=>ground(x+dx*d,z+dz*d)
       const open=insideFork && along> -11 && along<40
-      const quay=!open && along> -136 && along<(busento?245:418) && floor(half+3)>y
-      if (quay) {
-        const d=half+(busento?3.5:4.2)
-        const h=Math.min(y+6.5,Math.max(y+2.4,floor(d+3.7)+.21))
+      // The wall stands where the survey finds one: its face and the height of its top.
+      const wall=open?undefined:walls?.[side<0?0:1]
+      const quay=wall!==undefined
+      if (wall) {
+        const [d,top]=wall
+        const h=Math.min(y+14,top+.21)
         const rib=[
           point(d-.45,y-.48),point(d,h-.38),point(d-.06,h-.38),
           point(d-.06,h+.27),point(d-.11,h+.27),point(d+.51,h+.27),
-          point(d+.51,h+.11),point(d+.43,h-.44),point(d+3.65,h-.44),point(d+3.65,y-.55)
+          point(d+.51,h+.11),point(d+.43,h-.44),point(d+2.6,h-.44),point(d+2.6,y-.55)
         ]
         if (previous) {
           for (let j=0;j<courses.length;j++)
             quad(previous[j],previous[j+1],rib[j+1],rib[j],courses[j])
-          const ring=[previous[0],previous[9],rib[9],rib[0]].map(([x,,z]):Point=>[x,z])
+          const ring=[previous[0],previous[5],rib[5],rib[0]].map(([x,,z]):Point=>[x,z])
           obstacles.push({ring,top:Math.max(previous[4][1],rib[4][1])})
         } else cap(rib)
         previous=rib

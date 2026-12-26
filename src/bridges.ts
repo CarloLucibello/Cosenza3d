@@ -83,7 +83,9 @@ function line(points: Point[]): Path {
   }
 }
 
-function makeDeckY(path: Path, ground: Ground, points: Point[], width=0) {
+/** Deck height along a bridge, from the LiDAR when measured and otherwise from the ground under it. */
+function makeDeckY(path: Path, ground: Ground, points: Point[], width=0, measured?: Point[]) {
+  if (measured?.length) return deckProfile(measured)
   const acrossSamples = Array.from({length:21},(_,i)=>i/20-0.5)
   const groundHeight = (s:number) => Math.max(...acrossSamples.map(t=>{
     const p=path.at(s,t*width)
@@ -93,13 +95,24 @@ function makeDeckY(path: Path, ground: Ground, points: Point[], width=0) {
   return (s: number) => Math.max(start+(end-start)*s/path.length,groundHeight(s)+0.3)
 }
 
+function deckProfile(y: Point[]) {
+  return (s: number) => {
+    if (s <= y[0][0]) return y[0][1]
+    for (let i=1;i<y.length;i++) {
+      if (s > y[i][0]) continue
+      const [s0,h0] = y[i-1], [s1,h1] = y[i]
+      return h0+(h1-h0)*(s-s0)/(s1-s0)
+    }
+    return y[y.length-1][1]
+  }
+}
+
 function position(path: Path, s: number, offset: number, y: number): Vec {
   const p = path.at(s,offset)
   return [p.x,y,p.z]
 }
 
-function deck(batch: Batch, path: Path, ground: Ground, points: Point[], width: number, color: THREE.Color, thickness=0.68) {
-  const yAt = makeDeckY(path,ground,points,width)
+function deck(batch: Batch, path: Path, yAt: (s:number)=>number, width: number, color: THREE.Color, thickness=0.68) {
   const n = Math.ceil(path.length/1)
   for (let i=0;i<n;i++) {
     const s0 = path.length*i/n, s1 = path.length*(i+1)/n
@@ -152,16 +165,16 @@ function footprint(path: Path, halfWidth: number) {
   return [...a,...b.reverse()]
 }
 
-function customCollision(path:Path, ground:Ground, points:Point[], deckWidth:number, footprintWidth:number, extra:number):Obstacle {
+function customCollision(path:Path, yAt:(s:number)=>number, footprintWidth:number, extra:number):Obstacle {
   let top=-Infinity
-  const yAt=makeDeckY(path,ground,points,deckWidth)
   const steps=Math.ceil(path.length/0.5)
   for(let i=0;i<=steps;i++) top=Math.max(top,yAt(path.length*i/steps))
   return {ring:footprint(path,footprintWidth/2+0.65),top:top+extra}
 }
 
-function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground) {
-  const path=line(points), w=Math.max(4.1,width+1.0), yAt=deck(batch,path,ground,points,w,new THREE.Color('#66584b'))
+function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground, measured?:Point[]) {
+  const path=line(points), w=Math.max(4.1,width+1.0), yAt=makeDeckY(path,ground,points,w,measured)
+  deck(batch,path,yAt,w,new THREE.Color('#66584b'))
   const paint=new THREE.Color('#b5b0a6'), rust=new THREE.Color('#7b5442'), bars=[new THREE.Color('#8d7263'),new THREE.Color('#a09283'),new THREE.Color('#774f3e')]
   const sleeper=new THREE.Color('#645142'), rail=new THREE.Color('#3f4444'), stone=new THREE.Color('#aaa69a')
   const half=w/2-0.18, top=path.length
@@ -189,18 +202,21 @@ function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground)
     roundedPier(batch,path,s,ground,topY,3.0,2.25,stone,20)
     beam(batch,position(path,s,-2.35,topY+0.03),position(path,s,2.35,topY+0.03),4.8,0.32,new THREE.Color('#969187'))
   }
-  return customCollision(path,ground,points,w,w,upper+0.4)
+  return customCollision(path,yAt,w,upper+0.4)
 }
 
-function archedBridge(batch:Batch, points:Point[], width:number, ground:Ground, spans:number) {
-  const path=line(points), yAt=deck(batch,path,ground,points,width,new THREE.Color('#9c988e'))
+function archedBridge(batch:Batch, points:Point[], width:number, ground:Ground, spans:number, measured?:Point[]) {
+  const path=line(points), yAt=makeDeckY(path,ground,points,width,measured)
+  deck(batch,path,yAt,width,new THREE.Color('#9c988e'))
   const stone=new THREE.Color('#b9b1a2'), stoneLight=new THREE.Color('#cec4b3'), stoneShade=new THREE.Color('#918a7f')
   const deckUnder=0.68, halfSide=width*0.48, spring:number[]=[]
+  // The arches spring below the crown by their rise, which grows with the span when the deck stands high above the river.
+  const rise0=Math.min(6.5,Math.max(1,path.length/spans*0.2))
   for(let i=0;i<=spans;i++) {
-    const s=path.length*i/spans
-    if(i===0||i===spans) spring.push(yAt(s)-0.78)
+    const s=path.length*i/spans, level=yAt(s)-2.15-rise0
+    if(i===0||i===spans) spring.push(Math.min(level,yAt(s)-0.78))
     else {
-      const top=roundedPier(batch,path,s,ground,yAt(s)-1.0,Math.min(3.1,path.length/spans*0.13),width*0.38+0.25,stone,18)
+      const top=roundedPier(batch,path,s,ground,level+0.82,Math.min(3.1,path.length/spans*0.13),width*0.38+0.25,stone,18)
       spring.push(top-0.82)
     }
   }
@@ -209,8 +225,7 @@ function archedBridge(batch:Batch, points:Point[], width:number, ground:Ground, 
     const s0=path.length*span/spans, s1=path.length*(span+1)/spans
     const count=Math.ceil((s1-s0)/1.9)
     const t0=spring[span], t1=spring[span+1]
-    const riseMax=Math.min(3.7,(s1-s0)*0.12)
-    let rise=riseMax
+    let rise=rise0
     for(const f of [0.2,0.35,0.5,0.65,0.8]) {
       const s=s0+(s1-s0)*f, base=t0+(t1-t0)*f, sine=Math.sin(Math.PI*f)
       rise=Math.min(rise,(yAt(s)-1.15-base)/sine)
@@ -246,29 +261,34 @@ function archedBridge(batch:Batch, points:Point[], width:number, ground:Ground, 
       beam(batch,position(path,s,t,y+0.32),position(path,s,t,y+0.72),0.3,0.55,stone)
     }
   }
-  return customCollision(path,ground,points,width,width,1.35)
+  return customCollision(path,yAt,width,1.35)
 }
 
-function bridgePlan(p:Point[],w:number,kind:string,ground:Ground) {
+function bridgePlan(p:Point[],w:number,kind:string,ground:Ground,measured?:Point[]) {
   const a=p[0], b=p[p.length-1], length=dist(a,b)
   if(length<3) return
   const dx=(b[0]-a[0])/length, dz=(b[1]-a[1])/length
   const point=(s:number,t:number):Point=>[a[0]+s*dx-t*dz,a[1]+s*dz+t*dx]
-  let deck=Math.max(ground(...a),ground(...b))+.35
-  for(let s=1;s<length;s+=1.8) for(const t of [-1,0,1]) deck=Math.max(deck,ground(...point(s,t*w*.5))+.28)
   const motorway=kind==='motorway'
-  if (motorway) deck=Math.max(deck,ground(...point(length/2,0))+7)
-  const approach=(end:Point)=>Math.min(28,Math.max(3,(deck-ground(...end))*2.3))
-  return {a,b,length,point,dx,dz,deck,motorway,approach}
+  const level=measured?.length?deckProfile(measured):undefined
+  let deck=Math.max(ground(...a),ground(...b))+.35
+  if(!level) {
+    for(let s=1;s<length;s+=1.8) for(const t of [-1,0,1]) deck=Math.max(deck,ground(...point(s,t*w*.5))+.28)
+    if (motorway) deck=Math.max(deck,ground(...point(length/2,0))+7)
+  }
+  // Height of the deck at distance s along the chord.
+  const at=level??(()=>deck)
+  const approach=(end:Point,s:number)=>Math.min(28,Math.max(3,(at(s)-ground(...end))*2.3))
+  return {a,b,length,point,dx,dz,deck,at,motorway,approach}
 }
 
-function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, id:number, ground:Ground) {
-  const plan=bridgePlan(p,w,kind,ground)
+function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, id:number, ground:Ground, measured?:Point[]) {
+  const plan=bridgePlan(p,w,kind,ground,measured)
   if(!plan) return
-  const {a,b,length,point,deck,motorway,approach:ramp}=plan
+  const {a,b,length,point,at,motorway,approach:ramp}=plan
   const railway=kind==='narrow_gauge'||kind==='rail'
   const spans=motorway?1:Math.max(1,Math.round(length/29)), segment=length/spans
-  const pos=(s:number,t:number,h:number):Vec=>{const [x,z]=point(s,t);return [x,deck+h,z]}
+  const pos=(s:number,t:number,h:number):Vec=>{const [x,z]=point(s,t);return [x,at(s)+h,z]}
   function beamLegacy(a:Vec,b:Vec,width:number,depth:number,tint:number) {
     const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),u=end.clone().sub(start),len=u.length()
     if(len<.001)return
@@ -278,14 +298,17 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
     const m=new THREE.Matrix4().makeBasis(u.multiplyScalar(len),v.multiplyScalar(depth),wv.multiplyScalar(width))
     m.setPosition(start.lerp(end,.5));shapes.push([m,tint])
   }
-  const strip=(s1:number,s2:number,t:number,h:number,width:number,depth:number,tint:number)=>beamLegacy(pos(s1,t,h),pos(s2,t,h),width,depth,tint)
+  const strip=(s1:number,s2:number,t:number,h:number,width:number,depth:number,tint:number)=>{
+    const n=Math.max(1,Math.ceil((s2-s1)/12))
+    for(let k=0;k<n;k++) beamLegacy(pos(s1+(s2-s1)*k/n,t,h),pos(s1+(s2-s1)*(k+1)/n,t,h),width,depth,tint)
+  }
   const pillar=(s:number,t:number,y1:number,y2:number,width:number,thickness:number,tint:number)=>strip(s-thickness/2,s+thickness/2,t,(y1+y2)/2,width,y2-y1,tint)
   const block=0x9c9081,stone=0xc4b49d,steel=0x504a42,rust=0x884b31
   strip(0,length,0,-.55,w,1.05,railway?steel:block)
   strip(0,length,0,0,w-.2,.09,railway?0x604e40:0x817e79)
   for(let i=0;i<=spans;i++) {
     const s=i*segment
-    const bottom=Math.min(ground(...point(s,0)),ground(...point(s,-w*.5)),ground(...point(s,w*.5)))-deck-3
+    const bottom=Math.min(ground(...point(s,0)),ground(...point(s,-w*.5)),ground(...point(s,w*.5)))-at(s)-3
     pillar(s,0,bottom,-.9,w*.87,2,block)
     pillar(s,0,-1.7,-.85,w+1,3.3,stone)
     if(i===spans||railway||motorway||segment<13)continue
@@ -318,33 +341,34 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
   if(railway) for(let s=.5;s<length;s+=.9)beamLegacy(pos(s,-.9,.09),pos(s,.9,.09),.2,.11,0x9c7d5f)
   else if(w>=7)for(let s=2;s<length-3;s+=6)strip(s,s+3,0,.056,.14,.026,0xe7d8b8)
   for(const side of [-1,1]) {
-    const s=side<0?0:length,approach=ramp(side<0?a:b)
-    const [x,z]=point(s+side*approach,0),h=ground(x,z)-deck
+    const s=side<0?0:length,approach=ramp(side<0?a:b,s)
+    const [x,z]=point(s+side*approach,0),h=ground(x,z)-at(s)
     beamLegacy(pos(s,0,-.37),pos(s+side*approach,0,h-.33),w,.76,railway?steel:0x918b82)
-    obstacles.push({ring:[point(s,-w/2),point(s,w/2),point(s+side*approach,w/2),point(s+side*approach,-w/2)],top:deck+Math.max(0,h)})
+    obstacles.push({ring:[point(s,-w/2),point(s,w/2),point(s+side*approach,w/2),point(s+side*approach,-w/2)],top:at(s)+Math.max(0,h)})
   }
-  obstacles.push({ring:[point(0,-w/2-.5),point(0,w/2+.5),point(length,w/2+.5),point(length,-w/2-.5)],top:deck+1.28})
+  const peak=Math.max(...Array.from({length:Math.ceil(length/2)+1},(_,i)=>at(Math.min(length,i*2))))
+  obstacles.push({ring:[point(0,-w/2-.5),point(0,w/2+.5),point(length,w/2+.5),point(length,-w/2-.5)],top:peak+1.28})
 }
 
 export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:Ground):Obstacle[] {
   const shapes:[THREE.Matrix4,number][]=[]
   const obstacles:Obstacle[]=[]
   const detailed=makeBatch()
-  for(const {p,w,kind,id,name} of bridges) {
+  for(const {p,w,kind,id,name,y} of bridges) {
     if(p.length<2 || name==='Ponte San Francesco da Paola')continue // modelled in src/corso/calatrava.ts
     if(id===112628063) {
       const path=line(p)
       if(path.length<3)continue
-      obstacles.push(railwayBridge(detailed,p,w,ground))
+      obstacles.push(railwayBridge(detailed,p,w,ground,y))
     } else if(id===36913600) {
       const path=line(p)
       if(path.length<3)continue
-      obstacles.push(archedBridge(detailed,p,w,ground,4))
+      obstacles.push(archedBridge(detailed,p,w,ground,4,y))
     } else if(id===120661967) {
       const path=line(p)
       if(path.length<3)continue
-      obstacles.push(archedBridge(detailed,p,w,ground,2))
-    } else legacyBridge(shapes,obstacles,p,w,kind,id,ground)
+      obstacles.push(archedBridge(detailed,p,w,ground,2,y))
+    } else legacyBridge(shapes,obstacles,p,w,kind,id,ground,y)
   }
   if(detailed.indices.length) {
     const mesh=new THREE.Mesh(geometry(detailed),weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'plaster'))
@@ -362,14 +386,14 @@ export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:
 }
 
 export function footbridges(bridges:Network['bridges'], ground:Ground):Ground {
-  const decks=bridges.flatMap(({p,w,kind,id})=>{
+  const decks=bridges.flatMap(({p,w,kind,id,y})=>{
     if(p.length<2 || kind==='narrow_gauge' || kind==='rail' || kind==='motorway') return []
-    const plan=bridgePlan(p,w,kind,ground)
+    const plan=bridgePlan(p,w,kind,ground,y)
     if(!plan) return []
-    const {a,b,dx,dz,length,deck,point,approach}=plan
+    const {a,b,dx,dz,length,at,point,approach}=plan
     const arch=id===36913600 || id===120661967
-    const profile=arch?makeDeckY(line(p),ground,p,w):()=>deck
-    const start=arch?3:approach(a)+.5, end=arch?3:approach(b)+.5
+    const profile=arch?makeDeckY(line(p),ground,p,w,y):at
+    const start=arch?3:approach(a,0)+.5, end=arch?3:approach(b,length)+.5
     const ya=profile(0), yb=profile(length)
     const ha=ground(...point(-start,0)), hb=ground(...point(length+end,0))
     return [(x:number,z:number)=>{
