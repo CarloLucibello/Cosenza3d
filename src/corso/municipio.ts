@@ -15,6 +15,11 @@ const shaft: P2[] = [[-254.2, -416.4], [-251.0, -407.4], [-247.9, -408.7], [-251
 const AZ = Math.atan2(ring[4][1] - ring[3][1], ring[4][0] - ring[3][0]) / Math.PI * 180 + 360
 const f = frame(ring[3][0], ring[3][1], AZ)
 const FRONT = 29.4, H = 20.4, PORTICO = 5.2
+/** Lower roofs inside the prism, roof levels of the LiDAR of 2009-2014. */
+const lows: { ring: P2[], roof: number }[] = [
+  { roof: 242.5, ring: [[-255.5, -415.9], [-254, -419.2], [-255, -420.5], [-259, -420.5], [-260.5, -419], [-254.9, -402.8], [-251.8, -403.6], [-249.9, -406.1], [-250.2, -406.7], [-251.7, -407], [-253.9, -413.1]] },
+  { roof: 238.8, ring: [[-233.5, -376], [-233.5, -365.9], [-232.1, -364.6], [-227.8, -365.5], [-222.7, -369.6], [-222.6, -370.4], [-223.5, -371.1], [-226.6, -379.6], [-229.5, -385.9], [-230.5, -393.2], [-232.8, -395.5], [-236, -395.5], [-238.9, -390.5], [-236.5, -385.1], [-235.5, -378.9]] },
+]
 
 /** Rhomboid slabs of pale travertine, 1.2 m across: four to the 4.8 m that Kit maps onto one texture. */
 let slabs: THREE.CanvasTexture | null | undefined
@@ -182,10 +187,14 @@ function build(ground: Ground, _: unknown, mobile = false) {
     if (hole) continue
     k.band('stone', r, roof - .9, roof + .1, .3)
   }
-  k.cap('roofgrey', ring, roof, [court, shaft])
+  k.cap('roofgrey', ring, roof, [court, shaft, ...lows.map(l => l.ring)])
+  for (const low of lows) {
+    k.cap('roofgrey', low.ring, low.roof)
+    k.walls('plaster', low.ring, low.roof, roof, true)
+  }
   // the wing's red tiled roof inside its terrace, stair heads, plant rooms, a white box on the main roof
   const tiled = frame(...f.p2(19, -17), AZ)
-  k.roof('tiles', 'plaster', tiled, [-13, 13, -7.5, 7.5], roof + .1, roof + 2.6, { hip0: 6, hip1: 6, over: .2 })
+  k.roof('tiles', 'plaster', tiled, [1.5, 13, -7.5, 7.5], roof + .1, roof + 2.6, { hip0: 5, hip1: 5, over: .2 })
   const box = (u0: number, u1: number, v0: number, v1: number, h: number, m: string) => {
     const r = [f.p2(u0, v0), f.p2(u0, v1), f.p2(u1, v1), f.p2(u1, v0)]
     k.walls(m, r, roof, roof + h); k.cap(m, r, roof + h)
@@ -199,7 +208,8 @@ function build(ground: Ground, _: unknown, mobile = false) {
     for (let i = 0; i < 6; i++) box(-26 + i * 3.2, -24.4 + i * 3.2, 4, 7, .9, 'metal')
   }
   // collisions
-  obstacles.push({ ring, holes: [court, shaft], top: roof + 1 })
+  obstacles.push({ ring, holes: [court, shaft, ...lows.map(l => l.ring)], top: roof + 1 })
+  for (const low of lows) obstacles.push({ ring: low.ring, top: low.roof + 1 })
   for (const [u0, u1, v0b, v1b, h] of [[-20, -8, -3, 9, 3.4]] as number[][])
     obstacles.push({ ring: [f.p2(u0, v0b), f.p2(u0, v1b), f.p2(u1, v1b), f.p2(u1, v0b)], top: roof + h })
     const object = k.build({
