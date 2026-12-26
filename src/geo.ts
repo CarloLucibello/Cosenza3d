@@ -1,0 +1,94 @@
+export type Point = [number, number]
+export type Ground = (x: number, z: number) => number
+export type Obstacle = { ring: Point[], top: number, holes?: Point[][] }
+export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string }
+export type River = { name: string, p: Point[], w: number }
+export type Network = { roads: [Point[],number][], rivers: River[], bridges: Bridge[], trees: [number,number,number][] }
+export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
+export const mix = (a: number, b: number, t: number) => a + (b - a) * t
+export const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t))
+export const rad = Math.PI / 180
+export const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
+
+export function random(seed: number) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+}
+
+export function sampleGrid(data: Float32Array, size: number, step: number): Ground {
+  return (x,z) => {
+    const u = clamp(x / step + (size-1)/2, 0, size-1)
+    const v = clamp(z / step + (size-1)/2, 0, size-1)
+    const column = Math.min(Math.floor(u),size-2), row = Math.min(Math.floor(v),size-2)
+    const i = row * size + column, tx = u-column, tz = v-row
+    // Same diagonal as the triangles of the terrain.
+    if (tx + tz <= 1) return data[i] * (1-tx-tz) + data[i+1]*tx + data[i+size]*tz
+    return data[i+size+1]*(tx+tz-1) + data[i+1]*(1-tz) + data[i+size]*(1-tx)
+  }
+}
+
+export type WaterPoint = { x:number, z:number, y:number, half:number, along:number }
+
+export function channels(rivers: River[]): WaterPoint[][] {
+  return rivers.flatMap(({name, p, w}) => {
+    const confluence = p.findIndex(([x,z]) => Math.hypot(x-30.3,z+343.6) < 0.3)
+    if (confluence === -1) return []
+    const busento = name === 'Busento'
+    const s = [0]
+    for (let i=1;i<p.length;i++) s.push(s[i-1]+dist(p[i-1],p[i]))
+    const result: WaterPoint[] = []
+    for (let i=1;i<p.length;i++) {
+      const n = Math.ceil((s[i]-s[i-1])/3)
+      for (let j=i===1 ? 0 : 1;j<=n;j++) {
+        const t = j/n
+        const x = mix(p[i-1][0],p[i][0],t), z = mix(p[i-1][1],p[i][1],t)
+        if (Math.max(Math.abs(x),Math.abs(z)) > 780) continue
+        const d = s[confluence]-mix(s[i-1],s[i],t)
+        const y = 225.4 + (d<0 ? d*.006 : busento ?
+          13.4*(1-Math.exp(-d/174)) + d*.004 : 9*(1-Math.exp(-d/239)) + d*.0115)
+        const half = w/2 + Math.sin(d/25)*.46 + Math.sin(d/7)*.22 + (d<0 ? 2 : 0)
+        result.push({ x,z,y,half,along:d })
+      }
+    }
+    return [result]
+  })
+}
+
+export function landscape(near: Int16Array, far: Int16Array, rivers: River[]) {
+  if (near.length !== 301**2 || far.length !== 401**2) throw new Error('Dati altimetrici incompleti')
+  const heights = Float32Array.from(near, x => x/10)
+  const valley = sampleGrid(Float32Array.from(far, x=>x/10),401,30)
+  const water = channels(rivers)
+  if (water.length !== 2) throw new Error('Confluenza mancante')
+  const distance = new Float32Array(heights.length).fill(Infinity)
+  const level = new Float32Array(heights.length)
+  for (const river of water) for (const {x,z,y,half} of river) {
+    const row = Math.round(z/5)+150, col = Math.round(x/5)+150
+    for (let r=Math.max(0,row-6);r<=Math.min(300,row+6);r++) {
+      for (let c=Math.max(0,col-6);c<=Math.min(300,col+6);c++) {
+        const i = r*301+c
+        const d = Math.hypot(c*5-750-x,r*5-750-z)-half
+        if (d>=distance[i]) continue
+        distance[i] = d
+        level[i] = y
+      }
+    }
+  }
+  for (let i=0;i<heights.length;i++) {
+    const x=(i%301-150)*5, z=(Math.floor(i/301)-150)*5
+    const d = distance[i]
+    if (d<16) {
+      const bed = level[i]+clamp(d*.52-.52,-2.4,4.2)
+      heights[i] = mix(bed,heights[i],smooth((d-2)/14))
+    }
+    const edge = Math.max(Math.abs(x),Math.abs(z))
+    if (edge>685) heights[i] = mix(heights[i],valley(x,z),smooth((edge-685)/65))
+  }
+  const sample = sampleGrid(heights,301,5)
+  const ground: Ground = (x,z) => Math.max(Math.abs(x),Math.abs(z))<=750 ? sample(x,z) : valley(x,z)
+  const waterLevel = sampleGrid(level,301,5)
+  const floor: Ground = (x,z) => Math.max(ground(x,z),waterLevel(x,z))
+  return { ground, valley, water, floor }
+}

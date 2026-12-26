@@ -1,0 +1,50 @@
+# Rilievo del terreno
+
+## Fonte e licenza
+
+Il modello usa **TINITALY 1.1**, DEM nazionale a celle di 10 m pubblicato dall'Istituto Nazionale di Geofisica e Vulcanologia (INGV). I tile ZIP elencati dal portale non coprono Cosenza; i dati per questo ritaglio sono stati ottenuti dalla coverage DEM del servizio WCS ufficiale, `TINItaly_1_1__tinitaly_dem`.
+
+- Portale e download: <https://tinitaly.pi.ingv.it/Download_Area1_1.html>
+- WCS: <http://tinitaly.pi.ingv.it/TINItaly_1_1/wcs>
+- Versione 1.1, DOI: <https://doi.org/10.13127/tinitaly/1.1>
+- Licenza: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
+
+Attribuzione richiesta da INGV:
+
+> Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1
+
+Il ritaglio è stato riproiettato da EPSG:32632 a **WGS 84 / UTM zona 33N (EPSG:32633)**, ricampionato bilinearmente e quantizzato a decimetri. La griglia da 5 m è un'interpolazione del DEM originale a 10 m, non un rilievo con risoluzione misurata di 5 m. TINITALY segnala che l'accuratezza non è garantita; argini, muri di sostegno, rampe e dettagli di attraversamenti richiedono correzioni dedicate.
+
+## File e convenzioni
+
+I due file sono sequenze raw di interi signed a 16 bit little endian, quote assolute in decimetri. Le righe sono ordinate da nord a sud e le colonne da ovest a est. La prima coordinata di riga/colonna corrisponde al valore locale `-span`; il centro locale è `(x,z) = (0,0)` a `(E,N) = (608550,4349660)` in EPSG:32633. Per una cella, `E = 608550 + x` e `N = 4349660 - z`.
+
+| File | Campioni | Passo | Dimensione | Min–max sull'intero file |
+|---|---:|---:|---:|---:|
+| `public/data/terrain.bin` | 301 × 301 | 5 m | 181 202 byte | 223,46–385,37 m |
+| `public/data/valley.bin` | 401 × 401 | 30 m | 321 602 byte | 177,29–1047,65 m |
+
+Sul quadrato centrale di 1 km² (`x,z = -500…500 m`) il DEM dà **223,46–360,48 m**, coerente con il controllo preliminare 224–360 m del piano. Le griglie non contengono celle NoData.
+
+## Rigenerazione
+
+Da root del progetto, con `uv` installato e accesso al WCS INGV:
+
+```sh
+UV_NATIVE_TLS=true UV_CACHE_DIR="$PWD/.cache/uv" uv run --script scripts/terrain.py
+```
+
+Lo script scarica il ritaglio sorgente in `.cache/rilievo/tinitaly_1_1_cosenza_32632.tif` e scrive i due `.bin`. Il file sorgente e gli altri temporanei restano in `.cache/rilievo`. Le dipendenze Python sono dichiarate nel blocco PEP 723 in `scripts/terrain.py`.
+
+Per controllare formato, dimensioni e quote dopo la generazione:
+
+```sh
+UV_NATIVE_TLS=true UV_CACHE_DIR="$PWD/.cache/uv" uv run --with numpy -- python - <<'PY'
+import numpy as np
+for path, n in [("public/data/terrain.bin", 301), ("public/data/valley.bin", 401)]:
+    a = np.fromfile(path, dtype="<i2").reshape(n, n) / 10
+    print(path, a.shape, float(a.min()), float(a.max()))
+PY
+```
+
+Il ritaglio usa il servizio pubblico TINITALY 1.1; per redistribuire o pubblicare i dati, mantenere questa attribuzione e la licenza CC BY 4.0.
