@@ -1,10 +1,10 @@
 # Natura: alberi, boschi, fiumi e suolo
 
-Le misure e le quote qui sotto sono stime del modello, non rilievi. I riferimenti visivi sono le foto Wikimedia in `.cache/refs` (Cosenza20231, Cosenza_centro_storico, Crati_River_and_Busento_River_Cosenza, Cosenza_Vecchia_panoramio, Cosenza_Centro_Storico_panoramio, Cosenza_vista_dal_castello, Centro_storico_Fiume_Crati_panoramio, Colle_del_Castello_Svevo_panoramio).
+Alberi, chiome e rilievo del suolo sono misurati sul LiDAR (voli 2009–2014); la specie degli alberi, i colori e le quote delle rive sono stime del modello. I riferimenti visivi sono le foto Wikimedia in `.cache/refs` (Cosenza20231, Cosenza_centro_storico, Crati_River_and_Busento_River_Cosenza, Cosenza_Vecchia_panoramio, Cosenza_Centro_Storico_panoramio, Cosenza_vista_dal_castello, Centro_storico_Fiume_Crati_panoramio, Colle_del_Castello_Svevo_panoramio).
 
 ## Alberi (`src/vegetation.ts`)
 
-Ogni albero è una riga `[x, z, altezza_dm + 1000 · tipo]` in `network.trees`. I tipi sono latifoglia (0), pino domestico (1), cipresso (2), ulivo (3), pioppo (4), salice (5), arbusto (6) e canna (7, solo dalle rive).
+Ogni albero è una riga `[x, z, altezza_dm + 1000 · tipo, raggio_dm]` in `network.trees`: posizione, altezza e raggio della chioma sono misurati, il tipo è stimato. Il raggio può mancare (piante delle rive e dei viali): allora vale la proporzione fissa del tipo. I tipi sono latifoglia (0), pino domestico (1), cipresso (2), ulivo (3), pioppo (4), salice (5), arbusto (6) e canna (7, solo dalle rive).
 
 - **Forma delle chiome.** Il vertex shader modella la fiamma del cipresso, l’ombrello del pino, la chioma bassa dell’ulivo e quella pendente del salice. Sulle latifoglie e sugli arbusti vicini aggiunge gruppi di foglie fotografate su coppie di piani inclinati. La trasparenza lascia intravedere la chioma sottostante.
 - **Luce e volume.** Il fragment shader scurisce la base della chioma, schiarisce la cima e aggiunge ciuffi di foglie con rumore 3D. Vicino al drone perturba le normali e scarta qualche pixel sul bordo, così il profilo è frastagliato.
@@ -14,25 +14,31 @@ Ogni albero è una riga `[x, z, altezza_dm + 1000 · tipo]` in `network.trees`. 
 
 I tre insiemi sono tre chiamate di disegno in totale. Prima gli alberi ne usavano fino a 29.
 
-## Boschi, uliveti e giardini (`scripts/streets.py`)
+## Alberi e suolo dal LiDAR (`scripts/canopy.py`)
 
-La posizione degli alberi e il colore del suolo derivano dagli stessi campi, calcolati sul rilievo (`terrain.bin`, `valley.bin`), sulle sagome e su OSM:
+Il centro (`streets.py`) e la fascia fra centro e ovest (`collegamento.py`) usano la stessa misura, a 1 m: altezza della chioma = primo ritorno meno suolo nudo.
 
-- **Bosco**: pendenza sopra 10-23° (6-15° nella mappa lontana), più rumore a scala di 90-260 m e i poligoni OSM `wood`, `scrub` e `park`. Alberi a griglia di 6,2 m, alti 8,5-15 m, con chiome larghe 7-14 m: la volta si chiude. Attorno al Castello (raggio 60-120 m) la densità cala. Il bosco copre i versanti nord e ovest del colle del Castello, Colle Pancrazio, Colle Triglio e le forre del bacino.
-- **Uliveti** sui versanti dolci a terrazze, con linee scure che seguono le curve di livello.
-- **Giardini** attorno alle case: densità di sagome sfocata su 13 m, con prati, orti e terra battuta.
-- **Pascoli e terra nuda**: erba secca e ocra sui versanti esposti a sud, argilla chiara dove la pendenza è forte e il rumore alto, campi a scacchiera sulle piane.
-- **Fiume**: salici, pioppi e arbusti sulle sponde, entro 25 m circa dall'acqua, sempre fuori da strade e case. Canne e cespugli bassi si aggiungono a runtime da `src/banks.ts` e passano dallo stesso sistema.
+- **Che cosa non è vegetazione.** Case (sagome del gioco e di EUBUCCO, allargate di 1 m), ponti (impalcato più 1,5 m per lato), muri e ciò che è più basso di 2 m (auto, pali, siepi). Sulle superfici rigide primo e ultimo ritorno coincidono: dove la differenza è sotto 0,25 m in tutto un intorno di 5 m il punto è solido. Vicino a un solido (3 m) serve penetrazione vera, media sopra 1,2 m, perché i bordi dei tetti sfumano su uno o due metri. Un'apertura di 3 × 3 toglie le strisce sottili e restano solo chiazze da 6 m² in su.
+- **Singole piante.** Massimi locali della chioma sfocata di 1 m, con una finestra che cresce con l'altezza (1,5 m sotto 4 m, 3,8 m sopra 16 m). Ogni massimo ha il suo bacino (segmentazione a bacini): il raggio è quello di un cerchio con la stessa area, fra 1 m e 0,8 volte l'altezza, al massimo 11 m. Nei boschi chiusi le chiome vicine si toccano e la volta coincide con quella misurata. Sono circa 9.500 piante nel centro (prima 18.810) e 12.000 nella fascia intermedia, dove restano le più grandi e i gruppi.
+- **Specie stimata, posizione misurata.** Il LiDAR non dice la specie. Il tipo si sceglie dalla forma e dal luogo: cipressi (raggio/altezza sotto 0,16, alti e isolati) e pioppi (stessa forma vicino all'acqua); salici vicino all'acqua, larghi e di 5-16 m; ulivi (chiome basse e tonde all'aperto, a macchie, più probabili sulle terrazze e nei frutteti OSM); pini larghi e alti nei giardini e vicino alle case; arbusti sotto 3,3 m; il resto è latifoglia. I riscontri sulle foto sono solo a vista.
+- **Suolo.** Dove c'era il bosco inventato dalla pendenza ora c'è la copertura vera: la chioma è verde scuro, tinta secondo la specie e più chiara dove la chioma è più alta; arbusti e siepi (0,6-2 m) danno la macchia; gli uliveti tingono il prato attorno agli ulivi. Terrazze, ripe e fossi vengono dalla pendenza a 1 m del `dtm`, molto più ricca della griglia a 5 m: righe scure e terra dove il gradino è netto. Prati, erba secca, terra e campi delle piane restano dei campi procedurali del metodo precedente. Strade, piazze, case e fiumi sono disegnati come prima.
+- **Bordo.** Il suolo misurato sfuma in 120 m verso il metodo precedente solo dove oltre il riquadro c'è la valle (lati est e sud del centro); nella fascia intermedia sfuma nei colori di `valley.webp`. Dove i riquadri si sovrappongono resta la sfumatura di 30 m dello shader. `valley.webp` non cambia nel metodo.
+- **Passeggiata e viali.** Gli alberi entro 1,4 m (più il tronco) dal tracciato di `src/walk/route.ts` si tolgono. I due viali di Corso Mazzini, tracciati sulla vista aerea del 2025, sostituiscono gli alberi giovani visti dal LiDAR.
+- **Fuori dalla copertura LiDAR** restano il bosco, l'uliveto e il giardino procedurali (`plant()`): oggi nessun riquadro ne ha bisogno.
+- **Rive.** Salici e pioppi sono quelli misurati: la vecchia fascia stimata lungo il fiume non si usa dove c'è il LiDAR. Canne e cespugli bassi si aggiungono a runtime da `src/banks.ts`.
 
-Il poligono OSM `landuse=residential` copre da solo 1,2 km² dei 2,25 km² della mappa vicina, colline comprese: non si disegna più come suolo costruito. Il suolo da cortile compare solo vicino alle sagome (densità sfocata e distanza dalle case) e sulle piazze.
+Il poligono OSM `landuse=residential` copre da solo 1,2 km² dei 2,25 km² della mappa vicina, colline comprese: non si disegna come suolo costruito. Il suolo da cortile compare solo vicino alle sagome e sulle piazze.
 
-La rigenerazione scarica da Overpass gli stessi dati dell'estratto incluso (strade 543, ponti 21, tratti di fiume 5 (3 dopo l'unione di Busento e Crati), ID 112628063, 36913600 e 120661967 presenti, identici byte per byte). Va rifatta ogni volta che cambia `buildings.json`, perché i campi usano le sagome:
+Cambiamenti dopo il volo (2009–2014) che le foto recenti mostrano e il LiDAR no: i salici, i pioppi e i canneti sulle rive del Crati e del Busento (Cosenza20231, Crati_River_and_Busento_River_Cosenza), che nel rilievo sono quasi assenti; il secondo viale di Corso Mazzini, già presente nelle viste del 2025.
+
+Si rigenera in quest'ordine (il secondo legge `valley.webp` del primo):
 
 ```sh
 uv run --script scripts/streets.py
+uv run -q --script scripts/collegamento.py
 ```
 
-Lo script scrive anche `.cache/near-preview.png` e `.cache/far-preview.png` per un controllo rapido.
+`streets.py` scrive anche `.cache/city-preview.png`, `.cache/corso-preview.png` e `.cache/valley-preview.png` per un controllo rapido. `canopy.trees(rettangolo, area_esclusa, massimo)` dà le piante misurate di un rettangolo qualsiasi, per esempio la zona ovest.
 
 ## Strade e bordi
 
@@ -82,7 +88,7 @@ File che cambiano in `public/data`: da 2,12 MB a 2,55 MB (+0,43 MB): `city.webp`
 
 ## Limiti noti
 
-- Gli alberi sono 16.000 circa più canne e cespugli delle rive. Non si usa la specie OSM: il tipo si ricava da pendenza, quota e vicinanza a case e fiume.
+- Gli alberi sono circa 9.500 nel centro e 12.000 nella fascia intermedia, più canne e cespugli delle rive. La specie è una stima dalla forma e dal luogo, non quella di OSM. Il LiDAR è del 2009–2014: vedi i cambiamenti elencati sopra.
 - La ripartizione in livelli usa la CPU a ogni cambio di vista; su telefono la soglia è più larga (9 m, 3°).
 - I riflessi di ponti e vegetazione sono disponibili su desktop e dipendono da quanto è visibile nell’inquadratura.
-- Le terrazze sono solo linee nel colore del suolo, non gradini.
+- Le terrazze sono solo linee nel colore del suolo, non gradini: la griglia del terreno è a 5 m. Nella fascia intermedia, a 1 m per pixel, le ripe sono sottili.
