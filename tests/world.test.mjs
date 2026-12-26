@@ -84,7 +84,9 @@ test('I moduli sostituiscono le sagome originali anche nelle collisioni',()=>{
   const ids=Object.values(modules).flatMap(m=>m.replace)
   assert.equal(new Set(buildings.map(b=>b.id)).size,buildings.length)
   assert.equal(new Set(ids).size,ids.length)
-  assert.equal(buildings.length-extra.buildings.length,ids.length)
+  const covered=b=>ids.includes(b.id) || ids.includes(b.id.split(':')[0])
+  assert.ok(ids.every(id=>buildings.some(b=>b.id===id || b.id.startsWith(id+':'))))
+  assert.deepEqual(extra.buildings,buildings.filter(b=>!covered(b)))
   for (const name of ['san-domenico','rendano','san-francesco-paola']) assert.ok(scene.getObjectByName(name))
   for (const {name,pose} of visits) {
     flight.reset(pose)

@@ -4,13 +4,15 @@ import type { Ground, Obstacle } from './geo.ts'
 
 export interface Place {
   name: string
+  // EUBUCCO ids. An id also covers its parts, which are named id:1, id:2 and so on.
   replace: string[]
   build: (ground: Ground) => { object: Object3D, obstacles: Obstacle[] }
 }
 
 export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
   modules=import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' })) {
-  const ids = new Set(buildings.map(b => b.id))
+  const base = (id: string) => id.split(':')[0]
+  const ids = new Set(buildings.flatMap(b => [b.id, base(b.id)]))
   const replaced = new Set<string>()
   const obstacles: Obstacle[] = []
   for (const [file,place] of Object.entries(modules)) {
@@ -30,5 +32,5 @@ export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
     obstacles.push(...model.obstacles)
     place.replace.forEach(id => replaced.add(id))
   }
-  return { buildings: buildings.filter(b=>!replaced.has(b.id)), obstacles }
+  return { buildings: buildings.filter(b=>!replaced.has(b.id) && !replaced.has(base(b.id))), obstacles }
 }
