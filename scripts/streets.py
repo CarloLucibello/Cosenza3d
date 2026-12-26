@@ -515,15 +515,12 @@ def deck_extent(s, above):
     return None if best is None else (s[best[0]], s[best[1]])
 
 
-def measure_bridge(bridge, grids):
-    """Bridge with `y`, the deck level as [distance from the first vertex, height] pairs. The three main bridges also get
-    their axis moved onto the deck seen by the LiDAR and their ends moved to where the deck leaves the ground."""
-    if "Paola" in bridge["name"]:
-        return bridge  # the Calatrava bridge is later than the survey
+def bridge_axis(bridge, grids):
+    """Vertices of a bridge: those of OSM, with the axis of a main bridge moved onto the deck seen by the LiDAR and the
+    ends of the long ones moved to where the deck leaves the ground (15 m at most)."""
     P, w = np.array(bridge["p"], float), bridge["w"]
-    rail = bridge["kind"] in ("rail", "narrow_gauge")
-    out = dict(bridge)
-    if bridge["id"] in MAIN_BRIDGES:
+    main = bridge["id"] in MAIN_BRIDGES
+    if main:
         arc, s, top, ground, centre = deck_trace(P, w, grids, 0)
         if np.isfinite(centre).sum() > 5:
             known = np.isfinite(centre)
@@ -531,25 +528,43 @@ def measure_bridge(bridge, grids):
             shift = np.clip(np.interp(arc, s[known], smooth_centre), -8, 8)
             _, normal = polyline_frame(P, arc, arc)
             P = P + normal * shift[:, None]
-        arc, s, top, ground, centre = deck_trace(P, w, grids, 25)
-        inner = (s >= 0) & (s <= arc[-1])
-        extent = deck_extent(s, (top - ground > 1.2) & (np.abs(top - np.median(top[inner])) < 2.5))
-        if extent:
-            lo, hi = min(0, extent[0] - .5), max(arc[-1], extent[1] + .5)
-            head, tail = (P[0] - P[1]) / np.hypot(*(P[0] - P[1])), (P[-1] - P[-2]) / np.hypot(*(P[-1] - P[-2]))
-            P = np.vstack([P[0] + head * max(0, -lo), P[1:-1], P[-1] + tail * max(0, hi - arc[-1])])
-        out["p"] = [[round(float(a), 1), round(float(b), 1)] for a, b in P]
-    arc, s, top, ground, centre = deck_trace(P, w, grids, 0)
-    deck = running(top, 21 if rail else 9 if bridge["id"] not in MAIN_BRIDGES else 5, np.median) - (.3 if rail else 0)
-    if bridge["id"] not in MAIN_BRIDGES:
+    arc, s, top, ground, centre = deck_trace(P, w, grids, 15)
+    inner = (s >= 0) & (s <= arc[-1])
+    extent = deck_extent(s, (top - ground > 1.2) & (np.abs(top - np.median(top[inner])) < 2.5)) if main or arc[-1] >= 30 else None
+    if extent:
+        lo, hi = min(0, extent[0] - .5), max(arc[-1], extent[1] + .5)
+        head, tail = (P[0] - P[1]) / np.hypot(*(P[0] - P[1])), (P[-1] - P[-2]) / np.hypot(*(P[-1] - P[-2]))
+        P = np.vstack([P[0] + head * max(0, -lo), P[1:-1], P[-1] + tail * max(0, hi - arc[-1])])
+    return P
+
+
+def bridge_deck(bridge, P, grids):
+    """Bridge on the vertices `P` with `y`, the deck level as [distance from the first vertex, height] pairs."""
+    rail = bridge["kind"] in ("rail", "narrow_gauge")
+    main = bridge["id"] in MAIN_BRIDGES
+    arc, s, top, ground, centre = deck_trace(P, bridge["w"], grids, 0)
+    deck = running(top, 21 if rail else 5 if main else 9, np.median) - (.3 if rail else 0)
+    if not main:
         deck = np.clip(deck, deck[[0, -1]].min() - 1.2, deck[[0, -1]].max() + 1.2)  # crowns, signs and cars are not deck
     keep = simplify(s, deck, .06)
-    out["y"] = [[round(float(s[k]), 1), round(float(deck[k]), 2)] for k in keep]
-    return out
+    return dict(bridge, p=[[round(float(a), 1), round(float(b), 1)] for a, b in P],
+                y=[[round(float(s[k]), 1), round(float(deck[k]), 2)] for k in keep])
 
 
 def lidar_bridges(bridges, grids):
-    return [measure_bridge(b, grids) for b in bridges if len(b["p"]) >= 2]
+    """The bridges with their LiDAR deck levels. The Calatrava bridge is later than the survey and stays as it is."""
+    kept = [b for b in bridges if len(b["p"]) >= 2]
+    axes = [None if "Paola" in b["name"] else bridge_axis(b, grids) for b in kept]
+    # A side road that continues a main bridge starts where the main deck ends.
+    for i, b in enumerate(kept):
+        for j, m in enumerate(kept):
+            if axes[i] is None or axes[j] is None or b["id"] in MAIN_BRIDGES or m["id"] not in MAIN_BRIDGES:
+                continue
+            for end in (0, -1):
+                for target in (0, -1):
+                    if np.hypot(*(axes[i][end] - axes[j][target])) < 15:
+                        axes[i][end] = axes[j][target]
+    return [b if P is None else bridge_deck(b, P, grids) for b, P in zip(kept, axes)]
 
 
 def lidar_water():
