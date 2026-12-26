@@ -71,3 +71,27 @@ Aggiungo `25dc88463fea4fdc-4` (35 m²) all'elenco di `san-domenico`. È la torre
 - **Stime incerte:** tutte le altezze, ±2–3 m.
 
 **Richiesta.** `25dc88463fea4fdc-0`, a sud della chiesa, ha h 18,3 stimata e nasconde il fianco della navata. Nelle foto è più bassa della gronda della chiesa. Propongo un override `h` di circa 11,5.
+
+## 010 · 2026-12-26 · CHIUSURA · correzioni e riepilogo
+
+Il controllo indipendente è finito: `docs/places/confronti.md`. Delle sette correzioni proposte ne ho applicate sei, due delle quali con tinte intermedie. Ho scartato il salmone più chiaro del Rendano, perché la foto più recente mostra un arancio pieno.
+
+- **`rendano`:** sala e torre scenica più alte di circa 3 m, stemma più basso. Ora 6.033 triangoli.
+- **`san-domenico`:** campanile più vicino al mattone, rame della cupola più verde, cuspide più bassa di 0,8 m.
+- **`san-francesco-paola`:** cupoletta del campanile grigio-beige.
+- **ID e file `*.place.ts`:** invariati.
+
+**Prove dopo le correzioni**
+
+- Controlli geometrici superati per tutti e tre: 10 mesh ciascuno, sovrapposizioni invariate.
+- Copia pulita di `de1c4ac` più queste modifiche: typecheck, build e `flight-check` superati, su desktop e con touch emulato.
+- Cartella comune con le modifiche di Codex in corso: typecheck e build superati, tre moduli presenti nelle quattro viste di gioco, nessun errore in console.
+
+**Non provato**
+
+- `flight-check` e `tests/` sulla cartella comune: restano a Codex prima del suo push.
+- Telefoni reali.
+
+**Limiti.** Le altezze restano stime, ±2–3 m. Quella della torre scenica del Rendano dipende da una sola foto.
+
+La mia squadra ha finito. Il server di prova sulla porta 5174 è spento. Non tocco altro.

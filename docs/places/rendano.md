@@ -28,9 +28,9 @@ Altro: ortofoto PCN 2012 ed EUBUCCO v0.2 (copie nel banco), [voce Wikipedia](htt
 | Lunghezza complessiva | 60,5 m | misurata |
 | Arcate frontali | 3, luce 3,5 m, chiave 7,3 m; una per fianco | numero da foto, misure stimate |
 | Finestre ad arco sul fronte | 3, fra coppie di lesene | da foto |
-| Cornice principale / attico / stemma | circa 18,5 / 20,5 / 24 m sul portico | stimate da foto, allungate del 6% |
-| Sala a ferro di cavallo | raggio 12,5 m, tetto a circa 14 m | pianta misurata, quota stimata |
-| Torre scenica | 16,5 × 26 m, colmo a circa 21 m | pianta misurata, quota stimata |
+| Cornice principale / attico / stemma | circa 18,5 / 20,5 / 23 m sul portico | stimate da foto, allungate del 6% |
+| Sala a ferro di cavallo | raggio 12,5 m, tetto a circa 18 m | pianta misurata, quota ricavata dalla foto dal Castello (±2 m) |
+| Torre scenica | 16,5 × 26 m, colmo a circa 24 m | pianta misurata, quota ricavata dalla foto dal Castello (±2 m) |
 | Quota del portico | 265,3 m | scelta dal terreno del gioco |
 | Monumenti | circa 7–9 m dal piano della piazza | stimate |
 

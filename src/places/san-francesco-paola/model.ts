@@ -144,7 +144,7 @@ function build(ground: Ground) {
     panel('trim', 's', FZ, x, 251.8, 2.2, 4.8, 0.07, true); panel('niche', 's', FZ, x, 252.1, 1.6, 4.15, 0.13, true)
   }
   panel('trim', 's', FZ, FX, DOOR, 3.2, 248.2 - DOOR, 0.07, true)
-  panel('dome', 's', FZ, FX, DOOR, 2.5, 4.1, 0.13)
+  panel('dark', 's', FZ, FX, DOOR, 2.5, 4.1, 0.13)
   panel('niche', 's', FZ, FX, DOOR + 4.55, 2.4, 1.35, 0.13, true)
   window('s', FZ, FX, 251.9, 2.15, 4.3)
   panel('trim', 's', FZ, FX, 256.65, 2.9, 0.25, 0.22)
@@ -177,7 +177,7 @@ function build(ground: Ground) {
   for (const z of [-326.5, -337, -341, -345]) window('w', 80, z, 246.6, 0.9, 1.5)
   for (const z of [-331.2, -337, -341, -345]) window('w', 80, z, 242.9, 0.9, 1.5)
   k.add('dark', new THREE.CircleGeometry(0.55, 12), new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(79.86, 248.4, -323.8))
-  panel('dome', 'w', 80, -326.5, ground(79.6, -326.5), 1.3, 2.7, 0.13, true)
+  panel('dark', 'w', 80, -326.5, ground(79.6, -326.5), 1.3, 2.7, 0.13, true)
 
   // Tall north block with a hipped roof.
   const NB: Box = [83.4, 99.6, -363, -347], PE = 255.6
@@ -247,7 +247,7 @@ function build(ground: Ground) {
   const GATE: Box = [99.4, 105.2, -322, -317], gy = ground(102.2, -316.6)
   block('niche', GATE, 254.6)
   k.band('trim', ring(GATE), 254.3, 254.65, 0.12)
-  panel('trim', 's', -317, 102.2, gy, 3.3, 5.4, 0.07, true); panel('dome', 's', -317, 102.2, gy, 2.4, 4.9, 0.13, true)
+  panel('trim', 's', -317, 102.2, gy, 3.3, 5.4, 0.07, true); panel('dark', 's', -317, 102.2, gy, 2.4, 4.9, 0.13, true)
   window('s', -317, 102.2, gy + 7.2, 1.2, 2)
   solid(GATE, 254.8, 0.3)
 
@@ -259,7 +259,7 @@ function build(ground: Ground) {
   solid(SS, 257.9, 0.6)
   const sy = ground(104.6, -312.6)
   panel('trim', 'w', 105.2, -312.6, sy, 4, 5.6, 0.08, true)
-  panel('dome', 'w', 105.2, -312.6, sy, 2.2, 4.2, 0.15, true)
+  panel('dark', 'w', 105.2, -312.6, sy, 2.2, 4.2, 0.15, true)
   panel('trim', 'w', 105.2, -312.6, sy + 5.6, 4.6, 0.4, 0.3)
   window('w', 105.2, -312.6, sy + 6.6, 1.6, 2.2, true)
   for (const z of [-314.7, -310.5]) window('w', 105.2, z, 252.2, 0.8, 1.6, true)
@@ -271,7 +271,7 @@ function build(ground: Ground) {
     object: k.build({
       stone: std(0xf3d8a6, 0.92, surface('stone')), trim: std(0xf0ddb8), niche: std(0xc9ab80), white: std(0xe9ddc2),
       plaster: std(0xe6d2ac), coppi: std(0xe9a878, 0.92, surface('roof')), dark: std(0x4a4038, 0.85),
-      dome: std(0x735a47, 0.85), iron: std(0x3d3732, 0.85), flat: std(0xaaa996),
+      dome: std(0xaa9c84, 0.85), iron: std(0x3d3732, 0.85), flat: std(0xaaa996),
     }),
     obstacles,
   }

@@ -190,13 +190,13 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   k.add('cream', new THREE.ExtrudeGeometry(ramp, { depth: 0.35, bevelEnabled: false, curveSegments: 6 }), f.matrix(0.02, Y(19.3), 0))
   for (const s of [-3.4, 3.4]) panel('salmon', front(0.02), s, 1, 19.5, 20.45, 0.06, 0.5)
   const crest = new THREE.Shape()
-  crest.moveTo(-5, 0); crest.lineTo(5, 0); crest.quadraticCurveTo(3, 0.2, 2.5, 1.5); crest.quadraticCurveTo(2.2, 3, 0, 3.1)
-  crest.quadraticCurveTo(-2.2, 3, -2.5, 1.5); crest.quadraticCurveTo(-3, 0.2, -5, 0)
+  crest.moveTo(-5, 0); crest.lineTo(5, 0); crest.quadraticCurveTo(3, 0.15, 2.5, 1.1); crest.quadraticCurveTo(2.2, 2.15, 0, 2.2)
+  crest.quadraticCurveTo(-2.2, 2.15, -2.5, 1.1); crest.quadraticCurveTo(-3, 0.15, -5, 0)
   k.add('salmon', new THREE.ExtrudeGeometry(crest, { depth: 0.55, bevelEnabled: false, curveSegments: 6 }), f.matrix(0.08, Y(19.3), 0))
-  panel('cream', front(0.08), 0, 1.7, 19.7, 21.7, 0.07, 0.3)
-  panel('bronze', front(0.08), 0, 1.3, 19.9, 20.8, 0.12, 0.5)
-  for (const v of [-0.6, -0.2, 0.2, 0.6]) box('bronze', -0.4, 0, v - 0.13, v + 0.13, 22.3, v * v > 0.2 ? 22.85 : 23.05)
-  box('bronze', -0.45, 0.05, -0.8, 0.8, 22.25, 22.55)
+  panel('cream', front(0.08), 0, 1.5, 19.6, 21.15, 0.07, 0.3)
+  panel('bronze', front(0.08), 0, 1.1, 19.75, 20.5, 0.12, 0.4)
+  for (const v of [-0.6, -0.2, 0.2, 0.6]) box('bronze', -0.4, 0, v - 0.13, v + 0.13, 21.3, v * v > 0.2 ? 21.85 : 22.05)
+  box('bronze', -0.45, 0.05, -0.8, 0.8, 21.25, 21.55)
 
   // Tiled roofs behind the attic.
   k.roof('coppi', 'tan', f, [-20, -0.6, -10.2, 10.2], Y(17.6), Y(19.9), { hip1: 7, over: 0 })
@@ -216,20 +216,19 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const rear: Wall = (s, d = 0) => f.p2(-20 - d, s)
   panel('tan', rear, 0, 21.2, 8, 17.35, 0.03)
   for (const s of [-13.5, 13.5]) panel('tan', rear, s, 5.8, 8, 15.95, 0.03)
-  panel('white', rear, 4, 1, 14.2, 16.2, 0.08)
   block(f.rect(-20.7, 0.8, -11.4, 11.4), 20.4)
-  block(f.rect(-1, 0.8, -5.2, 5.2), 23)
+  block(f.rect(-1, 0.8, -5.2, 5.2), 22.1)
   for (const sign of [-1, 1]) block(sign < 0 ? f.rect(-20.7, -6.3, -17.1, -11.4) : f.rect(-20.7, -6.3, 11.4, 17.1), 18)
 
   // Horseshoe auditorium with its dark, shallow roof.
   const drum: P2[] = [f.p2(-44, -12.6), f.p2(-32, -12.6),
     ...Array.from({ length: 15 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * (i + 1) / 16; return f.p2(-32 + 12.4 * Math.cos(a), 12.6 * Math.sin(a)) }),
     f.p2(-32, 12.6), f.p2(-44, 12.6)]
-  solid('white', drum, 12.6)
-  k.band('slate', drum, Y(12.45), Y(12.85), 0.3)
-  const hub = f.p3(-32, Y(14), 0)
-  drum.forEach((a, i) => { const b = drum[(i + 1) % drum.length]; k.face('slate', [0, 1, 0], [a[0], Y(12.85), a[1]], [b[0], Y(12.85), b[1]], hub) })
-  block(offset(drum, 0.4), 14)
+  solid('white', drum, 15.6)
+  k.band('slate', drum, Y(15.45), Y(15.85), 0.3)
+  const hub = f.p3(-32, Y(17), 0)
+  drum.forEach((a, i) => { const b = drum[(i + 1) % drum.length]; k.face('slate', [0, 1, 0], [a[0], Y(15.85), a[1]], [b[0], Y(15.85), b[1]], hub) })
+  block(offset(drum, 0.4), 17)
 
   // Low flanking corridors under lean-to roofs.
   for (const sign of [-1, 1]) {
@@ -246,12 +245,12 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
 
   // Stage house and the lower annex beside it.
   const stage = f.rect(-60.5, -44, -13.7, 12)
-  k.walls('tan', dense(stage), base, Y(18.2))
-  k.band('white', stage, Y(17.9), Y(18.4), 0.3)
-  k.roof('slate', 'tan', frame(...f.p2(-52.25, -0.85), 142), [-12.85, 12.85, -8.25, 8.25], Y(18.4), Y(19.9), { over: 0.3 })
-  for (const v of [-7, 0, 6]) panel('glass', (s, d = 0) => f.p2(-60.5 - d, s), v, 1.6, 14, 16, 0.07)
-  for (const t of [-57, -49]) panel('glass', side(-13.7), t, 1.4, 13, 15.5, 0.07)
-  block(offset(stage, 0.4), 20)
+  k.walls('tan', dense(stage), base, Y(21))
+  k.band('white', stage, Y(20.7), Y(21.2), 0.3)
+  k.roof('slate', 'tan', frame(...f.p2(-52.25, -0.85), 142), [-12.85, 12.85, -8.25, 8.25], Y(21.2), Y(22.7), { over: 0.3 })
+  for (const v of [-7, 0, 6]) panel('glass', (s, d = 0) => f.p2(-60.5 - d, s), v, 1.6, 16.8, 18.8, 0.07)
+  for (const t of [-57, -49]) panel('glass', side(-13.7), t, 1.4, 15.8, 18.3, 0.07)
+  block(offset(stage, 0.4), 22.8)
   const annex = f.rect(-60.5, -44, 12, 20.5)
   solid('white', annex, 13.8, 'slate')
   k.band('slate', annex, Y(13.8), Y(14.15), 0.15)

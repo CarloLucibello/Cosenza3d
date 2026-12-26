@@ -237,7 +237,7 @@ export default {
     const eaves = offset(TOWER, -0.65), tc: P2 = [TOWER.reduce((s, p) => s + p[0], 0) / 4, TOWER.reduce((s, p) => s + p[1], 0) / 4]
     eaves.forEach((a, i) => {
       const b = eaves[(i + 1) % 4]
-      k.face('lead', [(a[0] + b[0]) / 2 - tc[0], 1, (a[1] + b[1]) / 2 - tc[1]], [a[0], y0 + 22.5, a[1]], [b[0], y0 + 22.5, b[1]], [tc[0], y0 + 24.9, tc[1]])
+      k.face('lead', [(a[0] + b[0]) / 2 - tc[0], 1, (a[1] + b[1]) / 2 - tc[1]], [a[0], y0 + 22.5, a[1]], [b[0], y0 + 22.5, b[1]], [tc[0], y0 + 24.1, tc[1]])
       for (const [ring, y, w, h] of [[belfry, y0 + 17, 1.3, 2.9], [shaft, y0 + 12.3, 0.8, 1.7]] as const) {
         const p = ring[i], q = ring[(i + 1) % 4], n: P2 = [(p[0] + q[0]) / 2 - tc[0], (p[1] + q[1]) / 2 - tc[1]]
         const len = Math.hypot(q[0] - p[0], q[1] - p[1])
@@ -245,9 +245,9 @@ export default {
         if (ring === belfry) circle(k, 'dark', { a: attic[i], b: attic[(i + 1) % 4], out: n, len: len - 1.1 }, (len - 1.1) / 2, y0 + 21.7, 0.35, 0.07)
       }
     })
-    k.add('lead', new THREE.CylinderGeometry(0.07, 0.07, 1.9, 5), new THREE.Matrix4().makeTranslation(tc[0], y0 + 25.7, tc[1]))
-    k.add('lead', new THREE.SphereGeometry(0.32, 8, 6), new THREE.Matrix4().makeTranslation(tc[0], y0 + 25.4, tc[1]))
-    solid(offset(TOWER, 0.5), y0 + 26.8)
+    k.add('lead', new THREE.CylinderGeometry(0.07, 0.07, 1.9, 5), new THREE.Matrix4().makeTranslation(tc[0], y0 + 24.9, tc[1]))
+    k.add('lead', new THREE.SphereGeometry(0.32, 8, 6), new THREE.Matrix4().makeTranslation(tc[0], y0 + 24.6, tc[1]))
+    solid(offset(TOWER, 0.5), y0 + 26)
 
     // --- Stone block with the south gable, beside the tower ---
     // West side on the edge of 25dc88463fea4fdc-0.
@@ -343,9 +343,9 @@ export default {
 
     const object = k.build({
       church: std(0xe8c6a2), white: std(0xf4e1bd),
-      stone: std(0xe6cca4, surface('stone')), brick: std(0xeccab0, surface('stone')),
-      tiles: std(0xe9a878, surface('roof')), copper: std(0x8d9c91, null, 0.88),
-      trim: std(0xf3e3c4), dark: std(0x4a443f), wood: std(0x8a5636), lead: std(0xcdbca2, surface('roof')),
+      stone: std(0xe6cca4, surface('stone')), brick: std(0xe3a882, surface('stone')),
+      tiles: std(0xe9a878, surface('roof')), copper: std(0x869d91, null, 0.88),
+      trim: std(0xf3e3c4), dark: std(0x4a443f), wood: std(0x8a5636), lead: std(0xb4b0a4, surface('roof')),
     })
     return { object, obstacles }
   },

@@ -23,7 +23,7 @@ Modulo `san-domenico`: chiesa, cupola, campanile, blocco absidale, chiostro e pa
 Non ho trovato misure documentate.
 
 - Misurate sull'ortofoto (±1–2 m): asse della chiesa (azimut 75°), navata larga circa 13 m, centro della cupola circa (−57, −313), ali del chiostro di 11–13 m.
-- Stimate dalle foto (±2–3 m), sopra il suolo della facciata: gronda della navata 14 m, colmo 17,3 m, tamburo ottagonale largo 10,8 m, croce della cupola circa 35,5 m, cuspide del campanile circa 25 m, facciata alta circa 18 m, rosone di 6,5 m.
+- Stimate dalle foto (±2–3 m), sopra il suolo della facciata: gronda della navata 14 m, colmo 17,3 m, tamburo ottagonale largo 10,8 m, croce della cupola circa 35,5 m, cuspide del campanile circa 24 m, facciata alta circa 18 m, rosone di 6,5 m.
 - Stimate: gronde del convento (12 m sul cortile) e del palazzo (13,5 m).
 
 ## Sagome
