@@ -114,7 +114,7 @@ test('Lo stesso itinerario si può percorrere ai comandi anche di corsa',()=>{
   for(const [x,z] of promenade.slice(1)) {
     const dx=x-person.pose.x, dz=z-person.pose.z
     person.pose.heading=Math.atan2(dx,-dz)*180/Math.PI
-    const seconds=Math.hypot(dx,dz)/4.2, count=Math.ceil(seconds/.1)
+    const seconds=Math.hypot(dx,dz)/(30/3.6), count=Math.ceil(seconds/.1)
     for(let i=0;i<count;i++) person.step(seconds/count,keys)
     assert.ok(Math.hypot(x-person.pose.x,z-person.pose.z)<.001)
   }

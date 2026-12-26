@@ -14,9 +14,9 @@ In volo il mirino indica la direzione in cui il drone avanza a quota costante. S
 
 ### Passeggiata nel centro storico
 
-Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare liberamente, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
+Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare a **20 km/h**, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
 
-Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **824 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura poco meno di otto minuti. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
+Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **824 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
 
 ![Piazza Duomo vista a piedi dal Corso](docs/volo/piedi-duomo.jpg)
 
@@ -48,7 +48,7 @@ Nella mappa seleziona **Città 2000 e via degli Stadi**, poi scegli la rotatoria
 | E / Q | Sali e scendi in volo |
 | Trascinamento del mouse o frecce | Gira e inclina la visuale |
 | Rotella | Inclina la visuale |
-| Maiusc | Accelera in volo o corri a piedi |
+| Maiusc | Accelera in volo o corri a 30 km/h |
 | G | Avvia o interrompi il volo guidato o la passeggiata |
 | R | Torna alla confluenza |
 | M / L | Apri la mappa / mostra o nascondi le etichette in volo |
