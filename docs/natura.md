@@ -67,7 +67,7 @@ Misure con il volo guidato a 0, 9, 52, 60, 68, 75, 82 e 90 s (chiamate di disegn
 
 I picchi cambiano di istante (desktop prima a 82 s, dopo a 0 s). Sul desktop i triangoli del picco crescono del 4%, le chiamate calano di 26. In volo il benchmark da 90 s (`npm run check:flight -- --benchmark`, GPU RTX 5090) dà 60 fps mediani, p95 16,7 ms e nessun fotogramma sopra 100 ms, come prima. La ripartizione degli alberi costa 0,3 ms mediani (2,5 ms al primo fotogramma) su un Ryzen Threadripper; su un telefono andrà verificata.
 
-Dati in `public/data`: da 2,23 MB a 2,66 MB (+0,43 MB): `city.webp` +83 kB, `valley.webp` +165 kB, `network.json` +180 kB (16.000 alberi invece di 6.700).
+File che cambiano in `public/data`: da 2,12 MB a 2,55 MB (+0,43 MB): `city.webp` +85 kB, `valley.webp` +162 kB, `network.json` +180 kB (16.000 alberi invece di 6.700).
 
 ## Limiti noti
 
