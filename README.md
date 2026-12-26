@@ -1,21 +1,14 @@
 # Cosenza3d
 
+**[Gioca a Cosenza3d nel browser](https://carlolucibello.github.io/cosenza3d-play/)**
+
 Pilota un drone sopra il centro storico di Cosenza direttamente nel browser. Puoi esplorare in volo libero o seguire un percorso di 90 secondi dalla confluenza del Crati e del Busento al Castello normanno-svevo, passando davanti al Duomo.
 
 ![Vista dal drone alla partenza, sopra la confluenza del Crati e del Busento](docs/volo/partenza.jpg)
 
 ## Come giocare
 
-Scarica il progetto da **Code → Download ZIP** ed estrai la cartella. Per avviare la demo in locale servono Node.js 22.13 o successivo, npm e un browser con WebGL 2. I dati della città sono già inclusi.
-
-Apri un terminale nella cartella estratta ed esegui questi comandi.
-
-```sh
-npm ci
-npm run dev
-```
-
-Apri nel browser l'indirizzo stampato nel terminale. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno dei sette punti di partenza.
+Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno dei sette punti di partenza.
 
 ### Da computer
 
@@ -41,7 +34,20 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il volo si ferma 
 - Trascina un dito sul paesaggio per orientare la visuale. Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
 - Apri **Pausa → Prova prestazioni** per misurare la fluidità sul tuo dispositivo durante il volo guidato.
 
-Per aprire la demo sul telefono, collegalo alla stessa rete Wi-Fi privata del computer. Dalla cartella del progetto, dopo `npm ci`, esegui i comandi qui sotto sul computer e apri sul telefono l'indirizzo indicato accanto a **Network**.
+## Avvio in locale
+
+Scarica il progetto da **Code → Download ZIP** ed estrai la cartella. Per avviare la demo in locale servono Node.js 22.13 o successivo, npm e un browser con WebGL 2. I dati della città sono già inclusi.
+
+Apri un terminale nella cartella estratta ed esegui questi comandi.
+
+```sh
+npm ci
+npm run dev
+```
+
+Apri nel browser l'indirizzo stampato nel terminale.
+
+Per provare la build locale sul telefono, collegalo alla stessa rete Wi-Fi privata del computer. Dalla cartella del progetto, dopo `npm ci`, esegui i comandi qui sotto sul computer e apri sul telefono l'indirizzo indicato accanto a **Network**.
 
 ```sh
 npm run build
