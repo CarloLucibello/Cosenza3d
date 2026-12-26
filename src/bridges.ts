@@ -1,122 +1,353 @@
 import * as THREE from 'three'
-import { type Ground, type Network, type Point, type Obstacle, dist, mix } from './geo.ts'
+import { type Ground, type Network, type Point, type Obstacle, dist } from './geo.ts'
 
-type Vec = [number,number,number]
+type Vec = [number, number, number]
+type Batch = { positions: number[], colors: number[], indices: number[] }
+type Path = {
+  length: number
+  at: (s: number, offset?: number) => { x: number, z: number, tx: number, tz: number }
+}
 
-export function crossings(scene: THREE.Scene, bridges: Network['bridges'], ground: Ground) {
-  const shapes: [THREE.Matrix4,number][] = []
-  const obstacles: Obstacle[]=[]
-  const up = new THREE.Vector3(0,1,0)
-  function beam(a:Vec,b:Vec,width:number,depth:number,tint:number) {
-    const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b)
-    const u = end.clone().sub(start), length=u.length()
-    if (length<.001) return
-    u.normalize()
-    const w = Math.abs(u.y)>.999 ? new THREE.Vector3(0,0,1) : u.clone().cross(up).normalize()
-    const v=w.clone().cross(u)
-    const m=new THREE.Matrix4().makeBasis(u.multiplyScalar(length),v.multiplyScalar(depth),w.multiplyScalar(width))
-    m.setPosition(start.lerp(end,.5))
-    shapes.push([m,tint])
+const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [] })
+
+function vertex(batch: Batch, p: Vec, color: THREE.Color) {
+  const i = batch.positions.length / 3
+  batch.positions.push(p[0], p[1], p[2])
+  batch.colors.push(color.r, color.g, color.b)
+  return i
+}
+
+function quad(batch: Batch, p: [Vec, Vec, Vec, Vec], color: THREE.Color) {
+  const a = vertex(batch, p[0], color), b = vertex(batch, p[1], color)
+  const c = vertex(batch, p[2], color), d = vertex(batch, p[3], color)
+  batch.indices.push(a, b, d, b, c, d)
+}
+
+function beam(batch: Batch, a: Vec, b: Vec, width: number, depth: number, color: THREE.Color) {
+  const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b)
+  const axis = end.sub(start), length = axis.length()
+  if (length < 0.001) return
+  axis.normalize()
+  let across = new THREE.Vector3(-axis.z, 0, axis.x)
+  if (across.lengthSq() < 1e-8) across.set(0, 0, 1)
+  across.normalize()
+  const vertical = across.clone().cross(axis).normalize()
+  const center = start.addScaledVector(axis, length * 0.5)
+  const halfA = axis.multiplyScalar(length * 0.5)
+  const halfB = vertical.multiplyScalar(depth * 0.5)
+  const halfC = across.multiplyScalar(width * 0.5)
+  const corners: Vec[] = []
+  for (const [sa, sb, sc] of [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]) {
+    corners.push([
+      center.x + sa*halfA.x + sb*halfB.x + sc*halfC.x,
+      center.y + sa*halfA.y + sb*halfB.y + sc*halfC.y,
+      center.z + sa*halfA.z + sb*halfB.z + sc*halfC.z,
+    ])
   }
-  for (const {p,w,kind,id} of bridges) {
-    const a=p[0], b=p[p.length-1], length=dist(a,b)
-    if (length<3) continue
-    const railway=kind==='narrow_gauge' || kind==='rail'
-    const truss=id===112628063
-    const alarico=id===36913600
-    const dx=(b[0]-a[0])/length, dz=(b[1]-a[1])/length
-    const point = (s:number,t:number):Point => [a[0]+s*dx-t*dz,a[1]+s*dz+t*dx]
-    const ya=ground(...a), yb=ground(...b)
-    let deck=Math.max(ya,yb)+.35
-    for (let s=1;s<length;s+=1.8) {
-      for (const t of [-1,0,1]) deck=Math.max(deck,ground(...point(s,t*w*.5))+.28)
+  const startIndex = batch.positions.length / 3
+  for (const p of corners) vertex(batch, p, color)
+  for (const face of [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]]) {
+    const [a,b,c,d] = face.map(i => startIndex + i)
+    batch.indices.push(a,b,d,b,c,d)
+  }
+}
+
+function geometry(batch: Batch) {
+  const g = new THREE.BufferGeometry()
+  g.setAttribute('position', new THREE.Float32BufferAttribute(batch.positions, 3))
+  g.setAttribute('color', new THREE.Float32BufferAttribute(batch.colors, 3))
+  g.setIndex(batch.indices)
+  g.computeVertexNormals()
+  g.computeBoundingSphere()
+  return g
+}
+
+function line(points: Point[]): Path {
+  const cumulative = [0]
+  for (let i=1;i<points.length;i++) cumulative.push(cumulative[i-1] + dist(points[i-1],points[i]))
+  const length = cumulative.at(-1) ?? 0
+  return {
+    length,
+    at(s, offset=0) {
+      s = Math.max(0, Math.min(length, s))
+      let i = 1
+      while (i < cumulative.length - 1 && cumulative[i] < s) i++
+      const segment = Math.max(1, i)
+      const a = points[segment-1], b = points[segment]
+      const span = Math.max(0.001, cumulative[segment]-cumulative[segment-1])
+      const t = (s-cumulative[segment-1])/span
+      const tx = (b[0]-a[0])/span, tz = (b[1]-a[1])/span
+      return { x: a[0]+(b[0]-a[0])*t-tz*offset, z: a[1]+(b[1]-a[1])*t+tx*offset, tx, tz }
+    },
+  }
+}
+
+function makeDeckY(path: Path, ground: Ground, points: Point[], width=0) {
+  const acrossSamples = Array.from({length:21},(_,i)=>i/20-0.5)
+  const groundHeight = (s:number) => Math.max(...acrossSamples.map(t=>{
+    const p=path.at(s,t*width)
+    return ground(p.x,p.z)
+  }))
+  const start = groundHeight(0)+0.3, end = groundHeight(path.length)+0.3
+  return (s: number) => Math.max(start+(end-start)*s/path.length,groundHeight(s)+0.3)
+}
+
+function position(path: Path, s: number, offset: number, y: number): Vec {
+  const p = path.at(s,offset)
+  return [p.x,y,p.z]
+}
+
+function deck(batch: Batch, path: Path, ground: Ground, points: Point[], width: number, color: THREE.Color, thickness=0.68) {
+  const yAt = makeDeckY(path,ground,points,width)
+  const n = Math.ceil(path.length/1)
+  for (let i=0;i<n;i++) {
+    const s0 = path.length*i/n, s1 = path.length*(i+1)/n
+    const l0 = position(path,s0,-width/2,yAt(s0)), r0 = position(path,s0,width/2,yAt(s0))
+    const l1 = position(path,s1,-width/2,yAt(s1)), r1 = position(path,s1,width/2,yAt(s1))
+    const bl0:Vec=[l0[0],l0[1]-thickness,l0[2]], br0:Vec=[r0[0],r0[1]-thickness,r0[2]]
+    const bl1:Vec=[l1[0],l1[1]-thickness,l1[2]], br1:Vec=[r1[0],r1[1]-thickness,r1[2]]
+    quad(batch,[l0,r0,r1,l1],color)
+    quad(batch,[l0,l1,bl1,bl0],color)
+    quad(batch,[r1,r0,br0,br1],color)
+    quad(batch,[bl0,bl1,br1,br0],color)
+  }
+  return yAt
+}
+
+function roundedPier(batch: Batch, path: Path, s: number, ground: Ground, top: number, along: number, across: number, color: THREE.Color, facets=16) {
+  const center = path.at(s)
+  const base: Vec[] = [], cap: Vec[] = []
+  let baseMean = 0
+  for (let i=0;i<facets;i++) {
+    const a = 2*Math.PI*i/facets
+    const offsetAlong = Math.cos(a)*along, offsetAcross = Math.sin(a)*across
+    const x = center.x + center.tx*offsetAlong - center.tz*offsetAcross
+    const z = center.z + center.tz*offsetAlong + center.tx*offsetAcross
+    const y = ground(x,z)
+    base.push([x,y,z]); cap.push([x,top,z]); baseMean += y
+  }
+  baseMean /= facets
+  top=Math.max(top,...base.map(p=>p[1]))+0.12
+  const baseCenter:Vec=[center.x,baseMean,center.z], capCenter:Vec=[center.x,top,center.z]
+  const light = color.clone().multiplyScalar(1.055), shade = color.clone().multiplyScalar(0.9)
+  for (let i=0;i<facets;i++) {
+    const j=(i+1)%facets, tint=i%3===0?light:i%4===0?shade:color
+    quad(batch,[base[i],base[j],cap[j],cap[i]],tint)
+    const bi=vertex(batch,baseCenter,color), b0=vertex(batch,base[i],color), b1=vertex(batch,base[j],color)
+    batch.indices.push(bi,b0,b1)
+    const ci=vertex(batch,capCenter,light), c0=vertex(batch,cap[i],light), c1=vertex(batch,cap[j],light)
+    batch.indices.push(ci,c1,c0)
+  }
+  return top
+}
+
+function footprint(path: Path, halfWidth: number) {
+  const count = Math.max(2,Math.ceil(path.length/5))
+  const a:Point[] = [], b:Point[] = []
+  for (let i=0;i<=count;i++) {
+    const p=path.at(path.length*i/count,-halfWidth); a.push([p.x,p.z])
+    const q=path.at(path.length*i/count,halfWidth); b.push([q.x,q.z])
+  }
+  return [...a,...b.reverse()]
+}
+
+function customCollision(path:Path, ground:Ground, points:Point[], deckWidth:number, footprintWidth:number, extra:number):Obstacle {
+  let top=-Infinity
+  const yAt=makeDeckY(path,ground,points,deckWidth)
+  for(let i=0;i<=Math.ceil(path.length/2);i++) top=Math.max(top,yAt(path.length*i/Math.ceil(path.length/2)))
+  return {ring:footprint(path,footprintWidth/2+0.65),top:top+extra}
+}
+
+function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground) {
+  const path=line(points), w=Math.max(4.1,width+1.0), yAt=deck(batch,path,ground,points,w,new THREE.Color('#66584b'))
+  const steel=new THREE.Color('#b8793c'), lightSteel=new THREE.Color('#d09651'), darkSteel=new THREE.Color('#795032')
+  const sleeper=new THREE.Color('#645142'), rail=new THREE.Color('#3f4444'), stone=new THREE.Color('#aaa69a')
+  const half=w/2-0.18, top=path.length
+  for(let s=0;s<top;s+=0.72) {
+    const y=yAt(s)+0.13
+    beam(batch,position(path,s,-half,y),position(path,s,half,y),0.14,0.12,sleeper)
+  }
+  for(const t of [-0.71,0.71]) {
+    beam(batch,position(path,0,t,yAt(0)+0.23),position(path,top,t,yAt(top)+0.23),0.12,0.22,rail)
+  }
+  const panel=4.5, side=2.2, lower=0.48, upper=3.55
+  for(const t of [-side,side]) {
+    beam(batch,position(path,0,t,yAt(0)+lower),position(path,top,t,yAt(top)+lower),0.27,0.30,darkSteel)
+    beam(batch,position(path,0,t,yAt(0)+upper),position(path,top,t,yAt(top)+upper),0.29,0.32,steel)
+    for(let s=0;s<top;s+=panel) {
+      const e=Math.min(top,s+panel), y0=yAt(s), y1=yAt(e)
+      beam(batch,position(path,s,t,y0+lower),position(path,s,t,y0+upper),0.23,0.28,lightSteel)
+      beam(batch,position(path,s,t,y0+lower),position(path,e,t,y1+upper),0.17,0.23,steel)
+      beam(batch,position(path,s,t,y0+upper),position(path,e,t,y1+lower),0.16,0.22,darkSteel)
+      beam(batch,position(path,s,-side,y0+0.1),position(path,s,side,y0+0.1),0.15,0.16,darkSteel)
     }
-    const spans=truss ? 3 : alarico ? 4 : Math.max(1,Math.round(length/29))
-    const segment=length/spans
-    const pos=(s:number,t:number,h:number):Vec => {
-      const [x,z]=point(s,t)
-      return [x,deck+h,z]
+  }
+  beam(batch,position(path,top,-side,yAt(top)+lower),position(path,top,-side,yAt(top)+upper),0.23,0.28,lightSteel)
+  beam(batch,position(path,top,side,yAt(top)+lower),position(path,top,side,yAt(top)+upper),0.23,0.28,lightSteel)
+
+  for(const s of [path.length/3,2*path.length/3]) {
+    const topY=yAt(s)-0.58
+    roundedPier(batch,path,s,ground,topY,3.0,2.25,stone,20)
+    beam(batch,position(path,s,-2.35,topY+0.03),position(path,s,2.35,topY+0.03),4.8,0.32,new THREE.Color('#969187'))
+  }
+  return customCollision(path,ground,points,w,w,upper+0.4)
+}
+
+function archedBridge(batch:Batch, points:Point[], width:number, ground:Ground, spans:number) {
+  const path=line(points), yAt=deck(batch,path,ground,points,width,new THREE.Color('#9c988e'))
+  const stone=new THREE.Color('#b9b1a2'), stoneLight=new THREE.Color('#cec4b3'), stoneShade=new THREE.Color('#918a7f')
+  const deckUnder=0.68, halfSide=width*0.48, spring:number[]=[]
+  for(let i=0;i<=spans;i++) {
+    const s=path.length*i/spans
+    if(i===0||i===spans) spring.push(yAt(s)-0.78)
+    else {
+      const top=roundedPier(batch,path,s,ground,yAt(s)-1.0,Math.min(3.1,path.length/spans*0.13),width*0.38+0.25,stone,18)
+      spring.push(top-0.82)
     }
-    const strip=(s1:number,s2:number,t:number,h:number,width:number,depth:number,tint:number) =>
-      beam(pos(s1,t,h),pos(s2,t,h),width,depth,tint)
-    const pillar=(s:number,t:number,y1:number,y2:number,width:number,thickness:number,tint:number) =>
-      strip(s-thickness/2,s+thickness/2,t,(y1+y2)/2,width,y2-y1,tint)
-    const block=0x9c9081, stone=0xc4b49d, steel=0x504a42, rust=0x884b31
-    strip(0,length,0,-.55,w,1.05,railway?steel:block)
-    strip(0,length,0,0,w-.2,.09,railway?0x604e40:0x817e79)
-    for (let i=0;i<=spans;i++) {
-      const s=i*segment
-      const bottom=Math.min(ground(...point(s,0)),ground(...point(s,-w*.5)),ground(...point(s,w*.5)))-deck-3
-      pillar(s,0,bottom,-.9,w*.87,alarico?3.5:2,block)
-      pillar(s,0,-1.7,-.85,w+1,alarico?5:3.3,stone)
-      if (i===spans || railway || segment<13) continue
-      for (const side of [-1,1]) {
-        const recess=alarico?5.3:3
-        for (let j=0;j<12;j++) {
-          const arc=(k:number)=>pos(s+segment*k/12,side*w*.385,-1.15-recess*(2*k/12-1)**2)
-          beam(arc(j),arc(j+1),1.1,.94,stone)
-        }
+  }
+
+  for(let span=0;span<spans;span++) {
+    const s0=path.length*span/spans, s1=path.length*(span+1)/spans
+    const count=Math.ceil((s1-s0)/1.9)
+    const t0=spring[span], t1=spring[span+1]
+    const riseMax=Math.min(3.7,(s1-s0)*0.12)
+    let rise=riseMax
+    for(const f of [0.2,0.35,0.5,0.65,0.8]) {
+      const s=s0+(s1-s0)*f, base=t0+(t1-t0)*f, sine=Math.sin(Math.PI*f)
+      rise=Math.min(rise,(yAt(s)-1.15-base)/sine)
+    }
+    rise=Math.max(0.35,rise)
+    const inner=(s:number)=>t0+(t1-t0)*(s-s0)/(s1-s0)+rise*Math.sin(Math.PI*(s-s0)/(s1-s0))
+    const outer=(s:number)=>inner(s)+1.0
+    for(let j=0;j<count;j++) {
+      const a=s0+(s1-s0)*j/count, b=s0+(s1-s0)*(j+1)/count
+      for(const side of [-1,1]) {
+        const t=side*halfSide
+        const i0=position(path,a,t,inner(a)), i1=position(path,b,t,inner(b))
+        const o0=position(path,a,t,outer(a)), o1=position(path,b,t,outer(b))
+        const u0=position(path,a,t,yAt(a)-deckUnder), u1=position(path,b,t,yAt(b)-deckUnder)
+        quad(batch,[i0,i1,o1,o0],j%4===0?stoneLight:stone)
+        if(yAt(a)-deckUnder>outer(a)+0.03 && yAt(b)-deckUnder>outer(b)+0.03) quad(batch,[o0,o1,u1,u0],j%3===0?stoneShade:stone)
+      }
+      const oNear0=position(path,a,-halfSide,outer(a)), oFar0=position(path,a,halfSide,outer(a))
+      const oNear1=position(path,b,-halfSide,outer(b)), oFar1=position(path,b,halfSide,outer(b))
+      const iNear0=position(path,a,-halfSide,inner(a)), iFar0=position(path,a,halfSide,inner(a))
+      const iNear1=position(path,b,-halfSide,inner(b)), iFar1=position(path,b,halfSide,inner(b))
+      quad(batch,[oNear0,oFar0,oFar1,oNear1],stoneLight)
+      quad(batch,[iNear1,iFar1,iFar0,iNear0],stoneShade)
+    }
+  }
+
+  for(const side of [-1,1]) {
+    const t=side*(width/2-0.22), railY=(s:number)=>yAt(s)+0.72
+    beam(batch,position(path,0,t,yAt(0)+0.24),position(path,path.length,t,yAt(path.length)+0.24),0.45,0.42,stoneShade)
+    beam(batch,position(path,0,t,railY(0)),position(path,path.length,t,railY(path.length)),0.34,0.32,stoneLight)
+    for(let s=0;s<=path.length;s+=3.8) {
+      const y=yAt(s)
+      beam(batch,position(path,s,t,y+0.32),position(path,s,t,y+0.72),0.3,0.55,stone)
+    }
+  }
+  return customCollision(path,ground,points,width,width,1.35)
+}
+
+function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, id:number, ground:Ground) {
+  const a=p[0], b=p[p.length-1], length=dist(a,b)
+  if(length<3) return
+  const railway=kind==='narrow_gauge'||kind==='rail'
+  const dx=(b[0]-a[0])/length, dz=(b[1]-a[1])/length
+  const point=(s:number,t:number):Point=>[a[0]+s*dx-t*dz,a[1]+s*dz+t*dx]
+  let deck=Math.max(ground(...a),ground(...b))+.35
+  for(let s=1;s<length;s+=1.8) for(const t of [-1,0,1]) deck=Math.max(deck,ground(...point(s,t*w*.5))+.28)
+  const spans=Math.max(1,Math.round(length/29)), segment=length/spans
+  const pos=(s:number,t:number,h:number):Vec=>{const [x,z]=point(s,t);return [x,deck+h,z]}
+  function beamLegacy(a:Vec,b:Vec,width:number,depth:number,tint:number) {
+    const start=new THREE.Vector3(...a),end=new THREE.Vector3(...b),u=end.clone().sub(start),len=u.length()
+    if(len<.001)return
+    u.normalize()
+    const wv=Math.abs(u.y)>.999?new THREE.Vector3(0,0,1):u.clone().cross(new THREE.Vector3(0,1,0)).normalize()
+    const v=wv.clone().cross(u)
+    const m=new THREE.Matrix4().makeBasis(u.multiplyScalar(len),v.multiplyScalar(depth),wv.multiplyScalar(width))
+    m.setPosition(start.lerp(end,.5));shapes.push([m,tint])
+  }
+  const strip=(s1:number,s2:number,t:number,h:number,width:number,depth:number,tint:number)=>beamLegacy(pos(s1,t,h),pos(s2,t,h),width,depth,tint)
+  const pillar=(s:number,t:number,y1:number,y2:number,width:number,thickness:number,tint:number)=>strip(s-thickness/2,s+thickness/2,t,(y1+y2)/2,width,y2-y1,tint)
+  const block=0x9c9081,stone=0xc4b49d,steel=0x504a42,rust=0x884b31
+  strip(0,length,0,-.55,w,1.05,railway?steel:block)
+  strip(0,length,0,0,w-.2,.09,railway?0x604e40:0x817e79)
+  for(let i=0;i<=spans;i++) {
+    const s=i*segment
+    const bottom=Math.min(ground(...point(s,0)),ground(...point(s,-w*.5)),ground(...point(s,w*.5)))-deck-3
+    pillar(s,0,bottom,-.9,w*.87,2,block)
+    pillar(s,0,-1.7,-.85,w+1,3.3,stone)
+    if(i===spans||railway||segment<13)continue
+    for(const side of [-1,1]) {
+      for(let j=0;j<12;j++) {
+        const arc=(k:number)=>pos(s+segment*k/12,side*w*.385,-1.15-3*(2*k/12-1)**2)
+        beamLegacy(arc(j),arc(j+1),1.1,.94,stone)
       }
     }
-    for (const side of [-1,1]) {
-      if (railway) {
-        strip(0,length,side*.475,.17,.1,.17,0x302a26)
-        strip(0,length,side*w*.47,.49,.11,.15,rust)
-        if (truss) {
-          const t=side*(w*.5+.35)
-          for (const h of [-1.6,1.7]) strip(0,length,t,h,.32,.31,rust)
-          for (let i=0;i<spans;i++) {
-            const s=i*segment
-            for (let j=0;j<11;j++) {
-              const x=s+j*segment/11
-              const y=x+segment/11
-              beam(pos(x,t,-1.58),pos(y,t,1.68),.17,.23,rust)
-              beam(pos(x,t,1.68),pos(y,t,-1.58),.16,.19,0xad6b43)
-            }
-            pillar(s,t,-1.6,1.7,.3,.44,steel)
-          }
-          pillar(length,t,-1.6,1.7,.3,.44,steel)
-        }
-        continue
-      }
-      const t=side*(w/2-.16)
-      const sidewalk=w>6?1.18:.43
+  }
+  for(const side of [-1,1]) {
+    if(railway) {
+      strip(0,length,side*.475,.17,.1,.17,0x302a26)
+      strip(0,length,side*w*.47,.49,.11,.15,rust)
+    } else {
+      const t=side*(w/2-.16),sidewalk=w>6?1.18:.43
       strip(0,length,side*(w-sidewalk)/2,.115,sidewalk,.23,stone)
       strip(0,length,side*w/2,-.55,.25,.49,stone)
-      for (const h of [.65,1.21]) strip(0,length,t,h,.10,.10,steel)
-      for (let s=0;s<length;s+=2.2) pillar(s,t,.2,1.26,.105,.115,steel)
-      if (w<7) continue
-      for (let s=6;s<length-3;s+=20) {
+      for(const h of [.65,1.21])strip(0,length,t,h,.10,.10,steel)
+      for(let s=0;s<length;s+=2.2)pillar(s,t,.2,1.26,.105,.115,steel)
+      if(w>7)for(let s=6;s<length-3;s+=20) {
         pillar(s,t,.18,4.8,.135,.145,steel)
         pillar(s,t,.19,1.14,.28,.28,steel)
-        beam(pos(s,t,4.74),pos(s,t-side*.8,5.15),.13,.14,steel)
+        beamLegacy(pos(s,t,4.74),pos(s,t-side*.8,5.15),.13,.14,steel)
         pillar(s,t-side*.81,4.93,5.19,.51,.5,0xf7e4b7)
         pillar(s,t-side*.81,5.19,5.28,.6,.55,steel)
       }
     }
-    if (railway) {
-      for (let s=.5;s<length;s+=.9) beam(pos(s,-.9,.09),pos(s,.9,.09),.2,.11,0x9c7d5f)
-    } else if (w>=7) {
-      for (let s=2;s<length-3;s+=6) strip(s,s+3,0,.056,.14,.026,0xe7d8b8)
-    }
-    for (const side of [-1,1]) {
-      const s=side<0 ? 0:length
-      const approach=Math.min(28,Math.max(3, (deck-(side<0?ya:yb))*2.3))
-      const [x,z]=point(s+side*approach,0)
-      const h=ground(x,z)-deck
-      beam(pos(s,0,-.37),pos(s+side*approach,0,h-.33),w,.76,railway?steel:0x918b82)
-      obstacles.push({ring:[point(s,-w/2),point(s,w/2),point(s+side*approach,w/2),point(s+side*approach,-w/2)],top:deck+Math.max(0,h)})
-    }
-    const t=w/2+.5
-    obstacles.push({ring:[point(0,-t),point(0,t),point(length,t),point(length,-t)],top:deck+(truss?2:1.28)})
   }
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),shapes.length)
-  const c=new THREE.Color()
-  shapes.forEach(([m,tint],i)=>{
-    mesh.setMatrixAt(i,m)
-    mesh.setColorAt(i,c.setHex(tint))
-  })
-  mesh.castShadow=mesh.receiveShadow=true
-  scene.add(mesh)
+  if(railway) for(let s=.5;s<length;s+=.9)beamLegacy(pos(s,-.9,.09),pos(s,.9,.09),.2,.11,0x9c7d5f)
+  else if(w>=7)for(let s=2;s<length-3;s+=6)strip(s,s+3,0,.056,.14,.026,0xe7d8b8)
+  for(const side of [-1,1]) {
+    const s=side<0?0:length,approach=Math.min(28,Math.max(3,(deck-(side<0?ground(...a):ground(...b)))*2.3))
+    const [x,z]=point(s+side*approach,0),h=ground(x,z)-deck
+    beamLegacy(pos(s,0,-.37),pos(s+side*approach,0,h-.33),w,.76,railway?steel:0x918b82)
+    obstacles.push({ring:[point(s,-w/2),point(s,w/2),point(s+side*approach,w/2),point(s+side*approach,-w/2)],top:deck+Math.max(0,h)})
+  }
+  obstacles.push({ring:[point(0,-w/2-.5),point(0,w/2+.5),point(length,w/2+.5),point(length,-w/2-.5)],top:deck+1.28})
+}
+
+export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:Ground):Obstacle[] {
+  const shapes:[THREE.Matrix4,number][]=[]
+  const obstacles:Obstacle[]=[]
+  const detailed=makeBatch()
+  for(const {p,w,kind,id} of bridges) {
+    if(p.length<2)continue
+    if(id===112628063) {
+      const path=line(p)
+      if(path.length<3)continue
+      obstacles.push(railwayBridge(detailed,p,w,ground))
+    } else if(id===36913600) {
+      const path=line(p)
+      if(path.length<3)continue
+      obstacles.push(archedBridge(detailed,p,w,ground,4))
+    } else if(id===120661967) {
+      const path=line(p)
+      if(path.length<3)continue
+      obstacles.push(archedBridge(detailed,p,w,ground,2))
+    } else legacyBridge(shapes,obstacles,p,w,kind,id,ground)
+  }
+  if(detailed.indices.length) {
+    const mesh=new THREE.Mesh(geometry(detailed),new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))
+    mesh.castShadow=mesh.receiveShadow=true
+    scene.add(mesh)
+  }
+  if(shapes.length) {
+    const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),shapes.length)
+    const c=new THREE.Color()
+    shapes.forEach(([m,tint],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c.setHex(tint))})
+    mesh.castShadow=mesh.receiveShadow=true
+    scene.add(mesh)
+  }
   return obstacles
 }

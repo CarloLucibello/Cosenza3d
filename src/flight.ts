@@ -14,11 +14,12 @@ const frames = [
   [34, 79, 284, -25, 148, -14],
   [41, 79, 278, 28, 128, -18],
   [46, 72, 299, 64, 149, -22],
-  [52, 94, 347, 131, 210, -5],
-  [60, 54, 394, 222, 226, -9],
-  [68, 23, 411, 320, 253, -23],
-  [75, -16, 422, 406, 307, -29],
-  [82, -96, 431, 447, 365, -26],
+  [52, 66, 346, 129, 210, -3],
+  [60, -29, 384, 218, 202, -8],
+  [63, -49, 391, 256, 200, -16],
+  [68, -14, 404, 321, 249, -28],
+  [75, -12, 424, 408, 313, -29],
+  [82, -96, 431, 447, 369, -26],
   [90, -161, 435, 375, 352, -14]
 ]
 
@@ -74,6 +75,7 @@ export class Flight {
   pose = tourPose(0)
   speed = 0
   elapsed: number | null = null
+  completed=false
   warning = ''
   private vx=0
   private vy=0
@@ -86,12 +88,13 @@ export class Flight {
     this.obstacle=spatialIndex(solids)
   }
 
-  reset(t=0) {
-    this.pose=tourPose(t)
+  reset(start:number|Pose=0) {
+    this.pose=typeof start==='number'?tourPose(start):{...start}
     const p=this.pose
     p.y=Math.max(p.y, this.floor(p.x,p.z)+3, this.obstacle(p.x,p.z)+2)
     this.speed=this.vx=this.vy=this.vz=0
     this.elapsed=null
+    this.completed=false
     this.warning=''
   }
 
@@ -103,6 +106,7 @@ export class Flight {
 
   step(dt:number,k:Input) {
     this.warning=''
+    this.completed=false
     if (k.forward || k.right || k.climb || k.turn || k.tilt) this.elapsed=null
     if (this.elapsed!==null) {
       this.elapsed=Math.min(duration,this.elapsed+dt)
@@ -110,7 +114,10 @@ export class Flight {
       p.y=Math.max(p.y,this.floor(p.x,p.z)+3,this.obstacle(p.x,p.z)+2)
       this.speed=Math.hypot(p.x-this.pose.x,p.z-this.pose.z,p.y-this.pose.y)/dt
       this.pose=p
-      if (this.elapsed>=duration) this.elapsed=null
+      if (this.elapsed>=duration) {
+        this.completed=true
+        this.elapsed=null
+      }
       return
     }
     this.look(k.turn*dt*78,k.tilt*dt*57)
@@ -126,7 +133,14 @@ export class Flight {
     const h=dt/steps
     for (let i=0;i<steps;i++) {
       let x=p.x+this.vx*h, z=p.z+this.vz*h
-      if (Math.max(Math.abs(x),Math.abs(z))>500) this.warning='Limite dell’area di volo'
+      if (Math.abs(x)>500) {
+        this.warning='Limite dell’area di volo'
+        this.vx=0
+      }
+      if (Math.abs(z)>500) {
+        this.warning='Limite dell’area di volo'
+        this.vz=0
+      }
       x=clamp(x,-500,500)
       z=clamp(z,-500,500)
       const pass=(ex:number,ez:number)=>this.obstacle(ex,ez)+1.5<=p.y+.001

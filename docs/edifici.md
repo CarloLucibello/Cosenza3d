@@ -1,56 +1,38 @@
-# Edifici
+# Edifici del centro storico
 
-## Fonte e licenza
+## Geometrie ed eccezioni
 
-Le sagome e gli attributi provengono da **EUBUCCO v0.2**, partizione Calabria
-`ITF6.parquet`, filtrata sul comune EUBUCCO `IT078045` (Cosenza). Il file
-originale è conservato localmente in `.cache/edifici/ITF6.parquet` e non viene
-incluso nei dati pubblicati. EUBUCCO distribuisce la banca dati con licenza
-**Open Database License (ODbL) 1.0**. La redistribuzione di estratti o di una
-banca dati derivata deve mantenere attribuzione e avviso ODbL; la condivisione
-pubblica di una banca dati derivata può comportare l'obbligo di condividerla
-con la stessa licenza. Prima della distribuzione del gioco, includere nel
-riquadro crediti l'attribuzione a EUBUCCO e il collegamento alla licenza.
+[Il dataset EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce sagome e altezze stimate. Lo script `scripts/buildings.py` legge il parquet della Calabria, seleziona il comune `IT078045` e passa da EPSG:3035 a EPSG:32633. Per ogni vertice calcola le coordinate locali in metri `[E − 608550, 4349660 − N]`. I fabbricati che attraversano il bordo del chilometro quadrato restano interi.
 
-Attribuzione suggerita: “Edifici: EUBUCCO v0.2, © EUBUCCO contributors,
-ODbL 1.0; sagome ritagliate e trasformate per Cosenza in volo.”
+Le correzioni persistenti in `scripts/building_overrides.json` sono indicizzate per ID EUBUCCO.
 
-## Trasformazioni
+| Campo | Effetto |
+|---|---|
+| `exclude` | Lascia spazio al Duomo, al Castello e agli annessi. |
+| `h` | Imposta un'altezza in metri. In `source` restano stima iniziale e provenienza. |
+| `steps` | Suddivide la sagoma in corpi che seguono il pendio. Il suffisso numerico dopo l'ID distingue le parti. |
 
-- Il parquet dichiara geometrie in ETRS89-extended / LAEA Europe (EPSG:3035).
-- Lo script trasforma a WGS 84 / UTM zona 33N (EPSG:32633), in metri.
-- `buildings.json` contiene le sagome che intersecano il quadrato
-  `[608050, 609050] × [4349160, 4350160]`. Le sagome che attraversano il bordo
-  restano intere; un'origine che genera più parti riceve ID con suffisso
-  numerico. Le coordinate sono locali `[x, z]`, con `x=E−608550` e
-  `z=4349660−N`.
-- Ogni edificio mantiene l'altezza EUBUCCO e il suo campo `height_source`.
-  Se l'altezza manca, usa `floors × 3 m` o 6 m, indicando il fallback in
-  `source`. `h` è in metri.
-- `context.json` contiene i poligoni comunali che non intersecano il riquadro,
-  semplificati con tolleranza 1 m e coordinate arrotondate a metri interi.
-  Ogni elemento è `[ring, h]` in coordinate locali `[x, z]`.
-- `scripts/building_overrides.json` contiene correzioni manuali per ID EUBUCCO.
-  Le chiavi accettano `{"h": valore}` o `{"exclude": true}`; lo script le
-  applica a ogni rigenerazione. Le sagome sovrapposte alle impronte curate del
-  Duomo e del Castello sono escluse per lasciare spazio ai modelli dei
-  monumenti; il file conserva i cinque ID interessati.
+Per i 17 isolati selezionati, la direzione di massima salita approssima i campioni del DEM sul contorno con un piano ai minimi quadrati. I tagli sono perpendicolari alla salita. La procedura cerca di evitare frammenti inferiori a 12 m² e verifica che la somma delle aree corrisponda alla superficie originale. Il numero di parti varia con la forma e il dislivello residuo. I confini interni sono una scelta grafica.
 
-Le altezze EUBUCCO sono prevalentemente stimate: la provenienza è mantenuta
-per edificio per distinguere stime e valori derivati da OpenStreetMap.
+Il complesso `5dc582b09d6e4532-0`, alle spalle del Rendano, copre circa 35 m di dislivello. Ora è suddiviso in nove parti alte indicativamente 10,5 m. L'edificio `25dc88463fea4fdc-0`, a sud di San Domenico, è stato abbassato a 11,5 m per lasciare visibile la navata. Le due correzioni derivano dai [confronti visivi](places/confronti.md).
+
+`buildings.json` contiene 457 componenti dopo le correzioni. All'avvio `addPlaces` sostituisce dieci di queste componenti con i modelli dedicati e le loro collisioni. `context.json` conserva 5.859 componenti comunali esterne al quadrato, semplificate con tolleranza 1 m. La scena visualizza quelle con centro approssimativo entro 3,2 km e altezza sufficiente.
+
+## Coperture e facciate
+
+Le piante rettangolari hanno un colmo lungo il lato maggiore. Per gli edifici irregolari il generatore triangola l'impronta con i cortili e alza i punti medi dei soli lati condivisi fra due triangoli. L'altezza dipende dalla distanza dal contorno. Restano fissi i bordi esterni e i bordi dei cortili. I comignoli e le antenne poggiano sui colmi. Le falde abbastanza ampie possono avere un lucernario rettangolare.
+
+Ogni settore da 250 m raggruppa facciate, tetti e dettagli usando tre materiali condivisi. `buildingTop` stima per eccesso la quota della copertura e dei piccoli elementi per le collisioni. `npm run check:world` controlla la superficie dei tetti in proiezione orizzontale, i cortili e il margine del percorso.
 
 ## Rigenerazione
 
-Con `uv` installato e accesso alla rete per la prima risoluzione delle
-dipendenze:
+Prepara prima [il terreno](rilievo.md). Il file regionale resta nella cache locale.
 
 ```sh
-mkdir -p .cache/edifici .cache/uv
-curl -L 'https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=ITF6/ITF6.parquet' \
+mkdir -p .cache/edifici
+curl -fL 'https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=ITF6/ITF6.parquet' \
   -o .cache/edifici/ITF6.parquet
-UV_CACHE_DIR="$PWD/.cache/uv" uv run --script scripts/buildings.py
+uv run scripts/buildings.py
 ```
 
-Lo script usa DuckDB per leggere il parquet, Shapely per ritagliare e
-semplificare e pyproj per la trasformazione di coordinate. Le dipendenze sono
-dichiarate nel blocco PEP 723 in testa a `scripts/buildings.py`.
+Per le attribuzioni e i termini dei dati derivati vedi [l'avviso incluso nel gioco](../public/data/README.txt).

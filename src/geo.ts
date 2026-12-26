@@ -30,6 +30,7 @@ export function sampleGrid(data: Float32Array, size: number, step: number): Grou
 }
 
 export type WaterPoint = { x:number, z:number, y:number, half:number, along:number }
+export const weir = -25
 
 export function channels(rivers: River[]): WaterPoint[][] {
   return rivers.flatMap(({name, p, w}) => {
@@ -40,13 +41,19 @@ export function channels(rivers: River[]): WaterPoint[][] {
     for (let i=1;i<p.length;i++) s.push(s[i-1]+dist(p[i-1],p[i]))
     const result: WaterPoint[] = []
     for (let i=1;i<p.length;i++) {
-      const n = Math.ceil((s[i]-s[i-1])/3)
-      for (let j=i===1 ? 0 : 1;j<=n;j++) {
-        const t = j/n
+      const length = s[i]-s[i-1]
+      const n = Math.ceil(length/3)
+      const samples = Array.from({length:n},(_,j)=>(j+1)/n)
+      if (i===1) samples.unshift(0)
+      if (!busento && i===confluence+1) {
+        for (const d of [weir+.55,weir,weir-.6,weir-1.6]) if (-d<length) samples.push(-d/length)
+        samples.sort((a,b)=>a-b)
+      }
+      for (const t of samples) {
         const x = mix(p[i-1][0],p[i][0],t), z = mix(p[i-1][1],p[i][1],t)
         if (Math.max(Math.abs(x),Math.abs(z)) > 780) continue
         const d = s[confluence]-mix(s[i-1],s[i],t)
-        const y = 225.4 + (d<0 ? d*.006 : busento ?
+        const y = 225.4 + (d<0 ? d*.006-.88*smooth((weir-d)/.6) : busento ?
           13.4*(1-Math.exp(-d/174)) + d*.004 : 9*(1-Math.exp(-d/239)) + d*.0115)
         const half = w/2 + Math.sin(d/25)*.46 + Math.sin(d/7)*.22 + (d<0 ? 2 : 0)
         result.push({ x,z,y,half,along:d })

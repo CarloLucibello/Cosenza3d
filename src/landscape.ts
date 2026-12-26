@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { type Ground, type Network, type WaterPoint, random, clamp } from './geo.ts'
+import { type Ground, type Network, type WaterPoint, random, clamp, weir } from './geo.ts'
 
 export function daylight(scene: THREE.Scene, mobile: boolean) {
   const sun = new THREE.DirectionalLight(0xffedd3, 2.59)
@@ -62,31 +62,45 @@ export function daylight(scene: THREE.Scene, mobile: boolean) {
 }
 
 export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Texture, farMap: THREE.Texture) {
-  for (const [radius, step, map] of [[6000,30,farMap],[750,5,nearMap]] as const) {
-    const n=radius*2/step+1
-    const points = new Float32Array(n*n*3), uv = new Float32Array(n*n*2), indices:number[]=[]
+  for (const close of [false,true]) {
+    const radius=close?750:6000, map=close?nearMap:farMap
+    const axis:number[]=[]
+    for (let x=-radius;x<=radius;x+=close?5:x< -1500 || x>=1500?60:30) axis.push(x)
+    const n=axis.length, points=new Float32Array(n*n*3), uv=new Float32Array(n*n*2)
+    const grid=new THREE.BufferGeometry()
+    const sectors=new Map<number,number[]>()
     for (let row=0;row<n;row++) for (let col=0;col<n;col++) {
-      const i=row*n+col, x=col*step-radius, z=row*step-radius
+      const i=row*n+col, x=axis[col], z=axis[row]
       points[3*i]=x
       points[3*i+1]=ground(x,z)
       points[3*i+2]=z
-      uv[2*i]=col/(n-1)
-      uv[2*i+1]=1-row/(n-1)
+      uv[2*i]=.5+x/(2*radius)
+      uv[2*i+1]=.5-z/(2*radius)
       if (row===n-1 || col===n-1) continue
-      if (radius===6000 && Math.max(Math.abs(x+15),Math.abs(z+15))<750) continue
-      indices.push(i,i+n,i+1,i+1,i+n,i+n+1)
+      if (!close && Math.max(Math.abs(x+15),Math.abs(z+15))<750) continue
+      const key=Math.floor(row/50)*10+Math.floor(col/50)
+      if (!sectors.has(key)) sectors.set(key,[])
+      sectors.get(key)!.push(i,i+n,i+1,i+1,i+n,i+n+1)
     }
-    const geo = new THREE.BufferGeometry()
-    geo.setAttribute('position',new THREE.BufferAttribute(points,3))
-    geo.setAttribute('uv',new THREE.BufferAttribute(uv,2))
-    geo.setIndex(indices)
-    geo.computeVertexNormals()
+    // Shared normals avoid a change of light along sector boundaries.
+    grid.setAttribute('position',new THREE.BufferAttribute(points,3))
+    grid.setAttribute('uv',new THREE.BufferAttribute(uv,2))
+    grid.setIndex([...sectors.values()].flat())
+    grid.computeVertexNormals()
     map.colorSpace=THREE.SRGBColorSpace
     map.anisotropy=4
-    const mesh = new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map}))
-    mesh.receiveShadow = radius===750
-    mesh.castShadow = radius===750
-    scene.add(mesh)
+    const material=new THREE.MeshLambertMaterial({map})
+    for (const indices of sectors.values()) {
+      const geo=new THREE.BufferGeometry()
+      for (const [name,attr] of Object.entries(grid.attributes)) geo.setAttribute(name,attr)
+      geo.setIndex(indices)
+      const bounds=new THREE.Box3(), vertex=new THREE.Vector3()
+      for (const i of indices) bounds.expandByPoint(vertex.fromArray(points,3*i))
+      geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere())
+      const mesh=new THREE.Mesh(geo,material)
+      mesh.receiveShadow=mesh.castShadow=close
+      scene.add(mesh)
+    }
   }
 }
 
@@ -111,19 +125,26 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   geo.setIndex(index)
   geo.computeVertexNormals()
-  const material = new THREE.MeshPhongMaterial({color:0x438e8d,specular:0x7faea8,shininess:24,side:THREE.DoubleSide})
+  const material = new THREE.MeshPhongMaterial({color:0x3e797b,specular:0x9abab6,shininess:31,side:THREE.DoubleSide})
   const time = { value:0 }
   material.onBeforeCompile = shader => {
     shader.uniforms.seconds = time
+    shader.uniforms.lip = {value:weir}
     shader.vertexShader = 'varying vec2 river;\n' + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv;')
-    shader.fragmentShader = 'uniform float seconds; varying vec2 river;\n' + shader.fragmentShader.replace('#include <color_fragment>',`
+    shader.fragmentShader = 'uniform float seconds, lip; varying vec2 river;\n' + shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
-      float s=river.y+seconds*1.35;
-      float w=sin(s*4.+sin(river.x*17.+s*.6)*1.3)+sin(s*6.6-river.x*13.)*.55;
+      float s=river.y+seconds*1.35, u=river.x;
+      float w=sin(s*4.+sin(u*17.+s*.6)*1.3)+sin(s*6.6-u*13.)*.55;
+      float wave=sin(s*3.1+u*52.)*.4+sin(u*115.-s*1.5)*.24;
       float edge=smoothstep(.42,.98,abs(river.x));
-      diffuseColor.rgb*=1.+w*.085;
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.245,.39,.295),edge*.64);
-      diffuseColor.rgb+=.18*smoothstep(1.44,1.55,w);
+      diffuseColor.rgb*=1.+w*.095+wave*.075;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.32,.195),edge*.69);
+      diffuseColor.rgb+=.17*smoothstep(1.38,1.64,w+wave*.35);
+      float d=lip-river.y;
+      float drop=smoothstep(-.2,.35,d)*(1.-smoothstep(.5,1.2,d));
+      float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,4.6,d+wave+w*.53));
+      float fizz=sin(u*159.+.76*sin(s*10.+u*67.))*.2+wave*.22;
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.88,.84),clamp(drop*(.52+fizz)+foam*(.83+fizz),0.,1.));
     `)
   }
   const mesh=new THREE.Mesh(geo,material)
@@ -154,8 +175,9 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
   const buckets = new Map<number,Network['trees']>()
   for (const tree of trees) {
     const [x,z]=tree
+    if (Math.abs(x+92)<7 && Math.abs(z-295)<11) continue
     if (mobile && Math.max(Math.abs(x),Math.abs(z))>470 && rand()<.66) continue
-    const key=Math.floor((x+750)/500)+3*Math.floor((z+750)/500)
+    const key=Math.floor((x+750)/375)+4*Math.floor((z+750)/375)
     if (!buckets.has(key)) buckets.set(key,[])
     buckets.get(key)!.push(tree)
   }

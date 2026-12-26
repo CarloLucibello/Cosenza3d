@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { type Network, type Point, rad } from './geo.ts'
 import type { Building } from './buildings.ts'
-import { type Flight, duration } from './flight.ts'
+import { type Flight, type Pose, duration } from './flight.ts'
 import { controls } from './input.ts'
-import { chart, stops } from './map.ts'
+import { chart, locationName, stops, visits } from './map.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
@@ -34,15 +34,16 @@ const table = [
   ['Gira e inclina la vista','← → ↑ ↓'],['Accelera','Maiusc'],['Ritorna al punto di partenza','R'],
   ['Mappa e punti di partenza','M'],['Etichette dei luoghi','L'],['Volo guidato','G'],['Pausa','P']
 ]
+const touchHelp = '<p>Muovi la leva sinistra per volare. Con la destra sali, scendi e ruoti. Trascina un dito sul paesaggio per orientare la visuale.</p>'+
+  '<p>Rilascia le leve per fermarti in aria. Tocca la mappa per cambiare punto di partenza o la casa per tornare alla confluenza.</p>'
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera. Rilascia i comandi per restare in volo stazionario.</p>' +
-  '<p class="touch-only">Muovi la leva sinistra per volare. Con la destra sali o scendi e ruoti. Trascina un dito sul paesaggio per orientare la visuale.</p>' +
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
   <p>Prima area esplorabile di 1 km² intorno al centro storico di Cosenza. Quote in metri sopra il suolo, edifici e monumenti ricostruiti con altezze stimate.</p>
   <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
   <p>Rilievo riproiettato, ricampionato e adattato agli alvei. Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="./data/README.txt">Fonti e dati scaricabili</a> · Three.js · Manrope · IBM Plex Mono</p>`
-type Page='pause'|'help'|'map'|'info'
+type Page='pause'|'help'|'map'|'info'|'results'
 
 export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:Building[],context:[Point[],number][]) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
@@ -51,27 +52,36 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
   const drawMap=chart(network,buildings,context)
   const view=el<HTMLCanvasElement>('map')
   let labels=true, guided=false, lastUpdate=-Infinity, lastMap=-Infinity
+  let samples:number[]|null=null
   const marks=stops.map((stop,i)=>{
     const button=document.createElement('button')
-    button.className='mark'
+    button.className=i===0?'mark river':'mark'
     button.innerHTML='<span>'+stop.name+'<em></em></span>'
     button.title='Vai a '+stop.name
     button.onclick=()=>jump(stop.t)
     el('marks').append(button)
     const target=new THREE.Vector3(stop.x,flight.floor(stop.x,stop.z)+stop.lift,stop.z)
-    return {button, distance:button.querySelector('em')!, target, width:[152,110,239][i]}
+    return {button, distance:button.querySelector('em')!, target, width:[152,110,239][i],river:i===0}
   })
 
-  function jump(t=0) {
+  function jump(t:number|Pose=0) {
     input.clear()
+    samples=null
     flight.reset(t)
     if (dialog.open) dialog.close()
     lastMap=lastUpdate=-Infinity
   }
   function toggleTour() {
     input.clear()
+    samples=null
     if (flight.elapsed===null) { jump(); flight.elapsed=0 }
     else flight.elapsed=null
+  }
+  function measure() {
+    jump()
+    flight.elapsed=0
+    samples=[]
+    lastUpdate=-Infinity
   }
   function togglePins() {
     labels=!labels
@@ -88,9 +98,10 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
   if (!document.fullscreenEnabled) el('full').hidden=true
   function open(page:Page) {
     input.clear()
-    const heading={pause:'Volo in pausa',help:'Comandi di volo',map:'Punti di partenza',info:'Fonti e crediti'}
+    const heading={pause:'Volo in pausa',help:'Comandi di volo',map:'Punti di partenza',info:'Fonti e crediti',results:'Prestazioni in volo'}
     text('title',heading[page])
     const body=el('content')
+    dialog.classList.toggle('atlas',page==='map')
     body.replaceChildren()
     const action=(icon:string,label:string,cb:()=>void,meta='')=>{
       const b=document.createElement('button')
@@ -103,14 +114,29 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
       action('home','Torna alla partenza',()=>jump(),'R')
       action('map','Mappa e punti di partenza',()=>open('map'),'M')
       action('keys','Comandi di volo',()=>open('help'),'?')
+      action('speed','Prova prestazioni',measure,duration+' s')
       action('info','Fonti e crediti',()=>open('info'))
+    } else if (page==='results' && samples?.length) {
+      samples.sort((a,b)=>a-b)
+      const sorted=samples
+      const percentile=(p:number)=>sorted[Math.ceil(p*sorted.length)-1]
+      const number=(x:number)=>x.toFixed(1).replace('.',',')
+      const canvas=el<HTMLCanvasElement>('view')
+      const stat=(title:string,value:string)=>'<div class="line"><span>'+title+'</span><strong>'+value+'</strong></div>'
+      body.innerHTML=stat('FPS mediani',number(1000/percentile(.5)))+
+        stat('Tempo per fotogramma · p95',number(percentile(.95))+' ms')+
+        stat('Fotogrammi oltre 100 ms',String(sorted.filter(t=>t>100).length))+
+        stat('Risoluzione',canvas.width+' × '+canvas.height)+
+        '<p>'+sorted.length+' fotogrammi in '+duration+' secondi di volo. Il 95% ha richiesto al massimo '+number(percentile(.95))+' ms.</p>'
+      action('speed','Ripeti la prova',measure,duration+' s')
     } else if (page==='map') {
       body.innerHTML='<canvas id="atlas" width="880" height="880"></canvas>'
       drawMap(el('atlas'),flight.pose,true)
       for (const {t,name} of stops) action('goto',name,()=>jump(t),'↗')
+      for (const {pose,name} of visits) action('goto',name,()=>jump(pose),'↗')
       action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
     } else {
-      body.innerHTML=page==='help'?help:credits
+      body.innerHTML=page==='help'?(matchMedia('(pointer:coarse)').matches?touchHelp:help):credits
       body.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})
     }
     if (!dialog.open) dialog.showModal()
@@ -136,7 +162,7 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
       if (e.code==='KeyP' || e.code==='KeyM' || e.key==='?') dialog.close()
       return
     }
-    if (e.code==='KeyP' || e.code==='Escape') open('pause')
+    if (e.code==='KeyP' || e.code==='Escape') { e.preventDefault(); open('pause') }
     if (e.key==='?') open('help')
     if (e.code==='KeyM') open('map')
     if (e.code==='KeyL') togglePins()
@@ -146,8 +172,15 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
   })
 
   const pin = new THREE.Vector3()
-  function update(now:number) {
+  function update(now:number,dt:number) {
     if (ui.hidden) return
+    if (samples) {
+      if (dt>0) samples.push(dt*1000)
+      if (flight.elapsed===null) {
+        if (flight.completed) open('results')
+        samples=null
+      }
+    }
     if (guided!==(flight.elapsed!==null)) {
       guided=!guided
       ui.classList.toggle('guiding',guided)
@@ -158,12 +191,12 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
     const p=flight.pose
     if (labels) {
       const shown:[number,number,number][]=[]
-      for (const {button,target,distance,width} of marks) {
+      for (const {button,target,distance,width,river} of marks) {
         pin.copy(target).project(camera)
         const x=(pin.x+1)*innerWidth/2, y=(1-pin.y)*innerHeight/2
         const d=camera.position.distanceTo(target), w=width*(innerWidth<740?.44:.51)
         button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:125) ||
-          y>innerHeight-100 || d<32 || (guided && y<210 && Math.abs(x-innerWidth/2)<185) ||
+          y>innerHeight-(river?140:100) || d<(river?45:109) || (guided && y<210 && Math.abs(x-innerWidth/2)<185) ||
           shown.some(([a,b,c])=> Math.abs(x-a)<c+w+10 && Math.abs(y-b)<47)
         if (button.hidden) continue
         shown.push([x,y,w])
@@ -181,14 +214,13 @@ export function hud(flight:Flight,camera:THREE.Camera,network:Network,buildings:
     compass(p.heading)
     if (flight.elapsed!==null) {
       const t=flight.elapsed
-      text('leg',t<16?'Crati e Busento':t<46?'Verso il Duomo':t<75?'Salita al Castello':'Panorama sulla valle')
+      text('leg',samples?'Prova prestazioni':t<16?'Crati e Busento':t<46?'Verso il Duomo':t<75?'Salita al Castello':'Panorama sulla valle')
       text('timer',clock(t)+' / 1:30')
       el<HTMLProgressElement>('progress').value=t
     }
     if (now-lastMap<95) return
     lastMap=now
-    const location=p.z<-270?'Confluenza': Math.hypot(p.x+77,p.z-349)<174?'Castello':Math.hypot(p.x-141,p.z-78)<125?'Piazza Duomo':'Centro storico'
-    text('location',location)
+    text('location',locationName(p))
     drawMap(view,p)
   }
   return { update, input, paused:()=>dialog.open }

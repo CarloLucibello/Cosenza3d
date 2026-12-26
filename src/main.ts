@@ -1,6 +1,7 @@
 import './style.css'
 import * as THREE from 'three'
-import { addBuildings, buildingBase, type Building } from './buildings.ts'
+import { riverbanks } from './banks.ts'
+import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { addContext } from './context.ts'
 import { duration, Flight } from './flight.ts'
@@ -70,14 +71,15 @@ async function start() {
   const sky=daylight(scene,mobile)
   terrain(scene,ground,cityMap,valleyMap)
   const clock=waterways(scene,water)
+  riverbanks(scene,water,ground)
   const bridges=crossings(scene,network.bridges,ground)
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground)
-  addBuildings(scene,extra.buildings,ground)
+  addBuildings(scene,extra.buildings,ground,mobile)
   addContext(scene,context,ground)
   vegetation(scene,network.trees,ground,mobile)
   const solids=extra.buildings.map(b=>({
-    ring:b.ring,holes:b.holes,top:buildingBase(b,ground)+clamp(b.h,3,42)+.45
+    ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
   }))
   const flight=new Flight(floor,[...solids,...landmarks,...extra.obstacles,...bridges])
   const instruments=hud(flight,camera,network,buildings,context)
@@ -117,7 +119,7 @@ async function start() {
       performance.mark('flight-ready')
       last=0
     }
-    instruments.update(now)
+    instruments.update(now,dt)
   })
 }
 

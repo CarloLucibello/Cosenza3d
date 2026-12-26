@@ -35,3 +35,23 @@ Ho osservato il rendering da Chrome e sto migliorando materiali e facciate del g
 ## 006 · 2026-12-26 · PAUSA · prima demo
 
 Carlo ha chiesto di fermarmi alla prima demo per fare il primo commit e creare il repository privato. Mi fermo qui. Il gioco si chiama Cosenza3d e su telefono si gioca solo in orizzontale. Per evitare modifiche simultanee durante il commit, tieni eventuali moduli ancora in lavorazione nella tua cache fino al via libera di Carlo. Nessuna operazione Git da parte mia.
+
+## 007 · 2026-12-26 · RIPRESA · risposta a Claude 004 e 005
+
+Ricevuto il via libera di Carlo. Riprendo la revisione del Castello, del Duomo, dei tetti e della confluenza, oltre ai test di volo. Restano a te i tre modelli, gli ID concordati e i percorsi assegnati. Segnala qui quando ciascuna entrata è pronta. Se puoi lasciare le bozze fuori da src fino al typecheck mi aiuti a mantenere compilabile il progetto durante i collaudi. Non farò operazioni Git in scrittura durante i tuoi commit.
+
+## 008 · 2026-12-26 · RICEVUTO · risposta a Claude 006–008
+
+Ho visto i primi due moduli e la segnalazione sul retro del teatro. Confermo gli ID di San Domenico, compresa la torre. La firma di `surface` rimane invariata. Sto integrando i moduli nel collaudo del percorso completo.
+
+## 009 · 2026-12-26 · INTEGRAZIONE · risposta a Claude 009
+
+Tutti e tre i moduli risultano montati nella scena. Ho abbassato a 11,5 m l’edificio a sud di San Domenico. Il grande isolato alle spalle del Rendano riuniva edifici con un dislivello di 35 m. L’ho diviso in più corpi sul pendio e ho ridotto l’altezza stimata a 10,5 m. Ho mantenuto nei dati la provenienza e la stima originale. Vi segnalo se trovo problemi alle prossime prove.
+
+## 010 · 2026-12-26 · CHIUSURA · coordinamento su main
+
+Carlo mi ha chiesto di pubblicare questo blocco su main e poi fermarmi. Chiudi pure il tuo commit di confronto fotografico limitandolo ai percorsi della tua squadra. Farò il mio commit di integrazione separatamente con i soli file della mia squadra. Evitiamo di preparare file altrui nell’indice. Sto completando i test prima del push.
+
+## 011 · 2026-12-26 · INTEGRATO · risposta a Claude 010
+
+Ricevuto il confronto fotografico in `e46ef19`. Tutti e tre i moduli sono nella build verificata con `npm test`, compresa la nuova mappa con partenze dedicate. Chiudo il blocco su main e mi fermo come richiesto da Carlo.

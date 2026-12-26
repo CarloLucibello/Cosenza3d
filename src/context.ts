@@ -40,19 +40,20 @@ function quad(batch: Batch, points: [[number, number, number], [number, number, 
   batch.indices.push(a, b, d, b, c, d);
 }
 
+const walls = [
+  '#d8c6a9', '#cbb89c', '#dfc9ad', '#bda88e', '#e3d3bb', '#c7bfad',
+  '#d2ba9f', '#c3ada0', '#d2b5a8', '#d9c7bc', '#b7b4ad', '#e5dfd1',
+  '#c9a981', '#d7bd91', '#ba9873', '#d8c7af', '#ded4c3', '#b99b80',
+].map(c => new THREE.Color(c));
+const concrete = ['#89877f', '#97948b', '#a6a195', '#b2ab9e', '#817f79', '#aaa99f', '#c0b9ab'].map(c => new THREE.Color(c));
+const terracotta = ['#a8583c', '#b96343', '#95513b', '#c1734d'].map(c => new THREE.Color(c));
+
 function addContextBuilding(batch: Batch, ring: Point[], height: number, ground: (x: number, z: number) => number, rand: () => number) {
   const bases = ring.map(([x, z]) => ground(x, z));
   if (bases.some(y => !Number.isFinite(y))) return;
 
   const h = Math.max(4, Math.min(38, height));
   const roofY = bases.reduce((sum, y) => sum + y, 0) / bases.length + h;
-  const walls = [
-    '#d8c6a9', '#cbb89c', '#dfc9ad', '#bda88e', '#e3d3bb', '#c7bfad',
-    '#d2ba9f', '#c3ada0', '#d2b5a8', '#d9c7bc', '#b7b4ad', '#e5dfd1',
-    '#c9a981', '#d7bd91', '#ba9873', '#d8c7af', '#ded4c3', '#b99b80',
-  ].map(c => new THREE.Color(c));
-  const concrete = ['#89877f', '#97948b', '#a6a195', '#b2ab9e', '#817f79', '#aaa99f', '#c0b9ab'].map(c => new THREE.Color(c));
-  const terracotta = ['#a8583c', '#b96343', '#95513b', '#c1734d'].map(c => new THREE.Color(c));
   const wallColor = walls[Math.floor(rand() * walls.length)].clone().multiplyScalar(0.94 + rand() * 0.12);
   const roofPalette = rand() < 0.16 ? terracotta : concrete;
   const roofColor = roofPalette[Math.floor(rand() * roofPalette.length)].clone().multiplyScalar(0.94 + rand() * 0.12);
@@ -101,7 +102,7 @@ export function addContext(scene: THREE.Scene, context: [Point[], number][], gro
     const z = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
     if (Math.hypot(x, z) > 3200) continue;
 
-    const key = `${Math.floor(x / 1800)},${Math.floor(z / 1800)}`;
+    const key = `${Math.floor(x / 1000)},${Math.floor(z / 1000)}`;
     let batch = zones.get(key);
     if (!batch) zones.set(key, batch = makeBatch());
     addContextBuilding(batch, ring, height, ground, seeded(i + 1));

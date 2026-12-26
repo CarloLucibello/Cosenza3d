@@ -10,7 +10,8 @@ import duckdb
 import numpy as np
 from pyproj import Transformer
 from shapely import wkb
-from shapely.geometry import box
+from shapely.geometry import box, LineString
+from shapely.ops import split
 from shapely import transform as transform_geom
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,10 +45,40 @@ def rings(geom, *, simplify=0.0, integer=False):
     return output
 
 
+def terraces(poly, count, terrain, refine=True):
+    if count <= 1:
+        return [poly]
+    center = np.array(poly.centroid.coords[0])
+    coords = np.array(poly.exterior.coords[:-1])
+    cols, rows = np.rint((coords - [ORIGIN_E, ORIGIN_N]) / [5, -5] + 150).astype(int).T
+    if not refine and np.ptp(terrain[rows, cols]) < 145:
+        return [poly]
+    slope = np.linalg.lstsq(coords - coords.mean(axis=0), terrain[rows, cols], rcond=None)[0]
+    if np.linalg.norm(slope) < 1e-6:
+        return [poly]
+    slope /= np.linalg.norm(slope)
+    normal = np.array([-slope[1], slope[0]])
+    s = (coords - center) @ slope
+    parts = [poly]
+    for level in np.linspace(s.min(), s.max(), count + 1)[1:-1]:
+        for offset in (0, 1, -1, 2, -2, 3, -3, 5, -5):
+            point = center + (level + offset) * slope
+            line = LineString([point - 500 * normal, point + 500 * normal])
+            pieces = [piece for p in parts for piece in split(p, line).geoms]
+            if len(pieces) > len(parts) and min(p.area for p in pieces) > 12:
+                parts = pieces
+                break
+    if refine:
+        parts = [piece for p in parts for piece in terraces(p, 2, terrain, refine=False)]
+    assert abs(poly.area - sum(p.area for p in parts)) < 0.01
+    return sorted(parts, key=lambda p: tuple(p.centroid.coords[0]))
+
+
 def main():
     if not PARQUET.is_file():
         raise SystemExit(f"Manca {PARQUET}; scaricare EUBUCCO v0.2 ITF6.parquet")
     overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
+    terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(301, 301)
     con = duckdb.connect()
     rows = con.execute(
         """SELECT id, height, floors, height_source, ST_AsWKB(geometry)
@@ -66,10 +97,16 @@ def main():
         h = float(height) if height is not None else (float(floors) * 3.0 if floors else 6.0)
         source = f"EUBUCCO v0.2:{height_source or 'height missing; fallback'}"
         edit = overrides.get(str(ident), {})
-        h = float(edit.get("h", h))
+        if "h" in edit:
+            source = f"manual:visual (original {source}, {h:.1f} m)"
+            h = float(edit["h"])
         if edit.get("exclude"):
             continue
-        parts = rings(geom) if geom.intersects(WINDOW) else []
+        parts = [
+            pair for _, poly in rings(geom)
+            for block in terraces(poly, edit.get("steps", 1), terrain)
+            for pair in rings(block)
+        ] if geom.intersects(WINDOW) else []
         for part_ix, (ring, poly) in enumerate(parts):
             if poly.area >= 0.02:
                 part_id = str(ident) if len(parts) == 1 else f"{ident}:{part_ix + 1}"

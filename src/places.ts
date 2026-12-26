@@ -8,8 +8,8 @@ export interface Place {
   build: (ground: Ground) => { object: Object3D, obstacles: Obstacle[] }
 }
 
-export function addPlaces(scene: Scene, buildings: Building[], ground: Ground) {
-  const modules = import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' })
+export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
+  modules=import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' })) {
   const ids = new Set(buildings.map(b => b.id))
   const replaced = new Set<string>()
   const obstacles: Obstacle[] = []

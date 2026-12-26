@@ -1,12 +1,27 @@
-import { type Pose, tourPose } from './flight.ts'
+import { duration, type Pose, tourPose } from './flight.ts'
 import { type Point, type Network, rad, clamp } from './geo.ts'
 import type { Building } from './buildings.ts'
 
 export const stops = [
   {name:'Confluenza', x:30, z:-344, lift:2, t:0},
-  {name:'Duomo', x:141, z:78, lift:24, t:37},
-  {name:'Castello normanno-svevo', x:-77, z:349, lift:29, t:63},
+  {name:'Duomo', x:130, z:71, lift:26, t:37},
+  {name:'Castello normanno-svevo', x:-77, z:346, lift:20, t:63},
 ]
+export const visits = [
+  {name:'San Domenico',x:-61,z:-313,pose:{x:-135,y:265,z:-280,heading:71,pitch:-16}},
+  {name:'San Francesco di Paola',x:100,z:-339,pose:{x:76,y:269,z:-264,heading:21,pitch:-20}},
+  {name:'Teatro Rendano',x:239,z:362,pose:{x:295,y:285,z:313,heading:232,pitch:-16}},
+]
+
+export function locationName(p:Pose) {
+  const nearest=visits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<85)
+  if (nearest) return nearest.name
+  if (Math.hypot(p.x-30,p.z+344)<175) return 'Confluenza'
+  if (Math.hypot(p.x+77,p.z-346)<174) return 'Castello'
+  if (Math.hypot(p.x-130,p.z-71)<125) return 'Piazza Duomo'
+  return 'Centro storico'
+}
+
 export function chart(network:Network, buildings:Building[], context:[Point[],number][]) {
   const tile=document.createElement('canvas')
   tile.width=tile.height=2000
@@ -49,7 +64,7 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
   ink.lineWidth=3.6
   ink.setLineDash([6,9])
   ink.beginPath()
-  for (let t=0;t<=90;t++) {
+  for (let t=0;t<=duration;t++) {
     const p=tourPose(t)
     ink.lineTo(p.x,p.z)
   }
@@ -67,7 +82,7 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
       g.strokeStyle='#a1b5b69a'
       g.strokeRect(-500,-500,1000,1000)
     }
-    for (const {x,z,name} of stops) {
+    for (const [i,{x,z}] of [...stops,...visits].entries()) {
       g.beginPath()
       g.arc(x,z,full?10:8,0,Math.PI*2)
       g.fillStyle='#ffcf54'
@@ -76,13 +91,17 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
       g.strokeStyle='#192e36'
       g.stroke()
       if (full) {
-        g.font='800 32px Manrope'
+        const label=['Confluenza','Duomo','Castello','San Domenico','San Francesco','Rendano'][i]
+        const xLabel=x+[0,0,0,-28,28,0][i], zLabel=z+[-36,-24,-24,36,64,-24][i]
+        g.font='800 38px Manrope'
         g.textAlign='center'
+        if (i===3) g.textAlign='right'
+        if (i===4) g.textAlign='left'
         g.strokeStyle='#16252f'
         g.lineWidth=8
-        g.strokeText(name,x,z-24)
+        g.strokeText(label,xLabel,zLabel)
         g.fillStyle='#fff'
-        g.fillText(name,x,z-24)
+        g.fillText(label,xLabel,zLabel)
       }
     }
     g.translate(p.x,p.z)

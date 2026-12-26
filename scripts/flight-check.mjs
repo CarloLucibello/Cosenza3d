@@ -46,6 +46,20 @@ async function controls(page) {
   await page.locator('#content button').nth(1).click()
   assert.ok((await pose(page)).z>-50)
   await page.click('#home')
+  for (const [label,x,z] of [['San Domenico',-135,-280],['San Francesco di Paola',76,-264],['Teatro Rendano',295,313]]) {
+    await page.keyboard.press('m')
+    await page.locator('#content button').filter({hasText:label}).click()
+    const p=await pose(page)
+    assert.deepEqual([p.x,p.z],[x,z])
+  }
+  await page.keyboard.press('Escape')
+  await page.locator('#content button').filter({hasText:'Prova prestazioni'}).click()
+  await page.waitForFunction(()=>window.sim.flight.elapsed>.25)
+  await page.evaluate(()=>{window.sim.flight.elapsed=89.9})
+  await page.waitForFunction(()=>document.querySelector('#title').textContent==='Prestazioni in volo')
+  const report=await page.locator('#content').innerText()
+  assert.ok(report.includes('FPS mediani') && !/NaN|Infinity/.test(report))
+  await page.click('#resume')
   await page.click('#guide')
   await page.waitForFunction(()=>window.sim.flight.elapsed>.15)
   await page.click('#pause')
@@ -56,7 +70,7 @@ async function controls(page) {
   await page.keyboard.press('a')
   await page.click('#home')
   assert.deepEqual(await pose(page),start)
-  console.log('Desktop: movimento, frenata, salita, sguardo, ritorno, etichette, mappa e pausa OK')
+  console.log('Desktop OK · pilotaggio, etichette, mappa, tre luoghi, pausa e pannello prestazioni')
 }
 
 async function mobile() {
@@ -101,11 +115,29 @@ async function mobile() {
   await page.waitForFunction(t=>window.sim.flight.elapsed>t+.1,frozen)
   assert.ok(await page.evaluate(()=>window.sim.flight.elapsed)<frozen+2)
   await page.tap('#guide')
+  await page.tap('#mini')
+  await shot(page,'mappa-mobile')
+  await page.locator('#content button').filter({hasText:'Teatro Rendano'}).tap()
+  assert.equal((await pose(page)).x,295)
+  await page.setViewportSize({width:568,height:320})
+  await page.tap('#home')
+  await shot(page,'compatto')
+  const buttons=await page.locator('.stick,#home,#guide,#pause,#mini,#pins').evaluateAll(nodes=>nodes.map(el=>{
+    const r=el.getBoundingClientRect()
+    return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+      el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+  }))
+  assert.ok(buttons.every(Boolean),'Tutti i comandi sono accessibili a 568 × 320')
+  const pitch=(await pose(page)).pitch
+  await touch('touchStart',[{x:285,y:119,id:3}])
+  await touch('touchMove',[{x:285,y:156,id:3}])
+  await touch('touchEnd',[])
+  assert.ok((await pose(page)).pitch<pitch-3)
   await page.tap('#help')
   assert.ok(await page.locator('#panel').isVisible())
   await page.tap('#close')
   await page.close()
-  console.log('Touch emulato: blocco verticale, due leve simultanee, rientro, pausa per rotazione e ripresa OK')
+  console.log('Touch emulato OK · blocco verticale, due leve, rientro, rotazione, mappa e sguardo')
 }
 
 async function benchmark(page,seconds) {
@@ -170,6 +202,12 @@ try {
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)
       await sleep(300)
+      await shot(page,name)
+    }
+    await page.evaluate(()=>{document.querySelector('#hud').hidden=true})
+    for (const [t,name] of [[0,'partenza'],[39,'piazza'],[75,'corte']]) {
+      await page.evaluate(t=>{window.sim.flight.reset(t)},t)
+      await sleep(220)
       await shot(page,name)
     }
     await page.close()
