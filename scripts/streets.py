@@ -140,7 +140,8 @@ def extract(ways):
 
 # Water and bridges measured on the 1 m LiDAR of scripts/lidar.py: water levels, weirs, banks, deck heights.
 # `uv run --script scripts/streets.py --acqua` rewrites only "rivers" and "bridges" of network.json.
-LIDAR_WINDOW = (-1100, -1800, 900, 800)  # west, north, east, south of the grids kept in memory
+LIDAR_WINDOW = (-3600, -3300, 950, 950)  # west, north, east, south of the grids kept in memory
+CITY = (-3420, -3120, 750, 750)  # the visible scene, as cityTile in src/areas.ts
 CONFLUENCE = (30.3, -343.6)
 LIP = 1.2  # m upstream of the confluence node: crest of the weir below which both rivers join
 OFFSETS = np.arange(-70, 70.01, .5)  # across the river, m; positive to the left of the flow in (x, z)
@@ -217,10 +218,9 @@ def floor_edges(row, level, reach=14, rise=.5):
     return edges
 
 
-def in_tiles(xy, margin):
-    x, z = xy[:, 0], xy[:, 1]
-    return np.any([(x0 - margin <= x) & (x <= x1 + margin) & (z0 - margin <= z) & (z <= z1 + margin)
-                   for x0, z0, x1, z1 in (OLD, NEW)], axis=0)
+def in_city(xy, margin):
+    x0, z0, x1, z1 = CITY
+    return (x0 - margin <= xy[:, 0]) & (xy[:, 0] <= x1 + margin) & (z0 - margin <= xy[:, 1]) & (xy[:, 1] <= z1 + margin)
 
 
 def find_weirs(level, skip, shortest=.4):
@@ -311,7 +311,7 @@ def measure_river(river, grids):
     node = next(i for i, p in enumerate(pts) if np.hypot(p[0] - CONFLUENCE[0], p[1] - CONFLUENCE[1]) < .3)
     arc, s, xy = resample(pts, 1)
     s_node = arc[node]
-    inside = np.flatnonzero(in_tiles(xy, 60))
+    inside = np.flatnonzero(in_city(xy, 60))
     a, b = inside[0], inside[-1] + 1
     tangent, normal = frame_along(xy)
     xy, normal, s = xy[a:b], normal[a:b], s[a:b]
@@ -385,12 +385,44 @@ def river_record(river, m):
     return out
 
 
+def join_river(pieces):
+    """The piece through the confluence with the pieces that continue it at either end, and the indices of all of them."""
+    start = next(i for i, r in enumerate(pieces) if any(np.hypot(x - CONFLUENCE[0], z - CONFLUENCE[1]) < .3 for x, z in r["p"]))
+    path, used = [tuple(p) for p in pieces[start]["p"]], {start}
+    grown = True
+    while grown:
+        grown = False
+        for i, r in enumerate(pieces):
+            if i in used:
+                continue
+            p, near = [tuple(q) for q in r["p"]], lambda a, b: np.hypot(a[0] - b[0], a[1] - b[1]) < 2.5
+            if near(path[-1], p[0]):
+                path += p[1:]
+            elif near(path[-1], p[-1]):
+                path += p[-2::-1]
+            elif near(path[0], p[-1]):
+                path = p[:-1] + path
+            elif near(path[0], p[0]):
+                path = p[:0:-1] + path
+            else:
+                continue
+            used.add(i)
+            grown = True
+    return path, used
+
+
 def lidar_rivers(rivers, grids):
-    """`rivers` of OSM with the two pieces that meet at the confluence replaced by their LiDAR measurement."""
-    measured = {}
-    for river in rivers:
-        if any(np.hypot(x - CONFLUENCE[0], z - CONFLUENCE[1]) < .3 for x, z in river["p"]):
-            measured[river["name"]] = river_record(river, measure_river(river, grids))
+    """`rivers` of OSM with the Busento and the Crati, joined with their continuation in collegamento.json, replaced by
+    their LiDAR measurement along the whole visible scene."""
+    link_file = DATA / "collegamento.json"
+    link = json.loads(link_file.read_text())["network"]["rivers"] if link_file.is_file() else []
+    measured, consumed = {}, set()
+    for name in ("Busento", "Crati"):
+        pieces = [r for r in [*rivers, *link] if r["name"] == name and r["w"] >= 15]
+        path, used = join_river(pieces)
+        consumed |= {id(pieces[i]) for i in used}
+        river = dict(name=name, p=[list(p) for p in path], w=pieces[0]["w"])
+        measured[name] = river_record(river, measure_river(river, grids))
     level = measured["Crati"]["y"][measured["Crati"]["node"]]
     busento = measured["Busento"]
     for i in (busento["node"] - 1, busento["node"]):
@@ -406,8 +438,7 @@ def lidar_rivers(rivers, grids):
         record["weirs"] = [[round(float(arcs[node] - arcs[i]), 1), round(ys[i] - ys[i + 1], 2)]
                            for i in range(len(ys) - 1) if ys[i] is not None and ys[i + 1] is not None
                            and ys[i] - ys[i + 1] > .4 and arcs[i + 1] - arcs[i] < 1]
-    return [measured.get(r["name"]) if any(np.hypot(x - CONFLUENCE[0], z - CONFLUENCE[1]) < .3 for x, z in r["p"]) else r
-            for r in rivers]
+    return [r for r in rivers if id(r) not in consumed] + [measured["Busento"], measured["Crati"]]
 
 
 MAIN_BRIDGES = {36913600, 120661967, 112628063}  # Ponte Alarico, Ponte dei Pignatari, the railway bridge

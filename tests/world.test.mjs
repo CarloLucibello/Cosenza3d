@@ -54,7 +54,7 @@ test('I due fiumi scendono lungo tutto il corso e si incontrano alla stessa quot
   for(const path of water) {
     for(let i=1;i<path.length;i++) assert.ok(path[i].y<=path[i-1].y)
     const p=path.find(p=>Math.abs(p.along)<.001)
-    assert.ok(Math.hypot(p.x-30.3,p.z+343.6,p.y-224.89)<.001)
+    assert.ok(Math.hypot(p.x-30.3,p.z+343.6,p.y-224.9)<.001)
   }
 })
 

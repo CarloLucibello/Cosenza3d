@@ -149,8 +149,8 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
     })
   })
   // Crests of the weirs as (river, metres upstream of the confluence); the shader draws the fall below each.
-  const lips=channels.flatMap((channel,k)=>channel.weirs.map(d=>new THREE.Vector2(k,d))).slice(0,32)
-  while (lips.length<32) lips.push(new THREE.Vector2(-1,0))
+  const lips=channels.flatMap((channel,k)=>channel.weirs.map(d=>new THREE.Vector2(k,d))).slice(0,64)
+  while (lips.length<64) lips.push(new THREE.Vector2(-1,0))
   const geo=new THREE.BufferGeometry()
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
@@ -175,7 +175,7 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
       attribute vec2 flow; attribute float depth; attribute float lane;
       ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vFlow = flow; vDepth = depth; vLane = lane;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = position;')
-    shader.fragmentShader = `uniform float seconds; uniform vec2 lips[32]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
+    shader.fragmentShader = `uniform float seconds; uniform vec2 lips[64]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
       varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater; varying float vLane;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -220,7 +220,7 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
         diffuseColor.rgb=body;
         // Foam at the weir and thin lines on the shallows.
         float d=-9.;
-        for (int i=0;i<32;i++) if (abs(lips[i].x-vLane)<.5) { float t=lips[i].y-river.y; if (t>-.6 && t<14.) d=t; }
+        for (int i=0;i<64;i++) if (abs(lips[i].x-vLane)<.5) { float t=lips[i].y-river.y; if (t>-.6 && t<14.) d=t; }
         float streak=n2(vec2(u*5.5,s*.7))*.6+n2(vec2(u*13.,s*1.9))*.4;
         float drop=smoothstep(-.2,.35,d)*(1.-smoothstep(.5,1.2,d));
         float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,5.2,d+(streak-.5)*5.5+h*.6));

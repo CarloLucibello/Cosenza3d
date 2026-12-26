@@ -1,5 +1,5 @@
-import { centerTile, cityTile, contains, inset } from './areas.ts'
-import { channels, clamp, dist, lattice, mix, sampleGrid, smooth, type Ground, type River, type WaterPoint } from './geo.ts'
+import { cityTile, contains, inset } from './areas.ts'
+import { bedAt, channels, dist, lattice, mix, sampleGrid, smooth, type Channel, type Ground, type River, type WaterPoint } from './geo.ts'
 
 function joinRivers(rivers:River[]) {
   const pending=rivers.filter(r=>r.p.length>=2)
@@ -40,14 +40,19 @@ function stream({p,w}:River,ground:Ground) {
   return points.map((p,i)=>({...p,y:(points[Math.max(0,i-3)].y+2*p.y+points[Math.min(i+3,points.length-1)].y)/4}))
 }
 
+// Ends of a measured river that lie beyond the survey of its levels.
+function unmeasured({name,p,w,y}:River):River[] {
+  if (!y) return []
+  const first=y.findIndex(v=>v!=null), last=y.length-1-[...y].reverse().findIndex(v=>v!=null)
+  return [...first>0?[{name,p:p.slice(0,first+1),w}]:[],...last<p.length-1?[{name,p:p.slice(last),w}]:[]]
+}
+
 export function connectedWater(rivers:River[], base:Ground) {
-  const water=joinRivers(rivers.filter(r=>r.w>=5)).map(river=>{
-    const [historic]=channels([river],null)
-    if (!historic) return stream(river,base)
-    return historic.map(p=>{
-      const fade=smooth((-inset(centerTile,p.x,p.z)-30)/160)
-      return fade?{...p,y:mix(p.y,Math.min(p.y,base(p.x,p.z)-.45),fade)}:p
-    })
+  // A measured river replaces the pieces of the same name that continue it in the other districts.
+  const measured=new Set(rivers.filter(r=>r.y).map(r=>r.name))
+  const water:Channel[]=joinRivers(rivers.filter(r=>r.w>=5 && (r.y || !measured.has(r.name)))).flatMap(river=>{
+    const [surveyed]=channels([river],null)
+    return surveyed?[surveyed,...unmeasured(river).map(tail=>Object.assign(stream(tail,base),{weirs:[]}))]:[Object.assign(stream(river,base),{weirs:[]})]
   }).filter(path=>path.length>=2)
   const grid=lattice(cityTile,5), {x:left,z:north,cols,rows,step}=grid
   const count=cols*rows, distances=new Float32Array(count).fill(Infinity), level=new Float32Array(count)
@@ -65,9 +70,8 @@ export function connectedWater(rivers:River[], base:Ground) {
   for (let i=0;i<count;i++) {
     const x=left+(i%cols)*step, z=north+Math.floor(i/cols)*step
     const y=base(x,z), d=distances[i]
-    const fade=smooth((130-inset(centerTile,x,z))/145)*smooth(inset(cityTile,x,z)/30)
-    const bed=level[i]+clamp(d*.52-.52,-2.4,4.2)
-    heights[i]=d<16?mix(y,bed,fade*(1-smooth((d-2)/14))):y
+    // Only the bed under the water is dug: the banks are those of the survey.
+    heights[i]=d<0?mix(y,Math.min(y,level[i]+bedAt(d)),smooth(inset(cityTile,x,z)/30)):y
     if (d<2.5) waterAbove[i]=Math.max(0,level[i]+.07-heights[i])
   }
   const relief=sampleGrid(heights,grid), surface=sampleGrid(waterAbove,grid)
