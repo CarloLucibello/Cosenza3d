@@ -36,6 +36,7 @@ ORIGIN_N = 4349660.0
 # Local bounds of the detailed grid, the same as `centerTile` in src/areas.ts.
 NEAR = (-990, -1740, 750, 750)
 VALLEY = (-6000, -6000, 6000, 6000)
+CASTLE = {"10d8a800217e4421-0", "10d8a800217e4421-1"}  # its platform is ground, seen by the LiDAR
 
 
 def get_source() -> Path:
@@ -122,7 +123,7 @@ def bare_ground(bounds: tuple[int, int, int, int]) -> np.ndarray:
     """LiDAR ground at 1 m. Under the buildings, where few pulses reach it, it follows the streets around them."""
     ground = lidar.grid("dtm", bounds, 1)
     houses = rasterize(
-        [shape.buffer(0.3) for _, shape in footprints(bounds)], ground.shape,
+        [shape.buffer(0.3) for ident, shape in footprints(bounds) if ident not in CASTLE], ground.shape,
         transform=Affine(1, 0, bounds[0] - 0.5, 0, 1, bounds[1] - 0.5),
     ).astype(bool)
     return bridge_gaps(np.nan_to_num(ground), ~houses & np.isfinite(ground))
