@@ -1,13 +1,11 @@
 import * as THREE from 'three'
 import type { Place } from '../../places.ts'
 import type { Ground, Obstacle } from '../../geo.ts'
-import { surface } from '../../materials.ts'
-import { Kit, frame, offset, type P2, type P3 } from './kit.ts'
+import { Kit, frame, offset, paint, type P2, type P3 } from '../kit.ts'
 
 type Side = 'n' | 's' | 'w' | 'e'
 type Box = [number, number, number, number] // x0, x1, z0, z1 (world, north is -z)
 
-const std = (color: number, roughness = 0.92, map: THREE.Texture | null = null) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, map })
 const ring = ([x0, x1, z0, z1]: Box): P2[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
 /** Subdivided ring, so that foundations follow the slope along long walls. */
 const dense = (r: P2[]) => r.flatMap((a, i) => {
@@ -269,9 +267,9 @@ function build(ground: Ground) {
 
   return {
     object: k.build({
-      stone: std(0xf3d8a6, 0.92, surface('stone')), trim: std(0xf0ddb8), niche: std(0xc9ab80), white: std(0xe9ddc2),
-      plaster: std(0xe6d2ac), coppi: std(0xe9a878, 0.92, surface('roof')), dark: std(0x4a4038, 0.85),
-      dome: std(0xaa9c84, 0.85), iron: std(0x3d3732, 0.85), flat: std(0xaaa996),
+      stone: paint(0xe9d3aa, 'stone'), trim: paint(0xecdcbc), niche: paint(0xc9ab80), white: paint(0xe9ddc2),
+      plaster: paint(0xe2d0ae), coppi: paint(0xcbac94, 'roof'), dark: paint(0x4a4038, 'smooth'),
+      dome: paint(0xaa9c84), iron: paint(0x3d3732, 'smooth'), flat: paint(0xaaa996),
     }),
     obstacles,
   }

@@ -8,7 +8,7 @@ Pilota un drone sopra il centro storico di Cosenza direttamente nel browser. Puo
 
 ## Come giocare
 
-Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno dei sette punti di partenza.
+Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno degli otto punti di partenza.
 
 ### Da computer
 
@@ -56,7 +56,7 @@ npm run preview -- --host 0.0.0.0
 
 ## Stato della demo
 
-La prima demo esplorabile copre **1 km² del centro storico**. Intorno all'area di volo si vedono la città moderna e i rilievi della valle. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola e il Teatro Rendano dalla mappa.
+La prima demo esplorabile copre **1 km² del centro storico**. Intorno all'area di volo si vedono la città moderna e i rilievi della valle. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
 Le altezze degli edifici sono stimate e molte facciate e coperture sono generate a partire dalle sagome. Le collisioni tengono conto di terreno, acqua, edifici e ponti. Alberi e piccoli arredi sono attraversabili.
 

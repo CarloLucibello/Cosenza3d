@@ -1,348 +1,243 @@
-import * as THREE from 'three';
-import {projectSurface, surface} from './materials.ts'
-import {random, type Ground, type Point} from './geo.ts'
+import * as THREE from 'three'
+import { frenchWindow, surface, weather } from './materials.ts'
+import { random, type Ground, type Point } from './geo.ts'
+import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 
 export type Building = {
-  id: string;
-  ring: [number, number][];
-  holes?: [number, number][][];
-  h: number;
-  source: string;
-};
-
-function signedArea(ring: [number, number][]) {
-  let area = 0;
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length];
-    area += a[0] * b[1] - b[0] * a[1];
-  }
-  return area * 0.5;
+  id: string
+  ring: Point[]
+  holes?: Point[][]
+  h: number
+  source: string
+  party?: number[]
+  y?: number
+  modern?: true
 }
 
-export function buildingBase(b: Building, ground: (x: number, z: number) => number): number {
-  let sum = 0;
-  for (const [x, z] of b.ring) sum += ground(x, z);
-  return sum / Math.max(1, b.ring.length);
+type Vec=[number,number,number]
+type Batch={ positions:number[],colors:number[],uv:number[] }
+type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[] }
+
+const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
+const plaster=palette('#d9ccb3','#cfc0a4','#e4dac6','#c4b8a3','#bcb3a4','#d8c598','#e6dab4','#d3b27c','#dcc3a6','#d7ab8e','#c9b79c','#e9e3d6','#b5a78f','#dfcfb4','#ad9f89','#cda78a')
+const freshPlaster=palette('#ead9b0','#e5c98f','#e9e4da','#dcb79a','#d9d3c8','#e3c7a8','#cf9f86','#efe3c4')
+const tiles=palette('#cbb7a3','#bfa995','#d3c3b0','#c0a08a','#b7a596','#c9b09b','#d1baa5','#b29f8f','#c4a591','#cab4a0')
+const newTiles=palette('#cf9076','#c5836a','#d29c80')
+const membrane=palette('#b9b1a4','#a8a49b','#c1a996','#b5a08d')
+const shutters=palette('#4d5b48','#5d4a3b','#6b5846'), iron=new THREE.Color('#3b3936'), wood=new THREE.Color('#5a4334')
+const raw=new THREE.Color('#c3b5a0'), slabColor=new THREE.Color('#cfc2ac'), gutter=palette('#8d7a68','#77695c','#b8a88f','#6d6660')
+
+function signedArea(ring:Point[]) {
+  return ring.reduce((sum,[x,z],i)=>{
+    const [u,v]=ring[(i+1)%ring.length]
+    return sum+x*v-u*z
+  },0)/2
 }
 
-export function buildingTop(b: Building, ground: Ground): number {
-  const h=Math.max(3,Math.min(42,b.h));
-  const roofTop=buildingBase(b,ground)+h*.83+Math.min(3.2,h*.17)
-  return roofTop+Math.min(.65,Math.max(.22,h*.04))
-}
-
-function seeded(id: string) {
-  let state = 2166136261
-  for (let i=0;i<id.length;i++) state = Math.imul(state ^ id.charCodeAt(i), 16777619)
+function seeded(id:string) {
+  let state=2166136261
+  for (let i=0;i<id.length;i++) state=Math.imul(state^id.charCodeAt(i),16777619)
   return random(state)
 }
 
-type Batch = { positions:number[],colors:number[],indices:number[],uv:number[] };
-type Point3 = [number, number, number];
-const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [], uv: [] });
-
-function tri(batch: Batch, a: Point3, b: Point3, c: Point3, color: THREE.Color) {
-  const i = batch.positions.length / 3;
-  batch.positions.push(...a, ...b, ...c);
-  for (let j = 0; j < 3; j++) batch.colors.push(color.r, color.g, color.b);
-  batch.indices.push(i, i + 1, i + 2);
+export function buildingBase(b:Building,ground:Ground) {
+  return b.y ?? b.ring.reduce((sum,[x,z])=>sum+ground(x,z),0)/b.ring.length
 }
 
-function quad(batch: Batch, a: Point3, b: Point3, c: Point3, d: Point3, color: THREE.Color) {
-  tri(batch, a, b, d, color);
-  tri(batch, b, c, d, color);
+const shapes=new WeakMap<Building,Shape>()
+function shapeOf(b:Building,ground:Ground):Shape {
+  const known=shapes.get(b)
+  if (known) return known
+  const rand=seeded(b.id+':roof'), area=Math.abs(signedArea(b.ring)), h=THREE.MathUtils.clamp(b.h,3.2,42)
+  const pick=rand(), attached=(b.party?.length??0)>1
+  const kind:RoofKind=b.modern && pick<.42?'flat':area<62 || pick>.84?'mono':(attached?pick<.3:pick<.62)?'hip':'gable'
+  const {planes,rise}=roofPlanes(b.ring,kind,b.y===undefined?.27+rand()*.11:.31,rand)
+  const levels=b.ring.map(([x,z])=>ground(x,z))
+  // On a slope the uphill side must still show a wall.
+  const eave=Math.max(buildingBase(b,ground)+h-rise,Math.max(...levels)+2.3)
+  const shape={bottom:Math.min(...levels)-1.2,eave,top:eave+rise,kind,planes}
+  shapes.set(b,shape)
+  return shape
 }
 
-function box(batch: Batch, center: Point3, halfU: Point3, halfV: Point3, halfW: Point3, color: THREE.Color) {
-  const corners: Point3[] = [];
-  for (const [su, sv, sw] of [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]]) {
-    corners.push([
-      center[0] + su*halfU[0] + sv*halfV[0] + sw*halfW[0],
-      center[1] + su*halfU[1] + sv*halfV[1] + sw*halfW[1],
-      center[2] + su*halfU[2] + sv*halfV[2] + sw*halfW[2],
-    ]);
-  }
-  for (const f of [[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]]) {
-    quad(batch, corners[f[0]], corners[f[1]], corners[f[2]], corners[f[3]], color);
-  }
+export function buildingTop(b:Building,ground:Ground) {
+  return shapeOf(b,ground).top+.95
 }
 
-function facade(
-  walls: Batch, accents: Batch, a: Point, b: Point, normal: Point, baseY: number, eaveY: number,
-  wall: THREE.Color, rand: () => number, interior:boolean, detailed:boolean,
-) {
-  const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz)
-  const point=(t:number,y:number,out=0):Point3=>[a[0]+dx*t+normal[0]*out,y,a[1]+dz*t+normal[1]*out]
-  const bays=Math.max(1,Math.round(length/(3.25+rand()*.8)))
-  const height=eaveY-baseY, floors=Math.max(1,Math.round(height/3.5))
-  const floorH=height/floors, row=1-Math.floor(rand()*8)/8
-  const side=Math.floor(rand()*8)/8
-  if (length<2.1) {
-    quad(accents,point(0,baseY),point(1,baseY),point(1,eaveY),point(0,eaveY),wall)
-    return
-  }
-  const span=3+Math.floor(rand()*4)
-  for(let i=0;i<bays;i+=span) {
-    const end=Math.min(i+span,bays)
-    const v0=row-floors/8,v1=row, u0=side+i/8,u1=side+end/8
-    const tint=wall.clone().multiplyScalar(.85+rand()*.30)
-    quad(walls,point(i/bays,baseY),point(end/bays,baseY),point(end/bays,eaveY),point(i/bays,eaveY),tint)
-    const start=walls.colors.length-18
-    for (const k of [0,1,3]) for (let j=0;j<3;j++) walls.colors[start+3*k+j]*=.71
-    walls.uv.push(u0,v0,u1,v0,u0,v1,u1,v0,u1,v1,u0,v1)
-    if (i>0 && detailed) {
-      const t=i/bays
-      const strip=.085/length
-      quad(accents,point(t-strip,baseY,.08),point(t+strip,baseY,.08),point(t+strip,eaveY,.08),point(t-strip,eaveY,.08),iron)
-    }
-  }
-  const left=0, right=1
-  quad(accents,point(left,eaveY-.18,.18),point(right,eaveY-.18,.18),point(right,eaveY,.18),point(left,eaveY,.18),cornice)
-  quad(accents,point(left,eaveY,0),point(right,eaveY,0),point(right,eaveY,.18),point(left,eaveY,.18),cornice)
-  if (interior || length<4.2) return
-  const door=(Math.floor(rand()*bays)+.5)/bays
-  const w=Math.min(.91,length/bays*.36)/length
-  for(let j=0;j<floors;j++) {
-    const y=baseY+j*floorH+floorH*.14
-    if (j===0) {
-      quad(accents,point(door-w,baseY,.08),point(door+w,baseY,.08),point(door+w,y+2.36,.08),point(door-w,y+2.36,.08),timber)
-      continue
-    }
-    if (!detailed || rand()>.61) continue
-    const wide=rand()<.25 && bays>2
-    const offset=Math.floor(rand()*Math.min(bays,3))
-    for (let col=offset;col<bays;col+=wide?6:3) {
-      const t=(col+.5)/bays
-      const l=t-1.08/length,r=t+1.08/length+(wide && col+1<bays ? 1/bays:0)
-      const slab=(from:number,to:number,bottom:number,top:number,depth:number,color:THREE.Color)=>
-        quad(accents,point(from,bottom,depth),point(to,bottom,depth),point(to,top,depth),point(from,top,depth),color)
-      quad(accents,point(l,y,.015),point(r,y,.015),point(r,y,.87),point(l,y,.87),cornice)
-      slab(l,r,y-.14,y,.87,cornice)
-      slab(l,r,y+.74,y+.82,.87,iron)
-      slab(l,r,y+.09,y+.15,.87,iron)
-      const posts=Math.ceil((r-l)*length/.36)
-      for (let k=0;k<=posts;k++) {
-        const pos=l+(r-l)*k/posts
-        slab(pos,pos+.05/length,y,y+.78,.87,iron)
-      }
-    }
+const makeBatch=():Batch=>({positions:[],colors:[],uv:[]})
+// Faces are wound towards `facing`: the shadow bias follows the normals.
+function tri(batch:Batch,[a,b,c]:Vec[],color:THREE.Color,facing:Vec,uv?:Point[]) {
+  const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]]
+  const side=(u[1]*v[2]-u[2]*v[1])*facing[0]+(u[2]*v[0]-u[0]*v[2])*facing[1]+(u[0]*v[1]-u[1]*v[0])*facing[2]
+  batch.positions.push(...a,...side<0?[...c,...b]:[...b,...c])
+  for (let i=0;i<3;i++) batch.colors.push(color.r,color.g,color.b)
+  if (uv) batch.uv.push(...uv[0],...side<0?[...uv[2],...uv[1]]:[...uv[1],...uv[2]])
+}
+function quad(batch:Batch,a:Vec,b:Vec,c:Vec,d:Vec,color:THREE.Color,facing:Vec) {
+  tri(batch,[a,b,c],color,facing)
+  tri(batch,[a,c,d],color,facing)
+}
+const up:Vec=[0,1,0], down:Vec=[0,-1,0]
+function box(batch:Batch,[x,y,z]:Vec,[w,h,d]:Vec,angle:number,color:THREE.Color) {
+  const c=Math.cos(angle), s=Math.sin(angle)
+  const p=(u:number,v:number,k:number):Vec=>[x+u*w*c-v*d*s,y+k*h,z+u*w*s+v*d*c]
+  const loop:Point[]=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]]
+  loop.forEach(([u,v],i)=>{
+    const [m,n]=loop[(i+1)%4]
+    const mid=p((u+m)/2,(v+n)/2,0)
+    quad(batch,p(u,v,0),p(m,n,0),p(m,n,1),p(u,v,1),color,[mid[0]-x,0,mid[2]-z])
+  })
+  quad(batch,p(-.5,-.5,1),p(.5,-.5,1),p(.5,.5,1),p(-.5,.5,1),color,up)
+}
+
+const tileSize=4.8
+function tileUV([x,z]:Point,[a,b]:Plane):Point {
+  const steep=Math.hypot(a,b)
+  if (steep<.001) return [x/tileSize,z/tileSize]
+  return [(x*b-z*a)/steep/tileSize,(x*a+z*b)/steep*Math.hypot(1,steep)/tileSize]
+}
+
+type Wall={ a:Point, b:Point, normal:Point, shared:boolean }
+function outline(ring:Point[],hole:boolean,party:number[]) {
+  const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
+  return ring.map((a,i):Wall=>{
+    const b=ring[(i+1)%ring.length], length=Math.hypot(b[0]-a[0],b[1]-a[1]) || 1
+    return {a,b,normal:[(b[1]-a[1])/length*turn,-(b[0]-a[0])/length*turn],shared:!hole && party.includes(i)}
+  })
+}
+
+function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:number,t:number,y:number,half:number,facing:Vec) {
+  const l=t-half/length, r=t+half/length, depth=.78
+  const strip=(from:number,to:number,low:number,high:number,color:THREE.Color)=>
+    quad(out,point(from,low,depth),point(to,low,depth),point(to,high,depth),point(from,high,depth),color,facing)
+  quad(out,point(l,y,.02),point(r,y,.02),point(r,y,depth),point(l,y,depth),slabColor,up)
+  strip(l,r,y-.13,y,slabColor)
+  strip(l,r,y+.86,y+.93,iron)
+  for (const s of [l,r]) quad(out,point(s,y+.86,0),point(s,y+.86,depth),point(s,y+.93,depth),point(s,y+.93,0),iron,[(s===r?1:-1)*-facing[2],0,(s===r?1:-1)*facing[0]])
+  const posts=Math.max(3,Math.round(half*2/.42))
+  for (let k=0;k<=posts;k++) {
+    const pos=l+(r-l)*k/posts
+    strip(pos-.018/length,pos+.018/length,y,y+.88,iron)
   }
 }
-const cornice=new THREE.Color('#ffe3bf'), iron=new THREE.Color('#393733'), timber=new THREE.Color('#654434')
 
-function geometry(batch: Batch) {
-  const result = new THREE.BufferGeometry();
-  result.setAttribute('position', new THREE.Float32BufferAttribute(batch.positions, 3));
-  result.setAttribute('color', new THREE.Float32BufferAttribute(batch.colors, 3));
-  if(batch.uv.length) result.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2))
-  result.setIndex(batch.indices);
-  result.computeVertexNormals();
-  return result;
-}
-
-function roofRise(id:string,area:number,height:number) {
-  const slope=.09+seeded(id+':roof')()*.05
-  return Math.min(3.2,height*.17,.35+Math.sqrt(area)*slope)
-}
-
-function skylightPanel(batch:Batch, [a,b,c]:[Point3,Point3,Point3]) {
-  const center=new THREE.Vector3().fromArray(a).add(new THREE.Vector3(...b)).add(new THREE.Vector3(...c)).divideScalar(3)
-  const u=new THREE.Vector3(...b).sub(new THREE.Vector3(...a))
-  const v=new THREE.Vector3(...c).sub(new THREE.Vector3(...a))
-  const radius=u.clone().cross(v).length()/(3*Math.max(u.length(),v.length(),u.distanceTo(v)))
-  if(radius<.52) return
-  const scale=Math.min(radius,.96)
-  u.normalize()
-  v.addScaledVector(u,-v.dot(u)).normalize()
-  center.y+=.045
-  function corner(x:number,y:number):Point3 {
-    const p=center.clone().addScaledVector(u,x*scale*.72).addScaledVector(v,y*scale*.54)
-    return [p.x,p.y,p.z]
-  }
-  quad(batch,corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1),new THREE.Color(0x48555c))
-}
-
-function pointSegmentDistance(p: [number,number], a: [number,number], b: [number,number]) {
-  const dx=b[0]-a[0],dz=b[1]-a[1],length2=dx*dx+dz*dz;
-  const t=length2 ? Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dz)/length2)) : 0;
-  return Math.hypot(p[0]-a[0]-dx*t,p[1]-a[1]-dz*t);
-}
-
-export function distanceToBoundary(p: [number,number], rings: [number,number][][]) {
-  let distance=Infinity;
-  for (const ring of rings) for (let i=0;i<ring.length;i++) {
-    distance=Math.min(distance,pointSegmentDistance(p,ring[i],ring[(i+1)%ring.length]));
-  }
-  return distance;
-}
-
-function rectangleCorners(ring: [number,number][]): [number,number][] | null {
-  const points=ring.map(p=>[p[0],p[1]] as [number,number]);
-  let changed=true;
-  while (changed && points.length>4) {
-    changed=false;
-    for (let i=0;i<points.length;i++) {
-      const a=points[(i+points.length-1)%points.length],b=points[i],c=points[(i+1)%points.length];
-      const ux=b[0]-a[0],uz=b[1]-a[1],vx=c[0]-b[0],vz=c[1]-b[1];
-      if (Math.abs(ux*vz-uz*vx)<0.015*Math.hypot(ux,uz)*Math.hypot(vx,vz) && ux*vx+uz*vz>0) {
-        points.splice(i,1);changed=true;break;
-      }
-    }
-  }
-  if (points.length!==4) return null;
-  const edges=points.map((a,i)=>[points[(i+1)%4][0]-a[0],points[(i+1)%4][1]-a[1]] as [number,number]);
-  const lengths=edges.map(([x,z])=>Math.hypot(x,z));
-  const perpendicular=(Math.abs(edges[0][0]*edges[1][0]+edges[0][1]*edges[1][1])/(lengths[0]*lengths[1]))<0.08;
-  const opposite=Math.abs(lengths[0]-lengths[2])/Math.max(lengths[0],lengths[2])<0.08 && Math.abs(lengths[1]-lengths[3])/Math.max(lengths[1],lengths[3])<0.08;
-  return perpendicular && opposite ? points : null;
-}
-
-function addRectRoof(batch: Batch, corners: [number,number][], roofY: number, rise: number, color: THREE.Color) {
-  const edges=corners.map((a,i)=>[corners[(i+1)%4][0]-a[0],corners[(i+1)%4][1]-a[1]] as [number,number]);
-  const lengths=edges.map(([x,z])=>Math.hypot(x,z));
-  let A=corners[0],B=corners[1],C=corners[2],D=corners[3];
-  let long=lengths[0],short=lengths[1];
-  if (lengths[1]>lengths[0]) { A=corners[1];B=corners[2];C=corners[3];D=corners[0];long=lengths[1];short=lengths[0]; }
-  const ux=(B[0]-A[0])/long,uz=(B[1]-A[1])/long;
-  const center:[number,number]=[(A[0]+B[0]+C[0]+D[0])/4,(A[1]+B[1]+C[1]+D[1])/4];
-  const inset=Math.min(short*0.42,long*0.22);
-  const ridgeA:[number,number]=[center[0]-ux*(long/2-inset),center[1]-uz*(long/2-inset)];
-  const ridgeB:[number,number]=[center[0]+ux*(long/2-inset),center[1]+uz*(long/2-inset)];
-  const low=(p:[number,number]):Point3=>[p[0],roofY,p[1]],high=(p:[number,number]):Point3=>[p[0],roofY+rise,p[1]];
-  quad(batch,low(A),low(B),high(ridgeB),high(ridgeA),color);
-  quad(batch,low(D),low(C),high(ridgeB),high(ridgeA),color);
-  tri(batch,low(A),low(D),high(ridgeA),color);
-  tri(batch,low(B),high(ridgeB),low(C),color);
-  return {
-    anchor:[center[0],roofY+rise,center[1]] as Point3,
-    panel:[low(A),low(B),high(ridgeA)] as [Point3,Point3,Point3],
-  };
-}
-
-export function addBuildings(scene: THREE.Scene, data: Building[], ground: Ground, mobile=false): void {
-  const zones=new Map<number,Batch[]>()
-  const plaster=['#fbecd4','#e0cdb8','#e7c68c','#ffead2','#dda582','#f0c2ae','#f5e3c9','#efe2d1','#cab899','#f6d897','#d6b38d','#c78769','#ded3c6','#ffe9b8'].map(c=>new THREE.Color(c))
-  const terracotta=['#e59b75','#ebb58c','#cd7650','#e5905b','#d78152','#de8b64','#cfa28b','#d98360'].map(c=>new THREE.Color(c))
-  const stone = new THREE.Color('#c7a984');
-
+export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false) {
+  const zones=new Map<number,Record<'walls'|'roofs'|'eaves'|'details',Batch>>()
   for (const b of data) {
-    if (b.ring.length < 3 || Math.abs(signedArea(b.ring)) < 3 || b.h < 2) continue;
-    const rand = seeded(b.id);
-    const ring = b.ring;
-    const key=Math.floor(ring[0][0]/250)+10*Math.floor(ring[0][1]/250)
-    if (!zones.has(key)) zones.set(key,[makeBatch(),makeBatch(),makeBatch()])
-    const [walls,roofs,accents]=zones.get(key)!
-    const holes = b.holes ?? [];
-    const elevations = ring.map(([x,z]) => ground(x,z));
-    const finiteElevations = elevations.filter(Number.isFinite);
-    if (!finiteElevations.length) continue;
-    const lowGround = Math.min(...finiteElevations)
-    const meanGround = buildingBase(b,ground)
-    const wallBottom = lowGround - 1.1
-    const detailed = Math.abs(ring[0][0])<(mobile?195:378) && Math.abs(ring[0][1])<495
-    const h = Math.max(3, Math.min(42, b.h));
-    const eaveY = meanGround + h*(0.78+rand()*0.05);
-    const wallColor = plaster[Math.floor(rand()*plaster.length)].clone().multiplyScalar(0.94+rand()*0.12);
-    const roofColor = terracotta[Math.floor(rand()*terracotta.length)];
+    if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || b.h<2) continue
+    const rand=seeded(b.id), tint=b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
+    const key=Math.floor(x0/250)+10*Math.floor(z0/250)
+    if (!zones.has(key)) zones.set(key,{walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch()})
+    const {walls,roofs,eaves,details}=zones.get(key)!
+    const {bottom,eave,kind,planes}=shapeOf(b,ground), holes=b.holes??[]
+    const detailed=Math.abs(x0)<(mobile?195:378) && Math.abs(z0)<495
+    const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
+    const wall=choose(b.modern || tint()<.13?freshPlaster:plaster).multiplyScalar(.93+tint()*.12)
+    const cover=choose(kind==='flat'?membrane:tint()<(b.modern?.4:.1)?newTiles:tiles).multiplyScalar(.93+tint()*.12)
+    const rough=wall.clone().lerp(raw,.72)
+    const edge=choose(gutter), frame=choose(shutters)
+    const storey=3.15+tint()*.35, parapet=kind==='flat'?.8:0
+    const row=Math.floor(rand()*8)
 
-    for (const [wallRing, isHole] of [[ring,false], ...holes.map(hole=>[hole,true] as const)] as [typeof ring, boolean][]) {
-      const orientation = Math.sign(signedArea(wallRing)) || 1;
-      for (let i=0; i<wallRing.length; i++) {
-        const a=wallRing[i], c=wallRing[(i+1)%wallRing.length];
-        const dx=c[0]-a[0], dz=c[1]-a[1], length=Math.hypot(dx,dz);
-        if (length < 1e-4) continue;
-        const outward: [number,number] = [dz/length*orientation, -dx/length*orientation];
-        const normal: [number,number] = isHole ? [-outward[0],-outward[1]] : outward;
-        facade(walls,accents,a,c,normal,wallBottom,eaveY,wallColor,rand,isHole,detailed)
-      }
+    for (const {plane,triangle} of roofTriangles(b.ring,holes,planes)) {
+      const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
+      tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
     }
 
-    const pts=ring.map(([x,z])=>new THREE.Vector2(x,z));
-    const holePts=holes.map(hole=>hole.map(([x,z])=>new THREE.Vector2(x,z)));
-    const allPts=[...pts,...holePts.flat()];
-    const triangles=THREE.ShapeUtils.triangulateShape(pts,holePts);
-    const roofY=eaveY;
-    const simpleRectangle=holes.length===0 ? rectangleCorners(ring) : null;
-    let chimneyAnchor:Point3|null=null, antennaAnchor:Point3|null=null, skylight:[Point3,Point3,Point3]|null=null;
-    if (simpleRectangle) {
-      const area=Math.abs(signedArea(simpleRectangle));
-      const rise=roofRise(b.id,area,h);
-      const roof=addRectRoof(roofs,simpleRectangle,roofY,rise,roofColor);
-      chimneyAnchor=roof.anchor;
-      skylight=roof.panel;
-      antennaAnchor=null;
-    } else if (triangles.length===1) {
-      const t=triangles[0].map(index=>[allPts[index].x,allPts[index].y] as [number,number]);
-      const center:[number,number]=[(t[0][0]+t[1][0]+t[2][0])/3,(t[0][1]+t[1][1]+t[2][1])/3];
-      const rise=roofRise(b.id,Math.abs(signedArea(t)),h);
-      chimneyAnchor=[center[0],roofY+rise,center[1]];
-      tri(roofs,[t[0][0],roofY,t[0][1]],[t[1][0],roofY,t[1][1]],[center[0],roofY+rise,center[1]],roofColor);
-      tri(roofs,[t[1][0],roofY,t[1][1]],[t[2][0],roofY,t[2][1]],[center[0],roofY+rise,center[1]],roofColor);
-      tri(roofs,[t[2][0],roofY,t[2][1]],[t[0][0],roofY,t[0][1]],[center[0],roofY+rise,center[1]],roofColor);
-    } else {
-      const edgeUse=new Map<string,{a:number;b:number;count:number}>();
-      for (const t of triangles) for (const [a,c] of [[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]]) {
-        const key=a<c?`${a}:${c}`:`${c}:${a}`;
-        const item=edgeUse.get(key);
-        if (item) item.count++;
-        else edgeUse.set(key,{a:Math.min(a,c),b:Math.max(a,c),count:1});
-      }
-      const midpoint=new Map<string,Point3>();
-      const candidates:{rise:number;point:Point3}[]=[];
-      for (const [key,edge] of edgeUse) {
-        const a=allPts[edge.a],c=allPts[edge.b],p:[number,number]=[(a.x+c.x)/2,(a.y+c.y)/2];
-        let rise=0;
-        if (edge.count===2) {
-          const distance=distanceToBoundary(p,[ring,...holes]);
-          rise=Math.min(3.2,h*.17,distance*(.3+seeded(b.id+':edge:'+key)()*.12))
-          candidates.push({rise,point:[p[0],roofY+rise,p[1]]});
+    for (const [ring,hole] of [[b.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
+      const sides=outline(ring,hole,b.party??[])
+      sides.forEach(({a,b:c,normal,shared},i)=>{
+        const length=Math.hypot(c[0]-a[0],c[1]-a[1])
+        if (length<.02) return
+        const facing:Vec=[normal[0],0,normal[1]]
+        const spot=(t:number):Point=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]
+        const point=(t:number,y:number,out=0):Vec=>{
+          const [x,z]=spot(t)
+          return [x+normal[0]*out,y,z+normal[1]*out]
         }
-        midpoint.set(key,[p[0],roofY+rise,p[1]]);
-      }
-      candidates.sort((a,c)=>c.rise-a.rise);
-      chimneyAnchor=candidates[0]?.point ?? null;
-      antennaAnchor=candidates[1]?.point ?? null;
-      let panelArea=0;
-      for (const t of triangles) {
-        const a=allPts[t[0]],c=allPts[t[1]],d=allPts[t[2]];
-        const points:[[number,number],[number,number],[number,number]]=[[a.x,a.y],[c.x,c.y],[d.x,d.y]];
-        const keys=[[t[0],t[1]],[t[1],t[2]],[t[2],t[0]]].map(([u,v])=>u<v?`${u}:${v}`:`${v}:${u}`);
-        const edgeMid=keys.map(key=>midpoint.get(key)!) as [Point3,Point3,Point3];
-        const low=points.map(p=>[p[0],roofY,p[1]] as Point3);
-        const [ab,bc,ca]=edgeMid;
-        tri(roofs,low[0],ab,ca,roofColor);
-        tri(roofs,ab,low[1],bc,roofColor);
-        tri(roofs,ca,bc,low[2],roofColor);
-        tri(roofs,ab,bc,ca,roofColor);
-        const centerArea=Math.abs((bc[0]-ab[0])*(ca[2]-ab[2])-(bc[2]-ab[2])*(ca[0]-ab[0]))*0.5;
-        if (centerArea>panelArea && Math.min(ab[1],bc[1],ca[1])>roofY+0.04) {
-          panelArea=centerArea;
-          skylight=[ab,bc,ca]
+        const cuts=roofBreaks(a,c,planes), tops=cuts.map(t=>eave+lift(planes,spot(t))+parapet)
+        const low=Math.min(...tops), plain=shared || length<2
+        for (let k=1;k<cuts.length;k++) {
+          if (Math.max(tops[k-1],tops[k])<low+.02) continue
+          quad(details,point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1]),shared?rough:wall,facing)
         }
+        if (plain) quad(details,point(0,bottom),point(1,bottom),point(1,low),point(0,low),shared?rough:wall,facing)
+        else {
+          const bays=Math.max(1,Math.round(length/(b.modern?3.9:3.3))), column=Math.floor(rand()*8)
+          const base=Math.min(ground(...a),ground(...c),ground(...spot(.5)))-1.2
+          const uv=(t:number,y:number):Point=>[(column+t*bays)/8,1-(row+(low-parapet-y)/storey)/8]
+          const corners:[number,number][]=[[0,base],[1,base],[1,low],[0,low]]
+          for (const loop of [[0,1,2],[0,2,3]]) {
+            tri(walls,loop.map(j=>point(...corners[j])),wall,facing,loop.map(j=>uv(...corners[j])))
+            // Damp and dirt towards the street.
+            for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<low-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.76
+          }
+          if (detailed && !hole) {
+            const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
+            quad(details,point(d-half,foot,.06),point(d+half,foot,.06),point(d+half,foot+2.75,.06),point(d-half,foot+2.75,.06),rand()<.5?wood:frame,facing)
+            if (length>2.6) for (let f=0;f<9;f++) {
+              const floor=low-parapet-(f+1)*storey+storey*.1
+              if (floor<foot+2.9) break
+              for (let bay=0;bay<bays;bay++) {
+                if (!frenchWindow((column+bay)%8,(row+f)%8) || rand()<.22) continue
+                balcony(details,point,length,(bay+.5)/bays,floor,Math.min(.95,length/bays*.42),facing)
+              }
+            }
+            if (rand()<.35) quad(details,point(.12/length,base,.1),point(.24/length,base,.1),point(.24/length,low,.1),point(.12/length,low,.1),edge,facing)
+          }
+        }
+        if (shared || kind==='flat') return
+        // The overhang follows the roof plane beyond the wall, mitred with the next exposed side.
+        const reach=hole?.25:.42
+        const corner=(at:Point,other:Wall):Point=>{
+          const k=1+normal[0]*other.normal[0]+normal[1]*other.normal[1]
+          const s=other.shared || k<.45?[normal[0],normal[1]]:[(normal[0]+other.normal[0])/k,(normal[1]+other.normal[1])/k]
+          return [at[0]+s[0]*reach,at[1]+s[1]*reach]
+        }
+        const inner=cuts.map(spot), outer=inner.map(([x,z]):Point=>[x+normal[0]*reach,z+normal[1]*reach])
+        outer[0]=corner(a,sides[(i+sides.length-1)%sides.length])
+        outer[outer.length-1]=corner(c,sides[(i+1)%sides.length])
+        for (let k=1;k<cuts.length;k++) {
+          const plane=planeAt(planes,spot((cuts[k-1]+cuts[k])/2)), rise=.03
+          const p=(q:Point,drop=0):Vec=>[q[0],eave+planeHeight(plane,q)+rise-drop,q[1]]
+          const loop=[inner[k-1],inner[k],outer[k],outer[k-1]]
+          for (const t of [[0,1,2],[0,2,3]]) tri(eaves,t.map(j=>p(loop[j])),cover,up,t.map(j=>tileUV(loop[j],plane)))
+          quad(details,p(outer[k-1]),p(outer[k]),p(outer[k],.17),p(outer[k-1],.17),edge,facing)
+          quad(details,p(outer[k-1],.17),p(outer[k],.17),p(inner[k],.17),p(inner[k-1],.17),edge,down)
+        }
+      })
+    }
+
+    if (kind!=='flat' && Math.abs(signedArea(b.ring))>55 && rand()<.5) {
+      const x=b.ring.reduce((s,p)=>s+p[0],0)/b.ring.length+rand()*2-1, z=b.ring.reduce((s,p)=>s+p[1],0)/b.ring.length+rand()*2-1
+      const height=lift(planes,[x,z])
+      if (height>.5) {
+        const angle=Math.atan2(planes[0][1],planes[0][0])
+        box(details,[x,eave+height-.3,z],[.55,1.05,.42],angle,wall)
+        box(details,[x,eave+height+.75,z],[.7,.12,.56],angle,cover)
       }
-    }
-    const area=Math.abs(signedArea(ring));
-    if (chimneyAnchor && rand()<0.42 && area>28) {
-      const chimneyH=Math.min(0.65,Math.max(0.22,h*0.04));
-      box(accents,[chimneyAnchor[0],chimneyAnchor[1]+chimneyH/2,chimneyAnchor[2]],[0.19,0,0],[0,chimneyH/2,0],[0,0,0.19],stone);
-    }
-    if (skylight && rand()<0.3 && area>75) skylightPanel(accents,skylight)
-    if (antennaAnchor && rand()<0.16 && area>90) {
-      const antennaH=Math.min(0.5,Math.max(0.22,h*0.015));
-      box(accents,[antennaAnchor[0],antennaAnchor[1]+antennaH/2,antennaAnchor[2]],[0.035,0,0],[0,antennaH/2,0],[0,0,0.035],iron);
     }
   }
 
-  const materials=[surface('plaster'),surface('roof'),null].map(map=>
-    new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}))
-  for (const group of zones.values()) for (const [i,batch] of group.entries()) {
-    if (!batch.indices.length) continue
-    const geom=geometry(batch)
-    if (i===1) projectSurface(geom,4.8)
-    const mesh=new THREE.Mesh(geom,materials[i])
-    mesh.name=['Facciate','Tetti','Dettagli'][i]
-    mesh.castShadow=i!==2
-    mesh.receiveShadow=true
-    scene.add(mesh)
+  const material=(map:THREE.Texture|null,kind:'tiles'|'plaster')=>
+    weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
+  const facade=material(surface('plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,'plaster')
+  for (const {walls,roofs,eaves,details} of zones.values()) {
+    const covered=roofs.positions.length/3
+    for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)
+    for (const [name,batch,look] of [['Facciate',walls,facade],['Tetti',roofs,roof],['Dettagli',details,plain]] as const) {
+      if (!batch.positions.length) continue
+      const geo=new THREE.BufferGeometry()
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.positions,3))
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(batch.colors,3))
+      if (batch.uv.length) geo.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2))
+      geo.computeVertexNormals()
+      if (name==='Tetti') geo.userData.covered=covered
+      const mesh=new THREE.Mesh(geo,look)
+      mesh.name=name
+      mesh.castShadow=name!=='Dettagli'
+      mesh.receiveShadow=true
+      scene.add(mesh)
+    }
   }
 }

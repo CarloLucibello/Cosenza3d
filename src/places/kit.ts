@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { surface, weather } from '../materials.ts'
 
 export type P2 = [number, number]
 export type P3 = [number, number, number]
@@ -19,6 +20,13 @@ export function frame(x: number, z: number, azimuth: number) {
   return { p2, p3, rect, matrix }
 }
 export type Frame = ReturnType<typeof frame>
+
+/** Materials matching the ordinary houses: aged tiles, stone or plaster, or a clean `smooth` one for metal, glass and openings. */
+export function paint(color: number, finish: 'plaster' | 'stone' | 'roof' | 'smooth' = 'plaster') {
+  const map = finish === 'stone' || finish === 'roof' ? surface(finish) : null
+  const material = new THREE.MeshLambertMaterial({ color, map })
+  return finish === 'smooth' ? material : weather(material, finish === 'roof' ? 'tiles' : 'plaster')
+}
 
 export class Kit {
   private parts = new Map<string, THREE.BufferGeometry[]>()

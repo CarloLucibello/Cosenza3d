@@ -1,13 +1,14 @@
 import * as THREE from 'three'
 import { type Ground, type WaterPoint, random, mix } from './geo.ts'
 import { projectSurface, surface } from './materials.ts'
+import { addPlants, kinds, plant, type Plant } from './vegetation.ts'
 
 type Vec = [number,number,number]
 
 export function riverbanks(scene:THREE.Scene, rivers:WaterPoint[][], ground:Ground) {
   const rand=random(3557)
   const banks:number[]=[], colors:number[]=[]
-  const plants:THREE.Matrix4[]=[], stones:THREE.Matrix4[]=[], tint=new THREE.Color()
+  const plants:Plant[]=[], stones:THREE.Matrix4[]=[], tint=new THREE.Color()
   const dummy=new THREE.Object3D()
   const quad=(a:Vec,b:Vec,c:Vec,d:Vec,hex:number)=>{
     banks.push(...a,...b,...c,...a,...c,...d)
@@ -38,32 +39,32 @@ export function riverbanks(scene:THREE.Scene, rivers:WaterPoint[][], ground:Grou
         }
         previous=rib
       } else previous=undefined
-      if (Math.abs(x)>285 || z>180) continue
-      const density=along<200?4:1
-      for (let j=0;j<density;j++) {
+      if (Math.max(Math.abs(x),Math.abs(z))>600) continue
+      const near=Math.abs(x)<285 && z<180
+      if (near) for (let j=0;j<(along<200?3:1);j++) {
         const d=half+rand()*2.5+.2
         const u=mix(x,b.x,rand())+dx*d, v=mix(z,b.z,rand())+dz*d
         const floor=ground(u,v)
         if (floor<y-.63) continue
-        const r=.22+rand()**2*.63
-        dummy.position.set(u,floor-.06,v)
+        const r=.1+rand()**2*.42
+        dummy.position.set(u,floor-.04,v)
         dummy.rotation.set(rand()*.6,angle+rand(),rand()*.61)
-        dummy.scale.set(r*1.17,r*(.5+rand()*.52),r*.86)
+        dummy.scale.set(r*1.17,r*(.4+rand()*.4),r*.86)
         dummy.updateMatrix()
         stones.push(dummy.matrix.clone())
       }
-      if ((!high && rand()<.58) || rand()<.2) {
-        const d=half+3+rand()*2.8
-        const r=.55+rand()**2*1.35
+      // Reeds in the shallows, bushes on the flood bank.
+      if (rand()<.34) {
+        const d=half-.5+rand()*1.6, u0=x+dx*d, v0=z+dz*d
         for (let j=0;j<3;j++) {
-          const u=x+d*dx+rand()*1.9-.95, v=z+d*dz+rand()*1.9-.95
-          const h=r*(.5+rand()*.6)
-          dummy.position.set(u,ground(u,v)+h*.32,v)
-          dummy.rotation.set(.19*rand(),rand()*6.28,rand()*.55)
-          dummy.scale.set(r*.77,h,r*.74)
-          dummy.updateMatrix()
-          plants.push(dummy.matrix.clone())
+          const u=u0+(rand()-.5)*1.4, v=v0+(rand()-.5)*1.4
+          plants.push(plant(u,ground(u,v)-.1,v,kinds.reed,8+Math.floor(rand()*15),rand))
         }
+      }
+      if (rand()<(high?.2:.42)) {
+        const d=half+.9+rand()*(high?2:5)
+        const u=x+dx*d+rand()-.5, v=z+dz*d+rand()-.5
+        if (ground(u,v)>=y-.3) plants.push(plant(u,ground(u,v)-.1,v,kinds.shrub,10+Math.floor(rand()*22),rand,1.1))
       }
     }
   }
@@ -75,14 +76,12 @@ export function riverbanks(scene:THREE.Scene, rivers:WaterPoint[][], ground:Grou
   const walls=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({vertexColors:true,map:surface('stone'),side:THREE.DoubleSide}))
   walls.castShadow=walls.receiveShadow=true
   scene.add(walls)
-  for(const [list,palette] of [[plants,[0x78823d,0x535f32,0x877b38,0x5c7738]],[stones,[0x938571,0x81786b,0xbeaf95,0xbca899,0x766c61]]] as const) {
-    const shape=list===plants?new THREE.IcosahedronGeometry(1):new THREE.OctahedronGeometry(1)
-    const pieces=new THREE.InstancedMesh(shape,new THREE.MeshLambertMaterial(),list.length)
-    list.forEach((m,i)=>{
-      pieces.setMatrixAt(i,m)
-      pieces.setColorAt(i,tint.setHex(palette[Math.floor(rand()*palette.length)]))
-    })
-    pieces.receiveShadow=pieces.castShadow=true
-    scene.add(pieces)
-  }
+  addPlants(plants)
+  const pieces=new THREE.InstancedMesh(new THREE.OctahedronGeometry(1),new THREE.MeshLambertMaterial(),stones.length)
+  stones.forEach((m,i)=>{
+    pieces.setMatrixAt(i,m)
+    pieces.setColorAt(i,tint.setHex([0x938571,0x81786b,0xb3a68e,0xa69886,0x766c61][Math.floor(rand()*5)]))
+  })
+  pieces.receiveShadow=pieces.castShadow=true
+  scene.add(pieces)
 }

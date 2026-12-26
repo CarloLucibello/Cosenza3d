@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
-import { surface } from '../../materials.ts'
-import { Kit, frame, offset, type P2, type P3 } from './kit.ts'
+import { Kit, frame, offset, paint, type P2, type P3 } from '../kit.ts'
 import { monuments } from './monuments.ts'
 
 // u: along the main axis towards the square (azimuth 52°), v: to the right (south-east), heights above the portico floor.
@@ -283,11 +282,10 @@ function build(ground: Ground) {
   const kit = new Kit(), obstacles: Obstacle[] = []
   theatre(kit, ground, obstacles)
   monuments(kit, ground, obstacles)
-  const material = (color: number, roughness = 0.9, map: THREE.Texture | null = null) => new THREE.MeshStandardMaterial({ color, roughness, metalness: 0, map })
   const object = kit.build({
-    cream: material(0xf4e6c6), salmon: material(0xf08a60), coppi: material(0xe9a878, 0.9, surface('roof')), slate: material(0x716a62), shade: material(0xbd6a4e),
-    tan: material(0xe2c393), white: material(0xefebe0), stone: material(0xbfb8a9), glass: material(0x52606c, 0.85),
-    bronze: material(0x5d7a69),
+    cream: paint(0xf0e3c8), salmon: paint(0xe58f6a), coppi: paint(0xccab93, 'roof'), slate: paint(0x716a62), shade: paint(0xb56f56),
+    tan: paint(0xdcc199), white: paint(0xefebe0), stone: paint(0xbfb8a9), glass: paint(0x52606c, 'smooth'),
+    bronze: paint(0x5d7a69, 'smooth'),
   })
   return { object, obstacles }
 }

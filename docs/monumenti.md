@@ -10,11 +10,23 @@ Le distanze sono in metri. A partire da WGS 84 / UTM 33N (EPSG:32633), il gioco 
 
 [Vista della corte e della torre](volo/corte.jpg) con `?t=75&hud=0`. Il percorso passa prima dall'ingresso sul lato nord a 63 s. Per un confronto più frontale usa `?view=-85,379,250,176,-10&hud=0`.
 
-L'origine del gruppo è (−77, 346). Il cortile è a circa 360,2 m, 4,8 m sopra il campione di terreno all'origine. La pianta principale misura circa 47 × 78 m, con asse lungo orientato a circa 169° dal nord. Deriva dalla [sagoma OSM](https://www.openstreetmap.org/way/1271724657) confrontata con EUBUCCO `10d8a800217e4421-0`. L'annesso `10d8a800217e4421-1` è ricostruito a quota inferiore, lungo il muro d'ingresso. Il generatore esclude entrambi.
+L'origine del gruppo è (−77, 346). La pianta segue la [sagoma OSM](https://www.openstreetmap.org/way/1271724657), con la corte aperta a ovest, il portico a tre archi sul lato nord e la torre ottagonale all'angolo sud-est. Le sagome EUBUCCO `10d8a800217e4421-0` e `-1` sono escluse dal generatore.
 
-La [mappa del Castello](https://www.castellocosenza.it/mappa-del-castello/) guida la disposizione dei corpi intorno alla corte e della torre ottagonale. Il [catalogo del Ministero della Cultura](https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1800006723CS) e la [foto dell'ingresso](https://commons.wikimedia.org/wiki/File:CASTELLO_NORMANNO-SVEVO_COSENZA.jpg) documentano il portico. Ho confrontato la cinta con le viste di [Itinerari Archeo Calabria](https://itinerariarcheocalabria.it/portfolio/castello-svevo-di-cosenza-cs/) e [Meraviglie di Calabria](https://www.meravigliedicalabria.it/destinazioni/il-castello-svevo-di-cosenza/).
+La [scheda del Castello](castello.md) elenca le foto usate per ogni scelta, le misure e le parti ancora stimate. La corte, le ali, l'accesso e la torre hanno ingombri di collisione distinti.
 
-La scarpata arriva sotto il terreno lungo il perimetro. La corte, le ali, l'accesso e la torre hanno ingombri di collisione distinti. Le altezze attuali, la scala, l'annesso, le finestre secondarie e le terrazze sono approssimazioni. Le superfici usano tre materiali generati nel browser.
+## Altri luoghi
+
+| Luogo | Scheda |
+|---|---|
+| San Domenico | [san-domenico](places/san-domenico.md) |
+| San Francesco di Paola | [san-francesco-paola](places/san-francesco-paola.md) |
+| Teatro Rendano e piazza XV Marzo | [rendano](places/rendano.md) |
+| Palazzo Arnone, Galleria Nazionale | [palazzo-arnone](places/palazzo-arnone.md) |
+| Sant'Agostino, Museo dei Brettii e degli Enotri | [sant-agostino](places/sant-agostino.md) |
+| Cappuccinelle, l'edificio giallo sotto il Castello | [cappuccinelle](places/cappuccinelle.md) |
+| San Francesco d'Assisi | [san-francesco-assisi](places/san-francesco-assisi.md) |
+
+Boschi, fiumi e terreno sono descritti in [natura](natura.md), le case in [edifici](edifici.md).
 
 ## Confluenza
 
