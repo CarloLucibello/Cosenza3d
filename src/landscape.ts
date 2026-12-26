@@ -176,16 +176,19 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
         float dp=max(vDepth,0.);
         // Gentle ripples as a sum of drifting waves in world space, so the two rivers agree where they meet.
         vec2 wp=vWater.xz-vFlow*seconds*1.1;
+        // Bend the wave fronts, otherwise the sum reads as a woven pattern from above.
+        vec2 bent=wp+vec2(n2(wp*.19),n2(wp*.19+13.7))*9.+vec2(n2(wp*.71+5.),n2(wp*.71+21.))*1.7;
         vec2 g=vec2(0.); float h=0.;
         vec4 k1=vec4(1.7,.6,.7,0.), k2=vec4(-2.9,1.4,1.1,2.), k3=vec4(4.6,-2.1,1.9,4.), k4=vec4(.9,3.8,.8,1.), k5=vec4(-6.3,-3.6,2.4,3.), k6=vec4(8.1,4.4,3.1,5.);
         float ph;
-        ph=dot(k1.xy,wp)+k1.w+seconds*k1.z; h+=.5*sin(ph);  g+=.5*k1.xy*cos(ph);
-        ph=dot(k2.xy,wp)+k2.w+seconds*k2.z; h+=.4*sin(ph);  g+=.4*k2.xy*cos(ph);
-        ph=dot(k3.xy,wp)+k3.w+seconds*k3.z; h+=.25*sin(ph); g+=.25*k3.xy*cos(ph);
-        ph=dot(k4.xy,wp)+k4.w+seconds*k4.z; h+=.2*sin(ph);  g+=.2*k4.xy*cos(ph);
-        ph=dot(k5.xy,wp)+k5.w+seconds*k5.z; h+=.12*sin(ph); g+=.12*k5.xy*cos(ph);
-        ph=dot(k6.xy,wp)+k6.w+seconds*k6.z; h+=.08*sin(ph); g+=.08*k6.xy*cos(ph);
+        ph=dot(k1.xy,bent)+k1.w+seconds*k1.z; h+=.5*sin(ph);  g+=.5*k1.xy*cos(ph);
+        ph=dot(k2.xy,bent)+k2.w+seconds*k2.z; h+=.4*sin(ph);  g+=.4*k2.xy*cos(ph);
+        ph=dot(k3.xy,bent)+k3.w+seconds*k3.z; h+=.25*sin(ph); g+=.25*k3.xy*cos(ph);
+        ph=dot(k4.xy,bent)+k4.w+seconds*k4.z; h+=.2*sin(ph);  g+=.2*k4.xy*cos(ph);
+        ph=dot(k5.xy,bent)+k5.w+seconds*k5.z; h+=.12*sin(ph); g+=.12*k5.xy*cos(ph);
+        ph=dot(k6.xy,bent)+k6.w+seconds*k6.z; h+=.08*sin(ph); g+=.08*k6.xy*cos(ph);
         g*=.6+.8*n2(wp*.35);
+        h*=1.-.7*smoothstep(50.,240.,length(vViewPosition));
         float closeUp=1.-smoothstep(25.,170.,length(vViewPosition));
         vec2 q=wp*3.1; float a0=n2(q);
         g+=vec2(n2(q+vec2(.3,0.))-a0,n2(q+vec2(0.,.3))-a0)*(1./.3)*.55*closeUp;

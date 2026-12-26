@@ -115,19 +115,25 @@ function shaders(material: THREE.Material, depth: boolean, leafy: boolean) {
             float c2=vnoise(vLocal*1.35+seed*3.7);
             float seam=1.-abs(vnoise(vLocal*1.7+seed*5.)*2.-1.);
             float c=c1*.55+c2*.45*(.3+.7*tnear);
-            float ao=mix(.36,1.,pow(vert,.65));
-            float s=ao*(.64+.64*c)*(1.-.16*pow(seam,3.)*(.4+.6*tnear));
+            float ao=mix(.5,1.08,pow(vert,.65));
+            float s=ao*(.86+.72*c)*(1.-.16*pow(seam,3.)*(.4+.6*tnear));
             vec3 warm=vec3(1.05,1.01,.86), cool=vec3(.78,.9,.92);
             diffuseColor.rgb*=vTint*s*mix(cool,warm,smoothstep(.3,.85,vert*.5+c*.6));
             ${leafy ? `
+            // Leaf clusters: light tips, dark gaps, and a frayed outline.
+            float tleaf=1.-smoothstep(45.,150.,tdist);
+            float leaves=vnoise(vLocal*3.6+seed*11.)*.5+vnoise(vLocal*8.3+seed*2.)*.5;
+            float clump=smoothstep(.3,.68,leaves);
+            diffuseColor.rgb*=mix(1.,.5+.86*clump,tleaf);
             float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
-            float ragged=smoothstep(.45,.96,rim)*(1.-smoothstep(70.,240.,tdist));
-            if (vnoise(vLocal*2.7+seed*5.)<ragged*.62) discard;` : ''}
+            float ragged=smoothstep(.3,.95,rim)*(1.-smoothstep(90.,240.,tdist));
+            if (leaves<.2+ragged*.42*step(.02,ragged) && ragged>.0) discard;` : ''}
           }`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
           ${leafy ? `if (vTree.z>.5) {
-            vec3 q=vLocal*1.1+vTree.y*7.;
-            normal=normalize(normal+(vec3(vnoise(q),vnoise(q+17.1),vnoise(q+31.7))-.5)*1.1*tnear);
+            vec3 q=vLocal*1.1+vTree.y*7., q2=vLocal*4.4+vTree.y*3.;
+            normal=normalize(normal+(vec3(vnoise(q),vnoise(q+17.1),vnoise(q+31.7))-.5)*1.1*tnear
+              +(vec3(vnoise(q2),vnoise(q2+17.1),vnoise(q2+31.7))-.5)*1.5*(1.-smoothstep(30.,110.,length(vViewPosition))));
           }` : ''}`)
     }
   }
