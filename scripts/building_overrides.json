@@ -23,5 +23,9 @@
   "933427e3c79d46f3-0": {"single": true, "flat": true},
   "c946b80f704c4538-0": {"exclude": true},
   "58ab481746024284-0": {"exclude": true},
-  "8c91a94844ab4870-0": {"h": 6}
+  "8c91a94844ab4870-0": {"h": 6},
+  "f529fdd37ec54e71-0": {"exclude": true},
+  "b7397bb978034285-0": {"exclude": true},
+  "749928c791e44890-0": {"h": 3.4, "single": true, "flat": true},
+  "f712dc43bff7409f-0": {"h": 3.4, "single": true, "flat": true}
 }

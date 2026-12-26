@@ -30,6 +30,7 @@ CORSO = {47043785, 120667285, 169611572, 169611573, 169611574}
 # Tree-lined avenues traced by eye on the 2025 aerial view: path, spacing in metres.
 AVENUES = [([(-617, -1368), (-607, -1240), (-594, -1130), (-581, -1015)], 6.6),
            ([(-601, -1240), (-590, -1130), (-578, -1050)], 8.5)]
+CLEARED = [(-189, -484, 6)]  # x, z, radius: no generated trees in front of the Carmine church
 SS = 2  # supersampling of the vector layer (roads, footprints, squares)
 
 
@@ -238,6 +239,13 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     n_tiny = fbm(n, bounds, [(1.3, 1), (.55, .7)] if close else [(24, 1), (12, .8)])
     urban = np.clip(smooth(density, .1, .5) + smooth(near_houses, .08, .45) * .4
                     + cover(*URBAN) + squares, 0, 1)
+    if bounds == NEW:
+        # In the modern blocks the strips between road and houses are pavements, not lawns.
+        streets, sdraw = paint(n)
+        for r in roads:
+            stroke(sdraw, r["p"], 255, r["w"] + 13)
+        built = smooth(blur(houses, 45), .16, .3) * (1 - cover("park", "garden"))
+        urban = np.maximum(urban, blur(streets, 1.5) * built)
     slope = steep + 3.2 * n_mid
     wet = np.clip(shore * 1.3, 0, 1) * smooth(-slope, -9, -3)
     wood = (smooth(slope, 10 if close else 6, 23 if close else 15) * .95 + .3 * n_big + .12 * n_mid + cover("wood", "forest")
@@ -491,6 +499,7 @@ def main():
     draw_ground("valley", VALLEY, 2048 / 12000, *scene)
     _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD))
     data["trees"] += [t for t in trees if not (abs(t[0]) < 750 and t[1] > -750)]
+    data["trees"] = [t for t in data["trees"] if all(np.hypot(t[0] - x, t[1] - z) > r for x, z, r in CLEARED)]
     for path, step in AVENUES:
         line = LineString(path)
         for d in np.arange(0, line.length, step):
