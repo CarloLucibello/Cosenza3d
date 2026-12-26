@@ -88,14 +88,26 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
     el('pins').setAttribute('aria-pressed',String(labels))
     el('marks').hidden=!labels
   }
+  const full=el<HTMLButtonElement>('full')
+  full.hidden=!document.fullscreenEnabled
+  let fullscreenNoticeUntil=0
   async function fullscreen() {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen()
+    if (full.hidden) return
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen({navigationUI:'hide'})
+    } catch {
+      fullscreenNoticeUntil=performance.now()+3000
+    }
   }
   document.addEventListener('fullscreenchange',()=>{
-    el('full').innerHTML=svg(document.fullscreenElement?'small':'full')
+    const active=!!document.fullscreenElement
+    const label=active?'Esci dallo schermo intero':'Schermo intero'
+    full.innerHTML=svg(active?'small':'full')
+    full.setAttribute('aria-label',label)
+    full.title=label+' (F)'
+    fullscreenNoticeUntil=0
   })
-  if (!document.fullscreenEnabled) el('full').hidden=true
   function open(page:Page) {
     input.clear()
     const heading={pause:'Volo in pausa',help:'Comandi di volo',map:'Punti di partenza',info:'Fonti e crediti',results:'Prestazioni in volo'}
@@ -178,7 +190,7 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
   el('info').onclick=()=>open('info')
   el('mini').onclick=()=>open('map')
   el('pins').onclick=togglePins
-  el('full').onclick=fullscreen
+  full.onclick=fullscreen
   el('guide').onclick=toggleTour
   el('home').onclick=()=>jump()
   el('close').onclick=el('resume').onclick=()=>dialog.close()
@@ -243,7 +255,7 @@ export function hud(flight:Flight,camera:THREE.Camera,mapFor:(area:Area)=>Return
     lastUpdate=now
     text('height',String(Math.round(p.y-flight.floor(p.x,p.z))))
     text('speed',String(Math.round(flight.speed*3.6)))
-    text('notice',flight.warning)
+    text('notice',flight.warning || (now<fullscreenNoticeUntil?'Schermo intero non disponibile.':''))
     compass(p.heading)
     if (flight.elapsed!==null) {
       const t=flight.elapsed
