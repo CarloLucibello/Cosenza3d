@@ -5,7 +5,8 @@ import { front } from './plan.ts'
 export const FACADE = { half: 11.85, nave: 5.35, aisle: 12.7, eave: 16.4, apex: 18.1, cornice: 9.2, outerEave: 9.97, thick: 1.6 }
 
 type P2 = [number, number]
-const warm = (k: number): [number, number, number] => [k, k * .995, k * .985]
+const warm = (k: number): [number, number, number] => [k * 1.34, k * 1.31, k * 1.26]
+const AGED: [number, number, number] = [.42, .41, .4], GABLE: [number, number, number] = [1.06, 1.05, 1.03]
 const DARK = 0x2d2926, WOOD = 0x47291d, GLASS = 0x6f8199, IRON = 0x2a2a30, LEAD = 0x2a1c15
 
 /** Two-centred pointed arch from the base up the jambs to the apex and down again. */
@@ -83,10 +84,24 @@ function mainRose(b: Builder, y: number) {
     b.box('dark', [q - .022, q + .022], [y - span, y + span], [.06, .09], IRON)
     b.box('dark', [-span, span], [y + q - .022, y + q + .022], [.06, .09], IRON)
   }
-  ring(b, 0, y, r, r + .22, .1, warm(.82))
-  ring(b, 0, y, r + .22, r + 1.2, .08, warm(1.1))
-  ring(b, 0, y, r + 1.2, r + 1.55, .22, warm(.86))
-  ring(b, 0, y, r + 1.55, r + 1.8, .1, warm(1.16))
+  ring(b, 0, y, r, r + .2, .1, warm(.62))
+  ring(b, 0, y, r + .2, r + .75, .12, warm(1.32))
+  ring(b, 0, y, r + .75, r + .87, .1, warm(.7))
+  ring(b, 0, y, r + .87, r + 1.4, .2, warm(1.24))
+  ring(b, 0, y, r + 1.4, r + 1.62, .26, warm(.86))
+  hood(b, y, r + 1.62, r + 1.95, .5)
+}
+
+/** Weathered round arch over the rose, resting on short jambs. */
+function hood(b: Builder, y: number, r0: number, r1: number, d: number) {
+  const n = 18, at = (r: number, i: number): P2 => [r * Math.cos(i * Math.PI / n), y + r * Math.sin(i * Math.PI / n)]
+  for (let i = 0; i < n; i++) {
+    const [p, q, u, v] = [at(r0, i), at(r0, i + 1), at(r1, i + 1), at(r1, i)], m = (i + .5) * Math.PI / n
+    const V = ([a, h]: P2, k: number): V3 => [a, h, k]
+    b.quad('stone', [0, 0, 1], V(p, d), V(q, d), V(u, d), V(v, d), warm(.74))
+    b.quad('stone', [Math.cos(m), Math.sin(m), 0], V(v, 0), V(u, 0), V(u, d), V(v, d), AGED)
+    b.quad('stone', [-Math.cos(m), -Math.sin(m), 0], V(p, 0), V(q, 0), V(q, d), V(p, d), warm(.8))
+  }
 }
 
 function smallRose(b: Builder, x: number, y: number) {
@@ -96,8 +111,9 @@ function smallRose(b: Builder, x: number, y: number) {
     const p = (u: number, v: number): V3 => [x + u * c - v * s, y + u * s + v * c, .09]
     b.quad('stone', [0, 0, 1], p(-l, -w), p(l, -w), p(l, w), p(-l, w), warm(.95))
   }
-  ring(b, x, y, .72, 1.08, .09, warm(1.08), 20)
-  ring(b, x, y, 1.08, 1.5, .2, warm(1.02), 20)
+  ring(b, x, y, .72, 1.12, .12, warm(1.3), 20)
+  ring(b, x, y, 1.12, 1.24, .1, warm(.66), 20)
+  ring(b, x, y, 1.24, 1.62, .28, warm(1.12), 20)
 }
 
 function pier(b: Builder, a0: number, a1: number, top: number) {
@@ -106,9 +122,10 @@ function pier(b: Builder, a0: number, a1: number, top: number) {
     const hint: V3 = [0, -(q[0] - p[0]), q[1] - p[1]]
     b.quad('stone', hint, [a0, p[1], p[0]], [a1, p[1], p[0]], [a1, q[1], q[0]], [a0, q[1], q[0]], tint)
   }
-  prof.forEach((p, i) => { const q = prof[(i + 1) % prof.length]; if (i === 3) return; edge(p, q, i === 2 ? warm(.5) : warm(.8)) })
-  for (const [a, s] of [[a0, -1], [a1, 1]] as const) b.poly('stone', [s, 0, 0], prof.map(([d, y]): V3 => [a, y, d]), warm(.8))
+  prof.forEach((p, i) => { const q = prof[(i + 1) % prof.length]; if (i === 3) return; edge(p, q, i === 2 ? AGED : warm(.98)) })
+  for (const [a, s] of [[a0, -1], [a1, 1]] as const) b.poly('stone', [s, 0, 0], prof.map(([d, y]): V3 => [a, y, d]), warm(.88))
   b.box('stone', [a0 - .06, a1 + .06], [-.4, .6], [0, .9], warm(.84))
+  b.box('stone', [a0 - .08, a1 + .08], [5.5, 5.66], [0, .92], AGED)
 }
 
 function shield(b: Builder, x: number, y: number, flip: boolean) {
@@ -129,15 +146,16 @@ export function addFacade(b: Builder) {
     b.poly('stone', [0, 0, 1], [q(N, F.cornice, 0), q(H, F.cornice, 0), q(H, F.outerEave, 0), q(N, F.aisle, 0)], warm(1))
     b.poly('stone', [side, 0, 0], [q(H, F.cornice, -T), q(H, F.cornice, 0), q(H, F.outerEave, 0), q(H, F.outerEave, -T)], warm(.95))
     b.poly('stone', [0, 1, 0], [q(N, F.aisle + .06, 0.15), q(H, F.outerEave + .06, .15), q(H, F.outerEave + .06, -T), q(N, F.aisle + .06, -T)], warm(.8))
-    b.poly('stone', [0, 0, 1], [q(N, F.aisle - .02, .15), q(H, F.outerEave - .02, .15), q(H, F.outerEave + .06, .15), q(N, F.aisle + .06, .15)], warm(.95))
+    b.poly('stone', [0, 0, 1], [q(N, F.aisle - .02, .15), q(H, F.outerEave - .02, .15), q(H, F.outerEave + .2, .3), q(N, F.aisle + .2, .3)], AGED)
   }
-  b.box('stone', [-N, N], [F.cornice, F.eave], [-T, 0], warm(1), { back: false })
+  b.box('stone', [-N, N], [F.cornice, 12.6], [-T, 0], warm(1), { back: false })
+  b.box('stone', [-N, N], [12.6, F.eave], [-T, 0], GABLE, { back: false })
   const g = (a: number, y: number, d: number): V3 => [a, y, d]
-  b.poly('stone', [0, 0, 1], [g(-N, F.eave, 0), g(N, F.eave, 0), g(0, F.apex, 0)], warm(1))
+  b.poly('stone', [0, 0, 1], [g(-N, F.eave, 0), g(N, F.eave, 0), g(0, F.apex, 0)], GABLE)
   for (const side of [-1, 1]) {
     const e = g(side * N, F.eave, 0), t = g(0, F.apex, 0)
     b.poly('stone', [side, 1, 0], [[e[0] + side * .12, e[1] - .02, .18], [0, F.apex + .22, .18], [0, F.apex + .22, -T], [e[0] + side * .12, e[1] - .02, -T]], warm(.72))
-    b.poly('stone', [0, 0, 1], [[e[0] + side * .12, e[1] - .02, .18], [0, F.apex + .22, .18], [t[0], t[1], .18], [e[0], e[1] - .26, .18]], warm(.9))
+    b.poly('stone', [0, 0, 1], [[e[0] + side * .12, e[1] - .02, .18], [0, F.apex + .22, .18], [t[0], t[1], .18], [e[0], e[1] - .26, .18]], AGED)
   }
 
   for (const side of [-1, 1]) {
@@ -149,9 +167,9 @@ export function addFacade(b: Builder) {
     smallRose(b, side * 7.45, 7.3)
   }
 
-  b.box('stone', [-H, H], [F.cornice - .35, F.cornice], [0, .3], warm(1.1))
-  b.box('stone', [-H, H], [F.cornice - .42, F.cornice - .35], [0, .38], warm(.82))
-  b.box('stone', [-H, H], [5.35, 5.5], [0, .15], warm(1.06))
+  b.box('stone', [-H, H], [F.cornice - .35, F.cornice - .1], [0, .24], warm(1.12))
+  b.box('stone', [-H, H], [F.cornice - .1, F.cornice + .06], [0, .36], AGED)
+  for (const side of [-1, 1]) b.box('stone', side < 0 ? [-4.5, -2.6] : [2.6, 4.5], [6.9, 7.06], [0, .22], AGED)
   b.box('stone', [-H, H], [3.95, 4.05], [0, .1], warm(1.04))
   b.box('stone', [-H, H], [-.4, .6], [0, .12], warm(.86))
 

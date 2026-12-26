@@ -14,7 +14,7 @@ function profile() {
   return { levels, end: d }
 }
 
-const DARK_TREAD: [number, number, number] = [.6, .59, .57], RISER: [number, number, number] = [.3, .295, .29], LIGHT: [number, number, number] = [.92, .91, .89]
+const DARK_TREAD: [number, number, number] = [.5, .49, .46], RISER: [number, number, number] = [.2, .195, .185], LIGHT: [number, number, number] = [.92, .91, .89]
 const smooth = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x) }
 
 export function addSquare(b: Builder, g: G) {
