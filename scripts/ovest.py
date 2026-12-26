@@ -40,6 +40,10 @@ RNG = np.random.default_rng(34922587)
 
 
 STADIUM = "3492258727714c79-0"
+PITCH = (-2430.62, -2243.5, -12)  # centre and azimuth of the pitch, as in src/places/ovest/marulla.place.ts
+OVAL = 42.2  # half the length of the straights of the ring of the stands
+LOWER = 2.0  # metres by which the ground is lowered under the rows of the stands
+STANDS = {}
 CAMPO = (-2600, -2114)  # centre of the athletics field, as in src/places/ovest/campo-scuola.place.ts
 TOWERS = box(-2495, -2040, -2380, -1895)  # the pit of the foundations when the LiDAR flew
 
@@ -55,24 +59,83 @@ def window(dem, bounds, change):
     dem[i:i + rows, j:j + cols] = nodes
 
 
+def oval(t, radius):
+    """Point (u, v) of the ring `t` of the stadium at `radius`, as `oval` in src/places/ovest/pista.ts."""
+    t = np.asarray(t, float) % 128
+    sign, k = np.where(t < 64, 1, -1), t % 64
+    a = np.pi*(k - 32)/32
+    u = np.where(k < 32, sign*OVAL*(1 - k/16), -sign*(OVAL + radius*np.sin(a)))
+    v = np.where(k < 32, sign*radius, sign*radius*np.cos(a))
+    return u, v
+
+
+def ring_position(u, v):
+    """Inverse of `oval`: the position t along the ring and the radius, for points of the frame of the pitch."""
+    straight = abs(u) <= OVAL
+    north, south = u > OVAL, u < -OVAL
+    du = np.where(north, u - OVAL, -OVAL - u)
+    cap = np.hypot(du, v)
+    t = np.where(straight, np.where(v > 0, 16*(1 - u/OVAL), 64 + 16*(1 + u/OVAL)), 0.)
+    t = np.where(south, 32 + 32*np.arctan2(du, v)/np.pi, t)
+    t = np.where(north, 96 + 32*np.arctan2(du, -v)/np.pi, t)
+    return t % 128, np.where(straight, abs(v), cap)
+
+
+def frame_axes(x, z):
+    """Coordinates (u, v) of local points in the frame of src/places/ovest/marulla.place.ts."""
+    a = np.radians(PITCH[2])
+    dx, dz = x - PITCH[0], z - PITCH[1]
+    return dx*np.sin(a) - dz*np.cos(a), dx*np.cos(a) + dz*np.sin(a)
+
+
+def terraces(surface, x0, z0):
+    """For each of the 128 sectors of the ring: radius and height of the foot and of the top of the stands, smoothed."""
+    radii = np.arange(40, 115, .5)
+    t = np.arange(128)[:, None]
+    u, v = oval(t, radii[None])
+    a = np.radians(PITCH[2])
+    x, z = PITCH[0] + np.sin(a)*u + np.cos(a)*v, PITCH[1] - np.cos(a)*u + np.sin(a)*v
+    height = ndimage.map_coordinates(surface, [z - z0, x - x0], order=1, mode="nearest")
+    height = ndimage.median_filter(height, size=(1, 3), mode="nearest")
+    level = np.median(height[:, :20])
+    foot, top = np.zeros(128), np.zeros(128)
+    for i, row in enumerate(height):
+        # The foot is where the rise starts after the ditch around the track, the top where it ends.
+        low = np.nonzero((radii > 48) & (row > level + .6) & (np.roll(row, -10) > row + .5))[0]
+        start = low[0] if len(low) else int((52 - 40)/.5)
+        last = min(len(radii), start + 64)
+        peak = row[start:last].max()
+        end = start + 6 + int(np.argmax(row[start + 6:last] >= peak - .3))
+        foot[i], top[i] = start, end
+    smooth = lambda a: ndimage.uniform_filter1d(ndimage.median_filter(a, size=5, mode="wrap"), 5, mode="wrap")
+    near, far = smooth(radii[foot.astype(int)]), smooth(radii[top.astype(int)])
+    low, high = smooth(height[np.arange(128), foot.astype(int)]), smooth(height[np.arange(128), top.astype(int)])
+    return dict(r0=near, h0=low, r1=far, h1=high, level=float(level))
+
+
 def stands(ground, corner):
     """The terraces of the stadium are concrete on fill, not ground for the ministry: there, follow the surface.
 
-    The covered stands, 11 and 21 m above the pitch, stay out: the models draw them.
+    The covered stands, 11 and 21 m above the pitch, stay out: the models draw them. Under the rows that the
+    model builds on the terraces the ground is a little lower.
     """
     x0, z0 = corner
     bounds = (x0, z0, x0 + ground.shape[1] - 1, z0 + ground.shape[0] - 1)
     ring = next(g for i, _, _, _, g in footprints.records(bounds) if i == STADIUM)
     zone = rasterize([(ring, 1)], ground.shape, transform=Affine(1, 0, x0 - .5, 0, 1, z0 - .5)).astype(bool)
     surface, raw = lidar.grid("last", bounds, 1), lidar.grid("dtm", bounds, 1)
-    # The frame of src/places/ovest/marulla.place.ts: u towards the north end, v towards the east.
     z, x = np.mgrid[z0:z0 + ground.shape[0], x0:x0 + ground.shape[1]]
-    a = np.radians(-12)
-    dx, dz = x + 2430.62, z + 2243.5
-    u, v = dx*np.sin(a) - dz*np.cos(a), dx*np.cos(a) + dz*np.sin(a)
+    u, v = frame_axes(x, z)
     canopy = (surface - raw > 6) & (abs(u) < 70) & (abs(v) > 64) & (abs(v) < 110)
     canopy = ndimage.binary_dilation(canopy, iterations=2)
     ground[zone] = np.where(canopy, raw, surface)[zone]
+    STANDS.update(terraces(ground, x0, z0))
+    t, r = ring_position(u, v)
+    ring_t = np.arange(-1, 130)
+    foot = np.interp(t, ring_t, np.take(STANDS["r0"], ring_t % 128))
+    top = np.interp(t, ring_t, np.take(STANDS["r1"], ring_t % 128))
+    inside = np.minimum(r - foot + 2, top - r + 1)
+    ground -= LOWER*np.clip(inside/3, 0, 1)
 
 
 def foundations(ground, corner):
@@ -165,6 +228,8 @@ def housing(areas, roads):
                 "source": "LiDAR" if top else source, "h": round(top if top else h, 1)}
         if poly.interiors:
             item["holes"] = [buildings.local_points(list(i.coords)[:-1]) for i in poly.interiors]
+        if ident == STADIUM:
+            item["stands"] = {k: [round(float(x), 2) for x in STANDS[k]] for k in ("r0", "h0", "r1", "h1")}
         if found and poly.area < 5000:
             item["h"] = max(extra["h"] for _, extra in found)
             item["parts"] = [{"ring": buildings.local_points(list(part.exterior.coords)[:-1]), "roof": extra["roof"],
@@ -357,14 +422,17 @@ def capsule(x, z, azimuth, half, radius):
     return LineString([p(-half), p(half)]).buffer(radius)
 
 
-def crowns(rings, roads):
+def crowns(rings, roads, areas, stadium):
     """Trees as [x, z, height_dm + 1000 * kind]: the local maxima of the canopy height of the LiDAR."""
     bounds = (WEST, NORTH, EAST, SOUTH)
     height = np.nan_to_num(lidar.grid("first", bounds, 1) - lidar.grid("dtm", bounds, 1))
     # What the models and the houses already draw, and the decks of the bridges.
     zones = [Polygon(r).buffer(1.5) for r in rings]
     zones += [LineString(r["p"]).buffer(r["w"]/2 + 1.5) for r in roads if r["bridge"]]
-    zones += [capsule(-2430.6, -2243.5, -12, 42.2, 92), capsule(-2600, -2114, 48, 42.2, 52),
+    # The track and the pitches are of 2023: the trees of 2009 within 6 m of them are gone.
+    zones += [Polygon(ring).buffer(6) for kind, ring, _, _ in areas if kind == "pitch" and len(ring) > 3]
+    zones += [Polygon(stadium).buffer(6), capsule(-2600, -2114, 48, 42.2, 55.2)]
+    zones += [capsule(-2430.6, -2243.5, -12, 42.2, 92),
               shapely.Point(-2608, -2201).buffer(20), shapely.Point(-1381, -2259).buffer(11),
               capsule(-1353.9 + 58*np.cos(np.radians(16)), -2248.4 + 58*np.sin(np.radians(16)), 106, 58, 10.5)]
     taken = rasterize([(g, 1) for g in zones], height.shape, transform=Affine(1, 0, WEST - .5, 0, 1, NORTH - .5)).astype(bool)
@@ -395,7 +463,8 @@ def main():
     roads, areas, rivers, crossings = extract()
     houses, context = housing(areas, roads)
     rings = [b["ring"] for b in houses]
-    vegetation, canopy = crowns(rings, roads)
+    stadium = next(b["ring"] for b in houses if b["id"] == STADIUM)
+    vegetation, canopy = crowns(rings, roads, areas, stadium)
     zebra = ground(dem, rings, roads, areas, rivers, crossings, canopy)
     avenue = [i for i,r in enumerate(roads) if r["name"] == "Via degli Stadi" and r["w"] == 10 and not r["bridge"]]
     network = dict(avenue=avenue, zebra=zebra, trees=vegetation, roads=[[r["p"], r["w"]] for r in roads], rivers=rivers,

@@ -68,7 +68,7 @@ test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al lo
   assert.equal(flight.obstacle(...f.p2(0,0)),-Infinity)
   assert.equal(flight.obstacle(-2600,-2114),-Infinity)
   const pitch=ground(...f.p2(0,0))
-  assert.ok(ground(...f.p2(0,72))>pitch+3 && ground(...f.p2(110,0))>pitch+7)
+  assert.ok(hit(...f.p2(0,68))>pitch+3.5 && hit(...f.p2(110,0))>pitch+10)
   assert.ok(hit(...f.p2(0,78))>pitch+11 && hit(...f.p2(0,-85))>pitch+21)
   assert.ok(hit(...f.p2(-86,-67))>270)
   assert.ok(hit(-1381,-2259)>258)
