@@ -94,23 +94,22 @@ export default {
     const eaveOf = (ring: P2[], h: number) => Math.max(...ring.map(p => ground(...p))) + h
 
     // --- Church ---
-    const y0 = ground(...f.p2(0, 0)), aisle = y0 + 7.4, naveEave = y0 + 14.4, naveRidge = y0 + 18.4
+    const y0 = ground(...f.p2(0, 0)), aisle = y0 + 7.4, naveEave = y0 + 16.4, naveRidge = y0 + 19.4
     const arm = f.rect(24.6, 38, 9.2, 23.4)
     k.walls('wall', CHURCH, foot, aisle)
     k.cap('tiles', CHURCH, aisle)
     k.band('trim', CHURCH, aisle - 0.6, aisle - 0.25, 0.2)
     // Aisle roofs lean against the nave walls.
-    for (const [v0, v1, e] of [[-9.1, -5.1, -9.5], [5.1, 9.2, 9.6]] as [number, number, number][]) {
-      const u1 = v1 > 0 ? 24.6 : 35.3
-      k.face('tiles', [0, 1, 0], f.p3(0.4, aisle - 0.3, e), f.p3(u1, aisle - 0.3, e), f.p3(u1, y0 + 9, v0 > 0 ? 5.1 : -5.1), f.p3(0.4, y0 + 9, v0 > 0 ? 5.1 : -5.1))
-    }
+    // The nave is off the axis of the frame: its ridge is at v = 2.3 in the LiDAR, and it covers the aisle on the right.
+    const [nv0, nv1] = [-4.6, 9.2]
+    k.face('tiles', [0, 1, 0], f.p3(0.4, aisle - 0.3, -9.5), f.p3(35.3, aisle - 0.3, -9.5), f.p3(35.3, y0 + 9, nv0), f.p3(0.4, y0 + 9, nv0))
     // Nave above the aisles, running into the crossing.
-    const nave = f.rect(0.1, 35.3, -5.1, 5.1)
+    const nave = f.rect(0.1, 35.3, nv0, nv1)
     k.walls('wall', nave, y0 + 6, naveEave)
     k.band('trim', nave, naveEave - 0.6, naveEave - 0.25, 0.2)
-    k.roof('tiles', 'wall', f, [0.7, 35.3, -5.1, 5.1], naveEave, naveRidge, { hip1: 4, over: 0.3 })
+    k.roof('tiles', 'wall', f, [0.7, 35.3, nv0, nv1], naveEave, naveRidge, { hip1: 4, over: 0.3 })
     for (const sgn of [-1, 1]) {
-      const w = wall(f, [1.5, sgn * 5.1], [24, sgn * 5.1], [0, sgn])
+      const v = sgn < 0 ? nv0 : nv1, w = wall(f, [1.5, v], [24, v], [0, sgn])
       for (const s of [4.4, 11.4, 18.4]) win(k, w, s, naveEave - 4.6, 1.4, 3, true)
     }
     for (const [u, v] of [[5.4, -9.1], [13, -9.1], [20.6, -9.1]]) {
@@ -142,9 +141,8 @@ export default {
       k.panel('trim', lerp(front, (x - 0.9) / front.len), lerp(front, (x + 0.9) / front.len), base, base + 3.2, front.out, 0.1, 0.9)
       k.panel('ochre', lerp(front, (x - 0.6) / front.len), lerp(front, (x + 0.6) / front.len), base + 0.2, base + 3, front.out, 0.15, 0.6)
     }
-    solid(f.rect(0, 35.3, -5.1, 5.1), naveRidge + 0.2)
-    solid(f.rect(0, 35.3, -9.1, -5.1), aisle + 2.2)
-    solid(f.rect(0, 24.6, 5.1, 9.2), aisle + 2.2)
+    solid(f.rect(0, 35.3, nv0, nv1), naveRidge + 0.2)
+    solid(f.rect(0, 35.3, -9.1, nv0), aisle + 2.2)
     solid(arm, armEave + 5.2)
     solid(f.rect(35.3, 38, 9.2, 18.3), aisle + 0.3)
 
@@ -192,8 +190,8 @@ export default {
     solid(NORTH, northEave + 3.7)
     wing(SIDE, y0 + 9.4, 'mono', rows)
     solid(SIDE, y0 + 11.9)
-    wing(SOUTH, eaveOf(SOUTH, 5.5), 'hip', rows)
-    solid(SOUTH, eaveOf(SOUTH, 5.5) + 3.7)
+    wing(SOUTH, eaveOf(SOUTH, 7.1), 'hip', rows)
+    solid(SOUTH, eaveOf(SOUTH, 7.1) + 3.7)
     k.prism('conv', LINK, foot, eaveOf(LINK, 4), 'tiles')
     solid(LINK, eaveOf(LINK, 4) + 0.1)
     wing(WEST, eaveOf(WEST, 7), 'gable', rows)
