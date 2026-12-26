@@ -154,7 +154,8 @@ function footprint(path: Path, halfWidth: number) {
 function customCollision(path:Path, ground:Ground, points:Point[], deckWidth:number, footprintWidth:number, extra:number):Obstacle {
   let top=-Infinity
   const yAt=makeDeckY(path,ground,points,deckWidth)
-  for(let i=0;i<=Math.ceil(path.length/2);i++) top=Math.max(top,yAt(path.length*i/Math.ceil(path.length/2)))
+  const steps=Math.ceil(path.length/0.5)
+  for(let i=0;i<=steps;i++) top=Math.max(top,yAt(path.length*i/steps))
   return {ring:footprint(path,footprintWidth/2+0.65),top:top+extra}
 }
 
