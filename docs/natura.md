@@ -26,7 +26,7 @@ La posizione degli alberi e il colore del suolo derivano dagli stessi campi, cal
 
 Il poligono OSM `landuse=residential` copre da solo 1,2 km² dei 2,25 km² della mappa vicina, colline comprese: non si disegna più come suolo costruito. Il suolo da cortile compare solo vicino alle sagome (densità sfocata e distanza dalle case) e sulle piazze.
 
-La rigenerazione scarica da Overpass gli stessi dati dell'estratto incluso (strade 543, ponti 21, tratti di fiume 5, ID 112628063, 36913600 e 120661967 presenti, identici byte per byte). Va rifatta ogni volta che cambia `buildings.json`, perché i campi usano le sagome:
+La rigenerazione scarica da Overpass gli stessi dati dell'estratto incluso (strade 543, ponti 21, tratti di fiume 5 (3 dopo l'unione di Busento e Crati), ID 112628063, 36913600 e 120661967 presenti, identici byte per byte). Va rifatta ogni volta che cambia `buildings.json`, perché i campi usano le sagome:
 
 ```sh
 uv run --script scripts/streets.py
@@ -38,12 +38,19 @@ Lo script scrive anche `.cache/near-preview.png` e `.cache/far-preview.png` per 
 
 Case, piazze e strade si disegnano a doppia risoluzione e si mediano (LANCZOS) prima di entrare nella mappa: i bordi delle strade non sono più a scalini. La mappa vicina resta da 4096 px (0,37 m per pixel).
 
-## Fiumi (`src/landscape.ts`, `src/banks.ts`)
+## Fiumi (`src/geo.ts`, `src/acque.ts`, `src/landscape.ts`, `src/banks.ts`)
 
-- **Mesh dell'acqua**: 11 vertici per sezione, che si assottigliano sulla riva. Un attributo `depth` ricalca la profondità dell'alveo scavato da `landscape()`: dà trasparenza e colore. L'orlo sfuma in un metro, senza taglio netto.
+Quote, assi, briglie e muri di Busento e Crati sono misurati sul LiDAR a 1 m. `uv run --script scripts/streets.py --acqua` riscrive solo `rivers` e `bridges` di `network.json`; strade e alberi restano come sono.
+
+- **Dati**: per ogni fiume un solo tracciato, che unisce i pezzi di `network.json` e di `collegamento.json`, con un vertice ogni 4 m in tutta la scena (circa da x −3420 a 750 e da z −3120 a 750) e i vertici OSM più lontani. Ogni vertice misurato ha `y` (quota dell'acqua), `h` (mezza larghezza massima del letto) e `l`, `r` (muro a sinistra e a destra: distanza della faccia e quota della sommità, oppure `null`). `weirs` elenca le briglie come [metri a monte della confluenza, salto].
+- **Quota dell'acqua**: nel DTM l'acqua non ha ritorni e il fondo è interpolato fra le sponde, quindi segue la superficie del rilievo (2009–2014). Si prende il 15° percentile entro mezza larghezza dall'asse, poi un profilo che non risale verso valle, a tratti fra le briglie. Alla confluenza è 224,9 m, uguale per i due fiumi.
+- **Briglie**: sono i gradini del profilo di almeno 0,4 m. Il Busento ne ha 25 nella scena, una ogni 70 m circa fra 140 e 650 m dalla confluenza; il Crati 19. Le più alte: 1,5 m alla confluenza, 2,3 m a 93 m a valle (sotto il Ponte Alarico), 1,7 e 1,1 m a 441 e 472 m a valle. Lo shader riceve le creste in `lips` (fiume e metri dalla confluenza, al massimo 64) e disegna la schiuma sotto ciascuna.
+- **Asse e larghezza**: l'asse OSM sta spesso fuori dal centro del letto. Dove la distanza supera 3–10 m, secondo la larghezza del letto, l'asse è spostato verso il centro: lo scarto è mediano 0 m sul Busento e 0,6 m sul Crati, ma supera 3 m nell'11% e nel 28% dei vertici (fino a 13 e 14 m). Le larghezze restano 15 e 19 m: il letto misurato è largo 20–40 m (Busento fra i muri) e fino a 90 m (Crati, con ghiaie), ma l'acqua non si vede nel rilievo. `h` impedisce che il nastro d'acqua salga su un muro vicino.
+- **Letto**: `landscape()` e `connectedWater()` scavano solo sotto il nastro d'acqua, fino a 1,2 m sotto la superficie al centro. Le sponde sono quelle del terreno.
+- **Mesh dell'acqua**: 11 vertici per sezione, che si assottigliano sulla riva. Un attributo `depth` ricalca la profondità del letto: dà trasparenza e colore. L'orlo sfuma in un metro, senza taglio netto.
 - **Colore**: grigio-verde e bruno (verde cupo sul fondo, sabbia sulle secche), riflesso del cielo con Fresnel e increspature a onde in coordinate del mondo, così i due fiumi coincidono alla confluenza. Sul fondo, altre due ondine fini che compaiono solo vicino.
-- **Briglia**: schiuma lungo la caduta con striature, più merletto sul bordo delle secche. Il livello e la quota dell'acqua non cambiano: `channels()` è intatta e il test sui due fiumi passa.
-- **Rive.** Nei tratti urbani le sezioni seguono il terreno e formano un paramento in pietra, un parapetto e un camminamento. Le collisioni derivano dagli stessi vertici. Ghiaia, massi e canne seguono il bordo dell’acqua. Alla confluenza ogni sezione considera la profondità di entrambi gli alvei.
+- **Rive**: `riverbanks()` costruisce un muro solo dove i dati ne hanno uno, con la faccia alla distanza misurata e la sommità alla quota del suolo dietro il muro (più 0,2 m). Ha un parapetto basso e un retro di 1,8 m che copre la sfumatura del terreno a 5 m. Le collisioni sono strette (faccia e parapetto). I muri si disegnano solo nel centro storico e in Corso Mazzini. Ghiaia, massi e canne seguono il bordo dell'acqua.
+- **Percorso lungo il Busento**: la passeggiata a piedi (`riverside` in `src/walk/route.ts`) corre ora almeno 3 m dietro il muro della sponda destra, che nel rilievo è dove passava prima.
 
 ## Suolo (`src/landscape.ts`)
 

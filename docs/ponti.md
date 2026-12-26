@@ -2,30 +2,30 @@
 
 ## Riferimenti e scala
 
-Le proporzioni di massima seguono i tracciati e le larghezze in `public/data/network.json` (geometrie OSM) e i riferimenti visivi del progetto in `.cache/refs/water.jpg`, `.cache/refs/city.jpg` e `.cache/flight/confluenza.jpg`. Le misure sotto sono stime del modello, non rilievi sul posto.
+I tracciati partono dalle geometrie OSM in `public/data/network.json`, corretti sul LiDAR a 1 m (scarto fra ritorno ultimo e suolo nudo lungo l'asse). I riferimenti visivi del progetto sono in `.cache/refs/Cosenza20231.jpg`, `.cache/refs/Crati_River_and_Busento_River_Cosenza.jpg` e `.cache/refs/Centro_storico_Fiume_Crati_panoramio.jpg`.
 
-| Manufatto | Tracciato OSM approssimato | Geometria resa |
-|---|---:|---|
-| Ferrovia Cosenza–Catanzaro Lido, ID 112628063 | 90 m; larghezza tag 3,1 m | Impalcato 4,1 m; due travi a traliccio fitto alte circa 2,3 m, corrente superiore grigio chiaro e parte bassa color ruggine come nelle [foto recenti](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg), rotaie e traverse; due pile in pietra a sezione arrotondata ai terzi della luce (circa 30 e 60 m). |
-| Ponte Alarico, ID 36913600 | 115 m; larghezza tag 12,5 m | Impalcato continuo con quattro campate ad arco in muratura, pile arrotondate e parapetti in pietra. |
-| Ponte dei Pignatari, ID 120661967 | 47 m; larghezza tag 5,1 m | Impalcato continuo con due campate ad arco in muratura e parapetti bassi. |
+| Manufatto | Lunghezza OSM → misurata | Impalcato (LiDAR) | Geometria resa |
+|---|---:|---:|---|
+| Ferrovia Cosenza–Catanzaro Lido, ID 112628063 | 90 → 91 m; tag 3,1 m | da 231,5 a 233,1 m, quasi piano; l'asse OSM è spostato di circa 2 m | Impalcato 4,1 m; due travi a traliccio fitto alte circa 2,3 m, rotaie e traverse; due pile in pietra a sezione arrotondata ai terzi della luce. |
+| Ponte Alarico, ID 36913600 | 115 → 126 m; tag 12,5 m | 238,4 m, orizzontale, 13,6 m sopra l'acqua | Impalcato continuo con quattro campate ad arco in muratura, pile arrotondate e parapetti in pietra. |
+| Ponte dei Pignatari, ID 120661967 | 47 → 50 m; tag 5,1 m | da 241,7 a 237,5 m | Impalcato continuo con due campate ad arco in muratura e parapetti bassi. |
 
 ## Quote e collisioni
 
-I tre tracciati usano tutti i punti della polilinea OSM. Il piano del ponte segue un profilo interpolato fra le quote di bordo, con 0,30 m di margine nominale sul terreno campionato lungo la larghezza dell'impalcato. Un campionamento più fitto dà un margine minimo di 0,26 m. Alle due estremità il profilo si raccorda alla quota locale; non sono aggiunte rampe indipendenti. Le pile terminano su quote campionate lungo la loro impronta, così la base segue il terreno.
+`scripts/streets.py` ricava per ogni ponte `y`, le coppie [distanza dal primo vertice, quota] dell'impalcato: mediana su cinque corsie del ritorno ultimo, mediana mobile e semplificazione a 6 cm. Per il ponte ferroviario si sottraggono 0,3 m di rotaia. I tre ponti principali hanno anche l'asse spostato sull'impalcato visto dal LiDAR; i ponti lunghi (30 m o più) sono prolungati, per 15 m al massimo, fino a dove l'impalcato lascia il terreno, e la strada che continua Alarico a ovest parte dalla fine del ponte. Il Ponte di Calatrava è posteriore al rilievo e non ha dati.
 
-Per il ponte ferroviario, la quota d'imbocco calcolata sui bordi è circa 229,6 m a ovest e 234,2 m a est: la pendenza complessiva è circa il 5%. Alarico raccorda circa 231,2–226,4 m; Pignatari circa 245,9–238,1 m. Il profilo locale si alza dove il terreno sale sotto il ponte, mantenendo il raccordo senza coprire terreno con l'impalcato.
+Il piano del ponte segue `y`. Senza `y` il codice ricade sul vecchio profilo dedotto dal terreno, con 0,30 m di margine. Le pile terminano su quote campionate lungo la loro impronta. Con l'impalcato a 10–14 m dall'acqua gli archi sono ribassati secondo la luce (rapporto 0,2, al massimo 6,5 m) e partono da pile più basse, come nelle foto.
 
 Le collisioni coprono l'impronta dell'impalcato allargata di 0,65 m per lato. La sommità conservativa è a circa 2,1 m sopra il binario per la travata ferroviaria e 1,35 m sopra l'impalcato per i ponti ad arco. Il volume di collisione è pieno: evita l'attraversamento dei manufatti e non consente di volare sotto l'impalcato.
 
 ## Peso e controllo
 
-Con i 21 elementi attuali di `network.json`, `crossings` produce due mesh: una mesh colorata unica per i tre ponti rifiniti e un instancing per gli altri ponti, lasciati invariati. Il conteggio generato è 43.684 triangoli complessivi, sotto il limite di 45.000; i buffer delle due mesh occupano circa 0,61 MB. Le collisioni restano 57 poligoni, includendo i raccordi dei ponti secondari.
+I ponti rifiniti sono una mesh colorata unica; gli altri sono un instancing, con i nastri lunghi tagliati ogni 30 m per seguire la quota misurata (il viadotto Mancini è lungo 408 m). In totale `crossings` produce due mesh con circa 52.000 triangoli e 63 collisioni; prima del rilievo i triangoli documentati erano 43.684.
 
-Il controllo geometrico in locale usa il terreno effettivo di `landscape()` e verifica il campionamento lungo gli impalcati. La generazione visuale della pagina completa resta dipendente dal caricamento degli altri moduli della demo.
+Il controllo geometrico usa il terreno effettivo di `landscape()` e verifica il campionamento lungo gli impalcati.
 
 ## Camminata
 
 `footbridges()` in `src/bridges.ts` calcola la quota del cammino sugli impalcati stradali e pedonali. Esclude autostrade e ferrovie, lascia 45 cm per lato ai parapetti e raccorda gli imbocchi al terreno. Fuori dall’impalcato e dai raccordi restituisce `-Infinity`. Il percorso a piedi usa quindi i controlli ordinari su argini e acqua.
 
-Il test in `tests/world.test.mjs` attraversa il Ponte Alarico e il Ponte dei Pignatari a intervalli di 10 cm e controlla i raccordi su entrambe le sponde. Presso gli argini la pendenza può essere elevata perché l’impalcato segue il rilievo sottostante.
+Il test in `tests/world.test.mjs` attraversa il Ponte Alarico e il Ponte dei Pignatari a intervalli di 10 cm e controlla i raccordi su entrambe le sponde. Presso gli argini la pendenza può essere elevata perché l’impalcato segue il rilievo misurato.
