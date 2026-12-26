@@ -28,11 +28,11 @@ Altro: ortofoto PCN 2012 ed EUBUCCO v0.2 (copie nel banco), [voce Wikipedia](htt
 | Lunghezza complessiva | 60,5 m | misurata |
 | Arcate frontali | 3, luce 3,5 m, chiave 7,3 m; una per fianco | numero da foto, misure stimate |
 | Finestre ad arco sul fronte | 3, fra coppie di lesene | da foto |
-| Cornice principale / attico / stemma | circa 18,5 / 20,5 / 23 m sul portico | stimate da foto, allungate del 6% |
+| Cornice principale / attico / stemma | circa 18,5 / 20,5 / 23 m sul portico | stimate da foto, allungate di 1,235 volte |
 | Sala a ferro di cavallo | raggio 12,5 m, tetto a circa 19 m sul portico | pianta misurata, quota dal LiDAR (±0,5 m) |
 | Torre scenica | 16,5 × 26 m, colmo a circa 27,5 m sul portico | pianta misurata, quota dal LiDAR (±0,5 m) |
 | Quota del portico | 265,3 m | scelta dal terreno del gioco |
-| Tetti sopra il portico | 3,1 m più alti delle stime dalle foto (corpo anteriore 288,5 m, scena 292,7 m, sala 285,0 m, ali basse 282,8–283,6 m, annesso 287,4 m) | LiDAR; scarto mediano 0,1 m, medio 1,0 m |
+| Altezze | un solo fattore verticale di 1,235 su tutto il prospetto, arcate comprese (era 1,06): corpo anteriore 288,5 m, scena 292,7 m, sala 285,0 m; corridoi (282,8–283,6 m) e annesso (287,4 m) misurati a parte | LiDAR; scarto mediano 0,1 m, medio 1,1 m |
 | Monumenti | circa 7–9 m dal piano della piazza | stimate |
 
 ## Identificazione dei monumenti

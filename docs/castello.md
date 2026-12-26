@@ -52,7 +52,7 @@ Anche la sagoma OSM, l'EUBUCCO `10d8a800217e4421-0` e `-1` e la [pagina del cast
 | Muro ovest della corte | Parapetto di roccia irregolare, 2,5–3,2 m, sommità sconnessa | 119 (a sinistra), Cortile interno | da foto; altezza stimata |
 | Rudere a fasce | Muro senza tetto in pietra e fasce di mattoni, due archi e una nicchia, sommità frastagliata, lungo il lato sud della corte | 112, Cortile interno | materiale e forma da foto; posizione stimata |
 | Facciate sulla corte | Muro nord con due finestre ogivali e un arco, muro est con finestre ogivali e due portali ad arco | 119, 112, Cortile interno | da foto; posizioni stimate |
-| Scarpata | Basamento a scarpa su tutto il perimetro, inclinazione circa 52°, bordato da un cordolo in pietra, sprofondato di 0,7 m nel terreno | vista aerea, 3484, `Wlm2017castello_5809`, 135 | forma da foto; altezza data dal terreno del gioco |
+| Scarpata | Basamento a scarpa su tutto il perimetro, inclinato di 20° dalla verticale (il LiDAR dà 70–76° sui muri), bordato da un cordolo in pietra. Ogni colonna da 0,85 m si ferma dove la scarpata incontra il terreno e ci entra di 0,7 m; agli angoli convessi un ventaglio di colonne gira attorno senza punte | vista aerea, 3484, `Wlm2017castello_5809`, 135 | inclinazione dal LiDAR; altezza data dal terreno del gioco |
 | Annesso nord-est | Blocco con terrazza a circa −1,3 m, parapetto basso, portale ad arco acuto e feritoie, raccordato da un muro quasi fino all'angolo del blocco est | vista aerea, 135, 133 | sagoma dall'EUBUCCO `10d8a800217e4421-1`; dettagli stimati |
 | Muro del piazzale nord | Muro merlato con porta ad arco acuto allineata alla strada, angolo nord-ovest ridotto a rudere, muro ovest più basso | 133 (muro merlato e porta), vista aerea (muri merlati in basso a destra), 03 (arco acuto) | forma da foto; posizione stimata |
 | Strada di accesso | Ciottoli con due fasce scure, muretti a secco in pietra tonda, dal tornante a est fino alla porta | 3484, 133 | da foto; tracciato dai dati OSM del gioco |
@@ -77,7 +77,7 @@ Le tegole usano `surface('roof')` con tinta 0xccab93 (0xc2a38d sulla falda ovest
 
 ## Dintorni (entro circa 60 m)
 
-Strada di accesso con ciottoli e fasce scure: 167 m lungo il lato est e nord, più 39 m fino alla porta del piazzale. Muretto a secco sul lato verso il castello lungo tutta la strada, su entrambi i lati nell'ultimo tratto verso la porta. Piazzale nord con scalinata, muro merlato e rudere d'angolo. Il terreno è quello del LiDAR (celle da 5 m, medie del suolo nudo): la scarpata si adatta alla quota campionata e finisce 0,7 m sotto di essa. I muretti seguono il terreno e non hanno collisione (sono più bassi di 1,2 m, il drone vola almeno 2,5 m sopra il suolo).
+Strada di accesso con ciottoli e fasce scure: 167 m lungo il lato est e nord, più 39 m fino alla porta del piazzale. Muretto a secco sul lato verso il castello lungo tutta la strada, su entrambi i lati nell'ultimo tratto verso la porta. Piazzale nord con scalinata, muro merlato e rudere d'angolo. Il terreno è quello del LiDAR (celle da 5 m, medie del suolo nudo): la scarpata segue il terreno colonna per colonna e finisce 0,7 m sotto di esso; sotto la torre ottagonale resta un basamento stretto, non più il cono largo 13 m. I muretti seguono il terreno e non hanno collisione (sono più bassi di 1,2 m, il drone vola almeno 2,5 m sopra il suolo).
 
 ## Collisioni
 
