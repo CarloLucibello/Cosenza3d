@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { box, down, makeBatch, outline, quad, signedArea, tileUV, tri, up, type Batch, type Vec } from '../buildings.ts'
 import { dist, random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { surface, weather } from '../materials.ts'
-import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles } from '../roofs.ts'
+import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane } from '../roofs.ts'
 import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 
 type Skin=Record<'walls'|'details'|'glass'|'roofs'|'rails',Batch>
@@ -69,7 +69,8 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
     if (!forward) { points=points.reverse(); normals=normals.reverse() }
     const at=[0]
     for (let k=1;k<points.length;k++) at.push(at[k-1]+dist(points[k-1],points[k]))
-    result.push({points,normals,at,length:at.at(-1)!,side,look:{...p.look,...side},plain:!!side.blank || touching[i] || at.at(-1)!<1.6,yard:hole || !!side.rear})
+    const yard=hole || !!side.rear, simple=yard?{trim:undefined,shutters:null,hood:false,quoins:undefined,pilasters:undefined,bands:false}:{}
+    result.push({points,normals,at,length:at.at(-1)!,side,look:{...p.look,...simple,...side},plain:!!side.blank || touching[i] || at.at(-1)!<1.6,yard})
   }
   return result
 }
@@ -297,7 +298,7 @@ class Mason {
       this.panel(walls,f,0,f.length,p.from?start:level-2.2,eave,0,wall,p.from?1:.8)
       return
     }
-    const n=Math.max(1,Math.round(f.length/(side.bay ?? p.bay ?? (f.yard?5:3.4))))
+    const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
     const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
@@ -347,8 +348,11 @@ class Mason {
     }
     const c=hex(p.roof.color ?? '#b06a4c'), cover=new THREE.Color(Math.min(1.5,c.r/.58),Math.min(1.5,c.g/.43),Math.min(1.5,c.b/.33))
     const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
+    // Pale and grey roofs are sheet metal, the others tiles.
+    const metal=Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b)<.09
+    const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(details,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
     for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
-      tri(roofs,triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),cover,up,triangle.map(q=>tileUV(q,plane)))
+      slope(triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),triangle,plane)
     for (const [ring,hole] of [[p.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
       const walls=outline(ring,hole,[])
       walls.forEach(({a,b,normal},i)=>{
@@ -371,7 +375,7 @@ class Mason {
           const plane=planeAt(planes,spot((cuts[k-1]+cuts[k])/2))
           const at=(q:Point,drop=0):Vec=>[q[0],eave+planeHeight(plane,q)+.03-drop,q[1]]
           const loop=[inner[k-1],inner[k],outer[k],outer[k-1]]
-          for (const t of [[0,1,2],[0,2,3]]) tri(roofs,t.map(j=>at(loop[j])),cover,up,t.map(j=>tileUV(loop[j],plane)))
+          for (const t of [[0,1,2],[0,2,3]]) slope(t.map(j=>at(loop[j])),t.map(j=>loop[j]),plane)
           quad(details,at(outer[k-1]),at(outer[k]),at(outer[k],.2),at(outer[k-1],.2),shade(trim,.62),facing)
           quad(details,at(outer[k-1],.2),at(outer[k],.2),at(inner[k],.2),at(inner[k-1],.2),shade(trim,.9),down)
         }
