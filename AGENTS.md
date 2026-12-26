@@ -38,3 +38,7 @@ uv run --script scripts/streets.py
 ```
 
 Gli script aggiornano i file in `public/data/`. Le interrogazioni OpenStreetMap possono restituire dati diversi dall'estratto incluso. Conserva le correzioni EUBUCCO in `scripts/building_overrides.json` e i download temporanei in `.cache/`. Documenta fonti, licenze e modifiche ai dati. [Attribuzioni](public/data/README.txt)
+
+## Pull request
+
+Se la modifica si vede nel gioco, la descrizione iniziale della PR deve contenere immagini che la spiegano, per esempio la stessa inquadratura prima e dopo. Catturale con `scripts/views.mjs`, salvale in `docs/volo/` e inseriscile con l'indirizzo completo `https://github.com/CarloLucibello/Cosenza3d/blob/<commit>/docs/volo/<file>?raw=true`: nelle descrizioni i percorsi relativi non funzionano. Aggiornale se la PR cambia aspetto. Ometti le immagini quando non c'è nulla da mostrare.
