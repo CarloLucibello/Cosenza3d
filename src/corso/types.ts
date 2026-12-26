@@ -23,6 +23,7 @@ export type Look = {
   awning?: string | null                    // shop awnings
   bands?: boolean                           // string course at every floor
   pilasters?: string                        // vertical strips between bays
+  front?: number                            // height of the shop windows, default 3.15 m
   pier?: number                             // width of the piers between the O openings of a portico, default 0.55 m
 }
 

@@ -191,7 +191,7 @@ class Mason {
       if (kind==='.') return
       const middle=(i+.5)*bay, foot=Math.max(low+.6,ground(...(([x,,z])=>[x,z] as Point)(this.point(f,middle,0,.8))))
       const wide=kind==='S'?Math.min(bay*.84,bay-.5):kind==='O'?Math.max(1,bay-(look.pier ?? .55)):kind==='A'?Math.min(2.6,bay*.7):kind==='G'?Math.min(3,bay*.78):kind==='P'?Math.min(1.7,bay*.6):Math.min(1.2,bay*.45)
-      const head=Math.min(high-.55,foot+(kind==='O'?4.2:kind==='P'?3:kind==='W'?2.7:3.15))-(kind==='A'?wide/2*.55:0)
+      const head=Math.min(high-.55,foot+(kind==='O'?4.2:kind==='P'?3:kind==='W'?2.7:look.front ?? 3.15))-(kind==='A'?wide/2*.55:0)
       openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='W'?foot+1:foot,high:head,kind})
     })
     let s=0
@@ -346,10 +346,10 @@ class Mason {
       this.rooftop(p,eave,wall,rand)
       return attic
     }
-    const c=hex(p.roof.color ?? '#b06a4c'), cover=new THREE.Color(Math.min(1.5,c.r/.58),Math.min(1.5,c.g/.43),Math.min(1.5,c.b/.33))
+    const c=hex(p.roof.color ?? '#b06a4c').clone().lerp(hex('#b39a7c'),.3), cover=new THREE.Color(Math.min(1.5,c.r/.58),Math.min(1.5,c.g/.43),Math.min(1.5,c.b/.33))
     const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
     // Pale and grey roofs are sheet metal, the others tiles.
-    const metal=Math.max(c.r,c.g,c.b)-Math.min(c.r,c.g,c.b)<.09
+    const bright=Math.max(c.r,c.g,c.b), metal=bright-Math.min(c.r,c.g,c.b)<.2*bright
     const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(details,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
     for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
       slope(triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),triangle,plane)

@@ -208,7 +208,7 @@ async function mobile() {
   console.log('Touch emulato OK · blocco verticale, schermo intero, due leve, rientro, rotazione, mappa e sguardo')
 }
 
-async function benchmark(page,seconds) {
+async function benchmark(page,seconds,route) {
   const runtime=await page.evaluate(()=>{
     const gl=window.sim.renderer.getContext()
     const info=gl.getExtension('WEBGL_debug_renderer_info')
@@ -225,11 +225,11 @@ async function benchmark(page,seconds) {
     if (stats) console.log('Secondi di volo, byte heap JS',stats)
   },30000)
   try {
-    const report=await page.evaluate(seconds=>new Promise(resolve=>{
+    const report=await page.evaluate(([seconds,route])=>new Promise(resolve=>{
       const {flight,renderer}=window.sim
       const samples=[], heaps=[]
       let last=0,start=0,restarts=0
-      flight.reset()
+      flight.reset(0,route)
       flight.elapsed=0
       function measure(now) {
         if (!start) start=now
@@ -247,13 +247,13 @@ async function benchmark(page,seconds) {
           resolve({seconds:elapsed,frames:samples.length,medianFps:1000/percentile(.5),p95Ms:percentile(.95),maxMs:sorted.at(-1),over100ms:samples.filter(x=>x>100).length,restarts,heaps})
           return
         }
-        if (flight.elapsed===null) {flight.reset(); flight.elapsed=0; restarts++}
+        if (flight.elapsed===null) {flight.reset(0,route); flight.elapsed=0; restarts++}
         requestAnimationFrame(measure)
       }
       requestAnimationFrame(measure)
-    }),seconds)
+    }),[seconds,route])
     const result={browser:browser.version(),...runtime,...report}
-    await writeFile(join(out,'performance-'+seconds+'.json'),JSON.stringify(result,null,2)+'\n')
+    await writeFile(join(out,'performance-'+(route==='corso'?'corso-':'')+seconds+'.json'),JSON.stringify(result,null,2)+'\n')
     console.log(JSON.stringify(result))
   } finally {clearInterval(progress)}
 }
@@ -264,7 +264,7 @@ try {
   await page.evaluate(()=>document.fonts.ready)
   if (args.includes('--benchmark') || args.includes('--soak')) {
     await sleep(1000)
-    await benchmark(page,args.includes('--soak')?600:90)
+    await benchmark(page,args.includes('--soak')?600:90,args.includes('--corso')?'corso':'centro')
   } else {
     await controls(page)
     await west(page)

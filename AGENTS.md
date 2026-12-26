@@ -13,7 +13,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
 | `npm test` | Esegue i controlli del mondo, la build e il collaudo desktop e touch emulato con Playwright. Serve Chrome installato, oppure `CHROME_PATH` con il percorso di un eseguibile Chromium. |
 
-Dopo una build puoi ripetere il collaudo nel browser con `npm run check:flight`. Aggiungi `-- --benchmark` per la misura di 90 secondi o `-- --soak` per quella di 10 minuti. I risultati e le catture finiscono in `.cache/flight/`. [Rapporto di volo](docs/prova-di-volo.md)
+Dopo una build puoi ripetere il collaudo nel browser con `npm run check:flight`. Aggiungi `-- --benchmark` per la misura di 90 secondi o `-- --soak` per quella di 10 minuti. Con `--corso` la misura segue Corso Mazzini. I risultati e le catture finiscono in `.cache/flight/`. [Rapporto di volo](docs/prova-di-volo.md)
 
 Per catturare viste scelte dopo una build usa `node scripts/views.mjs <cartella> "nome=x,y,z,azimut,inclinazione"` oppure `"nome=secondi"` per un punto del volo guidato. Per il volo lungo il Corso usa `"nome=corso:secondi"`. Senza viste cattura tutto il percorso del centro storico.
 
