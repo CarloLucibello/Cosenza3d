@@ -194,7 +194,8 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
       const sides=outline(ring,hole,b.party??[])
       sides.forEach(({a,b:c,normal,shared},i)=>{
         const length=Math.hypot(c[0]-a[0],c[1]-a[1])
-        if (length<.02) return
+        const inner=shared && b.flat && b.y!==undefined // parts of one large roof
+        if (length<.02 || inner) return
         const facing:Vec=[normal[0],0,normal[1]]
         const spot=(t:number):Point=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]
         const point=(t:number,y:number,out=0):Vec=>{
@@ -291,7 +292,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
       })
     }
 
-    if (deck && Math.abs(signedArea(b.ring))>170) {
+    if (deck && Math.abs(signedArea(b.ring))>170 && (!b.flat || rand()<.2)) {
       const {triangle}=parts.reduce((best,part)=>Math.abs(signedArea(part.triangle))>Math.abs(signedArea(best.triangle))?part:best)
       const [x,z]=[0,1].map(i=>triangle.reduce((sum,p)=>sum+p[i],0)/3), [a,c]=b.ring
       const angle=Math.atan2(c[1]-a[1],c[0]-a[0])
@@ -314,7 +315,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
   const material=(map:THREE.Texture|null,kind:'tiles'|'plaster')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
   const facade=material(surface(area===west?'modern':'plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,'plaster')
-  const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'render')
+  const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
   for (const {walls,roofs,eaves,details,terraces} of zones.values()) {
     const covered=roofs.positions.length/3
     for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)

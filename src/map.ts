@@ -22,7 +22,7 @@ export const corsoVisits = [
   {name:'Piazza dei Bruzi',x:-222,z:-425,pose:{x:-205,y:262,z:-478,heading:190,pitch:-24},label:['Piazza dei Bruzi',22,14,'left'] as Caption},
   {name:'Corso Mazzini',x:-333,z:-690,pose:{x:-262,y:266,z:-512,heading:338,pitch:-17},label:['Corso Mazzini',24,12,'left'] as Caption},
   {name:'Piazza XI Settembre',x:-440,z:-922,pose:{x:-398,y:262,z:-850,heading:330,pitch:-22},label:['XI Settembre',24,12,'left'] as Caption},
-  {name:'Piazza Kennedy',x:-506,z:-1205,pose:{x:-485,y:262,z:-1135,heading:338,pitch:-20},label:['Piazza Kennedy',24,12,'left'] as Caption},
+  {name:'Piazza Kennedy',x:-506,z:-1205,pose:{x:-489,y:255,z:-1172,heading:343,pitch:-19},label:['Piazza Kennedy',24,12,'left'] as Caption},
   {name:'Piazza Bilotti',x:-592,z:-1420,pose:{x:-545,y:270,z:-1350,heading:322,pitch:-22},label:['Piazza Bilotti',26,12,'left'] as Caption},
 ]
 export const modern=(p:{x:number,z:number})=>!contains(oldTown,p.x,p.z) && contains(center,p.x,p.z)

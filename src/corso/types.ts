@@ -29,14 +29,16 @@ export type Look = {
 export type Side = Partial<Look> & {
   shops?: Row
   rows?: Row[]                              // from the first floor up; the last one repeats if there are fewer than `floors`
+  bay?: number                              // bay width of this side where `rows` is missing
   blank?: boolean                           // party wall or windowless side
+  rear?: boolean                            // plain windows only, for the backs of the blocks
   run?: number                              // sides of the ring, from this one on, that form a single curved or bent front
 }
 
 export type Palazzo = {
   name: string
   ring: Point[]                             // street level outline, local metres [x, z]
-  holes?: Point[][]
+  holes?: Point[][]                         // courtyards, drawn with plain windows only
   ground: number                            // ground floor height, m
   floor: number                             // height of each upper floor, m
   floors: number                            // number of upper floors

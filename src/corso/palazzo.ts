@@ -6,7 +6,7 @@ import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles } fro
 import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 
 type Skin=Record<'walls'|'details'|'glass'|'roofs'|'rails',Batch>
-type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean }
+type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean }
 type Opening={ from:number, to:number, low:number, high:number, kind:string }
 
 const paint=new Map<string,THREE.Color>()
@@ -69,7 +69,7 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
     if (!forward) { points=points.reverse(); normals=normals.reverse() }
     const at=[0]
     for (let k=1;k<points.length;k++) at.push(at[k-1]+dist(points[k-1],points[k]))
-    result.push({points,normals,at,length:at.at(-1)!,side,look:{...p.look,...side},plain:!!side.blank || touching[i] || at.at(-1)!<1.6})
+    result.push({points,normals,at,length:at.at(-1)!,side,look:{...p.look,...side},plain:!!side.blank || touching[i] || at.at(-1)!<1.6,yard:hole || !!side.rear})
   }
   return result
 }
@@ -297,15 +297,15 @@ class Mason {
       this.panel(walls,f,0,f.length,p.from?start:level-2.2,eave,0,wall,p.from?1:.8)
       return
     }
-    const n=Math.max(1,Math.round(f.length/(p.bay ?? 3.4)))
+    const n=Math.max(1,Math.round(f.length/(side.bay ?? p.bay ?? (f.yard?5:3.4))))
     const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
     if (p.ground>0) {
-      const row=side.shops ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
+      const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
       this.arcade(f,row,level,first,ground,look,rand,cladding)
       this.slab(f,0,f.length,first-.2,first,.1,trim,false)
     }
     const pattern=['BW','WB','CC','WWB','B'][Math.floor(rand()*5)]
-    const usual=Array.from({length:n},(_,i)=>pattern[i%pattern.length]).join('')
+    const usual=f.yard?'W'.repeat(n):Array.from({length:n},(_,i)=>pattern[i%pattern.length]).join('')
     const rows=side.rows?.length?side.rows:[usual]
     for (let i=0;i<p.floors;i++) {
       const y=first+i*p.floor
@@ -411,7 +411,8 @@ class Mason {
 const materials=new Map<keyof Skin,THREE.Material>()
 function material(name:keyof Skin) {
   if (materials.has(name)) return materials.get(name)!
-  const common={vertexColors:true,side:THREE.DoubleSide}
+  // Only the faces turned away from the sun enter the shadow map: lit walls and terraces cannot shade themselves in stripes.
+  const common={vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}
   const made=name==='walls'?weather(new THREE.MeshLambertMaterial(common),'render')
     :name==='roofs'?weather(new THREE.MeshLambertMaterial({...common,map:surface('roof')}),'tiles')
     :name==='glass'?new THREE.MeshPhongMaterial({...common,specular:0x8fa6b5,shininess:70})
