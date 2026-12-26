@@ -10,7 +10,7 @@ Le distanze sono in metri. A partire da WGS 84 / UTM 33N (EPSG:32633), il gioco 
 
 [Vista della corte e della torre](volo/corte.jpg) con `?t=75&hud=0`. Il percorso passa prima dall'ingresso sul lato nord a 63 s. Per un confronto più frontale usa `?view=-85,379,250,176,-10&hud=0`.
 
-L'origine del gruppo è (−77, 346). La pianta segue la [sagoma OSM](https://www.openstreetmap.org/way/1271724657), con la corte aperta a ovest, il portico a tre archi sul lato nord e la torre ottagonale all'angolo sud-est. Le sagome EUBUCCO `10d8a800217e4421-0` e `-1` sono escluse dal generatore.
+L'origine del gruppo è (−78,62; 346,31), con il piano della corte a 384,0 m (LiDAR). La pianta segue la [sagoma OSM](https://www.openstreetmap.org/way/1271724657), con la corte aperta a ovest, il portico a tre archi sul lato nord e la torre ottagonale all'angolo sud-est. Le sagome EUBUCCO `10d8a800217e4421-0` e `-1` sono escluse dal generatore.
 
 La [scheda del Castello](castello.md) elenca le foto usate per ogni scelta, le misure e le parti ancora stimate. La corte, le ali, l'accesso e la torre hanno ingombri di collisione distinti.
 

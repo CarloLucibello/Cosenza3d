@@ -43,6 +43,10 @@ Controllo sulla prima versione pubblicata dei tre moduli (`src/places/*.place.ts
 
 Nessuno di questi richiede modifiche.
 
+## Verifica con il LiDAR
+
+Le quote sono state confrontate con il LiDAR a 1 m (voli 2009–2014) con `scripts/heights.py`. Dove le foto e il rilievo divergono, nel modello vale il rilievo. San Domenico: nave 2,6 m più alta (gronda 16,6 m, colmo 21,1 m), contro la stima di questa scheda; Rendano: tetti sopra il portico 3,1 m più alti, scena compresa (la correzione 1 qui sopra era troppo prudente di circa 1 m); San Francesco d'Assisi: navata più larga e spostata di 2,3 m (asse a v = 2,3 m), colmo a 19,4 m; Duomo: tetto della navata 1,55 m sopra il frontone della facciata. Le altezze di San Domenico alle testate absidali (cupola, lanterna, croce, campanile) risultano giuste entro 0,5 m, e quelle di San Francesco di Paola vanno bene dopo averle alzate tutte di 4,8 m, come richiede il terreno nuovo. Il LiDAR a 1 m non risolve croci, cuspidi e lanterne: le loro quote vengono ancora dalle foto.
+
 ## Limiti
 
 - Non verificati: fronte est del convento di San Francesco, palazzo a nord-ovest di San Domenico, retro della scena da sud-est.

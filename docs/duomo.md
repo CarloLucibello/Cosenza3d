@@ -10,23 +10,27 @@ Foto di riferimento: [frontale](https://commons.wikimedia.org/wiki/File:Facciata
 
 ## Forma
 
+**Quota.** La soglia (pianerottolo davanti ai portali) è a 251,65 m, come nel LiDAR; tutte le altezze qui sotto sono sopra di essa.
+
 **Facciata.** Larghezza 23,4 m, misurata con la scala di una persona nelle foto frontali. Pietra grigio-rosata a filari, profilo a salienti: navata alta con timpano, ali basse in pendenza, quattro contrafforti con cima inclinata, cornice modanata, due piccoli rosoni e rosone centrale con cornici concentriche, croce sul timpano. I tre portali ogivali hanno quattro ordini di archivolti, fusti agli stipiti, porte lignee a cassettoni e due stemmi sui contrafforti.
 
-**Coperture.** Navata a due falde (colmo a 18,1 m sopra la soglia, gronda a 16,4 m) con lesene e finestre ad arco sotto la gronda; navate laterali a una falda più bassa, scure; bracci del transetto e abside a padiglione. Nessuna superficie ondulata: ogni falda è piana. Come per le case intorno, i coppi usano `surface('roof')` con `weather`.
+**Coperture.** Navata a due falde (colmo a 19,65 m sopra la soglia, gronda a 17,95 m; il frontone della facciata resta a 18,1 e 16,4 m, 1,5 m più basso del tetto dietro, come nel LiDAR) con lesene e finestre ad arco sotto la gronda; navate laterali a una falda più bassa, scure; bracci del transetto e abside a padiglione. Nessuna superficie ondulata: ogni falda è piana. Come per le case intorno, i coppi usano `surface('roof')` con `weather`.
 
-**Tiburio.** Quadrato di 14,2 m di lato sopra la crociera, intonaco color pesca, quattro archi per lato con fusti, fregio a mensole, tetto a piramide bassa con sporgenza. Gronda a 25,0 m, colmo a 28,4 m.
+**Tiburio.** Quadrato di 11,8 m di lato sopra la crociera, centrato in (−1,1; 16,4) del riferimento locale, intonaco color pesca, quattro archi per lato con fusti, fregio a mensole, tetto a piramide bassa con sporgenza. Gronda a 25,0 m, colmo a 28,4 m.
+
+**Transetto e coro.** Il braccio sinistro e un tratto di quello destro (fino a u = 9,8) hanno un tetto a due falde con colmo a 20,3 m e gronda a 16,8 m, alto come la navata; la parte destra più a est resta bassa (gronda a 10,4 m). Il coro riprende il colmo della navata (20 m) per 12 m, con una falda bassa a destra.
 
 **Annesso.** Sette case con muri a intonaco (atlante delle finestre dei vicini), tetti a due e quattro falde e camini: sei sulla sagoma -1 e una su quella -3. Due cortili. Quello a nord-est della navata ha muri di macerie bassi e pavimento scuro.
 
-**Piazza.** Gradinata sulla larghezza della facciata: pianerottolo, nove gradini da 0,16 × 0,42 m, terrazza, poi gradini da 0,17 × 0,55 m che scendono finché incontrano il terreno. Il rilievo digitale inclina la piazza di circa l'11% verso nord-est, quindi la gradinata è a cuneo: i gradini a sinistra continuano più a lungo e a destra si fondono con il pendio. I gradini sono di pietra scura, con fianchi pieni che scendono sotto il terreno. Oltre i gradini il lastricato chiaro segue il rilievo a +2 cm e sfuma nel terreno ai bordi.
+**Piazza.** Gradinata sulla larghezza della facciata: pianerottolo piano di 4,4 m (come nel LiDAR), poi undici gradini da 0,16 × 0,47 m che scendono di 1,76 m e il lastricato che segue il pendio. Il rilievo digitale inclina la piazza verso nord-est, quindi la gradinata è a cuneo: i gradini a sinistra continuano più a lungo e a destra si fondono con il pendio. I gradini sono di pietra scura, con fianchi pieni che scendono sotto il terreno. Oltre i gradini il lastricato chiaro segue il rilievo a +2 cm e sfuma nel terreno ai bordi.
 
 ## Collisioni
 
-Sedici volumi: navata centrale (colmo + croce, 18,4 m sopra la soglia), due navate laterali, i due bracci del transetto, il tiburio (28,5 m), coro e abside, le sette case e le mura del cortile (con vuoto). Le quote sono quelle dei tetti, a meno del camino. Il margine minimo del volo guidato, misurato con `npm run check:world`, è 7,56 m (a 39,6 s).
+Diciotto volumi: navata centrale (colmo + croce, 19,85 m sopra la soglia), due navate laterali, i due bracci del transetto (il destro in due pezzi), il tiburio (28,5 m), coro e abside, le sette case e le mura del cortile (con vuoto). Le quote sono quelle dei tetti, a meno del camino. Il margine minimo del volo guidato, misurato con `npm run check:world`, è 7,56 m (a 39,6 s).
 
 ## Misure e limiti
 
-Tutte le quote sopra sono stime ricavate dalle foto, senza sopralluogo. In particolare sono stime l'altezza del tiburio, le navate laterali (nascoste dalle case nelle foto) e l'interno dell'isolato a nord-est. L'abside è rettangolare come la sagoma, senza la parte semicircolare. Il rilievo della piazza è quello del modello digitale, più inclinato di quello reale.
+Le quote sono quelle del LiDAR a 1 m (colmo della navata, tiburio, transetto, coro, navate laterali, case dell'annesso); la facciata, i portali e le cornici restano misurati sulle foto. Il LiDAR non risolve la croce e il colmo sottile: la quota del colmo è presa a 19,85 m. Scarto dal LiDAR su tutto il gruppo: mediano 0,0 m, medio 1,1 m. L'abside è rettangolare come la sagoma, senza la parte semicircolare. Il rilievo della piazza è quello del modello digitale, più inclinato di quello reale.
 
 Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 10.267 triangoli. I rosoni laterali hanno un bordo a otto lobi. Due fioriere poggiano sul pianerottolo, sopra la rampa inferiore dai bordi arrotondati. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`. I [materiali fotografici](materiali.md) aggiungono coppi, patina e fogliame.
 

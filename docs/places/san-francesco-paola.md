@@ -25,6 +25,7 @@ Non ho trovato una voce di Wikipedia italiana sulla chiesa né foto specifiche d
 | Campanile, croce | circa 29 m dalla base | stimata dalla foto d'epoca della facciata e dalla foto dal ponte |
 | Facciata | 14 m, coronamento piano a circa 20 m | larghezza EUBUCCO, altezza stimata dalle proporzioni |
 | Navata | gronda 16 m, colmo 19 m circa | stimata |
+| Quote assolute | tutte alzate di 4,8 m (campanile, navata, ali e annessi) | LiDAR: scarto mediano 0,0 m, medio 1,7 m |
 | Corpo nord, ali dell'Archivio, SS. Salvatore | gronde fra quota 254 e 258 m | stimate adattando una prospettiva alla foto panoramica (errore di pochi pixel sui punti noti) |
 | Pianta degli annessi | | misurata su ortofoto ed EUBUCCO |
 

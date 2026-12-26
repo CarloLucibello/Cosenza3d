@@ -4,16 +4,16 @@ Sorgente: `src/castle.ts` (ingresso `addCastle(scene, ground)`), con `src/castle
 
 ## Sistema di riferimento
 
-Origine del gruppo (−77; 346), ruotato di 11° come la [sagoma OSM 1271724657](https://www.openstreetmap.org/way/1271724657). Nelle coordinate locali del modello x è circa est, z circa sud, y = 0 è il piano della corte (360,2 m, 4,8 m sopra il terreno campionato all'origine). Il lato nord del castello guarda a circa −11° dal nord vero.
+Origine del gruppo (−78,62; 346,31), ruotato di 11° come la [sagoma OSM 1271724657](https://www.openstreetmap.org/way/1271724657), poi spostata di 1,65 m verso ovest per sovrapporla al rilievo LiDAR. Nelle coordinate locali del modello x è circa est, z circa sud, y = 0 è il piano della corte, a 384,0 m (LiDAR, prato piano a 384,0–384,1 m; il terreno del gioco vi dà 384,06 m). Il lato nord del castello guarda a circa −11° dal nord vero.
 
 La pianta è la sagoma OSM riportata in locale (verificata con i vertici):
 
 | Parte | Estensione locale (x; z) |
 |---|---|
-| Ala nord | −24,2…19,2; −36,3…−12,3 |
+| Ala nord | −24,2…19,2; −35,6…−12,3 (la torre a nord-est arriva a −36,3) |
 | Corte aperta a ovest | −24…3,4; −12,3…19,1 (circa 27 × 31 m) |
 | Ala est | 3,4…16,7; −20,2…30,5 |
-| Ala sud | −22,8…12,4; 19,1…34,6 |
+| Ala sud | −22,8…12,4; 22,1…35,5 |
 | Torre ottagonale | centro (17,7; 36), vertici OSM |
 
 La pianta a C aperta a ovest è anche nella [pagina del castello](https://www.castellocosenza.it/mappa-del-castello/): torre ottagonale a sud-est, due torri quadrate sul lato nord. La pagina, letta con lo strumento di accesso al web, contiene solo testo e nessuna planimetria: le posizioni dei locali interni non vengono da lì.
@@ -41,10 +41,10 @@ Anche la sagoma OSM, l'EUBUCCO `10d8a800217e4421-0` e `-1` e la [pagina del cast
 |---|---|---|---|
 | Ingresso | Portico con tre arcate sulla facciata nord, in mezzo (x −12,3…−0,3). Arcate luce 2,9 m, chiave a 5,25 m, piedritti e ghiere in pietra da taglio, tre finestre con stipiti in mattoni sopra. | `Castello_Normanno_Svevo_Cosenza_131`, `CASTELLO_NORMANNO_SVEVO_COSENZA` (notturna), `Castello_vista_aerea` | numero e forma da foto; misure stimate |
 | Passerella | Impalcato in legno piano da 7 m sopra il fossato, parapetti in acciaio, scalinata di 18 gradini verso il piazzale | 131 (passerella e ringhiere), vista aerea | passerella da foto; scalinata e quote stimate |
-| Blocco est del lato nord («torre con le due grandi finestre») | A est del portico, sporge di 1,7 m (gradino della sagoma OSM), due finestre grandi sul fronte nord e due sul fronte est, tetto a due falde con colmo est-ovest e timpano a est, resto a terrazza con parapetto | 131 (a sinistra, finestre moderne), 133, `Castello_Normanno_Svevo_Cosenza_135` e `Cosenza_castello_normanno_svevo_1` (finestre viste da est), vista aerea | volume da foto; tetto e quote stimati |
+| Blocco est del lato nord («torre con le due grandi finestre») | A est del portico, sporge di 0,7 m (gradino della sagoma OSM), due finestre grandi sul fronte nord e due sul fronte est, tetto a falde che salgono verso sud (colmo a z −24,5, come nel LiDAR) con timpano a est, resto a terrazza con parapetto basso | 131 (a sinistra, finestre moderne), 133, `Castello_Normanno_Svevo_Cosenza_135` e `Cosenza_castello_normanno_svevo_1` (finestre viste da est), vista aerea | volume da foto; tetto e quote stimati |
 | Blocco ovest del lato nord | A ovest del portico, tetto a una falda che scende verso ovest, finestre piccole, muro nord e sud con sommità inclinata | 131 (a destra), 119 (a sinistra, muro con coronamento inclinato) | forma da foto; altezze stimate |
 | Tetto del portico | Due falde con colmo est-ovest, gronda più bassa dei blocchi vicini (circa 1,4 m sotto il blocco est) | 131, 133 | gronda da foto; pendenza stimata (circa 15°) |
-| Torre ottagonale | A sud-est, ottagono irregolare come nella sagoma OSM, in conci di pietra da taglio, cornicione sporgente, tre feritoie, più alta di circa 2 m dell'ala est | `Wlm2017castello_3484`, 135, `Cosenza_castello_normanno_svevo_1`, `Castello_Svevo1` | posizione da OSM e foto; quota stimata |
+| Torre ottagonale | A sud-est, ottagono irregolare come nella sagoma OSM, in conci di pietra da taglio, cornicione sporgente, tre feritoie, più alta di circa 0,8 m dell'ala est | `Wlm2017castello_3484`, 135, `Cosenza_castello_normanno_svevo_1`, `Castello_Svevo1` | posizione da OSM e foto; quota stimata |
 | Ala est | Muro lungo con otto nicchie ad arco e finestre strette in alto, terrazza piana con parapetto e ringhiera in acciaio, grande lucernario a losanghe | 135, `Castello_Svevo1`, 112 (ringhiera), vista aerea (terrazze grigie, lucernario) | nicchie da foto, numero e passo stimati; lucernario da foto, posizione stimata |
 | Ala sud | Massa piena con terrazza piana e parapetto, feritoie sul fronte sud | 112, vista aerea, `Colle_del_Castello_Svevo_panoramio` | stimata |
 | Torre dell'ascensore | Parallelepipedo intonacato color sabbia, 3,8 × 3,8 m, striscia vetrata, sale a 14,4 m sul lato nord dell'ala sud | 112, vista aerea | forma da foto; posizione stimata |
@@ -59,9 +59,11 @@ Anche la sagoma OSM, l'EUBUCCO `10d8a800217e4421-0` e `-1` e la [pagina del cast
 
 Il tetto del blocco ovest e quello del blocco est, gli abbaini e le piccole aperture secondarie non sono distinguibili con certezza nelle foto: sono ricostruzioni compatibili con le viste da nord (131, 133), da est (135) e dall'alto.
 
-## Altezze (stime)
+## Altezze (dal LiDAR)
 
-Sul piano della corte (y = 0): ala nord 10,4 m alla gronda del portico, 13,4 m al colmo; blocco est 11,8 m alla gronda, 14 m al colmo; blocco ovest da 9,3 a 12,3 m; ala est 9,7 m al parapetto, 10,7 m alla ringhiera; ala sud 10,1 m; torre ottagonale 12,35 m; torre dell'ascensore 14,4 m; muro ovest della corte 2,5–3,2 m. La scarpata arriva da −0,15 m fino a 7–9 m sotto, secondo il terreno: lato est 7–9 m, lato nord 3–4 m. Le altezze sono ricavate dal rapporto con le arcate e le finestre nelle foto 131, 133 e 135 (±1,5 m) e non da un rilievo.
+Sul piano della corte (y = 0, 384,0 m), medie sulle falde e sulle terrazze del LiDAR a 1 m (ultimo ritorno): ala nord ovest da 10,2 a 13,2 m (falda unica), portico da 10,4 m alla gronda a 13,4 m al colmo, esteso a est fino a x = 3,4; torre con le due grandi finestre da 11,3 m a nord a 15,6 m al colmo (x −0,3…6,6, colmo a z = −24,5), terrazza a est di essa 10,3 m; ala est 9,3 m con il parapetto a 9,9 m; ala sud 9,5 m; torre ottagonale 10,1 m; muro ovest della corte 1,5–2 m; annesso a nord 1,2 m sopra la corte. Scarto mediano dal LiDAR sul corpo principale 0,3 m, medio 1,3 m (2,2 m con la fascia centrale dell'ala est, vedi i limiti).
+
+Il LiDAR è del 2009–2014 e non mostra l'ascensore né il lucernario sull'ala est: restano come nelle foto di oggi (ascensore 14,4 m), perché la realtà attuale prevale sul rilievo.
 
 ## Materiali
 
@@ -75,11 +77,11 @@ Le tegole usano `surface('roof')` con tinta 0xccab93 (0xc2a38d sulla falda ovest
 
 ## Dintorni (entro circa 60 m)
 
-Strada di accesso con ciottoli e fasce scure: 167 m lungo il lato est e nord, più 39 m fino alla porta del piazzale. Muretto a secco sul lato verso il castello lungo tutta la strada, su entrambi i lati nell'ultimo tratto verso la porta. Piazzale nord con scalinata, muro merlato e rudere d'angolo. Il terreno non è stato modificato: la scarpata si adatta alla quota campionata e finisce 0,7 m sotto di essa. I muretti seguono il terreno e non hanno collisione (sono più bassi di 1,2 m, il drone vola almeno 2,5 m sopra il suolo).
+Strada di accesso con ciottoli e fasce scure: 167 m lungo il lato est e nord, più 39 m fino alla porta del piazzale. Muretto a secco sul lato verso il castello lungo tutta la strada, su entrambi i lati nell'ultimo tratto verso la porta. Piazzale nord con scalinata, muro merlato e rudere d'angolo. Il terreno è quello del LiDAR (celle da 5 m, medie del suolo nudo): la scarpata si adatta alla quota campionata e finisce 0,7 m sotto di essa. I muretti seguono il terreno e non hanno collisione (sono più bassi di 1,2 m, il drone vola almeno 2,5 m sopra il suolo).
 
 ## Collisioni
 
-Venti sagome in `solids`, tutte con la stessa quota della geometria visibile (±0,5 m): piattaforma e scarpata a +0,6 m, tre corpi dell'ala nord (portico incluso), blocco est (colmo e terrazza), ala est con ringhiera, ala sud, torre dell'ascensore, torre ottagonale, rudere a fasce, muro ovest, passerella e scalinata, annesso, muri del piazzale (porta lasciata libera). La corte resta libera: nessuna sagoma copre il prato oltre la piattaforma bassa (+0,6 m), cioè il drone può entrarvi a 2,1 m dal prato. Verificato con un controllo a parte, non salvato nel repository: su 696 punti del prato 642 hanno quota di collisione 0,6 m; gli altri 54 sono a meno di 1,3 m dal rudere, dall'ascensore o dai muri.
+Venti sagome in `solids`, tutte con la stessa quota della geometria visibile (±0,5 m): piattaforma e scarpata a +0,6 m, tre corpi dell'ala nord (portico incluso), torre a nord-est (colmo) e terrazza, ala est con ringhiera, ala sud, torre dell'ascensore, torre ottagonale, rudere a fasce, muro ovest, passerella e scalinata, annesso, muri del piazzale (porta lasciata libera). La corte resta libera: nessuna sagoma copre il prato oltre la piattaforma bassa (+0,6 m), cioè il drone può entrarvi a 2,1 m dal prato. Verificato con un controllo a parte, non salvato nel repository: su 696 punti del prato 642 hanno quota di collisione 0,6 m; gli altri 54 sono a meno di 1,3 m dal rudere, dall'ascensore o dai muri.
 
 ## Costi
 
@@ -96,8 +98,11 @@ Limite: 8 mesh e 20.000 triangoli. Il numero di triangoli è stampato da un cont
 - Le aperture sono applicate sul muro con riquadri e pannelli scuri: hanno poca profondità, tranne il portico e il rudere a fasce, che sono fori veri nella muratura.
 - Il tetto del blocco ovest e quello del blocco est sono ricostruiti da viste parziali. I volti interni, le volte e i locali sotterranei non esistono.
 - I colori seguono foto con luce e stagioni diverse; non sono stati verificati sul posto.
-- La scarpata riprende l'aspetto, non il rilievo: il terreno del gioco ha celle da 5 m.
+- La scarpata riprende l'aspetto, non il rilievo: il terreno del gioco ha celle da 5 m, e il LiDAR mostra un fossato stretto (3 m) ai piedi dei muri ovest e sud che le celle non rendono.
+- Nel LiDAR la fascia centrale dell'ala est (x 5…11, z −6…31) è a 384,6 m, cioè 4,5 m sotto le sommità dei muri: la sala era senza tetto, oppure il tetto è un vetro che i raggi attraversano. Nel gioco c'è la terrazza con il lucernario delle foto: è la differenza maggiore rimasta (media 7,5 m su circa 220 m²).
+- Il rudere a fasce nel LiDAR è basso (fino a 3 m, 6,5 m solo accanto all'ascensore). Posizione e altezza restano quelle delle foto.
+- Il terreno dentro le sagome EUBUCCO del castello (`10d8a800217e4421-0` e `-1`) è riempito dai bordi da `scripts/terrain.py` e scende fino a 3 m sotto il suolo del LiDAR (384,6 m sotto l'ala est). Non si vede, perché i volumi del modello partono più in basso, ma `terrain.py` dovrebbe escludere quelle due sagome dalla maschera (il DTM comprende già il basamento).
 
 ## Provato
 
-`npm run build` senza errori di tipo; `npm run check:world` (7 prove superate); `npm run check:flight` (collaudo desktop e touch emulato superato). Viste del volo guidato a 52, 60, 63, 68, 75, 82 e 90 s e viste `castello-nord=-85,379,250,176,-10` e `da-lontano=30,291,-241,190,3` controllate a occhio; confronti con le foto 131, 133, 135, `Cosenza_castello_normanno_svevo_1` e `Castello_vista_aerea`. Nessuna prova su telefono.
+`npm run build` senza errori di tipo; `npm run check:world` (restano quattro prove di altri incarichi: lampioni, passeggiata, ponti); `npm run check:flight` (collaudo desktop e touch emulato superato). Viste del volo guidato a 52, 60, 63, 68, 75, 82 e 90 s e dall'alto, da nord e da est, controllate a occhio; confronti con le foto 131, 133, 135, `Cosenza_castello_normanno_svevo_1` e `Castello_vista_aerea`. Scarti dal LiDAR con `scripts/heights.py`. Nessuna prova su telefono.

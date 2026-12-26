@@ -17,14 +17,14 @@ Pianta: OpenStreetMap, way 259751324 (chiesa) e relazione 19255873 (museo, con i
 
 ## Misure
 
-Riferimento: asse della navata (azimut 62,6°), origine nell'angolo destro della facciata, quota 248,8 m.
+Riferimento: asse della navata (azimut 65,1°), origine nell'angolo destro della facciata in (446,4; −14,9), quota 244,9 m. Il LiDAR ha spostato la chiesa di 3,8 m verso ovest e girata di 2,5° rispetto alla sagoma OSM.
 
 | Grandezza | Valore | Origine |
 |---|---|---|
 | Navata | 25,2 × 12,3 m, facciata a ovest-sud-ovest | misurata (OSM) |
 | Abside | poligonale, raggio circa 6,1 m | misurata (OSM) |
 | Convento | anello di ali di 5–10 m attorno al chiostro di 13 × 10,7 m; ala occidentale che sporge di 4,7 m davanti alla facciata | misurata (OSM, relazione del museo) |
-| Gronda e colmo della navata | 12,2 e 14,4 m | stimati dalla foto della facciata, ±1 m |
+| Gronda e colmo della navata | 13,1 e 15,3 m | dal LiDAR, ±0,5 m (la foto della facciata dava 12,2 e 14,4) |
 | Abside, gronda e cuspide | 8,6 e 11,6 m | stimate, ±2 m |
 | Convento, gronda | 11,4 m (ala sulla facciata 12,4 m) | stimata, ±1,5 m |
 | Campanile | 4,2 × 4,2 m, 11,4 m al cornicione | posizione dalla sagoma `-3`, altezza stimata |

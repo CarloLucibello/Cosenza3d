@@ -31,10 +31,10 @@ Non ho analizzato in modo quantitativo Castello_Svevo1, Castello_Svevo2 e Colle_
 
 Non ho trovato misure documentate. Tutto quello che segue è **stimato** dalle foto, con un errore di 2–3 m.
 
-- Blocco curvo: quattro file di finestre (la più alta più piccola), passo di circa 3,3 m, cornicione con aggetto. Gronda a 320 m assoluti per tutto l'arco, cioè circa 14,5 m sul terreno a sud-est e 19,5 m a nord-ovest, dove il basamento in pietra sale a circa 5 m. Colmo 2,9 m sopra la gronda.
-- Testata: gronda 4,4 m sotto il blocco, timpano verso nord-est, basamento in pietra con portale ad arco. Punta sud-est: tre file di finestre.
-- Ala lunga: tre file di finestre a nastro, gronda a circa 10,8 m sul terreno, tetto a padiglione basso.
-- Chiesa: facciata larga 13,2 m, gronda a 9,3 m e colmo a 13 m sopra il piano della facciata, senza foto della chiesa: sono ipotesi. Dietro il blocco curvo la foto mostra solo la cresta del tetto, alta circa 1 m sulla gronda del blocco: il colmo del modello vi è compatibile.
+- Blocco curvo: quattro file di finestre (la più alta più piccola), passo di circa 3,3 m, cornicione con aggetto. Gronda a 328,5 m assoluti per tutto l'arco (LiDAR), cioè circa 23 m sul terreno a sud-est, dove la parete cresce sul pendio. Colmo 2,9 m sopra la gronda.
+- Testata: gronda a 320,8 m, 7,7 m sotto il blocco, timpano verso nord-est, basamento in pietra con portale ad arco. Punta sud-est: tre file di finestre.
+- Ala lunga: tre file di finestre a nastro, gronda a 328 m assoluti, tetto a padiglione basso.
+- Chiesa: facciata larga 13,2 m, gronda a 10,3 m e colmo a 14 m sopra il piano della facciata (LiDAR), senza foto della chiesa: sono ipotesi. Dietro il blocco curvo la foto mostra solo la cresta del tetto, alta circa 1 m sulla gronda del blocco: il colmo del modello vi è compatibile.
 - Colori: intonaco giallo caldo, ala più chiara, persiane marroni, tegole come le case ordinarie.
 
 ## Sagome
