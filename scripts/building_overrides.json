@@ -3,8 +3,6 @@
   "2b4525ede96e4b17-3": {"exclude": true},
   "10d8a800217e4421-0": {"exclude": true},
   "10d8a800217e4421-1": {"exclude": true},
-  "25dc88463fea4fdc-0": {"h": 11.5},
-  "5dc582b09d6e4532-0": {"h": 10.5},
   "1c4b7fc1096c4c77-0": {"exclude": true},
   "d8b7e77cfac046e2-0": {"exclude": true},
   "47a3687fe92647d1-1": {"single": true},
@@ -23,9 +21,13 @@
   "933427e3c79d46f3-0": {"single": true, "flat": true},
   "c946b80f704c4538-0": {"exclude": true},
   "58ab481746024284-0": {"exclude": true},
-  "8c91a94844ab4870-0": {"h": 6},
   "f529fdd37ec54e71-0": {"exclude": true},
   "b7397bb978034285-0": {"exclude": true},
   "749928c791e44890-0": {"h": 3.4, "single": true, "flat": true},
-  "f712dc43bff7409f-0": {"exclude": true}
+  "f712dc43bff7409f-0": {"exclude": true},
+  "5f48b911148042f2-0": {"new": true, "h": 5},
+  "5557517ef2a74c1f-0": {"new": true, "h": 7},
+  "1a622713eed74043-0": {"new": true, "h": 5},
+  "b30a523ed1d74c16-0": {"new": true, "h": 6.5},
+  "2225eccfe84d443d-0": {"new": true, "h": 6}
 }

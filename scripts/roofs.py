@@ -6,19 +6,18 @@ separate roofs explain the heights better than a single one, by the Bayesian inf
 
 from __future__ import annotations
 
-from functools import lru_cache
-
 import numpy as np
 import shapely
-from shapely.geometry import LineString, Polygon
-from shapely.ops import split, unary_union
+import shapely.affinity
+from shapely.geometry import LineString
+from shapely.ops import split
 
 NOISE = 0.15  # metres, on a flat roof
 OUTLIER = 1.2  # chimneys, dormers and parapets weigh at most this much
-WEIGHT = 2.2  # cost of a parameter: higher values give fewer, simpler roofs
-CUT = 9  # further cost of a cut
+WEIGHT = 1.3  # cost of a parameter: higher values give fewer, simpler roofs
+CUT = 50  # further cost of a cut
 SMALLEST, NARROWEST = 20, 3.2  # m², m
-STEEPEST = 1.0
+STEEPEST = 0.65
 OPEN = 2.2  # lower surfaces are courtyards or gardens
 
 
@@ -80,6 +79,28 @@ def refine(planes, points, heights, least):
     return planes
 
 
+def square_up(planes, points, heights, angles):
+    """Turn slopes that nearly follow a side of the building until they do: eaves and ridges become level."""
+    owner = (points @ planes.T).argmin(axis=1)
+    result = planes.copy()
+    for j, (a, b, _) in enumerate(planes):
+        slope, mine = np.hypot(a, b), owner == j
+        if slope < .05 or mine.sum() < 6:
+            continue
+        turns = (np.arctan2(b, a) - np.array(angles) + np.pi / 4) % (np.pi / 2) - np.pi / 4
+        turn = turns[np.abs(turns).argmin()]
+        if abs(turn) > min(.5, .16 + .03 / slope):
+            continue
+        axis = np.array([np.cos(np.arctan2(b, a) - turn), np.sin(np.arctan2(b, a) - turn)])
+        along, h = points[mine, :2] @ axis, heights[mine]
+        weight = 1 / (1 + ((h - points[mine] @ planes[j]) / .4) ** 2)
+        middle, level = np.average(along, weights=weight), np.average(h, weights=weight)
+        spread = np.sum(weight * (along - middle) ** 2) + .5
+        steep = np.clip((np.sum(weight * (along - middle) * (h - level)) + .5 * slope) / spread, .02, STEEPEST)
+        result[j] = [*(axis * steep), level - steep * middle]
+    return result
+
+
 def fit(points, heights, area, angles):
     """Best roof for some cells. `points` are x, z, 1 relative to the centre of the block."""
     n = max(4.0, area)
@@ -102,6 +123,7 @@ def fit(points, heights, area, angles):
             if planes is not None and len(planes) > 1:
                 options.append((planes, 3 * len(planes)))
     best = None
+    options += [(square_up(planes, points, heights, angles), 2 * len(planes)) for planes, _ in options[1:]]
     for planes, parameters in options:
         rest = np.minimum(np.abs(heights - lowest(planes, points)), OUTLIER)
         error = float(np.mean(rest ** 2))
@@ -206,6 +228,11 @@ def divide(block, poly, roof):
     return [leaf for piece, r in best for leaf in divide(block, piece, r)]
 
 
+def seam(p, q):
+    """Sides of q along p. The corners of a later cut can miss an earlier one by a rounding error."""
+    return q.boundary.intersection(p.buffer(.05))
+
+
 def rejoin(block, leaves):
     """Undo the cuts that a later, better roof makes unnecessary."""
     leaves = list(leaves)
@@ -215,9 +242,9 @@ def rejoin(block, leaves):
         for i in range(len(leaves)):
             for j in range(i + 1, len(leaves)):
                 (p, a), (q, b) = leaves[i], leaves[j]
-                if a is None or b is None or p.intersection(q).length < 2:
+                if a is None or b is None or seam(p, q).length < 2:
                     continue
-                both = unary_union([p, q])
+                both = shapely.union(p, q, grid_size=.001)
                 if both.geom_type != "Polygon" or both.area < .88 * both.convex_hull.area:
                     continue
                 roof = block.roof(both)

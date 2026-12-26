@@ -11,6 +11,10 @@ export type Building = {
   h: number
   source: string
   party?: number[]
+  // Measured planes, relative to the first corner, with absolute heights.
+  roof?: Plane[]
+  // Parts with the same number belong to one house.
+  look?: number
   y?: number
   modern?: true
   flat?: true
@@ -53,6 +57,16 @@ const shapes=new WeakMap<Building,Shape>()
 function shapeOf(b:Building,ground:Ground):Shape {
   const known=shapes.get(b)
   if (known) return known
+  if (b.roof) {
+    const [[x0,z0]]=b.ring, eave=Math.min(...b.ring.map(([x,z])=>lift(b.roof!,[x-x0,z-z0])))
+    const planes=b.roof.map(([a,c,d]):Plane=>[a,c,d-a*x0-c*z0-eave])
+    const flat=planes.length===1 && !planes[0][0] && !planes[0][1]
+    // A hip or a ridge inside the outline can be higher than every corner.
+    const top=eave+Math.max(...roofTriangles(b.ring,b.holes??[],planes).flatMap(({plane,triangle})=>triangle.map(p=>planeHeight(plane,p))))
+    const shape={bottom:Math.min(...b.ring.map(([x,z])=>ground(x,z)))-1.2,eave,top,kind:flat?'flat' as const:'gable' as const,planes}
+    shapes.set(b,shape)
+    return shape
+  }
   const rand=seeded(b.id+':roof'), area=Math.abs(signedArea(b.ring)), h=THREE.MathUtils.clamp(b.h,3.2,42)
   const pick=rand(), attached=(b.party?.length??0)>1
   const kind:RoofKind=b.flat?'flat':b.modern && pick<.47?'flat':area<62 || pick>.84?'mono':(attached?pick<.3:pick<.62)?'hip':'gable'
@@ -130,8 +144,8 @@ function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:numbe
 export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
   const zones=new Map<number,Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>>()
   for (const b of data) {
-    if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || b.h<2) continue
-    const rand=seeded(b.id), tint=b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
+    if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
+    const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const key=Math.floor(x0/250)+32*Math.floor(z0/250)
     if (!zones.has(key)) zones.set(key,{walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),terraces:makeBatch()})
     const {walls,roofs,eaves,details,terraces}=zones.get(key)!

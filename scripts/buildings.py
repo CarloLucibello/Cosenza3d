@@ -1,45 +1,43 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["duckdb>=1.2", "numpy>=1.26", "shapely>=2.0", "pyproj>=3.6"]
+# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2.0", "pyproj>=3.7", "rasterio>=1.4",
+#                 "scipy>=1.14", "shapely>=2.0"]
 # ///
+"""Houses with their measured roofs, from the EUBUCCO footprints and the LiDAR surface."""
 
 import json
+import re
 import zlib
+from multiprocessing import Pool
 from pathlib import Path
 
-import duckdb
 import numpy as np
-from pyproj import Transformer
-from shapely import wkb
-from shapely import STRtree
+from scipy.ndimage import map_coordinates
+from shapely import STRtree, get_coordinates
 from shapely.geometry import LineString, Point, box
 from shapely.ops import split, unary_union
-from shapely import transform as transform_geom
+
+import lidar
+import roofs
+from footprints import records
+from terrain import bare_ground
 
 ROOT = Path(__file__).resolve().parents[1]
-PARQUET = ROOT / ".cache/edifici/ITF6.parquet"
 BUILDINGS_OUT = ROOT / "public/data/buildings.json"
 CONTEXT_OUT = ROOT / "public/data/context.json"
 OVERRIDES = ROOT / "scripts/building_overrides.json"
 GRID = (-990, -1740, 349, 499)  # west, north, columns and rows of terrain.bin
-CITY_ID = "IT078045"
-TO_UTM = Transformer.from_crs(3035, 32633, always_xy=True).transform
-ORIGIN_E, ORIGIN_N = 608550, 4349660
-
-
-def utm(x0, z0, x1, z1):
-    return box(ORIGIN_E + x0, ORIGIN_N - z1, ORIGIN_E + x1, ORIGIN_N - z0)
-
+RASTER = (-850, -1600, 580, 580)  # LiDAR heights around the houses, in local coordinates
+STEP = 0.5
 
 # The old town and the Corso Mazzini district, the parts of `center` in src/areas.ts.
-WINDOW = unary_union([utm(-500, -500, 500, 500), utm(-770, -1520, 0, -450)])
+WINDOW = unary_union([box(-500, -500, 500, 500), box(-770, -1520, 0, -450)])
 
 
 def local_points(points, *, integer=False):
-    result = [[x - ORIGIN_E, ORIGIN_N - y] for x, y in points]
     if integer:
-        return [[int(round(x)), int(round(z))] for x, z in result]
-    return [[round(x, 2), round(z, 2)] for x, z in result]
+        return [[int(round(x)), int(round(z))] for x, z in points]
+    return [[round(x, 2), round(z, 2)] for x, z in points]
 
 
 def rings(geom, *, simplify=0.0, integer=False):
@@ -57,8 +55,7 @@ def rings(geom, *, simplify=0.0, integer=False):
 
 def modern(poly):
     """The regular blocks north of the Busento, outside the old town."""
-    x, y = poly.centroid.coords[0]
-    x, z = x - ORIGIN_E, ORIGIN_N - y
+    x, z = poly.centroid.coords[0]
     return x < 30 and z < -344 + (30 - x) * 0.566
 
 
@@ -111,16 +108,15 @@ def shared_walls(parts):
     return result
 
 
-def subdivide(ident, poly, h, edit, terrain):
-    """House-sized parts with their height above the ground. `y` keeps one eave line on large single buildings."""
+def estimated(ident, poly, h, edit, terrain):
+    """House-sized parts with invented roofs, for the few buildings that the LiDAR does not show."""
     rng = np.random.default_rng(zlib.crc32(ident.encode()))
     new = modern(poly)
     single = edit.get("single", False)
     target = (280, 480) if single else (330, 640) if new else (130, 340)
     parts = sorted(houses(poly, rng, target), key=lambda p: tuple(p.centroid.coords[0]))
-    assert abs(poly.area - sum(p.area for p in parts)) < 0.01
     corners = np.array(poly.exterior.coords[:-1])
-    cols, rows = np.rint((corners - [ORIGIN_E + GRID[0], ORIGIN_N - GRID[1]]) / [5, -5]).astype(int).T
+    cols, rows = np.rint((corners - GRID[:2]) / 5).astype(int).T
     level = float(terrain[rows.clip(0, GRID[3] - 1), cols.clip(0, GRID[2] - 1)].mean()) / 10
     for part in parts:
         item = {}
@@ -130,67 +126,120 @@ def subdivide(ident, poly, h, edit, terrain):
         elif len(parts) > 1:
             storeys = rng.choice([-1, -1, 0, 0, 0, 1])
             height = max(5.5, h * (0.94 if new else 0.8) + 3.1 * storeys + rng.uniform(-0.9, 0.9))
-        if new:
-            item["modern"] = True
-        if edit.get("flat"):
-            item["flat"] = True
-        yield part, height, item
+        yield part, {"h": round(height, 1), **item}
+
+
+class Heights:
+    """Surface and height above the ground at any point, by bilinear interpolation."""
+
+    def __init__(self):
+        self.surface = lidar.grid("last", RASTER, STEP)
+        ground = bare_ground(RASTER)
+        self.ground = np.nan_to_num(ground)
+
+    def __call__(self, x, z):
+        x, z = np.asarray(x) - RASTER[0], np.asarray(z) - RASTER[1]
+        surface = map_coordinates(self.surface, [z / STEP, x / STEP], order=1, cval=np.nan)
+        return surface, surface - map_coordinates(self.ground, [z, x], order=1, cval=np.nan)
+
+
+def connected(parts):
+    """Number the parts so that those whose roofs meet without a step share a number, and so a facade."""
+    label = list(range(len(parts)))
+
+    def find(i):
+        while label[i] != i:
+            i = label[i]
+        return i
+
+    for i, (p, a, *_) in enumerate(parts):
+        for j, (q, b, *_) in enumerate(parts[:i]):
+            seam = roofs.seam(p, q)
+            if seam.length < 2.5:
+                continue
+            points = np.array([[x, z, 1] for x, z in get_coordinates(seam.segmentize(1.5))])
+            if np.median(np.abs(roofs.lowest(a, points) - roofs.lowest(b, points))) < .6:
+                label[find(i)] = find(j)
+    names = {}
+    return [names.setdefault(find(i), len(names)) for i in range(len(parts))]
+
+
+def measured(poly):
+    """Parts of a footprint with the roof planes, relative to the first corner of each ring."""
+    parts = [p for p in roofs.houses(poly, HEIGHTS) if p[3] > roofs.OPEN]
+    result = []
+    for (part, planes, error, _), look in zip(parts, connected(parts)):
+        origin = np.round(part.exterior.coords[0], 2)
+        corners = np.column_stack([np.array(part.exterior.coords), np.ones(len(part.exterior.coords))])
+        if len(planes) == 1 and np.hypot(*planes[0, :2]) < .045:
+            planes = np.array([[0, 0, float(roofs.lowest(planes, corners).mean())]])
+        x, z = corners[:, 0], corners[:, 1]
+        surface, above = HEIGHTS(x, z)
+        points = np.array([[*part.representative_point().coords[0], 1], *corners])
+        top = float(roofs.lowest(planes, points).max() - np.nanmean(surface - above))
+        relative = [[round(a, 3), round(b, 3), round(a * origin[0] + b * origin[1] + c, 2)] for a, b, c in planes.tolist()]
+        result.append((part, {"h": round(top, 1), "roof": relative, "look": look}))
+    return result
+
+
+def modelled():
+    """Footprints named in the source: a model replaces them, so they must stay in the data."""
+    files = [p for folder in ("places", "corso") for p in (ROOT / "src" / folder).rglob("*.ts")]
+    return {ident for p in files for ident in re.findall(r"[0-9a-f]{16}-\d+", p.read_text())}
 
 
 def main():
-    if not PARQUET.is_file():
-        raise SystemExit(f"Manca {PARQUET}; scaricare EUBUCCO v0.2 ITF6.parquet")
+    global HEIGHTS
     overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
     terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(GRID[3], GRID[2])
-    con = duckdb.connect()
-    rows = con.execute(
-        """SELECT id, height, floors, height_source, ST_AsWKB(geometry)
-           FROM read_parquet(?) WHERE city_id = ? ORDER BY id""",
-        [str(PARQUET), CITY_ID],
-    ).fetchall()
-    selected, shapes, context = [], [], []
-    for ident, height, floors, height_source, blob in rows:
-        geom = transform_geom(
-            wkb.loads(bytes(blob)),
-            lambda coordinates: np.column_stack(TO_UTM(coordinates[:, 0], coordinates[:, 1])),
-            include_z=False,
-        )
-        if geom.is_empty:
+    HEIGHTS = Heights()
+    selected, shapes, context, jobs = [], [], [], []
+    for ident, height, floors, height_source, geom in records():
+        edit = overrides.get(ident, {})
+        if geom.is_empty or edit.get("exclude"):
             continue
         h = float(height) if height is not None else (float(floors) * 3.0 if floors else 6.0)
-        source = f"EUBUCCO v0.2:{height_source or 'height missing; fallback'}"
-        edit = overrides.get(str(ident), {})
-        if "h" in edit:
-            source = f"manual:visual (original {source}, {h:.1f} m)"
-            h = float(edit["h"])
-        if edit.get("exclude"):
+        if geom.intersects(WINDOW):
+            jobs += [(ident, poly, h, f"EUBUCCO v0.2:{height_source or 'height missing; fallback'}", edit)
+                     for _, poly in rings(geom)]
+        else:
+            context += [[ring, int(round(h))] for ring, _ in rings(geom, simplify=1.0, integer=True)]
+    with Pool() as pool:
+        fitted = pool.map(measured, [job[1] for job in jobs], chunksize=1)
+    parts, kept, wrong = {}, modelled(), []
+    for (ident, poly, h, source, edit), found in zip(jobs, fitted):
+        if found:
+            source = "LiDAR"
+        elif not edit.get("new") and ident not in kept:
+            wrong.append(ident)  # trees, car parks and courtyards taken for buildings
             continue
-        parts = [
-            part for _, poly in rings(geom)
-            for part in subdivide(str(ident), poly, h, edit, terrain)
-        ] if geom.intersects(WINDOW) else []
-        for part_ix, (poly, height, extra) in enumerate(parts):
-            part_id = str(ident) if len(parts) == 1 else f"{ident}:{part_ix + 1}"
-            item = {"id": part_id, "ring": local_points(list(poly.exterior.coords)[:-1]),
-                    "h": round(height, 1), "source": source, **extra}
+        else:
+            if "h" in edit:
+                h, source = float(edit["h"]), f"manual:visual (original {source}, {h:.1f} m)"
+            found = list(estimated(ident, poly, h, edit, terrain))
+        parts.setdefault(ident, []).extend((*part, source, edit, modern(poly)) for part in found)
+    for ident, group in parts.items():
+        for number, (poly, extra, source, edit, new) in enumerate(group):
+            item = {"id": ident if len(group) == 1 else f"{ident}:{number + 1}",
+                    "ring": local_points(list(poly.exterior.coords)[:-1]), "source": source, **extra}
             holes = [local_points(list(interior.coords)[:-1]) for interior in poly.interiors]
             if holes:
                 item["holes"] = holes
+            if edit.get("single") and "look" in item:
+                item["look"] = 0
+            if new:
+                item["modern"] = True
+            if edit.get("flat"):
+                item["flat"] = True
             selected.append(item)
             shapes.append(poly)
-        if not geom.intersects(WINDOW):
-            for ring, _ in rings(geom, simplify=1.0, integer=True):
-                context.append([ring, int(round(h))])
     for item, party in zip(selected, shared_walls(shapes)):
         if party:
             item["party"] = party
-    BUILDINGS_OUT.parent.mkdir(parents=True, exist_ok=True)
-    CONTEXT_OUT.parent.mkdir(parents=True, exist_ok=True)
     BUILDINGS_OUT.write_text(json.dumps(selected, separators=(",", ":")) + "\n")
     CONTEXT_OUT.write_text(json.dumps(context, separators=(",", ":")) + "\n")
-    print(f"EUBUCCO {CITY_ID}: {len(rows)} sagome comunali")
-    print(f"Riquadro: {len(selected)} componenti; contesto: {len(context)} componenti")
-    print(f"Scritti {BUILDINGS_OUT.relative_to(ROOT)} e {CONTEXT_OUT.relative_to(ROOT)}")
+    print(f"{len(jobs)} sagome, {len(selected)} parti; {len(wrong)} sagome escluse perché il LiDAR non mostra un edificio")
+    print(f"Contesto: {len(context)} componenti")
 
 
 if __name__ == "__main__":
