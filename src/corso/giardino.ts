@@ -20,7 +20,7 @@ const garden:Palazzo={
   },
   roof:{kind:'flat',color:'#a7907a',attic:1.05},
 }
-const block:Block={replace:['99f7fb752eeb4bbc-0'],palazzi:[garden,{
+export const block:Block={replace:['99f7fb752eeb4bbc-0'],palazzi:[garden,{
   name:'Palazzo bianco, Via Marini Serra',
   ring:[[-495.62,-1081.83],[-503.67,-1079.17],[-502.38,-1075.54],[-499.59,-1076.74],[-497.06,-1067.47],[-508.03,-1065],[-510.23,-1072.91],[-515.58,-1071.72],[-518.15,-1062.84],[-533.03,-1059.44],[-526.99,-1081.26],[-503.17,-1090.28],[-502.28,-1087.63],[-497.83,-1089.62]],
   ground:4.4, floor:3.2, floors:5,
