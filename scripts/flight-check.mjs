@@ -46,12 +46,21 @@ async function controls(page) {
   await page.locator('#locations button').filter({hasText:'Duomo'}).click()
   assert.ok((await pose(page)).z>-50)
   await page.click('#home')
-  for (const [label,x,z] of [['San Domenico',-135,-280],['San Francesco di Paola',76,-264],['Palazzo Arnone',226,-80],['Teatro Rendano',295,313]]) {
+  for (const [label,x,z] of [['San Domenico',-135,-280],['San Francesco di Paola',76,-264],['Palazzo Arnone',226,-80],['Teatro Rendano',295,313],['Piazza Bilotti',-545,-1350],['Piazza XI Settembre',-398,-850]]) {
     await page.keyboard.press('m')
-    await page.locator('#content button').filter({hasText:label}).click()
+    if (z<-450) await page.locator('#areas button').filter({hasText:'Corso Mazzini'}).click()
+    await page.locator('#locations button').filter({hasText:label}).click()
     const p=await pose(page)
     assert.deepEqual([p.x,p.z],[x,z])
   }
+  await page.waitForFunction(()=>document.querySelector('#location').textContent==='Piazza XI Settembre')
+  await page.keyboard.press('m')
+  await shot(page,'mappa-corso')
+  await page.keyboard.press('m')
+  await page.click('#guide')
+  await page.waitForFunction(()=>window.sim.flight.route==='corso' && window.sim.flight.elapsed>.15)
+  assert.ok((await pose(page)).z<-365)
+  await page.click('#guide')
   await page.keyboard.press('Escape')
   await page.locator('#content button').filter({hasText:'Prova prestazioni'}).click()
   await page.waitForFunction(()=>window.sim.flight.elapsed>.25)
@@ -70,7 +79,7 @@ async function controls(page) {
   await page.keyboard.press('a')
   await page.click('#home')
   assert.deepEqual(await pose(page),start)
-  console.log('Desktop OK · pilotaggio, etichette, mappa, quattro luoghi, pausa e pannello prestazioni')
+  console.log('Desktop OK · pilotaggio, etichette, mappa, sei luoghi, volo sul Corso, pausa e pannello prestazioni')
 }
 
 async function west(page) {
@@ -90,7 +99,7 @@ async function west(page) {
     if (!i) await shot(page,'mappa-ovest')
     assert.equal(await tabs.last().getAttribute('aria-pressed'),'true')
     await destination.click()
-    await page.waitForFunction(()=>window.sim.flight.area.x<0 && !document.querySelector('#panel').open)
+    await page.waitForFunction(()=>window.sim.flight.area.x<-1000 && !document.querySelector('#panel').open)
     const p=await pose(page)
     assert.ok(p.x<-840 && p.z<-1620)
     if (!i) {
@@ -103,12 +112,12 @@ async function west(page) {
   assert.equal(await requests(),3)
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
-  assert.equal(await page.evaluate(()=>window.sim.flight.area.x),0)
+  assert.ok(await page.evaluate(()=>window.sim.flight.area.x)>-1000)
   const direct=await open(false,'&luogo=marulla')
   await ready(direct)
   assert.ok((await pose(direct)).x<-2200)
   await direct.keyboard.press('g')
-  await direct.waitForFunction(()=>window.sim.flight.elapsed>0 && window.sim.flight.area.x===0)
+  await direct.waitForFunction(()=>window.sim.flight.elapsed>0 && window.sim.flight.area.x>-1000)
   await direct.close()
   console.log('Zona ovest OK · caricamento su richiesta, quattro partenze, link diretto e ritorno al centro')
 }
@@ -265,8 +274,8 @@ try {
       await shot(page,name)
     }
     await page.evaluate(()=>{document.querySelector('#hud').hidden=true})
-    for (const [t,name] of [[0,'partenza'],[39,'piazza'],[75,'corte']]) {
-      await page.evaluate(t=>{window.sim.flight.reset(t)},t)
+    for (const [t,name,route] of [[0,'partenza'],[39,'piazza'],[75,'corte'],[25,'corso','corso'],[90,'bilotti','corso']]) {
+      await page.evaluate(([t,route])=>{window.sim.flight.reset(t,route)},[t,route])
       await sleep(220)
       await shot(page,name)
     }

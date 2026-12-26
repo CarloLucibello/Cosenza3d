@@ -1,24 +1,33 @@
 import * as THREE from 'three'
 import { rad } from './geo.ts'
-import { center } from './areas.ts'
+import { center, contains, corso, type Area } from './areas.ts'
 
 const altitude=47.86*rad, bearing=246*rad
 const direction=new THREE.Vector3(Math.sin(bearing)*Math.cos(altitude),Math.sin(altitude),-Math.cos(bearing)*Math.cos(altitude))
 
 export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture,area=center) {
   const sun=new THREE.DirectionalLight(0xffebce,3.98)
-  const radius=Math.max(685,area.width/2+150), distance=Math.max(1100,radius*1.35)
-  sun.target.position.set(area.x,276,area.z)
-  sun.position.copy(sun.target.position).addScaledVector(direction,distance)
   sun.castShadow=true
   const size=mobile?1536:4096
   sun.shadow.mapSize.set(size,size)
-  const height=Math.max(650,radius-35)
-  Object.assign(sun.shadow.camera,{near:40,far:distance*2,left:-radius,right:radius,top:height,bottom:-height})
-  sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.normalBias=mobile?.38:.19
   sun.shadow.bias=-.000047
   scene.add(sun,sun.target,new THREE.HemisphereLight(0xc3defd,0xf2ccad,1.19))
+
+  // The static shadow map covers one district at a time and is redrawn when the drone crosses over.
+  const districts=area.parts ?? [area]
+  let lit:Area|undefined
+  function light(x:number,z:number,shadows:THREE.WebGLShadowMap) {
+    if (lit && contains(lit,x,z,30)) return
+    const next=lit=districts.filter(d=>contains(d,x,z)).at(-1) ?? lit ?? districts[0]
+    const radius=Math.max(685,next.width/2+150), height=Math.max(650,radius-35), distance=Math.max(1100,radius*1.35)
+    sun.target.position.set(next.x,next===corso?233:276,next.z)
+    sun.position.copy(sun.target.position).addScaledVector(direction,distance)
+    sun.target.updateMatrixWorld()
+    Object.assign(sun.shadow.camera,{near:40,far:distance*2,left:-radius,right:radius,top:height,bottom:-height})
+    sun.shadow.camera.updateProjectionMatrix()
+    shadows.needsUpdate=true
+  }
 
   // The HDR panorama's sun is at u = .59509. SphereGeometry runs from west to east.
   panorama.wrapS=THREE.RepeatWrapping
@@ -55,7 +64,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   sky.renderOrder=-5
   sky.frustumCulled=false
   scene.add(sky)
-  return sky
+  return {sky,light}
 }
 
 const finish=/* glsl */`

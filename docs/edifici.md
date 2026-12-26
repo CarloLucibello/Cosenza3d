@@ -1,8 +1,8 @@
-# Edifici del centro storico
+# Edifici
 
 ## Geometrie ed eccezioni
 
-[Il dataset EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce sagome e altezze stimate. Lo script `scripts/buildings.py` legge il parquet della Calabria, seleziona il comune `IT078045` e passa da EPSG:3035 a EPSG:32633. Per ogni vertice calcola le coordinate locali in metri `[E − 608550, 4349660 − N]`. I fabbricati che attraversano il bordo del chilometro quadrato restano interi.
+[Il dataset EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce sagome e altezze stimate. Lo script `scripts/buildings.py` legge il parquet della Calabria, seleziona il comune `IT078045` e passa da EPSG:3035 a EPSG:32633. Per ogni vertice calcola le coordinate locali in metri `[E − 608550, 4349660 − N]`. I fabbricati che attraversano il bordo dell'area di volo restano interi.
 
 Le correzioni persistenti in `scripts/building_overrides.json` sono indicizzate per ID EUBUCCO.
 
@@ -10,6 +10,7 @@ Le correzioni persistenti in `scripts/building_overrides.json` sono indicizzate 
 |---|---|
 | `exclude` | Lascia spazio al Duomo, al Castello e agli annessi. |
 | `h` | Imposta un'altezza in metri. In `source` restano stima iniziale e provenienza. |
+| `flat` | Copre la sagoma con una terrazza. |
 | `single` | Tratta la sagoma come un solo grande edificio, con la stessa linea di gronda e gli stessi colori. |
 
 ## Dalle sagome alle case
@@ -24,9 +25,9 @@ Nel centro antico le altezze partono dall'80% della stima dell'isolato e variano
 | `h` | Altezza del colmo sul terreno medio, in metri |
 | `party` | Indici dei lati a contatto con un altro edificio. Restano ciechi e senza gronda. |
 | `y` | Quota del terreno comune alle parti di un edificio `single` |
-| `modern` | Isolato a nord del Busento, con alcune coperture piane |
+| `modern` | Isolato a nord del Busento. Quasi metà ha una terrazza con il vano scale. |
 
-`context.json` conserva 5.859 componenti comunali esterne al quadrato, semplificate con tolleranza 1 m. La scena visualizza quelle con centro approssimativo entro 3,2 km e altezza sufficiente.
+`context.json` conserva 5.415 componenti comunali esterne all'area di volo, semplificate con tolleranza 1 m. La scena visualizza quelle con centro approssimativo entro 3,2 km e altezza sufficiente.
 
 L'edificio `25dc88463fea4fdc-0`, a sud di San Domenico, è abbassato a 11,5 m per lasciare visibile la navata. Il complesso `5dc582b09d6e4532-0`, alle spalle del Rendano, è alto circa 10,5 m. Le due correzioni derivano dai [confronti visivi](places/confronti.md).
 
@@ -38,7 +39,7 @@ Le file di finestre si allineano alla gronda e proseguono intorno alla casa, anc
 
 Colori, pendenze e densità derivano dal confronto con le foto del centro storico su Wikimedia Commons, fra cui [Cosenza Vecchia](https://commons.wikimedia.org/wiki/File:Cosenza_Vecchia_-_panoramio.jpg) e [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg). Le foto non sono usate come texture.
 
-Ogni settore da 250 m raggruppa facciate, tetti e dettagli usando tre materiali condivisi. `buildingTop` stima per eccesso la quota di colmo e comignoli per le collisioni. `npm run check:world` controlla la superficie dei tetti in proiezione orizzontale, i cortili, il numero di triangoli e il margine del percorso.
+Ogni settore da 250 m raggruppa facciate, tetti, terrazze e dettagli usando materiali condivisi. I dettagli oltre 680 m (420 su telefono) non vengono disegnati, ma restano nelle ombre. `buildingTop` stima per eccesso la quota di colmo e comignoli per le collisioni. `npm run check:world` controlla la superficie dei tetti in proiezione orizzontale, i cortili, il numero di triangoli e il margine del percorso.
 
 ## Rigenerazione
 

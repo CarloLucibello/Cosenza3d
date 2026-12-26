@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { center, contains } from './areas.ts'
 import { type Ground, type Obstacle, type Point, type WaterPoint, random, mix } from './geo.ts'
 import { projectSurface, masonry } from './materials.ts'
 import { addPlants, kinds, plant, type Plant } from './vegetation.ts'
@@ -27,7 +28,7 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
     let previous:Vec[]|undefined
     for (let i=1;i<river.length-1;i++) {
       const {x,z,half,y,along}=river[i]
-      if (Math.max(Math.abs(x),Math.abs(z))>560) continue
+      if (!contains(center,x,z,60)) continue
       const a=river[Math.max(0,i-3)], b=river[Math.min(river.length-1,i+3)]
       const angle=Math.atan2(b.z-a.z,b.x-a.x)
       const dx=-Math.sin(angle)*side, dz=Math.cos(angle)*side

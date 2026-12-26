@@ -17,11 +17,11 @@ Il ritaglio è stato riproiettato da EPSG:32632 a **WGS 84 / UTM zona 33N (EPSG:
 
 ## File e convenzioni
 
-I due file sono sequenze raw di interi signed a 16 bit little endian, quote assolute in decimetri. Le righe sono ordinate da nord a sud e le colonne da ovest a est. La prima coordinata di riga/colonna corrisponde al valore locale `-span`; il centro locale è `(x,z) = (0,0)` a `(E,N) = (608550,4349660)` in EPSG:32633. Per una cella, `E = 608550 + x` e `N = 4349660 - z`.
+I due file sono sequenze raw di interi signed a 16 bit little endian, quote assolute in decimetri. Le righe sono ordinate da nord a sud e le colonne da ovest a est. La prima riga e la prima colonna corrispondono al bordo nord e ovest del ritaglio; il centro locale è `(x,z) = (0,0)` a `(E,N) = (608550,4349660)` in EPSG:32633. Per una cella, `E = 608550 + x` e `N = 4349660 - z`. La griglia da 5 m non è centrata nell'origine: copre X da −990 a 750 e Z da −1740 a 750, così comprende anche Corso Mazzini.
 
 | File | Campioni | Passo | Dimensione | Min–max sull'intero file |
 |---|---:|---:|---:|---:|
-| `public/data/terrain.bin` | 301 × 301 | 5 m | 181 202 byte | 223,46–385,37 m |
+| `public/data/terrain.bin` | 349 × 499 | 5 m | 348 302 byte | 212,09–385,37 m |
 | `public/data/valley.bin` | 401 × 401 | 30 m | 321 602 byte | 177,29–1047,65 m |
 
 Sul quadrato centrale di 1 km² (`x,z = -500…500 m`) il DEM dà **223,46–360,48 m**, coerente con il controllo preliminare 224–360 m del piano. Le griglie non contengono celle NoData.
@@ -41,8 +41,8 @@ Per controllare formato, dimensioni e quote dopo la generazione:
 ```sh
 UV_NATIVE_TLS=true UV_CACHE_DIR="$PWD/.cache/uv" uv run --with numpy -- python - <<'PY'
 import numpy as np
-for path, n in [("public/data/terrain.bin", 301), ("public/data/valley.bin", 401)]:
-    a = np.fromfile(path, dtype="<i2").reshape(n, n) / 10
+for path, shape in [("public/data/terrain.bin", (499, 349)), ("public/data/valley.bin", (401, 401))]:
+    a = np.fromfile(path, dtype="<i2").reshape(shape) / 10
     print(path, a.shape, float(a.min()), float(a.max()))
 PY
 ```

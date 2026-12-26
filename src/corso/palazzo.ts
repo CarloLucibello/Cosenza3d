@@ -1,0 +1,485 @@
+import * as THREE from 'three'
+import { box, down, makeBatch, outline, quad, signedArea, tileUV, tri, up, type Batch, type Vec } from '../buildings.ts'
+import { dist, random, type Ground, type Obstacle, type Point } from '../geo.ts'
+import { surface, weather } from '../materials.ts'
+import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles } from '../roofs.ts'
+import type { Block, Look, Palazzo, Row, Side } from './types.ts'
+
+type Skin=Record<'walls'|'details'|'glass'|'roofs'|'rails',Batch>
+type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean }
+type Opening={ from:number, to:number, low:number, high:number, kind:string }
+
+const paint=new Map<string,THREE.Color>()
+// The light and the grading of the scene deepen saturated colours, so photo colours are softened first.
+const hex=(value:string)=>{
+  if (!paint.has(value)) {
+    const c=new THREE.Color(value), grey=c.r*.3+c.g*.59+c.b*.11
+    paint.set(value,c.lerp(new THREE.Color(grey,grey,grey),.24).multiplyScalar(1.12))
+  }
+  return paint.get(value)!
+}
+const shade=(color:THREE.Color,by:number)=>color.clone().multiplyScalar(by)
+const signs=['#2b2d30','#f0ece3','#25382f','#5b2328','#d8cfbd','#1f2f49','#3b3632','#e9e6e0','#8c1f22']
+const panes=['#2c3840','#39474d','#4b5d66','#27302f','#5d727d','#333537']
+const wood=['#5a4030','#3e322a','#6b4c36','#2f3a35']
+const railRow={iron:0,bars:1,stone:2,glass:3} as const
+
+function seed(text:string) {
+  let state=2166136261
+  for (let i=0;i<text.length;i++) state=Math.imul(state^text.charCodeAt(i),16777619)
+  return random(state)
+}
+
+function contains([x,z]:Point,ring:Point[]) {
+  let hit=false
+  for (let i=0,j=ring.length-1;i<ring.length;j=i++) {
+    const [a,b]=ring[j], [c,d]=ring[i]
+    if ((b>z)!==(d>z) && x<(c-a)*(z-b)/(d-b)+a) hit=!hit
+  }
+  return hit
+}
+
+// Fronts run from left to right as seen from the street. Gentle bends stay in one front.
+function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
+  const walls=outline(ring,hole,[]), n=walls.length, result:Front[]=[]
+  const touching=walls.map(({a,b,normal})=>[.2,.5,.8].filter(t=>{
+    const q:Point=[a[0]+(b[0]-a[0])*t+normal[0]*.4,a[1]+(b[1]-a[1])*t+normal[1]*.4]
+    return others.some(r=>contains(q,r))
+  }).length>=2)
+  const spec=(i:number)=>hole?undefined:p.sides?.[i]
+  const bend=(i:number,j:number)=>walls[i].normal[0]*walls[j].normal[0]+walls[i].normal[1]*walls[j].normal[1]
+  const taken=new Array(n).fill(false)
+  const order=[...walls.keys()].sort((i,j)=>Number(!!spec(j))-Number(!!spec(i)))
+  for (const i of order) {
+    if (taken[i]) continue
+    const side=spec(i) ?? {}
+    let count=side.run ?? 1
+    if (!spec(i)) {
+      const joins=(k:number,l:number)=>!taken[l] && !spec(l) && touching[k]===touching[l] && bend(k,l)>.9
+      let first=i
+      for (let k=0;k<n-1 && joins(first,(first+n-1)%n);k++) first=(first+n-1)%n
+      while (count<n && joins((first+count-1)%n,(first+count)%n)) count++
+      if (first!==i) { order.push(first); if (order.length<4*n) continue }
+    }
+    const list=Array.from({length:Math.min(count,n)},(_,k)=>walls[(i+k)%n])
+    for (let k=0;k<list.length;k++) taken[(i+k)%n]=true
+    const {a,b,normal}=list[0]
+    const forward=(b[0]-a[0])*normal[1]-(b[1]-a[1])*normal[0]>0
+    let points=[list[0].a,...list.map(w=>w.b)], normals=list.map(w=>w.normal)
+    if (!forward) { points=points.reverse(); normals=normals.reverse() }
+    const at=[0]
+    for (let k=1;k<points.length;k++) at.push(at[k-1]+dist(points[k-1],points[k]))
+    result.push({points,normals,at,length:at.at(-1)!,side,look:{...p.look,...side},plain:!!side.blank || touching[i] || at.at(-1)!<1.6})
+  }
+  return result
+}
+
+class Mason {
+  skin:Skin={walls:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch()}
+  detail:boolean
+  constructor(detail:boolean) { this.detail=detail }
+
+  point({points,normals,at}:Front,s:number,y:number,out:number,k?:number):Vec {
+    k??=Math.max(0,Math.min(at.length-2,at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1))
+    const t=(s-at[k])/(at[k+1]-at[k] || 1), [a,b]=[points[k],points[k+1]]
+    return [a[0]+(b[0]-a[0])*t+normals[k][0]*out,y,a[1]+(b[1]-a[1])*t+normals[k][1]*out]
+  }
+  /** Calls `draw` for every flat piece of the front between two abscissas. */
+  pieces(f:Front,from:number,to:number,draw:(a:number,b:number,k:number,facing:Vec)=>void) {
+    for (let k=0;k<f.normals.length;k++) {
+      const a=Math.max(from,f.at[k]), b=Math.min(to,f.at[k+1])
+      if (b-a>.004) draw(a,b,k,[f.normals[k][0],0,f.normals[k][1]])
+    }
+  }
+  panel(batch:Batch,f:Front,from:number,to:number,low:number,high:number,out:number,color:THREE.Color,foot=1) {
+    if (high-low<.004) return
+    this.pieces(f,from,to,(a,b,k,facing)=>{
+      const start=batch.colors.length
+      quad(batch,this.point(f,a,low,out,k),this.point(f,b,low,out,k),this.point(f,b,high,out,k),this.point(f,a,high,out,k),color,facing)
+      if (foot<1) for (let i=start;i<batch.colors.length;i+=3) if (batch.positions[i+1]<low+.01) for (let j=0;j<3;j++) batch.colors[i+j]*=foot
+    })
+  }
+  /** Horizontal strip between two distances from the wall. */
+  shelf(f:Front,from:number,to:number,y:number,near:number,far:number,color:THREE.Color,facing=up,batch=this.skin.details) {
+    this.pieces(f,from,to,(a,b,k)=>quad(batch,this.point(f,a,y,near,k),this.point(f,b,y,near,k),this.point(f,b,y,far,k),this.point(f,a,y,far,k),color,facing))
+  }
+  /** Vertical face across the front, looking towards `sign` along it. */
+  cheek(f:Front,s:number,low:number,high:number,near:number,far:number,color:THREE.Color,sign:number,batch=this.skin.details) {
+    const [n]=[f.normals[Math.max(0,Math.min(f.normals.length-1,f.at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1))]]
+    quad(batch,this.point(f,s,low,near),this.point(f,s,low,far),this.point(f,s,high,far),this.point(f,s,high,near),color,[-n[1]*-sign,0,n[0]*-sign])
+  }
+  slab(f:Front,from:number,to:number,low:number,high:number,out:number,color:THREE.Color,ends=true) {
+    this.panel(this.skin.details,f,from,to,low,high,out,color)
+    this.shelf(f,from,to,high,0,out,color)
+    this.shelf(f,from,to,low,0,out,color,down)
+    if (ends) { this.cheek(f,from,low,high,0,out,color,-1); this.cheek(f,to,low,high,0,out,color,1) }
+  }
+
+  railing(f:Front,from:number,to:number,y:number,out:number,look:Look,ends=true) {
+    const kind=look.rail ?? 'bars', color=hex(look.railColor ?? (kind==='stone'?'#e6dcc8':kind==='solid'?look.wall:kind==='glass'?'#a9c4c9':'#34322f'))
+    const top=y+1, {details,rails}=this.skin
+    if (kind==='solid') {
+      this.panel(details,f,from,to,y-.05,top,out,color)
+      this.panel(details,f,from,to,y,top,out-.1,shade(color,.86))
+      this.shelf(f,from,to,top,out-.1,out,color)
+      if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,y-.05,top,0,out,color,sign)
+      return
+    }
+    const row=railRow[kind], v0=(3-row)/4+.012, v1=(4-row)/4-.012
+    const sheet=(a:Vec,b:Vec,length:number,facing:Vec)=>{
+      const c:Vec=[b[0],top,b[2]], d:Vec=[a[0],top,a[2]], uv:Point[]=[[0,v0],[length,v0],[length,v1],[0,v1]]
+      tri(rails,[a,b,c],color,facing,[uv[0],uv[1],uv[2]])
+      tri(rails,[a,c,d],color,facing,[uv[0],uv[2],uv[3]])
+    }
+    this.pieces(f,from,to,(a,b,k,facing)=>sheet(this.point(f,a,y,out,k),this.point(f,b,y,out,k),b-a,facing))
+    if (ends && out>.3) for (const s of [from,to]) sheet(this.point(f,s,y,0),this.point(f,s,y,out),out,[f.normals[0][1],0,-f.normals[0][0]])
+    if (this.detail) {
+      const thick=kind==='stone'?.16:.05
+      this.panel(details,f,from,to,top-(kind==='stone'?.1:.02),top+.03,out+thick/2,color)
+      this.shelf(f,from,to,top+.03,out-thick/2,out+thick/2,color)
+    }
+  }
+
+  window(f:Front,o:Opening,look:Look,rand:()=>number,wall:THREE.Color) {
+    const {details,glass}=this.skin, trim=hex(look.trim ?? '#e9e2d4'), depth=this.detail?.17:.03
+    const {from,to,low,high,kind}=o, w=to-from, french=low<o.high-2.05 && kind!=='S'
+    if (this.detail) {
+      const side=shade(wall,.9)
+      this.cheek(f,from,low,high,-depth,0,side,1); this.cheek(f,to,low,high,-depth,0,side,-1)
+      this.shelf(f,from,to,high,-depth,0,side,down); this.shelf(f,from,to,low,-depth,0,trim)
+    }
+    const frame=hex(rand()<.5?'#e7e3da':rand()<.6?'#6b4c36':'#4a4c4d'), pane=hex(panes[Math.floor(rand()*panes.length)])
+    this.panel(details,f,from,to,low,high,-depth,frame)
+    const leaves=kind==='S'?Math.max(2,Math.round(w/1.1)):w>.95?2:1
+    for (let i=0;i<leaves;i++) this.panel(glass,f,from+w*i/leaves+.05,from+w*(i+1)/leaves-.05,low+(french?.12:.06),high-.06,-depth+.012,pane)
+    const arched=kind==='A' || kind==='Z'
+    if (arched) {
+      const middle=(from+to)/2, r=w/2, y=high
+      const arc=(q:number,t:number):Vec=>this.point(f,middle+Math.cos(t)*q,y+Math.sin(t)*q,q>r?.05:.035)
+      const facing:Vec=[f.normals[0][0],0,f.normals[0][1]]
+      for (let i=0;i<8;i++) {
+        const a=Math.PI*i/8, b=Math.PI*(i+1)/8
+        tri(details,[this.point(f,middle,y,.035),arc(r,a),arc(r,b)],pane,facing)
+        quad(details,arc(r+.01,a),arc(r+.01,b),arc(r+.17,b),arc(r+.17,a),trim,facing)
+      }
+    }
+    if (look.shutters && kind!=='S') {
+      const color=hex(look.shutters), half=w*.52
+      if (rand()<.3 && !arched) this.panel(details,f,from-.02,to+.02,low+.02,high,.03,color)
+      else for (const [a,b] of [[from-half-.03,from-.03],[to+.03,to+half+.03]]) if (a>0 && b<f.length) {
+        this.panel(details,f,a,b,low+.02,high,.055,color)
+        if (this.detail) this.panel(details,f,a+.06,b-.06,low+.12,high-.1,.062,shade(color,.72))
+      }
+    } else if (!arched) {
+      const drop=rand()
+      if (drop>.35) this.panel(details,f,from+.03,to-.03,high-(high-low)*(drop>.86?.97:(drop-.3)*.95),high,-depth+.03,hex(look.blind ?? '#cfc6b2'))
+    }
+    if (look.trim && this.detail && kind!=='S') {
+      for (const [a,b] of [[from-.15,from],[to,to+.15]]) this.panel(details,f,a,b,low,high,.045,trim)
+      if (!arched) this.panel(details,f,from-.15,to+.15,high,high+.16,.045,trim)
+    }
+    if (look.hood && !arched) this.slab(f,from-.26,to+.26,high+.24,high+.38,.2,trim)
+    if (!french) this.slab(f,from-.12,to+.12,low-.1,low,.1,trim,false)
+  }
+
+  arcade(f:Front,row:Row,low:number,high:number,ground:Ground,look:Look,rand:()=>number,cladding:THREE.Color) {
+    const {walls,details,glass}=this.skin, n=row.length, bay=f.length/n
+    const trim=hex(look.trim ?? '#e9e2d4')
+    const openings:Opening[]=[]
+    ;[...row].forEach((kind,i)=>{
+      if (kind==='.') return
+      const middle=(i+.5)*bay, foot=Math.max(low+.6,ground(...(([x,,z])=>[x,z] as Point)(this.point(f,middle,0,.8))))
+      const wide=kind==='S'?Math.min(bay*.84,bay-.5):kind==='O'?Math.max(1,bay-(look.pier ?? .55)):kind==='A'?Math.min(2.6,bay*.7):kind==='G'?Math.min(3,bay*.78):kind==='P'?Math.min(1.7,bay*.6):Math.min(1.2,bay*.45)
+      const head=Math.min(high-.55,foot+(kind==='O'?4.2:kind==='P'?3:kind==='W'?2.7:3.15))-(kind==='A'?wide/2*.55:0)
+      openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='W'?foot+1:foot,high:head,kind})
+    })
+    let s=0
+    const bottom=low-1.3
+    const rustic=(a:number,b:number,y0:number,y1:number)=>{
+      if (look.rustic && this.detail && b-a>.3) for (let y=Math.ceil(y0/.52)*.52;y<y1-.1;y+=.52) if (y>low) this.panel(details,f,a,b,y,y+.035,.012,shade(cladding,.62))
+    }
+    for (const o of [...openings,null]) {
+      const end=o?o.from:f.length
+      if (end-s>.01) { this.panel(walls,f,s,end,bottom,high,0,cladding,.8); rustic(s,end,bottom,high-.3) }
+      if (!o) break
+      this.panel(walls,f,o.from,o.to,bottom,o.low,0,cladding,.8)
+      this.panel(walls,f,o.from,o.to,o.high,high,0,cladding)
+      s=o.to
+      if (o.kind==='W') { this.window(f,o,{...look,shutters:null,hood:false},rand,cladding); continue }
+      const deep=o.kind==='O'?2.4:this.detail?.38:.05, side=shade(cladding,.8)
+      this.cheek(f,o.from,o.low,o.high,-deep,0,side,1); this.cheek(f,o.to,o.low,o.high,-deep,0,side,-1)
+      this.shelf(f,o.from,o.to,o.high,-deep,0,shade(cladding,.7),down)
+      this.shelf(f,o.from,o.to,o.low+.02,-deep,0,shade(trim,.7))
+      if (o.kind==='G') { this.panel(details,f,o.from,o.to,o.low,o.high,-deep*.5,hex('#9a9b98')); continue }
+      if (o.kind==='P') {
+        this.panel(details,f,o.from,o.to,o.low,o.high,-deep,hex(wood[Math.floor(rand()*wood.length)]))
+        this.panel(glass,f,o.from+.12,o.to-.12,o.high-.62,o.high-.1,-deep+.02,hex(panes[0]))
+        for (const [a,b] of [[o.from-.2,o.from],[o.to,o.to+.2]]) this.panel(details,f,a,b,o.low,o.high+.2,.06,trim)
+        this.panel(details,f,o.from-.2,o.to+.2,o.high,o.high+.24,.06,trim)
+        continue
+      }
+      const sign=hex(signs[Math.floor(rand()*signs.length)]), metal=hex(rand()<.6?'#2d2e30':'#c9c7c0')
+      this.panel(details,f,o.from,o.to,o.low,o.high,-deep,metal)
+      const leaves=Math.max(1,Math.round((o.to-o.from)/1.25)), w=(o.to-o.from)/leaves
+      const lit=hex(rand()<.35?'#8d8169':panes[Math.floor(rand()*panes.length)])
+      for (let i=0;i<leaves;i++) this.panel(glass,f,o.from+i*w+.05,o.from+(i+1)*w-.05,o.low+.14,o.high-.08,-deep+.015,lit)
+      if (o.kind==='A') {
+        const middle=(o.from+o.to)/2, r=(o.to-o.from)/2, facing:Vec=[f.normals[0][0],0,f.normals[0][1]]
+        const arc=(q:number,t:number,out:number):Vec=>this.point(f,middle+Math.cos(t)*q,o.high+Math.sin(t)*q*.55,out)
+        for (let i=0;i<8;i++) {
+          const a=Math.PI*i/8, b=Math.PI*(i+1)/8
+          tri(details,[this.point(f,middle,o.high,.03),arc(r,a,.03),arc(r,b,.03)],hex(panes[1]),facing)
+          quad(details,arc(r,a,.05),arc(r,b,.05),arc(r+.2,b,.05),arc(r+.2,a,.05),trim,facing)
+        }
+        continue
+      }
+      if (o.kind==='S' && rand()<.8) this.panel(details,f,o.from,o.to,o.high+.02,Math.min(high-.12,o.high+.55),.07,sign)
+      if (o.kind==='S' && look.awning && rand()<.6) {
+        const cloth=hex(look.awning), y=o.high+.08
+        this.pieces(f,o.from,o.to,(a,b,k,facing)=>{
+          const p=this.point(f,a,y,.08,k), q=this.point(f,b,y,.08,k), r=this.point(f,b,y-.62,1.35,k), t=this.point(f,a,y-.62,1.35,k)
+          quad(details,p,q,r,t,cloth,up)
+          quad(details,t,r,[r[0],r[1]-.22,r[2]],[t[0],t[1]-.22,t[2]],shade(cloth,.9),facing)
+        })
+      }
+    }
+  }
+
+  storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color) {
+    const {walls}=this.skin, n=row.length, bay=f.length/n, openings:Opening[]=[]
+    ;[...row].forEach((kind,i)=>{
+      if (kind==='.' || kind===' ') return
+      const middle=(i+.5)*bay, french='DBCZ'.includes(kind)
+      const wide=kind==='S'?bay-.24:kind==='L'?bay-.35:Math.min(kind==='A'||kind==='Z'?1.15:1.25,bay*.46)
+      const head=kind==='L'?high-.32:low+Math.min(high-low-.5,2.5)-(kind==='A'||kind==='Z'?.35:0)
+      openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='L'?low+.02:french?low+.04:low+(kind==='S'?.8:.95),high:head,kind})
+    })
+    let s=0
+    for (const o of [...openings,null]) {
+      const end=o?o.from:f.length
+      if (end-s>.01) this.panel(walls,f,s,end,low,high,0,wall)
+      if (!o) break
+      this.panel(walls,f,o.from,o.to,low,o.low,0,wall)
+      this.panel(walls,f,o.from,o.to,o.high,high,0,wall)
+      s=o.to
+      if (o.kind!=='L') { this.window(f,o,look,rand,wall); continue }
+      const deep=1.35, inner=shade(wall,.92)
+      this.cheek(f,o.from,o.low,o.high,-deep,0,inner,1); this.cheek(f,o.to,o.low,o.high,-deep,0,inner,-1)
+      this.shelf(f,o.from,o.to,o.high,-deep,0,shade(inner,.9),down); this.shelf(f,o.from,o.to,o.low,-deep,0,hex('#a89f90'))
+      this.panel(walls,f,o.from,o.to,o.low,o.high,-deep,inner)
+      const middle=(o.from+o.to)/2, half=Math.min(1.1,(o.to-o.from)*.36)
+      this.panel(this.skin.details,f,middle-half,middle+half,o.low,o.low+2.3,-deep+.03,hex(look.blind ?? '#cfc6b2'))
+      this.panel(this.skin.glass,f,middle-half+.06,middle+half-.06,o.low+.08,o.low+(rand()<.5?2.2:1.3),-deep+.045,hex(panes[Math.floor(rand()*panes.length)]))
+      this.railing(f,o.from,o.to,o.low,-.04,look,false)
+    }
+    const slabColor=hex(look.trim ?? '#d9d0bf')
+    const balcony=(from:number,to:number)=>{
+      const a=Math.max(.02,from), b=Math.min(f.length-.02,to), out=look.rail==='stone'?.95:1.05
+      this.slab(f,a,b,low-.14,low+.02,out,slabColor)
+      this.railing(f,a,b,low+.02,out-.06,look)
+    }
+    for (let i=0;i<n;i++) {
+      const kind=row[i], middle=(i+.5)*bay
+      if (kind==='B' || kind==='Z') balcony(middle-Math.min(1.25,bay*.44),middle+Math.min(1.25,bay*.44))
+      if (kind==='D') this.railing(f,middle-.68,middle+.68,low+.04,.07,look,false)
+      if (kind==='C' && row[i-1]!=='C') {
+        let j=i
+        while (row[j+1]==='C') j++
+        balcony(i*bay+.18,(j+1)*bay-.18)
+      }
+    }
+  }
+
+  front(f:Front,p:Palazzo,level:number,eave:number,ground:Ground,rand:()=>number) {
+    const {look,side}=f, wall=hex(look.wall), {walls,details}=this.skin
+    const start=level+(p.from ?? 0), first=start+p.ground
+    if (f.plain) {
+      this.panel(walls,f,0,f.length,p.from?start:level-2.2,eave,0,wall,p.from?1:.8)
+      return
+    }
+    const n=Math.max(1,Math.round(f.length/(p.bay ?? 3.4)))
+    const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
+    if (p.ground>0) {
+      const row=side.shops ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
+      this.arcade(f,row,level,first,ground,look,rand,cladding)
+      this.slab(f,0,f.length,first-.2,first,.1,trim,false)
+    }
+    const pattern=['BW','WB','CC','WWB','B'][Math.floor(rand()*5)]
+    const usual=Array.from({length:n},(_,i)=>pattern[i%pattern.length]).join('')
+    const rows=side.rows?.length?side.rows:[usual]
+    for (let i=0;i<p.floors;i++) {
+      const y=first+i*p.floor
+      this.storey(f,rows[Math.min(i,rows.length-1)] || usual,y,y+p.floor,look,rand,wall)
+      if (look.bands && i>0) this.slab(f,0,f.length,y-.1,y+.06,.08,trim,false)
+    }
+    if (look.pilasters) {
+      const count=(rows[0] || usual).length, color=hex(look.pilasters)
+      for (let i=0;i<=count;i++) {
+        const s=Math.max(.2,Math.min(f.length-.2,i*f.length/count))
+        this.panel(details,f,s-.2,s+.2,first,eave,.1,color)
+        if (this.detail) for (const e of [-1,1]) this.cheek(f,s+e*.2,first,eave,0,.1,color,e)
+      }
+    }
+    if (look.quoins && this.detail) for (let y=first,i=0;y<eave-.3;y+=.42,i++) {
+      const w=i%2?.4:.62
+      this.panel(details,f,0,w,y+.02,y+.4,.05,hex(look.quoins))
+      this.panel(details,f,f.length-w,f.length,y+.02,y+.4,.05,hex(look.quoins))
+    }
+    if (p.roof.kind!=='flat') {
+      this.slab(f,0,f.length,eave-.34,eave-.12,.16,trim,false)
+      this.slab(f,0,f.length,eave-.12,eave,.3,trim,false)
+    }
+  }
+
+  roof(p:Palazzo,sides:Front[],eave:number,rand:()=>number) {
+    const {details,roofs}=this.skin, holes=p.holes ?? [], wall=hex(p.look.wall), trim=hex(p.look.trim ?? '#e9e2d4')
+    const {kind,pitch=.3,over=.6,attic=.95}=p.roof
+    if (kind==='flat') {
+      const cover=hex(p.roof.color ?? '#b7b3aa')
+      for (const {triangle} of roofTriangles(p.ring,holes,[[0,0,0]])) tri(details,triangle.map(([x,z]):Vec=>[x,eave+.04,z]),cover,up)
+      if (attic>.05) for (const f of sides) {
+        this.panel(this.skin.walls,f,0,f.length,eave,eave+attic,0,hex(f.look.wall))
+        this.pieces(f,0,f.length,(a,b,k,[x,,z])=>quad(details,this.point(f,a,eave,-.22,k),this.point(f,b,eave,-.22,k),this.point(f,b,eave+attic,-.22,k),this.point(f,a,eave+attic,-.22,k),shade(wall,.9),[-x,0,-z]))
+        this.shelf(f,0,f.length,eave+attic,-.24,.05,trim)
+      }
+      this.rooftop(p,eave,wall,rand)
+      return attic
+    }
+    const c=hex(p.roof.color ?? '#b06a4c'), cover=new THREE.Color(Math.min(1.5,c.r/.58),Math.min(1.5,c.g/.43),Math.min(1.5,c.b/.33))
+    const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
+    for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
+      tri(roofs,triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),cover,up,triangle.map(q=>tileUV(q,plane)))
+    for (const [ring,hole] of [[p.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
+      const walls=outline(ring,hole,[])
+      walls.forEach(({a,b,normal},i)=>{
+        const spot=(t:number):Point=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t], facing:Vec=[normal[0],0,normal[1]]
+        const cuts=roofBreaks(a,b,planes), tops=cuts.map(t=>eave+lift(planes,spot(t))), inner=cuts.map(spot)
+        for (let k=1;k<cuts.length;k++) if (Math.max(tops[k-1],tops[k])>eave+.02) {
+          const [[x0,z0],[x1,z1]]=[inner[k-1],inner[k]]
+          quad(this.skin.walls,[x0,eave,z0],[x1,eave,z1],[x1,tops[k],z1],[x0,tops[k-1],z0],wall,facing)
+        }
+        if (over<.05) return
+        const corner=(at:Point,other:typeof walls[number]):Point=>{
+          const k=1+normal[0]*other.normal[0]+normal[1]*other.normal[1]
+          const s=k<.45?normal:[(normal[0]+other.normal[0])/k,(normal[1]+other.normal[1])/k]
+          return [at[0]+s[0]*over,at[1]+s[1]*over]
+        }
+        const outer=inner.map(([x,z]):Point=>[x+normal[0]*over,z+normal[1]*over])
+        outer[0]=corner(a,walls[(i+walls.length-1)%walls.length])
+        outer[outer.length-1]=corner(b,walls[(i+1)%walls.length])
+        for (let k=1;k<cuts.length;k++) {
+          const plane=planeAt(planes,spot((cuts[k-1]+cuts[k])/2))
+          const at=(q:Point,drop=0):Vec=>[q[0],eave+planeHeight(plane,q)+.03-drop,q[1]]
+          const loop=[inner[k-1],inner[k],outer[k],outer[k-1]]
+          for (const t of [[0,1,2],[0,2,3]]) tri(roofs,t.map(j=>at(loop[j])),cover,up,t.map(j=>tileUV(loop[j],plane)))
+          quad(details,at(outer[k-1]),at(outer[k]),at(outer[k],.2),at(outer[k-1],.2),shade(trim,.62),facing)
+          quad(details,at(outer[k-1],.2),at(outer[k],.2),at(inner[k],.2),at(inner[k-1],.2),shade(trim,.9),down)
+        }
+      })
+    }
+    const [x,z]=p.ring.reduce(([a,b],q)=>[a+q[0]/p.ring.length,b+q[1]/p.ring.length],[0,0])
+    for (let i=0;i<2;i++) {
+      const q=p.ring[Math.floor(rand()*p.ring.length)], t=.35+rand()*.3, at:Point=[x+(q[0]-x)*t,z+(q[1]-z)*t]
+      if (!contains(at,p.ring) || holes.some(h=>contains(at,h))) continue
+      const y=eave+lift(planes,at)
+      box(details,[at[0],y-.4,at[1]],[.8,1.7,.55],rand()*3,hex('#c4b8a5'))
+      box(details,[at[0],y+1.3,at[1]],[1,.12,.75],0,shade(trim,.7))
+    }
+    return rise
+  }
+
+  /** Stair heads, water tanks and air conditioners of the terraces. */
+  rooftop(p:Palazzo,eave:number,wall:THREE.Color,rand:()=>number) {
+    const area=Math.abs(signedArea(p.ring)), [a,b]=p.ring, angle=Math.atan2(b[1]-a[1],b[0]-a[0])
+    const xs=p.ring.map(q=>q[0]), zs=p.ring.map(q=>q[1]), min=[Math.min(...xs),Math.min(...zs)], max=[Math.max(...xs),Math.max(...zs)]
+    const clear=(x:number,z:number,r:number)=>[[0,0],[r,r],[r,-r],[-r,r],[-r,-r]].every(([u,v])=>contains([x+u,z+v],p.ring) && !(p.holes ?? []).some(h=>contains([x+u,z+v],h)))
+    const place=(r:number,put:(x:number,z:number)=>void)=>{
+      for (let i=0;i<12;i++) {
+        const x=min[0]+rand()*(max[0]-min[0]), z=min[1]+rand()*(max[1]-min[1])
+        if (clear(x,z,r)) return put(x,z)
+      }
+    }
+    const {details}=this.skin
+    if (area>120) place(3,(x,z)=>{
+      box(details,[x,eave,z],[4.2,2.6,3.2],angle,shade(wall,.95))
+      box(details,[x,eave+2.6,z],[4.7,.18,3.7],angle,hex('#c9c4ba'))
+    })
+    for (let i=0;i<Math.min(5,area/110);i++) place(1.2,(x,z)=>box(details,[x,eave,z],rand()<.5?[1.1,1.3,1.1]:[1.5,.8,.7],angle,hex(rand()<.5?'#d9dbd8':'#7f8f9b')))
+  }
+}
+
+const materials=new Map<keyof Skin,THREE.Material>()
+function material(name:keyof Skin) {
+  if (materials.has(name)) return materials.get(name)!
+  const common={vertexColors:true,side:THREE.DoubleSide}
+  const made=name==='walls'?weather(new THREE.MeshLambertMaterial(common),'render')
+    :name==='roofs'?weather(new THREE.MeshLambertMaterial({...common,map:surface('roof')}),'tiles')
+    :name==='glass'?new THREE.MeshPhongMaterial({...common,specular:0x8fa6b5,shininess:70})
+    :name==='rails'?new THREE.MeshLambertMaterial({...common,map:lattice(),transparent:true,depthWrite:false})
+    :new THREE.MeshLambertMaterial(common)
+  materials.set(name,made)
+  return made
+}
+
+// One metre of railing per row: scrolled iron, plain bars, stone balusters, glass.
+function lattice() {
+  if (typeof document==='undefined') return null
+  const canvas=document.createElement('canvas')
+  canvas.width=256
+  canvas.height=512
+  const g=canvas.getContext('2d')!
+  g.strokeStyle=g.fillStyle='#fff'
+  g.lineWidth=6
+  for (let i=0;i<8;i++) {
+    const x=16+i*32
+    g.fillRect(x-3,0,6,122)
+    g.fillRect(x-3,130,6,120)
+    g.beginPath()
+    g.arc(x+16,62,11,0,7)
+    g.stroke()
+  }
+  for (const y of [0,118,130,246]) g.fillRect(0,y,256,7)
+  g.fillRect(0,30,256,4)
+  for (let i=0;i<4;i++) {
+    const x=32+i*64
+    for (const [y,w,h] of [[258,38,12],[270,18,14],[284,34,40],[324,20,30],[354,36,24]]) g.fillRect(x-w/2,y,w,h)
+  }
+  g.fillRect(0,256,256,9)
+  g.fillRect(0,372,256,10)
+  g.fillStyle='#ffffff85'
+  g.fillRect(0,386,256,126)
+  const map=new THREE.CanvasTexture(canvas)
+  map.wrapS=THREE.RepeatWrapping
+  map.colorSpace=THREE.SRGBColorSpace
+  map.anisotropy=8
+  return map
+}
+
+export function palazzi(blocks:Block[],ground:Ground,mobile=false) {
+  const list=blocks.flatMap(b=>b.palazzi), mason=new Mason(!mobile), obstacles:Obstacle[]=[]
+  for (const p of list) {
+    const rand=seed(p.name), others=list.filter(q=>q!==p && !q.from).map(q=>q.ring)
+    const level=p.ring.reduce((sum,q)=>sum+ground(...q),0)/p.ring.length
+    const eave=level+(p.from ?? 0)+p.ground+p.floors*p.floor
+    const sides=[...fronts(p,p.ring,false,p.from?[]:others),...(p.holes ?? []).flatMap(h=>fronts(p,h,true,[]))]
+    for (const f of sides) mason.front(f,p,level,eave,ground,rand)
+    const rise=mason.roof(p,sides,eave,rand)
+    obstacles.push({ring:p.ring,holes:p.holes,top:eave+Math.max(rise+.9,p.roof.kind==='flat'?2.8:0)})
+  }
+  const object=new THREE.Group()
+  for (const [name,batch] of Object.entries(mason.skin) as [keyof Skin,Batch][]) {
+    if (!batch.positions.length) continue
+    const geo=new THREE.BufferGeometry()
+    geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.positions,3))
+    geo.setAttribute('color',new THREE.Float32BufferAttribute(batch.colors,3))
+    if (batch.uv.length) geo.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2))
+    geo.computeVertexNormals()
+    const mesh=new THREE.Mesh(geo,material(name))
+    mesh.name=name
+    mesh.castShadow=name!=='rails' && name!=='glass'
+    mesh.receiveShadow=true
+    if (name==='rails') { mesh.renderOrder=2; mesh.userData.range=mobile?260:520 }
+    object.add(mesh)
+  }
+  return {object,obstacles}
+}

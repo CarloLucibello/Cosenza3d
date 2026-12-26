@@ -13,7 +13,7 @@ from pyproj import Transformer
 from shapely import wkb
 from shapely import STRtree
 from shapely.geometry import LineString, Point, box
-from shapely.ops import split
+from shapely.ops import split, unary_union
 from shapely import transform as transform_geom
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,10 +21,18 @@ PARQUET = ROOT / ".cache/edifici/ITF6.parquet"
 BUILDINGS_OUT = ROOT / "public/data/buildings.json"
 CONTEXT_OUT = ROOT / "public/data/context.json"
 OVERRIDES = ROOT / "scripts/building_overrides.json"
+GRID = (-990, -1740, 349, 499)  # west, north, columns and rows of terrain.bin
 CITY_ID = "IT078045"
-WINDOW = box(608050, 4349160, 609050, 4350160)
 TO_UTM = Transformer.from_crs(3035, 32633, always_xy=True).transform
 ORIGIN_E, ORIGIN_N = 608550, 4349660
+
+
+def utm(x0, z0, x1, z1):
+    return box(ORIGIN_E + x0, ORIGIN_N - z1, ORIGIN_E + x1, ORIGIN_N - z0)
+
+
+# The old town and the Corso Mazzini district, the parts of `center` in src/areas.ts.
+WINDOW = unary_union([utm(-500, -500, 500, 500), utm(-770, -1520, 0, -450)])
 
 
 def local_points(points, *, integer=False):
@@ -112,8 +120,8 @@ def subdivide(ident, poly, h, edit, terrain):
     parts = sorted(houses(poly, rng, target), key=lambda p: tuple(p.centroid.coords[0]))
     assert abs(poly.area - sum(p.area for p in parts)) < 0.01
     corners = np.array(poly.exterior.coords[:-1])
-    cols, rows = np.rint((corners - [ORIGIN_E, ORIGIN_N]) / [5, -5] + 150).astype(int).T
-    level = float(terrain[rows.clip(0, 300), cols.clip(0, 300)].mean()) / 10
+    cols, rows = np.rint((corners - [ORIGIN_E + GRID[0], ORIGIN_N - GRID[1]]) / [5, -5]).astype(int).T
+    level = float(terrain[rows.clip(0, GRID[3] - 1), cols.clip(0, GRID[2] - 1)].mean()) / 10
     for part in parts:
         item = {}
         height = h
@@ -124,6 +132,8 @@ def subdivide(ident, poly, h, edit, terrain):
             height = max(5.5, h * (0.94 if new else 0.8) + 3.1 * storeys + rng.uniform(-0.9, 0.9))
         if new:
             item["modern"] = True
+        if edit.get("flat"):
+            item["flat"] = True
         yield part, height, item
 
 
@@ -131,7 +141,7 @@ def main():
     if not PARQUET.is_file():
         raise SystemExit(f"Manca {PARQUET}; scaricare EUBUCCO v0.2 ITF6.parquet")
     overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
-    terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(301, 301)
+    terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(GRID[3], GRID[2])
     con = duckdb.connect()
     rows = con.execute(
         """SELECT id, height, floors, height_source, ST_AsWKB(geometry)

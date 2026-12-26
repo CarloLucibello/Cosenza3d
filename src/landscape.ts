@@ -1,86 +1,100 @@
 import * as THREE from 'three'
 import { type Ground, type WaterPoint, clamp, weir } from './geo.ts'
-import { contains, oldTownTile, type Area } from './areas.ts'
+import { contains, type Area } from './areas.ts'
 
-export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Texture, farMap: THREE.Texture, soil?:THREE.Texture, tile:Area=oldTownTile) {
-  function axis(close:boolean,c:number,span:number) {
+function groundMaterial(map:THREE.Texture,soil?:THREE.Texture) {
+  map.colorSpace=THREE.SRGBColorSpace
+  map.anisotropy=4
+  const material=new THREE.MeshLambertMaterial({map})
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
+    shader.uniforms.soil={value:soil}
+    shader.fragmentShader = `varying vec2 vGround;
+      uniform sampler2D soil;
+      float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+      float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+      ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      {
+        float dist=length(vViewPosition);
+        float luma=dot(diffuseColor.rgb,vec3(.3,.55,.15));
+        float woody=1.-smoothstep(.07,.16,luma);
+        float near=1.-smoothstep(80.,490.,dist);
+        float grass=smoothstep(.15,.43,1.-diffuseColor.b/max(.02,diffuseColor.g));
+        float paving=(1.-grass)*smoothstep(.26,.41,luma);
+        float grain=dot(texture2D(soil,vGround/6.).rgb,vec3(1.,1.95,1.3))-1.;
+        grain+=.45*(texture2D(soil,mat2(.032,.024,-.024,.032)*vGround).g*4.2-1.);
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.91,1.02),grass);
+        vec2 block=vGround*vec2(1.82,2.7);
+        block.x+=.5*mod(floor(block.y),2.);
+        vec2 seam=abs(fract(block)-.5);
+        float joint=smoothstep(.441,.493,max(seam.x,seam.y));
+        diffuseColor.rgb*=1.+paving*(1.-smoothstep(20.,95.,dist))*((h21(floor(block))-.5)*.15-joint*.22);
+        float blot=n2(vGround*.075+4.2)-.5;
+        float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
+        float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
+        diffuseColor.rgb*=1.+grain*near*(.19+.57*grass)+blot*.26*near+crowns*(woody+.33*grass)*(.45+far)*(.4+.6*near+far);
+        float green=clamp((diffuseColor.g-diffuseColor.b)*4.,0.,1.)*(1.-woody);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.1,.72),smoothstep(.05,.3,n2(vGround*.06+11.)-.35)*green*near*.8);
+        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.92,.8),smoothstep(.55,.8,n2(vGround*.11+5.))*green*near*.6);
+      }`)
+  }
+  return material
+}
+
+export type Sheet={ map:THREE.Texture, area:Area }
+
+export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture) {
+  const [west,north]=[Math.min(...detail.map(({area:a})=>a.x-a.width/2)),Math.min(...detail.map(({area:a})=>a.z-a.depth/2))]
+  const [east,south]=[Math.max(...detail.map(({area:a})=>a.x+a.width/2)),Math.max(...detail.map(({area:a})=>a.z+a.depth/2))]
+  // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
+  function wide(low:number,high:number) {
+    const middle=(low+high)/2, from=Math.floor(Math.min(low-120,middle-1500)/60)*60, to=Math.ceil(Math.max(high+120,middle+1500)/60)*60
     const values:number[]=[]
-    if (close) {
-      for (let x=c-span/2;x<=c+span/2;x+=5) values.push(x)
-    } else {
-      const reach=Math.ceil(Math.max(1500,span/2+120)/60)*60
-      for (let x=-6000;x<=6000;x+=x<c-reach || x>=c+reach?60:30) values.push(x)
-    }
+    for (let x=-6000;x<=6000;x+=x<from || x>=to?60:30) values.push(x)
     return values
   }
+  const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
-    const map=close?nearMap:farMap
-    const xs=axis(close,tile.x,tile.width), zs=axis(close,tile.z,tile.depth)
-    const n=xs.length, count=n*zs.length, points=new Float32Array(count*3), uv=new Float32Array(count*2)
-    const grid=new THREE.BufferGeometry()
+    const axis=close?narrow:wide, xs=axis(west,east), zs=axis(north,south)
+    const sheets:Sheet[]=close?detail:[{map:farMap,area:{x:0,z:0,width:12000,depth:12000}}]
+    const n=xs.length, count=n*zs.length, points=new Float32Array(count*3)
+    const uv=sheets.map(()=>new Float32Array(count*2))
+    const surface=new THREE.BufferGeometry()
     const sectors=new Map<number,number[]>()
     for (let row=0;row<zs.length;row++) for (let col=0;col<n;col++) {
       const i=row*n+col, x=xs[col], z=zs[row]
       points[3*i]=x
       points[3*i+1]=ground(x,z)
       points[3*i+2]=z
-      uv[2*i]=.5+(close?(x-tile.x)/tile.width:x/12000)
-      uv[2*i+1]=.5-(close?(z-tile.z)/tile.depth:z/12000)
+      sheets.forEach(({area},k)=>{
+        uv[k][2*i]=.5+(x-area.x)/area.width
+        uv[k][2*i+1]=.5-(z-area.z)/area.depth
+      })
       if (row===zs.length-1 || col===n-1) continue
-      if (!close && contains(tile,x+15,z+15)) continue
-      const key=Math.floor(row/50)*n+Math.floor(col/50)
+      const mx=(x+xs[col+1])/2, mz=(z+zs[row+1])/2
+      // Where sheets overlap the last one wins.
+      const sheet=detail.reduce((best,{area},k)=>contains(area,mx,mz)?k:best,-1)
+      if ((sheet>=0)!==close) continue
+      const key=(Math.floor(row/50)*n+Math.floor(col/50))*8+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
       sectors.get(key)!.push(i,i+n,i+1,i+1,i+n,i+n+1)
     }
     // Shared normals avoid a change of light along sector boundaries.
-    grid.setAttribute('position',new THREE.BufferAttribute(points,3))
-    grid.setAttribute('uv',new THREE.BufferAttribute(uv,2))
-    grid.setIndex([...sectors.values()].flat())
-    grid.computeVertexNormals()
-    map.colorSpace=THREE.SRGBColorSpace
-    map.anisotropy=4
-    const material=new THREE.MeshLambertMaterial({map})
-    material.onBeforeCompile = shader => {
-      shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
-      shader.uniforms.soil={value:soil}
-      shader.fragmentShader = `varying vec2 vGround;
-        uniform sampler2D soil;
-        float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
-        float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
-          return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
-        ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-        {
-          float dist=length(vViewPosition);
-          float luma=dot(diffuseColor.rgb,vec3(.3,.55,.15));
-          float woody=1.-smoothstep(.07,.16,luma);
-          float near=1.-smoothstep(80.,490.,dist);
-          float grass=smoothstep(.15,.43,1.-diffuseColor.b/max(.02,diffuseColor.g));
-          float paving=(1.-grass)*smoothstep(.26,.41,luma);
-          float grain=dot(texture2D(soil,vGround/6.).rgb,vec3(1.,1.95,1.3))-1.;
-          grain+=.45*(texture2D(soil,mat2(.032,.024,-.024,.032)*vGround).g*4.2-1.);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.91,1.02),grass);
-          vec2 block=vGround*vec2(1.82,2.7);
-          block.x+=.5*mod(floor(block.y),2.);
-          vec2 seam=abs(fract(block)-.5);
-          float joint=smoothstep(.441,.493,max(seam.x,seam.y));
-          diffuseColor.rgb*=1.+paving*(1.-smoothstep(20.,95.,dist))*((h21(floor(block))-.5)*.15-joint*.22);
-          float blot=n2(vGround*.075+4.2)-.5;
-          float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
-          float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
-          diffuseColor.rgb*=1.+grain*near*(.19+.57*grass)+blot*.26*near+crowns*(woody+.33*grass)*(.45+far)*(.4+.6*near+far);
-          float green=clamp((diffuseColor.g-diffuseColor.b)*4.,0.,1.)*(1.-woody);
-          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.1,.72),smoothstep(.05,.3,n2(vGround*.06+11.)-.35)*green*near*.8);
-          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.92,.8),smoothstep(.55,.8,n2(vGround*.11+5.))*green*near*.6);
-        }`)
-    }
-    for (const indices of sectors.values()) {
+    surface.setAttribute('position',new THREE.BufferAttribute(points,3))
+    surface.setIndex([...sectors.values()].flat())
+    surface.computeVertexNormals()
+    const coords=uv.map(a=>new THREE.BufferAttribute(a,2))
+    const materials=sheets.map(({map})=>groundMaterial(map,soil))
+    for (const [key,indices] of sectors) {
       const geo=new THREE.BufferGeometry()
-      for (const [name,attr] of Object.entries(grid.attributes)) geo.setAttribute(name,attr)
+      for (const [name,attr] of Object.entries(surface.attributes)) geo.setAttribute(name,attr)
+      geo.setAttribute('uv',coords[key%8])
       geo.setIndex(indices)
       const bounds=new THREE.Box3(), vertex=new THREE.Vector3()
       for (const i of indices) bounds.expandByPoint(vertex.fromArray(points,3*i))
       geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere())
-      const mesh=new THREE.Mesh(geo,material)
+      const mesh=new THREE.Mesh(geo,materials[key%8])
       mesh.receiveShadow=mesh.castShadow=close
       scene.add(mesh)
     }

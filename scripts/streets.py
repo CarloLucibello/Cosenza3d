@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 from pyproj import Transformer
 from shapely.geometry import LineString, Point, box
+from shapely.ops import unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/osm"
@@ -22,6 +23,13 @@ out geom;"""
 RAIL = '[out:json][timeout:60];way["railway"](39.28,16.245,39.30,16.27);out geom;'
 project = Transformer.from_crs(4326, 32633, always_xy=True)
 rng = np.random.default_rng(87036)
+# West, north, east, south of the two detailed ground textures: `oldTownTile` and `corsoTile` in src/areas.ts.
+OLD, NEW, VALLEY = (-750, -750, 750, 750), (-990, -1740, 240, -450), (-6000, -6000, 6000, 6000)
+GRID = (-990, -1740, 349, 499)  # west, north, columns and rows of terrain.bin, 5 m apart
+CORSO = {47043785, 120667285, 169611572, 169611573, 169611574}
+# Tree-lined avenues traced by eye on the 2025 aerial view: path, spacing in metres.
+AVENUES = [([(-617, -1368), (-607, -1240), (-594, -1130), (-581, -1015)], 6.6),
+           ([(-601, -1240), (-590, -1130), (-578, -1050)], 8.5)]
 SS = 2  # supersampling of the vector layer (roads, footprints, squares)
 
 
@@ -46,8 +54,15 @@ def local(p):
     return round(x - 608550, 1), round(4349660 - y, 1)
 
 
-def clipped(points, radius, tolerance=0.25):
-    geom = LineString(points).intersection(box(-radius, -radius, radius, radius))
+def square(radius):
+    return box(-radius, -radius, radius, radius)
+
+
+NEAR = unary_union([square(860), box(NEW[0] - 110, NEW[1] - 110, NEW[2] + 110, NEW[3])])
+
+
+def clipped(points, area, tolerance=0.25):
+    geom = LineString(points).intersection(area)
     for part in getattr(geom, "geoms", [geom]):
         if not part.is_empty and part.length >= 0.1:
             yield [(round(x, 1), round(z, 1)) for x, z in part.simplify(tolerance).coords]
@@ -87,14 +102,14 @@ def extract(ways):
         p = [local(n) for n in way["geometry"]]
         name = t.get("name", "")
         if t.get("waterway") == "river" and name in ("Busento", "Crati"):
-            for path in clipped(p, 2150, 0.1):
+            for path in clipped(p, square(2150), 0.1):
                 rivers.append(dict(name=name, p=path, w=15 if name == "Busento" else 19))
         kind = t.get("highway") or t.get("railway")
         if p[0] == p[-1] and len(p) > 3:
             category = next((t[k] for k in ("place", "leisure", "landuse", "natural")
                              if t.get(k) in LAND), None)
             if t.get("area") == "yes" and kind in ("pedestrian", "footway"):
-                category = "square"
+                category = "corso" if way["id"] in CORSO else "square"
             if category:
                 areas.append((category, p))
                 continue
@@ -113,7 +128,7 @@ def extract(ways):
                 width = max(1.0, min(18, float(t["width"].strip(" m"))))
             except ValueError:
                 pass
-        for path in clipped(p, 2250):
+        for path in clipped(p, square(2250)):
             roads.append(dict(p=path, w=width, kind=kind, id=way["id"],
                               bridge=t.get("bridge", "no") != "no", name=name))
     assert {r["name"] for r in rivers} == {"Busento", "Crati"}
@@ -126,16 +141,17 @@ def smooth(x, a, b):
     return t * t * (3 - 2 * t)
 
 
-def noise(n, cells):
-    """Smooth unit-variance noise with the given number of cells per side."""
-    layer = Image.fromarray(rng.standard_normal((cells, cells)).astype(np.float32), "F")
-    out = np.asarray(layer.resize((n, n), Image.Resampling.BICUBIC), np.float32)
+def noise(size, cells):
+    """Smooth unit-variance noise with the given number of cells across and down."""
+    layer = Image.fromarray(rng.standard_normal(cells[::-1]).astype(np.float32), "F")
+    out = np.asarray(layer.resize(size, Image.Resampling.BICUBIC), np.float32)
     return (out - out.mean()) / (out.std() + 1e-6)
 
 
-def fbm(n, radius, scales):
+def fbm(size, bounds, scales):
     """Sum of noise octaves; scales are (feature size in m, weight)."""
-    total = sum(noise(n, max(2, round(2 * radius / m))) * w for m, w in scales)
+    x0, z0, x1, z1 = bounds
+    total = sum(noise(size, (max(2, round((x1 - x0) / m)), max(2, round((z1 - z0) / m)))) * w for m, w in scales)
     return total / np.sqrt(sum(w * w for _, w in scales))
 
 
@@ -143,16 +159,22 @@ def mix(a, b, t):
     return a + (b - a) * t[..., None]
 
 
-def draw_ground(radius, n, roads, areas, rivers, footprints):
-    close = radius == 750
-    scale = n / (2 * radius)
-    big = n * SS
+def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=None):
+    """Paint one ground texture at `scale` pixels per metre. `under` is a finished neighbour to fade into."""
+    close = bounds != VALLEY
+    x0, z0, x1, z1 = bounds
+    n = (round((x1 - x0) * scale), round((z1 - z0) * scale))
+    shape = n[::-1]
+    big = (n[0] * SS, n[1] * SS)
 
     def xy(path, k=1):
-        return [(round((x + radius) * scale * k), round((z + radius) * scale * k)) for x, z in path]
+        return [(round((x - x0) * scale * k), round((z - z0) * scale * k)) for x, z in path]
+
+    def inside(p, margin):
+        return x0 - margin < p[0] < x1 + margin and z0 - margin < p[1] < z1 + margin
 
     def paint(size, k=1):
-        im = Image.new("L", (size, size), 0)
+        im = Image.new("L", size, 0)
         return im, ImageDraw.Draw(im)
 
     def stroke(draw, path, color, width, k=1):
@@ -163,11 +185,13 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
 
     # Terrain slope and aspect from the same DEM the game uses.
     if close:
-        dem = np.fromfile(DATA / "terrain.bin", "<i2").reshape(301, 301) / 10
+        dem = np.fromfile(DATA / "terrain.bin", "<i2").reshape(GRID[3], GRID[2]) / 10
+        col, row = (x0 - GRID[0]) // 5, (z0 - GRID[1]) // 5
+        dem = dem[row:row + (z1 - z0) // 5 + 1, col:col + (x1 - x0) // 5 + 1]
     else:
         dem = np.fromfile(DATA / "valley.bin", "<i2").reshape(401, 401) / 10
     height = np.asarray(Image.fromarray(dem.astype(np.float32), "F").resize(
-        (n, n), Image.Resampling.BICUBIC), np.float32)
+        n, Image.Resampling.BICUBIC), np.float32)
     gz, gx = np.gradient(height, 1 / scale)
     steep = np.degrees(np.arctan(np.hypot(gx, gz)))
     south = np.clip(-gz / (np.hypot(gx, gz) + 1e-3), -1, 1) * smooth(steep, 2, 8)
@@ -180,11 +204,11 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
         classes[category][1].polygon(xy(p), fill=255)
     cover = lambda *names: np.maximum.reduce(
         [np.asarray(classes[c][0], np.float32) / 255 for c in names if c in classes]
-        + [np.zeros((n, n), np.float32)])
+        + [np.zeros(shape, np.float32)])
 
     houses, hdraw = paint(n)
     for ring in footprints:
-        if max(map(abs, ring[0])) < radius + 150:
+        if inside(ring[0], 150):
             hdraw.polygon(xy(ring), fill=255)
     density = blur(houses, 13 if close else 40)
     near_houses = blur(houses, 4 if close else 12)
@@ -203,15 +227,15 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
     for r in roads:
         stroke(rdraw, r["p"], 255, r["w"] + 3.2)
     for category, p in areas:
-        if category == "square":
+        if category in ("square", "corso"):
             pdraw.polygon(xy(p), fill=255)
     squares = np.asarray(paved, np.float32) / 255
 
     # Vegetation fields.
-    n_big = fbm(n, radius, [(260, 1), (90, .7)] if close else [(2400, 1), (800, .8)])
-    n_mid = fbm(n, radius, [(45, 1), (14, .6)] if close else [(500, 1), (170, .7)])
-    n_fine = fbm(n, radius, [(6, 1), (2.2, .7)] if close else [(60, 1), (24, .8)])
-    n_tiny = fbm(n, radius, [(1.3, 1), (.55, .7)] if close else [(24, 1), (12, .8)])
+    n_big = fbm(n, bounds, [(260, 1), (90, .7)] if close else [(2400, 1), (800, .8)])
+    n_mid = fbm(n, bounds, [(45, 1), (14, .6)] if close else [(500, 1), (170, .7)])
+    n_fine = fbm(n, bounds, [(6, 1), (2.2, .7)] if close else [(60, 1), (24, .8)])
+    n_tiny = fbm(n, bounds, [(1.3, 1), (.55, .7)] if close else [(24, 1), (12, .8)])
     urban = np.clip(smooth(density, .1, .5) + smooth(near_houses, .08, .45) * .4
                     + cover(*URBAN) + squares, 0, 1)
     slope = steep + 3.2 * n_mid
@@ -236,7 +260,7 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
     col = mix(col, P["dry"], dry)
     col = mix(col, P["straw"], dry * smooth(n_fine, .3, 1.2) * .7)
     flat = smooth(-slope, -6, -2.5) * (1 - wood) * (1 - urban) * (1 - wet * .7)
-    plots = fbm(n, radius, [(130, 1)] if close else [(900, 1)])
+    plots = fbm(n, bounds, [(130, 1)] if close else [(900, 1)])
     plot = (np.floor(plots * 1.7).astype(int) % 3)[..., None]
     field = np.where(plot == 0, P["grass_lush"], np.where(plot == 1, P["straw"], P["soil"]))
     col = col + (field - col) * (flat * .5 * (1 - garden))[..., None]
@@ -274,24 +298,27 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
     col = mix(col, mix(P["gravel_dark"], P["bed"], smooth(inner, .62, .95)), water)
 
     # Vector layer (houses, squares, roads) drawn at twice the resolution and averaged down.
-    over = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    over = Image.new("RGBA", big, (0, 0, 0, 0))
     od = ImageDraw.Draw(over)
 
     def ostroke(path, color, width):
         od.line(xy(path, SS), fill=color, width=max(1, round(width * scale * SS)), joint="curve")
 
     for category, p in areas:
-        if category == "square":
-            od.polygon(xy(p, SS), fill=(205, 191, 166, 255))
+        if category in ("square", "corso"):
+            od.polygon(xy(p, SS), fill=(205, 191, 166, 255) if category == "square" else (120, 113, 107, 255))
     for ring in footprints:
-        if max(map(abs, ring[0])) < radius + 150:
+        if inside(ring[0], 150):
             od.polygon(xy(ring, SS), fill=(172, 163, 146, 255))
             ostroke(ring + [ring[0]], (181, 172, 153, 255), 1.6)
     for r in roads:
-        if not r["bridge"]:
+        if not r["bridge"] and r["id"] not in CORSO:
             ostroke(r["p"], (204, 193, 170, 255), r["w"] + (2.6 if r["w"] >= 4 else 0.7))
+    for r in roads:
+        if r["id"] in CORSO:
+            ostroke(r["p"], (120, 113, 107, 255), 13)
     for r in sorted(roads, key=lambda r: r["w"]):
-        if r["bridge"]:
+        if r["bridge"] or r["id"] in CORSO:
             continue
         p, w, kind = r["p"], r["w"], r["kind"]
         paved = kind not in ("path", "pedestrian", "footway", "steps", "track", "cycleway")
@@ -310,19 +337,26 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
                 line = LineString(p)
                 for d in np.arange(0, line.length, 1.2):
                     ostroke([line.interpolate(m).coords[0] for m in (d, d + .38)], (156, 139, 112, 255), w)
-    over = over.convert("RGBa").resize((n, n), Image.Resampling.LANCZOS).convert("RGBA")
+    over = over.convert("RGBa").resize(n, Image.Resampling.LANCZOS).convert("RGBA")
     layer = np.asarray(over, np.float32)
     alpha = layer[..., 3:4] / 255
     col = col * (1 - alpha) + layer[..., :3] * alpha
 
     # Fine mottle baked once, so the ground needs one texture sample per fragment.
-    grain = fbm(n, radius, [(18, 1), (5, .8), (1.8, .6)] if close else [(120, 1), (40, .8), (14, .6)])
+    grain = fbm(n, bounds, [(18, 1), (5, .8), (1.8, .6)] if close else [(120, 1), (40, .8), (14, .6)])
     col *= 1 + (grain[..., None] * np.array([.06, .055, .05], np.float32)) * (1 - alpha * .7)
+    if under:
+        image, (u0, v0, u1, v1) = under
+        far = np.asarray(image.transform(n, Image.Transform.AFFINE, (1, 0, (x0 - u0) * scale, 0, 1, (z0 - v0) * scale),
+                                         Image.Resampling.BILINEAR), np.float32)
+        across, down = np.meshgrid(np.arange(n[0]) / scale + x0, np.arange(n[1]) / scale + z0)
+        border = np.where((across > u0) & (across < u1) & (down > v0), np.minimum(x1 - across, z1 - down), 99)
+        col = mix(far, col, smooth(border, 2, 32))
     out = Image.fromarray(col.clip(0, 255).astype(np.uint8))
-    out.save(DATA / ("city.webp" if close else "valley.webp"), quality=80 if close else 74, method=5)
-    out.resize((1024, 1024), Image.Resampling.BILINEAR).save(ROOT / (".cache/near-preview.png" if close else ".cache/far-preview.png"))
+    out.save(DATA / f"{name}.webp", quality=80 if close else 74, method=5)
+    out.resize((1024, 1024 * n[1] // n[0]), Image.Resampling.BILINEAR).save(ROOT / f".cache/{name}-preview.png")
     if not close:
-        return []
+        return out, []
 
     monuments, mdraw = paint(n)
     for x, z, r in [(141, 74, 37), (-75, 345, 50)]:
@@ -333,33 +367,33 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
     fields = dict(wood=wood, grove=grove, garden=garden, urban=urban, bank=bank, shore=shore,
                   dry=dry, bare=bare, density=density, blocked=blocked, slope=slope,
                   park=cover("park"), cemetery=cover("cemetery"), elevation=height)
-    return plant(radius, n, fields, rivers, roads)
+    return out, plant(bounds, n, fields, rivers, roads)
 
 
-def sample(field, radius, n, xs, zs):
-    scale = n / (2 * radius)
-    ix = np.clip(((xs + radius) * scale).astype(int), 0, n - 1)
-    iz = np.clip(((zs + radius) * scale).astype(int), 0, n - 1)
+def sample(field, bounds, n, xs, zs):
+    x0, z0, x1, z1 = bounds
+    ix = np.clip(((xs - x0) * n[0] / (x1 - x0)).astype(int), 0, n[0] - 1)
+    iz = np.clip(((zs - z0) * n[1] / (z1 - z0)).astype(int), 0, n[1] - 1)
     return field[iz, ix]
 
 
 KINDS = dict(broadleaf=0, pine=1, cypress=2, olive=3, poplar=4, willow=5, shrub=6)
 
 
-def plant(radius, n, f, rivers, roads):
+def plant(bounds, n, f, rivers, roads):
     """Trees as [x, z, height_dm + 1000 * kind]; positions follow the same fields as the ground."""
     out = []
+    x0, z0, x1, z1 = bounds
 
     def candidates(step, jitter):
-        axis = np.arange(-radius + 5, radius - 5, step)
-        gx, gz = np.meshgrid(axis, axis)
+        gx, gz = np.meshgrid(np.arange(x0 + 5, x1 - 5, step), np.arange(z0 + 5, z1 - 5, step))
         xs = gx.ravel() + rng.uniform(-jitter, jitter, gx.size)
         zs = gz.ravel() + rng.uniform(-jitter, jitter, gx.size)
-        keep = (np.abs(xs) < radius - 5) & (np.abs(zs) < radius - 5)
+        keep = (xs > x0 + 5) & (xs < x1 - 5) & (zs > z0 + 5) & (zs < z1 - 5)
         return xs[keep], zs[keep]
 
     def add(xs, zs, kind, lo, hi, accept):
-        pick = accept & ~sample(f["blocked"], radius, n, xs, zs) & (rng.random(xs.shape) < smooth(np.hypot(xs + 77, zs - 346), 62, 120))
+        pick = accept & ~sample(f["blocked"], bounds, n, xs, zs) & (rng.random(xs.shape) < smooth(np.hypot(xs + 77, zs - 346), 62, 120))
         lo, hi = np.broadcast_to(lo, xs.shape), np.broadcast_to(hi, xs.shape)
         for x, z, k, h in zip(xs[pick], zs[pick], kind[pick], rng.integers(lo[pick], hi[pick])):
             out.append((round(float(x), 1), round(float(z), 1), int(h) + 1000 * int(k)))
@@ -372,11 +406,11 @@ def plant(radius, n, f, rivers, roads):
 
     # Woods and scrub: crowns overlap into a canopy, a few pines and cypresses stand out.
     xs, zs = candidates(6.2, 2.9)
-    w = sample(f["wood"], radius, n, xs, zs)
+    w = sample(f["wood"], bounds, n, xs, zs)
     kind = choose(dict(broadleaf=84, pine=5, cypress=3, olive=3, shrub=5), xs.size)
     accept = (rng.random(xs.size) < smooth(w, .22, .7) ** 1.1 * .92)
     kind = np.where(w < .45, np.where(rng.random(xs.size) < .55, KINDS["shrub"], kind), kind)
-    high = sample(f["elevation"], radius, n, xs, zs) > 300
+    high = sample(f["elevation"], bounds, n, xs, zs) > 300
     kind = np.where(high & (kind == KINDS["broadleaf"]) & (rng.random(xs.size) < .1), KINDS["pine"], kind)
     lo = np.where(kind == KINDS["shrub"], 12, np.where(kind == KINDS["pine"], 90, 85))
     hi = np.where(kind == KINDS["shrub"], 30, np.where(kind == KINDS["pine"], 150, 150))
@@ -384,26 +418,26 @@ def plant(radius, n, f, rivers, roads):
 
     # Olive groves on gentle terraced slopes.
     xs, zs = candidates(7.4, 1.6)
-    g = sample(f["grove"], radius, n, xs, zs)
+    g = sample(f["grove"], bounds, n, xs, zs)
     accept = rng.random(xs.size) < smooth(g, .3, .7) * .85
     add(xs, zs, np.full(xs.size, KINDS["olive"]), 38, 70, accept)
 
     # Gardens, parks and the edge of the houses: mixed, sparse, never on the streets.
     xs, zs = candidates(8.3, 3.6)
-    ga = sample(f["garden"], radius, n, xs, zs)
-    pk = np.maximum(sample(f["park"], radius, n, xs, zs), sample(f["cemetery"], radius, n, xs, zs))
-    d = sample(f["density"], radius, n, xs, zs)
+    ga = sample(f["garden"], bounds, n, xs, zs)
+    pk = np.maximum(sample(f["park"], bounds, n, xs, zs), sample(f["cemetery"], bounds, n, xs, zs))
+    d = sample(f["density"], bounds, n, xs, zs)
     kind = choose(dict(broadleaf=44, pine=12, cypress=17, olive=14, shrub=13), xs.size)
     accept = rng.random(xs.size) < np.clip(ga * .55 + pk * .5 + smooth(d, .01, .1) * (1 - smooth(d, .2, .5)) * .25, 0, .8)
     add(xs, zs, kind, np.where(kind == KINDS["shrub"], 14, 55), np.where(kind == KINDS["shrub"], 28, 125), accept)
 
     # Open pasture and scrubby ground: lone trees, thorny shrubs.
     xs, zs = candidates(10, 4.5)
-    a = sample(f["wood"], radius, n, xs, zs)
-    o = (1 - smooth(a, .0, .3)) * (1 - sample(f["urban"], radius, n, xs, zs))
+    a = sample(f["wood"], bounds, n, xs, zs)
+    o = (1 - smooth(a, .0, .3)) * (1 - sample(f["urban"], bounds, n, xs, zs))
     kind = choose(dict(broadleaf=45, pine=10, cypress=6, olive=10, shrub=29), xs.size)
     add(xs, zs, kind, np.where(kind == KINDS["shrub"], 14, 55), np.where(kind == KINDS["shrub"], 28, 115),
-        rng.random(xs.size) < o * .16 * (1 - sample(f["density"], radius, n, xs, zs) * 3).clip(0, 1))
+        rng.random(xs.size) < o * .16 * (1 - sample(f["density"], bounds, n, xs, zs) * 3).clip(0, 1))
 
     # Riparian strip: willows and poplars on the flood banks, shrubs at the waterline.
     for r in rivers:
@@ -420,7 +454,7 @@ def plant(radius, n, f, rivers, roads):
                 for _ in range(4):
                     off = half + 2.3 + abs(rng.normal(0, 6.5)) ** 1.1
                     x, z = q.x - tz / norm * off * side, q.y + tx / norm * off * side
-                    if max(abs(x), abs(z)) < radius - 5 and not sample(f["blocked"], radius, n, np.array([x]), np.array([z]))[0]:
+                    if x0 + 5 < x < x1 - 5 and z0 + 5 < z < z1 - 5 and not sample(f["blocked"], bounds, n, np.array([x]), np.array([z]))[0]:
                         break
                 else:
                     continue
@@ -434,7 +468,7 @@ def plant(radius, n, f, rivers, roads):
     # The edge of the map keeps the valley sparse so the far hills stay readable.
     keep = []
     for t in out:
-        if max(abs(t[0]), abs(t[1])) > 550 and rng.random() < .3:
+        if min(t[0] - x0, x1 - t[0], t[1] - z0, z1 - t[1]) < 200 and rng.random() < .3:
             continue
         keep.append(t)
     print({name: sum(1 for t in keep if t[2] // 1000 == k) for name, k in KINDS.items()})
@@ -448,12 +482,20 @@ def main():
     assert max(map(abs, footprints[0][0])) < 1000
     data = {"rivers": rivers, "roads": [], "bridges": []}
     for r in roads:
-        for path in clipped(r["p"], 860):
+        for path in clipped(r["p"], NEAR):
             data["roads"].append([path, r["w"]])
             if r["bridge"]:
                 data["bridges"].append(dict(r, p=path))
-    data["trees"] = draw_ground(750, 4096, roads, areas, rivers, footprints)
-    draw_ground(6000, 2048, roads, areas, rivers, footprints)
+    scene = roads, areas, rivers, footprints
+    city, data["trees"] = draw_ground("city", OLD, 4096 / 1500, *scene)
+    draw_ground("valley", VALLEY, 2048 / 12000, *scene)
+    _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD))
+    data["trees"] += [t for t in trees if not (abs(t[0]) < 750 and t[1] > -750)]
+    for path, step in AVENUES:
+        line = LineString(path)
+        for d in np.arange(0, line.length, step):
+            p = line.interpolate(d + rng.uniform(-.8, .8))
+            data["trees"].append((round(p.x, 1), round(p.y, 1), int(rng.integers(75, 105))))
     (DATA / "network.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
     print({k: len(v) for k, v in data.items()})
 

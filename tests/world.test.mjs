@@ -2,8 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { Scene, Texture } from 'three'
+import { center, centerTile, corsoTile, inset, oldTownTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
-import { Flight, neutral, duration, spatialIndex, tourPose } from '../src/flight.ts'
+import { Flight, insideArea, neutral, duration, spatialIndex, tourPose } from '../src/flight.ts'
 import { addBuildings, buildingTop } from '../src/buildings.ts'
 import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
@@ -11,7 +12,7 @@ import { terrain } from '../src/landscape.ts'
 import { crossings } from '../src/bridges.ts'
 import { riverbanks } from '../src/banks.ts'
 import { streetDetails } from '../src/streets.ts'
-import { visits } from '../src/map.ts'
+import { corsoVisits, visits } from '../src/map.ts'
 
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
 const dem=name=>{
@@ -67,13 +68,22 @@ test('Auto e lampioni poggiano sul terreno fuori dagli ostacoli e dai fiumi',()=
 })
 
 test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del centro',()=>{
-  for (let x=-750;x<=750;x+=2.5) for(const side of [-750,750]) {
-    assert.ok(Math.abs(ground(x,side)-valley(x,side))<.001)
-    assert.ok(Math.abs(ground(side,x)-valley(side,x))<.001)
+  let edge=0
+  const meets=(x,z)=>{
+    if (Math.abs(inset(centerTile,x,z))>1e-9) return
+    edge++
+    assert.ok(Math.abs(ground(x,z)-valley(x,z))<.001,x+', '+z)
   }
+  for (const {x,z,width,depth} of centerTile.parts) {
+    for (let s=-.5;s<=.5;s+=1/500) for (const side of [-.5,.5]) {
+      meets(x+s*width,z+side*depth)
+      meets(x+side*width,z+s*depth)
+    }
+  }
+  assert.ok(edge>2000)
   const tiles=new Scene()
-  terrain(tiles,ground,new Texture(),new Texture())
-  assert.equal(tiles.children.filter(tile=>tile.receiveShadow).length,36)
+  terrain(tiles,ground,[{map:new Texture(),area:oldTownTile},{map:new Texture(),area:corsoTile}],new Texture())
+  assert.ok(tiles.children.filter(tile=>tile.receiveShadow).length>=60)
   assert.equal(projectedArea(tiles.children),12000**2)
 })
 
@@ -102,12 +112,12 @@ test('I tetti coprono la sagoma lasciando aperti anche i cortili',t=>{
   const city=new Scene()
   addBuildings(city,extra.buildings,ground)
   const expected=extra.buildings.reduce((sum,b)=>sum+area(b.ring)-(b.holes??[]).reduce((s,h)=>s+area(h),0),0)
-  const roofs=city.children.filter(mesh=>mesh.name==='Tetti')
+  const roofs=city.children.filter(mesh=>['Tetti','Terrazze'].includes(mesh.name))
   const error=Math.abs(projectedArea(roofs)-expected)
   assert.ok(error<expected*.00001,'Scarto di '+error+' m²')
   const budget=city.children.reduce((sum,m)=>sum+m.geometry.getAttribute('position').count/3,0)
   t.diagnostic(Math.round(budget)+' triangoli')
-  assert.ok(budget<320000)
+  assert.ok(budget<640000)
 })
 
 test('I moduli sostituiscono le sagome originali anche nelle collisioni',()=>{
@@ -118,7 +128,7 @@ test('I moduli sostituiscono le sagome originali anche nelle collisioni',()=>{
   assert.ok(ids.every(id=>buildings.some(b=>b.id===id || b.id.startsWith(id+':'))))
   assert.deepEqual(extra.buildings,buildings.filter(b=>!covered(b)))
   for (const name of ['san-domenico','rendano','san-francesco-paola']) assert.ok(scene.getObjectByName(name))
-  for (const {name,pose} of visits) {
+  for (const {name,pose} of [...visits,...corsoVisits]) {
     flight.reset(pose)
     assert.deepEqual(flight.pose,pose,name)
   }
@@ -149,6 +159,18 @@ test('Tutto il volo guidato lascia spazio sopra terreno, ponti e tetti', t=>{
   assert.deepEqual(flight.pose,tourPose(duration))
 })
 
+test('Il volo lungo il Corso passa fra i palazzi senza toccarli',t=>{
+  let clearance=Infinity,when=0
+  for (let i=0;i<=duration*50;i++) {
+    const {x,y,z}=tourPose(i/50,'corso')
+    assert.deepEqual(insideArea(center,x,z),[x,z])
+    const margin=Math.min(y-floor(x,z)-8,y-flight.obstacle(x,z))
+    if (margin<clearance) { clearance=margin; when=i/50 }
+  }
+  t.diagnostic('Margine minimo '+clearance.toFixed(2)+' m a '+when+' s')
+  assert.ok(clearance>=3)
+})
+
 test('Una parete stretta arresta il drone accelerato, poi è possibile sorvolarla',()=>{
   const f=new Flight(()=>225,[{ring:[[-10,0],[10,0],[10,.1],[-10,.1]],top:240}])
   f.reset({x:0,y:230,z:10,heading:0,pitch:0})
@@ -162,9 +184,24 @@ test('Una parete stretta arresta il drone accelerato, poi è possibile sorvolarl
   assert.ok(f.pose.z<0 && f.pose.y>241.5)
   move(2,{})
   assert.ok(f.speed<.001)
-  move(20,{forward:1,boost:true})
-  assert.equal(f.pose.z,-500)
+  move(50,{forward:1,boost:true})
+  assert.equal(f.pose.z,-1500)
   assert.ok(f.speed<.001)
+})
+
+test('Il limite dell’area di volo segue la forma a L e lascia aperto il passaggio al Corso',()=>{
+  const f=new Flight(()=>225,[])
+  const reach=(x,z,heading)=>{
+    f.reset({x,y:300,z,heading,pitch:0})
+    for (let i=0;i<700;i++) f.step(.1,{...neutral(),forward:1,boost:true})
+    return [Math.round(f.pose.x),Math.round(f.pose.z)]
+  }
+  assert.deepEqual(reach(200,0,0),[200,-500])
+  assert.deepEqual(reach(0,-1000,90),[0,-1000])
+  assert.deepEqual(reach(-300,-1000,270),[-750,-1000])
+  assert.deepEqual(reach(-600,-1000,180),[-600,-450])
+  assert.deepEqual(reach(-300,300,0),[-300,-1500])
+  assert.deepEqual(insideArea(center,300,-900),[0,-900])
 })
 
 test('Un cortile è accessibile con un margine dalle pareti',()=>{

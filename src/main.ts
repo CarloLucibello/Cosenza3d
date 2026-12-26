@@ -1,12 +1,12 @@
 import './style.css'
 import * as THREE from 'three'
-import { center, contains, west, type Area } from './areas.ts'
+import { center, contains, corsoTile, oldTownTile, west, type Area } from './areas.ts'
 import { riverbanks } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { addContext } from './context.ts'
 import { daylight, photograph } from './daylight.ts'
-import { duration, Flight, spatialIndex, type Pose } from './flight.ts'
+import { duration, Flight, insideArea, spatialIndex, type Pose, type Route } from './flight.ts'
 import { clamp, landscape, type Network, type Point, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { addLandmarks } from './landmarks.ts'
@@ -52,7 +52,6 @@ async function start() {
   const renderer=new THREE.WebGLRenderer({canvas:el('view'),alpha:false,powerPreference:'high-performance'})
   renderer.shadowMap.enabled=true
   renderer.shadowMap.autoUpdate=false
-  renderer.shadowMap.needsUpdate=true
   renderer.shadowMap.type=THREE.PCFSoftShadowMap
   const scene=new THREE.Scene()
   const camera=new THREE.PerspectiveCamera(59,1,.4,11000)
@@ -67,24 +66,25 @@ async function start() {
   resize()
 
   const textures=new THREE.TextureLoader()
-  const [near,far,buildings,context,network,cityMap,valleyMap,panorama,branches,soil]=await Promise.all([
+  const [near,far,buildings,context,network,cityMap,corsoMap,valleyMap,panorama,branches,soil]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),loadJSON<Building[]>('buildings.json'),
     loadJSON<[Point[],number][]>('context.json'),loadJSON<Network>('network.json'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/city.webp'),
+    textures.loadAsync(import.meta.env.BASE_URL+'data/corso.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/valley.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/sky.webp'),
     textures.loadAsync(import.meta.env.BASE_URL+'data/branches.webp'),
     loadSurfaces(textures,mobile),
   ])
   const {ground,valley,water,floor}=landscape(near,far,network.rivers)
-  const sky=daylight(scene,mobile,panorama)
-  terrain(scene,ground,cityMap,valleyMap,soil)
+  const {sky,light}=daylight(scene,mobile,panorama)
+  terrain(scene,ground,[{map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile}],valleyMap,soil)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
   const walls=riverbanks(scene,water,ground)
   const bridges=crossings(scene,network.bridges,ground)
   const landmarks=addLandmarks(scene,ground)
-  const extra=addPlaces(scene,buildings,ground)
+  const extra=addPlaces(scene,buildings,ground,undefined,mobile)
   addBuildings(scene,extra.buildings,ground,mobile)
   addContext(scene,context,ground)
   vegetation(scene,network.trees,ground,mobile,branches,spatialIndex(bridges))
@@ -93,7 +93,7 @@ async function start() {
   }))
   const flight=new Flight(floor,[...solids,...landmarks,...extra.obstacles,...bridges,...walls])
   streetDetails(scene,network,ground,flight.obstacle)
-  const historic={scene,sky,area:center,floor,obstacle:flight.obstacle,drawMap:chart(network,buildings,context)}
+  const historic={scene,sky,light,area:center,floor,obstacle:flight.obstacle,drawMap:chart(network,buildings,context)}
   let active=historic, outer:typeof historic | undefined, loading:Promise<void> | undefined
   async function loadWest() {
     const [{buildWest},district,heights,map]=await Promise.all([
@@ -111,7 +111,7 @@ async function start() {
     return outer
   }
   const areaFor=(start:number|Pose)=>typeof start!=='number' && contains(west,start.x,start.z)?west:center
-  function go(start:number|Pose) {
+  function go(start:number|Pose,route:Route='centro') {
     const destination=world(areaFor(start))
     if (active!==destination) {
       active=destination
@@ -119,26 +119,34 @@ async function start() {
       renderer.shadowMap.needsUpdate=true
       last=0
     }
-    flight.reset(start)
+    flight.reset(start,route)
   }
-  async function visit(start:number|Pose) {
+  async function visit(start:number|Pose,route:Route='centro') {
     if (areaFor(start)===west) await prepareWest()
-    go(start)
+    go(start,route)
   }
   const instruments=hud(flight,camera,area=>world(area).drawMap,prepareWest,go)
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
   const visitWest=westVisits.find(v=>v.id===query.get('luogo'))
-  if (query.has('tour')) flight.elapsed=0
+  const route=query.has('corso')?'corso':'centro'
+  if (query.has('tour')) { go(0,route); flight.elapsed=0 }
   else if (view?.length===5 && view.every(Number.isFinite)) {
     const [x,y,z,heading,pitch]=view
-    const area=contains(west,x,z)?west:center
-    await visit({x:clamp(x,area.x-area.width/2,area.x+area.width/2),y:clamp(y,180,550),
-      z:clamp(z,area.z-area.depth/2,area.z+area.depth/2),heading,pitch:clamp(pitch,-90,90)})
+    const [px,pz]=insideArea(contains(west,x,z)?west:center,x,z)
+    await visit({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)})
   } else if (visitWest) await visit(visitWest.pose)
-  else if (Number.isFinite(at)) go(clamp(at,0,duration))
+  else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,get scene(){return active.scene},visit}})
   clearInput=instruments.input.clear
+  // Small parts that are invisible from afar. Their shadows still go into the static map.
+  const fine:[THREE.Mesh,THREE.Sphere,number][]=[]
+  scene.updateMatrixWorld()
+  scene.traverse(o=>{
+    if (!(o instanceof THREE.Mesh) || !o.userData.range) return
+    o.geometry.computeBoundingSphere()
+    fine.push([o,o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld),o.userData.range])
+  })
   const canvas=renderer.domElement
   canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
@@ -155,6 +163,8 @@ async function start() {
     camera.position.set(x,y,z)
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     active.sky.position.copy(camera.position)
+    active.light(x,z,renderer.shadowMap)
+    for (const [mesh,{center,radius},range] of fine) mesh.visible=renderer.shadowMap.needsUpdate || center.distanceTo(camera.position)-radius<range
     clock.value+=Math.min(.1,dt)
     draw(active.scene)
     if (first) {

@@ -18,12 +18,12 @@ export function buildWest({buildings,context,network}:District,near:Int16Array,v
   map:THREE.Texture,valleyMap:THREE.Texture,panorama:THREE.Texture,branches:THREE.Texture,soil:THREE.Texture) {
   const scene=new THREE.Scene()
   const ground=westGround(near,valley)
-  const sky=daylight(scene,mobile,panorama,west)
+  const {sky,light}=daylight(scene,mobile,panorama,west)
   const road=westRoads(network,ground)
   scene.add(road.object)
-  terrain(scene,road.ramp.terrain,map,valleyMap,soil,westTile)
+  terrain(scene,road.ramp.terrain,[{map,area:westTile}],valleyMap,soil)
   const places=import.meta.glob<Place>('./places/ovest/*.place.ts',{eager:true,import:'default'})
-  const extra=addPlaces(scene,buildings,ground,places)
+  const extra=addPlaces(scene,buildings,ground,places,mobile)
   addBuildings(scene,extra.buildings,ground,mobile,west)
   addContext(scene,context,ground,west)
   const bridges=crossings(scene,network.bridges,ground)
@@ -31,5 +31,5 @@ export function buildWest({buildings,context,network}:District,near:Int16Array,v
   const obstacle=spatialIndex([...solids,...extra.obstacles,...road.obstacles,...bridges])
   vegetation(scene,network.trees,ground,mobile,branches,obstacle)
   streetDetails(scene,network,ground,obstacle,west)
-  return {scene,sky,area:west,floor:road.ramp.floor,obstacle,drawMap:chart(network,buildings,context,west)}
+  return {scene,sky,light,area:west,floor:road.ramp.floor,obstacle,drawMap:chart(network,buildings,context,west)}
 }

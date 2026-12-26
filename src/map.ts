@@ -1,7 +1,7 @@
 import { duration, type Pose, tourPose } from './flight.ts'
 import { type Point, type Network, rad, clamp } from './geo.ts'
 import type { Building } from './buildings.ts'
-import { center, contains, west } from './areas.ts'
+import { center, contains, oldTown, west, type Area } from './areas.ts'
 
 // `label` is the map caption: text, offset and alignment around the dot.
 type Caption=[string,number,number,CanvasTextAlign?]
@@ -16,6 +16,16 @@ export const visits = [
   {name:'Palazzo Arnone',x:275,z:-143,pose:{x:226,y:288,z:-80,heading:38,pitch:-14},label:['Arnone',26,14,'left'] as Caption},
   {name:'Teatro Rendano',x:239,z:362,pose:{x:295,y:285,z:313,heading:232,pitch:-16},label:['Rendano',0,-24] as Caption},
 ]
+
+// Views along the Corso, from south to north.
+export const corsoVisits = [
+  {name:'Piazza dei Bruzi',x:-222,z:-425,pose:{x:-205,y:262,z:-478,heading:190,pitch:-24},label:['Piazza dei Bruzi',22,14,'left'] as Caption},
+  {name:'Corso Mazzini',x:-333,z:-690,pose:{x:-262,y:266,z:-512,heading:338,pitch:-17},label:['Corso Mazzini',24,12,'left'] as Caption},
+  {name:'Piazza XI Settembre',x:-440,z:-922,pose:{x:-398,y:262,z:-850,heading:330,pitch:-22},label:['XI Settembre',24,12,'left'] as Caption},
+  {name:'Piazza Kennedy',x:-506,z:-1205,pose:{x:-485,y:262,z:-1135,heading:338,pitch:-20},label:['Piazza Kennedy',24,12,'left'] as Caption},
+  {name:'Piazza Bilotti',x:-592,z:-1420,pose:{x:-545,y:270,z:-1350,heading:322,pitch:-22},label:['Piazza Bilotti',26,12,'left'] as Caption},
+]
+export const modern=(p:{x:number,z:number})=>!contains(oldTown,p.x,p.z) && contains(center,p.x,p.z)
 
 export const westVisits = [
   {id:'citta-2000',name:'Città 2000',x:-1381,z:-2259,lift:9,pose:{x:-1404,y:271,z:-2271,heading:117,pitch:-34},label:['Città 2000',0,-65] as Caption},
@@ -32,6 +42,11 @@ export function locationName(p:Pose) {
     if (Math.hypot(p.x+2600,p.z+2114)<130) return 'Campo Scuola'
     if (p.x>-1660 && p.x< -1140 && p.z< -2000) return 'Città 2000'
     return 'Via degli Stadi'
+  }
+  if (modern(p)) {
+    const [near]=corsoVisits.filter(c=>c.name!=='Corso Mazzini').map(c=>({name:c.name,d:Math.hypot(p.x-c.x,p.z-c.z)})).sort((a,b)=>a.d-b.d)
+    if (near.d<90) return near.name
+    return Math.abs(p.x+240-.35*(p.z+450))<60 && p.z>-1380?'Corso Mazzini':'Città nuova'
   }
   const nearest=visits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<85)
   if (nearest) return nearest.name
@@ -85,27 +100,33 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
   ink.strokeStyle='#ffda65'
   ink.lineWidth=3.6
   ink.setLineDash([6,9])
-  ink.beginPath()
-  for (let t=0;area===center && t<=duration;t++) {
-    const p=tourPose(t)
-    ink.lineTo(p.x,p.z)
+  if (area===center) for (const route of ['centro','corso'] as const) {
+    ink.beginPath()
+    for (let t=0;t<=duration;t++) {
+      const p=tourPose(t,route)
+      ink.lineTo(p.x,p.z)
+    }
+    ink.stroke()
   }
-  ink.stroke()
-  return (canvas:HTMLCanvasElement,p:Pose,full=false)=>{
+  // `full` draws a whole district instead of the surroundings of the drone.
+  return (canvas:HTMLCanvasElement,p:Pose,full?:Area)=>{
     const g=canvas.getContext('2d')!
-    const w=canvas.width, h=canvas.height, scale=w/(full?width+120:544)
-    const cx=full?ox:clamp(p.x,left+20,left+width-20), cz=full?oz:clamp(p.z+24,top+20,top+depth-20)
-    const k=full?width/1000:1
+    const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/544
+    const cx=full?full.x:clamp(p.x,left+20,left+width-20), cz=full?full.z:clamp(p.z+24,top+20,top+depth-20)
+    const k=full?Math.max(full.width,full.depth)/1000:1
     g.save()
     g.translate(w/2-cx*scale,h/2-cz*scale)
     g.scale(scale,scale)
+    g.fillStyle='#243b41'
+    g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
     g.drawImage(tile,left-300,top-300,width+600,depth+600)
     if (full) {
       g.lineWidth=2
       g.strokeStyle='#a1b5b69a'
-      g.strokeRect(left,top,width,depth)
+      g.strokeRect(full.x-full.width/2,full.z-full.depth/2,full.width,full.depth)
     }
-    for (const {x,z,label:[text,dx,dz,align]} of area===west?westVisits:[...stops,...visits]) {
+    for (const {x,z,label:[text,dx,dz,align]} of area===west?westVisits:[...stops,...visits,...corsoVisits]) {
+      if (full && !contains(full,x,z)) continue
       g.beginPath()
       g.arc(x,z,full?10*k:8,0,Math.PI*2)
       g.fillStyle='#ffcf54'
@@ -123,7 +144,7 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
         g.fillText(text,x+dx,z+dz)
       }
     }
-    if (!contains(area,p.x,p.z)) { g.restore(); return }
+    if (!contains(full ?? area,p.x,p.z)) { g.restore(); return }
     g.translate(p.x,p.z)
     g.scale(k,k)
     g.rotate(p.heading*rad)

@@ -1,4 +1,4 @@
-// Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds ...]
+// Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds ...]
 import { preview } from 'vite'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -17,14 +17,14 @@ try {
   await page.goto(host.resolvedUrls.local[0]+'?check=1&hud=0')
   await page.waitForFunction(()=>document.body.dataset.ready==='true')
   for (const [name,value] of views) {
-    const n=value.split(',').map(Number)
-    await page.evaluate(n=>{
+    const route=value.startsWith('corso:')?'corso':'centro', n=value.replace('corso:','').split(',').map(Number)
+    await page.evaluate(([n,route])=>{
       const {flight,visit}=window.sim
       const start=n.length===1?n[0]:{x:n[0],y:n[1],z:n[2],heading:n[3],pitch:n[4]}
-      if (visit) return visit(start)
+      if (visit) return visit(start,route)
       if (typeof start==='number') flight.reset(start)
       else flight.pose=start
-    },n)
+    },[n,route])
     await page.waitForTimeout(150)
     await page.screenshot({path:join(out,name+'.jpg'),quality:90})
   }
