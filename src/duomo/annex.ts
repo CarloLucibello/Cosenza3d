@@ -9,13 +9,13 @@ import { annexLocal, clip, type Ring } from './plan.ts'
 const PLASTER = [0xf3e2c4, 0xe3cfb6, 0xe5c58e, 0xf0dfc9, 0xdba482, 0xe8d3bb, 0xdcc9ad, 0xe9d9c0]
 const BAY = 3.4
 
-interface House { ring: Ring, h: number, kind: RoofKind, seed: number }
+interface House { ring: Ring, kind: RoofKind, seed: number, ridge: number }
 
 /** Plaster block with a pitched roof over any ring, built like the ordinary houses around it. */
-function house(b: Builder, g: G, { ring, h, kind, seed }: House): Solid {
+function house(b: Builder, g: G, base: number, { ring, kind, seed, ridge }: House): Solid {
   const rand = random(seed)
-  const ys = ring.map(p => g(...p)), low = Math.min(...ys), eave = ys.reduce((s, y) => s + y, 0) / ys.length + h
-  const { planes, rise } = roofPlanes(ring, kind, .3, rand)
+  const ys = ring.map(p => g(...p)), low = Math.min(...ys)
+  const { planes, rise } = roofPlanes(ring, kind, .3, rand), eave = ridge - base - rise
   const wall = new THREE.Color(PLASTER[Math.floor(rand() * PLASTER.length)]).multiplyScalar(.94 + rand() * .12)
   const tint: [number, number, number] = [wall.r, wall.g, wall.b]
   const bottom = low - 1, row = 1 - Math.floor(rand() * 8) / 8, side = Math.floor(rand() * 8) / 8
@@ -77,18 +77,19 @@ function ruins(b: Builder, g: G, ring: Ring, edges: number[]): Solid {
   return { ring, top: Math.max(...ring.map(p => top(...p))) + .6 }
 }
 
-export function addAnnex(b: Builder, g: G): Solid[] {
+// `ridge` is the absolute height of the roof ridge in the LiDAR.
+export function addAnnex(b: Builder, g: G, base: number): Solid[] {
   const A = annexLocal
   const houses: House[] = [
-    { ring: clip(A, 27.8, 45, 1, 24), h: 8.2, kind: 'gable', seed: 11 },
-    { ring: clip(A, 27.8, 45, 24, 50), h: 7.6, kind: 'gable', seed: 12 },
-    { ring: clip(A, 15.5, 27.9, 13, 22.3), h: 7.4, kind: 'hip', seed: 13 },
-    { ring: clip(A, 7, 27, 34.2, 49), h: 8.0, kind: 'gable', seed: 14 },
-    { ring: clip(A, 0, 20, 49, 66.5), h: 7.0, kind: 'gable', seed: 15 },
-    { ring: clip(A, 0, 20, 66.5, 80), h: 7.4, kind: 'hip', seed: 16 },
-    { ring: [[13.6, -2.2], [28.3, -2.2], [27.78, 14.02], [15.63, 13.44], [15.63, 9.3], [13.5, 9.3]], h: 8.2, kind: 'hip', seed: 17 },
+    { ring: clip(A, 27.8, 45, 1, 24), kind: 'gable', seed: 11, ridge: 263.6 },
+    { ring: clip(A, 27.8, 45, 24, 50), kind: 'gable', seed: 12, ridge: 264.0 },
+    { ring: clip(A, 15.5, 27.9, 13, 22.3), kind: 'hip', seed: 13, ridge: 258.4 },
+    { ring: clip(A, 7, 27, 34.2, 49), kind: 'gable', seed: 14, ridge: 262.3 },
+    { ring: clip(A, 0, 20, 49, 66.5), kind: 'gable', seed: 15, ridge: 259.7 },
+    { ring: clip(A, 0, 20, 66.5, 80), kind: 'hip', seed: 16, ridge: 261.6 },
+    { ring: [[13.6, -2.2], [28.3, -2.2], [27.78, 14.02], [15.63, 13.44], [15.63, 9.3], [13.5, 9.3]], kind: 'hip', seed: 17, ridge: 265.6 },
   ]
-  const solids = houses.map(h => house(b, g, h))
+  const solids = houses.map(h => house(b, g, base, h))
   const court: Ring = [[13.56, -17.67], [24.66, -16.77], [24.97, -8.73], [28.59, -8.63], [28.3, -2.2], [13.6, -2.2]]
   const wall = ruins(b, g, court, [0, 1, 2, 3])
   solids.push({ ...wall, holes: [[[14.5, -16.6], [24, -15.8], [24.1, -9], [27.7, -9], [27.5, -2.2], [14.5, -2.2]]] })

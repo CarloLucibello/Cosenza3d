@@ -14,6 +14,8 @@ const aisleY = (u: number) => FACADE.aisle - .42 * (Math.abs(u) - N)
 const grey = (k: number): [number, number, number] => [k, k * .97, k * .94]
 
 export const TIB = { half: 5.9, cu: -1.1, cv: 16.4 }
+// East end of the tall part of the right transept.
+const STUB = 9.8
 export const COLORS = { nave: 0xe6d1b1, trim: 0xf0e1c8, tiburio: 0xdcc2a6, tiburioTrim: 0xefd8b5, cornice: 0xd3ad82, window: 0x3a3330 }
 
 /** Flat panel on a vertical wall, optionally round-headed. `at` is the wall point where along = 0. */
@@ -140,11 +142,14 @@ function transept(b: Builder, g: G) {
   const ground = (u: number, v: number) => g(u, v) - .8
   const hl = TIB.cu - TIB.half, hr = TIB.cu + TIB.half, high = 16.8, low = 10.4
   const left: Ring = [[-13.21, 9.29], [hl, 9.3], [hl, 21.6], [-9.15, 21.25], [-13.79, 21.02]]
-  const right: Ring = [[hr, 9.3], [15.63, 9.3], [15.63, 13.44], [15.44, 21.93], [hr, 21.6]]
+  const stub: Ring = [[hr, 9.3], [STUB, 9.3], [STUB, 21.6], [hr, 21.6]]
+  const right: Ring = [[STUB, 9.3], [15.63, 9.3], [15.63, 13.44], [15.44, 21.93], [STUB, 21.6]]
   b.walls('stone', left, ground, () => high, grey(.8))
+  b.walls('stone', stub, ground, () => high, grey(.8))
   b.walls('stone', right, ground, () => low, grey(.8))
   gableRoofU(b, [-13.6, hl, 9.3, 21.5], high, 20.3, .45, grey(.92), COLORS.nave)
-  hipRoof(b, [hr, 15.6, 9.3, 21.6], low, 2.6, .45, grey(.92))
+  gableRoofU(b, [hr, STUB, 9.3, 21.5], high, 20.3, .45, grey(.92), COLORS.nave)
+  hipRoof(b, [STUB, 15.6, 9.3, 21.6], low, 2.6, .45, grey(.92))
   windowOn(b, [-13.5, 0], [0, 1], [-1, 0], 15.3, .75, 9.4, 13.5)
 }
 
@@ -172,7 +177,8 @@ export function addChurch(b: Builder, g: G): Solid[] {
     { ring: [[-11.77, -31.16], [-6, frontV(-6)], [-6, 9.3], [-12.24, 9.3]], top: aisleTop },
     { ring: [[6, frontV(6)], [11.6, -29.49], [11.68, -24.48], [13.22, -24.21], [13.56, -17.67], [13.5, 9.3], [6, 9.3]], top: aisleTop },
     { ring: [[-13.21, 9.29], [hl, 9.3], [hl, 21.6], [-9.15, 21.25], [-13.79, 21.02]], top: 20.5 },
-    { ring: [[hr, 9.3], [15.63, 9.3], [15.63, 13.44], [15.44, 21.93], [hr, 21.6]], top: 13.2 },
+    { ring: [[hr, 9.3], [STUB, 9.3], [STUB, 21.6], [hr, 21.6]], top: 20.5 },
+    { ring: [[STUB, 9.3], [15.63, 9.3], [15.63, 13.44], [15.44, 21.93], [STUB, 21.6]], top: 13.2 },
     { ring: [[TIB.cu - t, TIB.cv - t], [TIB.cu + t, TIB.cv - t], [TIB.cu + t, TIB.cv + t], [TIB.cu - t, TIB.cv + t]], top: 28.5 },
     { ring: [[-9.15, 21.25], [-9.16, 26.47], [-6.7, 32.69], [.2, 33.4], [4.5, 33.4], [4.5, 21.6]], top: 20.2 },
     { ring: [[4.5, 21.7], [12.85, 21.78], [12.2, 33.4], [4.5, 33.4]], top: 12.6 },
