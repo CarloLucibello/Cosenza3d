@@ -6,11 +6,11 @@ export interface Place {
   name: string
   // EUBUCCO ids. An id also covers its parts, which are named id:1, id:2 and so on.
   replace: string[]
-  build: (ground: Ground, buildings: Building[]) => { object: Object3D, obstacles: Obstacle[] }
+  build: (ground: Ground, buildings: Building[], mobile: boolean) => { object: Object3D, obstacles: Obstacle[] }
 }
 
 export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
-  modules=import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' })) {
+  modules=import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' }), mobile=false) {
   const base = (id: string) => id.split(':')[0]
   const ids = new Set(buildings.flatMap(b => [b.id, base(b.id)]))
   const replaced = new Set<string>()
@@ -21,7 +21,7 @@ export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
       console.warn('Sostituzione non applicata', file, invalid)
       continue
     }
-    const model = place.build(ground,buildings)
+    const model = place.build(ground,buildings,mobile)
     if (!model.object || !model.obstacles.length || model.obstacles.some(b =>
       !Number.isFinite(b.top) || b.ring.length < 3 || !b.ring.flat().every(Number.isFinite))) {
       console.warn('Modello incompleto', file)

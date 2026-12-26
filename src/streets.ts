@@ -57,6 +57,10 @@ function vehicles(scene:THREE.Scene,cars:Spot[]) {
 
 const paint=[0xd3cfc5,0xf5f3ea,0x818991,0x2c3033,0x344c61,0xaf352b,0x8e948f,0x41454b,0xe5e7e6]
 
+// Corso Mazzini, Piazza dei Bruzi and Piazza Bilotti are closed to traffic.
+const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
+  Math.hypot(x+222,z+428)<34 || Math.hypot(x+586,z+1418)<42
+
 export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center) {
   const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
   if (area===west) {
@@ -93,6 +97,7 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
       const dx=(b[0]-a[0])/length, dz=(b[1]-a[1])/length
       const point=(t:number,d:number):Point=>[a[0]+t*dx-d*dz,a[1]+t*dz+d*dx]
       const clear=([x,z]:Point,gap:number)=>contains(area,x,z,10) &&
+        (area!==center || !walkway(x,z)) &&
         (area!==west || (Math.hypot(x+1381,z+2259)>32 && Math.hypot(x+1810,z+2340)>22 && Math.hypot(x+2285,z+2155)>23)) &&
         obstacle(x,z)===-Infinity && occupied.every(q=>dist(q,[x,z])>gap)
       for (;lamp<length;lamp+=35) {

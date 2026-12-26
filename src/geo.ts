@@ -1,4 +1,4 @@
-import { westTile } from './areas.ts'
+import { centerTile, inset, westTile, type Area } from './areas.ts'
 
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
@@ -19,10 +19,15 @@ export function random(seed: number) {
   }
 }
 
-export function sampleGrid(data: Float32Array, size: number, step: number, rows=size): Ground {
+type Grid = { x: number, z: number, cols: number, rows: number, step: number }
+const lattice = ({x,z,width,depth}: Area, step: number): Grid =>
+  ({ x: x-width/2, z: z-depth/2, cols: width/step+1, rows: depth/step+1, step })
+export const grid = lattice(centerTile,5)
+
+export function sampleGrid(data: Float32Array, {x: x0, z: z0, cols: size, rows, step}: Grid): Ground {
   return (x,z) => {
-    const u = clamp(x / step + (size-1)/2, 0, size-1)
-    const v = clamp(z / step + (rows-1)/2, 0, rows-1)
+    const u = clamp((x-x0) / step, 0, size-1)
+    const v = clamp((z-z0) / step, 0, rows-1)
     const column = Math.min(Math.floor(u),size-2), row = Math.min(Math.floor(v),rows-2)
     const i = row * size + column, tx = u-column, tz = v-row
     // Same diagonal as the triangles of the terrain.
@@ -32,17 +37,15 @@ export function sampleGrid(data: Float32Array, size: number, step: number, rows=
 }
 
 export function westGround(near:Int16Array, valley:Ground):Ground {
-  const {x:cx,z:cz,width,depth}=westTile
-  const cols=width/5+1, rows=depth/5+1
+  const local=lattice(westTile,5), {cols,rows,step}=local
   if (near.length!==cols*rows) throw new Error('Dati altimetrici incompleti a ovest')
   const heights=Float32Array.from(near,h=>h/10)
   for (let i=0;i<heights.length;i++) {
-    const x=(i%cols)*5-width/2, z=Math.floor(i/cols)*5-depth/2
-    const margin=Math.min(width/2-Math.abs(x),depth/2-Math.abs(z))
-    if (margin<60) heights[i]=mix(valley(x+cx,z+cz),heights[i],smooth(margin/60))
+    const x=(i%cols)*step+local.x, z=Math.floor(i/cols)*step+local.z, margin=inset(westTile,x,z)
+    if (margin<60) heights[i]=mix(valley(x,z),heights[i],smooth(margin/60))
   }
-  const local=sampleGrid(heights,cols,5,rows)
-  return (x,z)=>Math.abs(x-cx)<=width/2 && Math.abs(z-cz)<=depth/2 ? local(x-cx,z-cz) : valley(x,z)
+  const sample=sampleGrid(heights,local)
+  return (x,z)=>inset(westTile,x,z)>=0 ? sample(x,z) : valley(x,z)
 }
 
 export type WaterPoint = { x:number, z:number, y:number, half:number, along:number }
@@ -67,7 +70,7 @@ export function channels(rivers: River[]): WaterPoint[][] {
       }
       for (const t of samples) {
         const x = mix(p[i-1][0],p[i][0],t), z = mix(p[i-1][1],p[i][1],t)
-        if (Math.max(Math.abs(x),Math.abs(z)) > 780) continue
+        if (inset(centerTile,x,z) < -30) continue
         const d = s[confluence]-mix(s[i-1],s[i],t)
         const y = 225.4 + (d<0 ? d*.006-.88*smooth((weir-d)/.6) : busento ?
           13.4*(1-Math.exp(-d/174)) + d*.004 : 9*(1-Math.exp(-d/239)) + d*.0115)
@@ -80,19 +83,20 @@ export function channels(rivers: River[]): WaterPoint[][] {
 }
 
 export function landscape(near: Int16Array, far: Int16Array, rivers: River[]) {
-  if (near.length !== 301**2 || far.length !== 401**2) throw new Error('Dati altimetrici incompleti')
+  const {cols,rows,step} = grid
+  if (near.length !== cols*rows || far.length !== 401**2) throw new Error('Dati altimetrici incompleti')
   const heights = Float32Array.from(near, x => x/10)
-  const valley = sampleGrid(Float32Array.from(far, x=>x/10),401,30)
+  const valley = sampleGrid(Float32Array.from(far, x=>x/10),lattice({x:0,z:0,width:12000,depth:12000},30))
   const water = channels(rivers)
   if (water.length !== 2) throw new Error('Confluenza mancante')
   const distance = new Float32Array(heights.length).fill(Infinity)
   const level = new Float32Array(heights.length)
   for (const river of water) for (const {x,z,y,half} of river) {
-    const row = Math.round(z/5)+150, col = Math.round(x/5)+150
-    for (let r=Math.max(0,row-6);r<=Math.min(300,row+6);r++) {
-      for (let c=Math.max(0,col-6);c<=Math.min(300,col+6);c++) {
-        const i = r*301+c
-        const d = Math.hypot(c*5-750-x,r*5-750-z)-half
+    const row = Math.round((z-grid.z)/step), col = Math.round((x-grid.x)/step)
+    for (let r=Math.max(0,row-6);r<=Math.min(rows-1,row+6);r++) {
+      for (let c=Math.max(0,col-6);c<=Math.min(cols-1,col+6);c++) {
+        const i = r*cols+c
+        const d = Math.hypot(c*step+grid.x-x,r*step+grid.z-z)-half
         if (d>=distance[i]) continue
         distance[i] = d
         level[i] = y
@@ -100,18 +104,18 @@ export function landscape(near: Int16Array, far: Int16Array, rivers: River[]) {
     }
   }
   for (let i=0;i<heights.length;i++) {
-    const x=(i%301-150)*5, z=(Math.floor(i/301)-150)*5
+    const x=(i%cols)*step+grid.x, z=Math.floor(i/cols)*step+grid.z
     const d = distance[i]
     if (d<16) {
       const bed = level[i]+clamp(d*.52-.52,-2.4,4.2)
       heights[i] = mix(bed,heights[i],smooth((d-2)/14))
     }
-    const edge = Math.max(Math.abs(x),Math.abs(z))
-    if (edge>685) heights[i] = mix(heights[i],valley(x,z),smooth((edge-685)/65))
+    const edge = inset(centerTile,x,z)
+    if (edge<65) heights[i] = mix(valley(x,z),heights[i],smooth(edge/65))
   }
-  const sample = sampleGrid(heights,301,5)
-  const ground: Ground = (x,z) => Math.max(Math.abs(x),Math.abs(z))<=750 ? sample(x,z) : valley(x,z)
-  const waterLevel = sampleGrid(level,301,5)
+  const sample = sampleGrid(heights,grid)
+  const ground: Ground = (x,z) => inset(centerTile,x,z)>=0 ? sample(x,z) : valley(x,z)
+  const waterLevel = sampleGrid(level,grid)
   const floor: Ground = (x,z) => Math.max(ground(x,z),waterLevel(x,z))
   return { ground, valley, water, floor }
 }

@@ -27,6 +27,8 @@ WCS = "http://tinitaly.pi.ingv.it/TINItaly_1_1/wcs"
 COVERAGE = "TINItaly_1_1__tinitaly_dem"
 ORIGIN_E = 608550.0
 ORIGIN_N = 4349660.0
+# Local bounds of the detailed grid, the same as `centerTile` in src/areas.ts.
+NEAR = (-990, -1740, 750, 750)
 
 
 def get_source() -> Path:
@@ -69,18 +71,17 @@ def get_source() -> Path:
     return path
 
 
-def make_grid(source: Path, span: int, step: int, output: Path, *,
-              center=(0, 0), span_z=None) -> np.ndarray:
-    span_z = span if span_z is None else span_z
-    count = span * 2 // step + 1
-    rows = span_z * 2 // step + 1
-    first_e = ORIGIN_E + center[0] - span
-    first_n = ORIGIN_N - center[1] + span_z
+def make_grid(source: Path, bounds: tuple[int, int, int, int], step: int, output: Path) -> np.ndarray:
+    """Heights on the local rectangle (west, north, east, south), rows from north to south."""
+    x0, z0, x1, z1 = bounds
+    shape = ((z1 - z0) // step + 1, (x1 - x0) // step + 1)
+    first_e = ORIGIN_E + x0
+    first_n = ORIGIN_N - z0
     destination_transform = Affine(
         step, 0, first_e - step / 2,
         0, -step, first_n + step / 2,
     )
-    elevations = np.full((rows, count), np.nan, dtype=np.float32)
+    elevations = np.full(shape, np.nan, dtype=np.float32)
     with rasterio.open(source) as src:
         reproject(
             source=rasterio.band(src, 1),
@@ -102,7 +103,7 @@ def make_grid(source: Path, span: int, step: int, output: Path, *,
     output.parent.mkdir(parents=True, exist_ok=True)
     decimeters.astype("<i2").tofile(output)
     print(
-        f"{output.relative_to(ROOT)}: {count}x{rows}, passo {step} m, "
+        f"{output.relative_to(ROOT)}: {shape[1]}x{shape[0]}, passo {step} m, "
         f"{elevations.min():.2f}–{elevations.max():.2f} m"
     )
     return elevations
@@ -112,9 +113,10 @@ def main() -> None:
     source = get_source()
     with rasterio.open(source) as ds:
         print(f"DEM sorgente: {ds.width}x{ds.height}, {ds.res[0]:g} m, {ds.crs}, nodata={ds.nodata}")
-    central = make_grid(source, 750, 5, ROOT / "public/data/terrain.bin")
-    make_grid(source, 6000, 30, ROOT / "public/data/valley.bin")
-    interior = central[50:251, 50:251]
+    central = make_grid(source, NEAR, 5, ROOT / "public/data/terrain.bin")
+    make_grid(source, (-6000, -6000, 6000, 6000), 30, ROOT / "public/data/valley.bin")
+    row, col = (-500 - NEAR[1]) // 5, (-500 - NEAR[0]) // 5
+    interior = central[row:row + 201, col:col + 201]
     print(f"Quadrato centrale 1 km²: {interior.min():.2f}–{interior.max():.2f} m")
 
 

@@ -322,8 +322,8 @@ export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:
   const shapes:[THREE.Matrix4,number][]=[]
   const obstacles:Obstacle[]=[]
   const detailed=makeBatch()
-  for(const {p,w,kind,id} of bridges) {
-    if(p.length<2)continue
+  for(const {p,w,kind,id,name} of bridges) {
+    if(p.length<2 || name==='Ponte San Francesco da Paola')continue // modelled in src/corso/calatrava.ts
     if(id===112628063) {
       const path=line(p)
       if(path.length<3)continue

@@ -29,7 +29,7 @@ RNG = np.random.default_rng(34922587)
 
 def relief():
     path = DATA / "ovest.bin"
-    dem = make_grid(get_source(), 1440, 5, path, center=CENTER, span_z=900)
+    dem = make_grid(get_source(), (WEST, NORTH, EAST, SOUTH), 5, path)
     z, x = np.mgrid[NORTH:SOUTH+1:5, WEST:EAST+1:5]
     # The 10 m DEM interpolates across the playing fields and roundabout.
     def level(distance, radius, height, feather):

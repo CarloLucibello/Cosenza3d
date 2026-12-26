@@ -16,5 +16,16 @@
   "90ee866a927145bf-0": {"single": true},
   "57027889bf764565-0": {"single": true},
   "45d2860920194665-0": {"single": true},
-  "898d024a1b7146ad-0": {"single": true}
+  "898d024a1b7146ad-0": {"single": true},
+  "e12680e88d544d2b-0": {"h": 13, "single": true, "flat": true},
+  "a212cc5b843c4710-0": {"single": true, "flat": true},
+  "e072ceb5364a4eff-0": {"single": true, "flat": true},
+  "933427e3c79d46f3-0": {"single": true, "flat": true},
+  "c946b80f704c4538-0": {"exclude": true},
+  "58ab481746024284-0": {"exclude": true},
+  "8c91a94844ab4870-0": {"h": 6},
+  "f529fdd37ec54e71-0": {"exclude": true},
+  "b7397bb978034285-0": {"exclude": true},
+  "749928c791e44890-0": {"h": 3.4, "single": true, "flat": true},
+  "f712dc43bff7409f-0": {"exclude": true}
 }

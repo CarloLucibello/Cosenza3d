@@ -125,7 +125,7 @@ function shaders(material: THREE.Material, depth: boolean, branches?: THREE.Text
           float tnear=${branches ? '1.-smoothstep(50.,190.,tdist)' : '0.'};
           if (vTree.z<.5) diffuseColor.rgb=vec3(.11,.085,.065)*(.75+.5*vTree.x);
           else {
-            float vert=vTree.x, seed=vTree.y;
+            float vert=clamp(vTree.x,0.,1.), seed=vTree.y; // multisampling can extrapolate below zero
             float c=vnoise(vLocal*.48+seed*3.), seam=vnoise(vLocal*1.35+seed*7.);
             c=mix(c,seam,.42);
             float ao=mix(.5,1.08,pow(vert,.65));
@@ -353,6 +353,8 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
   const previous=scene.onBeforeRender
   scene.onBeforeRender=function (...args) {
     previous.apply(this,args)
+    // Trees outside the view must still cast their shadow when the static map is redrawn.
+    if (args[0].shadowMap.needsUpdate) first=true
     update(args[2])
   }
 }

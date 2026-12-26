@@ -53,6 +53,14 @@ const ageing={
     diffuseColor.rgb*=1.+near*unit*vec3(.52,.63,.74);
     float ash=smoothstep(.43,.88,patches(vSpot.xz*.35+40.));
     diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.36,.51,.13))*vec3(1.1,1.02,.92),.5*ash);`,
+  // Maintained modern walls: soft vertical streaks and little dirt, no exposed masonry.
+  render:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=n.x>n.z?vSpot.z:vSpot.x;
+    vec2 wall=n.y>max(n.x,n.z)?vSpot.xz:vec2(along,vSpot.y*.3);
+    float worn=patches(wall*vec2(.7,.5))*.55+patches(wall*vec2(.13,.2)+17.)*.45;
+    diffuseColor.rgb*=mix(vec3(.88,.865,.84),vec3(1.07),worn);
+    diffuseColor.rgb*=.965+.07*patches((n.y>max(n.x,n.z)?vSpot.xz:vec2(along,vSpot.y))*2.9);`,
   plaster:`
     vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=n.x>n.z?vSpot.z:vSpot.x;

@@ -1,13 +1,15 @@
+import { center, contains, type Area } from './areas.ts'
 import { clamp, type Ground, mix, type Obstacle, type Point, rad } from './geo.ts'
-import { center, type Area } from './areas.ts'
 
 export type Pose = { x: number, y:number, z:number, heading:number, pitch:number }
 export type Input = { forward:number, right:number, climb:number, turn:number, tilt:number, boost:boolean }
 export const neutral = ():Input => ({forward:0,right:0,climb:0,turn:0,tilt:0,boost:false})
 export const duration = 90
 
+export type Route = 'centro' | 'corso'
+
 // Seconds, east, altitude, south, compass heading and camera pitch.
-const frames = [
+const routes: Record<Route,number[][]> = {centro: [
   [0, 9, 311, -484, 179, -14],
   [9, 21, 297, -371, 173, -16],
   [18, 30, 291, -241, 161, -17],
@@ -22,10 +24,23 @@ const frames = [
   [75, -12, 424, 408, 313, -29],
   [82, -96, 431, 447, 369, -26],
   [90, -161, 435, 375, 352, -14]
-]
+], corso: [
+  [0, -206, 290, -372, 337, -20],
+  [8, -232, 271, -442, 338, -15],
+  [16, -268, 254, -530, 338, -9],
+  [25, -312, 249, -640, 338, -6],
+  [34, -354, 249, -750, 339, -5],
+  [43, -396, 250, -865, 340, -5],
+  [51, -425, 255, -962, 343, -9],
+  [59, -453, 250, -1066, 345, -6],
+  [67, -480, 251, -1166, 342, -6],
+  [75, -515, 261, -1265, 333, -13],
+  [82, -560, 285, -1350, 285, -23],
+  [90, -608, 322, -1432, 165, -21]
+]}
 
-export function tourPose(seconds:number):Pose {
-  const t=clamp(seconds,0,duration)
+export function tourPose(seconds:number,route:Route='centro'):Pose {
+  const t=clamp(seconds,0,duration), frames=routes[route]
   let i=0
   while (i<frames.length-2 && t>frames[i+1][0]) i++
   const a=frames[Math.max(i-1,0)], b=frames[i], c=frames[i+1], d=frames[Math.min(i+2,frames.length-1)]
@@ -57,19 +72,31 @@ export function spatialIndex(solids:Obstacle[]):Ground {
     const xs=item.ring.map(p=>p[0]), zs=item.ring.map(p=>p[1])
     for(let i=cell(Math.min(...xs)-2);i<=cell(Math.max(...xs)+2);i++)
       for(let j=cell(Math.min(...zs)-2);j<=cell(Math.max(...zs)+2);j++) {
-        const key=i+128*j
+        const key=i+4096*j
         if (!buckets.has(key)) buckets.set(key,[])
         buckets.get(key)!.push(item)
       }
   }
   return (x,z)=>{
     let top=-Infinity
-    const list=buckets.get(cell(x)+128*cell(z))
+    const list=buckets.get(cell(x)+4096*cell(z))
     if (list) for (const {ring,top:y,holes} of list) {
       if (y>top && inside(x,z,ring,1.3) && !holes?.some(h=>inside(x,z,h,-1.3))) top=y
     }
     return top
   }
+}
+
+// Allowed interval along one axis (0 east, 1 south) for a given position on the other.
+function reach(area:Area,axis:0|1,other:number) {
+  const spans=(area.parts ?? [area]).map(({x,z,width,depth})=>[[x,width/2],[z,depth/2]])
+  const open=spans.filter(s=>Math.abs(other-s[1-axis][0])<=s[1-axis][1]).map(s=>s[axis])
+  return [Math.min(...open.map(([c,half])=>c-half)),Math.max(...open.map(([c,half])=>c+half))]
+}
+export function insideArea(area:Area,x:number,z:number):Point {
+  if (contains(area,x,z)) return [x,z]
+  const near=(area.parts ?? [area]).map((p):Point=>[clamp(x,p.x-p.width/2,p.x+p.width/2),clamp(z,p.z-p.depth/2,p.z+p.depth/2)])
+  return near.sort((p,q)=>Math.hypot(p[0]-x,p[1]-z)-Math.hypot(q[0]-x,q[1]-z))[0]
 }
 
 export type Airspace = { area:Area, floor:Ground, obstacle:Ground }
@@ -78,6 +105,7 @@ export class Flight {
   pose = tourPose(0)
   speed = 0
   elapsed: number | null = null
+  route: Route = 'centro'
   completed=false
   warning = ''
   private vx=0
@@ -92,8 +120,9 @@ export class Flight {
   get floor() { return this.airspace.floor }
   get obstacle() { return this.airspace.obstacle }
 
-  reset(start:number|Pose=0) {
-    this.pose=typeof start==='number'?tourPose(start):{...start}
+  reset(start:number|Pose=0,route:Route='centro') {
+    this.route=route
+    this.pose=typeof start==='number'?tourPose(start,route):{...start}
     const p=this.pose
     p.y=Math.max(p.y, this.floor(p.x,p.z)+3, this.obstacle(p.x,p.z)+2)
     this.speed=this.vx=this.vy=this.vz=0
@@ -114,7 +143,7 @@ export class Flight {
     if (k.forward || k.right || k.climb || k.turn || k.tilt) this.elapsed=null
     if (this.elapsed!==null) {
       this.elapsed=Math.min(duration,this.elapsed+dt)
-      const p=tourPose(this.elapsed)
+      const p=tourPose(this.elapsed,this.route)
       p.y=Math.max(p.y,this.floor(p.x,p.z)+3,this.obstacle(p.x,p.z)+2)
       this.speed=Math.hypot(p.x-this.pose.x,p.z-this.pose.z,p.y-this.pose.y)/dt
       this.pose=p
@@ -135,22 +164,23 @@ export class Flight {
     this.vy=mix(this.vy,k.climb*(k.boost?21:11),drag)
     const steps=Math.max(1,Math.ceil(Math.hypot(this.vx,this.vz)*dt/.8))
     const h=dt/steps
-    const {x:cx,z:cz,width,depth}=this.area
     for (let i=0;i<steps;i++) {
       let x=p.x+this.vx*h, z=p.z+this.vz*h
-      if (Math.abs(x-cx)>width/2) {
+      const [west,east]=reach(this.area,0,p.z)
+      if (x<west || x>east) {
         this.warning='Limite dell’area di volo'
         this.vx=0
+        x=clamp(x,west,east)
       }
-      if (Math.abs(z-cz)>depth/2) {
-        this.warning='Limite dell’area di volo'
-        this.vz=0
-      }
-      x=clamp(x,cx-width/2,cx+width/2)
-      z=clamp(z,cz-depth/2,cz+depth/2)
       const pass=(ex:number,ez:number)=>this.obstacle(ex,ez)+1.5<=p.y+.001
       if (pass(x,p.z)) p.x=x
       else { this.vx=0; this.warning='Ostacolo · Prendi quota' }
+      const [north,south]=reach(this.area,1,p.x)
+      if (z<north || z>south) {
+        this.warning='Limite dell’area di volo'
+        this.vz=0
+        z=clamp(z,north,south)
+      }
       if (pass(p.x,z)) p.z=z
       else { this.vz=0; this.warning='Ostacolo · Prendi quota' }
       const min=Math.max(this.floor(p.x,p.z)+2.5,this.obstacle(p.x,p.z)+1.5)
