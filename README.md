@@ -8,7 +8,7 @@ Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul 
 
 ## Come giocare
 
-Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per scegliere la zona, la modalità e il punto di partenza.
+Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per vedere tutta l’area esplorabile, passare al dettaglio di un quartiere e scegliere modalità e partenza.
 
 In volo il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
 
@@ -32,7 +32,7 @@ Il centro storico e Corso Mazzini si possono esplorare senza interruzioni, in vo
 
 ### Città 2000 e via degli Stadi
 
-Nella mappa seleziona **Città 2000 e via degli Stadi**, poi scegli la rotatoria di Città 2000, via degli Stadi, lo stadio San Vito-Gigi Marulla o il Campo Scuola. Con **A piedi** puoi partire direttamente a centrocampo o sulla pista di atletica. A ovest la camminata è libera. **R** e l’icona della casa riportano alla confluenza mantenendo la modalità scelta.
+Da Piazza Bilotti puoi raggiungere Città 2000 volando verso nord-ovest. Nella mappa trovi partenze rapide dalla rotatoria di Città 2000, da via degli Stadi, dallo stadio San Vito-Gigi Marulla e dal Campo Scuola. Con **A piedi** puoi partire direttamente a centrocampo o sulla pista di atletica. A ovest la camminata è libera. **R** e l’icona della casa riportano alla confluenza mantenendo la modalità scelta.
 
 ![La rotatoria di Città 2000 vista verso il sottopasso](docs/volo/citta-2000.jpg)
 
@@ -77,7 +77,7 @@ npm ci
 npm run dev
 ```
 
-Apri nel browser l'indirizzo stampato nel terminale. Per iniziare direttamente a ovest aggiungi `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla` o `?luogo=campo-scuola`.
+Apri nel browser l'indirizzo stampato nel terminale. Per partire da un altro punto aggiungi `?luogo=piazza-bilotti`, `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla` o `?luogo=campo-scuola`.
 
 Per partire a piedi aggiungi `?piedi`, `?piedi=telesio`, `?piedi=duomo` o `?piedi=rendano`. Con `?piedi&tour` la passeggiata parte da sola. Per partire da Piazza dei Bruzi usa `?corso&piedi`, per il campo del Marulla `?luogo=marulla&piedi`.
 
@@ -90,7 +90,7 @@ npm run preview -- --host 0.0.0.0
 
 ## Stato della demo
 
-Il centro storico e Corso Mazzini formano un'unica area di **circa 1,8 km²**. La zona ovest aggiunge **circa 2,6 km²** e viene caricata alla prima visita. La zona ovest è separata e vi si passa dalla mappa. Intorno si vedono il resto della città e i rilievi della valle. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
+L’area esplorabile copre **circa 11,8 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000 e via degli Stadi. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
 Le altezze degli edifici sono stimate e molte facciate e coperture sono generate a partire dalle sagome. Le botteghe, le insegne e gli arredi lungo la passeggiata sono di fantasia. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati.
 

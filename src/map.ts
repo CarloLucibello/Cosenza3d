@@ -1,7 +1,7 @@
 import { duration, type Pose, tourPose } from './flight.ts'
 import { type Point, type Network, rad, clamp } from './geo.ts'
 import type { Building } from './buildings.ts'
-import { center, contains, corso, oldTown, west, type Area } from './areas.ts'
+import { center, city, contains, corso, oldTown, west, type Area } from './areas.ts'
 import { nearestWalk, promenade, walkAt, walkStops } from './walk/route.ts'
 
 // `label` is the map caption: text, offset and alignment around the dot.
@@ -72,23 +72,26 @@ export function locationName(p:Pose,walking=false) {
   if (Math.hypot(p.x-30,p.z+344)<175) return 'Confluenza'
   if (Math.hypot(p.x+77,p.z-346)<174) return 'Castello'
   if (Math.hypot(p.x-130,p.z-71)<125) return 'Piazza Duomo'
-  return 'Centro storico'
+  return contains(oldTown,p.x,p.z)?'Centro storico':'Cosenza'
 }
 
-export function chart(network:Network, buildings:Building[], context:[Point[],number][],area=center) {
-  const {x:ox,z:oz,width,depth}=area
+export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:Building[], context:[Point[],number][]) {
+  const {x:ox,z:oz,width,depth}=city
   const left=ox-width/2, top=oz-depth/2
+  const resolution=.75
   const tile=document.createElement('canvas')
-  tile.width=(width+600)*1.25
-  tile.height=(depth+600)*1.25
+  tile.width=(width+600)*resolution
+  tile.height=(depth+600)*resolution
   const ink=tile.getContext('2d')!
   ink.fillStyle='#243b41'
   ink.fillRect(0,0,tile.width,tile.height)
-  ink.scale(1.25,1.25)
+  ink.scale(resolution,resolution)
   ink.translate(300-left,300-top)
   function path(p:Point[]) {
     ink.beginPath()
-    for (const [x,z] of p) ink.lineTo(x,z)
+    if (!p.length) return
+    ink.moveTo(...p[0])
+    for (let i=1;i<p.length;i++) ink.lineTo(...p[i])
   }
   ink.fillStyle='#294a44'
   for (const [x,z] of network.trees) {
@@ -98,7 +101,7 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
   }
   ink.fillStyle='#435660'
   for (const ring of [...buildings.map(b=>b.ring),...context.map(([p])=>p)]) {
-    if (!contains(area,...ring[0],350)) continue
+    if (!contains(city,...ring[0],350)) continue
     path(ring)
     ink.fill()
   }
@@ -117,7 +120,7 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
     ink.stroke()
   }
   const airRoute=new Path2D()
-  if (area===center) for(const route of ['centro','corso'] as const) {
+  for(const route of ['centro','corso'] as const) {
     for(let t=0;t<=duration;t++) {
       const p=tourPose(t,route)
       if(t===0) airRoute.moveTo(p.x,p.z)
@@ -127,25 +130,27 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
   const walkRoute=new Path2D()
   for(const [x,z] of promenade) walkRoute.lineTo(x,z)
   const historicPins=walkStops.map(({at,name})=>({...walkAt(at),label:[name,0,-28] as Caption}))
-  const localPins=area===west?westVisits:corsoVisits
-  const departures=localPins.map(({walk,label})=>({...walk,label}))
-  const walkPins=area===west?departures:[...historicPins,...departures]
-  const airPins=area===west?westVisits:[...stops,...visits,...corsoVisits]
+  const corsoWalkPins=corsoVisits.map(({walk,label})=>({...walk,label}))
+  const westWalkPins=westVisits.map(({walk,label})=>({...walk,label}))
+  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins]
+  const airPins=[...stops,...visits,...corsoVisits,...westVisits]
+  const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola'])
   return (canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false)=>{
     const g=canvas.getContext('2d')!
     const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/(walking?142:544)
     const cx=full?full.x:clamp(p.x,left+20,left+width-20), cz=full?full.z:clamp(p.z+(walking?6:24),top+20,top+depth-20)
-    const k=full?Math.max(full.width,full.depth)/1000:walking?.28:1
+    const overview=full===city
+    const k=overview?1/scale:full?Math.max(full.width,full.depth)/1000:walking?.28:1
     g.save()
     g.translate(w/2-cx*scale,h/2-cz*scale)
     g.scale(scale,scale)
     g.fillStyle='#243b41'
     g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
     g.drawImage(tile,left-300,top-300,width+600,depth+600)
-    if(area===center) {
+    if(full!==west) {
       g.save()
       g.strokeStyle=walking?'#9df4c8':'#ffda65'
-      g.lineWidth=(walking?5:3.6)*k
+      g.lineWidth=overview?1.5*k:(walking?5:3.6)*k
       g.lineCap='round'
       if(!walking) g.setLineDash([6,9])
       g.stroke(walking?walkRoute:airRoute)
@@ -156,27 +161,28 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
       g.strokeStyle='#a1b5b69a'
       g.strokeRect(full.x-full.width/2,full.z-full.depth/2,full.width,full.depth)
     }
-    const pins=full===corso || full===west ? (walking?departures:localPins)
+    const pins=full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits)
       : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
     for (const {x,z,label:[text,dx,dz,align]} of pins) {
       g.beginPath()
-      g.arc(x,z,(full?10:8)*k,0,Math.PI*2)
+      g.arc(x,z,(overview?4.5:full?10:8)*k,0,Math.PI*2)
       g.fillStyle='#ffcf54'
       g.fill()
-      g.lineWidth=(full?4:3)*k
+      g.lineWidth=(overview?1.5:full?4:3)*k
       g.strokeStyle='#192e36'
       g.stroke()
-      if (full) {
-        g.font='800 '+38*k+'px Manrope'
+      if (full && (!overview || overviewLabels.has(text))) {
+        const offset=overview?k*.45:1
+        g.font='800 '+(overview?24:38)*k+'px Manrope'
         g.textAlign=align??'center'
         g.strokeStyle='#16252f'
-        g.lineWidth=8*k
-        g.strokeText(text,x+dx,z+dz)
+        g.lineWidth=(overview?4:8)*k
+        g.strokeText(text,x+dx*offset,z+dz*offset)
         g.fillStyle='#fff'
-        g.fillText(text,x+dx,z+dz)
+        g.fillText(text,x+dx*offset,z+dz*offset)
       }
     }
-    if (!contains(full ?? area,p.x,p.z)) { g.restore(); return }
+    if (!contains(full ?? city,p.x,p.z)) { g.restore(); return }
     g.translate(p.x,p.z)
     g.scale(k,k)
     g.rotate(p.heading*rad)
@@ -186,17 +192,18 @@ export function chart(network:Network, buildings:Building[], context:[Point[],nu
     g.fillStyle=glow
     g.beginPath()
     g.moveTo(0,0)
-    g.arc(0,0,112,-2.16,-.98)
+    g.arc(0,0,overview?46:112,-2.16,-.98)
     g.fill()
     g.beginPath()
-    g.moveTo(0,-24)
-    g.lineTo(17,17)
-    g.lineTo(0,9)
-    g.lineTo(-17,17)
+    const tip=overview?11:24, wing=overview?7:17
+    g.moveTo(0,-tip)
+    g.lineTo(wing,tip*.7)
+    g.lineTo(0,tip*.38)
+    g.lineTo(-wing,tip*.7)
     g.closePath()
     g.fillStyle='#ffcb40'
     g.strokeStyle='#fff'
-    g.lineWidth=4
+    g.lineWidth=overview?2:4
     g.shadowColor='#12212b'
     g.shadowBlur=6
     g.fill()

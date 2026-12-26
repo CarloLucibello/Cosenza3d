@@ -303,7 +303,7 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
   }
   const n=all.length, data=new Float32Array(n*STRIDE)
   all.forEach((p,i)=>data.set(p,i*STRIDE))
-  const nearRange=mobile?0:230, midRange=mobile?330:480
+  const nearRange=mobile?0:230, midRange=mobile?330:480, farRange=mobile?1100:1500
   const sets={ near:instances('near',mobile?1:4200,0,branches), mid:instances('mid',n,mobile?0:1,branches), far:instances('far',n,mobile?-1:0) }
   const group=new THREE.Group()
   group.name='Alberi'
@@ -327,6 +327,7 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
     for (let i=0;i<n;i++) {
       const o=i*STRIDE, x=data[o], y=data[o+1], z=data[o+2]
       const dx=x-cx, dy=y-cy, dz=z-cz, d=Math.sqrt(dx*dx+dy*dy+dz*dz)
+      if (d>farRange+350*data[o+6]) continue
       let target=sets.far
       if (!first) {
         const r=Math.max(data[o+4],data[o+5])+3+d*slack
