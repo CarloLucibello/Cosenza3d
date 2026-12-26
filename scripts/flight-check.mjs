@@ -1,15 +1,15 @@
-import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
+import { launch } from './browser.mjs'
 
 const args=process.argv.slice(2)
 const out=process.env.FLIGHT_OUTPUT || '.cache/flight'
 await mkdir(out,{recursive:true})
 const host=await preview({preview:{host:'127.0.0.1',port:4183,strictPort:false,open:false}})
 const url=host.resolvedUrls.local[0]+'?check=1'
-const browser=await chromium.launch({channel:process.env.CHROME_CHANNEL||'chrome',headless:true})
+const browser=await launch()
 const errors=[]
 async function open(touch=false) {
   const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:900},isMobile:touch,hasTouch:touch})
