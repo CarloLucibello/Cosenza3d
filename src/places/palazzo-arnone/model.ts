@@ -9,14 +9,14 @@ const ORIGIN: P2 = [237.4, -170.9]
 const f = frame(...ORIGIN, 128)
 // Same origin with the axes turned: g.u = -f.v, g.v = f.u, for ridges that run along f.v.
 const g = frame(...ORIGIN, 38)
-const Y0 = 260.4
+const Y0 = 261.2
 const Y = (h: number) => Y0 + h
 
 const LEN = 89.8, DEPTH = 14.6
 const TOWER = { u0: 78.6, u1: LEN, out: 3 }
 const NOTCH = { u0: 54, u1: 69, v: -29 }
 // Heights above Y0. Rear wings stand on much higher ground, their eaves are read off the photos (+-2 m).
-const H = { eave: 17.9, ridge: 19.7, attic: 20.6, atticRidge: 25.2, deep: 21.8, plinth: 2.7, sc1: 7.1, sc2: 12.6, rearB: 16.9, rearC: 15.4, spine: 19.5, block: 21.5, blockRidge: 25.5 }
+const H = { eave: 17.9, ridge: 19.7, attic: 17.8, atticRidge: 22.4, deep: 19.8, plinth: 2.7, sc1: 7.1, sc2: 12.6, rearB: 16.9, rearC: 15.4, spine: 19.5, block: 21.5, blockRidge: 25.5 }
 const FRONT_BLOCK = 29
 
 type Height = number | ((x: number, z: number) => number)
