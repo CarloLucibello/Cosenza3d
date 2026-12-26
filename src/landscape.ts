@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { type Ground, type Network, type WaterPoint, random, clamp, weir } from './geo.ts'
+import { type Ground, type WaterPoint, clamp, weir } from './geo.ts'
 
 export function daylight(scene: THREE.Scene, mobile: boolean) {
   const sun = new THREE.DirectionalLight(0xffedd3, 2.59)
@@ -90,6 +90,26 @@ export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Textu
     map.colorSpace=THREE.SRGBColorSpace
     map.anisotropy=4
     const material=new THREE.MeshLambertMaterial({map})
+    material.onBeforeCompile = shader => {
+      shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
+      shader.fragmentShader = `varying vec2 vGround;
+        float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+        float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+          return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+        ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+        {
+          float dist=length(vViewPosition);
+          float luma=dot(diffuseColor.rgb,vec3(.3,.55,.15));
+          float woody=1.-smoothstep(.07,.16,luma);
+          float near=1.-smoothstep(40.,380.,dist);
+          float grain=(n2(vGround*.7)-.5)*.34+(n2(vGround*2.3+9.1)-.5)*.2+(n2(vGround*6.1+3.7)-.5)*.1;
+          float blot=n2(vGround*.075+4.2)-.5;
+          float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
+          float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
+          diffuseColor.rgb*=1.+grain*near*(1.-.5*woody)+blot*.3*near+crowns*woody*(.45+.55*far)*(.4+.6*near+far);
+          diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,1.02,.9),clamp(blot*2.2*near,-1.,1.)*.5+.0);
+        }`)
+    }
     for (const indices of sectors.values()) {
       const geo=new THREE.BufferGeometry()
       for (const [name,attr] of Object.entries(grid.attributes)) geo.setAttribute(name,attr)
@@ -105,47 +125,94 @@ export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Textu
 }
 
 export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
-  const pos:number[]=[], uv:number[]=[], index:number[]=[]
+  const pos:number[]=[], uv:number[]=[], flow:number[]=[], depth:number[]=[], index:number[]=[]
+  const bed=(c:number,half:number)=>.07-clamp((Math.abs(c)-half)*.52-.52,-2.4,4.2)
   for (const channel of channels) {
     channel.forEach(({x,z,y,half,along},i) => {
       const a=channel[Math.max(0,i-1)], b=channel[Math.min(i+1,channel.length-1)]
-      const angle=Math.atan2(b.z-a.z,b.x-a.x)
+      const angle=Math.atan2(b.z-a.z,b.x-a.x), tx=Math.cos(angle), tz=Math.sin(angle)
       const off=pos.length/3
-      for (const side of [-1,0,1]) {
-        const d=(half+1.6)*side
-        pos.push(x-Math.sin(angle)*d,y+0.07,z+Math.cos(angle)*d)
-        uv.push(side,along)
+      // Offsets from the axis, in metres: the outer ones fade out over the sloping bank.
+      const offsets=[-half-2.1,-half-1.2,-half-.5,-half+.6,-.55*half,0,.55*half,half-.6,half+.5,half+1.2,half+2.1]
+      for (const c of offsets) {
+        pos.push(x-tz*c,y+0.07,z+tx*c)
+        uv.push(c,along)
+        flow.push(tx,tz)
+        depth.push(bed(c,half))
       }
       if (!i) return
-      for (const j of [off,off+1]) index.push(j-3,j-2,j,j-2,j+1,j)
+      const n=offsets.length
+      for (let j=0;j<n-1;j++) index.push(off-n+j,off-n+j+1,off+j,off-n+j+1,off+j+1,off+j)
     })
   }
   const geo=new THREE.BufferGeometry()
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
+  geo.setAttribute('flow',new THREE.Float32BufferAttribute(flow,2))
+  geo.setAttribute('depth',new THREE.Float32BufferAttribute(depth,1))
   geo.setIndex(index)
-  geo.computeVertexNormals()
-  const material = new THREE.MeshPhongMaterial({color:0x3e797b,specular:0x9abab6,shininess:31,side:THREE.DoubleSide})
+  const material = new THREE.MeshPhongMaterial({color:0xffffff,specular:0xaab6b6,shininess:70,transparent:true,depthWrite:false,side:THREE.FrontSide})
   const time = { value:0 }
+  const tone=(hex:string)=>({value:new THREE.Color(hex)})
   material.onBeforeCompile = shader => {
-    shader.uniforms.seconds = time
-    shader.uniforms.lip = {value:weir}
-    shader.vertexShader = 'varying vec2 river;\n' + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv;')
-    shader.fragmentShader = 'uniform float seconds, lip; varying vec2 river;\n' + shader.fragmentShader.replace('#include <color_fragment>',`
-      #include <color_fragment>
-      float s=river.y+seconds*1.35, u=river.x;
-      float w=sin(s*4.+sin(u*17.+s*.6)*1.3)+sin(s*6.6-u*13.)*.55;
-      float wave=sin(s*3.1+u*52.)*.4+sin(u*115.-s*1.5)*.24;
-      float edge=smoothstep(.42,.98,abs(river.x));
-      diffuseColor.rgb*=1.+w*.095+wave*.075;
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.25,.32,.195),edge*.69);
-      diffuseColor.rgb+=.17*smoothstep(1.38,1.64,w+wave*.35);
-      float d=lip-river.y;
-      float drop=smoothstep(-.2,.35,d)*(1.-smoothstep(.5,1.2,d));
-      float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,4.6,d+wave+w*.53));
-      float fizz=sin(u*159.+.76*sin(s*10.+u*67.))*.2+wave*.22;
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.79,.88,.84),clamp(drop*(.52+fizz)+foam*(.83+fizz),0.,1.));
-    `)
+    Object.assign(shader.uniforms,{
+      seconds:time, lip:{value:weir},
+      deep:tone('#3a4a3d'), shallow:tone('#968c6e'), horizon:tone('#b6c1ba'), zenith:tone('#8da6af'), foamColor:tone('#e4ebe5'),
+    })
+    shader.vertexShader = `varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater;
+      attribute vec2 flow; attribute float depth;
+      ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vFlow = flow; vDepth = depth;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = position;')
+    shader.fragmentShader = `uniform float seconds, lip; uniform vec3 deep, shallow, horizon, zenith, foamColor;
+      varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater;
+      float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+      float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+        return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+      ` + shader.fragmentShader
+      .replace('#include <color_fragment>',`
+        float u=river.x, s=river.y+seconds*1.1;
+        float dp=max(vDepth,0.);
+        // Gentle ripples as a sum of drifting waves in world space, so the two rivers agree where they meet.
+        vec2 wp=vWater.xz-vFlow*seconds*1.1;
+        vec2 g=vec2(0.); float h=0.;
+        vec4 k1=vec4(1.7,.6,.7,0.), k2=vec4(-2.9,1.4,1.1,2.), k3=vec4(4.6,-2.1,1.9,4.), k4=vec4(.9,3.8,.8,1.), k5=vec4(-6.3,-3.6,2.4,3.), k6=vec4(8.1,4.4,3.1,5.);
+        float ph;
+        ph=dot(k1.xy,wp)+k1.w+seconds*k1.z; h+=.5*sin(ph);  g+=.5*k1.xy*cos(ph);
+        ph=dot(k2.xy,wp)+k2.w+seconds*k2.z; h+=.4*sin(ph);  g+=.4*k2.xy*cos(ph);
+        ph=dot(k3.xy,wp)+k3.w+seconds*k3.z; h+=.25*sin(ph); g+=.25*k3.xy*cos(ph);
+        ph=dot(k4.xy,wp)+k4.w+seconds*k4.z; h+=.2*sin(ph);  g+=.2*k4.xy*cos(ph);
+        ph=dot(k5.xy,wp)+k5.w+seconds*k5.z; h+=.12*sin(ph); g+=.12*k5.xy*cos(ph);
+        ph=dot(k6.xy,wp)+k6.w+seconds*k6.z; h+=.08*sin(ph); g+=.08*k6.xy*cos(ph);
+        g*=.6+.8*n2(wp*.35);
+        float calm=mix(.45,1.,smoothstep(.1,1.2,dp));
+        vec3 wn=normalize(vec3(-g.x*.03*calm,1.,-g.y*.03*calm));
+        vec3 V=normalize(cameraPosition-vWater);
+        float cosv=clamp(dot(wn,V),0.,1.);
+        float fres=.04+.6*pow(1.-cosv,4.);
+        vec3 R=reflect(-V,wn);
+        vec3 sky=mix(horizon,zenith,smoothstep(.0,.65,R.y));
+        float depthT=smoothstep(.0,1.5,dp);
+        vec3 body=mix(shallow,deep,depthT);
+        body*=1.+h*.07*depthT+(n2(vec2(u*1.6,s*1.2))-.5)*.16;
+        float shore=1.-smoothstep(.0,.45,dp);
+        float wobble=n2(vec2(u*3.,s*2.2+seconds*.7));
+        diffuseColor.rgb=body;
+        // Foam at the weir and thin lines on the shallows.
+        float d=lip-river.y;
+        float streak=n2(vec2(u*5.5,s*.7))*.6+n2(vec2(u*13.,s*1.9))*.4;
+        float drop=smoothstep(-.2,.35,d)*(1.-smoothstep(.5,1.2,d));
+        float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,5.5,d+(streak-.5)*3.2+h*.4));
+        float lace=shore*smoothstep(.55,.85,wobble)*.34;
+        float whiteness=clamp(drop*(.5+streak*.6)+foam*(.55+streak*.5)+lace,0.,1.);
+        diffuseColor.rgb=mix(diffuseColor.rgb,foamColor,whiteness);
+        diffuseColor.a=smoothstep(.0,.4,vDepth)*mix(.9,1.,depthT)*(1.-.0*shore);
+        float mirror=fres*(1.-whiteness)*(.6+.4*depthT);
+      `)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+        normal=normalize((viewMatrix*vec4(wn,0.)).xyz);`)
+      .replace('#include <opaque_fragment>',`
+        outgoingLight=mix(outgoingLight,sky*(.85+.3*smoothstep(.2,.9,h*.5+.5)),clamp(mirror,0.,.85));
+        #include <opaque_fragment>`)
   }
   const mesh=new THREE.Mesh(geo,material)
   mesh.receiveShadow=true
@@ -153,65 +220,4 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
   return time
 }
 
-function foliageGeometry() {
-  const g = new THREE.IcosahedronGeometry(1,0)
-  const pos = g.getAttribute('position')
-  const colors:number[] = []
-  for (let i=0;i<pos.count;i++) {
-    const l=clamp(.83+pos.getY(i)*.39,.45,1.2)
-    colors.push(l,l,l*.97)
-  }
-  g.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-  g.computeVertexNormals()
-  return g
-}
-
-export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: Ground, mobile: boolean) {
-  const rand=random(6631), dummy=new THREE.Object3D(), color=new THREE.Color()
-  const crownGeo=foliageGeometry(), trunkGeo=new THREE.CylinderGeometry(.13,.21,1,5,1,true)
-  const crownMat=new THREE.MeshLambertMaterial({vertexColors:true})
-  const trunkMat=new THREE.MeshLambertMaterial({color:0x6a5137})
-  const palette=['#688238','#677a38','#809142','#486c32','#6e833c','#538045','#678b48','#3c5a35','#788140']
-  const buckets = new Map<number,Network['trees']>()
-  for (const tree of trees) {
-    const [x,z]=tree
-    if (Math.abs(x+92)<7 && Math.abs(z-295)<11) continue
-    if (mobile && Math.max(Math.abs(x),Math.abs(z))>470 && rand()<.66) continue
-    const key=Math.floor((x+750)/375)+4*Math.floor((z+750)/375)
-    if (!buckets.has(key)) buckets.set(key,[])
-    buckets.get(key)!.push(tree)
-  }
-  for (const list of buckets.values()) {
-    const trunks = new THREE.InstancedMesh(trunkGeo,trunkMat,list.length)
-    const leaves = new THREE.InstancedMesh(crownGeo,crownMat,list.length*3)
-    let k=0
-    list.forEach(([x,z,dm],i)=>{
-      const h=dm/10, y=ground(x,z)-.35, r=rand(), cypress=r<.14, pine=r>.8
-      const w=h*(cypress?.105:pine?.39:.335)*(.84+.38*rand())
-      const crownH=h*(cypress?.49:pine?.23:.39)
-      const trunkH=h-crownH
-      dummy.position.set(x,y+trunkH/2,z)
-      dummy.rotation.set(0,rand()*6.28,0)
-      dummy.scale.set(h/9,trunkH,h/9)
-      dummy.updateMatrix()
-      trunks.setMatrixAt(i,dummy.matrix)
-      const tint=cypress ? '#325537' : palette[Math.floor(rand()*palette.length)]
-      const patches=cypress || mobile || Math.max(Math.abs(x),Math.abs(z))>520 ? 1:3
-      for (let j=0;j<patches;j++) {
-        const s=j===0?1:.49+rand()*.28
-        const a=rand()*6.28
-        const offset=j===0?0:w*.65
-        dummy.position.set(x+Math.cos(a)*offset,y+trunkH-(j?rand()*.12*h:0),z+Math.sin(a)*offset)
-        dummy.scale.set(w*s,crownH*s,w*s*(.9+rand()*.23))
-        dummy.rotation.set(rand()*.15,rand()*6.28,rand()*.15)
-        dummy.updateMatrix()
-        leaves.setMatrixAt(k,dummy.matrix)
-        leaves.setColorAt(k++,color.set(tint).multiplyScalar(.79+rand()*.4))
-      }
-    })
-    leaves.count=k
-    trunks.castShadow=leaves.castShadow=true
-    leaves.receiveShadow=true
-    scene.add(leaves,trunks)
-  }
-}
+export { vegetation } from './vegetation.ts'
