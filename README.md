@@ -1,68 +1,67 @@
 # Cosenza3d
 
-Pilota un drone nel centro storico di Cosenza. Il volo guidato di 90 secondi parte dalla confluenza del Crati e del Busento, passa davanti al Duomo e sale al Castello normanno-svevo. L'ultima virata guarda verso la città moderna. Riprendi i comandi in qualsiasi punto del percorso.
+Pilota un drone sopra il centro storico di Cosenza direttamente nel browser. Puoi esplorare in volo libero o seguire un percorso di 90 secondi dalla confluenza del Crati e del Busento al Castello normanno-svevo, passando davanti al Duomo.
 
-![Partenza dalla confluenza del Crati e del Busento](docs/volo/partenza.jpg)
+![Vista dal drone alla partenza, sopra la confluenza del Crati e del Busento](docs/volo/partenza.jpg)
 
-## Avvio
+## Come giocare
 
-Servono Node.js 22.13 o successivo, npm e un browser con WebGL 2. Le mappe e i dati altimetrici sono già nel repository.
+Scarica il progetto da **Code → Download ZIP** ed estrai la cartella. Per avviare la demo in locale servono Node.js 22.13 o successivo, npm e un browser con WebGL 2. I dati della città sono già inclusi.
+
+Apri un terminale nella cartella estratta ed esegui questi comandi.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Apri l'indirizzo locale stampato da Vite. Per produrre la versione statica usa `npm run build` e servi la cartella `dist/` via HTTP. Puoi controllarla in locale con `npm run preview`.
+Apri nel browser l'indirizzo stampato nel terminale. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno dei sette punti di partenza.
 
-## Sul telefono
-
-**Si gioca solo in orizzontale.** Se ruoti il telefono in verticale, il volo si ferma e i comandi si disattivano. Tornando in orizzontale riparti dallo stesso punto.
-
-- La leva sinistra sposta il drone. Quella destra regola quota e rotazione.
-- Trascina un dito sul paesaggio per inclinare lo sguardo. Rilascia le leve per fermarti in aria.
-- Tocca la mappa per scegliere una delle sette partenze, comprese San Domenico, San Francesco di Paola e il Teatro Rendano.
-- Da **Pausa → Prova prestazioni** puoi misurare la fluidità del volo guidato sul dispositivo. Il risultato resta sullo schermo.
-
-Per provare la build dal telefono sulla stessa rete Wi-Fi privata, esegui `npm run build` e poi `npm run preview -- --host 0.0.0.0`. Apri l'indirizzo di rete indicato da Vite. Il server di anteprima sarà raggiungibile dagli altri dispositivi della rete finché non lo chiudi con Ctrl+C.
-
-## Da computer
+### Da computer
 
 | Comando | Azione |
 |---|---|
-| W / S, A / D | Avanti e indietro, spostamento laterale |
+| W / S | Avanti e indietro |
+| A / D | Spostamento laterale |
 | E / Q | Sali e scendi |
-| Mouse trascinato o frecce | Gira e inclina la visuale |
+| Trascinamento del mouse o frecce | Gira e inclina la visuale |
 | Rotella | Inclina la visuale |
 | Maiusc | Accelera |
-| G / R | Avvia o interrompi la guida, torna alla partenza |
-| M / L | Apri la mappa, attiva o disattiva le etichette |
-| P / Esc | Pausa e ripresa |
-| F / ? | Schermo intero dove disponibile, comandi |
+| G | Avvia o interrompi il volo guidato |
+| R | Torna alla confluenza |
+| M / L | Apri la mappa / mostra o nascondi le etichette |
+| P / Esc | Metti in pausa o riprendi |
+| F / ? | Schermo intero, dove disponibile / guida ai comandi |
 
-## Area della prova
+### Da telefono
 
-Il perimetro di volo è un quadrato di 1 km di lato. Il rilievo circostante si estende per 12 km. I dati sono locali e i modelli 3D vengono costruiti nel browser. Il terreno vicino e gli edifici centrali sono divisi in settori da 250 m. Il gioco carica l'intero riquadro di prova all'avvio.
+Tieni il telefono **in orizzontale**. Se lo giri in verticale, il volo si ferma e riprende dallo stesso punto quando torni in orizzontale.
 
-Per valutare il panorama senza suggerimenti, aggiungi `?tour&hud=0` all'indirizzo. Per richiamare una vista usa ad esempio `?t=39&hud=0`. Le immagini di [Piazza Duomo](docs/volo/piazza.jpg) e della [corte del Castello](docs/volo/corte.jpg) sono catture del gioco.
+- Muovi la leva sinistra per spostarti e quella destra per salire, scendere o ruotare. Rilascia le leve per fermarti in aria.
+- Trascina un dito sul paesaggio per orientare la visuale. Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
+- Apri **Pausa → Prova prestazioni** per misurare la fluidità sul tuo dispositivo durante il volo guidato.
 
-Le altezze sono stimate. Le facciate ordinarie, gli argini, le chiome e molti dettagli delle coperture sono procedurali. Le collisioni considerano terreno, acqua, edifici e ponti. Alberi e piccoli arredi restano attraversabili.
-
-## Sviluppo e prove
+Per aprire la demo sul telefono, collegalo alla stessa rete Wi-Fi privata del computer. Dalla cartella del progetto, dopo `npm ci`, esegui i comandi qui sotto sul computer e apri sul telefono l'indirizzo indicato accanto a **Network**.
 
 ```sh
-npm run check:world
-npm test
-npm run check:flight -- --benchmark
-npm run check:flight -- --soak
+npm run build
+npm run preview -- --host 0.0.0.0
 ```
 
-`npm test` controlla geometrie e pilotaggio, costruisce il gioco e lo avvia in Chrome locale tramite Playwright. Le due misure successive riusano l'ultima build. Le catture e i dati finiscono in `.cache/flight/`. Consulta il [rapporto di volo](docs/prova-di-volo.md) per ripetere il confronto.
+## Stato della demo
 
-## Dati e modelli
+La prima demo esplorabile copre **1 km² del centro storico**. Intorno all'area di volo si vedono la città moderna e i rilievi della valle. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola e il Teatro Rendano dalla mappa.
 
-- [Fonti, licenze e attribuzioni](public/data/README.txt) · [Rilievo TINITALY](docs/rilievo.md) · [Edifici EUBUCCO](docs/edifici.md)
-- [Duomo, Castello e confluenza](docs/monumenti.md) · [Ponti](docs/ponti.md) · [Confronti fotografici dei tre complessi](docs/places/confronti.md)
-- [Piano di lavoro](PIANO-COSENZA.md) · [Incarichi paralleli](CLAUDE-PARALLELO.md)
+Le altezze degli edifici sono stimate e molte facciate e coperture sono generate a partire dalle sagome. Le collisioni tengono conto di terreno, acqua, edifici e ponti. Alberi e piccoli arredi sono attraversabili.
 
-Per rigenerare i dati con uv, segui prima la preparazione del rilievo e il download del parquet della Calabria descritti nelle rispettive schede. Esegui nell'ordine `uv run scripts/terrain.py`, `uv run scripts/buildings.py`, `uv run scripts/streets.py`. Le interrogazioni OpenStreetMap possono restituire aggiornamenti rispetto all'estratto incluso.
+I comandi touch sono stati collaudati in emulazione. Le prove su iPhone e Android fisici sono ancora in programma. [Rapporto di volo](docs/prova-di-volo.md)
+
+[Vista su Piazza Duomo](docs/volo/piazza.jpg) · [Vista sulla corte del Castello](docs/volo/corte.jpg)
+
+## Prossimi obiettivi
+
+- Estendere il volo verso Corso Mazzini e Piazza Bilotti.
+- Rifinire edifici, monumenti e spazi pubblici per rendere riconoscibili i quartieri anche senza le etichette.
+- Caricare i dettagli della città man mano che ci si avvicina e verificare la fluidità del volo su telefoni reali.
+
+[Piano di lavoro](PIANO-COSENZA.md) · [Fonti e crediti](public/data/README.txt) · [Guida per chi contribuisce](AGENTS.md)
