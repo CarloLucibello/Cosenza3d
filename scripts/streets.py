@@ -68,7 +68,10 @@ def square(radius):
 
 NEAR = unary_union([square(860), box(NEW[0] - 110, NEW[1] - 110, NEW[2] + 110, NEW[3])])
 SHEETS = unary_union([box(*OLD), box(*NEW)])  # the area of the two detailed ground textures
-FADE = 60  # metres over which the measured ground gives way to the procedural one at the edge of the sheets
+# Beyond the intermediate sheet of scripts/collegamento.py there is only the valley: the measured ground gives way
+# to the procedural one over FADE metres there, and nowhere else (the sheets overlap with a feathered edge).
+LINK = box(-3420, -3120, 750, 750)
+FADE = 120
 
 
 def clipped(points, area, tolerance=0.25):
@@ -707,10 +710,10 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
         urban = np.maximum(urban, blur(streets, 1.5) * built)
     lid = canopy.fields(measured, bounds, n, scale) if measured is not None and close else None
     if lid is not None:
-        # Distance from the edge of the detailed sheets, measured on a canvas that extends past the texture.
+        # Distance from the edge of the intermediate sheet, measured on a canvas that extends past the texture.
         pad = round(FADE * scale) + 2
         sheets = Image.new("L", (n[0] + 2 * pad, n[1] + 2 * pad), 0)
-        ImageDraw.Draw(sheets).polygon([(u + pad, v + pad) for u, v in xy(list(SHEETS.exterior.coords))], fill=255)
+        ImageDraw.Draw(sheets).polygon([(u + pad, v + pad) for u, v in xy(list(LINK.exterior.coords))], fill=255)
         edge = ndi.distance_transform_edt(np.asarray(sheets) > 0)[pad:-pad, pad:-pad] / scale
         reach = smooth(edge, 0, FADE).astype(np.float32)
         blend = lambda a, b: a + (b - a) * reach

@@ -47,25 +47,26 @@ class Survey:
     low: np.ndarray  # shrubs and hedges between 0.6 m and MIN_HEIGHT
 
 
-def eubucco_rings():
+def eubucco_rings(bounds):
     import footprints
-    return [list(g.exterior.coords) for _, shape in footprints.footprints() for g in getattr(shape, "geoms", [shape])]
+    return [list(g.exterior.coords) for _, shape in footprints.footprints(bounds)
+            for g in getattr(shape, "geoms", [shape])]
 
 
-def survey(footprints, bridges):
+def survey(footprints, bridges, bounds=COVERAGE):
     """Separate vegetation from roofs, bridge decks and walls.
 
     A solid top has no penetration (first = last) in its whole neighbourhood, while a crown always
     has some. Roof and wall edges blur over a metre or two, so close to a solid thing a cell must
     show real penetration to count as a plant.
     """
-    x0, z0, x1, z1 = COVERAGE
-    dtm, first, last = (lidar.grid(p, COVERAGE, 1) for p in ("dtm", "first", "last"))
+    x0, z0, x1, z1 = bounds
+    dtm, first, last = (lidar.grid(p, bounds, 1) for p in ("dtm", "first", "last"))
     valid = np.isfinite(dtm) & np.isfinite(first) & np.isfinite(last)
     dtm, first, last = (np.where(valid, a, 0) for a in (dtm, first, last))
     height = np.clip(first - dtm, 0, None)
     gap = first - last
-    houses = rasterize([*footprints, *eubucco_rings()], dtm.shape, (x0, z0))
+    houses = rasterize([*footprints, *eubucco_rings(bounds)], dtm.shape, (x0, z0))
     deck = Image.new("L", dtm.shape[::-1], 0)
     draw = ImageDraw.Draw(deck)
     for path, width in bridges:
@@ -89,7 +90,7 @@ WINDOWS = ((2, 4, 1.5), (4, 7, 2.0), (7, 11, 2.6), (11, 16, 3.2), (16, 60, 3.8))
 
 
 def crowns(sv, window=1.0):
-    """Individual crowns as arrays x, z, height, radius, area, mean penetration (not set here)."""
+    """Individual crowns as arrays x, z, height, radius, area."""
     height = ndi.gaussian_filter(sv.chm, window)
     height = np.where(sv.veg, height, 0)
     peaks = np.zeros(height.shape, bool)
@@ -118,16 +119,15 @@ def slope_map(a, sigma):
     return np.degrees(np.arctan(np.hypot(gx, gz)))
 
 
-def distance(paths, shape, origin):
-    """Distance in cells to the nearest of the polylines."""
-    im = Image.new("L", shape[::-1], 255)
+def channel_mask(rivers, shape, origin):
+    im = Image.new("L", shape[::-1], 0)
     draw = ImageDraw.Draw(im)
-    for path, width in paths:
-        draw.line([(x - origin[0], z - origin[1]) for x, z in path], fill=0, width=max(1, round(width)))
-    return ndi.distance_transform_edt(np.asarray(im) > 0)
+    for path, width in rivers:
+        draw.line([(x - origin[0], z - origin[1]) for x, z in path], fill=255, width=max(1, round(width)), joint="curve")
+    return np.asarray(im) > 0
 
 
-def species(sv, c, rivers, orchards, gardens, slope):
+def species(sv, c, wet, orchards, gardens, slope):
     """Kind of every crown from its shape and place. Positions and sizes are measured, the species is a guess."""
     rng = np.random.default_rng(5)
     x, z, h, r = c["x"], c["z"], c["h"], c["r"]
@@ -138,8 +138,7 @@ def species(sv, c, rivers, orchards, gardens, slope):
     closed = at(ndi.uniform_filter(sv.veg.astype(np.float32), 17))
     around = at(ndi.uniform_filter(sv.chm, 15))
     prominence = h / np.maximum(around / np.maximum(closed, .15), 1)
-    water = at(distance([(p, 1) for p, _ in rivers], sv.veg.shape, sv.origin)) - np.mean([w for _, w in rivers]) / 2
-    near_water = water < 26
+    near_water = at(wet) < 26
     houses = at(ndi.uniform_filter(sv.houses.astype(np.float32), 25))
     cultivated = at(orchards) > 0
     garden = at(gardens) > 0
@@ -147,10 +146,10 @@ def species(sv, c, rivers, orchards, gardens, slope):
 
     # Olive groves: low round crowns in the open, more likely where the land is terraced or planted.
     low = (h > 2.8) & (h < 8.5) & (r > 1.3) & (r < 4.4) & (shape > .36) & (closed < .62) & ~near_water & (at(slope) < 26)
-    patches = ndi.gaussian_filter(rng.standard_normal(sv.veg.shape).astype(np.float32), 22)
-    patches = at(np.argsort(np.argsort(patches.ravel())).reshape(patches.shape) / patches.size)
+    patch = at(ndi.gaussian_filter(rng.standard_normal(sv.veg.shape).astype(np.float32), 22))
+    patch = np.argsort(np.argsort(patch)) / patch.size
     chance = .3 + .35 * terraced + .4 * cultivated - .3 * (houses > .3)
-    olive = low & (patches < chance)
+    olive = low & (patch < chance)
 
     kind = np.full(h.size, KINDS["broadleaf"])
     kind[olive] = KINDS["olive"]
@@ -172,49 +171,79 @@ class Cover:
     kind: np.ndarray  # kind of the crown above every cell, -1 elsewhere
 
 
-def measure(footprints, roads, rivers, areas):
-    """Everything the ground and the plants of `network.json` take from the LiDAR."""
-    sv = survey(footprints, [(r["p"], r["w"]) for r in roads if r["bridge"]])
-    basin, c = crowns(sv)
+def measure(footprints, roads, rivers, areas, bounds=COVERAGE):
+    """Everything the ground and the plants take from the LiDAR in the rectangle `bounds`.
+
+    `roads` and `rivers` are the dictionaries of scripts/streets.py (`p`, `w`, `bridge`), `areas` its
+    (category, polygon) pairs.
+    """
+    sv = survey(footprints, [(r["p"], r["w"]) for r in roads if r["bridge"]], bounds)
     shape = sv.veg.shape
+    basin, c = crowns(sv)
     orchards = rasterize([p for k, p in areas if k == "orchard"], shape, sv.origin)
     gardens = rasterize([p for k, p in areas if k in ("garden", "park", "cemetery")], shape, sv.origin)
-    channel = [(r["p"], r["w"]) for r in rivers]
+    channel = channel_mask([(r["p"], r["w"]) for r in rivers], shape, sv.origin)
+    wet = ndi.distance_transform_edt(~channel) if channel.any() else np.full(shape, 1e4, np.float32)
     c["r"] = np.clip(c["r"], 1, np.minimum(.8 * c["h"], 11))
-    c["kind"] = species(sv, c, channel, orchards, gardens, slope_map(sv.dtm, 2))
-    wet = distance([(p, 1) for p, _ in channel], shape, sv.origin)
+    c["kind"] = species(sv, c, wet, orchards, gardens, slope_map(sv.dtm, 2))
     col = np.clip((c["x"] - sv.origin[0]).astype(int), 0, shape[1] - 1)
     row = np.clip((c["z"] - sv.origin[1]).astype(int), 0, shape[0] - 1)
-    half = np.mean([w for _, w in channel]) / 2
-    keep = (wet[row, col] > half - 1) & ~ndi.binary_erosion(sv.houses, disk(1))[row, col]
+    keep = (wet[row, col] >= 1) & ~ndi.binary_erosion(sv.houses, disk(1))[row, col]
     by_label = np.full(len(c["label"]) + 1, -1)
     by_label[c["label"]] = c["kind"]
     return Cover(sv, {k: v[keep] for k, v in c.items()}, np.where(sv.veg, by_label[basin], -1))
 
 
-def plants(cover, inside):
-    """Trees as [x, z, height_dm + 1000 * kind, crown radius_dm] where `inside(x, z)` holds."""
+def plants(cover, inside, maximum=None):
+    """Trees as [x, z, height_dm + 1000 * kind, crown radius_dm] where `inside(x, z)` holds.
+
+    Above `maximum` the biggest crowns stay, with a preference for those standing in groups.
+    """
     t = cover.trees
-    keep = inside(t["x"], t["z"])
-    out = [[round(float(x), 1), round(float(z), 1), int(round(h * 10)) + 1000 * int(k), int(round(r * 10))]
-           for x, z, h, r, k in zip(t["x"][keep], t["z"][keep], t["h"][keep], t["r"][keep], t["kind"][keep])]
-    return out
+    keep = np.flatnonzero(inside(t["x"], t["z"]))
+    if maximum is not None and keep.size > maximum:
+        from scipy.spatial import cKDTree
+        near = cKDTree(np.column_stack([t["x"][keep], t["z"][keep]]))
+        neighbours = np.array([len(n) for n in near.query_ball_point(near.data, 12)]) - 1
+        size = t["r"][keep] ** 2 * np.sqrt(t["h"][keep])
+        keep = keep[np.argsort(-size * (1 + .25 * np.minimum(neighbours, 4)))[:maximum]]
+    return [[round(float(t["x"][i]), 1), round(float(t["z"][i]), 1), int(round(t["h"][i] * 10)) + 1000 * int(t["kind"][i]),
+             int(round(t["r"][i] * 10))] for i in keep]
+
+
+def trees(rect, excluded=None, maximum=None, footprints=(), roads=(), rivers=(), areas=()):
+    """Measured trees of the rectangle (west, north, east, south), outside the shapely geometry `excluded`.
+
+    Returns [x, z, height_dm + 1000 * kind, crown radius_dm] for at most `maximum` plants. The optional
+    lists are those of scripts/streets.py: extra building outlines, roads (for the bridges), rivers and areas.
+    """
+    import shapely
+    west, north, east, south = rect
+    bounds = (west - 20, north - 20, east + 20, south + 20)
+
+    def inside(x, z):
+        ok = (x >= west) & (x <= east) & (z >= north) & (z <= south)
+        return ok & ~shapely.contains_xy(excluded, x, z) if excluded is not None else ok
+
+    cover = measure(footprints, roads, rivers, areas, bounds)
+    return plants(cover, inside, maximum)
 
 
 def covered(x, z):
-    """True where the LiDAR leaves no gap, with a margin from its edge."""
+    """True where the centre survey leaves no gap, with a margin from its edge."""
     x0, z0, x1, z1 = COVERAGE
     return (x > x0 + 8) & (x < x1 - 8) & (z > z0 + 8) & (z < z1 - 8)
 
 
 def fields(cover, bounds, n, scale):
-    """Measured layers of the ground texture of `bounds`, resampled to `n` pixels."""
+    """Measured layers of the ground texture of `bounds`, resampled to `n` pixels (`scale` pixels per metre, or one per axis)."""
     sv = cover.sv
     x0, z0 = bounds[:2]
+    sx, sz = scale if isinstance(scale, tuple) else (scale, scale)
 
     def resample(a):
         im = Image.fromarray(np.ascontiguousarray(a, np.float32), "F")
-        return np.asarray(im.transform(n, Image.Transform.AFFINE, (1 / scale, 0, x0 - sv.origin[0] + .5, 0, 1 / scale, z0 - sv.origin[1] + .5),
+        return np.asarray(im.transform(n, Image.Transform.AFFINE, (1 / sx, 0, x0 - sv.origin[0] + .5, 0, 1 / sz, z0 - sv.origin[1] + .5),
                                        Image.Resampling.BILINEAR), np.float32)
 
     def of(*names):

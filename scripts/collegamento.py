@@ -10,14 +10,17 @@ import json
 from pathlib import Path
 
 import numpy as np
+import shapely
+from scipy import ndimage as ndi
 from PIL import Image, ImageDraw, ImageFilter
 from pyproj import Transformer
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 import buildings as building_data
+import canopy
 from footprints import ORIGIN_E, ORIGIN_N, records
-from streets import WIDTHS, download
+from streets import PALETTE, WIDTHS, download, fbm, mix, smooth
 from terrain import near_grid, save
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,6 +44,9 @@ CONTEXT_AREA = box(CONTEXT_CENTER[0] - 3200, CONTEXT_CENTER[1] - 3200,
                    CONTEXT_CENTER[0] + 3200, CONTEXT_CENTER[1] + 3200)
 NETWORK_EXCLUDE = unary_union((WEST_NETWORK, CENTER_NETWORK))
 TO_WGS = Transformer.from_crs(4326, 32633, always_xy=True)
+TREES = 12000  # plants of the whole sheet, the biggest crowns and the groups first
+FADE = 120  # metres from the edge of the sheet over which the measured ground gives way to the valley
+VEGETATION = {"wood", "forest", "scrub", "grass", "meadow", "orchard", "park", "garden", "cemetery"}
 
 
 def rings(geom, simplify=0.2):
@@ -141,15 +147,64 @@ def osm_network():
             "bridges": bridges, "trees": []}, surface_roads, areas
 
 
-def texture(items, roads, rivers, areas, dem):
+def measured_ground(cover, dem, urban, lawn):
+    """Natural ground from the LiDAR survey: crowns by species, olive groves, shrubs, terraces, meadow, dry grass and soil."""
+    bounds, size = (X0, Z0, X1, Z1), (WIDTH, HEIGHT)
+    scale = (WIDTH / (X1 - X0), HEIGHT / (Z1 - Z0))
+    lid = canopy.fields(cover, bounds, size, scale)
+    P = PALETTE
+    n_big = fbm(size, bounds, [(260, 1), (90, .7)])
+    n_mid = fbm(size, bounds, [(45, 1), (14, .6)])
+    n_fine = fbm(size, bounds, [(6, 1), (2.2, .7)])
+    plots = fbm(size, bounds, [(130, 1)])
+    gy, gx = np.gradient(dem, (Z1 - Z0) / HEIGHT, (X1 - X0) / WIDTH)
+    south = np.clip(-gy / (np.hypot(gx, gy) + 1e-3), -1, 1) * smooth(lid["slope"], 2, 8)
+    slope = lid["slope"] + 3.2 * n_mid
+    crown = lid["crown"]
+    elevation = smooth(dem, 250, 340)
+    dry = smooth(.55 * south + .5 * elevation + .38 * n_big + .16 * n_mid + .2, .45, .95)
+    bare = smooth(slope, 13, 26) * smooth(n_mid + .5 * n_big + .6 * south, .6, 1.5) * (1 - crown)
+    grove = smooth(lid["olive"], .04, .3) * (1 - crown)
+    flat = smooth(-slope, -6, -2.5) * (1 - crown) * (1 - urban)
+
+    col = mix(P["grass"], P["grass_lush"], smooth(n_mid - .4 * dry, -.2, .9) * (1 - dry))
+    col = mix(col, P["dry"], dry)
+    col = mix(col, P["straw"], dry * smooth(n_fine, .3, 1.2) * .7)
+    plot = (np.floor(plots * 1.7).astype(int) % 3)[..., None]
+    field = np.where(plot == 0, P["grass_lush"], np.where(plot == 1, P["straw"], P["soil"]))
+    col = col + (field - col) * (flat * .5)[..., None]
+    col = mix(col, P["olive"], grove * .75)
+    col = mix(col, P["bare"], bare * .85)
+    col = mix(col, P["clay"], bare * smooth(n_fine, .2, 1.4) * .6)
+    col = mix(col, P["marl"], bare * smooth(-n_fine, .5, 1.5) * .5)
+    col = mix(col, P["scrub"], lid["low"] * .5)
+    col = mix(col, P["garden"], lawn * (1 - crown) * .35)
+    col = mix(col, P["soil"], lid["riser"] * (1 - crown) * .3)
+    leaf = mix(P["wood"], P["wood_dark"], smooth(-n_fine, -.4, 1.2))
+    leaf = mix(leaf, P["wood_light"], smooth(n_fine, .6, 1.8) * .8)
+    for layer, tint in (("olive_crown", "olive_crown"), ("shrub_crown", "scrub"), ("fresh_crown", "wood_light"),
+                        ("dark_crown", "wood_dark")):
+        leaf = mix(leaf, P[tint], lid[layer] * .85)
+    leaf = leaf * (1 + .36 * lid["relief"][..., None])
+    col = mix(col, leaf, crown)
+    col = col * (1 - ((.34 * lid["riser"] * (1 - crown)) + .13 * lid["hollow"] * (1 - urban))[..., None])
+    col *= 1 + (n_fine * .6)[..., None] * np.array([.12, .105, .09], np.float32) * (1 - .4 * crown[..., None])
+    # One pixel is one metre: finer detail only costs bytes.
+    return ndi.gaussian_filter(col, (.9, .9, 0))
+
+
+def valley_colors():
+    """The far texture of scripts/streets.py under the whole sheet, to meet it at the edge."""
+    valley = Image.open(DATA / "valley.webp").convert("RGB")
+    k = valley.width / 12000
+    return np.asarray(valley.transform((WIDTH, HEIGHT), Image.Transform.AFFINE, (
+        (X1 - X0) / WIDTH * k, 0, (X0 + 6000) * k, 0, (Z1 - Z0) / HEIGHT * k, (Z0 + 6000) * k), Image.Resampling.BILINEAR), np.float32)
+
+
+def texture(items, roads, rivers, areas, dem, cover):
     dem = np.asarray(Image.fromarray(dem.astype(np.float32), "F").resize(
         (WIDTH, HEIGHT), Image.Resampling.BICUBIC), np.float32)
-    gy, gx = np.gradient(dem, (Z1 - Z0) / HEIGHT, (X1 - X0) / WIDTH)
-    slope = np.clip(np.hypot(gx, gy) * 8, 0, 1)
-    elevation = np.clip((dem - 220) / 250, 0, 1)
-    color = np.stack((117 - 12 * slope + 11 * elevation,
-                      137 - 22 * slope - 11 * elevation,
-                      79 - 17 * slope - 5 * elevation), axis=-1)
+    color = valley_colors()
 
     def xy(points):
         return [(round((x - X0) * WIDTH / (X1 - X0)), round((z - Z0) * HEIGHT / (Z1 - Z0)))
@@ -160,18 +215,27 @@ def texture(items, roads, rivers, areas, dem):
     for building in items:
         mask.polygon(xy(building["ring"]), fill=255)
     urban = np.clip(np.asarray(density.filter(ImageFilter.GaussianBlur(14)), np.float32) / 74, 0, 1)
+    # Next to the valley the ground takes its colours, so that the sheet meets it without a seam.
+    across = np.minimum(np.minimum(np.arange(WIDTH) * (X1 - X0) / WIDTH, (WIDTH - np.arange(WIDTH)) * (X1 - X0) / WIDTH)[None, :],
+                        np.minimum(np.arange(HEIGHT) * (Z1 - Z0) / HEIGHT, (HEIGHT - np.arange(HEIGHT)) * (Z1 - Z0) / HEIGHT)[:, None])
+    reach = smooth(across, 0, FADE).astype(np.float32)[..., None]
+    lawns = Image.new("L", (WIDTH, HEIGHT))
+    lawn_draw = ImageDraw.Draw(lawns)
+    for category, polygon in areas:
+        if category in {"park", "garden", "cemetery"}:
+            lawn_draw.polygon(xy(polygon), fill=255)
+    lawn = np.asarray(lawns.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255
+    color = color + (measured_ground(cover, dem, urban, lawn) - color) * reach
     color += (np.array((160, 153, 135), dtype=np.float32) - color) * urban[..., None]
     image = Image.fromarray(color.astype(np.uint8), "RGB")
     draw = ImageDraw.Draw(image)
 
-    colors = {"wood": (62, 83, 48), "forest": (62, 83, 48), "scrub": (105, 117, 68),
-              "park": (103, 133, 71), "garden": (112, 142, 77), "grass": (123, 142, 81),
-              "meadow": (124, 144, 84), "water": (76, 102, 111), "pitch": (102, 132, 71),
-              "cemetery": (111, 133, 76), "orchard": (101, 125, 68),
+    colors = {"water": (76, 102, 111), "pitch": (102, 132, 71),
               "commercial": (158, 150, 131), "industrial": (158, 150, 131), "retail": (158, 150, 131),
               "square": (193, 180, 157)}
     for category, polygon in areas:
-        draw.polygon(xy(polygon), fill=colors.get(category, (115, 137, 79)))
+        if category not in VEGETATION:
+            draw.polygon(xy(polygon), fill=colors.get(category, (115, 137, 79)))
     for building in items:
         draw.polygon(xy(building["ring"]), fill=(177, 168, 151))
     for river in rivers:
@@ -197,51 +261,23 @@ def texture(items, roads, rivers, areas, dem):
         line = LineString(road["p"])
         for d in np.arange(4, line.length - 5, 8):
             draw.line(xy([line.interpolate(s).coords[0] for s in (d, d + 2.8)]), fill=(155, 150, 138))
-    image.save(DATA / "collegamento.webp", quality=79, method=5)
+    image.save(DATA / "collegamento.webp", quality=54, method=5)
 
 
-def tree_items(items, roads, rivers, areas, dem):
-    rng = np.random.default_rng(34922587)
-    exclude = unary_union((OLD_TOWN_TILE, CORSO_TILE, WEST_NETWORK))
-    structure = unary_union([Polygon(b["ring"]) for b in items])
-    green_types = {"wood", "forest", "scrub", "park", "garden", "grass", "meadow", "orchard", "cemetery"}
-    green_layers = {}
-    for kind, points in areas:
-        if kind in green_types:
-            green_layers.setdefault(kind, []).append(Polygon(points))
-    green_layers = {kind: unary_union(polygons) for kind, polygons in green_layers.items()}
-    hard = [structure.buffer(3)]
-    hard.extend(LineString(road["p"]).buffer(road["w"] / 2 + 3, cap_style="round") for road in roads)
-    hard.extend(LineString(river["p"]).buffer(river["w"] / 2 + 2, cap_style="round") for river in rivers)
-    hard.extend(Polygon(points) for kind, points in areas
-                if kind in {"square", "pitch", "commercial", "industrial", "retail", "water"})
-    blocked = unary_union(hard)
-    # Sampling the native 5 m grid keeps the slope decision aligned with the ground.
-    dz, dx = np.gradient(dem.astype(np.float32), STEP, STEP)
-    slope = np.degrees(np.arctan(np.hypot(dx, dz)))
-    out = []
-    axis_x = np.arange(X0 + 8, X1 - 8, 11)
-    axis_z = np.arange(Z0 + 8, Z1 - 8, 11)
-    for z0 in axis_z:
-        for x0 in axis_x:
-            x, z = x0 + rng.uniform(-3.2, 3.2), z0 + rng.uniform(-3.2, 3.2)
-            point = Point(x, z)
-            if exclude.contains(point) or blocked.contains(point):
-                continue
-            col = min(max(round((x - X0) / STEP), 0), dem.shape[1] - 1)
-            row = min(max(round((z - Z0) / STEP), 0), dem.shape[0] - 1)
-            local_slope = slope[row, col]
-            cover = max(({"wood": .82, "forest": .82, "park": .48, "garden": .3,
-                          "orchard": .55, "meadow": .12, "grass": .12,
-                          "cemetery": .23, "scrub": .18}.get(kind, 0)
-                         for kind, polygon in green_layers.items() if polygon.contains(point)), default=0)
-            probability = max(cover, .11 if local_slope > 14 else .035 if local_slope > 8 else .012)
-            if rng.random() >= probability:
-                continue
-            kind = int(rng.choice([0, 1, 2, 3, 6], p=[.58, .08, .14, .12, .08]))
-            height_dm = int(rng.integers(16, 30) if kind == 6 else rng.integers(65, 145))
-            out.append([round(x, 1), round(z, 1), kind * 1000 + height_dm])
-    print(f"Vegetazione: {len(out)} alberi e arbusti, fuori dai tile dettagliati")
+def survey_cover(items, roads, rivers, areas):
+    """LiDAR survey of the whole sheet: crowns, species and ground cover."""
+    return canopy.measure([b["ring"] for b in items], roads, rivers, areas, (X0 - 20, Z0 - 20, X1 + 20, Z1 + 20))
+
+
+def tree_exclusion():
+    # The detailed sheets bring their own plants.
+    return unary_union((OLD_TOWN_TILE, CORSO_TILE, WEST_NETWORK))
+
+
+def tree_items(cover):
+    exclude = tree_exclusion()
+    out = canopy.plants(cover, lambda x, z: (x >= X0) & (x <= X1) & (z >= Z0) & (z <= Z1) & ~shapely.contains_xy(exclude, x, z), TREES)
+    print(f"Vegetazione: {len(out)} alberi e arbusti misurati, fuori dai tile dettagliati")
     return out
 
 
@@ -252,8 +288,9 @@ def main():
     items, context = building_items()
     network, roads, areas = osm_network()
     rivers = [*network["rivers"], *json.loads((DATA / "network.json").read_text())["rivers"]]
-    network["trees"] = tree_items(items, roads, rivers, areas, dem)
-    texture(items, roads, rivers, areas, dem)
+    cover = survey_cover(items, roads, rivers, areas)
+    network["trees"] = tree_items(cover)
+    texture(items, roads, rivers, areas, dem, cover)
     out = {"buildings": items, "context": context, "network": network}
     (DATA / "collegamento.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n")
     print(f"Scritti collegamento.bin {dem.shape[1]}×{dem.shape[0]} a {STEP} m, collegamento.json e collegamento.webp")
