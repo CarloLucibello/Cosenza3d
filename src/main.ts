@@ -139,13 +139,13 @@ async function start() {
   else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,get scene(){return active.scene},visit}})
   clearInput=instruments.input.clear
-  // Small parts that are invisible from afar. Their shadows still go into the static map.
+  // Small parts that are invisible from afar, and with a negative range their stand-ins. The shadows still go into the static map.
   const fine:[THREE.Mesh,THREE.Sphere,number][]=[]
   scene.updateMatrixWorld()
   scene.traverse(o=>{
-    if (!(o instanceof THREE.Mesh) || !o.userData.range) return
+    if (!(o instanceof THREE.Mesh) || !(o.userData.range || o.userData.beyond)) return
     o.geometry.computeBoundingSphere()
-    fine.push([o,o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld),o.userData.range])
+    fine.push([o,o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld),o.userData.range ?? -o.userData.beyond])
   })
   const canvas=renderer.domElement
   canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
@@ -164,7 +164,10 @@ async function start() {
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     active.sky.position.copy(camera.position)
     active.light(x,z,renderer.shadowMap)
-    for (const [mesh,{center,radius},range] of fine) mesh.visible=renderer.shadowMap.needsUpdate || center.distanceTo(camera.position)-radius<range
+    for (const [mesh,{center,radius},range] of fine) {
+      const near=center.distanceTo(camera.position)-radius<Math.abs(range)
+      mesh.visible=range<0?!near:near || renderer.shadowMap.needsUpdate
+    }
     clock.value+=Math.min(.1,dt)
     draw(active.scene)
     if (first) {

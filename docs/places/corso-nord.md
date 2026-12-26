@@ -1,6 +1,6 @@
 # Corso Mazzini nord
 
-Da Via Marini Serra a Piazza Bilotti: 28 palazzi nei 14 isolati elencati in `src/corso/nord.ts`, generati da `src/corso/palazzo.ts` attraverso `src/places/corso-nord.place.ts`. Autore: Claude Code, 26 dicembre 2026. Circa 92 800 triangoli (limite 95 000): i fronti sul retro hanno finestre semplici e larghe campate (`rear`), nessun muro cieco tranne le pareti in comune.
+Da Via Marini Serra a Piazza Bilotti: 28 palazzi nei 14 isolati elencati in `src/corso/nord.ts`, generati da `src/corso/palazzo.ts` attraverso `src/places/corso-nord.place.ts`. I fronti sul retro hanno finestre semplici (`rear`).
 
 ## Cosa è documentato
 - **Torre di mattoni con MANGO** (`39b755d80029423a-0`, parte nord): piano terra scuro con fascia nera più 6 piani; fronte nord di 5 campate con logge rientranti nelle campate 1, 3 e 5, parapetti di mattoni e cordoli di cemento grigio a ogni piano; fianco est con ZARA. Altezza totale 24 m: la scala di Kennedy 2 dà 24-25 m contro i 22 m EUBUCCO.
@@ -16,4 +16,4 @@ Facciate senza foto utile (39b7 sud, cd63 centro e sud, 23af, 6eee retro, 15bd, 
 Wikimedia Commons, CC BY-SA 4.0: Benjamin Smith, 8 marzo 2026 ([Piazza Carlo Bilotti](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg), [Kennedy 1](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_1.jpg), [Kennedy 2](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg)); Lupo silano 1914, [Piazza Kennedy](https://commons.wikimedia.org/wiki/File:Piazza_Kennedy_Cosenza.jpg), 30 giugno 2019, e [Testa di cariatide](https://commons.wikimedia.org/wiki/File:Testa_di_cariatide_-_Cosenza.jpg), 17 ottobre 2015; Vittorio martire, [Filosofi guerrieri](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri.jpg) e le altre cinque foto del 6 settembre 2017. Contorni: OpenStreetMap contributors (ODbL), EUBUCCO, ortofoto del 10 ottobre 2025.
 
 ## Confronti
-Kennedy 1 e 2 (verso sud, a x = -497, z = -1237 e -1276), Carlo Bilotti (-568,-1366), Filosofi 3 e 0. Differenze rimaste: balconi della torre di mattoni (nella foto sono logge), finestre sempre aperte invece di persiane chiuse, ritmo dei prospetti laterali.
+Kennedy 1 e 2 (verso sud, a x = -497, z = -1237 e -1276), Carlo Bilotti (-568,-1366), Filosofi 3 e 0. Differenze rimaste: finestre sempre aperte invece di persiane chiuse, ritmo dei prospetti laterali.

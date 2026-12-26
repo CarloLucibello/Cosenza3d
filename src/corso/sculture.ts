@@ -49,6 +49,8 @@ export function sculture(ground:Ground,mobile=false) {
     if (wide && base-ground(w.x,w.z)>.5) obstacles.push({ ring:box(plinth), top:base })
   }
   const group=new THREE.Group()
-  group.add(parts.mesh('Sculture del MAB'))
+  const mesh=parts.mesh('Sculture del MAB')
+  mesh.userData.range=mobile?250:900
+  group.add(mesh)
   return { object:group, obstacles }
 }

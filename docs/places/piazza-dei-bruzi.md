@@ -35,6 +35,5 @@ Testi: [scheda 3313 del Censimento delle architetture contemporanee](https://cen
 - **Stimato**: tutte le altezze dei piani, la posizione dell'elmo (-203,-441, circa 4 m di incertezza), le dimensioni di elmo e vasca (3,2 m e 4,2 x 15,5 m), la pianta della chiesa (10,5 x 24 m, 4 m), i palazzi senza foto e i lati non visti del municipio.
 
 ## Differenze note
-- Alberi di strada e di giardino dai dati OSM: due si trovano davanti alla porta della chiesa; non li ho toccati.
-- Il piccolo edificio EUBUCCO `f529fdd37ec54e71-0` (31 m2, circa -221,-464) è rimasto: nell'ortofoto è un furgone sul bordo della strada.
+- La sagoma EUBUCCO `f529fdd37ec54e71-0` (31 m², circa -221,-464) è esclusa: nell'ortofoto è un furgone sul bordo della strada.
 - Le facciate sul retro e su Viale Trieste sono generiche; il tetto del municipio è schematico.

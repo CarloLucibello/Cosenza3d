@@ -47,9 +47,30 @@ Il primo fotogramma è arrivato dopo 1,35 s su localhost. I campioni a intervall
 
 Sono passati i nove controlli del mondo, compresi quelli sulle collisioni degli argini e sul posizionamento di auto e lampioni. Gli edifici generici usano 314.792 triangoli. Il margine minimo del percorso resta 7,56 m a 39,64 s. Il collaudo desktop e touch emulato ha incluso il cambio di orientamento. I tempi della tabella si riferiscono al desktop.
 
+## Corso Mazzini
+
+Misure dopo l'aggiunta di [Corso Mazzini](places/corso-mazzini.md) all'area centrale, con lo stesso computer, browser e area di 1440 × 900 pixel della sezione precedente.
+
+| Percorso | Fotogrammi | FPS mediani | p95 | Massimo | Oltre 100 ms | Triangoli, al massimo |
+|---|---:|---:|---:|---:|---:|---:|
+| Centro storico, 90 s | 5.396 | 59,9 | 16,8 ms | 83,3 ms | 0 | 1.665.776 |
+| Corso Mazzini, 90 s | 5.396 | 59,9 | 16,8 ms | 83,2 ms | 0 | 1.316.429 |
+
+Il trasferimento iniziale sale da 4,35 a 5,55 MB e il primo fotogramma arriva dopo circa 2 s su localhost.
+
+| Triangoli disegnati con le impostazioni per telefono, in migliaia | 0 s | 9 s | 18 s | 34 s | 46 s | 60 s | 75 s | 90 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Centro storico, prima | 819 | 779 | 693 | 588 | 543 | 478 | 742 | 778 |
+| Centro storico, dopo | 910 | 883 | 806 | 729 | 693 | 625 | 1.113 | 1.152 |
+| Corso Mazzini | 894 | 877 | 834 | 761 | 705 | 662 | 535 | 1.131 |
+
+Dal Castello si vede anche il Corso, per questo il carico cresce negli ultimi secondi del volo sul centro storico. I palazzi lontani perdono infissi, vetri e ringhiere, sostituiti da un guscio scuro dietro le aperture: oltre 900 m su desktop e 230 m su telefono. **La fluidità su telefoni reali resta da misurare.**
+
+Sono passati i 15 controlli del mondo e il collaudo desktop, zona ovest e touch emulato. Il volo sul Corso mantiene almeno 7,28 m dagli ostacoli.
+
 ## Ripetizione
 
-Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
+Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
 
 Restano da verificare i dispositivi fisici. Su iPhone con Safari e Android con Chrome apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzontale e lascia terminare il volo senza toccare le leve. Annota modello, versione del browser, risoluzione, FPS mediani e p95. L'obiettivo del piano è almeno 30 FPS su telefono.
 

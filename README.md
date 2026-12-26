@@ -14,6 +14,10 @@ Dal centro storico puoi volare senza interruzioni fino a Corso Mazzini e Piazza 
 
 Per volare nella zona ovest apri la **mappa** con **M** o tocca la minimappa. Seleziona **Città 2000 e via degli Stadi**, poi scegli la rotatoria di Città 2000, via degli Stadi, lo stadio San Vito-Gigi Marulla o il Campo Scuola. Usa la stessa mappa per tornare nel centro storico. **R** e l’icona della casa riportano alla confluenza.
 
+![Corso Mazzini, prima e dopo il modello di palazzi, piazze e sculture](docs/volo/corso-mazzini.jpg)
+
+[Corso Mazzini, fonti e dettagli](docs/places/corso-mazzini.md)
+
 ![La rotatoria di Città 2000 vista verso il sottopasso](docs/volo/citta-2000.jpg)
 
 [Via degli Stadi](docs/volo/via-degli-stadi.jpg) · [Stadio, torri e Campo Scuola](docs/volo/marulla.jpg) · [Riferimenti fotografici](docs/places/via-stadi.md)

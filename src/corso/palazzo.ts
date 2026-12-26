@@ -5,7 +5,7 @@ import { surface, weather } from '../materials.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane } from '../roofs.ts'
 import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 
-type Skin=Record<'walls'|'details'|'glass'|'roofs'|'rails',Batch>
+type Skin=Record<'walls'|'details'|'glass'|'roofs'|'rails'|'voids',Batch>
 type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean }
 type Opening={ from:number, to:number, low:number, high:number, kind:string }
 
@@ -76,7 +76,7 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
 }
 
 class Mason {
-  skin:Skin={walls:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch()}
+  skin:Skin={walls:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch()}
   detail:boolean
   constructor(detail:boolean) { this.detail=detail }
 
@@ -298,6 +298,8 @@ class Mason {
       this.panel(walls,f,0,f.length,p.from?start:level-2.2,eave,0,wall,p.from?1:.8)
       return
     }
+    // Seen from afar, a dark shell behind the openings stands for frames and panes.
+    this.panel(this.skin.voids,f,0,f.length,start,eave-.2,-.25,hex('#59626a'))
     const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
     const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
     if (p.ground>0) {
@@ -337,7 +339,7 @@ class Mason {
     const {kind,pitch=.3,over=.6,attic=.95}=p.roof
     if (kind==='flat') {
       const cover=hex(p.roof.color ?? '#b7b3aa')
-      for (const {triangle} of roofTriangles(p.ring,holes,[[0,0,0]])) tri(details,triangle.map(([x,z]):Vec=>[x,eave+.04,z]),cover,up)
+      for (const {triangle} of roofTriangles(p.ring,holes,[[0,0,0]])) tri(this.skin.walls,triangle.map(([x,z]):Vec=>[x,eave+.04,z]),cover,up)
       if (attic>.05) for (const f of sides) {
         this.panel(this.skin.walls,f,0,f.length,eave,eave+attic,0,hex(f.look.wall))
         this.pieces(f,0,f.length,(a,b,k,[x,,z])=>quad(details,this.point(f,a,eave,-.22,k),this.point(f,b,eave,-.22,k),this.point(f,b,eave+attic,-.22,k),this.point(f,a,eave+attic,-.22,k),shade(wall,.9),[-x,0,-z]))
@@ -350,7 +352,7 @@ class Mason {
     const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
     // Pale and grey roofs are sheet metal, the others tiles.
     const bright=Math.max(c.r,c.g,c.b), metal=bright-Math.min(c.r,c.g,c.b)<.2*bright
-    const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(details,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
+    const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(this.skin.walls,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
     for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
       slope(triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),triangle,plane)
     for (const [ring,hole] of [[p.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
@@ -483,7 +485,11 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false) {
     mesh.name=name
     mesh.castShadow=name!=='rails' && name!=='glass'
     mesh.receiveShadow=true
-    if (name==='rails') { mesh.renderOrder=2; mesh.userData.range=mobile?260:520 }
+    if (name==='rails') mesh.renderOrder=2
+    const far=mobile?230:900
+    if (name==='rails') mesh.userData.range=mobile?150:520
+    else if (name==='details' || name==='glass') mesh.userData.range=far
+    else if (name==='voids') { mesh.userData.beyond=far; mesh.castShadow=false }
     object.add(mesh)
   }
   return {object,obstacles}

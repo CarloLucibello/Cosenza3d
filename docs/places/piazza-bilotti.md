@@ -1,6 +1,6 @@
 # Piazza Bilotti
 
-Piazza Carlo Bilotti, ricostruita fra il 2012 e il 2017 sopra un parcheggio interrato: un piano di pietra chiara sopraelevato rispetto alle strade, con una vela a gradoni, parapetti di vetro, un padiglione di vetro e il gruppo corten di Giuseppe Gallo. Moduli: `src/places/piazza-bilotti.place.ts`, `src/corso/bilotti.ts` (piano, vela, parapetti, pavimento) e `src/corso/bilotti-arredo.ts` (padiglione, sculture, fioriere, pali). Sostituisce le sagome `e17a4fef65ea4463-0` (il padiglione) e `0e360134fbfd4a14-0` (la vela). Autore: Claude Code, 26 dicembre 2026.
+Piazza Carlo Bilotti, ricostruita fra il 2012 e il 2017 sopra un parcheggio interrato: un piano di pietra chiara sopraelevato rispetto alle strade, con una vela inclinata, parapetti di vetro, un padiglione di vetro e il gruppo corten di Giuseppe Gallo. Moduli: `src/places/piazza-bilotti.place.ts`, `src/corso/bilotti.ts` (piano, vela, parapetti, pavimento) e `src/corso/bilotti-arredo.ts` (padiglione, sculture, fioriere, pali). Sostituisce le sagome `e17a4fef65ea4463-0` (il padiglione) e `0e360134fbfd4a14-0` (la vela).
 
 ## Cosa è modellato
 - **Piano**: poligono di circa 3 600 m² da z -1466 a z -1370. Superficie piana inclinata come il terreno (piano ai minimi quadrati sul terreno lungo il bordo, alzato di 0,3 m), con muri di contenimento fino sotto il terreno e lastre di pietra 0,6 x 1,2 m. Resta sopra il terreno di almeno 0,05 m e ha ostacoli a fasce di 6 m che ne seguono la pendenza.
