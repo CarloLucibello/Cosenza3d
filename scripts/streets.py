@@ -1,18 +1,24 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pyproj>=3.7,<4", "shapely>=2.1,<3", "pillow>=11", "numpy>=2", "rasterio>=1.4", "certifi>=2025.1"]
+# dependencies = ["pyproj>=3.7,<4", "shapely>=2.1,<3", "pillow>=11", "numpy>=2", "scipy>=1.14", "rasterio>=1.4",
+#                 "certifi>=2025.1", "duckdb>=1.2"]
 # ///
 """Prepare ground materials, waterways, roads, vegetation and crossings."""
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
+import shapely
 from pyproj import Transformer
+from scipy import ndimage as ndi
 from shapely.geometry import LineString, Point, box
 from shapely.ops import unary_union
+
+import canopy
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/osm"
@@ -61,6 +67,8 @@ def square(radius):
 
 
 NEAR = unary_union([square(860), box(NEW[0] - 110, NEW[1] - 110, NEW[2] + 110, NEW[3])])
+SHEETS = unary_union([box(*OLD), box(*NEW)])  # the area of the two detailed ground textures
+FADE = 60  # metres over which the measured ground gives way to the procedural one at the edge of the sheets
 
 
 def clipped(points, area, tolerance=0.25):
@@ -87,7 +95,7 @@ def hex_rgb(h):
 
 PALETTE = {k: hex_rgb(v) for k, v in dict(
     urban="#aaa18d", yard="#9f9683", paved="#cdbfa6",
-    wood="#4a5c36", wood_dark="#37492c", wood_light="#667640",
+    wood="#4a5c36", wood_dark="#37492c", wood_light="#667640", olive_crown="#76804f",
     scrub="#6f7a47", scrub_dry="#868452",
     grass="#7b8d4c", grass_lush="#6a8745", dry="#a89a62", straw="#bba977",
     bare="#a98f64", clay="#b89d72", marl="#a0957f",
@@ -606,8 +614,13 @@ def mix(a, b, t):
     return a + (b - a) * t[..., None]
 
 
-def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=None):
-    """Paint one ground texture at `scale` pixels per metre. `under` is a finished neighbour to fade into."""
+def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=None, measured=None):
+    """Paint one ground texture at `scale` pixels per metre. `under` is a finished neighbour to fade into.
+
+    With a LiDAR survey (`measured`) the vegetation and the relief come from the survey: the fields are those of the
+    older procedural method inside the first tens of metres from the edge of the detailed sheets, so that
+    the valley texture still matches there.
+    """
     close = bounds != VALLEY
     x0, z0, x1, z1 = bounds
     n = (round((x1 - x0) * scale), round((z1 - z0) * scale))
@@ -692,6 +705,15 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
             stroke(sdraw, r["p"], 255, r["w"] + 13)
         built = smooth(blur(houses, 45), .16, .3) * (1 - cover("park", "garden"))
         urban = np.maximum(urban, blur(streets, 1.5) * built)
+    lid = canopy.fields(measured, bounds, n, scale) if measured is not None and close else None
+    if lid is not None:
+        # Distance from the edge of the detailed sheets, measured on a canvas that extends past the texture.
+        pad = round(FADE * scale) + 2
+        sheets = Image.new("L", (n[0] + 2 * pad, n[1] + 2 * pad), 0)
+        ImageDraw.Draw(sheets).polygon([(u + pad, v + pad) for u, v in xy(list(SHEETS.exterior.coords))], fill=255)
+        edge = ndi.distance_transform_edt(np.asarray(sheets) > 0)[pad:-pad, pad:-pad] / scale
+        reach = smooth(edge, 0, FADE).astype(np.float32)
+        blend = lambda a, b: a + (b - a) * reach
     slope = steep + 3.2 * n_mid
     wet = np.clip(shore * 1.3, 0, 1) * smooth(-slope, -9, -3)
     wood = (smooth(slope, 10 if close else 6, 23 if close else 15) * .95 + .3 * n_big + .12 * n_mid + cover("wood", "forest")
@@ -706,6 +728,16 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     grove = np.maximum(grove * (1 - wood) * (1 - urban), cover("orchard"))
     garden = smooth(density, .03, .14) * (1 - smooth(density, .3, .55)) * (1 - wood * .6)
     terrace = smooth(slope, 7, 14) * (1 - wood) * np.maximum(garden, grove) * (1 - bare)
+    legacy = dict(wood=wood, grove=grove, garden=garden, urban=urban, bare=bare, slope=slope)  # what `plant` sees
+    if lid is not None:
+        crown_m = lid["crown"]
+        slope = blend(slope, lid["slope"] + 3.2 * n_mid)
+        wood = blend(wood, crown_m)
+        urban = blend(urban, urban * (1 - crown_m))
+        bare = blend(bare, smooth(slope, 13, 26) * smooth(n_mid + .5 * n_big + .6 * south, .6, 1.5) * (1 - wood))
+        grove = blend(grove, smooth(lid["olive"], .04, .3) * (1 - crown_m))
+        garden = blend(garden, smooth(density, .03, .14) * (1 - smooth(density, .3, .55)) * (1 - wood * .6))
+        terrace = smooth(slope, 7, 14) * (1 - wood) * np.maximum(garden, grove) * (1 - bare)
 
     P = PALETTE
     shade = n_fine * .6 + n_tiny * .4
@@ -727,14 +759,28 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     col = mix(col, mix(P["scrub"], P["scrub_dry"],
                        smooth(n_mid + .4 * dry * 3, .0, 1.2)), smooth(wood, .15, .45))
     crown = smooth(wood, .45, .9)
-    canopy = mix(P["wood"], P["wood_dark"],
+    leaf = mix(P["wood"], P["wood_dark"],
                  smooth(-n_fine, -.4, 1.2))
-    canopy = mix(canopy, P["wood_light"], smooth(n_tiny + .5 * n_fine, .6, 1.8) * .8)
-    col = mix(col, canopy, crown)
-    # Terraces follow the contour lines; their risers are darker than the flats.
+    leaf = mix(leaf, P["wood_light"], smooth(n_tiny + .5 * n_fine, .6, 1.8) * .8)
+    if lid is not None:
+        # Measured crowns: the species tints the crown and its height sets the brightness.
+        crown = blend(crown, lid["crown"])
+        for layer, tint in (("olive_crown", "olive_crown"), ("shrub_crown", "scrub"), ("fresh_crown", "wood_light"),
+                            ("dark_crown", "wood_dark")):
+            leaf = mix(leaf, P[tint], lid[layer] * reach * .85)
+        leaf = leaf * (1 + .36 * (lid["relief"] * reach)[..., None])
+        col = mix(col, P["scrub"], lid["low"] * reach * .5)
+    col = mix(col, leaf, crown)
+    # Terraces follow the contour lines (measured risers, or contours of the coarse grid); risers are darker than the flats.
     phase = (height / 2.6 + .35 * n_mid) % 1
     riser = (1 - smooth(np.abs(phase - .5) * 2, .0, .1)) * terrace
-    col = col * (1 - .2 * riser[..., None]) * (1 + .05 * terrace[..., None] * (phase[..., None] - .5))
+    if lid is not None:
+        riser = blend(riser, lid["riser"] * (1 - lid["crown"]))
+        terrace = terrace * (1 - reach)
+        col = mix(col, P["soil"], riser * reach * .3)
+        col *= 1 - .13 * (lid["hollow"] * reach * (1 - urban))[..., None]
+    darkness = .2 + (.14 * reach if lid is not None else 0)
+    col = col * (1 - (darkness * riser)[..., None]) * (1 + .05 * terrace[..., None] * (phase[..., None] - .5))
     col *= 1 + shade[..., None] * np.array([.12, .105, .09], np.float32) * (1 - .4 * crown[..., None])
     # Built-up ground: courtyards and lanes between houses.
     yard = mix(P["urban"], P["yard"],
@@ -818,8 +864,7 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     blocked = ((blur(houses, 2.2) > .02) | (squares > .1) | (water > .1)
                | (cover("pitch", "square") > .2) | (np.asarray(road_mask) > 20)
                | (np.asarray(monuments) > 20))
-    fields = dict(wood=wood, grove=grove, garden=garden, urban=urban, bank=bank, shore=shore,
-                  dry=dry, bare=bare, density=density, blocked=blocked, slope=slope,
+    fields = dict(legacy, bank=bank, shore=shore, dry=dry, density=density, blocked=blocked,
                   park=cover("park"), cemetery=cover("cemetery"), elevation=height)
     return out, plant(bounds, n, fields, rivers, roads)
 
@@ -929,6 +974,19 @@ def plant(bounds, n, f, rivers, roads):
     return keep
 
 
+def keep_route_clear(trees):
+    """Drop the trees whose trunk would stand on the guided walk of src/walk/route.ts."""
+    source = (ROOT / "src/walk/route.ts").read_text()
+    chains = {}
+    for part in source.split("\nexport const ")[1:]:
+        name = part.split(":")[0]
+        chains[name] = [(float(a), float(b)) for a, b in re.findall(r"\[(-?[\d.]+),(-?[\d.]+)\]", part.split("\nconst ")[0])]
+    walk = LineString(chains["riverside"] + chains["telesio"] + chains["promenade"])
+    kept = [t for t in trees if walk.distance(Point(t[0], t[1])) > 1.4 + .003 * (t[2] % 1000)]
+    print(len(trees) - len(kept), "trees removed from the walk")
+    return kept
+
+
 def main():
     if sys.argv[1:] == ["--acqua"]:
         return lidar_water()
@@ -944,16 +1002,24 @@ def main():
             data["roads"].append([path, r["w"]])
     data["bridges"] = lidar_bridges(osm_bridges(roads), grids)
     scene = roads, areas, rivers, footprints
-    city, data["trees"] = draw_ground("city", OLD, 4096 / 1500, *scene)
+    measured = canopy.measure(footprints, roads, rivers, areas)
+    city, data["trees"] = draw_ground("city", OLD, 4096 / 1500, *scene, measured=measured)
     draw_ground("valley", VALLEY, 2048 / 12000, *scene)
-    _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD))
+    _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD), measured=measured)
     data["trees"] += [t for t in trees if not (abs(t[0]) < 750 and t[1] > -750)]
+    # Where the LiDAR leaves a gap the procedural trees stay; elsewhere the measured crowns replace them.
+    data["trees"] = canopy.plants(measured, lambda x, z: shapely.contains_xy(SHEETS, x, z)) + [
+        t for t in data["trees"] if not canopy.covered(t[0], t[1])]
     data["trees"] = [t for t in data["trees"] if all(np.hypot(t[0] - x, t[1] - z) > r for x, z, r in CLEARED)]
+    data["trees"] = keep_route_clear(data["trees"])
+    avenues = []
     for path, step in AVENUES:
         line = LineString(path)
         for d in np.arange(0, line.length, step):
             p = line.interpolate(d + rng.uniform(-.8, .8))
-            data["trees"].append((round(p.x, 1), round(p.y, 1), int(rng.integers(75, 105))))
+            avenues.append((round(p.x, 1), round(p.y, 1), int(rng.integers(75, 105))))
+    # The avenues are traced on the recent aerial view: the young trees the LiDAR saw there give way to them.
+    data["trees"] = [t for t in data["trees"] if all(np.hypot(t[0] - x, t[1] - z) > 3.5 for x, z, _ in avenues)] + avenues
     (DATA / "network.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
     print({k: len(v) for k, v in data.items()})
 

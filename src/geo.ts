@@ -16,7 +16,7 @@ export type River = {
   name: string, p: Point[], w: number, y?: (number | null)[], h?: (number | null)[],
   l?: (Wall | null)[], r?: (Wall | null)[], weirs?: Point[]
 }
-export type Network = { roads: [Point[],number][], rivers: River[], bridges: Bridge[], trees: [number,number,number][] }
+export type Network = { roads: [Point[],number][], rivers: River[], bridges: Bridge[], trees: [number,number,number,number?][] }
 export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t))
