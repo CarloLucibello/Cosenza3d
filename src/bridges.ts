@@ -161,7 +161,7 @@ function customCollision(path:Path, ground:Ground, points:Point[], deckWidth:num
 
 function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground) {
   const path=line(points), w=Math.max(4.1,width+1.0), yAt=deck(batch,path,ground,points,w,new THREE.Color('#66584b'))
-  const steel=new THREE.Color('#b8793c'), lightSteel=new THREE.Color('#d09651'), darkSteel=new THREE.Color('#795032')
+  const paint=new THREE.Color('#b5b0a6'), rust=new THREE.Color('#7b5442'), bars=[new THREE.Color('#8d7263'),new THREE.Color('#a09283'),new THREE.Color('#774f3e')]
   const sleeper=new THREE.Color('#645142'), rail=new THREE.Color('#3f4444'), stone=new THREE.Color('#aaa69a')
   const half=w/2-0.18, top=path.length
   for(let s=0;s<top;s+=0.72) {
@@ -171,20 +171,17 @@ function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground)
   for(const t of [-0.71,0.71]) {
     beam(batch,position(path,0,t,yAt(0)+0.23),position(path,top,t,yAt(top)+0.23),0.12,0.22,rail)
   }
-  const panel=4.5, side=2.2, lower=0.48, upper=3.55
-  for(const t of [-side,side]) {
-    beam(batch,position(path,0,t,yAt(0)+lower),position(path,top,t,yAt(top)+lower),0.27,0.30,darkSteel)
-    beam(batch,position(path,0,t,yAt(0)+upper),position(path,top,t,yAt(top)+upper),0.29,0.32,steel)
-    for(let s=0;s<top;s+=panel) {
-      const e=Math.min(top,s+panel), y0=yAt(s), y1=yAt(e)
-      beam(batch,position(path,s,t,y0+lower),position(path,s,t,y0+upper),0.23,0.28,lightSteel)
-      beam(batch,position(path,s,t,y0+lower),position(path,e,t,y1+upper),0.17,0.23,steel)
-      beam(batch,position(path,s,t,y0+upper),position(path,e,t,y1+lower),0.16,0.22,darkSteel)
-      beam(batch,position(path,s,-side,y0+0.1),position(path,s,side,y0+0.1),0.15,0.16,darkSteel)
-    }
+  // A low girder with a dense lattice: pale paint above, rust below.
+  const panels=Math.round(top/1.7), panel=top/panels, side=2.2, lower=-0.62, upper=1.72
+  for(const t of [-side,side]) for(let i=0;i<=panels;i++) {
+    const s=i*panel, e=s+panel, y0=yAt(s), y1=yAt(e)
+    if(i%5===0 || i===panels) beam(batch,position(path,s,t,y0+lower),position(path,s,t,y0+upper),0.2,0.3,paint)
+    if(i===panels) continue
+    beam(batch,position(path,s,t,y0+lower),position(path,e,t,y1+lower),0.32,0.26,rust)
+    beam(batch,position(path,s,t,y0+upper),position(path,e,t,y1+upper),0.34,0.36,paint)
+    beam(batch,position(path,s,t,y0+lower),position(path,e,t,y1+upper),0.08,0.15,bars[i%3])
+    beam(batch,position(path,s,t,y0+upper),position(path,e,t,y1+lower),0.08,0.15,bars[(i+1)%3])
   }
-  beam(batch,position(path,top,-side,yAt(top)+lower),position(path,top,-side,yAt(top)+upper),0.23,0.28,lightSteel)
-  beam(batch,position(path,top,side,yAt(top)+lower),position(path,top,side,yAt(top)+upper),0.23,0.28,lightSteel)
 
   for(const s of [path.length/3,2*path.length/3]) {
     const topY=yAt(s)-0.58

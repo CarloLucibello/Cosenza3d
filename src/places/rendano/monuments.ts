@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
-import { frame, type Kit, type Frame, type P2 } from './kit.ts'
+import { frame, type Kit, type Frame, type P2 } from '../kit.ts'
 
 export function monuments(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const base = (x: number, z: number) => ground(x, z) - 1

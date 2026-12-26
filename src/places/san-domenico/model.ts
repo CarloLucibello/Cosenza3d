@@ -1,7 +1,6 @@
 import * as THREE from 'three'
-import { surface } from '../../materials.ts'
 import type { Ground, Obstacle } from '../../geo.ts'
-import { Kit, frame, offset, type Frame, type P2, type P3 } from './kit.ts'
+import { Kit, frame, offset, paint, type Frame, type P2, type P3 } from '../kit.ts'
 
 // Church frame: u from the west facade towards the apse, v to the south.
 const ORIGIN: P2 = [-88.2, -305.7]
@@ -18,9 +17,6 @@ const TOWER: P2[] = [[-43.7, -299.7], [-49.9, -297.8], [-51.4, -303.2], [-45.3, 
 
 type Rect = [number, number, number, number]
 type Wall = { a: P2, b: P2, out: P2, len: number }
-
-const std = (color: number, map: THREE.Texture | null = null, roughness = 0.92) =>
-  new THREE.MeshStandardMaterial({ color, map, roughness })
 
 const inside = ([x, z]: P2, r: P2[]) => r.reduce((s, a, i) => {
   const b = r[(i + 1) % r.length]
@@ -342,10 +338,10 @@ export default {
     solid(offset(PALACE, 0.4), palace + 3.1, [WELL])
 
     const object = k.build({
-      church: std(0xe8c6a2), white: std(0xf4e1bd),
-      stone: std(0xe6cca4, surface('stone')), brick: std(0xe3a882, surface('stone')),
-      tiles: std(0xe9a878, surface('roof')), copper: std(0x869d91, null, 0.88),
-      trim: std(0xf3e3c4), dark: std(0x4a443f), wood: std(0x8a5636), lead: std(0xb4b0a4, surface('roof')),
+      church: paint(0xe3c8a6), white: paint(0xf0e0c0),
+      stone: paint(0xe0cba8, 'stone'), brick: paint(0xd9a484, 'stone'),
+      tiles: paint(0xc9ae99, 'roof'), copper: paint(0x869d91),
+      trim: paint(0xefe1c6), dark: paint(0x4a443f, 'smooth'), wood: paint(0x8a5636, 'smooth'), lead: paint(0xb4b0a4, 'roof'),
     })
     return { object, obstacles }
   },
