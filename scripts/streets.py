@@ -15,7 +15,7 @@ import numpy as np
 import shapely
 from pyproj import Transformer
 from scipy import ndimage as ndi
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 import canopy
@@ -990,6 +990,42 @@ def keep_route_clear(trees):
     return kept
 
 
+def waterside(trees, rivers, roads, footprints):
+    """Willows, poplars and shrubs between the water and the river walls, estimated from photos of 2023.
+
+    The survey was flown in March, before the leaves: it misses most of the thin trees along the water.
+    """
+    draw = np.random.default_rng(1809)
+    taken = [Point(t[0], t[1]).buffer(3.5) for t in trees]
+    solid = shapely.STRtree(taken + [Polygon(f).buffer(3) for f in footprints if len(f) > 2]
+                            + [LineString(r["p"]).buffer(r["w"] / 2 + (4 if r["bridge"] else 2)) for r in roads])
+    found = []
+    for r in rivers:
+        path = np.array(r["p"])
+        for i in range(1, len(path) - 1):
+            along = path[i + 1] - path[i - 1]
+            along = along / max(np.hypot(*along), 1e-6)
+            for side, walls in ((-1, r.get("l")), (1, r.get("r"))):
+                if draw.random() > .27:
+                    continue
+                half = min(r["w"] / 2, (r.get("h") or [None] * len(path))[i] or np.inf)
+                reach = walls[i][0] - 1.2 if walls and walls[i] else half + 11
+                if reach < half + 2:
+                    continue
+                away = min(reach, half + 1.6 + abs(draw.normal(0, 4)))
+                x, z = path[i] + away * side * np.array([-along[1], along[0]]) + draw.uniform(-1.5, 1.5) * along
+                spot = Point(x, z)
+                if not shapely.contains_xy(SHEETS, x, z) or len(solid.query(spot, predicate="within")):
+                    continue
+                if any(np.hypot(x - t[0], z - t[1]) < 4 for t in found):
+                    continue
+                kind = draw.choice(["shrub", "willow", "poplar"], p=[.42, .4, .18])
+                low, high = dict(shrub=(15, 32), willow=(45, 85), poplar=(80, 140))[kind]
+                found.append((round(float(x), 1), round(float(z), 1), int(draw.integers(low, high)) + 1000 * KINDS[kind]))
+    print("Lungo i fiumi:", len(found), "piante stimate")
+    return trees + found
+
+
 def main():
     if sys.argv[1:] == ["--acqua"]:
         return lidar_water()
@@ -1014,7 +1050,7 @@ def main():
     data["trees"] = canopy.plants(measured, lambda x, z: shapely.contains_xy(SHEETS, x, z)) + [
         t for t in data["trees"] if not canopy.covered(t[0], t[1])]
     data["trees"] = [t for t in data["trees"] if all(np.hypot(t[0] - x, t[1] - z) > r for x, z, r in CLEARED)]
-    data["trees"] = keep_route_clear(data["trees"])
+    data["trees"] = keep_route_clear(waterside(data["trees"], rivers, roads, footprints))
     avenues = []
     for path, step in AVENUES:
         line = LineString(path)
