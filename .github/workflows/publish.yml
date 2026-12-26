@@ -1,0 +1,55 @@
+name: Pubblica Cosenza3d
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cosenza3d-pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il gioco
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          path: game
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+        working-directory: game
+      - run: npm run build
+        working-directory: game
+      - name: Scarica il repository di pubblicazione
+        uses: actions/checkout@v6
+        with:
+          repository: CarloLucibello/cosenza3d-play
+          ref: main
+          path: pages-site
+          ssh-key: ${{ secrets.COSENZA3D_PAGES_DEPLOY_KEY }}
+      - name: Aggiorna la build pubblica
+        run: |
+          rsync -a --delete game/dist/ pages-site/site/
+          git -C pages-site add -A -- site
+          if git -C pages-site diff --cached --quiet; then
+            exit 0
+          fi
+
+          game_revision=$(git -C game rev-parse --short HEAD)
+          git -C pages-site \
+            -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Pubblica Cosenza3d da $game_revision"
+          git -C pages-site push origin HEAD:main
