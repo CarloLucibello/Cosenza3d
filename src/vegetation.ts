@@ -4,14 +4,14 @@ import { type Ground, type Network, random } from './geo.ts'
 // Kinds as written by scripts/streets.py: height_dm + 1000 * kind (7 = reed, only from the river banks).
 export const kinds = { broadleaf:0, pine:1, cypress:2, olive:3, poplar:4, willow:5, shrub:6, reed:7 } as const
 const tints: string[][] = [
-  ['#4b6233','#43592d','#576c35','#3d5329','#617236','#52683b','#6b7538','#364b27'],
-  ['#33482f','#3b5434','#2e422b'],
-  ['#24382a','#2c4431','#21332a'],
-  ['#7a875f','#848f66','#707d58','#8c9470'],
-  ['#7e9441','#738b3c','#8a9d4b'],
-  ['#90a54c','#869d46','#9bad56'],
-  ['#586a38','#6a7339','#4f6034','#7a7640'],
-  ['#8f9a52','#a39f5c','#7e8d4a'],
+  ['#46593a','#3f5233','#4f6338','#38492e','#586b3a','#4a5f3c','#5f6a3a','#2f4129'],
+  ['#2f4430','#364d34','#2a3d2c'],
+  ['#21352a','#293f2e','#1e2f26'],
+  ['#76825f','#7f8a66','#6c7a58','#868f6e'],
+  ['#76893f','#6d8238','#819547'],
+  ['#889a48','#7f9342','#92a44f'],
+  ['#52633a','#626b37','#4a5a33','#726f3f'],
+  ['#8a9450','#9b9757','#7a8847'],
 ]
 const width = [.4,.34,.09,.5,.13,.4,.8,.28]
 const STRIDE = 10
@@ -108,7 +108,7 @@ function shaders(material: THREE.Material, depth: boolean, leafy: boolean) {
         .replace('#include <color_fragment>',`
           float tdist=length(vViewPosition);
           float tnear=${leafy ? '1.-smoothstep(50.,190.,tdist)' : '0.'};
-          if (vTree.z<.5) diffuseColor.rgb=vec3(.075,.052,.035)*(.75+.5*vTree.x);
+          if (vTree.z<.5) diffuseColor.rgb=vec3(.11,.085,.065)*(.75+.5*vTree.x);
           else {
             float vert=vTree.x, seed=vTree.y;
             float c1=vnoise(vLocal*.42+seed*9.);
@@ -116,8 +116,8 @@ function shaders(material: THREE.Material, depth: boolean, leafy: boolean) {
             float seam=1.-abs(vnoise(vLocal*1.7+seed*5.)*2.-1.);
             float c=c1*.55+c2*.45*(.3+.7*tnear);
             float ao=mix(.36,1.,pow(vert,.65));
-            float s=ao*(.7+.7*c)*(1.-.16*pow(seam,3.)*(.4+.6*tnear));
-            vec3 warm=vec3(1.1,1.04,.84), cool=vec3(.78,.9,.92);
+            float s=ao*(.64+.64*c)*(1.-.16*pow(seam,3.)*(.4+.6*tnear));
+            vec3 warm=vec3(1.05,1.01,.86), cool=vec3(.78,.9,.92);
             diffuseColor.rgb*=vTint*s*mix(cool,warm,smoothstep(.3,.85,vert*.5+c*.6));
             ${leafy ? `
             float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
@@ -235,8 +235,8 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
   }
   const n=all.length, data=new Float32Array(n*STRIDE)
   all.forEach((p,i)=>data.set(p,i*STRIDE))
-  const nearRange=mobile?55:230, midRange=mobile?330:480
-  const sets={ near:instances('near',mobile?600:4200,!mobile,0), mid:instances('mid',n,false,mobile?0:1), far:instances('far',n,false,mobile?-1:0) }
+  const nearRange=mobile?0:230, midRange=mobile?330:480
+  const sets={ near:instances('near',mobile?1:4200,!mobile,0), mid:instances('mid',n,false,mobile?0:1), far:instances('far',n,false,mobile?-1:0) }
   const group=new THREE.Group()
   group.name='Alberi'
   group.userData.sets=sets
@@ -259,7 +259,7 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
     for (let i=0;i<n;i++) {
       const o=i*STRIDE, x=data[o], y=data[o+1], z=data[o+2]
       const dx=x-cx, dy=y-cy, dz=z-cz, d=Math.sqrt(dx*dx+dy*dy+dz*dz)
-      let target=sets.mid
+      let target=sets.far
       if (!first) {
         const r=Math.max(data[o+4],data[o+5])+3+d*slack
         let visible=true

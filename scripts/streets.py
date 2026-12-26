@@ -75,7 +75,7 @@ PALETTE = {k: hex_rgb(v) for k, v in dict(
     grass="#7b8d4c", grass_lush="#6a8745", dry="#a89a62", straw="#bba977",
     bare="#a98f64", clay="#b89d72", marl="#a0957f",
     olive="#8a8a5c", garden="#7a9650", soil="#9c8662",
-    bed="#575d50", gravel="#a79e8a", gravel_dark="#867f6e", weeds="#7f8a50").items()}
+    bed="#5d6355", gravel="#a79e8a", gravel_dark="#867f6e", weeds="#7f8a50").items()}
 
 
 def extract(ways):
@@ -212,7 +212,7 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
     n_mid = fbm(n, radius, [(45, 1), (14, .6)] if close else [(500, 1), (170, .7)])
     n_fine = fbm(n, radius, [(6, 1), (2.2, .7)] if close else [(60, 1), (24, .8)])
     n_tiny = fbm(n, radius, [(1.3, 1), (.55, .7)] if close else [(24, 1), (12, .8)])
-    urban = np.clip(smooth(density, .1, .5) + smooth(near_houses, .05, .4) * .6
+    urban = np.clip(smooth(density, .1, .5) + smooth(near_houses, .08, .45) * .4
                     + cover(*URBAN) + squares, 0, 1)
     slope = steep + 3.2 * n_mid
     wet = np.clip(shore * 1.3, 0, 1) * smooth(-slope, -9, -3)
@@ -221,9 +221,9 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
     wood = np.clip(wood, 0, 1) * (1 - smooth(density, .03, .3) * .85) * (1 - urban)
     wood *= 1 - .8 * wet * (1 - smooth(shore, .6, .95))
     elevation = smooth(height, 250, 340)
-    dry = smooth(.55 * south + .5 * elevation + .38 * n_big + .16 * n_mid + .2, .45, .95) * (1 - wet)
+    dry = smooth(.55 * south + .5 * elevation + .38 * n_big + .16 * n_mid + .2, .45 if close else .3, .95 if close else .8) * (1 - wet)
     dry *= 1 - .6 * cover("garden", "park", "pitch")
-    bare = smooth(slope, 13, 26) * smooth(n_mid + .5 * n_big + .6 * south, .6, 1.5) * (1 - wood)
+    bare = smooth(slope, 13 if close else 7, 26 if close else 16) * smooth(n_mid + .5 * n_big + .6 * south, .6 if close else .15, 1.5 if close else 1.1) * (1 - wood)
     grove = smooth(n_big - .15 * n_mid, .35, .95) * smooth(slope, 3, 8) * (1 - smooth(slope, 18, 26))
     grove = np.maximum(grove * (1 - wood) * (1 - urban), cover("orchard"))
     garden = smooth(density, .03, .14) * (1 - smooth(density, .3, .55)) * (1 - wood * .6)
@@ -264,13 +264,14 @@ def draw_ground(radius, n, roads, areas, rivers, footprints):
     yard = mix(yard, P["paved"], squares)
     col = mix(col, yard, np.clip(urban, 0, 1))
     # Rivers: dark bed, pale pebbles, then a flood plain with weeds and dry grass.
-    pebbles = smooth(shore + .22 * n_mid + .12 * n_fine, .5, .85)
+    pebbles = smooth(shore + .22 * n_mid + .1 * n_fine, .3, .5)
     gravel = mix(P["gravel"], P["gravel_dark"],
                  smooth(n_fine, -.5, 1.2))
-    col = mix(col, gravel, pebbles * smooth(bank, .25, .75) * .9 * (1 - squares))
+    col = mix(col, gravel, pebbles * smooth(bank, .1, .5) * .92 * (1 - squares) * (1 - urban * .5))
     col = mix(col, P["weeds"],
               smooth(bank + .3 * n_mid, .55, .9) * (1 - pebbles) * .45 * (1 - urban * .6))
-    col = mix(col, P["bed"], water)
+    inner = blur(channel, 2.6 if close else 9)
+    col = mix(col, mix(P["gravel_dark"], P["bed"], smooth(inner, .62, .95)), water)
 
     # Vector layer (houses, squares, roads) drawn at twice the resolution and averaged down.
     over = Image.new("RGBA", (big, big), (0, 0, 0, 0))
@@ -358,7 +359,7 @@ def plant(radius, n, f, rivers, roads):
         return xs[keep], zs[keep]
 
     def add(xs, zs, kind, lo, hi, accept):
-        pick = accept & ~sample(f["blocked"], radius, n, xs, zs)
+        pick = accept & ~sample(f["blocked"], radius, n, xs, zs) & (rng.random(xs.shape) < smooth(np.hypot(xs + 77, zs - 346), 62, 120))
         lo, hi = np.broadcast_to(lo, xs.shape), np.broadcast_to(hi, xs.shape)
         for x, z, k, h in zip(xs[pick], zs[pick], kind[pick], rng.integers(lo[pick], hi[pick])):
             out.append((round(float(x), 1), round(float(z), 1), int(h) + 1000 * int(k)))
@@ -372,11 +373,11 @@ def plant(radius, n, f, rivers, roads):
     # Woods and scrub: crowns overlap into a canopy, a few pines and cypresses stand out.
     xs, zs = candidates(6.2, 2.9)
     w = sample(f["wood"], radius, n, xs, zs)
-    kind = choose(dict(broadleaf=80, pine=8, cypress=4, olive=3, shrub=5), xs.size)
+    kind = choose(dict(broadleaf=84, pine=5, cypress=3, olive=3, shrub=5), xs.size)
     accept = (rng.random(xs.size) < smooth(w, .22, .7) ** 1.1 * .92)
     kind = np.where(w < .45, np.where(rng.random(xs.size) < .55, KINDS["shrub"], kind), kind)
     high = sample(f["elevation"], radius, n, xs, zs) > 300
-    kind = np.where(high & (kind == KINDS["broadleaf"]) & (rng.random(xs.size) < .18), KINDS["pine"], kind)
+    kind = np.where(high & (kind == KINDS["broadleaf"]) & (rng.random(xs.size) < .1), KINDS["pine"], kind)
     lo = np.where(kind == KINDS["shrub"], 12, np.where(kind == KINDS["pine"], 90, 85))
     hi = np.where(kind == KINDS["shrub"], 30, np.where(kind == KINDS["pine"], 150, 150))
     add(xs, zs, kind, lo, hi, accept)
@@ -408,9 +409,7 @@ def plant(radius, n, f, rivers, roads):
     for r in rivers:
         line = LineString(r["p"])
         half = r["w"] / 2
-        for s in np.arange(0, line.length, 5.5):
-            if rng.random() < .35:
-                continue
+        for s in np.arange(0, line.length, 4.2):
             q = line.interpolate(s)
             nxt = line.interpolate(min(s + 1, line.length))
             tx, tz = nxt.x - q.x, nxt.y - q.y
@@ -418,16 +417,17 @@ def plant(radius, n, f, rivers, roads):
             for side in (-1, 1):
                 if rng.random() < .3:
                     continue
-                off = half + 2.6 + abs(rng.normal(0, 4.8)) ** 1.15
-                x, z = q.x - tz / norm * off * side, q.y + tx / norm * off * side
-                if max(abs(x), abs(z)) > radius - 5:
-                    continue
-                if sample(f["blocked"], radius, n, np.array([x]), np.array([z]))[0]:
+                for _ in range(4):
+                    off = half + 2.3 + abs(rng.normal(0, 6.5)) ** 1.1
+                    x, z = q.x - tz / norm * off * side, q.y + tx / norm * off * side
+                    if max(abs(x), abs(z)) < radius - 5 and not sample(f["blocked"], radius, n, np.array([x]), np.array([z]))[0]:
+                        break
+                else:
                     continue
                 u = rng.random()
                 near = off < half + 5
-                kind = KINDS["shrub"] if (near and u < .55) else (
-                    KINDS["willow"] if u < .55 else KINDS["poplar"] if u < .8 else KINDS["broadleaf"])
+                kind = KINDS["shrub"] if (near and u < .5) else (
+                    KINDS["willow"] if u < .5 else KINDS["poplar"] if u < .78 else KINDS["broadleaf"])
                 height = int(rng.integers(14, 30) if kind == KINDS["shrub"]
                              else rng.integers(90, 190) if kind == KINDS["poplar"] else rng.integers(70, 140))
                 out.append((round(float(x), 1), round(float(z), 1), height + 1000 * kind))

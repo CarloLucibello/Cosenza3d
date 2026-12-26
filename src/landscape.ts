@@ -101,13 +101,15 @@ export function terrain(scene: THREE.Scene, ground: Ground, nearMap: THREE.Textu
           float dist=length(vViewPosition);
           float luma=dot(diffuseColor.rgb,vec3(.3,.55,.15));
           float woody=1.-smoothstep(.07,.16,luma);
-          float near=1.-smoothstep(40.,380.,dist);
-          float grain=(n2(vGround*.7)-.5)*.34+(n2(vGround*2.3+9.1)-.5)*.2+(n2(vGround*6.1+3.7)-.5)*.1;
+          float near=1.-smoothstep(40.,380.,dist), near2=1.-smoothstep(10.,70.,dist);
+          float grain=(n2(vGround*.7)-.5)*.5+(n2(vGround*2.3+9.1)-.5)*.34+(n2(vGround*6.1+3.7)-.5)*.2+(n2(vGround*17.+1.3)-.5)*.12*near2;
           float blot=n2(vGround*.075+4.2)-.5;
           float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
           float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
           diffuseColor.rgb*=1.+grain*near*(1.-.5*woody)+blot*.3*near+crowns*woody*(.45+.55*far)*(.4+.6*near+far);
-          diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,1.02,.9),clamp(blot*2.2*near,-1.,1.)*.5+.0);
+          float green=clamp((diffuseColor.g-diffuseColor.b)*4.,0.,1.)*(1.-woody);
+          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.1,.72),smoothstep(.05,.3,n2(vGround*.06+11.)-.35)*green*near*.8);
+          diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.92,.8),smoothstep(.55,.8,n2(vGround*.11+5.))*green*near*.6);
         }`)
     }
     for (const indices of sectors.values()) {
@@ -157,7 +159,7 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,{
       seconds:time, lip:{value:weir},
-      deep:tone('#3a4a3d'), shallow:tone('#968c6e'), horizon:tone('#b6c1ba'), zenith:tone('#8da6af'), foamColor:tone('#e4ebe5'),
+      deep:tone('#43544a'), shallow:tone('#a09878'), horizon:tone('#c3cdc8'), zenith:tone('#9db4bf'), foamColor:tone('#e4ebe5'),
     })
     shader.vertexShader = `varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater;
       attribute vec2 flow; attribute float depth;
@@ -184,11 +186,16 @@ export function waterways(scene: THREE.Scene, channels: WaterPoint[][]) {
         ph=dot(k5.xy,wp)+k5.w+seconds*k5.z; h+=.12*sin(ph); g+=.12*k5.xy*cos(ph);
         ph=dot(k6.xy,wp)+k6.w+seconds*k6.z; h+=.08*sin(ph); g+=.08*k6.xy*cos(ph);
         g*=.6+.8*n2(wp*.35);
-        float calm=mix(.45,1.,smoothstep(.1,1.2,dp));
+        float closeUp=1.-smoothstep(25.,170.,length(vViewPosition));
+        vec2 q=wp*3.1; float a0=n2(q);
+        g+=vec2(n2(q+vec2(.3,0.))-a0,n2(q+vec2(0.,.3))-a0)*(1./.3)*.55*closeUp;
+        q=wp*8.3+7.7; a0=n2(q);
+        g+=vec2(n2(q+vec2(.3,0.))-a0,n2(q+vec2(0.,.3))-a0)*(1./.3)*.4*closeUp;
+        float calm=mix(.45,1.,smoothstep(.1,1.2,dp))*(1.-.75*smoothstep(90.,520.,length(vViewPosition)));
         vec3 wn=normalize(vec3(-g.x*.03*calm,1.,-g.y*.03*calm));
         vec3 V=normalize(cameraPosition-vWater);
         float cosv=clamp(dot(wn,V),0.,1.);
-        float fres=.04+.6*pow(1.-cosv,4.);
+        float fres=.06+.7*pow(1.-cosv,3.2);
         vec3 R=reflect(-V,wn);
         vec3 sky=mix(horizon,zenith,smoothstep(.0,.65,R.y));
         float depthT=smoothstep(.0,1.5,dp);
