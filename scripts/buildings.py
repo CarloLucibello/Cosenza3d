@@ -173,7 +173,13 @@ def connected(parts):
 
 
 def measured(poly):
-    """Parts of a footprint with the roof planes, relative to the first corner of each ring."""
+    """Parts of a footprint with the roof planes, relative to the first corner of each ring.
+
+    Empty if the LiDAR shows no building, None if it does not reach this place.
+    """
+    surface, _ = HEIGHTS(*get_coordinates(poly.segmentize(4)).T)
+    if np.isfinite(surface).mean() < .8:
+        return None
     parts = [p for p in roofs.houses(poly, HEIGHTS) if p[3] > roofs.OPEN]
     result = []
     for (part, planes, error, _), look in zip(parts, connected(parts)):
@@ -199,7 +205,10 @@ def measure(polygons, bounds):
 
 
 def overall(polygons, estimates, bounds):
-    """One height for each building of the background. None where the LiDAR shows no building."""
+    """One height for each building of the background. None where the LiDAR shows no building.
+
+    Large outlines missing from the LiDAR are mostly newer buildings, small ones mostly trees and yards.
+    """
     above = lidar.grid("last", bounds, 2) - lidar.grid("dtm", bounds, 2)
     result = []
     for poly, estimate in zip(polygons, estimates):
@@ -215,7 +224,8 @@ def overall(polygons, estimates, bounds):
             result.append(estimate)
         else:
             roof = found[found > roofs.OPEN]
-            result.append(float(np.percentile(roof, 60)) if len(roof) > .3 * len(found) else None)
+            built = len(roof) > .3 * len(found)
+            result.append(float(np.percentile(roof, 60)) if built else estimate if poly.area > 100 else None)
     return result
 
 
@@ -225,34 +235,19 @@ def modelled():
     return {ident for p in files for ident in re.findall(r"[0-9a-f]{16}-\d+", p.read_text())}
 
 
-def main():
-    overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
-    terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(GRID[3], GRID[2])
-    selected, shapes, distant, jobs = [], [], [], []
-    for ident, height, floors, height_source, geom in records():
-        edit = overrides.get(ident, {})
-        if geom.is_empty or edit.get("exclude"):
-            continue
-        h = float(height) if height is not None else (float(floors) * 3.0 if floors else 6.0)
-        if geom.intersects(WINDOW):
-            jobs += [(ident, poly, h, f"EUBUCCO v0.2:{height_source or 'height missing; fallback'}", edit)
-                     for _, poly in rings(geom)]
-        else:
-            distant += [(ring, poly, h) for ring, poly in rings(geom, simplify=1.0, integer=True)]
-    fitted = measure([job[1] for job in jobs], RASTER)
-    outlines, polygons, estimates = zip(*distant)
-    context = [[ring, round(h)] for ring, h in zip(outlines, overall(polygons, estimates, SURROUNDINGS)) if h]
-    parts, kept, wrong = {}, modelled(), []
-    for (ident, poly, h, source, edit), found in zip(jobs, fitted):
+def assemble(jobs, bounds, kept, terrain=None):
+    """Items of the data files from (id, polygon, estimated height, source, override)."""
+    selected, shapes, wrong, parts = [], [], [], {}
+    for (ident, poly, h, source, edit), found in zip(jobs, measure([job[1] for job in jobs], bounds)):
         if found:
             source = "LiDAR"
-        elif not edit.get("new") and ident not in kept:
+        elif found is not None and not edit.get("new") and ident not in kept:
             wrong.append(ident)  # trees, car parks and courtyards taken for buildings
             continue
         else:
             if "h" in edit:
                 h, source = float(edit["h"]), f"manual:visual (original {source}, {h:.1f} m)"
-            found = list(estimated(ident, poly, h, edit, terrain))
+            found = [(poly, {"h": round(h, 1)})] if terrain is None else list(estimated(ident, poly, h, edit, terrain))
         parts.setdefault(ident, []).extend((*part, source, edit, modern(poly)) for part in found)
     for ident, group in parts.items():
         for number, (poly, extra, source, edit, new) in enumerate(group):
@@ -282,9 +277,33 @@ def main():
             item["party"] = party
             if "roof" in item:
                 item["over"] = over
+    print(f"{len(jobs)} sagome, {len(selected)} parti; {len(wrong)} sagome escluse perché il LiDAR non mostra un edificio")
+    return selected
+
+
+def estimate(height, floors):
+    return float(height) if height is not None else (float(floors) * 3.0 if floors else 6.0)
+
+
+def main():
+    overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
+    terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(GRID[3], GRID[2])
+    distant, jobs = [], []
+    for ident, height, floors, height_source, geom in records():
+        edit = overrides.get(ident, {})
+        if geom.is_empty or edit.get("exclude"):
+            continue
+        h = estimate(height, floors)
+        if geom.intersects(WINDOW):
+            jobs += [(ident, poly, h, f"EUBUCCO v0.2:{height_source or 'height missing; fallback'}", edit)
+                     for _, poly in rings(geom)]
+        else:
+            distant += [(ring, poly, h) for ring, poly in rings(geom, simplify=1.0, integer=True)]
+    selected = assemble(jobs, RASTER, modelled(), terrain)
+    outlines, polygons, estimates = zip(*distant)
+    context = [[ring, round(h)] for ring, h in zip(outlines, overall(polygons, estimates, SURROUNDINGS)) if h]
     BUILDINGS_OUT.write_text(json.dumps(selected, separators=(",", ":")) + "\n")
     CONTEXT_OUT.write_text(json.dumps(context, separators=(",", ":")) + "\n")
-    print(f"{len(jobs)} sagome, {len(selected)} parti; {len(wrong)} sagome escluse perché il LiDAR non mostra un edificio")
     print(f"Contesto: {len(context)} componenti su {len(distant)}")
 
 

@@ -1,30 +1,28 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "shapely>=2.1"]
+# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4",
+#                 "scipy>=1.14", "shapely>=2.1"]
 # ///
 """Prepare data connecting the old town and Città 2000 tiles."""
 
 import json
-import re
 from pathlib import Path
 
-import duckdb
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from pyproj import Transformer
-from shapely import STRtree, transform, wkb
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 import buildings as building_data
+from footprints import ORIGIN_E, ORIGIN_N, records
 from streets import WIDTHS, download
-from terrain import get_source, make_grid
+from terrain import near_grid, save
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data"
 OSM_LINK = ROOT / ".cache/osm/collegamento.json"
-PARQUET = ROOT / ".cache/edifici/ITF6.parquet"
 X0, Z0, X1, Z1 = -3420, -3120, 750, 750
 STEP = 5
 WIDTH, HEIGHT = 4096, 3800
@@ -42,19 +40,7 @@ CONTEXT_CENTER = ((X0 + X1) / 2, (Z0 + Z1) / 2)
 CONTEXT_AREA = box(CONTEXT_CENTER[0] - 3200, CONTEXT_CENTER[1] - 3200,
                    CONTEXT_CENTER[0] + 3200, CONTEXT_CENTER[1] + 3200)
 NETWORK_EXCLUDE = unary_union((WEST_NETWORK, CENTER_NETWORK))
-TO_LOCAL = Transformer.from_crs(32633, 3035, always_xy=True)
-TO_UTM = building_data.TO_UTM
 TO_WGS = Transformer.from_crs(4326, 32633, always_xy=True)
-ORIGIN_E, ORIGIN_N = building_data.ORIGIN_E, building_data.ORIGIN_N
-
-
-def local_geometry(geom):
-    projected = transform(
-        geom,
-        lambda xy: np.column_stack(TO_UTM(xy[:, 0], xy[:, 1])),
-        include_z=False,
-    )
-    return transform(projected, lambda xy: np.column_stack((xy[:, 0] - ORIGIN_E, ORIGIN_N - xy[:, 1])))
 
 
 def rings(geom, simplify=0.2):
@@ -66,104 +52,32 @@ def rings(geom, simplify=0.2):
 
 
 def building_items():
-    if not PARQUET.is_file():
-        raise SystemExit(f"Manca {PARQUET}; serve EUBUCCO v0.2 ITF6.parquet")
-    cx, cz = CONTEXT_CENTER
-    corners = [TO_LOCAL.transform(ORIGIN_E + x, ORIGIN_N - z) for x, z in
-               ((cx - 3200, cz - 3200), (cx - 3200, cz + 3200),
-                (cx + 3200, cz - 3200), (cx + 3200, cz + 3200))]
-    left, right = min(x for x, _ in corners) - 30, max(x for x, _ in corners) + 30
-    bottom, top = min(y for _, y in corners) - 30, max(y for _, y in corners) + 30
-    rows = duckdb.connect().execute(
-        """SELECT id, height, floors, height_source, ST_AsWKB(geometry)
-           FROM read_parquet(?) WHERE bbox.xmin <= ? AND bbox.xmax >= ?
-           AND bbox.ymin <= ? AND bbox.ymax >= ? ORDER BY id""",
-        [str(PARQUET), right, left, top, bottom],
-    ).fetchall()
-    output, shapes, context = [], [], []
-    existing_ids = {b["id"].split(":", 1)[0] for b in json.loads((DATA / "buildings.json").read_text())}
+    """Measured houses between the detailed tiles, and one outline with a height for each building around them."""
     west = json.loads((DATA / "ovest.json").read_text())
-    existing_ids.update(b["id"].split(":", 1)[0] for b in west["buildings"])
-    replacement_ids = set()
-    for folder in (ROOT / "src/places", ROOT / "src/corso"):
-        for path in folder.rglob("*.ts"):
-            replacement_ids.update(re.findall(r"\b[0-9a-f]{16}-\d+\b", path.read_text()))
-    existing_ids.update(replacement_ids)
-    for path in (DATA / "context.json", DATA / "ovest.json"):
-        legacy = json.loads(path.read_text())
-        entries = legacy if path.name == "context.json" else legacy["context"]
-        for ring, height in entries:
-            if len(ring) < 3:
-                continue
-            if box(min(x for x, _ in ring), min(z for _, z in ring),
-                   max(x for x, _ in ring), max(z for _, z in ring)).intersects(TILE):
-                continue
-            context.append((ring, height))
-    overrides = json.loads(building_data.OVERRIDES.read_text()) if building_data.OVERRIDES.exists() else {}
-    omitted_ids = 0
-    for ident, height, floors, source, blob in rows:
-        if str(ident) in existing_ids:
-            omitted_ids += 1
+    existing = {b["id"].split(":", 1)[0] for b in json.loads((DATA / "buildings.json").read_text()) + west["buildings"]}
+    kept = building_data.modelled()
+    overrides = json.loads(building_data.OVERRIDES.read_text())
+    jobs, distant = [], []
+    for ident, height, floors, source, geom in records(CONTEXT_AREA.bounds):
+        edit = overrides.get(ident, {})
+        if ident in existing or ident in kept or edit.get("exclude") or geom.is_empty or geom.intersects(DETAILS):
             continue
-        edit = overrides.get(str(ident), {})
-        if edit.get("exclude"):
-            continue
-        geom = local_geometry(wkb.loads(bytes(blob)))
-        if geom.is_empty or geom.intersects(DETAILS):
-            continue
-        h = float(edit.get("h", height if height is not None else (float(floors) * 3 if floors else 6)))
-        polys = list(rings(geom))
-        for part_ix, poly in enumerate(polys):
-            if not poly.intersects(TILE):
-                if poly.intersects(CONTEXT_AREA):
-                    ring = [[int(round(x)), int(round(z))] for x, z in
-                            list(poly.simplify(1.0, preserve_topology=True).exterior.coords)[:-1]]
-                    context.append((ring, int(round(h))))
-                continue
-            ring = [[round(x, 2), round(z, 2)] for x, z in list(poly.exterior.coords)[:-1]]
-            part_id = str(ident) if len(polys) == 1 else f"{ident}:{part_ix + 1}"
-            item = {"id": part_id, "ring": ring, "h": round(h, 1),
-                    "source": f"EUBUCCO v0.2:{source or 'height missing; fallback'}"}
-            x, z = poly.centroid.coords[0]
-            if x < 30 and z < -344 + (30 - x) * 0.566:
-                item["modern"] = True
-            if poly.interiors:
-                item["holes"] = [[[round(x, 2), round(z, 2)] for x, z in list(hole.coords)[:-1]]
-                                  for hole in poly.interiors]
-            output.append(item)
-            shapes.append(poly)
-    unique_context = {}
-    for ring, h in context:
-        points = tuple((int(round(x)), int(round(z))) for x, z in ring)
-        if len(points) < 3:
-            continue
-        reverse = tuple(reversed(points))
-        candidates = []
-        for seq in (points, reverse):
-            start = min(range(len(seq)), key=seq.__getitem__)
-            candidates.append(seq[start:] + seq[:start])
-        key = min(candidates)
-        unique_context[key] = (list(key), int(h))
-    context = [[ring, h] for ring, h in unique_context.values()]
-    tree = STRtree(shapes)
-    for i, (item, poly) in enumerate(zip(output, shapes)):
-        coords = np.asarray(poly.exterior.coords)
-        party = []
-        for j, (a, b) in enumerate(zip(coords, coords[1:])):
-            edge = b - a
-            length = np.linalg.norm(edge)
-            if length < 0.1:
-                continue
-            outward = np.array([edge[1], -edge[0]]) / length * (1 if poly.exterior.is_ccw else -1)
-            probes = [a + edge * t + outward * 0.3 for t in (0.2, 0.5, 0.8)]
-            if sum(any(k != i for k in tree.query(Point(p), predicate="within"))
-                     for p in probes) >= 2:
-                party.append(j)
-        if party:
-            item["party"] = party
-    print(f"EUBUCCO: {len(rows)} candidate, {omitted_ids} ID già modellati o dettagliati esclusi, "
-          f"{len(output)} edifici, {len(context)} sagome di contesto")
-    return output, context
+        h = building_data.estimate(height, floors)
+        for poly in rings(geom):
+            if poly.intersects(TILE):
+                jobs.append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
+            elif poly.intersects(CONTEXT_AREA):
+                distant.append((poly, h))
+    context = []
+    for ring, h in json.loads((DATA / "context.json").read_text()) + west["context"]:
+        if len(ring) > 2 and not Polygon(ring).envelope.intersects(TILE):
+            context.append((ring, h))
+    heights = building_data.overall(*zip(*distant), CONTEXT_AREA.bounds)
+    context += [(building_data.local_points(poly.simplify(1.0).exterior.coords[:-1], integer=True), h)
+                for (poly, _), h in zip(distant, heights) if h]
+    # The same outline can come from more than one source.
+    unique = {frozenset(map(tuple, ring)): [ring, round(h)] for ring, h in context if len(ring) > 2}
+    return building_data.assemble(jobs, (X0 - 60, Z0 - 60, X1 + 60, Z1 + 60), kept), list(unique.values())
 
 
 def path_parts(points, clip=TILE, exclude=None):
@@ -333,7 +247,8 @@ def tree_items(items, roads, rivers, areas, dem):
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
-    dem = make_grid(get_source(), (X0, Z0, X1, Z1), STEP, DATA / "collegamento.bin")
+    dem = near_grid((X0, Z0, X1, Z1), STEP)
+    save(dem, STEP, DATA / "collegamento.bin")
     items, context = building_items()
     network, roads, areas = osm_network()
     rivers = [*network["rivers"], *json.loads((DATA / "network.json").read_text())["rivers"]]

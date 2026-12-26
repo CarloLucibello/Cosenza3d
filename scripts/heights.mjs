@@ -17,7 +17,7 @@ const dem=name=>{
   return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
 }
 const network=JSON.parse(raw('network.json')), buildings=JSON.parse(raw('buildings.json'))
-const {ground}=landscape(dem('terrain.bin'),dem('valley.bin'),network.rivers)
+const {ground}=landscape(dem('terrain.bin'),dem('valley.bin'),network.rivers,dem('collegamento.bin'))
 const west=centerTile.x-centerTile.width/2, north=centerTile.z-centerTile.depth/2
 const cols=centerTile.width+1, rows=centerTile.depth+1
 

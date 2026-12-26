@@ -12,6 +12,7 @@ PARQUET = Path(__file__).resolve().parents[1] / ".cache/edifici/ITF6.parquet"
 CITY_ID = "IT078045"
 ORIGIN_E, ORIGIN_N = 608550, 4349660
 TO_UTM = Transformer.from_crs(3035, 32633, always_xy=True).transform
+FROM_UTM = Transformer.from_crs(32633, 3035, always_xy=True).transform
 
 
 def to_local(coordinates):
@@ -20,15 +21,23 @@ def to_local(coordinates):
 
 
 @cache
-def records():
+def records(around=None):
+    """All the buildings of the municipality or, with a local rectangle, those around it in any municipality."""
     if not PARQUET.is_file():
         raise SystemExit(f"Manca {PARQUET}; scaricare EUBUCCO v0.2 ITF6.parquet")
+    where, values = "city_id = ?", [CITY_ID]
+    if around:
+        west, north, east, south = around
+        corners = [FROM_UTM(ORIGIN_E + x, ORIGIN_N - z) for x in (west, east) for z in (north, south)]
+        xs, ys = zip(*corners)
+        where = "bbox.xmin <= ? AND bbox.xmax >= ? AND bbox.ymin <= ? AND bbox.ymax >= ?"
+        values = [max(xs), min(xs), max(ys), min(ys)]
     rows = duckdb.connect().execute(
-        """SELECT id, height, floors, height_source, ST_AsWKB(geometry)
-           FROM read_parquet(?) WHERE city_id = ? ORDER BY id""", [str(PARQUET), CITY_ID]).fetchall()
+        f"""SELECT id, height, floors, height_source, ST_AsWKB(geometry)
+            FROM read_parquet(?) WHERE {where} ORDER BY id""", [str(PARQUET), *values]).fetchall()
     return [(str(ident), height, floors, source, transform(wkb.loads(bytes(blob)), to_local))
             for ident, height, floors, source, blob in rows]
 
 
-def footprints():
-    return [(ident, shape) for ident, _, _, _, shape in records() if not shape.is_empty]
+def footprints(around=None):
+    return [(ident, shape) for ident, _, _, _, shape in records(around) if not shape.is_empty]
