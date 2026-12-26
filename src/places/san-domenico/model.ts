@@ -86,7 +86,7 @@ export default {
     const block = (m: string, r: Rect, eave: number) => k.prism(m, f.rect(...r), foot, eave, 'tiles')
 
     // --- Nave ---
-    const c = -0.4, eave = y0 + 15.8, ridge = y0 + 20.3
+    const c = -0.4, eave = y0 + 16.6, ridge = y0 + 21.1
     k.walls('church', f.rect(0.3, 26.5, -7, 6.2), foot, eave)
     k.roof('tiles', 'church', f, [0.7, 26.5, -7, 6.2], eave, ridge)
     k.band('trim', f.rect(0.3, 26.5, -7, 6.2), eave - 0.75, eave - 0.35, 0.18)

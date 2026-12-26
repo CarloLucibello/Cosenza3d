@@ -117,7 +117,7 @@ export default {
       win(k, w, 1, aisle - 4.6, 1.4, 2.6, true)
     }
     // North-east arm of the crossing, with a pyramid roof.
-    const armEave = y0 + 13
+    const armEave = y0 + 15.8
     k.walls('wall', arm, aisle - 1, armEave)
     k.band('trim', arm, armEave - 0.6, armEave - 0.25, 0.2)
     k.roof('tiles', 'wall', f, [24.6, 38, 9.2, 23.4], armEave, armEave + 5, { hip0: 6, hip1: 6, over: 0.3 })
