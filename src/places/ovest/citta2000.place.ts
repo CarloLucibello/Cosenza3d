@@ -4,24 +4,25 @@ import type { Building } from '../../buildings.ts'
 import { dist, type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2 } from '../kit.ts'
+import { measuredRoof, type Surveyed } from './tetti.ts'
 
 type Block = { id: string, floors: number, primary: number, secondary: number, shop?: boolean }
 
 const blocks: Block[] = [
   {
-    id: 'd55791979e084427-0', floors: 5, primary: 0xe0c7a6, secondary: 0xa06047, shop: true,
+    id: 'd55791979e084427-0', floors: 7, primary: 0xe0c7a6, secondary: 0xa06047, shop: true,
   },
   {
     id: '43b8c3926c5849eb-0', floors: 7, primary: 0xe5ddd0, secondary: 0xd19278, shop: true,
   },
   {
-    id: '15b40722f63d4939-0', floors: 6, primary: 0xe6dfd1, secondary: 0xd6a184,
+    id: '15b40722f63d4939-0', floors: 3, primary: 0xe6dfd1, secondary: 0xd6a184,
   },
   {
-    id: '3a037557a04d4dbd-0', floors: 6, primary: 0xe3d8c4, secondary: 0xcf9978,
+    id: '3a037557a04d4dbd-0', floors: 7, primary: 0xe3d8c4, secondary: 0xcf9978,
   },
   {
-    id: '42e5a7e5e7b64fcc-0', floors: 6, primary: 0xe9e0d1, secondary: 0xc9876b,
+    id: '42e5a7e5e7b64fcc-0', floors: 8, primary: 0xe9e0d1, secondary: 0xc9876b,
   },
 ]
 
@@ -43,15 +44,24 @@ function build(ground: Ground, buildings: Building[]) {
     const ring = source.ring
     const center = ring.reduce((a, p) => [a[0] + p[0] / ring.length, a[1] + p[1] / ring.length] as P2, [0, 0])
     const y = block.shop ? Math.max(...ring.map(p=>ground(...p)))-.45 : ground(...center)
-    const roof = y + source.h
-    const storey = (source.h - 3.42) / (block.floors - 1)
+    // The measured roofs: the walls rise to the eaves, whose level sets the number of floors.
+    const survey = measuredRoof(source as Surveyed, y)
+    const roof = survey ? survey.eave : y + source.h
+    const floors = survey ? Math.max(3, Math.round((roof - y - 3.42) / 3.15) + 1) : block.floors
+    const storey = (roof - y - 3.42) / (floors - 1)
     const wall = `wall${i}`, trim = `trim${i}`, glass = 'glass', concrete = 'concrete'
-    kit.walls(wall, ring, (x, z) => ground(x, z) - 1.7, roof - 0.35)
-    kit.cap('roof', ring, roof - 0.15, source.holes)
-    kit.band(concrete, ring, roof - 0.35, roof - 0.15, 0.12)
-    kit.band(trim, ring, roof - 0.15, roof + 0.78, 0.16)
-    kit.walls(concrete,ring,roof-.15,roof+.78,true)
-    kit.band(concrete,ring,roof+.67,roof+.79,.22)
+    if (survey) {
+      kit.walls(wall, survey.dense(), (x, z) => ground(x, z) - 1.7, (x, z) => survey.at(x, z) - .05)
+      survey.faces(kit, 'roof', 'tile')
+      kit.band(concrete, ring, roof - 0.3, roof + 0.05, 0.2)
+    } else {
+      kit.walls(wall, ring, (x, z) => ground(x, z) - 1.7, roof - 0.35)
+      kit.cap('roof', ring, roof - 0.15, source.holes)
+      kit.band(concrete, ring, roof - 0.35, roof - 0.15, 0.12)
+      kit.band(trim, ring, roof - 0.15, roof + 0.78, 0.16)
+      kit.walls(concrete,ring,roof-.15,roof+.78,true)
+      kit.band(concrete,ring,roof+.67,roof+.79,.22)
+    }
     const ccw = signedArea(ring) > 0
 
     ring.forEach((a, edge) => {
@@ -59,7 +69,6 @@ function build(ground: Ground, buildings: Building[]) {
       const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz)
       if (length < 5) return
       const out: P2 = ccw ? [dz / length, -dx / length] : [-dz / length, dx / length]
-      const floors = block.floors
       const units = Math.max(1, Math.floor(length / 4.1))
       for (let floor = 0; floor < floors; floor++) {
         const base = ground((a[0]+b[0])/2,(a[1]+b[1])/2) - y
@@ -152,6 +161,10 @@ function build(ground: Ground, buildings: Building[]) {
         kit.add('metal',new THREE.CylinderGeometry(.055,.078,3.3,8).translate(-1365.8,h+1.6,-2265.3))
         sign(signs,f.p2(.105,0),facing,h+3.82,2.4,1.28,'G22','#b5222f')
       }
+    }
+    if (survey) {
+      obstacles.push(...survey.obstacles())
+      continue
     }
     obstacles.push({ring,holes:source.holes,top:roof+.79})
     if (block.id==='43b8c3926c5849eb-0') {

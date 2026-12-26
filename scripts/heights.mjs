@@ -68,7 +68,14 @@ for (const name of readdirSync(new URL('../src/'+folder,import.meta.url))) {
 }
 const [places,extra]=layer(scene=>addPlaces(scene,buildings,base,modules))
 const objects=[...places.children]
-const [houses]=layer(scene=>addBuildings(scene,extra.buildings,base,false,ovest?westArea:undefined))
+// In the west the buildings that the LiDAR does not show (built later) are listed apart.
+const seen=b=>!ovest || b.source==='LiDAR'
+const [houses]=layer(scene=>addBuildings(scene,extra.buildings.filter(seen),base,false,ovest?westArea:undefined))
+if (ovest) {
+  const [later]=layer(scene=>addBuildings(scene,extra.buildings.filter(b=>!seen(b)),base,false,westArea))
+  later.name='Case senza LiDAR (costruite dopo il rilievo)'
+  objects.push(later)
+}
 const [bridges]=layer(scene=>{
   crossings(scene,network.bridges,base)
   if (roads) scene.add(roads.object)

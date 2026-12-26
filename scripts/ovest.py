@@ -5,17 +5,15 @@
 """Dati della zona di volo Città 2000 – via degli Stadi: terreno, edifici e alberi dal LiDAR."""
 
 import json
-from functools import cache
 
-import duckdb
 import numpy as np
 from affine import Affine
 from PIL import Image, ImageDraw, ImageFilter
-from pyproj import Transformer
 from rasterio.features import rasterize
-from scipy import ndimage
+from scipy import ndimage, signal
 from scipy.spatial import cKDTree
 import shapely
+import shapely.affinity
 from shapely.geometry import LineString, Polygon, box
 
 import buildings
@@ -31,84 +29,142 @@ CENTER = (-1980, -2220)
 WEST, NORTH, EAST, SOUTH = -3420, -3120, -540, -1320
 TILE = box(WEST, NORTH, EAST, SOUTH)
 DETAIL = box(-3180, -2820, -780, -1560)
-RASTER = (-3210, -2850, -750, -1530)  # LiDAR heights around the detailed houses
+RASTER = (-3300, -2940, -660, -1440)  # LiDAR heights around the detailed houses
 SURROUNDINGS = (-5300, -5500, 1300, 1000)
+AROUND = (-5400, -5600, 1400, 1200)
+LINK = box(-3420, -3120, 750, 750)  # the tile of scripts/collegamento.py
+UNBUILT = {"parking", "pitch", "playground", "recreation_ground", "farmland", "meadow", "grass", "orchard", "forest", "wood", "scrub"}
 SIZE = (4096, 2560)
 SCALE = SIZE[0] / (EAST - WEST)
 RNG = np.random.default_rng(34922587)
-roofs.CUT = 100  # fewer, larger parts: the district has a triangle budget
 
 
-@cache
-def parcels():
-    """EUBUCCO footprints around the district, of every municipality, in local coordinates."""
-    cx, cy = Transformer.from_crs(32633, 3035, always_xy=True).transform(
-        footprints.ORIGIN_E + CENTER[0], footprints.ORIGIN_N - CENTER[1])
-    rows = duckdb.connect().execute("""
-        SELECT id, height, floors, ST_AsWKB(geometry)
-        FROM read_parquet(?) WHERE bbox.xmin BETWEEN ? AND ? AND bbox.ymin BETWEEN ? AND ?
-        ORDER BY id""", [str(footprints.PARQUET), cx-3400, cx+3400, cy-3400, cy+3400]).fetchall()
-    shapes = shapely.transform(shapely.from_wkb([bytes(r[-1]) for r in rows]), footprints.to_local)
-    return [(str(i), h, f, g) for (i, h, f, _), g in zip(rows, shapes) if not g.is_empty]
+STADIUM = "3492258727714c79-0"
+TOWERS = box(-2495, -2040, -2380, -1895)  # the pit of the foundations when the LiDAR flew
+
+
+def window(dem, bounds, change):
+    """Recompute the nodes of `dem` inside `bounds` (a multiple of 5 m) from a changed 1 m ground."""
+    x0, z0, x1, z1 = bounds
+    ground = terrain.bare_ground((x0 - 2, z0 - 2, x1 + 2, z1 + 2))
+    change(ground, (x0 - 2, z0 - 2))
+    rows, cols = (z1 - z0) // 5 + 1, (x1 - x0) // 5 + 1
+    nodes = ground.reshape(rows, 5, cols, 5).mean(axis=(1, 3))
+    i, j = (z0 - NORTH) // 5, (x0 - WEST) // 5
+    dem[i:i + rows, j:j + cols] = nodes
+
+
+def stands(ground, corner):
+    """The terraces of the stadium are concrete on fill, not ground for the ministry: there, follow the surface.
+
+    The covered stands, 11 and 21 m above the pitch, stay out: the models draw them.
+    """
+    x0, z0 = corner
+    bounds = (x0, z0, x0 + ground.shape[1] - 1, z0 + ground.shape[0] - 1)
+    ring = next(g for i, _, _, _, g in footprints.records(bounds) if i == STADIUM)
+    zone = rasterize([(ring, 1)], ground.shape, transform=Affine(1, 0, x0 - .5, 0, 1, z0 - .5)).astype(bool)
+    surface, raw = lidar.grid("last", bounds, 1), lidar.grid("dtm", bounds, 1)
+    # The frame of src/places/ovest/marulla.place.ts: u towards the north end, v towards the east.
+    z, x = np.mgrid[z0:z0 + ground.shape[0], x0:x0 + ground.shape[1]]
+    a = np.radians(-12)
+    dx, dz = x + 2430.62, z + 2243.5
+    u, v = dx*np.sin(a) - dz*np.cos(a), dx*np.cos(a) + dz*np.sin(a)
+    canopy = (surface - raw > 6) & (abs(u) < 70) & (abs(v) > 64) & (abs(v) < 110)
+    canopy = ndimage.binary_dilation(canopy, iterations=2)
+    ground[zone] = np.where(canopy, raw, surface)[zone]
+
+
+def foundations(ground, corner):
+    """The pit of the towers is filled and built over today: the ground goes back to the level around it."""
+    x0, z0 = corner
+    pit = rasterize([(TOWERS, 1)], ground.shape, transform=Affine(1, 0, x0 - .5, 0, 1, z0 - .5)).astype(bool)
+    pit = ndimage.binary_dilation(pit & (ground < 240.2), iterations=4)
+    ground[:] = terrain.bridge_gaps(ground, ~pit)
 
 
 def relief():
-    # The LiDAR ground sees under every footprint, not only those of the municipality of Cosenza.
-    terrain.footprints = lambda: [(i, g) for i, _, _, g in parcels()]
     dem = terrain.near_grid((WEST, NORTH, EAST, SOUTH), 5)
+    window(dem, (-2545, -2395, -2315, -2095), stands)
+    window(dem, (-2515, -2065, -2350, -1870), foundations)
     terrain.save(dem, 5, DATA / "ovest.bin")
     return dem
 
 
-def housing():
-    """Houses with measured roofs inside DETAIL, the outline of the others, and the footprints kept."""
+def aligned(poly, roof):
+    """The footprint moved up to 2 m to where the LiDAR roof is: the outlines of EUBUCCO are off by about that much."""
+    x0, z0, x1, z1 = poly.bounds
+    pad, step = 3, .5
+    cols = np.arange(int((x0 - pad - RASTER[0]) / step), int((x1 + pad - RASTER[0]) / step) + 1)
+    rows = np.arange(int((z0 - pad - RASTER[1]) / step), int((z1 + pad - RASTER[1]) / step) + 1)
+    if rows[0] < 0 or cols[0] < 0 or rows[-1] >= roof.shape[0] or cols[-1] >= roof.shape[1]:
+        return poly
+    window = roof[rows[0]:rows[-1] + 1, cols[0]:cols[-1] + 1]
+    transform = Affine(step, 0, RASTER[0] + cols[0]*step - step/2, 0, step, RASTER[1] + rows[0]*step - step/2)
+    shape = rasterize([(poly, 1)], window.shape, transform=transform).astype(float)
+    score = signal.fftconvolve(window, shape[::-1, ::-1], mode="full")
+    centre = np.array(shape.shape) - 1
+    reach = int(2 / step)
+    near = score[centre[0] - reach:centre[0] + reach + 1, centre[1] - reach:centre[1] + reach + 1]
+    # Rewards roof under the outline, penalises outline over bare ground.
+    near = 1.5*near - .5*shape.sum()
+    i, j = np.unravel_index(near.argmax(), near.shape)
+    return shapely.affinity.translate(poly, (j - reach)*step, (i - reach)*step)
+
+
+def unlikely(poly, areas, roads):
+    """Outlines on car parks, pitches, fields or roads: not buildings, even if the LiDAR cannot tell."""
+    point = poly.representative_point()
+    if any(kind in UNBUILT and Polygon(ring).contains(point) for kind, ring, _, _ in areas if len(ring) > 3):
+        return True
+    return any(LineString(r["p"]).distance(point) < r["w"]/2 + 1 for r in roads if not r["bridge"])
+
+
+def housing(areas, roads):
+    """Houses with measured roofs inside DETAIL, the outlines beyond the tile of the link district, the polygons kept."""
     overrides = json.loads(buildings.OVERRIDES.read_text())
     named = buildings.modelled()
-    jobs, outside = [], []
-    for ident, height, floors, geom in parcels():
+    jobs, models, outside = [], [], []
+    for ident, height, floors, source, geom in footprints.records(AROUND):
         edit = overrides.get(ident, {})
         if edit.get("exclude"):
             continue
-        h = float(edit.get("h", height or (float(floors)*3 if floors else 6)))
+        h = buildings.estimate(height, floors)
         for ring, poly in buildings.rings(geom, simplify=.18):
             if np.hypot(poly.centroid.x-CENTER[0], poly.centroid.y-CENTER[1]) > 3200:
                 continue
             if DETAIL.intersects(box(*poly.bounds)) and poly.area > 3:
-                jobs.append((ident, poly, h, edit))
-            else:
+                # Large outlines that the LiDAR does not show are mostly buildings of the last fifteen years.
+                if poly.area > 100 and not unlikely(poly, areas, roads):
+                    edit = {"new": True, **edit}
+                (models if ident in named else jobs).append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
+            elif not LINK.intersects(poly):
                 outside.append((poly, h))
-    fitted = buildings.measure([job[1] for job in jobs], RASTER)
-    parts, wrong = {}, []
-    for (ident, poly, h, edit), found in zip(jobs, fitted):
-        if ident in named:
-            # A model replaces the whole footprint and reads its height, so it stays in one piece.
-            top = buildings.overall([poly], [None], RASTER)[0]
-            parts[ident] = [(poly, {"h": round(top if top else h, 1)}, "LiDAR" if top else "EUBUCCO")]
-        elif found:
-            parts.setdefault(ident, []).extend((p, extra, "LiDAR") for p, extra in found)
-        elif edit.get("new"):
-            parts.setdefault(ident, []).append((poly, {"h": round(h, 1)}, "stima"))
-        else:
-            wrong.append((ident, poly))
-    shapes, selected = [], []
-    for ident, group in parts.items():
-        for number, (poly, extra, source) in enumerate(group):
-            item = {"id": ident if len(group) == 1 else f"{ident}:{number + 1}",
-                    "ring": buildings.local_points(list(poly.exterior.coords)[:-1]), "source": source, **extra, "modern": True}
-            holes = [buildings.local_points(list(i.coords)[:-1]) for i in poly.interiors]
-            if holes:
-                item["holes"] = holes
-            if overrides.get(ident, {}).get("flat"):
-                item["flat"] = True
-            selected.append(item)
-            shapes.append(poly)
-    for item, party in zip(selected, buildings.shared_walls(shapes)):
-        if party:
-            item["party"] = party
-    polygons, estimates = zip(*outside)
-    context = [[buildings.local_points(p.simplify(1).exterior.coords[:-1], integer=True), round(h)]
-               for p, h in zip(polygons, buildings.overall(polygons, estimates, SURROUNDINGS)) if h]
-    return selected, context, shapes, wrong
+    roofs.CUT = 100  # fewer, larger parts: the district has a triangle budget
+    selected = buildings.assemble(jobs, RASTER, set())
+    # A model replaces the whole footprint and reads its height, so the footprint stays in one piece.
+    # The roof planes of a model of ordinary size are kept as `parts`, for models that follow the LiDAR roofs.
+    roof = np.nan_to_num(lidar.grid("last", RASTER, .5) - lidar.grid("dtm", RASTER, .5)) > 3
+    models = [(i, aligned(p, roof), h, source, edit) for i, p, h, source, edit in models]
+    polygons = [m[1] for m in models]
+    roofs.CUT = 20  # a model has few parts and needs the courtyards cut out
+    for (ident, poly, h, source, edit), top, found in zip(
+            models, buildings.overall(polygons, [None]*len(models), RASTER), buildings.measure(polygons, RASTER)):
+        item = {"id": ident, "ring": buildings.local_points(list(poly.exterior.coords)[:-1]),
+                "source": "LiDAR" if top else source, "h": round(top if top else h, 1)}
+        if poly.interiors:
+            item["holes"] = [buildings.local_points(list(i.coords)[:-1]) for i in poly.interiors]
+        if found and poly.area < 5000:
+            item["h"] = max(extra["h"] for _, extra in found)
+            item["parts"] = [{"ring": buildings.local_points(list(part.exterior.coords)[:-1]), "roof": extra["roof"],
+                              **({"holes": [buildings.local_points(list(i.coords)[:-1]) for i in part.interiors]}
+                                 if part.interiors else {})} for part, extra in found]
+        selected.append(item)
+    context = []
+    if outside:
+        polygons, estimates = zip(*outside)
+        context = [[buildings.local_points(p.simplify(1).exterior.coords[:-1], integer=True), round(h)]
+                   for p, h in zip(polygons, buildings.overall(polygons, estimates, SURROUNDINGS)) if h]
+    return selected, context
 
 
 def paths(points):
@@ -324,9 +380,9 @@ def crowns(rings, roads):
 
 def main():
     dem = relief()
-    houses, context, shapes, wrong = housing()
-    rings = [list(poly.exterior.coords)[:-1] for poly in shapes]
     roads, areas, rivers, crossings = extract()
+    houses, context = housing(areas, roads)
+    rings = [b["ring"] for b in houses]
     vegetation, canopy = crowns(rings, roads)
     zebra = ground(dem, rings, roads, areas, rivers, crossings, canopy)
     avenue = [i for i,r in enumerate(roads) if r["name"] == "Via degli Stadi" and r["w"] == 10 and not r["bridge"]]
@@ -335,7 +391,7 @@ def main():
                             and r["id"] not in (95411797,709668908,30504105)])
     data = dict(buildings=houses, context=context, network=network)
     (DATA / "ovest.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",",":"))+"\n")
-    print(len(houses), "parti,", len(context), "di sfondo,", len(wrong), "sagome escluse,", len(roads), "strade,", len(vegetation), "alberi")
+    print(len(houses), "parti,", len(context), "di sfondo,", len(roads), "strade,", len(vegetation), "alberi")
 
 
 if __name__ == "__main__":
