@@ -12,12 +12,14 @@ export function addDuomo(scene: THREE.Scene, ground: Ground): Obstacle[] {
   const g = (u: number, v: number) => ground(...toWorld(u, v)) - base
   const b = new Builder()
   addFacade(b)
-  const solids = [...addChurch(b, g), ...addAnnex(b, g)]
-  addSquare(b, g, base)
+  const solids: Obstacle[] = [...addChurch(b, g), ...addAnnex(b, g), ...addSquare(b, g, base)]
   const group = b.meshes(materials())
   group.name = 'Duomo di Cosenza'
   group.position.set(origin[0], base, origin[1])
   group.rotation.y = yaw
   scene.add(group)
-  return solids.map(({ ring, top, holes }) => ({ ring: ring.map(([u, v]) => toWorld(u, v)), top: base + top, holes: holes?.map(h => h.map(([u, v]) => toWorld(u, v))) }))
+  return solids.map(({ ring, top, holes, ...rest }) => ({
+    ...rest, ring: ring.map(([u, v]) => toWorld(u, v)), top: base + top,
+    holes: holes?.map(h => h.map(([u, v]) => toWorld(u, v)))
+  }))
 }

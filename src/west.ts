@@ -10,6 +10,7 @@ import { terrain, vegetation } from './landscape.ts'
 import { chart } from './map.ts'
 import { addPlaces, type Place } from './places.ts'
 import { streetDetails } from './streets.ts'
+import { walkingSurface } from './walk/surface.ts'
 import { westRoads, type WestNetwork } from './westRoads.ts'
 
 export type District = {buildings:Building[], context:[Point[],number][], network:WestNetwork}
@@ -28,8 +29,12 @@ export function buildWest({buildings,context,network}:District,near:Int16Array,v
   addContext(scene,context,ground,west)
   const bridges=crossings(scene,network.bridges,ground)
   const solids=extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
-  const obstacle=spatialIndex([...solids,...extra.obstacles,...road.obstacles,...bridges])
-  vegetation(scene,network.trees,ground,mobile,branches,obstacle)
-  streetDetails(scene,network,ground,obstacle,west)
-  return {scene,sky,light,area:west,floor:road.ramp.floor,obstacle,drawMap:chart(network,buildings,context,west)}
+  const structures=[...solids,...extra.obstacles,...road.obstacles]
+  const obstacle=spatialIndex([...structures,...bridges])
+  const trees=vegetation(scene,network.trees,ground,mobile,branches,obstacle)
+  const furniture=streetDetails(scene,network,ground,obstacle,west)
+  const floor=road.ramp.floor
+  const footway=walkingSurface({area:west,ground:floor,floor,buildings:structures,barriers:bridges,
+    bridges:network.bridges,furniture,trees})
+  return {scene,sky,light,area:west,floor,footway,obstacle,drawMap:chart(network,buildings,context,west)}
 }

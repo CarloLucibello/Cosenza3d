@@ -207,6 +207,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     target.setSize(pixel.x,pixel.y)
     pixel.set(1/pixel.x,1/pixel.y)
     const m=camera.projectionMatrix.elements
+    material.uniforms.clip.value.set(camera.near,camera.far)
     inverseLens.set(1/m[0],1/m[5])
     renderer.info.reset()
     renderer.setRenderTarget(target)

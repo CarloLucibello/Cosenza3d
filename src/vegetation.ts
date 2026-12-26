@@ -357,4 +357,5 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
     if (args[0].shadowMap.needsUpdate) first=true
     update(args[2])
   }
+  return all.filter(p=>p[3]<kinds.shrub)
 }

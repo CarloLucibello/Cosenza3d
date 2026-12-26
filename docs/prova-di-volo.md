@@ -68,6 +68,16 @@ Dal Castello si vede anche il Corso, per questo il carico cresce negli ultimi se
 
 Sono passati i 15 controlli del mondo e il collaudo desktop, zona ovest e touch emulato. Il volo sul Corso mantiene almeno 7,28 m dagli ostacoli.
 
+## Esplorazione a piedi
+
+Il controllo del mondo percorre gli 824 metri dalla confluenza al Rendano con le collisioni attive. Verifica le scalinate, i due ponti della confluenza, gli ostacoli sul percorso, le cinque partenze sul Corso e le quattro a ovest. In Chromium il collaudo comprende il passaggio fra volo e camminata, la corsa, il cambio di zona dalla mappa, la pausa, l’interruzione della guida e le due leve a 568 × 320 con rotazione in verticale.
+
+Per ripetere le inquadrature della passeggiata dopo la build, indica la distanza dalla partenza in metri.
+
+```sh
+node scripts/views.mjs docs/volo piedi-busento=piedi:79 piedi-telesio=piedi:184 piedi-duomo=piedi:471 piedi-rendano=piedi:824
+```
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.

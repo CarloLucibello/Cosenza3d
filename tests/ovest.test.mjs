@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { Scene } from 'three'
+import { Scene, Texture } from 'three'
 import { contains, west, westTile } from '../src/areas.ts'
 import { buildingTop } from '../src/buildings.ts'
 import { crossings } from '../src/bridges.ts'
@@ -10,6 +10,9 @@ import { westGround } from '../src/geo.ts'
 import { westVisits } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
 import { frame } from '../src/places/kit.ts'
+import { streetDetails } from '../src/streets.ts'
+import { vegetation } from '../src/vegetation.ts'
+import { walkingSurface } from '../src/walk/surface.ts'
 import { underpass, westRoads } from '../src/westRoads.ts'
 
 const raw=name=>readFileSync(new URL('../public/data/ovest.'+name,import.meta.url))
@@ -96,5 +99,24 @@ test('Le partenze sono libere e il pilotaggio rispetta i quattro limiti del sett
     flight.step(.1,{...neutral(),forward:1})
     assert.ok(contains(west,flight.pose.x,flight.pose.z))
     assert.match(flight.warning,/Limite/)
+  }
+})
+
+test('Si può scendere a piedi in tutti e quattro i punti della zona ovest',()=>{
+  const street=new Scene()
+  const trees=vegetation(street,network.trees,ground,false,new Texture(),flight.obstacle)
+  const furniture=streetDetails(street,network,ground,flight.obstacle,west)
+  const floor=roads.ramp.floor
+  const footway=walkingSurface({area:west,ground:floor,floor,buildings:[...models.obstacles,...roads.obstacles,...solids],
+    barriers:bridges,bridges:network.bridges,furniture,trees})
+  const person=new Flight(floor,[],west)
+  person.airspace={...flight.airspace,footway}
+  for(const {name,walk} of westVisits) {
+    assert.ok(person.land(walk),name)
+    const {x,y,z}=person.pose
+    assert.ok(contains(west,x,z) && x===walk.x && z===walk.z,name)
+    assert.equal(y,footway(x,z)+1.7)
+    person.step(.1,{...neutral(),forward:1})
+    assert.ok(person.walker.distance>0,name)
   }
 })

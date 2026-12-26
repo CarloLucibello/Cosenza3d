@@ -2,21 +2,35 @@
 
 **[Gioca a Cosenza3d nel browser](https://carlolucibello.github.io/cosenza3d-play/)**
 
-Pilota un drone sopra Cosenza direttamente nel browser: il centro storico, Corso Mazzini, Città 2000 e via degli Stadi. Puoi esplorare in volo libero o seguire due percorsi di 90 secondi: dalla confluenza del Crati e del Busento al Castello normanno-svevo, e lungo Corso Mazzini da Piazza dei Bruzi a Piazza Bilotti.
+Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000 e lungo via degli Stadi, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
 
 ![Vista dal drone alla partenza, sopra la confluenza del Crati e del Busento](docs/volo/partenza.jpg)
 
 ## Come giocare
 
-Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza. Seleziona **Volo guidato** per seguire il percorso della zona in cui ti trovi. Puoi riprendere i comandi in qualsiasi momento usando i controlli di volo o selezionando **Interrompi**. Apri la mappa per scegliere uno dei diciassette punti di partenza.
+Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per scegliere la zona, la modalità e il punto di partenza.
 
-Dal centro storico puoi volare senza interruzioni fino a Corso Mazzini e Piazza Bilotti, oppure raggiungerli dalla mappa.
+### Passeggiata nel centro storico
 
-Per volare nella zona ovest apri la **mappa** con **M** o tocca la minimappa. Seleziona **Città 2000 e via degli Stadi**, poi scegli la rotatoria di Città 2000, via degli Stadi, lo stadio San Vito-Gigi Marulla o il Campo Scuola. Usa la stessa mappa per tornare nel centro storico. **R** e l’icona della casa riportano alla confluenza.
+Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare liberamente, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
+
+Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **824 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura poco meno di otto minuti. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
+
+![Piazza Duomo vista a piedi dal Corso](docs/volo/piedi-duomo.jpg)
+
+[Lungofiume](docs/volo/piedi-busento.jpg) · [Botteghe di Corso Telesio](docs/volo/piedi-telesio.jpg) · [Arrivo al Rendano](docs/volo/piedi-rendano.jpg)
+
+### Corso Mazzini
+
+Il centro storico e Corso Mazzini si possono esplorare senza interruzioni, in volo e a piedi. Nella mappa scegli **Corso Mazzini → A piedi** per partire da Piazza dei Bruzi, dal Corso o da una delle piazze XI Settembre, Kennedy e Bilotti. Qui la camminata è libera.
 
 ![Corso Mazzini, prima e dopo il modello di palazzi, piazze e sculture](docs/volo/corso-mazzini.jpg)
 
 [Corso Mazzini, fonti e dettagli](docs/places/corso-mazzini.md)
+
+### Città 2000 e via degli Stadi
+
+Nella mappa seleziona **Città 2000 e via degli Stadi**, poi scegli la rotatoria di Città 2000, via degli Stadi, lo stadio San Vito-Gigi Marulla o il Campo Scuola. Con **A piedi** puoi partire direttamente a centrocampo o sulla pista di atletica. A ovest la camminata è libera. **R** e l’icona della casa riportano alla confluenza mantenendo la modalità scelta.
 
 ![La rotatoria di Città 2000 vista verso il sottopasso](docs/volo/citta-2000.jpg)
 
@@ -28,23 +42,25 @@ Per volare nella zona ovest apri la **mappa** con **M** o tocca la minimappa. Se
 |---|---|
 | W / S | Avanti e indietro |
 | A / D | Spostamento laterale |
-| E / Q | Sali e scendi |
+| T | Scendi a piedi o torna in volo |
+| E / Q | Sali e scendi in volo |
 | Trascinamento del mouse o frecce | Gira e inclina la visuale |
 | Rotella | Inclina la visuale |
-| Maiusc | Accelera |
-| G | Avvia o interrompi il volo guidato |
+| Maiusc | Accelera in volo o corri a piedi |
+| G | Avvia o interrompi il volo guidato o la passeggiata |
 | R | Torna alla confluenza |
-| M / L | Apri la mappa / mostra o nascondi le etichette |
+| M / L | Apri la mappa / mostra o nascondi le etichette in volo |
 | P / Esc | Metti in pausa o riprendi |
 | F / ? | Schermo intero, dove disponibile / guida ai comandi |
 
 ### Da telefono
 
-Tieni il telefono **in orizzontale**. Se lo giri in verticale, il volo si ferma e riprende dallo stesso punto quando torni in orizzontale.
+Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma e riprende dallo stesso punto quando torni in orizzontale.
 
 - Tocca **Schermo intero** (l’icona con quattro angoli in alto a destra) per entrare e toccala di nuovo per uscire, nei browser che offrono il comando.
 - Su iPhone, apri il gioco in Safari e seleziona **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvia Cosenza3d dalla sua icona per giocare senza la barra del browser. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
-- Muovi la leva sinistra per spostarti e quella destra per salire, scendere o ruotare. Rilascia le leve per fermarti in aria.
+- Tocca l’icona del pedone per scendere a terra o quella del drone per tornare in volo.
+- Muovi la leva sinistra per spostarti. Con la leva destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi.
 - Trascina un dito sul paesaggio per orientare la visuale. Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
 - Apri **Pausa → Prova prestazioni** per misurare la fluidità sul tuo dispositivo durante il volo guidato.
 
@@ -61,6 +77,8 @@ npm run dev
 
 Apri nel browser l'indirizzo stampato nel terminale. Per iniziare direttamente a ovest aggiungi `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla` o `?luogo=campo-scuola`.
 
+Per partire a piedi aggiungi `?piedi`, `?piedi=telesio`, `?piedi=duomo` o `?piedi=rendano`. Con `?piedi&tour` la passeggiata parte da sola. Per partire da Piazza dei Bruzi usa `?corso&piedi`, per il campo del Marulla `?luogo=marulla&piedi`.
+
 Per provare la build locale sul telefono, collegalo alla stessa rete Wi-Fi privata del computer. Dalla cartella del progetto, dopo `npm ci`, esegui i comandi qui sotto sul computer e apri sul telefono l'indirizzo indicato accanto a **Network**.
 
 ```sh
@@ -72,7 +90,7 @@ npm run preview -- --host 0.0.0.0
 
 Il centro storico e Corso Mazzini formano un'unica area di **circa 1,8 km²**. La zona ovest aggiunge **circa 2,6 km²** e viene caricata alla prima visita. La zona ovest è separata e vi si passa dalla mappa. Intorno si vedono il resto della città e i rilievi della valle. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
-Le altezze degli edifici sono stimate e molte facciate e coperture sono generate a partire dalle sagome. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. Alberi, auto in sosta e piccoli arredi sono attraversabili.
+Le altezze degli edifici sono stimate e molte facciate e coperture sono generate a partire dalle sagome. Le botteghe, le insegne e gli arredi lungo la passeggiata sono di fantasia. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati.
 
 I comandi touch sono stati collaudati in emulazione. Le prove su iPhone e Android fisici sono ancora in programma. [Rapporto di volo](docs/prova-di-volo.md)
 

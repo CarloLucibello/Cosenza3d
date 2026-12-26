@@ -23,7 +23,7 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
     k.walls(m, r, Y(h0), Y(h1)); k.cap(m, r, Y(h1)); k.cap(m, r, Y(h0), [], true)
   }
   const solid = (m: string, ring: P2[], h: number, cap = m) => { k.walls(m, dense(ring), base, Y(h)); k.cap(cap, ring, Y(h)) }
-  const block = (ring: P2[], h: number) => obstacles.push({ ring, top: Y(h) })
+  const block = (ring: P2[], h: number, overhead = false) => obstacles.push({ ring, top: Y(h), overhead })
 
   // Flat decorations on a facade: `s` runs along the wall, `d` is the distance in front of it.
   type Wall = (s: number, d?: number) => P2
@@ -215,8 +215,9 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const rear: Wall = (s, d = 0) => f.p2(-20 - d, s)
   panel('tan', rear, 0, 21.2, 8, 17.35, 0.03)
   for (const s of [-13.5, 13.5]) panel('tan', rear, s, 5.8, 8, 15.95, 0.03)
-  block(f.rect(-20.7, 0.8, -11.4, 11.4), 20.4)
-  block(f.rect(-1, 0.8, -5.2, 5.2), 22.1)
+  block(f.rect(-20.7, 0, -11.4, 11.4), 20.4)
+  block(f.rect(-20.7, 0.8, -11.4, 11.4), 20.4, true)
+  block(f.rect(-1, 0.8, -5.2, 5.2), 22.1, true)
   for (const sign of [-1, 1]) block(sign < 0 ? f.rect(-20.7, -6.3, -17.1, -11.4) : f.rect(-20.7, -6.3, 11.4, 17.1), 18)
 
   // Horseshoe auditorium with its dark, shallow roof.
@@ -257,9 +258,16 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   block(offset(annex, 0.2), 14.2)
 
   // Front steps down to the square, between two low pink parapets.
-  for (let i = 0; i < 9; i++) solid('stone', f.rect(i * 0.42, (i + 1) * 0.42, -8.9, 8.9), -0.02 - i * 0.24)
-  for (const v of [-10.1, 10.1]) solid('salmon', f.rect(0.05, 3.9, v - 1.2, v + 1.2), -0.5, 'stone')
-  block(f.rect(0.8, 4, -11.4, 11.4), 0)
+  for (let i = 0; i < 9; i++) {
+    const ring = f.rect(i * .42, (i + 1) * .42, -8.9, 8.9), h = -.02 - i * .24
+    solid('stone', ring, h)
+    obstacles.push({ring, top: Y(h), tread: true})
+  }
+  for (const v of [-10.1, 10.1]) {
+    const ring = f.rect(.05, 3.9, v - 1.2, v + 1.2)
+    solid('salmon', ring, -.5, 'stone')
+    block(ring, -.5)
+  }
 
   // Terrace walls with pink panels and balustrade on both sides of the front.
   for (const [u, v0, v1] of [[-9, -29, -16.4], [-7.9, 16.4, 27]]) {

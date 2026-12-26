@@ -57,7 +57,7 @@ function rampModel(kit:Kit,ground:Ground,obstacles:Obstacle[],bed:(u:number)=>nu
   }
   const beam=ramp.rect(11.8,12.1,-10.3,10.3)
   kit.prism('steel',beam,gantry+5.54,gantry+5.73)
-  obstacles.push({ring:beam,top:gantry+6.27})
+  obstacles.push({ring:beam,top:gantry+6.27,overhead:true})
   for (const v of [-7,-2.1,2.1,7]) {
     kit.prism('line',ramp.rect(11.64,11.8,v-1.83,v+1.83),gantry+4.98,gantry+6.27)
     kit.panel('blue',ramp.p2(11.64,v-1.72),ramp.p2(11.64,v+1.72),gantry+5.79,gantry+6.16,[-sin,cos])
@@ -111,7 +111,9 @@ export function westRoads(network:WestNetwork,ground:Ground) {
     for (const s of [-1,1]) {
       const p=f.p2(-3*s,5.4*s), y=ground(...p)
       const post=frame(...p,az)
-      kit.prism('steel',post.rect(-.045,.045,-.045,.045),y,y+2.9)
+      const base=post.rect(-.045,.045,-.045,.045)
+      kit.prism('steel',base,y,y+2.9)
+      obstacles.push({ring:base,top:y+3.02})
       kit.prism('blue',post.rect(-.045,.045,-.33,.33),y+2.36,y+3.02)
       const q=post.p2(-s,0)
       const front:P3=[q[0]-p[0],0,q[1]-p[1]]

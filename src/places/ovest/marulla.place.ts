@@ -7,7 +7,7 @@ import { oval, stadium, track } from './pista.ts'
 const cx=-2430.62, cz=-2243.5
 const up:P3=[0,1,0]
 
-function pitch(kit:Kit,f:Frame,y:number) {
+function pitch(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
   track(kit,f,y)
   for (let i=-8;i<8;i+=2) kit.cap('stripe',f.rect(i*6.5625,(i+1)*6.5625,-34,34),y+.14)
   const width=.09
@@ -32,8 +32,13 @@ function pitch(kit:Kit,f:Frame,y:number) {
     mark(s*41.5,0,.18,.18)
     arc(s*41.5,-s,Math.acos(5.5/9.15))
     const post=52.5*s
-    for (const v of [-3.66,3.66]) kit.prism('white',f.rect(post-.08,post+.08,v-.08,v+.08),y,y+2.58)
+    for (const v of [-3.66,3.66]) {
+      const ring=f.rect(post-.08,post+.08,v-.08,v+.08)
+      kit.prism('white',ring,y,y+2.58)
+      obstacles.push({ring,top:y+2.58})
+    }
     kit.prism('white',f.rect(post-.08,post+.08,-3.74,3.74),y+2.48,y+2.62)
+    obstacles.push({ring:f.rect(post+s*1.9,post+s*2,-3.74,3.74),top:y+2.52})
     for (let v=-3.6;v<3.7;v+=.46)
       kit.face('white',up,f.p3(post,y+2.52,v),f.p3(post,y+2.52,v+.04),
         f.p3(post+s*2,y+.16,v+.04),f.p3(post+s*2,y+.16,v))
@@ -113,7 +118,7 @@ function grandstands(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
 
 function build(ground:Ground) {
   const f=frame(cx,cz,-12), y=ground(cx,cz), kit=new Kit(), obstacles:Obstacle[]=[]
-  pitch(kit,f,y)
+  pitch(kit,f,y,obstacles)
   grandstands(kit,f,y,obstacles)
   for (const u of [-86,86]) for (const v of [-67,67]) {
     const [x,z]=f.p2(u,v), mast=frame(x,z,Math.atan2(cx-x,z-cz)*180/Math.PI)

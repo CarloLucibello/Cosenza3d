@@ -101,7 +101,7 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   // Obstacles follow the tilt of the deck, in bands 6 m wide.
   for (let x = -614; x < -552; x += 6) {
     const r = clipX(deck, x, x + 6), top = Math.max(...[[x, -1470], [x, -1368], [x + 6, -1470], [x + 6, -1368]].map(([a, b]) => h(a, b))) + 0.1
-    if (r.length > 2) obstacles.push({ ring: r, top })
+    if (r.length > 2) obstacles.push({ ring: r, top, tread: h })
   }
   // Sail: three long low steps along the whole hypotenuse, then one inclined surface rising to the corner.
   const corner = sail[0], scaled = (f: number) => sail.map(([x, z]): P2 => [corner[0] + (x - corner[0]) * f, corner[1] + (z - corner[1]) * f])
@@ -141,6 +141,7 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
     for (const tri of cut(...(t.map(i => apron[i]) as [P2, P2, P2]))) k.face('planter', [0, 1, 0], ...tri.map((q): P3 => [q[0], ground(...q) + 0.06, q[1]]))
   // Glass fences: along the west street and east of the sail on the south edge.
   fence(k, [[-612.5, -1464.5], [-606.4, -1392]], h)
+  obstacles.push({ring:[[-612.6,-1464.5],[-612.4,-1464.5],[-606.3,-1392],[-606.5,-1392]],top:h(-606.4,-1392)+1.1})
   // Stair openings with glass parapets, dark inside.
   for (const [x0, x1, z0, z1] of [[-584, -580.5, -1441, -1433], [-577.5, -574.5, -1394, -1386]]) {
     const r: P2[] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]

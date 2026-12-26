@@ -57,7 +57,7 @@ function build(ground:Ground) {
   kit.add('metal',new THREE.CylinderGeometry(.048,.1,8.5,10).translate(cx,y+4.4,cz))
   kit.prism('metal',garden.rect(-.82,.82,-.055,.055),y+8.54,y+8.65)
   for (const s of [-1,1]) kit.prism('stone',garden.rect(s*.68-.24,s*.68+.24,-.14,.14),y+8.47,y+8.6)
-  const obstacles:Obstacle[]=[{ring:garden.rect(-.93,.93,-.2,.2),top:y+8.65}]
+  const obstacles:Obstacle[]=[{ring:garden.rect(-.93,.93,-.2,.2),top:y+8.65},{ring:circle(5.25),top:y+2.02}]
 
   for (const angle of [18,106,210,298]) {
     const f=frame(cx,cz,angle)

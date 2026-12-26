@@ -8,11 +8,16 @@ import { Flight, insideArea, neutral, duration, spatialIndex, tourPose } from '.
 import { addBuildings, buildingTop } from '../src/buildings.ts'
 import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
-import { terrain } from '../src/landscape.ts'
-import { crossings } from '../src/bridges.ts'
+import { terrain, vegetation } from '../src/landscape.ts'
+import { crossings, footbridges } from '../src/bridges.ts'
 import { riverbanks } from '../src/banks.ts'
 import { streetDetails } from '../src/streets.ts'
 import { corsoVisits, visits } from '../src/map.ts'
+import { front, toWorld } from '../src/duomo/plan.ts'
+import { frame } from '../src/places/kit.ts'
+import { addRiverside } from '../src/walk/riverside.ts'
+import { promenade, walkAt, walkLength } from '../src/walk/route.ts'
+import { walkingSurface } from '../src/walk/surface.ts'
 
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
 const dem=name=>{
@@ -33,6 +38,16 @@ const monuments=addLandmarks(scene,ground)
 const bridges=crossings(scene,network.bridges,ground)
 const walls=riverbanks(scene,water,ground)
 const flight=new Flight(floor,[...solids,...monuments,...extra.obstacles,...bridges,...walls])
+const street=new Scene()
+const furniture=streetDetails(street,network,ground,flight.obstacle)
+const trees=vegetation(street,network.trees,ground,false,new Texture(),spatialIndex(bridges))
+const footway=walkingSurface({area:flight.area,ground,floor,buildings:[...solids,...monuments,...extra.obstacles],
+  barriers:[...bridges,...walls],bridges:network.bridges,furniture:[...furniture,...addRiverside(street,ground)],trees})
+function pedestrian() {
+  const person=new Flight(floor,[])
+  person.airspace={...flight.airspace,footway}
+  return person
+}
 
 test('I due fiumi scendono lungo tutto il corso e si incontrano alla stessa quota',()=>{
   assert.equal(water.length,2)
@@ -54,8 +69,6 @@ test('Le collisioni degli argini lasciano liberi entrambi gli alvei',()=>{
 })
 
 test('Auto e lampioni poggiano sul terreno fuori dagli ostacoli e dai fiumi',()=>{
-  const street=new Scene()
-  streetDetails(street,network,ground,flight.obstacle)
   for (const name of ['Carrozzerie','Lampioni']) {
     const mesh=street.getObjectByName(name)
     assert.ok(mesh.count>0 && mesh.instanceMatrix.array.every(Number.isFinite))
@@ -64,6 +77,110 @@ test('Auto e lampioni poggiano sul terreno fuori dagli ostacoli e dai fiumi',()=
       assert.equal(flight.obstacle(x,z),-Infinity)
       assert.ok(Math.abs(y-floor(x,z))<.001)
     }
+  }
+})
+
+test('La passeggiata guidata copre tutto il percorso a 1,70 m da terra',()=>{
+  const person=pedestrian()
+  assert.ok(person.land(walkAt(0)))
+  person.walker.guided=0
+  for(let i=0;i<5000 && person.walker.guided!==null;i++) {
+    person.step(.1,neutral())
+    const {x,y,z}=person.pose
+    assert.equal(y,footway(x,z)+1.7)
+  }
+  assert.equal(person.walker.guided,null)
+  assert.equal(person.walker.distance,walkLength)
+  assert.deepEqual([person.pose.x,person.pose.z],[274,318])
+  assert.equal(person.speed,0)
+})
+
+test('Le cinque partenze a piedi sul Corso lasciano liberi i primi passi',()=>{
+  const person=pedestrian()
+  for(const {name,walk} of corsoVisits) {
+    assert.ok(person.land(walk),name)
+    assert.deepEqual([person.pose.x,person.pose.z],[walk.x,walk.z],name)
+    for(let i=0;i<15;i++) person.step(.1,{...neutral(),forward:1})
+    assert.ok(person.walker.distance>2.5,name)
+  }
+  assert.ok(footway(-578,-1405)>ground(-578,-1405)+.2)
+  assert.equal(footway(-582,-1437),-Infinity)
+})
+
+test('Lo stesso itinerario si può percorrere ai comandi anche di corsa',()=>{
+  const person=pedestrian()
+  assert.ok(person.land(walkAt(0)))
+  const keys={...neutral(),forward:1,boost:true}
+  for(const [x,z] of promenade.slice(1)) {
+    const dx=x-person.pose.x, dz=z-person.pose.z
+    person.pose.heading=Math.atan2(dx,-dz)*180/Math.PI
+    const seconds=Math.hypot(dx,dz)/4.2, count=Math.ceil(seconds/.1)
+    for(let i=0;i<count;i++) person.step(seconds/count,keys)
+    assert.ok(Math.hypot(x-person.pose.x,z-person.pose.z)<.001)
+  }
+  assert.ok(Math.abs(person.walker.distance-walkLength)<.001)
+})
+
+test('Sopra un tetto si scende nello spazio libero più vicino, altrimenti si rimane in volo',()=>{
+  const person=pedestrian()
+  const start={x:130,z:71,y:360,heading:28,pitch:-50}
+  person.reset(start)
+  assert.equal(footway(start.x,start.z),-Infinity)
+  assert.ok(person.land())
+  const {x,y,z}=person.pose
+  assert.ok(Math.hypot(x-start.x,z-start.z)<=45 && y===footway(x,z)+1.7)
+  person.reset(start)
+  person.airspace.footway=()=>-Infinity
+  assert.equal(person.land(),false)
+  assert.equal(person.walker,null)
+  assert.deepEqual(person.pose,start)
+})
+
+test('Si salgono le scale fino alla soglia del Duomo e del Rendano',()=>{
+  const person=pedestrian()
+  for(const [point,d] of [
+    [s=>toWorld(front.u+s*Math.sin(front.turn),front.v-s*Math.cos(front.turn)),23],
+    [s=>frame(260.5,341.4,52).p2(s,0),15]
+  ]) {
+    const [x,z]=point(d), [u,v]=point(0)
+    const heading=Math.atan2(u-x,z-v)*180/Math.PI
+    assert.ok(person.land({x,z,heading,pitch:0}))
+    const start=person.pose.y
+    for(let i=0;i<80;i++) person.step(.1,{...neutral(),forward:1,boost:true})
+    const p=person.pose, distance=Math.hypot(u-p.x,v-p.z)
+    assert.ok(p.y>start+1 && distance>=.45 && distance<.6)
+    assert.equal(person.speed,0)
+    person.reset(p)
+    assert.equal(person.walker,null)
+    assert.ok(person.pose.y>person.obstacle(p.x,p.z))
+  }
+})
+
+test('I ponti Alarico e Pignatari raccordano le sponde e finiscono agli imbocchi',()=>{
+  const deck=footbridges(network.bridges,ground)
+  for(const id of [36913600,120661967]) {
+    const {p,w}=network.bridges.find(item=>item.id===id)
+    const [x,z]=p[0], dx=p.at(-1)[0]-x, dz=p.at(-1)[1]-z, length=Math.hypot(dx,dz)
+    const point=(s,v=0)=>[x+(s*dx-v*dz)/length,z+(s*dz+v*dx)/length]
+    let previous=footway(...point(-4))
+    for(let s=-4;s<=length+4;s+=.1) {
+      const y=footway(...point(s))
+      assert.ok(Math.abs(y-previous)<.32)
+      previous=y
+    }
+    assert.equal(deck(...point(length/2,w/2-.2)),-Infinity)
+    assert.equal(deck(...point(length+10)),-Infinity)
+  }
+})
+
+test('Acqua, tronchi, auto, lampioni e limiti del centro bloccano il cammino',()=>{
+  assert.equal(footway(30.3,-343.6),-Infinity)
+  assert.equal(footway(501,0),-Infinity)
+  const [x,,z]=trees.find(([x,,z])=>Math.max(Math.abs(x),Math.abs(z))<450)
+  assert.equal(footway(x,z),-Infinity)
+  for (const name of ['Carrozzerie','Lampioni']) {
+    const m=street.getObjectByName(name).instanceMatrix.array
+    assert.equal(footway(m[12],m[14]),-Infinity)
   }
 })
 

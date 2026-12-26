@@ -23,3 +23,9 @@ Le collisioni coprono l'impronta dell'impalcato allargata di 0,65 m per lato. La
 Con i 21 elementi attuali di `network.json`, `crossings` produce due mesh: una mesh colorata unica per i tre ponti rifiniti e un instancing per gli altri ponti, lasciati invariati. Il conteggio generato è 43.684 triangoli complessivi, sotto il limite di 45.000; i buffer delle due mesh occupano circa 0,61 MB. Le collisioni restano 57 poligoni, includendo i raccordi dei ponti secondari.
 
 Il controllo geometrico in locale usa il terreno effettivo di `landscape()` e verifica il campionamento lungo gli impalcati. La generazione visuale della pagina completa resta dipendente dal caricamento degli altri moduli della demo.
+
+## Camminata
+
+`footbridges()` in `src/bridges.ts` calcola la quota del cammino sugli impalcati stradali e pedonali. Esclude autostrade e ferrovie, lascia 45 cm per lato ai parapetti e raccorda gli imbocchi al terreno. Fuori dall’impalcato e dai raccordi restituisce `-Infinity`. Il percorso a piedi usa quindi i controlli ordinari su argini e acqua.
+
+Il test in `tests/world.test.mjs` attraversa il Ponte Alarico e il Ponte dei Pignatari a intervalli di 10 cm e controlla i raccordi su entrambe le sponde. Presso gli argini la pendenza può essere elevata perché l’impalcato segue il rilievo sottostante.

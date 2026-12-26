@@ -11,10 +11,15 @@ import { clamp, landscape, type Network, type Point, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
-import { chart, westVisits } from './map.ts'
+import { chart, corsoVisits, westVisits } from './map.ts'
 import { loadSurfaces } from './materials.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
+import { addPaving } from './walk/paving.ts'
+import { addRiverside } from './walk/riverside.ts'
+import { walkAt, walkStops } from './walk/route.ts'
+import { addShops } from './walk/shops.ts'
+import { walkingSurface } from './walk/surface.ts'
 import type { District } from './west.ts'
 
 const query=new URLSearchParams(location.search)
@@ -85,15 +90,22 @@ async function start() {
   const bridges=crossings(scene,network.bridges,ground)
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile)
-  addBuildings(scene,extra.buildings,ground,mobile)
+  const shopEdges=addShops(scene,ground,extra.buildings)
+  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
   addContext(scene,context,ground)
-  vegetation(scene,network.trees,ground,mobile,branches,spatialIndex(bridges))
+  const trees=vegetation(scene,network.trees,ground,mobile,branches,spatialIndex(bridges))
+  addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
   }))
-  const flight=new Flight(floor,[...solids,...landmarks,...extra.obstacles,...bridges,...walls])
-  streetDetails(scene,network,ground,flight.obstacle)
-  const historic={scene,sky,light,area:center,floor,obstacle:flight.obstacle,drawMap:chart(network,buildings,context)}
+  const structures=[...solids,...landmarks,...extra.obstacles]
+  const flight=new Flight(floor,[...structures,...bridges,...walls])
+  const furniture=streetDetails(scene,network,ground,flight.obstacle)
+  furniture.push(...addRiverside(scene,ground))
+  const footway=walkingSurface({area:center,ground,floor,buildings:structures,barriers:[...bridges,...walls],
+    bridges:network.bridges,furniture,trees})
+  const historic={scene,sky,light,area:center,floor,footway,obstacle:flight.obstacle,drawMap:chart(network,buildings,context)}
+  flight.airspace=historic
   let active=historic, outer:typeof historic | undefined, loading:Promise<void> | undefined
   async function loadWest() {
     const [{buildWest},district,heights,map]=await Promise.all([
@@ -130,14 +142,25 @@ async function start() {
   const at=Number(query.get('t'))
   const visitWest=westVisits.find(v=>v.id===query.get('luogo'))
   const route=query.has('corso')?'corso':'centro'
-  if (query.has('tour')) { go(0,route); flight.elapsed=0 }
+  const onFoot=query.has('piedi')
+  if (onFoot && (query.has('tour') || (!view && !visitWest && route==='centro'))) {
+    const stop=walkStops.find(s=>s.id===query.get('piedi'))??walkStops[0]
+    flight.land(walkAt(stop.at))
+    if(query.has('tour') && flight.walker) flight.walker.guided=stop.at
+  } else if (query.has('tour')) { go(0,route); flight.elapsed=0 }
   else if (view?.length===5 && view.every(Number.isFinite)) {
     const [x,y,z,heading,pitch]=view
     const [px,pz]=insideArea(contains(west,x,z)?west:center,x,z)
     await visit({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)})
-  } else if (visitWest) await visit(visitWest.pose)
-  else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,get scene(){return active.scene},visit}})
+    if(onFoot) flight.land()
+  } else if (visitWest) {
+    await visit(visitWest.pose)
+    if(onFoot) flight.land(visitWest.walk)
+  } else if(onFoot && route==='corso') {
+    go(0,'corso')
+    flight.land(corsoVisits[0].walk)
+  } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,get scene(){return active.scene},visit,walkAt}})
   clearInput=instruments.input.clear
   // Small parts that are invisible from afar, and with a negative range their stand-ins. The shadows still go into the static map.
   const fine:[THREE.Mesh,THREE.Sphere,number][]=[]
@@ -154,13 +177,22 @@ async function start() {
     instruments.input.clear()
     last=0
   })
+  let lastWalker=flight.walker
   renderer.setAnimationLoop(now=>{
     const dt=last?(now-last)*.001:0
     last=now
     if (rotate.open || instruments.paused() || document.hidden) {last=0; return}
     if (dt>0) flight.step(flight.elapsed===null?Math.min(dt,.1):dt,instruments.input.read())
+    const nearPlane=flight.walker ? .12 : .4
+    if(camera.near!==nearPlane) {
+      camera.near=nearPlane
+      camera.updateProjectionMatrix()
+    }
     const {x,y,z,heading,pitch}=flight.pose
-    camera.position.set(x,y,z)
+    // Ease over individual risers without moving the collision point off the steps.
+    const ease=flight.walker && flight.walker===lastWalker && dt>0
+    camera.position.set(x,ease?y+(camera.position.y-y)*Math.exp(-dt*17):y,z)
+    lastWalker=flight.walker
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     active.sky.position.copy(camera.position)
     active.light(x,z,renderer.shadowMap)

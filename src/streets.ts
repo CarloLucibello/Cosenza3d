@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { dist, random, type Ground, type Network, type Point } from './geo.ts'
+import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
 import { frame } from './places/kit.ts'
 import { center, contains, west } from './areas.ts'
 
@@ -133,4 +133,11 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
     block(.49,.08,.23,0xe2dfcc,1.14,5.12)
   ],lamps)
   vehicles(scene,cars)
+  function footprint({matrix}:Spot,a:number,b:number,height:number):Obstacle {
+    const m=matrix.elements
+    const ring=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v]):Point=>
+      [m[12]+u*m[0]+v*m[8],m[14]+u*m[2]+v*m[10]])
+    return {ring,top:m[13]+height}
+  }
+  return [...cars.map(s=>footprint(s,2.04,.94,1.5)),...lamps.map(s=>footprint(s,.11,.11,5.5))]
 }

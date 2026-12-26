@@ -30,8 +30,8 @@ const place: Place = {
     kit.cap('track',f.rect(-42,55,-34.2,-32.8),base+.19)
     kit.cap('track',f.rect(53,56,-31,30),base+.19)
     kit.cap('track',f.rect(41,63,-1.7,1.7),base+.19)
-    kit.prism('track',f.rect(56,60,8,14),base+.17,base+.95)
-    kit.prism('track',f.rect(56,60,-14,-8),base+.17,base+.95)
+    const mats = [f.rect(56,60,8,14),f.rect(56,60,-14,-8)]
+    for (const ring of mats) kit.prism('track',ring,base+.17,base+.95)
 
     const hedgeOuter = stadium(f, inner + lane * lanes + 1.35)
     const hedgeInner = stadium(f, inner + lane * lanes + 0.65)
@@ -77,6 +77,8 @@ const place: Place = {
     const obstacles = [
       {ring:standRing,top:standTop+.04},
       {ring:hallFootprint,top:crown},
+      {ring:hedgeOuter,holes:[hedgeInner],top:base+1},
+      ...mats.map(ring=>({ring,top:base+.95})),
     ]
     return { object: kit.build(materials), obstacles }
   },

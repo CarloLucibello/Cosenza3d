@@ -1,5 +1,6 @@
 import { center, contains, type Area } from './areas.ts'
 import { clamp, type Ground, mix, type Obstacle, type Point, rad } from './geo.ts'
+import { landing, Walker } from './walk/motion.ts'
 
 export type Pose = { x: number, y:number, z:number, heading:number, pitch:number }
 export type Input = { forward:number, right:number, climb:number, turn:number, tilt:number, boost:boolean }
@@ -65,13 +66,14 @@ function inside(x:number,z:number,ring:Point[],margin:number) {
   return hit
 }
 
-export function spatialIndex(solids:Obstacle[]):Ground {
-  const buckets=new Map<number,Obstacle[]>()
+type Volume=Omit<Obstacle,'top'> & {top:number|Ground}
+export function spatialIndex(solids:Volume[],margin=1.3):Ground {
+  const buckets=new Map<number,Volume[]>()
   const cell=(n:number)=>Math.floor(n/32)
   for(const item of solids) {
     const xs=item.ring.map(p=>p[0]), zs=item.ring.map(p=>p[1])
-    for(let i=cell(Math.min(...xs)-2);i<=cell(Math.max(...xs)+2);i++)
-      for(let j=cell(Math.min(...zs)-2);j<=cell(Math.max(...zs)+2);j++) {
+    for(let i=cell(Math.min(...xs)-margin);i<=cell(Math.max(...xs)+margin);i++)
+      for(let j=cell(Math.min(...zs)-margin);j<=cell(Math.max(...zs)+margin);j++) {
         const key=i+4096*j
         if (!buckets.has(key)) buckets.set(key,[])
         buckets.get(key)!.push(item)
@@ -80,8 +82,9 @@ export function spatialIndex(solids:Obstacle[]):Ground {
   return (x,z)=>{
     let top=-Infinity
     const list=buckets.get(cell(x)+4096*cell(z))
-    if (list) for (const {ring,top:y,holes} of list) {
-      if (y>top && inside(x,z,ring,1.3) && !holes?.some(h=>inside(x,z,h,-1.3))) top=y
+    if (list) for (const {ring,top:height,holes} of list) {
+      const y=typeof height==='number'?height:height(x,z)
+      if (y>top && inside(x,z,ring,margin) && !holes?.some(h=>inside(x,z,h,-margin))) top=y
     }
     return top
   }
@@ -99,7 +102,7 @@ export function insideArea(area:Area,x:number,z:number):Point {
   return near.sort((p,q)=>Math.hypot(p[0]-x,p[1]-z)-Math.hypot(q[0]-x,q[1]-z))[0]
 }
 
-export type Airspace = { area:Area, floor:Ground, obstacle:Ground }
+export type Airspace = { area:Area, floor:Ground, obstacle:Ground, footway?:Ground }
 
 export class Flight {
   pose = tourPose(0)
@@ -112,6 +115,7 @@ export class Flight {
   private vy=0
   private vz=0
   airspace:Airspace
+  walker:Walker|null=null
 
   constructor(floor: Ground, solids: Obstacle[], area=center) {
     this.airspace={area,floor,obstacle:spatialIndex(solids)}
@@ -121,18 +125,34 @@ export class Flight {
   get obstacle() { return this.airspace.obstacle }
 
   reset(start:number|Pose=0,route:Route='centro') {
+    this.walker=null
     this.route=route
     this.pose=typeof start==='number'?tourPose(start,route):{...start}
     const p=this.pose
     p.y=Math.max(p.y, this.floor(p.x,p.z)+3, this.obstacle(p.x,p.z)+2)
+    this.stop()
+  }
+
+  private stop() {
     this.speed=this.vx=this.vy=this.vz=0
     this.elapsed=null
     this.completed=false
     this.warning=''
   }
 
+  land(view:Omit<Pose,'y'>=this.pose) {
+    const surface=this.airspace.footway
+    const p=surface && landing(surface,view)
+    if(!p) return false
+    this.stop()
+    this.pose=p
+    this.walker=new Walker(surface)
+    return true
+  }
+
   look(yaw:number,pitch:number) {
     this.elapsed=null
+    if(this.walker) this.walker.guided=null
     this.pose.heading+=yaw
     this.pose.pitch=clamp(this.pose.pitch+pitch,-88,75)
   }
@@ -140,6 +160,10 @@ export class Flight {
   step(dt:number,k:Input) {
     this.warning=''
     this.completed=false
+    if (this.walker) {
+      this.speed=this.walker.step(dt,k,this.pose)
+      return
+    }
     if (k.forward || k.right || k.climb || k.turn || k.tilt) this.elapsed=null
     if (this.elapsed!==null) {
       this.elapsed=Math.min(duration,this.elapsed+dt)
