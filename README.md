@@ -36,6 +36,8 @@ Per volare nella zona ovest apri la **mappa** con **M** o tocca la minimappa. Se
 
 Tieni il telefono **in orizzontale**. Se lo giri in verticale, il volo si ferma e riprende dallo stesso punto quando torni in orizzontale.
 
+- Tocca **Schermo intero** (l’icona con quattro angoli in alto a destra) per entrare e toccala di nuovo per uscire, nei browser che offrono il comando.
+- Su iPhone, apri il gioco in Safari e seleziona **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvia Cosenza3d dalla sua icona per giocare senza la barra del browser. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
 - Muovi la leva sinistra per spostarti e quella destra per salire, scendere o ruotare. Rilascia le leve per fermarti in aria.
 - Trascina un dito sul paesaggio per orientare la visuale. Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
 - Apri **Pausa → Prova prestazioni** per misurare la fluidità sul tuo dispositivo durante il volo guidato.

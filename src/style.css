@@ -142,7 +142,6 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   #route{top:auto;bottom:calc(var(--bottom) + var(--stick) + 72px)}
   #bearing{width:200px}
   #heading{top:23px;font-size:11px;line-height:20px}
-  #full{display:none}
   .touch-only{display:block}
   #help>svg{width:21px}
   .mark span{font-size:11px;padding:6px 8px;gap:6px}

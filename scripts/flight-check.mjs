@@ -124,6 +124,9 @@ async function mobile() {
   await page.waitForFunction(()=>!document.querySelector('#rotate').open)
   await page.evaluate(()=>document.fonts.ready)
   await shot(page,'orizzontale')
+  const full=page.getByRole('button',{name:'Schermo intero',exact:true})
+  await full.tap()
+  await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
   const pads=await page.locator('.stick').evaluateAll(nodes=>nodes.map(el=>{
     const b=el.getBoundingClientRect()
     return {x:b.x+b.width/2,y:b.y+b.height/2}
@@ -142,6 +145,9 @@ async function mobile() {
   await page.waitForFunction(()=>window.sim.flight.speed<.08)
   await page.tap('#home')
   assert.deepEqual(await pose(page),start)
+  await page.getByRole('button',{name:'Esci dallo schermo intero',exact:true}).tap()
+  await page.waitForFunction(()=>!document.fullscreenElement)
+  await full.waitFor()
   await page.tap('#guide')
   await page.waitForFunction(()=>window.sim.flight.elapsed>.15)
   await page.setViewportSize({width:390,height:844})
@@ -175,7 +181,7 @@ async function mobile() {
   assert.ok((await pose(page)).x<-2600)
   await page.tap('#home')
   await shot(page,'compatto')
-  const buttons=await page.locator('.stick,#home,#guide,#pause,#mini,#pins').evaluateAll(nodes=>nodes.map(el=>{
+  const buttons=await page.locator('.stick,#home,#guide,#pause,#mini,#pins,#full').evaluateAll(nodes=>nodes.map(el=>{
     const r=el.getBoundingClientRect()
     return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
       el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
@@ -190,7 +196,7 @@ async function mobile() {
   assert.ok(await page.locator('#panel').isVisible())
   await page.tap('#close')
   await page.close()
-  console.log('Touch emulato OK · blocco verticale, due leve, rientro, rotazione, mappa e sguardo')
+  console.log('Touch emulato OK · blocco verticale, schermo intero, due leve, rientro, rotazione, mappa e sguardo')
 }
 
 async function benchmark(page,seconds) {
