@@ -1,6 +1,6 @@
 # Corso Mazzini nord
 
-Da Via Marini Serra a Piazza Bilotti: 39 palazzi nei 14 isolati elencati in `src/corso/nord.ts`, generati da `src/corso/palazzo.ts` attraverso `src/places/corso-nord.place.ts`. I fronti sul retro hanno finestre semplici (`rear`).
+Da Via Marini Serra a Piazza Bilotti: 51 palazzi nei 14 isolati elencati in `src/corso/nord.ts`, generati da `src/corso/palazzo.ts` attraverso `src/places/corso-nord.place.ts`. I fronti sul retro hanno finestre semplici (`rear`).
 
 ## Cosa è documentato
 - **Torre di mattoni con MANGO** (`39b755d80029423a-0`, parte nord): piano terra scuro con fascia nera più 6 piani; fronte nord di 5 campate con logge rientranti nelle campate 1, 3 e 5, parapetti di mattoni e cordoli di cemento grigio a ogni piano; fianco est con ZARA. Altezza totale 24 m: la scala di Kennedy 2 dà 24-25 m contro i 22 m EUBUCCO.
@@ -10,7 +10,7 @@ Da Via Marini Serra a Piazza Bilotti: 39 palazzi nei 14 isolati elencati in `src
 - **cd63 nord**, **ecbe**, **6eee sul Corso**, **bbe9 B6**: 4-6 piani, ritmo delle campate stimato da scorci.
 
 ## LiDAR
-Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,07 m, medio 1,80 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
+Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,08 m, medio 1,77 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
 
 ## Stimato
 Facciate senza foto utile (39b7 sud, cd63 centro e sud, 23af, 6eee retro, 15bd, a852, c7b5, 0979, bbe9 B2-B5, 2aee, 8a78): altezze dalle sagome, colori e ritmo di facciata. I tagli dei blocchi 39b7, cd63 e 6eee sono ipotesi dai tetti dell'ortofoto. 2aee ha 5 piani invece dei 26 m del tag OSM, per le foto.

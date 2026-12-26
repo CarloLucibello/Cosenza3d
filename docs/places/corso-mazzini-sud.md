@@ -1,6 +1,6 @@
 # Corso Mazzini sud, da Viale Trieste a Via Adige
 
-Dodici isolati EUBUCCO divisi in 54 palazzi (`src/corso/sud.ts`, generati da `src/corso/palazzo.ts`) più i particolari che il generatore non sa fare (`src/corso/sud-dettagli.ts`: lame bianche e fascia grigia della banca, pensiline del palazzo giallo, lame della soletta bianca, toppa di mattoni della casa di mattoni, antenna, sottofondi verdi dei balconi). Luogo in `src/places/corso-sud.place.ts`. Circa 69.500 triangoli, 10 mesh. `b7397bb978034285-0` (piedistallo della testa di Modigliani, 22 m²) e `c946b80f704c4538-0` (pavimentazione con fioriere nell'ortofoto 2025) non sono edifici e sono esclusi dai dati.
+Dodici isolati EUBUCCO divisi in 68 palazzi (`src/corso/sud.ts`, generati da `src/corso/palazzo.ts`) più i particolari che il generatore non sa fare (`src/corso/sud-dettagli.ts`: lame bianche e fascia grigia della banca, pensiline del palazzo giallo, lame della soletta bianca, toppa di mattoni della casa di mattoni, antenna, sottofondi verdi dei balconi). Luogo in `src/places/corso-sud.place.ts`. Circa 69.500 triangoli, 10 mesh. `b7397bb978034285-0` (piedistallo della testa di Modigliani, 22 m²) e `c946b80f704c4538-0` (pavimentazione con fioriere nell'ortofoto 2025) non sono edifici e sono esclusi dai dati.
 
 ## Fonti
 
