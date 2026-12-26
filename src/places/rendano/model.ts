@@ -7,11 +7,10 @@ import { monuments } from './monuments.ts'
 // u: along the main axis towards the square (azimuth 52°), v: to the right (south-east), heights above the portico floor.
 const f = frame(260.5, 341.4, 52)
 const FLOOR = 265.3
-// Heights were read off photos; the stretch matches the facade's width to height ratio.
-// The LiDAR puts every roof above the portico about 3 m higher.
-const STRETCH = 1.06, LIFT = 3.1
-const ramp = (h: number) => { const t = Math.min(1, Math.max(0, (h - 6) / 2)); return t * t * (3 - 2 * t) }
-const Y = (h: number) => FLOOR + (h > 0 ? h * STRETCH + LIFT * ramp(h) : h)
+// Heights were read off photos, then stretched to the LiDAR.
+// One vertical factor for the whole front, arcades included: the LiDAR puts the roofs at 23.2 m above the portico.
+const STRETCH = 1.235
+const Y = (h: number) => FLOOR + (h > 0 ? h * STRETCH : h)
 
 function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const base = (x: number, z: number) => ground(x, z) - 1.2
@@ -226,11 +225,11 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const drum: P2[] = [f.p2(-44, -12.6), f.p2(-32, -12.6),
     ...Array.from({ length: 15 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * (i + 1) / 16; return f.p2(-32 + 12.4 * Math.cos(a), 12.6 * Math.sin(a)) }),
     f.p2(-32, 12.6), f.p2(-44, 12.6)]
-  solid('white', drum, 14.9)
-  k.band('slate', drum, Y(14.75), Y(15.15), 0.3)
-  const hub = f.p3(-32, Y(16.3), 0)
-  drum.forEach((a, i) => { const b = drum[(i + 1) % drum.length]; k.face('slate', [0, 1, 0], [a[0], Y(15.15), a[1]], [b[0], Y(15.15), b[1]], hub) })
-  block(offset(drum, 0.4), 16.3)
+  solid('white', drum, 15.2)
+  k.band('slate', drum, Y(15.05), Y(15.45), 0.3)
+  const hub = f.p3(-32, Y(16.6), 0)
+  drum.forEach((a, i) => { const b = drum[(i + 1) % drum.length]; k.face('slate', [0, 1, 0], [a[0], Y(15.45), a[1]], [b[0], Y(15.45), b[1]], hub) })
+  block(offset(drum, 0.4), 16.6)
 
   // Low flanking corridors under lean-to roofs.
   for (const sign of [-1, 1]) {
@@ -238,26 +237,26 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
     const ring = poly([-20, inner], [-20, outer], [-44, outer], [-44, inner])
     k.walls(sign < 0 ? 'white' : 'tan', dense(ring), base, (x, z) => {
       const v = (x - f.p2(0, 0)[0]) * Math.cos(52 * Math.PI / 180) + (z - f.p2(0, 0)[1]) * Math.sin(52 * Math.PI / 180)
-      return Y(Math.abs(v - outer) < 0.1 ? 12.4 : Math.abs(v - inner) < 0.1 ? 14.1 : 12.4 + 1.7 * (outer - v) / (outer - inner))
+      return Y(Math.abs(v - outer) < 0.1 ? 13.1 : Math.abs(v - inner) < 0.1 ? 14.8 : 13.1 + 1.7 * (outer - v) / (outer - inner))
     })
-    k.face('slate', [0, 1, 0], f.p3(-20, Y(14.1), inner), f.p3(-44, Y(14.1), inner), f.p3(-44, Y(12.4), outer), f.p3(-20, Y(12.4), outer))
+    k.face('slate', [0, 1, 0], f.p3(-20, Y(14.8), inner), f.p3(-44, Y(14.8), inner), f.p3(-44, Y(13.1), outer), f.p3(-20, Y(13.1), outer))
     for (const t of [-23, -27.5, -32, -36.5]) panel('glass', side(outer), t, 1.2, 6.2, 8.2, 0.07)
-    block(poly([-20.7, sign * 8.9], [-20.7, outer + sign * 0.2], [-44, outer + sign * 0.2], [-44, sign * 8.9]), 14.1)
+    block(poly([-20.7, sign * 8.9], [-20.7, outer + sign * 0.2], [-44, outer + sign * 0.2], [-44, sign * 8.9]), 14.8)
   }
 
   // Stage house and the lower annex beside it.
   const stage = f.rect(-60.5, -44, -13.7, 12)
-  k.walls('tan', dense(stage), base, Y(21.8))
-  k.band('white', stage, Y(21.5), Y(22), 0.3)
-  k.roof('slate', 'tan', frame(...f.p2(-52.25, -0.85), 142), [-12.85, 12.85, -8.25, 8.25], Y(22), Y(23.5), { over: 0.3 })
+  k.walls('tan', dense(stage), base, Y(21))
+  k.band('white', stage, Y(20.7), Y(21.2), 0.3)
+  k.roof('slate', 'tan', frame(...f.p2(-52.25, -0.85), 142), [-12.85, 12.85, -8.25, 8.25], Y(21.2), Y(22.7), { over: 0.3 })
   for (const v of [-7, 0, 6]) panel('glass', (s, d = 0) => f.p2(-60.5 - d, s), v, 1.6, 16.8, 18.8, 0.07)
   for (const t of [-57, -49]) panel('glass', side(-13.7), t, 1.4, 15.8, 18.3, 0.07)
-  block(offset(stage, 0.4), 23.6)
+  block(offset(stage, 0.4), 22.8)
   const annex = f.rect(-60.5, -44, 12, 20.5)
-  solid('white', annex, 18, 'slate')
-  k.band('slate', annex, Y(18), Y(18.35), 0.15)
-  for (const t of [-56, -49]) panel('glass', side(20.5), t, 1.2, 15.6, 17.2, 0.07)
-  block(offset(annex, 0.2), 18.4)
+  solid('white', annex, 17.9, 'slate')
+  k.band('slate', annex, Y(17.9), Y(18.25), 0.15)
+  for (const t of [-56, -49]) panel('glass', side(20.5), t, 1.2, 15.5, 17.1, 0.07)
+  block(offset(annex, 0.2), 18.3)
 
   // Front steps down to the square, between two low pink parapets.
   for (let i = 0; i < 9; i++) {

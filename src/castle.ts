@@ -86,20 +86,32 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     const en=plan.map((p,i):Point=>{const q=plan[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return [(q[1]-p[1])/l*s,-(q[0]-p[0])/l*s]})
     type Column={top:Point,bottom:Point,floor:number,dir:Point}
     const columns:Column[]=[]
+    // The face leans 20° from the vertical (the LiDAR shows 70–76° on the walls) and stops where it meets the ground.
+    const lean=.36, step=.85
+    const reach=(top:Point,dir:Point)=>{
+      let t=.2
+      while (t<8 && cordon-t/lean>gl(top[0]+dir[0]*t,top[1]+dir[1]*t)) t+=.1
+      return Math.max(.5,t)
+    }
+    const column=(top:Point,dir:Point)=>{
+      const t=reach(top,dir), bottom:Point=[top[0]+dir[0]*t,top[1]+dir[1]*t]
+      columns.push({top,bottom,floor:gl(...bottom)-.7,dir})
+    }
     plan.forEach((p,i)=>{
       const q=plan[(i+1)%n], prev=en[(i+n-1)%n], next=en[i]
-      const count=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/1.7))
-      for (let k=0;k<count;k++) {
-        const top=lerp(p,q,k/count)
-        const dir:Point=k?next:(()=>{const m=1/Math.max(.45,1+prev[0]*next[0]+prev[1]*next[1]);return [(prev[0]+next[0])*m,(prev[1]+next[1])*m]})()
-        let run=2, bottom=top
-        for (let it=0;it<4;it++) {
-          bottom=[top[0]+dir[0]*run,top[1]+dir[1]*run]
-          run=Math.min(13,Math.max(.7,(cordon-gl(...bottom))*.78))
+      const count=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/step))
+      const before=plan[(i+n-1)%n]
+      const turn=(p[0]-before[0])*(q[1]-p[1])-(p[1]-before[1])*(q[0]-p[0])
+      if (turn*s>0) {
+        // convex corner: fan of directions around it, so the foot follows the ground instead of ending in a point
+        const angle=Math.acos(Math.min(1,Math.max(-1,prev[0]*next[0]+prev[1]*next[1])))
+        const fan=Math.max(1,Math.ceil(angle/(Math.PI/10)))
+        for (let k=0;k<=fan;k++) {
+          const d:Point=[prev[0]+(next[0]-prev[0])*k/fan,prev[1]+(next[1]-prev[1])*k/fan], l=Math.hypot(...d)||1
+          column(p,[d[0]/l,d[1]/l])
         }
-        bottom=[top[0]+dir[0]*run,top[1]+dir[1]*run]
-        columns.push({top,bottom,floor:gl(...bottom)-.7,dir})
-      }
+      } else column(p,(()=>{const m=1/Math.max(.5,1+prev[0]*next[0]+prev[1]*next[1]);return [(prev[0]+next[0])*m,(prev[1]+next[1])*m] as Point})())
+      for (let k=1;k<count;k++) column(lerp(p,q,k/count),next)
     })
     const rows=Math.max(3,Math.ceil(Math.max(...columns.map(c=>cordon-c.floor))/1.8))
     const vertex=(c:Column,r:number)=>{
