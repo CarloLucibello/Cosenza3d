@@ -239,7 +239,7 @@ async function start() {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt,
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,visit:go,walkAt,
     waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westSheet.opacity.value}})
   clearInput=instruments.input.clear
   const levels=detailLevels(scene)
