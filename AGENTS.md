@@ -57,6 +57,10 @@ Gli script aggiornano i file in `public/data/`. Le interrogazioni OpenStreetMap 
 
 Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node --experimental-strip-types scripts/heights.mjs`, poi `uv run --script scripts/heights.py`. [Come leggere gli scarti](docs/rilievo.md#controllare-il-gioco-con-il-rilievo)
 
+## Raccolta di segnalazioni e foto
+
+Lo schema del database è in `supabase/migrations/`, le regole del bucket fotografico in `r2/`. Per cambiare lo schema aggiungi una migrazione, con `GRANT` e regole di accesso esplicite per ogni nuova tabella, e verificala in `tests/database.test.mjs`. Non inserire credenziali nel repository. [Database e archivio fotografico](docs/raccolta.md)
+
 ## Pull request
 
 Se la modifica si vede nel gioco, la descrizione iniziale della PR deve contenere immagini che la spiegano, per esempio la stessa inquadratura prima e dopo. Catturale con `scripts/views.mjs`, salvale in `docs/volo/` e inseriscile con l'indirizzo completo `https://github.com/CarloLucibello/Cosenza3d/blob/<commit>/docs/volo/<file>?raw=true`: nelle descrizioni i percorsi relativi non funzionano. Aggiornale se la PR cambia aspetto. Ometti le immagini quando non c'è nulla da mostrare.
