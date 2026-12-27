@@ -60,7 +60,8 @@ try {
     await page.click('text=Prova prestazioni')
     await page.waitForFunction(()=>document.querySelector('#content')?.textContent.includes('FPS mediani'),null,{timeout:300000,polling:300})
     const text=await page.innerText('#content'), width=(await log(page)).at(-1)[2]
-    assert.equal(text.includes('La risoluzione è cambiata durante la prova'),changed,name+': '+text)
+    assert.equal(text.includes('Risoluzione più frequente'),changed,name+': '+text)
+    assert.equal(text.includes('Altre risoluzioni · 1139 × 526'),changed,name+': '+text)
     assert.ok(text.includes(changed?'968 × 447':'1139 × 526'),name+': '+text)
     await context.close()
     console.log(name,'->',text.replace(/\n+/g,' | '),width)

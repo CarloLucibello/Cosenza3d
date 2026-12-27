@@ -99,7 +99,7 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma
 - Muovi la leva sinistra per spostarti. Con la leva destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi.
 - Trascina un dito sul paesaggio per orientare la visuale. Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
 - Tocca il sole in alto a destra per cambiare l’ora del giorno.
-- Apri **Pausa → Prova prestazioni** per misurare la fluidità sul tuo dispositivo durante il volo guidato.
+- Apri **Pausa → Prova prestazioni** e lascia terminare il volo di 90 secondi. Il riepilogo mostra le misure, il commit del gioco e i dati che il browser rende disponibili su modello, sistema e versione del browser. Con **Copia risultati** puoi incollare il testo nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
 
 ## Avvio in locale
 
@@ -163,14 +163,14 @@ L’area esplorabile copre **circa 17,1 km²** e include il centro storico, Cors
 
 Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Per le [facciate generate](docs/places/facciate-per-epoca.md) il gioco usa epoca, uso e numero di piani. Il censimento indica le epoche per zona, quindi quella attribuita a una singola casa può essere imprecisa. Le [strade](docs/places/strade.md) seguono il rilievo, con strisce pedonali agli attraversamenti segnalati in mappa. I [marciapiedi](docs/marciapiedi.md) seguono OpenStreetMap dove li segnala e una regola nel resto della città moderna. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi lungo la passeggiata sono indicativi. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati. [Corso Telesio](docs/places/corso-telesio.md)
 
-I comandi touch sono stati collaudati in emulazione. Le prove su iPhone e Android fisici sono ancora in programma. [Rapporto di volo](docs/prova-di-volo.md)
+Sul Pixel 10a con Chrome il volo guidato ha raggiunto **59,9 FPS mediani** in 90 secondi. Restano da verificare la fluidità su iPhone con Safari, i comandi touch e la stabilità durante partite più lunghe su telefoni reali. [Rapporto di volo](docs/prova-di-volo.md#prove-su-telefoni-reali)
 
 [Vista su Piazza Duomo](docs/volo/piazza.jpg) · [Vista sulla corte del Castello](docs/volo/corte.jpg) · [Prima e dopo](docs/volo/materiali.jpg) · [Luce, materiali e riferimenti fotografici](docs/materiali.md)
 
 ## Prossimi obiettivi
 
 - Rifinire edifici, monumenti e spazi pubblici per rendere riconoscibili i quartieri anche senza le etichette.
-- Caricare i dettagli della città man mano che ci si avvicina e verificare la fluidità del volo su telefoni reali.
+- Caricare i dettagli della città man mano che ci si avvicina e verificare la fluidità del volo su altri telefoni.
 
 [Attività aperte](https://github.com/CarloLucibello/Cosenza3d/issues) · [Fonti e crediti](public/data/README.txt) · [Guida per chi contribuisce](AGENTS.md)
 

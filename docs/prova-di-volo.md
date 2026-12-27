@@ -1,6 +1,6 @@
-# Prova di volo del 26 dicembre 2026
+# Prove di volo di Cosenza3d
 
-Il percorso guidato dura 90 secondi. I test usano la versione statica servita da Vite su localhost, Chrome headless 159.0.8154.113 con Metal su Apple M1 Pro e un'area di rendering di 1440 × 900 pixel.
+Il percorso guidato dura 90 secondi. Le [prove su telefoni reali](#prove-su-telefoni-reali) si svolgono nel gioco pubblicato. Le misure con touch emulato descrivono il carico della scena su computer.
 
 ## Obiettivi
 
@@ -11,7 +11,9 @@ Il percorso guidato dura 90 secondi. I test usano la versione statica servita da
 
 In dieci minuti di volo non devono comparire blocchi né una crescita continua della memoria.
 
-## Risultati
+## Prima demo del 26 dicembre 2026
+
+I test usano la versione statica servita da Vite su localhost, Chrome headless 159.0.8154.113 con Metal su Apple M1 Pro e un'area di rendering di 1440 × 900 pixel.
 
 | Build | Durata | Fotogrammi | FPS mediani | p95 | Oltre 100 ms | Trasferimento iniziale |
 |---|---:|---:|---:|---:|---:|---:|
@@ -73,7 +75,7 @@ Il trasferimento iniziale sale da 4,35 a 5,55 MB e il primo fotogramma arriva do
 | Centro storico, dopo | 910 | 883 | 806 | 729 | 693 | 625 | 1.113 | 1.152 |
 | Corso Mazzini | 894 | 877 | 834 | 761 | 705 | 662 | 535 | 1.131 |
 
-Dal Castello si vede anche il Corso, per questo il carico cresce negli ultimi secondi del volo sul centro storico. I palazzi lontani perdono infissi, vetri e ringhiere, sostituiti da un guscio scuro dietro le aperture: oltre 900 m su desktop e 230 m su telefono. **La fluidità su telefoni reali resta da misurare.**
+Dal Castello si vede anche il Corso, per questo il carico cresce negli ultimi secondi del volo sul centro storico. I palazzi lontani perdono infissi, vetri e ringhiere, sostituiti da un guscio scuro dietro le aperture: oltre 900 m su desktop e 230 m su telefono.
 
 Sono passati i 15 controlli del mondo e il collaudo desktop, zona ovest e touch emulato. Il volo sul Corso mantiene almeno 7,28 m dagli ostacoli.
 
@@ -100,11 +102,11 @@ Misure del 27 dicembre 2026 su Linux con RTX 5090, Chromium headless 156.0.8078.
 
 L'avvio su localhost dura circa 0,4 s in più, su circa 3,2 s misurati con il profilatore attivo. Sul volo lungo il Corso un fotogramma su 5.393 ha superato i 100 ms.
 
-Passano i 24 controlli del mondo e il collaudo desktop, a piedi e touch emulato. Il margine minimo del volo guidato è 9,25 m nel centro e 5,92 m sul Corso. Restano da provare i telefoni reali.
+Passano i 24 controlli del mondo e il collaudo desktop, a piedi e touch emulato. Il margine minimo del volo guidato è 9,25 m nel centro e 5,92 m sul Corso.
 
 ## Scena alleggerita per il telefono
 
-Misure del 27 dicembre 2026 con le impostazioni da telefono: 844 × 390, touch emulato, Chrome headless su Apple M1 Pro. "Prima" è `main` a `bb2bdc3`, misurato subito prima sullo stesso computer. **La fluidità su telefoni reali resta da misurare.**
+Misure del 27 dicembre 2026 con le impostazioni da telefono: 844 × 390, touch emulato, Chrome headless su Apple M1 Pro. "Prima" è `main` a `bb2bdc3`, misurato subito prima sullo stesso computer.
 
 | | Prima | Dopo |
 |---|---:|---:|
@@ -255,7 +257,7 @@ Insieme all'[ortofoto ovest a richiesta](#ortofoto-ovest-a-richiesta) e alla nuo
 
 I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero. [Limiti attuali](#memoria-e-triangoli-dimezzati)
 
-Passano i test del mondo, i collaudi del sito e quelli di volo su computer e con i comandi touch emulati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-nord.jpg): nelle riprese "prima" oltre il vecchio limite la telecamera è stata spostata dove il gioco non lasciava volare.
+Passano i test del mondo, i collaudi del sito e quelli di volo su computer e con i comandi touch emulati. [Confronto prima e dopo](volo/zona-nord.jpg): nelle riprese "prima" oltre il vecchio limite la telecamera è stata spostata dove il gioco non lasciava volare.
 
 ### Zona est
 
@@ -283,11 +285,11 @@ In volo libero dentro la zona il caso peggiore, su 32 viste, è di 338 chiamate 
 | Con la CPU rallentata 4 volte | 12,3 s | 13,0 s |
 | Trasferimento iniziale | 8,5 MB | 9,0 MB |
 
-I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 222 MB di texture e 201 MB di geometrie**. Gli ultimi due salivano di 4 MB per la nuova ortofoto e il nuovo rilievo, gli altri restano invariati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-est.jpg): nelle riprese "prima" il limite di volo è disattivato, per avere la stessa inquadratura.
+I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 222 MB di texture e 201 MB di geometrie**. Gli ultimi due salivano di 4 MB per la nuova ortofoto e il nuovo rilievo, gli altri restano invariati. [Confronto prima e dopo](volo/zona-est.jpg): nelle riprese "prima" il limite di volo è disattivato, per avere la stessa inquadratura.
 
 ## Memoria e triangoli dimezzati
 
-Misure del 27 dicembre 2026 con le impostazioni da telefono, emulate su un computer con RTX 5090 e Chromium 156. "Prima" è `main` a `3ce6b1e`, con la zona est. Valgono i massimi sui due voli guidati. **La fluidità su telefoni reali resta da misurare.**
+Misure del 27 dicembre 2026 con le impostazioni da telefono, emulate su un computer con RTX 5090 e Chromium 156. "Prima" è `main` a `3ce6b1e`, con la zona est. Valgono i massimi sui due voli guidati.
 
 | | Centro prima | Centro dopo | Corso prima | Corso dopo |
 |---|---:|---:|---:|---:|
@@ -311,7 +313,7 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 - **Ortofoto e cielo:** in KTX2 restano compressi anche nella GPU. La stima usa il formato scelto su questo computer, 8 bit per pixel. Con ETC2, il formato previsto sui telefoni, le texture occuperebbero circa 14 MB in meno. Visto da vicino, qualche prato cambia leggermente tinta. Se il telefono non può usarli, il gioco carica le immagini WebP.
 - **Vertici:** normali e colori in 4 byte invece di 12, posizioni in 8 invece di 12 con un errore inferiore al millimetro. I dati lasciano JavaScript appena arrivano sulla GPU.
 - **Texture dipinte:** metà lato su telefono dove il dettaglio era più fine dei pixel dello schermo. Le insegne restano intere.
-- **Risoluzione dinamica:** sul telefono scende a 0,85, 0,7 o 0,6 volte quando i fotogrammi richiedono più di 40 ms, e risale quando c'è margine. Le soglie sono provate con tempi simulati, non su telefoni reali.
+- **Risoluzione dinamica:** sul telefono scende a 0,85, 0,7 o 0,6 volte quando i fotogrammi richiedono più di 40 ms, e risale quando c'è margine. Le soglie sono state verificate con tempi simulati.
 
 | Oggetto | Da lontano, su telefono | Soglia |
 |---|---|---:|
@@ -353,10 +355,22 @@ Massimi nei due voli guidati del 27 dicembre 2026 su Chromium con touch emulato,
 
 Lo shader disegna il piano terra sulla stessa superficie dei piani superiori. Su telefono i tetti senza coppi condividono il materiale delle pareti, i balconi larghi si uniscono e i parapetti pieni sostituiscono le ringhiere traforate. I cinque file di dati occupano circa 237 kB in più con gzip. [Viste prima e dopo](places/facciate-per-epoca.md#prova-tra-loreto-e-il-busento)
 
+## Prove su telefoni reali
+
+Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.
+
+| Commit pubblicato | Dispositivo | Durata | Fotogrammi | Risoluzione più frequente | FPS mediani | p95 | Oltre 100 ms |
+|---|---|---:|---:|---:|---:|---:|---:|
+| [`13ca89c`](https://github.com/CarloLucibello/Cosenza3d/commit/13ca89c4cf8e2999bcdfae9ac7ab207e56075f73) | Pixel 10a · Android · Chrome | 90 s | 5.398 | 1246 × 554 | **59,9** | 16,7 ms | 0 |
+
+Il volo supera l’obiettivo di 30 FPS mediani su Android. La risoluzione di rendering è cambiata durante la prova ed è tornata a 1246 × 554. Il pannello di questa versione mostrava solo la risoluzione più frequente, quella iniziale e quella finale. Le dimensioni intermedie restano sconosciute. La prova su iPhone con Safari, i comandi touch e le sessioni di dieci minuti restano da verificare.
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
 
-Restano da verificare i dispositivi fisici. Su iPhone con Safari e Android con Chrome apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzontale e lascia terminare il volo senza toccare le leve. Annota modello, versione del browser, risoluzione, FPS mediani e p95. Riporta i risultati nella [issue #20](https://github.com/CarloLucibello/Cosenza3d/issues/20).
+Su telefono apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzontale e lascia terminare il volo senza toccare le leve. Con **Copia risultati** puoi incollare il riepilogo nella [issue #20](https://github.com/CarloLucibello/Cosenza3d/issues/20). Se il browser omette il modello o la versione, aggiungili a mano. Per una cattura basta il pannello del gioco.
+
+Il commit è quello dei sorgenti al momento della build. Se si parte da uno ZIP senza Git il campo indica «Non disponibile». Le risoluzioni sono le dimensioni in pixel della scena disegnata dal gioco. Se cambiano, il pannello mostra la più frequente e le altre osservate, anche quando il volo finisce alla risoluzione di partenza.
 
 Per la verifica di riconoscibilità avvia `?tour&hud=0` e chiedi a una persona che conosce Cosenza di identificare i luoghi senza anticiparne i nomi. La verifica con un osservatore locale resta aperta nella [issue #16](https://github.com/CarloLucibello/Cosenza3d/issues/16).

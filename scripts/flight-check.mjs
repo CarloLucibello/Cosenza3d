@@ -72,6 +72,8 @@ async function controls(page) {
   await page.waitForFunction(()=>document.querySelector('#title').textContent==='Prestazioni in volo')
   const report=await page.locator('#content').innerText()
   assert.ok(report.includes('FPS mediani') && !/NaN|Infinity/.test(report))
+  assert.match(report,/Commit\s+(?:[0-9a-f]{7,}|Non disponibile)/)
+  assert.ok(!report.includes('Altre risoluzioni'))
   await page.click('#resume')
   await page.click('#guide')
   await page.waitForFunction(()=>window.sim.flight.elapsed>.15)
@@ -345,6 +347,41 @@ async function reportView(page) {
   console.log('Segnalazioni OK · vista e modalità riaperte in volo e a piedi')
 }
 
+async function mobileResults(page) {
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator,'userAgentData',{value:{
+      platform:'Android',
+      async getHighEntropyValues() {
+        return {model:'Pixel 10a',platformVersion:'17.0.0',fullVersionList:[{brand:'Google Chrome',version:'150.0.1.2'}]}
+      }
+    }})
+    Object.defineProperty(navigator,'clipboard',{value:{async writeText(text){window.copied=text}}})
+  })
+  await page.tap('#pause')
+  await page.locator('#content button').filter({hasText:'Prova prestazioni'}).tap()
+  await page.waitForFunction(()=>window.sim.flight.elapsed>.25)
+  const resolution=()=>page.locator('#view').evaluate(canvas=>canvas.width+' × '+canvas.height)
+  const start=await resolution()
+  // Return to the starting size, as when the browser toolbar appears briefly.
+  await page.setViewportSize({width:568,height:300})
+  await page.waitForFunction(()=>document.querySelector('#view').clientHeight===300)
+  const at=await page.evaluate(()=>window.sim.flight.elapsed)
+  await page.waitForFunction(t=>window.sim.flight.elapsed>t+.1,at)
+  const other=await resolution()
+  assert.notEqual(start,other)
+  await page.setViewportSize({width:568,height:320})
+  await page.evaluate(()=>{window.sim.flight.elapsed=89.8})
+  await page.getByText('Pixel 10a').waitFor()
+  assert.ok(await page.locator('#panel').evaluate(p=>p.scrollHeight===p.clientHeight && p.scrollWidth===p.clientWidth))
+  await page.getByText('Copia risultati').tap()
+  await page.getByText('Risultati copiati').waitFor()
+  const copy=await page.evaluate(()=>window.copied)
+  for (const value of ['Pixel 10a','Android 17','Chrome 150.0.1.2','Commit','FPS mediani','p95',start,'Altre risoluzioni · '+other]) {
+    assert.ok(copy.includes(value),copy)
+  }
+  await page.tap('#resume')
+}
+
 async function mobile(phone) {
   const page=await open('',phone)
   await page.locator('#rotate[open]').waitFor()
@@ -480,6 +517,7 @@ async function mobile(phone) {
   }))
   await page.tap('#walk')
   assert.equal(await page.evaluate(()=>window.sim.flight.walker),null)
+  await mobileResults(page)
   await page.close()
   console.log('Touch emulato OK · blocco verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
 }

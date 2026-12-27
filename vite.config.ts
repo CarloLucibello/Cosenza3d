@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { atlanteWeb } from './scripts/atlante-web.mjs'
@@ -59,9 +60,13 @@ export default defineConfig(({ mode }) => {
     }
   }
   const repository = existsSync(new URL('./LICENSE', import.meta.url)) ? env.VITE_REPOSITORY_URL ?? '' : ''
+  const commit = existsSync('.git') ? spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() : ''
   return {
     base: './',
-    define: { 'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository) },
+    define: {
+      'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository),
+      'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
+    },
     plugins: [atlas(), basis()],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
     build: {
