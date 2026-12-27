@@ -306,7 +306,7 @@ function build(ground: Ground) {
   theatre(kit, ground, obstacles)
   monuments(kit, ground, obstacles)
   const object = kit.build({
-    cream: paint(0xf0e3c8), salmon: paint(0xe58f6a), coppi: paint(0xccab93, 'roof'), slate: paint(0x716a62), shade: paint(0xb56f56),
+    cream: paint(0xf0e3c8), salmon: paint(0xe58f6a), coppi: paint(0xa7876f, 'tiles'), slate: paint(0x716a62), shade: paint(0xb56f56),
     tan: paint(0xdcc199), white: paint(0xefebe0), stone: paint(0xbfb8a9), steps: paint(0x8e8a82, 'stone'), glass: paint(0x52606c, 'smooth'),
     bronze: paint(0x5d7a69, 'smooth'),
   })

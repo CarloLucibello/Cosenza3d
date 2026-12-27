@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { random } from '../geo.ts'
-import { surface, weather } from '../materials.ts'
+import { surface, tileTint, weather } from '../materials.ts'
 import { freeAfterUpload, side } from '../telefono.ts'
 import type { Ring } from './plan.ts'
 
@@ -204,7 +204,7 @@ export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
   return {
     stone: weather(make(limestone(), 0xf6f1ec), 'plaster'),
     photostone: Object.assign(make(surface('duomo-stone')), { transparent: true, depthWrite: false }),
-    roof: weather(make(surface('roof'), 0xccab93), 'tiles'),
+    roof: weather(make(surface('roof'), tileTint(new THREE.Color(0x937f6e)).getHex()), 'tiles'),
     plaster: weather(make(surface('plaster')), 'plaster'),
     wall: weather(make(null), 'plaster'),
     dark: make(null),

@@ -201,7 +201,7 @@ export default {
 
     const object = k.build({
       wall: paint(0xf0d48f), trim: paint(0xf5ead2), light: paint(0xf1e2b6),
-      stone: paint(0xcdb995, 'stone'), tiles: paint(0xccab93, 'roof'),
+      stone: paint(0xcdb995, 'stone'), tiles: paint(0xad9179, 'tiles'),
       dark: paint(0x4a4039, 'smooth'), wood: paint(0xa86d40, 'smooth'),
     })
     return { object, obstacles }

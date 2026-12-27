@@ -310,7 +310,7 @@ export default {
 
     const materials = {
       wall: paint(0xf0ead8), facade: paint(0xf4ebd0, 'smooth'), conv: paint(0xe4dac0), trim: paint(0xf5eddf), ochre: paint(0xc2a17c, 'stone'),
-      tiles: paint(0xccab93, 'roof'), dark: paint(0x4a4039, 'smooth'), glass: paint(0x617b89, 'smooth'), wood: paint(0x54351f, 'smooth'), doorline: paint(0x2a2118, 'smooth'), niche: paint(0xd7cbb7, 'smooth'), statue: paint(0xd0c7b5, 'smooth'), mullion: paint(0x69655c, 'smooth'),
+      tiles: paint(0x96816e, 'tiles'), dark: paint(0x4a4039, 'smooth'), glass: paint(0x617b89, 'smooth'), wood: paint(0x54351f, 'smooth'), doorline: paint(0x2a2118, 'smooth'), niche: paint(0xd7cbb7, 'smooth'), statue: paint(0xd0c7b5, 'smooth'), mullion: paint(0x69655c, 'smooth'),
     }
     const object = k.build(materials)
     return { object, obstacles }

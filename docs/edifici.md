@@ -12,7 +12,7 @@
 4. Toglie le parti più basse di 2,2 m: sono cortili e giardini.
 5. Dà la stessa facciata alle parti i cui tetti si toccano senza gradino.
 
-**Sono misurati** volumi, altezze, pendenze e cortili. **Restano verosimili** i colori, il numero dei piani e la posizione delle finestre. I confini fra due case con lo stesso tetto non si possono vedere dall'alto.
+**Sono misurati** volumi, altezze, pendenze e cortili. I colori dei tetti sono letti sull'ortofoto, quelli dei muri sulle foto dove la casa si riconosce. [Come](materiali.md#coperture-e-acque-dei-fiumi) **Restano verosimili** gli altri colori, il numero dei piani e la posizione delle finestre. I confini fra due case con lo stesso tetto non si possono vedere dall'alto.
 
 Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi con una vista aerea del 2025 ha trovato alberi, parcheggi, cortili e il monumento di Piazza XV Marzo. Lo script ne esclude 68. Conserva quelle sostituite da un modello e cinque edifici costruiti dopo i voli. In periferia vale il contrario: le sagome grandi che mancano sono quasi sempre edifici nuovi. Nella fascia intermedia le 96 più grandi sono state guardate una per una e 47 sono segnate con `new`. A ovest restano quelle sopra i 100 m² fuori da strade, campi e parcheggi.
 
@@ -35,6 +35,9 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `party` | Indici dei lati a contatto con un altro edificio |
 | `over` | Per ogni lato in `party`, la quota più bassa del tetto vicino. Se il muro la supera di oltre 4 m ha finestre. |
 | `modern` | Isolato a nord del Busento |
+| `cover` | Colore del tetto. Se manca, il gioco ne sceglie uno fra i più comuni. |
+| `sheet` | Tetto a falde senza coppi: lamiera o guaina |
+| `wall` | Colore del muro letto in una foto |
 
 `scripts/ovest.py`, `scripts/collegamento.py`, `scripts/nord.py` e `scripts/est.py` usano le stesse funzioni per la zona ovest, per la fascia intermedia, per la [zona nord](places/zona-nord.md) e per la [zona est](places/zona-est.md). A ovest, se nessun taglio singolo migliora il tetto, lo script prova due tagli paralleli insieme: servono per un corpo basso fra due torri.
 
@@ -54,7 +57,7 @@ A ovest, a nord di Z −2760 e a est di X 500 facciate, balconi e coperture segu
 
 Le file di finestre si allineano alla gronda e proseguono intorno alla casa, anche se la strada è in pendenza. I balconi compaiono solo davanti alle finestre alte. Alcuni hanno tende da sole. I coppi seguono la pendenza della falda. I colmi in rilievo seguono le intersezioni fra le falde e i lucernari stanno dentro un triangolo del tetto. Le variazioni di colore dei coppi e degli intonaci si calcolano in coordinate del mondo per attenuare la ripetizione delle [texture fotografiche](materiali.md).
 
-Colori, pendenze e densità derivano dal confronto con le foto del centro storico su Wikimedia Commons, fra cui [Cosenza Vecchia](https://commons.wikimedia.org/wiki/File:Cosenza_Vecchia_-_panoramio.jpg) e [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg). Le foto non sono usate come texture.
+Pendenze e densità derivano dal confronto con le foto del centro storico su Wikimedia Commons, fra cui [Cosenza Vecchia](https://commons.wikimedia.org/wiki/File:Cosenza_Vecchia_-_panoramio.jpg) e [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg). Le foto non sono usate come texture.
 
 Ogni settore da 250 m raggruppa facciate, tetti, terrazze e dettagli usando materiali condivisi. I dettagli oltre 680 m (420 su telefono) non vengono disegnati, ma restano nelle ombre. `buildingTop` stima per eccesso la quota di colmo e comignoli per le collisioni. `npm run check:world` controlla la superficie dei tetti in proiezione orizzontale, i cortili e il margine del percorso, e stampa il numero di triangoli.
 
@@ -67,6 +70,7 @@ mkdir -p .cache/edifici
 curl -fL 'https://s3.eubucco.com/eubucco/v0.2/buildings/parquet/nuts_id=ITF6/ITF6.parquet' \
   -o .cache/edifici/ITF6.parquet
 uv run scripts/buildings.py
+uv run scripts/colori.py
 ```
 
 Per le attribuzioni e i termini dei dati derivati vedi [l'avviso incluso nel gioco](../public/data/README.txt).
