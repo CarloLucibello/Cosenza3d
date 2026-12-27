@@ -332,18 +332,56 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
     obstacles.push({ ring: [at(0.3, t0), at(0.8, t0), at(0.8, t1), at(0.3, t1)], top: Math.max(a, b) + 0.1 })
   }
 
-  // Araucaria, cedar, shrubs of the beds and hedges are plants of the game. The obstacles above keep out the generic trees of network.json at the same places.
+  // Cedar, shrubs of the beds and hedges use the shared plants. The obstacles above keep out generic trees at these places.
   const rand = random(17), plants: Plant[] = []
-  const grow = (x: number, y: number, z: number, kind: number, dm: number, crown: number, tint: string) => {
-    const p = plant(x, y, z, kind, dm, rand, 1, crown), c = new THREE.Color(tint).multiplyScalar(0.9 + rand() * 0.2)
+  const grow = (x: number, y: number, z: number, kind: number, dm: number, crown: number, tint: string, seed = rand) => {
+    const p = plant(x, y, z, kind, dm, seed, 1, crown), c = new THREE.Color(tint).multiplyScalar(0.9 + seed() * 0.2)
     plants.push([...p.slice(0, 7), c.r, c.g, c.b])
   }
   const [tx, tz] = at(...TRUNK), ty = g(...TRUNK) - 0.2
   obstacles.push({ ring: Array.from({ length: 10 }, (_, i): Point => [tx + Math.cos(i * Math.PI / 5) * 0.6, tz + Math.sin(i * Math.PI / 5) * 0.6]), top: ty + 25 })
-  // Two columns, a round top and low branches around the trunk: the crown reaches the ground and stays wide near the top.
-  grow(tx, ty - 2.6, tz, kinds.poplar, 272, 46, '#26371f')
-  grow(tx - 0.5, ty - 2.4, tz + 0.4, kinds.poplar, 248, 47, '#22331d')
-  grow(tx, ty + 11.6, tz, kinds.broadleaf, 128, 33, '#2b3d23')
+  // LiDAR puts the crown at about 268 m; tier widths are estimated from the 2026 photos.
+  const treeY = ty + 0.2, treeH = 24.8
+  const stem = (h: number): P3 => [tx + 0.15 * h / treeH, treeY + h, tz - 0.65 * h / treeH]
+  const branch = (a: P3, b: P3, r0: number, r1: number) => {
+    const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b)
+    const axis = end.clone().sub(start)
+    const rotation = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), axis.clone().normalize())
+    const matrix = new THREE.Matrix4().makeRotationFromQuaternion(rotation)
+    matrix.setPosition(start.lerp(end, 0.5))
+    k.add('bark', new THREE.CylinderGeometry(r1, r0, axis.length(), mobile ? 4 : 5), matrix)
+  }
+  branch(stem(0), stem(treeH), 0.42, 0.035)
+  const foliage = random(285)
+  const greens = ['#263629', '#2e432e', '#344932']
+  const tiers = mobile ? 9 : 14, arms = mobile ? 5 : 8
+  for (let tier = 0; tier < tiers; tier++) {
+    const u = tier / (tiers - 1)
+    const [x, y, z] = stem(0.7 + u * 22.5)
+    const radius = 2.5 + 2.15 * Math.exp(-(((u - 0.72) / 0.3) ** 2)) - 0.9 * u
+    const phase = tier * 0.49
+    for (let arm = 0; arm < arms; arm++) {
+      const a = phase + arm * Math.PI * 2 / arms + 0.3 * (foliage() - 0.5)
+      const dx = Math.cos(a), dz = Math.sin(a)
+      const length = radius * (0.63 + 0.37 * foliage())
+      const root: P3 = [x, y + 0.5 * (foliage() - 0.5), z]
+      const mid: P3 = [x + dx * length * 0.55, root[1] + 0.43, z + dz * length * 0.55]
+      const tip: P3 = [x + dx * length, root[1] - 0.3, z + dz * length]
+      branch(root, mid, 0.092, 0.054)
+      branch(mid, tip, 0.054, 0.015)
+      const positions = mobile || (tier + arm) % 3 === 0 ? [0.36, 0.84] : [0.3, 0.61, 0.92]
+      for (const f of positions) {
+        const side = (foliage() - 0.5) * 0.75
+        const height = 11 + 6 * foliage() + 2.5 * (1 - u)
+        const width = (mobile ? 10 : 7.6) + 3.8 * foliage() - 1.6 * f
+        grow(x + dx * length * f - dz * side, root[1] + 0.2 - 0.95 * f,
+          z + dz * length * f + dx * side, kinds.shrub, height, width,
+          greens[(tier + arm) % greens.length], foliage)
+      }
+    }
+  }
+  const [crownX, crownY, crownZ] = stem(treeH - 1.6)
+  grow(crownX, crownY, crownZ, kinds.shrub, 10, 7, greens[0], foliage)
   for (const [s, t] of [[8.9, 5.4], [8.9, 7.2], [9.6, 6.3]]) grow(...P(s, t, ty), kinds.shrub, 40, 13, '#22331d')
   grow(-659, ground(-659, -582.3) - 0.3, -582.3, kinds.cypress, 264, 70, '#3f5548')
   for (const [s, t, dm] of [[20.5, 6.3, 34], [27, 6.2, 30], [29.6, 6.6, 34]]) grow(...P(s, t, g(s, t) - 0.1), kinds.shrub, dm, 20, '#3f5233')
@@ -394,6 +432,7 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
   const materials = {
     step: paint(0x78746a), wall: paint(0xc5bca6), cap: paint(0xcfc9b8), pebble: paint(0x8d887c), plinth: paint(0xb7ab92, 'stone'),
     water: paint(0x5c7f80, 'smooth'), iron: paint(0x1c1c1e, 'smooth'), cast: paint(0x5c6e6a, 'smooth'), white: paint(0xe9e6dd, 'smooth'), terra: paint(0xa8806c),
+    bark: paint(0x443c32, 'smooth'),
   }
   const object = new THREE.Group()
   object.add(k.build(materials))

@@ -134,6 +134,19 @@ test('La scalinata dei Leoni si sale da entrambi i lati della vasca',()=>{
   }
 })
 
+test('La passerella del Castello porta dal tavolato sotto il portico',()=>{
+  const duplicate=network.bridges.filter(b=>b.id===1271724653)
+  assert.equal(duplicate.length,1)
+  assert.deepEqual(crossings(new Scene(),duplicate,ground),[])
+  assert.equal(footbridges(duplicate,ground)(-92.1,309.2),-Infinity)
+  for (const [x,z] of [[-92.1,309.2],[-91.1,314.1]]) assert.ok(Math.abs(footway(x,z)-384.025)<.001)
+  const person=pedestrian()
+  assert.ok(person.land({x:-92.86,z:305.27,heading:169,pitch:0}))
+  for (let i=0;i<60;i++) person.step(.07,{...neutral(),forward:1})
+  assert.ok(person.pose.z>314.1 && person.pose.z<315.5)
+  assert.ok(Math.abs(person.pose.y-385.725)<.002)
+})
+
 test('Le cinque partenze a piedi sul Corso lasciano liberi i primi passi',()=>{
   const person=pedestrian()
   for(const {name,walk} of corsoVisits) {
