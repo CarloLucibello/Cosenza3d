@@ -270,11 +270,58 @@ async function walking(page) {
   console.log('A piedi OK · corsa, passeggiata, pausa, ripresa manuale, cambio zona e decollo')
 }
 
+async function locate(page) {
+  const start=await pose(page), url=page.url()
+  const button=page.getByRole('button',{name:'Localizzami'}), status=page.locator('#locate-status')
+  const bilotti={latitude:39.3022419984,longitude:16.2522336867,accuracy:8}
+  await page.evaluate(()=>{
+    const gps=navigator.geolocation, get=gps.getCurrentPosition
+    gps.getCurrentPosition=success=>{
+      gps.getCurrentPosition=get
+      window.deliverPosition=coords=>success({coords})
+    }
+  })
+  await page.keyboard.press('m')
+  assert.equal(await status.textContent(),'')
+  assert.equal(await page.evaluate(()=>typeof window.deliverPosition),'undefined','Aprire la mappa non richiede la posizione')
+  await button.click()
+  assert.ok(await button.isDisabled())
+  await page.keyboard.press('Escape')
+  await page.locator('#panel').waitFor({state:'hidden'})
+  await page.keyboard.press('m')
+  await page.evaluate(coords=>window.deliverPosition(coords),bilotti)
+  assert.deepEqual(await pose(page),start,'Una richiesta precedente non cambia la nuova mappa')
+  assert.ok(await button.isEnabled())
+  for (const [code,message] of [[1,/negato/],[2,/non disponibile/],[3,/Tempo scaduto/]]) {
+    await page.evaluate(code=>{
+      const gps=navigator.geolocation, get=gps.getCurrentPosition
+      gps.getCurrentPosition=(_,error)=>{ gps.getCurrentPosition=get; error({code}) }
+    },code)
+    await button.click()
+    assert.match(await status.textContent(),message)
+  }
+  await page.context().setGeolocation({latitude:39.3029625646,longitude:16.2647602387,accuracy:5})
+  await page.context().grantPermissions(['geolocation'],{origin:new URL(url).origin})
+  await button.click()
+  await page.getByText(/fuori dall’area esplorabile/).waitFor()
+  assert.deepEqual(await pose(page),start)
+  assert.equal(await page.evaluate(()=>window.sim.flight.walker),null)
+  await page.context().setGeolocation(bilotti)
+  await button.click()
+  await page.locator('#panel').waitFor({state:'hidden'})
+  await page.waitForFunction(()=>document.querySelector('#location').textContent==='Piazza Bilotti')
+  const p=await pose(page)
+  assert.ok(Math.hypot(p.x+578,p.z+1405)<.01)
+  assert.equal(await page.locator('#mode').textContent(),'A piedi')
+  assert.match(await page.locator('#notice').textContent(),/±8 m/)
+  assert.equal(page.url(),url)
+  console.log('Localizzazione OK · chiusura, errori, limite della città e partenza a piedi a Piazza Bilotti')
+}
+
 async function reportView(page) {
   for (const walking of [false, true]) {
     if (walking) {
-      await page.keyboard.press('t')
-      await page.waitForFunction(()=>!!window.sim.flight.walker)
+      await locate(page)
       await page.evaluate(()=>{ window.sim.flight.pose.pitch=54; window.sim.flight.pose.heading=-37 })
     }
     await page.click('#pause')
@@ -418,6 +465,19 @@ async function mobile(phone) {
   assert.deepEqual(await pose(page),stopped)
   await page.setViewportSize({width:568,height:320})
   await page.waitForFunction(p=>window.sim.flight.pose.x>p.x,stopped)
+  await phone.setGeolocation({latitude:39.2926077008,longitude:16.2591122822,accuracy:4})
+  await phone.grantPermissions(['geolocation'],{origin:new URL(url).origin})
+  await page.tap('#mini')
+  await page.tap('#locate')
+  await page.locator('#panel').waitFor({state:'hidden'})
+  await page.waitForFunction(()=>document.querySelector('#mode').textContent==='A piedi')
+  const bank=await pose(page)
+  const offset=Math.hypot(bank.x-30,bank.z+344)
+  assert.ok(offset>0 && offset<=45.01,'Alla confluenza si parte dalla riva')
+  assert.ok(await page.evaluate(()=>{
+    const {walker,pose}=window.sim.flight
+    return walker.guided===null && pose.y===walker.surface(pose.x,pose.z)+1.7
+  }))
   await page.tap('#walk')
   assert.equal(await page.evaluate(()=>window.sim.flight.walker),null)
   await page.close()

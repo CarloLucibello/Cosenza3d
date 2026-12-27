@@ -99,6 +99,14 @@ dialog::backdrop{background:#09182464;backdrop-filter:blur(5px);-webkit-backdrop
 .dialog-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
 h2{font-size:23px;font-weight:800;letter-spacing:-.7px}
 #close{background:#ffffff11;width:36px;height:36px;border-radius:50%}
+#panel:not(.atlas) #locate{display:none}
+#locate{margin:0 16px 0 auto;background:#9df4c816;border:1px solid #9df4c84d;color:#9df4c8;padding:0 12px;height:40px;gap:7px;white-space:nowrap}
+#locate:hover{background:#9df4c829}
+#locate:disabled{opacity:.7;cursor:progress}
+#locate svg{width:18px;height:18px}
+#locate span{display:flex;align-items:center;gap:4px;padding-left:9px;margin-left:3px;border-left:1px solid #9df4c84d;font-size:12px}
+#locate-status{grid-column:1/-1;color:var(--gold);font-size:13px}
+#locate-status:not(:empty){padding-bottom:8px}
 #resume{width:100%;margin-top:22px;height:48px}
 #content p{color:#d7e1e9;font-size:14px;line-height:1.66;margin:10px 0}
 #content a{color:var(--gold)}
@@ -252,6 +260,13 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 .mark.river{transform:translate(-50%,23px)}
 .mark.river:before{top:-23px;height:23px}
 .mark.river:after{top:-28px}
+@media (max-width:559px),(orientation:portrait){
+  #locate{margin-right:10px;padding:0 8px;font-size:12px}
+  #locate span{display:none}
+  .atlas h2{font-size:17px}
+  .atlas #close{flex:none}
+  #areas{display:grid;grid-template-columns:repeat(3,1fr)}
+}
 @media (min-width:560px) and (orientation:landscape) {
   #panel.atlas{max-width:min(750px,94vw);max-height:96dvh}
   .atlas #content{display:grid;grid-template-columns:1fr minmax(238px,.96fr);gap:0 18px;align-items:center}
@@ -261,10 +276,18 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 @media (max-height:480px) and (orientation:landscape) {
   .atlas .dialog-body{padding:10px 16px}
   .atlas .dialog-title{margin:0 0 4px}
+  #locate{height:34px;font-size:13px}
   #areas,#travel{margin-bottom:5px}
   #areas button,#travel button{min-height:30px}
   #locations{max-height:calc(96dvh - 156px);overflow:auto}
   .atlas h2{font-size:17px}
   .atlas .link{padding:4px 3px;min-height:33px;gap:6px}
   .atlas #resume{display:none}
+}
+@media (min-width:560px) and (max-height:480px) and (orientation:landscape){
+  .atlas #content{grid-template-rows:auto auto minmax(0,1fr);max-height:calc(96dvh - 62px)}
+  #atlas,#destinations{min-height:0;max-height:100%}
+  #destinations{display:flex;flex-direction:column}
+  #travel{flex:none}
+  #locations{max-height:none}
 }

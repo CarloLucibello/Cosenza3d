@@ -1,5 +1,5 @@
 import type { North, PreparedPhoto } from './foto.ts'
-import { gpsText, readCoordinates, type Coordinates } from './gps.ts'
+import { devicePosition, gpsText, readCoordinates, type Coordinates } from './gps.ts'
 
 type GpsOrigin = { source: 'foto' | 'attuale' | 'manuale', accuracy?: number }
 type PhotoLocation = Coordinates & GpsOrigin
@@ -126,23 +126,16 @@ export function photoAttachment(onChange: () => void) {
     stopLocating()
     updateGps()
   }
-  useDeviceGps.onclick = () => {
+  useDeviceGps.onclick = async () => {
     if (!photo) return
-    if (!navigator.geolocation) {
-      updateGps('Posizione attuale non disponibile nel browser. Puoi scrivere le coordinate o proseguire senza.')
-      return
-    }
     const request = ++gpsRequest
     locating = true
     updateGps('Ricerca della posizione…')
-    navigator.geolocation.getCurrentPosition(({ coords }) => {
-      if (request !== gpsRequest) return
-      setGps(coords, { source: 'attuale', accuracy: coords.accuracy })
-    }, () => {
-      if (request !== gpsRequest) return
-      locating = false
-      updateGps('Posizione attuale non disponibile. Puoi scrivere le coordinate o proseguire senza.')
-    }, { enableHighAccuracy: true, timeout: 10000 })
+    const { coords, error } = await devicePosition()
+    if (request !== gpsRequest) return
+    if (coords) return setGps(coords, { source: 'attuale', accuracy: coords.accuracy })
+    locating = false
+    updateGps(error + ' Puoi scrivere le coordinate o proseguire senza.')
   }
 
   function showPhoto(prepared: PreparedPhoto) {

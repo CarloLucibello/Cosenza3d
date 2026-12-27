@@ -14,6 +14,14 @@ Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato
 
 In volo il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
 
+### Parti dalla tua posizione
+
+Se sei a Cosenza, apri la **mappa** con **M** o tocca la minimappa, scegli **Localizzami** e consenti al browser di leggere la posizione. Parti **a piedi** dal punto rilevato o, se c’è un ostacolo, da un punto libero entro 45 m. Il gioco indica la precisione della posizione e l’eventuale spostamento. Fuori dall’area esplorabile o se la ricerca fallisce, resti dove eri.
+
+Il gioco legge la posizione una volta per ogni richiesta e la converte sul dispositivo. Serve HTTPS o `localhost`. Per confrontare la vista con una foto, orientati verso il soggetto e scegli **Pausa → Segnala qui**. La scheda include la posizione e la direzione nel gioco. Puoi poi [allegare una foto](#contribuire-alla-ricostruzione).
+
+[Localizzami sulla mappa](docs/volo/localizzami-mappa.jpg) · [Esempio con posizione simulata a Piazza Bilotti](docs/volo/localizzami-bilotti.jpg)
+
 ### Ora del giorno
 
 Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle del Castello. Tocca il **sole** in alto a destra o premi **O**, poi sposta il cursore fra le 8 e le 18. Il sole segue il percorso reale su Cosenza il 22 aprile.
