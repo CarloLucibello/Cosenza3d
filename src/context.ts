@@ -131,7 +131,7 @@ function makeGeometry(batch: Batch) {
  * (the camera's pixel is as wide as the tolerance there): each block is drawn by exactly one of the two versions.
  */
 export function addContext(scene: THREE.Object3D, context: [Point[], number][], ground: (x: number, z: number) => number, district=center, levels?: object, mobile=true): void {
-  const far = mobile ? 1800 : 4500, tolerance = 3, small = mobile ? 60 : 200;
+  const far = mobile ? 1200 : 4500, tolerance = 3, small = mobile ? 60 : 200;
   const zones = new Map<string, Batch>();
   for (let i = 0; i < context.length; i++) {
     const [inputRing, height] = context[i];
