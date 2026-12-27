@@ -2,7 +2,7 @@
 
 Verifica del 27 dicembre 2026 · [Foto per isolato](../riferimenti/indice.md#via-isonzo) · [Formato delle descrizioni](../../src/corso/types.ts)
 
-Prima strada descritta palazzo per palazzo fuori da Corso Mazzini. È lunga circa 220 m e sale da est a ovest, da 233 a 242 m. I dati sono in `src/isonzo/`: `nord.ts` e `sud.ts` per i palazzi, `inps.ts` per l'ex INPS, `scalinata.ts` per il fondo della via, `dettagli.ts` per lampade, pluviali, portali e alberelli. Il luogo è `src/places/via-isonzo.place.ts`.
+Prima strada descritta palazzo per palazzo fuori da Corso Mazzini. È lunga circa 220 m e sale da est a ovest, da 233 a 242 m. Il formato è quello del Corso, con due aggiunte: il tetto `court` attorno a una corte e i giunti del bugnato su un singolo piano, in `storeys`. I dati sono in `src/isonzo/`: `nord.ts` e `sud.ts` per i palazzi, `inps.ts` per l'ex INPS, `scalinata.ts` per il fondo della via, `dettagli.ts` per lampade, pluviali, portali e alberelli. Il luogo è `src/places/via-isonzo.place.ts`.
 
 ## Perché questa strada
 
@@ -78,11 +78,13 @@ Araucaria, cedro e siepi usano le [piante del gioco](../../src/vegetation.ts). L
 
 | | Computer | Telefono |
 |---|---:|---:|
-| 33 volumi in 12 isolati, da vicino | 66.170 triangoli | 33.598 |
-| Gli stessi, da lontano | 5.185 | 4.221 |
+| 33 volumi in 12 isolati, da vicino | 66.730 triangoli | 30.152 |
+| Gli stessi, da lontano | 5.215 | 3.811 |
 | Portico, particolari e scalinata | 9.506 | 3.630 |
 
-Sono circa 2.000 triangoli per volume da vicino sul computer e 1.000 sul telefono. Sul telefono le aperture compaiono entro 120 m, contro i 230 m del Corso, e i retri hanno metà delle finestre. Il volo lungo il Corso passa da 785.892 a 792.708 triangoli, su un limite di 800.000.
+Sono circa 2.000 triangoli per volume da vicino sul computer e 900 sul telefono. Sul telefono le aperture compaiono entro 120 m, contro i 230 m del Corso, e i retri sono lisci. Nel volo lungo il Corso si passa da 778.300 a 785.116 triangoli, con un limite di 795.000, e da 82,3 a 83,4 MB di geometrie, con un limite di 83 arrotondato all'intero.
+
+Rispetto al LiDAR lo scarto mediano delle quote è −0,08 m e quello medio 1,39 m. Nei tre tratti del Corso il medio va da 1,74 a 1,82 m.
 
 Il lavoro ha richiesto circa un'ora e mezza con quattro agenti, comprese le aggiunte al generatore e la ricerca delle foto. Con le pose già risolte, descrivere un isolato visto in foto richiede pochi minuti. Il tempo va soprattutto nelle parti fuori dal generatore: portico e scalinata hanno preso 35 e 47 minuti di agente.
 
@@ -92,9 +94,20 @@ Il margine sul telefono è quasi esaurito: per la prossima strada serve la [citt
 
 - I ponteggi sull'ex INPS e la recinzione di cantiere, visti nel 2026, sono temporanei e non ci sono.
 - Il bugnato ha solo i giunti orizzontali. I timpani sopra le finestre sono cornici piatte. Le ringhiere curve della clinica sono dritte.
-- I mattoni dell'ex INPS non hanno corsi leggibili. Le finestre dell'ultimo piano stanno circa 0,7 m più in alto che in foto, perché il generatore usa piani uguali.
+- I mattoni dell'ex INPS non hanno corsi leggibili.
 - Le chiome hanno foglie più grandi del vero da vicino. L'araucaria reale ha rami a palchi e una cima più larga.
 - Mancano condizionatori, piante sui balconi, graffiti, cartelli e grate del palazzo ocra. → [#72](https://github.com/CarloLucibello/Cosenza3d/issues/72)
 - Riguardano tutto il gioco: auto semplificate, asfalto uniforme e azzurrino, riflesso caldo sotto i balconi.
 
 Le ultime tre voci vengono dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti il verso e il numero delle auto, il colore dei mattoni e della pietra, la sagoma dell'araucaria, i pannelli della prima loggia, i lampioni e la chioma degli alberelli.
+
+## Prima e dopo
+
+A sinistra il gioco prima della modifica, a destra dopo, dalla stessa posa.
+
+![Verso la scalinata](../volo/via-isonzo/ovest.jpg)
+![Ex INPS](../volo/via-isonzo/inps.jpg)
+![Ex clinica Santoro](../volo/via-isonzo/clinica.jpg)
+![Scalinata dei Leoni](../volo/via-isonzo/scalinata.jpg)
+![Incrocio con via Monte Grappa](../volo/via-isonzo/incrocio.jpg)
+![Dall'alto](../volo/via-isonzo/alto.jpg)
