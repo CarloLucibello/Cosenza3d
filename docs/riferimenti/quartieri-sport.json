@@ -479,6 +479,38 @@
       "licenza": null,
       "nota": "Il viale entra nel parcheggio davanti al fabbricato basso. Alberi e recinzione nascondono in parte il primo livello.",
       "sha256": "10ff1de8d662cf8d50354e685b3e3f4c8c21d02e1f5c836f95ebe03562124677"
+    },
+    {
+      "id": "piazza-saverio-albo-2025",
+      "viste": {
+        "arena": "scorcio"
+      },
+      "direzione": "Dal margine verde verso i palazzi di via Saverio Albo.",
+      "data": "2025-05-05",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/riqualificazione-serra-spiga-e-san-vito-completata-la-nuova-piazza-di-via-saverio-albo-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/05/piazza-di-via-Saverio-Albo_Cosenza1.jpg",
+      "licenza": null,
+      "nota": "Veduta d’insieme dei vialetti, delle sedute e dei prati alla fine dei lavori.",
+      "sha256": "c7ba4ff64173235e1d4ad9b26be0064f8c1eee8a52f73e3d59c50a49e9c4013a"
+    },
+    {
+      "id": "piazza-saverio-albo-rampe-2025",
+      "viste": {
+        "arena": "scorcio"
+      },
+      "direzione": "Dal prato verso le rampe e il muro di sostegno.",
+      "data": "2025-05-05",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/riqualificazione-serra-spiga-e-san-vito-completata-la-nuova-piazza-di-via-saverio-albo-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/05/piazza-di-via-Saverio-Albo_Cosenza4.jpg",
+      "licenza": null,
+      "nota": "Si leggono l’andamento dei percorsi inclinati e i cambi di quota protetti da ringhiere.",
+      "sha256": "4118235af4c745f75fcd6e01d4aa2312b5fe6c2bbb3fc3585e8fca4da735fdc4"
     }
   ]
 }

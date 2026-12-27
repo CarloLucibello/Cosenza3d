@@ -1213,6 +1213,38 @@
       "nota": "Pendenza del pilone vista di lato, appoggio dietro il verde e bassi fabbricati di servizio a destra. Viabilità in trasformazione nel 2019.",
       "sha256": "ad96e12cd9e96b249d42be55f81cd4a82a187d7b39333291e9b89d942e46affd",
       "storica": true
+    },
+    {
+      "id": "ponte-dei-pignatari-2020",
+      "viste": {
+        "pignatari": "scorcio"
+      },
+      "direzione": "Dal marciapiede lungo l’asse dell’impalcato.",
+      "data": "2020-03-14",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_dei_pignatari_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/7/75/Ponte_dei_pignatari_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "I due parapetti e il cordolo delimitano la carreggiata. Sullo sfondo si vede il raccordo con i fabbricati.",
+      "sha256": "18cca8dfc86717e84f3bf41bfda9625cffc88ea6e9b4fdaa51ad37151f5f89e0"
+    },
+    {
+      "id": "ponte-ferroviario-gussev-2025",
+      "viste": {
+        "ferrovia": "alto"
+      },
+      "direzione": "Dalla sponda rialzata verso la travata e San Domenico.",
+      "data": "2025-05-12",
+      "tipoData": "scatto",
+      "autore": "Sergei Gussev",
+      "fonte": "Flickr",
+      "url": "https://www.flickr.com/photos/sergeigussev/55012137835/",
+      "immagine": "https://live.staticflickr.com/65535/55012137835_6a0d308c90_b.jpg",
+      "licenza": "CC BY 4.0",
+      "nota": "L’inquadratura obliqua mostra la maglia del traliccio, entrambe le pile arrotondate e la vegetazione vicino all’alveo.",
+      "sha256": "e8c3236f25312cd5392e9a4ae32c5f4ef33e93ccd56b1f997caadeb4eae18831"
     }
   ]
 }

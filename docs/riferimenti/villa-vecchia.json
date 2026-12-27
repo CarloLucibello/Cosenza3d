@@ -552,6 +552,23 @@
       },
       "nota": "Ghiaia, filari di piccoli arbusti, bordo curvo e chiome fitte al di là del sentiero nel marzo 2026.",
       "sha256": "0028068690dfc1152f27adf4cd3e5159867af1188ac909ad5504a0e22675591b"
+    },
+    {
+      "id": "villa-vecchia-viale-2024",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dal piano del viale lungo il percorso sotto gli alberi.",
+      "data": "2024-08-17",
+      "tipoData": "scatto",
+      "autore": "Mario Ottaviani",
+      "fonte": "Flickr",
+      "url": "https://www.flickr.com/photos/mario_alpha/55558734450/",
+      "immagine": "https://live.staticflickr.com/65535/55558734450_9c0e7054e6_b.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Si distinguono l’ampiezza del viale e le chiome mature prima della riapertura del 2025.",
+      "storica": true,
+      "sha256": "65613fdeb08938772e9637a0846950d1932fd478746adf889ceab8254958b7a7"
     }
   ]
 }
