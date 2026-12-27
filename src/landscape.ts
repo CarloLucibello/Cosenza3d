@@ -1,12 +1,14 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
-import { contains, type Area } from './areas.ts'
-import { coarsen, size as block } from './terrainDetail.ts'
+import type { Area } from './areas.ts'
+import { nextTask } from './loading.ts'
+import { coarsener } from './terrainDetail.ts'
 
-type Sheet={map:THREE.Texture,area:Area}
-type Overlay={map:{value:THREE.Texture},area:Area,opacity:{value:number}}
+// Cells of 5 m on the side of a block of ground, and of the tile of four that replaces it from afar.
+const block=128, tile=2*block
+const coarsen={[block]:coarsener(block),[tile]:coarsener(tile)}
 
-function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Overlay[]=[]) {
+function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture) {
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=4
   const material=new THREE.MeshLambertMaterial({map})
@@ -16,7 +18,10 @@ function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Overlay[]=[
     map.value.anisotropy=4
   }
   material.onBeforeCompile = shader => {
-    shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
+    shader.uniforms.sheet={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
+    shader.vertexShader = 'uniform vec4 sheet; varying vec2 vGround;\n' + shader.vertexShader
+      .replace('#include <uv_vertex>','vMapUv = .5+(position.xz-sheet.xy)/vec2(sheet.z,-sheet.w);')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
     shader.uniforms.soil={value:soil}
     const overlays=layers.map(({map,area,opacity},i)=>{
       shader.uniforms[`overlayMap${i}`]=map
@@ -66,15 +71,23 @@ function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Overlay[]=[
   return material
 }
 
-export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false, dense?:(x:number,z:number)=>boolean, mobile=false, deferred:Overlay[]=[]) {
+/** A photograph blended on top of a sheet. Its map and opacity can change during the game. */
+type Overlay={ map:{value:THREE.Texture}, area:Area, opacity:{value:number} }
+/** A ground texture. The overlays of `over` are blended on top of it, the last one above. */
+export type Sheet={ map:THREE.Texture, area:Area, over?:Overlay[] }
+
+/** Rests now and then, so that the page stays responsive. */
+export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, dense?:(x:number,z:number)=>boolean, mobile=false) {
   // Beyond this distance from a block of 2 x 2 sectors a coarse version of it is drawn, off by this many metres at most.
   // From there a metre is about a pixel, and the thin pavements it covers have the colour of the photograph below.
   const reach=mobile?350:900, error=1
-  const sheets=blend?detail.slice(0,1):detail
-  const overlays=blend?[...detail.slice(1).map(({map,area})=>({map:{value:map},area,opacity:{value:1}})),...deferred]:[]
-  const coverage=[...detail,...deferred]
-  const [west,north]=[Math.min(...coverage.map(({area:a})=>a.x-a.width/2)),Math.min(...coverage.map(({area:a})=>a.z-a.depth/2))]
-  const [east,south]=[Math.max(...coverage.map(({area:a})=>a.x+a.width/2)),Math.max(...coverage.map(({area:a})=>a.z+a.depth/2))]
+  // The same for a whole tile, twice as coarse.
+  const distant=mobile?900:2600
+  const [west,north]=[Math.min(...sheets.map(({area:a})=>a.x-a.width/2)),Math.min(...sheets.map(({area:a})=>a.z-a.depth/2))]
+  // Tiles start from the corner of the last sheet, so that few of them lie across two sheets.
+  const last=sheets.at(-1)!.area, snap=(low:number,corner:number)=>corner-Math.ceil((corner-low)/(5*tile))*5*tile
+  const [left,top]=[snap(west,last.x-last.width/2),snap(north,last.z-last.depth/2)]
+  const [east,south]=[Math.max(...sheets.map(({area:a})=>a.x+a.width/2)),Math.max(...sheets.map(({area:a})=>a.z+a.depth/2))]
   // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
   function wide(low:number,high:number) {
     const middle=(low+high)/2, from=Math.floor(Math.min(low-120,middle-1500)/60)*60, to=Math.ceil(Math.max(high+120,middle+1500)/60)*60
@@ -84,7 +97,7 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
   }
   const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
-    const axis=close?narrow:wide, xs=axis(west,east), zs=axis(north,south)
+    const xs=close?narrow(left,east):wide(west,east), zs=close?narrow(top,south):wide(north,south)
     const layer:Sheet[]=close?sheets:[{map:farMap,area:{x:0,z:0,width:12000,depth:12000}}]
     const n=xs.length, nodes=n*zs.length
     // Cells drawn with a finer grid of their own. Its edges stay straight where it meets a coarse cell.
@@ -92,14 +105,13 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
     if (close && dense) for (let row=0;row<zs.length-1;row++) for (let col=0;col<n-1;col++)
       if (dense(xs[col]+2.5,zs[row]+2.5)) split.set(row*n+col,nodes+split.size*own)
     const count=nodes+split.size*own, points=new Float32Array(count*3)
-    const uv=layer.map(()=>new Float32Array(count*2))
-    const surface=new THREE.BufferGeometry()
     // Close sectors have the size of the coarse hierarchy; the far ones are only culled.
     const span=close?block/2:100
     const sectors=new Map<number,number[]>(), owner=new Uint8Array(nodes)
+    const plain=(i:number,out:number[])=>{ out.push(i,i+n,i+1,i+1,i+n,i+n+1) }
     const cell=(i:number,out:number[])=>{
       const first=split.get(i), m=parts+1
-      if (first===undefined) out.push(i,i+n,i+1,i+1,i+n,i+n+1)
+      if (first===undefined) plain(i,out)
       else for (let v=0;v<parts;v++) for (let u=0;u<parts;u++) {
         const j=first+v*m+u
         out.push(j,j+m,j+1,j+1,j+m,j+m+1)
@@ -109,18 +121,21 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
       points[3*i]=x
       points[3*i+1]=y
       points[3*i+2]=z
-      layer.forEach(({area},k)=>{
-        uv[k][2*i]=.5+(x-area.x)/area.width
-        uv[k][2*i+1]=.5-(z-area.z)/area.depth
-      })
     }
+    const within=(v:number,middle:number,size:number)=>Math.abs(v-middle)<=size/2
+    let crossed:Sheet[]=[], around:Sheet[]=[]
     for (let row=0;row<zs.length;row++) for (let col=0;col<n;col++) {
-      const i=row*n+col, x=xs[col], z=zs[row]
-      place(i,x,ground(x,z),z)
+      const i=row*n+col, x=xs[col], z=zs[row], mx=(x+xs[col+1])/2, mz=(z+zs[row+1])/2
+      if (!col) {
+        if (row%80===79) await nextTask()
+        around=sheets.filter(({area:a})=>within(z,a.z,a.depth+10))
+        crossed=sheets.filter(({area:a})=>within(mz,a.z,a.depth))
+      }
+      place(i,x,!close || around.some(({area:a})=>within(x,a.x,a.width+10))?ground(x,z):0,z)
       if (row===zs.length-1 || col===n-1) continue
-      const mx=(x+xs[col+1])/2, mz=(z+zs[row+1])/2
       // Where sheets overlap the last one wins.
-      const sheet=sheets.reduce((best,{area},k)=>contains(area,mx,mz)?k:best,-1)
+      let sheet=-1
+      for (const s of crossed) if (within(mx,s.area.x,s.area.width)) sheet=sheets.indexOf(s)
       if ((sheet>=0)!==close) continue
       const key=(Math.floor(row/span)*n+Math.floor(col/span))*8+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
@@ -137,63 +152,102 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
         place(j,px,alongX?ground(x,pz)*(1-a)+ground(x+5,pz)*a:alongZ?ground(px,z)*(1-b)+ground(px,z+5)*b:ground(px,pz),pz)
       }
     }
+    await nextTask()
     // Shared normals avoid a change of light along sector boundaries.
-    surface.setAttribute('position',new THREE.BufferAttribute(points,3))
-    surface.setIndex([...sectors.values()].flat())
-    surface.computeVertexNormals()
-    const normals=surface.getAttribute('normal')
+    const normals=new Float32Array(count*3)
+    for (const indices of sectors.values()) for (let k=0;k<indices.length;k+=3) {
+      const a=3*indices[k], b=3*indices[k+1], c=3*indices[k+2]
+      const ux=points[c]-points[b], uy=points[c+1]-points[b+1], uz=points[c+2]-points[b+2]
+      const vx=points[a]-points[b], vy=points[a+1]-points[b+1], vz=points[a+2]-points[b+2]
+      const x=uy*vz-uz*vy, y=uz*vx-ux*vz, z=ux*vy-uy*vx
+      for (const i of [a,b,c]) {
+        normals[i]+=x
+        normals[i+1]+=y
+        normals[i+2]+=z
+      }
+    }
+    await nextTask()
+    const direct=(i:number,x:number,y:number,z:number)=>{
+      const l=Math.hypot(x,y,z) || 1
+      normals[3*i]=x/l
+      normals[3*i+1]=y/l
+      normals[3*i+2]=z/l
+    }
+    for (let i=0;i<nodes;i++) direct(i,normals[3*i],normals[3*i+1],normals[3*i+2])
     for (let i=nodes;i<count;i++) {
       const x=points[3*i], y=points[3*i+1], z=points[3*i+2], slope=(h:number)=>Math.max(-1,Math.min(1,h-y))
-      const dx=slope(ground(x+1,z)), dz=slope(ground(x,z+1)), l=Math.hypot(dx,1,dz)
-      normals.setXYZ(i,-dx/l,1/l,-dz/l)
+      direct(i,-slope(ground(x+1,z)),1,-slope(ground(x,z+1)))
     }
-    const coords=uv.map(a=>new THREE.BufferAttribute(a,2))
-    const materials=layer.map(({map})=>groundMaterial(map,soil,close?overlays:[]))
-    const add=(key:number,indices:number[],bounds:THREE.Box3)=>{
-      const geo=new THREE.BufferGeometry()
-      for (const [name,attr] of Object.entries(surface.attributes)) geo.setAttribute(name,attr)
-      geo.setAttribute('uv',coords[key%8])
-      geo.setIndex(indices)
+    await nextTask()
+    const materials=layer.map(sheet=>groundMaterial(sheet,soil))
+    const slot=new Int32Array(count).fill(-1)
+    // Each mesh has vertices of its own: the GPU receives only the ground that comes into view.
+    const add=(key:number,indices:number[],parent:THREE.Object3D,bounds=new THREE.Box3())=>{
+      const geo=new THREE.BufferGeometry(), used:number[]=[]
+      geo.setIndex(indices.map(i=>slot[i]<0?slot[i]=used.push(i)-1:slot[i]))
+      for (const [name,attr] of Object.entries({position:points,normal:normals})) {
+        const values=new Float32Array(used.length*3)
+        used.forEach((i,j)=>{ for (let k=0;k<3;k++) values[3*j+k]=attr[3*i+k] })
+        geo.setAttribute(name,new THREE.BufferAttribute(values,3))
+      }
+      for (const i of used) slot[i]=-1
+      if (bounds.isEmpty()) bounds.setFromBufferAttribute(geo.getAttribute('position') as THREE.BufferAttribute)
       geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere())
       const mesh=new THREE.Mesh(geo,materials[key%8])
       mesh.receiveShadow=close
-      scene.add(mesh)
+      parent.add(mesh)
       return mesh
     }
     // Blocks of sectors of one sheet, which change level together.
-    const blocks=new Map<string,{key:number, col:number, row:number, bounds:THREE.Box3, meshes:THREE.Mesh[]}>()
+    type Tile={key:number, col:number, row:number, near:THREE.Group, bounds:THREE.Box3}
+    const tiles=new Map<string,Tile>()
+    const blocks=new Map<string,{key:number, col:number, row:number, bounds:THREE.Box3, meshes:THREE.Mesh[], tile:Tile}>()
     for (const [key,indices] of sectors) {
-      const bounds=new THREE.Box3(), vertex=new THREE.Vector3()
-      for (const i of indices) bounds.expandByPoint(vertex.fromArray(points,3*i))
-      const mesh=add(key,indices,bounds)
-      if (!close) continue
+      const bounds=new THREE.Box3()
+      if (!close) {
+        add(key,indices,scene)
+        continue
+      }
       const at=Math.floor(key/8), col=Math.floor(at%n/2)*block, row=Math.floor(at/n/2)*block
-      const name=[col,row,key%8].join()
-      if (!blocks.has(name)) blocks.set(name,{key,col,row,bounds:new THREE.Box3(),meshes:[]})
-      blocks.get(name)!.meshes.push(mesh)
-      blocks.get(name)!.bounds.union(bounds)
+      const corner=[col-col%tile,row-row%tile], name=[...corner,key%8].join()
+      if (!tiles.has(name)) tiles.set(name,{key,col:corner[0],row:corner[1],near:new THREE.Group(),bounds:new THREE.Box3()})
+      const inside=tiles.get(name)!, part=[col,row,key%8].join()
+      if (!blocks.has(part)) blocks.set(part,{key,col,row,bounds:new THREE.Box3(),meshes:[],tile:inside})
+      blocks.get(part)!.meshes.push(add(key,indices,inside.near,bounds))
+      blocks.get(part)!.bounds.union(bounds)
+      inside.bounds.union(bounds)
     }
-    const heights=new Float32Array((block+1)**2), keep=new Uint8Array(block**2)
-    for (const {key,col,row,bounds,meshes} of blocks.values()) {
-      const node=(j:number)=>(row+Math.floor(j/(block+1)))*n+col+j%(block+1)
+    const simplified=(key:number,col:number,row:number,size:number,error:number,cell:(i:number,out:number[])=>void)=>{
+      const heights=new Float32Array((size+1)**2), keep=new Uint8Array(size**2), indices:number[]=[]
+      const node=(j:number)=>(row+Math.floor(j/(size+1)))*n+col+j%(size+1)
       for (let j=0;j<heights.length;j++) {
         const i=node(j)
         heights[j]=i<nodes?points[3*i+1]:0
       }
-      // The cells of other sheets are left empty, and the river banks stay as fine as they are.
-      const at=(j:number)=>(row+Math.floor(j/block))*n+col+j%block
-      const drawn=(j:number)=>col+j%block<n-1 && row+Math.floor(j/block)<zs.length-1 && owner[at(j)]===key%8
+      // The cells of other sheets are left empty, and those of the river banks all stay.
+      const at=(j:number)=>(row+Math.floor(j/size))*n+col+j%size
+      const drawn=(j:number)=>col+j%size<n-1 && row+Math.floor(j/size)<zs.length-1 && owner[at(j)]===key%8
       for (let j=0;j<keep.length;j++) keep[j]=Number(!drawn(j) || split.has(at(j)))
-      const indices:number[]=[]
-      coarsen(heights,keep,error,error,(a,b,c)=>indices.push(node(a),node(b),node(c)))
+      coarsen[size](heights,keep,error,error,(a,b,c)=>indices.push(node(a),node(b),node(c)))
       for (let j=0;j<keep.length;j++) if (keep[j] && drawn(j)) cell(at(j),indices)
-      const far=add(key,indices,bounds)
+      return indices
+    }
+    let made=0
+    for (const {key,col,row,bounds,meshes,tile:{near}} of blocks.values()) {
+      if (++made%12===0) await nextTask()
+      const far=add(key,simplified(key,col,row,block,error,cell),near,bounds)
       // The shadow map takes the full version only, which leaves no acne on the ground.
       far.userData={beyond:reach,zone:bounds}
       for (const mesh of meshes) {
         mesh.castShadow=true
         mesh.userData={range:reach,zone:bounds}
       }
+    }
+    for (const {key,col,row,near,bounds:zone} of tiles.values()) {
+      if (++made%6===0) await nextTask()
+      near.userData={range:distant,zone}
+      scene.add(near)
+      add(key,simplified(key,col,row,tile,2*error,plain),scene,zone).userData={beyond:distant,zone}
     }
   }
 }
@@ -319,18 +373,37 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
         outgoingLight=mix(outgoingLight,sky*(.85+.3*smoothstep(.2,.9,h*.5+.5)),clamp(mirror,0.,.85));
         #include <opaque_fragment>`)
   }
+  // From afar a few of the 11 points across, and a section every 12 m or where the level drops.
+  const lanes=[0,3,5,7,10], distant=900
+  function simplified(start:number,end:number) {
+    const first=index[start], rows=(end-start)/60, out:number[]=[]
+    for (let i=1,from=first;i<=rows;i++) {
+      const to=first+11*i
+      if (i<rows && i%4 && Math.abs(pos[3*to+1]-pos[3*from+1])<.3) continue
+      for (let j=1;j<lanes.length;j++) {
+        const [a,b]=[lanes[j-1],lanes[j]]
+        out.push(from+a,from+b,to+a,from+b,to+b,to+a)
+      }
+      from=to
+    }
+    return out
+  }
   for (const [k,start,end] of reaches) {
-    const stretch=new THREE.BufferGeometry().setIndex(geo.index), bounds=new THREE.Box3(), vertex=new THREE.Vector3()
-    for (const [name,attribute] of Object.entries(geo.attributes)) stretch.setAttribute(name,attribute)
-    stretch.setDrawRange(start,end-start)
-    for (let i=start;i<end;i++) bounds.expandByPoint(vertex.fromArray(pos,3*index[i]))
-    stretch.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere())
-    const mesh=new THREE.Mesh(stretch,material)
-    mesh.name='Fiumi'
-    mesh.receiveShadow=true
-    // Under any other transparent surface, and always in the same order where the two rivers overlap.
-    mesh.renderOrder=k/channels.length-1
-    scene.add(mesh)
+    const full=new THREE.BufferGeometry().setIndex(geo.index), rough=new THREE.BufferGeometry().setIndex(simplified(start,end))
+    const zone=new THREE.Box3(), vertex=new THREE.Vector3()
+    full.setDrawRange(start,end-start)
+    for (let i=start;i<end;i++) zone.expandByPoint(vertex.fromArray(pos,3*index[i]))
+    for (const [stretch,levels] of [[full,{range:distant}],[rough,{beyond:distant}]] as const) {
+      for (const [name,attribute] of Object.entries(geo.attributes)) stretch.setAttribute(name,attribute)
+      stretch.boundingSphere=zone.getBoundingSphere(new THREE.Sphere())
+      const mesh=new THREE.Mesh(stretch,material)
+      mesh.name='Fiumi'
+      mesh.userData={...levels,zone}
+      mesh.receiveShadow=true
+      // Under any other transparent surface, and always in the same order where the two rivers overlap.
+      mesh.renderOrder=k/channels.length-1
+      scene.add(mesh)
+    }
   }
   return time
 }

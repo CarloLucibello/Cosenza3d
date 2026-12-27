@@ -103,9 +103,9 @@ test('I marciapiedi della città stanno nel budget e lasciano libere le partenze
     const buf=readFileSync(raw(name+'.bin'))
     return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
   }
-  const network=json('network'), link=json('collegamento'), district=json('ovest'), data=json('marciapiedi')
-  const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'))
-  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
+  const network=json('network'), link=json('collegamento'), district=json('ovest'), uptown=json('nord'), data=json('marciapiedi')
+  const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'))
+  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers]
   const {ground:survey,floor,bank}=connectedWater(rivers,westGround(dem('ovest'),historic.ground))
   const ground=rampGround(survey)
   const town=new Scene()

@@ -180,7 +180,7 @@ Le [scuole, le chiese, i distributori e le nuove facciate](places/edifici-ovest.
 
 Tutte le scritte della zona stanno su una sola texture. Un rettangolo copre ogni piano terra e uno tutti i piani sopra. Su telefono torri e condomini di Città 2000 rinunciano a lamelle, montanti e davanzali più sottili di un pixel, e i tetti senza tegole non hanno gronda.
 
-`npm test` si ferma se uno dei due voli supera **300 chiamate, 1,5 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 210 MB di texture o 205 MB di geometrie**. I limiti stanno in `scripts/phone.mjs`, poco sopra i valori attuali.
+`npm test` si ferma se uno dei due voli supera i limiti di `scripts/phone.mjs`, poco sopra i valori attuali. [Limiti in vigore](#zona-nord)
 
 ### Duomo, Bilotti, Kennedy e curva sud del Marulla
 
@@ -212,6 +212,50 @@ Volo guidato di 90 secondi nel centro, a 1440 × 900 con Chromium 156 e RTX 5090
 | Fotogrammi oltre 100 ms | 0 | 0 |
 
 Con touch emulato, i massimi sui due percorsi sono 298 chiamate di disegno, 1.498.534 triangoli e 615 chiamate nel fotogramma che ridisegna le ombre. Il raggio minimo della mappa delle ombre su telefono scende da 685 a 635 m in concomitanza con la nuova posizione del sole. Il caricamento dei settori di geometria e le misure su dispositivi fisici sono seguiti nelle rispettive issue. [Caricamento per settori](https://github.com/CarloLucibello/Cosenza3d/issues/28) · [Prove su telefoni reali](https://github.com/CarloLucibello/Cosenza3d/issues/20)
+
+### Zona nord
+
+La [zona nord](places/zona-nord.md) aggiunge 3,9 km². Misure del 27 dicembre 2026 con le impostazioni da telefono; "prima" è `main` a `4e53075`.
+
+| Voli guidati | Centro prima | Centro dopo | Corso prima | Corso dopo |
+|---|---:|---:|---:|---:|
+| Chiamate di disegno | 296 | 280 | 282 | 277 |
+| Triangoli | 1.497.680 | 1.461.504 | 1.285.997 | 1.288.891 |
+| Chiamate nel fotogramma delle ombre | 587 | 578 | 599 | 597 |
+| Texture, stima | 208 MB | 217 MB | 208 MB | 217 MB |
+| Geometrie, stima | 165 MB | 153 MB | 204 MB | 194 MB |
+
+Senza alleggerire il resto, la zona avrebbe portato il volo del centro a 331 chiamate e 1,65 milioni di triangoli. Questi cambiamenti compensano:
+
+- **Zona nord:** oltre 900 m sul telefono e 2600 m sul computer diventa un gruppo di blocchi semplici, disegnato in una volta.
+- **Terreno:** ogni mesh ha solo i propri vertici, quindi la GPU riceve il suolo inquadrato e non tutto. Dopo i blocchi semplificati da 640 m, con errore di 1 m, ci sono riquadri da 1280 m, con errore di 2 m, oltre 900 m sul telefono e 2600 m sul computer.
+- **Fiumi:** oltre 900 m hanno 5 punti per sezione invece di 11 e meno sezioni.
+
+| Volo libero, da telefono | Chiamate | Triangoli | Fotogramma delle ombre |
+|---|---:|---:|---:|
+| Dal vecchio limite verso nord, prima | 75 | 312.573 | 561 |
+| Dal vecchio limite verso nord, dopo | 172 | 580.959 | 765 |
+| Dal vecchio limite verso sud, prima | 300 | 1.302.001 | 784 |
+| Dal vecchio limite verso sud, dopo | 282 | 1.092.609 | 876 |
+| Da via Popilia verso la città, prima | 349 | 1.408.424 | 502 |
+| Da via Popilia verso la città, dopo | 328 | 1.290.541 | 504 |
+| Dentro la zona nord, caso peggiore di otto | 326 | 1.349.537 | 545 |
+
+Dopo avere visitato tutta la mappa le geometrie arrivano a circa 250 MB, stima; prima erano 225 MB.
+
+| Avvio | Prima | Dopo |
+|---|---:|---:|
+| Pronto · blocco più lungo della pagina | 3,3 s · 0,58 s | 4,0 s · 0,39 s |
+| Con la CPU rallentata 4 volte | 11,8 s · 2,1 s | 14,3 s · 1,6 s |
+| Trasferimento iniziale | 7,9 MB | 9,0 MB |
+
+Mediane di tre avvii alternati. L'avvio è più lungo del 20% perché la mappa da costruire è più grande. Il terreno si costruisce a tratti, così la pagina resta bloccata meno di prima.
+
+Insieme all'[ortofoto ovest a richiesta](#ortofoto-ovest-a-richiesta) e alla nuova posizione del sole, i massimi nel centro e sul Corso sono 282 e 277 chiamate, 1.462.358 e 1.288.917 triangoli, 572 e 614 chiamate nel fotogramma delle ombre, 203 e 217 MB di texture, 161 e 193 MB di geometrie.
+
+I limiti in vigore sono **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero.
+
+Passano i test del mondo, i collaudi del sito e quelli di volo su computer e con i comandi touch emulati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-nord.jpg): nelle riprese "prima" oltre il vecchio limite la telecamera è stata spostata dove il gioco non lasciava volare.
 
 ## Ripetizione
 

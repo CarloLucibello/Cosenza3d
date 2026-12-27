@@ -1,4 +1,4 @@
-import { centerTile, cityTile, inset, westTile, type Area } from './areas.ts'
+import { centerTile, inset, linkTile, northTile, westTile, type Area } from './areas.ts'
 import { lowerStairs, portalY, squareBounds, squareLocal, upperStairs } from './duomo/plan.ts'
 
 export type Point = [number, number]
@@ -117,12 +117,13 @@ export function channels(rivers: River[], tile:Area|null=centerTile): Channel[] 
   })
 }
 
-export function landscape(near: Int16Array, far: Int16Array, rivers: River[], city?:Int16Array) {
+export function landscape(near: Int16Array, far: Int16Array, rivers: River[], link?:Int16Array, north?:Int16Array) {
   const {cols,rows,step} = grid
   if (near.length !== cols*rows || far.length !== 401**2) throw new Error('Dati altimetrici incompleti')
   const heights = Float32Array.from(near, x => x/10)
   const distant = sampleGrid(Float32Array.from(far, x=>x/10),lattice({x:0,z:0,width:12000,depth:12000},30))
-  const valley = city ? tileGround(city,cityTile,distant) : distant
+  const linked = link ? tileGround(link,linkTile,distant) : distant
+  const valley = north ? tileGround(north,northTile,linked) : linked
   const water = channels(rivers)
   if (water.length !== 2) throw new Error('Confluenza mancante')
   const distance = new Float32Array(heights.length).fill(Infinity)

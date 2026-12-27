@@ -2,11 +2,11 @@
 
 [Atlante per settore](atlante/README.md) · [Come leggere e aggiornare il catalogo](README.md) · [Ricerca e sequenze stradali](ricerca.md)
 
-**512 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **7 su 25** · Con una sola vista **9** · Senza nessuna delle due **9**.
+**565 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **10 su 31** · Con una sola vista **12** · Senza nessuna delle due **9**.
 
 I nomi cliccabili aprono il gioco. I numeri aprono le foto elencate sotto ogni tabella. Per ogni isolato servono una frontale e uno scorcio. Le immagini storiche, i dettagli e le viste dall’alto restano disponibili per approfondire il confronto.
 
-[Piazza Bilotti e Corso nord](#bilotti) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Città 2000](#citta-2000) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Scuole e chiese della zona ovest](#edifici-ovest) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Viale degli Alimena e via Isonzo](#traverse) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi)
+[Piazza Bilotti e Corso nord](#bilotti) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Città 2000](#citta-2000) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Scuole e chiese della zona ovest](#edifici-ovest) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Viale degli Alimena e via Isonzo](#traverse) · [Stazione di Vaglio Lise](#vaglio-lise) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi) · [Chiese della zona nord](#zona-nord-chiese) · [Sport e parco della zona nord](#zona-nord-sport)
 
 <a id="bilotti"></a>
 
@@ -1323,6 +1323,44 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 [isonzo-corte-androne-2026]: <https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-ingresso-casa.jpg>
 [isonzo-fronte-negozi-chiusi-2026]: <https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-negozi-chiusi.jpg>
 
+<a id="vaglio-lise"></a>
+
+## Stazione di Vaglio Lise
+
+[Scheda](../places/vaglio-lise.md) · [Dati](vaglio-lise.json) · Verifica del 2026-12-27
+
+Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza nessuna delle due **0**.
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="vaglio-lise_fabbricato"></a>[Stazione di Vaglio Lise, fabbricato viaggiatori](https://carlolucibello.github.io/cosenza3d-play/?view=-118,248,-3150,52,-17&hud=0) (d0dc) · [M3](atlante/README.md#m3) | [1][vl-ingresso] | [2][vl-torri-nord], [3][vl-torre-sud] | — | [4][vl-atrio], [5][vl-pensiline-archi] | Riprendere il fronte verso i binari, il retro delle torri, il piano basso sotto il piazzale e la rampa di accesso. |
+| <a id="vaglio-lise_banchine"></a>[Banchine e pensiline di Vaglio Lise](https://carlolucibello.github.io/cosenza3d-play/?view=200,260,-3250,260,-15&hud=0) · luogo · [N3](atlante/README.md#n3) | [7][vl-tronchini], [9][vl-cartelli-2008] | [5][vl-pensiline-archi], [8][vl-capannone] | — | [6][vl-pilastro], [10][vl-automotrice] | Controllare numerazione dei binari, passo dei pilastri, sottopasso, arcate e cartelli attuali. |
+| <a id="vaglio-lise_scalo"></a>[Capannoni dello scalo di Vaglio Lise](https://carlolucibello.github.io/cosenza3d-play/?view=142,235,-3211,77,-14&hud=0) · luogo · [N3](atlante/README.md#n3) | — | [8][vl-capannone] | — | — | Fotografare la torre dell’acqua, il capannone merci a nord e il lato orientale dell’officina. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [vl-ingresso] | 2021-03 (caricamento) | Alberto Sinigaglia · [Atlante dell'architettura contemporanea, Ministero della Cultura](<https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/>) | Dal piazzale superiore, di fronte all’ingresso. | Insegna azzurra Cosenza, portico a pilastri, fascia vetrata e volumi superiori con parapetti verdi. Credito sull’immagine: © 2020 MiBACT. |
+| 2 · [vl-torri-nord] | 2021-03 (caricamento) | Alberto Sinigaglia · [Atlante dell'architettura contemporanea, Ministero della Cultura](<https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/>) | Dal piazzale verso nord. | Torri degli uffici su pilotis, cornici di piano, finestre a nastro, cilindri delle scale e guardrail delle rampe. Credito sull’immagine: © 2020 MiBACT. |
+| 3 · [vl-torre-sud] | 2021-03 (caricamento) | Alberto Sinigaglia · [Atlante dell'architettura contemporanea, Ministero della Cultura](<https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/>) | Dal piazzale verso sud. | Torre sud con parapetti verdi e antenne, soletta dell’atrio su pilastri, rampa nel vuoto del piazzale. Credito sull’immagine: © 2020 MiBACT. |
+| 4 · [vl-atrio] | 2021-03 (caricamento) | Alberto Sinigaglia · [Atlante dell'architettura contemporanea, Ministero della Cultura](<https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/>) | Dentro l’atrio al piano del piazzale. | Pilastri chiari, soffitto a lacunari e pavimento scuro. Credito sull’immagine: © 2020 MiBACT. |
+| 5 · [vl-pensiline-archi] | 2022-06-23 (scatto) | Simon Legner · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_071911).jpg>) · CC BY-SA 4.0 | Dalla prima banchina lungo i binari. | Pensiline bianche su pilastri a calice, arcate reticolari e fronte della stazione con pannelli verdi. |
+| 6 · [vl-pilastro] | 2022-06-23 (scatto) | Simon Legner · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_071847).jpg>) · CC BY-SA 4.0 | Dalla banchina fra i binari 2 e 3. | Pilastro a calice, soffitto a doghe, fascia tattile e treno regionale bianco, blu e rosso. |
+| 7 · [vl-tronchini] | 2022-06-23 (scatto) | Simon Legner · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_072306).jpg>) · CC BY-SA 4.0 | Dalla testa dei binari delle Ferrovie della Calabria. | Paraurti, binari a scartamento ridotto, pensiline in cemento a vista e cartelli Cosenza. |
+| 8 · [vl-capannone] | 2022-06-23 (scatto) | Simon Legner · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_072933).jpg>) · CC BY-SA 4.0 | Dalle banchine verso i binari orientali. | Pensiline, arcate della linea di contatto e capannone a due piani con tetto grigio azzurro. |
+| 9 · [vl-cartelli-2008] | 2008-02-19 (scatto) | Luposilano1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:STAZIONE_VAGLIO_LISE_COSENZA.JPG>) · Pubblico dominio | Di fronte, da una banchina all’altra. | Pensiline, cartelli Cosenza dell’epoca e materiale rotabile. |
+| 10 · [vl-automotrice] | 2009-12-22 (scatto) | Francesco Lazzaro · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:M2_232_Cosenza_Vaglio_Lise_2009.jpg>) · Pubblico dominio | Dai binari delle Ferrovie della Calabria. | Automotrice bianca e azzurra sotto la pensilina in cemento. |
+
+[vl-ingresso]: <https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-03.jpg>
+[vl-torri-nord]: <https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-01.jpg>
+[vl-torre-sud]: <https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-02.jpg>
+[vl-atrio]: <https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-07.jpg>
+[vl-pensiline-archi]: <https://upload.wikimedia.org/wikipedia/commons/d/df/Stazione_di_Cosenza_%28IMG_20220623_071911%29.jpg>
+[vl-pilastro]: <https://upload.wikimedia.org/wikipedia/commons/d/db/Stazione_di_Cosenza_%28IMG_20220623_071847%29.jpg>
+[vl-tronchini]: <https://upload.wikimedia.org/wikipedia/commons/2/23/Stazione_di_Cosenza_%28IMG_20220623_072306%29.jpg>
+[vl-capannone]: <https://upload.wikimedia.org/wikipedia/commons/9/9a/Stazione_di_Cosenza_%28IMG_20220623_072933%29.jpg>
+[vl-cartelli-2008]: <https://upload.wikimedia.org/wikipedia/commons/8/86/STAZIONE_VAGLIO_LISE_COSENZA.JPG>
+[vl-automotrice]: <https://upload.wikimedia.org/wikipedia/commons/9/9d/M2_232_Cosenza_Vaglio_Lise_2009.jpg>
+
 <a id="vedute"></a>
 
 ## Dal Castello al fondovalle
@@ -1405,3 +1443,79 @@ Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza n
 [ortofoto-via-degli-stadi-140]: <https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2332%2C39.308%2C16.2364%2C39.31&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false>
 [ortofoto-quattro-torri]: <https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2293%2C39.3069%2C16.2324%2C39.3082&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false>
 [via-recinzione-archivio]: <https://quicosenza.it/news/wp-content/uploads/2022/12/aced46d0-6bda-4d34-9c78-9bd8ef2fea6e-1.jpg>
+
+<a id="zona-nord-chiese"></a>
+
+## Chiese della zona nord
+
+[Scheda](../places/zona-nord-chiese.md) · [Dati](zona-nord-chiese.json) · Verifica del 2026-12-27
+
+Isolati con frontale e scorcio **0 su 3** · Con una sola vista **3** · Senza nessuna delle due **0**.
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="zona-nord-chiese_lourdes"></a>[Chiesa della Madonna di Lourdes, Roges](https://carlolucibello.github.io/cosenza3d-play/?view=-1173,207,-3932,51.6,-1&hud=0) (69b9) · [K1](atlante/README.md#k1) | [1][lourdes-ingresso] | — | — | [2][lourdes-interno] | Riprendere i lati nord ed est, la vetrata a V dall’esterno e il locale a nord. |
+| <a id="zona-nord-chiese_madre-della-chiesa"></a>[Chiesa di Santa Maria Madre della Chiesa, Torre Alta](https://carlolucibello.github.io/cosenza3d-play/?view=-991.5,213,-3445.4,273.2,-0.5&hud=0) (98b3) · [K3](atlante/README.md#k3) | [3][madre-portico] | — | — | [4][madre-interno] | Riprendere di giorno il portico, la vela con la croce, i fianchi e il corpo dei locali a ovest. |
+| <a id="zona-nord-chiese_san-francesco-nuovo"></a>[Chiesa di San Francesco Nuovo, via Popilia](https://carlolucibello.github.io/cosenza3d-play/?view=-231.8,198,-3325.3,347.5,0.8&hud=0) (e829) · [M3](atlante/README.md#m3) | [5][francesco-vialetto] | — | — | — | Riprendere i fianchi, il retro, il corpo basso a est e la facciata senza il cancello davanti. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [lourdes-ingresso] | 2017-12 (caricamento) | Autore ignoto · [Diocesi di San Marco Argentano-Scalea](<https://www.diocesisanmarcoscalea.it/chiesa-madonna-di-lourdes-a-rende-2/>) | Dalla piazza a sud-ovest, sull’angolo dell’ingresso. | Pilastro con croce, copertura a punta, vetrata, pensilina, pinna di cemento e gradinata. |
+| 2 · [lourdes-interno] | 2023-02 (caricamento) | Autore ignoto · [Federazione calabrese delle BCC](<https://www.fedcc.it/domenica-di-sale-e-luce-per-i-soci-della-bcc-mediocrati-invitati-a-partecipare-al-giubileo-parrocchiale-della-chiesa-della-b-v-di-lourdes-a-rende/>) | Interno, verso l’altare. | Vetrata a V dietro l’altare, da cui è stimata quella sull’angolo opposto all’ingresso. |
+| 3 · [madre-portico] | 2025-02-23 (scatto) | Autore ignoto · [CosenzaPost](<https://www.cosenzapost.it/cosenza-lultimo-saluto-a-francesco-occhiuto-tra-autorita-e-gente-comune/>) | Da est, verso il portico e la vela. | Portico ad arco in lamiera e legno, porte, vela curva con finestra e croce traforata. |
+| 4 · [madre-interno] | 2025-02-22 (pubblicazione) | Autore ignoto · [Corriere della Calabria](<https://www.corrieredellacalabria.it/2025/02/22/morte-di-francesco-occhiuto-i-funerali-domenica-pomeriggio-a-cosenza-proclamato-il-lutto-cittadino/>) | Interno, verso la parete dell’altare. | Travi curve in legno e finestre piccole in alto. |
+| 5 · [francesco-vialetto] | 2021-08-22 (pubblicazione) | Autore ignoto · [Gazzetta del Sud](<https://cosenza.gazzettadelsud.it/articoli/cronaca/2021/08/22/cosenza-i-religiosi-minimi-lasciano-via-popilia-2638cf21-429b-44e0-b38c-3312bcef9583/>) | Dal cancello a sud, lungo il vialetto. | Facciata chiara, arco giallo con le porte in ferro, pergola, croce, ringhiere e cancello rossi. |
+
+[lourdes-ingresso]: <https://www.diocesisanmarcoscalea.it/wp-content/uploads/sites/3/2017/12/Chiesa-Madonna-di-Lourdes-a-Rende-1.jpg>
+[lourdes-interno]: <https://www.fedcc.it/wp-content/uploads/2023/02/WhatsApp-Image-2023-02-06-at-15.09.59.jpeg>
+[madre-portico]: <https://www.cosenzapost.it/wp-content/uploads/2025/02/23401dce-e7e5-4972-981e-418daa0463f3.jpeg>
+[madre-interno]: <https://www.corrieredellacalabria.it/wp-content/uploads/2025/02/parrocchia-santa-maria-madre-della-chiesa-Cosenza.jpg>
+[francesco-vialetto]: <https://assets.gazzettadelsud.it/2021/08/Schermata-2021-08-21-alle-22.02.36-970x485.jpg>
+
+<a id="zona-nord-sport"></a>
+
+## Sport e parco della zona nord
+
+[Scheda](../places/zona-nord-sport.md) · [Dati](zona-nord-sport.json) · Verifica del 2026-12-27
+
+Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza nessuna delle due **0**.
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="zona-nord-sport_piscina-comunale"></a>[Piscina comunale di Cosenza](https://carlolucibello.github.io/cosenza3d-play/?view=-1215,265,-3425,320,-34&hud=0) (35ac, 8bb5, 4032, 0cc0) · [J3](atlante/README.md#j3) | [2][piscina-nord-2025], [3][piscina-tribuna] | [4][piscina-trampolini] | [1][piscina-alto-2025] | [5][piscina-coperta] | Riprendere i fronti della vasca coperta, il lato ovest sotto la tribuna e la torre dei tuffi. |
+| <a id="zona-nord-sport_palazzetto"></a>[Palazzetto dello sport PalaFerraro](https://carlolucibello.github.io/cosenza3d-play/?view=-570,216,-3581,90,-8&hud=0) (2297) · [L2](atlante/README.md#l2) | [6][palazzetto-ovest] | [7][palazzetto-stadio] | — | [8][palazzetto-basamento] | Riprendere il lato sud con gli ingressi e i lati est e nord. |
+| <a id="zona-nord-sport_parco-nicholas-green"></a>[Parco Nicholas Green](https://carlolucibello.github.io/cosenza3d-play/?view=-780,240,-3745,321,-34&hud=0) · luogo · [K2](atlante/README.md#k2) | — | [11][green-giochi] | [9][passerella-drone-2026] | [10][green-castello-rampa], [12][green-targa-rom], [13][green-arredi] | Cercare la targa o il monumento a Nicholas Green e misurare la posizione di giochi e panchine. |
+| <a id="zona-nord-sport_laghetti-campagnano"></a>[Laghetti del Parco Robinson sul Campagnano](https://carlolucibello.github.io/cosenza3d-play/?view=-830,228,-3925,0,-38&hud=0) · luogo · [K1](atlante/README.md#k1) | — | [14][laghetto-fontana-2002] | [9][passerella-drone-2026] | — | Verificare se i due specchi hanno acqua e fotografare sponde, isolotto e ponticello. |
+| <a id="zona-nord-sport_passerella-campagnano"></a>[Passerella ciclopedonale sul Campagnano](https://carlolucibello.github.io/cosenza3d-play/?view=-712,222,-3975,268,-28&hud=0) · luogo · [K1](atlante/README.md#k1) | — | — | [9][passerella-drone-2026] | — | Riprendere il piano della passerella e le spalle da terra. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [piscina-alto-2025] | 2025-06-10 (pubblicazione) | Autore ignoto · [Corriere della Calabria](<https://www.corrieredellacalabria.it/2025/06/10/cosenza-fare-chiarezza-sulla-gestione-della-piscina-di-campagnano/>) | Dall’alto sopra la vasca, da sud verso nord. | Vasca a dieci corsie, pensiline con pannelli scuri, lettini, siepe, ombrelloni, tabellone e scalinata bianca e arancione. |
+| 2 · [piscina-nord-2025] | 2025-06-10 (pubblicazione) | Autore ignoto · [Cosenza Channel](<https://www.cosenzachannel.it/politica/cosenza-presentata-una-interrogazione-sulla-gestione-della-piscina-di-campagnano-ybng3lls>) | Dal lato sud della vasca verso il corpo basso a nord. | Corpo in mattoni con pensilina e pannelli solari sul tetto, casetta con falde in tegole. |
+| 3 · [piscina-tribuna] | Data ignota | Autore ignoto · [InPiscina](<https://inpiscina.it/piscine/25831-piscina-comunale-cosenza/>) | Dal bordo est verso la tribuna. | Gradoni chiari, settore con sedute arancioni, scale blu e arancione, ringhiera bianca a croci e pensiline. |
+| 4 · [piscina-trampolini] | Data ignota | Autore ignoto · [InPiscina](<https://inpiscina.it/piscine/25831-piscina-comunale-cosenza/>) | Dal bordo sud, sotto i trampolini, verso nord. | Blocchi di partenza, casotto con la scritta della piscina a est, pannelli blu sul corpo nord. |
+| 5 · [piscina-coperta] | Data ignota | Autore ignoto · [InPiscina](<https://inpiscina.it/piscine/25831-piscina-comunale-cosenza/>) | Interno della vasca coperta. | Copertura con travi in legno lamellare, tribunetta e blocchi di partenza. |
+| 6 · [palazzetto-ovest] | 2009-04-14 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Palazzetto_dello_sport_-_panoramio.jpg>) · CC BY 3.0 | Da ovest, oltre il campo sportivo. | Diciotto campate, vetrate inclinate a due file, costoloni in cemento, pareti salmone, cupola bassa scura e canna fumaria. |
+| 7 · [palazzetto-stadio] | 2010-11-20 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stadio_Marca_-_panoramio.jpg>) · CC BY 3.0 | Da ovest, dallo stadio Marca. | Profilo del tamburo e del tetto, davanti al palazzo a vetri. |
+| 8 · [palazzetto-basamento] | 2009-10-25 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Agenzia_delle_Entrate_-_panoramio.jpg>) · CC BY 3.0 | Dal parcheggio, fianco del tamburo a sinistra. | Basamento grigio, fascia salmone verticale, cornice e parete inclinata fino alle vetrate. |
+| 9 · [passerella-drone-2026] | 2026-09-10 (pubblicazione) | Autore ignoto · [CosenzaOk](<https://www.cosenzaok.it/cosenza-via-al-progetto-per-unire-i-parchi-nicholas-green-e-robinson-approvato-il-piano-da-un-milione-di-euro>) | Dal drone, da est verso la passerella e il laghetto. | Passerella in ferro a traliccio fitto, pista ciclabile rossa, vialetto chiaro e specchio d’acqua oltre gli alberi. |
+| 10 · [green-castello-rampa] | 2023-02-17 (pubblicazione) | Autore ignoto · [Gazzetta del Sud](<https://cosenza.gazzettadelsud.it/foto/cronaca/2023/02/17/cosenza-rinasce-il-castello-nel-parco-giochi-nicholas-green-foto-da7480fa-996b-4713-acbe-57bbdddd6d66/>) | Dal castello accessibile verso il prato. | Rampe e parapetti rossi, pannelli in legno, torretta con tetto azzurro. |
+| 11 · [green-giochi] | 2023-02-17 (pubblicazione) | Autore ignoto · [Gazzetta del Sud](<https://cosenza.gazzettadelsud.it/foto/cronaca/2023/02/17/cosenza-rinasce-il-castello-nel-parco-giochi-nicholas-green-foto-da7480fa-996b-4713-acbe-57bbdddd6d66/>) | Lungo la passerella del castello, verso gli altri giochi. | Castello, gioco con scivoli giallo e blu, altalene, vaso scuro con panca ad anello, lampioni. |
+| 12 · [green-targa-rom] | 2025-04-08 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-una-targa-per-celebrare-i-diritti-dei-rom-ancora-troppo-discriminati/>) | Davanti alla targa, con i giochi sullo sfondo. | Targa con la bandiera rom e la scritta dell’8 aprile, cestini rosso, giallo e verde. |
+| 13 · [green-arredi] | 2024-04-15 (pubblicazione) | Autore ignoto · [Cosenza Due Punto Zero](<https://www.cosenzaduepuntozero.it/lettere-2-0-cosenza-parco-nicholas-green-nel-degrado-totale-ed-anche-pericoloso-per-i-bambini/>) | Particolari dell’area giochi. | Fontanella in ghisa, pavimento rosso delle rampe, scivolo giallo. |
+| 14 · [laghetto-fontana-2002] | 2002-01-01 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Parco_Robinson_Rende_-_panoramio_-_Salvatore_Migliari.jpg>) · CC BY 3.0 | Dalla sponda verso il filare di pini. | Specchio d’acqua scuro con bordo chiaro basso, isolotto e getto centrale. |
+
+[piscina-alto-2025]: <https://www.corrieredellacalabria.it/wp-content/uploads/2025/06/piscina-campagnano-e1749573882907.jpg>
+[piscina-nord-2025]: <https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1kdmi4ihl96i78pjp17/0/piscina.jpeg?f=3%3A2>
+[piscina-tribuna]: <https://img.inpiscina.it/images/site/msm/piscina-comunale-cosenza-69a6aa7e9e428.jpg>
+[piscina-trampolini]: <https://img.inpiscina.it/images/site/msm/piscina-comunale-cosenza-69a6aa7ee3bd2.jpg>
+[piscina-coperta]: <https://img.inpiscina.it/images/site/msm/piscina-comunale-cosenza-69a6aa7ecf474.jpg>
+[palazzetto-ovest]: <https://upload.wikimedia.org/wikipedia/commons/a/a1/Palazzetto_dello_sport_-_panoramio.jpg>
+[palazzetto-stadio]: <https://upload.wikimedia.org/wikipedia/commons/0/03/Stadio_Marca_-_panoramio.jpg>
+[palazzetto-basamento]: <https://upload.wikimedia.org/wikipedia/commons/4/45/Agenzia_delle_Entrate_-_panoramio.jpg>
+[passerella-drone-2026]: <https://cdn7.webmaster360.it/2026/09/covers/01M25VQ463TFSHG2XVXSA7QF4S.jpg>
+[green-castello-rampa]: <https://assets.gazzettadelsud.it/2023/02/parco-giochi-cosenza.jpg>
+[green-giochi]: <https://assets.gazzettadelsud.it/2023/02/parco-giochi-cosenza-1.jpg>
+[green-targa-rom]: <https://quicosenza.it/news/wp-content/uploads/2025/04/una-targa-per-il-popolo-rom.jpg>
+[green-arredi]: <https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/nicholas-green-collage.jpg>
+[laghetto-fontana-2002]: <https://upload.wikimedia.org/wikipedia/commons/6/61/Parco_Robinson_Rende_-_panoramio_-_Salvatore_Migliari.jpg>

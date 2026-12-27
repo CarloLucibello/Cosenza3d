@@ -90,7 +90,7 @@ async function connectedCity(page) {
   const origin=await pose(page)
   const scene=await page.evaluate(()=>window.sim.scene.uuid)
   const area=await page.evaluate(()=>window.sim.flight.area)
-  assert.deepEqual(area,{x:-1310,z:-1130,width:3620,depth:3260})
+  assert.deepEqual([area.x,area.z,area.width,area.depth,area.parts.length],[-1310,-1900,3620,4800,2])
   await page.evaluate(()=>window.sim.visit({x:-590,y:460,z:-1498,heading:0,pitch:-12}))
   await page.keyboard.down('w')
   await page.waitForFunction(()=>window.sim.flight.pose.z< -1500,null,{timeout:5000})
@@ -104,21 +104,29 @@ async function connectedCity(page) {
   assert.ok(crossed.x< -840 && crossed.z< -1620,'Il volo raggiunge il precedente settore ovest')
   assert.equal(await page.evaluate(()=>window.sim.scene.uuid),scene)
   assert.deepEqual(await page.evaluate(()=>window.sim.flight.area),area)
+  const reached=await page.evaluate(()=>{
+    const f=window.sim.flight
+    window.sim.visit({x:-900,y:330,z:-2700,heading:0,pitch:-12})
+    for (let i=0;i<900;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
+    return f.pose.z
+  })
+  assert.ok(reached< -4250 && reached>=-4300,'Il volo passa a nord senza interruzioni e si ferma al nuovo limite: z='+reached)
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
 
   await page.keyboard.press('m')
   const tabs=page.locator('#areas button')
+  const district=tabs.filter({hasText:'Città 2000'})
   const names=['Città 2000','Via degli Stadi','Marulla','Campo Scuola']
   assert.equal(await tabs.first().textContent(),'Tutta Cosenza')
   assert.equal(await tabs.first().getAttribute('aria-pressed'),'true')
   assert.equal(await page.locator('#atlas').count(),1)
-  assert.equal(await page.locator('#locations button').count(),18)
+  assert.equal(await page.locator('#locations button').count(),22)
   await shot(page,'mappa-unica')
   for (const [i,name] of names.entries()) {
     if (i) await page.click('#mini')
-    await tabs.last().click()
-    assert.equal(await tabs.last().getAttribute('aria-pressed'),'true')
+    await district.click()
+    assert.equal(await district.getAttribute('aria-pressed'),'true')
     await page.locator('#locations button').filter({hasText:name}).click()
     const p=await pose(page)
     assert.ok(p.x<-840 && p.z<-1620)
@@ -128,6 +136,16 @@ async function connectedCity(page) {
       await page.waitForFunction(x=>window.sim.flight.pose.x>x+1,p.x,{timeout:5000})
       await page.keyboard.up('w')
     }
+  }
+  await page.keyboard.press('r')
+  assert.deepEqual(await pose(page),origin)
+  for (const [name,place] of [['Stazione di Vaglio Lise','Vaglio Lise'],['Torre Alta'],['Parco Nicholas Green'],['Piscina comunale']]) {
+    await page.click('#mini')
+    await tabs.filter({hasText:'Vaglio Lise'}).click()
+    await page.locator('#locations button').filter({hasText:name}).click()
+    assert.ok((await pose(page)).z< -3000)
+    await page.waitForFunction(name=>document.querySelector('#location').textContent===name,place??name,{timeout:5000})
+    if (place) await shot(page,'vaglio-lise')
   }
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
@@ -142,7 +160,7 @@ async function connectedCity(page) {
   const p=await pose(bilotti)
   assert.deepEqual([p.x,p.z],[-545,-1350])
   await bilotti.close()
-  console.log('Città connessa OK · attraversamento dal Corso a ovest, mappa unica, partenze e link diretti')
+  console.log('Città connessa OK · attraversamento dal Corso a ovest e a nord, mappa unica, partenze e link diretti')
 }
 
 async function walking(page) {
@@ -186,7 +204,7 @@ async function walking(page) {
   await page.waitForFunction(()=>window.sim.flight.walker && window.sim.flight.pose.z<-1400)
   await shot(page,'piedi-bilotti')
   await page.click('#mini')
-  await page.locator('#areas button').last().click()
+  await page.locator('#areas button').filter({hasText:'Città 2000'}).click()
   await page.locator('#locations button').filter({hasText:'Marulla'}).click()
   assert.ok(await page.evaluate(()=>window.sim.flight.pose.x===-2430.62 && !!window.sim.flight.walker))
   await page.keyboard.press('t')
@@ -288,7 +306,7 @@ async function mobile(phone) {
   await page.locator('#content button').filter({hasText:'Teatro Rendano'}).tap()
   assert.equal((await pose(page)).x,295)
   await page.tap('#mini')
-  await page.locator('#areas button').last().tap()
+  await page.locator('#areas button').filter({hasText:'Città 2000'}).tap()
   const west=page.locator('#locations button').filter({hasText:'Città 2000'})
   await west.waitFor()
   await shot(page,'mappa-ovest-mobile')

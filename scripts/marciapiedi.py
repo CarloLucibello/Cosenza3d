@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/osm"
 DATA = ROOT / "public/data"
 OUT = DATA / "marciapiedi.json"
-CITY = box(-3120, -2760, 500, 500)  # `city` in src/areas.ts
+CITY = unary_union((box(-3120, -2760, 500, 500), box(-2000, -4300, 500, -2760)))  # `city` in src/areas.ts
 CENTER = unary_union((box(-860, -860, 860, 860), box(-1100, -1850, 350, -450)))  # roads painted from network.json
 STEP = .5           # fine sampling of the kerb, m
 HIGH, LOW = 14, 3   # cm
@@ -44,9 +44,11 @@ def read(path):
 
 
 def osm_elements():
-    extract = CACHE / "collegamento.json"
-    if not extract.is_file():
-        query = re.search(r'QUERY = """(.*?)"""', (ROOT / "scripts/collegamento.py").read_text(), re.S)[1]
+    for name in ("collegamento", "nord"):
+        extract = CACHE / f"{name}.json"
+        if extract.is_file():
+            continue
+        query = re.search(r'QUERY = """(.*?)"""', (ROOT / f"scripts/{name}.py").read_text(), re.S)[1]
         tmp = extract.with_suffix(".tmp")
         subprocess.run(["curl", "--fail", "--retry", "2", "-sSG", "https://overpass-api.de/api/interpreter",
                         "-H", "User-Agent: CosenzaInVolo/0.1 (local non-commercial research; static map extract)",
@@ -54,7 +56,7 @@ def osm_elements():
         read(tmp)["elements"]
         tmp.replace(extract)
     ways = {}
-    for name in ("cosenza.json", "rail.json", "ovest.json", "collegamento.json"):
+    for name in ("cosenza.json", "rail.json", "ovest.json", "collegamento.json", "nord.json"):
         for e in read(CACHE / name)["elements"]:
             if e["type"] == "way" and e.get("geometry"):
                 ways[e["id"]] = e
@@ -156,13 +158,14 @@ def tiles(geom, size=60):
 
 
 def load_roads(ways):
-    network, link, west = read(DATA / "network.json"), read(DATA / "collegamento.json"), read(DATA / "ovest.json")
+    network, *districts = (read(DATA / f"{name}.json") for name in ("network", "collegamento", "ovest", "nord"))
+    link, west, north = districts
     raw = []
     for path, w in network["roads"]:
         for part in getattr(LineString(path).intersection(CENTER), "geoms", [LineString(path).intersection(CENTER)]):
             if part.length > .2:
                 raw.append((np.array(part.coords), w, False))
-    raw += [(np.array(p), w, False) for p, w in link["network"]["roads"]]
+    raw += [(np.array(p), w, False) for d in (link, north) for p, w in d["network"]["roads"]]
     avenue = set(west["network"]["avenue"])
     raw += [(np.array(p), w, i in avenue) for i, (p, w) in enumerate(west["network"]["roads"])]
 
@@ -206,7 +209,7 @@ def load_roads(ways):
         roads.append(dict(p=p, w=10.02 if curbed else w, kind=kind, base=kind.removesuffix("_link"),
                           link=kind.endswith("_link"), tags=tags))
     print(f"Strade: {len(roads)} tratti, {unmatched} senza via OSM")
-    return roads, (network, link, west)
+    return roads, network, districts
 
 
 def side_tag(tags, left):
@@ -221,8 +224,7 @@ def side_tag(tags, left):
     return value in ("both", "yes", "separate", side)
 
 
-def exclusions(ways, data, ground):
-    network, link, west = data
+def exclusions(ways, networks, ground):
     out = []
     add = lambda ring: out.append(shapely.make_valid(Polygon(ring)))
     for e in ways.values():
@@ -259,8 +261,12 @@ def exclusions(ways, data, ground):
     s, c = np.sin(a), np.cos(a)
     add([(-2600 + s * u + c * v, -2114 - c * u + s * v) for u, v in ((-70, -45), (70, -45), (70, 45), (-70, 45))])
     out.append(Point(-2430.62, -2243.5).buffer(80))
-    bridges = network["bridges"] + link["network"]["bridges"] + west["network"]["bridges"]
-    for b in bridges:
+    # Forecourt and access ramp of the station, grid of src/places/nord/vaglio-lise-comune.ts.
+    a = np.radians(347)
+    s, c = np.sin(a), np.cos(a)
+    for ring in (((-106, -62), (74, -62), (74, 98), (-106, 98)), ((-102, -118), (-79, -118), (-8, -45), (-31, -45))):
+        add([(s * u + c * v, -3250 - c * u + s * v) for u, v in ring])
+    for b in (b for n in networks for b in n["bridges"]):
         if len(b["p"]) < 2:
             continue
         # The ramps of src/bridges.ts go on beyond both ends.
@@ -273,7 +279,7 @@ def exclusions(ways, data, ground):
         p[0] += first / np.linalg.norm(first) * reach[0]
         p[-1] += last / np.linalg.norm(last) * reach[1]
         out.append(LineString(p).buffer(b["w"] / 2 + 1, cap_style="flat"))
-    for r in network["rivers"] + link["network"]["rivers"] + west["network"]["rivers"]:
+    for r in (r for n in networks for r in n["rivers"]):
         p = np.array(r["p"], float)
         if len(p) < 2:
             continue
@@ -353,9 +359,8 @@ def thin(k, b, h):
 def main():
     ground = terrain()
     ways = osm_elements()
-    roads, data = load_roads(ways)
-    _, link, west = data
-    houses = read(DATA / "buildings.json") + link["buildings"] + west["buildings"]
+    roads, network, districts = load_roads(ways)
+    houses = read(DATA / "buildings.json") + [b for d in districts for b in d["buildings"]]
     shapes = [shapely.make_valid(Polygon(b["ring"], b.get("holes"))) for b in houses]
     modern = np.array([bool(b.get("modern")) for b in houses])
     built = Index(shapes)
@@ -379,7 +384,7 @@ def main():
     houses_area = unary_union(shapes).buffer(.6)
     carriage = unary_union([carriage, filled.difference(houses_area)]).simplify(.015)
     road_index = Index(tiles(carriage))
-    excluded = exclusions(ways, data, ground)
+    excluded = exclusions(ways, [network, *(d["network"] for d in districts)], ground)
     blocked = Index(tiles(excluded))
 
     axes = np.array([LineString(r["p"]) for r in main_roads], object)
@@ -388,7 +393,7 @@ def main():
     half = np.array([r["w"] / 2 for r in main_roads])
     service = [LineString(r["p"]).buffer(r["w"] / 2, cap_style="flat") for r in roads if r["kind"] == "service"]
     crossings = [LineString(e["xz"]).buffer(1.5) for e in ways.values() if e.get("tags", {}).get("footway") == "crossing"]
-    for x, z, az in west["network"]["zebra"]:
+    for x, z, az in (stripes for d in districts for stripes in d["network"].get("zebra", [])):
         a = np.radians(az)
         u, v = np.array((np.sin(a), -np.cos(a))), np.array((np.cos(a), np.sin(a)))
         c = np.array((x, z))

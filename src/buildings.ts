@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { cellAtlas, frenchWindow, surface, weather } from './materials.ts'
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
-import { center, west } from './areas.ts'
+import { center, north, west } from './areas.ts'
 import { houseKey, westBuilding, westLooks } from './palazzi.ts'
 
 export type Building = {
@@ -198,8 +198,8 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
   }
 }
 
-export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
-  const zones=new Map<number,Sector>(), looks=area===west?westLooks(data):null
+export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
+  const zones=new Map<number,Sector>(), looks=area===west || area===north?westLooks(data):null
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]

@@ -5,7 +5,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { city, contains } from '../src/areas.ts'
 import { render } from './galleria.mjs'
-import { atlante, griglia, settore } from './settori.mjs'
+import { atlante, griglia, griglie, settore } from './settori.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const directory = resolve(root, 'docs/riferimenti')
@@ -22,7 +22,8 @@ export function catalogo() {
   const zones = readdirSync(directory).filter(name => name.endsWith('.json')).sort()
     .map(name => ({ ...json(resolve(directory, name)), id: name.slice(0, -5) }))
   zones.push(atlante(json(resolve(directory, 'atlante/settori.json'))))
-  const buildings = [...json(resolve(root, 'public/data/buildings.json')), ...json(resolve(root, 'public/data/ovest.json')).buildings]
+  const data = name => json(resolve(root, 'public/data', name + '.json'))
+  const buildings = [...data('buildings'), ...['ovest', 'collegamento', 'nord'].flatMap(name => data(name).buildings)]
   const ids = new Set(buildings.flatMap(b => [b.id, b.id.split(':')[0]]))
   verifica(zones, ids)
   return zones
@@ -145,17 +146,21 @@ export function indice(catalog) {
 export function mappa(zones) {
   const atlas = zones.find(z => z.id === 'atlante')
   const cells = griglia(zones.filter(z => z !== atlas).flatMap(copertura))
-  const rows = Map.groupBy(cells, c => c.key.slice(1))
   const lines = [
     '# Atlante fotografico di Cosenza', '',
     '[Indice per luogo](../indice.md) · [Guida e criteri](../README.md) · [Dati dei riquadri](settori.json)', '',
     'Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di scorcio** dei soggetti localizzati al suo interno. La stessa foto conta una volta per settore. Restano esclusi dettagli, foto storiche, viste dall’alto e soggetti senza posizione verificata.', '',
     '**' + cells.filter(c => c.ground.size).length + ' settori su ' + cells.length + '** hanno almeno una di queste viste. Lo zero segnala dove cercarne. Tutti i settori hanno una ripresa verticale.', '',
-    '| ↓ | A | B | C | D | E | F | G | H |', '|---|---:|---:|---:|---:|---:|---:|---:|---:|',
   ]
-  for (const [row, entries] of rows)
-    lines.push('| ' + row + ' | ' + entries.map(c => '[' + c.ground.size + '](#' + c.key + ')').join(' | ') + ' |')
-  lines.push('', 'I riquadri Esri World Imagery si sovrappongono di pochi metri. Data, fornitore e precisione si riferiscono al centro del riquadro alla verifica del ' + atlas.verifica + '. Il gioco guarda lo stesso centro dalla quota massima. I bordi visibili dipendono da rilievo e schermo.', '')
+  // From north to south.
+  for (const { columns, rows } of griglie.toSorted((a, b) => a.north - b.north)) {
+    lines.push('| ↓ | ' + [...columns.toUpperCase()].join(' | ') + ' |', '|---|' + '---:|'.repeat(columns.length))
+    for (let row = 1; row <= rows; row++)
+      lines.push('| ' + row + ' | ' + [...columns].map(c => cells.find(cell => cell.key === c + row))
+        .map(c => '[' + c.ground.size + '](#' + c.key + ')').join(' | ') + ' |')
+    lines.push('')
+  }
+  lines.push('Le lettere da I a N coprono la zona nord, da Torre Alta a Vaglio Lise. Quelle da A ad H il resto della città.', '', 'I riquadri Esri World Imagery si sovrappongono ai bordi: di pochi metri in città, fino a 90 m nella zona nord. Data, fornitore e precisione si riferiscono al centro del riquadro alla verifica del ' + atlas.verifica + '. Il gioco guarda lo stesso centro dalla quota massima. I bordi visibili dipendono da rilievo e schermo.', '')
   for (const c of cells) {
     const l = atlas.luoghi[c.key], p = atlas.foto.find(p => p.id === 'settore-' + c.key)
     const links = c.places.map(place => '[' + place.nome + '](../indice.md#' + place.id + ')')

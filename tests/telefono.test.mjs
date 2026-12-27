@@ -10,7 +10,7 @@ function size(path) {
 }
 
 test('Le ortofoto per telefono hanno metà del lato di quelle intere',()=>{
-  for (const name of ['city','corso','collegamento','ovest','valley']) {
+  for (const name of ['city','corso','collegamento','ovest','nord','valley']) {
     assert.deepEqual(size('telefono/'+name),size(name).map(side=>Math.ceil(side/2)),name+': rigenera con scripts/ortofoto-telefono.py')
   }
 })

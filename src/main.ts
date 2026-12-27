@@ -1,7 +1,7 @@
 import './style.css'
 import * as THREE from 'three'
 import { connectedWater } from './acque.ts'
-import { center, city, cityTile, corsoTile, oldTownTile, west, westTile } from './areas.ts'
+import { type Area, center, city, corsoTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
 import { riverbanks } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
@@ -15,9 +15,10 @@ import { joinModels } from './join.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
 import { loadTexture, nextTask, upload } from './loading.ts'
-import { chart, corsoVisits, westVisits } from './map.ts'
+import { chart, corsoVisits, northVisits, westVisits } from './map.ts'
 import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
+import { buildNorth } from './north.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
 import { addPaving } from './walk/paving.ts'
@@ -94,7 +95,7 @@ async function start() {
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.type=THREE.PCFSoftShadowMap
   const scene=new THREE.Scene()
-  const camera=new THREE.PerspectiveCamera(59,1,.4,11000)
+  const camera=new THREE.PerspectiveCamera(59,1,.4,13500)
   function resize() {
     renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.35:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight))))
     renderer.setSize(innerWidth,innerHeight,false)
@@ -110,17 +111,17 @@ async function start() {
 
   // Half the side, written by scripts/ortofoto-telefono.py.
   const photos=mobile?'telefono/':''
-  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
-    dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),
+  const [near,far,connection,westHeights,northHeights,buildings,network,link,district,uptown,cityMap,corsoMap,linkMap,northMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
+    dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),dem('nord.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
-    loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),
-    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),
+    loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),loadJSON<LinkDistrict>('nord.json'),
+    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'nord'),
     picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(picture,mobile),
     loadJSON<Sidewalks>('marciapiedi.json'),
   ])
   const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
   // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
-  for (const map of [cityMap,corsoMap,linkMap,valleyMap]) {
+  for (const map of [cityMap,corsoMap,linkMap,northMap,valleyMap]) {
     map.colorSpace=THREE.SRGBColorSpace
     map.anisotropy=4
   }
@@ -128,7 +129,7 @@ async function start() {
   panorama.wrapS=THREE.RepeatWrapping
   branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   await stage(downloadShare,'Preparazione del terreno…')
-  await upload(renderer,[cityMap,corsoMap,linkMap,valleyMap,panorama,branches,...surfaces.all])
+  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,valleyMap,panorama,branches,...surfaces.all])
   let westFadeStart:number|undefined
   let westLoad:Promise<boolean>|undefined
   function loadWest(x:number,z:number):Promise<boolean>|undefined {
@@ -148,10 +149,10 @@ async function start() {
     return undefined
   }
   await step(56)
-  const historic=landscape(near,far,network.rivers,connection)
+  const historic=landscape(near,far,network.rivers,connection,northHeights)
   await step(58)
-  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
-  const treeData=[...network.trees,...link.network.trees,...district.network.trees]
+  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers]
+  const treeData=[...network.trees,...link.network.trees,...district.network.trees,...uptown.network.trees]
   const {ground:survey,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const ground=rampGround(survey)
   const {sky,light}=daylight(scene,mobile,panorama)
@@ -171,17 +172,20 @@ async function start() {
   await step(71)
   const outer=buildWest(scene,district,ground,mobile,footpaths)
   await step(73)
-  const between=buildLink(scene,link,ground,mobile)
+  const upper=buildNorth(scene,uptown,link.buildings,ground,mobile)
+  await step(75)
+  const between=buildLink(scene,{...link,buildings:upper.near},ground,mobile)
   await step(76)
-  terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
-    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile}],valleyMap,surfaces.soil,true,(x,z)=>bank(x,z) || besideWall(x,z),mobile,[westSheet])
+  const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
+  await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
+    cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
   }))
-  const structures=[...solids,...landmarks,...extra.obstacles,...outer.structures,...between.structures]
-  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges]
+  const structures=[...solids,...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures]
+  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges]
   const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
   const flight=new Flight(floor,[...structures,...barriers],city)
   await step(82)
@@ -189,15 +193,16 @@ async function start() {
   await step(84)
   const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile,footpaths),
     ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile,footpaths),
-    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile,footpaths),...addRiverside(scene,ground)]
+    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile,footpaths),
+    ...streetDetails(scene,uptown.network,ground,flight.obstacle,north,mobile,footpaths),...addRiverside(scene,ground)]
   await step(86)
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
-    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees,sidewalk:footpaths})
+    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges,...uptown.network.bridges],furniture,trees,sidewalk:footpaths})
   await step(88)
   joinModels(scene)
   await step(89)
-  const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
-    [...buildings,...link.buildings,...district.buildings],link.context)
+  const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads],rivers,trees:treeData},
+    [...buildings,...link.buildings,...district.buildings,...uptown.buildings],[...link.context,...uptown.context])
   await stage(90,'Preparazione della vista…')
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
@@ -208,7 +213,7 @@ async function start() {
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
   const place=query.get('luogo')
-  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):westVisits.find(v=>v.id===place)
+  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits].find(v=>v.id===place)
   const route=query.has('corso')?'corso':'centro'
   const onFoot=query.has('piedi')
   if (onFoot && (query.has('tour') || (!view && !destination && route==='centro'))) {

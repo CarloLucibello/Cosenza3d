@@ -23,8 +23,9 @@ const dem=name=>{
 const district=ovest ? JSON.parse(raw('ovest.json')) : null
 const network=district?.network ?? JSON.parse(raw('network.json')), buildings=district?.buildings ?? JSON.parse(raw('buildings.json'))
 const centre=JSON.parse(raw('network.json'))
-const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'))
-const base=ovest ? rampGround(connectedWater([...centre.rivers,...district.network.rivers,...JSON.parse(raw('collegamento.json')).network.rivers],
+const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'))
+const base=ovest ? rampGround(connectedWater([...centre.rivers,...district.network.rivers,...JSON.parse(raw('collegamento.json')).network.rivers,
+  ...JSON.parse(raw('nord.json')).network.rivers],
   westGround(dem('ovest.bin'),historic.ground)).ground) : historic.ground
 const roads=ovest ? westRoads(network,base) : null
 // The terrain that is drawn: the western ramp lowers it under the underpass.

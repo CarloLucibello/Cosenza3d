@@ -1,4 +1,4 @@
-import type { Object3D, Scene } from 'three'
+import type { Object3D } from 'three'
 import type { Building } from './buildings.ts'
 import type { Ground, Obstacle } from './geo.ts'
 
@@ -9,7 +9,7 @@ export interface Place {
   build: (ground: Ground, buildings: Building[], mobile: boolean) => { object: Object3D, obstacles: Obstacle[] }
 }
 
-export function addPlaces(scene: Scene, buildings: Building[], ground: Ground,
+export function addPlaces(scene: Object3D, buildings: Building[], ground: Ground,
   modules=import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' }), mobile=false) {
   const base = (id: string) => id.split(':')[0]
   const ids = new Set(buildings.flatMap(b => [b.id, base(b.id)]))

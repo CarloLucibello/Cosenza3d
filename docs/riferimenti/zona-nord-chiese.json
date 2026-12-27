@@ -1,0 +1,146 @@
+{
+  "zona": "Chiese della zona nord",
+  "scheda": "zona-nord-chiese",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "lourdes": {
+      "nome": "Chiesa della Madonna di Lourdes, Roges",
+      "tipo": "isolato",
+      "sagome": [
+        "69b9fdcb54f24d55-0"
+      ],
+      "gioco": [
+        -1173,
+        207,
+        -3932,
+        51.6,
+        -1
+      ],
+      "sopralluogo": "Riprendere i lati nord ed est, la vetrata a V dall’esterno e il locale a nord.",
+      "punto": [
+        -1140,
+        -3959
+      ]
+    },
+    "madre-della-chiesa": {
+      "nome": "Chiesa di Santa Maria Madre della Chiesa, Torre Alta",
+      "tipo": "isolato",
+      "sagome": [
+        "98b3d06b763543df-0"
+      ],
+      "gioco": [
+        -991.5,
+        213,
+        -3445.4,
+        273.2,
+        -0.5
+      ],
+      "sopralluogo": "Riprendere di giorno il portico, la vela con la croce, i fianchi e il corpo dei locali a ovest.",
+      "punto": [
+        -1046,
+        -3449
+      ]
+    },
+    "san-francesco-nuovo": {
+      "nome": "Chiesa di San Francesco Nuovo, via Popilia",
+      "tipo": "isolato",
+      "sagome": [
+        "e8294e37d69b4a0a-0"
+      ],
+      "gioco": [
+        -231.8,
+        198,
+        -3325.3,
+        347.5,
+        0.8
+      ],
+      "sopralluogo": "Riprendere i fianchi, il retro, il corpo basso a est e la facciata senza il cancello davanti.",
+      "punto": [
+        -239,
+        -3361
+      ]
+    }
+  },
+  "foto": [
+    {
+      "id": "lourdes-ingresso",
+      "viste": {
+        "lourdes": "frontale"
+      },
+      "direzione": "Dalla piazza a sud-ovest, sull’angolo dell’ingresso.",
+      "data": "2017-12",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Diocesi di San Marco Argentano-Scalea",
+      "url": "https://www.diocesisanmarcoscalea.it/chiesa-madonna-di-lourdes-a-rende-2/",
+      "immagine": "https://www.diocesisanmarcoscalea.it/wp-content/uploads/sites/3/2017/12/Chiesa-Madonna-di-Lourdes-a-Rende-1.jpg",
+      "licenza": null,
+      "nota": "Pilastro con croce, copertura a punta, vetrata, pensilina, pinna di cemento e gradinata.",
+      "sha256": "00e14b4e32a47ca7a7fc1bdacd1914f2693752ac9125a1a9719bef6ddd348ae6"
+    },
+    {
+      "id": "lourdes-interno",
+      "viste": {
+        "lourdes": "dettaglio"
+      },
+      "direzione": "Interno, verso l’altare.",
+      "data": "2023-02",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Federazione calabrese delle BCC",
+      "url": "https://www.fedcc.it/domenica-di-sale-e-luce-per-i-soci-della-bcc-mediocrati-invitati-a-partecipare-al-giubileo-parrocchiale-della-chiesa-della-b-v-di-lourdes-a-rende/",
+      "immagine": "https://www.fedcc.it/wp-content/uploads/2023/02/WhatsApp-Image-2023-02-06-at-15.09.59.jpeg",
+      "licenza": null,
+      "nota": "Vetrata a V dietro l’altare, da cui è stimata quella sull’angolo opposto all’ingresso.",
+      "sha256": "4abaa607d4ddcd46ed57849c1d719bd62b280c889cf2d1f422b6d816a27c101c"
+    },
+    {
+      "id": "madre-portico",
+      "viste": {
+        "madre-della-chiesa": "frontale"
+      },
+      "direzione": "Da est, verso il portico e la vela.",
+      "data": "2025-02-23",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "CosenzaPost",
+      "url": "https://www.cosenzapost.it/cosenza-lultimo-saluto-a-francesco-occhiuto-tra-autorita-e-gente-comune/",
+      "immagine": "https://www.cosenzapost.it/wp-content/uploads/2025/02/23401dce-e7e5-4972-981e-418daa0463f3.jpeg",
+      "licenza": null,
+      "nota": "Portico ad arco in lamiera e legno, porte, vela curva con finestra e croce traforata.",
+      "sha256": "c6bd01ebe199f633b21b67f0578500ebbfa8007205cb0d18ae6735a58c24bc82"
+    },
+    {
+      "id": "madre-interno",
+      "viste": {
+        "madre-della-chiesa": "dettaglio"
+      },
+      "direzione": "Interno, verso la parete dell’altare.",
+      "data": "2025-02-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2025/02/22/morte-di-francesco-occhiuto-i-funerali-domenica-pomeriggio-a-cosenza-proclamato-il-lutto-cittadino/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2025/02/parrocchia-santa-maria-madre-della-chiesa-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Travi curve in legno e finestre piccole in alto.",
+      "sha256": "22101729a71a7438a48a132b5601b6f65244866915260ceb4a39a359bafb67bf"
+    },
+    {
+      "id": "francesco-vialetto",
+      "viste": {
+        "san-francesco-nuovo": "frontale"
+      },
+      "direzione": "Dal cancello a sud, lungo il vialetto.",
+      "data": "2021-08-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2021/08/22/cosenza-i-religiosi-minimi-lasciano-via-popilia-2638cf21-429b-44e0-b38c-3312bcef9583/",
+      "immagine": "https://assets.gazzettadelsud.it/2021/08/Schermata-2021-08-21-alle-22.02.36-970x485.jpg",
+      "licenza": null,
+      "nota": "Facciata chiara, arco giallo con le porte in ferro, pergola, croce, ringhiere e cancello rossi.",
+      "sha256": "2ebd02d644734768467fbb4381ca894178fe11cd560da50341861dc01d8de04f"
+    }
+  ]
+}

@@ -504,6 +504,222 @@
       "risoluzione": 0.34,
       "accuratezza": 8.47,
       "sha256": "437a12b1295118ca1a4e6d66025bd678717d465f04d76ac10c2d7af71457b821"
+    },
+    "i1": {
+      "nome": "Sant’Agostino",
+      "nota": "Ville con giardini e piscine, l’A2 scavalcata dal ponte di via Genova e i piazzali del Metropolis a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "2c9b2096876b5eb163edddb428f632ee29aae517342cee3b7ca9cfc4a48c9274"
+    },
+    "j1": {
+      "nome": "Metropolis e via Kennedy",
+      "nota": "Centro commerciale con torri tonde, piazza lastricata con aiuola verde sagomata e palazzi lungo via Kennedy.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "6e2d8a336c56e73049ca87c3f3147e335f6239a6d1c40e1d925215c75b0c74bb"
+    },
+    "k1": {
+      "nome": "Campi di via Tevere",
+      "nota": "Campi da gioco affiancati, palazzi bianchi tra gli alberi e laghetto con camminamento a serpentina a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "7763f96a002b139f013e54901fecda282dbb60feaef87117a07e46aaa9a70e89"
+    },
+    "l1": {
+      "nome": "Via Caduti di Razzà",
+      "nota": "Lunghi isolati a corte dai tetti rossi, stretti fra il torrente Campagnano e il raccordo della SS 107.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "abf1d36d155ffdfe267c7cf85677c1c6cc628a398d5282c3d1b27cc4e71aab48"
+    },
+    "m1": {
+      "nome": "Binari a nord di Vaglio Lise",
+      "nota": "Ferrovia in diagonale che si apre in un fascio di binari, bosco fitto lungo il Crati e capannone chiaro a sud-ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "969be83f504d63f0c11ae994642c4235e7c9725492f690dac1cf89c40f4e38de"
+    },
+    "n1": {
+      "nome": "Depositi sulla riva destra",
+      "nota": "Capannoni e piazzali di materiali a ovest, rotatoria sulla provinciale e villette sui tornanti della collina.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "9c35275e15b8eeb6459be6c36d620bb5d36cf3b200a7be070819519499f2f6da"
+    },
+    "i2": {
+      "nome": "Via Botticelli e via Bari",
+      "nota": "Ville con giardini e palazzine lungo via Botticelli, incrocio obliquo con via Bari e A2 sul lato est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "25bfe5423abb15fc1aa5cb87bbf0a2fda798d0b861a07d990c870559408aa5cc"
+    },
+    "j2": {
+      "nome": "Viadotto di via Torino",
+      "nota": "Viadotto obliquo verso il Campagnano, grande tetto verde con padiglione bianco e campi in terra rossa a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "8aba42728d8d5d98b9bf57acd68147becc94f3bb5bd851000c2cdfce76d7aaf5"
+    },
+    "k2": {
+      "nome": "Parco Nicholas Green",
+      "nota": "Ponte sul Campagnano con rotatoria, parco alberato a est, laghetto a ovest e palazzi paralleli a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "5da177860709bc1b7bd60eb8280749c88b6d65ddaa429a4cde6d00874cba9a9b"
+    },
+    "l2": {
+      "nome": "Palazzetto dello sport",
+      "nota": "Copertura tonda del palazzetto, campi da calcio e tennis, pista ovale e rotatoria nell’angolo nord-ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "80f05bf06ade0dea0edca25def6773393e4a960ef9a4423bd2f61b2e3549a1b6"
+    },
+    "m2": {
+      "nome": "Motorizzazione e scalo ferroviario",
+      "nota": "Piazzale delle prove di guida con i segni a terra, ampio fascio di binari e bosco del Crati a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "e5326708d7138f85c25ae0a0c0c42bc42c21eee215a88174a9da6da45b4d4f09"
+    },
+    "n2": {
+      "nome": "Uliveti sopra il Crati",
+      "nota": "Strada lungo il fiume, pendio coperto di uliveti e gruppo di case accanto alla strada in salita a nord.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "8a9803ddf1e8585b8c5c58f71f8a368f36aa4eef8b3d72decd524b934a23c714"
+    },
+    "i3": {
+      "nome": "Corso Firenze",
+      "nota": "Grande uliveto a filari regolari a sud-ovest, ville fitte a nord e palazzine in cantiere vicino all’A2.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "5ab8e6d0fc084538d1f976b67bc4e9b5e1ef068b3be4cc47a5f4a0608b99912c"
+    },
+    "j3": {
+      "nome": "Piscina comunale",
+      "nota": "Vasca scoperta dall’acqua verde, copertura bianca poligonale, anelli del raccordo e A2 sul margine ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "207623966efed7460eae9ff9970888340679392d0cdfad643ebd4e482bd11598"
+    },
+    "k3": {
+      "nome": "Torre Alta",
+      "nota": "Viale Cosmai fra i condomini, chiesa dalla copertura curva, campo sportivo rosso e tetti della caserma a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "e3edd42973dad1e2bc328636406a3c6afddbbdf59742c6bbaebf1f57ccb4f85e"
+    },
+    "l3": {
+      "nome": "Casa circondariale Cosmai",
+      "nota": "Muro di cinta poligonale, edificio a mandorla con giardino interno, campo da calcio e viale Mancini a ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "87a4e82ea7855c6ed824b08472d22c6fbb76f747f7c29069f12657ff37fe5ae7"
+    },
+    "m3": {
+      "nome": "Stazione di Vaglio Lise",
+      "nota": "Rampa circolare davanti alla stazione, palazzi bianchi ricurvi a ovest e corpi allungati della Provincia a nord.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "d89085807a4fc3ee591e43518510bb76f4cb2ebdeef5f2b761d10a508c2385d0"
+    },
+    "n3": {
+      "nome": "Crati dietro la stazione",
+      "nota": "Pensiline dei binari a ovest, fascia di bosco lungo il fiume e strada ai piedi di un pendio con terreno nudo.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "21ada01134902ec1924ed124e33460d8a2fd4a8e1b5742cddd23cba895284411"
+    },
+    "i4": {
+      "nome": "Prati di viale Magna Grecia",
+      "nota": "Prati recintati e uliveto, alberi lungo il Campagnano e tre piazzole circolari rosate accanto al viale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "9e3b43dd9b0d5c842c1fef640cada26472d933fb2eb28cadea08a0ea8f690166"
+    },
+    "j4": {
+      "nome": "RAI e viale Marconi",
+      "nota": "Sede recintata della RAI, vigneto a sud, curva dell’A2 a ovest e condomini oltre il viale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "471397dc1b20aaae5a10fa792b422a0343d86436e9b58c87e047d38614745eb5"
+    },
+    "k4": {
+      "nome": "Caserma dei Bersaglieri",
+      "nota": "Sei padiglioni a U dai tetti rossi attorno al piazzale, fra via Panebianco e viale Cosmai.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "71806b78258925e5106a03c26befc4803682d73fc2415ae943a0a338189e4034"
+    },
+    "l4": {
+      "nome": "Piazza Corigliano",
+      "nota": "Grande isolato a U dai tetti rossi, spartitraffico alberato di viale Mancini e plesso scolastico chiaro a sud-ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "6203a0348c7c6b2c09a2171ea098dd11ba50c7553097fb561253dd8e8dcd5bdc"
+    },
+    "m4": {
+      "nome": "Case ad arco di via Popilia",
+      "nota": "Lunghi palazzi bianchi ricurvi, schiere di case basse, deposito degli autobus e coperture con pannelli solari a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "f31cdaa2f8876974c7c60c9aa7c8c4175f06d0c61ec0fabeef3f1cafa886217b"
+    },
+    "n4": {
+      "nome": "River Village",
+      "nota": "Coperture e parcheggi commerciali sulla riva destra, bosco del Crati e grande sterro chiaro nello scalo ferroviario.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "83cb1cabd44d7a3012f298d6c9be4f15157eefbbb47a6000944382e6a8fbfb9e"
     }
   }
 }

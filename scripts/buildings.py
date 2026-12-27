@@ -239,6 +239,8 @@ def assemble(jobs, bounds, kept, terrain=None):
     """Items of the data files from (id, polygon, estimated height, source, override)."""
     selected, shapes, wrong, parts = [], [], [], {}
     for (ident, poly, h, source, edit), found in zip(jobs, measure([job[1] for job in jobs], bounds)):
+        if edit.get("add") and edit.get("new"):
+            found = []  # what the LiDAR shows here was replaced
         if found:
             source = "LiDAR"
         elif found is not None and not edit.get("new") and ident not in kept:

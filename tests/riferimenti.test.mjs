@@ -25,6 +25,10 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
   assert.equal(settore([500, -2760]), 'h1')
   assert.equal(settore([-3120, 500]), 'a7')
   assert.equal(settore([501, 500]), null)
+  // The north has a grid of its own: the first 56 sectors never move.
+  assert.equal(settore([-2000, -4300]), 'i1')
+  assert.equal(settore([500, -2761]), 'n4')
+  assert.equal(settore([-2001, -3000]), null)
   const shots = [
     { id: 'fronte', kind: 'frontale' }, { id: 'lato', kind: 'scorcio' },
     { id: 'tetto', kind: 'alto' }, { id: 'porta', kind: 'dettaglio' },
@@ -34,11 +38,11 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
     { punto: [-3110, -2700], shots }, { punto: [-3000, -2690], shots },
     { punto: [500, 500], shots: shots.slice(1) }, { shots },
   ])
-  assert.equal(cells.length, 56)
+  assert.equal(cells.length, 80)
   for (const c of cells) assert.equal(settore([c.x, c.z]), c.key)
   assert.equal(cells[0].places.length, 2)
   assert.deepEqual([...cells[0].ground], ['fronte', 'lato'])
-  assert.deepEqual([...cells.at(-1).ground], ['lato'])
+  assert.deepEqual([...cells[55].ground], ['lato'])
   assert.equal(cells.flatMap(c => c.places).length, 3)
 })
 
@@ -94,7 +98,7 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
   for (const luoghi of [{ casa: place, ala: part }, { ala: part, casa: place }])
     assert.throws(() => verifica([{ ...zone, luoghi }], new Set([shape, shape + ':1'])), /già conteggiata/)
   assert.throws(() => check({ luoghi: { casa: { ...place, gioco: [501, 240, 0, 0, 0] } } }), /gioco/)
-  assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -2800] } } }), /punto/)
+  assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -4400] } } }), /punto/)
 })
 
 test('lo scaricamento verifica il contenuto e preserva le copie locali', async t => {

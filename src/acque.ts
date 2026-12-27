@@ -40,6 +40,15 @@ function stream({p,w}:River,ground:Ground) {
   return points.map((p,i)=>({...p,y:(points[Math.max(0,i-3)].y+2*p.y+points[Math.min(i+3,points.length-1)].y)/4}))
 }
 
+function runsAlong(river:River,other:River) {
+  const [x,z]=river.p[river.p.length>>1]
+  return other.p.some(([bx,bz],i)=>{
+    if (!i) return false
+    const [ax,az]=other.p[i-1], dx=bx-ax, dz=bz-az, t=clamp(((x-ax)*dx+(z-az)*dz)/Math.max(.001,dx*dx+dz*dz))
+    return Math.hypot(x-ax-t*dx,z-az-t*dz)<20
+  })
+}
+
 // Ends of a measured river that lie beyond the survey of its levels.
 function unmeasured({name,p,w,y}:River):River[] {
   if (!y) return []
@@ -65,12 +74,12 @@ function section(path:Channel, k:number, x:number, z:number):Section {
 }
 
 export function connectedWater(rivers:River[], base:Ground) {
-  // A measured river replaces the pieces of the same name that continue it in the other districts.
-  const measured=new Set(rivers.filter(r=>r.y).map(r=>r.name))
-  const water:Channel[]=joinRivers(rivers.filter(r=>r.w>=5 && (r.y || !measured.has(r.name)))).flatMap(river=>{
-    const [surveyed]=channels([river],null)
-    return surveyed?[surveyed,...unmeasured(river).map(tail=>Object.assign(stream(tail,base),{weirs:[]}))]:[Object.assign(stream(river,base),{weirs:[]})]
-  }).filter(path=>path.length>=2)
+  // A measured river replaces its own copies in the other districts. The pieces beyond its ends continue it.
+  const measured=rivers.filter(r=>r.y)
+  const others=rivers.filter(r=>r.w>=5 && !r.y && !measured.some(m=>m.name===r.name && runsAlong(r,m)))
+  const water:Channel[]=[...channels(measured,null),
+    ...joinRivers([...measured.flatMap(unmeasured),...others]).map(river=>Object.assign(stream(river,base),{weirs:[]}))]
+    .filter(path=>path.length>=2)
   const grid=lattice(cityTile,5), {x:left,z:north,cols,rows,step}=grid
   const count=cols*rows, distances=new Float32Array(count).fill(Infinity), level=new Float32Array(count)
   const closest:([Channel,number]|undefined)[]=new Array(count)

@@ -16,7 +16,7 @@ export function sectors(spots:Spot[]) {
   return [...groups.values()]
 }
 
-export function instances(scene:THREE.Scene,name:string,geometry:THREE.BufferGeometry,material:THREE.Material,spots:Spot[]) {
+export function instances(scene:THREE.Object3D,name:string,geometry:THREE.BufferGeometry,material:THREE.Material,spots:Spot[]) {
   const mesh=new THREE.InstancedMesh(geometry,material,spots.length)
   mesh.name=name
   const color=new THREE.Color()
