@@ -1,25 +1,72 @@
 import * as THREE from 'three'
 import type { P2 } from '../kit.ts'
 
-export function sign(group:THREE.Group,p:P2,out:P2,y:number,width:number,height:number,text:string,color:string) {
-  if (typeof document==='undefined') return
+// All the lettering of the district is painted on one board: signs that share its material are joined in one draw call.
+type Rect=[x:number,y:number,w:number,h:number]
+type Board={ g:CanvasRenderingContext2D, map:THREE.CanvasTexture, material:THREE.MeshLambertMaterial, free:Rect[] }
+type Slot={ board:Board, x:number, y:number }
+const side=1024, margin=4, slots=new Map<string,Slot>(), boards:Board[]=[]
+
+function blank():Board {
   const canvas=document.createElement('canvas')
-  canvas.width=512
-  canvas.height=Math.round(512*height/width)
-  const g=canvas.getContext('2d')!
-  g.fillStyle='#f6f3eb'
-  g.fillRect(0,0,canvas.width,canvas.height)
-  g.fillStyle=color
-  g.font='bold '+Math.floor(canvas.height*.72)+'px sans-serif'
-  g.textAlign='center'
-  g.textBaseline='middle'
-  g.fillText(text,256,canvas.height/2,482)
+  canvas.width=canvas.height=side
   const map=new THREE.CanvasTexture(canvas)
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=4
-  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshLambertMaterial({map}))
+  return {g:canvas.getContext('2d')!,map,material:new THREE.MeshLambertMaterial({map,alphaTest:.4}),free:[[0,0,side,side]]}
+}
+
+// The tightest free rectangle takes the picture and is cut into what remains beside and below it.
+function reserve(w:number,h:number):Slot {
+  const W=w+2*margin, H=h+2*margin
+  for (const board of boards) {
+    const fits=board.free.filter(r=>r[2]>=W && r[3]>=H).sort((a,b)=>Math.min(a[2]-W,a[3]-H)-Math.min(b[2]-W,b[3]-H))[0]
+    if (!fits) continue
+    const [x,y,fw,fh]=fits, rest:Rect[]=fw-W>fh-H ? [[x+W,y,fw-W,fh],[x,y+H,W,fh-H]] : [[x+W,y,fw-W,H],[x,y+H,fw,fh-H]]
+    board.free=[...board.free.filter(r=>r!==fits),...rest]
+    return {board,x:x+margin,y:y+margin}
+  }
+  boards.push(blank())
+  return reserve(w,h)
+}
+
+/** Plane facing `out`, painted by `draw` in a space `pixels` wide. Equal keys share the picture. Without `back` it is cut out. */
+export function poster(group:THREE.Group,p:P2,out:P2,y:number,width:number,height:number,key:string,back:string|null,
+  draw:(g:CanvasRenderingContext2D,w:number,h:number)=>void,pixels=width>4?512:192) {
+  if (typeof document==='undefined') return
+  const h=Math.round(pixels*height/width), name=[key,pixels,h].join('|')
+  let slot=slots.get(name)
+  if (!slot) {
+    slots.set(name,slot=reserve(pixels,h))
+    const {g,map}=slot.board
+    g.save()
+    g.translate(slot.x,slot.y)
+    g.beginPath()
+    g.rect(-margin,-margin,pixels+2*margin,h+2*margin)
+    g.clip()
+    if (back) {
+      g.fillStyle=back
+      g.fillRect(-margin,-margin,pixels+2*margin,h+2*margin)
+    }
+    draw(g,pixels,h)
+    g.restore()
+    map.needsUpdate=true
+  }
+  const plane=new THREE.PlaneGeometry(width,height), uv=plane.getAttribute('uv')
+  for (let i=0;i<uv.count;i++) uv.setXY(i,(slot.x+uv.getX(i)*pixels)/side,1-(slot.y+(1-uv.getY(i))*h)/side)
+  const mesh=new THREE.Mesh(plane,slot.board.material)
   mesh.rotation.y=Math.atan2(...out)
   mesh.position.set(p[0],y,p[1])
   mesh.receiveShadow=true
   group.add(mesh)
+}
+
+export function sign(group:THREE.Group,p:P2,out:P2,y:number,width:number,height:number,text:string,color:string) {
+  poster(group,p,out,y,width,height,text+color,'#f6f3eb',(g,w,h)=>{
+    g.fillStyle=color
+    g.font='bold '+Math.floor(h*.72)+'px sans-serif'
+    g.textAlign='center'
+    g.textBaseline='middle'
+    g.fillText(text,w/2,h/2,w*.94)
+  })
 }
