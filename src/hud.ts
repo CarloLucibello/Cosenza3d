@@ -1,15 +1,17 @@
 import * as THREE from 'three'
-import { rad } from './geo.ts'
+import { cityPosition, rad } from './geo.ts'
 import { city, corso, east, north, oldTown, west, type Area } from './areas.ts'
 import { type Flight, type Pose, type Route, duration, tourPose } from './flight.ts'
 import { controls } from './input.ts'
 import { type chart, corsoVisits, eastVisits, locationName, modern, northVisits, stops, visits, westVisits } from './map.ts'
 import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
+import { devicePosition } from './site/gps.ts'
 import { poseView, reportHref } from './site/links.ts'
 import { clockTime, daytime } from './sun.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
+const noLanding='Nessun punto libero qui vicino'
 const elapsedTime=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function text(id:string,value:string) {
   const at=el(id)
@@ -37,7 +39,8 @@ const table = [
   ['Gira e inclina la vista','← → ↑ ↓'],['Accelera o corri','Maiusc'],['Ritorna al punto di partenza','R'],
   ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Segui o interrompi il percorso','G'],['Pausa','P']
 ]
-const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa o avvia <b>Passeggiata</b> per percorrere Corso Telesio fino al Rendano. Muoviti per riprendere i comandi. Con <b>Vola</b> riparti dal punto in cui sei.</p>'
+const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa o avvia <b>Passeggiata</b> per percorrere Corso Telesio fino al Rendano. Muoviti per riprendere i comandi. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
+  '<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>'
 const touchHelp = '<p>Muoviti con la leva sinistra. Con la destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi. Puoi anche trascinare un dito sul paesaggio.</p>'+
   walkHelp+'<p>Tocca la mappa per cambiare partenza o la casa per tornare alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p>'+walkHelp+
@@ -57,7 +60,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   const reticle=el('reticle')
   const view=el<HTMLCanvasElement>('map')
   let labels=true, guided=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
-  let noLandingUntil=0
+  let notice='', noticeUntil=0
   let samples:number[]|null=null
   // The size of the drawing buffer at each sample: the resolution may change during a test.
   let sizes:string[]=[]
@@ -73,19 +76,28 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     return {button, distance:button.querySelector('em')!, target,lift:stop.lift,width:[152,110,239,135,162,251,153,215,120,205,155,185,182,172,150,145,175,145,130][i],river:i===0}
   })
 
-  function jump(t:number|Pose=0,route:Route='centro') {
+  function notify(message:string,ms:number) {
+    notice=message
+    noticeUntil=performance.now()+ms
+  }
+  function arrive() {
     input.clear()
     samples=null
-    noLandingUntil=0
-    go(t,route)
+    noticeUntil=0
     if (dialog.open) dialog.close()
     lastMap=lastUpdate=-Infinity
   }
+  function jump(t:number|Pose=0,route:Route='centro') {
+    go(t,route)
+    arrive()
+  }
   function land(view:Omit<Pose,'y'>) {
-    input.clear()
-    samples=null
-    noLandingUntil=flight.land(view)?0:performance.now()+2400
-    lastMap=lastUpdate=-Infinity
+    if (!flight.land(view)) {
+      if (!dialog.open) notify(noLanding,2400)
+      return false
+    }
+    arrive()
+    return true
   }
   function walkFrom(at=0,follow=false) {
     jump()
@@ -149,7 +161,6 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   const full=el<HTMLButtonElement>('full')
   const touch=matchMedia('(pointer:coarse)')
   full.hidden=!document.fullscreenEnabled || (touch.matches && matchMedia('(display-mode: fullscreen)').matches)
-  let fullscreenNoticeUntil=0
   function firstTouch(e:TouchEvent) {
     if (ui.hidden || rotate.open || dialog.open || e.touches.length || full.contains(e.target as Node)) return
     void fullscreen('auto')
@@ -162,7 +173,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'})
       else if (mode==='toggle') await document.exitFullscreen()
     } catch {
-      if (mode==='toggle') fullscreenNoticeUntil=performance.now()+3000
+      if (mode==='toggle') notify('Schermo intero non disponibile.',3000)
     }
   }
   document.addEventListener('fullscreenchange',()=>{
@@ -171,7 +182,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     full.innerHTML=svg(active?'small':'full')
     full.setAttribute('aria-label',label)
     full.title=label+' (F)'
-    fullscreenNoticeUntil=0
+    noticeUntil=0
   })
   function open(page:Page) {
     input.clear()
@@ -215,7 +226,8 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
         '<p>'+sorted.length+' fotogrammi in '+duration+' secondi di volo. Il 95% ha richiesto al massimo '+number(percentile(.95))+' ms.</p>'
       action('speed','Ripeti la prova',measure,duration+' s')
     } else if (page==='map') {
-      body.innerHTML='<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button><button>Torre Alta e Vaglio Lise</button><button>Casali e cimitero</button></div>'+
+      body.innerHTML='<div id="locate-status" role="status"></div>'+
+        '<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button><button>Torre Alta e Vaglio Lise</button><button>Casali e cimitero</button></div>'+
         '<canvas id="atlas" aria-label="Mappa di Cosenza"></canvas><div id="destinations">'+
         '<div id="travel"><button>'+svg('drone')+'In volo</button><button>'+svg('walk')+'A piedi</button></div>'+
         '<div id="locations" aria-live="polite"></div></div>'
@@ -225,7 +237,30 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       actions=list
       const districts=[city,oldTown,corso,west,north,east]
       let pedestrian=!!flight.walker, selected=city
+      const locate=el<HTMLButtonElement>('locate'), status=el('locate-status')
+      let request=0
+      locate.onclick=async()=>{
+        const id=++request
+        locate.disabled=true
+        status.textContent='Ricerca della posizione…'
+        const {coords,error}=await devicePosition()
+        if (id!==request || !dialog.open || !status.isConnected) return
+        locate.disabled=false
+        if (!coords) { status.textContent=error; return }
+        const point=cityPosition(coords.latitude,coords.longitude)
+        if (!point) { status.textContent='La posizione è fuori dall’area esplorabile di Cosenza.'; return }
+        if (!land({...point,heading:flight.pose.heading,pitch:0})) {
+          status.textContent=noLanding
+          return
+        }
+        const offset=Math.round(Math.hypot(flight.pose.x-point.x,flight.pose.z-point.z))
+        const message=offset?'Punto libero a '+offset+' m':locationName(flight.pose,true)
+        notify(message+' · Precisione ±'+Math.ceil(coords.accuracy)+' m',3500)
+      }
       function display(area:Area) {
+        request++
+        locate.disabled=false
+        status.textContent=''
         selected=area
         travel.forEach((b,i)=>b.setAttribute('aria-pressed',String(pedestrian===(i===1))))
         const all=area===city, historic=all || area===oldTown, modernDistrict=all || area===corso
@@ -362,8 +397,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     lastUpdate=now
     text('height',String(Math.round(flight.walker?.distance??(p.y-flight.floor(p.x,p.z)))))
     text('speed',String(Math.round(flight.speed*3.6)))
-    const warning=now<noLandingUntil?'Nessun punto libero qui vicino':flight.warning
-    text('notice',warning || (now<fullscreenNoticeUntil?'Schermo intero non disponibile.':''))
+    text('notice',now<noticeUntil?notice:flight.warning)
     compass(p.heading)
     if (flight.walker?.guided!=null) {
       const s=flight.walker.guided

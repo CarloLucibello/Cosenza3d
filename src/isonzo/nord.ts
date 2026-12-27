@@ -1,4 +1,4 @@
-import type { Block } from '../corso/types.ts'
+import type { Block, Side } from '../corso/types.ts'
 
 /** Lato nord di via Isonzo, da via Monte Santo a via Sabotino. Campate in metri dalle foto del maggio e agosto 2026, gronde dal LiDAR; vedi docs/places/via-isonzo.md. */
 const replace = [
@@ -9,6 +9,8 @@ const replace = [
   'b690a6e37c404735-0',
   '7d9e8ba0d74340e3-0',
 ]
+
+const bugnato: Side['storeys'] = [{ wall: '#d8a882', rustic: true }]
 
 const palazzi: Block['palazzi'] = [
   // stimato: nessuna foto; due volumi con tetti a falde nel LiDAR
@@ -41,7 +43,7 @@ const palazzi: Block['palazzi'] = [
     name: 'Condominio con logge crema',
     ring: [[-463, -670.8], [-476.1, -666.2], [-483.1, -685.2], [-470.1, -689.9]],
     ground: 4.4, floor: 3.2, floors: 7,
-    look: { wall: '#cf9b89', trim: '#ddd4c8', base: '#a5604b', shutters: null, blind: '#7b5347', rail: 'bars', railColor: '#7a4038', loggiaColor: '#d79a86' },
+    look: { wall: '#cf9b89', trim: '#ddd4c8', gate: '#6a5f55', base: '#a5604b', shutters: null, blind: '#7b5347', rail: 'bars', railColor: '#7a4038', loggiaColor: '#d79a86' },
     sides: {
       0: { shops: 'GGPG', rows: ['CSC', 'CCC'], bayWidths: [3.2, 7.2, 3.2], shopWidths: [3.2, 4.6, 2.6, 3.2] },
       1: { shops: 'WWWWW', rows: ['CCWWW'], wall: '#b9b2a9', base: '#a39a8f' },
@@ -92,16 +94,15 @@ const palazzi: Block['palazzi'] = [
     name: 'Palazzo bugnato di fronte all’ex INPS',
     ring: [[-500.1, -658.7], [-530.2, -647.7], [-538.5, -673.3], [-509.1, -683.9]],
     holes: [[[-523.6, -671.4], [-518.7, -673.3], [-515, -662.8], [-519.8, -661]]],
-    ground: 3, floor: 3.95, floors: 3, steep: true,
+    street: 234.4, ground: 3.6, floor: 3.95, floors: 3,
     look: {
       wall: '#d9cfae', trim: '#d9a980', base: '#a79f8a', shutters: '#2f5b5c', rail: 'iron', railColor: '#2f3436', bands: true, hood: true,
-      lower: { floors: 1, wall: '#d8a882', rustic: true },
     },
     sides: {
-      0: { shops: 'WWWWWW', rows: ['WWWWWW', 'BWBBWB'], bayWidths: [6.4, 4.3, 5.3, 5.3, 4.3, 6.4] },
-      1: { shops: 'WWPWW', rows: ['WWWWW', 'WWBWW'] },
+      0: { shops: 'WWWWWW', rows: ['WWWWWW', 'BWBBWB'], bayWidths: [6.4, 4.3, 5.3, 5.3, 4.3, 6.4], storeys: bugnato },
+      1: { shops: 'WWPWW', rows: ['WWWWW', 'WWBWW'], storeys: bugnato },
       2: { rear: true },
-      3: { shops: 'WWPWW', rows: ['WWWWW', 'BWWWB'] },
+      3: { shops: 'WWPWW', rows: ['WWWWW', 'BWWWB'], storeys: bugnato },
     },
     roof: { kind: 'hip', color: '#b0745a', pitch: .13, over: .85 },
   },
@@ -109,7 +110,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Palazzo rosa con cantonali chiari',
     ring: [[-541.6, -643.7], [-567.6, -634.4], [-572, -647], [-546, -656.5]],
-    ground: 3, floor: 3.72, floors: 3, steep: true,
+    street: 235.7, ground: 4.0, floor: 3.72, floors: 3,
     look: { wall: '#cda197', trim: '#e2dccf', base: '#dccbb3', shutters: '#47332c', rail: 'iron', railColor: '#3a3c3b', bands: true },
     sides: {
       0: { shops: 'WWW.WWW', rows: ['WWW.WWW', 'BWWCCWB', 'BWWCWWB'], bayWidths: [3.8, 2.65, 3.55, 5.4, 3.95, 3.45, 4.8] },
@@ -122,7 +123,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Palazzo arancione con attico',
     ring: [[-567.6, -634.4], [-592.4, -625.5], [-596, -636.2], [-571.2, -645.1]],
-    ground: 5.1, floor: 3.65, floors: 3, steep: true,
+    street: 237, ground: 6.0, floor: 3.65, floors: 3,
     look: { wall: '#d28a60', trim: '#e7e1d6', base: '#d0855a', shutters: '#4a3a36', rail: 'bars', railColor: '#8f9396', bands: true, hood: true },
     sides: {
       0: { shops: 'WWWWW.WW', rows: ['BWWBWCWB', 'WBWWBWBW', 'WBWWBWBW'], bayWidths: [3.2, 3.2, 3.2, 3.2, 3.2, 4.6, 2.9, 2.9], shopWidths: [3.2, 3.2, 3.2, 3.2, 3.2, 4.6, 2.9, 2.9] },
@@ -133,7 +134,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Palazzo arancione con attico, corpo posteriore',
     ring: [[-575.1, -643.7], [-596, -636.2], [-597.6, -641.2], [-576.8, -648.3]],
-    ground: 5.1, floor: 3.05, floors: 3, steep: true,
+    street: 238.1, ground: 5.3, floor: 3.05, floors: 3,
     look: { wall: '#d28a60', trim: '#e7e1d6', base: '#d0855a' },
     sides: { 1: { shops: 'W', rows: ['W'], pilasters: '#e5dbc4' }, 2: { rear: true } },
     roof: { kind: 'flat', color: '#a5735c', attic: .2, equipment: false },
@@ -151,7 +152,7 @@ const palazzi: Block['palazzi'] = [
     name: 'Ex clinica Santoro',
     ring: [[-609.5, -619.7], [-632.7, -611.6], [-638.7, -630.5], [-641.7, -639.8], [-647.3, -657.3], [-623.9, -664.8]],
     holes: [[[-625, -629.2], [-631, -648.7], [-639.6, -646], [-633.8, -626.5]]],
-    ground: 3.45, floor: 4.5, floors: 3, steep: true,
+    street: 238.7, ground: 5.5, floor: 4.5, floors: 3,
     look: { wall: '#dccfb2', trim: '#d6cab1', base: '#a59a8b', rustic: true, shutters: null, blind: '#c3c8c7', rail: 'bars', railColor: '#b5a98e', loggiaColor: '#d9c49d' },
     sides: {
       0: { shops: 'WO.S', rows: ['WLWW'], bayWidths: [5.6, 8.8, 4.6, 5.5], shopWidths: [5.6, 8.8, 4.6, 5.5], openingWidths: [1.5, 8.2, 1.35, 1.35], pier: .3, front: 3.6 },
@@ -166,7 +167,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Ex clinica Santoro, ala nord-ovest',
     ring: [[-641.7, -639.8], [-648.9, -637.5], [-654.5, -655], [-647.3, -657.3]],
-    ground: 4, floor: 3.4, floors: 3, steep: true,
+    street: 241.3, ground: 5.1, floor: 3.4, floors: 3,
     look: { wall: '#d6c6a4', trim: '#cbbfa9' },
     sides: { 0: { rear: true }, 1: { rear: true }, 2: { rear: true } },
     roof: { kind: 'flat', color: '#918471', attic: .3, equipment: false },
@@ -174,7 +175,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Annesso basso su via Monte Grappa',
     ring: [[-613.4, -632.8], [-619.5, -652.7], [-614.6, -654.2], [-608.6, -634.4]],
-    ground: 3.7, floor: 3.2, floors: 1, steep: true,
+    street: 238.8, ground: 4.3, floor: 3.2, floors: 1,
     look: { wall: '#cfc0a2', trim: '#d9cfb9', shutters: null },
     sides: { 1: { blank: true }, 2: { shops: 'GWGWW', rows: ['WWWWW'] }, 3: { blank: true } },
     roof: { kind: 'flat', color: '#85816e', attic: .3, equipment: false },
@@ -183,7 +184,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Condominio a balconi accanto alla clinica',
     ring: [[-632.7, -611.6], [-640.6, -608.9], [-646.7, -627.7], [-638.7, -630.5]],
-    ground: 4.2, floor: 3.1, floors: 4, steep: true,
+    street: 240.4, ground: 5.1, floor: 3.1, floors: 4,
     look: { wall: '#d6c6a4', trim: '#cbbfa9', base: '#b3a48c', shutters: null, blind: '#8d8170', rail: 'bars', railColor: '#5b4a3e' },
     sides: {
       0: { shops: 'GP', rows: ['CC'] },

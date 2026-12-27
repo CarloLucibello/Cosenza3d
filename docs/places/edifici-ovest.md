@@ -19,15 +19,16 @@ Sotto le pensiline si cammina, ma il drone non passa: per il volo ogni ostacolo 
 
 ## Palazzi, case e capannoni
 
-Gli altri edifici della zona sono generati da [`src/palazzi.ts`](../../src/palazzi.ts) con le facciate disegnate in [`src/facciate.ts`](../../src/facciate.ts). Il tipo dipende dalle misure della sagoma:
+Gli altri edifici della zona sono generati da [`src/palazzi.ts`](../../src/palazzi.ts) con le facciate disegnate in [`src/facciate.ts`](../../src/facciate.ts). La [scheda](../edifici.md#schede-degli-edifici) fornisce epoca, uso, piani e colori.
 
 | Tipo | Regola | Aspetto |
 |---|---|---|
-| Palazzo | Alto almeno 11 m e largo almeno 150 m² | Una di cinque famiglie: mattone con balconi continui, intonaco pastello, fasce color terracotta, finestre a nastro, grigio chiaro con tapparelle. Al piano terra negozi, autorimesse o ingressi |
-| Capannone | Più basso di 8 m e oltre 400 m² | Pannelli, finestre alte a nastro, portoni |
-| Casa | Tutto il resto | Finestre con persiane, pochi balconi, autorimesse |
+| Palazzo | Abitazioni su più piani, secondo epoca e area | Mattone con balconi continui, intonaco pastello, fasce color terracotta o tapparelle. Al piano terra negozi, autorimesse o ingressi |
+| Servizi e commercio | Uso pubblico, commerciale o altro | Avvolgibili o finestre a nastro, vetrine nei negozi |
+| Capannone | Uso industriale o agricolo, oppure altro uso fino a due piani su più di 400 m² | Pannelli, finestre alte a nastro, portoni |
+| Casa | Abitazioni basse o di piccola superficie | Finestre con persiane e pochi balconi |
 
-Famiglia e colore di ogni edificio sono estratti a caso, sempre allo stesso modo: **nessun palazzo riproduce il suo prospetto reale**. La quota di tetti a tegole per fascia d'altezza (dal 25% oltre i 25 m all'80% fra 9 e 13 m) viene invece da un conteggio sulla vista aerea del 2025. Gli altri tetti hanno guaina o lamiera.
+Le [famiglie di facciate](facciate-per-epoca.md) approssimano l’aspetto dei palazzi. A ovest 2.491 coperture su 2.644 hanno un colore letto sull’ortofoto AGEA. Il colore aiuta a distinguere i coppi dalle lamiere. Anche i blocchi lontani usano la tinta della singola copertura.
 
 I balconi sporgono fino a 1,25 m oltre la sagoma usata per le collisioni.
 

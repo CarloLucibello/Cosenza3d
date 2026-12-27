@@ -61,7 +61,7 @@ const palazzi: Block['palazzi'] = [
     name: 'Palazzo arancio a corte',
     ring: [[-546.9, -627], [-586.5, -612.1], [-564, -556.2], [-525.5, -571]],
     holes: [[[-554.1, -611.3], [-570.1, -605], [-557.6, -572.5], [-541.5, -578.8]]],
-    ground: 5.3, floor: 4.2, floors: 2, steep: true,
+    street: 235.3, ground: 6.6, floor: 4.2, floors: 2,
     look: arancio,
     sides: {
       0: { shops: 'WWWWWWPWWWW', rows: ['WBWBWWBWWBW', 'WWBWWBWWBWW'] },
@@ -75,7 +75,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Casa rosa con cantonale chiaro',
     ring: [[-599.9, -608.2], [-618.4, -601.1], [-613.2, -586.4], [-608.8, -573.9], [-591.1, -580.5]],
-    ground: 5.3, floor: 4.6, floors: 2, steep: true,
+    street: 237.8, ground: 6.0, floor: 4.6, floors: 2,
     look: { wall: '#cf9f91', trim: '#e2ddd6', base: '#c7b9a8', shutters: '#5a4338', rail: 'iron', railColor: '#3a3836', bands: true },
     sides: {
       0: { shops: 'WWPWW', rows: ['BWBWB', 'WBWBW'] },
@@ -88,7 +88,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Condominio rosa verso la scalinata',
     ring: [[-618.4, -601.1], [-636.7, -594.1], [-633.7, -584.9], [-615, -591.5]],
-    ground: 4.2, floor: 3.05, floors: 4, steep: true,
+    street: 238.7, ground: 5.4, floor: 3.05, floors: 4,
     look: { wall: '#c99b8c', trim: '#d9cfc2', base: '#a8998a', shutters: null, blind: '#9b8a78', rail: 'bars', railColor: '#59504a' },
     sides: {
       0: { shops: 'GWPWG', rows: ['WWCCW'] },
@@ -100,7 +100,7 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Condominio rosa verso la scalinata, corpo sud',
     ring: [[-615, -591.5], [-633.7, -584.9], [-627.9, -566.8], [-608.8, -573.9]],
-    ground: 4.2, floor: 2.95, floors: 5, steep: true,
+    street: 238.5, ground: 5.3, floor: 2.95, floors: 5,
     look: { wall: '#c99b8c', trim: '#d9cfc2', base: '#a8998a', shutters: null, blind: '#9b8a78', rail: 'bars', railColor: '#59504a' },
     sides: {
       1: { shops: 'WWWWW', rows: ['WCCWW'] },

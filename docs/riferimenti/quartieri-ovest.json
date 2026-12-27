@@ -806,6 +806,22 @@
       "nota": "Pensilina con insegna, cancellata e accesso carrabile. La foto mostra l’ingresso laterale, distinto dalla scalinata principale.",
       "sha256": "591019e182d7c8148d4997c859ac40ee6745f7cfcaaac6780bab8228af78badb",
       "storica": true
+    },
+    {
+      "id": "via-panebianco-torri-2018",
+      "viste": {
+        "via-panebianco": "alto"
+      },
+      "direzione": "Da un punto rialzato verso i palazzi di via Panebianco.",
+      "data": "2018-02-03",
+      "tipoData": "pubblicazione",
+      "autore": "iphone",
+      "fonte": "3B Meteo Community",
+      "url": "https://www.3bmeteo.com/community/fotogallery/via-panebianco-cosenza/158119",
+      "immagine": "https://image.3bmeteo.com/images/user_foto/w_800/367120180203101247365402.jpg",
+      "licenza": null,
+      "nota": "Le coperture più basse fanno da primo piano alle torri residenziali. Il tratto preciso della via è da verificare.",
+      "sha256": "0ea5045d8f1241cdb77a790e52bc497d01b80dacb9ccbbab2baeca245c2bc25c"
     }
   ]
 }

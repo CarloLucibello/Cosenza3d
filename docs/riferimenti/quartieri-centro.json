@@ -258,6 +258,23 @@
       "sagome": [],
       "gioco": null,
       "sopralluogo": "Verificare il tratto e riprendere i due fronti di giorno dalla carreggiata."
+    },
+    "villa-nuova": {
+      "nome": "Villa Nuova, Piazza della Vittoria",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -418,
+        -451
+      ],
+      "gioco": [
+        -340,
+        275,
+        -352,
+        322,
+        -19
+      ],
+      "sopralluogo": "Riprendere il margine su viale Trieste e i percorsi interni dalla piazza."
     }
   },
   "foto": [
@@ -1243,6 +1260,56 @@
       "nota": "Il semaforo e lo spigolo dell’edificio si affacciano sulle strisce. Si vede la distanza fra il portone e il bordo del marciapiede.",
       "sha256": "541dd18a2f854911d6e532a2ad0fb3d3ffa1db011520acb318ed0f33b4249970",
       "storica": true
+    },
+    {
+      "id": "lungobusento-sponda-2018",
+      "viste": {
+        "martire": "scorcio"
+      },
+      "direzione": "Dal lato del ponte Mario Martire verso monte, lungo il Busento.",
+      "data": "2018-11-29",
+      "tipoData": "pubblicazione",
+      "autore": "Livio1",
+      "fonte": "JuzaPhoto",
+      "url": "https://www.juzaphoto.com/galleria.php?l=it&t=2997826",
+      "immagine": "https://img4.r3-it.storage.cloud.it/uploads/2997826.jpg",
+      "licenza": null,
+      "nota": "La vegetazione bassa lascia leggere il muraglione, le briglie e i prospetti sulla sponda opposta.",
+      "sha256": "7bf5ab059e3f06ffada03e540b3aabae4d03d1aa15dbc23ef36ca4494d0dcf7b"
+    },
+    {
+      "id": "piazza-loreto-chiesa",
+      "viste": {
+        "loreto": "frontale"
+      },
+      "direzione": "Dalla piazza quasi in asse con la chiesa.",
+      "data": "2012-09-27",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PIAZZA_LORETO_COSENZA.JPG",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/0/0d/PIAZZA_LORETO_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "La vista del 2012 include il portico sui due lati e il disegno a fasce del sagrato, oltre al prospetto della chiesa.",
+      "storica": true,
+      "sha256": "9f99fa60de0f121f9a4bf7d277ae642a2745a9afce513bf483ec6b604c2b9ecc"
+    },
+    {
+      "id": "villa-nuova-viale-trieste",
+      "viste": {
+        "villa-nuova": "scorcio"
+      },
+      "direzione": "Da viale Trieste verso l’interno del giardino.",
+      "data": "2012-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VILLA_NUOVA_COSENZA.JPG",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/33/VILLA_NUOVA_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Dal bordo stradale si distinguono i platani, le aiuole e il passaggio sotto le chiome nell’assetto del 2012.",
+      "storica": true,
+      "sha256": "7afe5224b6da47427b4fcad3a3c799892fd45ed694000b6521d0d8e16d6c5da7"
     }
   ]
 }

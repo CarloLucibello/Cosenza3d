@@ -1,13 +1,13 @@
 import { Builder, Frame, type V3 } from './build.ts'
 import { front } from './plan.ts'
 
-// Measured on the frontal photographs (scale from the width of the facade, 23.4 m, and from a standing person).
-export const FACADE = { half: 11.85, nave: 5.35, aisle: 12.7, eave: 16.4, apex: 18.1, cornice: 9.2, outerEave: 9.97, thick: 1.6 }
+// Measured on a photograph of 8 March 2026 rectified on the plane of the wall; the LiDAR gives the same heights and width of the nave.
+export const FACADE = { half: 11.65, nave: 6, aisle: 11.75, eave: 17.3, apex: 19.4, cornice: 9.2, outerEave: 9.95, thick: 1.6 }
 
 type P2 = [number, number]
 const warm = (k: number): [number, number, number] => [k * 1.34, k * 1.31, k * 1.26]
 const AGED: [number, number, number] = [.42, .41, .4], GABLE: [number, number, number] = [1.06, 1.05, 1.03]
-const DARK = 0x262120, WOOD = 0x3e2720, GLASS = 0x536889, IRON = 0x2a2a30, LEAD = 0x231914
+const DARK = 0x262120, WOOD = 0x241c1b, PANEL = 0x3b3231, GLASS = 0x8b9aa6, IRON = 0x4a443c, LEAD = 0x1f1512
 
 /** Two-centred pointed arch from the base up the jambs to the apex and down again. */
 function outline(hw: number, base: number, spring: number, apex: number, n = 6): P2[] {
@@ -47,20 +47,20 @@ function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spri
   const leaf = shift(outline(door.hw * .93, .05, door.spring, door.apex - .12))
   b.poly('dark', [0, 0, 1], leaf.map(([a, y]): V3 => [a, y, .1]), WOOD)
   const top = door.spring
-  b.box('dark', [x - .025, x + .025], [.05, top], [.1, .13], IRON)
-  const cols = panels, rows = Math.floor((top - .4) / .6)
-  for (let i = 1; i < cols; i++) {
-    const a = x - door.hw * .93 + door.hw * 1.86 * i / cols
-    if (Math.abs(a - x) > .06) b.box('dark', [a - .014, a + .014], [.2, top], [.1, .12], LEAD)
+  b.box('dark', [x - .02, x + .02], [.05, top], [.1, .13], LEAD)
+  // Coffered leaves: a raised square in each cell.
+  const step = door.hw * 1.86 / panels, rows = Math.floor((door.apex - .2) / step), rise = door.apex - top
+  const radius = (rise * rise + door.hw * door.hw) / (2 * door.hw), half = (h: number) => h < top ? door.hw : door.hw - radius + Math.sqrt(Math.max(0, radius * radius - (h - top) ** 2))
+  for (let i = 0; i < panels; i++) for (let j = 0; j < rows; j++) {
+    const a = x - door.hw * .93 + step * (i + .5), h = .12 + step * (j + .5), w = step * .36
+    if (Math.abs(a - x) + w > half(h + w) - .08) continue
+    b.poly('dark', [0, 0, 1], [[a - w, h - w, .115], [a + w, h - w, .115], [a + w, h + w, .115], [a - w, h + w, .115]], PANEL)
   }
-  for (let j = 0; j <= rows; j++) b.box('dark', [x - door.hw * .93, x + door.hw * .93], [.3 + j * .6 - .014, .3 + j * .6 + .014], [.1, .12], LEAD)
   for (const u of [x - .18, x + .18]) {
-    disc(b, u, 1.24, .085, .14, 'dark', 0x947047, 12)
-    b.box('dark', [u - .023, u + .023], [1.01, 1.26], [.14, .21], 0xb19360)
+    disc(b, u, 1.24, .05, .14, 'dark', 0x5c4a38, 10)
   }
   // jamb shafts with capitals
   for (const side of [-1, 1]) layers.slice(0, 3).forEach((l, k) => {
-    if (k === 1) return
     const mid = (layers[k].hw + layers[k + 1].hw) / 2, c = x + side * mid
     b.box('stone', [c - .1, c + .1], [.15, l.spring - .22], [0, l.depth + .05], warm(1.1))
     b.box('stone', [c - .17, c + .17], [l.spring - .22, l.spring + .08], [0, l.depth + .1], warm(1.04))
@@ -81,64 +81,90 @@ function ring(b: Builder, x: number, y: number, r0: number, r1: number, d: numbe
 }
 
 function mainRose(b: Builder, y: number) {
-  const r = 1.9
+  const r = 2
   disc(b, 0, y, r, .06, 'dark', GLASS, 32)
-  for (let k = -1; k <= 1; k++) {
-    const q = k * r / 2, span = Math.sqrt(r * r - q * q)
-    b.box('dark', [q - .028, q + .028], [y - span, y + span], [.06, .09], IRON)
-    b.box('dark', [-span, span], [y + q - .028, y + q + .028], [.06, .09], IRON)
+  for (const q of [-1.62, -.62, .62, 1.62]) {
+    const span = Math.sqrt(r * r - q * q)
+    b.box('dark', [q - .024, q + .024], [y - span, y + span], [.06, .09], IRON)
+  }
+  for (const q of [-1, 0, 1]) {
+    const span = Math.sqrt(r * r - q * q)
+    b.box('dark', [-span, span], [y + q - .024, y + q + .024], [.06, .09], IRON)
   }
   ring(b, 0, y, r, r + .2, .1, warm(.62))
-  ring(b, 0, y, r + .2, r + .75, .12, warm(1.32))
-  ring(b, 0, y, r + .75, r + .87, .1, warm(.7))
-  ring(b, 0, y, r + .87, r + 1.4, .2, warm(1.24))
-  ring(b, 0, y, r + 1.4, r + 1.62, .26, warm(.86))
-  hood(b, y, r + 1.62, r + 1.95, .5)
+  ring(b, 0, y, r + .2, r + .5, .16, warm(1.18))
+  ring(b, 0, y, r + .5, r + .6, .13, warm(.7))
+  ring(b, 0, y, r + .6, r + 1.45, .2, warm(1.24))
+  ring(b, 0, y, r + 1.45, r + 1.6, .26, warm(.8))
+  hood(b, y + .42, r + 1.5, r + 1.93, .5)
+  // The arch rests on two raised panels with a dark coping and a thin shaft beside the rose.
+  for (const s of [-1, 1]) {
+    const box = (from: number, to: number, y0: number, y1: number, d: number, tint: [number, number, number]) =>
+      b.box('stone', s < 0 ? [-to, -from] : [from, to], [y0, y1], [0, d], tint)
+    box(3.7, 5.3, FACADE.aisle - .1, y + .86, .2, warm(1.02))
+    box(3.35, 5.42, y + .86, y + 1, .34, AGED)
+    box(3.52, 3.68, FACADE.cornice + .2, y + .6, .16, warm(1.12))
+    box(3.44, 3.76, y + .6, y + .86, .24, warm(1.02))
+  }
 }
 
-/** Weathered round arch over the rose, resting on short jambs. */
+/** Weathered round arch over the rose. */
 function hood(b: Builder, y: number, r0: number, r1: number, d: number) {
-  const n = 18, at = (r: number, i: number): P2 => [r * Math.cos(i * Math.PI / n), y + r * Math.sin(i * Math.PI / n)]
+  const n = 18, start = .13, at = (r: number, i: number): P2 => { const w = start + (Math.PI - 2 * start) * i / n; return [r * Math.cos(w), y + r * Math.sin(w)] }
   for (let i = 0; i < n; i++) {
     const [p, q, u, v] = [at(r0, i), at(r0, i + 1), at(r1, i + 1), at(r1, i)], m = (i + .5) * Math.PI / n
     const V = ([a, h]: P2, k: number): V3 => [a, h, k]
-    b.quad('stone', [0, 0, 1], V(p, d), V(q, d), V(u, d), V(v, d), warm(.74))
+    b.quad('stone', [0, 0, 1], V(p, d), V(q, d), V(u, d), V(v, d), warm(.86))
     b.quad('stone', [Math.cos(m), Math.sin(m), 0], V(v, 0), V(u, 0), V(u, d), V(v, d), AGED)
     b.quad('stone', [-Math.cos(m), -Math.sin(m), 0], V(p, 0), V(q, 0), V(q, d), V(p, d), warm(.8))
   }
 }
 
 function smallRose(b: Builder, x: number, y: number) {
-  disc(b, x, y, .73, .06, 'dark', DARK, 32)
-  const at = (i: number, inner: boolean): V3 => {
-    const a = i * Math.PI / 32
-    const r = inner ? .42 + Math.sqrt(Math.abs(Math.cos(4*a))) * .18 : .74
-    return [x + r * Math.cos(a), y + r * Math.sin(a), .15]
+  disc(b, x, y, .8, .06, 'dark', 0x4d5458, 32)
+  // Quatrefoil: four lobes around the centre, with a small hole between each pair.
+  const r = (w: number) => {
+    const k = (w + Math.PI / 4) % (Math.PI / 2) - Math.PI / 4, c = .32, l = .27
+    return c * Math.cos(k) + Math.sqrt(Math.max(0, l * l - (c * Math.sin(k)) ** 2))
   }
-  for (let i = 0; i < 64; i++) {
-    b.quad('stone', [0, 0, 1], at(i, true), at(i+1, true), at(i+1, false), at(i, false), warm(.61))
+  const n = 48, at = (i: number, inner: boolean): V3 => {
+    const w = i * 2 * Math.PI / n, q = inner ? r(w) : .84
+    return [x + q * Math.cos(w), y + q * Math.sin(w), .13]
   }
-  ring(b, x, y, .72, 1.12, .12, warm(1.3), 20)
-  ring(b, x, y, 1.12, 1.24, .1, warm(.66), 20)
-  ring(b, x, y, 1.24, 1.62, .28, warm(1.12), 20)
+  for (let i = 0; i < n; i++) b.quad('stone', [0, 0, 1], at(i, true), at(i + 1, true), at(i + 1, false), at(i, false), warm(.8))
+  for (let i = 0; i < 4; i++) { const w = (i + .5) * Math.PI / 2; disc(b, x + .58 * Math.cos(w), y + .58 * Math.sin(w), .075, .14, 'dark', DARK, 8) }
+  ring(b, x, y, .82, .98, .17, warm(.66), 24)
+  ring(b, x, y, .98, 1.2, .14, warm(1.18), 24)
+  ring(b, x, y, 1.2, 1.3, .12, warm(.62), 24)
+  ring(b, x, y, 1.3, 1.6, .26, warm(1.08), 24)
 }
 
-function pier(b: Builder, a0: number, a1: number, top: number) {
-  const prof: P2[] = [[0, -.4], [.78, -.4], [.78, top - .5], [0, top]]
-  const edge = (p: P2, q: P2, tint: [number, number, number]) => {
-    const hint: V3 = [0, -(q[0] - p[0]), q[1] - p[1]]
-    b.quad('stone', hint, [a0, p[1], p[0]], [a1, p[1], p[0]], [a1, q[1], q[0]], [a0, q[1], q[0]], tint)
+/** Buttress in two orders: blackened above a moulding, clean stone below it. */
+function pier(b: Builder, a0: number, a1: number) {
+  const order = (x0: number, x1: number, y0: number, y1: number, d: number, tint: [number, number, number], side: [number, number, number]) => {
+    b.quad('stone', [0, 0, 1], [x0, y0, d], [x1, y0, d], [x1, y1, d], [x0, y1, d], tint)
+    for (const [a, s] of [[x0, -1], [x1, 1]] as const) b.quad('stone', [s, 0, 0], [a, y0, 0], [a, y0, d], [a, y1, d], [a, y1, 0], side)
   }
-  prof.forEach((p, i) => { const q = prof[(i + 1) % prof.length]; if (i === 3) return; edge(p, q, i === 2 ? AGED : warm(.98)) })
-  for (const [a, s] of [[a0, -1], [a1, 1]] as const) b.poly('stone', [s, 0, 0], prof.map(([d, y]): V3 => [a, y, d]), warm(.88))
-  b.box('stone', [a0 - .06, a1 + .06], [-.4, .6], [0, .9], warm(.84))
-  b.box('stone', [a0 - .08, a1 + .08], [5.5, 5.66], [0, .92], AGED)
+  const SOOT: [number, number, number] = [.6, .575, .54], top = 8.05, waist = 5.35
+  order(a0, a1, -2.4, waist, .86, warm(.98), warm(.9))
+  b.box('stone', [a0 - .08, a1 + .08], [waist, waist + .16], [0, .98], AGED)
+  b.quad('stone', [0, 1, 1], [a0, waist + .16, .94], [a1, waist + .16, .94], [a1 - .12, waist + .5, .66], [a0 + .12, waist + .5, .66], AGED)
+  order(a0 + .12, a1 - .12, waist + .16, top, .66, SOOT, warm(.72))
+  b.quad('stone', [0, 1, .3], [a0 + .06, top, .72], [a1 - .06, top, .72], [a1 - .06, top + .22, 0], [a0 + .06, top + .22, 0], AGED)
+  b.box('stone', [a0 - .06, a1 + .06], [-2.4, .45], [0, .96], warm(.84))
 }
 
-function shield(b: Builder, x: number, y: number, flip: boolean) {
-  const p: V3[] = [[x - .3, y + .45, .8], [x + .3, y + .45, .8], [x + .3, y - .1, .8], [x, y - .5, .8], [x - .3, y - .1, .8]]
-  b.poly('dark', [0, 0, 1], p, flip ? 0x8a3a30 : 0x3f5f8c)
-  b.poly('dark', [0, 0, 1], p.map(([a, h, d]): V3 => [x + (a - x) * .62, y + (h - y) * .62 - .02, d + .01]), flip ? 0xc4aa62 : 0xcfcdbd)
+/** Oval coat of arms: gilt and white for the basilica, green and blue for the archbishop. */
+function arms(b: Builder, x: number, y: number, papal: boolean) {
+  const oval = (rx: number, ry: number, dx: number, dy: number, d: number, tint: number, n = 20) =>
+    b.poly('dark', [0, 0, 1], Array.from({ length: n }, (_, i): V3 => [x + dx + rx * Math.cos(i * 2 * Math.PI / n), y + dy + ry * Math.sin(i * 2 * Math.PI / n), d]), tint)
+  oval(.42, .63, 0, 0, .9, 0xb7ab8e)
+  oval(.385, .59, 0, 0, .905, 0xe6e2d2)
+  const bright = papal ? 0xc9a648 : 0x4c7a4d
+  for (const s of [-1, 1]) b.quad('dark', [0, 0, 1], [x + s * .3, y - .28, .91], [x + s * .24, y - .33, .91], [x - s * .2, y + .22, .91], [x - s * .26, y + .17, .91], bright)
+  oval(.17, .1, 0, .33, .915, bright, 12)
+  b.poly('dark', [0, 0, 1], [[-.17, .17], [.17, .17], [.17, -.1], [0, -.29], [-.17, -.1]].map(([a, h]): V3 => [x + a, y + h, .92]), papal ? 0xb8403a : 0x2f62a8)
+  b.poly('dark', [0, 0, 1], [[-.17, .17], [.17, .17], [.17, -.1]].map(([a, h]): V3 => [x + a, y + h, .925]), papal ? 0x3f78b8 : 0x5a8fd0)
 }
 
 export function addFacade(b: Builder) {
@@ -147,16 +173,18 @@ export function addFacade(b: Builder) {
   const H = F.half, N = F.nave, T = F.thick
 
   // Body in three pieces: the low tier, the sloping aisle ends and the nave gable.
-  b.box('stone', [-H, H], [-.4, F.cornice], [-T, 0], warm(1), { back: false })
+  b.box('stone', [-H, H], [-2.4, F.cornice], [-T, 0], warm(1), { back: false })
   for (const side of [-1, 1]) {
     const q = (a: number, y: number, d: number): V3 => [side * a, y, d]
     b.poly('stone', [0, 0, 1], [q(N, F.cornice, 0), q(H, F.cornice, 0), q(H, F.outerEave, 0), q(N, F.aisle, 0)], warm(1))
     b.poly('stone', [side, 0, 0], [q(H, F.cornice, -T), q(H, F.cornice, 0), q(H, F.outerEave, 0), q(H, F.outerEave, -T)], warm(.95))
     b.poly('stone', [0, 1, 0], [q(N, F.aisle + .06, 0.15), q(H, F.outerEave + .06, .15), q(H, F.outerEave + .06, -T), q(N, F.aisle + .06, -T)], warm(.8))
-    b.poly('stone', [0, 0, 1], [q(N, F.aisle - .02, .15), q(H, F.outerEave - .02, .15), q(H, F.outerEave + .2, .3), q(N, F.aisle + .2, .3)], AGED)
+    b.poly('stone', [0, 0, 1], [q(N, F.aisle, .3), q(H, F.outerEave, .3), q(H, F.outerEave + .2, .3), q(N, F.aisle + .2, .3)], AGED)
+    b.poly('stone', [0, -1, 0], [q(N, F.aisle, 0), q(H, F.outerEave, 0), q(H, F.outerEave, .3), q(N, F.aisle, .3)], AGED)
+    b.poly('stone', [0, 1, 0], [q(N, F.aisle + .2, .3), q(H, F.outerEave + .2, .3), q(H, F.outerEave + .2, 0), q(N, F.aisle + .2, 0)], AGED)
   }
-  b.box('stone', [-N, N], [F.cornice, 12.6], [-T, 0], warm(1), { back: false })
-  b.box('stone', [-N, N], [12.6, F.eave], [-T, 0], GABLE, { back: false })
+  b.box('stone', [-N, N], [F.cornice, F.aisle], [-T, 0], warm(1), { back: false })
+  b.box('stone', [-N, N], [F.aisle, F.eave], [-T, 0], GABLE, { back: false })
   const g = (a: number, y: number, d: number): V3 => [a, y, d]
   b.poly('stone', [0, 0, 1], [g(-N, F.eave, 0), g(N, F.eave, 0), g(0, F.apex, 0)], GABLE)
   for (const side of [-1, 1]) {
@@ -166,38 +194,40 @@ export function addFacade(b: Builder) {
   }
 
   for (const side of [-1, 1]) {
-    pier(b, side * 9.25, side * H, 8.1)
-    pier(b, side * 4.55, side * 5.95, 8.1)
-    shield(b, side * 5.25, 4.4, side > 0)
-    b.box('stone', [side * 3.55 - .1, side * 3.55 + .1], [F.cornice + .2, 12.6], [0, .22], warm(1.08))
-    b.box('stone', [side * 3.55 - .15, side * 3.55 + .15], [10.8, 11], [0, .26], warm(1.1))
-    smallRose(b, side * 7.45, 7.3)
+    const span = (from: number, to: number): [number, number] => side < 0 ? [-to, -from] : [from, to]
+    pier(b, ...span(9.65, 11.7))
+    pier(b, ...span(4.85, 6.45))
+    arms(b, side * 5.65, 4.3, side > 0)
+    smallRose(b, side * 7.75, 7)
+    // String courses: over the side portals, beside the main one and between the inner buttresses.
+    b.box('stone', span(6.45, 9.65), [4.95, 5.1], [0, .24], AGED)
+    b.box('stone', span(3, 4.85), [1.6, 1.74], [0, .16], warm(.8))
+    b.box('stone', span(3, 4.85), [3.2, 3.34], [0, .12], warm(.94))
+    b.box('stone', span(3, 4.85), [-.4, .5], [0, .14], warm(.86))
   }
 
-  b.box('stone', [-H, H], [F.cornice - .35, F.cornice - .1], [0, .24], warm(1.12))
-  b.box('stone', [-H, H], [F.cornice - .1, F.cornice + .06], [0, .36], AGED)
-  for (const side of [-1, 1]) b.box('stone', side < 0 ? [-4.5, -2.6] : [2.6, 4.5], [6.9, 7.06], [0, .22], AGED)
-  for (const [a, z] of [[-H, -1.8], [1.8, H]])
-    b.box('stone', [a, z], [3.95, 4.05], [0, .1], warm(1.04))
-  for (const [a, z] of [[-H, -8.85], [-6.65, -1.8], [1.8, 6.65], [8.85, H]])
-    b.box('stone', [a, z], [-.4, .6], [0, .12], warm(.86))
+  b.box('stone', [-H, H], [F.cornice - .3, F.cornice - .08], [0, .2], warm(1.12))
+  b.box('stone', [-H, H], [F.cornice - .08, F.cornice + .08], [0, .34], AGED)
+  b.box('stone', [-4.85, 4.85], [6.94, 7.08], [0, .2], AGED)
 
   mainRose(b, 12.2)
 
-  b.poly('photostone', [0, 0, 1], [g(3.4, 14.5, .02), g(5, 14.5, .02), g(5, 16.05, .02), g(3.4, 16.05, .02)], 0xffffff,
+  b.poly('photostone', [0, 0, 1], [g(3.6, 15.4, .02), g(5.2, 15.4, .02), g(5.2, 16.95, .02), g(3.6, 16.95, .02)], 0xffffff,
     [[0, 0], [1, 0], [1, 1], [0, 1]])
 
   portal(b, 0, [
-    { hw: 2.9, spring: 3.9, apex: 6.9, depth: .36, tint: 1.22 }, { hw: 2.55, spring: 3.7, apex: 6.55, depth: .22, tint: .9 },
-    { hw: 2.25, spring: 3.5, apex: 6.25, depth: .36, tint: 1.25 }, { hw: 1.95, spring: 3.3, apex: 5.95, depth: .14, tint: .85 },
-  ], { hw: 1.7, spring: 3.1, apex: 5.6 }, 6)
+    { hw: 2.97, spring: 3.35, apex: 6.7, depth: .36, tint: 1.1 }, { hw: 2.62, spring: 3.35, apex: 6.32, depth: .2, tint: .8 },
+    { hw: 2.36, spring: 3.35, apex: 6, depth: .34, tint: 1.16 }, { hw: 2.02, spring: 3.35, apex: 5.62, depth: .12, tint: .78 },
+  ], { hw: 1.68, spring: 3.3, apex: 5.22 }, 8)
   for (const side of [-1, 1]) portal(b, side * 7.75, [
-    { hw: 1.7, spring: 2.8, apex: 4.65, depth: .3, tint: 1.22 }, { hw: 1.5, spring: 2.65, apex: 4.45, depth: .18, tint: .9 },
-    { hw: 1.32, spring: 2.5, apex: 4.25, depth: .3, tint: 1.25 }, { hw: 1.15, spring: 2.4, apex: 4.1, depth: .12, tint: .85 },
-  ], { hw: 1, spring: 2.3, apex: 3.95 }, 2)
+    { hw: 1.7, spring: 2.35, apex: 4.75, depth: .3, tint: 1.1 }, { hw: 1.5, spring: 2.35, apex: 4.48, depth: .16, tint: .8 },
+    { hw: 1.34, spring: 2.35, apex: 4.24, depth: .28, tint: 1.16 }, { hw: 1.18, spring: 2.35, apex: 3.98, depth: .1, tint: .78 },
+  ], { hw: 1.03, spring: 2.3, apex: 3.68 }, 5)
 
-  // cross
-  b.box('stone', [-.1, .1], [F.apex + .2, F.apex + 2.0], [-.1, .1], warm(.9))
-  b.box('stone', [-.5, .5], [F.apex + 1.35, F.apex + 1.55], [-.1, .1], warm(.9))
+  // Iron cross on a small stone pedestal.
+  b.box('stone', [-.22, .22], [F.apex + .1, F.apex + .4], [-.45, 0], warm(.8))
+  b.box('stone', [-.13, .13], [F.apex + .4, F.apex + .85], [-.36, -.09], warm(.8))
+  b.box('dark', [-.035, .035], [F.apex + .85, F.apex + 2.15], [-.26, -.19], 0x4d3a30)
+  b.box('dark', [-.32, .32], [F.apex + 1.78, F.apex + 1.85], [-.26, -.19], 0x4d3a30)
   b.frame = null
 }

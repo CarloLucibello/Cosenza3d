@@ -17,6 +17,7 @@ import ssl
 import sys
 import time
 import urllib.request
+from collections import defaultdict
 from pathlib import Path
 
 import certifi
@@ -100,11 +101,13 @@ class Sheet:
     def match(self, x, z):
         """How well the image, moved by up to REACH in each direction, repeats the outlines around a point."""
         n, m = round(WINDOW / STEP), round(REACH / STEP)
+        if min(self.ids.shape) < 2 * (n + m):
+            return np.zeros((2 * m + 1,) * 2)
         i, j = (min(max(round(v), n + m), size - n - m) for v, size in zip(self.cell(x, z), self.ids.shape))
         ref = np.zeros((2 * (n + m),) * 2)
         ref[m:-m, m:-m] = self.outline[i - n:i + n, j - n:j + n]
         part = self.contrast[i - n - m:i + n + m, j - n - m:j + n + m]
-        if ref.sum() < 60:
+        if ref.sum() < 60 or not part.std():
             return np.zeros((2 * m + 1,) * 2)
         ref[m:-m, m:-m] -= ref[m:-m, m:-m].mean()
         product = np.fft.irfft2(np.fft.rfft2(part - part.mean()) * np.conj(np.fft.rfft2(ref)), s=ref.shape)
@@ -120,10 +123,15 @@ class Sheet:
         rows, cols = np.unravel_index(votes.reshape(*votes.shape[:2], -1).argmax(-1), votes.shape[2:])
         self.field = np.dstack([cols, rows]) * STEP - REACH
         at = [np.clip(np.round((points[:, k] - o) / GRID).astype(int), 0, n - 1) for k, o, n in ((1, zs[0], len(zs)), (0, xs[0], len(xs)))]
-        return self.field[at[0], at[1]]
+        offsets = self.field[at[0], at[1]]
+        quality = votes.max(axis=(-2, -1))[at[0], at[1]]
+        offsets[quality <= 0] = np.nan
+        return offsets
 
     def read(self, house, offset):
         """The colour of a roof in linear light, or None where trees or shade cover it."""
+        if not np.isfinite(offset).all():
+            return None
         corners = [[(x + offset[0], z + offset[1]) for x, z in r] for r in (house["ring"], *house.get("holes", []))]
         cells = [[self.cell(x, z)[::-1] for x, z in r] for r in corners]
         low = np.floor(np.min(cells[0], 0)).astype(int) - 2
@@ -132,13 +140,17 @@ class Sheet:
         for k, r in enumerate(cells):
             ImageDraw.Draw(mask).polygon([tuple(p - low) for p in np.array(r)], fill=int(k == 0))
         mask = np.asarray(mask) > 0
-        inner = next((m for m in (binary_erosion(mask, iterations=n) for n in (2, 1)) if m.sum() >= 12), mask)
-        pixels = self.image[low[1]:low[1] + size[1], low[0]:low[0] + size[0]][inner]
-        if len(pixels) < 6:
+        inner = next((m for m in (binary_erosion(mask, iterations=n) for n in (2, 1)) if m.sum() >= 12), None)
+        if inner is None:
             return None
-        # Skylights and chimneys are brighter, their shadows darker.
+        pixels = self.image[low[1]:low[1] + size[1], low[0]:low[0] + size[0]][inner]
+        # Reject shadows even when they take up more than the lowest 30% of the roof.
         light = pixels @ [.2126, .7152, .0722]
-        r, g, b = np.median(pixels[(light >= np.percentile(light, 30)) & (light <= np.percentile(light, 85))], 0)
+        lo, hi = np.percentile(light, [30, 85])
+        lit = pixels[(light >= max(lo, .5 * hi, .07)) & (light <= hi)]
+        if len(lit) < 6:
+            return None
+        r, g, b = np.median(lit, 0)
         light = .2126 * r + .7152 * g + .0722 * b
         if light < .07 or r < .93 * g or light < .15 and b > 1.02 * r:
             return None
@@ -152,6 +164,35 @@ def part(house):
 def srgb(colour):
     c = np.clip(colour, 0, 1)
     return "#%02x%02x%02x" % tuple(np.round(255 * np.where(c <= .0031308, 12.92 * c, 1.055 * c ** (1 / 2.4) - .055)).astype(int))
+
+
+def material(colour):
+    # Grey or white: metal, membranes and paving. Dark red without yellow: painted sheets.
+    r, g, b = colour
+    return srgb(colour * HAZE), bool(r < 1.12 * b or r > 1.6 * g and g < .97 * b)
+
+
+def covers(houses):
+    """Keep earlier readings and sample the rest in 600 m windows with neighbouring outlines."""
+    result = {}
+    centres = np.array([np.mean(h["ring"], 0) for h in houses])
+    windows = defaultdict(list)
+    for i, h in enumerate(houses):
+        if "cover" in h:
+            result[h["id"]] = h["cover"], h.get("sheet", False)
+        else:
+            windows[tuple(centres[i] // 600)].append(i)
+    for n, indices in enumerate(windows.values(), 1):
+        points = centres[indices]
+        near = np.all((centres >= points.min(0) - 150) & (centres <= points.max(0) + 150), axis=1)
+        sheet = Sheet([houses[i] for i in np.flatnonzero(near)])
+        for i, offset in zip(indices, sheet.offsets(points)):
+            colour = sheet.read(houses[i], offset)
+            if colour is not None:
+                result[houses[i]["id"]] = material(colour)
+        if n % 10 == 0 or n == len(windows):
+            print(f"Finestre AGEA {n}/{len(windows)}, letti {len(result)} tetti", flush=True)
+    return result
 
 
 def main():
@@ -172,10 +213,8 @@ def main():
         if colour is None:
             missing += 1
             continue
-        house["cover"] = srgb(colour * HAZE)
-        r, g, b = colour
-        # Grey or white: metal, membranes and paving. Dark red without yellow: painted sheets.
-        if r < 1.12 * b or r > 1.6 * g and g < .97 * b:
+        house["cover"], other = material(colour)
+        if other:
             house["sheet"] = True
             metal += 1
     HOUSES.write_text(json.dumps(houses, separators=(",", ":")) + "\n")
@@ -185,6 +224,8 @@ def main():
         picture = Image.fromarray((np.clip(sheet.image, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8))
         draw = ImageDraw.Draw(picture)
         for house, (dx, dz) in zip(houses, offsets):
+            if not np.isfinite([dx, dz]).all():
+                continue
             colour = (255, 255, 0) if "sheet" in house else (0, 255, 255) if "cover" in house else (255, 0, 255)
             draw.polygon([sheet.cell(x + dx, z + dz)[::-1] for x, z in house["ring"]], outline=colour)
         picture.save(sys.argv[1])

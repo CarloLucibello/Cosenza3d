@@ -1,120 +1,127 @@
 import * as THREE from 'three'
 import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
-import { plainTile } from './materials.ts'
+import { tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
 
-// The generic buildings of the western district: blocks of flats of the 1970s–90s, houses and sheds.
-const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
+export type Profile={
+  section:number
+  era:number // ISTAT E8…E16
+  use:'residential'|'commercial'|'industrial'|'agricultural'|'public'|'other'
+  floors:number
+  wall:string
+  cover:string
+  sheet:boolean
+  origin:Record<'section'|'era'|'use'|'floors'|'wall'|'cover'|'sheet','misurato'|'dedotto'|'stimato'>
+}
 type Family='mattoni'|'intonaco'|'fasce'|'nastro'|'tapparelle'|'casa'|'capannone'
 type Ledge={ every:number, wide:number, depth:number, solid:boolean }
 type Look={
-  family:Family, row:number, bay:number, storey:number
-  // Colour of the textured wall and of the plain parts.
-  paint:THREE.Color, wall:THREE.Color
+  family:Family, row:number, bay:number, floors:number
+  paint:THREE.Color, wall:THREE.Color, deck:THREE.Color
   slab:THREE.Color, rail:THREE.Color, ledge:Ledge|null
   ground:'shops'|'garage'|'homes'
-  // Chance drawn once per house: tiles cover the pitched planes where it is below the share seen from above.
-  chance:number, tiled:number, height:number
-  tile:THREE.Color, sheet:THREE.Color, deck:THREE.Color
 }
 
-const pastel=palette('#ecbcab','#f3d68f','#c8dab5','#f1e5c6','#eac6a2','#f3e8d0','#e5ad93','#dde2d3','#f6e0ae','#d8c0a0','#efc9c0','#d9dc8e')
-const creams=palette('#efe4cb','#f3ead6','#e9d8b8','#eedfc0')
-const pale=palette('#e9e7e1','#dedcd5','#e4e0d6','#d5d6d4','#f0ede6')
-const homes=palette('#ead7ae','#e8c6ac','#f0e8d6','#d9b48e','#e9d39b','#d3d6c4','#e6e2da','#d8a58c','#cfc4b0')
-const sheds=palette('#cfccc4','#bdbbb6','#ddd8cb','#b9c0c4','#d8cdb8')
-const brick=palette('#ffffff','#f0e2da','#fff0e0','#e6d8d2'), brickSolid=new THREE.Color('#9c6450')
-const white=new THREE.Color('#e7e3d9'), dark=palette('#4a4845','#5b4638','#3e5148','#6a6a68')
-const tiles=palette('#c49c86','#b79380','#cc9a7c','#b9a08b','#a98d7d','#c3a993','#bd8b74')
-const sheets=palette('#a3a19b','#7f7d78','#c9c5bb','#6c6d6d','#91897b','#b9bdbf','#8b8d90','#87695c')
-const decks=palette('#aaa499','#99938a','#b5afa3','#88847c','#a08c7c','#b3afa6')
-const iron=new THREE.Color('#4b4845'), tank=palette('#d9d8d2','#8fa0ab','#b9b6ae')
-// Share of tiled roofs among the pitched ones, below each height, as counted on the 2025 aerial view.
-type Shares=[number,number][]
-const western:Shares=[[9,.45],[13,.8],[18,.7],[25,.55],[Infinity,.25]]
-export const eastern:Shares=[[9,.75],[13,.83],[18,.9],[25,.55],[Infinity,.25]]
+const white=new THREE.Color('#e7e3d9'), iron=new THREE.Color('#4b4845')
+const tank=['#d9d8d2','#8fa0ab','#b9b6ae'].map(c=>new THREE.Color(c))
+const canvas=['#668270','#d2b686','#b17862','#e1d7bc'].map(c=>new THREE.Color(c))
 const rows:Record<Family,number>={mattoni:0,intonaco:1,fasce:2,nastro:3,tapparelle:4,casa:5,capannone:6}
-
 export const houseKey=(b:Building)=>b.id.split(':')[0]+':'+(b.look??'')
 
-export function westLooks(data:Building[],shares=western) {
-  const sizes=new Map<string,{area:number,height:number}>()
+function facade(era:number,use:Profile['use'],floors:number,area:number):Family {
+  if (use==='industrial' || use==='agricultural' || use==='other' && floors<=2 && area>400) return 'capannone'
+  if (use!=='residential') return era<=10?'tapparelle':'nastro'
+  if (floors<=2 || area<70 && floors<4) return 'casa'
+  if (era<=9) return floors<4?'casa':'intonaco'
+  if (era<=11) return floors>=6 && area>300?'tapparelle':'intonaco'
+  if (era<=13) return area>=380 && floors>=5?'mattoni':floors>=5?'fasce':'tapparelle'
+  return area>=300?'fasce':'intonaco'
+}
+
+export function buildingLooks(data:Building[]) {
+  const groups=new Map<string,{area:number,main:Building,size:number}>()
   for (const b of data) {
-    if (b.ring.length<3) continue
-    const size=sizes.get(houseKey(b))??{area:0,height:0}, area=Math.abs(signedArea(b.ring))
-    size.area+=area
-    // Stair towers and other small parts do not make a house tall.
-    if (area>25) size.height=Math.max(size.height,b.h)
-    sizes.set(houseKey(b),size)
+    const key=houseKey(b), size=Math.abs(signedArea(b.ring))-(b.holes??[]).reduce((a,h)=>a+Math.abs(signedArea(h)),0)
+    const group=groups.get(key)??{area:0,main:b,size:0}
+    group.area+=size
+    if (size>group.size) { group.main=b; group.size=size }
+    groups.set(key,group)
   }
   const looks=new Map<string,Look>()
-  for (const [key,{area,height}] of sizes) {
-    let state=2166136261
-    for (let i=0;i<key.length;i++) state=Math.imul(state^key.charCodeAt(i),16777619)
-    const rand=random(state)
-    const choose=(list:THREE.Color[])=>list[Math.floor(rand()*list.length)].clone()
-    const pick=rand()
-    const family:Family=height<8 && area>400?'capannone':height<11 || area<150?'casa':
-      pick<.2?'mattoni':pick<.55?'intonaco':pick<.71?'fasce':pick<.8?'nastro':'tapparelle'
-    const wall=family==='mattoni'?brickSolid.clone():choose(family==='intonaco'?pastel:family==='fasce'?creams:
-      family==='casa'?homes:family==='capannone'?sheds:pale)
-    const paint=family==='mattoni'?choose(brick):wall.clone()
-    const ledge:Ledge|null=
-      family==='mattoni'?{every:1,wide:1,depth:1.25,solid:true}:
-      family==='intonaco'?rand()<.35?{every:1,wide:1,depth:1.05,solid:rand()<.45}:{every:rand()<.5?2:3,wide:1,depth:1.1,solid:rand()<.55}:
-      family==='fasce'?{every:3,wide:2,depth:1.05,solid:rand()<.65}:
-      family==='tapparelle'?{every:rand()<.5?2:3,wide:1,depth:.95,solid:rand()<.5}:
-      family==='casa'?{every:3,wide:1,depth:.8,solid:rand()<.4}:null
-    const ground=rand()
+  for (const [key,{area,main:b}] of groups) {
+    const {era=11,use='residential',floors=Math.max(1,Math.round(b.h/3.2))}=b.profile??{}
+    const family=facade(era,use,floors,area)
+    const wall=new THREE.Color(b.profile?.wall??b.wall??'#e7deca')
+    const brick=family==='mattoni'
+    const continuous=brick || era>=13 && area>350 || era===11 && floors>=5 && area>250
+    const ledge=use!=='residential' || floors<2?null:
+      continuous?{every:1,wide:1,depth:1.25,solid:era>=12}:
+      family==='casa'?{every:4,wide:1,depth:.8,solid:false}:
+      era===10 && floors>=6 && area>=450?{every:4,wide:3,depth:1.05,solid:false}:
+      {every:era<=10?2:3,wide:era<=10?1:2,depth:era<10?.85:1.1,solid:era>=12 && floors>=5}
+    const ground=use==='commercial' || use==='residential' && floors>=4 && era<=12 && area>=220?'shops':
+      use==='industrial' || use==='agricultural' || use==='residential' && era>=13 && floors>=3?'garage':'homes'
     looks.set(key,{
-      family,row:rows[family],height,paint,wall,ledge,
-      bay:family==='casa'?3.2:family==='capannone'?5:family==='nastro'?3.8:3.4,
-      storey:3+rand()*.25,
-      slab:family==='mattoni' || family==='fasce' || rand()<.6?white.clone():rand()<.6?wall.clone().lerp(white,.45):wall.clone().multiplyScalar(.8),
-      rail:choose(dark),
-      ground:family==='casa'?ground<.35?'garage':'homes':ground<.6?'shops':ground<.82?'garage':'homes',
-      chance:rand(),tiled:shares.find(([top])=>height<top)![1],tile:choose(tiles),sheet:choose(sheets),deck:choose(decks)
+      family,row:rows[family],floors,wall,ledge,ground,
+      paint:brick?wall.clone().multiplyScalar(1.15):wall,
+      bay:family==='capannone'?5:family==='nastro'?3.8:era<=10?3.15:3.45,
+      slab:era<=10?wall.clone().lerp(white,.42):white,rail:iron,
+      deck:new THREE.Color(b.profile?.cover??b.cover??'#aba59c')
     })
   }
   return looks
 }
 
-// What the shader of the walls makes of a colour on average, compared with that of the plain blocks.
 const plainWall=new THREE.Color(1.1,1.11,1.1)
-
-/** Colours of the walls and of the roof of each house, for the plain block that stands for it from afar. */
-export function blockColours(data:Building[],shares?:Shares) {
-  const looks=westLooks(data,shares)
+export function blockColours(data:Building[]) {
+  const looks=buildingLooks(data)
   return (b:Building)=>{
     const look=looks.get(houseKey(b))
     if (!look) return
-    const tile=!b.flat && look.chance<look.tiled
-    const roof=b.flat?look.deck:tile?look.tile.clone().multiply(plainTile):look.sheet
-    return {wall:look.wall.clone().multiply(plainWall),roof}
+    const wall=look.wall.clone().multiply(plainWall)
+    if (look.family==='mattoni') wall.multiply(new THREE.Color('#c78b76'))
+    return {wall,roof:new THREE.Color(b.profile?.cover??b.cover??look.deck)}
   }
 }
 
 const cell=(column:number,row:number,floors:number):Point=>[column,32*row+8+floors]
-const blank=cell(.5,6,.5)
+export const blank=cell(.5,6,.5)
+
+// Repeating cutout for the ironwork, including its shadow. One panel per side of a balcony.
+const bars=new THREE.DataTexture(new Uint8Array(16*64*4),16,64)
+for (let y=0;y<64;y++) for (let x=0;x<16;x++) {
+  if (x===0 || x===15 || y>=60 || y===6 || y===7) bars.image.data[4*(y*16+x)+1]=255
+}
+bars.wrapS=THREE.RepeatWrapping
+bars.anisotropy=8
+bars.magFilter=THREE.LinearFilter
+bars.minFilter=THREE.LinearMipmapLinearFilter
+bars.generateMipmaps=true
+bars.needsUpdate=true
+export const railing=new THREE.MeshLambertMaterial({
+  vertexColors:true,side:THREE.DoubleSide,alphaMap:bars,alphaTest:.03,transparent:true,depthWrite:false,forceSinglePass:true
+})
 
 function sheet(out:Batch,points:Vec[],color:THREE.Color,facing:Vec,uv:Point[]=points.map(()=>blank)) {
   for (let i=2;i<points.length;i++) tri(out,[points[0],points[i-1],points[i]],color,facing,[uv[0],uv[i-1],uv[i]])
 }
 
-export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground) {
+export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean) {
   const {walls,roofs,eaves,details,fixtures}=sector
   const {bottom,eave,kind,planes,faces}=shape, holes=b.holes??[]
-  const {storey,paint,wall}=look, parapet=kind==='flat'?.85:0
-  const slope=Math.max(...planes.map(([a,c])=>Math.hypot(a,c)))
-  const tile=kind!=='flat' && look.chance<(slope>.2?look.tiled:.1)
-  const cover=kind==='flat'?look.deck:tile?look.tile:look.sheet
-  const ridge=cover.clone().multiplyScalar(tile?.82:1.12)
+  const {paint,wall}=look, parapet=kind==='flat'?.85:0
+  const tile=kind!=='flat' && !(b.profile?.sheet??b.sheet)
+  const colour=new THREE.Color(b.profile?.cover??b.cover??look.deck)
+  const cover=tile?tileTint(colour):colour
+  const ridge=colour.clone().multiplyScalar(tile?.82:1.12)
   const rand=random(Math.round(b.ring[0][0]*97+b.ring[0][1]*13))
+  const continuous=look.ledge && (look.ledge.every===1 || mobile && look.ledge.wide>1)
 
   for (const {plane,triangle} of faces) {
     const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
     if (tile) tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
+    else if (!mobile && !district) tri(sector.terraces,points,cover,up)
     else sheet(walls,points,cover,up)
     if (!mobile) ridges(fixtures,triangle,plane,planes,eave,ridge)
   }
@@ -141,48 +148,47 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
       const at=([x,z]:Point,y:number):Vec=>[x,y,z]
       const point=(t:number,y:number)=>at(spot(t),y)
       const color=shared && !upper?wall.clone().multiplyScalar(.82):wall
+      const bare=(p:Vec,q:Vec,r:Vec,s:Vec,shade:THREE.Color)=>{
+        if (!district) quad(details,p,q,r,s,shade,facing)
+        else sheet(walls,[p,q,r,s],shade,facing)
+      }
       for (let k=1;k<cuts.length;k++) {
         if (Math.max(tops[k-1],tops[k])<low+.02) continue
-        sheet(walls,[point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1])],color,facing)
+        bare(point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1]),color)
       }
       const top=low-parapet, bays=Math.max(1,Math.round(length/look.bay))
-      const column=4*Math.floor(rand()*2)
+      const column=4*Math.floor(rand()*2)+2*((bays+i)%2)
       // Textured wall from the lower to the upper height, over a span of bays.
       const face=(from:number,to:number,y0:number,y1:number,u0:number,u1:number,row:number,v0:number,v1:number,shade=paint)=>
         sheet(walls,[point(from,y0),point(to,y0),point(to,y1),point(from,y1)],shade,facing,
           [cell(u0,row,v0),cell(u1,row,v0),cell(u1,row,v1),cell(u0,row,v1)])
       const plain=(y0:number,y1:number,shade=color)=>{
-        if (y1>y0+.02) sheet(walls,[point(0,y0),point(1,y0),point(1,y1),point(0,y1)],shade,facing)
+        if (y1>y0+.02) bare(point(0,y0),point(1,y0),point(1,y1),point(0,y1),shade)
       }
       if (shared && !upper || length<2) plain(hidden,low)
       else {
         const street=Math.min(ground(...a),ground(...c),ground(...spot(.5)))
         const base=upper?hidden:street-1.2
-        // Storeys count down from the eaves; what is left at the bottom is the ground floor.
-        const floors=upper?0:Math.max(0,Math.floor((top-street-2.8)/storey))
-        const foot=upper?base:Math.max(street,top-floors*storey-4.6)
-        const split=upper?base:Math.min(top,Math.max(foot+2.6,top-floors*storey))
+        // Fit the inferred floors below the actual eaves, including on sloping streets.
+        const height=top-street
+        const floors=upper?0:Math.max(0,Math.min(look.floors-1,Math.floor((height-2.6)/2.65)))
+        const storey=upper?3.2:THREE.MathUtils.clamp(height/(floors+1),2.65,3.8)
+        const split=upper?base:top-floors*storey
         if (parapet) plain(top,low,wall)
         if (look.family==='capannone') {
-          const head=Math.min(top,foot+4.6)
+          const foot=upper?base:street, head=Math.min(top,foot+4.6)
           plain(head,top,wall)
           if (!upper && head>foot+2) face(0,1,foot,head,column,column+bays,6,1,0)
           else plain(foot,head,wall)
           plain(base,foot,wall)
-        } else {
-          if (top>split+.05) face(0,1,split,top,column,column+bays,look.row,(top-split)/storey,0)
-          if (!upper) {
-            // The shops and the doors face the longer sides; blocks on pilotis have garages.
-            const use=look.ground==='garage'?1:look.ground==='homes' || length<9?2:0
-            const buried=foot-base<3?(split-base)/(split-foot):.98
-            if (split>foot+1.5) face(0,1,buried>1?base:foot,split,0,bays,7,8*use+buried,8*use+.02,look.family==='mattoni'?wall.clone().lerp(white,.55):paint)
-            if (buried<1 || split<=foot+1.5) plain(base,split>foot+1.5?foot:split,wall)
-          }
+        } else if (upper) {
+          face(0,1,base,top,column,column+bays,look.row,(top-base)/storey,0)
+        } else if (top>base) {
+          // One quad for the whole wall. The last storey switches to the entrance row in the shader.
+          const use=look.ground==='garage'?2:look.ground==='homes' || length<12?3:1
+          face(0,1,base,top,column,column+bays,look.row+8*use,16+Math.min(7,(split-base)/storey),16-floors)
         }
-        if (ledged[i]) balconies(i,top,Math.min(floors,12),split,bays,facing)
-        else if (!mobile && !upper && look.family!=='capannone' && look.ledge && length>2.6 && length<6 && floors>0 && rand()<.35) {
-          for (let f=1;f<=floors;f++) ledge(i,.12,.88,top-f*storey,.7,facing)
-        }
+        if (ledged[i]) balconies(i,top,Math.min(floors,12),storey,split,bays,facing)
       }
       const exposed=!shared || next!=null && low>next+.6
       if (!exposed || kind==='flat' || mobile && !tile) return
@@ -190,16 +196,16 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
       overhang(sides,i,cuts,planes,eave,hole,(corners,drop,plane)=>{
         const points=corners.map(([x,z],j):Vec=>[x,eave+planeHeight(plane,[x,z])+.03-drop[j],z])
         if (tile) for (const t of [[0,1,2],[0,2,3]]) tri(eaves,t.map(j=>points[j]),cover,up,t.map(j=>tileUV(corners[j],plane)))
-        else sheet(walls,points,cover,up)
-      },(p,q,r,s,soffit)=>{ if (!soffit) quad(fixtures,p,q,r,s,trim,facing) })
+        else if (district) sheet(walls,points,cover,up)
+        else quad(fixtures,points[0],points[1],points[2],points[3],cover,up)
+      },(p,q,r,s,soffit)=>{ if (!mobile && !soffit) quad(fixtures,p,q,r,s,trim,facing) })
     })
 
     // One balcony of side `i` from l to r, fractions of its length; at the ends of the side it turns the corner.
-    function ledge(i:number,l:number,r:number,y:number,depth:number,facing:Vec,solid=look.ledge!.solid) {
+    function ledge(i:number,l:number,r:number,y:number,depth:number,facing:Vec) {
       const side=sides[i], {a,b:c,normal}=side, {spot,length}=info[i]
       const n=sides.length, before=(i+n-1)%n, after=(i+1)%n
-      const wraps=look.ledge!.every===1
-      const left=wraps && l===0 && ledged[before], right=wraps && r===1 && ledged[after]
+      const left=continuous && l===0 && ledged[before], right=continuous && r===1 && ledged[after]
       const out=([x,z]:Point,d:number):Point=>[x+normal[0]*d,z+normal[1]*d]
       const inner=[left?a:spot(l),right?c:spot(r)]
       const edge=[left?mitre(a,side,sides[before],true,depth):out(inner[0],depth),
@@ -212,36 +218,51 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
       })
       quad(fixtures,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
       // Phones draw parapets only.
-      if (solid || mobile) {
+      if (look.ledge!.solid || mobile) {
         front(-.2,1,look.slab)
-        if (!mobile) ends(-.2,1,look.slab)
+        ends(-.2,1,look.slab)
       } else {
-        front(-.2,.02,look.slab)
-        front(.93,1.02,look.rail)
-        ends(.93,1.02,look.rail)
-        const posts=Math.max(1,Math.round((r-l)*length/1.8))
-        for (let k=0;k<=posts;k++) {
-          const t=k/posts, w=.025/Math.max(.5,(r-l)*length)
-          const p=(s:number,h:number):Vec=>at([edge[0][0]+(edge[1][0]-edge[0][0])*s,edge[0][1]+(edge[1][1]-edge[0][1])*s],h)
-          quad(fixtures,p(t-w,0),p(t+w,0),p(t+w,.98),p(t-w,.98),look.rail,facing)
+        front(-.19,.01,look.slab)
+        ends(-.19,.01,look.slab)
+        const panel=(a:Point,b:Point,outward:Vec)=>{
+          const posts=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.2))
+          sheet(sector.rails,[at(a,0),at(b,0),at(b,1.02),at(a,1.02)],look.rail,outward,
+            [[0,0],[posts,0],[posts,1],[0,1]])
         }
+        panel(edge[0],edge[1],facing)
+        if (!left) panel(inner[0],edge[0],back)
+        if (!right) panel(inner[1],edge[1],along)
       }
     }
 
-    function balconies(i:number,top:number,floors:number,split:number,bays:number,facing:Vec) {
+    function balconies(i:number,top:number,floors:number,storey:number,split:number,bays:number,facing:Vec) {
       const {every,wide,depth}=look.ledge!
       const spans:Point[]=[]
-      if (every===1) spans.push([0,1])
+      if (continuous) spans.push([0,1])
       else {
-        const first=bays<=wide?0:Math.floor((bays-wide)%every/2)
-        for (let j=first;j<bays;j+=every) spans.push([(j+.08)/bays,(Math.min(bays,j+wide)-.08)/bays])
+        for (let j=0;j<bays;j+=every) {
+          if (j===bays-1 && j%2) break
+          spans.push([(j+.08)/bays,(Math.min(bays,j+wide)-.08)/bays])
+        }
       }
       for (let f=1;f<=floors;f++) {
-        const y=top-f*look.storey
+        const y=top-f*storey
         if (y<split-.1) break
         // Houses have only a few.
         if (look.family==='casa' && f>1 && f<floors) continue
-        for (const [l,r] of spans) if (r>l) ledge(i,l,r,y,depth,facing)
+        for (const [l,r] of spans) {
+          ledge(i,l,r,y,depth,facing)
+          if (mobile || rand()>.085) continue
+          const fabric=canvas[Math.floor(rand()*canvas.length)]
+          const start=l+.05/bays, end=Math.min(r-.05/bays,start+1.6/bays)
+          const cloth=(t:number,d:number,h:number):Vec=>{
+            const [x,z]=info[i].spot(t)
+            return [x+facing[0]*d,y+h,z+facing[2]*d]
+          }
+          const p=cloth(start,depth,1.9), q=cloth(end,depth,1.9)
+          quad(fixtures,cloth(start,0,2.4),cloth(end,0,2.4),q,p,fabric,up)
+          quad(fixtures,p,q,cloth(end,depth,1.75),cloth(start,depth,1.75),fabric,facing)
+        }
       }
     }
   }

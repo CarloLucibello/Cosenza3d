@@ -79,12 +79,12 @@ Sono passati i 15 controlli del mondo e il collaudo desktop, zona ovest e touch 
 
 ## Esplorazione a piedi
 
-Il controllo del mondo percorre gli 824 metri dalla confluenza al Rendano con le collisioni attive. Verifica le scalinate, i due ponti della confluenza, gli ostacoli sul percorso, le cinque partenze sul Corso e le quattro a ovest. In Chromium il collaudo comprende il passaggio fra volo e camminata, la corsa, il cambio di zona dalla mappa, la pausa, l’interruzione della guida e le due leve a 568 × 320 con rotazione in verticale.
+Il controllo del mondo percorre gli 823 metri dalla confluenza al Rendano con le collisioni attive. Verifica le scalinate, i due ponti della confluenza, gli ostacoli sul percorso, le cinque partenze sul Corso e le quattro a ovest. In Chromium il collaudo comprende il passaggio fra volo e camminata, la corsa, il cambio di zona dalla mappa, la pausa, l’interruzione della guida e le due leve a 568 × 320 con rotazione in verticale.
 
 Per ripetere le inquadrature della passeggiata dopo la build, indica la distanza dalla partenza in metri.
 
 ```sh
-node scripts/views.mjs docs/volo piedi-busento=piedi:79 piedi-telesio=piedi:184 piedi-duomo=piedi:471 piedi-rendano=piedi:824
+node scripts/views.mjs docs/volo piedi-busento=piedi:79 piedi-telesio=piedi:184 piedi-duomo=piedi:471 piedi-rendano=piedi:822
 ```
 
 ## Città sul rilievo LiDAR
@@ -326,7 +326,7 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 | Zona ovest | blocchi semplici con i colori delle case, in due metà | 800 m |
 | Blocchi semplici | contorni con meno angoli, senza edifici sotto 60 m² | 1200 m |
 
-I limiti in vigore sono **265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie**.
+I limiti di questa versione erano 265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie. [Limiti attuali](#facciate-per-epoca)
 
 ### Ora del giorno
 
@@ -337,7 +337,21 @@ Con le impostazioni da telefono il fotogramma che ridisegna le ombre dipende dal
 | Centro storico | 559 | 586 | 565 | 592 | 515 | 561 | 592 |
 | Corso Mazzini | 572 | 584 | 563 | 590 | 513 | 559 | 590 |
 
-I limiti restano invariati e il collaudo li controlla all’ora di partenza, le 9: alle 11 e alle 18 il volo sul centro storico supera di due chiamate quello di 590. Negli altri fotogrammi chiamate e triangoli non dipendono dall’ora. La fluidità mentre si sposta il cursore su un telefono reale resta da provare.
+Il collaudo controlla i limiti all’ora di partenza, le 9. In questa versione alle 11 e alle 18 il volo sul centro storico superava di due chiamate il limite di 590. Negli altri fotogrammi chiamate e triangoli non dipendono dall’ora. La fluidità mentre si sposta il cursore su un telefono reale resta da provare.
+
+### Facciate per epoca
+
+Massimi nei due voli guidati del 27 dicembre 2026 su Chromium con touch emulato, 844 × 390, sullo stesso computer con RTX 5090. Le colonne confrontano `099aa06` e la versione con le [schede degli edifici](edifici.md#schede-degli-edifici).
+
+| Misura | Centro prima | Centro dopo | Corso prima | Corso dopo | Limite aggiornato |
+|---|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 262 | 233 | 255 | 221 | 240 |
+| Triangoli | 781.136 | 758.656 | 785.892 | 778.300 | 795.000 |
+| Chiamate nel fotogramma delle ombre | 583 | 536 | 572 | 528 | 550 |
+| Texture, MB | 90 | 92 | 102 | 102 | 102 |
+| Geometrie, MB | 57 | 58 | 82 | 82 | 83 |
+
+Lo shader disegna il piano terra sulla stessa superficie dei piani superiori. Su telefono i tetti senza coppi condividono il materiale delle pareti, i balconi larghi si uniscono e i parapetti pieni sostituiscono le ringhiere traforate. I cinque file di dati occupano circa 237 kB in più con gzip. [Viste prima e dopo](places/facciate-per-epoca.md#prova-tra-loreto-e-il-busento)
 
 ## Ripetizione
 

@@ -41,30 +41,31 @@ test('I palazzi di via Isonzo coprono le sagome sostituite senza sovrapporsi', (
   assert.ok(extra * .25 < .03 * total, `${extra * .25} m² aggiunti su ${total.toFixed(0)}`)
 })
 
-test('Su una via in salita le porte seguono il marciapiede', () => {
-  const p = { name: 'prova', ring: [[0, 0], [-30, 0], [-30, -10], [0, -10]], ground: 5, floor: 3, floors: 1, look: { wall: '#cccccc' }, sides: { 0: { shops: 'G....G', rows: ['......'] } }, roof: { kind: 'flat', equipment: false } }
-  const slope = x => 100 - x * .05
-  for (const steep of [false, true]) {
-    const { object } = model([{ replace: [], palazzi: [{ ...p, steep }] }], slope, true)
+test('Le finiture dei singoli piani si vedono anche da lontano', () => {
+  const p = { name: 'prova', ring: [[0, 0], [-12, 0], [-12, -10], [0, -10]], ground: 4, floor: 3, floors: 3, look: { wall: '#cccccc' }, sides: { 0: { shops: '....', rows: ['WWWW'], storeys: [{ wall: '#aa3322', rustic: true }, undefined, { wall: '#774433', brick: true }] } }, roof: { kind: 'flat', equipment: false } }
+  for (const mobile of [false, true]) {
+    const { object } = model([{ replace: [], palazzi: [p] }], () => 0, mobile)
     object.updateMatrixWorld(true)
-    const shutter = x => {
-      const seen = object.children.filter(m => m.name === 'details' || m.name === 'walls' && m.userData.beyond === undefined)
-      for (let y = slope(x) - .5; y < slope(x) + 4; y += .05) {
-        const hit = new Raycaster(new Vector3(x, y, 3), new Vector3(0, 0, -1)).intersectObjects(seen)[0]
-        if (hit?.object.name === 'details') return y - slope(x)
-      }
+    const seen = (far, y) => {
+      const list = object.children.filter(m => far ? m.userData.range === undefined : m.userData.beyond === undefined)
+      const hit = new Raycaster(new Vector3(-6, y, 5), new Vector3(0, 0, -1)).intersectObjects(list)[0], g = hit.object.geometry
+      return [hit.object.name, new Vector3().fromBufferAttribute(g.attributes.color, hit.face.a)]
     }
-    const steps = [shutter(-2.5), shutter(-27.5)]
-    if (steep) assert.ok(steps.every(s => Math.abs(s - .16) < .08), `soglie a ${steps}`)
-    else assert.ok(Math.max(...steps) > .5, `senza opzione le soglie restano a ${steps}`)
+    const red = ({ x, y }) => x / y
+    for (const far of [false, true]) {
+      assert.ok(red(seen(far, 5.6)[1]) > 2, 'primo piano rosso')
+      assert.ok(red(seen(far, 8.6)[1]) < 1.2, 'secondo piano grigio')
+    }
+    assert.equal(seen(false, 11.6)[0], 'brick')
+    assert.equal(seen(true, 11.6)[0], 'brick')
   }
 })
 
 test('Il tetto a corte copre le ali e lascia aperto il cortile', () => {
-  const p = palazzi.find(q => q.name === 'Palazzo arancio a corte'), { object } = model([{ replace: [], palazzi: [p] }], () => 0, false)
+  const p = palazzi.find(q => q.name === 'Palazzo arancio a corte'), { object } = model([{ replace: [], palazzi: [p] }], () => p.street, false)
   object.updateMatrixWorld(true)
-  const eave = p.ground + p.floors * p.floor, roof = object.children.filter(m => m.name === 'roofs')
-  const top = ([x, z]) => new Raycaster(new Vector3(x, 60, z), new Vector3(0, -1, 0)).intersectObjects(roof)[0]?.point.y
+  const eave = p.street + p.ground + p.floors * p.floor, roof = object.children.filter(m => m.name === 'roofs')
+  const top = ([x, z]) => new Raycaster(new Vector3(x, 400, z), new Vector3(0, -1, 0)).intersectObjects(roof)[0]?.point.y
   const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], [hole] = p.holes
   p.ring.forEach((a, i) => {
     const b = p.ring[(i + 1) % 4], outer = between(a, b, .5), h = hole.map(q => q).sort((u, v) => Math.hypot(u[0] - a[0], u[1] - a[1]) - Math.hypot(v[0] - a[0], v[1] - a[1]))[0]

@@ -1,0 +1,8 @@
+{
+  "nord-capannone": {
+    "use": "industrial",
+    "floors": 1,
+    "origin": {"use": "dedotto", "floors": "stimato"},
+    "note": "Capannone aggiunto dalla vista aerea del 2025 in building_overrides.json. Si stima un unico vano alto 8 m."
+  }
+}

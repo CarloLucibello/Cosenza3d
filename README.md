@@ -14,6 +14,14 @@ Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato
 
 In volo il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
 
+### Parti dalla tua posizione
+
+Se sei a Cosenza, apri la **mappa** con **M** o tocca la minimappa, scegli **Localizzami a piedi** e consenti al browser di leggere la posizione. Parti dal punto rilevato o, se c’è un ostacolo, da un punto libero entro 45 m. Il gioco indica la precisione della posizione e l’eventuale spostamento. Fuori dall’area esplorabile o se la ricerca fallisce, resti dove eri.
+
+Il gioco legge la posizione una volta per ogni richiesta e la converte sul dispositivo. Serve HTTPS o `localhost`. Per confrontare la vista con una foto, orientati verso il soggetto e scegli **Pausa → Segnala qui**. La scheda include la posizione e la direzione nel gioco. Puoi poi [allegare una foto](#contribuire-alla-ricostruzione).
+
+[Localizzami sulla mappa](docs/volo/localizzami-mappa.jpg) · [Esempio con posizione simulata a Piazza Bilotti](docs/volo/localizzami-bilotti.jpg)
+
 ### Ora del giorno
 
 Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle del Castello. Tocca il **sole** in alto a destra o premi **O**, poi sposta il cursore fra le 8 e le 18. Il sole segue il percorso reale su Cosenza il 22 aprile.
@@ -24,7 +32,7 @@ Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle de
 
 Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare a **20 km/h**, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
 
-Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **824 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
+Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **823 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
 
 ![Piazza Duomo vista a piedi dal Corso](docs/volo/piedi-duomo.jpg)
 
@@ -153,7 +161,7 @@ Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare 
 
 L’area esplorabile copre **circa 17,1 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise, Casali e il cimitero. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
-Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Molte facciate sono generate, con colori e finestre verosimili. Le [strade](docs/places/strade.md) seguono il rilievo, con strisce pedonali agli attraversamenti segnalati in mappa. I [marciapiedi](docs/marciapiedi.md) seguono OpenStreetMap dove li segnala e una regola nel resto della città moderna. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi lungo la passeggiata sono indicativi. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati. [Corso Telesio](docs/places/corso-telesio.md)
+Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Per le [facciate generate](docs/places/facciate-per-epoca.md) il gioco usa epoca, uso e numero di piani. Il censimento indica le epoche per zona, quindi quella attribuita a una singola casa può essere imprecisa. Le [strade](docs/places/strade.md) seguono il rilievo, con strisce pedonali agli attraversamenti segnalati in mappa. I [marciapiedi](docs/marciapiedi.md) seguono OpenStreetMap dove li segnala e una regola nel resto della città moderna. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi lungo la passeggiata sono indicativi. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati. [Corso Telesio](docs/places/corso-telesio.md)
 
 I comandi touch sono stati collaudati in emulazione. Le prove su iPhone e Android fisici sono ancora in programma. [Rapporto di volo](docs/prova-di-volo.md)
 

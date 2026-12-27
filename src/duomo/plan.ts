@@ -33,14 +33,8 @@ export const front = { u: -0.085, v: -30.325, turn: Math.atan2(1.67, 23.37) }
 export const frontV = (u: number) => front.v + (u - front.u) * Math.tan(front.turn)
 
 export const portalY = 251.65
-export const upperStairs = { start: 4.4, end: 7.8, count: 8, half: 11.7, y0: () => portalY, y1: (a: number) => 250.46 + .012 * a }
-export const lowerStairs = {
-  start: 9.4, end: 12.4, count: 6, half: 15.5,
-  y0: (a: number) => upperStairs.y1(a) - .08,
-  y1: (a: number) => 249.64 - .0077 * a - .0015 * a * a,
-}
-
 const c = Math.cos(front.turn), s = Math.sin(front.turn)
+/** Frame of the square: metres to the left of the main portal, and out of the facade. */
 export const squareLocal = (x: number, z: number): Point => {
   const dx = x - origin[0], dz = z - origin[1]
   const u = cosYaw * dx - sinYaw * dz - front.u
@@ -48,12 +42,7 @@ export const squareLocal = (x: number, z: number): Point => {
   return [c * u + s * v, s * u - c * v]
 }
 
-const squareCorners = [-lowerStairs.half-1, lowerStairs.half+1].flatMap(a =>
-  [-1, lowerStairs.end+2].map(d => toWorld(front.u+c*a+s*d, front.v+s*a-c*d)))
-export const squareBounds = {
-  left: Math.min(...squareCorners.map(p=>p[0])), right: Math.max(...squareCorners.map(p=>p[0])),
-  north: Math.min(...squareCorners.map(p=>p[1])), south: Math.max(...squareCorners.map(p=>p[1])),
-}
+export const squareWorld = (a: number, d: number): Point => toWorld(front.u + c * a + s * d, front.v + s * a - c * d)
 
 export const area = (r: Ring) => r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0) / 2
 export const centroid = (r: Ring): Point => [r.reduce((s, p) => s + p[0], 0) / r.length, r.reduce((s, p) => s + p[1], 0) / r.length]

@@ -1,5 +1,5 @@
-import { centerTile, eastTile, inset, linkTile, northTile, westTile, type Area } from './areas.ts'
-import { lowerStairs, portalY, squareBounds, squareLocal, upperStairs } from './duomo/plan.ts'
+import { centerTile, city, contains, eastTile, inset, linkTile, northTile, westTile, type Area } from './areas.ts'
+import { squareGround } from './duomo/piazza.ts'
 
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
@@ -24,28 +24,37 @@ export const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t))
 export const rad = Math.PI / 180
 export const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
+/** WGS 84 → UTM 33N (EPSG:32633, https://epsg.io/9807-method) → metres in the playable area. */
+export function cityPosition(latitude:number,longitude:number) {
+  if (!(latitude>=0 && latitude<=84 && longitude>=12 && longitude<=18)) return null
+  const f=1/298.257223563, e=Math.sqrt(f*(2-f)), n=f/(2-f)
+  const scale=.9996*6378137/(1+n)*(1+n**2/4+n**4/64)
+  const h=[
+    n/2-2*n**2/3+5*n**3/16+41*n**4/180,
+    13*n**2/48-3*n**3/5+557*n**4/1440,
+    61*n**3/240-103*n**4/140,
+    49561*n**4/161280
+  ]
+  const phi=latitude*rad, lambda=(longitude-15)*rad
+  const q=Math.asinh(Math.tan(phi))-e*Math.atanh(e*Math.sin(phi))
+  const beta=Math.atan(Math.sinh(q))
+  const eta=Math.atanh(Math.cos(beta)*Math.sin(lambda))
+  const xi=Math.asin(Math.sin(beta)*Math.cosh(eta))
+  let east=eta, north=xi
+  for (let i=0;i<h.length;i++) {
+    const k=2*(i+1)
+    east+=h[i]*Math.cos(k*xi)*Math.sinh(k*eta)
+    north+=h[i]*Math.sin(k*xi)*Math.cosh(k*eta)
+  }
+  const x=500000+scale*east-608550, z=4349660-scale*north
+  return contains(city,x,z)?{x,z}:null
+}
+
 export function random(seed: number) {
   return () => {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 4294967296
   }
-}
-
-function duomoGround(x: number, z: number, terrain: number): number {
-  if (x<squareBounds.left || x>squareBounds.right || z<squareBounds.north || z>squareBounds.south) return terrain
-  const [a,d] = squareLocal(x,z), upper = upperStairs, lower = lowerStairs
-  if (d<-1 || d>lower.end+2 || Math.abs(a)>lower.half+1) return terrain
-  const top = d<=upper.start ? portalY
-    : d<=upper.end ? mix(portalY,upper.y1(a),(d-upper.start)/(upper.end-upper.start))
-      : d<=lower.start ? mix(upper.y1(a),lower.y0(a),(d-upper.end)/(lower.start-upper.end))
-        : d<=lower.end ? mix(lower.y0(a),lower.y1(a),(d-lower.start)/(lower.end-lower.start))
-          : lower.y1(a)
-  const edge = smooth((lower.half+1-Math.abs(a))/3.5)
-  const start = smooth(d + 1)
-  const end = 1 - smooth((d-lower.end)/2)
-  const blend = edge * start * end
-  const floor = top - .24
-  return terrain - Math.max(0, terrain - floor) * blend
 }
 
 type Grid = { x: number, z: number, cols: number, rows: number, step: number }
@@ -149,7 +158,7 @@ export function landscape(near: Int16Array, far: Int16Array, rivers: River[], li
     if (edge<65) heights[i] = mix(valley(x,z),heights[i],smooth(edge/65))
   }
   const sample = sampleGrid(heights,grid)
-  const ground: Ground = (x,z) => duomoGround(x,z,inset(centerTile,x,z)>=0 ? sample(x,z) : valley(x,z))
+  const ground: Ground = (x,z) => squareGround(x,z,inset(centerTile,x,z)>=0 ? sample(x,z) : valley(x,z))
   const waterLevel = sampleGrid(level,grid)
   const floor: Ground = (x,z) => Math.max(ground(x,z),waterLevel(x,z))
   return { ground, valley, water, floor }

@@ -15,7 +15,7 @@ export function wall(p: Palazzo, i: number, ground: Ground): Wall {
   const n: P2 = [(b[1] - a[1]) * sign / length, (a[0] - b[0]) * sign / length]
   let d: P2 = [(b[0] - a[0]) / length, (b[1] - a[1]) / length], o = a
   if (d[0] * n[1] - d[1] * n[0] < 0) { d = [-d[0], -d[1]]; o = b }
-  const level = r.reduce((t, q) => t + ground(q[0], q[1]), 0) / r.length
+  const level = p.street ?? r.reduce((t, q) => t + ground(q[0], q[1]), 0) / r.length
   return { length, d, n, level, at: (s, out, y) => [o[0] + d[0] * s + n[0] * out, level + y, o[1] + d[1] * s + n[1] * out] }
 }
 

@@ -14,7 +14,7 @@ const palazzi: Palazzo[] = [
   {
     name: 'Palazzo giallo, scalinata (parte 7)',
     ring: [[-672.4, -624.86], [-669.19, -613.85], [-661.5, -600.41], [-653.59, -603.27], [-661.07, -628.6]],
-    ground: 2.2, floor: 3.41, floors: 4, steep: true,
+    street: 241.4, ground: 3.5, floor: 3.41, floors: 4,
     look,
     sides: {
       0: { rear: true },
@@ -29,7 +29,7 @@ const palazzi: Palazzo[] = [
   {
     name: 'Palazzo giallo, scalinata (parte 8)',
     ring: [[-669.19, -613.85], [-668.41, -611.19], [-686.96, -604.59], [-686.68, -591.31], [-661.5, -600.41]],
-    ground: 1.5, floor: 3.36, floors: 5, steep: true,
+    street: 242.8, ground: 5.4, floor: 3.36, floors: 5,
     look,
     sides: {
       0: { rear: true },

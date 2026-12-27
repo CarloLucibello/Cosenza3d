@@ -740,6 +740,54 @@
       "nota": "Il filare di alberi separa il percorso dalla sede stradale. Vista del primo lotto prima dei lavori sul viale.",
       "sha256": "8993ce994d9c109d58895fd7431262851f8f7fff301b1878238c0df6075555e3",
       "storica": true
+    },
+    {
+      "id": "viale-mancini-fontana-2024",
+      "viste": {
+        "parco": "dettaglio"
+      },
+      "direzione": "Dal bordo della fontana nel tratto meridionale, al crepuscolo.",
+      "data": "2024-02-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2024/02/07/parco-del-benessere-lattesa-e-quasi-finita-la-data-dellinaugurazione-si-avvicina-foto/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2024/02/parco-benessere_20240202-WA0086-1536x864.jpg",
+      "licenza": null,
+      "nota": "Si vedono la geometria della vasca, i gradoni a lato e la luce lungo il bordo.",
+      "sha256": "740f4b02d7f9ceae367ef5a5df75d44dfad25b3d7294098252e13b7997d160a8"
+    },
+    {
+      "id": "parco-benessere-viale-2024",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "In asse con il largo camminamento tra le piste.",
+      "data": "2024-02-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2024/02/07/parco-del-benessere-lattesa-e-quasi-finita-la-data-dellinaugurazione-si-avvicina-foto/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2024/02/parco-benessere_20240206_103301-1536x1152.jpg",
+      "licenza": null,
+      "nota": "Lastre, panchine geometriche e fasce verdi mostrano la disposizione dei percorsi al termine del cantiere.",
+      "sha256": "f9ee799a9ebd507903cdb19c05d5a2f9c0f91e2846abee29bc7e2df4f0a18ab7"
+    },
+    {
+      "id": "parco-benessere-percorso-tattile-2024",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dalla fascia tattile verso il prato e i fronti del viale.",
+      "data": "2024-02-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2024/02/07/parco-del-benessere-lattesa-e-quasi-finita-la-data-dellinaugurazione-si-avvicina-foto/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2024/02/parco-benessere_20240206_103618-1536x1152.jpg",
+      "licenza": null,
+      "nota": "Il percorso tattile piega fra le lastre e le aiuole con alberi giovani.",
+      "sha256": "563cc9ca5205b8a7bea74a6ce223a1a6141f1133348d428b03446acac0e6ef18"
     }
   ]
 }

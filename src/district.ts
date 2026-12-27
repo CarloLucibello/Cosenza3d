@@ -6,7 +6,7 @@ import type { LinkDistrict } from './collegamento.ts'
 import { addContext, type Block } from './context.ts'
 import type { Ground } from './geo.ts'
 import { joinModels } from './join.ts'
-import { blockColours, eastern } from './palazzi.ts'
+import { blockColours } from './palazzi.ts'
 import { addPlaces, type Place } from './places.ts'
 
 /**
@@ -19,7 +19,7 @@ export function standIn(scene:Scene,district:Group,area:Area,houses:Building[],g
   Object.assign(district.userData,{zone,range:reach})
   scene.add(district)
   const half=(b:Building)=>area.depth>area.width?b.ring[0][1]<area.z:b.ring[0][0]<area.x
-  const colours=blockColours(houses,area===east?eastern:undefined)
+  const colours=blockColours(houses)
   for (const blocks of whole?[houses]:[houses.filter(half),houses.filter(b=>!half(b))]) addContext(scene,blocks.map((b):Block=>[b.ring,b.h,colours(b)]),ground,area,{zone,beyond:reach},mobile)
 }
 

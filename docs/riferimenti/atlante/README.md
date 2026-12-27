@@ -16,11 +16,11 @@ Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di 
 | ↓ | A | B | C | D | E | F | G | H |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | [0](#a1) | [4](#b1) | [1](#c1) | [2](#d1) | [3](#e1) | [6](#f1) | [2](#g1) | [2](#h1) |
-| 2 | [1](#a2) | [20](#b2) | [0](#c2) | [5](#d2) | [2](#e2) | [2](#f2) | [1](#g2) | [1](#h2) |
+| 2 | [1](#a2) | [20](#b2) | [0](#c2) | [7](#d2) | [2](#e2) | [2](#f2) | [1](#g2) | [1](#h2) |
 | 3 | [0](#a3) | [0](#b3) | [6](#c3) | [2](#d3) | [2](#e3) | [14](#f3) | [1](#g3) | [1](#h3) |
 | 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [1](#e4) | [23](#f4) | [0](#g4) | [11](#h4) |
 | 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [11](#f5) | [16](#g5) | [2](#h5) |
-| 6 | [0](#a6) | [0](#b6) | [0](#c6) | [2](#d6) | [0](#e6) | [9](#f6) | [31](#g6) | [23](#h6) |
+| 6 | [0](#a6) | [0](#b6) | [0](#c6) | [2](#d6) | [0](#e6) | [9](#f6) | [32](#g6) | [25](#h6) |
 | 7 | [0](#a7) | [0](#b7) | [0](#c7) | [0](#d7) | [0](#e7) | [2](#f7) | [24](#g7) | [48](#h7) |
 
 | ↓ | O | P |
@@ -412,7 +412,7 @@ Grandi coperture dei padiglioni e variazioni di allineamento tra collina e citt�
 
 Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Via Piave](../indice.md#quartieri-centro_piave) · [Via Monte Santo](../indice.md#quartieri-centro_monte) · [Ex INAM, viale degli Alimena 8](../indice.md#traverse_inam) · [Ex INPS](../indice.md#via-isonzo_inps) · [Casa salmone, civico 65](../indice.md#via-isonzo_salmone) · [Condominio con logge crema e palazzo d’angolo](../indice.md#via-isonzo_moderno-nord) · [Casa chiara accanto al palazzo bugnato](../indice.md#via-isonzo_chiara) · [Palazzo bugnato di fronte all’ex INPS](../indice.md#via-isonzo_bugnato) · [Palazzi rosa e arancione fra via Monte San Michele e via Monte Grappa](../indice.md#via-isonzo_rosa) · [Palazzo arancio a corte](../indice.md#via-isonzo_arancio) · [Ex clinica Santoro, civico 38, e condominio accanto](../indice.md#via-isonzo_clinica) · [Isolato fra via Monte Grappa e la scalinata](../indice.md#via-isonzo_casa-rosa) · [Palazzo ocra lungo la scalinata](../indice.md#via-isonzo_ocra) · [Scalinata dei Leoni e araucaria](../indice.md#via-isonzo_scalinata)
+[Via Piave](../indice.md#quartieri-centro_piave) · [Via Monte Santo](../indice.md#quartieri-centro_monte) · [Villa Nuova, Piazza della Vittoria](../indice.md#quartieri-centro_villa-nuova) · [Ex INAM, viale degli Alimena 8](../indice.md#traverse_inam) · [Ex INPS](../indice.md#via-isonzo_inps) · [Casa salmone, civico 65](../indice.md#via-isonzo_salmone) · [Condominio con logge crema e palazzo d’angolo](../indice.md#via-isonzo_moderno-nord) · [Casa chiara accanto al palazzo bugnato](../indice.md#via-isonzo_chiara) · [Palazzo bugnato di fronte all’ex INPS](../indice.md#via-isonzo_bugnato) · [Palazzi rosa e arancione fra via Monte San Michele e via Monte Grappa](../indice.md#via-isonzo_rosa) · [Palazzo arancio a corte](../indice.md#via-isonzo_arancio) · [Ex clinica Santoro, civico 38, e condominio accanto](../indice.md#via-isonzo_clinica) · [Isolato fra via Monte Grappa e la scalinata](../indice.md#via-isonzo_casa-rosa) · [Palazzo ocra lungo la scalinata](../indice.md#via-isonzo_ocra) · [Scalinata dei Leoni e araucaria](../indice.md#via-isonzo_scalinata)
 
 <a id="g5"></a>
 

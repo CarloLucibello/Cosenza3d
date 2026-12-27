@@ -5,7 +5,8 @@ import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import { freeAfterUpload } from '../telefono.ts'
 
 const travertino = '#c4baa2', mattone = '#87493b'
-const pietra = (rustic = false) => ({ wall: travertino, brick: false, rustic, lower: { floors: 4, wall: travertino, brick: false, rustic } })
+const pietra = (rustic = false) => ({ wall: travertino, brick: false, rustic })
+const mattoni = { wall: mattone, brick: true }, sopra: Side['storeys'] = [undefined, mattoni, mattoni, mattoni]
 
 // visto: foto di maggio 2026 e di ottobre 2023 del fronte nord: angoli e basamento in travertino, mattoni dal 2° piano, portico, balconi curvi d'angolo,
 // angolo est con una campata in più (finestra grande a terra e al primo piano) e basamento in pietra davanti alla metà est.
@@ -13,16 +14,17 @@ const pietra = (rustic = false) => ({ wall: travertino, brick: false, rustic, lo
 const ring: Palazzo['ring'] = [[-489.39, -647.69], [-480.23, -621.06], [-517.28, -607.43], [-525.82, -633.77], [-519.94, -636.02], [-493.13, -646.26]]
 const holes: Palazzo['holes'] = [[[-499.31, -631.34], [-497.06, -625.29], [-491.32, -627.54], [-493.57, -633.58]], [[-505.4, -622.43], [-507.58, -628.45], [-513.62, -626.46], [-511.49, -620.47]]]
 const middle: Side = {
+  ...pietra(), storeys: sopra,
   shops: '........', rows: ['WWWWWWW', 'WBBBBBW', 'WWWWWWW', 'WWWWWWW'], bayWidths: [3.6, 3.9, 4, 4.3, 4.1, 4.5, 4.3],
   rollers: ['4911389', '3929883', '2060913', '5030409'],
 }
 const inps: Palazzo = {
   name: 'Ex INPS', ring, holes,
-  ground: 4.6, floor: 4.1, floors: 4,
-  look: { wall: mattone, brick: true, trim: '#a59b88', base: travertino, shutters: null, blind: '#b45a38', rail: 'bars', railColor: '#2e2d2c', railBase: { height: .7, color: '#a99e88' }, lower: { floors: 1, wall: travertino, brick: false } },
+  ground: 4.6, floor: 4.1, floors: 4, heights: [3.75, 4, 3.5, 5.15],
+  look: { wall: mattone, brick: true, trim: '#a59b88', base: travertino, shutters: null, blind: '#b45a38', rail: 'bars', railColor: '#2e2d2c', railBase: { height: .7, color: '#a99e88' } },
   sides: {
     0: { ...pietra(), trim: undefined, shops: '..W.W', rows: ['WWWWW'] },
-    1: { trim: undefined, shops: 'W.WW.W.', rows: ['WWWWWWW'] },
+    1: { ...pietra(), storeys: sopra, trim: undefined, shops: 'W.WW.W.', rows: ['WWWWWWW'] },
     2: { ...pietra(), trim: undefined, shops: '.W.W.', rows: ['WWWWW'] },
     3: { ...pietra(), shops: 'P', rows: ['W', 'D', 'D', 'D'], rollers: ['6', '9', '4', '9'] },
     4: middle,
@@ -37,7 +39,7 @@ const lite: Palazzo = {
   sides: {
     ...inps.sides,
     0: { ...pietra(), shops: '.....', rows: ['.....', '.....', 'W.W.W', 'W.W.W'] },
-    1: { shops: '........', rows: ['W.W.W.W.', 'W.W.W.W.', 'W.W.W.W.', 'W.W.W.W.'] },
+    1: { ...pietra(), storeys: sopra, shops: '........', rows: ['W.W.W.W.', 'W.W.W.W.', 'W.W.W.W.', 'W.W.W.W.'] },
     2: { ...pietra(), shops: '.....', rows: ['.....', '.....', 'W.W.W', 'W.W.W'] },
   },
 }
@@ -156,7 +158,7 @@ function pieces(s0: number, s1: number, y0: number, y1: number, holes: Hole[]) {
 export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
   const k = new Kit(), dirt = new Decals(), courses = new Decals()
   const level = ring.reduce((t, q) => t + ground(q[0], q[1]), 0) / ring.length
-  const first = level + inps.ground, slab = (i: number) => first + i * inps.floor, eave = slab(inps.floors)
+  const first = level + inps.ground, slab = (i: number) => inps.heights!.slice(0, i).reduce((sum, h) => sum + h, first), eave = slab(inps.floors)
   const attic = inps.roof.attic ?? .95
 
   // fronte nord: s dall'estremo est (a sinistra guardandolo dalla strada), out davanti al muro

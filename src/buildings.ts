@@ -3,7 +3,7 @@ import { cellAtlas, frenchWindow, surface, tileTint, weather } from './materials
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, west } from './areas.ts'
-import { eastern, houseKey, westBuilding, westLooks } from './palazzi.ts'
+import { apartmentBlock, blank, buildingLooks, houseKey, railing, type Profile } from './palazzi.ts'
 
 export type Building = {
   id: string
@@ -25,22 +25,16 @@ export type Building = {
   wall?: string
   cover?: string
   sheet?: true
+  profile?: Profile
 }
 
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces',Batch>&{ x:number, z:number }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails',Batch>&{ x:number, z:number }
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
-// Shares of the plasters read on the photographs from the bridges and from Corso Vittorio Emanuele, then the rarer ochres and pinks.
-const plaster=palette('#eadfc7','#eadfc7','#eadfc7','#ecd6b9','#ecd6b9','#ded1be','#ded1be','#dacab5','#dacab5','#e2ded9','#cacac6','#b6b3a9','#ecde9e','#dfc08a','#dcae90','#cfa27f')
-const freshPlaster=palette('#ead9b0','#e5c98f','#e9e4da','#dcb79a','#d9d3c8','#e3c7a8','#cf9f86','#efe3c4')
-// The commonest colours on the orthophoto, for the roofs that it does not show.
-const tiles=palette('#887465','#887465','#947e6c','#947e6c','#9e8773','#9d7764','#7a675a','#af9880')
-const newTiles=palette('#ae8a72','#a67963','#b18e77')
-const membrane=palette('#b9b1a4','#a8a49b','#c6bfb2','#b5a08d'), terrace=palette('#bfbbb2','#a5a29b','#b3afa7','#93918c','#ae998a','#ccc8c0','#a89d90')
 const shutters=palette('#4d5b48','#5d4a3b','#6b5846'), iron=new THREE.Color('#3b3936'), wood=new THREE.Color('#5a4334')
 const trim=palette('#eee2cb','#d8c6a9','#c9b99f','#f3e8d2')
 const canvas=palette('#a06852','#ede1c4','#d4b87b','#6f8274','#eeeada')
@@ -204,37 +198,40 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
 }
 
 export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
-  const zones=new Map<number,Sector>(), looks=[west,north,east].includes(area)?westLooks(data,area===east?eastern:undefined):null
+  const zones=new Map<number,Sector>(), district=[west,north,east].includes(area)
+  const looks=buildingLooks(data)
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch()})
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch()})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
-    if (looks) {
-      westBuilding(sector,b,looks.get(houseKey(b))!,shape,mobile,ground)
+    const profile=b.profile
+    const modern=profile && (b.modern || profile.era>=10) && !b.wall && !b.ring.some(p=>shopEdges?.has(p))
+    if (district || modern) {
+      apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district)
       continue
     }
     const {bottom,eave,kind,planes,faces:parts}=shape, holes=b.holes??[]
     const detailed=z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
     const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
-    const wall=choose(b.modern || tint()<.13?freshPlaster:plaster).multiplyScalar(.93+tint()*.12)
-    const cover=choose(kind==='flat'?membrane:tint()<(b.modern?.4:.1)?newTiles:tiles)
-    cover.multiplyScalar(.93+tint()*.12)
-    if (b.wall) wall.set(b.wall)
-    if (b.cover) cover.set(b.cover)
+    const wall=new THREE.Color(profile?.wall??b.wall??'#eadfc7')
+    const cover=new THREE.Color(profile?.cover??b.cover??(kind==='flat'?'#aaa49b':'#927c6a'))
     const tiled=tileTint(cover)
     const rough=wall.clone().lerp(raw,.72)
     const edge=choose(gutter), frame=choose(shutters)
-    const storey=3.15+tint()*.35, parapet=kind==='flat'?.8:0
+    const parapet=kind==='flat'?.8:0
+    const storey=profile?THREE.MathUtils.clamp((eave-buildingBase(b,ground))/profile.floors,2.85,3.8):3.15+tint()*.35
     const row=Math.floor(rand()*8)
 
-    const ridge=cover.clone().lerp(clay,b.sheet?0:.15)
-    const deck=kind==='flat'?b.modern && !b.cover?choose(terrace):cover:b.sheet?cover:null
+    const sheet=profile?.sheet??b.sheet
+    const ridge=cover.clone().lerp(clay,sheet?0:.15)
+    const deck=kind==='flat' || sheet?cover:null
     for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
-      if (deck) tri(terraces,points,deck,up)
+      if (deck && mobile) tri(walls,points,deck,up,[blank,blank,blank])
+      else if (deck) tri(terraces,points,deck,up)
       else tri(roofs,points,tiled,up,triangle.map(p=>tileUV(p,plane)))
       ridges(fixtures,triangle,plane,planes,eave,ridge)
     }
@@ -375,10 +372,11 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
 
   const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
-  const facade=looks?cellAtlas(material(surface('palazzi'),'render')):material(surface('plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,looks?'render':'plaster')
+  const facade=cellAtlas(material(surface('palazzi'),'render'),!district)
+  const roof=material(surface('roof'),'tiles'), plain=material(null,district?'render':'plaster')
   const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
-  // The west keeps its grey and flat roofs among the walls: without this they shade themselves in stripes.
-  if (looks) facade.shadowSide=THREE.BackSide
+  // Where flat roofs share a draw call with walls, cast only back faces to avoid self-shadowing.
+  if (district || mobile) facade.shadowSide=THREE.BackSide
   // Neighbouring sectors share their buffers: from afar one call draws the whole block.
   const blocks=new Map<number,Sector[]>(), side=4
   for (const sector of zones.values()) {
@@ -396,10 +394,10 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
   }
   // Beyond `reach` a block of sectors is one call; the relief of `fixtures` shows only within `close`, the plain boxes within `tall`.
   // The balconies of the painted blocks are solid parapets a storey tall: they count for more than the railings of the old town.
-  const reach=mobile?300:700, close=mobile?looks?300:180:680, tall=mobile?420:680, covered=new Map<Batch,number>()
+  const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, covered=new Map<Batch,number>()
   for (const sectors of blocks.values()) {
     const zone=new THREE.Box3()
-    for (const {roofs,eaves,details,fixtures} of sectors) {
+    for (const {roofs,eaves,details,fixtures,rails} of sectors) {
       covered.set(roofs,roofs.positions.length/3)
       for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)
       const plainCount=details.positions.length/3
@@ -407,6 +405,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       const whole=geometry([details,fixtures])
       // The distance is measured to the box, not to the sphere around a sector, which reaches 180 m further.
       const zone=whole.boundingBox ?? (whole.computeBoundingBox(), whole.boundingBox!)
+      if (rails.positions.length) add('Ringhiere',geometry([rails]),railing,{zone,range:close})
       if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone,range:tall})
       else {
         add('Dettagli',whole,plain,{zone,range:close})

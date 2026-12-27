@@ -23,7 +23,7 @@
 
 Il confronto è con il `dtm` a 1 m nell'area centrale. Muretti e gradini più stretti di 5 m non si vedono nel terreno: li disegnano i modelli. Lungo le rive del centro la griglia è tre volte più fitta.
 
-In Piazza Duomo il terreno di scena è abbassato localmente sotto la superficie delle rampe. Il profilo delle due rampe deriva dal DTM originale a 1 m e dal confronto con le foto. La correzione in `src/geo.ts` usa le stesse quote del modello e sfuma ai margini. [Rilievo della scalinata](duomo.md#misure-e-limiti).
+In Piazza Duomo il suolo viene da `src/duomo/rilievo.ts`, con un punto ogni metro, e si abbassa sotto scalinate e bordi modellati. `scripts/piazza.py` lo ricava dal `dtm`. [Piazza Duomo](places/piazza-duomo.md).
 
 Sotto le case il laser tocca terra di rado e il `dtm` ha punte spurie. `scripts/terrain.py` ignora quelle celle e raccorda il suolo dalle strade intorno.
 
@@ -35,7 +35,7 @@ Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri.
 
 | | Prima | Dopo |
 |---|---:|---:|
-| Case generate, centro e Corso | 6,76 | 0,79 |
+| Case generate, centro e Corso, con balconi | 6,76 | 0,88 |
 | Case generate, zona ovest, senza balconi | 8,51 | 0,61 |
 | Castello | 22,44 | 2,05 |
 | Duomo | 5,22 | 1,09 |
@@ -47,6 +47,8 @@ Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri.
 | Ponti del centro | 6,04 | 0,34 |
 
 Lo scarto che resta viene soprattutto dai bordi dei tetti, che a 1 m sfumano, dagli alberi sopra i tetti e dalle parti cambiate dopo i voli. Nel Castello pesa l'ala est: il LiDAR ne vede il pavimento, il modello ha la terrazza delle foto.
+
+Con le [schede degli edifici](edifici.md#schede-degli-edifici) lo scarto del centro e del Corso passa da 0,79 a 0,88 m rispetto a `099aa06`. Il confronto include i balconi aggiunti fuori sagoma. Togliendo dalle due scene i dettagli come nelle zone esterne, la media è 0,70 m in entrambe e il 90° percentile è 1,66 m. Le altre zone misurano 0,61 m a ovest, 0,72 m a nord e 0,39 m a est.
 
 **Verifica con una foto.** La posizione da cui è stata scattata [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg) si ricava dal profilo del colle nel LiDAR, da cupola e campanile di San Domenico e dalla quota del Ponte Alarico. Il profilo coincide entro 11 pixel su un'immagine larga 1.512. Per rivedere il punto apri `?view=57.6,240.4,-412.4,209.7,-0.3&hud=0`.
 
