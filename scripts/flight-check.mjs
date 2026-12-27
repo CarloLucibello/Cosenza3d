@@ -15,7 +15,7 @@ async function open(query='',context) {
   const page=context?await context.newPage():await browser.newPage({viewport:{width:1440,height:900}})
   page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
   page.on('pageerror',err=>errors.push(String(err)))
-  await page.goto(url+query)
+  await page.goto(url+query,{waitUntil:'domcontentloaded'})
   return page
 }
 const ready=page=>page.waitForFunction(()=>document.body.dataset.ready==='true')
@@ -37,6 +37,7 @@ async function controls(page) {
   await page.mouse.move(710,428,{steps:5})
   await page.mouse.up()
   assert.ok((await pose(page)).heading>start.heading+6)
+  assert.ok(await page.evaluate(()=>!document.fullscreenElement),'Il mouse mantiene la finestra normale')
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),start)
   await page.click('#pins')
@@ -208,8 +209,11 @@ async function mobile(phone) {
   await page.evaluate(()=>document.fonts.ready)
   await shot(page,'orizzontale')
   const full=page.getByRole('button',{name:'Schermo intero',exact:true})
-  await full.tap()
+  await full.waitFor()
+  await page.tap('#pins')
   await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
+  assert.ok(await page.locator('#marks').isHidden(),'Il primo tocco aziona anche il comando scelto')
+  await page.tap('#pins')
   const sticks=()=>page.locator('.stick').evaluateAll(nodes=>nodes.map(el=>{
     const b=el.getBoundingClientRect()
     return {x:b.x+b.width/2,y:b.y+b.height/2}
@@ -245,6 +249,9 @@ async function mobile(phone) {
   await page.waitForFunction(t=>window.sim.flight.elapsed>t+.1,frozen)
   assert.ok(await page.evaluate(()=>window.sim.flight.elapsed)<frozen+2)
   await page.tap('#guide')
+  assert.ok(await page.evaluate(()=>!document.fullscreenElement),'Dopo l’uscita, tocchi e rotazioni rispettano la scelta')
+  await full.tap()
+  await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
   await page.tap('#mini')
   await shot(page,'mappa-mobile')
   await page.locator('#content button').filter({hasText:'Teatro Rendano'}).tap()
@@ -305,7 +312,7 @@ async function mobile(phone) {
   await page.tap('#walk')
   assert.equal(await page.evaluate(()=>window.sim.flight.walker),null)
   await page.close()
-  console.log('Touch emulato OK · blocco verticale, schermo intero, due leve, rientro, rotazione, mappa e sguardo')
+  console.log('Touch emulato OK · blocco verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
 }
 
 async function benchmark(page,seconds,route) {
@@ -360,7 +367,14 @@ async function benchmark(page,seconds,route) {
 
 try {
   const page=await open()
+  await page.waitForFunction(()=>{
+    const bar=document.querySelector('#loading progress')
+    return bar?.offsetWidth>0 && bar.position>0 && bar.position<1 &&
+      document.querySelector('#loading-percent').textContent===bar.value+'%'
+  })
   await ready(page)
+  assert.ok(await page.locator('#loading').isHidden())
+  assert.equal(await page.locator('#loading progress').evaluate(bar=>bar.position),1)
   await page.evaluate(()=>document.fonts.ready)
   if (args.includes('--benchmark') || args.includes('--soak')) {
     await sleep(1000)

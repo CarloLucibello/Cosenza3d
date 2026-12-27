@@ -24,16 +24,37 @@ import { walkingSurface } from './walk/surface.ts'
 import { buildWest, type District } from './west.ts'
 
 const query=new URLSearchParams(location.search)
-async function data(file:string) {
-  const response=await fetch(import.meta.env.BASE_URL+'data/'+file)
-  if (!response.ok) throw new Error('Dati mancanti · '+file)
-  return response
+const assets=new THREE.LoadingManager()
+const downloadShare=50
+function progress(percent:number) {
+  const value=Math.round(percent)
+  el<HTMLProgressElement>('loading-progress').value=value
+  el('loading-percent').textContent=value+'%'
 }
-async function loadJSON<T>(file:string): Promise<T> {
-  return (await data(file)).json()
+assets.onProgress=(_,loaded,total)=>progress(downloadShare*loaded/total)
+
+function stage(percent:number,phase:string) {
+  progress(percent)
+  el('loading-phase').textContent=phase
+  // Let the browser paint before the next synchronous batch of geometry.
+  return new Promise<void>(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
+}
+
+async function data<T>(file:string,read:(response:Response)=>Promise<T>) {
+  assets.itemStart(file)
+  try {
+    const response=await fetch(import.meta.env.BASE_URL+'data/'+file)
+    if (!response.ok) throw new Error('Dati mancanti · '+file)
+    return await read(response)
+  } finally {
+    assets.itemEnd(file)
+  }
+}
+function loadJSON<T>(file:string): Promise<T> {
+  return data(file,response=>response.json())
 }
 async function dem(file:string) {
-  return new Int16Array(await (await data(file)).arrayBuffer())
+  return new Int16Array(await data(file,response=>response.arrayBuffer()))
 }
 
 async function start() {
@@ -71,7 +92,7 @@ async function start() {
   window.addEventListener('resize',resize)
   resize()
 
-  const textures=new THREE.TextureLoader()
+  const textures=new THREE.TextureLoader(assets)
   const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,soil]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
@@ -85,6 +106,7 @@ async function start() {
     textures.loadAsync(import.meta.env.BASE_URL+'data/branches.webp'),
     loadSurfaces(textures,mobile),
   ])
+  await stage(downloadShare,'Preparazione del terreno…')
   const historic=landscape(near,far,network.rivers,connection)
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
   const treeData=[...network.trees,...link.network.trees,...district.network.trees]
@@ -94,14 +116,17 @@ async function start() {
   const draw=photograph(renderer,camera,mobile,clock)
   const walls=riverbanks(scene,historic.water,ground)
   const bridges=crossings(scene,network.bridges,ground)
+  await stage(60,'Costruzione del centro storico…')
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile)
   const shopEdges=addShops(scene,ground,extra.buildings)
   addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
+  await stage(70,'Costruzione dei quartieri…')
   const outer=buildWest(scene,district,ground,mobile)
   const between=buildLink(scene,link,ground,mobile)
   terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
     {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,soil,true,bank)
+  await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
@@ -118,6 +143,7 @@ async function start() {
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees})
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings],link.context)
+  await stage(90,'Preparazione della vista…')
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
     renderer.shadowMap.needsUpdate=true
@@ -191,6 +217,7 @@ async function start() {
     draw(scene)
     if (first) {
       first=false
+      progress(100)
       el('loading').hidden=true
       el('hud').hidden=query.get('hud')==='0'
       document.body.dataset.ready='true'
@@ -204,7 +231,8 @@ async function start() {
 function fail(message:string) {
   const status=el('loading')
   status.hidden=false
-  status.querySelector('span')!.textContent=message
+  el('loading-meter').hidden=true
+  el('loading-phase').textContent=message
   if (!status.querySelector('button')) {
     const reload=document.createElement('button')
     reload.className='primary'
