@@ -457,6 +457,86 @@
       "storica": true,
       "nota": "Cartolina in bianco e nero. La data di caricamento è solo il limite superiore per la ripresa.",
       "sha256": "795368c5973c38bf3ffe20dd7f2ef93c99c1c63a9272c640f367ed3ee9ba04f4"
+    },
+    {
+      "id": "fotoamatori-duomo-di-cosenza-dalla-piazza",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/2-1-1024x683.jpg",
+      "licenza": null,
+      "nota": "Duomo di Cosenza dalla piazza.",
+      "sha256": "d42479000a6a67d01ddf94ec5187cd348d49680f3d1f9b08af27323fe98aa142"
+    },
+    {
+      "id": "fotoamatori-vicoli-e-architetture-del-centro-storico",
+      "viste": {
+        "abside": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/9-1024x683.jpg",
+      "licenza": null,
+      "nota": "Vicoli e architetture del centro storico.",
+      "sha256": "09177f710e296c1d499ab6c96fd254fb5929ee24fd9e753b0fa05f881f8e1471"
+    },
+    {
+      "id": "fotoamatori-piazzetta-nel-centro-storico",
+      "viste": {
+        "campagna": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/10-1-1024x683.jpg",
+      "licenza": null,
+      "nota": "Piazzetta nel centro storico.",
+      "sha256": "aa88e9d0c7eb0ee7dc735d5c2a2897fc90cf9714291604e426d73d7f970b9bcd"
+    },
+    {
+      "id": "fotoamatori-duomo-di-cosenza",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Jessica Tripodina",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Jessica-Tripodina-4-1024x682.jpeg",
+      "licenza": null,
+      "nota": "Duomo di Cosenza.",
+      "sha256": "2f641d48137a7808399876f6b27b3cce5b623aa1391093e7a34dac97a7cbfe17"
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-cattedrale",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": "Alessandra Scanga",
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/Pamoramica-Cattedrale-Cosenza-centro-storico-cose-da-vedere-spuntidiviaggio.jpg",
+      "licenza": null,
+      "nota": "Cattedrale di Santa Maria Assunta. Prospetti della cattedrale e spazio antistante.",
+      "sha256": "3958ab1b18159b0979d53a383eff7950a6034e64bed71fe769eafb7725db85de"
     }
   ]
 }

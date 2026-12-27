@@ -673,6 +673,39 @@
       "nota": "Fronte superiore con stemma, balaustra e ornamenti sul coronamento.",
       "sha256": "6ee6caacfd01dc6a5690a02e6c057e128fc95cb101b3f391f9816c73946aea04",
       "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-12",
+      "viste": {
+        "mab": "dettaglio"
+      },
+      "direzione": "Inquadratura ravvicinata del dettaglio.",
+      "data": "2017-01-12",
+      "tipoData": "pubblicazione",
+      "autore": "Marco Orrico",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-MarcoOrrico%20(2)-12012017-180205.JPG",
+      "licenza": null,
+      "nota": "Ettore e Andromaca su Corso Mazzini. Monumento del MAB in primo piano e contesto del corso.",
+      "sha256": "3c256198e475716082510aca5176dcb0403055009367839ee986012d523195e3",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-elmo-dei-bruzi",
+      "viste": {
+        "piazza-bruzi": "dettaglio"
+      },
+      "direzione": "Inquadratura ravvicinata del dettaglio.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/elmo-piazza-dei-Bruzi-Cosenza-moderna-1.jpg",
+      "licenza": null,
+      "nota": "Monumento dei Bruzi in Piazza dei Bruzi. Dettaglio del monumento e della piazza.",
+      "sha256": "f8f3503d925c66bdb3396f14d54c40ec5c7a7127bcc4d918e197acb1f20af647"
     }
   ]
 }

@@ -104,6 +104,22 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Aggetto a lame verticali sul lato sinistro e fronte porticato sul lato opposto.",
       "sha256": "014262eab3f1acfaa42f0c0c3ad1f7f1a96ed120b7a77b79b8dfdb41d6472e5e"
+    },
+    {
+      "id": "ricognizione-corso-mazzini-natale-instagram",
+      "viste": {
+        "centrale": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2026-12-15",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Instagram · Igers Cosenza",
+      "url": "https://www.instagram.com/p/Dg9-AYuIYEo/",
+      "immagine": "https://www.instagram.com/p/Dg9-AYuIYEo/media/?size=l",
+      "licenza": null,
+      "nota": "Luci natalizie su Corso Mazzini. Anteprima statica del post dedicato alle luminarie del corso.",
+      "sha256": "f5c5d512f5dd6fa7774351180762fdeecfc7c9abdbd46cecc7cf20702c571a24"
     }
   ]
 }

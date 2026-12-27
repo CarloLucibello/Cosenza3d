@@ -577,6 +577,90 @@
       "storica": true,
       "nota": "Ingombro del complesso sul profilo dei colli e tessuto edilizio a valle.",
       "sha256": "8538a8bff73e92743bacdcba46851cb00b02a38a79a2c98a38a9e5668691560d"
+    },
+    {
+      "id": "ricognizione-neve-2017-01",
+      "viste": {
+        "castello": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-11",
+      "tipoData": "scatto",
+      "autore": "Giuseppe Capalbo",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-CapalboGiuseppe%20(4)-12012017-174538.jpg",
+      "licenza": null,
+      "nota": "Centro storico e Castello innevati, 1. Veduta obliqua dal drone sul colle e sulle coperture.",
+      "sha256": "4ccd78e961f7636c9e3019c5cc883fd135f7dd47b0fde21e9d69abdc1007d9ce",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-02",
+      "viste": {
+        "castello": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-11",
+      "tipoData": "scatto",
+      "autore": "Giuseppe Capalbo",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-CapalboGiuseppe%20(5)-12012017-174548.jpg",
+      "licenza": null,
+      "nota": "Centro storico e Castello innevati, 2. Seconda prospettiva del rapporto tra colle ed edificato.",
+      "sha256": "f571ff81ab00a55cd62e6375808529306bd0f1f1dc48cfc985cf3ad69ae99270",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-03",
+      "viste": {
+        "castello": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-11",
+      "tipoData": "scatto",
+      "autore": "Giuseppe Capalbo",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-CapalboGiuseppe%20(3)-12012017-174614.jpg",
+      "licenza": null,
+      "nota": "Centro storico e Castello innevati, 3. Terza inquadratura della serie di vedute aeree.",
+      "sha256": "ed2b77e0d59bfbd4e568abe3a4db8ba45de3ed0dddaa05b709c569583ca379d4",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-05",
+      "viste": {
+        "castello": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-11",
+      "tipoData": "scatto",
+      "autore": "Giuseppe Capalbo",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-CapalboGiuseppe%20(1)-12012017-174646.jpg",
+      "licenza": null,
+      "nota": "Castello Svevo sotto la neve. Mura perimetrali, corte e ingombro del castello.",
+      "sha256": "f155067988fe5189f644dc64f833887ccb00a15f231f7ea99468f93a514b2145",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-castello-sul-colle",
+      "viste": {
+        "castello": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/Castello-normanno-svevo-cosa-vedere-a-cosenza.jpg",
+      "licenza": null,
+      "nota": "Castello sul colle San Pancrazio. Profilo del castello e del pendio.",
+      "sha256": "0c2d14c089993c31f73eefb8306e1d0d1cfda2ea2c9ac21ad8ee71577dd5109c"
     }
   ]
 }

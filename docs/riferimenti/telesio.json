@@ -570,6 +570,166 @@
       "storica": true,
       "nota": "Corrimano e parete laterale sulla scala ripida.",
       "sha256": "49807e560371c2fedb73e7970f9324207ca9c4278eee3e4480ba9249c02711eb"
+    },
+    {
+      "id": "ricognizione-scalinata-archi-sambiasi",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_archi_di_sambiasi,_scalinata_verso_corso_vittorio_emanuele_II,_02.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/35/Cosenza%2C_via_archi_di_sambiasi%2C_scalinata_verso_corso_vittorio_emanuele_II%2C_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Via Archi di Sambiasi verso Corso Vittorio Emanuele II. La scalinata in pietra sale tra facciate con balconi e passa sotto un arco.",
+      "sha256": "d7aa9efab7d46a6ea8d3f09b7b1d55872094b3410e25a4cd6d25b644f009aacc"
+    },
+    {
+      "id": "ricognizione-cortile-via-giostra-vecchia",
+      "viste": {
+        "vicoli": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_giostra_vecchia_2,_palazzo,_cortile_02.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/5/5c/Cosenza%2C_via_giostra_vecchia_2%2C_palazzo%2C_cortile_02.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Androne del palazzo al civico 2. Lo scatto riprende la scala interna, il doppio ordine di arcate, le colonne e la ringhiera in ferro.",
+      "sha256": "3f08b6264d4dafff83868f53a0363bcfd767c4d72091fa1bcb736b49de9b1b80"
+    },
+    {
+      "id": "ricognizione-reportage-antonio-misasi",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2012-10-17",
+      "tipoData": "scatto",
+      "autore": "Antonio Misasi",
+      "fonte": "Flickr",
+      "url": "https://www.flickr.com/photos/fotografofreelance81/8098225457/",
+      "immagine": "https://live.staticflickr.com/8056/8098225457_3588a96f53_b.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Scorcio del centro storico in bianco e nero. Passaggio in pendenza con basolato, muro basso, lampione e fronti intonacati.",
+      "sha256": "a7620ba5d13073d8e6296930cf16e727d28f999d89038d054e6000fa935abdb2"
+    },
+    {
+      "id": "fotoamatori-facciata-di-un-edificio-del-centro-storico",
+      "viste": {
+        "vicoli": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/3-1-1024x683.jpg",
+      "licenza": null,
+      "nota": "Facciata di un edificio del centro storico.",
+      "sha256": "f75ece7fed506459594820fa204f614dedea7704a758491753b2f1ddb1cb0772"
+    },
+    {
+      "id": "fotoamatori-vicolo-con-fronti-in-pietra",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/11-1024x683.jpg",
+      "licenza": null,
+      "nota": "Vicolo con fronti in pietra.",
+      "sha256": "24f6895e22bad8c6a79670dc4d9d7039c7e7ddc90f2088a741f52f6da4912a10"
+    },
+    {
+      "id": "fotoamatori-vicolo-con-motociclo-nel-centro-storico",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/12-1024x683.jpg",
+      "licenza": null,
+      "nota": "Vicolo con motociclo nel centro storico.",
+      "sha256": "a0d04acedb5fc457897ff8f805decd32c21fb1cbf71ef05b08af01158ab0e73e"
+    },
+    {
+      "id": "fotoamatori-murale-su-un-muro-del-centro-storico",
+      "viste": {
+        "vicoli": "dettaglio"
+      },
+      "direzione": "Inquadratura ravvicinata del dettaglio.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_1694-1024x502.jpg",
+      "licenza": null,
+      "nota": "Murale su un muro del centro storico.",
+      "sha256": "cce0324eebe62b4c5ae70cce8192fd7da1a3cce06ddfa40e8b835cf079d071b3"
+    },
+    {
+      "id": "fotoamatori-ingresso-e-facciata-di-una-strada-del-centro-storico",
+      "viste": {
+        "vicoli": "dettaglio"
+      },
+      "direzione": "Inquadratura ravvicinata del dettaglio.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_3582-1024x683.jpg",
+      "licenza": null,
+      "nota": "Ingresso e facciata di una strada del centro storico.",
+      "sha256": "745aea13a75b40d790aa8f3fe8dd4f4fd01dc43246623f69f402fa2b33572796"
+    },
+    {
+      "id": "fotoamatori-murale-su-una-parete-del-centro-storico",
+      "viste": {
+        "vicoli": "dettaglio"
+      },
+      "direzione": "Inquadratura ravvicinata del dettaglio.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_3589-1024x905.jpg",
+      "licenza": null,
+      "nota": "Murale su una parete del centro storico.",
+      "sha256": "d8494f43c3eb9683f599b6d72fd69f847229d4a6ea35321364dc126c96b1426a"
+    },
+    {
+      "id": "fotoamatori-vicolo-con-portali-in-pietra",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Jessica Tripodina",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Jessica-6-1024x682.jpeg",
+      "licenza": null,
+      "nota": "Vicolo con portali in pietra.",
+      "sha256": "3e6519c039b31af6a19b43a1f7896a3145c36fd65e8aa474f604eb37b1d75a30"
     }
   ]
 }

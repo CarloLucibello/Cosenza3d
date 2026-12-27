@@ -694,6 +694,311 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Inquadratura verticale con gli attraversamenti in successione, dalle arcate in pietra all’antenna.",
       "sha256": "7c7a4580080692773d86f1cb46e33a1155a02154c755b0f74596a2ef96ea1427"
+    },
+    {
+      "id": "fotoamatori-ponte-ferroviario-a-traliccio",
+      "viste": {
+        "ferrovia": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/4-2-1024x683.jpg",
+      "licenza": null,
+      "nota": "Ponte ferroviario a traliccio. Il traliccio, le pile e gli edifici sopra la sponda.",
+      "sha256": "77402bf55febba04a7256260ceff480cca5d267d4e5b9277921a84531d8b757d"
+    },
+    {
+      "id": "fotoamatori-ponte-di-calatrava-visto-dal-piano-pedonale",
+      "viste": {
+        "calatrava": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/8-1024x683.jpg",
+      "licenza": null,
+      "nota": "Ponte di Calatrava visto dal piano pedonale.",
+      "sha256": "385102139a0aab114b41159db4e5405d88ebefeceb6112363e369a55f94a7fbf"
+    },
+    {
+      "id": "fotoamatori-confluenza-e-centro-storico-al-crepuscolo",
+      "viste": {
+        "confluenza": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Giuseppe Tripodi",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/6-1-1024x683.jpg",
+      "licenza": null,
+      "nota": "Confluenza e centro storico al crepuscolo.",
+      "sha256": "899dc2ec9f142c6508bf20d8150cbb2819b4831df1dd6d4cbb74e440909059be"
+    },
+    {
+      "id": "fotoamatori-ponte-di-calatrava-illuminato-di-sera",
+      "viste": {
+        "calatrava": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/7-1-1024x654.jpg",
+      "licenza": null,
+      "nota": "Ponte di Calatrava illuminato di sera.",
+      "sha256": "b25e6d4c68b7463f6ebb1ad4fa04853d2084242208ad513e882878370cf01237"
+    },
+    {
+      "id": "fotoamatori-parapetto-del-ponte-di-calatrava",
+      "viste": {
+        "calatrava": "dettaglio"
+      },
+      "direzione": "Inquadratura ravvicinata del dettaglio.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Antonio-2-1024x683.jpeg",
+      "licenza": null,
+      "nota": "Parapetto del ponte di Calatrava. Sezione pedonale e parapetto visti all’altezza dell’impalcato.",
+      "sha256": "37e0a87acf08ad6b6f3939c17fef7ea378619d166e86119c2f52f66b55611dd5"
+    },
+    {
+      "id": "fotoamatori-ponte-sul-crati-e-citta-vecchia-al-crepuscolo",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Antonio-3-1024x683.jpeg",
+      "licenza": null,
+      "nota": "Ponte sul Crati e città vecchia al crepuscolo.",
+      "sha256": "4cd608f29acb06bd686739370220061a3f2311e7ddb6945871ef9b369ba21f8f"
+    },
+    {
+      "id": "fotoamatori-il-crati-e-i-ponti-da-un-punto-rialzato",
+      "viste": {
+        "calatrava": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Domenico-3-1024x706.jpeg",
+      "licenza": null,
+      "nota": "Il Crati e i ponti da un punto rialzato.",
+      "sha256": "802a2cf5706ae5afed90cf1831a65fbec35d2fc16c37b225915e5f5fb47f15bc"
+    },
+    {
+      "id": "fotoamatori-ponte-di-calatrava-illuminato",
+      "viste": {
+        "calatrava": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Domenico-12-1024x676.jpeg",
+      "licenza": null,
+      "nota": "Ponte di Calatrava illuminato.",
+      "sha256": "bdb37fcd92ec4bb056f02fab877735125159eec2e8008cbdc4f289bbc60c18da"
+    },
+    {
+      "id": "fotoamatori-ponte-sul-crati-e-alveo-del-fiume",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_1758-1024x683.jpg",
+      "licenza": null,
+      "nota": "Ponte sul Crati e alveo del fiume.",
+      "sha256": "b174858fe87935ed609f7d6a60e4a69962430eea97dce4c20e671d9e1bfcd956"
+    },
+    {
+      "id": "fotoamatori-ponte-sul-crati-con-la-citta-vecchia-sullo-sfondo",
+      "viste": {
+        "crati": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_3596-1024x683.jpg",
+      "licenza": null,
+      "nota": "Ponte sul Crati con la città vecchia sullo sfondo.",
+      "sha256": "f6b27781d7be0515735d067d19df63ad0086be8a6f47fd9ed569b0d621f2dadf"
+    },
+    {
+      "id": "fotoamatori-ponte-di-calatrava-visto-in-controluce",
+      "viste": {
+        "calatrava": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_3610-1024x756.jpg",
+      "licenza": null,
+      "nota": "Ponte di Calatrava visto in controluce.",
+      "sha256": "dad58570ee3a359ddec0bfbe25bc3651671272fe31d13f340af3214ef8816d58"
+    },
+    {
+      "id": "fotoamatori-ponte-di-calatrava-illuminato-di-notte",
+      "viste": {
+        "calatrava": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Jessica Tripodina",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Jessica-Tripodina-1-1024x682.jpeg",
+      "licenza": null,
+      "nota": "Ponte di Calatrava illuminato di notte.",
+      "sha256": "6355f10195119d80e33063e24b0c0a7c5a9b6f08c3ada5bd9a937a4826225071"
+    },
+    {
+      "id": "fotoamatori-vista-dal-ponte-di-calatrava",
+      "viste": {
+        "calatrava": "frontale"
+      },
+      "direzione": "Inquadratura pressoché frontale.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Jessica Tripodina",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Jessica-Tripodina-2-1024x682.jpeg",
+      "licenza": null,
+      "nota": "Vista dal ponte di Calatrava.",
+      "sha256": "91316380432f8d575397579319e9b549b07db055f45c45b3ca00741cfa7a45ad"
+    },
+    {
+      "id": "fotoamatori-ponte-sul-crati-con-argine-verde",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Jessica Tripodina",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Jessica-Tripodina-3-1024x682.jpeg",
+      "licenza": null,
+      "nota": "Ponte sul Crati con argine verde.",
+      "sha256": "fc6b089b94b2e46932a70ca8c6f1904759488d90a74922bc1b77158b794ee345"
+    },
+    {
+      "id": "ricognizione-cosenza-veduta-aerea-ponte",
+      "viste": {
+        "calatrava": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2022-07-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Il Giornale dell’Architettura",
+      "url": "https://ilgiornaledellarchitettura.com/2022/07/20/ritratti-di-citta-cosenza-fra-identita-e-innovazione-urbana/",
+      "immagine": "https://ilgiornaledellarchitettura.com/wp-content/uploads/2022/07/PONTE-SAN-FRANCESCO-DI-PAOLA.jpg",
+      "licenza": null,
+      "nota": "Veduta di ponte, ferrovia, Crati e quartieri moderni pubblicata nel ritratto di Cosenza.",
+      "sha256": "d3a55b98486b550f881e6376355f75ec680754f4d4625dccbca6f70e4d6e5245"
+    },
+    {
+      "id": "ricognizione-neve-2017-06",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2017-01-12",
+      "tipoData": "pubblicazione",
+      "autore": "Pietro Chiarello",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-PietroChiarello%20(17)-12012017-175822.JPG",
+      "licenza": null,
+      "nota": "Confluenza del Crati e del Busento sotto la neve. I due alvei, le sponde e gli attraversamenti presso la confluenza.",
+      "sha256": "d5cd8ac18b84871abbae3b5469073eddbe79200b746717929979a8ce13d08d3b",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-confluenza-crati-busento",
+      "viste": {
+        "confluenza": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/cosa-vedere-a-Cosenza-centro-storico-confluenza-Crati-Busento.jpeg",
+      "licenza": null,
+      "nota": "Confluenza del Crati e del Busento. Raccordo tra i fiumi, argini e costruzioni vicine.",
+      "sha256": "b0da3f12836fe7a8d8464c9b45dc71a73befb07ca3a2f89e2a98b3c34651b895"
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-ponte-calatrava",
+      "viste": {
+        "calatrava": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": "Alessandra Scanga",
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/panorama-sul-ponte-di-Calatrava-cosa-vedere-a-cosenza-vecchia-centro-storico.jpg",
+      "licenza": null,
+      "nota": "Ponte di San Francesco di Paola. Inquadratura del ponte di Calatrava.",
+      "sha256": "d513fba45cb8a923f10b3337e1e793397589bae85b49c09c7e83000ee0b1c6f3"
+    },
+    {
+      "id": "ricognizione-cosenza-by-night-3",
+      "viste": {
+        "calatrava": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2018-05-25",
+      "tipoData": "pubblicazione",
+      "autore": "Francesco (Comadjaerialphoto)",
+      "fonte": "Cosenza 2.0",
+      "url": "https://www.cosenzaduepuntozero.it/e-se-vi-dicessimo-che-questa-e-cosenza-vista-dallalto-foto-e-video/",
+      "immagine": "https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/djcoma3.jpg",
+      "licenza": null,
+      "nota": "Ponte di Calatrava, veduta aerea notturna. Impalcato, stralli e illuminazione del ponte.",
+      "sha256": "575f90bfdf88ac96af15c6c9783318533843de0cf6b0e363ac086996fbc23e4b"
     }
   ]
 }

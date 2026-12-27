@@ -383,6 +383,55 @@
       "licenza": null,
       "nota": "Limiti della pista blu del Campo Scuola, forma della copertura vicina e anello del Marulla prima del cantiere del 2026.",
       "sha256": "41e015bae28a8efe7c6aa99560d9ae8402fa32afc1f90f2b8e8e8b9740030965"
+    },
+    {
+      "id": "ricognizione-neve-2017-13",
+      "viste": {
+        "stadio": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-12",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/IMG_1954-12012017-180242.JPG",
+      "licenza": null,
+      "nota": "Stadio San Vito sotto la neve. La galleria attribuisce genericamente lo scatto al web.",
+      "sha256": "fbe7582b7211d7a73b80977e541b07de5abe479a5b3891b4b9e0e2a51bf9555d",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-stadio-marulla-dallalto",
+      "viste": {
+        "stadio": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2016-10-26",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stadio_San_Vito-Marulla_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/38/Stadio_San_Vito-Marulla_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Stadio San Vito-Marulla durante Cosenza–Aversa Normanna. La vista aerea mostra l’impianto ovale, la pista di atletica e la disposizione delle tribune.",
+      "sha256": "aaeb699665f4f18dd208a6215022b454019857eb4178a800fdf09e99ccef4038"
+    },
+    {
+      "id": "ricognizione-campo-scuola-pista",
+      "viste": {
+        "campo-scuola": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2023-09-22",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "Cosenza Channel / servizio immagini LAC News24",
+      "url": "https://www.cosenzachannel.it/societa/cosenza-nuova-pista-di-atletica-leggera-per-il-campo-scuola-hsvseczb",
+      "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1kdih1rbvbc34tzisze/0/pista_cosenza.jpeg?f=3%3A2",
+      "licenza": null,
+      "nota": "Pista blu del Campo Scuola di Cosenza. Veduta dal piano pista: corsie blu, prato interno, pedane rosse, alberi e torri faro sullo sfondo. La prospettiva aiuta a leggere il rapporto fra pista e campo centrale.",
+      "sha256": "fd7a31925bd02f89c97750e3c711fb63b6870a338af9331f6134dd0dd4ac10d6"
     }
   ]
 }

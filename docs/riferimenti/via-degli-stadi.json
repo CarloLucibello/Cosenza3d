@@ -51,6 +51,13 @@
       "sagome": [],
       "gioco": null,
       "sopralluogo": "Cercare il cancello fra i pilastri in mattoni e verificare il numero civico."
+    },
+    "murale-mandioh": {
+      "nome": "Murale di Mandioh",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Verificare il civico e riprendere sia il prospetto dipinto sia l’angolo con il fabbricato."
     }
   },
   "foto": [
@@ -297,6 +304,54 @@
       "storica": true,
       "nota": "Muretto, pilastri in laterizio, inferriata e facciata oltre gli alberi. Il tratto preciso della via resta da individuare.",
       "sha256": "0534398c3f3cb45f56df1142b0fa314601c660dd32686fce35d259f2fbbe6ef3"
+    },
+    {
+      "id": "ricognizione-murale-mandioh",
+      "viste": {
+        "murale-mandioh": "frontale"
+      },
+      "direzione": "Vista dal livello della strada.",
+      "data": "2026-03-27",
+      "tipoData": "pubblicazione",
+      "autore": "Diodato Campagna",
+      "fonte": "JuzaPhoto",
+      "url": "https://www.juzaphoto.com/galleria.php?l=it&t=5263303",
+      "immagine": "https://img4.r3-it.storage.cloud.it/uploads_hr/5263303_large44888.jpg",
+      "licenza": null,
+      "nota": "Oltre il Muro del Silenzio, via degli Stadi. Murale di Mandioh e supporto su via degli Stadi.",
+      "sha256": "4617df46b9448c59f42595860a930f288d5e06ba6466747f6d669103becff2f1"
+    },
+    {
+      "id": "ricognizione-torri-stadi-01-orig",
+      "viste": {
+        "torri": "frontale"
+      },
+      "direzione": "Vista dal livello della strada.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-01_orig.jpg",
+      "licenza": null,
+      "nota": "Complesso residenziale Quattro Torri, vista frontale. Vista dal basso che mostra più torri, il basamento commerciale continuo, i piani residenziali, balconi, fasce e differenti altezze dei corpi.",
+      "sha256": "d992cfdbec9c21a9067647c4614a8af2a80b6dec7c8442e47cf388e56575e77b"
+    },
+    {
+      "id": "ricognizione-torri-stadi-02-orig",
+      "viste": {
+        "torri": "scorcio"
+      },
+      "direzione": "Vista dal livello della strada.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-02_orig.jpg",
+      "licenza": null,
+      "nota": "Complesso residenziale Quattro Torri, vista laterale. Prospettiva obliqua sulle torri e sul basamento, con ritmo dei balconi, fasce scure verticali, tetti piani e accessi commerciali.",
+      "sha256": "14d8ef0f9b91deceb51abcef4ab84b79e5e22630e9bb707674f41d89c18884d6"
     }
   ]
 }

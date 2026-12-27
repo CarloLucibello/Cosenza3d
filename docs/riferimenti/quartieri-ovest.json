@@ -734,6 +734,22 @@
       "licenza": null,
       "nota": "Secondo angolo dell’incrocio e dei negozi al piano terra. Complementare ma ravvicinata alla foto 230318.",
       "sha256": "c1a252934d9301baeb90802b5a84edbdcbe857929ff3dc40951ad6685318e085"
+    },
+    {
+      "id": "ricognizione-viale-della-repubblica",
+      "viste": {
+        "viale-repubblica": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Quicosenza",
+      "url": "https://quicosenza.it/news/100292-viale-della-repubblica-e-via-alimena-senza-acqua-da-15-giorni-cittadini-esasperati/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/fogne-viale-della-repubblica-7.jpg",
+      "licenza": null,
+      "nota": "Strada residenziale sul viale della Repubblica. Scorcio di carreggiata residenziale e fronti edilizi dalla cronaca su viale della Repubblica e via Alimena.",
+      "sha256": "46467124eb2e88228e75d4239f4bde82f9ab0a5778ab6cf1052b44eff0f7f283"
     }
   ]
 }

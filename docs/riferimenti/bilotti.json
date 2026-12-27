@@ -888,6 +888,22 @@
       "licenza": null,
       "nota": "Imbocco delle due strade ai lati della torre, cortili a est del Corso, isolato bianco e falde a sud della piazza.",
       "sha256": "1c823172bb1686f39d10973e9bb0cbfb0bf1f47634a4a678c08b6efe521e19f1"
+    },
+    {
+      "id": "ricognizione-piazza-bilotti-mercatini-instagram",
+      "viste": {
+        "piazza": "dettaglio"
+      },
+      "direzione": "Inquadratura ravvicinata del dettaglio.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Instagram · Cosenza 2.0",
+      "url": "https://www.instagram.com/p/BqffmDSBt7t/",
+      "immagine": "https://www.instagram.com/p/BqffmDSBt7t/media/?size=l",
+      "licenza": null,
+      "nota": "Mercatini di Natale in Piazza Bilotti. Anteprima statica pubblicata da Cosenza 2.0.",
+      "sha256": "cb678b7a29d2ad2de2499713007771a93942a1925d8f992128f8951f6126990d"
     }
   ]
 }
