@@ -361,6 +361,19 @@ async function mobile(phone) {
   await page.tap('#walk')
   assert.equal(await page.evaluate(()=>window.sim.flight.walker),null)
   await page.close()
+
+  const manual=await open('&schermo=manuale',phone)
+  await manual.setViewportSize({width:844,height:390})
+  await ready(manual)
+  await manual.tap('#pins')
+  assert.ok(await manual.locator('#marks').isHidden())
+  await manual.tap('#mini')
+  assert.ok(await manual.locator('#panel').isVisible())
+  assert.equal(await manual.evaluate(()=>document.fullscreenElement),null)
+  await manual.tap('#close')
+  await manual.getByRole('button',{name:'Schermo intero',exact:true}).tap()
+  await manual.waitForFunction(()=>document.fullscreenElement===document.documentElement)
+  await manual.close()
   console.log('Touch emulato OK · blocco verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
 }
 
