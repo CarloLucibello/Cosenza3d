@@ -1,6 +1,7 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
 // For pages outside the game use name=pagina:contribuisci.html?settore=d1
+// REPORT_PHOTO=<file> attaches a photo to a screenshot of segnala.html.
 import { preview } from 'vite'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -30,13 +31,21 @@ try {
       if (target.origin!==new URL(host.resolvedUrls.local[0]).origin) throw new Error('URL della pagina non locale')
       await page.goto(target.href)
       if (target.pathname.endsWith('/contribuisci.html')) await page.waitForFunction(()=>document.body.dataset.atlasReady==='true')
+      const reportPhoto=target.pathname.endsWith('/segnala.html') && process.env.REPORT_PHOTO
+      if (reportPhoto) {
+        await page.locator('#photo-file').setInputFiles(reportPhoto)
+        await page.locator('#photo-preview').waitFor({state:'visible'})
+      }
       await page.evaluate(async ()=>{
         await document.fonts.ready
-        const images=[...document.images]
+        const images=[...document.images].filter(img=>img.hasAttribute('src'))
         for(const img of images) img.loading='eager'
         await Promise.all(images.map(img=>img.decode()))
       })
-      await page.screenshot({path:join(out,name+'.jpg'),quality:90})
+      if (reportPhoto && process.env.PHONE) await page.evaluate(id=>{
+        (document.getElementById(id) || document.getElementById('photo-section')).scrollIntoView({block:'start'})
+      },target.hash.slice(1))
+      await page.screenshot({path:join(out,name+'.jpg'),quality:90,fullPage:!!reportPhoto && !process.env.PHONE})
       playing=false
       continue
     }

@@ -213,6 +213,8 @@ async function reportView(page) {
     assert.equal(query.has('piedi'),walking)
     assert.deepEqual(query.get('view').split(',').map(Number),[snapshot.x,snapshot.y,snapshot.z,snapshot.heading,snapshot.pitch])
     assert.ok(await page.locator('#report-place').inputValue())
+    await page.locator('#photo-section summary').click()
+    assert.ok(await page.locator('#choose-photo').isVisible())
     const target=new URL(await page.locator('#view-link').getAttribute('href'),page.url())
     target.searchParams.set('check','1')
     await page.goto(target.href)
