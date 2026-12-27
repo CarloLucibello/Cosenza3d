@@ -394,7 +394,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     scene.add(mesh)
   }
   // Beyond `reach` a block of sectors is one call; the relief of `fixtures` shows only within `close`, the plain boxes within `tall`.
-  const reach=mobile?300:700, close=mobile?170:520, tall=mobile?420:680, covered=new Map<Batch,number>()
+  const reach=mobile?300:700, close=mobile?150:680, tall=mobile?420:680, covered=new Map<Batch,number>()
   for (const sectors of blocks.values()) {
     const zone=new THREE.Box3()
     for (const {roofs,eaves,details,fixtures} of sectors) {
@@ -408,7 +408,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone,range:tall})
       else {
         add('Dettagli',whole,plain,{zone,range:close})
-        if (plainCount) add('Dettagli',share(whole,0,plainCount),plain,{zone,beyond:close,range:tall},false)
+        if (plainCount && close<tall) add('Dettagli',share(whole,0,plainCount),plain,{zone,beyond:close,range:tall},false)
       }
     }
     for (const [name,layer,look] of [['Facciate','walls',facade],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {

@@ -62,7 +62,7 @@ function simplify(ring: Point[], tolerance: number) {
   return kept;
 }
 
-function addContextBuilding(batch: Batch, ring: Point[], height: number, ground: (x: number, z: number) => number, rand: () => number, tolerance: number) {
+function addContextBuilding(batch: Batch, ring: Point[], height: number, ground: (x: number, z: number) => number, rand: () => number, tolerance: number, small: number) {
   const bases = ring.map(([x, z]) => ground(x, z));
   if (bases.some(y => !Number.isFinite(y))) return;
 
@@ -98,6 +98,8 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
     const before = (i + ring.length - 1) % ring.length
     return wallAt[i] >= 0 ? [wallAt[i], wallAt[i] + 3] : wallAt[before] >= 0 ? [wallAt[before] + 1, wallAt[before] + 2] : undefined;
   };
+  // Below two pixels of the farthest version, the block is left out of it.
+  if (area(ring) < small) return;
   const kept = simplify(ring, Math.min(tolerance, 0.1 * Math.sqrt(area(ring))));
   const corners = kept.map(corner);
   if (kept.length === ring.length || corners.some(c => !c)) {
@@ -129,7 +131,7 @@ function makeGeometry(batch: Batch) {
  * (the camera's pixel is as wide as the tolerance there): each block is drawn by exactly one of the two versions.
  */
 export function addContext(scene: THREE.Object3D, context: [Point[], number][], ground: (x: number, z: number) => number, district=center, levels?: object, mobile=true): void {
-  const far = mobile ? 1800 : 4500, tolerance = 3;
+  const far = mobile ? 1800 : 4500, tolerance = 3, small = mobile ? 60 : 200;
   const zones = new Map<string, Batch>();
   for (let i = 0; i < context.length; i++) {
     const [inputRing, height] = context[i];
@@ -146,7 +148,7 @@ export function addContext(scene: THREE.Object3D, context: [Point[], number][], 
     const key = levels ? '' : `${Math.floor(x / 2000)},${Math.floor(z / 2000)}`;
     let batch = zones.get(key);
     if (!batch) zones.set(key, batch = makeBatch());
-    addContextBuilding(batch, ring, height, ground, seeded(i + 1), tolerance);
+    addContextBuilding(batch, ring, height, ground, seeded(i + 1), tolerance, small);
   }
 
   const material = weather(new THREE.MeshLambertMaterial({ vertexColors: true, map:surface('modern'), side: THREE.DoubleSide }),'plaster')
