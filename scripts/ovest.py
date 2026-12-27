@@ -214,7 +214,6 @@ def housing(areas, roads):
                 (models if ident in named else jobs).append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
             elif not LINK.intersects(poly):
                 outside.append((poly, h))
-    roofs.CUT = 130  # fewer, larger parts: the district has a triangle budget
     selected = buildings.assemble(jobs, RASTER, set())
     # A model replaces the whole footprint and reads its height, so the footprint stays in one piece.
     # The roof planes of a model of ordinary size are kept as `parts`, for models that follow the LiDAR roofs.
