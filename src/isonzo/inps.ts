@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { Block, Palazzo, Side } from '../corso/types.ts'
 import type { Ground } from '../geo.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
-import { freeAfterUpload, onPhone } from '../telefono.ts'
+import { freeAfterUpload } from '../telefono.ts'
 
 const travertino = '#c4baa2', mattone = '#a15d49'
 const pietra = (rustic = false) => ({ wall: travertino, brick: false, rustic, lower: { floors: 4, wall: travertino, brick: false, rustic } })
@@ -31,7 +31,7 @@ const inps: Palazzo = {
   roof: { kind: 'flat', color: '#9d9a92', attic: .4 },
 }
 
-// telefono: niente cortili (diventano macchie scure sul tetto, e l'ostacolo è pieno) e fianchi con meno finestre; `palazzi` sceglie al momento della costruzione
+// telefono: niente cortili (diventano macchie scure sul tetto, e l'ostacolo è pieno) e fianchi con meno finestre
 const lite: Palazzo = {
   ...inps, holes: [],
   sides: {
@@ -52,11 +52,11 @@ const annesso: Palazzo = {
   roof: { kind: 'flat', color: '#8f8d88', attic: .25, equipment: false },
 }
 
+const replace = ['7daecc8e2add4f3b-0']
+
 /** Ex sede INPS, isolato fra via Isonzo e via Monte San Michele. */
-export default {
-  replace: ['7daecc8e2add4f3b-0'],
-  get palazzi() { return [onPhone() ? lite : inps, annesso] },
-} satisfies Block as Block
+export default { replace, palazzi: [inps, annesso] } satisfies Block as Block
+export const light: Block = { replace, palazzi: [lite, annesso] }
 
 // i colori del generatore passano da qui: un po' meno saturi e più chiari
 const tone = (value: string) => { const c = new THREE.Color(value), g = c.r * .3 + c.g * .59 + c.b * .11; return c.lerp(new THREE.Color(g, g, g), .24).multiplyScalar(1.12) }
@@ -77,7 +77,7 @@ function streakMap() {
   const g = canvas.getContext('2d')!, image = g.createImageData(16, 64)
   for (let y = 0; y < 64; y++) for (let x = 0; x < 16; x++) {
     const side = 1 - Math.abs(x / 7.5 - 1) ** 3, fall = y < 28 ? 1 : (1 - (y - 28) / 35) ** 1.1, i = 4 * (y * 16 + x)
-    image.data.set([24, 21, 17, Math.round(255 * .94 * side * fall)], i)
+    image.data.set([24, 21, 17, Math.round(255 * .74 * side * fall)], i)
   }
   g.putImageData(image, 0, 0)
   const map = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
@@ -318,7 +318,7 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
     corner(w, alongW, sideW, n, [-sideW[1], sideW[0]], 3.4, 2.5, 1.4)
   }
 
-  if (onPhone()) for (const h of holes!) k.cap('cortile', h as P2[], eave + .07)
+  if (mobile) for (const h of holes!) k.cap('cortile', h as P2[], eave + .07)
 
   // il generatore stende un cornicione chiaro al primo piano: in foto il travertino è liscio, lo copro del colore del muro
   {
@@ -365,6 +365,7 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
   }
   group.add(dirt.mesh('sporco', streakMap(), 0x4a443c, .4))
   const zone = new THREE.Box3().setFromPoints(ring.flatMap(p => [new THREE.Vector3(p[0], level - 2, p[1]), new THREE.Vector3(p[0], eave + 4, p[1])]))
-  for (const mesh of group.children) Object.assign(mesh.userData, { zone, range: mobile ? 200 : 700 })
+  // Without a range of their own the opaque meshes join those of the nearby places, which spares phones a dozen calls.
+  for (const mesh of group.children) if (!mobile || mesh.name === 'sporco') Object.assign(mesh.userData, { zone, range: mobile ? 120 : 700 })
   return group
 }

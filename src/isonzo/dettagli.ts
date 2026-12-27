@@ -116,5 +116,7 @@ export function dettagli(ground: Ground, mobile = false) {
     pale: paint(0xdfe1dc), stone: paint(0xc3bdb1), plaster: paint(0xdccfb2), awning: paint(0x2454b4, 'smooth'), lamp: paint(0x8b9294, 'smooth'),
     globe: new THREE.MeshLambertMaterial({ color: 0xf5f0e2, emissive: 0x4a4638 }),
   })
+  // The glowing globes cannot join the other meshes: from afar they are not worth a call.
+  for (const mesh of group.children) if (mesh.name === 'globe') { mesh.userData.range = mobile ? 150 : 600; mesh.castShadow = false }
   return group
 }
