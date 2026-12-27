@@ -1,8 +1,9 @@
 import * as THREE from 'three'
-import { frenchWindow, surface, weather } from './materials.ts'
+import { cellAtlas, frenchWindow, surface, weather } from './materials.ts'
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, west } from './areas.ts'
+import { houseKey, westBuilding, westLooks } from './palazzi.ts'
 
 export type Building = {
   id: string
@@ -24,8 +25,8 @@ export type Building = {
 
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
-type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>&{ x:number, z:number }
-type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>&{ x:number, z:number }
+export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
 const plaster=palette('#d9ccb3','#cfc0a4','#e4dac6','#c4b8a3','#bcb3a4','#d8c598','#e6dab4','#d3b27c','#dcc3a6','#d7ab8e','#c9b79c','#e9e3d6','#b5a78f','#dfcfb4','#ad9f89','#cda78a')
@@ -126,7 +127,7 @@ export function tileUV([x,z]:Point,[a,b]:Plane):Point {
   return [(x*b-z*a)/steep/tileSize,(x*a+z*b)/steep*Math.hypot(1,steep)/tileSize]
 }
 
-type Wall={ a:Point, b:Point, normal:Point, shared:boolean }
+export type Wall={ a:Point, b:Point, normal:Point, shared:boolean }
 export function outline(ring:Point[],hole:boolean,party:number[]) {
   const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
   return ring.map((a,i):Wall=>{
@@ -150,16 +151,63 @@ function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:numbe
   }
 }
 
+// The cap along the seams of a roof triangle.
+export function ridges(out:Batch,triangle:Point[],plane:Plane,planes:Plane[],eave:number,color:THREE.Color) {
+  // Exactly one of the planes sharing a ridge contributes its cap.
+  for (let k=0;k<planes.indexOf(plane);k++) {
+    const seam=(p:Point)=>Math.abs(planeHeight(planes[k],p)-planeHeight(plane,p))<.0001
+    const ends=triangle.filter(seam)
+    if (ends.length!==2) continue
+    const [a,c]=ends, dx=c[0]-a[0], dz=c[1]-a[1], length=Math.hypot(dx,dz)
+    if (length<1.6) continue
+    const crest=([x,z]:Point,s:number):Vec=>{
+      const q:Point=[x-dz/length*s,z+dx/length*s]
+      return [q[0],eave+lift(planes,q)+(s?.022:.115),q[1]]
+    }
+    for (const s of [-.135,.135]) quad(out,crest(a,0),crest(c,0),crest(c,s),crest(a,s),color,up)
+  }
+}
+
+// Offset of a corner of the outline, mitred with the other side there when that one is offset too.
+export function mitre(at:Point,side:Wall,other:Wall,joined:boolean,reach:number):Point {
+  const {normal}=side, k=1+normal[0]*other.normal[0]+normal[1]*other.normal[1]
+  const s=!joined || k<.45?normal:[(normal[0]+other.normal[0])/k,(normal[1]+other.normal[1])/k]
+  return [at[0]+s[0]*reach,at[1]+s[1]*reach]
+}
+
+// The overhang follows the roof plane beyond the wall, mitred with the next exposed side.
+export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave:number,hole:boolean,
+  slope:(corners:Point[],drop:number[],plane:Plane)=>void,fascia:(a:Vec,b:Vec,c:Vec,d:Vec,soffit:boolean)=>void) {
+  const {a,b:c,normal}=sides[i], side=sides[i], reach=hole?.25:.42
+  const spot=(t:number):Point=>[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]
+  const corner=(at:Point,other:Wall)=>mitre(at,side,other,!other.shared,reach)
+  const inner=cuts.map(spot), outer=inner.map(([x,z]):Point=>[x+normal[0]*reach,z+normal[1]*reach])
+  outer[0]=corner(a,sides[(i+sides.length-1)%sides.length])
+  outer[outer.length-1]=corner(c,sides[(i+1)%sides.length])
+  for (let k=1;k<cuts.length;k++) {
+    const plane=planeAt(planes,spot((cuts[k-1]+cuts[k])/2))
+    const p=(q:Point,drop=0):Vec=>[q[0],eave+planeHeight(plane,q)+.03-drop,q[1]]
+    slope([inner[k-1],inner[k],outer[k],outer[k-1]],[0,0,0,0],plane)
+    fascia(p(outer[k-1]),p(outer[k]),p(outer[k],.17),p(outer[k-1],.17),false)
+    fascia(p(outer[k-1],.17),p(outer[k],.17),p(inner[k],.17),p(inner[k-1],.17),true)
+  }
+}
+
 export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
-  const zones=new Map<number,Sector>()
+  const zones=new Map<number,Sector>(), looks=area===west?westLooks(data):null
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
     if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),terraces:makeBatch()})
-    const {walls,roofs,eaves,details,terraces}=zones.get(key)!
-    const {bottom,eave,kind,planes,faces:parts}=shapeOf(b,ground), holes=b.holes??[]
-    const detailed=area!==west && z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
+    const sector=zones.get(key)!, {walls,roofs,eaves,details,terraces}=sector
+    const shape=shapeOf(b,ground)
+    if (looks) {
+      westBuilding(sector,b,looks.get(houseKey(b))!,shape,mobile,ground)
+      continue
+    }
+    const {bottom,eave,kind,planes,faces:parts}=shape, holes=b.holes??[]
+    const detailed=z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
     const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
     const wall=choose(b.modern || tint()<.13?freshPlaster:plaster).multiplyScalar(.93+tint()*.12)
     const cover=choose(kind==='flat'?membrane:tint()<(b.modern?.4:.1)?newTiles:tiles).multiplyScalar(.93+tint()*.12)
@@ -169,25 +217,12 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     const row=Math.floor(rand()*8)
 
     const ridge=cover.clone().lerp(clay,.62)
-    const deck=kind==='flat' && b.modern && area!==west?choose(terrace):null
+    const deck=kind==='flat' && b.modern?choose(terrace):null
     for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
-      if (area===west && kind==='flat') tri(details,points,cover,up)
-      else if (deck) tri(terraces,points,deck,up)
+      if (deck) tri(terraces,points,deck,up)
       else tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
-      // Exactly one of the planes sharing a ridge contributes its cap.
-      for (let k=0;k<planes.indexOf(plane);k++) {
-        const seam=(p:Point)=>Math.abs(planeHeight(planes[k],p)-planeHeight(plane,p))<.0001
-        const ends=triangle.filter(seam)
-        if (ends.length!==2) continue
-        const [a,c]=ends, dx=c[0]-a[0], dz=c[1]-a[1], length=Math.hypot(dx,dz)
-        if (length<1.6) continue
-        const crest=([x,z]:Point,s:number):Vec=>{
-          const q:Point=[x-dz/length*s,z+dx/length*s]
-          return [q[0],eave+lift(planes,q)+(s?.022:.115),q[1]]
-        }
-        for (const s of [-.135,.135]) quad(details,crest(a,0),crest(c,0),crest(c,s),crest(a,s),ridge,up)
-      }
+      ridges(details,triangle,plane,planes,eave,ridge)
     }
     const accents=seeded(b.id+':fixtures')
     if (kind!=='flat' && detailed && accents()<.37) {
@@ -256,26 +291,6 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
             // Damp and dirt towards the street.
             for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<top-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.76
           }
-          if (area===west && length>=6 && !hole && b.h>=8) {
-            const count=Math.floor((low-parapet-base)/storey)
-            const glassFront=length>12 && rand()<.45
-            const rail=rand()<.42?iron:edge
-            for (let f=1;f<count;f++) {
-              const y=low-parapet-storey*f+.22
-              if (!glassFront || y<base+3.6) continue
-              for (let j=0;j<bays;j+=4) {
-                const l=(j+.06)/bays, r=(Math.min(bays,j+3)-.06)/bays
-                if (r-l<.07) continue
-                quad(details,point(l,y),point(r,y),point(r,y,1.08),point(l,y,1.08),slabColor,up)
-                quad(details,point(l,y-.18,1.08),point(r,y-.18,1.08),point(r,y,1.08),point(l,y,1.08),trim[0],facing)
-                quad(details,point(l,y,1.06),point(r,y,1.06),point(r,y+.84,1.06),point(l,y+.84,1.06),rail,facing)
-                if (accents()<.16) {
-                  const tint=canvas[Math.floor(accents()*canvas.length)]
-                  quad(details,point(l,y+2.67),point(r,y+2.67),point(r,y+2.13,1.2),point(l,y+2.13,1.2),tint,up)
-                }
-              }
-            }
-          }
           if (detailed && !hole && !upper) {
             const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
             const casing=half+.14/length
@@ -311,24 +326,11 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
         }
         const exposed=!shared || next!=null && low>next+.6
         if (!exposed || kind==='flat') return
-        // The overhang follows the roof plane beyond the wall, mitred with the next exposed side.
-        const reach=hole?.25:.42
-        const corner=(at:Point,other:Wall):Point=>{
-          const k=1+normal[0]*other.normal[0]+normal[1]*other.normal[1]
-          const s=other.shared || k<.45?[normal[0],normal[1]]:[(normal[0]+other.normal[0])/k,(normal[1]+other.normal[1])/k]
-          return [at[0]+s[0]*reach,at[1]+s[1]*reach]
-        }
-        const inner=cuts.map(spot), outer=inner.map(([x,z]):Point=>[x+normal[0]*reach,z+normal[1]*reach])
-        outer[0]=corner(a,sides[(i+sides.length-1)%sides.length])
-        outer[outer.length-1]=corner(c,sides[(i+1)%sides.length])
-        for (let k=1;k<cuts.length;k++) {
-          const plane=planeAt(planes,spot((cuts[k-1]+cuts[k])/2)), rise=.03
-          const p=(q:Point,drop=0):Vec=>[q[0],eave+planeHeight(plane,q)+rise-drop,q[1]]
-          const loop=[inner[k-1],inner[k],outer[k],outer[k-1]]
-          for (const t of [[0,1,2],[0,2,3]]) tri(eaves,t.map(j=>p(loop[j])),cover,up,t.map(j=>tileUV(loop[j],plane)))
-          quad(details,p(outer[k-1]),p(outer[k]),p(outer[k],.17),p(outer[k-1],.17),edge,facing)
-          if (area!==west) quad(details,p(outer[k-1],.17),p(outer[k],.17),p(inner[k],.17),p(inner[k-1],.17),edge,down)
-        }
+        overhang(sides,i,cuts,planes,eave,hole,(corners,drop,plane)=>{
+          const [p,q,r,t]=corners.map(([x,z],j):Vec=>[x,eave+planeHeight(plane,[x,z])+.03-drop[j],z])
+          tri(eaves,[p,q,r],cover,up,[corners[0],corners[1],corners[2]].map(v=>tileUV(v,plane)))
+          tri(eaves,[p,r,t],cover,up,[corners[0],corners[2],corners[3]].map(v=>tileUV(v,plane)))
+        },(a,b,c,d,soffit)=>quad(details,a,b,c,d,edge,soffit?down:facing))
       })
     }
 
@@ -352,10 +354,12 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     }
   }
 
-  const material=(map:THREE.Texture|null,kind:'tiles'|'plaster')=>
+  const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
-  const facade=material(surface(area===west?'modern':'plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,'plaster')
+  const facade=looks?cellAtlas(material(surface('palazzi'),'render')):material(surface('plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,looks?'render':'plaster')
   const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
+  // The west keeps its grey and flat roofs among the walls: without this they shade themselves in stripes.
+  if (looks) facade.shadowSide=THREE.BackSide
   // Neighbouring sectors share their buffers: from afar one call draws the whole block.
   const blocks=new Map<number,Sector[]>(), side=4
   for (const sector of zones.values()) {

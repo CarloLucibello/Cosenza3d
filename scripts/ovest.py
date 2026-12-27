@@ -204,6 +204,9 @@ def housing(areas, roads):
         if edit.get("exclude"):
             continue
         h = buildings.estimate(height, floors)
+        if "ring" in edit:
+            geom = Polygon(edit["ring"])
+        geom = shapely.affinity.translate(geom, *edit.get("shift", (0, 0)))
         for ring, poly in buildings.rings(geom, simplify=.18):
             if np.hypot(poly.centroid.x-CENTER[0], poly.centroid.y-CENTER[1]) > 3200:
                 continue
@@ -214,7 +217,9 @@ def housing(areas, roads):
                 (models if ident in named else jobs).append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
             elif not LINK.intersects(poly):
                 outside.append((poly, h))
+    roofs.PAIRS = True
     selected = buildings.assemble(jobs, RASTER, set())
+    roofs.PAIRS = False
     # A model replaces the whole footprint and reads its height, so the footprint stays in one piece.
     # The roof planes of a model of ordinary size are kept as `parts`, for models that follow the LiDAR roofs.
     roof = np.nan_to_num(lidar.grid("last", RASTER, .5) - lidar.grid("dtm", RASTER, .5)) > 3

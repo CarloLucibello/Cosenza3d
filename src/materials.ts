@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
+import { paintPalazzi } from './facciate.ts'
 
 const maps=new Map<string,THREE.Texture>()
 
@@ -106,10 +107,46 @@ export function masonry() {
   return weather(material,'plaster')
 }
 
-export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil') {
+// Atlas cells addressed by uv = (column, 32·row + storeys below the eaves + 8): one quad spans any number
+// of storeys of one row, each shifted by four columns for variety.
+// The last row holds the ground floors, 8 apart in v: shops (4 cells), garages and doors (2 each) repeat along
+// the wall, and their lowest pixels run on below the street.
+export function cellAtlas(material:THREE.MeshLambertMaterial) {
+  const before=material.onBeforeCompile
+  material.onBeforeCompile=(shader,renderer)=>{
+    before.call(material,shader,renderer)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+      #ifdef USE_MAP
+        float atlasRow=floor(vMapUv.y/32.), down=vMapUv.y-atlasRow*32., column=vMapUv.x+floor(down)*4.;
+        if (atlasRow>6.5) {
+          float use=floor(down/8.)-1.;
+          column=use<.5?mod(vMapUv.x,4.):2.+2.*use+mod(vMapUv.x,2.);
+          down=min(mod(down,8.),.985);
+        }
+        vec2 cell=vec2(column/8.,1.-(atlasRow+fract(down))/8.);
+        vec2 per=vec2(.125,-.125);
+        diffuseColor*=textureGrad(map,cell,dFdx(vMapUv)*per,dFdy(vMapUv)*per);
+      #endif
+      // Roofs without tiles: stains and the joints between the strips of felt.
+      vec3 tilt=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+      if (tilt.y>1.4*max(tilt.x,tilt.z)) {
+        float strips=vSpot.x*.88-vSpot.z*.31, joint=abs(fract(strips)-.5);
+        diffuseColor.rgb*=mix(.66,1.12,patches(vSpot.xz*.17)*.55+patches(vSpot.xz*.8+9.)*.45);
+        diffuseColor.rgb*=.96+.08*speck(vec2(floor(strips),3.));
+        diffuseColor.rgb*=1.-.22*smoothstep(.45,.49,joint)*(1.-smoothstep(.1,.5,fwidth(strips)));
+      }`)
+  }
+  const key=material.customProgramCacheKey()
+  material.customProgramCacheKey=()=>key+'-cells'
+  return material
+}
+
+export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
   if (style==='roof' || style==='soil') return null
+  // Phones load no normal maps: a cheap way to know the size to draw.
+  if (style==='palazzi') return keep(style,paintPalazzi(maps.has('roof-normal')?1024:512))
   const rand=random(84744)
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=style==='plaster'?1024:512
@@ -201,6 +238,10 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil') {
     for(let j=0;j<3;j++) data[i+j]+=offset
   }
   g.putImageData(pixels,0,0)
+  return keep(style,canvas)
+}
+
+function keep(style:string,canvas:HTMLCanvasElement) {
   const texture=new THREE.CanvasTexture(canvas)
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping
   texture.colorSpace=THREE.SRGBColorSpace

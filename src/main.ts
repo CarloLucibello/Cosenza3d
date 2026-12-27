@@ -25,6 +25,7 @@ import { addRiverside } from './walk/riverside.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 import { addShops } from './walk/shops.ts'
 import { walkingSurface } from './walk/surface.ts'
+import { besideWall, rampGround } from './westRoads.ts'
 import { buildWest, type District } from './west.ts'
 
 const query=new URLSearchParams(location.search)
@@ -132,7 +133,8 @@ async function start() {
   await step(58)
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
   const treeData=[...network.trees,...link.network.trees,...district.network.trees]
-  const {ground,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
+  const {ground:survey,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
+  const ground=rampGround(survey)
   const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
@@ -153,7 +155,7 @@ async function start() {
   const between=buildLink(scene,link,ground,mobile)
   await step(76)
   terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
-    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,surfaces.soil,true,bank,mobile)
+    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,surfaces.soil,true,(x,z)=>bank(x,z) || besideWall(x,z),mobile)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({

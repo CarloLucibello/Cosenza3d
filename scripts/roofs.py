@@ -6,6 +6,8 @@ separate roofs explain the heights better than a single one, by the Bayesian inf
 
 from __future__ import annotations
 
+from itertools import combinations
+
 import numpy as np
 import shapely
 import shapely.affinity
@@ -16,6 +18,7 @@ NOISE = 0.15  # metres, on a flat roof
 OUTLIER = 1.2  # chimneys, dormers and parapets weigh at most this much
 WEIGHT = 1.3  # cost of a parameter: higher values give fewer, simpler roofs
 CUT = 50  # further cost of a cut
+PAIRS = False  # also try two parallel cuts at once, for a low body between two towers of the same height
 SMALLEST, NARROWEST = 20, 3.2  # m², m
 STEEPEST = 0.65
 OPEN = 2.2  # lower surfaces are courtyards or gardens
@@ -169,6 +172,45 @@ def promising(points, heights, angles, count=9):
     return [(normal, place) for _, normal, place in sorted(result, key=lambda r: r[0])[:count]]
 
 
+def between(block, poly, roof):
+    """Two parallel cuts around a body of another height. Alone, neither of them would improve the roof."""
+    mine = block.cells(poly)
+    points, heights = block.points[mine], block.heights[mine]
+    x0, z0, x1, z1 = poly.bounds
+    reach = np.hypot(x1 - x0, z1 - z0) * 2 + 10
+    best, gain = None, 0
+    for angle in block.angles:
+        for turn in (0, np.pi / 2):
+            normal = np.array([np.cos(angle + turn), np.sin(angle + turn)])
+            along = np.array([-normal[1], normal[0]])
+            place = points[:, :2] @ normal
+            edges = np.arange(place.min(), place.max() + 1)
+            slot = np.digitize(place, edges) - 1
+            level = np.array([np.median(heights[slot == k]) if (slot == k).sum() > 3 else np.nan
+                              for k in range(len(edges) - 1)])
+            if len(level) < 8:
+                continue
+            jump = np.abs(np.nan_to_num(level[2:] - level[:-2]))
+            steps = []
+            for k in np.argsort(-jump):
+                if jump[k] > 1.5 and len(steps) < 4 and all(abs(k - j) > 2 for j in steps):
+                    steps.append(k)
+            for pair in combinations(sorted(edges[k + 1] + .5 for k in steps), 2):
+                pieces = [poly]
+                for foot in (normal * p for p in pair):
+                    line = LineString([foot - reach * along, foot + reach * along])
+                    pieces = [g for piece in pieces for g in split(piece, line).geoms]
+                if len(pieces) < 3 or not all(map(usable, pieces)):
+                    continue
+                roofs = [block.roof(p) for p in pieces]
+                if any(r is None for r in roofs):
+                    continue
+                saved = roof.score - sum(r.score for r in roofs) - CUT * (len(pieces) - 1)
+                if saved > gain:
+                    best, gain = list(zip(pieces, roofs)), saved
+    return best
+
+
 class Block:
     """Heights on a grid of cells inside one footprint, in coordinates relative to its centre."""
 
@@ -223,6 +265,8 @@ def divide(block, poly, roof):
         saved = roof.score - sum(r.score for r in roofs) - CUT * (len(pieces) - 1)
         if saved > gain:
             best, gain = list(zip(pieces, roofs)), saved
+    if best is None and PAIRS and roof.error > .3 and poly.area > 6 * SMALLEST:
+        best = between(block, poly, roof)
     if best is None:
         return [(poly, roof)]
     return [leaf for piece, r in best for leaf in divide(block, piece, r)]

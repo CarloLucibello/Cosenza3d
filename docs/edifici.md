@@ -19,8 +19,10 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | Correzione in `scripts/building_overrides.json` | Effetto |
 |---|---|
 | `exclude` | Lascia spazio al Duomo, al Castello e agli annessi. |
-| `new` | Conserva un edificio costruito dopo il LiDAR. L'altezza va indicata in `h`, in metri. |
+| `new` | Conserva un edificio costruito dopo il LiDAR. L'altezza va indicata in `h`, in metri. Con `flat` il tetto è piano. |
 | `single` | Dà a tutte le parti della sagoma la stessa facciata. |
+| `shift` | Solo a ovest: sposta la sagoma di `[x, z]` metri, dove il tetto del LiDAR sta altrove. |
+| `ring` | Solo a ovest: sostituisce la sagoma con un contorno tracciato sul LiDAR, in coordinate locali. |
 
 | Campo in `buildings.json` | Significato |
 |---|---|
@@ -33,11 +35,13 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `over` | Per ogni lato in `party`, la quota più bassa del tetto vicino. Se il muro la supera di oltre 4 m ha finestre. |
 | `modern` | Isolato a nord del Busento |
 
-`scripts/ovest.py` e `scripts/collegamento.py` usano le stesse funzioni per la zona ovest e per la fascia intermedia.
+`scripts/ovest.py` e `scripts/collegamento.py` usano le stesse funzioni per la zona ovest e per la fascia intermedia. A ovest, se nessun taglio singolo migliora il tetto, lo script prova due tagli paralleli insieme: servono per un corpo basso fra due torri.
 
 `context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. La scena mostra quelli con centro entro circa 3,2 km.
 
 ## Coperture e facciate
+
+A ovest facciate, balconi e coperture seguono regole proprie, descritte in [Palazzi, case e capannoni](places/edifici-ovest.md#palazzi-case-e-capannoni). Il resto di questa sezione vale per il centro e la fascia intermedia.
 
 `src/roofs.ts` descrive ogni tetto come il minimo di pochi piani inclinati: due per la capanna, quattro per il padiglione, uno per la falda unica. Se una casa non ha `roof`, le falde sono inventate con pendenze fra 15 e 20 gradi. L'impronta viene triangolata, cortili compresi, e tagliata lungo colmi e displuvi. I muri salgono fino alla falda, quindi anche i timpani sono chiusi. Le gronde sporgono 42 cm sui lati liberi.
 

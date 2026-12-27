@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { connectedWater } from '../src/acque.ts'
 import { city } from '../src/areas.ts'
 import { landscape, westGround } from '../src/geo.ts'
+import { rampGround } from '../src/westRoads.ts'
 
 const data=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
 const json=name=>JSON.parse(data(name+'.json')).network
@@ -13,7 +14,7 @@ const dem=name=>{
 const network=JSON.parse(data('network.json'))
 const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'))
 const rivers=[...network.rivers,...json('ovest').rivers,...json('collegamento').rivers]
-const {ground}=connectedWater(rivers,westGround(dem('ovest'),historic.ground))
+const ground=rampGround(connectedWater(rivers,westGround(dem('ovest'),historic.ground)).ground)
 
 const left=city.x-city.width/2, north=city.z-city.depth/2, cols=city.width+1, rows=city.depth+1
 const heights=new Float32Array(cols*rows)

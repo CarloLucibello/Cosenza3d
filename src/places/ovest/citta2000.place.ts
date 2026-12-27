@@ -37,7 +37,7 @@ const segmentDistance = (point: P2, a: P2, b: P2) => {
   return Math.hypot(point[0] - a[0] - dx * t, point[1] - a[1] - dz * t)
 }
 
-function build(ground: Ground, buildings: Building[]) {
+function build(ground: Ground, buildings: Building[], mobile: boolean) {
   const kit = new Kit(), signs = new THREE.Group(), obstacles: Obstacle[] = []
   for (const [i, block] of blocks.entries()) {
     const source = buildings.find(building => building.id === block.id)!
@@ -93,7 +93,8 @@ function build(ground: Ground, buildings: Building[]) {
             const shutterA = p(shutterMid - shutterWidth / (2 * length)), shutterB = p(shutterMid + shutterWidth / (2 * length))
             const shutterTop = y + bottom + (top - bottom) * (0.58 + ((unit + floor) % 3) * 0.08)
             kit.panel(`shutter${i}`, shutterA, shutterB, shutterTop, y + top - 0.03, out, 0.14)
-            for (let slat = 1; slat < 5; slat++) {
+            // Phones leave out what is thinner than their pixels: slats and most bars.
+            for (let slat = 1; slat < 5 && !mobile; slat++) {
               const sy = shutterTop + (y + top - 0.03 - shutterTop) * slat / 5
               kit.panel(trim, shutterA, shutterB, sy, sy + 0.025, out, 0.155)
             }
@@ -107,7 +108,7 @@ function build(ground: Ground, buildings: Building[]) {
             kit.prism(concrete, [q0, q1, e1, e0], y + bottom - 0.22, y + bottom - 0.03)
             kit.cap(concrete,[q0,q1,e1,e0],y+bottom-.22,[],true)
             kit.panel('metal',e0,e1,y+bottom+.89,y+bottom+.97,out,0)
-            kit.panel('metal',e0,e1,y+bottom+.14,y+bottom+.19,out,0)
+            if (!mobile) kit.panel('metal',e0,e1,y+bottom+.14,y+bottom+.19,out,0)
             if ((floor*3+unit*5+edge)%7===0) {
               kit.panel('planter',e0,e1,y+bottom+.43,y+bottom+.69,out,.04)
               kit.panel('leaf',e0,e1,y+bottom+.69,y+bottom+.96,out,.06)
@@ -123,9 +124,8 @@ function build(ground: Ground, buildings: Building[]) {
               kit.panel('metal', a0, a1, y + bottom, y + bottom + .92, out, 0)
             }
             rail(0); rail(1)
-            for (let bar = 1; bar < 6; bar++) {
-              rail(bar / 6)
-            }
+            const bars = mobile ? 2 : 6
+            for (let bar = 1; bar < bars; bar++) rail(bar / bars)
           }
         }
         kit.panel(trim, a, b, y + 3.01 + floor * storey, y + 3.15 + floor * storey, out, 0.1)

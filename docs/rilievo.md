@@ -34,7 +34,7 @@ Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri.
 | | Prima | Dopo |
 |---|---:|---:|
 | Case generate, centro e Corso | 6,76 | 0,79 |
-| Case generate, zona ovest | 8,51 | 0,79 |
+| Case generate, zona ovest, senza balconi | 8,51 | 0,61 |
 | Castello | 22,44 | 2,05 |
 | Duomo | 5,22 | 1,09 |
 | Rendano | 3,73 | 1,05 |

@@ -11,7 +11,7 @@ import { addBuildings } from '../src/buildings.ts'
 import { landscape, westGround } from '../src/geo.ts'
 import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
-import { westRoads } from '../src/westRoads.ts'
+import { rampGround, westRoads } from '../src/westRoads.ts'
 
 const args=process.argv.slice(2), ovest=args.includes('ovest')
 const [out=ovest?'.cache/lidar/gioco-ovest':'.cache/lidar/gioco']=args.filter(a=>a!=='ovest')
@@ -24,8 +24,8 @@ const district=ovest ? JSON.parse(raw('ovest.json')) : null
 const network=district?.network ?? JSON.parse(raw('network.json')), buildings=district?.buildings ?? JSON.parse(raw('buildings.json'))
 const centre=JSON.parse(raw('network.json'))
 const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'))
-const base=ovest ? connectedWater([...centre.rivers,...district.network.rivers,...JSON.parse(raw('collegamento.json')).network.rivers],
-  westGround(dem('ovest.bin'),historic.ground)).ground : historic.ground
+const base=ovest ? rampGround(connectedWater([...centre.rivers,...district.network.rivers,...JSON.parse(raw('collegamento.json')).network.rivers],
+  westGround(dem('ovest.bin'),historic.ground)).ground) : historic.ground
 const roads=ovest ? westRoads(network,base) : null
 // The terrain that is drawn: the western ramp lowers it under the underpass.
 const ground=roads ? roads.ramp.terrain : base
@@ -89,6 +89,8 @@ const names=objects.map((object,i)=>{
   save(file,top(holder))
   return [file,object.name || 'monumento '+i]
 })
+// Balconies and chimneys are no volumes: the western ones would widen every outline.
+if (ovest) houses.remove(...houses.children.filter(m=>m.name==='Dettagli'))
 save('case',top(houses))
 save('ponti',top(bridges))
 save('suolo',Float32Array.from({length:cols*rows},(_,i)=>ground(west+i%cols,north+Math.floor(i/cols))))

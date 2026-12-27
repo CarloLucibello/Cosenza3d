@@ -11,6 +11,8 @@ const IDS = [
   '5d9d2484214041d6-0',
   '81b30bd5cf7a4402-1',
 ]
+// The supermarket at the foot of the fifth tower: one storey under a grey fascia.
+const SHOP = '81b30bd5cf7a4402-0'
 
 const materials: Record<string, THREE.Material> = {
   shell: new THREE.MeshLambertMaterial({ color: 0xc7c8c4 }),
@@ -26,7 +28,7 @@ const area = (ring: Point[]) => ring.reduce((s, p, i) => {
   return s + p[0] * q[1] - q[0] * p[1]
 }, 0) / 2
 
-function build(ground: Ground, buildings: Building[]) {
+function build(ground: Ground, buildings: Building[], mobile: boolean) {
   const kit = new Kit(), obstacles: Obstacle[] = []
 
   for (const id of IDS) {
@@ -93,6 +95,7 @@ function build(ground: Ground, buildings: Building[]) {
           const half = Math.min(0.7, pitch * 0.29) / length
           const p = side(center - half), q = side(center + half)
           kit.panel(floor === 0 ? 'recess' : 'glass', p, q, y + 0.47, y + 2.16, out, 0.085)
+          if (mobile) continue
           kit.panel('trim', side(center - half - 0.035 / length), side(center + half + 0.035 / length), y + 0.38, y + 0.5, out, 0.12)
           if (floor < floors - 1) kit.panel('trim', side(center - half - 0.035 / length), side(center + half + 0.035 / length), y + 2.22, y + 2.34, out, 0.1)
         }
@@ -112,12 +115,34 @@ function build(ground: Ground, buildings: Building[]) {
     obstacles.push({ ring, top: top + 0.2, holes: b.holes })
   }
 
+  const shop = buildings.find(x => x.id === SHOP)
+  if (shop) {
+    const { ring } = shop, sign = Math.sign(area(ring)) || 1
+    const street = ring.reduce((s, [x, z]) => s + ground(x, z), 0) / ring.length, top = street + 5.4
+    kit.walls('trim', ring, (x, z) => ground(x, z) - 1, top)
+    kit.band('podium', ring, street + 3.9, top + 0.25, 0.55)
+    kit.cap('shell', ring, top)
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz)
+      const out: Point = [dz / length * sign, -dx / length * sign], count = Math.floor(length / 5.2)
+      const side = (t: number): Point => [a[0] + dx * t, a[1] + dz * t]
+      for (let j = 0; j < count; j++) {
+        const center = (j + 0.5) / count, half = 1.9 / length
+        kit.panel('glass', side(center - half), side(center + half), street + 0.35, street + 3.3, out, 0.08)
+        for (const t of [-half, 0, half])
+          kit.panel('trim', side(center + t - 0.05 / length), side(center + t + 0.05 / length), street + 0.35, street + 3.3, out, 0.12)
+        kit.panel('podium', side(j / count), side(j / count + 0.45 / length), street - 0.6, street + 3.9, out, 0.4)
+      }
+    })
+    obstacles.push({ ring, top: top + 0.25 })
+  }
+
   return { object: kit.build(materials), obstacles }
 }
 
 const place: Place = {
   name: 'Torri di via degli Stadi',
-  replace: IDS,
+  replace: [...IDS, SHOP],
   build,
 }
 

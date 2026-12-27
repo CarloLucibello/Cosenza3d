@@ -166,6 +166,20 @@ I tempi sono mediane di quattro avvii alternati fra le due versioni. Le differen
 - **Ponti:** ringhiere, lampioni e strisce sono divisi in settori e nascosti oltre 450 m su telefono e 1.500 m su desktop. Le strutture restano sempre visibili.
 - **Fiumi:** divisi in tratti di circa 1,5 km, che escono dall'inquadratura ciascuno per conto proprio.
 
+### Con i nuovi edifici della zona ovest
+
+Le [scuole, le chiese, i distributori e le nuove facciate](places/edifici-ovest.md) restano nei limiti. Misure del 27 dicembre 2026, massimo fra i due voli:
+
+| | Prima | Dopo |
+|---|---:|---:|
+| Chiamate di disegno | 289 | 292 |
+| Triangoli | 1.447.625 | 1.485.417 |
+| Chiamate nel fotogramma delle ombre | 593 | 594 |
+| Texture, stima | 203 MB | 208 MB |
+| Geometrie, stima | 197 MB | 202 MB |
+
+Tutte le scritte della zona stanno su una sola texture. Un rettangolo copre ogni piano terra e uno tutti i piani sopra. Su telefono torri e condomini di Città 2000 rinunciano a lamelle, montanti e davanzali più sottili di un pixel, e i tetti senza tegole non hanno gronda.
+
 `npm test` si ferma se uno dei due voli supera **300 chiamate, 1,5 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 210 MB di texture o 205 MB di geometrie**. I limiti stanno in `scripts/phone.mjs`, poco sopra i valori attuali.
 
 ## Ripetizione

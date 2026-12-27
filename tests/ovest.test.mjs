@@ -13,13 +13,13 @@ import { frame } from '../src/places/kit.ts'
 import { streetDetails } from '../src/streets.ts'
 import { vegetation } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
-import { underpass, westRoads } from '../src/westRoads.ts'
+import { rampGround, underpass, westRoads } from '../src/westRoads.ts'
 
 const raw=name=>readFileSync(new URL('../public/data/ovest.'+name,import.meta.url))
 const {buildings,network}=JSON.parse(raw('json'))
 const buffer=raw('bin')
 const valley=(x,z)=>250+x*.002-z*.003
-const ground=westGround(new Int16Array(buffer.buffer,buffer.byteOffset,buffer.byteLength/2),valley)
+const ground=rampGround(westGround(new Int16Array(buffer.buffer,buffer.byteOffset,buffer.byteLength/2),valley))
 const scene=new Scene(), places={}
 const folder=new URL('../src/places/ovest/',import.meta.url)
 for (const name of readdirSync(folder)) {
@@ -75,8 +75,9 @@ test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al lo
   assert.ok(hit(-2195.76,-2215.61)-ground(-2195.76,-2215.61)>3)
   assert.equal(hit(-2176,-2180),-Infinity)
   for (const id of places['torri-stadi.place.ts'].replace) {
-    const p=buildings.find(b=>b.id===id).ring[0]
-    assert.ok(hit(...p)-ground(...p)>48)
+    const p=buildings.find(b=>b.id===id).ring[0], height=hit(...p)-ground(...p)
+    // The outline without the tower holds the supermarket.
+    assert.ok(id==='81b30bd5cf7a4402-0' ? height>4 && height<8 : height>48,id)
   }
   const ramp=frame(-1353.9,-2248.4,106)
   const p=ramp.p2(95,0)
@@ -119,4 +120,19 @@ test('Si può scendere a piedi in tutti e quattro i punti della zona ovest',()=>
     person.step(.1,{...neutral(),forward:1})
     assert.ok(person.walker.distance>0,name)
   }
+})
+
+test('Accanto alla rampa le strade sono in piano e il muro regge il terreno delle case',()=>{
+  const ramp=frame(-1353.9,-2248.4,106), at=(u,v)=>ground(...ramp.p2(u,v))
+  for (let u=12;u<=60;u+=6) {
+    for (const v of [5,7,9,11]) assert.ok(Math.abs(at(u,v)-at(u,-v))<.15,`strada ${u} ${v}`)
+    assert.ok(at(u,18)-at(u,11)>3,`muro ${u}`)
+  }
+})
+
+test('Gli edifici senza LiDAR seguono le correzioni a mano',()=>{
+  const overrides=JSON.parse(readFileSync(new URL('../scripts/building_overrides.json',import.meta.url)))
+  const height=id=>buildings.find(b=>b.id.split(':')[0]===id)?.h
+  assert.equal(height('211b6ededff146b9-0'),undefined)
+  for (const id of ['5935c0cd990842bc-0','d1d03a69740a41e1-0','260ade81a72e496d-0','6a63005f23d34982-0']) assert.equal(height(id),overrides[id].h)
 })

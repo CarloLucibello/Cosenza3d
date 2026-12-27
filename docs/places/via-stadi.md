@@ -2,7 +2,7 @@
 
 ![Via degli Stadi verso il Marulla, con la Cittadella del Volontariato a destra e le torri a sinistra](../volo/via-degli-stadi.jpg)
 
-Da Piazza Bilotti si raggiunge Città 2000 volando verso nord-ovest. La mappa offre una partenza dalla [rotatoria di Città 2000](citta2000.md). Seguendo la via verso ovest si incontrano le due carreggiate dell’A2, la Cittadella del Volontariato, le torri, lo [stadio San Vito-Gigi Marulla e il Campo Scuola](marulla.md).
+Da Piazza Bilotti si raggiunge Città 2000 volando verso nord-ovest. La mappa offre una partenza dalla [rotatoria di Città 2000](citta2000.md). Seguendo la via verso ovest si incontrano le due carreggiate dell’A2, la Cittadella del Volontariato, le torri, lo [stadio San Vito-Gigi Marulla e il Campo Scuola](marulla.md). Scuole, chiese, distributori e il disegno dei palazzi hanno una [scheda propria](edifici-ovest.md).
 
 ## Il civico 140
 
@@ -27,9 +27,9 @@ Nel sistema locale di Cosenza3d la zona ovest misura 2.280 × 1.140 m, da −3.1
 - il Campo Scuola poggia su una piattaforma piana a 235,1 m, che la media a 5 m arrotonderebbe sul bordo;
 - il fosso delle fondamenta delle torri, profondo 4–6 m nel 2009, è colmato fino al livello della strada.
 
-**Edifici.** Le case seguono i tetti misurati dal LiDAR: piani e falde per ogni parte, come nel centro. Delle 962 sagome di dettaglio, 91 non compaiono nel rilievo e sono scartate: alberi, parcheggi e piazzali. Le sagome sopra i 100 m² che non cadono su strade, campi o parcheggi restano come edifici costruiti dopo il volo, con l’altezza stimata dal dato edifici: sono 25 con quelle che il rilievo copre solo in parte, due delle quali accanto alle torri. I modelli (stadio, condomini, Cittadella, torri) restano interi e hanno i loro tetti misurati. Le sagome si dividono con lo stesso criterio del centro. Lo scarto medio delle case generate dal LiDAR è 0,79 m.
+**Edifici.** Le case seguono i tetti misurati dal LiDAR: piani e falde per ogni parte, come nel centro. Le sagome che il rilievo non mostra e che coprono meno di 100 m², o cadono su strade, campi e parcheggi, sono scartate: 88. Le altre restano come [edifici costruiti dopo il volo](#sagome-senza-lidar). I modelli (stadio, condomini, Cittadella, torri, scuole, chiese e distributori) restano interi e hanno i loro tetti misurati. Le sagome si dividono con lo stesso criterio del centro. Lo scarto medio delle case generate dal LiDAR è 0,61 m.
 
-**Alberi.** Sono i massimi locali della chioma, cioè il primo ritorno meno il suolo, fuori da edifici, ponti e modelli: 13.414 contro i 20.879 casuali di prima. Entro 6 m da pista, campi da gioco e stadio i viali del 2009 sono tolti, perché la pista è del 2023. Il viale di via degli Stadi c’è davvero nel rilievo e non serve più disegnarlo a parte. La specie si ricava dalla forma della chioma e resta approssimata.
+**Alberi.** Sono i massimi locali della chioma, cioè il primo ritorno meno il suolo, fuori da edifici, ponti e modelli: 13.425 contro i 20.879 casuali di prima. Entro 6 m da pista, campi da gioco e stadio i viali del 2009 sono tolti, perché la pista è del 2023. Il viale di via degli Stadi c’è davvero nel rilievo e non serve più disegnarlo a parte. La specie si ricava dalla forma della chioma e resta approssimata.
 
 Per rigenerare i dati servono le tavole LiDAR e il parquet [EUBUCCO](../edifici.md#rigenerazione). Esegui `uv run --script scripts/ovest.py` e poi `uv run --script scripts/collegamento.py`, che legge `ovest.json`. I tre file `public/data/ovest.*` contengono quote, superfici e dati vettoriali. Nell’estratto del 26 dicembre 2026 ci sono 2.644 parti di dettaglio, 3.073 edifici sullo sfondo oltre il tile di collegamento e 808 tratti stradali. Il programma usa i tracciati OpenStreetMap per disegnare la viabilità e colloca in 3D i 19 attraversamenti rilevati lungo via degli Stadi. La cartografia [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) ha aiutato a controllare gli allineamenti. Le [attribuzioni dei dati](../../public/data/README.txt) indicano sorgenti e licenze.
 
@@ -40,6 +40,42 @@ node --experimental-strip-types scripts/heights.mjs ovest
 uv run --script scripts/heights.py ovest
 uv run --script scripts/heights.py ovest -2580,-2400,-2280,-2090 .cache/stadio.png
 ```
+
+## Le nove sagome più lontane dal rilievo
+
+Nella vista aerea del 2025 questi edifici sono gli stessi del 2009. Lo scarto veniva dalla sagoma spostata o disegnata male, oppure da un corpo basso fra due torri letto come un tetto unico. Nessuno è stato ricostruito. I valori sono scarti medi in metri sui soli volumi, senza balconi.
+
+| ID EUBUCCO | Prima | Ora | Causa e correzione |
+|---|---:|---:|---|
+| `1ffa239e8bea4489-0` | 8,02 | 2,22 | Due torri unite da un corpo basso: due tagli insieme e sagoma spostata di 1,5 m |
+| `07b8d124930b4e01-0` | 5,82 | 2,07 | Più torri su una piastra: due tagli insieme e sagoma spostata di 1 m |
+| `87e0c8e6443f4994-0` | 4,46 | 0,97 | Sagoma sbagliata: contorno tracciato sul LiDAR |
+| `5d0db7299cfb4d16-0` | 3,47 | 0,65 | Corpo basso fra due alti: due tagli insieme |
+| `e65e26d0093d4d84-0` | 2,84 | 2,84 | La torre sporge di circa 5 m nel corpo basso, i tagli dritti non la seguono. **Non corretto** |
+| `ff45948ef8dd418a-0` | 2,71 | 1,36 | Sagoma spostata di 1 e 2 m |
+| `bfe2ee01e192450c-0` | 2,64 | 1,85 | Corpo basso fra due alti: due tagli insieme |
+| `c6cbb1c626674a16-0` | 2,51 | 2,05 | Sagoma spostata di 1 m, resta lo scarto sui bordi |
+| `2bd05eb912504bd2-0` | 2,20 | 1,73 | Sagoma spostata di 1 e 1 m |
+
+In tutta la zona le sagome oltre 2 m passano da 18 a 11.
+
+## Sagome senza LiDAR
+
+Le sagome sopra i 100 m² che il rilievo non mostra sono state confrontate una per una con la vista aerea del 2025. Dieci non sono edifici: `211b6ededff146b9-0` è una platea abbandonata, le altre sono cortili, piazzali, alberi, un campo e una piscina. Sono in `exclude`.
+
+Per gli edifici veri l’altezza è **stimata** dall’ombra, dalla facciata visibile e dall’inclinazione dell’immagine, con un errore di qualche metro per i più alti:
+
+| ID EUBUCCO | Altezza | Forma |
+|---|---:|---|
+| `260ade81a72e496d-0` | 30 m | Circa 10 piani, tetto piano |
+| `6a63005f23d34982-0` | 28 m | Torre a tre lobi, circa 9 piani |
+| `d1d03a69740a41e1-0` | 6,5 m | Tetto piano |
+| `5935c0cd990842bc-0` | 4,5 m | Tetto piano |
+| `55f0c91cdd2b45d7-0` | 4,5 m | Tetto piano |
+| `fd67f085f2024477-0` | 4,3 m | Tetto piano |
+| `a4efe7d98c3d4095-0` | 3 m | Tetto piano |
+
+`81b30bd5cf7a4402-0` è il supermercato ai piedi della quinta torre: un piano sotto una fascia grigia, come nella foto delle torri. Ora fa parte del [loro modello](../../src/places/ovest/torri-stadi.place.ts), alto circa 5,6 m.
 
 ## Cosa è cambiato dopo il volo del 2009
 

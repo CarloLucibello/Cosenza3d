@@ -1,0 +1,183 @@
+{
+  "zona": "Scuole e chiese della zona ovest",
+  "scheda": "edifici-ovest",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "valentini-majorana": {
+      "nome": "Istituto Valentini-Majorana, Castrolibero",
+      "tipo": "isolato",
+      "sagome": [
+        "c01b982027cb4702-0"
+      ],
+      "gioco": [
+        -2340,
+        292,
+        -2620,
+        305,
+        -22
+      ],
+      "sopralluogo": "Riprendere i prospetti nord, le testate delle due ali e l’ala est, che le foto non mostrano.",
+      "punto": [
+        -2429,
+        -2711
+      ]
+    },
+    "agrario": {
+      "nome": "Istituto Tecnico Agrario Giuseppe Tommasi",
+      "tipo": "isolato",
+      "sagome": [
+        "99f8e608c67940d6-0",
+        "e2160a87c60848f0-0",
+        "744cadda9f214440-0"
+      ],
+      "gioco": [
+        -1430,
+        311,
+        -2590,
+        310,
+        -30
+      ],
+      "sopralluogo": "Accertare quale prospetto dell’edificio storico porta l’iscrizione e contare le finestre.",
+      "punto": [
+        -1519,
+        -2641
+      ]
+    },
+    "san-giuseppe": {
+      "nome": "Chiesa di San Giuseppe Sposo di Maria",
+      "tipo": "isolato",
+      "sagome": [
+        "c85888f7949d4eaa-0"
+      ],
+      "gioco": [
+        -1532,
+        283,
+        -2086.5,
+        288,
+        4
+      ],
+      "sopralluogo": "Riprendere il fianco nord e i locali sul retro.",
+      "punto": [
+        -1574,
+        -2102
+      ]
+    },
+    "san-giovanni-battista": {
+      "nome": "Chiesa di San Giovanni Battista",
+      "tipo": "isolato",
+      "sagome": [
+        "04ecac1a4ca140d4-0"
+      ],
+      "gioco": [
+        -1170,
+        285,
+        -1600,
+        315,
+        -20
+      ],
+      "sopralluogo": "Riprendere le pareti sotto la gronda a nord e a ovest e i controventi delle capriate bianche.",
+      "punto": [
+        -1218,
+        -1640
+      ]
+    }
+  },
+  "foto": [
+    {
+      "id": "vm-piazzale",
+      "viste": {
+        "valentini-majorana": "scorcio"
+      },
+      "direzione": "Dal piazzale lungo il prospetto principale.",
+      "data": "2025-04",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Comune di Castrolibero",
+      "url": "https://comune.castrolibero.cs.it/vivere-il-comune/luoghi/istituto-di-istruzione-superiore-statale-valentini-majorana/",
+      "immagine": "https://comune.castrolibero.cs.it/wp-content/uploads/2025/04/valentini-majorana.jpg",
+      "licenza": null,
+      "nota": "Fasce rosse, pilastri e teste in cemento, torretta vetrata e corpo basso a sinistra.",
+      "sha256": "2ad7a1f515db88a3d41707c1a8ac81408c90d3fd57553cf87e2af8324f3d4a00"
+    },
+    {
+      "id": "vm-rotatoria",
+      "viste": {
+        "valentini-majorana": "scorcio"
+      },
+      "direzione": "Dalla rotatoria verso la scuola e la palestra.",
+      "data": "2023-11",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "IIS Valentini-Majorana",
+      "url": "https://www.iiscastrolibero.edu.it/luogo/sede-centrale/",
+      "immagine": "https://www.iiscastrolibero.edu.it/wp-content/uploads/2023/11/esterno-scaled-895x430-1.webp",
+      "licenza": null,
+      "nota": "Copertura verde ad arco e testata vetrata della palestra, a destra dell’ala.",
+      "sha256": "5613ac151def28b4ce647237eda3996e2766d97c16e0ff74cb2bbfaa8054adef"
+    },
+    {
+      "id": "agrario-convitto",
+      "viste": {
+        "agrario": "frontale"
+      },
+      "direzione": "Di fronte all’ingresso dell’edificio storico.",
+      "data": "2022-06",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "IIS Alberghiero-Tecnico-Agrario di Cosenza",
+      "url": "https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/luogo/plesso-convitto/",
+      "immagine": "https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/wp-content/uploads/2022/06/convitto.jpg",
+      "licenza": null,
+      "nota": "Iscrizione sull’attico con l’emblema, due bandiere e finestre ad arco ribassato in pietra e mattoni.",
+      "sha256": "a75e7298fe52dcfa72205c47c0edfcac341700307aefdf5865f8c2ab0d720d83"
+    },
+    {
+      "id": "agrario-aule",
+      "viste": {
+        "agrario": "scorcio"
+      },
+      "direzione": "Lungo il corpo delle aule.",
+      "data": "2022-06",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "IIS Alberghiero-Tecnico-Agrario di Cosenza",
+      "url": "https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/luogo/plesso-ita/",
+      "immagine": "https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/wp-content/uploads/2022/06/agrario.jpg",
+      "licenza": null,
+      "nota": "Tre piani grigi con lesene bianche, tapparelle e fascia bassa più scura.",
+      "sha256": "246d8a7885a3448bec5a7f23a6916c0c0ac09bf2aa885af19307f72ff7e74f72"
+    },
+    {
+      "id": "san-giuseppe-fronte",
+      "viste": {
+        "san-giuseppe": "scorcio"
+      },
+      "direzione": "Dal sagrato verso il portale e il fianco destro.",
+      "data": "2020-08-06",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Parola di Vita",
+      "url": "https://www.paroladivita.org/dal-1972-la-parrocchia-di-san-giuseppe/",
+      "immagine": "https://www.paroladivita.org/wp-content/uploads/2020/08/Dal-1972-la-parrocchia-di-San-Giuseppe.jpg",
+      "licenza": null,
+      "nota": "Lame bianche inclinate, pilastri in mattoni, croce nel vuoto centrale, vetrata e pannelli nervati sul fianco.",
+      "sha256": "8c26f110c67678d3e66984cb92953fc52a84af17c7fd70c89c41e7dc3c2099b3"
+    },
+    {
+      "id": "san-giovanni-battista-drone",
+      "viste": {
+        "san-giovanni-battista": "alto"
+      },
+      "direzione": "A piombo sulla copertura; il nord non è indicato.",
+      "data": "2025-09-14",
+      "tipoData": "caricamento",
+      "autore": "Vittorio851 & Drone Fly",
+      "fonte": "YouTube",
+      "url": "https://www.youtube.com/watch?v=eLeLvczsNrg",
+      "immagine": "https://i.ytimg.com/vi/eLeLvczsNrg/maxresdefault.jpg",
+      "licenza": null,
+      "nota": "Anteprima del video, che mostra anche il prospetto con la scritta. Falde rosa e grigie, croce tubolare, capriate bianche, campo e fontana.",
+      "sha256": "ac0e3bdf03b6f97670e2a8598679adcbb6ec8ee4ea185df3261d2f7eb014ad06"
+    }
+  ]
+}
