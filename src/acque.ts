@@ -1,4 +1,4 @@
-import { center, cityTile, contains, inset } from './areas.ts'
+import { center, cityTile, contains, eastTile, inset } from './areas.ts'
 import { bedAt, channels, clamp, dist, lattice, mix, sampleGrid, smooth, type Channel, type Ground, type River, type Wall, type WaterPoint } from './geo.ts'
 
 function joinRivers(rivers:River[]) {
@@ -105,12 +105,13 @@ export function connectedWater(rivers:River[], base:Ground) {
   const relief=sampleGrid(heights,grid), surface=sampleGrid(waterAbove,grid)
   const cell=(x:number,z:number)=>
     Math.min(rows-2,Math.floor((z-north)/step))*cols+Math.min(cols-2,Math.floor((x-left)/step))
-  // Cells along the banks of the centre, where a 5 m grid is too coarse for the edge of the water and the walls.
+  // Cells along the banks of the centre and of the east, where a 5 m grid is too coarse for the edge of the water and the walls.
   const banks=new Uint8Array(count)
   for (let i=0;i<count-cols-1;i++) {
     const d=[distances[i],distances[i+1],distances[i+cols],distances[i+cols+1]]
-    if (Math.min(...d)<9 && Math.max(...d)>-5)
-      banks[i]=Number(contains(center,left+(i%cols+.5)*step,north+(Math.floor(i/cols)+.5)*step,70))
+    if (Math.min(...d)>=9 || Math.max(...d)<=-5) continue
+    const x=left+(i%cols+.5)*step, z=north+(Math.floor(i/cols)+.5)*step
+    banks[i]=Number(contains(center,x,z,70) || contains(eastTile,x,z) && z>-600)
   }
   const bank=(x:number,z:number)=>banks[cell(x,z)]===1
   const ground:Ground=(x,z)=>{

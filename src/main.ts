@@ -1,13 +1,14 @@
 import './style.css'
 import * as THREE from 'three'
 import { connectedWater } from './acque.ts'
-import { type Area, center, city, corsoTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
-import { riverbanks } from './banks.ts'
+import { type Area, center, city, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
+import { riverbanks, upstream } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { daylight, photograph } from './daylight.ts'
 import { detailLevels } from './detail.ts'
+import { buildEast, buildNorth } from './district.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, landscape, type Network, rad, westGround } from './geo.ts'
 import { el, hud } from './hud.ts'
@@ -15,10 +16,9 @@ import { joinModels } from './join.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
 import { loadTexture, nextTask, upload } from './loading.ts'
-import { chart, corsoVisits, northVisits, westVisits } from './map.ts'
+import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
 import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
-import { buildNorth } from './north.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
 import { addPaving } from './walk/paving.ts'
@@ -111,17 +111,18 @@ async function start() {
 
   // Half the side, written by scripts/ortofoto-telefono.py.
   const photos=mobile?'telefono/':''
-  const [near,far,connection,westHeights,northHeights,buildings,network,link,district,uptown,cityMap,corsoMap,linkMap,northMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
-    dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),dem('nord.bin'),
+  const [near,far,connection,westHeights,northHeights,eastHeights,buildings,network,link,district,uptown,hillside,cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
+    dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),dem('nord.bin'),dem('est.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),loadJSON<LinkDistrict>('nord.json'),
-    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'nord'),
+    loadJSON<LinkDistrict>('est.json'),
+    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'nord'),picture(photos+'est'),
     picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(picture,mobile),
     loadJSON<Sidewalks>('marciapiedi.json'),
   ])
   const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
   // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
-  for (const map of [cityMap,corsoMap,linkMap,northMap,valleyMap]) {
+  for (const map of [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap]) {
     map.colorSpace=THREE.SRGBColorSpace
     map.anisotropy=4
   }
@@ -129,7 +130,7 @@ async function start() {
   panorama.wrapS=THREE.RepeatWrapping
   branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   await stage(downloadShare,'Preparazione del terreno…')
-  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,valleyMap,panorama,branches,...surfaces.all])
+  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama,branches,...surfaces.all])
   let westFadeStart:number|undefined
   let westLoad:Promise<boolean>|undefined
   function loadWest(x:number,z:number):Promise<boolean>|undefined {
@@ -149,16 +150,16 @@ async function start() {
     return undefined
   }
   await step(56)
-  const historic=landscape(near,far,network.rivers,connection,northHeights)
+  const historic=landscape(near,far,network.rivers,connection,northHeights,eastHeights)
   await step(58)
-  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers]
-  const treeData=[...network.trees,...link.network.trees,...district.network.trees,...uptown.network.trees]
+  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers,...hillside.network.rivers]
+  const treeData=[...network.trees,...link.network.trees,...district.network.trees,...uptown.network.trees,...hillside.network.trees]
   const {ground:survey,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const ground=rampGround(survey)
   const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
-  const walls=riverbanks(scene,historic.water,ground,mobile)
+  const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
   const bridges=crossings(scene,network.bridges,ground,mobile)
   await stage(60,'Costruzione del centro storico…')
   const landmarks=addLandmarks(scene,ground)
@@ -174,18 +175,20 @@ async function start() {
   await step(73)
   const upper=buildNorth(scene,uptown,link.buildings,ground,mobile)
   await step(75)
-  const between=buildLink(scene,{...link,buildings:upper.near},ground,mobile)
+  const slope=buildEast(scene,hillside,upper.near,ground,mobile)
   await step(76)
+  const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
+  await step(77)
   const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
-  await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
-    cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile)
+  await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
+    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
   }))
-  const structures=[...solids,...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures]
-  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges]
+  const structures=[...solids,...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
+  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
   const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
   const flight=new Flight(floor,[...structures,...barriers],city)
   await step(82)
@@ -194,15 +197,18 @@ async function start() {
   const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile,footpaths),
     ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile,footpaths),
     ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile,footpaths),
-    ...streetDetails(scene,uptown.network,ground,flight.obstacle,north,mobile,footpaths),...addRiverside(scene,ground)]
+    ...streetDetails(scene,uptown.network,ground,flight.obstacle,north,mobile,footpaths),
+    // The roads of the centre reach x = 860.
+    ...streetDetails(scene,{...hillside.network,roads:[...network.roads,...hillside.network.roads]},ground,flight.obstacle,east,mobile,footpaths),...addRiverside(scene,ground)]
   await step(86)
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
-    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges,...uptown.network.bridges],furniture,trees,sidewalk:footpaths})
+    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges,...uptown.network.bridges,...hillside.network.bridges],furniture,trees,sidewalk:footpaths})
   await step(88)
   joinModels(scene)
   await step(89)
-  const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads],rivers,trees:treeData},
-    [...buildings,...link.buildings,...district.buildings,...uptown.buildings],[...link.context,...uptown.context])
+  const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads,...hillside.network.roads],rivers,trees:treeData},
+    [...buildings,...link.buildings,...district.buildings,...uptown.buildings,...hillside.buildings],
+    [...link.context,...uptown.context,...hillside.context])
   await stage(90,'Preparazione della vista…')
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
@@ -213,7 +219,7 @@ async function start() {
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
   const place=query.get('luogo')
-  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits].find(v=>v.id===place)
+  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits].find(v=>v.id===place)
   const route=query.has('corso')?'corso':'centro'
   const onFoot=query.has('piedi')
   if (onFoot && (query.has('tour') || (!view && !destination && route==='centro'))) {

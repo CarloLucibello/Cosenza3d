@@ -24,11 +24,14 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
   assert.equal(settore([500, 500]), 'h7')
   assert.equal(settore([500, -2760]), 'h1')
   assert.equal(settore([-3120, 500]), 'a7')
-  assert.equal(settore([501, 500]), null)
-  // The north has a grid of its own: the first 56 sectors never move.
+  assert.equal(settore([500, 501]), null)
+  // The north and the east have grids of their own: the first 56 sectors never move.
   assert.equal(settore([-2000, -4300]), 'i1')
   assert.equal(settore([500, -2761]), 'n4')
   assert.equal(settore([-2001, -3000]), null)
+  assert.equal(settore([501, -1100]), 'o1')
+  assert.equal(settore([1400, 500]), 'p4')
+  assert.equal(settore([501, -1101]), null)
   const shots = [
     { id: 'fronte', kind: 'frontale' }, { id: 'lato', kind: 'scorcio' },
     { id: 'tetto', kind: 'alto' }, { id: 'porta', kind: 'dettaglio' },
@@ -38,7 +41,7 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
     { punto: [-3110, -2700], shots }, { punto: [-3000, -2690], shots },
     { punto: [500, 500], shots: shots.slice(1) }, { shots },
   ])
-  assert.equal(cells.length, 80)
+  assert.equal(cells.length, 88)
   for (const c of cells) assert.equal(settore([c.x, c.z]), c.key)
   assert.equal(cells[0].places.length, 2)
   assert.deepEqual([...cells[0].ground], ['fronte', 'lato'])
@@ -97,7 +100,7 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
   const part = { ...place, sagome: [shape + ':1'] }
   for (const luoghi of [{ casa: place, ala: part }, { ala: part, casa: place }])
     assert.throws(() => verifica([{ ...zone, luoghi }], new Set([shape, shape + ':1'])), /già conteggiata/)
-  assert.throws(() => check({ luoghi: { casa: { ...place, gioco: [501, 240, 0, 0, 0] } } }), /gioco/)
+  assert.throws(() => check({ luoghi: { casa: { ...place, gioco: [1401, 240, 0, 0, 0] } } }), /gioco/)
   assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -4400] } } }), /punto/)
 })
 

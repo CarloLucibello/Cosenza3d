@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/osm"
 DATA = ROOT / "public/data"
 OUT = DATA / "marciapiedi.json"
-CITY = unary_union((box(-3120, -2760, 500, 500), box(-2000, -4300, 500, -2760)))  # `city` in src/areas.ts
+CITY = unary_union((box(-3120, -2760, 500, 500), box(-2000, -4300, 500, -2760), box(500, -1100, 1400, 500)))  # `city` in src/areas.ts
 CENTER = unary_union((box(-860, -860, 860, 860), box(-1100, -1850, 350, -450)))  # roads painted from network.json
 STEP = .5           # fine sampling of the kerb, m
 HIGH, LOW = 14, 3   # cm
@@ -44,7 +44,7 @@ def read(path):
 
 
 def osm_elements():
-    for name in ("collegamento", "nord"):
+    for name in ("collegamento", "nord", "est"):
         extract = CACHE / f"{name}.json"
         if extract.is_file():
             continue
@@ -56,7 +56,7 @@ def osm_elements():
         read(tmp)["elements"]
         tmp.replace(extract)
     ways = {}
-    for name in ("cosenza.json", "rail.json", "ovest.json", "collegamento.json", "nord.json"):
+    for name in ("cosenza.json", "rail.json", "ovest.json", "collegamento.json", "nord.json", "est.json"):
         for e in read(CACHE / name)["elements"]:
             if e["type"] == "way" and e.get("geometry"):
                 ways[e["id"]] = e
@@ -158,14 +158,14 @@ def tiles(geom, size=60):
 
 
 def load_roads(ways):
-    network, *districts = (read(DATA / f"{name}.json") for name in ("network", "collegamento", "ovest", "nord"))
-    link, west, north = districts
+    network, *districts = (read(DATA / f"{name}.json") for name in ("network", "collegamento", "ovest", "nord", "est"))
+    link, west, north, east = districts
     raw = []
     for path, w in network["roads"]:
         for part in getattr(LineString(path).intersection(CENTER), "geoms", [LineString(path).intersection(CENTER)]):
             if part.length > .2:
                 raw.append((np.array(part.coords), w, False))
-    raw += [(np.array(p), w, False) for d in (link, north) for p, w in d["network"]["roads"]]
+    raw += [(np.array(p), w, False) for d in (link, north, east) for p, w in d["network"]["roads"]]
     avenue = set(west["network"]["avenue"])
     raw += [(np.array(p), w, i in avenue) for i, (p, w) in enumerate(west["network"]["roads"])]
 

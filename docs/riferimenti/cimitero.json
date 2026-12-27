@@ -1,0 +1,339 @@
+{
+  "zona": "Cimitero di Cosenza (Colle Mussano)",
+  "scheda": "cimitero",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "ingresso": {
+      "nome": "Ingresso nuovo: portico, bracci laterali e piazzale",
+      "tipo": "isolato",
+      "sagome": [
+        "4fc6da056cf14e6b-0",
+        "4fc6da056cf14e6b-1",
+        "24f5175800684387-0",
+        "9381f1f6fcbd43d2-0"
+      ],
+      "gioco": [
+        1352,
+        385,
+        -532,
+        250,
+        -25
+      ],
+      "punto": [
+        1315,
+        -531
+      ],
+      "sopralluogo": "Contare i cancelli e le campate del portico, misurare l'altezza dei cornicioni neri e la profondità del porticato, riprendere il lato verso il cimitero e il piano dei gradini."
+    },
+    "colombari": {
+      "nome": "Blocchi di loculi intorno al piazzale interno",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        1295,
+        385,
+        -540,
+        190,
+        -30
+      ],
+      "sopralluogo": "Riprendere i lati sud del piazzale interno, le rampe con ringhiera ramata, i cornicioni (ocra, verde, bianco) e la disposizione dei piani."
+    },
+    "mausoleo-greco": {
+      "nome": "Mausoleo Greco (cappella neogotica di Francesco Jerace)",
+      "tipo": "isolato",
+      "sagome": [
+        "ef53cdc94e55407a-0"
+      ],
+      "gioco": [
+        1010,
+        380,
+        -295,
+        320,
+        -30
+      ],
+      "punto": [
+        996,
+        -318
+      ],
+      "sopralluogo": "Verificare da che lato si apre il cancello, le dimensioni della pianta e che cosa c'è sul retro: la facciata della foto è nota, il resto no."
+    },
+    "viale": {
+      "nome": "Viale principale con cipressi e fioriere",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Ritrovare il punto esatto della foto del 2017 e il percorso del viale sotto la chioma dei cipressi."
+    },
+    "edicole": {
+      "nome": "Cappelle di famiglia e colombari del settore sud-ovest",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        950,
+        400,
+        -300,
+        35,
+        -25
+      ],
+      "punto": [
+        900,
+        -375
+      ],
+      "sopralluogo": "Campionare colori di intonaco, porte e coperture: nel modello i tetti vengono dalla vista aerea, le pareti sono tinte plausibili."
+    },
+    "cappella-comunale": {
+      "nome": "Cappella comunale presso l'ingresso monumentale",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Non è modellata. Ritrovare l'ingresso monumentale sulla vecchia SS 107 e la posizione della cappella."
+    },
+    "terrazze": {
+      "nome": "Edificio a terrazze rivestito di pietra",
+      "tipo": "isolato",
+      "sagome": [
+        "87656e3bc55f4da7-0",
+        "87656e3bc55f4da7-1"
+      ],
+      "gioco": [
+        868,
+        372,
+        -205,
+        42,
+        -12
+      ],
+      "punto": [
+        912,
+        -264
+      ],
+      "sopralluogo": "Riprendere da vicino i fronti sud, l'atrio di vetro e il lato verso i vialetti. Misurare l'altezza dei tre gradoni."
+    }
+  },
+  "foto": [
+    {
+      "id": "cimitero-ingresso-2026",
+      "viste": {
+        "ingresso": "frontale"
+      },
+      "direzione": "Dal piazzale verso ovest-sud-ovest, davanti al portico, con la fila di fioriere e un lampione a quattro lanterne a destra.",
+      "data": "2026-04-03",
+      "tipoData": "scatto",
+      "autore": "Seauton",
+      "fonte": "Wikimedia Commons, Seauton",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_cimitero_2_entrance.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Cosenza_cimitero_2_entrance.jpg/1280px-Cosenza_cimitero_2_entrance.jpg",
+      "licenza": "CC BY 4.0",
+      "nota": "Portico di cemento rosa con bordi neri, tetto grigio a falde inclinate, tre cancelli di ferro nero a losanghe fra i pilastri, bracci bassi con pannelli chiari e cornicioni neri, fioriere rosa con siepi e cipressini in vaso, gradini scuri a destra. È la didascalia del file: «main entrance».",
+      "sha256": "d5dd5773b0316c71c82020efb0451bfaaf5e153e69e34bd4be00e61b3767fe7f"
+    },
+    {
+      "id": "cimitero-piazza-sud-2026",
+      "viste": {
+        "colombari": "scorcio"
+      },
+      "direzione": "Dal piazzale interno verso sud, con una rampa a sinistra.",
+      "data": "2026-04-03",
+      "tipoData": "scatto",
+      "autore": "Seauton",
+      "fonte": "Wikimedia Commons, Seauton",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_cimitero_3.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Cosenza_cimitero_3.jpg/1280px-Cosenza_cimitero_3.jpg",
+      "licenza": "CC BY 4.0",
+      "nota": "Blocchi di loculi intonacati di bianco con cornicioni ocra o verdi, lastre chiare con vasi e lumini, rampa con ringhiera color rame, lampioni neri, un edificio giallo sullo sfondo. Il titolo del file parla del «cortile principale». Le iscrizioni sulle lastre non sono state né lette né riprodotte.",
+      "sha256": "b0dc6fe3a5c7dcf079564e80ae2f1758f29c4626c97602fb0a8bc835f1a6eca0"
+    },
+    {
+      "id": "cimitero-targa-2026",
+      "viste": {
+        "ingresso": "dettaglio"
+      },
+      "direzione": "Davanti alla pietra con il nome, sul prato dell'ingresso, fra cipressi.",
+      "data": "2026-04-03",
+      "tipoData": "scatto",
+      "autore": "Seauton",
+      "fonte": "Wikimedia Commons, Seauton",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_cimitero_1_sign.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Cosenza_cimitero_1_sign.jpg/1280px-Cosenza_cimitero_1_sign.jpg",
+      "licenza": "CC BY 4.0",
+      "nota": "Lastra di pietra chiara e porosa con stemma e lettere di bronzo. Nel modello c'è solo un blocco di pietra senza lettere, in posizione stimata sul piazzale.",
+      "sha256": "fa2f8e8c41061d1eb29d3d4ae3ef8c0debaff1f56227a5cf7119cd3e715090b5"
+    },
+    {
+      "id": "cimitero-2022-01",
+      "viste": {
+        "terrazze": "scorcio"
+      },
+      "direzione": "Da sud-ovest, dal versante del Castello.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons, Superchilum",
+      "url": "https://commons.wikimedia.org/wiki/File:Cimitero_di_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Cimitero_di_Cosenza_01.jpg/1280px-Cimitero_di_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Blocco di tre piani rivestito di pietra chiara con finestre alte e strette incorniciate di scuro e lanterna di vetro; a destra un volume piccolo con finestre ad arco e tetto basso; a sinistra capannoni bassi di cemento e cipressi. Il punto di ripresa non è dichiarato: la posizione si riconosce dalle due ali a gradoni e dalla copertura curva, visibili anche dall’alto a (912, −264).",
+      "sha256": "ed0be38b64ed500ebacc855dd44020a2cc4f825f4e0a32d17d7d0922366c6b6e"
+    },
+    {
+      "id": "cimitero-2022-02",
+      "viste": {
+        "terrazze": "scorcio",
+        "edicole": "scorcio"
+      },
+      "direzione": "Da lontano, con la lunga fila di capannoni di cemento a sinistra del blocco di pietra.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons, Superchilum",
+      "url": "https://commons.wikimedia.org/wiki/File:Cimitero_di_Cosenza_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Cimitero_di_Cosenza_02.jpg/1280px-Cimitero_di_Cosenza_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "La fila di colombari bassi a tetto piano si estende per più di cento metri a sinistra del blocco di pietra. Dietro, cipressi e una strada su viadotto.",
+      "sha256": "f73e6a04934dc17303b3b5357253401ffce26736299cfff1029c9ef6165aaf74"
+    },
+    {
+      "id": "cimitero-2022-03",
+      "viste": {
+        "terrazze": "scorcio"
+      },
+      "direzione": "Da sud-ovest, con la valle in primo piano.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons, Superchilum",
+      "url": "https://commons.wikimedia.org/wiki/File:Cimitero_di_Cosenza_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Cimitero_di_Cosenza_03.jpg/1280px-Cimitero_di_Cosenza_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Veduta d'insieme del colle: il gruppo bianco con il blocco di pietra e la fila di colombari, sotto una strada che sale a tornanti. Mostra la posizione del cimitero sul crinale più che i dettagli.",
+      "sha256": "10938926eef84240b77a8a65aacc0dd1b7d0aced5850ad9845be26539fb045d7"
+    },
+    {
+      "id": "cimitero-2022-04",
+      "viste": {
+        "terrazze": "scorcio"
+      },
+      "direzione": "Da lontano, con più zoom del precedente.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons, Superchilum",
+      "url": "https://commons.wikimedia.org/wiki/File:Cimitero_di_Cosenza_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Cimitero_di_Cosenza_04.jpg/1280px-Cimitero_di_Cosenza_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Il blocco di pietra con la lanterna e il volume basso a destra visti con un teleobiettivo; sotto, ulivi e una strada con due auto. I colombari a sinistra hanno fronti lisci e grigi.",
+      "sha256": "420204c5ef133f89216d5ad64755220ac7174c8d42e11baebf4f8b92581659c0"
+    },
+    {
+      "id": "cimitero-2022-05",
+      "viste": {
+        "terrazze": "frontale"
+      },
+      "direzione": "Da lontano, molto ingrandita.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons, Superchilum",
+      "url": "https://commons.wikimedia.org/wiki/File:Cimitero_di_Cosenza_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Cimitero_di_Cosenza_05.jpg/1280px-Cimitero_di_Cosenza_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Tre piani di pietra a corsi chiari con finestre incorniciate di scuro, due volumi sporgenti, lanterna di vetro con un piccolo tetto a sbalzo sulla sommità e un cipresso accanto; a destra un edificio quadrato con finestre ad arco, cornice e tetto a padiglione basso.",
+      "sha256": "2512be12f5600115279407499ba0266ceecb816eb82926c1ea009092cdcccf9f"
+    },
+    {
+      "id": "cimitero-mausoleo-greco",
+      "viste": {
+        "mausoleo-greco": "frontale"
+      },
+      "direzione": "Di fronte alla facciata, fra due cipressi, dalla corsia lastricata.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Wikimedia Commons (coordinate 39,292278 N, 16,270306 E)",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_jerace_greco_0_mausoleum.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Cosenza_jerace_greco_0_mausoleum.jpg/1280px-Cosenza_jerace_greco_0_mausoleum.jpg",
+      "licenza": "Dominio pubblico",
+      "nota": "Facciata di stucco crema con zoccolo scuro, portale a sesto acuto con cancello di ferro nero, colonnine ai lati, rosone sopra e cornicione con archetti. Le sculture di Francesco Jerace sono del 1900 circa; la data della foto non è indicata.",
+      "sha256": "43d7fe95cd840b406697feb7653d950ea09618f9b77f386f94cc7cca7b9f3f91"
+    },
+    {
+      "id": "cimitero-canale-2026",
+      "viste": {
+        "edicole": "scorcio"
+      },
+      "direzione": "Da lontano verso il lato meridionale, con i blocchi bianchi in primo piano e il blocco a gradoni in alto.",
+      "data": "2026-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza Channel, articolo sulla viabilità ai cancelli del cimitero per i Defunti",
+      "url": "https://www.cosenzachannel.it/societa/cimitero-cosenza-viabilita-sosta-defunti-2026-cnyuq1gy",
+      "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1k9s85l7tcggcc3ovud/0/cimitero-cosenza.webp?f=16%3A9&q=0.75&w=1280",
+      "licenza": null,
+      "nota": "Cappelle e colombari bianchi, grigi, ocra e rosa con tetti a falde o a terrazza, ammassati sul pendio; un grande blocco di arcate grigie sullo sfondo. Lo scatto è più vecchio dell'articolo e di data ignota; un altro articolo del 2023 usa una foto simile con un altro file.",
+      "sha256": "4863b9269cc30a4640c1d84ec396e91a26243a0fd584e01098bc2cfe0d87ad4b"
+    },
+    {
+      "id": "cimitero-gazzetta-2024",
+      "viste": {
+        "colombari": "dettaglio"
+      },
+      "direzione": "Da un campo di terra battuta verso un blocco di loculi, vicino a un cancello secondario.",
+      "data": "2024-07-30",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud, articolo sui rifiuti al cimitero",
+      "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2024/07/30/cosenza-lultima-frontiera-degli-incivili-il-cimitero-come-una-discarica-102b5ee5-b94d-42f4-b16e-78236ead2fc6/",
+      "immagine": "https://assets.gazzettadelsud.it/2024/07/cosenza-cimitero-discarica-800x800.jpg",
+      "licenza": null,
+      "nota": "Servono solo i volumi: blocco di loculi a un piano con tetto piano e cornicione largo, inferriata di ferro, pareti color panna e un muro di pietra con cipressi sopra. Il primo piano della foto è una discarica, non rappresentata.",
+      "sha256": "d4ab8b5aa15696b35ef83fe6d39109dbe760d5edeb1f43e34b3e9386281f93ed"
+    },
+    {
+      "id": "cimitero-viale-2017",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Lungo un viale lastricato in cemento, con colombari a sinistra e un edificio giallo a destra.",
+      "data": "2017-10-30",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "Comune di Cosenza, comunicato sul cimitero di Colle Mussano",
+      "url": "https://www.comune.cosenza.it/it/novita/page/restyling-del-cimitero-di-colle-mussano-in-vista-della-commemorazione-dei-defunti-si-regolamentano-traffico-e-sosta",
+      "immagine": "https://www.comune.cosenza.it/docs/novita/images/7200_IMG_20171030_111437.jpg",
+      "licenza": null,
+      "nota": "Viale largo da otto a dieci metri, lastre di cemento, cipressi alti, un pino, fioriere con fiori rossi e gialli e aiuole; a sinistra loculi con cornicione piatto e, dietro, un edificio alto a terrazze. Il file è dello scatto del 30 ottobre 2017 (Exif). Il luogo esatto non è indicato.",
+      "sha256": "7e21304c429bc5e1310312923f035beb59a20e54f8f4e15e3faea3cd402ad96a"
+    },
+    {
+      "id": "cimitero-cappella-comunale-2026",
+      "viste": {
+        "cappella-comunale": "frontale"
+      },
+      "direzione": "Davanti al portale della cappella, con un uomo che fotografa a sinistra; a destra l'interno.",
+      "data": "2026-10-29",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza, articolo sulla riapertura della cappella",
+      "url": "https://quicosenza.it/news/cosenza-cimitero-cappella-comunale/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/10/cosenza-cimitero-cappella-comunale.jpg",
+      "licenza": null,
+      "nota": "Portale di pietra rosata con stipiti a bugne, timpano sopra la targa, porta di ferro scuro, due vasi, gradini di cotto; l'interno ha altare di marmo, pavimento di cotto e volta di intonaco. Non modellata: la foto serve per i colori e per la futura scheda.",
+      "sha256": "3e270df334332f48dd0abec55a8c266a05191af59626fd071b7c6133919bdd97"
+    },
+    {
+      "id": "cimitero-manifesto-2025",
+      "viste": {
+        "ingresso": "frontale"
+      },
+      "direzione": "Dal piazzale verso il portico, ripresa centrale.",
+      "data": "2025-10",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "CosenzApp, locandina di una serata al cimitero",
+      "url": "https://www.cosenzapp.it/il-cimitero-monumentale-di-cosenza-diventa-palcoscenico-culturale-poesie-e-memoria-il-31-ottobre/",
+      "immagine": "https://www.cosenzapp.it/wp-content/uploads/2025/10/cover-cimitero.jpg",
+      "licenza": null,
+      "nota": "Foto elaborata con colori invertiti: valgono solo le forme. Mostra i telai pentagonali annidati sotto il tetto del portico, i bracci laterali bassi con pannelli e lampioni a più lanterne, il piazzale lastricato.",
+      "sha256": "e837bd662ab4f442206b6f21507ce8cf61a67ccf830b9894494f57555f85f137"
+    }
+  ]
+}

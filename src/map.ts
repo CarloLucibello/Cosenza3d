@@ -1,7 +1,7 @@
 import { duration, type Pose, tourPose } from './flight.ts'
 import { type Point, type Network, rad, clamp } from './geo.ts'
 import type { Building } from './buildings.ts'
-import { center, city, contains, corso, north, oldTown, west, type Area } from './areas.ts'
+import { center, city, contains, corso, east, north, oldTown, west, type Area } from './areas.ts'
 import { nearestWalk, promenade, walkAt, walkStops } from './walk/route.ts'
 
 // `label` is the map caption: text, offset and alignment around the dot.
@@ -55,6 +55,15 @@ export const northVisits = [
     walk:{x:-1252.6,z:-3454,heading:348,pitch:2},label:['Piscina',0,-24] as Caption},
 ]
 
+export const eastVisits = [
+  {id:'cimitero',name:'Cimitero di Cosenza',x:1300,z:-520,lift:10,pose:{x:1390,y:420,z:-600,heading:225,pitch:-25},
+    walk:{x:1335,z:-540,heading:260,pitch:2},label:['Cimitero',20,-24,'right'] as Caption},
+  {id:'palasport',name:'Palasport di Casali',x:879,z:169,lift:14,pose:{x:823,y:297,z:225,heading:45,pitch:-27},
+    walk:{x:913,z:168,heading:269,pitch:4},label:['Palasport',30,-40,'left'] as Caption},
+  {id:'stazione-casali',name:'Stazione di Casali',x:649,z:153,lift:12,pose:{x:600,y:285,z:215,heading:38,pitch:-23},
+    walk:{x:634,z:157.6,heading:98,pitch:3},label:['Stazione',0,60] as Caption},
+]
+
 export function locationName(p:Pose,walking=false) {
   if(walking && contains(center,p.x,p.z)) {
     const {along,distance}=nearestWalk(p.x,p.z)
@@ -76,6 +85,14 @@ export function locationName(p:Pose,walking=false) {
   if (contains(north,p.x,p.z)) {
     const near=northVisits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<170)
     return near?near.id==='vaglio-lise'?'Vaglio Lise':near.name:p.x>-420?'Via Popilia':'Torre Alta'
+  }
+  if (contains(east,p.x,p.z)) {
+    const near=eastVisits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<(v.id==='cimitero'?130:80))
+    if (near) return near.name
+    if (p.z>-60) return 'Casali'
+    if (p.z>-240) return 'Vallone di Rovito'
+    if (p.z< -580) return 'SS107 Silana'
+    return p.x>790?'Cimitero di Cosenza':'Via Gravina'
   }
   if (modern(p)) {
     const [near]=corsoVisits.filter(c=>c.name!=='Corso Mazzini').map(c=>({name:c.name,d:Math.hypot(p.x-c.x,p.z-c.z)})).sort((a,b)=>a.d-b.d)
@@ -148,9 +165,10 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
   const corsoWalkPins=corsoVisits.map(({walk,label})=>({...walk,label}))
   const westWalkPins=westVisits.map(({walk,label})=>({...walk,label}))
   const northWalkPins=northVisits.map(({walk,label})=>({...walk,label}))
-  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins]
-  const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits]
-  const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta'])
+  const eastWalkPins=eastVisits.map(({walk,label})=>({...walk,label}))
+  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins]
+  const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits]
+  const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta','Cimitero','Stazione'])
   return (canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false)=>{
     const g=canvas.getContext('2d')!
     const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/(walking?142:544)
@@ -163,7 +181,7 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
     g.fillStyle='#243b41'
     g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
     g.drawImage(tile,left-300,top-300,width+600,depth+600)
-    if(full!==west && full!==north) {
+    if(![west,north,east].includes(full!)) {
       g.save()
       g.strokeStyle=walking?'#9df4c8':'#ffda65'
       g.lineWidth=overview?1.5*k:(walking?5:3.6)*k
@@ -188,6 +206,7 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
       }
     }
     const pins=full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits) : full===north ? (walking?northWalkPins:northVisits)
+      : full===east ? (walking?eastWalkPins:eastVisits)
       : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
     for (const {x,z,label:[text,dx,dz,align]} of pins) {
       g.beginPath()

@@ -180,7 +180,7 @@ Le [scuole, le chiese, i distributori e le nuove facciate](places/edifici-ovest.
 
 Tutte le scritte della zona stanno su una sola texture. Un rettangolo copre ogni piano terra e uno tutti i piani sopra. Su telefono torri e condomini di Città 2000 rinunciano a lamelle, montanti e davanzali più sottili di un pixel, e i tetti senza tegole non hanno gronda.
 
-`npm test` si ferma se uno dei due voli supera i limiti di `scripts/phone.mjs`, poco sopra i valori attuali. [Limiti in vigore](#zona-nord)
+`npm test` si ferma se uno dei due voli supera i limiti di `scripts/phone.mjs`, poco sopra i valori attuali. [Limiti in vigore](#zona-est)
 
 ### Duomo, Bilotti, Kennedy e curva sud del Marulla
 
@@ -253,9 +253,37 @@ Mediane di tre avvii alternati. L'avvio è più lungo del 20% perché la mappa d
 
 Insieme all'[ortofoto ovest a richiesta](#ortofoto-ovest-a-richiesta) e alla nuova posizione del sole, i massimi nel centro e sul Corso sono 282 e 277 chiamate, 1.462.358 e 1.288.917 triangoli, 572 e 614 chiamate nel fotogramma delle ombre, 203 e 217 MB di texture, 161 e 193 MB di geometrie.
 
-I limiti in vigore sono **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero.
+I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero. [Limiti attuali](#zona-est)
 
 Passano i test del mondo, i collaudi del sito e quelli di volo su computer e con i comandi touch emulati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-nord.jpg): nelle riprese "prima" oltre il vecchio limite la telecamera è stata spostata dove il gioco non lasciava volare.
+
+### Zona est
+
+La [zona est](places/zona-est.md) aggiunge 1,4 km². Misure del 27 dicembre 2026 con le impostazioni da telefono, emulate su un computer con RTX 5090; "prima" è `main` a `3afa55f`.
+
+| Voli guidati | Centro prima | Centro dopo | Corso prima | Corso dopo |
+|---|---:|---:|---:|---:|
+| Chiamate di disegno | 283 | 284 | 277 | 279 |
+| Triangoli | 1.462.358 | 1.461.580 | 1.288.917 | 1.315.232 |
+| Chiamate nel fotogramma delle ombre | 574 | 595 | 614 | 615 |
+| Texture, stima | 203 MB | 207 MB | 217 MB | 221 MB |
+| Geometrie, stima | 161 MB | 169 MB | 193 MB | 200 MB |
+
+Il volo sul centro storico passa a 420 m dalla zona. Tre scelte tengono fermo il carico:
+
+- **Dettaglio:** sul telefono edifici e luoghi diventano blocchi semplici oltre 400 m, in due metà che escono dall'inquadratura una alla volta.
+- **Fiumi:** i tratti disegnati insieme sono lunghi 1250 m invece di 1500, perché il Crati misurato è più lungo.
+- **Ponti in curva:** conci di 12 m.
+
+In volo libero dentro la zona il caso peggiore, su 32 viste, è di 338 chiamate e 1,53 milioni di triangoli, verso il centro storico.
+
+| Avvio | Prima | Dopo |
+|---|---:|---:|
+| Pronto | 3,6 s | 3,8 s |
+| Con la CPU rallentata 4 volte | 12,3 s | 13,0 s |
+| Trasferimento iniziale | 8,5 MB | 9,0 MB |
+
+I limiti in vigore sono **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 222 MB di texture e 201 MB di geometrie**. Gli ultimi due salgono di 4 MB per la nuova ortofoto e il nuovo rilievo, gli altri restano invariati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-est.jpg): nelle riprese "prima" il limite di volo è disattivato, per avere la stessa inquadratura.
 
 ## Ripetizione
 

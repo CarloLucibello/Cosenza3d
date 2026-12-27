@@ -38,14 +38,14 @@ class Sheet(NamedTuple):
 
 SHEET = Sheet("collegamento", (-3420, -3120, 750, 750), (4096, 3800))
 NORTH = Sheet("nord", (-2300, -4660, 750, -2560), (3072, 2112))  # drawn by scripts/nord.py
+EAST = Sheet("est", (420, -1380, 1680, 720), (1260, 2100))  # drawn by scripts/est.py
 X0, Z0, X1, Z1 = SHEET.bounds
 STEP = 5
 QUERY = """[out:json][timeout:120][bbox:39.2825,16.219,39.319,16.268];
 (way[highway];way[waterway];way[landuse];way[natural~"^(water|wood|scrub|grassland)$"];
 way[leisure~"^(park|garden|pitch)$"];way[railway=rail];way[place=square];);out geom;"""
 TILE = box(X0, Z0, X1, Z1)
-NORTH_TILE = box(*NORTH.bounds)
-DRAWN = unary_union((TILE, NORTH_TILE))  # the sheets with houses of their own
+DRAWN = unary_union((TILE, box(*NORTH.bounds), box(*EAST.bounds)))  # the sheets with houses of their own
 DETAILS = unary_union((box(-500, -500, 500, 500), box(-770, -1520, 0, -450),
                        box(-3180, -2820, -780, -1560)))
 WEST_NETWORK = box(-3420, -3120, -540, -1320)
@@ -75,17 +75,19 @@ def building_items():
     west = json.loads((DATA / "ovest.json").read_text())
     existing = {b["id"].split(":", 1)[0] for b in json.loads((DATA / "buildings.json").read_text()) + west["buildings"]}
     kept = building_data.modelled()
+    # Models of the northern and eastern districts can stand on this sheet. The others belong to the detailed tiles.
+    elsewhere = kept - building_data.modelled("places/nord", "places/est")
     overrides = json.loads(building_data.OVERRIDES.read_text())
     jobs, distant = [], []
     for ident, height, floors, source, geom in records(CONTEXT_AREA.bounds):
         edit = overrides.get(ident, {})
-        if ident in existing or ident in kept or edit.get("exclude") or geom.is_empty or geom.intersects(DETAILS):
+        if ident in existing or ident in elsewhere or edit.get("exclude") or geom.is_empty or geom.intersects(DETAILS):
             continue
         h = building_data.estimate(height, floors)
         for poly in rings(geom):
             if poly.intersects(TILE):
                 jobs.append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
-            elif poly.intersects(CONTEXT_AREA) and not poly.intersects(NORTH_TILE):
+            elif poly.intersects(CONTEXT_AREA) and not poly.intersects(DRAWN):
                 distant.append((poly, h))
     context = []
     for ring, h in json.loads((DATA / "context.json").read_text()) + west["context"]:
@@ -237,8 +239,8 @@ def texture(sheet, items, roads, rivers, areas, dem, cover):
     urban = np.clip(np.asarray(density.filter(ImageFilter.GaussianBlur(14)), np.float32) / 74, 0, 1)
     # Next to the valley the ground takes its colours, so that the sheets meet it without a seam.
     xs, zs = x0 + np.arange(cols) * (x1 - x0) / cols, z0 + np.arange(rows) * (z1 - z0) / rows
-    across = np.maximum(*(np.minimum(np.minimum(xs - west, east - xs)[None, :], np.minimum(zs - north, south - zs)[:, None])
-                          for west, north, east, south in (SHEET.bounds, NORTH.bounds)))
+    across = np.maximum.reduce([np.minimum(np.minimum(xs - west, east - xs)[None, :], np.minimum(zs - north, south - zs)[:, None])
+                                for west, north, east, south in (SHEET.bounds, NORTH.bounds, EAST.bounds)])
     reach = smooth(across, 0, FADE).astype(np.float32)[..., None]
     lawns = Image.new("L", sheet.size)
     lawn_draw = ImageDraw.Draw(lawns)

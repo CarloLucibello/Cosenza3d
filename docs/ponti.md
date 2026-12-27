@@ -14,6 +14,8 @@ I tracciati partono dalle geometrie OSM in `public/data/network.json`, corretti 
 
 `scripts/streets.py` ricava per ogni ponte `y`, le coppie [distanza dal primo vertice, quota] dell'impalcato: mediana su cinque corsie del ritorno ultimo, mediana mobile e semplificazione a 6 cm. Per il ponte ferroviario si sottraggono 0,3 m di rotaia. I tre ponti principali hanno anche l'asse spostato sull'impalcato visto dal LiDAR; i ponti lunghi (30 m o più) sono prolungati, per 15 m al massimo, fino a dove l'impalcato lascia il terreno, e la strada che continua Alarico a ovest parte dalla fine del ponte. Il Ponte di Calatrava è posteriore al rilievo e non ha dati.
 
+I ponti generici sono diritti fra i due imbocchi. Se il tracciato se ne scosta di oltre 4 m lo seguono in curva, con conci di 12 m e collisioni divise in tratti di 14 m: è il caso del viadotto della SS107 sopra il cimitero, che si scosta di 28 m, di via dell'Unità d'Italia (17 m), via Torino (14 m), della strada provinciale 79 (7 m) e del viadotto ferroviario di via dei Martiri (5 m).
+
 Il piano del ponte segue `y`. Senza `y` il codice ricade sul vecchio profilo dedotto dal terreno, con 0,30 m di margine. Le pile terminano su quote campionate lungo la loro impronta. Con l'impalcato a 10–14 m dall'acqua gli archi sono ribassati secondo la luce (rapporto 0,2, al massimo 6,5 m) e partono da pile più basse, come nelle foto.
 
 Le collisioni coprono l'impronta dell'impalcato allargata di 0,65 m per lato. La sommità conservativa è a circa 2,1 m sopra il binario per la travata ferroviaria e 1,35 m sopra l'impalcato per i ponti ad arco. Il volume di collisione è pieno: evita l'attraversamento dei manufatti e non consente di volare sotto l'impalcato.

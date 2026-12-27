@@ -151,17 +151,22 @@ def extract(ways):
 
 # Water and bridges measured on the 1 m LiDAR of scripts/lidar.py: water levels, weirs, banks, deck heights.
 # `uv run --script scripts/streets.py --acqua` rewrites only "rivers" and "bridges" of network.json.
-LIDAR_WINDOW = (-3600, -3300, 950, 950)  # west, north, east, south of the grids kept in memory
-CITY = (-3420, -3120, 750, 750)  # the visible scene, as cityTile in src/areas.ts
+LIDAR_WINDOW = (-3600, -3300, 1900, 950)  # west, north, east, south of the grids kept in memory
+SEAM = 950
+CITY = ((-3420, -3120, 750, 750), (420, -1380, 1680, 720))  # linkTile and eastTile in src/areas.ts
 CONFLUENCE = (30.3, -343.6)
 LIP = 1.2  # m upstream of the confluence node: crest of the weir below which both rivers join
+UPSTREAM = 480  # x, m
 OFFSETS = np.arange(-70, 70.01, .5)  # across the river, m; positive to the left of the flow in (x, z)
 STEP = 4  # m between the vertices of the measured rivers
 
 
 def lidar_grids():
     import lidar
-    return {kind: lidar.grid(kind, LIDAR_WINDOW, 1) for kind in ("dtm", "last")}
+    x0, z0, x1, z1 = LIDAR_WINDOW
+    # GDAL approximates the projection over each window: the east is read apart to leave the centre as it was measured.
+    windows = (x0, z0, SEAM, z1), (SEAM + 1, z0, x1, z1)
+    return {kind: np.hstack([lidar.grid(kind, w, 1) for w in windows]) for kind in ("dtm", "last")}
 
 
 def height_at(grid, x, z):
@@ -230,8 +235,8 @@ def floor_edges(row, level, reach=14, rise=.5):
 
 
 def in_city(xy, margin):
-    x0, z0, x1, z1 = CITY
-    return (x0 - margin <= xy[:, 0]) & (xy[:, 0] <= x1 + margin) & (z0 - margin <= xy[:, 1]) & (xy[:, 1] <= z1 + margin)
+    return np.any([(x0 - margin <= xy[:, 0]) & (xy[:, 0] <= x1 + margin) & (z0 - margin <= xy[:, 1]) & (xy[:, 1] <= z1 + margin)
+                   for x0, z0, x1, z1 in CITY], axis=0)
 
 
 def find_weirs(level, skip, shortest=.4):
@@ -349,6 +354,9 @@ def measure_river(river, grids):
     k0 = len(OFFSETS) // 2
     wall = {side: [bank_wall(row[k0:] if side > 0 else row[k0::-1], lv) for row, lv in zip(sections, levels)] for side in (-1, 1)}
     foot = {side: np.array([c[0] if c else np.nan for c in wall[side]]) for side in wall}
+    for distance in foot.values():
+        # Upstream of the old town the walls stand 11-16 m from the axis: beyond them there is the railway embankment.
+        distance[(xy[:, 0] > UPSTREAM) & (distance > 20)] = np.nan
     for side in wall:
         solid = running(np.isfinite(foot[side]).astype(float), 5) >= .6
         solid = clean_runs(solid, 10)
@@ -555,6 +563,8 @@ def bridge_deck(bridge, P, grids):
     main = bridge["id"] in MAIN_BRIDGES
     arc, s, top, ground, centre = deck_trace(P, bridge["w"], grids, 0)
     deck = running(top, 21 if rail else 5 if main else 9, np.median) - (.3 if rail else 0)
+    if abs(deck[-1] - deck[0]) > .5 * s[-1]:
+        return bridge  # trees over a small footbridge
     if not main:
         deck = np.clip(deck, deck[[0, -1]].min() - 1.2, deck[[0, -1]].max() + 1.2)  # crowns, signs and cars are not deck
     keep = simplify(s, deck, .06)

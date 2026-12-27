@@ -90,7 +90,7 @@ async function connectedCity(page) {
   const origin=await pose(page)
   const scene=await page.evaluate(()=>window.sim.scene.uuid)
   const area=await page.evaluate(()=>window.sim.flight.area)
-  assert.deepEqual([area.x,area.z,area.width,area.depth,area.parts.length],[-1310,-1900,3620,4800,2])
+  assert.deepEqual([area.x,area.z,area.width,area.depth,area.parts.length],[-860,-1900,4520,4800,3])
   await page.evaluate(()=>window.sim.visit({x:-590,y:460,z:-1498,heading:0,pitch:-12}))
   await page.keyboard.down('w')
   await page.waitForFunction(()=>window.sim.flight.pose.z< -1500,null,{timeout:5000})
@@ -111,6 +111,13 @@ async function connectedCity(page) {
     return f.pose.z
   })
   assert.ok(reached< -4250 && reached>=-4300,'Il volo passa a nord senza interruzioni e si ferma al nuovo limite: z='+reached)
+  const upstream=await page.evaluate(()=>{
+    const f=window.sim.flight
+    window.sim.visit({x:400,y:420,z:100,heading:75,pitch:-12})
+    for (let i=0;i<900;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
+    return f.pose.x
+  })
+  assert.ok(upstream>1350 && upstream<=1400,'Il volo passa a est senza interruzioni e si ferma al nuovo limite: x='+upstream)
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
 
@@ -121,7 +128,7 @@ async function connectedCity(page) {
   assert.equal(await tabs.first().textContent(),'Tutta Cosenza')
   assert.equal(await tabs.first().getAttribute('aria-pressed'),'true')
   assert.equal(await page.locator('#atlas').count(),1)
-  assert.equal(await page.locator('#locations button').count(),22)
+  assert.equal(await page.locator('#locations button').count(),25)
   await shot(page,'mappa-unica')
   for (const [i,name] of names.entries()) {
     if (i) await page.click('#mini')
@@ -147,6 +154,14 @@ async function connectedCity(page) {
     await page.waitForFunction(name=>document.querySelector('#location').textContent===name,place??name,{timeout:5000})
     if (place) await shot(page,'vaglio-lise')
   }
+  for (const name of ['Cimitero di Cosenza','Palasport di Casali','Stazione di Casali']) {
+    await page.click('#mini')
+    await tabs.filter({hasText:'Casali'}).click()
+    await page.locator('#locations button').filter({hasText:name}).click()
+    assert.ok((await pose(page)).x>500)
+    await page.waitForFunction(name=>document.querySelector('#location').textContent===name,name,{timeout:5000})
+    if (name==='Cimitero di Cosenza') await shot(page,'cimitero')
+  }
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
   const direct=await open('&luogo=marulla')
@@ -160,7 +175,7 @@ async function connectedCity(page) {
   const p=await pose(bilotti)
   assert.deepEqual([p.x,p.z],[-545,-1350])
   await bilotti.close()
-  console.log('Città connessa OK · attraversamento dal Corso a ovest e a nord, mappa unica, partenze e link diretti')
+  console.log('Città connessa OK · attraversamento dal Corso a ovest, a nord e a est, mappa unica, partenze e link diretti')
 }
 
 async function walking(page) {

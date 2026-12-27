@@ -16,7 +16,7 @@ const dem=name=>{
   return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
 }
 const network=JSON.parse(raw('network.json'))
-const terrain=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'))
+const terrain=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),dem('est'))
 const scene=new Scene()
 const obstacles=addDuomo(scene,terrain.ground)
 const surface=walkingSurface({area:centerTile,ground:terrain.ground,floor:terrain.floor,buildings:obstacles,

@@ -720,6 +720,78 @@
       "risoluzione": 0.34,
       "accuratezza": 8.47,
       "sha256": "83cb1cabd44d7a3012f298d6c9be4f15157eefbbb47a6000944382e6a8fbfb9e"
+    },
+    "o1": {
+      "nome": "Tornante della SS107",
+      "nota": "Curva della statale fra gli uliveti, bosco fitto a nord e ombra di una nuvola sul margine ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "e08e29d99de142e44fe5aeab01e3292fd638526a0f7838ae41b90ed2eb4a3c47"
+    },
+    "o2": {
+      "nome": "Pendici ovest del cimitero",
+      "nota": "Statale lungo il margine ovest, case sparse fra bosco e ulivi, file chiare di tombe nell’angolo sud-est.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "2612998e7555fff96f9b039439542e0f1022e4846885b31cc29b1ff7e70cbd26"
+    },
+    "o3": {
+      "nome": "Parco Fratelli Bandiera",
+      "nota": "Strada a tornanti fra ulivi e prati, bosco lungo il vallone, parco sopra i tetti di Casali e corte quadrata a sud-ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "1042a452b561502cd409af77c3d0f82e98e8c9cc5230167177d2f8196a7d99f3"
+    },
+    "o4": {
+      "nome": "Casali e stazione",
+      "nota": "Binari e fabbricato della stazione, palasport circolare, piazzale con capannoni e passerella sul Crati.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "13a6edd2dd37f97ba8633d25c08b480a3506a44e0a1aa011deaf16d94353e8c5"
+    },
+    "p1": {
+      "nome": "Colle a nord della SS107",
+      "nota": "Casolari, prati e uliveti fra i boschi a nord della statale. Una piccola nube chiara copre l’angolo nord-est.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "066a9c7c7794d3b09d5d45b0c9729b364feb0034b1adf0611e3dde00edc7346a"
+    },
+    "p2": {
+      "nome": "Ingresso del cimitero",
+      "nota": "Viadotto della statale, parcheggio alberato, emiciclo di cappelle dai tetti rossi e filari di cipressi.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "7ca401557c21bf5df41e3888bbbe5c6590387ccdf6c078204cf72fd71e43e780"
+    },
+    "p3": {
+      "nome": "Via Vallone di Rovito",
+      "nota": "Bosco del vallone fra due crinali, case lungo la strada di cresta e uliveti regolari sotto il cimitero.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "ca27ead19d8d338c4c4cad28c59d45066b106711121ef068012883ed68b979fc"
+    },
+    "p4": {
+      "nome": "Via Monsignor Selis",
+      "nota": "Strada fra orti e bosco, case in fila lungo il pendio, versante spoglio a est e parcheggio sul margine sud.",
+      "autore": "Vantor",
+      "data": "2025-10-09",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "c2678259894ad3d98ab1c0055fae96494ec8f8e4c377a0d06056b5bb1ae69c85"
     }
   }
 }

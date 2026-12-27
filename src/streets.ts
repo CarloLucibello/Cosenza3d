@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
 import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
-import { center, contains, north, west } from './areas.ts'
+import { center, contains, east, north, west } from './areas.ts'
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
   const color=new THREE.Color(hex), count=geometry.getAttribute('position').count
@@ -129,8 +129,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
     }
   }
   for (const [path,width] of network.roads) {
-    // The motorway.
-    if ((area===west || area===north) && width===11) continue
+    // The motorway, and east the state road 107.
+    if ((area===west || area===north) && width===11 || area===east && width>=9) continue
     if (width<7.5 && width!==5.1) continue
     const wide=width>=7.5
     let lamp=wide?9+11*rng():Infinity, car=6+rng()*(wide?12:32)
@@ -141,7 +141,7 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
       const dx=(b[0]-a[0])/length, dz=(b[1]-a[1])/length
       const point=(t:number,d:number):Point=>[a[0]+t*dx-d*dz,a[1]+t*dz+d*dx]
       const clear=([x,z]:Point,gap:number)=>contains(area,x,z,10) &&
-        (area!==center || !walkway(x,z)) &&
+        (area!==center || !walkway(x,z)) && (area!==east || !contains(center,x,z,10)) &&
         (area!==west || (Math.hypot(x+1381,z+2259)>32 && Math.hypot(x+1810,z+2340)>22 && Math.hypot(x+2285,z+2155)>23)) &&
         obstacle(x,z)===-Infinity && occupied.every(q=>dist(q,[x,z])>gap)
       for (;lamp<length;lamp+=35) {

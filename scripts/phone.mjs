@@ -117,7 +117,7 @@ export async function measurePhone(browser,url,errors,withTimes=true) {
 }
 
 // Just above the present values: lower them when the scene gets lighter. Memory is in MB.
-const limits={calls:285,triangles:1480000,shadowFrameCalls:620,textures:218,geometries:197}
+const limits={calls:285,triangles:1480000,shadowFrameCalls:620,textures:222,geometries:201}
 
 export function checkLimits({centro,corso}) {
   for (const [route,{memoryMB,...load}] of Object.entries({centro,corso})) {

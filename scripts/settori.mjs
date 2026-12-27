@@ -1,9 +1,10 @@
-import { contains, north, south } from '../src/areas.ts'
+import { contains, east, north, south } from '../src/areas.ts'
 
 // One grid for each part of the city: a new part gets letters of its own, so that the old sectors never move.
 export const griglie = [
   { area: south, columns: 'abcdefgh', rows: 7 },
   { area: north, columns: 'ijklmn', rows: 4 },
+  { area: east, columns: 'op', rows: 4 },
 ].map(({ area, columns, rows }) => ({
   area, columns, rows, width: area.width / columns.length, depth: area.depth / rows,
   west: area.x - area.width / 2, north: area.z - area.depth / 2,

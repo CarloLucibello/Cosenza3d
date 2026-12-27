@@ -68,7 +68,7 @@ I colori vengono da piccoli ritagli delle foto diurne. Nel cordolo i campioni va
 
 `scripts/marciapiedi.py` scrive `public/data/marciapiedi.json`, poi `src/marciapiedi.ts` lo disegna.
 
-1. **Carreggiata.** Unisce le strade carrabili dei quattro file della rete, con la larghezza dipinta nelle texture. Il cordolo coincide così con il bordo dell'asfalto. Gli angoli degli isolati hanno un raggio di 3,2 m.
+1. **Carreggiata.** Unisce le strade carrabili dei cinque file della rete, con la larghezza dipinta nelle texture. Il cordolo coincide così con il bordo dell'asfalto. Gli angoli degli isolati hanno un raggio di 3,2 m.
 2. **Dove.** Il tag `sidewalk` di OpenStreetMap prevale sulla regola. Senza tag servono una casa entro 12 m su quel lato, almeno cinque case e 2.300 m² costruiti entro 50 m, e un tratto di almeno 35 m: è una regola, non un dato. Dove le case vicine sono in maggioranza storiche vale solo per le strade larghe almeno 7,5 m.
 3. **Larghezza.** 2,5 m sulle strade da 7,5 m in su, 1,5 m sulle altre. Se la facciata è entro 3,5 m il piano arriva al muro.
 4. **Terreno.** `scripts/suolo.mjs` scrive il suolo del gioco ogni metro. Il marciapiede si stringe dove la pendenza trasversale supera circa il 20% o il terreno fa una gobba di oltre 10 cm, e si interrompe dove la strada sale più del 30%. Sotto 0,7 m di larghezza o 15 m di lunghezza manca.
@@ -77,11 +77,11 @@ I colori vengono da piccoli ritagli delle foto diurne. Nel cordolo i campioni va
 
 | Risultato | |
 |---|---:|
-| Cordoli | 93,1 km |
+| Cordoli | 93,4 km |
 | di cui da tag OpenStreetMap | 43,3 km |
-| di cui dalla regola | 49,8 km |
-| File | 618 kB, 161 kB compresso |
-| Triangoli | 215.720 |
+| di cui dalla regola | 50,1 km |
+| File | 620 kB, 161 kB compresso |
+| Triangoli | 216.504 |
 
 Ogni striscia di `strips` è un elenco di interi in centimetri, cinque per campione: x e z del cordolo, x e z del bordo interno, altezza sul suolo. Il primo campione è assoluto, gli altri sono differenze dal precedente. Il bordo interno sta a destra di chi percorre la striscia.
 
@@ -89,7 +89,7 @@ Ogni striscia di `strips` è un elenco di interi in centimetri, cinque per campi
 uv run --script scripts/marciapiedi.py
 ```
 
-Rigenera il file dopo ogni modifica a strade, edifici, terreno o fiumi. Servono meno di 50 secondi e Node. Lo script usa gli estratti OpenStreetMap in `.cache/osm/`, preparati da `streets.py`, `ovest.py`, `collegamento.py` e `nord.py`.
+Rigenera il file dopo ogni modifica a strade, edifici, terreno o fiumi. Servono meno di 50 secondi e Node. Lo script usa gli estratti OpenStreetMap in `.cache/osm/`, preparati da `streets.py`, `ovest.py`, `collegamento.py`, `nord.py` ed `est.py`.
 
 ## Controlli
 

@@ -1,10 +1,10 @@
-// Usage: node --experimental-strip-types scripts/heights.mjs [output folder] [ovest]
-// Rasterises the top of every solid of the central area (or, with `ovest`, of the western district) on a 1 m grid.
+// Usage: node --experimental-strip-types scripts/heights.mjs [output folder] [ovest | nord | est]
+// Rasterises the top of every solid of the central area, or of the district with that name, on a 1 m grid.
 // scripts/heights.py compares it with the LiDAR.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Group, Scene, Vector3 } from 'three'
-import { centerTile, west as westArea } from '../src/areas.ts'
+import { Group, Matrix4, Scene, Vector3 } from 'three'
+import { centerTile, contains, east as eastArea, north as northArea, west as westArea } from '../src/areas.ts'
 import { connectedWater } from '../src/acque.ts'
 import { crossings } from '../src/bridges.ts'
 import { addBuildings } from '../src/buildings.ts'
@@ -13,24 +13,27 @@ import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
 import { rampGround, westRoads } from '../src/westRoads.ts'
 
-const args=process.argv.slice(2), ovest=args.includes('ovest')
-const [out=ovest?'.cache/lidar/gioco-ovest':'.cache/lidar/gioco']=args.filter(a=>a!=='ovest')
+const areas={ovest:westArea,nord:northArea,est:eastArea}
+const args=process.argv.slice(2), zone=args.find(a=>a in areas), ovest=zone==='ovest'
+const [out='.cache/lidar/gioco'+(zone?'-'+zone:'')]=args.filter(a=>a!==zone)
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
 const dem=name=>{
   const buf=raw(name)
   return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
 }
-const district=ovest ? JSON.parse(raw('ovest.json')) : null
-const network=district?.network ?? JSON.parse(raw('network.json')), buildings=district?.buildings ?? JSON.parse(raw('buildings.json'))
-const centre=JSON.parse(raw('network.json'))
-const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'))
-const base=ovest ? rampGround(connectedWater([...centre.rivers,...district.network.rivers,...JSON.parse(raw('collegamento.json')).network.rivers,
-  ...JSON.parse(raw('nord.json')).network.rivers],
+const json=name=>JSON.parse(raw(name+'.json'))
+const centre=json('network'), link=json('collegamento'), districts=Object.fromEntries(Object.keys(areas).map(name=>[name,json(name)]))
+const area=areas[zone] ?? centerTile, inside=p=>contains(area,...p)
+// The data of the link district reach inside the northern and the eastern one.
+const shared=zone && !ovest ? link : {buildings:[],network:{bridges:[]}}
+const network=zone ? districts[zone].network : centre
+const buildings=zone ? [...districts[zone].buildings,...shared.buildings.filter(b=>inside(b.ring[0]))] : json('buildings')
+const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'),dem('est.bin'))
+const base=zone ? rampGround(connectedWater([centre,link.network,...Object.values(districts).map(d=>d.network)].flatMap(n=>n.rivers),
   westGround(dem('ovest.bin'),historic.ground)).ground) : historic.ground
 const roads=ovest ? westRoads(network,base) : null
 // The terrain that is drawn: the western ramp lowers it under the underpass.
 const ground=roads ? roads.ramp.terrain : base
-const area=ovest ? westArea : centerTile
 const west=area.x-area.width/2, north=area.z-area.depth/2
 const cols=area.width+1, rows=area.depth+1
 
@@ -41,8 +44,9 @@ function top(object) {
     if (!mesh.isMesh) return
     const position=mesh.geometry.getAttribute('position'), index=mesh.geometry.index, drawn=mesh.geometry.drawRange
     const end=Math.min(index?.count??position.count,drawn.start+drawn.count)
-    for (let i=drawn.start;i<end;i+=3) {
-      p.forEach((v,k)=>v.fromBufferAttribute(position,index?index.getX(i+k):i+k).applyMatrix4(mesh.matrixWorld))
+    const copies=mesh.isInstancedMesh?Array.from({length:mesh.count},(_,i)=>{ const m=new Matrix4(); mesh.getMatrixAt(i,m); return m.premultiply(mesh.matrixWorld) }):[mesh.matrixWorld]
+    for (const matrix of copies) for (let i=drawn.start;i<end;i+=3) {
+      p.forEach((v,k)=>v.fromBufferAttribute(position,index?index.getX(i+k):i+k).applyMatrix4(matrix))
       const [a,b,c]=p, area=(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x)
       if (Math.abs(area)<1e-9) continue
       const xs=p.map(v=>v.x-west), zs=p.map(v=>v.z-north)
@@ -63,26 +67,26 @@ function top(object) {
 mkdirSync(out,{recursive:true})
 const save=(name,data)=>writeFileSync(join(out,name+'.f32'),data)
 const layer=build=>{ const scene=new Scene(); const result=build(scene); return [scene,result] }
-const folder=ovest ? 'places/ovest/' : 'places/'
+const folder=zone ? 'places/'+zone+'/' : 'places/'
 const modules={}
 for (const name of readdirSync(new URL('../src/'+folder,import.meta.url))) {
   if (name.endsWith('.place.ts')) modules[name]=(await import('../src/'+folder+name)).default
 }
 const [places,extra]=layer(scene=>addPlaces(scene,buildings,base,modules))
 const objects=[...places.children]
-// In the west the buildings that the LiDAR does not show (built later) are listed apart.
-const seen=b=>!ovest || b.source==='LiDAR'
-const [houses]=layer(scene=>addBuildings(scene,extra.buildings.filter(seen),base,false,ovest?westArea:undefined))
-if (ovest) {
-  const [later]=layer(scene=>addBuildings(scene,extra.buildings.filter(b=>!seen(b)),base,false,westArea))
+// In the districts the buildings that the LiDAR does not show (built later) are listed apart.
+const seen=b=>!zone || b.source==='LiDAR'
+const [houses]=layer(scene=>addBuildings(scene,extra.buildings.filter(seen),base,false,zone?area:undefined))
+if (zone) {
+  const [later]=layer(scene=>addBuildings(scene,extra.buildings.filter(b=>!seen(b)),base,false,area))
   later.name='Case senza LiDAR (costruite dopo il rilievo)'
   objects.push(later)
 }
 const [bridges]=layer(scene=>{
-  crossings(scene,network.bridges,base)
+  crossings(scene,[...network.bridges,...shared.network.bridges.filter(b=>b.p.some(inside))],base)
   if (roads) scene.add(roads.object)
 })
-if (!ovest) objects.push(...layer(scene=>addLandmarks(scene,base))[0].children)
+if (!zone) objects.push(...layer(scene=>addLandmarks(scene,base))[0].children)
 const names=objects.map((object,i)=>{
   const holder=new Group()
   holder.add(object)
@@ -90,8 +94,8 @@ const names=objects.map((object,i)=>{
   save(file,top(holder))
   return [file,object.name || 'monumento '+i]
 })
-// Balconies and chimneys are no volumes: the western ones would widen every outline.
-if (ovest) houses.remove(...houses.children.filter(m=>m.name==='Dettagli'))
+// Balconies and chimneys are no volumes: those of the modern districts would widen every outline.
+if (zone) houses.remove(...houses.children.filter(m=>m.name==='Dettagli'))
 save('case',top(houses))
 save('ponti',top(bridges))
 save('suolo',Float32Array.from({length:cols*rows},(_,i)=>ground(west+i%cols,north+Math.floor(i/cols))))

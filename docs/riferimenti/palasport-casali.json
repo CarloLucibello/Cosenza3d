@@ -1,0 +1,172 @@
+{
+  "zona": "Palasport di Casali",
+  "scheda": "palasport-casali",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "palasport": {
+      "nome": "Palasport di Casali",
+      "tipo": "isolato",
+      "sagome": [
+        "98c2a0dab43a46c7-0"
+      ],
+      "gioco": [
+        835,
+        300,
+        215,
+        45,
+        -40
+      ],
+      "punto": [
+        879,
+        169
+      ],
+      "sopralluogo": "Contare le campate sul giro dei costoloni, riprendere i lati nord ed est con le canne e le due scale a est e a ovest, e annotare su quali campate stanno le porte rosse del piano terra."
+    }
+  },
+  "foto": [
+    {
+      "id": "palasport-collage-prima",
+      "viste": {
+        "palasport": "frontale"
+      },
+      "direzione": "Da sud-ovest, dall’esterno della recinzione: la campata centrale di fronte, una scala con pensilina a ciascun estremo.",
+      "data": "2025-02-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "quicosenza, collage del Comune di Cosenza",
+      "url": "https://www.quicosenza.it/news/area-urbana/nel-degrado-da-oltre-10-anni-il-palazzetto-dello-sport-di-cosenza-casali-tornera-a-splendere-via-libera-ai-lavori",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/02/Palazzetto-Sport-Cosenza-Casali_lavori.jpg",
+      "licenza": null,
+      "nota": "Riquadro «prima» in alto a sinistra: basamento grigio, fascia rosa, cornicione, pannelli bruni inclinati con tre giunti, vetrata a cinque campi per due file, fascia grigia. La data dello scatto non è nota. Il resto del collage è un rendering di progetto.",
+      "sha256": "48c28221dbdeda8a1caa124f636a8edb4c635d53baa70a7ba9daa514f8c1ee1a"
+    },
+    {
+      "id": "palasport-scala-2024",
+      "viste": {
+        "palasport": "frontale"
+      },
+      "direzione": "Dai piedi di una scala d’ingresso, guardando il portale. L’orientamento non è indicato.",
+      "data": "2024-05-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2024/05/18/cosenza-il-mercato-il-palazzetto-e-altri-fantasmi-tour-nelle-citta-invivibili-pt-2/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2024/05/Casali-2-768x1027.jpg",
+      "licenza": null,
+      "nota": "Rampa dritta con muri laterali pieni e corrimano centrale, portale con serranda a rete sotto una pensilina di cemento, pannello bruno inclinato e vetrata sopra, pluviale a destra.",
+      "sha256": "a38971b6df4c20433d8086275303233cd9806f39605e5daa14cf40b46a0cdee3"
+    },
+    {
+      "id": "palasport-recinzione-2024",
+      "viste": {
+        "palasport": "scorcio"
+      },
+      "direzione": "Attraverso la recinzione, da fuori. L’orientamento non è indicato.",
+      "data": "2024-05-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2024/05/18/cosenza-il-mercato-il-palazzetto-e-altri-fantasmi-tour-nelle-citta-invivibili-pt-2/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2024/05/Casali-1-768x1027.jpg",
+      "licenza": null,
+      "nota": "Cancellata di sbarre rosse con due traversi, alta circa quanto un uomo. Dietro, vetrata e pannelli bruni; a destra una canna in cemento sulla fascia.",
+      "sha256": "f6e7c2280a835ebd042dc6edfadaad200f4849d8cf775b9e139115e3c0dc665e"
+    },
+    {
+      "id": "palasport-fianco-2021",
+      "viste": {
+        "palasport": "scorcio"
+      },
+      "direzione": "Dal basso, di fianco a una scala d’ingresso. L’orientamento non è indicato: nel modello è letta come la scala di nord-ovest, ipotesi non verificata.",
+      "data": "2021-06-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/foto/cronaca/2021/06/10/a-casali-il-palazzetto-della-vergogna-17d7a207-ef9f-4963-af58-7300f7e3f6ca/",
+      "immagine": "https://assets.gazzettadelsud.it/2021/06/casali_palazzetto-1.jpg",
+      "licenza": null,
+      "nota": "Muro laterale della scala, pensilina sottile, pannello rosa accanto alla porta. Sopra, fascia bruna, vetrata con un’anta aperta e, a destra della pensilina, una canna in cemento che sale lungo i pannelli fino alla fascia.",
+      "sha256": "6aeeb8dbc9308551cad16ab73d267a33a4a5b4d91f0f2b9400f39100d9b94017"
+    },
+    {
+      "id": "palasport-piazzale-2021",
+      "viste": {
+        "palasport": "scorcio"
+      },
+      "direzione": "Dal piazzale, lungo il muro dell’edificio verso un corpo basso. L’orientamento non è indicato.",
+      "data": "2021-06-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/foto/cronaca/2021/06/10/a-casali-il-palazzetto-della-vergogna-17d7a207-ef9f-4963-af58-7300f7e3f6ca/",
+      "immagine": "https://assets.gazzettadelsud.it/2021/06/casali_palazzetto-2.jpg",
+      "licenza": null,
+      "nota": "Piazzale di asfalto sconnesso, a sinistra una scala con muri laterali che corre lungo il tamburo, in fondo un corpo basso intonacato con tettoia di lamiera.",
+      "sha256": "0c627a6f11170f1c4fdcc7f13b7760b83581b2c907a89c2c4cb95f17a8ef750d"
+    },
+    {
+      "id": "palasport-interno-2021",
+      "viste": {
+        "palasport": "dettaglio"
+      },
+      "direzione": "Dall’interno, sul campo, verso la parete a gradinate.",
+      "data": "2021-06-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/foto/cronaca/2021/06/10/a-casali-il-palazzetto-della-vergogna-17d7a207-ef9f-4963-af58-7300f7e3f6ca/",
+      "immagine": "https://assets.gazzettadelsud.it/2021/06/casali_palazzetto-3.jpg",
+      "licenza": null,
+      "nota": "Fascia vetrata continua divisa da montanti di cemento, gradinata, copertura a travi reticolari rosse.",
+      "sha256": "23069230322be8325a6d2ed9be8726e32f611e2ede219ccd767257cc9f0914ad"
+    },
+    {
+      "id": "palasport-scala-2023",
+      "viste": {
+        "palasport": "scorcio"
+      },
+      "direzione": "Di fronte a una scala con pensilina, al tramonto. L’orientamento non è indicato.",
+      "data": "2023-08-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2023/08/22/cosenza-palasport-di-casali-ancora-chiuso-e-finanziamenti-mai-utilizzati-c387e9f0-3f9a-4a5d-8a87-418370e2a1e5/",
+      "immagine": "https://assets.gazzettadelsud.it/2023/08/cosenza-palasport-casali-970x485.jpg",
+      "licenza": null,
+      "nota": "Scala con muro obliquo a sinistra e portale con serranda; pannelli rosa del piano terra tra i pilastri, fascia bruna inclinata sopra. Foto mossa.",
+      "sha256": "b6c088a047d8487021ab485d0352e0c7812b03dcbc333b76e346f09923b0474d"
+    },
+    {
+      "id": "palasport-piano-terra-2016",
+      "viste": {
+        "palasport": "scorcio"
+      },
+      "direzione": "Dal piazzale, a pochi metri dal piano terra. L’orientamento non è indicato.",
+      "data": "2016-09-29",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "quicosenza",
+      "url": "https://quicosenza.it/news/111581-sopralluogo-al-palazzetto-di-casali-si-pensa-alla-ristrutturazione/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/il-sopralluogo-della-commissione-sport-al-palazzetto-di-Casali.jpg",
+      "licenza": null,
+      "nota": "Sopralluogo della commissione sport. Basamento grigio con griglie a tre luci e porta rossa a due ante, fascia rosa, cornicione, pannelli bruni inclinati e costoloni di cemento. Il file è stato caricato nel 2022, l’articolo è del 2016.",
+      "sha256": "2a816f75f913efaa819924252c24a5d6bff9e81b98df631a2364295fead12a52"
+    },
+    {
+      "id": "palasport-porta-2015",
+      "viste": {
+        "palasport": "dettaglio"
+      },
+      "direzione": "Dal piazzale, davanti a una porta del piano terra. L’orientamento non è indicato.",
+      "data": "2015-07-01",
+      "tipoData": "pubblicazione",
+      "autore": "Lido Bruno",
+      "fonte": "CalabriaFutsal",
+      "url": "https://www.calabriafutsal.it/8-news/15465-palacasali-di-cosenza-una-vergogna-senza-fine/",
+      "immagine": "https://www.calabriafutsal.it/images/imgs/2014_2015/Varie/Palacasali/Entrata.jpg",
+      "licenza": null,
+      "nota": "Porta rossa a due ante con tettuccio di ferro, altra porta singola, finestre a tre luci scure, pilastri di cemento e pannelli rosa sopra la parete grigia. L’articolo attribuisce le foto a Lido Bruno.",
+      "sha256": "e9e4ccedd6f2e41c6e87902ba3932e5e94a6b7826b7e287c558d3fc8feca2914"
+    }
+  ]
+}
