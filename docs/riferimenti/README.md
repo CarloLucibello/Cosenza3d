@@ -54,7 +54,7 @@ npm run --silent confronti -- --aggiorna .cache/confronti/issue.md \
 
 Dopo la revisione, pubblica il file con `gh issue edit 61 --body-file .cache/confronti/issue-aggiornato.md`.
 
-Per aggiungere una coppia alla raccolta inserisci nel manifesto un identificativo e l’ID di una foto già catalogata. `pose` contiene X, Y, Z in metri locali e azimut e inclinazione in gradi. `size` è la dimensione della cattura in pixel, `fov` il campo verticale e `roll` l’eventuale rotazione in gradi. Conserva nel Markdown i commenti `confronto` associati alle righe e i due marcatori `confronti` della sezione.
+Per aggiungere una coppia alla raccolta inserisci nel manifesto un identificativo e l’ID di una foto già catalogata. `pose` contiene X, Y, Z in metri locali e azimut e inclinazione in gradi. `scatto`, facoltativo, è l’ora locale della foto, per esempio `2026-03-08T10:02`: la cattura usa il sole di quel momento. Inseriscilo solo se l’ora è affidabile, per esempio dal GPS. `size` è la dimensione della cattura in pixel, `fov` il campo verticale e `roll` l’eventuale rotazione in gradi. Conserva nel Markdown i commenti `confronto` associati alle righe e i due marcatori `confronti` della sezione.
 
 ## Come contare gli isolati
 

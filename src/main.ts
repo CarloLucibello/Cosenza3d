@@ -23,6 +23,7 @@ import { loadSurfaces } from './materials.ts'
 import { resolution } from './risoluzione.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
+import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
 import { addPaving } from './walk/paving.ts'
 import { addRiverside } from './walk/riverside.ts'
@@ -199,7 +200,8 @@ async function start() {
     })
     return undefined
   }
-  const {sky,light}=daylight(scene,mobile,panorama)
+  const {hour,day}=readTime(query)
+  const {sky,light,setTime,lit}=daylight(scene,mobile,panorama,hour,day)
   const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
   await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
     cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile,wet)
@@ -238,7 +240,7 @@ async function start() {
     renderer.shadowMap.needsUpdate=true
     last=0
   }
-  const instruments=hud(flight,camera,atlas,go)
+  const instruments=hud(flight,camera,atlas,go,hour,setTime)
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
   const place=query.get('luogo')
@@ -262,7 +264,7 @@ async function start() {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,visit:go,walkAt,resolution:()=>({scale,level:adapt?.level}),
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,visit:go,walkAt,setTime,resolution:()=>({scale,level:adapt?.level}),
     waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westSheet.opacity.value}})
   clearInput=instruments.input.clear
   const levels=detailLevels(scene)
@@ -305,9 +307,9 @@ async function start() {
     lastWalker=flight.walker
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
-    light(x,z,renderer.shadowMap)
+    light(x,z,renderer.shadowMap,now)
     clock.value+=Math.min(.1,dt)
-    draw(scene,levels)
+    draw(scene,levels,lit)
     if (first) {
       first=false
       progress(100)

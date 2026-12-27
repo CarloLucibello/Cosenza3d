@@ -80,7 +80,7 @@ export function westLooks(data:Building[],shares=western) {
 }
 
 // What the shaders of the walls and of the tiles make of a colour on average, compared with that of the plain blocks.
-const plainWall=new THREE.Color(1.28,1.29,1.32), plainTile=new THREE.Color(.58,.43,.33)
+const plainWall=new THREE.Color(1.1,1.11,1.1), plainTile=new THREE.Color(.5,.37,.28)
 
 /** Colours of the walls and of the roof of each house, for the plain block that stands for it from afar. */
 export function blockColours(data:Building[],shares?:Shares) {

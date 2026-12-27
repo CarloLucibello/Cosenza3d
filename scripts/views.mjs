@@ -1,6 +1,7 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
 // For pages outside the game use name=pagina:contribuisci.html?settore=d1
+// ORA=17:30 sets the time of day and GIORNO=2026-03-08 the date.
 // REPORT_PHOTO=<file> attaches a photo to a screenshot of segnala.html.
 import { preview } from 'vite'
 import { mkdir } from 'node:fs/promises'
@@ -72,6 +73,12 @@ async function photoView(page, view) {
   },view)
 }
 
+/** `taken` is the local time of a photograph, as 2026-03-08T10:02. */
+export function timeQuery(taken) {
+  const [giorno,ora]=taken?.split('T')??[process.env.GIORNO,process.env.ORA]
+  return (ora?'&ora='+ora:'')+(giorno?'&giorno='+giorno:'')
+}
+
 export async function captureViews(out, views, { photographic=false }={}) {
   await mkdir(out,{recursive:true})
   const host=await preview({build:{outDir:process.env.DIST||'dist'},preview:{host:'127.0.0.1',port:4190,strictPort:false,open:false}})
@@ -84,19 +91,20 @@ export async function captureViews(out, views, { photographic=false }={}) {
       const page=await browser.newPage(phoneMode?phoneOptions:{viewport:{width:1440,height:900}})
       page.on('console',m=>{ if (['error','warning'].includes(m.type())) console.log(m.type(),m.text()) })
       page.on('pageerror',e=>console.log('pageerror',String(e)))
-      let playing=false
+      let playing=null
       const base=host.resolvedUrls.local[0]
       for (const [name,value] of views) {
         const path=join(out,name+'.jpg')
         if (!photographic && value.startsWith('pagina:')) {
           await siteView(page,base,value,path,phoneMode)
-          playing=false
+          playing=null
           continue
         }
-        if (!playing) {
-          await page.goto(base+(photographic?'gioca.html':'')+'?check=1&hud=0')
+        const query='?check=1&hud=0'+(photographic?timeQuery(value.scatto):timeQuery())
+        if (playing!==query) {
+          await page.goto(base+(photographic?'gioca.html':'')+query)
           await page.waitForFunction(()=>document.body.dataset.ready==='true')
-          playing=true
+          playing=query
         }
         if (photographic) await photoView(page,value)
         else await gameView(page,value)

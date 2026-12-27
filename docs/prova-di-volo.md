@@ -328,6 +328,17 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 
 I limiti in vigore sono **265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie**.
 
+### Ora del giorno
+
+Con le impostazioni da telefono il fotogramma che ridisegna le ombre dipende dall’altezza del sole. Con luce radente il riquadro illuminato comprende più settori. Per contenere l’aumento, il riquadro segue la zona e la direzione del sole e i settori si scartano con le loro scatole invece che con le sfere. Massimo delle chiamate sui due voli guidati, su Linux con NVIDIA RTX 5090, campionando ogni 3 secondi:
+
+| Volo | Prima, sole fisso | 8:00 | 9:00 | 11:00 | 13:00 | 16:00 | 18:00 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Centro storico | 559 | 586 | 565 | 592 | 515 | 561 | 592 |
+| Corso Mazzini | 572 | 584 | 563 | 590 | 513 | 559 | 590 |
+
+I limiti restano invariati e il collaudo li controlla all’ora di partenza, le 9: alle 11 e alle 18 il volo sul centro storico supera di due chiamate quello di 590. Negli altri fotogrammi chiamate e triangoli non dipendono dall’ora. La fluidità mentre si sposta il cursore su un telefono reale resta da provare.
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.

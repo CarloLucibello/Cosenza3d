@@ -8,6 +8,7 @@ export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>bo
   window.addEventListener('keydown',e=>{
     if (e.altKey || e.ctrlKey || e.metaKey || blocked() || !codes.includes(e.code)) return
     if (e.code==='Space' && e.target instanceof HTMLButtonElement) return
+    if (e.code.startsWith('Arrow') && e.target instanceof HTMLInputElement) return
     e.preventDefault()
     keys.add(e.code)
   })
