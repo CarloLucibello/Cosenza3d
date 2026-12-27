@@ -20,8 +20,8 @@ function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture) {
   material.onBeforeCompile = shader => {
     shader.uniforms.sheet={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
     shader.vertexShader = 'uniform vec4 sheet; varying vec2 vGround;\n' + shader.vertexShader
-      .replace('#include <uv_vertex>','vMapUv = .5+(position.xz-sheet.xy)/vec2(sheet.z,-sheet.w);')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
+      .replace('#include <uv_vertex>','vMapUv = .5+((modelMatrix*vec4(position,1.)).xz-sheet.xy)/vec2(sheet.z,-sheet.w);')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = (modelMatrix*vec4(position,1.)).xz;')
     shader.uniforms.soil={value:soil}
     const overlays=layers.map(({map,area,opacity},i)=>{
       shader.uniforms[`overlayMap${i}`]=map
@@ -322,7 +322,7 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
     shader.vertexShader = `varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
       attribute float depth; attribute float lane;
       ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vDepth = depth; vLane = lane;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = position;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = (modelMatrix*vec4(position,1.)).xyz;')
     shader.fragmentShader = `uniform float seconds; uniform vec2 lips[64]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
       varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }

@@ -6,6 +6,7 @@ import { riverbanks, upstream } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
+import { compact } from './compact.ts'
 import { daylight, photograph } from './daylight.ts'
 import { detailLevels } from './detail.ts'
 import { buildEast, buildNorth } from './district.ts'
@@ -209,6 +210,8 @@ async function start() {
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges,...uptown.network.bridges,...hillside.network.bridges],furniture,trees,sidewalk:footpaths})
   await step(88)
   joinModels(scene)
+  await step(88.5)
+  await compact(scene)
   await step(89)
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads,...hillside.network.roads],rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings,...uptown.buildings,...hillside.buildings],

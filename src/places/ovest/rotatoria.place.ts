@@ -9,7 +9,7 @@ function cobbles() {
   const mat=paint(0x988f7f,'smooth')
   mat.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec2 paving;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n paving=position.xz-vec2('+cx+','+cz+');')
+      '#include <begin_vertex>\n paving=(modelMatrix*vec4(position,1.)).xz-vec2('+cx+','+cz+');')
     shader.fragmentShader='varying vec2 paving;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       float row=length(paving)*6.;
