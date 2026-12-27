@@ -5,7 +5,7 @@ import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
 
 // Palazzo giallo ocra lungo la scalinata (EUBUCCO a875a742f1114fb6-0, parti :1-:8). Quote delle gronde dal LiDAR, campate e piani contati sulle foto.
-const look = { wall: '#cdb06c', trim: '#c4a76a', base: '#b9ad94', shutters: null, blind: '#6b4435', rail: 'iron', railColor: '#2f4a3c' } as const
+const look = { wall: '#c0a35f', trim: '#c4a76a', base: '#b9ad94', shutters: null, blind: '#6b4435', rail: 'iron', railColor: '#2f4a3c' } as const
 const grey = '#8d8a84'
 
 const palazzi: Palazzo[] = [
@@ -301,8 +301,8 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
   }
   const lamp = (s: number, t: number, toward: number) => {
     const p = at(s, t), y = levels[1].y0
-    lathe(k, 'cast', p, [[0.26, 0], [0.26, 0.15], [0.17, 0.35], [0.1, 0.6], [0.075, 0.9], [0.06, 5.6]], mobile ? 6 : 8, y)
-    lathe(k, 'cast', p, [[0.11, 0.9], [0.11, 1.0], [0.075, 1.05]], 8, y)
+    lathe(k, 'cast', p, [[0.32, 0], [0.32, 0.18], [0.2, 0.4], [0.17, 0.7], [0.1, 0.95], [0.075, 5.6]], mobile ? 6 : 8, y)
+    lathe(k, 'cast', p, [[0.15, 0.95], [0.15, 1.08], [0.1, 1.14]], 8, y)
     const h = y + 5.6, arm = (u: number): P3 => [p[0] + N[0] * toward * u * 0.9, h + Math.sin(u * Math.PI * 0.9) * 0.42 - u * 0.1, p[1] + N[1] * toward * u * 0.9]
     const steps = mobile ? 2 : 5
     for (let i = 0; i < steps; i++) tube(k, 'cast', arm(i / steps), arm((i + 1) / steps), 0.04)
@@ -340,9 +340,11 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
   }
   const [tx, tz] = at(...TRUNK), ty = g(...TRUNK) - 0.2
   obstacles.push({ ring: Array.from({ length: 10 }, (_, i): Point => [tx + Math.cos(i * Math.PI / 5) * 0.6, tz + Math.sin(i * Math.PI / 5) * 0.6]), top: ty + 25 })
-  // Two columns, one inside the other: the crown reaches the ground and stays wide near the top.
-  grow(tx, ty - 4, tz, kinds.poplar, 286, 46, '#26371f')
-  grow(tx - 0.5, ty - 4, tz + 0.4, kinds.poplar, 262, 47, '#22331d')
+  // Two columns, a round top and low branches around the trunk: the crown reaches the ground and stays wide near the top.
+  grow(tx, ty - 2.6, tz, kinds.poplar, 272, 46, '#26371f')
+  grow(tx - 0.5, ty - 2.4, tz + 0.4, kinds.poplar, 248, 47, '#22331d')
+  grow(tx, ty + 11.6, tz, kinds.broadleaf, 128, 33, '#2b3d23')
+  for (const [s, t] of [[8.9, 5.4], [8.9, 7.2], [9.6, 6.3]]) grow(...P(s, t, ty), kinds.shrub, 40, 13, '#22331d')
   grow(-659, ground(-659, -582.3) - 0.3, -582.3, kinds.cypress, 264, 70, '#3f5548')
   for (const [s, t, dm] of [[20.5, 6.3, 34], [27, 6.2, 30], [29.6, 6.6, 34]]) grow(...P(s, t, g(s, t) - 0.1), kinds.shrub, dm, 20, '#3f5233')
   for (let s = 1.8; s < 14.4; s += mobile ? 2.4 : 1.3) grow(...P(s, WIDTH + 1.2, head(levelAt(s), s) + 0.5), kinds.shrub, 24 + rand() * 9, 12, '#3b5130')
@@ -369,8 +371,8 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
       add(0.14, 0.06, 0.05, 0.3, 0.07, -0.09)
       solid('cap', s - 0.4, s + 0.4, t - 0.3, t + 0.3, y - 0.1, y + 0.08, y + 0.08, 'FBLR', fine)
     }
-    lion(7.1, tC - 1.6, Math.atan2(-D[1], -D[0]))
-    lion(7.1, tC + 1.6, Math.atan2(-D[1] - 0.4, -D[0]))
+    lion(7, tC - 1.95, Math.atan2(-D[1], -D[0]))
+    lion(7, tC + 1.95, Math.atan2(-D[1] - 0.4, -D[0]))
 
     // Round newels at the ends of the rim, black handrails along the lane walls.
     for (const t of [tC - 2.75, tC + 2.75]) {
@@ -390,8 +392,8 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
   }
 
   const materials = {
-    step: paint(0x8d8a80), wall: paint(0xc5bca6), cap: paint(0xcfc9b8), pebble: paint(0x8d887c), plinth: paint(0xb7ab92, 'stone'),
-    water: paint(0x5c7f80, 'smooth'), iron: paint(0x1c1c1e, 'smooth'), cast: paint(0x71807a, 'smooth'), white: paint(0xe9e6dd, 'smooth'), terra: paint(0xa8806c),
+    step: paint(0x78746a), wall: paint(0xc5bca6), cap: paint(0xcfc9b8), pebble: paint(0x8d887c), plinth: paint(0xb7ab92, 'stone'),
+    water: paint(0x5c7f80, 'smooth'), iron: paint(0x1c1c1e, 'smooth'), cast: paint(0x5c6e6a, 'smooth'), white: paint(0xe9e6dd, 'smooth'), terra: paint(0xa8806c),
   }
   const object = new THREE.Group()
   object.add(k.build(materials))

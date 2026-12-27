@@ -213,7 +213,7 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
       lamp-=length
       const municipio=kind==='umberto' && a[0]>-280, packed=wide && isonzo(...a) && isonzo(...b)
       if (municipio) car=23
-      for (;car<length;car+=municipio?6.6+rng()*4:rng()<(packed?.97:wide?.6:.23)?(packed?2.9:6.1)+rng()*1.7:18+rng()*38) {
+      for (;car<length;car+=municipio?6.6+rng()*4:packed?.9+rng()*.6:rng()<(wide?.6:.23)?6.1+rng()*1.7:18+rng()*38) {
         if (length<5 || car<1 || car>length-1) continue
         if (municipio && car>82) continue
         const side=kind==='umberto' || rng()<.67?verge:-verge, d=(width/2-1.11)*side, p=point(car,d)
@@ -225,7 +225,7 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const grade=(u:number,v:number)=>ground(...point(car+u,d+v))-y
         const slope=(grade(1.3,0)-grade(-1.3,0))/2.6, bank=(grade(0,.82)-grade(0,-.82))/1.64
         if (Math.abs(slope)>.205 || Math.abs(bank)>.208) continue
-        const direction=kind==='umberto'?1:side
+        const direction=kind==='umberto' || packed?1:side
         const front=new THREE.Vector3(dx,slope,dz).normalize().multiplyScalar(direction)
         const lateral=new THREE.Vector3(-dz,bank,dx).multiplyScalar(direction)
         const up=new THREE.Vector3().crossVectors(lateral,front).normalize()

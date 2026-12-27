@@ -43,7 +43,7 @@ export function dettagli(ground: Ground, mobile = false) {
       if (!mobile) { slab('iron', w, s - .03, s + .03, 0, .06, y - .75, y - .2); slab('iron', w, s - .05, s + .05, .56, .68, y - .34, y - .2) }
       k.add('globe', new THREE.SphereGeometry(.24, mobile ? 5 : 8, mobile ? 3 : 6), new THREE.Matrix4().makeTranslation(x, y, z))
     }
-    if (!mobile) for (const s of pipes) slab('pipe', w, s - .05, s + .05, .02, .13, street(w, s), eave(p, w) - .1)
+    if (!mobile) for (const s of pipes) slab('pipe', w, s - .035, s + .035, .02, .09, street(w, s), eave(p, w) - .1)
   }
 
   // Corner strips one metre wide, smooth, on both faces of the corner.
@@ -68,17 +68,24 @@ export function dettagli(ground: Ground, mobile = false) {
   {
     const { p, w } = front('Ex clinica Santoro'), y = eave(p, w), a = 5.4, b = 14.6
     slab('plaster', w, a, b, -5.6, 0, y, y + .95)
-    slab('dark', w, a + .3, b - .3, 0, .03, y + .42, y + .8)
+    for (let i = 0; i < 3; i++) slab('dark', w, a + .4 + i * 3, a + 2.9 + i * 3, 0, .03, y + .55, y + .8)
     const roof = (s: number, o: number, h: number) => w.at(s, o, y - w.level + h)
-    k.face('pale', [0, 1, 0], roof(a - .5, .95, 1.75), roof(b + .5, .95, 1.75), roof(b + .5, -6, 1.05), roof(a - .5, -6, 1.05))
-    k.face('pale', [0, -1, 0], roof(a - .5, .95, 1.5), roof(b + .5, .95, 1.5), roof(b + .5, -6, .9), roof(a - .5, -6, .9))
-    k.face('pale', [w.n[0], 0, w.n[1]], roof(a - .5, .95, 1.5), roof(b + .5, .95, 1.5), roof(b + .5, .95, 1.75), roof(a - .5, .95, 1.75))
-    for (const [s, e] of [[a - .5, -1], [b + .5, 1]]) k.face('pale', [w.d[0] * e, 0, w.d[1] * e], roof(s, .95, 1.5), roof(s, .95, 1.75), roof(s, -6, 1.05), roof(s, -6, .9))
-    for (const [s0, s1] of [[0, a - .5], [b + .5, w.length]]) slab('pale', w, s0, s1, -.3, .6, y + .28, y + .48)
+    k.face('eaves', [0, 1, 0], roof(a - .5, .95, 1.75), roof(b + .5, .95, 1.75), roof(b + .5, -6, 1.05), roof(a - .5, -6, 1.05))
+    k.face('eaves', [0, -1, 0], roof(a - .5, .95, 1.5), roof(b + .5, .95, 1.5), roof(b + .5, -6, .9), roof(a - .5, -6, .9))
+    k.face('eaves', [w.n[0], 0, w.n[1]], roof(a - .5, .95, 1.5), roof(b + .5, .95, 1.5), roof(b + .5, .95, 1.75), roof(a - .5, .95, 1.75))
+    for (const [s, e] of [[a - .5, -1], [b + .5, 1]]) k.face('eaves', [w.d[0] * e, 0, w.d[1] * e], roof(s, .95, 1.5), roof(s, .95, 1.75), roof(s, -6, 1.05), roof(s, -6, .9))
+    for (const [s0, s1] of [[0, a - .5], [b + .5, w.length]]) slab('eaves', w, s0, s1, -.3, .6, y + .28, y + .48)
     if (!mobile) {
       const base = street(w, 3)
       for (let i = 0; i <= 8; i++) slab('iron', w, 2 + i * .22, 2.05 + i * .22, .02, .2, base + 1.2, base + 3.2)
       for (const h of [1.25, 2.2, 3.1]) slab('iron', w, 1.95, 3.85, .02, .2, base + h, base + h + .05)
+    }
+    // The first loggia is closed by white panels, with the air conditioners in front.
+    const low = w.level + p.ground
+    slab('panel', w, 8.7, 13.9, -.75, -.7, low + .02, low + p.floor - .34)
+    if (!mobile) {
+      for (const e of [10.4, 12.1]) slab('joint', w, e - .02, e + .02, -.7, -.68, low + .02, low + p.floor - .34)
+      for (const [e, h] of [[6.3, 2.2], [6.3, 1.2], [12.6, .1]]) slab('panel', w, e, e + .8, -.6, -.3, low + h, low + h + .58)
     }
     const s = 21.4, top = street(w, s) + 2.9
     k.face('awning', [w.n[0], 1, w.n[1]], w.at(s - 1.7, .05, top - w.level), w.at(s + 1.7, .05, top - w.level), w.at(s + 1.7, 1, top - .5 - w.level), w.at(s - 1.7, 1, top - .5 - w.level))
@@ -93,8 +100,8 @@ export function dettagli(ground: Ground, mobile = false) {
       const cable = new THREE.CylinderGeometry(.012, .012, a.distanceTo(b), 3).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()))
       k.add('iron', cable, new THREE.Matrix4().makeTranslation((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2))
     }
-    k.add('lamp', new THREE.CylinderGeometry(.09, .13, .3, 6), new THREE.Matrix4().makeTranslation(x, y + .2, z))
-    k.add('globe', new THREE.SphereGeometry(.2, 6, 4), new THREE.Matrix4().makeTranslation(x, y - .04, z))
+    k.add('lamp', new THREE.CylinderGeometry(.07, .24, .42, mobile ? 6 : 10), new THREE.Matrix4().makeTranslation(x, y + .2, z))
+    k.add('globe', new THREE.SphereGeometry(.18, 6, 4), new THREE.Matrix4().makeTranslation(x, y - .06, z))
   }
 
   // Clipped young trees in the pavements, one every five or six metres.
@@ -106,13 +113,13 @@ export function dettagli(ground: Ground, mobile = false) {
     const { w } = front(name, i)
     for (let s = from; s < to; s += step) {
       const [x, , z] = w.at(s + rand() * .5, w.n[1] > 0 ? 1.55 : 2.3, 0)
-      trees.push(plant(x, ground(x, z) + PAVEMENT - .05, z, kinds.broadleaf, 24 + Math.floor(rand() * 5), rand, .62))
+      trees.push(plant(x, ground(x, z) + PAVEMENT - .05, z, kinds.broadleaf, 26 + Math.floor(rand() * 5), rand, .47))
     }
   }
   addPlants(trees)
 
   const group = k.build({
-    iron: paint(0x2a2c2e, 'smooth'), pipe: paint(0x4a3630, 'smooth'), door: paint(0x5a3c2a, 'smooth'), dark: paint(0x3a3b3c, 'smooth'), joint: paint(0xa9a79f, 'smooth'),
+    iron: paint(0x2a2c2e, 'smooth'), pipe: paint(0x5f4b41, 'smooth'), door: paint(0x5a3c2a, 'smooth'), dark: paint(0x5b5145, 'smooth'), eaves: paint(0xd9d2c0, 'smooth'), panel: paint(0xdfe0dc, 'smooth'), joint: paint(0xa9a79f, 'smooth'),
     pale: paint(0xdfe1dc), stone: paint(0xc3bdb1), plaster: paint(0xdccfb2), awning: paint(0x2454b4, 'smooth'), lamp: paint(0x8b9294, 'smooth'),
     globe: new THREE.MeshLambertMaterial({ color: 0xf5f0e2, emissive: 0x4a4638 }),
   })

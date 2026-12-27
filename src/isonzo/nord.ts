@@ -152,7 +152,7 @@ const palazzi: Block['palazzi'] = [
     ring: [[-609.5, -619.7], [-632.7, -611.6], [-638.7, -630.5], [-641.7, -639.8], [-647.3, -657.3], [-623.9, -664.8]],
     holes: [[[-625, -629.2], [-631, -648.7], [-639.6, -646], [-633.8, -626.5]]],
     ground: 3.45, floor: 4.5, floors: 3, steep: true,
-    look: { wall: '#dccfb2', trim: '#d6cab1', base: '#b7aa97', rustic: true, shutters: null, blind: '#c3c8c7', rail: 'bars', railColor: '#b5a98e', loggiaColor: '#d9c49d' },
+    look: { wall: '#dccfb2', trim: '#d6cab1', base: '#a59a8b', rustic: true, shutters: null, blind: '#c3c8c7', rail: 'bars', railColor: '#b5a98e', loggiaColor: '#d9c49d' },
     sides: {
       0: { shops: 'WO.S', rows: ['WLWW'], bayWidths: [5.6, 8.8, 4.6, 5.5], shopWidths: [5.6, 8.8, 4.6, 5.5], openingWidths: [1.5, 8.2, 1.35, 1.35], pier: .3, front: 3.6 },
       1: { blank: true },

@@ -59,18 +59,42 @@ La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carr
 | Condominio con logge crema `7666…` | Primo piano e serrande, balconi in alto. L'attribuzione è probabile | Fianchi, campate sopra il secondo piano |
 | Isolato verso la scalinata `52d2…` | Spigolo su via Monte Grappa | Tutto il resto |
 | Casa chiara `0005…` | Colore, da lontano | Campate e aperture |
+| Palazzo ocra `a875…` | Fronte sulla scalinata, zoccolo in pietra | Fronte su via Sabotino, ultimo piano del corpo in salita, retri |
 | Angoli con via Monte Santo `932e…`, `4cda…`, `7666…` est | Nulla | Tutto, con piani e volumi dal LiDAR |
 
 I due angoli a est di via Monte Santo verso il Corso restano quelli di [Corso sud](corso-mazzini-sud.md) e [Corso centro](corso-mazzini-centro.md).
 
-SCALINATA
+## Scalinata dei Leoni
+
+La via finisce contro una scalinata larga 12,6 m che sale da 241 a circa 250 m fra il palazzo ocra e un giardino murato. Si percorre a piedi da entrambi i lati della vasca.
+
+- **Visto:** prima rampa a tutta larghezza, ripiano con la vasca, due rampe laterali con corrimano neri, muri con cappa in pietra, pilastro con vaso, siepe, due lampioni in ghisa, due piccoli leoni bianchi.
+- **Dal LiDAR:** quote dei ripiani, salto di 6 m fra i due corpi del palazzo ocra (gronde a 258,9 e 265 m), cime dell'araucaria e del cedro a 268 e 271 m.
+- **Stimato:** numero dei gradini (circa 54), diametro della vasca (4,4 m), posizione dei ripiani lungo la salita.
+
+Araucaria, cedro e siepi usano le [piante del gioco](../../src/vegetation.ts). L'araucaria sovrappone due colonne e una chioma tonda in cima. Gli alberi generici di `network.json` negli stessi punti si tolgono da soli, perché cadono sugli ostacoli della scalinata.
 
 ## Costo
 
-COSTO
+| | Computer | Telefono |
+|---|---:|---:|
+| 33 volumi in 12 isolati, da vicino | 66.170 triangoli | 33.598 |
+| Gli stessi, da lontano | 5.185 | 4.221 |
+| Portico, particolari e scalinata | 9.506 | 3.630 |
+
+Sono circa 2.000 triangoli per volume da vicino sul computer e 1.000 sul telefono. Sul telefono le aperture compaiono entro 120 m, contro i 230 m del Corso, e i retri hanno metà delle finestre. Il volo lungo il Corso passa da 785.892 a 792.708 triangoli, su un limite di 800.000.
+
+Il lavoro ha richiesto circa un'ora e mezza con quattro agenti, comprese le aggiunte al generatore e la ricerca delle foto. Con le pose già risolte, descrivere un isolato visto in foto richiede pochi minuti. Il tempo va soprattutto nelle parti fuori dal generatore: portico e scalinata hanno preso 35 e 47 minuti di agente.
+
+Il margine sul telefono è quasi esaurito: per la prossima strada serve la [città a blocchi](https://github.com/CarloLucibello/Cosenza3d/issues/28), oppure alleggerire altrove.
 
 ## Differenze note
 
 - I ponteggi sull'ex INPS e la recinzione di cantiere, visti nel 2026, sono temporanei e non ci sono.
-- Il bugnato ha solo i giunti orizzontali. I timpani sopra le finestre sono cornici piatte.
-- Le auto in sosta sono quelle generiche del gioco.
+- Il bugnato ha solo i giunti orizzontali. I timpani sopra le finestre sono cornici piatte. Le ringhiere curve della clinica sono dritte.
+- I mattoni dell'ex INPS non hanno corsi leggibili. Le finestre dell'ultimo piano stanno circa 0,7 m più in alto che in foto, perché il generatore usa piani uguali.
+- Le chiome hanno foglie più grandi del vero da vicino. L'araucaria reale ha rami a palchi e una cima più larga.
+- Mancano condizionatori, piante sui balconi, graffiti, cartelli e grate del palazzo ocra. → [#72](https://github.com/CarloLucibello/Cosenza3d/issues/72)
+- Riguardano tutto il gioco: auto semplificate, asfalto uniforme e azzurrino, riflesso caldo sotto i balconi.
+
+Le ultime tre voci vengono dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti il verso e il numero delle auto, il colore dei mattoni e della pietra, la sagoma dell'araucaria, i pannelli della prima loggia, i lampioni e la chioma degli alberelli.

@@ -4,7 +4,7 @@ import type { Ground } from '../geo.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import { freeAfterUpload } from '../telefono.ts'
 
-const travertino = '#c4baa2', mattone = '#a15d49'
+const travertino = '#c4baa2', mattone = '#87493b'
 const pietra = (rustic = false) => ({ wall: travertino, brick: false, rustic, lower: { floors: 4, wall: travertino, brick: false, rustic } })
 
 // visto: foto di maggio 2026 e di ottobre 2023 del fronte nord: angoli e basamento in travertino, mattoni dal 2° piano, portico, balconi curvi d'angolo,
@@ -19,7 +19,7 @@ const middle: Side = {
 const inps: Palazzo = {
   name: 'Ex INPS', ring, holes,
   ground: 4.6, floor: 4.1, floors: 4,
-  look: { wall: mattone, brick: true, trim: travertino, base: travertino, shutters: null, blind: '#b45a38', rail: 'bars', railColor: '#2e2d2c', railBase: { height: .7, color: '#a99e88' }, lower: { floors: 1, wall: travertino, brick: false } },
+  look: { wall: mattone, brick: true, trim: '#a59b88', base: travertino, shutters: null, blind: '#b45a38', rail: 'bars', railColor: '#2e2d2c', railBase: { height: .7, color: '#a99e88' }, lower: { floors: 1, wall: travertino, brick: false } },
   sides: {
     0: { ...pietra(), trim: undefined, shops: '..W.W', rows: ['WWWWW'] },
     1: { trim: undefined, shops: 'W.WW.W.', rows: ['WWWWWWW'] },
@@ -337,7 +337,7 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
 
   const group = k.build({
     portico: stone('#8a8170'),
-    balcone: smooth(travertino),
+    balcone: smooth('#a89e8b'),
     muro: smooth('#b8ae97'),
     bianco: stone('#d9d0bc'),
     cortile: new THREE.MeshLambertMaterial({ color: 0x4b463f }),
