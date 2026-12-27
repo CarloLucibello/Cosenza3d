@@ -2,7 +2,7 @@
 
 **[Visita il sito di Cosenza3d](https://carlolucibello.github.io/cosenza3d-play/)** · [Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Contribuisci](https://carlolucibello.github.io/cosenza3d-play/contribuisci.html)
 
-Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000, lungo via degli Stadi e a nord fino a Torre Alta e alla stazione di Vaglio Lise, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
+Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000, lungo via degli Stadi, a nord fino a Torre Alta e alla stazione di Vaglio Lise e a est fino a Casali e al cimitero, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
 
 ![Vista dal drone alla partenza, sopra la confluenza del Crati e del Busento](docs/volo/partenza.jpg)
 
@@ -48,6 +48,14 @@ A nord del centro la mappa continua oltre il Tribunale, fra il Campagnano e il C
 
 [Zona nord, fonti e dettagli](docs/places/zona-nord.md)
 
+### Casali e il cimitero
+
+Dal centro storico puoi risalire il Crati verso est. Nella mappa scegli **Casali e cimitero** per partire dall'ingresso del cimitero, dal palasport o dalla stazione di Casali. Anche qui la camminata è libera.
+
+![L'ingresso del cimitero di Cosenza visto dal drone](docs/volo/cimitero.jpg)
+
+[Zona est, fonti e dettagli](docs/places/zona-est.md)
+
 ### Da computer
 
 | Comando | Azione |
@@ -88,7 +96,7 @@ npm ci
 npm run dev
 ```
 
-Apri nel browser l'indirizzo stampato nel terminale. Il sito funziona anche senza WebGL. Seleziona **Gioca** o apri direttamente `gioca.html`. Per partire da un altro punto aggiungi `?luogo=piazza-bilotti`, `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla`, `?luogo=campo-scuola`, `?luogo=torre-alta`, `?luogo=parco-green`, `?luogo=piscina` o `?luogo=vaglio-lise`. I collegamenti alla radice del sito con i parametri del gioco continuano ad aprire la scena.
+Apri nel browser l'indirizzo stampato nel terminale. Il sito funziona anche senza WebGL. Seleziona **Gioca** o apri direttamente `gioca.html`. Per partire da un altro punto aggiungi `?luogo=piazza-bilotti`, `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla`, `?luogo=campo-scuola`, `?luogo=torre-alta`, `?luogo=parco-green`, `?luogo=piscina`, `?luogo=vaglio-lise`, `?luogo=cimitero`, `?luogo=palasport` o `?luogo=stazione-casali`. I collegamenti alla radice del sito con i parametri del gioco continuano ad aprire la scena.
 
 Per partire a piedi aggiungi `?piedi`, `?piedi=telesio`, `?piedi=duomo` o `?piedi=rendano`. Con `?piedi&tour` la passeggiata parte da sola. Per partire da Piazza dei Bruzi usa `?corso&piedi`, per il campo del Marulla `?luogo=marulla&piedi`.
 
@@ -109,7 +117,7 @@ Dal sito apri **Contribuisci** e scegli da dove cominciare.
 
 ![Pagina Contribuisci, con le tre strade e la mappa fotografica](docs/volo/sito-contribuisci.jpg)
 
-La mappa mostra gli 80 settori dell’atlante. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
+La mappa mostra gli 88 settori dell’atlante. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
 
 ![Mappa dei riferimenti fotografici, con la copertura dei settori di Cosenza](docs/volo/sito-mappa.jpg)
 
@@ -123,11 +131,11 @@ Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG
 
 ### Confrontare il gioco con le foto
 
-Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 80 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini e affiancarle alle viste del gioco nella galleria locale.
+Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 88 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini e affiancarle alle viste del gioco nella galleria locale.
 
 ## Stato della demo
 
-L’area esplorabile copre **circa 15,7 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000, via degli Stadi, Torre Alta e Vaglio Lise. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
+L’area esplorabile copre **circa 17,1 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise, Casali e il cimitero. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
 Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Molte facciate sono generate, con colori e finestre verosimili. I [marciapiedi](docs/marciapiedi.md) seguono OpenStreetMap dove li segnala e una regola nel resto della città moderna. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi lungo la passeggiata sono indicativi. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati. [Corso Telesio](docs/places/corso-telesio.md)
 

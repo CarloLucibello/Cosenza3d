@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { center, contains } from './areas.ts'
+import { center, contains, eastTile } from './areas.ts'
 import { type Ground, type Obstacle, type Point, type WaterPoint, random, mix } from './geo.ts'
 import { instances, sectors, type Spot } from './instances.ts'
 import { projectSurface, masonry } from './materials.ts'
@@ -9,7 +9,12 @@ type Vec = [number,number,number]
 const courses=[0xbab5a5,0xcac1aa,0x948576,0xb07455,0xd19b73,0x9e7056,0xc3b7a3,0xcec4af,0x958875]
 const stones=[0xbab5a8,0xc3b9a2,0xe3ded3,0xd4cbb9,0xaba598,0x948978]
 
-export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground,mobile=false) {
+type Reach=(x:number,z:number)=>boolean
+const central:Reach=(x,z)=>contains(center,x,z,60)
+/** Upstream of the centre, with a short overlap. */
+export const upstream:Reach=(x,z)=>contains(eastTile,x,z) && z>-600 && !contains(center,x,z,56)
+
+export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground,mobile=false,within=central) {
   const rand=random(3557)
   const banks:number[]=[], colors:number[]=[], obstacles:Obstacle[]=[]
   const plants:Plant[]=[], rocks:THREE.Matrix4[]=[], tint=new THREE.Color()
@@ -29,7 +34,7 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
     let previous:Vec[]|undefined
     for (let i=1;i<river.length-1;i++) {
       const {x,z,half,y,along,walls}=river[i]
-      if (!contains(center,x,z,60)) continue
+      if (!within(x,z)) continue
       const a=river[Math.max(0,i-3)], b=river[Math.min(river.length-1,i+3)]
       const angle=Math.atan2(b.z-a.z,b.x-a.x)
       const dx=-Math.sin(angle)*side, dz=Math.cos(angle)*side

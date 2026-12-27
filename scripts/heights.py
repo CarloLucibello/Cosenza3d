@@ -7,7 +7,7 @@
 uv run --script scripts/heights.py [folder]                      table of all the places
 uv run --script scripts/heights.py [folder] x0,z0,x1,z1 out.png  LiDAR, game and difference in one rectangle
 
-`ovest` stands for the folder written by `scripts/heights.mjs ovest`.
+`ovest`, `nord` and `est` stand for the folders written by `scripts/heights.mjs` with the same name.
 """
 
 import json
@@ -20,7 +20,8 @@ from scipy.ndimage import binary_erosion
 
 import lidar
 
-folder = Path(".cache/lidar/gioco-ovest" if sys.argv[1:2] == ["ovest"] else sys.argv[1] if len(sys.argv) > 1 else ".cache/lidar/gioco")
+folder = Path(f".cache/lidar/gioco-{sys.argv[1]}" if sys.argv[1:] and sys.argv[1] in ("ovest", "nord", "est")
+              else sys.argv[1] if len(sys.argv) > 1 else ".cache/lidar/gioco")
 index = json.loads((folder / "indice.json").read_text())
 west, north, cols, rows = (index[k] for k in ("west", "north", "cols", "rows"))
 BOUNDS = (west, north, west + cols - 1, north + rows - 1)

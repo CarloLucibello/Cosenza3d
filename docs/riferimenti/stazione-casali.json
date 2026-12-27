@@ -1,0 +1,184 @@
+{
+  "zona": "Stazione di Cosenza Casali",
+  "scheda": "stazione-casali",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "fabbricato": {
+      "nome": "Fabbricato viaggiatori, via Casali 116",
+      "tipo": "isolato",
+      "sagome": [
+        "20988f02954843f8-0"
+      ],
+      "gioco": [
+        640.2,
+        259.5,
+        164.3,
+        36,
+        -22
+      ],
+      "sopralluogo": "Riprendere il fronte su via Casali (non è in nessuna foto), i due fianchi, il colore dell’intonaco e la sezione delle colonne della pensilina.",
+      "punto": [
+        648.5,
+        153
+      ]
+    },
+    "magazzino": {
+      "nome": "Magazzino merci con tettoie, oggi Fondazione Roberta Lanzino",
+      "tipo": "isolato",
+      "sagome": [
+        "f4da896824934f15-0"
+      ],
+      "gioco": [
+        747.3,
+        258,
+        211,
+        309,
+        -7
+      ],
+      "sopralluogo": "Riprendere il lato verso i binari e quello verso il piazzale, per vedere porte, finestre e mensole delle tettoie, e il fianco di nord-ovest.",
+      "punto": [
+        727.4,
+        197.1
+      ]
+    },
+    "binari": {
+      "nome": "Binari, banchine e portale dei segnali",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        600,
+        285,
+        215,
+        38,
+        -23
+      ],
+      "sopralluogo": "Contare i binari davanti al fabbricato, misurare la larghezza delle due banchine e riprendere il portale dei segnali dal lato di Cosenza.",
+      "punto": [
+        650,
+        166
+      ]
+    }
+  },
+  "foto": [
+    {
+      "id": "casali-facciata-2014",
+      "viste": {
+        "fabbricato": "frontale",
+        "binari": "dettaglio"
+      },
+      "direzione": "Dalla banchina centrale verso nord-est, di fronte al lato binari, in luce serale.",
+      "data": "2014-04-24",
+      "tipoData": "scatto",
+      "autore": "Pierpaolo",
+      "fonte": "Flickr, Pierpaolo (da 500px)",
+      "url": "https://www.flickr.com/photos/pierpalol/13996711544/",
+      "immagine": "https://live.staticflickr.com/7219/13996711544_910f59a2e7_b.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Il lato binari per intero: due piani, quattro finestre con cornice chiara e avvolgibili chiusi, quattro porte a due battenti con sopraluce a griglia sotto la pensilina, scritta COSENZA CASALI sulla fascia, bacheca e due panche. Colori alterati dalla ripresa serale. Più vecchia del 2015.",
+      "storica": true,
+      "sha256": "a59d2d405d53f6baa565e9770a0c28cc42120480476ce9c1f423c745ac22cbbd"
+    },
+    {
+      "id": "casali-pensilina-2023",
+      "viste": {
+        "fabbricato": "scorcio",
+        "binari": "scorcio"
+      },
+      "direzione": "Dalla banchina davanti al fabbricato verso nord-ovest, lungo la pensilina.",
+      "data": "2023-01-08",
+      "tipoData": "pubblicazione",
+      "autore": "gianclaudio curia",
+      "fonte": "Flickr, gianclaudio curia",
+      "url": "https://www.flickr.com/photos/139141042@N05/52613692967/",
+      "immagine": "https://live.staticflickr.com/65535/52613692967_881d77f31c_b.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Pensilina in lamiera sulle colonne di ghisa con anelli e mensole arcuate, pavimento in mattonelle con fascia gialla sul bordo, panche in ferro e legno, pali bianchi a testa lunga, portale dei segnali in fondo. Elaborazione con filtro: i colori non valgono. La data dello scatto non è nota.",
+      "sha256": "97aecbe78750220fd49c21b12436825121ad285ffe3086750c78c0981456a2ef"
+    },
+    {
+      "id": "casali-magazzino-2017",
+      "viste": {
+        "magazzino": "frontale",
+        "binari": "scorcio"
+      },
+      "direzione": "Dai binari a sud-est verso nord-ovest, di fronte al timpano del magazzino.",
+      "data": "2017-05-08",
+      "tipoData": "scatto",
+      "autore": "Fabio Miotto",
+      "fonte": "Trainspo",
+      "url": "https://trainspo.com/photo/83762/",
+      "immagine": "https://css.trainspo.com/uploads/photos/1024/265-83762v0_20170627.jpg",
+      "licenza": null,
+      "nota": "Timpano con oculo e finestra ad arco ribassato, targa della Fondazione Roberta Lanzino, intonaco chiaro invecchiato, falde in coppi che sporgono sui due lati su mensole di legno, comignolo sul colmo. Il segnale a sinistra e il portale dei segnali sono dietro. Il titolo parla di una automotrice M4 in partenza da Casali per Rogliano.",
+      "sha256": "a493f5d8225a44490fb50728ccbe659cf4013d5b2e28ffd4df398dee354611d3"
+    },
+    {
+      "id": "casali-vapore-2013-lascala",
+      "viste": {
+        "binari": "scorcio"
+      },
+      "direzione": "Dai binari a sud-est verso nord-ovest, con il castello sul colle a sinistra.",
+      "data": "2013-06-08",
+      "tipoData": "scatto",
+      "autore": "Vittorio Lascala",
+      "fonte": "Trainspo",
+      "url": "https://trainspo.com/photo/39765/",
+      "immagine": "https://css.trainspo.com/uploads/photos/1024/373-39765v0_20130610.jpg",
+      "licenza": null,
+      "nota": "Il fascio dei binari verso il portale dei segnali (due luci rosse), la banchina con la fascia gialla a destra, il palo bianco a testa lunga e la recinzione di assi a sinistra. Più vecchia del 2015.",
+      "storica": true,
+      "sha256": "bc5d064602b1fd8a4407bfadb73649d26322a03b5768f6fefa4f60c6a6e2d72d"
+    },
+    {
+      "id": "casali-banchina-2013-galati",
+      "viste": {
+        "fabbricato": "dettaglio",
+        "binari": "scorcio"
+      },
+      "direzione": "Dalla banchina centrale verso nord-ovest: automotrice M4 a sinistra, locomotiva FCL 353 a destra davanti al fabbricato.",
+      "data": "2013-06-08",
+      "tipoData": "scatto",
+      "autore": "Roberto Galati",
+      "fonte": "Ferrovie in Calabria",
+      "url": "https://www.ferrovieincalabria.com/2013/06/torneremo-sbuffare.html",
+      "immagine": "https://1.bp.blogspot.com/-ewiTV1BQgQA/UbNwImJVIdI/AAAAAAAAHi8/sWLZnP18SP8/s1600/cas.JPG",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Colore giallo chiaro dell’intonaco in piena luce, zoccolo grigio, piccola tettoia curva sopra una porta, pluviale, parabola; banchina centrale con palo bianco, il binario accanto al fabbricato e la banchina larga meno di due metri. Più vecchia del 2015.",
+      "storica": true,
+      "sha256": "11180fc5988b8910f7aaf55b8369c72908f3e9c135c0f68e6aa4a629a4feb1b1"
+    },
+    {
+      "id": "casali-sud-est-2011",
+      "viste": {
+        "binari": "dettaglio"
+      },
+      "direzione": "Dal margine di sud-est dello scalo verso nord-ovest, locomotiva FCL 353 in arrivo.",
+      "data": "2011-10-03",
+      "tipoData": "scatto",
+      "autore": "Francesco Virgillito",
+      "fonte": "RailPictures.Net",
+      "url": "https://www.railpictures.net/photo/718403/",
+      "immagine": "https://www.railpictures.net/images/d2/5/3/3/2533.1575236314.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Scambi e binari che si dividono, palo della linea telefonica, armadietto del segnale, erba alta fra i binari e centro storico sullo sfondo. Più vecchia del 2015.",
+      "storica": true,
+      "sha256": "5bb37c5e0b932da1d4d10676854fb0f4a924d43d8ebcf34806a664b66389ceb1"
+    },
+    {
+      "id": "casali-sera-getty",
+      "viste": {
+        "binari": "scorcio"
+      },
+      "direzione": "Da un binario verso nord-ovest, con una automotrice in arrivo e il castello sul colle.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Pierpaolo De Gennaro",
+      "fonte": "Getty Images",
+      "url": "https://www.gettyimages.ie/photos/stazione",
+      "immagine": "https://media.gettyimages.com/id/978823784/photo/stazione-cosenza-casali.jpg?s=612x612&w=gi&k=20&c=Pb1OLE_kyr8Q9MKU0F-lbvUAdOlc4MMRJipUVpgcSJI=",
+      "licenza": null,
+      "nota": "Pali a braccio lungo lungo i binari e l’automotrice di sera. Copia ridotta e con filigrana. Titolo dell’agenzia: Stazione Cosenza Casali.",
+      "sha256": "cd73ad0afff6a97dbdcafd75d9353508902cfd23802e1a8c4d2c9934a4bce3a9"
+    }
+  ]
+}

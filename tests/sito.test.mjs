@@ -36,7 +36,7 @@ test('una segnalazione porta con sé la vista e la modalità, con percorsi relat
   assert.ok(report.searchParams.has('piedi'))
   assert.deepEqual(readView(report.searchParams), view)
   assert.equal(new URL(gameHref(view, true), report).pathname, '/cosenza/gioca.html')
-  for (const input of ['', '1,2,3,4', '0,240,0,,0', 'NaN,240,0,180,0', '501,240,0,180,0'])
+  for (const input of ['', '1,2,3,4', '0,240,0,,0', 'NaN,240,0,180,0', '1401,240,0,180,0'])
     assert.equal(readView(new URLSearchParams({ view: input })), null)
 })
 

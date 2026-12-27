@@ -61,6 +61,7 @@ Sequenze di interi a 16 bit con segno, little endian, quote assolute in decimetr
 | `ovest.bin` | 577 × 361 | 5 m | (−3420, −3120) |
 | `collegamento.bin` | 835 × 775 | 5 m | (−3420, −3120) |
 | `nord.bin` | 611 × 421 | 5 m | (−2300, −4660) |
+| `est.bin` | 253 × 421 | 5 m | (420, −1380) |
 
 In `valley.bin` il LiDAR sfuma in TINITALY negli ultimi 300 m della sua copertura.
 
@@ -71,7 +72,7 @@ uv run --script scripts/lidar.py
 uv run --script scripts/terrain.py
 ```
 
-Il primo comando chiede al portale le tavole che mancano in `.cache/lidar/tavole`. Il portale prepara ogni pacchetto in qualche minuto e lo script aspetta. Servono circa 900 MB. In alternativa scarica le tavole a mano dal [portale PST](https://sim.mase.gov.it/pst) e copia i `.tiff` in quella cartella. Per `terrain.py` occorre anche il [file degli edifici](edifici.md#rigenerazione). Usa poi `scripts/collegamento.py` per il rilievo continuo fra i quartieri e `scripts/nord.py` per la zona nord.
+Il primo comando chiede al portale le tavole che mancano in `.cache/lidar/tavole`. Il portale prepara ogni pacchetto in qualche minuto e lo script aspetta. Servono circa 900 MB. In alternativa scarica le tavole a mano dal [portale PST](https://sim.mase.gov.it/pst) e copia i `.tiff` in quella cartella. Per `terrain.py` occorre anche il [file degli edifici](edifici.md#rigenerazione). Usa poi `scripts/collegamento.py` per il rilievo continuo fra i quartieri `scripts/nord.py` per la zona nord e `scripts/est.py` per la zona est.
 
 ## Controllare il gioco con il rilievo
 
@@ -81,7 +82,7 @@ uv run --script scripts/heights.py
 uv run --script scripts/heights.py .cache/lidar/gioco -20,-150,230,100 .cache/confronto.png
 ```
 
-Il primo comando misura dall'alto la geometria del gioco. Il secondo stampa, per ogni luogo, lo scarto dal LiDAR. Il terzo disegna un riquadro (ovest, nord, est, sud) con rilievo, gioco e differenza. Usalo dopo ogni modifica a quote o volumi.
+Il primo comando misura dall'alto la geometria del gioco. Il secondo stampa, per ogni luogo, lo scarto dal LiDAR. Il terzo disegna un riquadro (ovest, nord, est, sud) con rilievo, gioco e differenza. Usalo dopo ogni modifica a quote o volumi. Con `ovest`, `nord` o `est` i primi due comandi misurano la zona con quel nome.
 
 ## Licenze e attribuzione
 

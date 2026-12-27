@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
-import type { Area } from './areas.ts'
+import { type Area, contains } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
 
@@ -88,16 +88,28 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   const last=sheets.at(-1)!.area, snap=(low:number,corner:number)=>corner-Math.ceil((corner-low)/(5*tile))*5*tile
   const [left,top]=[snap(west,last.x-last.width/2),snap(north,last.z-last.depth/2)]
   const [east,south]=[Math.max(...sheets.map(({area:a})=>a.x+a.width/2)),Math.max(...sheets.map(({area:a})=>a.z+a.depth/2))]
+  const edgesX=sheets.flatMap(({area:a})=>[a.x-a.width/2,a.x+a.width/2]), edgesZ=sheets.flatMap(({area:a})=>[a.z-a.depth/2,a.z+a.depth/2])
   // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
-  function wide(low:number,high:number) {
+  function wide(low:number,high:number,edges:number[]) {
     const middle=(low+high)/2, from=Math.floor(Math.min(low-120,middle-1500)/60)*60, to=Math.ceil(Math.max(high+120,middle+1500)/60)*60
     const values:number[]=[]
     for (let x=-6000;x<=6000;x+=x<from || x>=to?60:30) values.push(x)
-    return values
+    // It has a line along every edge, also where an edge falls between two of its steps.
+    return [...new Set([...values,...edges])].sort((a,b)=>a-b)
+  }
+  const farX=wide(west,east,edgesX), farZ=wide(north,south,edgesZ)
+  // Along such an edge the far grid is straight between two of its lines, so the sheet is too.
+  const oddX=new Set(edgesX.filter(v=>v%30)), oddZ=new Set(edgesZ.filter(v=>v%30))
+  const covered=(x:number,z:number)=>sheets.some(({area})=>contains(area,x,z))
+  function height(x:number,z:number) {
+    const across=oddX.has(x) && !(covered(x-1,z) && covered(x+1,z)), down=oddZ.has(z) && !(covered(x,z-1) && covered(x,z+1))
+    if (across===down) return ground(x,z)
+    const v=across?z:x, lines=across?farZ:farX, i=lines.findIndex(line=>line>v), [a,b]=[lines[i-1],lines[i]], t=(v-a)/(b-a)
+    return across?ground(x,a)*(1-t)+ground(x,b)*t:ground(a,z)*(1-t)+ground(b,z)*t
   }
   const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
-    const xs=close?narrow(left,east):wide(west,east), zs=close?narrow(top,south):wide(north,south)
+    const xs=close?narrow(left,east):farX, zs=close?narrow(top,south):farZ
     const layer:Sheet[]=close?sheets:[{map:farMap,area:{x:0,z:0,width:12000,depth:12000}}]
     const n=xs.length, nodes=n*zs.length
     // Cells drawn with a finer grid of their own. Its edges stay straight where it meets a coarse cell.
@@ -131,7 +143,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         around=sheets.filter(({area:a})=>within(z,a.z,a.depth+10))
         crossed=sheets.filter(({area:a})=>within(mz,a.z,a.depth))
       }
-      place(i,x,!close || around.some(({area:a})=>within(x,a.x,a.width+10))?ground(x,z):0,z)
+      place(i,x,!close || around.some(({area:a})=>within(x,a.x,a.width+10))?height(x,z):0,z)
       if (row===zs.length-1 || col===n-1) continue
       // Where sheets overlap the last one wins.
       let sheet=-1
@@ -277,7 +289,7 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
       }
       if (!i) return
       const n=offsets.length
-      if (i===1 || Math.abs(along-origin)>1500) {
+      if (i===1 || Math.abs(along-origin)>1250) {
         reaches.push([k,index.length,0])
         origin=along
       }

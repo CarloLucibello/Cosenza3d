@@ -22,8 +22,8 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `new` | Conserva un edificio costruito dopo il LiDAR. L'altezza va indicata in `h`, in metri. Con `flat` il tetto è piano. |
 | `single` | Dà a tutte le parti della sagoma la stessa facciata. |
 | `shift` | Solo a ovest: sposta la sagoma di `[x, z]` metri, dove il tetto del LiDAR sta altrove. |
-| `ring` | Solo a ovest e a nord: sostituisce la sagoma con un contorno tracciato sul LiDAR o sull'ortofoto, in coordinate locali. |
-| `add` | Solo a nord: aggiunge un edificio che EUBUCCO non ha, con il contorno in `ring`. Con `new` l'altezza è quella in `h`, altrimenti viene dal LiDAR. |
+| `ring` | Solo a ovest, a nord e a est: sostituisce la sagoma con un contorno tracciato sul LiDAR o sull'ortofoto, in coordinate locali. |
+| `add` | Solo a nord e a est: aggiunge un edificio che EUBUCCO non ha, con il contorno in `ring`. Con `new` l'altezza è quella in `h`, altrimenti viene dal LiDAR. |
 
 | Campo in `buildings.json` | Significato |
 |---|---|
@@ -36,7 +36,7 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `over` | Per ogni lato in `party`, la quota più bassa del tetto vicino. Se il muro la supera di oltre 4 m ha finestre. |
 | `modern` | Isolato a nord del Busento |
 
-`scripts/ovest.py`, `scripts/collegamento.py` e `scripts/nord.py` usano le stesse funzioni per la zona ovest, per la fascia intermedia e per la [zona nord](places/zona-nord.md). A ovest, se nessun taglio singolo migliora il tetto, lo script prova due tagli paralleli insieme: servono per un corpo basso fra due torri.
+`scripts/ovest.py`, `scripts/collegamento.py`, `scripts/nord.py` e `scripts/est.py` usano le stesse funzioni per la zona ovest, per la fascia intermedia, per la [zona nord](places/zona-nord.md) e per la [zona est](places/zona-est.md). A ovest, se nessun taglio singolo migliora il tetto, lo script prova due tagli paralleli insieme: servono per un corpo basso fra due torri.
 
 `context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. La scena mostra quelli con centro entro circa 3,2 km.
 
@@ -48,7 +48,7 @@ La sagoma `c540924c0aab4932-0` dell’ex Hotel Jolly ha un’altezza di 25,1 m n
 
 ## Coperture e facciate
 
-A ovest e a nord di Z −2760 facciate, balconi e coperture seguono regole proprie, descritte in [Palazzi, case e capannoni](places/edifici-ovest.md#palazzi-case-e-capannoni). Il resto di questa sezione vale per il centro e la fascia intermedia.
+A ovest, a nord di Z −2760 e a est di X 500 facciate, balconi e coperture seguono regole proprie, descritte in [Palazzi, case e capannoni](places/edifici-ovest.md#palazzi-case-e-capannoni). Il resto di questa sezione vale per il centro e la fascia intermedia.
 
 `src/roofs.ts` descrive ogni tetto come il minimo di pochi piani inclinati: due per la capanna, quattro per il padiglione, uno per la falda unica. Se una casa non ha `roof`, le falde sono inventate con pendenze fra 15 e 20 gradi. L'impronta viene triangolata, cortili compresi, e tagliata lungo colmi e displuvi. I muri salgono fino alla falda, quindi anche i timpani sono chiusi. Le gronde sporgono 42 cm sui lati liberi.
 

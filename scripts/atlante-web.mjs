@@ -37,10 +37,10 @@ export function atlanteWeb() {
   const catalog = catalogo()
   const atlas = catalog.find(z => z.id === 'atlante')
   const zones = catalog.filter(z => z !== atlas)
-  const west = read('ovest'), link = read('collegamento'), uptown = read('nord')
-  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings, ...uptown.buildings]
+  const west = read('ovest'), link = read('collegamento'), uptown = read('nord'), hillside = read('est')
+  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings, ...uptown.buildings, ...hillside.buildings]
     .filter(b => visible(b.ring))
-  const networks = [read('network'), west.network, link.network, uptown.network]
+  const networks = [read('network'), west.network, link.network, uptown.network, hillside.network]
   const byId = new Map(buildings.map(b => [b.id, b]))
   const byBase = Map.groupBy(buildings, b => b.id.split(':')[0])
 

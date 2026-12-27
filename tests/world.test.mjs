@@ -307,6 +307,19 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
   const near=meshesOf(tiles).filter(tile=>!tile.userData.beyond)
   assert.ok(near.filter(tile=>tile.receiveShadow).length>=40)
   assert.equal(projectedArea(near),12000**2)
+
+  // Edges that fall between two steps of the far grid leave no gap either, and the two grids share their heights there.
+  const odd=new Scene(), sheet={x:-5,z:5,width:310,depth:310}
+  await terrain(odd,ground,[{map:new Texture(),area:sheet}],new Texture())
+  const parts=meshesOf(odd).filter(tile=>!tile.userData.beyond)
+  assert.ok(Math.abs(projectedArea(parts)-12000**2)<1)
+  const rim=meshes=>new Map(meshes.flatMap(({geometry:{attributes:{position:p}}})=>Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i)])
+    .filter(([x,,z])=>x===-160 && Math.abs(z-sheet.z)<=155).map(([x,y,z])=>[z,y])))
+  const fine=rim(parts.filter(tile=>tile.receiveShadow)), rough=[...rim(parts.filter(tile=>!tile.receiveShadow))].sort((a,b)=>a[0]-b[0])
+  for (let i=1;i<rough.length;i++) for (let z=rough[i-1][0];z<=rough[i][0];z+=5) {
+    const t=(z-rough[i-1][0])/(rough[i][0]-rough[i-1][0]), y=rough[i-1][1]*(1-t)+rough[i][1]*t
+    assert.ok(Math.abs(fine.get(z)-y)<.02,`${z}: ${fine.get(z)} ${y}`)
+  }
 })
 
 test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed errori di al più un metro',async()=>{

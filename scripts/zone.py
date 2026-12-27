@@ -1,0 +1,136 @@
+"""Data of the districts beyond the sheet of scripts/collegamento.py: scripts/nord.py and scripts/est.py describe theirs."""
+
+import json
+from typing import NamedTuple
+
+import shapely
+from shapely.geometry import Polygon
+
+import buildings as building_data
+import canopy
+import collegamento as link
+import roofs
+from footprints import records
+from ovest import unlikely
+from streets import LAND, download, lidar_bridges, lidar_grids, local
+from terrain import near_grid, save
+
+DATA = link.DATA
+VALLEY = shapely.box(-5950, -5950, 5950, 5950)
+RADIUS = 3200  # of a background, as `addContext` in src/context.ts
+OLD_CENTER = (-1310, -1130)  # of the background of collegamento.json
+MOTORWAYS = ("motorway", "motorway_link", "trunk_link", "primary_link", "secondary_link", "tertiary_link", "unclassified", "road")
+
+
+class Zone(NamedTuple):
+    sheet: link.Sheet
+    flight: shapely.Polygon  # the area of src/areas.ts
+    center: tuple[int, int]  # of the background, as the area of src/areas.ts
+    query: str
+    trees: int
+    backgrounds: tuple[tuple[int, int], ...] = (OLD_CENTER,)  # centres of the ones already drawn
+    neighbours: tuple[str, ...] = ("collegamento", "ovest")  # files with houses and rivers inside the sheet
+    decks: frozenset[int] = frozenset()  # bridges of a model in src/places
+    drawn: shapely.Geometry = link.TILE  # the roads inside it are already in another file
+    measured: bool = False  # take the height of the decks from the LiDAR
+    paved: tuple[tuple[tuple[int, int], ...], ...] = ()  # yards missing from OSM, traced on the 2025 aerial view
+    expressways: tuple[str, ...] = ()  # state roads as wide as a motorway: no lamps or parked cars
+
+
+def new_ground(zone):
+    """The part of the sheet that the link district leaves to this one."""
+    return shapely.box(*zone.sheet.bounds).difference(link.TILE)
+
+
+def houses(zone, areas, roads):
+    """Measured houses beyond the link sheet, and one outline with a height for each building around them."""
+    tile = shapely.box(*zone.sheet.bounds)
+    overrides = json.loads(building_data.OVERRIDES.read_text())
+    kept = building_data.modelled()
+    x, z = zone.center
+    around = shapely.box(x - RADIUS, z - RADIUS, x + RADIUS, z + RADIUS).intersection(VALLEY)
+    jobs, distant = [], []
+    added = [(ident, edit.get("h"), None, "added", Polygon(edit["ring"])) for ident, edit in overrides.items() if edit.get("add")]
+    for ident, height, floors, source, geom in [*records(around.bounds), *(a for a in added if a[-1].intersects(tile))]:
+        edit = overrides.get(ident, {})
+        if "ring" in edit:
+            geom = Polygon(edit["ring"])
+        if edit.get("exclude") or geom.is_empty or geom.intersects(link.TILE):
+            continue
+        h = building_data.estimate(height, floors)
+        for poly in link.rings(geom):
+            if poly.intersects(tile):
+                # Large outlines that the LiDAR does not show are mostly newer than its flights.
+                if poly.area > 100 and ident not in kept and not edit.get("add") and not unlikely(poly, areas, roads):
+                    edit = {"new": True, **edit}
+                jobs.append((ident, poly, h, "outline from the 2025 aerial view" if edit.get("add")
+                             else f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
+            elif shapely.within(poly, VALLEY) and not poly.intersects(link.DRAWN):
+                ring = building_data.local_points(poly.simplify(1.0).exterior.coords[:-1], integer=True)
+                cx, cz = (sum(p[i] for p in ring) / len(ring) for i in (0, 1))
+                near = lambda c: (cx - c[0]) ** 2 + (cz - c[1]) ** 2 <= RADIUS ** 2
+                if near(zone.center) and not any(map(near, zone.backgrounds)):
+                    distant.append((poly, h, ring))
+    heights = building_data.overall([d[0] for d in distant], [d[1] for d in distant], around.bounds)
+    context = [[ring, round(h)] for (_, _, ring), h in zip(distant, heights) if h]
+    x0, z0, x1, z1 = new_ground(zone).bounds
+    roofs.PAIRS = True
+    return building_data.assemble(jobs, (x0 - 60, z0 - 60, x1 + 60, z1 + 60), kept), context
+
+
+def osm(zone):
+    """Streets, waters and grounds: `roads` of the whole sheet for its texture, the network only beyond the link sheet."""
+    tile = shapely.box(*zone.sheet.bounds)
+    roads, rivers, areas, network = [], [], [], []
+    for way in download(f"{zone.sheet.name}.json", zone.query):
+        tags = way.get("tags", {})
+        if way["type"] != "way" or tags.get("tunnel", "no") != "no" or tags.get("covered") == "yes":
+            continue
+        points = [local(p) for p in way["geometry"]]
+        name = tags.get("name", "")
+        if tags.get("waterway") in ("river", "stream", "canal"):
+            width = {"Crati": 19, "Campagnano": 8}.get(name, 4)
+            rivers += [dict(name=name or "waterway", p=p, w=width)
+                       for p in link.path_parts(points, tile.buffer(100), link.TILE.buffer(100))]
+        kind = tags.get("highway") or tags.get("railway")
+        if points[0] == points[-1] and len(points) > 3:
+            category = next((tags[k] for k in ("place", "leisure", "amenity", "landuse", "natural")
+                             if tags.get(k) in LAND | {"parking"}), None)
+            if tags.get("area") == "yes" and kind in ("pedestrian", "footway"):
+                category = "square"
+            if category and category != "residential":
+                for poly in link.polygons(Polygon(points).buffer(0).intersection(tile)):
+                    areas.append((category, list(poly.exterior.coords)))
+                continue
+        if not kind or kind not in link.WIDTHS and kind not in MOTORWAYS:
+            continue
+        width = 11 if kind == "motorway" or tags.get("ref") in zone.expressways else link.width_of(kind, tags)
+        road = dict(w=width, kind=kind, id=way["id"], bridge=tags.get("bridge", "no") != "no", name=name)
+        roads += [dict(road, p=p) for p in link.path_parts(points, tile)]
+        network += [dict(road, p=p) for p in link.path_parts(points, tile, zone.drawn)]
+    areas += [("parking", list(ring)) for ring in zone.paved]
+    print(f"OSM: {len(network)} tratti stradali, {len(rivers)} tratti d'acqua, {len(areas)} aree")
+    bridges = [r for r in network if r["bridge"] and r["w"] > 3 and r["id"] not in zone.decks]
+    return roads, rivers, areas, {"roads": [[r["p"], r["w"]] for r in network], "rivers": rivers,
+                                  "bridges": lidar_bridges(bridges, lidar_grids()) if zone.measured else bridges}
+
+
+def write(zone):
+    sheet, tile = zone.sheet, shapely.box(*zone.sheet.bounds)
+    dem = near_grid(sheet.bounds, link.STEP)
+    save(dem, link.STEP, DATA / f"{sheet.name}.bin")
+    roads, rivers, areas, network = osm(zone)
+    items, context = houses(zone, [(kind, ring, None, 0) for kind, ring in areas], roads)
+    districts = [json.loads((DATA / f"{name}.json").read_text()) for name in zone.neighbours]
+    neighbours = [b for d in districts for b in d["buildings"] if Polygon(b["ring"]).intersects(tile)]
+    waters = rivers + json.loads((DATA / "network.json").read_text())["rivers"] + \
+        json.loads((DATA / "collegamento.json").read_text())["network"]["rivers"]
+    cover = link.survey_cover(sheet, items + neighbours, roads, waters, areas)
+    network["trees"] = canopy.plants(
+        cover, lambda x, z: shapely.contains_xy(tile, x, z) & ~shapely.contains_xy(link.TILE, x, z), zone.trees)
+    link.texture(sheet, items + neighbours, roads, waters, areas, dem, cover)
+    out = {"buildings": items, "context": context, "network": network}
+    (DATA / f"{sheet.name}.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n")
+    inside = sum(Polygon(b["ring"]).intersects(zone.flight) for b in items)
+    print(f"{sheet.name}.json: {len(items)} parti, {inside} nell'area di volo, {len(context)} edifici di sfondo, "
+          f"{len(network['trees'])} alberi, {len(network['bridges'])} ponti")

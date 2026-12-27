@@ -1,16 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { Scene, Vector3 } from 'three'
-import { connectedWater } from '../src/acque.ts'
 import { city } from '../src/areas.ts'
 import { Flight, neutral } from '../src/flight.ts'
-import { landscape, lattice, sampleGrid, westGround } from '../src/geo.ts'
-import { rampGround } from '../src/westRoads.ts'
-import { corsoVisits, westVisits } from '../src/map.ts'
+import { lattice, sampleGrid } from '../src/geo.ts'
+import { corsoVisits, eastVisits, northVisits, westVisits } from '../src/map.ts'
 import { sidewalks } from '../src/marciapiedi.ts'
 import { walkAt, walkStops } from '../src/walk/route.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
+import { bank, floor, ground as cityGround, json } from './citta.mjs'
 
 // A rough 5 m terrain, so that the straight stretches need extra sections.
 const area={x:0,z:0,width:100,depth:100}
@@ -96,20 +94,10 @@ test('Un pedone sale dalla carreggiata, percorre il marciapiede e scende',()=>{
   assert.equal(surface(person.pose.x,person.pose.z),-Infinity)
 })
 
-const raw=name=>new URL('../public/data/'+name,import.meta.url)
 test('I marciapiedi della città stanno nel budget e lasciano libere le partenze a piedi',t=>{
-  const json=name=>JSON.parse(readFileSync(raw(name+'.json')))
-  const dem=name=>{
-    const buf=readFileSync(raw(name+'.bin'))
-    return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
-  }
-  const network=json('network'), link=json('collegamento'), district=json('ovest'), uptown=json('nord'), data=json('marciapiedi')
-  const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'))
-  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers]
-  const {ground:survey,floor,bank}=connectedWater(rivers,westGround(dem('ovest'),historic.ground))
-  const ground=rampGround(survey)
+  const data=json('marciapiedi')
   const town=new Scene()
-  const walk=sidewalks(town,data,ground,false,bank).surface
+  const walk=sidewalks(town,data,cityGround,false,bank).surface
   const count=triangles(town.children)
   t.diagnostic(`${data.strips.length} strisce, ${count} triangoli, ${town.children.length} mesh`)
   assert.ok(count>0 && count<=350000)
@@ -125,10 +113,10 @@ test('I marciapiedi della città stanno nel budget e lasciano libere le partenze
       assert.ok(width>.65 && width<3.6 && h>.02 && h<.2)
       const x=(kx+bx)/2, z=(kz+bz)/2
       checked++
-      if (!(walk(x,z)>=ground(x,z)+Math.min(.05,h/2)-.02)) low++
+      if (!(walk(x,z)>=cityGround(x,z)+Math.min(.05,h/2)-.02)) low++
       if (last) {
         const mx=(x+last[0])/2, mz=(z+last[1])/2
-        if (walk(mx,mz)-ground(mx,mz)>.3) high++
+        if (walk(mx,mz)-cityGround(mx,mz)>.3) high++
       }
       last=[x,z]
     }
@@ -136,11 +124,10 @@ test('I marciapiedi della città stanno nel budget e lasciano libere le partenze
   assert.ok(low<=checked*.001,`${low} campioni su ${checked} sotto il terreno`)
   assert.ok(high<=checked*.001,`${high} campioni su ${checked} sospesi sul terreno`)
 
-  const height=(x,z)=>Math.max(floor(x,z),ground(x,z))
-  const footway=walkingSurface({area:city,ground,floor:height,buildings:[],barriers:[],bridges:[],furniture:[],trees:[],sidewalk:walk})
-  const person=new Flight(height,[],city)
+  const footway=walkingSurface({area:city,ground:cityGround,floor,buildings:[],barriers:[],bridges:[],furniture:[],trees:[],sidewalk:walk})
+  const person=new Flight(floor,[],city)
   person.airspace={...person.airspace,footway}
-  for (const view of [...corsoVisits.map(v=>v.walk),...westVisits.map(v=>v.walk),...walkStops.map(s=>walkAt(s.at))]) {
+  for (const view of [...corsoVisits.map(v=>v.walk),...westVisits.map(v=>v.walk),...northVisits.map(v=>v.walk),...eastVisits.map(v=>v.walk),...walkStops.map(s=>walkAt(s.at))]) {
     assert.ok(person.land(view))
     for (let i=0;i<15;i++) person.step(.1,{...neutral(),forward:1})
     assert.ok(person.walker.distance>2.5,`${view.x} ${view.z}`)

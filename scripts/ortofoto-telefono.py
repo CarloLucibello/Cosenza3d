@@ -12,7 +12,7 @@ DATA = Path(__file__).resolve().parent.parent / "public" / "data"
 Image.MAX_IMAGE_PIXELS = None
 
 (DATA / "telefono").mkdir(exist_ok=True)
-for name in ("city", "corso", "collegamento", "ovest", "nord", "valley"):
+for name in ("city", "corso", "collegamento", "ovest", "nord", "est", "valley"):
     image = Image.open(DATA / f"{name}.webp").convert("RGB")
     half = image.resize(((image.width + 1) // 2, (image.height + 1) // 2), Image.Resampling.LANCZOS)
     target = DATA / "telefono" / f"{name}.webp"

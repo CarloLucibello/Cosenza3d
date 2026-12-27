@@ -1,33 +1,20 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync } from 'node:fs'
 import { Scene, Texture } from 'three'
-import { connectedWater } from '../src/acque.ts'
 import { city, contains, inset, linkTile, north, northTile, south } from '../src/areas.ts'
 import { crossings } from '../src/bridges.ts'
 import { buildingTop } from '../src/buildings.ts'
 import { Flight, neutral } from '../src/flight.ts'
-import { landscape, westGround } from '../src/geo.ts'
+import { landscape } from '../src/geo.ts'
 import { locationName, northVisits } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
 import { streetDetails } from '../src/streets.ts'
 import { vegetation } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
-import { rampGround } from '../src/westRoads.ts'
+import { dem, district, floor, ground, historic, json, link, network, placesOf, uptown, water } from './citta.mjs'
 
-const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
-const json=name=>JSON.parse(raw(name+'.json'))
-const dem=name=>{
-  const buf=raw(name+'.bin')
-  return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
-}
-const network=json('network'), link=json('collegamento'), district=json('ovest'), uptown=json('nord')
-const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'))
-const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers]
-const {ground:survey,water,floor:waterFloor}=connectedWater(rivers,westGround(dem('ovest'),historic.ground))
-const ground=rampGround(survey), floor=(x,z)=>Math.max(ground(x,z),waterFloor(x,z))
-const places={}, folder=new URL('../src/places/nord/',import.meta.url)
-for (const name of readdirSync(folder)) if (name.endsWith('.place.ts')) places[name]=(await import(new URL(name,folder))).default
+const places=await placesOf('nord')
 const scene=new Scene(), buildings=[...link.buildings,...uptown.buildings]
 const models=addPlaces(scene,buildings,ground,places)
 const solids=models.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))

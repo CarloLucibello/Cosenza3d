@@ -229,9 +229,9 @@ def overall(polygons, estimates, bounds):
     return result
 
 
-def modelled():
+def modelled(*folders):
     """Footprints named in the source: a model replaces them, so they must stay in the data."""
-    files = [p for folder in ("places", "corso") for p in (ROOT / "src" / folder).rglob("*.ts")]
+    files = [p for folder in folders or ("places", "corso") for p in (ROOT / "src" / folder).rglob("*.ts")]
     return {ident for p in files for ident in re.findall(r"[0-9a-f]{16}-\d+", p.read_text())}
 
 

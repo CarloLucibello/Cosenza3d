@@ -14,7 +14,7 @@ type Look={
   slab:THREE.Color, rail:THREE.Color, ledge:Ledge|null
   ground:'shops'|'garage'|'homes'
   // Chance drawn once per house: tiles cover the pitched planes where it is below the share seen from above.
-  chance:number, height:number
+  chance:number, tiled:number, height:number
   tile:THREE.Color, sheet:THREE.Color, deck:THREE.Color
 }
 
@@ -29,11 +29,15 @@ const tiles=palette('#c49c86','#b79380','#cc9a7c','#b9a08b','#a98d7d','#c3a993',
 const sheets=palette('#a3a19b','#7f7d78','#c9c5bb','#6c6d6d','#91897b','#b9bdbf','#8b8d90','#87695c')
 const decks=palette('#aaa499','#99938a','#b5afa3','#88847c','#a08c7c','#b3afa6')
 const iron=new THREE.Color('#4b4845'), tank=palette('#d9d8d2','#8fa0ab','#b9b6ae')
+// Share of tiled roofs among the pitched ones, below each height, as counted on the 2025 aerial view.
+type Shares=[number,number][]
+const western:Shares=[[9,.45],[13,.8],[18,.7],[25,.55],[Infinity,.25]]
+export const eastern:Shares=[[9,.75],[13,.83],[18,.9],[25,.55],[Infinity,.25]]
 const rows:Record<Family,number>={mattoni:0,intonaco:1,fasce:2,nastro:3,tapparelle:4,casa:5,capannone:6}
 
 export const houseKey=(b:Building)=>b.id.split(':')[0]+':'+(b.look??'')
 
-export function westLooks(data:Building[]) {
+export function westLooks(data:Building[],shares=western) {
   const sizes=new Map<string,{area:number,height:number}>()
   for (const b of data) {
     if (b.ring.length<3) continue
@@ -69,14 +73,11 @@ export function westLooks(data:Building[]) {
       slab:family==='mattoni' || family==='fasce' || rand()<.6?white.clone():rand()<.6?wall.clone().lerp(white,.45):wall.clone().multiplyScalar(.8),
       rail:choose(dark),
       ground:family==='casa'?ground<.35?'garage':'homes':ground<.6?'shops':ground<.82?'garage':'homes',
-      chance:rand(),tile:choose(tiles),sheet:choose(sheets),deck:choose(decks)
+      chance:rand(),tiled:shares.find(([top])=>height<top)![1],tile:choose(tiles),sheet:choose(sheets),deck:choose(decks)
     })
   }
   return looks
 }
-
-// Share of tiled roofs among the pitched ones, by height, as counted on the 2025 aerial view.
-const tiled=(height:number)=>height<9?.45:height<13?.8:height<18?.7:height<25?.55:.25
 
 const cell=(column:number,row:number,floors:number):Point=>[column,32*row+8+floors]
 const blank=cell(.5,6,.5)
@@ -90,7 +91,7 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
   const {bottom,eave,kind,planes,faces}=shape, holes=b.holes??[]
   const {storey,paint,wall}=look, parapet=kind==='flat'?.85:0
   const slope=Math.max(...planes.map(([a,c])=>Math.hypot(a,c)))
-  const tile=kind!=='flat' && look.chance<(slope>.2?tiled(look.height):.1)
+  const tile=kind!=='flat' && look.chance<(slope>.2?look.tiled:.1)
   const cover=kind==='flat'?look.deck:tile?look.tile:look.sheet
   const ridge=cover.clone().multiplyScalar(tile?.82:1.12)
   const rand=random(Math.round(b.ring[0][0]*97+b.ring[0][1]*13))

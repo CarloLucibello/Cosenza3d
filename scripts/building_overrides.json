@@ -152,5 +152,18 @@
   "nord-casa-beige": {"add": true, "ring": [[-1950.4, -4126.7], [-1937.9, -4129.8], [-1931.7, -4108.8], [-1946.5, -4106.4]], "new": true, "h": 7},
   "nord-fabbricato-bianco": {"add": true, "ring": [[-302.8, -3813.1], [-305.3, -3824.0], [-286.9, -3828.4], [-284.3, -3817.4]], "new": true, "h": 4, "flat": true},
   "nord-piazzale-autobus": {"add": true, "ring": [[-231.9, -3787.1], [-209.8, -3792.7], [-200.8, -3754.9], [-221.8, -3750.9]], "new": true, "h": 5, "flat": true},
-  "nord-piastra-torre": {"add": true, "ring": [[-1200.8, -3575.9], [-1186.4, -3576.9], [-1180.8, -3542.8], [-1194.4, -3540.8]], "new": true, "h": 5, "flat": true}
+  "nord-piastra-torre": {"add": true, "ring": [[-1200.8, -3575.9], [-1186.4, -3576.9], [-1180.8, -3542.8], [-1194.4, -3540.8]], "new": true, "h": 5, "flat": true},
+  "043489fc5382470f-0": {"new": true, "h": 5.5},
+  "7d3a9d8cc1ab49e5-0": {"new": true, "h": 5.5},
+  "74f5073d255641f9-0": {"new": true, "h": 5.5},
+  "724144ef48174647-0": {"new": true, "h": 5},
+  "a196bb40dd7f4531-0": {"new": true, "h": 4.5},
+  "853f00de6b4945e2-0": {"new": true, "h": 3, "flat": true},
+  "7df6d278e6b24355-0": {"exclude": true},
+  "ea3fdead996f41a6-1": {"exclude": true},
+  "90e580eb846d4b93-0": {"exclude": true},
+  "c4a031ab618c49b8-0": {"exclude": true},
+  "e6f32330ee9c41f6-0": {"exclude": true},
+  "8c65dc0437434082-0": {"exclude": true},
+  "ef441dcde6d94a6f-0": {"exclude": true}
 }
