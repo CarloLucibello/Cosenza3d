@@ -1,0 +1,307 @@
+{
+  "zona": "Via Popilia e piazzale di Vaglio Lise",
+  "scheda": "zona-nord",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "popilia": {
+      "nome": "Lotti di via Popilia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -382,
+        -3405
+      ],
+      "gioco": [
+        -382,
+        350,
+        -3551,
+        180,
+        -45
+      ],
+      "sopralluogo": "Seguire l’asse di via Popilia per riconoscere le testate e gli accessi ai singoli lotti.",
+      "puntoIndicativo": true
+    },
+    "piazzale": {
+      "nome": "Piazzale e viabilità di Vaglio Lise",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -33,
+        -3240
+      ],
+      "gioco": [
+        -101,
+        322,
+        -3143,
+        35,
+        -45
+      ],
+      "sopralluogo": "Rilevare il dislivello tra la stazione, le rampe sopraelevate e gli spazi coperti a margine del piazzale.",
+      "puntoIndicativo": true
+    },
+    "mercato": {
+      "nome": "Mercato e sottopasso di Vaglio Lise",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -62,
+        -3100
+      ],
+      "gioco": [
+        -92,
+        349,
+        -2958,
+        12,
+        -45
+      ],
+      "sopralluogo": "Riconoscere le strutture del mercato e individuare entrambe le estremità del sottopasso.",
+      "puntoIndicativo": true
+    },
+    "torre": {
+      "nome": "Torre per uffici di Vaglio Lise",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -35,
+        -3225
+      ],
+      "gioco": [
+        -152,
+        329,
+        -3268,
+        110,
+        -45
+      ],
+      "sopralluogo": "Riconoscere la singola torre rispetto alla stazione e riprendere i lati liberi.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "nord-241306",
+      "viste": {
+        "popilia": "alto"
+      },
+      "direzione": "Dall’alto verso la valle e i quartieri di via Popilia.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuole-piazze-aree-verdi-e-sport-servizi-e-sicurezza-la-rinascita-urbana-di-via-popilia-foto-e-video/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/viapopilia2024.jpg",
+      "licenza": null,
+      "nota": "In primo piano si riconoscono i cortili del grande complesso ocra. Oltre le mura si vede la sequenza di palazzi e colline.",
+      "sha256": "5a826d5cd3a0b1a383430abeebdda2db9b1f805539f0ef8d67b2021b5e30dd5c"
+    },
+    {
+      "id": "nord-241307",
+      "viste": {
+        "popilia": "frontale"
+      },
+      "direzione": "Attraverso la strada verso la lunga facciata delle case.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuole-piazze-aree-verdi-e-sport-servizi-e-sicurezza-la-rinascita-urbana-di-via-popilia-foto-e-video/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/viapopilia2024_2.jpg",
+      "licenza": null,
+      "nota": "Facciate con balconi allineati, logge in ombra e vuoti al piano terreno. Gli alberi coprono solo una parte del fronte.",
+      "sha256": "9b35021d256ba6699e80300acc4f2753f6473f38f70d1b41d730bcb534bf72fa"
+    },
+    {
+      "id": "nord-241309",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Dalla strada verso la stretta testata fra i lotti.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuole-piazze-aree-verdi-e-sport-servizi-e-sicurezza-la-rinascita-urbana-di-via-popilia-foto-e-video/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/viapopilia2024_4.jpg",
+      "licenza": null,
+      "nota": "La facciata cieca ha fasce orizzontali chiare in corrispondenza dei solai. Una fila di balconi corre sul lato lungo.",
+      "sha256": "f3aee85f6d3c51c4eb09b27658dfc962796a865dc032abc6a8a675ec631ad52e"
+    },
+    {
+      "id": "nord-241310",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Dal margine della strada verso gli edifici oltre il cantiere.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuole-piazze-aree-verdi-e-sport-servizi-e-sicurezza-la-rinascita-urbana-di-via-popilia-foto-e-video/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/viapopilia2024_5.jpg",
+      "licenza": null,
+      "nota": "Rete arancione davanti al marciapiede. Dietro si distinguono una parete cieca, il tetto di un edificio basso e un palazzo con balconi.",
+      "sha256": "d4fe67f86f17b7fe352e7fde721ec4d4b6ba8c964e410fed54e243a2e3fa3745",
+      "storica": true
+    },
+    {
+      "id": "nord-241311",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Dal margine del cantiere lungo la carreggiata.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuole-piazze-aree-verdi-e-sport-servizi-e-sicurezza-la-rinascita-urbana-di-via-popilia-foto-e-video/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/viapopilia2024_6.jpg",
+      "licenza": null,
+      "nota": "Il terreno di scavo a sinistra corre a fianco del rettilineo alberato, con una fila di edifici arretrati sul lato destro.",
+      "sha256": "9448fb06ab7b4374438390edab33c901f088fde03b4d4ac6d43f3118c344e0da",
+      "storica": true
+    },
+    {
+      "id": "nord-241320",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Dal cortile verso il passaggio coperto.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuole-piazze-aree-verdi-e-sport-servizi-e-sicurezza-la-rinascita-urbana-di-via-popilia-foto-e-video/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/viapopilia2024_15.jpg",
+      "licenza": null,
+      "nota": "Il portico arretrato collega due volumi bassi a tinte chiare. A sinistra si distinguono i pilastrini e la cancellata.",
+      "sha256": "3ca90c303974b2926e66cb990568fe037ee3a5c18e7128bf3d5ee0f9b499e429"
+    },
+    {
+      "id": "nord-241324",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Dalla carreggiata verso l’isola spartitraffico.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuole-piazze-aree-verdi-e-sport-servizi-e-sicurezza-la-rinascita-urbana-di-via-popilia-foto-e-video/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/viapopilia2024_19.jpg",
+      "licenza": null,
+      "nota": "Palazzine in ristrutturazione sul lato sinistro e spartitraffico con segnaletica. Si legge la chioma degli alberi sopra le auto.",
+      "sha256": "334f3c41fd38febbbcdd86a657827a3175b80565b8fb55bb442de0ae0589474b"
+    },
+    {
+      "id": "nord-273111",
+      "viste": {
+        "piazzale": "scorcio"
+      },
+      "direzione": "Da sotto la grande copertura sul piazzale.",
+      "data": "2025-10-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/vaglio-lise-la-stazione-di-cosenza-dimenticata-tra-degrado-abbandono-e-ora-anche-topi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/10/1vagliolise.jpg",
+      "licenza": null,
+      "nota": "Volume arrotondato bianco sotto una pensilina in cemento a sbalzo, con le case sul fondo.",
+      "sha256": "b5b26121668a10c85f7bf504652b0ee9ee1ca4618d2a369194033e55c692241e"
+    },
+    {
+      "id": "nord-273113",
+      "viste": {
+        "piazzale": "alto"
+      },
+      "direzione": "Dall’alto verso l’area di sosta oltre le pensiline.",
+      "data": "2025-10-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/vaglio-lise-la-stazione-di-cosenza-dimenticata-tra-degrado-abbandono-e-ora-anche-topi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/10/3vagliolise.jpg",
+      "licenza": null,
+      "nota": "La spianata quasi vuota è delimitata da una copertura bassa e dalla strada al piede del versante. Localizzazione di zona.",
+      "sha256": "932e2cb9793be4554f3095d441369556b5c3143c373d537028a3776fdd89bd67"
+    },
+    {
+      "id": "nord-273115",
+      "viste": {
+        "piazzale": "scorcio"
+      },
+      "direzione": "Dall’area di sosta verso il piazzale con autobus.",
+      "data": "2025-10-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/vaglio-lise-la-stazione-di-cosenza-dimenticata-tra-degrado-abbandono-e-ora-anche-topi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/10/5vagliolise.jpg",
+      "licenza": null,
+      "nota": "Auto in primo piano e autobus davanti ai volumi della stazione. Dietro emerge una delle torri, con la struttura aperta in alto.",
+      "sha256": "3697009a3f732afb62ef4bad1071168e5f4c4b7b2f60f981d0811bb607ae22b3"
+    },
+    {
+      "id": "nord-273142",
+      "viste": {
+        "piazzale": "scorcio"
+      },
+      "direzione": "Da sotto la copertura verso il margine verde.",
+      "data": "2025-10-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/vaglio-lise-la-stazione-di-cosenza-dimenticata-tra-degrado-abbandono-e-ora-anche-topi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/10/32vagliolise.jpg",
+      "licenza": null,
+      "nota": "Piano in cemento, pilastri e strutture metalliche in primo piano. Dietro il piazzale si vedono palazzine con balconi allineati.",
+      "sha256": "1ae1d6f0960cf2c7063ac59fa0122793a97c8f02c0950319d1e27514f2bc18ca"
+    },
+    {
+      "id": "nord-273146",
+      "viste": {
+        "piazzale": "scorcio"
+      },
+      "direzione": "Dal livello inferiore verso la carreggiata sopraelevata.",
+      "data": "2025-10-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/vaglio-lise-la-stazione-di-cosenza-dimenticata-tra-degrado-abbandono-e-ora-anche-topi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/10/36vagliolise.jpg",
+      "licenza": null,
+      "nota": "Intradosso della strada, pilastri, traliccio e palazzi in secondo piano. Il margine stradale è coperto da vegetazione.",
+      "sha256": "e1b16770951b0f8259ee49d9fb7548f647fa657caf0728c90cfdd4828d5c4ea1"
+    },
+    {
+      "id": "nord-204700",
+      "viste": {
+        "mercato": "dettaglio"
+      },
+      "direzione": "Davanti all’imbocco del sottopasso.",
+      "data": "2023-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/mercato-a-vaglio-lise-periferico-senza-servizi-e-pulizia-ambulanti-si-spostano-lungo-il-busento/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/06/zona-mercato-vaglio-lise-cosenza-sottopasso.jpg",
+      "licenza": null,
+      "nota": "Le pareti in cemento reggono la soletta sopra il passaggio. La vegetazione copre il margine destro.",
+      "sha256": "091702e681da47f45693c860263480d0fc136c2f0a156c5219d36bf700ea4dd2"
+    },
+    {
+      "id": "nord-vaglio-torre-corriere",
+      "viste": {
+        "torre": "scorcio"
+      },
+      "direzione": "Dal margine incolto verso la torre per uffici.",
+      "data": "2024-03-19",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2024/03/19/vaglio-lise-leterna-fenice-che-cerca-di-risorgere-per-lennesima-volta/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2024/03/vaglio-lise-torre-abbandonata-363x484.jpg",
+      "licenza": null,
+      "nota": "Fasce vetrate e parapetti verdi sul prospetto. L’articolo la colloca a Vaglio Lise, manca la conferma della singola torre.",
+      "sha256": "bd340810c4556c76d1a385a3906e91f0ed50a0d01beb376237802d457db126c8"
+    }
+  ]
+}

@@ -730,6 +730,97 @@
       "licenza": null,
       "nota": "Vicolo con portali in pietra.",
       "sha256": "3e6519c039b31af6a19b43a1f7896a3145c36fd65e8aa474f604eb37b1d75a30"
+    },
+    {
+      "id": "telesio-libreria",
+      "viste": {
+        "telesio": "dettaglio"
+      },
+      "direzione": "Dal Corso alla soglia della libreria.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Libreria.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Cosenza_-_Libreria.jpg/1280px-Cosenza_-_Libreria.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          6,
+          -167
+        ]
+      },
+      "nota": "Vetrina bassa, libri esposti lungo lo stipite, soglia rialzata e panni appesi sotto il balcone del piano superiore.",
+      "sha256": "5e91b04f9fd8d44821889e434b58d595bb0d6ca330890775095cada05651e6ca"
+    },
+    {
+      "id": "telesio-uscita-piazza",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Da piazza XV Marzo lungo il tratto alto del Corso.",
+      "data": "2004-07-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Telesio_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/31/Corso_Telesio_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          280,
+          280
+        ]
+      },
+      "nota": "Due guide più chiare attraversano la pavimentazione scura. Sul lato sinistro i portali si susseguono lungo una cortina quasi continua.",
+      "sha256": "7bea0a84cda797b49d1dcf211bf6602657558969caee4e78192d1f79a9b1f9cc",
+      "storica": true
+    },
+    {
+      "id": "vicolo-ventaglio",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dalla discesa in direzione del portone.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Antico_Portone_Nobiliare_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Antico_Portone_Nobiliare_-_panoramio.jpg/1280px-Antico_Portone_Nobiliare_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          79,
+          102
+        ]
+      },
+      "nota": "Lunetta con ferri a ventaglio sul fondo del passaggio e alti muri sui due lati. La posizione fra i vicoli del centro resta approssimativa.",
+      "sha256": "9d6aa623ec905564e72f54be567f9fe61cb1d147266059d05321b5ac8d8eedbc",
+      "storica": true
+    },
+    {
+      "id": "telesio-volute",
+      "viste": {
+        "vicoli": "dettaglio"
+      },
+      "direzione": "Dal vicolo verso la cornice murata.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Once_upon_a_time_(c%27era_una_volta)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Once_upon_a_time_%28c%27era_una_volta%29_-_panoramio.jpg/1280px-Once_upon_a_time_%28c%27era_una_volta%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          75,
+          89
+        ]
+      },
+      "nota": "Stemma tra due volute, pietra corrosa e vegetazione che emerge dalle fughe. Il civico è da riconoscere.",
+      "sha256": "61475913ab33ac2662d8e8ab03065e8474bf63cd70662d1ae8ad1ab9935ff4ee",
+      "storica": true
     }
   ]
 }

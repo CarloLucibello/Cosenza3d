@@ -537,6 +537,23 @@
       "licenza": null,
       "nota": "Cattedrale di Santa Maria Assunta. Prospetti della cattedrale e spazio antistante.",
       "sha256": "3958ab1b18159b0979d53a383eff7950a6034e64bed71fe769eafb7725db85de"
+    },
+    {
+      "id": "zinzi-cattedrale-portale",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "Da sotto l’arco centrale, verso lo stipite destro.",
+      "data": "2019-09-20",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Università della Calabria, archivio Emilia Zinzi",
+      "url": "https://lisa.unical.it/items/0fbb5786-1964-4e51-95f8-9066c28104b0",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/8a0dad22-7fed-490a-b134-fba6d448a932/content",
+      "licenza": null,
+      "nota": "Fondo Emilia Zinzi, ripresa non datata. Sequenza dei capitelli e delle colonnine nell’imbotte del portale.",
+      "sha256": "4a36920f64222f3a74c514054f705a59a7677baecee83c497e4dbbbb2b353e8c",
+      "storica": true
     }
   ]
 }

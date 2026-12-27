@@ -192,7 +192,13 @@
         -465,
         -288
       ],
-      "gioco": null,
+      "gioco": [
+        -576,
+        355,
+        -292,
+        92,
+        -45
+      ],
       "sopralluogo": "Riprendere le due estremità della strada e i primi piani degli edifici più bassi."
     },
     "valdesi": {
@@ -1007,6 +1013,235 @@
       "licenza": null,
       "nota": "Lavori di riapertura di via Roma (via Riccardo Misasi). Carreggiata in rifacimento davanti alla scuola, con alberi e recinzioni sui lati.",
       "sha256": "b1f870311250f0ffa14cd33b27b8e08b9d75d5a5e8804210365ca40aa0204610",
+      "storica": true
+    },
+    {
+      "id": "cipparrone-valdesi",
+      "viste": {
+        "valdesi": "scorcio"
+      },
+      "direzione": "Dall’isola spartitraffico verso San Domenico.",
+      "data": "2022-07-19",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/11d1118f-a614-4515-9c69-5e82ae004a5a",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/e30019d8-1194-411d-927d-c36a7b1ddec9/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Cartelli su un barile dipinto a righe, selciato a ventaglio e cupola a destra sul fondo.",
+      "sha256": "9e03a1ce48a4b7381d3c0e4ef030ac959d02f61081871f87449c835e0163ea51",
+      "storica": true
+    },
+    {
+      "id": "valdesi-botteghe",
+      "viste": {
+        "valdesi": "frontale"
+      },
+      "direzione": "Dal lato opposto della piazza verso le botteghe.",
+      "data": "2004-05-21",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Valdesi_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/7/76/Piazza_Valdesi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -102,
+          -209
+        ]
+      },
+      "nota": "Fronte stretto con due piani di balconi, ringhiere e tende a rullo sopra le insegne dei negozi.",
+      "sha256": "10d078ced52c0eb6d8d5cc9603e5ff0646831919a9b80478ac59ee0d699fe933",
+      "storica": true
+    },
+    {
+      "id": "martire-busento",
+      "viste": {
+        "martire": "scorcio"
+      },
+      "direzione": "Dal ponte verso monte, lungo il Busento.",
+      "data": "2024-04-22",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_River_April_2024.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Cosenza%2C_Calabria%2C_Italia_River_April_2024.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_River_April_2024.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          -117,
+          -251
+        ],
+        "azimut": 219.9
+      },
+      "nota": "Una briglia bassa attraversa il fiume. Vegetazione alta a ridosso di entrambe le sponde e pendio edificato sul fondo.",
+      "sha256": "b584e45e0a9e8103382ba13833f1adb879ea487fd1b1c9d697348243c6742609"
+    },
+    {
+      "id": "riforma-aiuole",
+      "viste": {
+        "riforma": "scorcio"
+      },
+      "direzione": "Dalla strada verso il margine alberato della piazza.",
+      "data": "2025-11-26",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-sicurezza-riforma-comitato-presenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/11/piazza-riforma-cosenza-1.jpg",
+      "licenza": null,
+      "nota": "Aiuola verde a raso, bordo in pietra a doppia curva e albero che supera la linea di gronda.",
+      "sha256": "1d5d65586bce937848ecf010b68fef388f0dc7f87250b688dc718ba90b19be18"
+    },
+    {
+      "id": "riforma-chiosco",
+      "viste": {
+        "riforma": "alto"
+      },
+      "direzione": "Dall’angolo alto verso la costruzione al centro della piazza.",
+      "data": "2025-11-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-quartiere-piazza-riforma-il-comitato-locale-spinge-per-sicurezza-e-pulizia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/11/piazza-riforma-cosenza.jpg",
+      "licenza": null,
+      "nota": "Il chiosco segue la curva della pavimentazione a due colori. Il terrazzo cinge il tronco dell’albero.",
+      "sha256": "a57c6112bfff7ac8960df1d7a59270accb0e48c372478505c55180cc83ea9c56"
+    },
+    {
+      "id": "rivocati-filari",
+      "viste": {
+        "rivocati": "scorcio"
+      },
+      "direzione": "In asse con la via lungo i due filari.",
+      "data": "2016-11-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/120956-denunciato-cosenza-ingiustificato-spreco-denaro-pubblico/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/rivocati-cosenza.jpg",
+      "licenza": null,
+      "nota": "Piccoli alberi potati alla quota dei primi balconi, finestre basse e sosta ai due lati della carreggiata. Verificare il tratto.",
+      "sha256": "9154c50f5cb478ff2c6a58a22333d0ce42d69dfd8205da121eefcd7dbe6aad7c",
+      "storica": true
+    },
+    {
+      "id": "loreto-chiesa-2025",
+      "viste": {
+        "loreto": "frontale"
+      },
+      "direzione": "Dalla piazza verso la facciata della chiesa.",
+      "data": "2025-01-02",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/a-cosenza-le-note-per-lanima-un-viaggio-tra-musica-e-spiritualita/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/12/chiesa-piazza-loreto-cosenza.jpg",
+      "licenza": null,
+      "nota": "Archi ciechi sul fronte, pannello sopra l’ingresso, apertura poligonale e piccoli archi nel portico sui lati.",
+      "sha256": "49c0f22f021feacb9dbb942eecc947e298d467843ca8dad28f8f3373c352311e"
+    },
+    {
+      "id": "loreto-slargo-2018",
+      "viste": {
+        "loreto": "scorcio"
+      },
+      "direzione": "Dall’attraversamento verso l’aiuola centrale e il fronte residenziale.",
+      "data": "2018-07-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/230353-cosenza-tentata-rapina-pestato-giornalaio-per-cinquanta-euro/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/piazza-loreto-cosenza.jpg",
+      "licenza": null,
+      "nota": "Rotatoria, fasce pedonali, alberi e prospetti lungo la piazza.",
+      "sha256": "43965766bb5b6a56c860678807854e7b43056931eaa84ad1bf3c30703af4d2ba",
+      "storica": true
+    },
+    {
+      "id": "moro-accesso-2026",
+      "viste": {
+        "moro": "dettaglio"
+      },
+      "direzione": "Dal piano del marciapiede verso la ringhiera.",
+      "data": "2026-04-02",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-transenne-improvvisate-scuola-via-moro/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/scuola-don-milani-de-matera-via-aldo-moro-cosenza-04.jpg",
+      "licenza": null,
+      "nota": "Si vede la differenza di quota fra rampa e marciapiede. Nastri e macerie documentano un’interruzione temporanea.",
+      "sha256": "206324f4c10e776589adebf14546ad1c83e10a6bab51e6c94b0f97b16b7755e7",
+      "storica": true
+    },
+    {
+      "id": "moro-fronte-2026",
+      "viste": {
+        "moro": "frontale"
+      },
+      "direzione": "Dal marciapiede opposto in asse con l’ingresso.",
+      "data": "2026-04-02",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/wp-json/wp/v2/media/288527",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/IC-don-milani-de-matera-via-aldo-moro-cosenza-01.jpg",
+      "licenza": null,
+      "nota": "Facciata della scuola colorata per fasce, ingresso vetrato sotto l’insegna, ante della cancellata e finestre ai lati.",
+      "sha256": "7b5c6c7a46206a8984ff7f1eed4dc3ec5fbd090c887061de18b9d60fd70df1a8"
+    },
+    {
+      "id": "misasi-traffico-2017",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "In coda sotto gli alberi lungo la strada.",
+      "data": "2017-09-09",
+      "tipoData": "pubblicazione",
+      "autore": "Redazione",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/174922-cosenza-citta-cantiere-caos-e-critiche-dopo-la-chiusura-di-via-misasi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Traffico-via-Roma2.jpg",
+      "licenza": null,
+      "nota": "Fronte intonacato sopra la vegetazione a sinistra, alberi a bordo della carreggiata e più file di auto. L’articolo riguarda le deviazioni per la chiusura di via Misasi.",
+      "sha256": "9756c1f73584479725b24e0343591bbb5b3e565367cad101fee9d982d2b450a0",
+      "storica": true
+    },
+    {
+      "id": "misasi-traffico-2018",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "Lungo via Misasi tra alberi e facciate residenziali.",
+      "data": "2018-09-17",
+      "tipoData": "pubblicazione",
+      "autore": "Redazione",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/237558-primo-giorno-di-scuola-a-cosenza-prova-traffico-superata-su-via-misasi-bocciata-via-popilia-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2018/09/via-misasi-via-roma-traffico.jpg",
+      "licenza": null,
+      "nota": "Filare, marciapiede e successione dei balconi nel tratto alberato.",
+      "sha256": "6f1f00d8674327943b8395abb3966e0891d4274133db13021065acee91f11b24",
+      "storica": true
+    },
+    {
+      "id": "misasi-vigili-2018",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "In diagonale verso l’attraversamento pedonale.",
+      "data": "2018-09-17",
+      "tipoData": "pubblicazione",
+      "autore": "Redazione",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/237558-primo-giorno-di-scuola-a-cosenza-prova-traffico-superata-su-via-misasi-bocciata-via-popilia-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2018/09/vigili-lavoro-via-misasi.jpg",
+      "licenza": null,
+      "nota": "Il semaforo e lo spigolo dell’edificio si affacciano sulle strisce. Si vede la distanza fra il portone e il bordo del marciapiede.",
+      "sha256": "541dd18a2f854911d6e532a2ad0fb3d3ffa1db011520acb318ed0f33b4249970",
       "storica": true
     }
   ]

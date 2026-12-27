@@ -491,6 +491,22 @@
       "nota": "Cinque scatti premiati dal concorso Cosenza 2.0. Il collage include vedute del centro storico, San Domenico e il monumento di Ettore e Andromaca.",
       "sha256": "e0c9ff9409f6e82a168232424a2c1771d5b31f6f011e2f5dbfd93f04aaf83efc",
       "storica": true
+    },
+    {
+      "id": "collina-e-domenico",
+      "viste": {
+        "tetti": "scorcio"
+      },
+      "direzione": "Da valle verso il colle Pancrazio e San Domenico.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Calabria Film Commission",
+      "url": "https://www.calabriafilmcommission.it/location/cosenza/",
+      "immagine": "https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/87-1-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Si leggono il rapporto fra il campanile e la cupola, la posizione dei tetti e la vegetazione sotto il castello. Data ignota.",
+      "sha256": "db9a0d0523faeb1c3014a032b6697757cd6953bb03773da4bb215bbef9adf0d3"
     }
   ]
 }

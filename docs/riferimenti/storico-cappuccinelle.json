@@ -21,7 +21,7 @@
         -120,
         27
       ],
-      "sopralluogo": "Verificare portale in tufo, rosone a torciglione, corpi annessi e cortile."
+      "sopralluogo": "Misurare la facciata e completare la vista dal sagrato con i fianchi della chiesa, i corpi annessi e il cortile."
     }
   },
   "foto": [
@@ -56,6 +56,28 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Rapporto fra il complesso e il tessuto sulla collina. Non è una vista di dettaglio della chiesa.",
       "sha256": "181452abac152b6a490828d86c0889acf4cb5b24be3f3bd6d4fdc7ec77d74a2d"
+    },
+    {
+      "id": "cappuccinelle-portale-rosone",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Dal sagrato verso il fronte della chiesa, leggermente da sinistra.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_Santa_Maria_di_Gerusalemme.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Cosenza_-_Chiesa_di_Santa_Maria_di_Gerusalemme.jpg/1280px-Cosenza_-_Chiesa_di_Santa_Maria_di_Gerusalemme.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          -103,
+          54
+        ]
+      },
+      "nota": "Si distinguono i gradini, le due ante lignee, il portale chiaro, il rosone a raggi, la cornice del timpano e la croce. Nella scheda è chiamata Santa Maria di Gerusalemme.",
+      "sha256": "e4db9845cb8da15e6bb0b55152a4fe76ff7c2b03b8671274f71561304ef08df4"
     }
   ]
 }

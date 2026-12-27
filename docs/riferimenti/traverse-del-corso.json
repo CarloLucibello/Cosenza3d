@@ -1,0 +1,235 @@
+{
+  "zona": "Da piazza Mancini a via Arabia",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "mancini": {
+      "nome": "Piazza Giacomo Mancini",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -163,
+        -507
+      ],
+      "gioco": [
+        -93,
+        309,
+        -513,
+        265,
+        -45
+      ],
+      "sopralluogo": "Riferire la vecchia carreggiata alla disposizione attuale dei marciapiedi e delle aiuole."
+    },
+    "caffe": {
+      "nome": "Caffè letterario nell’ex stazione",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -151,
+        -534
+      ],
+      "gioco": [
+        -200,
+        309,
+        -485,
+        45,
+        -45
+      ],
+      "sopralluogo": "Ritrovare la pietra incisa all’ingresso e riprendere la facciata con le ali laterali.",
+      "puntoIndicativo": true
+    },
+    "arabia": {
+      "nome": "Fontane di via Arabia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -492,
+        -1003
+      ],
+      "gioco": [
+        -422,
+        312,
+        -1003,
+        270,
+        -45
+      ],
+      "sopralluogo": "Inquadrare da entrambe le estremità l’intera serie di vasche e i raccordi con il Corso."
+    },
+    "maggio": {
+      "nome": "Via XXIV Maggio presso via Arabia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -331,
+        -1051
+      ],
+      "gioco": [
+        -307,
+        306,
+        -985,
+        340,
+        -46
+      ],
+      "sopralluogo": "Verificare il tratto con i due cartelli di parcheggio e il piano arretrato delle vetrine.",
+      "puntoIndicativo": true
+    },
+    "marini": {
+      "nome": "Via Cesare Marini",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -393,
+        -1039
+      ],
+      "gioco": [
+        -405,
+        307,
+        -1108,
+        170,
+        -45
+      ],
+      "sopralluogo": "Riprendere gli accessi laterali e la pavimentazione pedonale fino all’incrocio successivo.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "mancini-carreggiata",
+      "viste": {
+        "mancini": "scorcio"
+      },
+      "direzione": "Lungo l’attraversamento della piazza.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Giacomo_Mancini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Piazza_Giacomo_Mancini_-_panoramio.jpg/1280px-Piazza_Giacomo_Mancini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -166,
+          -496
+        ]
+      },
+      "nota": "Palazzi con balconi sottili sulla carreggiata, spartitraffico e lampione alto a due bracci. Assetto del 2011.",
+      "sha256": "d66b2eb22ef40f1923bae352ad115644228a4c9135c059adc5e06c57881d97ec",
+      "storica": true
+    },
+    {
+      "id": "mancini-caffe",
+      "viste": {
+        "caffe": "scorcio"
+      },
+      "direzione": "Dall’ingresso del cortile verso il Caffè letterario.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Caffe%27_Letterario_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Caffe%27_Letterario_-_panoramio.jpg/1280px-Caffe%27_Letterario_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -166,
+          -519
+        ]
+      },
+      "nota": "Masso inciso in primo piano e serie di vasi bianchi davanti al corpo basso con ingresso vetrato.",
+      "sha256": "34b0ee505990feabb4ad0cf5f726fc14f22b2b02ce4093547c07b41057be3b92",
+      "storica": true
+    },
+    {
+      "id": "arabia-vasche",
+      "viste": {
+        "arabia": "scorcio"
+      },
+      "direzione": "In diagonale lungo i getti verso il tratto in salita.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Arabia_Fontane_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b9/Via_Arabia_Fontane_-_panoramio.jpg/1280px-Via_Arabia_Fontane_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -440,
+          -1010
+        ]
+      },
+      "nota": "La sequenza di vasche si sfalsa rispetto alla strada. Si vedono i bordi in pietra e le fioriere fra un elemento e l’altro.",
+      "sha256": "d38952d6e1931738663ff682df840b9328b36868246be5cb30ada92fa4e1ea14",
+      "storica": true
+    },
+    {
+      "id": "arabia-zampilli",
+      "viste": {
+        "arabia": "scorcio"
+      },
+      "direzione": "Dall’estremità di una vasca lungo la fila di ugelli.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Arabia_Fontane_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Via_Arabia_Fontane_-_panoramio_%281%29.jpg/1280px-Via_Arabia_Fontane_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -527,
+          -1001
+        ]
+      },
+      "nota": "Ugelli metallici sopra il fondo verde, piano inclinato fra le vasche e corsia pedonale larga sul lato destro.",
+      "sha256": "23098ef21d1b0d340e85807bc2b660a98d4ee7a9e16e62e0cf84e097548f2c2a",
+      "storica": true
+    },
+    {
+      "id": "maggio-serrande",
+      "viste": {
+        "maggio": "scorcio"
+      },
+      "direzione": "Lungo la carreggiata verso l’incrocio.",
+      "data": "2009-10-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_XXIV_Maggio_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Via_XXIV_Maggio_-_panoramio.jpg/1280px-Via_XXIV_Maggio_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -334,
+          -1059
+        ]
+      },
+      "nota": "Balconi sporgenti su un lato, serrande dei negozi e marciapiede stretto sull’altro.",
+      "sha256": "5f2fb3625a11185dbc558160d5495745f2d2e610663584f497b04678f9d8017f",
+      "storica": true
+    },
+    {
+      "id": "marini-vasi",
+      "viste": {
+        "marini": "scorcio"
+      },
+      "direzione": "In asse con la strada pedonale.",
+      "data": "2009-10-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Cesare_Marini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Via_Cesare_Marini_-_panoramio.jpg/1280px-Via_Cesare_Marini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -393,
+          -1039
+        ]
+      },
+      "nota": "Fila di grandi vasi, alberi bassi, pavimentazione chiara e casa a un solo piano con tetto a due falde sulla destra.",
+      "sha256": "d50be8133e7347df8b7e0093aaa5467d3bba48aa15f08f41bac7bf3d8f2fdafb",
+      "storica": true
+    }
+  ]
+}

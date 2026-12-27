@@ -332,6 +332,148 @@
       "licenza": null,
       "nota": "Piazza XV Marzo, scorcio. Inquadratura ravvicinata della piazza.",
       "sha256": "5a5b5554366123438f9c71074a89a4fca237db24126a7a1fa75ab119a572f249"
+    },
+    {
+      "id": "rendano-piazza-auto",
+      "viste": {
+        "teatro": "scorcio",
+        "piazza": "scorcio"
+      },
+      "direzione": "Dal lato del Palazzo del Governo verso il teatro.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_XVI_Marzo_-_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Cosenza_-_Piazza_XVI_Marzo_-_1.jpg/1280px-Cosenza_-_Piazza_XVI_Marzo_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          293,
+          335
+        ]
+      },
+      "nota": "L’ala a destra si raccorda ai fabbricati più bassi sotto il colle. Le auto coprono parte del portico. Il titolo su Commons riporta XVI al posto di XV Marzo.",
+      "sha256": "f5481d64b9594bc84dd899fd2530b1ef7a8759100e5608ef8ccbdfe9e60ac8cd"
+    },
+    {
+      "id": "rendano-piazza-governo",
+      "viste": {
+        "piazza": "scorcio",
+        "monumenti": "scorcio"
+      },
+      "direzione": "Dal teatro oltre la statua di Telesio verso il Palazzo del Governo.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_XVI_Marzo_-_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Cosenza_-_Piazza_XVI_Marzo_-_2.jpg/1280px-Cosenza_-_Piazza_XVI_Marzo_-_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          300,
+          365
+        ]
+      },
+      "nota": "Basamento con recinto in primo piano e facciata con ingresso centrale a destra. Il titolo su Commons riporta XVI al posto di XV Marzo.",
+      "sha256": "eefe3e0b658c013613ae11361a84a4e314fbaf5e8df887c7ceff96a6634fc68e"
+    },
+    {
+      "id": "rendano-ali",
+      "viste": {
+        "teatro": "frontale",
+        "piazza": "frontale",
+        "monumenti": "scorcio"
+      },
+      "direzione": "Dal margine della piazza verso il teatro.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_teatro_Rendano_e_monumento_a_Telesio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Cosenza_teatro_Rendano_e_monumento_a_Telesio.jpg/1280px-Cosenza_teatro_Rendano_e_monumento_a_Telesio.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "La piazza è sgombra e si legge la larghezza delle ali basse. La statua in primo piano copre parte del primo arco.",
+      "sha256": "c68ef40d82f5cc89b955879652883cc8fff562bf191902e32cd5a3c849438b19"
+    },
+    {
+      "id": "rendano-tre-fornici",
+      "viste": {
+        "teatro": "frontale"
+      },
+      "direzione": "Ai piedi della scalinata verso il prospetto principale.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_teatro_Rendano_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Cosenza_teatro_Rendano_2.jpg/1280px-Cosenza_teatro_Rendano_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Tre fornici profondi, bugnato al piano terreno e finestre tra lesene sul piano alto. Ai lati si vedono i lampioni.",
+      "sha256": "34065029c1e7c609a3fb967b8e9db53bc8dd0b74c2e074c775820323f03d59af"
+    },
+    {
+      "id": "rendano-luci",
+      "viste": {
+        "teatro": "scorcio"
+      },
+      "direzione": "Dalla piazza al tramonto verso il portico illuminato.",
+      "data": "2004-05-21",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Teatro_Rendano_-_panoramio_(1).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Teatro_Rendano_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          265,
+          290
+        ]
+      },
+      "nota": "Colore della luce sotto le volte e proiezione sui gradini, con il pendio buio subito dietro l’ala.",
+      "sha256": "a11776866479f995f46c3c4be8db358ea1af7d7fa7bb305e24ccc64a04b00133",
+      "storica": true
+    },
+    {
+      "id": "rendano-lampione",
+      "viste": {
+        "piazza": "dettaglio"
+      },
+      "direzione": "Dal basso verso la sommità del lampione.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_piazza_coriolano_martirano,_lampione_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Cosenza%2C_piazza_coriolano_martirano%2C_lampione_01.jpg/1280px-Cosenza%2C_piazza_coriolano_martirano%2C_lampione_01.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          299,
+          281
+        ]
+      },
+      "nota": "Tre lanterne su supporti ornamentali con volute e fusto a sezione variabile davanti alla facciata in pietra.",
+      "sha256": "0c7aaf5f0c7c65af836798b6ac31372241897d08ddd23e73f62c8925a2f656fb"
+    },
+    {
+      "id": "rendano-viale",
+      "viste": {
+        "piazza": "scorcio",
+        "monumenti": "frontale"
+      },
+      "direzione": "Dal viale della Villa Vecchia in asse con il monumento.",
+      "data": "2024-05-26",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-la-villa-vecchia-tornera-allantico-splendore-2-milioni-per-il-restyling-al-parco-del-1600/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/05/Villa-Vecchia-ingresso_1.jpg",
+      "licenza": null,
+      "nota": "I due margini della pavimentazione conducono al basamento. Si leggono i bordi delle aiuole e la distanza dei lampioni.",
+      "sha256": "5911d2c06e6cca4d2e529b97ab08b1ffcb9e41db6b52a5497c938a51a944d089"
     }
   ]
 }

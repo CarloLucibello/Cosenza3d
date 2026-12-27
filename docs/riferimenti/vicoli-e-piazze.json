@@ -1,0 +1,924 @@
+{
+  "zona": "Da Santa Lucia a Portapiana, lungo i vicoli del centro storico",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "culture": {
+      "nome": "Casa delle Culture",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        87,
+        -30
+      ],
+      "gioco": [
+        18,
+        320,
+        -18,
+        80,
+        -45
+      ],
+      "sopralluogo": "Riprendere da un lato l’aggetto dei balconi e da vicino le tre aperture al piano terra."
+    },
+    "pesce": {
+      "nome": "Piazza Piccola, detta del Pesce",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        47,
+        -94
+      ],
+      "gioco": [
+        -2,
+        319,
+        -45,
+        45,
+        -46
+      ],
+      "sopralluogo": "Cercare la stessa angolazione alta dalla scalinata e riprendere la fontana."
+    },
+    "gaeta": {
+      "nome": "Gradoni Gaeta",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        48,
+        -194
+      ],
+      "gioco": [
+        118,
+        310,
+        -194,
+        270,
+        -46
+      ],
+      "sopralluogo": "Ritrovare il passaggio coperto partendo dal lato del Crati e controllare il primo gradino.",
+      "puntoIndicativo": true
+    },
+    "giostra": {
+      "nome": "Via Giostra Vecchia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        58,
+        153
+      ],
+      "gioco": [
+        127,
+        357,
+        141,
+        260,
+        -45
+      ],
+      "sopralluogo": "Rilevare gli angoli dei palazzi lungo la salita, dalla prima svolta alla sommità.",
+      "puntoIndicativo": true
+    },
+    "tommaso": {
+      "nome": "Vico San Tommaso",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        53,
+        -54
+      ],
+      "gioco": [
+        114,
+        323,
+        -89,
+        240,
+        -45
+      ],
+      "sopralluogo": "Identificare il muro in primo piano e ripetere la foto guardando verso lo slargo.",
+      "puntoIndicativo": true
+    },
+    "lucia": {
+      "nome": "Quartiere di Santa Lucia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -31,
+        -108
+      ],
+      "gioco": [
+        -76,
+        325,
+        -162,
+        140,
+        -45
+      ],
+      "sopralluogo": "Individuare i singoli fronti tra la chiesa, la piazza e le case in restauro.",
+      "puntoIndicativo": true
+    },
+    "parrasio": {
+      "nome": "Piazza Parrasio e Palazzo Arcivescovile",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        184,
+        126
+      ],
+      "gioco": [
+        144,
+        336,
+        69,
+        145,
+        -45
+      ],
+      "sopralluogo": "Inquadrare in sequenza il portale con gli stemmi e il fronte laterale della piazza."
+    },
+    "toscano": {
+      "nome": "Piazza Antonio Toscano",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        205,
+        81
+      ],
+      "gioco": [
+        170,
+        321,
+        20,
+        150,
+        -45
+      ],
+      "sopralluogo": "Documentare passerelle, quote del piano di visita e resti fra le strutture moderne."
+    },
+    "vergini": {
+      "nome": "Chiesa e convento di Santa Maria delle Vergini",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        134,
+        272
+      ],
+      "gioco": [
+        64,
+        364,
+        266,
+        95,
+        -46
+      ],
+      "sopralluogo": "Dalla strada entrare fino al sagrato e riprendere i due portali con la stessa focale."
+    },
+    "largo": {
+      "nome": "Largo delle Vergini",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        103,
+        267
+      ],
+      "gioco": [
+        85,
+        366,
+        335,
+        15,
+        -45
+      ],
+      "sopralluogo": "Riprendere in contropendenza i muri a monte e l’imbocco dei passaggi laterali."
+    },
+    "ciaccio": {
+      "nome": "Piazza e via Archi di Ciaccio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        118,
+        400
+      ],
+      "gioco": [
+        106,
+        375,
+        331,
+        170,
+        -45
+      ],
+      "sopralluogo": "Passare sotto la volta lungo via Argento e documentare lo sbocco da entrambi i lati."
+    },
+    "battista": {
+      "nome": "Chiesa di San Giovanni Battista",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -65,
+        470
+      ],
+      "gioco": [
+        4,
+        412,
+        458,
+        260,
+        -45
+      ],
+      "sopralluogo": "Riprendere l’innesto dell’ala laterale e il profilo della strada fino al sagrato."
+    },
+    "portapiana": {
+      "nome": "Portapiana, corso Vittorio Emanuele II",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -107,
+        420
+      ],
+      "gioco": [
+        -46,
+        436,
+        385,
+        240,
+        -45
+      ],
+      "sopralluogo": "Seguire la curva sotto il castello fino a San Giovanni, distinguendo gli accessi a valle.",
+      "puntoIndicativo": true
+    },
+    "grotte": {
+      "nome": "Via Grotte, complesso di San Francesco d’Assisi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -83,
+        -34
+      ],
+      "gioco": [
+        -149,
+        362,
+        -10,
+        70,
+        -48
+      ],
+      "sopralluogo": "Cercare il parapetto a monte del complesso e la fila delle finestre laterali.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "culture-tre-archi",
+      "viste": {
+        "culture": "frontale"
+      },
+      "direzione": "Dalla via verso l’ingresso illuminato.",
+      "data": "2008-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CASA_DELLE_CULTURE_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/CASA_DELLE_CULTURE_COSENZA.JPG/1280px-CASA_DELLE_CULTURE_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "scatto": {
+        "punto": [
+          67,
+          -32
+        ],
+        "azimut": 90.0
+      },
+      "nota": "Tre arcate al piano strada, due ordini di portefinestre con ringhiere e fascia marcapiano. La luce artificiale altera il colore.",
+      "sha256": "3c8da0652cda3f7f4e5941919f07cdd36fc2d759b475632c296dd5db5d5c02c0",
+      "storica": true
+    },
+    {
+      "id": "cipparrone-piazza-piccola",
+      "viste": {
+        "pesce": "alto"
+      },
+      "direzione": "Dalla scalinata verso l’angolo del palazzo.",
+      "data": "2022-07-12",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/2e4ac883-425c-4815-aaf9-830b9344e249",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/81d76ec9-3745-46f8-ba91-f55fcb40a0d9/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Il basamento a bugnato gira sull’angolo sotto una fila di balconi sporgenti. Le auto occupano lo slargo.",
+      "sha256": "ce85d5abe415c6ffbc5bfef1476e5ef3d373cd0d6b9f5d47727f06c580db7f11",
+      "storica": true
+    },
+    {
+      "id": "gradoni-gaeta-arco",
+      "viste": {
+        "gaeta": "scorcio"
+      },
+      "direzione": "In asse con il vicolo.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Gradoni_Gaeta_(2289447307).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/5/50/Gradoni_Gaeta_%282289447307%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "scatto": {
+        "punto": [
+          48,
+          -194
+        ]
+      },
+      "nota": "Due quinte molto ravvicinate, gradini in pietra e passaggio sotto le case. La posizione della scaletta va controllata.",
+      "sha256": "9b88805e035c6bf5389cc81a98a4a936b97a8443a85b3fdc0d11e849ed3e53dc",
+      "storica": true
+    },
+    {
+      "id": "cipparrone-giostra",
+      "viste": {
+        "giostra": "scorcio"
+      },
+      "direzione": "Dall’angolo con targa lungo la salita.",
+      "data": "2022-07-20",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/edb1edbe-3d25-4171-92dd-ee6e1d2e5cfe",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/c19b18b7-6c8e-4f5a-bbe9-96ba625f24c4/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Si distinguono i piccoli elementi della pavimentazione, gli imbocchi laterali e i portali sulla sinistra.",
+      "sha256": "0f42484afd942f417551e251f0d893d2c563c18417e3e8ae07874156be4c58f5",
+      "storica": true
+    },
+    {
+      "id": "cipparrone-san-tommaso",
+      "viste": {
+        "tommaso": "scorcio"
+      },
+      "direzione": "Oltre il parapetto, verso i gradini del vicolo.",
+      "data": "2022-07-20",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/3be31d6b-3a3d-4d57-867e-2afa441751e2",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/8c3905f0-8920-4505-bd56-928d6d756d3b/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Il muro taglia il primo piano, dietro emergono una rampa di scale e due balconi allineati.",
+      "sha256": "a2c675b5268b4e04bfdc3691a80c00dec32168e57b96c9ca9a1898a593fa9a38",
+      "storica": true
+    },
+    {
+      "id": "lucia-prima-dei-lavori",
+      "viste": {
+        "lucia": "scorcio"
+      },
+      "direzione": "Dallo slargo verso le case prima del cantiere.",
+      "data": "2023-03-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-agenda-urbana-giorni-partira-il-cantiere-nel-quartiere-di-santa-lucia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/03/SANTA-LUCIA-FOTO.png",
+      "licenza": null,
+      "nota": "Finestre con cornici chiare, balconcini e grandi tratti di intonaco mancante. L’articolo documenta la situazione prima del recupero.",
+      "sha256": "ac416685fba0bd164a1ca5d0d1efc3f7cc68598bf8333e643b3cef44406dde60",
+      "storica": true
+    },
+    {
+      "id": "lucia-piazzale",
+      "viste": {
+        "lucia": "scorcio"
+      },
+      "direzione": "Dal lato aperto dello slargo verso gli edifici.",
+      "data": "2020-07-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/362295-foto-bonificato-il-quartiere-santa-lucia-nel-centro-storico-era-sommerso-dai-rifiuti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Santa-Lucia-Cosenza-bonifica2.jpg",
+      "licenza": null,
+      "nota": "Tre piani con finestre alte, intonaci di colori diversi e un passaggio molto stretto tra le case. Mezzi e materiali sono della bonifica.",
+      "sha256": "072b9dcf75d90a1943a99c21bbc67432ddd3fa31b37c4c0321383e0ba0d2ab36",
+      "storica": true
+    },
+    {
+      "id": "lucia-gradini",
+      "viste": {
+        "lucia": "dettaglio"
+      },
+      "direzione": "Dal basso verso la base del muro.",
+      "data": "2026-07-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/sindaco-santa-lucia-centro-storico-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/Cosenza-degrado-Santa-Lucia-04.jpg",
+      "licenza": null,
+      "nota": "Gradini irregolari in ombra, discendente a vista e vegetazione dove il muro incontra il selciato.",
+      "sha256": "8778eda45d6208e64d214d32cd062da6d32391e6e0eebbac1a8a920f9b281419"
+    },
+    {
+      "id": "parrasio-archivio",
+      "viste": {
+        "parrasio": "scorcio"
+      },
+      "direzione": "Dall’accesso verso il palazzo in fondo alla piazza.",
+      "data": "2008-12-20",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PIAZZA_PARRASIO_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/dd/PIAZZA_PARRASIO_COSENZA.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Vecchia stampa con il portale, l’angolo del fabbricato e un lampione isolato. La data di caricamento è molto posteriore alla scena.",
+      "sha256": "11e5fa5dc328d97b645f1c0739f3bb4c09b986d1c9d6b0890843164aa9ca7f11",
+      "storica": true
+    },
+    {
+      "id": "parrasio-portale-chiuso",
+      "viste": {
+        "parrasio": "dettaglio"
+      },
+      "direzione": "Verso il portone dalla piazza.",
+      "data": "2009-10-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Arcivescovado_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Arcivescovado_-_panoramio.jpg/1280px-Arcivescovado_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          184,
+          125
+        ]
+      },
+      "nota": "Cornice a conci, tre stemmi sopra l’arco e soglia fra i due vasi. Il battente è chiuso.",
+      "sha256": "d0a0b7687d4b5876a10f2f647fa3d6f74530807361496f9455b976250dd77381",
+      "storica": true
+    },
+    {
+      "id": "parrasio-portale-aperto",
+      "viste": {
+        "parrasio": "frontale"
+      },
+      "direzione": "Dalla piazza lungo l’asse del portale.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Palazzo_dell%27Arcivescovile_-_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Cosenza_-_Palazzo_dell%27Arcivescovile_-_1.jpg/1280px-Cosenza_-_Palazzo_dell%27Arcivescovile_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          220,
+          98
+        ]
+      },
+      "nota": "Arco a tutto sesto sotto tre stemmi, conci profondi, infissi e portico visibile in fondo al passaggio aperto.",
+      "sha256": "218bce1b5a82fa42fd90a5e3055438786efa8ca29ca90f253c9dc118545f60d0"
+    },
+    {
+      "id": "parrasio-stemma",
+      "viste": {
+        "parrasio": "dettaglio"
+      },
+      "direzione": "Da vicino sullo scudo con il cappello rosso.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Palazzo_dell%27Arcivescovile_-_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Cosenza_-_Palazzo_dell%27Arcivescovile_-_2.jpg/1280px-Cosenza_-_Palazzo_dell%27Arcivescovile_-_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          209,
+          122
+        ]
+      },
+      "nota": "Mosaico incassato, campo chiaro e cordoni rossi ai lati dello scudo. Serve a distinguere l’ornamento dal rivestimento della parete.",
+      "sha256": "dde2764ae03bcc00308aae1e00a8e9df5da71f1bc3f97e56002e1fee8f5f315f"
+    },
+    {
+      "id": "cipparrone-toscano",
+      "viste": {
+        "toscano": "scorcio"
+      },
+      "direzione": "Dal piano dello slargo verso il porticato.",
+      "data": "2022-07-20",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/1f0abb69-2f65-4ab9-8aff-836e23b24814",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/28efd1cf-f606-41c8-a8c6-315c93b87c03/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Piazza ancora pavimentata e occupata da auto, prima dell’apertura dell’area archeologica.",
+      "sha256": "4c4d319ff9f83bd9bd882da4074f6a9a31c4ddc1b458520b2a984988a178f842",
+      "storica": true
+    },
+    {
+      "id": "toscano-scavi",
+      "viste": {
+        "toscano": "alto"
+      },
+      "direzione": "Dal bordo alto sui resti murari.",
+      "data": "2009-10-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Resti_dell%27antica_Cosenza_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Resti_dell%27antica_Cosenza_-_panoramio.jpg/1280px-Resti_dell%27antica_Cosenza_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          168,
+          111
+        ]
+      },
+      "nota": "Si leggono il salto di quota e la pianta delle stanze scoperte tra i muri in pietrame. Confrontare con la piazza prima degli scavi.",
+      "sha256": "d3f881450cf081fab420b3d6fcaac3c063d2b5d694735bcaf5f0da37b96ebb54",
+      "storica": true
+    },
+    {
+      "id": "vergini-facciata",
+      "viste": {
+        "vergini": "frontale"
+      },
+      "direzione": "Dal sagrato verso il timpano.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_01.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Portale scolpito, finestra rettangolare in asse, lesene chiare e frontone triangolare. Si vede la distanza ridotta dal muro di fianco.",
+      "sha256": "3c8af9b807ca09eea03e38225279d0402afe229422d5d270f75f7bcc42fd5517"
+    },
+    {
+      "id": "vergini-portale-chiesa",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Perpendicolare alla porta della chiesa.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_portale_del_xviii_secolo_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo_01.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Battenti a riquadri, motivi a volute e stemma nella parte alta della cornice.",
+      "sha256": "96b029f18629ffe98a4c6a34ccc2e42435c04776c32944c2a6a91809ac2f0fba"
+    },
+    {
+      "id": "vergini-fronte-cancello",
+      "viste": {
+        "vergini": "frontale"
+      },
+      "direzione": "Dal largo verso l’accesso al cortile.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_del_cortile_della_chiesa_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_del_cortile_della_chiesa_01.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_del_cortile_della_chiesa_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Portale ad arco decorato e cancello in ferro, con la finestra rettangolare e la muratura a vista dell’ala a sinistra.",
+      "sha256": "43d3e1fbeeb501e0ee2d8f9f9726e92b35d0cabb56ec3850608c01bcd67fd7e5"
+    },
+    {
+      "id": "vergini-lunetta",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "In asse con il cancello esterno.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_del_cortile_della_chiesa_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_del_cortile_della_chiesa_02.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_del_cortile_della_chiesa_02.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Le modanature seguono l’arco e si fermano sui piedritti, la lunetta è piena e il passaggio interno è arretrato.",
+      "sha256": "b3e54a73407c86b3268fa4ef59e29c568e17b1ce55112ad66c4452489a8b0d6b"
+    },
+    {
+      "id": "vergini-portale-catalano",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Davanti al portale laterale del convento.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_in_stile_catalano_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_in_stile_catalano_01.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_in_stile_catalano_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Portone scuro sotto l’arco a più cornici. Si leggono i conci dei piedritti e il bordo orizzontale superiore.",
+      "sha256": "cf6e4770d8311bbd2e07e7a5b7073f921671ef436907f4129aff2244d017dea4"
+    },
+    {
+      "id": "vergini-portale-tamponato",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Dal basso verso la muratura del portone.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Vecchio_Portone_Colleggio_s.Maria_delle_Vergini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Vecchio_Portone_Colleggio_s.Maria_delle_Vergini_-_panoramio.jpg/1280px-Vecchio_Portone_Colleggio_s.Maria_delle_Vergini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          111,
+          254
+        ]
+      },
+      "nota": "La ripresa radente fa leggere la sporgenza degli ordini di pietra e il tamponamento sotto la griglia.",
+      "sha256": "2ce20af1d8beb2760900bacedd7cd56bef91b8dda0ec64fdc94bb68e77e61c8d",
+      "storica": true
+    },
+    {
+      "id": "vergini-inferriata",
+      "viste": {
+        "vergini": "scorcio"
+      },
+      "direzione": "Attraverso il cancello verso la chiesa.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_Santa_Maria_delle_Vergini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Chiesa_Santa_Maria_delle_Vergini_-_panoramio.jpg/1280px-Chiesa_Santa_Maria_delle_Vergini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          112,
+          270
+        ]
+      },
+      "nota": "La grata incornicia il cortile, con il portale fuori asse e la finestra sovrastante arretrati.",
+      "sha256": "df6e9a2f5950721b50552e85b0a43c744a4b3aae0daea75204eaed173e0562c0",
+      "storica": true
+    },
+    {
+      "id": "vergini-balconi",
+      "viste": {
+        "largo": "scorcio"
+      },
+      "direzione": "Dal lato basso verso la cortina lungo la rampa.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Largo_delle_Vergini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Largo_delle_Vergini_-_panoramio.jpg/1280px-Largo_delle_Vergini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          110,
+          265
+        ]
+      },
+      "nota": "Muretto di sostegno, ringhiera e fila di balconcini a sbalzo con cornici chiare.",
+      "sha256": "a2a886617224a55f0750b5077d6e646b5884744982483914376057e10d40a6ff",
+      "storica": true
+    },
+    {
+      "id": "vergini-targa",
+      "viste": {
+        "largo": "scorcio"
+      },
+      "direzione": "Dal muro con la targa verso la via stretta.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Largo_delle_Vergini_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Largo_delle_Vergini_-_panoramio_%281%29.jpg/1280px-Largo_delle_Vergini_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          106,
+          267
+        ]
+      },
+      "nota": "La scritta Largo delle Vergini fissa il luogo. Si vedono i balconi sopra la strada e il ferro delle mensole.",
+      "sha256": "b56ca6662a4631d1c2756f388d471eeb8c2e011228d44b0d8c5fdf7b49c34e18",
+      "storica": true
+    },
+    {
+      "id": "ciaccio-imbrunire",
+      "viste": {
+        "ciaccio": "frontale"
+      },
+      "direzione": "Dalla strettoia verso la coppia di archi.",
+      "data": "2008-12-13",
+      "tipoData": "caricamento",
+      "autore": "Cosenza in the World (web.tiscali.it/cosenzaintheworld/)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PORTALE_VIA_GAETANO_ARGENTO_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/44/PORTALE_VIA_GAETANO_ARGENTO_COSENZA.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Il fronte attraversa la strada e prosegue sopra il passaggio. La luce dei lampioni mette in evidenza la profondità della volta.",
+      "sha256": "82046a757c778a25618f8e038eba398581db729d738004755dd1374b3d59ab00",
+      "storica": true
+    },
+    {
+      "id": "ciaccio-due-archi",
+      "viste": {
+        "ciaccio": "frontale"
+      },
+      "direzione": "Da piazza Archi di Ciaccio verso il passaggio.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Archi_di_Ciaccio_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Archi_di_Ciaccio_-_panoramio_%281%29.jpg/1280px-Archi_di_Ciaccio_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          118,
+          392
+        ]
+      },
+      "nota": "A sinistra l’arco è chiuso da un portone con lunetta, a destra la strada prosegue in galleria. Sopra corre un balcone sottile.",
+      "sha256": "7def4d993625a93a3997e9b02c336afbbd79dc845bf00ab42cd4cdcac4b06e75",
+      "storica": true
+    },
+    {
+      "id": "ciaccio-case",
+      "viste": {
+        "ciaccio": "scorcio"
+      },
+      "direzione": "Dalla piazza lungo la strada fra i fabbricati.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Archi_di_Ciaccio_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Via_Archi_di_Ciaccio_-_panoramio.jpg/1280px-Via_Archi_di_Ciaccio_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          113,
+          406
+        ]
+      },
+      "nota": "Balconi con mensole sottili sulla sinistra, cornicione continuo a destra e lieve curva del fronte di fondo.",
+      "sha256": "ca420ed90373adc788177f1f39ab400e54d3e2215dd484aa54795a753e775109",
+      "storica": true
+    },
+    {
+      "id": "ciaccio-rovescio",
+      "viste": {
+        "ciaccio": "scorcio"
+      },
+      "direzione": "Dal lato opposto lungo il percorso lastricato.",
+      "data": "2012-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Archi_di_Ciaccio_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Archi_di_Ciaccio_-_panoramio.jpg/1280px-Archi_di_Ciaccio_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          125,
+          468
+        ]
+      },
+      "nota": "Un fornice attraversa il palazzo. Due fasce scure ne guidano l’accesso fra i muri e la ringhiera.",
+      "sha256": "f51ce0ae2b2f95ec5570c424d880e567b47b7008a939a02f95195792576c11bc",
+      "storica": true
+    },
+    {
+      "id": "battista-timpano",
+      "viste": {
+        "battista": "frontale"
+      },
+      "direzione": "Dal lato della strada verso la facciata.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:San_Giovanni_Battista_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/San_Giovanni_Battista_-_panoramio.jpg/1280px-San_Giovanni_Battista_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -36,
+          474
+        ]
+      },
+      "nota": "Frontone con oculo, finestra assiale, cornice sagomata sopra l’arco e volume laterale più basso.",
+      "sha256": "f9d57b792a133d2eb2a952a5cfe3d91ed9918a4a9098aa7fe1f9cdfdbe44d8e1",
+      "storica": true
+    },
+    {
+      "id": "cipparrone-san-giovanni",
+      "viste": {
+        "battista": "scorcio",
+        "portapiana": "scorcio"
+      },
+      "direzione": "Dal quartiere in direzione di San Giovanni Battista.",
+      "data": "2022-07-20",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/9843a8d6-648a-4d62-b2f4-cf938dee555a",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/d5e55f16-9ac0-43b7-9ed4-78cb51a33306/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Su un lato si vede il lampione a mensola, sull’altro un fabbricato con un lungo terrazzo. Identificazione della chiesa dalla scheda.",
+      "sha256": "e51807e220f040a1ce1dc50bdc2ecd5e22bf3b117aca283ee56bf19d10a8d28e",
+      "storica": true
+    },
+    {
+      "id": "cipparrone-portapiana",
+      "viste": {
+        "portapiana": "scorcio"
+      },
+      "direzione": "Di fronte al bivio tra i due piani stradali.",
+      "data": "2022-07-19",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/1dcef61f-4848-4b7c-b652-692cbcb5a89b",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/11a1923c-1bc5-4cb0-8b57-f1afeff5e888/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Lo spigolo stretto del palazzo separa il ramo in salita dalla strada che scende a destra.",
+      "sha256": "067c9e5d9b746aacaeea69441c005397a9b89c21b2bf23954cc9a1d8f6d0fdf6",
+      "storica": true
+    },
+    {
+      "id": "portapiana-sagrato",
+      "viste": {
+        "portapiana": "scorcio"
+      },
+      "direzione": "Lungo la strada presso la chiesa.",
+      "data": "2022-08-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/471996-cosenza-riqualificazione-di-portapiana-e-del-parcheggio-si-attende-il-nulla-osta/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Cosenza-Portapiana.jpg",
+      "licenza": null,
+      "nota": "Lo slargo alberato mette in rapporto il fianco della chiesa, il marciapiede e il parapetto affacciato a valle.",
+      "sha256": "3a95dedd79b4f4e27c963063cf506604f18a2e639914f6c8825c74973c91c982"
+    },
+    {
+      "id": "portapiana-muro",
+      "viste": {
+        "portapiana": "scorcio"
+      },
+      "direzione": "In asse con la carreggiata tra il muro e gli alberi.",
+      "data": "2026-04-04",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-emergenza-viabilita-a-portapiana-sosta/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Foto-1.jpeg",
+      "licenza": null,
+      "nota": "Muratura di sostegno sul lato a monte, sosta lungo i due margini e asfalto senza separazione centrale visibile.",
+      "sha256": "1ecd196fdaa8a9d446c98cca64bed1ffd55dde8c11568e4a3580370d8141e043"
+    },
+    {
+      "id": "portapiana-sostegno",
+      "viste": {
+        "portapiana": "dettaglio"
+      },
+      "direzione": "In obliquo lungo il ciglio della carreggiata.",
+      "data": "2025-02-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-parte-il-cantiere-per-mettere-in-sicurezza-il-muro-di-sostegno-di-portapiana/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/02/muro-di-sostegno-portapiana.jpg",
+      "licenza": null,
+      "nota": "Il muro è diviso in riquadri irregolari da una trama di fasce chiare, con pilastrini che proseguono sopra il coronamento.",
+      "sha256": "715c75d956a501760ea003684d94567ca0e960e07c9aa4a37d32b7780554cb5e",
+      "storica": true
+    },
+    {
+      "id": "zinzi-via-grotte",
+      "viste": {
+        "grotte": "scorcio"
+      },
+      "direzione": "Dal percorso superiore verso i tetti del complesso.",
+      "data": "2019-09-20",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Università della Calabria, archivio Emilia Zinzi",
+      "url": "https://lisa.unical.it/items/53ac1fb7-a0d4-4477-abc8-edce240adeaf",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/0bd58463-f4a9-41b8-b1ae-64987bb59811/content",
+      "licenza": null,
+      "nota": "Fondo Emilia Zinzi, ripresa non datata. Parapetto a gradoni, lampione e falde di coppi a quota inferiore rispetto al percorso.",
+      "sha256": "b8ee99515e4abf7105f047b4f0da0dc1a2fcc0f29b6046e9ace77c6f616de686",
+      "storica": true
+    },
+    {
+      "id": "cipparrone-passaggio",
+      "viste": {
+        "grotte": "scorcio"
+      },
+      "direzione": "Dal muro alto verso il passaggio presso San Francesco d’Assisi.",
+      "data": "2022-07-20",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/0b064a28-2128-416b-861a-97708444d9a5",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/5fc4fcea-734a-4e40-9fab-c462895dda2c/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Percorso in pendenza stretto fra due muri e ringhiera sotto la vegetazione. Il vicolo preciso resta da riconoscere.",
+      "sha256": "efe880a3d046716ec372db3dc11728e11c4484c43cbc3586ed159c9c231f293f",
+      "storica": true
+    }
+  ]
+}

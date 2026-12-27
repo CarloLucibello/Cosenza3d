@@ -750,6 +750,62 @@
       "licenza": null,
       "nota": "Strada residenziale sul viale della Repubblica. Scorcio di carreggiata residenziale e fronti edilizi dalla cronaca su viale della Repubblica e via Alimena.",
       "sha256": "46467124eb2e88228e75d4239f4bde82f9ab0a5778ab6cf1052b44eff0f7f283"
+    },
+    {
+      "id": "annunziata-gradinata",
+      "viste": {
+        "annunziata": "frontale"
+      },
+      "direzione": "Dal piede della scala verso l’ingresso principale.",
+      "data": "2012-04-05",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ospedale_Civile_dell%27Annunziata_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ospedale_Civile_dell%27Annunziata_-_panoramio.jpg/1280px-Ospedale_Civile_dell%27Annunziata_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -846,
+          -398
+        ]
+      },
+      "nota": "Scalinata larga, blocco centrale in aggetto con iscrizione sull’attico e ali laterali più basse. Verificare gli accessi dopo i lavori.",
+      "sha256": "eef370c996c8480f39d97cfdc8324cd70633cdb07eb2cfe3e0638102fb249b50",
+      "storica": true
+    },
+    {
+      "id": "panebianco-isolato",
+      "viste": {
+        "via-panebianco": "scorcio"
+      },
+      "direzione": "Di traverso sulla carreggiata di via Panebianco.",
+      "data": "2025-07-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-attenti-alla-buca-su-via-panebianco-il-cassonetto-diventa-segnaletica/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/07/buca-via-panebianco-cosenza-01.jpg",
+      "licenza": null,
+      "nota": "Barriere attorno alla buca e spigolo della palazzina oltre le strisce. La scritta è sovrapposta dalla redazione e l’incrocio resta da identificare.",
+      "sha256": "4f195db54005f5a3047c617724dae94a580361c7d90304fd5fda8cdfc4cae468"
+    },
+    {
+      "id": "annunziata-cancello-2018",
+      "viste": {
+        "annunziata": "dettaglio"
+      },
+      "direzione": "Dal fronte su strada verso il cancello laterale dell’ospedale.",
+      "data": "2018-11-19",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/264892-fecondazione-assistita-i-dati-dellannunziata-presto-anche-la-fecondazione-in-vitro/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/ingresso-ospedale-annunziata-cosenza.jpg",
+      "licenza": null,
+      "nota": "Pensilina con insegna, cancellata e accesso carrabile. La foto mostra l’ingresso laterale, distinto dalla scalinata principale.",
+      "sha256": "591019e182d7c8148d4997c859ac40ee6745f7cfcaaac6780bab8228af78badb",
+      "storica": true
     }
   ]
 }

@@ -4,6 +4,8 @@
 
 Nell’indice, scegli un luogo per aprire il gioco nella stessa zona. I numeri aprono le immagini. Sotto ogni tabella trovi i crediti, il collegamento alla fonte, la direzione di ripresa e cosa cercare nella foto. La colonna **Sul posto** suggerisce da dove completare il rilievo.
 
+Per confrontare una piazza in epoche diverse parti dalle [serie fotografiche dell’Arenella, di piazza Toscano e di Villa Vecchia](ricerca.md#confrontare-lo-stesso-luogo-in-epoche-diverse). Per le strade usa le [traverse del Corso](indice.md#traverse-del-corso), [via Misasi e via Popilia](indice.md#moderna-urbana) o le [rive e il fondovalle](indice.md#rive-e-fondovalle).
+
 ## Cercare per area
 
 La pagina **Contribuisci** del sito usa la stessa griglia e gli stessi conteggi per una mappa interattiva. Ingrandendo un settore si vedono i soggetti localizzati e le sagome EUBUCCO degli isolati censiti. La posizione di un soggetto è il campo `punto` del catalogo, e il campo `gioco` permette di aprire un'inquadratura nella scena. Le immagini storiche, i dettagli e le vedute dall'alto restano consultabili per ogni soggetto. La mappa pubblica mostra collegamenti alle fonti e alle immagini, date, direzioni e crediti. Può mostrare anche i conteggi delle foto approvate dalla [raccolta privata](../raccolta.md#aggiornare-la-copertura-dellatlante).
@@ -33,6 +35,8 @@ Apri `.cache/riferimenti/index.html`. La galleria funziona anche senza rete. Se 
 - Puoi limitare il download a un settore con la lettera maiuscola (`npm run riferimenti -- --scarica H7`). Ottieni il riquadro e tutte le foto associate ai suoi soggetti, comprese quelle storiche. Usa `--scarica atlante` per il solo mosaico, `--scarica citta-2000` per una zona o `--scarica bergamini-porta` per una foto. La galleria conta e mostra solo le copie presenti e verificate.
 - Le copie stanno in `.cache/riferimenti/<zona>/<id>.<estensione>`. Il comando controlla l’impronta SHA-256 prima di scrivere e a ogni riuso. Se un sito limita i download, ripeti il comando più tardi. I file già verificati restano disponibili. Se il contenuto è cambiato, confronta le due versioni prima di aggiornare l’impronta.
 - La galleria usa [lo stesso strumento del collaudo visivo](../../scripts/views.mjs) e richiede Chrome o `CHROME_PATH`. Ripeti la build e la generazione della galleria dopo modifiche al gioco. Foto, catture e pagina locale restano nella cache esclusa da Git e dal sito.
+
+Per la [foto di Casali del 2014](https://www.flickr.com/photos/pierpalol/13996711544/) Flickr ha restituito un JPEG con metadati diversi. Il confronto delle due copie ha dato gli stessi valori RGB in tutti i 900 × 600 pixel. Se la cache contiene la versione precedente, sposta il solo file `.cache/riferimenti/stazione-casali/casali-facciata-2014.jpg` fuori dalla cartella e ripeti `npm run riferimenti -- --scarica casali-facciata-2014`.
 
 ## Ripetere le inquadrature di un confronto
 
@@ -75,7 +79,7 @@ Una foto può documentare più luoghi, anche con ruoli diversi. L’indice la nu
 5. In `data` conserva la precisione della fonte (`AAAA`, `AAAA-MM` o `AAAA-MM-GG`). In `tipoData` distingui `scatto`, `pubblicazione`, `caricamento` e `intervento`. Con data ignota usa `data: null` e `tipoData: "ignota"`. Un articolo recente può riutilizzare uno scatto di anni prima.
 6. Controlla la foto e ricava `sha256` con `shasum -a 256 percorso-del-file`. Esegui `npm run riferimenti` per verificare i dati e rigenerare [indice](indice.md) e [atlante](atlante/README.md). Salva in Git i dati e le due pagine insieme. `npm run check:world` ne verifica l’allineamento senza collegarsi alle fonti.
 
-Per mostrare una foto nel livello **Punti di scatto**, usa `scatto.punto` con le coordinate locali `[x, z]` ricavate dalla posizione pubblicata della fotocamera nella pagina della fonte. Da WGS 84 proietta in UTM 33N e usa `x = E - 608550` e `z = 4349660 - N`. Aggiungi `scatto.azimut` quando la direzione è documentata, in gradi in senso orario dal nord, da 0 incluso a 360 escluso. I primi 30 punti usano le posizioni della fotocamera rese pubbliche nelle schede delle foto di Wikimedia Commons. Le coordinate inviate con i contributi si consultano tramite la raccolta privata. [Posizioni della fotocamera su Commons](https://commons.wikimedia.org/wiki/Template:Location) · [Raccolta privata](../raccolta.md)
+Per mostrare una foto nel livello **Punti di scatto**, usa `scatto.punto` con le coordinate locali `[x, z]` ricavate dalla posizione pubblicata della fotocamera nella pagina della fonte. Da WGS 84 proietta in UTM 33N e usa `x = E - 608550` e `z = 4349660 - N`. Aggiungi `scatto.azimut` quando la direzione è documentata, in gradi in senso orario dal nord, da 0 incluso a 360 escluso. Su Wikimedia Commons controlla che la scheda riporti la posizione della fotocamera. Se cade lontano dal punto compatibile con la vista, conserva solo la posizione del soggetto. Se la bussola è incoerente con gli elementi visibili, ometti l’azimut. Le coordinate inviate con i contributi si consultano tramite la raccolta privata. [Posizioni della fotocamera su Commons](https://commons.wikimedia.org/wiki/Template:Location) · [Raccolta privata](../raccolta.md)
 
 ### Fonti per le nuove inquadrature
 

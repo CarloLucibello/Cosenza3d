@@ -1,0 +1,284 @@
+{
+  "zona": "Da via Misasi a via Popilia",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "rodota": {
+      "nome": "Piazza Stefano Rodotà, ex via Roma",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -770,
+        -1450
+      ],
+      "gioco": [
+        -776,
+        320,
+        -1520,
+        175,
+        -45
+      ],
+      "sopralluogo": "Individuare il tratto fra le scuole e confrontare il piano pedonale del 2018 con la strada dopo i lavori.",
+      "puntoIndicativo": true
+    },
+    "caloprese": {
+      "nome": "Distributore di via Caloprese presso piazza Loreto",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -793,
+        -1750
+      ],
+      "gioco": [
+        -845,
+        333,
+        -1824,
+        145,
+        -45
+      ],
+      "sopralluogo": "Localizzare la pensilina rispetto all’attraversamento e alla facciata con i balconi sopra le pompe.",
+      "puntoIndicativo": true
+    },
+    "rossi": {
+      "nome": "Via Pasquale Rossi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1038,
+        -1572
+      ],
+      "gioco": [
+        -944,
+        372,
+        -1506,
+        305,
+        -45
+      ],
+      "sopralluogo": "Identificare l’incrocio e le attività commerciali per ripetere la vista lungo la strada.",
+      "puntoIndicativo": true
+    },
+    "popilia": {
+      "nome": "Via Popilia, cortili e spazi comuni",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -279,
+        -2593
+      ],
+      "gioco": [
+        -242,
+        359,
+        -2732,
+        195,
+        -45
+      ],
+      "sopralluogo": "Individuare i singoli accessi ai lotti, poi rilevare i percorsi interni tra i fabbricati.",
+      "puntoIndicativo": true
+    },
+    "ultimo": {
+      "nome": "Ultimo lotto di via Popilia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -530,
+        -3907
+      ],
+      "gioco": [
+        -655,
+        338,
+        -3965,
+        115,
+        -45
+      ],
+      "sopralluogo": "Verificare la posizione rispetto a via Caduti di Razzà e il fronte delle palazzine sul cortile.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "caloprese-eni-01-2026",
+      "viste": {
+        "caloprese": "frontale"
+      },
+      "direzione": "Dal margine di Piazza Loreto verso la pensilina del distributore.",
+      "data": "2026-09-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/price-cap-code-distributori-eni-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Eni-distributore-piazza-loreto-via-caloprese-cosenza-01.jpg",
+      "licenza": null,
+      "nota": "Pensilina, insegne, corsie e edificio residenziale retrostante.",
+      "sha256": "954c105993953cc2e19de8301f86c7e27650909146d67a103d036b680025a0df"
+    },
+    {
+      "id": "caloprese-eni-02-2026",
+      "viste": {
+        "caloprese": "scorcio"
+      },
+      "direzione": "Dalla fila d’accesso verso le pompe e la pensilina.",
+      "data": "2026-09-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/price-cap-code-distributori-eni-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Eni-distributore-piazza-loreto-via-caloprese-cosenza-02.jpg",
+      "licenza": null,
+      "nota": "Disposizione delle corsie, pompe e rapporto con l’incrocio.",
+      "sha256": "36365e5f9737435b38c6cbdb6262b56371d88d2044828361f45a425fd9242de7"
+    },
+    {
+      "id": "pasquale-rossi-asfalto-2025",
+      "viste": {
+        "rossi": "scorcio"
+      },
+      "direzione": "Lungo via Pasquale Rossi nel tratto interessato dai lavori.",
+      "data": "2025-04-05",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-bitumazione-su-via-pasquale-rossi-martedi-modifica-alla-circolazione-stradale/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/04/via-pasquale-rossi.jpg",
+      "licenza": null,
+      "nota": "Marciapiedi, alberi e palazzi residenziali durante la manutenzione del manto stradale.",
+      "sha256": "f630850bb6b24ed5750e55fb5cd500f831b3fc10f260f8b87a31e1f7f0a7c666",
+      "storica": true
+    },
+    {
+      "id": "pasquale-rossi-incrocio-2024",
+      "viste": {
+        "rossi": "scorcio"
+      },
+      "direzione": "Da via Simonetta verso l’incrocio con via Pasquale Rossi.",
+      "data": "2024-05-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/la-segnalazione-caos-e-traffico-impazzito-in-centro-a-cosenza-oltre-40-minuti-per-percorrere-via-roma/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/05/Via-Simonetta-Via-pasquale-Rossi-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Incontro delle due strade, svolta, fronti residenziali e marciapiedi.",
+      "sha256": "1d4d48b446af4c644f8f36a43d8fdd7a7c7bdcdd982615ba924dfcb6e0fdbcc0",
+      "storica": true
+    },
+    {
+      "id": "popilia-centro-anziani-2025",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Dal piazzale alberato verso il centro anziani di via Popilia.",
+      "data": "2025-06-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/riaprono-i-centri-anziani-di-via-popilia-donnici-e-serra-spiga-operativi-fino-alladozione-del-nuovo-regolamento/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/Centro-Anziani-Via-Popilia.jpg",
+      "licenza": null,
+      "nota": "Edificio basso, accesso carrabile, alberi, sosta e pavimentazione del piazzale.",
+      "sha256": "58b4541e00e7d73ed09ee8d4fe24b9599853460e6e815af098e033a7300bd46f",
+      "storica": true
+    },
+    {
+      "id": "popilia-palazzina-2020",
+      "viste": {
+        "popilia": "dettaglio"
+      },
+      "direzione": "Dalla strada verso il balcone del secondo lotto.",
+      "data": "2020-06-01",
+      "tipoData": "pubblicazione",
+      "autore": "M.G.",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/356682-foto-e-video-cosenza-ancora-un-crollo-di-calcinacci-da-una-palazzina-a-via-popilia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Cosenza-crollo-intonaco-via-popilia2-768x426.jpg",
+      "licenza": null,
+      "nota": "Aggetto della soletta, ringhiera e fascia di intonaco sopra l’apertura. L’intervento riguarda il distacco di calcinacci nel 2020.",
+      "sha256": "cdc9d06a79650980d454d617c84c182864051f3be86d3f44b2109699036b8e9c",
+      "storica": true
+    },
+    {
+      "id": "popilia-percorsi",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Tre viste degli spazi aperti fra i palazzi.",
+      "data": "2025-04-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-periferie-ripulite-dalla-monnezza-videotrappole-prime-multe-contro-labbandono-dei-rifiuti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/04/Cosenza-via-Popilia_1.jpg",
+      "licenza": null,
+      "nota": "Edifici con lunghe balconate, percorso pavimentato e cortile con cordolo. Le singole riprese della composizione non hanno una data certa.",
+      "sha256": "beb09008721074f1719406fa037ccf9149a1b1000c4df748aa32ac3393d3008d",
+      "storica": true
+    },
+    {
+      "id": "popilia-ultimo-lotto-2018",
+      "viste": {
+        "ultimo": "scorcio"
+      },
+      "direzione": "Dalla strada verso la testata della casa nell’ultimo lotto.",
+      "data": "2018-04-30",
+      "tipoData": "pubblicazione",
+      "autore": "Redazione",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/214190-fotonotizia-ultimo-lotto-via-popilia-discarica-mezzo-ai-palazzi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2018/04/VIA-POPILIA-RIFIUTI-ultimo-lotto-04.jpg",
+      "licenza": null,
+      "nota": "Piano terreno arretrato fra i pilastri, angolo cieco e fila di lampioni davanti all’area di sosta. Da verificare il civico.",
+      "sha256": "2de277968e7c7d46c792cd6f3850517160e8a7581a0bc81546535022f477fcd1",
+      "storica": true
+    },
+    {
+      "id": "popilia-piazzale-residenziale",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Dal parcheggio verso le palazzine residenziali di via Popilia.",
+      "data": "2023-02-23",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/via-popilia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Via-Popilia.jpg",
+      "licenza": null,
+      "nota": "Prospetti, balconi, margini del parcheggio e rapporto con lo spazio comune.",
+      "sha256": "3b0545e22898bdda57275b3c16e56f4b07c6b2c6eb8c80da9fa8dc64db8f7779",
+      "storica": true
+    },
+    {
+      "id": "rodota-lavori-2022",
+      "viste": {
+        "rodota": "scorcio"
+      },
+      "direzione": "Dal margine della strada verso il cantiere.",
+      "data": "2022-02-23",
+      "tipoData": "pubblicazione",
+      "autore": "Redazione",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/444773-iniziati-i-lavori-per-riaprire-via-roma-covelli-mettiamo-mano-a-una-viabilita-impazzita/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Piazza-rodota-via-Roma-lavori1-768x484.jpg",
+      "licenza": null,
+      "nota": "Area di scavo tra i tronchi, percorso delimitato dalla rete e vecchio bordo del marciapiede.",
+      "sha256": "d62a0df3f18ac9f8efa5760c7619f64c4be15af3a0a83362822b20580a4fc9b4",
+      "storica": true
+    },
+    {
+      "id": "rodota-scuole-2018",
+      "viste": {
+        "rodota": "scorcio"
+      },
+      "direzione": "Lungo il tratto pedonale sotto gli alberi.",
+      "data": "2018-09-17",
+      "tipoData": "pubblicazione",
+      "autore": "Redazione",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/237558-primo-giorno-di-scuola-a-cosenza-prova-traffico-superata-su-via-misasi-bocciata-via-popilia-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2018/09/piazza-rodota-via-roma-scuola.jpg",
+      "licenza": null,
+      "nota": "Grandi dischi di colore sulla pavimentazione all’inaugurazione dell’isola pedonale. Si leggono i fronti commerciali sul lato opposto.",
+      "sha256": "799ca7cfe01ec14c25e04a5f3e02c68d60b7301f0bc14afcd2498787ea162495",
+      "storica": true
+    }
+  ]
+}

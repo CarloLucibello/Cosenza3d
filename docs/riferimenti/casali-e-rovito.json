@@ -1,0 +1,306 @@
+{
+  "zona": "Casali e Vallone di Rovito",
+  "scheda": "zona-est",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "viadotto": {
+      "nome": "Viadotto ferroviario di via dei Martiri",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        522,
+        30
+      ],
+      "gioco": [
+        583,
+        314,
+        65,
+        300,
+        -45
+      ],
+      "sopralluogo": "Seguire le arcate dalla strada alla scalinata e al passaggio sul torrente."
+    },
+    "ara": {
+      "nome": "Ara dei Fratelli Bandiera",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        569,
+        37
+      ],
+      "gioco": [
+        581,
+        317,
+        106,
+        350,
+        -46
+      ],
+      "sopralluogo": "Riprendere in asse il cancello, lo spazio di fronte alla lapide e la rampa sul lato est."
+    },
+    "parco": {
+      "nome": "Parco Fratelli Bandiera, Vallone di Rovito",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        669,
+        24
+      ],
+      "gioco": [
+        738,
+        321,
+        36,
+        280,
+        -45
+      ],
+      "sopralluogo": "Seguire il viale fino al viadotto e rilevare panchine, giochi e cambi di pavimento."
+    },
+    "minime": {
+      "nome": "Casa madre delle Suore Minime",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        508,
+        101
+      ],
+      "gioco": [
+        557,
+        325,
+        52,
+        225,
+        -45
+      ],
+      "sopralluogo": "Verificare il portico oltre il cancello e la posizione dell’ala con la palma rispetto al viadotto.",
+      "puntoIndicativo": true
+    },
+    "via": {
+      "nome": "Via Casali, vecchio abitato",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        654,
+        130
+      ],
+      "gioco": [
+        717,
+        329,
+        100,
+        245,
+        -45
+      ],
+      "sopralluogo": "Riconoscere il tratto della foto storica a partire dalle botteghe e dalle porte sul lato destro.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "rovito-pila",
+      "viste": {
+        "viadotto": "frontale"
+      },
+      "direzione": "Dal lato della carreggiata verso la pila con la targa.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_Ferrovie_della_Calabria_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Ponte_Ferrovie_della_Calabria_-_panoramio.jpg/1280px-Ponte_Ferrovie_della_Calabria_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          523,
+          75
+        ]
+      },
+      "nota": "La pila in muratura separa la scalinata a sinistra dalla carreggiata a destra. Sul parapetto si distingue la ringhiera in ferro.",
+      "sha256": "224f40cbdc42ae73ea787fb11721bdafb9493bc5292320cb229bf1e9db4d2c04",
+      "storica": true
+    },
+    {
+      "id": "rovito-archi",
+      "viste": {
+        "viadotto": "scorcio"
+      },
+      "direzione": "Dall’imbocco del vallone lungo il fianco del viadotto.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_Ferroviario_su_Vallone_di_Rovito_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Ponte_Ferroviario_su_Vallone_di_Rovito_-_panoramio.jpg/1280px-Ponte_Ferroviario_su_Vallone_di_Rovito_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          570,
+          63
+        ]
+      },
+      "nota": "Le arcate scavalcano strada e torrente a quote diverse. Sul lato sinistro i pilastrini chiari della rampa danno la scala.",
+      "sha256": "6cacc20e6799781f25f94e2ce22d036ee2408bb74e94f147a9a1d4cf1c6ed763",
+      "storica": true
+    },
+    {
+      "id": "bandiera-ingresso",
+      "viste": {
+        "ara": "scorcio"
+      },
+      "direzione": "Dalla strada al cancello sotto i cipressi.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Monumento_ai_Fratelli_Bandiera_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Monumento_ai_Fratelli_Bandiera_-_panoramio.jpg/1280px-Monumento_ai_Fratelli_Bandiera_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          582,
+          61
+        ]
+      },
+      "nota": "Pilastri bianchi, cancellata in ferro e targa stradale accanto all’ingresso. In fondo all’ombra si distingue il monumento.",
+      "sha256": "90acfc84524b5c2157102efb6195494c38d498418c1418d6cd7835ca14296db5",
+      "storica": true
+    },
+    {
+      "id": "bandiera-recinto",
+      "viste": {
+        "ara": "scorcio"
+      },
+      "direzione": "In diagonale dal viale lungo il muro.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ara_Fratelli_Bandiera_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Ara_Fratelli_Bandiera_-_panoramio.jpg/1280px-Ara_Fratelli_Bandiera_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          631,
+          88
+        ]
+      },
+      "nota": "Il tratto di recinzione aperta fra pilastrini si raccorda al muro opaco. La strada piega verso la valle.",
+      "sha256": "5523244832d3e4457211b64a46846e67716f5b4507bb0735f17cfe3e69436a54",
+      "storica": true
+    },
+    {
+      "id": "bandiera-ara",
+      "viste": {
+        "ara": "frontale"
+      },
+      "direzione": "Dalla strada verso il recinto alberato.",
+      "data": "2020-07-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/364816-a-spasso-per-la-citta-bruzia-bassa-tra-nobili-dimore-e-ricordando-i-fratelli-bandiera/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Vallone-di-Rovito-fratelli-bandiera.jpg",
+      "licenza": null,
+      "nota": "La sequenza di pilastri bianchi si apre sulla breve scalinata in asse con la lapide incorniciata dai cipressi.",
+      "sha256": "42010fec8387f84ec924cf0802e8e0c8db7131a46d0cda75bd7f026c1284f0c8"
+    },
+    {
+      "id": "bandiera-lapide",
+      "viste": {
+        "ara": "frontale"
+      },
+      "direzione": "Dal vialetto interno verso la croce.",
+      "data": "2016-07-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/101920-torna-liniziativa-cinque-sensi-marcia-dedicata-ai-fratelli-bandiera/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Vallone-di-Rovito.jpg",
+      "licenza": null,
+      "nota": "Il muro di fondo si alza al centro con un arco. Davanti alla lapide si distinguono la ghiaia, la soglia e il basamento isolato.",
+      "sha256": "3e58739d39b31ae5827322c058b3a4a8d3b1648ad0db0463b2bc5f5958d6ba18"
+    },
+    {
+      "id": "rovito-viale",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dal viale del parco verso il ponte.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Vallone_di_Rovito_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Vallone_di_Rovito_-_panoramio.jpg/1280px-Vallone_di_Rovito_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          699,
+          20
+        ]
+      },
+      "nota": "Percorso alberato con panchina e giochi sulla sinistra, pendio sulla destra e arco ferroviario sullo sfondo.",
+      "sha256": "e3f3029c1b6a42e8e5616163973e399c0839a91e0a7639d18607536e956343da",
+      "storica": true
+    },
+    {
+      "id": "casali-casa-madre",
+      "viste": {
+        "minime": "scorcio"
+      },
+      "direzione": "Dal cancello verso il piccolo portico.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_Madre_Suore_Minime_M.Aiello_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Casa_Madre_Suore_Minime_M.Aiello_-_panoramio.jpg/1280px-Casa_Madre_Suore_Minime_M.Aiello_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          536,
+          73
+        ]
+      },
+      "nota": "Tre aperture ad arco sul fianco della cappella, palma davanti al volume più alto e muro in pietra sulla strada.",
+      "sha256": "f663da8438034ad3eff0af5749864500a0b6408829b3b7d1abec0268e8e5b90f",
+      "storica": true
+    },
+    {
+      "id": "casali-giardino",
+      "viste": {
+        "minime": "scorcio"
+      },
+      "direzione": "Dalla strada verso il recinto delle Suore Minime.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Suore_Minime_della_Passione_di_Nostro_Signore_Ges%C3%B9_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Suore_Minime_della_Passione_di_Nostro_Signore_Ges%C3%B9_-_panoramio.jpg/1280px-Suore_Minime_della_Passione_di_Nostro_Signore_Ges%C3%B9_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          476,
+          37
+        ]
+      },
+      "nota": "Il muro di sostegno sotto la siepe lascia intravedere il giardino con palme e conifere davanti al fabbricato.",
+      "sha256": "caea73e9f19e191858e64deac9d1796950fb4033fc4a9423e3a3252c25296bf2",
+      "storica": true
+    },
+    {
+      "id": "casali-strada-storica",
+      "viste": {
+        "via": "scorcio"
+      },
+      "direzione": "Lungo la vecchia strada davanti alle botteghe.",
+      "data": "2025-05-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza Post",
+      "url": "https://www.cosenzapost.it/cosenza-la-memoria-del-tempo-a-casali/",
+      "immagine": "https://www.cosenzapost.it/wp-content/uploads/2025/05/Casali-a-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Veduta storica ripubblicata nel 2025, senza data di ripresa. Case basse a filo strada, piccoli balconi e tratto alberato sul margine opposto.",
+      "sha256": "81d2777e75b88e089d33944d57b46913d40e2d4a203592ecbded26307d1e9949",
+      "storica": true
+    }
+  ]
+}

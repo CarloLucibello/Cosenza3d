@@ -76,6 +76,23 @@
       "licenza": "CC0",
       "nota": "Portale, campanile e ala del convento nella configurazione attuale.",
       "sha256": "99ec171caf2023106870b7f5d659c4fc1a0e46cf6740888b80d74717b8e0cc67"
+    },
+    {
+      "id": "zinzi-chiostro",
+      "viste": {
+        "chiostro": "scorcio"
+      },
+      "direzione": "Sotto il portico lungo la successione degli archi.",
+      "data": "2019-09-20",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Università della Calabria, archivio Emilia Zinzi",
+      "url": "https://lisa.unical.it/items/3c0c3710-438c-48a8-a8fe-84d52e270937",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/b4bff73d-21a4-42c0-9995-4099649ef2a0/content",
+      "licenza": null,
+      "nota": "Fondo Emilia Zinzi, ripresa non datata. Lo spessore del muretto e il passo dei piedritti si leggono nel contrasto fra interno e corte.",
+      "sha256": "aafc7d98ee69effe95f1c4fd62602818255fab0032c2a8e3742439f887579b91",
+      "storica": true
     }
   ]
 }

@@ -858,6 +858,23 @@
       "licenza": null,
       "nota": "Raccordo della pavimentazione con il cordolo davanti al passaggio.",
       "sha256": "1f6ec7ff8baac317518abda50bffb075e0622c652c8b4645d1cbba2e06a9c1db"
+    },
+    {
+      "id": "ragazzi-piazzale-2025",
+      "viste": {
+        "ragazzi": "scorcio"
+      },
+      "direzione": "Dal piazzale verso l’edificio della Città dei Ragazzi.",
+      "data": "2025-11-29",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/pnrr-miliardi-euro-non-spesi-provincia-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Cosenza-Citta-dei-ragazzi-01.jpg",
+      "licenza": null,
+      "nota": "Facciata vetrata, insegna, ingresso e area di sosta davanti ai padiglioni.",
+      "sha256": "425cc310ec72990d202b19d1ed90b16674191f7884b2e44b8da1d67eb9173cf0",
+      "storica": true
     }
   ]
 }
