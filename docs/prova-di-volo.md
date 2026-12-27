@@ -102,9 +102,43 @@ L'avvio su localhost dura circa 0,4 s in più, su circa 3,2 s misurati con il pr
 
 Passano i 24 controlli del mondo e il collaudo desktop, a piedi e touch emulato. Il margine minimo del volo guidato è 9,25 m nel centro e 5,92 m sul Corso. Restano da provare i telefoni reali.
 
+## Scena alleggerita per il telefono
+
+Misure del 27 dicembre 2026 con le impostazioni da telefono: 844 × 390, touch emulato, Chrome headless su Apple M1 Pro. "Prima" è `main` a `bb2bdc3`, misurato subito prima sullo stesso computer. **La fluidità su telefoni reali resta da misurare.**
+
+| | Prima | Dopo |
+|---|---:|---:|
+| Chiamate di disegno, massimo sul volo del centro | 1.119 | 441 |
+| Triangoli, massimo sul volo del centro | 3.131.936 | 1.567.416 |
+| Chiamate di disegno, massimo sul Corso | 844 | 382 |
+| Triangoli, massimo sul Corso | 2.602.834 | 1.350.324 |
+| Chiamate nel fotogramma che ridisegna le ombre, massimo | 1.754 | 776 |
+| Texture nella memoria GPU, stima | 437 MB | 201 MB |
+| Geometrie nella memoria GPU, stima massima | 228 MB | 190 MB |
+| Trasferimento iniziale | 11,50 MB | 7,66 MB |
+| Avvio · blocco più lungo della pagina | 4,3 s · 1,6 s | 3,3 s · 0,6 s |
+| Con la CPU rallentata 4 volte | 14,8 s · 5,1 s | 11,9 s · 2,2 s |
+
+Le memorie sono calcolate da dimensioni e formati richiesti a WebGL. I tempi sono mediane di tre avvii, con altri programmi aperti sul computer.
+
+| Triangoli disegnati, in migliaia | 0 s | 9 s | 18 s | 34 s | 46 s | 60 s | 75 s | 90 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Centro storico, prima | 1.377 | 1.329 | 1.227 | 1.124 | 1.090 | 1.053 | 3.118 | 2.902 |
+| Centro storico, dopo | 924 | 872 | 789 | 700 | 674 | 624 | 1.524 | 1.478 |
+| Corso Mazzini, prima | 2.603 | 2.566 | 2.472 | 2.329 | 2.226 | 2.118 | 2.025 | 1.751 |
+| Corso Mazzini, dopo | 1.340 | 1.335 | 1.237 | 1.112 | 1.101 | 1.042 | 974 | 1.136 |
+
+| Oggetto | Da vicino | Da lontano | Soglia su telefono | Soglia su desktop |
+|---|---|---|---:|---:|
+| Terreno | maglia di 5 m | maglia adattiva, al massimo 1 m di scarto | 350 m | 900 m |
+| Tetti, facciate e terrazze | settori da 250 m | blocchi da 1 km, stessi triangoli | 300 m | 700 m |
+| Auto parcheggiate | modello completo | 38 triangoli, nascoste oltre 600 m (1.500 m su desktop) | 110 m | 260 m |
+
+Oltre la soglia il terreno semplificato copre in parte le pavimentazioni sottili. Nelle [viste affiancate](volo/telefono.jpg) la differenza non si nota, perché l'ortofoto sottostante ha gli stessi colori.
+
 ## Ripetizione
 
-Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
+Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
 
 Restano da verificare i dispositivi fisici. Su iPhone con Safari e Android con Chrome apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzontale e lascia terminare il volo senza toccare le leve. Annota modello, versione del browser, risoluzione, FPS mediani e p95. Riporta i risultati nella [issue #20](https://github.com/CarloLucibello/Cosenza3d/issues/20).
 
