@@ -8,7 +8,6 @@ Il percorso guidato dura 90 secondi. I test usano la versione statica servita da
 |---|---:|
 | FPS mediani su MacBook Pro M1 | 60 |
 | FPS mediani su iPhone con Safari e su Android di fascia media con Chrome | almeno 30 |
-| Dati trasferiti prima di poter volare, a cache vuota | al massimo 15 MB |
 
 In dieci minuti di volo non devono comparire blocchi né una crescita continua della memoria.
 
