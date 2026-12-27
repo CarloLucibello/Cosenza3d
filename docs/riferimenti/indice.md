@@ -2,11 +2,11 @@
 
 [Atlante per settore](atlante/README.md) · [Come leggere e aggiornare il catalogo](README.md) · [Ricerca e sequenze stradali](ricerca.md)
 
-**504 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **6 su 21** · Con una sola vista **7** · Senza nessuna delle due **8**.
+**510 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **7 su 25** · Con una sola vista **9** · Senza nessuna delle due **9**.
 
 I nomi cliccabili aprono il gioco. I numeri aprono le foto elencate sotto ogni tabella. Per ogni isolato servono una frontale e uno scorcio. Le immagini storiche, i dettagli e le viste dall’alto restano disponibili per approfondire il confronto.
 
-[Piazza Bilotti e Corso nord](#bilotti) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Città 2000](#citta-2000) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Viale degli Alimena e via Isonzo](#traverse) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi)
+[Piazza Bilotti e Corso nord](#bilotti) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Città 2000](#citta-2000) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Scuole e chiese della zona ovest](#edifici-ovest) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Viale degli Alimena e via Isonzo](#traverse) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi)
 
 <a id="bilotti"></a>
 
@@ -392,6 +392,37 @@ Isolati con frontale e scorcio **0 su 5** · Con una sola vista **1** · Senza n
 [piazza-duomo-angolo]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Piazza_Duomo_-_panoramio.jpg/960px-Piazza_Duomo_-_panoramio.jpg>
 [duomo-verso-piazza]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Piazza_Duomo_-_panoramio_%284%29.jpg/960px-Piazza_Duomo_-_panoramio_%284%29.jpg>
 [duomo-archivio]: <https://upload.wikimedia.org/wikipedia/commons/1/11/PIAZZA_DEL_DUOMO_COSENZA.jpg>
+
+<a id="edifici-ovest"></a>
+
+## Scuole e chiese della zona ovest
+
+[Scheda](../places/edifici-ovest.md) · [Dati](edifici-ovest.json) · Verifica del 2026-12-27
+
+Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza nessuna delle due **1**.
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="edifici-ovest_valentini-majorana"></a>[Istituto Valentini-Majorana, Castrolibero](https://carlolucibello.github.io/cosenza3d-play/?view=-2340,292,-2620,305,-22&hud=0) (c01b) · [B1](atlante/README.md#b1) | — | [1][vm-piazzale], [2][vm-rotatoria] | — | — | Riprendere i prospetti nord, le testate delle due ali e l’ala est, che le foto non mostrano. |
+| <a id="edifici-ovest_agrario"></a>[Istituto Tecnico Agrario Giuseppe Tommasi](https://carlolucibello.github.io/cosenza3d-play/?view=-1430,311,-2590,310,-30&hud=0) (99f8, e216, 744c) · [D1](atlante/README.md#d1) | [3][agrario-convitto] | [4][agrario-aule] | — | — | Accertare quale prospetto dell’edificio storico porta l’iscrizione e contare le finestre. |
+| <a id="edifici-ovest_san-giuseppe"></a>[Chiesa di San Giuseppe Sposo di Maria](https://carlolucibello.github.io/cosenza3d-play/?view=-1532,283,-2086.5,288,4&hud=0) (c858) · [D2](atlante/README.md#d2) | — | [5][san-giuseppe-fronte] | — | — | Riprendere il fianco nord e i locali sul retro. |
+| <a id="edifici-ovest_san-giovanni-battista"></a>[Chiesa di San Giovanni Battista](https://carlolucibello.github.io/cosenza3d-play/?view=-1170,285,-1600,315,-20&hud=0) (04ec) · [E3](atlante/README.md#e3) | — | — | [6][san-giovanni-battista-drone] | — | Riprendere le pareti sotto la gronda a nord e a ovest e i controventi delle capriate bianche. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [vm-piazzale] | 2025-04 (caricamento) | Autore ignoto · [Comune di Castrolibero](<https://comune.castrolibero.cs.it/vivere-il-comune/luoghi/istituto-di-istruzione-superiore-statale-valentini-majorana/>) | Dal piazzale lungo il prospetto principale. | Fasce rosse, pilastri e teste in cemento, torretta vetrata e corpo basso a sinistra. |
+| 2 · [vm-rotatoria] | 2023-11 (caricamento) | Autore ignoto · [IIS Valentini-Majorana](<https://www.iiscastrolibero.edu.it/luogo/sede-centrale/>) | Dalla rotatoria verso la scuola e la palestra. | Copertura verde ad arco e testata vetrata della palestra, a destra dell’ala. |
+| 3 · [agrario-convitto] | 2022-06 (caricamento) | Autore ignoto · [IIS Alberghiero-Tecnico-Agrario di Cosenza](<https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/luogo/plesso-convitto/>) | Di fronte all’ingresso dell’edificio storico. | Iscrizione sull’attico con l’emblema, due bandiere e finestre ad arco ribassato in pietra e mattoni. |
+| 4 · [agrario-aule] | 2022-06 (caricamento) | Autore ignoto · [IIS Alberghiero-Tecnico-Agrario di Cosenza](<https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/luogo/plesso-ita/>) | Lungo il corpo delle aule. | Tre piani grigi con lesene bianche, tapparelle e fascia bassa più scura. |
+| 5 · [san-giuseppe-fronte] | 2020-08-06 (pubblicazione) | Autore ignoto · [Parola di Vita](<https://www.paroladivita.org/dal-1972-la-parrocchia-di-san-giuseppe/>) | Dal sagrato verso il portale e il fianco destro. | Lame bianche inclinate, pilastri in mattoni, croce nel vuoto centrale, vetrata e pannelli nervati sul fianco. |
+| 6 · [san-giovanni-battista-drone] | 2025-09-14 (caricamento) | Vittorio851 & Drone Fly · [YouTube](<https://www.youtube.com/watch?v=eLeLvczsNrg>) | A piombo sulla copertura; il nord non è indicato. | Anteprima del video, che mostra anche il prospetto con la scritta. Falde rosa e grigie, croce tubolare, capriate bianche, campo e fontana. |
+
+[vm-piazzale]: <https://comune.castrolibero.cs.it/wp-content/uploads/2025/04/valentini-majorana.jpg>
+[vm-rotatoria]: <https://www.iiscastrolibero.edu.it/wp-content/uploads/2023/11/esterno-scaled-895x430-1.webp>
+[agrario-convitto]: <https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/wp-content/uploads/2022/06/convitto.jpg>
+[agrario-aule]: <https://www.iis-alberghiero-tecnico-agrario-cs.edu.it/wp-content/uploads/2022/06/agrario.jpg>
+[san-giuseppe-fronte]: <https://www.paroladivita.org/wp-content/uploads/2020/08/Dal-1972-la-parrocchia-di-San-Giuseppe.jpg>
+[san-giovanni-battista-drone]: <https://i.ytimg.com/vi/eLeLvczsNrg/maxresdefault.jpg>
 
 <a id="mancini"></a>
 

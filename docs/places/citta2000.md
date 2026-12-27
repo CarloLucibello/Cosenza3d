@@ -6,6 +6,8 @@ Il centro della rotatoria è a circa (−1.381, −2.259) m nel piano XZ, a 253,
 
 La rampa del sottopasso segue il profilo misurato dal LiDAR lungo l’asse: la carreggiata scende di 9,3 m in 108 m, circa l’8,5%, da 253,0 a 243,8 m, e finisce nel portale sotto l’A2, con 5 m di luce libera. Il portale e i muri di contenimento accompagnano la discesa. Ai lati, le due strade rimangono alla quota del quartiere, cioè a quella del bordo della trincea.
 
+A destra della rampa, per i primi 68 m, un muro di sostegno regge il terreno delle case, da 3,6 a 6,1 m sopra la strada laterale. Il terreno a maglia di 5 m spalmava il gradino sulla strada, che risultava ondulata. Ora strada e terrapieno seguono due profili letti dal LiDAR a 1 m ogni 12 m, in `src/westRoads.ts`. Finitura e copertina del muro sono indicative.
+
 ## Le fotografie di novembre 2024
 
 - Le [riprese dall’alto di QuiCosenza del 16 novembre](https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/) mostrano il diametro esterno di circa 21 m, la corona di masselli, i due bordi chiari, la ghiaia rosa e bianca e il lampione centrale. Il 16 novembre 2024 è la data di pubblicazione. Il campo EXIF `DateTime` dei file elaborati non basta a stabilire la data di scatto.

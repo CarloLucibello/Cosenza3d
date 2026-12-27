@@ -4,12 +4,12 @@
 
 Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di scorcio** dei soggetti localizzati al suo interno. La stessa foto conta una volta per settore. Restano esclusi dettagli, foto storiche, viste dall’alto e soggetti senza posizione verificata.
 
-**31 settori su 56** hanno almeno una di queste viste. Lo zero segnala dove cercarne. Tutti i settori hanno una ripresa verticale.
+**32 settori su 56** hanno almeno una di queste viste. Lo zero segnala dove cercarne. Tutti i settori hanno una ripresa verticale.
 
 | ↓ | A | B | C | D | E | F | G | H |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | [0](#a1) | [2](#b1) | [1](#c1) | [0](#d1) | [3](#e1) | [6](#f1) | [2](#g1) | [2](#h1) |
-| 2 | [0](#a2) | [16](#b2) | [0](#c2) | [4](#d2) | [2](#e2) | [1](#f2) | [1](#g2) | [1](#h2) |
+| 1 | [0](#a1) | [4](#b1) | [1](#c1) | [2](#d1) | [3](#e1) | [6](#f1) | [2](#g1) | [2](#h1) |
+| 2 | [0](#a2) | [16](#b2) | [0](#c2) | [5](#d2) | [2](#e2) | [1](#f2) | [1](#g2) | [1](#h2) |
 | 3 | [0](#a3) | [0](#b3) | [6](#c3) | [2](#d3) | [2](#e3) | [13](#f3) | [1](#g3) | [1](#h3) |
 | 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [1](#e4) | [18](#f4) | [0](#g4) | [4](#h4) |
 | 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [1](#f5) | [11](#g5) | [0](#h5) |
@@ -36,7 +36,7 @@ Nessun soggetto localizzato in questo settore.
 
 Curva del viale, terreni a nord e limite superiore della pista di atletica. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Curva nord dal viale Magna Grecia](../indice.md#quartieri-esterni_stadio)
+[Istituto Valentini-Majorana, Castrolibero](../indice.md#edifici-ovest_valentini-majorana) · [Curva nord dal viale Magna Grecia](../indice.md#quartieri-esterni_stadio)
 
 <a id="c1"></a>
 
@@ -56,7 +56,7 @@ Campi rettangolari, parcheggi e curva della strada sotto la scarpata. Risoluzion
 
 Carreggiate parallele sul margine occidentale e palazzi isolati tra gli alberi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Isolato a nord-est, G22](../indice.md#citta-2000_negozi-g22) · [Residenze a nord, corpo ovest](../indice.md#citta-2000_residenze-ovest) · [Residenze a nord, corpo est](../indice.md#citta-2000_residenze-est)
+[Isolato a nord-est, G22](../indice.md#citta-2000_negozi-g22) · [Residenze a nord, corpo ovest](../indice.md#citta-2000_residenze-ovest) · [Residenze a nord, corpo est](../indice.md#citta-2000_residenze-est) · [Istituto Tecnico Agrario Giuseppe Tommasi](../indice.md#edifici-ovest_agrario)
 
 <a id="e1"></a>
 
@@ -136,7 +136,7 @@ Nessun soggetto localizzato in questo settore.
 
 Rotatoria, corpi sfalsati delle residenze, corti e scarpate. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Rotatoria e sottopasso](../indice.md#citta-2000_rotatoria) · [Condominio a ovest](../indice.md#citta-2000_condominio-ovest) · [Corpo lineare a sud della rampa](../indice.md#citta-2000_corpo-lineare) · [Giardino Donato Arena, via Saverio Albo](../indice.md#quartieri-sport_arena)
+[Rotatoria e sottopasso](../indice.md#citta-2000_rotatoria) · [Condominio a ovest](../indice.md#citta-2000_condominio-ovest) · [Corpo lineare a sud della rampa](../indice.md#citta-2000_corpo-lineare) · [Chiesa di San Giuseppe Sposo di Maria](../indice.md#edifici-ovest_san-giuseppe) · [Giardino Donato Arena, via Saverio Albo](../indice.md#quartieri-sport_arena)
 
 <a id="e2"></a>
 
@@ -226,7 +226,7 @@ Raccordo stradale, piazzali lunghi e direttrice lungo il bosco. Risoluzione 0.34
 
 Fronte di palazzi verso il verde, corpi scolastici e corti interne. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Scuola dell’infanzia di via De Rada](../indice.md#quartieri-centro_derada) · [Clinica La Madonnina](../indice.md#quartieri-esterni_clinica)
+[Chiesa di San Giovanni Battista](../indice.md#edifici-ovest_san-giovanni-battista) · [Scuola dell’infanzia di via De Rada](../indice.md#quartieri-centro_derada) · [Clinica La Madonnina](../indice.md#quartieri-esterni_clinica)
 
 <a id="f3"></a>
 
