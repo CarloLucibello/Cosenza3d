@@ -23,6 +23,8 @@
 
 Il confronto è con il `dtm` a 1 m nell'area centrale. Muretti e gradini più stretti di 5 m non si vedono nel terreno: li disegnano i modelli. Lungo le rive del centro la griglia è tre volte più fitta.
 
+In Piazza Duomo il terreno di scena è abbassato localmente sotto la superficie delle rampe. Il profilo delle due rampe deriva dal DTM originale a 1 m e dal confronto con le foto. La correzione in `src/geo.ts` usa le stesse quote del modello e sfuma ai margini. [Rilievo della scalinata](duomo.md#misure-e-limiti).
+
 Sotto le case il laser tocca terra di rado e il `dtm` ha punte spurie. `scripts/terrain.py` ignora quelle celle e raccorda il suolo dalle strade intorno.
 
 ### Edifici, monumenti e ponti

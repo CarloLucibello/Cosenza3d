@@ -1,4 +1,5 @@
 import { centerTile, cityTile, inset, westTile, type Area } from './areas.ts'
+import { lowerStairs, portalY, squareBounds, squareLocal, upperStairs } from './duomo/plan.ts'
 
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
@@ -28,6 +29,23 @@ export function random(seed: number) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 4294967296
   }
+}
+
+function duomoGround(x: number, z: number, terrain: number): number {
+  if (x<squareBounds.left || x>squareBounds.right || z<squareBounds.north || z>squareBounds.south) return terrain
+  const [a,d] = squareLocal(x,z), upper = upperStairs, lower = lowerStairs
+  if (d<-1 || d>lower.end+2 || Math.abs(a)>lower.half+1) return terrain
+  const top = d<=upper.start ? portalY
+    : d<=upper.end ? mix(portalY,upper.y1(a),(d-upper.start)/(upper.end-upper.start))
+      : d<=lower.start ? mix(upper.y1(a),lower.y0(a),(d-upper.end)/(lower.start-upper.end))
+        : d<=lower.end ? mix(lower.y0(a),lower.y1(a),(d-lower.start)/(lower.end-lower.start))
+          : lower.y1(a)
+  const edge = smooth((lower.half+1-Math.abs(a))/3.5)
+  const start = smooth(d + 1)
+  const end = 1 - smooth((d-lower.end)/2)
+  const blend = edge * start * end
+  const floor = top - .24
+  return terrain - Math.max(0, terrain - floor) * blend
 }
 
 type Grid = { x: number, z: number, cols: number, rows: number, step: number }
@@ -129,7 +147,7 @@ export function landscape(near: Int16Array, far: Int16Array, rivers: River[], ci
     if (edge<65) heights[i] = mix(valley(x,z),heights[i],smooth(edge/65))
   }
   const sample = sampleGrid(heights,grid)
-  const ground: Ground = (x,z) => inset(centerTile,x,z)>=0 ? sample(x,z) : valley(x,z)
+  const ground: Ground = (x,z) => duomoGround(x,z,inset(centerTile,x,z)>=0 ? sample(x,z) : valley(x,z))
   const waterLevel = sampleGrid(level,grid)
   const floor: Ground = (x,z) => Math.max(ground(x,z),waterLevel(x,z))
   return { ground, valley, water, floor }

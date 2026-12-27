@@ -62,6 +62,18 @@ const ageing={
     float worn=patches(wall*vec2(.7,.5))*.55+patches(wall*vec2(.13,.2)+17.)*.45;
     diffuseColor.rgb*=mix(vec3(.88,.865,.84),vec3(1.07),worn);
     diffuseColor.rgb*=.965+.07*patches((n.y>max(n.x,n.z)?vSpot.xz:vec2(along,vSpot.y))*2.9);`,
+  brick:`
+    vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=dot(vSpot.xz,normalize(vec2(n.z,-n.x)));
+    float row=vSpot.y/.075;
+    vec2 course=vec2(along/.245+.5*mod(floor(row),2.),row);
+    vec2 cell=fract(course), edge=min(cell,1.-cell);
+    float pixel=max(fwidth(course.x)*2.9,fwidth(course.y));
+    float detail=1.-smoothstep(.35,1.1,pixel);
+    float joint=1.-smoothstep(.055,.09+pixel*.27,min(edge.x*2.9,edge.y));
+    float tint=.86+.25*speck(floor(course));
+    diffuseColor.rgb*=mix(1.,tint,detail);
+    diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.19,1.29,1.34),.75*joint*detail);`,
   plaster:`
     vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=n.x>n.z?vSpot.z:vSpot.x;

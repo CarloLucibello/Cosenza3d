@@ -11,6 +11,9 @@ function build(ground: Ground, _: unknown, mobile = false) {
   arredo(k, ground, h, obstacles, mobile)
   const object = k.build(materials())
   object.traverse(o => { if (o instanceof THREE.Mesh && (o.material as THREE.Material).transparent) o.castShadow = false })
+  const joints = object.getObjectByName('seat-joint')!
+  joints.userData.range = mobile ? 65 : 120
+  joints.castShadow = false
   return { object, obstacles }
 }
 

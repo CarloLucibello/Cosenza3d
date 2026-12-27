@@ -62,3 +62,26 @@ test('Le fasce balconiere di Bilotti si raccordano allo spigolo anche su telefon
     assert.ok(obstacles[1].top>obstacles[0].top+3)
   }
 })
+
+test('A Kennedy le logge sono arretrate e le tapparelle seguono le aperture delle foto',()=>{
+  const body=nord.palazzi.find(p=>p.name==='Palazzo di mattoni con il negozio MANGO')
+  const [a,b]=body.ring, length=Math.hypot(b[0]-a[0],b[1]-a[1])
+  const normal=[(b[1]-a[1])/length,(a[0]-b[0])/length]
+  const widths=body.sides[0].bayWidths, total=widths.reduce((sum,w)=>sum+w,0)
+  for (const mobile of [false,true]) {
+    const {object,obstacles}=model([{replace:[],palazzi:[body]}],()=>0,mobile)
+    assert.deepEqual(obstacles[0].ring,body.ring)
+    object.updateMatrixWorld(true)
+    const surfaces=object.children.filter(m=>['brick','walls','glass','details'].includes(m.name))
+    const probe=(bay,y)=>{
+      const start=widths.slice(0,bay).reduce((sum,w)=>sum+w,0)
+      const t=(start+widths[bay]/2)/total+.34/length
+      const x=b[0]+(a[0]-b[0])*t, z=b[1]+(a[1]-b[1])*t
+      const ray=new Raycaster(new Vector3(x+normal[0]*2,y,z+normal[1]*2),new Vector3(-normal[0],0,-normal[1]))
+      return ray.intersectObjects(surfaces)[0]
+    }
+    assert.ok(probe(0,body.ground+1.5).distance>3.25)
+    assert.equal(probe(1,body.ground+1.5).object.name,'details')
+    assert.equal(probe(1,body.ground+body.floor+1.5).object.name,'glass')
+  }
+})

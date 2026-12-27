@@ -22,16 +22,28 @@ Foto di riferimento: [frontale](https://commons.wikimedia.org/wiki/File:Facciata
 
 **Annesso.** Sette case con muri a intonaco (atlante delle finestre dei vicini), tetti a due e quattro falde e camini: sei sulla sagoma -1 e una su quella -3. Due cortili. Quello a nord-est della navata ha muri di macerie bassi e pavimento scuro.
 
-**Piazza.** Gradinata sulla larghezza della facciata: pianerottolo piano di 4,4 m (come nel LiDAR), poi undici gradini da 0,16 × 0,47 m che scendono di 1,76 m e il lastricato che segue il pendio. Il rilievo digitale inclina la piazza verso nord-est, quindi la gradinata è a cuneo: i gradini a sinistra continuano più a lungo e a destra si fondono con il pendio. I gradini sono di pietra scura, con fianchi pieni che scendono sotto il terreno. Oltre i gradini il lastricato chiaro segue il rilievo a +2 cm e sfuma nel terreno ai bordi.
+**Piazza.** Davanti ai tre portali il pianerottolo è piano e profondo 4,4 m. Le foto mostrano due rampe distinte: quella superiore, larga quanto la facciata, ha otto alzate quasi orizzontali; segue un ripiano, poi la rampa inferiore, più larga e con fianchi arrotondati, ha sei alzate più basse. Il DTM LiDAR a 1 m misura sull'asse 251,46 m a 4,4 m, 250,46 m a 7,8 m, circa 249,95 m a 9,4 m e 249,64 m a 12,4 m dalla facciata. Il ripiano è ricostruito a circa 250,4 m con una lieve pendenza: le foto lo mostrano come piano di riposo, mentre le celle LiDAR in quel punto includono il salto verso la rampa bassa. La rampa superiore scende circa 1,2 m; quella inferiore circa 0,7 m. Il piede della scalinata è vicino alla quota di Corso Telesio: al punto campionato (87,2; 56,6) il DTM misura 249,58 m, 2,07 m sotto la soglia. La rampa inferiore si allarga fino a circa 31 m e raccorda al lastricato, che prosegue per circa 11,6 m e sfuma nel suolo ai margini.
 
 ## Collisioni
 
-Diciotto volumi: navata centrale (colmo + croce, 19,85 m sopra la soglia), due navate laterali, i due bracci del transetto (il destro in due pezzi), il tiburio (28,5 m), coro e abside, le sette case e le mura del cortile (con vuoto). Le quote sono quelle dei tetti, a meno del camino. Il margine minimo del volo guidato, misurato con `npm run check:world`, è 7,56 m (a 39,6 s).
+Diciotto volumi: navata centrale (colmo + croce, 19,85 m sopra la soglia), due navate laterali, i due bracci del transetto (il destro in due pezzi), il tiburio (28,5 m), coro e abside, le sette case e le mura del cortile (con vuoto). Le quote sono quelle dei tetti, a meno del camino. Le alzate, il ripiano e il raccordo con il lastricato condividono le quote delle superfici visibili e pedonali. I test confrontano le quote con raggi sulla maglia e simulano la salita dai due lati fino a 251,65 m. Il margine minimo del volo guidato, misurato con `npm run check:world`, è 9,25 m (a 39,78 s).
 
 ## Misure e limiti
 
-Le quote sono quelle del LiDAR a 1 m (colmo della navata, tiburio, transetto, coro, navate laterali, case dell'annesso); la facciata, i portali e le cornici restano misurati sulle foto. Il LiDAR non risolve la croce e il colmo sottile: la quota del colmo è presa a 19,85 m. Scarto dal LiDAR su tutto il gruppo: mediano 0,0 m, medio 1,1 m. L'abside è rettangolare come la sagoma, senza la parte semicircolare. Il rilievo della piazza è quello del modello digitale, più inclinato di quello reale.
+Le altezze degli edifici derivano dal LiDAR a 1 m. Il profilo della piazza è stato ricontrollato sulle tavole DTM originali a 1 m. Il terreno circostante in scena è campionato ogni 5 m. Dove il suolo supera il profilo della scalinata viene abbassato a un piano di base 24 cm sotto il profilo delle due rampe. La correzione sfuma per 3,5 m ai lati e per 2 m oltre il piede. Il lastricato parte dalla quota della rampa inferiore e si raccorda gradualmente al suolo corretto.
 
-Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 10.267 triangoli. I rosoni laterali hanno un bordo a otto lobi. Due fioriere poggiano sul pianerottolo, sopra la rampa inferiore dai bordi arrotondati. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`. I [materiali fotografici](materiali.md) aggiungono coppi, patina e fogliame.
+Il DTM campionato lungo i tre assi dei portali fornisce le seguenti quote al piede della scala, a 12,4 m dalla facciata, rispetto alla soglia comune a 251,65 m.
 
-[Vista nel gioco senza etichette](volo/piazza.jpg) · [Dati e attribuzioni](../public/data/README.txt)
+| Asse del portale (ascissa locale) | Quota al piede | Dislivello dalla soglia |
+|---|---:|---:|
+| −7,75 m | 249,61 m | 2,04 m |
+| Centrale | 249,64 m | 2,01 m |
+| +7,75 m | 249,49 m | 2,16 m |
+
+L'interpolazione del DTM vicino a muri e gradini ha un'incertezza di alcuni decimetri. Il numero e la larghezza delle pedate seguono le foto frontali. Profondità del ripiano, alzate laterali e raccordo sono stime. Il LiDAR ha risoluzione limitata per la croce e il colmo sottile. La quota del colmo è presa a 19,85 m sopra la soglia. Scarto dal LiDAR su tutto il gruppo: mediano +0,02 m, errore assoluto medio 1,09 m. L'abside è rettangolare come la sagoma, senza la parte semicircolare.
+
+Fonti verificate il 27 dicembre 2026. Le foto di Superchilum e M&A del 1º maggio 2022 mostrano i gradini e il ripiano. La foto di Benjamin Smith dell'8 marzo 2026 documenta la rampa superiore e il motivo centrale nel selciato. La piazza resta rivestita con il materiale procedurale di gioco. Le immagini e i crediti (CC BY-SA 4.0) sono nell'[indice fotografico](riferimenti/indice.md#duomo_facciata). Le quote sono stimate dal DTM LiDAR MASE 2009–2014 a 1 m.
+
+Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 8.820 triangoli. I rosoni laterali hanno un bordo a otto lobi. Due fioriere poggiano sul pianerottolo davanti ai portali, ai lati della rampa superiore. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`. I [materiali fotografici](materiali.md) aggiungono coppi, patina e fogliame.
+
+[Confronti delle rampe prima e dopo](volo/luoghi-2026/README.md#piazza-duomo) · [Dati e attribuzioni](../public/data/README.txt)

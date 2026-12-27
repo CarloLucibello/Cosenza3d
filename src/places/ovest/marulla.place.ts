@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import type { Building } from '../../buildings.ts'
-import { type Ground, type Obstacle } from '../../geo.ts'
+import { makeBatch, tri, type Batch, type Building } from '../../buildings.ts'
+import { random, type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { Kit, frame, paint, type Frame, type P2, type P3 } from '../kit.ts'
 import { oval, stadium, track } from './pista.ts'
@@ -10,6 +10,7 @@ const up:P3=[0,1,0]
 
 function pitch(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
   track(kit,f,y)
+  southWorks(kit,f,y,obstacles)
   for (let i=-8;i<8;i+=2) kit.cap('stripe',f.rect(i*6.5625,(i+1)*6.5625,-34,34),y+.14)
   const width=.09
   const mark=(u:number,v:number,du:number,dv:number)=>
@@ -46,6 +47,40 @@ function pitch(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
   }
 }
 
+// Rectilinear barriers and bare ground represent the south end visible in the 2026 site photos.
+function southWorks(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
+  const line=-58.5, half=32, back=-73
+  const edge=Array.from({length:25},(_,i)=>oval(f,52,i+36))
+  const footprint=[f.p2(line,-half),f.p2(back,-half),...edge.reverse(),f.p2(back,half),f.p2(line,half)]
+  kit.cap('works',footprint,y+.2)
+  for (const [a,b] of [
+    [f.p2(line,-half),f.p2(line,half)],
+    [f.p2(line,-half),f.p2(back,-half)],
+    [f.p2(line,half),f.p2(back,half)]
+  ]) fenceRun(kit,a,b,y,obstacles)
+}
+
+function fenceRun(kit:Kit,a:P2,b:P2,y:number,obstacles:Obstacle[]) {
+  const dx=b[0]-a[0], dz=b[1]-a[1], length=Math.hypot(dx,dz), nx=-dz/length, nz=dx/length
+  const point=(t:number):P2=>[a[0]+dx*t,a[1]+dz*t]
+  const out:P2=[nx,nz], step=2.2, count=Math.ceil(length/step)
+  for (let i=0;i<count;i++) {
+    const p0=point(i/count), p1=point((i+1)/count), offset=.08
+    const ring:P2[]=[[p0[0]+nx*offset,p0[1]+nz*offset],[p1[0]+nx*offset,p1[1]+nz*offset],
+      [p1[0]-nx*offset,p1[1]-nz*offset],[p0[0]-nx*offset,p0[1]-nz*offset]]
+    kit.panel('fence',p0,p1,y+.2,y+2.2,out,0)
+    for (let rib=1;rib<=5;rib++) for (const side of [-1,1]) {
+      const h=y+.2+rib/3
+      kit.panel('fenceRib',p0,p1,h,h+.035,[side*nx,side*nz],.025)
+    }
+    obstacles.push({ring,top:y+2.35})
+  }
+  for (let i=0;i<=count;i++) {
+    const [x,z]=point(i/count), r=.065
+    kit.prism('fencePost',[[x-r,z-r],[x+r,z-r],[x+r,z+r],[x-r,z+r]],y+.18,y+2.35)
+  }
+}
+
 const letters=[
   '111 111 111 111 1001 111 010',
   '100 101 100 100 1101 001 101',
@@ -62,6 +97,8 @@ type Terraces = { r0:number[], h0:number[], r1:number[], h1:number[] }
 // it covers, so that it never goes under the ground, which the data keeps lower under the stands.
 function terraces(kit:Kit,f:Frame,ground:Ground,{r0,h0,r1,h1}:Terraces,obstacles:Obstacle[]) {
   const rows=16, bands=4, groups=16
+  const seats=makeBatch(), white=new THREE.Color(0xffffff), along=new Array<number>(rows).fill(0)
+  const rand=random(847), shift=Array.from({length:rows},()=>rand())
   const radius=(t:number,j:number)=>r0[t%128]+(r1[t%128]-r0[t%128])*j/rows
   const tread=(t:number,k:number)=>h0[t%128]+(h1[t%128]-h0[t%128])*(k+1)/rows+.1
   const point=(t:number,j:number,y:number):P3=>{
@@ -80,9 +117,24 @@ function terraces(kit:Kit,f:Frame,ground:Ground,{r0,h0,r1,h1}:Terraces,obstacles
       const column=t-2, letter=east && k>=1 && k<11 && letters[Math.floor((10-k)/2)][column]==='1'
       const m=letter?'white':aisle?'concrete':t>=112 && t<120?'green':(Math.floor(t/8)+Math.floor(k/(rows/2)))%3===0?'blue':'red'
       const a=point(t,k,tread(t,k)), b=point(t+1,k,tread(t+1,k)), c=point(t+1,k+1,tread(t+1,k)), d=point(t,k+1,tread(t,k))
-      kit.face(m,up,a,b,c,d)
       const e=point(t,k,heights(t,k-1)), g=point(t+1,k,heights(t+1,k-1))
-      kit.face(m,[cx-a[0],0,cz-a[2]],e,g,b,a)
+      const facing:P3=[cx-a[0],0,cz-a[2]]
+      if (t>=32 && t<64) {
+        const from=along[k]+shift[k], to=from+Math.hypot(b[0]-a[0],b[2]-a[2])/4
+        along[k]+=to-from
+        if (!aisle) {
+          const surfaces:[P3[],P3][]=[[[a,b,c,d],up]]
+          if (k) surfaces.push([[e,g,b,a],facing])
+          else kit.face('rear',facing,e,g,b,a)
+          for (const [q,n] of surfaces) {
+            tri(seats,[q[0],q[1],q[2]],white,n,[[from,0],[to,0],[to,1]])
+            tri(seats,[q[0],q[2],q[3]],white,n,[[from,0],[to,1],[from,1]])
+          }
+          continue
+        }
+      }
+      kit.face(m,up,a,b,c,d)
+      kit.face(m,facing,e,g,b,a)
     }
     // The outer side: a wall down to the ground, high on the north curve and short elsewhere.
     const a=point(t,rows,tread(t,rows-1)), b=point(t+1,rows,tread(t+1,rows-1))
@@ -95,6 +147,32 @@ function terraces(kit:Kit,f:Frame,ground:Ground,{r0,h0,r1,h1}:Terraces,obstacles
     const top=Math.max(...Array.from({length:9},(_,i)=>tread(t0+i,to-1)))
     obstacles.push({ring:[...outer,...inner],top})
   }
+  return seats
+}
+
+// The seats of the Bergamini section mix blue and coral plastic in each row.
+function seatMesh(batch:Batch) {
+  const width=128, height=32, pixels=new Uint8Array(width*height*4)
+  const colors=[[49,84,119],[58,94,130],[190,104,101],[52,90,125],[60,96,129],[49,85,121],[203,117,112],[55,89,123]]
+  for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
+    const u=x%16, seat=u>=1 && u<=14 && y>=5 && y<=28
+    const color=seat?colors[Math.floor(x/16)]:[145,139,131]
+    const tint=seat && (u===1 || u===14 || y===5)?.78:seat && y>=25?1.12:1
+    const i=4*(y*width+x)
+    pixels[i]=color[0]*tint; pixels[i+1]=color[1]*tint; pixels[i+2]=color[2]*tint; pixels[i+3]=255
+  }
+  const map=new THREE.DataTexture(pixels,width,height)
+  map.colorSpace=THREE.SRGBColorSpace
+  map.wrapS=THREE.RepeatWrapping
+  map.minFilter=THREE.LinearMipmapLinearFilter; map.magFilter=THREE.LinearFilter
+  map.generateMipmaps=true; map.anisotropy=4; map.needsUpdate=true
+  const geometry=new THREE.BufferGeometry()
+  geometry.setAttribute('position',new THREE.Float32BufferAttribute(batch.positions,3))
+  geometry.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2))
+  geometry.computeVertexNormals()
+  const mesh=new THREE.Mesh(geometry,new THREE.MeshLambertMaterial({map}))
+  mesh.name='Sedili curva sud'; mesh.castShadow=mesh.receiveShadow=true
+  return mesh
 }
 
 // Roofs of the covered stands in the frame of the pitch (u to the north end, v to the east), with their height
@@ -150,11 +228,11 @@ function covers(kit:Kit,f:Frame,y:number,ground:Ground,obstacles:Obstacle[]) {
   }
 }
 
-function build(ground:Ground,buildings:Building[]) {
+function build(ground:Ground,buildings:Building[],mobile=false) {
   const f=frame(cx,cz,-12), y=ground(cx,cz), kit=new Kit(), obstacles:Obstacle[]=[]
   const site=buildings.find(b=>b.id===id)! as Building & { stands:Terraces }
   pitch(kit,f,y,obstacles)
-  terraces(kit,f,ground,site.stands,obstacles)
+  const seats=terraces(kit,f,ground,site.stands,obstacles)
   kit.cap('apron',site.holes![0],y+.086,[stadium(f,43.8)])
   covers(kit,f,y,ground,obstacles)
   for (const u of [-86,86]) for (const v of [-67,67]) {
@@ -169,11 +247,21 @@ function build(ground:Ground,buildings:Building[]) {
     }
     obstacles.push({ring:head,top:top+1.55})
   }
+  const steel=paint(0x505664,'smooth'), fence=paint(0x858986,'smooth')
+  fence.side=THREE.DoubleSide
+  const fenceRib=paint(0xa6aaa6,'smooth')
+  fenceRib.side=THREE.DoubleSide
   const object=kit.build({
-    lawn:paint(0x3f793d,'smooth'),stripe:paint(0x4c883e,'smooth'),white:paint(0xfaf8ef,'smooth'),track:paint(0x8d9397),
-    apron:paint(0x617740),concrete:paint(0xc0b8a7),roof:paint(0x959995),steel:paint(0x505664,'smooth'),
+    lawn:paint(0x3f793d,'smooth'),stripe:paint(0x4c883e,'smooth'),white:paint(0xfaf8ef,'smooth'),track:paint(0x8d9397),works:paint(0x96948d),fence,fenceRib,
+    apron:paint(0x617740),concrete:paint(0xc0b8a7),roof:paint(0x959995),steel,fencePost:steel,
     dark:paint(0x27323b,'smooth'),rear:paint(0x777a78),red:paint(0xad3f43,'smooth'),blue:paint(0x274670,'smooth'),green:paint(0x458378,'smooth')
   })
+  for (const name of ['fenceRib','fencePost']) {
+    const mesh=object.getObjectByName(name)!
+    mesh.userData.range=mobile?300:700
+    mesh.castShadow=false
+  }
+  object.add(seatMesh(seats))
   return {object,obstacles}
 }
 
