@@ -305,7 +305,7 @@ class Mason {
     for (const s of [-.66,-.23,.23,.66]) this.panel(details,f,middle+half*s-.03,middle+half*s+.03,low,straight+(high-straight)*Math.sqrt(1-s*s)*.9,.036,frame)
   }
 
-  storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color,rollers?:Row) {
+  storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color,rollers?:Row,joints=false) {
     const walls=look.brick?this.skin.brick:this.skin.panels, n=row.length, openings:Opening[]=[]
     const breaks=cuts(f.length,n,f.side.bayWidths), at=(i:number)=>breaks[i]
     ;[...row].forEach((kind,i)=>{
@@ -330,6 +330,14 @@ class Mason {
         s=o.to
       }
       if (f.length-s>.01) this.panel(walls,f,s,f.length,y0,y1,0,wall)
+    }
+    if (joints && this.detail) for (let y=low+.3;y<high-.2;y+=.5) {
+      let s=0
+      for (const o of [...openings.filter(o=>o.low<y+.04 && o.high+.2>y),null]) {
+        const end=o?o.from-.17:f.length
+        if (end-s>.1) this.panel(this.skin.details,f,s,end,y,y+.035,.012,shade(wall,.68))
+        if (o) s=o.to+.17
+      }
     }
     for (const o of openings) {
       if (!look.brick) this.pane(f,o)
@@ -399,11 +407,24 @@ class Mason {
     const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
     const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
     // Seen from afar, a solid wall with dark panes stands for the panels around the openings. Brick keeps a dark shell behind them.
-    if (look.brick) this.panel(this.skin.voids,f,0,f.length,start,eave-.2,-.25,hex('#59626a'))
-    else if (p.ground>0) {
-      this.panel(this.skin.shell,f,0,f.length,foot,first,0,cladding,.8)
-      this.panel(this.skin.shell,f,0,f.length,first,eave,0,wall)
-    } else this.panel(this.skin.shell,f,0,f.length,first,eave,0,wall)
+    // Neighbouring floors with the same finish share one piece.
+    const far:{low:number,high:number,wall?:THREE.Color,base?:boolean}[]=[]
+    const cover=(low:number,high:number,wall?:THREE.Color,base=false)=>{
+      const last=far.at(-1)
+      if (last && last.wall===wall && !last.base) last.high=high
+      else far.push({low,high,wall,base:base && !!wall})
+    }
+    if (p.ground>0) cover(look.brick?start:foot,first,look.brick?undefined:cladding,true)
+    for (let i=0,y=first;i<p.floors;y+=p.heights?.[i] ?? p.floor,i++) {
+      const own=side.storeys?.[i]
+      cover(y,y+(p.heights?.[i] ?? p.floor),own?.brick ?? look.brick?undefined:own?.wall?hex(own.wall):wall)
+    }
+    if (!p.floors) cover(first,eave,look.brick?undefined:wall)
+    else far.at(-1)!.high=eave
+    for (const {low,high,wall,base} of far) if (high-low>.01) {
+      if (wall) this.panel(this.skin.shell,f,0,f.length,low,high,0,wall,base?.8:1)
+      else this.panel(this.skin.voids,f,0,f.length,low,high===eave?eave-.2:high,-.25,hex('#59626a'))
+    }
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
       this.arcade(f,row,p.street===undefined?level:level-.6,first,ground,look,rand,cladding,foot)
@@ -433,7 +454,7 @@ class Mason {
     const rows=side.rows?.length?side.rows:[usual]
     for (let i=0,y=first;i<p.floors;y+=p.heights?.[i] ?? p.floor,i++) {
       const own=side.storeys?.[i], style=own?{...look,...own}:look
-      this.storey(f,rows[Math.min(i,rows.length-1)] || usual,y,y+(p.heights?.[i] ?? p.floor),style,rand,own?.wall?hex(own.wall):wall,side.rollers?.[i])
+      this.storey(f,rows[Math.min(i,rows.length-1)] || usual,y,y+(p.heights?.[i] ?? p.floor),style,rand,own?.wall?hex(own.wall):wall,side.rollers?.[i],!!own?.rustic)
       if (look.bands && i>0) this.slab(f,0,f.length,y-.1,y+.06,.08,trim,false)
     }
     if (look.pilasters) {
@@ -470,10 +491,11 @@ class Mason {
       return attic
     }
     const c=hex(p.roof.color ?? '#b06a4c').clone().lerp(hex('#b39a7c'),.3), cover=new THREE.Color(Math.min(1.5,c.r/.58),Math.min(1.5,c.g/.43),Math.min(1.5,c.b/.33))
-    const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
     // Pale and grey roofs are sheet metal, the others tiles.
     const bright=Math.max(c.r,c.g,c.b), metal=bright-Math.min(c.r,c.g,c.b)<.2*bright
     const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(this.skin.walls,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
+    if (kind==='court') return this.court(p.ring,holes[0],eave,pitch,over,slope,trim)
+    const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
     for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
       slope(triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),triangle,plane)
     for (const [ring,hole] of [[p.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
@@ -511,6 +533,33 @@ class Mason {
       const y=eave+lift(planes,at)
       box(details,[at[0],y-.4,at[1]],[.8,1.7,.55],rand()*3,hex('#c4b8a5'))
       box(details,[at[0],y+1.3,at[1]],[1,.12,.75],0,shade(trim,.7))
+    }
+    return rise
+  }
+
+  /** Two slopes around a courtyard, meeting on a ridge halfway. */
+  court(ring:Point[],hole:Point[],eave:number,pitch:number,over:number,slope:(points:Vec[],flat:Point[],plane:Plane)=>void,trim:THREE.Color) {
+    const inner=ring.map(q=>hole.reduce((best,h)=>dist(q,h)<dist(q,best)?h:best))
+    const ridge=ring.map((q,i):Point=>[(q[0]+inner[i][0])/2,(q[1]+inner[i][1])/2])
+    // Mitred corners: the distance from a side, not from the corner, gives the height.
+    const depth=(q:Point,a:Point,b:Point)=>Math.abs((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))/dist(a,b)
+    const n=ring.length, rise=pitch*ring.reduce((sum,a,i)=>sum+depth(ridge[i],a,ring[(i+1)%n])/n,0)
+    for (const [edge,out] of [[ring,over],[inner,over*.6]] as [Point[],number][]) {
+      const eaves=edge.map((q,i):Point=>{
+        const a=ring[i], h=inner[i], side=edge===ring?1:-1, length=dist(a,h), k=out*Math.SQRT2*side/length
+        return [q[0]+(a[0]-h[0])*k,q[1]+(a[1]-h[1])*k]
+      })
+      for (let i=0;i<n;i++) {
+        const j=(i+1)%n, low=eave-rise*out/Math.max(.1,depth(ridge[i],edge[i],edge[j]))
+        const flat=[eaves[i],eaves[j],ridge[j],ridge[i]], points=flat.map((q,k):Vec=>[q[0],(k<2?low:eave+rise)+.03,q[1]])
+        const [a,b,c]=points, det=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2])
+        const u=((b[1]-a[1])*(c[2]-a[2])-(c[1]-a[1])*(b[2]-a[2]))/det, v=((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/det
+        for (const t of [[0,1,2],[0,2,3]]) slope(t.map(m=>points[m]),t.map(m=>flat[m]),[u,v,a[1]-u*a[0]-v*a[2]])
+        const drop=(q:Vec):Vec=>[q[0],q[1]-.2,q[2]], wall=(q:Point):Vec=>[q[0],eave-.17,q[1]]
+        const facing:Vec=[a[0]-c[0],0,a[2]-c[2]]
+        quad(this.skin.details,a,b,drop(b),drop(a),shade(trim,.62),facing)
+        quad(this.skin.details,drop(a),drop(b),wall(edge[j]),wall(edge[i]),shade(trim,.9),down)
+      }
     }
     return rise
   }
@@ -586,7 +635,7 @@ function lattice() {
 }
 
 /** With `aged` the plaster has the stains and the bare masonry of the old town. */
-export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false) {
+export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far=mobile?230:900) {
   const list=blocks.flatMap(b=>b.palazzi), mason=new Mason(!mobile), obstacles:Obstacle[]=[]
   for (const p of list) {
     const rand=seed(p.name), others=list.filter(q=>q!==p && !q.from).map(q=>q.ring)
@@ -599,7 +648,7 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false) {
     const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(top,.04) : Math.max(top+.9,p.roof.kind==='flat'?2.8:0)
     obstacles.push({ring:p.ring,holes:p.holes,top:eave+height})
   }
-  const object=new THREE.Group(), far=mobile?230:900, {skin}=mason
+  const object=new THREE.Group(), {skin}=mason
   // The distance to every level of the building is measured from the box that holds it.
   const zone=new THREE.Box3(), corner=new THREE.Vector3()
   for (const batch of Object.values(skin)) for (let i=0;i<batch.positions.length;i+=3) zone.expandByPoint(corner.fromArray(batch.positions,i))

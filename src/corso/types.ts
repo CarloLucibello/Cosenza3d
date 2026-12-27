@@ -46,7 +46,7 @@ export type Side = Partial<Look> & {
   run?: number                              // sides of the ring, from this one on, that form a single curved or bent front
   bayWidths?: number[]                      // relative widths of the upper-floor bays
   shopWidths?: number[]                     // the same for the ground floor
-  storeys?: (Partial<Look> | undefined)[]   // what changes on single floors, from the first floor up
+  storeys?: (Partial<Look> | undefined)[]   // what changes on single floors, from the first floor up; `rustic` here draws the joints of that floor
   openingWidths?: number[]                  // upper-floor opening widths in metres
   rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)
   fascia?: { labels: string[], color: string, background: string, start?: number } // start in metres from the left of the front
@@ -65,8 +65,9 @@ export type Palazzo = {
   bay?: number                              // width used where `rows` is missing, default 3.4
   look: Look
   sides?: Record<number, Side>              // by index of the side ring[i] → ring[i+1]
+  // court = ridge halfway between the outline and a courtyard with as many corners
   // pitch = rise over run (0.3), over = eaves overhang in metres (0.6), attic = parapet height of a flat roof (0.95)
-  roof: { kind: 'hip' | 'gable' | 'flat', color?: string, pitch?: number, over?: number, attic?: number, equipment?: boolean } // rooftop heads and equipment, enabled by default
+  roof: { kind: 'hip' | 'gable' | 'court' | 'flat', color?: string, pitch?: number, over?: number, attic?: number, equipment?: boolean } // rooftop heads and equipment, enabled by default
 }
 
 /** `replace` lists the EUBUCCO ids that the buildings stand for, whole blocks only. */
