@@ -1,6 +1,6 @@
 # Raccolta di segnalazioni e foto
 
-Profili, segnalazioni e stati di revisione stanno in un database PostgreSQL su Supabase. Le foto stanno in un bucket privato di Cloudflare R2 e il database ne conserva solo i dati e i percorsi. La funzione `contributi` registra gli invii. Accesso e invio dal sito sono ancora da realizzare. [Attività](https://github.com/CarloLucibello/Cosenza3d/issues/34)
+Profili, segnalazioni e stati di revisione stanno in un database PostgreSQL su Supabase. Le foto stanno in un bucket privato di Cloudflare R2 e il database ne conserva i dati e i percorsi. La funzione `contributi` registra gli invii. Accesso, scheda e storico si possono provare in locale con il sito Vite. [Attività](https://github.com/CarloLucibello/Cosenza3d/issues/34)
 
 ## Che cosa contiene il database
 
@@ -42,23 +42,54 @@ Il codice è in [supabase/functions/contributi](../supabase/functions/contributi
 2. Il browser carica i due file direttamente su R2.
 3. `POST /functions/v1/contributi/conferma` controlla dimensione e formato dei file, li sposta in archivio e segna la scheda come `ricevuto`.
 
+Il sito mostra il codice a invio completato. Se un passaggio si interrompe, si può riprovare dalla stessa scheda. Un nuovo tentativo con gli stessi dati usa lo stesso identificativo e, se necessario, ottiene nuovi URL di caricamento.
+
 Le foto richiedono un account. I limiti nelle 24 ore sono 20 schede per account, 5 segnalazioni per rete e 200 in tutto per gli ospiti. Si cambiano nella funzione SQL `registra_contributo`, con una nuova migrazione.
 
 Degli ospiti si conserva un’impronta con chiave della rete di provenienza, non l’indirizzo IP. Ogni ora il database elimina le impronte più vecchie di un giorno e le schede rimaste `in_attesa` da più di due.
 
+Durante l’accesso, il browser conserva la bozza con la foto in IndexedDB e ne conserva l’identificativo in `sessionStorage`. **Torna alla scheda** recupera i campi e la foto e rimuove la copia dal database del browser. Le bozze abbandonate scadono dopo un giorno e vengono rimosse al prossimo utilizzo dell’archivio locale.
+
 ## Provare in locale
 
-`npm run check:world` applica le migrazioni a un PostgreSQL temporaneo e verifica le regole di accesso e la funzione, con un archivio simulato. Non servono Docker né un account.
+`npm test` include i controlli delle migrazioni, delle regole di accesso e della funzione con un archivio simulato, oltre al collaudo del sito e del gioco. Per provare l’accesso e l’invio con servizi locali occorrono Supabase, Mailpit e un endpoint S3 di sviluppo.
 
-Per avviare Supabase completo su un Mac con Apple silicon o su Linux:
+1. Dalla radice del progetto esegui `npm ci`, poi avvia uno stack Supabase locale dedicato. Il runtime nativo è disponibile su macOS con Apple silicon e su Linux. Con Docker, usa `--runtime docker`.
 
-```sh
-export SUPABASE_EXPERIMENTAL_STACK_ENABLED=1
-npx supabase@3.8.0 start --runtime native
-npx supabase@3.8.0 stop
-```
+   ```sh
+   export SUPABASE_EXPERIMENTAL_STACK_ENABLED=1
+   npx supabase@3.8.0 start --stack contributi-dev --runtime native
+   ```
 
-Il runtime nativo è sperimentale. Con Docker installato puoi omettere la prima riga e `--runtime native`.
+2. In un altro terminale avvia l’archivio S3 simulato. Con il runtime nativo la funzione può raggiungerlo su loopback.
+
+   ```sh
+   uvx --from 'moto[server]' moto_server -H 127.0.0.1 -p 54380
+   ```
+
+   Crea il bucket di prova e avvia la funzione con le credenziali fittizie.
+
+   ```sh
+   node scripts/archivio-locale.mjs
+   SUPABASE_EXPERIMENTAL_STACK_ENABLED=1 npx supabase@3.8.0 functions serve \
+     --stack contributi-dev --env-file .cache/r2-local.env
+   ```
+
+   Con Docker serve un endpoint raggiungibile anche dal container delle funzioni. L’URL di caricamento firmato deve funzionare sia dal container sia dal browser e usare lo stesso host.
+
+3. Usa `npx supabase@3.8.0 status -o env --stack contributi-dev` per ricavare `API_URL`, `PUBLISHABLE_KEY` e `MAILPIT_URL` dello stack. Con le prime due avvia Vite su `http://localhost:5173`, origine ammessa dal bucket di prova. Usa sempre la chiave pubblicabile nel sito.
+
+   ```sh
+   VITE_SUPABASE_URL='<API_URL>' VITE_SUPABASE_PUBLISHABLE_KEY='<PUBLISHABLE_KEY>' npm run dev -- --host localhost
+   ```
+
+4. In **Accedi** usa un indirizzo fittizio e leggi il codice nella casella locale Mailpit. Puoi ripetere il flusso con Chromium, un indirizzo di prova generato e una foto sintetica.
+
+   ```sh
+   COLLECTION_MAIL_URL='<MAILPIT_URL>' npm run check:collection
+   ```
+
+   Il collaudo prova una risposta persa, la ripresa della bozza dopo l’accesso, un caricamento interrotto e lo storico dopo l’invio. Le catture sono in `.cache/collection/`. Per la suite `npm test` lascia vuote le variabili Vite della raccolta. Quando hai finito, ferma Vite, la funzione e Moto, poi esegui `npx supabase@3.8.0 stop --stack contributi-dev` con il runtime sperimentale attivo.
 
 ## Servizi online
 
@@ -100,3 +131,9 @@ Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
 ## Limiti del piano gratuito
 
 Supabase sospende i progetti gratuiti dopo una settimana senza attività e non ne fa copie di sicurezza. Prima di aprire la raccolta al pubblico scegli il piano a pagamento oppure prepara un’esportazione periodica del database. R2 include 10 GB al mese. [Prezzi Supabase](https://supabase.com/pricing) · [Prezzi R2](https://developers.cloudflare.com/r2/pricing/)
+
+## Attivare la raccolta sul sito pubblico
+
+La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Prima di configurarle per la pubblicazione, prepara l’informativa della raccolta con i tempi di conservazione e il contatto per il diritto di cancellazione. Configura inoltre il servizio di invio delle email e copia il modello del codice nei due modelli Supabase **Confirm sign up** e **Magic link**. [Modello del codice](../supabase/templates/codice.html) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+
+Per abilitare i pulsanti social, imposta `VITE_SUPABASE_PROVIDERS=google,facebook` dopo aver configurato entrambi i provider in Supabase Auth. Registra `account.html` del sito pubblico tra gli URL di reindirizzamento ammessi. Collauda ciascun accesso e l’invio di una foto fittizia al bucket R2 prima di aprire la raccolta. [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-login/auth-facebook)

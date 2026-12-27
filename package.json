@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -12,12 +14,14 @@
     "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:flight": "node scripts/flight-check.mjs",
-    "check:site": "node scripts/site-check.mjs"
+    "check:site": "node scripts/site-check.mjs",
+    "check:collection": "node scripts/collection-check.mjs"
   },
   "dependencies": {
     "three": "0.180.0",
     "@fontsource-variable/manrope": "5.2.6",
     "@fontsource/ibm-plex-mono": "5.2.6",
+    "@supabase/supabase-js": "2.121.0",
     "exifreader": "4.59.0",
     "fflate": "0.8.4"
   },
