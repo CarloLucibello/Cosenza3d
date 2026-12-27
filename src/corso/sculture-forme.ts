@@ -32,20 +32,20 @@ export class Parts {
   ball(r:number,color:string,at:V3,scale?:V3,rotate?:V3) { return this.add(new THREE.SphereGeometry(r,8,6),color,at,rotate,scale) }
   /** Flat shape extruded along Z (the shape lies in X, Y). */
   slab(shape:THREE.Shape,depth:number,color:string,at:V3,rotate?:V3) { return this.add(new THREE.ExtrudeGeometry(shape,{ depth, bevelEnabled:false, curveSegments:6 }).translate(0,0,-depth/2),color,at,rotate) }
-  loft(sections:{ y:number, a:number, b:number, turn:number }[],color:string,at:V3) {
+  loft(sections:{ x:number, y:number, z:number, a:number, b:number, turn:number }[],color:string) {
     const ring=(s:typeof sections[0]):V3[]=>[[-s.a,s.y,-s.b],[s.a,s.y,-s.b],[s.a,s.y,s.b],[-s.a,s.y,s.b]].map(([x,y,z])=>{
-      const c=Math.cos(s.turn), n=Math.sin(s.turn); return [x*c+z*n,y,-x*n+z*c] as V3
+      const c=Math.cos(s.turn), n=Math.sin(s.turn); return [s.x+x*c+z*n,y,s.z-x*n+z*c] as V3
     })
     const pos:number[]=[]
     const tri=(a:V3,b:V3,c:V3)=>pos.push(...a,...b,...c)
     for (let i=0;i+1<sections.length;i++) {
       const lo=ring(sections[i]), hi=ring(sections[i+1])
-      for (let k=0;k<4;k++) { const l=(k+1)%4; tri(lo[k],lo[l],hi[l]); tri(lo[k],hi[l],hi[k]) }
+      for (let k=0;k<4;k++) { const l=(k+1)%4; tri(lo[k],hi[l],lo[l]); tri(lo[k],hi[k],hi[l]) }
     }
-    const top=sections[sections.length-1], r=ring(top)
-    for (let k=0;k<4;k++) tri(r[k],r[(k+1)%4],[0,top.y+.5,0])
+    const r=ring(sections[sections.length-1])
+    tri(r[0],r[2],r[1]); tri(r[0],r[3],r[2])
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.computeVertexNormals()
-    return this.add(g,color,at)
+    return this.add(g,color)
   }
   mesh(name:string) {
     const mesh=new THREE.Mesh(mergeGeometries(this.list),new THREE.MeshLambertMaterial({ vertexColors:true }))
@@ -89,8 +89,19 @@ const forms:Record<string,Form>={
     p.add(new THREE.CylinderGeometry(.6,.65,.08,12),dark(c,.95),[0,y+.04,0],[0,0,0],[1,1,.8]).ball(.3,c,[.05,y+.3,0],[1.5,.8,1]).ball(.14,c,[-.42,y+.55,.05],[1,1.1,1]).box(.5,.14,.18,c,[.45,y+.18,.18],[0,.3,0]).ball(.3,c,[.55,y+.3,-.1],[.9,.9,.9]).box(.45,.12,.14,c,[-.2,y+.45,.1],[0,0,.4])
   },
   spirale:(p,w,y)=>{
-    const sections=[0,.08,.2,.35,.5,.65,.78,.88,.95].map(t=>({ y:y+t*w.height, a:.985*(1-t)**.85*(1-.1*t)+.04, b:.62*(1-t)**.8+.03, turn:t*.55 }))
-    p.loft(sections,w.color,[0,0,0])
+    // Two twisting shafts and the thin fin above the high shoulder (Le Pera, pp. 67–68).
+    const section=(t:number,x:number,z:number,a:number,b:number,turn:number)=>({y:y+t*w.height,x,z,a,b,turn})
+    p.loft([
+      section(0,.27,-.03,.64,.53,-.14),
+      section(.27,.18,.01,.58,.47,-.32),
+      section(.54,.06,.06,.48,.4,-.54)
+    ],w.color)
+    p.loft([
+      section(0,-.62,.02,.34,.57,.04),
+      section(.52,-.65,.04,.28,.44,.17),
+      section(.9,-.85,.02,.13,.24,.31)
+    ],w.color)
+    p.loft([section(.9,-.84,.02,.065,.18,.31),section(1,-.9,.05,.02,.045,.45)],w.color)
   },
   gonzales:(p,w,y)=>{
     const c=w.color

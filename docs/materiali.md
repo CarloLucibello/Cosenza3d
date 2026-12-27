@@ -47,3 +47,17 @@ file=island_tree_03_leaves_diff_1k.png
 curl -fsSL "$base/Models/png/1k/island_tree_03/$file" -o "$dir/$file"
 node scripts/textures.mjs "$dir"
 ```
+
+## Le due pavimentazioni dei corsi
+
+Verifica del 26 dicembre 2026. Entrambe le trame sono procedurali. Le foto servono a leggere il disegno e il rapporto fra le dimensioni delle pietre.
+
+- **Corso Telesio.** Negli scorci di Lupo silano 1914 datati [12 ottobre 2015](https://commons.wikimedia.org/wiki/File:Corso_Telesio_-_Cosenza.jpg) e [5 aprile 2020](https://commons.wikimedia.org/wiki/File:Corso_Telesio_Cosenza.jpg) su Wikimedia Commons (CC BY-SA 4.0) si vedono una fascia di ciottoli, due file di cordoli e lastre rettangolari sfalsate ai lati. In `src/walk/paving.ts` la fascia centrale segue le curve del tracciato. La stessa trama fornisce le sole lastre al percorso lungo il fiume e alla piazza del Rendano. La larghezza dell’acciottolato (circa 1,5 m), la posizione delle griglie e la continuità del disegno lungo il Corso sono stime. Le date sono quelle indicate su Commons, lo scatto con le luminarie potrebbe essere precedente.
+- **Corso Mazzini.** Nelle foto di Benjamin Smith dell’8 marzo 2026 (CC BY-SA 4.0) si distinguono [gli archi di porfido davanti al Dalí](https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Mazzini_-_3.jpg) e [i riquadri e la fascia tattile vicino al Modigliani](https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Mazzini_-_4.jpg). Nel [modello del MAB](places/mab.md) i cubetti da circa 10 cm hanno fughe chiare, le lastre più grandi hanno fughe scure e i tratti tattili sono scanalati. Il dettaglio si attenua in lontananza. Il passo degli archi, le tinte e la forma dei riquadri sono stime.
+
+Dopo la build si possono controllare le curve, le soglie e la fascia tattile con `node scripts/views.mjs .cache/viste "telesio=piedi:184" "curva=piedi:310" "duomo=piedi:471" "mazzini=-321,234.75,-646,339,-17"`.
+
+| Vista | Prima | Dopo |
+|---|---|---|
+| Corso Telesio, a 310 m dalla partenza a piedi | [Lastre](volo/telesio-prima.jpg) | [Ciottoli e lastre laterali](volo/telesio-dopo.jpg) |
+| Corso Mazzini, davanti al Modigliani | [Porfido](volo/porfido-prima.jpg) | [Archi, cornici e percorso tattile](volo/porfido-dopo.jpg) |

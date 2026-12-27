@@ -4,8 +4,8 @@ Sorgente: `src/corso/pavimento.ts`, `arredo.ts`, `sculture.ts`, `sculture-forme.
 
 ## Che cosa è modellato
 
-- **Pavimento** (1 mesh, circa 17.300 triangoli): cubetti di porfido bruno-grigio, caldo, su tutta l'area pedonale da piazza Carratelli (z -462) al piede di piazza Bilotti (z -1366), compresi piazza XI Settembre (stessa pietra del resto), piazza Kennedy (lastre grigie) e il tratto di Via Arabia con i Paracarri, meno le sagome (tagliate 25 cm sotto i muri) e Viale Trieste. Corsia centrale di lastre grigie fra Via Isonzo e piazza XI. Fasce di pietra chiara (`#d8cfbf`). Fasce chiare lette sull'ortofoto 2025-10: catena di celle con tessera quadrata e bordo a gradini (z -640..-505), due cornici a U in piazza Carratelli, striscia dritta con tessere e trattini (z -703..-648), catena di tessere e fascia lungo il fronte ovest (z -770..-720, -894..-720), trattini tattili a Via Arabia, cerchi, reticolo e archi concentrici in piazza Kennedy.
-- **Sculture** (1 mesh, circa 10.700 triangoli, 29 ostacoli): le 32 opere del Corso con plinto, colore e sagoma da foto; Spirale '82 alta 10,2 m, Metafisico, Cardinale, Paracarri, colonne di Sosno, Guerrieri rossi, 7 di Cuori, Modigliani, Ettore e Andromaca sono ostacoli. Il Bifrontale è in `mab-bifrontale.place.ts` (costanti `X`, `Z`, `HEADING`, `BASE_LIFT`).
+- **Pavimento** (1 mesh, circa 17.542 triangoli): cubetti di porfido bruno-grigio, caldo, su tutta l'area pedonale da piazza Carratelli (z -462) al piede di piazza Bilotti (z -1366), compresi piazza XI Settembre (stessa pietra del resto), piazza Kennedy (lastre grigie) e il tratto di Via Arabia con i Paracarri, meno le sagome (tagliate 25 cm sotto i muri) e Viale Trieste. Corsia centrale di lastre grigie fra Via Isonzo e piazza XI. Fasce di pietra chiara (`#d8cfbf`). Fasce chiare lette sull'ortofoto 2025-10: catena di celle con tessera quadrata e bordo a gradini (z -640..-505), due cornici a U in piazza Carratelli, striscia dritta con tessere e trattini (z -703..-648), catena di tessere e fascia lungo il fronte ovest (z -770..-720, -894..-720), trattini tattili a Via Arabia, cerchi, reticolo e archi concentrici in piazza Kennedy.
+- **Sculture** (1 mesh, 12.212 triangoli, 30 ostacoli): le 32 opere del Corso con plinto, colore e sagoma da foto; Spirale '82 alta 10,2 m, Metafisico, Cardinale, Paracarri, colonne di Sosno, Guerrieri rossi, 7 di Cuori, Modigliani, Ettore e Andromaca sono ostacoli. Il [Bifrontale](consagra.md) è in `mab-bifrontale.place.ts`.
 - **Arredo** (5 mesh istanziate, circa 11.900 triangoli, più le piante): 196 lampade a globo su braccio (opale 0,40 m, a 3,2 m, ogni 6,8 m lungo i fronti), 53 panche, 6 aiuole tonde, 5 fioriere, 18 ombrelloni, un chiosco. Alberelli (14, latifoglie rosso-porpora), arbusti delle aiuole e cipressini delle fioriere sono piante del gioco (`addPlants`); le vasche di piazza Kennedy sono cordoli bassi con una massa fitta di arbusti grigio-verdi. Gli alberi di piazza XI Settembre sono nella [scheda del tratto centrale](corso-mazzini-centro.md). Con `mobile` si dimezzano le lampade.
 
 ## Misurato e stimato
@@ -16,11 +16,11 @@ Sorgente: `src/corso/pavimento.ts`, `arredo.ts`, `sculture.ts`, `sculture-forme.
 | Celle, cornici, striscia, tessere (z -703..-470) | lette sull'ortofoto 2025-10-10 (0,4 m/px, ritaglio con contrasto), scarto circa 0,5 m |
 | Lastre e fasce lungo il fronte ovest, tratti in ombra | lette dove si vedono, altrove assenti: il Corso a nord di Via Arabia è in ombra nell'ortofoto |
 | Piazza Kennedy: cerchi, reticolo, archi | letti sull'ortofoto; le vasche tonde sono stimate dalle foto |
-| Posizione delle opere | Dalí e Modigliani da OSM; le altre da indirizzo della guida, foto 2026 e ortofoto, precisione 3-8 m; Spirale ±15 m lungo il Corso; Bifrontale ipotesi |
+| Posizione delle opere | Dalí e Modigliani da OSM; le altre da indirizzo della guida, foto 2026 e ortofoto, precisione 3-8 m; [Spirale](spirale.md) e [Bifrontale](consagra.md) da catalogo ministeriale, foto e ortofoto |
 | Misure delle opere | dalla guida (2023); plinti, colori e forme da foto |
 | Lampade, panche, platani | posizioni da fronti EUBUCCO e nodi OSM; quote e misure da foto |
 | Alberelli, ombrelloni, aiuole tonde | schema da foto, posizioni stimate |
-| Colori del pavimento | foto 2026 (Corso 1, 3, 4): porfido bruno-grigio, riscaldato perché l'ombra non diventi azzurra; pietra chiara circa `#d8cfbf` |
+| Colori del pavimento | [Confronto fra i due corsi](../materiali.md#le-due-pavimentazioni-dei-corsi) con foto e dimensioni indicative |
 | Dalí, Modigliani, Cardinale, Ettore e Andromaca | sagome riviste su foto della guida (2023) e Commons 2017 e 2026; Dalí con fronte a sud e cavallo rivolto a ovest |
 
 ## Fonti fotografiche

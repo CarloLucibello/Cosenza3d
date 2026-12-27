@@ -156,6 +156,32 @@ test('Si salgono le scale fino alla soglia del Duomo e del Rendano',()=>{
   }
 })
 
+test('Si può passare a fianco della Spirale e del Bifrontale senza attraversarne le basi',()=>{
+  for (const [x,z,height,edge,passage] of [[-284.5,-569.9,10.65,2.6,3.8],[-604,-1366.5,4.25,.45,1.8]]) {
+    assert.ok(Math.abs(flight.obstacle(x,z)-ground(x,z)-height)<.01)
+    assert.equal(footway(x+edge,z),-Infinity)
+    assert.ok(Number.isFinite(footway(x+passage,z)))
+  }
+})
+
+test('Il ponte di Calatrava ha 20 coppie di stralli, con gli stessi attacchi su desktop e telefono',()=>{
+  const bridge=modules['ponte-calatrava.place.ts']
+  const stays=object=>object.children.find(c=>c.isLineSegments).geometry.attributes.position
+  const {object,obstacles}=bridge.build(ground,[],false)
+  const p=stays(object), obstacle=spatialIndex(obstacles,0)
+  assert.equal(p.count,80)
+  assert.deepEqual(stays(bridge.build(ground,[],true).object).array,p.array)
+  const span=(i,j)=>Math.hypot(p.getX(i)-p.getX(j),p.getZ(i)-p.getZ(j))
+  for (let i=0;i<40;i+=2) {
+    assert.ok(Math.abs(span(i,i+40)-5.9)<.001)
+    if (i>0) assert.ok(Math.abs(span(i-2,i)-5.5)<.001)
+  }
+  for (let i=0;i<p.count;i+=2) for (const t of [0,.5,1]) {
+    const [x,y,z]=[0,1,2].map(j=>(1-t)*p.getComponent(i,j)+t*p.getComponent(i+1,j))
+    assert.ok(obstacle(x,z)>=y)
+  }
+})
+
 test('I ponti Alarico e Pignatari raccordano le sponde e finiscono agli imbocchi',()=>{
   const deck=footbridges(network.bridges,ground)
   for(const id of [36913600,120661967]) {

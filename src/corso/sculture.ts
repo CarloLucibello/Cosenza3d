@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle, Point } from '../geo.ts'
 import { Parts, work, type Work } from './sculture-forme.ts'
+import { oval } from './paving.ts'
 
 /** The sculptures of the Museo all'aperto Bilotti on the Corso: position and heading (degrees clockwise from north, front of the work), size of the work and of its base. */
 export const WORKS:Work[]=[
@@ -8,7 +9,7 @@ export const WORKS:Work[]=[
   { id:'fazzini-sibilla', x:-257.6, z:-510.1, heading:200, height:0.98, width:0.68, depth:0.33, color:'#40342a', plinth:{ kind:'block', size:[1.4,0.5,1.1], color:'#cdc9be' } },
   { id:'sironi-cariatide', x:-275, z:-531.3, heading:160, height:1.83, width:0.55, depth:0.3, color:'#ece8dc', plinth:{ kind:'block', size:[0.9,0.5,0.6], color:'#e6e3da' } },
   { id:'martini-dormiente', x:-272.9, z:-543.9, heading:190, height:0.7, width:1.2, depth:1, color:'#f0ede4', plinth:{ kind:'block', size:[1.6,0.9,1.3], color:'#ebe8e0' } },
-  { id:'pomodoro-spirale', x:-293.5, z:-586.3, heading:250, height:10.2, width:1.97, depth:1.25, color:'#cfc6ae', plinth:{ kind:'round-planter', size:[5.5,0.45,5.5], color:'#a9a69d' } },
+  { id:'pomodoro-spirale', x:-284.5, z:-569.9, heading:158, height:10.2, width:1.97, depth:1.25, color:'#cfc6ae', plinth:{ kind:'round-planter', size:[5.5,0.45,5.5], color:'#a9a69d' } },
   { id:'gonzales-sfinge', x:-305.3, z:-627.9, heading:205, height:1.28, width:1.59, depth:0.97, color:'#3c3a2f', plinth:{ kind:'block', size:[1.9,0.75,1.3], color:'#ebe9e1' } },
   { id:'modigliani-cariatide', x:-319, z:-655.1, heading:165, height:2.265, width:0.75, depth:0.85, color:'#5d6e62', plinth:{ kind:'block', size:[1.1,1.05,0.95], color:'#e4e0d5' } },
   { id:'manzu-cardinale', x:-342.6, z:-715.2, heading:165, height:2.32, width:1.2, depth:0.85, color:'#6d786f', plinth:{ kind:'glass-box', size:[2,0.95,1.7], color:'#c9ddd4' } },
@@ -46,7 +47,9 @@ export function sculture(ground:Ground,mobile=false) {
     const a=w.heading*Math.PI/180, c=Math.cos(a), s=Math.sin(a)
     const box=([width,depth]:[number,number]):Point[]=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[w.x+u*width/2*c-v*depth/2*s,w.z+u*width/2*s+v*depth/2*c])
     obstacles.push({ ring:box(wide?[Math.min(size[0]+.2,plinth[0]),Math.min(size[1]+.2,plinth[1])]:plinth.map((p,i)=>Math.max(p,size[i])) as [number,number]), top })
-    if (wide && base-ground(w.x,w.z)>.5) obstacles.push({ ring:box(plinth), top:base })
+    if (w.plinth.kind==='round-planter') {
+      obstacles.push({ ring:oval([w.x,w.z],plinth[0]/2,plinth[1]/2,0,20), top:base })
+    } else if (wide && base-ground(w.x,w.z)>.5) obstacles.push({ ring:box(plinth), top:base })
   }
   const group=new THREE.Group()
   const mesh=parts.mesh('Sculture del MAB')
