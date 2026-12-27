@@ -13,6 +13,7 @@ import { clamp, landscape, type Network, rad, westGround } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
+import { loadTexture, nextTask, upload } from './loading.ts'
 import { chart, corsoVisits, westVisits } from './map.ts'
 import { loadSurfaces } from './materials.ts'
 import { addPlaces } from './places.ts'
@@ -35,6 +36,15 @@ async function loadJSON<T>(file:string): Promise<T> {
 }
 async function dem(file:string) {
   return new Int16Array(await (await data(file)).arrayBuffer())
+}
+
+function picture(name:string) {
+  return loadTexture(import.meta.env.BASE_URL+'data/'+name+'.webp')
+}
+// The fraction of the startup done, for a progress bar, then a chance for the page to paint it.
+function progress(done:number) {
+  el('loading').style.setProperty('--progress',String(done))
+  return nextTask()
 }
 
 async function start() {
@@ -71,38 +81,55 @@ async function start() {
   }
   window.addEventListener('resize',resize)
   resize()
+  const canvas=renderer.domElement
+  canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
+  canvas.addEventListener('webglcontextrestored',()=>location.reload())
 
-  const textures=new THREE.TextureLoader()
-  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,soil]=await Promise.all([
+  // Half the side, written by scripts/ortofoto-telefono.py.
+  const photos=mobile?'telefono/':''
+  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,surfaces]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/city.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/corso.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/collegamento.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/ovest.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/valley.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/sky.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/branches.webp'),
-    loadSurfaces(textures,mobile),
+    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'ovest'),
+    picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(mobile),
   ])
+  // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
+  for (const map of [cityMap,corsoMap,linkMap,westMap,valleyMap]) {
+    map.colorSpace=THREE.SRGBColorSpace
+    map.anisotropy=4
+  }
+  panorama.colorSpace=THREE.SRGBColorSpace
+  panorama.wrapS=THREE.RepeatWrapping
+  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
+  await progress(.15)
+  await upload(renderer,[cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,...surfaces.all])
+  await progress(.3)
   const historic=landscape(near,far,network.rivers,connection)
+  await progress(.34)
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
   const treeData=[...network.trees,...link.network.trees,...district.network.trees]
   const {ground,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
+  await progress(.4)
   const walls=riverbanks(scene,historic.water,ground)
   const bridges=crossings(scene,network.bridges,ground)
   const landmarks=addLandmarks(scene,ground)
+  await progress(.45)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile)
+  await progress(.55)
   const shopEdges=addShops(scene,ground,extra.buildings)
   addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
+  await progress(.62)
   const outer=buildWest(scene,district,ground,mobile)
+  await progress(.68)
   const between=buildLink(scene,link,ground,mobile)
+  await progress(.73)
   terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
-    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,soil,true,bank,mobile)
+    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,surfaces.soil,true,bank,mobile)
+  await progress(.8)
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
@@ -111,12 +138,16 @@ async function start() {
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges]
   const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
   const flight=new Flight(floor,[...structures,...barriers],city)
+  await progress(.83)
   const trees=vegetation(scene,treeData,ground,mobile,branches,flight.obstacle)
+  await progress(.87)
   const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile),
     ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile),
     ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile),...addRiverside(scene,ground)]
+  await progress(.9)
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees})
+  await progress(.93)
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings],link.context)
   function go(start:number|Pose,route:Route='centro') {
@@ -151,9 +182,9 @@ async function start() {
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt}})
   clearInput=instruments.input.clear
   const levels=detailLevels(scene)
-  const canvas=renderer.domElement
-  canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
-  canvas.addEventListener('webglcontextrestored',()=>location.reload())
+  await progress(.95)
+  await draw.compile(scene)
+  await progress(1)
   document.addEventListener('visibilitychange',()=>{
     instruments.input.clear()
     last=0
@@ -181,7 +212,7 @@ async function start() {
     draw(scene,levels)
     if (first) {
       first=false
-      el('loading').hidden=true
+      el('loading').hidden=!renderer.getContext().isContextLost()
       el('hud').hidden=query.get('hud')==='0'
       document.body.dataset.ready='true'
       performance.mark('flight-ready')

@@ -207,7 +207,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   // Sees nothing: it only redraws the shadow map, around the same point of view.
   const blind=new THREE.PerspectiveCamera(1,1,.01,.02)
   renderer.info.autoReset=false
-  return (scene:THREE.Scene,levels:Levels)=>{
+  const draw=(scene:THREE.Scene,levels:Levels)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
     pixel.set(1/pixel.x,1/pixel.y)
@@ -226,4 +226,12 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     renderer.setRenderTarget(null)
     renderer.render(quad,screen)
   }
+  // Shaders depend on the render target, so they must be compiled with the one they are drawn into.
+  async function compile(scene:THREE.Scene) {
+    renderer.setRenderTarget(target)
+    const ready=renderer.compileAsync(scene,camera)
+    renderer.setRenderTarget(null)
+    await Promise.all([ready,renderer.compileAsync(quad,screen)])
+  }
+  return Object.assign(draw,{compile})
 }
