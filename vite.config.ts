@@ -55,7 +55,7 @@ export default defineConfig(({ mode }) => {
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
     build: {
       target: 'es2022',
-      chunkSizeWarningLimit: 700,
+      chunkSizeWarningLimit: 750,
       rollupOptions: {
         input: ['index.html', 'gioca.html', 'contribuisci.html', 'segnala.html', 'account.html'],
         output: { manualChunks: { three: ['three'] } },
