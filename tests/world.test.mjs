@@ -324,7 +324,7 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
 
 test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed errori di al più un metro',async()=>{
   const tiles=new Scene()
-  await terrain(tiles,ground,[{map:new Texture(),area:oldTownTile}],new Texture(),undefined,(x,z)=>Math.hypot(x,z+300)<90,true)
+  await terrain(tiles,ground,[{map:new Texture(),area:oldTownTile}],new Texture(),undefined,(x,z)=>Math.hypot(x,z+300)<90)
   const levels=meshesOf(tiles).filter(tile=>tile.userData.zone)
   const distant=Math.max(...levels.map(tile=>tile.userData.beyond ?? 0))
   const blocks=Map.groupBy(levels.filter(tile=>tile.userData.beyond!==distant),tile=>tile.userData.zone)
