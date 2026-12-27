@@ -51,7 +51,7 @@ export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>bo
     }
   })
   // Without this a quick swipe starts a native fling, and the browser swallows the next tap.
-  for (const target of [canvas,...sticks]) target.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
+  for (const target of [canvas,...sticks]) target.addEventListener('touchstart',e=>{ if (e.cancelable) e.preventDefault() },{passive:false})
   canvas.onpointerdown=e=>{
     if (drag || blocked() || e.button!==0) return
     canvas.setPointerCapture(e.pointerId)

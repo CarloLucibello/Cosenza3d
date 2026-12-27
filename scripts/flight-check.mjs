@@ -2,7 +2,7 @@ import { preview } from 'vite'
 import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
-import { launch } from './browser.mjs'
+import { launch, launchProfile } from './browser.mjs'
 
 const args=process.argv.slice(2)
 const out=process.env.FLIGHT_OUTPUT || '.cache/flight'
@@ -11,8 +11,8 @@ const host=await preview({preview:{host:'127.0.0.1',port:4183,strictPort:false,o
 const url=host.resolvedUrls.local[0]+'?check=1'
 const browser=await launch()
 const errors=[]
-async function open(touch=false,query='') {
-  const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1440,height:900},isMobile:touch,hasTouch:touch})
+async function open(query='',context) {
+  const page=context?await context.newPage():await browser.newPage({viewport:{width:1440,height:900}})
   page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
   page.on('pageerror',err=>errors.push(String(err)))
   await page.goto(url+query)
@@ -127,13 +127,13 @@ async function connectedCity(page) {
   }
   await page.keyboard.press('r')
   assert.deepEqual(await pose(page),origin)
-  const direct=await open(false,'&luogo=marulla')
+  const direct=await open('&luogo=marulla')
   await ready(direct)
   assert.ok((await pose(direct)).x<-2200)
   await direct.keyboard.press('g')
   await direct.waitForFunction(()=>window.sim.flight.elapsed>0 && window.sim.flight.route==='centro')
   await direct.close()
-  const bilotti=await open(false,'&luogo=piazza-bilotti')
+  const bilotti=await open('&luogo=piazza-bilotti')
   await ready(bilotti)
   const p=await pose(bilotti)
   assert.deepEqual([p.x,p.z],[-545,-1350])
@@ -187,7 +187,7 @@ async function walking(page) {
   assert.ok(await page.evaluate(()=>window.sim.flight.pose.x===-2430.62 && !!window.sim.flight.walker))
   await page.keyboard.press('t')
   await page.keyboard.press('r')
-  const direct=await open(false,'&piedi=telesio&tour')
+  const direct=await open('&piedi=telesio&tour')
   await ready(direct)
   await direct.waitForFunction(()=>window.sim.flight.walker.guided>178)
   await direct.keyboard.down('a')
@@ -196,8 +196,8 @@ async function walking(page) {
   console.log('A piedi OK · corsa, passeggiata, pausa, ripresa manuale, cambio zona e decollo')
 }
 
-async function mobile() {
-  const page=await open(true)
+async function mobile(phone) {
+  const page=await open('',phone)
   await page.locator('#rotate[open]').waitFor()
   await page.keyboard.press('Escape')
   assert.ok(await page.locator('#rotate').isVisible())
@@ -381,7 +381,8 @@ try {
       await shot(page,name)
     }
     await page.close()
-    await mobile()
+    const phone=await launchProfile({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+    try {await mobile(phone)} finally {await phone.close()}
   }
   assert.deepEqual(errors,[])
 } finally {
