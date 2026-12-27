@@ -169,7 +169,7 @@ async function start() {
   await step(58)
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers,...hillside.network.rivers]
   const treeData=[...network.trees,...link.network.trees,...district.network.trees,...uptown.network.trees,...hillside.network.trees]
-  const {ground:survey,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
+  const {ground:survey,water,floor:waterFloor,bank,wet}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const ground=rampGround(survey)
   const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
@@ -196,7 +196,7 @@ async function start() {
   await step(77)
   const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
   await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
-    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile)
+    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile,wet)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({

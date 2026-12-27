@@ -28,7 +28,7 @@ export function buildWest(scene:Scene,{buildings,network}:District,ground:Ground
     addBuildings(group,houses,ground,mobile,west)
     const crossing=crossings(group,network.bridges.filter(b=>half(b.p[0][0])===k),ground,mobile)
     joinModels(group,3000)
-    standIn(scene,group,west,buildings.filter(b=>half(b.ring[0][0])===k),ground,mobile?900:2600,mobile,true)
+    standIn(scene,group,west,buildings.filter(b=>half(b.ring[0][0])===k),ground,mobile?800:2600,mobile,true)
     return crossing
   })
   const solids=extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))

@@ -73,17 +73,18 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
   const roofColor = roofPalette[Math.floor(rand() * roofPalette.length)].clone().multiplyScalar(0.63 + rand() * 0.32);
 
   const bottom=Math.min(...bases)-1.4
+  // The coarse ground may lie lower than the real one: the walls go on below it, with the same storeys and shade.
+  const buried = 8, storeys = Math.max(1, Math.round((roofY - bottom) / 3.35)) / 8, share = buried / (roofY - bottom);
   const first = batch.indices.length, wallAt: number[] = []
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
     const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
     wallAt.push(length < 0.2 ? -1 : batch.positions.length / 3);
     if (length < 0.2) continue;
-    quad(batch, [[a[0],bottom,a[1]],[b[0],bottom,b[1]], [b[0],roofY,b[1]],[a[0],roofY,a[1]]],wallColor)
-    for (let j=batch.colors.length-12;j<batch.colors.length-6;j++) batch.colors[j]*=.52
+    quad(batch, [[a[0],bottom-buried,a[1]],[b[0],bottom-buried,b[1]], [b[0],roofY,b[1]],[a[0],roofY,a[1]]],wallColor)
+    for (let j=batch.colors.length-12;j<batch.colors.length-6;j++) batch.colors[j]*=Math.max(.1,.52-.48*share)
     const u=length>2?Math.max(1,Math.round(length/3.5))/8:0
-    const v=Math.max(1,Math.round((roofY-bottom)/3.35))/8
-    batch.uv.push(0,0,u,0,u,v,0,v)
+    batch.uv.push(0,-share*storeys,u,-share*storeys,u,storeys,0,storeys)
   }
 
   const roofPoints = ring.map(([x, z]) => new THREE.Vector2(x, z));

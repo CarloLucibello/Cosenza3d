@@ -78,19 +78,20 @@ export type Sheet={ map:THREE.Texture, area:Area, over?:Overlay[] }
 
 /**
  * A coarse version of the near ground: squares of `size` cells simplified by `error` metres, drawn from `from` metres on.
+ * It sinks by `sink` metres at most, or the houses would float.
  * A cell of the river banks is drawn in full only where its true surface lies more than `bank` metres off the plain cell.
  */
-type Level={ size:number, error:number, from:number, bank:number }
+type Level={ size:number, error:number, sink:number, from:number, bank:number }
 
-/** Rests now and then, so that the page stays responsive. */
-export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, dense?:(x:number,z:number)=>boolean, mobile=false) {
+/** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
+export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean) {
   // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
   // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m
   // and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
   // shading of the full one up to 800 m, where it would show as dark outlines. The desktop keeps blocks and tiles.
   const levels:Level[]=mobile
-    ? [{size:block/2,error:1,from:200,bank:.6},{size:tile,error:4.5,from:450,bank:.6},{size:tile,error:4.5,from:800,bank:Infinity}]
-    : [{size:block,error:1,from:900,bank:-1},{size:tile,error:2,from:2600,bank:Infinity}]
+    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity}]
+    : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
   for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size
   const [west,north]=[Math.min(...sheets.map(({area:a})=>a.x-a.width/2)),Math.min(...sheets.map(({area:a})=>a.z-a.depth/2))]
@@ -253,7 +254,8 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     if (!close) {
       // The far ground lies beyond the reach of the drone, and the haze softens it more and more: the farther a node is
       // from the sheets, the more metres it may be off. A pixel is worth `pixel` metres per metre of distance, and a
-      // multiple of that where the haze is thick (as in the finishing pass of daylight.ts).
+      // multiple of that where the haze is thick (as in the finishing pass of daylight.ts). It sinks half as much as it
+      // rises: a house a little deeper in the ground goes unnoticed, one that floats on the skyline does not.
       const margin=250, [pixel,haze]=mobile?[100,4]:[1000,0], allow=new Float32Array(nodes)
       for (let row=0;row<rows;row++) for (let col=0;col<n;col++) {
         let inside=-Infinity
@@ -277,17 +279,18 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         for (const row0 of [cutZ-tile,cutZ]) {
           // Only the two sides where the squares meet need all their nodes.
           const borders=(col0<cutX?2:1)|(row0<cutZ?8:4)
-          const heights=new Float32Array(side*side), tolerance=new Float32Array(side*side), keep=new Uint8Array(tile*tile)
+          const heights=new Float32Array(side*side), up=new Float32Array(side*side), down=new Float32Array(side*side), keep=new Uint8Array(tile*tile)
           const node=(j:number)=>(row0+Math.floor(j/side))*n+col0+j%side
           for (let j=0;j<heights.length;j++) {
             const c=col0+j%side, r=row0+Math.floor(j/side)
             if (c>=0 && r>=0 && c<n && r<rows) {
               heights[j]=points[3*node(j)+1]
-              tolerance[j]=allow[node(j)]
+              up[j]=allow[node(j)]
+              down[j]=up[j]/2
             }
           }
           for (let j=0;j<keep.length;j++) keep[j]=Number(!drawn(col0+j%tile,row0+Math.floor(j/tile)))
-          coarsen[tile](heights,keep,tolerance,tolerance,(a,b,c)=>indices.push(node(a),node(b),node(c)),borders)
+          coarsen[tile](heights,keep,up,down,(a,b,c)=>indices.push(node(a),node(b),node(c)),borders)
           for (let j=0;j<keep.length;j++) if (keep[j] && drawn(col0+j%tile,row0+Math.floor(j/tile))) plain(at(col0+j%tile,row0+Math.floor(j/tile)),indices)
         }
         if (indices.length) add(0,indices,scene)
@@ -324,11 +327,11 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     const calm=Float32Array.from(away,k=>Math.min(1,Math.max(0,(k*10-10)/80)))
     // The network of a square, kept for the levels that share it.
     const networks=new Map<string,{triangles:number[], keep:Uint8Array, mine:Uint8Array}>()
-    const simplified=(key:number,col:number,row:number,{size,error,bank}:Level)=>{
+    const simplified=(key:number,col:number,row:number,{size,error,sink,bank}:Level)=>{
       const side=size+1, sheet=key%8, name=[size,error,col,row,sheet].join()
       const at=(j:number)=>(row+Math.floor(j/size))*n+col+j%size
       if (!networks.has(name)) {
-        const heights=new Float32Array(side*side), tolerance=new Float32Array(side*side), nodeAt=new Int32Array(side*side)
+        const heights=new Float32Array(side*side), up=new Float32Array(side*side), down=new Float32Array(side*side), nodeAt=new Int32Array(side*side)
         const keep=new Uint8Array(size*size), mine=new Uint8Array(size*size), triangles:number[]=[]
         for (let r=0;r<side;r++) {
           const z=row+r, base=z*n+col, calmRow=(z>>2)*wide
@@ -336,7 +339,10 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
             const i=base+c, j=r*side+c, near=i<nodes && col+c<n
             nodeAt[j]=i
             heights[j]=i<nodes?points[3*i+1]:0
-            tolerance[j]=error>.3?.3+(error-.3)*(near?calm[calmRow+((col+c)>>2)]:1):error
+            const bound=error>.3?.3+(error-.3)*(near?calm[calmRow+((col+c)>>2)]:1):error
+            // The other stretches of river have no bank cells, but the ground must not rise over their water: the bed is 1.2 m deep.
+            up[j]=near && wet?.(xs[col+c],zs[z])?Math.min(bound,.7):bound
+            down[j]=Math.min(bound,sink)
           }
         }
         // The cells of other sheets are left empty, and those of the river banks all stay.
@@ -348,7 +354,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
             keep[j]=Number(!mine[j] || banks[i])
           }
         }
-        coarsen[size](heights,keep,tolerance,tolerance,(a,b,c)=>{ triangles.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
+        coarsen[size](heights,keep,up,down,(a,b,c)=>{ triangles.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
         networks.set(name,{triangles,keep,mine})
       }
       const {triangles,keep,mine}=networks.get(name)!, indices=triangles.slice()
