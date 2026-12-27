@@ -3,7 +3,8 @@ import type { Levels } from './detail.ts'
 import { rad } from './geo.ts'
 import { contains, corso, oldTown, west } from './areas.ts'
 
-const altitude=47.86*rad, bearing=246*rad
+// Solar position at the GPS time of Smith's confluence photograph.
+const altitude=45.56*rad, bearing=188.83*rad
 const direction=new THREE.Vector3(Math.sin(bearing)*Math.cos(altitude),Math.sin(altitude),-Math.cos(bearing)*Math.cos(altitude))
 
 export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture) {
@@ -23,7 +24,8 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     const cx=district?.x??Math.round(x/500)*500, cz=district?.z??Math.round(z/500)*500
     if (cx===litX && cz===litZ) return
     litX=cx; litZ=cz
-    const radius=Math.max(685,(district?.width??0)/2+150), height=Math.max(650,radius-35), distance=Math.max(1100,radius*1.35)
+    const radius=Math.max(mobile?635:685,(district?.width??0)/2+150)
+    const height=radius-35, distance=Math.max(1100,radius*1.35)
     sun.target.position.set(cx,district===corso?233:276,cz)
     sun.position.copy(sun.target.position).addScaledVector(direction,distance)
     sun.target.updateMatrixWorld()

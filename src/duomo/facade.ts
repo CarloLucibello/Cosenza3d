@@ -184,6 +184,9 @@ export function addFacade(b: Builder) {
 
   mainRose(b, 12.2)
 
+  b.poly('photostone', [0, 0, 1], [g(3.4, 14.5, .02), g(5, 14.5, .02), g(5, 16.05, .02), g(3.4, 16.05, .02)], 0xffffff,
+    [[0, 0], [1, 0], [1, 1], [0, 1]])
+
   portal(b, 0, [
     { hw: 2.9, spring: 3.9, apex: 6.9, depth: .36, tint: 1.22 }, { hw: 2.55, spring: 3.7, apex: 6.55, depth: .22, tint: .9 },
     { hw: 2.25, spring: 3.5, apex: 6.25, depth: .36, tint: 1.25 }, { hw: 1.95, spring: 3.3, apex: 5.95, depth: .14, tint: .85 },

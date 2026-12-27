@@ -107,7 +107,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
   const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
   if (area===west) {
     for (const [x,z,azimuth,n,spacing,lift] of [
-      [-1360,-2267,106,22,2.77,.17],
+      [-1360,-2267,106,10,2.77,.08],
+      [-1328.1,-2257.8,106,10,2.77,.08],
       [-1369,-2272,88,3,2.75,0],
       [-2244,-2191,69,14,2.9,0],
       [-2475,-2060,69,12,2.9,0],

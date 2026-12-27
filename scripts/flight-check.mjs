@@ -21,6 +21,8 @@ async function open(query='',context) {
 }
 const ready=page=>page.waitForFunction(()=>document.body.dataset.ready==='true')
 const pose=page=>page.evaluate(()=>window.sim.flight.pose)
+const westRequests=page=>page.evaluate(()=>performance.getEntriesByType('resource')
+  .filter(resource=>new URL(resource.name).pathname.endsWith('/ovest.webp')).length)
 const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
@@ -409,8 +411,13 @@ async function desktop() {
     await sleep(1000)
     await benchmark(page,args.includes('--soak')?600:90,args.includes('--corso')?'corso':'centro')
   } else {
+    assert.equal(await westRequests(page),0,'Il centro storico parte senza richiedere l’ortofoto ovest')
     await controls(page)
     await connectedCity(page)
+    assert.ok(await page.evaluate(()=>window.sim.waitForWest()),'L’ortofoto diventa disponibile visitando la zona ovest')
+    await page.waitForFunction(()=>window.sim.westOpacity()===1)
+    assert.equal(await westRequests(page),1,'Le visite successive riusano l’ortofoto ovest')
+    assert.equal(await page.evaluate(()=>window.sim.renderer.getContext().getError()),0,'L’ortofoto ovest viene caricata sulla GPU')
     await walking(page)
     await reportView(page)
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {

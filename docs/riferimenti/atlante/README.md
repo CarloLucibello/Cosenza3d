@@ -14,7 +14,7 @@ Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di 
 | 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [1](#e4) | [19](#f4) | [0](#g4) | [4](#h4) |
 | 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [1](#f5) | [11](#g5) | [0](#h5) |
 | 6 | [0](#a6) | [0](#b6) | [0](#c6) | [2](#d6) | [0](#e6) | [4](#f6) | [16](#g6) | [8](#h6) |
-| 7 | [0](#a7) | [0](#b7) | [0](#c7) | [0](#d7) | [0](#e7) | [2](#f7) | [21](#g7) | [19](#h7) |
+| 7 | [0](#a7) | [0](#b7) | [0](#c7) | [0](#d7) | [0](#e7) | [2](#f7) | [21](#g7) | [20](#h7) |
 
 I riquadri Esri World Imagery si sovrappongono di pochi metri. Data, fornitore e precisione si riferiscono al centro del riquadro alla verifica del 2026-12-27. Il gioco guarda lo stesso centro dalla quota massima. I bordi visibili dipendono da rilievo e schermo.
 
@@ -576,4 +576,4 @@ Perimetro del Castello, sistemazioni esterne e strada ai piedi del colle. Risolu
 
 Piazza del teatro, tetti delle chiese, vicoli e raccordo con il fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Cattedrale di Santa Maria Assunta](../indice.md#duomo_facciata) · [Abside e tiburio](../indice.md#duomo_abside) · [Piazza Duomo e Palazzo Campagna](../indice.md#duomo_campagna) · [Sponda del Crati presso Spirito Santo](../indice.md#quartieri-esterni_crati) · [Piazza Spirito Santo](../indice.md#quartieri-esterni_spirito) · [Teatro Comunale Alfonso Rendano](../indice.md#storico-rendano_teatro) · [Piazza XV Marzo](../indice.md#storico-rendano_piazza) · [Monumenti a Telesio e ai fratelli Bandiera](../indice.md#storico-rendano_monumenti) · [Via e piazza Padolisi](../indice.md#telesio_padolisi) · [Colonnato dell’antico Liceo Telesio](../indice.md#telesio_liceo)
+[Cattedrale di Santa Maria Assunta](../indice.md#duomo_facciata) · [Abside e tiburio](../indice.md#duomo_abside) · [Piazza Duomo e Palazzo Campagna](../indice.md#duomo_campagna) · [Sponda del Crati presso Spirito Santo](../indice.md#quartieri-esterni_crati) · [Piazza Spirito Santo](../indice.md#quartieri-esterni_spirito) · [Teatro Comunale Alfonso Rendano](../indice.md#storico-rendano_teatro) · [Piazza XV Marzo](../indice.md#storico-rendano_piazza) · [Monumenti a Telesio e ai fratelli Bandiera](../indice.md#storico-rendano_monumenti) · [Bistrot Antica Salumeria Telesio, civici 31–33](../indice.md#telesio_salumeria) · [Via e piazza Padolisi](../indice.md#telesio_padolisi) · [Colonnato dell’antico Liceo Telesio](../indice.md#telesio_liceo)

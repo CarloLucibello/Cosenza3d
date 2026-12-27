@@ -198,6 +198,21 @@ Le due rampe del Duomo condividono le quote della superficie pedonale e della ge
 
 Passano i 57 test del mondo, la build, i collaudi del sito, il pilotaggio, la passeggiata e la rotazione con i comandi touch emulati. I due voli guidati mantengono margini minimi di 9,25 m nel centro e 5,92 m sul Corso. [Confronti prima e dopo](volo/luoghi-2026/README.md).
 
+### Ortofoto ovest a richiesta
+
+L’ortofoto ovest viene richiesta quando la posa si trova entro 950 m dal suo riquadro. Durante il caricamento è visibile la mappa di fondo. Una volta caricata sulla GPU, la texture dettagliata compare in 420 ms. I dati delle collisioni sono pronti all’avvio. Il collaudo desktop verifica la richiesta assente all’avvio nel centro, il riuso della risorsa alle visite successive e il caricamento sulla GPU.
+
+Volo guidato di 90 secondi nel centro, a 1440 × 900 con Chromium 156 e RTX 5090. La build di partenza è `37656d5`. Il trasferimento è misurato al primo fotogramma.
+
+| Misura | Prima | Dopo |
+|---|---:|---:|
+| Trasferimento iniziale | 11,82 MB | 10,21 MB |
+| FPS mediani | 59,9 | 59,9 |
+| p95 dei tempi per fotogramma | 16,8 ms | 16,7 ms |
+| Fotogrammi oltre 100 ms | 0 | 0 |
+
+Con touch emulato, i massimi sui due percorsi sono 298 chiamate di disegno, 1.498.534 triangoli e 615 chiamate nel fotogramma che ridisegna le ombre. Il raggio minimo della mappa delle ombre su telefono scende da 685 a 635 m in concomitanza con la nuova posizione del sole. Il caricamento dei settori di geometria e le misure su dispositivi fisici sono seguiti nelle rispettive issue. [Caricamento per settori](https://github.com/CarloLucibello/Cosenza3d/issues/28) · [Prove su telefoni reali](https://github.com/CarloLucibello/Cosenza3d/issues/20)
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.

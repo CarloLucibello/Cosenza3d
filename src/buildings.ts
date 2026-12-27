@@ -33,6 +33,11 @@ const plaster=palette('#d9ccb3','#cfc0a4','#e4dac6','#c4b8a3','#bcb3a4','#d8c598
 const freshPlaster=palette('#ead9b0','#e5c98f','#e9e4da','#dcb79a','#d9d3c8','#e3c7a8','#cf9f86','#efe3c4')
 const tiles=palette('#cbb7a3','#bfa995','#d3c3b0','#c0a08a','#b7a596','#c9b09b','#d1baa5','#b29f8f','#c4a591','#cab4a0')
 const newTiles=palette('#cf9076','#c5836a','#d29c80')
+const roofSamples:Record<string,string>={
+  '37ab3237bb5d477b-0:1':'#c09275','37ab3237bb5d477b-0:2':'#b09d86','37ab3237bb5d477b-0:3':'#a99983',
+  '37ab3237bb5d477b-0:4':'#b5a28a','37ab3237bb5d477b-0:5':'#a5957f','37ab3237bb5d477b-0:6':'#c49a7b',
+  '37ab3237bb5d477b-0:7':'#aa9881','37ab3237bb5d477b-0:8':'#b5a087','37ab3237bb5d477b-0:9':'#b39c82',
+}
 const membrane=palette('#b9b1a4','#a8a49b','#c6bfb2','#b5a08d'), terrace=palette('#bfbbb2','#a5a29b','#b3afa7','#93918c','#ae998a','#ccc8c0','#a89d90')
 const shutters=palette('#4d5b48','#5d4a3b','#6b5846'), iron=new THREE.Color('#3b3936'), wood=new THREE.Color('#5a4334')
 const trim=palette('#eee2cb','#d8c6a9','#c9b99f','#f3e8d2')
@@ -210,7 +215,10 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     const detailed=z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
     const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
     const wall=choose(b.modern || tint()<.13?freshPlaster:plaster).multiplyScalar(.93+tint()*.12)
-    const cover=choose(kind==='flat'?membrane:tint()<(b.modern?.4:.1)?newTiles:tiles).multiplyScalar(.93+tint()*.12)
+    const cover=choose(kind==='flat'?membrane:tint()<(b.modern?.4:.1)?newTiles:tiles)
+    const sample=roofSamples[b.id]
+    if (sample) cover.set(sample)
+    cover.multiplyScalar(.93+tint()*.12)
     const rough=wall.clone().lerp(raw,.72)
     const edge=choose(gutter), frame=choose(shutters)
     const storey=3.15+tint()*.35, parapet=kind==='flat'?.8:0

@@ -68,6 +68,7 @@ try {
       if (typeof start==='number') flight.reset(start)
       else flight.pose=start
     },value)
+    if (await page.evaluate(()=>window.sim.waitForWest?.())) await page.waitForFunction(()=>(window.sim.westOpacity?.()??1)===1)
     await page.waitForTimeout(150)
     await page.screenshot({path:join(out,name+'.jpg'),quality:90})
   }
