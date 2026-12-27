@@ -125,7 +125,9 @@ Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco o pr
 
 Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG, WebP, HEIC o AVIF (se il browser lo supporta) fino a 30 MB. Data, direzione e coordinate GPS si compilano da sole quando sono nei metadati della foto. Se mancano la data o le coordinate, il modulo lo segnala. Puoi scrivere le coordinate, usare la posizione attuale o toglierle dalla scheda, e indicare come essere accreditato. Alcuni telefoni tolgono il GPS dalle foto scelte o scattate dal browser. Inviando il contributo autorizzi Cosenza3d a conservare privatamente l’originale e a utilizzare la foto per la revisione e la creazione di texture.
 
-**Scarica scheda con foto** prepara sul dispositivo un file ZIP con la segnalazione, l’originale e una copia JPEG per la revisione, senza i metadati dello scatto e con lato lungo fino a 4096 pixel. L’originale conserva i dati incorporati nel file ricevuto, comprese eventuali coordinate GPS. Puoi condividere lo ZIP con chi lavora al progetto. L’accesso e l’invio online sono in preparazione.
+**Scarica scheda con foto** prepara sul dispositivo un file ZIP con la segnalazione, l’originale e una copia JPEG per la revisione, senza i metadati dello scatto e con lato lungo fino a 4096 pixel. L’originale conserva i dati incorporati nel file ricevuto, comprese eventuali coordinate GPS. Puoi condividere lo ZIP con chi lavora al progetto.
+
+Nel collaudo locale puoi già inviare una segnalazione come ospite. Per le foto scegli **Accedi**, entra con un codice email e indica un nome o pseudonimo per i crediti. Torna alla scheda per inviarla e conserva il codice di conferma. In **I miei contributi** trovi le schede inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. L’attivazione sul sito pubblico è prevista a parte. [Collaudo locale](docs/raccolta.md#provare-in-locale) · [Accesso da telefono](docs/volo/raccolta-accesso-mobile.jpg) · [Storico](docs/volo/raccolta-storico-mobile.jpg)
 
 [Scheda fotografica](docs/volo/scheda-fotografica.jpg) · [Scheda da telefono](docs/volo/scheda-fotografica-mobile.jpg)
 

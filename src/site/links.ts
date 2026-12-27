@@ -3,6 +3,20 @@ import { city, contains } from '../areas.ts'
 
 export type View = [number, number, number, number, number]
 export type ReportKind = 'ricostruzione' | 'tecnico' | 'suggerimento' | 'foto'
+export const reportLabels: Record<ReportKind, string> = {
+  ricostruzione: 'Correzione della ricostruzione', tecnico: 'Problema tecnico',
+  suggerimento: 'Suggerimento', foto: 'Riferimento fotografico',
+}
+
+export function webLink(value: string, limit: number) {
+  try {
+    const url = new URL(value)
+    if (['https:', 'http:'].includes(url.protocol) && url.href.length <= limit) return url.href
+  } catch {
+    // The form prompts for a web address.
+  }
+  return null
+}
 
 export function poseView(pose: Pose): View {
   return [pose.x, pose.y, pose.z, pose.heading, pose.pitch]

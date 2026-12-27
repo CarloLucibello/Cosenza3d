@@ -11,6 +11,15 @@ export type PhotoContribution = {
   location: PhotoLocation | null
   credit: string
 }
+export type PhotoDraft = {
+  photo: PreparedPhoto
+  date: string
+  direction: string
+  north: string
+  gps: string
+  gpsOrigin: GpsOrigin
+  credit: string
+}
 
 const gpsSources = { foto: 'dalla foto', attuale: 'posizione attuale', manuale: 'inserito a mano' }
 export const originalName = (photo: PreparedPhoto) => 'foto-originale.' + photo.extension
@@ -206,7 +215,26 @@ export function photoAttachment(onChange: () => void) {
   return {
     section,
     get attached() { return photo !== null },
+    get original() { return photo?.original ?? null },
     get busy() { return preparing || locating },
+    draft(): PhotoDraft | null {
+      return photo && {
+        photo, date: date.value, direction: direction.value, north: north.value,
+        gps: gps.value, gpsOrigin, credit: credit.value,
+      }
+    },
+    restore(draft: PhotoDraft) {
+      showPhoto(draft.photo)
+      date.value = draft.date
+      direction.value = draft.direction
+      north.value = draft.north
+      gps.value = draft.gps
+      gpsOrigin = draft.gpsOrigin
+      credit.value = draft.credit
+      updateNorth()
+      updateShotNote()
+      updateGps()
+    },
     contribution(): PhotoContribution | null {
       const position = readCoordinates(gps.value)
       return photo ? {
