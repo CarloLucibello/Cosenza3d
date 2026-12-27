@@ -74,6 +74,7 @@ try {
     ['medieval_wall_02_diff','masonry',768,.87],
     ['medieval_wall_02_nor_gl','masonry-normal',512,.86],
     ['worn_mossy_plasterwall_diff','patina',768,.8],
+    ['asphalt_02_diff','asphalt',768,.86],
     ['grass_path_2_diff','soil',768,.81]
   ]) {
     const source=await readFile(root+'/'+file+'_1k.jpg')

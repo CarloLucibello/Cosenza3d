@@ -2,11 +2,11 @@
 
 [Atlante per settore](atlante/README.md) · [Come leggere e aggiornare il catalogo](README.md) · [Ricerca e sequenze stradali](ricerca.md)
 
-**677 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **12 su 37** · Con una sola vista **16** · Senza nessuna delle due **9**.
+**681 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **12 su 37** · Con una sola vista **16** · Senza nessuna delle due **9**.
 
 I nomi cliccabili aprono il gioco. I numeri aprono le foto elencate sotto ogni tabella. Per ogni isolato servono una frontale e uno scorcio. Le immagini storiche, i dettagli e le viste dall’alto restano disponibili per approfondire il confronto.
 
-[Piazza Bilotti e Corso nord](#bilotti) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Cimitero di Cosenza (Colle Mussano)](#cimitero) · [Città 2000](#citta-2000) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Scuole e chiese della zona ovest](#edifici-ovest) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Palasport di Casali](#palasport-casali) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Stazione di Cosenza Casali](#stazione-casali) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Viale degli Alimena e via Isonzo](#traverse) · [Stazione di Vaglio Lise](#vaglio-lise) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi) · [Chiese della zona nord](#zona-nord-chiese) · [Sport e parco della zona nord](#zona-nord-sport)
+[Piazza Bilotti e Corso nord](#bilotti) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Cimitero di Cosenza (Colle Mussano)](#cimitero) · [Città 2000](#citta-2000) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Scuole e chiese della zona ovest](#edifici-ovest) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Palasport di Casali](#palasport-casali) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Stazione di Cosenza Casali](#stazione-casali) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Strade e spartitraffico](#strade) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Viale degli Alimena e via Isonzo](#traverse) · [Stazione di Vaglio Lise](#vaglio-lise) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi) · [Chiese della zona nord](#zona-nord-chiese) · [Sport e parco della zona nord](#zona-nord-sport)
 
 <a id="bilotti"></a>
 
@@ -947,8 +947,8 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | <a id="quartieri-esterni_piscina"></a>[Piscina di Campagnano](https://carlolucibello.github.io/cosenza3d-play/?view=-1215,265,-3425,320,-34&hud=0) · luogo · [J3](atlante/README.md#j3) | [26][qc-259847] | — | — | — | Confermare il bordo della vasca rispetto ai trampolini e alle case sullo sfondo. |
 | <a id="quartieri-esterni_crati"></a>Sponda del Crati presso Spirito Santo · luogo · [H7](atlante/README.md#h7) | — | — | — | — | Riprendere il muro della sponda dopo i lavori e gli edifici dirimpetto. |
 | <a id="quartieri-esterni_spirito"></a>Piazza Spirito Santo · luogo · [H7](atlante/README.md#h7) | — | — | — | [28][qc-288067] | Verificare la continuità del fronte e i fianchi con aperture ad arco. |
-| <a id="quartieri-esterni_regione"></a>[Viale della Repubblica, altri tratti](https://carlolucibello.github.io/cosenza3d-play/?view=-899,312,-1585,327,-36&hud=0) · luogo · [E3](atlante/README.md#e3) indicativo | — | [29][qc-307248] | — | [30][qc-298746] | Distinguere i civici e i due sensi di percorrenza del viale. |
-| <a id="quartieri-esterni_panebianco"></a>[Via Panebianco, fronti commerciali](https://carlolucibello.github.io/cosenza3d-play/?view=-996,290,-2340,307,-38&hud=0) · luogo · [E1](atlante/README.md#e1) indicativo | — | [32][qc-281663] | — | [33][qc-264625] | Riconoscere i negozi, i filari e le fermate prima di assegnare la via a un settore. |
+| <a id="quartieri-esterni_regione"></a>[Viale della Repubblica, altri tratti](https://carlolucibello.github.io/cosenza3d-play/?view=-899,312,-1585,327,-36&hud=0) · luogo · [E3](atlante/README.md#e3) indicativo | — | [29][qc-307248] | — | [30][repubblica-sosta], [31][qc-298746] | Distinguere i civici e i due sensi di percorrenza del viale. |
+| <a id="quartieri-esterni_panebianco"></a>[Via Panebianco, fronti commerciali](https://carlolucibello.github.io/cosenza3d-play/?view=-996,290,-2340,307,-38&hud=0) · luogo · [E1](atlante/README.md#e1) indicativo | — | [33][qc-281663] | — | [34][qc-264625] | Riconoscere i negozi, i filari e le fermate prima di assegnare la via a un settore. |
 
 | Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
 |---|---|---|---|---|
@@ -981,10 +981,11 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | 27 · [qc-298217] **storica** | 2026-07-16 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/alluvione-crati-a-cosenza-via-dante-alighieri/>) | Dal margine di via Dante Alighieri sopra la sponda danneggiata. | Spessore della muratura e rapporto con il fronte di case dall’altro lato. Stato successivo alla piena. |
 | 28 · [qc-288067] | 2026-03-28 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/crollo-cosenza-vecchia-piazza-spirito-santo/>) | Dall’alto verso la struttura parzialmente crollata. | Spigoli in pietra, solaio e varchi al piano inferiore. Foto di dettaglio sul dissesto. |
 | 29 · [qc-307248] | 2026-10-27 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-strade-dissestate-buche-riqualificazion/>) | Dal bordo della carreggiata lungo le attività. | Altezza delle serrande, lampioni e continuità del marciapiede. |
-| 30 · [qc-298746] | 2026-07-22 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-odissea-per-un-passo-carrabile-lettera/>) | In asse con l’accesso carrabile. | Rivestimento lapideo dei piedritti e passo dei varchi sotto il palazzo. |
-| 31 · [qc-211847] **storica** | 2023-09-26 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-agenda-urbana-e-il-progetto-iamu-domani-la-consegna-dei-murales/>) | Dal basso verso la facciata durante la pittura. | Parete a riquadri e dettaglio in corso di esecuzione. |
-| 32 · [qc-281663] | 2026-01-22 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-potatura-via-panebianco-traffico/>) | Lungo il marciapiede nei due versi. | I due riquadri mostrano distacchi dei tronchi dal cordolo, attività e balconi dei piani superiori. |
-| 33 · [qc-264625] | 2025-07-17 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-attenti-alla-buca-su-via-panebianco-il-cassonetto-diventa-segnaletica/>) | Dal marciapiede verso la strada. | Raccordo della pavimentazione con il cordolo davanti al passaggio. |
+| 30 · [repubblica-sosta] | 2024-06-15 (pubblicazione) | Autore ignoto · [Cosenza Channel](<https://www.cosenzachannel.it/cronaca/cosenza-non-rispettano-la-segnaletica-e-si-scontrano-incidente-su-via-della-repubblica-s72mobqn>) | Dalla carreggiata verso le auto in sosta a lato dell’incrocio. | Nel riquadro a sinistra si distinguono sosta trasversale, asfalto e segnale di attraversamento. La zona è indicata dalla cronaca, la posizione precisa resta da verificare. |
+| 31 · [qc-298746] | 2026-07-22 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-odissea-per-un-passo-carrabile-lettera/>) | In asse con l’accesso carrabile. | Rivestimento lapideo dei piedritti e passo dei varchi sotto il palazzo. |
+| 32 · [qc-211847] **storica** | 2023-09-26 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-agenda-urbana-e-il-progetto-iamu-domani-la-consegna-dei-murales/>) | Dal basso verso la facciata durante la pittura. | Parete a riquadri e dettaglio in corso di esecuzione. |
+| 33 · [qc-281663] | 2026-01-22 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-potatura-via-panebianco-traffico/>) | Lungo il marciapiede nei due versi. | I due riquadri mostrano distacchi dei tronchi dal cordolo, attività e balconi dei piani superiori. |
+| 34 · [qc-264625] | 2025-07-17 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-attenti-alla-buca-su-via-panebianco-il-cassonetto-diventa-segnaletica/>) | Dal marciapiede verso la strada. | Raccordo della pavimentazione con il cordolo davanti al passaggio. |
 
 [qc-303708]: <https://quicosenza.it/news/wp-content/uploads/2026/09/Centro-R.A.T.-Citta-dei-ragazzi.jpg>
 [qc-304081]: <https://quicosenza.it/news/wp-content/uploads/2026/09/Citta-dei-ragazzi-Cosenza-Hub-giovani.jpg>
@@ -1015,6 +1016,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [qc-298217]: <https://quicosenza.it/news/wp-content/uploads/2026/07/cosenza-alluvione-via-dante-alighieri.jpg>
 [qc-288067]: <https://quicosenza.it/news/wp-content/uploads/2026/03/crollo-comitato-piazza-spirito-santo-cosenza-centro-storico-03.jpg>
 [qc-307248]: <https://quicosenza.it/news/wp-content/uploads/2026/10/viale-della-repubblica-scaled.jpg>
+[repubblica-sosta]: <https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1kdk9fft5w25d02z49m/0/tamponamento-via-della-repubblica.jpeg?f=3%3A2>
 [qc-298746]: <https://quicosenza.it/news/wp-content/uploads/2026/07/Passo-Carrabile-Cosenza-Viale-della-Repubblica.jpg>
 [qc-211847]: <https://quicosenza.it/news/wp-content/uploads/2023/09/iamu-viale-repubblica-street-art-05.jpg>
 [qc-281663]: <https://quicosenza.it/news/wp-content/uploads/2026/01/Cosenza_potatura_via-panebianco.jpg>
@@ -1422,6 +1424,28 @@ Isolati con frontale e scorcio **0 su 2** · Con una sola vista **2** · Senza n
 [san-domenico-cosenza-chiesa-di-san-domenico-03-jpg]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Cosenza_-_Chiesa_di_San_Domenico_-_03.jpg/960px-Cosenza_-_Chiesa_di_San_Domenico_-_03.jpg>
 [san-domenico-cosenza-chiesa-di-san-domenico-07-jpg]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Cosenza_-_Chiesa_di_San_Domenico_-_07.jpg/960px-Cosenza_-_Chiesa_di_San_Domenico_-_07.jpg>
 [ricognizione-spuntidiviaggio-san-domenico-tramonto]: <https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/tramonto-su-San-Domenico-cosa-vedere-a-Cosenza.jpg>
+
+<a id="strade"></a>
+
+## Strade e spartitraffico
+
+[Scheda](../places/strade.md) · [Dati](strade.json) · Verifica del 2026-12-27
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="strade_municipio"></a>[Corso Umberto I davanti a Palazzo dei Bruzi](https://carlolucibello.github.io/cosenza3d-play/?view=-262,239,-443,73,-13&hud=0) · luogo · [G5](atlante/README.md#g5) | — | [1][umberto-palazzo-bruzi] | — | — | Confrontare la fascia di sosta, il bordo dell’asfalto e il passo dei dissuasori davanti al Municipio. |
+| <a id="strade_xxiv-maggio"></a>[Via XXIV Maggio](https://carlolucibello.github.io/cosenza3d-play/?view=-313,244,-995,342,-20&hud=0) · luogo · [G4](atlante/README.md#g4) indicativo | — | — | — | — | Riconoscere il tratto del cantiere e controllare il bordo della sosta a lavori finiti. |
+| <a id="strade_magna"></a>[Viale Magna Grecia, tratto a carreggiate separate](https://carlolucibello.github.io/cosenza3d-play/?view=-1981,247,-2565,240,-22&hud=0) · luogo · [C1](atlante/README.md#c1) indicativo | — | [3][magna-grecia-spartitraffico] | — | — | Individuare il tratto esatto della foto. Controllare numero di corsie e interruzioni dello spartitraffico verso lo stadio. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [umberto-palazzo-bruzi] | 2026-09-21 (pubblicazione) | Autore ignoto · [Calabria News 24](<https://www.calabrianews24.com/news/67852209670/cosenza-problemi-corso-umberto>) | Lungo il corso verso est, con il portico del Municipio a destra. | La fascia di sosta a sinistra conserva elementi di pietra scura. Sul lato destro una fila di pali bassi separa l’asfalto dalla piazza. |
+| 2 · [xxiv-maggio-fresatura] **storica** | 2024-04-10 (pubblicazione) | Autore ignoto · [Corriere della Calabria](<https://www.corrieredellacalabria.it/2024/04/10/cosenza-pronta-la-rivoluzione-della-viabilita-su-via-misasi-da-lunedi-caos-e-disagi/>) | Due tratti ripresi lungo la carreggiata durante i lavori. Il verso è incerto. | La didascalia identifica via XXIV Maggio. La foto mostra la sezione tra gli edifici, una linea blu e il fondo fresato prima del nuovo asfalto. |
+| 3 · [magna-grecia-spartitraffico] | 2024-10-08 (pubblicazione) | Autore ignoto · [Gazzetta del Sud](<https://cosenza.gazzettadelsud.it/articoli/cronaca/2024/10/08/cosenza-rischi-su-viale-magna-grecia-trasformato-in-un-autodromo-b7ec62ae-d0f4-42df-af79-9848cfbd9b9c/>) | Sulla carreggiata a destra dello spartitraffico, verso una curva. Punto di ripresa incerto. | Asfalto chiaro, strisce bianche, spartitraffico con erba discontinua, alberi giovani e pali alti. |
+
+[umberto-palazzo-bruzi]: <https://slyvi-tstorage.fra1.cdn.digitaloceanspaces.com/l227451748552_tml2901973907201_217014621397_1789976220386483.webp>
+[xxiv-maggio-fresatura]: <https://www.corrieredellacalabria.it/wp-content/uploads/2024/04/bitumazione-via-XXIV-Maggio-777x484.png>
+[magna-grecia-spartitraffico]: <https://assets.gazzettadelsud.it/2024/10/viale-magna-grecia-cosenza.png>
 
 <a id="telesio"></a>
 

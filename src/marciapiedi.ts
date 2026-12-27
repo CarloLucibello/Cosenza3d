@@ -2,8 +2,9 @@ import * as THREE from 'three'
 import { mix, random, type Ground, type Point } from './geo.ts'
 import { weather } from './materials.ts'
 import { freeAfterUpload } from './telefono.ts'
+import type { Markings } from './roadSurface.ts'
 
-export type Sidewalks={strips:number[][]}
+export type Sidewalks=Markings & {strips:number[][]}
 
 const tileSize=.25
 const tileColor=[168,157,142], jointColor='#857c70', kerbColor=[178,172,161]

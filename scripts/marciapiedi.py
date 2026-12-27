@@ -44,11 +44,14 @@ def read(path):
 
 
 def osm_elements():
-    for name in ("collegamento", "nord", "est"):
+    for name in ("collegamento", "nord", "est", "attraversamenti-citta"):
         extract = CACHE / f"{name}.json"
         if extract.is_file():
             continue
-        query = re.search(r'QUERY = """(.*?)"""', (ROOT / f"scripts/{name}.py").read_text(), re.S)[1]
+        if name == "attraversamenti-citta":
+            query = "[out:json][timeout:60][bbox:39.28,16.21,39.333,16.279];node[highway=crossing];out body;"
+        else:
+            query = re.search(r'QUERY = """(.*?)"""', (ROOT / f"scripts/{name}.py").read_text(), re.S)[1]
         tmp = extract.with_suffix(".tmp")
         subprocess.run(["curl", "--fail", "--retry", "2", "-sSG", "https://overpass-api.de/api/interpreter",
                         "-H", "User-Agent: CosenzaInVolo/0.1 (local non-commercial research; static map extract)",
@@ -159,15 +162,17 @@ def tiles(geom, size=60):
 
 def load_roads(ways):
     network, *districts = (read(DATA / f"{name}.json") for name in ("network", "collegamento", "ovest", "nord", "est"))
-    link, west, north, east = districts
+    paths = network["roads"] + [r for d in districts for r in d["network"]["roads"]]
     raw = []
-    for path, w in network["roads"]:
+    for index, (path, w) in enumerate(network["roads"]):
         for part in getattr(LineString(path).intersection(CENTER), "geoms", [LineString(path).intersection(CENTER)]):
             if part.length > .2:
-                raw.append((np.array(part.coords), w, False))
-    raw += [(np.array(p), w, False) for d in (link, north, east) for p, w in d["network"]["roads"]]
-    avenue = set(west["network"]["avenue"])
-    raw += [(np.array(p), w, i in avenue) for i, (p, w) in enumerate(west["network"]["roads"])]
+                raw.append((np.array(part.coords), w, False, index))
+    start = len(network["roads"])
+    for d in districts:
+        avenue = set(d["network"].get("avenue", []))
+        raw += [(np.array(p), w, i in avenue, start+i) for i, (p, w) in enumerate(d["network"]["roads"])]
+        start += len(d["network"]["roads"])
 
     osm = [e for e in ways.values() if "highway" in e.get("tags", {}) or "railway" in e.get("tags", {})]
     seg, owner = [], []
@@ -178,7 +183,7 @@ def load_roads(ways):
     seg = np.array(seg)
     tree = STRtree(shapely.linestrings(seg))
     roads, unmatched = [], 0
-    for p, w, curbed in raw:
+    for p, w, curbed, index in raw:
         line = LineString(p)
         s = np.arange(.25, 1, .5) * line.length if line.length < 8 else np.arange(2, line.length, 4)
         pts = shapely.get_coordinates(shapely.line_interpolate_point(line, s))
@@ -207,9 +212,71 @@ def load_roads(ways):
         if flip:
             p = p[::-1]
         roads.append(dict(p=p, w=10.02 if curbed else w, kind=kind, base=kind.removesuffix("_link"),
+                          way=e["id"] if votes else None, index=index,
                           link=kind.endswith("_link"), tags=tags))
     print(f"Strade: {len(roads)} tratti, {unmatched} senza via OSM")
-    return roads, network, districts
+    return roads, network, districts, paths
+
+
+def street_kind(road):
+    kind, tags, way = road["kind"], road["tags"], road["way"]
+    if tags.get("bridge", "no") != "no" or tags.get("area") == "yes":
+        return "base"
+    if way == 120802304:
+        return "mancini"
+    if kind == "steps":
+        return "steps"
+    if kind not in CARRIAGE | {"service"} and not road["link"]:
+        return "base"
+    if tags.get("name") in ("Corso Bernardino Telesio", "Corso Giuseppe Mazzini"):
+        return "base"
+    if tags.get("surface") in ("sett", "pebblestone", "paving_stones", "unhewn_cobblestone"):
+        return "paving"
+    if tags.get("junction") == "roundabout":
+        return "roundabout"
+    if kind == "motorway":
+        return "motorway"
+    if tags.get("name") == "Via degli Stadi":
+        return "stadi"
+    if way == 36913613:
+        return "umberto"
+    if way in (83366936, 247879221, 150537021, 247879281):
+        return "magna"
+    if road["w"] >= 6.5 and tags.get("lane_markings") != "no":
+        if tags.get("lanes") == "1" or (tags.get("oneway") == "yes" and not tags.get("lanes")):
+            return "single"
+        return "avenue"
+    return "service" if kind == "service" else "street"
+
+
+def road_markings(roads, ways, paths):
+    nodes = read(CACHE / "attraversamenti-citta.json")["elements"]
+    marked = {}
+    for n in nodes:
+        if n["tags"].get("crossing:markings") in ("yes", "zebra"):
+            x, y = TO_UTM.transform(n["lon"], n["lat"])
+            marked[n["id"]] = Point(x-608550, 4349660-y)
+    styles, crossings, owner = ["base"] * len(paths), {}, {}
+    for road in roads:
+        index = road["index"]
+        # The centre and west overlap at Viale della Repubblica.
+        path, width = paths[index]
+        if owner.setdefault((tuple(map(tuple, path)), width), index) != index:
+            continue
+        styles[index] = street_kind(road)
+        if styles[index] not in ("street", "single", "avenue", "magna", "stadi", "umberto", "roundabout"):
+            continue
+        line = LineString(path)
+        for node in ways[road["way"]]["nodes"]:
+            if node not in marked or line.distance(marked[node]) > .5:
+                continue
+            # At junctions a node can belong to several ways. Keep just one zebra.
+            rank = (road["w"], line.length)
+            if node not in crossings or rank > crossings[node][0]:
+                crossings[node] = rank, index, round(line.project(marked[node]), 2)
+    marks = sorted((i, s) for _, i, s in crossings.values())
+    print(f"Strisce: {len(marks)} su {len(marked)} nodi marcati. Superfici: {Counter(styles)}")
+    return styles, marks
 
 
 def side_tag(tags, left):
@@ -359,7 +426,8 @@ def thin(k, b, h):
 def main():
     ground = terrain()
     ways = osm_elements()
-    roads, network, districts = load_roads(ways)
+    roads, network, districts, paths = load_roads(ways)
+    styles, zebras = road_markings(roads, ways, paths)
     houses = read(DATA / "buildings.json") + [b for d in districts for b in d["buildings"]]
     shapes = [shapely.make_valid(Polygon(b["ring"], b.get("holes"))) for b in houses]
     modern = np.array([bool(b.get("modern")) for b in houses])
@@ -393,11 +461,14 @@ def main():
     half = np.array([r["w"] / 2 for r in main_roads])
     service = [LineString(r["p"]).buffer(r["w"] / 2, cap_style="flat") for r in roads if r["kind"] == "service"]
     crossings = [LineString(e["xz"]).buffer(1.5) for e in ways.values() if e.get("tags", {}).get("footway") == "crossing"]
-    for x, z, az in (stripes for d in districts for stripes in d["network"].get("zebra", [])):
-        a = np.radians(az)
-        u, v = np.array((np.sin(a), -np.cos(a))), np.array((np.cos(a), np.sin(a)))
-        c = np.array((x, z))
-        crossings.append(Polygon([c + u * du + v * dv for du, dv in ((-1.7, -7.5), (1.7, -7.5), (1.7, 7.5), (-1.7, 7.5))]))
+    for i, s in zebras:
+        path, width = paths[i]
+        line = LineString(path)
+        c = np.array(line.interpolate(s).coords[0])
+        u = np.array(line.interpolate(s+.5).coords[0])-line.interpolate(max(0, s-.5)).coords[0]
+        u /= np.linalg.norm(u)
+        v = np.array([-u[1], u[0]]) * (width/2+2.5)
+        crossings.append(Polygon([c + u*du + v*dv for du, dv in ((-1.7, -1), (1.7, -1), (1.7, 1), (-1.7, 1))]))
     service_index, crossing_index = Index(service), Index(crossings)
 
     strips, stats = [], Counter()
@@ -549,7 +620,7 @@ def main():
                 stats["tag"] += float(part[by_tag].sum())
                 stats["rule"] += float(part[~by_tag].sum())
 
-    text = json.dumps({"strips": strips}, separators=(",", ":")) + "\n"
+    text = json.dumps({"strips": strips, "styles": styles, "crossings": zebras}, separators=(",", ":")) + "\n"
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(text)
     check(carriage, solid, stats, text)

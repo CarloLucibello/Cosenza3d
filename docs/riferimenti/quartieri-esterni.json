@@ -779,6 +779,22 @@
       "sha256": "75daf505229a11d1f585960e7f1c3a7379e7613d530db7475a7f40509711f9f7"
     },
     {
+      "id": "repubblica-sosta",
+      "viste": {
+        "regione": "dettaglio"
+      },
+      "direzione": "Dalla carreggiata verso le auto in sosta a lato dell’incrocio.",
+      "data": "2024-06-15",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza Channel",
+      "url": "https://www.cosenzachannel.it/cronaca/cosenza-non-rispettano-la-segnaletica-e-si-scontrano-incidente-su-via-della-repubblica-s72mobqn",
+      "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1kdk9fft5w25d02z49m/0/tamponamento-via-della-repubblica.jpeg?f=3%3A2",
+      "licenza": null,
+      "nota": "Nel riquadro a sinistra si distinguono sosta trasversale, asfalto e segnale di attraversamento. La zona è indicata dalla cronaca, la posizione precisa resta da verificare.",
+      "sha256": "c82cfee943efcbad2e60adcc7572260e7b933d7e59301d74bb37adc16c8a6bc3"
+    },
+    {
       "id": "qc-298746",
       "viste": {
         "regione": "dettaglio"

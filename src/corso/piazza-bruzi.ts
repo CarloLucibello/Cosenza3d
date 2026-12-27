@@ -13,7 +13,7 @@ import { oval, pavement, ribbon, type Slab } from './paving.ts'
 // Paved area: the Corso from Viale Trieste to the square (setts), and the square itself (slabs).
 const corso: Point[] = [[-287.9, -541.4], [-264.9, -549.6], [-251.2, -517.3], [-250.5, -505], [-247.5, -490], [-246.5, -478], [-249, -468], [-252, -462], [-254.4, -455.4],
   [-264.4, -481], [-272.8, -502.4], [-277.7, -515], [-282.7, -527.8]]
-const square: Point[] = [[-268, -438], [-271.8, -449], [-254.4, -455.4], [-252, -462], [-249, -468], [-232, -466], [-215, -468], [-176, -470], [-176.5, -449.6], [-196, -442.9],
+const square: Point[] = [[-268, -437.8], [-176, -465.9], [-176.5, -449.6], [-196, -442.9],
   [-183.4, -406.6], [-181, -407.4], [-173.7, -387.8], [-191.8, -390.3], [-201, -416.7], [-228.8, -407.1], [-227.6, -403.9], [-233.6, -401.9], [-247.3, -436], [-265.1, -430.7]]
 // Lawn of the garden: west kerb along the Corso, the convent on the north, the street on the east, the lane on the south.
 const garden: Point[] = [[-249, -468], [-246.5, -478], [-247.5, -490], [-250.5, -505], [-251.2, -517.3], [-241.8, -521.2], [-224.8, -481.2], [-194, -491.4], [-184, -494.6],
@@ -25,6 +25,8 @@ function paving(ground: Ground) {
   const slabs: Slab[] = [
     { ring: corso, color: '#8f8982', kind: 'setts' },
     { ring: square, color: '#a49f97', kind: 'plain' },
+    { ring: [[-270,-445.1],[-271.8,-449],[-254.4,-455.4],[-252,-462],[-249,-468],[-232,-466],[-198,-467.1]],
+      color: '#878079', kind: 'setts' },
   ]
   // pale travertine bands of the Corso: two along the fronts, crossing bands, and discs on the axis
   const start: Point = [-254.4, -455.4], head: Point = [-287.9, -541.4]
@@ -37,8 +39,7 @@ function paving(ground: Ground) {
     slabs.push({ ring: ribbon([a, [a[0] + 18, a[1] + 4]], .8), color: '#d2cab8', kind: 'slabs', lift: .045 })
   }
   for (let t = 12; t < 84; t += 12) slabs.push({ ring: oval(east(ahead(start, t), 11), 1.15, 1.15, 0, 20), color: '#e0d9c8', kind: 'slabs', lift: .05 })
-  // the square: lighter bands and a darker field in front of the portico
-    // path from the lane to the door of the church, and a kerb round the lawn
+  // Path from the lane to the door of the church, and a kerb round the lawn.
   slabs.push({ ring: ribbon([[-182.4, -470], [-185.6, -483], [-188.8, -492]], 3.2), color: '#857d75', kind: 'setts', lift: .05 })
   slabs.push({ ring: ribbon([[-249, -468], [-246.5, -478], [-247.5, -490], [-250.5, -505]], .3), color: '#bbb7ae', kind: 'plain', lift: .06 })
   slabs.push({ ring: ribbon([[-249, -468], [-232, -466], [-198, -470], [-176, -470]], .3), color: '#bbb7ae', kind: 'plain', lift: .06 })
@@ -125,6 +126,18 @@ function build(ground: Ground, _: unknown, mobile = false) {
   const k = new Kit(), obstacles: Obstacle[] = []
   fountain(k, ground, obstacles)
   chapel(k, ground, obstacles)
+  const street=frame(-239.3,-450.7,73)
+  for (let u=-25;u<60;u+=1.75) {
+    if (Math.abs(u)<4) continue
+    const p=street.p2(u,4.35), y=ground(...p), ring=oval(p,.075,.075,0,6)
+    k.prism('bronze',ring,y-.12,y+.91,'stone')
+    obstacles.push({ring,top:y+.91})
+  }
+  for (let u=-15;u<50;u+=4.5) {
+    const ring=street.rect(u-.37,u+.37,8.65,9.35), y=ground(...street.p2(u,9))
+    k.prism('stone',ring,y-.16,y+.48)
+    obstacles.push({ring,top:y+.48})
+  }
   // church forecourt: cedar east of the door, tall palm to the west, fan palms in front, a holm oak and palms at the Corso edge of the lawn
   cedar(k, -182.8, -489.2, ground, 14, 4.8)
   palm(k, -198.5, -486.5, ground, 16, 22, 11)

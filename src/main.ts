@@ -22,7 +22,8 @@ import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
 import { resolution } from './risoluzione.ts'
 import { addPlaces } from './places.ts'
-import { streetDetails } from './streets.ts'
+import { roadsideTrees, streetDetails } from './streets.ts'
+import { roadSurface } from './roadSurface.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
 import { addPaving } from './walk/paving.ts'
@@ -74,8 +75,8 @@ async function dem(file:string) {
   return new Int16Array(await data(file,response=>response.arrayBuffer()))
 }
 
-function picture(name:string) {
-  return loadTexture(import.meta.env.BASE_URL+'data/'+name+'.webp',assets)
+function picture(name:string,halve=false) {
+  return loadTexture(import.meta.env.BASE_URL+'data/'+name+'.webp',assets,halve)
 }
 async function start() {
   const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
@@ -202,9 +203,11 @@ async function start() {
   }
   const {hour,day}=readTime(query)
   const {sky,light,setTime,lit}=daylight(scene,mobile,panorama,hour,day)
+  const roads=[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads,...hillside.network.roads]
+  const streets=roadSurface(roads,pavements)
   const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
   await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
-    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile,wet)
+    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile,wet,streets)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
@@ -215,14 +218,15 @@ async function start() {
   const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
   const flight=new Flight(floor,[...structures,...barriers],city)
   await step(82)
+  treeData.push(...roadsideTrees(streets,treeData,flight.obstacle))
   const trees=vegetation(scene,treeData,ground,mobile,branches,flight.obstacle)
   await step(84)
-  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile,footpaths),
-    ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile,footpaths),
-    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile,footpaths),
-    ...streetDetails(scene,uptown.network,ground,flight.obstacle,north,mobile,footpaths),
+  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile,footpaths,streets),
+    ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile,footpaths,streets),
+    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile,footpaths,streets),
+    ...streetDetails(scene,uptown.network,ground,flight.obstacle,north,mobile,footpaths,streets),
     // The roads of the centre reach x = 860.
-    ...streetDetails(scene,{...hillside.network,roads:[...network.roads,...hillside.network.roads]},ground,flight.obstacle,east,mobile,footpaths),...addRiverside(scene,ground)]
+    ...streetDetails(scene,{...hillside.network,roads:[...network.roads,...hillside.network.roads]},ground,flight.obstacle,east,mobile,footpaths,streets),...addRiverside(scene,ground)]
   await step(86)
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges,...uptown.network.bridges,...hillside.network.bridges],furniture,trees,sidewalk:footpaths})
@@ -231,7 +235,7 @@ async function start() {
   await step(88.5)
   await compact(scene)
   await step(89)
-  const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads,...hillside.network.roads],rivers,trees:treeData},
+  const atlas=chart({roads,rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings,...uptown.buildings,...hillside.buildings],
     [...link.context,...uptown.context,...hillside.context])
   await stage(90,'Preparazione della vista…')
