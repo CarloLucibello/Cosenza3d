@@ -15,6 +15,14 @@ function countMemory() {
   const texel=format=>({
     [gl.R8]:1,[gl.RG8]:2,[gl.R16F]:2,[gl.RGBA16F]:8,[gl.RGBA32F]:16,[gl.DEPTH_COMPONENT16]:2
   })[format]??4
+  // Compressed formats by internal format: block width and height in texels, bytes per block.
+  const blocks=new Map()
+  const block=(w,h,bytes,...formats)=>formats.forEach(format=>blocks.set(format,[w,h,bytes]))
+  block(4,4,8,0x8D64,0x9274,0x9275,0x9276,0x9277,0x9270,0x9271,0x83F0,0x83F1,0x8C4C,0x8C4D,0x8DBB,0x8DBC,0x8C00,0x8C02) // ETC1, ETC2, EAC R11, DXT1, RGTC1, PVRTC 4 bpp
+  block(4,4,16,0x9278,0x9279,0x9272,0x9273,0x83F2,0x83F3,0x8C4E,0x8C4F,0x8E8C,0x8E8D,0x8E8E,0x8E8F,0x8DBD,0x8DBE) // ETC2 with alpha, EAC RG11, DXT3/5, BPTC, RGTC2
+  block(8,4,8,0x8C01,0x8C03) // PVRTC 2 bpp
+  ;[[4,4],[5,4],[5,5],[6,5],[6,6],[8,5],[8,6],[8,8],[10,5],[10,6],[10,8],[10,10],[12,10],[12,12]].forEach(([w,h],i)=>block(w,h,16,0x93B0+i,0x93D0+i)) // ASTC, linear and sRGB
+  const levelBytes=(format,w,h)=>{ const b=blocks.get(format); return b?Math.ceil(w/b[0])*Math.ceil(h/b[1])*b[2]:w*h*texel(format) }
   const store=(kind,key,bytes)=>{ const object=bound.get(key); if (object) sizes.set(object,{kind,bytes}) }
   const faces=target=>target===gl.TEXTURE_CUBE_MAP?6:1
   wrap('activeTexture',u=>{unit=u})
@@ -23,8 +31,14 @@ function countMemory() {
   wrap('bindRenderbuffer',(target,buffer)=>bound.set('r',buffer))
   wrap('texStorage2D',(target,levels,format,w,h)=>{
     let bytes=0
-    for (let i=0;i<levels;i++) bytes+=Math.max(1,w>>i)*Math.max(1,h>>i)*texel(format)*faces(target)
+    for (let i=0;i<levels;i++) bytes+=levelBytes(format,Math.max(1,w>>i),Math.max(1,h>>i))*faces(target)
     store('textures','t'+unit+target,bytes)
+  })
+  // Levels arrive one by one: the first starts the texture, the others add to it.
+  wrap('compressedTexImage2D',(target,level,format,w,h)=>{
+    const key='t'+unit+target, bytes=levelBytes(format,w,h)
+    if (level) { const object=bound.get(key); if (object && sizes.has(object)) sizes.get(object).bytes+=bytes }
+    else store('textures',key,bytes)
   })
   wrap('texImage2D',(target,level,format,w,h)=>{ if (!level && typeof w==='number') store('textures','t'+unit+target,w*h*texel(format)) })
   wrap('bufferData',(target,data)=>store('geometries','b'+target,typeof data==='number'?data:data.byteLength))
