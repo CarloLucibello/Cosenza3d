@@ -225,11 +225,12 @@ summary { cursor: pointer; font-weight: 750 }
 .report-page { max-width: 1120px; padding-top: 30px }
 .report-layout { display: grid; grid-template-columns: minmax(0,1.36fr) minmax(260px,.78fr); align-items: start; gap: 25px }
 .report-form { display: grid; gap: 7px; background: white; border: 1px solid var(--line); border-radius: 12px; padding: clamp(17px,2.1vw,25px) }
+.report-fields { display: grid; gap: 7px; min-width: 0; border: 0; padding: 0; margin: 0 }
 .report-form label { font-weight: 750; margin-top: 6px }
 .report-form label span { font-size: .8rem; font-weight: 600 }
 .report-form textarea { width: 100%; resize: vertical; min-height: 110px }
 .report-form .actions { margin-top: 10px }
-.report-form #report-status { min-height: 26px; font-size: .89rem; color: #2e6551 }
+.report-form #report-status { min-height: 26px }
 .draft-notice { padding: 12px 14px; background: #f9f0d8; border-radius: 8px; font-size: .88rem; color: #645028; line-height: 1.6 }
 .photo-section { min-width: 0; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px }
 .photo-section summary { cursor: pointer; font-weight: 750; padding-block: 4px }
@@ -251,7 +252,22 @@ summary { cursor: pointer; font-weight: 750 }
 .photo-gps, .photo-permissions { padding-top: 12px; margin-top: 3px; border-top: 1px solid var(--line) }
 .photo-gps { display: grid; gap: 7px }
 .photo-fields h3 { font-size: 1rem; letter-spacing: -.015em }
-.report-form button:disabled { opacity: .6 }
+.report-form button:disabled, .account-login button:disabled { opacity: .6 }
+.report-form .button, .account-login .button { justify-self: start }
+.site-status, #profile-credit { overflow-wrap: anywhere }
+.site-status { font-size: .89rem; color: #2e6551 }
+.site-status[data-error="true"] { color: var(--red) }
+.site-status:empty { display: none }
+.account-login { display: grid; max-width: 470px; gap: 14px }
+.resume-draft { margin-bottom: 14px }
+#report-data { scroll-margin-block: 18px }
+.account-history dl { display: flex; flex-wrap: wrap; gap: 12px 30px; margin: 0 }
+.account-history dt { font-size: .83rem; color: var(--muted) }
+.account-history dd { margin: 0; font-size: 1.5rem; font-weight: 750 }
+.contribution-list { display: grid; margin: 0; padding: 0; list-style: none }
+.contribution-list li { padding-block: 12px; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+.contribution-list li p { white-space: pre-wrap }
+.contribution-list .muted { font-size: .83rem }
 .report-aside { display: grid; gap: 15px }
 .report-aside section { background: #e9efe6; padding: 21px; border-radius: 11px; border: 1px solid #d7e1d3; display: grid; gap: 9px }
 .report-aside h2 { font-size: 1.25rem }

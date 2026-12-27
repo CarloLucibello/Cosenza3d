@@ -204,7 +204,7 @@ async function atlas(page, mobile = false) {
   assert.ok(mapTop >= 0 && mapTop < 60, 'Il link dalla home arriva alla mappa: ' + mapTop)
   await link(page, 'Contribuisci').first().click()
   await loaded(page)
-  assert.deepEqual(await page.locator('.site-nav nav a').allTextContents(), ['Gioca', 'Contribuisci'])
+  assert.deepEqual(await page.locator('.site-nav nav a:not([data-account-link])').allTextContents(), ['Gioca', 'Contribuisci'])
   assert.deepEqual(await page.locator('.contribution-ways a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['#mappa', './segnala.html?tipo=foto', './segnala.html'])
   assert.ok(await page.locator('#map-sectors').isVisible())

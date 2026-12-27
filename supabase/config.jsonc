@@ -6,6 +6,17 @@
     "auto_expose_new_tables": false
   },
   "db": { "major_version": 17 },
+  "auth": {
+    "site_url": "http://localhost:5173",
+    "additional_redirect_urls": ["http://localhost:5173/account.html", "http://127.0.0.1:5173/account.html"],
+    "email": {
+      "enable_confirmations": true,
+      "template": {
+        "confirmation": { "subject": "Il tuo codice Cosenza3d", "content_path": "./supabase/templates/codice.html" },
+        "magic_link": { "subject": "Il tuo codice Cosenza3d", "content_path": "./supabase/templates/codice.html" }
+      }
+    }
+  },
   // Le foto stanno su Cloudflare R2.
   "storage": { "enabled": false },
   "realtime": { "enabled": false },
