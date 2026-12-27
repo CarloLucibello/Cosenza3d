@@ -64,15 +64,14 @@ const convex=(ring:Point[])=>{
 }
 
 // The outline cut into as few convex pieces as a greedy merge of the triangles of its triangulation finds.
-function pieces(ring:Point[],holes:Point[][]):Point[][] {
+function pieces(ring:Point[],holes:Point[][],merge:boolean):Point[][] {
   const contour=ring.map(p=>new Vector2(...p)), inner=holes.map(h=>h.map(p=>new Vector2(...p)))
   const points=[...contour,...inner.flat()].map(p=>[p.x,p.y] as Point)
   const list=ShapeUtils.triangulateShape(contour,inner).map(t=>t.slice())
-  for (let again=true;again;) {
-    again=false
-    for (let i=0;i<list.length && !again;i++) for (let j=i+1;j<list.length && !again;j++) {
+  if (merge) for (let i=0;i<list.length;i++) {
+    for (let j=i+1;j<list.length;j++) {
       const a=list[i], b=list[j]
-      for (let k=0;k<a.length && !again;k++) {
+      for (let k=0;k<a.length;k++) {
         const u=a[k], v=a[(k+1)%a.length], at=b.findIndex((w,m)=>w===v && b[(m+1)%b.length]===u)
         if (at<0) continue
         // From v round `a` to u, then along `b` from u back to v, without repeating them.
@@ -80,7 +79,9 @@ function pieces(ring:Point[],holes:Point[][]):Point[][] {
         if (!convex(joined.map(n=>points[n]))) continue
         list[i]=joined
         list.splice(j,1)
-        again=true
+        // The larger piece may now touch one it did not before.
+        j=i
+        break
       }
     }
   }
@@ -89,7 +90,9 @@ function pieces(ring:Point[],holes:Point[][]):Point[][] {
 
 // Polygons in plan, as few as the planes and the shape of the outline allow, each lying on a single plane.
 export function roofTriangles(ring:Point[],holes:Point[][],planes:Plane[]):{plane:Plane,triangle:Point[]}[] {
-  return pieces(ring,holes).flatMap(piece=>planes.flatMap(plane=>{
+  // One plane leaves nothing to clip: any triangulation has the same number of triangles.
+  const whole=!holes.length && convex(ring)
+  return (whole?[ring]:pieces(ring,holes,planes.length>1)).flatMap(piece=>planes.flatMap(plane=>{
     let part=piece
     for (const other of planes) if (other!==plane && part.length) part=clip(part,p=>at(other,p)-at(plane,p))
     return Array.from({length:Math.max(0,part.length-2)},(_,i)=>({plane,triangle:[part[0],part[i+1],part[i+2]]}))

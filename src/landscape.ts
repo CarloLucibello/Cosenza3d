@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
-import { type Area, contains, inset } from './areas.ts'
+import { type Area, contains } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
 
@@ -260,9 +260,10 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       // multiple of that where the haze is thick (as in the finishing pass of daylight.ts). It sinks half as much as it
       // rises: a house a little deeper in the ground goes unnoticed, one that floats on the skyline does not.
       const margin=250, [pixel,haze]=mobile?[100,4]:[1000,0], allow=new Float32Array(nodes)
+      const across=sheets.map(({area:a})=>xs.map(x=>a.width/2-Math.abs(x-a.x))), down=sheets.map(({area:a})=>zs.map(z=>a.depth/2-Math.abs(z-a.z)))
       for (let row=0;row<rows;row++) for (let col=0;col<n;col++) {
         let inside=-Infinity
-        for (const {area} of sheets) inside=Math.max(inside,inset(area,xs[col],zs[row]))
+        for (let k=0;k<sheets.length;k++) inside=Math.max(inside,Math.min(across[k][col],down[k][row]))
         const d=margin+Math.max(0,-inside)
         allow[row*n+col]=d/pixel*(1+haze*(1-Math.exp(-d*(.000125+.000000062*d))))
       }
@@ -327,6 +328,9 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     for (const i of split.keys()) away[(Math.floor(i/n)>>2)*wide+((i%n)>>2)]=0
     for (let i=wide+1;i<away.length;i++) away[i]=Math.min(away[i],away[i-1]+2,away[i-wide]+2,away[i-wide-1]+3,away[i-wide+1]+3)
     for (let i=away.length-wide-2;i>=0;i--) away[i]=Math.min(away[i],away[i+1]+2,away[i+wide]+2,away[i+wide+1]+3,away[i+wide-1]+3)
+    // Squares of 20 m with water, known before asking for every node.
+    const damp=new Uint8Array(wide*tall)
+    if (wet) for (let r=0;r<rows;r+=2) for (let c=0;c<n;c+=2) if (wet(xs[c],zs[r])) damp[(r>>2)*wide+(c>>2)]=1
     const calm=Float32Array.from(away,k=>Math.min(1,Math.max(0,(k*10-10)/80)))
     // The network of a square, kept for the levels that share it.
     const networks=new Map<string,{triangles:number[], keep:Uint8Array, mine:Uint8Array}>()
@@ -344,7 +348,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
             heights[j]=i<nodes?points[3*i+1]:0
             const bound=error>.3?.3+(error-.3)*(near?calm[calmRow+((col+c)>>2)]:1):error
             // The other stretches of river have no bank cells, but the ground must not rise over their water: the bed is 1.2 m deep.
-            up[j]=near && wet?.(xs[col+c],zs[z])?Math.min(bound,.7):bound
+            up[j]=near && damp[calmRow+((col+c)>>2)] && wet!(xs[col+c],zs[z])?Math.min(bound,.7):bound
             down[j]=Math.min(bound,sink)
           }
         }

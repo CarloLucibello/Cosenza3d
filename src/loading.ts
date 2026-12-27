@@ -55,8 +55,8 @@ async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingMana
   try {
     if (typeof WebAssembly!=='object') throw new Error('WebAssembly non disponibile')
     const {KTX2Loader}=await import('three/addons/loaders/KTX2Loader.js')
-    // One worker is plenty for eight textures, and each one holds a copy of the transcoder in memory.
-    const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(1).detectSupport(renderer)
+    // The start waits for these textures; each worker holds a copy of the transcoder in memory until they are ready.
+    const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(3).detectSupport(renderer)
     const {astcHDRSupported,...formats}=loader.workerConfig
     // Without a compressed format the textures would come out as RGBA8, as heavy as before.
     if (!Object.values(formats).some(Boolean)) throw new Error('Nessun formato di texture compressa supportato')

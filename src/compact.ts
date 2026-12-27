@@ -53,9 +53,10 @@ function pad<T extends THREE.TypedArray>(array:T,stride:number,normalized:boolea
 }
 
 function packPositions(a:THREE.BufferAttribute,origin:number[],step:number) {
-  const v=a.array as Float32Array, out=new Uint16Array(4*a.count), inverse=refine/step
+  const v=a.array as Float32Array, out=new Uint16Array(4*a.count), inverse=refine/step, [ox,oy,oz]=origin
   for (let i=0,j=0;i<v.length;i+=3,j+=4) {
-    const x=Math.round((v[i]-origin[0])*inverse), y=Math.round((v[i+1]-origin[1])*inverse), z=Math.round((v[i+2]-origin[2])*inverse)
+    // Never negative: truncating after half a step rounds, and is faster than Math.round.
+    const x=(v[i]-ox)*inverse+.5|0, y=(v[i+1]-oy)*inverse+.5|0, z=(v[i+2]-oz)*inverse+.5|0
     out[j]=x>>5
     out[j+1]=y>>5
     out[j+2]=z>>5
@@ -66,20 +67,27 @@ function packPositions(a:THREE.BufferAttribute,origin:number[],step:number) {
 }
 
 function packNormals(a:THREE.BufferAttribute) {
-  const out=new Int8Array(4*a.count), plain=a.array instanceof Float32Array
-  for (let i=0;i<a.count;i++) {
-    const x=plain?a.array[3*i]:a.getX(i), y=plain?a.array[3*i+1]:a.getY(i), z=plain?a.array[3*i+2]:a.getZ(i)
-    const k=127/(Math.sqrt(x*x+y*y+z*z) || 1)
-    out[4*i]=Math.round(x*k)
-    out[4*i+1]=Math.round(y*k)
-    out[4*i+2]=Math.round(z*k)
+  const out=new Int8Array(4*a.count), v=a.array instanceof Float32Array?a.array:Float32Array.from({length:3*a.count},(_,i)=>a.getComponent(i/3|0,i%3))
+  for (let i=0,j=0;i<v.length;i+=3,j+=4) {
+    const x=v[i], y=v[i+1], z=v[i+2], k=127/(Math.sqrt(x*x+y*y+z*z) || 1)
+    out[j]=(x*k+127.5|0)-127
+    out[j+1]=(y*k+127.5|0)-127
+    out[j+2]=(z*k+127.5|0)-127
   }
   return pad(out,4,true)
 }
 
 function packColors(a:THREE.BufferAttribute,scale:THREE.Vector3) {
-  const v=a.array as Float32Array, out=new Uint8ClampedArray(4*a.count), inverse=[1/scale.x,1/scale.y,1/scale.z]
-  for (let i=0,j=0;i<v.length;i+=3,j+=4) for (let k=0;k<3;k++) out[j+k]=255*Math.sqrt(Math.max(0,v[i+k]*inverse[k]))
+  const v=a.array as Float32Array, out=new Uint8ClampedArray(4*a.count), words=new Uint32Array(out.buffer), {x,y,z}=scale
+  for (let i=0,j=0;i<v.length;i+=3,j+=4) {
+    // Faces have one colour: most vertices repeat that of the one before.
+    if (i && v[i]===v[i-3] && v[i+1]===v[i-2] && v[i+2]===v[i-1]) words[i/3]=words[i/3-1]
+    else {
+      out[j]=255*Math.sqrt(Math.max(0,v[i]/x))
+      out[j+1]=255*Math.sqrt(Math.max(0,v[i+1]/y))
+      out[j+2]=255*Math.sqrt(Math.max(0,v[i+2]/z))
+    }
+  }
   return pad(out,4,true)
 }
 
@@ -125,11 +133,15 @@ function weld(list:THREE.BufferGeometry[]) {
     used.push({name,array,words:new Uint32Array(array.buffer,array.byteOffset,array.byteLength>>2),per:array.byteLength/data.count>>2})
   }
   const [{words:head},...tail]=used, count=head.length>>1
-  const owner=new Uint32Array(count), keep:number[]=[]
-  const equal=(i:number,j:number)=>tail.every(({words,per})=>{
-    for (let k=0;k<per;k++) if (words[i*per+k]!==words[j*per+k]) return false
+  const owner=new Uint32Array(count), keep=new Uint32Array(count)
+  let kept=0
+  const equal=(i:number,j:number)=>{
+    for (let t=0;t<tail.length;t++) {
+      const {words,per}=tail[t]
+      if (words[i*per]!==words[j*per] || per===2 && words[2*i+1]!==words[2*j+1]) return false
+    }
     return true
-  })
+  }
   for (let i=0;i<count;i++) {
     const a=head[2*i], b=head[2*i+1]
     let found=-1
@@ -139,16 +151,20 @@ function weld(list:THREE.BufferGeometry[]) {
         break
       }
     }
-    if (found<0) { found=keep.length; keep.push(i) }
+    if (found<0) { found=kept; keep[kept++]=i }
     owner[i]=found
   }
-  const bytes=4*used.reduce((sum,{per})=>sum+per,0), wide=keep.length>65535
+  const bytes=4*used.reduce((sum,{per})=>sum+per,0), wide=kept>65535
   // Worth it only when what the index costs is well below what the repeated vertices cost.
-  if (keep.length*bytes+count*(wide?4:2)>.92*count*bytes) return
+  if (kept*bytes+count*(wide?4:2)>.92*count*bytes) return
   const fresh:Fresh={}
   for (const {name,array,words,per} of used) {
-    const out=new Uint8Array(4*per*keep.length), to=new Uint32Array(out.buffer)
-    keep.forEach((v,u)=>{ for (let k=0;k<per;k++) to[u*per+k]=words[v*per+k] })
+    const out=new Uint8Array(4*per*kept), to=new Uint32Array(out.buffer)
+    for (let u=0;u<kept;u++) {
+      const v=keep[u]
+      to[u*per]=words[v*per]
+      if (per===2) to[2*u+1]=words[2*v+1]
+    }
     const typed=new (array.constructor as new(b:ArrayBuffer)=>THREE.TypedArray)(out.buffer)
     if (name==='uv') fresh.uv=new THREE.BufferAttribute(typed,2)
     else {

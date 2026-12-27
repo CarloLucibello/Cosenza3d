@@ -35,8 +35,10 @@ import { buildWest, type District } from './west.ts'
 const query=new URLSearchParams(location.search)
 const assets=new THREE.LoadingManager()
 const downloadShare=50
+let reached=0
 function progress(percent:number) {
-  const value=Math.round(percent)
+  // The last pictures may arrive while the city is already being built.
+  const value=reached=Math.max(reached,Math.round(percent))
   el<HTMLProgressElement>('loading-progress').value=value
   el('loading-percent').textContent=value+'%'
 }
@@ -122,48 +124,20 @@ async function start() {
 
   // Phones read KTX2 files written by scripts/ortofoto-telefono.py.
   const sheets=photos(renderer,assets,mobile)
-  const [near,far,connection,westHeights,northHeights,eastHeights,buildings,network,link,district,uptown,hillside,cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
+  // Only the ground and the sky need them: houses and places are built in the meantime.
+  const pictures=Promise.all(['city','corso','collegamento','nord','est','valley'].map(name=>sheets.load(name)).concat(sheets.load('sky',false)))
+  pictures.catch(()=>{})
+  const [near,far,connection,westHeights,northHeights,eastHeights,buildings,network,link,district,uptown,hillside,branches,surfaces,pavements]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),dem('nord.bin'),dem('est.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),loadJSON<LinkDistrict>('nord.json'),
     loadJSON<LinkDistrict>('est.json'),
-    sheets.load('city'),sheets.load('corso'),sheets.load('collegamento'),sheets.load('nord'),sheets.load('est'),
-    sheets.load('valley'),sheets.load('sky',false),picture('branches'),loadSurfaces(picture),
-    loadJSON<Sidewalks>('marciapiedi.json'),
+    picture('branches'),loadSurfaces(picture),loadJSON<Sidewalks>('marciapiedi.json'),
   ])
-  sheets.dispose()
-  const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
-  // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
-  for (const map of [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap]) {
-    map.colorSpace=THREE.SRGBColorSpace
-    map.anisotropy=4
-  }
-  panorama.colorSpace=THREE.SRGBColorSpace
-  panorama.wrapS=THREE.RepeatWrapping
+  // What vegetation() sets too late: textures are not uploaded again when these change.
   branches.wrapS=branches.wrapT=THREE.RepeatWrapping
-  await stage(downloadShare,'Preparazione del terreno…')
-  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama,branches,...surfaces.all])
-  let westFadeStart:number|undefined
-  let westLoad:Promise<boolean>|undefined
-  function loadWest(x:number,z:number):Promise<boolean>|undefined {
-    const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
-    const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
-    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= (()=>{
-      const west=photos(renderer,new THREE.LoadingManager(),mobile)
-      return west.load('ovest').finally(west.dispose)
-    })().then(async texture=>{
-      texture.colorSpace=THREE.SRGBColorSpace
-      texture.anisotropy=4
-      await upload(renderer,[texture])
-      westSheet.map.value=texture
-      westFadeStart=performance.now()
-      return true
-    }).catch(error=>{
-      console.error('Impossibile caricare l’ortofoto ovest',error)
-      return false
-    })
-    return undefined
-  }
+  await stage(downloadShare,'Lettura del rilievo…')
+  await upload(renderer,[branches,...surfaces.all])
   await step(56)
   const historic=landscape(near,far,network.rivers,connection,northHeights,eastHeights)
   await step(58)
@@ -171,7 +145,6 @@ async function start() {
   const treeData=[...network.trees,...link.network.trees,...district.network.trees,...uptown.network.trees,...hillside.network.trees]
   const {ground:survey,water,floor:waterFloor,bank,wet}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const ground=rampGround(survey)
-  const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
   const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
@@ -193,7 +166,40 @@ async function start() {
   const slope=buildEast(scene,hillside,upper.near,ground,mobile)
   await step(76)
   const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
-  await step(77)
+  await stage(77,'Preparazione del terreno…')
+  const [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama]=await pictures
+  sheets.dispose()
+  const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
+  // As above, for terrain() and daylight().
+  for (const map of [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap]) {
+    map.colorSpace=THREE.SRGBColorSpace
+    map.anisotropy=4
+  }
+  panorama.colorSpace=THREE.SRGBColorSpace
+  panorama.wrapS=THREE.RepeatWrapping
+  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama])
+  let westFadeStart:number|undefined
+  let westLoad:Promise<boolean>|undefined
+  function loadWest(x:number,z:number):Promise<boolean>|undefined {
+    const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
+    const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
+    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= (()=>{
+      const west=photos(renderer,new THREE.LoadingManager(),mobile)
+      return west.load('ovest').finally(west.dispose)
+    })().then(async texture=>{
+      texture.colorSpace=THREE.SRGBColorSpace
+      texture.anisotropy=4
+      await upload(renderer,[texture])
+      westSheet.map.value=texture
+      westFadeStart=performance.now()
+      return true
+    }).catch(error=>{
+      console.error('Impossibile caricare l’ortofoto ovest',error)
+      return false
+    })
+    return undefined
+  }
+  const {sky,light}=daylight(scene,mobile,panorama)
   const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
   await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
     cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile,wet)
