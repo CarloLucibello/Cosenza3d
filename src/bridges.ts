@@ -11,6 +11,7 @@ type Path = {
 }
 
 const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [] })
+const castleFootbridge = 1271724653 // The entrance and walking surface are in castle.ts.
 
 function vertex(batch: Batch, p: Vec, color: THREE.Color) {
   const i = batch.positions.length / 3
@@ -380,6 +381,7 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
   const obstacles:Obstacle[]=[]
   const detailed=makeBatch()
   for(const {p,w,kind,id,name,y} of bridges) {
+    if(id===castleFootbridge)continue
     if(p.length<2 || name==='Ponte San Francesco da Paola')continue // modelled in src/corso/calatrava.ts
     if(id===112628063) {
       const path=line(p)
@@ -418,7 +420,7 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
 
 export function footbridges(bridges:Network['bridges'], ground:Ground):Ground {
   const decks=bridges.flatMap(({p,w,kind,id,y})=>{
-    if(p.length<2 || kind==='narrow_gauge' || kind==='rail' || kind==='motorway') return []
+    if(p.length<2 || id===castleFootbridge || kind==='narrow_gauge' || kind==='rail' || kind==='motorway') return []
     const plan=bridgePlan(p,w,kind,ground,y)
     if(!plan) return []
     const {a,b,axis,length,at,point,approach}=plan

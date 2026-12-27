@@ -16,7 +16,7 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   const b=new Batch(y=>.86+.14*THREE.MathUtils.smoothstep(y,-7,7))
   const {walls,cap,prism,box,fbox,flat,slab}=tools(b)
   const solids:Obstacle[]=[]
-  const solid=(ring:Point[],top:number)=>solids.push({ring:ring.map(toWorld),top:base+top})
+  const solid=(ring:Point[],top:number,tread?:true)=>solids.push({ring:ring.map(toWorld),top:base+top,...(tread?{tread}:{})})
   const rng=random(1953)
   const jitter=(v:number)=>(rng()-.5)*v
   const ring4=(a:Point,c:Point,thick:number):Point[]=>{
@@ -61,7 +61,8 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   }
   function bar(a:Vec,c:Vec,t=.035) {
     const d=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]).normalize()
-    const h=new THREE.Vector3().crossVectors(d,new THREE.Vector3(0,1,0)).normalize().multiplyScalar(t)
+    const axis=Math.abs(d.y)>.95?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)
+    const h=new THREE.Vector3().crossVectors(d,axis).normalize().multiplyScalar(t)
     const v=new THREE.Vector3().crossVectors(h,d).normalize().multiplyScalar(t)
     const corner=(p:Vec,i:number):Vec=>{const s=[[1,1],[-1,1],[-1,-1],[1,-1]][i];return [p[0]+h.x*s[0]+v.x*s[1],p[1]+h.y*s[0]+v.y*s[1],p[2]+h.z*s[0]+v.z*s[1]]}
     for (let i=0;i<4;i++) {
@@ -70,14 +71,26 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     }
   }
   /** Steel handrail on posts, level or following a slope from height ya to yc. */
-  function railing(a:Point,c:Point,ya:number,h=1,step=3,yc=ya) {
+  function railing(a:Point,c:Point,ya:number,h=1,step=3,yc=ya,
+    bars:readonly (readonly [number,number])[]=[[.45,.035],[1,.035]], post=.04) {
     const n=Math.max(1,Math.round(Math.hypot(c[0]-a[0],c[1]-a[1])/step))
-    for (let i=0;i<=n;i++) { const p=lerp(a,c,i/n), y=ya+(yc-ya)*i/n; bar([p[0],y,p[1]],[p[0],y+h,p[1]],.04) }
-    for (const k of [.45,1]) bar([a[0],ya+h*k,a[1]],[c[0],yc+h*k,c[1]],.035)
+    for (let i=0;i<=n;i++) { const p=lerp(a,c,i/n), y=ya+(yc-ya)*i/n; bar([p[0],y,p[1]],[p[0],y+h,p[1]],post) }
+    for (const [k,r] of bars) bar([a[0],ya+h*k,a[1]],[c[0],yc+h*k,c[1]],r)
   }
 
   // ---- mound: battered rubble base around the whole plan -----------------------------------------
   const north=-35.6
+  const portalWest=-7.6, portalEast=-4.7, portalBack=-32.5
+  const throughPortico=(ring:Point[]):Point[]=>{
+    const edge=(x:number)=>{
+      const index=ring.findIndex(([u,z])=>z<=north && u>=x)
+      const a=ring[index-1], b=ring[index]
+      return {index, point:lerp(a,b,(x-a[0])/(b[0]-a[0]))}
+    }
+    const west=edge(portalWest), east=edge(portalEast)
+    return [...ring.slice(0,west.index),west.point,[portalWest,portalBack],
+      [portalEast,portalBack],east.point,...ring.slice(east.index)]
+  }
   const plan:Point[]=[[-24.2,north],[-.3,north],[-.3,-36.3],[19.2,-36.3],[19.2,-20.2],[16.7,-20.2],[15.7,30.5],[19.5,30.9],[22.9,33.7],[22.8,38.9],[19.4,41.5],[15.1,41.2],[12.7,39.3],[12.4,35.5],[-22.8,35.5],[-22.8,22.1],[-23.7,-12.3],[-24.1,-28.6]]
   const cordon=-.15
   const mid:Point[]=[]
@@ -132,13 +145,22 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     })
     columns.forEach(c=>mid.push(lerp(c.top,c.bottom,.5)))
     const band=offset(plan,.22)
-    walls('ashlar',C.ash,band,cordon-.25,cordon+.55)
+    const side=(p:Point,q:Point)=>{
+      const s=Math.sign(area(band))
+      b.face('ashlar',C.ash,[(q[1]-p[1])*s,0,-(q[0]-p[0])*s],[p[0],cordon-.25,p[1]],[q[0],cordon-.25,q[1]],[q[0],cordon+.55,q[1]],[p[0],cordon+.55,p[1]])
+    }
     for (let i=0;i<band.length;i++) {
       const j=(i+1)%band.length
-      b.face('ashlar',C.ash,[0,1,0],[plan[i][0],cordon+.55,plan[i][1]],[plan[j][0],cordon+.55,plan[j][1]],[band[j][0],cordon+.55,band[j][1]],[band[i][0],cordon+.55,band[i][1]])
+      const spans=i===0?[[0,(portalWest-plan[0][0])/(plan[1][0]-plan[0][0])],[(portalEast-plan[0][0])/(plan[1][0]-plan[0][0]),1]]:[[0,1]]
+      for (const [t0,t1] of spans) {
+        const p=lerp(band[i],band[j],t0),q=lerp(band[i],band[j],t1)
+        const ip=lerp(plan[i],plan[j],t0),iq=lerp(plan[i],plan[j],t1)
+        side(p,q)
+        b.face('ashlar',C.ash,[0,1,0],[ip[0],cordon+.55,ip[1]],[iq[0],cordon+.55,iq[1]],[q[0],cordon+.55,q[1]],[p[0],cordon+.55,p[1]])
+      }
     }
   }
-  solid(mid,.6)
+  solid(throughPortico(mid),.6)
 
   // ---- courtyard ----------------------------------------------------------------------------------
   const yard:Point[]=[[-23.3,-12.3],[3.4,-12.3],[3.4,22.1],[-22.8,22.1]]
@@ -180,12 +202,35 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   for (const u of [2.05,5.85,9.65]) {
     flat(front,'plain',0x8a7d69,arch(u,0,2.9,3.85),-3.05)
     fbox(front,'plain',C.brick,u-.7,u+.7,6.2,8.9,-.02,.1)
-    flat(front,'plain',C.glass,[[u-.5,6.4],[u+.5,6.4],[u+.5,8.7],[u-.5,8.7]],.11)
+    fbox(front,'plain',0x70858f,u-.5,u+.5,6.4,8.7,.1,.11)
+    for (const x of [u-.48,u,u+.48]) fbox(front,'plain',0xa7aeb0,x-.022,x+.022,6.4,8.7,.11,.14)
+    for (const y of [6.41,6.53,6.65,6.77,6.89,7.01,8.69])
+      fbox(front,'plain',0x969da0,u-.49,u+.49,y-.014,y+.014,.11,.14)
     fbox(front,'ashlar',C.ash,u-.85,u+.85,8.9,9.15,-.02,.14)
   }
   for (const u of [0,12]) fbox(front,'ashlar',C.ash,u-.45,u+.45,-.3,10.4,0,.1)
   for (const u of [3.95,7.75]) { quoin(front,u,-.3,3.9,.9); fbox(front,'ashlar',C.ash,u-.6,u+.6,3.8,4.15,0,.14) }
-  for (const u of [2.05,5.85,9.65]) archRing(front,u,0,2.9,5.25,.32)
+  for (const u of [2.05,5.85,9.65]) {
+    archRing(front,u,0,2.9,5.25,.32)
+    const spring=5.25-2.9/2, stoneEnd=north+.68, steps=14
+    for (let j=0;j<steps;j++) {
+      const t0=Math.PI*j/steps, t1=Math.PI*(j+1)/steps
+      const radius=2.9/2-.06
+      const p=(t:number,z:number):Vec=>[-.3-u+Math.cos(t)*radius,spring+Math.sin(t)*radius,z]
+      const n:Vec=[-Math.cos((t0+t1)/2),-Math.sin((t0+t1)/2),0]
+      b.face('ashlar',0xded7c7,n,p(t0,north+.05),p(t1,north+.05),p(t1,stoneEnd),p(t0,stoneEnd))
+      b.face('plain',0xbfb8aa,n,p(t0,stoneEnd),p(t1,stoneEnd),p(t1,portalBack-.03),p(t0,portalBack-.03))
+    }
+    const x=-.3-u,z=-34.5
+    bar([x,3.32,z],[x,4.7,z],.011)
+    box('plain',C.iron,x-.15,x+.15,3.21,3.32,z-.15,z+.15)
+    box('plain',C.iron,x-.094,x+.094,2.94,2.99,z-.094,z+.094)
+    box('plain',0xe8ac62,x-.078,x+.078,2.99,3.21,z-.078,z+.078)
+    for (const a of [-1,1]) for (const c of [-1,1])
+      bar([x+a*.093,2.99,z+c*.093],[x+a*.139,3.21,z+c*.139],.012)
+  }
+  fbox(front,'ashlar',C.ash,4.75,6.95,.02,2.88,-3.2,-3.03)
+  fbox(front,'plain',0xd1c7b1,4.91,6.79,.15,2.66,-3.02,-2.96)
   for (const x of [-12.3,-.3]) fbox(frame([x,north],[0,-1]),'ashlar',C.ash,-.5,.5,-.3,10.4,0,.12)
   // tower block under a pitch rising to the south, terrace to its east
   const terrace=10.3
@@ -216,7 +261,9 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   opening(cf.F,18.4,6,.9,2,{rim:.16})
   solid(rect(-24.2,-20.2,north,-12.3),11.4)
   solid(rect(-20.2,-12.3,north,-12.3),13.4)
-  solid(rect(-12.3,3.4,north,-12.3),13.6)
+  const northWing=rect(-12.3,3.4,north,-12.3)
+  solids.push({ring:northWing.map(toWorld),top:base+13.6,overhead:true})
+  solid(throughPortico(northWing),10.4)
   solid(rect(-.3,6.6,-36.3,-22.6),15.8)
   solid(rect(6.6,19.2,-36.3,-20.2),terrace+.8)
 
@@ -308,20 +355,33 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
 
   // ---- entrance: timber walkway over the ditch, stone landing and steps ------------------------------------
   {
-    const x0=-8, x1=-4.4, g0=gl(-6.2,-50), landing=-44, deck=-.12
-    const count=Math.ceil((deck-g0)/.17), run=.32
-    box('rubble',C.wall,x0-.4,x1+.4,g0-1,deck,landing,-41.6,{key:'ashlar',color:C.grey})
+    const x0=-7.45, x1=-4.85, g0=gl(-6.15,-50), landing=-44, deck=0
+    const count=Math.ceil((deck-g0)/.17), run=.32, boardStart=-41.6
+    box('rubble',C.wall,x0-.4,x1+.4,g0-1,deck,landing,boardStart,{key:'ashlar',color:C.grey})
+    solid(rect(x0-.4,x1+.4,landing,boardStart),deck,true)
     for (let j=0;j<count-1;j++) {
       const top=deck-(j+1)*.17
-      box('ashlar',C.ash,x0,x1,g0-1,top,landing-(j+1)*run,landing-j*run)
+      const z0=landing-(j+1)*run,z1=landing-j*run
+      box('ashlar',C.ash,x0,x1,g0-1,top,z0,z1)
+      solid(rect(x0,x1,z0,z1),top,true)
     }
-    box('plain',C.wood,x0,x1,deck-.22,deck,-41.6,-34.6)
+    const boardEnd=-35.55, surface=deck+.025
+    box('plain',0x514638,x0,x1,deck-.22,deck,boardStart,boardEnd)
+    const gap=.04, boards=16, length=(boardEnd-boardStart-gap*(boards-1))/boards
+    for (let i=0;i<boards;i++) {
+      const start=boardStart+i*(length+gap)
+      box('plain',C.wood,x0,x1,deck,surface,start,start+length)
+    }
+    box('ashlar',C.path,x0,x1,deck,surface,boardEnd,portalBack)
+    const rails=[[.12,.009],[.34,.009],[.56,.009],[.78,.009],[1,.027]] as const
     for (const x of [x0,x1]) {
-      railing([x,-41.6],[x,-34.9],deck,1,1.8)
-      railing([x,landing],[x,landing-count*run],deck,1,1.8,deck-count*.17)
+      const upper:Point=[x,landing], end:Point=[x,boardEnd], lower:Point=[x,landing-count*run]
+      railing(upper,end,surface,1,1,surface,rails,.022)
+      solid(ring4(upper,end,.05),surface+1)
+      railing(upper,lower,surface,1,1.8,deck-count*.17,rails,.022)
+      solid(ring4(lower,upper,.05),surface+1)
     }
-    solid(rect(x0-.6,x1+.6,landing,-34.6),deck)
-    solid(rect(x0-.6,x1+.6,landing-count*run,landing),-1.2)
+    solid(rect(x0,x1,boardStart,portalBack),surface,true)
   }
   const lowest=(a:Point,c:Point,n=10)=>Math.min(...Array.from({length:n+1},(_,i)=>gl(...lerp(a,c,i/n))))
   const [ax0,ax1,az0,az1]=[6.7,15.2,-57.4,-44.6], top=1.2, annex=rect(ax0,ax1,az0,az1)
@@ -415,6 +475,11 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   group.name='Castello normanno-svevo'
   group.position.set(origin[0],base,origin[1])
   group.rotation.y=yaw
+  for (const u of [2.05,5.85,9.65]) {
+    const light=new THREE.PointLight(0xffe0b7,.55,6,2)
+    light.position.set(-.3-u,3.05,-34.5)
+    group.add(light)
+  }
   scene.add(group)
   return solids
 }

@@ -39,8 +39,8 @@ Anche la sagoma OSM, l'EUBUCCO `10d8a800217e4421-0` e `-1` e la [pagina del cast
 
 | Elemento | Nel modello | Foto a supporto | Sicurezza |
 |---|---|---|---|
-| Ingresso | Portico con tre arcate sulla facciata nord, in mezzo (x −12,3…−0,3). Arcate luce 2,9 m, chiave a 5,25 m, piedritti e ghiere in pietra da taglio, tre finestre con stipiti in mattoni sopra. | `Castello_Normanno_Svevo_Cosenza_131`, `CASTELLO_NORMANNO_SVEVO_COSENZA` (notturna), `Castello_vista_aerea` | numero e forma da foto; misure stimate |
-| Passerella | Impalcato in legno piano da 7 m sopra il fossato, parapetti in acciaio, scalinata di 18 gradini verso il piazzale | 131 (passerella e ringhiere), vista aerea | passerella da foto; scalinata e quote stimate |
+| Ingresso | Portico con tre arcate sulla facciata nord, in mezzo (x −12,3…−0,3). Arcate luce 2,9 m, chiave a 5,25 m, piedritti e ghiere in pietra da taglio, tre finestre con stipiti in mattoni sopra. Gli intradossi voltati corrono per circa 3 m; una porta è arretrata nel vano centrale. | `Castello_Normanno_Svevo_Cosenza_131`, `castello-arcate`, `castello-volta`, `CASTELLO_NORMANNO_SVEVO_COSENZA` (notturna), `Castello_vista_aerea` | numero e forma da foto; misure stimate |
+| Passerella | Impalcato ligneo largo 2,6 m sopra il fossato, tavole trasversali, parapetti in acciaio con cinque correnti, pavimento in pietra a filo sotto il portico e gradini verso il piazzale | `castello-portico`, `castello-arcate`, `castello-volta`, vista aerea | Forma da foto. Larghezza e quote stimate. |
 | Blocco est del lato nord («torre con le due grandi finestre») | A est del portico, sporge di 0,7 m (gradino della sagoma OSM), due finestre grandi sul fronte nord e due sul fronte est, tetto a falde che salgono verso sud (colmo a z −24,5, come nel LiDAR) con timpano a est, resto a terrazza con parapetto basso | 131 (a sinistra, finestre moderne), 133, `Castello_Normanno_Svevo_Cosenza_135` e `Cosenza_castello_normanno_svevo_1` (finestre viste da est), vista aerea | volume da foto; tetto e quote stimati |
 | Blocco ovest del lato nord | A ovest del portico, tetto a una falda che scende verso ovest, finestre piccole, muro nord e sud con sommità inclinata | 131 (a destra), 119 (a sinistra, muro con coronamento inclinato) | forma da foto; altezze stimate |
 | Tetto del portico | Due falde con colmo est-ovest, gronda più bassa dei blocchi vicini (circa 1,4 m sotto il blocco est) | 131, 133 | gronda da foto; pendenza stimata (circa 15°) |
@@ -81,7 +81,11 @@ Strada di accesso con ciottoli e fasce scure: 167 m lungo il lato est e nord, pi
 
 ## Collisioni
 
-Venti sagome in `solids`, tutte con la stessa quota della geometria visibile (±0,5 m): piattaforma e scarpata a +0,6 m, tre corpi dell'ala nord (portico incluso), torre a nord-est (colmo) e terrazza, ala est con ringhiera, ala sud, torre dell'ascensore, torre ottagonale, rudere a fasce, muro ovest, passerella e scalinata, annesso, muri del piazzale (porta lasciata libera). La corte resta libera: nessuna sagoma copre il prato oltre la piattaforma bassa (+0,6 m), cioè il drone può entrarvi a 2,1 m dal prato. Verificato con un controllo a parte, non salvato nel repository: su 696 punti del prato 642 hanno quota di collisione 0,6 m; gli altri 54 sono a meno di 1,3 m dal rudere, dall'ascensore o dai muri.
+Le sagome di collisione seguono piattaforma, ali, terrazze, torri, rudere, passerella e muri del piazzale. Nel vano centrale la collisione aerea segue la copertura e si cammina sul pavimento fino al portone. Nella corte si può volare sopra la piattaforma bassa (+0,6 m). Su 696 punti del prato, 642 hanno quota di collisione 0,6 m. Gli altri 54 sono a meno di 1,3 m dal rudere, dall’ascensore o dai muri.
+
+Tavolato, pianerottolo, gradini e pavimento del portico forniscono le quote pedonali. Il modello sostituisce geometria e appoggio del ponte OSM `1271724653`. Il controllo in Node verifica la quota sul legno e sotto il portico.
+
+Il confronto dalla passerella usa la posa `castello-arcate`, stimata dalle aperture e dalla gronda. [Prima](volo/castello-isonzo/castello-prima.jpg) · [Dopo](volo/castello-isonzo/castello-dopo.jpg)
 
 ## Costi
 

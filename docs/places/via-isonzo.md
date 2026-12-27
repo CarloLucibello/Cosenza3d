@@ -11,7 +11,7 @@ Un fronte è leggibile se in almeno una foto dal 2015 in poi si contano piani e 
 | Strada | Fronti leggibili | Lunghezza | Nota |
 |---|---:|---:|---|
 | **Via Isonzo** | 9 su 13 | 220 m | Foto del maggio 2026 a 2048 pixel, più una di agosto |
-| Piazza della Riforma | circa 9 su 12 | 120 m | È una piazza. Buona candidata per il prossimo turno |
+| [Piazza della Riforma](piazza-della-riforma.md) | circa 9 su 12 | 120 m | Conteggio preliminare, da verificare sui fronti |
 | Viale degli Alimena | 5 | 700 m | Ex INAM su due lati, Eurospar e i due palazzi vicini |
 | Piazza Loreto e via Misasi | circa 10 | 900 m | Chiome fitte davanti ai fronti di via Misasi |
 | Viale Mancini | circa 7 | 2 km | Palazzi lontani dalla camera, tratti da localizzare |
@@ -72,7 +72,7 @@ La via finisce contro una scalinata larga 12,6 m che sale da 241 a circa 250 m f
 - **Dal LiDAR:** quote dei ripiani, salto di 6 m fra i due corpi del palazzo ocra (gronde a 258,9 e 265 m), cime dell'araucaria e del cedro a 268 e 271 m.
 - **Stimato:** numero dei gradini (circa 54), diametro della vasca (4,4 m), posizione dei ripiani lungo la salita.
 
-Araucaria, cedro e siepi usano le [piante del gioco](../../src/vegetation.ts). L'araucaria sovrappone due colonne e una chioma tonda in cima. Gli alberi generici di `network.json` negli stessi punti si tolgono da soli, perché cadono sugli ostacoli della scalinata.
+L’araucaria ha un fusto inclinato, palchi di rami più larghi in alto e ciuffi di fogliame distribuiti lungo i rami. Sul telefono si usano meno palchi e ciuffi. La cima è a circa 268 m dal LiDAR. La geometria dei palchi è stimata dalle foto del 2026. I ciuffi, il cedro e le siepi riusano le [piante del gioco](../../src/vegetation.ts). Gli ostacoli della scalinata escludono gli alberi generici sovrapposti.
 
 ## Costo
 
@@ -88,14 +88,14 @@ Rispetto al LiDAR lo scarto mediano delle quote è −0,08 m e quello medio 1,39
 
 Il lavoro ha richiesto circa un'ora e mezza con quattro agenti, comprese le aggiunte al generatore e la ricerca delle foto. Con le pose già risolte, descrivere un isolato visto in foto richiede pochi minuti. Il tempo va soprattutto nelle parti fuori dal generatore: portico e scalinata hanno preso 35 e 47 minuti di agente.
 
-Il margine sul telefono è quasi esaurito: per la prossima strada serve la [città a blocchi](https://github.com/CarloLucibello/Cosenza3d/issues/28), oppure alleggerire altrove.
+La tabella riporta il costo all’integrazione iniziale di via Isonzo. Il volo è stato misurato di nuovo dopo il lavoro su Castello e araucaria. [Misure e limite attuali](../prova-di-volo.md#castello-e-araucaria)
 
 ## Differenze note
 
 - I ponteggi sull'ex INPS e la recinzione di cantiere, visti nel 2026, sono temporanei e non ci sono.
 - Il bugnato ha solo i giunti orizzontali. I timpani sopra le finestre sono cornici piatte. Le ringhiere curve della clinica sono dritte.
 - I mattoni dell'ex INPS non hanno corsi leggibili.
-- Le chiome hanno foglie più grandi del vero da vicino. L'araucaria reale ha rami a palchi e una cima più larga.
+- Le chiome generiche hanno foglie più grandi del vero da vicino.
 - Mancano condizionatori, piante sui balconi, graffiti, cartelli e grate del palazzo ocra. → [#72](https://github.com/CarloLucibello/Cosenza3d/issues/72)
 - Riguardano tutto il gioco: auto semplificate, asfalto uniforme e azzurrino, riflesso caldo sotto i balconi.
 
@@ -109,5 +109,7 @@ A sinistra il gioco prima della modifica, a destra dopo, dalla stessa posa.
 ![Ex INPS](../volo/via-isonzo/inps.jpg)
 ![Ex clinica Santoro](../volo/via-isonzo/clinica.jpg)
 ![Scalinata dei Leoni](../volo/via-isonzo/scalinata.jpg)
+
+L’araucaria è stata ripresa di nuovo dalla stessa posa fotografica. [Prima](../volo/castello-isonzo/isonzo-prima.jpg) · [Dopo](../volo/castello-isonzo/isonzo-dopo.jpg)
 ![Incrocio con via Monte Grappa](../volo/via-isonzo/incrocio.jpg)
 ![Dall'alto](../volo/via-isonzo/alto.jpg)

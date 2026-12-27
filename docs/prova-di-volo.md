@@ -328,7 +328,7 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 | Zona ovest | blocchi semplici con i colori delle case, in due metà | 800 m |
 | Blocchi semplici | contorni con meno angoli, senza edifici sotto 60 m² | 1200 m |
 
-I limiti di questa versione erano 265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie. [Limiti attuali](#facciate-per-epoca)
+I limiti di questa versione erano 265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie. [Limiti attuali](#castello-e-araucaria)
 
 ### Ora del giorno
 
@@ -354,6 +354,20 @@ Massimi nei due voli guidati del 27 dicembre 2026 su Chromium con touch emulato,
 | Geometrie, MB | 57 | 58 | 82 | 82 | 83 |
 
 Lo shader disegna il piano terra sulla stessa superficie dei piani superiori. Su telefono i tetti senza coppi condividono il materiale delle pareti, i balconi larghi si uniscono e i parapetti pieni sostituiscono le ringhiere traforate. I cinque file di dati occupano circa 237 kB in più con gzip. [Viste prima e dopo](places/facciate-per-epoca.md#prova-tra-loreto-e-il-busento)
+
+### Castello e araucaria
+
+Massimi dei due voli guidati il 28 dicembre 2026, con Chromium 156 e touch emulato a 844 × 390. Il confronto parte da `e7d84f0`. La stima viene dalle allocazioni WebGL.
+
+| Misura | Centro prima | Centro dopo | Corso prima | Corso dopo | Limite |
+|---|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 240 | 239 | 223 | 223 | 240 |
+| Triangoli | 764.693 | 767.033 | 785.116 | 786.236 | 795.000 |
+| Chiamate nel fotogramma delle ombre | 548 | 546 | 539 | 538 | 550 |
+| Texture, MB | 97 | 97 | 100 | 100 | 102 |
+| Geometrie, MB | 59 | 59 | 83 | 84 | 90 |
+
+Il limite delle geometrie passa da 83 a 90 MB. Nel volo sul Corso la stima arriva a 84 MB, con 6 MB di margine. [Portico](castello.md) · [Araucaria](places/via-isonzo.md#scalinata-dei-leoni)
 
 ## Prove su telefoni reali
 
