@@ -91,13 +91,16 @@ Durante l’accesso, il browser conserva la bozza con la foto in IndexedDB e ne 
    VITE_SUPABASE_URL='<API_URL>' VITE_SUPABASE_PUBLISHABLE_KEY='<PUBLISHABLE_KEY>' npm run dev -- --host localhost
    ```
 
-4. In **Accedi** usa un indirizzo fittizio e leggi il codice nella casella locale Mailpit. Puoi ripetere il flusso con Chromium, un indirizzo di prova generato e una foto sintetica.
+4. In **Accedi** usa un indirizzo fittizio e leggi il codice nella casella locale Mailpit. Il collaudo può ripetere il flusso in Chromium con due account fittizi e una foto sintetica. Passa a `COLLECTION_STACK` il nome dello stack di prova per includere anche la revisione.
 
    ```sh
-   COLLECTION_MAIL_URL='<MAILPIT_URL>' npm run check:collection
+   COLLECTION_MAIL_URL='<MAILPIT_URL>' COLLECTION_STACK=contributi-dev \
+     npx --package=supabase@3.8.0 -- npm run check:collection
    ```
 
-   Il collaudo prova una risposta persa, la ripresa della bozza dopo l’accesso, un caricamento interrotto e lo storico dopo l’invio. Le catture sono in `.cache/collection/`. Per la suite `npm test` lascia vuote le variabili Vite della raccolta. Quando hai finito, ferma Vite, la funzione e Moto, poi esegui `npx supabase@3.8.0 stop --stack contributi-dev` con il runtime sperimentale attivo.
+   Il collaudo prova una risposta persa, la ripresa della bozza, il limite di 20 schede per account e i due storici. Per la revisione abilita e revoca il secondo account nel database locale e verifica il download e i conteggi dopo l’approvazione. Nel browser simula la risposta di R2 a un link scaduto, così può provare un nuovo tentativo sia per il caricamento sia per la lettura. `npm test` verifica le durate di 15 e 5 minuti facendo avanzare l’orologio dell’archivio simulato. [CORS di R2](https://developers.cloudflare.com/r2/buckets/cors/)
+
+   Le catture sono in `.cache/collection/`. Per la suite `npm test` lascia vuote le variabili Vite della raccolta. Quando hai finito, ferma Vite, la funzione e Moto, poi esegui `npx supabase@3.8.0 stop --stack contributi-dev` con il runtime sperimentale attivo.
 
 ## Servizi online
 

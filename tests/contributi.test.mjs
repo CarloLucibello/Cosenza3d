@@ -17,8 +17,12 @@ async function signed(request, url) {
   const query = url.searchParams, given = query.get('X-Amz-Signature')
   if (!given) return request.headers.authorization?.includes('Credential=prova/')
   const names = query.get('X-Amz-SignedHeaders').split(';').filter(name => name !== 'host')
-  const datetime = query.get('X-Amz-Date'), plain = new URL(url.pathname, url)
-  plain.searchParams.set('X-Amz-Expires', query.get('X-Amz-Expires'))
+  const datetime = query.get('X-Amz-Date')
+  const seconds = query.get('X-Amz-Expires')
+  const issued = Date.parse(datetime.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'))
+  if (!(Date.now() < issued + Number(seconds) * 1000)) return false
+  const plain = new URL(url.pathname, url)
+  plain.searchParams.set('X-Amz-Expires', seconds)
   const again = await new AwsClient({ ...keys, service: 's3', region: 'auto' }).sign(plain, {
     method: request.method, headers: Object.fromEntries(names.map(name => [name, request.headers[name] ?? ''])),
     aws: { signQuery: true, allHeaders: true, datetime },
@@ -112,12 +116,18 @@ test('ogni rete invia cinque segnalazioni al giorno e ogni account venti', async
   assert.equal((await send(text())).status, 200)
 })
 
-test('una foto passa dal caricamento firmato all’archivio privato', async () => {
+test('una foto passa dal caricamento firmato all’archivio privato anche dopo un URL scaduto', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
   const report = withPhoto()
   assert.equal((await send(report)).status, 401)
-  const { status, stato, caricamenti } = await send(report, { user: anna })
-  assert.deepEqual([status, stato], [200, 'in_attesa'])
+  const first = await send(report, { user: anna })
+  assert.deepEqual([first.status, first.stato], [200, 'in_attesa'])
   assert.equal((await confirm(report.id, anna)).status, 409)
+  assert.equal(new URL(first.caricamenti.originale.url).searchParams.get('X-Amz-Expires'), '900')
+  t.mock.timers.tick(900_000)
+  assert.equal((await upload(first.caricamenti.originale, original)).status, 403)
+  const { codice, caricamenti } = await send(report, { user: anna })
+  assert.equal(codice, first.codice)
 
   assert.equal((await upload(caricamenti.originale, original, 'text/html')).status, 403)
   assert.equal((await upload(caricamenti.originale, Buffer.alloc(5000))).status, 403)
@@ -134,7 +144,8 @@ test('una foto passa dal caricamento firmato all’archivio privato', async () =
   assert.deepEqual([photo.vista, photo.a_piedi, photo.credito, photo.latitudine], [[75.6, 242.19, -36.5, 180, 0], true, 'Anna', 39.2931])
 })
 
-test('soltanto i revisori ottengono URL temporanei per i file già archiviati', async () => {
+test('soltanto i revisori ottengono URL temporanei per i file già archiviati', async t => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
   const report = withPhoto()
   const { caricamenti } = await send(report, { user: anna })
   const [photo] = await data.server('select id from foto')
@@ -149,6 +160,7 @@ test('soltanto i revisori ottengono URL temporanei per i file già archiviati', 
   await upload(caricamenti.originale, original)
   await upload(caricamenti.revisione, review)
   assert.equal((await confirm(report.id, anna)).status, 200)
+  const urls = []
   for (const [versione, name, bytes] of [['revisione', photo.id + '.jpg', review], ['originale', photo.id + '.heic', original]]) {
     const file = await read(bruno, versione)
     assert.deepEqual([file.status, file.nome], [200, name])
@@ -158,7 +170,12 @@ test('soltanto i revisori ottengono URL temporanei per i file già archiviati', 
     assert.equal(response.status, 200)
     assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes)
     assert.equal((await fetch(new URL(url.pathname, url))).status, 403)
+    urls.push(url)
   }
+  t.mock.timers.tick(300_000)
+  for (const url of urls) assert.equal((await fetch(url)).status, 403)
+  const renewed = await read(bruno)
+  assert.equal((await fetch(renewed.url)).status, 200)
   await data.db.query('delete from revisori where utente = $1', [bruno])
   assert.equal((await read(bruno)).status, 403)
 })
