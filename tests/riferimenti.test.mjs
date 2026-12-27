@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { catalogo, copertura, indice, mappa, scarica, verifica } from '../scripts/riferimenti.mjs'
 import { griglia, settore } from '../scripts/settori.mjs'
 import { render } from '../scripts/galleria.mjs'
+import { aggiorna, leggiCoppie, markdown, seleziona } from '../scripts/confronti.mjs'
 
 test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', () => {
   const zones = catalogo()
@@ -17,6 +18,20 @@ test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', ()
   for (const z of zones) {
     for (const place of copertura(z)) assert.ok(place.shots.length, place.id)
   }
+})
+
+test('si aggiorna una coppia fotografica dal manifesto senza riscrivere il resto dell’issue', () => {
+  const coppie = leggiCoppie()
+  const selected = seleziona(coppie, ['duomo-portale', 'casali-stazione'])
+  const [duomo] = selected
+  const base = 'https://github.com/esempio/cosenza/blob/prima/docs/volo'
+  const nuovo = base.replace('/prima/', '/dopo/')
+  const text = 'Introduzione\n\n' + markdown(selected, base) + '\nNota finale\n'
+  const revised = aggiorna(text, [duomo], nuovo)
+  assert.equal(revised, text.replace(`${base}/duomo-portale.jpg`, `${nuovo}/duomo-portale.jpg`))
+  assert.match(revised, /casali-stazione\.jpg\?raw=true/)
+  assert.throws(() => seleziona(coppie, ['inesistente']), /sconosciuta/)
+  assert.throws(() => aggiorna(markdown([duomo], base), selected, nuovo), /casali-stazione/)
 })
 
 test('la griglia copre i bordi della città e conta le foto una volta per settore', () => {
