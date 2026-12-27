@@ -88,7 +88,7 @@ async function start() {
   const historic=landscape(near,far,network.rivers,connection)
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
   const treeData=[...network.trees,...link.network.trees,...district.network.trees]
-  const {ground,water,floor:waterFloor}=connectedWater(rivers,westGround(westHeights,historic.ground))
+  const {ground,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
@@ -101,7 +101,7 @@ async function start() {
   const outer=buildWest(scene,district,ground,mobile)
   const between=buildLink(scene,link,ground,mobile)
   terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
-    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,soil,true)
+    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,soil,true,bank)
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
     ring:b.ring,holes:b.holes,top:buildingTop(b,ground)

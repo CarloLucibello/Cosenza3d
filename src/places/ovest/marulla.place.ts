@@ -1,10 +1,11 @@
 import * as THREE from 'three'
+import type { Building } from '../../buildings.ts'
 import { type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
-import { Kit, frame, paint, type Frame, type P3 } from '../kit.ts'
+import { Kit, frame, paint, type Frame, type P2, type P3 } from '../kit.ts'
 import { oval, stadium, track } from './pista.ts'
 
-const cx=-2430.62, cz=-2243.5
+const id='3492258727714c79-0', cx=-2430.62, cz=-2243.5
 const up:P3=[0,1,0]
 
 function pitch(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
@@ -53,73 +54,109 @@ const letters=[
   '111 111 111 111 1001 111 101'
 ]
 
-function grandstands(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
-  const rows=28, radius=(row:number)=>48+row*1.08, height=(row:number)=>y+2.1+row*.48
-  const ring=(row:number)=>stadium(f,radius(row))
-  const p=(t:number,row:number,h:number):P3=>{
-    const [x,z]=oval(f,radius(row),t)
-    return [x,h,z]
+// Foot and top of the stands in each of the 128 sectors of the ring, from the LiDAR of 2009 (scripts/ovest.py):
+// radius and height above sea level.
+type Terraces = { r0:number[], h0:number[], r1:number[], h1:number[] }
+
+// The rows rise from the foot to the top in `rows` regular steps. A tread is as high as the end of the slope that
+// it covers, so that it never goes under the ground, which the data keeps lower under the stands.
+function terraces(kit:Kit,f:Frame,ground:Ground,{r0,h0,r1,h1}:Terraces,obstacles:Obstacle[]) {
+  const rows=16, bands=4, groups=16
+  const radius=(t:number,j:number)=>r0[t%128]+(r1[t%128]-r0[t%128])*j/rows
+  const tread=(t:number,k:number)=>h0[t%128]+(h1[t%128]-h0[t%128])*(k+1)/rows+.1
+  const point=(t:number,j:number,y:number):P3=>{
+    const [x,z]=oval(f,radius(t,j),t)
+    return [x,y,z]
   }
-  kit.cap('apron',ring(0),y+.086,[stadium(f,43.8)])
-  kit.walls('concrete',ring(0),y,height(0),true)
-  for (let row=0;row<rows;row++) {
-    const h=height(row)
-    if (row%4===0) obstacles.push({ring:ring(row+4),holes:[ring(row)],top:height(row+4)})
-    for (let t=0;t<128;t++) {
-      const step=t%8===0 || row===13
-      const letter=t>=2 && t<30 && row>=15 && row<25 && letters[Math.floor((24-row)/2)][t-2]==='1'
-      const block=Math.floor(t/8)+Math.floor(row/14)
-      const m=letter?'white':step?'concrete':t>=98 && t<106?'green':block%3===0?'blue':'red'
-      const a=p(t,row,h), b=p(t+1,row,h), c=p(t+1,row+1,h), d=p(t,row+1,h)
+  const low=(t:number,j:number)=>{
+    const [x,z]=oval(f,radius(t,j),t)
+    return ground(x,z)-.3
+  }
+  const heights=(t:number,k:number)=>k<0?low(t,0):tread(t,k)
+  for (let t=0;t<128;t++) {
+    const east=t>=2 && t<30
+    for (let k=0;k<rows;k++) {
+      const aisle=t%8===0 || k===rows/2
+      const column=t-2, letter=east && k>=1 && k<11 && letters[Math.floor((10-k)/2)][column]==='1'
+      const m=letter?'white':aisle?'concrete':t>=112 && t<120?'green':(Math.floor(t/8)+Math.floor(k/(rows/2)))%3===0?'blue':'red'
+      const a=point(t,k,tread(t,k)), b=point(t+1,k,tread(t+1,k)), c=point(t+1,k+1,tread(t+1,k)), d=point(t,k+1,tread(t,k))
       kit.face(m,up,a,b,c,d)
-      kit.face(m,[cx-d[0],0,cz-d[2]],c,d,p(t,row+1,h+.48),p(t+1,row+1,h+.48))
+      const e=point(t,k,heights(t,k-1)), g=point(t+1,k,heights(t+1,k-1))
+      kit.face(m,[cx-a[0],0,cz-a[2]],e,g,b,a)
     }
+    // The outer side: a wall down to the ground, high on the north curve and short elsewhere.
+    const a=point(t,rows,tread(t,rows-1)), b=point(t+1,rows,tread(t+1,rows-1))
+    kit.face('concrete',[a[0]-cx,0,a[2]-cz],a,b,point(t+1,rows,low(t+1,rows)),point(t,rows,low(t,rows)))
   }
-  const top=height(rows), outside=ring(rows)
-  kit.walls('concrete',outside,y-1.6,top)
-  kit.band('steel',outside,top-.7,top,.64)
-  kit.band('concrete',outside,y+5.4,y+5.8,.7)
-  kit.band('concrete',outside,top,top+.86,.2)
-  kit.walls('concrete',outside,top,top+.86,true)
-  for (let i=0;i<128;i++) {
-    const a=outside[i], b=outside[(i+1)%128]
-    const normal:[number,number]=[a[0]-cx,a[1]-cz]
-    kit.panel('dark',a,b,y+6.6,y+9.3,normal,.1)
-    if (i%2===0) kit.panel('gate',a,b,y+.15,y+4.4,normal,.11)
-    if (i%4===0) {
-      const buttress=[oval(f,78,i),oval(f,80,i),oval(f,80,i+.26),oval(f,78,i+.26)]
-      kit.prism('concrete',buttress,y-1.2,top)
-      obstacles.push({ring:buttress,top})
-    }
-  }
-  const press=f.rect(-51,51,-82,-75)
-  kit.prism('concrete',press,y-1,top+4)
-  for (const side of [-1,1]) {
-    const v=side===1?-75:-82, [x,z]=f.p2(0,side)
-    for (let u=-50;u<50;u+=5) {
-      kit.panel('dark',f.p2(u,v),f.p2(u+4.6,v),top+.2,top+3.45,[x-cx,z-cz])
-      if (side<0) {
-        kit.panel('gate',f.p2(u+.4,v),f.p2(u+4,v),y+.1,y+4.5,[x-cx,z-cz])
-        for (const h of [6,10.5])
-          kit.panel('dark',f.p2(u+.13,v),f.p2(u+4.61,v),y+h,y+h+2.5,[x-cx,z-cz])
-      }
-    }
-  }
-  for (let u=-54;u<54;u+=6) {
-    const outer=-86+5*(u/54)**2
-    const roof=f.rect(u,u+6,outer,outer+28)
-    kit.prism('roof',roof,top+4.6,top+5.45)
-    kit.cap('steel',roof,top+4.6,[],true)
-    kit.prism('steel',f.rect(u,u+.32,outer,outer+28),top+5.45,top+5.73)
-    kit.prism('steel',f.rect(u,u+.32,-78,-77),y,top+4.65)
-    obstacles.push({ring:roof,top:top+5.73})
+  for (let g=0;g<groups;g++) for (let band=0;band<bands;band++) {
+    const from=band*rows/bands, to=(band+1)*rows/bands, t0=g*8
+    const outer=Array.from({length:9},(_,i)=>oval(f,radius(t0+i,to),t0+i))
+    const inner=Array.from({length:9},(_,i)=>oval(f,radius(t0+i,from),t0+i)).reverse()
+    const top=Math.max(...Array.from({length:9},(_,i)=>tread(t0+i,to-1)))
+    obstacles.push({ring:[...outer,...inner],top})
   }
 }
 
-function build(ground:Ground) {
+// Roofs of the covered stands in the frame of the pitch (u to the north end, v to the east), with their height
+// above it and the line of their columns: measured on the LiDAR surface of 2009.
+const roofs=[
+  {outline:[[56,-90],[44,-94.5],[11,-98.5],[-24,-97.5],[-56,-92.5],[-58,-84],[-56,-70],[-34,-72],[0,-74],[22,-74],[52,-69],[56,-78]],
+    height:21.35, material:'roof', closed:true, column:(u:number)=>-97.6+6*(u/57)**2},
+  {outline:[[53,69.5],[48,67.5],[27,72.5],[-2.5,74.5],[-28,72.5],[-54,67.5],[-56,76.5],[-27,82.5],[23,82.5],[45,77.5],[52,78.5]],
+    height:11.45, material:'white', closed:false, column:(u:number)=>81.6-8*(u/57)**2}
+] as const
+
+// Seats under the west roof, between the measured stand and the rear wall. The laser cannot see them: their slope is assumed.
+function upperTier(kit:Kit,f:Frame,y:number,obstacles:Obstacle[],back:(u:number)=>number) {
+  const rows=14, low=4.6, high=15.4, front=(u:number)=>-75.2+4.4*(u/52)**2
+  const line=(u:number,k:number)=>front(u)+(back(u)-front(u))*k/rows
+  const level=(k:number)=>y+low+(high-low)*k/rows
+  for (let u=-52;u<52;u+=2) for (let k=0;k<rows;k++) {
+    const p=(s:number,j:number,h:number)=>f.p3(s,h,line(s,j)), h=level(k+1)
+    const aisle=(u+52)%16===0 || k===7, m=aisle?'concrete':(Math.floor((u+52)/16)+Math.floor(k/7))%2?'blue':'red'
+    kit.face(m,up,p(u,k,h),p(u+2,k,h),p(u+2,k+1,h),p(u,k+1,h))
+    const [ax,,az]=p(u,k,h)
+    kit.face(m,[cx-ax,0,cz-az],p(u,k,k?level(k):y),p(u+2,k,k?level(k):y),p(u+2,k,h),p(u,k,h))
+  }
+  for (const u of [-52,52]) for (let k=0;k<rows;k++) {
+    const p=(j:number,h:number)=>f.p3(u,h,line(u,j)), a=f.p3(0,0,0), b=f.p3(Math.sign(u),0,0)
+    kit.face('concrete',[b[0]-a[0],0,b[2]-a[2]],p(k,y-.5),p(k+1,y-.5),p(k+1,level(k+1)),p(k,level(k+1)))
+  }
+  for (let u=-52;u<52;u+=26) for (let k=0;k<rows;k+=7) {
+    const corner=(s:number,j:number)=>f.p2(s,line(s,j)), across=[0,1,2].map(i=>u+13*i)
+    obstacles.push({ring:[...across.map(s=>corner(s,k)),...across.reverse().map(s=>corner(s,k+7))],top:level(k+7)})
+  }
+}
+
+function covers(kit:Kit,f:Frame,y:number,ground:Ground,obstacles:Obstacle[]) {
+  for (const {outline,height,material,closed,column} of roofs) {
+    const ring=outline.map(([u,v])=>f.p2(u,v)), top=y+height
+    kit.prism('steel',ring,top-.7,top-.1,material)
+    kit.cap('steel',ring,top-.7,[],true)
+    obstacles.push({ring,top})
+    for (let u=-48;u<=48;u+=8) {
+      const v=column(u), post=f.rect(u-.3,u+.3,v-.3,v+.3)
+      kit.prism('steel',post,(x,z)=>ground(x,z)-.5,top-.7)
+      obstacles.push({ring:post,top})
+    }
+    if (closed) upperTier(kit,f,y,obstacles,column)
+    // The tribune is closed behind, as the photos show, on the line of the columns.
+    if (closed) for (let u=-56;u<56;u+=4) {
+      const a=f.p2(u,column(u)+.4), b=f.p2(u+4,column(u+4)+.4)
+      const base=Math.min(ground(...a),ground(...b))-.5, inward:P2=[cx-a[0],cz-a[1]]
+      kit.panel('rear',a,b,base,top-.7,[a[0]-cx,a[1]-cz],0)
+      kit.panel('rear',a,b,base,top-.7,inward,0)
+    }
+  }
+}
+
+function build(ground:Ground,buildings:Building[]) {
   const f=frame(cx,cz,-12), y=ground(cx,cz), kit=new Kit(), obstacles:Obstacle[]=[]
+  const site=buildings.find(b=>b.id===id)! as Building & { stands:Terraces }
   pitch(kit,f,y,obstacles)
-  grandstands(kit,f,y,obstacles)
+  terraces(kit,f,ground,site.stands,obstacles)
+  kit.cap('apron',site.holes![0],y+.086,[stadium(f,43.8)])
+  covers(kit,f,y,ground,obstacles)
   for (const u of [-86,86]) for (const v of [-67,67]) {
     const [x,z]=f.p2(u,v), mast=frame(x,z,Math.atan2(cx-x,z-cz)*180/Math.PI)
     const base=ground(x,z)-.4, top=y+42
@@ -135,10 +172,9 @@ function build(ground:Ground) {
   const object=kit.build({
     lawn:paint(0x3f793d,'smooth'),stripe:paint(0x4c883e,'smooth'),white:paint(0xfaf8ef,'smooth'),track:paint(0x8d9397),
     apron:paint(0x617740),concrete:paint(0xc0b8a7),roof:paint(0x959995),steel:paint(0x505664,'smooth'),
-    dark:paint(0x27323b,'smooth'),gate:paint(0x394659),red:paint(0xad3f43,'smooth'),
-    blue:paint(0x274670,'smooth'),green:paint(0x458378,'smooth')
+    dark:paint(0x27323b,'smooth'),rear:paint(0x777a78),red:paint(0xad3f43,'smooth'),blue:paint(0x274670,'smooth'),green:paint(0x458378,'smooth')
   })
   return {object,obstacles}
 }
 
-export default {name:'Stadio San Vito-Gigi Marulla',replace:['3492258727714c79-0'],build} satisfies Place
+export default {name:'Stadio San Vito-Gigi Marulla',replace:[id],build} satisfies Place

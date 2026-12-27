@@ -1,23 +1,26 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
+import type { Building } from '../../buildings.ts'
 import { Kit, frame, paint, type P2 } from '../kit.ts'
+import { rear } from './rear.ts'
 
 // u runs along the street front towards the clock tower (azimuth 128°), v towards the street (south-west).
 // Origin: north-west corner of the front. Plan from the OSM outline (an orthogonal polygon in this frame).
 const ORIGIN: P2 = [237.4, -170.9]
 const f = frame(...ORIGIN, 128)
-// Same origin with the axes turned: g.u = -f.v, g.v = f.u, for ridges that run along f.v.
-const g = frame(...ORIGIN, 38)
-const Y0 = 260.4
+const Y0 = 261.2
 const Y = (h: number) => Y0 + h
 
-const LEN = 89.8, DEPTH = 14.6
-const TOWER = { u0: 78.6, u1: LEN, out: 3 }
-const NOTCH = { u0: 54, u1: 69, v: -29 }
-// Heights above Y0. Rear wings stand on much higher ground, their eaves are read off the photos (+-2 m).
-const H = { eave: 17.9, ridge: 19.7, attic: 20.6, atticRidge: 25.2, deep: 21.8, plinth: 2.7, sc1: 7.1, sc2: 12.6, rearB: 16.9, rearC: 15.4, spine: 19.5, block: 21.5, blockRidge: 25.5 }
-const FRONT_BLOCK = 29
+// The east end is 4.6 m shorter than in the OSM outline: the LiDAR puts the tower at u 73.4…85.2.
+const LEN = 85.2, DEPTH = 14.6
+const TOWER = { u0: 73.4, u1: LEN, out: 3 }
+const NOTCH = { u0: 54, u1: 69, v: -27 }
+// Heights above Y0 of the front wing, the attic, the tower and the east block; the rear wings come from the LiDAR.
+const H = { eave: 17.9, ridge: 19.7, attic: 17.8, atticRidge: 22.4, deep: 19.8, plinth: 2.7, sc1: 7.1, sc2: 12.6 }
+const FRONT_BLOCK = 24
+// Parts of the replaced footprint that are drawn from the LiDAR roofs; the others are the front wing, the attic and the east block.
+const REAR = [3, 4, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24]
 
 type Height = number | ((x: number, z: number) => number)
 type W = (s: number, d?: number) => P2
@@ -26,7 +29,7 @@ const wallU = (v: number, sign: 1 | -1): W => (s, d = 0) => f.p2(s, v + sign * d
 const wallV = (u: number, sign: 1 | -1): W => (s, d = 0) => f.p2(u + sign * d, s)
 const normal = (w: W): P2 => { const a = w(0), b = w(0, 1); return [b[0] - a[0], b[1] - a[1]] }
 
-function palace(k: Kit, ground: Ground, obstacles: Obstacle[]) {
+function palace(k: Kit, ground: Ground, buildings: Building[], obstacles: Obstacle[]) {
   const base = (x: number, z: number) => ground(x, z) - 1.2
   const shape = (u: number, y: number, v: number) => {
     const o = f.p2(0, 0), a = f.p2(1, 0), b = f.p2(0, 1), p = f.p2(u, v)
@@ -102,7 +105,7 @@ function palace(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   for (const h of [H.sc1, H.sc2]) relief('stone', tf, TOWER.u0, LEN, h - 0.18, h + 0.18, 0.15)
   relief('stone', tf, TOWER.u0, LEN, 17.5, 17.9, 0.5)
   relief('stone', tf, TOWER.u0, LEN, 17.9, 18.3, 0.85)
-  for (const s of [82.4, 86]) {
+  for (const s of [77.5, 81.1]) {
     window(tf, s, rows[1][0], 1.15, rows[1][1]); window(tf, s, rows[2][0], 1.15, rows[2][1])
     arch(tf, s, 8.3, 3.0, 2.6, 1.3, 0.04); arch(tf, s, 8.55, 2.5, 2.35, 1.1, 0.07, 'plaster')
   }
@@ -133,60 +136,38 @@ function palace(k: Kit, ground: Ground, obstacles: Obstacle[]) {
     for (const s of wins) rows.forEach(([h0, ht]) => window(w, s, h0, 1.3, ht, false))
   }
 
-  // Courtyard open to the north-west, between the front wing and the rear wing.
-  const courtA = wallU(-DEPTH, -1), courtC = wallV(39.2, -1), courtB = wallU(-42.6, 1)
-  plane('cream', courtA, 0, 39.2, base, Y(H.eave)); plane('cream', courtA, 39.2, 54, Y(14), Y(H.eave))
-  plane('cream', courtC, -42.6, -DEPTH, base, Y(H.spine)); plane('cream', courtB, -1, 39.2, base, Y(H.rearB))
-  relief('stone', courtA, 0, 39.2, H.eave - 0.5, H.eave, 0.5)
-  for (const s of [4, 10.5, 17, 23.5, 30, 36]) rows.forEach(([h0, ht]) => window(courtA, s, h0, 1.2, ht))
-  for (const s of [-39, -33, -27, -21]) rows.slice(1).forEach(([h0, ht]) => window(courtC, s, h0 + 0.5, 1.1, ht - 0.3, false))
-  for (const s of [4, 11, 18, 25, 32]) rows.slice(0, 2).forEach(([h0, ht]) => window(courtB, s, h0 + 3, 1.1, ht - 0.4, false))
-
-  // Rear wings on the hill and the inner yard behind the portal.
-  const rear = wallU(-54.6, -1)
-  plane('cream', rear, -1, 39.2, base, Y(H.rearB)); plane('cream', rear, 39.2, 54, base, Y(H.spine)); plane('cream', rear, 69, LEN, base, Y(H.rearC))
-  plane('cream', wallV(-1, -1), -54.6, -42.6, base, Y(H.rearB))
-  plane('cream', wallV(NOTCH.u0, 1), -54.6, NOTCH.v, base, Y(H.spine))
-  plane('cream', wallV(NOTCH.u1, -1), -54.6, NOTCH.v, base, Y(H.rearC))
+  // Rear face of the front wing and the courtyard side of the attic and the east block.
+  const courtA = wallU(-DEPTH, -1)
+  plane('cream', courtA, 0, 54, base, Y(H.eave))
+  relief('stone', courtA, 0, 54, H.eave - 0.5, H.eave, 0.5)
+  for (const s of [4, 10.5, 17, 23.5, 30, 36, 42.5, 49]) rows.forEach(([h0, ht]) => window(courtA, s, h0, 1.2, ht))
   plane('cream', wallU(NOTCH.v, -1), NOTCH.u0, NOTCH.u1, base, Y(H.attic))
-  plane('cream', se, -54.6, -FRONT_BLOCK, base, Y(H.rearC))
-  plane('cream', wallU(-FRONT_BLOCK, -1), 69, LEN, Y(12), Y(H.eave))
-  plane('cream', wallU(-DEPTH, 1), 39.2, 46.5, Y(17), Y(H.block))
-  for (const [w, s0, s1] of [[wallV(46.5, 1), -24, -DEPTH], [wallV(39.2, -1), -24, -DEPTH], [wallU(-24, -1), 39.2, 46.5]] as [W, number, number][]) plane('cream', w, s0, s1, Y(H.spine - 1), Y(H.block))
+  plane('cream', wallU(-FRONT_BLOCK, -1), 69, LEN, base, Y(H.eave))
   for (const sg of [-1, 1] as const) {
     const w = wallV(sg < 0 ? NOTCH.u0 : NOTCH.u1, sg)
     plane('cream', w, NOTCH.v, 0, Y(14), Y(H.attic))
     window(w, NOTCH.v / 2, 21.3, 1.0, 1.7, false)
   }
   for (const s of [57.4, 61.5, 65.6]) rows.forEach(([h0, ht]) => window(wallU(NOTCH.v, -1), s, h0 + 3, 1.2, ht - 0.4, false))
-  for (const s of [6, 14, 22, 30, 38]) rows.slice(0, 2).forEach(([h0, ht]) => window(rear, s, h0 + 4, 1.1, ht - 0.4, false))
-  for (const s of [72, 78, 84]) window(rear, s, 9, 1.1, 1.9, false)
-  for (const s of [-50, -44, -38, -33]) window(se, s, 9, 1.1, 1.9, false)
+  for (const s of [72, 78]) window(wallU(-FRONT_BLOCK, -1), s, 9, 1.1, 1.9, false)
 
   // Roofs. Front wing with hips at the ends, taller one over the portal, rear gables.
   const tile = (fr: typeof f, r: [number, number, number, number], e: number, ridge: number, o = {}) => k.roof('roof', 'cream', fr, r, e, ridge, o)
   tile(f, [0, 54, -DEPTH, 0], Y(H.eave), Y(H.ridge), { hip0: 7.3, over: 0.4 })
   tile(f, [69, LEN, -FRONT_BLOCK, 0], Y(H.eave), Y(H.deep), { hip1: 9, over: 0.4 })
   tile(f, [NOTCH.u0, NOTCH.u1, NOTCH.v, 0], Y(H.attic), Y(H.atticRidge), { over: 0 })
-  tile(f, [-1, 39.2, -54.6, -42.6], Y(H.rearB), Y(H.rearB + 2.2), { hip0: 5.5, over: 0.4 })
-  tile(g, [DEPTH, 54.6, 39.2, 54], Y(H.spine), Y(H.spine + 2.8), { hip1: 7.3, over: 0.4 })
-  tile(g, [FRONT_BLOCK, 54.6, 69, LEN], Y(H.rearC), Y(H.rearC + 2.7), { hip1: 8, over: 0.4 })
-  tile(g, [DEPTH, 24, 39.2, 46.5], Y(H.block), Y(H.blockRidge), { hip0: 3.5, hip1: 3.5, over: 0.3 })
 
   // Collision volumes.
   column(f.rect(0, 54, -DEPTH, 0.5), H.ridge)
   column(f.rect(NOTCH.u0, NOTCH.u1, NOTCH.v, 0.5), H.atticRidge)
   column(f.rect(69, LEN, -FRONT_BLOCK, 0.5), H.deep)
   column(f.rect(TOWER.u0, LEN, 0, TOWER.out), 24)
-  column(f.rect(-1, 39.2, -54.6, -42.6), H.rearB + 2.2)
-  column(f.rect(39.2, 54, -54.6, -DEPTH), H.spine + 2.8)
-  column(f.rect(69, LEN, -54.6, -FRONT_BLOCK), H.rearC + 2.7)
-  column(f.rect(39.2, 46.5, -24, -DEPTH), H.blockRidge)
+  rear(k, ground, buildings.filter(b => b.id.startsWith('45d2860920194665-0:') && REAR.includes(+b.id.split(':')[1])), obstacles)
 }
 
-function build(ground: Ground) {
+function build(ground: Ground, buildings: Building[]) {
   const kit = new Kit(), obstacles: Obstacle[] = []
-  palace(kit, ground, obstacles)
+  palace(kit, ground, buildings, obstacles)
   const object = kit.build({
     plaster: paint(0xd39c88), cream: paint(0xece0c8), stone: paint(0xe3d3b4, 'stone'), roof: paint(0xc4a792, 'roof'),
     glass: paint(0x50443a, 'smooth'), white: paint(0xf3f0e6, 'smooth'), brick: paint(0xb36a4c, 'smooth'),

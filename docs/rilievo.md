@@ -1,52 +1,88 @@
-# Rilievo del terreno
+# Rilievo del terreno e delle superfici
 
-## Fonte e licenza
+## Fonti
 
-Il modello usa **TINITALY 1.1**, DEM nazionale a celle di 10 m pubblicato dall'Istituto Nazionale di Geofisica e Vulcanologia (INGV). I tile ZIP elencati dal portale non coprono Cosenza; i dati per questo ritaglio sono stati ottenuti dalla coverage DEM del servizio WCS ufficiale, `TINItaly_1_1__tinitaly_dem`.
+**LiDAR del Ministero dell'Ambiente e della Sicurezza Energetica.** Il Piano Straordinario di Telerilevamento Ambientale copre tutta Cosenza con celle di circa 1 m. Le tavole derivano da voli del 18 marzo 2009, del 10 dicembre 2011 e del 13 agosto 2014. Per ogni tavola esistono tre prodotti:
 
-- Portale e download: <https://tinitaly.pi.ingv.it/Download_Area1_1.html>
-- WCS: <http://tinitaly.pi.ingv.it/TINItaly_1_1/wcs>
-- Versione 1.1, DOI: <https://doi.org/10.13127/tinitaly/1.1>
-- Licenza: [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/)
+| Nome in `scripts/lidar.py` | Contenuto | Uso nel gioco |
+|---|---|---|
+| `dtm` | Suolo nudo | Terreno, argini, livello dei fiumi |
+| `first` | Primo ritorno: tetti e chiome | Alberi |
+| `last` | Ultimo ritorno: tetti, con meno chiome | Case, monumenti, ponti |
 
-Attribuzione richiesta da INGV:
+**TINITALY 1.1 di INGV**, a 10 m, resta per i rilievi lontani, dove le tavole non arrivano.
 
-> Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1
+**Quello che è cambiato dopo i voli non compare nel LiDAR**: per esempio Piazza Bilotti nella forma attuale e il Ponte di Calatrava. Lì valgono i modelli fatti dalle foto.
 
-Il ritaglio è stato riproiettato da EPSG:32632 a **WGS 84 / UTM zona 33N (EPSG:32633)**, ricampionato bilinearmente e quantizzato a decimetri. La griglia da 5 m è un'interpolazione del DEM originale a 10 m, non un rilievo con risoluzione misurata di 5 m. TINITALY segnala che l'accuratezza non è garantita; argini, muri di sostegno, rampe e dettagli di attraversamenti richiedono correzioni dedicate.
+## Quanto è fedele
+
+| Suolo fuori dagli edifici | Errore medio | 95° percentile |
+|---|---:|---:|
+| TINITALY, usato fino a dicembre 2026 | 5,05 m | 12,80 m |
+| LiDAR ridotto alla griglia di gioco da 5 m | 0,17 m | 0,65 m |
+
+Il confronto è con il `dtm` a 1 m nell'area centrale. Muretti e gradini più stretti di 5 m non si vedono nel terreno: li disegnano i modelli. Lungo le rive del centro la griglia è tre volte più fitta.
+
+Sotto le case il laser tocca terra di rado e il `dtm` ha punte spurie. `scripts/terrain.py` ignora quelle celle e raccorda il suolo dalle strade intorno.
+
+### Edifici, monumenti e ponti
+
+![Prima a sinistra e dopo a destra. Dall'alto: la vista dal Ponte Alarico, il colle del Castello, il Castello, il centro storico](volo/lidar.jpg)
+
+Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri. "Prima" è la versione pubblicata il 26 dicembre 2026.
+
+| | Prima | Dopo |
+|---|---:|---:|
+| Case generate, centro e Corso | 6,76 | 0,79 |
+| Case generate, zona ovest | 8,51 | 1,06 |
+| Castello | 22,44 | 2,05 |
+| Duomo | 5,22 | 1,09 |
+| Rendano | 3,73 | 1,05 |
+| Palazzo Arnone | 4,58 | 1,44 |
+| San Francesco di Paola | 4,65 | 1,68 |
+| Cappuccinelle | 6,36 | 1,13 |
+| Palazzi di Corso Mazzini, quattro gruppi | 4,26–7,67 | 1,74–1,86 |
+| Ponti del centro | 6,04 | 0,34 |
+
+Lo scarto che resta viene soprattutto dai bordi dei tetti, che a 1 m sfumano, dagli alberi sopra i tetti e dalle parti cambiate dopo i voli. Nel Castello pesa l'ala est: il LiDAR ne vede il pavimento, il modello ha la terrazza delle foto.
+
+**Verifica con una foto.** La posizione da cui è stata scattata [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg) si ricava dal profilo del colle nel LiDAR, da cupola e campanile di San Domenico e dalla quota del Ponte Alarico. Il profilo coincide entro 11 pixel su un'immagine larga 1.512. Per rivedere il punto apri `?view=57.6,240.4,-412.4,209.7,-0.3&hud=0`.
 
 ## File e convenzioni
 
-I file `.bin` contengono quote assolute in decimetri come interi con segno a 16 bit little endian. Le righe sono ordinate da nord a sud e le colonne da ovest a est. L’origine locale `(x,z) = (0,0)` corrisponde a `(E,N) = (608550,4349660)` in EPSG:32633. Per una cella, `E = 608550 + x` e `N = 4349660 - z`. La griglia di dettaglio centrale copre X da −990 a 750 m e Z da −1740 a 750 m. La griglia di collegamento va da X −3420 a 750 m e da Z −3120 a 750 m.
+Sequenze di interi a 16 bit con segno, little endian, quote assolute in decimetri. Le righe vanno da nord a sud, le colonne da ovest a est. In coordinate locali `E = 608550 + x` e `N = 4349660 − z`, in WGS 84 / UTM 33N (EPSG:32633).
 
-| File | Campioni | Passo | Dimensione | Min–max sull'intero file |
-|---|---:|---:|---:|---:|
-| `public/data/terrain.bin` | 349 × 499 | 5 m | 348 302 byte | 212,09–385,37 m |
-| `public/data/valley.bin` | 401 × 401 | 30 m | 321 602 byte | 177,29–1047,65 m |
-| `public/data/collegamento.bin` | 835 × 775 | 5 m | 1 294 250 byte | 197,44–436,54 m |
+| File | Campioni | Passo | Origine |
+|---|---:|---:|---|
+| `terrain.bin` | 349 × 499 | 5 m | (−990, −1740) |
+| `valley.bin` | 401 × 401 | 30 m | (−6000, −6000) |
+| `ovest.bin` | 577 × 361 | 5 m | (−3420, −3120) |
+| `collegamento.bin` | 835 × 775 | 5 m | (−3420, −3120) |
 
-Sul quadrato centrale di 1 km² (`x,z = -500…500 m`) il DEM dà **223,46–360,48 m**, coerente con il controllo preliminare 224–360 m del piano. Le griglie non contengono celle NoData.
+In `valley.bin` il LiDAR sfuma in TINITALY negli ultimi 300 m della sua copertura.
 
 ## Rigenerazione
 
-Da root del progetto, con `uv` installato e accesso al WCS INGV:
-
 ```sh
-UV_NATIVE_TLS=true UV_CACHE_DIR="$PWD/.cache/uv" uv run --script scripts/terrain.py
+uv run --script scripts/lidar.py
+uv run --script scripts/terrain.py
 ```
 
-Lo script scarica il ritaglio sorgente in `.cache/rilievo/tinitaly_1_1_cosenza_32632.tif` e scrive `terrain.bin` e `valley.bin`. Usa `uv run --script scripts/collegamento.py` per rigenerare il rilievo di collegamento e i dati con le sagome e le strade della fascia intermedia. Le dipendenze Python sono dichiarate nei blocchi PEP 723 degli script.
+Il primo comando chiede al portale le tavole che mancano in `.cache/lidar/tavole`. Il portale prepara ogni pacchetto in qualche minuto e lo script aspetta. Servono circa 750 MB. In alternativa scarica le tavole a mano dal [portale PST](https://sim.mase.gov.it/pst) e copia i `.tiff` in quella cartella. Per `terrain.py` occorre anche il [file degli edifici](edifici.md#rigenerazione). Usa poi `scripts/collegamento.py` per il rilievo continuo fra i quartieri.
 
-Per controllare formato, dimensioni e quote dopo la generazione:
+## Controllare il gioco con il rilievo
 
 ```sh
-UV_NATIVE_TLS=true UV_CACHE_DIR="$PWD/.cache/uv" uv run --with numpy -- python - <<'PY'
-import numpy as np
-for path, shape in [("public/data/terrain.bin", (499, 349)), ("public/data/valley.bin", (401, 401)),
-                    ("public/data/collegamento.bin", (775, 835))]:
-    a = np.fromfile(path, dtype="<i2").reshape(shape) / 10
-    print(path, a.shape, float(a.min()), float(a.max()))
-PY
+node --experimental-strip-types scripts/heights.mjs
+uv run --script scripts/heights.py
+uv run --script scripts/heights.py .cache/lidar/gioco -20,-150,230,100 .cache/confronto.png
 ```
 
-Il ritaglio usa il servizio pubblico TINITALY 1.1; per redistribuire o pubblicare i dati, mantenere questa attribuzione e la licenza CC BY 4.0.
+Il primo comando misura dall'alto la geometria del gioco. Il secondo stampa, per ogni luogo, lo scarto dal LiDAR. Il terzo disegna un riquadro (ovest, nord, est, sud) con rilievo, gioco e differenza. Usalo dopo ogni modifica a quote o volumi.
+
+## Licenze e attribuzione
+
+- **LiDAR**: Ministero dell'Ambiente e della Sicurezza Energetica, Piano Straordinario di Telerilevamento. [GEOmedia](https://www.rivistageomedia.it/geodata/portale-pst-mase-aggiornamento-lidar-interferometria-2026) riporta la licenza CC BY 4.0, la stessa indicata nei metadati di altre regioni. Il servizio WMS della Calabria dichiara «nessuna condizione applicata». La scheda ufficiale della Calabria non era raggiungibile il 26 dicembre 2026 e resta da controllare.
+- **TINITALY**: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), con questa attribuzione richiesta da INGV:
+
+> Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1). Istituto Nazionale di Geofisica e Vulcanologia (INGV). https://doi.org/10.13127/tinitaly/1.1

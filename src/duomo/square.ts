@@ -6,13 +6,11 @@ import { addPlants, kinds, plant } from '../vegetation.ts'
 
 interface Level { d0: number, d1: number, y: number }
 
-// Profile of the stairs, in metres from the facade and below the thresholds: landing, nine steps and a terrace, then wider steps that go down until they meet the slope.
+// Profile of the stairs, in metres from the facade and below the thresholds: the flat landing, then eleven steps down to the paved slope.
 function profile() {
-  const levels: Level[] = [{ d0: 0, d1: 1.3, y: 0 }]
-  let d = 1.3
-  for (let k = 1; k <= 9; k++) { levels.push({ d0: d, d1: d + .42, y: -.16 * k }); d += .42 }
-  levels[levels.length - 1].d1 = d = 8.8
-  for (let j = 1; j <= 12; j++) { levels.push({ d0: d, d1: d + .55, y: -1.44 - .17 * j }); d += .55 }
+  const levels: Level[] = [{ d0: 0, d1: 4.4, y: 0 }]
+  let d = 4.4
+  for (let k = 1; k <= 11; k++) { levels.push({ d0: d, d1: d + .47, y: -.16 * k }); d += .47 }
   return { levels, end: d }
 }
 
@@ -87,7 +85,7 @@ export function addSquare(b: Builder, g: G, base: number): Obstacle[] {
   }
   const rand = random(593)
   for (const a of [-9.1, 9.1]) {
-    const d = 7.18, h = height(-1.44, a, d)
+    const d = 3.2, h = height(0, a, d)
     const pot = (r: number, y: number, i: number): V3 => [a + r * Math.cos(i*Math.PI/8), h+y, d + r * Math.sin(i*Math.PI/8)]
     for (let i=0; i<16; i++) {
       const outward: V3 = [Math.cos(i*Math.PI/8), 0, Math.sin(i*Math.PI/8)]

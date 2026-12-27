@@ -35,7 +35,7 @@ export const modern=(p:{x:number,z:number})=>(!contains(oldTown,p.x,p.z) && cont
 
 export const westVisits = [
   {id:'citta-2000',name:'Città 2000',x:-1381,z:-2259,lift:9,pose:{x:-1404,y:271,z:-2271,heading:117,pitch:-34},
-    walk:{x:-1408,z:-2267,heading:104,pitch:4},label:['Città 2000',0,-65] as Caption},
+    walk:{x:-1404,z:-2268,heading:104,pitch:4},label:['Città 2000',0,-65] as Caption},
   {id:'via-degli-stadi',name:'Via degli Stadi',x:-2100,z:-2225,lift:6,pose:{x:-2125,y:278,z:-2214,heading:249,pitch:-15},
     walk:{x:-2122,z:-2210,heading:249,pitch:3},label:['Via degli Stadi',40,78,'left'] as Caption},
   {id:'marulla',name:'Stadio San Vito-Gigi Marulla',x:-2429,z:-2239,lift:15,pose:{x:-2260,y:368,z:-2037,heading:313,pitch:-25},

@@ -5,13 +5,13 @@ import { Kit, frame, paint, type P2, type P3 } from '../kit.ts'
 
 // u runs along the nave from the west facade to the apse (azimuth 62.6°), v to the right (south-east, towards the convent).
 // Origin: right corner of the facade. Church and convent outlines come from OSM, the houses on the north-west side from EUBUCCO shifted onto them.
-const f = frame(450.2, -13.7, 62.6)
+const f = frame(446.4, -14.9, 65.1)
 // Same origin turned a quarter: g.u = -f.v, g.v = f.u, for ridges that run along v.
-const g = frame(450.2, -13.7, -27.4)
-const Y0 = 248.8
+const g = frame(446.4, -14.9, -24.9)
+const Y0 = 244.9
 const Y = (h: number) => Y0 + h
 
-const NAVE = { u1: 25.2, v0: -12.3, eave: 12.2, ridge: 14.4 }
+const NAVE = { u1: 25.2, v0: -12.3, eave: 13.1, ridge: 15.3 }
 const CLOISTER = { u0: 4.5, u1: 17.5, v0: 5.3, v1: 16 }
 const CONVENT = { eave: 11.4, ridge: 13.2 }
 // Convent ring in the frame, as measured on the OSM outline of the museum.
@@ -121,7 +121,7 @@ function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   }
   house(-1.2, 10.5, -21.6, -12.3, 7.2, 9.0, 'v')
   house(10.5, 21, -21.6, -12.3, 7.8, 9.6, 'v')
-  house(2, 26, -28.4, -21.6, 6.6, 8.4, 'u')
+  house(6.4, 26, -28.4, -21.6, 6.6, 8.4, 'u')
   const front = wallV(-1.2, -1)
   for (const s of [-19.6, -14.2]) { window(front, s, 4.3, 1.0, 1.7, true); window(front, s, 1.0, 1.0, 1.9, false) }
   window(wallU(-12.3, -1), 14.5, 4.3, 0.9, 1.5, false)

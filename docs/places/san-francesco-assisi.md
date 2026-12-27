@@ -20,7 +20,7 @@ Modulo `san-francesco-assisi`: chiesa a tre navate con facciata neoclassica, bra
 Non ho trovato misure documentate. Tutto è **stimato** dalle foto, con un errore di 2–3 m.
 
 - Sulle sagome: facciata larga 18,3 m, chiesa lunga 35 m, braccio nord-est di circa 13 × 15 m, campanile di 7,3 × 6,3 m.
-- Dalla foto della facciata, con il portale alto circa 4,5 m come scala: fregio a 7 m, spalle laterali a 8,3 m, gronda del corpo centrale a 13,2 m, apice del timpano a 16 m sopra il piano della facciata. Navata con gronda a 14,4 m e colmo a 18,4 m, navate laterali con gronda a 7,4 m.
+- Dalla foto della facciata, con il portale alto circa 4,5 m come scala: fregio a 7 m, spalle laterali a 8,3 m, gronda del corpo centrale a 13,2 m, apice del timpano a 16 m sopra il piano della facciata. Navata con gronda a 14,4 m e colmo a 18,4 m, navate laterali con gronda a 7,4 m. Il LiDAR sposta la navata: colmo a 19,4 m, gronda a 16,4 m, e il tetto copre da v = −4,6 a 9,2 m (asse a v = 2,3, non a 0), quindi senza navata laterale a destra; braccio nord-est con gronda a 15,8 m.
 - Abside con raggio di 7,3 m, otto gradoni alti 0,95 m, lanterna con apertura ad arco e cappello a coppi. Campanile con cella a 19,5 m e cuspide a 27,4 m sopra il suo terreno. Il braccio nord-est ha un tetto a padiglione.
 - Convento: gronda del lato nord-est a circa 11 m sul terreno del centro dell'ala (più alta verso il fiume), striscia accanto alla navata a 9,4 m sopra il piano della facciata, altre ali 5,5–8 m sopra il loro punto più alto. File di finestre ogni 3,4 m, la più alta ad arco sul fronte nord-est come nella foto dal fiume.
 - Colori: facciata crema con fascia ocra, convento grigio-crema, coppi come le case ordinarie.

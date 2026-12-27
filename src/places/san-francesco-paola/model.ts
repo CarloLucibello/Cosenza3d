@@ -43,11 +43,11 @@ function build(ground: Ground) {
 
   // Bell tower, flush with the facade on its west side.
   const TW: Box = [80, 85.4, -321.6, -315.8], cx = 82.7, cz = -318.7
-  const LOW = 248.3, MID = 256.9, BELL = 258.4, TOP = 262.9, DOME = 263.7
+  const LOW = 253.1, MID = 261.7, BELL = 263.2, TOP = 267.7, DOME = 268.5
   const inset = (d: number): Box => [TW[0] + d, TW[1] - d, TW[2] + d, TW[3] - d]
   block('stone', TW, MID)
   k.walls('stone', ring(inset(0.3)), MID, TOP); k.cap('stone', ring(inset(0.3)), TOP)
-  k.band('trim', dense(ring(TW)), 242.3, 242.9, 0.2)
+  k.band('trim', dense(ring(TW)), 247.1, 247.7, 0.2)
   k.band('trim', ring(TW), LOW - 0.5, LOW + 0.2, 0.32)
   k.band('trim', ring(TW), MID - 0.6, MID + 0.15, 0.42)
   k.band('trim', ring(inset(0.3)), BELL - 0.35, BELL, 0.28)
@@ -58,17 +58,17 @@ function build(ground: Ground) {
   for (const [side, line, s, dir] of faces) {
     const inner = line - dir * 0.3
     for (const e of [-2.3, 2.3]) {
-      panel('trim', side, line, s + e, 242.9, 0.65, LOW - 0.5 - 242.9, 0.09)
+      panel('trim', side, line, s + e, 247.7, 0.65, LOW - 0.5 - 247.7, 0.09)
       panel('trim', side, line, s + e, LOW + 0.2, 0.65, MID - 0.6 - LOW - 0.2, 0.09)
       panel('trim', side, inner, s + e * 0.84, BELL, 0.45, TOP - 0.55 - BELL, 0.16)
     }
     if (side !== 'e') {
-      window(side, line, s, 251, 1.45, 2.9, true)
-      panel('trim', side, line, s, 253.95, 2.3, 0.22, 0.2)
+      window(side, line, s, 255.8, 1.45, 2.9, true)
+      panel('trim', side, line, s, 258.75, 2.3, 0.22, 0.2)
     }
     if (side === 's' || side === 'w') {
-      window(side, line, s, 244.3, 1.1, 2.2, true)
-      panel('trim', side, line, s, 242.95, 2, 0.95, 0.11)
+      window(side, line, s, 249.1, 1.1, 2.2, true)
+      panel('trim', side, line, s, 247.75, 2, 0.95, 0.11)
     }
     window(side, inner, s, BELL + 0.25, 1.65, 3.4, true)
   }
@@ -121,49 +121,49 @@ function build(ground: Ground) {
   // Facade: two orders and a flat attic hiding the nave roof.
   const FZ = -315.8, FX = 92.4, DOOR = ground(FX, FZ + 0.6)
   const FA: Box = [85.4, 99.4, -317.2, FZ]
-  block('stone', FA, 260.2)
-  solid(FA, 261, 0.9)
+  block('stone', FA, 265)
+  solid(FA, 265.8, 0.9)
   const course = (y0: number, y1: number, d: number) => slab('trim', 85.4, 99.4 + d, y0, y1, FZ - 0.2, FZ + d)
-  course(248.3, 248.65, 0.45); course(249.6, 250.15, 0.7)
-  course(258.3, 258.6, 0.35); course(259.7, 260.1, 0.55)
-  slab('trim', 85.4, 100.1, 260.1, 260.55, -317.4, FZ + 0.75)
-  slab('stone', 85.6, 99.2, 260.55, 261, -317, FZ + 0.1)
-  for (let x = 85.9; x < 99.3; x += 1.25) slab('trim', x, x + 0.3, 248.65, 249.6, FZ - 0.1, FZ + 0.16)
+  course(253.1, 253.45, 0.45); course(254.4, 254.95, 0.7)
+  course(263.1, 263.4, 0.35); course(264.5, 264.9, 0.55)
+  slab('trim', 85.4, 100.1, 264.9, 265.35, -317.4, FZ + 0.75)
+  slab('stone', 85.6, 99.2, 265.35, 265.8, -317, FZ + 0.1)
+  for (let x = 85.9; x < 99.3; x += 1.25) slab('trim', x, x + 0.3, 253.45, 254.4, FZ - 0.1, FZ + 0.16)
   for (const x of [86.05, 89.7, 95.1, 98.75]) {
     slab('trim', x - 0.6, x + 0.6, ground(x, FZ + 0.5) - 1, DOOR + 0.9, FZ - 0.2, FZ + 0.48)
-    slab('trim', x - 0.45, x + 0.45, DOOR + 0.9, 247.85, FZ - 0.2, FZ + 0.3)
-    slab('trim', x - 0.6, x + 0.6, 247.85, 248.3, FZ - 0.2, FZ + 0.42)
-    slab('trim', x - 0.55, x + 0.55, 250.15, 250.9, FZ - 0.2, FZ + 0.36)
-    slab('trim', x - 0.36, x + 0.36, 250.9, 257.85, FZ - 0.2, FZ + 0.22)
-    slab('trim', x - 0.55, x + 0.55, 257.85, 258.3, FZ - 0.2, FZ + 0.32)
+    slab('trim', x - 0.45, x + 0.45, DOOR + 0.9, 252.65, FZ - 0.2, FZ + 0.3)
+    slab('trim', x - 0.6, x + 0.6, 252.65, 253.1, FZ - 0.2, FZ + 0.42)
+    slab('trim', x - 0.55, x + 0.55, 254.95, 255.7, FZ - 0.2, FZ + 0.36)
+    slab('trim', x - 0.36, x + 0.36, 255.7, 262.65, FZ - 0.2, FZ + 0.22)
+    slab('trim', x - 0.55, x + 0.55, 262.65, 263.1, FZ - 0.2, FZ + 0.32)
   }
   for (const x of [87.9, 96.9]) {
-    window('s', FZ, x, 244, 1.45, 2.7, true); panel('niche', 's', FZ, x, 244, 1.45, 2.7, 0.16, true)
-    panel('trim', 's', FZ, x, 251.8, 2.2, 4.8, 0.07, true); panel('niche', 's', FZ, x, 252.1, 1.6, 4.15, 0.13, true)
+    window('s', FZ, x, 248.8, 1.45, 2.7, true); panel('niche', 's', FZ, x, 248.8, 1.45, 2.7, 0.16, true)
+    panel('trim', 's', FZ, x, 256.6, 2.2, 4.8, 0.07, true); panel('niche', 's', FZ, x, 256.9, 1.6, 4.15, 0.13, true)
   }
-  panel('trim', 's', FZ, FX, DOOR, 3.2, 248.2 - DOOR, 0.07, true)
+  panel('trim', 's', FZ, FX, DOOR, 3.2, 253 - DOOR, 0.07, true)
   panel('dark', 's', FZ, FX, DOOR, 2.5, 4.1, 0.13)
   panel('niche', 's', FZ, FX, DOOR + 4.55, 2.4, 1.35, 0.13, true)
-  window('s', FZ, FX, 251.9, 2.15, 4.3)
-  panel('trim', 's', FZ, FX, 256.65, 2.9, 0.25, 0.22)
-  const disc = (r: number, m: string, z: number) => k.add(m, new THREE.CircleGeometry(r, 14), new THREE.Matrix4().makeTranslation(FX, 257.6, z))
+  window('s', FZ, FX, 256.7, 2.15, 4.3)
+  panel('trim', 's', FZ, FX, 261.45, 2.9, 0.25, 0.22)
+  const disc = (r: number, m: string, z: number) => k.add(m, new THREE.CircleGeometry(r, 14), new THREE.Matrix4().makeTranslation(FX, 262.4, z))
   disc(0.72, 'trim', FZ + 0.1); disc(0.42, 'niche', FZ + 0.16)
   // Steps below the tower, where the ground drops towards the road.
   for (let i = 0; i < 3; i++) slab('flat', 80 - i * 0.35, 85.4, base(80, FZ + 1), ground(82.7, FZ + 1) + 0.55 - i * 0.18, FZ, FZ + 0.7 + i * 0.4)
   solid([80, 85.4, FZ + 0.5, FZ + 1.6], ground(86.2, FZ + 2.4) + 0.3, 0.8)
 
   // Nave with clerestory windows above the west chapels.
-  const NV: Box = [85.4, 99.4, -347, -317.2], NEAVE = 257.2, NRIDGE = 259.9
+  const NV: Box = [85.4, 99.4, -347, -317.2], NEAVE = 262, NRIDGE = 264.7
   block('white', NV, NEAVE)
   k.roof('coppi', 'white', frame(FX, FZ, 0), [1.2, 31.2, -7, 7], NEAVE, NRIDGE, { over: 0.45 })
   eaves([85.4, 99.4, -347, -317.2], NEAVE)
   solid(NV, NRIDGE)
   for (const z of [-326, -331.8, -337.6, -343.4]) {
-    window('w', 85.4, z, 253.1, 1.5, 2.9, true)
-    window('e', 99.4, z, 253.1, 1.5, 2.9, true)
+    window('w', 85.4, z, 257.9, 1.5, 2.9, true)
+    window('e', 99.4, z, 257.9, 1.5, 2.9, true)
   }
   // Chapels and later houses along the road, under a single lean-to roof.
-  const AI: Box = [80, 85.4, -347, -321.6], AE = 249.9, AT = 252.2
+  const AI: Box = [80, 85.4, -347, -321.6], AE = 254.7, AT = 257
   k.walls('plaster', dense(ring(AI)), base, AE)
   k.roof('coppi', 'plaster', frame(85.4, -321.6, 0), [0.35, 25.05, -5.4, 0], AE, AT, { ridgeV: 0, over: 0.35 })
   k.face('plaster', [0, 0, 1], [80, AE, -321.6], [85.4, AE, -321.6], [85.4, AT, -321.6])
@@ -172,51 +172,51 @@ function build(ground: Ground) {
   solid(AI, AT)
   for (const z of [-323.5, -329.5, -333]) panel('trim', 'w', 80, z, base(80, z) + 1.3, 0.55, AE - base(80, z) - 1.6, 0.09)
   eaves(AI, AE)
-  for (const z of [-326.5, -337, -341, -345]) window('w', 80, z, 246.6, 0.9, 1.5)
-  for (const z of [-331.2, -337, -341, -345]) window('w', 80, z, 242.9, 0.9, 1.5)
-  k.add('dark', new THREE.CircleGeometry(0.55, 12), new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(79.86, 248.4, -323.8))
+  for (const z of [-326.5, -337, -341, -345]) window('w', 80, z, 251.4, 0.9, 1.5)
+  for (const z of [-331.2, -337, -341, -345]) window('w', 80, z, 247.7, 0.9, 1.5)
+  k.add('dark', new THREE.CircleGeometry(0.55, 12), new THREE.Matrix4().makeRotationY(-Math.PI / 2).setPosition(79.86, 253.2, -323.8))
   panel('dark', 'w', 80, -326.5, ground(79.6, -326.5), 1.3, 2.7, 0.13, true)
 
   // Tall north block with a hipped roof.
-  const NB: Box = [83.4, 99.6, -363, -347], PE = 255.6
+  const NB: Box = [83.4, 99.6, -363, -347], PE = 260.4
   block('niche', NB, PE)
-  k.roof('coppi', 'niche', frame(91.5, -347, 0), [0, 16, -8.1, 8.1], PE, 259, { hip0: 6.5, hip1: 8, over: 0.5 })
+  k.roof('coppi', 'niche', frame(91.5, -347, 0), [0, 16, -8.1, 8.1], PE, 263.8, { hip0: 6.5, hip1: 8, over: 0.5 })
   eaves(NB, PE)
-  solid(NB, 259, 0.6)
-  for (const y of [241.2, 245, 249, 252.4]) {
+  solid(NB, 263.8, 0.6)
+  for (const y of [246, 249.8, 253.8, 257.2]) {
     row('w', 83.4, -362.5, -347.5, y, 3.7)
     row('n', -363, 84, 99, y, 3.7)
   }
-  row('e', 99.6, -362.8, -357.3, 252.4, 2.7)
+  row('e', 99.6, -362.8, -357.3, 257.2, 2.7)
   const terrace: Box = [83.4, 99.9, -367.2, -363]
-  block('plaster', terrace, 245.2); k.cap('flat', offset(ring(terrace), -0.3), 245.25)
-  k.band('trim', ring(terrace), 244.9, 245.4, 0.12)
-  row('w', 83.4, -367, -363.2, 241.6, 3); row('n', -367.2, 84, 99.5, 241.6, 3.6)
-  solid(terrace, 245.5)
+  block('plaster', terrace, 250); k.cap('flat', offset(ring(terrace), -0.3), 250.05)
+  k.band('trim', ring(terrace), 249.7, 250.2, 0.12)
+  row('w', 83.4, -367, -363.2, 246.4, 3); row('n', -367.2, 84, 99.5, 246.4, 3.6)
+  solid(terrace, 250.3)
 
   // Former convent, now State Archive: north and east wings around the cloister.
-  const NW: Box = [99.6, 145.4, -356.6, -343.4], WE = 256.6
+  const NW: Box = [99.6, 145.4, -356.6, -343.4], WE = 261.4
   block('plaster', NW, WE)
-  k.roof('coppi', 'plaster', frame(99.6, -350, 90), [-4, 45.8, -6.6, 6.6], WE, 259.1, { hip1: 6, over: 0.45 })
+  k.roof('coppi', 'plaster', frame(99.6, -350, 90), [-4, 45.8, -6.6, 6.6], WE, 263.9, { hip1: 6, over: 0.45 })
   eaves(NW, WE)
-  solid(NW, 259.1)
+  solid(NW, 263.9)
   const loggia: Box = [99.6, 145.4, -359.8, -356.6]
-  block('plaster', loggia, 253.4); k.cap('flat', ring(loggia), 253.45)
-  k.band('trim', ring(loggia), 253.1, 253.6, 0.12)
-  solid(loggia, 253.7)
-  for (const y of [244.6, 248.6, 253.6]) {
+  block('plaster', loggia, 258.2); k.cap('flat', ring(loggia), 258.25)
+  k.band('trim', ring(loggia), 257.9, 258.4, 0.12)
+  solid(loggia, 258.5)
+  for (const y of [249.4, 253.4, 258.4]) {
     row('s', -343.4, 102, 124, y, 3.6)
-    if (y < 253) row('n', -359.8, 100, 145, y, 3.6)
+    if (y < 257.8) row('n', -359.8, 100, 145, y, 3.6)
   }
-  row('n', -356.6, 100, 142, 254.2, 3.6, 1, 1.5)
-  row('e', 145.4, -359.5, -357, 250.5, 2.4); row('e', 145.4, -356, -351, 252.6, 2.4)
+  row('n', -356.6, 100, 142, 259, 3.6, 1, 1.5)
+  row('e', 145.4, -359.5, -357, 255.3, 2.4); row('e', 145.4, -356, -351, 257.4, 2.4)
 
-  const EW: Box = [125.6, 142.3, -343.4, -310.2], EE = 257.6
+  const EW: Box = [125.6, 142.3, -343.4, -310.2], EE = 262.4
   block('plaster', EW, EE)
-  k.roof('coppi', 'plaster', frame(134, -310.2, 0), [0.45, 39.8, -8.4, 8.3], EE, 260, { hip1: 5, over: 0.45 })
+  k.roof('coppi', 'plaster', frame(134, -310.2, 0), [0.45, 39.8, -8.4, 8.3], EE, 264.8, { hip1: 5, over: 0.45 })
   eaves(EW, EE)
-  solid([125.6, 142.3, -350, -310.2], 260)
-  for (const y of [249.2, 254]) {
+  solid([125.6, 142.3, -350, -310.2], 264.8)
+  for (const y of [254, 258.8]) {
     row('w', 125.6, -343, -318, y, 3.8)
     row('e', 142.3, -343, -309.5, y, 3.8)
     row('s', -310.2, 127.5, 141, y, 3.6)
@@ -224,46 +224,46 @@ function build(ground: Ground) {
 
   // Cloister: west and south walks, flat greenish annex and arcades.
   const walkW: Box = [99.4, 102.3, -343.4, -322], walkS: Box = [102.3, 125.6, -322.4, -317]
-  block('plaster', walkW, 251.2)
-  k.roof('coppi', 'plaster', frame(99.4, -322, 0), [0.4, 21, 0, 2.9], 251.3, 252.7, { ridgeV: 0, over: 0.3 })
-  solid(walkW, 252.9, 0.4)
-  block('plaster', walkS, 251)
-  k.roof('coppi', 'plaster', frame(102.3, -317, 90), [0.4, 22.9, -5.4, 0], 251.1, 252.9, { ridgeV: 0, over: 0.3 })
-  solid(walkS, 253)
+  block('plaster', walkW, 256)
+  k.roof('coppi', 'plaster', frame(99.4, -322, 0), [0.4, 21, 0, 2.9], 256.1, 257.5, { ridgeV: 0, over: 0.3 })
+  solid(walkW, 257.7, 0.4)
+  block('plaster', walkS, 255.8)
+  k.roof('coppi', 'plaster', frame(102.3, -317, 90), [0.4, 22.9, -5.4, 0], 255.9, 257.7, { ridgeV: 0, over: 0.3 })
+  solid(walkS, 257.8)
   const flat: Box = [102.3, 109.6, -341, -324.5]
-  block('plaster', flat, 249.4); k.cap('flat', ring(flat), 249.45)
-  k.band('trim', ring(flat), 249.15, 249.6, 0.12)
-  solid(flat, 249.7, 0.3)
+  block('plaster', flat, 254.2); k.cap('flat', ring(flat), 254.25)
+  k.band('trim', ring(flat), 253.95, 254.4, 0.12)
+  solid(flat, 254.5, 0.3)
   for (let x = 110.8; x < 124.5; x += 2.8) {
     panel('dark', 's', -343.4, x, ground(x, -343), 2, 3.2, 0.12, true)
     panel('dark', 'n', -322.4, x, ground(x, -323), 2, 3.2, 0.12, true)
   }
   for (let z = -340.5; z < -324; z += 2.9) panel('dark', 'w', 125.6, z, ground(125, z), 2, 3.2, 0.12, true)
-  row('e', 109.6, -340.5, -325, 246.3, 3, 1, 1.6)
+  row('e', 109.6, -340.5, -325, 251.1, 3, 1, 1.6)
 
   // Entrance wall of the Archive, between the church and SS. Salvatore.
   const GATE: Box = [99.4, 105.2, -322, -317], gy = ground(102.2, -316.6)
-  block('niche', GATE, 254.6)
-  k.band('trim', ring(GATE), 254.3, 254.65, 0.12)
+  block('niche', GATE, 259.4)
+  k.band('trim', ring(GATE), 259.1, 259.45, 0.12)
   panel('trim', 's', -317, 102.2, gy, 3.3, 5.4, 0.07, true); panel('dark', 's', -317, 102.2, gy, 2.4, 4.9, 0.13, true)
   window('s', -317, 102.2, gy + 7.2, 1.2, 2)
-  solid(GATE, 254.8, 0.3)
+  solid(GATE, 259.6, 0.3)
 
   // SS. Salvatore: gabled hall with its carved portal facing west.
-  const SS: Box = [105.2, 126, -317, -308.2], SE = 255.2
+  const SS: Box = [105.2, 126, -317, -308.2], SE = 260
   block('plaster', SS, SE)
-  k.roof('coppi', 'plaster', frame(105.2, -312.6, 90), [0, 20.8, -4.4, 4.4], SE, 257.9, { over: 0.4 })
+  k.roof('coppi', 'plaster', frame(105.2, -312.6, 90), [0, 20.8, -4.4, 4.4], SE, 262.7, { over: 0.4 })
   eaves(SS, SE)
-  solid(SS, 257.9, 0.6)
+  solid(SS, 262.7, 0.6)
   const sy = ground(104.6, -312.6)
   panel('trim', 'w', 105.2, -312.6, sy, 4, 5.6, 0.08, true)
   panel('dark', 'w', 105.2, -312.6, sy, 2.2, 4.2, 0.15, true)
   panel('trim', 'w', 105.2, -312.6, sy + 5.6, 4.6, 0.4, 0.3)
   window('w', 105.2, -312.6, sy + 6.6, 1.6, 2.2, true)
-  for (const z of [-314.7, -310.5]) window('w', 105.2, z, 252.2, 0.8, 1.6, true)
-  row('s', -308.2, 106, 125, 251.9, 3.1, 1, 1.7)
-  row('s', -308.2, 106, 125, 248.3, 3.1, 1, 1.4)
-  row('n', -317, 106, 125, 253, 3.6, 1, 1.4)
+  for (const z of [-314.7, -310.5]) window('w', 105.2, z, 257, 0.8, 1.6, true)
+  row('s', -308.2, 106, 125, 256.7, 3.1, 1, 1.7)
+  row('s', -308.2, 106, 125, 253.1, 3.1, 1, 1.4)
+  row('n', -317, 106, 125, 257.8, 3.6, 1, 1.4)
 
   return {
     object: k.build({

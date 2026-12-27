@@ -119,7 +119,7 @@ export default {
     }
 
     // --- Curved monastery block ---
-    const mainEave = 320, mainRidge = mainEave + 2.9, lowEave = mainEave - 3.6
+    const mainEave = 328.5, mainRidge = mainEave + 2.9, tipEave = mainEave - 0.1
     k.walls('wall', MAIN, foot, mainEave)
     k.cap('tiles', MAIN, mainEave)
     k.band('trim', MAIN, mainEave - 0.7, mainEave - 0.2, 0.3)
@@ -142,7 +142,7 @@ export default {
     windows(MAIN, mainEave, [3, 6.6], { only: i => i === 6, pitch: 3.4 })
 
     // Gabled head at the north-west end, over a high stone base with the gateway.
-    const headEave = lowEave - 0.8, headRidge = headEave + 4.4
+    const headEave = 320.8, headRidge = headEave + 4.4
     const fh = frame(...HEAD[2], 220.3)
     k.walls('wall', HEAD, foot, headEave)
     k.roof('tiles', 'wall', fh, [0, 10.2, -13.7, 0], headEave, headRidge, { hip1: 3.5, over: 0.3 })
@@ -155,10 +155,10 @@ export default {
     solid(HEAD, headRidge + 0.2)
 
     // Low tip at the south-east end.
-    k.prism('wall', TIP, foot, lowEave, 'tiles')
-    k.band('trim', TIP, lowEave - 0.6, lowEave - 0.2, 0.2)
-    solid(TIP, lowEave + 0.2)
-    windows(TIP, lowEave, [2.6, 6.2], { only: i => i === 2 || i === 3 })
+    k.prism('wall', TIP, foot, tipEave, 'tiles')
+    k.band('trim', TIP, tipEave - 0.6, tipEave - 0.2, 0.2)
+    solid(TIP, tipEave + 0.2)
+    windows(TIP, tipEave, [2.6, 6.2], { only: i => i === 2 || i === 3 })
 
     // --- Passage along the street, against the south-west wall ---
     const passage = Math.max(...PASSAGE.map(p => ground(...p))) + 4.4
@@ -166,7 +166,7 @@ export default {
     solid(PASSAGE, passage + 0.1)
 
     // --- Church of Santa Croce ---
-    const y0 = ground(...fc.p2(0, 0)), eave = y0 + 9.3, ridge = y0 + 13
+    const y0 = ground(...fc.p2(0, 0)), eave = y0 + 10.3, ridge = y0 + 14
     const nave = fc.rect(0, 27, -6.6, 6.6), choir = fc.rect(27, 31.4, -6.6, 3.8)
     const chapel: P2[] = [[15.4, 6.6], [15.2, 10.8], [26.7, 12.7], [26.9, 6.6]].map(([u, v]) => fc.p2(u, v))
     k.walls('wall', nave, foot, eave)
@@ -191,7 +191,7 @@ export default {
     solid(CHURCH, ridge + 0.2)
 
     // --- Long wing with strip windows ---
-    const wingEave = Math.round(ground(...fw.p2(19, 10)) + 10.8)
+    const wingEave = 328
     k.walls('light', WING, foot, wingEave)
     k.cap('tiles', WING, wingEave)
     k.roof('tiles', 'light', fw, [0, 37.8, 0, 10.3], wingEave, wingEave + 2.1, { hip0: 3, hip1: 3, over: 0.25 })

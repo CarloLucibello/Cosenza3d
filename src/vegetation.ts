@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { type Ground, type Network, random } from './geo.ts'
 
 // Kinds as written by scripts/streets.py: height_dm + 1000 * kind (7 = reed, only from the river banks).
+// A fourth number, when present, is the crown radius in dm measured on the LiDAR.
 export const kinds = { broadleaf:0, pine:1, cypress:2, olive:3, poplar:4, willow:5, shrub:6, reed:7 } as const
 const tints: string[][] = [
   ['#46593a','#3f5233','#4f6338','#38492e','#586b3a','#4a5f3c','#5f6a3a','#2f4129'],
@@ -14,14 +15,18 @@ const tints: string[][] = [
   ['#8a9450','#9b9757','#7a8847'],
 ]
 const width = [.4,.34,.09,.5,.13,.4,.8,.28]
+// The shader's crown is narrower than its radius parameter for the flame and column shapes.
+const fill = [1,1,1.35,1,1.15,.95,1,1.1]
 const STRIDE = 10
 
 // A plant is [x, y, z, kind, height, crown radius, seed, r, g, b].
 export type Plant = number[]
 const pending: Plant[] = []
-export function plant(x:number, y:number, z:number, kind:number, dm:number, rand:()=>number, spread=1): Plant {
+export function plant(x:number, y:number, z:number, kind:number, dm:number, rand:()=>number, spread=1, crown?:number): Plant {
   const h=dm/10, tint=new THREE.Color(tints[kind][Math.floor(rand()*tints[kind].length)]).multiplyScalar(.82+rand()*.36)
-  return [x,y,z,kind,h,h*width[kind]*spread*(.82+rand()*.4),rand(),tint.r,tint.g,tint.b]
+  const guess=h*width[kind]*spread*(.82+rand()*.4)
+  const radius=crown===undefined ? guess : crown/10*fill[kind]*spread*(.94+rand()*.12)
+  return [x,y,z,kind,h,radius,rand(),tint.r,tint.g,tint.b]
 }
 // Plants created before vegetation() (river banks) join the same instanced sets.
 export function addPlants(list: Plant[]) { pending.push(...list) }
@@ -291,11 +296,11 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
   const rand=random(6631)
   const all: Plant[]=[...pending]
   pending.length=0
-  for (const [x,z,v] of trees) {
+  for (const [x,z,v,crown] of trees) {
     const kind=Math.floor(v/1000)
     if (Math.abs(x+88)<12 && Math.abs(z-284)<26) continue // approach to the castle gate
     if (mobile && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
-    const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1)
+    const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1,crown)
     const r=tree[5]*.73
     if (bridge(x,z)>-Infinity || bridge(x-r,z)>-Infinity || bridge(x+r,z)>-Infinity ||
         bridge(x,z-r)>-Infinity || bridge(x,z+r)>-Infinity) continue

@@ -1,30 +1,31 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "shapely>=2.1"]
+# dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4",
+#                 "scipy>=1.14", "shapely>=2.1"]
 # ///
 """Prepare data connecting the old town and Città 2000 tiles."""
 
 import json
-import re
 from pathlib import Path
 
-import duckdb
 import numpy as np
+import shapely
+from scipy import ndimage as ndi
 from PIL import Image, ImageDraw, ImageFilter
 from pyproj import Transformer
-from shapely import STRtree, transform, wkb
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
 import buildings as building_data
-from streets import WIDTHS, download
-from terrain import get_source, make_grid
+import canopy
+from footprints import ORIGIN_E, ORIGIN_N, records
+from streets import PALETTE, WIDTHS, download, fbm, mix, smooth
+from terrain import near_grid, save
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data"
 OSM_LINK = ROOT / ".cache/osm/collegamento.json"
-PARQUET = ROOT / ".cache/edifici/ITF6.parquet"
 X0, Z0, X1, Z1 = -3420, -3120, 750, 750
 STEP = 5
 WIDTH, HEIGHT = 4096, 3800
@@ -42,19 +43,10 @@ CONTEXT_CENTER = ((X0 + X1) / 2, (Z0 + Z1) / 2)
 CONTEXT_AREA = box(CONTEXT_CENTER[0] - 3200, CONTEXT_CENTER[1] - 3200,
                    CONTEXT_CENTER[0] + 3200, CONTEXT_CENTER[1] + 3200)
 NETWORK_EXCLUDE = unary_union((WEST_NETWORK, CENTER_NETWORK))
-TO_LOCAL = Transformer.from_crs(32633, 3035, always_xy=True)
-TO_UTM = building_data.TO_UTM
 TO_WGS = Transformer.from_crs(4326, 32633, always_xy=True)
-ORIGIN_E, ORIGIN_N = building_data.ORIGIN_E, building_data.ORIGIN_N
-
-
-def local_geometry(geom):
-    projected = transform(
-        geom,
-        lambda xy: np.column_stack(TO_UTM(xy[:, 0], xy[:, 1])),
-        include_z=False,
-    )
-    return transform(projected, lambda xy: np.column_stack((xy[:, 0] - ORIGIN_E, ORIGIN_N - xy[:, 1])))
+TREES = 12000  # plants of the whole sheet, the biggest crowns and the groups first
+FADE = 120  # metres from the edge of the sheet over which the measured ground gives way to the valley
+VEGETATION = {"wood", "forest", "scrub", "grass", "meadow", "orchard", "park", "garden", "cemetery"}
 
 
 def rings(geom, simplify=0.2):
@@ -66,104 +58,32 @@ def rings(geom, simplify=0.2):
 
 
 def building_items():
-    if not PARQUET.is_file():
-        raise SystemExit(f"Manca {PARQUET}; serve EUBUCCO v0.2 ITF6.parquet")
-    cx, cz = CONTEXT_CENTER
-    corners = [TO_LOCAL.transform(ORIGIN_E + x, ORIGIN_N - z) for x, z in
-               ((cx - 3200, cz - 3200), (cx - 3200, cz + 3200),
-                (cx + 3200, cz - 3200), (cx + 3200, cz + 3200))]
-    left, right = min(x for x, _ in corners) - 30, max(x for x, _ in corners) + 30
-    bottom, top = min(y for _, y in corners) - 30, max(y for _, y in corners) + 30
-    rows = duckdb.connect().execute(
-        """SELECT id, height, floors, height_source, ST_AsWKB(geometry)
-           FROM read_parquet(?) WHERE bbox.xmin <= ? AND bbox.xmax >= ?
-           AND bbox.ymin <= ? AND bbox.ymax >= ? ORDER BY id""",
-        [str(PARQUET), right, left, top, bottom],
-    ).fetchall()
-    output, shapes, context = [], [], []
-    existing_ids = {b["id"].split(":", 1)[0] for b in json.loads((DATA / "buildings.json").read_text())}
+    """Measured houses between the detailed tiles, and one outline with a height for each building around them."""
     west = json.loads((DATA / "ovest.json").read_text())
-    existing_ids.update(b["id"].split(":", 1)[0] for b in west["buildings"])
-    replacement_ids = set()
-    for folder in (ROOT / "src/places", ROOT / "src/corso"):
-        for path in folder.rglob("*.ts"):
-            replacement_ids.update(re.findall(r"\b[0-9a-f]{16}-\d+\b", path.read_text()))
-    existing_ids.update(replacement_ids)
-    for path in (DATA / "context.json", DATA / "ovest.json"):
-        legacy = json.loads(path.read_text())
-        entries = legacy if path.name == "context.json" else legacy["context"]
-        for ring, height in entries:
-            if len(ring) < 3:
-                continue
-            if box(min(x for x, _ in ring), min(z for _, z in ring),
-                   max(x for x, _ in ring), max(z for _, z in ring)).intersects(TILE):
-                continue
-            context.append((ring, height))
-    overrides = json.loads(building_data.OVERRIDES.read_text()) if building_data.OVERRIDES.exists() else {}
-    omitted_ids = 0
-    for ident, height, floors, source, blob in rows:
-        if str(ident) in existing_ids:
-            omitted_ids += 1
+    existing = {b["id"].split(":", 1)[0] for b in json.loads((DATA / "buildings.json").read_text()) + west["buildings"]}
+    kept = building_data.modelled()
+    overrides = json.loads(building_data.OVERRIDES.read_text())
+    jobs, distant = [], []
+    for ident, height, floors, source, geom in records(CONTEXT_AREA.bounds):
+        edit = overrides.get(ident, {})
+        if ident in existing or ident in kept or edit.get("exclude") or geom.is_empty or geom.intersects(DETAILS):
             continue
-        edit = overrides.get(str(ident), {})
-        if edit.get("exclude"):
-            continue
-        geom = local_geometry(wkb.loads(bytes(blob)))
-        if geom.is_empty or geom.intersects(DETAILS):
-            continue
-        h = float(edit.get("h", height if height is not None else (float(floors) * 3 if floors else 6)))
-        polys = list(rings(geom))
-        for part_ix, poly in enumerate(polys):
-            if not poly.intersects(TILE):
-                if poly.intersects(CONTEXT_AREA):
-                    ring = [[int(round(x)), int(round(z))] for x, z in
-                            list(poly.simplify(1.0, preserve_topology=True).exterior.coords)[:-1]]
-                    context.append((ring, int(round(h))))
-                continue
-            ring = [[round(x, 2), round(z, 2)] for x, z in list(poly.exterior.coords)[:-1]]
-            part_id = str(ident) if len(polys) == 1 else f"{ident}:{part_ix + 1}"
-            item = {"id": part_id, "ring": ring, "h": round(h, 1),
-                    "source": f"EUBUCCO v0.2:{source or 'height missing; fallback'}"}
-            x, z = poly.centroid.coords[0]
-            if x < 30 and z < -344 + (30 - x) * 0.566:
-                item["modern"] = True
-            if poly.interiors:
-                item["holes"] = [[[round(x, 2), round(z, 2)] for x, z in list(hole.coords)[:-1]]
-                                  for hole in poly.interiors]
-            output.append(item)
-            shapes.append(poly)
-    unique_context = {}
-    for ring, h in context:
-        points = tuple((int(round(x)), int(round(z))) for x, z in ring)
-        if len(points) < 3:
-            continue
-        reverse = tuple(reversed(points))
-        candidates = []
-        for seq in (points, reverse):
-            start = min(range(len(seq)), key=seq.__getitem__)
-            candidates.append(seq[start:] + seq[:start])
-        key = min(candidates)
-        unique_context[key] = (list(key), int(h))
-    context = [[ring, h] for ring, h in unique_context.values()]
-    tree = STRtree(shapes)
-    for i, (item, poly) in enumerate(zip(output, shapes)):
-        coords = np.asarray(poly.exterior.coords)
-        party = []
-        for j, (a, b) in enumerate(zip(coords, coords[1:])):
-            edge = b - a
-            length = np.linalg.norm(edge)
-            if length < 0.1:
-                continue
-            outward = np.array([edge[1], -edge[0]]) / length * (1 if poly.exterior.is_ccw else -1)
-            probes = [a + edge * t + outward * 0.3 for t in (0.2, 0.5, 0.8)]
-            if sum(any(k != i for k in tree.query(Point(p), predicate="within"))
-                     for p in probes) >= 2:
-                party.append(j)
-        if party:
-            item["party"] = party
-    print(f"EUBUCCO: {len(rows)} candidate, {omitted_ids} ID già modellati o dettagliati esclusi, "
-          f"{len(output)} edifici, {len(context)} sagome di contesto")
-    return output, context
+        h = building_data.estimate(height, floors)
+        for poly in rings(geom):
+            if poly.intersects(TILE):
+                jobs.append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
+            elif poly.intersects(CONTEXT_AREA):
+                distant.append((poly, h))
+    context = []
+    for ring, h in json.loads((DATA / "context.json").read_text()) + west["context"]:
+        if len(ring) > 2 and not Polygon(ring).envelope.intersects(TILE):
+            context.append((ring, h))
+    heights = building_data.overall(*zip(*distant), CONTEXT_AREA.bounds)
+    context += [(building_data.local_points(poly.simplify(1.0).exterior.coords[:-1], integer=True), h)
+                for (poly, _), h in zip(distant, heights) if h]
+    # The same outline can come from more than one source.
+    unique = {frozenset(map(tuple, ring)): [ring, round(h)] for ring, h in context if len(ring) > 2}
+    return building_data.assemble(jobs, (X0 - 60, Z0 - 60, X1 + 60, Z1 + 60), kept), list(unique.values())
 
 
 def path_parts(points, clip=TILE, exclude=None):
@@ -227,15 +147,64 @@ def osm_network():
             "bridges": bridges, "trees": []}, surface_roads, areas
 
 
-def texture(items, roads, rivers, areas, dem):
+def measured_ground(cover, dem, urban, lawn):
+    """Natural ground from the LiDAR survey: crowns by species, olive groves, shrubs, terraces, meadow, dry grass and soil."""
+    bounds, size = (X0, Z0, X1, Z1), (WIDTH, HEIGHT)
+    scale = (WIDTH / (X1 - X0), HEIGHT / (Z1 - Z0))
+    lid = canopy.fields(cover, bounds, size, scale)
+    P = PALETTE
+    n_big = fbm(size, bounds, [(260, 1), (90, .7)])
+    n_mid = fbm(size, bounds, [(45, 1), (14, .6)])
+    n_fine = fbm(size, bounds, [(6, 1), (2.2, .7)])
+    plots = fbm(size, bounds, [(130, 1)])
+    gy, gx = np.gradient(dem, (Z1 - Z0) / HEIGHT, (X1 - X0) / WIDTH)
+    south = np.clip(-gy / (np.hypot(gx, gy) + 1e-3), -1, 1) * smooth(lid["slope"], 2, 8)
+    slope = lid["slope"] + 3.2 * n_mid
+    crown = lid["crown"]
+    elevation = smooth(dem, 250, 340)
+    dry = smooth(.55 * south + .5 * elevation + .38 * n_big + .16 * n_mid + .2, .45, .95)
+    bare = smooth(slope, 13, 26) * smooth(n_mid + .5 * n_big + .6 * south, .6, 1.5) * (1 - crown)
+    grove = smooth(lid["olive"], .04, .3) * (1 - crown)
+    flat = smooth(-slope, -6, -2.5) * (1 - crown) * (1 - urban)
+
+    col = mix(P["grass"], P["grass_lush"], smooth(n_mid - .4 * dry, -.2, .9) * (1 - dry))
+    col = mix(col, P["dry"], dry)
+    col = mix(col, P["straw"], dry * smooth(n_fine, .3, 1.2) * .7)
+    plot = (np.floor(plots * 1.7).astype(int) % 3)[..., None]
+    field = np.where(plot == 0, P["grass_lush"], np.where(plot == 1, P["straw"], P["soil"]))
+    col = col + (field - col) * (flat * .5)[..., None]
+    col = mix(col, P["olive"], grove * .75)
+    col = mix(col, P["bare"], bare * .85)
+    col = mix(col, P["clay"], bare * smooth(n_fine, .2, 1.4) * .6)
+    col = mix(col, P["marl"], bare * smooth(-n_fine, .5, 1.5) * .5)
+    col = mix(col, P["scrub"], lid["low"] * .5)
+    col = mix(col, P["garden"], lawn * (1 - crown) * .35)
+    col = mix(col, P["soil"], lid["riser"] * (1 - crown) * .3)
+    leaf = mix(P["wood"], P["wood_dark"], smooth(-n_fine, -.4, 1.2))
+    leaf = mix(leaf, P["wood_light"], smooth(n_fine, .6, 1.8) * .8)
+    for layer, tint in (("olive_crown", "olive_crown"), ("shrub_crown", "scrub"), ("fresh_crown", "wood_light"),
+                        ("dark_crown", "wood_dark")):
+        leaf = mix(leaf, P[tint], lid[layer] * .85)
+    leaf = leaf * (1 + .36 * lid["relief"][..., None])
+    col = mix(col, leaf, crown)
+    col = col * (1 - ((.34 * lid["riser"] * (1 - crown)) + .13 * lid["hollow"] * (1 - urban))[..., None])
+    col *= 1 + (n_fine * .6)[..., None] * np.array([.12, .105, .09], np.float32) * (1 - .4 * crown[..., None])
+    # One pixel is one metre: finer detail only costs bytes.
+    return ndi.gaussian_filter(col, (.9, .9, 0))
+
+
+def valley_colors():
+    """The far texture of scripts/streets.py under the whole sheet, to meet it at the edge."""
+    valley = Image.open(DATA / "valley.webp").convert("RGB")
+    k = valley.width / 12000
+    return np.asarray(valley.transform((WIDTH, HEIGHT), Image.Transform.AFFINE, (
+        (X1 - X0) / WIDTH * k, 0, (X0 + 6000) * k, 0, (Z1 - Z0) / HEIGHT * k, (Z0 + 6000) * k), Image.Resampling.BILINEAR), np.float32)
+
+
+def texture(items, roads, rivers, areas, dem, cover):
     dem = np.asarray(Image.fromarray(dem.astype(np.float32), "F").resize(
         (WIDTH, HEIGHT), Image.Resampling.BICUBIC), np.float32)
-    gy, gx = np.gradient(dem, (Z1 - Z0) / HEIGHT, (X1 - X0) / WIDTH)
-    slope = np.clip(np.hypot(gx, gy) * 8, 0, 1)
-    elevation = np.clip((dem - 220) / 250, 0, 1)
-    color = np.stack((117 - 12 * slope + 11 * elevation,
-                      137 - 22 * slope - 11 * elevation,
-                      79 - 17 * slope - 5 * elevation), axis=-1)
+    color = valley_colors()
 
     def xy(points):
         return [(round((x - X0) * WIDTH / (X1 - X0)), round((z - Z0) * HEIGHT / (Z1 - Z0)))
@@ -246,18 +215,27 @@ def texture(items, roads, rivers, areas, dem):
     for building in items:
         mask.polygon(xy(building["ring"]), fill=255)
     urban = np.clip(np.asarray(density.filter(ImageFilter.GaussianBlur(14)), np.float32) / 74, 0, 1)
+    # Next to the valley the ground takes its colours, so that the sheet meets it without a seam.
+    across = np.minimum(np.minimum(np.arange(WIDTH) * (X1 - X0) / WIDTH, (WIDTH - np.arange(WIDTH)) * (X1 - X0) / WIDTH)[None, :],
+                        np.minimum(np.arange(HEIGHT) * (Z1 - Z0) / HEIGHT, (HEIGHT - np.arange(HEIGHT)) * (Z1 - Z0) / HEIGHT)[:, None])
+    reach = smooth(across, 0, FADE).astype(np.float32)[..., None]
+    lawns = Image.new("L", (WIDTH, HEIGHT))
+    lawn_draw = ImageDraw.Draw(lawns)
+    for category, polygon in areas:
+        if category in {"park", "garden", "cemetery"}:
+            lawn_draw.polygon(xy(polygon), fill=255)
+    lawn = np.asarray(lawns.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255
+    color = color + (measured_ground(cover, dem, urban, lawn) - color) * reach
     color += (np.array((160, 153, 135), dtype=np.float32) - color) * urban[..., None]
     image = Image.fromarray(color.astype(np.uint8), "RGB")
     draw = ImageDraw.Draw(image)
 
-    colors = {"wood": (62, 83, 48), "forest": (62, 83, 48), "scrub": (105, 117, 68),
-              "park": (103, 133, 71), "garden": (112, 142, 77), "grass": (123, 142, 81),
-              "meadow": (124, 144, 84), "water": (76, 102, 111), "pitch": (102, 132, 71),
-              "cemetery": (111, 133, 76), "orchard": (101, 125, 68),
+    colors = {"water": (76, 102, 111), "pitch": (102, 132, 71),
               "commercial": (158, 150, 131), "industrial": (158, 150, 131), "retail": (158, 150, 131),
               "square": (193, 180, 157)}
     for category, polygon in areas:
-        draw.polygon(xy(polygon), fill=colors.get(category, (115, 137, 79)))
+        if category not in VEGETATION:
+            draw.polygon(xy(polygon), fill=colors.get(category, (115, 137, 79)))
     for building in items:
         draw.polygon(xy(building["ring"]), fill=(177, 168, 151))
     for river in rivers:
@@ -283,62 +261,36 @@ def texture(items, roads, rivers, areas, dem):
         line = LineString(road["p"])
         for d in np.arange(4, line.length - 5, 8):
             draw.line(xy([line.interpolate(s).coords[0] for s in (d, d + 2.8)]), fill=(155, 150, 138))
-    image.save(DATA / "collegamento.webp", quality=79, method=5)
+    image.save(DATA / "collegamento.webp", quality=54, method=5)
 
 
-def tree_items(items, roads, rivers, areas, dem):
-    rng = np.random.default_rng(34922587)
-    exclude = unary_union((OLD_TOWN_TILE, CORSO_TILE, WEST_NETWORK))
-    structure = unary_union([Polygon(b["ring"]) for b in items])
-    green_types = {"wood", "forest", "scrub", "park", "garden", "grass", "meadow", "orchard", "cemetery"}
-    green_layers = {}
-    for kind, points in areas:
-        if kind in green_types:
-            green_layers.setdefault(kind, []).append(Polygon(points))
-    green_layers = {kind: unary_union(polygons) for kind, polygons in green_layers.items()}
-    hard = [structure.buffer(3)]
-    hard.extend(LineString(road["p"]).buffer(road["w"] / 2 + 3, cap_style="round") for road in roads)
-    hard.extend(LineString(river["p"]).buffer(river["w"] / 2 + 2, cap_style="round") for river in rivers)
-    hard.extend(Polygon(points) for kind, points in areas
-                if kind in {"square", "pitch", "commercial", "industrial", "retail", "water"})
-    blocked = unary_union(hard)
-    # Sampling the native 5 m grid keeps the slope decision aligned with the ground.
-    dz, dx = np.gradient(dem.astype(np.float32), STEP, STEP)
-    slope = np.degrees(np.arctan(np.hypot(dx, dz)))
-    out = []
-    axis_x = np.arange(X0 + 8, X1 - 8, 11)
-    axis_z = np.arange(Z0 + 8, Z1 - 8, 11)
-    for z0 in axis_z:
-        for x0 in axis_x:
-            x, z = x0 + rng.uniform(-3.2, 3.2), z0 + rng.uniform(-3.2, 3.2)
-            point = Point(x, z)
-            if exclude.contains(point) or blocked.contains(point):
-                continue
-            col = min(max(round((x - X0) / STEP), 0), dem.shape[1] - 1)
-            row = min(max(round((z - Z0) / STEP), 0), dem.shape[0] - 1)
-            local_slope = slope[row, col]
-            cover = max(({"wood": .82, "forest": .82, "park": .48, "garden": .3,
-                          "orchard": .55, "meadow": .12, "grass": .12,
-                          "cemetery": .23, "scrub": .18}.get(kind, 0)
-                         for kind, polygon in green_layers.items() if polygon.contains(point)), default=0)
-            probability = max(cover, .11 if local_slope > 14 else .035 if local_slope > 8 else .012)
-            if rng.random() >= probability:
-                continue
-            kind = int(rng.choice([0, 1, 2, 3, 6], p=[.58, .08, .14, .12, .08]))
-            height_dm = int(rng.integers(16, 30) if kind == 6 else rng.integers(65, 145))
-            out.append([round(x, 1), round(z, 1), kind * 1000 + height_dm])
-    print(f"Vegetazione: {len(out)} alberi e arbusti, fuori dai tile dettagliati")
+def survey_cover(items, roads, rivers, areas):
+    """LiDAR survey of the whole sheet: crowns, species and ground cover."""
+    return canopy.measure([b["ring"] for b in items], roads, rivers, areas, (X0 - 20, Z0 - 20, X1 + 20, Z1 + 20))
+
+
+def tree_exclusion():
+    # The detailed sheets bring their own plants.
+    return unary_union((OLD_TOWN_TILE, CORSO_TILE, WEST_NETWORK))
+
+
+def tree_items(cover):
+    exclude = tree_exclusion()
+    out = canopy.plants(cover, lambda x, z: (x >= X0) & (x <= X1) & (z >= Z0) & (z <= Z1) & ~shapely.contains_xy(exclude, x, z), TREES)
+    print(f"Vegetazione: {len(out)} alberi e arbusti misurati, fuori dai tile dettagliati")
     return out
 
 
 def main():
     DATA.mkdir(parents=True, exist_ok=True)
-    dem = make_grid(get_source(), (X0, Z0, X1, Z1), STEP, DATA / "collegamento.bin")
+    dem = near_grid((X0, Z0, X1, Z1), STEP)
+    save(dem, STEP, DATA / "collegamento.bin")
     items, context = building_items()
     network, roads, areas = osm_network()
     rivers = [*network["rivers"], *json.loads((DATA / "network.json").read_text())["rivers"]]
-    network["trees"] = tree_items(items, roads, rivers, areas, dem)
-    texture(items, roads, rivers, areas, dem)
+    cover = survey_cover(items, roads, rivers, areas)
+    network["trees"] = tree_items(cover)
+    texture(items, roads, rivers, areas, dem, cover)
     out = {"buildings": items, "context": context, "network": network}
     (DATA / "collegamento.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n")
     print(f"Scritti collegamento.bin {dem.shape[1]}×{dem.shape[0]} a {STEP} m, collegamento.json e collegamento.webp")

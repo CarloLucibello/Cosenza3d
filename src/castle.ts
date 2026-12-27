@@ -10,7 +10,7 @@ const C={
 }
 
 export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
-  const origin:Point=[-77,346], yaw=11*rad, base=ground(...origin)+4.8
+  const origin:Point=[-78.62,346.31], yaw=11*rad, base=384 // courtyard floor, LiDAR
   const toWorld=([x,z]:Point):Point=>[origin[0]+x*Math.cos(yaw)+z*Math.sin(yaw),origin[1]-x*Math.sin(yaw)+z*Math.cos(yaw)]
   const gl=(x:number,z:number)=>ground(...toWorld([x,z]))-base
   const b=new Batch(y=>.86+.14*THREE.MathUtils.smoothstep(y,-7,7))
@@ -77,7 +77,8 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   }
 
   // ---- mound: battered rubble base around the whole plan -----------------------------------------
-  const plan:Point[]=[[-24.2,-34.6],[-.3,-34.6],[-.3,-36.3],[19.2,-36.3],[19.2,-20.2],[16.7,-20.2],[15.7,30.5],[19.5,30.9],[22.9,33.7],[22.8,38.9],[19.4,41.5],[15.1,41.2],[12.7,39.3],[12.4,35],[-22.8,34.6],[-22.8,19.1],[-23.7,-12.3],[-24.1,-28.6]]
+  const north=-35.6
+  const plan:Point[]=[[-24.2,north],[-.3,north],[-.3,-36.3],[19.2,-36.3],[19.2,-20.2],[16.7,-20.2],[15.7,30.5],[19.5,30.9],[22.9,33.7],[22.8,38.9],[19.4,41.5],[15.1,41.2],[12.7,39.3],[12.4,35.5],[-22.8,35.5],[-22.8,22.1],[-23.7,-12.3],[-24.1,-28.6]]
   const cordon=-.15
   const mid:Point[]=[]
   {
@@ -85,20 +86,32 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     const en=plan.map((p,i):Point=>{const q=plan[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return [(q[1]-p[1])/l*s,-(q[0]-p[0])/l*s]})
     type Column={top:Point,bottom:Point,floor:number,dir:Point}
     const columns:Column[]=[]
+    // The face leans 20° from the vertical (the LiDAR shows 70–76° on the walls) and stops where it meets the ground.
+    const lean=.36, step=.85
+    const reach=(top:Point,dir:Point)=>{
+      let t=.2
+      while (t<8 && cordon-t/lean>gl(top[0]+dir[0]*t,top[1]+dir[1]*t)) t+=.1
+      return Math.max(.5,t)
+    }
+    const column=(top:Point,dir:Point)=>{
+      const t=reach(top,dir), bottom:Point=[top[0]+dir[0]*t,top[1]+dir[1]*t]
+      columns.push({top,bottom,floor:gl(...bottom)-.7,dir})
+    }
     plan.forEach((p,i)=>{
       const q=plan[(i+1)%n], prev=en[(i+n-1)%n], next=en[i]
-      const count=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/1.7))
-      for (let k=0;k<count;k++) {
-        const top=lerp(p,q,k/count)
-        const dir:Point=k?next:(()=>{const m=1/Math.max(.45,1+prev[0]*next[0]+prev[1]*next[1]);return [(prev[0]+next[0])*m,(prev[1]+next[1])*m]})()
-        let run=2, bottom=top
-        for (let it=0;it<4;it++) {
-          bottom=[top[0]+dir[0]*run,top[1]+dir[1]*run]
-          run=Math.min(13,Math.max(.7,(cordon-gl(...bottom))*.78))
+      const count=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/step))
+      const before=plan[(i+n-1)%n]
+      const turn=(p[0]-before[0])*(q[1]-p[1])-(p[1]-before[1])*(q[0]-p[0])
+      if (turn*s>0) {
+        // convex corner: fan of directions around it, so the foot follows the ground instead of ending in a point
+        const angle=Math.acos(Math.min(1,Math.max(-1,prev[0]*next[0]+prev[1]*next[1])))
+        const fan=Math.max(1,Math.ceil(angle/(Math.PI/10)))
+        for (let k=0;k<=fan;k++) {
+          const d:Point=[prev[0]+(next[0]-prev[0])*k/fan,prev[1]+(next[1]-prev[1])*k/fan], l=Math.hypot(...d)||1
+          column(p,[d[0]/l,d[1]/l])
         }
-        bottom=[top[0]+dir[0]*run,top[1]+dir[1]*run]
-        columns.push({top,bottom,floor:gl(...bottom)-.7,dir})
-      }
+      } else column(p,(()=>{const m=1/Math.max(.5,1+prev[0]*next[0]+prev[1]*next[1]);return [(prev[0]+next[0])*m,(prev[1]+next[1])*m] as Point})())
+      for (let k=1;k<count;k++) column(lerp(p,q,k/count),next)
     })
     const rows=Math.max(3,Math.ceil(Math.max(...columns.map(c=>cordon-c.floor))/1.8))
     const vertex=(c:Column,r:number)=>{
@@ -128,12 +141,12 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   solid(mid,.6)
 
   // ---- courtyard ----------------------------------------------------------------------------------
-  const yard:Point[]=[[-23.3,-12.3],[3.4,-12.3],[3.4,19.1],[-22.8,19.1]]
+  const yard:Point[]=[[-23.3,-12.3],[3.4,-12.3],[3.4,22.1],[-22.8,22.1]]
   cap('soil',C.grass,yard,0)
-  cap('ashlar',C.path,rect(.9,3.4,-12.3,19.1),.04)
-  for (const z of [-11.6,18.4]) box('ashlar',C.ash,-22.6,.9,0,.4,z-.2,z+.2)
-  box('ashlar',C.ash,.6,1,0,.4,-11.8,18.6)
-  box('ashlar',C.ash,-22.9,-22.5,0,.4,-12,19)
+  cap('ashlar',C.path,rect(.9,3.4,-12.3,22.1),.04)
+  for (const z of [-11.6,21.4]) box('ashlar',C.ash,-22.6,.9,0,.4,z-.2,z+.2)
+  box('ashlar',C.ash,.6,1,0,.4,-11.8,21.6)
+  box('ashlar',C.ash,-22.9,-22.5,0,.4,-12,22)
 
   {
     box('plain',0x6a5a45,-1.9,-1.5,0,2.4,-9.4,-9)
@@ -142,11 +155,12 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
 
   // ---- tile roofs ---------------------------------------------------------------------------------
   const over=.35
-  function gable(x0:number,x1:number,z0:number,z1:number,eave:number,ridge:number,color:number) {
-    const zm=(z0+z1)/2, drop=over*(ridge-eave)/(zm-z0), e=eave-drop
-    b.face('roof',color,[0,1,.4],[x0-over,e,z0-over],[x1+over,e,z0-over],[x1+over,ridge,zm],[x0-over,ridge,zm])
-    b.face('roof',color,[0,1,-.4],[x0-over,e,z1+over],[x1+over,e,z1+over],[x1+over,ridge,zm],[x0-over,ridge,zm])
-    for (const [x,s] of [[x0,-1],[x1,1]]) b.face('rubble',C.wall,[s,0,0],[x,eave,z0],[x,eave,z1],[x,ridge,zm])
+  /** Two-pitch roof; the ridge can lie off-centre and the south eave can differ from the north one. */
+  function gable(x0:number,x1:number,z0:number,z1:number,eave:number,ridge:number,color:number,zm=(z0+z1)/2,eaveS=eave) {
+    const eN=eave-over*(ridge-eave)/(zm-z0), eS=eaveS-over*(ridge-eaveS)/(z1-zm)
+    b.face('roof',color,[0,1,.4],[x0-over,eN,z0-over],[x1+over,eN,z0-over],[x1+over,ridge,zm],[x0-over,ridge,zm])
+    b.face('roof',color,[0,1,-.4],[x0-over,eS,z1+over],[x1+over,eS,z1+over],[x1+over,ridge,zm],[x0-over,ridge,zm])
+    for (const [x,s] of [[x0,-1],[x1,1]]) b.face('rubble',C.wall,[s,0,0],[x,eave,z0],[x,eaveS,z1],[x,ridge,zm])
     box('roof',0xb59d89,x0-over,x1+over,ridge-.05,ridge+.22,zm-.2,zm+.2)
   }
   function shed(x0:number,x1:number,z0:number,z1:number,low:number,high:number,color:number) {
@@ -156,14 +170,13 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   }
 
   // ---- north wing: west block, portico block, tower with the two large windows ---------------------
-  const north=-34.6
-  prism('rubble',C.wall,rect(-24.2,-12.3,north,-12.3),-.6,9.3)
-  shed(-24.2,-12.3,north,-12.3,9.3,12.3,C.tileOld)
+  prism('rubble',C.wall,rect(-24.2,-12.3,north,-12.3),-.6,10.2)
+  shed(-24.2,-12.3,north,-12.3,10.2,13.2,C.tileOld)
   const front=frame([-.3,north],[0,-1])
   const gateArch=(u:number)=>arch(u,0,2.9,5.25)
   slab('rubble',C.wall,front,[[0,-.6],[12,-.6],[12,10.4],[0,10.4]],[2.05,5.85,9.65].map(gateArch),3.1)
-  prism('rubble',C.wall,rect(-12.3,-.3,north+3.1,-12.3),-.6,10.4)
-  gable(-12.3,-.3,north,-12.3,10.4,13.4,C.tile)
+  prism('rubble',C.wall,rect(-12.3,3.4,north+3.1,-12.3),-.6,10.4)
+  gable(-12.3,3.4,north,-12.3,10.4,13.4,C.tile)
   for (const u of [2.05,5.85,9.65]) {
     flat(front,'plain',0x8a7d69,arch(u,0,2.9,3.85),-3.05)
     fbox(front,'plain',C.brick,u-.7,u+.7,6.2,8.9,-.02,.1)
@@ -174,11 +187,12 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   for (const u of [3.95,7.75]) { quoin(front,u,-.3,3.9,.9); fbox(front,'ashlar',C.ash,u-.6,u+.6,3.8,4.15,0,.14) }
   for (const u of [2.05,5.85,9.65]) archRing(front,u,0,2.9,5.25,.32)
   for (const x of [-12.3,-.3]) fbox(frame([x,north],[0,-1]),'ashlar',C.ash,-.5,.5,-.3,10.4,0,.12)
-  const northEast=rect(-.3,19.2,-36.3,-20.2)
-  prism('rubble',C.wall,northEast,-.6,11.8,{key:'ashlar',color:C.grey})
-  prism('rubble',C.wall,rect(-.3,3.4,-20.2,-12.3),-.6,10.4,{key:'ashlar',color:C.grey})
-  gable(-.3,11.4,-36.3,-20.2,11.8,14,C.tile)
-  for (const [p,q] of [[[11.4,-35.85],[18.75,-35.85]],[[18.75,-35.85],[18.75,-20.65]]] as [Point,Point][]) prism('rubble',C.wall,ring4(p,q,.9),11.7,12.7,{key:'ashlar',color:C.ash})
+  // tower block under a pitch rising to the south, terrace to its east
+  const terrace=10.3
+  prism('rubble',C.wall,rect(-.3,6.6,-36.3,-22.6),-.6,11.3,{key:'ashlar',color:C.grey})
+  prism('rubble',C.wall,rect(6.6,19.2,-36.3,-20.2),-.6,terrace,{key:'ashlar',color:C.grey})
+  gable(-.3,6.6,-36.3,-22.6,11.3,15.6,C.tile,-24.5,12.9)
+  for (const [p,q] of [[[6.6,-35.85],[18.75,-35.85]],[[18.75,-35.85],[18.75,-20.65]]] as [Point,Point][]) prism('rubble',C.wall,ring4(p,q,.9),terrace-.1,terrace+.6,{key:'ashlar',color:C.ash})
   const tower=facing([-.3,-36.3],[19.2,-36.3],[9,-28])
   for (const u of [4.3,11.3]) {
     opening(tower.F,u,6.6,1.9,2.4,{glass:C.glass,rim:.14})
@@ -187,9 +201,9 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   const nec=facing([19.2,-36.3],[19.2,-20.2],[9,-28])
   for (const u of [3.5,9.5]) opening(nec.F,u,6.6,1.8,2.4,{glass:C.glass,rim:.14})
   opening(nec.F,6.5,2.4,1.1,3,{arch:2})
-  fbox(frame([19.2,-36.3],[1,0]),'ashlar',C.ash,-.5,.5,-.3,11.8,0,.14)
-  fbox(frame([-.3,-36.3],[0,-1]),'ashlar',C.ash,-.9,.9,-.3,11.8,0,.14)
-  const westFace=facing([-24.1,-34.6],[-24.1,-12.3],[-10,-22])
+  fbox(frame([19.2,-36.3],[1,0]),'ashlar',C.ash,-.5,.5,-.3,terrace,0,.14)
+  fbox(frame([-.3,-36.3],[0,-1]),'ashlar',C.ash,-.9,.9,-.3,11.3,0,.14)
+  const westFace=facing([-24.1,north],[-24.1,-12.3],[-10,-22])
   for (const u of [5,14.5]) opening(westFace.F,u,5.6,.9,1.9,{rim:.16})
   const nwFace=facing([-24.2,north],[-12.3,north],[-18,-22])
   for (const u of [3.4,8.9]) opening(nwFace.F,u,5.6,.9,1.9,{rim:.16})
@@ -200,21 +214,22 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   opening(cf.F,13.1,2.4,1.1,3.2,{arch:2,rim:.22})
   opening(cf.F,22.2,.1,2.4,3.6,{arch:2,rim:.3})
   opening(cf.F,18.4,6,.9,2,{rim:.16})
-  solid(rect(-24.2,-20.2,north,-12.3),10.4)
-  solid(rect(-20.2,-12.3,north,-12.3),12.3)
-  solid(rect(-12.3,-.3,north,-12.3),13.4)
-  solid(rect(-.3,11.4,-36.3,-20.2),14.3)
-  solid([[11.4,-36.3],[19.2,-36.3],[19.2,-20.2],[3.4,-20.2],[3.4,-12.3],[-.3,-12.3],[-.3,-20.2],[11.4,-20.2]],12.8)
+  solid(rect(-24.2,-20.2,north,-12.3),11.4)
+  solid(rect(-20.2,-12.3,north,-12.3),13.4)
+  solid(rect(-12.3,3.4,north,-12.3),13.6)
+  solid(rect(-.3,6.6,-36.3,-22.6),15.8)
+  solid(rect(6.6,19.2,-36.3,-20.2),terrace+.8)
 
   // ---- east range: terrace over the long wall ----------------------------------------------------
   const east:Point[]=[[3.4,-20.2],[16.7,-20.2],[15.7,30.5],[3.4,30.5]]
-  prism('rubble',C.wall,east,-.6,8.7,{key:'ashlar',color:C.grey})
+  const deck=9.3
+  prism('rubble',C.wall,east,-.6,deck,{key:'ashlar',color:C.grey})
   const range=facing([15.7,30.5],[16.7,-20.2],[8,5])
   for (const [a,c] of [[[16.7,-20.2],[15.7,30.5]],[[3.4,-20.2],[3.4,30.5]]] as [Point,Point][]) {
     const s=Math.sign(a[0]-8)
     const p0:Point=[a[0]-s*.45,a[1]], p1:Point=[c[0]-s*.45,c[1]]
-    prism('rubble',C.wall,ring4(p0,p1,.9),8.6,9.7,{key:'ashlar',color:C.ash})
-    railing([p0[0],p0[1]+.2],[p1[0],p1[1]-.2],9.7,1)
+    prism('rubble',C.wall,ring4(p0,p1,.9),deck-.1,deck+.6,{key:'ashlar',color:C.ash})
+    railing([p0[0],p0[1]+.2],[p1[0],p1[1]-.2],deck+.6,1)
   }
   for (const [u,w,h] of [[2.3,2.6,6.1],[8.4,2.3,6.6],[13.2,2.4,5.8],[20.7,2.7,6.6],[27.3,2.4,6.2],[32.3,2.3,5.9],[39.6,2.6,6.4],[45.3,2.4,6]]) {
     niche(range.F,u,1.5,w,h)
@@ -223,30 +238,31 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   for (const [u,y,w,h] of [[5.4,2,2.4,2.8],[17,.5,3,2.2],[24,4.5,2.2,2.6],[35.6,3.2,2.6,2.4],[42.6,.6,2.8,2],[48.2,5.5,2,1.8]]) {
     flat(range.F,'banded',C.light,[[u-w/2,y],[u+w/2,y],[u+w/2,y+h],[u-w/2,y+h]],.04)
   }
-  const westRange=facing([3.4,-12.3],[3.4,19.1],[8,5])
+  const westRange=facing([3.4,-12.3],[3.4,22.1],[8,5])
   for (const u of [3,10,17,25.5]) opening(westRange.F,u,2.6,1.2,3.3,{arch:2,rim:.22})
   for (const u of [6.5,21.5]) opening(westRange.F,u,.1,1.6,3.3,{arch:1,rim:.25})
-  solid(east,10.7)
+  solid(east,deck+1.6)
   // skylight and utilities on the terrace
-  b.face('plain',C.glass,[0,1,0],[7.8,8.95,4],[12.4,8.95,4],[12.4,8.95,16],[7.8,8.95,16])
-  for (let i=0;i<5;i++) box('plain',C.iron,7.8,12.4,8.95,9.07,3.94+3*i,4.06+3*i)
+  const lid=deck+.25
+  b.face('plain',C.glass,[0,1,0],[7.8,lid,4],[12.4,lid,4],[12.4,lid,16],[7.8,lid,16])
+  for (let i=0;i<5;i++) box('plain',C.iron,7.8,12.4,lid,lid+.12,3.94+3*i,4.06+3*i)
   for (const [a,c] of [[[7.8,4],[12.4,16]],[[12.4,4],[7.8,16]]] as [Point,Point][])
-    prism('plain',0xb7b6ac,ring4(a,c,.14),9.06,9.18)
-  box('plain',C.iron,7.6,7.8,8.7,9.1,4,16); box('plain',C.iron,12.4,12.6,8.7,9.1,4,16)
-  box('plain',C.grey,5.4,6.6,8.7,9.6,-3,-1.6)
+    prism('plain',0xb7b6ac,ring4(a,c,.14),lid+.11,lid+.23)
+  box('plain',C.iron,7.6,7.8,deck,lid+.15,4,16); box('plain',C.iron,12.4,12.6,deck,lid+.15,4,16)
+  box('plain',C.grey,5.4,6.6,deck,deck+.9,-3,-1.6)
 
   // ---- south wing, lift tower, ruined banded wall --------------------------------------------------
-  const south=rect(-22.8,12.4,19.1,34.6)
-  prism('rubble',C.wall,south,-.6,9.2,{key:'ashlar',color:C.grey})
-  const sw=facing([-22.8,34.6],[12.4,35],[-5,26])
+  const south=rect(-22.8,12.4,22.1,35.5)
+  prism('rubble',C.wall,south,-.6,9.5,{key:'ashlar',color:C.grey})
+  const sw=facing([-22.8,35.5],[12.4,35.5],[-5,26])
   for (const u of [6,12.6,19,25.5,31.5]) opening(sw.F,u,5.5,.8,1.8,{rim:.16})
   for (const u of [10,24]) opening(sw.F,u,2.2,.7,1.7,{rim:.16})
-  quoin(sw.F,.45,-.3,9.2,.9)
-  const wf=facing([-22.8,19.1],[-22.8,34.6],[-5,26])
+  quoin(sw.F,.45,-.3,9.5,.9)
+  const wf=facing([-22.8,22.1],[-22.8,35.5],[-5,26])
   for (const u of [5,11]) opening(wf.F,u,4.5,.8,1.8,{rim:.16})
-  quoin(wf.F,wf.len-.45,-.3,9.2,.9)
-  for (const [p,q] of [[[-22.3,19.6],[12,19.6]],[[-22.3,34.1],[12,34.5]],[[-22.3,19.6],[-22.3,34.1]]] as [Point,Point][]) prism('rubble',C.wall,ring4(p,q,.9),9.1,10.1,{key:'ashlar',color:C.ash})
-  solid(south,10.3)
+  quoin(wf.F,wf.len-.45,-.3,9.5,.9)
+  for (const [p,q] of [[[-22.3,22.6],[12,22.6]],[[-22.3,35],[12,35]],[[-22.3,22.6],[-22.3,35]]] as [Point,Point][]) prism('rubble',C.wall,ring4(p,q,.9),9.4,10,{key:'ashlar',color:C.ash})
+  solid(south,10.2)
   // lift
   box('plain',C.lift,-5.6,-1.8,-.6,14.4,19.1,22.9,{color:C.grey})
   const lift=frame([-1.8,19.1],[0,-1])
@@ -270,24 +286,24 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
 
   // ---- octagonal tower -----------------------------------------------------------------------------
   const octagon:Point[]=[[15.7,30.5],[19.5,30.9],[22.9,33.7],[22.8,38.9],[19.4,41.5],[15.1,41.2],[12.7,39.3],[12.4,35]]
-  prism('ashlar',C.tower,octagon,-.6,11.4,{key:'ashlar',color:C.tower})
-  prism('ashlar',C.tower,offset(octagon,.28),10.95,11.8,{key:'ashlar',color:C.tower})
-  prism('ashlar',C.tower,offset(octagon,.02),11.8,12.35,{key:'ashlar',color:C.grey})
+  prism('ashlar',C.tower,octagon,-.6,9.2,{key:'ashlar',color:C.tower})
+  prism('ashlar',C.tower,offset(octagon,.28),8.75,9.6,{key:'ashlar',color:C.tower})
+  prism('ashlar',C.tower,offset(octagon,.02),9.6,10.1,{key:'ashlar',color:C.grey})
   for (const k of [2,4,5]) {
     const t=facing(octagon[k],octagon[(k+1)%8],[17.7,36])
-    opening(t.F,t.len/2,6.4,.4,1.5,{rim:.1})
+    opening(t.F,t.len/2,6.2,.4,1.5,{rim:.1})
   }
-  solid(octagon,12.4)
+  solid(octagon,10.2)
 
   // ---- west parapet of the courtyard ---------------------------------------------------------------
   {
-    const a:Point=[-23.3,-12.3], c:Point=[-22.8,19.1]
+    const a:Point=[-23.3,-12.3], c:Point=[-22.8,22.1]
     const len=Math.hypot(c[0]-a[0],c[1]-a[1]), n=Math.ceil(len/1.5)
     for (let i=0;i<n;i++) {
       const p=lerp(a,c,i/n), q=lerp(a,c,(i+1)/n)
-      prism('rubble',C.light,ring4(p,q,.95),-.6,2.5+rng()*.7)
+      prism('rubble',C.light,ring4(p,q,.95),-.6,1.5+rng()*.5)
     }
-    solid(ring4(a,c,1),3.2)
+    solid(ring4(a,c,1),2.3)
   }
 
   // ---- entrance: timber walkway over the ditch, stone landing and steps ------------------------------------
@@ -308,21 +324,21 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     solid(rect(x0-.6,x1+.6,landing-count*run,landing),-1.2)
   }
   const lowest=(a:Point,c:Point,n=10)=>Math.min(...Array.from({length:n+1},(_,i)=>gl(...lerp(a,c,i/n))))
-  const annex=rect(7.7,18.8,-59.6,-46.9)
+  const [ax0,ax1,az0,az1]=[6.7,15.2,-57.4,-44.6], top=1.2, annex=rect(ax0,ax1,az0,az1)
   {
-    prism('rubble',C.wall,annex,lowest([7.7,-59.6],[18.8,-46.9])-1.6,-1.3,{key:'ashlar',color:C.grey})
-    for (const [x0,x1,z0,z1] of [[7.7,8.3,-59.6,-46.9],[18.2,18.8,-59.6,-46.9],[8.3,18.2,-59.6,-59],[8.3,18.2,-47.5,-46.9]]) box('rubble',C.wall,x0,x1,-1.3,-.65,z0,z1,{key:'ashlar',color:C.ash})
-    box('plain',C.grey,9.5,13.5,-1.3,-.7,-57.8,-55.4)
-    const ae=facing([18.8,-59.6],[18.8,-46.9],[13,-53])
-    opening(ae.F,6.4,gl(18.8,-53)+.1,1.4,2.9,{arch:2,rim:.22})
-    for (const u of [2.4,10.4]) opening(ae.F,u,-3.6,.45,1.5,{rim:.12})
-    for (const u of [.4,12.3]) quoin(ae.F,u,gl(18.8,-53)-.5,-1.3,.7)
-    const an=facing([7.7,-59.6],[18.8,-59.6],[13,-53])
-    for (const u of [3.2,8]) opening(an.F,u,gl(13,-59.6)+2.6,.45,1.5,{rim:.12})
-    for (const u of [.4,10.7]) quoin(an.F,u,gl(13,-59.6)-.5,-1.3,.7)
-    box('rubble',C.wall,15.7,18.3,lowest([17,-46.9],[17,-38.7])-1.6,-.6,-46.9,-38.7,{key:'ashlar',color:C.grey})
-    solid(annex,-.6)
-    solid(rect(15.7,18.3,-46.9,-38.7),-.6)
+    prism('rubble',C.wall,annex,lowest([ax0,az0],[ax1,az1])-1.6,top,{key:'ashlar',color:C.grey})
+    for (const [x0,x1,z0,z1] of [[ax0,ax0+.6,az0,az1],[ax1-.6,ax1,az0,az1],[ax0+.6,ax1-.6,az0,az0+.6],[ax0+.6,ax1-.6,az1-.6,az1]]) box('rubble',C.wall,x0,x1,top,top+.65,z0,z1,{key:'ashlar',color:C.ash})
+    box('plain',C.grey,8.4,12.4,top,top+.6,az0+1.8,az0+4.2)
+    const ae=facing([ax1,az0],[ax1,az1],[13,-53])
+    opening(ae.F,6.4,gl(ax1,-51)+.1,1.4,2.9,{arch:2,rim:.22})
+    for (const u of [2.4,10.4]) opening(ae.F,u,top-4.9,.45,1.5,{rim:.12})
+    for (const u of [.4,12.3]) quoin(ae.F,u,gl(ax1,-51)-.5,top,.7)
+    const an=facing([ax0,az0],[ax1,az0],[13,-53])
+    for (const u of [2.5,5.8]) opening(an.F,u,gl(11,az0)+2.6,.45,1.5,{rim:.12})
+    for (const u of [.4,8]) quoin(an.F,u,gl(11,az0)-.5,top,.7)
+    box('rubble',C.wall,ax1-1.3,ax1,lowest([14,-44.6],[14,-37])-1.6,-.6,-44.6,-37,{key:'ashlar',color:C.grey})
+    solid(annex,top+.7)
+    solid(rect(ax1-1.3,ax1,-44.6,-37),-.6)
   }
 
   // ---- forecourt: gate wall, ruined corner, cobbled approach with its retaining walls -----------------

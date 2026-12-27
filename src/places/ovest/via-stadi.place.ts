@@ -3,6 +3,7 @@ import { sign } from './insegne.ts'
 import type { Place } from '../../places.ts'
 import { dist } from '../../geo.ts'
 import { Kit, paint, type P2 } from '../kit.ts'
+import { measuredRoof, type Surveyed } from './tetti.ts'
 
 const id='31cc62d6124e4f94-0'
 const entrance:P2=[-2195.76,-2215.61]
@@ -11,15 +12,23 @@ export default {
   name:'Cittadella del Volontariato, via degli Stadi 140',
   replace:[id],
   build(ground,buildings) {
-    const {ring,h,holes}=buildings.find(b=>b.id===id)!
+    const site=buildings.find(b=>b.id===id)!, {ring,h,holes}=site
     const kit=new Kit(), signs=new THREE.Group()
     const base=ring.reduce((s,p)=>s+ground(...p),0)/ring.length
-    const roof=base+h
-    kit.prism('red',ring,(x,z)=>ground(x,z)-.7,roof,'roof')
-    kit.band('fascia',ring,roof-1.08,roof+.1,.44)
-    kit.band('steel',ring,roof+.08,roof+.21,.52)
-    kit.cap('roof',ring,roof+.21)
-    const obstacles=[{ring,holes,top:roof+.21}]
+    // The roof has two levels in the LiDAR: the walls follow it, each side is dressed up to its own top.
+    const survey=measuredRoof(site as Surveyed,base)
+    const roof=survey ? survey.eave : base+h
+    if (survey) {
+      kit.walls('red',survey.dense(),(x,z)=>ground(x,z)-.7,(x,z)=>survey.at(x,z))
+      survey.faces(kit,'roof','roof')
+      kit.band('fascia',ring,roof-1.08,roof+.1,.44)
+    } else {
+      kit.prism('red',ring,(x,z)=>ground(x,z)-.7,roof,'roof')
+      kit.band('fascia',ring,roof-1.08,roof+.1,.44)
+      kit.band('steel',ring,roof+.08,roof+.21,.52)
+      kit.cap('roof',ring,roof+.21)
+    }
+    const obstacles=survey ? survey.obstacles() : [{ring,holes,top:roof+.21}]
     for (let i=0;i<ring.length;i++) {
       const a=ring[i], b=ring[(i+1)%ring.length], len=dist(a,b)
       if (len<3.6) continue
@@ -28,19 +37,20 @@ export default {
       const at=(s:number,d=0):P2=>[a[0]+dx*s+dz*d,a[1]+dz*s-dx*d]
       const panel=(m:string,s:number,w:number,y0:number,y1:number,d=.08)=>
         kit.panel(m,at(s-w/2),at(s+w/2),y0,y1,out,d)
+      const top=survey ? survey.at(...at(len/2)) : roof
       const door=dist(at(len/2),entrance)<4
       const count=Math.round(len/3.5), w=len/count
       for (let j=0;j<count;j++) {
         const s=(j+.5)*w
-        panel('frame',s,w*.81,roof-4.1,roof-1.53)
-        panel('glass',s,w*.77,roof-4,roof-1.65,.11)
-        panel('frame',s,.08,roof-4,roof-1.65,.14)
-        const bottom=roof-1.8-((i+j)%4)*.7
-        panel('shutter',s,w*.77,bottom,roof-1.58,.17)
-        for (let y=bottom+.11;y<roof-1.65;y+=.16) panel('frame',s,w*.77,y,y+.018,.19)
+        panel('frame',s,w*.81,top-4.1,top-1.53)
+        panel('glass',s,w*.77,top-4,top-1.65,.11)
+        panel('frame',s,.08,top-4,top-1.65,.14)
+        const bottom=top-1.8-((i+j)%4)*.7
+        panel('shutter',s,w*.77,bottom,top-1.58,.17)
+        for (let y=bottom+.11;y<top-1.65;y+=.16) panel('frame',s,w*.77,y,y+.018,.19)
         if (!door) {
-          panel('glass',s,w*.72,base+2.35,roof-5.4)
-          panel('frame',s,.1,base+2.35,roof-5.4,.15)
+          panel('glass',s,w*.72,base+2.35,top-5.4)
+          panel('frame',s,.1,base+2.35,top-5.4,.15)
         }
       }
       if (!door) continue

@@ -30,9 +30,10 @@ Per un confronto visivo, apri il gioco con `?tour&hud=0` per seguire il percorso
 
 ## Dati geografici
 
-Quando serve rigenerare i dati, usa uv dalla radice. Consulta le istruzioni per TINITALY e scarica il parquet EUBUCCO della Calabria prima di eseguire gli script nell'ordine indicato. [Rilievo](docs/rilievo.md) · [Edifici](docs/edifici.md)
+Quando serve rigenerare i dati, usa uv dalla radice. Consulta le istruzioni per il LiDAR e scarica il parquet EUBUCCO della Calabria prima di eseguire gli script nell'ordine indicato. [Rilievo](docs/rilievo.md) · [Edifici](docs/edifici.md)
 
 ```sh
+uv run --script scripts/lidar.py
 uv run --script scripts/terrain.py
 uv run --script scripts/buildings.py
 uv run --script scripts/streets.py
@@ -41,6 +42,8 @@ uv run --script scripts/streets.py
 Per rigenerare la zona ovest usa `uv run --script scripts/ovest.py`. Dopo gli estratti di dettaglio, usa `uv run --script scripts/collegamento.py` per aggiornare la fascia intermedia e il contesto comune. [Rilievo e foto della zona ovest](docs/places/via-stadi.md)
 
 Gli script aggiornano i file in `public/data/`. Le interrogazioni OpenStreetMap possono restituire dati diversi dall'estratto incluso. Conserva le correzioni EUBUCCO in `scripts/building_overrides.json` e i download temporanei in `.cache/`. Documenta fonti, licenze e modifiche ai dati. [Attribuzioni](public/data/README.txt)
+
+Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node --experimental-strip-types scripts/heights.mjs`, poi `uv run --script scripts/heights.py`. [Come leggere gli scarti](docs/rilievo.md#controllare-il-gioco-con-il-rilievo)
 
 ## Pull request
 

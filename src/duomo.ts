@@ -8,11 +8,11 @@ import { origin, toWorld, yaw } from './duomo/plan.ts'
 import { addSquare } from './duomo/square.ts'
 
 export function addDuomo(scene: THREE.Scene, ground: Ground): Obstacle[] {
-  const base = ground(...origin) + 2.35
+  const base = 251.65 // landing in front of the portals, LiDAR
   const g = (u: number, v: number) => ground(...toWorld(u, v)) - base
   const b = new Builder()
   addFacade(b)
-  const solids: Obstacle[] = [...addChurch(b, g), ...addAnnex(b, g), ...addSquare(b, g, base)]
+  const solids: Obstacle[] = [...addChurch(b, g), ...addAnnex(b, g, base), ...addSquare(b, g, base)]
   const group = b.meshes(materials())
   group.name = 'Duomo di Cosenza'
   group.position.set(origin[0], base, origin[1])

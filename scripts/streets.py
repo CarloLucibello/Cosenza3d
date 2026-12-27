@@ -1,17 +1,24 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pyproj>=3.7,<4", "shapely>=2.1,<3", "pillow>=11", "numpy>=2"]
+# dependencies = ["pyproj>=3.7,<4", "shapely>=2.1,<3", "pillow>=11", "numpy>=2", "scipy>=1.14", "rasterio>=1.4",
+#                 "certifi>=2025.1", "duckdb>=1.2"]
 # ///
 """Prepare ground materials, waterways, roads, vegetation and crossings."""
 from pathlib import Path
 import json
+import re
 import subprocess
+import sys
 
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
+import shapely
 from pyproj import Transformer
-from shapely.geometry import LineString, Point, box
+from scipy import ndimage as ndi
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+
+import canopy
 
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/osm"
@@ -60,6 +67,11 @@ def square(radius):
 
 
 NEAR = unary_union([square(860), box(NEW[0] - 110, NEW[1] - 110, NEW[2] + 110, NEW[3])])
+SHEETS = unary_union([box(*OLD), box(*NEW)])  # the area of the two detailed ground textures
+# Beyond the intermediate sheet of scripts/collegamento.py there is only the valley: the measured ground gives way
+# to the procedural one over FADE metres there, and nowhere else (the sheets overlap with a feathered edge).
+LINK = box(-3420, -3120, 750, 750)
+FADE = 120
 
 
 def clipped(points, area, tolerance=0.25):
@@ -86,7 +98,7 @@ def hex_rgb(h):
 
 PALETTE = {k: hex_rgb(v) for k, v in dict(
     urban="#aaa18d", yard="#9f9683", paved="#cdbfa6",
-    wood="#4a5c36", wood_dark="#37492c", wood_light="#667640",
+    wood="#4a5c36", wood_dark="#37492c", wood_light="#667640", olive_crown="#76804f",
     scrub="#6f7a47", scrub_dry="#868452",
     grass="#7b8d4c", grass_lush="#6a8745", dry="#a89a62", straw="#bba977",
     bare="#a98f64", clay="#b89d72", marl="#a0957f",
@@ -137,6 +149,451 @@ def extract(ways):
     return roads, areas, rivers
 
 
+# Water and bridges measured on the 1 m LiDAR of scripts/lidar.py: water levels, weirs, banks, deck heights.
+# `uv run --script scripts/streets.py --acqua` rewrites only "rivers" and "bridges" of network.json.
+LIDAR_WINDOW = (-3600, -3300, 950, 950)  # west, north, east, south of the grids kept in memory
+CITY = (-3420, -3120, 750, 750)  # the visible scene, as cityTile in src/areas.ts
+CONFLUENCE = (30.3, -343.6)
+LIP = 1.2  # m upstream of the confluence node: crest of the weir below which both rivers join
+OFFSETS = np.arange(-70, 70.01, .5)  # across the river, m; positive to the left of the flow in (x, z)
+STEP = 4  # m between the vertices of the measured rivers
+
+
+def lidar_grids():
+    import lidar
+    return {kind: lidar.grid(kind, LIDAR_WINDOW, 1) for kind in ("dtm", "last")}
+
+
+def height_at(grid, x, z):
+    """Bilinear height at local coordinates."""
+    u = np.clip(np.asarray(x, float) - LIDAR_WINDOW[0], 0, grid.shape[1] - 1.001)
+    v = np.clip(np.asarray(z, float) - LIDAR_WINDOW[1], 0, grid.shape[0] - 1.001)
+    j, i = u.astype(int), v.astype(int)
+    fu, fv = u - j, v - i
+    return (grid[i, j] * (1 - fu) * (1 - fv) + grid[i, j + 1] * fu * (1 - fv)
+            + grid[i + 1, j] * (1 - fu) * fv + grid[i + 1, j + 1] * fu * fv)
+
+
+def running(a, size, how=np.mean):
+    r = size // 2
+    return np.array([how(a[max(0, i - r):i + r + 1]) for i in range(len(a))])
+
+
+def decreasing(values):
+    """Closest non-increasing sequence in the least-squares sense (pool adjacent violators)."""
+    blocks = []
+    for v in values:
+        blocks.append([v, 1])
+        while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] < blocks[-1][0] / blocks[-1][1]:
+            total, count = blocks.pop()
+            blocks[-1][0] += total
+            blocks[-1][1] += count
+    return np.concatenate([np.full(count, total / count) for total, count in blocks])
+
+
+def resample(points, step):
+    """Arc length of the vertices, then arc length and positions of the points every `step` metres."""
+    pts = np.asarray(points, float)
+    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(pts, axis=0).T))]
+    s = np.arange(0, arc[-1] + 1e-9, step)
+    return arc, s, np.c_[np.interp(s, arc, pts[:, 0]), np.interp(s, arc, pts[:, 1])]
+
+
+def frame_along(xy):
+    """Unit tangent and left normal of a polyline sampled finely, with the kinks of the OSM vertices smoothed."""
+    soft = np.c_[running(xy[:, 0], 17), running(xy[:, 1], 17)]
+    tangent = np.gradient(soft, axis=0)
+    tangent /= np.hypot(*tangent.T)[:, None]
+    return tangent, np.c_[-tangent[:, 1], tangent[:, 0]]
+
+
+def cross_sections(grid, xy, normal):
+    return height_at(grid, xy[:, :1] + normal[:, :1] * OFFSETS, xy[:, 1:] + normal[:, 1:] * OFFSETS)
+
+
+def floor_edges(row, level, reach=14, rise=.5):
+    """Offsets of the two sides of the contiguous floor that stays within `rise` of `level` around the lowest point near the axis."""
+    k0, r = len(row) // 2, int(reach / .5)
+    j = k0 - r + int(np.argmin(running(row[k0 - r:k0 + r + 1], 5)))
+    ok = row <= level + rise
+    edges = []
+    for direction in (-1, 1):
+        edge, gap, i = j, 0, j
+        while 0 < i < len(row) - 1 and gap <= 3:
+            i += direction
+            if ok[i]:
+                edge, gap = i, 0
+            else:
+                gap += 1
+        edges.append(OFFSETS[edge])
+    return edges
+
+
+def in_city(xy, margin):
+    x0, z0, x1, z1 = CITY
+    return (x0 - margin <= xy[:, 0]) & (xy[:, 0] <= x1 + margin) & (z0 - margin <= xy[:, 1]) & (xy[:, 1] <= z1 + margin)
+
+
+def find_weirs(level, skip, shortest=.4):
+    """Steps of the water profile as (station, drop): a fall of `shortest` m or more within 10 m, outside `skip`."""
+    n = len(level)
+    fall = np.zeros(n)
+    for i in range(10, n - 10):
+        fall[i] = level[i - 10:i - 3].mean() - level[i + 4:i + 11].mean()
+    steps, i = [], 0
+    while i < n:
+        if fall[i] >= .3 and not skip(i):
+            j = i
+            while j < n and fall[j] >= .3:
+                j += 1
+            k = i + int(np.argmax(fall[i:j]))
+            lip = k - 6 + int(np.argmin(np.diff(level[k - 6:k + 7])))
+            drop = level[max(0, lip - 12):max(1, lip - 3)].mean() - level[lip + 4:lip + 13].mean()
+            if drop >= shortest:
+                steps.append((lip, drop))
+            i = j + 8
+        else:
+            i += 1
+    return steps
+
+
+def water_levels(low, weirs):
+    """Non-increasing profile: sloping segments between the lips, which are given as station indices."""
+    n = len(low)
+    cuts = [0] + [lip + 1 for lip, _ in weirs] + [n]
+    out = np.empty(n)
+    for a, b in zip(cuts[:-1], cuts[1:]):
+        if b <= a:
+            continue
+        keep = np.ones(b - a, bool)
+        for lip, _ in weirs:
+            keep[max(0, lip - 5 - a):max(0, lip + 6 - a)] = False
+        idx = np.arange(b - a)
+        if keep.sum() < 3:
+            keep[:] = True
+        fit = decreasing(running(low[a:b][keep], 9, np.median))
+        smooth_fit = np.minimum.accumulate(running(fit, 21))
+        out[a:b] = np.interp(idx, idx[keep], smooth_fit)
+    return out
+
+
+def bank_wall(profile, level):
+    """The first wall on one side, from heights every 0.5 m outward from the axis: (distance of its face, height of its top)
+    or None. A wall is a rise of at least 1 m on a slope of 29 degrees or more that reaches 1.8 m above the water,
+    with a slope of 37 degrees or more somewhere along it."""
+    steep = (profile[4:] - profile[:-4]) / 2.0
+    k = 4
+    while k < len(steep) - 14:
+        if steep[k] < .55:
+            k += 1
+            continue
+        end = k
+        while end + 1 < len(steep) - 14 and steep[end + 1] >= .55:
+            end += 1
+        foot, top = profile[k], np.percentile(profile[end + 4:end + 14], 60)
+        if steep[k:end + 1].max() >= .75 and top - foot >= 1 and top - level >= 1.8:
+            face = k + int(np.argmax(profile[k:] >= (foot + top) / 2))
+            return round(float(face * .5), 1), round(float(top), 2)
+        k = end + 1
+    return None
+
+
+def clean_runs(valid, shortest):
+    """Drops the runs of True shorter than `shortest` stations."""
+    out, i = valid.copy(), 0
+    while i < len(valid):
+        if valid[i]:
+            j = i
+            while j < len(valid) and valid[j]:
+                j += 1
+            if j - i < shortest:
+                out[i:j] = False
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def measure_river(river, grids):
+    """The river that reaches the confluence, with the axis moved onto the LiDAR floor, a water level at every vertex,
+    the weirs, and the walls on the banks. Vertices outside the central tiles keep the OSM geometry and have no level."""
+    w, dtm = river["w"], grids["dtm"]
+    pts = np.array(river["p"], float)
+    node = next(i for i, p in enumerate(pts) if np.hypot(p[0] - CONFLUENCE[0], p[1] - CONFLUENCE[1]) < .3)
+    arc, s, xy = resample(pts, 1)
+    s_node = arc[node]
+    inside = np.flatnonzero(in_city(xy, 60))
+    a, b = inside[0], inside[-1] + 1
+    tangent, normal = frame_along(xy)
+    xy, normal, s = xy[a:b], normal[a:b], s[a:b]
+    near = np.abs(OFFSETS) <= w / 2 + 1
+    # First pass: where is the floor of the channel compared with the OSM axis?
+    sections = cross_sections(dtm, xy, normal)
+    level = running(np.percentile(sections[:, near], 15, axis=1), 9, np.median)
+    edges = np.array([floor_edges(row, lv) for row, lv in zip(sections, level)])
+    centre = running(edges.mean(axis=1), 41, np.median)
+    width = running(edges[:, 1] - edges[:, 0], 41, np.median)
+    margin = np.clip((width - w) / 3, 3, 10)
+    shift = running(centre - np.clip(centre, -margin, margin), 31)
+    ends = np.minimum(s - s[0], s[-1] - s)
+    shift = np.clip(shift * smooth(np.abs(s_node - s), 0, 30) * smooth(ends, 0, 40), -14, 14)
+    xy = xy + normal * shift[:, None]
+    tangent, normal = frame_along(xy)
+    # Second pass on the corrected axis: water level and weirs.
+    sections = cross_sections(dtm, xy, normal)
+    low = running(np.percentile(sections[:, np.abs(OFFSETS) <= w / 2], 15, axis=1), 5, np.median)
+    lip = int(np.argmin(np.abs(s - (s_node - LIP))))
+    weirs = sorted(find_weirs(low, lambda i: abs(i - lip) < 18) + [(lip, 0)])
+    levels = water_levels(low, weirs)
+    # Walls and the floor between them.
+    k0 = len(OFFSETS) // 2
+    wall = {side: [bank_wall(row[k0:] if side > 0 else row[k0::-1], lv) for row, lv in zip(sections, levels)] for side in (-1, 1)}
+    foot = {side: np.array([c[0] if c else np.nan for c in wall[side]]) for side in wall}
+    for side in wall:
+        solid = running(np.isfinite(foot[side]).astype(float), 5) >= .6
+        solid = clean_runs(solid, 10)
+        top = np.array([c[1] if c else np.nan for c in wall[side]])
+        foot[side] = np.where(solid, running(np.nan_to_num(foot[side], nan=0), 5, np.median), np.nan)
+        wall[side] = [(f, round(float(np.nanmedian(top[max(0, i - 2):i + 3])), 2)) if np.isfinite(f) else None for i, f in enumerate(foot[side])]
+    reach = np.nanmin(np.c_[foot[-1], foot[1], np.full(len(s), 99.)], axis=1)
+    cap = np.clip(np.minimum(w / 2 + 2, reach - .8), 3, None)
+    return dict(arc=arc, s=s, xy=xy, levels=levels, weirs=weirs, wall=wall, cap=cap, node=s_node, first=a, last=b,
+                pts=pts, shift=shift, low=low)
+
+
+def river_record(river, m):
+    """The measured river as the JSON record of the game: `p` and `y` per vertex (`y` is null outside the central tiles),
+    `h` the widest half-width the channel allows, `l` and `r` the walls as [distance of the face, top height] or null
+    (left and right of the flow in the x, z plane), and `weirs` as [metres upstream of the confluence, drop]."""
+    s, xy, levels, node, lips = m["s"], m["xy"], m["levels"], m["node"], [lip for lip, _ in m["weirs"]]
+    special = [node] + [s[lip] for lip in lips] + [s[lip] + .6 for lip in lips]
+    regular = [v for v in s[0] + np.arange(0, s[-1] - s[0], STEP) if min(abs(v - u) for u in special) > 1]
+    stations = np.array(sorted([*regular, *special, s[-1]]))
+    stations = stations[(stations >= s[0]) & (stations <= s[-1] + 1)]
+
+    def level(v):
+        i = int(np.clip(np.floor(v - s[0]), 0, len(s) - 2))
+        t = float(np.clip(v - s[i], 0, 1))
+        return levels[i] if i in lips and t < .5 else levels[i + 1] if i in lips else levels[i] * (1 - t) + levels[i + 1] * t
+
+    y = np.minimum.accumulate([level(v) for v in stations])
+    index = np.clip(np.rint(stations - s[0]).astype(int), 0, len(s) - 1)
+    x = np.interp(stations, s, xy[:, 0]), np.interp(stations, s, xy[:, 1])
+    at_node = int(np.argmin(np.abs(stations - node)))
+    p = [[round(float(a), 1), round(float(b), 1)] for a, b in zip(*x)]
+    p[at_node] = list(CONFLUENCE)
+    pts, arc = m["pts"], m["arc"]
+    before = [[round(float(a), 1), round(float(b), 1)] for (a, b), v in zip(pts, arc) if v < s[0] - 1]
+    after = [[round(float(a), 1), round(float(b), 1)] for (a, b), v in zip(pts, arc) if v > stations[-1] + 1]
+    n0, n1 = len(before), len(after)
+    nones = lambda n: [None] * n
+    wall = lambda side: [list(m["wall"][side][i]) if m["wall"][side][i] else None for i in index]
+    out = dict(name=river["name"], p=before + p + after, w=river["w"],
+               y=nones(n0) + [round(float(v), 2) for v in y] + nones(n1),
+               h=nones(n0) + [round(float(m["cap"][i]), 1) for i in index] + nones(n1),
+               l=nones(n0) + wall(-1) + nones(n1), r=nones(n0) + wall(1) + nones(n1))
+    out["node"] = n0 + at_node
+    return out
+
+
+def join_river(pieces):
+    """The piece through the confluence with the pieces that continue it at either end, and the indices of all of them."""
+    start = next(i for i, r in enumerate(pieces) if any(np.hypot(x - CONFLUENCE[0], z - CONFLUENCE[1]) < .3 for x, z in r["p"]))
+    path, used = [tuple(p) for p in pieces[start]["p"]], {start}
+    grown = True
+    while grown:
+        grown = False
+        for i, r in enumerate(pieces):
+            if i in used:
+                continue
+            p, near = [tuple(q) for q in r["p"]], lambda a, b: np.hypot(a[0] - b[0], a[1] - b[1]) < 2.5
+            if near(path[-1], p[0]):
+                path += p[1:]
+            elif near(path[-1], p[-1]):
+                path += p[-2::-1]
+            elif near(path[0], p[-1]):
+                path = p[:-1] + path
+            elif near(path[0], p[0]):
+                path = p[:0:-1] + path
+            else:
+                continue
+            used.add(i)
+            grown = True
+    return path, used
+
+
+def lidar_rivers(rivers, grids):
+    """`rivers` of OSM with the Busento and the Crati, joined with their continuation in collegamento.json, replaced by
+    their LiDAR measurement along the whole visible scene."""
+    link_file = DATA / "collegamento.json"
+    link = json.loads(link_file.read_text())["network"]["rivers"] if link_file.is_file() else []
+    measured, consumed = {}, set()
+    for name in ("Busento", "Crati"):
+        pieces = [r for r in [*rivers, *link] if r["name"] == name and r["w"] >= 15]
+        path, used = join_river(pieces)
+        consumed |= {id(pieces[i]) for i in used}
+        river = dict(name=name, p=[list(p) for p in path], w=pieces[0]["w"])
+        measured[name] = river_record(river, measure_river(river, grids))
+    level = measured["Crati"]["y"][measured["Crati"]["node"]]
+    busento = measured["Busento"]
+    for i in (busento["node"] - 1, busento["node"]):
+        busento["y"][i] = level
+    top = None
+    for i in reversed(range(len(busento["y"]))):
+        if busento["y"][i] is not None:
+            top = busento["y"][i] = max(busento["y"][i], top or 0)
+    for record in measured.values():
+        arcs = np.r_[0, np.cumsum(np.hypot(*np.diff(np.array(record["p"]), axis=0).T))]
+        node = record.pop("node")
+        ys = record["y"]
+        record["weirs"] = [[round(float(arcs[node] - arcs[i]), 1), round(ys[i] - ys[i + 1], 2)]
+                           for i in range(len(ys) - 1) if ys[i] is not None and ys[i + 1] is not None
+                           and ys[i] - ys[i + 1] > .4 and arcs[i + 1] - arcs[i] < 1]
+    return [r for r in rivers if id(r) not in consumed] + [measured["Busento"], measured["Crati"]]
+
+
+MAIN_BRIDGES = {36913600, 120661967, 112628063}  # Ponte Alarico, Ponte dei Pignatari, the railway bridge
+
+
+def polyline_frame(P, arc, s):
+    """Positions and left normals at arc lengths `s` of a polyline, extrapolating the end segments."""
+    i = np.clip(np.searchsorted(arc, s, side="right") - 1, 0, len(P) - 2)
+    t = (P[i + 1] - P[i]) / (arc[i + 1] - arc[i])[:, None]
+    return P[i] + t * (s - arc[i])[:, None], np.c_[-t[:, 1], t[:, 0]]
+
+
+def simplify(s, y, tolerance):
+    """Vertices of the polyline through (s, y) that stays within `tolerance` of the samples (Douglas-Peucker)."""
+    keep, stack = {0, len(s) - 1}, [(0, len(s) - 1)]
+    while stack:
+        a, b = stack.pop()
+        if b - a < 2:
+            continue
+        line = y[a] + (y[b] - y[a]) * (s[a + 1:b] - s[a]) / (s[b] - s[a])
+        k = int(np.argmax(np.abs(y[a + 1:b] - line)))
+        if abs(y[a + 1 + k] - line[k]) > tolerance:
+            keep.add(a + 1 + k)
+            stack += [(a, a + 1 + k), (a + 1 + k, b)]
+    return sorted(keep)
+
+
+def deck_trace(P, w, grids, reach, offset=None):
+    """Along a bridge, every metre from `reach` before its start to `reach` after its end: arc lengths, the median last
+    return and the median bare ground over five lanes of the deck, and the offset of the centre of the raised structure
+    nearest to the axis (cells more than 1.2 m above the ground; NaN if there is none or it is not about as wide as the deck)."""
+    arc = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]
+    s = np.arange(-reach, arc[-1] + reach + .01, 1.0)
+    xy, normal = polyline_frame(P, arc, s)
+    at = lambda g, across: height_at(g, xy[:, :1] + normal[:, :1] * across, xy[:, 1:] + normal[:, 1:] * across)
+    lanes = np.linspace(-1, 1, 5) * max(.6, w / 4)
+    top, ground = np.median(at(grids["last"], lanes), axis=1), np.median(at(grids["dtm"], lanes), axis=1)
+    across = np.arange(-(w + 4), w + 4 + .01, .5)
+    solid = at(grids["last"], across) - at(grids["dtm"], across) > 1.2
+    centre = np.full(len(s), np.nan)
+    for k in range(len(s)):
+        best, i = None, 0
+        while i < len(across):
+            if solid[k, i]:
+                j = i
+                while j + 1 < len(across) and solid[k, j + 1]:
+                    j += 1
+                gap = 0 if across[i] <= 0 <= across[j] else min(abs(across[i]), abs(across[j]))
+                if gap <= w / 2 + 2 and .6 * w <= across[j] - across[i] <= 2.2 * w + 2 and (best is None or gap < best[0]):
+                    best = (gap, (across[i] + across[j]) / 2)
+                i = j + 1
+            else:
+                i += 1
+        if best:
+            centre[k] = best[1]
+    return arc, s, top, ground, centre
+
+
+def deck_extent(s, above):
+    """Ends of the longest run of True in `above`, joining gaps of up to 3 m, or None."""
+    best, start, gap = None, None, 0
+    for i, flag in enumerate(above):
+        if flag:
+            start = i if start is None else start
+            end, gap = i, 0
+        elif start is not None:
+            gap += 1
+            if gap > 3:
+                if best is None or end - start > best[1] - best[0]:
+                    best = (start, end)
+                start = None
+    if start is not None and (best is None or end - start > best[1] - best[0]):
+        best = (start, end)
+    return None if best is None else (s[best[0]], s[best[1]])
+
+
+def bridge_axis(bridge, grids):
+    """Vertices of a bridge: those of OSM, with the axis of a main bridge moved onto the deck seen by the LiDAR and the
+    ends of the long ones moved to where the deck leaves the ground (15 m at most)."""
+    P, w = np.array(bridge["p"], float), bridge["w"]
+    main = bridge["id"] in MAIN_BRIDGES
+    if main:
+        arc, s, top, ground, centre = deck_trace(P, w, grids, 0)
+        if np.isfinite(centre).sum() > 5:
+            known = np.isfinite(centre)
+            smooth_centre = running(centre[known], 15, np.median)
+            shift = np.clip(np.interp(arc, s[known], smooth_centre), -8, 8)
+            _, normal = polyline_frame(P, arc, arc)
+            P = P + normal * shift[:, None]
+    arc, s, top, ground, centre = deck_trace(P, w, grids, 15)
+    inner = (s >= 0) & (s <= arc[-1])
+    extent = deck_extent(s, (top - ground > 1.2) & (np.abs(top - np.median(top[inner])) < 2.5)) if main or arc[-1] >= 30 else None
+    if extent:
+        lo, hi = min(0, extent[0] - .5), max(arc[-1], extent[1] + .5)
+        head, tail = (P[0] - P[1]) / np.hypot(*(P[0] - P[1])), (P[-1] - P[-2]) / np.hypot(*(P[-1] - P[-2]))
+        P = np.vstack([P[0] + head * max(0, -lo), P[1:-1], P[-1] + tail * max(0, hi - arc[-1])])
+    return P
+
+
+def bridge_deck(bridge, P, grids):
+    """Bridge on the vertices `P` with `y`, the deck level as [distance from the first vertex, height] pairs."""
+    rail = bridge["kind"] in ("rail", "narrow_gauge")
+    main = bridge["id"] in MAIN_BRIDGES
+    arc, s, top, ground, centre = deck_trace(P, bridge["w"], grids, 0)
+    deck = running(top, 21 if rail else 5 if main else 9, np.median) - (.3 if rail else 0)
+    if not main:
+        deck = np.clip(deck, deck[[0, -1]].min() - 1.2, deck[[0, -1]].max() + 1.2)  # crowns, signs and cars are not deck
+    keep = simplify(s, deck, .06)
+    return dict(bridge, p=[[round(float(a), 1), round(float(b), 1)] for a, b in P],
+                y=[[round(float(s[k]), 1), round(float(deck[k]), 2)] for k in keep])
+
+
+def lidar_bridges(bridges, grids):
+    """The bridges with their LiDAR deck levels. The Calatrava bridge is later than the survey and stays as it is."""
+    kept = [b for b in bridges if len(b["p"]) >= 2]
+    axes = [None if "Paola" in b["name"] else bridge_axis(b, grids) for b in kept]
+    # A side road that continues a main bridge starts where the main deck ends.
+    for i, b in enumerate(kept):
+        for j, m in enumerate(kept):
+            if axes[i] is None or axes[j] is None or b["id"] in MAIN_BRIDGES or m["id"] not in MAIN_BRIDGES:
+                continue
+            for end in (0, -1):
+                for target in (0, -1):
+                    if np.hypot(*(axes[i][end] - axes[j][target])) < 15:
+                        axes[i][end] = axes[j][target]
+    return [b if P is None else bridge_deck(b, P, grids) for b, P in zip(kept, axes)]
+
+
+def lidar_water():
+    """Replaces "rivers" and "bridges" of network.json by their LiDAR measurement; roads and trees stay as they are."""
+    roads, _, rivers = extract(download("cosenza.json", QUERY) + download("rail.json", RAIL))
+    grids = lidar_grids()
+    path = DATA / "network.json"
+    data = json.loads(path.read_text())
+    data["rivers"] = lidar_rivers(rivers, grids)
+    data["bridges"] = lidar_bridges(osm_bridges(roads), grids)
+    path.write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
+    print({k: len(v) for k, v in data.items()})
+
+
+def osm_bridges(roads):
+    return [dict(r, p=path) for r in roads if r["bridge"] for path in clipped(r["p"], NEAR)]
+
+
 def smooth(x, a, b):
     t = np.clip((x - a) / (b - a), 0, 1)
     return t * t * (3 - 2 * t)
@@ -160,8 +617,13 @@ def mix(a, b, t):
     return a + (b - a) * t[..., None]
 
 
-def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=None):
-    """Paint one ground texture at `scale` pixels per metre. `under` is a finished neighbour to fade into."""
+def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=None, measured=None):
+    """Paint one ground texture at `scale` pixels per metre. `under` is a finished neighbour to fade into.
+
+    With a LiDAR survey (`measured`) the vegetation and the relief come from the survey: the fields are those of the
+    older procedural method inside the first tens of metres from the edge of the detailed sheets, so that
+    the valley texture still matches there.
+    """
     close = bounds != VALLEY
     x0, z0, x1, z1 = bounds
     n = (round((x1 - x0) * scale), round((z1 - z0) * scale))
@@ -246,6 +708,15 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
             stroke(sdraw, r["p"], 255, r["w"] + 13)
         built = smooth(blur(houses, 45), .16, .3) * (1 - cover("park", "garden"))
         urban = np.maximum(urban, blur(streets, 1.5) * built)
+    lid = canopy.fields(measured, bounds, n, scale) if measured is not None and close else None
+    if lid is not None:
+        # Distance from the edge of the intermediate sheet, measured on a canvas that extends past the texture.
+        pad = round(FADE * scale) + 2
+        sheets = Image.new("L", (n[0] + 2 * pad, n[1] + 2 * pad), 0)
+        ImageDraw.Draw(sheets).polygon([(u + pad, v + pad) for u, v in xy(list(LINK.exterior.coords))], fill=255)
+        edge = ndi.distance_transform_edt(np.asarray(sheets) > 0)[pad:-pad, pad:-pad] / scale
+        reach = smooth(edge, 0, FADE).astype(np.float32)
+        blend = lambda a, b: a + (b - a) * reach
     slope = steep + 3.2 * n_mid
     wet = np.clip(shore * 1.3, 0, 1) * smooth(-slope, -9, -3)
     wood = (smooth(slope, 10 if close else 6, 23 if close else 15) * .95 + .3 * n_big + .12 * n_mid + cover("wood", "forest")
@@ -260,6 +731,16 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     grove = np.maximum(grove * (1 - wood) * (1 - urban), cover("orchard"))
     garden = smooth(density, .03, .14) * (1 - smooth(density, .3, .55)) * (1 - wood * .6)
     terrace = smooth(slope, 7, 14) * (1 - wood) * np.maximum(garden, grove) * (1 - bare)
+    legacy = dict(wood=wood, grove=grove, garden=garden, urban=urban, bare=bare, slope=slope)  # what `plant` sees
+    if lid is not None:
+        crown_m = lid["crown"]
+        slope = blend(slope, lid["slope"] + 3.2 * n_mid)
+        wood = blend(wood, crown_m)
+        urban = blend(urban, urban * (1 - crown_m))
+        bare = blend(bare, smooth(slope, 13, 26) * smooth(n_mid + .5 * n_big + .6 * south, .6, 1.5) * (1 - wood))
+        grove = blend(grove, smooth(lid["olive"], .04, .3) * (1 - crown_m))
+        garden = blend(garden, smooth(density, .03, .14) * (1 - smooth(density, .3, .55)) * (1 - wood * .6))
+        terrace = smooth(slope, 7, 14) * (1 - wood) * np.maximum(garden, grove) * (1 - bare)
 
     P = PALETTE
     shade = n_fine * .6 + n_tiny * .4
@@ -281,14 +762,28 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     col = mix(col, mix(P["scrub"], P["scrub_dry"],
                        smooth(n_mid + .4 * dry * 3, .0, 1.2)), smooth(wood, .15, .45))
     crown = smooth(wood, .45, .9)
-    canopy = mix(P["wood"], P["wood_dark"],
+    leaf = mix(P["wood"], P["wood_dark"],
                  smooth(-n_fine, -.4, 1.2))
-    canopy = mix(canopy, P["wood_light"], smooth(n_tiny + .5 * n_fine, .6, 1.8) * .8)
-    col = mix(col, canopy, crown)
-    # Terraces follow the contour lines; their risers are darker than the flats.
+    leaf = mix(leaf, P["wood_light"], smooth(n_tiny + .5 * n_fine, .6, 1.8) * .8)
+    if lid is not None:
+        # Measured crowns: the species tints the crown and its height sets the brightness.
+        crown = blend(crown, lid["crown"])
+        for layer, tint in (("olive_crown", "olive_crown"), ("shrub_crown", "scrub"), ("fresh_crown", "wood_light"),
+                            ("dark_crown", "wood_dark")):
+            leaf = mix(leaf, P[tint], lid[layer] * reach * .85)
+        leaf = leaf * (1 + .36 * (lid["relief"] * reach)[..., None])
+        col = mix(col, P["scrub"], lid["low"] * reach * .5)
+    col = mix(col, leaf, crown)
+    # Terraces follow the contour lines (measured risers, or contours of the coarse grid); risers are darker than the flats.
     phase = (height / 2.6 + .35 * n_mid) % 1
     riser = (1 - smooth(np.abs(phase - .5) * 2, .0, .1)) * terrace
-    col = col * (1 - .2 * riser[..., None]) * (1 + .05 * terrace[..., None] * (phase[..., None] - .5))
+    if lid is not None:
+        riser = blend(riser, lid["riser"] * (1 - lid["crown"]))
+        terrace = terrace * (1 - reach)
+        col = mix(col, P["soil"], riser * reach * .3)
+        col *= 1 - .13 * (lid["hollow"] * reach * (1 - urban))[..., None]
+    darkness = .2 + (.14 * reach if lid is not None else 0)
+    col = col * (1 - (darkness * riser)[..., None]) * (1 + .05 * terrace[..., None] * (phase[..., None] - .5))
     col *= 1 + shade[..., None] * np.array([.12, .105, .09], np.float32) * (1 - .4 * crown[..., None])
     # Built-up ground: courtyards and lanes between houses.
     yard = mix(P["urban"], P["yard"],
@@ -372,8 +867,7 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     blocked = ((blur(houses, 2.2) > .02) | (squares > .1) | (water > .1)
                | (cover("pitch", "square") > .2) | (np.asarray(road_mask) > 20)
                | (np.asarray(monuments) > 20))
-    fields = dict(wood=wood, grove=grove, garden=garden, urban=urban, bank=bank, shore=shore,
-                  dry=dry, bare=bare, density=density, blocked=blocked, slope=slope,
+    fields = dict(legacy, bank=bank, shore=shore, dry=dry, density=density, blocked=blocked,
                   park=cover("park"), cemetery=cover("cemetery"), elevation=height)
     return out, plant(bounds, n, fields, rivers, roads)
 
@@ -483,8 +977,61 @@ def plant(bounds, n, f, rivers, roads):
     return keep
 
 
+def keep_route_clear(trees):
+    """Drop the trees whose trunk would stand on the guided walk of src/walk/route.ts."""
+    source = (ROOT / "src/walk/route.ts").read_text()
+    chains = {}
+    for part in source.split("\nexport const ")[1:]:
+        name = part.split(":")[0]
+        chains[name] = [(float(a), float(b)) for a, b in re.findall(r"\[(-?[\d.]+),(-?[\d.]+)\]", part.split("\nconst ")[0])]
+    walk = LineString(chains["riverside"] + chains["telesio"] + chains["promenade"])
+    kept = [t for t in trees if walk.distance(Point(t[0], t[1])) > 1.4 + .003 * (t[2] % 1000)]
+    print(len(trees) - len(kept), "trees removed from the walk")
+    return kept
+
+
+def waterside(trees, rivers, roads, footprints):
+    """Willows, poplars and shrubs between the water and the river walls, estimated from photos of 2023.
+
+    The survey was flown in March, before the leaves: it misses most of the thin trees along the water.
+    """
+    draw = np.random.default_rng(1809)
+    taken = [Point(t[0], t[1]).buffer(3.5) for t in trees]
+    solid = shapely.STRtree(taken + [Polygon(f).buffer(3) for f in footprints if len(f) > 2]
+                            + [LineString(r["p"]).buffer(r["w"] / 2 + (4 if r["bridge"] else 2)) for r in roads])
+    found = []
+    for r in rivers:
+        path = np.array(r["p"])
+        for i in range(1, len(path) - 1):
+            along = path[i + 1] - path[i - 1]
+            along = along / max(np.hypot(*along), 1e-6)
+            for side, walls in ((-1, r.get("l")), (1, r.get("r"))):
+                if draw.random() > .27:
+                    continue
+                half = min(r["w"] / 2, (r.get("h") or [None] * len(path))[i] or np.inf)
+                reach = walls[i][0] - 1.2 if walls and walls[i] else half + 11
+                if reach < half + 2:
+                    continue
+                away = min(reach, half + 1.6 + abs(draw.normal(0, 4)))
+                x, z = path[i] + away * side * np.array([-along[1], along[0]]) + draw.uniform(-1.5, 1.5) * along
+                spot = Point(x, z)
+                if not shapely.contains_xy(SHEETS, x, z) or len(solid.query(spot, predicate="within")):
+                    continue
+                if any(np.hypot(x - t[0], z - t[1]) < 4 for t in found):
+                    continue
+                kind = draw.choice(["shrub", "willow", "poplar"], p=[.42, .4, .18])
+                low, high = dict(shrub=(15, 32), willow=(45, 85), poplar=(80, 140))[kind]
+                found.append((round(float(x), 1), round(float(z), 1), int(draw.integers(low, high)) + 1000 * KINDS[kind]))
+    print("Lungo i fiumi:", len(found), "piante stimate")
+    return trees + found
+
+
 def main():
+    if sys.argv[1:] == ["--acqua"]:
+        return lidar_water()
     roads, areas, rivers = extract(download("cosenza.json", QUERY) + download("rail.json", RAIL))
+    grids = lidar_grids()
+    rivers = lidar_rivers(rivers, grids)
     footprints = [b["ring"] for b in json.loads((DATA / "buildings.json").read_text())]
     footprints.extend(p for p, _ in json.loads((DATA / "context.json").read_text()))
     assert max(map(abs, footprints[0][0])) < 1000
@@ -492,19 +1039,26 @@ def main():
     for r in roads:
         for path in clipped(r["p"], NEAR):
             data["roads"].append([path, r["w"]])
-            if r["bridge"]:
-                data["bridges"].append(dict(r, p=path))
+    data["bridges"] = lidar_bridges(osm_bridges(roads), grids)
     scene = roads, areas, rivers, footprints
-    city, data["trees"] = draw_ground("city", OLD, 4096 / 1500, *scene)
+    measured = canopy.measure(footprints, roads, rivers, areas)
+    city, data["trees"] = draw_ground("city", OLD, 4096 / 1500, *scene, measured=measured)
     draw_ground("valley", VALLEY, 2048 / 12000, *scene)
-    _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD))
+    _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD), measured=measured)
     data["trees"] += [t for t in trees if not (abs(t[0]) < 750 and t[1] > -750)]
+    # Where the LiDAR leaves a gap the procedural trees stay; elsewhere the measured crowns replace them.
+    data["trees"] = canopy.plants(measured, lambda x, z: shapely.contains_xy(SHEETS, x, z)) + [
+        t for t in data["trees"] if not canopy.covered(t[0], t[1])]
     data["trees"] = [t for t in data["trees"] if all(np.hypot(t[0] - x, t[1] - z) > r for x, z, r in CLEARED)]
+    data["trees"] = keep_route_clear(waterside(data["trees"], rivers, roads, footprints))
+    avenues = []
     for path, step in AVENUES:
         line = LineString(path)
         for d in np.arange(0, line.length, step):
             p = line.interpolate(d + rng.uniform(-.8, .8))
-            data["trees"].append((round(p.x, 1), round(p.y, 1), int(rng.integers(75, 105))))
+            avenues.append((round(p.x, 1), round(p.y, 1), int(rng.integers(75, 105))))
+    # The avenues are traced on the recent aerial view: the young trees the LiDAR saw there give way to them.
+    data["trees"] = [t for t in data["trees"] if all(np.hypot(t[0] - x, t[1] - z) > 3.5 for x, z, _ in avenues)] + avenues
     (DATA / "network.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False))
     print({k: len(v) for k, v in data.items()})
 

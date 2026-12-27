@@ -10,7 +10,7 @@ import type { Block, Palazzo } from './types.ts'
 const garden:Palazzo={
   name:'Palazzo con giardino pensile, Corso Mazzini',
   ring:[[-470.92,-1104.19],[-464.74,-1081.76],[-478.92,-1076.67],[-479.37,-1078.2],[-490.52,-1074.95],[-492.57,-1080],[-494.73,-1079.18],[-495.62,-1081.83],[-497.83,-1089.62],[-498.59,-1093.49]],
-  ground:4.6, floor:3.4, floors:5,
+  ground:4.6, floor:3.16, floors:4,
   look:{wall:'#dedace',trim:'#e6e3da',base:'#cfcabd',shutters:null,blind:'#d9d4c6',rail:'solid',railColor:'#d6d2c5',front:3.5},
   sides:{
     0:{shops:'SSSPSS',rows:['SSSSSS','CCCCCC']},
@@ -20,10 +20,10 @@ const garden:Palazzo={
   },
   roof:{kind:'flat',color:'#a7907a',attic:1.05},
 }
-const block:Block={replace:['99f7fb752eeb4bbc-0'],palazzi:[garden,{
+export const block:Block={replace:['99f7fb752eeb4bbc-0'],palazzi:[garden,{
   name:'Palazzo bianco, Via Marini Serra',
   ring:[[-495.62,-1081.83],[-503.67,-1079.17],[-502.38,-1075.54],[-499.59,-1076.74],[-497.06,-1067.47],[-508.03,-1065],[-510.23,-1072.91],[-515.58,-1071.72],[-518.15,-1062.84],[-533.03,-1059.44],[-526.99,-1081.26],[-503.17,-1090.28],[-502.28,-1087.63],[-497.83,-1089.62]],
-  ground:4.4, floor:3.2, floors:5,
+  ground:4.4, floor:4.52, floors:5,
   look:{wall:'#d9d3c6',trim:'#ebe7dd',shutters:null,blind:'#cfc6b2',rail:'bars',railColor:'#5a5652'},
   sides:Object.fromEntries([0,1,2,3,4,5,6,7,8,11,12].map(i=>[i,{rear:true}])),
   roof:{kind:'flat',color:'#c9c6be',attic:.9},

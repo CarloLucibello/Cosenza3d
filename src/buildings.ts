@@ -11,6 +11,12 @@ export type Building = {
   h: number
   source: string
   party?: number[]
+  // For each party side, the lowest roof of the neighbours along it. Null if unknown.
+  over?: (number|null)[]
+  // Measured planes, relative to the first corner, with absolute heights.
+  roof?: Plane[]
+  // Parts with the same number belong to one house.
+  look?: number
   y?: number
   modern?: true
   flat?: true
@@ -18,7 +24,7 @@ export type Building = {
 
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
-type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[] }
+type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
 const plaster=palette('#d9ccb3','#cfc0a4','#e4dac6','#c4b8a3','#bcb3a4','#d8c598','#e6dab4','#d3b27c','#dcc3a6','#d7ab8e','#c9b79c','#e9e3d6','#b5a78f','#dfcfb4','#ad9f89','#cda78a')
@@ -53,6 +59,18 @@ const shapes=new WeakMap<Building,Shape>()
 function shapeOf(b:Building,ground:Ground):Shape {
   const known=shapes.get(b)
   if (known) return known
+  if (b.roof) {
+    const [[x0,z0]]=b.ring, eave=Math.min(...b.ring.map(([x,z])=>lift(b.roof!,[x-x0,z-z0])))
+    const planes=b.roof.map(([a,c,d]):Plane=>[a,c,d-a*x0-c*z0-eave])
+    const flat=planes.length===1 && !planes[0][0] && !planes[0][1]
+    // A hip or a ridge inside the outline can be higher than every corner.
+    const faces=roofTriangles(b.ring,b.holes??[],planes)
+    let top=eave
+    for (const {plane,triangle} of faces) for (const p of triangle) top=Math.max(top,eave+planeHeight(plane,p))
+    const shape={bottom:Math.min(...b.ring.map(([x,z])=>ground(x,z)))-1.2,eave,top,kind:flat?'flat' as const:'gable' as const,planes,faces}
+    shapes.set(b,shape)
+    return shape
+  }
   const rand=seeded(b.id+':roof'), area=Math.abs(signedArea(b.ring)), h=THREE.MathUtils.clamp(b.h,3.2,42)
   const pick=rand(), attached=(b.party?.length??0)>1
   const kind:RoofKind=b.flat?'flat':b.modern && pick<.47?'flat':area<62 || pick>.84?'mono':(attached?pick<.3:pick<.62)?'hip':'gable'
@@ -60,7 +78,7 @@ function shapeOf(b:Building,ground:Ground):Shape {
   const levels=b.ring.map(([x,z])=>ground(x,z))
   // On a slope the uphill side must still show a wall.
   const eave=Math.max(buildingBase(b,ground)+h-rise,Math.max(...levels)+2.3)
-  const shape={bottom:Math.min(...levels)-1.2,eave,top:eave+rise,kind,planes}
+  const shape={bottom:Math.min(...levels)-1.2,eave,top:eave+rise,kind,planes,faces:roofTriangles(b.ring,b.holes??[],planes)}
   shapes.set(b,shape)
   return shape
 }
@@ -75,9 +93,13 @@ export const makeBatch=():Batch=>({positions:[],colors:[],uv:[]})
 export function tri(batch:Batch,[a,b,c]:Vec[],color:THREE.Color,facing:Vec,uv?:Point[]) {
   const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]]
   const side=(u[1]*v[2]-u[2]*v[1])*facing[0]+(u[2]*v[0]-u[0]*v[2])*facing[1]+(u[0]*v[1]-u[1]*v[0])*facing[2]
-  batch.positions.push(...a,...side<0?[...c,...b]:[...b,...c])
-  for (let i=0;i<3;i++) batch.colors.push(color.r,color.g,color.b)
-  if (uv) batch.uv.push(...uv[0],...side<0?[...uv[2],...uv[1]]:[...uv[1],...uv[2]])
+  const [p,q]=side<0?[c,b]:[b,c], {r,g,b:blue}=color
+  batch.positions.push(a[0],a[1],a[2],p[0],p[1],p[2],q[0],q[1],q[2])
+  batch.colors.push(r,g,blue,r,g,blue,r,g,blue)
+  if (uv) {
+    const [m,n]=side<0?[uv[2],uv[1]]:[uv[1],uv[2]]
+    batch.uv.push(uv[0][0],uv[0][1],m[0],m[1],n[0],n[1])
+  }
 }
 export function quad(batch:Batch,a:Vec,b:Vec,c:Vec,d:Vec,color:THREE.Color,facing:Vec) {
   tri(batch,[a,b,c],color,facing)
@@ -130,12 +152,12 @@ function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:numbe
 export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
   const zones=new Map<number,Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>>()
   for (const b of data) {
-    if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || b.h<2) continue
-    const rand=seeded(b.id), tint=b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
+    if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
+    const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const key=Math.floor(x0/250)+32*Math.floor(z0/250)
     if (!zones.has(key)) zones.set(key,{walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),terraces:makeBatch()})
     const {walls,roofs,eaves,details,terraces}=zones.get(key)!
-    const {bottom,eave,kind,planes}=shapeOf(b,ground), holes=b.holes??[]
+    const {bottom,eave,kind,planes,faces:parts}=shapeOf(b,ground), holes=b.holes??[]
     const detailed=area!==west && z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
     const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
     const wall=choose(b.modern || tint()<.13?freshPlaster:plaster).multiplyScalar(.93+tint()*.12)
@@ -146,7 +168,6 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     const row=Math.floor(rand()*8)
 
     const ridge=cover.clone().lerp(clay,.62)
-    const parts=roofTriangles(b.ring,holes,planes)
     const deck=kind==='flat' && b.modern && area!==west?choose(terrace):null
     for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
@@ -203,18 +224,24 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           return [x+normal[0]*out,y,z+normal[1]*out]
         }
         const cuts=roofBreaks(a,c,planes), tops=cuts.map(t=>eave+lift(planes,spot(t))+parapet)
-        const low=Math.min(...tops), plain=shared || length<2
+        const low=Math.min(...tops), next=shared && !hole?b.over?.[b.party!.indexOf(i)]:undefined
+        const hidden=next==null?bottom:Math.max(bottom,Math.min(low,next-.4))
+        // A wall that rises a storey or more above the neighbours has windows of its own.
+        const upper=shared && next!=null && length>4 && low-hidden>4.2
+        const plain=shared && !upper || length<2
         for (let k=1;k<cuts.length;k++) {
           if (Math.max(tops[k-1],tops[k])<low+.02) continue
           quad(details,point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1]),shared?rough:wall,facing)
         }
-        if (plain) quad(details,point(0,bottom),point(1,bottom),point(1,low),point(0,low),shared?rough:wall,facing)
+        if (plain) {
+          if (low>hidden+.02) quad(details,point(0,hidden),point(1,hidden),point(1,low),point(0,low),shared?rough:wall,facing)
+        }
         else {
           const bays=Math.max(1,Math.round(length/(b.modern?3.9:3.3))), column=Math.floor(rand()*8)
           const middle=ground(...spot(.5))
           const street=Math.min(ground(...a),ground(...c),middle)-1.2
           const shop=shopEdges?.has(a)
-          let base=street
+          let base=upper?hidden:street
           if (shop) {
             const floors=Math.max(0,Math.floor((low-parapet-middle-2.95)/storey))
             base=low-parapet-floors*storey
@@ -230,7 +257,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           }
           if (area===west && length>=6 && !hole && b.h>=8) {
             const count=Math.floor((low-parapet-base)/storey)
-            const glassFront=length>12 && rand()<.74
+            const glassFront=length>12 && rand()<.45
             const rail=rand()<.42?iron:edge
             for (let f=1;f<count;f++) {
               const y=low-parapet-storey*f+.22
@@ -248,7 +275,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
               }
             }
           }
-          if (detailed && !hole) {
+          if (detailed && !hole && !upper) {
             const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
             const casing=half+.14/length
             const door=rand()<.5?wood:frame
@@ -281,7 +308,8 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
             if (rand()<.35) quad(details,point(.12/length,base,.1),point(.24/length,base,.1),point(.24/length,low,.1),point(.12/length,low,.1),edge,facing)
           }
         }
-        if (shared || kind==='flat') return
+        const exposed=!shared || next!=null && low>next+.6
+        if (!exposed || kind==='flat') return
         // The overhang follows the roof plane beyond the wall, mitred with the next exposed side.
         const reach=hole?.25:.42
         const corner=(at:Point,other:Wall):Point=>{
@@ -298,7 +326,7 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
           const loop=[inner[k-1],inner[k],outer[k],outer[k-1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(eaves,t.map(j=>p(loop[j])),cover,up,t.map(j=>tileUV(loop[j],plane)))
           quad(details,p(outer[k-1]),p(outer[k]),p(outer[k],.17),p(outer[k-1],.17),edge,facing)
-          quad(details,p(outer[k-1],.17),p(outer[k],.17),p(inner[k],.17),p(inner[k-1],.17),edge,down)
+          if (area!==west) quad(details,p(outer[k-1],.17),p(outer[k],.17),p(inner[k],.17),p(inner[k-1],.17),edge,down)
         }
       })
     }

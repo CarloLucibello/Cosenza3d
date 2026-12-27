@@ -3,9 +3,20 @@ import { centerTile, cityTile, inset, westTile, type Area } from './areas.ts'
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
 export type Obstacle = { ring: Point[], top: number, holes?: Point[][], tread?: true | Ground, overhead?: boolean }
-export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string }
-export type River = { name: string, p: Point[], w: number }
-export type Network = { roads: [Point[],number][], rivers: River[], bridges: Bridge[], trees: [number,number,number][] }
+/** `y` is the deck height measured by the LiDAR, as [distance from the first vertex, height] pairs. */
+export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string, y?: Point[] }
+/** Distance of the face of a bank wall from the axis, and height of its top. */
+export type Wall = [number, number]
+/**
+ * Measured rivers have, for every vertex of `p`, the water level `y`, the widest half-width `h` the channel allows and the
+ * walls `l` and `r` to the left and right of the flow in the x, z plane (null outside the measured stretch or where
+ * there is no wall). `weirs` are [metres upstream of the confluence, drop].
+ */
+export type River = {
+  name: string, p: Point[], w: number, y?: (number | null)[], h?: (number | null)[],
+  l?: (Wall | null)[], r?: (Wall | null)[], weirs?: Point[]
+}
+export type Network = { roads: [Point[],number][], rivers: River[], bridges: Bridge[], trees: [number,number,number,number?][] }
 export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
 export const mix = (a: number, b: number, t: number) => a + (b - a) * t
 export const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t))
@@ -50,36 +61,40 @@ function tileGround(near:Int16Array, tile:Area, valley:Ground):Ground {
 
 export const westGround=(near:Int16Array,valley:Ground)=>tileGround(near,westTile,valley)
 
-export type WaterPoint = { x:number, z:number, y:number, half:number, along:number }
-export const weir = -25
+export type WaterPoint = { x:number, z:number, y:number, half:number, along:number, walls?:[Wall|undefined, Wall|undefined] }
+/** Points of a river from upstream to downstream; `weirs` are the `along` of the crests of its weirs. */
+export type Channel = WaterPoint[] & { weirs:number[] }
+/** Height of the bed relative to the water at `d` metres beyond the edge of the channel (negative inside). */
+export const bedAt = (d:number) => clamp(d*.52-.52,-1.2,4.2)
 
-export function channels(rivers: River[], tile:Area|null=centerTile): WaterPoint[][] {
-  return rivers.flatMap(({name, p, w}) => {
+export function channels(rivers: River[], tile:Area|null=centerTile): Channel[] {
+  return rivers.flatMap(({p, w, y, h, l, r, weirs=[]}) => {
     const confluence = p.findIndex(([x,z]) => Math.hypot(x-30.3,z+343.6) < 0.3)
-    if (confluence === -1) return []
-    const busento = name === 'Busento'
+    if (confluence === -1 || !y) return []
     const s = [0]
     for (let i=1;i<p.length;i++) s.push(s[i-1]+dist(p[i-1],p[i]))
-    const result: WaterPoint[] = []
+    const wall = (list:(Wall|null)[]|undefined, i:number, t:number):Wall|undefined => {
+      const a = list?.[i-1], b = list?.[i]
+      return a && b ? [mix(a[0],b[0],t),mix(a[1],b[1],t)] : undefined
+    }
+    const result = [] as WaterPoint[] as Channel
     for (let i=1;i<p.length;i++) {
+      const a = y[i-1], b = y[i]
+      if (a == null || b == null) continue
       const length = s[i]-s[i-1]
       const n = Math.ceil(length/3)
       const samples = Array.from({length:n},(_,j)=>(j+1)/n)
-      if (i===1) samples.unshift(0)
-      if (!busento && i===confluence+1) {
-        for (const d of [weir+.55,weir,weir-.6,weir-1.6]) if (-d<length) samples.push(-d/length)
-        samples.sort((a,b)=>a-b)
-      }
+      if (!result.length) samples.unshift(0)
       for (const t of samples) {
         const x = mix(p[i-1][0],p[i][0],t), z = mix(p[i-1][1],p[i][1],t)
         if (tile && inset(tile,x,z)<-30) continue
         const d = s[confluence]-mix(s[i-1],s[i],t)
-        const y = 225.4 + (d<0 ? d*.006-.88*smooth((weir-d)/.6) : busento ?
-          13.4*(1-Math.exp(-d/174)) + d*.004 : 9*(1-Math.exp(-d/239)) + d*.0115)
-        const half = w/2 + Math.sin(d/25)*.46 + Math.sin(d/7)*.22 + (d<0 ? 2 : 0)
-        result.push({ x,z,y,half,along:d })
+        const cap = h?.[i-1] != null && h[i] != null ? mix(h[i-1]!,h[i]!,t) : Infinity
+        const half = Math.min(cap, w/2 + Math.sin(d/25)*.46 + Math.sin(d/7)*.22 + (d<0 ? 2 : 0))
+        result.push({ x,z,y:mix(a,b,t),half,along:d,walls:[wall(l,i,t),wall(r,i,t)] })
       }
     }
+    result.weirs = weirs.map(([d]) => d)
     return [result]
   })
 }
@@ -94,25 +109,22 @@ export function landscape(near: Int16Array, far: Int16Array, rivers: River[], ci
   if (water.length !== 2) throw new Error('Confluenza mancante')
   const distance = new Float32Array(heights.length).fill(Infinity)
   const level = new Float32Array(heights.length)
-  for (const river of water) for (const {x,z,y,half} of river) {
+  for (const river of water) for (const {x,z,half,y} of river) {
     const row = Math.round((z-grid.z)/step), col = Math.round((x-grid.x)/step)
-    for (let r=Math.max(0,row-6);r<=Math.min(rows-1,row+6);r++) {
-      for (let c=Math.max(0,col-6);c<=Math.min(cols-1,col+6);c++) {
+    for (let r=Math.max(0,row-4);r<=Math.min(rows-1,row+4);r++) {
+      for (let c=Math.max(0,col-4);c<=Math.min(cols-1,col+4);c++) {
         const i = r*cols+c
         const d = Math.hypot(c*step+grid.x-x,r*step+grid.z-z)-half
         if (d>=distance[i]) continue
         distance[i] = d
-        level[i] = y
+        level[i] = d<3 ? y : 0
       }
     }
   }
   for (let i=0;i<heights.length;i++) {
     const x=(i%cols)*step+grid.x, z=Math.floor(i/cols)*step+grid.z
-    const d = distance[i]
-    if (d<16) {
-      const bed = level[i]+clamp(d*.52-.52,-2.4,4.2)
-      heights[i] = mix(bed,heights[i],smooth((d-2)/14))
-    }
+    // Only the bed under the water is dug: the banks are those of the survey.
+    if (distance[i]<0) heights[i] = Math.min(heights[i],level[i]+bedAt(distance[i]))
     const edge = inset(centerTile,x,z)
     if (edge<65) heights[i] = mix(valley(x,z),heights[i],smooth(edge/65))
   }

@@ -9,7 +9,7 @@ import { Kit, frame, paint, type P2 } from '../places/kit.ts'
 const ring: P2[] = [[-308.5, -486.0], [-306.7, -480.2], [-297.2, -483.3], [-284.4, -446.8], [-318.7, -435.9], [-330.9, -472.2], [-320.2, -475.8], [-322.4, -481.7]]
 const f = frame(-318.7, -435.9, 341)
 const court: P2[] = f.rect(13, 31, 12, 24)
-const CORNICE = 12.4
+const CORNICE = 9.9
 
 function build(ground: Ground, _: unknown, mobile = false) {
   const k = new Kit(), obstacles: Obstacle[] = []
@@ -48,19 +48,19 @@ function build(ground: Ground, _: unknown, mobile = false) {
     for (let j = 0; j < n; j++) {
       const c = (j + .5) * step
       // ground floor: window with iron grille under a lintel
-      quad('lilac', a, b, c - .95, c + .95, 2.1, 5.1, .08)
-      quad('frame', a, b, c - .8, c + .8, 2.25, 4.9, .12)
-      for (let g = -.55; g <= .56; g += .22) quad('iron', a, b, c + g - .02, c + g + .02, 2.25, 4.9, .14)
-      solid('lilac', a, b, c - 1.1, c + 1.1, 5.1, 5.45, .25)
+      quad('lilac', a, b, c - .95, c + .95, 1.7, 4.1, .08)
+      quad('frame', a, b, c - .8, c + .8, 1.85, 3.95, .12)
+      for (let g = -.55; g <= .56; g += .22) quad('iron', a, b, c + g - .02, c + g + .02, 1.85, 3.95, .14)
+      solid('lilac', a, b, c - 1.1, c + 1.1, 4.1, 4.4, .25)
       if (!mobile) quad('frame', a, b, c - .5, c + .5, .35, .95, .14)
       // first floor: tall window with brown shutters half open
-      quad('lilac', a, b, c - .9, c + .9, 6.8, 10.6, .08)
-      quad('glass', a, b, c - .7, c + .7, 6.95, 10.4, .13)
-      quad('wood', a, b, c - 1.15, c - .72, 6.95, 10.4, .16); quad('wood', a, b, c + .72, c + 1.15, 6.95, 10.4, .16)
-      solid('lilac', a, b, c - 1.15, c + 1.15, 10.6, 10.95, .22)
-      solid('lilac', a, b, c - 1.0, c + 1.0, 6.4, 6.8, .2)
+      quad('lilac', a, b, c - .9, c + .9, 5.4, 8.3, .08)
+      quad('glass', a, b, c - .7, c + .7, 5.55, 8.15, .13)
+      quad('wood', a, b, c - 1.15, c - .72, 5.55, 8.15, .16); quad('wood', a, b, c + .72, c + 1.15, 5.55, 8.15, .16)
+      solid('lilac', a, b, c - 1.15, c + 1.15, 8.3, 8.65, .22)
+      solid('lilac', a, b, c - 1.0, c + 1.0, 5.0, 5.4, .2)
     }
-    solid('lilac', a, b, 0, L, 6.0, 6.3, .2)
+    solid('lilac', a, b, 0, L, 4.6, 4.9, .2)
     solid('lilac', a, b, -.3, L + .3, CORNICE, CORNICE + .55, .5)
     solid('lilac', a, b, -.3, L + .3, CORNICE + .55, CORNICE + .9, .3)
   })
@@ -74,14 +74,15 @@ function build(ground: Ground, _: unknown, mobile = false) {
   solid('lilac', pa, pb, c - 3.2, c + 3.2, 6.0, 6.3, 1.2)
   for (let i = 0; i < 9; i++) solid('lilac', pa, pb, c - 3.1 + i * .78, c - 3.1 + i * .78 + .25, 6.3, 7.3, 1.05)
   solid('lilac', pa, pb, c - 3.2, c + 3.2, 7.3, 7.55, 1.2)
-  solid('plaster', pa, pb, c - 4.2, c + 4.2, CORNICE + .9, CORNICE + 3.5, .05)
-  solid('lilac', pa, pb, c - 4.4, c + 4.4, CORNICE + 3.5, CORNICE + 3.9, .35)
-  quad('lilac', pa, pb, c - 3.4, c + 3.4, CORNICE + 1.2, CORNICE + 3.2, .12)
-  for (let i = 0; i < 14; i++) quad('frame', pa, pb, c - 2.9 + i * .44, c - 2.9 + i * .44 + .26, CORNICE + 1.7, CORNICE + 2.7, .16)
-  for (const s of [c - 4.2, c, c + 4.2]) solid('stone', pa, pb, s - .4, s + .4, CORNICE + 3.9, CORNICE + 4.9, .3)
+  solid('plaster', pa, pb, c - 4.2, c + 4.2, CORNICE + .9, CORNICE + 2.5, .05)
+  solid('lilac', pa, pb, c - 4.4, c + 4.4, CORNICE + 2.5, CORNICE + 2.9, .35)
+  quad('lilac', pa, pb, c - 3.4, c + 3.4, CORNICE + 1.0, CORNICE + 2.2, .12)
+  for (let i = 0; i < 14; i++) quad('frame', pa, pb, c - 2.9 + i * .44, c - 2.9 + i * .44 + .26, CORNICE + 1.3, CORNICE + 2.0, .16)
+  for (const s of [c - 4.2, c, c + 4.2]) solid('stone', pa, pb, s - .4, s + .4, CORNICE + 2.9, CORNICE + 3.7, .3)
 
   // flat roof, a courtyard and the solar arrays seen from above
   k.cap('roofgrey', ring, roof, [court])
+  k.cap('roofgrey', court, level + 7.6)
   court.forEach((a, i) => {
     const b = court[(i + 1) % court.length], w = wall(a, b, 0, 0)
     k.face('plaster', [-w.out[0], 0, -w.out[1]], [a[0], base(...a), a[1]], [b[0], base(...b), b[1]], [b[0], roof, b[1]], [a[0], roof, a[1]])

@@ -86,7 +86,7 @@ export default {
     const block = (m: string, r: Rect, eave: number) => k.prism(m, f.rect(...r), foot, eave, 'tiles')
 
     // --- Nave ---
-    const c = -0.4, eave = y0 + 14, ridge = y0 + 17.3
+    const c = -0.4, eave = y0 + 16.6, ridge = y0 + 21.1
     k.walls('church', f.rect(0.3, 26.5, -7, 6.2), foot, eave)
     k.roof('tiles', 'church', f, [0.7, 26.5, -7, 6.2], eave, ridge)
     k.band('trim', f.rect(0.3, 26.5, -7, 6.2), eave - 0.75, eave - 0.35, 0.18)
@@ -305,7 +305,7 @@ export default {
       })
     }
 
-    const convent = ground(...f.p2(15, -24)) + 12
+    const convent = ground(...f.p2(15, -24)) + 13.2
     k.walls('white', CLOISTER, foot, convent)
     k.cap('tiles', CLOISTER, convent)
     k.band('trim', CLOISTER, convent - 0.45, convent - 0.15, 0.2)
@@ -323,7 +323,7 @@ export default {
       }
     }
 
-    const palace = ground(...f.p2(-12, -75)) + 13.5
+    const palace = ground(...f.p2(-12, -75)) + 10.8
     k.walls('church', PALACE, foot, palace)
     k.walls('church', WELL, foot, palace, true)
     k.cap('tiles', PALACE, palace, [WELL])

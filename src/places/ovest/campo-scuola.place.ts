@@ -40,14 +40,14 @@ const place: Place = {
     kit.walls('hedge', hedgeInner, base + 0.12, base + 1.0, true)
     kit.cap('hedge', hedgeOuter, base + 0.12, [hedgeInner], true)
 
-    const standRing = f.rect(-11, 11, 47.1, 50.2)
-    for (let row = 0; row < 5; row++) {
-      const v0 = 47.1 + row * 0.62, v1 = v0 + 0.62, y0 = base + 0.12 + row * 0.34
-      const footprint = f.rect(-11, 11, v0, v1)
-      kit.prism('stand', footprint, base + 0.12, y0 + 0.34)
-      kit.cap('seat', f.rect(-10.8, 10.8, v0 + 0.16, v1 - 0.04), y0 + 0.38)
+    // The stand of the LiDAR of 2009: on the opposite side of the track, 3 m high at its back.
+    const standRing = f.rect(-10, 7, -58.5, -51.5)
+    for (let row = 0; row < 6; row++) {
+      const v0 = -52 - row, v1 = v0 - 1, top = base + .6 + row * .5
+      kit.prism('stand', f.rect(-10, 7, v1, v0), base + 0.12, top)
+      kit.cap('seat', f.rect(-9.8, 6.8, v1 + .12, v0 - .04), top + .03)
     }
-    const standTop = base + 0.12 + 5 * 0.34
+    const standTop = base + .6 + 5 * .5
 
     // Adjacent tennis hall: white barrel canopy and its green lower perimeter.
     const tf = frame(-2608, -2201, 69), u0 = -16, u1 = 16, v0 = -9, v1 = 9

@@ -11,7 +11,8 @@ export const id = '4cf603496c134f95-0'
 // Frame of the east front: u runs south along the front, v goes into the building (azimuth 162°).
 const A: P2 = [-455.63, -940.08]
 const f = frame(A[0], A[1], 162)
-const FLOOR = 237 // ground floor level: the steps rise 2 m from the Corso
+let FLOOR = 0 // ground floor level: the steps rise 2 m from the Corso
+const ROOF = { E: 254.4, N: 258.5, W: 258.5, S: 258.6 } // roof decks in the LiDAR of 2009-2014: the street wing is the lowest
 const BAY = 4.69
 
 type Wall = { a: P2, b: P2, n: P2, len: number }
@@ -31,15 +32,17 @@ const uBC = (v: number) => 50.95 + 1.34 * (v + 0.04) / 61.7
 const vWest = (u: number) => 62.34 - 0.68 * (u - 0.58) / 51.71
 const J = { n: 10.3, s: 40.9, east: 13.6, west: 45.6 } // inner faces of the four wings around the courtyard
 const wings = {
-  E: { top: 23.4, ring: [[0, 0], [50.95, -0.04], [uBC(J.east), J.east], [uAD(J.east), J.east]] as [number, number][] },
-  N: { top: 21, ring: [[uAD(J.east), J.east], [J.n, J.east], [J.n, vWest(J.n)], [0.58, 62.34]] as [number, number][] },
-  W: { top: 21, ring: [[J.n, J.west], [J.s, J.west], [J.s, vWest(J.s)], [J.n, vWest(J.n)]] as [number, number][] },
-  S: { top: 19.5, ring: [[J.s, J.east], [uBC(J.east), J.east], [52.29, 61.66], [J.s, vWest(J.s)]] as [number, number][] },
+  E: { top: 0, ring: [[0, 0], [50.95, -0.04], [uBC(J.east), J.east], [uAD(J.east), J.east]] as [number, number][] },
+  N: { top: 0, ring: [[uAD(J.east), J.east], [J.n, J.east], [J.n, vWest(J.n)], [0.58, 62.34]] as [number, number][] },
+  W: { top: 0, ring: [[J.n, J.west], [J.s, J.west], [J.s, vWest(J.s)], [J.n, vWest(J.n)]] as [number, number][] },
+  S: { top: 0, ring: [[J.s, J.east], [uBC(J.east), J.east], [52.29, 61.66], [J.s, vWest(J.s)]] as [number, number][] },
 }
 const inside: [number, number] = [26, 31]
 const ringOf = (w: { ring: [number, number][] }) => w.ring.map(([u, v]) => place(u, v))
 
 function building(k: Kit, ground: Ground, mobile: boolean, obstacles: Obstacle[]) {
+  FLOOR = ground(...place(25.5, -2)) + 2
+  for (const name of Object.keys(wings) as (keyof typeof wings)[]) wings[name].top = ROOF[name] - FLOOR
   const Y = (h: number) => FLOOR + h
   const bottom = (x: number, z: number) => ground(x, z) - 1.4
   const face = (m: string, w: Wall, s0: number, s1: number, y0: number | ((x: number, z: number) => number), y1: number) => {
@@ -100,7 +103,7 @@ function building(k: Kit, ground: Ground, mobile: boolean, obstacles: Obstacle[]
   const topOf = (name: keyof typeof wings) => wings[name].top
   // East front, the monumental one.
   const front = wall([0, 0], [50.95, -0.04], inside)
-  facade(front, topOf('E'), { doors: [4, 5, 6] })
+  facade(front, topOf('E'), { doors: [4, 5, 6], first: 5.4, high: 3.5 })
   // Flanks of the east wing, then the long sides.
   facade(wall([0.13, J.east], [0, 0], inside), topOf('E'), { first: 6.6 })
   facade(wall([50.95, -0.04], [uBC(J.east), J.east], inside), topOf('E'), { first: 6.6 })
@@ -122,14 +125,13 @@ function building(k: Kit, ground: Ground, mobile: boolean, obstacles: Obstacle[]
     k.cap(roof, ring, Y(w.top))
     obstacles.push({ ring, top: Y(w.top + 1.15) })
   }
-  // The E wing stands above its neighbours: close the faces that look over the lower roofs.
+  // The N and S wings stand above the street wing: close the faces that look over its roof.
   const step = (a: [number, number], b: [number, number], from: number, to: number, higher: [number, number]) => {
     const w = wall(a, b, higher)
     face('stone', w, 0, w.len, Y(from), Y(to + 1))
   }
-  step([uAD(J.east), J.east], [J.n, J.east], topOf('N'), topOf('E'), [5, 6])
-  step([J.s, J.east], [uBC(J.east), J.east], topOf('S'), topOf('E'), [45, 6])
-  step([J.s, J.west], [J.s, vWest(J.s)], topOf('S'), topOf('W'), [25, 55])
+  step([uAD(J.east), J.east], [J.n, J.east], topOf('E'), topOf('N'), [5, 30])
+  step([J.s, J.east], [uBC(J.east), J.east], topOf('E'), topOf('S'), [46, 30])
 
   // Semicircular staircase tower in the middle of the courtyard side of the E wing.
   const tower: P2[] = [place(21.2, J.east), place(30.1, J.east)]
@@ -139,7 +141,7 @@ function building(k: Kit, ground: Ground, mobile: boolean, obstacles: Obstacle[]
   for (let i = 1; i <= 5; i++) {
     const a = Math.PI * i / 6, c = place(25.65 + 4.45 * Math.cos(a), 22 + 4.45 * Math.sin(a)), d = place(25.65 + 4.45 * Math.cos(a - 0.12), 22 + 4.45 * Math.sin(a - 0.12))
     const e = place(25.65 + 4.45 * Math.cos(a + 0.12), 22 + 4.45 * Math.sin(a + 0.12)), out: P2 = [c[0] - place(25.65, 22)[0], c[1] - place(25.65, 22)[1]]
-    for (let r = 0; r < 4 && !mobile; r++) {
+    for (let r = 0; r < 4 && 7 + r * 3.6 + 3 <= topOf('E') && !mobile; r++) {
       const y = 7 + r * 3.6
       k.face('glass', [out[0], 0, out[1]], [d[0], Y(y + 0.6), d[1]], [e[0], Y(y + 0.6), e[1]], [e[0], Y(y + 3), e[1]], [d[0], Y(y + 3), d[1]])
     }
