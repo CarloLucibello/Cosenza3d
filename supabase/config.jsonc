@@ -8,5 +8,7 @@
   "db": { "major_version": 17 },
   // Le foto stanno su Cloudflare R2.
   "storage": { "enabled": false },
-  "realtime": { "enabled": false }
+  "realtime": { "enabled": false },
+  // The function itself accepts guests and checks the sessions.
+  "functions": { "contributi": { "verify_jwt": false } }
 }
