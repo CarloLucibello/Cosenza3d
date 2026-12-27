@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { Ground, Obstacle } from '../geo.ts'
 import { weather } from '../materials.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
+import { freeAfterUpload, side } from '../telefono.ts'
 
 /**
  * Piazza Carlo Bilotti as rebuilt in 2015-2017: a deck over the car park, higher than the old terrain model.
@@ -183,34 +184,42 @@ function clipX(r: P2[], x0: number, x1: number): P2[] {
 }
 
 /** One tile of 4.8 m: slabs of 0.6 x 1.2 m in running bond with slightly different tones. */
+const slabMaps = new Map<string, THREE.CanvasTexture | null>()
 function slabs(light: number, joint: number) {
   if (typeof document === 'undefined') return null
-  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 1024
+  const key = light + ',' + joint
+  if (slabMaps.has(key)) return slabMaps.get(key)!
+  const canvas = document.createElement('canvas'), pixelSide = side(1024); canvas.width = canvas.height = pixelSide
   const g = canvas.getContext('2d')!, seed = (i: number) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
+  g.scale(pixelSide / 1024, pixelSide / 1024)
   g.fillStyle = `rgb(${joint},${joint - 3},${joint - 7})`; g.fillRect(0, 0, 1024, 1024)
   for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
     const l = light - 7 + Math.round(seed(r * 4 + c) * 14), x = c * 256 + (r % 2 ? 128 : 0)
     g.fillStyle = `rgb(${l},${l - 2},${l - 5})`
     for (const dx of [0, -1024]) g.fillRect(x + dx + 2, r * 128 + 2, 252, 124)
   }
-  const map = new THREE.CanvasTexture(canvas)
+  const map = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
   map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
+  slabMaps.set(key, map)
   return map
 }
-function pave(color: number, light: number, joint: number) {
-  const m = new THREE.MeshLambertMaterial({ color, map: slabs(light, joint) })
+const linear = (v: number) => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4
+/** The picture is shared by every paving that differs only in tone: `tone` is what its slabs average, `light` those of the picture. */
+function pave(color: number, tone: number, light: number, joint: number) {
+  const tint = new THREE.Color(color).multiplyScalar(linear(tone / 255) / linear(light / 255))
+  const m = new THREE.MeshLambertMaterial({ color: tint, map: slabs(light, joint) })
   return weather(m, 'render')
 }
 
 export function materials() {
   const glass = (color: number, opacity: number) => new THREE.MeshPhongMaterial({ color, specular: 0xaec3c6, shininess: 80, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })
   const flat = (c: number) => { const m = paint(c, 'smooth'); m.side = THREE.DoubleSide; return m }
-  const band = pave(0xcfc4b3, 224, 186), slate = pave(0x74777b, 214, 150)
+  const band = pave(0xcfc4b3, 224, 230, 196), slate = pave(0x74777b, 214, 214, 150)
   for (const m of [band, slate]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4 }
   const white = paint(0xf1efe9, 'smooth')
   white.polygonOffset = true; white.polygonOffsetFactor = -1; white.polygonOffsetUnits = -2
   return {
-    paving: pave(0xe9e0d2, 230, 196), band, wall: paint(0xcfcac1, 'stone'), white, glass: glass(0xb4cfcb, 0.42), glass2: glass(0x5f9487, 0.62),
+    paving: pave(0xe9e0d2, 230, 230, 196), band, wall: paint(0xcfcac1, 'stone'), white, glass: glass(0xb4cfcb, 0.42), glass2: glass(0x5f9487, 0.62),
     steel: flat(0x232426), corten: flat(0x8a4a2a), seat: flat(0xb5795d), 'seat-joint': flat(0x754b3b), soil: flat(0x514333), planter: slate, green: flat(0x547b3b),
   } as Record<string, THREE.Material>
 }

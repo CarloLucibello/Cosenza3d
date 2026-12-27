@@ -22,6 +22,7 @@ import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
+import { setPhone } from './telefono.ts'
 import { addPaving } from './walk/paving.ts'
 import { addRiverside } from './walk/riverside.ts'
 import { walkAt, walkStops } from './walk/route.ts'
@@ -75,6 +76,7 @@ function picture(name:string) {
 async function start() {
   const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
+  setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
   const vertical=matchMedia('(orientation:portrait)')
   let last=0, first=true
@@ -118,7 +120,7 @@ async function start() {
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),loadJSON<LinkDistrict>('nord.json'),
     loadJSON<LinkDistrict>('est.json'),
     sheets.load('city'),sheets.load('corso'),sheets.load('collegamento'),sheets.load('nord'),sheets.load('est'),
-    sheets.load('valley'),sheets.load('sky',false),picture('branches'),loadSurfaces(picture,mobile),
+    sheets.load('valley'),sheets.load('sky',false),picture('branches'),loadSurfaces(picture),
     loadJSON<Sidewalks>('marciapiedi.json'),
   ])
   sheets.dispose()

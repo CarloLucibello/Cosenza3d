@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { mix, random, type Ground, type Point } from './geo.ts'
 import { weather } from './materials.ts'
+import { freeAfterUpload } from './telefono.ts'
 
 export type Sidewalks={strips:number[][]}
 
@@ -155,7 +156,7 @@ function paving() {
     g.fillStyle=rand()<.5?'#3a342b1c':'#fffaf01c'
     g.fillRect(rand()*size,rand()*size,1+rand()*2,1+rand()*2)
   }
-  const texture=new THREE.CanvasTexture(canvas)
+  const texture=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   texture.wrapS=THREE.RepeatWrapping
   texture.colorSpace=THREE.SRGBColorSpace
   return texture

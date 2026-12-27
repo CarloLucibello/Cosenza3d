@@ -1,10 +1,12 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 import { paintPalazzi } from './facciate.ts'
+import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
 const maps=new Map<string,THREE.Texture>()
 
-export async function loadSurfaces(picture:(name:string)=>Promise<THREE.Texture>,mobile:boolean) {
+export async function loadSurfaces(picture:(name:string)=>Promise<THREE.Texture>) {
+  const mobile=onPhone()
   async function load(name:string,file:string) {
     const texture=await picture(file)
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping
@@ -157,11 +159,10 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
   if (style==='roof' || style==='soil') return null
-  // Phones load no normal maps: a cheap way to know the size to draw.
-  if (style==='palazzi') return keep(style,paintPalazzi(maps.has('roof-normal')?1024:512))
+  if (style==='palazzi') return keep(style,paintPalazzi(side(1024)))
   const rand=random(84744)
   const canvas=document.createElement('canvas')
-  canvas.width=canvas.height=style==='plaster'?1024:512
+  canvas.width=canvas.height=style==='plaster'?side(1024,768):512
   const g=canvas.getContext('2d')!
   const rect=(color:string,x:number,y:number,w:number,h:number)=>{
     g.fillStyle=color
@@ -245,8 +246,10 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'
   }
   const pixels=g.getImageData(0,0,canvas.width,canvas.height)
   const data=pixels.data
+  // The grain of a half-size atlas would look twice as coarse at the same distance.
+  const grain=(style==='stone'?39:19)*canvas.width/(style==='plaster'?1024:512)
   for(let i=0;i<data.length;i+=4) {
-    const offset=(rand()-.5)*(style==='stone'?39:19)
+    const offset=(rand()-.5)*grain
     for(let j=0;j<3;j++) data[i+j]+=offset
   }
   g.putImageData(pixels,0,0)
@@ -254,7 +257,7 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'
 }
 
 function keep(style:string,canvas:HTMLCanvasElement) {
-  const texture=new THREE.CanvasTexture(canvas)
+  const texture=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping
   texture.colorSpace=THREE.SRGBColorSpace
   texture.anisotropy=4

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { masonry, surface, weather } from '../materials.ts'
 import { paintStone, type Stone } from './stone.ts'
+import { freeAfterUpload } from '../telefono.ts'
 
 export type Vec = [number,number,number]
 export type Key = Stone|'roof'|'plain'|'soil'|'rubble'
@@ -13,7 +14,7 @@ function stoneMap(kind:Stone) {
     const canvas=paintStone(kind)
     let texture:THREE.CanvasTexture|null=null
     if (canvas) {
-      texture=new THREE.CanvasTexture(canvas)
+      texture=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
       texture.wrapS=texture.wrapT=THREE.RepeatWrapping
       texture.colorSpace=THREE.SRGBColorSpace
       texture.anisotropy=4

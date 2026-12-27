@@ -3,6 +3,7 @@ import { box, down, makeBatch, outline, quad, signedArea, tileUV, tri, up, type 
 import { dist, random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { surface, weather } from '../materials.ts'
 import { poster } from '../places/ovest/insegne.ts'
+import { freeAfterUpload } from '../telefono.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane } from '../roofs.ts'
 import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 
@@ -520,7 +521,7 @@ function lattice() {
   g.fillRect(0,372,256,10)
   g.fillStyle='#ffffff85'
   g.fillRect(0,386,256,126)
-  const map=new THREE.CanvasTexture(canvas)
+  const map=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   map.wrapS=THREE.RepeatWrapping
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=8

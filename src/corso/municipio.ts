@@ -3,6 +3,7 @@ import type { Ground, Obstacle } from '../geo.ts'
 import { random } from '../geo.ts'
 import type { Place } from '../places.ts'
 import { Kit, frame, paint, type P2, type P3 } from '../places/kit.ts'
+import { freeAfterUpload } from '../telefono.ts'
 
 /**
  * Palazzo dei Bruzi, the town hall (1950-56, Giuliani, Granata, Mari, Molezzi).
@@ -46,7 +47,7 @@ function diamonds() {
   g.stroke()
   g.fillStyle = '#5e5c57'
   for (let i = 0; i <= 2 * n; i++) for (let j = 0; j <= 2 * n; j++) if ((i + j) & 1) g.fillRect(i * d / 2 - 2, j * d / 2 - 2, 4, 4)
-  const map = new THREE.CanvasTexture(canvas)
+  const map = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
   map.wrapS = map.wrapT = THREE.RepeatWrapping
   map.colorSpace = THREE.SRGBColorSpace
   map.anisotropy = 8
