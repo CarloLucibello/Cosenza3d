@@ -122,6 +122,18 @@ test('La passeggiata guidata copre tutto il percorso a 1,70 m da terra',()=>{
   assert.equal(person.speed,0)
 })
 
+test('La scalinata dei Leoni si sale da entrambi i lati della vasca',()=>{
+  const foot=[-653.6,-603.3], top=[-686.7,-591.3], length=Math.hypot(top[0]-foot[0],top[1]-foot[1])
+  const [u,v]=[(top[0]-foot[0])/length,(top[1]-foot[1])/length], heading=Math.atan2(u,-v)*180/Math.PI
+  for (const side of [2,10.8]) {
+    const person=pedestrian(), along=()=>(person.pose.x-foot[0])*u+(person.pose.z-foot[1])*v
+    assert.ok(person.land({x:foot[0]-4*u+side*v,z:foot[1]-4*v-side*u,heading,pitch:0}))
+    for (let i=0;i<400 && along()<40;i++) person.step(.1,{...neutral(),forward:1})
+    assert.ok(along()>=40,`corsia a ${side} m: fermo dopo ${along().toFixed(1)} m`)
+    assert.ok(Math.abs(person.pose.y-1.7-250)<.6)
+  }
+})
+
 test('Le cinque partenze a piedi sul Corso lasciano liberi i primi passi',()=>{
   const person=pedestrian()
   for(const {name,walk} of corsoVisits) {
