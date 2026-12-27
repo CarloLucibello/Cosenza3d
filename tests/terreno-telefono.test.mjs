@@ -46,8 +46,8 @@ await terrain(scene,ground,[{map:new Texture(),area:sheet}],new Texture(),undefi
 const all=meshesOf(scene), full=all.filter(m=>m.userData.range===200), coarse=all.filter(m=>m.userData.beyond!==undefined)
 const far=all.filter(m=>!m.userData.zone)
 
-test('Su telefono il terreno vicino ha tre versioni, con gli stessi bordi',()=>{
-  assert.deepEqual([...new Set(coarse.map(m=>m.userData.beyond))].sort((a,b)=>a-b),[200,450])
+test('Su telefono il terreno vicino ha quattro versioni, con gli stessi bordi',()=>{
+  assert.deepEqual([...new Set(coarse.map(m=>m.userData.beyond))].sort((a,b)=>a-b),[200,450,800])
   assert.ok(full.every(m=>m.castShadow) && coarse.every(m=>!m.castShadow))
   const settori=Map.groupBy(full,m=>m.userData.zone), medi=coarse.filter(m=>m.userData.beyond===200)
   assert.equal(medi.length,settori.size)
@@ -62,15 +62,16 @@ test('Su telefono il terreno vicino ha tre versioni, con gli stessi bordi',()=>{
   }
   assert.ok(rough<fine/2,rough+" su "+fine)
   const lattice=new Map(corners(full).filter(([x,,z])=>x%5===0 && z%5===0).map(([x,y,z])=>[x+','+z,y]))
-  for (const tile of coarse.filter(m=>m.userData.beyond===450)) {
-    const group=scene.children.find(o=>o.isGroup && o.userData.zone===tile.userData.zone)
-    assert.equal(group.userData.range,450)
-    const sectors=full.filter(m=>group.children.some(o=>o===m || o.children.includes(m)))
+  const groups=[]
+  scene.traverse(o=>{ if (o.isGroup) groups.push(o) })
+  for (const tile of coarse.filter(m=>m.userData.beyond>=450)) {
+    const group=groups.find(o=>o.userData.zone===tile.userData.zone && o.userData.range===tile.userData.beyond)
+    const sectors=full.filter(m=>{ for (let o=m.parent;o;o=o.parent) if (o===group) return true })
     assert.ok(sectors.length>0)
     assert.ok(meet(outline(corners([tile]),tile.userData.zone),outline(corners(sectors),tile.userData.zone)))
   }
-  // Their surface lies within the error of the full one, 4 m for the tiles and 1 m for the sectors.
-  for (const [limit,meshes] of [[1,medi],[4,coarse.filter(m=>m.userData.beyond===450)]]) {
+  // Their surface lies within the error of the full one: 1 m for the sectors, 4.5 m for the tiles.
+  for (const [limit,meshes] of [[1,medi],[4.5,coarse.filter(m=>m.userData.beyond>=450)]]) {
     const points=corners(meshes)
     for (let i=0;i<points.length;i+=3) {
       const [a,b,c]=points.slice(i,i+3), area=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2])

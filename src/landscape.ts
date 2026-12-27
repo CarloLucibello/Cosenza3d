@@ -84,10 +84,12 @@ type Level={ size:number, error:number, from:number, bank:number }
 
 /** Rests now and then, so that the page stays responsive. */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, dense?:(x:number,z:number)=>boolean, mobile=false) {
-  // From afar the thin pavements the coarse ground covers have the colour of the photograph below. On a phone a pixel
-  // is worth 2 m at 450 m: the sectors of 320 m give way to a coarse version from 200 m, the tiles of 1280 m from 450 m.
+  // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
+  // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m
+  // and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
+  // shading of the full one up to 800 m, where it would show as dark outlines. The desktop keeps blocks and tiles.
   const levels:Level[]=mobile
-    ? [{size:block/2,error:1,from:200,bank:.6},{size:tile,error:4,from:450,bank:Infinity}]
+    ? [{size:block/2,error:1,from:200,bank:.6},{size:tile,error:4.5,from:450,bank:.6},{size:tile,error:4.5,from:800,bank:Infinity}]
     : [{size:block,error:1,from:900,bank:-1},{size:tile,error:2,from:2600,bank:Infinity}]
   for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size
@@ -320,28 +322,36 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     for (let i=wide+1;i<away.length;i++) away[i]=Math.min(away[i],away[i-1]+2,away[i-wide]+2,away[i-wide-1]+3,away[i-wide+1]+3)
     for (let i=away.length-wide-2;i>=0;i--) away[i]=Math.min(away[i],away[i+1]+2,away[i+wide]+2,away[i+wide+1]+3,away[i+wide-1]+3)
     const calm=Float32Array.from(away,k=>Math.min(1,Math.max(0,(k*10-10)/80)))
+    // The network of a square, kept for the levels that share it.
+    const networks=new Map<string,{triangles:number[], keep:Uint8Array, mine:Uint8Array}>()
     const simplified=(key:number,col:number,row:number,{size,error,bank}:Level)=>{
-      const side=size+1, heights=new Float32Array(side*side), tolerance=new Float32Array(side*side), nodeAt=new Int32Array(side*side)
-      const keep=new Uint8Array(size*size), mine=new Uint8Array(size*size), indices:number[]=[], sheet=key%8
-      for (let r=0;r<side;r++) {
-        const z=row+r, base=z*n+col, calmRow=(z>>2)*wide
-        for (let c=0;c<side;c++) {
-          const i=base+c, j=r*side+c, near=i<nodes && col+c<n
-          nodeAt[j]=i
-          heights[j]=i<nodes?points[3*i+1]:0
-          tolerance[j]=error>.3?.3+(error-.3)*(near?calm[calmRow+((col+c)>>2)]:1):error
-        }
-      }
-      // The cells of other sheets are left empty, and those of the river banks all stay.
+      const side=size+1, sheet=key%8, name=[size,error,col,row,sheet].join()
       const at=(j:number)=>(row+Math.floor(j/size))*n+col+j%size
-      for (let r=0;r<size;r++) {
-        const base=(row+r)*n+col
-        for (let c=0;c<size;c++) {
-          const i=base+c, j=r*size+c
-          mine[j]=Number(col+c<n-1 && row+r<rows-1 && owner[i]===sheet+1)
-          keep[j]=Number(!mine[j] || banks[i])
+      if (!networks.has(name)) {
+        const heights=new Float32Array(side*side), tolerance=new Float32Array(side*side), nodeAt=new Int32Array(side*side)
+        const keep=new Uint8Array(size*size), mine=new Uint8Array(size*size), triangles:number[]=[]
+        for (let r=0;r<side;r++) {
+          const z=row+r, base=z*n+col, calmRow=(z>>2)*wide
+          for (let c=0;c<side;c++) {
+            const i=base+c, j=r*side+c, near=i<nodes && col+c<n
+            nodeAt[j]=i
+            heights[j]=i<nodes?points[3*i+1]:0
+            tolerance[j]=error>.3?.3+(error-.3)*(near?calm[calmRow+((col+c)>>2)]:1):error
+          }
         }
+        // The cells of other sheets are left empty, and those of the river banks all stay.
+        for (let r=0;r<size;r++) {
+          const base=(row+r)*n+col
+          for (let c=0;c<size;c++) {
+            const i=base+c, j=r*size+c
+            mine[j]=Number(col+c<n-1 && row+r<rows-1 && owner[i]===sheet+1)
+            keep[j]=Number(!mine[j] || banks[i])
+          }
+        }
+        coarsen[size](heights,keep,tolerance,tolerance,(a,b,c)=>{ triangles.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
+        networks.set(name,{triangles,keep,mine})
       }
+      const {triangles,keep,mine}=networks.get(name)!, indices=triangles.slice()
       const here=(i:number)=>{ const c=i%n-col, r=Math.floor(i/n)-row; return c>=0 && c<size && r>=0 && r<size && owner[i]===sheet+1 }
       const emit=(a:number,b:number,c:number,chains:number[][]):void=>{
         for (const [p,q,r] of [[a,b,c],[b,c,a],[c,a,b]]) for (const [u,v,...line] of chains) {
@@ -350,7 +360,6 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         }
         indices.push(a,b,c)
       }
-      coarsen[size](heights,keep,tolerance,tolerance,(a,b,c)=>{ indices.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
       for (let j=0;j<keep.length;j++) {
         if (!keep[j] || !mine[j]) continue
         const i=at(j), first=split.get(i), m=parts+1
