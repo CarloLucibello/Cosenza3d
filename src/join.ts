@@ -5,7 +5,7 @@ type Model=THREE.Mesh<THREE.BufferGeometry,THREE.MeshLambertMaterial|THREE.MeshP
 
 const standard=new THREE.Material(), identity=new THREE.Matrix4()
 // Models whose centres fall in the same square of this side share their calls and leave the view together.
-const side=1000
+const squares=1000
 
 function joinable(o:THREE.Object3D): o is Model {
   if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || !o.frustumCulled) return false
@@ -50,7 +50,7 @@ function join(meshes:Model[]) {
 }
 
 /** Replaces the meshes of nearby models that look alike with one mesh each: same triangles, far fewer draw calls. */
-export function joinModels(scene:THREE.Object3D) {
+export function joinModels(scene:THREE.Object3D,side=squares) {
   const groups=new Map<string,Model[]>(), centre=new THREE.Vector3()
   scene.updateMatrixWorld()
   // A district with a range of its own has already joined its models.

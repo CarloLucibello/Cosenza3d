@@ -4,6 +4,7 @@ import { dist, rad, type Ground, type Point } from '../geo.ts'
 import { frame, type Frame } from '../places/kit.ts'
 import { nearestWalk, telesio, walkAt } from './route.ts'
 import { addLanterns } from './lanterns.ts'
+import { freeAfterUpload, side } from '../telefono.ts'
 
 export type Frontage = { f: Frame, y: number, along: number, right: boolean }
 type Vertex = [number, number, number]
@@ -19,10 +20,22 @@ const dark = new THREE.Color('#252725')
 const roller = new THREE.Color('#77736b')
 const awnings = [new THREE.Color('#a44f3d'), new THREE.Color('#58715a'), new THREE.Color('#c0a05c')]
 
-function frontageAtlas() {
+// Eight signs at full size on top, then the four window displays, at half size on phones where nobody reads their goods.
+export function atlasLayout() {
+  const k = side(1, .5), w = 512 * k, h = 384 * k, perRow = 1024 / w
+  const height = 256 + Math.ceil(4 / perRow) * h
+  const display = (cell: number): UvBox => {
+    const x = cell % perRow * w, top = 256 + Math.floor(cell / perRow) * h
+    return [x / 1024, 1 - (top + h) / height, (x + w) / 1024, 1 - top / height]
+  }
+  const sign = (cell: number): UvBox => [cell % 2 * .5, 1 - (Math.floor(cell / 2) + 1) * 64 / height, cell % 2 * .5 + .5, 1 - Math.floor(cell / 2) * 64 / height]
+  return { k, w, h, perRow, height, display, sign }
+}
+
+function frontageAtlas({ k, w: cellW, h: cellH, perRow, height }: ReturnType<typeof atlasLayout>) {
   const canvas = document.createElement('canvas')
   canvas.width = 1024
-  canvas.height = 1024
+  canvas.height = height
   const ctx = canvas.getContext('2d')!
 
   words.forEach((word, i) => {
@@ -45,7 +58,8 @@ function frontageAtlas() {
 
   const kinds = ['libri', 'ceramiche', 'spezie', 'stoffe']
   kinds.forEach((kind, i) => {
-    const x = i % 2 * 512, y = 256 + Math.floor(i / 2) * 384
+    ctx.setTransform(k, 0, 0, k, i % perRow * cellW, 256 + Math.floor(i / perRow) * cellH)
+    const x = 0, y = 0
     const grad = ctx.createLinearGradient(x, y, x + 512, y + 384)
     grad.addColorStop(0, ['#413b32', '#574438', '#463d31', '#4a3b32'][i])
     grad.addColorStop(1, ['#252a27', '#312921', '#292b24', '#282722'][i])
@@ -123,7 +137,7 @@ function frontageAtlas() {
     ctx.fillRect(x, y, 512, 384)
   })
 
-  const texture = new THREE.CanvasTexture(canvas)
+  const texture = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 4
   return texture
@@ -164,6 +178,7 @@ function frontages(buildings: Building[], ground: Ground) {
 export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building[]) {
   const {fronts,edges} = frontages(buildings,ground)
   if (!fronts.length) return edges
+  const atlas = atlasLayout()
   const telesioAlong = nearestWalk(70,7).along
   const salumeriaAlong = nearestWalk(192.1,181).along
   const visibleTelesio = fronts.filter(front => front.right && Math.abs(front.along-telesioAlong)<45).sort((a,b) => a.along-b.along)
@@ -212,7 +227,7 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
     const doorSign=i%2?1:-1, door=doorSign*.98, display=-doorSign*.51
     const stone=i%3===0?limestone:wornStone
     const word=i%8
-    const cell=[3,0,2,1,1,2,3,1][word], u=cell%2*.5, t=.75-Math.floor(cell/2)*.375
+    const shelf=atlas.display([3,0,2,1,1,2,3,1][word])
     const left=display-.8, rightEdge=display+.8
     if (isSalumeria) {
       panel(-1.48,1.48,.24,2.08,.14,stone,.16)
@@ -222,9 +237,9 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
         for (let h=.49;h<1.92;h+=.12) panel(a+.025,b-.025,h,h+.025,.22,roller,.01)
       }
       panel(-.77,.77,.39,1.94,.18,wood,.08)
-      panel(-.66,-.28,.48,1.88,.20,[u,t-.375,u+.5,t])
+      panel(-.66,-.28,.48,1.88,.20,shelf)
       panel(-.23,.23,.39,1.94,.21,wood,.05)
-      panel(.28,.66,.48,1.88,.20,[u,t-.375,u+.5,t])
+      panel(.28,.66,.48,1.88,.20,shelf)
       pane(p,-.64,-.30,.50,1.86,.225)
       pane(p,.30,.64,.50,1.86,.225)
       pane(p,-.20,.20,1.43,1.86,.225)
@@ -245,7 +260,7 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
         panel(left,rightEdge,.39,1.94,.18,dark,.08)
         for (let h=.49;h<1.92;h+=.12) panel(left+.025,rightEdge-.025,h,h+.025,.22,roller,.01)
       } else {
-        panel(left,rightEdge,.39,1.94,.18,[u,t-.375,u+.5,t])
+        panel(left,rightEdge,.39,1.94,.18,shelf)
         pane(p,left,rightEdge,.39,1.94,.21)
         panel(display-.018,display+.018,.38,1.95,.2,timber,.03)
       }
@@ -256,11 +271,9 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
       for (const x of [-1.22,1.22]) panel(x-.035,x+.035,1.73,2.12,.3,timber,.04)
     }
     if (signText) {
-      const signCell=words.indexOf(signText)
-      const s=signCell%2*.5, v=1-Math.floor(signCell/2)*.0625
       const signLeft=isSalumeria?-1.4:left-.11, signRight=isSalumeria?1.4:rightEdge+.11
       panel(signLeft,signRight,2.22,2.68,.17,dark,.19)
-      panel(signLeft+.03,signRight-.03,2.25,2.65,.18,[s,v-.0625,s+.5,v])
+      panel(signLeft+.03,signRight-.03,2.25,2.65,.18,atlas.sign(words.indexOf(signText)))
     }
     if (!documentedShutter && !documentedShopRow && i%4===1) for (let k=0;k<8;k++) {
       const a=left-.1+k*.225, b=a+.225, color=k%2?limestone:awnings[i%3]
@@ -281,7 +294,7 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
   }
   const frames=mesh('Portoni e telai delle botteghe',solid,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}))
   frames.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-  const signs=mesh('Insegne e vetrine',faces,new THREE.MeshLambertMaterial({map:frontageAtlas()}))
+  const signs=mesh('Insegne e vetrine',faces,new THREE.MeshLambertMaterial({map:frontageAtlas(atlas)}))
   signs.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   if (glazing.length) mesh('Riflessi dei vetri delle botteghe',glazing,new THREE.MeshPhongMaterial({color:0xb8c6c8,specular:0xffffff,shininess:80,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}))
   addLanterns(scene,fronts)

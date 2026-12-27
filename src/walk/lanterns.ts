@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { Kit, paint } from '../places/kit.ts'
+import { freeAfterUpload } from '../telefono.ts'
 import { nearestWalk } from './route.ts'
 import type { Frontage } from './shops.ts'
 
@@ -33,7 +34,7 @@ function plaques(fronts:Frontage[]) {
   geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   geo.computeVertexNormals()
-  const map=new THREE.CanvasTexture(canvas)
+  const map=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=4
   const mesh=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map}))

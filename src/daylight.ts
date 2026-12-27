@@ -38,7 +38,10 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   panorama.wrapS=THREE.RepeatWrapping
   panorama.colorSpace=THREE.SRGBColorSpace
   const offset=.59509+.5-Math.atan2(direction.z,direction.x)/(2*Math.PI)
-  const sky=new THREE.Mesh(new THREE.SphereGeometry(9400,96,48),new THREE.ShaderMaterial({
+  // Only down to 20 degrees under the horizon: the ground hides what is below. Its rows are 3.5 degrees apart, and its
+  // columns 7.5: the lookup in the panorama is exact at the corners and moves by less than 0.1 degree between them.
+  const reach=Math.PI*110/180
+  const sky=new THREE.Mesh(new THREE.SphereGeometry(9400,48,31,0,2*Math.PI,0,reach),new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,
     uniforms:{clouds:{value:panorama},offset:{value:offset},sun:{value:direction}},
     vertexShader:`
@@ -47,7 +50,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       uniform float offset;
       void main(){
         ray=position;
-        coord=vec2(offset-uv.x,2.*uv.y-1.);
+        coord=vec2(offset-uv.x,1.-${(2*reach/Math.PI).toFixed(6)}*(1.-uv.y));
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
     fragmentShader:`

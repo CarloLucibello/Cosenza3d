@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { random } from '../geo.ts'
 import { surface, weather } from '../materials.ts'
+import { freeAfterUpload, side } from '../telefono.ts'
 import type { Ring } from './plan.ts'
 
 export type V3 = [number, number, number]
@@ -128,9 +129,10 @@ export const signedArea = (r: Ring) => r.reduce((s, a, i) => { const b = r[(i + 
 /** Stacked courses of blocks or slabs with joints, tiling seamlessly. */
 function masonry(size: number, seed: number, o: { mortar: string, courses: number[], blocks: [number, number], palette: [number, number[]][], grain: number, stains: number }) {
   if (typeof document === 'undefined') return null
-  const rand = random(seed), canvas = document.createElement('canvas')
-  canvas.width = canvas.height = size
+  const rand = random(seed), canvas = document.createElement('canvas'), pixelSide = side(size)
+  canvas.width = canvas.height = pixelSide
   const g = canvas.getContext('2d')!
+  g.scale(pixelSide / size, pixelSide / size)
   g.fillStyle = o.mortar
   g.fillRect(0, 0, size, size)
   const total = o.palette.reduce((s, [w]) => s + w, 0)
@@ -175,13 +177,13 @@ function masonry(size: number, seed: number, o: { mortar: string, courses: numbe
     g.fillRect(x, top, w, h)
     if (top + h > size) g.fillRect(x, top - size, w, h)
   }
-  const pixels = g.getImageData(0, 0, size, size), d = pixels.data
+  const pixels = g.getImageData(0, 0, pixelSide, pixelSide), d = pixels.data, grain = o.grain * pixelSide / size
   for (let i = 0; i < d.length; i += 4) {
-    const n = (rand() - .5) * o.grain
+    const n = (rand() - .5) * grain
     d[i] += n; d[i + 1] += n; d[i + 2] += n
   }
   g.putImageData(pixels, 0, 0)
-  const texture = new THREE.CanvasTexture(canvas)
+  const texture = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 4

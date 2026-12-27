@@ -114,6 +114,7 @@ export function connectedWater(rivers:River[], base:Ground) {
     banks[i]=Number(contains(center,x,z,70) || contains(eastTile,x,z) && z>-600)
   }
   const bank=(x:number,z:number)=>banks[cell(x,z)]===1
+  const wet=(x:number,z:number)=>contains(cityTile,x,z) && distances[cell(x,z)]<6
   const ground:Ground=(x,z)=>{
     if (!contains(cityTile,x,z)) return base(x,z)
     let h=relief(x,z)
@@ -136,5 +137,5 @@ export function connectedWater(rivers:River[], base:Ground) {
     const above=surface(x,z)
     return above>0?relief(x,z)+above:-Infinity
   }
-  return {water,ground,floor,bank}
+  return {water,ground,floor,bank,wet}
 }

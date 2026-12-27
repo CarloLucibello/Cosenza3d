@@ -180,7 +180,7 @@ Le [scuole, le chiese, i distributori e le nuove facciate](places/edifici-ovest.
 
 Tutte le scritte della zona stanno su una sola texture. Un rettangolo copre ogni piano terra e uno tutti i piani sopra. Su telefono torri e condomini di Città 2000 rinunciano a lamelle, montanti e davanzali più sottili di un pixel, e i tetti senza tegole non hanno gronda.
 
-`npm test` si ferma se uno dei due voli supera i limiti di `scripts/phone.mjs`, poco sopra i valori attuali. [Limiti in vigore](#zona-est)
+`npm test` si ferma se uno dei due voli supera i limiti di `scripts/phone.mjs`, poco sopra i valori attuali. [Limiti in vigore](#memoria-e-triangoli-dimezzati)
 
 ### Duomo, Bilotti, Kennedy e curva sud del Marulla
 
@@ -253,7 +253,7 @@ Mediane di tre avvii alternati. L'avvio è più lungo del 20% perché la mappa d
 
 Insieme all'[ortofoto ovest a richiesta](#ortofoto-ovest-a-richiesta) e alla nuova posizione del sole, i massimi nel centro e sul Corso sono 282 e 277 chiamate, 1.462.358 e 1.288.917 triangoli, 572 e 614 chiamate nel fotogramma delle ombre, 203 e 217 MB di texture, 161 e 193 MB di geometrie.
 
-I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero. [Limiti attuali](#zona-est)
+I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 218 MB di texture e 197 MB di geometrie**. Quello delle texture sale di 8 MB per l'ortofoto della zona nord, quello delle ombre resta invariato e gli altri scendono. Valgono per i due voli guidati, non per il volo libero. [Limiti attuali](#memoria-e-triangoli-dimezzati)
 
 Passano i test del mondo, i collaudi del sito e quelli di volo su computer e con i comandi touch emulati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-nord.jpg): nelle riprese "prima" oltre il vecchio limite la telecamera è stata spostata dove il gioco non lasciava volare.
 
@@ -283,7 +283,50 @@ In volo libero dentro la zona il caso peggiore, su 32 viste, è di 338 chiamate 
 | Con la CPU rallentata 4 volte | 12,3 s | 13,0 s |
 | Trasferimento iniziale | 8,5 MB | 9,0 MB |
 
-I limiti in vigore sono **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 222 MB di texture e 201 MB di geometrie**. Gli ultimi due salgono di 4 MB per la nuova ortofoto e il nuovo rilievo, gli altri restano invariati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-est.jpg): nelle riprese "prima" il limite di volo è disattivato, per avere la stessa inquadratura.
+I limiti di allora erano **285 chiamate, 1,48 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 222 MB di texture e 201 MB di geometrie**. Gli ultimi due salivano di 4 MB per la nuova ortofoto e il nuovo rilievo, gli altri restano invariati. **La fluidità su telefoni reali resta da misurare.** [Confronto prima e dopo](volo/zona-est.jpg): nelle riprese "prima" il limite di volo è disattivato, per avere la stessa inquadratura.
+
+## Memoria e triangoli dimezzati
+
+Misure del 27 dicembre 2026 con le impostazioni da telefono, emulate su un computer con RTX 5090 e Chromium 156. "Prima" è `main` a `3ce6b1e`, con la zona est. Valgono i massimi sui due voli guidati. **La fluidità su telefoni reali resta da misurare.**
+
+| | Centro prima | Centro dopo | Corso prima | Corso dopo |
+|---|---:|---:|---:|---:|
+| Chiamate di disegno | 284 | 253 | 279 | 252 |
+| Triangoli | 1.461.580 | 792.327 | 1.315.232 | 789.375 |
+| Chiamate nel fotogramma delle ombre | 595 | 559 | 615 | 573 |
+| Texture, stima | 207 MB | 89 MB | 221 MB | 100 MB |
+| Geometrie, stima | 169 MB | 61 MB | 200 MB | 81 MB |
+
+Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In volo libero, su 288 viste in tutta la mappa, il caso peggiore passa da 1.555.782 a 885.648 triangoli e da 349 a 329 chiamate. I dati che restano in JavaScript all'avvio, fuori dagli oggetti, scendono da 316 a 118 MB. [Confronto prima e dopo](volo/telefono-leggero.jpg)
+
+| Avvio | Prima | Dopo |
+|---|---:|---:|
+| In locale | 3,8 s | 4,2 s |
+| Con la CPU rallentata 4 volte | 13,1 s | 14,5 s |
+| Con la CPU rallentata 4 volte e la rete a 10 Mbit/s | 20,2 s | 21,7 s |
+| Trasferimento iniziale | 9,0 MB | 10,5 MB |
+
+**L'avvio è più lungo**, del 7–11%: serve tempo per compattare i vertici e per scaricare il decodificatore delle texture. Le case si costruiscono mentre arrivano le ortofoto, che servono solo a suolo e cielo.
+
+- **Ortofoto e cielo:** in KTX2 restano compressi anche nella GPU. La stima usa il formato scelto su questo computer, 8 bit per pixel. Con ETC2, il formato previsto sui telefoni, le texture occuperebbero circa 14 MB in meno. Visto da vicino, qualche prato cambia leggermente tinta. Se il telefono non può usarli, il gioco carica le immagini WebP.
+- **Vertici:** normali e colori in 4 byte invece di 12, posizioni in 8 invece di 12 con un errore inferiore al millimetro. I dati lasciano JavaScript appena arrivano sulla GPU.
+- **Texture dipinte:** metà lato su telefono dove il dettaglio era più fine dei pixel dello schermo. Le insegne restano intere.
+- **Risoluzione dinamica:** sul telefono scende a 0,85, 0,7 o 0,6 volte quando i fotogrammi richiedono più di 40 ms, e risale quando c'è margine. Le soglie sono provate con tempi simulati, non su telefoni reali.
+
+| Oggetto | Da lontano, su telefono | Soglia |
+|---|---|---:|
+| Terreno | settori da 320 m, 1 m di scarto | 200 m |
+| Terreno | riquadri da 1280 m: sale di 4,5 m al massimo, scende di 3 m | 450 m |
+| Valle oltre la mappa | maglia adattiva, scarto crescente con la distanza e la foschia | sempre |
+| Fiumi | 7 punti per sezione, poi 5 | 150 m e 450 m |
+| Argini | faccia, sommità e retro dei muri | 400 m |
+| Tetti | senza gronde | 300 m |
+| Balconi, cornici e comignoli | nascosti | 180 m, 300 m nelle zone ovest, nord ed est |
+| Palazzi del Corso | muro intero con vetri scuri | 230 m |
+| Zona ovest | blocchi semplici con i colori delle case, in due metà | 800 m |
+| Blocchi semplici | contorni con meno angoli, senza edifici sotto 60 m² | 1200 m |
+
+I limiti in vigore sono **265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie**.
 
 ## Ripetizione
 

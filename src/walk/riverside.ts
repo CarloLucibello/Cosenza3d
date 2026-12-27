@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { type Ground, type Obstacle } from '../geo.ts'
 import { frame, Kit, paint } from '../places/kit.ts'
+import { freeAfterUpload } from '../telefono.ts'
 import { walkAt } from './route.ts'
 
 function signFace() {
@@ -26,7 +27,7 @@ function signFace() {
   g.lineTo(686,127)
   g.lineWidth=15
   g.stroke()
-  const map=new THREE.CanvasTexture(canvas)
+  const map=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   map.colorSpace=THREE.SRGBColorSpace
   return new THREE.Mesh(new THREE.PlaneGeometry(1.65,.62),new THREE.MeshLambertMaterial({map}))
 }

@@ -6,6 +6,7 @@ import { riverbanks, upstream } from './banks.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
+import { compact } from './compact.ts'
 import { daylight, photograph } from './daylight.ts'
 import { detailLevels } from './detail.ts'
 import { buildEast, buildNorth } from './district.ts'
@@ -15,12 +16,14 @@ import { el, hud } from './hud.ts'
 import { joinModels } from './join.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
-import { loadTexture, nextTask, upload } from './loading.ts'
+import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
 import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
+import { resolution } from './risoluzione.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
+import { setPhone } from './telefono.ts'
 import { addPaving } from './walk/paving.ts'
 import { addRiverside } from './walk/riverside.ts'
 import { walkAt, walkStops } from './walk/route.ts'
@@ -32,8 +35,10 @@ import { buildWest, type District } from './west.ts'
 const query=new URLSearchParams(location.search)
 const assets=new THREE.LoadingManager()
 const downloadShare=50
+let reached=0
 function progress(percent:number) {
-  const value=Math.round(percent)
+  // The last pictures may arrive while the city is already being built.
+  const value=reached=Math.max(reached,Math.round(percent))
   el<HTMLProgressElement>('loading-progress').value=value
   el('loading-percent').textContent=value+'%'
 }
@@ -74,6 +79,7 @@ function picture(name:string) {
 async function start() {
   const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
+  setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
   const vertical=matchMedia('(orientation:portrait)')
   let last=0, first=true
@@ -96,8 +102,15 @@ async function start() {
   renderer.shadowMap.type=THREE.PCFSoftShadowMap
   const scene=new THREE.Scene()
   const camera=new THREE.PerspectiveCamera(59,1,.4,13500)
+  // Phones lower the resolution when they cannot keep up, but not under ?check, which must be repeatable: ?dinamica asks for it,
+  // ?scala=0.7 fixes a scale.
+  const forced=query.has('scala')?clamp(Number(query.get('scala')) || 1,.3,1):undefined
+  const adapt=forced===undefined && mobile && (!query.has('check') || query.has('dinamica')) ? resolution() : null
+  let scale=forced??1
+  // The one place that says how many pixels the canvas has.
+  const pixelRatio=()=>scale*Math.min(devicePixelRatio,mobile?1.35:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight)))
   function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.35:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight))))
+    renderer.setPixelRatio(pixelRatio())
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
     camera.fov=clamp(59/Math.min(1,camera.aspect)**.35,59,80)
@@ -109,54 +122,29 @@ async function start() {
   canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 
-  // Half the side, written by scripts/ortofoto-telefono.py.
-  const photos=mobile?'telefono/':''
-  const [near,far,connection,westHeights,northHeights,eastHeights,buildings,network,link,district,uptown,hillside,cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
+  // Phones read KTX2 files written by scripts/ortofoto-telefono.py.
+  const sheets=photos(renderer,assets,mobile)
+  // Only the ground and the sky need them: houses and places are built in the meantime.
+  const pictures=Promise.all(['city','corso','collegamento','nord','est','valley'].map(name=>sheets.load(name)).concat(sheets.load('sky',false)))
+  pictures.catch(()=>{})
+  const [near,far,connection,westHeights,northHeights,eastHeights,buildings,network,link,district,uptown,hillside,branches,surfaces,pavements]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),dem('nord.bin'),dem('est.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),loadJSON<LinkDistrict>('nord.json'),
     loadJSON<LinkDistrict>('est.json'),
-    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'nord'),picture(photos+'est'),
-    picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(picture,mobile),
-    loadJSON<Sidewalks>('marciapiedi.json'),
+    picture('branches'),loadSurfaces(picture),loadJSON<Sidewalks>('marciapiedi.json'),
   ])
-  const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
-  // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
-  for (const map of [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap]) {
-    map.colorSpace=THREE.SRGBColorSpace
-    map.anisotropy=4
-  }
-  panorama.colorSpace=THREE.SRGBColorSpace
-  panorama.wrapS=THREE.RepeatWrapping
+  // What vegetation() sets too late: textures are not uploaded again when these change.
   branches.wrapS=branches.wrapT=THREE.RepeatWrapping
-  await stage(downloadShare,'Preparazione del terreno…')
-  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama,branches,...surfaces.all])
-  let westFadeStart:number|undefined
-  let westLoad:Promise<boolean>|undefined
-  function loadWest(x:number,z:number):Promise<boolean>|undefined {
-    const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
-    const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
-    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= loadTexture(import.meta.env.BASE_URL+'data/'+photos+'ovest.webp',new THREE.LoadingManager()).then(async texture=>{
-      texture.colorSpace=THREE.SRGBColorSpace
-      texture.anisotropy=4
-      await upload(renderer,[texture])
-      westSheet.map.value=texture
-      westFadeStart=performance.now()
-      return true
-    }).catch(error=>{
-      console.error('Impossibile caricare l’ortofoto ovest',error)
-      return false
-    })
-    return undefined
-  }
+  await stage(downloadShare,'Lettura del rilievo…')
+  await upload(renderer,[branches,...surfaces.all])
   await step(56)
   const historic=landscape(near,far,network.rivers,connection,northHeights,eastHeights)
   await step(58)
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers,...hillside.network.rivers]
   const treeData=[...network.trees,...link.network.trees,...district.network.trees,...uptown.network.trees,...hillside.network.trees]
-  const {ground:survey,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
+  const {ground:survey,water,floor:waterFloor,bank,wet}=connectedWater(rivers,westGround(westHeights,historic.ground))
   const ground=rampGround(survey)
-  const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
   const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
@@ -178,10 +166,43 @@ async function start() {
   const slope=buildEast(scene,hillside,upper.near,ground,mobile)
   await step(76)
   const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
-  await step(77)
+  await stage(77,'Preparazione del terreno…')
+  const [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama]=await pictures
+  sheets.dispose()
+  const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
+  // As above, for terrain() and daylight().
+  for (const map of [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap]) {
+    map.colorSpace=THREE.SRGBColorSpace
+    map.anisotropy=4
+  }
+  panorama.colorSpace=THREE.SRGBColorSpace
+  panorama.wrapS=THREE.RepeatWrapping
+  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama])
+  let westFadeStart:number|undefined
+  let westLoad:Promise<boolean>|undefined
+  function loadWest(x:number,z:number):Promise<boolean>|undefined {
+    const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
+    const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
+    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= (()=>{
+      const west=photos(renderer,new THREE.LoadingManager(),mobile)
+      return west.load('ovest').finally(west.dispose)
+    })().then(async texture=>{
+      texture.colorSpace=THREE.SRGBColorSpace
+      texture.anisotropy=4
+      await upload(renderer,[texture])
+      westSheet.map.value=texture
+      westFadeStart=performance.now()
+      return true
+    }).catch(error=>{
+      console.error('Impossibile caricare l’ortofoto ovest',error)
+      return false
+    })
+    return undefined
+  }
+  const {sky,light}=daylight(scene,mobile,panorama)
   const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
   await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
-    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile)
+    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile,wet)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
@@ -205,6 +226,8 @@ async function start() {
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges,...uptown.network.bridges,...hillside.network.bridges],furniture,trees,sidewalk:footpaths})
   await step(88)
   joinModels(scene)
+  await step(88.5)
+  await compact(scene)
   await step(89)
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads,...hillside.network.roads],rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings,...uptown.buildings,...hillside.buildings],
@@ -239,7 +262,7 @@ async function start() {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,visit:go,walkAt,
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,visit:go,walkAt,resolution:()=>({scale,level:adapt?.level}),
     waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westSheet.opacity.value}})
   clearInput=instruments.input.clear
   const levels=detailLevels(scene)
@@ -255,6 +278,15 @@ async function start() {
     const dt=last?(now-last)*.001:0
     last=now
     if (rotate.open || instruments.paused() || document.hidden) {last=0; return}
+    if (adapt) {
+      // A frame after a pause, a jump or the start has no interval to measure.
+      if (dt===0) adapt.interrupt()
+      const next=dt>0?adapt.frame(dt*1000):adapt.scale
+      if (next!==scale) {
+        scale=next
+        resize()
+      }
+    }
     if (dt>0) flight.step(flight.elapsed===null?Math.min(dt,.1):dt,instruments.input.read())
     const nearPlane=flight.walker ? .12 : .4
     if(camera.near!==nearPlane) {

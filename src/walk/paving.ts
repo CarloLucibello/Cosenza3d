@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { dist, mix, random, type Ground, type Point } from '../geo.ts'
 import { weather } from '../materials.ts'
+import { freeAfterUpload, side } from '../telefono.ts'
 import { riverside, telesio } from './route.ts'
 
 type Corner = [number, number, number, number] // x, z, u, v
@@ -10,9 +11,11 @@ const slabWidth=356
 function stonework() {
   const rand=random(9127)
   const canvas=document.createElement('canvas')
-  canvas.width=1024
-  canvas.height=2048
+  const width=side(1024)
+  canvas.width=width
+  canvas.height=2*width
   const g=canvas.getContext('2d')!
+  g.scale(width/1024,width/1024)
   g.fillStyle='#565049'
   g.fillRect(0,0,1024,2048)
   for(const start of [0,1024-slabWidth]) {
@@ -66,13 +69,14 @@ function stonework() {
   g.fillRect(edge,1380,1024-2*edge,56)
   g.fillStyle='#292824'
   for(let x=edge+6;x<1024-edge-6;x+=8) g.fillRect(x,1386,4,44)
-  const pixels=g.getImageData(0,0,1024,2048)
+  const pixels=g.getImageData(0,0,canvas.width,canvas.height)
+  const grain=width/1024
   for(let i=0;i<pixels.data.length;i+=4) {
-    const grit=rand()*12-6
+    const grit=(rand()*12-6)*grain
     for(let j=0;j<3;j++) pixels.data[i+j]+=grit
   }
   g.putImageData(pixels,0,0)
-  const map=new THREE.CanvasTexture(canvas)
+  const map=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   map.wrapT=THREE.RepeatWrapping
   map.anisotropy=8
   map.colorSpace=THREE.SRGBColorSpace

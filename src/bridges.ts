@@ -333,8 +333,9 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
     pillar(s,0,-1.7,-.85,w+1,3.3,stone)
     if(i===spans||railway||motorway||segment<13)continue
     for(const side of [-1,1]) {
-      for(let j=0;j<12;j++) {
-        const arc=(k:number)=>pos(s+segment*k/12,side*w*.385,-1.15-3*(2*k/12-1)**2)
+      // The chords stay within 5 cm of the arch.
+      for(let j=0;j<8;j++) {
+        const arc=(k:number)=>pos(s+segment*k/8,side*w*.385,-1.15-3*(2*k/8-1)**2)
         beamLegacy(arc(j),arc(j+1),1.1,.94,stone)
       }
     }

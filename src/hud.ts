@@ -57,6 +57,9 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   let labels=true, guided=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
   let noLandingUntil=0
   let samples:number[]|null=null
+  // The size of the drawing buffer at each sample: the resolution may change during a test.
+  let sizes:string[]=[]
+  const screen=el<HTMLCanvasElement>('view')
   const marks=[...stops,...westVisits,...northVisits,...eastVisits,...corsoVisits.map(v=>({...v,lift:20}))].map((stop,i)=>{
     const button=document.createElement('button')
     button.className=i===0?'mark river':'mark'
@@ -116,6 +119,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     jump()
     flight.elapsed=0
     samples=[]
+    sizes=[]
     lastUpdate=-Infinity
   }
   function togglePins() {
@@ -180,12 +184,15 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       const sorted=samples
       const percentile=(p:number)=>sorted[Math.ceil(p*sorted.length)-1]
       const number=(x:number)=>x.toFixed(1).replace('.',',')
-      const canvas=el<HTMLCanvasElement>('view')
+      const counts=new Map<string,number>()
+      for (const size of sizes) counts.set(size,(counts.get(size)??0)+1)
+      const [usual]=[...counts].sort((a,b)=>b[1]-a[1])[0] ?? [screen.width+' × '+screen.height]
       const stat=(title:string,value:string)=>'<div class="line"><span>'+title+'</span><strong>'+value+'</strong></div>'
       body.innerHTML=stat('FPS mediani',number(1000/percentile(.5)))+
         stat('Tempo per fotogramma · p95',number(percentile(.95))+' ms')+
         stat('Fotogrammi oltre 100 ms',String(sorted.filter(t=>t>100).length))+
-        stat('Risoluzione',canvas.width+' × '+canvas.height)+
+        stat('Risoluzione',usual)+
+        (counts.size>1?'<p>La risoluzione è cambiata durante la prova: da '+sizes[0]+' a '+sizes.at(-1)+'.</p>':'')+
         '<p>'+sorted.length+' fotogrammi in '+duration+' secondi di volo. Il 95% ha richiesto al massimo '+number(percentile(.95))+' ms.</p>'
       action('speed','Ripeti la prova',measure,duration+' s')
     } else if (page==='map') {
@@ -272,7 +279,10 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   function update(now:number,dt:number) {
     if (ui.hidden) return
     if (samples) {
-      if (dt>0) samples.push(dt*1000)
+      if (dt>0) {
+        samples.push(dt*1000)
+        sizes.push(screen.width+' × '+screen.height)
+      }
       if (flight.elapsed===null) {
         if (flight.completed) open('results')
         samples=null

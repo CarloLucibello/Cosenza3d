@@ -3,10 +3,25 @@ import { type Area, contains, east, north } from './areas.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import type { LinkDistrict } from './collegamento.ts'
-import { addContext } from './context.ts'
+import { addContext, type Block } from './context.ts'
 import type { Ground } from './geo.ts'
 import { joinModels } from './join.ts'
+import { blockColours, eastern } from './palazzi.ts'
 import { addPlaces, type Place } from './places.ts'
+
+/**
+ * Gives the `district` group a range of `reach`: beyond it, plain blocks over the outlines of `houses` take its place.
+ * A long district is drawn in halves, which leave the view one at a time.
+ */
+export function standIn(scene:Scene,district:Group,area:Area,houses:Building[],ground:Ground,reach:number,mobile:boolean,whole=false) {
+  const zone=new Box3()
+  for (const {ring} of houses) for (const [x,z] of ring) zone.expandByPoint(new Vector3(x,ground(x,z),z))
+  Object.assign(district.userData,{zone,range:reach})
+  scene.add(district)
+  const half=(b:Building)=>area.depth>area.width?b.ring[0][1]<area.z:b.ring[0][0]<area.x
+  const colours=blockColours(houses,area===east?eastern:undefined)
+  for (const blocks of whole?[houses]:[houses.filter(half),houses.filter(b=>!half(b))]) addContext(scene,blocks.map((b):Block=>[b.ring,b.h,colours(b)]),ground,area,{zone,beyond:reach},mobile)
+}
 
 /**
  * A district at the edge of the city. From afar it costs as much as the plain blocks of the background, which take its place.
@@ -20,14 +35,8 @@ function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildi
   addBuildings(district,houses,ground,mobile,area)
   const bridges=crossings(district,network.bridges,ground,mobile)
   joinModels(district)
-  const zone=new Box3()
-  for (const {ring} of all) for (const [x,z] of ring) zone.expandByPoint(new Vector3(x,ground(x,z),z))
-  Object.assign(district.userData,{zone,range:reach})
-  scene.add(district)
-  // A long district is drawn in halves, which leave the view one at a time.
-  const half=(b:Building)=>area.depth>area.width && b.ring[0][1]<area.z
-  for (const blocks of [all.filter(half),all.filter(b=>!half(b))]) addContext(scene,blocks.map(b=>[b.ring,b.h]),ground,area,{zone,beyond:reach})
-  addContext(scene,context,ground,area)
+  standIn(scene,district,area,all,ground,reach,mobile)
+  addContext(scene,context,ground,area,undefined,mobile)
   const solids=houses.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
   return {structures:[...solids,...extra.obstacles],bridges,near:near.filter(b=>kept.has(b) && !inside(b))}
 }

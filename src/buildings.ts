@@ -25,7 +25,8 @@ export type Building = {
 
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>&{ x:number, z:number }
+// `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces',Batch>&{ x:number, z:number }
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -103,7 +104,10 @@ export const makeBatch=():Batch=>({positions:[],colors:[],uv:[]})
 // Faces are wound towards `facing`: the shadow bias follows the normals.
 export function tri(batch:Batch,[a,b,c]:Vec[],color:THREE.Color,facing:Vec,uv?:Point[]) {
   const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]]
-  const side=(u[1]*v[2]-u[2]*v[1])*facing[0]+(u[2]*v[0]-u[0]*v[2])*facing[1]+(u[0]*v[1]-u[1]*v[0])*facing[2]
+  const nx=u[1]*v[2]-u[2]*v[1], ny=u[2]*v[0]-u[0]*v[2], nz=u[0]*v[1]-u[1]*v[0]
+  // A quad with two corners on one point (the gable of a hip) has a triangle without area.
+  if (nx*nx+ny*ny+nz*nz<1e-10) return
+  const side=nx*facing[0]+ny*facing[1]+nz*facing[2]
   const [p,q]=side<0?[c,b]:[b,c], {r,g,b:blue}=color
   batch.positions.push(a[0],a[1],a[2],p[0],p[1],p[2],q[0],q[1],q[2])
   batch.colors.push(r,g,blue,r,g,blue,r,g,blue)
@@ -208,8 +212,8 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),terraces:makeBatch()})
-    const sector=zones.get(key)!, {walls,roofs,eaves,details,terraces}=sector
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch()})
+    const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     if (looks) {
       westBuilding(sector,b,looks.get(houseKey(b))!,shape,mobile,ground)
@@ -234,7 +238,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
       if (deck) tri(terraces,points,deck,up)
       else tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
-      ridges(details,triangle,plane,planes,eave,ridge)
+      ridges(fixtures,triangle,plane,planes,eave,ridge)
     }
     const accents=seeded(b.id+':fixtures')
     if (kind!=='flat' && detailed && accents()<.37) {
@@ -250,7 +254,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
             const p:Point=[x+u*t-v*s,z+v*t+u*s]
             return [p[0],eave+planeHeight(plane,p)+rise,p[1]]
           }
-          quad(details,at(-w,-h),at(w,-h),at(w,h),at(-w,h),color,up)
+          quad(fixtures,at(-w,-h),at(w,-h),at(w,h),at(-w,h),color,up)
         }
         pane(.51,.66,.055,iron)
         pane(.44,.59,.085,glass)
@@ -299,7 +303,9 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
           const top=low-parapet, corners:[number,number][]=[[0,base],[1,base],[1,top],[0,top]]
           if (parapet) quad(details,point(0,top),point(1,top),point(1,low),point(0,low),wall,facing)
           for (const loop of [[0,1,2],[0,2,3]]) {
+            const before=walls.colors.length
             tri(walls,loop.map(j=>point(...corners[j])),wall,facing,loop.map(j=>uv(...corners[j])))
+            if (walls.colors.length===before) continue
             // Damp and dirt towards the street.
             for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<top-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.76
           }
@@ -308,8 +314,8 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
             const casing=half+.14/length
             const door=rand()<.5?wood:frame
             if(!shop) {
-              quad(details,point(d-casing,foot,.04),point(d+casing,foot,.04),point(d+casing,foot+2.91,.04),point(d-casing,foot+2.91,.04),slabColor,facing)
-              quad(details,point(d-half,foot,.08),point(d+half,foot,.08),point(d+half,foot+2.75,.08),point(d-half,foot+2.75,.08),door,facing)
+              quad(fixtures,point(d-casing,foot,.04),point(d+casing,foot,.04),point(d+casing,foot+2.91,.04),point(d-casing,foot+2.91,.04),slabColor,facing)
+              quad(fixtures,point(d-half,foot,.08),point(d+half,foot,.08),point(d+half,foot+2.75,.08),point(d-half,foot+2.75,.08),door,facing)
             }
             if (length>2.6) for (let f=0;f<9;f++) {
               const floor=low-parapet-(f+1)*storey+storey*.1
@@ -320,20 +326,20 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
                 const sill=floor+.14, head=floor+storey*.67
                 if (rand()<.72) {
                   const frameColor=trim[Math.floor(tint()*trim.length)].clone().multiplyScalar(.92+tint()*.12)
-                  quad(details,point(center-half-.035/length,head,.06),point(center+half+.035/length,head,.06),point(center+half+.035/length,head+.075,.06),point(center-half-.035/length,head+.075,.06),frameColor,facing)
-                  quad(details,point(center-half-.05/length,sill-.035,.13),point(center+half+.05/length,sill-.035,.13),point(center+half+.05/length,sill+.04,.13),point(center-half-.05/length,sill+.04,.13),frameColor,facing)
+                  quad(fixtures,point(center-half-.035/length,head,.06),point(center+half+.035/length,head,.06),point(center+half+.035/length,head+.075,.06),point(center-half-.035/length,head+.075,.06),frameColor,facing)
+                  quad(fixtures,point(center-half-.05/length,sill-.035,.13),point(center+half+.05/length,sill-.035,.13),point(center+half+.05/length,sill+.04,.13),point(center-half-.05/length,sill+.04,.13),frameColor,facing)
                 }
-                balcony(details,point,length,(bay+.5)/bays,floor,Math.min(.95,length/bays*.42),facing)
+                balcony(fixtures,point,length,(bay+.5)/bays,floor,Math.min(.95,length/bays*.42),facing)
                 if (accents()<.13) {
                   const tint=canvas[Math.floor(accents()*canvas.length)]
                   const l=center-half*1.48, r=center+half*1.48
                   const a=point(l,head-.33,.96), p=point(r,head-.33,.96)
-                  quad(details,point(l,head+.21),point(r,head+.21),p,a,tint,up)
-                  quad(details,a,p,point(r,head-.48,.96),point(l,head-.48,.96),tint,facing)
+                  quad(fixtures,point(l,head+.21),point(r,head+.21),p,a,tint,up)
+                  quad(fixtures,a,p,point(r,head-.48,.96),point(l,head-.48,.96),tint,facing)
                 }
               }
             }
-            if (rand()<.35) quad(details,point(.12/length,base,.1),point(.24/length,base,.1),point(.24/length,low,.1),point(.12/length,low,.1),edge,facing)
+            if (rand()<.35) quad(fixtures,point(.12/length,base,.1),point(.24/length,base,.1),point(.24/length,low,.1),point(.12/length,low,.1),edge,facing)
           }
         }
         const exposed=!shared || next!=null && low>next+.6
@@ -342,7 +348,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
           const [p,q,r,t]=corners.map(([x,z],j):Vec=>[x,eave+planeHeight(plane,[x,z])+.03-drop[j],z])
           tri(eaves,[p,q,r],cover,up,[corners[0],corners[1],corners[2]].map(v=>tileUV(v,plane)))
           tri(eaves,[p,r,t],cover,up,[corners[0],corners[2],corners[3]].map(v=>tileUV(v,plane)))
-        },(a,b,c,d,soffit)=>quad(details,a,b,c,d,edge,soffit?down:facing))
+        },(a,b,c,d,soffit)=>quad(fixtures,a,b,c,d,edge,soffit?down:facing))
       })
     }
 
@@ -360,8 +366,8 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       const height=lift(planes,[x,z])
       if (height>.5) {
         const angle=Math.atan2(planes[0][1],planes[0][0])
-        box(details,[x,eave+height-.3,z],[.55,1.05,.42],angle,wall)
-        box(details,[x,eave+height+.75,z],[.7,.12,.56],angle,cover)
+        box(fixtures,[x,eave+height-.3,z],[.55,1.05,.42],angle,wall)
+        box(fixtures,[x,eave+height+.75,z],[.7,.12,.56],angle,cover)
       }
     }
   }
@@ -387,13 +393,24 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     mesh.receiveShadow=true
     scene.add(mesh)
   }
-  const reach=mobile?300:700, covered=new Map<Batch,number>()
+  // Beyond `reach` a block of sectors is one call; the relief of `fixtures` shows only within `close`, the plain boxes within `tall`.
+  // The balconies of the painted blocks are solid parapets a storey tall: they count for more than the railings of the old town.
+  const reach=mobile?300:700, close=mobile?looks?300:180:680, tall=mobile?420:680, covered=new Map<Batch,number>()
   for (const sectors of blocks.values()) {
     const zone=new THREE.Box3()
-    for (const {roofs,eaves,details} of sectors) {
+    for (const {roofs,eaves,details,fixtures} of sectors) {
       covered.set(roofs,roofs.positions.length/3)
       for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)
-      if (details.positions.length) add('Dettagli',geometry([details]),plain,{range:mobile?420:680})
+      const plainCount=details.positions.length/3
+      if (!plainCount && !fixtures.positions.length) continue
+      const whole=geometry([details,fixtures])
+      // The distance is measured to the box, not to the sphere around a sector, which reaches 180 m further.
+      const zone=whole.boundingBox ?? (whole.computeBoundingBox(), whole.boundingBox!)
+      if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone,range:tall})
+      else {
+        add('Dettagli',whole,plain,{zone,range:close})
+        if (plainCount && close<tall) add('Dettagli',share(whole,0,plainCount),plain,{zone,beyond:close,range:tall},false)
+      }
     }
     for (const [name,layer,look] of [['Facciate','walls',facade],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {
       const batches=sectors.map(s=>s[layer]).filter(b=>b.positions.length)
@@ -405,6 +422,8 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
         continue
       }
       let start=0
+      // What the block draws from afar: the roofs without their eaves.
+      const far:number[]=[]
       for (const batch of batches) {
         const count=batch.positions.length/3, geo=new THREE.BufferGeometry()
         for (const [key,attribute] of Object.entries(whole.attributes)) geo.setAttribute(key,attribute)
@@ -418,12 +437,37 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
         zone.union(own.boundingBox!)
         if (name==='Tetti') geo.userData.covered=covered.get(batch)
         add(name,geo,look,{zone,range:reach},false)
+        far.push(start,start+(name==='Tetti'?covered.get(batch)!:count))
         start+=count
       }
-      // Casting from the block takes fewer calls when the shadow map is redrawn.
-      add(name,whole,look,{zone,beyond:reach})
+      if (far.reduce((n,v,i)=>n+(i%2?v:-v),0)===start) {
+        // Casting from the block takes fewer calls when the shadow map is redrawn.
+        add(name,whole,look,{zone,beyond:reach})
+      } else {
+        add(name,share(whole,...far),look,{zone,beyond:reach},false)
+        // The shadow map keeps the whole block, which the camera never sees.
+        add(name,whole,look,{zone,beyond:Infinity})
+      }
     }
   }
+}
+
+/** The vertices of `whole` in the given [from,to) ranges, drawn through an index over the same buffers. */
+function share(whole:THREE.BufferGeometry,...ranges:number[]) {
+  const geo=new THREE.BufferGeometry(), count=whole.getAttribute('position').count
+  for (const [key,attribute] of Object.entries(whole.attributes)) geo.setAttribute(key,attribute)
+  whole.computeBoundingBox()
+  whole.computeBoundingSphere()
+  geo.boundingBox=whole.boundingBox
+  geo.boundingSphere=whole.boundingSphere
+  if (ranges.length===2 && ranges[0]===0) {
+    geo.setDrawRange(0,ranges[1])
+    return geo
+  }
+  const index=new (count>65535?Uint32Array:Uint16Array)(ranges.reduce((n,v,i)=>n+(i%2?v:-v),0))
+  let n=0
+  for (let r=0;r<ranges.length;r+=2) for (let v=ranges[r];v<ranges[r+1];v++) index[n++]=v
+  return geo.setIndex(new THREE.BufferAttribute(index,1))
 }
 
 function geometry(batches:Batch[]) {

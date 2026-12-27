@@ -3,10 +3,12 @@ import { box, down, makeBatch, outline, quad, signedArea, tileUV, tri, up, type 
 import { dist, random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { surface, weather } from '../materials.ts'
 import { poster } from '../places/ovest/insegne.ts'
+import { freeAfterUpload } from '../telefono.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane } from '../roofs.ts'
 import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 
-type Skin=Record<'walls'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids',Batch>
+// `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
+type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids',Batch>
 type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean }
 type Opening={ from:number, to:number, low:number, high:number, kind:string, roller?:number }
 
@@ -77,7 +79,7 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
 }
 
 class Mason {
-  skin:Skin={walls:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch()}
+  skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch()}
   signs=new THREE.Group()
   detail:boolean
   constructor(detail:boolean) { this.detail=detail }
@@ -198,7 +200,7 @@ class Mason {
   }
 
   arcade(f:Front,row:Row,low:number,high:number,ground:Ground,look:Look,rand:()=>number,cladding:THREE.Color) {
-    const {walls,details,glass}=this.skin, n=row.length, bay=f.length/n
+    const {details,glass}=this.skin, n=row.length, bay=f.length/n
     const trim=hex(look.trim ?? '#e9e2d4')
     const openings:Opening[]=[]
     ;[...row].forEach((kind,i)=>{
@@ -213,13 +215,15 @@ class Mason {
     const rustic=(a:number,b:number,y0:number,y1:number)=>{
       if (look.rustic && this.detail && b-a>.3) for (let y=Math.ceil(y0/.52)*.52;y<y1-.1;y+=.52) if (y>low) this.panel(details,f,a,b,y,y+.035,.012,shade(cladding,.62))
     }
+    const panels=look.brick?this.skin.brick:this.skin.panels
     for (const o of [...openings,null]) {
       const end=o?o.from:f.length
-      if (end-s>.01) { this.panel(walls,f,s,end,bottom,high,0,cladding,.8); rustic(s,end,bottom,high-.3) }
+      if (end-s>.01) { this.panel(panels,f,s,end,bottom,high,0,cladding,.8); rustic(s,end,bottom,high-.3) }
       if (!o) break
-      this.panel(walls,f,o.from,o.to,bottom,o.low,0,cladding,.8)
-      this.panel(walls,f,o.from,o.to,o.high,high,0,cladding)
+      this.panel(panels,f,o.from,o.to,bottom,o.low,0,cladding,.8)
+      this.panel(panels,f,o.from,o.to,o.high,high,0,cladding)
       s=o.to
+      if (!look.brick) this.pane(f,o)
       if (o.kind==='W') { this.window(f,o,{...look,shutters:null,hood:false},rand,cladding); continue }
       const deep=o.kind==='O'?2.4:this.detail?.38:.05, side=shade(cladding,.8)
       this.cheek(f,o.from,o.low,o.high,-deep,0,side,1); this.cheek(f,o.to,o.low,o.high,-deep,0,side,-1)
@@ -261,7 +265,7 @@ class Mason {
   }
 
   storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color,rollers?:Row) {
-    const walls=look.brick?this.skin.brick:this.skin.walls, n=row.length, bay=f.length/n, openings:Opening[]=[]
+    const walls=look.brick?this.skin.brick:this.skin.panels, n=row.length, bay=f.length/n, openings:Opening[]=[]
     const widths=f.side.bayWidths, breaks=[0]
     if (widths?.length===n) {
       const total=widths.reduce((sum,w)=>sum+w,0)
@@ -278,14 +282,21 @@ class Mason {
       const roller=rollers?.[i]===undefined?undefined:Number(rollers[i])/9
       openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='L'?low+.02:french?low+.04:low+(kind==='S'?.8:.95),high:head,kind,roller})
     })
-    let s=0
-    for (const o of [...openings,null]) {
-      const end=o?o.from:f.length
-      if (end-s>.01) this.panel(walls,f,s,end,low,high,0,wall)
-      if (!o) break
-      this.panel(walls,f,o.from,o.to,low,o.low,0,wall)
-      this.panel(walls,f,o.from,o.to,o.high,high,0,wall)
-      s=o.to
+    // The wall is cut at the heights where an opening starts or ends: one piece across each strip free of openings, one between
+    // every pair of openings in the others. A house with eight windows of one size takes eleven pieces and not twenty-five.
+    const levels=[...new Set([low,high,...openings.flatMap(o=>[o.low,o.high])])].sort((a,b)=>a-b)
+    for (let k=1;k<levels.length;k++) {
+      const [y0,y1]=[levels[k-1],levels[k]]
+      let s=0
+      for (const o of openings) {
+        if (o.low>=y1-1e-6 || o.high<=y0+1e-6) continue
+        if (o.from-s>.01) this.panel(walls,f,s,o.from,y0,y1,0,wall)
+        s=o.to
+      }
+      if (f.length-s>.01) this.panel(walls,f,s,f.length,y0,y1,0,wall)
+    }
+    for (const o of openings) {
+      if (!look.brick) this.pane(f,o)
       if (o.kind!=='L') {
         if (o.kind==='W' && look.spandrel) {
           const {color,motif}=look.spandrel, bottom=low+.06, top=o.low-.06
@@ -309,7 +320,7 @@ class Mason {
       const deep=1.35, inner=look.loggiaColor?hex(look.loggiaColor):shade(wall,.92)
       this.cheek(f,o.from,o.low,o.high,-deep,0,inner,1); this.cheek(f,o.to,o.low,o.high,-deep,0,inner,-1)
       this.shelf(f,o.from,o.to,o.high,-deep,0,shade(inner,.9),down); this.shelf(f,o.from,o.to,o.low,-deep,0,hex('#a89f90'))
-      this.panel(look.loggiaColor?this.skin.walls:walls,f,o.from,o.to,o.low,o.high,-deep,inner)
+      this.panel(look.loggiaColor?this.skin.panels:walls,f,o.from,o.to,o.low,o.high,-deep,inner)
       const middle=(o.from+o.to)/2, half=Math.min(1.1,(o.to-o.from)*.36)
       this.panel(this.skin.details,f,middle-half,middle+half,o.low,o.low+2.3,-deep+.03,hex(look.blind ?? '#cfc6b2'))
       const open=rand()<.5?2.2:1.3, pane=hex(panes[Math.floor(rand()*panes.length)])
@@ -336,6 +347,11 @@ class Mason {
     }
   }
 
+  /** A dark pane standing out of the shell, for the opening seen from afar: far enough in front of it not to flicker with it. */
+  pane(f:Front,o:Opening) {
+    this.panel(this.skin.panes,f,o.from,o.to,o.low,o.high,.3,hex('#59626a'))
+  }
+
   front(f:Front,p:Palazzo,level:number,eave:number,ground:Ground,rand:()=>number) {
     const {look,side}=f, wall=hex(look.wall), {walls,details}=this.skin
     const start=level+(p.from ?? 0), first=start+p.ground
@@ -343,10 +359,14 @@ class Mason {
       this.panel(look.brick?this.skin.brick:walls,f,0,f.length,p.from?start:level-2.2,eave,0,wall,p.from?1:.8)
       return
     }
-    // Seen from afar, a dark shell behind the openings stands for frames and panes.
-    this.panel(this.skin.voids,f,0,f.length,start,eave-.2,-.25,hex('#59626a'))
     const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
     const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
+    // Seen from afar, a solid wall with dark panes stands for the panels around the openings. Brick keeps a dark shell behind them.
+    if (look.brick) this.panel(this.skin.voids,f,0,f.length,start,eave-.2,-.25,hex('#59626a'))
+    else if (p.ground>0) {
+      this.panel(this.skin.shell,f,0,f.length,level-1.3,first,0,cladding,.8)
+      this.panel(this.skin.shell,f,0,f.length,first,eave,0,wall)
+    } else this.panel(this.skin.shell,f,0,f.length,first,eave,0,wall)
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
       this.arcade(f,row,level,first,ground,look,rand,cladding)
@@ -520,7 +540,7 @@ function lattice() {
   g.fillRect(0,372,256,10)
   g.fillStyle='#ffffff85'
   g.fillRect(0,386,256,126)
-  const map=new THREE.CanvasTexture(canvas)
+  const map=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   map.wrapS=THREE.RepeatWrapping
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=8
@@ -539,24 +559,52 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false) {
     const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(rise,.04) : Math.max(rise+.9,p.roof.kind==='flat'?2.8:0)
     obstacles.push({ring:p.ring,holes:p.holes,top:eave+height})
   }
-  const object=new THREE.Group()
-  for (const [name,batch] of Object.entries(mason.skin) as [keyof Skin,Batch][]) {
-    if (!batch.positions.length) continue
-    const geo=new THREE.BufferGeometry()
-    geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.positions,3))
-    geo.setAttribute('color',new THREE.Float32BufferAttribute(batch.colors,3))
-    if (batch.uv.length) geo.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2))
+  const object=new THREE.Group(), far=mobile?230:900, {skin}=mason
+  // The distance to every level of the building is measured from the box that holds it.
+  const zone=new THREE.Box3(), corner=new THREE.Vector3()
+  for (const batch of Object.values(skin)) for (let i=0;i<batch.positions.length;i+=3) zone.expandByPoint(corner.fromArray(batch.positions,i))
+  const build=(batches:Batch[])=>{
+    const geo=new THREE.BufferGeometry(), sum=(key:'positions'|'colors'|'uv')=>batches.reduce((n,b)=>n+b[key].length,0)
+    for (const [name,key,size] of [['position','positions',3],['color','colors',3],['uv','uv',2]] as const) {
+      if (!sum(key)) continue
+      const array=new Float32Array(sum(key))
+      batches.reduce((at,b)=>{ array.set(b[key],at); return at+b[key].length },0)
+      geo.setAttribute(name,new THREE.BufferAttribute(array,size))
+    }
     geo.computeVertexNormals()
-    const mesh=new THREE.Mesh(geo,material(name))
+    return geo
+  }
+  const place=(name:string,geo:THREE.BufferGeometry,data:object,cast:boolean)=>{
+    const mesh=new THREE.Mesh(geo,material(name as keyof Skin))
     mesh.name=name
-    mesh.castShadow=name!=='rails' && name!=='glass'
+    mesh.castShadow=cast
     mesh.receiveShadow=true
     if (name==='rails') mesh.renderOrder=2
-    const far=mobile?230:900
-    if (name==='rails') mesh.userData.range=mobile?150:520
-    else if (name==='details' || name==='glass') mesh.userData.range=far
-    else if (name==='voids') { mesh.userData.beyond=far; mesh.castShadow=false }
+    Object.assign(mesh.userData,data)
     object.add(mesh)
+  }
+  for (const [name,batch] of Object.entries(skin) as [keyof Skin,Batch][]) {
+    if (name==='panels' || name==='shell' || name==='panes') continue
+    if (name!=='walls' && !batch.positions.length) continue
+    if (name==='walls') {
+      if (![skin.panels,skin.walls,skin.shell,skin.panes].some(b=>b.positions.length)) continue
+      // One buffer: the panels around the openings, what stays, then the shell and its panes. Near the building draws the first two,
+      // from afar the last two. Only the near version casts shadows, as the panels were the only walls before.
+      const count=(b:Batch)=>b.positions.length/3, [panels,rest,shell,panes]=[skin.panels,skin.walls,skin.shell,skin.panes].map(count)
+      const whole=build([skin.panels,skin.walls,skin.shell,skin.panes])
+      if (!panels && !shell) { place('walls',whole,{},true); continue }
+      whole.setDrawRange(0,panels+rest)
+      place('walls',whole,{zone,range:far},true)
+      const coarse=new THREE.BufferGeometry()
+      for (const [key,attribute] of Object.entries(whole.attributes)) coarse.setAttribute(key,attribute)
+      coarse.setDrawRange(panels,rest+shell+panes)
+      whole.computeBoundingSphere()
+      coarse.boundingSphere=whole.boundingSphere
+      place('walls',coarse,{zone,beyond:far},false)
+      continue
+    }
+    const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
+    place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids')
   }
   if (mason.signs.children.length) {
     for (const sign of mason.signs.children) sign.userData.range=mobile?150:500
