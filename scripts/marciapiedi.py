@@ -238,6 +238,8 @@ def street_kind(road):
         return "motorway"
     if tags.get("name") == "Via degli Stadi":
         return "stadi"
+    if tags.get("name") == "Via Isonzo":  # wide, but without markings
+        return "street"
     if way == 36913613:
         return "umberto"
     if way in (83366936, 247879221, 150537021, 247879281):

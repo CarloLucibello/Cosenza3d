@@ -1,0 +1,475 @@
+{
+  "zona": "Via Isonzo",
+  "scheda": "via-isonzo",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "inps": {
+      "nome": "Ex INPS",
+      "tipo": "isolato",
+      "sagome": [
+        "7daecc8e2add4f3b-0"
+      ],
+      "gioco": [
+        -495.4,
+        237,
+        -655.9,
+        201,
+        15
+      ],
+      "sopralluogo": "Riprendere i lati su via Monte San Michele e verso il cortile, oggi stimati, a ponteggi rimossi.",
+      "punto": [
+        -503,
+        -627
+      ]
+    },
+    "salmone": {
+      "nome": "Casa salmone, civico 65",
+      "tipo": "isolato",
+      "sagome": [
+        "d5270f40399944c0-0"
+      ],
+      "gioco": [
+        -470,
+        236,
+        -664,
+        190,
+        14
+      ],
+      "sopralluogo": "Riprendere l’intero prospetto fino alla gronda: si conosce solo il piano terra.",
+      "punto": [
+        -472,
+        -649
+      ]
+    },
+    "moderno-sud": {
+      "nome": "Condominio d’angolo con via Monte Santo, lato sud",
+      "tipo": "isolato",
+      "sagome": [
+        "4cda378322e742ba-0"
+      ],
+      "gioco": [
+        -440,
+        236,
+        -677,
+        215,
+        20
+      ],
+      "sopralluogo": "Nessuna foto. Contare piani e campate sui due fronti dell’angolo.",
+      "punto": [
+        -447,
+        -655
+      ]
+    },
+    "moderno-nord": {
+      "nome": "Condominio con logge crema e palazzo d’angolo",
+      "tipo": "isolato",
+      "sagome": [
+        "76666e360e0a4477-0"
+      ],
+      "gioco": [
+        -470,
+        236,
+        -654,
+        5,
+        20
+      ],
+      "sopralluogo": "Confermare il civico delle serrande chiuse e riprendere l’angolo con via Monte Santo.",
+      "punto": [
+        -465,
+        -682
+      ]
+    },
+    "angolo-est": {
+      "nome": "Isolato a est di via Monte Santo, lato nord",
+      "tipo": "isolato",
+      "sagome": [
+        "932e837f3d2b4010-0"
+      ],
+      "gioco": [
+        -415,
+        235,
+        -676,
+        340,
+        14
+      ],
+      "sopralluogo": "Nessuna foto. Riprendere i due corpi, più basso a ovest e più alto a est.",
+      "punto": [
+        -418,
+        -698
+      ]
+    },
+    "chiara": {
+      "nome": "Casa chiara accanto al palazzo bugnato",
+      "tipo": "isolato",
+      "sagome": [
+        "0005883556a644ab-0"
+      ],
+      "gioco": [
+        -487,
+        236,
+        -649,
+        350,
+        16
+      ],
+      "sopralluogo": "Vista solo di scorcio. Contare le campate e le aperture a terra.",
+      "punto": [
+        -492,
+        -673
+      ]
+    },
+    "bugnato": {
+      "nome": "Palazzo bugnato di fronte all’ex INPS",
+      "tipo": "isolato",
+      "sagome": [
+        "8cc150a584484aee-0"
+      ],
+      "gioco": [
+        -506,
+        236,
+        -642,
+        340,
+        16
+      ],
+      "sopralluogo": "Riprendere la prima campata a est, il portone e il fianco su via Monte San Michele.",
+      "punto": [
+        -519,
+        -666
+      ]
+    },
+    "rosa": {
+      "nome": "Palazzi rosa e arancione fra via Monte San Michele e via Monte Grappa",
+      "tipo": "isolato",
+      "sagome": [
+        "b690a6e37c404735-0"
+      ],
+      "gioco": [
+        -570,
+        239,
+        -620,
+        350,
+        14
+      ],
+      "sopralluogo": "Riprendere la metà ovest del palazzo arancione e il suo attico.",
+      "punto": [
+        -578,
+        -637
+      ]
+    },
+    "arancio": {
+      "nome": "Palazzo arancio a corte",
+      "tipo": "isolato",
+      "sagome": [
+        "42a45bd4a9d547e8-0"
+      ],
+      "gioco": [
+        -560,
+        238.5,
+        -634,
+        175,
+        12
+      ],
+      "sopralluogo": "Riprendere la metà est del fronte, il portone e i lati su via Monte Grappa e via Monte San Michele.",
+      "punto": [
+        -556,
+        -592
+      ]
+    },
+    "clinica": {
+      "nome": "Ex clinica Santoro, civico 38, e condominio accanto",
+      "tipo": "isolato",
+      "sagome": [
+        "7d9e8ba0d74340e3-0"
+      ],
+      "gioco": [
+        -630.8,
+        241.2,
+        -597.6,
+        24,
+        20
+      ],
+      "sopralluogo": "Completare il piano terra e il condominio a balconi sulla sinistra.",
+      "punto": [
+        -628,
+        -633
+      ]
+    },
+    "casa-rosa": {
+      "nome": "Isolato fra via Monte Grappa e la scalinata",
+      "tipo": "isolato",
+      "sagome": [
+        "52d24b4bf94f47a7-0"
+      ],
+      "gioco": [
+        -612,
+        240.5,
+        -613,
+        190,
+        14
+      ],
+      "sopralluogo": "Si conosce solo lo spigolo su via Monte Grappa. Riprendere tutto il fronte fino ai gradini.",
+      "punto": [
+        -614,
+        -588
+      ]
+    },
+    "ocra": {
+      "nome": "Palazzo ocra lungo la scalinata",
+      "tipo": "isolato",
+      "sagome": [
+        "a875a742f1114fb6-0"
+      ],
+      "gioco": [
+        -642,
+        243,
+        -596,
+        290,
+        12
+      ],
+      "sopralluogo": "Riprendere il lato su via Sabotino.",
+      "punto": [
+        -668,
+        -625
+      ]
+    },
+    "scalinata": {
+      "nome": "Scalinata dei Leoni e araucaria",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -640,
+        242.8,
+        -598,
+        250,
+        8
+      ],
+      "sopralluogo": "Misurare alzata e pedata dei gradini e il diametro della vasca.",
+      "punto": [
+        -660,
+        -588
+      ]
+    }
+  },
+  "foto": [
+    {
+      "id": "isonzo-ex-inps-conservatorio-2026",
+      "viste": {
+        "inps": "frontale",
+        "arancio": "dettaglio"
+      },
+      "direzione": "Dalla strada verso l’ex INPS e il Conservatorio.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-ex-Inps-e-Conservatorio.jpg",
+      "licenza": null,
+      "nota": "Colonne del piano rialzato, rivestimento chiaro e volume rosso superiore.",
+      "sha256": "d2b1a7a39be69b5f42afe7a7077656257878d20bdf4cf63c18beb9ddb792c74a"
+    },
+    {
+      "id": "isonzo-clinica-santoro-2026",
+      "viste": {
+        "clinica": "frontale",
+        "rosa": "dettaglio"
+      },
+      "direzione": "Dal marciapiede sud verso nord-nord-est, sulla facciata della clinica Santoro.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-clinica-Santoro.jpg",
+      "licenza": null,
+      "nota": "Logge sovrapposte sotto un tetto rialzato, finestre laterali, basamento in travertino. A destra, oltre via Monte Grappa, il palazzo arancione.",
+      "sha256": "249d11b1956ec23d5d15ee4df560b239b507e496c02512065979856c933bcf6d"
+    },
+    {
+      "id": "isonzo-vista-strada-edifici-2026",
+      "viste": {
+        "inps": "scorcio",
+        "bugnato": "scorcio",
+        "rosa": "scorcio",
+        "arancio": "scorcio",
+        "casa-rosa": "dettaglio",
+        "scalinata": "dettaglio"
+      },
+      "direzione": "Dall’ex INPS verso ovest-sud-ovest (circa 254°), lungo la salita.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-generica.jpg",
+      "licenza": null,
+      "nota": "Successione dei due fronti fino all’araucaria. Posizione ricavata da sette spigoli noti. Auto in sosta sui due lati, alberelli e lampade a globo.",
+      "sha256": "81fef245ea2b1976ba1e661fd121aab2d83f91679f9ec45d6a2ea98369e2eb80"
+    },
+    {
+      "id": "isonzo-corte-androne-2026",
+      "viste": {
+        "arancio": "dettaglio"
+      },
+      "direzione": "Attraverso l’androne verso il cortile.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-ingresso-casa.jpg",
+      "licenza": null,
+      "nota": "Pareti a due colori e passaggio coperto. Civico ignoto: l’attribuzione al palazzo a corte è un’ipotesi.",
+      "sha256": "81a7927996c922cab6c3cc99cc84ff1a851f5cb08eafe2321ad3e7991c6ccedb"
+    },
+    {
+      "id": "isonzo-fronte-negozi-chiusi-2026",
+      "viste": {
+        "moderno-nord": "dettaglio"
+      },
+      "direzione": "Di fronte alle serrande, dal lato opposto della strada.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-negozi-chiusi.jpg",
+      "licenza": null,
+      "nota": "Passo dei pilastri, serrande, logge crema e veranda. Civico ignoto: attribuzione probabile, dai balconi visibili sul condominio nella foto di agosto.",
+      "sha256": "bed99161c335459da7d2129980b3450af91fbe40a246f801d5120fff281a6300"
+    },
+    {
+      "id": "isonzo-alimentari-2026",
+      "viste": {
+        "salmone": "scorcio",
+        "inps": "dettaglio"
+      },
+      "direzione": "Lungo il marciapiede sud verso l’ex INPS.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-negozi-chiusi-2.jpg",
+      "licenza": null,
+      "nota": "Bugnato salmone con cornici grigie, zoccolo ruvido, serranda dell’annesso basso e fianco in travertino. Pavimento e cordolo del marciapiede.",
+      "sha256": "5bf6414ae49a70384d097bced740c84d3d876cf2d0f173567303b25c34c4e6c3"
+    },
+    {
+      "id": "isonzo-araucaria-2026",
+      "viste": {
+        "scalinata": "frontale",
+        "ocra": "scorcio"
+      },
+      "direzione": "Dal piede della scalinata verso l’alto.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/araucaria-via-isonzo.jpg",
+      "licenza": null,
+      "nota": "Rampe, vasca coi leoni, lampioni, muro con vaso e siepe. A destra il palazzo ocra con basamento in travertino.",
+      "sha256": "d4fbe6263b4d893c4cc425042fec1b5f7ba717baa126725662822a73ba1e44c6"
+    },
+    {
+      "id": "isonzo-largo-alto-2026",
+      "viste": {
+        "scalinata": "dettaglio"
+      },
+      "direzione": "Dal piccolo slargo in cima alla scalinata, verso le due chiome.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-foor-nada.jpg",
+      "licenza": null,
+      "nota": "Aiuola circolare, araucaria e cedro visti dall’alto della rampa.",
+      "sha256": "b12bbda03d53c2887c1082a9583e002ed32abfd563c7cf147291235713e8fc3e"
+    },
+    {
+      "id": "isonzo-perdita-agosto-2026",
+      "viste": {
+        "rosa": "scorcio",
+        "bugnato": "scorcio",
+        "arancio": "scorcio",
+        "moderno-nord": "dettaglio"
+      },
+      "direzione": "Da via Monte Grappa verso est, lungo la discesa.",
+      "data": "2026-08-03",
+      "tipoData": "pubblicazione",
+      "url": "https://quicosenza.it/news/cosenza-perdita-idrica-via-isonzo-acqua/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Perdita-idrica-via-Isonzo.jpg",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "licenza": null,
+      "nota": "Immagine specchiata dalla fonte: la P del parcometro è rovesciata. Raddrizzata mostra a sinistra i palazzi arancione e rosa, a destra il palazzo a corte e i ponteggi sull’ex INPS.",
+      "sha256": "9e105d05c020b52e1cad4aaedb244c4cdddf3547ef2a922ee6fd7525a420ebee"
+    },
+    {
+      "id": "isonzo-incidente-2019",
+      "viste": {
+        "rosa": "dettaglio"
+      },
+      "direzione": "Dall’incrocio con via Monte San Michele verso l’angolo del palazzo rosa.",
+      "data": "2019-06-08",
+      "tipoData": "pubblicazione",
+      "url": "https://quicosenza.it/news/297647-incidente-rocambolesco-a-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-isonzo-incidente.jpg",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "licenza": null,
+      "nota": "Cantonale chiaro, zoccolo a fasce e prima campata sui due lati dell’angolo. Le auto coinvolte coprono parte del piano terra.",
+      "sha256": "c11d884f4f2f02d6780bf9dd7f04b02b0a53ea65ea0f06dca86985adbf381825"
+    },
+    {
+      "id": "isonzo-inps-2023",
+      "viste": {
+        "inps": "scorcio"
+      },
+      "direzione": "Dal lato opposto della strada, da est verso ovest.",
+      "data": "2023-10-29",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2023/10/29/fitti-passivi-lasp-di-cosenza-mette-fine-agli-affari-doro-32e33bbe-b72c-43c9-8bf6-964c0686b802/",
+      "immagine": "https://assets.gazzettadelsud.it/2023/10/cosenza-via-isonzo-palazzo-ex-inps-acquisito-dall-asp-800x800.jpg",
+      "licenza": null,
+      "nota": "Fronte quasi intero prima dei ponteggi: quattro ordini sopra il portico, balconi curvi ai due angoli, rampa con ringhiera.",
+      "sha256": "86cb2994b62618dcea0d830ad8cee533bf756c1c2363a16b2394d538abab73a7"
+    },
+    {
+      "id": "scalinata-leoni-vasca-2026",
+      "viste": {
+        "scalinata": "dettaglio"
+      },
+      "direzione": "Di fronte alla vasca, dal ripiano.",
+      "data": "2026-02-03",
+      "tipoData": "pubblicazione",
+      "url": "https://quicosenza.it/news/cosenza-scalinata-dei-due-leoni-progetto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/02/Scalinata-dei-due-leoni-cosenza.jpg",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "licenza": null,
+      "nota": "Bordo lobato, due piccoli leoni bianchi sul pendio di ciottoli, rampe laterali con corrimano neri.",
+      "sha256": "60a87b90decbd12f9ebd5e60e2767bdbdbde4189671506e9637165281c07db21"
+    },
+    {
+      "id": "scalinata-leoni-araucaria-2026",
+      "viste": {
+        "scalinata": "scorcio",
+        "ocra": "scorcio"
+      },
+      "direzione": "Dal piede della scalinata verso l’alto, durante le verifiche sull’albero.",
+      "data": "2026-11-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza Post",
+      "url": "https://www.cosenzapost.it/cosenza-una-tac-per-salvare-la-storica-araucaria-della-scalinata-dei-due-leoni-controlli-a-25-metri-daltezza/",
+      "immagine": "https://www.cosenzapost.it/wp-content/uploads/2026/11/Araucaria-a-Cosenza.jpeg",
+      "licenza": null,
+      "nota": "Araucaria intera e palazzo ocra: aperture con grate a terra, tre piani con balconi, copertura metallica in alto.",
+      "sha256": "b9fae31f2da35158778b2cbd91d3dfa0760706e4eaea45f33817f748d610cfcb"
+    }
+  ]
+}

@@ -133,6 +133,9 @@ def extract(ways):
             width = 12.5
         elif way["id"] == 460762026:
             width = 9
+        elif name == "Via Isonzo":  # measured on a photo of May 2026, between the parked cars
+            width = 9.2
+            p = [(x + .33, z + .94) for x, z in p]
         elif kind == "residential" and "Telesio" in name:
             width = 5.8
             kind = "pedestrian"

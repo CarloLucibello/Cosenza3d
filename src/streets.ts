@@ -146,6 +146,9 @@ export function roadsideTrees(streets:ReturnType<typeof roadSurface>,trees:Netwo
 const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
   Math.hypot(x+222,z+428)<34 || Math.hypot(x+586,z+1418)<42
 
+// Along Via Isonzo the lamps are on the walls and on cables, see src/isonzo/dettagli.ts, and cars are parked bumper to bumper.
+const isonzo=(x:number,z:number)=>x>-660 && x<-340 && Math.abs(z+673-.355*(-438-x))<9
+
 export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center,mobile=false,
   sidewalk:Ground=()=>-Infinity,streets?:ReturnType<typeof roadSurface>) {
   const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
@@ -200,16 +203,16 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const p=point(lamp,verge*(width/2+.34))
         if (kind==='stadi' && Math.hypot(p[0]+2191,p[1]+2195)<12) continue
         if (kind==='umberto' && p[0]>-270) continue
-        if (!clear(p,3) || streets && !streets.clear(road,p,.4)) continue
+        if (isonzo(...p) || !clear(p,3) || streets && !streets.clear(road,p,.4)) continue
         const matrix=new THREE.Matrix4().makeRotationY(Math.atan2(dx*verge,dz*verge))
         if (kind==='magna') matrix.scale(new THREE.Vector3(1.35,1.48,1))
         lamps.push({matrix:matrix.setPosition(p[0],Math.max(ground(...p),sidewalk(...p)),p[1])})
         occupied.push(p)
       }
       lamp-=length
-      const municipio=kind==='umberto' && a[0]>-280
+      const municipio=kind==='umberto' && a[0]>-280, packed=wide && isonzo(...a) && isonzo(...b)
       if (municipio) car=23
-      for (;car<length;car+=municipio?6.6+rng()*4:rng()<(wide?.6:.23)?6.1+rng()*1.7:18+rng()*38) {
+      for (;car<length;car+=municipio?6.6+rng()*4:rng()<(packed?.97:wide?.6:.23)?(packed?2.9:6.1)+rng()*1.7:18+rng()*38) {
         if (length<5 || car<1 || car>length-1) continue
         if (municipio && car>82) continue
         const side=kind==='umberto' || rng()<.67?verge:-verge, d=(width/2-1.11)*side, p=point(car,d)

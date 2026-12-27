@@ -1,5 +1,5 @@
 {
-  "zona": "Viale degli Alimena e via Isonzo",
+  "zona": "Viale degli Alimena",
   "scheda": "corso-mazzini",
   "verifica": "2026-12-27",
   "luoghi": {
@@ -36,24 +36,6 @@
         -580,
         -1141
       ]
-    },
-    "isonzo": {
-      "nome": "Via Isonzo",
-      "tipo": "luogo",
-      "sagome": [],
-      "gioco": [
-        -433,
-        285,
-        -662,
-        58,
-        -39
-      ],
-      "sopralluogo": "Annotare il civico di ogni ingresso e di ogni vetrina prima di assegnarli alle sagome.",
-      "punto": [
-        -378,
-        -697
-      ],
-      "puntoIndicativo": true
     }
   },
   "foto": [
@@ -120,86 +102,6 @@
       "licenza": null,
       "nota": "Taglio ravvicinato sulla fascia dei negozi e sulle campate superiori. I mezzi nascondono alcuni accessi.",
       "sha256": "a72db610a41f9aa7a59ee6294c1f0c593423e198025e562bdc2ed207ccc7e10a"
-    },
-    {
-      "id": "isonzo-ex-inps-conservatorio-2026",
-      "viste": {
-        "isonzo": "scorcio"
-      },
-      "direzione": "Dalla strada verso l’ex INPS e il Conservatorio.",
-      "data": "2026-05-03",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "Corriere della Calabria",
-      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
-      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-ex-Inps-e-Conservatorio.jpg",
-      "licenza": null,
-      "nota": "Colonne del piano rialzato, rivestimento chiaro e volume rosso superiore.",
-      "sha256": "d2b1a7a39be69b5f42afe7a7077656257878d20bdf4cf63c18beb9ddb792c74a"
-    },
-    {
-      "id": "isonzo-clinica-santoro-2026",
-      "viste": {
-        "isonzo": "scorcio"
-      },
-      "direzione": "Dal marciapiede verso l’alto, sulla facciata della clinica Santoro.",
-      "data": "2026-05-03",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "Corriere della Calabria",
-      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
-      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-clinica-Santoro.jpg",
-      "licenza": null,
-      "nota": "Logge sovrapposte, finestre laterali e pensilina del piano terra.",
-      "sha256": "249d11b1956ec23d5d15ee4df560b239b507e496c02512065979856c933bcf6d"
-    },
-    {
-      "id": "isonzo-vista-strada-edifici-2026",
-      "viste": {
-        "isonzo": "scorcio"
-      },
-      "direzione": "Lungo via Isonzo dal lato dell’edificio rosso.",
-      "data": "2026-05-03",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "Corriere della Calabria",
-      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
-      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-generica.jpg",
-      "licenza": null,
-      "nota": "Proporzioni della sede stradale e successione dei due fronti fino agli alberi.",
-      "sha256": "81fef245ea2b1976ba1e661fd121aab2d83f91679f9ec45d6a2ea98369e2eb80"
-    },
-    {
-      "id": "isonzo-corte-androne-2026",
-      "viste": {
-        "isonzo": "dettaglio"
-      },
-      "direzione": "Attraverso l’androne verso il cortile.",
-      "data": "2026-05-03",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "Corriere della Calabria",
-      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
-      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-ingresso-casa.jpg",
-      "licenza": null,
-      "nota": "Pareti a due colori e passaggio coperto. Civico ignoto, nessuna attribuzione alle corti di Bilotti.",
-      "sha256": "81a7927996c922cab6c3cc99cc84ff1a851f5cb08eafe2321ad3e7991c6ccedb"
-    },
-    {
-      "id": "isonzo-fronte-negozi-chiusi-2026",
-      "viste": {
-        "isonzo": "dettaglio"
-      },
-      "direzione": "Di fronte alle serrande, dal lato opposto della strada.",
-      "data": "2026-05-03",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "Corriere della Calabria",
-      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
-      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-negozi-chiusi.jpg",
-      "licenza": null,
-      "nota": "Passo dei pilastri e fascia vetrata sopra le serrande. Civico ignoto.",
-      "sha256": "bed99161c335459da7d2129980b3450af91fbe40a246f801d5120fff281a6300"
     }
   ]
 }

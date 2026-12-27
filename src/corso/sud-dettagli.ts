@@ -5,10 +5,10 @@ import sud from './sud.ts'
 import type { Palazzo } from './types.ts'
 
 // What the facade generator cannot draw: fins, canopies, blades, patches of brick, a mast. Heights are above the street level of each palazzo.
-type Wall = { length: number, d: P2, n: P2, level: number, at: (s: number, out: number, y: number) => P3 }
+export type Wall = { length: number, d: P2, n: P2, level: number, at: (s: number, out: number, y: number) => P3 }
 
 /** Front `i` of a palazzo: `s` runs left to right as seen from the street, `out` is the distance in front of the wall. */
-function wall(p: Palazzo, i: number, ground: Ground): Wall {
+export function wall(p: Palazzo, i: number, ground: Ground): Wall {
   const r = p.ring, a = r[i], b = r[(i + 1) % r.length]
   const sign = r.reduce((t, q, j) => { const o = r[(j + 1) % r.length]; return t + q[0] * o[1] - o[0] * q[1] }, 0) > 0 ? 1 : -1
   const length = Math.hypot(b[0] - a[0], b[1] - a[1])
@@ -27,7 +27,7 @@ const front = (p: Palazzo, ground: Ground, blank = false) => {
 const top = (p: Palazzo) => p.ground + p.floors * p.floor
 
 /** Box set against a wall: along s0..s1, out o0..o1, height y0..y1. */
-function box(k: Kit, m: string, w: Wall, s0: number, s1: number, o0: number, o1: number, y0: number, y1: number) {
+export function box(k: Kit, m: string, w: Wall, s0: number, s1: number, o0: number, o1: number, y0: number, y1: number) {
   const [x, y, z] = w.at((s0 + s1) / 2, (o0 + o1) / 2, (y0 + y1) / 2)
   const basis = new THREE.Matrix4().makeBasis(new THREE.Vector3(w.d[0], 0, w.d[1]), new THREE.Vector3(0, 1, 0), new THREE.Vector3(w.n[0], 0, w.n[1]))
   k.add(m, new THREE.BoxGeometry(s1 - s0, y1 - y0, o1 - o0), basis.setPosition(x, y, z))

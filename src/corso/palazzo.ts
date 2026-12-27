@@ -78,6 +78,14 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
   return result
 }
 
+/** Limits of `n` bays along the front, from relative widths where they are given. */
+function bays(f:Front,n:number,widths?:number[]) {
+  if (widths?.length!==n) return Array.from({length:n+1},(_,i)=>i*(f.length/n))
+  const total=widths.reduce((sum,w)=>sum+w,0), at=[0]
+  for (const w of widths) at.push(at.at(-1)!+f.length*w/total)
+  return at
+}
+
 class Mason {
   skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch()}
   signs=new THREE.Group()
@@ -199,19 +207,19 @@ class Mason {
     if (!french) this.slab(f,from-.12,to+.12,low-.1,low,.1,trim,false)
   }
 
-  arcade(f:Front,row:Row,low:number,high:number,ground:Ground,look:Look,rand:()=>number,cladding:THREE.Color) {
-    const {details,glass}=this.skin, n=row.length, bay=f.length/n
+  arcade(f:Front,row:Row,low:number,high:number,ground:Ground,look:Look,rand:()=>number,cladding:THREE.Color,steep=false) {
+    const {details,glass}=this.skin, at=bays(f,row.length,f.side.shopWidths)
     const trim=hex(look.trim ?? '#e9e2d4')
     const openings:Opening[]=[]
     ;[...row].forEach((kind,i)=>{
       if (kind==='.') return
-      const middle=(i+.5)*bay, foot=Math.max(low+.6,ground(...(([x,,z])=>[x,z] as Point)(this.point(f,middle,0,.8))))
+      const bay=at[i+1]-at[i], middle=(at[i]+at[i+1])/2, [x,,z]=this.point(f,middle,0,.8), foot=Math.max(steep?low-2:low+.6,ground(x,z)+(steep?.16:0))
       const wide=kind==='S'?Math.min(bay*.84,bay-.5):kind==='O'?Math.max(1,bay-(look.pier ?? .55)):kind==='A'?Math.min(2.6,bay*.7):kind==='G'?Math.min(3,bay*.78):kind==='P'?Math.min(1.7,bay*.6):Math.min(1.2,bay*.45)
       const head=Math.min(high-.55,foot+(kind==='O'?4.2:kind==='P'?3:kind==='W'?2.7:look.front ?? 3.15))-(kind==='A'?wide/2*.55:0)
       openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='W'?foot+1:foot,high:head,kind})
     })
     let s=0
-    const bottom=low-1.3
+    const bottom=low-(steep?2.8:1.3)
     const rustic=(a:number,b:number,y0:number,y1:number)=>{
       if (look.rustic && this.detail && b-a>.3) for (let y=Math.ceil(y0/.52)*.52;y<y1-.1;y+=.52) if (y>low) this.panel(details,f,a,b,y,y+.035,.012,shade(cladding,.62))
     }
@@ -265,13 +273,8 @@ class Mason {
   }
 
   storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color,rollers?:Row,joints=false) {
-    const walls=look.brick?this.skin.brick:this.skin.panels, n=row.length, bay=f.length/n, openings:Opening[]=[]
-    const widths=f.side.bayWidths, breaks=[0]
-    if (widths?.length===n) {
-      const total=widths.reduce((sum,w)=>sum+w,0)
-      for (const w of widths) breaks.push(breaks.at(-1)!+f.length*w/total)
-    }
-    const at=(i:number)=>breaks[i] ?? i*bay
+    const walls=look.brick?this.skin.brick:this.skin.panels, n=row.length, openings:Opening[]=[]
+    const breaks=bays(f,n,f.side.bayWidths), at=(i:number)=>breaks[i]
     ;[...row].forEach((kind,i)=>{
       if (kind==='.' || kind===' ') return
       const width=at(i+1)-at(i), middle=(at(i)+at(i+1))/2, french='DBCZ'.includes(kind)
@@ -364,7 +367,7 @@ class Mason {
     const {look,side}=f, wall=hex(look.wall), {walls,details}=this.skin
     const start=level+(p.from ?? 0), first=start+p.ground
     if (f.plain) {
-      this.panel(look.brick?this.skin.brick:walls,f,0,f.length,p.from?start:level-2.2,eave,0,wall,p.from?1:.8)
+      this.panel(look.brick?this.skin.brick:walls,f,0,f.length,p.from?start:level-(p.steep?2.8:2.2),eave,0,wall,p.from?1:.8)
       return
     }
     const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
@@ -380,13 +383,13 @@ class Mason {
       else if (dark.at(-1)?.[1]===low) dark.at(-1)![1]=high
       else dark.push([low,high])
     }
-    if (p.ground>0) far(street.brick?start:level-1.3,first,street.brick,cladding,.8)
+    if (p.ground>0) far(street.brick?start:level-(p.steep?2.8:1.3),first,street.brick,cladding,.8)
     if (below) far(first,split,finish(0).brick,hex(finish(0).wall))
     far(split,eave,look.brick,wall)
     for (const [low,high] of dark) this.panel(this.skin.voids,f,0,f.length,low,high===eave?eave-.2:high,-.25,hex('#59626a'))
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
-      this.arcade(f,row,level,first,ground,street,rand,cladding)
+      this.arcade(f,row,level,first,ground,street,rand,cladding,p.steep)
       const fasciaStart=Math.max(0,side.fascia?.start??0), fasciaWidth=f.length-fasciaStart
       if (side.fascia && f.normals.length===1 && fasciaWidth>=.2) {
         const {labels,color,background}=side.fascia, y=first-.6, height=.76
@@ -450,10 +453,11 @@ class Mason {
       return attic
     }
     const c=hex(p.roof.color ?? '#b06a4c').clone().lerp(hex('#b39a7c'),.3), cover=new THREE.Color(Math.min(1.5,c.r/.58),Math.min(1.5,c.g/.43),Math.min(1.5,c.b/.33))
-    const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
     // Pale and grey roofs are sheet metal, the others tiles.
     const bright=Math.max(c.r,c.g,c.b), metal=bright-Math.min(c.r,c.g,c.b)<.2*bright
     const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(this.skin.walls,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
+    if (kind==='court') return this.court(p.ring,holes[0],eave,pitch,over,slope,trim)
+    const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
     for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
       slope(triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),triangle,plane)
     for (const [ring,hole] of [[p.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
@@ -491,6 +495,33 @@ class Mason {
       const y=eave+lift(planes,at)
       box(details,[at[0],y-.4,at[1]],[.8,1.7,.55],rand()*3,hex('#c4b8a5'))
       box(details,[at[0],y+1.3,at[1]],[1,.12,.75],0,shade(trim,.7))
+    }
+    return rise
+  }
+
+  /** Two slopes around a courtyard, meeting on a ridge halfway. */
+  court(ring:Point[],hole:Point[],eave:number,pitch:number,over:number,slope:(points:Vec[],flat:Point[],plane:Plane)=>void,trim:THREE.Color) {
+    const inner=ring.map(q=>hole.reduce((best,h)=>dist(q,h)<dist(q,best)?h:best))
+    const ridge=ring.map((q,i):Point=>[(q[0]+inner[i][0])/2,(q[1]+inner[i][1])/2])
+    // Mitred corners: the distance from a side, not from the corner, gives the height.
+    const depth=(q:Point,a:Point,b:Point)=>Math.abs((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]))/dist(a,b)
+    const n=ring.length, rise=pitch*ring.reduce((sum,a,i)=>sum+depth(ridge[i],a,ring[(i+1)%n])/n,0)
+    for (const [edge,out] of [[ring,over],[inner,over*.6]] as [Point[],number][]) {
+      const eaves=edge.map((q,i):Point=>{
+        const a=ring[i], h=inner[i], side=edge===ring?1:-1, length=dist(a,h), k=out*Math.SQRT2*side/length
+        return [q[0]+(a[0]-h[0])*k,q[1]+(a[1]-h[1])*k]
+      })
+      for (let i=0;i<n;i++) {
+        const j=(i+1)%n, low=eave-rise*out/Math.max(.1,depth(ridge[i],edge[i],edge[j]))
+        const flat=[eaves[i],eaves[j],ridge[j],ridge[i]], points=flat.map((q,k):Vec=>[q[0],(k<2?low:eave+rise)+.03,q[1]])
+        const [a,b,c]=points, det=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2])
+        const u=((b[1]-a[1])*(c[2]-a[2])-(c[1]-a[1])*(b[2]-a[2]))/det, v=((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]))/det
+        for (const t of [[0,1,2],[0,2,3]]) slope(t.map(m=>points[m]),t.map(m=>flat[m]),[u,v,a[1]-u*a[0]-v*a[2]])
+        const drop=(q:Vec):Vec=>[q[0],q[1]-.2,q[2]], wall=(q:Point):Vec=>[q[0],eave-.17,q[1]]
+        const facing:Vec=[a[0]-c[0],0,a[2]-c[2]]
+        quad(this.skin.details,a,b,drop(b),drop(a),shade(trim,.62),facing)
+        quad(this.skin.details,drop(a),drop(b),wall(edge[j]),wall(edge[i]),shade(trim,.9),down)
+      }
     }
     return rise
   }
@@ -564,7 +595,7 @@ function lattice() {
   return map
 }
 
-export function palazzi(blocks:Block[],ground:Ground,mobile=false) {
+export function palazzi(blocks:Block[],ground:Ground,mobile=false,far=mobile?230:900) {
   const list=blocks.flatMap(b=>b.palazzi), mason=new Mason(!mobile), obstacles:Obstacle[]=[]
   for (const p of list) {
     const rand=seed(p.name), others=list.filter(q=>q!==p && !q.from).map(q=>q.ring)
@@ -576,7 +607,7 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false) {
     const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(rise,.04) : Math.max(rise+.9,p.roof.kind==='flat'?2.8:0)
     obstacles.push({ring:p.ring,holes:p.holes,top:eave+height})
   }
-  const object=new THREE.Group(), far=mobile?230:900, {skin}=mason
+  const object=new THREE.Group(), {skin}=mason
   // The distance to every level of the building is measured from the box that holds it.
   const zone=new THREE.Box3(), corner=new THREE.Vector3()
   for (const batch of Object.values(skin)) for (let i=0;i<batch.positions.length;i+=3) zone.expandByPoint(corner.fromArray(batch.positions,i))

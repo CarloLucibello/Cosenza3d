@@ -19,7 +19,7 @@ Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di 
 | 2 | [1](#a2) | [20](#b2) | [0](#c2) | [5](#d2) | [2](#e2) | [2](#f2) | [1](#g2) | [1](#h2) |
 | 3 | [0](#a3) | [0](#b3) | [6](#c3) | [2](#d3) | [2](#e3) | [14](#f3) | [1](#g3) | [1](#h3) |
 | 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [1](#e4) | [23](#f4) | [0](#g4) | [11](#h4) |
-| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [3](#f5) | [16](#g5) | [2](#h5) |
+| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [11](#f5) | [16](#g5) | [2](#h5) |
 | 6 | [0](#a6) | [0](#b6) | [0](#c6) | [2](#d6) | [0](#e6) | [9](#f6) | [31](#g6) | [23](#h6) |
 | 7 | [0](#a7) | [0](#b7) | [0](#c7) | [0](#d7) | [0](#e7) | [2](#f7) | [24](#g7) | [48](#h7) |
 
@@ -412,7 +412,7 @@ Grandi coperture dei padiglioni e variazioni di allineamento tra collina e citt�
 
 Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Via Piave](../indice.md#quartieri-centro_piave) · [Via Monte Santo](../indice.md#quartieri-centro_monte) · [Ex INAM, viale degli Alimena 8](../indice.md#traverse_inam)
+[Via Piave](../indice.md#quartieri-centro_piave) · [Via Monte Santo](../indice.md#quartieri-centro_monte) · [Ex INAM, viale degli Alimena 8](../indice.md#traverse_inam) · [Ex INPS](../indice.md#via-isonzo_inps) · [Casa salmone, civico 65](../indice.md#via-isonzo_salmone) · [Condominio d’angolo con via Monte Santo, lato sud](../indice.md#via-isonzo_moderno-sud) · [Condominio con logge crema e palazzo d’angolo](../indice.md#via-isonzo_moderno-nord) · [Isolato a est di via Monte Santo, lato nord](../indice.md#via-isonzo_angolo-est) · [Casa chiara accanto al palazzo bugnato](../indice.md#via-isonzo_chiara) · [Palazzo bugnato di fronte all’ex INPS](../indice.md#via-isonzo_bugnato) · [Palazzi rosa e arancione fra via Monte San Michele e via Monte Grappa](../indice.md#via-isonzo_rosa) · [Palazzo arancio a corte](../indice.md#via-isonzo_arancio) · [Ex clinica Santoro, civico 38, e condominio accanto](../indice.md#via-isonzo_clinica) · [Isolato fra via Monte Grappa e la scalinata](../indice.md#via-isonzo_casa-rosa) · [Palazzo ocra lungo la scalinata](../indice.md#via-isonzo_ocra) · [Scalinata dei Leoni e araucaria](../indice.md#via-isonzo_scalinata)
 
 <a id="g5"></a>
 
@@ -422,7 +422,7 @@ Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34
 
 Volumi commerciali, parcheggi e impianti ferroviari lungo il fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Corso Mazzini, asse pedonale](../indice.md#corso-mazzini-sud_corso) · [Palazzo rosso e bianco, Corso Mazzini](../indice.md#corso-mazzini-sud_edificio) · [Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Sculture del MAB sul Corso](../indice.md#corso-mazzini-sud_mab) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa) · [Città moderna vista dal centro storico](../indice.md#rive-e-fondovalle_panorama) · [Corso Umberto I davanti a Palazzo dei Bruzi](../indice.md#strade_municipio) · [Piazza Giacomo Mancini](../indice.md#traverse-del-corso_mancini) · [Caffè letterario nell’ex stazione](../indice.md#traverse-del-corso_caffe) · [Via Isonzo](../indice.md#traverse_isonzo)
+[Corso Mazzini, asse pedonale](../indice.md#corso-mazzini-sud_corso) · [Palazzo rosso e bianco, Corso Mazzini](../indice.md#corso-mazzini-sud_edificio) · [Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Sculture del MAB sul Corso](../indice.md#corso-mazzini-sud_mab) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa) · [Città moderna vista dal centro storico](../indice.md#rive-e-fondovalle_panorama) · [Corso Umberto I davanti a Palazzo dei Bruzi](../indice.md#strade_municipio) · [Piazza Giacomo Mancini](../indice.md#traverse-del-corso_mancini) · [Caffè letterario nell’ex stazione](../indice.md#traverse-del-corso_caffe)
 
 <a id="h5"></a>
 
