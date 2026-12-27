@@ -83,7 +83,12 @@ progress::-webkit-progress-value{background:var(--gold)}
 #loading{display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at 60% 0,#396077,#152632);text-align:center;padding:24px}
 #loading svg{width:60px;height:60px;color:var(--gold)}
 #loading strong{font-weight:800;font-size:28px;letter-spacing:-1px}
-#loading span{font-size:14px;color:#dae4ee}
+#loading-phase{font-size:14px;color:#dae4ee;max-width:40ch}
+#loading-meter{display:flex;align-items:center;gap:12px;width:min(280px,76vw)}
+#loading-progress{margin:0;flex:1;min-width:0;height:6px;border-radius:3px}
+#loading-progress::-webkit-progress-value{border-radius:3px}
+#loading-progress::-moz-progress-bar{background:var(--gold);border-radius:3px}
+#loading-percent{font:500 14px var(--mono);color:var(--gold);width:4ch;text-align:right}
 dialog{background:#172630f5;border:1px solid #ffffff3b;color:white;max-width:min(462px,92vw);width:100%;padding:0;border-radius:23px;box-shadow:0 22px 110px #0006;max-height:88dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#09182464;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 .dialog-body{padding:24px}

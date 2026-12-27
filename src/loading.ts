@@ -21,8 +21,7 @@ async function flips() {
   } catch { return false }
 }
 
-/** Like TextureLoader, but decodes the image off the main thread. */
-export async function loadTexture(url:string) {
+async function decode(url:string) {
   if (!await (bitmaps??=flips())) return new THREE.TextureLoader().loadAsync(url)
   const response=await fetch(url)
   if (!response.ok) throw new Error('Dati mancanti · '+url)
@@ -31,6 +30,12 @@ export async function loadTexture(url:string) {
   texture.flipY=false
   texture.needsUpdate=true
   return texture
+}
+
+/** Like TextureLoader, but decodes the image off the main thread. */
+export async function loadTexture(url:string,manager:THREE.LoadingManager) {
+  manager.itemStart(url)
+  try { return await decode(url) } finally { manager.itemEnd(url) }
 }
 
 // Not setTimeout, which hidden pages throttle.

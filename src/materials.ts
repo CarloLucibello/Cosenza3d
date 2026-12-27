@@ -1,12 +1,11 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
-import { loadTexture } from './loading.ts'
 
 const maps=new Map<string,THREE.Texture>()
 
-export async function loadSurfaces(mobile:boolean) {
+export async function loadSurfaces(picture:(name:string)=>Promise<THREE.Texture>,mobile:boolean) {
   async function load(name:string,file:string) {
-    const texture=await loadTexture(import.meta.env.BASE_URL+'data/'+file+'.webp')
+    const texture=await picture(file)
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping
     texture.anisotropy=mobile?2:4
     if (name==='roof' || name==='roof-normal') texture.repeat.set(2,2)

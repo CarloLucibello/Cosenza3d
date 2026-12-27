@@ -123,15 +123,22 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     el('marks').hidden=!labels
   }
   const full=el<HTMLButtonElement>('full')
-  full.hidden=!document.fullscreenEnabled
+  const touch=matchMedia('(pointer:coarse)')
+  full.hidden=!document.fullscreenEnabled || (touch.matches && matchMedia('(display-mode: fullscreen)').matches)
   let fullscreenNoticeUntil=0
-  async function fullscreen() {
+  function firstTouch(e:TouchEvent) {
+    if (ui.hidden || rotate.open || dialog.open || e.touches.length || full.contains(e.target as Node)) return
+    void fullscreen('auto')
+  }
+  if (touch.matches && !full.hidden) document.addEventListener('touchend',firstTouch)
+  async function fullscreen(mode:'auto'|'toggle'='toggle') {
+    document.removeEventListener('touchend',firstTouch)
     if (full.hidden) return
     try {
-      if (document.fullscreenElement) await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen({navigationUI:'hide'})
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen({navigationUI:'hide'})
+      else if (mode==='toggle') await document.exitFullscreen()
     } catch {
-      fullscreenNoticeUntil=performance.now()+3000
+      if (mode==='toggle') fullscreenNoticeUntil=performance.now()+3000
     }
   }
   document.addEventListener('fullscreenchange',()=>{
@@ -217,7 +224,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       travel.forEach((b,i)=>b.onclick=()=>{pedestrian=i===1;display(selected)})
       display(selected)
     } else {
-      body.innerHTML=page==='help'?(matchMedia('(pointer:coarse)').matches?touchHelp:help):credits
+      body.innerHTML=page==='help'?(touch.matches?touchHelp:help):credits
       body.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})
     }
     if (!dialog.open) dialog.showModal()
@@ -228,7 +235,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   el('info').onclick=()=>open('info')
   el('mini').onclick=()=>open('map')
   el('pins').onclick=togglePins
-  full.onclick=fullscreen
+  full.onclick=()=>fullscreen()
   el('guide').onclick=toggleTour
   el('walk').onclick=changeMode
   el('home').onclick=home
