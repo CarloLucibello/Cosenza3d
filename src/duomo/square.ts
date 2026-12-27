@@ -1,7 +1,7 @@
 import { Builder, Frame, type V3 } from './build.ts'
 import type { G } from './church.ts'
 import { front, portalY, squareLocal, squareWorld } from './plan.ts'
-import { brink, columns, exposed, parapet, stairs, stairTop, stepsObstacle, terrace, treadTop } from './piazza.ts'
+import { brink, columns, exposed, parapet, reach, stairs, stairTop, stepsObstacle, terrace, treadTop } from './piazza.ts'
 import { random, type Obstacle, type Point } from '../geo.ts'
 import { addPlants, kinds, plant } from '../vegetation.ts'
 
@@ -89,11 +89,11 @@ export function addSquare(b: Builder, g: G): Obstacle[] {
   for (const i of [0, 1, 3]) {
     const length = Math.hypot(parapet[i + 1][0] - parapet[i][0], parapet[i + 1][1] - parapet[i][1]), n = Math.ceil(length / 2)
     // The stretches overlap, and the second goes on past the corner where the wall turns away from the square.
-    const [from, to] = [i ? -.3 : -2.4, length + (i === 1 ? 5.8 : .3)]
+    const [from, to] = [i ? -.3 : -2.4, length + (i === 1 ? 5.1 : .3)]
     for (let j = 0; j < n; j++) {
       const corner = (s: number, inward: number) => { const q = brink(i, s, inward); return at(squareLocal(...q.p), q.y + .006) }
       const [s, t] = [from + (to - from) * j / n, from + (to - from) * (j + 1) / n]
-      for (const [o0, o1] of [[0, 2.8], [2.8, 5.8]]) b.quad('cobbles', up, corner(s, o0), corner(t, o0), corner(t, o1), corner(s, o1), WHITE)
+      for (const [o0, o1, p1] of [[0, 2.6, 2.6], [2.6, reach(i, s), reach(i, t)]]) b.quad('cobbles', up, corner(s, o0), corner(t, o0), corner(t, p1), corner(s, o1), WHITE)
     }
   }
 

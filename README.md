@@ -24,7 +24,7 @@ Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle de
 
 Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare a **20 km/h**, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
 
-Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **824 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
+Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **823 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
 
 ![Piazza Duomo vista a piedi dal Corso](docs/volo/piedi-duomo.jpg)
 

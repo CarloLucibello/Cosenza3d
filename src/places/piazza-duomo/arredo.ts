@@ -127,8 +127,8 @@ export function furnish(ground: Ground, mobile: boolean) {
   })
   for (const mesh of object.children) {
     mesh.userData.range = mobile ? 170 : 620
-    // Each shadow is a draw call more when the map is redrawn: phones keep those of the wall and of the terrace.
-    if (mobile) mesh.castShadow = ['muro', 'bordo'].includes(mesh.name)
+    // On phones the shadow map is already close to its limit of draw calls.
+    if (mobile) mesh.castShadow = false
   }
 
   const signs = new THREE.Group(), house = side('Casa del ristorante Calabria Bella'), p = house(1.35, .1), q = house(1.35, 1.1)

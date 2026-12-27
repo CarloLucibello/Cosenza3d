@@ -20,7 +20,7 @@ export const stairTop = (a: number, k: number) => mix(portalY, terrace(a, stairs
 /** The seven steps on the side of Corso Telesio: edges of the first riser and of the last, which fades into the street. */
 const rise = .139, risers = 7
 const first: Point[] = [[10.3, 15.2], [4.3, 23.9], [.3, 28.2], [-4.1, 29.7], [-5.6, 27.2], [-8.2, 19.4], [-8.9, 12.1]]
-const last: Point[] = [[12.3, 16.7], [6.4, 25.6], [1.4, 31], [-4.45, 33], [-7.4, 28], [-10.1, 19.8], [-10.7, 12.3]]
+const last: Point[] = [[11.2, 15.9], [6.4, 25.6], [1.4, 31], [-4.45, 33], [-7.4, 28], [-10.1, 19.8], [-10.7, 12.3]]
 /** Width of the paved strip along the first riser drawn with the steps, over a ground that dips below them. */
 const lip = 4.2
 
@@ -57,7 +57,7 @@ export const columns: Column[] = (() => {
 /** Height of the tread below riser `k`, counted from zero. */
 export const treadTop = (c: Column, k: number) => c.top - rise * (k + 1)
 /** Treads and risers that stand out of the street at a section. */
-export const exposed = (c: Column, k: number) => treadTop(c, k) > c.street - .12
+export const exposed = (c: Column, k: number) => treadTop(c, k) > c.street - .02
 
 /** Coordinates inside a quadrilateral a-b-c-d, along a-b and across it. */
 function inside([a, b, c, d]: Point[], p: Point): Point | null {
@@ -115,6 +115,13 @@ export function brink(i: number, s: number, inward: number) {
   const at = (s: number, k: number): Point => [a[0] + e[0] * s - e[1] * k, a[1] + e[1] * s + e[0] * k]
   // The last stretch starts beside the corner of the wall, the short one before it runs along its strip.
   return { p: at(s, inward), y: surveyed(...(i === 2 ? at(-1.5, clear) : at(i === 3 ? Math.max(clear, s) : s, Math.max(inward, clear)))) }
+}
+
+/** How far from the wall its strip goes: enough to hide the drop of the terrain, but not over the steps. */
+export function reach(i: number, s: number) {
+  let metres = 5.1
+  while (metres > 2.7 && stepHeight(squareLocal(...brink(i, s, metres).p)) > -Infinity) metres -= .2
+  return metres
 }
 
 export function within([x, z]: Point, ring: Point[]) {
