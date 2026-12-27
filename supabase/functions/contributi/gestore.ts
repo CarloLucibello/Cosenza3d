@@ -14,7 +14,7 @@ export type Context = {
 
 const maxBody = 40_000
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
-const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status })
+const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 const refuse = (status: number, errore: string) => reply(status, { errore })
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -84,8 +84,22 @@ async function confirm(id: string, context: Context) {
   return sent(confirmed, context)
 }
 
+async function review(id: string, version: unknown, context: Context) {
+  if (!context.user) return refuse(401, 'Accedi per consultare le foto.')
+  if (version !== 'revisione' && version !== 'originale') return refuse(400, 'Scegli una versione della foto.')
+  const file = await context.rpc('file_da_revisionare', {
+    revisore: context.user, foto_id: id, originale: version === 'originale',
+  }) as { chiave: string | null } | null
+  if (!file) return refuse(403, 'Questo account non è abilitato alla revisione.')
+  if (!file.chiave) return refuse(404, 'Foto non trovata o caricamento incompleto.')
+  const url = await context.archive().readUrl(file.chiave)
+  return reply(200, { url, nome: file.chiave.split('/').at(-1) })
+}
+
 export async function handle(request: Request, context: Context) {
   if (request.method !== 'POST') return refuse(405, 'Metodo non consentito.')
+  const path = new URL(request.url).pathname
+  const reviewing = path.endsWith('/revisione')
   let data
   try {
     const text = await request.text()
@@ -94,13 +108,17 @@ export async function handle(request: Request, context: Context) {
   } catch {
     return refuse(400, 'La scheda contiene dati non validi.')
   }
-  if (!isObject(data) || typeof data.id !== 'string' || !uuid.test(data.id)) return refuse(400, 'La scheda contiene dati non validi.')
+  if (!isObject(data) || typeof data.id !== 'string' || !uuid.test(data.id)) {
+    return refuse(400, reviewing ? 'Inserisci l’ID della foto da Supabase Studio.' : 'La scheda contiene dati non validi.')
+  }
   try {
-    return new URL(request.url).pathname.endsWith('/conferma') ? await confirm(data.id, context) : await register(clean(data), context)
+    if (reviewing) return await review(data.id, data.versione, context)
+    return path.endsWith('/conferma') ? await confirm(data.id, context) : await register(clean(data), context)
   } catch (error) {
     const code = (error as { code?: unknown }).code
-    if (typeof code === 'string' && /^(22|23)/.test(code)) return refuse(400, 'La scheda contiene dati non validi.')
+    if (!reviewing && typeof code === 'string' && /^(22|23)/.test(code)) return refuse(400, 'La scheda contiene dati non validi.')
     console.error('contributi:', code ?? '', error instanceof Error ? error.message : 'errore del database')
+    if (reviewing) return refuse(500, 'Impossibile aprire la foto. Riprova tra poco.')
     return refuse(500, 'Invio non riuscito. Riprova tra poco: i dati inseriti restano nella scheda.')
   }
 }

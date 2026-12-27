@@ -26,17 +26,20 @@ export async function readProfile(client: SupabaseClient, user: string): Promise
   return data
 }
 
-export async function postContribution<T>(body: object, session: Session | null, confirm = false): Promise<T> {
+export async function postContribution<T>(body: object, session: Session | null,
+  route: '' | '/conferma' | '/revisione' = '', signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { apikey: key!, 'content-type': 'application/json' }
   if (session) headers.authorization = 'Bearer ' + session.access_token
-  const response = await fetch(api + '/functions/v1/contributi' + (confirm ? '/conferma' : ''), {
-    method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(30_000),
+  const timeout = AbortSignal.timeout(30_000)
+  const response = await fetch(api + '/functions/v1/contributi' + route, {
+    method: 'POST', headers, body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   }).catch(() => {
     throw new Error('Impossibile contattare il servizio di raccolta. Riprova tra poco.')
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
-    throw new Error(typeof data?.errore === 'string' ? data.errore : 'Invio non riuscito. Riprova tra poco.')
+    const fallback = route === '/revisione' ? 'Impossibile aprire la foto. Riprova tra poco.' : 'Invio non riuscito. Riprova tra poco.'
+    throw new Error(typeof data?.errore === 'string' ? data.errore : fallback)
   }
   return data
 }

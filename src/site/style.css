@@ -259,6 +259,7 @@ summary { cursor: pointer; font-weight: 750 }
 .site-status[data-error="true"] { color: var(--red) }
 .site-status:empty { display: none }
 .account-login { display: grid; max-width: 470px; gap: 14px }
+.review-form { max-width: 550px }
 .resume-draft { margin-bottom: 14px }
 #report-data { scroll-margin-block: 18px }
 .account-history dl { display: flex; flex-wrap: wrap; gap: 12px 30px; margin: 0 }

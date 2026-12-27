@@ -38,7 +38,7 @@ export async function sendReport(id: string, payload: object, photo: PreparedPho
     await upload(result.caricamenti.originale, photo.original)
     await upload(result.caricamenti.revisione, photo.review)
     progress('Verifica delle foto caricate…')
-    result = await postContribution<Response>({ id }, session, true)
+    result = await postContribution<Response>({ id }, session, '/conferma')
   }
   if (!result.codice || result.stato === 'in_attesa') throw new Error('L’invio non è completo. Riprova.')
   return result.codice

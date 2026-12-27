@@ -13,6 +13,7 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 | `foto` | Dati dello scatto, crediti, consenso e percorsi dei file in R2. |
 | `testi_consenso` | Le versioni del testo accettato con l’invio. |
 | `utilizzi` | Dove ogni foto è usata nel gioco. |
+| `revisori` | Account autorizzati ad aprire i file privati. |
 | `invii_ospiti` | Impronte delle reti da cui scrivono gli ospiti, per limitare gli abusi. |
 
 - **Ospiti** non leggono e non scrivono direttamente nel database.
@@ -49,6 +50,13 @@ Le foto richiedono un account. I limiti nelle 24 ore sono 20 schede per account,
 Degli ospiti si conserva un’impronta con chiave della rete di provenienza, non l’indirizzo IP. Ogni ora il database elimina le impronte più vecchie di un giorno e le schede rimaste `in_attesa` da più di due.
 
 Durante l’accesso, il browser conserva la bozza con la foto in IndexedDB e ne conserva l’identificativo in `sessionStorage`. **Torna alla scheda** recupera i campi e la foto e rimuove la copia dal database del browser. Le bozze abbandonate scadono dopo un giorno e vengono rimosse al prossimo utilizzo dell’archivio locale.
+
+## Revisionare i contributi
+
+1. In Supabase Studio, apri **Authentication → Users** e copia l’ID dell’account Cosenza3d da abilitare. Nel **Table Editor** aggiungi una riga in `revisori` con quell’ID nel campo `utente`. Rimuovi la riga per bloccare il rilascio di nuovi link all’account.
+2. In `contributi`, filtra per `stato = ricevuto` o cerca il `codice` comunicato da chi ha fatto l’invio. Puoi passare a `in_revisione` e usare `nota_interna` per le osservazioni. Per una scheda con foto, filtra `foto.contributo` per l’ID della scheda e copia `foto.id`. La data `caricata_il` indica che i due file sono stati archiviati.
+3. Apri `account.html?revisione` sul sito configurato, accedi con l’account abilitato e incolla l’ID della foto. **Carica foto** mostra la copia JPEG e permette di salvarla. Per scaricare il file con i metadati ricevuti, scegli **Originale con eventuali metadati**. La funzione firma ciascuna lettura per cinque minuti. Chi ottiene il link può usarlo fino alla scadenza, quindi tienilo privato. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
+4. In `contributi` imposta `approvato` o `respinto`. Quando la foto viene usata nel gioco, aggiungi in `utilizzi` una riga con `foto.id` nel campo `foto` e l’ID del luogo o il percorso della texture in `elemento`. Per i crediti usa `foto.credito`, salvato al momento dell’invio. Lo stato e i conteggi delle foto approvate e usate compaiono in **I miei contributi**.
 
 ## Provare in locale
 
@@ -93,7 +101,7 @@ Durante l’accesso, il browser conserva la bozza con la foto in IndexedDB e ne 
 
 ## Servizi online
 
-Il database è nel progetto Supabase [Cosenza3d](https://supabase.com/dashboard/project/epttyqtylxahxhyhyhxu), in Irlanda (`eu-west-1`). Le foto andranno nel bucket R2 `cosenza3d-foto`, in giurisdizione UE. Per applicare una nuova migrazione esegui il passaggio 2, per pubblicare la funzione il 6.
+Il database è nel progetto Supabase [Cosenza3d](https://supabase.com/dashboard/project/epttyqtylxahxhyhyhxu), in Irlanda (`eu-west-1`). Le foto andranno nel bucket R2 `cosenza3d-foto`, in giurisdizione UE. Per abilitare la revisione applica la migrazione (passaggio 2), aggiorna le regole CORS del bucket per la lettura dal sito (comando `cors set` del passaggio 3) e pubblica la funzione (passaggio 6).
 
 Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
 
@@ -136,4 +144,4 @@ Supabase sospende i progetti gratuiti dopo una settimana senza attività e non n
 
 La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Prima di configurarle per la pubblicazione, prepara l’informativa della raccolta con i tempi di conservazione e il contatto per il diritto di cancellazione. Configura inoltre il servizio di invio delle email e copia il modello del codice nei due modelli Supabase **Confirm sign up** e **Magic link**. [Modello del codice](../supabase/templates/codice.html) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
 
-Per abilitare i pulsanti social, imposta `VITE_SUPABASE_PROVIDERS=google,facebook` dopo aver configurato entrambi i provider in Supabase Auth. Registra `account.html` del sito pubblico tra gli URL di reindirizzamento ammessi. Collauda ciascun accesso e l’invio di una foto fittizia al bucket R2 prima di aprire la raccolta. [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-login/auth-facebook)
+Per abilitare i pulsanti social, imposta `VITE_SUPABASE_PROVIDERS=google,facebook` dopo aver configurato entrambi i provider in Supabase Auth. Registra `account.html` e `account.html?revisione` del sito pubblico tra gli URL di reindirizzamento ammessi. Collauda ciascun accesso e l’invio di una foto fittizia al bucket R2 prima di aprire la raccolta. [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-login/auth-facebook)

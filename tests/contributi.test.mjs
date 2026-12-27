@@ -12,7 +12,7 @@ const keys = { accessKeyId: 'prova', secretAccessKey: 'solo-per-il-collaudo' }
 const objects = new Map()
 let data, bucket, store, afterInspection
 
-// Checks the signature of presigned uploads as R2 does, over the headers actually sent.
+// Recreate the signature over the method and headers actually sent.
 async function signed(request, url) {
   const query = url.searchParams, given = query.get('X-Amz-Signature')
   if (!given) return request.headers.authorization?.includes('Credential=prova/')
@@ -39,6 +39,7 @@ before(async () => {
     if (request.method === 'GET') {
       const body = objects.get(key)
       if (!body) return end(404)
+      if (!request.headers.range) return end(200, {}, body)
       end(206, { etag: etag(body), 'content-range': `bytes 0-15/${body.length}` }, body.subarray(0, 16))
       return afterInspection?.(key)
     }
@@ -133,6 +134,35 @@ test('una foto passa dal caricamento firmato all’archivio privato', async () =
   assert.deepEqual([photo.vista, photo.a_piedi, photo.credito, photo.latitudine], [[75.6, 242.19, -36.5, 180, 0], true, 'Anna', 39.2931])
 })
 
+test('soltanto i revisori ottengono URL temporanei per i file già archiviati', async () => {
+  const report = withPhoto()
+  const { caricamenti } = await send(report, { user: anna })
+  const [photo] = await data.server('select id from foto')
+  const read = (user, versione = 'revisione', id = photo.id) => send({ id, versione }, { user, path: '/revisione' })
+  await data.db.query('insert into revisori (utente) values ($1)', [bruno])
+  assert.equal((await read(null)).status, 401)
+  assert.equal((await read(anna)).status, 403)
+  assert.equal((await read(bruno)).status, 404)
+  assert.equal((await read(bruno, 'revisione', randomUUID())).status, 404)
+  assert.equal((await read(bruno, 'altra')).status, 400)
+
+  await upload(caricamenti.originale, original)
+  await upload(caricamenti.revisione, review)
+  assert.equal((await confirm(report.id, anna)).status, 200)
+  for (const [versione, name, bytes] of [['revisione', photo.id + '.jpg', review], ['originale', photo.id + '.heic', original]]) {
+    const file = await read(bruno, versione)
+    assert.deepEqual([file.status, file.nome], [200, name])
+    const url = new URL(file.url)
+    assert.equal(url.searchParams.get('X-Amz-Expires'), '300')
+    const response = await fetch(url)
+    assert.equal(response.status, 200)
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), bytes)
+    assert.equal((await fetch(new URL(url.pathname, url))).status, 403)
+  }
+  await data.db.query('delete from revisori where utente = $1', [bruno])
+  assert.equal((await read(bruno)).status, 403)
+})
+
 test('un file che non è una foto o cambia dopo il controllo non entra in archivio', async () => {
   const report = withPhoto()
   const { caricamenti } = await send(report, { user: anna })
@@ -170,7 +200,8 @@ test('la pulizia toglie le impronte dopo un giorno e le foto mai caricate dopo d
 
 test('le funzioni del database si chiamano solo dal server', async () => {
   for (const role of ['anon', 'authenticated'])
-    for (const call of [`registra_contributo('{}', null, 'x')`, `contributo_inviato('${anna}', null)`, `conferma_foto('${anna}', '${anna}')`, 'pulisci_contributi()'])
+    for (const call of [`registra_contributo('{}', null, 'x')`, `contributo_inviato('${anna}', null)`, `conferma_foto('${anna}', '${anna}')`,
+      `file_da_revisionare('${anna}', '${bruno}', false)`, 'pulisci_contributi()'])
       await assert.rejects(data.as(role, anna, 'select ' + call), { code: '42501' }, call)
 })
 

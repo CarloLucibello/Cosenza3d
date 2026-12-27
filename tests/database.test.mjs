@@ -89,3 +89,22 @@ test('il consenso registrato è quello mostrato nella scheda', async () => {
   const [{ testo }] = await server('select testo from testi_consenso order by versione desc limit 1')
   assert.ok(readFileSync(new URL('../segnala.html', import.meta.url), 'utf8').includes(testo))
 })
+
+test('Studio abilita i revisori e registra l’uso della foto con il credito scelto', async () => {
+  const { id } = await contribution(anna)
+  const [saved] = await photo(id, anna, { credito: 'Foto di Anna', caricata_il: new Date().toISOString() })
+  await denied(as('authenticated', bruno, 'insert into revisori (utente) values ($1)', [bruno]))
+  await db.query('insert into revisori (utente) values ($1)', [bruno])
+  await denied(as('authenticated', bruno, 'select utente from revisori'))
+  await denied(as('authenticated', bruno, 'select file_da_revisionare($1, $2, false)', [bruno, saved.id]))
+  await denied(as('authenticated', bruno, `update contributi set stato = 'approvato' where id = $1`, [id]))
+
+  await db.query(`update contributi set stato = 'approvato' where id = $1`, [id])
+  await db.query(`insert into utilizzi (foto, elemento) values ($1, 'duomo-facciata')`, [saved.id])
+  const usage = `select c.stato, f.credito, u.elemento from utilizzi u
+    join foto f on f.id = u.foto join contributi c on c.id = f.contributo where f.id = $1`
+  assert.deepEqual(await as('authenticated', anna, usage, [saved.id]), [
+    { stato: 'approvato', credito: 'Foto di Anna', elemento: 'duomo-facciata' },
+  ])
+  assert.deepEqual(await as('authenticated', bruno, usage, [saved.id]), [])
+})
