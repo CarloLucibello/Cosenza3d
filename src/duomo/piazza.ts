@@ -148,10 +148,12 @@ export function squareGround(x: number, z: number, terrain: number): number {
   const spot = locate(p)
   if (spot) {
     const [m, n] = [columns[spot.column], columns[spot.column + 1]], street = mix(m.street, n.street, spot.along)
-    if (spot.step < 0) y = mix(terrace(a, d) - .15, terrace(a, d), ease((lip * (1 - spot.across) - .9) / .5))
+    // At both ends the steps sink into the slope.
+    const section = spot.column + spot.along, whole = ease(Math.min(section, columns.length - 1 - section) / 2.4)
+    if (spot.step < 0) y = terrace(a, d) - .15 * whole * (1 - ease((lip * (1 - spot.across) - .9) / .5))
     else if (spot.step < risers - 1) {
       const top = mix(treadTop(m, spot.step), treadTop(n, spot.step), spot.along)
-      y = top > street ? Math.max(street - .15, top - .15) : Math.min(y, street + .1)
+      y = mix(y, top > street ? Math.max(street - .15, top - .15) : Math.min(y, street + .1), whole)
     }
   } else if (d > stairs.end && a > first.at(-1)![0] && a < 10 && !beyond(p)) y = mix(terrace(a, d), y, ease((a - 7) / 3))
   if (d < stairs.end && a > stairs.from - .3 && a < stairs.to + .3) y = terrace(a, stairs.end) - .02

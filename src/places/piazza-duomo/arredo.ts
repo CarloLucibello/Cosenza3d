@@ -24,14 +24,16 @@ export function furnish(ground: Ground, mobile: boolean) {
   const rand = random(2022)
   for (const [a, d] of [[-9.25, 18.4], [-7.6, 19.3], [-6.65, 22.1], [-5.75, 24.6], [-4.75, 27.1], [-3.5, 28.9]]) {
     const [x, z] = squareWorld(a, d), y = ground(x, z), sides = mobile ? 8 : 14
-    k.add('legno', new THREE.CylinderGeometry(.43, .35, .56, sides), new THREE.Matrix4().setPosition(x, y + .28, z))
-    for (const h of [.12, .4]) k.add('zinco', new THREE.CylinderGeometry(.365 + h * .15, .362 + h * .14, .05, sides, 1, true), new THREE.Matrix4().setPosition(x, y + h, z))
-    k.add('terra', new THREE.CircleGeometry(.4, sides).rotateX(-Math.PI / 2), new THREE.Matrix4().setPosition(x, y + .565, z))
-    for (let i = 0, n = mobile ? 7 : 12; i < n; i++) {
-      const w = i * 2.4 + rand() * .4, lean = .22 + .5 * (i / n), l = .42 + rand() * .16, c = Math.cos(w), s = Math.sin(w)
-      const root = (q: number): P3 => [x - s * q, y + .55, z + c * q], tip: P3 = [x + c * l * lean * 1.5, y + .55 + l * (1.05 - lean * .7), z + s * l * lean * 1.5]
-      k.face('agave', [c, .6, s], root(-.045), root(.045), tip)
-      k.face('agave', [-c, -.6, -s], root(-.045), root(.045), tip)
+    k.add('legno', new THREE.CylinderGeometry(.44, .42, .3, sides), new THREE.Matrix4().setPosition(x, y + .43, z))
+    k.add('legno', new THREE.CylinderGeometry(.42, .34, .28, sides), new THREE.Matrix4().setPosition(x, y + .14, z))
+    for (const [h, r] of [[.07, .363], [.27, .421], [.5, .441]]) k.add('zinco', new THREE.CylinderGeometry(r + .006, r, .032, sides, 1, true), new THREE.Matrix4().setPosition(x, y + h, z))
+    k.add('terra', new THREE.CircleGeometry(.41, sides).rotateX(-Math.PI / 2), new THREE.Matrix4().setPosition(x, y + .585, z))
+    // A rosette of stiff leaves: the outer ones lie low, the inner ones stand.
+    for (let i = 0, n = mobile ? 9 : 22; i < n; i++) {
+      const w = i * 2.4 + rand() * .3, lean = 1.15 - .85 * (i / n), l = .5 + rand() * .14, c = Math.cos(w), s = Math.sin(w)
+      const root = (q: number): P3 => [x - s * q, y + .57, z + c * q], tip: P3 = [x + c * l * Math.sin(lean), y + .57 + l * Math.cos(lean), z + s * l * Math.sin(lean)]
+      k.face('agave', [c * .3, 1, s * .3], root(-.055), root(.055), tip)
+      k.face('agave', [-c * .3, -1, -s * .3], root(-.055), root(.055), tip)
     }
     square([x, z], .4, y + .7)
   }
@@ -88,6 +90,19 @@ export function furnish(ground: Ground, mobile: boolean) {
   wall('muro', [0, 1], [5.6, 1], top - 1.6, top)
   obstacles.push({ ring: ([[.1, 0], [5.6, 0], [5.6, 1], [.1, 1]] as P2[]).map(([s, o]) => front(s, o)), top, tread: () => top })
   for (let i = 0; i < 4; i++) obstacles.push({ ring: ([[4, 1 + .34 * i], [5.6, 1 + .34 * i], [5.6, 1.34 + .34 * i], [4, 1.34 + .34 * i]] as P2[]).map(([s, o]) => front(s, o)), top: top - .17 * (i + 1), tread: () => top - .17 * (i + 1) })
+  // Tables and chairs: from afar only their number counts.
+  const facing = Math.atan2(front(1)[0] - front(0)[0], front(0)[1] - front(1)[1]) * 180 / Math.PI
+  if (!mobile) for (let i = 0; i < 14; i++) {
+    const s = 6.5 + 1.22 * (i % 7), o = i < 7 ? .85 : 2.2, [x, z] = front(s, o)
+    box('ferro', [x, top + .7, z], [.62, .03, .62], facing)
+    box('ferro', [x, top, z], [.05, .7, .05])
+    for (const d of [-.5, .5]) {
+      const [u, v] = front(s, o + d), [p, q] = front(s, o + d * 1.38)
+      box('sedia', [u, top + .43, v], [.4, .04, .4], facing)
+      box('sedia', [u, top, v], [.3, .43, .3], facing)
+      box('sedia', [p, top + .45, q], [.03, .42, .4], facing)
+    }
+  }
   for (const s of [7, 14.4]) {
     const [x, z] = front(s, 1.5)
     k.add('tela', new THREE.ConeGeometry(.17, 1.9, 7), new THREE.Matrix4().setPosition(x, top + 1.65, z))
@@ -95,17 +110,18 @@ export function furnish(ground: Ground, mobile: boolean) {
   }
 
   // Dormers and downpipes of Palazzo Campagna.
-  const west = side('Palazzo Campagna'), long = side('Palazzo Campagna', 2), eave = 246.3 + 3.9 + 12.6
+  const west = side('Palazzo Campagna'), long = side('Palazzo Campagna', 2)
+  const { street = 0, ground: first, heights = [] } = block.palazzi.find(p => p.name === 'Palazzo Campagna')!, eave = street + first + heights.reduce((a, b) => a + b, 0)
   const place = (s: number, o: number) => s < 14.55 ? west(s, o) : long(s - 14.55, o)
   for (const s of [7, 12.8, 18.1]) {
     const c = place(s, -1.5), q = place(s + .1, -1.5), f = frame(...c, Math.atan2(q[0] - c[0], c[1] - q[1]) * 180 / Math.PI - 90)
-    const y = eave + .4, rear = 2.6
+    const y = eave + .75, rear = 2.6
     const P = (u: number, v: number, h: number): P3 => f.p3(u, y + h, v)
-    k.face('intonaco', [f.p3(-1, 0, 0)[0] - f.p3(0, 0, 0)[0], 0, f.p3(-1, 0, 0)[2] - f.p3(0, 0, 0)[2]], P(0, -1, 0), P(0, 1, 0), P(0, 1, 1), P(0, -1, 1))
-    for (const v of [-1, 1]) k.face('intonaco', [f.p3(0, 0, v)[0] - f.p3(0, 0, 0)[0], 0, f.p3(0, 0, v)[2] - f.p3(0, 0, 0)[2]], P(0, v, 0), P(rear, v, .8), P(rear, v, 1.2), P(0, v, 1))
-    k.face('coppi', up, P(-.25, -1.2, .98), P(-.25, 1.2, .98), P(rear, 1.2, 1.3), P(rear, -1.2, 1.3))
-    k.face('coppi', [f.p3(-1, 0, 0)[0] - f.p3(0, 0, 0)[0], 0, f.p3(-1, 0, 0)[2] - f.p3(0, 0, 0)[2]], P(-.25, -1.2, .86), P(-.25, 1.2, .86), P(-.25, 1.2, .98), P(-.25, -1.2, .98))
-    k.face('vetro', [f.p3(-1, 0, 0)[0] - f.p3(0, 0, 0)[0], 0, f.p3(-1, 0, 0)[2] - f.p3(0, 0, 0)[2]], P(-.02, -.68, .3), P(-.02, .68, .3), P(-.02, .68, .78), P(-.02, -.68, .78))
+    k.face('intonaco', [f.p3(-1, 0, 0)[0] - f.p3(0, 0, 0)[0], 0, f.p3(-1, 0, 0)[2] - f.p3(0, 0, 0)[2]], P(0, -1, 0), P(0, 1, 0), P(0, 1, 1.1), P(0, -1, 1.1))
+    for (const v of [-1, 1]) k.face('intonaco', [f.p3(0, 0, v)[0] - f.p3(0, 0, 0)[0], 0, f.p3(0, 0, v)[2] - f.p3(0, 0, 0)[2]], P(0, v, 0), P(rear, v, .9), P(rear, v, 1.5), P(0, v, 1.1))
+    k.face('coppi', up, P(-.25, -1.2, 1.08), P(-.25, 1.2, 1.08), P(rear, 1.2, 1.55), P(rear, -1.2, 1.55))
+    k.face('coppi', [f.p3(-1, 0, 0)[0] - f.p3(0, 0, 0)[0], 0, f.p3(-1, 0, 0)[2] - f.p3(0, 0, 0)[2]], P(-.25, -1.2, .96), P(-.25, 1.2, .96), P(-.25, 1.2, 1.08), P(-.25, -1.2, 1.08))
+    k.face('vetro', [f.p3(-1, 0, 0)[0] - f.p3(0, 0, 0)[0], 0, f.p3(-1, 0, 0)[2] - f.p3(0, 0, 0)[2]], P(-.02, -.68, .3), P(-.02, .68, .3), P(-.02, .68, .85), P(-.02, -.68, .85))
   }
   for (const s of [4.6, 10.9, 17.3, 24.75]) { const [x, z] = place(s, .1); box('ferro', [x, 248.4, z], [.1, eave - 248.5, .1], 5) }
 
@@ -121,8 +137,8 @@ export function furnish(ground: Ground, mobile: boolean) {
   square(lamp, .16, y + 4.2)
 
   const object = k.build({
-    legno: paint(0x37271e, 'smooth'), zinco: paint(0x8d9092, 'smooth'), terra: paint(0x4a3d2f, 'smooth'), agave: paint(0x6d857a, 'smooth'),
-    muro: paint(0x8f887a), ferro: paint(0x33302d, 'smooth'), assi: paint(0x6a625a, 'smooth'), bordo: paint(0x55281f, 'smooth'), tela: paint(0xdcd3bf, 'smooth'),
+    legno: paint(0x37271e, 'smooth'), zinco: paint(0x6d6f70, 'smooth'), terra: paint(0x4a3d2f, 'smooth'), agave: paint(0x55705c, 'smooth'),
+    muro: paint(0x8f887a), ferro: paint(0x33302d, 'smooth'), assi: paint(0x6a625a, 'smooth'), bordo: paint(0x55281f, 'smooth'), tela: paint(0xdcd3bf, 'smooth'), sedia: paint(0x3b3a38, 'smooth'),
     intonaco: paint(0xc4a184), coppi: paint(0x94806a, 'tiles'), vetro: paint(0x75858c, 'smooth'),
   })
   for (const mesh of object.children) {

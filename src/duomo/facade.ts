@@ -7,7 +7,7 @@ export const FACADE = { half: 11.65, nave: 6, aisle: 11.75, eave: 17.3, apex: 19
 type P2 = [number, number]
 const warm = (k: number): [number, number, number] => [k * 1.34, k * 1.31, k * 1.26]
 const AGED: [number, number, number] = [.42, .41, .4], GABLE: [number, number, number] = [1.06, 1.05, 1.03]
-const DARK = 0x262120, WOOD = 0x35231f, GLASS = 0x8b9aa6, IRON = 0x4a443c, LEAD = 0x1f1512
+const DARK = 0x262120, WOOD = 0x241c1b, PANEL = 0x3b3231, GLASS = 0x8b9aa6, IRON = 0x4a443c, LEAD = 0x1f1512
 
 /** Two-centred pointed arch from the base up the jambs to the apex and down again. */
 function outline(hw: number, base: number, spring: number, apex: number, n = 6): P2[] {
@@ -47,20 +47,20 @@ function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spri
   const leaf = shift(outline(door.hw * .93, .05, door.spring, door.apex - .12))
   b.poly('dark', [0, 0, 1], leaf.map(([a, y]): V3 => [a, y, .1]), WOOD)
   const top = door.spring
-  b.box('dark', [x - .025, x + .025], [.05, top], [.1, .13], IRON)
-  const cols = panels, rows = Math.floor((top - .4) / .6)
-  for (let i = 1; i < cols; i++) {
-    const a = x - door.hw * .93 + door.hw * 1.86 * i / cols
-    if (Math.abs(a - x) > .06) b.box('dark', [a - .014, a + .014], [.2, top], [.1, .12], LEAD)
+  b.box('dark', [x - .02, x + .02], [.05, top], [.1, .13], LEAD)
+  // Coffered leaves: a raised square in each cell.
+  const step = door.hw * 1.86 / panels, rows = Math.floor((door.apex - .2) / step), rise = door.apex - top
+  const radius = (rise * rise + door.hw * door.hw) / (2 * door.hw), half = (h: number) => h < top ? door.hw : door.hw - radius + Math.sqrt(Math.max(0, radius * radius - (h - top) ** 2))
+  for (let i = 0; i < panels; i++) for (let j = 0; j < rows; j++) {
+    const a = x - door.hw * .93 + step * (i + .5), h = .12 + step * (j + .5), w = step * .36
+    if (Math.abs(a - x) + w > half(h + w) - .08) continue
+    b.poly('dark', [0, 0, 1], [[a - w, h - w, .115], [a + w, h - w, .115], [a + w, h + w, .115], [a - w, h + w, .115]], PANEL)
   }
-  for (let j = 0; j <= rows; j++) b.box('dark', [x - door.hw * .93, x + door.hw * .93], [.3 + j * .6 - .014, .3 + j * .6 + .014], [.1, .12], LEAD)
   for (const u of [x - .18, x + .18]) {
-    disc(b, u, 1.24, .085, .14, 'dark', 0x947047, 12)
-    b.box('dark', [u - .023, u + .023], [1.01, 1.26], [.14, .21], 0xb19360)
+    disc(b, u, 1.24, .05, .14, 'dark', 0x5c4a38, 10)
   }
   // jamb shafts with capitals
   for (const side of [-1, 1]) layers.slice(0, 3).forEach((l, k) => {
-    if (k === 1) return
     const mid = (layers[k].hw + layers[k + 1].hw) / 2, c = x + side * mid
     b.box('stone', [c - .1, c + .1], [.15, l.spring - .22], [0, l.depth + .05], warm(1.1))
     b.box('stone', [c - .17, c + .17], [l.spring - .22, l.spring + .08], [0, l.depth + .1], warm(1.04))
@@ -121,7 +121,7 @@ function hood(b: Builder, y: number, r0: number, r1: number, d: number) {
 }
 
 function smallRose(b: Builder, x: number, y: number) {
-  disc(b, x, y, .8, .06, 'dark', DARK, 32)
+  disc(b, x, y, .8, .06, 'dark', 0x4d5458, 32)
   // Quatrefoil: four lobes around the centre, with a small hole between each pair.
   const r = (w: number) => {
     const k = (w + Math.PI / 4) % (Math.PI / 2) - Math.PI / 4, c = .32, l = .27

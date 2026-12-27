@@ -171,7 +171,7 @@ class Mason {
       this.cheek(f,from,low,high,-depth,0,side,1); this.cheek(f,to,low,high,-depth,0,side,-1)
       this.shelf(f,from,to,high,-depth,0,side,down); this.shelf(f,from,to,low,-depth,0,trim)
     }
-    const chosen=rand()<.5?'#e7e3da':rand()<.6?'#6b4c36':'#4a4c4d', frame=hex(look.frames ?? chosen), pane=hex(panes[Math.floor(rand()*panes.length)])
+    const chosen=rand()<.5?'#e7e3da':rand()<.6?'#6b4c36':'#4a4c4d', frame=hex(look.frames ?? chosen), dark=panes[Math.floor(rand()*panes.length)], pane=hex(look.glass ?? dark)
     this.panel(details,f,from,to,low,high,-depth,frame)
     const leaves=kind==='S'?Math.max(2,Math.round(w/1.1)):w>.95?2:1
     for (let i=0;i<leaves;i++) this.panel(glass,f,from+w*i/leaves+.05,from+w*(i+1)/leaves-.05,low+(french?(look.frames?.72:.12):.06),high-.06,-depth+.012,pane)
@@ -263,7 +263,7 @@ class Mason {
         for (const [a,b] of [[o.from-.26,o.from],[o.to,o.to+.26]]) this.panel(details,f,a,b,o.low,o.high,.07,trim)
         continue
       }
-      const sign=hex(signs[Math.floor(rand()*signs.length)]), tone=rand()<.6?'#2d2e30':'#c9c7c0', metal=hex(look.gate?'#2b2422':tone)
+      const board=signs[Math.floor(rand()*signs.length)], sign=hex(look.gate?signs[0]:board), tone=rand()<.6?'#2d2e30':'#c9c7c0', metal=hex(look.gate?'#2b2422':tone)
       this.panel(details,f,o.from,o.to,o.low,o.high,-deep,metal)
       const leaves=Math.max(1,Math.round((o.to-o.from)/1.25)), w=(o.to-o.from)/leaves
       const inside=rand()<.35?'#8d8169':panes[Math.floor(rand()*panes.length)], lit=hex(look.gate?panes[3]:inside)
@@ -314,7 +314,7 @@ class Mason {
       const usual=kind==='S'?width-.24:kind==='L'?width-.35:Math.min('AZY'.includes(kind)?1.15:1.25,width*.46)
       const measured=f.side.openingWidths?.[i]
       const wide=measured===undefined?usual:Math.min(measured,width-.24)
-      const head=kind==='L'?high-.32:low+Math.min(high-low-.5,2.5)-('AZY'.includes(kind)?.35:0)
+      const head=kind==='L'?high-.32:low+Math.min(high-low-.5,look.head ?? 2.5)-('AZY'.includes(kind)?.35:0)
       const roller=rollers?.[i]===undefined?undefined:Number(rollers[i])/9
       openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='L'?low+.02:french?low+.04:low+(kind==='S'?.8:.95),high:head,kind,roller})
     })

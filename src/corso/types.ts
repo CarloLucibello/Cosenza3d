@@ -32,6 +32,8 @@ export type Look = {
   spandrel?: { color: string, motif?: string } // panel below a W window, optionally with a diamond motif
   loggiaColor?: string                      // inner walls of a recessed loggia
   frames?: string                           // windows and french windows, default a mix of white, brown and grey
+  glass?: string                            // panes, where curtains or the sky lighten them; default a mix of dark ones
+  head?: number                             // height of the tallest opening of a storey, default 2.5 m
   gate?: string                             // lowered shutters of the shops, default grey
 }
 
