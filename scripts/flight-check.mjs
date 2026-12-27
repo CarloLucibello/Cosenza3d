@@ -86,6 +86,43 @@ async function controls(page) {
   console.log('Desktop OK · pilotaggio, etichette, mappa, sei luoghi, volo sul Corso, pausa e pannello prestazioni')
 }
 
+// Direction of the light that drew the shadows, towards the sun.
+const sunlight=page=>page.evaluate(()=>{
+  const sun=window.sim.scene.children.find(o=>o.isDirectionalLight)
+  return sun.position.clone().sub(sun.target.position).normalize().toArray()
+})
+
+async function timeOfDay(page) {
+  const start=await pose(page)
+  assert.ok((await sunlight(page))[0]>.5,'Alla partenza il sole è a est')
+  await page.keyboard.press('o')
+  assert.equal(await page.locator('#clock').textContent(),'9:00')
+  for (let i=0;i<30;i++) await page.keyboard.press('ArrowRight')
+  assert.equal(await page.locator('#clock').textContent(),'16:30')
+  await sleep(400)
+  assert.ok((await sunlight(page))[0]<-.5,'Le ombre seguono il cursore')
+  assert.deepEqual(await pose(page),start,'Le frecce spostano il cursore, non la camera')
+  await shot(page,'ora-del-giorno')
+  await page.keyboard.press('Escape')
+  assert.ok(await page.locator('#daytime').isHidden() && await page.locator('#panel').isHidden())
+  await page.keyboard.down('ArrowRight')
+  await page.waitForFunction(h=>window.sim.flight.pose.heading>h+1,start.heading)
+  await page.keyboard.up('ArrowRight')
+  await page.keyboard.press('r')
+  await page.click('#sun')
+  const slider=await page.locator('#hour').boundingBox()
+  await page.mouse.click(slider.x+2,slider.y+slider.height/2)
+  assert.equal(await page.locator('#clock').textContent(),'8:00')
+  await page.click('#sun')
+  assert.ok(await page.locator('#daytime').isHidden())
+  const late=await open('&ora=17:30')
+  await ready(late)
+  assert.ok((await sunlight(late))[0]<-.8)
+  assert.equal(await late.locator('#clock').textContent(),'17:30')
+  await late.close()
+  console.log('Ora del giorno OK · tastiera, mouse, ombre e indirizzo')
+}
+
 async function connectedCity(page) {
   const origin=await pose(page)
   const scene=await page.evaluate(()=>window.sim.scene.uuid)
@@ -336,12 +373,20 @@ async function mobile(phone) {
   assert.ok((await pose(page)).x<-2600)
   await page.tap('#home')
   await shot(page,'compatto')
-  const buttons=await page.locator('.stick,#walk,#home,#guide,#pause,#mini,#pins,#full').evaluateAll(nodes=>nodes.map(el=>{
+  const buttons=await page.locator('.stick,#walk,#home,#guide,#pause,#mini,#pins,#sun,#full').evaluateAll(nodes=>nodes.map(el=>{
     const r=el.getBoundingClientRect()
     return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
       el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
   }))
   assert.ok(buttons.every(Boolean),'Tutti i comandi sono accessibili a 568 × 320')
+  await page.tap('#sun')
+  const hour=await page.locator('#hour').boundingBox()
+  await page.touchscreen.tap(hour.x+hour.width-2,hour.y+hour.height/2)
+  assert.equal(await page.locator('#clock').textContent(),'18:00')
+  await sleep(700)
+  assert.ok((await sunlight(page))[0]<-.8,'Il tocco sul cursore sposta il sole')
+  await shot(page,'ora-mobile')
+  await page.tap('#sun')
   const pitch=(await pose(page)).pitch
   await touch('touchStart',[{x:285,y:119,id:3}])
   await touch('touchMove',[{x:285,y:156,id:3}])
@@ -446,6 +491,7 @@ async function desktop() {
   } else {
     assert.equal(await westRequests(page),0,'Il centro storico parte senza richiedere l’ortofoto ovest')
     await controls(page)
+    await timeOfDay(page)
     await connectedCity(page)
     assert.ok(await page.evaluate(()=>window.sim.waitForWest()),'L’ortofoto diventa disponibile visitando la zona ovest')
     await page.waitForFunction(()=>window.sim.westOpacity()===1)

@@ -1,49 +1,59 @@
 import * as THREE from 'three'
 import type { Levels } from './detail.ts'
-import { rad } from './geo.ts'
 import { contains, corso, oldTown, west } from './areas.ts'
+import { sunAt } from './sun.ts'
 
-// Solar position at the GPS time of Smith's confluence photograph.
-const altitude=45.56*rad, bearing=188.83*rad
-const direction=new THREE.Vector3(Math.sin(bearing)*Math.cos(altitude),Math.sin(altitude),-Math.cos(bearing)*Math.cos(altitude))
+const direction=new THREE.Vector3()
+// Extinction of red, green and blue for one more atmosphere along the ray, and the path at 45°.
+const extinction=[.1,.16,.28], reference=1.41
 
-export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture) {
-  const sun=new THREE.DirectionalLight(0xffebce,3.98)
+export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture,hour:number,day:string) {
+  const sun=new THREE.DirectionalLight(0xffebce), warm=sun.color.toArray()
+  const air=new THREE.HemisphereLight(0xc3defd,0xf2ccad)
   sun.castShadow=true
   const size=mobile?1536:4096
   sun.shadow.mapSize.set(size,size)
   sun.shadow.normalBias=mobile?.38:.19
   sun.shadow.bias=-.000047
-  scene.add(sun,sun.target,new THREE.HemisphereLight(0xc3defd,0xf2ccad,1.19))
+  scene.add(sun,sun.target,air)
 
-  // The static shadow map covers one district at a time and is redrawn when the drone crosses over.
+  // The static shadow map covers one district at a time. It is redrawn when the drone crosses over and, no more
+  // than a few times a second, while the time of day changes.
   const districts=[oldTown,corso,west]
-  let litX=Infinity, litZ=Infinity
-  function light(x:number,z:number,shadows:THREE.WebGLShadowMap) {
+  const pause=mobile?350:120
+  let litX=Infinity, litZ=Infinity, moved=false, drawn=-Infinity
+  function light(x:number,z:number,shadows:THREE.WebGLShadowMap,now:number) {
     const district=districts.filter(d=>contains(d,x,z)).at(-1)
     const cx=district?.x??Math.round(x/500)*500, cz=district?.z??Math.round(z/500)*500
-    if (cx===litX && cz===litZ) return
-    litX=cx; litZ=cz
-    const radius=Math.max(mobile?635:685,(district?.width??0)/2+150)
-    const height=radius-35, distance=Math.max(1100,radius*1.35)
+    if (cx===litX && cz===litZ && !(moved && now-drawn>pause)) return
+    litX=cx; litZ=cz; moved=false; drawn=now
+    // Half sides of the lit rectangle, across the rays and along them. Seen from a low sun the ground is foreshortened
+    // and what remains is its relief: the Corso is almost flat.
+    const {x:dx,y:rise,z:dz}=direction, flat=Math.hypot(dx,dz), least=mobile?635:685
+    const w=(district?.width??1000)/2, d=(district?.depth??1000)/2
+    const across=Math.max(least,(w*Math.abs(dz)+d*Math.abs(dx))/flat+40)
+    const along=Math.max(least,(w*Math.abs(dx)+d*Math.abs(dz))/flat+40)
+    const height=along*rise+(district===corso?50:115)*flat, distance=Math.max(1100,along*1.35)
     sun.target.position.set(cx,district===corso?233:276,cz)
     sun.position.copy(sun.target.position).addScaledVector(direction,distance)
     sun.target.updateMatrixWorld()
-    Object.assign(sun.shadow.camera,{near:40,far:distance*2,left:-radius,right:radius,top:height,bottom:-height})
+    Object.assign(sun.shadow.camera,{near:40,far:distance*2,left:-across,right:across,top:height,bottom:-height})
     sun.shadow.camera.updateProjectionMatrix()
+    sun.updateMatrixWorld()
+    sun.shadow.updateMatrices(sun)
     shadows.needsUpdate=true
   }
 
   // The HDR panorama's sun is at u = .59509. SphereGeometry runs from west to east.
   panorama.wrapS=THREE.RepeatWrapping
   panorama.colorSpace=THREE.SRGBColorSpace
-  const offset=.59509+.5-Math.atan2(direction.z,direction.x)/(2*Math.PI)
+  const offset={value:0}
   // Only down to 20 degrees under the horizon: the ground hides what is below. Its rows are 3.5 degrees apart, and its
   // columns 7.5: the lookup in the panorama is exact at the corners and moves by less than 0.1 degree between them.
   const reach=Math.PI*110/180
   const sky=new THREE.Mesh(new THREE.SphereGeometry(9400,48,31,0,2*Math.PI,0,reach),new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,
-    uniforms:{clouds:{value:panorama},offset:{value:offset},sun:{value:direction}},
+    uniforms:{clouds:{value:panorama},offset,sun:{value:direction}},
     vertexShader:`
       varying vec3 ray;
       varying vec2 coord;
@@ -72,7 +82,22 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   sky.renderOrder=-5
   sky.frustumCulled=false
   scene.add(sky)
-  return {sky,light}
+
+  function setTime(hour:number) {
+    const {altitude,bearing}=sunAt(hour,day)
+    direction.set(Math.sin(bearing)*Math.cos(altitude),Math.sin(altitude),-Math.cos(bearing)*Math.cos(altitude))
+    offset.value=.59509+.5-Math.atan2(direction.z,direction.x)/(2*Math.PI)
+    // Low sun crosses more air: it is dimmer and warmer.
+    const path=1/Math.sin(altitude)-reference
+    sun.color.setRGB(...extinction.map((k,i)=>warm[i]*Math.exp(-k*path)) as [number,number,number])
+    // A camera would open up as the light falls.
+    const exposure=(.714/Math.sin(altitude))**.3
+    sun.intensity=4.3*exposure
+    air.intensity=2.2*exposure
+    moved=true
+  }
+  setTime(hour)
+  return {sky,light,setTime,lit:sun.shadow.getFrustum()}
 }
 
 const finish=/* glsl */`
@@ -212,7 +237,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   // Sees nothing: it only redraws the shadow map, around the same point of view.
   const blind=new THREE.PerspectiveCamera(1,1,.01,.02)
   renderer.info.autoReset=false
-  const draw=(scene:THREE.Scene,levels:Levels)=>{
+  const draw=(scene:THREE.Scene,levels:Levels,light:THREE.Frustum)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
     pixel.set(1/pixel.x,1/pixel.y)
@@ -222,7 +247,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     renderer.info.reset()
     renderer.setRenderTarget(target)
     if (renderer.shadowMap.needsUpdate) {
-      levels.all()
+      levels.cast(light)
       blind.position.copy(camera.position)
       renderer.render(scene,blind)
     }

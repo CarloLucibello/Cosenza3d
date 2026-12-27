@@ -81,7 +81,8 @@ const ageing={
     float along=n.x>n.z?vSpot.z:vSpot.x;
     vec2 wall=n.y>max(n.x,n.z)?vSpot.xz:vec2(along,vSpot.y);
     float worn=patches(wall*vec2(.48,.16))*.5+patches(wall*vec2(.095,.12)+17.)*.5;
-    vec3 dirt=texture2D(patina,wall/7.6).rgb*vec3(2.5,2.7,3.0);
+    // Divided by the mean of the texture, so that dirt varies the plaster without darkening the whole city.
+    vec3 dirt=texture2D(patina,wall/7.6).rgb*vec3(4.1,4.5,5.5);
     float stain=smoothstep(.27,.75,worn);
     diffuseColor.rgb*=mix(vec3(.79,.76,.72),vec3(1.15,1.14,1.11),worn);
     diffuseColor.rgb*=mix(vec3(1.),dirt,.59-.46*stain);

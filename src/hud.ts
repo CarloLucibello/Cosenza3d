@@ -6,10 +6,11 @@ import { controls } from './input.ts'
 import { type chart, corsoVisits, eastVisits, locationName, modern, northVisits, stops, visits, westVisits } from './map.ts'
 import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
 import { poseView, reportHref } from './site/links.ts'
+import { clockTime, daytime } from './sun.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
-const clock=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+const elapsedTime=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
 function text(id:string,value:string) {
   const at=el(id)
   if (at.textContent!==value) at.textContent=value
@@ -34,11 +35,11 @@ function compass(heading:number) {
 const table = [
   ['Avanti e indietro','W S'],['Spostamento laterale','A D'],['Sali e scendi in volo','E Q'],
   ['Gira e inclina la vista','← → ↑ ↓'],['Accelera o corri','Maiusc'],['Ritorna al punto di partenza','R'],
-  ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Segui o interrompi il percorso','G'],['Pausa','P']
+  ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Segui o interrompi il percorso','G'],['Pausa','P']
 ]
 const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa o avvia <b>Passeggiata</b> per percorrere Corso Telesio fino al Rendano. Muoviti per riprendere i comandi. Con <b>Vola</b> riparti dal punto in cui sei.</p>'
 const touchHelp = '<p>Muoviti con la leva sinistra. Con la destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi. Puoi anche trascinare un dito sul paesaggio.</p>'+
-  walkHelp+'<p>Tocca la mappa per cambiare partenza o la casa per tornare alla confluenza.</p>'
+  walkHelp+'<p>Tocca la mappa per cambiare partenza o la casa per tornare alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p>'+walkHelp+
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
@@ -48,7 +49,8 @@ const credits=`
   <p><a href="./data/README.txt">Fonti e dati scaricabili</a> · Three.js · Manrope · IBM Plex Mono</p>`
 type Page='pause'|'help'|'map'|'info'|'results'
 
-export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof chart>,go:(start:number|Pose,route?:Route)=>void) {
+export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof chart>,go:(start:number|Pose,route?:Route)=>void,
+  startHour:number,setTime:(hour:number)=>void) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
@@ -126,6 +128,23 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     labels=!labels
     el('pins').setAttribute('aria-pressed',String(labels))
     el('marks').hidden=!labels
+  }
+  const slider=el<HTMLInputElement>('hour'), hours=el('daytime')
+  Object.assign(slider,{min:daytime.from,max:daytime.to,step:daytime.step,value:startHour})
+  function showHour() {
+    const value=clockTime(Number(slider.value))
+    text('clock',value)
+    slider.setAttribute('aria-valuetext',value)
+  }
+  showHour()
+  slider.oninput=()=>{ showHour(); setTime(Number(slider.value)) }
+  // The arrow keys go back to the camera once the pointer lets go.
+  slider.onpointerup=()=>slider.blur()
+  function toggleHours(show=hours.hidden) {
+    hours.hidden=!show
+    el('sun').setAttribute('aria-expanded',String(show))
+    if (show) slider.focus({preventScroll:true})
+    else slider.blur()
   }
   const full=el<HTMLButtonElement>('full')
   const touch=matchMedia('(pointer:coarse)')
@@ -249,6 +268,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   el('info').onclick=()=>open('info')
   el('mini').onclick=()=>open('map')
   el('pins').onclick=togglePins
+  el('sun').onclick=()=>toggleHours()
   full.onclick=()=>fullscreen()
   el('guide').onclick=toggleTour
   el('walk').onclick=changeMode
@@ -265,6 +285,8 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       if (e.code==='KeyP' || e.code==='KeyM' || e.key==='?') dialog.close()
       return
     }
+    if (e.code==='Escape' && !hours.hidden) { e.preventDefault(); toggleHours(false); return }
+    if (e.code==='KeyO') toggleHours()
     if (e.code==='KeyP' || e.code==='Escape') { e.preventDefault(); open('pause') }
     if (e.key==='?') open('help')
     if (e.code==='KeyM') open('map')
@@ -351,7 +373,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     } else if (flight.elapsed!==null) {
       const t=flight.elapsed
       text('leg',samples?'Prova prestazioni':flight.route==='corso'?locationName(p):t<16?'Crati e Busento':t<46?'Verso il Duomo':t<75?'Salita al Castello':'Panorama sulla valle')
-      text('timer',clock(t)+' / 1:30')
+      text('timer',elapsedTime(t)+' / 1:30')
       el<HTMLProgressElement>('progress').value=t
     }
     if (now-lastMap<95) return

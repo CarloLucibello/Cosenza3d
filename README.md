@@ -14,6 +14,12 @@ Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato
 
 In volo il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
 
+### Ora del giorno
+
+Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle del Castello. Tocca il **sole** in alto a destra o premi **O**, poi sposta il cursore fra le 8 e le 18. Il sole segue il percorso reale su Cosenza il 22 aprile.
+
+![La partenza alle 9, alle 13, alle 16 e alle 18](docs/volo/ora-del-giorno/ore.jpg)
+
 ### Passeggiata nel centro storico
 
 Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare a **20 km/h**, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
@@ -70,6 +76,7 @@ Dal centro storico puoi risalire il Crati verso est. Nella mappa scegli **Casali
 | G | Avvia o interrompi il volo guidato o la passeggiata |
 | R | Torna alla confluenza |
 | M / L | Apri la mappa / mostra o nascondi le etichette in volo |
+| O, poi ← → | Cambia l’ora del giorno |
 | P / Esc | Metti in pausa o riprendi |
 | F / ? | Schermo intero, dove disponibile / guida ai comandi |
 
@@ -83,6 +90,7 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma
 - Tocca l’icona del pedone per scendere a terra o quella del drone per tornare in volo.
 - Muovi la leva sinistra per spostarti. Con la leva destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi.
 - Trascina un dito sul paesaggio per orientare la visuale. Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
+- Tocca il sole in alto a destra per cambiare l’ora del giorno.
 - Apri **Pausa → Prova prestazioni** per misurare la fluidità sul tuo dispositivo durante il volo guidato.
 
 ## Avvio in locale
@@ -99,6 +107,8 @@ npm run dev
 Apri nel browser l'indirizzo stampato nel terminale. Il sito funziona anche senza WebGL. Seleziona **Gioca** o apri direttamente `gioca.html`. Per partire da un altro punto aggiungi `?luogo=piazza-bilotti`, `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla`, `?luogo=campo-scuola`, `?luogo=torre-alta`, `?luogo=parco-green`, `?luogo=piscina`, `?luogo=vaglio-lise`, `?luogo=cimitero`, `?luogo=palasport` o `?luogo=stazione-casali`. I collegamenti alla radice del sito con i parametri del gioco continuano ad aprire la scena.
 
 Per partire a piedi aggiungi `?piedi`, `?piedi=telesio`, `?piedi=duomo` o `?piedi=rendano`. Con `?piedi&tour` la passeggiata parte da sola. Per partire da Piazza dei Bruzi usa `?corso&piedi`, per il campo del Marulla `?luogo=marulla&piedi`.
+
+Per scegliere l’ora di partenza aggiungi `?ora=17:30`. Con `&giorno=2026-03-08` il sole è quello di un’altra data, per esempio quella di una foto.
 
 Per provare la build locale sul telefono, collegalo alla stessa rete Wi-Fi privata del computer. Dalla cartella del progetto, dopo `npm ci`, esegui i comandi qui sotto sul computer e apri sul telefono l'indirizzo indicato accanto a **Network**.
 
