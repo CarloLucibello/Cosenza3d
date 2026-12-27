@@ -59,7 +59,8 @@ Da Piazza Bilotti puoi raggiungere Città 2000 volando verso nord-ovest. Nella m
 
 Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma e riprende dallo stesso punto quando torni in orizzontale.
 
-- Tocca **Schermo intero** (l’icona con quattro angoli in alto a destra) per entrare e toccala di nuovo per uscire, nei browser che offrono il comando.
+- Nei browser compatibili, il gioco passa **a schermo intero** al primo tocco sul paesaggio o sui comandi. Per uscire o rientrare, tocca l’icona con i quattro angoli in alto a destra.
+- Sui dispositivi compatibili, l’app installata si apre a schermo intero fin dall’avvio.
 - Su iPhone, apri il gioco in Safari e seleziona **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvia Cosenza3d dalla sua icona per giocare senza la barra del browser. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
 - Tocca l’icona del pedone per scendere a terra o quella del drone per tornare in volo.
 - Muovi la leva sinistra per spostarti. Con la leva destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi.
