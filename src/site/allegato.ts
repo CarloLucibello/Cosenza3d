@@ -7,8 +7,6 @@ export type PhotoContribution = {
   direction: number | null
   north: North
   location: PhotoLocation | null
-  textures: boolean
-  keepOriginal: boolean
   credit: string
 }
 
@@ -16,7 +14,7 @@ const gpsText = (position: Coordinates) => `${position.latitude.toFixed(6)}, ${p
 export const originalName = (photo: PreparedPhoto) => 'foto-originale.' + photo.extension
 
 export function photoLines(contribution: PhotoContribution) {
-  const { date, direction, north, location, textures, keepOriginal, credit, photo } = contribution
+  const { date, direction, north, location, credit, photo } = contribution
   const northLabel = north === 'T' ? ' (nord geografico)' : north === 'M' ? ' (nord magnetico)' : ''
   return [
     'Foto per la revisione: foto-revisione.jpg',
@@ -24,9 +22,8 @@ export function photoLines(contribution: PhotoContribution) {
     direction === null ? '' : 'Direzione dello scatto: ' + direction + '°' + northLabel,
     location ? 'GPS: ' + gpsText(location) + (location.source === 'foto' ? ' (dalla foto)' : ' (posizione attuale)') : '',
     location?.accuracy !== undefined ? 'Precisione GPS: circa ' + Math.round(location.accuracy) + ' m' : '',
-    'Uso autorizzato con la condivisione della scheda: revisione della ricostruzione',
-    'Autorizzazione all’uso per texture: ' + (textures ? 'sì' : 'no'),
-    'Originale autorizzato: ' + (keepOriginal ? 'sì, ' + originalName(photo) : 'no'),
+    'Con l’invio del contributo autorizzo la revisione e l’uso della foto per creare texture del gioco.',
+    'Conservazione privata dell’originale autorizzata con l’invio: ' + originalName(photo) + ' (può contenere coordinate GPS e altri metadati).',
     credit ? 'Credito: ' + credit : 'Credito: non indicato',
   ].filter(Boolean)
 }
@@ -41,8 +38,6 @@ export function photoAttachment(onChange: () => void) {
   const direction = document.querySelector<HTMLInputElement>('#photo-direction')!
   const north = document.querySelector<HTMLSelectElement>('#photo-north')!
   const northLabel = document.getElementById('photo-north-label')!
-  const textures = document.querySelector<HTMLInputElement>('#photo-textures-consent')!
-  const original = document.querySelector<HTMLInputElement>('#photo-original-consent')!
   const credit = document.querySelector<HTMLInputElement>('#photo-credit')!
   const gpsStatus = document.getElementById('photo-gps-status')!
   const usePhotoGps = document.querySelector<HTMLButtonElement>('#use-photo-gps')!
@@ -62,14 +57,14 @@ export function photoAttachment(onChange: () => void) {
 
   function updateGps(message = '') {
     const suggested = photo?.gps
-    const text = location ? 'Coordinate incluse: ' + gpsText(location) + (location.source === 'foto' ? ' (foto).' : ' (posizione attuale).')
-      : suggested ? 'GPS trovato nei metadati: ' + gpsText(suggested) + '. Puoi scegliere se includerlo.'
+    const text = location ? 'Coordinate aggiunte alla scheda: ' + gpsText(location) + (location.source === 'foto' ? ' (foto).' : ' (posizione attuale).')
+      : suggested ? 'GPS trovato nei metadati dell’originale: ' + gpsText(suggested) + '. Puoi scegliere se aggiungerlo alla scheda.'
         : 'Puoi aggiungere la posizione dello scatto se la conosci.'
     gpsStatus.textContent = message ? message + ' ' + text : text
     usePhotoGps.hidden = !suggested
     useDeviceGps.disabled = locating
     clearGps.hidden = !location && !locating
-    clearGps.textContent = locating ? 'Annulla ricerca GPS' : 'Rimuovi GPS'
+    clearGps.textContent = locating ? 'Annulla ricerca GPS' : 'Rimuovi GPS dalla scheda'
     onChange()
   }
 
@@ -104,7 +99,7 @@ export function photoAttachment(onChange: () => void) {
     }, () => {
       if (request !== gpsRequest) return
       locating = false
-      updateGps('Posizione attuale non disponibile. Puoi proseguire senza GPS.')
+      updateGps('Posizione attuale non disponibile. Puoi proseguire senza aggiungere una posizione alla scheda.')
     }, { enableHighAccuracy: true, timeout: 10000 })
   }
 
@@ -124,7 +119,6 @@ export function photoAttachment(onChange: () => void) {
     updateNorth()
     document.getElementById('photo-metadata-note')!.textContent = photo.date || photo.direction !== null
       ? 'Verifica i dati dello scatto suggeriti dai metadati.' : 'Se conosci data e direzione dello scatto, inseriscile qui.'
-    textures.checked = original.checked = false
     credit.value = ''
     setLocation(null)
   }
@@ -184,8 +178,7 @@ export function photoAttachment(onChange: () => void) {
     contribution(): PhotoContribution | null {
       return photo ? {
         photo, date: date.value, direction: direction.value ? direction.valueAsNumber % 360 : null,
-        north: north.value as North, location, textures: textures.checked,
-        keepOriginal: original.checked, credit: credit.value.trim(),
+        north: north.value as North, location, credit: credit.value.trim(),
       } : null
     },
   }

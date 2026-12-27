@@ -243,15 +243,12 @@ summary { cursor: pointer; font-weight: 750 }
 .photo-figure figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 5px 12px; font-size: .8rem; color: var(--muted) }
 .photo-figure figcaption button { min-height: 36px }
 .photo-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
-.photo-fields label:not(.photo-check) { display: grid; gap: 5px; min-width: 0 }
+.photo-fields label { display: grid; gap: 5px; min-width: 0 }
 .report-form .photo-label { font-size: 1rem; font-weight: 750 }
 .photo-gps, .photo-permissions { padding-top: 12px; margin-top: 3px; border-top: 1px solid var(--line) }
 .photo-gps { display: grid; gap: 7px }
 .photo-fields h3 { font-size: 1rem; letter-spacing: -.015em }
 .photo-fields h3 span { font-size: .8rem; font-weight: 600 }
-.report-form .photo-check { display: flex; align-items: flex-start; gap: 9px; font-size: .9rem; font-weight: 550; line-height: 1.5; margin-top: 0 }
-.photo-check input { flex: 0 0 18px; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent) }
-.report-form .photo-check span { font: inherit }
 .report-form button:disabled { opacity: .6 }
 .report-aside { display: grid; gap: 15px }
 .report-aside section { background: #e9efe6; padding: 21px; border-radius: 11px; border: 1px solid #d7e1d3; display: grid; gap: 9px }

@@ -54,20 +54,18 @@
               </div>
               <label for="photo-north" id="photo-north-label" hidden>Nord di riferimento<select id="photo-north" disabled><option value="">Non specificato</option><option value="T">Geografico (0° nord, 90° est)</option><option value="M">Magnetico</option></select></label>
               <div class="photo-gps">
-                <h3>Posizione GPS <span class="muted">(facoltativa)</span></h3>
+                <h3>GPS nella scheda <span class="muted">(facoltativo)</span></h3>
                 <p id="photo-gps-status" class="photo-note" role="status"></p>
                 <div class="actions">
                   <button type="button" id="use-photo-gps" class="button secondary" hidden>Usa GPS della foto</button>
                   <button type="button" id="use-device-gps" class="button secondary">Usa posizione attuale</button>
-                  <button type="button" id="clear-photo-gps" class="text-link" hidden>Rimuovi GPS</button>
+                  <button type="button" id="clear-photo-gps" class="text-link" hidden>Rimuovi GPS dalla scheda</button>
                 </div>
                 <p class="muted photo-note">Usa la posizione attuale solo se sei nel punto in cui hai scattato.</p>
               </div>
               <div class="photo-permissions" id="photo-permissions">
                 <h3>Utilizzo della foto e crediti</h3>
-                <p class="photo-note">Condividendo la scheda, autorizzi chi cura Cosenza3d a esaminare la foto per migliorare la ricostruzione. Le scelte qui sotto sono facoltative.</p>
-                <label class="photo-check"><input id="photo-textures-consent" type="checkbox"><span>Consento anche l’uso per creare texture del gioco.</span></label>
-                <label class="photo-check"><input id="photo-original-consent" type="checkbox"><span>Includi l’originale (può contenere GPS e altri metadati).</span></label>
+                <p class="photo-note">La scheda include anche l’originale, che può contenere coordinate GPS e altri metadati. Inviando il contributo autorizzi Cosenza3d a conservarlo privatamente e a utilizzare la foto per la revisione e la creazione di texture del gioco.</p>
                 <label for="photo-credit"><span class="photo-label">Nome o pseudonimo per i crediti <span class="muted">(facoltativo)</span></span></label>
                 <input id="photo-credit" type="text" maxlength="120" placeholder="Come vuoi essere accreditato">
               </div>

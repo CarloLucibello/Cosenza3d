@@ -91,12 +91,12 @@ form.noValidate = true
 
 async function photoArchive(text: string, contribution: PhotoContribution) {
   const { strToU8, zipSync } = await import('fflate')
-  const { photo, keepOriginal } = contribution
+  const { photo } = contribution
   const files: Record<string, Uint8Array> = {
     'segnalazione.txt': strToU8(text),
     'foto-revisione.jpg': new Uint8Array(await photo.review.arrayBuffer()),
+    [originalName(photo)]: new Uint8Array(await photo.original.arrayBuffer()),
   }
-  if (keepOriginal) files[originalName(photo)] = new Uint8Array(await photo.original.arrayBuffer())
   return new Blob([zipSync(files, { level: 0 })], { type: 'application/zip' })
 }
 

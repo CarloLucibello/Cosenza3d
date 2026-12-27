@@ -103,9 +103,8 @@ async function photoReport(page, mobile) {
   assert.equal(await page.locator('#photo-direction').inputValue(), mobile ? '' : '123.4')
   assert.equal(await page.locator('#photo-north').inputValue(), mobile ? '' : 'M')
   assert.equal(await page.locator('#use-photo-gps').isVisible(), !mobile)
-  assert.equal(await page.locator('#photo-fields input[type="checkbox"][required]').count(), 0)
-  assert.equal(await page.locator('#photo-textures-consent').isChecked(), false)
-  assert.equal(await page.locator('#photo-original-consent').isChecked(), false)
+  assert.equal(await page.locator('#photo-fields input[type="checkbox"]').count(), 0)
+  assert.match(await page.locator('#photo-permissions').innerText(), /conservarlo privatamente e a utilizzare la foto per la revisione e la creazione di texture del gioco/)
   await page.locator('#report-kind').selectOption('tecnico')
   assert.equal(await page.locator('#report-place').evaluate(input => input.required), false)
   assert.equal(await page.locator('#report-description').evaluate(input => input.required), true)
@@ -124,7 +123,7 @@ async function photoReport(page, mobile) {
       }
     })
     await page.locator('#use-device-gps').click()
-    assert.match(await page.locator('#photo-gps-status').innerText(), /proseguire senza GPS/)
+    assert.match(await page.locator('#photo-gps-status').innerText(), /senza aggiungere una posizione alla scheda/)
     await page.setViewportSize({ width: 844, height: 390 })
     await noOverflow(page)
     await page.setViewportSize({ width: 390, height: 844 })
@@ -132,7 +131,7 @@ async function photoReport(page, mobile) {
     await page.context().setGeolocation({ latitude: 39.30, longitude: 16.25, accuracy: 10 })
     await page.context().grantPermissions(['geolocation'], { origin: new URL(url).origin })
     await page.locator('#use-device-gps').click()
-    await page.waitForFunction(() => document.getElementById('photo-gps-status').textContent.includes('Coordinate incluse'))
+    await page.waitForFunction(() => document.getElementById('photo-gps-status').textContent.includes('Coordinate aggiunte alla scheda'))
     await page.locator('#clear-photo-gps').click()
   } else {
     assert.match(await page.locator('#photo-gps-status').innerText(), /39\.308333, 16\.250000/)
@@ -143,12 +142,13 @@ async function photoReport(page, mobile) {
   }
 
   const archive = await photoArchive(page)
-  assert.deepEqual(Object.keys(archive).sort(), ['foto-revisione.jpg', 'segnalazione.txt'])
+  const originalFile = mobile ? 'foto-originale.png' : 'foto-originale.jpg'
+  assert.deepEqual(Object.keys(archive).sort(), [originalFile, 'foto-revisione.jpg', 'segnalazione.txt'])
+  assert.deepEqual(Buffer.from(archive[originalFile]), original)
   const text = strFromU8(archive['segnalazione.txt'])
   assert.match(text, /G22/)
-  assert.match(text, /Uso autorizzato con la condivisione della scheda: revisione della ricostruzione/)
-  assert.match(text, /Autorizzazione all’uso per texture: no/)
-  assert.match(text, /Originale autorizzato: no/)
+  assert.match(text, /Con l’invio del contributo autorizzo la revisione e l’uso della foto per creare texture del gioco/)
+  assert.ok(text.includes('Conservazione privata dell’originale autorizzata con l’invio: ' + originalFile))
   assert.match(text, /Data dello scatto: 2025-06-07/)
   assert.doesNotMatch(text, /\nGPS:|Artista di prova/)
   const metadata = ExifReader.load(archive['foto-revisione.jpg'], { expanded: true })
@@ -158,9 +158,6 @@ async function photoReport(page, mobile) {
 
   if (!mobile) {
     await page.locator('#use-photo-gps').click()
-    await page.locator('#photo-textures-consent').check()
-    assert.equal(await page.locator('#photo-original-consent').isChecked(), false)
-    await page.locator('#photo-original-consent').check()
     await page.locator('#photo-credit').fill('Collaboratore di prova')
     const shared = await photoArchive(page)
     assert.deepEqual(Buffer.from(shared['foto-originale.jpg']), original)
@@ -168,7 +165,6 @@ async function photoReport(page, mobile) {
     assert.match(report, /Data dello scatto: 2025-06-07/)
     assert.match(report, /Direzione dello scatto: 123\.4° \(nord magnetico\)/)
     assert.match(report, /GPS: 39\.308333, 16\.250000 \(dalla foto\)/)
-    assert.match(report, /Autorizzazione all’uso per texture: sì/)
     assert.match(report, /Credito: Collaboratore di prova/)
     const wide = await page.evaluate(() => {
       const canvas = document.createElement('canvas')
@@ -180,8 +176,8 @@ async function photoReport(page, mobile) {
     await page.waitForFunction(() => !document.getElementById('photo-date').value && !document.getElementById('download-report').disabled)
     await page.locator('#photo-preview').evaluate(img => img.decode())
     assert.equal(await page.locator('#photo-preview').evaluate(img => img.naturalWidth), 4096)
-    assert.equal(await page.locator('#photo-original-consent').isChecked(), false)
-    assert.equal(await page.locator('#photo-textures-consent').isChecked(), false)
+    assert.equal(await page.locator('#photo-credit').inputValue(), '')
+    assert.ok(await page.locator('#use-photo-gps').isHidden())
   }
   await page.locator('#remove-photo').click()
   assert.ok(await page.locator('#photo-preview').isHidden())
