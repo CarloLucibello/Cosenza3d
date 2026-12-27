@@ -38,8 +38,9 @@ function top(object) {
   object.updateMatrixWorld(true)
   object.traverse(mesh=>{
     if (!mesh.isMesh) return
-    const position=mesh.geometry.getAttribute('position'), index=mesh.geometry.index, count=index?.count??position.count
-    for (let i=0;i<count;i+=3) {
+    const position=mesh.geometry.getAttribute('position'), index=mesh.geometry.index, drawn=mesh.geometry.drawRange
+    const end=Math.min(index?.count??position.count,drawn.start+drawn.count)
+    for (let i=drawn.start;i<end;i+=3) {
       p.forEach((v,k)=>v.fromBufferAttribute(position,index?index.getX(i+k):i+k).applyMatrix4(mesh.matrixWorld))
       const [a,b,c]=p, area=(b.x-a.x)*(c.z-a.z)-(b.z-a.z)*(c.x-a.x)
       if (Math.abs(area)<1e-9) continue

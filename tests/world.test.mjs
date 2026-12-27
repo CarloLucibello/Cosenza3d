@@ -262,8 +262,9 @@ function projectedArea(meshes) {
   for (const {geometry} of meshes) {
     const p=geometry.getAttribute('position'), index=geometry.index?.array
     // Roof meshes append the overhanging eaves after the covered area.
-    const end=geometry.userData.covered ?? index?.length ?? p.count
-    for (let i=0;i<end;i+=3) {
+    const {start,count}=geometry.drawRange
+    const end=Math.min(start+(geometry.userData.covered ?? count),index?.length ?? p.count)
+    for (let i=start;i<end;i+=3) {
       const [a,b,c]=index?[index[i],index[i+1],index[i+2]]:[i,i+1,i+2]
       total+=Math.abs((p.getX(b)-p.getX(a))*(p.getZ(c)-p.getZ(a))-(p.getZ(b)-p.getZ(a))*(p.getX(c)-p.getX(a)))/2
     }
@@ -282,11 +283,43 @@ test('I tetti coprono la sagoma lasciando aperti anche i cortili',t=>{
   const city=new Scene()
   addBuildings(city,extra.buildings,ground)
   const expected=extra.buildings.reduce((sum,b)=>sum+area(b.ring)-(b.holes??[]).reduce((s,h)=>s+area(h),0),0)
-  const roofs=city.children.filter(mesh=>['Tetti','Terrazze'].includes(mesh.name))
+  // Block meshes repeat their sectors, seen from afar.
+  const near=city.children.filter(mesh=>mesh.userData.beyond===undefined)
+  const roofs=near.filter(mesh=>['Tetti','Terrazze'].includes(mesh.name))
   const error=Math.abs(projectedArea(roofs)-expected)
   assert.ok(error<expected*.00001,'Scarto di '+error+' m²')
-  const triangles=city.children.reduce((sum,m)=>sum+m.geometry.getAttribute('position').count/3,0)
+  const triangles=near.reduce((sum,m)=>sum+drawn(m.geometry)/3,0)
   t.diagnostic(Math.round(triangles)+' triangoli')
+})
+
+function drawn(geometry) {
+  const {start,count}=geometry.drawRange
+  return Math.min(count,geometry.getAttribute('position').count-start)
+}
+
+test('Da lontano ogni blocco di case disegna esattamente i triangoli dei suoi settori',()=>{
+  const city=new Scene()
+  addBuildings(city,extra.buildings,ground,true)
+  const blocks=city.children.filter(mesh=>mesh.userData.beyond!==undefined)
+  assert.ok(blocks.length)
+  for (const block of blocks) {
+    const position=block.geometry.getAttribute('position')
+    const sectors=city.children.filter(mesh=>mesh!==block && mesh.geometry.getAttribute('position')===position)
+    let next=0
+    for (const {geometry,userData,castShadow} of sectors) {
+      assert.equal(geometry.drawRange.start,next)
+      next+=geometry.drawRange.count
+      assert.equal(userData.zone,block.userData.zone)
+      assert.equal(userData.range,block.userData.beyond)
+      assert.notEqual(castShadow,block.castShadow)
+      const {center,radius}=geometry.boundingSphere
+      for (let i=geometry.drawRange.start;i<next;i++) {
+        const [x,y,z]=[position.getX(i),position.getY(i),position.getZ(i)]
+        assert.ok(Math.hypot(x-center.x,y-center.y,z-center.z)<=radius+.001)
+      }
+    }
+    assert.equal(next,drawn(block.geometry))
+  }
 })
 
 test('I moduli sostituiscono le sagome originali anche nelle collisioni',()=>{
