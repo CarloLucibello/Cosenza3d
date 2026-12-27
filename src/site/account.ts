@@ -2,6 +2,7 @@ import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { hasDraft } from './bozza.ts'
 import { gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
 import { collectionClient, collectionEnabled, enabledProviders, readProfile, watchSession, type Profile } from './raccolta.ts'
+import { bindPhotoReview } from './revisione.ts'
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const heading = byId('account-heading')
@@ -24,6 +25,10 @@ const historyPanel = byId('account-history')
 const historyStatus = byId('history-status')
 const list = byId('contribution-list')
 const more = byId<HTMLButtonElement>('more-contributions')
+const reviewPage = new URLSearchParams(location.search).has('revisione')
+const accountPath = reviewPage ? './account.html?revisione' : './account.html'
+const review = reviewPage && collectionEnabled ? bindPhotoReview() : null
+if (reviewPage) heading.textContent = 'Revisione foto'
 
 const statuses = {
   in_attesa: 'Caricamento incompleto', ricevuto: 'Ricevuto', in_revisione: 'In revisione',
@@ -130,14 +135,15 @@ async function loadAccount(client: SupabaseClient, author: string) {
 }
 
 function changeSession(client: SupabaseClient, session: Session | null) {
+  review?.(session)
   const next = session?.user.id ?? null
   if (user === next) return
   user = next
-  heading.textContent = user ? 'I miei contributi' : 'Accedi'
+  if (!reviewPage) heading.textContent = user ? 'I miei contributi' : 'Accedi'
   signOut.hidden = !user
   login.hidden = !!user
   retry.hidden = content.hidden = historyPanel.hidden = byId('photo-counts').hidden = more.hidden = true
-  resume.hidden = !hasDraft()
+  resume.hidden = reviewPage || !hasDraft()
   profile = null
   offset = 0
   list.replaceChildren()
@@ -148,7 +154,7 @@ function changeSession(client: SupabaseClient, session: Session | null) {
     email.value = otp.value = ''
     otpForm.hidden = true
     requestOtp.textContent = 'Invia codice'
-    void loadAccount(client, user)
+    if (!reviewPage) void loadAccount(client, user)
   }
 }
 
@@ -159,7 +165,7 @@ function bindLogin(client: SupabaseClient) {
     const button = byId<HTMLButtonElement>('login-' + provider)
     button.hidden = false
     button.onclick = () => {
-      const redirectTo = new URL('./account.html', location.href).href
+      const redirectTo = new URL(accountPath, location.href).href
       void run(async () => {
         const { error } = await client.auth.signInWithOAuth({ provider, options: { redirectTo } })
         if (error) message(status, 'Accesso non riuscito. Riprova o usa l’email.', true)
@@ -274,7 +280,7 @@ if (collectionEnabled) {
     const callback = new URLSearchParams(location.search)
     const { error } = await client.auth.initialize()
     if (error && (callback.has('code') || callback.has('error') || callback.has('error_code'))) {
-      history.replaceState(null, '', location.pathname)
+      history.replaceState(null, '', accountPath)
       // The initial session notification may still be queued.
       setTimeout(() => message(status, 'Accesso interrotto. Riprova o usa l’email.', true), 0)
     }
