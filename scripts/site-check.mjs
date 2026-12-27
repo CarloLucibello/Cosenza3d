@@ -263,20 +263,55 @@ async function atlas(page, mobile = false) {
   assert.ok(!new URL(page.url()).searchParams.has('view'))
 }
 
+async function shotAtlas(page, mobile = false) {
+  await page.goto(new URL('contribuisci.html', url).href)
+  await loaded(page)
+  const toggle = page.getByRole('checkbox', { name: 'Punti di scatto' })
+  const layer = page.locator('#map-shot-pins')
+  const tile = page.locator('[data-sector="f3"]')
+  assert.ok(await layer.isHidden())
+  await toggle.check()
+  assert.match(await tile.getAttribute('class'), /has-shots/)
+  await tile.click()
+  const marker = layer.locator('[data-shot="bilotti-da-sud"]')
+  assert.equal(await marker.locator('i').evaluate(arrow => arrow.style.rotate), '318deg')
+  await marker.click()
+  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
+  const detail = page.locator('#shot-detail')
+  assert.match(await detail.innerText(), /318° dal nord/)
+  assert.match(await detail.locator('a.reference-title').getAttribute('href'), /commons\.wikimedia\.org/)
+  if (mobile) {
+    await page.setViewportSize({ width: 844, height: 390 })
+    await noOverflow(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+  }
+  await noOverflow(page)
+  await page.reload()
+  await loaded(page)
+  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
+  await page.locator('#sector-select').selectOption('f4')
+  assert.equal(await layer.locator('[data-shot="kennedy-asse"] i').textContent(), '•')
+  await toggle.uncheck()
+  assert.ok(await layer.isHidden())
+  assert.ok(await page.locator('#map-pins').isVisible())
+}
+
 try {
   const desktop = await open({ viewport: { width: 1440, height: 900 } })
   await home(desktop)
   await atlas(desktop)
+  await shotAtlas(desktop)
   await desktop.close()
-  console.log('Sito desktop OK · home senza WebGL, atlante, segnalazione, foto con EXIF, orientamento, consensi, GPS e ZIP')
+  console.log('Sito desktop OK · home senza WebGL, atlante, punti di scatto, segnalazione, foto con EXIF, orientamento, consensi, GPS e ZIP')
 
   const mobile = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   await home(mobile)
   await atlas(mobile, true)
+  await shotAtlas(mobile, true)
   await mobile.setViewportSize({ width: 320, height: 568 })
   await noOverflow(mobile)
   await mobile.close()
-  console.log('Sito touch OK · navigazione a 390 px, rotazione, foto senza EXIF, GPS negato e schermo compatto')
+  console.log('Sito touch OK · navigazione a 390 px, punti di scatto, rotazione, foto senza EXIF, GPS negato e schermo compatto')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

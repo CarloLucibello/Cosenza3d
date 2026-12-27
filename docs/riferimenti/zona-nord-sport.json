@@ -179,6 +179,7 @@
   },
   {
    "id": "palazzetto-ovest",
+   "scatto": {"punto": [-554, -3574]},
    "viste": {
     "palazzetto": "frontale"
    },
@@ -309,6 +310,7 @@
   },
   {
    "id": "laghetto-fontana-2002",
+   "scatto": {"punto": [-864, -3919]},
    "viste": {
     "laghetti-campagnano": "scorcio"
    },

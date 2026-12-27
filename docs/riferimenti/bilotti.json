@@ -327,6 +327,7 @@
   "foto": [
     {
       "id": "bilotti-da-sud",
+      "scatto": {"punto": [-574, -1375], "azimut": 318},
       "viste": {
         "piazza": "scorcio",
         "palazzo-ovest": "scorcio",
@@ -364,6 +365,7 @@
     },
     {
       "id": "kennedy-asse",
+      "scatto": {"punto": [-525, -1276]},
       "viste": {
         "kennedy-mattoni": "frontale",
         "kennedy-ovest": "scorcio",
@@ -776,6 +778,7 @@
     },
     {
       "id": "corso-verso-kennedy",
+      "scatto": {"punto": [-436, -998], "azimut": 337.5},
       "viste": {
         "corso-asse": "scorcio",
         "corso-corte": "dettaglio"
@@ -793,6 +796,7 @@
     },
     {
       "id": "kennedy-natale",
+      "scatto": {"punto": [-501, -1219], "azimut": 168.75},
       "viste": {
         "kennedy": "dettaglio"
       },

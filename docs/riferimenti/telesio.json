@@ -160,6 +160,7 @@
     },
     {
       "id": "telesio-botteghe",
+      "scatto": {"punto": [158, 114], "azimut": 303.75},
       "viste": {
         "telesio": "scorcio"
       },

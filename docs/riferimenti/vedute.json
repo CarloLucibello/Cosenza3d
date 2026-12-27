@@ -91,6 +91,7 @@
     },
     {
       "id": "tetti-da-est",
+      "scatto": {"punto": [240, 38]},
       "viste": {
         "tetti": "alto"
       },

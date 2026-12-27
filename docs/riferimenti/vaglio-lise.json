@@ -133,6 +133,7 @@
     },
     {
       "id": "vl-pensiline-archi",
+      "scatto": {"punto": [117, -3229]},
       "viste": {
         "banchine": "scorcio",
         "fabbricato": "dettaglio"

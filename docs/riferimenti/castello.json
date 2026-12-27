@@ -495,6 +495,7 @@
     },
     {
       "id": "castello-ottagono",
+      "scatto": {"punto": [-13, 395]},
       "viste": {
         "torre": "scorcio"
       },

@@ -119,6 +119,8 @@ Dal sito apri **Contribuisci** e scegli da dove cominciare.
 
 La mappa mostra gli 88 settori dell’atlante. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
 
+Attiva **Punti di scatto** per vedere dove sono state riprese le foto con una posizione pubblicata. Quando la direzione è documentata, la freccia indica verso dove puntava la fotocamera. Seleziona un punto per aprire il riferimento e la fonte.
+
 ![Mappa dei riferimenti fotografici, con la copertura dei settori di Cosenza](docs/volo/sito-mappa.jpg)
 
 Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco o preparare una segnalazione con **Contribuisci qui**. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente. La scheda si può copiare o scaricare come testo.

@@ -241,6 +241,7 @@
     },
     {
       "id": "cimitero-mausoleo-greco",
+      "scatto": {"punto": [996, -321], "azimut": 257.0},
       "viste": {
         "mausoleo-greco": "frontale"
       },

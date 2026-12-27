@@ -32,7 +32,10 @@
         <div class="atlas-left">
           <div class="atlas-toolbar">
             <label class="sector-picker">Settore<select id="sector-select"><option value="">Tutta la città</option></select></label>
-            <label class="check"><input id="missing-only" type="checkbox"> Dove servono foto</label>
+            <div class="atlas-toggles">
+              <label class="check"><input id="missing-only" type="checkbox"> Dove servono foto</label>
+              <label class="check"><input id="show-shots" type="checkbox"> Punti di scatto</label>
+            </div>
           </div>
           <div id="map-legend" class="map-legend"></div>
           <div class="map-frame" id="map-frame">
@@ -41,6 +44,7 @@
             </svg>
             <div id="map-sectors" aria-label="Seleziona un settore"></div>
             <div id="map-pins" aria-label="Seleziona un luogo" hidden></div>
+            <div id="map-shot-pins" role="group" aria-label="Seleziona un punto di scatto" hidden></div>
             <div class="map-north" aria-hidden="true">N<br>▲</div>
             <div class="map-scale" id="map-scale" aria-hidden="true"></div>
           </div>

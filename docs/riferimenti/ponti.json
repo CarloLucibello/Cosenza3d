@@ -126,6 +126,7 @@
   "foto": [
     {
       "id": "alarico-archi",
+      "scatto": {"punto": [72, -373], "azimut": 342.4},
       "viste": {
         "alarico": "frontale"
       },
@@ -264,6 +265,7 @@
     },
     {
       "id": "fiumi-incontro",
+      "scatto": {"punto": [68, -315], "azimut": 245.0},
       "viste": {
         "confluenza": "scorcio",
         "ferrovia": "scorcio"
@@ -334,6 +336,7 @@
     },
     {
       "id": "busento-curva",
+      "scatto": {"punto": [-101, -218], "azimut": 56.25},
       "viste": {
         "confluenza": "scorcio"
       },
@@ -487,6 +490,7 @@
     },
     {
       "id": "pignatari-alveo",
+      "scatto": {"punto": [89, -255]},
       "viste": {
         "pignatari": "scorcio",
         "crati": "scorcio"
@@ -642,6 +646,7 @@
     },
     {
       "id": "calatrava-stralli",
+      "scatto": {"punto": [236, -1061], "azimut": 232.9},
       "viste": {
         "calatrava": "scorcio"
       },
@@ -658,6 +663,7 @@
     },
     {
       "id": "calatrava-castello",
+      "scatto": {"punto": [-93, 289]},
       "viste": {
         "calatrava": "alto"
       },

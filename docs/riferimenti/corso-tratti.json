@@ -74,6 +74,7 @@
     },
     {
       "id": "corso-smith-centrale",
+      "scatto": {"punto": [-373, -780]},
       "viste": {
         "centrale": "scorcio"
       },

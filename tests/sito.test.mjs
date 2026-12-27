@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { atlanteWeb } from '../scripts/atlante-web.mjs'
 import { catalogo, copertura } from '../scripts/riferimenti.mjs'
-import { griglia } from '../scripts/settori.mjs'
+import { griglia, settore } from '../scripts/settori.mjs'
 import { coordinates, gpsText, readCoordinates } from '../src/site/gps.ts'
 import { gameHref, poseView, readView, reportHref } from '../src/site/links.ts'
 
@@ -13,6 +13,14 @@ test('l’atlante del sito usa la copertura del catalogo, le sagome e i riferime
   const cells = griglia(places)
   assert.equal(Object.keys(data.photos).length, catalog.flatMap(z => z.foto).length)
   assert.deepEqual(data.cells.map(c => [c.key, c.ground, c.places]), cells.map(c => [c.key, c.ground.size, c.places.map(p => p.id)]))
+  const shots = data.cells.flatMap(cell => cell.scatti)
+  assert.deepEqual(shots.map(shot => shot.id).sort(), catalog.flatMap(z => z.foto.filter(p => p.scatto).map(p => p.id)).sort())
+  for (const cell of data.cells) for (const shot of cell.scatti) assert.equal(settore(shot.punto), cell.key)
+  const castleShot = shots.find(shot => shot.id === 'calatrava-castello')
+  assert.equal(settore(castleShot.punto), 'g7')
+  assert.equal(castleShot.azimut, null)
+  const bridgeSubjects = data.cells.find(c => c.key === 'h4').places.map(id => data.places.find(p => p.id === id))
+  assert.ok(bridgeSubjects.some(p => p.shots.some(s => s.id === castleShot.id)))
   assert.equal(data.places.filter(p => p.tipo === 'isolato' && p.outline).length, places.filter(p => p.tipo === 'isolato').length)
   const g22 = data.places.find(p => p.id === 'citta-2000_negozi-g22')
   assert.ok(g22.punto && g22.outline && data.cells.some(c => c.places.includes(g22.id)))

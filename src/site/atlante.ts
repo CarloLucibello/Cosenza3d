@@ -11,7 +11,8 @@ type Place = {
   gioco: View | null, sopralluogo: string, outline: string, bounds: [number, number, number, number] | null, counts: Record<Kind, number>,
   shots: { id: string, kind: Kind }[]
 }
-type Cell = Area & { key: string, nome: string, gioco: View, ground: number, places: string[], aerial: string }
+type ShotPoint = { id: string, nome: string, punto: [number, number], azimut: number | null }
+type Cell = Area & { key: string, nome: string, gioco: View, ground: number, places: string[], aerial: string, scatti?: ShotPoint[] }
 type MapLine = { width: number, path: string }
 type Atlas = {
   city: Area, checkedOn: string, cells: Cell[], places: Place[], photos: Record<string, Photo>,
@@ -69,6 +70,8 @@ function start(data: Atlas) {
   const places = new Map(data.places.map(place => [place.id, place]))
   const sectors = new Map(data.cells.map(cell => [cell.key, cell]))
   const placeCell = new Map(data.cells.flatMap(cell => cell.places.map(id => [id, cell] as const)))
+  const shots = (entry?: Cell) => entry?.scatti ?? []
+  const shotById = new Map(data.cells.flatMap(entry => shots(entry).map(shot => [shot.id, { shot, entry }] as const)))
   const cellsWithoutPhotos = data.cells.filter(cell => cell.ground === 0)
   const blocks = data.places.filter(place => place.tipo === 'isolato')
   const getPlaces = (cell: Cell) => cell.places.map(id => places.get(id)!)
@@ -81,10 +84,13 @@ function start(data: Atlas) {
   const blockLayer = document.getElementById('block-layer') as unknown as SVGGElement
   const sectorLayer = el('map-sectors')
   const pinLayer = el('map-pins')
+  const shotLayer = el('map-shot-pins')
   const selector = el<HTMLSelectElement>('sector-select')
   const filter = el<HTMLInputElement>('missing-only')
+  const showShots = el<HTMLInputElement>('show-shots')
   let cell: Cell | undefined
   let selected: Place | undefined
+  let selectedShot: ShotPoint | undefined
 
   const stats = [
     [Object.keys(data.photos).length, 'Riferimenti fotografici'],
@@ -122,13 +128,19 @@ function start(data: Atlas) {
     const entries = detail
       ? [['zero', 'Mancano entrambe'], ['one', 'Manca una vista'], ['both', 'Frontale e scorcio'], ['other', 'Edifici da censire'], ['place', 'Luoghi fotografati']]
       : [['zero', '0 foto'], ['few', '1–4 foto'], ['many', '5 o più foto']]
+    if (showShots.checked) {
+      entries.push(['shot', detail ? 'Punto di scatto' : 'Settori con punti di scatto'])
+      if (detail) entries.push(['shot-direction', 'Direzione di ripresa'])
+    }
     el('map-legend').replaceChildren(...entries.map(([key, label]) => {
       const item = node('span')
-      item.append(node('i', '', 'legend-symbol ' + key), document.createTextNode(label))
+      const symbol = node('i', key === 'shot-direction' ? '↑' : '', 'legend-symbol ' + key)
+      symbol.setAttribute('aria-hidden', 'true')
+      item.append(symbol, document.createTextNode(label))
       return item
     }))
     el('map-description').textContent = detail
-      ? 'Le sagome colorate riguardano gli isolati già censiti. I punti indicano i soggetti delle foto. Le coordinate dei punti di scatto saranno aggiunte quando verificate.'
+      ? 'Le sagome colorate riguardano gli isolati già censiti. I punti dei luoghi indicano i soggetti delle foto.'
       : 'Foto frontali e di scorcio, conteggiate una volta per settore. Foto storiche, dettagli e viste dall’alto sono consultabili a parte. Seleziona un riquadro per ingrandirlo.'
   }
 
@@ -153,12 +165,17 @@ function start(data: Atlas) {
   function renderMap() {
     const area = cell ? detailArea(cell) : data.city
     const left = area.x - area.width / 2, top = area.z - area.depth / 2
+    function position(mark: HTMLElement, [x, z]: [number, number]) {
+      mark.style.left = (x - left) / area.width * 100 + '%'
+      mark.style.top = (z - top) / area.depth * 100 + '%'
+    }
     drawing.setAttribute('viewBox', [left, top, area.width, area.depth].join(' '))
     const ratio = area.width / area.depth
     frame.style.aspectRatio = String(ratio)
     frame.style.setProperty('--map-ratio', String(ratio))
     sectorLayer.hidden = !!cell
     pinLayer.hidden = !cell
+    shotLayer.hidden = !cell || !showShots.checked
     frame.classList.toggle('detail-map', !!cell)
     selector.value = cell?.key ?? ''
     for (const option of selector.options) {
@@ -166,12 +183,19 @@ function start(data: Atlas) {
       option.disabled = !!entry && filter.checked && !priority(entry) && entry !== cell
     }
     for (const tile of sectorLayer.querySelectorAll<HTMLButtonElement>('button')) {
-      const excluded = filter.checked && !priority(sectors.get(tile.dataset.sector!)!)
+      const entry = sectors.get(tile.dataset.sector!)!
+      const excluded = filter.checked && !priority(entry)
       tile.disabled = excluded
       tile.classList.toggle('filtered', excluded)
+      const count = shots(entry).length
+      const hasShots = showShots.checked && !excluded && count > 0
+      tile.classList.toggle('has-shots', hasShots)
+      if (hasShots) tile.setAttribute('aria-description', count === 1 ? '1 punto di scatto' : count + ' punti di scatto')
+      else tile.removeAttribute('aria-description')
     }
     blockLayer.replaceChildren()
     pinLayer.replaceChildren()
+    shotLayer.replaceChildren()
     if (cell) {
       const { x, z, width, depth } = cell
       const l = x - width / 2, t = z - depth / 2
@@ -197,10 +221,25 @@ function start(data: Atlas) {
         mark.setAttribute('aria-label', place.nome + ' · ' + status(place))
         mark.setAttribute('aria-pressed', String(place === selected))
         mark.title = place.nome
-        mark.style.left = (place.punto[0] - left) / area.width * 100 + '%'
-        mark.style.top = (place.punto[1] - top) / area.depth * 100 + '%'
+        position(mark, place.punto)
         mark.append(node('span', place.tipo === 'isolato' ? String(coverage(place)) : '•'))
         pinLayer.append(mark)
+      }
+    }
+    if (!shotLayer.hidden) {
+      for (const shot of shots(cell)) {
+        const mark = button('', () => chooseShot(shot), 'map-pin shot-pin')
+        mark.dataset.shot = shot.id
+        mark.setAttribute('aria-label', 'Punto di scatto · ' + shot.nome)
+        mark.setAttribute('aria-pressed', String(shot === selectedShot))
+        mark.title = shot.nome
+        position(mark, shot.punto)
+        const symbol = node('span')
+        const direction = node('i', shot.azimut === null ? '•' : '↑')
+        if (shot.azimut !== null) direction.style.rotate = shot.azimut + 'deg'
+        symbol.append(direction)
+        mark.append(symbol)
+        shotLayer.append(mark)
       }
     }
     const scale = cell ? 100 : 500
@@ -226,9 +265,9 @@ function start(data: Atlas) {
     return container
   }
 
-  function photoRow(photo: Photo, kind: Kind) {
+  function photoRow(photo: Photo, kind?: Kind) {
     const row = node('article', '', 'photo-reference')
-    row.append(anchor(kinds[kind] + ' · ' + photo.fonte + ' ↗', photo.url, 'reference-title', true))
+    row.append(anchor((kind ? kinds[kind] + ' · ' : '') + photo.fonte + ' ↗', photo.url, 'reference-title', true))
     const attribution = [
       photo.autore ?? 'Autore ignoto',
       photo.data ? (dateKinds[photo.tipoData] ?? photo.tipoData) + ' ' + photo.data : 'Data ignota',
@@ -237,7 +276,31 @@ function start(data: Atlas) {
     row.append(node('small', attribution.join(' · ')))
     row.append(node('p', photo.direzione), node('p', photo.nota, 'muted'))
     row.append(anchor('Apri immagine ↗', photo.immagine, 'quiet-link', true))
+    if (kind && shotById.has(photo.id)) row.append(anchor('Punto di scatto →', '?scatto=' + photo.id + '#mappa', 'quiet-link'))
     return row
+  }
+
+  function shotDetail(shot: ShotPoint) {
+    const detail = node('div', '', 'place-detail')
+    detail.id = 'shot-detail'
+    detail.tabIndex = -1
+    detail.append(node('p', 'Punto di scatto', 'eyebrow muted'), node('h3', shot.nome))
+    if (shot.azimut !== null) detail.append(node('p', 'Direzione indicativa · ' + formatNumber.format(shot.azimut) + '° dal nord', 'coverage-label'))
+    detail.append(photoRow(data.photos[shot.id]))
+    return detail
+  }
+
+  function shotList(list: ShotPoint[]) {
+    const container = node('div', '', 'subject-list')
+    for (const shot of list) {
+      const item = button('', () => chooseShot(shot), 'subject')
+      item.setAttribute('aria-pressed', String(shot === selectedShot))
+      const name = node('span', '', 'subject-name')
+      name.append(node('strong', shot.nome), node('small', data.photos[shot.id].direzione))
+      item.append(node('i', '', 'subject-symbol shot'), name)
+      container.append(item)
+    }
+    return container
   }
 
   function placeDetail(place: Place) {
@@ -282,6 +345,12 @@ function start(data: Atlas) {
       panel.append(node('h2', cell.nome), node('p', cell.ground + ' foto da terra · ' + getPlaces(cell).length + ' luoghi nel catalogo', 'muted'))
       if (missing(cell)) panel.append(node('p', missing(cell) + ' isolati censiti da completare', 'panel-alert'))
       if (selected) panel.append(placeDetail(selected))
+      if (showShots.checked) {
+        if (selectedShot) panel.append(shotDetail(selectedShot))
+        const points = shots(cell)
+        panel.append(node('h3', 'Punti di scatto nel settore'))
+        panel.append(points.length ? shotList(points) : node('p', 'Nessun punto di scatto documentato in questo settore.'))
+      }
       const actions = node('div', '', 'actions')
       actions.append(anchor('Vedi dall’alto nel gioco ↗', gameHref(cell.gioco), 'text-link'))
       actions.append(anchor('Foto aerea ↗', data.photos[cell.aerial].immagine, 'text-link', true))
@@ -327,6 +396,10 @@ function start(data: Atlas) {
       else query.delete('settore')
       if (selected) query.set('luogo', selected.id)
       else query.delete('luogo')
+      if (showShots.checked) query.set('scatti', '')
+      else query.delete('scatti')
+      if (selectedShot) query.set('scatto', selectedShot.id)
+      else query.delete('scatto')
       history.replaceState(null, '', location.pathname + (query.size ? '?' + query.toString() : '') + location.hash)
     }
   }
@@ -334,22 +407,43 @@ function start(data: Atlas) {
   function chooseSector(entry?: Cell) {
     cell = entry
     selected = undefined
+    selectedShot = undefined
     refresh()
   }
   function choosePlace(place: Place, reveal = false) {
     if (filter.checked && !needsPhoto(place)) filter.checked = false
     selected = place
+    selectedShot = undefined
     cell = placeCell.get(place.id)
     refresh()
     if (reveal && matchMedia('(max-width: 850px)').matches) el('place-detail').scrollIntoView({ block: 'start' })
   }
+  function chooseShot(shot: ShotPoint) {
+    selected = undefined
+    selectedShot = shot
+    refresh()
+    const detail = el('shot-detail')
+    detail.focus({ preventScroll: true })
+    if (matchMedia('(max-width: 850px)').matches) detail.scrollIntoView({ block: 'start' })
+  }
   selector.onchange = () => chooseSector(sectors.get(selector.value))
   filter.onchange = () => refresh()
+  showShots.onchange = () => {
+    if (!showShots.checked) selectedShot = undefined
+    refresh()
+  }
   el('unlocated-count').textContent = '(' + noPosition.length + ' luoghi)'
 
   const query = new URLSearchParams(location.search)
-  selected = places.get(query.get('luogo') ?? '')
-  cell = selected ? placeCell.get(selected.id) : sectors.get(query.get('settore') ?? '')
+  const point = shotById.get(query.get('scatto') ?? '')
+  if (point) {
+    cell = point.entry
+    selectedShot = point.shot
+  } else {
+    selected = places.get(query.get('luogo') ?? '')
+    cell = selected ? placeCell.get(selected.id) : sectors.get(query.get('settore') ?? '')
+  }
+  showShots.checked = !!point || query.has('scatti')
   el('atlas-loading').hidden = true
   el('atlas-app').hidden = false
   refresh(false)
