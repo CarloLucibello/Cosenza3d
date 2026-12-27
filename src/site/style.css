@@ -229,6 +229,30 @@ summary { cursor: pointer; font-weight: 750 }
 .report-form .actions { margin-top: 10px }
 .report-form #report-status { min-height: 26px; font-size: .89rem; color: #2e6551 }
 .draft-notice { padding: 12px 14px; background: #f9f0d8; border-radius: 8px; font-size: .88rem; color: #645028; line-height: 1.6 }
+.photo-section { min-width: 0; border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px }
+.photo-section summary { cursor: pointer; font-weight: 750; padding-block: 4px }
+.photo-section summary span { font-size: .8rem; font-weight: 600 }
+.photo-body, .photo-fields, .photo-permissions { display: grid; gap: 9px; min-width: 0 }
+.photo-body { margin-top: 10px }
+.report-form .photo-body .actions { margin-top: 0; gap: 8px }
+.photo-note { font-size: .83rem; line-height: 1.55 }
+#photo-status[data-error="true"] { color: var(--red) }
+.photo-fields { border: 0; padding: 0; margin: 0 }
+.photo-figure { margin: 0; min-width: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden }
+.photo-figure img { width: 100%; max-height: 270px; object-fit: contain; background: #e9eee8 }
+.photo-figure figcaption { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 5px 12px; font-size: .8rem; color: var(--muted) }
+.photo-figure figcaption button { min-height: 36px }
+.photo-row { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px }
+.photo-fields label:not(.photo-check) { display: grid; gap: 5px; min-width: 0 }
+.report-form .photo-label { font-size: 1rem; font-weight: 750 }
+.photo-gps, .photo-permissions { padding-top: 12px; margin-top: 3px; border-top: 1px solid var(--line) }
+.photo-gps { display: grid; gap: 7px }
+.photo-fields h3 { font-size: 1rem; letter-spacing: -.015em }
+.photo-fields h3 span { font-size: .8rem; font-weight: 600 }
+.report-form .photo-check { display: flex; align-items: flex-start; gap: 9px; font-size: .9rem; font-weight: 550; line-height: 1.5; margin-top: 0 }
+.photo-check input { flex: 0 0 18px; width: 18px; height: 18px; margin: 3px 0 0; accent-color: var(--accent) }
+.report-form .photo-check span { font: inherit }
+.report-form button:disabled { opacity: .6 }
 .report-aside { display: grid; gap: 15px }
 .report-aside section { background: #e9efe6; padding: 21px; border-radius: 11px; border: 1px solid #d7e1d3; display: grid; gap: 9px }
 .report-aside h2 { font-size: 1.25rem }
@@ -298,6 +322,8 @@ summary { cursor: pointer; font-weight: 750 }
   .view-counts span { font-size: .66rem }
   .guide-grid { grid-template-columns: 1fr; gap: 17px }
   .guide-section { margin-top: 30px }
+  .photo-row { grid-template-columns: 1fr; gap: 4px }
+  .photo-pick .button { flex: 1 1 130px; padding-inline: 8px }
   .report-aside section { padding: 16px }
   .site-footer .shell { gap: 8px 15px }
   .site-footer .brand { width: 100% }

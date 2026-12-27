@@ -19,7 +19,7 @@ Dopo una build puoi ripetere il collaudo nel browser con `npm run check:flight`.
 
 Per catturare viste scelte dopo una build usa `node scripts/views.mjs <cartella> "nome=x,y,z,azimut,inclinazione"` oppure `"nome=secondi"` per un punto del volo guidato. Per il volo lungo il Corso usa `"nome=corso:secondi"`. Senza viste cattura tutto il percorso del centro storico. Con `PHONE=1` usa le impostazioni da telefono e con `DIST=<cartella>` un'altra build, per esempio quella precedente.
 
-Per una pagina del sito usa `"nome=pagina:index.html"` oppure `"nome=pagina:contribuisci.html?settore=d1"`. Con `PHONE=portrait` catturi la pagina in verticale.
+Per una pagina del sito usa `"nome=pagina:index.html"` oppure `"nome=pagina:contribuisci.html?settore=d1"`. Con `PHONE=portrait` catturi la pagina in verticale e con `REPORT_PHOTO=<file>` alleghi una foto a una vista di `segnala.html`.
 
 Per un confronto visivo, apri il gioco con `?tour&hud=0` per seguire il percorso senza interfaccia o con `?t=39&hud=0` per partire da un'inquadratura precisa. Aggiungi `&corso` per usare il volo lungo Corso Mazzini. Per modifiche a comandi o interfaccia, controlla il volo sia con mouse e tastiera sia con i comandi touch, incluso il passaggio da verticale a orizzontale.
 

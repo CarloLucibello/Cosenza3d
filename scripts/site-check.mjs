@@ -1,6 +1,8 @@
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import ExifReader from 'exifreader'
+import { unzipSync, strFromU8 } from 'fflate'
 import { launch } from './browser.mjs'
 
 const host = await preview({
@@ -30,6 +32,162 @@ async function home(page) {
   assert.ok(!(await page.locator('#view').count()))
   assert.ok(requests.every(path => !path.includes('/data/') && !path.includes('/three-') && !path.includes('/gioca-')))
   await noOverflow(page)
+}
+
+// Small, fictitious EXIF fixture with a rotated photo, date, GPS, azimuth and author.
+function withExif(jpeg) {
+  const tiff = Buffer.alloc(258)
+  tiff.write('II', 0)
+  tiff.writeUInt16LE(42, 2)
+  tiff.writeUInt32LE(8, 4)
+  function ifd(offset, entries) {
+    tiff.writeUInt16LE(entries.length, offset)
+    entries.forEach(([tag, type, count, value], i) => {
+      const at = offset + 2 + i * 12
+      tiff.writeUInt16LE(tag, at)
+      tiff.writeUInt16LE(type, at + 2)
+      tiff.writeUInt32LE(count, at + 4)
+      tiff.writeUInt32LE(value, at + 8)
+    })
+  }
+  ifd(8, [[0x112, 3, 1, 6], [0x13b, 2, 17, 178], [0x8769, 4, 1, 62], [0x8825, 4, 1, 80]])
+  ifd(62, [[0x9003, 2, 20, 158]])
+  ifd(80, [[1, 2, 2, 78], [2, 5, 3, 202], [3, 2, 2, 69], [4, 5, 3, 226], [16, 2, 2, 77], [17, 5, 1, 250]])
+  tiff.write('2025:06:07 14:32:10\0', 158)
+  tiff.write('Artista di prova\0', 178)
+  const rationals = [39, 1, 18, 1, 30, 1, 16, 1, 15, 1, 0, 1, 1234, 10]
+  rationals.forEach((value, i) => tiff.writeUInt32LE(value, 202 + 4 * i))
+  const app = Buffer.concat([Buffer.from('Exif\0\0'), tiff])
+  const header = Buffer.alloc(4)
+  header.writeUInt16BE(0xffe1, 0)
+  header.writeUInt16BE(app.length + 2, 2)
+  return Buffer.concat([jpeg.subarray(0, 2), header, app, jpeg.subarray(2)])
+}
+
+async function photoArchive(page) {
+  const pending = page.waitForEvent('download')
+  await page.getByRole('button', { name: /Scarica scheda con foto/ }).click()
+  const download = await pending
+  assert.equal(download.suggestedFilename(), 'cosenza3d-segnalazione.zip')
+  return unzipSync(await readFile(await download.path()))
+}
+
+async function photoReport(page, mobile) {
+  const requests = []
+  const recordRequest = request => {
+    const target = new URL(request.url())
+    if (['http:', 'https:'].includes(target.protocol)) requests.push([target.origin, request.method()])
+  }
+  page.on('request', recordRequest)
+  const mimeType = mobile ? 'image/png' : 'image/jpeg'
+  const encoded = await page.evaluate(mime => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 96
+    canvas.height = 48
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#d7bd85'
+    ctx.fillRect(0, 0, 96, 48)
+    ctx.fillStyle = '#39576b'
+    ctx.fillRect(0, 0, 32, 48)
+    return canvas.toDataURL(mime).split(',')[1]
+  }, mimeType)
+  const base = Buffer.from(encoded, 'base64')
+  const original = mobile ? base : withExif(base)
+  await page.locator('#photo-file').setInputFiles({ name: mobile ? 'scatto.png' : 'scatto.jpg', mimeType, buffer: original })
+  await page.locator('#photo-preview').waitFor({ state: 'visible' })
+  await page.locator('#photo-preview').evaluate(img => img.decode())
+  await noOverflow(page)
+  assert.equal(await page.locator('#photo-preview').evaluate(img => img.naturalWidth), mobile ? 96 : 48)
+  assert.equal(await page.locator('#photo-preview').evaluate(img => img.naturalHeight), mobile ? 48 : 96)
+  assert.equal(await page.locator('#photo-date').inputValue(), mobile ? '' : '2025-06-07')
+  assert.equal(await page.locator('#photo-direction').inputValue(), mobile ? '' : '123.4')
+  assert.equal(await page.locator('#photo-north').inputValue(), mobile ? '' : 'M')
+  assert.equal(await page.locator('#use-photo-gps').isVisible(), !mobile)
+  assert.equal(await page.locator('#photo-review-consent').evaluate(input => input.validity.valid), false)
+  assert.equal(await page.locator('#photo-textures-consent').isChecked(), false)
+  assert.equal(await page.locator('#photo-original-consent').isChecked(), false)
+  await page.locator('#photo-review-consent').check()
+  await page.locator('#report-kind').selectOption('tecnico')
+  assert.equal(await page.locator('#report-place').evaluate(input => input.required), false)
+  assert.equal(await page.locator('#report-description').evaluate(input => input.required), true)
+  await page.locator('#report-kind').selectOption('foto')
+
+  if (mobile) {
+    await page.locator('#report-description').fill('')
+    await page.locator('#photo-date').fill('2025-06-07')
+    await page.locator('#photo-direction').fill('90')
+    await page.locator('#photo-north').selectOption('T')
+    await page.evaluate(() => {
+      const gps = navigator.geolocation, get = gps.getCurrentPosition
+      gps.getCurrentPosition = (_success, error) => {
+        gps.getCurrentPosition = get
+        error({ code: 1 })
+      }
+    })
+    await page.locator('#use-device-gps').click()
+    assert.match(await page.locator('#photo-gps-status').innerText(), /proseguire senza GPS/)
+    await page.setViewportSize({ width: 844, height: 390 })
+    await noOverflow(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await noOverflow(page)
+    await page.context().setGeolocation({ latitude: 39.30, longitude: 16.25, accuracy: 10 })
+    await page.context().grantPermissions(['geolocation'], { origin: new URL(url).origin })
+    await page.locator('#use-device-gps').click()
+    await page.waitForFunction(() => document.getElementById('photo-gps-status').textContent.includes('Coordinate incluse'))
+    await page.locator('#clear-photo-gps').click()
+  } else {
+    assert.match(await page.locator('#photo-gps-status').innerText(), /39\.308333, 16\.250000/)
+    const preview = await page.locator('#photo-preview').getAttribute('src')
+    await page.locator('#photo-file').setInputFiles({ name: 'guasta.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('file non valido') })
+    await page.waitForFunction(() => document.getElementById('photo-status').dataset.error === 'true')
+    assert.equal(await page.locator('#photo-preview').getAttribute('src'), preview)
+  }
+
+  const archive = await photoArchive(page)
+  assert.deepEqual(Object.keys(archive).sort(), ['foto-revisione.jpg', 'segnalazione.txt'])
+  const text = strFromU8(archive['segnalazione.txt'])
+  assert.match(text, /G22/)
+  assert.match(text, /Autorizzazione all’uso per texture: no/)
+  assert.match(text, /Originale autorizzato: no/)
+  assert.match(text, /Data dello scatto: 2025-06-07/)
+  assert.doesNotMatch(text, /\nGPS:|Artista di prova/)
+  const metadata = ExifReader.load(archive['foto-revisione.jpg'], { expanded: true })
+  assert.equal(metadata.file['Image Width'].value, mobile ? 96 : 48)
+  assert.equal(metadata.file['Image Height'].value, mobile ? 48 : 96)
+  assert.ok(!metadata.exif?.DateTimeOriginal && !metadata.exif?.Artist && !metadata.gps?.Latitude && !metadata.xmp && !metadata.iptc)
+
+  if (!mobile) {
+    await page.locator('#use-photo-gps').click()
+    await page.locator('#photo-textures-consent').check()
+    await page.locator('#photo-original-consent').check()
+    await page.locator('#photo-credit').fill('Collaboratore di prova')
+    const shared = await photoArchive(page)
+    assert.deepEqual(Buffer.from(shared['foto-originale.jpg']), original)
+    const report = strFromU8(shared['segnalazione.txt'])
+    assert.match(report, /Data dello scatto: 2025-06-07/)
+    assert.match(report, /Direzione dello scatto: 123\.4° \(nord magnetico\)/)
+    assert.match(report, /GPS: 39\.308333, 16\.250000 \(dalla foto\)/)
+    assert.match(report, /Autorizzazione all’uso per texture: sì/)
+    assert.match(report, /Credito: Collaboratore di prova/)
+    const wide = await page.evaluate(() => {
+      const canvas = document.createElement('canvas')
+      canvas.width = 4200
+      canvas.height = 10
+      return canvas.toDataURL('image/jpeg').split(',')[1]
+    })
+    await page.locator('#photo-file').setInputFiles({ name: 'altra.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(wide, 'base64') })
+    await page.waitForFunction(() => !document.getElementById('photo-date').value && !document.getElementById('download-report').disabled)
+    await page.locator('#photo-preview').evaluate(img => img.decode())
+    assert.equal(await page.locator('#photo-preview').evaluate(img => img.naturalWidth), 4096)
+    assert.equal(await page.locator('#photo-review-consent').isChecked(), false)
+    assert.equal(await page.locator('#photo-original-consent').isChecked(), false)
+    assert.equal(await page.locator('#photo-textures-consent').isChecked(), false)
+  }
+  await page.locator('#remove-photo').click()
+  assert.ok(await page.locator('#photo-preview').isHidden())
+  assert.ok(await page.getByRole('button', { name: /Scarica segnalazione/ }).isVisible())
+  page.off('request', recordRequest)
+  assert.ok(requests.every(([origin, method]) => origin === new URL(url).origin && method === 'GET'), 'Le foto restano sul dispositivo')
 }
 
 async function atlas(page, mobile = false) {
@@ -85,6 +243,7 @@ async function atlas(page, mobile = false) {
   assert.match(report, /Riferimento: citta-2000_negozi-g22/)
   assert.match(report, /https:\/\/carlolucibello\.github\.io\/cosenza3d-play\/\?view=/)
   assert.match(report, /prospetto nord/)
+  await photoReport(page, mobile)
   await page.getByRole('button', { name: 'Rimuovi la vista' }).click()
   assert.ok(await page.locator('#report-view').isHidden())
   assert.ok(!new URL(page.url()).searchParams.has('view'))
@@ -95,7 +254,7 @@ try {
   await home(desktop)
   await atlas(desktop)
   await desktop.close()
-  console.log('Sito desktop OK · home senza WebGL, griglia, filtro, isolato, fonti, segnalazione scaricabile')
+  console.log('Sito desktop OK · home senza WebGL, atlante, segnalazione, foto con EXIF, orientamento, consensi, GPS e ZIP')
 
   const mobile = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   await home(mobile)
@@ -103,7 +262,7 @@ try {
   await mobile.setViewportSize({ width: 320, height: 568 })
   await noOverflow(mobile)
   await mobile.close()
-  console.log('Sito touch OK · navigazione a 390 px, rotazione, salvataggio e schermo compatto')
+  console.log('Sito touch OK · navigazione a 390 px, rotazione, foto senza EXIF, GPS negato e schermo compatto')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
