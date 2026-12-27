@@ -91,7 +91,11 @@
     "santa": {
       "nome": "Piazza e chiesa di Santa Teresa",
       "tipo": "luogo",
-      "sagome": [],
+      "sagome": [
+        "e9560df3869547a5-0",
+        "e9560df3869547a5-1",
+        "e9560df3869547a5-2"
+      ],
       "punto": [
         -713,
         -994
@@ -103,7 +107,7 @@
         268,
         1
       ],
-      "sopralluogo": "Allineare l’inquadratura con il rosone e riprendere le due quinte laterali."
+      "sopralluogo": "Misurare gradini e portali, riprendere la grande vetrata, le torri e le due quinte laterali."
     },
     "alimena": {
       "nome": "Viale degli Alimena",
@@ -854,6 +858,22 @@
       "storica": true,
       "nota": "Rialzo, filari e fronti chiari sul fondo dello slargo.",
       "sha256": "8f6cc63ba8b2d43746a0e18161131b80cf96dbda185cb20f5623a028d7a512fd"
+    },
+    {
+      "id": "santa-teresa-ministero",
+      "viste": {
+        "santa": "frontale"
+      },
+      "direzione": "Dalla piazza verso ovest, di fronte alla chiesa.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "M. R. Caniglia",
+      "fonte": "Ministero della Cultura, Censimento delle architetture italiane dal 1945 ad oggi",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2112",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/3/1/5/6/13156.jpg",
+      "licenza": null,
+      "nota": "Vista diurna del prospetto principale. Laterizio ocra, aperture delle torri, balaustre, grande arco vetrato, cuspide del portale centrale e scalinata.",
+      "sha256": "c270c132b95c188b160364e4b15a167c521a8e04ce456f02241135cb6dbe2082"
     }
   ]
 }

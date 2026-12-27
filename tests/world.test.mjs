@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { Scene, Texture } from 'three'
+import { Raycaster, Scene, Texture, Vector3 } from 'three'
 import { center, centerTile, corsoTile, inset, oldTownTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
 import { Flight, insideArea, neutral, duration, spatialIndex, tourPose } from '../src/flight.ts'
@@ -163,23 +163,73 @@ test('Sopra un tetto si scende nello spazio libero più vicino, altrimenti si ri
   assert.deepEqual(person.pose,start)
 })
 
-test('Si salgono le scale fino alla soglia del Duomo e del Rendano',()=>{
+test('Si salgono le scale fino alla soglia del Duomo',()=>{
   const person=pedestrian()
-  for(const [point,d] of [
-    [s=>toWorld(front.u+s*Math.sin(front.turn),front.v-s*Math.cos(front.turn)),23],
-    [s=>frame(260.5,341.4,52).p2(s,0),15]
-  ]) {
-    const [x,z]=point(d), [u,v]=point(0)
-    const heading=Math.atan2(u-x,z-v)*180/Math.PI
-    assert.ok(person.land({x,z,heading,pitch:0}))
-    const start=person.pose.y
-    for(let i=0;i<80;i++) person.step(.1,{...neutral(),forward:1,boost:true})
-    const p=person.pose, distance=Math.hypot(u-p.x,v-p.z)
-    assert.ok(p.y>start+1 && distance>=.45 && distance<.6)
-    assert.equal(person.speed,0)
-    person.reset(p)
-    assert.equal(person.walker,null)
-    assert.ok(person.pose.y>person.obstacle(p.x,p.z))
+  const point=s=>toWorld(front.u+s*Math.sin(front.turn),front.v-s*Math.cos(front.turn))
+  const [x,z]=point(23), [u,v]=point(0), heading=Math.atan2(u-x,z-v)*180/Math.PI
+  assert.ok(person.land({x,z,heading,pitch:0}))
+  const start=person.pose.y
+  for(let i=0;i<80;i++) person.step(.1,{...neutral(),forward:1,boost:true})
+  const p=person.pose, distance=Math.hypot(u-p.x,v-p.z)
+  assert.ok(p.y>start+1 && distance>=.45 && distance<.6)
+  assert.equal(person.speed,0)
+  person.reset(p)
+  assert.equal(person.walker,null)
+  assert.ok(person.pose.y>person.obstacle(p.x,p.z))
+})
+
+test('Le nove pedate del Rendano sono visibili e percorribili fino alle tre arcate',()=>{
+  const f=frame(260.5,341.4,52), theatre=scene.getObjectByName('rendano')
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+  theatre.updateMatrixWorld(true)
+  for (const v of [-6.1,0,6.1]) {
+    for (let i=0;i<9;i++) {
+      const [x,z]=f.p2((i+.5)*.42,v), height=footway(x,z)
+      ray.ray.origin.set(x,269,z)
+      const hit=ray.intersectObject(theatre,true)[0]
+      assert.ok(hit && Math.abs(hit.point.y-height)<.001,`pedata ${i+1}, v=${v}`)
+      assert.ok(height>ground(x,z)+.02,`pedata coperta ${i+1}, v=${v}`)
+      if(i) assert.ok(Math.abs(footway(...f.p2((i-.5)*.42,v))-height-.225)<.001)
+    }
+    const [x,z]=f.p2(6.5,v), [u,w]=f.p2(-2.8,v), person=pedestrian()
+    assert.ok(person.land({x,z,heading:232,pitch:0}))
+    assert.deepEqual([person.pose.x,person.pose.z],[x,z])
+    const start=person.pose.y, dt=(6.5+2.8)/(20/3.6)/60
+    for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
+    assert.ok(Math.hypot(person.pose.x-u,person.pose.z-w)<.001,`salita v=${v}`)
+    assert.ok(person.pose.y>start+1.5)
+    assert.ok(person.obstacle(u,w)>person.pose.y+10)
+    person.pose.heading=52
+    for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
+    assert.ok(Math.hypot(person.pose.x-x,person.pose.z-z)<.001,`discesa v=${v}`)
+    assert.ok(Math.abs(person.pose.y-start)<.001)
+  }
+  for(const v of [-10.1,10.1]) assert.equal(footway(...f.p2(2,v)),-Infinity)
+  for(const v of [-9.15,-3.05,3.05,9.15]) assert.equal(footway(...f.p2(-.5,v)),-Infinity)
+  assert.equal(footway(...f.p2(-5,0)),-Infinity)
+})
+
+test('La scala di Santa Teresa emerge dal terreno lungo tutta la facciata',()=>{
+  const church=scene.getObjectByName('santa-teresa'), ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+  church.updateMatrixWorld(true)
+  for (const z of [-1004,-991,-981]) {
+    const front=-709.03+.045*(z+991)
+    for (let i=0;i<9;i++) {
+      const x=front+.1+(i+.6)*.85, y=footway(x,z)
+      ray.ray.origin.set(x,251,z)
+      const hit=ray.intersectObject(church,true)[0]
+      assert.ok(hit && Math.abs(hit.point.y-y)<.001,`pedata ${i+1}, z=${z}`)
+      assert.ok(y>ground(x,z)+.02)
+    }
+    const x=front+8.45, end=front+.8, person=pedestrian(), dt=(x-end)/(20/3.6)/60
+    assert.ok(person.land({x,z,heading:270,pitch:0}))
+    assert.deepEqual([person.pose.x,person.pose.z],[x,z])
+    const low=person.pose.y
+    for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
+    assert.ok(Math.abs(person.pose.x-end)<.001 && person.pose.y>low+.9,`salita z=${z}`)
+    person.pose.heading=90
+    for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
+    assert.ok(Math.abs(person.pose.x-x)<.001 && Math.abs(person.pose.y-low)<.001,`discesa z=${z}`)
   }
 })
 

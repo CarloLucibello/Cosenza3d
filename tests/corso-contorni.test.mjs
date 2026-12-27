@@ -1,8 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { Raycaster, Vector3 } from 'three'
 import sud from '../src/corso/sud.ts'
 import centro from '../src/corso/centro.ts'
 import nord from '../src/corso/nord.ts'
+import { palazzi as model } from '../src/corso/palazzo.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
@@ -38,5 +40,25 @@ test('I contorni divisi lungo il LiDAR hanno lati di almeno 1 m, la stessa area 
     for (let x = Math.min(...xs) + .25; x < Math.max(...xs); x += .5) for (let z = Math.min(...zs) + .25; z < Math.max(...zs); z += .5)
       if (parts.filter(p => inside([x, z], p.ring) && !(p.holes ?? []).some(h => inside([x, z], h))).length > 1) twice++
     assert.ok(twice * .25 <= 1, `${name}: ${twice * .25} m² coperti due volte`)
+  }
+})
+
+test('Le fasce balconiere di Bilotti si raccordano allo spigolo anche su telefono',()=>{
+  const body=nord.palazzi.find(p=>p.name==='Palazzo rosato a nord-est di Piazza Bilotti')
+  const attic=nord.palazzi.find(p=>p.name==='Attico arretrato del palazzo rosato di Bilotti')
+  const normal=(a,b)=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[1]-a[1])/l,(a[0]-b[0])/l] }
+  for(const mobile of [false,true]) {
+    const {object,obstacles}=model([{replace:[],palazzi:[body,attic]}],()=>0,mobile)
+    object.updateMatrixWorld(true)
+    for (const i of [3,4,5]) {
+      const [a,b,c]=body.ring.slice(i-1,i+2),u=normal(a,b),v=normal(b,c),d=1+u[0]*v[0]+u[1]*v[1]
+      const x=b[0]+.55*(u[0]+v[0])/d,z=b[1]+.55*(u[1]+v[1])/d
+      const ray=new Raycaster(new Vector3(x,body.ground+.3,z),new Vector3(0,-1,0))
+      const hit=ray.intersectObject(object,true)[0]
+      assert.ok(hit && Math.abs(hit.point.y-body.ground-.02)<.001,`giunto ${i} ${mobile?'telefono':'desktop'}`)
+    }
+    assert.ok(attic.ring.every(p=>inside(p,body.ring)))
+    assert.ok(Math.abs(obstacles[0].top-(body.ground+body.floors*body.floor+body.roof.attic))<.001)
+    assert.ok(obstacles[1].top>obstacles[0].top+3)
   }
 })

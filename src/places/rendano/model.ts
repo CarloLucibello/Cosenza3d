@@ -6,11 +6,11 @@ import { monuments } from './monuments.ts'
 
 // u: along the main axis towards the square (azimuth 52°), v: to the right (south-east), heights above the portico floor.
 const f = frame(260.5, 341.4, 52)
-const FLOOR = 265.3
-// Heights were read off photos, then stretched to the LiDAR.
-// One vertical factor for the whole front, arcades included: the LiDAR puts the roofs at 23.2 m above the portico.
+const FLOOR = 267.3
+// Raise the portico to the stair landing while keeping the LiDAR-calibrated cornice and roofs.
 const STRETCH = 1.235
-const Y = (h: number) => FLOOR + (h > 0 ? h * STRETCH : h)
+const PORTICO_STRETCH = (265.3 + 8 * STRETCH - FLOOR) / 8
+const Y = (h: number) => FLOOR + (h < 0 ? h : Math.min(h, 8) * PORTICO_STRETCH + Math.max(0, h - 8) * STRETCH)
 
 function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const base = (x: number, z: number) => ground(x, z) - 1.2
@@ -83,7 +83,7 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   // Portico: three arches on the square, one on each flank.
   const arches = [-6.1, 0, 6.1].map(c => ({ c, w: 3.5, top: 6.9 }))
   const flank = [{ c: -3, w: 3, top: 6.6 }]
-  const upright = f.matrix(0, Y(0), 0).scale(new THREE.Vector3(1, STRETCH, 1))
+  const upright = f.matrix(0, Y(0), 0).scale(new THREE.Vector3(1, PORTICO_STRETCH, 1))
   k.add('cream', arcade(-10.6, 10.6, 8, arches, 1.1), upright)
   for (const v of [-10.6, 9.5]) {
     const m = new THREE.Matrix4().makeRotationY(Math.PI / 2).setPosition(v, 0, 0)
@@ -95,6 +95,7 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const lower = f.rect(-7, 0, -10.6, 10.6)
   k.walls('cream', dense(lower), base, Y(-0.02))
   k.cap('stone', lower, Y(-0.02))
+  obstacles.push({ ring: lower, top: Y(-0.02), tread: true })
   k.cap('tan', f.rect(-4.8, -1.1, -9.5, 9.5), Y(7.6), [], true)
   box('shade', -7, -4.8, -9.5, 9.5, -0.02, 7.6)
   for (const s of [-6.1, 0, 6.1]) {
@@ -216,9 +217,20 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const rear: Wall = (s, d = 0) => f.p2(-20 - d, s)
   panel('tan', rear, 0, 21.2, 8, 17.35, 0.03)
   for (const s of [-13.5, 13.5]) panel('tan', rear, s, 5.8, 8, 15.95, 0.03)
-  block(f.rect(-20.7, 0, -11.4, 11.4), 20.4)
-  block(f.rect(-20.7, 0.8, -11.4, 11.4), 20.4, true)
+  block(f.rect(-20.7, -4.8, -11.4, 11.4), 20.4)
+  block(f.rect(-4.8, 0.8, -11.4, 11.4), 20.4, true)
   block(f.rect(-1, 0.8, -5.2, 5.2), 22.1, true)
+  let pillar = -10.6
+  for (const { c, w } of arches) {
+    block(f.rect(-1.1, 0, pillar, c - w / 2), 8)
+    pillar = c + w / 2
+  }
+  block(f.rect(-1.1, 0, pillar, 10.6), 8)
+  for (const v of [-10.6, 9.5]) {
+    const { c, w } = flank[0]
+    block(f.rect(-7, c - w / 2, v, v + 1.1), 8)
+    block(f.rect(c + w / 2, -1.1, v, v + 1.1), 8)
+  }
   for (const sign of [-1, 1]) block(sign < 0 ? f.rect(-20.7, -6.3, -17.1, -11.4) : f.rect(-20.7, -6.3, 11.4, 17.1), 18)
 
   // Horseshoe auditorium with its dark, shallow roof.
@@ -260,14 +272,16 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
 
   // Front steps down to the square, between two low pink parapets.
   for (let i = 0; i < 9; i++) {
-    const ring = f.rect(i * .42, (i + 1) * .42, -8.9, 8.9), h = -.02 - i * .24
-    solid('stone', ring, h)
-    obstacles.push({ring, top: Y(h), tread: true})
+    const u = (i + 1) * .42, ring = f.rect(i * .42, u, -8.9, 8.9), h = -.02 - i * .225
+    solid('steps', ring, h)
+    panel('stone', front(u), 0, 17.8, h - .045, h, .006)
+    obstacles.push({ ring, top: Y(h), tread: true })
   }
   for (const v of [-10.1, 10.1]) {
-    const ring = f.rect(.05, 3.9, v - 1.2, v + 1.2)
-    solid('salmon', ring, -.5, 'stone')
-    block(ring, -.5)
+    const ring = f.rect(-.12, 3.78, v - 1.2, v + 1.2), coping = offset(ring, .06)
+    solid('salmon', ring, -.4)
+    k.prism('stone', coping, Y(-.4), Y(-.3))
+    block(coping, -.3)
   }
 
   // Terrace walls with pink panels and balustrade on both sides of the front.
@@ -293,7 +307,7 @@ function build(ground: Ground) {
   monuments(kit, ground, obstacles)
   const object = kit.build({
     cream: paint(0xf0e3c8), salmon: paint(0xe58f6a), coppi: paint(0xccab93, 'roof'), slate: paint(0x716a62), shade: paint(0xb56f56),
-    tan: paint(0xdcc199), white: paint(0xefebe0), stone: paint(0xbfb8a9), glass: paint(0x52606c, 'smooth'),
+    tan: paint(0xdcc199), white: paint(0xefebe0), stone: paint(0xbfb8a9), steps: paint(0x8e8a82, 'stone'), glass: paint(0x52606c, 'smooth'),
     bronze: paint(0x5d7a69, 'smooth'),
   })
   return { object, obstacles }

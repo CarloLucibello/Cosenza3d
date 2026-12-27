@@ -31,3 +31,5 @@ Le fotografie servono al confronto visivo. Per le immagini di Commons qui elenca
 
 ## Confronti
 Punto di vista e foto: Carlo Bilotti (-568,-1366, verso 318°), Kennedy 1 e 2, Filosofi 0, 2, 3 e 7. Differenze rimaste: il pavimento reale è più vario, le figure di Gallo hanno sagome più complesse, il padiglione ha montanti più sottili, la posizione di aperture, pali e seconda rampa è incerta.
+
+La scheda del [palazzo all'angolo nord-est](bilotti-angolo-nord-est.md) descrive i parapetti dei balconi e l'attico visibili dietro il lato est della piazza.

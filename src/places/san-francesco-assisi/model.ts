@@ -37,18 +37,102 @@ function win(k: Kit, w: Wall, s: number, y: number, width: number, height: numbe
   put('dark', width / 2, y, y + height, 0.14)
 }
 
-/** Closed slab across the facade between u0 and u1, with the outline given as [v, y] pairs. */
-function slab(k: Kit, m: string, u0: number, u1: number, profile: [number, number][]) {
-  const at = (u: number) => profile.map(([v, y]) => f.p3(u, y, v))
-  const a = at(u0), b = at(u1), z = f.p3(0, 0, 0), s = f.p3(-1, 0, 0)
-  const out: P3 = [s[0] - z[0], 0, s[2] - z[2]]
-  k.face(m, out, ...a)
-  k.face(m, [-out[0], 0, -out[2]], ...b)
-  const c = f.p3((u0 + u1) / 2, profile.reduce((t, p) => t + p[1], 0) / profile.length, 0)
-  a.forEach((p, i) => {
-    const j = (i + 1) % a.length
-    k.face(m, [(p[0] + a[j][0]) / 2 - c[0], (p[1] + a[j][1]) / 2 - c[1], (p[2] + a[j][2]) / 2 - c[2]], p, a[j], b[j], b[i])
-  })
+function facade(k: Kit, y0: number) {
+  const shape = new THREE.Shape()
+  const outline: [number, number][] = [[-9.2, y0 - 1.5], [9.3, y0 - 1.5], [9.3, y0 + 8.3], [5.8, y0 + 9.3], [5.8, y0 + 16.4], [0, y0 + 19.4], [-5.8, y0 + 16.4], [-5.8, y0 + 9.3], [-9.2, y0 + 8.3]]
+  shape.moveTo(...outline[0])
+  for (const p of outline.slice(1)) shape.lineTo(...p)
+  shape.closePath()
+  const hole = (points: [number, number][]) => {
+    const path = new THREE.Path()
+    const winding = [...points].reverse()
+    path.moveTo(...winding[0])
+    for (const p of winding.slice(1)) path.lineTo(...p)
+    path.closePath()
+    shape.holes.push(path)
+  }
+  const arch = (center: number, base: number, half: number, spring: number) => {
+    const path = new THREE.Path()
+    path.moveTo(center - half, base)
+    path.lineTo(center - half, spring)
+    path.absarc(center, spring, half, Math.PI, 0, true)
+    path.lineTo(center + half, base)
+    path.closePath()
+    shape.holes.push(path)
+  }
+  const center = 0
+  arch(center, y0, 2.2, y0 + 3.4)
+  hole([[center - 1.55, y0 + 9.55], [center + 1.55, y0 + 9.55], [center + 1.55, y0 + 13.05], [center - 1.55, y0 + 13.05]])
+  for (const v of [-4.25, 4.25]) arch(v, y0 + 9.25, 0.9, y0 + 11.9)
+  const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.72, bevelEnabled: false, curveSegments: 10 })
+  k.add('facade', geometry, f.matrix(0.6, 0, 0))
+
+  const panel = (m: string, v0: number, v1: number, bottom: number, top: number, u: number, depth = 0.12) => {
+    const box = new THREE.BoxGeometry(v1 - v0, top - bottom, depth)
+    k.add(m, box, f.matrix(u, (bottom + top) / 2, (v0 + v1) / 2))
+  }
+  // Sandstone window surround and recessed blue glazing.
+  panel('ochre', center - 1.88, center - 1.55, y0 + 9.25, y0 + 13.35, -0.28, 0.22)
+  panel('ochre', center + 1.55, center + 1.88, y0 + 9.25, y0 + 13.35, -0.28, 0.22)
+  panel('ochre', center - 1.55, center + 1.55, y0 + 9.25, y0 + 9.62, -0.28, 0.22)
+  panel('ochre', center - 1.55, center + 1.55, y0 + 12.98, y0 + 13.35, -0.28, 0.22)
+  panel('glass', center - 1.53, center + 1.53, y0 + 9.62, y0 + 12.98, 0.48, 0.05)
+  for (let i = 1; i < 3; i++) panel('mullion', center - 1.53 + i * 1.02 - 0.04, center - 1.53 + i * 1.02 + 0.04, y0 + 9.62, y0 + 12.98, 0.31, 0.09)
+  for (let i = 1; i < 5; i++) panel('mullion', center - 1.53, center + 1.53, y0 + 9.62 + i * 0.672 - 0.04, y0 + 9.62 + i * 0.672 + 0.04, 0.31, 0.09)
+  panel('ochre', center - 1.75, center + 1.75, y0 + 9.18, y0 + 9.34, -0.2, 0.16)
+  panel('ochre', center - 1.75, center + 1.75, y0 + 13.27, y0 + 13.43, -0.2, 0.16)
+
+  // Projecting archivolt around the portal, with a timber door set behind it.
+  const doorShape = new THREE.Shape()
+  doorShape.moveTo(center - 2.02, y0 + 0.08)
+  doorShape.lineTo(center - 2.02, y0 + 3.36)
+  doorShape.absarc(center, y0 + 3.36, 2.02, Math.PI, 0, true)
+  doorShape.lineTo(center + 2.02, y0 + 0.08)
+  doorShape.closePath()
+  k.add('wood', new THREE.ExtrudeGeometry(doorShape, { depth: 0.1, bevelEnabled: false, curveSegments: 12 }), f.matrix(0.48, 0, 0))
+  for (const v of [-1.34, -0.68, 0, 0.68, 1.34]) {
+    const height = 3.36 + Math.sqrt(Math.max(0, 2.02 ** 2 - v ** 2)) - 0.18
+    k.add('doorline', new THREE.BoxGeometry(0.035, height, 0.025), f.matrix(0.34, y0 + 0.12 + height / 2, v))
+  }
+  for (const v of [center - 2.2, center + 2.2]) panel('trim', v - 0.12, v + 0.12, y0 + 0.05, y0 + 3.4, -0.23, 0.2)
+  k.add('trim', new THREE.TorusGeometry(2.3, 0.14, 8, 32, Math.PI), f.matrix(-0.23, y0 + 3.4, center))
+  k.add('trim', new THREE.TorusGeometry(2.12, 0.055, 6, 32, Math.PI), f.matrix(-0.25, y0 + 3.4, center))
+  panel('trim', center - 2.34, center + 2.34, y0 - 0.05, y0 + 0.12, -0.23, 0.22)
+  panel('wood', center - 0.035, center + 0.035, y0 + 0.12, y0 + 3.35, 0.34, 0.04)
+
+  for (const v of [-4.25, 4.25]) {
+    panel('niche', v - 0.98, v + 0.98, y0 + 9.2, y0 + 13.05, 0.66, 0.1)
+    for (const edge of [-1, 1]) panel('trim', v + edge * 1.02 - 0.09, v + edge * 1.02 + 0.09, y0 + 9.22, y0 + 11.9, -0.2, 0.14)
+    k.add('trim', new THREE.TorusGeometry(1.02, 0.11, 6, 20, Math.PI), f.matrix(-0.2, y0 + 11.9, v))
+    panel('trim', v - 1.08, v + 1.08, y0 + 9.14, y0 + 9.3, -0.2, 0.14)
+  }
+
+  const statue = (v: number, pose: 'draped' | 'prayer') => {
+    const base = y0 + 9.37, u = 0.27
+    const add = (geometry: THREE.BufferGeometry, vv: number, yy: number, uu: number) => k.add('statue', geometry, f.matrix(uu, yy, vv))
+    const limb = (a: [number, number, number], b: [number, number, number], r0: number, r1: number) => {
+      const p = new THREE.Vector3(...f.p3(u + a[0], base + a[1], v + a[2]))
+      const q = new THREE.Vector3(...f.p3(u + b[0], base + b[1], v + b[2])), delta = q.clone().sub(p)
+      const g = new THREE.CylinderGeometry(r1, r0, delta.length(), 7)
+      g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), delta.normalize()))
+      k.add('statue', g.translate(...p.add(q).multiplyScalar(0.5).toArray()))
+    }
+    add(new THREE.BoxGeometry(1.55, 0.18, 0.42), v, base + 0.07, u - 0.05)
+    add(new THREE.CylinderGeometry(0.25, 0.38, 1.42, 10), v, base + 0.9, u)
+    add(new THREE.SphereGeometry(0.24, 10, 8).scale(.88, 1.15, .9), v, base + 1.82, u)
+    if (pose === 'draped') {
+      limb([0,1.52,-.23],[-.12,.94,-.34],.12,.08)
+      limb([0,1.52,.23],[-.18,1.26,.08],.12,.08)
+    } else {
+      for (const sign of [-1,1]) {
+        limb([0,1.52,sign*.23],[-.16,1.09,sign*.29],.12,.09)
+        limb([-.16,1.09,sign*.29],[-.24,1.36,0],.09,.07)
+      }
+      add(new THREE.SphereGeometry(0.09, 8, 6), v, base + 1.41, u - 0.25)
+    }
+  }
+  statue(-4.25, 'draped')
+  statue(4.25, 'prayer')
 }
 
 export default {
@@ -96,21 +180,33 @@ export default {
     // --- Church ---
     const y0 = ground(...f.p2(0, 0)), aisle = y0 + 7.4, naveEave = y0 + 16.4, naveRidge = y0 + 19.4
     const arm = f.rect(24.6, 38, 9.2, 23.4)
-    k.walls('wall', CHURCH, foot, aisle)
+    CHURCH.forEach((a, i) => {
+      if (i === 0 || i === CHURCH.length - 1) return
+      const b = CHURCH[(i + 1) % CHURCH.length]
+      const sign = Math.sign(THREE.ShapeUtils.area(CHURCH.map(p => new THREE.Vector2(...p))))
+      const out: P3 = [(b[1] - a[1]) * sign, 0, (a[0] - b[0]) * sign]
+      k.face('wall', out, [a[0], foot(...a), a[1]], [b[0], foot(...b), b[1]], [b[0], aisle, b[1]], [a[0], aisle, a[1]])
+    })
     k.cap('tiles', CHURCH, aisle)
     k.band('trim', CHURCH, aisle - 0.6, aisle - 0.25, 0.2)
-    // Aisle roofs lean against the nave walls.
-    // The nave is off the axis of the frame: its ridge is at v = 2.3 in the LiDAR, and it covers the aisle on the right.
-    const [nv0, nv1] = [-4.6, 9.2]
-    k.face('tiles', [0, 1, 0], f.p3(0.4, aisle - 0.3, -9.5), f.p3(35.3, aisle - 0.3, -9.5), f.p3(35.3, y0 + 9, nv0), f.p3(0.4, y0 + 9, nv0))
-    // Nave above the aisles, running into the crossing.
-    const nave = f.rect(0.1, 35.3, nv0, nv1)
+    // The front of the nave joins the centered pediment; further back the ridge follows the measured offset.
+    const [nv0, nv1] = [-4.6, 9.2], nose = .6, shoulder = 5.5, width = 5.8
+    const nave = [f.p2(nose,-width),f.p2(shoulder,nv0),f.p2(35.3,nv0),f.p2(35.3,nv1),f.p2(shoulder,nv1),f.p2(nose,width)]
     k.walls('wall', nave, y0 + 6, naveEave)
     k.band('trim', nave, naveEave - 0.6, naveEave - 0.25, 0.2)
-    k.roof('tiles', 'wall', f, [0.7, 35.3, nv0, nv1], naveEave, naveRidge, { hip1: 4, over: 0.3 })
+    const ridgeFront = f.p3(nose,naveRidge,0), ridgeBack = f.p3(shoulder,naveRidge,(nv0+nv1)/2)
+    for (const [frontV,backV] of [[-width,nv0],[width,nv1]]) {
+      k.face('tiles',[0,1,0],f.p3(nose,naveEave,frontV),f.p3(shoulder,naveEave,backV),ridgeBack,ridgeFront)
+    }
+    k.roof('tiles', 'wall', f, [shoulder,35.3,nv0,nv1], naveEave, naveRidge, { hip1: 4, over: 0 })
+    k.face('tiles',[0,1,0],f.p3(nose,aisle,-9.2),f.p3(shoulder,aisle,-9.2),f.p3(shoulder,y0+9,nv0),f.p3(nose,y0+9,-width))
+    k.face('tiles',[0,1,0],f.p3(shoulder,aisle,-9.2),f.p3(35.3,aisle,-9.2),f.p3(35.3,y0+9,nv0),f.p3(shoulder,y0+9,nv0))
+    k.face('tiles',[0,1,0],f.p3(nose,aisle,9.2),f.p3(shoulder,y0+9,nv1),f.p3(nose,y0+9,width))
+    const [outX,outZ]=f.p2(0,1), [originX,originZ]=f.p2(0,0)
+    k.face('wall',[outX-originX,0,outZ-originZ],f.p3(nose,aisle,9.2),f.p3(shoulder,aisle,9.2),f.p3(shoulder,y0+9,9.2))
     for (const sgn of [-1, 1]) {
-      const v = sgn < 0 ? nv0 : nv1, w = wall(f, [1.5, v], [24, v], [0, sgn])
-      for (const s of [4.4, 11.4, 18.4]) win(k, w, s, naveEave - 4.6, 1.4, 3, true)
+      const v = sgn < 0 ? nv0 : nv1, w = wall(f, [shoulder, v], [24, v], [0, sgn])
+      for (const s of [1.4, 8.4, 15.4]) win(k, w, s, naveEave - 4.6, 1.4, 3, true)
     }
     for (const [u, v] of [[5.4, -9.1], [13, -9.1], [20.6, -9.1]]) {
       const w = wall(f, [u - 1, v], [u + 1, v], [0, -1])
@@ -124,25 +220,38 @@ export default {
     windows(arm, armEave, [3.6], { pitch: 4, width: 1.3, height: 2.4, arch: [0], only: i => i === 1 || i === 2 })
 
     // Neoclassical facade: tall central front between two sloping wings.
-    const front = wall(f, [0, -9.1], [0, 9.2], [-1, 0])
-    slab(k, 'wall', -0.1, 0.65, [[-9.2, y0 - 1.5], [9.3, y0 - 1.5], [9.3, y0 + 8.3], [5.2, y0 + 9.3], [5.2, y0 + 13.2], [0, y0 + 16], [-5.2, y0 + 13.2], [-5.2, y0 + 9.3], [-9.2, y0 + 8.3]])
-    k.band('ochre', f.rect(-0.12, 0.1, -9.3, 9.4), y0 + 6.7, y0 + 7.6, 0.12)
-    for (const [v, h] of [[-9.2, 8.3], [-5.2, 13.2], [-2, 13], [2, 13], [5.2, 13.2], [9.3, 8.3]] as [number, number][]) {
-      if (Math.abs(v) < 3) continue
-      k.add('trim', new THREE.BoxGeometry(0.9, h + 1.4, 0.55), f.matrix(-0.3, y0 - 0.8 + (h + 1.4) / 2, v + (v > 0 ? -0.45 : 0.45)))
+    facade(k, y0)
+    const moulding = (m:string, v0:number, h0:number, v1:number, h1:number, thick:number, depth:number) => {
+      const length = Math.hypot(v1-v0,h1-h0), angle = Math.atan2(h1-h0,v1-v0)
+      k.add(m,new THREE.BoxGeometry(length,thick,depth),f.matrix(-.23-depth/2,y0+(h0+h1)/2,(v0+v1)/2).multiply(new THREE.Matrix4().makeRotationZ(angle)))
     }
-    for (const t of [-1, 1]) k.face('ochre', [-1, 0.4, 0], f.p3(-0.2, y0 + 13.2, 5.2 * t), f.p3(-0.2, y0 + 16.1, 0), f.p3(-0.4, y0 + 16.1, 0), f.p3(-0.4, y0 + 13.2, 5.2 * t))
-    const mid = front.len / 2 + 0.05
-    k.panel('ochre', lerp(front, (mid - 2.2) / front.len), lerp(front, (mid + 2.2) / front.len), y0 - 0.2, y0 + 5.6, front.out, 0.04, 2.2)
-    win(k, front, mid, y0, 3, 4.4, true)
-    win(k, front, mid, y0 + 9.3, 2.0, 2.8)
-    for (const d of [-3.5, 3.5]) {
-      const x = mid + d, base = y0 + 9.2
-      k.panel('trim', lerp(front, (x - 0.9) / front.len), lerp(front, (x + 0.9) / front.len), base, base + 3.2, front.out, 0.1, 0.9)
-      k.panel('ochre', lerp(front, (x - 0.6) / front.len), lerp(front, (x + 0.6) / front.len), base + 0.2, base + 3, front.out, 0.15, 0.6)
+    moulding('ochre',-5.8,7.13,5.8,7.13,.77,.24)
+    moulding('trim',-6,7.62,6,7.62,.23,.44)
+    moulding('ochre',-5.9,6.65,5.9,6.65,.18,.3)
+    const pilaster = (v:number,bottom:number,top:number,w:number) => {
+      k.add('trim',new THREE.BoxGeometry(w,top-bottom,.36),f.matrix(-.27,y0+(bottom+top)/2,v))
+      for (const [h,d] of [[bottom+.12,.46],[top-.12,.52]])
+        k.add('ochre',new THREE.BoxGeometry(w+.22,.24,d),f.matrix(-.32,y0+h,v))
     }
-    solid(f.rect(0, 35.3, nv0, nv1), naveRidge + 0.2)
-    solid(f.rect(0, 35.3, -9.1, nv0), aisle + 2.2)
+    for (const v of [-5.45,-2.85,2.85,5.45]) {
+      pilaster(v,-.25,6.55,.62)
+      pilaster(v,7.8,15.65,.48)
+    }
+    for (const sign of [-1,1]) {
+      pilaster(sign*8.85,-.35,8.05,.55)
+      moulding('trim',sign*9.3,8.23,sign*5.8,9.23,.22,.38)
+      moulding('trim',sign*5.94,16.3,0,19.5,.28,.44)
+      moulding('ochre',sign*5.68,16.04,0,19.1,.12,.27)
+    }
+    moulding('trim',-5.94,16.2,5.94,16.2,.28,.45)
+    moulding('ochre',-5.8,15.91,5.8,15.91,.16,.28)
+    k.add('mullion',new THREE.BoxGeometry(.13,.96,.13),f.matrix(-.05,y0+19.95,0))
+    k.add('mullion',new THREE.BoxGeometry(.68,.13,.13),f.matrix(-.05,y0+20.11,0))
+    solid(nave, naveRidge + 0.2)
+    solid(f.rect(-.66,nose,-5.95,5.95), y0 + 20.43)
+    solid(f.rect(-.5,nose,-9.4,9.4), y0 + 9.4)
+    solid(f.rect(0,35.3,-9.3,nv0), aisle + 2.2)
+    solid(f.rect(nose,shoulder,width,9.3), aisle + 2.2)
     solid(arm, armEave + 5.2)
     solid(f.rect(35.3, 38, 9.2, 18.3), aisle + 0.3)
 
@@ -199,10 +308,11 @@ export default {
     wing(FAR, eaveOf(FAR, 8), 'hip', rows)
     solid(FAR, eaveOf(FAR, 8) + 3.7)
 
-    const object = k.build({
-      wall: paint(0xeadaae), conv: paint(0xe4dac0), trim: paint(0xf3e8cf), ochre: paint(0xc89c6c),
-      tiles: paint(0xccab93, 'roof'), dark: paint(0x4a4039, 'smooth'),
-    })
+    const materials = {
+      wall: paint(0xf0ead8), facade: paint(0xf4ebd0, 'smooth'), conv: paint(0xe4dac0), trim: paint(0xf5eddf), ochre: paint(0xc2a17c, 'stone'),
+      tiles: paint(0xccab93, 'roof'), dark: paint(0x4a4039, 'smooth'), glass: paint(0x617b89, 'smooth'), wood: paint(0x54351f, 'smooth'), doorline: paint(0x2a2118, 'smooth'), niche: paint(0xd7cbb7, 'smooth'), statue: paint(0xd0c7b5, 'smooth'), mullion: paint(0x69655c, 'smooth'),
+    }
+    const object = k.build(materials)
     return { object, obstacles }
   },
 }

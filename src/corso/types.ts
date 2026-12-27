@@ -20,6 +20,7 @@ export type Look = {
   hood?: boolean                            // moulding above the windows
   rail?: 'iron' | 'bars' | 'stone' | 'solid' | 'glass'
   railColor?: string
+  railBase?: { height: number, color: string } // solid parapet under the railing
   awning?: string | null                    // shop awnings
   bands?: boolean                           // string course at every floor
   pilasters?: string                        // vertical strips between bays
@@ -48,7 +49,7 @@ export type Palazzo = {
   look: Look
   sides?: Record<number, Side>              // by index of the side ring[i] → ring[i+1]
   // pitch = rise over run (0.3), over = eaves overhang in metres (0.6), attic = parapet height of a flat roof (0.95)
-  roof: { kind: 'hip' | 'gable' | 'flat', color?: string, pitch?: number, over?: number, attic?: number }
+  roof: { kind: 'hip' | 'gable' | 'flat', color?: string, pitch?: number, over?: number, attic?: number, equipment?: boolean } // rooftop heads and equipment, enabled by default
 }
 
 /** `replace` lists the EUBUCCO ids that the buildings stand for, whole blocks only. */

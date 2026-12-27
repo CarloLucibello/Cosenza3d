@@ -103,7 +103,7 @@ test('Le partenze sono libere e il pilotaggio rispetta i quattro limiti del sett
   }
 })
 
-test('Si può scendere a piedi in tutti e quattro i punti della zona ovest',()=>{
+test('Si può scendere a piedi nella zona ovest e attraversare il varco della Cittadella',()=>{
   const street=new Scene()
   const trees=vegetation(street,network.trees,ground,false,new Texture(),flight.obstacle)
   const furniture=streetDetails(street,network,ground,flight.obstacle,west)
@@ -120,6 +120,17 @@ test('Si può scendere a piedi in tutti e quattro i punti della zona ovest',()=>
     person.step(.1,{...neutral(),forward:1})
     assert.ok(person.walker.distance>0,name)
   }
+  const a=[-2256,-2266.5], b=[-2220,-2279.6], len=Math.hypot(b[0]-a[0],b[1]-a[1])
+  const dx=(b[0]-a[0])/len, dz=(b[1]-a[1])/len
+  const at=(s,d)=>[a[0]+s*dx+d*dz,a[1]+s*dz-d*dx]
+  const [x,z]=at(13.8,3), [u,v]=at(13.8,-7)
+  assert.ok(person.land({x,z,heading:Math.atan2(u-x,z-v)*180/Math.PI,pitch:0}))
+  assert.deepEqual([person.pose.x,person.pose.z],[x,z])
+  for(let i=0;i<18;i++) person.step(.1,{...neutral(),forward:1})
+  assert.ok(Math.hypot(person.pose.x-u,person.pose.z-v)<.001)
+  assert.equal(footway(...at(5,0)),-Infinity)
+  assert.equal(footway(...at(22,0)),-Infinity)
+  assert.ok(flight.obstacle(...at(5,0))>ground(...at(5,0))+1.9)
 })
 
 test('Accanto alla rampa le strade sono in piano e il muro regge il terreno delle case',()=>{

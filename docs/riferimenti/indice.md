@@ -2,7 +2,7 @@
 
 [Atlante per settore](atlante/README.md) · [Come leggere e aggiornare il catalogo](README.md) · [Ricerca e sequenze stradali](ricerca.md)
 
-**510 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **7 su 25** · Con una sola vista **9** · Senza nessuna delle due **9**.
+**511 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **7 su 25** · Con una sola vista **9** · Senza nessuna delle due **9**.
 
 I nomi cliccabili aprono il gioco. I numeri aprono le foto elencate sotto ogni tabella. Per ogni isolato servono una frontale e uno scorcio. Le immagini storiche, i dettagli e le viste dall’alto restano disponibili per approfondire il confronto.
 
@@ -657,7 +657,7 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 | <a id="quartieri-centro_moro"></a>[Scuola Don Milani e via Aldo Moro](https://carlolucibello.github.io/cosenza3d-play/?view=-720,314,-1998,313,-36&hud=0) · luogo · [F2](atlante/README.md#f2) | [7][qc-288528] | — | — | [8][qc-288534] | Verificare ingresso, rete e parcheggio con un’unica vista ampia. |
 | <a id="quartieri-centro_derada"></a>[Scuola dell’infanzia di via De Rada](https://carlolucibello.github.io/cosenza3d-play/?view=-935,302,-1401,295,-33&hud=0) · luogo · [E3](atlante/README.md#e3) | [10][qc-196883] | [9][qc-196884] | — | — | Controllare l’orientamento dei due bracci della scuola rispetto al cancello. |
 | <a id="quartieri-centro_galluppi"></a>[Via Galluppi](https://carlolucibello.github.io/cosenza3d-play/?view=-825,304,-1089,310,-27&hud=0) · luogo · [E4](atlante/README.md#e4) | — | [12][qc-227659] | [11][qc-230500] | — | Localizzare il tratto ripreso in base alla fila dei balconi e agli incroci. |
-| <a id="quartieri-centro_santa"></a>[Piazza e chiesa di Santa Teresa](https://carlolucibello.github.io/cosenza3d-play/?view=-655,258,-990,268,1&hud=0) · luogo · [F4](atlante/README.md#f4) | [13][qc-294639] | [14][qc-279444], [15][qc-281940] | — | — | Allineare l’inquadratura con il rosone e riprendere le due quinte laterali. |
+| <a id="quartieri-centro_santa"></a>[Piazza e chiesa di Santa Teresa](https://carlolucibello.github.io/cosenza3d-play/?view=-655,258,-990,268,1&hud=0) · luogo · [F4](atlante/README.md#f4) | [13][qc-294639], [40][santa-teresa-ministero] | [14][qc-279444], [15][qc-281940] | — | — | Misurare gradini e portali, riprendere la grande vetrata, le torri e le due quinte laterali. |
 | <a id="quartieri-centro_alimena"></a>Viale degli Alimena · luogo · [F4](atlante/README.md#f4) | [17][qc-169575] | [16][qc-309847] | — | [18][qc-137001] | Vedere la successione dei portoni e le distanze fra le aiuole e i tavolini. |
 | <a id="quartieri-centro_misasi"></a>Via Riccardo Misasi, già via Roma · luogo | — | [19][qc-299230], [20][qc-287582], [21][qc-189492] | — | — | Riconoscere i tratti dalle scuole e dagli incroci prima di assegnare un settore. |
 | <a id="quartieri-centro_piave"></a>Via Piave · luogo · [F5](atlante/README.md#f5) | [23][qc-138726] | — | — | — | Verificare l’angolo del palazzo ocra e il lato opposto del marciapiede. |
@@ -709,6 +709,7 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 | 37 · [europa-giardino] **storica** | 2013-08-14 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Piazza_Europa_-_panoramio.jpg>) · CC BY 3.0 | Dal bordo della piazza verso le chiome. | Alberi fitti sul fronte dello slargo e curva della strada. |
 | 38 · [europa-gradini] **storica** | 2008-08-02 (scatto) | Luposilano1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:PIAZZA_EUROPA_COSENZA.JPG>) · Pubblico dominio | Di fronte all’accesso alberato. | Rampe e parapetti sul lato del giardino. |
 | 39 · [loreto-pedana] **storica** | 2013-08-14 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Piazza_Loreto_-_panoramio.jpg>) · CC BY 3.0 | Dal margine della piazza attraverso i gradoni. | Rialzo, filari e fronti chiari sul fondo dello slargo. |
+| 40 · [santa-teresa-ministero] | 2017 (scatto) | M. R. Caniglia · [Ministero della Cultura, Censimento delle architetture italiane dal 1945 ad oggi](<https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2112>) | Dalla piazza verso ovest, di fronte alla chiesa. | Vista diurna del prospetto principale. Laterizio ocra, aperture delle torri, balaustre, grande arco vetrato, cuspide del portale centrale e scalinata. |
 
 [qc-294720]: <https://quicosenza.it/news/wp-content/uploads/2026/06/Cosenza-fontane-piazza-loreto-caruso.jpg>
 [qc-270694]: <https://quicosenza.it/news/wp-content/uploads/2025/09/Piazza-Loreto.jpg>
@@ -749,6 +750,7 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 [europa-giardino]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Piazza_Europa_-_panoramio.jpg/960px-Piazza_Europa_-_panoramio.jpg>
 [europa-gradini]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/PIAZZA_EUROPA_COSENZA.JPG/960px-PIAZZA_EUROPA_COSENZA.JPG>
 [loreto-pedana]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Piazza_Loreto_-_panoramio.jpg/960px-Piazza_Loreto_-_panoramio.jpg>
+[santa-teresa-ministero]: <https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/3/1/5/6/13156.jpg>
 
 <a id="quartieri-esterni"></a>
 
