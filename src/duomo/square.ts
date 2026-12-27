@@ -1,150 +1,110 @@
 import { Builder, Frame, type V3 } from './build.ts'
 import type { G } from './church.ts'
-import { front, lowerStairs, squareLocal, toWorld, upperStairs } from './plan.ts'
-import { clamp, random, type Obstacle, type Point } from '../geo.ts'
+import { front, portalY, squareLocal, squareWorld } from './plan.ts'
+import { brink, columns, exposed, parapet, reach, stairs, stairTop, stepsObstacle, terrace, treadTop } from './piazza.ts'
+import { random, type Obstacle, type Point } from '../geo.ts'
 import { addPlants, kinds, plant } from '../vegetation.ts'
 
-type Flight = { start: number, end: number, count: number, half: number, rows: number, y0: (a: number) => number, y1: (a: number) => number }
-interface Level { d0: number, d1: number, k: number, flight: Flight | null, landing: boolean, half: number, rows: number }
+type Tint = [number, number, number]
+const WHITE: Tint = [1, 1, 1], TREAD: Tint = [.225, .22, .212], RISER: Tint = [.1, .096, .083], EDGE: Tint = [.15, .148, .15]
+const WALL: Tint = [.2, .185, .15], COPING: Tint = [.1, .1, .075]
+const nosing = .22
 
-// The surveyed profile has a steep flight, a broad resting shelf and a shorter lower flight.
-function profile() {
-  const upper: Flight = { ...upperStairs, rows: 12 }
-  const lower: Flight = { ...lowerStairs, rows: 36 }
-  const levels: Level[] = [{ d0: 0, d1: upper.start, k: 0, flight: upper, landing: false, half: upper.half, rows: upper.rows }]
-  const append = (flight: Flight) => {
-    for (let k = 1; k <= flight.count; k++) {
-      const d0 = flight.start + (flight.end - flight.start) * (k - 1) / flight.count
-      const d1 = flight.start + (flight.end - flight.start) * k / flight.count
-      levels.push({ d0, d1, k, flight, landing: false, half: flight.half, rows: flight.rows })
-    }
-  }
-  append(upper)
-  levels.push({ d0: upper.end, d1: lower.start, k: 0, flight: null, landing: true, half: lower.half, rows: lower.rows })
-  append(lower)
-  return { levels, end: lower.end, upper, lower }
-}
-
-const DARK_TREAD: [number, number, number] = [.5, .49, .46], RISER: [number, number, number] = [.2, .195, .185], LIGHT: [number, number, number] = [.92, .91, .89]
-const smooth = (t: number) => { const x = Math.min(1, Math.max(0, t)); return x * x * (3 - 2 * x) }
-
-export function addSquare(b: Builder, g: G, base: number): Obstacle[] {
-  const obstacles: Obstacle[] = []
-  const c = Math.cos(front.turn), s = Math.sin(front.turn)
-  const frame = new Frame([front.u, front.v], [c, s], [s, -c])
+/** The two flights and what stands on the square, in the frame of the facade. The ground itself is drawn by the terrain. */
+export function addSquare(b: Builder, g: G): Obstacle[] {
+  const c = Math.cos(front.turn), s = Math.sin(front.turn), frame = new Frame([front.u, front.v], [c, s], [s, -c])
   b.frame = frame
-  const gf = (a: number, d: number) => { const [u, , v] = frame.p([a, 0, d]); return g(u, v) }
-  const { levels, end, upper, lower } = profile()
-  const skin = .05
-  const round = (a: number) => smooth((Math.abs(a) - (upper.half + 1.3)) / (lower.half - upper.half - 1.3))
-  const depth = (l: Level, a: number, d: number) => {
-    if (l.flight === upper) return d
-    if (l.landing) return d - .45 * round(a) * smooth((d - upper.end) / (lower.start - upper.end))
-    return d - .45 * round(a)
-  }
-  const targetY = (l: Level, a: number, actualD: number) => {
-    if (l.landing) {
-      const t = smooth((actualD - upper.end) / (lower.start - upper.end))
-      const start = upper.y1(a), finish = lower.y0(a)
-      return start + (finish-start)*t - base
-    }
-    const f = l.flight!
-    return (f.y0(a) + (f.y1(a) - f.y0(a)) * l.k / f.count) - base
-  }
-  const heightAt = (l: Level, a: number, actualD: number) => Math.max(targetY(l, a, actualD), gf(a, actualD) + skin)
-  const height = (l: Level, a: number, d: number) => heightAt(l, a, depth(l, a, d))
-  const columns = (l: Level) => Array.from({ length: l.rows + 1 }, (_, i) => -l.half + 2 * l.half * i / l.rows)
+  const obstacles: Obstacle[] = [], up: V3 = [0, 1, 0], y = (height: number) => height - portalY
+  const ring = (points: Point[]) => points.map((p): Point => { const [u, , v] = frame.p([p[0], 0, p[1]]); return [u, v] })
+  const ground = (a: number, d: number) => { const [u, , v] = frame.p([a, 0, d]); return g(u, v) }
 
-  const tread = (l: Level, tint: [number, number, number]) => {
-    const cols = columns(l)
-    for (let i = 0; i < cols.length - 1; i++) {
-      const [a0, a1] = [cols[i], cols[i + 1]]
-      const p = (a: number, d: number): V3 => [a, height(l, a, d), depth(l, a, d)]
-      b.poly('paving', [0, 1, 0], [p(a0, l.d0), p(a1, l.d0), p(a1, l.d1), p(a0, l.d1)], tint, [[a0 / 6.4, l.d0 / 6.4], [a1 / 6.4, l.d0 / 6.4], [a1 / 6.4, l.d1 / 6.4], [a0 / 6.4, l.d1 / 6.4]])
+  // Upper flight: the landing in front of the portals and twelve steps.
+  const { from, to, start, end, count } = stairs, going = (end - start) / count
+  const flat = (a0: number, a1: number, d0: number, d1: number, y0: number, y1: number, tint: Tint) =>
+    b.quad('slabs', up, [a0, y0, d0], [a1, y1, d0], [a1, y1, d1], [a0, y0, d1], tint)
+  flat(from, to, 0, start, 0, 0, TREAD)
+  obstacles.push({ ring: ring([[from, 0], [to, 0], [to, start], [from, start]]), top: 0, tread: () => 0 })
+  for (let k = 0; k < count; k++) {
+    const d0 = start + going * k, d1 = d0 + going, high = [y(stairTop(from, k)), y(stairTop(to, k))], low = [y(stairTop(from, k + 1)), y(stairTop(to, k + 1))]
+    b.quad('slabs', [0, 0, 1], [from, low[0] - .02, d0], [to, low[1] - .02, d0], [to, high[1], d0], [from, high[0], d0], RISER)
+    if (k === count - 1) break
+    flat(from, to, d0, d1, low[0], low[1], TREAD)
+    const height = (x: number, z: number) => stairTop(squareLocal(x, z)[0], k + 1) - portalY
+    obstacles.push({ ring: ring([[from, d0], [to, d0], [to, d1], [from, d1]]), top: Math.max(...low), tread: height })
+  }
+
+  // The walls on its sides come out of the facade level and then follow the steps.
+  for (const [a, side] of [[from, -1], [to, 1]] as const) {
+    const w = side * stairs.wall, foot = terrace(a, end)
+    const profile: Point[] = [[.2, .42], [start - .4, .42], [end + .15, y(foot) + .78], [end + .5, y(foot) + .62]]
+    const bottom = (d: number) => Math.min(ground(a + w * 3, d), y(foot)) - .5
+    for (let i = 0; i < profile.length - 1; i++) {
+      const [d0, h0] = profile[i], [d1, h1] = profile[i + 1], mid = .06
+      for (const [at, out] of [[a, -side], [a + w, side]]) b.quad('slabs', [out, 0, 0], [at, bottom(d0), d0], [at, bottom(d1), d1], [at, h1 - mid, d1], [at, h0 - mid, d0], WALL)
+      // Rounded coping.
+      for (const [p, q, h] of [[a, a + w / 2, -side], [a + w / 2, a + w, side]] as const) {
+        const [m0, m1] = h === -side ? [mid, 0] : [0, mid]
+        b.quad('slabs', [h * .3, 1, 0], [p, h0 - m0, d0], [q, h0 - m1, d0], [q, h1 - m1, d1], [p, h1 - m0, d1], COPING)
+      }
+      obstacles.push({ ring: ring([[a, d0], [a + w, d0], [a + w, d1], [a, d1]]), top: Math.max(h0, h1) })
+    }
+    const [d, h] = profile.at(-1)!
+    b.quad('slabs', [0, 0, 1], [a, bottom(d), d], [a + w, bottom(d), d], [a + w, h - .06, d], [a, h - .06, d], WALL)
+  }
+
+  // Lower flight: a strip of the square above it, then treads of cobbles behind a stone edge.
+  const at = ([a, d]: Point, height: number): V3 => [a, y(height), d]
+  const toward = (p: Point, q: Point, metres: number): Point => {
+    const n = Math.max(metres, Math.hypot(q[0] - p[0], q[1] - p[1]))
+    return [p[0] + (q[0] - p[0]) * metres / n, p[1] + (q[1] - p[1]) * metres / n]
+  }
+  for (let i = 0; i < columns.length - 1; i++) {
+    const m = columns[i], n = columns[i + 1]
+    const [e, h] = [m.edges[0], n.edges[0]], [p, q] = [toward(e, m.inner, nosing), toward(h, n.inner, nosing)]
+    const middle = (k: Point, l: Point): Point => [(k[0] + l[0]) / 2, (k[1] + l[1]) / 2], raised = (k: Point) => at(k, terrace(...k) + .006)
+    const [r, t] = [middle(p, m.inner), middle(q, n.inner)]
+    b.quad('cobbles', up, raised(m.inner), raised(n.inner), raised(t), raised(r), WHITE)
+    b.quad('cobbles', up, raised(r), raised(t), raised(q), raised(p), WHITE)
+    b.quad('slabs', up, raised(p), raised(q), at(h, n.top + .006), at(e, m.top + .006), EDGE)
+    const out: V3 = [m.outer[0] - m.inner[0], 0, m.outer[1] - m.inner[1]], count = m.edges.length
+    for (let k = 0; k < count; k++) {
+      if (k && !exposed(m, k - 1) && !exposed(n, k - 1)) break
+      const top = (c: typeof m) => k ? treadTop(c, k - 1) : c.top + .006
+      const [a0, a1] = [m.edges[k], n.edges[k]]
+      b.quad('slabs', out, at(a0, treadTop(m, k) - .02), at(a1, treadTop(n, k) - .02), at(a1, top(n)), at(a0, top(m)), RISER)
+      if (k === count - 1 || !exposed(m, k) && !exposed(n, k)) continue
+      const [b0, b1] = [m.edges[k + 1], n.edges[k + 1]], [c0, c1] = [toward(b0, a0, nosing), toward(b1, a1, nosing)]
+      const [y0, y1] = [treadTop(m, k), treadTop(n, k)]
+      b.quad('cobbles', up, at(a0, y0), at(a1, y1), at(c1, y1), at(c0, y0), WHITE)
+      b.quad('slabs', up, at(c0, y0), at(c1, y1), at(b1, y1), at(b0, y0), EDGE)
     }
   }
-  const riser = (hi: Level, lo: Level) => {
-    const d = hi.d1
-    const narrow = hi.half <= lo.half ? hi : lo, cols = columns(narrow)
-    for (let i = 0; i < cols.length - 1; i++) {
-      const [a0, a1] = [cols[i], cols[i + 1]]
-      const d0 = depth(hi,a0,d), d1 = depth(hi,a1,d)
-      const t0 = height(hi, a0, d), t1 = height(hi, a1, d), u0 = height(lo, a0, d), u1 = height(lo, a1, d)
-      const bottom0 = Math.min(u0, gf(a0, d0) - .1), bottom1 = Math.min(u1, gf(a1, d1) - .1)
-      if (t0 - bottom0 < .004 && t1 - bottom1 < .004) continue
-      b.poly('paving', [0, 0, 1], [[a0, bottom0, d0], [a1, bottom1, d1], [a1, t1, d1], [a0, t0, d0]], RISER)
-    }
-  }
-  const cheek = (l: Level, a: number, side: 1 | -1) => {
-    const d0 = depth(l,a,l.d0), d1 = depth(l,a,l.d1)
-    const top0 = heightAt(l, a, d0), top1 = heightAt(l, a, d1), b0 = gf(a, d0) - .6, b1 = gf(a, d1) - .6
-    if (top0 - b0 < .6 && top1 - b1 < .6) return
-    b.poly('stone', [side, 0, 0], [[a, b0, d0], [a, b1, d1], [a, top1, d1], [a, top0, d0]], [.66, .63, .59])
-  }
-  const edge = (l: Level, d: number) => columns(l).map((a): Point => {
-    const [u,,v] = frame.p([a, 0, depth(l, a, d)])
-    return [u, v]
+  const steps = stepsObstacle(), tread = steps.tread as (x: number, z: number) => number
+  obstacles.push({
+    ring: ring([...columns.map(k => k.inner), ...columns.map(k => k.edges.at(-1)!).reverse()]), top: y(steps.top),
+    tread: (x, z) => tread(x, z) - portalY,
   })
-  levels.forEach((l, i) => {
-    const landing = l.landing || l.k === 0
-    tread(l, landing ? LIGHT : DARK_TREAD)
-    obstacles.push({
-      ring: [...edge(l,l.d0), ...edge(l,l.d1).reverse()],
-      top: Math.max(...columns(l).map(a => height(l, a, (l.d0 + l.d1) / 2))),
-      tread: (x, z) => { const [a, d] = squareLocal(x, z); return heightAt(l, a, d) }
-    })
-    if (i + 1 < levels.length) riser(l, levels[i + 1])
-    if (l.landing || l.flight && l.k > 0) { cheek(l, l.half, 1); cheek(l, -l.half, -1) }
-  })
-  // The paving continues over the slope, fading into the ground at its edges.
-  const aMin = -lower.half, aMax = lower.half, dMax = 24, rows = Math.round((dMax - end) / 1.5)
-  const ds = Array.from({ length: rows + 1 }, (_, j) => end + j * (dMax - end) / rows)
-  const as = Array.from({ length: lower.rows + 1 }, (_, i) => aMin + i * (aMax-aMin) / lower.rows)
-  const fade = (a: number, d: number) => smooth(Math.min(a - aMin, aMax - a, dMax - d) / 1.8)
-  const pavingY = (a: number, d: number) => {
-    const natural = gf(a, d) + .04 + .04 * fade(a, d)
-    const t = smooth((d - end) / 1.8)
-    const foot = Math.max(lower.y1(a)-base,gf(a,end-.45*round(a))+skin)
-    return Math.max(gf(a,d)+.04,foot+(natural-foot)*t)
-  }
-  for (let j = 0; j < ds.length - 1; j++) for (let i = 0; i < as.length - 1; i++) {
-    const p = (a: number, d: number): V3 => {
-      const z = d - .45 * round(a)
-      return [a, pavingY(a,z), z]
-    }
-    const [a0, a1, d0, d1] = [as[i], as[i + 1], ds[j], ds[j + 1]]
-    const corners = [p(a0,d0),p(a1,d0),p(a1,d1),p(a0,d1)]
-    b.poly('paving', [0, 1, 0], corners, LIGHT, [[a0 / 6.4, d0 / 6.4], [a1 / 6.4, d0 / 6.4], [a1 / 6.4, d1 / 6.4], [a0 / 6.4, d1 / 6.4]])
-    if (d0<end+2) {
-      const [v0,v1,v2,v3] = corners
-      obstacles.push({
-        ring: corners.map(q=>{const [u,,v]=frame.p(q); return [u,v]}),
-        top: Math.max(...corners.map(q=>q[1])),
-        tread: (x,z)=>{
-          const [a,d]=squareLocal(x,z), u=clamp((a-a0)/(a1-a0))
-          const v=clamp((d-v0[2]-(v1[2]-v0[2])*u)/(d1-d0))
-          return v<=u ? (1-u)*v0[1]+(u-v)*v1[1]+v*v2[1] : (1-v)*v0[1]+u*v2[1]+(v-u)*v3[1]
-        }
-      })
+
+  // Edge of the square along the wall over the lane.
+  for (const i of [0, 1, 3]) {
+    const length = Math.hypot(parapet[i + 1][0] - parapet[i][0], parapet[i + 1][1] - parapet[i][1]), n = Math.ceil(length / 2)
+    // The stretches overlap, and the second goes on past the corner where the wall turns away from the square.
+    const [from, to] = [i ? -.3 : -2.4, length + (i === 1 ? 5.1 : .3)]
+    for (let j = 0; j < n; j++) {
+      const corner = (s: number, inward: number) => { const q = brink(i, s, inward); return at(squareLocal(...q.p), q.y + .006) }
+      const [s, t] = [from + (to - from) * j / n, from + (to - from) * (j + 1) / n]
+      for (const [o0, o1, p1] of [[0, 2.6, 2.6], [2.6, reach(i, s), reach(i, t)]]) b.quad('cobbles', up, corner(s, o0), corner(t, o0), corner(t, p1), corner(s, o1), WHITE)
     }
   }
+
+  // Two shrubs in pots beside the main portal.
   const rand = random(593)
-  for (const a of [-9.1, 9.1]) {
-    const d = 3.2, h = height(levels[0], a, d)
-    const pot = (r: number, y: number, i: number): V3 => [a + r * Math.cos(i*Math.PI/8), h+y, d + r * Math.sin(i*Math.PI/8)]
-    for (let i=0; i<16; i++) {
-      const outward: V3 = [Math.cos(i*Math.PI/8), 0, Math.sin(i*Math.PI/8)]
-      b.quad('dark', outward, pot(.4,-.17,i), pot(.4,-.17,i+1), pot(.64,.59,i+1), pot(.64,.59,i), 0x834f37)
-      b.quad('dark', outward, pot(.68,.53,i), pot(.68,.53,i+1), pot(.68,.7,i+1), pot(.68,.7,i), 0xb16b48)
-    }
-    b.poly('dark', [0,1,0], Array.from({length:16}, (_,i)=>pot(.68,.69,i)), 0x473326)
-    const [u,,v] = frame.p([a,0,d]), [x,z] = toWorld(u,v)
-    const ring = Array.from({length:16}, (_,i): Point => {
-      const [u,,v] = frame.p(pot(.68, .7, i))
-      return [u,v]
-    })
-    obstacles.push({ring, top:h+.7})
-    addPlants([plant(x,base+h+.54,z,kinds.shrub,10,rand,.88)])
+  for (const a of [-4.6, 4.6]) {
+    const d = 1.35, pot = (r: number, h: number, i: number): V3 => [a + r * Math.cos(i * Math.PI / 8), h, d + r * Math.sin(i * Math.PI / 8)]
+    for (let i = 0; i < 16; i++) b.quad('dark', [Math.cos(i * Math.PI / 8), 0, Math.sin(i * Math.PI / 8)], pot(.24, 0, i), pot(.24, 0, i + 1), pot(.34, .42, i + 1), pot(.34, .42, i), 0x5d4a3c)
+    const [x, z] = squareWorld(a, d)
+    obstacles.push({ ring: Array.from({ length: 8 }, (_, i): Point => { const [u, , v] = frame.p(pot(.34, 0, 2 * i)); return [u, v] }), top: .42 })
+    addPlants([plant(x, portalY + .3, z, kinds.shrub, 9, rand, .8)])
   }
   b.frame = null
   return obstacles

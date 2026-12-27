@@ -79,12 +79,12 @@ Sono passati i 15 controlli del mondo e il collaudo desktop, zona ovest e touch 
 
 ## Esplorazione a piedi
 
-Il controllo del mondo percorre gli 824 metri dalla confluenza al Rendano con le collisioni attive. Verifica le scalinate, i due ponti della confluenza, gli ostacoli sul percorso, le cinque partenze sul Corso e le quattro a ovest. In Chromium il collaudo comprende il passaggio fra volo e camminata, la corsa, il cambio di zona dalla mappa, la pausa, l’interruzione della guida e le due leve a 568 × 320 con rotazione in verticale.
+Il controllo del mondo percorre gli 823 metri dalla confluenza al Rendano con le collisioni attive. Verifica le scalinate, i due ponti della confluenza, gli ostacoli sul percorso, le cinque partenze sul Corso e le quattro a ovest. In Chromium il collaudo comprende il passaggio fra volo e camminata, la corsa, il cambio di zona dalla mappa, la pausa, l’interruzione della guida e le due leve a 568 × 320 con rotazione in verticale.
 
 Per ripetere le inquadrature della passeggiata dopo la build, indica la distanza dalla partenza in metri.
 
 ```sh
-node scripts/views.mjs docs/volo piedi-busento=piedi:79 piedi-telesio=piedi:184 piedi-duomo=piedi:471 piedi-rendano=piedi:824
+node scripts/views.mjs docs/volo piedi-busento=piedi:79 piedi-telesio=piedi:184 piedi-duomo=piedi:471 piedi-rendano=piedi:822
 ```
 
 ## Città sul rilievo LiDAR

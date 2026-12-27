@@ -4,6 +4,7 @@ import { type Area, contains } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
 import type { roadSurface } from './roadSurface.ts'
+import { squareNormal, squareShader } from './duomo/selciato.ts'
 
 // Cells of 5 m on the side of a block of ground, and of the tile of four that replaces it from afar.
 const block=128, tile=2*block
@@ -45,6 +46,7 @@ function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture,stre
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
       ${streets?.shader??''}
+      ${streets?squareShader:''}
       ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       ${overlays}
       {
@@ -69,8 +71,11 @@ function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture,stre
         float green=clamp((diffuseColor.g-diffuseColor.b)*4.,0.,1.)*(1.-woody);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.1,.72),smoothstep(.05,.3,n2(vGround*.06+11.)-.35)*green*near*.8);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.92,.8),smoothstep(.55,.8,n2(vGround*.11+5.))*green*near*.6);
-        ${streets?'diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist);':''}
+        ${streets?`diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist);
+        vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
+        diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
       }`)
+    if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal)
   }
   return material
 }

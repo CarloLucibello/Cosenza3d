@@ -4,7 +4,7 @@ Per confrontare i modelli apri uno dei luoghi nell’[indice fotografico](../rif
 
 | Luogo | Cosa confrontare |
 |---|---|
-| [Duomo](../riferimenti/indice.md#duomo) | Controlla [facciata, tiburio e absidi](../duomo.md) anche dal lato del Crati. Dalla scalinata si vede il fronte di Palazzo Campagna. |
+| [Duomo](../riferimenti/indice.md#duomo) | Controlla [facciata, tiburio e absidi](../duomo.md) anche dal lato del Crati. Dalla scalinata si vede il fronte di Palazzo Campagna. [Piazza e case attorno](piazza-duomo.md). |
 | [Castello](../riferimenti/indice.md#castello) | Verifica la [cinta e la torre](../castello.md) dal pendio, la corte e i lucernari dal cammino di ronda. |
 | [Corso Telesio e Padolisi](../riferimenti/indice.md#telesio) | Segui la salita, poi confronta i vicoli con le rampe e i passaggi coperti. Le immagini senza un punto certo restano separate. |
 | [Vicoli e piazze](../riferimenti/indice.md#vicoli-e-piazze) | Confronta gli Archi di Ciaccio dai due lati e separa il portale della chiesa delle Vergini da quello del convento. |
