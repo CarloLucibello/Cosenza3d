@@ -54,6 +54,6 @@ Oltre 400 m sul telefono e 2600 m sul computer edifici e luoghi della zona sono 
 ## Limiti
 
 - Facciate, colori e piani degli edifici generici sono verosimili, non rilevati.
-- Non abbiamo trovato foto a livello della strada di Casali e di Serra Sottana, a parte quelle dei luoghi modellati.
+- Le [foto di Casali e del Vallone di Rovito](../riferimenti/indice.md#casali-e-rovito) mostrano il viadotto, gli accessi al parco e l’Ara dei Fratelli Bandiera. La vecchia veduta di via Casali resta da localizzare. Mancano ancora riprese recenti dei fronti lungo la via e a Serra Sottana.
 - Il Parco Fratelli Bandiera ha terreno, alberi e vialetti, ma giochi e monumenti non sono modellati.
 - OpenStreetMap non indica marciapiedi. La [regola](../marciapiedi.md#come-si-generano) ne aggiunge circa 300 m, lungo via Casali.

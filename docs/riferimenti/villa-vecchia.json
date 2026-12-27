@@ -1,0 +1,557 @@
+{
+  "zona": "Palazzo del Governo, Biblioteca civica e Villa Vecchia",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "governo": {
+      "nome": "Palazzo del Governo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        329,
+        292
+      ],
+      "gioco": [
+        272,
+        330,
+        332,
+        55,
+        -45
+      ],
+      "sopralluogo": "Dal monumento allargare la vista fino alle due testate e riprendere il fianco lungo il giardino."
+    },
+    "biblioteca": {
+      "nome": "Biblioteca civica",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        202,
+        263
+      ],
+      "gioco": [
+        256,
+        346,
+        308,
+        310,
+        -45
+      ],
+      "sopralluogo": "Riprendere la loggia e il raccordo con il muro dell’ala laterale del teatro."
+    },
+    "scale": {
+      "nome": "Scale mobili fra Spirito Santo e piazza XV Marzo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        294,
+        260
+      ],
+      "gioco": [
+        245,
+        334,
+        309,
+        45,
+        -45
+      ],
+      "sopralluogo": "Ritrovare l’uscita a monte e riprendere dalla strada la struttura di copertura.",
+      "puntoIndicativo": true
+    },
+    "parco": {
+      "nome": "Villa Vecchia, giardino e viali",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        390,
+        382
+      ],
+      "gioco": [
+        295,
+        377,
+        327,
+        120,
+        -45
+      ],
+      "sopralluogo": "Seguire i vialetti nei due sensi per distinguere le quote dei terrazzamenti e la posizione delle vasche."
+    },
+    "teatrino": {
+      "nome": "Villa Vecchia, teatro all’aperto",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        462,
+        470
+      ],
+      "gioco": [
+        432,
+        340,
+        407,
+        155,
+        -45
+      ],
+      "sopralluogo": "Individuare il raccordo tra il viale, i gradoni e la parete con le cinque aperture ad arco.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "governo-attico",
+      "viste": {
+        "governo": "frontale"
+      },
+      "direzione": "Dalla piazza in asse con l’ingresso.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Palazzo_del_Governo.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Cosenza_-_Palazzo_del_Governo.jpg/1280px-Cosenza_-_Palazzo_del_Governo.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          281,
+          310
+        ]
+      },
+      "nota": "Scritta fra due pinnacoli, coronamento curvo, balcone con bandiere e finestre a diversa altezza fra i due livelli.",
+      "sha256": "ce6d9932798fd616287ebabaa934b0f07c0e0ef1152a3ebe2a2b4dea527ccc71"
+    },
+    {
+      "id": "governo-palma",
+      "viste": {
+        "governo": "scorcio"
+      },
+      "direzione": "Dal viale alberato verso il palazzo lungo la piazza.",
+      "data": "2004-07-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Palazzo_del_Governo_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/8/83/Cosenza_Palazzo_del_Governo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          292,
+          345
+        ]
+      },
+      "nota": "Prospetto in scorcio con persiane chiuse e basamento a fasce. Le palme coprono la parte destra del fronte.",
+      "sha256": "86e250e7c31d94a73ff67807048f0a4438d597c161e03930576bbafef6c947fc",
+      "storica": true
+    },
+    {
+      "id": "governo-facciata",
+      "viste": {
+        "governo": "frontale"
+      },
+      "direzione": "Dal teatro verso il prospetto intero.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Calabria Film Commission",
+      "url": "https://www.calabriafilmcommission.it/location/cosenza/",
+      "immagine": "https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/87-3-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Si confrontano le ali con il corpo d’ingresso e il ritmo delle aperture lungo lo zoccolo. Il momento della ripresa è ignoto.",
+      "sha256": "6fdcff581f4cf554187e4fb056f265a5f87e85791775f230cfe8cbe5ade77620"
+    },
+    {
+      "id": "civica-loggia",
+      "viste": {
+        "biblioteca": "scorcio"
+      },
+      "direzione": "Dalla piazza verso la loggia vicino al teatro.",
+      "data": "2004-07-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Biblioteca_Civica_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/2/23/Biblioteca_Civica_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          262,
+          313
+        ]
+      },
+      "nota": "Tre archi al piano alto, apertura maggiore al piano terra e tre finestre sul lato a intonaco. Controllare le finiture attuali.",
+      "sha256": "e436af795707cceb5326e8b4a0e54c96e6b0bf4f50e8ea693e7e163a712fcc3f",
+      "storica": true
+    },
+    {
+      "id": "scale-copertura",
+      "viste": {
+        "scale": "scorcio"
+      },
+      "direzione": "Dal basso lungo il percorso coperto.",
+      "data": "2008-09-29",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:SCALE_MOBILI_COSENZA_VECCHIA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/SCALE_MOBILI_COSENZA_VECCHIA.JPG/1280px-SCALE_MOBILI_COSENZA_VECCHIA.JPG",
+      "licenza": "Pubblico dominio",
+      "scatto": {
+        "punto": [
+          274,
+          277
+        ],
+        "azimut": 56.25
+      },
+      "nota": "Centina ripetuta a intervalli regolari, balaustra vetrata e fascia di luce ai lati del nastro inclinato.",
+      "sha256": "19a4dcab760e5f001a207f0b3d7d9effca02ae06a7465e2aa3e227f9cc925c32",
+      "storica": true
+    },
+    {
+      "id": "villa-viale-2008",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Lungo il viale a doppio filare.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:La_villa_comunale_(2304457642).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/99/La_villa_comunale_%282304457642%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "scatto": {
+        "punto": [
+          360,
+          323
+        ]
+      },
+      "nota": "Chiome mature riunite sopra l’asse del percorso. A destra si vedono una fascia scoperta e le panchine.",
+      "sha256": "31caa9a0e444bd917ad6d691b0ca2ff0a3a1ec9213f2b7ccee83f14e316de3ad",
+      "storica": true
+    },
+    {
+      "id": "villa-palme-2004",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dal viale presso le panchine verso le palme.",
+      "data": "2004-07-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_Vecchia_-_panoramio_-_Salvatore_Migliari_(1).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/1f/Villa_Vecchia_-_panoramio_-_Salvatore_Migliari_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          342,
+          350
+        ]
+      },
+      "nota": "Palme di altezze diverse, bordo basso degli spazi verdi e panchina fra le aiuole e il lampione.",
+      "sha256": "9fb02e742b4a64f14f863ee8b1b30f03bc8b4863ad39fd45a0a2dbee1ec4870d",
+      "storica": true
+    },
+    {
+      "id": "villa-gazebo",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dal percorso circolare verso il gazebo.",
+      "data": "2006-11-08",
+      "tipoData": "caricamento",
+      "autore": "Gianlucacs",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Gazebo_villa_vecchia.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Gazebo_villa_vecchia.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Padiglione ottagonale aperto con montanti sottili e decorazioni in ferro, pedana in pietra e piccola scala. Vista precedente ai lavori.",
+      "sha256": "58f08985616b168cc8dbde48f0a3cbbfa4103ff4b7df5c96295d765437010252",
+      "storica": true
+    },
+    {
+      "id": "villa-vasca-2005",
+      "viste": {
+        "parco": "alto"
+      },
+      "direzione": "Dal sentiero alto verso la vasca.",
+      "data": "2005-10-30",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_Vecchia_-_panoramio_(3).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/6/67/Villa_Vecchia_-_panoramio_%283%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          392,
+          396
+        ]
+      },
+      "nota": "Recinzione di legno a croci e bordo ondulato della vasca. La foto mostra il parco prima del recupero.",
+      "sha256": "7340c1e0c88afa7ab17e08979f5da192d7887c17f377c2da8caca9bd987e37e1",
+      "storica": true
+    },
+    {
+      "id": "villa-teatro-2005",
+      "viste": {
+        "teatrino": "scorcio"
+      },
+      "direzione": "Dal percorso alberato verso il piccolo teatro.",
+      "data": "2005-10-30",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_Vecchia_-_panoramio_(1).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Villa_Vecchia_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          462,
+          470
+        ]
+      },
+      "nota": "Un albero copre parte della parete di fondo. Ai lati si vedono i muri in pietra a sostegno del versante.",
+      "sha256": "72e62e492e8248e6ef4f3c7c2b80dff38b01aa8d53512b807df4737f9016cd21",
+      "storica": true
+    },
+    {
+      "id": "villa-viale-ferro",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Lungo il tratto di viale con ringhiera.",
+      "data": "2005-10-30",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_Vecchia_-_panoramio_(2).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/97/Villa_Vecchia_-_panoramio_%282%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          566,
+          474
+        ]
+      },
+      "nota": "Sostegno in muratura a monte e parapetto di ferro sul bordo in discesa lungo i platani.",
+      "sha256": "53739de851c32cd4cafd389bf372ff159ece3f21cdcc7610817d3e29e2e4ccdc",
+      "storica": true
+    },
+    {
+      "id": "villa-terrazzamenti",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dal basso verso i sentieri sul pendio.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-021.jpg",
+      "licenza": null,
+      "nota": "Muri in pietra e percorsi in pendenza fra gli alberi, ripresi alla riapertura del 2025.",
+      "sha256": "f6b004c188b818c413ea34623e358221d8e2c09f1c3f48310eaca256eadf4fd1"
+    },
+    {
+      "id": "villa-laghetto",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dal bordo alto verso lo specchio d’acqua.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-020.jpg",
+      "licenza": null,
+      "nota": "Profili irregolari in roccia, piccola apertura nella sponda e parapetto lungo il percorso superiore.",
+      "sha256": "ee97b90a4934db90f150a0bcdd9ece7784607439c51b43b5c3a73297b2a648c9"
+    },
+    {
+      "id": "villa-palme",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Verso il gruppo di palme fra due viali.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-019.jpg",
+      "licenza": null,
+      "nota": "Cancello basso di legno, bordo delle aiuole e percorsi che si separano ai lati del gruppo di palme.",
+      "sha256": "71a24d42ba7d58d61951cbc4c3da2a50e9cd9a33a3f29234094c39f46094a5be"
+    },
+    {
+      "id": "villa-fontana",
+      "viste": {
+        "parco": "dettaglio"
+      },
+      "direzione": "Di fronte alla vasca circolare.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-017.jpg",
+      "licenza": null,
+      "nota": "Bordo basso di pietre grezze, basamento a tronco di cono e getti sottili attorno alla statua.",
+      "sha256": "669bc6bfaa3a54f7ba7e33bf3db6bda1f4e2fbfcea45b3de06e4e6b4822270cb"
+    },
+    {
+      "id": "villa-grotta",
+      "viste": {
+        "parco": "dettaglio"
+      },
+      "direzione": "Dal bordo verso l’apertura nella parete del laghetto.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-014.jpg",
+      "licenza": null,
+      "nota": "La figura si alza su uno scoglio isolato. Si distinguono l’arco della grotta e il camminamento più alto.",
+      "sha256": "d02b5499447533ef8284f56bea4294c9342151437a12e93f765c9be969f8ab0a"
+    },
+    {
+      "id": "villa-gradonata",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "In asse con il percorso largo accanto alla gradonata.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-013.jpg",
+      "licenza": null,
+      "nota": "Una fila di alberi separa i due percorsi. A destra i gradoni curvi arrivano al piano del viale.",
+      "sha256": "54e554a3171ff080422ad82a95e870b7c14e4ee3ca173c6bc457fa9e73d408a4"
+    },
+    {
+      "id": "villa-aiuole-palazzo",
+      "viste": {
+        "parco": "scorcio",
+        "governo": "scorcio"
+      },
+      "direzione": "Dal giardino verso il fianco del Palazzo del Governo.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-012.jpg",
+      "licenza": null,
+      "nota": "Fasce di ghiaia e nuove piantumazioni sul lato del palazzo con basamento a bugnato.",
+      "sha256": "bae687cd33a8bf44378d2b1f6b3a3b5a905cd46332a1dbf04ca21551d4ab2e2b"
+    },
+    {
+      "id": "villa-percorsi",
+      "viste": {
+        "parco": "alto"
+      },
+      "direzione": "Dal percorso a monte verso i viali inferiori.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-08.jpg",
+      "licenza": null,
+      "nota": "La diagonale della ringhiera separa le file di nuove piante dalla rete di sentieri sotto gli alberi.",
+      "sha256": "fe25e6f8ee44276f053a71605cef8881cac6cf7178fd2162ffc025c8ac517314"
+    },
+    {
+      "id": "villa-bivio",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dal bivio dei sentieri verso le aiuole.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-07.jpg",
+      "licenza": null,
+      "nota": "Le strisce di terra battuta girano attorno a bordi bassi in pietra, fra arbusti e colonnine luminose.",
+      "sha256": "95843757d1de132541687c018af68d287c69161f8215f6a644aff309fcbfec3f"
+    },
+    {
+      "id": "villa-teatro-2025",
+      "viste": {
+        "teatrino": "frontale"
+      },
+      "direzione": "Dal centro dei gradoni verso la scena.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-04.jpg",
+      "licenza": null,
+      "nota": "Cinque archi chiusi, piattaforma curva e sentiero in salita. La visuale completa quella del 2005, parzialmente coperta da un tronco.",
+      "sha256": "55fe64ecd72883c2e629cb065584c8e19cbae02088dbde1826faaea84d45adc5"
+    },
+    {
+      "id": "villa-scala",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dalla base della scala fra le piante.",
+      "data": "2025-06-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-02-1.jpg",
+      "licenza": null,
+      "nota": "Scala larga con alzate basse e seduta curva in muratura chiara appoggiata al pendio.",
+      "sha256": "20191d98dc129a15b51aea33183a703571fce3b2a7f32b398180b2cc0b0088ea"
+    },
+    {
+      "id": "villa-ringhiera",
+      "viste": {
+        "parco": "alto"
+      },
+      "direzione": "Dal sentiero alto lungo la ringhiera.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Villa_Vecchia_-_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Cosenza_-_Villa_Vecchia_-_1.jpg/1280px-Cosenza_-_Villa_Vecchia_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          391,
+          362
+        ]
+      },
+      "nota": "Aiuola in pendenza sopra il viale, alberi maturi, scale e steccato in basso. Si può confrontare con la vista della riapertura del 2025.",
+      "sha256": "091ee6628ef9b6b7411da0f050f2546c1e9a02d390868e0f439e7a6b57e7d4b9"
+    },
+    {
+      "id": "villa-primavera",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dall’angolo dell’aiuola verso il viale alberato.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Villa_Vecchia_-_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Cosenza_-_Villa_Vecchia_-_2.jpg/1280px-Cosenza_-_Villa_Vecchia_-_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          383,
+          399
+        ]
+      },
+      "nota": "Ghiaia, filari di piccoli arbusti, bordo curvo e chiome fitte al di là del sentiero nel marzo 2026.",
+      "sha256": "0028068690dfc1152f27adf4cd3e5159867af1188ac909ad5504a0e22675591b"
+    }
+  ]
+}

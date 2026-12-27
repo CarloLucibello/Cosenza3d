@@ -223,6 +223,29 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Cupola a gradoni, coppi e raccordo con il campanile.",
       "sha256": "6db35e945d9d4d8597881fd3d3cb91ba5c096cd1af53a3234589e541eeed1832"
+    },
+    {
+      "id": "berardi-case",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Dal margine della piazza verso i piani alti delle case.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_-_panoramio_(5).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Centro_Storico_-_panoramio_%285%29.jpg/1280px-Centro_Storico_-_panoramio_%285%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -28,
+          15
+        ]
+      },
+      "nota": "Facciate ravvicinate, ringhiere, sporti di gronda e cornici delle aperture di diversa altezza.",
+      "sha256": "820464d70e99b200f27ab41dec4056e3c44e8c519ef631045b99e4d0994cd048",
+      "storica": true
     }
   ]
 }

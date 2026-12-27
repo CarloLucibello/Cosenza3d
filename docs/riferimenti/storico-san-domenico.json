@@ -338,6 +338,108 @@
       "licenza": null,
       "nota": "San Domenico al tramonto. Sagoma di San Domenico nella luce radente.",
       "sha256": "1caf991ca7552e48c6397c95b4b3907e1c46b5d392ca6efa9eadc1b7c4fd0008"
+    },
+    {
+      "id": "domenico-porta-legno",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Davanti alla porta sotto l’arco a sesto acuto.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Ilardite",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Porta_d%27ingresso_della_chiesa_di_San_Domenico.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Porta_d%27ingresso_della_chiesa_di_San_Domenico.jpg/1280px-Porta_d%27ingresso_della_chiesa_di_San_Domenico.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          -101,
+          -303
+        ],
+        "azimut": 81.8
+      },
+      "nota": "Ante lignee a riquadri, cornice lapidea e soglia leggermente rialzata, con un battente aperto.",
+      "sha256": "ba626fd77243fba31dda518c2a76df3d57c2991f2bb700d953772c10e398be40"
+    },
+    {
+      "id": "domenico-bocs-campanile",
+      "viste": {
+        "convento": "scorcio"
+      },
+      "direzione": "Dall’area alberata verso l’angolo del complesso.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_BoCS_art_museum_esterno.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Cosenza_BoCS_art_museum_esterno.jpg/1280px-Cosenza_BoCS_art_museum_esterno.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Lunga parete chiara con archi e portali di forme diverse. In fondo si distinguono il campanile e il raccordo con la chiesa.",
+      "sha256": "b9b7aabbfb74215fd2b69b504e262bae785ef1e812a144502a3d303af13a9838"
+    },
+    {
+      "id": "domenico-bocs-piazzale",
+      "viste": {
+        "convento": "scorcio"
+      },
+      "direzione": "Dalla pavimentazione del piazzale lungo il fianco del museo.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_BoCS_art_museum_esterno_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Cosenza_BoCS_art_museum_esterno_2.jpg/1280px-Cosenza_BoCS_art_museum_esterno_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Le fasce scure del selciato arrivano fino alle porte ad arco. Si leggono le mensole dei balconi e i discendenti della facciata.",
+      "sha256": "c2e545cf646f40e017a056d2efb7204bce267dcac5c416a7714d5219883fed32"
+    },
+    {
+      "id": "domenico-controluce",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Dalla sponda opposta verso la cupola.",
+      "data": "2007-03-19",
+      "tipoData": "caricamento",
+      "autore": "Ndn (caricamento originale su Wikipedia in italiano)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_S_Domenico_Cupola_jpg.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/8/85/Chiesa_S_Domenico_Cupola_jpg.jpg",
+      "licenza": "CC BY 2.5 it",
+      "scatto": {
+        "punto": [
+          80,
+          -263
+        ],
+        "azimut": 292.5
+      },
+      "nota": "La cupola emerge sopra l’abside e i corpi più bassi in controluce. Il profilo del tamburo è leggibile sul cielo.",
+      "sha256": "b0dc6c706d90a8b7cb33ba0e62b1c957d94931ce0ace6336ac9297a54348fadd",
+      "storica": true
+    },
+    {
+      "id": "domenico-lampione",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Dal lato del fiume verso la chiesa.",
+      "data": "2008-11-28",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_(centro_storico)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Cosenza_%28centro_storico%29_-_panoramio.jpg/1280px-Cosenza_%28centro_storico%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -44,
+          -292
+        ]
+      },
+      "nota": "Lampione a braccio curvo davanti alla chiesa, torre campanaria a sinistra e alberi nell’area fra cupola e convento.",
+      "sha256": "563c792c7c8bef47f8b592bcf7b2d9d486143cd4caeb3cad5e5541b9d8694dd6",
+      "storica": true
     }
   ]
 }

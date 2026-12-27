@@ -1,0 +1,300 @@
+{
+  "zona": "Via degli Stadi, Serra Spiga e Città 2000",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "stadi": {
+      "nome": "Via degli Stadi, marciapiedi e recinzioni",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -2305,
+        -2210
+      ],
+      "gioco": [
+        -2433,
+        372,
+        -2206,
+        88,
+        -45
+      ],
+      "sopralluogo": "Ritrovare il fabbricato rosso dietro i pini e i tratti di marciapiede con le recinzioni.",
+      "puntoIndicativo": true
+    },
+    "strada": {
+      "nome": "Tracciati fra Serra Spiga e Mendicino",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -2115,
+        -1538
+      ],
+      "gioco": [
+        -1993,
+        466,
+        -1582,
+        250,
+        -45
+      ],
+      "sopralluogo": "Seguire la strada dal bivio verso il pendio per distinguere il tracciato del 2017 dalla variante.",
+      "puntoIndicativo": true
+    },
+    "cantiere": {
+      "nome": "Cantieri fra San Vito e Serra Spiga",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -2225,
+        -2010
+      ],
+      "gioco": [
+        -2299,
+        367,
+        -2098,
+        140,
+        -45
+      ],
+      "sopralluogo": "Verificare sul posto la posizione dello slargo e delle case a schiera sullo sfondo.",
+      "puntoIndicativo": true
+    },
+    "villetta": {
+      "nome": "Giardino di quartiere a Città 2000",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1383,
+        -2259
+      ],
+      "gioco": [
+        -1423,
+        378,
+        -2148,
+        20,
+        -45
+      ],
+      "sopralluogo": "Localizzare la curva della strada e la fila di alberi della villetta nel quartiere.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "ow-via-degli-stadi-2",
+      "viste": {
+        "stadi": "scorcio"
+      },
+      "direzione": "Dalla strada verso il fabbricato basso fra i pini.",
+      "data": "2016-03-23",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/82368-messa-sicurezza-alberi-divieti-transito-sosta-via-degli-stadi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-degli-stadi-1.jpg",
+      "licenza": null,
+      "nota": "Fasce rosse e chiare, finestre in serie e filare di pini sul marciapiede. Ripresa del 2016, prima dei lavori recenti.",
+      "sha256": "7c88b23606bd79e3809044b102b7243196d346a9faac8f3eed45404a11ec37a8",
+      "storica": true
+    },
+    {
+      "id": "ow-via-degli-stadi-021",
+      "viste": {
+        "stadi": "dettaglio"
+      },
+      "direzione": "Lungo il marciapiede accanto alla recinzione.",
+      "data": "2017-06-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/160938-lo-spettacolo-internazionale-ospitato-nellarea-del-degrado-niente-strisce-pedonali-buche-sporcizia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Via-degli-Stadi-021.jpg",
+      "licenza": null,
+      "nota": "Lastre sconnesse, cordolo, rete e alberi sul margine stradale. Si distingue la larghezza utile del passaggio.",
+      "sha256": "b4d985a4dc6f67280ddee9f309d2314be5ba8f835d3cbaa9eff2b1952dd0921a",
+      "storica": true
+    },
+    {
+      "id": "ow-via-degli-stadi",
+      "viste": {
+        "stadi": "scorcio"
+      },
+      "direzione": "Lungo il marciapiede verso la recinzione e gli alberi.",
+      "data": "2016-03-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/79029-79029/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-degli-stadi.jpg",
+      "licenza": null,
+      "nota": "Recinzione metallica, catasta di rami e alberature sul bordo. Scatto d’archivio, direzione esatta non ricavabile.",
+      "sha256": "cf18b009cf4aab116d59e9e48077e5f873e7ae6e7f4f310dfe69ca9f4ea7bdc4",
+      "storica": true
+    },
+    {
+      "id": "ow-presidio-sanitario-via-degli-stadi",
+      "viste": {
+        "stadi": "dettaglio"
+      },
+      "direzione": "Riquadro inferiore destro del servizio sul presidio di via degli Stadi.",
+      "data": "2024-02-09",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-nasce-il-nuovo-presidio-sanitario-di-via-degli-stadi-con-centrale-operativa-del-118/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/02/Presidio-sanitario-Via-degli-Stadi.jpg",
+      "licenza": null,
+      "nota": "Il riquadro in basso a destra mostra l’edificio basso con pilastri e alberi davanti al prospetto. Gli altri riquadri riprendono gli interni e un mezzo di soccorso.",
+      "sha256": "c3e021f916809e2de8435f4bba1400dab58521f749cfb88809b20aa5f2a47af3"
+    },
+    {
+      "id": "ow-sopralluogo-commissione-ambiente-nella-zona-di-via-degli-stadi-3",
+      "viste": {
+        "stadi": "scorcio"
+      },
+      "direzione": "Dalla strada verso il margine alberato del lotto.",
+      "data": "2018-05-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/216998-abbandono-di-rifiuti-in-via-degli-stadi-richiesta-immediata-rimozione/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/sopralluogo-commissione-ambiente-nella-zona-di-via-degli-stadi-3.jpg",
+      "licenza": null,
+      "nota": "Cordolo a tratti nascosto fra la vegetazione, alberi maturi, cassonetti e corpo residenziale chiaro sul fondo.",
+      "sha256": "cd8d2cc30a3a7aa134ab698b85c5b1c3c91ee7d73878d767910f23e37c64cb5f",
+      "storica": true
+    },
+    {
+      "id": "ow-protezione-civile-calabria-sede-cosenza-via-degli-stadi-2",
+      "viste": {
+        "stadi": "scorcio"
+      },
+      "direzione": "Dal piazzale della Protezione Civile verso gli edifici di servizio.",
+      "data": "2023-02-18",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/protezione-civile-calabria-sede-cosenza-via-degli-stadi-2/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Protezione-Civile-Calabria-sede-Cosenza-Via-degli-Stadi.jpg",
+      "licenza": null,
+      "nota": "Fabbricato basso dietro la fila di auto, volume chiaro sulla destra e alberi oltre il cortile. Il gruppo in visita copre parte del primo piano.",
+      "sha256": "ba277f727381bf5b181823aaa5c1c0d56e317963f49833884657ce45f0b9e966"
+    },
+    {
+      "id": "ow-apertura-strada-serra-spiga-3",
+      "viste": {
+        "strada": "scorcio"
+      },
+      "direzione": "Dalla curva verso il tratto in discesa della bretella.",
+      "data": "2017-07-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/168367-riapre-a-cosenza-la-bretella-di-collegamento-tra-serra-spiga-e-mendicino/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Apertura-strada-Serra-Spiga-3.jpg",
+      "licenza": null,
+      "nota": "Carreggiata appena aperta con scritta STOP, cordoli chiari, pali e pendio sullo sfondo. Stato precedente agli interventi del 2026.",
+      "sha256": "d8f3a6786b7ff952e0f017f07cba8b12729a6102aa411d5713fd05e757bab679",
+      "storica": true
+    },
+    {
+      "id": "ow-apertura-strada-serra-spiga-6",
+      "viste": {
+        "strada": "scorcio"
+      },
+      "direzione": "Al bivio davanti alla scarpata con muro di sostegno.",
+      "data": "2017-10-11",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/180418-strada-serra-spiga-pericolosa-e-impraticabile-consiglieri-chiedono-interventi-immediati/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Apertura-strada-Serra-Spiga-6.jpg",
+      "licenza": null,
+      "nota": "Una corsia prosegue dritta e la strada laterale sale a destra. Segnaletica a terra, lampioni e vegetazione lungo il versante nel 2017.",
+      "sha256": "434292db183d1df27fa126f6877a0296088e68892e98b922d4e1f41cda2523bb",
+      "storica": true
+    },
+    {
+      "id": "ow-mendicino-serra-spiga-strada-protesta",
+      "viste": {
+        "strada": "scorcio"
+      },
+      "direzione": "Dalla fila di auto verso il pendio alberato.",
+      "data": "2025-09-18",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/lincubo-della-strada-che-collega-mendicino-a-serra-spiega-pericolosa-buia-e-paralizzata-dal-semaforo/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/09/Mendicino-Serra-Spiga-Strada_protesta.jpg",
+      "licenza": null,
+      "nota": "La sezione stradale si restringe tra l’alberatura e il muro laterale. Le auto coprono il piano viabile durante la protesta.",
+      "sha256": "9302680a58a068ac85218a047204ef9e161246fb43a0a4a62a691aa6e7e29aad",
+      "storica": true
+    },
+    {
+      "id": "ow-messa-in-sicurezza-strada-serra-spiga",
+      "viste": {
+        "strada": "scorcio"
+      },
+      "direzione": "Due tratti della strada tra Serra Spiga e Mendicino.",
+      "data": "2025-09-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-messa-in-sicurezza-la-strada-che-da-serra-spiga-porta-a-mendicino-de-cicco-presto-altri-lavori/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/09/Messa-in-sicurezza-strada-Serra-Spiga.jpg",
+      "licenza": null,
+      "nota": "A sinistra si vedono il muro e gli accessi a bordo strada. A destra il guardrail segue la curva accanto alla fascia erbosa.",
+      "sha256": "c6a1e4356fd9debb98c4184db99d6396a77161d29225c9cdf26eae23b6b5c45a",
+      "storica": true
+    },
+    {
+      "id": "ow-lavori-serra-spiga-e-san-vito",
+      "viste": {
+        "cantiere": "dettaglio"
+      },
+      "direzione": "Tre viste dei lavori fra San Vito e Serra Spiga.",
+      "data": "2025-03-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-un-secondo-accesso-da-mendicino-al-quartiere-serra-spiga-eliminando-il-semaforo/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/03/Lavori-Serra-Spiga-e-San-Vito.jpg",
+      "licenza": null,
+      "nota": "Carreggiata, recinzioni provvisorie e piano della strada rispetto agli edifici. L’articolo segue più cantieri e la posizione delle singole viste va confermata.",
+      "sha256": "32fcbbcf7426bf08b839112788a8ac47e1050bef685809b71e9a0b86e9773cf8",
+      "storica": true
+    },
+    {
+      "id": "ow-serra-spiga-2",
+      "viste": {
+        "cantiere": "alto"
+      },
+      "direzione": "Da quota rialzata sullo slargo recintato.",
+      "data": "2025-03-13",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-riqualificazione-del-quartiere-san-vito-i-lavori-non-sono-fermi-e-termineranno-entro-fine-anno/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/03/Serra-Spiga.jpg",
+      "licenza": null,
+      "nota": "Alberi spogli, palazzi di colori diversi e profilo della collina. L’articolo tratta San Vito e Serra Spiga e non specifica il punto della ripresa.",
+      "sha256": "8f67dca8f4eeb4c8c810ddf80bd8398296b27f10d3bdcf32491aa8712f557e13",
+      "storica": true
+    },
+    {
+      "id": "ow-villetta-citta-2000",
+      "viste": {
+        "villetta": "alto"
+      },
+      "direzione": "Dal lato alto verso il giardino affacciato sulla curva.",
+      "data": "2016-02-29",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/78439-potatura-assente-e-il-vento-sradica-gli-alberi-cittadini-indignati/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/villetta-citta-2000.jpg",
+      "licenza": null,
+      "nota": "Terra scoperta al centro della villetta e alberi rimasti sul margine della strada dopo le rimozioni del 2016.",
+      "sha256": "0cf59d9358af6a4f715a2a22518f7a4ae15bbb4fb0ddc10d74df2e61f1e73a69",
+      "storica": true
+    }
+  ]
+}

@@ -706,6 +706,97 @@
       "licenza": null,
       "nota": "Monumento dei Bruzi in Piazza dei Bruzi. Dettaglio del monumento e della piazza.",
       "sha256": "f8f3503d925c66bdb3396f14d54c40ec5c7a7127bcc4d918e197acb1f20af647"
+    },
+    {
+      "id": "mazzini-dormiente",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Dalla scultura del Dormiente verso il Corso.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_Street_with_sleeper,_April_2024.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Cosenza%2C_Calabria%2C_Italia_Street_with_sleeper%2C_April_2024.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_Street_with_sleeper%2C_April_2024.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          -272,
+          -517
+        ]
+      },
+      "nota": "La scultura, le due case d’angolo e le fasce della pavimentazione permettono di ritrovare l’asse della strada.",
+      "sha256": "14211f74c2e1b94723de388885690cf031195d261d69125c7f23ae4b0fbf5176"
+    },
+    {
+      "id": "corso-tavolini",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Sul Corso, a sud di piazza XI Settembre, verso i tavolini.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674771090.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674771090.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674771090.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          -396,
+          -866
+        ],
+        "azimut": 161.5
+      },
+      "nota": "Ombrelloni sotto le finestre dei piani alti. Dietro si distinguono le pedane e l’allineamento dei balconi.",
+      "sha256": "d4bcaca11f65a84440e987bd156aadb8283745a272d603784c1a5690129657e4"
+    },
+    {
+      "id": "xi-settembre-alberi",
+      "viste": {
+        "piazza-xi": "scorcio"
+      },
+      "direzione": "Da sotto gli alberi lungo il lato dei tavolini.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53673440187.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53673440187.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53673440187.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          -415,
+          -909
+        ],
+        "azimut": 289.2
+      },
+      "nota": "Serie di tavoli e tende davanti alla doppia fila di alberi, con uno spazio di passaggio verso il fronte opposto.",
+      "sha256": "05df7007a3498fb0a8a3487ec4eee1527a34425e408137dcc0fc929555c43e95"
+    },
+    {
+      "id": "xi-settembre-2013",
+      "viste": {
+        "piazza-xi": "scorcio"
+      },
+      "direzione": "Dal margine della piazza lungo il percorso pedonale.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XI_Settembre_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Piazza_XI_Settembre_-_panoramio.jpg/1280px-Piazza_XI_Settembre_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -410,
+          -893
+        ]
+      },
+      "nota": "Riquadri della pavimentazione precedente, anelli attorno agli alberi e fioriere a bordo strada.",
+      "sha256": "35132e990a240dc89977c2bdb1d5e6d0f3cfd1f51570d3253743c3e3e54f60d7",
+      "storica": true
     }
   ]
 }

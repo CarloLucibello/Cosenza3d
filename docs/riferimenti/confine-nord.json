@@ -1,0 +1,276 @@
+{
+  "zona": "Da viale Marconi a Rende",
+  "scheda": "zona-nord",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "rai": {
+      "nome": "Sede regionale Rai Calabria, viale Marconi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1364,
+        -2907
+      ],
+      "gioco": [
+        -1434,
+        301,
+        -2901,
+        85,
+        -45
+      ],
+      "sopralluogo": "Confrontare il ritmo dei montanti sulla facciata con i corpi più bassi ai lati dell’ingresso."
+    },
+    "cosmai": {
+      "nome": "Casa circondariale Sergio Cosmai",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -557,
+        -3354
+      ],
+      "gioco": [
+        -717,
+        365,
+        -3354,
+        90,
+        -45
+      ],
+      "sopralluogo": "Confrontare il prospetto principale e il profilo dei tetti dalla strada pubblica."
+    },
+    "metropolis": {
+      "nome": "Centro commerciale Metropolis, Rende",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1502,
+        -4239
+      ],
+      "gioco": [
+        -1386,
+        386,
+        -4123,
+        315,
+        -45
+      ],
+      "sopralluogo": "Riprendere da via Kennedy le ali laterali e la piazza, fino al margine nord della zona di volo."
+    },
+    "kennedy": {
+      "nome": "Via Kennedy, Roges di Rende",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1290,
+        -4010
+      ],
+      "gioco": [
+        -1308,
+        323,
+        -3906,
+        10,
+        -45
+      ],
+      "sopralluogo": "Riconoscere il tratto di viale a partire dall’attraversamento e dalla disposizione dei palazzi.",
+      "puntoIndicativo": true
+    },
+    "europa": {
+      "nome": "Hotel Europa e fronte di via Kennedy",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1419,
+        -4084
+      ],
+      "gioco": [
+        -1327,
+        312,
+        -4092,
+        265,
+        -45
+      ],
+      "sopralluogo": "Riprendere il tratto con l’insegna in vista e la base del fabbricato oltre la fila di auto."
+    },
+    "settino": {
+      "nome": "Caserma Settino, via Panebianco",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1046,
+        -3085
+      ],
+      "gioco": [
+        -1191,
+        372,
+        -3093,
+        93,
+        -45
+      ],
+      "sopralluogo": "Verificare il prospetto visibile da via Panebianco. Il punto indica il complesso e l’angolo del varco è da confermare.",
+      "puntoIndicativo": true
+    },
+    "campagnano": {
+      "nome": "Campagnano fra Cosenza e Rende",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1305,
+        -3828
+      ],
+      "gioco": [
+        -1277,
+        348,
+        -3696,
+        348,
+        -45
+      ],
+      "sopralluogo": "Verificare la fermata di via Trieste e il punto di esondazione lungo il torrente.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "rai-viale-marconi",
+      "viste": {
+        "rai": "frontale"
+      },
+      "direzione": "Dal marciapiede di fronte alla sede Rai.",
+      "data": "2024-02-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/sit-in-davanti-la-sede-rai-di-cosenza-stop-al-genocidio-servizio-pubblico-vergognoso/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/02/sit-in-sede-rai-cosenza-la-base-stop-genocidio-01.jpg",
+      "licenza": null,
+      "nota": "Facciata vetrata con montanti regolari, pensilina in aggetto e palme. I manifestanti coprono il piano stradale.",
+      "sha256": "3d3bf9e2c72417b92040d83aa70033cf98c0dbab68304cb9a9bfbd5939ca0fc7"
+    },
+    {
+      "id": "cosmai-facciata",
+      "viste": {
+        "cosmai": "frontale"
+      },
+      "direzione": "Dal piazzale d’ingresso verso l’edificio basso.",
+      "data": "2026-05-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/carceri-collasso-sovraffollamento-emilia-corea/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Carcere-cosmai-Cosenza-Emilia-Corea-01.jpg",
+      "licenza": null,
+      "nota": "Palazzina color ocra a due piani, tetto a falde, ingresso centrale e sistemazione del piazzale. Il ritratto sovrapposto copre parte del lato destro.",
+      "sha256": "8a177fe9b7756c14366b2ce6940335c9578d8ad860f3bc7200505298abd49491"
+    },
+    {
+      "id": "cosmai-recinzione",
+      "viste": {
+        "cosmai": "scorcio"
+      },
+      "direzione": "Dal lato del parcheggio verso la recinzione.",
+      "data": "2026-05-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/carceri-collasso-sovraffollamento-emilia-corea/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Carcere-cosmai-Cosenza-Emilia-Corea-02.jpg",
+      "licenza": null,
+      "nota": "Dietro la cancellata si legge la successione dei corpi color ocra con coperture a falde. La redazione ha sovrapposto un ritratto.",
+      "sha256": "06db716efd8bcefb76d413904f63128c9b65ccea651990196fccf7e8c318580b"
+    },
+    {
+      "id": "metropolis-aerea",
+      "viste": {
+        "metropolis": "alto"
+      },
+      "direzione": "In diagonale dall’alto sul corpo principale del centro commerciale.",
+      "data": "2026-12-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/caro-affitti-rende-comune-accelera-accordo/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/12/Centro-commerciale-Metropolis-Rende.jpg",
+      "licenza": null,
+      "nota": "La copertura curva delimita il piazzale fra i parcheggi e le torri residenziali. Immagine d’archivio riutilizzata nell’articolo, senza data di ripresa.",
+      "sha256": "a9098e9402b7bd7a0ef0a375e59a2687b74e9853ea1c8e359217e0b9208ad294"
+    },
+    {
+      "id": "kennedy-viale",
+      "viste": {
+        "kennedy": "scorcio"
+      },
+      "direzione": "Lungo via Kennedy verso l’attraversamento pedonale.",
+      "data": "2026-03-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/viabilita-pendolari-rivolta-ordinanza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Rende-via-Kennedy-traffico-pendolari-Bus-01.jpg",
+      "licenza": null,
+      "nota": "Palazzi residenziali, alberi e pensiline davanti alle auto. Il nome della via viene dalla fonte e l’incrocio è da precisare.",
+      "sha256": "17f21e26509cf80ecbfa016cf5dfb0f0821006c7881f4575561fee132adbd178"
+    },
+    {
+      "id": "kennedy-traffico",
+      "viste": {
+        "europa": "scorcio"
+      },
+      "direzione": "Dal bordo della carreggiata lungo il fronte dell’albergo.",
+      "data": "2026-04-02",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/rende-comitato-spontaneo-pendolari/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Pendolari-viale-Kennedy-1-aprile-alle-17.30-03.jpg",
+      "licenza": null,
+      "nota": "L’insegna Hotel Europa fissa il tratto di via Kennedy. Si vedono i balconi sopra la strada e il marciapiede in ombra.",
+      "sha256": "cf2017dfcd3f8d8da08916a3fc1f74de13c57e655d23159a646640e3024f3202"
+    },
+    {
+      "id": "caserma-ingresso",
+      "viste": {
+        "settino": "dettaglio"
+      },
+      "direzione": "Dalla strada verso l’ingresso illuminato.",
+      "data": "2026-06-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-uomo-fermato-caserma-bersaglieri/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/caserma-cosenza-esercito-bersaglieri.jpg",
+      "licenza": null,
+      "nota": "Siepi basse, muretto e parete del corpo di ingresso. Il servizio identifica la caserma, ma il punto preciso lungo la strada è incerto.",
+      "sha256": "cc086ecaf95979b0b6388f591590577b5312df54ea6152b580b6fa53f1f5d37d"
+    },
+    {
+      "id": "ow-fermata-amaco-soppressa-campagnano",
+      "viste": {
+        "campagnano": "scorcio"
+      },
+      "direzione": "In asse con la carreggiata alberata nella zona di Campagnano.",
+      "data": "2026-04-27",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/amaco-soppressa-fermata-campagnano-kennedy/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Fermata-amaco-soppressa-campagnano.jpg",
+      "licenza": null,
+      "nota": "Fronte di palazzi, insegne commerciali e vegetazione lungo il margine. La notizia cita via Trieste e via Kennedy, il tratto va identificato.",
+      "sha256": "bf13a4a1a01b1f58214828adda3c8a0aac9cb5f66284c2776946585ba945f486"
+    },
+    {
+      "id": "ow-maltempo-torrente-campagnano-rende-cosenza",
+      "viste": {
+        "campagnano": "scorcio"
+      },
+      "direzione": "Dalla strada alberata durante la piena.",
+      "data": "2026-02-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-maltempo-fiumi-strade-sommerse/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/02/maltempo-torrente-campagnano-rende-cosenza.jpg",
+      "licenza": null,
+      "nota": "Due riprese del tratto allagato al confine tra Cosenza e Rende. La posizione lungo il torrente è indicativa e il livello dell’acqua eccezionale.",
+      "sha256": "12c403b91427dc918e22c8b2f151671799ac11e61604a71eaa5dca4fc19b4ac6",
+      "storica": true
+    }
+  ]
+}

@@ -1,0 +1,670 @@
+{
+  "zona": "Da Villa Rendano all’Arenella e a Spirito Santo",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "villa": {
+      "nome": "Villa Rendano",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        279,
+        -274
+      ],
+      "gioco": [
+        291,
+        349,
+        -205,
+        350,
+        -45
+      ],
+      "sopralluogo": "Seguire la recinzione in salita fino all’angolo, poi fotografare il lato a monte."
+    },
+    "gaetano": {
+      "nome": "Chiesa di San Gaetano",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        168,
+        -169
+      ],
+      "gioco": [
+        192,
+        326,
+        -103,
+        340,
+        -45
+      ],
+      "sopralluogo": "Riprendere il portale dopo il restauro e misurare il dislivello tra strada e sagrato."
+    },
+    "rocco": {
+      "nome": "Chiesetta di San Rocco",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        146,
+        -152
+      ],
+      "gioco": [
+        170,
+        318,
+        -86,
+        340,
+        -45
+      ],
+      "sopralluogo": "Riconoscere la coppia di rampe nella piazzetta prima di fissare la posizione della chiesa.",
+      "puntoIndicativo": true
+    },
+    "salvatore": {
+      "nome": "Chiesa del Santissimo Salvatore",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        123,
+        -315
+      ],
+      "gioco": [
+        69,
+        325,
+        -360,
+        130,
+        -45
+      ],
+      "sopralluogo": "Verificare il fianco lungo la strada e la finestra doppia sopra l’ingresso."
+    },
+    "arenella": {
+      "nome": "Mercato di piazza Arenella",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        174,
+        -90
+      ],
+      "gioco": [
+        104,
+        311,
+        -90,
+        90,
+        -45
+      ],
+      "sopralluogo": "Ripetere la vista senza banchi, poi confrontare le due scale, il muro e gli appoggi della copertura."
+    },
+    "fontana": {
+      "nome": "Piazza Luigi Cribari, fontana di Spirito Santo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        389,
+        174
+      ],
+      "gioco": [
+        335,
+        314,
+        129,
+        130,
+        -46
+      ],
+      "sopralluogo": "Prendere a riferimento la fontana per fotografare in sequenza le vie che sboccano nella piazza."
+    },
+    "scuola": {
+      "nome": "Scuola di Spirito Santo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        449,
+        223
+      ],
+      "gioco": [
+        431,
+        314,
+        155,
+        165,
+        -45
+      ],
+      "sopralluogo": "Rilevare il fronte sul torrente e l’accesso dal piazzale della scuola."
+    },
+    "martiri": {
+      "nome": "Via dei Martiri",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        417,
+        17
+      ],
+      "gioco": [
+        486,
+        314,
+        5,
+        260,
+        -45
+      ],
+      "sopralluogo": "Riconoscere l’angolo della fotografia seguendo la strada dal ponte ferroviario verso il centro.",
+      "puntoIndicativo": true
+    },
+    "sila": {
+      "nome": "Ingresso dalla Sila, scritta Cosenza",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        389,
+        -111
+      ],
+      "gioco": [
+        389,
+        340,
+        -181,
+        180,
+        -46
+      ],
+      "sopralluogo": "Ritrovare il fabbricato con l’indicazione della quota sul percorso della vecchia statale.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "villa-rendano-versante",
+      "viste": {
+        "villa": "alto"
+      },
+      "direzione": "Dal centro storico al versante oltre il Crati.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_Rendano_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Villa_Rendano_-_panoramio.jpg/1280px-Villa_Rendano_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -83,
+          8
+        ]
+      },
+      "nota": "La villa emerge sopra la lunga facciata rosa di Palazzo Arnone. Utile per confrontare i tetti delle ali e il pendio retrostante.",
+      "sha256": "fffd3a5946fc1050ccb0011d66f5bb7ca5b51fe58bccb09b3ab29d1233a73c17",
+      "storica": true
+    },
+    {
+      "id": "villa-rendano-terrazzo",
+      "viste": {
+        "villa": "scorcio"
+      },
+      "direzione": "Dal basso verso l’angolo recintato.",
+      "data": "2008-12-12",
+      "tipoData": "caricamento",
+      "autore": "Cosenza in the World (web.tiscali.it/cosenzaintheworld/)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VILLA_RENDANO_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/f/f7/VILLA_RENDANO_COSENZA.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Recinzione, piattaforma, terrazzo con balaustra e cornice aggettante con statue. La data è quella di caricamento.",
+      "sha256": "a9e75a44ffc8c48682cd94bfed5a3ac4c8edcedd97514715d3af4ff6f541aa74",
+      "storica": true
+    },
+    {
+      "id": "villa-rendano-ingresso",
+      "viste": {
+        "villa": "scorcio"
+      },
+      "direzione": "Dal cancello ad arco lungo la salita.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Villa_Rendano_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Villa_Rendano_-_panoramio_%281%29.jpg/1280px-Villa_Rendano_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          291,
+          -234
+        ]
+      },
+      "nota": "Il portale del giardino affianca la recinzione che segue la pendenza della strada. Il piano inferiore si interra verso monte.",
+      "sha256": "afc173370e2fd1e07a230007639a9eeb07d887de33b5b6453ab4730907ab50b5",
+      "storica": true
+    },
+    {
+      "id": "gaetano-sagrato",
+      "viste": {
+        "gaetano": "scorcio"
+      },
+      "direzione": "Dalla piazza verso lo spigolo della chiesa.",
+      "data": "2013-02-13",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Chiesa_di_San_Gaetano_-_panoramio.jpg/1280px-Chiesa_di_San_Gaetano_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          179,
+          -137
+        ]
+      },
+      "nota": "L’angolo mostra l’altezza del sagrato sul piano della piazza e lo sviluppo dell’edificio lungo la strada laterale.",
+      "sha256": "9d8643e412ad73a353334ec5696fbb6069e3b2b2d8d83ac106a10c481358e8a6",
+      "storica": true
+    },
+    {
+      "id": "gaetano-portale",
+      "viste": {
+        "gaetano": "dettaglio"
+      },
+      "direzione": "Dalla rampa verso il portale.",
+      "data": "2013-02-13",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Portale_Chiesa_di_San_Gaetano_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Portale_Chiesa_di_San_Gaetano_-_panoramio.jpg/1280px-Portale_Chiesa_di_San_Gaetano_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          189,
+          -138
+        ]
+      },
+      "nota": "Conci chiari, arco a più fasce, ante a pannelli e corrimano sul muro laterale.",
+      "sha256": "d094dfaac1ed07eb19aefd441e10945c48a1db055742d2fd819721cb5304e2d5",
+      "storica": true
+    },
+    {
+      "id": "gaetano-piazza",
+      "viste": {
+        "gaetano": "scorcio"
+      },
+      "direzione": "Dal lato aperto dello slargo verso la facciata in ombra.",
+      "data": "2023-03-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/ristrutturazione-san-gaetano-per-i-commercianti-rappresenta-il-rilancio-del-quartiere/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/03/FOTO-SAN-GAETANO.png",
+      "licenza": null,
+      "nota": "Il rosone si allinea all’ingresso, a sinistra la facciata delle case segue l’andamento della salita. Foto pubblicata in occasione dei lavori.",
+      "sha256": "954a4bb7941343ccae99bbea8a2914b03246216c0394355c73128b97242819e5"
+    },
+    {
+      "id": "gaetano-scala",
+      "viste": {
+        "gaetano": "scorcio"
+      },
+      "direzione": "Di tre quarti verso il prospetto illuminato.",
+      "data": "2023-02-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/al-via-la-rinascita-di-cosenza-vecchia-aperto-il-primo-cantiere/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Il-complesso-di-San-Gaetano-a-Cosenza_opengraph-1.jpg",
+      "licenza": null,
+      "nota": "Doppia apertura del campanile oltre il fianco, scaletta davanti all’ingresso e locali sottostanti sotto il sagrato.",
+      "sha256": "6dddc8c1796fa71c9d52e18239560fa03f3fd74f84ed6d0ad2180f5fcd254b05"
+    },
+    {
+      "id": "rocco-campane",
+      "viste": {
+        "rocco": "scorcio"
+      },
+      "direzione": "Dal basso verso la chiesetta tra le case.",
+      "data": "2013-02-13",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesetta_San_Rocco_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Chiesetta_San_Rocco_-_panoramio.jpg/1280px-Chiesetta_San_Rocco_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          146,
+          -152
+        ]
+      },
+      "nota": "Porta sopra due rampe di scale e piccolo campanile a vela. I fabbricati a fianco e alle spalle superano il tetto.",
+      "sha256": "572e1e586c03c4b3840d3c3837a65ed1d4307434d2d1bc2db73b2b187bb0f9d5",
+      "storica": true
+    },
+    {
+      "id": "salvatore-portale",
+      "viste": {
+        "salvatore": "dettaglio"
+      },
+      "direzione": "Davanti al portale in pietra.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_chiesa_del_ss._salvatore,_di_rito_greco_albanese,_portale_del_1597.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Cosenza%2C_chiesa_del_ss._salvatore%2C_di_rito_greco_albanese%2C_portale_del_1597.jpg/1280px-Cosenza%2C_chiesa_del_ss._salvatore%2C_di_rito_greco_albanese%2C_portale_del_1597.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          106,
+          -335
+        ]
+      },
+      "nota": "Lunetta e cornice rettangolare con stemma, elementi scolpiti sull’arco e profilo sagomato dei piedritti.",
+      "sha256": "be120b7ddfb2a5d2d37c3124b9cf872091840dfc3d2d90a8aab5934493d6021a"
+    },
+    {
+      "id": "salvatore-facciata",
+      "viste": {
+        "salvatore": "frontale"
+      },
+      "direzione": "Dal lato stretto della piazza verso l’ingresso.",
+      "data": "2018-05-20",
+      "tipoData": "scatto",
+      "autore": "Asia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_Santissimo_Salvatore_(Cosenza).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Chiesa_Santissimo_Salvatore_%28Cosenza%29.jpg/1280px-Chiesa_Santissimo_Salvatore_%28Cosenza%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Due aperture accostate sopra il portale e due finestre laterali in alto. Le coordinate pubblicate con la foto cadono lontano dalla chiesa e sono state escluse.",
+      "sha256": "a988c3920e1120b917ade705237c1895647158e6b8785be08d89b3ede7878fd8"
+    },
+    {
+      "id": "cipparrone-arenella",
+      "viste": {
+        "arenella": "frontale"
+      },
+      "direzione": "Dalla strada verso il centro del mercato.",
+      "data": "2022-07-20",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/428013f7-cc63-40e2-ba9b-552e4d9792bb",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/f6326410-69a4-4cbb-8a10-bc73c400e0a7/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. Si distingue la trama della carpenteria priva di manto davanti ai fabbricati bassi del mercato.",
+      "sha256": "dc358cf39b4d020d83724666d69c1650d8c5560901c95cbc78f1409c53a057ad",
+      "storica": true
+    },
+    {
+      "id": "arenella-mercato",
+      "viste": {
+        "arenella": "scorcio"
+      },
+      "direzione": "Dall’angolo con il cartello verso la tettoia.",
+      "data": "2009-10-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Vecchio_mercato_dell%27Arenella_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Vecchio_mercato_dell%27Arenella_-_panoramio.jpg/1280px-Vecchio_mercato_dell%27Arenella_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          133,
+          -85
+        ]
+      },
+      "nota": "Fila di montanti metallici, copertura a due quote e basse aperture sul retro. Il cartello identifica l’antico mercato.",
+      "sha256": "8acda147b570dc123bbfcf884650174451c79ce599df175ae506161b1e7c9d09",
+      "storica": true
+    },
+    {
+      "id": "arenella-gradini",
+      "viste": {
+        "arenella": "scorcio"
+      },
+      "direzione": "Dalla parte bassa della piazza verso la scala.",
+      "data": "2026-10-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-mercato-renella-coltivatori-diretti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/10/Piazza-Arenella-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Il piano del mercato è rialzato, con una scala laterale e un paramento in pietra. La tettoia copre quasi tutta la piattaforma.",
+      "sha256": "523384af2922db357d2b3b964601be034c9bb1a5596bd8a453cfbef639680fa7"
+    },
+    {
+      "id": "arenella-fianco",
+      "viste": {
+        "arenella": "scorcio"
+      },
+      "direzione": "Dal lato lungo verso lo spigolo della piattaforma.",
+      "data": "2026-10-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-mercato-renella-coltivatori-diretti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/piazza-arenella-cosenza.jpg",
+      "licenza": null,
+      "nota": "Fascia vetrata sul rialzo centrale del tetto, scale alle estremità e montanti sottili sulla lastra.",
+      "sha256": "1cb2bebbb4f56fbcc3b02d11c00b79cb7bfd240789597bb555d72191397d03f6"
+    },
+    {
+      "id": "arenella-banchi",
+      "viste": {
+        "arenella": "frontale"
+      },
+      "direzione": "Di fronte al lato lungo con i banchi allestiti.",
+      "data": "2023-09-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-in-piazza-arenella-la-prima-edizione-di-calabria-variopinta-eventi-musica-food-e-birra/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/09/piazza-arenella-cosenza.jpg",
+      "licenza": null,
+      "nota": "Le persone sotto la tettoia danno la scala delle campate. Le case alle spalle emergono dietro la fascia alta.",
+      "sha256": "338109ad54d52f7cef33980b5a412950e2a3f3cc05feb0583431a700f4f85822"
+    },
+    {
+      "id": "arenella-travi",
+      "viste": {
+        "arenella": "dettaglio"
+      },
+      "direzione": "Da vicino sotto il bordo della copertura.",
+      "data": "2021-09-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/421167-cosenza-nel-centro-storico-ritorna-il-mercato-rionale-allarenella/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/mercato-arenella-1.jpg",
+      "licenza": null,
+      "nota": "Luce fra i montanti, crociere sotto le falde e spessore del bordo continuo della copertura.",
+      "sha256": "51ddbd116f0b34ea9988d3085e34e1c6d0331a041576a17a85c360f1d30f8e46"
+    },
+    {
+      "id": "arenella-tetti",
+      "viste": {
+        "arenella": "alto"
+      },
+      "direzione": "Dall’alto verso il mercato e i vicoli sul fondo.",
+      "data": "2019-08-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/307850-cosenza-turismo-nuovo-punto-informativo-nel-centro-storico2/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/arenella-centro-storico-cosenza-1.jpg",
+      "licenza": null,
+      "nota": "La vista separa il volume della tettoia dalle falde vicine. Dietro si riconoscono i percorsi stretti fra gli edifici.",
+      "sha256": "4847de38fe8702102daefc6f8544bbbfb8293c4e9fa8417171ea93f7aab43c62"
+    },
+    {
+      "id": "cribari-getti",
+      "viste": {
+        "fontana": "frontale"
+      },
+      "direzione": "Dal bordo della vasca verso la facciata ocra.",
+      "data": "2009-10-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Spirito_Santo_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Piazza_Spirito_Santo_-_panoramio.jpg/1280px-Piazza_Spirito_Santo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Zoccolo in pietra, getti ai lati del corpo centrale e balconi allineati sul fondo.",
+      "sha256": "54617aaa1b76e0f9d95834ca7449f2a4f72b9f6efd376192e3dcdf3e8042b412",
+      "storica": true
+    },
+    {
+      "id": "cribari-vasca",
+      "viste": {
+        "fontana": "scorcio"
+      },
+      "direzione": "Dal piano stradale verso il lato aperto della piazza.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Spirito_Santo_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Spirito_Santo_-_panoramio.jpg/1280px-Spirito_Santo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          390,
+          188
+        ]
+      },
+      "nota": "Bordo sporgente della vasca, scultura centrale in pietra e ventaglio di getti su entrambi i lati.",
+      "sha256": "5f162a72ff11e7337aa6a66f6f19d23a3ac2c9b00bacfdd3b84a93a74dd5871e",
+      "storica": true
+    },
+    {
+      "id": "cribari-imbocco",
+      "viste": {
+        "fontana": "scorcio"
+      },
+      "direzione": "Di fianco alla fontana lungo la via fra i palazzi.",
+      "data": "2025-06-12",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-la-banca-risponde-allappello-dei-residenti-del-centro-storico-pronta-a-installare-un-bancomat/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/piazza-spirito-santo-cosenza-1.jpg",
+      "licenza": null,
+      "nota": "Isola a contorno curvo, fascia pavimentata e muro cieco sulla destra prima dei fronti chiari lungo la strada.",
+      "sha256": "cce8acb9f812a72d9e183cc1e87db206985c142c2a1f795e2a22c646cc61c30f"
+    },
+    {
+      "id": "cribari-chiesa",
+      "viste": {
+        "fontana": "scorcio"
+      },
+      "direzione": "Attraverso la piazza verso la chiesa e la casa d’angolo.",
+      "data": "2025-06-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/centro-storico-di-cosenza-lappello-dei-residenti-serve-uno-sportello-bancario-siamo-abbandonati/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/06/piazza-spirito-santo-cosenza.jpg",
+      "licenza": null,
+      "nota": "La facciata della chiesa è sulla sinistra, il palazzo con balconi allineati chiude il lato dietro la vasca.",
+      "sha256": "efdd0cdb4ce6bdfdc64fc27b68d5aa332bce05aa599026a12c0e3a72670e20cb"
+    },
+    {
+      "id": "spirito-scuola",
+      "viste": {
+        "scuola": "frontale"
+      },
+      "direzione": "Dall’altra parte del torrente verso il fronte scolastico.",
+      "data": "2025-10-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-presunto-caso-di-bullismo-in-una-scuola-anche-i-genitori-respingono-le-accuse/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/10/Cosenza-scuola-IC-Spirito-Santo.jpg",
+      "licenza": null,
+      "nota": "Lungo corpo chiaro di due piani fra testate rosse. Davanti corre il muro di sponda, dietro emerge il castello.",
+      "sha256": "95b421bab29edc63f1a2fddc8e249b8805bc40871b4d7f5fe47d449cab782336"
+    },
+    {
+      "id": "spirito-pavimento",
+      "viste": {
+        "scuola": "dettaglio"
+      },
+      "direzione": "Da una finestra verso la strada presso la scuola.",
+      "data": "2026-11-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/sicurezza-istituto-spirito-santo-mamme-comune/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/11/Lettera-Mamme-Spirito-Santo-Cosenza-03.jpg",
+      "licenza": null,
+      "nota": "Le guide di pietra scura disegnano il limite del marciapiede. Al centro della carreggiata si vedono rattoppi di asfalto.",
+      "sha256": "79c4fd45c5c2c847aa1b638da1b08153fa8e11dec7a5e9b056447030d3d05c0a"
+    },
+    {
+      "id": "spirito-piazzale",
+      "viste": {
+        "scuola": "alto"
+      },
+      "direzione": "Dall’alto verso l’angolo del piazzale vicino alla scuola.",
+      "data": "2026-11-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/sicurezza-istituto-spirito-santo-mamme-comune/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/11/Lettera-Mamme-Spirito-Santo-Cosenza-02.jpg",
+      "licenza": null,
+      "nota": "Piedistallo, panchine lungo il cancello e bordo curvo del lastricato presso la sponda del torrente.",
+      "sha256": "775be424ffc8820c6b9efbd6b71d9f31af179f0937aed3058300f167ad235a49"
+    },
+    {
+      "id": "cipparrone-martiri",
+      "viste": {
+        "martiri": "scorcio"
+      },
+      "direzione": "Dall’angolo lungo la strada in curva.",
+      "data": "2022-07-19",
+      "tipoData": "caricamento",
+      "autore": "Luigi Cipparrone",
+      "fonte": "Università della Calabria, archivio Luigi Cipparrone",
+      "url": "https://lisa.unical.it/items/bfe8973d-76ab-46f3-8c51-be0286b5c367",
+      "immagine": "https://lisa.unical.it/server/api/core/bitstreams/d48d74f6-87aa-4244-90d0-99f4f0cc372c/content",
+      "licenza": "Eredi Luigi Cipparrone, tutti i diritti riservati",
+      "nota": "Fine anni Ottanta o primi Novanta. La facciata con balconi è vicina alla curva. A destra il piano alto è a mattoni a vista.",
+      "sha256": "def07e195d9dbbd702fb9550d6c30efb5c0cb021401485bc16bb3b1fde18870d",
+      "storica": true
+    },
+    {
+      "id": "sila-arrivo",
+      "viste": {
+        "sila": "scorcio"
+      },
+      "direzione": "Dalla vecchia statale all’ingresso del centro.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ingresso_a_Cosenza_dalla_SS_19_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Ingresso_a_Cosenza_dalla_SS_19_-_panoramio.jpg/1280px-Ingresso_a_Cosenza_dalla_SS_19_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          389,
+          -111
+        ]
+      },
+      "nota": "La curva con guardrail porta fino alla scritta sulla casa bassa. Sullo sfondo si vedono le case del colle.",
+      "sha256": "1423d0f5c05fcedd22110c3be68566c6a51b2cc8e4b2fc5f338a41769d2b9c83",
+      "storica": true
+    },
+    {
+      "id": "sila-quota",
+      "viste": {
+        "sila": "dettaglio"
+      },
+      "direzione": "Di fronte alla scritta sotto la gronda.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Arrivo_a_Cosenza_dalla_Sila_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Arrivo_a_Cosenza_dalla_Sila_-_panoramio.jpg/1280px-Arrivo_a_Cosenza_dalla_Sila_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          394,
+          -112
+        ]
+      },
+      "nota": "Targa dipinta sulla parete con il nome della città e la quota di 240 metri, cornice sottile e coppi.",
+      "sha256": "177fbd2fc4cb893c609691f0de3ad7d63b733f4bbf7478923c9481c3252215c8",
+      "storica": true
+    }
+  ]
+}

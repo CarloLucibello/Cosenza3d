@@ -999,6 +999,220 @@
       "licenza": null,
       "nota": "Ponte di Calatrava, veduta aerea notturna. Impalcato, stralli e illuminazione del ponte.",
       "sha256": "575f90bfdf88ac96af15c6c9783318533843de0cf6b0e363ac086996fbc23e4b"
+    },
+    {
+      "id": "confluenza-argini",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dalla sponda orientale verso la confluenza e San Domenico.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674513433.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674513433.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674513433.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          80,
+          -275
+        ]
+      },
+      "nota": "Il muro curva a sinistra davanti alla lingua di ghiaia. Sulla destra emergono le diverse quote del complesso conventuale.",
+      "sha256": "dda7f4a9977b4628ac6a447532dd1e51f8cf1bf262cf947748c8fe2166364353"
+    },
+    {
+      "id": "ferrovia-sul-fiume",
+      "viste": {
+        "ferrovia": "scorcio",
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dal lato di corso Plebiscito verso la ferrovia e San Domenico.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674550078.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674550078.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674550078.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          73,
+          -327
+        ],
+        "azimut": 280.1
+      },
+      "nota": "Trave reticolare obliqua in primo piano e piloni chiari. Si segue il canale sotto il ponte fino all’ansa.",
+      "sha256": "4fded86707429db8287911c2693dabcd9698e5278f24ade70459fd4f4736d165"
+    },
+    {
+      "id": "ferrovia-in-curva",
+      "viste": {
+        "ferrovia": "scorcio"
+      },
+      "direzione": "Da monte lungo le rotaie verso la cupola.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674321091.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674321091.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674321091.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          75,
+          -302
+        ]
+      },
+      "nota": "Le rotaie curvano verso il ponte. Si distinguono traversine e spalletta stretta a fianco della massicciata.",
+      "sha256": "991ac81a18ae62e05570474e1f8c19c7a8f91341c834c56d0e9929465cc39f6f"
+    },
+    {
+      "id": "alarico-oculi",
+      "viste": {
+        "alarico": "frontale"
+      },
+      "direzione": "Da monte verso le arcate del ponte stradale.",
+      "data": "2009-11-12",
+      "tipoData": "caricamento",
+      "autore": "Vittorio Lascala",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponti_cs.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Ponti_cs.jpg/1280px-Ponti_cs.jpg",
+      "licenza": "Pubblico dominio",
+      "scatto": {
+        "punto": [
+          10,
+          -328
+        ],
+        "azimut": 22.5
+      },
+      "nota": "Due grandi archi in muratura, aperture circolari sopra le pile e sporgenza del parapetto. La foto è anteriore alla sistemazione recente degli argini.",
+      "sha256": "e3a9a779a7737f4ef6d37fb37a41770687f71740aff1d5d0736c9e57e3eabf75",
+      "storica": true
+    },
+    {
+      "id": "confluenza-vista-alarico",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dal ponte Alarico a monte verso i due fiumi.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674668309.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674668309.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674668309.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          -9,
+          -422
+        ],
+        "azimut": 177.3
+      },
+      "nota": "La cupola a destra e il campanile a sinistra delimitano la vista verso la collina. In basso si vedono la ferrovia e il percorso lungo l’acqua.",
+      "sha256": "a9150ee537298c1dabb745ca8c6538ed8cc085ef606211b199cbfeee7a95d6b5"
+    },
+    {
+      "id": "confluenza-alberi",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dalla testata est del ponte Alarico verso il colle Pancrazio.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674311006.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674311006.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674311006.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          73,
+          -412
+        ]
+      },
+      "nota": "La chioma accanto all’edificio alto copre gran parte della riva. Nella luce fra gli alberi emerge una traversa sul fiume.",
+      "sha256": "7cf3d09266191b9eaae6bb6c6afdc08215d3d151cb39fd350e78454606cf6d68"
+    },
+    {
+      "id": "crati-da-pignatari",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Dal ponte dei Pignatari lungo l’alveo verso sud.",
+      "data": "2024-04-22",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Urban_River.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Urban_River.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Urban_River.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          124,
+          -139
+        ]
+      },
+      "nota": "Parete dell’argine, fascia erbosa sul fondo e carreggiata stretta ai piedi dei palazzi con balconi su più livelli.",
+      "sha256": "f29ebd5513453133e2e089cf2ff9f030cfc72d8c3f4861995e256d5e983bba6b"
+    },
+    {
+      "id": "crati-lampione",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Lungo il parapetto verso la confluenza.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674510328.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674510328.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674510328.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          113,
+          -206
+        ]
+      },
+      "nota": "Lampione e parapetto in primo piano sul lato destro, scale e muri di sostegno a quote diverse sulla riva opposta.",
+      "sha256": "ae1b190e537cf7035c7a7e1485d2be446c5a0300a5081565117e48cb8ef5fee0"
+    },
+    {
+      "id": "calatrava-in-asse",
+      "viste": {
+        "calatrava": "scorcio"
+      },
+      "direzione": "Dal percorso centrale verso il pilone.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Calabria Film Commission",
+      "url": "https://www.calabriafilmcommission.it/location/cosenza/",
+      "immagine": "https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/cosenza_calatrava.jpeg",
+      "licenza": null,
+      "nota": "Le due file di stralli salgono ai lati della corsia centrale, con ringhiere continue all’interno e marciapiedi rialzati. Data di ripresa ignota.",
+      "sha256": "dd7b264a5fedaa542a31652261f57bfa2ea77ad2c3fa1c7df21569cfe0325fac"
+    },
+    {
+      "id": "calatrava-rotatoria",
+      "viste": {
+        "calatrava": "scorcio"
+      },
+      "direzione": "Dalla viabilità di accesso con la rotatoria in primo piano.",
+      "data": "2019-04-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/287045-cosenza-nuova-rotatoria-per-calatrava-via-popilia-snodo-centrale-per-la-viabilita/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Ponte-calatrava-con-tiranti-5.jpg",
+      "licenza": null,
+      "nota": "Pendenza del pilone vista di lato, appoggio dietro il verde e bassi fabbricati di servizio a destra. Viabilità in trasformazione nel 2019.",
+      "sha256": "ad96e12cd9e96b249d42be55f81cd4a82a187d7b39333291e9b89d942e46affd",
+      "storica": true
     }
   ]
 }

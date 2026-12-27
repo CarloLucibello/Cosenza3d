@@ -303,22 +303,6 @@
       "sha256": "3be91bb700b8d8bd07efc073383dd97bc9089562bdd60744496ae94b7df1de72"
     },
     {
-      "id": "qc-287594",
-      "viste": {
-        "serra": "scorcio"
-      },
-      "direzione": "Dallo spazio fra i corpi del polo sanitario.",
-      "data": "2026-03-24",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/asp-serra-spiga-sfratto-servizi-ugl/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/ASP-Serra-Spiga-cosenza-Ugl.jpg",
-      "licenza": null,
-      "nota": "Sul lato destro della composizione si leggono i volumi sporgenti e le finestre a nastro.",
-      "sha256": "7553ce465031ca7c7ec4bdecf4d071b2fba8e167385d3510a5ab443cbb72d3c1"
-    },
-    {
       "id": "qc-293951",
       "viste": {
         "berlinguer": "scorcio"
@@ -447,6 +431,54 @@
       "storica": true,
       "nota": "Rivestimento del parapetto, ringhiera e dislivello fra rampa e marciapiede.",
       "sha256": "84c42713f033515b49a0aadb67c2cb1f42b8de838b705d8c43c726e04341e343"
+    },
+    {
+      "id": "ow-asp-serra-spiga-cosenza-01",
+      "viste": {
+        "serra": "scorcio"
+      },
+      "direzione": "Dal parcheggio verso l’ingresso e il corpo a finestre continue.",
+      "data": "2026-03-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/il-polo-sanitario-di-serra-spiga-verso-chiusura/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/ASP-Serra-Spiga-cosenza-01-.jpg",
+      "licenza": null,
+      "nota": "La vista senza ritratto sovrapposto lascia leggere l’innesto del corpo anteriore sul volume più alto, le finestre a nastro e la profondità del portico.",
+      "sha256": "acd91d45d6fe63c16195f144aa55feb6d6ab442095e36115ce0ec91f1b6d8749"
+    },
+    {
+      "id": "ow-asp-serra-spiga-cosenza-02",
+      "viste": {
+        "serra": "scorcio"
+      },
+      "direzione": "Dal cortile verso l’angolo del corpo di fabbrica.",
+      "data": "2026-03-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/il-polo-sanitario-di-serra-spiga-verso-chiusura/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/ASP-Serra-Spiga-cosenza-02.jpg",
+      "licenza": null,
+      "nota": "Automezzo sotto il portico a sinistra e lungo nastro di finestre su due livelli sulla destra. Utile per distinguere i volumi del polo sanitario.",
+      "sha256": "3bfeecbc5a66cc98c73fbdf544885945c8c034799c7be2e4529ac8e927896ef2"
+    },
+    {
+      "id": "ow-polo-sanitario-serra-spiga",
+      "viste": {
+        "serra": "scorcio"
+      },
+      "direzione": "Dalla strada di accesso fra le due ante del cancello.",
+      "data": "2026-03-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/il-polo-sanitario-di-serra-spiga-verso-chiusura/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/polo-sanitario-serra-spiga.jpg",
+      "licenza": null,
+      "nota": "Il viale entra nel parcheggio davanti al fabbricato basso. Alberi e recinzione nascondono in parte il primo livello.",
+      "sha256": "10ff1de8d662cf8d50354e685b3e3f4c8c21d02e1f5c836f95ebe03562124677"
     }
   ]
 }

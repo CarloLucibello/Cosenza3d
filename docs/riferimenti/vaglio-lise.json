@@ -229,6 +229,22 @@
       "licenza": "Pubblico dominio",
       "nota": "Automotrice bianca e azzurra sotto la pensilina in cemento.",
       "sha256": "e3405cfbb34b4c21dda18dd5a1ed44cb7c20dd220e9fabf0673770f1d833f79d"
+    },
+    {
+      "id": "nord-273138",
+      "viste": {
+        "fabbricato": "frontale"
+      },
+      "direzione": "Dal piazzale verso l’insegna della stazione.",
+      "data": "2025-10-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/vaglio-lise-la-stazione-di-cosenza-dimenticata-tra-degrado-abbandono-e-ora-anche-topi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/10/28vagliolise.jpg",
+      "licenza": null,
+      "nota": "Si leggono il portico con pensilina, la fascia continua di finestre e i tre volumi arretrati a diverse altezze.",
+      "sha256": "ecbf707ce51630169ee9e5fdece23d107d651c692be8c8e1519a20ccec72914f"
     }
   ]
 }

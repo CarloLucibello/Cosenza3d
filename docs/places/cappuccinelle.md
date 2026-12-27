@@ -26,6 +26,9 @@ Non ho analizzato in modo quantitativo Castello_Svevo1, Castello_Svevo2 e Colle_
 | --- | --- | --- |
 | [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg) | Pianopera | CC BY-SA 4.0 |
 | [Crati River and Busento River (Cosenza)](https://commons.wikimedia.org/wiki/File:Crati_River_and_Busento_River_(Cosenza).jpg) | Asia | CC BY-SA 4.0 |
+| [Facciata della chiesa, 8 marzo 2026](https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_Santa_Maria_di_Gerusalemme.jpg) | Benjamin Smith | CC BY-SA 4.0 |
+
+La [galleria di Cosenza Cristiana](https://www.cosenzacristiana.it/gallery/chiesa-delle-cappuccinelle/index.html) riporta anche il nome Santa Maria di Gerusalemme usato da Smith. La [foto dal sagrato](../riferimenti/indice.md#storico-cappuccinelle) mostra i gradini, le due ante lignee, il portale chiaro, il rosone e la croce sul timpano.
 
 ## Misure
 
@@ -34,7 +37,7 @@ Non ho trovato misure documentate. Tutto quello che segue è **stimato** dalle f
 - Blocco curvo: quattro file di finestre (la più alta più piccola), passo di circa 3,3 m, cornicione con aggetto. Gronda a 328,5 m assoluti per tutto l'arco (LiDAR), cioè circa 23 m sul terreno a sud-est, dove la parete cresce sul pendio. Colmo 2,9 m sopra la gronda.
 - Testata: gronda a 320,8 m, 7,7 m sotto il blocco, timpano verso nord-est, basamento in pietra con portale ad arco. Punta sud-est: tre file di finestre.
 - Ala lunga: tre file di finestre a nastro, gronda a 328 m assoluti, tetto a padiglione basso.
-- Chiesa: facciata larga 13,2 m, gronda a 10,3 m e colmo a 14 m sopra il piano della facciata (LiDAR), senza foto della chiesa: sono ipotesi. Dietro il blocco curvo la foto mostra solo la cresta del tetto, alta circa 1 m sulla gronda del blocco: il colmo del modello vi è compatibile.
+- Per la chiesa restano stimate la larghezza della facciata di 13,2 m e le altezze della gronda e del colmo, rispettivamente 10,3 e 14 m sul piano della facciata ricavato dal LiDAR. Nella veduta da valle il tetto della chiesa supera la gronda del blocco curvo di circa 1 m, in accordo con il modello.
 - Colori: intonaco giallo caldo, ala più chiara, persiane marroni, tegole come le case ordinarie.
 
 ## Sagome
@@ -46,7 +49,7 @@ Non ho trovato misure documentate. Tutto quello che segue è **stimato** dalle f
 - La curva è poligonale (quattro tratti, come la sagoma). Dei corpi bassi fra il blocco curvo e l'ala restano solo testata e basamento: scale, rampa e muri di sostegno della foto sono semplificati.
 - Nessun camino, nessuna balaustra, nessun dettaglio dei cornicioni oltre a due fasce.
 - Il terreno di gioco intorno è liscio e chiaro; nelle foto l'edificio sorge su un pendio con boschetti e muri di sostegno. Non ho toccato il terreno.
-- La chiesa e il lato sud-ovest del monastero non sono verificati da foto.
+- Restano da verificare i fianchi della chiesa, il cortile e il lato sud-ovest del monastero.
 - Provato con `npm run check:world` (7 prove superate, margine minimo del volo guidato 7,56 m a 39,6 s, 22,4 m fra 46 e 60 s; il punto più vicino del percorso ai due moduli dista circa 112 m dal centro) e `npm run check:flight` (desktop e touch emulato superati, Chromium su Linux). Nessuna prova su telefono.
 
 ## Anteprime

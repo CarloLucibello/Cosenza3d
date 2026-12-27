@@ -661,6 +661,38 @@
       "licenza": null,
       "nota": "Castello sul colle San Pancrazio. Profilo del castello e del pendio.",
       "sha256": "0c2d14c089993c31f73eefb8306e1d0d1cfda2ea2c9ac21ad8ee71577dd5109c"
+    },
+    {
+      "id": "castello-orditura",
+      "viste": {
+        "corte": "scorcio"
+      },
+      "direzione": "In asse con il varco sotto la copertura.",
+      "data": "2017-09-14",
+      "tipoData": "scatto",
+      "autore": "Emanuele Santoro",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_normanno-svevo.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Castello_normanno-svevo.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Puntoni incrociati e tamponamenti in ombra fra due pareti in pietra. La foto è in bianco e nero.",
+      "sha256": "a8fa9a44c1cf4831ac484304ff0cd73d749114dafd3ed18287f39e68fe610758"
+    },
+    {
+      "id": "castello-dorsale",
+      "viste": {
+        "castello": "scorcio"
+      },
+      "direzione": "Dalla collina verso il fianco della fortezza.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Calabria Film Commission",
+      "url": "https://www.calabriafilmcommission.it/location/cosenza/",
+      "immagine": "https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/87-2-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Profilo delle mura, massa sporgente della torre e pendio aperto davanti alla cinta. Data di ripresa ignota.",
+      "sha256": "6004b3be878303ea195cb108a74b67ef223f165ae9210b35ffe57dfcc911d60e"
     }
   ]
 }

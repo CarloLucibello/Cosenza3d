@@ -619,6 +619,127 @@
       "storica": true,
       "nota": "Punto di innesto del ponte sul viale durante i lavori.",
       "sha256": "46028e9241ee8b5a2386bc1ff76dcf15be4b0030c4d3cb786dc3b225cd83ede6"
+    },
+    {
+      "id": "centro-stazione-ingresso",
+      "viste": {
+        "stazione": "frontale"
+      },
+      "direzione": "Dal piazzale verso l’edificio dei viaggiatori.",
+      "data": "2010-01-14",
+      "tipoData": "caricamento",
+      "autore": "Vittorio Lascala - ShayParkman",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_centro.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Cosenza_centro.JPG/1280px-Cosenza_centro.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "scatto": {
+        "punto": [
+          -110,
+          -581
+        ],
+        "azimut": 45.0
+      },
+      "nota": "Volume intonacato a due piani, tetto a padiglione, pensilina continua e piccola ala sulla destra. La data è quella di caricamento.",
+      "sha256": "05e8230d6f3ba281cceea42b085f106e20ff7ee9c05609ed3868600ed7b7bb87",
+      "storica": true
+    },
+    {
+      "id": "centro-binari",
+      "viste": {
+        "stazione": "scorcio"
+      },
+      "direzione": "Lungo i binari fra le banchine.",
+      "data": "2009-11-12",
+      "tipoData": "caricamento",
+      "autore": "Vittorio Lascala",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_fc.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Cosenza_fc.jpg/1280px-Cosenza_fc.jpg",
+      "licenza": "Pubblico dominio",
+      "scatto": {
+        "punto": [
+          -80,
+          -532
+        ],
+        "azimut": 11.25
+      },
+      "nota": "Le pensiline piane seguono la curva dei binari e hanno sostegni isolati al centro. La foto documenta una fase precedente dello scalo.",
+      "sha256": "0afbdd0673a6bb3d8ca35327dbdaaf19e6c707704700e49a00072299d1daba8d",
+      "storica": true
+    },
+    {
+      "id": "centro-pensilina",
+      "viste": {
+        "stazione": "scorcio"
+      },
+      "direzione": "Dal marciapiede verso la banchina opposta.",
+      "data": "2022-06-22",
+      "tipoData": "scatto",
+      "autore": "Simon Legner (simon04)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_Centro_(IMG_20220622_182923).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Stazione_di_Cosenza_Centro_%28IMG_20220622_182923%29.jpg/1280px-Stazione_di_Cosenza_Centro_%28IMG_20220622_182923%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sezione della copertura, fila di pilastri e ringhiera fra i binari dietro l’automotrice.",
+      "sha256": "4470d71cd9e03cabb207aecfd5b624c21482abf31bf7267777ff05f447ce108f"
+    },
+    {
+      "id": "centro-cartello",
+      "viste": {
+        "stazione": "scorcio"
+      },
+      "direzione": "Dai binari verso la pensilina con l’insegna blu.",
+      "data": "2022-06-22",
+      "tipoData": "scatto",
+      "autore": "Simon Legner (simon04)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_Centro_(IMG_20220622_164413).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Stazione_di_Cosenza_Centro_%28IMG_20220622_164413%29.jpg/1280px-Stazione_di_Cosenza_Centro_%28IMG_20220622_164413%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Il cartello Cosenza Centro conferma la stazione. Il punto GPS pubblicato è troppo distante dal fabbricato per usarlo come punto di scatto.",
+      "sha256": "28afa10b38ffb05f4c15206585d7937b72e528ea2e0c621e8df7093747b09fe7"
+    },
+    {
+      "id": "centro-1998",
+      "viste": {
+        "stazione": "scorcio"
+      },
+      "direzione": "Dalla banchina lungo la curva dei binari.",
+      "data": "1998-03-26",
+      "tipoData": "scatto",
+      "autore": "Phil Richards",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:26.03.98_Cosenza_Centro_FC_DMU_(48981234901).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/26.03.98_Cosenza_Centro_FC_DMU_%2848981234901%29.jpg/1280px-26.03.98_Cosenza_Centro_FC_DMU_%2848981234901%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "nota": "Nel marzo 1998 la pensilina svoltava già insieme ai binari. Si vede la distanza fra il bordo della copertura e il convoglio.",
+      "sha256": "221d5145bd08565eff71ae8ec8850b162c66cac4a5cebde7d6622d4a5c6f14c4",
+      "storica": true
+    },
+    {
+      "id": "mancini-filare-2008",
+      "viste": {
+        "centro": "scorcio"
+      },
+      "direzione": "Dal percorso laterale lungo viale Parco.",
+      "data": "2008-08-02",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIALE_PARCO1_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/VIALE_PARCO1_COSENZA.JPG/1280px-VIALE_PARCO1_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "scatto": {
+        "punto": [
+          -267,
+          -1260
+        ],
+        "azimut": 170.0
+      },
+      "nota": "Il filare di alberi separa il percorso dalla sede stradale. Vista del primo lotto prima dei lavori sul viale.",
+      "sha256": "8993ce994d9c109d58895fd7431262851f8f7fff301b1878238c0df6075555e3",
+      "storica": true
     }
   ]
 }

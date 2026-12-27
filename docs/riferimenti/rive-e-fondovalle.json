@@ -1,0 +1,635 @@
+{
+  "zona": "Le rive, i monumenti e il fondovalle",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "quattromani": {
+      "nome": "Via Sertorio Quattromani, lato Busento",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -133,
+        -292
+      ],
+      "gioco": [
+        -133,
+        308,
+        -222,
+        0,
+        -46
+      ],
+      "sopralluogo": "Rifare la vista dell’incrocio includendo i piani bassi delle due case d’angolo."
+    },
+    "nicola": {
+      "nome": "Chiesa di San Nicola di Bari",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -207,
+        -333
+      ],
+      "gioco": [
+        -138,
+        311,
+        -345,
+        260,
+        -46
+      ],
+      "sopralluogo": "Affiancare al prospetto principale una vista dal marciapiede che comprenda il fianco."
+    },
+    "cavaliere": {
+      "nome": "Il tesoro di Alarico, statua equestre",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        33,
+        -290
+      ],
+      "gioco": [
+        45,
+        304,
+        -359,
+        190,
+        -45
+      ],
+      "sopralluogo": "Rilevare il dislivello tra la base della scultura, il percorso e l’alveo."
+    },
+    "skanderbeg": {
+      "nome": "Busto di Giorgio Castriota Scanderbeg",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        89,
+        -271
+      ],
+      "gioco": [
+        20,
+        321,
+        -283,
+        100,
+        -45
+      ],
+      "sopralluogo": "Includere nella foto il raccordo con il parapetto, l’albero e la strada."
+    },
+    "seta": {
+      "nome": "Case sul Lungocrati de Seta",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        14,
+        -187
+      ],
+      "gioco": [
+        100,
+        354,
+        -259,
+        230,
+        -45
+      ],
+      "sopralluogo": "Riprendere le campate di ogni edificio a partire dal ponte dei Pignatari."
+    },
+    "panorama": {
+      "nome": "Città moderna vista dal centro storico",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -380,
+        -730
+      ],
+      "gioco": [
+        -300,
+        474,
+        -509,
+        340,
+        -45
+      ],
+      "sopralluogo": "Confrontare il profilo dei palazzi dalle terrazze del centro, localizzando gli incroci sullo sfondo.",
+      "puntoIndicativo": true
+    },
+    "planetario": {
+      "nome": "Planetario Giovan Battista Amico",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        302,
+        -834
+      ],
+      "gioco": [
+        232,
+        296,
+        -841,
+        96,
+        -46
+      ],
+      "sopralluogo": "Rilevare da entrambe le estremità la rampa sul fronte e il volume della cupola dietro la griglia."
+    },
+    "crocifisso": {
+      "nome": "Santuario del Santissimo Crocifisso della Riforma",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -740,
+        -241
+      ],
+      "gioco": [
+        -671,
+        335,
+        -253,
+        260,
+        -45
+      ],
+      "sopralluogo": "Fotografare la porta principale e la quota delle due navate più basse lungo il fianco."
+    },
+    "umberto": {
+      "nome": "Corso Umberto I, zona Riforma",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -755,
+        -310
+      ],
+      "gioco": [
+        -825,
+        329,
+        -316,
+        95,
+        -45
+      ],
+      "sopralluogo": "Identificare l’incrocio con la segnaletica in primo piano e ripetere la vista lungo il corso.",
+      "puntoIndicativo": true
+    },
+    "migliori": {
+      "nome": "Via Felice Migliori",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -802,
+        -366
+      ],
+      "gioco": [
+        -868,
+        331,
+        -390,
+        110,
+        -45
+      ],
+      "sopralluogo": "Localizzare la fila di alberi a margine della strada fra l’ospedale e piazza Riforma.",
+      "puntoIndicativo": true
+    },
+    "corsonello": {
+      "nome": "Via Francesco Corsonello, fermata verso l’INRCA",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1639,
+        -246
+      ],
+      "gioco": [
+        -1569,
+        408,
+        -252,
+        265,
+        -45
+      ],
+      "sopralluogo": "Controllare la fermata sulla strada per Mendicino cercando il quadro elettrico e il guardrail sul lato opposto.",
+      "puntoIndicativo": true
+    }
+  },
+  "foto": [
+    {
+      "id": "quattromani-angolo",
+      "viste": {
+        "quattromani": "scorcio"
+      },
+      "direzione": "Dalle strisce pedonali verso l’incrocio.",
+      "data": "2009-05-10",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Sertorio_Quattromani_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Via_Sertorio_Quattromani_-_panoramio.jpg/1280px-Via_Sertorio_Quattromani_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -133,
+          -283
+        ]
+      },
+      "nota": "Lo spigolo del fabbricato si affaccia sull’attraversamento. Si leggono i balconi a mensola sotto le luminarie.",
+      "sha256": "71c8417508a15518f0330ebcc700103b65da0f3de40be66d004e272dc97ed8e7",
+      "storica": true
+    },
+    {
+      "id": "nicola-fronte",
+      "viste": {
+        "nicola": "frontale"
+      },
+      "direzione": "Dalla piazza verso la facciata con croce sul colmo.",
+      "data": "2024-04-22",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Chiesa_di_San_Nicola_da_Bari.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Chiesa_di_San_Nicola_da_Bari.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Chiesa_di_San_Nicola_da_Bari.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          -154,
+          -345
+        ],
+        "azimut": 263.1
+      },
+      "nota": "Parete color ocra a riquadri, porta centrale arretrata oltre i gradini e fasce scure ai margini e sotto il frontone.",
+      "sha256": "b306381e68391b570c17f7d3789e26322711fc5a4000710e7d03a6258fca811d"
+    },
+    {
+      "id": "alarico-cavallo",
+      "viste": {
+        "cavaliere": "scorcio"
+      },
+      "direzione": "Dalla riva verso il profilo della scultura.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Re_dei_Goti_sul_Cavallo.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Cosenza_-_Re_dei_Goti_sul_Cavallo.jpg/1280px-Cosenza_-_Re_dei_Goti_sul_Cavallo.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          36,
+          -300
+        ]
+      },
+      "nota": "La figura si erge sul dorso del cavallo e quattro aste verticali svettano sulla schiena. Sul fondo si intravedono l’acqua e il ponte.",
+      "sha256": "3abcae1f8d39f01c7c246cc8ca97bc0d0078c8539780d3cf403131a0627a7a59"
+    },
+    {
+      "id": "skanderbeg-basamento",
+      "viste": {
+        "skanderbeg": "scorcio"
+      },
+      "direzione": "Dal fianco del piedistallo verso il busto.",
+      "data": "2017-05-21",
+      "tipoData": "scatto",
+      "autore": "Asia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Skanderbegstatue_(Cosenza).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Skanderbegstatue_%28Cosenza%29.jpg/1280px-Skanderbegstatue_%28Cosenza%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          90,
+          -267
+        ]
+      },
+      "nota": "Base a corsi di pietra, profilo inclinato sul retro e targa in alto sotto il busto. La corona è temporanea.",
+      "sha256": "494c1b64fc9f580611bcc1851ff350cbc3a331058cc358cd62b2192248f58c3f"
+    },
+    {
+      "id": "skanderbeg-elmo",
+      "viste": {
+        "skanderbeg": "dettaglio"
+      },
+      "direzione": "Da vicino verso il volto e l’elmo.",
+      "data": "2013-02-13",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Skanderberg_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Skanderberg_-_panoramio.jpg/1280px-Skanderberg_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          78,
+          -306
+        ]
+      },
+      "nota": "Il bordo della lastra e la scultura risaltano contro la parete in blocchi e la chioma dell’albero.",
+      "sha256": "47e92b0984cab293b257a1fb8b52519cc57d02965d5ea6f74007c500d34767fd",
+      "storica": true
+    },
+    {
+      "id": "seta-intonaci",
+      "viste": {
+        "seta": "scorcio"
+      },
+      "direzione": "Dai Pignatari verso le case sul versante antico.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:La_citt%C3%A0_vecchia_(2290239550).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/b/b7/La_citt%C3%A0_vecchia_%282290239550%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "scatto": {
+        "punto": [
+          113,
+          -149
+        ]
+      },
+      "nota": "Confrontare l’intonaco ocra sotto i balconi, la sequenza di falde e il distacco fra gli edifici sul pendio.",
+      "sha256": "a8b97550bd90c18091312d1703dfb5c7f56dbab100531fbe81b160ca6d0d404a",
+      "storica": true
+    },
+    {
+      "id": "seta-fronti",
+      "viste": {
+        "seta": "frontale"
+      },
+      "direzione": "Dalla riva opposta verso le case sotto il castello.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674546593.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674546593.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674546593.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          93,
+          -266
+        ]
+      },
+      "nota": "Si distinguono balconi, persiane e intonaci di colori differenti in prima fila, con il pendio terrazzato alle spalle.",
+      "sha256": "10df17404c4b6174130034e85aee3f43ab7178300369240a23bfec3a51b3f7a2"
+    },
+    {
+      "id": "seta-lungofiume",
+      "viste": {
+        "seta": "scorcio"
+      },
+      "direzione": "Dall’argine orientale lungo il fiume e la prima fila di case.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674516068.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674516068.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674516068.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          80,
+          -275
+        ]
+      },
+      "nota": "Tratto rettilineo in basso a sinistra, marciapiede davanti ai palazzi e cinta del castello sopra i terrazzamenti.",
+      "sha256": "2466e6431aa9909122d7a9ad9e67503ad1c89f01a71c348955bf72309db73ee8"
+    },
+    {
+      "id": "seta-parapetto",
+      "viste": {
+        "seta": "scorcio"
+      },
+      "direzione": "Dal percorso con ringhiera verso il pendio abitato.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674781755.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674781755.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674781755.jpg",
+      "licenza": "CC BY 2.0",
+      "scatto": {
+        "punto": [
+          80,
+          -288
+        ]
+      },
+      "nota": "Parapetto a ferri incrociati e pilastrini chiari in primo piano. Dietro si riconoscono i diversi aggetti dei balconi.",
+      "sha256": "dd1aa52c44d52676eef1bc65cc84c1bd6144b8c9a843e5c6b99a93910f1e9904"
+    },
+    {
+      "id": "citta-nuova-in-asse",
+      "viste": {
+        "panorama": "alto"
+      },
+      "direzione": "Dal centro storico verso gli assi della città moderna.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:La_Citta%27_nuova_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/La_Citta%27_nuova_-_panoramio.jpg/1280px-La_Citta%27_nuova_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -146,
+          -17
+        ]
+      },
+      "nota": "Due strade quasi parallele attraversano i tetti bassi fino ai palazzi più alti in lontananza.",
+      "sha256": "6042aed4455b5a0b5144c144593d812734d6e883f68ff85e0a05bb9f6ccc067b",
+      "storica": true
+    },
+    {
+      "id": "citta-nuova-profilo",
+      "viste": {
+        "panorama": "alto"
+      },
+      "direzione": "Dal versante occidentale del centro verso la valle.",
+      "data": "2016-03-05",
+      "tipoData": "scatto",
+      "autore": "Matteo lu",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_di_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Panorama_di_Cosenza.jpg/1280px-Panorama_di_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "scatto": {
+        "punto": [
+          -200,
+          -16
+        ],
+        "azimut": 329.1
+      },
+      "nota": "In primo piano si leggono le falde dei grandi isolati, la linea alberata e la differenza di quota rispetto al tessuto moderno.",
+      "sha256": "a72655f3aba2db33a33fd6ba6cfdaf732e6982843935ef94ca40a455ad871332",
+      "storica": true
+    },
+    {
+      "id": "citta-nuova-luci",
+      "viste": {
+        "panorama": "alto"
+      },
+      "direzione": "Dalla collina verso le vie illuminate del fondovalle.",
+      "data": "2008-03-14",
+      "tipoData": "caricamento",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:COSENZA_DI_NOTTE.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/COSENZA_DI_NOTTE.JPG/1280px-COSENZA_DI_NOTTE.JPG",
+      "licenza": "Pubblico dominio",
+      "scatto": {
+        "punto": [
+          -121,
+          -23
+        ],
+        "azimut": 0.0
+      },
+      "nota": "I lampioni disegnano i principali assi rettilinei e la linea luminosa trasversale. Ripresa notturna anteriore ai lavori recenti.",
+      "sha256": "a83df1d4520c11d4effaa10ae81964303ead3d8b2182be0578c450e841aba4f4",
+      "storica": true
+    },
+    {
+      "id": "planetario-ingresso",
+      "viste": {
+        "planetario": "frontale"
+      },
+      "direzione": "Dall’asse della rampa verso l’ingresso.",
+      "data": "2019-12-25",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/331309-il-planetario-sulla-rivista-internazionale-nature-astronomy-racconta-il-proggetto-scuola/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Planetario-Cosenza-2.jpg",
+      "licenza": null,
+      "nota": "Due griglie chiare simmetriche con controventi diagonali, basamento con finestre quadrate e varco alto in ombra.",
+      "sha256": "1524aeeeae191d365cbcf89c61efb872f9a3fcc7b09f31ba8cd703a58d013681"
+    },
+    {
+      "id": "planetario-rampa",
+      "viste": {
+        "planetario": "scorcio"
+      },
+      "direzione": "Dal lato della rampa verso il volume a monte.",
+      "data": "2019-04-04",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/286358-barriere-architettoniche-al-planetario-di-cosenza-il-comune-falsita-per-screditarci/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Planetario-Cosenza2.jpg",
+      "licenza": null,
+      "nota": "Il parapetto della rampa nasconde parte del piano inferiore. Le due griglie si staccano dal pendio sullo sfondo.",
+      "sha256": "8d5b3dbc9375d7f4b6b82d94d8d04671b6f0c322f13923da6ddbcc2594ffe2a2"
+    },
+    {
+      "id": "planetario-apertura",
+      "viste": {
+        "planetario": "frontale"
+      },
+      "direzione": "Dal piazzale durante la serata inaugurale.",
+      "data": "2019-04-06",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/286599-planetario-a-cosenza-la-magia-delle-stelle-occhiuto-unopera-per-i-giovani/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/planetarioofficial1201.jpg",
+      "licenza": null,
+      "nota": "Luce blu sui due prospetti e luce calda dentro il varco. Illuminazione di festa e fuochi sono legati all’inaugurazione.",
+      "sha256": "0833b3dd3faca0fb214e68d160acd5a84ad360ebbb0b19c3d9e5142c3b03b98b",
+      "storica": true
+    },
+    {
+      "id": "riforma-crocifisso",
+      "viste": {
+        "crocifisso": "frontale"
+      },
+      "direzione": "Dalla piazza davanti al santuario.",
+      "data": "2012-04-05",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Crocifisso_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Chiesa_del_Crocifisso_-_panoramio.jpg/1280px-Chiesa_del_Crocifisso_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -718,
+          -249
+        ]
+      },
+      "nota": "Rosone sulla porta centrale, ali più basse e ingressi laterali con arco a tutto sesto. Il lato destro è aperto.",
+      "sha256": "465d17d2b10231afaa1da27febaf17640b884fc24c9ec6ee1d98180dc576054a",
+      "storica": true
+    },
+    {
+      "id": "umberto-carreggiata",
+      "viste": {
+        "umberto": "scorcio"
+      },
+      "direzione": "Lungo il corso al di sopra delle auto.",
+      "data": "2012-04-05",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Umberto_I_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Corso_Umberto_I_-_panoramio_%281%29.jpg/1280px-Corso_Umberto_I_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -775,
+          -310
+        ]
+      },
+      "nota": "Due fronti quasi paralleli, schiera di balconi sul lato sinistro e case in salita dietro l’asse della strada.",
+      "sha256": "81c0c9a0dbf33b83af776c0678a746b25962cae5c55f32011475dff98be57d52",
+      "storica": true
+    },
+    {
+      "id": "migliori-chiome",
+      "viste": {
+        "migliori": "scorcio"
+      },
+      "direzione": "Dalla carreggiata sotto la volta degli alberi.",
+      "data": "2016-04-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/87697-perdita-riparata-via-migliori-cosenza-ora-si-procede-alla-bitumatura/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-migliori.jpg",
+      "licenza": null,
+      "nota": "Due filari alti sopra le auto, siepe a sinistra e portico ombreggiato a destra. Da controllare la situazione dopo i lavori.",
+      "sha256": "de3c6274e14e3f252dc0c0b7e97796e63fd472c1d449e65518aca4b2b6eebf52",
+      "storica": true
+    },
+    {
+      "id": "corsonello-fermata",
+      "viste": {
+        "corsonello": "scorcio"
+      },
+      "direzione": "Dal lato della fermata all’arrivo del bus.",
+      "data": "2023-02-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza 2.0",
+      "url": "https://www.cosenzaduepuntozero.it/lettere-2-0-chiedo-da-mesi-se-e-possibile-avere-una-pensilina-alla-fermata-del-bus-che-conduce-allinrca/",
+      "immagine": "https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/mendicino-fermata-autobus.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Un armadio metallico si trova subito a lato della carreggiata, davanti alla scarpata boscata. La segnalazione documenta un cantiere.",
+      "sha256": "13a26c17cc1ccf9c606a85e85e82bd6ed4e653939b3e5b21e5c74464c6367162",
+      "storica": true
+    },
+    {
+      "id": "corsonello-curva",
+      "viste": {
+        "corsonello": "scorcio"
+      },
+      "direzione": "Dal quadro elettrico attraverso la strada verso la curva.",
+      "data": "2023-02-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza 2.0",
+      "url": "https://www.cosenzaduepuntozero.it/lettere-2-0-chiedo-da-mesi-se-e-possibile-avere-una-pensilina-alla-fermata-del-bus-che-conduce-allinrca/",
+      "immagine": "https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/mendicino-fermata-autobus-2.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Margine stretto, guardrail sul lato opposto e versante alberato. Da verificare la posizione esatta della fermata.",
+      "sha256": "6c0f91969c6f713527987d310a3fcd5307ea48faa2c1a82bbd4ca436c9b0757a"
+    },
+    {
+      "id": "crati-ponti-alto",
+      "viste": {
+        "panorama": "alto"
+      },
+      "direzione": "Dal centro storico lungo la valle del Crati.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Calabria Film Commission",
+      "url": "https://www.calabriafilmcommission.it/location/cosenza/",
+      "immagine": "https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/87-4-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Gli attraversamenti in sequenza aiutano a leggere la larghezza dell’alveo e l’allineamento dei palazzi. Veduta precedente al ponte di Calatrava.",
+      "sha256": "8eb03ce7fc35ed529ed9618683a029a60176f1c7bb52b12359a480842049e284",
+      "storica": true
+    }
+  ]
+}

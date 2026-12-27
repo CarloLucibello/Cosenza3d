@@ -106,6 +106,52 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Sequenza delle sale e delle aperture interne. Non documenta i prospetti esterni.",
       "sha256": "4581cc724e1028f39e0902f3c4a7a71139ac3477684ac95fc9daeeb8dabbdc7c"
+    },
+    {
+      "id": "arnone-dal-versante",
+      "viste": {
+        "palazzo": "alto"
+      },
+      "direzione": "Dalla collina opposta verso il lungo prospetto.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Pinacoteca_Nazionale_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Pinacoteca_Nazionale_-_panoramio_%281%29.jpg/1280px-Pinacoteca_Nazionale_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          -49,
+          101
+        ]
+      },
+      "nota": "Il corpo rosato è in primo piano rispetto alla villa più in alto. Riferimento per le lunghezze relative e il ritmo delle aperture.",
+      "sha256": "dc2557c3a78ba3ecc293055239b6df0abd85290ace2d7b6d85e622be244ecd41",
+      "storica": true
+    },
+    {
+      "id": "arnone-porta-e-bandiere",
+      "viste": {
+        "palazzo": "scorcio"
+      },
+      "direzione": "Dal basso verso l’ingresso della Galleria Nazionale.",
+      "data": "2011-09-25",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arnone_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Palazzo_Arnone_-_panoramio.jpg/1280px-Palazzo_Arnone_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "scatto": {
+        "punto": [
+          264,
+          -123
+        ]
+      },
+      "nota": "Porta arcuata in pietra, bandiere sull’asse della finestra e fascia marcapiano in continuità con le finestre laterali.",
+      "sha256": "986b79563cec94785cfae24e62c1a7271ce142f9c94b928dc0afce28d29997ac",
+      "storica": true
     }
   ]
 }
