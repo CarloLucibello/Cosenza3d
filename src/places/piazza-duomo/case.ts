@@ -1,0 +1,161 @@
+import type { Block, Look } from '../../corso/types.ts'
+
+// The houses around Piazza Duomo. Widths, storeys and openings are read on photographs of 2009–2026 rectified on the plane of each
+// front; eaves and the position of the fronts come from the LiDAR. Fronts that no photograph shows have plain windows.
+
+const old: Partial<Look> = { shutters: null, awning: null, blind: '#7a5a44', rail: 'bars', railColor: '#2f2b27', gate: '#4b3027' }
+const brown = '#5b4030'
+
+export const reshape = {
+  // The low house and the palazzo with the arches stand two metres in front of their footprints.
+  '3e96b5383cef4371-1:1': [[48.73, 31.69], [51.06, 36.53], [60.9, 36.9], [58.4, 27.4], [62.9, 26.3], [61.49, 21.73], [63.86, 10.79], [54.63, -9.98]],
+  '3e96b5383cef4371-2:3': [[67.94, 63.87], [70.79, 62.33], [70.4, 53.1], [57.6, 53.4], [62.92, 63.31]],
+} satisfies Record<string, [number, number][]>
+
+const block: Block = {
+  replace: [
+    '37ab3237bb5d477b-0:27', '37ab3237bb5d477b-0:28', '37ab3237bb5d477b-0:29', '3e96b5383cef4371-2:4', '3e96b5383cef4371-2:5',
+    '95818c31f4924992-0:3', '95818c31f4924992-0:4', '95818c31f4924992-0:5', '2b4525ede96e4b17-0',
+  ],
+  palazzi: [
+    {
+      name: 'Palazzo giallo di Piazza Duomo',
+      ring: [[70.45, 29.14], [87.03, 23.22], [86.95, 14.71], [68.96, 23.21]],
+      street: 247, ground: 4.15, floor: 3.9, floors: 3,
+      look: { ...old, wall: '#e6c388', trim: '#d0ac80', base: '#d6b498', frames: brown, blind: '#4d2d2c', bands: true },
+      sides: {
+        0: {
+          bayWidths: [6.15, 1.75, 2.3, 1.4, 2.3, .65, 2.3, .76], rows: ['B.B.B.B.', 'C.B.B.B.', 'C.B.B.B.'],
+          shopWidths: [2.1, 3.6, 1.6, 3.5, .5, 2.6, .5, 2.5, .71], shops: '.GPP.G.S.',
+          storeys: [{ wall: '#dcb598', trim: '#e9e0d0' }, { wall: '#dfb67c' }],
+        },
+        1: { rear: true }, 2: { blank: true }, 3: { rows: ['W', 'B', 'B'], shops: '.' },
+      },
+      roof: { kind: 'hip', color: '#8d7966', pitch: .2, over: .6 },
+    },
+    {
+      name: 'Palazzo Campagna',
+      ring: [[88.15, 21.74], [94.31, 21.93], [102.7, 22.17], [118, 24.5], [117.3, 16.95], [90.1, 13.01], [88.35, 12.75]],
+      street: 246.3, ground: 3.9, floor: 4.2, floors: 3, heights: [3.9, 4.3, 4.4],
+      look: { ...old, wall: '#e2a07c', trim: '#eedfcd', base: '#df9f7f', frames: '#ece6da', rail: 'iron', railColor: '#4b433c', bands: true, gate: '#5a4638', blind: '#d9dbd6' },
+      sides: {
+        0: {
+          run: 3, bayWidths: [1.65, 2.5, .95, 2.5, .65, 2.5, 2.05, 2.5, 2.25, 2.5, 1.75, 2.5, .9, 2.5, 2.33], rows: ['.B.B.B.B.B.B.B.'],
+          shopWidths: [1.65, 2.5, .95, 2.5, .65, 2.5, 1.9, 2.8, 2.1, 2.5, 1.75, 2.5, .9, 2.5, 2.33], shops: '.P.P.P.Q.W.W.W.',
+        },
+        3: { rows: ['BB', 'BB', 'BB'], shops: 'WW' }, 4: { blank: true }, 5: { rear: true }, 6: { rear: true },
+      },
+      roof: { kind: 'hip', color: '#94806a', pitch: .3, over: .75 },
+    },
+    {
+      name: 'Casa bassa di Corso Telesio',
+      ring: [[65, 25.74], [68.04, 37.46], [60.9, 38.9], [58.2, 27.5]],
+      street: 246.6, ground: 4.9, floor: 3.9, floors: 2, heights: [3.4, 4.35],
+      look: { ...old, wall: '#b8a38b', trim: '#bcae98', base: '#a09280', frames: '#e8e4da', gate: '#46352b', front: 3.7 },
+      sides: {
+        0: {
+          bayWidths: [1.5, 1.85, 2.4, 2.45, 2.4, 1.5], rows: ['D.C-C-', 'D.B.B.'],
+          shopWidths: [1.35, 1.75, 3.6, .9, 3.6, .9], shops: '.AA.A.', storeys: [{ wall: '#dcc06a', frames: '#43302a', trim: '#c4b083' }],
+        },
+        1: { blank: true }, 2: { blank: true }, 3: { blank: true },
+      },
+      roof: { kind: 'hip', color: '#8d7a68', pitch: .24, over: .6 },
+    },
+    {
+      name: 'Palazzo degli archi di Piazza Duomo',
+      ring: [[69.35, 37.7], [70.79, 52.74], [57.6, 53.4], [54.75, 48.11], [49.37, 38.11], [52.3, 36.64], [60.9, 37.6]],
+      street: 249.2, ground: 5.95, floor: 5.1, floors: 3, heights: [4.15, 5.2, 6.1],
+      look: { ...old, wall: '#d6c3a6', trim: '#c4b498', base: '#cdc3b0', frames: '#e2ddd0', gate: '#6a3a2c', front: 3.1 },
+      sides: {
+        0: {
+          bayWidths: [2.7, .75, 2.5, 2, 2.5, 1.4, 2.5, .75], rows: ['Y-Y.Y-Y.', 'C-C-C-C-', 'B.B.B.B.'],
+          shopWidths: [1.2, 2, .5, 2.6, 1.6, 2.6, 1.3, 2.6, .7], shops: '.P.Q.H.H.',
+          storeys: [{ wall: '#cdc2b0' }, { frames: '#6a5a50' }, { shutters: '#4a3a30', hood: true, rail: 'iron', frames: '#b9b3a8' }],
+        },
+        1: { blank: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true },
+      },
+      roof: { kind: 'hip', color: '#877a6b', pitch: .3, over: .7 },
+    },
+    {
+      name: 'Palazzo grigio di Piazza Duomo',
+      ring: [[70.79, 53.05], [80.05, 56.45], [89.85, 62.9], [83.77, 69.79], [78.92, 71.94], [71.46, 70.44], [66.49, 69.44], [69.64, 64.05], [67.94, 63.87], [70.79, 62.33]],
+      street: 249, ground: 3.4, floor: 4.6, floors: 4, heights: [2.75, 3.95, 5.8, 6.3],
+      look: { ...old, wall: '#d5c7b0', trim: '#c6b9a3', base: '#c4b8a5', frames: '#e6e2d8', quoins: '#d5c8b0' },
+      sides: {
+        0: {
+          run: 2, bayWidths: [.3, 2.4, .9, 2.4, .9, 2.4, .9, 2.4, 1.25, 2.4, 1.9, 2.4, 1.05],
+          rows: ['.D.D.D.D.D.D.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.', '.B.B.B.B.B.B.'],
+          shopWidths: [.3, 2.4, .9, 2.4, .9, 2.4, .9, 2.4, .9, 3.1, 1.6, 2.6, 1.05], shops: '.P.G.Q.P.G.S.',
+          storeys: [{ frames: brown }, undefined, undefined, { shutters: '#5c5a4c', hood: true, rail: 'iron' }],
+        },
+        2: { rows: ['WWW', 'BWB', 'BWB', 'BWB'], shops: 'WPW' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { rear: true }, 8: { rear: true }, 9: { blank: true },
+      },
+      roof: { kind: 'hip', color: '#887767', pitch: .28, over: .8 },
+    },
+    {
+      name: 'Casa stretta di Corso Telesio',
+      ring: [[88.22, 69.99], [94.04, 70.62], [94.9, 71.2], [86.64, 82.05], [79.81, 77.47], [80.12, 74.68], [83.75, 74.84], [83.23, 72.13]],
+      street: 251.4, ground: 4.2, floor: 3.55, floors: 5, heights: [3.5, 3.2, 3.8, 4.1, 3.1],
+      look: { ...old, wall: '#d4b898', trim: '#bdad95', base: '#b6aa98', frames: '#6b5243' },
+      sides: { 0: { run: 2, bayWidths: [1.5, 2.3, .4, 2.3, .4], rows: ['.B.B.'], shops: '.PG' }, 7: { rear: true } },
+      roof: { kind: 'hip', color: '#847264', pitch: .28, over: .7 },
+    },
+    {
+      name: 'Palazzo bianco di Corso Telesio',
+      ring: [[94.9, 71.2], [110.1, 81.35], [103.4, 89.38], [96.51, 87.89], [96.54, 88.67], [86.64, 82.05]],
+      street: 251, ground: 5, floor: 3.2, floors: 5, heights: [3.7, 2.05, 3.5, 4.15, 2.8],
+      look: { ...old, wall: '#e2dcd0', trim: '#d0c8b8', base: '#cbc3b4', frames: '#6d4a3c', blind: '#94685a', gate: '#2e2a28' },
+      sides: {
+        0: {
+          bayWidths: [1.15, 3, 3.55, 3, 3.15, 3, 1.4], rows: ['.B.B.B.', '.W.W.W.', '.B.B.B.', '.B.B.B.', '-C-C-C-'],
+          shopWidths: [1.2, 2.4, .8, 4.2, 1.9, 2.9, .8, 3.2, .85], shops: '.P.G.A.G.', storeys: [undefined, undefined, undefined, undefined, { wall: '#e2bb74', frames: '#dfe3e6' }],
+        },
+        2: { rear: true }, 3: { rear: true }, 4: { rear: true },
+      },
+      roof: { kind: 'hip', color: '#827567', pitch: .24, over: 1.1 },
+    },
+    {
+      name: 'Palazzo rosato di Corso Telesio',
+      ring: [[110.1, 81.35], [123.58, 90.38], [121.05, 92.84], [118.94, 92.72], [103.4, 89.38]],
+      street: 253.3, ground: 4.3, floor: 4, floors: 4,
+      look: { ...old, wall: '#d8bda3', trim: '#c8b8a2', base: '#b5a793', frames: brown },
+      sides: { 0: { bayWidths: [2.2, 2.5, 1.7, 2.5, 1.7, 2.5, 1.7, 1.4], rows: ['.B.B.B.W'], shops: 'WPSGW' }, 3: { rear: true } },
+      roof: { kind: 'hip', color: '#887a6a', pitch: .28, over: .7 },
+    },
+    {
+      name: 'Casa alta di Piazza Duomo',
+      ring: [[117.28, 28.05], [115.5, 37.7], [126.4, 43.2], [128.22, 40], [136.62, 44.99], [138.67, 42], [141.31, 33.65]],
+      street: 248.8, ground: 3.4, floor: 3.4, floors: 4, heights: [3.1, 3.5, 3.7, 3.4],
+      look: { ...old, wall: '#e6dbcd', trim: '#dccfb8', base: '#ded3c3', frames: '#5f3a2a', rail: 'iron', quoins: '#ede5d6', gate: '#5b3a2a' },
+      sides: {
+        0: {
+          bayWidths: [1.7, 2.6, 1.5, 2.6, 1.4], rows: ['.B.W.', '-C-C-', '-C-C-', '-C-C-'], shopWidths: [1.7, 2.6, 1.5, 2.6, 1.4], shops: '.P.A.',
+          storeys: [undefined, undefined, { wall: '#e2c9b8' }, { wall: '#e2c9b8' }],
+        },
+        3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true },
+      },
+      roof: { kind: 'hip', color: '#8f7a66', pitch: .28, over: .7 },
+    },
+    {
+      name: 'Casa del ristorante Calabria Bella',
+      ring: [[115.5, 37.7], [113, 42.2], [123.2, 48.2], [126.4, 43.2]],
+      street: 249, ground: 4.2, floor: 3.75, floors: 3, heights: [3.75, 3.7, 3.85],
+      look: { ...old, wall: '#eae3d6', trim: '#d9c8a9', base: '#e0d6c4', frames: '#7a4830', rail: 'iron', quoins: '#e9dfca', gate: '#4a3226' },
+      sides: { 0: { bayWidths: [2.5, 2.65], rows: ['CC'], shopWidths: [2.6, 2.55], shops: 'SQ' }, 1: { bayWidths: [4, 2, 5.8], rows: ['.W.', '.W.', '...'], shops: '.' }, 2: { blank: true } },
+      roof: { kind: 'hip', color: '#9b6a50', pitch: .22, over: .55 },
+    },
+    {
+      name: 'Casa accanto alla facciata del Duomo',
+      ring: [[113, 42.2], [111.78, 44.72], [117.05, 47.5], [118.2, 45.25]],
+      street: 249.3, ground: 3.8, floor: 3.1, floors: 1,
+      look: { ...old, wall: '#e8e2d6', trim: '#d3c5ab', base: '#ded4c4', frames: brown, front: 2.1 },
+      sides: { 0: { rows: ['D'], shops: 'A' }, 1: { blank: true }, 2: { blank: true }, 3: { blank: true } },
+      roof: { kind: 'hip', color: '#94745c', pitch: .3, over: .35 },
+    },
+  ],
+}
+/** Kept in good repair: their plaster has none of the stains of the others. */
+const sound = ['Palazzo Campagna', 'Casa alta di Piazza Duomo', 'Casa del ristorante Calabria Bella', 'Casa accanto alla facciata del Duomo']
+export const tended: Block = { replace: [], palazzi: block.palazzi.filter(p => sound.includes(p.name)) }
+export const worn: Block = { replace: [], palazzi: block.palazzi.filter(p => !sound.includes(p.name)) }
+export default block

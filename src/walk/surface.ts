@@ -36,7 +36,9 @@ export function walkingSurface({area,ground,floor,buildings,barriers,bridges,fur
         if((x-u)**2+(z-v)**2<(.29+.024*height)**2) return -Infinity
       }
     }
-    if(Math.hypot(floor(x+.2,z)-y,floor(x,z+.2)-y)>.16) return -Infinity
-    return Math.max(y,steps(x,z),sidewalk(x,z))
+    // Whoever stands on a step does not feel the slope of the ground under it.
+    const tread=steps(x,z)
+    if(tread<=y && Math.hypot(floor(x+.2,z)-y,floor(x,z+.2)-y)>.16) return -Infinity
+    return Math.max(y,tread,sidewalk(x,z))
   }
 }

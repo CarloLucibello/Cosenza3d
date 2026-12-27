@@ -7,6 +7,7 @@ import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { compact } from './compact.ts'
+import { near as besideDuomo } from './duomo/piazza.ts'
 import { daylight, photograph } from './daylight.ts'
 import { detailLevels } from './detail.ts'
 import { buildEast, buildNorth } from './district.ts'
@@ -207,7 +208,7 @@ async function start() {
   const streets=roadSurface(roads,pavements)
   const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
   await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
-    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z),mobile,wet,streets)
+    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,streets)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({

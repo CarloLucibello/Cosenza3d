@@ -7,10 +7,10 @@ export type G = (u: number, v: number) => number
 export interface Solid { ring: Ring, top: number, holes?: Ring[] }
 
 const N = FACADE.nave
-// The roof behind the facade rises 1.5 m above its gable (LiDAR).
-const NAVE = { eave: 17.95, apex: 19.65 }
+// The roof behind the facade is steeper than its gable (LiDAR).
+const NAVE = { eave: 17.1, apex: 19.75 }
 const backV = (u: number) => frontV(u) + FACADE.thick / Math.cos(front.turn)
-const aisleY = (u: number) => FACADE.aisle - .42 * (Math.abs(u) - N)
+const aisleY = (u: number) => FACADE.aisle - .32 * (Math.abs(u) - N)
 const grey = (k: number): [number, number, number] => [k, k * .97, k * .94]
 
 export const TIB = { half: 5.9, cu: -1.1, cv: 16.4 }
@@ -96,13 +96,13 @@ function nave(b: Builder, g: G) {
 
   for (const s of [-1, 1] as const) {
     const u = s * N, a = backV(u), z = end
-    b.poly('wall', [s, 0, 0], [[u, 12.3, a], [u, 12.3, z], [u, NAVE.eave, z], [u, NAVE.eave, a]], COLORS.nave)
+    b.poly('wall', [s, 0, 0], [[u, 11.2, a], [u, 11.2, z], [u, NAVE.eave, z], [u, NAVE.eave, a]], COLORS.nave)
     const bays = 11, from = a + .9, to = z - .9
     for (let k = 0; k <= bays; k++) {
       const v = from + (to - from) * k / bays
-      b.box('wall', s > 0 ? [u, u + .16] : [u - .16, u], [12.6, NAVE.eave - .55], [v - .24, v + .24], COLORS.trim)
+      b.box('wall', s > 0 ? [u, u + .16] : [u - .16, u], [11.9, NAVE.eave - .55], [v - .24, v + .24], COLORS.trim)
     }
-    for (let k = 0; k < bays; k++) windowOn(b, [u, 0], [0, 1], [s, 0], from + (to - from) * (k + .5) / bays, .4, 14.4, 15.8)
+    for (let k = 0; k < bays; k++) windowOn(b, [u, 0], [0, 1], [s, 0], from + (to - from) * (k + .5) / bays, .4, 13.6, 15)
     b.box('wall', s > 0 ? [u, u + .3] : [u - .3, u], [NAVE.eave - .65, NAVE.eave - .1], [a, z], COLORS.trim)
     for (let v = a + .5; v < z - .3; v += .72) b.box('dark', s > 0 ? [u + .3, u + .31] : [u - .31, u - .3], [NAVE.eave - .55, NAVE.eave - .25], [v, v + .34], COLORS.cornice)
     const x = s * (N + .6), y = NAVE.eave - .6 * roofK

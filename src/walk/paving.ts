@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { near, outline, within } from '../duomo/piazza.ts'
 import { dist, mix, random, type Ground, type Point } from '../geo.ts'
 import { weather } from '../materials.ts'
 import { freeAfterUpload, side } from '../telefono.ts'
@@ -102,13 +103,18 @@ export function addPaving(scene:THREE.Scene,ground:Ground) {
     const xs=corners.map(v=>v[0]), zs=corners.map(v=>v[1])
     const cell=(x:number)=>5*Math.floor(x/5)
     for(let x=cell(Math.min(...xs));x<Math.max(...xs);x+=5) for(let z=cell(Math.min(...zs));z<Math.max(...zs);z+=5) {
-      const a:Point=[x,z], b:Point=[x+5,z], c:Point=[x,z+5], d:Point=[x+5,z+5]
-      for(const triangle of [[a,b,c],[d,c,b]]) {
-        let poly=corners
-        for(let i=0;i<3 && poly.length;i++) poly=clip(poly,triangle[i],triangle[(i+1)%3])
-        for(let i=1;i<poly.length-1;i++) for(const [u,v,s,t] of [poly[0],poly[i+1],poly[i]]) {
-          positions.push(u,ground(u,v)+lift,v)
-          uv.push(s,t)
+      // The terrain has a finer grid around Piazza Duomo.
+      const parts=near(x+2.5,z+2.5)?3:1, side=5/parts
+      for(let i=0;i<parts;i++) for(let j=0;j<parts;j++) {
+        const [u,v]=[x+i*side,z+j*side]
+        const a:Point=[u,v], b:Point=[u+side,v], c:Point=[u,v+side], d:Point=[u+side,v+side]
+        for(const triangle of [[a,b,c],[d,c,b]]) {
+          let poly=corners
+          for(let k=0;k<3 && poly.length;k++) poly=clip(poly,triangle[k],triangle[(k+1)%3])
+          for(let k=1;k<poly.length-1;k++) for(const [px,pz,s,t] of [poly[0],poly[k+1],poly[k]]) {
+            positions.push(px,ground(px,pz)+lift,pz)
+            uv.push(s,t)
+          }
         }
       }
     }
@@ -132,7 +138,10 @@ export function addPaving(scene:THREE.Scene,ground:Ground) {
     }
   }
   pave([...riverside,telesio[0]],1.08,.015)
-  pave([...telesio,[284.8,315]],2.95,.024,true)
+  // The terrain draws the street across Piazza Duomo, between these two points.
+  const inside=telesio.map(p=>within(p,outline)), [enter,leave]=[inside.indexOf(true),inside.lastIndexOf(true)]
+  pave([...telesio.slice(0,enter),[66.7,10.2]],2.95,.024,true)
+  pave([[111.4,77.2],...telesio.slice(leave+1),[284.8,315]],2.95,.024,true)
   const ring:Point[]=Array.from({length:33},(_,i)=>{
     const a=2*Math.PI*i/32
     return [280.7+10.2*Math.cos(a),325.1+10.2*Math.sin(a)]

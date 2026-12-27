@@ -3,12 +3,13 @@ import { random } from '../geo.ts'
 import { surface, tileTint, weather } from '../materials.ts'
 import { freeAfterUpload, side } from '../telefono.ts'
 import type { Ring } from './plan.ts'
+import { cobbles, slabs } from './selciato.ts'
 
 export type V3 = [number, number, number]
-export type Kind = 'stone' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'dark' | 'paving'
+export type Kind = 'stone' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'dark' | 'slabs' | 'cobbles'
 type Tint = number | [number, number, number]
 
-const repeat: Record<Kind, number> = { stone: 8, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, dark: 6, paving: 6.4 }
+const repeat: Record<Kind, number> = { stone: 8, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, dark: 6, slabs: 6.4, cobbles: 6.4 }
 
 /** Planar map between a frame (a across, y up, d outwards) and the local frame (u, y, v). */
 export class Frame {
@@ -116,7 +117,7 @@ export class Builder {
       g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2))
       const mesh = new THREE.Mesh(g, materials[kind])
       mesh.name = kind
-      mesh.castShadow = kind !== 'photostone'
+      mesh.castShadow = kind !== 'photostone' && kind !== 'cobbles'
       mesh.receiveShadow = true
       group.add(mesh)
     }
@@ -190,13 +191,10 @@ function masonry(size: number, seed: number, o: { mortar: string, courses: numbe
   return texture
 }
 
+// Calcarenite from white to reddish, warmer than its mortar.
 const limestone = () => masonry(1024, 4417, {
-  mortar: '#a69c8b', courses: [24, 28, 32, 36], blocks: [42, 110], grain: 14, stains: 44,
-  palette: [[60, [208, 198, 181]], [16, [196, 189, 175]], [12, [216, 197, 174]], [3, [178, 171, 159]], [2, [206, 174, 146]], [9, [222, 214, 198]]],
-})
-const slabs = () => masonry(1024, 8821, {
-  mortar: '#8d857a', courses: [86, 104, 120, 138], blocks: [96, 230], grain: 16, stains: 0,
-  palette: [[60, [204, 197, 184]], [20, [192, 187, 176]], [10, [212, 204, 189]], [6, [178, 171, 160]], [4, [198, 184, 164]]],
+  mortar: '#b9a98c', courses: [24, 28, 32, 36], blocks: [42, 118], grain: 17, stains: 60,
+  palette: [[46, [209, 193, 166]], [22, [200, 186, 162]], [16, [214, 189, 158]], [5, [188, 174, 152]], [4, [212, 172, 140]], [7, [220, 208, 185]]],
 })
 
 export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
@@ -208,6 +206,7 @@ export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
     plaster: weather(make(surface('plaster')), 'plaster'),
     wall: weather(make(null), 'plaster'),
     dark: make(null),
-    paving: make(slabs()),
+    slabs: slabs(),
+    cobbles: cobbles(),
   }
 }

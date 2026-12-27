@@ -507,7 +507,11 @@ test('I moduli sostituiscono le sagome originali anche nelle collisioni',()=>{
   assert.equal(new Set(ids).size,ids.length)
   const covered=b=>ids.includes(b.id) || ids.includes(b.id.split(':')[0])
   assert.ok(ids.every(id=>buildings.some(b=>b.id===id || b.id.startsWith(id+':'))))
-  assert.deepEqual(extra.buildings,buildings.filter(b=>!covered(b)))
+  const reshape=Object.assign({},...Object.values(modules).map(m=>m.reshape ?? {}))
+  assert.ok(Object.keys(reshape).every(id=>buildings.some(b=>b.id===id && !covered(b))))
+  // The measured planes of a roof start from the first corner.
+  for(const b of buildings) if(reshape[b.id]) assert.deepEqual(reshape[b.id][0],b.ring[0])
+  assert.deepEqual(extra.buildings,buildings.filter(b=>!covered(b)).map(b=>reshape[b.id]?{...b,ring:reshape[b.id],party:undefined}:b))
   for (const name of ['san-domenico','rendano','san-francesco-paola']) assert.ok(scene.getObjectByName(name))
   for (const {name,pose} of [...visits,...corsoVisits]) {
     flight.reset(pose)
