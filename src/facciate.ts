@@ -1,6 +1,6 @@
 import { random } from './geo.ts'
 
-// Atlas of the western district: one row per family of façades, cells of one bay by one storey.
+// One row per family of façades, cells of one bay by one storey.
 export function paintPalazzi(size:number) {
   const rand=random(19734), canvas=document.createElement('canvas')
   canvas.width=canvas.height=size
@@ -11,7 +11,8 @@ export function paintPalazzi(size:number) {
     g.fillRect(x,y,w,h)
   }
   const glazing=(x:number,y:number,w:number,h:number,frame:string,leaves=2)=>{
-    rect('#6d655c99',x-3,y-3,w+6,h+6)
+    rect('#776e6277',x-5,y-5,w+10,h+10)
+    rect('#493f37ad',x-3,y-3,w+6,h+6)
     rect(frame,x-2,y-2,w+4,h+4)
     const pane=g.createLinearGradient(x,y,x+w*.6,y+h)
     pane.addColorStop(0,rand()<.5?'#6f8793':'#4b5a63')
@@ -19,6 +20,8 @@ export function paintPalazzi(size:number) {
     pane.addColorStop(1,'#3d4245')
     g.fillStyle=pane
     g.fillRect(x,y,w,h)
+    rect('#1a16164d',x,y,w,5)
+    rect('#1a161636',x,y,4,h)
     if (rand()<.3) rect('#d9d3c4bb',x+2,y+2,w*.32,h-4) // curtain
     for (let i=1;i<leaves;i++) rect(frame,x+w*i/leaves-1.5,y,3,h)
   }
@@ -31,6 +34,11 @@ export function paintPalazzi(size:number) {
     rect('#00000040',x-3,y,w+6,2)
   }
   const sill=(x:number,y:number,w:number)=>{
+    const runoff=g.createLinearGradient(0,y,0,y+26)
+    runoff.addColorStop(0,'#53463850')
+    runoff.addColorStop(1,'#53463800')
+    g.fillStyle=runoff
+    for (const edge of [x-3,x+w-2]) g.fillRect(edge,y,5,26)
     rect('#f4f1ea',x-5,y,w+10,5)
     rect('#00000033',x-4,y+5,w+8,3)
   }
@@ -69,10 +77,10 @@ export function paintPalazzi(size:number) {
     cell(col,2,kind=>{
       const band=kind===1
       rect(band?'#c07a5c':'#efe9dc',0,0,128,128)
-      const w=band?34:46, x=64-w/2
-      glazing(x,30,w,70,'#f6f2e8',band?1:2)
-      roller(x,30,w,70,pick(['#8a5c43','#a5704f','#e8e1d2','#6f5443']))
-      sill(x,100,w)
+      const w=band?34:46, x=64-w/2, h=band?66:92
+      glazing(x,30,w,h,'#f6f2e8',band?1:2)
+      roller(x,30,w,h,pick(['#8a5c43','#a5704f','#e8e1d2','#6f5443']))
+      if (band) sill(x,96,w)
       rect('#ffffff',0,0,128,9)
       rect('#00000040',0,9,128,4)
     })
@@ -95,16 +103,16 @@ export function paintPalazzi(size:number) {
     cell(col,4,kind=>{
       rect('#f1f1ee',0,0,128,128)
       rect('#00000010',0,0,128,3)
-      const w=kind===2?30:46, x=64-w/2, h=kind===0?92:62
+      const w=kind===2?42:46, x=64-w/2, h=kind%2===0?92:62
       glazing(x,30,w,h,'#fbfbf8',kind===2?1:2)
       roller(x,30,w,h,pick(['#b9b6ae','#8c8a84','#a89c8a','#7b6a58','#d6d3ca']))
-      if (kind!==0) sill(x,30+h,w)
+      if (kind%2) sill(x,30+h,w)
     })
     // Houses: smaller windows with persiane.
     cell(col,5,kind=>{
       rect('#fbfaf6',0,0,128,128)
       if (kind===3 && col>3) return
-      const w=34, x=47, y=34, h=54
+      const w=34, x=47, y=34, h=kind%2?54:87
       glazing(x,y,w,h,'#f8f5ec')
       const color=pick(['#56705a','#6e503c','#8b6a4c','#5d6b70'])
       if (kind%2===0) for (const s of [x-20,x+w+4]) {
@@ -112,7 +120,7 @@ export function paintPalazzi(size:number) {
         for (let i=4;i<h;i+=5) rect('#00000050',s+2,y+i,12,1.5)
       }
       else roller(x,y,w,h,color)
-      sill(x,y+h,w)
+      if (kind%2) sill(x,y+h,w)
     })
     // Sheds: plain panels, high strip windows and large doors.
     cell(col,6,kind=>{
@@ -130,11 +138,24 @@ export function paintPalazzi(size:number) {
     cell(col,7,()=>{
       rect('#f3f1ec',0,0,128,128)
       rect('#00000030',0,0,128,4)
-      if (col<3) {
-        rect(pick(['#7c3b34','#2f4a63','#35563f','#4a4744','#b08a3c','#d9d5cb']),6,14,116,20)
-        for (let x=22;x<100;x+=9+rand()*5) rect('#ffffffaa',x,20,6,8)
+      if (col===0 || col===2) {
+        rect(col===0?'#725544':'#45565c',6,18,116,20)
+        rect('#f1ece6aa',12,34,104,1)
         glazing(10,42,108,86,'#8f9193',3)
-        if (rand()<.6) rect(pick(['#d5a35f88','#c9d8d066','#e8dcc066']),16,78,96,34)
+        if (col===2) {
+          rect('#99958c',10,40,108,68)
+          for (let y=42;y<108;y+=5) rect('#40393055',10,y,108,1.5)
+        } else for (const x of [15,87]) {
+          for (let y=56;y<110;y+=18) {
+            rect('#777066',x,y+11,26,2)
+            for (let j=0;j<4;j++) rect(pick(['#d5a35f99','#c9d8d066','#e8dcc077']),x+6*j,y+rand()*5,5,8)
+          }
+        }
+      } else if (col===1) {
+        rect('#aaa395',24,24,80,104)
+        glazing(29,30,70,98,'#544a41')
+        rect('#94846d',28,52,72,5)
+        rect('#6e634f',16,64,5,13)
       } else if (col===3) {
         rect('#8b8d8c',10,28,108,100)
         for (let y=34;y<128;y+=7) rect('#00000040',10,y,108,2)

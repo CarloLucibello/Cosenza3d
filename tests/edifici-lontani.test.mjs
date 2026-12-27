@@ -3,7 +3,7 @@ import test from 'node:test'
 import { Color, Scene } from 'three'
 import { makeBatch, tri, up } from '../src/buildings.ts'
 import { addContext } from '../src/context.ts'
-import { blockColours, houseKey, westLooks } from '../src/palazzi.ts'
+import { blockColours, houseKey, buildingLooks } from '../src/palazzi.ts'
 import { roofTriangles } from '../src/roofs.ts'
 
 const area=ring=>Math.abs(ring.reduce((sum,[x,z],i)=>{ const [u,v]=ring[(i+1)%ring.length]; return sum+x*v-u*z },0))/2
@@ -49,7 +49,7 @@ test('Il contesto lontano usa gli stessi vertici con meno angoli e senza gli edi
 })
 
 test('Un blocco lontano ha i colori della casa che sostituisce',()=>{
-  const b={id:'prova',ring:[[0,0],[12,0],[12,9],[0,9]],h:15,flat:true}, look=westLooks([b]).get(houseKey(b)), {wall,roof}=blockColours([b])(b)
+  const b={id:'prova',ring:[[0,0],[12,0],[12,9],[0,9]],h:15,flat:true}, look=buildingLooks([b]).get(houseKey(b)), {wall,roof}=blockColours([b])(b)
   const scene=new Scene()
   addContext(scene,[[b.ring,b.h,{wall,roof}]],()=>0,{x:0,z:0,width:100,depth:100})
   const {color}=scene.children[0].geometry.attributes
