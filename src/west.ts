@@ -20,7 +20,7 @@ export function buildWest(scene:Scene,{buildings,network}:District,ground:Ground
   addBuildings(district,extra.buildings,ground,mobile,west)
   const bridges=crossings(district,network.bridges,ground,mobile)
   joinModels(district)
-  standIn(scene,district,west,buildings,ground,mobile?900:2600)
+  standIn(scene,district,west,buildings,ground,mobile?900:2600,mobile)
   const solids=extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
   const structures=[...solids,...extra.obstacles,...road.obstacles]
   return {terrain:road.ramp.terrain,floor:road.ramp.floor,structures,bridges}

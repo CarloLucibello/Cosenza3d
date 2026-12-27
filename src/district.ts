@@ -12,13 +12,13 @@ import { addPlaces, type Place } from './places.ts'
  * Gives the `district` group a range of `reach`: beyond it, plain blocks over the outlines of `houses` take its place.
  * A long district is drawn in halves, which leave the view one at a time.
  */
-export function standIn(scene:Scene,district:Group,area:Area,houses:Building[],ground:Ground,reach:number) {
+export function standIn(scene:Scene,district:Group,area:Area,houses:Building[],ground:Ground,reach:number,mobile:boolean) {
   const zone=new Box3()
   for (const {ring} of houses) for (const [x,z] of ring) zone.expandByPoint(new Vector3(x,ground(x,z),z))
   Object.assign(district.userData,{zone,range:reach})
   scene.add(district)
   const half=(b:Building)=>area.depth>area.width?b.ring[0][1]<area.z:b.ring[0][0]<area.x
-  for (const blocks of [houses.filter(half),houses.filter(b=>!half(b))]) addContext(scene,blocks.map(b=>[b.ring,b.h]),ground,area,{zone,beyond:reach})
+  for (const blocks of [houses.filter(half),houses.filter(b=>!half(b))]) addContext(scene,blocks.map(b=>[b.ring,b.h]),ground,area,{zone,beyond:reach},mobile)
 }
 
 /**
@@ -33,8 +33,8 @@ function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildi
   addBuildings(district,houses,ground,mobile,area)
   const bridges=crossings(district,network.bridges,ground,mobile)
   joinModels(district)
-  standIn(scene,district,area,all,ground,reach)
-  addContext(scene,context,ground,area)
+  standIn(scene,district,area,all,ground,reach,mobile)
+  addContext(scene,context,ground,area,undefined,mobile)
   const solids=houses.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
   return {structures:[...solids,...extra.obstacles],bridges,near:near.filter(b=>kept.has(b) && !inside(b))}
 }
