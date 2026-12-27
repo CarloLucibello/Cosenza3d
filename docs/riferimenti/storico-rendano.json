@@ -300,6 +300,38 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Modellato della figura seduta e blocchi del piedistallo.",
       "sha256": "426cd6197f9de5bf1f5394a8cc2d0919ec1e20dfe10d4bda5d6bc58f5e672a05"
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-piazza-xv-marzo",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/Piazza-XV-Marzo-cosa-vedere-nel-centro-storico-di-Cosenza-vecchia.jpg",
+      "licenza": null,
+      "nota": "Piazza XV Marzo, veduta d’insieme. Fronti della piazza e assetto dello spazio pubblico.",
+      "sha256": "4a0255c6a300558dfa001791f8a730fb0a3689bb175d143e3bedf7c783807ef4"
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-piazza-xv-marzo-scorcio",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": "Alessandra Scanga",
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/cosa-vedere-a-Cosenza-Vecchia-Piazza-XV-Marzo-1844.jpg",
+      "licenza": null,
+      "nota": "Piazza XV Marzo, scorcio. Inquadratura ravvicinata della piazza.",
+      "sha256": "5a5b5554366123438f9c71074a89a4fca237db24126a7a1fa75ab119a572f249"
     }
   ]
 }

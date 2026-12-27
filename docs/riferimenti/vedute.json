@@ -70,6 +70,27 @@
         -3
       ],
       "sopralluogo": "Ripetere la ripresa al crepuscolo mostrando sia la cinta sia le arcate del ponte."
+    },
+    "panorama-centro-storico": {
+      "nome": "Panorami del centro storico dal fiume",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Individuare il punto di ripresa e riconoscere ponti, sponde e pendio."
+    },
+    "panorama-notturno": {
+      "nome": "Panorami serali della città moderna",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riconoscere il versante e riprendere la stessa veduta di giorno."
+    },
+    "portapiana": {
+      "nome": "Portapiana",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere i fronti alle due quote e documentare il raccordo con il pendio."
     }
   },
   "foto": [
@@ -224,6 +245,252 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Allineamento del colle rispetto agli archi e ai fori di alleggerimento sulle pile.",
       "sha256": "97e61189ee2e26c76dd63f73c168ed002609c8365e8c7e908bb3df48e4c561a5"
+    },
+    {
+      "id": "ricognizione-cosenza-2",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Veduta elevata dal centro storico verso la città moderna.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Ndn73",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_2.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/44/Cosenza_2.jpg",
+      "licenza": "CC0 1.0",
+      "nota": "La città moderna verso nord. Veduta dal centro storico con la valle del Crati e gli isolati della città moderna.",
+      "sha256": "4de9e11ccc91c0b7d4257b971a5a1a06dc67ea05ce9f090e2f77a2895b4e43bd"
+    },
+    {
+      "id": "fotoamatori-veduta-del-centro-storico-dal-fiume",
+      "viste": {
+        "panorama-centro-storico": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/5-1-1024x682.jpg",
+      "licenza": null,
+      "nota": "Veduta del centro storico dal fiume.",
+      "sha256": "cf0b12c1a876cba6c212ca023699291a38a84be76ce3f0846496d250d1770189"
+    },
+    {
+      "id": "fotoamatori-veduta-del-fiume-e-del-centro-storico",
+      "viste": {
+        "panorama-centro-storico": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Domenico-10-1024x687.jpeg",
+      "licenza": null,
+      "nota": "Veduta del fiume e del centro storico.",
+      "sha256": "53b93564b99fbbfc2566812941fe31c2d8d06f9de449d996e1ddb0011d0ce662"
+    },
+    {
+      "id": "fotoamatori-veduta-dallalto-della-citta-moderna",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Veduta elevata dal centro storico verso la città moderna.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_1686-1024x683.jpg",
+      "licenza": null,
+      "nota": "Veduta dall’alto della città moderna.",
+      "sha256": "a896773d3007ff0fe352a9a21d44565b84132d808d28d92c9c01895fd6a3665c"
+    },
+    {
+      "id": "fotoamatori-edifici-e-vegetazione-sul-margine-del-centro-storico",
+      "viste": {
+        "tetti": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/IMG_3568-1024x658.jpg",
+      "licenza": null,
+      "nota": "Edifici e vegetazione sul margine del centro storico.",
+      "sha256": "8797047456ff6340d998eaeb081a99f4efb32e412e0a40dcfafa1c69c4be2633"
+    },
+    {
+      "id": "fotoamatori-veduta-del-centro-storico-e-della-citta",
+      "viste": {
+        "panorama-centro-storico": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2018-04-14",
+      "tipoData": "pubblicazione",
+      "autore": "Jessica Tripodina",
+      "fonte": "Club Fotoamatori Gioiesi",
+      "url": "https://www.fotoamatorigioiesi.it/per-le-strade-di-cosenza-vecchia/",
+      "immagine": "https://www.fotoamatorigioiesi.it/wp-content/uploads/2018/04/Jessica-Tripodina-5-1024x682.jpeg",
+      "licenza": null,
+      "nota": "Veduta del centro storico e della città.",
+      "sha256": "59bc9c49d97f217600ea750c2015c5e07ddbd2aaba793347fd1dcec1e5a6328a"
+    },
+    {
+      "id": "ricognizione-cosenza-moderna-crepuscolo",
+      "viste": {
+        "panorama-notturno": "alto"
+      },
+      "direzione": "Veduta elevata dal centro storico verso la città moderna.",
+      "data": "2017-10-06",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_Cosenza_nuova.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/5/53/Panorama_Cosenza_nuova.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Cosenza nuova vista dal centro storico al tramonto. Panorama del tessuto urbano moderno e delle strade illuminate al crepuscolo.",
+      "sha256": "56fe5aee5d86fd29d495d92a1a0def42a5aabee85829025738fb8e003596ac57"
+    },
+    {
+      "id": "ricognizione-neve-2017-04",
+      "viste": {
+        "portapiana": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-11",
+      "tipoData": "scatto",
+      "autore": "Giuseppe Capalbo",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-CapalboGiuseppe%20(2)-12012017-174631.jpg",
+      "licenza": null,
+      "nota": "Portapiana sotto la neve. Veduta aerea del quartiere sul pendio.",
+      "sha256": "8a75cd3ef3f5e49001d190c6a385bb5e63d2e33da3e2b732e84f37e95731c401",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-07",
+      "viste": {
+        "tetti": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2017-01-12",
+      "tipoData": "pubblicazione",
+      "autore": "Pietro Chiarello",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-PietroChiarello%20(18)-12012017-175840.JPG",
+      "licenza": null,
+      "nota": "Centro storico innevato, 1. Prima veduta del centro della serie di Chiarello.",
+      "sha256": "79de0726c0782b83e588fa665daa8ba678db2c648ba6016bbc7386fa871d8588",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-08",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-12",
+      "tipoData": "pubblicazione",
+      "autore": "Pietro Chiarello",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-PietroChiarello%20(12)-12012017-175904.JPG",
+      "licenza": null,
+      "nota": "Centro storico innevato, 2. Seconda veduta del centro della serie di Chiarello.",
+      "sha256": "2bcd2b9a26f36be4e69a31e42ff64b63278055891c202958ae7509d5f499af01",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-09",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-12",
+      "tipoData": "pubblicazione",
+      "autore": "Pietro Chiarello",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-PietroChiarello%20(13)-12012017-180421.JPG",
+      "licenza": null,
+      "nota": "Cosenza vista dalla Motta. Veduta della città nella valle dal versante della Motta.",
+      "sha256": "c8aaf4092b9aa8489f0d1fb6a9e2bacfb927fbe0e4f64aa324ea127805102d35",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-neve-2017-10",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2017-01-12",
+      "tipoData": "pubblicazione",
+      "autore": "Vincenzo Ventimiglia",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-VincenzoVentimiglia-12012017-175952.jpg",
+      "licenza": null,
+      "nota": "Centro storico innevato, veduta di Ventimiglia. Prospettiva sul centro storico pubblicata nella stessa serie.",
+      "sha256": "82cd05190cfa15d992be458e9d3c75aaa256c19fbd8092d187698ab5a5aa5825",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-centro-dal-fiume",
+      "viste": {
+        "panorama-centro-storico": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": "Alessandra Scanga",
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/cosa-vedere-a-Cosenza-Vecchia-centro-storico-panorami.jpg",
+      "licenza": null,
+      "nota": "Centro storico dal fiume. Prospetti sulla sponda e profilo del nucleo storico.",
+      "sha256": "2c339d518c4d997a25c84bdb213aa10fdbe9ec9c2da13afbd3328842389108c0"
+    },
+    {
+      "id": "ricognizione-cosenza-by-night-2",
+      "viste": {
+        "panorama-notturno": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2018-05-25",
+      "tipoData": "pubblicazione",
+      "autore": "Francesco (Comadjaerialphoto)",
+      "fonte": "Cosenza 2.0",
+      "url": "https://www.cosenzaduepuntozero.it/e-se-vi-dicessimo-che-questa-e-cosenza-vista-dallalto-foto-e-video/",
+      "immagine": "https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/djcoma2.jpg",
+      "licenza": null,
+      "nota": "Veduta notturna della città dal drone. La trama illuminata delle strade fra il centro e la città moderna.",
+      "sha256": "f5ae4eb55fa9c57b54f15392cb01634c7709e356c7c0723292af781db930506c"
+    },
+    {
+      "id": "ricognizione-concorso-fotografico-2017",
+      "viste": {
+        "tetti": "dettaglio"
+      },
+      "direzione": "Inquadrature diverse riunite nella stessa tavola fotografica.",
+      "data": "2017-03-24",
+      "tipoData": "pubblicazione",
+      "autore": "Tony Perri, Ciccio Gatto, Domenico Bongiorno, Fabio Elia e Luigi Vecchio",
+      "fonte": "Rosaria Succurro",
+      "url": "https://www.rosariasuccurro.it/concluso-concorso-fotografico-cosenza-2-0/",
+      "immagine": "https://www.rosariasuccurro.it/wp-content/uploads/2017/03/ase.jpg",
+      "licenza": null,
+      "nota": "Cinque scatti premiati dal concorso Cosenza 2.0. Il collage include vedute del centro storico, San Domenico e il monumento di Ettore e Andromaca.",
+      "sha256": "e0c9ff9409f6e82a168232424a2c1771d5b31f6f011e2f5dbfd93f04aaf83efc",
+      "storica": true
     }
   ]
 }

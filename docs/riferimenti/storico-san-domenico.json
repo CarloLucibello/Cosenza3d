@@ -322,6 +322,22 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Colonnine radiali e cornice lapidea del rosone.",
       "sha256": "9d23bd8a2ddee83269cb88caedf3d5feaae69d218acb7d59098dd96c821446f1"
+    },
+    {
+      "id": "ricognizione-spuntidiviaggio-san-domenico-tramonto",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Veduta obliqua dall’alto.",
+      "data": "2024-09-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Spunti di Viaggio",
+      "url": "https://www.spuntidiviaggio.it/cosa-vedere-a-cosenza-e-perche-visitare-il-suo-antico-centro-storico/",
+      "immagine": "https://www.spuntidiviaggio.it/wp-content/uploads/2020/06/tramonto-su-San-Domenico-cosa-vedere-a-Cosenza.jpg",
+      "licenza": null,
+      "nota": "San Domenico al tramonto. Sagoma di San Domenico nella luce radente.",
+      "sha256": "1caf991ca7552e48c6397c95b4b3907e1c46b5d392ca6efa9eadc1b7c4fd0008"
     }
   ]
 }

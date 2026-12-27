@@ -245,6 +245,13 @@
         -14
       ],
       "sopralluogo": "Inquadrare pile, travi e attacco sulla sponda del Busento."
+    },
+    "viale-trieste": {
+      "nome": "Viale Trieste",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Verificare il tratto e riprendere i due fronti di giorno dalla carreggiata."
     }
   },
   "foto": [
@@ -903,6 +910,104 @@
       "licenza": null,
       "nota": "Vista diurna del prospetto principale. Laterizio ocra, aperture delle torri, balaustre, grande arco vetrato, cuspide del portale centrale e scalinata.",
       "sha256": "c270c132b95c188b160364e4b15a167c521a8e04ce456f02241135cb6dbe2082"
+    },
+    {
+      "id": "ricognizione-corso-umberto-viale-trieste",
+      "viste": {
+        "viale-trieste": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2008-10-07",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CORSO_UMBERTO_COSENZA.JPG",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/9e/CORSO_UMBERTO_COSENZA.JPG",
+      "licenza": "Dominio pubblico, dedicazione dell'autore",
+      "nota": "Viale Trieste, vista notturna. Carreggiata, fronti edilizi e illuminazione. La didascalia e la posizione Commons indicano Viale Trieste. Il titolo del file originale riporta Corso Umberto.",
+      "sha256": "7e9e6c97da344eece2b24b3c39040dad8cd8b81693b5504af0f9e44beec315fc",
+      "storica": true
+    },
+    {
+      "id": "ricognizione-rivocati-intervento-530",
+      "viste": {
+        "rivocati": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Censimento delle architetture italiane dal 1945 a oggi, Ministero della Cultura",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=92",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/5/3/0/530.jpg",
+      "licenza": null,
+      "nota": "Prospetto su via Pasubio. Facciata in mattoni rossi e basamento chiaro del complesso dei Rivocati.",
+      "sha256": "e17e7874cb322844b512d6167376131fb7bb0e42f3623ece1807b76fb9855dbf"
+    },
+    {
+      "id": "ricognizione-rivocati-intervento-531",
+      "viste": {
+        "rivocati": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Censimento delle architetture italiane dal 1945 a oggi, Ministero della Cultura",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=92",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/5/3/1/531.jpg",
+      "licenza": null,
+      "nota": "Particolare della sede ASL Cosenza. Vista del complesso con vetrate, volumi in mattoni e spazio pedonale.",
+      "sha256": "9efb8020f3e531d7f7912e76bb9c80b7a64423975076e94d880038f83aa53399"
+    },
+    {
+      "id": "ricognizione-via-rivocati-3bmeteo",
+      "viste": {
+        "rivocati": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": "2015-08-11",
+      "tipoData": "caricamento",
+      "autore": "windows",
+      "fonte": "3B Meteo Community",
+      "url": "https://www.3bmeteo.com/community/fotogallery/via%2Brivocati/51053",
+      "immagine": "https://image.3bmeteo.com/images/user_foto/w_800/126881439313109.jpg",
+      "licenza": null,
+      "nota": "Via Rivocati. Strada stretta con case, balconi, auto e carreggiata bagnata.",
+      "sha256": "a864785a1ef7e1b75b47a4df0748ca17b160fff3f809ee997e5c836b3d3b3db9"
+    },
+    {
+      "id": "ricognizione-via-rivocati-palazzi",
+      "viste": {
+        "rivocati": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Quicosenza",
+      "url": "https://quicosenza.it/news/3585-il-quartiere-di-via-rivocati-dimenticato/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/6bd6755a4e7a13862647f8a77aaf84b9.jpg",
+      "licenza": null,
+      "nota": "Edifici lungo via Rivocati. Fronte continuo di palazzi con balconi e negozi.",
+      "sha256": "af6872974e1065df61e97d850bc491ded8be89332e567c7bd1b3c31d73cfe145"
+    },
+    {
+      "id": "ricognizione-via-roma-cantiere",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "Vista di scorcio del soggetto e del contesto.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Marco Belmonte",
+      "fonte": "Quicosenza",
+      "url": "https://quicosenza.it/news/452271-via-roma-verso-la-fine-dei-lavori-iniziata-la-bitumazione-a-breve-la-riapertura/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Lavoti-Butamziona2.jpg",
+      "licenza": null,
+      "nota": "Lavori di riapertura di via Roma (via Riccardo Misasi). Carreggiata in rifacimento davanti alla scuola, con alberi e recinzioni sui lati.",
+      "sha256": "b1f870311250f0ffa14cd33b27b8e08b9d75d5a5e8804210365ca40aa0204610",
+      "storica": true
     }
   ]
 }
