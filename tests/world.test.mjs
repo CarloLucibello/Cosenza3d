@@ -434,7 +434,7 @@ test('Da lontano ogni blocco di case disegna i triangoli dei suoi settori, senza
   const city=new Scene()
   addBuildings(city,extra.buildings,ground,true)
   // The caster of the shadow map is the whole block; the camera sees it, or a thinner version over the same buffers.
-  const casters=city.children.filter(mesh=>mesh.userData.zone && mesh.castShadow)
+  const casters=city.children.filter(mesh=>mesh.name!=='Dettagli' && mesh.userData.zone && mesh.castShadow)
   assert.ok(casters.length)
   let thinner=0
   for (const block of casters) {

@@ -278,14 +278,20 @@ class Mason {
       const roller=rollers?.[i]===undefined?undefined:Number(rollers[i])/9
       openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='L'?low+.02:french?low+.04:low+(kind==='S'?.8:.95),high:head,kind,roller})
     })
-    let s=0
-    for (const o of [...openings,null]) {
-      const end=o?o.from:f.length
-      if (end-s>.01) this.panel(walls,f,s,end,low,high,0,wall)
-      if (!o) break
-      this.panel(walls,f,o.from,o.to,low,o.low,0,wall)
-      this.panel(walls,f,o.from,o.to,o.high,high,0,wall)
-      s=o.to
+    // The wall is cut at the heights where an opening starts or ends: one piece across each strip free of openings, one between
+    // every pair of openings in the others. A house with eight windows of one size takes eleven pieces and not twenty-five.
+    const levels=[...new Set([low,high,...openings.flatMap(o=>[o.low,o.high])])].sort((a,b)=>a-b)
+    for (let k=1;k<levels.length;k++) {
+      const [y0,y1]=[levels[k-1],levels[k]]
+      let s=0
+      for (const o of openings) {
+        if (o.low>=y1-1e-6 || o.high<=y0+1e-6) continue
+        if (o.from-s>.01) this.panel(walls,f,s,o.from,y0,y1,0,wall)
+        s=o.to
+      }
+      if (f.length-s>.01) this.panel(walls,f,s,f.length,y0,y1,0,wall)
+    }
+    for (const o of openings) {
       if (o.kind!=='L') {
         if (o.kind==='W' && look.spandrel) {
           const {color,motif}=look.spandrel, bottom=low+.06, top=o.low-.06
