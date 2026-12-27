@@ -17,7 +17,11 @@
         328,
         1
       ],
-      "sopralluogo": "Riprendere le tre isole Harris in fila, i due estremi della rampa est e gli accessi alle scale dopo i lavori."
+      "sopralluogo": "Riprendere le tre isole Harris in fila, i due estremi della rampa est e gli accessi alle scale dopo i lavori.",
+      "punto": [
+        -591,
+        -1420
+      ]
     },
     "palazzo-ovest": {
       "nome": "Blocco rosa e verde a ovest",
@@ -32,7 +36,11 @@
         272,
         0
       ],
-      "sopralluogo": "Completare il fronte est da sud a nord e riprendere i due androni rivestiti di verde."
+      "sopralluogo": "Completare il fronte est da sud a nord e riprendere i due androni rivestiti di verde.",
+      "punto": [
+        -648,
+        -1421
+      ]
     },
     "angolo-nord-est": {
       "nome": "Angolo nord-est",
@@ -47,7 +55,11 @@
         82,
         6
       ],
-      "sopralluogo": "Fotografare il prospetto lungo sulla piazza, il fianco sulla bretella e l’attico."
+      "sopralluogo": "Fotografare il prospetto lungo sulla piazza, il fianco sulla bretella e l’attico.",
+      "punto": [
+        -551,
+        -1452
+      ]
     },
     "palazzo-curvo": {
       "nome": "Palazzo curvo e salita verso Kennedy",
@@ -62,7 +74,11 @@
         92,
         5
       ],
-      "sopralluogo": "Seguire il fronte dalla curva B1 al Corso. Riprendere separatamente i corpi B2–B5 e gli accessi sul retro."
+      "sopralluogo": "Seguire il fronte dalla curva B1 al Corso. Riprendere separatamente i corpi B2–B5 e gli accessi sul retro.",
+      "punto": [
+        -514,
+        -1342
+      ]
     },
     "farmacia": {
       "nome": "Palazzo della Farmacia",
@@ -77,7 +93,11 @@
         174,
         6
       ],
-      "sopralluogo": "Riprendere tutta la facciata sopra i negozi, l’angolo e l’attico dal lato della vela."
+      "sopralluogo": "Riprendere tutta la facciata sopra i negozi, l’angolo e l’attico dal lato della vela.",
+      "punto": [
+        -576,
+        -1333
+      ]
     },
     "angolo-sud-ovest": {
       "nome": "Angolo sud-ovest",
@@ -92,7 +112,11 @@
         231,
         1
       ],
-      "sopralluogo": "Fotografare il prospetto a nord per intero e il risvolto a est oltre la vela."
+      "sopralluogo": "Fotografare il prospetto a nord per intero e il risvolto a est oltre la vela.",
+      "punto": [
+        -639,
+        -1346
+      ]
     },
     "kennedy-ovest": {
       "nome": "Da Kennedy verso la Farmacia",
@@ -107,7 +131,11 @@
         311,
         1
       ],
-      "sopralluogo": "Percorrere il lato ovest da Kennedy alla salita, includendo i negozi e i rientri sulle traverse."
+      "sopralluogo": "Percorrere il lato ovest da Kennedy alla salita, includendo i negozi e i rientri sulle traverse.",
+      "punto": [
+        -543,
+        -1281
+      ]
     },
     "kennedy-mattoni": {
       "nome": "Torre in mattoni e case basse",
@@ -122,7 +150,11 @@
         176,
         3
       ],
-      "sopralluogo": "Girare l’angolo della torre verso sud per documentare le case basse e i loro ingressi."
+      "sopralluogo": "Girare l’angolo della torre verso sud per documentare le case basse e i loro ingressi.",
+      "punto": [
+        -497,
+        -1129
+      ]
     },
     "kennedy": {
       "nome": "Piazza Kennedy",
@@ -135,7 +167,11 @@
         172,
         3
       ],
-      "sopralluogo": "Ripetere la ripresa verso la torre in mattoni e in senso inverso lungo la salita. Includere vasche e sculture."
+      "sopralluogo": "Ripetere la ripresa verso la torre in mattoni e in senso inverso lungo la salita. Includere vasche e sculture.",
+      "punto": [
+        -506,
+        -1205
+      ]
     },
     "kennedy-giallo": {
       "nome": "Case a ovest di Kennedy",
@@ -150,7 +186,11 @@
         288,
         5
       ],
-      "sopralluogo": "Dal margine est della piazza riprendere la sequenza giallo, rosa e bianco. Verificare gli arretramenti a sud e sui cortili."
+      "sopralluogo": "Dal margine est della piazza riprendere la sequenza giallo, rosa e bianco. Verificare gli arretramenti a sud e sui cortili.",
+      "punto": [
+        -528,
+        -1209
+      ]
     },
     "marini": {
       "nome": "Isolato bianco verso via Marini Serra",
@@ -165,7 +205,11 @@
         244,
         -15
       ],
-      "sopralluogo": "Fotografare il prospetto a nord e le ali della corte, oggi leggibili solo dall’alto."
+      "sopralluogo": "Fotografare il prospetto a nord e le ali della corte, oggi leggibili solo dall’alto.",
+      "punto": [
+        -551,
+        -1137
+      ]
     },
     "kennedy-est": {
       "nome": "Palazzo ocra e corti a est",
@@ -180,7 +224,11 @@
         101,
         5
       ],
-      "sopralluogo": "Percorrere il fronte est da nord a sud e passare sul retro per distinguere i corpi della corte."
+      "sopralluogo": "Percorrere il fronte est da nord a sud e passare sul retro per distinguere i corpi della corte.",
+      "punto": [
+        -457,
+        -1193
+      ]
     },
     "kennedy-nord": {
       "nome": "Palazzo giallo a nord-est di Kennedy",
@@ -195,7 +243,11 @@
         104,
         1
       ],
-      "sopralluogo": "Riprendere le campate strette e la testata verso la piazza, poi il fronte laterale."
+      "sopralluogo": "Riprendere le campate strette e la testata verso la piazza, poi il fronte laterale.",
+      "punto": [
+        -478,
+        -1242
+      ]
     },
     "corso-primo": {
       "nome": "Corso, primo palazzo a sud di Kennedy",
@@ -210,7 +262,11 @@
         133,
         12
       ],
-      "sopralluogo": "Dalla fontana riprendere l’angolo, affacci e balconi della prima campata sul lato est."
+      "sopralluogo": "Dalla fontana riprendere l’angolo, affacci e balconi della prima campata sul lato est.",
+      "punto": [
+        -459,
+        -1147
+      ]
     },
     "corso-traversa": {
       "nome": "Corso, testata sulla traversa",
@@ -225,7 +281,11 @@
         61,
         6
       ],
-      "sopralluogo": "Riprendere l’intera testata dal lato ovest del Corso, poi il fianco lungo la traversa."
+      "sopralluogo": "Riprendere l’intera testata dal lato ovest del Corso, poi il fianco lungo la traversa.",
+      "punto": [
+        -438,
+        -1128
+      ]
     },
     "corso-corte": {
       "nome": "Corso, isolato con corte a sud",
@@ -240,7 +300,11 @@
         139,
         8
       ],
-      "sopralluogo": "Proseguire sul lato est verso sud. Documentare la fila di vetrine e la profondità dei balconi della corte."
+      "sopralluogo": "Proseguire sul lato est verso sud. Documentare la fila di vetrine e la profondità dei balconi della corte.",
+      "punto": [
+        -432,
+        -1103
+      ]
     },
     "corso-asse": {
       "nome": "Corso verso Kennedy, lato via Macallè",
@@ -253,7 +317,11 @@
         342,
         4
       ],
-      "sopralluogo": "Allineare l’Accoccolata con il tratto in salita a nord per identificare gli edifici sullo sfondo."
+      "sopralluogo": "Allineare l’Accoccolata con il tratto in salita a nord per identificare gli edifici sullo sfondo.",
+      "punto": [
+        -438,
+        -1013
+      ]
     }
   },
   "foto": [

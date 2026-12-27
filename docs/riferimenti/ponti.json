@@ -1,0 +1,693 @@
+{
+  "zona": "Ponti, confluenza e lungofiumi",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "alarico": {
+      "nome": "Ponte Alarico",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        20,
+        -424
+      ],
+      "gioco": [
+        6,
+        237,
+        -364,
+        4,
+        -5
+      ],
+      "sopralluogo": "Riprendere di lato le quattro campate e le due spalle nelle stesse condizioni di luce."
+    },
+    "ferrovia": {
+      "nome": "Ponte ferroviario sul Crati",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        30,
+        -320
+      ],
+      "gioco": [
+        64,
+        238,
+        -262,
+        330,
+        -5
+      ],
+      "sopralluogo": "Vedere traliccio, appoggi e percorso delle rotaie sulle due sponde."
+    },
+    "confluenza": {
+      "nome": "Confluenza del Crati e del Busento",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        30,
+        -344
+      ],
+      "gioco": [
+        9,
+        311,
+        -484,
+        179,
+        -14
+      ],
+      "sopralluogo": "Documentare argini e accessi alle due rive, seguendo i muri dal ponte verso San Domenico."
+    },
+    "pignatari": {
+      "nome": "Ponte dei Pignatari",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        129,
+        -141
+      ],
+      "gioco": [
+        87,
+        246,
+        -210,
+        150,
+        -6
+      ],
+      "sopralluogo": "Fotografare dal basso archi e spalle, poi da monte il parapetto."
+    },
+    "crati": {
+      "nome": "Lungo Crati",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        153,
+        -99
+      ],
+      "gioco": [
+        171,
+        250,
+        -20,
+        350,
+        -4
+      ],
+      "sopralluogo": "Riprendere il rapporto tra alveo, muraglioni e strade su entrambe le sponde."
+    },
+    "europa": {
+      "nome": "Ponte Europa",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        46,
+        -563
+      ],
+      "gioco": [
+        106,
+        256,
+        -466,
+        330,
+        -6
+      ],
+      "sopralluogo": "Inquadrare il bordo esterno della soletta, le pile e gli innesti stradali."
+    },
+    "calatrava": {
+      "nome": "Ponte San Francesco da Paola di Calatrava",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        111,
+        -984
+      ],
+      "gioco": [
+        218,
+        283,
+        -833,
+        324,
+        -6
+      ],
+      "sopralluogo": "Riprendere entrambi gli accessi, il piede dell’antenna e il piano stradale fra gli stralli."
+    }
+  },
+  "foto": [
+    {
+      "id": "alarico-archi",
+      "viste": {
+        "alarico": "frontale"
+      },
+      "direzione": "Dall’argine verso il fianco del ponte.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_April_2024_Alarico_Bridge.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_April_2024_Alarico_Bridge.jpg/960px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_April_2024_Alarico_Bridge.jpg",
+      "licenza": "CC BY 2.0",
+      "nota": "Profilo ribassato degli archi, fori a goccia sui piloni e ringhiera continua.",
+      "sha256": "72dace5c84cd317b806274768802fc5c0a172c14c9f300983264adec38561f1a"
+    },
+    {
+      "id": "alarico-pile",
+      "viste": {
+        "alarico": "scorcio"
+      },
+      "direzione": "Lungo la spalla verso le pile nel fiume.",
+      "data": "2009-05-09",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_Alarico_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Ponte_Alarico_-_panoramio.jpg/960px-Ponte_Alarico_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Spessore degli archi, basamenti e marciapiede sopra le aperture.",
+      "sha256": "023df8e6d311f69a75e5d7b78ae72e503e6d23126db78043deb80fb8ee87d899"
+    },
+    {
+      "id": "alarico-pietra",
+      "viste": {
+        "alarico": "scorcio"
+      },
+      "direzione": "A quota bassa lungo la riva.",
+      "data": "2011-09-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_Alarico_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Ponte_Alarico_-_panoramio_%281%29.jpg/960px-Ponte_Alarico_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Alternanza di pietra e mattoni, falci delle volte e raccordo con la scarpata.",
+      "sha256": "54cfdaa8c280f70bfb0df908b7e74dc357235ef2d5bf8adea60d1880fd210ea7"
+    },
+    {
+      "id": "alarico-parapetto",
+      "viste": {
+        "alarico": "frontale"
+      },
+      "direzione": "Dalla riva con il greto in primo piano.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio from Palermo, Italy",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_Alarico_(2290239286).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Ponte_Alarico_%282290239286%29.jpg/960px-Ponte_Alarico_%282290239286%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "storica": true,
+      "nota": "Rapporto fra altezze delle pile, larghezza delle aperture e parapetto.",
+      "sha256": "3785975701920e481b2a6255e9149d5be15061af1be9c2cea4281eecc4e6d800"
+    },
+    {
+      "id": "ponti-sovrapposti",
+      "viste": {
+        "alarico": "alto",
+        "ferrovia": "alto",
+        "confluenza": "alto"
+      },
+      "direzione": "Dall’alto trasversalmente ai due ponti.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Confluenza_dei_Fiumi_Crati_Busento_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Confluenza_dei_Fiumi_Crati_Busento_-_panoramio.jpg/960px-Confluenza_dei_Fiumi_Crati_Busento_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Distacco fra i due impalcati e confluenza dei canali sotto il ponte ferroviario.",
+      "sha256": "eee77e257383476c9f384673ac99edd62b396297c7e6dd8d80ac278b78f8f650"
+    },
+    {
+      "id": "alarico-verso-citta",
+      "viste": {
+        "confluenza": "scorcio",
+        "ferrovia": "scorcio"
+      },
+      "direzione": "Da Ponte Alarico in direzione del centro storico.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio from Palermo, Italy",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Da_ponte_Alarico_(2305586616).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Da_ponte_Alarico_%282305586616%29.jpg/960px-Da_ponte_Alarico_%282305586616%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "storica": true,
+      "nota": "Rapporto con il campanile di San Domenico e il ponte ferroviario basso.",
+      "sha256": "6b12be642d0d67a2856aa295f2a2b68e8a81c19342822887ee0600546b43771a"
+    },
+    {
+      "id": "ferrovia-traliccio",
+      "viste": {
+        "ferrovia": "frontale",
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dal greto verso il fianco del ponte ferroviario.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Confluence_of_Busento_and_Crati.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Cosenza_-_Confluence_of_Busento_and_Crati.jpg/960px-Cosenza_-_Confluence_of_Busento_and_Crati.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Maglia del traliccio, altezza degli appoggi in muratura e larghezza del canale.",
+      "sha256": "abc304766a96bd323bd54c8bca925fc113a211d3ff4b622a1d91bf9c2764854e"
+    },
+    {
+      "id": "ferrovia-pile",
+      "viste": {
+        "ferrovia": "frontale"
+      },
+      "direzione": "Dalla sponda verso la travata.",
+      "data": "2009-05-09",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Confluenza_Crati_e_Busento_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Confluenza_Crati_e_Busento_-_panoramio.jpg/960px-Confluenza_Crati_e_Busento_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Moduli reticolari e forma della pila di fronte alle case.",
+      "sha256": "5775bfbbc758e75eb4ba4b2d1ea4a3a94b5c1eeada06d964622684842909c367"
+    },
+    {
+      "id": "fiumi-incontro",
+      "viste": {
+        "confluenza": "scorcio",
+        "ferrovia": "scorcio"
+      },
+      "direzione": "Lungo il fiume verso i ponti e la città.",
+      "data": "2006-11-07",
+      "tipoData": "caricamento",
+      "autore": "Gianlucacs at Italian Wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fiume_crati_cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Fiume_crati_cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Banchine e salto nell’alveo a valle della confluenza.",
+      "sha256": "d9529e43238aa6116f4d7b75c27a906b4d28bfcada17a3678a773e9085259b31"
+    },
+    {
+      "id": "fiumi-sponde",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dall’argine verso la chiesa sulla sponda opposta.",
+      "data": "2008-11-27",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungo_Crati_(5)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Lungo_Crati_%285%29_-_panoramio.jpg/960px-Lungo_Crati_%285%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Raccordo delle banchine e cambi di quota dei muri.",
+      "sha256": "2d2baf982f184c4ad77511ccaa7aa61229964371203dec5592bd10e8c2ca2dfe"
+    },
+    {
+      "id": "fiumi-spigolo",
+      "viste": {
+        "confluenza": "dettaglio",
+        "ferrovia": "scorcio"
+      },
+      "direzione": "Sopra lo spigolo dell’argine.",
+      "data": "2008-11-27",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungo_Crati_(4)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Lungo_Crati_%284%29_-_panoramio.jpg/960px-Lungo_Crati_%284%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Dettaglio delle sponde e attacco della travata alla spalla.",
+      "sha256": "2879041cf6d1486a022dda1e2f25842e0883b93ca108a4af20a8ad9310378911"
+    },
+    {
+      "id": "fiumi-notte",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Lungo la curva illuminata del Busento.",
+      "data": "2013-02-12",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fiume_Busento_by_nigth_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Fiume_Busento_by_nigth_-_panoramio.jpg/960px-Fiume_Busento_by_nigth_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Tracciato delle luci e posizione del campanile sul profilo dei colli.",
+      "sha256": "c882ee26f2e89088248c8cdb95397c441520ef9b2ce7d21c0bec49a5c4ee2aef"
+    },
+    {
+      "id": "busento-curva",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Lungo la curva del Busento verso l’attraversamento.",
+      "data": "2005-10-25",
+      "tipoData": "caricamento",
+      "autore": "Manja",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_busento.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/c4/Cosenza_busento.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Altezza delle banchine, verde e profilo della città vecchia sullo sfondo.",
+      "sha256": "f77ba8b212b3e98b9318e4fc583b0a2287be5b969c663ded7d256d6b726ebc43"
+    },
+    {
+      "id": "busento-alberi",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "In asse con il corso del Busento.",
+      "data": "2004-07-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Busento_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Cosenza_Busento_-_panoramio.jpg/960px-Cosenza_Busento_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Passaggio fra il fronte costruito e il filare sopra il muraglione.",
+      "sha256": "f31713efc65dccd18c787eba7591e2f074a4bcc9473a92c037d9ffc3998267ea"
+    },
+    {
+      "id": "busento-viabilita",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dal parapetto in direzione della confluenza.",
+      "data": "2009-05-09",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fiume_Busento_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Fiume_Busento_-_panoramio.jpg/960px-Fiume_Busento_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Strada lungo il muro e gradoni di contenimento del corso d’acqua.",
+      "sha256": "8b697266d74bcff202abb6f760f3a34316201efb6e848a18d963f97c80a63785"
+    },
+    {
+      "id": "crati-crepuscolo",
+      "viste": {
+        "alarico": "frontale"
+      },
+      "direzione": "Dal greto al crepuscolo.",
+      "data": "2008-06-04",
+      "tipoData": "caricamento",
+      "autore": "Jessenia at Italian Wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Il_fiume_Crati.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Il_fiume_Crati.jpg/960px-Il_fiume_Crati.jpg",
+      "licenza": "CC BY 2.5 it",
+      "storica": true,
+      "nota": "Archi in controluce e profilo dei colli oltre il ponte.",
+      "sha256": "ce8b30b795bc4f511b77d5c3f8c098b0fc2e4e03924f5d60bcd3184fafd41c82"
+    },
+    {
+      "id": "busento-neve",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dalla ringhiera sul Busento verso San Domenico con la neve.",
+      "data": "2019-01-10",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:COSENZA_centro_storico.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/c9/COSENZA_centro_storico.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Curva della sponda e filari di alberi in inverno.",
+      "sha256": "21fcd9676db6794c1617212288696fd60dea875595ac83ba49a828b3404497ce"
+    },
+    {
+      "id": "busento-orizzonte",
+      "viste": {
+        "confluenza": "scorcio"
+      },
+      "direzione": "Dal fiume verso il pendio abitato.",
+      "data": "2023-03-23",
+      "tipoData": "scatto",
+      "autore": "Giorgio Grano",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_centro_storico.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Cosenza%2C_centro_storico.jpg/960px-Cosenza%2C_centro_storico.jpg",
+      "licenza": "CC0",
+      "nota": "Emergenze del centro storico sul fianco del colle e altezze degli edifici di riva.",
+      "sha256": "14d978bce5557d344e9fa9089c2922745735e88e183c500dd4cddd45f6f544b6"
+    },
+    {
+      "id": "pignatari-spalla",
+      "viste": {
+        "pignatari": "scorcio",
+        "crati": "scorcio"
+      },
+      "direzione": "Lungo il fiume verso lo spigolo del ponte.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio from Palermo, Italy",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_dei_pignatari_(2289446399).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Ponte_dei_pignatari_%282289446399%29.jpg/960px-Ponte_dei_pignatari_%282289446399%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "storica": true,
+      "nota": "Parapetto metallico, spalla e profondità dell’arco davanti ai palazzi.",
+      "sha256": "1b547ac299dd791ac9d430c979a7b3074d68e338636dafb0e6e7536543a46508"
+    },
+    {
+      "id": "pignatari-intradosso",
+      "viste": {
+        "pignatari": "frontale"
+      },
+      "direzione": "Dalla banchina inferiore sotto il livello della strada.",
+      "data": "2008-11-27",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungo_Crati_(3)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Lungo_Crati_%283%29_-_panoramio.jpg/960px-Lungo_Crati_%283%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Profilo dell’intradosso, aperture sopra l’arco e attacco al muraglione.",
+      "sha256": "44b0f9b2760e3632361a8403462508b4eb527f692221ea49809a8241ca3f8373"
+    },
+    {
+      "id": "pignatari-muro",
+      "viste": {
+        "pignatari": "scorcio",
+        "crati": "scorcio"
+      },
+      "direzione": "Dal margine dell’alveo lungo il muro verso il ponte.",
+      "data": "2008-11-27",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungo_Crati_(2)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Lungo_Crati_%282%29_-_panoramio.jpg/960px-Lungo_Crati_%282%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Fasce orizzontali della pietra e differenze di quota fra le banchine.",
+      "sha256": "be9a063d9ea545cb37b1382edaf9cc7192f650fdb303d86233b3439b9e92d0c5"
+    },
+    {
+      "id": "pignatari-alveo",
+      "viste": {
+        "pignatari": "scorcio",
+        "crati": "scorcio"
+      },
+      "direzione": "Dalla strada sulla sponda opposta.",
+      "data": "2009-05-09",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_sul_Crati_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Ponte_sul_Crati_-_panoramio.jpg/960px-Ponte_sul_Crati_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Sezione dell’attraversamento e distanza tra parapetto e facciate.",
+      "sha256": "184375db7d5b288ff15e1ec6f9078691440236085a449162bd13c41f876fc09f"
+    },
+    {
+      "id": "crati-palazzi",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Di sbieco sui palazzi del lungofiume.",
+      "data": "2009-10-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungo_Crati_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Lungo_Crati_-_panoramio.jpg/960px-Lungo_Crati_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Numero di livelli, balconi, finestre e spessore dell’argine.",
+      "sha256": "8912049edc9f466530b69e9675a6e4b29c776d86cefea6ded2b1d8d0f2a36d01"
+    },
+    {
+      "id": "crati-filare",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Lungo la sponda alberata.",
+      "data": "2009-10-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungo_Crati_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Lungo_Crati_-_panoramio_%281%29.jpg/960px-Lungo_Crati_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Altezza e ritmo delle chiome, carreggiata e parapetto.",
+      "sha256": "6d5a09a7bbed454e1c1c7a42d205731390bfd411e1a542eb35aa74b2dab902ab"
+    },
+    {
+      "id": "crati-rive",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Dall’alto del muro verso monte.",
+      "data": "2012-05-19",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fiume_Crati_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Fiume_Crati_-_panoramio.jpg/960px-Fiume_Crati_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Confronto fra i fronti sulle due rive e l’ampiezza dell’alveo.",
+      "sha256": "bc7695cff31a4bde27d86a73e6b132b812b6046a4e55dee6ce6153cdbd9421d9"
+    },
+    {
+      "id": "crati-piedritti",
+      "viste": {
+        "crati": "dettaglio"
+      },
+      "direzione": "Rasente il greto al piede del muraglione.",
+      "data": "2008-11-27",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungo_Crati_(1)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Lungo_Crati_%281%29_-_panoramio.jpg/960px-Lungo_Crati_%281%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Rinforzi in pietra e soglia fra i due livelli del canale.",
+      "sha256": "a9702107827a6673788ed808a40f0bcdfd9916fa6188be1cd92b044146e2472f"
+    },
+    {
+      "id": "crati-tetti",
+      "viste": {
+        "crati": "alto",
+        "confluenza": "alto"
+      },
+      "direzione": "Dal colle verso i ponti e il fondovalle.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_Fiume_Crati_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Centro_storico_Fiume_Crati_-_panoramio.jpg/960px-Centro_storico_Fiume_Crati_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Orientamento del fiume e sequenza degli attraversamenti tra i tetti.",
+      "sha256": "3e12fa6eca4e2f46142694bb7efac22b32f74e3811eb679d4c2dc42bbe85c04b"
+    },
+    {
+      "id": "europa-orizzonte",
+      "viste": {
+        "europa": "frontale",
+        "calatrava": "scorcio"
+      },
+      "direzione": "Da Ponte Alarico verso nord.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Ponte_Europa.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Ponte_Europa.jpg/960px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Ponte_Europa.jpg",
+      "licenza": "CC BY 2.0",
+      "nota": "Impalcato orizzontale in primo piano e antenna inclinata sullo sfondo.",
+      "sha256": "1863cca959ababaebe44ec036cc93b6c037ba33871dab12456dc72161d50841c"
+    },
+    {
+      "id": "ponti-dal-colle",
+      "viste": {
+        "alarico": "alto",
+        "europa": "alto",
+        "calatrava": "alto"
+      },
+      "direzione": "Dal centro storico verso nord lungo il Crati.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_03.jpg/960px-Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Allineamento di tre impalcati di altezze diverse e appoggio del ponte strallato sul colle.",
+      "sha256": "400d843e04bf8c3afc54e0e6e0f536f4949c755c65b6104b4e9778165eb5d3bc"
+    },
+    {
+      "id": "calatrava-notte",
+      "viste": {
+        "calatrava": "scorcio"
+      },
+      "direzione": "Dalla sponda sopraelevata di notte.",
+      "data": "2018-06-27",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_di_San_Francesco_da_Paola_1_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/8/88/Ponte_di_San_Francesco_da_Paola_1_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Luci del piano stradale, ventaglio di cavi e profilo delle rampe.",
+      "sha256": "ac931323da6451cebe3c300af9cff13849a73472d7ed760212092783673cd478"
+    },
+    {
+      "id": "calatrava-stralli",
+      "viste": {
+        "calatrava": "scorcio"
+      },
+      "direzione": "Dal margine della strada sotto gli stralli.",
+      "data": "2018-12-25",
+      "tipoData": "scatto",
+      "autore": "Kasper2006",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:San_Francesco_di_Paola_Bridge_3.JPEG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/San_Francesco_di_Paola_Bridge_3.JPEG/960px-San_Francesco_di_Paola_Bridge_3.JPEG",
+      "licenza": "Pubblico dominio",
+      "nota": "Passo degli ancoraggi e pendenza dell’antenna sopra la carreggiata.",
+      "sha256": "f40a4f6caac8d722aa0beb922af5c1a5a9054b83694d204d6cbabf5542fd4cfb"
+    },
+    {
+      "id": "calatrava-castello",
+      "viste": {
+        "calatrava": "alto"
+      },
+      "direzione": "Dal Castello verso nord.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_View_from_the_castle_-_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Cosenza_-_View_from_the_castle_-_1.jpg/960px-Cosenza_-_View_from_the_castle_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Impalcato in rapporto al profilo del versante, al fondovalle e ai palazzi oltre il fiume.",
+      "sha256": "f505c8506d1886478bcdc1c5e16a617e43b9e1c365022b31b37b5227962d610d"
+    },
+    {
+      "id": "calatrava-asse",
+      "viste": {
+        "calatrava": "alto",
+        "alarico": "alto"
+      },
+      "direzione": "Dal colle lungo l’asse della valle.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_View_from_the_castle_-_3.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Cosenza_-_View_from_the_castle_-_3.jpg/960px-Cosenza_-_View_from_the_castle_-_3.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Inquadratura verticale con gli attraversamenti in successione, dalle arcate in pietra all’antenna.",
+      "sha256": "7c7a4580080692773d86f1cb46e33a1155a02154c755b0f74596a2ef96ea1427"
+    }
+  ]
+}

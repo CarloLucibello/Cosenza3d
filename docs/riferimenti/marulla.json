@@ -16,7 +16,11 @@
         165,
         -5
       ],
-      "sopralluogo": "Allineare la porta sud, la pista e la curva Bergamini da entrambe le tribune. Verificare lo stato del cantiere."
+      "sopralluogo": "Allineare la porta sud, la pista e la curva Bergamini da entrambe le tribune. Verificare lo stato del cantiere.",
+      "punto": [
+        -2434,
+        -2245
+      ]
     },
     "campo-scuola": {
       "nome": "Campo Scuola",
@@ -29,7 +33,11 @@
         49,
         -12
       ],
-      "sopralluogo": "Riprendere la gradinata e la testata della copertura bianca e verde dal rettilineo opposto."
+      "sopralluogo": "Riprendere la gradinata e la testata della copertura bianca e verde dal rettilineo opposto.",
+      "punto": [
+        -2600,
+        -2114
+      ]
     }
   },
   "foto": [

@@ -1,0 +1,144 @@
+{
+  "zona": "San Francesco di Paola e Archivio di Stato",
+  "scheda": "san-francesco-paola",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "chiesa": {
+      "nome": "Chiesa di San Francesco di Paola e fabbricati annessi",
+      "tipo": "luogo",
+      "sagome": [
+        "9ad9ec5d3f2445cb-1",
+        "9ad9ec5d3f2445cb-2",
+        "9ad9ec5d3f2445cb-3"
+      ],
+      "gioco": [
+        76,
+        269,
+        -264,
+        21,
+        -20
+      ],
+      "punto": [
+        99,
+        -342
+      ],
+      "sopralluogo": "Controllare facciata, campanile, navata e corpi annessi. Distinguere il complesso dall’Archivio di Stato."
+    }
+  },
+  "foto": [
+    {
+      "id": "francesco-paola-chiesa-san-francesco-di-paola-panoramio-jpg",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Da sud-ovest, sul fronte e il fianco della chiesa.",
+      "data": "2013-02-12",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AChiesa_San_Francesco_di_Paola_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Chiesa_San_Francesco_di_Paola_-_panoramio.jpg/960px-Chiesa_San_Francesco_di_Paola_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Facciata in pietra, campanile e volume della navata. Alberi coprono parte del prospetto.",
+      "sha256": "ab5e5e6073781940e91b889e1fb6b71c5a0557597c13fc7544ab22bcb47468a8",
+      "storica": true
+    },
+    {
+      "id": "francesco-paola-san-francesco-di-paola-panoramio-4-jpg",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Da quota rialzata verso la chiesa e il tessuto storico.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASan_Francesco_di_Paola_-_panoramio_(4).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/San_Francesco_di_Paola_-_panoramio_%284%29.jpg/960px-San_Francesco_di_Paola_-_panoramio_%284%29.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Rapporto fra campanile, coperture e edifici adiacenti. Vista d’insieme di Panoramio.",
+      "sha256": "7077f4122e1ae105c6574a74349a0b0d5a5f728ef1a26f881ebd8f85a56122da",
+      "storica": true
+    },
+    {
+      "id": "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Dal sagrato, in asse con l’ingresso.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_san_francesco_di_paola%2C_esterno%2C_facciata_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Cosenza%2C_san_francesco_di_paola%2C_esterno%2C_facciata_01.jpg/960px-Cosenza%2C_san_francesco_di_paola%2C_esterno%2C_facciata_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata con portale, aperture e timpano, fotografia del 2023.",
+      "sha256": "be0816f2d1bc43e403ae4d106d104919c45fb69a40fc8517f5473ec9a62e1c4b"
+    },
+    {
+      "id": "francesco-paola-cosenza-san-francesco-di-paola-interno-01-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Dall’ingresso verso la navata e il presbiterio.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_san_francesco_di_paola%2C_interno%2C_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Cosenza%2C_san_francesco_di_paola%2C_interno%2C_01.jpg/960px-Cosenza%2C_san_francesco_di_paola%2C_interno%2C_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Volte, altari laterali e profondità della navata.",
+      "sha256": "26b8310715e1519810cb3be79a2383b87e58cd35e88ec7098ef549e379627e66"
+    },
+    {
+      "id": "francesco-paola-cosenza-san-francesco-di-paola-interno-02-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Dalla navata verso l’altare maggiore.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_san_francesco_di_paola%2C_interno%2C_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Cosenza%2C_san_francesco_di_paola%2C_interno%2C_02.jpg/960px-Cosenza%2C_san_francesco_di_paola%2C_interno%2C_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Altare, decorazioni pittoriche e articolazione del presbiterio.",
+      "sha256": "caebbe0e8b6db16bec0ceaa36333ff97cff1706f478076cb7d25d8d07603afe3"
+    },
+    {
+      "id": "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Da sud-est, verso la facciata dell’Archivio di Stato.",
+      "data": "2024-04-23",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Archivio_di_Stato_di_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b6/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Archivio_di_Stato_di_Cosenza.jpg/960px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Archivio_di_Stato_di_Cosenza.jpg",
+      "licenza": "CC BY 2.0",
+      "nota": "Timpano, ingresso e rapporto con il passaggio stretto fra gli edifici.",
+      "sha256": "4a1ddf2c0293c1073878a6d8a2b58bc98591e637918dee170c1019b2dc3859f6"
+    },
+    {
+      "id": "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Dal margine della strada verso la facciata e il campanile.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_di_Paola.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Cosenza_-_Chiesa_di_San_Francesco_di_Paola.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_di_Paola.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata, navata e campanile separati dalle case sul lato. Dettaglio della quota.",
+      "sha256": "6f3357bdef65821130923d53f58aa2b261ee91f7ce1920b2275b19b030a83e58"
+    }
+  ]
+}

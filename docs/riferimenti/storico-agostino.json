@@ -1,0 +1,81 @@
+{
+  "zona": "Complesso di Sant’Agostino e Museo Brettii",
+  "scheda": "sant-agostino",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "complesso": {
+      "nome": "Complesso di Sant’Agostino, Museo dei Brettii e degli Enotri",
+      "tipo": "luogo",
+      "sagome": [
+        "ccb03441614c4674-1",
+        "ccb03441614c4674-2",
+        "ccb03441614c4674-3",
+        "ccb03441614c4674-4"
+      ],
+      "gioco": [
+        426,
+        252,
+        -12,
+        69,
+        2
+      ],
+      "punto": [
+        460,
+        -25
+      ],
+      "sopralluogo": "Verificare facciata, campanile, ali del convento e chiostro interno."
+    },
+    "chiostro": {
+      "nome": "Chiostro di Sant’Agostino",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        460,
+        279,
+        -8,
+        0,
+        -87
+      ],
+      "punto": [
+        460,
+        -10
+      ],
+      "sopralluogo": "Controllare archi, livelli e apertura del cortile."
+    }
+  },
+  "foto": [
+    {
+      "id": "agostino-complesso-monumentale-san-agostino-cosenza-jpg",
+      "viste": {
+        "complesso": "dettaglio",
+        "chiostro": "scorcio"
+      },
+      "direzione": "Dal cortile interno, verso le arcate.",
+      "data": "2020-03-12",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AComplesso_monumentale_San'Agostino-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/Complesso_monumentale_San%27Agostino-_Cosenza.jpg/960px-Complesso_monumentale_San%27Agostino-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Chiostro a due ordini, sequenza delle campate e pozzo centrale.",
+      "sha256": "65244f39c06d3a367194fd87b0288e67b539e292cca2bfe135f56970861a0a3b"
+    },
+    {
+      "id": "agostino-museo-brettii-enotri-complesso-di-sant-agostino-sede-del-museo-dal-2009-jpg",
+      "viste": {
+        "complesso": "frontale"
+      },
+      "direzione": "Da sud-est, sul fronte del museo e della chiesa.",
+      "data": "2023-09-11",
+      "tipoData": "scatto",
+      "autore": "Museum of Brettii and Enotri",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AMuseo_Brettii_Enotri_-_Complesso_di_Sant'Agostino%2C_sede_del_museo_dal_2009.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Museo_Brettii_Enotri_-_Complesso_di_Sant%27Agostino%2C_sede_del_museo_dal_2009.jpg/960px-Museo_Brettii_Enotri_-_Complesso_di_Sant%27Agostino%2C_sede_del_museo_dal_2009.jpg",
+      "licenza": "CC0",
+      "nota": "Portale, campanile e ala del convento nella configurazione attuale.",
+      "sha256": "99ec171caf2023106870b7f5d659c4fc1a0e46cf6740888b80d74717b8e0cc67"
+    }
+  ]
+}

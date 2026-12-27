@@ -1,0 +1,228 @@
+{
+  "zona": "Dal Castello al fondovalle",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "arnone": {
+      "nome": "Palazzo Arnone dal colle",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        275,
+        -143
+      ],
+      "gioco": [
+        -83,
+        407,
+        244,
+        43,
+        -14
+      ],
+      "sopralluogo": "Riprendere in asse la facciata, la torre dell’orologio e i corpi retrostanti con una focale lunga."
+    },
+    "tetti": {
+      "nome": "Coperture fra il Corso e il Crati",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        92,
+        -8
+      ],
+      "gioco": [
+        -44,
+        352,
+        110,
+        48,
+        -20
+      ],
+      "sopralluogo": "Seguire con la fotocamera i due versanti della valle, mantenendo il Duomo a margine per ritrovare le case."
+    },
+    "busento": {
+      "nome": "Valle del Busento e ponte Pietro Mancini",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -690,
+        24
+      ],
+      "gioco": [
+        -72,
+        410,
+        271,
+        291,
+        -11
+      ],
+      "sopralluogo": "Confrontare le direttrici dei ponti sul Busento e la linea degli edifici alla base del pendio."
+    },
+    "notte": {
+      "nome": "Colle Pancrazio di notte",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -77,
+        346
+      ],
+      "gioco": [
+        26,
+        269,
+        -551,
+        188,
+        -3
+      ],
+      "sopralluogo": "Ripetere la ripresa al crepuscolo mostrando sia la cinta sia le arcate del ponte."
+    }
+  },
+  "foto": [
+    {
+      "id": "arnone-dal-castello",
+      "viste": {
+        "arnone": "alto"
+      },
+      "direzione": "Dal Castello verso nord-est con un teleobiettivo.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_View_from_the_castle_-_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Cosenza_-_View_from_the_castle_-_2.jpg/960px-Cosenza_-_View_from_the_castle_-_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Palazzo Arnone quasi di fronte, ritmo delle aperture, archi d’ingresso e ali di diversa altezza dietro i tetti del centro.",
+      "sha256": "41df45dd31e61a68f67964067efd25dc476d2df0998123ad46ef1d1dcac17212"
+    },
+    {
+      "id": "tetti-da-est",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Dal versante orientale sui tetti del centro.",
+      "data": "2004-07-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Centro_Storico_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Cosenza_Centro_Storico_-_panoramio.jpg/960px-Cosenza_Centro_Storico_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Falde sovrapposte, prospetti sui vicoli, corti e corpi rialzati fra i coppi.",
+      "sha256": "de8f4b91410539cb01dc1ac07eefb9b8880782566b4284f6a902ba112fd40ce0"
+    },
+    {
+      "id": "tetti-da-ovest",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Da ovest oltre le chiome verso le case di riva.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_-_panoramio_(4).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Centro_Storico_-_panoramio_%284%29.jpg/960px-Centro_Storico_-_panoramio_%284%29.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Alternanza di grandi tetti e piccole coperture a quote inferiori. Fronti sulle due rive.",
+      "sha256": "a55581bc692ab8b58f5d6cc7e51625f73460f617558d59d37cffb40c54b35160"
+    },
+    {
+      "id": "tetti-duomo-arnone",
+      "viste": {
+        "tetti": "alto",
+        "arnone": "alto"
+      },
+      "direzione": "Dal colle verso il Crati, con Palazzo Arnone a sinistra.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Vecchia_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Cosenza_Vecchia_-_panoramio.jpg/960px-Cosenza_Vecchia_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Si vedono la facciata del Duomo e la linea dei tetti che scende fino al fiume.",
+      "sha256": "1521895e90dc5d9802604d35e32d6f6c4875b26ba894991be82c280a7895cef0"
+    },
+    {
+      "id": "case-lungofiume",
+      "viste": {
+        "tetti": "scorcio"
+      },
+      "direzione": "Dalla sponda opposta alle case ai piedi del Castello.",
+      "data": "2013-02-12",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_-_panoramio_(3).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Centro_Storico_-_panoramio_%283%29.jpg/960px-Centro_Storico_-_panoramio_%283%29.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Dislivello dei cornicioni e palazzi in mattoni a ridosso del muraglione.",
+      "sha256": "4a49d13ff6bab3784426d876e0503cf135ad7bff84d0c9b2a4edd3e1c5370d38"
+    },
+    {
+      "id": "busento-ponte-colle",
+      "viste": {
+        "busento": "alto"
+      },
+      "direzione": "Dal Castello in direzione del ponte e dei primi tornanti.",
+      "data": "2008-10-01",
+      "tipoData": "scatto",
+      "autore": "Pignataro Giovanni",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_vista_dal_castello.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Cosenza_vista_dal_castello.jpg/960px-Cosenza_vista_dal_castello.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Confronto fra l’impalcato, le coperture chiare sul fondovalle e le costruzioni in salita.",
+      "sha256": "9d29dfec8e6c68c6e03dde315b1dce75a86bc8d5bb29b776756c0b26c2786607"
+    },
+    {
+      "id": "busento-versante",
+      "viste": {
+        "busento": "alto"
+      },
+      "direzione": "Dal colle verso ovest con il fondovalle in basso.",
+      "data": "2008-10-01",
+      "tipoData": "scatto",
+      "autore": "Pignataro Giovanni",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Altra_vista_di_Cosenza_dal_castello.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Altra_vista_di_Cosenza_dal_castello.jpg/960px-Altra_vista_di_Cosenza_dal_castello.jpg",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Continuità fra i tetti del quartiere, il ponte, le scarpate e il crinale in lontananza.",
+      "sha256": "80634eb082ba9bf9794a818b28467ee7de69d37872cb34bb6864f960b74f135c"
+    },
+    {
+      "id": "castello-luci",
+      "viste": {
+        "notte": "scorcio"
+      },
+      "direzione": "Dal fondovalle verso la collina illuminata.",
+      "data": "2020-03-12",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_Cosenza_2020.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Centro_storico_Cosenza_2020.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Il profilo giallo delle mura permette di separare il Castello dai filari di luci sull’abitato.",
+      "sha256": "4c9f3644980f464f81845f9d79f7b9aeee406fe0ba6e8b709d051ca0e282441d"
+    },
+    {
+      "id": "alarico-luci",
+      "viste": {
+        "notte": "scorcio"
+      },
+      "direzione": "Dal lato a valle del ponte verso il Castello.",
+      "data": "2020-03-12",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_Cosenza_1.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/3c/Centro_storico_Cosenza_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Allineamento del colle rispetto agli archi e ai fori di alleggerimento sulle pile.",
+      "sha256": "97e61189ee2e26c76dd63f73c168ed002609c8365e8c7e908bb3df48e4c561a5"
+    }
+  ]
+}

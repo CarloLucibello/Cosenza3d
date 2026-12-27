@@ -16,7 +16,11 @@
         340,
         0
       ],
-      "sopralluogo": "Verificare le insegne attuali, la profondità della pensilina e le ali della corte dal cancello."
+      "sopralluogo": "Verificare le insegne attuali, la profondità della pensilina e le ali della corte dal cancello.",
+      "punto": [
+        -2221,
+        -2234
+      ]
     },
     "torri": {
       "nome": "Complesso delle Quattro Torri",
@@ -35,7 +39,11 @@
         171,
         2
       ],
-      "sopralluogo": "Datare lo stato attuale del basamento e riprendere ogni torre da via degli Stadi e dal lato opposto."
+      "sopralluogo": "Datare lo stato attuale del basamento e riprendere ogni torre da via degli Stadi e dal lato opposto.",
+      "punto": [
+        -2436,
+        -1966
+      ]
     },
     "via-recinzione": {
       "nome": "Via degli Stadi, recinzione in laterizio",

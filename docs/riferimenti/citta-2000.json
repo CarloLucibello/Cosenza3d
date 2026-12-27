@@ -14,7 +14,11 @@
         108,
         -17
       ],
-      "sopralluogo": "Ripetere la vista lungo la rampa dopo l’apertura. Includere il portale, i cordoli e le frecce."
+      "sopralluogo": "Ripetere la vista lungo la rampa dopo l’apertura. Includere il portale, i cordoli e le frecce.",
+      "punto": [
+        -1381,
+        -2259
+      ]
     },
     "condominio-ovest": {
       "nome": "Condominio a ovest",
@@ -29,7 +33,11 @@
         251,
         3
       ],
-      "sopralluogo": "Riprendere per intero entrambi i lati dello spigolo con la tenda azzurra, fino alla gronda."
+      "sopralluogo": "Riprendere per intero entrambi i lati dello spigolo con la tenda azzurra, fino alla gronda.",
+      "punto": [
+        -1419,
+        -2253
+      ]
     },
     "negozi-g22": {
       "nome": "Isolato a nord-est, G22",
@@ -44,7 +52,11 @@
         38,
         5
       ],
-      "sopralluogo": "Rilevare il fronte con le vetrine, le ali lungo la rampa e il lato verso via De Nicola."
+      "sopralluogo": "Rilevare il fronte con le vetrine, le ali lungo la rampa e il lato verso via De Nicola.",
+      "punto": [
+        -1331,
+        -2302
+      ]
     },
     "corpo-lineare": {
       "nome": "Corpo lineare a sud della rampa",
@@ -59,7 +71,11 @@
         227,
         -7
       ],
-      "sopralluogo": "Riprendere la fila di balconi a tre piani e le testate dal lato del sottopasso."
+      "sopralluogo": "Riprendere la fila di balconi a tre piani e le testate dal lato del sottopasso.",
+      "punto": [
+        -1362,
+        -2176
+      ]
     },
     "residenze-ovest": {
       "nome": "Residenze a nord, corpo ovest",
@@ -74,7 +90,11 @@
         308,
         7
       ],
-      "sopralluogo": "Dalla traversa a nord di G22 fotografare le ali e gli arretramenti del corpo ovest."
+      "sopralluogo": "Dalla traversa a nord di G22 fotografare le ali e gli arretramenti del corpo ovest.",
+      "punto": [
+        -1403,
+        -2384
+      ]
     },
     "residenze-est": {
       "nome": "Residenze a nord, corpo est",
@@ -89,7 +109,11 @@
         42,
         1
       ],
-      "sopralluogo": "Proseguire a est sulla stessa traversa, includendo i balconi e la testata verso l’A2."
+      "sopralluogo": "Proseguire a est sulla stessa traversa, includendo i balconi e la testata verso l’A2.",
+      "punto": [
+        -1334,
+        -2387
+      ]
     },
     "residenze-quartiere": {
       "nome": "Città 2000, balconi bianchi",

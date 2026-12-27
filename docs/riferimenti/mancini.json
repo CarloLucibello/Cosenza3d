@@ -1,0 +1,581 @@
+{
+  "zona": "Viale Mancini e ferrovia",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "stazione": {
+      "nome": "Stazione di Cosenza Centro",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -61,
+        -586
+      ],
+      "gioco": [
+        -124,
+        258,
+        -570,
+        76,
+        -16
+      ],
+      "sopralluogo": "Affiancare le due testate del fabbricato e le quote di marciapiede e binari."
+    },
+    "parco": {
+      "nome": "Parco del Benessere, arredi e sport",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Separare gli accessi ai campi e il tratto delle fontane dal resto del parco."
+    },
+    "nord": {
+      "nome": "Viale Mancini presso lo Scorza",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -468,
+        -2403
+      ],
+      "gioco": [
+        -440,
+        272,
+        -2333,
+        339,
+        -17
+      ],
+      "sopralluogo": "Ripetere la vista lungo l’asse per confrontare alberature e carreggiate."
+    },
+    "popilia": {
+      "nome": "Viale Mancini all’altezza di Popilia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -400,
+        -1987
+      ],
+      "gioco": [
+        -372,
+        272,
+        -1917,
+        339,
+        -17
+      ],
+      "sopralluogo": "Ripetere la vista lungo l’asse per confrontare alberature e carreggiate."
+    },
+    "autostazione": {
+      "nome": "Viale Mancini a est dell’autostazione",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -323,
+        -1520
+      ],
+      "gioco": [
+        -295,
+        272,
+        -1450,
+        339,
+        -17
+      ],
+      "sopralluogo": "Ripetere la vista lungo l’asse per confrontare alberature e carreggiate."
+    },
+    "centro": {
+      "nome": "Viale Mancini a est di Piazza Kennedy",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -263,
+        -1261
+      ],
+      "gioco": [
+        -235,
+        272,
+        -1191,
+        339,
+        -17
+      ],
+      "sopralluogo": "Ripetere la vista lungo l’asse per confrontare alberature e carreggiate."
+    },
+    "ponte": {
+      "nome": "Ponte di Calatrava, raccordi e cantiere",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        111,
+        -984
+      ],
+      "gioco": [
+        -163,
+        348,
+        -1154,
+        122,
+        -17
+      ],
+      "sopralluogo": "Inquadrare il passaggio sull’alveo e le rampe di ingresso sul lato ovest."
+    },
+    "viale": {
+      "nome": "Viale Mancini, tratti da localizzare",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riconoscere gli incroci dalle insegne, dai palazzi e dalle file di alberi. Separare le fasi dei lavori."
+    }
+  },
+  "foto": [
+    {
+      "id": "stazione-centro-lato",
+      "viste": {
+        "stazione": "scorcio"
+      },
+      "direzione": "Dalla strada di accesso verso la testata della stazione.",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza_centro.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Stazione_cosenza_centro.jpg/960px-Stazione_cosenza_centro.jpg",
+      "licenza": "CC0",
+      "nota": "Copertura a falde, fascia sopra l’ingresso e innesto con il corpo basso.",
+      "sha256": "53245719ad5e75875c92d90922b421107ebe05bef0d34db32d31da8e9277b5f1"
+    },
+    {
+      "id": "stazione-centro-frontale",
+      "viste": {
+        "stazione": "frontale"
+      },
+      "direzione": "Dal piazzale verso la facciata principale.",
+      "data": "2022-06-22",
+      "tipoData": "scatto",
+      "autore": "Simon Legner (User:simon04)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_Centro_(IMG_20220622_183222).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Stazione_di_Cosenza_Centro_%28IMG_20220622_183222%29.jpg/960px-Stazione_di_Cosenza_Centro_%28IMG_20220622_183222%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Passo delle finestre, allineamento del cornicione e lunghezza della pensilina.",
+      "sha256": "f74b5909c4526feba55204ea3e785808dce132ad5dfea62d838ab8193eed01da"
+    },
+    {
+      "id": "stazione-centro-ingresso",
+      "viste": {
+        "stazione": "frontale"
+      },
+      "direzione": "Di fronte all’accesso, più vicino alla pensilina.",
+      "data": "2022-06-22",
+      "tipoData": "scatto",
+      "autore": "Simon Legner (User:simon04)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_Centro_(IMG_20220622_183212).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Stazione_di_Cosenza_Centro_%28IMG_20220622_183212%29.jpg/960px-Stazione_di_Cosenza_Centro_%28IMG_20220622_183212%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Partizioni del piano terra e differenze tra portico e prospetto in arretramento.",
+      "sha256": "2bb7e35f136695336a09addb5c9c0816d4cf849e7f82ed61c656d1708260fc3a"
+    },
+    {
+      "id": "stazione-centro-portico",
+      "viste": {
+        "stazione": "dettaglio"
+      },
+      "direzione": "Da sotto il bordo della pensilina.",
+      "data": "2022-06-22",
+      "tipoData": "scatto",
+      "autore": "Simon Legner (User:simon04)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_Centro_(IMG_20220622_182936).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Stazione_di_Cosenza_Centro_%28IMG_20220622_182936%29.jpg/960px-Stazione_di_Cosenza_Centro_%28IMG_20220622_182936%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pilastro, travi a vista, griglie e altezza dei vani al piano terreno.",
+      "sha256": "457f25843916c0c2ea0be57639d77bf45654db0d24b29a307f74fc020209866f"
+    },
+    {
+      "id": "stazione-centro-binari",
+      "viste": {
+        "stazione": "scorcio"
+      },
+      "direzione": "In asse con le rotaie dal marciapiede.",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza_centro_binario_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Stazione_cosenza_centro_binario_1.jpg/960px-Stazione_cosenza_centro_binario_1.jpg",
+      "licenza": "CC0",
+      "nota": "Lunghezza delle due pensiline, distanza tra binari e bordo delle banchine.",
+      "sha256": "0c4088950ab7102fa7740239c9e49f74317f06a4d627767254e0d301cf2f6dcd"
+    },
+    {
+      "id": "stazione-centro-pensilina",
+      "viste": {
+        "stazione": "frontale"
+      },
+      "direzione": "Trasversalmente ai binari.",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza_centro_binario_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/40/Stazione_cosenza_centro_binario_2.jpg/960px-Stazione_cosenza_centro_binario_2.jpg",
+      "licenza": "CC0",
+      "nota": "Passo dei pilastri e profilo della copertura sul marciapiede opposto.",
+      "sha256": "ef119c2cdffe698ba1cfcdf3e5f502a704cbe68a471355d42f2946ce13683c63"
+    },
+    {
+      "id": "mancini-ciclabile",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Lungo il percorso rosso a lato del prato.",
+      "data": "2020-11-11",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Mancini_Cosenza_2020_-1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Viale_Mancini_Cosenza_2020_-1.jpg/960px-Viale_Mancini_Cosenza_2020_-1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Linea bianca, lampioni, prato e chiome sul margine del percorso.",
+      "sha256": "1ef2f6715515946c87b835c5c9ed2c6eda0e8fc045096ba0e056aa178f7f1aa1"
+    },
+    {
+      "id": "mancini-incrocio",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Lungo la pista con l’attraversamento in primo piano.",
+      "data": "2020-11-11",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Mancini_Cosenza_2020_3.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Viale_Mancini_Cosenza_2020_3.jpg/960px-Viale_Mancini_Cosenza_2020_3.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Attraversamento tratteggiato, siepe e distanza dalle facciate più alte.",
+      "sha256": "43ee90ae766a249bfaf6ef20d08c01efa89170701ac6576fb8ef4519dc40b185"
+    },
+    {
+      "id": "mancini-cordolo",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Dalla mezzeria della ciclabile in direzione del filare.",
+      "data": "2020-10-26",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Mancini_Cosenza_2020.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Viale_Mancini_Cosenza_2020.jpg/960px-Viale_Mancini_Cosenza_2020.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Cordolo, separazione dal traffico e quinte di palazzi oltre la carreggiata.",
+      "sha256": "cdef1e3a6d1e1397ddd7ad991c61c71bb42baf35c1853daac87ae19b49e8b817"
+    },
+    {
+      "id": "qc-311667",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Dal prato verso la curva della strada.",
+      "data": "2026-12-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/allarme-sicurezza-cosenza-viale-mancini-fdi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/12/Viale-Mancini.jpg",
+      "licenza": null,
+      "nota": "Sagoma dei fabbricati chiari, curva del marciapiede e alberi giovani.",
+      "sha256": "6a09597cbd85c903541a86d6dd2aaf9c7e198df9c0f39bdd3126ace2b090308e"
+    },
+    {
+      "id": "qc-304395",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Dall’aiuola verso il distributore.",
+      "data": "2026-09-28",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/price-cap-code-distributori-eni-cosenza/code-viale-mancini-eni-distributore-02/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/code-viale-mancini-ENI-distributore-02.jpg",
+      "licenza": null,
+      "nota": "Seduta continua, alberi e pensilina bassa davanti agli edifici.",
+      "sha256": "06437d6331e21eaeda7b9cbf0a6de46b26322ea81b1e1e4bce5b721dacf6b22d"
+    },
+    {
+      "id": "qc-304400",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Dal bordo opposto lungo il filare.",
+      "data": "2026-09-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/price-cap-code-distributori-eni-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/code-viale-parco-ENI-distributore-04.jpg",
+      "licenza": null,
+      "nota": "Spartitraffico, esemplari di diversa altezza e balconi dei condomini.",
+      "sha256": "e50da106b9cd5e721261669d3e1d86e739e6dfdd87eefa2d31157ff8fdc9fe73"
+    },
+    {
+      "id": "qc-214339",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Dal margine della ciclabile.",
+      "data": "2023-10-23",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/ecosistema-urbano-2023-cosenza-al-7-posto-tra-le-citta-green-e-la-prima-del-sud/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/10/viale-mancini-cosenza-parco.jpg",
+      "licenza": null,
+      "nota": "Tratto affiancato dalla strada e intervalli fra le alberature. Foto composita.",
+      "sha256": "fa30236dfa32fc410541850d1e5b81ebffec876c39d79c74442292afa5ea90d0"
+    },
+    {
+      "id": "qc-195877",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Lungo la carreggiata accanto al cantiere.",
+      "data": "2023-02-24",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/parco-del-benessere-cosenza-viale-parco2/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Parco-del-benessere-Cosenza-Viale-Parco2.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Scavo centrale e alberi esistenti in una fase precedente del parco.",
+      "sha256": "bd40c1e4377d53ea88b305fbb164d8ddab3afb9cc000cb520cda5096f2296304"
+    },
+    {
+      "id": "qc-195876",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Tra le reti del cantiere verso i palazzi.",
+      "data": "2023-02-24",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/parco-del-benessere-cosenza-viale-parco1/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Parco-del-benessere-Cosenza-Viale-Parco1.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Preparazione del fondo e pali di sostegno dei filari.",
+      "sha256": "fab007251851bcd05f55eb83e00f8c9c75e5cde0f7ecf2639545ca919c9e536d"
+    },
+    {
+      "id": "qc-193835",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "In asse con il prato e la pista interrotta.",
+      "data": "2023-02-22",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/verde-viale-parco-cs-2/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/VERDE-VIALE-PARCO-CS.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Fasce di scavo tra i due percorsi e piante esistenti.",
+      "sha256": "007f1b0c34e7125030218b63fe4dff2508861dc776551564174b3d8fcc204049"
+    },
+    {
+      "id": "qc-188152",
+      "viste": {
+        "viale": "dettaglio"
+      },
+      "direzione": "Di sbieco sull’attraversamento.",
+      "data": "2023-02-16",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/viale-parco-pista-ciclabile-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Viale-Parco-pista-ciclabile-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Pittogrammi bianchi, dissuasori e strisce di raccordo.",
+      "sha256": "63d2f317f98d22c6bdbb518e79707ed525c1b3078cf0fb139fd480f4979ebbc0"
+    },
+    {
+      "id": "qc-205580",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Dalla recinzione dei campetti.",
+      "data": "2023-07-02",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/campetti-di-viale-parco-la-cosenza-che-vuoi-torna-a-sollecitare-il-comune-su-decoro-gestione-e-lavori/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/07/Campetti-viale-parco-e-immondizia.jpg",
+      "licenza": null,
+      "nota": "Colori dei campi, rete e altezza dei palazzi. Foto composita.",
+      "sha256": "265c09357af3ec6aa52b4b7cdaf7ea6df3a7d9a037b20c2cc73cebb663e6f8f1"
+    },
+    {
+      "id": "qc-236833",
+      "viste": {
+        "parco": "dettaglio"
+      },
+      "direzione": "Dal vialetto verso una panchina.",
+      "data": "2024-08-02",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-installate-nuove-panchine-al-parco-del-benessere-grazie-allimprenditore-ziccarelli/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/08/panchine-Parco-del-Benessere.jpg",
+      "licenza": null,
+      "nota": "Doghe, appoggi e ombra della chioma a terra.",
+      "sha256": "345fd8aa00e3d9c40eed2116b3223f8e461e006f53f4f3726fe7432ccc5f3bea"
+    },
+    {
+      "id": "qc-232592",
+      "viste": {
+        "parco": "dettaglio"
+      },
+      "direzione": "Dal bordo dello skatepark.",
+      "data": "2024-06-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/approvato-il-regolamento-dello-skate-park-nel-parco-del-benessere-stop-a-bici-e-pattini-orari-pulizia-e-multe/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/06/Skate-Park-Parco-del-benessere.jpg",
+      "licenza": null,
+      "nota": "Cordoli e superfici di scorrimento in cemento chiaro.",
+      "sha256": "7a154a5a32e9970fdc3032a75f65bee404bac2888d5d35b8e1c9c75161aaa5ff"
+    },
+    {
+      "id": "mancini-nord",
+      "viste": {
+        "nord": "scorcio"
+      },
+      "direzione": "Lungo il viale presso lo Scorza.",
+      "data": "2008-12-12",
+      "tipoData": "scatto",
+      "autore": "Cosenza in the World (credito su Commons)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIALE_MANCINI_COSENZA.JPG",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/0/05/VIALE_MANCINI_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Due carreggiate, aiuole e rapporto con il fronte residenziale.",
+      "sha256": "df158a909f21109d5c30cf7a4eab5be169def7322c73f0673b267fe35ea828f0"
+    },
+    {
+      "id": "mancini-popilia",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Lungo il viale all’altezza di Popilia.",
+      "data": "2004-07-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Viale_Mancini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Cosenza_Viale_Mancini_-_panoramio.jpg/960px-Cosenza_Viale_Mancini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Sedute e lampioni sul percorso centrale prima della sistemazione più recente.",
+      "sha256": "daea0bb6e0bf3d0bf85e7400c9a2ee2faac6f282b579e11d11a52b9b1ee83a99"
+    },
+    {
+      "id": "mancini-autostazione",
+      "viste": {
+        "autostazione": "scorcio"
+      },
+      "direzione": "Lungo il viale a est dell’autostazione.",
+      "data": "2008-08-02",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIALE_PARCO_2_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/VIALE_PARCO_2_COSENZA.JPG/960px-VIALE_PARCO_2_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Pioppi sfalsati e pavimentazione del percorso intermedio.",
+      "sha256": "af7bc6551ed46c2e5e2063b00ed1c979cdeda4619dd808cc11e58c8672499a7b"
+    },
+    {
+      "id": "mancini-centro",
+      "viste": {
+        "centro": "scorcio"
+      },
+      "direzione": "Lungo il viale a est di Piazza Kennedy.",
+      "data": "2008-04-25",
+      "tipoData": "caricamento",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIALE_MANCINI-COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/VIALE_MANCINI-COSENZA.JPG/960px-VIALE_MANCINI-COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Sviluppo dei balconi e larghezza del viale prima della trasformazione del parco.",
+      "sha256": "38f3b5f42af727529d6e9aa40e019e7c72b5ee2e42e22af6efddc1172be791d4"
+    },
+    {
+      "id": "qc-88847",
+      "viste": {
+        "ponte": "alto"
+      },
+      "direzione": "Da un punto elevato di fronte all’antenna.",
+      "data": "2018-01-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/198202-inaugurazione-ponte-di-calatrava-cittadini-pronti-a-manifestare/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Ponte-Calatrava1-2.jpg",
+      "licenza": null,
+      "nota": "Attacchi degli stralli e andamento della viabilità sotto il ponte.",
+      "sha256": "181ee7bb29574409a8ece4808a65bbc90c4cfa1d79ac010ac69c8d610545b1f7"
+    },
+    {
+      "id": "qc-88659",
+      "viste": {
+        "ponte": "alto"
+      },
+      "direzione": "Dal colle verso il ponte e il versante opposto.",
+      "data": "2018-01-19",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/197396-ponte-di-calatrava-cimolai-co-finanziera-levento-inaugurale-2/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/ponte-calatrava-Cosenza-2-2.jpg",
+      "licenza": null,
+      "nota": "Edifici davanti all’impalcato e distanza dal pendio a est.",
+      "sha256": "d2d746bbed3902ec83f8f7bb7d7609baf0847dac0beb57702a1204a6eb838229"
+    },
+    {
+      "id": "qc-88449",
+      "viste": {
+        "ponte": "scorcio"
+      },
+      "direzione": "Dall’alveo sotto il ponte.",
+      "data": "2018-01-15",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/196449-in-vista-dellinaugurazione-al-via-la-bonifica-dellarea-vicino-al-ponte-di-calatrava/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/opera-bonifica-area-Ponte-Calatrava-2.jpg",
+      "licenza": null,
+      "nota": "Sezione in ombra dell’impalcato e appoggio delle pile vicino alla sponda.",
+      "sha256": "fdca6a154b5b72bca74f5edc98c37fdcac3ff9bb726565af023463e34ac88913"
+    },
+    {
+      "id": "qc-111343",
+      "viste": {
+        "ponte": "scorcio"
+      },
+      "direzione": "Da dietro la recinzione lungo il viale.",
+      "data": "2019-06-15",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/298703-mistero-sui-debiti-del-comune-di-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/viale-Parco-Cosenza-lavori-cantiere-ponte-calatrava.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Punto di innesto del ponte sul viale durante i lavori.",
+      "sha256": "46028e9241ee8b5a2386bc1ff76dcf15be4b0030c4d3cb786dc3b225cd83ede6"
+    }
+  ]
+}

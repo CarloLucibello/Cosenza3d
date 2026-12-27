@@ -1,0 +1,859 @@
+{
+  "zona": "Piazze e strade tra Loreto e il Busento",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "loreto": {
+      "nome": "Piazza Loreto",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -726,
+        -1732
+      ],
+      "gioco": [
+        -750,
+        277,
+        -1672,
+        22,
+        -24
+      ],
+      "sopralluogo": "Rilevare il fronte della chiesa e il lato opposto della piazza in asse."
+    },
+    "europa": {
+      "nome": "Piazza Europa",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -974,
+        -1905
+      ],
+      "gioco": [
+        -925,
+        293,
+        -1844,
+        320,
+        -28
+      ],
+      "sopralluogo": "Riprendere i lati della piazza e le immissioni da via Panebianco."
+    },
+    "moro": {
+      "nome": "Scuola Don Milani e via Aldo Moro",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -779,
+        -2052
+      ],
+      "gioco": [
+        -720,
+        314,
+        -1998,
+        313,
+        -36
+      ],
+      "sopralluogo": "Verificare ingresso, rete e parcheggio con un’unica vista ampia."
+    },
+    "derada": {
+      "nome": "Scuola dell’infanzia di via De Rada",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -996,
+        -1429
+      ],
+      "gioco": [
+        -935,
+        302,
+        -1401,
+        295,
+        -33
+      ],
+      "sopralluogo": "Controllare l’orientamento dei due bracci della scuola rispetto al cancello."
+    },
+    "galluppi": {
+      "nome": "Via Galluppi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -871,
+        -1131
+      ],
+      "gioco": [
+        -825,
+        304,
+        -1089,
+        310,
+        -27
+      ],
+      "sopralluogo": "Localizzare il tratto ripreso in base alla fila dei balconi e agli incroci."
+    },
+    "santa": {
+      "nome": "Piazza e chiesa di Santa Teresa",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -713,
+        -994
+      ],
+      "gioco": [
+        -655,
+        258,
+        -990,
+        268,
+        1
+      ],
+      "sopralluogo": "Allineare l’inquadratura con il rosone e riprendere le due quinte laterali."
+    },
+    "alimena": {
+      "nome": "Viale degli Alimena",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -662,
+        -1017
+      ],
+      "gioco": null,
+      "sopralluogo": "Vedere la successione dei portoni e le distanze fra le aiuole e i tavolini."
+    },
+    "misasi": {
+      "nome": "Via Riccardo Misasi, già via Roma",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riconoscere i tratti dalle scuole e dagli incroci prima di assegnare un settore."
+    },
+    "piave": {
+      "nome": "Via Piave",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -465,
+        -588
+      ],
+      "gioco": null,
+      "sopralluogo": "Verificare l’angolo del palazzo ocra e il lato opposto del marciapiede."
+    },
+    "monte": {
+      "nome": "Via Monte Santo",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Individuare il passaggio pedonale e i negozi, poi riprendere l’isolato dal marciapiede."
+    },
+    "riforma": {
+      "nome": "Piazza della Riforma",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -620,
+        -317
+      ],
+      "gioco": [
+        -554,
+        288,
+        -269,
+        309,
+        -25
+      ],
+      "sopralluogo": "Verificare il disegno attuale a terra e i fronti verso il teatro."
+    },
+    "rivocati": {
+      "nome": "Via Rivocati",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -465,
+        -288
+      ],
+      "gioco": null,
+      "sopralluogo": "Riprendere le due estremità della strada e i primi piani degli edifici più bassi."
+    },
+    "valdesi": {
+      "nome": "Piazza dei Valdesi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -106,
+        -194
+      ],
+      "gioco": [
+        -76,
+        264,
+        -243,
+        212,
+        -21
+      ],
+      "sopralluogo": "Confrontare le diverse pavimentazioni e gli innesti con il ponte."
+    },
+    "martire": {
+      "nome": "Ponte Mario Martire",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -105,
+        -245
+      ],
+      "gioco": [
+        -154,
+        266,
+        -207,
+        52,
+        -23
+      ],
+      "sopralluogo": "Fotografare il fianco del ponte dalla banchina e il raccordo con la strada."
+    },
+    "pietro": {
+      "nome": "Ponte Pietro Mancini",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -690,
+        24
+      ],
+      "gioco": [
+        -706,
+        280,
+        132,
+        11,
+        -14
+      ],
+      "sopralluogo": "Inquadrare pile, travi e attacco sulla sponda del Busento."
+    }
+  },
+  "foto": [
+    {
+      "id": "qc-294720",
+      "viste": {
+        "loreto": "scorcio"
+      },
+      "direzione": "Dalla fontana verso i palazzi.",
+      "data": "2026-06-06",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-fontane-piazza-loreto-caruso/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/Cosenza-fontane-piazza-loreto-caruso.jpg",
+      "licenza": null,
+      "nota": "Si leggono il bordo della vasca e i prospetti sullo sfondo ai lati della figura in primo piano.",
+      "sha256": "457663fd594ff7098eec3a25a1d778040c090db605bd3a1bfe2060578b61b399"
+    },
+    {
+      "id": "qc-270694",
+      "viste": {
+        "loreto": "scorcio"
+      },
+      "direzione": "Tra la folla verso l’angolo alberato.",
+      "data": "2025-09-22",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-in-piazza-contro-il-massacro-del-popolo-palestinese-non-puo-avvenire-nel-silenzio-e-nellindifferenza/piazza-loreto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/09/Piazza-Loreto.jpg",
+      "licenza": null,
+      "nota": "Finestre e balconi sopra le chiome. La folla copre il piano strada.",
+      "sha256": "65f55b66fbb2a81bf998169fe935dc2f1a4a2dd73a8a1f12c5ec6ef66664d5fb"
+    },
+    {
+      "id": "qc-302730",
+      "viste": {
+        "loreto": "dettaglio"
+      },
+      "direzione": "Verso la fontanella sulla piazza.",
+      "data": "2026-09-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-fontane-acqua-no-potabile-piazza-loreto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Divieto-uso-acqua-fontata-Piazza-loreto-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Rivestimento del fusto e segnaletica temporanea.",
+      "sha256": "7289d2f5eb45222055420f41e277e02f2d5c01e461c7de8d75293b5639bb4b03"
+    },
+    {
+      "id": "qc-308664",
+      "viste": {
+        "europa": "scorcio"
+      },
+      "direzione": "Di notte verso le attività sulla piazza.",
+      "data": "2026-11-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-malore-soccorso-anziana-piazza-europa/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/11/Soccorso-anziana-Piazza-Europa-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Marciapiedi e insegne luminose sotto i balconi.",
+      "sha256": "fe2a0509867823401894f22a778f1b70340ba0caecae3577110557c56a7365f4"
+    },
+    {
+      "id": "qc-284246",
+      "viste": {
+        "europa": "scorcio"
+      },
+      "direzione": "Dalla strada verso lo spartitraffico alberato.",
+      "data": "2026-02-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-albero-piazza-europa-disagi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/02/albero-piazza-europa-02.jpg",
+      "licenza": null,
+      "nota": "Altezza delle palme e distanza della facciata d’angolo. Nel fotogramma sono in corso lavori.",
+      "sha256": "497557b2cb952e55bdb4b8fef492220e8b7821bff66e8d7c742cb37084a14448"
+    },
+    {
+      "id": "qc-277628",
+      "viste": {
+        "europa": "dettaglio"
+      },
+      "direzione": "Di fronte all’accesso del bar.",
+      "data": "2025-12-05",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-ladri-bar-piazza-europa-cassa-furto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/12/Cosenza-furto-bar-san-francesco-piazza-europa-03.jpg",
+      "licenza": null,
+      "nota": "Infissi scuri, colonna e insegne sulle vetrine.",
+      "sha256": "edd4b86b5bbead53ad3b514c71f5f7d7164e9b03b4c0b0bd7be410780920a229"
+    },
+    {
+      "id": "qc-288528",
+      "viste": {
+        "moro": "frontale"
+      },
+      "direzione": "In asse con l’ingresso alla scuola.",
+      "data": "2026-04-02",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-transenne-improvvisate-scuola-via-moro/ic-don-milani-de-matera-via-aldo-moro-cosenza-02/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/IC-don-milani-de-matera-via-aldo-moro-cosenza-02.jpg",
+      "licenza": null,
+      "nota": "Insegna, cornici del portale, fascia colorata e vetrate.",
+      "sha256": "70a8105b003e9f4eedf2002237264b9df23cbb9df04fd1b233ac29cf14127f50"
+    },
+    {
+      "id": "qc-288534",
+      "viste": {
+        "moro": "dettaglio"
+      },
+      "direzione": "Dal marciapiede lungo il recinto.",
+      "data": "2026-04-02",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-transenne-improvvisate-scuola-via-moro/scuola-don-milani-de-matera-via-aldo-moro-cosenza-06/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/scuola-don-milani-de-matera-via-aldo-moro-cosenza-06.jpg",
+      "licenza": null,
+      "nota": "Zoccolo e ringhiera tra le piante. Le transenne sono temporanee.",
+      "sha256": "d59217af899a6dd0448cee97d2227a99b22ab60707e5772198e78353ed488a0b"
+    },
+    {
+      "id": "qc-196884",
+      "viste": {
+        "derada": "scorcio"
+      },
+      "direzione": "Dal cancello verso il cortile.",
+      "data": "2023-03-09",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/rubata-caldaia-dalla-scuola-di-via-de-rada-bimbi-al-freddo-e-senzacqua-calda-da-giorni/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/03/Scuola-DInfanzia-Via-De-Rada-Cosenza-ok.jpg",
+      "licenza": null,
+      "nota": "Ritorno delle ali, recinzione e altezza dei due piani.",
+      "sha256": "92d53097be4b21f0de5a13103e584588277b2aed6ccd2a31b087bd2f388a8d3d"
+    },
+    {
+      "id": "qc-196883",
+      "viste": {
+        "derada": "frontale"
+      },
+      "direzione": "Dalla strada di fronte all’ingresso.",
+      "data": "2023-03-09",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/rubata-caldaia-dalla-scuola-di-via-de-rada-bimbi-al-freddo-e-senzacqua-calda-da-giorni/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/03/Scuola-DInfanza-Via-De-Rada-Cosenza2.jpg",
+      "licenza": null,
+      "nota": "Reticolo dei colori primari sull’intonaco bianco e successione delle finestre.",
+      "sha256": "03f9992d516b73d71c3f3250fc174409d73fc5eab1211e46744d6e880b79c01f"
+    },
+    {
+      "id": "qc-230500",
+      "viste": {
+        "galluppi": "alto"
+      },
+      "direzione": "Dall’alto in asse con la strada.",
+      "data": "2024-05-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-da-via-galluppi-a-via-misasi-le-lamentele-dei-cittadini-mai-visto-un-traffico-cosi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/05/traffico-via-galluppi-cosenza.jpg",
+      "licenza": null,
+      "nota": "Sporgenza dei balconi, larghezza della carreggiata e ombra dei due fronti.",
+      "sha256": "063bf7102ee839851dc49b995c1e94536aa59a063c6a7f02aea152ccf42ff491"
+    },
+    {
+      "id": "qc-227659",
+      "viste": {
+        "galluppi": "scorcio"
+      },
+      "direzione": "Dalla carreggiata verso il restringimento.",
+      "data": "2024-04-12",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/rivoluzione-mobilita-a-cosenza-nuove-modifiche-al-piano-viabilita-tutte-le-vie-interessate/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/04/Via-Galluppi.jpg",
+      "licenza": null,
+      "nota": "Sagome delle chiome, linee dei balconi e parcheggi ai bordi.",
+      "sha256": "99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4"
+    },
+    {
+      "id": "qc-294639",
+      "viste": {
+        "santa": "frontale"
+      },
+      "direzione": "Dalla piazza verso la facciata di notte.",
+      "data": "2026-06-06",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/corpus-domini-cosenza-processione-checchinato/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/chiesa-santa-teresa-cosenza.jpg",
+      "licenza": null,
+      "nota": "Larga apertura centrale, tre porte e gradinata che unisce i piani della piazza.",
+      "sha256": "22c446aa7ba8c804a28f8fea87fe43eef2f2f76e39240d3d9a0a1812b870af5d"
+    },
+    {
+      "id": "qc-279444",
+      "viste": {
+        "santa": "scorcio"
+      },
+      "direzione": "Dal lato alberato verso gli edifici residenziali.",
+      "data": "2025-12-29",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/santa-teresa-cosenza-aggressione/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/12/Santa-Teresa-Cosenza-aggressione.jpg",
+      "licenza": null,
+      "nota": "Panchine, superfici chiare dello slargo e angolo fra i corpi con balconi.",
+      "sha256": "033fc5f47b716c06891908f184093438b597758d94d8609da6155bd3d7fe26b5"
+    },
+    {
+      "id": "qc-281940",
+      "viste": {
+        "santa": "scorcio"
+      },
+      "direzione": "Da una via di accesso verso la piazza.",
+      "data": "2026-01-26",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/nuova-ztl-cosenza-polemiche-opposizione/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/01/ZTL-Santa-Teresa-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Paletti e cartelli di accesso davanti alla facciata a fasce.",
+      "sha256": "e74ec610a85b29d7e752f551fcb3e03f807fa58957a6aae7d51148e917e5681b"
+    },
+    {
+      "id": "qc-309847",
+      "viste": {
+        "alimena": "scorcio"
+      },
+      "direzione": "Dalle strade interessate verso i palazzi.",
+      "data": "2026-11-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-furto-parafarmacia-via-alimena-fdi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/11/via-24-maggio-via-alimena-furto.jpg",
+      "licenza": null,
+      "nota": "Le due viste affiancate mostrano balconi, parcheggi e alberature. Controllare il lato di via XXIV Maggio.",
+      "sha256": "da054007600885269fae367a826f753388399f1cc895d0277e7945bf6c17310d"
+    },
+    {
+      "id": "qc-169575",
+      "viste": {
+        "alimena": "frontale"
+      },
+      "direzione": "Dal marciapiede davanti alla sede ASP.",
+      "data": "2022-05-19",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/456763-asp-cosenza-ha-la-sua-nuova-rappresentanza-sindacale-unitaria-natoli-e-il-presidente/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Asp-di-Cosenza-via-alimena-7.jpg",
+      "licenza": null,
+      "nota": "Bugnato, bandiere e cornici delle porte-finestre sopra l’ingresso.",
+      "sha256": "69562f00f21b65b18e8042338ccd95ab5ce13999eabb2b158655de01c0fa8604"
+    },
+    {
+      "id": "qc-137001",
+      "viste": {
+        "alimena": "dettaglio"
+      },
+      "direzione": "Lungo il marciapiede con gli alberi in primo piano.",
+      "data": "2020-09-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/372500-cosenza-comitato-alberi-verdi-su-via-alimena-gli-alberi-fasciati-nella-plastica/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Alberi-di-via-Alimena-fasciati-nella-plastica.jpg",
+      "licenza": null,
+      "nota": "Ingombro delle sedie, pali e protezioni dei tronchi.",
+      "sha256": "48d312ba18847da62516ce2c9f2619db108b11848c465bf1259d7a3eed52c152"
+    },
+    {
+      "id": "qc-299230",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "Lungo la carreggiata tra le file di veicoli.",
+      "data": "2026-07-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/viabilita-a-cosenza-divieto-di-fermata-vie/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/Via-Misasi-traffico.jpg",
+      "licenza": null,
+      "nota": "Filari, piani bassi in ombra e altezze dei fabbricati.",
+      "sha256": "2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5"
+    },
+    {
+      "id": "qc-287582",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "Dalla carreggiata al centro del viale.",
+      "data": "2026-03-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-il-comune-introduce-le-zone-30-limite/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Cosenza-Via-Misasi.jpg",
+      "licenza": null,
+      "nota": "Distanza fra i marciapiedi e masse verdi che nascondono i prospetti.",
+      "sha256": "0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2"
+    },
+    {
+      "id": "qc-189492",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "Lungo la via con la scuola a destra.",
+      "data": "2023-02-17",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/via-roma-cosenza-1/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/via-roma-cosenza-1.jpg",
+      "licenza": null,
+      "nota": "Ritmo delle finestre e dislivello dei gradini di accesso.",
+      "sha256": "f8bcab1b797c3aa57d3871b280c3474c29037b6af31a6753f9cf370d547dc798"
+    },
+    {
+      "id": "qc-188663",
+      "viste": {
+        "misasi": "scorcio"
+      },
+      "direzione": "Dalle transenne verso la strada in rifacimento.",
+      "data": "2023-02-16",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/lavori-via-roma-cosenza-scuola-2/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/Lavori-Via-Roma-Cosenza-scuola.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Posizione dei filari rispetto alla recinzione e alle facciate durante il cantiere.",
+      "sha256": "cc347151dc498a4e38f4947380d723311ed78cc6df7b09db90880a7d2aa9bfbd"
+    },
+    {
+      "id": "qc-138726",
+      "viste": {
+        "piave": "frontale"
+      },
+      "direzione": "Dal basso in asse con l’ingresso del palazzo.",
+      "data": "2020-10-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/377193-proposta-intitolazione-di-via-piave-alla-santelli-non-si-strumentalizzi-una-tragedia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/palazzo-jole-santelli-abitazione-cosenza-via-piave-01-1-1.jpg",
+      "licenza": null,
+      "nota": "Balconi brevi, cambio di colore del basamento e altezza del cornicione.",
+      "sha256": "41924322adb14003e6c07be19c17d54dcde0cd64586304ebeff8f1623802a116"
+    },
+    {
+      "id": "qc-83727",
+      "viste": {
+        "monte": "scorcio"
+      },
+      "direzione": "Dall’attraversamento pedonale verso i negozi.",
+      "data": "2017-09-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/176686-da-lunedi-la-ztl-a-cosenza-permessi-speciali-solo-per-alcune-categorie-tra-cui-i-disabili/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-motesanto-1.jpg",
+      "licenza": null,
+      "nota": "Botteghe ad angolo e rastremazione del fronte in prospettiva.",
+      "sha256": "69f113f3eaa5e5de50cbd3e238927361e051ef1d5f460c8d6fc7117fe0c72ace"
+    },
+    {
+      "id": "qc-286057",
+      "viste": {
+        "riforma": "scorcio"
+      },
+      "direzione": "Dal bordo della pavimentazione verso il lato alberato.",
+      "data": "2026-03-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/comitato-quartiere-piazza-riforma-varchera/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Piazza-Riforma-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Disegno curvo delle fasce, palazzi e bordo dello spazio pedonale.",
+      "sha256": "7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214"
+    },
+    {
+      "id": "qc-282778",
+      "viste": {
+        "riforma": "scorcio"
+      },
+      "direzione": "Dal livello della strada verso l’albero e il volume basso.",
+      "data": "2026-02-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/piazza-riforma-comitato-ecologia-oggi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/02/piazza-riforma-cosenza-ecologia-oggi.jpg",
+      "licenza": null,
+      "nota": "Margine della piazza, volume chiaro e rapporto con gli edifici retrostanti.",
+      "sha256": "c3ba8fdd42905b60dfa68d959c9c61aaff39cf91d5ebd671fb13ea6b98a72efb"
+    },
+    {
+      "id": "qc-95968",
+      "viste": {
+        "riforma": "frontale"
+      },
+      "direzione": "Di fronte al palazzo a due piani sul fondo.",
+      "data": "2018-07-19",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/228548-piazza-riforma-restyling-e-nuove-regole-per-la-viabilita/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Piazza-Riforma-666x400-1.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Ingresso centrale e balcone, con le fasce colorate a terra nella sistemazione precedente.",
+      "sha256": "eecb2c0aaac1f0336539f5a2ce91fd790b1f39760787cad21cb04f1c8d978119"
+    },
+    {
+      "id": "qc-85021",
+      "viste": {
+        "riforma": "alto"
+      },
+      "direzione": "Dall’alto sulla pavimentazione in costruzione.",
+      "data": "2017-10-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/181894-fotonotizia-piazza-riforma-quasi-pronta-a-divenire-area-pedonale-i-pareri-si-dividono/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Piazza-riforma1.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Andamento dei percorsi e limiti del cantiere nel 2017.",
+      "sha256": "1c27ced6be318b7894adf17faf587710ae60aeddf69ef785fea21e6a293e08de"
+    },
+    {
+      "id": "qc-219587",
+      "viste": {
+        "rivocati": "scorcio"
+      },
+      "direzione": "Lungo l’asse in direzione del pendio.",
+      "data": "2023-12-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-mostra-fotografica-de-rivo-il-quartiere-rivocati-raccontato-nelle-attivita-commerciali/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/12/via-rivocati-cosenza.jpg",
+      "licenza": null,
+      "nota": "Sezione stradale, differenza d’altezza tra i due fronti e balconi.",
+      "sha256": "bd4065ca58317ffbe806e156f986add23991fafca9b7309a4e102aea5e62588c"
+    },
+    {
+      "id": "qc-62177",
+      "viste": {
+        "valdesi": "scorcio"
+      },
+      "direzione": "Sul piano della piazza verso il campanile.",
+      "data": "2016-10-05",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/112545-piazza-valdesi-lavori-in-corso-per-il-ripristino-della-pavimentazione-occhiuto-la-citta-migliora/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/piazza-valdesi-1.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Lato della chiesa e raccordo con i portici durante la ripavimentazione.",
+      "sha256": "5666144a9a12421e51c2e4f119791ed2ad16dd9b96064a3e44688a72db6f29e8"
+    },
+    {
+      "id": "qc-61486",
+      "viste": {
+        "valdesi": "scorcio"
+      },
+      "direzione": "Dall’altro lato dell’accesso verso la facciata della chiesa.",
+      "data": "2016-09-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/109429-cosenza-vecchia-modifiche-alla-viabilita-per-il-rifacimento-della-pavimentazione/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/piazza-valdesi-lavori.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Profilo laterale del campanile, palma e fronte contiguo.",
+      "sha256": "f19bf2aee98fd52164f13568c4fb35dac58d3f5c9f98ab8b1ba056ed90637508"
+    },
+    {
+      "id": "qc-52724",
+      "viste": {
+        "valdesi": "frontale"
+      },
+      "direzione": "Di fronte alle aperture arcuate.",
+      "data": "2016-02-11",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/74957-rami-scaraventati-dal-vento-in-piazza-dei-valdesi-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/apertura-piazza-valdesiu.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Differenze fra stipiti, archi e chiusure delle botteghe.",
+      "sha256": "ecf5c1d4c991ece6a326f8c06834601a05eaf2ad37307e091b8856212ecd9b0e"
+    },
+    {
+      "id": "qc-241464",
+      "viste": {
+        "martire": "dettaglio"
+      },
+      "direzione": "Dal piano stradale attraverso la balaustra.",
+      "data": "2024-10-09",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/unical-e-comune-di-cosenza-accordo-per-monitorare-i-tratti-fluviali-del-crati-e-del-busento/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/10/ponte-mario-martire-cosenza.jpg",
+      "licenza": null,
+      "nota": "Sostegni ripetuti del parapetto e quota delle chiome sul fiume.",
+      "sha256": "4a13ada0544ade4dabb8c262da2abbcd000c077e10f2afc01b4030d6cfb97a1c"
+    },
+    {
+      "id": "qc-56270",
+      "viste": {
+        "martire": "scorcio"
+      },
+      "direzione": "Dalla sponda verso l’arco.",
+      "data": "2016-05-04",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/89278-ponte-mario-martire-cosenza-chiusura-prorogata-al-7-maggio/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/ponte-mario-martire-1.jpg",
+      "licenza": null,
+      "nota": "Parapetto sull’arco e profilo degli edifici oltre il ponte.",
+      "sha256": "29dc1ecf5f009f43e825a8f9c058a5dae0ec62109520b92cf9d857686e438103"
+    },
+    {
+      "id": "qc-267990",
+      "viste": {
+        "pietro": "scorcio"
+      },
+      "direzione": "Da sotto l’impalcato verso le pile.",
+      "data": "2025-08-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/piovono-calcinacci-dal-ponte-mancini-transennata-la-fontana-di-lungobusento-oberdan-foto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/08/ponte-mancini_cosenza.jpg",
+      "licenza": null,
+      "nota": "Sezione delle travi, coppia di fusti e altezza sopra il pendio.",
+      "sha256": "ba61e351daf5a6fa3101075baa408b46fc0195bc4687df010035de107b83fa1c"
+    },
+    {
+      "id": "qc-263298",
+      "viste": {
+        "pietro": "dettaglio"
+      },
+      "direzione": "Dalla strada sottostante verso l’intradosso.",
+      "data": "2025-07-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/ponte-mancini-cadono-calcinacci-chiusa-la-fontana-di-via-obedarn-ma-la-strada-e-ancora-a-rischio/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/07/ponte-mancini-cosenza.jpg",
+      "licenza": null,
+      "nota": "Travature parallele e balzo dell’impalcato rispetto alla via. Foto composita.",
+      "sha256": "8a0d1fc31c6e26b6c0ba6d50bf558ec901f9ac7dbea094849cd22be0b0297f9b"
+    },
+    {
+      "id": "europa-giardino",
+      "viste": {
+        "europa": "scorcio"
+      },
+      "direzione": "Dal bordo della piazza verso le chiome.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Europa_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Piazza_Europa_-_panoramio.jpg/960px-Piazza_Europa_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Alberi fitti sul fronte dello slargo e curva della strada.",
+      "sha256": "9c9b73b2fee120c3aa561955567d6d27f6e4857c5358180266e21cdb211d8c46"
+    },
+    {
+      "id": "europa-gradini",
+      "viste": {
+        "europa": "frontale"
+      },
+      "direzione": "Di fronte all’accesso alberato.",
+      "data": "2008-08-02",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PIAZZA_EUROPA_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/PIAZZA_EUROPA_COSENZA.JPG/960px-PIAZZA_EUROPA_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Rampe e parapetti sul lato del giardino.",
+      "sha256": "10c522619319c14dde9d0cb5e72fb79feb96f92387066976a0751339b86a2a22"
+    },
+    {
+      "id": "loreto-pedana",
+      "viste": {
+        "loreto": "scorcio"
+      },
+      "direzione": "Dal margine della piazza attraverso i gradoni.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Loreto_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Piazza_Loreto_-_panoramio.jpg/960px-Piazza_Loreto_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Rialzo, filari e fronti chiari sul fondo dello slargo.",
+      "sha256": "8f6cc63ba8b2d43746a0e18161131b80cf96dbda185cb20f5623a028d7a512fd"
+    }
+  ]
+}

@@ -1,0 +1,581 @@
+{
+  "zona": "Castello normanno-svevo e colle Pancrazio",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "castello": {
+      "nome": "Ingresso e cinta del Castello",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -79,
+        346
+      ],
+      "gioco": [
+        -97,
+        395,
+        268,
+        157,
+        -9
+      ],
+      "sopralluogo": "Riprendere la salita, il muro e i tre archi su un unico asse."
+    },
+    "corte": {
+      "nome": "Corte e sala delle armi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -78,
+        345
+      ],
+      "gioco": [
+        -122,
+        396,
+        353,
+        83,
+        -12
+      ],
+      "sopralluogo": "Fotografare il giunto tra il corpo coperto e la cinta e l’impronta delle murature sulla corte."
+    },
+    "torre": {
+      "nome": "Torre ottagonale e pendio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -45,
+        370
+      ],
+      "gioco": [
+        15,
+        388,
+        401,
+        290,
+        0
+      ],
+      "sopralluogo": "Seguire i cambi di pendenza alla base della scarpa lungo la strada."
+    },
+    "terrazza": {
+      "nome": "Terrazza e cammino di ronda",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -42,
+        345
+      ],
+      "gioco": [
+        -12,
+        424,
+        408,
+        313,
+        -29
+      ],
+      "sopralluogo": "Riprendere parapetti, pavimentazione e vani tecnici su tutti i lati."
+    }
+  },
+  "foto": [
+    {
+      "id": "castello-salita",
+      "viste": {
+        "castello": "frontale"
+      },
+      "direzione": "In asse con la salita da nord.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_133.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Castello_Normanno-Svevo_Cosenza_133.jpg/960px-Castello_Normanno-Svevo_Cosenza_133.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fasce di selciato, altezze della cinta e ingresso arretrato fra i muri laterali.",
+      "sha256": "b40d9431597ba66d48b81211e9db514d080ba96bb8d26670ab499bc86e911bc7"
+    },
+    {
+      "id": "castello-sotto-cinta",
+      "viste": {
+        "castello": "scorcio"
+      },
+      "direzione": "Dal basso, in diagonale rispetto all’ingresso.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_134.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Castello_Normanno-Svevo_Cosenza_134.jpg/960px-Castello_Normanno-Svevo_Cosenza_134.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Muri di sostegno, successione delle cortine e dislivello sulla strada.",
+      "sha256": "068a6311998fb50cb6d5e24af208a4d115c95a3708f6f80dbcceec2d48ed504f"
+    },
+    {
+      "id": "castello-rampa",
+      "viste": {
+        "castello": "scorcio"
+      },
+      "direzione": "Dal lato della rampa verso l’ingresso.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_128.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Castello_Normanno-Svevo_Cosenza_128.jpg/960px-Castello_Normanno-Svevo_Cosenza_128.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Raccordo fra passerella, recinto merlato e portico.",
+      "sha256": "ead944bee2ae310d25184971d7012891a019a4b3f3b4f3ee35ace5fe963fce6f"
+    },
+    {
+      "id": "castello-merli",
+      "viste": {
+        "castello": "dettaglio"
+      },
+      "direzione": "Dalla rampa verso la cinta.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_130.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Castello_Normanno-Svevo_Cosenza_130.jpg/960px-Castello_Normanno-Svevo_Cosenza_130.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Passo e sezione dei merli, piano dei gradini e ringhiera in metallo.",
+      "sha256": "c7ffc0e51285ee5dd079b70022c1f73579e8480d1e530ed9f22b7f4d81a40cb6"
+    },
+    {
+      "id": "castello-portico",
+      "viste": {
+        "castello": "scorcio"
+      },
+      "direzione": "In salita dietro il parapetto.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_131.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Castello_Normanno-Svevo_Cosenza_131.jpg/960px-Castello_Normanno-Svevo_Cosenza_131.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "I tre archi e le finestre del piano superiore emergono dietro la ringhiera inclinata.",
+      "sha256": "e60c71bbc4025d6f12b39b21a2ece1261016e84410a20f917d979b096c82fbab"
+    },
+    {
+      "id": "castello-arcate",
+      "viste": {
+        "castello": "frontale"
+      },
+      "direzione": "Dall’estremità della passerella.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Castello_Normanno-Svevo_Cosenza_01.jpg/960px-Castello_Normanno-Svevo_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Tre arcate con differenze di quota, porte e rastremazione del muro laterale.",
+      "sha256": "dccfe74387a005d6f5a5ca4e21c2acfb80ca1105d208da54c329a75d2875c019"
+    },
+    {
+      "id": "castello-porta",
+      "viste": {
+        "castello": "scorcio"
+      },
+      "direzione": "Dall’interno verso l’arco e la città.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Castello_Normanno-Svevo_Cosenza_03.jpg/960px-Castello_Normanno-Svevo_Cosenza_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Scala a ridosso della parete, porta ogivale e spessore delle murature.",
+      "sha256": "998e694758399cc5baa72102311d7f20ef28e988cc26ca02bbff1a059c655313"
+    },
+    {
+      "id": "castello-volta",
+      "viste": {
+        "castello": "dettaglio"
+      },
+      "direzione": "In asse con un vano del portico.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Castello_Normanno-Svevo_Cosenza_02.jpg/960px-Castello_Normanno-Svevo_Cosenza_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Conci a vista, imposta dell’arco e finitura chiara della volta.",
+      "sha256": "36334c8745a629ec9376d6a928c17cf15a89cd454c363c05b80e2667b0fb80a9"
+    },
+    {
+      "id": "castello-androne",
+      "viste": {
+        "castello": "dettaglio"
+      },
+      "direzione": "Attraverso l’androne verso la luce della corte.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_08.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Castello_Normanno-Svevo_Cosenza_08.jpg/960px-Castello_Normanno-Svevo_Cosenza_08.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sequenza di volte e apertura superiore sopra il varco.",
+      "sha256": "192c5235502205466b043df5e862f0a90e1d34fb73e158292b5d8ebacfd66120"
+    },
+    {
+      "id": "castello-prato",
+      "viste": {
+        "corte": "scorcio"
+      },
+      "direzione": "Dall’angolo del prato verso il corpo coperto.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_35.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Castello_Normanno-Svevo_Cosenza_35.jpg/960px-Castello_Normanno-Svevo_Cosenza_35.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Quota del tetto a falde rispetto al muro esterno e percorso lungo il prato.",
+      "sha256": "f6fd6be80af139a4bf7e2965f3ca6826eb0d3ff7ff69dd90b2340769b33685d6"
+    },
+    {
+      "id": "castello-cortile",
+      "viste": {
+        "corte": "frontale"
+      },
+      "direzione": "Dal lato opposto del prato.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_57.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Castello_Normanno-Svevo_Cosenza_57.jpg/960px-Castello_Normanno-Svevo_Cosenza_57.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sagoma a capanna, albero e porte sul prospetto verso la corte.",
+      "sha256": "d08510c8c6e680c9cd6fa730552828e4cbb5538af7b2994231391d97574c04bb"
+    },
+    {
+      "id": "castello-corte-laterale",
+      "viste": {
+        "corte": "alto",
+        "terrazza": "dettaglio"
+      },
+      "direzione": "Dall’alto del muro verso la corte.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_117.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Castello_Normanno-Svevo_Cosenza_117.jpg/960px-Castello_Normanno-Svevo_Cosenza_117.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista d’angolo sul prato, sulla pedana e sul passaggio coperto.",
+      "sha256": "4a9d2c43ae6ce2109c05847ac8d4c7906dbd9840620f910fe8fc29f1d93135fb"
+    },
+    {
+      "id": "castello-corte-alto",
+      "viste": {
+        "corte": "alto"
+      },
+      "direzione": "Dal camminamento lungo l’asse del prato.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_119.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Castello_Normanno-Svevo_Cosenza_119.jpg/960px-Castello_Normanno-Svevo_Cosenza_119.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rapporto fra superfici inerbite e lapidee, muri di bordo e corpi retrostanti.",
+      "sha256": "0a2a05cae93c0478e2fa9af161a5563d6bfa919301231cf565c692c4b8ef42a3"
+    },
+    {
+      "id": "castello-corte-tetto",
+      "viste": {
+        "corte": "alto"
+      },
+      "direzione": "Dalla terrazza verso il tetto in coppi.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_120.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Castello_Normanno-Svevo_Cosenza_120.jpg/960px-Castello_Normanno-Svevo_Cosenza_120.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Posizione del colmo, estensione delle falde e disassamento delle aperture sottostanti.",
+      "sha256": "080ad5032f0bd3092b5f32733bd3be204d7dfd67abec11173f05e32576964071"
+    },
+    {
+      "id": "castello-fasce",
+      "viste": {
+        "corte": "scorcio"
+      },
+      "direzione": "Dal prato lungo la parete con ricorsi in laterizio.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_36.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Castello_Normanno-Svevo_Cosenza_36.jpg/960px-Castello_Normanno-Svevo_Cosenza_36.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Varchi murati e fasce rosse fra i corsi di pietra.",
+      "sha256": "930bbd5686b6ecaac9d2392732303bbdc13871db2a5ad4cd4a0b9f109bbbcef7"
+    },
+    {
+      "id": "castello-ruderi",
+      "viste": {
+        "corte": "frontale"
+      },
+      "direzione": "Di fronte alla muratura a cielo aperto.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_61.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Castello_Normanno-Svevo_Cosenza_61.jpg/960px-Castello_Normanno-Svevo_Cosenza_61.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profilo irregolare della cresta del muro e traccia di una porta tamponata.",
+      "sha256": "781278656007aa34055ff96af15f30d8ed91ac458da1db7049a0d8b56f1dd4e2"
+    },
+    {
+      "id": "castello-monofora",
+      "viste": {
+        "corte": "scorcio"
+      },
+      "direzione": "Dall’angolo del vano scoperto.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_69.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Castello_Normanno-Svevo_Cosenza_69.jpg/960px-Castello_Normanno-Svevo_Cosenza_69.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Finestra alta, porte laterali e spessori dei muri di ritorno.",
+      "sha256": "d39b56ea8c1f9c365cce2dc0b91d3bdc3de99ffb027a8982715664ac55453e3f"
+    },
+    {
+      "id": "castello-vetrata",
+      "viste": {
+        "corte": "scorcio"
+      },
+      "direzione": "Dalla muratura scoperta verso la sala.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_62.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Castello_Normanno-Svevo_Cosenza_62.jpg/960px-Castello_Normanno-Svevo_Cosenza_62.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Chiusura a vetri e punto di innesto della struttura metallica nella pietra.",
+      "sha256": "fed4ae0825eae32942fea13481f93f0f97872f531fe505937afa67f90068c332"
+    },
+    {
+      "id": "castello-lucernario",
+      "viste": {
+        "corte": "dettaglio"
+      },
+      "direzione": "Dall’interno della sala delle armi verso la copertura.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_castello_normanno-svevo_sala_delle_armi.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Cosenza_castello_normanno-svevo_sala_delle_armi.jpg/960px-Cosenza_castello_normanno-svevo_sala_delle_armi.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Ordine delle capriate e maglia dei vetri, leggibili anche dalla terrazza.",
+      "sha256": "f91220fc2d0b78143f87b3db63adbfe645a00142ca450e6423b1abee650a9779"
+    },
+    {
+      "id": "castello-lastrico",
+      "viste": {
+        "terrazza": "scorcio"
+      },
+      "direzione": "Lungo il lastrico verso il lucernario.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_108.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Castello_Normanno-Svevo_Cosenza_108.jpg/960px-Castello_Normanno-Svevo_Cosenza_108.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Tessitura dei blocchi, profilo basso del lucernario e ingombro del vano tecnico.",
+      "sha256": "c2cb42d68a18f59ce7f626dbfa8ed8802f215d25a6abba3a86f33cf7fda7c3b2"
+    },
+    {
+      "id": "castello-vetro",
+      "viste": {
+        "terrazza": "dettaglio"
+      },
+      "direzione": "A distanza ravvicinata sopra il lastrico.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_110.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Castello_Normanno-Svevo_Cosenza_110.jpg/960px-Castello_Normanno-Svevo_Cosenza_110.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rialzo quadrato in muratura, cornice e vetro di chiusura.",
+      "sha256": "fee708a66a515ef6e41c71f937a767411c37db0159b98848b9ec96fcec7cd42e"
+    },
+    {
+      "id": "castello-parapetto",
+      "viste": {
+        "terrazza": "scorcio"
+      },
+      "direzione": "Dal piano della terrazza verso il corpo scala.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_123.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Castello_Normanno-Svevo_Cosenza_123.jpg/960px-Castello_Normanno-Svevo_Cosenza_123.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Altezza delle ringhiere rispetto alle falde e al volume chiaro che emerge dal muro.",
+      "sha256": "9ed63e803999383321bf04ef564ef993e0a472cfe6a5101f068f256284d89c30"
+    },
+    {
+      "id": "castello-ascensore",
+      "viste": {
+        "terrazza": "alto",
+        "corte": "alto"
+      },
+      "direzione": "Dal bordo della terrazza al muro a fasce.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_112.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Castello_Normanno-Svevo_Cosenza_112.jpg/960px-Castello_Normanno-Svevo_Cosenza_112.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Volume verticale addossato al muro e dislivello rispetto al prato.",
+      "sha256": "34c9e85c3831a55158b9a4f5d61ae404944a94152b79ff6ae274c8004e6cc700"
+    },
+    {
+      "id": "castello-ronda",
+      "viste": {
+        "terrazza": "scorcio",
+        "corte": "alto"
+      },
+      "direzione": "Lungo il cammino affacciato sul prato.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_114.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Castello_Normanno-Svevo_Cosenza_114.jpg/960px-Castello_Normanno-Svevo_Cosenza_114.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Larghezza del percorso e arretramento del parapetto rispetto al filo del muro.",
+      "sha256": "ad5b6dc698af603b563193b6912e57a0714691ad6380f1c8995e6b3b45d47b8f"
+    },
+    {
+      "id": "castello-versante",
+      "viste": {
+        "torre": "scorcio",
+        "castello": "scorcio"
+      },
+      "direzione": "Dal basso attraverso la vegetazione del colle.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_135.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Castello_Normanno-Svevo_Cosenza_135.jpg/960px-Castello_Normanno-Svevo_Cosenza_135.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Successione delle terrazze, torre sporgente a sinistra e profilo della cinta.",
+      "sha256": "7209fa69a996d66ab7987d2a925b5b5e98c2ec2b0872c0b9734344613b17ce78"
+    },
+    {
+      "id": "castello-colle",
+      "viste": {
+        "torre": "scorcio"
+      },
+      "direzione": "Dal fondovalle verso il pendio edificato.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_castello_normanno-svevo_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Cosenza_castello_normanno-svevo_1.jpg/960px-Cosenza_castello_normanno-svevo_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rapporto fra case, opere di sostegno e quota delle mura.",
+      "sha256": "6bd175e2554dd1efd40b8ceda8538969377f4b2002b995e0890a3b6ec3122d09"
+    },
+    {
+      "id": "castello-ottagono",
+      "viste": {
+        "torre": "scorcio"
+      },
+      "direzione": "Dalla strada sotto lo spigolo della torre.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Castello_Normanno-Svevo_-_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Cosenza_-_Castello_Normanno-Svevo_-_2.jpg/960px-Cosenza_-_Castello_Normanno-Svevo_-_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facce della torre, rastremazione della base e raccordo con il muro in pendenza.",
+      "sha256": "d90798a9b39ddd863591e58ebc2ad48e6757f205d9109c8745c6e649d9aedf5f"
+    },
+    {
+      "id": "castello-scarpa",
+      "viste": {
+        "torre": "frontale",
+        "castello": "scorcio"
+      },
+      "direzione": "Dal versante opposto verso la cortina lunga.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Castello_Normanno-Svevo_-_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Cosenza_-_Castello_Normanno-Svevo_-_1.jpg/960px-Cosenza_-_Castello_Normanno-Svevo_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Altezza della torre sulla scarpa e risalti del muro lungo il crinale.",
+      "sha256": "8e4496ce295a4bff723d59a5f426c67f76c0a73c17410b780666c56bbb3a1d7c"
+    },
+    {
+      "id": "castello-in-controluce",
+      "viste": {
+        "torre": "scorcio"
+      },
+      "direzione": "Dal verde del pendio.",
+      "data": "2006-11-06",
+      "tipoData": "caricamento",
+      "autore": "Gianlucacs at Italian Wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_svevo_cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/14/Castello_svevo_cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Sagoma della torre e pareti in aggetto sopra la vegetazione.",
+      "sha256": "c24a57f8949793be014b78b2a7747ab30261f01f71d17ee93ec3bb31bd452c42"
+    },
+    {
+      "id": "castello-crinale",
+      "viste": {
+        "torre": "scorcio"
+      },
+      "direzione": "Dal piede del colle.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Castello_Svevo_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Castello_Svevo_-_panoramio.jpg/960px-Castello_Svevo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Alberature che coprivano la base e linea della cinta prima degli interventi.",
+      "sha256": "b5ef8de2d2d99261d0acc82e9f29540321d0dcad9ca83faecd43cf1e16caa7af"
+    },
+    {
+      "id": "castello-lontano",
+      "viste": {
+        "torre": "scorcio"
+      },
+      "direzione": "Da lontano con il centro storico ai piedi del colle.",
+      "data": "2011-09-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Colle_del_Castello_Svevo_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Colle_del_Castello_Svevo_-_panoramio.jpg/960px-Colle_del_Castello_Svevo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Ingombro del complesso sul profilo dei colli e tessuto edilizio a valle.",
+      "sha256": "8538a8bff73e92743bacdcba46851cb00b02a38a79a2c98a38a9e5668691560d"
+    }
+  ]
+}

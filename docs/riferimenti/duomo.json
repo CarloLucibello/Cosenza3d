@@ -1,0 +1,460 @@
+{
+  "zona": "Duomo e Piazza Duomo",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "facciata": {
+      "nome": "Cattedrale di Santa Maria Assunta",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        130,
+        71
+      ],
+      "gioco": [
+        77,
+        255,
+        37,
+        120,
+        15
+      ],
+      "sopralluogo": "Inquadrare senza tagli i lati della scalinata e gli edifici che si appoggiano alla facciata."
+    },
+    "abside": {
+      "nome": "Abside e tiburio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        160,
+        89
+      ],
+      "gioco": [
+        219,
+        307,
+        125,
+        296,
+        -24
+      ],
+      "sopralluogo": "Seguire il muro lungo il Corso e fotografare i raccordi fra le absidi, le cappelle e le coperture."
+    },
+    "campagna": {
+      "nome": "Piazza Duomo e Palazzo Campagna",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        85,
+        59
+      ],
+      "gioco": [
+        111,
+        261,
+        64,
+        302,
+        -3
+      ],
+      "sopralluogo": "Riprendere dai gradini la piazza intera e i prospetti con balconi su ciascun lato."
+    }
+  },
+  "foto": [
+    {
+      "id": "duomo-smith",
+      "viste": {
+        "facciata": "frontale",
+        "campagna": "dettaglio"
+      },
+      "direzione": "Dalla piazza verso est-sud-est.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_09.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_09.jpg/960px-Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_09.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Tre portali, rosoni laterali e fascia orizzontale sotto il rosone maggiore. Si legge la pendenza della scalinata sul lato destro.",
+      "sha256": "d74c068427cc50f82b3a6ba0f33249ee8261a08e58c1d2e76855a260f61fb41b"
+    },
+    {
+      "id": "duomo-gradini",
+      "viste": {
+        "facciata": "frontale",
+        "campagna": "scorcio"
+      },
+      "direzione": "Dal centro della piazza verso la scalinata.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Duomo_di_Cosenza_01.jpg/960px-Duomo_di_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Il gradino più basso segue la pendenza della strada. Ai lati si vedono la fila di balconi e gli spigoli dei palazzi.",
+      "sha256": "fa96e4d83599b704503bd0715e954fa90b286b022b32e468c9c1f231f95e24f7"
+    },
+    {
+      "id": "duomo-salienti",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Dal piede dei gradini verso i timpani.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Duomo_di_Cosenza_02.jpg/960px-Duomo_di_Cosenza_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rapporto fra navata centrale e ali laterali, filari e posizione delle aperture sopra i portali.",
+      "sha256": "6f6c28f1316d6c64f9170923fd5d2d3091fdba9a7625e3885bed62419e4cd1c6"
+    },
+    {
+      "id": "duomo-portale",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "In asse con il portale maggiore, dal sagrato.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Duomo_di_Cosenza_03.jpg/960px-Duomo_di_Cosenza_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Archi concentrici, colonne binate e profondità del vano in ombra.",
+      "sha256": "79d0caa99ef7bf03dfd167071fc14c0cc168d635618c413330bf1f64e3e3e396"
+    },
+    {
+      "id": "duomo-battenti",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "Dal basso verso la porta centrale aperta.",
+      "data": "2004-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Porta_del_Duomo_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Porta_del_Duomo_-_panoramio.jpg/960px-Porta_del_Duomo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Suddivisione a riquadri delle ante e rilievo delle colonnine laterali.",
+      "sha256": "702eb298257f45793e4d58b5b50229d5d674da4e01fc73fbde68b3a93cb9739c"
+    },
+    {
+      "id": "duomo-porta-laterale",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "Dal sagrato verso uno dei portali minori.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Porta_Laterale_Duomo_in_Pietra_di_Mendicino_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Porta_Laterale_Duomo_in_Pietra_di_Mendicino_-_panoramio.jpg/960px-Porta_Laterale_Duomo_in_Pietra_di_Mendicino_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Pietra di colore diverso sulle fasce dell’arco, capitelli e soglia.",
+      "sha256": "4465f8af6865f89743297a4859426813d987104c228ef0c96226b7f4df4c88fa"
+    },
+    {
+      "id": "duomo-rosone",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Dalla parte bassa della piazza verso il rosone.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_duomo_6.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Cosenza_duomo_6.jpg/960px-Cosenza_duomo_6.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profili degli archetti ciechi, catene e differenze cromatiche dei tre ingressi.",
+      "sha256": "cd53055a8c09546fec731dea65b81a792e70d3ec239412cc004fe4053563ee94"
+    },
+    {
+      "id": "duomo-quota",
+      "viste": {
+        "facciata": "scorcio"
+      },
+      "direzione": "Dal piano più basso verso un’estremità della scalinata.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_duomo_3.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Cosenza_duomo_3.jpg/960px-Cosenza_duomo_3.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Andamento dei gradini sul pendio e altezza del prospetto rispetto ai passanti.",
+      "sha256": "e391bbbec4755cfd9fb78583d134701f83fe27f96fb3fcd4c5e1fba7808bdf38"
+    },
+    {
+      "id": "duomo-ingressi",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Dal margine della piazza verso i tre ingressi.",
+      "data": "2005-09-04",
+      "tipoData": "scatto",
+      "autore": "Giovanni Grimone",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza-Duomo.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Cosenza-Duomo.JPG/960px-Cosenza-Duomo.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Porte chiuse, proporzioni dei due rosoni minori e finestre nelle case laterali.",
+      "sha256": "da60a4ff32a29dd974a093398e00fcdb58fd4c8790cf2a2193aa7e8f83365402",
+      "storica": true
+    },
+    {
+      "id": "duomo-luce-serale",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Dal selciato, in asse con il rosone grande.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio from Palermo, Italy",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_(2289459081).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Duomo_%282289459081%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "storica": true,
+      "nota": "La luce radente evidenzia lo spessore dell’arco e la sporgenza dei cornicioni.",
+      "sha256": "00d5fa911c3ba1e44f9b03f21f44ee5127cb9e24e15f46a70f07ca0929c6dd0a"
+    },
+    {
+      "id": "duomo-dal-corso-vittorio",
+      "viste": {
+        "facciata": "alto",
+        "abside": "alto",
+        "campagna": "alto"
+      },
+      "direzione": "Da Corso Vittorio Emanuele II verso est.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_05_duomo.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_05_duomo.jpg/960px-Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_05_duomo.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Falde del corpo centrale, coperture basse sui lati e tamburo alla crociera. Il rapporto con i tetti circostanti chiarisce quanto emerge il tiburio.",
+      "sha256": "33a84c089933a62efa8114506349017c73e62a6f31004d1d05c074be3895e274"
+    },
+    {
+      "id": "duomo-coperture",
+      "viste": {
+        "facciata": "alto",
+        "abside": "alto"
+      },
+      "direzione": "Dal versante occidentale sopra la piazza verso il Crati.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_Duomo_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Centro_Storico_Duomo_-_panoramio_%281%29.jpg/960px-Centro_Storico_Duomo_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Nel tessuto fitto di tegole spiccano la facciata e le coperture più basse del fianco.",
+      "sha256": "86752f4b85404d5b9abfc43016d3cb985ce995175da74271f24f8fcfd9e2dd8b"
+    },
+    {
+      "id": "duomo-da-est",
+      "viste": {
+        "abside": "scorcio"
+      },
+      "direzione": "Dall’altra parte del Crati verso il fondo della chiesa.",
+      "data": "2011-09-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_Duomo_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Centro_Storico_Duomo_-_panoramio.jpg/960px-Centro_Storico_Duomo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Sopra i tetti si distinguono quattro aperture arcuate del tiburio e il rosone posteriore.",
+      "sha256": "2a469dbb1db58478d579ef8c4a5969a9f42ab8a54f145d5a8704e12943cb80d8"
+    },
+    {
+      "id": "duomo-testata",
+      "viste": {
+        "abside": "frontale"
+      },
+      "direzione": "Dalla strada a sud-est verso la testata della chiesa.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_01.jpg/960px-Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fianchi in ombra, contrafforti, paramenti esposti e volume ottagonale illuminato.",
+      "sha256": "0a958070578be6ccf72fdf4ab6703d315134934a170efb5d42e6f2b0a7699c99"
+    },
+    {
+      "id": "duomo-profilo",
+      "viste": {
+        "abside": "scorcio"
+      },
+      "direzione": "Lungo il Corso verso il retro della cattedrale.",
+      "data": "2025-07-24",
+      "tipoData": "scatto",
+      "autore": "Milla Leonetti",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Cosenza_-_2025-09-16_23-53-52_001.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Cosenza_-_Duomo_di_Cosenza_-_2025-09-16_23-53-52_001.jpg/960px-Cosenza_-_Duomo_di_Cosenza_-_2025-09-16_23-53-52_001.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "La strada in pendenza mostra lo scarto fra il tiburio e i tetti delle case di fronte.",
+      "sha256": "66ec735092569a6de02969763782607abf9e2d1f7b1d93c3b6f91cb47792650b"
+    },
+    {
+      "id": "duomo-absidi",
+      "viste": {
+        "abside": "scorcio"
+      },
+      "direzione": "Dalla strada lungo il fianco in pietra verso il retro.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_07.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Duomo_di_Cosenza_07.jpg/960px-Duomo_di_Cosenza_07.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sporgenza dei corpi poligonali, monofore e spigoli fra i diversi volumi.",
+      "sha256": "de11ae0471dee5b52b6da65a0b1fe3f8f8efd66438c98c13cf17a0faafb2e60d"
+    },
+    {
+      "id": "duomo-absidi-dettaglio",
+      "viste": {
+        "abside": "dettaglio"
+      },
+      "direzione": "Dal basso verso il raccordo fra due corpi absidali.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Duomo_di_Cosenza_04.jpg/960px-Duomo_di_Cosenza_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Conci di rinforzo agli angoli, piccola apertura murata e andamento dello zoccolo.",
+      "sha256": "c01acb84121c6a07f2dede61593f37b6cddd5f3650e0d86534f5770f9667b31c"
+    },
+    {
+      "id": "duomo-muratura",
+      "viste": {
+        "abside": "frontale"
+      },
+      "direzione": "In asse con la parete e la piccola scala.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_06.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/Duomo_di_Cosenza_06.jpg/960px-Duomo_di_Cosenza_06.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Finestre sfalsate e cambi di tessitura della parete. Verificare l’esatta collocazione dell’annesso.",
+      "sha256": "d1661e969c07ecfc1ec59a5c5312efd3679bcb41e371c9679ad3fa4bc11895b6"
+    },
+    {
+      "id": "piazza-duomo-selciato",
+      "viste": {
+        "campagna": "scorcio"
+      },
+      "direzione": "Dal sagrato verso il margine opposto della piazza.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Duomo_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Piazza_Duomo_%28Cosenza%29_01.jpg/960px-Piazza_Duomo_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Cornice chiara, motivo nel selciato e passaggio nel vicolo all’angolo del palazzo.",
+      "sha256": "1d29a165c5a1fd875bf3862974bc89f0db922e71499095678ef2ce20f3f0e68f"
+    },
+    {
+      "id": "piazza-duomo-balconi",
+      "viste": {
+        "campagna": "frontale"
+      },
+      "direzione": "Dai gradini verso i balconi sopra i portoni.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Duomo_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Piazza_Duomo_%28Cosenza%29_02.jpg/960px-Piazza_Duomo_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Distribuzione dei balconi e motivo centrale del pavimento, da confrontare con il bordo della gradinata.",
+      "sha256": "3fb2e355db0df50b62a60939bb0a65e016855a4b73c72d645bebb9a67c025a27"
+    },
+    {
+      "id": "palazzo-campagna",
+      "viste": {
+        "campagna": "frontale",
+        "facciata": "dettaglio"
+      },
+      "direzione": "Di fronte a Palazzo Campagna con il Duomo a destra.",
+      "data": "2012-05-19",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:P.za_Duomo_Palazzo_Campagna_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/P.za_Duomo_Palazzo_Campagna_-_panoramio.jpg/960px-P.za_Duomo_Palazzo_Campagna_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Piano terra su più quote, intonaco salmone, successione delle finestre e attacco al sagrato.",
+      "sha256": "4a9f62240e70959d6ed7bd98d4c9404e505f740b32593c624617c069ac59091c"
+    },
+    {
+      "id": "piazza-duomo-angolo",
+      "viste": {
+        "campagna": "scorcio"
+      },
+      "direzione": "Dal margine della scalinata verso le case affacciate sulla piazza.",
+      "data": "2009-10-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Duomo_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Piazza_Duomo_-_panoramio.jpg/960px-Piazza_Duomo_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Lesene, balconi continui e cambio d’altezza fra le facciate adiacenti.",
+      "sha256": "3a787e95b506cc5b8cdd669fbca349b4809635844ce2cbb597ee2cc88c57dd90"
+    },
+    {
+      "id": "duomo-verso-piazza",
+      "viste": {
+        "campagna": "frontale"
+      },
+      "direzione": "Dal portale aperto verso la piazza.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Duomo_-_panoramio_(4).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Piazza_Duomo_-_panoramio_%284%29.jpg/960px-Piazza_Duomo_-_panoramio_%284%29.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Vista inversa della facciata di fronte e del dislivello sul marciapiede.",
+      "sha256": "56d7747bc1bacd2cfaaff9bc3aaf62cb43f64c336a78f1a0cf22cbf35114f536"
+    },
+    {
+      "id": "duomo-archivio",
+      "viste": {
+        "campagna": "scorcio"
+      },
+      "direzione": "Attraverso la piazza verso gli edifici d’angolo.",
+      "data": "2008-12-20",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PIAZZA_DEL_DUOMO_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/11/PIAZZA_DEL_DUOMO_COSENZA.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Cartolina in bianco e nero. La data di caricamento è solo il limite superiore per la ripresa.",
+      "sha256": "795368c5973c38bf3ffe20dd7f2ef93c99c1c63a9272c640f367ed3ee9ba04f4"
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "zona": "Corso Mazzini lungo il percorso pedonale",
+  "scheda": "corso-mazzini",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "sud": {
+      "nome": "Corso Mazzini a sud di Piazza XI Settembre",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -398,
+        -849
+      ],
+      "gioco": [
+        -396,
+        236,
+        -865,
+        159,
+        3
+      ],
+      "sopralluogo": "Allineare l’asse della foto al pavimento del Corso e verificare l’ultimo piano su entrambi i lati."
+    },
+    "centrale": {
+      "nome": "Corso Mazzini nel tratto centrale",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -373,
+        -780
+      ],
+      "gioco": [
+        -354,
+        236,
+        -750,
+        339,
+        3
+      ],
+      "sopralluogo": "Allineare l’asse della foto al pavimento del Corso e verificare l’ultimo piano su entrambi i lati."
+    },
+    "bruzi": {
+      "nome": "Corso Mazzini a nord dei Bruzi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -305,
+        -627
+      ],
+      "gioco": [
+        -312,
+        235,
+        -640,
+        338,
+        3
+      ],
+      "sopralluogo": "Allineare l’asse della foto al pavimento del Corso e verificare l’ultimo piano su entrambi i lati."
+    }
+  },
+  "foto": [
+    {
+      "id": "corso-smith-sud",
+      "viste": {
+        "sud": "scorcio"
+      },
+      "direzione": "Lungo il percorso pedonale a sud di Piazza XI Settembre.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Mazzini_-_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Cosenza_-_Corso_Mazzini_-_2.jpg/960px-Cosenza_-_Corso_Mazzini_-_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portici sul fronte chiaro, palme e palazzi in successione verso i colli.",
+      "sha256": "51d2356ab00c3fbf61d3489465db39d3499fc4f15c65c9db340c741ad127813a"
+    },
+    {
+      "id": "corso-smith-centrale",
+      "viste": {
+        "centrale": "scorcio"
+      },
+      "direzione": "Lungo il percorso pedonale nel tratto centrale.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Mazzini_-_3.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Cosenza_-_Corso_Mazzini_-_3.jpg/960px-Cosenza_-_Corso_Mazzini_-_3.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Alternanza dei fronti chiari e del palazzo ocra, aperture degli esercizi e balconi.",
+      "sha256": "bcd6bf5732efae9000c353402666b3fe65358720728bb15cf9d47e8e37c75313"
+    },
+    {
+      "id": "corso-smith-bruzi",
+      "viste": {
+        "bruzi": "scorcio"
+      },
+      "direzione": "Lungo il percorso pedonale a nord dei Bruzi.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Mazzini_-_4.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Cosenza_-_Corso_Mazzini_-_4.jpg/960px-Cosenza_-_Corso_Mazzini_-_4.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Aggetto a lame verticali sul lato sinistro e fronte porticato sul lato opposto.",
+      "sha256": "014262eab3f1acfaa42f0c0c3ad1f7f1a96ed120b7a77b79b8dfdb41d6472e5e"
+    }
+  ]
+}
