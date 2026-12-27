@@ -25,7 +25,7 @@ function distantLacquer() {
   material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute float painted;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
       #ifdef USE_INSTANCING_COLOR
-        vColor.xyz=color*mix(vec3(1.),instanceColor,painted);
+        vColor.xyz=color*color*mix(vec3(1.),instanceColor,painted);
       #endif`)
   }
   return material
