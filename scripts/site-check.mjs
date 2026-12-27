@@ -125,7 +125,7 @@ async function photoReport(page, mobile) {
       }
     })
     await page.locator('#use-device-gps').click()
-    assert.match(await page.locator('#photo-gps-status').innerText(), /Posizione attuale non disponibile/)
+    assert.match(await page.locator('#photo-gps-status').innerText(), /Accesso alla posizione negato/)
     assert.equal(await page.locator('#photo-metadata-note').getAttribute('data-missing'), 'false')
     await page.setViewportSize({ width: 844, height: 390 })
     await noOverflow(page)
