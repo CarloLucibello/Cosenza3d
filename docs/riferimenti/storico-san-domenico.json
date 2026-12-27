@@ -1,0 +1,327 @@
+{
+  "zona": "San Domenico, convento e chiostro",
+  "scheda": "san-domenico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "chiesa": {
+      "nome": "Chiesa di San Domenico",
+      "tipo": "luogo",
+      "sagome": [
+        "25dc88463fea4fdc-3",
+        "25dc88463fea4fdc-1",
+        "25dc88463fea4fdc-2",
+        "25dc88463fea4fdc-4"
+      ],
+      "gioco": [
+        -135,
+        265,
+        -280,
+        71,
+        -16
+      ],
+      "punto": [
+        -60,
+        -313
+      ],
+      "sopralluogo": "Controllare facciata, rosone, cupola e connessioni con il convento."
+    },
+    "convento": {
+      "nome": "Convento di San Domenico",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -17,
+        275,
+        -374,
+        218,
+        -22
+      ],
+      "punto": [
+        -45,
+        -320
+      ],
+      "sopralluogo": "Rilevare ali, facciate, coperture e accessi che chiudono il complesso."
+    },
+    "chiostro": {
+      "nome": "Chiostro di San Domenico",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -78,
+        276,
+        -330,
+        344,
+        -72
+      ],
+      "punto": [
+        -78,
+        -330
+      ],
+      "sopralluogo": "Controllare ordini di arcate, pozzo, pavimentazione e profondità del cortile."
+    }
+  },
+  "foto": [
+    {
+      "id": "san-domenico-chiesa-san-domenico-panoramio-jpg",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Da ovest verso la facciata e il campanile.",
+      "data": "2006-07-08",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AChiesa_San_Domenico_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Chiesa_San_Domenico_-_panoramio.jpg/960px-Chiesa_San_Domenico_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Facciata in pietra, torre e innesto della navata.",
+      "sha256": "c070c0279f357bbb1d3707eceaf15538b642826b6286c7019992ce30a714e914",
+      "storica": true
+    },
+    {
+      "id": "san-domenico-san-domenico-panoramio-2-jpg",
+      "viste": {
+        "chiesa": "scorcio",
+        "convento": "dettaglio"
+      },
+      "direzione": "Da quota rialzata sul margine del complesso.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASan_Domenico_-_panoramio_(2).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/San_Domenico_-_panoramio_%282%29.jpg/960px-San_Domenico_-_panoramio_%282%29.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Profilo della chiesa nel tessuto del centro storico. Distanza riduce i dettagli.",
+      "sha256": "85d566c5d41317eecc8e9bb167cf3b9a12536ee9fcba47ba7ce2c9b47bd22d85",
+      "storica": true
+    },
+    {
+      "id": "san-domenico-cosenza-chiesa-di-san-domenico-jpg",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Dal sagrato verso il portale e il rosone.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_Chiesa_di_San_Domenico.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Cosenza_Chiesa_di_San_Domenico.jpg/960px-Cosenza_Chiesa_di_San_Domenico.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata gotica, portale, rosone e quota del sagrato.",
+      "sha256": "7af2b49f7fe754f70a3aa943a1beaa9d6173fc76969cdeba61d7dec140caf7fa"
+    },
+    {
+      "id": "san-domenico-cosenza-san-domenico-dal-fiume-jpg",
+      "viste": {
+        "chiesa": "scorcio",
+        "convento": "scorcio"
+      },
+      "direzione": "Dalla sponda del fiume verso il complesso.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_San_Domenico_dal_fiume.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Cosenza_San_Domenico_dal_fiume.jpg/960px-Cosenza_San_Domenico_dal_fiume.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profilo del convento e della chiesa sul pendio. Vista d’insieme.",
+      "sha256": "ddb7590ce6d68d84e3eeea751918cfc712c8e506f00b724f359fbc956b1b23ef"
+    },
+    {
+      "id": "san-domenico-cosenza-san-domenico-targa-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Da vicino, sulla targa della chiesa.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_San_Domenico_targa.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Cosenza_San_Domenico_targa.jpg/960px-Cosenza_San_Domenico_targa.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Targa identificativa sul prospetto. Utile per la posizione e la segnaletica.",
+      "sha256": "9ddf6a6bde32f951f52b3fc767e1c52d2439863cf652543cf899c8091903cb11"
+    },
+    {
+      "id": "san-domenico-chiesa-di-san-domenico-cosenza-64-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Da vicino, sul lato della facciata.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AChiesa_di_San_Domenico_(Cosenza)_64.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Chiesa_di_San_Domenico_%28Cosenza%29_64.jpg/960px-Chiesa_di_San_Domenico_%28Cosenza%29_64.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Aperture e materiali del prospetto laterale.",
+      "sha256": "05b69cfa5c80e6514316e9f8892cb5d876f8833d90f5f9c46aa3e026bd332068"
+    },
+    {
+      "id": "san-domenico-convento-di-san-domenico-cosenza-jpg",
+      "viste": {
+        "convento": "frontale",
+        "chiesa": "scorcio"
+      },
+      "direzione": "Da sud, verso il convento e il margine della chiesa.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AConvento_di_San_Domenico_(Cosenza).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Convento_di_San_Domenico_%28Cosenza%29.jpg/960px-Convento_di_San_Domenico_%28Cosenza%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sequenza delle ali e rapporto del convento con la facciata.",
+      "sha256": "84a75a9aaa20d3e96eaceec049815e9a3fa735e735bee69c901a90c344a1e581"
+    },
+    {
+      "id": "san-domenico-cosenza-san-domenico-chiostro-02-jpg",
+      "viste": {
+        "chiostro": "scorcio"
+      },
+      "direzione": "Dal portico verso il cortile interno.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_san_domenico%2C_chiostro_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Cosenza%2C_san_domenico%2C_chiostro_02.jpg/960px-Cosenza%2C_san_domenico%2C_chiostro_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Arcate, pavimentazione e profondità del chiostro.",
+      "sha256": "502c56917ed0928c442f2edaf445647358bea7d2bf4492396baa34ebbf77fd96"
+    },
+    {
+      "id": "san-domenico-cosenza-san-domenico-chiostro-01-jpg",
+      "viste": {
+        "chiostro": "scorcio"
+      },
+      "direzione": "Lungo il portico del chiostro.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_san_domenico%2C_chiostro_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Cosenza%2C_san_domenico%2C_chiostro_01.jpg/960px-Cosenza%2C_san_domenico%2C_chiostro_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Ripetizione delle campate, volte e passaggio verso il cortile.",
+      "sha256": "7df8f12d1ddfe42f242ea9b2650d6cd9070c206a6a5db2f91ce616601ddf5f5d"
+    },
+    {
+      "id": "san-domenico-cosenza-san-domenico-chiostro-03-pozzo-jpg",
+      "viste": {
+        "chiostro": "dettaglio"
+      },
+      "direzione": "Dal bordo del pozzo verso le arcate.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_san_domenico%2C_chiostro_03_pozzo.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Cosenza%2C_san_domenico%2C_chiostro_03_pozzo.jpg/960px-Cosenza%2C_san_domenico%2C_chiostro_03_pozzo.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pozzo, pavimento e archi al piano terreno.",
+      "sha256": "39010cbcc7858215c5c147f54f83e563febd30182b8e51fee22a1b83f50e67b4"
+    },
+    {
+      "id": "san-domenico-cosenza-chiesa-di-san-domenico-2023-09-08-23-38-59-001-jpg",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Dal sagrato verso la facciata.",
+      "data": "2022-09-22",
+      "tipoData": "scatto",
+      "autore": "Aniello Bizzoco",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_2023-09-08_23-38-59_001.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Cosenza_-_Chiesa_di_San_Domenico_-_2023-09-08_23-38-59_001.JPG/960px-Cosenza_-_Chiesa_di_San_Domenico_-_2023-09-08_23-38-59_001.JPG",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista recente della chiesa e del campanile. Il rosone è leggibile.",
+      "sha256": "5ebf1788e3b988cd98f21618ab360d6b9849824191ab874ad237aa1cf8fb9db6"
+    },
+    {
+      "id": "san-domenico-cosenza-san-domenico-76-jpg",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Da sud-ovest, in asse con il lato lungo.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_San_Domenico_76.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Cosenza_San_Domenico_76.jpg/960px-Cosenza_San_Domenico_76.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profondità della navata, campanile e relazione con le case vicine.",
+      "sha256": "8db2d33ac9c7e6585adffa547280d3381e3a249f2e5935ca94c23937ffad4e30"
+    },
+    {
+      "id": "san-domenico-cosenza-convento-di-san-domenico-jpg",
+      "viste": {
+        "convento": "scorcio",
+        "chiesa": "scorcio"
+      },
+      "direzione": "Da est, verso l’ala del convento e la chiesa.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Convento_di_San_Domenico.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Cosenza_-_Convento_di_San_Domenico.jpg/960px-Cosenza_-_Convento_di_San_Domenico.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Tetti, campanile e corpi laterali visibili insieme.",
+      "sha256": "e1a8828f1f11b17434ee53bc430dfb2ccabe4d778ae04bed4f78de84bb14446f"
+    },
+    {
+      "id": "san-domenico-cosenza-chiesa-di-san-domenico-01-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Dall’interno verso gli stalli lignei.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Cosenza_-_Chiesa_di_San_Domenico_-_01.jpg/960px-Cosenza_-_Chiesa_di_San_Domenico_-_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Coro e stalli. Dettaglio architettonico interno.",
+      "sha256": "ff319b2606a7ca90358e800167e8488eb9ac5cbdb38b6b9902d7cd96f82de8e2"
+    },
+    {
+      "id": "san-domenico-cosenza-chiesa-di-san-domenico-03-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Da vicino, sul portale ligneo.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Cosenza_-_Chiesa_di_San_Domenico_-_03.jpg/960px-Cosenza_-_Chiesa_di_San_Domenico_-_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pannelli e cornici della porta. Confronto di scala per l’ingresso.",
+      "sha256": "146986318bf27722b1f4e86822cdb6f45984ee8c9d31352353d87ba3b450acb7"
+    },
+    {
+      "id": "san-domenico-cosenza-chiesa-di-san-domenico-07-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Da davanti, verso il rosone.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_07.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Cosenza_-_Chiesa_di_San_Domenico_-_07.jpg/960px-Cosenza_-_Chiesa_di_San_Domenico_-_07.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Colonnine radiali e cornice lapidea del rosone.",
+      "sha256": "9d23bd8a2ddee83269cb88caedf3d5feaae69d218acb7d59098dd96c821446f1"
+    }
+  ]
+}

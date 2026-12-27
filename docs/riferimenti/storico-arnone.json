@@ -1,0 +1,111 @@
+{
+  "zona": "Palazzo Arnone e Galleria Nazionale",
+  "scheda": "palazzo-arnone",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "palazzo": {
+      "nome": "Palazzo Arnone, Galleria Nazionale di Cosenza",
+      "tipo": "luogo",
+      "sagome": [
+        "45d2860920194665-0"
+      ],
+      "gioco": [
+        226,
+        288,
+        -80,
+        38,
+        -14
+      ],
+      "punto": [
+        280,
+        -145
+      ],
+      "sopralluogo": "Verificare torre dell’orologio, portale, ali posteriori e rapporto fra il fronte e i cortili."
+    }
+  },
+  "foto": [
+    {
+      "id": "arnone-palazzo-arnone-cosenza-jpg",
+      "viste": {
+        "palazzo": "dettaglio"
+      },
+      "direzione": "Dal marciapiede verso il portale principale.",
+      "data": "2013-07-22",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3APalazzo_Arnone_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Palazzo_Arnone_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale in pietra, finestre incorniciate e tessitura rossastra della facciata.",
+      "sha256": "67f09ecbcf370800418451a243a97f3cfc196d1e35366dbd09107819673a3ae3",
+      "storica": true
+    },
+    {
+      "id": "arnone-cosenza-palazzo-arnoni-pinacoteca-nazionale-panoramio-jpg",
+      "viste": {
+        "palazzo": "alto"
+      },
+      "direzione": "Da sud, sopra il fronte e i tetti posteriori.",
+      "data": "2004-07-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_Palazzo_Arnoni._Pinacoteca_Nazionale._-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Cosenza_Palazzo_Arnoni._Pinacoteca_Nazionale._-_panoramio.jpg/960px-Cosenza_Palazzo_Arnoni._Pinacoteca_Nazionale._-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Pianta dei corpi, falde e collegamenti fra ali. Data di scatto dichiarata 2004.",
+      "sha256": "bf516db1602db93f554ad24925d5ddbd0aa06eabe8eb777022b24857f784d2a3",
+      "storica": true
+    },
+    {
+      "id": "arnone-torre-dell-orologio-palazzo-arnone-panoramio-jpg",
+      "viste": {
+        "palazzo": "dettaglio"
+      },
+      "direzione": "Dal lato della torre dell’orologio.",
+      "data": "2011-09-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATorre_dell'orologio_Palazzo_Arnone_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Torre_dell%27orologio_Palazzo_Arnone_-_panoramio.jpg/960px-Torre_dell%27orologio_Palazzo_Arnone_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Torre, quadrante, frontone e archi in laterizio. Lettura ravvicinata del coronamento.",
+      "sha256": "bdfd5e3d32fed1f4e574a779682c896d0df1095f58077ed048f15f0124165849",
+      "storica": true
+    },
+    {
+      "id": "arnone-veduta-galleria-nazionale-di-cosenza-jpg",
+      "viste": {
+        "palazzo": "scorcio"
+      },
+      "direzione": "Da quota rialzata, lungo la facciata e verso la torre.",
+      "data": "2021-01-01",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AVeduta_Galleria_Nazionale_di_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Veduta_Galleria_Nazionale_di_Cosenza.jpg/960px-Veduta_Galleria_Nazionale_di_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Padiglione centrale, torre e coperture. La vegetazione copre parte del piano terra.",
+      "sha256": "50d8fb64fe33bf22b01a02f2b2d23dddada2dd5ddfb2bf4b9a9f4578ae82a2b1"
+    },
+    {
+      "id": "arnone-galleria-nazionale-di-cosenza-interno-jpg",
+      "viste": {
+        "palazzo": "dettaglio"
+      },
+      "direzione": "Dall’interno della Galleria Nazionale, verso le sale espositive.",
+      "data": "2021-01-02",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AGalleria_Nazionale_di_Cosenza_-_interno.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/7/73/Galleria_Nazionale_di_Cosenza_-_interno.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sequenza delle sale e delle aperture interne. Non documenta i prospetti esterni.",
+      "sha256": "4581cc724e1028f39e0902f3c4a7a71139ac3477684ac95fc9daeeb8dabbdc7c"
+    }
+  ]
+}

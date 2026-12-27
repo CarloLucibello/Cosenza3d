@@ -1,0 +1,305 @@
+{
+  "zona": "Teatro Rendano e piazza XV Marzo",
+  "scheda": "rendano",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "teatro": {
+      "nome": "Teatro Comunale Alfonso Rendano",
+      "tipo": "luogo",
+      "sagome": [
+        "ab7965ad4c674ad8-1"
+      ],
+      "gioco": [
+        295,
+        285,
+        313,
+        232,
+        -16
+      ],
+      "punto": [
+        238,
+        364
+      ],
+      "sopralluogo": "Controllare portico, campate e ali laterali. Verificare il rapporto con la statua davanti al fronte."
+    },
+    "piazza": {
+      "nome": "Piazza XV Marzo",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        292,
+        291,
+        272,
+        186,
+        -19
+      ],
+      "punto": [
+        280,
+        325
+      ],
+      "sopralluogo": "Rilevare pavimentazione, dislivello, alberi e rapporto fra teatro e palazzi perimetrali."
+    },
+    "monumenti": {
+      "nome": "Monumenti a Telesio e ai fratelli Bandiera",
+      "tipo": "luogo",
+      "sagome": [
+        "e4d789a1a0674007-0",
+        "1e56d489a69349ab-0"
+      ],
+      "gioco": [
+        285,
+        270,
+        303,
+        186,
+        3
+      ],
+      "punto": [
+        288,
+        336
+      ],
+      "sopralluogo": "Verificare basi, iscrizioni, figure e collocazione reciproca delle due opere."
+    }
+  },
+  "foto": [
+    {
+      "id": "rendano-teatro-rendano-visto-dal-palazzo-di-provincia-jpg",
+      "viste": {
+        "teatro": "frontale",
+        "piazza": "scorcio"
+      },
+      "direzione": "Dal Palazzo della Provincia verso il fronte del teatro.",
+      "data": "2011-05-23",
+      "tipoData": "scatto",
+      "autore": "Settimioma",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATeatro_Rendano_visto_dal_Palazzo_di_Provincia.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Teatro_Rendano_visto_dal_Palazzo_di_Provincia.JPG/960px-Teatro_Rendano_visto_dal_Palazzo_di_Provincia.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Tre arcate, finestre ad arco, stemma e proporzione con la statua seduta.",
+      "sha256": "af88ae080a57bce7fd2a47fc4719f6339ee0c5ced7a0a5bb6f0284eddfaeef16",
+      "storica": true
+    },
+    {
+      "id": "rendano-teatro-rendano-cosenza-01-jpg",
+      "viste": {
+        "teatro": "scorcio",
+        "piazza": "scorcio"
+      },
+      "direzione": "Da sud-est, lungo il fronte e il fianco orientale.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATeatro_Rendano_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Teatro_Rendano_Cosenza_01.jpg/960px-Teatro_Rendano_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Angolo del portico, profondità dell’ala e trattamento dei muri laterali.",
+      "sha256": "e37e555ecbf3466eb7aa620c01e1bf2372c03de80f86a1242361b657d83f8352"
+    },
+    {
+      "id": "rendano-teatro-rendano-cosenza-03-jpg",
+      "viste": {
+        "teatro": "frontale",
+        "piazza": "frontale"
+      },
+      "direzione": "Da sud-ovest, quasi in asse con il portico.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATeatro_Rendano_Cosenza_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Teatro_Rendano_Cosenza_03.jpg/960px-Teatro_Rendano_Cosenza_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Simmetria delle tre arcate e scansione delle finestre superiori.",
+      "sha256": "a9c59652c10b144ad8a0ee04c392de49b7e0e8e51fc3955df4dd5f03a33d1ef5"
+    },
+    {
+      "id": "rendano-teatro-rendano-cosenza-02-jpg",
+      "viste": {
+        "teatro": "frontale",
+        "piazza": "frontale"
+      },
+      "direzione": "Dal centro della piazza verso la facciata.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATeatro_Rendano_Cosenza_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Teatro_Rendano_Cosenza_02.jpg/960px-Teatro_Rendano_Cosenza_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte completo, crestina centrale, basamento della statua e quota della piazza.",
+      "sha256": "4dd2dd2cc0c0a3632c43836f9bb5c29339b9fca00113b7f344fc007e841f623a"
+    },
+    {
+      "id": "rendano-teatro-rendano-cosenza-04-jpg",
+      "viste": {
+        "teatro": "scorcio",
+        "piazza": "scorcio"
+      },
+      "direzione": "Da sud-est, verso la facciata e l’ala laterale.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATeatro_Rendano_Cosenza_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Teatro_Rendano_Cosenza_04.jpg/960px-Teatro_Rendano_Cosenza_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Raccordo del portico con il corpo laterale e spessore dell’avancorpo.",
+      "sha256": "32e9cf1aba9c895bc4c5876161ebd91658700fb46b0cabde5c181bc66e72d0db"
+    },
+    {
+      "id": "rendano-teatro-rendano-cosenza-05-jpg",
+      "viste": {
+        "teatro": "alto",
+        "piazza": "scorcio"
+      },
+      "direzione": "Da quota rialzata, sul fianco e sui tetti.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATeatro_Rendano_Cosenza_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Teatro_Rendano_Cosenza_05.jpg/960px-Teatro_Rendano_Cosenza_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Falde, corpi retrostanti e rapporto fra sala e torre scenica.",
+      "sha256": "966ac1c39a4986804a75dc7e19326217a20b56a687cc55f0e9025c1aff0818b9"
+    },
+    {
+      "id": "rendano-cosenza-teatro-alfonso-rendano-jpg",
+      "viste": {
+        "teatro": "scorcio",
+        "piazza": "scorcio"
+      },
+      "direzione": "Da sud, lungo il prospetto e il margine della piazza.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza%2C_teatro_alfonso_rendano.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/Cosenza%2C_teatro_alfonso_rendano.jpg/960px-Cosenza%2C_teatro_alfonso_rendano.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Lunghezza dell’ala laterale e continuità del fronte oltre il portico.",
+      "sha256": "8f79b58e39138034ce012f0c8e81f40f15e39885e28fef40a7326c4df6d92ecc"
+    },
+    {
+      "id": "rendano-cosenza-teatro-comunale-jpg",
+      "viste": {
+        "teatro": "frontale",
+        "piazza": "frontale"
+      },
+      "direzione": "Dal piano della piazza, in asse con l’ingresso.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Teatro_Comunale.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Cosenza_-_Teatro_Comunale.jpg/960px-Cosenza_-_Teatro_Comunale.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata neoclassica, portico in bugnato, finestre e stemma.",
+      "sha256": "faf552895e40d9a5ad7475791c90465fa01dc116fca5d801ef32b20258691748"
+    },
+    {
+      "id": "rendano-monumenti-piazza-prefettura-panoramio-jpg",
+      "viste": {
+        "piazza": "scorcio",
+        "monumenti": "frontale"
+      },
+      "direzione": "Da sud-est, verso i monumenti sulla piazza.",
+      "data": "2004-07-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AMonumenti_piazza_Prefettura_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Monumenti_piazza_Prefettura_-_panoramio.jpg/960px-Monumenti_piazza_Prefettura_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Monumento all’Unità d’Italia, basamento e rapporto con gli edifici sul fondo.",
+      "sha256": "531a3d4296c7f72ce1bb3c16f2c37de87eec5dcc914566933dbfab70d1c04858",
+      "storica": true
+    },
+    {
+      "id": "rendano-monumento-a-telesio-cosenza-01-jpg",
+      "viste": {
+        "piazza": "dettaglio",
+        "monumenti": "dettaglio"
+      },
+      "direzione": "Dal fronte della statua di Bernardino Telesio.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AMonumento_a_Telesio%2C_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Monumento_a_Telesio%2C_Cosenza_01.jpg/960px-Monumento_a_Telesio%2C_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Figura seduta, piedistallo e stemma del teatro alle spalle.",
+      "sha256": "a6a47ae634512750a9dcf5c5cb91c78d519f3914752d8bc0e2774c5c36830dd3"
+    },
+    {
+      "id": "rendano-monumento-alla-indipendenza-e-unita-d-italia-cosenza-01-jpg",
+      "viste": {
+        "piazza": "dettaglio",
+        "monumenti": "frontale"
+      },
+      "direzione": "Dal lato della statua e del piedistallo.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AMonumento_alla_Indipendenza_e_Unit%C3%A0_d'Italia%2C_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Monumento_alla_Indipendenza_e_Unit%C3%A0_d%27Italia%2C_Cosenza_01.jpg/960px-Monumento_alla_Indipendenza_e_Unit%C3%A0_d%27Italia%2C_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Figura allegorica, bandiera e iscrizione del monumento ai fratelli Bandiera.",
+      "sha256": "d7aa09a7d2d068fe16e0c6a3bc51ed94223a00d45d366453c0b8e8f2f459864f"
+    },
+    {
+      "id": "rendano-cosenza-bernardinotelesio-jpg",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Dallo slargo verso la facciata dell’antico Liceo Telesio.",
+      "data": "2006-11-06",
+      "tipoData": "scatto",
+      "autore": "Gianlucacs at Italian Wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza-BernardinoTelesio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/97/Cosenza-BernardinoTelesio.jpg",
+      "licenza": "Public domain",
+      "nota": "Colonnato e fronte in laterizio, scalinata e rapporto con le case che fiancheggiano l’accesso.",
+      "sha256": "537c68e6bbaa3b5460d8d9bb973ff2b64b0f549f660fee2500ab2e71a815d510",
+      "storica": true
+    },
+    {
+      "id": "rendano-cosenza-monumento-alla-indipendenza-e-unita-d-italia-jpg",
+      "viste": {
+        "piazza": "dettaglio",
+        "monumenti": "dettaglio"
+      },
+      "direzione": "Da vicino, verso il monumento all’Unità d’Italia.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Monumento_alla_Indipendenza_e_Unit%C3%A0_d'Italia.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Cosenza_-_Monumento_alla_Indipendenza_e_Unit%C3%A0_d%27Italia.jpg/960px-Cosenza_-_Monumento_alla_Indipendenza_e_Unit%C3%A0_d%27Italia.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Figure scolpite, iscrizioni e gradoni del piedistallo.",
+      "sha256": "743ea445244cf34e7de636c4d1c61ae1f97078a8e98b6812f6bb6a7d5c00cd93"
+    },
+    {
+      "id": "rendano-cosenza-monumento-a-bernardino-telesio-jpg",
+      "viste": {
+        "piazza": "dettaglio",
+        "monumenti": "dettaglio"
+      },
+      "direzione": "Da davanti alla statua di Telesio.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Monumento_a_Bernardino_Telesio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Cosenza_-_Monumento_a_Bernardino_Telesio.jpg/960px-Cosenza_-_Monumento_a_Bernardino_Telesio.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Modellato della figura seduta e blocchi del piedistallo.",
+      "sha256": "426cd6197f9de5bf1f5394a8cc2d0919ec1e20dfe10d4bda5d6bc58f5e672a05"
+    }
+  ]
+}

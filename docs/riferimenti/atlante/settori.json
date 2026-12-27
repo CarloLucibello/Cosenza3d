@@ -1,0 +1,509 @@
+{
+  "verifica": "2026-12-27",
+  "settori": {
+    "a1": {
+      "nome": "Via Cavour",
+      "nota": "Case a schiera disposte a ventaglio e fascia verde lungo il torrente.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "19ec1c50968e58c9b10bf12d70ce6e9d3d656c6c3dbb834665b8c7894443fb1a"
+    },
+    "b1": {
+      "nome": "Magna Grecia nord",
+      "nota": "Curva del viale, terreni a nord e limite superiore della pista di atletica.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "9038967e278cf9be424e67ecefc3b7c2c0696dd15f536c8072b6bd76bff6661d"
+    },
+    "c1": {
+      "nome": "Centro sportivo Real Cosenza",
+      "nota": "Campi rettangolari, parcheggi e curva della strada sotto la scarpata.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "b867b85a9fac069fc311d7cdc2d5ee252422af625c260664f41e4be7adf75df9"
+    },
+    "d1": {
+      "nome": "A2 e limite nord di Città 2000",
+      "nota": "Carreggiate parallele sul margine occidentale e palazzi isolati tra gli alberi.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "14138e0599f62134147d9cb3a317456b8d40f7b36107f89e564ddaa1cfb097e2"
+    },
+    "e1": {
+      "nome": "Panebianco nord",
+      "nota": "Piazze asfaltate, isolati lunghi e differenze fra tetti piani e rossi.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "395c0358ab65033c9328b91100c12ca70f06e58ca000ba3288bf34076c846f95"
+    },
+    "f1": {
+      "nome": "Tribunale e viale Mancini nord",
+      "nota": "Filari dello spartitraffico, palazzi in linea e asse obliquo del viale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "7d4adb8e0c524831a0ab191e3d60a761e7078967c5b71a00f6a58e25ae7e5b34"
+    },
+    "g1": {
+      "nome": "Scorza e via Popilia nord",
+      "nota": "Plessi scolastici, spazi sportivi e blocchi residenziali lungo la diagonale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "dd59baf953e080e24551b343a28fe9cf08a35d39f814bc41db7aa942f3269696"
+    },
+    "h1": {
+      "nome": "SS 107 e ferrovia a nord",
+      "nota": "Fasci di binari, attraversamento obliquo del fiume e grandi capannoni.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "8f6f34635de63b77a826e6800c642e7f6fe68ef7ced8d3ec5150282f42983291"
+    },
+    "a2": {
+      "nome": "Campo Scuola e via Cilea",
+      "nota": "Anello di atletica, campi vicini e pista curva a est del viale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "736b907c3fe780a7bd9917a85180f07d2534759d638cc082abd373e6fefcc592"
+    },
+    "b2": {
+      "nome": "Marulla e Quattro Torri",
+      "nota": "Ovale dello stadio, campi accessori, parcheggi e corti dei complessi a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "8a6c7dd34947b03be5acbb3b3b8b78828241e1c9f147d9c1c78aecf54e0534e4"
+    },
+    "c2": {
+      "nome": "Via degli Stadi e piazza Caulonia",
+      "nota": "Coperture allungate e bordo alberato fra fabbricati e autostrada.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "fa6577540cd11853c2e7ce73396b925089112a887d414fb37a058adf8a2c4aa1"
+    },
+    "d2": {
+      "nome": "Città 2000",
+      "nota": "Rotatoria, corpi sfalsati delle residenze, corti e scarpate.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "62c874be96ea15faf66ce1330d3bbaf3e20c8504b9fc945d9c37f35bd72fe24a"
+    },
+    "e2": {
+      "nome": "Piazza Europa e Panebianco",
+      "nota": "Convergenza degli assi stradali, isolati triangolari e quinte di palazzi.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "ea1d43bfbc2d5e9a195570b898d72696b1988322b89e258fbc1e3fcbf2f9c3db"
+    },
+    "f2": {
+      "nome": "Via Aldo Moro",
+      "nota": "Spazio aperto tra le corti e asse alberato sul margine est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "963ab6f8d18dbe9f58d0b10f9abccff46cc6ec7a63de322c7908587e3a24e4bb"
+    },
+    "g2": {
+      "nome": "Popilia e Istituto Monaco",
+      "nota": "Tetti piani dei plessi e maglia di isolati bassi ai lati della strada.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "975e1ebf55466cd58de4158d99e0beae74dcb73b802188f049d8d7f227b0464b"
+    },
+    "h2": {
+      "nome": "Ferrovia e Crati nord",
+      "nota": "Tracciati affiancati dei binari e del corso d’acqua lungo le aree produttive.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "2d1abd09e915e07508a7a54c4f84f49ccfa141389055a808808ab01631c8bbd2"
+    },
+    "a3": {
+      "nome": "Campagnano e via Metaponto",
+      "nota": "Lotti produttivi a ridosso del torrente e limite del versante boscoso.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "70d22651b0924a9359c932acf1f197c4227dfc83bec8ba1baf6c8c6e5772338e"
+    },
+    "b3": {
+      "nome": "Versante a sud del Marulla",
+      "nota": "Edifici separati sui due lati della macchia alberata e strade tortuose.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "6190420a3cdcc3b4557cbc669e2a9a38b0c1eeaec058fbda39b23238a7b93a71"
+    },
+    "c3": {
+      "nome": "Via Berlinguer",
+      "nota": "Gruppi di edifici sui ripiani del pendio, piste e accessi separati.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "6870e00f7bbf777b860d916e5ee6a741a81e042ff896959407c5d0d1452489da"
+    },
+    "d3": {
+      "nome": "Svincolo di Cosenza",
+      "nota": "Raccordo stradale, piazzali lunghi e direttrice lungo il bosco.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "37e334b6c6d180bba1c3b46deec8c4e5f0ce6e24fea82518a2a18cfb77679bf4"
+    },
+    "e3": {
+      "nome": "San Giovanni Battista e De Rada",
+      "nota": "Fronte di palazzi verso il verde, corpi scolastici e corti interne.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "257591686220ac14c0dacc2a208e093ae9cd28f9bf369dd85d497f50ac7cf3eb"
+    },
+    "f3": {
+      "nome": "Loreto e autostazione",
+      "nota": "Piazzali, tettoie e corpi allungati a nord di Piazza Bilotti.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "3b9b7dbe3bc2d4655e66d475c6a6a69920615ffc04b143fd03ecba0507e3d122"
+    },
+    "g3": {
+      "nome": "Viale Mancini e via Popilia",
+      "nota": "Asse del viale, edifici isolati e campi aperti verso est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "b61f4a895dad6c292f669e9d17fb74919868da1f7b4a8ef274d38f0a40d73323"
+    },
+    "h3": {
+      "nome": "Sant’Antonio dell’Orto",
+      "nota": "Curva della viabilità di fondovalle e margini del Crati tra i lotti.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "edc46a680802134484ffb0714e92400540da85a316226f1fe3248dc60dc1294d"
+    },
+    "a4": {
+      "nome": "Via Europa",
+      "nota": "Strada che risale il bordo del bosco e prime abitazioni nell’angolo sud-est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "c04cb169638664eddd5962bf3d4d126f4da0f90cac8e3ce555e43ef79ad8c170"
+    },
+    "b4": {
+      "nome": "Coltivi a sud del Campagnano",
+      "nota": "Edificio isolato, radure e filari sui cambi di pendenza.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "718a41fc5e3d55fca9bdae783cdc2e4e6f834eef3027b0c99c3679cde57df4d0"
+    },
+    "c4": {
+      "nome": "Rampa dell’A2",
+      "nota": "Forma dell’anello dello svincolo, carreggiate sovrapposte e bordi delle scarpate.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "9632e04a20f7fd84d8930129dd3bd0c99da3b1cdecef88249dca70f066e158b3"
+    },
+    "d4": {
+      "nome": "Via Sambiase",
+      "nota": "Passaggio dai campi alle schiere di case sul tornante.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "d6039a8f3815a9e655e86761579df1a811a91f74f693fcdc89b20e28ea1eebe4"
+    },
+    "e4": {
+      "nome": "Galluppi e via Cattaneo",
+      "nota": "Isolati regolari a est e ville arretrate sul versante occidentale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "1c599784eab10a58dec8716d01c46f9397933ec22b065dd9072575f4c00014e2"
+    },
+    "f4": {
+      "nome": "Corso Mazzini e Santa Teresa",
+      "nota": "Trama degli isolati, sequenza di slarghi e cortili alle spalle del Corso.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "ccc4f6030d1def08bb6b1fecca4f8c03961942fb80300b0bfcd745880332a8bf"
+    },
+    "g4": {
+      "nome": "Parco del Benessere",
+      "nota": "Percorsi nel verde, grandi fabbricati e innesto occidentale del ponte strallato.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "54e64123a16b8e66e95470a00beba7cc843691a4759d49cb2ea412316819d24c"
+    },
+    "h4": {
+      "nome": "Ponte di Calatrava e Gergeri",
+      "nota": "Attraversamento di ferrovia e fiume, svincoli e accessi alla sponda orientale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "a428348937dc69fd0198eef13e22055e2bf984c1a6086f42a0917d91df1c9ade"
+    },
+    "a5": {
+      "nome": "Uliveti a ovest di Muoio",
+      "nota": "File di alberi nelle radure, margini del bosco e poche case isolate.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "3be99ca09cb66cd1fe919f1b41b973f8e4f9f39e23a9fd46d4ab4db17ad561de"
+    },
+    "b5": {
+      "nome": "Muoio Grande",
+      "nota": "Case lungo il crinale coltivato, terrazzamenti e passaggi tra gli alberi.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "db2b8a023566e54c10dc78cc8572f40c62d2e9238f22df6e439e1e73fa1730ab"
+    },
+    "c5": {
+      "nome": "A2 verso Muoio",
+      "nota": "Carreggiate sul lato orientale, campi aperti e limite del bosco.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "e933293a36fbadc024d045730caec182a7df2d3296ec6331e6f0838b7c1fb957"
+    },
+    "d5": {
+      "nome": "Collina sopra Mariano Santo",
+      "nota": "Filari e terrazzamenti in alto, prima curva abitata a valle.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "07c6a819c1830aba9bb458260b2f94626663791258ea125ee01d06a107be5242"
+    },
+    "e5": {
+      "nome": "Annunziata e viale della Repubblica",
+      "nota": "Grandi coperture dei padiglioni e variazioni di allineamento tra collina e città.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "b0ceb29dbc5e6cb6ad56424b83f3aedd23dc0b9af5bc051662abec5e49350cf0"
+    },
+    "f5": {
+      "nome": "Piazza Cappello e via Piave",
+      "nota": "Incroci obliqui e successione delle corti fra i tetti in coppi.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "111bf5f093297000f737d9bb2cf2e33365d94d24d143d44d1544dc079acb16fd"
+    },
+    "g5": {
+      "nome": "Piazza Mancini e stazione Centro",
+      "nota": "Volumi commerciali, parcheggi e impianti ferroviari lungo il fiume.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "afdc9d6303f34f38b822f74ca52e803f287c86629023a87a3f352061d1c532a1"
+    },
+    "h5": {
+      "nome": "Lungo Crati Gergeri",
+      "nota": "Strada parallela all’argine, orti, binari e curva del fiume.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "511fc1ed11fc0b3c945647ee90c85a0a2839235f6e4e26ccb039d3ab5807db45"
+    },
+    "a6": {
+      "nome": "Via dell’Accoglienza",
+      "nota": "Tornante nel bosco, case sul bordo sud e terrazzamenti.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "2e4a099b00aa4d310eff9370ce6ff62be8213f9d2c417307425a7e22179cd8c3"
+    },
+    "b6": {
+      "nome": "Rosario ovest",
+      "nota": "Frazionamento dei tetti, vicoli irregolari e verde tra le abitazioni.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "1658c47fa88210d1fb687b35958425743ec4c17b2bbf11bfb3830d2ec12f5581"
+    },
+    "c6": {
+      "nome": "Rosario est",
+      "nota": "Margine delle case verso i campi e percorsi rurali tra gli ulivi.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "3eae98d9a5aafbc2388f96431b6e0e31932a7e3c889fab8bfe6a3d12366f7a5a"
+    },
+    "d6": {
+      "nome": "Mariano Santo",
+      "nota": "Padiglioni addossati al pendio, accessi e tracciato della provinciale.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "288b8611264ded085e9eae954923a2ded82ec8ec7b9f3e49f3bde6d252902366"
+    },
+    "e6": {
+      "nome": "Busento a monte",
+      "nota": "Ansa sul fondo della valle e fronte dei fabbricati lungo la strada.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "cb67237f7822b8ed7fd70107a5367a74ea819516de891ac1f79631b6270207e9"
+    },
+    "f6": {
+      "nome": "Piazza Riforma e Rivocati",
+      "nota": "Isolati a cuneo, corti della scuola e margine sul Busento.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "4e178b97da77056e0768ee962a6bf27d4d8048664f8c05de3f8a24ecf33bd4cf"
+    },
+    "g6": {
+      "nome": "Confluenza e San Domenico",
+      "nota": "Incrocio dei fiumi, ponti e diverso orientamento delle due maglie urbane.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "edcec067c2dcd83c62345cf8ced5021a418fcac2dc4d0ed6bdfe7075134b1126"
+    },
+    "h6": {
+      "nome": "Centro storico e Palazzo Arnone",
+      "nota": "Andamento del Crati, successione degli attraversamenti e fronti addossati alla collina.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "5b01a8ea47f96fa5ccc4a8e77944830bd7ae03b56805f6d42b66b33821e1c54d"
+    },
+    "a7": {
+      "nome": "Campi al margine sud-ovest",
+      "nota": "Viottoli chiari tra i campi e piccolo nucleo di edifici isolati.",
+      "autore": "Airbus DS",
+      "data": "2025-02-23",
+      "risoluzione": 0.3,
+      "accuratezza": 5,
+      "sha256": "9d5a3c43333690207ef359329ff9446d670927953c9cbb8373a96f943bb51500"
+    },
+    "b7": {
+      "nome": "Vallone a sud di Rosario",
+      "nota": "Bosco fitto, curve della strada e margine dell’abitato sulla sommità.",
+      "autore": "Vantor",
+      "data": "2024-07-16",
+      "risoluzione": 0.31,
+      "accuratezza": 8.47,
+      "sha256": "225cfa187bfce4bb3a2972ee76832b54245e7690038d7c37ad499715f74ebb27"
+    },
+    "c7": {
+      "nome": "Statale di Potame",
+      "nota": "Tornanti, passaggi tra le radure e piazzali a ridosso delle case.",
+      "autore": "Vantor",
+      "data": "2024-07-16",
+      "risoluzione": 0.31,
+      "accuratezza": 8.47,
+      "sha256": "0068d0a2e9f2aad55065aa3ae06b0b70f90a266da60b299ff85e0b0280cb9d64"
+    },
+    "d7": {
+      "nome": "Viadotto dell’A2",
+      "nota": "Doppia carreggiata sopra il fondovalle e impianti ai lati dell’alveo.",
+      "autore": "Airbus DS",
+      "data": "2025-02-23",
+      "risoluzione": 0.3,
+      "accuratezza": 5,
+      "sha256": "23ef9c6595ac5efabacf00f926ebe5e6607f9afd668eb39f0207783c457fa185"
+    },
+    "e7": {
+      "nome": "Valle del Busento",
+      "nota": "Gruppi di capannoni, incroci e edifici ai piedi del versante in ombra.",
+      "autore": "Airbus DS",
+      "data": "2025-02-23",
+      "risoluzione": 0.3,
+      "accuratezza": 5,
+      "sha256": "8f0de8efdb699a97ad6c52a6fbb2ff4a94a014ede35f972ae0e13c4a904dd7eb"
+    },
+    "f7": {
+      "nome": "Versante della statale 241",
+      "nota": "Curva della strada, area alberata e tracciati regolari sul pendio a sud.",
+      "autore": "Vantor",
+      "data": "2024-07-16",
+      "risoluzione": 0.31,
+      "accuratezza": 8.47,
+      "sha256": "fc348b07d2a72b4b92306cc55f4ab47f4c8b07c89214bf6491763bce3b68e525"
+    },
+    "g7": {
+      "nome": "Colle Pancrazio",
+      "nota": "Perimetro del Castello, sistemazioni esterne e strada ai piedi del colle.",
+      "autore": "Vantor",
+      "data": "2024-07-16",
+      "risoluzione": 0.31,
+      "accuratezza": 8.47,
+      "sha256": "41f4759abe29c5baf9ad1c95de62b3c4d72e43d13d87996b4b7f060c06de2d66"
+    },
+    "h7": {
+      "nome": "Duomo e Piazza XV Marzo",
+      "nota": "Piazza del teatro, tetti delle chiese, vicoli e raccordo con il fiume.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "437a12b1295118ca1a4e6d66025bd678717d465f04d76ac10c2d7af71457b821"
+    }
+  }
+}

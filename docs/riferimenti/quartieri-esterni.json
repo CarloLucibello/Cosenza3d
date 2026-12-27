@@ -1,0 +1,794 @@
+{
+  "zona": "Dai quartieri nord a Mariano Santo",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "ragazzi": {
+      "nome": "Città dei Ragazzi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1208,
+        -2708
+      ],
+      "gioco": [
+        -1134,
+        323,
+        -2624,
+        319,
+        -33
+      ],
+      "sopralluogo": "Rilevare il percorso tra i corpi colorati e la forma della recinzione."
+    },
+    "scorza": {
+      "nome": "Liceo Scorza, archivio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -398,
+        -2382
+      ],
+      "gioco": null,
+      "sopralluogo": "Confrontare il recinto e i corpi laterali con gli ingressi attuali."
+    },
+    "popilia": {
+      "nome": "Via Popilia nord",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -526,
+        -2588
+      ],
+      "gioco": null,
+      "sopralluogo": "Identificare l’accesso laterale e il tratto di marciapiede nelle ore di luce."
+    },
+    "monaco": {
+      "nome": "Fermata Cosenza Monaco",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        131,
+        -2458
+      ],
+      "gioco": [
+        57,
+        284,
+        -2378,
+        41,
+        -26
+      ],
+      "sopralluogo": "Riprendere le due pensiline e l’accesso sul lato del piazzale."
+    },
+    "ferrovia": {
+      "nome": "Ferrovia, tratto settentrionale",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        164,
+        -2240
+      ],
+      "gioco": null,
+      "sopralluogo": "Confermare sul tracciato il punto in cui termina la pensilina, la posizione del treno può essere approssimata."
+    },
+    "binari": {
+      "nome": "Ferrovia presso Sant’Antonio dell’Orto",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        224,
+        -1561
+      ],
+      "gioco": null,
+      "sopralluogo": "Seguire recinzioni e pali lungo la curva e verificare la posizione rispetto ai fabbricati."
+    },
+    "rotonda": {
+      "nome": "Rotatoria sulla SS 107",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        265,
+        -2443
+      ],
+      "gioco": [
+        324,
+        290,
+        -2368,
+        322,
+        -30
+      ],
+      "sopralluogo": "Verificare il centro dell’isola e gli edifici sul lato della collina."
+    },
+    "gullo": {
+      "nome": "Scuola Fausto Gullo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -223,
+        -1601
+      ],
+      "gioco": [
+        -287,
+        295,
+        -1548,
+        49,
+        -29
+      ],
+      "sopralluogo": "Riprendere ingresso, recinzione e larghezza del piazzale."
+    },
+    "autostazione": {
+      "nome": "Autostazione, vista d’archivio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -509,
+        -1584
+      ],
+      "gioco": null,
+      "sopralluogo": "Controllare l’attuale bordo delle tettoie e il piazzale verso i palazzi."
+    },
+    "clinica": {
+      "nome": "Clinica La Madonnina",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1307,
+        -1814
+      ],
+      "gioco": null,
+      "sopralluogo": "Localizzare il fronte di ingresso rispetto al piazzale e al confine del quartiere."
+    },
+    "berlinguer": {
+      "nome": "Via Berlinguer",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -2115,
+        -1538
+      ],
+      "gioco": null,
+      "sopralluogo": "Riconoscere il segmento con il guardrail e proseguire fino alle case più vicine."
+    },
+    "svincolo": {
+      "nome": "Svincolo di Cosenza sud",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1616,
+        -1536
+      ],
+      "gioco": [
+        -1518,
+        372,
+        -1430,
+        318,
+        -32
+      ],
+      "sopralluogo": "Rilevare la biforcazione fra svincolo e accesso urbano e il bordo del piazzale."
+    },
+    "muoio": {
+      "nome": "Gallerie dell’A2, attribuzione a Muoio da verificare",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Individuare il fornice e la direzione di marcia dagli imbocchi sul posto."
+    },
+    "mariano": {
+      "nome": "Ospedale Mariano Santo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1347,
+        -68
+      ],
+      "gioco": [
+        -1256,
+        420,
+        9,
+        311,
+        -32
+      ],
+      "sopralluogo": "Inquadrare entrambi i lati della scala, le ali laterali e il terrapieno."
+    },
+    "stadio": {
+      "nome": "Curva nord dal viale Magna Grecia",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -2443,
+        -2325
+      ],
+      "gioco": [
+        -2443,
+        278,
+        -2444,
+        180,
+        -17
+      ],
+      "sopralluogo": "Confrontare la rampa, le recinzioni e i varchi rispetto alle viste dal lato sud."
+    },
+    "piscina": {
+      "nome": "Piscina di Campagnano",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Confermare il bordo della vasca rispetto ai trampolini e alle case sullo sfondo."
+    },
+    "crati": {
+      "nome": "Sponda del Crati presso Spirito Santo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        391,
+        107
+      ],
+      "gioco": null,
+      "sopralluogo": "Riprendere il muro della sponda dopo i lavori e gli edifici dirimpetto."
+    },
+    "spirito": {
+      "nome": "Piazza Spirito Santo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        384,
+        202
+      ],
+      "gioco": null,
+      "sopralluogo": "Verificare la continuità del fronte e i fianchi con aperture ad arco."
+    },
+    "regione": {
+      "nome": "Viale della Repubblica, altri tratti",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Distinguere i civici e i due sensi di percorrenza del viale."
+    },
+    "panebianco": {
+      "nome": "Via Panebianco, fronti commerciali",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riconoscere i negozi, i filari e le fermate prima di assegnare la via a un settore."
+    }
+  },
+  "foto": [
+    {
+      "id": "qc-303708",
+      "viste": {
+        "ragazzi": "frontale"
+      },
+      "direzione": "Dal piazzale in asse con l’ingresso.",
+      "data": "2026-09-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-riparte-scuola-arti-centro-r-a-t/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Centro-R.A.T.-Citta-dei-ragazzi.jpg",
+      "licenza": null,
+      "nota": "Estensione del corpo basso e rapporto fra alluminio, vetrate e scritta arancione.",
+      "sha256": "a6179d9156a0e1ca833d9cedd09be973f222f6b4d23198ab4ba2d58350601f92"
+    },
+    {
+      "id": "qc-304081",
+      "viste": {
+        "ragazzi": "scorcio"
+      },
+      "direzione": "Dai percorsi di accesso verso le varie ali.",
+      "data": "2026-09-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/citta-dei-ragazzi-cosenza-polo-giovani-sociale/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Citta-dei-ragazzi-Cosenza-Hub-giovani.jpg",
+      "licenza": null,
+      "nota": "Montaggio di viste del corpo rosso, della corte e dei prospetti con pannelli.",
+      "sha256": "54577e5a6c49f8e8e7a0dc17e100284718d322de3b6b812755650bb6e364372d"
+    },
+    {
+      "id": "ragazzi-torre",
+      "viste": {
+        "ragazzi": "scorcio"
+      },
+      "direzione": "Dalla recinzione verso il corpo curvo.",
+      "data": "2008-08-01",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CITTA%27_DEI_RAGAZZI_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/CITTA%27_DEI_RAGAZZI_COSENZA.JPG/960px-CITTA%27_DEI_RAGAZZI_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Profilo delle coperture e raccordo fra i corpi vetrati prima degli interventi.",
+      "sha256": "04f61f6e351eebb3f079e4372c148cea788a125c6de8e907d464458fbcd1fdec"
+    },
+    {
+      "id": "scorza-archivio",
+      "viste": {
+        "scorza": "scorcio"
+      },
+      "direzione": "Davanti all’ingresso affollato.",
+      "data": "2003-06-17",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Liceo_Scientifico_Scorza_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Liceo_Scientifico_Scorza_-_panoramio.jpg/960px-Liceo_Scientifico_Scorza_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Fascia del nome, tetto piano e finestre alte sul portone.",
+      "sha256": "99cb8e2fde96871cf63238af27e7db525c006b0f215e68b0e13509c6d2a8045c"
+    },
+    {
+      "id": "scorza-lato",
+      "viste": {
+        "scorza": "scorcio"
+      },
+      "direzione": "Lungo il perimetro del liceo.",
+      "data": "2003-06-17",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Liceo_Scientifico_Scorza_-_panoramio_-_Salvatore_Migliari.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Liceo_Scientifico_Scorza_-_panoramio_-_Salvatore_Migliari.jpg/960px-Liceo_Scientifico_Scorza_-_panoramio_-_Salvatore_Migliari.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Arretramento del prospetto sulla strada e pilastri della facciata laterale.",
+      "sha256": "d8a870c35b4d5a34c1d3109258381e4ea42f0f765b29a9b795952f91ce14728d"
+    },
+    {
+      "id": "popilia-sera",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Lungo la fila dei lampioni di sera.",
+      "data": "2021-06-14",
+      "tipoData": "scatto",
+      "autore": "Mario D'Onghia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Popilia_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Via_Popilia_-_Cosenza.jpg/960px-Via_Popilia_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sezione della carreggiata, sosta laterale e distribuzione dei punti luce.",
+      "sha256": "b30d346068c69ceede9add1d7c664c21bb366d9c43f9954f05c8c0a1800f7ebd"
+    },
+    {
+      "id": "monaco-ingresso",
+      "viste": {
+        "monaco": "scorcio"
+      },
+      "direzione": "Dal piazzale esterno verso l’insegna.",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza_monaco.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Stazione_cosenza_monaco.jpg/960px-Stazione_cosenza_monaco.jpg",
+      "licenza": "CC0",
+      "nota": "Lunghezza delle tettoie e fronte aperto verso il piazzale.",
+      "sha256": "3c175e2e3a5ba3a024a6b7afd038a25de169a4e77210cf9f91803076195a2310"
+    },
+    {
+      "id": "monaco-binari",
+      "viste": {
+        "monaco": "scorcio"
+      },
+      "direzione": "Dalla banchina in diagonale sui binari.",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza_monaco_binari.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Stazione_cosenza_monaco_binari.jpg/960px-Stazione_cosenza_monaco_binari.jpg",
+      "licenza": "CC0",
+      "nota": "Sezione e spaziatura dei pilastri in cemento e bordi delle banchine.",
+      "sha256": "99c58c3247dd9f80c233ad6df08f2b94e30f05c01dbbfae2a0110e7cb0fbf0f5"
+    },
+    {
+      "id": "linea-pensilina",
+      "viste": {
+        "ferrovia": "scorcio"
+      },
+      "direzione": "Dal treno lungo la banchina.",
+      "data": "2022-06-22",
+      "tipoData": "scatto",
+      "autore": "Simon Legner (User:simon04)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220622_164249).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Stazione_di_Cosenza_%28IMG_20220622_164249%29.jpg/960px-Stazione_di_Cosenza_%28IMG_20220622_164249%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sostegni in calcestruzzo e chiusure sul margine del marciapiede. Punto indicativo dai metadati GPS.",
+      "sha256": "9cb1dd5cff414878bbc7b1e55a5815dfad523c63ca297c6a94053787304d1a0b"
+    },
+    {
+      "id": "linea-uscita",
+      "viste": {
+        "binari": "scorcio"
+      },
+      "direzione": "Dal finestrino lungo la curva.",
+      "data": "2022-06-22",
+      "tipoData": "scatto",
+      "autore": "Simon Legner (User:simon04)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220622_164308).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Stazione_di_Cosenza_%28IMG_20220622_164308%29.jpg/960px-Stazione_di_Cosenza_%28IMG_20220622_164308%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rapporto fra recinzione, verde, binari e fianco della casa. Tratto indicativo dalla geolocalizzazione della foto.",
+      "sha256": "56b13b0e14423029a54c1169a6a250cc20d1725c03279ef52e8840ee35ae584e"
+    },
+    {
+      "id": "rotonda-fontana",
+      "viste": {
+        "rotonda": "dettaglio"
+      },
+      "direzione": "Di fronte all’elemento centrale dell’isola.",
+      "data": "2010-12-19",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Rotatoria_Carrefour_(1)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Rotatoria_Carrefour_%281%29_-_panoramio.jpg/960px-Rotatoria_Carrefour_%281%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Rivestimento irregolare e sagoma bianca in cima.",
+      "sha256": "a41a7c53f94e3123cb9c7a36d239c9f1ba4080ce941baafc67ba189055205f4b"
+    },
+    {
+      "id": "rotonda-fronte",
+      "viste": {
+        "rotonda": "frontale"
+      },
+      "direzione": "Dall’esterno dell’anello verso la collina.",
+      "data": "2010-12-19",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Rotatoria_Carrefour_(2)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Rotatoria_Carrefour_%282%29_-_panoramio.jpg/960px-Rotatoria_Carrefour_%282%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Bordo giallo e nero, raggio della rotatoria e prospetti sull’altro lato.",
+      "sha256": "5d38e68b4a83e3f89dd2a692e23212f276b580bb5a1e33c5210a22018634837a"
+    },
+    {
+      "id": "rotonda-lato",
+      "viste": {
+        "rotonda": "scorcio"
+      },
+      "direzione": "Dal lato dell’attraversamento pedonale.",
+      "data": "2010-12-19",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Rotatoria_Carrefour_(3)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Rotatoria_Carrefour_%283%29_-_panoramio.jpg/960px-Rotatoria_Carrefour_%283%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Attacchi della viabilità laterale e sagoma del sovrappasso.",
+      "sha256": "88e173ad77ced980075fe6dcafe8334837eba5ba0d6d1428a4ae1defacee6545"
+    },
+    {
+      "id": "rotonda-giostre",
+      "viste": {
+        "rotonda": "scorcio"
+      },
+      "direzione": "Dall’area giochi a lato della strada.",
+      "data": "2010-12-19",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Zona_Carrefour_(1)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Zona_Carrefour_%281%29_-_panoramio.jpg/960px-Zona_Carrefour_%281%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Giochi sul prato, pali curvi e rapporto con l’area commerciale.",
+      "sha256": "4790f8da22cd7f124af1eecf5cb1a5802e438bd78a0c88fad42fd0b59d4d0758"
+    },
+    {
+      "id": "qc-282907",
+      "viste": {
+        "gullo": "frontale"
+      },
+      "direzione": "Dal lato della recinzione verso l’ingresso.",
+      "data": "2026-02-04",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/scuola-fausto-gullo-cosenza-maxi-investimento/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/02/scuola-fausto-gullo-cosenza.jpg",
+      "licenza": null,
+      "nota": "Aperture sul corpo arancione, ringhiera e distacco delle chiome dalla facciata.",
+      "sha256": "897645fc5ec9ea5fd2e82fa0e2ac4160f7b11d1798b136d42e6abbd1eb977f37"
+    },
+    {
+      "id": "autostazione-fila",
+      "viste": {
+        "autostazione": "scorcio"
+      },
+      "direzione": "Dal piazzale verso il fronte delle pensiline.",
+      "data": "2008-08-02",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:AUTOSTAZIONE_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/AUTOSTAZIONE_COSENZA.JPG/960px-AUTOSTAZIONE_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Successione delle banchine e altezza dei fabbricati sul lato opposto.",
+      "sha256": "7a245c12d82604fe2af2671df4d87ab0cd7c59214c0509668b4655a68b0fccbf"
+    },
+    {
+      "id": "clinica-madonnina",
+      "viste": {
+        "clinica": "frontale"
+      },
+      "direzione": "Dal parcheggio di fronte al prospetto principale.",
+      "data": "2004-04-26",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Clinica_La_Madonnina_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Clinica_La_Madonnina_-_panoramio.jpg/960px-Clinica_La_Madonnina_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Corpo centrale verticale, passo delle finestre e arretramento del basamento.",
+      "sha256": "a5600eac854e11fc32e1d7765297adf63bf164a21781e2511d921c91295b39a0"
+    },
+    {
+      "id": "qc-215932",
+      "viste": {
+        "berlinguer": "scorcio"
+      },
+      "direzione": "Lungo la carreggiata all’ombra delle chiome.",
+      "data": "2023-11-08",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/via-berlinguer-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/11/Via-Berlinguer-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Larghezza della strada, guardrail e recinzione tra gli alberi.",
+      "sha256": "8dea30237f8a86eb741aad58b706a9d535ffbee6500acac2f3f34b8cac993eb8"
+    },
+    {
+      "id": "qc-124853",
+      "viste": {
+        "svincolo": "scorcio"
+      },
+      "direzione": "Dall’autostrada verso i cartelli dello svincolo.",
+      "data": "2020-02-19",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/340714-autostrada-a2-rimosso-il-doppio-senso-di-circolazione-tra-rogliano-e-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Autostrada-A2-svincolo-Cosenza-Sud03-1.jpg",
+      "licenza": null,
+      "nota": "Segnaletica a portale, protezioni e profilo della vegetazione ai due lati.",
+      "sha256": "b773ca67bd88a59e88a0bd7db48261dac619962c10e23ebbc810a58d97cd1c02"
+    },
+    {
+      "id": "qc-96820",
+      "viste": {
+        "svincolo": "scorcio"
+      },
+      "direzione": "Dall’accesso urbano verso i condomini.",
+      "data": "2018-08-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/231672-cosenza-nuove-regole-di-viabilita-in-citta-dal-10-agosto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/svincolo-autostrada-cosenza-1.jpg",
+      "licenza": null,
+      "nota": "Isole alberate, facciate continue e corsie all’ingresso in città.",
+      "sha256": "2afed7bc3a5a97cf9b82f9df1002dbb4ad49f1354cf3979edffc67dad66307e0"
+    },
+    {
+      "id": "qc-285141",
+      "viste": {
+        "muoio": "scorcio"
+      },
+      "direzione": "Da dentro la galleria lungo la carreggiata.",
+      "data": "2026-02-25",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/a2-cosenza-gallerie-buio-allarme-sicurezza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/02/A2-Gallerie-Muoio-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Sezione della volta, pannelli del rivestimento e illuminazione longitudinale. Il nome del file cita Muoio, ma la stessa foto illustra lavori in più gallerie. Attribuzione da verificare.",
+      "sha256": "585357f2a281727649d774de68f1170c6192886e6fd73ae7f4d334d9c1cc9e54"
+    },
+    {
+      "id": "qc-294469",
+      "viste": {
+        "mariano": "scorcio"
+      },
+      "direzione": "Dal piazzale verso una delle testate della scalinata.",
+      "data": "2026-06-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-percorso-vaccinale-anziani-fragili/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/mariano-santo-cosenza-Percorso-Diagnostico-Preventivo-Vaccinale-PDPV-Integrato.jpg",
+      "licenza": null,
+      "nota": "Distribuzione delle finestre e differenza di quota dell’ingresso rispetto al piano stradale.",
+      "sha256": "c606cf31e7cd3f1353a2eb12f5216f5dd804bae1d5e97c6a5b5738f72a3f4a42"
+    },
+    {
+      "id": "qc-252910",
+      "viste": {
+        "mariano": "scorcio"
+      },
+      "direzione": "Dal lato opposto dei gradini.",
+      "data": "2025-03-04",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-mariano-santo-i-giorni-piu-lunghi-della-mia-vita-ma-ho-incontrato-persone-straordinarie/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/03/ingresso-mariano-santo-cosenza-02.jpg",
+      "licenza": null,
+      "nota": "Andamento curvo dei gradini, zoccolo e corrimano duplicato ai lati del portone.",
+      "sha256": "28040b6d5bd2bca91daa25d0766cee80c88e2f4e932794dffd4b1e7ff01862d1"
+    },
+    {
+      "id": "qc-285404",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Dall’esterno della rotatoria verso la curva nord.",
+      "data": "2026-02-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-sorrento-ordinanza-strade-chiuse-pol/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/02/Stadio-San-Vito-Marulla-Curva-Nord-Viale-Magna-grecia1.jpg",
+      "licenza": null,
+      "nota": "Marciapiedi a fasce, cancellate dei varchi e sagoma della curva.",
+      "sha256": "52f92aad586c1428e4a09c41108e25069729de38a0fb1944caf9bc1c40da3074"
+    },
+    {
+      "id": "qc-195655",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Dalla curva del viale lungo il recinto.",
+      "data": "2023-02-23",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/stadio-lato-viale-magna-grecia-4/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/stadio-lato-viale-magna-grecia.jpg",
+      "licenza": null,
+      "nota": "Corpo rosso, torre faro e distacco fra recinzione e sede stradale.",
+      "sha256": "21b60ec993b8a50a5feb68d011a29ab7055a462b7f5af99118ce85aefe68cf5e"
+    },
+    {
+      "id": "qc-259847",
+      "viste": {
+        "piscina": "frontale"
+      },
+      "direzione": "Dal bordo della vasca verso la torre per i tuffi.",
+      "data": "2025-05-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/non-solo-il-marulla-debiti-anche-dai-gestori-delle-piscine-di-campagnano-lallarme-di-democrazia-e-partecipazione/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/05/Piscina-Campagnano.jpg",
+      "licenza": null,
+      "nota": "Livelli dei trampolini, copertura a fianco e profilo dei condomini sullo sfondo.",
+      "sha256": "df24d59a64901b3a66583c38c66b4e52c7be3cd55017ceaae325bbb4c3ebf9f2"
+    },
+    {
+      "id": "qc-298217",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Dal margine di via Dante Alighieri sopra la sponda danneggiata.",
+      "data": "2026-07-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/alluvione-crati-a-cosenza-via-dante-alighieri/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/cosenza-alluvione-via-dante-alighieri.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Spessore della muratura e rapporto con il fronte di case dall’altro lato. Stato successivo alla piena.",
+      "sha256": "0510e93d028d05289bacf36484c9f26244349ae06099ff8035e3c4df25adeed9"
+    },
+    {
+      "id": "qc-288067",
+      "viste": {
+        "spirito": "dettaglio"
+      },
+      "direzione": "Dall’alto verso la struttura parzialmente crollata.",
+      "data": "2026-03-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/crollo-cosenza-vecchia-piazza-spirito-santo/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/crollo-comitato-piazza-spirito-santo-cosenza-centro-storico-03.jpg",
+      "licenza": null,
+      "nota": "Spigoli in pietra, solaio e varchi al piano inferiore. Foto di dettaglio sul dissesto.",
+      "sha256": "3132dd65b3e0c36d4dc3788c9f65973f6b0cc3ed96681fed016f314bf97cc6bf"
+    },
+    {
+      "id": "qc-307248",
+      "viste": {
+        "regione": "scorcio"
+      },
+      "direzione": "Dal bordo della carreggiata lungo le attività.",
+      "data": "2026-10-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-strade-dissestate-buche-riqualificazion/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/10/viale-della-repubblica-scaled.jpg",
+      "licenza": null,
+      "nota": "Altezza delle serrande, lampioni e continuità del marciapiede.",
+      "sha256": "75daf505229a11d1f585960e7f1c3a7379e7613d530db7475a7f40509711f9f7"
+    },
+    {
+      "id": "qc-298746",
+      "viste": {
+        "regione": "dettaglio"
+      },
+      "direzione": "In asse con l’accesso carrabile.",
+      "data": "2026-07-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-odissea-per-un-passo-carrabile-lettera/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/Passo-Carrabile-Cosenza-Viale-della-Repubblica.jpg",
+      "licenza": null,
+      "nota": "Rivestimento lapideo dei piedritti e passo dei varchi sotto il palazzo.",
+      "sha256": "cda5feeb90df607a7fb4056728b88afac66f9f8cd2709d74350433edb7412e1f"
+    },
+    {
+      "id": "qc-211847",
+      "viste": {
+        "regione": "dettaglio"
+      },
+      "direzione": "Dal basso verso la facciata durante la pittura.",
+      "data": "2023-09-26",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-agenda-urbana-e-il-progetto-iamu-domani-la-consegna-dei-murales/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/09/iamu-viale-repubblica-street-art-05.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Parete a riquadri e dettaglio in corso di esecuzione.",
+      "sha256": "79d071b77b97cabbe941821680e2c287471c55d5ed19f0867d2b387fd15728b1"
+    },
+    {
+      "id": "qc-281663",
+      "viste": {
+        "panebianco": "scorcio"
+      },
+      "direzione": "Lungo il marciapiede nei due versi.",
+      "data": "2026-01-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-potatura-via-panebianco-traffico/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/01/Cosenza_potatura_via-panebianco.jpg",
+      "licenza": null,
+      "nota": "I due riquadri mostrano distacchi dei tronchi dal cordolo, attività e balconi dei piani superiori.",
+      "sha256": "737f5a7fa093841fcc556886683c02b4c8407ef0b642fec4b876798824e74eee"
+    },
+    {
+      "id": "qc-264625",
+      "viste": {
+        "panebianco": "dettaglio"
+      },
+      "direzione": "Dal marciapiede verso la strada.",
+      "data": "2025-07-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-attenti-alla-buca-su-via-panebianco-il-cassonetto-diventa-segnaletica/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/07/buca-via-panebianco-cosenza-04.jpg",
+      "licenza": null,
+      "nota": "Raccordo della pavimentazione con il cordolo davanti al passaggio.",
+      "sha256": "1f6ec7ff8baac317518abda50bffb075e0622c652c8b4645d1cbba2e06a9c1db"
+    }
+  ]
+}

@@ -1,0 +1,522 @@
+{
+  "zona": "Corso Telesio, Padolisi e vicoli",
+  "scheda": "centro-storico",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "telesio": {
+      "nome": "Corso Bernardino Telesio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        70,
+        7
+      ],
+      "gioco": [
+        71.1,
+        248,
+        -13.7,
+        191,
+        8
+      ],
+      "sopralluogo": "Ripetere la ripresa ad altezza d’occhio nei due sensi a ogni cambio di direzione del Corso."
+    },
+    "casa": {
+      "nome": "Casa natale di Bernardino Telesio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -20,
+        -16
+      ],
+      "gioco": null,
+      "sopralluogo": "Confermare sul posto il fronte con la lapide e la posizione del portale."
+    },
+    "padolisi": {
+      "nome": "Via e piazza Padolisi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        99,
+        149
+      ],
+      "gioco": [
+        111,
+        335,
+        126,
+        207,
+        -52
+      ],
+      "sopralluogo": "Riprendere in sequenza il palazzo a bugnato, lo slargo e la salita laterale."
+    },
+    "liceo": {
+      "nome": "Colonnato dell’antico Liceo Telesio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        180,
+        306
+      ],
+      "gioco": [
+        246,
+        310,
+        303,
+        268,
+        -22
+      ],
+      "sopralluogo": "Verificare l’orientamento della scalinata rispetto a Piazza XV Marzo."
+    },
+    "vicoli": {
+      "nome": "Vicoli da identificare",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Localizzare i passaggi in base a targhe, aperture, rampe e disposizione delle case."
+    }
+  },
+  "foto": [
+    {
+      "id": "telesio-balconi",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Lungo il Corso presso la curva.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Telesio_-_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Cosenza_-_Corso_Telesio_-_1.jpg/960px-Cosenza_-_Corso_Telesio_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciate alte su entrambi i lati, balconi in ferro, andamento della lastricatura e ombre.",
+      "sha256": "3f50d716bf445a3f975b80c61f3b2e050a0a49587f9e8d0c4c94853f1a353703"
+    },
+    {
+      "id": "telesio-festa",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Lungo il Corso in direzione delle luminarie.",
+      "data": "2026-07-14",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Telesio_2026_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Corso_Telesio_2026_Cosenza.jpg/960px-Corso_Telesio_2026_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Scorcio serale. L’angolo del palazzo chiaro mostra l’allineamento dei piani superiori.",
+      "sha256": "f5c78e72f2133067f5005ec0388c10712f008e052b7a11c748d6729f74e259a2"
+    },
+    {
+      "id": "telesio-notte",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Di notte lungo la strada in salita.",
+      "data": "2008-09-19",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CORSO_TELESIO_DI_NOTTE_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/CORSO_TELESIO_DI_NOTTE_COSENZA.JPG/960px-CORSO_TELESIO_DI_NOTTE_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Rapporto fra larghezza del selciato, sporti e sorgenti luminose.",
+      "sha256": "64f74a9107b321226034b5dc2a81aec0a38cc0b2a73ca5aad44e61adb522c4c4"
+    },
+    {
+      "id": "telesio-botteghe",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Verso il restringimento fra le botteghe.",
+      "data": "2008-12-12",
+      "tipoData": "scatto",
+      "autore": "Cosenza in the World (credito su Commons)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CORSO_TELESIO_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/5/59/CORSO_TELESIO_COSENZA.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Intervalli fra le aperture del piano terra e pendenze dei cordoli.",
+      "sha256": "e429d770632fd4b933fabbc75896a4f626105b65311882c36b2d470e153b2602"
+    },
+    {
+      "id": "telesio-bivio",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Sullo spigolo del palazzo fra i due rami della strada.",
+      "data": "2004-12-07",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Telesio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/2/2d/Cosenza_-_Corso_Telesio.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Finestre con cornici e svasatura dell’incrocio. Grandangolo con distorsione ai lati. Commons indica EdoM come utente che ha caricato il file.",
+      "sha256": "f24b215badc0148acaba5867a4b26cd8f2f8c21fd0a8c356fe1e84f40e25c2c3"
+    },
+    {
+      "id": "telesio-gradini",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Di notte dal piano stradale verso la scala.",
+      "data": "2012-04-04",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Citt%C3%A0_Vecchia_Corso_Telesio_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Citt%C3%A0_Vecchia_Corso_Telesio_-_panoramio.jpg/960px-Citt%C3%A0_Vecchia_Corso_Telesio_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Muri di contenimento e dislivello degli accessi alle case.",
+      "sha256": "bd60c45b2fe95d063f94906b61f5625645a8b8a1e0b9e1d02f8706164f2156de"
+    },
+    {
+      "id": "telesio-laterale",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Di sbieco sullo slargo laterale.",
+      "data": "2004-05-20",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Telesio_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Corso_Telesio_-_panoramio_%281%29.jpg/960px-Corso_Telesio_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Cantonali in pietra, piccoli sporti e forma dei portali.",
+      "sha256": "749570c1756fc1d1b40ac71e3a5dc07e98bc78ad17f96c1b813b8dc2cc46db6a"
+    },
+    {
+      "id": "telesio-lapide",
+      "viste": {
+        "casa": "frontale"
+      },
+      "direzione": "Dal basso verso la facciata con la lapide.",
+      "data": "2020-08-02",
+      "tipoData": "scatto",
+      "autore": "Astragalo33",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Casa_natale_Bernardino_Telesio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Casa_natale_Bernardino_Telesio.jpg/960px-Casa_natale_Bernardino_Telesio.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Cornice del portale, tre porte sul balcone e mensole in pietra.",
+      "sha256": "5e3feeaf274ca689fc0980afe1d797ab5f822f98021e8f442a3489ec52d5efca"
+    },
+    {
+      "id": "padolisi-angolo",
+      "viste": {
+        "padolisi": "scorcio"
+      },
+      "direzione": "Dalla strettoia verso lo spigolo del palazzo.",
+      "data": "2012-05-19",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Padolisi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Via_Padolisi_-_panoramio.jpg/960px-Via_Padolisi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Sporti e successione delle aperture lungo la salita.",
+      "sha256": "716767f5ebc9230c24a28e76439549b19accae06cba8677b177b5ae14c06c0ef"
+    },
+    {
+      "id": "padolisi-piazza",
+      "viste": {
+        "padolisi": "frontale"
+      },
+      "direzione": "Di fronte al palazzo che chiude lo slargo.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_Piazza_Padolisi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/65/Centro_Storico_Piazza_Padolisi_-_panoramio.jpg/960px-Centro_Storico_Piazza_Padolisi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Portoni arcuati, fascia del balcone e innesto delle due pareti laterali.",
+      "sha256": "a457958865af2db45a219f64a2d3847a2dfd59e36e67b8c8c37819524e8acdfa"
+    },
+    {
+      "id": "padolisi-via",
+      "viste": {
+        "padolisi": "scorcio"
+      },
+      "direzione": "Lungo la parete a bugnato.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_via_Padolisi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/13/Centro_Storico_via_Padolisi_-_panoramio.jpg/960px-Centro_Storico_via_Padolisi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Restringimento della strada e balconi dei fabbricati sullo sfondo.",
+      "sha256": "82e371c3adc8e43f89a06dae653d95a098469990aa2ddf0f0042be68425a3e06"
+    },
+    {
+      "id": "padolisi-bugnato",
+      "viste": {
+        "padolisi": "dettaglio"
+      },
+      "direzione": "Dal basso verso il portale fra le colonne.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_Storico_Palazzo_Nobiliare_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Centro_Storico_Palazzo_Nobiliare_-_panoramio.jpg/960px-Centro_Storico_Palazzo_Nobiliare_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Bugnato, mensole, balcone e passaggio tra pietra e intonaco.",
+      "sha256": "1734411e983dee87d16c977624fbf59f315644ce28a4d3217995fed8abe9d73f"
+    },
+    {
+      "id": "liceo-colonnato",
+      "viste": {
+        "liceo": "frontale"
+      },
+      "direzione": "Dal piede della scala.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio from Palermo, Italy",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Liceo_Telesio_(2303626239).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Liceo_Telesio_%282303626239%29.jpg/960px-Liceo_Telesio_%282303626239%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "storica": true,
+      "nota": "Timpano, iscrizione sull’architrave e passo delle colonne.",
+      "sha256": "efe8961dd7b468914c788e0352b267df7c475f76c1eaef7f4c2b2f78b6e4163e"
+    },
+    {
+      "id": "liceo-timpano",
+      "viste": {
+        "liceo": "scorcio"
+      },
+      "direzione": "Guardando in alto lungo il colonnato.",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio from Palermo, Italy",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Liceo_Telesio-2_(2304429434).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/1e/Liceo_Telesio-2_%282304429434%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "storica": true,
+      "nota": "Profondità del portico, capitelli e sporgenza del cornicione.",
+      "sha256": "c2fa281a680434d6263bfa1c95b180b7ac1a2b06f9cbaf7bc8a4109a362037d0"
+    },
+    {
+      "id": "vicoli-taglio",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Lungo il passaggio coperto.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Centro_storico_di_Cosenza_03.jpg/960px-Centro_storico_di_Cosenza_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vano stretto tra le pareti e apertura al piano superiore.",
+      "sha256": "8f2ceaee0072c2505d926a752f0b489af319e9ec2f65fdcc275d1b02e7ea9e8c"
+    },
+    {
+      "id": "vicoli-rampa",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dalla base di un percorso in salita.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Centro_storico_di_Cosenza_01.jpg/960px-Centro_storico_di_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rampe in pietra, muro laterale e facciate sovrapposte in profondità.",
+      "sha256": "475483ea7fe0f6a85f95a040a6790623fc7a0f13f4ae313b3185114a87e5b4ad"
+    },
+    {
+      "id": "vicoli-voltone",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Di fronte ai gradini sotto il voltone.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Centro_storico_di_Cosenza_02.jpg/960px-Centro_storico_di_Cosenza_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Stipiti consumati e luce sul fondo della scala coperta.",
+      "sha256": "b06819aed577962f243f23c20a8b819cced147231469470d313cfba67409fc17"
+    },
+    {
+      "id": "vicoli-arco",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Attraverso l’arco che scavalca il vicolo.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Centro_storico_di_Cosenza_05.jpg/960px-Centro_storico_di_Cosenza_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Spessore della parete sopra la strada e altezze delle due ali.",
+      "sha256": "33efcc73bb0ab7ba8f9f46cfdc70cfce1ef0dd03448de7d382f8b0300ab95446"
+    },
+    {
+      "id": "vicoli-portale",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Davanti al portale aperto sul verde.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Centro_storico_di_Cosenza_04.jpg/960px-Centro_storico_di_Cosenza_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Bugne angolari, arco a tutto sesto e scala che sale dietro la soglia.",
+      "sha256": "dce45434b3dd54d60b4c25abf69ffa329511de6bb895218ebe8197e3eb153c21"
+    },
+    {
+      "id": "vicoli-fondo",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dal passaggio verso il fabbricato di fondo.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_06.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/Centro_storico_di_Cosenza_06.jpg/960px-Centro_storico_di_Cosenza_06.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Allineamento delle aperture sul muro chiaro e variazioni di quota dei lastroni.",
+      "sha256": "45871c7f0a380ab6c87b19fd9538ccce8465ab8bbb73e922d9737cfc077ae369"
+    },
+    {
+      "id": "vicoli-ogiva",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dal basso verso i due archi in successione.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_07.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ad/Centro_storico_di_Cosenza_07.jpg/960px-Centro_storico_di_Cosenza_07.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Gradini, passaggio a sesto acuto e muro in pietra irregolare.",
+      "sha256": "c30c5c07a3e7864c20b27d7fc2cb931df6497e5061b42b3374563a7fe955daf5"
+    },
+    {
+      "id": "vicoli-loggia",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dalla corte verso le logge.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_08.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Centro_storico_di_Cosenza_08.jpg/960px-Centro_storico_di_Cosenza_08.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Due ordini di archi su un corpo aperto e balcone della casa a fianco.",
+      "sha256": "60a70e54aaf945f2c84851971c0be033df96a40d2c59caf2b2eef834ba53c7c7"
+    },
+    {
+      "id": "vicoli-doppio",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Davanti alla scalinata sotto i due ordini di archi.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_09.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Centro_storico_di_Cosenza_09.jpg/960px-Centro_storico_di_Cosenza_09.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Gradini curvi, passaggio voltato e vano superiore in ombra.",
+      "sha256": "a48d48bce54bc48282df1d74e4d972abce15404a64b99b77f78da7593944f609"
+    },
+    {
+      "id": "vicoli-sottopasso",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dai gradini sotto il fabbricato a ponte.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_10.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Centro_storico_di_Cosenza_10.jpg/960px-Centro_storico_di_Cosenza_10.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Soffitto a travi e due aperture laterali verso la strada.",
+      "sha256": "642b2c348e4e9120e3a4e4dbae62b6133c46f9e76e4fb39c2635e7c623bd61ad"
+    },
+    {
+      "id": "vicoli-contrafforti",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dal basso lungo il muro chiaro.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Centro_storico_di_Cosenza_11.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Centro_storico_di_Cosenza_11.jpg/960px-Centro_storico_di_Cosenza_11.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Speroni sporgenti alla base, finestrelle e cambi di finitura.",
+      "sha256": "19dea66a508ef4dbe54cfe5a1ffd609ea77f0112e13de17fd5905ba66cde6dd2"
+    },
+    {
+      "id": "vicoli-gradonata",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Lungo la salita fra i fabbricati.",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_scalinata_presso_corso_telesio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Cosenza%2C_scalinata_presso_corso_telesio.jpg/960px-Cosenza%2C_scalinata_presso_corso_telesio.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Lunghezza delle rampe e successione dei balconi ai lati della scala.",
+      "sha256": "2144f5ed2cfa6b407f8903c5b424d2cc1d31e1de3ab8d0cf2347747f62458b3c"
+    },
+    {
+      "id": "vicoli-scala-notte",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dalla base di una rampa illuminata.",
+      "data": "2008-09-12",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CENTRO_STORICO_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/CENTRO_STORICO_COSENZA.JPG/960px-CENTRO_STORICO_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Corrimano e parete laterale sulla scala ripida.",
+      "sha256": "49807e560371c2fedb73e7970f9324207ca9c4278eee3e4480ba9249c02711eb"
+    }
+  ]
+}

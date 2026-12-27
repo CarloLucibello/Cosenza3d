@@ -1,0 +1,628 @@
+{
+  "zona": "Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè",
+  "scheda": "corso-mazzini",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "corso": {
+      "nome": "Corso Mazzini, asse pedonale",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -312,
+        241,
+        -640,
+        338,
+        -4
+      ],
+      "sopralluogo": "Confrontare sequenza, pavimentazione e arredo. Molte immagini non permettono di assegnare i fronti a singoli isolati."
+    },
+    "edificio": {
+      "nome": "Edificio sul Corso Mazzini",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Verificare sul posto il civico e la sagoma corrispondente. Foto non geolocalizzata con precisione."
+    },
+    "fontana": {
+      "nome": "Fontana di Giugno e scultura",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -261,
+        252,
+        -536,
+        166,
+        -14
+      ],
+      "sopralluogo": "Riprendere fontana e contesto da entrambi i lati. Verificare la denominazione della scultura.",
+      "punto": [
+        -251,
+        -495
+      ]
+    },
+    "mab": {
+      "nome": "Sculture del MAB sul Corso",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Verificare la posizione esatta della scultura e i fronti visibili sullo sfondo."
+    },
+    "piazza-xi": {
+      "nome": "Piazza XI Settembre",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -425,
+        246,
+        -962,
+        160,
+        -8
+      ],
+      "sopralluogo": "Completare i fronti perimetrali e distinguere gli edifici sul lato nord e sud.",
+      "punto": [
+        -440,
+        -922
+      ]
+    },
+    "palazzo-uffici": {
+      "nome": "Palazzo degli Uffici",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il fronte libero da alberi e i fianchi sulle strade laterali."
+    },
+    "palazzo-bruzi": {
+      "nome": "Palazzo dei Bruzi",
+      "tipo": "luogo",
+      "sagome": [
+        "47a3687fe92647d1-1"
+      ],
+      "gioco": [
+        -224,
+        249,
+        -454,
+        190,
+        -6
+      ],
+      "sopralluogo": "Riprendere fronti e portici aggiornati, includendo il rapporto con Piazza dei Bruzi.",
+      "punto": [
+        -225,
+        -393
+      ]
+    },
+    "piazza-bruzi": {
+      "nome": "Piazza dei Bruzi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -205,
+        262,
+        -478,
+        190,
+        -24
+      ],
+      "sopralluogo": "Documentare i margini della piazza e i fronti dei palazzi con viste opposte.",
+      "punto": [
+        -220,
+        -434
+      ]
+    },
+    "banca": {
+      "nome": "Palazzo storico della Banca d’Italia",
+      "tipo": "luogo",
+      "sagome": [
+        "1f22a3fbf11e4ff2-0"
+      ],
+      "gioco": [
+        -285,
+        278,
+        -539,
+        196,
+        -22
+      ],
+      "sopralluogo": "Completare i prospetti e gli attacchi ai fabbricati contigui da Corso Umberto.",
+      "punto": [
+        -308,
+        -461
+      ]
+    }
+  },
+  "foto": [
+    {
+      "id": "corso-2020",
+      "viste": {
+        "corso": "alto"
+      },
+      "direzione": "Da un affaccio sopra la strada.",
+      "data": "2020-04-02",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Mazzini_-_Cosenza_2020.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/Corso_Mazzini_-_Cosenza_2020.jpg/960px-Corso_Mazzini_-_Cosenza_2020.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sezione del percorso sotto le luminarie e sequenza delle fioriere.",
+      "sha256": "39f33cff66de9af35b50d4963c0481450a60234a6ddc3d0088e4bc8778964561"
+    },
+    {
+      "id": "corso-generale-a",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Di sera lungo l’asse in direzione dell’edificio trasversale.",
+      "data": "2021-03-29",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_mazzini_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Corso_mazzini_-_Cosenza.jpg/960px-Corso_mazzini_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fasce chiare del pavimento, palazzo illuminato di viola e fioriere.",
+      "sha256": "0b9fc67c74dda87742b1a2c9a70ae8e3e83ffdc1150cb70d8d370bba137f6374"
+    },
+    {
+      "id": "corso-generale-b",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Dal margine sinistro della via pedonale di notte.",
+      "data": "2012-09-27",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CORSO_MAZZINI_2_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/CORSO_MAZZINI_2_COSENZA.JPG/960px-CORSO_MAZZINI_2_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Ritmo dei lampioni e ingressi sotto le facciate chiare.",
+      "sha256": "dc05952e3d1fb2d14db2e68a0c2f95072402db5937ce6ccc1be1fee8c9f5c614",
+      "storica": true
+    },
+    {
+      "id": "corso-generale-c",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Verso il colle oltre la folla.",
+      "data": "2012-09-13",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CORSO_MAZZINI_2.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/38/CORSO_MAZZINI_2.JPG/960px-CORSO_MAZZINI_2.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Altezza delle facciate e quota del Castello rispetto all’asse pedonale.",
+      "sha256": "780596e3a336dee8f013c8d2e7fd00e980a72437cc83c594e0b31514f839f345",
+      "storica": true
+    },
+    {
+      "id": "corso-2019-a",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Lungo il percorso serale con gli stand.",
+      "data": "2019-06-30",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_mazzini_2019_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Corso_mazzini_2019_Cosenza.jpg/960px-Corso_mazzini_2019_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Tende, tavolini, luci e fronti intonacati sul margine sinistro.",
+      "sha256": "4d553f4c78d1b2c1689ceb602a68eda5e2754a3b3684a40e80a4014541f9dcc8"
+    },
+    {
+      "id": "corso-2019-b",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Dal centro della folla in direzione dei balconi.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Mazzini_Cosenza_2019.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Corso_Mazzini_Cosenza_2019.jpg/960px-Corso_Mazzini_Cosenza_2019.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Scansione degli sporti e altezza dei fabbricati oltre i passanti. Il titolo indica 2019, i metadati 2020-04-05. Data da confermare.",
+      "sha256": "cabfb82705287b17aad13100d551182588a7a76d483ddec7cde1174daaa55756"
+    },
+    {
+      "id": "corso-2020-b",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Dal livello della strada verso le luci.",
+      "data": "2020-03-12",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Mazzini_Cosenza_2020.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Corso_Mazzini_Cosenza_2020.jpg/960px-Corso_Mazzini_Cosenza_2020.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronti laterali su più piani, ritmo delle vetrine e luminarie.",
+      "sha256": "34adcd6e1835871d450b5ffc0f179b1bef07d811c746cee827774cea05132da6"
+    },
+    {
+      "id": "corso-dicembre-2019",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Dal centro della strada bagnata.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_mazzini_Cosenza_dicembre_2019.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Corso_mazzini_Cosenza_dicembre_2019.jpg/960px-Corso_mazzini_Cosenza_dicembre_2019.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Riflessi del pavimento, luci dei negozi e aggetti dei balconi. Il titolo indica 2019-12, i metadati 2020-03-12. Data da confermare.",
+      "sha256": "3db7cf80940241ff510ad41ef2584c3a342286082d2b17f43a692ca6102d92fc"
+    },
+    {
+      "id": "corso-novembre-2019",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Di sbieco sullo slargo soleggiato.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CORSO_MAZZINI_Cosenza_NOVEMBRE_2019.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/CORSO_MAZZINI_Cosenza_NOVEMBRE_2019.jpg/960px-CORSO_MAZZINI_Cosenza_NOVEMBRE_2019.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Palazzo giallo, fronte rosso e fasce scure della pavimentazione. Il titolo indica 2019-11, i metadati 2020-03-12. Data da confermare.",
+      "sha256": "4283807686d0b24be854fb29b5a447a3b50d046141807b3865c606ea44a02f40"
+    },
+    {
+      "id": "corso-ottobre-2019",
+      "viste": {
+        "corso": "alto"
+      },
+      "direzione": "Da un punto elevato lungo l’asse di sera.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Mazzini_Cosenza_ottobre_2019.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Corso_Mazzini_Cosenza_ottobre_2019.jpg/960px-Corso_Mazzini_Cosenza_ottobre_2019.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Successione delle luci e occupazione temporanea del Corso. Il titolo indica 2019-10, i metadati 2020-03-12. Data da confermare.",
+      "sha256": "b83c977a4380f980f31749feaca3f064c43b2f69f95cd1121aff4b0b19a18613"
+    },
+    {
+      "id": "corso-generale-d",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Dal centro della folla lungo gli stand.",
+      "data": "2019-06-23",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Mazzini_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Corso_Mazzini_Cosenza.jpg/960px-Corso_Mazzini_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Ingombro delle coperture temporanee e linee dei balconi sopra le bancarelle.",
+      "sha256": "4d4996e1a9b21042fe363d94ebf1204231c6d18e09bf0e81a882f4a9d264e994"
+    },
+    {
+      "id": "corso-notturno-2008",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Punto di ripresa e orientamento da identificare sul posto.",
+      "data": "2008-09-12",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CORSO_MAZZINI_DI_SERA_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/CORSO_MAZZINI_DI_SERA_COSENZA.JPG/960px-CORSO_MAZZINI_DI_SERA_COSENZA.JPG",
+      "licenza": "Public domain",
+      "nota": "Ripresa serale con illuminazione e fronti commerciali. Antecedente alla sistemazione recente, da usare solo come memoria storica.",
+      "sha256": "c3b5bf36e3c6de394924f424a1d1356d290f3d104f7aa3c7b44452da5f5c4cd1",
+      "storica": true
+    },
+    {
+      "id": "corso-luigino",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Dallo slargo verso il centro storico.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Luigino C.",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Cosenza.jpg/960px-Cosenza.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Fioriera rotonda sul lastricato chiaro e alberi sull’asse della via.",
+      "sha256": "74e7575c03bef90f1d5288ff66a1bee578028a6c7b014598aab578b44a45cd28",
+      "storica": true
+    },
+    {
+      "id": "edificio-corso-2015",
+      "viste": {
+        "edificio": "frontale"
+      },
+      "direzione": "Punto di ripresa e orientamento da identificare sul posto.",
+      "data": "2015-10-13",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Edificio_Corso_Mazzini_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Edificio_Corso_Mazzini_-_Cosenza.jpg/960px-Edificio_Corso_Mazzini_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto di un edificio sul Corso, con ritmo di finestre e balconi leggibile. Upload nel 2015, scatto non datato.",
+      "sha256": "8c414c41b2df49c2e46536c9c05d97dfa989c5a9054f8c320bd79d66880fa59f"
+    },
+    {
+      "id": "fontana-giuno",
+      "viste": {
+        "fontana": "dettaglio"
+      },
+      "direzione": "Di fronte alla fontana con la facciata chiara sul fondo.",
+      "data": "2009-05-09",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fontana_di_Giuno_(alias_%22Fontana_di_Giugno%22)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Fontana_di_Giuno_(alias_%22Fontana_di_Giugno%22)_-_panoramio.jpg/960px-Fontana_di_Giuno_(alias_%22Fontana_di_Giugno%22)_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Figura sul basamento, ferro del bacino e proporzioni rispetto alle finestre.",
+      "sha256": "4ae152eee68efcf52e44a9d904fff2216e41a9bfa30a47c0932dade4ef960132",
+      "storica": true
+    },
+    {
+      "id": "isola-pedonale-storica",
+      "viste": {
+        "corso": "scorcio"
+      },
+      "direzione": "Punto di ripresa e orientamento da identificare sul posto.",
+      "data": "2008-12-25",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:ISOLA_PEDONALE_CORSO_MAZZINI_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/ISOLA_PEDONALE_CORSO_MAZZINI_COSENZA.JPG/960px-ISOLA_PEDONALE_CORSO_MAZZINI_COSENZA.JPG",
+      "licenza": "Public domain",
+      "nota": "Veduta dell’isola pedonale con fronte stradale. Data non dichiarata, quindi solo riferimento storico.",
+      "sha256": "5d21f497afcd43b2522d0f75a05f722e2b23d0ff9952223d88bc432965d26bb5",
+      "storica": true
+    },
+    {
+      "id": "mab-san-giorgio",
+      "viste": {
+        "mab": "dettaglio"
+      },
+      "direzione": "Punto di ripresa e orientamento da identificare sul posto.",
+      "data": "2012-11-30",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:San_Giorgio_e_il_Drago_al_MAB_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/San_Giorgio_e_il_Drago_al_MAB_-_panoramio.jpg/960px-San_Giorgio_e_il_Drago_al_MAB_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Scultura di San Giorgio e il Drago con porzione del contesto del MAB. Utile per posizione e scala, data ignota.",
+      "sha256": "89fe512505bd8d2421ec38eb18817b19cb13fafaa1c43300289f13f6ea3b3663",
+      "storica": true
+    },
+    {
+      "id": "piazza-xi-2024",
+      "viste": {
+        "piazza-xi": "scorcio"
+      },
+      "direzione": "Tra gli alberi lungo la piazza.",
+      "data": "2024-11-08",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XI_Settembre_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Piazza_XI_Settembre_-_Cosenza.jpg/960px-Piazza_XI_Settembre_-_Cosenza.jpg",
+      "licenza": "CC0",
+      "nota": "Chiome autunnali, giochi e distacco delle sedute dal centro del percorso.",
+      "sha256": "68aec8cc9041f00f01cfab6bf5df0daee36528bbf4c62488e8b6350ec1e39899"
+    },
+    {
+      "id": "piazza-xi-2009",
+      "viste": {
+        "piazza-xi": "scorcio"
+      },
+      "direzione": "Punto di ripresa e orientamento da identificare sul posto.",
+      "data": "2009-01-05",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PIAZZA_XI_SETTEMBRE_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/PIAZZA_XI_SETTEMBRE_COSENZA.JPG/960px-PIAZZA_XI_SETTEMBRE_COSENZA.JPG",
+      "licenza": "Public domain",
+      "nota": "Veduta della piazza prima delle sistemazioni più recenti. Storica, non usare per lo stato attuale.",
+      "sha256": "60f8071eaa8547f6415b83a83fc0b62065ca362177d0ed71ae2eadb65a2c4cb3",
+      "storica": true
+    },
+    {
+      "id": "piazza-xi-neve-2016",
+      "viste": {
+        "piazza-xi": "scorcio"
+      },
+      "direzione": "In asse con le luminarie.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XI_Settembre_2016-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Piazza_XI_Settembre_2016-_Cosenza.jpg/960px-Piazza_XI_Settembre_2016-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Successione dei balconi di fronte agli archi di luce, pavimento innevato. Il titolo indica 2016, i metadati 2017-01-02. Data da confermare.",
+      "sha256": "e4ad9b54eab4c8ed0d0dfb75abfbe2a36f6c685fa9d3fd237606e120045c9096",
+      "storica": true
+    },
+    {
+      "id": "piazza-xi-2022",
+      "viste": {
+        "piazza-xi": "scorcio"
+      },
+      "direzione": "Dal bordo dei tavolini.",
+      "data": "2022-10-21",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XI_settembre_2022_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Piazza_XI_settembre_2022_Cosenza.jpg/960px-Piazza_XI_settembre_2022_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Linee delle tende e filari di fioriere sotto il fronte con balconi.",
+      "sha256": "10eb7a4814b3c3c0c6f8c9ace03ac559922295e48805400343b19af73e4f6d01"
+    },
+    {
+      "id": "palazzo-uffici",
+      "viste": {
+        "palazzo-uffici": "frontale"
+      },
+      "direzione": "Punto di ripresa e orientamento da identificare sul posto.",
+      "data": "2008",
+      "tipoData": "caricamento",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_degli_uffici_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Palazzo_degli_uffici_COSENZA.JPG/960px-Palazzo_degli_uffici_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Palazzo Uffici dietro gli alberi. Utile per sagoma e ritmo delle aperture, ma la data è di caricamento e la foto è storica.",
+      "sha256": "cbf2b28b9a406da5e382887dd4672e9598e02c1e168c899e5b584d944d9f003e",
+      "storica": true
+    },
+    {
+      "id": "palazzo-bruzi-storico",
+      "viste": {
+        "palazzo-bruzi": "frontale"
+      },
+      "direzione": "Dal lato del Corso verso lo spigolo del municipio.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Gianluca L. At it.wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_dei_bruzi.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Palazzo_dei_bruzi.jpg/960px-Palazzo_dei_bruzi.jpg",
+      "licenza": "Public domain",
+      "nota": "Portico, rivestimento chiaro e due ordini di aperture scure.",
+      "sha256": "241945c60563eb8a44b2d098808da1064a1cdb0e81c75bed2722ed5eeb21682a",
+      "storica": true
+    },
+    {
+      "id": "comune-bruzi-panoramio",
+      "viste": {
+        "piazza-bruzi": "scorcio"
+      },
+      "direzione": "Dalla piazza verso il fronte del municipio.",
+      "data": "2009-05-09",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Comune_Piazza_dei_Bruzi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Comune_Piazza_dei_Bruzi_-_panoramio.jpg/960px-Comune_Piazza_dei_Bruzi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Facciata con le grandi aperture scure e profondità del portico dietro le bandiere.",
+      "sha256": "bfe6f7dd8f66f0e1dc978752caef551422289d562029df163dd38fadd24bd843",
+      "storica": true
+    },
+    {
+      "id": "piazza-bruzi-2024-a",
+      "viste": {
+        "piazza-bruzi": "scorcio"
+      },
+      "direzione": "Dall’Elmo verso il municipio.",
+      "data": "2024-04-22",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_dei_Bruzi,_Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_2024.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Piazza_dei_Bruzi%2C_Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_2024.jpg/960px-Piazza_dei_Bruzi%2C_Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_2024.jpg",
+      "licenza": "CC BY 2.0",
+      "nota": "Volume della scultura, cordolo e rapporto con il palazzo alle spalle.",
+      "sha256": "ff820dc278bc68837f49cf3ec515983b6f7d056e195b8532308f2a2c4f3977d3"
+    },
+    {
+      "id": "piazza-bruzi-2024-b",
+      "viste": {
+        "piazza-bruzi": "scorcio"
+      },
+      "direzione": "Dalla piazza attraverso i rami.",
+      "data": "2024-04-22",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_dei_Bruzi,_Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Piazza_dei_Bruzi%2C_Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9.jpg/960px-Piazza_dei_Bruzi%2C_Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9.jpg",
+      "licenza": "CC BY 2.0",
+      "nota": "Fronte giallo, rapporto tra altezza dei piani e alberi del giardino.",
+      "sha256": "6b361173785da6602fb7664c51245561a155e0a257a59c8d8acdd3b686fad9fc"
+    },
+    {
+      "id": "banca-italia-a",
+      "viste": {
+        "banca": "frontale"
+      },
+      "direzione": "Di notte di fronte al portale.",
+      "data": "2013-02-05",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:BANCA_D'ITALIA_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/BANCA_D'ITALIA_COSENZA.JPG/960px-BANCA_D'ITALIA_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Risalto della porta ad arco fra le finestre del piano terra.",
+      "sha256": "43360ab1732698ffca8152f58052112c14cee841516b887f2b8b629e7af62c73",
+      "storica": true
+    },
+    {
+      "id": "banca-italia-b",
+      "viste": {
+        "banca": "scorcio"
+      },
+      "direzione": "Dal marciapiede opposto lungo il prospetto.",
+      "data": "2012-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:BANCA_D'ITALIA_COSENZA1.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/BANCA_D'ITALIA_COSENZA1.JPG/960px-BANCA_D'ITALIA_COSENZA1.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Cornici, basamento, attico e scansione dei piani del corpo principale.",
+      "sha256": "83a3bb588cf535bbd855b0d400ab1633829fb42845e9259be76dbb8b0231307d",
+      "storica": true
+    },
+    {
+      "id": "cosenzapp-mab-identita-2022",
+      "viste": {
+        "mab": "dettaglio",
+        "corso": "scorcio"
+      },
+      "direzione": "Da marciapiede verso la scultura e i fronti. Verso stimato dalla composizione.",
+      "data": "2022-04-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "CosenzApp",
+      "url": "https://www.cosenzapp.it/le-opere-del-mab-da-oggi-hanno-la-loro-caarta-di-identita/",
+      "immagine": "https://i0.wp.com/www.cosenzapp.it/wp-content/uploads/2022/04/277799168_5372778056066796_514812968688045235_n-1.jpeg?resize=898%2C1200&ssl=1",
+      "licenza": null,
+      "nota": "La Bagnante rosa, il cartello QR e una porzione dei negozi e delle facciate sono leggibili. L’articolo è datato, lo scatto può essere precedente.",
+      "sha256": "d51cddc6cf623c0fd0fae1b0ff127a4c903894d91d01ef34e346731e3345e3c8"
+    },
+    {
+      "id": "banca-italia-panoramio",
+      "viste": {
+        "banca": "frontale"
+      },
+      "direzione": "Dall’angolo alberato verso il prospetto.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons (Panoramio)",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Storico_Banca_d%27Italia_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Palazzo_Storico_Banca_d'Italia_-_panoramio.jpg/960px-Palazzo_Storico_Banca_d'Italia_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Fronte superiore con stemma, balaustra e ornamenti sul coronamento.",
+      "sha256": "6ee6caacfd01dc6a5690a02e6c057e128fc95cb101b3f391f9816c73946aea04",
+      "storica": true
+    }
+  ]
+}

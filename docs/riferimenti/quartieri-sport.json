@@ -1,0 +1,403 @@
+{
+  "zona": "Via degli Stadi, San Vito e impianti sportivi",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "real": {
+      "nome": "Centro sportivo Real Cosenza",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -2210,
+        -2378
+      ],
+      "gioco": [
+        -2113,
+        315,
+        -2293,
+        311,
+        -32
+      ],
+      "sopralluogo": "Accertare l’orientamento della tribuna rispetto ai campi e al viale."
+    },
+    "cupole": {
+      "nome": "Cupole geodetiche, viale Magna Grecia",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Individuare il lotto attuale e controllare le parti rimaste delle coperture."
+    },
+    "arena": {
+      "nome": "Giardino Donato Arena, via Saverio Albo",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1451,
+        -2103
+      ],
+      "gioco": [
+        -1393,
+        312,
+        -2053,
+        311,
+        -30
+      ],
+      "sopralluogo": "Verificare attrezzature presenti e accessi dal lato delle case."
+    },
+    "distretto": {
+      "nome": "Distretto sanitario di via degli Stadi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riconoscere il lotto dalla scritta sopra le porte e verificare la posizione rispetto alla rotatoria."
+    },
+    "serra": {
+      "nome": "Serra Spiga, polo sanitario",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Acquisire un prospetto più ampio con le due ali del complesso e l’accesso stradale."
+    },
+    "berlinguer": {
+      "nome": "Serra Spiga, variante di via Berlinguer",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -2115,
+        -1538
+      ],
+      "gioco": null,
+      "sopralluogo": "Riconoscere sul tracciato il vecchio semaforo e l’inizio dei due nuovi rami."
+    },
+    "monaco": {
+      "nome": "Istituto tecnico industriale A. Monaco",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -316,
+        -2223
+      ],
+      "gioco": [
+        -238,
+        304,
+        -2181,
+        299,
+        -27
+      ],
+      "sopralluogo": "Controllare le ali e la distanza tra recinzione e facciata."
+    },
+    "padel": {
+      "nome": "Campi del parco di fronte al liceo Scorza",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -460,
+        -2383
+      ],
+      "gioco": null,
+      "sopralluogo": "Confermare da quale ingresso si vedono la rete e il corpo rosso del liceo."
+    },
+    "parco": {
+      "nome": "Percorsi del Parco del Benessere",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Individuare la porzione del parco dai palazzi oltre la ciclabile."
+    },
+    "oberdan": {
+      "nome": "Lungobusento Oberdan",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -539,
+        192
+      ],
+      "gioco": [
+        -475,
+        361,
+        272,
+        321,
+        -27
+      ],
+      "sopralluogo": "Verificare la continuità del percorso lungo il fiume e gli accessi alla passerella."
+    }
+  },
+  "foto": [
+    {
+      "id": "qc-191652",
+      "viste": {
+        "real": "scorcio"
+      },
+      "direzione": "Da bordo campo verso il fondo alberato.",
+      "data": "2023-02-18",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/real-cosenza-2/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/02/real-cosenza.jpg",
+      "licenza": null,
+      "nota": "Palme, recinzione in rete, altezza del faro e linea delle colline. Verificare su quale campo è stata fatta la ripresa.",
+      "sha256": "19b97458564ede567219044ab35262421aad19b7d2241cfbcc97b8ab560892d7"
+    },
+    {
+      "id": "cupole-panorama",
+      "viste": {
+        "cupole": "alto"
+      },
+      "direzione": "Da un punto elevato sopra il viale.",
+      "data": "2008-12-20",
+      "tipoData": "caricamento",
+      "autore": "Cosenza in the World (credito su Commons)",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CUPOLE_GEODETICHE_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/94/CUPOLE_GEODETICHE_COSENZA.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Estensione dei volumi chiari a confronto con la carreggiata e con il quartiere sullo sfondo.",
+      "sha256": "95f9701b53a8a819951ba00dd95ae8311263117c1113e314ea75372f0cf564f2"
+    },
+    {
+      "id": "qc-276351",
+      "viste": {
+        "cupole": "scorcio"
+      },
+      "direzione": "Dal versante opposto e da vicino sotto la struttura.",
+      "data": "2025-11-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/noi-moderati-cosenza-polo-fieristico-cupole/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/11/Cupole-Geodetiche-di-Cosenza-anni-80-e-90.jpg",
+      "licenza": null,
+      "nota": "Tre riquadri mostrano le calotte, il rivestimento mancante e la maglia della struttura.",
+      "sha256": "1431de1d2180e9d4a24a435ce67293aa64f9a2f0cea27124071ac2f84c057757"
+    },
+    {
+      "id": "qc-276350",
+      "viste": {
+        "cupole": "frontale"
+      },
+      "direzione": "Dal margine esterno della calotta.",
+      "data": "2025-11-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/noi-moderati-cosenza-polo-fieristico-cupole/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/11/Cupole-Geodetiche-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Nodi delle aste, tessuto arancione e piano di appoggio della struttura scoperta.",
+      "sha256": "307674527ce3981736fff2211cf34023b9e1886fe5c4e3395a5897f1c75a10ec"
+    },
+    {
+      "id": "qc-57207",
+      "viste": {
+        "cupole": "dettaglio"
+      },
+      "direzione": "Attraverso la recinzione verso i puntoni.",
+      "data": "2016-05-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/92849-elezioni-cosenza-2016-raccolta-differenziata-bonifiche-cinque-candidati-confronto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/cupole-geodetiche.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Stato del rivestimento e del piano di base nel precedente servizio fotografico.",
+      "sha256": "8735eab129f8afa87fd79eb503bd6a8236c4084d28eacecd08f822b72f378332"
+    },
+    {
+      "id": "qc-295012",
+      "viste": {
+        "arena": "dettaglio"
+      },
+      "direzione": "Verso la striscia di prato tra i vialetti.",
+      "data": "2026-06-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-villetta-saverio-albo-vandalismo/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/Villetta-San-Vito-Via-Saverio-Albo-03.jpg",
+      "licenza": null,
+      "nota": "Pavimentazione chiara, cambio di direzione del percorso e terreno intorno agli alberi.",
+      "sha256": "bd9eedb864d913d217c234fa2ca65d6e8b951c11e7986c7406f75695cb433964"
+    },
+    {
+      "id": "qc-296440",
+      "viste": {
+        "arena": "scorcio"
+      },
+      "direzione": "Dall’angolo del vialetto in direzione dei palazzi.",
+      "data": "2026-06-26",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/san-vito-residenti-lavori-fermi-degrado/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/Cosenza-San-Vito-area-via-S.-Albo-010.jpg",
+      "licenza": null,
+      "nota": "Cordolo in pietra, bordo dell’aiuola e distanza dagli edifici. Lavori in corso.",
+      "sha256": "f1f0dc3306af9292d8b24397ef5690d6769b8074ced3720630fc33370bce0681"
+    },
+    {
+      "id": "qc-255346",
+      "viste": {
+        "distretto": "frontale"
+      },
+      "direzione": "Di fronte all’accesso.",
+      "data": "2025-03-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/esenzione-del-ticket-sanitario-nuovo-punto-di-accoglienza-al-polo-sanitario-di-via-degli-stadi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/03/Distretto-sanitario-Via-degli-Stadiesenzione.jpg",
+      "licenza": null,
+      "nota": "Nella parte sinistra del montaggio si leggono le vetrate, l’insegna e la fascia rossa del primo piano.",
+      "sha256": "3be91bb700b8d8bd07efc073383dd97bc9089562bdd60744496ae94b7df1de72"
+    },
+    {
+      "id": "qc-287594",
+      "viste": {
+        "serra": "scorcio"
+      },
+      "direzione": "Dallo spazio fra i corpi del polo sanitario.",
+      "data": "2026-03-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/asp-serra-spiga-sfratto-servizi-ugl/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/ASP-Serra-Spiga-cosenza-Ugl.jpg",
+      "licenza": null,
+      "nota": "Sul lato destro della composizione si leggono i volumi sporgenti e le finestre a nastro.",
+      "sha256": "7553ce465031ca7c7ec4bdecf4d071b2fba8e167385d3510a5ab443cbb72d3c1"
+    },
+    {
+      "id": "qc-293951",
+      "viste": {
+        "berlinguer": "scorcio"
+      },
+      "direzione": "Dall’inizio del cantiere verso la scarpata in terra.",
+      "data": "2026-05-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-nuova-strada-a-serra-spiga-mendicino/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/05/Strada-Serra-Spiga-Mendicino-Variante2.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Tratto in lavorazione con il muro a destra, pendenza e alberi ai lati.",
+      "sha256": "1d0157ea5a0bd1932f240f5397f7194919b4d2528161cf8b749502a41d6450d3"
+    },
+    {
+      "id": "qc-180953",
+      "viste": {
+        "monaco": "frontale"
+      },
+      "direzione": "In asse con l’ingresso principale.",
+      "data": "2022-12-11",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/488948-cosenza-al-via-la-settimana-dellinnovazione-tecnologica-alliti-a-monaco/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/istituto-tecnico-industriale-monaco-cosenza-2-1.jpg",
+      "licenza": null,
+      "nota": "Pensilina con iscrizione continua, pareti gialle e serie di porte vetrate.",
+      "sha256": "c785c6828bd898d65a202ea3c79a3ac1c377db97a800a09f6a83a5606b5428a6"
+    },
+    {
+      "id": "qc-271234",
+      "viste": {
+        "monaco": "dettaglio"
+      },
+      "direzione": "Verso la scalinata e il portale.",
+      "data": "2025-09-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/a-40-anni-dal-diploma-la-prima-classe-di-informatica-si-ritrova-allitis-monaco-di-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/09/Its-A-Monaco-Cosenza-reunion.jpg",
+      "licenza": null,
+      "nota": "Nella parte sinistra della foto, zoccolo e gradini davanti al gruppo e infissi sopra le porte.",
+      "sha256": "3d0727f7dc0ade4f05072d49f24bc83691de1ad8508dd8498fcdd15b3c23cf0f"
+    },
+    {
+      "id": "qc-264428",
+      "viste": {
+        "padel": "scorcio"
+      },
+      "direzione": "Dalla recinzione attraverso il campo blu.",
+      "data": "2025-07-15",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/ancora-vandali-al-parco-del-benessere-vetri-rotti-e-danni-al-campo-di-padel-altro-schiaffo-alla-citta/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/07/Padel-Parco-benessere.jpg",
+      "licenza": null,
+      "nota": "Maglia dell’involucro, altezza dei pali e fronte scolastico di là dalla strada.",
+      "sha256": "0599ec8e1f861dc4fa9e5af6082f2c7eb2b5bbcb7f68ba36254fc6eace6db99d"
+    },
+    {
+      "id": "qc-306482",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Lungo la pista ciclabile con i campi a sinistra.",
+      "data": "2026-10-20",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-videosorveglianza-parco-benessere-450/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/10/parco-benessere-videosorveglianza-04.jpg",
+      "licenza": null,
+      "nota": "Tra il recinto e la pista si distinguono diverse fasce di verde, pali e alberi.",
+      "sha256": "695ca1db78c1d5155da842a28fa527a1bdef02b16dd070b91c8d382d42e11468"
+    },
+    {
+      "id": "qc-79737",
+      "viste": {
+        "oberdan": "scorcio"
+      },
+      "direzione": "Dallo spigolo dell’edificio chiaro lungo la strada.",
+      "data": "2017-06-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/159630-via-oberdan-comune-istituisce-corsa-speciale-amaco-per-venire-incontro-alle-esigenze-dei-residenti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-Oberdan.jpg",
+      "licenza": null,
+      "nota": "Finestre ad arco, aggetto del corpo superiore e lampioni sul parapetto.",
+      "sha256": "b98d92c41a812c2d9a7c9598131aa09d7eb7577ade5ded9405c0572a54bbc4ed"
+    },
+    {
+      "id": "qc-202186",
+      "viste": {
+        "oberdan": "scorcio"
+      },
+      "direzione": "Dal giardino e dalla sponda verso la fascia di vegetazione.",
+      "data": "2023-05-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-le-sponde-del-busento-preoccupano-i-residenti-prevenire-per-evitare-catastrofi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/05/Fiume-Busento-Cosenza-Via-Oberdan-03.jpg",
+      "licenza": null,
+      "nota": "Nella vista di destra si distinguono i muri del giardino e la differenza di quota sul fiume.",
+      "sha256": "24ec7313a86ea26beb70ff3360f8bd70b518d3584619937ee20fb6e965123f8b"
+    },
+    {
+      "id": "qc-134212",
+      "viste": {
+        "oberdan": "dettaglio"
+      },
+      "direzione": "Dal piano della strada verso la scala della passerella.",
+      "data": "2020-07-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/365588-cosenza-cittadini-infuriati-che-fine-hanno-fatto-i-250mila-euro-per-il-ponte-di-via-oberdan/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Ponte-Oberdan.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Rivestimento del parapetto, ringhiera e dislivello fra rampa e marciapiede.",
+      "sha256": "84c42713f033515b49a0aadb67c2cb1f42b8de838b705d8c43c726e04341e343"
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "zona": "Via degli Stadi",
+  "scheda": "via-stadi",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "cittadella": {
+      "nome": "Cittadella del Volontariato, civico 140",
+      "tipo": "isolato",
+      "sagome": [
+        "31cc62d6124e4f94-0"
+      ],
+      "gioco": [
+        -2191,
+        238,
+        -2200,
+        340,
+        0
+      ],
+      "sopralluogo": "Verificare le insegne attuali, la profondità della pensilina e le ali della corte dal cancello.",
+      "punto": [
+        -2221,
+        -2234
+      ]
+    },
+    "torri": {
+      "nome": "Complesso delle Quattro Torri",
+      "tipo": "isolato",
+      "sagome": [
+        "032dca908af54f0f-0",
+        "2b1d5dccab654bbc-0",
+        "2ebb478d5ec44272-0",
+        "5d9d2484214041d6-0",
+        "81b30bd5cf7a4402-1"
+      ],
+      "gioco": [
+        -2449,
+        268,
+        -2111,
+        171,
+        2
+      ],
+      "sopralluogo": "Datare lo stato attuale del basamento e riprendere ogni torre da via degli Stadi e dal lato opposto.",
+      "punto": [
+        -2436,
+        -1966
+      ]
+    },
+    "via-recinzione": {
+      "nome": "Via degli Stadi, recinzione in laterizio",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Cercare il cancello fra i pilastri in mattoni e verificare il numero civico."
+    }
+  },
+  "foto": [
+    {
+      "id": "civico-140",
+      "viste": {
+        "cittadella": "frontale"
+      },
+      "direzione": "Dal lato strada verso nord-nord-ovest, di fronte ai cancelli.",
+      "data": "2022-04-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2022/04/28/cosenza-polizia-municipale-pronta-a-trasferirsi-in-via-degli-stadi-a5b04047-0ae5-4ea7-8740-d414d1604b47/",
+      "immagine": "https://assets.gazzettadelsud.it/2022/04/cosenza-edificio-comunale-via-stadi-970x485.jpg",
+      "licenza": null,
+      "nota": "Tre ingressi sotto le insegne della Cittadella e dello sportello. Confrontare la fascia sopra le grate e le serrande al piano alto.",
+      "sha256": "20579f691fb6c1a5eb3105c8556083908167353aa076605addab3ec3546a2abd"
+    },
+    {
+      "id": "cittadella-cancello",
+      "viste": {
+        "cittadella": "scorcio"
+      },
+      "direzione": "Dal cancello laterale verso le ali interne del polo.",
+      "data": "2022-01-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/440349-cosenza-individuate-le-strutture-per-lhub-vaccinale-pediatrico-il-118-e-la-misericordia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-degli-stadi-covid-tamponi-cosenza-03.jpg",
+      "licenza": null,
+      "nota": "Rientro fra i due corpi, recinzione su muretto e finestratura del primo piano. Il cartello indica un accesso sanitario.",
+      "sha256": "d6f40f4c40f02309a4640045b3f9d19154f82ce6b6f535d85330c49d5c109c4b"
+    },
+    {
+      "id": "cittadella-tettoia",
+      "viste": {
+        "cittadella": "scorcio"
+      },
+      "direzione": "Dal piazzale verso lo spigolo e la tettoia della zona vaccini.",
+      "data": "2021-12-28",
+      "tipoData": "pubblicazione",
+      "autore": "Dario Rondinella",
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/436266-cosenza-file-al-centro-di-via-degli-stadi-per-vaccini-e-tamponi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/fila-via-degli-stadi-covid-vaccini-cosenza-02.jpg",
+      "licenza": null,
+      "nota": "Si distingue il raccordo fra la sala alta e l’ala a due piani. Le tende bianche sono temporanee.",
+      "sha256": "c742f7ea1c809a9430f2ccfe6200ca09ab9a3880f7142122770d2546519afea7"
+    },
+    {
+      "id": "cittadella-fianco",
+      "viste": {
+        "cittadella": "scorcio"
+      },
+      "direzione": "Dal piazzale lungo il fianco rosso verso la pensilina.",
+      "data": "2021-05-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/foto/cronaca/2021/05/01/vax-day-a-cosenza-assembramenti-al-centro-vaccinale-di-via-degli-stadi-2a668055-d0d4-43f3-9870-bcc62f665a9b/",
+      "immagine": "https://assets.gazzettadelsud.it/2021/05/a6d404dd-aeb5-41be-acef-10e9b14f3ac9.jpg",
+      "licenza": null,
+      "nota": "Lo spigolo mostra il paramento cieco, la fascia grigia che gira in sommità e la successione di finestre alte sul fianco.",
+      "sha256": "f13e4757e58241b082aa0fd1ea216338a364a54f420c1d13a8a70d162775dacc"
+    },
+    {
+      "id": "cittadella-gronda",
+      "viste": {
+        "cittadella": "dettaglio"
+      },
+      "direzione": "Dal piazzale verso le finestre sopra la pensilina.",
+      "data": "2021-05-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/foto/cronaca/2021/05/01/vax-day-a-cosenza-assembramenti-al-centro-vaccinale-di-via-degli-stadi-2a668055-d0d4-43f3-9870-bcc62f665a9b/",
+      "immagine": "https://assets.gazzettadelsud.it/2021/05/4add52a2-507f-45de-b8c9-fae0e964b69e.jpg",
+      "licenza": null,
+      "nota": "Altezza delle finestre rispetto alla gronda e dimensione dei pilastri. Il corpo basso copre parte del piano terra.",
+      "sha256": "e54ec5305145bb1144cc8caf4e593fe501fcde93af5bae6ffa8651bb52279956"
+    },
+    {
+      "id": "torri-negozi",
+      "viste": {
+        "torri": "frontale"
+      },
+      "direzione": "Dal marciapiede verso il fronte del basamento con la scala.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Google",
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-03_orig.jpg",
+      "licenza": null,
+      "nota": "Scalinata centrale, campate delle vetrine sotto il portico, balconi chiari e fasce scure ai piani alti. Marchio Google sul bordo della copertura.",
+      "sha256": "b1b205b9148ddc56aaa683346c7c1cf392769cd3e964ea056bc4059275c085e8"
+    },
+    {
+      "id": "torri-incrocio",
+      "viste": {
+        "torri": "scorcio"
+      },
+      "direzione": "Da via degli Stadi verso il lato sud della via, allo spigolo del lotto.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-04_orig.jpg",
+      "licenza": null,
+      "nota": "Due torri in primo piano e una arretrata. Si distinguono l’interruzione del basamento e la distanza fra i primi due corpi.",
+      "sha256": "cd7ff9aa647005dca069eac5b0e469cd6e81b256357192a4a6dad54dc0a74490"
+    },
+    {
+      "id": "torri-viale",
+      "viste": {
+        "torri": "scorcio"
+      },
+      "direzione": "Lungo via degli Stadi verso est, con il complesso a destra.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-12_orig.jpg",
+      "licenza": null,
+      "nota": "Distacco dalla strada e scansione dei lati corti. Il fabbricato sulla destra è ancora al rustico.",
+      "sha256": "edc8f759ca97e68c4b57ffdb106d9d0309aeec59d8e4736888093a7bbe5e9d5b",
+      "storica": true
+    },
+    {
+      "id": "torri-logge",
+      "viste": {
+        "torri": "dettaglio"
+      },
+      "direzione": "Dal piede di una torre guardando in alto, lungo le logge.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-11_orig.jpg",
+      "licenza": null,
+      "nota": "Cambio di colore a metà altezza, fasce verticali scure e balconi a sbalzo. Non consente di distinguere tutte le torri.",
+      "sha256": "ef36b83a56a697ae60dced150e9a084b1fad91bd64d791af56c0418d1962e338"
+    },
+    {
+      "id": "torri-retro",
+      "viste": {
+        "torri": "scorcio"
+      },
+      "direzione": "Dal corsello laterale verso il fianco sopra il corpo basso.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Google",
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-08_orig.jpg",
+      "licenza": null,
+      "nota": "Testata quasi cieca, parapetto della terrazza e finitura dei piani superiori.",
+      "sha256": "8810346a45284ea5bf2c22d3a2daa447c1ce92ed30c2c97f9b467141baaa7a60"
+    },
+    {
+      "id": "torri-podio",
+      "viste": {
+        "torri": "scorcio"
+      },
+      "direzione": "Dall’angolo del portico verso l’accesso laterale.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-16_orig.jpg",
+      "licenza": null,
+      "nota": "Pensilina e vetrine del basamento, pendenza della rampa laterale e attraversamento. Una gru è ancora presente sul retro.",
+      "sha256": "c7679089d944102888eee6fbc84e716e8333ad27ee9ec656315d9215c2a5aeed",
+      "storica": true
+    },
+    {
+      "id": "torri-cantiere",
+      "viste": {
+        "torri": "scorcio"
+      },
+      "direzione": "Dal bordo del lotto verso il fabbricato con impalcatura.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "Grattacieli d’Italia",
+      "url": "https://grattacieliditalia.weebly.com/cosenza.html",
+      "immagine": "https://grattacieliditalia.weebly.com/uploads/2/1/5/7/21573712/cs-via-d-stadi-22_orig.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Fase di costruzione. Leggibili i solai e le sporgenze prima della finitura, senza data di ripresa.",
+      "sha256": "08b5de3afcb07f67e98db7eec77e6c07421c35c2462103f62bfc632fe4fa47f1"
+    },
+    {
+      "id": "ortofoto-via-degli-stadi-140",
+      "viste": {
+        "cittadella": "alto"
+      },
+      "direzione": "Zenitale, nord in alto.",
+      "data": "2025-10-10",
+      "tipoData": "scatto",
+      "autore": "Vantor",
+      "fonte": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=16.233604%2C39.309745&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=16.2332%2C39.308%2C16.2364%2C39.31&imageDisplay=1200%2C1000%2C96&returnGeometry=false&f=json",
+      "immagine": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2332%2C39.308%2C16.2364%2C39.31&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false",
+      "licenza": null,
+      "nota": "Si distinguono i rientri della corte, il tetto della sala alta e l’ingresso arretrato rispetto al viale.",
+      "sha256": "a6124a7bc02b8f47ccb26ca95c57607c99cc9c69f62f7951ef519144d225133e"
+    },
+    {
+      "id": "ortofoto-quattro-torri",
+      "viste": {
+        "torri": "alto"
+      },
+      "direzione": "Zenitale, nord in alto.",
+      "data": "2025-10-10",
+      "tipoData": "scatto",
+      "autore": "Vantor",
+      "fonte": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=16.23074%2C39.30805&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=16.2293%2C39.3069%2C16.2324%2C39.3082&imageDisplay=1200%2C1000%2C96&returnGeometry=false&f=json",
+      "immagine": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2293%2C39.3069%2C16.2324%2C39.3082&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false",
+      "licenza": null,
+      "nota": "Quattro corpi a coppie e un quinto più a sud. Verificare a terra il rapporto fra i blocchi e i basamenti.",
+      "sha256": "af6c46d5f817e960126eb516820db5ab8fc602f849b36cf803f1ab4f8048ed12"
+    },
+    {
+      "id": "via-recinzione-archivio",
+      "viste": {
+        "via-recinzione": "scorcio"
+      },
+      "direzione": "Dal bordo della carreggiata verso la recinzione, attraverso la strada.",
+      "data": "2018-06-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/222567-via-degli-stadi-rally-giornaliero-e-strisce-pedonali-invisibili-lappello-al-sindaco/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/aced46d0-6bda-4d34-9c78-9bd8ef2fea6e-1.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Muretto, pilastri in laterizio, inferriata e facciata oltre gli alberi. Il tratto preciso della via resta da individuare.",
+      "sha256": "0534398c3f3cb45f56df1142b0fa314601c660dd32686fce35d259f2fbbe6ef3"
+    }
+  ]
+}

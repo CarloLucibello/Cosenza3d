@@ -1,0 +1,388 @@
+{
+  "zona": "San Vito-Gigi Marulla e Campo Scuola",
+  "scheda": "marulla",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "stadio": {
+      "nome": "Stadio San Vito-Gigi Marulla",
+      "tipo": "luogo",
+      "sagome": [
+        "3492258727714c79-0"
+      ],
+      "gioco": [
+        -2448,
+        247,
+        -2293,
+        165,
+        -5
+      ],
+      "sopralluogo": "Allineare la porta sud, la pista e la curva Bergamini da entrambe le tribune. Verificare lo stato del cantiere.",
+      "punto": [
+        -2434,
+        -2245
+      ]
+    },
+    "campo-scuola": {
+      "nome": "Campo Scuola",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -2656,
+        252,
+        -2069,
+        49,
+        -12
+      ],
+      "sopralluogo": "Riprendere la gradinata e la testata della copertura bianca e verde dal rettilineo opposto.",
+      "punto": [
+        -2600,
+        -2114
+      ]
+    }
+  },
+  "foto": [
+    {
+      "id": "bergamini-porta",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Dal lato dei distinti verso sud-ovest, dietro la porta sud.",
+      "data": "2026-10-20",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2026/10/20/cosenza-e-tutto-pronto-per-riprendersi-il-marulla-o-quasi/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2026/10/Stadio-Marulla-20102026.jpeg",
+      "licenza": null,
+      "nota": "Recinzione provvisoria, terreno spogliato della pista e vecchie file ancora in posto. La tribuna coperta a destra orienta la vista.",
+      "sha256": "75406cfe83c76080eb6632fbde022276987ba782e4329a9e2c797b36808a9ed7"
+    },
+    {
+      "id": "campo-verso-sud",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Dal prato verso sud-est, con i distinti sulla sinistra.",
+      "data": "2026-11-05",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza Calcio tramite Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2026/11/05/cosenza-calcio-restyling-in-corso-al-marulla-le-immagini-dei-lavori-sul-manto-erboso/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2026/11/IMG_5202.jpg",
+      "licenza": null,
+      "nota": "Si vedono la torre faro, la tribuna est e la curva sullo sfondo. Il servizio riprende immagini social del Cosenza Calcio.",
+      "sha256": "d1fda1cb3e51f3ea621a23331eeaeca19b74b61a40a978e6975829040ec5de44"
+    },
+    {
+      "id": "tribuna-ovest",
+      "viste": {
+        "stadio": "frontale"
+      },
+      "direzione": "Dal campo in direzione della tribuna A, verso ovest.",
+      "data": "2026-12-06",
+      "tipoData": "scatto",
+      "autore": null,
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2026/12/16/cosenza-barletta-al-via-la-prevendita-con-tariffe-natalizie-chiusi-i-settori-curve-rao-e-tribuna-b-scoperta/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2026/12/Tribuna-A-06122026.jpeg",
+      "licenza": null,
+      "nota": "Capriate rosse, vetrata, divisione tra i due ordini e blocchi di sedute. La didascalia indica il 6 dicembre, il servizio è del 16.",
+      "sha256": "fa9b8b82d444835d8addf2d5a911009084b14ab6538f1db3d95458a4fb2a9922"
+    },
+    {
+      "id": "nord-distinti",
+      "viste": {
+        "stadio": "frontale"
+      },
+      "direzione": "Dal campo verso nord-est, fra il settore verde e la tribuna dei distinti.",
+      "data": "2026-11-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-calcio-stadio-marulla-db-rossoblu-comun/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/11/terreno-di-gioco-stadio-MArulla-rizollatura.jpg",
+      "licenza": null,
+      "nota": "Raccordo fra curva, scala, pali di protezione e tetto bianco. Parte della scritta COSENZA è visibile a destra.",
+      "sha256": "cfd6fdf96fb515f3c18232d48994c7123ae19e2f3a6d2a7aa4ea85be7b1101f5"
+    },
+    {
+      "id": "lavori-nord",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Da bordo campo verso le aperture della curva nord.",
+      "data": "2026-11-06",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2026/11/06/cosenza-al-via-i-lavori-anche-sotto-la-curva-nord-allestito-il-cantiere/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2026/11/Lavori-Curva-Nord_2670056403150059225_n.jpg",
+      "licenza": null,
+      "nota": "Mezzo da cantiere e recinzione sotto le file rossoblù. Il servizio riguarda il settore opposto alla Bergamini.",
+      "sha256": "adbe96aec983841541d1d49bc10b23a9fc074234b12f0cc13127b17e2b47b94e"
+    },
+    {
+      "id": "tribuna-scale",
+      "viste": {
+        "stadio": "dettaglio"
+      },
+      "direzione": "Dalla pista verso la tribuna coperta.",
+      "data": "2026-10-29",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2026/10/29/cosenza-corsa-contro-il-tempo-lavori-a-ritmi-spediti-al-marulla/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2026/10/Sopralluogo-e-pulizie-stadio-Marulla-29102026_5.jpeg",
+      "licenza": null,
+      "nota": "Scala trasversale, ingresso sotto le file, colore dei sedili e parete posteriore con stemma.",
+      "sha256": "bb6ed2b41f5cba2f09e39f06d0b723550adffdfe5c73aedda384fe8bc1729cde"
+    },
+    {
+      "id": "lettore-varco",
+      "viste": {
+        "stadio": "dettaglio"
+      },
+      "direzione": "Ravvicinata dall’esterno verso il lettore del tornello.",
+      "data": "2026-10-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2026/10/28/cosenza-ore-decisive-si-decide-per-il-ritorno-al-marulla/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2026/10/Tornello.jpeg",
+      "licenza": null,
+      "nota": "Controllo luminoso e barra del varco. La ripresa notturna non consente di valutare i colori del metallo.",
+      "sha256": "2196a622bf91c1e96a013635e51de0e9e02846ba4208087d3ee1498a8f031eb4"
+    },
+    {
+      "id": "bergamini-lavori",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Dalla tribuna ovest verso sud-est, con i distinti a sinistra.",
+      "data": "2026-09-29",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2026/09/29/cosenza-addio-alla-curva-bergamini-partiti-i-lavori-per-la-nuova-tribuna-corsa-contro-il-tempo-per-il-ritorno-al-marulla/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2026/09/Cantiere-stadioMarulla_2026-09-29-at-13.16.36.jpeg",
+      "licenza": null,
+      "nota": "Pista interrotta da barriere e mezzi davanti alla curva. L’articolo è di Andrea Rosito, lo scatto non è firmato separatamente.",
+      "sha256": "95eb772cadccb0e30e3d071a557faf1da4a6d85ffc3c43452589aafa08041d74"
+    },
+    {
+      "id": "bergamini-alto",
+      "viste": {
+        "stadio": "alto"
+      },
+      "direzione": "Da sopra la curva sud verso nord.",
+      "data": "2026-09-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/09/28/cosenza-al-via-i-lavori-di-restyling-del-san-vito-marulla/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/09/Stadio-marulla-cosenza.jpeg",
+      "licenza": null,
+      "nota": "Mezzi sulla pista, varchi e recinzioni. Riscontro dall’alto all’avvio dei lavori, prima di eventuali nuovi gradoni.",
+      "sha256": "ac8a7c513201b72c884081b2a2a4dbfd29c0bb0e9c363dc3190b591d7b308010"
+    },
+    {
+      "id": "anello-dal-cielo",
+      "viste": {
+        "stadio": "alto"
+      },
+      "direzione": "Da sud verso nord, sopra la curva Bergamini.",
+      "data": "2026-09-03",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/stadio-marulla-cosenza-vista-dallalto/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Stadio-Marulla-Cosenza-vista-dallalto.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Ingresso esterno, alberi e distanza della porta dalla pista prima dei lavori. La data è quella del file nell’archivio editoriale.",
+      "sha256": "ee1efc306e42e60386fd6e22eb26e1427082bd3f72595f1627f9e5b3a8b043c1"
+    },
+    {
+      "id": "porte-in-asse",
+      "viste": {
+        "stadio": "alto"
+      },
+      "direzione": "Sull’asse del campo verso il settore verde a nord.",
+      "data": "2026-09-02",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/consiglio-di-stato-cosenza-calcio-marulla-sent/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Stadio-MArulla-campo-erba-.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Rapporto fra porte, bordo pista e curve prima del cantiere. La prospettiva impedisce di misurare direttamente la distanza.",
+      "sha256": "2a09f9769c63cbb987fb75fbbd3631b88a755e66cd1467795867e572e42385f8"
+    },
+    {
+      "id": "copertura-ovest",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Da bordo campo verso la copertura ovest, dal basso.",
+      "data": "2026-07-30",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/lavori-al-marulla-cosenza-calcio-crediti-comune/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/Stadio-Marulla-Cosenza-Calcio.jpg",
+      "licenza": null,
+      "nota": "Sostegni dietro i sedili, sporgenza del tetto e posizione delle panchine.",
+      "sha256": "6b2a051fc19eba17fdfe0f6f7e40162ab899670abbf03070e93f47195d6e08fd"
+    },
+    {
+      "id": "curva-sud-2023",
+      "viste": {
+        "stadio": "frontale"
+      },
+      "direzione": "Dietro la porta verso la Bergamini.",
+      "data": "2023-05-20",
+      "tipoData": "pubblicazione",
+      "autore": "Andrea Rosito",
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2023/05/20/le-immagini-di-cosenza-cagliari-nella-fotogallery-di-tifocosenza/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2023/05/DSC_8849.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Rete, cartelloni e posizione dei tifosi prima dei lavori.",
+      "sha256": "933633e7b7068e18aa7e5314298034b3bbe1c4948383e9194e22cdc597fa18ff"
+    },
+    {
+      "id": "curva-nord-2023",
+      "viste": {
+        "stadio": "frontale"
+      },
+      "direzione": "Dal campo verso la curva Catena.",
+      "data": "2023-05-20",
+      "tipoData": "pubblicazione",
+      "autore": "Andrea Rosito",
+      "fonte": "Tifo Cosenza",
+      "url": "https://www.tifocosenza.it/2023/05/20/le-immagini-di-cosenza-cagliari-nella-fotogallery-di-tifocosenza/",
+      "immagine": "https://www.tifocosenza.it/wp-content/uploads/2023/05/DSC_8740.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Scala dei due ordini e fascia orizzontale tra le gradinate durante Cosenza-Cagliari.",
+      "sha256": "ce8b2c5bd53863f7f8780ed876a11588327b84ceb9d5e5b3e623963e86f88b62"
+    },
+    {
+      "id": "tornelli-esterni",
+      "viste": {
+        "stadio": "frontale"
+      },
+      "direzione": "Di fronte ai due passaggi, dall’esterno della recinzione.",
+      "data": "2008-09",
+      "tipoData": "scatto",
+      "autore": "Iaconianni family",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Tornelli_San_Vito_2.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/6/6e/Tornelli_San_Vito_2.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Montanti, gabbia metallica e lettori in uso nel 2008. Verificare i varchi attuali.",
+      "sha256": "3c3e39d050faea124fd5ea5d4edc3b4a1a133b8c82e9020e0bfb9328b7212c30"
+    },
+    {
+      "id": "tornelli-lettore",
+      "viste": {
+        "stadio": "dettaglio"
+      },
+      "direzione": "Dall’esterno verso il terminale e le sbarre rotanti.",
+      "data": "2008-09",
+      "tipoData": "scatto",
+      "autore": "Iaconianni family",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Tornelli_San_Vito.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/5/54/Tornelli_San_Vito.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "storica": true,
+      "nota": "Dettaglio del terminale e della struttura che lo sostiene nel 2008.",
+      "sha256": "4eacdc82e6846f1a6087bc2e67a7ca3f525ed07c02322b12919ea049f69d66b9"
+    },
+    {
+      "id": "campo-curva",
+      "viste": {
+        "campo-scuola": "scorcio"
+      },
+      "direzione": "Da fuori pista verso la curva e la copertura bianca e verde.",
+      "data": "2023-06-21",
+      "tipoData": "intervento",
+      "autore": null,
+      "fonte": "Polytan",
+      "url": "https://www.polytan.com/en/references/campo-scuola-cosenza",
+      "immagine": "https://cdn.prod.website-files.com/6579a21f33412772f555067b/658566bf828439bfa7c4308a_cosenza_030.avif",
+      "licenza": null,
+      "nota": "Sei corsie blu, pedane rosse, siepe e copertura a botte. Data dell’intervento riportata da Polytan.",
+      "sha256": "086e09ef5766e72ee8fdb5dcf44294f70ff3603b62ec8c8fa4d5bd18e0f3cd7d"
+    },
+    {
+      "id": "campo-rettilineo",
+      "viste": {
+        "campo-scuola": "scorcio"
+      },
+      "direzione": "Dal margine della siepe verso la curva e i fari dello stadio.",
+      "data": "2023-06-21",
+      "tipoData": "intervento",
+      "autore": null,
+      "fonte": "Polytan",
+      "url": "https://www.polytan.com/en/references/campo-scuola-cosenza",
+      "immagine": "https://cdn.prod.website-files.com/6579a21f33412772f555067b/658566c0828439bfa7c430cc_cosenza_044.avif",
+      "licenza": null,
+      "nota": "Cordolo interno, raccordo delle corsie e distanza dalla zona tecnica. Data dell’intervento.",
+      "sha256": "6d645ea86d677abbd087cf0e8ca5bd268f6deff1ee811d021460cad08cf27e2d"
+    },
+    {
+      "id": "campo-inaugurazione",
+      "viste": {
+        "campo-scuola": "dettaglio"
+      },
+      "direzione": "Dal bordo verso la cerimonia sul rettilineo.",
+      "data": "2023-09-26",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "FIDAL Calabria",
+      "url": "https://www.fidal.it/content/Inaugurata-la-pista-di-atletica-del-Campo-San-Vito/158148",
+      "immagine": "https://www.fidal.it/upload/Calabria/TOPnews/InaugurazionePistaCS.jpg",
+      "licenza": null,
+      "nota": "Colore del manto e numerazione delle corsie al taglio del nastro. Le persone nascondono il resto della pista.",
+      "sha256": "a0dcf9c150630408137b0267cc01f754cc68a692b941d732ad9f0677498457a1"
+    },
+    {
+      "id": "campo-premiazione",
+      "viste": {
+        "campo-scuola": "dettaglio"
+      },
+      "direzione": "Dal lato della pista verso il prato.",
+      "data": "2023-09-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "FIDAL Calabria",
+      "url": "https://www.fidal.it/content/A-Cosenza-assegnati-i-titoli-individuali-Cadetti-e-Cadette/158170",
+      "immagine": "https://www.fidal.it/upload/Calabria/Foto2023/PREMIAZIONEGIAVELLOTTOCF_thb.jpg",
+      "licenza": null,
+      "nota": "Sul fondo si distinguono prato, bordo blu e siepe. Risoluzione insufficiente per misure.",
+      "sha256": "97b60357ee93185c66b1b280ce694643c5267054d32095775d83e3c3dd23bf93"
+    },
+    {
+      "id": "ortofoto-stadio",
+      "viste": {
+        "stadio": "alto",
+        "campo-scuola": "alto"
+      },
+      "direzione": "Zenitale, nord in alto.",
+      "data": "2025-10-10",
+      "tipoData": "scatto",
+      "autore": "Vantor",
+      "fonte": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=16.23088%2C39.31003&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=16.2275%2C39.3079%2C16.2331%2C39.3119&imageDisplay=1200%2C1000%2C96&returnGeometry=false&f=json",
+      "immagine": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2275%2C39.3079%2C16.2331%2C39.3119&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false",
+      "licenza": null,
+      "nota": "Limiti della pista blu del Campo Scuola, forma della copertura vicina e anello del Marulla prima del cantiere del 2026.",
+      "sha256": "41e015bae28a8efe7c6aa99560d9ae8402fa32afc1f90f2b8e8e8b9740030965"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "zona": "Chiesa delle Cappuccinelle",
+  "scheda": "cappuccinelle",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "chiesa": {
+      "nome": "Monastero delle Cappuccinelle e chiesa di Santa Croce",
+      "tipo": "luogo",
+      "sagome": [
+        "73a4df1d34af4aa9-0",
+        "1a12edde3ea84c88-0"
+      ],
+      "gioco": [
+        -144,
+        362,
+        -102,
+        159,
+        -14
+      ],
+      "punto": [
+        -120,
+        27
+      ],
+      "sopralluogo": "Verificare portale in tufo, rosone a torciglione, corpi annessi e cortile."
+    }
+  },
+  "foto": [
+    {
+      "id": "cappuccinelle-cosenza20231-jpg",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Da quota rialzata, sulla città storica.",
+      "data": "2023-04-22",
+      "tipoData": "scatto",
+      "autore": "Pianopera",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza20231.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Cosenza20231.jpg/960px-Cosenza20231.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Veduta ampia di tetti e pendio: il complesso entra nel contesto, ma i dettagli sono troppo piccoli per misurare il fronte.",
+      "sha256": "ace5e08fd8d0146aa1537609da67f3b6feed0dc113aa49f90362a60034515d09"
+    },
+    {
+      "id": "cappuccinelle-crati-river-and-busento-river-cosenza-jpg",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Dalla confluenza verso il colle del Castello.",
+      "data": "2017-05-21",
+      "tipoData": "scatto",
+      "autore": "Asia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACrati_River_and_Busento_River_(Cosenza).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Crati_River_and_Busento_River_%28Cosenza%29.jpg/960px-Crati_River_and_Busento_River_%28Cosenza%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rapporto fra il complesso e il tessuto sulla collina. Non è una vista di dettaglio della chiesa.",
+      "sha256": "181452abac152b6a490828d86c0889acf4cb5b24be3f3bd6d4fdc7ec77d74a2d"
+    }
+  ]
+}

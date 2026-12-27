@@ -1,0 +1,319 @@
+{
+  "zona": "Città 2000",
+  "scheda": "citta2000",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "rotatoria": {
+      "nome": "Rotatoria e sottopasso",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -1395,
+        262,
+        -2267,
+        108,
+        -17
+      ],
+      "sopralluogo": "Ripetere la vista lungo la rampa dopo l’apertura. Includere il portale, i cordoli e le frecce.",
+      "punto": [
+        -1381,
+        -2259
+      ]
+    },
+    "condominio-ovest": {
+      "nome": "Condominio a ovest",
+      "tipo": "isolato",
+      "sagome": [
+        "d55791979e084427-0"
+      ],
+      "gioco": [
+        -1371,
+        260,
+        -2264,
+        251,
+        3
+      ],
+      "sopralluogo": "Riprendere per intero entrambi i lati dello spigolo con la tenda azzurra, fino alla gronda.",
+      "punto": [
+        -1419,
+        -2253
+      ]
+    },
+    "negozi-g22": {
+      "nome": "Isolato a nord-est, G22",
+      "tipo": "isolato",
+      "sagome": [
+        "43b8c3926c5849eb-0"
+      ],
+      "gioco": [
+        -1388,
+        263,
+        -2240,
+        38,
+        5
+      ],
+      "sopralluogo": "Rilevare il fronte con le vetrine, le ali lungo la rampa e il lato verso via De Nicola.",
+      "punto": [
+        -1331,
+        -2302
+      ]
+    },
+    "corpo-lineare": {
+      "nome": "Corpo lineare a sud della rampa",
+      "tipo": "isolato",
+      "sagome": [
+        "15b40722f63d4939-0"
+      ],
+      "gioco": [
+        -1306,
+        268,
+        -2235,
+        227,
+        -7
+      ],
+      "sopralluogo": "Riprendere la fila di balconi a tre piani e le testate dal lato del sottopasso.",
+      "punto": [
+        -1362,
+        -2176
+      ]
+    },
+    "residenze-ovest": {
+      "nome": "Residenze a nord, corpo ovest",
+      "tipo": "isolato",
+      "sagome": [
+        "3a037557a04d4dbd-0"
+      ],
+      "gioco": [
+        -1360,
+        262,
+        -2348,
+        308,
+        7
+      ],
+      "sopralluogo": "Dalla traversa a nord di G22 fotografare le ali e gli arretramenti del corpo ovest.",
+      "punto": [
+        -1403,
+        -2384
+      ]
+    },
+    "residenze-est": {
+      "nome": "Residenze a nord, corpo est",
+      "tipo": "isolato",
+      "sagome": [
+        "42e5a7e5e7b64fcc-0"
+      ],
+      "gioco": [
+        -1362,
+        267,
+        -2348,
+        42,
+        1
+      ],
+      "sopralluogo": "Proseguire a est sulla stessa traversa, includendo i balconi e la testata verso l’A2.",
+      "punto": [
+        -1334,
+        -2387
+      ]
+    },
+    "residenze-quartiere": {
+      "nome": "Città 2000, balconi bianchi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Identificare il civico accanto al fabbricato basso giallo prima di assegnare la foto a una sagoma."
+    }
+  },
+  "foto": [
+    {
+      "id": "verso-sottopasso",
+      "viste": {
+        "rotatoria": "alto",
+        "negozi-g22": "dettaglio"
+      },
+      "direzione": "Dalla rotatoria verso est-sud-est, in asse con la rampa (circa 106°).",
+      "data": "2024-11-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok3.jpg",
+      "licenza": null,
+      "nota": "Spartitraffico, segnaletica a portale, stalli a pettine e insegna G22 a sinistra. Il portale del sottopasso rimane fuori campo.",
+      "sha256": "5ad7f7d0c4d58483895400dd05dd615d0b70102feb1d3e356ebf302411cf277f"
+    },
+    {
+      "id": "apertura-rotatoria",
+      "viste": {
+        "rotatoria": "frontale",
+        "condominio-ovest": "scorcio"
+      },
+      "direzione": "Dalla carreggiata verso ovest, al di là dell’anello.",
+      "data": "2024-11-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-inaugurata-la-nuova-rotonda-a-citta-2000-caruso-segno-di-rinascita-di-un-quartiere-abbandonato/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/11/rotonda-citta-2000-01.jpg",
+      "licenza": null,
+      "nota": "Segnali blu su pali gialli, precedenze e cordoli bicolori. La tenda azzurra sotto i balconi identifica l’angolo del condominio ovest.",
+      "sha256": "190c2af75700d3236516fb066d114e6197314af61ccfb0435322dfa524c04c27"
+    },
+    {
+      "id": "parcheggio-g22",
+      "viste": {
+        "rotatoria": "alto",
+        "negozi-g22": "alto"
+      },
+      "direzione": "Dall’alto verso l’angolo nord-est.",
+      "data": "2024-11-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok5.jpg",
+      "licenza": null,
+      "nota": "Angolo del negozio, aiuola, vetrate e tetto del corpo basso vicino. Non sono visibili i piani superiori.",
+      "sha256": "df7b3a055f34ba248e5b79fbd0ee98316198773bdea0e5c4e633be9a2b828d11"
+    },
+    {
+      "id": "geometria-rotatoria",
+      "viste": {
+        "rotatoria": "alto",
+        "negozi-g22": "dettaglio"
+      },
+      "direzione": "In asse verso la rampa, più in alto rispetto alla vista dello spartitraffico.",
+      "data": "2024-11-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok.jpg",
+      "licenza": null,
+      "nota": "Intero anello, corona di masselli, disegno della ghiaia, lampione e punto di attacco dei quattro rami.",
+      "sha256": "709beaeea7c9500cb8e08b081dc9988dfc528af020eb24c9a1842f62f3e41917"
+    },
+    {
+      "id": "passaggi-rotatoria",
+      "viste": {
+        "rotatoria": "dettaglio"
+      },
+      "direzione": "Dall’alto verso l’angolo fra marciapiede e corona.",
+      "data": "2024-11-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok2.jpg",
+      "licenza": null,
+      "nota": "Raccordo dei cordoli con il passo pedonale e limite della siepe.",
+      "sha256": "3c0139393f331949c3fbfdfe6f3fa956325557012b1135716be3d5fa5e1b42dc"
+    },
+    {
+      "id": "rotatoria-muro",
+      "viste": {
+        "rotatoria": "scorcio"
+      },
+      "direzione": "Dal piano stradale verso il muro con cartello Città 2000.",
+      "data": "2024-11-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/11/Rotonda-Citta2000_1.jpg",
+      "licenza": null,
+      "nota": "Marciapiede e bordo dell’aiuola, prima della segnaletica definitiva.",
+      "sha256": "fc1d869fe900acd8807a66f2230916792dbc6e31c9b63c4a45c514773646c6c2"
+    },
+    {
+      "id": "cantiere-anello",
+      "viste": {
+        "rotatoria": "alto",
+        "condominio-ovest": "alto"
+      },
+      "direzione": "Da sopra i parcheggi presso G22, verso ovest.",
+      "data": "2024-11-04",
+      "tipoData": "caricamento",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/rotatoria-via-degli-stadi-citta-2000/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/11/rotatoria-via-degli-stadi-citta-2000.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Corona in posa e posizione del condominio con tenda azzurra rispetto al cartello G22.",
+      "sha256": "36b3e0df9cac87e50ca7c5866cd49bf0527abab7b955935fbb653738ac79b0d8"
+    },
+    {
+      "id": "cantiere-negozi",
+      "viste": {
+        "rotatoria": "dettaglio",
+        "condominio-ovest": "dettaglio"
+      },
+      "direzione": "Dal bordo dello scavo verso il negozio d’angolo a ovest.",
+      "data": "2024-09-28",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/la-rotatoria-a-citta-2000-sopralluogo-del-sindaco-disagi-inevitabili-ma-migliorera-laccesso-al-quartiere/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/09/Citta2000.jpeg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Fasce di intonaco, ringhiere e tenda sopra la vetrina. Lo scavo nasconde la base del fronte.",
+      "sha256": "3ae14973949cd9ec7050e548febdd251ebf9dff19d280d79db74a96370b35276"
+    },
+    {
+      "id": "angolo-carrefour",
+      "viste": {
+        "condominio-ovest": "scorcio",
+        "rotatoria": "dettaglio"
+      },
+      "direzione": "Verso sud-ovest, all’angolo con la strada in salita.",
+      "data": "2024-09-11",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-realizzazione-della-rotatoria-di-citta-2000-modifiche-alla-viabilita/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/09/rotonda-citta-2000.jpg",
+      "licenza": null,
+      "nota": "Balconi sporgenti e rivestimento del negozio prima dei lavori. L’insegna cambia fra settembre e novembre, la tenda resta riconoscibile.",
+      "sha256": "f55ed1e944a95cb44c446d5ddbcc519623166df85393a0b200fe148f8e234c2e"
+    },
+    {
+      "id": "ortofoto-citta-2000",
+      "viste": {
+        "rotatoria": "alto",
+        "condominio-ovest": "alto",
+        "negozi-g22": "alto",
+        "corpo-lineare": "alto",
+        "residenze-ovest": "alto",
+        "residenze-est": "alto"
+      },
+      "direzione": "Zenitale, nord in alto.",
+      "data": "2025-10-10",
+      "tipoData": "scatto",
+      "autore": "Vantor",
+      "fonte": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=16.243059%2C39.310035&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=16.2415%2C39.3084%2C16.245%2C39.3118&imageDisplay=1200%2C1000%2C96&returnGeometry=false&f=json",
+      "immagine": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2415%2C39.3084%2C16.245%2C39.3118&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false",
+      "licenza": null,
+      "nota": "Rotatoria completa, trincea della rampa, corpi a L e filari di tetti a sud. Non permette di contare le finestre.",
+      "sha256": "daedf38a2d23d8b76a9be5d227950ceb97a8fd2e4cc8a97e8234477c471b211d"
+    },
+    {
+      "id": "residenze-quartiere-archivio",
+      "viste": {
+        "residenze-quartiere": "scorcio"
+      },
+      "direzione": "Dalla carreggiata verso lo spigolo e le due ali del condominio.",
+      "data": "2019-03-26",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/284806-dopo-sei-anni-di-solleciti-il-comune-di-cosenza-interviene-sulle-strade-di-citta-2000/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/citta2000cosenza.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Parapetti bianchi continui a spigolo smussato, pannelli ocra e negozi a piano terra. Immagine con marchio Subito. Posizione esatta da confermare.",
+      "sha256": "320e7864a14c94088d3e88ba137cef5cb1155f3883574cc614aed13a8ae3b7bb"
+    }
+  ]
+}

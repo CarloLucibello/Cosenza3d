@@ -1,0 +1,664 @@
+{
+  "zona": "Quartieri ovest e fascia intermedia",
+  "scheda": "quartieri",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "bretella-stadi": {
+      "nome": "Via degli Stadi, rotatoria e contesto a sud",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Identificare l’innesto esatto della rotatoria e distinguere la viabilità esistente dal progetto annunciato."
+    },
+    "parco-inclusivo": {
+      "nome": "Parco giochi inclusivo di via degli Stadi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Confrontare le recinzioni, gli accessi e la disposizione delle attrezzature."
+    },
+    "serra-spiga-strada": {
+      "nome": "Nuova strada Serra Spiga–Mendicino",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -1982,
+        374,
+        -1479,
+        294,
+        -30
+      ],
+      "punto": [
+        -2115,
+        -1538
+      ],
+      "sopralluogo": "Localizzare i punti di ripresa e verificare imbocchi, segnaletica e sistemazione delle scarpate."
+    },
+    "ex-circoscrizione": {
+      "nome": "Ex circoscrizione di via Popilia",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Confermare il civico e se l’edificio è ancora chiuso. Riprendere i quattro lati e il portico."
+    },
+    "scorza": {
+      "nome": "Area scolastica di via Popilia e Liceo Scorza",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -318,
+        342,
+        -2294,
+        318,
+        -40
+      ],
+      "punto": [
+        -398,
+        -2382
+      ],
+      "sopralluogo": "Verificare il perimetro del campus, i corpi collegati e la strada di accesso."
+    },
+    "piazza-razza": {
+      "nome": "Piazza dei Caduti di Razzà, via Popilia",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Confermare i confini della piazza, le alberature e gli arredi dopo gli interventi annunciati."
+    },
+    "campetti-popilia": {
+      "nome": "Campetti Pro Cosenza, via Popilia",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Confermare il sito dei campi e il rapporto con gli isolati circostanti."
+    },
+    "via-panebianco": {
+      "nome": "Via Panebianco, asse commerciale",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Individuare il tratto e fotografare entrambi i fronti, gli incroci e gli ingressi dei grandi esercizi."
+    },
+    "ipercoop": {
+      "nome": "Ipercoop di via Panebianco",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -968,
+        312,
+        -2561,
+        311,
+        -32
+      ],
+      "punto": [
+        -1041,
+        -2625
+      ],
+      "sopralluogo": "Verificare la posizione rispetto all’asse stradale e i volumi di ingresso e parcheggio."
+    },
+    "tabacchi": {
+      "nome": "Tabacchi e lotto, via Panebianco",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Ritrovare l’attività. L’immagine documenta soprattutto insegna e vetrina, non il fronte dell’isolato."
+    },
+    "autostazione": {
+      "nome": "Autostazione di Cosenza",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -432,
+        330,
+        -1495,
+        319,
+        -32
+      ],
+      "punto": [
+        -509,
+        -1584
+      ],
+      "sopralluogo": "Riprendere l’edificio dall’esterno e verificare quali ingressi e servizi siano ancora attivi."
+    },
+    "piazzale-autostazione": {
+      "nome": "Piazzale dell’autostazione",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -575,
+        311,
+        -1525,
+        48,
+        -34
+      ],
+      "punto": [
+        -509,
+        -1584
+      ],
+      "sopralluogo": "Confrontare accessi, pavimentazione e margini del piazzale. L’inquadratura non isola l’edificio della stazione."
+    },
+    "tribunale": {
+      "nome": "Palazzo di Giustizia di Cosenza",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -687,
+        317,
+        -2254,
+        318,
+        -32
+      ],
+      "punto": [
+        -761,
+        -2336
+      ],
+      "sopralluogo": "Rilevare il fronte d’ingresso, i lati e il rapporto con il parcheggio. Associare poi le sagome EUBUCCO."
+    },
+    "annunziata": {
+      "nome": "Ospedale civile dell’Annunziata",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -796,
+        338,
+        -404,
+        322,
+        -30
+      ],
+      "punto": [
+        -875,
+        -505
+      ],
+      "sopralluogo": "Aggiornare i prospetti e distinguere ingresso principale, pronto soccorso e corpi aggiunti."
+    },
+    "viale-repubblica": {
+      "nome": "Rotatoria su viale della Repubblica",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Verificare quale rotatoria mostra l’articolo e completare i fronti che la circondano."
+    }
+  },
+  "foto": [
+    {
+      "id": "qc-214848",
+      "viste": {
+        "parco-inclusivo": "frontale"
+      },
+      "direzione": "Dal marciapiede verso la recinzione del parco. Il verso preciso non è dichiarato.",
+      "data": "2023-10-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-su-sky-il-documentario-sul-parco-giochi-inclusivo-di-via-degli-stadi/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/10/parco-giochi-inclusivo-via-degli-stadi.jpg",
+      "licenza": null,
+      "nota": "Recinzione colorata, insegna del parco e giochi. Utile per arredi e limite del lotto. L’inquadratura non mostra l’intero parco.",
+      "sha256": "52127bb3f93d12692447f6ee5135e0e65f3f547dc6ed44cd7ce56e8905e616b8"
+    },
+    {
+      "id": "qc-218404",
+      "viste": {
+        "bretella-stadi": "scorcio"
+      },
+      "direzione": "Dal fronte residenziale verso il prospetto con targa. Direzione cardinale non ricavabile.",
+      "data": "2023-12-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/targa-dedicata-allo-storico-tifoso-del-cosenza-gigino-lupo-cancellata-dal-tempo/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/12/targa-gigino-lupo-via-degli-stadi.jpg",
+      "licenza": null,
+      "nota": "Facciata condominiale, balconi, aperture protette, pannelli al piano terra e alberi in primo piano. La targa citata nell’articolo non è leggibile in questa immagine.",
+      "sha256": "3d07f38dd4bd494945040cdbb9e41d032e8208479f463a03d715e40487f1cc8c"
+    },
+    {
+      "id": "qc-115169",
+      "viste": {
+        "bretella-stadi": "scorcio"
+      },
+      "direzione": "Dalla carreggiata verso la rotatoria e il profilo dello stadio, direzione cardinale non stimabile.",
+      "data": "2019-08-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/310077-strade-chiuse-intorno-allo-stadio-marulla-per-cosenza-salernitana/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-degli-stadi-rotonda-stadio-marulla.jpg",
+      "licenza": null,
+      "nota": "Aiola circolare, segnaletica, pali luce e sullo sfondo il margine dello stadio. Utile per la viabilità di accesso.",
+      "sha256": "113d7c2f9eb949739bfabe1e48dec75943d236798447f519ec225061b20bb470"
+    },
+    {
+      "id": "qc-300348",
+      "viste": {
+        "serra-spiga-strada": "scorcio"
+      },
+      "direzione": "Lungo la nuova carreggiata verso l’imbocco tra le scarpate. Verso cardinale non noto.",
+      "data": "2026-08-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/addio-semaforo-aperta-strada-serra-spiga-mendic/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Nuova-strada-Serra-Spiga-Mendicino-01.jpg",
+      "licenza": null,
+      "nota": "Tratto appena asfaltato, scarpate e cartelli di precedenza. Ripresa ampia del nuovo asse.",
+      "sha256": "1147bee8363a030ec91384e40ade50248357072e3e5858e0fab1403c412dcd14"
+    },
+    {
+      "id": "qc-300349",
+      "viste": {
+        "serra-spiga-strada": "scorcio"
+      },
+      "direzione": "Dal margine della strada verso la biforcazione e il segnale di direzione obbligatoria.",
+      "data": "2026-08-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/addio-semaforo-aperta-strada-serra-spiga-mendic/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Nuova-strada-Serra-Spiga-Mendicino-02.jpg",
+      "licenza": null,
+      "nota": "Segnaletica, cordolo e innesto della bretella. Il cartello aiuta a distinguere il nodo stradale.",
+      "sha256": "a87a367808edee30a86162d5f72f1f4fb6afd0fc07308cfbc3d422945f36e2bf"
+    },
+    {
+      "id": "qc-300350",
+      "viste": {
+        "serra-spiga-strada": "scorcio"
+      },
+      "direzione": "Da un’estremità della bretella lungo la curva, verso la vegetazione. Orientamento non identificato.",
+      "data": "2026-08-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/addio-semaforo-aperta-strada-serra-spiga-mendic/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Nuova-strada-Serra-Spiga-Mendicino-03.jpg",
+      "licenza": null,
+      "nota": "Curva asfaltata, scarpata e accesso laterale. Mostra il tracciato e l’ampiezza della curva.",
+      "sha256": "c00e505c63d1904e57f211e5dcaace7758f596a7c7b353c8423efc0b9744110d"
+    },
+    {
+      "id": "qc-300351",
+      "viste": {
+        "serra-spiga-strada": "scorcio"
+      },
+      "direzione": "Lungo l’asse della strada verso la curva e il cartello di limite.",
+      "data": "2026-08-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/addio-semaforo-aperta-strada-serra-spiga-mendic/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Nuova-strada-Serra-Spiga-Mendicino-04.jpg",
+      "licenza": null,
+      "nota": "Carreggiata, segnaletica 30 e spalle verdi. Vista longitudinale del tratto.",
+      "sha256": "5331cd929573439660e400b34e3d7ca17b779c138306fbbb69db5abb7e696a33"
+    },
+    {
+      "id": "qc-300352",
+      "viste": {
+        "serra-spiga-strada": "scorcio"
+      },
+      "direzione": "Ripresa assiale dalla carreggiata verso l’imbocco alberato.",
+      "data": "2026-08-07",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/addio-semaforo-aperta-strada-serra-spiga-mendic/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Nuova-strada-Serra-Spiga-Mendicino-05.jpg",
+      "licenza": null,
+      "nota": "Nuovo fondo stradale e bordi non urbanizzati. Simile alla foto 300351, ma con differente distanza e punto di vista.",
+      "sha256": "a6a61944147be671447f7594104c6dc513e7740e7876c04313d5b878f2723214"
+    },
+    {
+      "id": "qc-303932",
+      "viste": {
+        "ex-circoscrizione": "scorcio"
+      },
+      "direzione": "Dal piazzale verso l’ingresso sotto il portico. Orientamento cardinale non stimabile.",
+      "data": "2026-09-23",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/ex-circoscrizione-via-popilia-cipparrone/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/cosenza-via-popilia-ex-circoscrizione-nota-cipparrone.jpg",
+      "licenza": null,
+      "nota": "Edificio basso con pilotis e pensilina profonda, serramenti e volume laterale. La foto documenta l’ex circoscrizione, non ne chiarisce lo stato interno.",
+      "sha256": "51a1514a46a184b46c3aaa184a4310f08810c6e2b4bea38340803befafff4842"
+    },
+    {
+      "id": "qc-302168",
+      "viste": {
+        "scorza": "scorcio"
+      },
+      "direzione": "Dal piazzale verso i corpi scolastici. Verso cardinale non noto.",
+      "data": "2026-09-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/interventi-scuole-cosenza-123mila-via-popilia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/area-scolastica-via-popilia-cosenza.jpg",
+      "licenza": null,
+      "nota": "Due volumi scolastici, finestrature ripetute e area carrabile. Utile per l’impianto e la distanza fra i corpi.",
+      "sha256": "521fc79192b9b5ef55e342e3dab57bc7b995bbc63d0b53723a465b24f5e5f931"
+    },
+    {
+      "id": "qc-302170",
+      "viste": {
+        "scorza": "scorcio"
+      },
+      "direzione": "Lungo la recinzione scolastica, verso il fabbricato rosso e la strada.",
+      "data": "2026-09-01",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/interventi-scuole-cosenza-123mila-via-popilia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/area-scolastica-via-popilia-scorza-cosenza.jpg",
+      "licenza": null,
+      "nota": "Recinzione, alberature, edificio rosso e marciapiede. Inquadratura di accesso, non planimetrica.",
+      "sha256": "793bad638113c930ee55f773dd74b26ca02050a125e79f50cbe93d39c9a9df82"
+    },
+    {
+      "id": "qc-278116",
+      "viste": {
+        "piazza-razza": "scorcio"
+      },
+      "direzione": "Dal margine della piazza verso i blocchi residenziali e il percorso centrale.",
+      "data": "2025-12-11",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-300mila-piazza-caduti-di-razza-popilia/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/12/cosenza-piazza-caduti-di-Razza-via-popilia.jpg",
+      "licenza": null,
+      "nota": "Spazio aperto tra edifici, alberature giovani e pavimentazione. L’articolo annuncia lavori, ma la foto mostra lo stato documentato al momento della pubblicazione.",
+      "sha256": "9c2bfc277a30ba1970351782725e7f26d6579cfaa8a0565f77ca57e17206d120"
+    },
+    {
+      "id": "qc-92166",
+      "viste": {
+        "campetti-popilia": "alto"
+      },
+      "direzione": "Ripresa obliqua dall’alto verso il campo da calcio e le piste.",
+      "data": "2018-04-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/212873-cosenza-lite-e-pugni-durante-la-partita-a-calcio-dei-figli-daspo-per-due-genitori/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/campetti-procosenza-via-popilia.jpg",
+      "licenza": null,
+      "nota": "Campo in erba sintetica, pista azzurra e campo secondario. Buona lettura della disposizione, ma la data di ripresa non è dichiarata.",
+      "sha256": "a72780ce52675357bbe608714ce1ac631d1bfe2ce1b260985ecb7a9301dda9c7"
+    },
+    {
+      "id": "qc-105415",
+      "viste": {
+        "via-panebianco": "scorcio"
+      },
+      "direzione": "Lungo la strada verso la successione dei fronti commerciali. Verso cardinale non stimabile.",
+      "data": "2019-02-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/276856-insultata-e-schiaffeggiata-su-via-panebianco-per-aver-difeso-lamico-africano/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/Via-Panebianco-4.jpg",
+      "licenza": null,
+      "nota": "Edifici residenziali sopra i negozi, marciapiedi e sosta. Inquadratura utile per la sezione stradale e le altezze.",
+      "sha256": "3511a0e43fcf3b17074da2fcc8d42117768a86ea0c57138e55a7a373a7dbf99b"
+    },
+    {
+      "id": "qc-198845",
+      "viste": {
+        "ipercoop": "frontale"
+      },
+      "direzione": "Dal piazzale verso la facciata dell’Ipercoop. Orientamento cardinale non determinabile.",
+      "data": "2023-03-31",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/altro-furto-sventato-alla-coop-di-via-panebianco-alimenti-e-cosmetici-nascosti-nella-borsa/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/03/IperCoop-Via-Panebianco.jpg",
+      "licenza": null,
+      "nota": "Ingresso e insegna del supermercato, pensilina, piazzale e torre sullo sfondo. Buon riferimento per l’edificio commerciale e la sua scala.",
+      "sha256": "fc7ccbb90e864698980ba295add31a759e3fa4e38c0324a9bd3219fa63e63c00"
+    },
+    {
+      "id": "qc-76317",
+      "viste": {
+        "via-panebianco": "alto"
+      },
+      "direzione": "Da un punto sopraelevato verso via Panebianco e i blocchi a bordo strada.",
+      "data": "2017-03-19",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/143107-cosenza-automobilista-rapinato-mentre-transitava-su-via-panebianco/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-panebianco-2.jpg",
+      "licenza": null,
+      "nota": "Vista obliqua su incrocio, tetti e palazzi in linea. Utile per la profondità degli isolati, non per i dettagli dei piani bassi.",
+      "sha256": "e81fdbf912e237c3c63d0f58e40400608903d5aceb04336e5ffdd0fc97fc64e4"
+    },
+    {
+      "id": "qc-47645",
+      "viste": {
+        "via-panebianco": "scorcio"
+      },
+      "direzione": "Dal marciapiede lungo la via, verso il tratto commerciale e l’incrocio.",
+      "data": "2015-09-23",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/52359-donna-investita-su-via-panebianco-mentre-attraversava-la-strada/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-panebianco-735x400-1.jpg",
+      "licenza": null,
+      "nota": "Allineamento di negozi e condomini, auto in sosta e larghezza della carreggiata. Versione ridotta pubblicata come immagine d’articolo.",
+      "sha256": "0a9e796097779270e34d7acf7982f90a5a1fc70a87f4a4905746ba79e6aeb557"
+    },
+    {
+      "id": "qc-239877",
+      "viste": {
+        "tabacchi": "dettaglio"
+      },
+      "direzione": "Ripresa frontale ravvicinata della vetrina, verso l’insegna.",
+      "data": "2024-09-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/millionday-a-cosenza-ce-un-nuovo-milionario-centra-i-5-numeri-e-vince-1-milione-di-euro/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/09/Tabacchi-Via-Panebianco.jpg",
+      "licenza": null,
+      "nota": "Insegne di tabaccheria, lotto e articoli in vetrina. Scatto serale, non documenta l’intero fronte stradale.",
+      "sha256": "7563fa7cb3581effd65ec62fa8c5af92af5a0b56370b2c86364ed2a6d805e3b7"
+    },
+    {
+      "id": "qc-301038",
+      "viste": {
+        "autostazione": "dettaglio"
+      },
+      "direzione": "Dall’area interna della biglietteria verso i distributori e il banco.",
+      "data": "2026-08-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/turisti-autostazione-di-cosenza-biglietteria/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Biglietteria_Autostazione-Cosenza.jpg",
+      "licenza": null,
+      "nota": "Distributori, cartelli e banco. Utile per l’assetto interno dei servizi, senza riferimenti esterni per il posizionamento.",
+      "sha256": "568f4ad9e3bab1a4446d1d308958b285c21bd90df01aeb48b92627d6c13dabfe"
+    },
+    {
+      "id": "qc-301039",
+      "viste": {
+        "autostazione": "dettaglio"
+      },
+      "direzione": "Dall’interno verso l’ingresso e il punto informazioni.",
+      "data": "2026-08-14",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/turisti-autostazione-di-cosenza-biglietteria/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/08/Biglietteria_Autostazione_Cosenza-2.jpg",
+      "licenza": null,
+      "nota": "Vetrata, distributori e scritta “Informazioni”. Insieme alla foto precedente mostra un’altra porzione del locale.",
+      "sha256": "afbede67bfebcdef139b5e7f14f0314c61fe022ba3488a63216d6e20e9833d2f"
+    },
+    {
+      "id": "qc-267081",
+      "viste": {
+        "piazzale-autostazione": "scorcio"
+      },
+      "direzione": "Dal piazzale verso i condomini e il margine del terminal.",
+      "data": "2025-08-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/la-comunita-marocchina-ripulisce-lautostazione-di-cosenza-un-gesto-per-la-nostra-citta/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/08/piazzale-autostazione-cosenza.jpg",
+      "licenza": null,
+      "nota": "Parcheggio aperto e fronti residenziali. Il terminal non è chiaramente visibile, quindi l’associazione resta approssimata.",
+      "sha256": "b82c164eed63b25d60685f0e54c48545526f23dce2516451f8b5eb65e4290239"
+    },
+    {
+      "id": "qc-287841",
+      "viste": {
+        "tribunale": "scorcio"
+      },
+      "direzione": "Dal lato del parcheggio verso l’ala lunga del Palazzo di Giustizia.",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/tribunale-di-cosenza-palazzo-di-giustizia-02/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Tribunale-di-Cosenza-Palazzo-di-Giustizia-02.jpg",
+      "licenza": null,
+      "nota": "Prospetto laterale, balconate continue e pilastri. Rende leggibile la lunghezza del corpo.",
+      "sha256": "f6916f35e4fdebc3e40f0c03a495f1082258d0bb3609e326aadc85db5e1592ad"
+    },
+    {
+      "id": "qc-287842",
+      "viste": {
+        "tribunale": "frontale"
+      },
+      "direzione": "Dal piazzale verso l’ingresso principale e la facciata.",
+      "data": "2026-06-06",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/frode-informatica-assoluzione-corte-dappello/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Tribunale-di-Cosenza-Palazzo-di-Giustizia-03.jpg",
+      "licenza": null,
+      "nota": "Ingresso centrale, gradinata e fascia di balconi. Prospetto quasi frontale.",
+      "sha256": "89d3098cf5b5d0aba4ddfae9a33409cfae1ce4ba2cfddf3f72cf5fe807304144"
+    },
+    {
+      "id": "qc-287843",
+      "viste": {
+        "tribunale": "frontale"
+      },
+      "direzione": "Dal piazzale, leggermente decentrato, verso l’entrata.",
+      "data": "2026-05-16",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/crac-bcc-cosenza-corte-dappello-440mila-euro/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Tribunale-di-Cosenza-Palazzo-di-Giustizia-04.jpg",
+      "licenza": null,
+      "nota": "Facciata e ingressi sotto le balconate. Inquadratura più ravvicinata e parzialmente sovrapposta alla 287842.",
+      "sha256": "1d6df9cd787e1d0f9eb86f88cad0967ac4592c30d534adaac4524b4000597216"
+    },
+    {
+      "id": "qc-303564",
+      "viste": {
+        "tribunale": "scorcio"
+      },
+      "direzione": "Dal bordo strada verso la facciata del Palazzo di Giustizia, con alberi in primo piano.",
+      "data": "2026-09-18",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/alcol-minorenni-bar-cosenza-assolti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/09/Tribunale-cosenza-Bar.jpg",
+      "licenza": null,
+      "nota": "Facciata schermata dalla vegetazione e ingresso. Mostra la relazione col margine stradale.",
+      "sha256": "d306901c88cccb478c8c71b42eacfeef9197d27039bf653b65ea564416cd069b"
+    },
+    {
+      "id": "qc-290724",
+      "viste": {
+        "annunziata": "frontale"
+      },
+      "direzione": "Dal piazzale verso il prospetto con l’ingresso principale.",
+      "data": "2026-09-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-miracolo-annunziata-30enne-salvato/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Ospedale-Civile-dellAnnunziata-Cosenza_ingresso03.jpg",
+      "licenza": null,
+      "nota": "Volume in laterizio, ingresso centrale e gradinata. Lavori e transenne presenti al momento della foto.",
+      "sha256": "1d6103ae58c3993aa4f1a68615ff5c5b225e50b7d0ac25c1393bb51d00cb99e3"
+    },
+    {
+      "id": "qc-290725",
+      "viste": {
+        "annunziata": "scorcio"
+      },
+      "direzione": "Dal piazzale verso lo spigolo e l’ala laterale dell’ospedale.",
+      "data": "2026-06-24",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/lettera-medicina-interna-ospedale-cosenza/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Ospedale-Civile-dellAnnunziata-Cosenza_ingresso04.jpg",
+      "licenza": null,
+      "nota": "Secondo angolo dello stesso corpo in laterizio, con prospetto e fianco. Il cantiere limita la lettura del piano terra.",
+      "sha256": "2aa93ea145c5e1ddf7376a45f280f01c3838730e0ab81b78153fd38e065fa8f8"
+    },
+    {
+      "id": "qc-290733",
+      "viste": {
+        "annunziata": "frontale"
+      },
+      "direzione": "Dalla strada verso l’ingresso del pronto soccorso.",
+      "data": "2026-07-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/118-cosenza-indennita-occhiuto-servizio/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Pronto-Soccorso-ingresso-OSpedale-di-Cosenza-Annunziata.jpg",
+      "licenza": null,
+      "nota": "Pensilina e scritta “Pronto soccorso”. Dettaglia un accesso distinto dal corpo principale.",
+      "sha256": "4108153cf2d1542e58154ea107a38a8ec98f71b2177592982cac87d881dd25db"
+    },
+    {
+      "id": "qc-230318",
+      "viste": {
+        "viale-repubblica": "scorcio"
+      },
+      "direzione": "Dal margine della carreggiata verso l’incrocio e i palazzi circostanti.",
+      "data": "2024-05-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/la-segnalazione-caos-e-traffico-impazzito-in-centro-a-cosenza-oltre-40-minuti-per-percorrere-via-roma/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/05/Rotonda-viale-della-Repubblica-Cosenza1.jpg",
+      "licenza": null,
+      "nota": "Carreggiata, sosta, attraversamento e prospetti residenziali. È contesto stradale, non una vista isolata della rotatoria.",
+      "sha256": "ab5aeaf410c85cd3248836e356a30169b6a89af4aae15003a55769bb9e2278c5"
+    },
+    {
+      "id": "qc-230319",
+      "viste": {
+        "viale-repubblica": "scorcio"
+      },
+      "direzione": "Da un punto laterale verso lo stesso incrocio, con i fronti commerciali.",
+      "data": "2024-05-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/la-segnalazione-caos-e-traffico-impazzito-in-centro-a-cosenza-oltre-40-minuti-per-percorrere-via-roma/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/05/Rotonda-viale-della-Repubblica-Cosenza2.jpg",
+      "licenza": null,
+      "nota": "Secondo angolo dell’incrocio e dei negozi al piano terra. Complementare ma ravvicinata alla foto 230318.",
+      "sha256": "c1a252934d9301baeb90802b5a84edbdcbe857929ff3dc40951ad6685318e085"
+    }
+  ]
+}

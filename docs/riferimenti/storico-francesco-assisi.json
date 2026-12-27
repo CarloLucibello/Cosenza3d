@@ -1,0 +1,228 @@
+{
+  "zona": "San Francesco d’Assisi e piazza",
+  "scheda": "san-francesco-assisi",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "chiesa": {
+      "nome": "Chiesa e convento di San Francesco d’Assisi",
+      "tipo": "luogo",
+      "sagome": [
+        "73eb9917fa60403b-0",
+        "73eb9917fa60403b-2",
+        "73eb9917fa60403b-3"
+      ],
+      "gioco": [
+        -24.5,
+        280,
+        -4,
+        310,
+        9
+      ],
+      "punto": [
+        -38,
+        -15
+      ],
+      "sopralluogo": "Controllare fronte, navata, abside, campanile e ali del convento. Verificare gli affacci sul pendio."
+    },
+    "piazza": {
+      "nome": "Piazza San Francesco d’Assisi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -18,
+        303,
+        9,
+        318,
+        -31
+      ],
+      "punto": [
+        -50,
+        -4
+      ],
+      "sopralluogo": "Rilevare il dislivello, il margine stradale e i rapporti visuali con chiesa e convento."
+    }
+  },
+  "foto": [
+    {
+      "id": "francesco-assisi-tetto-san-francesco-d-assisi-panoramio-jpg",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Da sud-est verso il tetto della chiesa.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ATetto_San_Francesco_d'Assisi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/Tetto_San_Francesco_d%27Assisi_-_panoramio.jpg/960px-Tetto_San_Francesco_d%27Assisi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Coppi, geometria del tetto e raccordo con i volumi del convento.",
+      "sha256": "e4de62299ff710c3bb0379680098f5d28167082fa9dc57d3730b16b0f8caa916",
+      "storica": true
+    },
+    {
+      "id": "francesco-assisi-chiesa-di-san-francesco-d-assisi-cosenza-01-jpg",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Dalla strada davanti all’ingresso.",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3AChiesa_di_San_Francesco_d'Assisi_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Chiesa_di_San_Francesco_d%27Assisi_%28Cosenza%29_01.jpg/960px-Chiesa_di_San_Francesco_d%27Assisi_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata, portale e campanile. Inquadratura con il fronte quasi intero.",
+      "sha256": "e77578946b4fb7de8b97ee639e71753936fcb0a9ce1485313b322d787535e4c2"
+    },
+    {
+      "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Dal sagrato verso la facciata.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_01.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata chiara, timpano, nicchie laterali e portale.",
+      "sha256": "d05e06b64fdc66c7acb136fc513bc75c775db5b3d227e299bb6518ab04196605"
+    },
+    {
+      "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-02-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Da vicino, sul portale e la porta lignea.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_02.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Proporzioni del portale, pannelli lignei e cornici.",
+      "sha256": "07884083796539fe61551da304d630bd7a42803357340e59b3297b20bc920bdb"
+    },
+    {
+      "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-03-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Dall’ingresso lungo la navata.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_03.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Volte, navate laterali e rapporto fra pilastri e altare.",
+      "sha256": "3e5aa40eb6e40684028aacfa69a88eabb521d0c387e3e99e9c825ba31af45f5f"
+    },
+    {
+      "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-04-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Dalla navata verso gli arredi lignei.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_04.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Porta e decorazioni lignee. Riferimento di dettaglio interno.",
+      "sha256": "d31d6e10e7501ef41fce022fd47cb58f9dbaffcd959dbfad28fe7acc4337d03c"
+    },
+    {
+      "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-06-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Dal centro della navata verso l’altare.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_06.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_06.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_06.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Altezza delle arcate, luce della navata e sequenza delle cappelle.",
+      "sha256": "cb5347fb4905bdfaf5d0652d851b48f614fd26e32b44f1c1aebab7e2c274847c"
+    },
+    {
+      "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-05-jpg",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Da vicino, verso una cappella laterale.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_05.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Altare laterale, pitture e cornici. Utile per dettagli interni.",
+      "sha256": "673e065e9b7daeff0538b3a9620e72d28d65611ec353efcf8df4f588a653049d"
+    },
+    {
+      "id": "francesco-assisi-piazza-san-francesco-d-assisi-panoramio-jpg",
+      "viste": {
+        "chiesa": "scorcio",
+        "piazza": "scorcio"
+      },
+      "direzione": "Dalla piazza lungo la strada verso la chiesa.",
+      "data": "2004-07-24",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3APiazza_San_Francesco_d'Assisi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Piazza_San_Francesco_d%27Assisi_-_panoramio.jpg/960px-Piazza_San_Francesco_d%27Assisi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Rapporto fra pendenza della via, muri di margine e fronte della chiesa.",
+      "sha256": "124b0c5e329ccf23ab93cd411c8e896077eeb61d1fde920f4b0ea5c1c838db67",
+      "storica": true
+    },
+    {
+      "id": "francesco-assisi-san-francesco-d-assisi-panoramio-jpg",
+      "viste": {
+        "chiesa": "scorcio",
+        "piazza": "scorcio"
+      },
+      "direzione": "Da sud-est, sul fronte e i fabbricati di bordo.",
+      "data": "2013-08-14",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ASan_Francesco_d'Assisi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ed/San_Francesco_d%27Assisi_-_panoramio.jpg/960px-San_Francesco_d%27Assisi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Portale, avancorpo e case addossate al margine della piazza.",
+      "sha256": "2e0d75e487c469cc28af242541f44d632ac64a19aada6e024375f3e3e4c9e806",
+      "storica": true
+    },
+    {
+      "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-07-jpg",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Da quota rialzata verso la copertura e la torre.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_07.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_07.jpg/960px-Cosenza_-_Chiesa_di_San_Francesco_d%27Assisi_-_07.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Cupola a gradoni, coppi e raccordo con il campanile.",
+      "sha256": "6db35e945d9d4d8597881fd3d3cb91ba5c096cd1af53a3234589e541eeed1832"
+    }
+  ]
+}

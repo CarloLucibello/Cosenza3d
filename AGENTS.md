@@ -9,6 +9,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | Comando | Uso |
 |---|---|
 | `npm run check:world` | Controlla geometrie, collisioni e pilotaggio in Node. |
+| `npm run riferimenti` | Controlla il [catalogo fotografico](docs/riferimenti/README.md) e rigenera l’[indice](docs/riferimenti/indice.md) e l’[atlante](docs/riferimenti/atlante/README.md). |
 | `npm run build` | Controlla i tipi e genera il sito statico in `dist/`. |
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
 | `npm test` | Esegue i controlli del mondo, la build e il collaudo desktop e touch emulato con Playwright. Serve Chrome installato, oppure `CHROME_PATH` con il percorso di un eseguibile Chromium. |
