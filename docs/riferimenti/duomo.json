@@ -58,6 +58,7 @@
   "foto": [
     {
       "id": "duomo-smith",
+      "scatto": {"punto": [90, 35], "azimut": 112.5},
       "viste": {
         "facciata": "frontale",
         "campagna": "dettaglio"
@@ -441,6 +442,7 @@
     },
     {
       "id": "duomo-archivio",
+      "scatto": {"punto": [104, 32], "azimut": 258.75},
       "viste": {
         "campagna": "scorcio"
       },

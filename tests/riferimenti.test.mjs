@@ -117,6 +117,9 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
     assert.throws(() => verifica([{ ...zone, luoghi }], new Set([shape, shape + ':1'])), /già conteggiata/)
   assert.throws(() => check({ luoghi: { casa: { ...place, gioco: [1401, 240, 0, 0, 0] } } }), /gioco/)
   assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -4400] } } }), /punto/)
+  check({ foto: [{ ...photo, scatto: { punto: [100, 100] } }] })
+  assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [0, -4400] } }] }), /punto di scatto/)
+  assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [100, 100], azimut: 360 } }] }), /azimut di scatto/)
 })
 
 test('lo scaricamento verifica il contenuto e preserva le copie locali', async t => {

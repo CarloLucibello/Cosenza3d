@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { city } from '../src/areas.ts'
 import { catalogo, copertura } from './riferimenti.mjs'
-import { griglia } from './settori.mjs'
+import { griglia, settore } from './settori.mjs'
 
 const root = new URL('../public/data/', import.meta.url)
 const read = file => JSON.parse(readFileSync(new URL(file + '.json', root), 'utf8'))
@@ -55,12 +55,20 @@ export function atlanteWeb() {
       outline: shapes.map(outline).join(''), bounds: bounds(shapes),
     }
   })
+  const cameras = zones.flatMap(zone => zone.foto.filter(photo => photo.scatto).map(photo => ({
+    id: photo.id,
+    nome: Object.keys(photo.viste).map(key => zone.luoghi[key].nome).join(' · '),
+    punto: photo.scatto.punto,
+    azimut: photo.scatto.azimut ?? null,
+  })))
+  const bySector = Map.groupBy(cameras, camera => settore(camera.punto))
   const cells = griglia(entries).map(cell => {
     const l = atlas.luoghi[cell.key]
     return {
       key: cell.key, x: cell.x, z: cell.z, width: cell.width, depth: cell.depth,
       nome: l.nome, gioco: l.gioco, ground: cell.ground.size,
       places: cell.places.map(p => p.id), aerial: 'settore-' + cell.key,
+      scatti: bySector.get(cell.key) ?? [],
     }
   })
   return {

@@ -123,6 +123,7 @@
   "foto": [
     {
       "id": "stazione-centro-lato",
+      "scatto": {"punto": [-133, -600], "azimut": 357.0},
       "viste": {
         "stazione": "scorcio"
       },
@@ -446,6 +447,7 @@
     },
     {
       "id": "mancini-nord",
+      "scatto": {"punto": [-468, -2403], "azimut": 180.0},
       "viste": {
         "nord": "scorcio"
       },
@@ -480,6 +482,7 @@
     },
     {
       "id": "mancini-autostazione",
+      "scatto": {"punto": [-323, -1520], "azimut": 350.0},
       "viste": {
         "autostazione": "scorcio"
       },

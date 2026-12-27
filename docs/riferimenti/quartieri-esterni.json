@@ -285,6 +285,7 @@
     },
     {
       "id": "ragazzi-torre",
+      "scatto": {"punto": [-1218, -2585], "azimut": 22.5},
       "viste": {
         "ragazzi": "scorcio"
       },
@@ -352,6 +353,7 @@
     },
     {
       "id": "monaco-ingresso",
+      "scatto": {"punto": [112, -2435], "azimut": 337.0},
       "viste": {
         "monaco": "scorcio"
       },
@@ -500,6 +502,7 @@
     },
     {
       "id": "autostazione-fila",
+      "scatto": {"punto": [-477, -1659], "azimut": 202.5},
       "viste": {
         "autostazione": "scorcio"
       },

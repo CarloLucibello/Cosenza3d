@@ -17,6 +17,7 @@ const label = value => typeof value === 'string' && value.trim() && !/[|\r\n]/.t
 const date = value => typeof value === 'string' && /^\d{4}(-\d\d(-\d\d)?)?$/.test(value)
   && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().startsWith(value)
 const link = value => label(value) && !/[<>\s]/.test(value) && URL.canParse(value) && new URL(value).protocol === 'https:'
+const inAtlas = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite) && !!settore(point)
 
 export function catalogo() {
   const zones = readdirSync(directory).filter(name => name.endsWith('.json')).sort()
@@ -47,8 +48,7 @@ export function verifica(zones, buildings) {
     for (const [key, { nome, tipo, sagome, punto, gioco, sopralluogo }] of Object.entries(luoghi)) {
       check(slug(key) && label(nome) && label(sopralluogo), id + ' / ' + key)
       check(['isolato', 'luogo'].includes(tipo), key + ' / tipo')
-      if (punto != null) check(Array.isArray(punto) && punto.length === 2 && punto.every(Number.isFinite)
-        && settore(punto), key + ' / punto')
+      if (punto != null) check(inAtlas(punto), key + ' / punto')
       check(Array.isArray(sagome) && (tipo !== 'isolato' || sagome.length), key + ' / sagome')
       for (const shape of sagome) {
         check(buildings.has(shape), key + ' / sagoma ' + shape)
@@ -80,6 +80,11 @@ export function verifica(zones, buildings) {
       for (const key of ['autore', 'licenza']) check(p[key] === null || label(p[key]), where + ' / ' + key)
       check(p.storica === undefined || typeof p.storica === 'boolean', where + ' / storica')
       check(link(p.url) && link(p.immagine), where + ' / URL')
+      if (p.scatto !== undefined) {
+        check(inAtlas(p.scatto?.punto), where + ' / punto di scatto')
+        const { azimut } = p.scatto
+        check(azimut === undefined || (Number.isFinite(azimut) && azimut >= 0 && azimut < 360), where + ' / azimut di scatto')
+      }
       check(/^[0-9a-f]{64}$/.test(p.sha256), where + ' / sha256')
       unique(p.immagine, where + ' / immagine')
       unique(p.sha256, where + ' / sha256')

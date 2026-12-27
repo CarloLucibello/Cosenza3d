@@ -827,6 +827,7 @@
     },
     {
       "id": "europa-gradini",
+      "scatto": {"punto": [-961, -1909], "azimut": 270.0},
       "viste": {
         "europa": "frontale"
       },

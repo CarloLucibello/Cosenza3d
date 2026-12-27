@@ -112,7 +112,7 @@ h4 { font-size: 1rem }
 .page-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 26px }
 .page-heading h1 { font-size: clamp(2.2rem,4.2vw,3.8rem) }
 .page-heading p { max-width: 760px; margin-top: 12px; color: var(--muted); font-size: 1rem }
-.atlas-page { padding-top: 25px }
+.atlas-page { padding-top: 25px; --shot-color: #354e86 }
 .atlas-page .page-heading,.report-page .page-heading { margin-bottom: 18px; align-items: center }
 .atlas-page .page-heading h1,.report-page .page-heading h1 { font-size: clamp(2.1rem,3.8vw,3rem) }
 .atlas-page .page-heading p,.report-page .page-heading p { max-width: 900px; margin-top: 8px }
@@ -126,13 +126,14 @@ h4 { font-size: 1rem }
 .atlas-layout { display: grid; grid-template-columns: minmax(0, min(55%, clamp(360px, calc((100svh - 395px) * 1.11), 685px))) minmax(300px,1fr); align-items: start; gap: 22px }
 .atlas-left { min-width: 0 }
 .atlas-toolbar { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-bottom: 12px; flex-wrap: wrap }
-.sector-picker { display: flex; gap: 9px; align-items: center; min-width: 0; font-size: .9rem; font-weight: 750; flex: 1 }
+.atlas-toggles { display: flex; flex-wrap: wrap; gap: 0 12px }
+.sector-picker { display: flex; gap: 9px; align-items: center; min-width: 0; font-size: .9rem; font-weight: 750; flex: 1 1 180px }
 select,input:not([type="checkbox"]),textarea { border: 1px solid #b9c4c0; background: white; border-radius: 7px; padding: 10px 12px; max-width: 100%; min-width: 0; font-weight: 550; min-height: 44px }
 .sector-picker select { flex: 1; min-width: 0; text-overflow: ellipsis; font-size: .9rem }
 .check { display: inline-flex; gap: 8px; min-height: 44px; align-items: center; font-weight: 700; font-size: .88rem; white-space: nowrap }
 .check input { accent-color: var(--accent); width: 17px; height: 17px; margin: 0 }
 .map-frame { position: relative; background: #e5e9e0; border-radius: 10px; overflow: hidden; border: 1px solid #c6cfc6; aspect-ratio: 4520/4800; width: 100%; margin-inline: auto; max-width: calc(clamp(340px,100svh - 330px,680px) * var(--map-ratio,1.11)) }
-#map-drawing, #map-sectors, #map-pins { position: absolute; inset: 0; width: 100%; height: 100% }
+#map-drawing, #map-sectors, #map-pins, #map-shot-pins { position: absolute; inset: 0; width: 100%; height: 100% }
 .sector { position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-width: 0; border: 0; border-bottom: 1px solid #42524755; border-right: 1px solid #42524755; border-radius: 0; color: #152e30; padding: 3px; font-size: .7rem; font-weight: 800; line-height: 1.1; transition: background .12s }
 .sector strong { font: 500 clamp(.68rem,1.8vw,1.15rem)/1.1 var(--mono); padding: 2px 6px; min-width: 1.6em; background: #fffffff0; border-radius: 4px }
 .sector span { background: #ffffffb5; border-radius: 3px; padding: 2px 4px }
@@ -143,12 +144,16 @@ select,input:not([type="checkbox"]),textarea { border: 1px solid #b9c4c0; backgr
 .sector:focus-visible { outline-offset: -3px; outline-color: #183c4c; z-index: 2 }
 .sector.filtered { background: #f5f5eea0; color: #65756e; opacity: .6; box-shadow: none }
 .sector.filtered strong, .sector.filtered span { background: #eee }
-#map-pins { pointer-events: none }
+.sector.has-shots::after { content: ''; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border: 1px solid white; border-radius: 50%; background: var(--shot-color) }
+#map-pins, #map-shot-pins { pointer-events: none }
+#map-shot-pins { z-index: 2 }
 .map-pin { position: absolute; pointer-events: auto; display: grid; place-items: center; transform: translate(-50%, -50%); width: 38px; height: 38px; padding: 4px; background: transparent; border: none; border-radius: 50%; z-index: 1 }
 .map-pin span { display: grid; place-items: center; width: 25px; height: 25px; border: 2px solid white; box-shadow: 0 1px 5px #142e3144; color: white; background: #305c68; border-radius: 50%; font: 500 .83rem/1 var(--mono) }
 .map-pin.coverage-0 span { border-radius: 5px; background: var(--red) }
 .map-pin.coverage-1 span { border-radius: 7px; background: var(--orange) }
 .map-pin.coverage-2 span { background: var(--green) }
+.map-pin.shot-pin span { border-radius: 6px; background: var(--shot-color); font: 800 17px/1 system-ui, sans-serif }
+.shot-pin i { display: block; font-style: normal }
 .map-pin[aria-pressed="true"] { z-index: 2 }
 .map-pin[aria-pressed="true"] span { outline: 2px solid #1a303e; outline-offset: 2px; width: 30px; height: 30px }
 .block-shape { fill: #c4c9c1; stroke-width: 1.1; cursor: pointer }
@@ -169,6 +174,8 @@ select,input:not([type="checkbox"]),textarea { border: 1px solid #b9c4c0; backgr
 .legend-symbol.many,.legend-symbol.both { background: #80b599 }
 .legend-symbol.other { background: #bcc5bf }
 .legend-symbol.place { background: #305c68; border-radius: 50% }
+.legend-symbol.shot, .legend-symbol.shot-direction, .subject-symbol.shot { background: var(--shot-color) }
+.legend-symbol.shot-direction { display: inline-grid; place-items: center; color: white; font: 750 11px/1 system-ui, sans-serif }
 .map-note { color: var(--muted); font-size: .85rem; line-height: 1.6; margin-top: 8px }
 .map-credit { font-size: .72rem; color: #5b6b70; margin-top: 6px; line-height: 1.45; overflow-wrap: anywhere }
 .atlas-panel { min-width: 0; padding: 20px; border: 1px solid var(--line); border-radius: 11px; background: white; display: flex; flex-direction: column; align-items: start; gap: 10px; overflow-wrap: anywhere }

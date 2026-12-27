@@ -141,6 +141,7 @@
     },
     {
       "id": "cupole-panorama",
+      "scatto": {"punto": [-1770, -1956], "azimut": 0.0},
       "viste": {
         "cupole": "alto"
       },

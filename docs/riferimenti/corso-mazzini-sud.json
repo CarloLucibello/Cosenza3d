@@ -325,6 +325,7 @@
     },
     {
       "id": "corso-luigino",
+      "scatto": {"punto": [-456, -1050], "azimut": 168.75},
       "viste": {
         "corso": "scorcio"
       },
@@ -526,6 +527,7 @@
     },
     {
       "id": "piazza-bruzi-2024-a",
+      "scatto": {"punto": [-203, -447], "azimut": 166.8},
       "viste": {
         "piazza-bruzi": "scorcio"
       },
