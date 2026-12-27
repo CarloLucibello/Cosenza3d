@@ -49,6 +49,7 @@ Prima di una modifica che si vede nel gioco leggi [Rendere realistica una modifi
 - **Fai criticare le catture a chi non ha fatto la modifica.** Prima di aprire la PR passa foto e catture, senza spiegazioni, a un subagente o a una sessione nuova con il [testo pronto](docs/realismo.md#critica-indipendente). Basta una volta per PR.
 - **Correggi da una lista precisa**, dal difetto più grande, scrivendo anche che cosa deve restare uguale.
 - **Confronta prima e dopo** dalla stessa inquadratura, comprese le altre coppie della zona. Se una vista peggiora, tieni la versione precedente.
+- **Niente persone.** La città resta vuota per scelta: non aggiungere figure umane e non segnalarne l'assenza.
 
 ## Dati geografici
 

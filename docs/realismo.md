@@ -44,6 +44,7 @@ Indica ogni volta il punto esatto dell'immagine e metti prima i difetti peggiori
 Niente complimenti. Non modificare nulla.
 L'inquadratura è stimata: ignora i piccoli spostamenti. Se ora, stagione o
 bianco e nero spiegano una differenza, dillo e non contarla come difetto.
+Nel gioco non ci sono persone per scelta: non segnalarne l'assenza.
 ```
 
 ## Dalla critica alla correzione
