@@ -386,13 +386,15 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
         outgoingLight=mix(outgoingLight,sky*(.85+.3*smoothstep(.2,.9,h*.5+.5)),clamp(mirror,0.,.85));
         #include <opaque_fragment>`)
   }
-  // From afar a few of the 11 points across, and a section every 12 m or where the level drops.
-  const lanes=[0,3,5,7,10], distant=900
-  function simplified(start:number,end:number) {
+  // The 11 points across and a section every 3 m, then 7 points and a section every 6 m, then a few points and a
+  // section every 12 m, or where the level drops. Each stretch has all of them, one drawn at a time.
+  const [near,far]=[150,450]
+  const versions=[{lanes:[0,2,3,5,7,8,10],every:2,from:near,to:far},{lanes:[0,3,5,7,10],every:4,from:far,to:Infinity}]
+  function simplified(start:number,end:number,lanes:number[],every:number) {
     const first=index[start], rows=(end-start)/60, out:number[]=[]
     for (let i=1,from=first;i<=rows;i++) {
       const to=first+11*i
-      if (i<rows && i%4 && Math.abs(pos[3*to+1]-pos[3*from+1])<.3) continue
+      if (i<rows && i%every && Math.abs(pos[3*to+1]-pos[3*from+1])<.3) continue
       for (let j=1;j<lanes.length;j++) {
         const [a,b]=[lanes[j-1],lanes[j]]
         out.push(from+a,from+b,to+a,from+b,to+b,to+a)
@@ -402,11 +404,16 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
     return out
   }
   for (const [k,start,end] of reaches) {
-    const full=new THREE.BufferGeometry().setIndex(geo.index), rough=new THREE.BufferGeometry().setIndex(simplified(start,end))
     const zone=new THREE.Box3(), vertex=new THREE.Vector3()
-    full.setDrawRange(start,end-start)
     for (let i=start;i<end;i++) zone.expandByPoint(vertex.fromArray(pos,3*index[i]))
-    for (const [stretch,levels] of [[full,{range:distant}],[rough,{beyond:distant}]] as const) {
+    const full=new THREE.BufferGeometry().setIndex(geo.index)
+    full.setDrawRange(start,end-start)
+    const stretches:[THREE.BufferGeometry,{range?:number,beyond?:number}][]=[[full,{range:near}]]
+    for (const {lanes,every,from,to} of versions) {
+      const rough=new THREE.BufferGeometry().setIndex(simplified(start,end,lanes,every))
+      stretches.push([rough,to===Infinity?{beyond:from}:{beyond:from,range:to}])
+    }
+    for (const [stretch,levels] of stretches) {
       for (const [name,attribute] of Object.entries(geo.attributes)) stretch.setAttribute(name,attribute)
       stretch.boundingSphere=zone.getBoundingSphere(new THREE.Sphere())
       const mesh=new THREE.Mesh(stretch,material)

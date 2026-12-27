@@ -48,7 +48,8 @@ test('I tratti dei fiumi coprono tutta l’acqua, una volta sola',()=>{
   const scene=new Scene()
   const channel=z=>Object.assign(Array.from({length:900},(_,i)=>({x:4*i,z:z+20*Math.sin(i/30),y:200,half:6,along:4*i})),{weirs:[]})
   waterways(scene,[channel(0),channel(900)])
-  const stretches=meshes(scene).filter(m=>m.userData.range), distant=meshes(scene).filter(m=>m.userData.beyond)
+  const stretches=meshes(scene).filter(m=>m.userData.range && m.userData.beyond===undefined)
+  const middle=meshes(scene).filter(m=>m.userData.range && m.userData.beyond!==undefined), distant=meshes(scene).filter(m=>m.userData.range===undefined)
   assert.equal(stretches.length,6)
   const p=new Vector3()
   let next=0
@@ -59,7 +60,7 @@ test('I tratti dei fiumi coprono tutta l’acqua, una volta sola',()=>{
   }
   assert.equal(next,stretches[0].geometry.index.count)
 
-  // From afar each stretch gives way to a rougher one over the same water.
+  // From afar each stretch gives way to a rougher one over the same water, and then to a rougher one still.
   const surface=({geometry:{drawRange:{start,count},index,attributes:{position}}})=>{
     const end=Math.min(index.count,start+count), at=i=>[position.getX(index.getX(i)),position.getZ(index.getX(i))]
     let area=0
@@ -69,10 +70,14 @@ test('I tratti dei fiumi coprono tutta l’acqua, una volta sola',()=>{
     }
     return {area,triangles:(end-start)/3}
   }
+  assert.equal(middle.length,stretches.length)
   assert.equal(distant.length,stretches.length)
-  distant.forEach((rough,i)=>{
-    const near=surface(stretches[i]), far=surface(rough)
-    assert.equal(rough.userData.beyond,stretches[i].userData.range)
-    assert.ok(Math.abs(far.area/near.area-1)<.01 && far.triangles<near.triangles/4,JSON.stringify({near,far}))
+  stretches.forEach((full,i)=>{
+    const [near,half,far]=[surface(full),surface(middle[i]),surface(distant[i])]
+    assert.equal(middle[i].userData.beyond,full.userData.range)
+    assert.equal(distant[i].userData.beyond,middle[i].userData.range)
+    assert.ok(full.userData.range<distant[i].userData.beyond)
+    for (const level of [half,far]) assert.ok(Math.abs(level.area/near.area-1)<.01,JSON.stringify({near,half,far}))
+    assert.ok(half.triangles<near.triangles/2 && far.triangles<half.triangles/2,JSON.stringify({near,half,far}))
   })
 })
