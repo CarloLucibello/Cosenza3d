@@ -1,6 +1,7 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
 // For pages outside the game use name=pagina:contribuisci.html?settore=d1
+// name=prestazioni captures the results after a full 90-second flight.
 // ORA=17:30 sets the time of day and GIORNO=2026-03-08 the date.
 // REPORT_PHOTO=<file> attaches a photo to a screenshot of segnala.html.
 import { preview } from 'vite'
@@ -104,13 +105,19 @@ export async function captureViews(out, views, { photographic=false }={}) {
           playing=null
           continue
         }
-        const query='?check=1&hud=0'+(photographic?timeQuery(value.scatto):timeQuery())
+        const measure=value==='prestazioni'
+        const query='?check=1'+(measure?'&dinamica':'&hud=0')+(photographic?timeQuery(value.scatto):timeQuery())
         if (playing!==query) {
           await page.goto(base+(photographic?'gioca.html':'')+query)
           await page.waitForFunction(()=>document.body.dataset.ready==='true')
           playing=query
         }
-        if (photographic) await photoView(page,value)
+        if (measure) {
+          await page.click('#pause')
+          await page.getByText('Prova prestazioni').click()
+          await page.getByText('Prestazioni in volo').waitFor({timeout:150000})
+          playing=null
+        } else if (photographic) await photoView(page,value)
         else await gameView(page,value)
         if (await page.evaluate(()=>window.sim.waitForWest?.())) await page.waitForFunction(()=>(window.sim.westOpacity?.()??1)===1)
         await page.waitForTimeout(150)

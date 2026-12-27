@@ -115,6 +115,37 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 .link{width:100%;border-radius:5px;padding:9px 7px;justify-content:flex-start;gap:12px}
 .link svg{color:var(--gold);width:18px}
 .link small{margin-left:auto;font-family:var(--mono);font-size:12px;color:#f6d883}
+#panel.results{max-width:min(730px,96vw);max-height:96dvh}
+.results .dialog-body{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.results .dialog-title{grid-column:1/-1;margin:0}
+.results #content{display:contents}
+.results dl,.results #content p{grid-column:1/-1;margin:0;user-select:text;-webkit-user-select:text}
+.results dl{display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);column-gap:30px}
+.results dd{margin:0;text-align:right;font-weight:800;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.results .line:first-child dd{color:var(--gold)}
+.results .line:last-child dd{font:500 14px var(--mono)}
+.results #content button,.results #resume{height:44px;margin:0;padding:0 6px}
+.results #content button{border:1px solid #ffffff36;border-radius:13px;justify-content:center;gap:8px}
+.results #content button:hover{background:#ffffff12}
+.results .link small{display:none}
+@media (max-height:480px){
+  .results .dialog-body{padding:12px 18px;gap:8px}
+  .results .line{padding:7px 0}
+  .results #content p{font-size:13px;line-height:1.45}
+}
+@media (max-width:680px),(max-height:350px){
+  .results .dialog-body{padding:9px 14px;gap:6px}
+  .results h2{font-size:19px}
+  .results dl{column-gap:18px}
+  .results .line{font-size:12px;padding:5px 0}
+  .results #content p{font-size:12px}
+  .results #content button,.results #resume{height:40px;font-size:13px}
+}
+@media (max-width:480px){
+  .results dl{display:block}
+  .results .dialog-body{grid-template-columns:1fr 1fr}
+  .results #resume{grid-column:1/-1}
+}
 #atlas{width:100%;height:auto;max-height:43dvh;object-fit:contain;border-radius:13px;margin:0 auto 10px}
 #areas,#travel{grid-column:1/-1;display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:13px;background:#0d1921}
 #areas button,#travel button{flex:auto;font-size:13px;padding:4px 8px;height:auto;min-height:36px;border-radius:10px;color:#c5d3d9}

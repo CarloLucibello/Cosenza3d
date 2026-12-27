@@ -8,6 +8,7 @@ import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
 import { devicePosition } from './site/gps.ts'
 import { poseView, reportHref } from './site/links.ts'
 import { clockTime, daytime } from './sun.ts'
+import { showResults } from './prestazioni.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
@@ -62,8 +63,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   let labels=true, guided=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
   let notice='', noticeUntil=0
   let samples:number[]|null=null
-  // The size of the drawing buffer at each sample: the resolution may change during a test.
-  let sizes:string[]=[]
+  const sizes=new Map<string,number>()
   const screen=el<HTMLCanvasElement>('view')
   const marks=[...stops,...westVisits,...northVisits,...eastVisits,...corsoVisits.map(v=>({...v,lift:20}))].map((stop,i)=>{
     const button=document.createElement('button')
@@ -133,7 +133,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     jump()
     flight.elapsed=0
     samples=[]
-    sizes=[]
+    sizes.clear()
     lastUpdate=-Infinity
   }
   function togglePins() {
@@ -190,6 +190,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     text('title',heading[page])
     const body=el('content')
     dialog.classList.toggle('atlas',page==='map')
+    dialog.classList.toggle('results',page==='results')
     body.replaceChildren()
     let actions=body
     const action=(icon:string,label:string,cb:()=>void,meta='')=>{
@@ -210,21 +211,8 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       action('info','Fonti e crediti',()=>open('info'))
       action('info','Torna al sito',()=>location.assign('./index.html?sito'))
     } else if (page==='results' && samples?.length) {
-      samples.sort((a,b)=>a-b)
-      const sorted=samples
-      const percentile=(p:number)=>sorted[Math.ceil(p*sorted.length)-1]
-      const number=(x:number)=>x.toFixed(1).replace('.',',')
-      const counts=new Map<string,number>()
-      for (const size of sizes) counts.set(size,(counts.get(size)??0)+1)
-      const [usual]=[...counts].sort((a,b)=>b[1]-a[1])[0] ?? [screen.width+' × '+screen.height]
-      const stat=(title:string,value:string)=>'<div class="line"><span>'+title+'</span><strong>'+value+'</strong></div>'
-      body.innerHTML=stat('FPS mediani',number(1000/percentile(.5)))+
-        stat('Tempo per fotogramma · p95',number(percentile(.95))+' ms')+
-        stat('Fotogrammi oltre 100 ms',String(sorted.filter(t=>t>100).length))+
-        stat('Risoluzione',usual)+
-        (counts.size>1?'<p>La risoluzione è cambiata durante la prova: da '+sizes[0]+' a '+sizes.at(-1)+'.</p>':'')+
-        '<p>'+sorted.length+' fotogrammi in '+duration+' secondi di volo. Il 95% ha richiesto al massimo '+number(percentile(.95))+' ms.</p>'
-      action('speed','Ripeti la prova',measure,duration+' s')
+      showResults(body,samples,sizes,duration)
+      action('speed','Ripeti la prova',measure)
     } else if (page==='map') {
       body.innerHTML='<div id="locate-status" role="status"></div>'+
         '<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button><button>Torre Alta e Vaglio Lise</button><button>Casali e cimitero</button></div>'+
@@ -338,7 +326,8 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     if (samples) {
       if (dt>0) {
         samples.push(dt*1000)
-        sizes.push(screen.width+' × '+screen.height)
+        const size=screen.width+' × '+screen.height
+        sizes.set(size,(sizes.get(size)??0)+1)
       }
       if (flight.elapsed===null) {
         if (flight.completed) open('results')
