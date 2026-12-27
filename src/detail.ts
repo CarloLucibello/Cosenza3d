@@ -23,7 +23,8 @@ export function detailLevels(scene:THREE.Scene):Levels {
     }
   })
   return {
-    all() { for (const {mesh} of levels) mesh.visible=true },
+    // Only casters need to be present for the shadow map; the others would be drawn by the camera that sees nothing, if it is inside them.
+    all() { for (const {mesh} of levels) mesh.visible=!(mesh instanceof THREE.Mesh) || mesh.castShadow },
     seen(eye) {
       for (const {mesh,zone,from,to} of levels) {
         const d=zone.distanceToPoint(eye)

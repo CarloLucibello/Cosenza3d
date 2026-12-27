@@ -87,7 +87,7 @@ function sheet(out:Batch,points:Vec[],color:THREE.Color,facing:Vec,uv:Point[]=po
 }
 
 export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground) {
-  const {walls,roofs,eaves,details}=sector
+  const {walls,roofs,eaves,details,fixtures}=sector
   const {bottom,eave,kind,planes,faces}=shape, holes=b.holes??[]
   const {storey,paint,wall}=look, parapet=kind==='flat'?.85:0
   const slope=Math.max(...planes.map(([a,c])=>Math.hypot(a,c)))
@@ -100,7 +100,7 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
     const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
     if (tile) tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
     else sheet(walls,points,cover,up)
-    if (!mobile) ridges(details,triangle,plane,planes,eave,ridge)
+    if (!mobile) ridges(fixtures,triangle,plane,planes,eave,ridge)
   }
 
   for (const [ring,hole] of [[b.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
@@ -175,7 +175,7 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
         const points=corners.map(([x,z],j):Vec=>[x,eave+planeHeight(plane,[x,z])+.03-drop[j],z])
         if (tile) for (const t of [[0,1,2],[0,2,3]]) tri(eaves,t.map(j=>points[j]),cover,up,t.map(j=>tileUV(corners[j],plane)))
         else sheet(walls,points,cover,up)
-      },(p,q,r,s,soffit)=>{ if (!soffit) quad(details,p,q,r,s,trim,facing) })
+      },(p,q,r,s,soffit)=>{ if (!soffit) quad(fixtures,p,q,r,s,trim,facing) })
     })
 
     // One balcony of side `i` from l to r, fractions of its length; at the ends of the side it turns the corner.
@@ -190,11 +190,11 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
         right?mitre(c,side,sides[after],true,depth):out(inner[1],depth)]
       const at=([x,z]:Point,h:number):Vec=>[x,y+h,z]
       const along:Vec=[(c[0]-a[0])/length,0,(c[1]-a[1])/length], back:Vec=[-along[0],0,-along[2]]
-      const front=(h0:number,h1:number,color:THREE.Color)=>quad(details,at(edge[0],h0),at(edge[1],h0),at(edge[1],h1),at(edge[0],h1),color,facing)
+      const front=(h0:number,h1:number,color:THREE.Color)=>quad(fixtures,at(edge[0],h0),at(edge[1],h0),at(edge[1],h1),at(edge[0],h1),color,facing)
       const ends=(h0:number,h1:number,color:THREE.Color)=>[left,right].forEach((joined,k)=>{
-        if (!joined) quad(details,at(inner[k],h0),at(edge[k],h0),at(edge[k],h1),at(inner[k],h1),color,k?along:back)
+        if (!joined) quad(fixtures,at(inner[k],h0),at(edge[k],h0),at(edge[k],h1),at(inner[k],h1),color,k?along:back)
       })
-      quad(details,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
+      quad(fixtures,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
       // Phones draw parapets only.
       if (solid || mobile) {
         front(-.2,1,look.slab)
@@ -207,7 +207,7 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
         for (let k=0;k<=posts;k++) {
           const t=k/posts, w=.025/Math.max(.5,(r-l)*length)
           const p=(s:number,h:number):Vec=>at([edge[0][0]+(edge[1][0]-edge[0][0])*s,edge[0][1]+(edge[1][1]-edge[0][1])*s],h)
-          quad(details,p(t-w,0),p(t+w,0),p(t+w,.98),p(t-w,.98),look.rail,facing)
+          quad(fixtures,p(t-w,0),p(t+w,0),p(t+w,.98),p(t-w,.98),look.rail,facing)
         }
       }
     }
@@ -247,16 +247,16 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
     }
     // The LiDAR measured the other roofs: a stair tower there would be in the wrong place.
     const tall=b.source!=='LiDAR'
-    const put=(w:number,d:number,h:number,color:THREE.Color,cap?:THREE.Color)=>{
+    const put=(w:number,d:number,h:number,color:THREE.Color,cap?:THREE.Color,into=fixtures)=>{
       for (let k=0;k<6;k++) {
         const p=spot()
         if (!fits(p,w+.6,d+.6)) continue
-        box(details,[p[0],eave,p[1]],[w,h,d],angle,color)
-        if (cap) box(details,[p[0],eave+h,p[1]],[w+.3,.14,d+.3],angle,cap)
+        box(into,[p[0],eave,p[1]],[w,h,d],angle,color)
+        if (cap) box(into,[p[0],eave+h,p[1]],[w+.3,.14,d+.3],angle,cap)
         return p
       }
     }
-    if (tall && area>110 && b.h>8) put(3.6,3,2.45,wall,look.deck)
+    if (tall && area>110 && b.h>8) put(3.6,3,2.45,wall,look.deck,details)
     if (mobile || area<60 || look.family==='capannone' && area<300) return
     for (let k=Math.floor(rand()*3);k>0;k--) put(1.1,.8,.8,tank[Math.floor(rand()*tank.length)])
     if (tall && area>220 && b.h>8 && look.family!=='capannone' && rand()<.3) {
@@ -264,8 +264,8 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
       const p=spot(), w=5+rand()*3, d=3.5+rand()
       if (!fits(p,w,d)) return
       const at=(s:number,t:number):Point=>[p[0]+s*w/2*u-t*d/2*v,p[1]+s*w/2*v+t*d/2*u]
-      for (const s of [-1,0,1]) for (const t of [-1,1]) box(details,[at(s,t)[0],eave,at(s,t)[1]],[.22,2.4,.22],angle,look.slab)
-      for (let s=-1;s<=1;s+=.5) box(details,[at(s,0)[0],eave+2.4,at(s,0)[1]],[.16,.14,d+.4],angle,look.slab)
+      for (const s of [-1,0,1]) for (const t of [-1,1]) box(fixtures,[at(s,t)[0],eave,at(s,t)[1]],[.22,2.4,.22],angle,look.slab)
+      for (let s=-1;s<=1;s+=.5) box(fixtures,[at(s,0)[0],eave+2.4,at(s,0)[1]],[.16,.14,d+.4],angle,look.slab)
     }
   } else if (!mobile && tile && area>55 && rand()<.45) {
     const face=faces.find(({triangle:t})=>Math.abs(signedArea(t))>6)
@@ -274,7 +274,7 @@ export function westBuilding(sector:Sector,b:Building,look:Look,shape:Shape,mobi
     const height=lift(planes,[x,z])
     if (height<=.5) return
     const angle=Math.atan2(planes[0][1],planes[0][0])
-    box(details,[x,eave+height-.3,z],[.55,1.05,.42],angle,wall)
-    box(details,[x,eave+height+.75,z],[.7,.12,.56],angle,cover)
+    box(fixtures,[x,eave+height-.3,z],[.55,1.05,.42],angle,wall)
+    box(fixtures,[x,eave+height+.75,z],[.7,.12,.56],angle,cover)
   }
 }

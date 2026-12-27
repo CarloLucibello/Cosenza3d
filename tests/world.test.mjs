@@ -430,21 +430,24 @@ function drawn(geometry) {
   return Math.min(count,geometry.getAttribute('position').count-start)
 }
 
-test('Da lontano ogni blocco di case disegna esattamente i triangoli dei suoi settori',()=>{
+test('Da lontano ogni blocco di case disegna i triangoli dei suoi settori, senza le gronde',()=>{
   const city=new Scene()
   addBuildings(city,extra.buildings,ground,true)
-  const blocks=city.children.filter(mesh=>mesh.userData.beyond!==undefined)
-  assert.ok(blocks.length)
-  for (const block of blocks) {
+  // The caster of the shadow map is the whole block; the camera sees it, or a thinner version over the same buffers.
+  const casters=city.children.filter(mesh=>mesh.name!=='Dettagli' && mesh.userData.zone && mesh.castShadow)
+  assert.ok(casters.length)
+  let thinner=0
+  for (const block of casters) {
     const position=block.geometry.getAttribute('position')
-    const sectors=city.children.filter(mesh=>mesh!==block && mesh.geometry.getAttribute('position')===position)
-    let next=0
+    const sharing=city.children.filter(mesh=>mesh!==block && mesh.geometry.getAttribute('position')===position)
+    const sectors=sharing.filter(mesh=>mesh.userData.range && !mesh.userData.beyond)
+    let next=0, kept=0
     for (const {geometry,userData,castShadow} of sectors) {
       assert.equal(geometry.drawRange.start,next)
       next+=geometry.drawRange.count
+      kept+=geometry.userData.covered ?? geometry.drawRange.count
       assert.equal(userData.zone,block.userData.zone)
-      assert.equal(userData.range,block.userData.beyond)
-      assert.notEqual(castShadow,block.castShadow)
+      assert.ok(!castShadow)
       const {center,radius}=geometry.boundingSphere
       for (let i=geometry.drawRange.start;i<next;i++) {
         const [x,y,z]=[position.getX(i),position.getY(i),position.getZ(i)]
@@ -452,6 +455,41 @@ test('Da lontano ogni blocco di case disegna esattamente i triangoli dei suoi se
       }
     }
     assert.equal(next,drawn(block.geometry))
+    const reach=sectors[0].userData.range, distant=[block,...sharing].filter(mesh=>mesh.userData.beyond===reach)
+    assert.equal(distant.length,1)
+    const [seen]=distant
+    assert.ok(!seen.castShadow || seen===block)
+    if (seen===block) assert.equal(block.userData.beyond,reach)
+    else {
+      assert.equal(block.userData.beyond,Infinity)
+      assert.equal(seen.userData.zone,block.userData.zone)
+      // The thinner version lists each kept vertex once: the roofs, not the eaves.
+      const index=seen.geometry.index.array
+      assert.equal(index.length,kept)
+      assert.equal(new Set(index).size,kept)
+      assert.ok(index.every(v=>v<next))
+      thinner++
+    }
+  }
+  assert.ok(thinner)
+})
+
+test('Da lontano le case perdono il rilievo prima dei muri semplici',()=>{
+  const city=new Scene()
+  addBuildings(city,extra.buildings,ground,true)
+  const details=city.children.filter(mesh=>mesh.name==='Dettagli')
+  const full=details.filter(mesh=>mesh.userData.beyond===undefined && mesh.castShadow)
+  const plain=details.filter(mesh=>mesh.userData.beyond!==undefined)
+  assert.ok(plain.length && plain.length<=full.length)
+  for (const mesh of plain) {
+    const twin=full.find(f=>f.geometry.getAttribute('position')===mesh.geometry.getAttribute('position'))
+    assert.ok(twin && !mesh.castShadow)
+    // They stand at the same place, so exactly one of them is shown at any distance.
+    assert.equal(twin.userData.range,mesh.userData.beyond)
+    assert.ok(mesh.userData.range>twin.userData.range)
+    assert.ok(mesh.geometry.drawRange.count<twin.geometry.drawRange.count)
+    assert.equal(mesh.geometry.drawRange.start,0)
+    assert.equal(mesh.geometry.boundingSphere,twin.geometry.boundingSphere)
   }
 })
 

@@ -3,9 +3,10 @@ import {surface,weather} from './materials.ts'
 import { center } from './areas.ts'
 
 type Point = [number, number];
-type Batch = { positions: number[]; colors: number[]; indices: number[]; uv:number[] };
+// `far` is what the blocks draw from afar: the same buffers, with outlines of fewer corners.
+type Batch = { positions: number[]; colors: number[]; indices: number[]; uv:number[]; far: number[] };
 
-const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [], uv:[] });
+const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [], uv:[], far: [] });
 
 function seeded(seed: number) {
   let state = (seed ^ 0x9e3779b9) >>> 0;
@@ -49,7 +50,19 @@ const walls = [
 const concrete = ['#b9b7b1', '#c9c7c1', '#d8d6d0', '#c4bcae', '#aaa9a5', '#dcdad6', '#cfc6b8'].map(c => new THREE.Color(c));
 const terracotta = ['#b8755a', '#c08469', '#a96c55', '#c79378', '#b98a73'].map(c => new THREE.Color(c));
 
-function addContextBuilding(batch: Batch, ring: Point[], height: number, ground: (x: number, z: number) => number, rand: () => number) {
+// The corners of `ring` that remain when those that move the outline by less than `tolerance` are dropped.
+function simplify(ring: Point[], tolerance: number) {
+  const kept = ring.map((_, i) => i);
+  for (let i = 0; i < kept.length && kept.length > 3;) {
+    const a = ring[kept[(i + kept.length - 1) % kept.length]], b = ring[kept[i]], c = ring[kept[(i + 1) % kept.length]];
+    const length = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1;
+    if (Math.abs((c[0] - a[0]) * (b[1] - a[1]) - (c[1] - a[1]) * (b[0] - a[0])) / length < tolerance) kept.splice(i, 1);
+    else i++;
+  }
+  return kept;
+}
+
+function addContextBuilding(batch: Batch, ring: Point[], height: number, ground: (x: number, z: number) => number, rand: () => number, tolerance: number, small: number) {
   const bases = ring.map(([x, z]) => ground(x, z));
   if (bases.some(y => !Number.isFinite(y))) return;
 
@@ -60,9 +73,11 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
   const roofColor = roofPalette[Math.floor(rand() * roofPalette.length)].clone().multiplyScalar(0.63 + rand() * 0.32);
 
   const bottom=Math.min(...bases)-1.4
+  const first = batch.indices.length, wallAt: number[] = []
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
     const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz);
+    wallAt.push(length < 0.2 ? -1 : batch.positions.length / 3);
     if (length < 0.2) continue;
     quad(batch, [[a[0],bottom,a[1]],[b[0],bottom,b[1]], [b[0],roofY,b[1]],[a[0],roofY,a[1]]],wallColor)
     for (let j=batch.colors.length-12;j<batch.colors.length-6;j++) batch.colors[j]*=.52
@@ -78,6 +93,26 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
     batch.indices.push(roofStart + tri[0], roofStart + tri[1], roofStart + tri[2]);
   }
 
+  // The corner `i` of the outline stands on the first vertex of its side, or on the end of the one before.
+  const corner = (i: number): [number, number] | undefined => {
+    const before = (i + ring.length - 1) % ring.length
+    return wallAt[i] >= 0 ? [wallAt[i], wallAt[i] + 3] : wallAt[before] >= 0 ? [wallAt[before] + 1, wallAt[before] + 2] : undefined;
+  };
+  // Below two pixels of the farthest version, the block is left out of it.
+  if (area(ring) < small) return;
+  const kept = simplify(ring, Math.min(tolerance, 0.1 * Math.sqrt(area(ring))));
+  const corners = kept.map(corner);
+  if (kept.length === ring.length || corners.some(c => !c)) {
+    for (let i = first; i < batch.indices.length; i++) batch.far.push(batch.indices[i]);
+    return;
+  }
+  kept.forEach((_, k) => {
+    const [a0, a1] = corners[k]!, [b0, b1] = corners[(k + 1) % kept.length]!;
+    batch.far.push(a0, b0, a1, b0, b1, a1);
+  });
+  for (const tri of THREE.ShapeUtils.triangulateShape(kept.map(i => roofPoints[i]), [])) {
+    batch.far.push(roofStart + kept[tri[0]], roofStart + kept[tri[1]], roofStart + kept[tri[2]]);
+  }
 }
 
 function makeGeometry(batch: Batch) {
@@ -91,7 +126,12 @@ function makeGeometry(batch: Batch) {
   return geometry;
 }
 
-export function addContext(scene: THREE.Object3D, context: [Point[], number][], ground: (x: number, z: number) => number, district=center, levels?: object): void {
+/**
+ * Blocks over outlines that stand for a whole district or for the houses beyond the map. From `far` metres the outlines have fewer corners
+ * (the camera's pixel is as wide as the tolerance there): each block is drawn by exactly one of the two versions.
+ */
+export function addContext(scene: THREE.Object3D, context: [Point[], number][], ground: (x: number, z: number) => number, district=center, levels?: object, mobile=true): void {
+  const far = mobile ? 1200 : 4500, tolerance = 3, small = mobile ? 60 : 200;
   const zones = new Map<string, Batch>();
   for (let i = 0; i < context.length; i++) {
     const [inputRing, height] = context[i];
@@ -108,16 +148,32 @@ export function addContext(scene: THREE.Object3D, context: [Point[], number][], 
     const key = levels ? '' : `${Math.floor(x / 2000)},${Math.floor(z / 2000)}`;
     let batch = zones.get(key);
     if (!batch) zones.set(key, batch = makeBatch());
-    addContextBuilding(batch, ring, height, ground, seeded(i + 1));
+    addContextBuilding(batch, ring, height, ground, seeded(i + 1), tolerance, small);
   }
 
   const material = weather(new THREE.MeshLambertMaterial({ vertexColors: true, map:surface('modern'), side: THREE.DoubleSide }),'plaster')
   for (const batch of zones.values()) {
     if (!batch.indices.length) continue;
-    const mesh = new THREE.Mesh(makeGeometry(batch), material);
-    Object.assign(mesh.userData, levels);
+    const geometry = makeGeometry(batch), mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     scene.add(mesh);
+    const thinner = batch.far.length < batch.indices.length * .95;
+    if (!thinner) {
+      Object.assign(mesh.userData, levels);
+      continue;
+    }
+    const zone = (levels as { zone?: THREE.Box3 } | undefined)?.zone ?? (geometry.computeBoundingBox(), geometry.boundingBox!);
+    const beyond = (levels as { beyond?: number } | undefined)?.beyond ?? 0;
+    Object.assign(mesh.userData, levels, { zone, range: Math.max(far, beyond + 1) });
+    const coarse = new THREE.BufferGeometry();
+    for (const [key, attribute] of Object.entries(geometry.attributes)) coarse.setAttribute(key, attribute);
+    coarse.setIndex(new THREE.BufferAttribute(new (batch.positions.length / 3 > 65535 ? Uint32Array : Uint16Array)(batch.far), 1));
+    coarse.boundingSphere = geometry.boundingSphere;
+    const lower = new THREE.Mesh(coarse, material);
+    lower.castShadow = false;
+    lower.receiveShadow = true;
+    Object.assign(lower.userData, { zone, beyond: Math.max(far, beyond + 1) });
+    scene.add(lower);
   }
 }
