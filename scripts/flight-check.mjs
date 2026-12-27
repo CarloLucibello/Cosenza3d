@@ -272,7 +272,7 @@ async function walking(page) {
 
 async function locate(page) {
   const start=await pose(page), url=page.url()
-  const button=page.getByRole('button',{name:'Localizzami'}), status=page.locator('#locate-status')
+  const button=page.getByRole('button',{name:'Localizzami a piedi'}), status=page.locator('#locate-status')
   const bilotti={latitude:39.3022419984,longitude:16.2522336867,accuracy:8}
   await page.evaluate(()=>{
     const gps=navigator.geolocation, get=gps.getCurrentPosition
@@ -313,7 +313,7 @@ async function locate(page) {
   const p=await pose(page)
   assert.ok(Math.hypot(p.x+578,p.z+1405)<.01)
   assert.equal(await page.locator('#mode').textContent(),'A piedi')
-  assert.match(await page.locator('#notice').textContent(),/±8 m/)
+  assert.match(await page.locator('#notice').textContent(),/Piazza Bilotti .*±8 m/)
   assert.equal(page.url(),url)
   console.log('Localizzazione OK · chiusura, errori, limite della città e partenza a piedi a Piazza Bilotti')
 }

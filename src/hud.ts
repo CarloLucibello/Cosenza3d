@@ -40,7 +40,7 @@ const table = [
   ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Segui o interrompi il percorso','G'],['Pausa','P']
 ]
 const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa o avvia <b>Passeggiata</b> per percorrere Corso Telesio fino al Rendano. Muoviti per riprendere i comandi. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
-  '<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami</b> per partire a piedi da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>'
+  '<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>'
 const touchHelp = '<p>Muoviti con la leva sinistra. Con la destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi. Puoi anche trascinare un dito sul paesaggio.</p>'+
   walkHelp+'<p>Tocca la mappa per cambiare partenza o la casa per tornare alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p>'+walkHelp+
@@ -254,7 +254,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
           return
         }
         const offset=Math.round(Math.hypot(flight.pose.x-point.x,flight.pose.z-point.z))
-        const message=offset?'Punto libero a '+offset+' m':'Posizione trovata'
+        const message=offset?'Punto libero a '+offset+' m':locationName(flight.pose,true)
         notify(message+' · Precisione ±'+Math.ceil(coords.accuracy)+' m',3500)
       }
       function display(area:Area) {

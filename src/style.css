@@ -104,7 +104,6 @@ h2{font-size:23px;font-weight:800;letter-spacing:-.7px}
 #locate:hover{background:#9df4c829}
 #locate:disabled{opacity:.7;cursor:progress}
 #locate svg{width:18px;height:18px}
-#locate span{display:flex;align-items:center;gap:4px;padding-left:9px;margin-left:3px;border-left:1px solid #9df4c84d;font-size:12px}
 #locate-status{grid-column:1/-1;color:var(--gold);font-size:13px}
 #locate-status:not(:empty){padding-bottom:8px}
 #resume{width:100%;margin-top:22px;height:48px}
@@ -261,8 +260,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 .mark.river:before{top:-23px;height:23px}
 .mark.river:after{top:-28px}
 @media (max-width:559px),(orientation:portrait){
-  #locate{margin-right:10px;padding:0 8px;font-size:12px}
-  #locate span{display:none}
+  #locate{margin-right:10px;padding:0 8px;font-size:12px;white-space:normal}
   .atlas h2{font-size:17px}
   .atlas #close{flex:none}
   #areas{display:grid;grid-template-columns:repeat(3,1fr)}
@@ -287,7 +285,6 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 @media (min-width:560px) and (max-height:480px) and (orientation:landscape){
   .atlas #content{grid-template-rows:auto auto minmax(0,1fr);max-height:calc(96dvh - 62px)}
   #atlas,#destinations{min-height:0;max-height:100%}
-  #destinations{display:flex;flex-direction:column}
-  #travel{flex:none}
-  #locations{max-height:none}
+  #destinations{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  #locations{max-height:round(down,100%,33px)}
 }
