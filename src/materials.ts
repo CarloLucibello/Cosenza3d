@@ -16,7 +16,7 @@ export async function loadSurfaces(picture:(name:string)=>Promise<THREE.Texture>
   }
   const [soil,...others]=await Promise.all([
     load('soil','soil'),load('patina','patina'),load('roof','tiles'),
-    load('masonry','masonry'),
+    load('masonry','masonry'),load('duomo-stone','duomo-stone'),
     mobile?null:load('roof-normal','tiles-normal'),
     mobile?null:load('masonry-normal','masonry-normal')
   ])
@@ -153,7 +153,7 @@ export function cellAtlas(material:THREE.MeshLambertMaterial) {
   return material
 }
 
-export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi') {
+export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
   if (style==='roof' || style==='soil') return null

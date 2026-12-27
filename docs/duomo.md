@@ -8,6 +8,8 @@ L'origine è il punto locale (130,4 m, 70,7 m), l'asse della navata ha azimut ci
 
 Foto di riferimento: [frontale](https://commons.wikimedia.org/wiki/File:Facciata_del_Duomo_di_Cosenza.JPG), Duomo_di_Cosenza_01, _03 e _05, la facciata del XIII secolo, il tiburio, e le due vedute dall'alto dal Corso Vittorio Emanuele II e da Cosenza Vecchia. Vedi anche la [scheda del Ministero della Cultura](https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1800006714).
 
+La superficie della facciata è calcarenite a cromaticità variabile dal biancastro al rossastro; lo studio diagnostico rileva anche erosione, depositi e tracce discontinue di scialbatura a calce. Perciò il modello usa conci chiari con variazione moderata e patina irregolare. Il modello non proietta le fotografie intere: hanno ombre e prospettiva. Un piccolo campione di conci sul lato destro del timpano usa invece un ritaglio rettificato della foto frontale di Benjamin Smith; la foto è quasi in asse, la zona scelta è illuminata in modo uniforme e la scala è ricavata dalla larghezza nota di 10,7 m della navata. Il campione copre circa 1,6 × 1,55 m e sfuma sul bordo per raccordarsi alla pietra procedurale, che resta sulle altre superfici. Il crop non rimuove del tutto l'illuminazione fotografica e non fornisce una misura colorimetrica calibrata. [Donato et al., *Decay Assessment of Stone-Built Cultural Heritage: The Case Study of the Cosenza Cathedral Façade*, Remote Sensing 13 (2021), 3925, CC BY 4.0](https://doi.org/10.3390/rs13193925).
+
 ## Forma
 
 **Quota.** La soglia (pianerottolo davanti ai portali) è a 251,65 m, come nel LiDAR; tutte le altezze qui sotto sono sopra di essa.
@@ -44,6 +46,10 @@ L'interpolazione del DTM vicino a muri e gradini ha un'incertezza di alcuni deci
 
 Fonti verificate il 27 dicembre 2026. Le foto di Superchilum e M&A del 1º maggio 2022 mostrano i gradini e il ripiano. La foto di Benjamin Smith dell'8 marzo 2026 documenta la rampa superiore e il motivo centrale nel selciato. La piazza resta rivestita con il materiale procedurale di gioco. Le immagini e i crediti (CC BY-SA 4.0) sono nell'[indice fotografico](riferimenti/indice.md#duomo_facciata). Le quote sono stimate dal DTM LiDAR MASE 2009–2014 a 1 m.
 
-Il modello impiega sei mesh (pietra, intonaco liscio, intonaco con finestre, coppi, aperture, lastricato) e 8.820 triangoli. I rosoni laterali hanno un bordo a otto lobi. Due fioriere poggiano sul pianerottolo davanti ai portali, ai lati della rampa superiore. Le texture della pietra e del lastricato sono disegnate su canvas in `src/duomo/build.ts`. I [materiali fotografici](materiali.md) aggiungono coppi, patina e fogliame.
+Il modello usa sette mesh e 8.822 triangoli. I rosoni laterali hanno un bordo a otto lobi. Due fioriere poggiano sul pianerottolo davanti ai portali, ai lati della rampa superiore. La texture di pietra e lastricato è disegnata su canvas in `src/duomo/build.ts`.
+
+Sul timpano centrale, il campione di circa 1,6 × 1,55 m in `public/data/duomo-stone.webp` deriva da una foto di Benjamin Smith dell’8 marzo 2026. La rettifica usa la larghezza stimata del corpo centrale per riportare i conci in scala. La dominante calda è attenuata e l’opacità arriva al 32% al centro per mantenere leggibili le fughe. Il WebP pesa 8,7 kB. Per gli intonaci di Piazza Duomo serve ancora un campione fotografico in scala. [Foto di Smith, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_09.jpg) · [Attribuzione del campione](../public/data/README.txt)
+
+La prova sul portale maggiore confronta la registrazione di una foto ravvicinata con la ricostruzione sparsa da viste pubbliche. [Verifica fotogrammetrica](duomo-fotogrammetria.md)
 
 [Confronti delle rampe prima e dopo](volo/luoghi-2026/README.md#piazza-duomo) · [Dati e attribuzioni](../public/data/README.txt)

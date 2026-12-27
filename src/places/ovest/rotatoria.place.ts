@@ -41,7 +41,13 @@ function build(ground:Ground) {
       else kit.face(m,up,p(i,a),p(i+1,a),p(i+1,b),p(i,b))
     }
   }
-  disk('stone',10.5,.14,10.06)
+  const wheelKerbOuter=circle(10.5), wheelKerbInner=circle(10.06)
+  const outer=lifted(.025), inner=lifted(.14)
+  for (let i=0;i<wheelKerbOuter.length;i+=2) {
+    const next=(i+2)%wheelKerbOuter.length
+    kit.face('stone',up,outer(...wheelKerbOuter[i]),outer(...wheelKerbOuter[next]),
+      inner(...wheelKerbInner[next]),inner(...wheelKerbInner[i]))
+  }
   disk('paving',10.06,.14,5.25)
   disk('stone',5.25,.25,4.84)
   kit.walls('stone',circle(5.25),(x,z)=>ground(x,z)+.08,(x,z)=>ground(x,z)+.25)

@@ -252,7 +252,7 @@ function build(ground:Ground,buildings:Building[],mobile=false) {
   const fenceRib=paint(0xa6aaa6,'smooth')
   fenceRib.side=THREE.DoubleSide
   const object=kit.build({
-    lawn:paint(0x3f793d,'smooth'),stripe:paint(0x4c883e,'smooth'),white:paint(0xfaf8ef,'smooth'),track:paint(0x8d9397),works:paint(0x96948d),fence,fenceRib,
+    lawn:paint(0x3f793d,'smooth'),stripe:paint(0x4c883e,'smooth'),white:paint(0xfaf8ef,'smooth'),track:paint(0x899aa5),works:paint(0x96948d),fence,fenceRib,
     apron:paint(0x617740),concrete:paint(0xc0b8a7),roof:paint(0x959995),steel,fencePost:steel,
     dark:paint(0x27323b,'smooth'),rear:paint(0x777a78),red:paint(0xad3f43,'smooth'),blue:paint(0x274670,'smooth'),green:paint(0x458378,'smooth')
   })

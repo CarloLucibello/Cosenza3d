@@ -21,6 +21,8 @@ Piazza Carlo Bilotti, ricostruita fra il 2012 e il 2017 sopra un parcheggio inte
 
 Le [foto di luglio](https://quicosenza.it/news/cosenza-isole-harris-piazza-bilotti-alberi-sed/) mostrano tre isole Harris con sedute a doghe e vasche piantumate lungo la rampa est. Il modello include tre sedute a doghe rossastre, zoccolo arretrato e due vasche aperte per isola, con alberi e arbusti generati dal sistema di vegetazione del gioco. Nelle [foto del 17 dicembre](https://quicosenza.it/news/cosenza-a-piazza-bilotti-avviati-i-lavori/) si vedono lastre sollevate o rimosse e transenne in un’area circoscritta; non si vede una nuova gradinata o un parapetto completato. Gli ulteriori lavori descritti nell’articolo come annunciati non sono rappresentati come opere concluse. Le foto di giugno dei gradini rotti aiutano a riconoscere danni e giunti, ma non localizzano ogni lesione; non sono stati aggiunti danni puntuali.
 
+Il 17 dicembre l’amministrazione ha indicato gradinate, vetri e illuminazione per la fase successiva alle festività natalizie. Alla verifica del 27 dicembre le immagini reperite documentano la prima messa in sicurezza. La prossima verifica richiede foto della gradinata e del parapetto una volta concluso l’intervento. [Aggiornamento del Comune riportato da CosenzaOk](https://www.cosenzaok.it/cosenza-al-via-i-lavori-in-piazza-bilotti-dopo-natale-il-recupero-dellintera-area)
+
 ## Fonti
 
 Le fotografie servono al confronto visivo. Per le immagini di Commons qui elencate vale la licenza CC BY-SA 4.0.

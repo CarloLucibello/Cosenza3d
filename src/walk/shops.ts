@@ -5,16 +5,18 @@ import { frame, type Frame } from '../places/kit.ts'
 import { nearestWalk, telesio, walkAt } from './route.ts'
 import { addLanterns } from './lanterns.ts'
 
-export type Frontage = { f: Frame, y: number, along: number }
+export type Frontage = { f: Frame, y: number, along: number, right: boolean }
 type Vertex = [number, number, number]
 type UvBox = [left: number, bottom: number, right: number, top: number]
 
-const words = ['SARTORIA', 'LIBRERIA', 'SPEZIE', 'CERAMICHE', 'BOTTEGA', 'LIQUORI', 'CUOIO', 'ANTICHITÀ']
+const words = ['RISTORANTE LA REGINA', 'FEDERICO MAZZEI', 'ANTICA SALUMERIA', 'SARTORIA', 'LIBRERIA', 'SPEZIE', 'CERAMICHE', 'BOTTEGA']
+const genericWords = ['SARTORIA', 'LIBRERIA', 'SPEZIE', 'CERAMICHE', 'BOTTEGA']
 const limestone = new THREE.Color('#d7c6a5')
 const wornStone = new THREE.Color('#9c8668')
 const wood = new THREE.Color('#4b3326')
 const timber = new THREE.Color('#8a5a36')
 const dark = new THREE.Color('#252725')
+const roller = new THREE.Color('#77736b')
 const awnings = [new THREE.Color('#a44f3d'), new THREE.Color('#58715a'), new THREE.Color('#c0a05c')]
 
 function frontageAtlas() {
@@ -35,6 +37,10 @@ function frontageAtlas() {
     ctx.textBaseline = 'middle'
     ctx.fillStyle = '#f0e2c3'
     ctx.fillText(word, x + 256, y + 33, 470)
+    if (word === 'ANTICA SALUMERIA') {
+      ctx.font = 'bold 13px Georgia, serif'
+      ctx.fillText('DAL 1950 · TELESIO', x + 256, y + 54, 470)
+    }
   })
 
   const kinds = ['libri', 'ceramiche', 'spezie', 'stoffe']
@@ -124,7 +130,7 @@ function frontageAtlas() {
 }
 
 function frontages(buildings: Building[], ground: Ground) {
-  type Candidate = { building: Building, a: Point, normal: Point, x: number, z: number, distance: number, along: number }
+  type Candidate = { building: Building, a: Point, normal: Point, x: number, z: number, distance: number, along: number, right: boolean }
   const start = nearestWalk(...telesio[0]).along, end = nearestWalk(...telesio.at(-1)!).along
   const candidates: Candidate[] = []
   for (const building of buildings) {
@@ -135,8 +141,11 @@ function frontages(buildings: Building[], ground: Ground) {
       const {along,distance} = nearestWalk(x,z)
       if (along<start || along>end || distance>=10) continue
       const near = walkAt(along)
-      if ((near.x-x)*normal[0]+(near.z-z)*normal[1] > .45*distance)
-        candidates.push({building,a,normal,x,z,distance,along})
+      if ((near.x-x)*normal[0]+(near.z-z)*normal[1] > .45*distance) {
+        const heading = walkAt(along).heading * rad
+        const right = normal[0] * -Math.cos(heading) + normal[1] * -Math.sin(heading) < 0
+        candidates.push({building,a,normal,x,z,distance,along,right})
+      }
     }
   }
   const fronts: Frontage[] = [], edges = new Set<Point>(), used = new Set<Building>()
@@ -145,7 +154,7 @@ function frontages(buildings: Building[], ground: Ground) {
     const pick = options.sort((a,b) => a.distance-b.distance)[0]
     if (!pick) continue
     const {x,z,normal,along} = pick
-    fronts.push({f:frame(x,z,Math.atan2(-normal[0],normal[1])/rad), y:ground(x,z), along})
+    fronts.push({f:frame(x,z,Math.atan2(-normal[0],normal[1])/rad), y:ground(x,z), along, right:pick.right})
     edges.add(pick.a)
     used.add(pick.building)
   }
@@ -155,7 +164,19 @@ function frontages(buildings: Building[], ground: Ground) {
 export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building[]) {
   const {fronts,edges} = frontages(buildings,ground)
   if (!fronts.length) return edges
+  const telesioAlong = nearestWalk(70,7).along
+  const salumeriaAlong = nearestWalk(192.1,181).along
+  const visibleTelesio = fronts.filter(front => front.right && Math.abs(front.along-telesioAlong)<45).sort((a,b) => a.along-b.along)
+  const namedTelesio = visibleTelesio.filter(front => front.along>=telesioAlong-2)
+  const shopSigns = new Map<Frontage,string>()
+  if (namedTelesio[0]) shopSigns.set(namedTelesio[0], 'RISTORANTE LA REGINA')
+  const mazzei = namedTelesio.find(front => front.along> (namedTelesio[0]?.along ?? telesioAlong)+7)
+  if (mazzei) shopSigns.set(mazzei, 'FEDERICO MAZZEI')
+  const salumeria = fronts.filter(front => !front.right && Math.abs(front.along-salumeriaAlong)<10).sort((a,b) => Math.abs(a.along-salumeriaAlong)-Math.abs(b.along-salumeriaAlong))[0]
+  if (salumeria) shopSigns.set(salumeria, 'ANTICA SALUMERIA')
+  const salumeriaNeighbor = salumeria && fronts.filter(front => !front.right && front.along>salumeria.along+5 && front.along<salumeria.along+30).sort((a,b) => a.along-b.along)[0]
   const solid: number[] = [], colors: number[] = [], faces: number[] = [], uv: number[] = []
+  const glazing: number[] = []
   const brass = new THREE.Color('#b9934f')
   function quad(a: Vertex, b: Vertex, c: Vertex, d: Vertex, finish: THREE.Color | UvBox) {
     if (finish instanceof THREE.Color) {
@@ -167,7 +188,11 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
       uv.push(u,v,s,v,s,t,u,v,s,t,u,t)
     }
   }
-  fronts.forEach(({f,y},i) => {
+  function pane(p:(x:number,h:number,out:number)=>Vertex,left:number,right:number,bottom:number,top:number,out:number) {
+    const a=p(left,bottom,out), b=p(right,bottom,out), c=p(right,top,out), d=p(left,top,out)
+    glazing.push(...a,...b,...c,...a,...c,...d)
+  }
+  fronts.forEach(({f,y,along,right},i) => {
     const p = (x:number,h:number,out:number) => f.p3(-out,y+h,x)
     function panel(left:number,right:number,low:number,high:number,out:number,finish:THREE.Color|UvBox,depth=0) {
       const a=p(left,low,out), b=p(right,low,out), c=p(right,high,out), d=p(left,high,out)
@@ -179,29 +204,66 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
       quad(d,c,j,k,finish)
       quad(e,g,b,a,finish)
     }
-    const sign=i%2?1:-1, door=sign*.98, display=-sign*.51
+    const documentedShutter=right && Math.abs(along-telesioAlong)<45
+    const documentedShopRow=!right && along>=salumeriaAlong-9 && along<salumeriaAlong+25
+    const signText=shopSigns.get(fronts[i]) ?? (documentedShutter || documentedShopRow ? undefined : genericWords[i%genericWords.length])
+    const isSalumeria=fronts[i]===salumeria
+    const isSalumeriaNeighbor=fronts[i]===salumeriaNeighbor
+    const doorSign=i%2?1:-1, door=doorSign*.98, display=-doorSign*.51
     const stone=i%3===0?limestone:wornStone
-    const bottom=Math.min(ground(...f.p2(0,door-.5)),ground(...f.p2(0,door+.5)))-y-.06
-    panel(door-.53,door+.53,bottom,2.54,.13,stone,.15)
-    panel(door-.41,door+.41,bottom,2.42,.155,wood)
-    panel(door-.026,door+.026,bottom,2.41,.174,timber,.02)
-    for (const h of [.28,.96,2.22]) panel(door-.41,door+.41,h,h+.045,.175,timber,.025)
-    const handle=door-sign*.29
-    panel(handle-.02,handle+.02,1.04,1.21,.21,brass,.06)
-
-    const l=display-.8, r=display+.8, word=i%words.length
+    const word=i%8
     const cell=[3,0,2,1,1,2,3,1][word], u=cell%2*.5, t=.75-Math.floor(cell/2)*.375
-    panel(l-.1,r+.1,.24,2.07,.15,stone,.17)
-    panel(l-.04,r+.04,.35,1.98,.17,wood)
-    panel(l,r,.39,1.94,.18,[u,t-.375,u+.5,t])
-    panel(display-.018,display+.018,.38,1.95,.2,timber,.03)
-    panel(l-.1,r+.1,.24,.34,.23,stone,.08)
-    const s=word%2*.5, v=1-Math.floor(word/2)*.0625
-    panel(l-.11,r+.11,2.22,2.68,.17,dark,.19)
-    panel(l-.08,r+.08,2.25,2.65,.18,[s,v-.0625,s+.5,v])
+    const left=display-.8, rightEdge=display+.8
+    if (isSalumeria) {
+      panel(-1.48,1.48,.24,2.08,.14,stone,.16)
+      panel(-1.39,1.39,.31,2.02,.16,wood,.04)
+      for (const [a,b] of [[-1.28,-.83],[.83,1.28]]) {
+        panel(a,b,.39,1.94,.18,dark,.08)
+        for (let h=.49;h<1.92;h+=.12) panel(a+.025,b-.025,h,h+.025,.22,roller,.01)
+      }
+      panel(-.77,.77,.39,1.94,.18,wood,.08)
+      panel(-.66,-.28,.48,1.88,.20,[u,t-.375,u+.5,t])
+      panel(-.23,.23,.39,1.94,.21,wood,.05)
+      panel(.28,.66,.48,1.88,.20,[u,t-.375,u+.5,t])
+      pane(p,-.64,-.30,.50,1.86,.225)
+      pane(p,.30,.64,.50,1.86,.225)
+      pane(p,-.20,.20,1.43,1.86,.225)
+      for (const x of [-.77,-.25,.25,.77]) panel(x-.025,x+.025,.37,1.96,.24,timber,.025)
+      panel(-.77,.77,1.91,1.98,.24,timber,.025)
+    } else {
+      const bottom=Math.min(ground(...f.p2(0,door-.5)),ground(...f.p2(0,door+.5)))-y-.06
+      panel(door-.53,door+.53,bottom,2.54,.13,stone,.15)
+      panel(door-.41,door+.41,bottom,2.42,.155,wood)
+      panel(door-.026,door+.026,bottom,2.41,.174,timber,.02)
+      for (const h of [.28,.96,2.22]) panel(door-.41,door+.41,h,h+.045,.175,timber,.025)
+      const handle=door-doorSign*.29
+      panel(handle-.02,handle+.02,1.04,1.21,.21,brass,.06)
 
-    if (i%4===1) for (let k=0;k<8;k++) {
-      const a=l-.1+k*.225, b=a+.225, color=k%2?limestone:awnings[i%3]
+      panel(left-.1,rightEdge+.1,.24,2.07,.15,stone,.17)
+      panel(left-.04,rightEdge+.04,.35,1.98,.17,wood)
+      if (documentedShutter) {
+        panel(left,rightEdge,.39,1.94,.18,dark,.08)
+        for (let h=.49;h<1.92;h+=.12) panel(left+.025,rightEdge-.025,h,h+.025,.22,roller,.01)
+      } else {
+        panel(left,rightEdge,.39,1.94,.18,[u,t-.375,u+.5,t])
+        pane(p,left,rightEdge,.39,1.94,.21)
+        panel(display-.018,display+.018,.38,1.95,.2,timber,.03)
+      }
+      panel(left-.1,rightEdge+.1,.24,.34,.23,stone,.08)
+    }
+    if (isSalumeriaNeighbor) {
+      quad(p(-1.35,2.14,.12),p(1.35,2.14,.12),p(1.35,1.98,.8),p(-1.35,1.98,.8),dark)
+      for (const x of [-1.22,1.22]) panel(x-.035,x+.035,1.73,2.12,.3,timber,.04)
+    }
+    if (signText) {
+      const signCell=words.indexOf(signText)
+      const s=signCell%2*.5, v=1-Math.floor(signCell/2)*.0625
+      const signLeft=isSalumeria?-1.4:left-.11, signRight=isSalumeria?1.4:rightEdge+.11
+      panel(signLeft,signRight,2.22,2.68,.17,dark,.19)
+      panel(signLeft+.03,signRight-.03,2.25,2.65,.18,[s,v-.0625,s+.5,v])
+    }
+    if (!documentedShutter && !documentedShopRow && i%4===1) for (let k=0;k<8;k++) {
+      const a=left-.1+k*.225, b=a+.225, color=k%2?limestone:awnings[i%3]
       quad(p(a,2.16,.05),p(b,2.16,.05),p(b,2,.8),p(a,2,.8),color)
       panel(a,b,1.9,2,.8,color)
     }
@@ -221,6 +283,7 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
   frames.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
   const signs=mesh('Insegne e vetrine',faces,new THREE.MeshLambertMaterial({map:frontageAtlas()}))
   signs.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
+  if (glazing.length) mesh('Riflessi dei vetri delle botteghe',glazing,new THREE.MeshPhongMaterial({color:0xb8c6c8,specular:0xffffff,shininess:80,transparent:true,opacity:.11,depthWrite:false,side:THREE.DoubleSide}))
   addLanterns(scene,fronts)
   return edges
 }

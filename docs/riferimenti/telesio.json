@@ -20,6 +20,25 @@
       ],
       "sopralluogo": "Ripetere la ripresa ad altezza d’occhio nei due sensi a ogni cambio di direzione del Corso."
     },
+    "salumeria": {
+      "nome": "Bistrot Antica Salumeria Telesio, civici 31–33",
+      "tipo": "luogo",
+      "sagome": [
+        "cae50773d1f8485d-0"
+      ],
+      "punto": [
+        192.1,
+        181
+      ],
+      "gioco": [
+        198.8,
+        248,
+        176,
+        284,
+        5
+      ],
+      "sopralluogo": "Verificare il lato e l’assegnazione della sagoma al fronte di corso; la posizione è quella del segnaposto pubblico del locale."
+    },
     "casa": {
       "nome": "Casa natale di Bernardino Telesio",
       "tipo": "luogo",
@@ -89,6 +108,22 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Facciate alte su entrambi i lati, balconi in ferro, andamento della lastricatura e ombre.",
       "sha256": "3f50d716bf445a3f975b80c61f3b2e050a0a49587f9e8d0c4c94853f1a353703"
+    },
+    {
+      "id": "telesio-salumeria",
+      "viste": {
+        "salumeria": "frontale"
+      },
+      "direzione": "Dal marciapiede al fronte, obliqua verso la porta centrale.",
+      "data": "2026-08-21",
+      "tipoData": "pubblicazione",
+      "autore": "Francesco Favretto",
+      "fonte": "Meraviglie di Calabria",
+      "url": "https://www.meravigliedicalabria.it/a-cosenza-vecchia-la-felice-storia-della-putica-premiata-da-slow-food/",
+      "immagine": "https://www.meravigliedicalabria.it/wp-content/uploads/2024/11/Cosenza-bistrot-Antica-salumeria-corso-telesio-1-1024x948.jpg",
+      "licenza": null,
+      "nota": "Insegna ‘Antica Salumeria Telesio’ e ‘dal 1950’; cornice lignea modanata, ingresso centrale vetrato e due serrande laterali abbassate. La pagina non dichiara la data dello scatto. Due fronti contigui, con una tenda e un’altra porta, sono visibili in parte ma le loro insegne non sono leggibili.",
+      "sha256": "0cee9a3d31af796cddc3dc0d83518d211eab0ac3a15cd3c54bc84938d5b98777"
     },
     {
       "id": "telesio-festa",

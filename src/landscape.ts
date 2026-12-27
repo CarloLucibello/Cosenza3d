@@ -3,33 +3,37 @@ import { type Channel, type Ground, bedAt } from './geo.ts'
 import { contains, type Area } from './areas.ts'
 import { coarsen, size as block } from './terrainDetail.ts'
 
-function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Sheet[]=[]) {
+type Sheet={map:THREE.Texture,area:Area}
+type Overlay={map:{value:THREE.Texture},area:Area,opacity:{value:number}}
+
+function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Overlay[]=[]) {
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=4
   const material=new THREE.MeshLambertMaterial({map})
   material.customProgramCacheKey=()=>String(layers.length)
   for (const {map} of layers) {
-    map.colorSpace=THREE.SRGBColorSpace
-    map.anisotropy=4
+    map.value.colorSpace=THREE.SRGBColorSpace
+    map.value.anisotropy=4
   }
   material.onBeforeCompile = shader => {
     shader.vertexShader = 'varying vec2 vGround;\n' + shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = position.xz;')
     shader.uniforms.soil={value:soil}
-    const overlays=layers.map(({map,area},i)=>{
-      shader.uniforms[`overlayMap${i}`]={value:map}
+    const overlays=layers.map(({map,area,opacity},i)=>{
+      shader.uniforms[`overlayMap${i}`]=map
       shader.uniforms[`overlayArea${i}`]={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
-      return `{
+      shader.uniforms[`overlayOpacity${i}`]=opacity
+      return `if (overlayOpacity${i}>0.) {
         vec4 r=overlayArea${i};
         float edge=min(r.z*.5-abs(vGround.x-r.x),r.w*.5-abs(vGround.y-r.y));
         if (edge>0.) {
           vec2 uv=vec2(.5+(vGround.x-r.x)/r.z,.5-(vGround.y-r.y)/r.w);
-          diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(overlayMap${i},uv).rgb,smoothstep(0.,30.,edge));
+          diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(overlayMap${i},uv).rgb,overlayOpacity${i}*smoothstep(0.,30.,edge));
         }
       }`
     }).join('\n')
     shader.fragmentShader = `varying vec2 vGround;
       uniform sampler2D soil;
-      ${layers.map((_,i)=>`uniform sampler2D overlayMap${i}; uniform vec4 overlayArea${i};`).join('\n')}
+      ${layers.map((_,i)=>`uniform sampler2D overlayMap${i}; uniform vec4 overlayArea${i}; uniform float overlayOpacity${i};`).join('\n')}
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
@@ -62,16 +66,15 @@ function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Sheet[]=[])
   return material
 }
 
-export type Sheet={ map:THREE.Texture, area:Area }
-
-export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false, dense?:(x:number,z:number)=>boolean, mobile=false) {
+export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false, dense?:(x:number,z:number)=>boolean, mobile=false, deferred:Overlay[]=[]) {
   // Beyond this distance from a block of 2 x 2 sectors a coarse version of it is drawn, off by this many metres at most.
   // From there a metre is about a pixel, and the thin pavements it covers have the colour of the photograph below.
   const reach=mobile?350:900, error=1
   const sheets=blend?detail.slice(0,1):detail
-  const overlays=blend?detail.slice(1):[]
-  const [west,north]=[Math.min(...detail.map(({area:a})=>a.x-a.width/2)),Math.min(...detail.map(({area:a})=>a.z-a.depth/2))]
-  const [east,south]=[Math.max(...detail.map(({area:a})=>a.x+a.width/2)),Math.max(...detail.map(({area:a})=>a.z+a.depth/2))]
+  const overlays=blend?[...detail.slice(1).map(({map,area})=>({map:{value:map},area,opacity:{value:1}})),...deferred]:[]
+  const coverage=[...detail,...deferred]
+  const [west,north]=[Math.min(...coverage.map(({area:a})=>a.x-a.width/2)),Math.min(...coverage.map(({area:a})=>a.z-a.depth/2))]
+  const [east,south]=[Math.max(...coverage.map(({area:a})=>a.x+a.width/2)),Math.max(...coverage.map(({area:a})=>a.z+a.depth/2))]
   // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
   function wide(low:number,high:number) {
     const middle=(low+high)/2, from=Math.floor(Math.min(low-120,middle-1500)/60)*60, to=Math.ceil(Math.max(high+120,middle+1500)/60)*60
@@ -196,7 +199,7 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
 }
 
 export function waterways(scene: THREE.Scene, channels: Channel[]) {
-  const pos:number[]=[], uv:number[]=[], flow:number[]=[], depth:number[]=[], lane:number[]=[], index:number[]=[]
+  const pos:number[]=[], uv:number[]=[], depth:number[]=[], lane:number[]=[], index:number[]=[]
   // Stretches of river that leave the view on their own, as [river, start, end] in the index.
   const reaches:[number,number,number][]=[]
   const bed=(c:number,half:number)=>.07-bedAt(Math.abs(c)-half)
@@ -215,7 +218,6 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
         if (Math.abs(along)<30) for (const p of fork) d=Math.max(d,bed(Math.hypot(u-p.x,v-p.z),p.half))
         pos.push(u,y+0.07,v)
         uv.push(c,along)
-        flow.push(tx,tz)
         depth.push(d)
         lane.push(k)
       }
@@ -235,7 +237,6 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
   const geo=new THREE.BufferGeometry()
   geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3))
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
-  geo.setAttribute('flow',new THREE.Float32BufferAttribute(flow,2))
   geo.setAttribute('depth',new THREE.Float32BufferAttribute(depth,1))
   geo.setAttribute('lane',new THREE.Float32BufferAttribute(lane,1))
   geo.setIndex(index)
@@ -252,12 +253,12 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
       seconds:time, lips:{value:lips},
       deep:tone('#424637'), shallow:tone('#958264'), horizon:tone('#deebef'), zenith:tone('#779ac1'), foamColor:tone('#e4ebe5'),
     })
-    shader.vertexShader = `varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater; varying float vLane;
-      attribute vec2 flow; attribute float depth; attribute float lane;
-      ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vFlow = flow; vDepth = depth; vLane = lane;')
+    shader.vertexShader = `varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
+      attribute float depth; attribute float lane;
+      ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vDepth = depth; vLane = lane;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = position;')
     shader.fragmentShader = `uniform float seconds; uniform vec2 lips[64]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
-      varying vec2 river; varying vec2 vFlow; varying float vDepth; varying vec3 vWater; varying float vLane;
+      varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
@@ -266,8 +267,8 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
         float u=river.x, s=river.y+seconds*1.1;
         float dp=max(vDepth,0.);
         if (dp<.01) discard;
-        // Gentle ripples as a sum of drifting waves in world space, so the two rivers agree where they meet.
-        vec2 wp=vWater.xz-vFlow*seconds*1.1;
+        // A shared wave phase keeps the reflections continuous where the two rivers meet.
+        vec2 wp=vWater.xz;
         // Bend the wave fronts, otherwise the sum reads as a woven pattern from above.
         vec2 bent=wp+vec2(n2(wp*.19),n2(wp*.19+13.7))*3.+vec2(n2(wp*1.1+5.),n2(wp*1.1+21.))*.65;
         vec2 g=vec2(0.); float h=0.;

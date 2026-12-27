@@ -110,16 +110,17 @@ async function start() {
 
   // Half the side, written by scripts/ortofoto-telefono.py.
   const photos=mobile?'telefono/':''
-  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
+  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),
-    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'ovest'),
+    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),
     picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(picture,mobile),
     loadJSON<Sidewalks>('marciapiedi.json'),
   ])
+  const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
   // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
-  for (const map of [cityMap,corsoMap,linkMap,westMap,valleyMap]) {
+  for (const map of [cityMap,corsoMap,linkMap,valleyMap]) {
     map.colorSpace=THREE.SRGBColorSpace
     map.anisotropy=4
   }
@@ -127,7 +128,25 @@ async function start() {
   panorama.wrapS=THREE.RepeatWrapping
   branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   await stage(downloadShare,'Preparazione del terreno…')
-  await upload(renderer,[cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,...surfaces.all])
+  await upload(renderer,[cityMap,corsoMap,linkMap,valleyMap,panorama,branches,...surfaces.all])
+  let westFadeStart:number|undefined
+  let westLoad:Promise<boolean>|undefined
+  function loadWest(x:number,z:number):Promise<boolean>|undefined {
+    const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
+    const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
+    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= loadTexture(import.meta.env.BASE_URL+'data/'+photos+'ovest.webp',new THREE.LoadingManager()).then(async texture=>{
+      texture.colorSpace=THREE.SRGBColorSpace
+      texture.anisotropy=4
+      await upload(renderer,[texture])
+      westSheet.map.value=texture
+      westFadeStart=performance.now()
+      return true
+    }).catch(error=>{
+      console.error('Impossibile caricare l’ortofoto ovest',error)
+      return false
+    })
+    return undefined
+  }
   await step(56)
   const historic=landscape(near,far,network.rivers,connection)
   await step(58)
@@ -155,7 +174,7 @@ async function start() {
   const between=buildLink(scene,link,ground,mobile)
   await step(76)
   terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
-    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,surfaces.soil,true,(x,z)=>bank(x,z) || besideWall(x,z),mobile)
+    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile}],valleyMap,surfaces.soil,true,(x,z)=>bank(x,z) || besideWall(x,z),mobile,[westSheet])
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
@@ -209,7 +228,8 @@ async function start() {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt}})
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt,
+    waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westSheet.opacity.value}})
   clearInput=instruments.input.clear
   const levels=detailLevels(scene)
   await step(94)
@@ -231,6 +251,11 @@ async function start() {
       camera.updateProjectionMatrix()
     }
     const {x,y,z,heading,pitch}=flight.pose
+    loadWest(x,z)
+    if (westFadeStart!==undefined) {
+      westSheet.opacity.value=clamp((now-westFadeStart)/420,0,1)
+      if (westSheet.opacity.value===1) westFadeStart=undefined
+    }
     // Ease over individual risers without moving the collision point off the steps.
     const ease=flight.walker && flight.walker===lastWalker && dt>0
     camera.position.set(x,ease?y+(camera.position.y-y)*Math.exp(-dt*17):y,z)

@@ -10,6 +10,12 @@ Da Via Marini Serra a Piazza Bilotti: 51 palazzi nei 14 isolati elencati in `src
 - **2aee**, [angolo nord-est di Piazza Bilotti](bilotti-angolo-nord-est.md): 4 fasce balconiere con parapetti continui allo spigolo, terrazza e attico arretrato.
 - **cd63 nord**, **ecbe**, **6eee sul Corso**, **bbe9 B6**: 4-6 piani, ritmo delle campate stimato da scorci.
 
+## Kennedy–Bilotti: lettura ravvicinata
+
+Le foto di Benjamin Smith dell’8 marzo 2026 ([Kennedy 1 e 2](../riferimenti/indice.md#bilotti_kennedy-mattoni)) documentano il fronte commerciale della torre MANGO, le sue cinque campate e le logge arretrate. `src/corso/nord.ts` ne conserva le due insegne MANGO, le larghezze diverse delle campate, i pannelli a losanga e lo stato delle tapparelle per piano. Nelle facciate più vicine, le finestre hanno imbotti e vetri arretrati: `src/corso/palazzo.ts` applica 17 cm di rientro ai dettagli ravvicinati e usa vetri con riflesso speculare. Per la torre, le logge sono modellate a 1,35 m di profondità.
+
+Le vedute del 2017 del gruppo scultoreo permettono di leggere il fronte e la curva del palazzo della Farmacia; la foto notturna del 2016 ne mostra il piano terra, in parte coperto dalla folla. Non forniscono una sequenza leggibile dei civici sulle traverse. Restano quindi stimate le campate dei fianchi senza foto utile, i prospetti oltre il primo fronte e la disposizione di negozi e serrande dietro gli angoli. Non assegno insegne o accessi alle traverse senza una vista riconoscibile.
+
 ## LiDAR
 Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,07 m, medio 1,78 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
 

@@ -104,11 +104,15 @@ function rampModel(kit:Kit,ground:Ground,obstacles:Obstacle[],bed:(u:number)=>nu
   const beam=ramp.rect(11.8,12.1,-10.3,10.3)
   kit.prism('steel',beam,gantry+5.54,gantry+5.73)
   obstacles.push({ring:beam,top:gantry+6.27,overhead:true})
-  for (const v of [-7,-2.1,2.1,7]) {
-    kit.prism('line',ramp.rect(11.64,11.8,v-1.83,v+1.83),gantry+4.98,gantry+6.27)
-    kit.panel('blue',ramp.p2(11.64,v-1.72),ramp.p2(11.64,v+1.72),gantry+5.79,gantry+6.16,[-sin,cos])
-    const q=(d:number,h:number)=>ramp.p3(11.6,gantry+h,v+d)
-    kit.face('steel',[-sin,0,cos],q(-.23,5.51),q(.23,5.51),q(0,5.22))
+  const signFront:P2=[-sin,cos]
+  for (const v of [-2.7,2.7]) {
+    kit.prism('line',ramp.rect(11.64,11.8,v-2.03,v+2.03),gantry+4.98,gantry+6.27)
+    if (v>0) {
+      kit.panel('route',ramp.p2(11.64,v-1.84),ramp.p2(11.64,v+1.84),gantry+5.86,gantry+6.12,signFront,.012)
+      kit.panel('blue',ramp.p2(11.64,v-1.84),ramp.p2(11.64,v+1.84),gantry+5.45,gantry+5.75,signFront,.012)
+    }
+    const q=(d:number,h:number)=>ramp.p3(11.62,gantry+h,v+d)
+    kit.face('steel',[-sin,0,cos],q(-.23,5.33),q(.23,5.33),q(0,5.06))
   }
   const roof=level(length,0)+.64
   kit.prism('wall',ramp.rect(length,length+1,-4.6,4.6),bed(length)-.4,roof)
@@ -180,6 +184,6 @@ export function westRoads(network:WestNetwork,ground:Ground,sidewalk:Ground=()=>
   return {object:kit.build({
     asphalt:paint(0x47474a),stone:paint(0xbab5a8),line:paint(0xe4e0ce,'smooth'),
     wall:paint(0xb8b3a5),steel,blue:paint(0x1457a0,'smooth'),
-    grass:paint(0x6a813e),tunnel:paint(0x100f10,'smooth')
+    grass:paint(0x6a813e),route:paint(0x267563,'smooth'),tunnel:paint(0x100f10,'smooth')
   }),obstacles,ramp}
 }

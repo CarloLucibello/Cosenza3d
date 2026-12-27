@@ -3,7 +3,7 @@ import { sign } from './insegne.ts'
 import type { Building } from '../../buildings.ts'
 import { dist, type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
-import { frame, Kit, paint, type P2 } from '../kit.ts'
+import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
 import { measuredRoof, type Surveyed } from './tetti.ts'
 
 type Block = { id: string, floors: number, primary: number, secondary: number, shop?: boolean }
@@ -31,6 +31,7 @@ const signedArea = (ring: P2[]) => ring.reduce((sum, p, i) => {
   return sum + p[0] * q[1] - q[0] * p[1]
 }, 0) / 2
 const ROTATORIA: P2 = [-1381, -2259]
+const G22 = '43b8c3926c5849eb-0'
 const segmentDistance = (point: P2, a: P2, b: P2) => {
   const dx = b[0] - a[0], dz = b[1] - a[1], length2 = dx * dx + dz * dz
   const t = Math.max(0, Math.min(1, ((point[0] - a[0]) * dx + (point[1] - a[1]) * dz) / length2))
@@ -142,8 +143,32 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
       const dx = frontage.b[0] - frontage.a[0], dz = frontage.b[1] - frontage.a[1], length = frontage.length
       const out: P2 = ccw ? [dz / length, -dx / length] : [-dz / length, dx / length]
       const level = ground((frontage.a[0]+frontage.b[0])/2,(frontage.a[1]+frontage.b[1])/2)
-      kit.panel(glass, frontage.a, frontage.b, level, level + 2.8, out, 0.16)
-      if (block.id !== '43b8c3926c5849eb-0') {
+      if (block.id === G22) {
+        const p = (t: number, depth = 0): P2 => [frontage.a[0] + dx * t + out[0] * depth, frontage.a[1] + dz * t + out[1] * depth]
+        const sill = (t: number) => ground(...p(t, 0.4)) + .11
+        const bays = 3
+        for (let bay = 0; bay < bays; bay++) {
+          const a = bay / bays, b = (bay + 1) / bays
+          const base = sill((a + b) / 2), top = base + 2.75
+          const jamb = .22 / length, half = (b - a) / 2, middle = (a + b) / 2
+          kit.panel(glass, p(a + jamb), p(b - jamb), base, top, out, .18)
+          kit.panel(concrete, p(a), p(a + jamb), base, top, out, .25)
+          kit.panel(concrete, p(b - jamb), p(b), base, top, out, .25)
+          kit.panel(concrete, p(a), p(b), top - .08, top + .17, out, .25)
+          for (const t of [middle - half / 2, middle, middle + half / 2]) {
+            kit.panel('metal', p(t - .028 / length), p(t + .028 / length), base, top, out, .21)
+          }
+          const threshold = (t: number, depth: number, offset: number): P3 => {
+            const [x, z] = p(t, depth)
+            return [x, ground(x, z) + offset, z]
+          }
+          const height = (t: number) => .04 + .07 * Math.min(1, t * 11, (1 - t) * 11)
+          const edgeA = threshold(a, 1.24, height(a)), edgeB = threshold(b, 1.24, height(b))
+          kit.face(concrete, [0, 1, 0], threshold(a, .12, height(a)), edgeA, edgeB, threshold(b, .12, height(b)))
+          kit.face(concrete, [out[0], 0, out[1]], threshold(a, 1.24, -.02), threshold(b, 1.24, -.02), edgeB, edgeA)
+        }
+      } else {
+        kit.panel(glass, frontage.a, frontage.b, level, level + 2.8, out, 0.16)
         const units = Math.max(1, Math.floor(length / 5))
         for (let unit = 0; unit < units; unit++) {
           const a: P2 = [frontage.a[0] + dx * (unit + 0.08) / units, frontage.a[1] + dz * (unit + 0.08) / units]
@@ -154,7 +179,7 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
           kit.panel('awning', frontA, frontB, level + 2.52, level + 2.8, out, 0)
         }
       }
-      if (block.id === '43b8c3926c5849eb-0') {
+      if (block.id === G22) {
         const f=frame(-1365.8,-2265.3,-73), h=ground(...f.p2(0,0))
         const facing:P2=[-.956,-.292]
         kit.prism('sign',f.rect(-.08,.08,-1.25,1.25),h+3.15,h+4.48)
@@ -167,7 +192,7 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
       continue
     }
     obstacles.push({ring,holes:source.holes,top:roof+.79})
-    if (block.id==='43b8c3926c5849eb-0') {
+    if (block.id === G22) {
       const wings = [
         [-1364,-2309, -1.6,29.9,7.15],[-1359,-2286,-1.6,9,7.8],
         [-1332,-2277,88,13.2,6.42],[-1305,-2294,-1.4,25.2,7.25]

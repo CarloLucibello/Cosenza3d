@@ -4,10 +4,10 @@ import { surface, weather } from '../materials.ts'
 import type { Ring } from './plan.ts'
 
 export type V3 = [number, number, number]
-export type Kind = 'stone' | 'roof' | 'plaster' | 'wall' | 'dark' | 'paving'
+export type Kind = 'stone' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'dark' | 'paving'
 type Tint = number | [number, number, number]
 
-const repeat: Record<Kind, number> = { stone: 8, roof: 4.8, plaster: 6, wall: 6, dark: 6, paving: 6.4 }
+const repeat: Record<Kind, number> = { stone: 8, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, dark: 6, paving: 6.4 }
 
 /** Planar map between a frame (a across, y up, d outwards) and the local frame (u, y, v). */
 export class Frame {
@@ -115,7 +115,8 @@ export class Builder {
       g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2))
       const mesh = new THREE.Mesh(g, materials[kind])
       mesh.name = kind
-      mesh.castShadow = mesh.receiveShadow = true
+      mesh.castShadow = kind !== 'photostone'
+      mesh.receiveShadow = true
       group.add(mesh)
     }
     return group
@@ -200,6 +201,7 @@ export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
   const make = (map: THREE.Texture | null, color = 0xffffff) => new THREE.MeshLambertMaterial({ color, map, vertexColors: true })
   return {
     stone: weather(make(limestone(), 0xf6f1ec), 'plaster'),
+    photostone: Object.assign(make(surface('duomo-stone')), { transparent: true, depthWrite: false }),
     roof: weather(make(surface('roof'), 0xccab93), 'tiles'),
     plaster: weather(make(surface('plaster')), 'plaster'),
     wall: weather(make(null), 'plaster'),

@@ -39,6 +39,12 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 
 `context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. La scena mostra quelli con centro entro circa 3,2 km.
 
+## Confronti puntuali con le ortofoto
+
+L’ortofoto Vantor del 10 ottobre 2025, confrontata con le sagome EUBUCCO e i rilievi del Politecnico di Milano, mostra le piazze di Santa Lucia e San Tommaso già sostanzialmente libere dopo i crolli. La sovrapposizione degli edifici del gioco con le due piazze tracciate in OpenStreetMap misura circa 3,8 m² a Santa Lucia e 21,6 m² a San Tommaso. I bordi richiedono un allineamento più preciso prima di poter correggere una sagoma. [Piazza Santa Lucia](https://www.openstreetmap.org/way/330204633) · [Piazza San Tommaso](https://www.openstreetmap.org/way/330204795) · [Rilievo del Politecnico di Milano](<https://craft.dastu.polimi.it/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6ODgwLCJwdXIiOiJibG9iX2lkIn19--4d21ff17de1f0398a1c558ebc7517c60e7ffd702/2025.09.19_report%20laboratorio%20ricerca%20azione.pdf?locale=it#page=40>)
+
+La sagoma `c540924c0aab4932-0` dell’ex Hotel Jolly ha un’altezza di 25,1 m nel modello derivato dal LiDAR. La foto del 31 luglio 2025 documenta le demolizioni dei piani superiori, del solaio e della parete verso Piazza dei Valdesi. Il gioco riproduce le tre pareti conservate, con l’apertura sul lato occidentale e le collisioni sui tratti visibili. I muri seguono la sagoma e hanno un’altezza stimata di 4,2 m. Il cantiere per il MAC è ripreso nell’agosto 2026. La configurazione successiva richiede nuove immagini dell’edificio. [Foto del 31 luglio 2025](https://ildispaccio.it/calabria/cosenza/2025/08/02/cosenza-sindacati-lavori-ancora-in-corso-al-museo-alarico/) · [Ripresa del cantiere](https://www.cosenzachannel.it/societa/ex-hotel-jolly-cosenza-lavori-mac-2027-f40m0zo4)
+
 ## Coperture e facciate
 
 A ovest facciate, balconi e coperture seguono regole proprie, descritte in [Palazzi, case e capannoni](places/edifici-ovest.md#palazzi-case-e-capannoni). Il resto di questa sezione vale per il centro e la fascia intermedia.

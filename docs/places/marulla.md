@@ -26,6 +26,8 @@ Nel modello restano le gradinate sud e la pista sugli altri lati. Le sedute dell
 
 La configurazione segue la fase di lavoro fotografata. L’articolo del 29 settembre annuncia una nuova tribuna. Con foto più recenti o un sopralluogo restano da accertare forma e capienza della nuova struttura, riuso delle vecchie gradinate, sistemazione della pista e distanza finale dalla porta.
 
+Il club ha annunciato la chiusura di entrambe le curve per Cosenza–Barletta del 19 dicembre. Nella galleria della partita si vedono ancora settori in calcestruzzo con seggiolini rossoblù, pannelli grigi dietro gli schermi pubblicitari e superfici grigio-azzurre a bordo campo. Il colore di queste ultime ha guidato la finitura della pista nel gioco. L’inquadratura ravvicinata della recinzione non copre tutto il cantiere della Bergamini. Per accertare la nuova tribuna, la pista nella curva e la distanza finale dalla porta serve una vista più ampia presa verso sud. [Avviso di prevendita](https://www.tifocosenza.it/2026/12/16/cosenza-barletta-al-via-la-prevendita-con-tariffe-natalizie-chiusi-i-settori-curve-rao-e-tribuna-b-scoperta/) · [Galleria del 19 dicembre, Luigi Francesco Grazioli](https://www.nuovacosenza.com/sport/26/calcio/dic/fotobarletta.html)
+
 L’[indice dello stadio e del Campo Scuola](../riferimenti/indice.md#marulla) separa l’archivio precedente ai lavori dalle riprese del cantiere e include una vista zenitale dei due impianti.
 
 Il confronto con la superficie LiDAR del 2009 dà, prima e dopo, uno scarto mediano di +0,21 m e un errore assoluto medio di 0,69 m su 9.986 m². Le foto del 2026 documentano le opere successive al rilievo.
