@@ -21,11 +21,17 @@ async function flips() {
   } catch { return false }
 }
 
-async function decode(url:string) {
+async function decode(url:string,halve:boolean) {
   if (!await (bitmaps??=flips())) return new THREE.TextureLoader().loadAsync(url)
   const response=await fetch(url)
   if (!response.ok) throw new Error('Dati mancanti · '+url)
-  const texture=new THREE.Texture(await createImageBitmap(await response.blob(),options))
+  let bitmap=await createImageBitmap(await response.blob(),options)
+  if (halve) {
+    const half=await createImageBitmap(bitmap,{...options,imageOrientation:'from-image',resizeWidth:(bitmap.width+1)>>1,resizeHeight:(bitmap.height+1)>>1,resizeQuality:'high'})
+    bitmap.close()
+    bitmap=half
+  }
+  const texture=new THREE.Texture(bitmap)
   // WebGL ignores flipY for bitmaps, which come already flipped.
   texture.flipY=false
   texture.needsUpdate=true
@@ -33,9 +39,78 @@ async function decode(url:string) {
 }
 
 /** Like TextureLoader, but decodes the image off the main thread. */
-export async function loadTexture(url:string,manager:THREE.LoadingManager) {
+export async function loadTexture(url:string,manager:THREE.LoadingManager,halve=false) {
   manager.itemStart(url)
-  try { return await decode(url) } finally { manager.itemEnd(url) }
+  try { return await decode(url,halve) } finally { manager.itemEnd(url) }
+}
+
+function within<T>(ms:number,promise:Promise<T>) {
+  let timer:ReturnType<typeof setTimeout>|undefined
+  return Promise.race([promise,new Promise<never>((_,reject)=>{ timer=setTimeout(reject,ms,new Error('Trascodifica senza risposta')) })])
+    .finally(()=>clearTimeout(timer))
+}
+
+/** The KTX2 loader, if this browser can run its WASM transcoder and keep some compressed format in the GPU. */
+async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager) {
+  try {
+    if (typeof WebAssembly!=='object') throw new Error('WebAssembly non disponibile')
+    const {KTX2Loader}=await import('three/addons/loaders/KTX2Loader.js')
+    // One worker is plenty for eight textures, and each one holds a copy of the transcoder in memory.
+    const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(1).detectSupport(renderer)
+    const {astcHDRSupported,...formats}=loader.workerConfig
+    // Without a compressed format the textures would come out as RGBA8, as heavy as before.
+    if (!Object.values(formats).some(Boolean)) throw new Error('Nessun formato di texture compressa supportato')
+    // Starts the download of the transcoder now, so that the progress bar counts it from the beginning.
+    const ready=loader.init()
+    ready.catch(()=>{})
+    return {loader,ready}
+  } catch (error) {
+    console.warn('Texture compresse non disponibili · '+(error instanceof Error?error.message:error))
+  }
+}
+
+export interface Photos {
+  /** `halve` only applies to the WebP files that stand in for a KTX2 file: it halves the sides. */
+  load(name:string,halve?:boolean):Promise<THREE.Texture>
+  /** Frees the transcoder and its worker. Call it when all the textures are loaded. */
+  dispose():void
+}
+
+/**
+ * Orthophotos and sky. Desktops read data/<name>.webp. Phones read data/telefono/<name>.ktx2, transcoded
+ * in a worker to a format the GPU keeps compressed, and fall back to the WebP file at half the side
+ * when that fails: no WebAssembly, no compressed format, a missing file, a transcoder that never answers.
+ */
+export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,phone:boolean):Photos {
+  const base=import.meta.env.BASE_URL+'data/'
+  let compressed=phone?transcoder(renderer,manager):undefined
+  async function ktx2(name:string,support:NonNullable<Awaited<typeof compressed>>) {
+    const url=base+'telefono/'+name+'.ktx2'
+    manager.itemStart(url)
+    let buffer:ArrayBuffer
+    try {
+      const response=await fetch(url)
+      if (!response.ok) throw new Error('Dati mancanti · '+url)
+      buffer=await response.arrayBuffer()
+    } finally { manager.itemEnd(url) }
+    await support.ready
+    return within(20000,new Promise<THREE.CompressedTexture>((resolve,reject)=>support.loader.parse(buffer,resolve,reject)))
+  }
+  return {
+    async load(name,halve=true) {
+      const support=await compressed
+      if (support) {
+        try { return await ktx2(name,support) } catch (error) {
+          console.warn('Uso l’immagine WebP al posto della texture compressa · '+name+' · '+(error instanceof Error?error.message:error))
+        }
+      }
+      return loadTexture(base+name+'.webp',manager,phone && halve)
+    },
+    dispose() {
+      compressed?.then(support=>support?.loader.dispose())
+      compressed=undefined
+    },
+  }
 }
 
 // Not setTimeout, which hidden pages throttle.
@@ -54,6 +129,8 @@ export async function upload(renderer:THREE.WebGLRenderer,textures:THREE.Texture
   for (const texture of textures) {
     renderer.initTexture(texture)
     ;(texture.image as Partial<ImageBitmap>).close?.()
+    // The transcoded levels are in the GPU now.
+    if ((texture as THREE.CompressedTexture).isCompressedTexture) (texture as THREE.CompressedTexture).mipmaps=[]
     await nextTask()
   }
 }

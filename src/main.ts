@@ -15,7 +15,7 @@ import { el, hud } from './hud.ts'
 import { joinModels } from './join.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
-import { loadTexture, nextTask, upload } from './loading.ts'
+import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
 import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
@@ -109,17 +109,18 @@ async function start() {
   canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 
-  // Half the side, written by scripts/ortofoto-telefono.py.
-  const photos=mobile?'telefono/':''
+  // Phones read KTX2 files written by scripts/ortofoto-telefono.py.
+  const sheets=photos(renderer,assets,mobile)
   const [near,far,connection,westHeights,northHeights,eastHeights,buildings,network,link,district,uptown,hillside,cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),dem('nord.bin'),dem('est.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),loadJSON<LinkDistrict>('nord.json'),
     loadJSON<LinkDistrict>('est.json'),
-    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'nord'),picture(photos+'est'),
-    picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(picture,mobile),
+    sheets.load('city'),sheets.load('corso'),sheets.load('collegamento'),sheets.load('nord'),sheets.load('est'),
+    sheets.load('valley'),sheets.load('sky',false),picture('branches'),loadSurfaces(picture,mobile),
     loadJSON<Sidewalks>('marciapiedi.json'),
   ])
+  sheets.dispose()
   const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
   // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
   for (const map of [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap]) {
@@ -136,7 +137,10 @@ async function start() {
   function loadWest(x:number,z:number):Promise<boolean>|undefined {
     const dx=Math.max(0,Math.abs(x-westTile.x)-westTile.width/2)
     const dz=Math.max(0,Math.abs(z-westTile.z)-westTile.depth/2)
-    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= loadTexture(import.meta.env.BASE_URL+'data/'+photos+'ovest.webp',new THREE.LoadingManager()).then(async texture=>{
+    if (westLoad || Math.hypot(dx,dz)<=950) return westLoad ??= (()=>{
+      const west=photos(renderer,new THREE.LoadingManager(),mobile)
+      return west.load('ovest').finally(west.dispose)
+    })().then(async texture=>{
       texture.colorSpace=THREE.SRGBColorSpace
       texture.anisotropy=4
       await upload(renderer,[texture])
