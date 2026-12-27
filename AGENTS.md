@@ -39,6 +39,17 @@ Per un confronto visivo, apri il gioco con `?tour&hud=0` per seguire il percorso
 - I palazzi di Corso Mazzini sono descritti come dati in `src/corso/`: contorno, piani, colori e una lettera per ogni campata, contata sulle foto. `src/corso/types.ts` spiega il formato, `src/corso/palazzo.ts` genera facciate, tetti e collisioni.
 - Mantieni geometrie visibili e collisioni allineate. Un `Obstacle` usa un contorno `ring` ed eventuali `holes` sul piano XZ. `top` è la quota assoluta superiore del volume, incluso il tetto. Verifica ingombri, quote e cortili sulle viste di gioco. [Monumenti](docs/monumenti.md) · [Ponti](docs/ponti.md) · [Confronti fotografici](docs/places/confronti.md)
 
+## Realismo
+
+Prima di una modifica che si vede nel gioco leggi [Rendere realistica una modifica](docs/realismo.md). In breve:
+
+- **Studia prima di modellare.** Raccogli misure e spessori con la fonte e foto da lontano, a media distanza e da vicino. Segna ciò che è stimato e controlla che le foto mostrino lo stato di oggi.
+- **Prima tutto semplice, poi i dettagli.** Completa l'intero fronte o l'intera piazza, parti dalle superfici grandi (pavimento, tetti, intonaci) e rifinisci solo ciò che si vede da vicino.
+- **Metti usura e sporco dove si formano**: sotto davanzali e gronde, alla base dei muri, lungo i pluviali. Le macchie casuali da sole sembrano finte. Usa solo luci che esistono sul posto.
+- **Fai criticare le catture a chi non ha fatto la modifica.** Prima di aprire la PR passa foto e catture, senza spiegazioni, a un subagente o a una sessione nuova con il [testo pronto](docs/realismo.md#critica-indipendente). Basta una volta per PR.
+- **Correggi da una lista precisa**, dal difetto più grande, scrivendo anche che cosa deve restare uguale.
+- **Confronta prima e dopo** dalla stessa inquadratura, comprese le altre coppie della zona. Se una vista peggiora, tieni la versione precedente.
+
 ## Dati geografici
 
 Quando serve rigenerare i dati, usa uv dalla radice. Consulta le istruzioni per il LiDAR e scarica il parquet EUBUCCO della Calabria prima di eseguire gli script nell'ordine indicato. [Rilievo](docs/rilievo.md) · [Edifici](docs/edifici.md)
