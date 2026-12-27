@@ -19,9 +19,29 @@ Le fotografie di Cosenza servono al confronto visivo; un piccolo campione rettif
 
 ## Coperture e acque dei fiumi
 
-La vista di Benjamin Smith dal Castello dell’8 marzo 2026 documenta il profilo dei tetti e di Palazzo Arnone. Sull’ortofoto zenitale Vantor del 10 ottobre 2025 si distinguono tegole arancio, superfici beige e zone più grigie. Le tinte in `src/buildings.ts` riprendono queste differenze per le nove parti EUBUCCO da `37ab3237bb5d477b-0:1` a `:9`. Sono stime visive. Per verificare terrazze, comignoli e impianti edificio per edificio servono viste oblique più ravvicinate. [Foto di Smith](https://commons.wikimedia.org/wiki/File:Cosenza_-_View_from_the_castle_-_2.jpg) · [Atlante e vedute storiche](riferimenti/indice.md#vedute_tetti)
+I colori delle case del centro storico e del Corso sono letti casa per casa. `scripts/colori.py` li scrive in `public/data/buildings.json`, nei campi `cover`, `sheet` e `wall`.
 
-Su Piazza dei Valdesi sono state confrontate altre nove parti dello stesso isolato. I campioni sono letti all’interno delle sagome sull’ortofoto a 0,34 m per pixel, scartando i bordi e le ombre più scure. Le falde `:13`, `:20` e `:21` risultano più chiare e calde delle parti `:16` e `:23` verso il vicolo. Il tetto piano `:24` ha una superficie chiara uniforme nell’ortofoto e usa il materiale delle terrazze. Le tinte riproducono le differenze osservate e le quote seguono il LiDAR. [Ortofoto Vantor del 10 ottobre 2025](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9)
+**Tetti, dall'alto.** Per ogni sagoma lo script legge il colore mediano sull'[ortofoto AGEA del giugno 2024](https://geoportale.agea.gov.it/), CC BY 4.0, a circa 0,46 m per pixel. Scarta bordi, lucernari e ombre. L'immagine dista dalle sagome fino a 8 m e lo scarto cambia da zona a zona: lo script lo trova confrontando i contrasti dell'immagine con i contorni degli isolati, ogni 50 m. Per controllarlo a vista esegui `uv run --script scripts/colori.py .cache/verifica.png`.
+
+| Tetti | Numero |
+|---|---:|
+| Coppi | 2.177 |
+| Lamiere, guaine e terrazze, cioè tetti grigi, bianchi o rosso scuro uniforme | 1.107 |
+| Non leggibili per alberi o ombre: colore fra i più comuni | 188 |
+
+**Taratura.** L'ortofoto è più chiara e più azzurra di come i tetti si vedono dal colle. I tre fattori `HAZE` avvicinano i tetti a quelli della [foto da corso Vittorio Emanuele II](https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_05_duomo.jpg), ripresa con la stessa ora nel gioco: 12:15 del 15 febbraio 2023, dal GPS. Sono una scelta su una sola foto.
+
+| Media dei tetti in luce lineare, stessa inquadratura e stessa ora | Rosso | Verde | Blu | Rosso/verde | Verde/blu |
+|---|---:|---:|---:|---:|---:|
+| Foto | 0,251 | 0,194 | 0,157 | 1,29 | 1,24 |
+| Gioco, prima | 0,277 | 0,169 | 0,115 | 1,64 | 1,47 |
+| Gioco, ora | 0,284 | 0,215 | 0,170 | 1,32 | 1,26 |
+
+**Coppi.** Lo shader dei coppi moltiplica ogni tinta per l'arancio della texture, quindi anche un grigio diventava arancio. `tileTint` in `src/materials.ts` compensa: `cover` è il colore che si deve vedere. Nei tetti poco saturi, che sono i più vecchi, il tono cambia di più da coppo a coppo. Per i tetti dei monumenti usa la finitura `tiles` di `paint` in `src/places/kit.ts`. La finitura `roof` resta per le zone non ancora lette.
+
+**Muri, dalle foto.** `scripts/colori_muri.json` contiene i muri riconosciuti in tre foto, con il colore letto (`lettura`), la luce e la certezza. `colore` è la tinta da usare nel gioco. I fattori fra i due valori sono scelti perché San Domenico, San Francesco d'Assisi e il seminario, già tarati, risultino come nella stessa foto. Le parti della stessa casa condividono il colore. Le altre case usano una tavolozza con le stesse proporzioni delle letture, più qualche ocra e rosa.
+
+**Limiti.** Una sagoma può contenere più case vere: il colore è quello della parte più estesa. Su dodici tetti riconosciuti anche nella foto dal colle, i coppi coincidono in otto casi su otto e le lamiere in uno su quattro: quelle piccole si perdono nella media. I muri in ombra nella foto sono stime.
 
 La veduta di Smith dell’8 marzo 2026 mostra un greto in parte esposto. Nel gioco l’acqua bassa lascia intravedere il fondo su una fascia più ampia e rende più leggibile il passaggio fra greto asciutto e acqua. Le onde condividono la fase alla confluenza, mentre la schiuma segue la direzione di ciascun alveo e le briglie rilevate. L’ampiezza della fascia trasparente è stimata. Per calibrare il livello stagionale servono foto comparabili dello stesso tratto dei due fiumi. [Foto della confluenza, CC BY-SA 4.0](https://commons.wikimedia.org/wiki/File:Cosenza_-_Confluence_of_Busento_and_Crati.jpg) · [Studio regionale](https://www.regione.calabria.it/wp-content/uploads/2024/12/2_CZ372_Studio-Impatto-Ambientale-parte-2.pdf)
 

@@ -169,7 +169,7 @@ function build(ground: Ground, buildings: Building[]) {
   const kit = new Kit(), obstacles: Obstacle[] = []
   palace(kit, ground, buildings, obstacles)
   const object = kit.build({
-    plaster: paint(0xd39c88), cream: paint(0xece0c8), stone: paint(0xe3d3b4, 'stone'), roof: paint(0xc4a792, 'roof'),
+    plaster: paint(0xd39c88), cream: paint(0xece0c8), stone: paint(0xe3d3b4, 'stone'), roof: paint(0x978370, 'tiles'),
     glass: paint(0x50443a, 'smooth'), white: paint(0xf3f0e6, 'smooth'), brick: paint(0xb36a4c, 'smooth'),
   })
   // The shared ashlar texture reads as brickwork at this scale: stretch it to blocks of about 0.4 x 0.8 m.

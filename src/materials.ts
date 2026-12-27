@@ -53,7 +53,15 @@ const ageing={
     vec2 grid=vMapUv*vec2(11.,6.)+vec2(.35,.38);
     float unit=speck(floor(grid))-.5;
     float near=1.-smoothstep(.2,1.3,max(fwidth(grid.x),fwidth(grid.y)));
-    diffuseColor.rgb*=1.+near*unit*vec3(.52,.63,.74);
+    // Old roofs mix tiles of every age: the less orange the tint, the more they differ.
+    vec3 tint=diffuse;
+    #ifdef USE_COLOR
+      tint*=vColor;
+    #endif
+    float old=1.-smoothstep(1.,1.3,tint.r/max(tint.g,.01));
+    diffuseColor.rgb*=1.+near*unit*mix(vec3(.52,.63,.74),vec3(1.02,1.04,1.06),old);
+    // Among them some are still terracotta and some grey.
+    diffuseColor.rgb*=1.+near*old*(speck(floor(grid)+7.)-.5)*vec3(.34,-.06,-.32);
     float ash=smoothstep(.43,.88,patches(vSpot.xz*.35+40.));
     diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.36,.51,.13))*vec3(1.1,1.02,.92),.5*ash);`,
   // Maintained modern walls: soft vertical streaks and little dirt, no exposed masonry.
@@ -95,6 +103,11 @@ const ageing={
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.93,.86,.77)*block,bare*(1.-smoothstep(.25,.8,fwidth(course.y))));
     #endif`,
 }
+
+// What the shader of the tiles makes of white on average.
+export const plainTile=new THREE.Color(.5,.37,.28)
+/** The tint that makes tiles look, on average, of the given colour. */
+export const tileTint=({r,g,b}:THREE.Color)=>new THREE.Color(r/plainTile.r,g/plainTile.g,b/plainTile.b)
 
 // Stains and faded areas in world space, so repeated textures do not look tiled.
 export function weather(material:THREE.MeshLambertMaterial,kind:keyof typeof ageing) {

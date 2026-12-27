@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { cellAtlas, frenchWindow, surface, weather } from './materials.ts'
+import { cellAtlas, frenchWindow, surface, tileTint, weather } from './materials.ts'
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, west } from './areas.ts'
@@ -21,6 +21,10 @@ export type Building = {
   y?: number
   modern?: true
   flat?: true
+  // Colours read on photographs and on the orthophoto by scripts/colori.py. `sheet` is a pitched roof without tiles.
+  wall?: string
+  cover?: string
+  sheet?: true
 }
 
 export type Vec=[number,number,number]
@@ -30,19 +34,12 @@ export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
-const plaster=palette('#d9ccb3','#cfc0a4','#e4dac6','#c4b8a3','#bcb3a4','#d8c598','#e6dab4','#d3b27c','#dcc3a6','#d7ab8e','#c9b79c','#e9e3d6','#b5a78f','#dfcfb4','#ad9f89','#cda78a')
+// Shares of the plasters read on the photographs from the bridges and from Corso Vittorio Emanuele, then the rarer ochres and pinks.
+const plaster=palette('#eadfc7','#eadfc7','#eadfc7','#ecd6b9','#ecd6b9','#ded1be','#ded1be','#dacab5','#dacab5','#e2ded9','#cacac6','#b6b3a9','#ecde9e','#dfc08a','#dcae90','#cfa27f')
 const freshPlaster=palette('#ead9b0','#e5c98f','#e9e4da','#dcb79a','#d9d3c8','#e3c7a8','#cf9f86','#efe3c4')
-const tiles=palette('#cbb7a3','#bfa995','#d3c3b0','#c0a08a','#b7a596','#c9b09b','#d1baa5','#b29f8f','#c4a591','#cab4a0')
-const newTiles=palette('#cf9076','#c5836a','#d29c80')
-const roofSamples:Record<string,string>={
-  '37ab3237bb5d477b-0:1':'#c09275','37ab3237bb5d477b-0:2':'#b09d86','37ab3237bb5d477b-0:3':'#a99983',
-  '37ab3237bb5d477b-0:4':'#b5a28a','37ab3237bb5d477b-0:5':'#a5957f','37ab3237bb5d477b-0:6':'#c49a7b',
-  '37ab3237bb5d477b-0:7':'#aa9881','37ab3237bb5d477b-0:8':'#b5a087','37ab3237bb5d477b-0:9':'#b39c82',
-  '37ab3237bb5d477b-0:10':'#b79f83','37ab3237bb5d477b-0:11':'#ab977f','37ab3237bb5d477b-0:13':'#d4ae92',
-  '37ab3237bb5d477b-0:16':'#a08a75','37ab3237bb5d477b-0:20':'#cda689','37ab3237bb5d477b-0:21':'#c59e83',
-  '37ab3237bb5d477b-0:23':'#a2947e','37ab3237bb5d477b-0:26':'#b29d84','37ab3237bb5d477b-0:29':'#c0aa8f',
-}
-const terraceSamples=new Map([['37ab3237bb5d477b-0:24',new THREE.Color('#d6bea0')]])
+// The commonest colours on the orthophoto, for the roofs that it does not show.
+const tiles=palette('#887465','#887465','#947e6c','#947e6c','#9e8773','#9d7764','#7a675a','#af9880')
+const newTiles=palette('#ae8a72','#a67963','#b18e77')
 const membrane=palette('#b9b1a4','#a8a49b','#c6bfb2','#b5a08d'), terrace=palette('#bfbbb2','#a5a29b','#b3afa7','#93918c','#ae998a','#ccc8c0','#a89d90')
 const shutters=palette('#4d5b48','#5d4a3b','#6b5846'), iron=new THREE.Color('#3b3936'), wood=new THREE.Color('#5a4334')
 const trim=palette('#eee2cb','#d8c6a9','#c9b99f','#f3e8d2')
@@ -224,20 +221,21 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     const choose=(list:THREE.Color[])=>list[Math.floor(tint()*list.length)].clone()
     const wall=choose(b.modern || tint()<.13?freshPlaster:plaster).multiplyScalar(.93+tint()*.12)
     const cover=choose(kind==='flat'?membrane:tint()<(b.modern?.4:.1)?newTiles:tiles)
-    const sample=roofSamples[b.id]
-    if (sample) cover.set(sample)
     cover.multiplyScalar(.93+tint()*.12)
+    if (b.wall) wall.set(b.wall)
+    if (b.cover) cover.set(b.cover)
+    const tiled=tileTint(cover)
     const rough=wall.clone().lerp(raw,.72)
     const edge=choose(gutter), frame=choose(shutters)
     const storey=3.15+tint()*.35, parapet=kind==='flat'?.8:0
     const row=Math.floor(rand()*8)
 
-    const ridge=cover.clone().lerp(clay,.62)
-    const deck=kind==='flat'?(terraceSamples.get(b.id)??(b.modern?choose(terrace):null)):null
+    const ridge=cover.clone().lerp(clay,b.sheet?0:.15)
+    const deck=kind==='flat'?b.modern && !b.cover?choose(terrace):cover:b.sheet?cover:null
     for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
       if (deck) tri(terraces,points,deck,up)
-      else tri(roofs,points,cover,up,triangle.map(p=>tileUV(p,plane)))
+      else tri(roofs,points,tiled,up,triangle.map(p=>tileUV(p,plane)))
       ridges(fixtures,triangle,plane,planes,eave,ridge)
     }
     const accents=seeded(b.id+':fixtures')
@@ -307,7 +305,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
             tri(walls,loop.map(j=>point(...corners[j])),wall,facing,loop.map(j=>uv(...corners[j])))
             if (walls.colors.length===before) continue
             // Damp and dirt towards the street.
-            for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<top-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.76
+            for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<top-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.88
           }
           if (detailed && !hole && !upper) {
             const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
@@ -346,8 +344,11 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
         if (!exposed || kind==='flat') return
         overhang(sides,i,cuts,planes,eave,hole,(corners,drop,plane)=>{
           const [p,q,r,t]=corners.map(([x,z],j):Vec=>[x,eave+planeHeight(plane,[x,z])+.03-drop[j],z])
-          tri(eaves,[p,q,r],cover,up,[corners[0],corners[1],corners[2]].map(v=>tileUV(v,plane)))
-          tri(eaves,[p,r,t],cover,up,[corners[0],corners[2],corners[3]].map(v=>tileUV(v,plane)))
+          if (deck) quad(fixtures,p,q,r,t,deck,up)
+          else {
+            tri(eaves,[p,q,r],tiled,up,[corners[0],corners[1],corners[2]].map(v=>tileUV(v,plane)))
+            tri(eaves,[p,r,t],tiled,up,[corners[0],corners[2],corners[3]].map(v=>tileUV(v,plane)))
+          }
         },(a,b,c,d,soffit)=>quad(fixtures,a,b,c,d,edge,soffit?down:facing))
       })
     }

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
+import { plainTile } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
 
@@ -79,8 +80,8 @@ export function westLooks(data:Building[],shares=western) {
   return looks
 }
 
-// What the shaders of the walls and of the tiles make of a colour on average, compared with that of the plain blocks.
-const plainWall=new THREE.Color(1.1,1.11,1.1), plainTile=new THREE.Color(.5,.37,.28)
+// What the shader of the walls makes of a colour on average, compared with that of the plain blocks.
+const plainWall=new THREE.Color(1.1,1.11,1.1)
 
 /** Colours of the walls and of the roof of each house, for the plain block that stands for it from afar. */
 export function blockColours(data:Building[],shares?:Shares) {

@@ -268,7 +268,7 @@ function build(ground: Ground) {
   return {
     object: k.build({
       stone: paint(0xe9d3aa, 'stone'), trim: paint(0xecdcbc), niche: paint(0xc9ab80), white: paint(0xe9ddc2),
-      plaster: paint(0xe2d0ae), coppi: paint(0xcbac94, 'roof'), dark: paint(0x4a4038, 'smooth'),
+      plaster: paint(0xe2d0ae), coppi: paint(0x8d7364, 'tiles'), dark: paint(0x4a4038, 'smooth'),
       dome: paint(0xaa9c84), iron: paint(0x3d3732, 'smooth'), flat: paint(0xaaa996),
     }),
     obstacles,
