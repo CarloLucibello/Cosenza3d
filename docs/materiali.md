@@ -19,15 +19,19 @@ Le fotografie di Cosenza servono al confronto visivo; un piccolo campione rettif
 
 ## Coperture e acque dei fiumi
 
-I colori delle case del centro storico e del Corso sono letti casa per casa. `scripts/colori.py` li scrive in `public/data/buildings.json`, nei campi `cover`, `sheet` e `wall`.
+`scripts/colori.py` scrive la prima lettura del centro e del Corso nei campi `cover`, `sheet` e `wall` di `public/data/buildings.json`. [Le schede](edifici.md#schede-degli-edifici) completano questi dati e portano il campionamento alle altre quattro zone.
 
 **Tetti, dall'alto.** Per ogni sagoma lo script legge il colore mediano sull'[ortofoto AGEA del giugno 2024](https://geoportale.agea.gov.it/), CC BY 4.0, a circa 0,46 m per pixel. Scarta bordi, lucernari e ombre. L'immagine dista dalle sagome fino a 8 m e lo scarto cambia da zona a zona: lo script lo trova confrontando i contrasti dell'immagine con i contorni degli isolati, ogni 50 m. Per controllarlo a vista esegui `uv run --script scripts/colori.py .cache/verifica.png`.
 
-| Tetti | Numero |
+| Tetti del centro e del Corso alla prima lettura | Numero |
 |---|---:|
-| Coppi | 2.177 |
-| Lamiere, guaine e terrazze, cioè tetti grigi, bianchi o rosso scuro uniforme | 1.107 |
-| Non leggibili per alberi o ombre: colore fra i più comuni | 188 |
+| Coppi | 2.188 |
+| Lamiere, guaine e terrazze, cioè tetti grigi, bianchi o rosso scuro uniforme | 1.142 |
+| Campione insufficiente | 142 |
+
+Il secondo passaggio lavora in finestre di 600 m, includendo i contorni vicini per l’allineamento. Cerca spostamenti fino a 10 m per asse e lascia senza campione le zone senza una correlazione positiva. All’interno del contorno, esclusi i cortili, scarta una fascia larga due pixel della griglia da 40 cm, ridotta a uno se rimangono meno di dodici pixel. Occorrono comunque dodici pixel interni. Fra il 30° e l’85° percentile di luminanza esclude anche quelli più scuri di metà del valore superiore o sotto 0,07 in luce lineare. La mediana sui sei o più pixel rimasti attenua l’effetto di ombre e lucernari. Un tetto interamente in ombra può ancora trarre in inganno il filtro.
+
+Questo passaggio recupera 18 letture in centro. Nell’intera scena si leggono 14.212 coperture su 15.033. Per le altre 821 si usano tinte stimate in base a forma del tetto, uso ed epoca. Il colore proviene dall’ortofoto AGEA 2024 usata per il centro. Le viste del 2025 servono per i confronti puntuali con le sagome.
 
 **Taratura.** L'ortofoto è più chiara e più azzurra di come i tetti si vedono dal colle. I tre fattori `HAZE` avvicinano i tetti a quelli della [foto da corso Vittorio Emanuele II](https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_05_duomo.jpg), ripresa con la stessa ora nel gioco: 12:15 del 15 febbraio 2023, dal GPS. Sono una scelta su una sola foto.
 
@@ -35,11 +39,11 @@ I colori delle case del centro storico e del Corso sono letti casa per casa. `sc
 |---|---:|---:|---:|---:|---:|
 | Foto | 0,251 | 0,194 | 0,157 | 1,29 | 1,24 |
 | Gioco, prima | 0,277 | 0,169 | 0,115 | 1,64 | 1,47 |
-| Gioco, ora | 0,284 | 0,215 | 0,170 | 1,32 | 1,26 |
+| Gioco, dopo la taratura iniziale | 0,284 | 0,215 | 0,170 | 1,32 | 1,26 |
 
 **Coppi.** Lo shader dei coppi moltiplica ogni tinta per l'arancio della texture, quindi anche un grigio diventava arancio. `tileTint` in `src/materials.ts` compensa: `cover` è il colore che si deve vedere. Nei tetti poco saturi, che sono i più vecchi, il tono cambia di più da coppo a coppo. Per i tetti dei monumenti usa la finitura `tiles` di `paint` in `src/places/kit.ts`. La finitura `roof` resta per le zone non ancora lette.
 
-**Muri, dalle foto.** `scripts/colori_muri.json` contiene i muri riconosciuti in tre foto, con il colore letto (`lettura`), la luce e la certezza. `colore` è la tinta da usare nel gioco. I fattori fra i due valori sono scelti perché San Domenico, San Francesco d'Assisi e il seminario, già tarati, risultino come nella stessa foto. Le parti della stessa casa condividono il colore. Le altre case usano una tavolozza con le stesse proporzioni delle letture, più qualche ocra e rosa.
+**Muri, dalle foto.** `scripts/colori_muri.json` contiene i muri riconosciuti in tre foto, con il colore letto (`lettura`), la luce e la certezza. `colore` è la tinta da usare nel gioco. I fattori fra i due valori sono scelti perché San Domenico, San Francesco d'Assisi e il seminario, già tarati, risultino come nella stessa foto. Delle 58 parti con colore fotografico, 42 hanno una lettura diretta, 13 la ereditano dallo stesso prospetto e tre sono stime da muri in ombra. Le altre case usano una [tavolozza per epoca](places/facciate-per-epoca.md).
 
 **Limiti.** Una sagoma può contenere più case vere: il colore è quello della parte più estesa. Su dodici tetti riconosciuti anche nella foto dal colle, i coppi coincidono in otto casi su otto e le lamiere in uno su quattro: quelle piccole si perdono nella media. I muri in ombra nella foto sono stime.
 

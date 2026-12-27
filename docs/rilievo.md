@@ -35,7 +35,7 @@ Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri.
 
 | | Prima | Dopo |
 |---|---:|---:|
-| Case generate, centro e Corso | 6,76 | 0,79 |
+| Case generate, centro e Corso, con balconi | 6,76 | 0,88 |
 | Case generate, zona ovest, senza balconi | 8,51 | 0,61 |
 | Castello | 22,44 | 2,05 |
 | Duomo | 5,22 | 1,09 |
@@ -47,6 +47,8 @@ Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri.
 | Ponti del centro | 6,04 | 0,34 |
 
 Lo scarto che resta viene soprattutto dai bordi dei tetti, che a 1 m sfumano, dagli alberi sopra i tetti e dalle parti cambiate dopo i voli. Nel Castello pesa l'ala est: il LiDAR ne vede il pavimento, il modello ha la terrazza delle foto.
+
+Con le [schede degli edifici](edifici.md#schede-degli-edifici) lo scarto del centro e del Corso passa da 0,79 a 0,88 m rispetto a `099aa06`. Il confronto include i balconi aggiunti fuori sagoma. Togliendo dalle due scene i dettagli come nelle zone esterne, la media è 0,70 m in entrambe e il 90° percentile è 1,66 m. Le altre zone misurano 0,61 m a ovest, 0,72 m a nord e 0,39 m a est.
 
 **Verifica con una foto.** La posizione da cui è stata scattata [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg) si ricava dal profilo del colle nel LiDAR, da cupola e campanile di San Domenico e dalla quota del Ponte Alarico. Il profilo coincide entro 11 pixel su un'immagine larga 1.512. Per rivedere il punto apri `?view=57.6,240.4,-412.4,209.7,-0.3&hud=0`.
 

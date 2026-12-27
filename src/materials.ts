@@ -136,25 +136,36 @@ export function masonry() {
   return weather(material,'plaster')
 }
 
-// Atlas cells addressed by uv = (column, 32·row + storeys below the eaves + 8): one quad spans any number
-// of storeys of one row, each shifted by four columns for variety.
-// The last row holds the ground floors, 8 apart in v: shops (4 cells), garages and doors (2 each) repeat along
-// the wall, and their lowest pixels run on below the street.
-export function cellAtlas(material:THREE.MeshLambertMaterial) {
+// v = 256·entrance + 32·family + 24 at the top of the ground floor, increasing one unit per storey down.
+// Walls without entrances (including blank panels) start at 8 below their family origin.
+export function cellAtlas(material:THREE.MeshLambertMaterial,mixed=false) {
+  const historic=mixed?surface('plaster'):null
   const before=material.onBeforeCompile
   material.onBeforeCompile=(shader,renderer)=>{
     before.call(material,shader,renderer)
+    // Historical UVs never exceed 1 in v. Sharing the mesh avoids a second draw per sector.
+    if (historic) {
+      shader.uniforms.historic={value:historic}
+      shader.uniforms.patina={value:maps.get('patina')}
+      shader.fragmentShader='uniform sampler2D historic;\n'+shader.fragmentShader.replace(ageing.render,
+        `if (vMapUv.y<4.) { ${ageing.plaster}
+        } else { ${ageing.render} }`)
+    }
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       #ifdef USE_MAP
+        ${historic?'if (vMapUv.y<4.) diffuseColor*=texture2D(historic,vMapUv); else':''} {
         float atlasRow=floor(vMapUv.y/32.), down=vMapUv.y-atlasRow*32., column=vMapUv.x+floor(down)*4.;
-        if (atlasRow>6.5) {
-          float use=floor(down/8.)-1.;
-          column=use<.5?mod(vMapUv.x,4.):2.+2.*use+mod(vMapUv.x,2.);
-          down=min(mod(down,8.),.985);
+        float entrance=floor(atlasRow/8.);
+        atlasRow=mod(atlasRow,8.);
+        if (entrance>.5 && down>=24.) {
+          atlasRow=7.;
+          column=entrance<1.5?mod(vMapUv.x,4.):2.*entrance+mod(vMapUv.x,2.);
+          down=min(down-24.,.985);
         }
         vec2 cell=vec2(column/8.,1.-(atlasRow+fract(down))/8.);
         vec2 per=vec2(.125,-.125);
         diffuseColor*=textureGrad(map,cell,dFdx(vMapUv)*per,dFdy(vMapUv)*per);
+        }
       #endif
       // Roofs without tiles: stains and the joints between the strips of felt.
       vec3 tilt=abs(cross(dFdx(vSpot),dFdy(vSpot)));
@@ -166,7 +177,7 @@ export function cellAtlas(material:THREE.MeshLambertMaterial) {
       }`)
   }
   const key=material.customProgramCacheKey()
-  material.customProgramCacheKey=()=>key+'-cells'
+  material.customProgramCacheKey=()=>key+(mixed?'-mixed-cells':'-cells')
   return material
 }
 
