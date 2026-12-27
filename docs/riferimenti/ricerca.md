@@ -6,20 +6,20 @@ Verifica del 27 dicembre 2026 · [Indice e sopralluoghi](indice.md) · [Criteri 
 
 La [ricerca Panoramax](https://api.panoramax.xyz/api/search?bbox=16.221,39.299,16.255,39.312&limit=5) ha restituito zero immagini nel rettangolo tra Kennedy, Bilotti e il Campagnano. Su KartaView ho interrogato otto punti della stessa fascia. La tabella riporta i risultati restituiti dall’API per ciascun punto, con `radius=100`. Un campione vuoto lascia aperta la possibilità di trovare scatti nelle strade vicine.
 
-| Punto | Immagini restituite da KartaView | Mappa per proseguire la ricerca |
-|---|---|---|
-| Piazza Bilotti | [1](https://api.kartaview.org/2.0/photo/?lat=39.302379&lng=16.252097&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.302379&lng=16.252097&z=17) |
-| Piazza Kennedy | [0](https://api.kartaview.org/2.0/photo/?lat=39.30080&lng=16.2532&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.30080&lng=16.2532&z=17) |
-| Rotatoria di Città 2000 | [0](https://api.kartaview.org/2.0/photo/?lat=39.310035&lng=16.243059&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.310035&lng=16.243059&z=17) |
-| Sottopasso | [0](https://api.kartaview.org/2.0/photo/?lat=39.30960&lng=16.24457&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.30960&lng=16.24457&z=17) |
-| Via degli Stadi 140 | [0](https://api.kartaview.org/2.0/photo/?lat=39.309745&lng=16.233604&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.309745&lng=16.233604&z=17) |
-| Quattro Torri | [0](https://api.kartaview.org/2.0/photo/?lat=39.308280&lng=16.230740&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.308280&lng=16.230740&z=17) |
-| Marulla | [0](https://api.kartaview.org/2.0/photo/?lat=39.31003&lng=16.23088&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.31003&lng=16.23088&z=17) |
-| Campo Scuola | [0](https://api.kartaview.org/2.0/photo/?lat=39.308879&lng=16.2289&radius=100) | [Mapillary](https://www.mapillary.com/app/?lat=39.308879&lng=16.2289&z=17) |
+| Punto | Immagini restituite da KartaView |
+|---|---|
+| Piazza Bilotti | [1](https://api.kartaview.org/2.0/photo/?lat=39.302379&lng=16.252097&radius=100) |
+| Piazza Kennedy | [0](https://api.kartaview.org/2.0/photo/?lat=39.30080&lng=16.2532&radius=100) |
+| Rotatoria di Città 2000 | [0](https://api.kartaview.org/2.0/photo/?lat=39.310035&lng=16.243059&radius=100) |
+| Sottopasso | [0](https://api.kartaview.org/2.0/photo/?lat=39.30960&lng=16.24457&radius=100) |
+| Via degli Stadi 140 | [0](https://api.kartaview.org/2.0/photo/?lat=39.309745&lng=16.233604&radius=100) |
+| Quattro Torri | [0](https://api.kartaview.org/2.0/photo/?lat=39.308280&lng=16.230740&radius=100) |
+| Marulla | [0](https://api.kartaview.org/2.0/photo/?lat=39.31003&lng=16.23088&radius=100) |
+| Campo Scuola | [0](https://api.kartaview.org/2.0/photo/?lat=39.308879&lng=16.2289&radius=100) |
 
 A Bilotti i metadati indicano la sequenza `3579533`, fotogramma `132`, ID `1296530769`, scattato il 5 luglio 2019 a 39,30235° N e 16,251782° E verso sud (177,54°). Il server delle immagini era irraggiungibile. Il fotogramma resta escluso dal conteggio.
 
-La [mappa di Mapillary su Cosenza](https://www.mapillary.com/app/?lat=39.303&lng=16.247&z=14) è rimasta in caricamento anche dopo un secondo tentativo. La copertura resta da verificare con [tutte le acquisizioni](https://help.mapillary.com/hc/en-us/articles/29801802524316-Understanding-map-styles). I collegamenti in tabella aprono i singoli punti per riprendere la ricerca.
+Mapillary non copre Cosenza, secondo l’indicazione del curatore del progetto del 27 dicembre 2026. Il controllo diretto non era riuscito perché la [mappa](https://www.mapillary.com/app/?lat=39.303&lng=16.247&z=14) restava in caricamento.
 
 ## Dove sono emerse le viste utili
 
