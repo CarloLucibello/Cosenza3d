@@ -83,7 +83,7 @@ function rampModel(kit:Kit,ground:Ground,obstacles:Obstacle[],bed:(u:number)=>nu
   }
 }
 
-export function westRoads(network:WestNetwork,ground:Ground) {
+export function westRoads(network:WestNetwork,ground:Ground,sidewalk:Ground=()=>-Infinity) {
   const kit=new Kit(), obstacles:Obstacle[]=[]
   const ramp=underpass(ground)
   rampModel(kit,ground,obstacles,ramp.bed)
@@ -106,7 +106,7 @@ export function westRoads(network:WestNetwork,ground:Ground) {
           strip('line',f,a,b,0,.15,.07)
         for (const s of [-1,1]) {
           strip('line',f,a,b,s*4.64,.13,.072)
-          strip('stone',f,a,b,s*5.2,.37,.12)
+          if (sidewalk(...f.p2((a+b)/2,s*5.2))===-Infinity) strip('stone',f,a,b,s*5.2,.37,.12)
         }
       }
       along+=len

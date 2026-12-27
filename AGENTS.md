@@ -44,6 +44,8 @@ Per rigenerare la zona ovest usa `uv run --script scripts/ovest.py`. Dopo gli es
 
 Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest` e `valley.webp`), rigenera le versioni a metà lato per i telefoni in `public/data/telefono/` con `uv run --script scripts/ortofoto-telefono.py`.
 
+Dopo una modifica a strade, edifici, terreno o fiumi rigenera i marciapiedi con `uv run --script scripts/marciapiedi.py`. [Marciapiedi](docs/marciapiedi.md)
+
 Gli script aggiornano i file in `public/data/`. Le interrogazioni OpenStreetMap possono restituire dati diversi dall'estratto incluso. Conserva le correzioni EUBUCCO in `scripts/building_overrides.json` e i download temporanei in `.cache/`. Documenta fonti, licenze e modifiche ai dati. [Attribuzioni](public/data/README.txt)
 
 Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node --experimental-strip-types scripts/heights.mjs`, poi `uv run --script scripts/heights.py`. [Come leggere gli scarti](docs/rilievo.md#controllare-il-gioco-con-il-rilievo)

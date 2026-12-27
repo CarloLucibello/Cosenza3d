@@ -8,8 +8,8 @@ import { westRoads, type WestNetwork } from './westRoads.ts'
 
 export type District = {buildings:Building[], context:[Point[],number][], network:WestNetwork}
 
-export function buildWest(scene:Scene,{buildings,network}:District,ground:Ground,mobile:boolean) {
-  const road=westRoads(network,ground)
+export function buildWest(scene:Scene,{buildings,network}:District,ground:Ground,mobile:boolean,sidewalk?:Ground) {
+  const road=westRoads(network,ground,sidewalk)
   scene.add(road.object)
   const places=import.meta.glob<Place>('./places/ovest/*.place.ts',{eager:true,import:'default'})
   const extra=addPlaces(scene,buildings,ground,places,mobile)
