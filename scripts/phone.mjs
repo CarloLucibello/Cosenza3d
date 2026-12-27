@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict'
+
 // Load of the scene with the settings for phones, measured along the two guided flights.
 const times=[0,9,18,34,46,60,75,90]
 export const phone={viewport:{width:844,height:390},deviceScaleFactor:3,isMobile:true,hasTouch:true}
@@ -112,4 +114,16 @@ export async function measurePhone(browser,url,errors,withTimes=true) {
     console.table(at)
   })
   return {startup,...Object.fromEntries(routes.map((route,i)=>[route,results[i]]))}
+}
+
+// Just above the present values: lower them when the scene gets lighter. Memory is in MB.
+const limits={calls:300,triangles:1500000,shadowFrameCalls:620,textures:210,geometries:205}
+
+export function checkLimits({centro,corso}) {
+  for (const [route,{memoryMB,...load}] of Object.entries({centro,corso})) {
+    const values={...load,...memoryMB}
+    for (const [name,limit] of Object.entries(limits)) {
+      assert.ok(values[name]<=limit,`Scena troppo pesante per il telefono · volo ${route}, ${name}: ${values[name]}, limite ${limit}`)
+    }
+  }
 }

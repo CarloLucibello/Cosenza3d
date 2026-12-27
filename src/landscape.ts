@@ -197,8 +197,11 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
 
 export function waterways(scene: THREE.Scene, channels: Channel[]) {
   const pos:number[]=[], uv:number[]=[], flow:number[]=[], depth:number[]=[], lane:number[]=[], index:number[]=[]
+  // Stretches of river that leave the view on their own, as [river, start, end] in the index.
+  const reaches:[number,number,number][]=[]
   const bed=(c:number,half:number)=>.07-bedAt(Math.abs(c)-half)
   channels.forEach((channel,k) => {
+    let origin=0
     const fork=channels.filter(path=>path!==channel).flat().filter(p=>Math.abs(p.along)<42)
     channel.forEach(({x,z,y,half,along},i) => {
       const a=channel[Math.max(0,i-1)], b=channel[Math.min(i+1,channel.length-1)]
@@ -218,7 +221,12 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
       }
       if (!i) return
       const n=offsets.length
+      if (i===1 || Math.abs(along-origin)>1500) {
+        reaches.push([k,index.length,0])
+        origin=along
+      }
       for (let j=0;j<n-1;j++) index.push(off-n+j,off-n+j+1,off+j,off-n+j+1,off+j+1,off+j)
+      reaches.at(-1)![2]=index.length
     })
   })
   // Crests of the weirs as (river, metres upstream of the confluence); the shader draws the fall below each.
@@ -310,9 +318,19 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
         outgoingLight=mix(outgoingLight,sky*(.85+.3*smoothstep(.2,.9,h*.5+.5)),clamp(mirror,0.,.85));
         #include <opaque_fragment>`)
   }
-  const mesh=new THREE.Mesh(geo,material)
-  mesh.receiveShadow=true
-  scene.add(mesh)
+  for (const [k,start,end] of reaches) {
+    const stretch=new THREE.BufferGeometry().setIndex(geo.index), bounds=new THREE.Box3(), vertex=new THREE.Vector3()
+    for (const [name,attribute] of Object.entries(geo.attributes)) stretch.setAttribute(name,attribute)
+    stretch.setDrawRange(start,end-start)
+    for (let i=start;i<end;i++) bounds.expandByPoint(vertex.fromArray(pos,3*index[i]))
+    stretch.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere())
+    const mesh=new THREE.Mesh(stretch,material)
+    mesh.name='Fiumi'
+    mesh.receiveShadow=true
+    // Under any other transparent surface, and always in the same order where the two rivers overlap.
+    mesh.renderOrder=k/channels.length-1
+    scene.add(mesh)
+  }
   return time
 }
 

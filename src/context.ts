@@ -104,7 +104,7 @@ export function addContext(scene: THREE.Scene, context: [Point[], number][], gro
     const z = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
     if (Math.hypot(x-district.x, z-district.z) > 3200) continue;
 
-    const key = `${Math.floor(x / 1000)},${Math.floor(z / 1000)}`;
+    const key = `${Math.floor(x / 2000)},${Math.floor(z / 2000)}`;
     let batch = zones.get(key);
     if (!batch) zones.set(key, batch = makeBatch());
     addContextBuilding(batch, ring, height, ground, seeded(i + 1));

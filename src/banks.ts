@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { center, contains } from './areas.ts'
 import { type Ground, type Obstacle, type Point, type WaterPoint, random, mix } from './geo.ts'
+import { instances, sectors, type Spot } from './instances.ts'
 import { projectSurface, masonry } from './materials.ts'
 import { addPlants, kinds, plant, type Plant } from './vegetation.ts'
 
@@ -8,7 +9,7 @@ type Vec = [number,number,number]
 const courses=[0xbab5a5,0xcac1aa,0x948576,0xb07455,0xd19b73,0x9e7056,0xc3b7a3,0xcec4af,0x958875]
 const stones=[0xbab5a8,0xc3b9a2,0xe3ded3,0xd4cbb9,0xaba598,0x948978]
 
-export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground) {
+export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground,mobile=false) {
   const rand=random(3557)
   const banks:number[]=[], colors:number[]=[], obstacles:Obstacle[]=[]
   const plants:Plant[]=[], rocks:THREE.Matrix4[]=[], tint=new THREE.Color()
@@ -98,12 +99,13 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
   walls.castShadow=walls.receiveShadow=true
   scene.add(walls)
   addPlants(plants)
-  const pieces=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1),new THREE.MeshLambertMaterial({flatShading:true}),rocks.length)
-  rocks.forEach((m,i)=>{
-    pieces.setMatrixAt(i,m)
-    pieces.setColorAt(i,tint.setHex(stones[Math.floor(rand()*stones.length)]))
-  })
-  pieces.receiveShadow=pieces.castShadow=true
-  scene.add(pieces)
+  const rock=new THREE.IcosahedronGeometry(1), stone=new THREE.MeshLambertMaterial({flatShading:true})
+  const spots=rocks.map((matrix):Spot=>({matrix,paint:stones[Math.floor(rand()*stones.length)]}))
+  for (const group of sectors(spots)) {
+    const mesh=instances(scene,'Sassi',rock,stone,group)
+    mesh.castShadow=true
+    // From here on a rock covers about one pixel.
+    Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?400:1100})
+  }
   return obstacles
 }
