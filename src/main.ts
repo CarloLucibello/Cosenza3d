@@ -7,6 +7,7 @@ import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { daylight, photograph } from './daylight.ts'
+import { detailLevels } from './detail.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, landscape, type Network, rad, westGround } from './geo.ts'
 import { el, hud } from './hud.ts'
@@ -149,14 +150,7 @@ async function start() {
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt}})
   clearInput=instruments.input.clear
-  // Small parts that are invisible from afar, and with a negative range their stand-ins. The shadows still go into the static map.
-  const fine:[THREE.Mesh,THREE.Sphere,number][]=[]
-  scene.updateMatrixWorld()
-  scene.traverse(o=>{
-    if (!(o instanceof THREE.Mesh) || !(o.userData.range || o.userData.beyond)) return
-    o.geometry.computeBoundingSphere()
-    fine.push([o,o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld),o.userData.range ?? -o.userData.beyond])
-  })
+  const levels=detailLevels(scene)
   const canvas=renderer.domElement
   canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
@@ -183,12 +177,8 @@ async function start() {
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
     light(x,z,renderer.shadowMap)
-    for (const [mesh,{center,radius},range] of fine) {
-      const near=center.distanceTo(camera.position)-radius<Math.abs(range)
-      mesh.visible=range<0?!near:near || renderer.shadowMap.needsUpdate
-    }
     clock.value+=Math.min(.1,dt)
-    draw(scene)
+    draw(scene,levels)
     if (first) {
       first=false
       el('loading').hidden=true

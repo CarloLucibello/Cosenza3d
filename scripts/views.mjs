@@ -1,8 +1,10 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres ...]
+// With PHONE=1 the page has the size and the settings of a phone.
 import { preview } from 'vite'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
 import { launch } from './browser.mjs'
+import { phone } from './phone.mjs'
 
 const tour=[0,9,18,26,34,41,46,52,60,68,75,82,90].map(t=>['volo-'+String(t).padStart(2,'0'),String(t)])
 const [out='.cache/views',...list]=process.argv.slice(2)
@@ -11,7 +13,7 @@ await mkdir(out,{recursive:true})
 const host=await preview({build:{outDir:process.env.DIST||'dist'},preview:{host:'127.0.0.1',port:4190,strictPort:false,open:false}})
 const browser=await launch()
 try {
-  const page=await browser.newPage({viewport:{width:1440,height:900}})
+  const page=await browser.newPage(process.env.PHONE?{...phone,deviceScaleFactor:1.35}:{viewport:{width:1440,height:900}})
   page.on('console',m=>{ if (['error','warning'].includes(m.type())) console.log(m.type(),m.text()) })
   page.on('pageerror',e=>console.log('pageerror',String(e)))
   await page.goto(host.resolvedUrls.local[0]+'?check=1&hud=0')
