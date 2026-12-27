@@ -1,5 +1,5 @@
 import { DoubleSide } from 'three'
-import { dist, mix, rad, type Ground, type Network, type Obstacle } from './geo.ts'
+import { dist, mix, rad, smooth, type Ground, type Network, type Obstacle } from './geo.ts'
 import { frame, Kit, paint, type Frame, type P2, type P3 } from './places/kit.ts'
 
 export type WestNetwork=Network & {avenue:number[], zebra:[number,number,number][]}
@@ -7,20 +7,46 @@ const x0=-1353.9, z0=-2248.4, angle=106, length=110
 const ramp=frame(x0,z0,angle), sin=Math.sin(angle*rad), cos=Math.cos(angle*rad)
 const up:P3=[0,1,0]
 
-// Road surface along the axis of the ramp, every 12 m from the roundabout, as the LiDAR shows it.
+// Levels along the axis of the ramp, every 12 m from the roundabout, as the LiDAR shows them: the road in the
+// trench, the two side roads, and the ground held by the retaining wall on the right, which ends at `wallEnd`.
 const profile=[252.97,252.54,251.71,250.7,249.53,248.35,247.18,246,244.71,243.77]
-const bedAt=(u:number)=>{
-  const t=Math.max(0,Math.min(u/12,profile.length-1.0001)), i=Math.floor(t)
-  return mix(profile[i],profile[i+1],t-i)
+const sides=[253.02,252.88,252.68,252.28,251.8,251.25,250.65,250.1,249.6,249.12,248.5]
+const terrace=[256.6,257,257.7,257.6,257.55,257.35,256.4]
+const wall=13, wallEnd=68
+const along=(levels:number[],u:number)=>{
+  const t=Math.max(0,Math.min(u/12,levels.length-1.0001)), i=Math.floor(t)
+  return mix(levels[i],levels[i+1],t-i)
+}
+const bedAt=(u:number)=>along(profile,u)
+const axes=(x:number,z:number)=>[(x-x0)*sin-(z-z0)*cos,(x-x0)*cos+(z-z0)*sin]
+const within=(t:number,low:number,high:number,fade:number)=>smooth(Math.min(1,Math.max(0,Math.min(t-low,high-t)/fade)))
+
+// The 5 m survey spreads the trench and the wall over the side roads: here they get their level sections back.
+export function rampGround(ground:Ground):Ground {
+  return (x,z)=>{
+    const [u,v]=axes(x,z)
+    if (u<-8 || u>124 || v<-17 || v>22) return ground(x,z)
+    const level=ground(x,z)
+    if (v<wall) return mix(level,along(sides,u),within(u,-8,124,8)*within(v,-17,wall+4,4))
+    return mix(level,along(terrace,u),within(u,-8,wallEnd+6,6)*within(v,wall-5,22,5))
+  }
+}
+// Where the terrain mesh needs smaller cells to follow the wall.
+export const besideWall=(x:number,z:number)=>{
+  const [u,v]=axes(x,z)
+  return u>-10 && u<wallEnd+10 && v>8 && v<21
 }
 
 // Lower only the terrain mesh under the ramp. The two side roads retain their original grade.
 export function underpass(ground:Ground) {
   const bed=bedAt
   const height=(x:number,z:number,cut:boolean)=>{
-    const u=(x-x0)*sin-(z-z0)*cos, v=(x-x0)*cos+(z-z0)*sin
+    const [u,v]=axes(x,z)
     if (u>=0 && u<=(cut?length+6:length) && Math.abs(v)<(cut?10:4))
       return bed(u)-(cut ? .45 : 0)
+    // Behind the retaining wall the mesh starts to rise only where the paving hides it.
+    if (cut && u>-6 && u<wallEnd+4 && v>=wall-1 && v<wall+4)
+      return v<wall+2.4 ? Math.min(ground(x,z),along(sides,u)-.3) : ground(x,z)-.3
     return ground(x,z)
   }
   const terrain:Ground=(x,z)=>height(x,z,true)
@@ -29,8 +55,7 @@ export function underpass(ground:Ground) {
 }
 
 function rampModel(kit:Kit,ground:Ground,obstacles:Obstacle[],bed:(u:number)=>number) {
-  // The 5 m ground averages the trench with its rim: the walls and the side roads take the level of the rim.
-  const level=(u:number,v:number)=>ground(...ramp.p2(u,Math.sign(v||1)*Math.max(Math.abs(v),9)))+.22
+  const level=(u:number,v:number)=>ground(...ramp.p2(u,v))+.22
   for (let u=0;u<length;u+=2) {
     const end=u+2
     const stripe=(m:string,a:number,b:number,h:number)=>{
@@ -46,16 +71,29 @@ function rampModel(kit:Kit,ground:Ground,obstacles:Obstacle[],bed:(u:number)=>nu
       kit.face('wall',normal,ramp.p3(u,bed(u)-.1,4*s),ramp.p3(end,bed(end)-.1,4*s),
         side(end,4,.34),side(u,4,.34))
       for (const [m,a,b,h] of [['stone',4,4.6,.34],['asphalt',4.6,10.1,0],
-        ['line',5,5.15,.04],['line',9.65,9.78,.04],['stone',10.1,16,0]] as const) {
+        ['line',5,5.15,.04],['line',9.65,9.78,.04],['stone',10.1,s>0?wall-.01:16,0]] as const) {
         kit.face(m,up,side(u,a,h),side(u,b,h),side(end,b,h),side(end,a,h))
       }
       kit.face('wall',[-normal[0],0,-normal[2]],side(u,4.6),side(end,4.6),side(end,4.6,.34),side(u,4.6,.34))
-      kit.face('stone',[-normal[0],0,-normal[2]],side(u,16,-.45),side(end,16,-.45),side(end,16),side(u,16))
+      if (s<0) kit.face('stone',[-normal[0],0,-normal[2]],side(u,16,-.45),side(end,16,-.45),side(end,16),side(u,16))
       const top=level(u,4.3*s)
       kit.prism('steel',ramp.rect(u,u+.09,s*4.25,s*4.35),top+.31,top+1.12)
       kit.face('steel',normal,side(u,4.3,.91),side(end,4.3,.91),side(end,4.3,1.12),side(u,4.3,1.12))
       if (u%10===0) obstacles.push({ring:ramp.rect(u,u+10,4*s,4.6*s),top:top+1.12})
     }
+  }
+  // The retaining wall on the right, with its coping, and the ground just behind it.
+  for (let u=-6;u<wallEnd+6;u+=2) {
+    const end=u+2, crest=(d:number,v:number,h=0)=>ramp.p3(d,ground(...ramp.p2(d,v))+h,v)
+    const foot=(d:number)=>ramp.p3(d,ground(...ramp.p2(d,wall-.05))-.4,wall)
+    const rise=(d:number,h:number)=>ramp.p3(d,crest(d,wall+.4)[1]+h,wall)
+    if (crest(u,wall+.4)[1]-foot(u)[1]<1 && crest(end,wall+.4)[1]-foot(end)[1]<1) continue
+    kit.face('wall',[-cos,0,-sin],foot(u),foot(end),rise(end,.35),rise(u,.35))
+    kit.face('stone',up,rise(u,.35),rise(end,.35),crest(end,wall+.4,.35),crest(u,wall+.4,.35))
+    kit.face('stone',[cos,0,sin],crest(u,wall+.4),crest(end,wall+.4),crest(end,wall+.4,.35),crest(u,wall+.4,.35))
+    for (let v=wall+.4;v<wall+5;v+=1.2)
+      kit.face('stone',up,crest(u,v,.05),crest(end,v,.05),crest(end,v+1.2,.05),crest(u,v+1.2,.05))
+    obstacles.push({ring:ramp.rect(u,end,wall,wall+.4),top:Math.max(rise(u,.35)[1],rise(end,.35)[1])})
   }
   const gantry=level(12,0)
   for (const v of [-10.2,10.2]) {

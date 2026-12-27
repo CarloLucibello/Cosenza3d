@@ -6,6 +6,7 @@ import { connectedWater } from '../src/acque.ts'
 import { city } from '../src/areas.ts'
 import { Flight, neutral } from '../src/flight.ts'
 import { landscape, lattice, sampleGrid, westGround } from '../src/geo.ts'
+import { rampGround } from '../src/westRoads.ts'
 import { corsoVisits, westVisits } from '../src/map.ts'
 import { sidewalks } from '../src/marciapiedi.ts'
 import { walkAt, walkStops } from '../src/walk/route.ts'
@@ -105,7 +106,8 @@ test('I marciapiedi della città stanno nel budget e lasciano libere le partenze
   const network=json('network'), link=json('collegamento'), district=json('ovest'), data=json('marciapiedi')
   const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'))
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
-  const {ground,floor,bank}=connectedWater(rivers,westGround(dem('ovest'),historic.ground))
+  const {ground:survey,floor,bank}=connectedWater(rivers,westGround(dem('ovest'),historic.ground))
+  const ground=rampGround(survey)
   const town=new Scene()
   const walk=sidewalks(town,data,ground,false,bank).surface
   const count=triangles(town.children)
