@@ -1,14 +1,15 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { Raycaster, Scene, Texture, Vector3 } from 'three'
+import { Raycaster, Scene, Vector3 } from 'three'
 import { center, centerTile, corsoTile, inset, oldTownTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
 import { Flight, insideArea, neutral, duration, spatialIndex, tourPose } from '../src/flight.ts'
 import { addBuildings, buildingTop } from '../src/buildings.ts'
 import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
-import { terrain, vegetation } from '../src/landscape.ts'
+import { terrain } from '../src/landscape.ts'
+import { forest, trunks } from '../src/vegetation.ts'
 import { crossings, footbridges } from '../src/bridges.ts'
 import { riverbanks } from '../src/banks.ts'
 import { streetDetails } from '../src/streets.ts'
@@ -40,7 +41,7 @@ const walls=riverbanks(scene,water,ground)
 const flight=new Flight(floor,[...solids,...monuments,...extra.obstacles,...bridges,...walls])
 const street=new Scene()
 const furniture=streetDetails(street,network,ground,flight.obstacle)
-const trees=vegetation(street,network.trees,ground,false,new Texture(),spatialIndex(bridges))
+const trees=trunks(forest(network.trees,ground,false,spatialIndex(bridges)))
 const footway=walkingSurface({area:flight.area,ground,floor,buildings:[...solids,...monuments,...extra.obstacles],
   barriers:[...bridges,...walls],bridges:network.bridges,furniture:[...furniture,...addRiverside(street,ground)],trees})
 function pedestrian() {
@@ -327,7 +328,7 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
   }
   assert.ok(edge>2000)
   const tiles=new Scene()
-  await terrain(tiles,ground,[{map:new Texture(),area:oldTownTile},{map:new Texture(),area:corsoTile}],new Texture())
+  await terrain(tiles,ground,[{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile}],'valley')
   // Near and coarse versions lie over the same ground: one level at a time.
   const near=meshesOf(tiles).filter(tile=>!tile.userData.beyond)
   assert.ok(near.filter(tile=>tile.receiveShadow).length>=40)
@@ -335,7 +336,7 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
 
   // Edges that fall between two steps of the far grid leave no gap either, and the two grids share their heights there.
   const odd=new Scene(), sheet={x:-5,z:5,width:310,depth:310}
-  await terrain(odd,ground,[{map:new Texture(),area:sheet}],new Texture())
+  await terrain(odd,ground,[{photo:'city',area:sheet}],'valley')
   const parts=meshesOf(odd).filter(tile=>!tile.userData.beyond)
   assert.ok(Math.abs(projectedArea(parts)-12000**2)<1)
   const rim=meshes=>new Map(meshes.flatMap(({geometry:{attributes:{position:p}}})=>Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i)])
@@ -349,7 +350,7 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
 
 test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed errori di al più un metro',async()=>{
   const tiles=new Scene()
-  await terrain(tiles,ground,[{map:new Texture(),area:oldTownTile}],new Texture(),undefined,(x,z)=>Math.hypot(x,z+300)<90)
+  await terrain(tiles,ground,[{photo:'city',area:oldTownTile}],'valley',(x,z)=>Math.hypot(x,z+300)<90)
   const levels=meshesOf(tiles).filter(tile=>tile.userData.zone)
   const distant=Math.max(...levels.map(tile=>tile.userData.beyond ?? 0))
   const blocks=Map.groupBy(levels.filter(tile=>tile.userData.beyond!==distant),tile=>tile.userData.zone)
@@ -463,48 +464,35 @@ function drawn(geometry) {
   return Math.min(count,geometry.getAttribute('position').count-start)
 }
 
-test('Da lontano ogni blocco di case disegna i triangoli dei suoi settori, senza le gronde',()=>{
-  const city=new Scene()
-  addBuildings(city,extra.buildings,ground,true)
-  // The caster of the shadow map is the whole block; the camera sees it, or a thinner version over the same buffers.
-  const casters=city.children.filter(mesh=>mesh.name!=='Dettagli' && mesh.userData.zone && mesh.castShadow)
-  assert.ok(casters.length)
-  let thinner=0
-  for (const block of casters) {
-    const position=block.geometry.getAttribute('position')
-    const sharing=city.children.filter(mesh=>mesh!==block && mesh.geometry.getAttribute('position')===position)
-    const sectors=sharing.filter(mesh=>mesh.userData.range && !mesh.userData.beyond)
-    let next=0, kept=0
-    for (const {geometry,userData,castShadow} of sectors) {
-      assert.equal(geometry.drawRange.start,next)
-      next+=geometry.drawRange.count
-      kept+=geometry.userData.covered ?? geometry.drawRange.count
-      assert.equal(userData.zone,block.userData.zone)
-      assert.ok(!castShadow)
-      const {center,radius}=geometry.boundingSphere
-      for (let i=geometry.drawRange.start;i<next;i++) {
-        const [x,y,z]=[position.getX(i),position.getY(i),position.getZ(i)]
-        assert.ok(Math.hypot(x-center.x,y-center.y,z-center.z)<=radius+.001)
-      }
+test('Ogni blocco di case è una sola mesh, con le gronde a parte; oltre la soglia lo sostituiscono blocchi semplici',()=>{
+  for (const [mobile,afar,reach] of [[true,1200,300],[false,2600,700]]) {
+    const city=new Scene()
+    addBuildings(city,extra.buildings,ground,mobile)
+    const shown=city.children.filter(mesh=>['Facciate','Tetti','Terrazze'].includes(mesh.name))
+    assert.ok(shown.length>=8)
+    let standing=0
+    for (const block of shown) {
+      assert.equal(block.userData.range,afar)
+      assert.ok(block.castShadow)
+      // Nothing else draws the same vertices: no second version of the sectors.
+      assert.equal(city.children.filter(mesh=>mesh.geometry.getAttribute('position')===block.geometry.getAttribute('position')).length,1)
+      const stand=city.children.filter(mesh=>mesh.userData.zone===block.userData.zone && mesh.userData.beyond===afar)
+      assert.ok(stand.length<=1,'Un solo blocco semplice per zona')
+      for (const mesh of stand) assert.ok(!mesh.castShadow && mesh.geometry.index.count>0)
+      if (stand.length) standing++
     }
-    assert.equal(next,drawn(block.geometry))
-    const reach=sectors[0].userData.range, distant=[block,...sharing].filter(mesh=>mesh.userData.beyond===reach)
-    assert.equal(distant.length,1)
-    const [seen]=distant
-    assert.ok(!seen.castShadow || seen===block)
-    if (seen===block) assert.equal(block.userData.beyond,reach)
-    else {
-      assert.equal(block.userData.beyond,Infinity)
-      assert.equal(seen.userData.zone,block.userData.zone)
-      // The thinner version lists each kept vertex once: the roofs, not the eaves.
-      const index=seen.geometry.index.array
-      assert.equal(index.length,kept)
-      assert.equal(new Set(index).size,kept)
-      assert.ok(index.every(v=>v<next))
-      thinner++
+    // A block of houses all under the size of two pixels has no stand-in: the others do.
+    assert.ok(standing>=shown.length*.9)
+    const eaves=city.children.filter(mesh=>mesh.name==='Gronde')
+    assert.ok(eaves.length)
+    for (const mesh of eaves) {
+      assert.equal(mesh.userData.range,reach)
+      assert.ok(!mesh.castShadow && mesh.userData.beyond===undefined)
     }
+    // The shadow map has the roofs of the block, drawn from vertices that the eaves do not use.
+    const roofs=shown.find(mesh=>mesh.name==='Tetti'), position=roofs.geometry.getAttribute('position')
+    assert.ok(eaves.every(mesh=>mesh.geometry.getAttribute('position')!==position))
   }
-  assert.ok(thinner)
 })
 
 test('Da lontano le case perdono il rilievo prima dei muri semplici',()=>{

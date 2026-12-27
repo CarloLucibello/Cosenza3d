@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { grid, type Ground, type Point } from '../geo.ts'
+import { paved } from '../superfici.ts'
 
 const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5}
 export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number }
@@ -61,37 +62,7 @@ export function pavement(slabs:Slab[],ground:Ground) {
   geo.setAttribute('style',new THREE.Float32BufferAttribute(style,1))
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   geo.computeVertexNormals()
-  const material=new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6})
-  material.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute float style; varying float vStyle; varying vec2 vStone;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vStyle=style; vStone=uv;')
-    shader.fragmentShader=`varying float vStyle; varying vec2 vStone;
-      float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
-      `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
-      {
-        bool arcs=vStyle>.5 && vStyle<1.5;
-        bool setts=arcs || vStyle>4.5;
-        vec2 size=setts?vec2(.1):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
-        vec2 q=vStone/size, pixel=fwidth(q);
-        if (arcs) {
-          // Circular courses with radial joints, staggered by half a stone.
-          float x=mod(vStone.x+.7,1.4)-.7;
-          q.y+=sqrt(1.12-x*x)/size.y;
-          q.x-=(fract(q.y)-.5)*x;
-        }
-        if (vStyle<2.5) q.x+=.5*mod(floor(q.y),2.);
-        float detail=1.-smoothstep(.32,1.35,max(pixel.x,pixel.y));
-        vec2 edge=.5-abs(fract(q)-.5);
-        float chip=h21(floor(vStone*96.))-.5;
-        float gap=min(edge.x,edge.y)+(setts?.045:.009)*chip;
-        float joint=1.-smoothstep(.0,setts?.10:.027,gap);
-        float shade=h21(floor(q))-.5, hue=h21(floor(q)+71.)-.5;
-        vec3 stone=vec3(shade*(setts?.52:.29))+hue*vec3(.21,.015,-.09);
-        if (!setts && (vStyle>2.5 || vStyle<.5)) stone*=.38;
-        if (vStyle>2.5 && vStyle<3.5)
-          stone+=.09*cos(vStone.x*125.664)*(1.-smoothstep(.03,.16,pixel.x));
-        diffuseColor.rgb*=1.+detail*(stone+chip*.09+joint*(setts?.32:-.33));
-      }`)
-  }
+  const material=paved(new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6}))
   const mesh=new THREE.Mesh(geo,material)
   mesh.name='Pavimentazione'
   mesh.receiveShadow=true

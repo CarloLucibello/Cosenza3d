@@ -1,0 +1,76 @@
+import type * as THREE from 'three'
+import { patch } from './ricette.ts'
+
+/** The stones of the Corso: `style` picks their size, `uv` are metres along the courses. */
+export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute float style; varying float vStyle; varying vec2 vStone;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vStyle=style; vStone=uv;')
+    shader.fragmentShader=`varying float vStyle; varying vec2 vStone;
+      float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+      `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      {
+        bool arcs=vStyle>.5 && vStyle<1.5;
+        bool setts=arcs || vStyle>4.5;
+        vec2 size=setts?vec2(.1):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
+        vec2 q=vStone/size, pixel=fwidth(q);
+        if (arcs) {
+          // Circular courses with radial joints, staggered by half a stone.
+          float x=mod(vStone.x+.7,1.4)-.7;
+          q.y+=sqrt(1.12-x*x)/size.y;
+          q.x-=(fract(q.y)-.5)*x;
+        }
+        if (vStyle<2.5) q.x+=.5*mod(floor(q.y),2.);
+        float detail=1.-smoothstep(.32,1.35,max(pixel.x,pixel.y));
+        vec2 edge=.5-abs(fract(q)-.5);
+        float chip=h21(floor(vStone*96.))-.5;
+        float gap=min(edge.x,edge.y)+(setts?.045:.009)*chip;
+        float joint=1.-smoothstep(.0,setts?.10:.027,gap);
+        float shade=h21(floor(q))-.5, hue=h21(floor(q)+71.)-.5;
+        vec3 stone=vec3(shade*(setts?.52:.29))+hue*vec3(.21,.015,-.09);
+        if (!setts && (vStyle>2.5 || vStyle<.5)) stone*=.38;
+        if (vStyle>2.5 && vStyle<3.5)
+          stone+=.09*cos(vStone.x*125.664)*(1.-smoothstep(.03,.16,pixel.x));
+        diffuseColor.rgb*=1.+detail*(stone+chip*.09+joint*(setts?.32:-.33));
+      }`)
+  }
+})
+
+/** Cobbles in rings around a point. */
+export const radial=patch('ciottoli-ad-anello',(material:THREE.MeshLambertMaterial,cx:number,cz:number)=>{
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec2 paving;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n paving=(modelMatrix*vec4(position,1.)).xz-vec2('+cx+','+cz+');')
+    shader.fragmentShader='varying vec2 paving;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float row=length(paving)*6.;
+      float count=floor((floor(row)+.5)*4.5);
+      float col=atan(paving.y,paving.x)*count/6.283185+mod(floor(row),2.)*.5;
+      vec2 cell=vec2(col,row);
+      vec2 edge=abs(fract(cell)-.5);
+      float joint=smoothstep(.39,.5,max(edge.x,edge.y));
+      float seed=fract(sin(dot(floor(cell),vec2(65.22,7.597)))*458.4345);
+      float detail=1.-smoothstep(.2,1.3,fwidth(row));
+      diffuseColor.rgb*=1.+detail*((seed-.5)*.49-joint*.34);
+    `)
+  }
+})
+
+/** One material for the whole simple car: `painted` says which vertices take the colour of the instance. */
+export const repainted=patch('auto-semplice',(material:THREE.MeshPhongMaterial)=>{
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute float painted;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+      #ifdef USE_INSTANCING_COLOR
+        vColor.xyz=color*color*mix(vec3(1.),instanceColor,painted);
+      #endif`)
+  }
+})
+
+/** Lines stay one pixel wide, so the cables of a bridge must fade with the distance from its `centre`, or the fan becomes a solid sheet. */
+export const threads=patch('stralli',(material:THREE.LineBasicMaterial,centre:number[])=>{
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      diffuseColor.a*=min(.6,75./distance(cameraPosition,vec3(${centre.map(v=>v.toFixed(2))})));`)
+  }
+  // The centre is written in the program.
+  material.customProgramCacheKey=()=>'stralli-'+centre
+})

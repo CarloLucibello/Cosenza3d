@@ -1,7 +1,7 @@
 import { duration, type Pose, tourPose } from './flight.ts'
-import { type Point, type Network, rad, clamp } from './geo.ts'
-import type { Building } from './buildings.ts'
+import { rad, clamp } from './geo.ts'
 import { center, city, contains, corso, east, north, oldTown, west, type Area } from './areas.ts'
+import { margin } from './mappa.ts'
 import { nearestWalk, promenade, walkAt, walkStops } from './walk/route.ts'
 
 // `label` is the map caption: text, offset and alignment around the dot.
@@ -107,50 +107,12 @@ export function locationName(p:Pose,walking=false) {
   return contains(oldTown,p.x,p.z)?'Centro storico':'Cosenza'
 }
 
-export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:Building[], context:[Point[],number][]) {
+/** `tile` is the picture that the build paints with `drawMap` in src/mappa.ts. It may arrive when the map is already on show. */
+export function chart(tile:Promise<CanvasImageSource>) {
+  let ground:CanvasImageSource|undefined, again:(()=>void)|undefined
+  tile.then(picture=>{ ground=picture; again?.() },()=>{})
   const {x:ox,z:oz,width,depth}=city
   const left=ox-width/2, top=oz-depth/2
-  const resolution=.75
-  const tile=document.createElement('canvas')
-  tile.width=(width+600)*resolution
-  tile.height=(depth+600)*resolution
-  const ink=tile.getContext('2d')!
-  ink.fillStyle='#243b41'
-  ink.fillRect(0,0,tile.width,tile.height)
-  ink.scale(resolution,resolution)
-  ink.translate(300-left,300-top)
-  function path(p:Point[]) {
-    ink.beginPath()
-    if (!p.length) return
-    ink.moveTo(...p[0])
-    for (let i=1;i<p.length;i++) ink.lineTo(...p[i])
-  }
-  ink.fillStyle='#294a44'
-  for (const [x,z] of network.trees) {
-    ink.beginPath()
-    ink.arc(x,z,10,0,Math.PI*2)
-    ink.fill()
-  }
-  ink.fillStyle='#435660'
-  for (const ring of [...buildings.map(b=>b.ring),...context.map(([p])=>p)]) {
-    if (!contains(city,...ring[0],350)) continue
-    path(ring)
-    ink.fill()
-  }
-  ink.lineCap='round'
-  ink.lineJoin='round'
-  for (const {p,w} of network.rivers) {
-    path(p)
-    ink.strokeStyle='#52a7b6'
-    ink.lineWidth=w+4
-    ink.stroke()
-  }
-  for (const [p,w] of network.roads) {
-    path(p)
-    ink.strokeStyle=w>=6?'#91a1a1':'#6d8184'
-    ink.lineWidth=w*.85+1.15
-    ink.stroke()
-  }
   const airRoute=new Path2D()
   for(const route of ['centro','corso'] as const) {
     for(let t=0;t<=duration;t++) {
@@ -169,7 +131,9 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
   const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins]
   const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits]
   const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta','Cimitero','Stazione'])
-  return (canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false)=>{
+  return function draw(canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false) {
+    // The large map is drawn once, when it opens.
+    if (full && !ground) again=()=>draw(canvas,p,full,walking)
     const g=canvas.getContext('2d')!
     const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/(walking?142:544)
     const cx=full?full.x:clamp(p.x,left+20,left+width-20), cz=full?full.z:clamp(p.z+(walking?6:24),top+20,top+depth-20)
@@ -180,7 +144,7 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
     g.scale(scale,scale)
     g.fillStyle='#243b41'
     g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
-    g.drawImage(tile,left-300,top-300,width+600,depth+600)
+    if (ground) g.drawImage(ground,left-margin,top-margin,width+2*margin,depth+2*margin)
     if(![west,north,east].includes(full!)) {
       g.save()
       g.strokeStyle=walking?'#9df4c8':'#ffda65'

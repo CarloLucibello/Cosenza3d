@@ -1,39 +1,29 @@
 import './style.css'
 import * as THREE from 'three'
-import { connectedWater } from './acque.ts'
-import { type Area, center, city, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
-import { riverbanks, upstream } from './banks.ts'
-import { addBuildings, buildingTop, type Building } from './buildings.ts'
-import { crossings } from './bridges.ts'
-import { buildLink, type LinkDistrict } from './collegamento.ts'
-import { compact } from './compact.ts'
-import { near as besideDuomo } from './duomo/piazza.ts'
+import { computer, telefono } from 'virtual:citta'
+import { city, westTile } from './areas.ts'
+import { Blocks } from './blocchi/flusso.ts'
+import type { BlockHeader, Index } from './blocchi/formato.ts'
+import { reader, readLights, readMaterials, readTextures, samples } from './blocchi/leggi.ts'
+import { openSolids } from './blocchi/collisioni.ts'
+import { patchChunks } from './compact.ts'
 import { daylight, photograph } from './daylight.ts'
-import { detailLevels } from './detail.ts'
-import { buildEast, buildNorth } from './district.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
-import { clamp, landscape, type Network, rad, westGround } from './geo.ts'
+import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
-import { joinModels } from './join.ts'
-import { addLandmarks } from './landmarks.ts'
-import { terrain, vegetation, waterways } from './landscape.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
-import { sidewalks, type Sidewalks } from './marciapiedi.ts'
-import { loadSurfaces } from './materials.ts'
+import { uniform } from './ricette.ts'
 import { resolution } from './risoluzione.ts'
-import { addPlaces } from './places.ts'
-import { roadsideTrees, streetDetails } from './streets.ts'
-import { roadSurface } from './roadSurface.ts'
+import { layStreets } from './roadShader.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
-import { addPaving } from './walk/paving.ts'
-import { addRiverside } from './walk/riverside.ts'
+import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
-import { addShops } from './walk/shops.ts'
-import { walkingSurface } from './walk/surface.ts'
-import { besideWall, rampGround } from './westRoads.ts'
-import { buildWest, type District } from './west.ts'
+// The changes to the shaders that the materials of the city ask for by name.
+import './duomo/selciato.ts'
+import './suolo.ts'
+import './superfici.ts'
 
 const query=new URLSearchParams(location.search)
 const assets=new THREE.LoadingManager()
@@ -62,18 +52,12 @@ function step(percent:number) {
 async function data<T>(file:string,read:(response:Response)=>Promise<T>) {
   assets.itemStart(file)
   try {
-    const response=await fetch(import.meta.env.BASE_URL+'data/'+file)
+    const response=await fetch(import.meta.env.BASE_URL+file)
     if (!response.ok) throw new Error('Dati mancanti · '+file)
     return await read(response)
   } finally {
     assets.itemEnd(file)
   }
-}
-function loadJSON<T>(file:string): Promise<T> {
-  return data(file,response=>response.json())
-}
-async function dem(file:string) {
-  return new Int16Array(await data(file,response=>response.arrayBuffer()))
 }
 
 function picture(name:string,halve=false) {
@@ -125,62 +109,48 @@ async function start() {
   canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
   canvas.addEventListener('webglcontextrestored',()=>location.reload())
 
+  patchChunks()
+  const seconds=uniform<number>('secondi')
+  seconds.value=0
+  const draw=photograph(renderer,camera,mobile,seconds)
   // Phones read KTX2 files written by scripts/ortofoto-telefono.py.
-  const sheets=photos(renderer,assets,mobile)
-  // Only the ground and the sky need them: houses and places are built in the meantime.
-  const pictures=Promise.all(['city','corso','collegamento','nord','est','valley'].map(name=>sheets.load(name)).concat(sheets.load('sky',false)))
+  const sheets=photos(renderer,assets,mobile), names=['city','corso','collegamento','nord','est','valley'] as const
+  const pictures=Promise.all([...names.map(name=>sheets.load(name)),sheets.load('sky',false)])
   pictures.catch(()=>{})
-  const [near,far,connection,westHeights,northHeights,eastHeights,buildings,network,link,district,uptown,hillside,branches,surfaces,pavements]=await Promise.all([
-    dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),dem('nord.bin'),dem('est.bin'),
-    loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
-    loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),loadJSON<LinkDistrict>('nord.json'),
-    loadJSON<LinkDistrict>('est.json'),
-    picture('branches'),loadSurfaces(picture),loadJSON<Sidewalks>('marciapiedi.json'),
+  const folder='citta/', base=new URL(import.meta.env.BASE_URL+folder,location.href).href, worker=reader(base)
+  // A file read by the worker counts in the progress bar like the others.
+  const counted=async <T>(file:string,read:(file:string)=>Promise<T>)=>{
+    assets.itemStart(file)
+    try { return await read(file) } finally { assets.itemEnd(file) }
+  }
+  const index=await data(folder+(mobile?telefono:computer),response=>response.json() as Promise<Index>), {files}=index
+  const everywhere=counted(index.blocks[0].file,file=>worker.read<BlockHeader>(file))
+  everywhere.catch(()=>{})
+  // The map can wait: it does not hold up the start.
+  let play=()=>{}
+  const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(base+files.mappa)).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
+  const [branches,textures,solids,plants,streets]=await Promise.all([
+    picture('branches'),
+    readTextures(index.textures,name=>picture(name,mobile && name==='asphalt'),name=>loadTexture(base+name,assets)),
+    counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
   ])
-  // What vegetation() sets too late: textures are not uploaded again when these change.
+  await stage(downloadShare,'Preparazione del terreno…')
+  // What vegetation() and daylight() set too late: textures are not uploaded again when these change.
   branches.wrapS=branches.wrapT=THREE.RepeatWrapping
-  await stage(downloadShare,'Lettura del rilievo…')
-  await upload(renderer,[branches,...surfaces.all])
-  await step(56)
-  const historic=landscape(near,far,network.rivers,connection,northHeights,eastHeights)
-  await step(58)
-  const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers,...uptown.network.rivers,...hillside.network.rivers]
-  const treeData=[...network.trees,...link.network.trees,...district.network.trees,...uptown.network.trees,...hillside.network.trees]
-  const {ground:survey,water,floor:waterFloor,bank,wet}=connectedWater(rivers,westGround(westHeights,historic.ground))
-  const ground=rampGround(survey)
-  const clock=waterways(scene,water)
-  const draw=photograph(renderer,camera,mobile,clock)
-  const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
-  const bridges=crossings(scene,network.bridges,ground,mobile)
-  await stage(60,'Costruzione del centro storico…')
-  const landmarks=addLandmarks(scene,ground)
-  await step(62)
-  const extra=addPlaces(scene,buildings,ground,undefined,mobile)
-  await step(66)
-  const shopEdges=addShops(scene,ground,extra.buildings)
-  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
-  await stage(70,'Costruzione dei quartieri…')
-  const footpaths=sidewalks(scene,pavements,ground,mobile,bank).surface
-  await step(71)
-  const outer=buildWest(scene,district,ground,mobile,footpaths)
-  await step(73)
-  const upper=buildNorth(scene,uptown,link.buildings,ground,mobile)
-  await step(75)
-  const slope=buildEast(scene,hillside,upper.near,ground,mobile)
-  await step(76)
-  const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
-  await stage(77,'Preparazione del terreno…')
-  const [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama]=await pictures
+  const loaded=await pictures, panorama=loaded.pop()!
   sheets.dispose()
-  const westSheet={map:{value:valleyMap},area:westTile,opacity:{value:0}}
-  // As above, for terrain() and daylight().
-  for (const map of [cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap]) {
+  const maps=new Map<string,THREE.Texture>(names.map((name,i)=>[name,loaded[i]]))
+  for (const [name,map] of maps) {
     map.colorSpace=THREE.SRGBColorSpace
     map.anisotropy=4
+    uniform(name).value=map
   }
   panorama.colorSpace=THREE.SRGBColorSpace
   panorama.wrapS=THREE.RepeatWrapping
-  await upload(renderer,[cityMap,corsoMap,linkMap,northMap,eastMap,valleyMap,panorama])
+  await upload(renderer,[branches,...textures.filter(t=>t!==null),...maps.values(),panorama])
+  const westMap=uniform<THREE.Texture>('ovest'), westOpacity=uniform<number>('ovest-opacita')
+  westMap.value=maps.get('valley')!
+  westOpacity.value=0
   let westFadeStart:number|undefined
   let westLoad:Promise<boolean>|undefined
   function loadWest(x:number,z:number):Promise<boolean>|undefined {
@@ -193,7 +163,7 @@ async function start() {
       texture.colorSpace=THREE.SRGBColorSpace
       texture.anisotropy=4
       await upload(renderer,[texture])
-      westSheet.map.value=texture
+      westMap.value=texture
       westFadeStart=performance.now()
       return true
     }).catch(error=>{
@@ -202,50 +172,24 @@ async function start() {
     })
     return undefined
   }
+  layStreets({offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>})
+  const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
   const {sky,light,setTime,lit}=daylight(scene,mobile,panorama,hour,day)
-  const roads=[...network.roads,...link.network.roads,...district.network.roads,...uptown.network.roads,...hillside.network.roads]
-  const streets=roadSurface(roads,pavements)
-  const cover=(map:THREE.Texture,area:Area)=>({map:{value:map},area,opacity:{value:1}})
-  await terrain(scene,outer.terrain,[{map:northMap,area:northTile},{map:eastMap,area:eastTile},{map:linkMap,area:linkTile,over:[cover(northMap,northTile),
-    cover(eastMap,eastTile),cover(cityMap,oldTownTile),cover(corsoMap,corsoTile),westSheet]}],valleyMap,surfaces.soil,(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,streets)
-  await stage(80,'Preparazione di strade e alberi…')
-  addPaving(scene,ground)
-  const solids=extra.buildings.map(b=>({
-    ring:b.ring,holes:b.holes,top:buildingTop(b,ground)
-  }))
-  const structures=[...solids,...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
-  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
-  const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
-  const flight=new Flight(floor,[...structures,...barriers],city)
-  await step(82)
-  treeData.push(...roadsideTrees(streets,treeData,flight.obstacle))
-  const trees=vegetation(scene,treeData,ground,mobile,branches,flight.obstacle)
-  await step(84)
-  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile,footpaths,streets),
-    ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile,footpaths,streets),
-    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile,footpaths,streets),
-    ...streetDetails(scene,uptown.network,ground,flight.obstacle,north,mobile,footpaths,streets),
-    // The roads of the centre reach x = 860.
-    ...streetDetails(scene,{...hillside.network,roads:[...network.roads,...hillside.network.roads]},ground,flight.obstacle,east,mobile,footpaths,streets),...addRiverside(scene,ground)]
-  await step(86)
-  flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
-    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges,...uptown.network.bridges,...hillside.network.bridges],furniture,trees,sidewalk:footpaths})
-  await step(88)
-  joinModels(scene)
-  await step(88.5)
-  await compact(scene)
-  await step(89)
-  const atlas=chart({roads,rivers,trees:treeData},
-    [...buildings,...link.buildings,...district.buildings,...uptown.buildings,...hillside.buildings],
-    [...link.context,...uptown.context,...hillside.context])
-  await stage(90,'Preparazione della vista…')
+  scene.add(...readLights(index))
+  vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
+  await stage(60,'Preparazione degli edifici…')
+  const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
+  Object.assign(flight.airspace,airspace)
+  const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
+  await blocks.open(everywhere)
+  const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
     renderer.shadowMap.needsUpdate=true
     last=0
   }
-  const instruments=hud(flight,camera,atlas,go,hour,setTime)
+  const instruments=hud(flight,camera,chart(tile),go,hour,setTime)
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
   const place=query.get('luogo')
@@ -269,18 +213,31 @@ async function start() {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,visit:go,walkAt,setTime,resolution:()=>({scale,level:adapt?.level}),
-    waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westSheet.opacity.value}})
+  // Resolves when what the pose shows has arrived and its shadows are drawn.
+  async function visit(start:number|Pose,route?:Route) {
+    go(start,route)
+    await settle()
+  }
+  async function settle(metres?:number,progress?:(share:number)=>void) {
+    const {x,y,z}=flight.pose
+    light(x,z,renderer.shadowMap,performance.now(),blocks)
+    blocks.update(new THREE.Vector3(x,y,z))
+    await blocks.settled(metres,progress)
+    renderer.shadowMap.needsUpdate=true
+  }
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,camera,blocks,downloaded:()=>worker.total.bytes,visit,settle,walkAt,setTime,resolution:()=>({scale,level:adapt?.level}),
+    waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westOpacity.value}})
   clearInput=instruments.input.clear
-  const levels=detailLevels(scene)
-  await step(94)
-  await draw.compile(scene)
+  // The rest arrives while the game is on: until then the versions for the distance show.
+  await settle(query.has('check')?undefined:120,share=>progress(62+30*share))
+  await stage(94,'Preparazione della vista…')
+  await compiled
   await step(98)
   document.addEventListener('visibilitychange',()=>{
     instruments.input.clear()
     last=0
   })
-  let lastWalker=flight.walker
+  let lastWalker=flight.walker, asked=-Infinity, warned=false
   renderer.setAnimationLoop(now=>{
     const dt=last?(now-last)*.001:0
     last=now
@@ -303,8 +260,8 @@ async function start() {
     const {x,y,z,heading,pitch}=flight.pose
     loadWest(x,z)
     if (westFadeStart!==undefined) {
-      westSheet.opacity.value=clamp((now-westFadeStart)/420,0,1)
-      if (westSheet.opacity.value===1) westFadeStart=undefined
+      westOpacity.value=clamp((now-westFadeStart)/420,0,1)
+      if (westOpacity.value===1) westFadeStart=undefined
     }
     // Ease over individual risers without moving the collision point off the steps.
     const ease=flight.walker && flight.walker===lastWalker && dt>0
@@ -312,9 +269,17 @@ async function start() {
     lastWalker=flight.walker
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
-    light(x,z,renderer.shadowMap,now)
-    clock.value+=Math.min(.1,dt)
-    draw(scene,levels,lit)
+    light(x,z,renderer.shadowMap,now,blocks)
+    if (now-asked>120) {
+      blocks.update(camera.position)
+      asked=now
+      // The line has dropped, or a new version of the site has replaced the files of this one.
+      if (blocks.failures>=12 && !warned) instruments.say('I dettagli della città non arrivano · Controlla la rete o ricarica la pagina',9000)
+      warned=blocks.failures>=12
+    }
+    if (blocks.stale(now,flight.speed<1)) renderer.shadowMap.needsUpdate=true
+    seconds.value+=Math.min(.1,dt)
+    draw(scene,blocks,lit)
     if (first) {
       first=false
       progress(100)
@@ -322,6 +287,7 @@ async function start() {
       el('hud').hidden=query.get('hud')==='0'
       document.body.dataset.ready='true'
       performance.mark('flight-ready')
+      play()
       last=0
     }
     instruments.update(now,dt)

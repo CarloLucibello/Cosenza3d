@@ -118,6 +118,37 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
   }
 }
 
+let average: THREE.Color | undefined;
+/** What the windows of the facade texture average to, for walls seen from where they are smaller than a pixel. */
+function windows() {
+  if (average) return average;
+  average = new THREE.Color(.82, .82, .82);
+  const canvas = surface('modern')?.image as { width: number, height: number, getContext(kind: '2d'): { getImageData(x: number, y: number, w: number, h: number): { data: ArrayLike<number> } } | null } | undefined;
+  const {data} = canvas?.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height) ?? {};
+  if (!data) return average;
+  const sum = [0, 0, 0], linear = (v: number) => new THREE.Color().setRGB(v / 255, 0, 0, THREE.SRGBColorSpace).r;
+  const table = Float64Array.from({ length: 256 }, (_, v) => linear(v));
+  for (let i = 0; i < data.length; i += 4) for (let k = 0; k < 3; k++) sum[k] += table[data[i + k]];
+  return average.setRGB(...(sum.map(v => v / (data.length / 4)) as [number, number, number]));
+}
+
+/** Plain version of `batch.far` over the corners that it lists: no texture coordinates, and the colour of the windows in the walls. */
+function plain(batch: Batch) {
+  const to = new Map<number, number>(), source: number[] = [], windowed = windows();
+  const indices = batch.far.map(i => {
+    if (!to.has(i)) to.set(i, source.push(i) - 1);
+    return to.get(i)!;
+  });
+  const geometry = new THREE.BufferGeometry();
+  const colors = source.flatMap(i => batch.uv[2 * i] === 0 && batch.uv[2 * i + 1] === 0 ? batch.colors.slice(3 * i, 3 * i + 3) : [0, 1, 2].map(k => batch.colors[3 * i + k] * windowed.toArray()[k]));
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(source.flatMap(i => batch.positions.slice(3 * i, 3 * i + 3)), 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 function makeGeometry(batch: Batch) {
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(batch.positions, 3));
@@ -131,10 +162,13 @@ function makeGeometry(batch: Batch) {
 
 /**
  * Blocks over outlines that stand for a whole district or for the houses beyond the map. From `far` metres the outlines have fewer corners
- * (the camera's pixel is as wide as the tolerance there): each block is drawn by exactly one of the two versions.
+ * (the camera's pixel is as wide as the tolerance there): each block is drawn by exactly one of the two versions. With `coarseOnly` there is
+ * only the version of fewer corners, in `levels`: it stands in for houses that have a full model closer than that.
  */
-export function addContext(scene: THREE.Object3D, context: Block[], ground: (x: number, z: number) => number, district=center, levels?: object, mobile=true): void {
-  const far = mobile ? 1200 : 4500, tolerance = 3, small = mobile ? 60 : 200;
+export function addContext(scene: THREE.Object3D, context: Block[], ground: (x: number, z: number) => number, district=center, levels?: object, mobile=true, coarseOnly=false): void {
+  // On its own, the version of fewer corners starts at `levels.beyond`: the corners it drops and the blocks it leaves out are those under the pixel there.
+  const pixel = coarseOnly ? ((levels as { beyond?: number }).beyond ?? 0) / (mobile ? 500 : 1000) : 0;
+  const far = mobile ? 1200 : 4500, tolerance = pixel ? 1.25 * pixel : 3, small = pixel ? (4 * pixel) ** 2 : mobile ? 100 : 200;
   const zones = new Map<string, Batch>();
   for (let i = 0; i < context.length; i++) {
     const [inputRing, height, colours] = context[i];
@@ -155,8 +189,14 @@ export function addContext(scene: THREE.Object3D, context: Block[], ground: (x: 
   }
 
   const material = weather(new THREE.MeshLambertMaterial({ vertexColors: true, map:surface('modern'), side: THREE.DoubleSide }),'plaster')
+  // Beyond `far` the windows are lost in the pixels: the walls take their average colour.
+  const bare = weather(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),'plaster')
   for (const batch of zones.values()) {
     if (!batch.indices.length) continue;
+    if (coarseOnly) {
+      if (batch.far.length) scene.add(Object.assign(new THREE.Mesh(plain(batch), bare), { userData: { ...levels }, receiveShadow: true }));
+      continue;
+    }
     const geometry = makeGeometry(batch), mesh = new THREE.Mesh(geometry, material);
     mesh.castShadow = false;
     mesh.receiveShadow = true;
@@ -169,11 +209,7 @@ export function addContext(scene: THREE.Object3D, context: Block[], ground: (x: 
     const zone = (levels as { zone?: THREE.Box3 } | undefined)?.zone ?? (geometry.computeBoundingBox(), geometry.boundingBox!);
     const beyond = (levels as { beyond?: number } | undefined)?.beyond ?? 0;
     Object.assign(mesh.userData, levels, { zone, range: Math.max(far, beyond + 1) });
-    const coarse = new THREE.BufferGeometry();
-    for (const [key, attribute] of Object.entries(geometry.attributes)) coarse.setAttribute(key, attribute);
-    coarse.setIndex(new THREE.BufferAttribute(new (batch.positions.length / 3 > 65535 ? Uint32Array : Uint16Array)(batch.far), 1));
-    coarse.boundingSphere = geometry.boundingSphere;
-    const lower = new THREE.Mesh(coarse, material);
+    const lower = new THREE.Mesh(plain(batch), bare);
     lower.castShadow = false;
     lower.receiveShadow = true;
     Object.assign(lower.userData, { zone, beyond: Math.max(far, beyond + 1) });

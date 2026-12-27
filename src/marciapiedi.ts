@@ -163,7 +163,10 @@ function paving() {
   return texture
 }
 
-export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:boolean,dense?:(x:number,z:number)=>boolean):{surface:Ground} {
+/** `triangles` are the corners [x, y, z] of the triangles of the surface, nine numbers each. */
+export type Surface=Ground & {triangles:number[]}
+
+export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:boolean,dense?:(x:number,z:number)=>boolean):{surface:Surface} {
   const terrain=drawn(ground,dense)
   const sectors=new Map<string,{position:number[],normal:number[],uv:number[],index:number[]}>()
   const triangles:number[]=[], cells=new Map<number,number[]>()
@@ -254,7 +257,7 @@ export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:
     scene.add(mesh)
   }
 
-  const surface:Ground=(x,z)=>{
+  const surface=Object.assign((x:number,z:number)=>{
     let top=-Infinity
     for (const i of cells.get(key(x,z)) ?? []) {
       const ax=triangles[i], ay=triangles[i+1], az=triangles[i+2], bx=triangles[i+3], by=triangles[i+4],
@@ -265,6 +268,6 @@ export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:
       if (u>=-1e-6 && v>=-1e-6 && u+v<=1+1e-6) top=Math.max(top,u*ay+v*by+(1-u-v)*cy)
     }
     return top
-  }
+  },{triangles})
   return {surface}
 }

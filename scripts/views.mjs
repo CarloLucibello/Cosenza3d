@@ -1,4 +1,4 @@
-// Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres ...]
+// Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres | name=walk:x,z,heading,pitch ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
 // For pages outside the game use name=pagina:contribuisci.html?settore=d1
 // name=prestazioni captures the results after a full 90-second flight.
@@ -42,6 +42,12 @@ async function gameView(page, value) {
       const metres=Number(value.slice(6))
       await visit(0)
       if (!Number.isFinite(metres) || !flight.land(walkAt(metres))) throw new Error('Partenza a piedi non valida')
+      return
+    }
+    if (value.startsWith('walk:')) {
+      const [x,z,heading,pitch]=value.slice(5).split(',').map(Number)
+      await visit({x,y:flight.floor(x,z)+25,z,heading,pitch})
+      if (![x,z,heading,pitch].every(Number.isFinite) || !flight.land({x,z,heading,pitch})) throw new Error('Partenza a piedi non valida')
       return
     }
     const route=value.startsWith('corso:')?'corso':'centro', n=value.replace('corso:','').split(',').map(Number)

@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene, Texture } from 'three'
+import { Scene } from 'three'
 import place from '../src/places/piazza-bilotti.place.ts'
 import { eastParapet, fenceObstacles, inside, plane } from '../src/corso/bilotti.ts'
 import { city } from '../src/areas.ts'
-import { vegetation } from '../src/vegetation.ts'
+import { forest, trunks } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 
 const ground = (x, z) => 237.4 - 0.0015 * x + 0.0007 * z
@@ -32,7 +32,7 @@ test('le tre isole hanno sedute senza sovrapposizioni e piante istanziate anche 
   for (const expected of expectedRail) assert.ok(obstacles.some(actual =>
     actual.top === expected.top && actual.ring.every((p, i) => p[0] === expected.ring[i][0] && p[1] === expected.ring[i][1])), 'collisione del parapetto non segue il gomito')
   assert.ok(obstacles.every(o => o.ring.length >= 3 && Number.isFinite(o.top)))
-  const trees = vegetation(new Scene(), [], ground, true, new Texture(), () => -Infinity)
+  const trees = trunks(forest([], ground, true, () => -Infinity))
   assert.equal(trees.length, 3, 'le chiome devono essere inviate al sistema di vegetazione anche su mobile')
   const footway = walkingSurface({area:city, ground, floor:ground, buildings:obstacles, barriers:[], bridges:[], furniture:[], trees})
   for (let z=-1424;z<=-1395;z+=.5) {

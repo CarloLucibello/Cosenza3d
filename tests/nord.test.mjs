@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { Scene, Texture } from 'three'
+import { Scene } from 'three'
 import { city, contains, inset, linkTile, north, northTile, south } from '../src/areas.ts'
 import { crossings } from '../src/bridges.ts'
 import { buildingTop } from '../src/buildings.ts'
@@ -10,7 +10,7 @@ import { landscape } from '../src/geo.ts'
 import { locationName, northVisits } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
 import { streetDetails } from '../src/streets.ts'
-import { vegetation } from '../src/vegetation.ts'
+import { forest, trunks } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 import { dem, district, floor, ground, historic, json, link, network, placesOf, uptown, water } from './citta.mjs'
 
@@ -104,7 +104,7 @@ test('Si vola fra la zona nord e il resto della città, ma non oltre il limite a
 })
 
 test('Le partenze a nord sono libere, in volo e a piedi',()=>{
-  const trees=vegetation(new Scene(),[...link.network.trees,...uptown.network.trees],ground,false,new Texture(),flight.obstacle)
+  const trees=trunks(forest([...link.network.trees,...uptown.network.trees],ground,false,flight.obstacle))
   const furniture=[...streetDetails(new Scene(),link.network,ground,flight.obstacle,city),...streetDetails(new Scene(),uptown.network,ground,flight.obstacle,north)]
   const footway=walkingSurface({area:city,ground,floor,buildings:[...solids,...models.obstacles],barriers:bridges,
     bridges:[...link.network.bridges,...uptown.network.bridges],furniture,trees})

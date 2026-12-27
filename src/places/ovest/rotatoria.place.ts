@@ -1,30 +1,10 @@
 import * as THREE from 'three'
 import { random, type Ground, type Obstacle } from '../../geo.ts'
+import { radial } from '../../superfici.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
 
 const cx=-1381.1, cz=-2259.1
-
-function cobbles() {
-  const mat=paint(0x988f7f,'smooth')
-  mat.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec2 paving;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n paving=(modelMatrix*vec4(position,1.)).xz-vec2('+cx+','+cz+');')
-    shader.fragmentShader='varying vec2 paving;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-      #include <color_fragment>
-      float row=length(paving)*6.;
-      float count=floor((floor(row)+.5)*4.5);
-      float col=atan(paving.y,paving.x)*count/6.283185+mod(floor(row),2.)*.5;
-      vec2 cell=vec2(col,row);
-      vec2 edge=abs(fract(cell)-.5);
-      float joint=smoothstep(.39,.5,max(edge.x,edge.y));
-      float seed=fract(sin(dot(floor(cell),vec2(65.22,7.597)))*458.4345);
-      float detail=1.-smoothstep(.2,1.3,fwidth(row));
-      diffuseColor.rgb*=1.+detail*((seed-.5)*.49-joint*.34);
-    `)
-  }
-  return mat
-}
 
 function build(ground:Ground) {
   const kit=new Kit(), y=ground(cx,cz), rng=random(20241121), up:P3=[0,1,0]
@@ -135,7 +115,7 @@ function build(ground:Ground) {
   }
   return {object:kit.build({
     green:paint(0x457850,'smooth'),red:paint(0xbb573e),
-    paving:cobbles(),stone:paint(0xd8cebc),pink:paint(0xdd9679),white:paint(0xf4f3e8),
+    paving:radial(paint(0x988f7f,'smooth'),cx,cz),stone:paint(0xd8cebc),pink:paint(0xdd9679),white:paint(0xf4f3e8),
     leaf:paint(0x506021,'smooth'),olive:paint(0x75852e,'smooth'),blue:paint(0x1558ae,'smooth'),
     metal:paint(0x353942,'smooth'),yellow:paint(0xeda91a,'smooth')
   }),obstacles}

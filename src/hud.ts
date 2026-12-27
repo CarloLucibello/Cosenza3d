@@ -404,5 +404,5 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     text('location',locationName(p,walking))
     drawMap(view,p,undefined,walking)
   }
-  return { update, input, paused:()=>dialog.open }
+  return { update, input, say:notify, paused:()=>dialog.open }
 }

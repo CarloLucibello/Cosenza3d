@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { Scene, Texture } from 'three'
+import { Scene } from 'three'
 import { contains, west, westTile } from '../src/areas.ts'
 import { buildingTop } from '../src/buildings.ts'
 import { crossings } from '../src/bridges.ts'
@@ -11,7 +11,7 @@ import { westVisits } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
 import { frame } from '../src/places/kit.ts'
 import { streetDetails } from '../src/streets.ts'
-import { vegetation } from '../src/vegetation.ts'
+import { forest, trunks } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 import { rampGround, underpass, westRoads } from '../src/westRoads.ts'
 
@@ -113,7 +113,7 @@ test('Le partenze sono libere e il pilotaggio rispetta i quattro limiti del sett
 
 test('Si può scendere a piedi nella zona ovest e attraversare il varco della Cittadella',()=>{
   const street=new Scene()
-  const trees=vegetation(street,network.trees,ground,false,new Texture(),flight.obstacle)
+  const trees=trunks(forest(network.trees,ground,false,flight.obstacle))
   const furniture=streetDetails(street,network,ground,flight.obstacle,west)
   const floor=roads.ramp.floor
   const footway=walkingSurface({area:west,ground:floor,floor,buildings:[...models.obstacles,...roads.obstacles,...solids],

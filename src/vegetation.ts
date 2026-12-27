@@ -291,8 +291,8 @@ function instances(lod: Lod, capacity: number, detail: number, branches?:THREE.T
   return { mesh, buffer, geometry, array:buffer.array as Float32Array, count:0, capacity }
 }
 
-export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: Ground, mobile: boolean, branches: THREE.Texture, bridge: Ground) {
-  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
+/** The plants of the city: those of `trees` and of the river banks, except where they would grow into an obstacle. */
+export function forest(trees: Network['trees'], ground: Ground, mobile: boolean, obstacle: Ground): Plant[] {
   const rand=random(6631)
   const all: Plant[]=[...pending]
   pending.length=0
@@ -302,12 +302,19 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
     if (mobile && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
     const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1,crown)
     const r=tree[5]*.73
-    if (bridge(x,z)>-Infinity || bridge(x-r,z)>-Infinity || bridge(x+r,z)>-Infinity ||
-        bridge(x,z-r)>-Infinity || bridge(x,z+r)>-Infinity) continue
+    if (obstacle(x,z)>-Infinity || obstacle(x-r,z)>-Infinity || obstacle(x+r,z)>-Infinity ||
+        obstacle(x,z-r)>-Infinity || obstacle(x,z+r)>-Infinity) continue
     all.push(tree)
   }
-  const n=all.length, data=new Float32Array(n*STRIDE)
-  all.forEach((p,i)=>data.set(p,i*STRIDE))
+  return all
+}
+/** Plants with a trunk, which stop whoever walks. */
+export const trunks=(plants:Plant[])=>plants.filter(p=>p[3]<kinds.shrub)
+
+/** Draws the plants of forest(), written one after the other in `data`. */
+export function vegetation(scene: THREE.Scene, data: Float32Array, mobile: boolean, branches: THREE.Texture) {
+  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
+  const n=data.length/STRIDE
   const nearRange=mobile?0:230, midRange=mobile?330:480, farRange=mobile?1100:1500
   const sets={ near:instances('near',mobile?1:4200,0,branches), mid:instances('mid',n,mobile?0:1,branches), far:instances('far',n,mobile?-1:0) }
   const group=new THREE.Group()
@@ -363,5 +370,4 @@ export function vegetation(scene: THREE.Scene, trees: Network['trees'], ground: 
     if (args[0].shadowMap.needsUpdate) first=true
     update(args[2])
   }
-  return all.filter(p=>p[3]<kinds.shrub)
 }

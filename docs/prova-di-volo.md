@@ -328,7 +328,7 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 | Zona ovest | blocchi semplici con i colori delle case, in due metà | 800 m |
 | Blocchi semplici | contorni con meno angoli, senza edifici sotto 60 m² | 1200 m |
 
-I limiti di questa versione erano 265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie. [Limiti attuali](#castello-e-araucaria)
+I limiti di questa versione erano 265 chiamate, 800.000 triangoli, 590 chiamate nel fotogramma delle ombre, 102 MB di texture e 83 MB di geometrie. [Limiti attuali](#città-a-blocchi)
 
 ### Ora del giorno
 
@@ -368,6 +368,47 @@ Massimi dei due voli guidati il 28 dicembre 2026, con Chromium 156 e touch emula
 | Geometrie, MB | 59 | 59 | 83 | 84 | 90 |
 
 Il limite delle geometrie passa da 83 a 90 MB. Nel volo sul Corso la stima arriva a 84 MB, con 6 MB di margine. [Portico](castello.md) · [Araucaria](places/via-isonzo.md#scalinata-dei-leoni)
+
+### Città a blocchi
+
+La città si costruisce in fase di build e il gioco la carica a blocchi attorno al giocatore. [Come funziona](blocchi.md)
+
+Misure del 28 dicembre 2026 su Linux con RTX 5090, Chromium headless e touch emulato, 844 × 390. "Prima" è `main` a `69b45d7`, misurato sullo stesso computer. **I telefoni reali restano da provare.**
+
+| Impostazioni da telefono, massimi | Prima | Dopo | Limite aggiornato |
+|---|---:|---:|---:|
+| Chiamate di disegno, voli guidati | 240 | 227 | 230 |
+| Triangoli, voli guidati | 785.116 | 751.768 | 755.000 |
+| Chiamate nel fotogramma delle ombre | 548 | 513 | 515 |
+| Texture | 100 MB | 101 MB | 102 MB |
+| Geometrie, voli guidati | 83 MB | 59 MB | 60 MB |
+| Chiamate, 280 viste di volo libero | 280 | 262 | |
+| Triangoli, volo libero | 886.874 | 771.454 | |
+| Geometrie, volo libero | 128 MB | 60 MB | |
+
+Con il portico del Castello e l'[araucaria](#castello-e-araucaria), aggiunti nel frattempo, i massimi sono 226 chiamate, 753.592 triangoli e 59 MB di geometrie: il limite delle geometrie scende da 90 a 60 MB.
+
+Prima la memoria cresceva con le zone visitate. Ora dipende da ciò che c'è attorno: dopo cinque giri fra quattro punti lontani resta uguale.
+
+| Avvio, con la CPU rallentata 4 volte | Prima | Dopo |
+|---|---:|---:|
+| Telefono, 50 Mbit/s | 16,9 s | 3,5 s |
+| Telefono, 10 Mbit/s | 21,1 s | 10,9 s |
+| Computer, 50 Mbit/s | 25,4 s | 4,6 s |
+| Computer, 10 Mbit/s | 33,0 s | 14,9 s |
+
+Il rallentamento simulato non vale per il worker che decodifica i blocchi, quindi su un telefono reale il guadagno sarà minore. Su un computer veloce con rete a 10 Mbit/s l'avvio resta uguale: 15,1 s contro 14,6.
+
+| Dati scaricati | Prima | Per partire | Restando fermi alla partenza |
+|---|---:|---:|---:|
+| Telefono | 9,4 MB | 11,7 MB | 17,8 MB |
+| Computer | 11,4 MB | 16,5 MB | 29,8 MB |
+
+**Si scarica di più**, perché i vertici pesano più dei dati da cui nascono. In cambio il telefono non li deve calcolare. Tutta la città occupa 25 MB nella versione da telefono e 28 MB in quella da computer.
+
+Nei due voli guidati nessun dettaglio visibile entro 250 m è arrivato in ritardo, neppure a 10 Mbit/s. I tempi dei fotogrammi restano a 16,7 ms, con p99 di 16,8 ms. Dopo un salto dalla mappa ciò che sta entro 120 m compare in circa 0,3 s e il resto in 0,7–1,7 s.
+
+Il confronto di 72 viste, da telefono e da computer, mostra due sole differenze riconoscibili: le scritte dipinte usano caratteri inclusi nel progetto, uguali su ogni dispositivo, e sul telefono le case oltre 1200 m sono blocchi semplici dello stesso colore. [Viste affiancate](volo/blocchi-prima-dopo.jpg) · [Blocchi in memoria](volo/citta-a-blocchi.jpg)
 
 ## Prove su telefoni reali
 

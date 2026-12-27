@@ -1,0 +1,30 @@
+// Runs the code that builds the city in Node: the modules of src/ through Vite, for import.meta.glob, with a canvas for the painted textures.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { createCanvas } from '@napi-rs/canvas'
+import { Texture } from 'three'
+import { createServer } from 'vite'
+
+const root=fileURLToPath(new URL('..',import.meta.url)), data=name=>readFileSync(root+'public/data/'+name)
+const json=name=>JSON.parse(data(name+'.json').toString())
+function dem(name) {
+  const {buffer,byteOffset,byteLength}=data(name+'.bin')
+  return new Int16Array(buffer,byteOffset,byteLength/2)
+}
+
+export function survey() {
+  const [buildings,network,link,district,uptown,hillside,pavements]=['buildings','network','collegamento','ovest','nord','est','marciapiedi'].map(json)
+  const heights=Object.fromEntries(['terrain','valley','collegamento','ovest','nord','est'].map(name=>[name,dem(name)]))
+  return {heights,buildings,network,link,district,uptown,hillside,pavements}
+}
+
+/** `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer. */
+export async function openSite(mobile) {
+  globalThis.document??={createElement:()=>createCanvas(300,150)}
+  const server=await createServer({root,configFile:false,appType:'custom',logLevel:'error',optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,hmr:false,watch:null,ws:false}})
+  const load=path=>server.ssrLoadModule(path)
+  const {setPhone}=await load('/src/telefono.ts'), {loadSurfaces}=await load('/src/materials.ts')
+  setPhone(mobile)
+  await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
+  return {load,city:async()=>(await load('/src/citta.ts')).buildCity(survey(),mobile),close:()=>server.close()}
+}

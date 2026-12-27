@@ -5,6 +5,7 @@ import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
 import { center, city, contains, east, north, west } from './areas.ts'
 import { roadSpans, type roadSurface } from './roadSurface.ts'
+import { repainted } from './superfici.ts'
 import { nearestWalk } from './walk/route.ts'
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
@@ -20,18 +21,6 @@ function block(w:number,h:number,d:number,hex:number,x:number,y:number,z=0) {
 }
 
 const lacquer=()=>new THREE.MeshPhongMaterial({vertexColors:true,shininess:35})
-
-// One material for the whole simple car: `painted` says which vertices take the colour of the instance.
-function distantLacquer() {
-  const material=lacquer()
-  material.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute float painted;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
-      #ifdef USE_INSTANCING_COLOR
-        vColor.xyz=color*color*mix(vec3(1.),instanceColor,painted);
-      #endif`)
-  }
-  return material
-}
 
 // Narrows the top of a box, moving its centre by `shift`.
 function taper(geometry:THREE.BoxGeometry,length:number,width:number,shift:number) {
@@ -99,7 +88,7 @@ function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
     }
   }
   const bodywork=mergeGeometries(body), details=mergeGeometries(trim), simple=simpleCar()
-  const gloss=lacquer(), distant=distantLacquer()
+  const gloss=lacquer(), distant=repainted(lacquer())
   const near=mobile?110:260, far=mobile?600:1500
   for (const group of sectors(cars)) {
     const low=instances(scene,'Auto semplificate',simple,distant,group)
