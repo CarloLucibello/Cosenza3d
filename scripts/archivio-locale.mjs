@@ -11,7 +11,7 @@ const created = await client.fetch(address, { method: 'PUT' })
 if (!created.ok) throw new Error(await created.text())
 const configured = await client.fetch(address + '?cors', { method: 'PUT', body: `
   <CORSConfiguration xmlns="http://s3.amazonaws.com/doc/2006-03-01/">
-    <CORSRule><AllowedOrigin>http://localhost:5173</AllowedOrigin><AllowedMethod>PUT</AllowedMethod>
+    <CORSRule><AllowedOrigin>http://localhost:5173</AllowedOrigin><AllowedMethod>GET</AllowedMethod><AllowedMethod>PUT</AllowedMethod>
       <AllowedHeader>content-type</AllowedHeader><MaxAgeSeconds>3600</MaxAgeSeconds></CORSRule>
   </CORSConfiguration>` })
 if (!configured.ok) throw new Error(await configured.text())

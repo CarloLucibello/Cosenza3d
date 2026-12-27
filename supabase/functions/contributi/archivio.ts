@@ -4,6 +4,7 @@ export type Archive = ReturnType<typeof archive>
 export type Upload = { size: number, etag: string, head: Uint8Array }
 
 const uploadSeconds = 900
+const readSeconds = 300
 
 export function archive({ endpoint, bucket, accessKeyId, secretAccessKey }: {
   endpoint: string, bucket: string, accessKeyId: string, secretAccessKey: string
@@ -21,6 +22,12 @@ export function archive({ endpoint, bucket, accessKeyId, secretAccessKey }: {
       const signed = await client.sign(`${address(key)}?X-Amz-Expires=${uploadSeconds}`, {
         method: 'PUT', headers: { 'content-type': type, 'content-length': String(bytes) },
         aws: { signQuery: true, allHeaders: true },
+      })
+      return signed.url
+    },
+    async readUrl(key: string) {
+      const signed = await client.sign(`${address(key)}?X-Amz-Expires=${readSeconds}`, {
+        method: 'GET', aws: { signQuery: true },
       })
       return signed.url
     },

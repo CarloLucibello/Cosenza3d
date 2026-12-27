@@ -32,6 +32,30 @@ Apri `.cache/riferimenti/index.html`. La galleria funziona anche senza rete. Se 
 - Le copie stanno in `.cache/riferimenti/<zona>/<id>.<estensione>`. Il comando controlla l’impronta SHA-256 prima di scrivere e a ogni riuso. Se un sito limita i download, ripeti il comando più tardi. I file già verificati restano disponibili. Se il contenuto è cambiato, confronta le due versioni prima di aggiornare l’impronta.
 - La galleria usa [lo stesso strumento del collaudo visivo](../../scripts/views.mjs) e richiede Chrome o `CHROME_PATH`. Ripeti la build e la generazione della galleria dopo modifiche al gioco. Foto, catture e pagina locale restano nella cache esclusa da Git e dal sito.
 
+## Ripetere le inquadrature di un confronto
+
+Il [manifesto dell’issue #61](confronti/issue-61.json) collega ogni foto dell’atlante alla posizione e all’ottica con cui è stata affiancata alla scena. Per l’elenco degli identificativi usa `npm run confronti -- --elenco`. Se cambi il gioco, ripeti la build e cattura le viste interessate.
+
+```sh
+npm run build
+npm run confronti -- duomo-portale casali-stazione
+```
+
+Il comando apre Chromium una volta e scrive i JPEG e `README.md` in `.cache/confronti/`. Senza identificativi cattura tutte le pose. Il Markdown collega le foto alle fonti del catalogo. Con `DIST=<cartella>` puoi ripetere la cattura su un’altra build che include la modalità di cattura.
+
+Per aggiornare l’issue, pubblica i JPEG con gli stessi nomi nel repository. Passa a `--markdown` l’URL della cartella fissato al commit delle immagini e a `--aggiorna` il corpo scaricato dell’issue. Il comando produce su standard output un corpo pronto per la revisione con le sole righe selezionate riscritte. Usa `--markdown` da solo per produrre una nuova tabella.
+
+```sh
+gh issue view 61 --json body --jq .body > .cache/confronti/issue.md
+npm run --silent confronti -- --aggiorna .cache/confronti/issue.md \
+  --markdown 'https://github.com/CarloLucibello/Cosenza3d/blob/COMMIT/docs/volo/confronti-fotografici' \
+  duomo-portale casali-stazione > .cache/confronti/issue-aggiornato.md
+```
+
+Dopo la revisione, pubblica il file con `gh issue edit 61 --body-file .cache/confronti/issue-aggiornato.md`.
+
+Per aggiungere una coppia alla raccolta inserisci nel manifesto un identificativo e l’ID di una foto già catalogata. `pose` contiene X, Y, Z in metri locali e azimut e inclinazione in gradi. `size` è la dimensione della cattura in pixel, `fov` il campo verticale e `roll` l’eventuale rotazione in gradi. Conserva nel Markdown i commenti `confronto` associati alle righe e i due marcatori `confronti` della sezione.
+
 ## Come contare gli isolati
 
 Un isolato è un’unità da confrontare sul posto. Corrisponde a una sagoma EUBUCCO o a un complesso, come le Quattro Torri. Le parti di una stessa sagoma e gli edifici del complesso si contano insieme. Il primo censimento comprende i 14 isolati di [Corso nord](../places/corso-nord.md), i cinque di [Città 2000](../places/citta2000.md) e i due complessi di [via degli Stadi](../places/via-stadi.md). Piazze, impianti sportivi e immagini ancora da localizzare con precisione sono luoghi separati.
