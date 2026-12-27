@@ -11,6 +11,7 @@ export type Row = string
 
 export type Look = {
   wall: string
+  brick?: boolean                           // exposed brickwork
   trim?: string                             // frames, string courses and cornice
   base?: string                             // ground floor cladding, default a lighter wall colour
   rustic?: boolean                          // horizontal joints on the ground floor
@@ -26,6 +27,8 @@ export type Look = {
   pilasters?: string                        // vertical strips between bays
   front?: number                            // height of the shop windows, default 3.15 m
   pier?: number                             // width of the piers between the O openings of a portico, default 0.55 m
+  spandrel?: { color: string, motif?: string } // panel below a W window, optionally with a diamond motif
+  loggiaColor?: string                      // inner walls of a recessed loggia
 }
 
 export type Side = Partial<Look> & {
@@ -35,6 +38,10 @@ export type Side = Partial<Look> & {
   blank?: boolean                           // party wall or windowless side
   rear?: boolean                            // plain windows only, for the backs of the blocks
   run?: number                              // sides of the ring, from this one on, that form a single curved or bent front
+  bayWidths?: number[]                      // relative widths of the upper-floor bays
+  openingWidths?: number[]                  // upper-floor opening widths in metres
+  rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)
+  fascia?: { labels: string[], color: string, background: string } // shop lettering on a straight front
 }
 
 export type Palazzo = {

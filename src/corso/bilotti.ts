@@ -48,20 +48,37 @@ export function sheet(k: Kit, m: string, ring: P2[], y: (x: number, z: number) =
   for (const t of THREE.ShapeUtils.triangulateShape(vec(ring), holes.map(vec)))
     k.face(m, [0, 1, 0], ...t.map((i): P3 => [all[i][0], y(...all[i]), all[i][1]]))
 }
-/** Vertical glass fence along a polyline, with a steel handrail and white kerb. */
-export function fence(k: Kit, path: P2[], y: (x: number, z: number) => number, height = 1.1) {
+function fenceSegments(path: P2[]) {
+  const segments: [P2, P2][] = []
   for (let i = 1; i < path.length; i++) {
     const [a, b] = [path[i - 1], path[i]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4))
-    for (let j = 0; j < n; j++) {
-      const p = [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n] as P2, q = [a[0] + (b[0] - a[0]) * (j + 1) / n, a[1] + (b[1] - a[1]) * (j + 1) / n] as P2
-      const [yp, yq] = [y(...p), y(...q)], l = Math.hypot(b[0] - a[0], b[1] - a[1]), o: P2 = [(b[1] - a[1]) / l * 0.06, -(b[0] - a[0]) / l * 0.06]
-      const at = (r: P2, h: number, s = 0): P3 => [r[0] + o[0] * s, h, r[1] + o[1] * s]
-      k.quad('glass', at(p, yp + 0.2), at(q, yq + 0.2), at(q, yq + height), at(p, yp + height))
-      k.quad('white', at(p, yp), at(q, yq), at(q, yq + 0.22, 0), at(p, yp + 0.22, 0))
-      for (const s of [-1, 1]) k.quad('steel', at(p, yp + height, s), at(q, yq + height, s), at(q, yq + height + 0.05, s), at(p, yp + height + 0.05, s))
-      k.quad('steel', at(p, yp + height + 0.05, -1), at(q, yq + height + 0.05, -1), at(q, yq + height + 0.05, 1), at(p, yp + height + 0.05, 1))
-    }
+    const at = (j: number): P2 => [a[0] + (b[0] - a[0]) * j / n, a[1] + (b[1] - a[1]) * j / n]
+    for (let j = 0; j < n; j++) segments.push([at(j), at(j + 1)])
   }
+  return segments
+}
+
+/** Vertical glass fence along a polyline, with a steel handrail and white kerb. */
+export function fence(k: Kit, path: P2[], y: (x: number, z: number) => number, height = 1.1) {
+  for (const [p, q] of fenceSegments(path)) {
+    const [yp, yq] = [y(...p), y(...q)], l = Math.hypot(q[0] - p[0], q[1] - p[1]), o: P2 = [(q[1] - p[1]) / l * 0.06, -(q[0] - p[0]) / l * 0.06]
+    const at = (r: P2, h: number, s = 0): P3 => [r[0] + o[0] * s, h, r[1] + o[1] * s]
+    k.quad('glass', at(p, yp + 0.2), at(q, yq + 0.2), at(q, yq + height), at(p, yp + height))
+    k.quad('white', at(p, yp), at(q, yq), at(q, yq + 0.22, 0), at(p, yp + 0.22, 0))
+    for (const s of [-1, 1]) k.quad('steel', at(p, yp + height, s), at(q, yq + height, s), at(q, yq + height + 0.05, s), at(p, yp + height + 0.05, s))
+    k.quad('steel', at(p, yp + height + 0.05, -1), at(q, yq + height + 0.05, -1), at(q, yq + height + 0.05, 1), at(p, yp + height + 0.05, 1))
+  }
+}
+/** Collision strips matching the fence's straight, segmented glass panels. */
+export function fenceObstacles(path: P2[], y: (x: number, z: number) => number, height = 1.1, width = 0.2): Obstacle[] {
+  return fenceSegments(path).map(([p, q]) => {
+    const length = Math.hypot(q[0] - p[0], q[1] - p[1])
+    const nx = (q[1] - p[1]) / length * width / 2, nz = -(q[0] - p[0]) / length * width / 2
+    return {
+      ring: [[p[0] + nx, p[1] + nz], [q[0] + nx, q[1] + nz], [q[0] - nx, q[1] - nz], [p[0] - nx, p[1] - nz]],
+      top: Math.max(y(...p), y(...q)) + height + 0.05,
+    }
+  })
 }
 /** Flat band along a segment, on the deck. */
 export function strip(k: Kit, m: string, a: P2, b: P2, width: number, y: (x: number, z: number) => number, lift = 0.014) {
@@ -141,7 +158,10 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
     for (const tri of cut(...(t.map(i => apron[i]) as [P2, P2, P2]))) k.face('planter', [0, 1, 0], ...tri.map((q): P3 => [q[0], ground(...q) + 0.06, q[1]]))
   // Glass fences: along the west street and east of the sail on the south edge.
   fence(k, [[-612.5, -1464.5], [-606.4, -1392]], h)
-  obstacles.push({ring:[[-612.6,-1464.5],[-612.4,-1464.5],[-606.3,-1392],[-606.5,-1392]],top:h(-606.4,-1392)+1.1})
+  obstacles.push(...fenceObstacles([[-612.5, -1464.5], [-606.4, -1392]], h))
+  // Glass parapet visible along the raised east edge behind the Harris islands.
+  fence(k, eastParapet, h)
+  obstacles.push(...fenceObstacles(eastParapet, h))
   // Stair openings with glass parapets, dark inside.
   for (const [x0, x1, z0, z1] of [[-584, -580.5, -1441, -1433], [-577.5, -574.5, -1394, -1386]]) {
     const r: P2[] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
@@ -150,6 +170,8 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
     obstacles.push({ ring: r, top: h(x0, z0) + 1.1 })
   }
 }
+
+export const eastParapet: P2[] = [[-562, -1428.5], [-558.4, -1421.2], [-554.5, -1381.6]]
 
 function clipX(r: P2[], x0: number, x1: number): P2[] {
   const cut = (poly: P2[], keep: (p: P2) => boolean, at: (a: P2, b: P2) => P2) => poly.flatMap((p, i) => {
@@ -189,6 +211,6 @@ export function materials() {
   white.polygonOffset = true; white.polygonOffsetFactor = -1; white.polygonOffsetUnits = -2
   return {
     paving: pave(0xe9e0d2, 230, 196), band, wall: paint(0xcfcac1, 'stone'), white, glass: glass(0xb4cfcb, 0.42), glass2: glass(0x5f9487, 0.62),
-    steel: flat(0x232426), corten: flat(0x8a4a2a), planter: slate, green: flat(0x547b3b),
+    steel: flat(0x232426), corten: flat(0x8a4a2a), seat: flat(0xb5795d), 'seat-joint': flat(0x754b3b), soil: flat(0x514333), planter: slate, green: flat(0x547b3b),
   } as Record<string, THREE.Material>
 }

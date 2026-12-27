@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import type { Ground, Obstacle } from '../geo.ts'
+import { random, type Ground, type Obstacle } from '../geo.ts'
+import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
 import { Kit, offset, type P2, type P3 } from '../places/kit.ts'
-import { centre, dense, sheet, type Plane } from './bilotti.ts'
+import { centre, dense, sheet, strip, type Plane } from './bilotti.ts'
 
 /** Glass pavilion with the McDonald's and the stairs to the museum: OSM footprint, glass 4.3 m high, flat white roof. */
 const pavilion: P2[] = [[-572.6, -1445.1], [-574.8, -1449.1], [-577.4, -1453], [-582.3, -1458.7], [-587, -1463], [-590.1, -1464.7], [-593.4, -1465.7], [-576.4, -1466.6], [-573.8, -1466.7], [-573.7, -1464.5]]
@@ -74,19 +75,64 @@ export function arredo(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   figure([wolf], at(2.6, 228), 0.4, 1); figure([wolf], at(2.9, 250), 2.6, 0.8); figure([bull], at(2.4, 340), -0.6, 1)
   figure([crown], at(2.8, 300), 0.8, 1, 3.7)
 
-  // Planters: two corten tubs with shrubs, four with young trees along the east edge, a row of low concrete troughs.
-  const tub = (x: number, z: number, w: number, d: number, hh: number, m: string, angle = 0.34, tree = false) => {
+  // Harris islands: staggered timber seats on inset plinths, with open soil planters at both ends.
+  const island = (x: number, z: number, turn: number, seed: number) => {
+    const c = Math.cos(turn), s = Math.sin(turn)
+    const p = (u: number, v: number): P2 => [x + u * c - v * s, z + u * s + v * c]
+    const rect = (u: number, v: number, w: number, d: number): P2[] => [p(u - w / 2, v - d / 2), p(u + w / 2, v - d / 2), p(u + w / 2, v + d / 2), p(u - w / 2, v + d / 2)]
+    const seatRing = [p(-2.1, -1.95), p(0.5, -1.95), p(0.5, -1.25), p(-1.4, -1.25), p(-1.4, 0.55), p(1.4, 0.55), p(1.4, 1.25), p(-2.1, 1.25)]
+    const baseRing = seatRing.map(([px, pz]): P2 => [x + (px - x) * 0.95, z + (pz - z) * 0.95])
+    const low = (a: number, b: number) => h(a, b), plinth = (a: number, b: number) => h(a, b) + 0.34
+    k.walls('corten', baseRing, low, plinth)
+    sheet(k, 'corten', baseRing, plinth)
+    k.walls('seat', seatRing, plinth, (a, b) => h(a, b) + 0.47)
+    sheet(k, 'seat', seatRing, (a, b) => h(a, b) + 0.47)
+    const groove = (a: P2, b: P2) => strip(k, 'seat-joint', a, b, 0.018, (px, pz) => h(px, pz) + 0.478, 0)
+    for (let v = -1.81; v <= -1.39; v += 0.14) groove(p(-1.95, v), p(0.34, v))
+    for (let u = -1.96; u <= -1.54; u += 0.14) groove(p(u, -1.12), p(u, 0.42))
+    for (let v = 0.69; v <= 1.11; v += 0.14) groove(p(-1.95, v), p(1.24, v))
+    obstacles.push({ ring: seatRing, top: Math.max(...seatRing.map(q => h(...q))) + 0.47 })
+
+    const rng = random(seed), plants: Plant[] = []
+    const planter = (u: number, v: number, tree: boolean) => {
+      const w = tree ? 1.35 : 1.45, d = tree ? 1.4 : 1.35, ring = rect(u, v, w, d), inner = rect(u, v, w - 0.13, d - 0.13)
+      k.walls('corten', ring, (a, b) => h(a, b), (a, b) => h(a, b) + 0.56)
+      sheet(k, 'soil', inner, (a, b) => h(a, b) + 0.49)
+      sheet(k, 'seat', ring, (a, b) => h(a, b) + 0.56, [inner])
+      const [tx, tz] = p(u, v), floor = h(tx, tz) + 0.5
+      obstacles.push({ ring, top: h(tx, tz) + 0.6 })
+      if (tree) {
+        const planted = plant(tx, floor, tz, kinds.broadleaf, 36 + Math.floor(rng() * 5), rng, 0.72)
+        plants.push(planted)
+        const diameter = planted[5] * 2.4
+        obstacles.push({ ring: rect(u, v, diameter, diameter), top: floor + planted[4] + 0.1, overhead: true })
+      } else {
+        let top = floor
+        for (const [du, dv, dm] of [[-0.34, -0.22, 14], [0.31, -0.17, 18], [-0.08, 0.31, 16]]) {
+          const [sx, sz] = p(u + du, v + dv)
+          const shrub = plant(sx, h(sx, sz) + 0.5, sz, kinds.shrub, dm, rng, 0.46)
+          plants.push(shrub)
+          top = Math.max(top, shrub[1] + shrub[4])
+        }
+        obstacles.push({ ring: rect(u, v, w + 0.35, d + 0.35), top })
+      }
+    }
+    planter(2.08, -1.2, true)
+    planter(2.08, 1.58, false)
+    addPlants(plants)
+  }
+  island(-566.2, -1417, 0.02, 791)
+  island(-564.9, -1407, -0.015, 907)
+  island(-563.7, -1397, 0.02, 1021)
+
+  // Older low concrete troughs remain along the northern apron.
+  const tub = (x: number, z: number, w: number, d: number, hh: number, m: string, angle = 0.34) => {
     const c = Math.cos(angle), s = Math.sin(angle), r: P2[] = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]): P2 => [x + u * c - v * s, z + u * s + v * c])
     k.walls(m, r, h(x, z) - 0.05, h(x, z) + hh); k.cap(m, r, h(x, z) + hh)
-    if (tree && !mobile) {
-      const g = new THREE.SphereGeometry(1.15, 8, 6).scale(1, 1.15, 1)
-      k.add('green', g, new THREE.Matrix4().setPosition(x, h(x, z) + hh + 2.6, z))
-      k.walls('steel', [[x - 0.06, z - 0.06], [x + 0.06, z - 0.06], [x + 0.06, z + 0.06], [x - 0.06, z + 0.06]], h(x, z) + hh, h(x, z) + hh + 2.0)
-    } else if (!mobile) k.add('green', new THREE.SphereGeometry(Math.min(w, d) * 0.55, 7, 5).scale(1.3, 0.8, 1), new THREE.Matrix4().setPosition(x, h(x, z) + hh + 0.3, z))
-    obstacles.push({ ring: r, top: h(x, z) + hh + (tree ? 4.3 : 0.1) })
+    if (!mobile) k.add('green', new THREE.SphereGeometry(Math.min(w, d) * 0.55, 7, 5).scale(1.3, 0.8, 1), new THREE.Matrix4().setPosition(x, h(x, z) + hh + 0.3, z))
+    obstacles.push({ ring: r, top: h(x, z) + hh + 0.1 })
   }
   tub(-593, -1391.5, 5, 1.8, 0.85, 'corten', 0.2); tub(-587.2, -1390.5, 3.6, 1.8, 0.85, 'corten', 0.2)
-  for (const z of [-1421, -1413, -1405, -1397]) tub(-564.8 + (z + 1421) * 0.07, z, 1.6, 1.6, 0.55, 'corten', 0, true)
   for (let i = 0; i < 6; i++) tub(-584 + i * 3.4, -1383.5 - (i % 3) * 0.5, 2.5, 1, 0.65, 'planter', 0.25 + i * 0.04)
 
   // Tall black poles with floodlights.

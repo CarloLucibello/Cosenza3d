@@ -182,6 +182,22 @@ Tutte le scritte della zona stanno su una sola texture. Un rettangolo copre ogni
 
 `npm test` si ferma se uno dei due voli supera **300 chiamate, 1,5 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 210 MB di texture o 205 MB di geometrie**. I limiti stanno in `scripts/phone.mjs`, poco sopra i valori attuali.
 
+### Duomo, Bilotti, Kennedy e curva sud del Marulla
+
+Misure del 27 dicembre 2026 con le impostazioni da telefono (Chrome headless, 844 × 390, touch emulato su M1). La versione iniziale è `main` a `9e878ca`.
+
+| | Centro prima | Centro dopo | Corso prima | Corso dopo |
+|---|---:|---:|---:|---:|
+| Chiamate di disegno | 293 | 296 | 279 | 282 |
+| Triangoli | 1.497.597 | 1.497.680 | 1.285.430 | 1.285.997 |
+| Chiamate nel fotogramma delle ombre | 584 | 587 | 595 | 599 |
+| Texture, stima | 208 MB | 208 MB | 208 MB | 208 MB |
+| Geometrie, stima | 165 MB | 165 MB | 204 MB | 204 MB |
+
+Le due rampe del Duomo condividono le quote della superficie pedonale e della geometria. Le doghe sottili di Bilotti, le lettere delle insegne di Kennedy e le nervature e i paletti della recinzione del Marulla compaiono entro le distanze a cui si distinguono. A telefono le soglie sono rispettivamente 65, 150 e 300 m. Le sedute della curva sud usano una piccola texture procedurale sulla maglia esistente.
+
+Passano i 57 test del mondo, la build, i collaudi del sito, il pilotaggio, la passeggiata e la rotazione con i comandi touch emulati. I due voli guidati mantengono margini minimi di 9,25 m nel centro e 5,92 m sul Corso. [Confronti prima e dopo](volo/luoghi-2026/README.md).
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.

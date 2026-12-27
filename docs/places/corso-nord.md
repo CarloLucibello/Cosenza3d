@@ -3,7 +3,7 @@
 Da Via Marini Serra a Piazza Bilotti: 51 palazzi nei 14 isolati elencati in `src/corso/nord.ts`, con un volume separato per l'attico di Bilotti, generati da `src/corso/palazzo.ts` attraverso `src/places/corso-nord.place.ts`. I fronti sul retro hanno finestre semplici (`rear`).
 
 ## Cosa è documentato
-- **Torre di mattoni con MANGO** (`39b755d80029423a-0`, parte nord): piano terra scuro con fascia nera più 6 piani; fronte nord di 5 campate con logge rientranti nelle campate 1, 3 e 5, parapetti di mattoni e cordoli di cemento grigio a ogni piano; fianco est con ZARA. Altezza totale 24 m: la scala di Kennedy 2 dà 24-25 m contro i 22 m EUBUCCO.
+- **Torre di mattoni con MANGO** (`39b755d80029423a-0`, parte nord): piano terra con pilastri chiari, vetrine e due scritte MANGO su fondo antracite, più sei piani. Il fronte nord ha cinque campate di larghezza variabile: le logge laterali sono più larghe della loggia centrale, con ringhiere chiare e pareti interne di cemento; sotto le finestre delle campate 2 e 4 si vedono pannelli scuri con motivi a losanga. Sul lato est nelle foto si legge anche ZARA. Altezza totale 24 m: la scala di Kennedy 2 dà 24–25 m contro i 22 m EUBUCCO.
 - **6c28**, il lungo blocco rosa e verde: 5 piani con attico a logge, fronte est di 95 m diviso in 31 campate da 3,06 m e due torri di scale rivestite di ceramica verde; diviso in cinque palazzi per colorare le scale.
 - **bbe9**: diviso con i sei edifici di OpenStreetMap (altezze 24, 12, 18, 7, 23, 21 m). L'edificio bianco curvo sulla piazza ha 5 piani con attico di vetro e il cortile a mezzaluna.
 - **6d8f**, il palazzo della Farmacia: 4 fasce balconiere continue e attico arretrato.
@@ -11,7 +11,7 @@ Da Via Marini Serra a Piazza Bilotti: 51 palazzi nei 14 isolati elencati in `src
 - **cd63 nord**, **ecbe**, **6eee sul Corso**, **bbe9 B6**: 4-6 piani, ritmo delle campate stimato da scorci.
 
 ## LiDAR
-Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,08 m, medio 1,77 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
+Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,07 m, medio 1,78 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
 
 ## Stimato
 Facciate senza foto utile (39b7 sud, cd63 centro e sud, 23af, 6eee retro, 15bd, a852, c7b5, 0979, bbe9 B2-B5, 8a78): altezze dalle sagome, colori e ritmo di facciata. I tagli dei blocchi 39b7, cd63 e 6eee sono ipotesi dai tetti dell'ortofoto. Per 2aee restano da accertare le campate dei fianchi e quelle dell'attico.
@@ -23,4 +23,10 @@ Wikimedia Commons, CC BY-SA 4.0: Benjamin Smith, 8 marzo 2026 ([Piazza Carlo Bil
 
 L’[indice di Bilotti e Kennedy](../riferimenti/indice.md#bilotti) copre i 14 isolati del modulo, compresi quelli documentati solo dall’alto. A Kennedy si distinguono bene il fronte e un fianco della torre, mentre le case basse a sud restano nascoste. Sulla salita occorre ancora riprendere uno per uno i corpi B2–B5 e il lato opposto. Per l’angolo nord-est di Bilotti si può ora confrontare la testata nelle foto di marzo e dicembre 2026. Le stime sopra descrivono il modello attuale.
 
-Kennedy 1 e 2 (verso sud, a x = -497, z = -1237 e -1276), Carlo Bilotti (-568,-1366), Filosofi 3 e 0. Differenze rimaste: finestre sempre aperte invece di persiane chiuse, ritmo dei prospetti laterali.
+Kennedy 1 e 2 (verso sud, a x = -497, z = -1237 e -1276), Carlo Bilotti (-568,-1366), Filosofi 3 e 0. Rimangono da verificare il ritmo dei prospetti laterali e l'apertura delle persiane nelle altre facciate.
+
+### Torre di Piazza Kennedy (verifica del 27 dicembre 2026)
+
+Le due [foto di Benjamin Smith dell'8 marzo 2026](../riferimenti/indice.md#bilotti_kennedy-mattoni) mostrano il paramento in laterizio, i cordoli orizzontali di cemento, le cinque campate e le aperture ai sei piani, oltre alle due insegne sulla facciata nord. Sulla larghezza di circa 17 m della sagoma sono state stimate le proporzioni delle campate (4,1 : 3,05 : 2,5 : 3,05 : 4,1), con aperture di circa 3,10, 2,20, 1,85, 2,20 e 3,10 m. Le logge sono arretrate di 1,35 m, quota indicativa dalla vista di scorcio. Le tapparelle riprendono l'alternanza di aperture, chiusure parziali e complete osservata nelle trenta campate della foto frontale. Laterizi, losanghe e insegne sono disegnati nel gioco. Le misure della profondità, i colori delle singole tapparelle e i prospetti laterali restano stime.
+
+Confronto della [facciata da vicino e in volo](../volo/luoghi-2026/README.md#piazza-kennedy).

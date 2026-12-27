@@ -86,6 +86,14 @@ test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al lo
   assert.ok(flight.obstacle(...ramp.p2(110,0))>ground(...p)-1)
 })
 
+test('La fase di cantiere della curva sud conserva le vecchie gradinate e interrompe la pista',()=>{
+  const hit=spatialIndex(models.obstacles), f=frame(-2430.62,-2243.5,-12), pitch=ground(-2430.62,-2243.5)
+  assert.ok(hit(...f.p2(-58.5,0))>pitch+2.1)
+  assert.ok(hit(...f.p2(-66,-32))>pitch+2.1)
+  assert.equal(flight.obstacle(...f.p2(-52.5,0)),-Infinity)
+  assert.ok(hit(...f.p2(-106,0))>pitch+5)
+})
+
 test('Le partenze sono libere e il pilotaggio rispetta i quattro limiti del settore',()=>{
   for (const {pose} of westVisits) {
     assert.ok(contains(west,pose.x,pose.z))

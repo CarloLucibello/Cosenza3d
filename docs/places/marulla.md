@@ -14,11 +14,23 @@ Sotto il tetto ovest il laser non vede. L’ordine superiore della tribuna, da 4
 
 Le torri faro non si vedono nel LiDAR del 2009: sono state aggiunte dopo e restano come nelle foto del 2023, alte 42 m. Sotto la copertura ovest il rilievo non mostra le file, perché il laser vede solo il tetto: l’interno è ricostruito. La disposizione dei settori e i colori sono approssimati.
 
-### Il cantiere del 2026
+### Curva sud e lavori del 2026
 
-La [vista di fine settembre](https://www.corrieredellacalabria.it/2026/09/28/cosenza-al-via-i-lavori-di-restyling-del-san-vito-marulla/) e lo [scatto del 20 ottobre](https://www.tifocosenza.it/2026/10/20/cosenza-e-tutto-pronto-per-riprendersi-il-marulla-o-quasi/) mostrano l’interruzione della pista e la recinzione fra la porta sud e le gradinate della Bergamini. Il [servizio del 6 novembre](https://www.tifocosenza.it/2026/11/06/cosenza-al-via-i-lavori-anche-sotto-la-curva-nord-allestito-il-cantiere/) riguarda il settore nord. Le immagini documentano fasi diverse. Per aggiornare il modello nella [#16](https://github.com/CarloLucibello/Cosenza3d/issues/16) resta da verificare la sistemazione definitiva della curva sud.
+Verifica del 27 dicembre 2026.
+
+La configurazione del gioco è aggiornata alla fase di cantiere documentata tra settembre e novembre 2026. La [veduta del 28 settembre](https://www.corrieredellacalabria.it/2026/09/28/cosenza-al-via-i-lavori-di-restyling-del-san-vito-marulla/) dall’alto mostra il recinto metallico rettilineo dietro la porta e il piazzale spogliato fino alla curva; le [foto del 29 settembre](https://www.tifocosenza.it/2026/09/29/cosenza-addio-alla-curva-bergamini-partiti-i-lavori-per-la-nuova-tribuna-corsa-contro-il-tempo-per-il-ritorno-al-marulla/) documentano mezzi e pista interrotta. Il [primo piano del 20 ottobre](https://www.tifocosenza.it/2026/10/20/cosenza-e-tutto-pronto-per-riprendersi-il-marulla-o-quasi/) mostra pannelli metallici grigi opachi, nervature e paletti: la barriera corre parallela alla linea di fondo e ritorna verso i lati. In questa fase le vecchie file della Bergamini sono ancora in piedi e conservano i sedili.
+
+La vista dal campo pubblicata il [5 novembre](https://www.tifocosenza.it/2026/11/05/cosenza-calcio-restyling-in-corso-al-marulla-le-immagini-dei-lavori-sul-manto-erboso/) è l’ultima foto utile per leggere insieme campo e curva sud nell’archivio consultato. Sullo sfondo si distinguono ancora le gradinate esistenti; l’inquadratura documenta soprattutto i lavori al manto erboso e non mostra una nuova tribuna completata. Le immagini successive raccolte riguardano altri settori (per esempio curva nord il [6 novembre](https://www.tifocosenza.it/2026/11/06/cosenza-al-via-i-lavori-anche-sotto-la-curva-nord-allestito-il-cantiere/)) o la tribuna ovest. Quindi non attestano una sistemazione definitiva della Bergamini.
+
+Nel modello restano le gradinate sud e la pista sugli altri lati. Le sedute della Bergamini hanno ora una trama di elementi rosati alternati al blu, come nella foto del 20 ottobre. La trama è disegnata sulla geometria esistente con elementi di circa 50 cm e lascia visibili le corsie in cemento. La porta e le gradinate conservano il distacco dell'impianto rilevato. Il recinto ha pannelli opachi grigi con nervature orizzontali e paletti, con una tratta rettilinea parallela alla linea di fondo circa 6 m dietro la porta e ritorni laterali. La distanza deriva da una stima prospettica e dalla veduta aerea. Tra recinto e curva si estende la superficie grigio-terra del cantiere, fino al margine delle gradinate.
+
+La configurazione segue la fase di lavoro fotografata. L’articolo del 29 settembre annuncia una nuova tribuna. Con foto più recenti o un sopralluogo restano da accertare forma e capienza della nuova struttura, riuso delle vecchie gradinate, sistemazione della pista e distanza finale dalla porta.
 
 L’[indice dello stadio e del Campo Scuola](../riferimenti/indice.md#marulla) separa l’archivio precedente ai lavori dalle riprese del cantiere e include una vista zenitale dei due impianti.
+
+Il confronto con la superficie LiDAR del 2009 dà, prima e dopo, uno scarto mediano di +0,21 m e un errore assoluto medio di 0,69 m su 9.986 m². Le foto del 2026 documentano le opere successive al rilievo.
+
+[Confronti prima e dopo in volo e dalla porta](../volo/luoghi-2026/README.md#stadio-marulla).
 
 ## Torri di via degli Stadi
 
