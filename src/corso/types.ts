@@ -29,6 +29,7 @@ export type Look = {
   pier?: number                             // width of the piers between the O openings of a portico, default 0.55 m
   spandrel?: { color: string, motif?: string } // panel below a W window, optionally with a diamond motif
   loggiaColor?: string                      // inner walls of a recessed loggia
+  lower?: { floors: number, wall?: string, brick?: boolean, rustic?: boolean } // first upper floors in another finish: raised ground floor, stone base
 }
 
 export type Side = Partial<Look> & {

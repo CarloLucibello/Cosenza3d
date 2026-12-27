@@ -264,7 +264,7 @@ class Mason {
     }
   }
 
-  storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color,rollers?:Row) {
+  storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color,rollers?:Row,joints=false) {
     const walls=look.brick?this.skin.brick:this.skin.panels, n=row.length, bay=f.length/n, openings:Opening[]=[]
     const widths=f.side.bayWidths, breaks=[0]
     if (widths?.length===n) {
@@ -294,6 +294,14 @@ class Mason {
         s=o.to
       }
       if (f.length-s>.01) this.panel(walls,f,s,f.length,y0,y1,0,wall)
+    }
+    if (joints && this.detail) for (let y=low+.3;y<high-.2;y+=.5) {
+      let s=0
+      for (const o of [...openings.filter(o=>o.low<y+.04 && o.high+.2>y),null]) {
+        const end=o?o.from-.17:f.length
+        if (end-s>.1) this.panel(this.skin.details,f,s,end,y,y+.035,.012,shade(wall,.68))
+        if (o) s=o.to+.17
+      }
     }
     for (const o of openings) {
       if (!look.brick) this.pane(f,o)
@@ -361,15 +369,24 @@ class Mason {
     }
     const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
     const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
+    const {lower}=look, below=lower?Math.min(p.floors,lower.floors):0, split=first+below*p.floor
+    const finish=(i:number)=>i<below?{...look,...lower,wall:lower!.wall ?? look.wall}:look
+    const street=lower?{...look,brick:lower.brick ?? look.brick}:look
     // Seen from afar, a solid wall with dark panes stands for the panels around the openings. Brick keeps a dark shell behind them.
-    if (look.brick) this.panel(this.skin.voids,f,0,f.length,start,eave-.2,-.25,hex('#59626a'))
-    else if (p.ground>0) {
-      this.panel(this.skin.shell,f,0,f.length,level-1.3,first,0,cladding,.8)
-      this.panel(this.skin.shell,f,0,f.length,first,eave,0,wall)
-    } else this.panel(this.skin.shell,f,0,f.length,first,eave,0,wall)
+    const dark:Point[]=[]
+    const far=(low:number,high:number,brick:boolean|undefined,color:THREE.Color,foot=1)=>{
+      if (high-low<.01) return
+      if (!brick) this.panel(this.skin.shell,f,0,f.length,low,high,0,color,foot)
+      else if (dark.at(-1)?.[1]===low) dark.at(-1)![1]=high
+      else dark.push([low,high])
+    }
+    if (p.ground>0) far(street.brick?start:level-1.3,first,street.brick,cladding,.8)
+    if (below) far(first,split,finish(0).brick,hex(finish(0).wall))
+    far(split,eave,look.brick,wall)
+    for (const [low,high] of dark) this.panel(this.skin.voids,f,0,f.length,low,high===eave?eave-.2:high,-.25,hex('#59626a'))
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
-      this.arcade(f,row,level,first,ground,look,rand,cladding)
+      this.arcade(f,row,level,first,ground,street,rand,cladding)
       const fasciaStart=Math.max(0,side.fascia?.start??0), fasciaWidth=f.length-fasciaStart
       if (side.fascia && f.normals.length===1 && fasciaWidth>=.2) {
         const {labels,color,background}=side.fascia, y=first-.6, height=.76
@@ -396,7 +413,7 @@ class Mason {
     const rows=side.rows?.length?side.rows:[usual]
     for (let i=0;i<p.floors;i++) {
       const y=first+i*p.floor
-      this.storey(f,rows[Math.min(i,rows.length-1)] || usual,y,y+p.floor,look,rand,wall,side.rollers?.[i])
+      this.storey(f,rows[Math.min(i,rows.length-1)] || usual,y,y+p.floor,finish(i),rand,hex(finish(i).wall),side.rollers?.[i],i<below && !!lower?.rustic)
       if (look.bands && i>0) this.slab(f,0,f.length,y-.1,y+.06,.08,trim,false)
     }
     if (look.pilasters) {
