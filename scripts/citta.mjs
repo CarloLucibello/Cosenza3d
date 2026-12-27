@@ -1,0 +1,99 @@
+// Usage: node scripts/citta.mjs <output folder> [telefono|computer]
+// Builds the city, one version for phones and one for computers, and writes it as blocks (see src/blocchi/formato.ts).
+import { createHash } from 'node:crypto'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { mkdir, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
+import { spawn } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import { promisify } from 'node:util'
+import { gzip } from 'node:zlib'
+import { createCanvas } from '@napi-rs/canvas'
+import { openSite } from './cantiere.mjs'
+import { encodeTexture, registerFonts } from './tele.mjs'
+
+const root=fileURLToPath(new URL('..',import.meta.url))
+
+export async function prepare(mobile) {
+  registerFonts()
+  const site=await openSite(mobile)
+  try {
+    const load=async names=>Object.assign({},...await Promise.all(names.map(name=>site.load(`/src/${name}.ts`))))
+    const {compact,digest,distant,drawMap,pack,packSolids,trim,writeBlocks}=await load(['compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi'])
+    const {scene,streets,plants,map,solids}=await site.city()
+    await distant(scene,mobile)
+    trim(scene)
+    await compact(scene)
+    const {index,files}=await writeBlocks(scene,encodeTexture)
+    const add=(role,bytes,extension='bin')=>{ const file=`${role}-${digest(bytes)}.${extension}`; files.set(file,bytes); index.files[role]=file }
+    // Thirds of a millimetre are lost in the place of a tree, nothing in the roads.
+    add('piante',pack({},new Map([['float:40',{numbers:Float32Array.from(plants.flat(),v=>Math.round(v*1024)/1024)}]])))
+    add('strade',pack({},new Map([['long:4',{numbers:Int32Array.from(streets.offsets)}],['float:32',{numbers:streets.segments}]])))
+    add('collisioni',packSolids(solids))
+    const tile=createCanvas(1,1)
+    drawMap(tile,map)
+    add('mappa',encodeTexture(tile,75).bytes,'webp')
+    await Promise.all([...files].filter(([file])=>file.endsWith('.bin')).map(async ([file,bytes])=>files.set(file,await promisify(gzip)(bytes,{level:9}))))
+    return {index,files}
+  } finally { await site.close() }
+}
+
+const versions={telefono:true,computer:false}
+async function write(out,name) {
+  const start=performance.now(), {index,files}=await prepare(versions[name]), text=JSON.stringify(index)
+  const list=`indice-${createHash('sha256').update(text).digest('hex').slice(0,14)}.json`
+  files.set(list,text)
+  await mkdir(out,{recursive:true})
+  for (const [file,bytes] of files) await writeFile(join(out,file),bytes)
+  await writeFile(join(out,name+'.nome'),list)
+  const MB=list=>(list.reduce((n,b)=>n+b.length,0)/1e6).toFixed(2)+' MB', of=start=>[...files].filter(([f])=>f.startsWith(start)).map(([,b])=>b)
+  console.log(`Città · ${name}: ${index.blocks.length} blocchi, ${MB(of('blocco'))}, il primo ${MB([files.get(index.blocks[0].file)])}; ${of('tela').length} tele, ${MB(of('tela'))}; `+
+    `alberi e strade ${MB([...of('piante'),...of('strade')])}; ${index.materials.length} materiali, ${index.gates.length} soglie; ${((performance.now()-start)/1000).toFixed(1)} s`)
+}
+
+// Each version in a process of its own, with a stand-in for the page.
+const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((resolve,reject)=>spawn(process.execPath,[fileURLToPath(import.meta.url),out,name],{stdio:'inherit',env:{...process.env,UV_THREADPOOL_SIZE:'12'}})
+  .on('error',reject).on('exit',code=>code?reject(new Error('Preparazione della città interrotta · '+name)):resolve()))))
+
+/** The files the city depends on: this code, the data, and the modules reached from those that build it. Changing the interface does not touch it. */
+export function sources() {
+  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs'])
+  const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
+  const visit=path=>{
+    if (found.has(path)) return
+    found.add(path)
+    for (const [,name] of readFileSync(root+path,'utf8').matchAll(/from '(\.[^']+\.ts)'/g)) visit(join(dirname(path),name))
+  }
+  // The places come from import.meta.glob, which leaves no import to follow.
+  for (const path of ['src/citta.ts','src/compact.ts','src/mappa.ts','src/blocchi/impacchetta.ts','src/blocchi/lontano.ts','src/blocchi/scrivi.ts',...folder('src/places')]) visit(path)
+  for (const path of folder('public/data')) if (/\.(json|bin)$/.test(path)) found.add(path)
+  return [...found].sort()
+}
+
+function fingerprint() {
+  const hash=createHash('sha256')
+  for (const path of sources()) { hash.update(path); hash.update(readFileSync(root+path)) }
+  return hash.digest('hex').slice(0,16)
+}
+
+/** The folder with the city of the present sources, prepared if it is not there yet. */
+export async function city() {
+  const store=root+'.cache/citta/', folder=store+fingerprint()
+  if (!existsSync(folder)) {
+    const draft=folder+'-'+process.pid
+    await rm(draft,{recursive:true,force:true})
+    await writeAll(draft)
+    await rename(draft,folder)
+    // Three versions are enough to go back and forth between branches. Drafts are left by builds that were stopped.
+    const old=(await readdir(store)).map(name=>({name,time:statSync(store+name).mtimeMs})).sort((a,b)=>b.time-a.time)
+    const drafts=old.filter(({name,time})=>name.includes('-') && time<Date.now()-36e5)
+    for (const {name} of [...drafts,...old.filter(({name})=>!name.includes('-')).slice(3)]) await rm(store+name,{recursive:true,force:true})
+  }
+  return {folder,names:Object.fromEntries(Object.keys(versions).map(name=>[name,readFileSync(`${folder}/${name}.nome`,'utf8')]))}
+}
+
+if (import.meta.url===pathToFileURL(process.argv[1]).href) {
+  const [out,name]=process.argv.slice(2)
+  if (!out) throw new Error('Indica la cartella in cui scrivere')
+  await (name?write(out,name):writeAll(out))
+}

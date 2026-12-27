@@ -1,19 +1,9 @@
-import * as THREE from 'three'
-import { cityTile } from './areas.ts'
 import { clamp, dist, type Network, type Point } from './geo.ts'
-import { surface } from './materials.ts'
-import { roadShader } from './roadShader.ts'
+import { cell, columns, north, roadKinds, rows, rowSize, west } from './roadShader.ts'
 
 type Road=Network['roads'][number]
-// The shader groups the non-motorised paths together from 'paving' onwards.
-const roadKinds=['base','service','street','roundabout','single','avenue','motorway','magna','umberto','stadi',
-  'paving','steps','mancini'] as const
 export type RoadKind=typeof roadKinds[number]
 export type Markings={styles:RoadKind[],crossings:[index:number,distance:number][]}
-
-const cell=16, rowSize=1024
-const west=cityTile.x-cityTile.width/2, north=cityTile.z-cityTile.depth/2
-const columns=Math.ceil(cityTile.width/cell), rows=Math.ceil(cityTile.depth/cell)
 
 export function* roadSpans([path]:Road,marks:number[]=[]) {
   let along=0, next=0
@@ -27,13 +17,6 @@ export function* roadSpans([path]:Road,marks:number[]=[]) {
     yield {x,z,dx,dz,length,along,crossings}
     along+=length
   }
-}
-
-function lookup(data:Float32Array,channels:1|4) {
-  const format=channels===1?THREE.RedFormat:THREE.RGBAFormat
-  const map=new THREE.DataTexture(data,rowSize,data.length/(rowSize*channels),format,THREE.FloatType)
-  map.needsUpdate=true
-  return map
 }
 
 // A cell lists all intersecting segments, including the verges. Distances are
@@ -102,17 +85,5 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings) {
     }
     return true
   }
-  return {
-    clear,kinds,
-    uniforms:{
-      streetIndex:{value:lookup(offsets,1)}, streetData:{value:lookup(segments,4)},
-      asphaltMap:{value:surface('asphalt')}
-    },
-    shader:roadKinds.map((name,i)=>`const int road_${name} = ${i};`).join('\n')+`
-      const int streetStride=${rowSize};
-      const ivec2 streetGrid=ivec2(${columns},${rows});
-      const vec2 streetOrigin=vec2(${west}.,${north}.);
-      const float streetCell=${cell}.;
-      `+roadShader
-  }
+  return {clear,kinds,tables:{offsets,segments}}
 }

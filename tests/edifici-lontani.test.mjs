@@ -39,13 +39,31 @@ test('Il contesto lontano usa gli stessi vertici con meno angoli e senza gli edi
   const [near,far]=scene.children
   assert.ok(near && far)
   assert.equal(near.userData.range,far.userData.beyond)
-  assert.equal(near.geometry.getAttribute('position'),far.geometry.getAttribute('position'))
-  const count=near.geometry.getAttribute('position').count
+  // The version for the distance has its own vertices, without texture coordinates: the windows are lost in the pixels there.
+  assert.ok(near.geometry.getAttribute('uv') && !far.geometry.getAttribute('uv'))
+  const count=far.geometry.getAttribute('position').count
   assert.ok(far.geometry.index.array.every(v=>v<count))
+  assert.ok(count<near.geometry.getAttribute('position').count)
   assert.ok(far.geometry.index.count<near.geometry.index.count)
   // The two small buildings (16 and 36 m²) leave the far version, the large one stays.
-  const xs=new Set(Array.from(far.geometry.index.array,v=>far.geometry.getAttribute('position').getX(v)))
+  const xs=new Set(Array.from(far.geometry.getAttribute('position').array.filter((_,i)=>i%3===0)))
   assert.ok(xs.has(30) && ![40,44,60,66].some(x=>xs.has(x)))
+})
+
+test('Un blocco lontano da solo ha gli angoli e le dimensioni che contano al suo pixel',()=>{
+  const ground=()=>200, hall=[[0,0],[20,0],[20,15],[0,15]], shed=[[40,0],[46,0],[46,6],[40,6]]
+  for (const [mobile,beyond] of [[true,1200],[false,2600]]) {
+    const scene=new Scene(), zone={}
+    addContext(scene,[[hall,12],[shed,5]],ground,{x:0,z:0,width:100,depth:100},{zone,beyond},mobile,true)
+    assert.equal(scene.children.length,1)
+    const [far]=scene.children
+    assert.equal(far.userData.beyond,beyond)
+    assert.equal(far.userData.zone,zone)
+    assert.ok(!far.castShadow && !far.geometry.getAttribute('uv'))
+    // 20 × 15 m is some 8 pixels there, 6 × 6 m is two.
+    const xs=new Set(Array.from(far.geometry.getAttribute('position').array.filter((_,i)=>i%3===0)))
+    assert.ok(xs.has(20) && !xs.has(46))
+  }
 })
 
 test('Un blocco lontano ha i colori della casa che sostituisce',()=>{

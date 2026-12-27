@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { instances, sectors, type Spot } from './instances.ts'
 import { weather } from './materials.ts'
 import { type Ground, type Network, type Point, type Obstacle, dist } from './geo.ts'
+import { deckProfile, deckSurface, type Deck } from './walk/deck.ts'
 
 type Vec = [number, number, number]
 type Batch = { positions: number[], colors: number[], indices: number[] }
@@ -95,18 +96,6 @@ function makeDeckY(path: Path, ground: Ground, points: Point[], width=0, measure
   }))
   const start = groundHeight(0)+0.3, end = groundHeight(path.length)+0.3
   return (s: number) => Math.max(start+(end-start)*s/path.length,groundHeight(s)+0.3)
-}
-
-function deckProfile(y: Point[]) {
-  return (s: number) => {
-    if (s <= y[0][0]) return y[0][1]
-    for (let i=1;i<y.length;i++) {
-      if (s > y[i][0]) continue
-      const [s0,h0] = y[i-1], [s1,h1] = y[i]
-      return h0+(h1-h0)*(s-s0)/(s1-s0)
-    }
-    return y[y.length-1][1]
-  }
 }
 
 function position(path: Path, s: number, offset: number, y: number): Vec {
@@ -290,19 +279,6 @@ function bridgePlan(p:Point[],w:number,kind:string,ground:Ground,measured?:Point
   return {a,b,axis,length,point,at,motorway,approach,curved}
 }
 
-/** Distances of a point along a line, which goes on straight beyond its ends, and to its right. */
-function along(axis:Point[],x:number,z:number) {
-  let start=0, best=Infinity, s=0, t=0
-  for(let i=1;i<axis.length;i++) {
-    const a=axis[i-1], length=dist(a,axis[i]), dx=(axis[i][0]-a[0])/length, dz=(axis[i][1]-a[1])/length
-    const u=(x-a[0])*dx+(z-a[1])*dz, v=(z-a[1])*dx-(x-a[0])*dz
-    const over=Math.max(i>1?-u:0,i<axis.length-1?u-length:0,0), off=Math.hypot(v,over)
-    if(off<best) { best=off; s=start+Math.max(i>1?0:u,Math.min(i<axis.length-1?length:u,u)); t=v }
-    start+=length
-  }
-  return {s,t}
-}
-
 function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:Point[], w:number, kind:string, id:number, ground:Ground, measured?:Point[]) {
   const plan=bridgePlan(p,w,kind,ground,measured)
   if(!plan) return
@@ -418,8 +394,9 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
   return obstacles
 }
 
-export function footbridges(bridges:Network['bridges'], ground:Ground):Ground {
-  const decks=bridges.flatMap(({p,w,kind,id,y})=>{
+/** The decks that carry whoever walks over the bridges. */
+export function deckPlans(bridges:Network['bridges'], ground:Ground):Deck[] {
+  return bridges.flatMap(({p,w,kind,id,y})=>{
     if(p.length<2 || id===castleFootbridge || kind==='narrow_gauge' || kind==='rail' || kind==='motorway') return []
     const plan=bridgePlan(p,w,kind,ground,y)
     if(!plan) return []
@@ -429,17 +406,8 @@ export function footbridges(bridges:Network['bridges'], ground:Ground):Ground {
     const start=arch?3:approach(a,0)+.5, end=arch?3:approach(b,length)+.5
     const ya=profile(0), yb=profile(length)
     const ha=ground(...point(-start,0)), hb=ground(...point(length+end,0))
-    return [(x:number,z:number)=>{
-      const {s,t}=along(axis,x,z)
-      if(s < -start || s>length+end || Math.abs(t)>w/2-.45) return -Infinity
-      if(s<0) return ya+(ha-ya)*(-s/start)
-      if(s>length) return yb+(hb-yb)*((s-length)/end)
-      return profile(s)
-    }]
+    return [{axis,w,length,start,end,ya,yb,ha,hb,profile}]
   })
-  return (x,z)=>{
-    let top=-Infinity
-    for(const deck of decks) top=Math.max(top,deck(x,z))
-    return top
-  }
 }
+
+export const footbridges=(bridges:Network['bridges'], ground:Ground):Ground => deckSurface(deckPlans(bridges,ground))

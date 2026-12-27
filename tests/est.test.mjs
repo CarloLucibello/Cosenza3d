@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene, Texture } from 'three'
+import { Scene } from 'three'
 import { city, contains, east, eastTile, inset, linkTile, north, oldTown, south } from '../src/areas.ts'
 import { riverbanks, upstream } from '../src/banks.ts'
 import { crossings } from '../src/bridges.ts'
@@ -10,7 +10,7 @@ import { landscape } from '../src/geo.ts'
 import { eastVisits, locationName } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
 import { streetDetails } from '../src/streets.ts'
-import { vegetation } from '../src/vegetation.ts'
+import { forest, trunks } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 import { bank, dem, district, floor, ground, hillside, historic, json, link, network, placesOf, uptown, water } from './citta.mjs'
 
@@ -104,7 +104,7 @@ test('Si vola fra il centro storico e la zona est, ma non oltre il limite a grad
 })
 
 test('Le partenze a est sono libere, in volo e a piedi',()=>{
-  const trees=vegetation(new Scene(),networks.flatMap(n=>n.trees),ground,false,new Texture(),flight.obstacle)
+  const trees=trunks(forest(networks.flatMap(n=>n.trees),ground,false,flight.obstacle))
   const furniture=[...streetDetails(new Scene(),link.network,ground,flight.obstacle,city),
     ...streetDetails(new Scene(),{...hillside.network,roads:[...network.roads,...hillside.network.roads]},ground,flight.obstacle,east)]
   const footway=walkingSurface({area:city,ground,floor,buildings:[...solids,...models.obstacles],barriers:[...bridges,...walls],

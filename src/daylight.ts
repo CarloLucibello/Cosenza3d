@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Levels } from './detail.ts'
+import type { Levels } from './blocchi/flusso.ts'
 import { contains, corso, oldTown, west } from './areas.ts'
 import { sunAt } from './sun.ts'
 
@@ -22,7 +22,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   const districts=[oldTown,corso,west]
   const pause=mobile?350:120
   let litX=Infinity, litZ=Infinity, moved=false, drawn=-Infinity
-  function light(x:number,z:number,shadows:THREE.WebGLShadowMap,now:number) {
+  function light(x:number,z:number,shadows:THREE.WebGLShadowMap,now:number,blocks?:{shine(light:THREE.Frustum):void}) {
     const district=districts.filter(d=>contains(d,x,z)).at(-1)
     const cx=district?.x??Math.round(x/500)*500, cz=district?.z??Math.round(z/500)*500
     if (cx===litX && cz===litZ && !(moved && now-drawn>pause)) return
@@ -41,6 +41,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     sun.shadow.camera.updateProjectionMatrix()
     sun.updateMatrixWorld()
     sun.shadow.updateMatrices(sun)
+    blocks?.shine(sun.shadow.getFrustum())
     shadows.needsUpdate=true
   }
 
@@ -257,9 +258,9 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     renderer.render(quad,screen)
   }
   // Shaders depend on the render target, so they must be compiled with the one they are drawn into.
-  async function compile(scene:THREE.Scene) {
+  async function compile(models:THREE.Object3D,scene:THREE.Scene) {
     renderer.setRenderTarget(target)
-    const ready=renderer.compileAsync(scene,camera)
+    const ready=Promise.all([renderer.compileAsync(models,camera,scene),renderer.compileAsync(scene,camera)])
     renderer.setRenderTarget(null)
     await Promise.all([ready,renderer.compileAsync(quad,screen)])
   }

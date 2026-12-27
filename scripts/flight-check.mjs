@@ -530,7 +530,7 @@ async function benchmark(page,seconds,route) {
       gpu:info&&gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
       size:[gl.drawingBufferWidth,gl.drawingBufferHeight],
       readyMs:performance.getEntriesByName('flight-ready')[0].startTime,
-      transferBytes:[...performance.getEntriesByType('resource'),...performance.getEntriesByType('navigation')].reduce((a,r)=>a+r.transferSize,0)
+      transferBytes:[...performance.getEntriesByType('resource'),...performance.getEntriesByType('navigation')].reduce((a,r)=>a+r.transferSize,window.sim.downloaded?.() ?? 0)
     }
   })
   console.log('Avvio misura',runtime)

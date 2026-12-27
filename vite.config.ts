@@ -1,7 +1,8 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { atlanteWeb } from './scripts/atlante-web.mjs'
+import { city, sources } from './scripts/citta.mjs'
 import { apiLocale, informativa } from './src/site/impostazioni-raccolta.ts'
 
 const atlasFile = 'data/atlante-web.json'
@@ -46,6 +47,40 @@ function basis(): Plugin {
   }
 }
 
+// The city, built in Node and written as blocks. During development it is prepared again after every change.
+function blocks():Plugin {
+  const id='virtual:citta'
+  let ready:ReturnType<typeof city>|undefined
+  return {
+    name:'citta-a-blocchi',
+    resolveId:source=>source===id?'\0'+id:undefined,
+    async load(source) {
+      if (source!=='\0'+id) return
+      const {names}=await (ready=city())
+      return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(name)}`).join('\n')
+    },
+    // Not as assets of the build, which would list two thousand files.
+    async writeBundle({dir}) {
+      if (ready) cpSync((await ready).folder,dir+'/citta',{recursive:true,filter:path=>!path.endsWith('.nome')})
+    },
+    configureServer(server) {
+      // The page does not import the code that builds the city, so Vite would not reload it.
+      server.watcher.on('all',(_,path)=>{
+        const module=server.moduleGraph.getModuleById('\0'+id)
+        if (!module || !path.includes('/src/places/') && !sources().some(source=>path.endsWith('/'+source))) return
+        server.moduleGraph.invalidateModule(module)
+        server.ws.send({type:'full-reload'})
+      })
+      server.middlewares.use('/citta',async (request,response,next)=>{
+        const name=request.url?.split('?')[0].slice(1) ?? '', {folder}=await (ready??=city())
+        if (!/^[\w-]+\.\w+$/.test(name) || !existsSync(folder+'/'+name)) return next()
+        response.setHeader('Content-Type',name.endsWith('.json')?'application/json':name.endsWith('.webp')?'image/webp':'application/octet-stream')
+        response.end(readFileSync(folder+'/'+name))
+      })
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd())
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
@@ -67,8 +102,9 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository),
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
     },
-    plugins: [atlas(), basis()],
+    plugins: [atlas(), basis(), blocks()],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
+    worker: { format: 'es' },
     build: {
       target: 'es2022',
       chunkSizeWarningLimit: 750,

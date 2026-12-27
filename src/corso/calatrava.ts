@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { makeBatch, quad, type Vec } from '../buildings.ts'
 import { mix, type Ground, type Obstacle, type Point } from '../geo.ts'
+import { threads } from '../superfici.ts'
 import type { Place } from '../places.ts'
 
 /** Ponte San Francesco di Paola. Distances along the OSM axis from the western roundabout. */
@@ -100,10 +101,8 @@ function build(ground:Ground) {
   solid.castShadow=solid.receiveShadow=true
   const lines=new THREE.BufferGeometry()
   lines.setAttribute('position',new THREE.Float32BufferAttribute(cables,3))
-  const thread=new THREE.LineBasicMaterial({color:0xe4e6e6,transparent:true,depthWrite:false}), fan=new THREE.LineSegments(lines,thread)
   lines.computeBoundingSphere()
-  // Lines stay one pixel wide, so they must fade with distance or the fan becomes a solid sheet.
-  fan.onBeforeRender=(_,__,camera)=>{ thread.opacity=Math.min(.6,75/camera.position.distanceTo(lines.boundingSphere!.center)) }
+  const fan=new THREE.LineSegments(lines,threads(new THREE.LineBasicMaterial({color:0xe4e6e6,transparent:true,depthWrite:false}),lines.boundingSphere!.center.toArray()))
   object.add(solid,fan)
   return {object,obstacles}
 }

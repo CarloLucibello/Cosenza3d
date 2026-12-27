@@ -1,0 +1,89 @@
+import * as THREE from 'three'
+import { connectedWater } from './acque.ts'
+import { type Area, center, city, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
+import { riverbanks, upstream } from './banks.ts'
+import { crossings } from './bridges.ts'
+import { addBuildings, buildingTop, type Building } from './buildings.ts'
+import { buildLink, type LinkDistrict } from './collegamento.ts'
+import { buildEast, buildNorth } from './district.ts'
+import { near as besideDuomo } from './duomo/piazza.ts'
+import { spatialIndex } from './flight.ts'
+import { landscape, westGround, type Bridge, type Ground, type Network, type Obstacle, type Point, type River } from './geo.ts'
+import { joinModels } from './join.ts'
+import { addLandmarks } from './landmarks.ts'
+import { terrain, waterways } from './landscape.ts'
+import { sidewalks, type Sidewalks, type Surface } from './marciapiedi.ts'
+import { addPlaces } from './places.ts'
+import { roadSurface } from './roadSurface.ts'
+import type { Lattice } from './riverbed.ts'
+import { roadsideTrees, streetDetails } from './streets.ts'
+import { forest, trunks, type Plant } from './vegetation.ts'
+import { addPaving } from './walk/paving.ts'
+import { addRiverside } from './walk/riverside.ts'
+import { addShops } from './walk/shops.ts'
+import { buildWest, type District } from './west.ts'
+import { besideWall, rampGround } from './westRoads.ts'
+
+export type Survey={
+  heights:Record<'terrain'|'valley'|'collegamento'|'ovest'|'nord'|'est',Int16Array>
+  buildings:Building[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, pavements:Sidewalks
+}
+
+/** What stops the drone and whoever walks. `ground` has the ramp of via degli Stadi, `floor` also the water, `lattice` is the survey they are made from, `sidewalk` is -Infinity off the sidewalks. */
+export type Solids={
+  ground:Ground, floor:Ground, lattice:Lattice, sidewalk:Surface, structures:Obstacle[], barriers:Obstacle[], furniture:Obstacle[], bridges:Bridge[], trunks:Plant[]
+}
+
+export type City={
+  /** The meshes of the city. Their materials know the photographs only by name. */
+  scene:THREE.Scene
+  plants:Plant[]
+  streets:ReturnType<typeof roadSurface>['tables']
+  solids:Solids
+  map:{roads:Network['roads'], rivers:River[], trees:Network['trees'], outlines:Point[][]}
+}
+
+/** Builds the whole city from the data. It runs when the site is built, not in the game. */
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements}:Survey,mobile:boolean):Promise<City> {
+  const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
+  const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est)
+  const rivers=networks.flatMap(n=>n.rivers)
+  const trees=[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.trees)
+  const {ground:survey,water,floor:waterFloor,bank,wet,survey:lattice}=connectedWater(rivers,westGround(heights.ovest,historic.ground))
+  const ground=rampGround(survey)
+  waterways(scene,water)
+  const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
+  const bridges=crossings(scene,network.bridges,ground,mobile)
+  const landmarks=addLandmarks(scene,ground)
+  const extra=addPlaces(scene,buildings,ground,undefined,mobile)
+  const shopEdges=addShops(scene,ground,extra.buildings)
+  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
+  const sidewalk=sidewalks(scene,pavements,ground,mobile,bank).surface
+  const outer=buildWest(scene,district,ground,mobile,sidewalk)
+  const upper=buildNorth(scene,uptown,link.buildings,ground,mobile)
+  const slope=buildEast(scene,hillside,upper.near,ground,mobile)
+  const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
+  const roads=[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.roads)
+  const streets=roadSurface(roads,pavements)
+  await terrain(scene,outer.terrain,[{photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
+    {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
+    {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,true)
+  addPaving(scene,ground)
+  const structures:Obstacle[]=[...extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)})),
+    ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
+  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
+  const obstacle=spatialIndex([...structures,...barriers])
+  trees.push(...roadsideTrees(streets,trees,obstacle))
+  const plants=forest(trees,ground,mobile,obstacle)
+  // The roads of the centre reach x = 860, in the eastern district.
+  const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
+    [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]
+  const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets))
+  furniture.push(...addRiverside(scene,ground))
+  joinModels(scene,500)
+  return {scene,plants,streets:streets.tables,
+    solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
+      bridges:[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.bridges),trunks:trunks(plants)},
+    map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings].flatMap(list=>list.map(b=>b.ring)),
+      ...[link.context,uptown.context,hillside.context].flatMap(list=>list.map(([ring])=>ring))]}}
+}

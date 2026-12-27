@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 import { paintPalazzi } from './facciate.ts'
+import { patch, uniform } from './ricette.ts'
 import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
 const maps=new Map<string,THREE.Texture>()
@@ -13,7 +14,7 @@ export async function loadSurfaces(picture:(name:string,halve?:boolean)=>Promise
     texture.anisotropy=mobile?2:4
     if (name==='roof' || name==='roof-normal') texture.repeat.set(2,2)
     if (!name.endsWith('-normal')) texture.colorSpace=THREE.SRGBColorSpace
-    maps.set(name,texture)
+    keep(name,texture)
     return texture
   }
   const [soil,...others]=await Promise.all([
@@ -111,19 +112,21 @@ export const plainTile=new THREE.Color(.5,.37,.28)
 export const tileTint=({r,g,b}:THREE.Color)=>new THREE.Color(r/plainTile.r,g/plainTile.g,b/plainTile.b)
 
 // Stains and faded areas in world space, so repeated textures do not look tiled.
+const age=patch('intemperie',(material:THREE.MeshLambertMaterial,kind:keyof typeof ageing)=>{
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;')
+    if (kind==='plaster') shader.uniforms.patina=uniform('patina')
+    shader.fragmentShader='uniform sampler2D patina;\n'+spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
+  }
+  material.customProgramCacheKey=()=>'weather-'+kind
+})
 export function weather(material:THREE.MeshLambertMaterial,kind:keyof typeof ageing) {
   if (kind==='tiles' && maps.has('roof-normal')) {
     material.normalMap=maps.get('roof-normal')!
     material.normalScale.set(.85,.85)
   }
-  material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;')
-    if (kind==='plaster') shader.uniforms.patina={value:maps.get('patina')}
-    shader.fragmentShader='uniform sampler2D patina;\n'+spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
-  }
-  material.customProgramCacheKey=()=>'weather-'+kind
-  return material
+  return age(material,kind)
 }
 
 export function masonry() {
@@ -138,15 +141,14 @@ export function masonry() {
 
 // v = 256·entrance + 32·family + 24 at the top of the ground floor, increasing one unit per storey down.
 // Walls without entrances (including blank panels) start at 8 below their family origin.
-export function cellAtlas(material:THREE.MeshLambertMaterial,mixed=false) {
-  const historic=mixed?surface('plaster'):null
+const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=>{
   const before=material.onBeforeCompile
   material.onBeforeCompile=(shader,renderer)=>{
     before.call(material,shader,renderer)
     // Historical UVs never exceed 1 in v. Sharing the mesh avoids a second draw per sector.
     if (historic) {
-      shader.uniforms.historic={value:historic}
-      shader.uniforms.patina={value:maps.get('patina')}
+      shader.uniforms.historic=uniform('plaster')
+      shader.uniforms.patina=uniform('patina')
       shader.fragmentShader='uniform sampler2D historic;\n'+shader.fragmentShader.replace(ageing.render,
         `if (vMapUv.y<4.) { ${ageing.plaster}
         } else { ${ageing.render} }`)
@@ -177,15 +179,15 @@ export function cellAtlas(material:THREE.MeshLambertMaterial,mixed=false) {
       }`)
   }
   const key=material.customProgramCacheKey()
-  material.customProgramCacheKey=()=>key+(mixed?'-mixed-cells':'-cells')
-  return material
-}
+  material.customProgramCacheKey=()=>key+(historic?'-mixed-cells':'-cells')
+})
+export const cellAtlas=(material:THREE.MeshLambertMaterial,mixed=false)=>cells(material,mixed && surface('plaster')!==null)
 
 export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone'|'asphalt') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
   if (style==='roof' || style==='soil' || style==='asphalt') return null
-  if (style==='palazzi') return keep(style,paintPalazzi(side(1024)))
+  if (style==='palazzi') return paint(style,paintPalazzi(side(1024)))
   const rand=random(84744)
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=style==='plaster'?side(1024,768):512
@@ -279,15 +281,29 @@ export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'
     for(let j=0;j<3;j++) data[i+j]+=offset
   }
   g.putImageData(pixels,0,0)
-  return keep(style,canvas)
+  return paint(style,canvas)
 }
 
-function keep(style:string,canvas:HTMLCanvasElement) {
+function paint(style:string,canvas:HTMLCanvasElement) {
   const texture=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   texture.wrapS=texture.wrapT=THREE.RepeatWrapping
   texture.colorSpace=THREE.SRGBColorSpace
   texture.anisotropy=4
-  maps.set(style,texture)
+  return keep(style,texture)
+}
+
+/** A photograph of the ground. The build only knows its name: the game puts the picture in its place. */
+export function named(name:string) {
+  if (maps.has(name)) return maps.get(name)!
+  const texture=new THREE.Texture()
+  texture.name=name
+  return keep(name,texture)
+}
+
+/** Makes a texture known by name to `surface()` and to the shaders. */
+export function keep(name:string,texture:THREE.Texture) {
+  maps.set(name,texture)
+  uniform(name).value=texture
   return texture
 }
 

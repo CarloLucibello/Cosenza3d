@@ -1,4 +1,17 @@
-export const roadShader=/* glsl */`
+import * as THREE from 'three'
+import { cityTile } from './areas.ts'
+import { uniform } from './ricette.ts'
+
+// The shader groups the non-motorised paths together from 'paving' onwards.
+export const roadKinds=['base','service','street','roundabout','single','avenue','motorway','magna','umberto','stadi',
+  'paving','steps','mancini'] as const
+
+// Cells of 16 m over the city, and texels in a row of the two tables that say which roads cross each cell.
+export const cell=16, rowSize=1024
+export const west=cityTile.x-cityTile.width/2, north=cityTile.z-cityTile.depth/2
+export const columns=Math.ceil(cityTile.width/cell), rows=Math.ceil(cityTile.depth/cell)
+
+const roadShader=/* glsl */`
 uniform highp sampler2D streetIndex, streetData;
 uniform sampler2D asphaltMap;
 ivec2 streetAddress(int i) { return ivec2(i%streetStride, i/streetStride); }
@@ -153,3 +166,19 @@ vec3 streets(vec3 ground, vec2 point, float range) {
   return mix(ground,color,cover);
 }
 `
+
+export const streetShader=roadKinds.map((name,i)=>`const int road_${name} = ${i};`).join('\n')+`
+      const int streetStride=${rowSize};
+      const ivec2 streetGrid=ivec2(${columns},${rows});
+      const vec2 streetOrigin=vec2(${west}.,${north}.);
+      const float streetCell=${cell}.;
+      `+roadShader
+
+/** Gives the tables of roadSurface() to the shader of the ground. */
+export function layStreets({offsets,segments}:{offsets:Float32Array<ArrayBuffer>,segments:Float32Array<ArrayBuffer>}) {
+  for (const [name,data,channels,format] of [['strade-indice',offsets,1,THREE.RedFormat],['strade-dati',segments,4,THREE.RGBAFormat]] as const) {
+    const map=new THREE.DataTexture(data,rowSize,data.length/(rowSize*channels),format,THREE.FloatType)
+    map.needsUpdate=true
+    uniform(name).value=map
+  }
+}

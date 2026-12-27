@@ -1,5 +1,9 @@
 import { centerTile, city, contains, eastTile, inset, linkTile, northTile, westTile, type Area } from './areas.ts'
 import { squareGround } from './duomo/piazza.ts'
+import { clamp, mix, sampleGrid, smooth, type Grid } from './numeri.ts'
+import { bedAt } from './riverbed.ts'
+
+export { bedAt, clamp, mix, sampleGrid, smooth }
 
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
@@ -18,9 +22,6 @@ export type River = {
   l?: (Wall | null)[], r?: (Wall | null)[], weirs?: Point[]
 }
 export type Network = { roads: [Point[],number][], rivers: River[], bridges: Bridge[], trees: [number,number,number,number?][] }
-export const clamp = (x: number, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x))
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t
-export const smooth = (t: number) => clamp(t) ** 2 * (3 - 2 * clamp(t))
 export const rad = Math.PI / 180
 export const dist = (a: Point, b: Point) => Math.hypot(a[0] - b[0], a[1] - b[1])
 
@@ -57,22 +58,9 @@ export function random(seed: number) {
   }
 }
 
-type Grid = { x: number, z: number, cols: number, rows: number, step: number }
 export const lattice = ({x,z,width,depth}: Area, step: number): Grid =>
   ({ x: x-width/2, z: z-depth/2, cols: width/step+1, rows: depth/step+1, step })
 export const grid = lattice(centerTile,5)
-
-export function sampleGrid(data: Float32Array, {x: x0, z: z0, cols: size, rows, step}: Grid): Ground {
-  return (x,z) => {
-    const u = clamp((x-x0) / step, 0, size-1)
-    const v = clamp((z-z0) / step, 0, rows-1)
-    const column = Math.min(Math.floor(u),size-2), row = Math.min(Math.floor(v),rows-2)
-    const i = row * size + column, tx = u-column, tz = v-row
-    // Same diagonal as the triangles of the terrain.
-    if (tx + tz <= 1) return data[i] * (1-tx-tz) + data[i+1]*tx + data[i+size]*tz
-    return data[i+size+1]*(tx+tz-1) + data[i+1]*(1-tz) + data[i+size]*(1-tx)
-  }
-}
 
 function tileGround(near:Int16Array, tile:Area, valley:Ground):Ground {
   const local=lattice(tile,5), {cols,rows,step}=local
@@ -91,8 +79,6 @@ export const westGround=(near:Int16Array,valley:Ground)=>tileGround(near,westTil
 export type WaterPoint = { x:number, z:number, y:number, half:number, along:number, walls?:[Wall|undefined, Wall|undefined] }
 /** Points of a river from upstream to downstream; `weirs` are the `along` of the crests of its weirs. */
 export type Channel = WaterPoint[] & { weirs:number[] }
-/** Height of the bed relative to the water at `d` metres beyond the edge of the channel (negative inside). */
-export const bedAt = (d:number) => clamp(d*.52-.52,-1.2,4.2)
 
 export function channels(rivers: River[], tile:Area|null=centerTile): Channel[] {
   return rivers.flatMap(({p, w, y, h, l, r, weirs=[]}) => {

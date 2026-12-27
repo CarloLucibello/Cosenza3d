@@ -5,7 +5,7 @@ const times=[0,9,18,34,46,60,75,90]
 export const phone={viewport:{width:844,height:390},deviceScaleFactor:3,isMobile:true,hasTouch:true}
 
 // Bytes requested from WebGL. Drivers may use more, for padding or compression metadata.
-function countMemory() {
+export function countMemory() {
   const gl=WebGL2RenderingContext.prototype, sizes=new Map(), bound=new Map()
   let unit=0
   const wrap=(name,before)=>{
@@ -65,29 +65,27 @@ async function start(browser,url,slowdown,errors) {
   const startup=await page.evaluate(()=>({
     readyMs:Math.round(performance.getEntriesByName('flight-ready')[0].startTime),
     longestTaskMs:Math.round(Math.max(0,...window.longTasks)),
-    transferMB:[...performance.getEntriesByType('resource'),...performance.getEntriesByType('navigation')].reduce((a,r)=>a+r.transferSize,0)/1e6
+    transferMB:[...performance.getEntriesByType('resource'),...performance.getEntriesByType('navigation')].reduce((a,r)=>a+r.transferSize,window.sim.downloaded?.() ?? 0)/1e6
   }))
   return {context,page,startup}
 }
 
-const flight=(page,route)=>page.evaluate(route=>new Promise(resolve=>{
-  const {visit,renderer}=window.sim, samples=[]
-  let t=0, wait=0, peak=0
-  visit(0,route)
-  function step() {
-    peak=Math.max(peak,renderer.info.render.calls)
+const flight=(page,route)=>page.evaluate(async route=>{
+  const {visit,renderer}=window.sim, samples=[], memory={}, frame=()=>new Promise(requestAnimationFrame)
+  let peak=0
+  for (let t=0;t<=90;t++) {
+    await visit(t,route)
     // Shadows and trees settle in the frames after a jump.
-    if (++wait>4) {
-      const {calls,triangles}=renderer.info.render
-      samples.push({t,calls,triangles})
-      if (t===90) return resolve({samples,peak})
-      visit(++t,route)
-      wait=0
+    for (let wait=0;wait<5;wait++) {
+      await frame()
+      peak=Math.max(peak,renderer.info.render.calls)
     }
-    requestAnimationFrame(step)
+    const {calls,triangles}=renderer.info.render, bytes=window.gpuBytes()
+    samples.push({t,calls,triangles})
+    for (const k in bytes) memory[k]=Math.max(memory[k] ?? 0,bytes[k])
   }
-  requestAnimationFrame(step)
-}),route)
+  return {samples,peak,memory}
+},route)
 
 const median=list=>list.slice().sort((a,b)=>a-b)[list.length>>1]
 
@@ -109,8 +107,7 @@ async function startupTimes(browser,url,errors) {
 
 async function load(browser,url,route,errors) {
   const {page,context}=await start(browser,url,1,errors)
-  const {samples,peak}=await flight(page,route)
-  const memoryMB=await page.evaluate(()=>window.gpuBytes())
+  const {samples,peak,memory:memoryMB}=await flight(page,route)
   await context.close()
   for (const k in memoryMB) memoryMB[k]=Math.round(memoryMB[k]/1e6)
   const worst=k=>Math.max(...samples.map(s=>s[k]))
@@ -131,7 +128,7 @@ export async function measurePhone(browser,url,errors,withTimes=true) {
 }
 
 // Just above the present values: lower them when the scene gets lighter. Memory is in MB.
-const limits={calls:240,triangles:795000,shadowFrameCalls:550,textures:102,geometries:90}
+export const limits={calls:230,triangles:755000,shadowFrameCalls:515,textures:102,geometries:60}
 
 export function checkLimits({centro,corso}) {
   for (const [route,{memoryMB,...load}] of Object.entries({centro,corso})) {

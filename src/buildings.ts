@@ -3,7 +3,8 @@ import { cellAtlas, frenchWindow, surface, tileTint, weather } from './materials
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, west } from './areas.ts'
-import { apartmentBlock, blank, buildingLooks, houseKey, railing, type Profile } from './palazzi.ts'
+import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, railing, type Profile } from './palazzi.ts'
+import { addContext, type Block } from './context.ts'
 
 export type Building = {
   id: string
@@ -198,8 +199,8 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
 }
 
 export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
-  const zones=new Map<number,Sector>(), district=[west,north,east].includes(area)
-  const looks=buildingLooks(data)
+  const zones=new Map<number,Sector>(), district=[west,north,east].includes(area), standIns=new Map<number,Block[]>()
+  const looks=buildingLooks(data), tones=blockColours(data), side=4
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
@@ -208,6 +209,11 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     const profile=b.profile
+    if (!district) {
+      const blockKey=Math.floor(x/side)+32*Math.floor(z/side)
+      if (!standIns.has(blockKey)) standIns.set(blockKey,[])
+      standIns.get(blockKey)!.push([b.ring,b.h,tones(b) ?? {wall:new THREE.Color(profile?.wall??b.wall??'#eadfc7'),roof:new THREE.Color(profile?.cover??b.cover??(shape.kind==='flat'?'#aaa49b':'#927c6a'))}])
+    }
     const modern=profile && (b.modern || profile.era>=10) && !b.wall && !b.ring.some(p=>shopEdges?.has(p))
     if (district || modern) {
       apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district)
@@ -377,8 +383,9 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
   const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
   // Where flat roofs share a draw call with walls, cast only back faces to avoid self-shadowing.
   if (district || mobile) facade.shadowSide=THREE.BackSide
-  // Neighbouring sectors share their buffers: from afar one call draws the whole block.
-  const blocks=new Map<number,Sector[]>(), side=4
+  // The facades and the roofs of a block of 1 km are one call, and are not repeated by a version for the sectors: beyond `afar` plain
+  // blocks with the same colours take their place. Only what is left to the sectors, the eaves, shows up close.
+  const blocks=new Map<number,Sector[]>()
   for (const sector of zones.values()) {
     const key=Math.floor(sector.x/side)+32*Math.floor(sector.z/side)
     if (!blocks.has(key)) blocks.set(key,[])
@@ -392,64 +399,38 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     mesh.receiveShadow=true
     scene.add(mesh)
   }
-  // Beyond `reach` a block of sectors is one call; the relief of `fixtures` shows only within `close`, the plain boxes within `tall`.
+  // The relief of `fixtures` shows only within `close`, the plain boxes within `tall`, the eaves within `reach`.
   // The balconies of the painted blocks are solid parapets a storey tall: they count for more than the railings of the old town.
-  const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, covered=new Map<Batch,number>()
-  for (const sectors of blocks.values()) {
+  const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
+  for (const [key,sectors] of blocks) {
     const zone=new THREE.Box3()
-    for (const {roofs,eaves,details,fixtures,rails} of sectors) {
-      covered.set(roofs,roofs.positions.length/3)
-      for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)
+    for (const {walls,roofs,terraces} of sectors) for (const batch of [walls,roofs,terraces]) zone.union(boundsOf(batch))
+    for (const {eaves,details,fixtures,rails} of sectors) {
+      if (eaves.positions.length) add('Gronde',geometry([eaves]),roof,{zone:boundsOf(eaves),range:reach},false)
       const plainCount=details.positions.length/3
       if (!plainCount && !fixtures.positions.length) continue
       const whole=geometry([details,fixtures])
       // The distance is measured to the box, not to the sphere around a sector, which reaches 180 m further.
-      const zone=whole.boundingBox ?? (whole.computeBoundingBox(), whole.boundingBox!)
-      if (rails.positions.length) add('Ringhiere',geometry([rails]),railing,{zone,range:close})
-      if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone,range:tall})
+      const own=whole.boundingBox ?? (whole.computeBoundingBox(), whole.boundingBox!)
+      if (rails.positions.length) add('Ringhiere',geometry([rails]),railing,{zone:own,range:close})
+      if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone:own,range:tall})
       else {
-        add('Dettagli',whole,plain,{zone,range:close})
-        if (plainCount && close<tall) add('Dettagli',share(whole,0,plainCount),plain,{zone,beyond:close,range:tall},false)
+        add('Dettagli',whole,plain,{zone:own,range:close})
+        if (plainCount && close<tall) add('Dettagli',share(whole,0,plainCount),plain,{zone:own,beyond:close,range:tall},false)
       }
     }
     for (const [name,layer,look] of [['Facciate','walls',facade],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {
       const batches=sectors.map(s=>s[layer]).filter(b=>b.positions.length)
-      if (!batches.length) continue
-      const whole=geometry(batches)
-      if (batches.length===1) {
-        if (name==='Tetti') whole.userData.covered=covered.get(batches[0])
-        add(name,whole,look)
-        continue
-      }
-      let start=0
-      // What the block draws from afar: the roofs without their eaves.
-      const far:number[]=[]
-      for (const batch of batches) {
-        const count=batch.positions.length/3, geo=new THREE.BufferGeometry()
-        for (const [key,attribute] of Object.entries(whole.attributes)) geo.setAttribute(key,attribute)
-        geo.setDrawRange(start,count)
-        // Three would bound the whole shared buffer.
-        const own=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute((whole.getAttribute('position').array as Float32Array).subarray(start*3,(start+count)*3),3))
-        own.computeBoundingBox()
-        own.computeBoundingSphere()
-        geo.boundingBox=own.boundingBox
-        geo.boundingSphere=own.boundingSphere
-        zone.union(own.boundingBox!)
-        if (name==='Tetti') geo.userData.covered=covered.get(batch)
-        add(name,geo,look,{zone,range:reach},false)
-        far.push(start,start+(name==='Tetti'?covered.get(batch)!:count))
-        start+=count
-      }
-      if (far.reduce((n,v,i)=>n+(i%2?v:-v),0)===start) {
-        // Casting from the block takes fewer calls when the shadow map is redrawn.
-        add(name,whole,look,{zone,beyond:reach})
-      } else {
-        add(name,share(whole,...far),look,{zone,beyond:reach},false)
-        // The shadow map keeps the whole block, which the camera never sees.
-        add(name,whole,look,{zone,beyond:Infinity})
-      }
+      if (batches.length) add(name,geometry(batches),look,district?{}:{zone,range:afar})
     }
+    if (!district && !zone.isEmpty()) addContext(scene,standIns.get(key)!,ground,area,{zone,beyond:afar},mobile,true)
   }
+}
+
+function boundsOf({positions}:Batch) {
+  const box=new THREE.Box3(), p=new THREE.Vector3()
+  for (let i=0;i<positions.length;i+=3) box.expandByPoint(p.fromArray(positions,i))
+  return box
 }
 
 /** The vertices of `whole` in the given [from,to) ranges, drawn through an index over the same buffers. */

@@ -3,6 +3,7 @@ import { footbridges } from '../bridges.ts'
 import { spatialIndex } from '../flight.ts'
 import type { Ground, Network, Obstacle } from '../geo.ts'
 import type { Plant } from '../vegetation.ts'
+import { footway } from './footway.ts'
 
 type Terrain={
   area:Area, ground:Ground, floor:Ground, buildings:Obstacle[], barriers:Obstacle[],
@@ -10,7 +11,7 @@ type Terrain={
 }
 
 export function walkingSurface({area,ground,floor,buildings,barriers,bridges,furniture,trees,sidewalk=()=>-Infinity}:Terrain):Ground {
-  const structures=spatialIndex([...buildings.filter(b=>!b.tread && !b.overhead),...furniture],.45)
+  const blocked=spatialIndex([...buildings.filter(b=>!b.tread && !b.overhead),...furniture],.45)
   const steps=spatialIndex(buildings.filter(b=>b.tread).map(b=>({...b,top:typeof b.tread==='function'?b.tread:b.top})),0)
   const banks=spatialIndex(barriers,.35)
   const deck=footbridges(bridges,ground)
@@ -23,22 +24,15 @@ export function walkingSurface({area,ground,floor,buildings,barriers,bridges,fur
     if(!trunks.has(id)) trunks.set(id,[])
     trunks.get(id)!.push(p)
   }
-  return (x,z)=>{
-    if(!contains(area,x,z) || structures(x,z)>-Infinity) return -Infinity
-    const h=deck(x,z)
-    if(h>-Infinity) return h
-    const y=floor(x,z)
-    if(banks(x,z)>-Infinity || y>ground(x,z)+.01) return -Infinity
+  const trunk=(x:number,z:number)=>{
     const cell=key(x,z)
     for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++) {
       const bucket=trunks.get(cell+i+1024*j)
       if(bucket) for(const [u,,v,,height] of bucket) {
-        if((x-u)**2+(z-v)**2<(.29+.024*height)**2) return -Infinity
+        if((x-u)**2+(z-v)**2<(.29+.024*height)**2) return true
       }
     }
-    // Whoever stands on a step does not feel the slope of the ground under it.
-    const tread=steps(x,z)
-    if(tread<=y && Math.hypot(floor(x+.2,z)-y,floor(x,z+.2)-y)>.16) return -Infinity
-    return Math.max(y,tread,sidewalk(x,z))
+    return false
   }
+  return footway({inside:(x,z)=>contains(area,x,z),blocked,deck,floor,ground,banks,trunk,steps,sidewalk})
 }

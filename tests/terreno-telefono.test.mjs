@@ -42,7 +42,7 @@ const meet=(one,other)=>{
 // The river bends through it, so that bank cells of every kind lie along the sides of the pieces.
 const sheet={x:0,z:-300,width:900,depth:900}
 const scene=new Scene()
-await terrain(scene,ground,[{map:new Texture(),area:sheet}],new Texture(),undefined,bank,true)
+await terrain(scene,ground,[{photo:'city',area:sheet}],'valley',bank,true)
 const all=meshesOf(scene), full=all.filter(m=>m.userData.range===200), coarse=all.filter(m=>m.userData.beyond!==undefined)
 const far=all.filter(m=>!m.userData.zone)
 

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { portalY, squareWorld } from './plan.ts'
 import { lane, outline } from './piazza.ts'
+import { patch } from '../ricette.ts'
 
 const f = (n: number) => { const s = n.toFixed(4); return s.includes('.') ? s : s + '.' }
 const [ox, oz] = squareWorld(0, 0), [ax, az] = squareWorld(1, 0)
@@ -152,8 +153,7 @@ const spot = (shader: { vertexShader: string }) => {
 }
 
 /** Cobbled treads and the edge of the square, drawn as the ground around them. */
-export function cobbles() {
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true })
+const cobbled = patch('piazza-ciottoli', (material: THREE.MeshLambertMaterial) => {
   material.onBeforeCompile = shader => {
     spot(shader)
     shader.fragmentShader = 'varying vec3 vSpot;\n' + squareShader + shader.fragmentShader
@@ -163,12 +163,11 @@ export function cobbles() {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + squareNormal)
   }
   material.customProgramCacheKey = () => 'piazza-ciottoli'
-  return material
-}
+})
+export const cobbles = () => cobbled(new THREE.MeshLambertMaterial({ vertexColors: true }))
 
 /** Grey slabs of the flights and of their walls: moss in the hollows, pale lichen on the edges. */
-export function slabs() {
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true })
+const slabbed = patch('piazza-lastre', (material: THREE.MeshLambertMaterial) => {
   material.onBeforeCompile = shader => {
     spot(shader)
     shader.fragmentShader = 'varying vec3 vSpot;\n' + squareShader + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
@@ -186,11 +185,11 @@ export function slabs() {
       diffuseColor.rgb+=vec3(.075,.072,.062)*smoothstep(.55,.95,spots)*fine*smoothstep(.3,.8,broad);`)
   }
   material.customProgramCacheKey = () => 'piazza-lastre'
-  return material
-}
+})
+export const slabs = () => slabbed(new THREE.MeshLambertMaterial({ vertexColors: true }))
 
 /** Rain stains on the stone of the facade: dark streaks that start under each cornice and fade downwards. */
-export function drips(material: THREE.MeshLambertMaterial) {
+export const drips = patch('colature', (material: THREE.MeshLambertMaterial) => {
   const before = material.onBeforeCompile
   material.onBeforeCompile = (shader, renderer) => {
     before.call(material, shader, renderer)
@@ -210,5 +209,4 @@ export function drips(material: THREE.MeshLambertMaterial) {
   }
   const key = material.customProgramCacheKey()
   material.customProgramCacheKey = () => key + '-colature'
-  return material
-}
+})
