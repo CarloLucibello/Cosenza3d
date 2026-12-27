@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
 import { contains, type Area } from './areas.ts'
+import { coarsen, size as block } from './terrainDetail.ts'
 
 function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Sheet[]=[]) {
   map.colorSpace=THREE.SRGBColorSpace
@@ -63,7 +64,10 @@ function groundMaterial(map:THREE.Texture,soil?:THREE.Texture,layers:Sheet[]=[])
 
 export type Sheet={ map:THREE.Texture, area:Area }
 
-export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false, dense?:(x:number,z:number)=>boolean) {
+export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, blend=false, dense?:(x:number,z:number)=>boolean, mobile=false) {
+  // Beyond this distance from a block of 2 x 2 sectors a coarse version of it is drawn, off by this many metres at most.
+  // From there a metre is about a pixel, and the thin pavements it covers have the colour of the photograph below.
+  const reach=mobile?350:900, error=1
   const sheets=blend?detail.slice(0,1):detail
   const overlays=blend?detail.slice(1):[]
   const [west,north]=[Math.min(...detail.map(({area:a})=>a.x-a.width/2)),Math.min(...detail.map(({area:a})=>a.z-a.depth/2))]
@@ -87,7 +91,17 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
     const count=nodes+split.size*own, points=new Float32Array(count*3)
     const uv=layer.map(()=>new Float32Array(count*2))
     const surface=new THREE.BufferGeometry()
-    const sectors=new Map<number,number[]>()
+    // Close sectors have the size of the coarse hierarchy; the far ones are only culled.
+    const span=close?block/2:100
+    const sectors=new Map<number,number[]>(), owner=new Uint8Array(nodes)
+    const cell=(i:number,out:number[])=>{
+      const first=split.get(i), m=parts+1
+      if (first===undefined) out.push(i,i+n,i+1,i+1,i+n,i+n+1)
+      else for (let v=0;v<parts;v++) for (let u=0;u<parts;u++) {
+        const j=first+v*m+u
+        out.push(j,j+m,j+1,j+1,j+m,j+m+1)
+      }
+    }
     const place=(i:number,x:number,y:number,z:number)=>{
       points[3*i]=x
       points[3*i+1]=y
@@ -105,13 +119,12 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
       // Where sheets overlap the last one wins.
       const sheet=sheets.reduce((best,{area},k)=>contains(area,mx,mz)?k:best,-1)
       if ((sheet>=0)!==close) continue
-      const key=(Math.floor(row/50)*n+Math.floor(col/50))*8+Math.max(0,sheet)
+      const key=(Math.floor(row/span)*n+Math.floor(col/span))*8+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
+      cell(i,sectors.get(key)!)
+      owner[i]=key%8
       const first=split.get(i)
-      if (first===undefined) {
-        sectors.get(key)!.push(i,i+n,i+1,i+1,i+n,i+n+1)
-        continue
-      }
+      if (first===undefined) continue
       const m=parts+1
       for (let v=0;v<m;v++) for (let u=0;u<m;u++) {
         const px=x+5*u/parts, pz=z+5*v/parts, j=first+v*m+u
@@ -119,7 +132,6 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
         const alongZ=u===0 && !split.has(i-1) || u===parts && !split.has(i+1)
         const a=u/parts, b=v/parts
         place(j,px,alongX?ground(x,pz)*(1-a)+ground(x+5,pz)*a:alongZ?ground(px,z)*(1-b)+ground(px,z+5)*b:ground(px,pz),pz)
-        if (u<parts && v<parts) sectors.get(key)!.push(j,j+m,j+1,j+1,j+m,j+m+1)
       }
     }
     // Shared normals avoid a change of light along sector boundaries.
@@ -134,17 +146,51 @@ export function terrain(scene: THREE.Scene, ground: Ground, detail:Sheet[], farM
     }
     const coords=uv.map(a=>new THREE.BufferAttribute(a,2))
     const materials=layer.map(({map})=>groundMaterial(map,soil,close?overlays:[]))
-    for (const [key,indices] of sectors) {
+    const add=(key:number,indices:number[],bounds:THREE.Box3)=>{
       const geo=new THREE.BufferGeometry()
       for (const [name,attr] of Object.entries(surface.attributes)) geo.setAttribute(name,attr)
       geo.setAttribute('uv',coords[key%8])
       geo.setIndex(indices)
-      const bounds=new THREE.Box3(), vertex=new THREE.Vector3()
-      for (const i of indices) bounds.expandByPoint(vertex.fromArray(points,3*i))
       geo.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere())
       const mesh=new THREE.Mesh(geo,materials[key%8])
-      mesh.receiveShadow=mesh.castShadow=close
+      mesh.receiveShadow=close
       scene.add(mesh)
+      return mesh
+    }
+    // Blocks of sectors of one sheet, which change level together.
+    const blocks=new Map<string,{key:number, col:number, row:number, bounds:THREE.Box3, meshes:THREE.Mesh[]}>()
+    for (const [key,indices] of sectors) {
+      const bounds=new THREE.Box3(), vertex=new THREE.Vector3()
+      for (const i of indices) bounds.expandByPoint(vertex.fromArray(points,3*i))
+      const mesh=add(key,indices,bounds)
+      if (!close) continue
+      const at=Math.floor(key/8), col=Math.floor(at%n/2)*block, row=Math.floor(at/n/2)*block
+      const name=[col,row,key%8].join()
+      if (!blocks.has(name)) blocks.set(name,{key,col,row,bounds:new THREE.Box3(),meshes:[]})
+      blocks.get(name)!.meshes.push(mesh)
+      blocks.get(name)!.bounds.union(bounds)
+    }
+    const heights=new Float32Array((block+1)**2), keep=new Uint8Array(block**2)
+    for (const {key,col,row,bounds,meshes} of blocks.values()) {
+      const node=(j:number)=>(row+Math.floor(j/(block+1)))*n+col+j%(block+1)
+      for (let j=0;j<heights.length;j++) {
+        const i=node(j)
+        heights[j]=i<nodes?points[3*i+1]:0
+      }
+      // The cells of other sheets are left empty, and the river banks stay as fine as they are.
+      const at=(j:number)=>(row+Math.floor(j/block))*n+col+j%block
+      const drawn=(j:number)=>col+j%block<n-1 && row+Math.floor(j/block)<zs.length-1 && owner[at(j)]===key%8
+      for (let j=0;j<keep.length;j++) keep[j]=Number(!drawn(j) || split.has(at(j)))
+      const indices:number[]=[]
+      coarsen(heights,keep,error,error,(a,b,c)=>indices.push(node(a),node(b),node(c)))
+      for (let j=0;j<keep.length;j++) if (keep[j] && drawn(j)) cell(at(j),indices)
+      const far=add(key,indices,bounds)
+      // The shadow map takes the full version only, which leaves no acne on the ground.
+      far.userData={beyond:reach,zone:bounds}
+      for (const mesh of meshes) {
+        mesh.castShadow=true
+        mesh.userData={range:reach,zone:bounds}
+      }
     }
   }
 }

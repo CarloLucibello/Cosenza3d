@@ -253,8 +253,54 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
   assert.ok(edge>2000)
   const tiles=new Scene()
   terrain(tiles,ground,[{map:new Texture(),area:oldTownTile},{map:new Texture(),area:corsoTile}],new Texture())
-  assert.ok(tiles.children.filter(tile=>tile.receiveShadow).length>=60)
-  assert.equal(projectedArea(tiles.children),12000**2)
+  // Near and coarse versions lie over the same ground: one level at a time.
+  const near=tiles.children.filter(tile=>!tile.userData.beyond)
+  assert.ok(near.filter(tile=>tile.receiveShadow).length>=40)
+  assert.equal(projectedArea(near),12000**2)
+})
+
+test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed errori di al più un metro',()=>{
+  const tiles=new Scene()
+  terrain(tiles,ground,[{map:new Texture(),area:oldTownTile}],new Texture(),undefined,false,(x,z)=>Math.hypot(x,z+300)<90,true)
+  const blocks=Map.groupBy(tiles.children.filter(tile=>tile.userData.zone),tile=>tile.userData.zone)
+  assert.ok(blocks.size>1)
+  const corners=meshes=>meshes.flatMap(({geometry:{index,attributes:{position:p}}})=>
+    Array.from(index.array,i=>[p.getX(i),p.getY(i),p.getZ(i)]))
+  // Edges used by one triangle only: the outline of the block and any crack inside it.
+  const outline=points=>{
+    const edges=new Set()
+    for (let i=0;i<points.length;i+=3) for (let k=0;k<3;k++) {
+      const a=String(points[i+k]), b=String(points[i+(k+1)%3])
+      if (!edges.delete(b+' '+a)) edges.add(a+' '+b)
+    }
+    return [...edges].sort()
+  }
+  let fine=0, rough=0
+  for (const meshes of blocks.values()) {
+    const full=meshes.filter(tile=>tile.userData.range), coarse=meshes.filter(tile=>tile.userData.beyond)
+    assert.equal(coarse.length,1)
+    assert.ok(full.every(tile=>tile.castShadow && tile.userData.range===coarse[0].userData.beyond))
+    assert.ok(!coarse[0].castShadow)
+    assert.ok(Math.abs(projectedArea(coarse)-projectedArea(full))<.01)
+    const nodes=corners(full), points=corners(coarse)
+    fine+=nodes.length/3
+    rough+=points.length/3
+    assert.deepEqual(outline(points),outline(nodes))
+    const heights=new Map(nodes.filter(([x,,z])=>x%5===0 && z%5===0).map(([x,y,z])=>[x+','+z,y]))
+    for (let i=0;i<points.length;i+=3) {
+      const [a,b,c]=points.slice(i,i+3)
+      const area=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2])
+      for (let x=Math.ceil(Math.min(a[0],b[0],c[0])/5)*5;x<=Math.max(a[0],b[0],c[0]);x+=5)
+        for (let z=Math.ceil(Math.min(a[2],b[2],c[2])/5)*5;z<=Math.max(a[2],b[2],c[2]);z+=5) {
+          const u=((x-a[0])*(c[2]-a[2])-(c[0]-a[0])*(z-a[2]))/area
+          const v=((b[0]-a[0])*(z-a[2])-(x-a[0])*(b[2]-a[2]))/area
+          if (u<0 || v<0 || u+v>1) continue
+          const error=a[1]+u*(b[1]-a[1])+v*(c[1]-a[1])-heights.get(x+','+z)
+          assert.ok(Math.abs(error)<1.001,x+', '+z+': '+error)
+        }
+    }
+  }
+  assert.ok(rough<fine/2,rough+' su '+fine)
 })
 
 function projectedArea(meshes) {
