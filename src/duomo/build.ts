@@ -189,7 +189,7 @@ function masonry(size: number, seed: number, o: { mortar: string, courses: numbe
 }
 
 const limestone = () => masonry(1024, 4417, {
-  mortar: '#a69c8b', courses: [38, 44, 50, 56], blocks: [75, 190], grain: 14, stains: 44,
+  mortar: '#a69c8b', courses: [24, 28, 32, 36], blocks: [42, 110], grain: 14, stains: 44,
   palette: [[60, [208, 198, 181]], [16, [196, 189, 175]], [12, [216, 197, 174]], [3, [178, 171, 159]], [2, [206, 174, 146]], [9, [222, 214, 198]]],
 })
 const slabs = () => masonry(1024, 8821, {
