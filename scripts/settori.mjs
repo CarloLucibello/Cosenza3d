@@ -33,6 +33,7 @@ export function griglia(places) {
     const cell = cells.get(settore(l.punto))
     if (!cell) continue
     cell.places.push(l)
+    if (l.puntoIndicativo) continue
     for (const p of l.shots)
       if (!p.storica && (p.kind === 'frontale' || p.kind === 'scorcio')) cell.ground.add(p.id)
   }

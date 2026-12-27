@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { city, contains } from '../src/areas.ts'
 import { render } from './galleria.mjs'
 import { atlante, griglia, griglie, settore } from './settori.mjs'
+import { coperturaPubblica, coperturaRaccoltaFile } from './copertura-raccolta.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const directory = resolve(root, 'docs/riferimenti')
@@ -45,10 +46,11 @@ export function verifica(zones, buildings) {
     check(slug(scheda) && existsSync(resolve(directory, '../places', scheda + '.md')), id + ' / scheda')
     check(luoghi && !Array.isArray(luoghi) && Object.keys(luoghi).length && Array.isArray(foto), id + ' / luoghi o foto')
     unique(id, 'id')
-    for (const [key, { nome, tipo, sagome, punto, gioco, sopralluogo }] of Object.entries(luoghi)) {
+    for (const [key, { nome, tipo, sagome, punto, puntoIndicativo, gioco, sopralluogo }] of Object.entries(luoghi)) {
       check(slug(key) && label(nome) && label(sopralluogo), id + ' / ' + key)
       check(['isolato', 'luogo'].includes(tipo), key + ' / tipo')
       if (punto != null) check(inAtlas(punto), key + ' / punto')
+      if (puntoIndicativo !== undefined) check(puntoIndicativo === true && tipo === 'luogo' && inAtlas(punto), key + ' / punto indicativo')
       check(Array.isArray(sagome) && (tipo !== 'isolato' || sagome.length), key + ' / sagome')
       for (const shape of sagome) {
         check(buildings.has(shape), key + ' / sagoma ' + shape)
@@ -133,7 +135,7 @@ export function indice(catalog) {
       const codes = l.sagome.map(s => s.slice(0, 4)).join(', ')
       const subject = target + (l.tipo === 'isolato' ? ' (' + codes + ')' : ' · luogo')
       const cell = settore(l.punto)
-      const area = cell ? ' · [' + cell.toUpperCase() + '](atlante/README.md#' + cell + ')' : ''
+      const area = cell ? ' · [' + cell.toUpperCase() + '](atlante/README.md#' + cell + ')' + (l.puntoIndicativo ? ' indicativo' : '') : ''
       const columns = kinds.map(k => l.views[k].map(p => '[' + numbers.get(p) + '][' + p.id + ']').join(', ') || '—')
       lines.push('| ' + ['<a id="' + l.id + '"></a>' + subject + area, ...columns, l.sopralluogo].join(' | ') + ' |')
     }
@@ -251,9 +253,14 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const zones = catalogo()
   if (command === '--scarica' && !extra) await scarica(zones, selected)
   else if (command === '--galleria' && !selected) galleria(zones)
+  else if (command === '--importa-raccolta' && selected && !extra) {
+    const coverage = coperturaPubblica(json(selected), zones)
+    writeFileSync(coperturaRaccoltaFile, JSON.stringify(coverage, null, 2) + '\n')
+    console.log(Object.keys(coverage).length + ' riferimenti pubblici aggiornati')
+  }
   else if (!command) {
     writeFileSync(resolve(directory, 'indice.md'), indice(zones))
     writeFileSync(resolve(directory, 'atlante/README.md'), mappa(zones))
     console.log(totale(zones.flatMap(copertura)).replaceAll('**', ''))
-  } else throw new Error('Uso: node scripts/riferimenti.mjs [--scarica [zona|foto|settore] | --galleria]')
+  } else throw new Error('Uso: node scripts/riferimenti.mjs [--scarica [zona|foto|settore] | --galleria | --importa-raccolta file.json]')
 }

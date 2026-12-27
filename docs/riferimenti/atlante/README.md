@@ -4,22 +4,22 @@
 
 Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di scorcio** dei soggetti localizzati al suo interno. La stessa foto conta una volta per settore. Restano esclusi dettagli, foto storiche, viste dall’alto e soggetti senza posizione verificata.
 
-**43 settori su 88** hanno almeno una di queste viste. Lo zero segnala dove cercarne. Tutti i settori hanno una ripresa verticale.
+**45 settori su 88** hanno almeno una di queste viste. Lo zero segnala dove cercarne. Tutti i settori hanno una ripresa verticale.
 
 | ↓ | I | J | K | L | M | N |
 |---|---:|---:|---:|---:|---:|---:|
 | 1 | [0](#i1) | [0](#j1) | [2](#k1) | [0](#l1) | [0](#m1) | [0](#n1) |
 | 2 | [0](#i2) | [0](#j2) | [1](#k2) | [2](#l2) | [0](#m2) | [0](#n2) |
-| 3 | [0](#i3) | [3](#j3) | [1](#k3) | [0](#l3) | [4](#m3) | [4](#n3) |
-| 4 | [0](#i4) | [0](#j4) | [0](#k4) | [0](#l4) | [0](#m4) | [0](#n4) |
+| 3 | [0](#i3) | [4](#j3) | [1](#k3) | [0](#l3) | [4](#m3) | [4](#n3) |
+| 4 | [2](#i4) | [0](#j4) | [0](#k4) | [0](#l4) | [0](#m4) | [0](#n4) |
 
 | ↓ | A | B | C | D | E | F | G | H |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | [0](#a1) | [4](#b1) | [1](#c1) | [2](#d1) | [3](#e1) | [6](#f1) | [2](#g1) | [2](#h1) |
-| 2 | [0](#a2) | [16](#b2) | [0](#c2) | [5](#d2) | [2](#e2) | [1](#f2) | [1](#g2) | [1](#h2) |
+| 2 | [1](#a2) | [17](#b2) | [0](#c2) | [5](#d2) | [2](#e2) | [1](#f2) | [1](#g2) | [1](#h2) |
 | 3 | [0](#a3) | [0](#b3) | [6](#c3) | [2](#d3) | [2](#e3) | [13](#f3) | [1](#g3) | [1](#h3) |
-| 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [1](#e4) | [19](#f4) | [0](#g4) | [4](#h4) |
-| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [1](#f5) | [11](#g5) | [0](#h5) |
+| 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [1](#e4) | [20](#f4) | [0](#g4) | [4](#h4) |
+| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [3](#f5) | [12](#g5) | [0](#h5) |
 | 6 | [0](#a6) | [0](#b6) | [0](#c6) | [2](#d6) | [0](#e6) | [4](#f6) | [16](#g6) | [8](#h6) |
 | 7 | [0](#a7) | [0](#b7) | [0](#c7) | [0](#d7) | [0](#e7) | [2](#f7) | [21](#g7) | [20](#h7) |
 
@@ -52,7 +52,7 @@ Nessun soggetto localizzato in questo settore.
 
 Curva del viale, terreni a nord e limite superiore della pista di atletica. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Istituto Valentini-Majorana, Castrolibero](../indice.md#edifici-ovest_valentini-majorana) · [Curva nord dal viale Magna Grecia](../indice.md#quartieri-esterni_stadio)
+[Istituto Valentini-Majorana, Castrolibero](../indice.md#edifici-ovest_valentini-majorana) · [Curva nord dal viale Magna Grecia](../indice.md#quartieri-esterni_stadio) · [Via degli Stadi, rotatoria e contesto a sud](../indice.md#quartieri-ovest_bretella-stadi)
 
 <a id="c1"></a>
 
@@ -82,7 +82,7 @@ Carreggiate parallele sul margine occidentale e palazzi isolati tra gli alberi. 
 
 Piazze asfaltate, isolati lunghi e differenze fra tetti piani e rossi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Città dei Ragazzi](../indice.md#quartieri-esterni_ragazzi) · [Ipercoop di via Panebianco](../indice.md#quartieri-ovest_ipercoop)
+[Città dei Ragazzi](../indice.md#quartieri-esterni_ragazzi) · [Via Panebianco, fronti commerciali](../indice.md#quartieri-esterni_panebianco) · [Ipercoop di via Panebianco](../indice.md#quartieri-ovest_ipercoop)
 
 <a id="f1"></a>
 
@@ -92,7 +92,7 @@ Piazze asfaltate, isolati lunghi e differenze fra tetti piani e rossi. Risoluzio
 
 Filari dello spartitraffico, palazzi in linea e asse obliquo del viale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Viale Mancini presso lo Scorza](../indice.md#mancini_nord) · [Via Popilia nord](../indice.md#quartieri-esterni_popilia) · [Palazzo di Giustizia di Cosenza](../indice.md#quartieri-ovest_tribunale) · [Campi del parco di fronte al liceo Scorza](../indice.md#quartieri-sport_padel)
+[Viale Mancini presso lo Scorza](../indice.md#mancini_nord) · [Viale Mancini, tratti da localizzare](../indice.md#mancini_viale) · [Via Popilia nord](../indice.md#quartieri-esterni_popilia) · [Palazzo di Giustizia di Cosenza](../indice.md#quartieri-ovest_tribunale) · [Campi del parco di fronte al liceo Scorza](../indice.md#quartieri-sport_padel)
 
 <a id="g1"></a>
 
@@ -122,7 +122,7 @@ Fasci di binari, attraversamento obliquo del fiume e grandi capannoni. Risoluzio
 
 Anello di atletica, campi vicini e pista curva a est del viale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-Nessun soggetto localizzato in questo settore.
+[Parco giochi inclusivo di via degli Stadi](../indice.md#quartieri-ovest_parco-inclusivo)
 
 <a id="b2"></a>
 
@@ -132,7 +132,7 @@ Nessun soggetto localizzato in questo settore.
 
 Ovale dello stadio, campi accessori, parcheggi e corti dei complessi a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Stadio San Vito-Gigi Marulla](../indice.md#marulla_stadio) · [Campo Scuola](../indice.md#marulla_campo-scuola) · [Cittadella del Volontariato, civico 140](../indice.md#via-degli-stadi_cittadella) · [Complesso delle Quattro Torri](../indice.md#via-degli-stadi_torri)
+[Stadio San Vito-Gigi Marulla](../indice.md#marulla_stadio) · [Campo Scuola](../indice.md#marulla_campo-scuola) · [Distretto sanitario di via degli Stadi](../indice.md#quartieri-sport_distretto) · [Cittadella del Volontariato, civico 140](../indice.md#via-degli-stadi_cittadella) · [Complesso delle Quattro Torri](../indice.md#via-degli-stadi_torri)
 
 <a id="c2"></a>
 
@@ -152,7 +152,7 @@ Nessun soggetto localizzato in questo settore.
 
 Rotatoria, corpi sfalsati delle residenze, corti e scarpate. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Rotatoria e sottopasso](../indice.md#citta-2000_rotatoria) · [Condominio a ovest](../indice.md#citta-2000_condominio-ovest) · [Corpo lineare a sud della rampa](../indice.md#citta-2000_corpo-lineare) · [Chiesa di San Giuseppe Sposo di Maria](../indice.md#edifici-ovest_san-giuseppe) · [Giardino Donato Arena, via Saverio Albo](../indice.md#quartieri-sport_arena)
+[Rotatoria e sottopasso](../indice.md#citta-2000_rotatoria) · [Condominio a ovest](../indice.md#citta-2000_condominio-ovest) · [Corpo lineare a sud della rampa](../indice.md#citta-2000_corpo-lineare) · [Città 2000, balconi bianchi](../indice.md#citta-2000_residenze-quartiere) · [Chiesa di San Giuseppe Sposo di Maria](../indice.md#edifici-ovest_san-giuseppe) · [Giardino Donato Arena, via Saverio Albo](../indice.md#quartieri-sport_arena)
 
 <a id="e2"></a>
 
@@ -162,7 +162,7 @@ Rotatoria, corpi sfalsati delle residenze, corti e scarpate. Risoluzione 0.34 m,
 
 Convergenza degli assi stradali, isolati triangolari e quinte di palazzi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Piazza Europa](../indice.md#quartieri-centro_europa)
+[Piazza Europa](../indice.md#quartieri-centro_europa) · [Via Panebianco, asse commerciale](../indice.md#quartieri-ovest_via-panebianco)
 
 <a id="f2"></a>
 
@@ -172,7 +172,7 @@ Convergenza degli assi stradali, isolati triangolari e quinte di palazzi. Risolu
 
 Spazio aperto tra le corti e asse alberato sul margine est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Scuola Don Milani e via Aldo Moro](../indice.md#quartieri-centro_moro)
+[Parco del Benessere, arredi e sport](../indice.md#mancini_parco) · [Scuola Don Milani e via Aldo Moro](../indice.md#quartieri-centro_moro) · [Percorsi del Parco del Benessere](../indice.md#quartieri-sport_parco)
 
 <a id="g2"></a>
 
@@ -222,7 +222,7 @@ Nessun soggetto localizzato in questo settore.
 
 Gruppi di edifici sui ripiani del pendio, piste e accessi separati. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Via Berlinguer](../indice.md#quartieri-esterni_berlinguer) · [Nuova strada Serra Spiga–Mendicino](../indice.md#quartieri-ovest_serra-spiga-strada) · [Serra Spiga, variante di via Berlinguer](../indice.md#quartieri-sport_berlinguer)
+[Via Berlinguer](../indice.md#quartieri-esterni_berlinguer) · [Nuova strada Serra Spiga–Mendicino](../indice.md#quartieri-ovest_serra-spiga-strada) · [Serra Spiga, polo sanitario](../indice.md#quartieri-sport_serra) · [Serra Spiga, variante di via Berlinguer](../indice.md#quartieri-sport_berlinguer)
 
 <a id="d3"></a>
 
@@ -242,7 +242,7 @@ Raccordo stradale, piazzali lunghi e direttrice lungo il bosco. Risoluzione 0.34
 
 Fronte di palazzi verso il verde, corpi scolastici e corti interne. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Chiesa di San Giovanni Battista](../indice.md#edifici-ovest_san-giovanni-battista) · [Scuola dell’infanzia di via De Rada](../indice.md#quartieri-centro_derada) · [Clinica La Madonnina](../indice.md#quartieri-esterni_clinica)
+[Chiesa di San Giovanni Battista](../indice.md#edifici-ovest_san-giovanni-battista) · [Scuola dell’infanzia di via De Rada](../indice.md#quartieri-centro_derada) · [Clinica La Madonnina](../indice.md#quartieri-esterni_clinica) · [Viale della Repubblica, altri tratti](../indice.md#quartieri-esterni_regione) · [Viale della Repubblica a via Simonetta](../indice.md#quartieri-ovest_viale-repubblica)
 
 <a id="f3"></a>
 
@@ -252,7 +252,7 @@ Fronte di palazzi verso il verde, corpi scolastici e corti interne. Risoluzione 
 
 Piazzali, tettoie e corpi allungati a nord di Piazza Bilotti. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Piazza Carlo Bilotti](../indice.md#bilotti_piazza) · [Blocco rosa e verde a ovest](../indice.md#bilotti_palazzo-ovest) · [Angolo nord-est](../indice.md#bilotti_angolo-nord-est) · [Piazza Loreto](../indice.md#quartieri-centro_loreto) · [Autostazione, vista d’archivio](../indice.md#quartieri-esterni_autostazione) · [Autostazione di Cosenza](../indice.md#quartieri-ovest_autostazione) · [Piazzale dell’autostazione](../indice.md#quartieri-ovest_piazzale-autostazione)
+[Piazza Carlo Bilotti](../indice.md#bilotti_piazza) · [Blocco rosa e verde a ovest](../indice.md#bilotti_palazzo-ovest) · [Angolo nord-est](../indice.md#bilotti_angolo-nord-est) · [Piazza Loreto](../indice.md#quartieri-centro_loreto) · [Via Riccardo Misasi, già via Roma](../indice.md#quartieri-centro_misasi) · [Autostazione, vista d’archivio](../indice.md#quartieri-esterni_autostazione) · [Autostazione di Cosenza](../indice.md#quartieri-ovest_autostazione) · [Piazzale dell’autostazione](../indice.md#quartieri-ovest_piazzale-autostazione)
 
 <a id="g3"></a>
 
@@ -332,7 +332,7 @@ Isolati regolari a est e ville arretrate sul versante occidentale. Risoluzione 0
 
 Trama degli isolati, sequenza di slarghi e cortili alle spalle del Corso. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Palazzo curvo e salita verso Kennedy](../indice.md#bilotti_palazzo-curvo) · [Palazzo della Farmacia](../indice.md#bilotti_farmacia) · [Angolo sud-ovest](../indice.md#bilotti_angolo-sud-ovest) · [Da Kennedy verso la Farmacia](../indice.md#bilotti_kennedy-ovest) · [Torre in mattoni e case basse](../indice.md#bilotti_kennedy-mattoni) · [Piazza Kennedy](../indice.md#bilotti_kennedy) · [Case a ovest di Kennedy](../indice.md#bilotti_kennedy-giallo) · [Isolato bianco verso via Marini Serra](../indice.md#bilotti_marini) · [Palazzo ocra e corti a est](../indice.md#bilotti_kennedy-est) · [Palazzo giallo a nord-est di Kennedy](../indice.md#bilotti_kennedy-nord) · [Corso, primo palazzo a sud di Kennedy](../indice.md#bilotti_corso-primo) · [Corso, testata sulla traversa](../indice.md#bilotti_corso-traversa) · [Corso, isolato con corte a sud](../indice.md#bilotti_corso-corte) · [Corso verso Kennedy, lato via Macallè](../indice.md#bilotti_corso-asse) · [Piazza XI Settembre](../indice.md#corso-mazzini-sud_piazza-xi) · [Piazza e chiesa di Santa Teresa](../indice.md#quartieri-centro_santa) · [Viale degli Alimena](../indice.md#quartieri-centro_alimena)
+[Palazzo curvo e salita verso Kennedy](../indice.md#bilotti_palazzo-curvo) · [Palazzo della Farmacia](../indice.md#bilotti_farmacia) · [Angolo sud-ovest](../indice.md#bilotti_angolo-sud-ovest) · [Da Kennedy verso la Farmacia](../indice.md#bilotti_kennedy-ovest) · [Torre in mattoni e case basse](../indice.md#bilotti_kennedy-mattoni) · [Piazza Kennedy](../indice.md#bilotti_kennedy) · [Case a ovest di Kennedy](../indice.md#bilotti_kennedy-giallo) · [Isolato bianco verso via Marini Serra](../indice.md#bilotti_marini) · [Palazzo ocra e corti a est](../indice.md#bilotti_kennedy-est) · [Palazzo giallo a nord-est di Kennedy](../indice.md#bilotti_kennedy-nord) · [Corso, primo palazzo a sud di Kennedy](../indice.md#bilotti_corso-primo) · [Corso, testata sulla traversa](../indice.md#bilotti_corso-traversa) · [Corso, isolato con corte a sud](../indice.md#bilotti_corso-corte) · [Corso verso Kennedy, lato via Macallè](../indice.md#bilotti_corso-asse) · [Piazza XI Settembre](../indice.md#corso-mazzini-sud_piazza-xi) · [Palazzo degli Uffici](../indice.md#corso-mazzini-sud_palazzo-uffici) · [Piazza e chiesa di Santa Teresa](../indice.md#quartieri-centro_santa) · [Viale degli Alimena](../indice.md#quartieri-centro_alimena) · [Viale degli Alimena, Eurospar](../indice.md#traverse_eurospar)
 
 <a id="g4"></a>
 
@@ -412,7 +412,7 @@ Grandi coperture dei padiglioni e variazioni di allineamento tra collina e citt�
 
 Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Via Piave](../indice.md#quartieri-centro_piave)
+[Via Piave](../indice.md#quartieri-centro_piave) · [Via Monte Santo](../indice.md#quartieri-centro_monte) · [Ex INAM, viale degli Alimena 8](../indice.md#traverse_inam)
 
 <a id="g5"></a>
 
@@ -422,7 +422,7 @@ Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34
 
 Volumi commerciali, parcheggi e impianti ferroviari lungo il fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa)
+[Corso Mazzini, asse pedonale](../indice.md#corso-mazzini-sud_corso) · [Palazzo rosso e bianco, Corso Mazzini](../indice.md#corso-mazzini-sud_edificio) · [Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Sculture del MAB sul Corso](../indice.md#corso-mazzini-sud_mab) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa) · [Via Isonzo](../indice.md#traverse_isonzo)
 
 <a id="h5"></a>
 
@@ -512,7 +512,7 @@ Incrocio dei fiumi, ponti e diverso orientamento delle due maglie urbane. Risolu
 
 Andamento del Crati, successione degli attraversamenti e fronti addossati alla collina. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Ponte dei Pignatari](../indice.md#ponti_pignatari) · [Lungo Crati](../indice.md#ponti_crati) · [Complesso di Sant’Agostino, Museo dei Brettii e degli Enotri](../indice.md#storico-agostino_complesso) · [Chiostro di Sant’Agostino](../indice.md#storico-agostino_chiostro) · [Palazzo Arnone, Galleria Nazionale di Cosenza](../indice.md#storico-arnone_palazzo) · [Chiesa di San Francesco di Paola e fabbricati annessi](../indice.md#storico-francesco-paola_chiesa) · [Corso Bernardino Telesio](../indice.md#telesio_telesio) · [Palazzo Arnone dal colle](../indice.md#vedute_arnone) · [Coperture fra il Corso e il Crati](../indice.md#vedute_tetti)
+[Ponte dei Pignatari](../indice.md#ponti_pignatari) · [Lungo Crati](../indice.md#ponti_crati) · [Complesso di Sant’Agostino, Museo dei Brettii e degli Enotri](../indice.md#storico-agostino_complesso) · [Chiostro di Sant’Agostino](../indice.md#storico-agostino_chiostro) · [Palazzo Arnone, Galleria Nazionale di Cosenza](../indice.md#storico-arnone_palazzo) · [Chiesa di San Francesco di Paola e fabbricati annessi](../indice.md#storico-francesco-paola_chiesa) · [Corso Bernardino Telesio](../indice.md#telesio_telesio) · [Vicoli da identificare](../indice.md#telesio_vicoli) · [Palazzo Arnone dal colle](../indice.md#vedute_arnone) · [Coperture fra il Corso e il Crati](../indice.md#vedute_tetti)
 
 <a id="a7"></a>
 
@@ -692,7 +692,7 @@ Ponte sul Campagnano con rotatoria, parco alberato a est, laghetto a ovest e pal
 
 Copertura tonda del palazzetto, campi da calcio e tennis, pista ovale e rotatoria nell’angolo nord-ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Palazzetto dello sport PalaFerraro](../indice.md#zona-nord-sport_palazzetto)
+[Piazza dei Caduti di Razzà, via Popilia](../indice.md#quartieri-ovest_piazza-razza) · [Campetti Pro Cosenza, via Popilia](../indice.md#quartieri-ovest_campetti-popilia) · [Palazzetto dello sport PalaFerraro](../indice.md#zona-nord-sport_palazzetto)
 
 <a id="m2"></a>
 
@@ -732,7 +732,7 @@ Nessun soggetto localizzato in questo settore.
 
 Vasca scoperta dall’acqua verde, copertura bianca poligonale, anelli del raccordo e A2 sul margine ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Piscina comunale di Cosenza](../indice.md#zona-nord-sport_piscina-comunale)
+[Piscina di Campagnano](../indice.md#quartieri-esterni_piscina) · [Piscina comunale di Cosenza](../indice.md#zona-nord-sport_piscina-comunale)
 
 <a id="k3"></a>
 
@@ -782,7 +782,7 @@ Pensiline dei binari a ovest, fascia di bosco lungo il fiume e strada ai piedi d
 
 Prati recintati e uliveto, alberi lungo il Campagnano e tre piazzole circolari rosate accanto al viale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-Nessun soggetto localizzato in questo settore.
+[Cupole geodetiche, viale Magna Grecia](../indice.md#quartieri-sport_cupole)
 
 <a id="j4"></a>
 
@@ -802,7 +802,7 @@ Nessun soggetto localizzato in questo settore.
 
 Sei padiglioni a U dai tetti rossi attorno al piazzale, fra via Panebianco e viale Cosmai. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-Nessun soggetto localizzato in questo settore.
+[Tabacchi e lotto, Via Panebianco 478–480](../indice.md#quartieri-ovest_tabacchi)
 
 <a id="l4"></a>
 
@@ -872,7 +872,7 @@ Statale lungo il margine ovest, case sparse fra bosco e ulivi, file chiare di to
 
 Viadotto della statale, parcheggio alberato, emiciclo di cappelle dai tetti rossi e filari di cipressi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Ingresso nuovo: portico, bracci laterali e piazzale](../indice.md#cimitero_ingresso) · [Mausoleo Greco (cappella neogotica di Francesco Jerace)](../indice.md#cimitero_mausoleo-greco)
+[Ingresso nuovo: portico, bracci laterali e piazzale](../indice.md#cimitero_ingresso) · [Blocchi di loculi intorno al piazzale interno](../indice.md#cimitero_colombari) · [Mausoleo Greco (cappella neogotica di Francesco Jerace)](../indice.md#cimitero_mausoleo-greco) · [Viale principale con cipressi e fioriere](../indice.md#cimitero_viale)
 
 <a id="o3"></a>
 

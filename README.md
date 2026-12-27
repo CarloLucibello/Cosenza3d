@@ -131,6 +131,8 @@ La mappa mostra gli 88 settori dell’atlante. I numeri indicano le foto frontal
 
 Attiva **Punti di scatto** per vedere dove sono state riprese le foto con una posizione pubblicata. Quando la direzione è documentata, la freccia indica verso dove puntava la fotocamera. Seleziona un punto per aprire il riferimento e la fonte.
 
+I riferimenti con **Posizione di zona** aprono un’inquadratura di orientamento. Per precisare il soggetto puoi partire dai riferimenti fotografici o dal sopralluogo suggerito nella scheda.
+
 ![Mappa dei riferimenti fotografici, con la copertura dei settori di Cosenza](docs/volo/sito-mappa.jpg)
 
 Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco o preparare una segnalazione con **Contribuisci qui**. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente. La scheda si può copiare o scaricare come testo.
@@ -139,7 +141,7 @@ Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG
 
 **Scarica scheda con foto** prepara sul dispositivo un file ZIP con la segnalazione, l’originale e una copia JPEG per la revisione, senza i metadati dello scatto e con lato lungo fino a 4096 pixel. L’originale conserva i dati incorporati nel file ricevuto, comprese eventuali coordinate GPS. Puoi condividere lo ZIP con chi lavora al progetto.
 
-Nel collaudo locale puoi già inviare una segnalazione come ospite. Per le foto scegli **Accedi**, entra con un codice email e indica un nome o pseudonimo per i crediti. Torna alla scheda per inviarla e conserva il codice di conferma. In **I miei contributi** trovi le schede inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. L’attivazione sul sito pubblico è prevista a parte. [Collaudo locale](docs/raccolta.md#provare-in-locale) · [Accesso da telefono](docs/volo/raccolta-accesso-mobile.jpg) · [Storico](docs/volo/raccolta-storico-mobile.jpg)
+Nel collaudo locale puoi inviare una segnalazione come ospite. Per le foto scegli **Accedi**, entra con un codice email e indica un nome o pseudonimo per i crediti. Torna alla scheda per inviarla e conserva il codice di conferma. In **I miei contributi** trovi le schede inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. [Collaudo locale](docs/raccolta.md#provare-in-locale) · [Accesso da telefono](docs/volo/raccolta-accesso-mobile.jpg) · [Attivazione sul sito pubblico](docs/raccolta.md#attivare-la-raccolta-sul-sito-pubblico)
 
 [Scheda fotografica](docs/volo/scheda-fotografica.jpg) · [Scheda da telefono](docs/volo/scheda-fotografica-mobile.jpg)
 
@@ -163,3 +165,7 @@ I comandi touch sono stati collaudati in emulazione. Le prove su iPhone e Androi
 - Caricare i dettagli della città man mano che ci si avvicina e verificare la fluidità del volo su telefoni reali.
 
 [Attività aperte](https://github.com/CarloLucibello/Cosenza3d/issues) · [Fonti e crediti](public/data/README.txt) · [Guida per chi contribuisce](AGENTS.md)
+
+## Licenza
+
+Il codice di Cosenza3d è distribuito con [licenza MIT](LICENSE). Dati geografici, immagini e altri materiali di terzi seguono le licenze indicate nelle [attribuzioni](public/data/README.txt) e nel [catalogo fotografico](docs/riferimenti/README.md).

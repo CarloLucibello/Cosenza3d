@@ -7,12 +7,12 @@ type Photo = {
   data: string | null, tipoData: string, direzione: string, nota: string, storica: boolean
 }
 type Place = {
-  id: string, nome: string, tipo: 'isolato' | 'luogo', zona: string, punto: [number, number] | null,
+  id: string, nome: string, tipo: 'isolato' | 'luogo', zona: string, punto: [number, number] | null, puntoIndicativo?: boolean,
   gioco: View | null, sopralluogo: string, outline: string, bounds: [number, number, number, number] | null, counts: Record<Kind, number>,
-  shots: { id: string, kind: Kind }[]
+  shots: { id: string, kind: Kind }[], fotoApprovate?: number
 }
 type ShotPoint = { id: string, nome: string, punto: [number, number], azimut: number | null }
-type Cell = Area & { key: string, nome: string, gioco: View, ground: number, places: string[], aerial: string, scatti?: ShotPoint[] }
+type Cell = Area & { key: string, nome: string, gioco: View, ground: number, places: string[], aerial: string, scatti?: ShotPoint[], fotoApprovate?: number }
 type MapLine = { width: number, path: string }
 type Atlas = {
   city: Area, checkedOn: string, cells: Cell[], places: Place[], photos: Record<string, Photo>,
@@ -23,6 +23,12 @@ const kinds: Record<Kind, string> = { frontale: 'Frontale', scorcio: 'Scorcio', 
 const dateKinds: Record<string, string> = { scatto: 'scatto', pubblicazione: 'pubblicazione', caricamento: 'caricamento', intervento: 'intervento' }
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const formatNumber = new Intl.NumberFormat('it-IT')
+const repository = import.meta.env.VITE_REPOSITORY_URL
+if (repository?.startsWith('https://github.com/')) {
+  const source = el<HTMLAnchorElement>('repository-link')
+  source.href = repository
+  source.hidden = false
+}
 
 function node<K extends keyof HTMLElementTagNameMap>(tag: K, text = '', className = '') {
   const element = document.createElement(tag)
@@ -57,13 +63,19 @@ function coverage(place: Place) {
   return Number(place.counts.frontale > 0) + Number(place.counts.scorcio > 0)
 }
 function needsPhoto(place: Place) {
-  return coverage(place) < (place.tipo === 'isolato' ? 2 : 1)
+  return !!place.puntoIndicativo || coverage(place) < (place.tipo === 'isolato' ? 2 : 1)
 }
 function status(place: Place) {
+  if (!place.punto) return 'Posizione da verificare'
+  if (place.puntoIndicativo) return 'Posizione di zona'
   if (place.tipo === 'luogo') return coverage(place) ? 'Riferimenti da terra' : 'Da fotografare da terra'
   if (coverage(place) === 2) return 'Frontale e scorcio presenti'
   if (coverage(place) === 0) return 'Servono frontale e scorcio'
   return place.counts.frontale ? 'Manca uno scorcio' : 'Manca una frontale'
+}
+
+function collectedPhotos(count: number) {
+  return count === 1 ? '1 foto approvata dalla raccolta' : count + ' foto approvate dalla raccolta'
 }
 
 function start(data: Atlas) {
@@ -77,7 +89,7 @@ function start(data: Atlas) {
   const getPlaces = (cell: Cell) => cell.places.map(id => places.get(id)!)
   const missing = (cell: Cell) => getPlaces(cell).filter(place => place.tipo === 'isolato' && needsPhoto(place)).length
   const priority = (cell: Cell) => cell.ground === 0 || getPlaces(cell).some(needsPhoto)
-  const noPosition = data.places.filter(place => !place.punto)
+  const toLocate = data.places.filter(place => !place.punto || place.puntoIndicativo)
   const panel = el('atlas-panel')
   const frame = el('map-frame')
   const drawing = document.getElementById('map-drawing') as unknown as SVGSVGElement
@@ -307,6 +319,7 @@ function start(data: Atlas) {
     const detail = node('div', '', 'place-detail')
     detail.id = 'place-detail'
     detail.append(node('p', place.zona, 'eyebrow muted'), node('h3', place.nome), node('p', status(place), 'coverage-label ' + (place.tipo === 'isolato' ? 'coverage-' + coverage(place) : 'location-pin')))
+    if (place.fotoApprovate) detail.append(node('p', collectedPhotos(place.fotoApprovate), 'muted'))
     const counts = node('div', '', 'view-counts')
     for (const kind of Object.keys(kinds) as Kind[]) {
       const item = node('div')
@@ -343,6 +356,7 @@ function start(data: Atlas) {
     if (cell) {
       panel.append(button('← Tutta la città', () => chooseSector(), 'text-link'))
       panel.append(node('h2', cell.nome), node('p', cell.ground + ' foto da terra · ' + getPlaces(cell).length + ' luoghi nel catalogo', 'muted'))
+      if (cell.fotoApprovate) panel.append(node('p', collectedPhotos(cell.fotoApprovate), 'muted'))
       if (missing(cell)) panel.append(node('p', missing(cell) + ' isolati censiti da completare', 'panel-alert'))
       if (selected) panel.append(placeDetail(selected))
       if (showShots.checked) {
@@ -389,7 +403,7 @@ function start(data: Atlas) {
     if (filter.checked && selected && !needsPhoto(selected)) selected = undefined
     renderMap()
     renderPanel()
-    el('unlocated-places').replaceChildren(placeList(noPosition))
+    el('unlocated-places').replaceChildren(placeList(toLocate))
     if (updateUrl) {
       const query = new URLSearchParams(location.search)
       if (cell) query.set('settore', cell.key)
@@ -432,7 +446,7 @@ function start(data: Atlas) {
     if (!showShots.checked) selectedShot = undefined
     refresh()
   }
-  el('unlocated-count').textContent = '(' + noPosition.length + ' luoghi)'
+  el('unlocated-count').textContent = '(' + toLocate.length + ' luoghi)'
 
   const query = new URLSearchParams(location.search)
   const point = shotById.get(query.get('scatto') ?? '')

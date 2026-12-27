@@ -24,8 +24,19 @@
       "nome": "Parco del Benessere, arredi e sport",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Separare gli accessi ai campi e il tratto delle fontane dal resto del parco."
+      "gioco": [
+        -397,
+        253,
+        -2118,
+        323,
+        -32
+      ],
+      "sopralluogo": "Separare gli accessi ai campi e il tratto delle fontane dal resto del parco.",
+      "punto": [
+        -436,
+        -2170
+      ],
+      "puntoIndicativo": true
     },
     "nord": {
       "nome": "Viale Mancini presso lo Scorza",
@@ -116,14 +127,31 @@
       "nome": "Viale Mancini, tratti da localizzare",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Riconoscere gli incroci dalle insegne, dai palazzi e dalle file di alberi. Separare le fasi dei lavori."
+      "gioco": [
+        -397,
+        273,
+        -2341,
+        306,
+        -32
+      ],
+      "sopralluogo": "Riconoscere gli incroci dalle insegne, dai palazzi e dalle file di alberi. Separare le fasi dei lavori.",
+      "punto": [
+        -473,
+        -2397
+      ],
+      "puntoIndicativo": true
     }
   },
   "foto": [
     {
       "id": "stazione-centro-lato",
-      "scatto": {"punto": [-133, -600], "azimut": 357.0},
+      "scatto": {
+        "punto": [
+          -133,
+          -600
+        ],
+        "azimut": 357
+      },
       "viste": {
         "stazione": "scorcio"
       },
@@ -447,7 +475,13 @@
     },
     {
       "id": "mancini-nord",
-      "scatto": {"punto": [-468, -2403], "azimut": 180.0},
+      "scatto": {
+        "punto": [
+          -468,
+          -2403
+        ],
+        "azimut": 180
+      },
       "viste": {
         "nord": "scorcio"
       },
@@ -482,7 +516,13 @@
     },
     {
       "id": "mancini-autostazione",
-      "scatto": {"punto": [-323, -1520], "azimut": 350.0},
+      "scatto": {
+        "punto": [
+          -323,
+          -1520
+        ],
+        "azimut": 350
+      },
       "viste": {
         "autostazione": "scorcio"
       },

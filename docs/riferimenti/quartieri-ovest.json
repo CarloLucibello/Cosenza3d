@@ -7,15 +7,36 @@
       "nome": "Via degli Stadi, rotatoria e contesto a sud",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Identificare l’innesto esatto della rotatoria e distinguere la viabilità esistente dal progetto annunciato."
+      "gioco": [
+        -2650,
+        293,
+        -2430,
+        142,
+        -32
+      ],
+      "sopralluogo": "Identificare l’innesto esatto della rotatoria e distinguere la viabilità esistente dal progetto annunciato.",
+      "punto": [
+        -2593,
+        -2356
+      ],
+      "puntoIndicativo": true
     },
     "parco-inclusivo": {
       "nome": "Parco giochi inclusivo di via degli Stadi",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Confrontare le recinzioni, gli accessi e la disposizione delle attrezzature."
+      "gioco": [
+        -2711,
+        276,
+        -2188,
+        134,
+        -34
+      ],
+      "sopralluogo": "Confrontare le recinzioni, gli accessi e la disposizione delle attrezzature.",
+      "punto": [
+        -2668,
+        -2146
+      ]
     },
     "serra-spiga-strada": {
       "nome": "Nuova strada Serra Spiga–Mendicino",
@@ -62,22 +83,54 @@
       "nome": "Piazza dei Caduti di Razzà, via Popilia",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Confermare i confini della piazza, le alberature e gli arredi dopo gli interventi annunciati."
+      "gioco": [
+        -567,
+        236,
+        -3858,
+        323,
+        -32
+      ],
+      "sopralluogo": "Confermare i confini della piazza, le alberature e gli arredi dopo gli interventi annunciati.",
+      "punto": [
+        -609,
+        -3913
+      ],
+      "puntoIndicativo": true
     },
     "campetti-popilia": {
       "nome": "Campetti Pro Cosenza, via Popilia",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Confermare il sito dei campi e il rapporto con gli isolati circostanti."
+      "gioco": [
+        -540,
+        272,
+        -3531,
+        320,
+        -32
+      ],
+      "sopralluogo": "Confermare il sito dei campi e il rapporto con gli isolati circostanti.",
+      "punto": [
+        -617,
+        -3624
+      ]
     },
     "via-panebianco": {
       "nome": "Via Panebianco, asse commerciale",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Individuare il tratto e fotografare entrambi i fronti, gli incroci e gli ingressi dei grandi esercizi."
+      "gioco": [
+        -952,
+        287,
+        -2020,
+        307,
+        -37
+      ],
+      "sopralluogo": "Individuare il tratto e fotografare entrambi i fronti, gli incroci e gli ingressi dei grandi esercizi.",
+      "punto": [
+        -1007,
+        -2061
+      ],
+      "puntoIndicativo": true
     },
     "ipercoop": {
       "nome": "Ipercoop di via Panebianco",
@@ -97,11 +150,22 @@
       "sopralluogo": "Verificare la posizione rispetto all’asse stradale e i volumi di ingresso e parcheggio."
     },
     "tabacchi": {
-      "nome": "Tabacchi e lotto, via Panebianco",
+      "nome": "Tabacchi e lotto, Via Panebianco 478–480",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Ritrovare l’attività. L’immagine documenta soprattutto insegna e vetrina, non il fronte dell’isolato."
+      "gioco": [
+        -1204,
+        288,
+        -2885,
+        131,
+        -32
+      ],
+      "sopralluogo": "Individuare il fronte dei civici 478 e 480 e riprendere la facciata intera in luce diurna.",
+      "punto": [
+        -1130,
+        -2821
+      ],
+      "puntoIndicativo": true
     },
     "autostazione": {
       "nome": "Autostazione di Cosenza",
@@ -172,11 +236,22 @@
       "sopralluogo": "Aggiornare i prospetti e distinguere ingresso principale, pronto soccorso e corpi aggiunti."
     },
     "viale-repubblica": {
-      "nome": "Rotatoria su viale della Repubblica",
+      "nome": "Viale della Repubblica a via Simonetta",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Verificare quale rotatoria mostra l’articolo e completare i fronti che la circondano."
+      "gioco": [
+        -905,
+        296,
+        -1415,
+        325,
+        -32
+      ],
+      "sopralluogo": "Riprendere l’incrocio dopo la rimozione della rotatoria e riconoscere da quale lato provengono le foto.",
+      "punto": [
+        -948,
+        -1476
+      ],
+      "puntoIndicativo": true
     }
   },
   "foto": [

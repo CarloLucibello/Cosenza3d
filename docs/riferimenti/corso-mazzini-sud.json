@@ -14,14 +14,29 @@
         338,
         -4
       ],
-      "sopralluogo": "Confrontare sequenza, pavimentazione e arredo. Molte immagini non permettono di assegnare i fronti a singoli isolati."
+      "sopralluogo": "Confrontare sequenza, pavimentazione e arredo. Molte immagini non permettono di assegnare i fronti a singoli isolati.",
+      "punto": [
+        -325,
+        -649
+      ],
+      "puntoIndicativo": true
     },
     "edificio": {
-      "nome": "Edificio sul Corso Mazzini",
+      "nome": "Palazzo rosso e bianco, Corso Mazzini",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Verificare sul posto il civico e la sagoma corrispondente. Foto non geolocalizzata con precisione."
+      "gioco": [
+        -383,
+        241,
+        -800,
+        82,
+        1
+      ],
+      "sopralluogo": "Riprendere i quattro assi di finestre, le balaustre dei due piani e i tre abbaini dalla piazzetta di San Giorgio.",
+      "punto": [
+        -359,
+        -807
+      ]
     },
     "fontana": {
       "nome": "Fontana di Giugno e scultura",
@@ -44,8 +59,19 @@
       "nome": "Sculture del MAB sul Corso",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Verificare la posizione esatta della scultura e i fronti visibili sullo sfondo."
+      "gioco": [
+        -386,
+        249,
+        -776,
+        29,
+        -36
+      ],
+      "sopralluogo": "Riprendere San Giorgio e il Drago nella piazzetta e la Bagnante nel tratto a nord verso via Cesare Marini.",
+      "punto": [
+        -374,
+        -798
+      ],
+      "puntoIndicativo": true
     },
     "piazza-xi": {
       "nome": "Piazza XI Settembre",
@@ -68,8 +94,18 @@
       "nome": "Palazzo degli Uffici",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Riprendere il fronte libero da alberi e i fianchi sulle strade laterali."
+      "gioco": [
+        -411,
+        280,
+        -937,
+        238,
+        -42
+      ],
+      "sopralluogo": "Riprendere portale, lesene e scalinata da Piazza XI Settembre e verificare i lati della corte.",
+      "punto": [
+        -478,
+        -907
+      ]
     },
     "palazzo-bruzi": {
       "nome": "Palazzo dei Bruzi",
@@ -325,7 +361,13 @@
     },
     {
       "id": "corso-luigino",
-      "scatto": {"punto": [-456, -1050], "azimut": 168.75},
+      "scatto": {
+        "punto": [
+          -456,
+          -1050
+        ],
+        "azimut": 168.75
+      },
       "viste": {
         "corso": "scorcio"
       },
@@ -527,7 +569,13 @@
     },
     {
       "id": "piazza-bruzi-2024-a",
-      "scatto": {"punto": [-203, -447], "azimut": 166.8},
+      "scatto": {
+        "punto": [
+          -203,
+          -447
+        ],
+        "azimut": 166.8
+      },
       "viste": {
         "piazza-bruzi": "scorcio"
       },

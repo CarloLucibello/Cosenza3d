@@ -108,3 +108,19 @@ test('Studio abilita i revisori e registra l’uso della foto con il credito sce
   ])
   assert.deepEqual(await as('authenticated', bruno, usage, [saved.id]), [])
 })
+
+test('la raccolta esporta solo i conteggi delle foto archiviate e approvate', async () => {
+  const approved = await contribution(anna)
+  const rejected = await contribution(anna)
+  const reference = 'duomo_facciata'
+  await server(`update contributi set stato = 'approvato', riferimento = $2 where id = $1`, [approved.id, reference])
+  await server(`update contributi set stato = 'respinto', riferimento = $2 where id = $1`, [rejected.id, reference])
+  const archived = { credito: 'Credito riservato', latitudine: 39.2931, longitudine: 16.2562, gps_origine: 'foto', caricata_il: new Date().toISOString() }
+  await photo(approved.id, anna, archived)
+  await photo(approved.id, anna)
+  await photo(rejected.id, anna, archived)
+  await denied(as('anon', null, 'select copertura_raccolta()'))
+  await denied(as('authenticated', anna, 'select copertura_raccolta()'))
+  const [{ conteggi }] = await server('select copertura_raccolta() as conteggi')
+  assert.deepEqual(conteggi, { [reference]: 1 })
+})

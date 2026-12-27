@@ -296,11 +296,24 @@ async function shotAtlas(page, mobile = false) {
   assert.ok(await page.locator('#map-pins').isVisible())
 }
 
+async function referenceLocation(page) {
+  await page.goto(new URL('contribuisci.html?luogo=quartieri-centro_misasi', url).href)
+  await loaded(page)
+  assert.match(await page.locator('#place-detail .coverage-label').textContent(), /Posizione di zona/)
+  assert.ok(await page.locator('[data-place="quartieri-centro_misasi"]').isVisible())
+  assert.ok(new URL(await link(page, 'Vedi nel gioco ↗').getAttribute('href'), url).searchParams.has('view'))
+  await page.goto(new URL('privacy.html', url).href)
+  assert.ok(await page.locator('#privacy-offline').isVisible())
+  assert.ok(await page.locator('#privacy-online').isHidden())
+  await noOverflow(page)
+}
+
 try {
   const desktop = await open({ viewport: { width: 1440, height: 900 } })
   await home(desktop)
   await atlas(desktop)
   await shotAtlas(desktop)
+  await referenceLocation(desktop)
   await desktop.close()
   console.log('Sito desktop OK · home senza WebGL, atlante, punti di scatto, segnalazione, foto con EXIF, orientamento, consensi, GPS e ZIP')
 
