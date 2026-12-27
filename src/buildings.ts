@@ -24,6 +24,7 @@ export type Building = {
 
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
+type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>&{ x:number, z:number }
 type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -150,12 +151,12 @@ function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:numbe
 }
 
 export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
-  const zones=new Map<number,Record<'walls'|'roofs'|'eaves'|'details'|'terraces',Batch>>()
+  const zones=new Map<number,Sector>()
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
-    const key=Math.floor(x0/250)+32*Math.floor(z0/250)
-    if (!zones.has(key)) zones.set(key,{walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),terraces:makeBatch()})
+    const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),terraces:makeBatch()})
     const {walls,roofs,eaves,details,terraces}=zones.get(key)!
     const {bottom,eave,kind,planes,faces:parts}=shapeOf(b,ground), holes=b.holes??[]
     const detailed=area!==west && z0<-495?Math.abs(x0-(-240+.35*(z0+450)))<(mobile?60:210):Math.abs(x0)<(mobile?195:378) && z0<495
@@ -355,23 +356,68 @@ export function addBuildings(scene:THREE.Scene,data:Building[],ground:Ground,mob
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
   const facade=material(surface(area===west?'modern':'plaster'),'plaster'), roof=material(surface('roof'),'tiles'), plain=material(null,'plaster')
   const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
-  for (const {walls,roofs,eaves,details,terraces} of zones.values()) {
-    const covered=roofs.positions.length/3
-    for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)
-    for (const [name,batch,look] of [['Facciate',walls,facade],['Tetti',roofs,roof],['Dettagli',details,plain],['Terrazze',terraces,concrete]] as const) {
-      if (!batch.positions.length) continue
-      const geo=new THREE.BufferGeometry()
-      geo.setAttribute('position',new THREE.Float32BufferAttribute(batch.positions,3))
-      geo.setAttribute('color',new THREE.Float32BufferAttribute(batch.colors,3))
-      if (batch.uv.length) geo.setAttribute('uv',new THREE.Float32BufferAttribute(batch.uv,2))
-      geo.computeVertexNormals()
-      if (name==='Tetti') geo.userData.covered=covered
-      const mesh=new THREE.Mesh(geo,look)
-      if (name==='Dettagli') mesh.userData.range=mobile?420:680
-      mesh.name=name
-      mesh.castShadow=true
-      mesh.receiveShadow=true
-      scene.add(mesh)
+  // Neighbouring sectors share their buffers: from afar one call draws the whole block.
+  const blocks=new Map<number,Sector[]>(), side=4
+  for (const sector of zones.values()) {
+    const key=Math.floor(sector.x/side)+32*Math.floor(sector.z/side)
+    if (!blocks.has(key)) blocks.set(key,[])
+    blocks.get(key)!.push(sector)
+  }
+  const add=(name:string,geo:THREE.BufferGeometry,look:THREE.Material,data:object={},castShadow=true)=>{
+    const mesh=new THREE.Mesh(geo,look)
+    mesh.name=name
+    Object.assign(mesh.userData,data)
+    mesh.castShadow=castShadow
+    mesh.receiveShadow=true
+    scene.add(mesh)
+  }
+  const reach=mobile?300:700, covered=new Map<Batch,number>()
+  for (const sectors of blocks.values()) {
+    const zone=new THREE.Box3()
+    for (const {roofs,eaves,details} of sectors) {
+      covered.set(roofs,roofs.positions.length/3)
+      for (const key of ['positions','colors','uv'] as const) for (const v of eaves[key]) roofs[key].push(v)
+      if (details.positions.length) add('Dettagli',geometry([details]),plain,{range:mobile?420:680})
+    }
+    for (const [name,layer,look] of [['Facciate','walls',facade],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {
+      const batches=sectors.map(s=>s[layer]).filter(b=>b.positions.length)
+      if (!batches.length) continue
+      const whole=geometry(batches)
+      if (batches.length===1) {
+        if (name==='Tetti') whole.userData.covered=covered.get(batches[0])
+        add(name,whole,look)
+        continue
+      }
+      let start=0
+      for (const batch of batches) {
+        const count=batch.positions.length/3, geo=new THREE.BufferGeometry()
+        for (const [key,attribute] of Object.entries(whole.attributes)) geo.setAttribute(key,attribute)
+        geo.setDrawRange(start,count)
+        // Three would bound the whole shared buffer.
+        const own=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute((whole.getAttribute('position').array as Float32Array).subarray(start*3,(start+count)*3),3))
+        own.computeBoundingBox()
+        own.computeBoundingSphere()
+        geo.boundingBox=own.boundingBox
+        geo.boundingSphere=own.boundingSphere
+        zone.union(own.boundingBox!)
+        if (name==='Tetti') geo.userData.covered=covered.get(batch)
+        add(name,geo,look,{zone,range:reach},false)
+        start+=count
+      }
+      // Casting from the block takes fewer calls when the shadow map is redrawn.
+      add(name,whole,look,{zone,beyond:reach})
     }
   }
+}
+
+function geometry(batches:Batch[]) {
+  const geo=new THREE.BufferGeometry()
+  for (const [name,key,size] of [['position','positions',3],['color','colors',3],['uv','uv',2]] as const) {
+    const array=new Float32Array(batches.reduce((sum,b)=>sum+b[key].length,0))
+    if (!array.length) continue
+    batches.reduce((offset,b)=>{ array.set(b[key],offset); return offset+b[key].length },0)
+    geo.setAttribute(name,new THREE.BufferAttribute(array,size))
+  }
+  geo.computeVertexNormals()
+  return geo
 }

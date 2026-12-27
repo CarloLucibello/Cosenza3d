@@ -3,9 +3,9 @@ import { random } from './geo.ts'
 
 const maps=new Map<string,THREE.Texture>()
 
-export async function loadSurfaces(loader:THREE.TextureLoader,mobile:boolean) {
+export async function loadSurfaces(picture:(name:string)=>Promise<THREE.Texture>,mobile:boolean) {
   async function load(name:string,file:string) {
-    const texture=await loader.loadAsync(import.meta.env.BASE_URL+'data/'+file+'.webp')
+    const texture=await picture(file)
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping
     texture.anisotropy=mobile?2:4
     if (name==='roof' || name==='roof-normal') texture.repeat.set(2,2)
@@ -13,13 +13,13 @@ export async function loadSurfaces(loader:THREE.TextureLoader,mobile:boolean) {
     maps.set(name,texture)
     return texture
   }
-  const [soil]=await Promise.all([
+  const [soil,...others]=await Promise.all([
     load('soil','soil'),load('patina','patina'),load('roof','tiles'),
     load('masonry','masonry'),
     mobile?null:load('roof-normal','tiles-normal'),
     mobile?null:load('masonry-normal','masonry-normal')
   ])
-  return soil
+  return {soil,all:[soil,...others].filter(t=>t!==null)}
 }
 
 // Cells of the plaster atlas with a full-height window, where balconies belong.

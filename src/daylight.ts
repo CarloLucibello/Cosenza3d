@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import type { Levels } from './detail.ts'
 import { rad } from './geo.ts'
 import { contains, corso, oldTown, west } from './areas.ts'
 
@@ -203,8 +204,10 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material)
   quad.frustumCulled=false
   const screen=new THREE.Camera()
+  // Sees nothing: it only redraws the shadow map, around the same point of view.
+  const blind=new THREE.PerspectiveCamera(1,1,.01,.02)
   renderer.info.autoReset=false
-  return (scene:THREE.Scene)=>{
+  const draw=(scene:THREE.Scene,levels:Levels)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
     pixel.set(1/pixel.x,1/pixel.y)
@@ -213,8 +216,22 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     inverseLens.set(1/m[0],1/m[5])
     renderer.info.reset()
     renderer.setRenderTarget(target)
+    if (renderer.shadowMap.needsUpdate) {
+      levels.all()
+      blind.position.copy(camera.position)
+      renderer.render(scene,blind)
+    }
+    levels.seen(camera.position)
     renderer.render(scene,camera)
     renderer.setRenderTarget(null)
     renderer.render(quad,screen)
   }
+  // Shaders depend on the render target, so they must be compiled with the one they are drawn into.
+  async function compile(scene:THREE.Scene) {
+    renderer.setRenderTarget(target)
+    const ready=renderer.compileAsync(scene,camera)
+    renderer.setRenderTarget(null)
+    await Promise.all([ready,renderer.compileAsync(quad,screen)])
+  }
+  return Object.assign(draw,{compile})
 }

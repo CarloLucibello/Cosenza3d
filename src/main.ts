@@ -7,11 +7,13 @@ import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { daylight, photograph } from './daylight.ts'
+import { detailLevels } from './detail.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, landscape, type Network, rad, westGround } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
+import { loadTexture, nextTask, upload } from './loading.ts'
 import { chart, corsoVisits, westVisits } from './map.ts'
 import { loadSurfaces } from './materials.ts'
 import { addPlaces } from './places.ts'
@@ -39,6 +41,11 @@ function stage(percent:number,phase:string) {
   // Let the browser paint before the next synchronous batch of geometry.
   return new Promise<void>(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)))
 }
+// Within a stage: the page stays responsive without waiting for a frame.
+function step(percent:number) {
+  progress(percent)
+  return nextTask()
+}
 
 async function data<T>(file:string,read:(response:Response)=>Promise<T>) {
   assets.itemStart(file)
@@ -57,6 +64,9 @@ async function dem(file:string) {
   return new Int16Array(await data(file,response=>response.arrayBuffer()))
 }
 
+function picture(name:string) {
+  return loadTexture(import.meta.env.BASE_URL+'data/'+name+'.webp',assets)
+}
 async function start() {
   const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
@@ -91,23 +101,32 @@ async function start() {
   }
   window.addEventListener('resize',resize)
   resize()
+  const canvas=renderer.domElement
+  canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
+  canvas.addEventListener('webglcontextrestored',()=>location.reload())
 
-  const textures=new THREE.TextureLoader(assets)
-  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,soil]=await Promise.all([
+  // Half the side, written by scripts/ortofoto-telefono.py.
+  const photos=mobile?'telefono/':''
+  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,surfaces]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/city.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/corso.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/collegamento.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/ovest.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/valley.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/sky.webp'),
-    textures.loadAsync(import.meta.env.BASE_URL+'data/branches.webp'),
-    loadSurfaces(textures,mobile),
+    picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'ovest'),
+    picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(picture,mobile),
   ])
+  // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
+  for (const map of [cityMap,corsoMap,linkMap,westMap,valleyMap]) {
+    map.colorSpace=THREE.SRGBColorSpace
+    map.anisotropy=4
+  }
+  panorama.colorSpace=THREE.SRGBColorSpace
+  panorama.wrapS=THREE.RepeatWrapping
+  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   await stage(downloadShare,'Preparazione del terreno…')
+  await upload(renderer,[cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,...surfaces.all])
+  await step(56)
   const historic=landscape(near,far,network.rivers,connection)
+  await step(58)
   const rivers=[...network.rivers,...district.network.rivers,...link.network.rivers]
   const treeData=[...network.trees,...link.network.trees,...district.network.trees]
   const {ground,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(westHeights,historic.ground))
@@ -118,14 +137,18 @@ async function start() {
   const bridges=crossings(scene,network.bridges,ground)
   await stage(60,'Costruzione del centro storico…')
   const landmarks=addLandmarks(scene,ground)
+  await step(62)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile)
+  await step(66)
   const shopEdges=addShops(scene,ground,extra.buildings)
   addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
   await stage(70,'Costruzione dei quartieri…')
   const outer=buildWest(scene,district,ground,mobile)
+  await step(73)
   const between=buildLink(scene,link,ground,mobile)
+  await step(76)
   terrain(scene,outer.terrain,[{map:linkMap,area:cityTile},
-    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,soil,true,bank)
+    {map:cityMap,area:oldTownTile},{map:corsoMap,area:corsoTile},{map:westMap,area:westTile}],valleyMap,surfaces.soil,true,bank,mobile)
   await stage(80,'Preparazione di strade e alberi…')
   addPaving(scene,ground)
   const solids=extra.buildings.map(b=>({
@@ -135,12 +158,16 @@ async function start() {
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges]
   const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
   const flight=new Flight(floor,[...structures,...barriers],city)
+  await step(82)
   const trees=vegetation(scene,treeData,ground,mobile,branches,flight.obstacle)
-  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center),
-    ...streetDetails(scene,link.network,ground,flight.obstacle,city),
-    ...streetDetails(scene,district.network,ground,flight.obstacle,west),...addRiverside(scene,ground)]
+  await step(84)
+  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile),
+    ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile),
+    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile),...addRiverside(scene,ground)]
+  await step(86)
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees})
+  await step(88)
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings],link.context)
   await stage(90,'Preparazione della vista…')
@@ -175,17 +202,10 @@ async function start() {
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
   if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt}})
   clearInput=instruments.input.clear
-  // Small parts that are invisible from afar, and with a negative range their stand-ins. The shadows still go into the static map.
-  const fine:[THREE.Mesh,THREE.Sphere,number][]=[]
-  scene.updateMatrixWorld()
-  scene.traverse(o=>{
-    if (!(o instanceof THREE.Mesh) || !(o.userData.range || o.userData.beyond)) return
-    o.geometry.computeBoundingSphere()
-    fine.push([o,o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld),o.userData.range ?? -o.userData.beyond])
-  })
-  const canvas=renderer.domElement
-  canvas.addEventListener('webglcontextlost',()=>fail('Grafica sospesa. Ricarica la scena per riprendere il volo.'))
-  canvas.addEventListener('webglcontextrestored',()=>location.reload())
+  const levels=detailLevels(scene)
+  await step(94)
+  await draw.compile(scene)
+  await step(98)
   document.addEventListener('visibilitychange',()=>{
     instruments.input.clear()
     last=0
@@ -209,16 +229,12 @@ async function start() {
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
     light(x,z,renderer.shadowMap)
-    for (const [mesh,{center,radius},range] of fine) {
-      const near=center.distanceTo(camera.position)-radius<Math.abs(range)
-      mesh.visible=range<0?!near:near || renderer.shadowMap.needsUpdate
-    }
     clock.value+=Math.min(.1,dt)
-    draw(scene)
+    draw(scene,levels)
     if (first) {
       first=false
       progress(100)
-      el('loading').hidden=true
+      el('loading').hidden=!renderer.getContext().isContextLost()
       el('hud').hidden=query.get('hud')==='0'
       document.body.dataset.ready='true'
       performance.mark('flight-ready')

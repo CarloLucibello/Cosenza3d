@@ -3,11 +3,12 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { launch, launchProfile } from './browser.mjs'
+import { measurePhone } from './phone.mjs'
 
 const args=process.argv.slice(2)
 const out=process.env.FLIGHT_OUTPUT || '.cache/flight'
 await mkdir(out,{recursive:true})
-const host=await preview({preview:{host:'127.0.0.1',port:4183,strictPort:false,open:false}})
+const host=await preview({build:{outDir:process.env.DIST||'dist'},preview:{host:'127.0.0.1',port:4183,strictPort:false,open:false}})
 const url=host.resolvedUrls.local[0]+'?check=1'
 const browser=await launch()
 const errors=[]
@@ -365,7 +366,7 @@ async function benchmark(page,seconds,route) {
   } finally {clearInterval(progress)}
 }
 
-try {
+async function desktop() {
   const page=await open()
   await page.waitForFunction(()=>{
     const bar=document.querySelector('#loading progress')
@@ -398,6 +399,13 @@ try {
     const phone=await launchProfile({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
     try {await mobile(phone)} finally {await phone.close()}
   }
+}
+
+try {
+  if (args.includes('--phone') || args.includes('--phone-load')) {
+    const report=await measurePhone(browser,url,errors,args.includes('--phone'))
+    await writeFile(join(out,'phone.json'),JSON.stringify(report,null,2)+'\n')
+  } else await desktop()
   assert.deepEqual(errors,[])
 } finally {
   await browser.close()
