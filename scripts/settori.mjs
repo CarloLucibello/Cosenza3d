@@ -20,7 +20,7 @@ export function griglia(places) {
     for (let i = 0; i < columns.length; i++) {
       const key = columns[i] + (j + 1)
       const x = west + (i + 0.5) * width, z = north + (j + 0.5) * depth
-      cells.set(key, { key, x, z, places: [], ground: new Set() })
+      cells.set(key, { key, x, z, width, depth, places: [], ground: new Set() })
     }
   }
   for (const l of places) {

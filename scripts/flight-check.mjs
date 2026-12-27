@@ -198,6 +198,32 @@ async function walking(page) {
   console.log('A piedi OK · corsa, passeggiata, pausa, ripresa manuale, cambio zona e decollo')
 }
 
+async function reportView(page) {
+  for (const walking of [false, true]) {
+    if (walking) {
+      await page.keyboard.press('t')
+      await page.waitForFunction(()=>!!window.sim.flight.walker)
+      await page.evaluate(()=>{ window.sim.flight.pose.pitch=54; window.sim.flight.pose.heading=-37 })
+    }
+    await page.click('#pause')
+    const snapshot=await pose(page)
+    await page.getByRole('button',{name:'Segnala qui'}).click()
+    await page.waitForURL(/segnala\.html/)
+    const query=new URL(page.url()).searchParams
+    assert.equal(query.has('piedi'),walking)
+    assert.deepEqual(query.get('view').split(',').map(Number),[snapshot.x,snapshot.y,snapshot.z,snapshot.heading,snapshot.pitch])
+    assert.ok(await page.locator('#report-place').inputValue())
+    const target=new URL(await page.locator('#view-link').getAttribute('href'),page.url())
+    target.searchParams.set('check','1')
+    await page.goto(target.href)
+    await ready(page)
+    assert.equal(await page.evaluate(()=>!!window.sim.flight.walker),walking)
+    assert.deepEqual(await pose(page),snapshot)
+  }
+  await page.evaluate(()=>window.sim.visit(0))
+  console.log('Segnalazioni OK · vista e modalità riaperte in volo e a piedi')
+}
+
 async function mobile(phone) {
   const page=await open('',phone)
   await page.locator('#rotate[open]').waitFor()
@@ -384,6 +410,7 @@ async function desktop() {
     await controls(page)
     await connectedCity(page)
     await walking(page)
+    await reportView(page)
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)
       await sleep(300)

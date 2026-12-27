@@ -1,0 +1,40 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { atlanteWeb } from '../scripts/atlante-web.mjs'
+import { catalogo, copertura } from '../scripts/riferimenti.mjs'
+import { griglia } from '../scripts/settori.mjs'
+import { gameHref, poseView, readView, reportHref } from '../src/site/links.ts'
+
+test('l’atlante del sito usa la copertura del catalogo, le sagome e i riferimenti pubblici', () => {
+  const data = atlanteWeb()
+  const catalog = catalogo()
+  const places = catalog.filter(z => z.id !== 'atlante').flatMap(copertura)
+  const cells = griglia(places)
+  assert.equal(Object.keys(data.photos).length, catalog.flatMap(z => z.foto).length)
+  assert.deepEqual(data.cells.map(c => [c.key, c.ground, c.places]), cells.map(c => [c.key, c.ground.size, c.places.map(p => p.id)]))
+  assert.equal(data.places.filter(p => p.tipo === 'isolato' && p.outline).length, places.filter(p => p.tipo === 'isolato').length)
+  const g22 = data.places.find(p => p.id === 'citta-2000_negozi-g22')
+  assert.ok(g22.punto && g22.outline && data.cells.some(c => c.places.includes(g22.id)))
+  assert.equal(g22.counts.frontale + g22.counts.scorcio, 0)
+  assert.ok(g22.counts.alto > 0)
+  assert.ok(data.places.some(p => p.punto === null && p.shots.length))
+  for (const p of data.places) for (const ref of p.shots) assert.ok(data.photos[ref.id])
+  for (const p of Object.values(data.photos)) {
+    assert.equal(new URL(p.url).protocol, 'https:')
+    assert.equal(new URL(p.immagine).protocol, 'https:')
+    assert.ok(!('sha256' in p) && !('path' in p))
+  }
+})
+
+test('una segnalazione porta con sé la vista e la modalità, con percorsi relativi', () => {
+  const view = poseView({ x: 75.6, y: 242.19, z: -36.5, heading: -20, pitch: 58 })
+  const report = new URL(reportHref({ name: 'Piazza Duomo', view, walking: true, reference: 'duomo_facciata' }), 'https://example.org/cosenza/')
+  assert.equal(report.pathname, '/cosenza/segnala.html')
+  assert.equal(report.searchParams.get('luogo'), 'Piazza Duomo')
+  assert.equal(report.searchParams.get('riferimento'), 'duomo_facciata')
+  assert.ok(report.searchParams.has('piedi'))
+  assert.deepEqual(readView(report.searchParams), view)
+  assert.equal(new URL(gameHref(view, true), report).pathname, '/cosenza/gioca.html')
+  for (const input of ['', '1,2,3,4', '0,240,0,,0', 'NaN,240,0,180,0', '501,240,0,180,0'])
+    assert.equal(readView(new URLSearchParams({ view: input })), null)
+})

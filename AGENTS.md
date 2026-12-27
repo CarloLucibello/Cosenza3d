@@ -12,16 +12,20 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | `npm run riferimenti` | Controlla il [catalogo fotografico](docs/riferimenti/README.md) e rigenera l’[indice](docs/riferimenti/indice.md) e l’[atlante](docs/riferimenti/atlante/README.md). |
 | `npm run build` | Controlla i tipi e genera il sito statico in `dist/`. |
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
+| `npm run check:site` | Collauda home, atlante e segnalazioni su desktop e touch dopo la build. |
 | `npm test` | Esegue i controlli del mondo, la build e il collaudo desktop e touch emulato con Playwright. Serve Chrome installato, oppure `CHROME_PATH` con il percorso di un eseguibile Chromium. |
 
 Dopo una build puoi ripetere il collaudo nel browser con `npm run check:flight`. Aggiungi `-- --benchmark` per la misura di 90 secondi o `-- --soak` per quella di 10 minuti. Con `--corso` la misura segue Corso Mazzini. Con `--phone` misura chiamate di disegno, triangoli, memoria GPU stimata e avvio con le impostazioni da telefono. Con `--phone-load` salta i tempi di avvio, che richiedono un computer senza altri carichi. I risultati e le catture finiscono in `.cache/flight/`. [Rapporto di volo](docs/prova-di-volo.md)
 
 Per catturare viste scelte dopo una build usa `node scripts/views.mjs <cartella> "nome=x,y,z,azimut,inclinazione"` oppure `"nome=secondi"` per un punto del volo guidato. Per il volo lungo il Corso usa `"nome=corso:secondi"`. Senza viste cattura tutto il percorso del centro storico. Con `PHONE=1` usa le impostazioni da telefono e con `DIST=<cartella>` un'altra build, per esempio quella precedente.
 
+Per una pagina del sito usa `"nome=pagina:index.html"` oppure `"nome=pagina:contribuisci.html?settore=d1"`. Con `PHONE=portrait` catturi la pagina in verticale.
+
 Per un confronto visivo, apri il gioco con `?tour&hud=0` per seguire il percorso senza interfaccia o con `?t=39&hud=0` per partire da un'inquadratura precisa. Aggiungi `&corso` per usare il volo lungo Corso Mazzini. Per modifiche a comandi o interfaccia, controlla il volo sia con mouse e tastiera sia con i comandi touch, incluso il passaggio da verticale a orizzontale.
 
 ## Scena, coordinate e collisioni
 
+- La home, `contribuisci.html` e `segnala.html` usano `src/site/` senza caricare la scena. Il gioco è in `gioca.html`. La build genera `data/atlante-web.json` dal catalogo in `docs/riferimenti/` tramite `scripts/atlante-web.mjs`.
 - `src/main.ts` assembla la scena e carica i dati tramite `import.meta.env.BASE_URL`. `src/flight.ts` gestisce pilotaggio e traiettoria guidata. I comandi, l'interfaccia e la mappa sono in `src/input.ts`, `src/hud.ts` e `src/map.ts`.
 - Gli edifici e le auto sono raggruppati in settori da 250 m, il terreno vicino in settori da 320 m. Il sito carica all’avvio una scena continua con centro storico, Corso Mazzini e zona ovest.
 - `src/detail.ts` mostra ogni mesh solo alle distanze indicate in `userData`: più vicino di `range`, da `beyond` in poi. Le versioni di uno stesso oggetto condividono `zone` e soglia, e una sola ha `castShadow`. Dopo `upload()` in `src/main.ts` le impostazioni di una texture non hanno più effetto.

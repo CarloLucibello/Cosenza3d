@@ -196,7 +196,7 @@ async function start() {
     const [x,y,z,heading,pitch]=view
     const [px,pz]=insideArea(city,x,z)
     go({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)})
-    if(onFoot) flight.land()
+    if(onFoot && flight.land()) flight.pose.pitch=clamp(pitch,-88,75)
   } else if (destination) {
     go(destination.pose)
     if(onFoot) flight.land(destination.walk)
@@ -259,6 +259,10 @@ function fail(message:string) {
     reload.textContent='Riprova'
     reload.onclick=()=>location.reload()
     status.appendChild(reload)
+    const site=document.createElement('a')
+    site.href='./index.html?sito'
+    site.textContent='Torna al sito'
+    status.appendChild(site)
   }
 }
 start().catch(e=>{

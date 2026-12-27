@@ -1,6 +1,6 @@
 # Cosenza3d
 
-**[Gioca a Cosenza3d nel browser](https://carlolucibello.github.io/cosenza3d-play/)**
+**[Visita il sito di Cosenza3d](https://carlolucibello.github.io/cosenza3d-play/)** · [Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Contribuisci](https://carlolucibello.github.io/cosenza3d-play/contribuisci.html) · [Segnala](https://carlolucibello.github.io/cosenza3d-play/segnala.html)
 
 Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000 e lungo via degli Stadi, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
 
@@ -8,7 +8,7 @@ Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul 
 
 ## Come giocare
 
-Serve un browser con WebGL 2. La barra di caricamento avanza mentre il gioco scarica i dati e costruisce la città. Scompare quando la prima vista è pronta.
+Dal sito scegli **Gioca**. Serve un browser con WebGL 2. La barra di caricamento avanza mentre il gioco scarica i dati e costruisce la città. Scompare quando la prima vista è pronta.
 
 Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per vedere tutta l’area esplorabile, passare al dettaglio di un quartiere e scegliere modalità e partenza.
 
@@ -63,7 +63,7 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma
 
 - Nei browser compatibili, il gioco passa **a schermo intero** al primo tocco sul paesaggio o sui comandi. Per uscire o rientrare, tocca l’icona con i quattro angoli in alto a destra.
 - Sui dispositivi compatibili, l’app installata si apre a schermo intero fin dall’avvio.
-- Su iPhone, apri il gioco in Safari e seleziona **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvia Cosenza3d dalla sua icona per giocare senza la barra del browser. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
+- Su iPhone, seleziona **Gioca**, quindi in Safari scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvia Cosenza3d dalla sua icona per giocare senza la barra del browser. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
 - Tocca l’icona del pedone per scendere a terra o quella del drone per tornare in volo.
 - Muovi la leva sinistra per spostarti. Con la leva destra ruoti e regoli la quota in volo o inclini lo sguardo a piedi.
 - Trascina un dito sul paesaggio per orientare la visuale. Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
@@ -80,7 +80,7 @@ npm ci
 npm run dev
 ```
 
-Apri nel browser l'indirizzo stampato nel terminale. Per partire da un altro punto aggiungi `?luogo=piazza-bilotti`, `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla` o `?luogo=campo-scuola`.
+Apri nel browser l'indirizzo stampato nel terminale. Il sito funziona anche senza WebGL. Seleziona **Gioca** o apri direttamente `gioca.html`. Per partire da un altro punto aggiungi `?luogo=piazza-bilotti`, `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla` o `?luogo=campo-scuola`. I collegamenti alla radice del sito con i parametri del gioco continuano ad aprire la scena.
 
 Per partire a piedi aggiungi `?piedi`, `?piedi=telesio`, `?piedi=duomo` o `?piedi=rendano`. Con `?piedi&tour` la passeggiata parte da sola. Per partire da Piazza dei Bruzi usa `?corso&piedi`, per il campo del Marulla `?luogo=marulla&piedi`.
 
@@ -91,7 +91,15 @@ npm run build
 npm run preview -- --host 0.0.0.0
 ```
 
-## Confrontare il gioco con le foto
+## Contribuire alla ricostruzione
+
+Apri **Contribuisci** dal sito per consultare i 56 settori dell’atlante sulla mappa. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
+
+![Mappa dei riferimenti fotografici, con la copertura dei settori di Cosenza](docs/volo/sito-mappa.jpg)
+
+Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco o preparare una segnalazione con **Contribuisci qui**. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente. La scheda si può copiare o scaricare come testo. La raccolta online e l’invio delle foto sono in preparazione.
+
+### Confrontare il gioco con le foto
 
 Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 56 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini e affiancarle alle viste del gioco nella galleria locale.
 
