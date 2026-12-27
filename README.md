@@ -103,4 +103,4 @@ I comandi touch sono stati collaudati in emulazione. Le prove su iPhone e Androi
 - Rifinire edifici, monumenti e spazi pubblici per rendere riconoscibili i quartieri anche senza le etichette.
 - Caricare i dettagli della città man mano che ci si avvicina e verificare la fluidità del volo su telefoni reali.
 
-[Piano di lavoro](PIANO-COSENZA.md) · [Fonti e crediti](public/data/README.txt) · [Guida per chi contribuisce](AGENTS.md)
+[Attività aperte](https://github.com/CarloLucibello/Cosenza3d/issues) · [Fonti e crediti](public/data/README.txt) · [Guida per chi contribuisce](AGENTS.md)
