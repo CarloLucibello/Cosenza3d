@@ -215,10 +215,13 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       normals[3*i+2]=z/l
     }
     for (let i=0;i<nodes;i++) direct(i,normals[3*i],normals[3*i+1],normals[3*i+2])
-    for (let i=nodes;i<count;i++) {
+    const sloped=(i:number)=>{
       const x=points[3*i], y=points[3*i+1], z=points[3*i+2], slope=(h:number)=>Math.max(-1,Math.min(1,h-y))
       direct(i,-slope(ground(x+1,z)),1,-slope(ground(x,z+1)))
     }
+    for (let i=nodes;i<count;i++) sloped(i)
+    // A node with bank cells all around belongs to no triangle of the full ground, only to the plain cells seen from afar.
+    for (const i of split.keys()) for (const k of [i,i+1,i+n,i+n+1]) if (!normals[3*k+1]) sloped(k)
     for (const first of split.values()) {
       const m=parts+1, inner=[first+m+1,first+m+2,first+2*m+1,first+2*m+2]
       const x=inner.reduce((sum,k)=>sum+normals[3*k],0), y=inner.reduce((sum,k)=>sum+normals[3*k+1],0), z=inner.reduce((sum,k)=>sum+normals[3*k+2],0)

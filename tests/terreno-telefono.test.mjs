@@ -100,6 +100,12 @@ test('Il terreno lontano copre il resto della valle con pochi triangoli e si inc
   for (const [z,y] of distant) assert.ok(Math.abs(inner.get(z)-y)<1e-4,z)
 })
 
+test('Ogni vertice del terreno ha una normale rivolta verso l’alto',()=>{
+  for (const {geometry:{attributes:{normal}},userData} of all) for (let i=0;i<normal.count;i++) {
+    assert.ok(normal.getY(i)>0 && Math.abs(Math.hypot(normal.getX(i),normal.getY(i),normal.getZ(i))-1)<1e-5,'livello '+userData.beyond)
+  }
+})
+
 test('Il cielo ha al più 3.000 triangoli e arriva 20 gradi sotto l’orizzonte',()=>{
   const {sky}=daylight(new Scene(),true,new Texture())
   assert.ok(sky.geometry.index.count/3<=3000)
