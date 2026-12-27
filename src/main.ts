@@ -15,6 +15,7 @@ import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
 import { loadTexture, nextTask, upload } from './loading.ts'
 import { chart, corsoVisits, westVisits } from './map.ts'
+import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
@@ -107,12 +108,13 @@ async function start() {
 
   // Half the side, written by scripts/ortofoto-telefono.py.
   const photos=mobile?'telefono/':''
-  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,surfaces]=await Promise.all([
+  const [near,far,connection,westHeights,buildings,network,link,district,cityMap,corsoMap,linkMap,westMap,valleyMap,panorama,branches,surfaces,pavements]=await Promise.all([
     dem('terrain.bin'),dem('valley.bin'),dem('collegamento.bin'),dem('ovest.bin'),
     loadJSON<Building[]>('buildings.json'),loadJSON<Network>('network.json'),
     loadJSON<LinkDistrict>('collegamento.json'),loadJSON<District>('ovest.json'),
     picture(photos+'city'),picture(photos+'corso'),picture(photos+'collegamento'),picture(photos+'ovest'),
     picture(photos+'valley'),picture('sky'),picture('branches'),loadSurfaces(picture,mobile),
+    loadJSON<Sidewalks>('marciapiedi.json'),
   ])
   // What terrain(), daylight() and vegetation() set too late: textures are not uploaded again when these change.
   for (const map of [cityMap,corsoMap,linkMap,westMap,valleyMap]) {
@@ -143,7 +145,9 @@ async function start() {
   const shopEdges=addShops(scene,ground,extra.buildings)
   addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
   await stage(70,'Costruzione dei quartieri…')
-  const outer=buildWest(scene,district,ground,mobile)
+  const footpaths=sidewalks(scene,pavements,ground,mobile,bank).surface
+  await step(71)
+  const outer=buildWest(scene,district,ground,mobile,footpaths)
   await step(73)
   const between=buildLink(scene,link,ground,mobile)
   await step(76)
@@ -161,12 +165,12 @@ async function start() {
   await step(82)
   const trees=vegetation(scene,treeData,ground,mobile,branches,flight.obstacle)
   await step(84)
-  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile),
-    ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile),
-    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile),...addRiverside(scene,ground)]
+  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile,footpaths),
+    ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile,footpaths),
+    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile,footpaths),...addRiverside(scene,ground)]
   await step(86)
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
-    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees})
+    bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees,sidewalk:footpaths})
   await step(88)
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings],link.context)

@@ -133,7 +133,7 @@ const paint=[0xd3cfc5,0xf5f3ea,0x818991,0x2c3033,0x344c61,0xaf352b,0x8e948f,0x41
 const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
   Math.hypot(x+222,z+428)<34 || Math.hypot(x+586,z+1418)<42
 
-export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center,mobile=false) {
+export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center,mobile=false,sidewalk:Ground=()=>-Infinity) {
   const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
   if (area===west) {
     for (const [x,z,azimuth,n,spacing,lift] of [
@@ -176,7 +176,7 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const p=point(lamp,verge*(width/2+.34))
         if (!clear(p,3)) continue
         const matrix=new THREE.Matrix4().makeRotationY(Math.atan2(dx*verge,dz*verge))
-        lamps.push({matrix:matrix.setPosition(p[0],ground(...p),p[1])})
+        lamps.push({matrix:matrix.setPosition(p[0],Math.max(ground(...p),sidewalk(...p)),p[1])})
         occupied.push(p)
       }
       lamp-=length

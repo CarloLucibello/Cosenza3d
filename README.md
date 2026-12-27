@@ -95,7 +95,7 @@ npm run preview -- --host 0.0.0.0
 
 L’area esplorabile copre **circa 11,8 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000 e via degli Stadi. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
-Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Molte facciate sono generate, con colori e finestre verosimili. Le botteghe, le insegne e gli arredi lungo la passeggiata sono di fantasia. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati.
+Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Molte facciate sono generate, con colori e finestre verosimili. I [marciapiedi](docs/marciapiedi.md) seguono OpenStreetMap dove li segnala e una regola nel resto della città moderna. Le botteghe, le insegne e gli arredi lungo la passeggiata sono di fantasia. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati.
 
 I comandi touch sono stati collaudati in emulazione. Le prove su iPhone e Android fisici sono ancora in programma. [Rapporto di volo](docs/prova-di-volo.md)
 

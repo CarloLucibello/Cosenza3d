@@ -6,10 +6,10 @@ import type { Plant } from '../vegetation.ts'
 
 type Terrain={
   area:Area, ground:Ground, floor:Ground, buildings:Obstacle[], barriers:Obstacle[],
-  bridges:Network['bridges'], furniture:Obstacle[], trees:Plant[]
+  bridges:Network['bridges'], furniture:Obstacle[], trees:Plant[], sidewalk?:Ground
 }
 
-export function walkingSurface({area,ground,floor,buildings,barriers,bridges,furniture,trees}:Terrain):Ground {
+export function walkingSurface({area,ground,floor,buildings,barriers,bridges,furniture,trees,sidewalk=()=>-Infinity}:Terrain):Ground {
   const structures=spatialIndex([...buildings.filter(b=>!b.tread && !b.overhead),...furniture],.45)
   const steps=spatialIndex(buildings.filter(b=>b.tread).map(b=>({...b,top:typeof b.tread==='function'?b.tread:b.top})),0)
   const banks=spatialIndex(barriers,.35)
@@ -37,6 +37,6 @@ export function walkingSurface({area,ground,floor,buildings,barriers,bridges,fur
       }
     }
     if(Math.hypot(floor(x+.2,z)-y,floor(x,z+.2)-y)>.16) return -Infinity
-    return Math.max(y,steps(x,z))
+    return Math.max(y,steps(x,z),sidewalk(x,z))
   }
 }
