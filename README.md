@@ -8,7 +8,9 @@ Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul 
 
 ## Come giocare
 
-Serve un browser con WebGL 2. Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per vedere tutta l’area esplorabile, passare al dettaglio di un quartiere e scegliere modalità e partenza.
+Serve un browser con WebGL 2. La barra di caricamento avanza mentre il gioco scarica i dati e costruisce la città. Scompare quando la prima vista è pronta.
+
+Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per vedere tutta l’area esplorabile, passare al dettaglio di un quartiere e scegliere modalità e partenza.
 
 In volo il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
 

@@ -15,7 +15,7 @@ async function open(query='',context) {
   const page=context?await context.newPage():await browser.newPage({viewport:{width:1440,height:900}})
   page.on('console',m=>{ if(m.type()==='error') errors.push(m.text()) })
   page.on('pageerror',err=>errors.push(String(err)))
-  await page.goto(url+query)
+  await page.goto(url+query,{waitUntil:'domcontentloaded'})
   return page
 }
 const ready=page=>page.waitForFunction(()=>document.body.dataset.ready==='true')
@@ -367,7 +367,14 @@ async function benchmark(page,seconds,route) {
 
 try {
   const page=await open()
+  await page.waitForFunction(()=>{
+    const bar=document.querySelector('#loading progress')
+    return bar?.offsetWidth>0 && bar.position>0 && bar.position<1 &&
+      document.querySelector('#loading-percent').textContent===bar.value+'%'
+  })
   await ready(page)
+  assert.ok(await page.locator('#loading').isHidden())
+  assert.equal(await page.locator('#loading progress').evaluate(bar=>bar.position),1)
   await page.evaluate(()=>document.fonts.ready)
   if (args.includes('--benchmark') || args.includes('--soak')) {
     await sleep(1000)
