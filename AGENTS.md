@@ -1,6 +1,6 @@
 # Istruzioni per lavorare su Cosenza3d
 
-Il gioco è un sito statico in TypeScript, Vite e Three.js con WebGL 2. L'interfaccia e la guida per chi gioca sono in italiano. Aggiorna il README quando cambiano l'avvio, i comandi o l'area esplorabile. [README](README.md) · [Piano di lavoro](PIANO-COSENZA.md)
+Il gioco è un sito statico in TypeScript, Vite e Three.js con WebGL 2. L'interfaccia e la guida per chi gioca sono in italiano. Aggiorna il README quando cambiano l'avvio, i comandi o l'area esplorabile. [README](README.md) · [Attività aperte](https://github.com/CarloLucibello/Cosenza3d/issues)
 
 ## Avvio e collaudo
 

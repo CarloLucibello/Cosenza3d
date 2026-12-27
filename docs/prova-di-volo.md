@@ -2,6 +2,16 @@
 
 Il percorso guidato dura 90 secondi. I test usano la versione statica servita da Vite su localhost, Chrome headless 159.0.8154.113 con Metal su Apple M1 Pro e un'area di rendering di 1440 × 900 pixel.
 
+## Obiettivi
+
+| Misura | Obiettivo |
+|---|---:|
+| FPS mediani su MacBook Pro M1 | 60 |
+| FPS mediani su iPhone con Safari e su Android di fascia media con Chrome | almeno 30 |
+| Dati trasferiti prima di poter volare, a cache vuota | al massimo 15 MB |
+
+In dieci minuti di volo non devono comparire blocchi né una crescita continua della memoria.
+
 ## Risultati
 
 | Build | Durata | Fotogrammi | FPS mediani | p95 | Oltre 100 ms | Trasferimento iniziale |
@@ -97,6 +107,6 @@ Passano i 24 controlli del mondo e il collaudo desktop, a piedi e touch emulato.
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
 
-Restano da verificare i dispositivi fisici. Su iPhone con Safari e Android con Chrome apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzontale e lascia terminare il volo senza toccare le leve. Annota modello, versione del browser, risoluzione, FPS mediani e p95. L'obiettivo del piano è almeno 30 FPS su telefono.
+Restano da verificare i dispositivi fisici. Su iPhone con Safari e Android con Chrome apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzontale e lascia terminare il volo senza toccare le leve. Annota modello, versione del browser, risoluzione, FPS mediani e p95. Riporta i risultati nella [issue #20](https://github.com/CarloLucibello/Cosenza3d/issues/20).
 
-Per la verifica di riconoscibilità avvia `?tour&hud=0` e chiedi a una persona che conosce Cosenza di identificare i luoghi senza anticiparne i nomi. La verifica con un osservatore locale resta aperta.
+Per la verifica di riconoscibilità avvia `?tour&hud=0` e chiedi a una persona che conosce Cosenza di identificare i luoghi senza anticiparne i nomi. La verifica con un osservatore locale resta aperta nella [issue #16](https://github.com/CarloLucibello/Cosenza3d/issues/16).
