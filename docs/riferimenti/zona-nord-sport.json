@@ -1,0 +1,327 @@
+{
+ "zona": "Sport e parco della zona nord",
+ "scheda": "zona-nord-sport",
+ "verifica": "2026-12-27",
+ "luoghi": {
+  "piscina-comunale": {
+   "nome": "Piscina comunale di Cosenza",
+   "tipo": "isolato",
+   "sagome": [
+    "35acd292443145b3-0",
+    "8bb51f6011504d00-0",
+    "403236fe50c34903-0",
+    "0cc00300dbf74ff5-0"
+   ],
+   "gioco": [
+    -1215,
+    265,
+    -3425,
+    320,
+    -34
+   ],
+   "punto": [
+    -1264,
+    -3483
+   ],
+   "sopralluogo": "Riprendere i fronti della vasca coperta, il lato ovest sotto la tribuna e la torre dei tuffi."
+  },
+  "palazzetto": {
+   "nome": "Palazzetto dello sport PalaFerraro",
+   "tipo": "isolato",
+   "sagome": [
+    "2297e3e600684146-0"
+   ],
+   "gioco": [
+    -570,
+    216,
+    -3581,
+    90,
+    -8
+   ],
+   "punto": [
+    -513,
+    -3582
+   ],
+   "sopralluogo": "Riprendere il lato sud con gli ingressi e i lati est e nord."
+  },
+  "parco-nicholas-green": {
+   "nome": "Parco Nicholas Green",
+   "tipo": "luogo",
+   "sagome": [],
+   "gioco": [
+    -780,
+    240,
+    -3745,
+    321,
+    -34
+   ],
+   "punto": [
+    -819,
+    -3794
+   ],
+   "sopralluogo": "Cercare la targa o il monumento a Nicholas Green e misurare la posizione di giochi e panchine."
+  },
+  "laghetti-campagnano": {
+   "nome": "Laghetti del Parco Robinson sul Campagnano",
+   "tipo": "luogo",
+   "sagome": [],
+   "gioco": [
+    -830,
+    228,
+    -3925,
+    0,
+    -38
+   ],
+   "punto": [
+    -835,
+    -3970
+   ],
+   "sopralluogo": "Verificare se i due specchi hanno acqua e fotografare sponde, isolotto e ponticello."
+  },
+  "passerella-campagnano": {
+   "nome": "Passerella ciclopedonale sul Campagnano",
+   "tipo": "luogo",
+   "sagome": [],
+   "gioco": [
+    -712,
+    222,
+    -3975,
+    268,
+    -28
+   ],
+   "punto": [
+    -757,
+    -3982
+   ],
+   "sopralluogo": "Riprendere il piano della passerella e le spalle da terra."
+  }
+ },
+ "foto": [
+  {
+   "id": "piscina-alto-2025",
+   "viste": {
+    "piscina-comunale": "alto"
+   },
+   "direzione": "Dall’alto sopra la vasca, da sud verso nord.",
+   "data": "2025-06-10",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "Corriere della Calabria",
+   "url": "https://www.corrieredellacalabria.it/2025/06/10/cosenza-fare-chiarezza-sulla-gestione-della-piscina-di-campagnano/",
+   "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2025/06/piscina-campagnano-e1749573882907.jpg",
+   "licenza": null,
+   "nota": "Vasca a dieci corsie, pensiline con pannelli scuri, lettini, siepe, ombrelloni, tabellone e scalinata bianca e arancione.",
+   "sha256": "9b83c970efe192a672808e143abb2eb4bcd521c8e66d6f6fb5bc5e9852f5e774"
+  },
+  {
+   "id": "piscina-nord-2025",
+   "viste": {
+    "piscina-comunale": "frontale"
+   },
+   "direzione": "Dal lato sud della vasca verso il corpo basso a nord.",
+   "data": "2025-06-10",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "Cosenza Channel",
+   "url": "https://www.cosenzachannel.it/politica/cosenza-presentata-una-interrogazione-sulla-gestione-della-piscina-di-campagnano-ybng3lls",
+   "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1kdmi4ihl96i78pjp17/0/piscina.jpeg?f=3%3A2",
+   "licenza": null,
+   "nota": "Corpo in mattoni con pensilina e pannelli solari sul tetto, casetta con falde in tegole.",
+   "sha256": "b738a257238e91bdcd6b6c2c021f2a333c2c598636726e4f2547ca55483b9cb2"
+  },
+  {
+   "id": "piscina-tribuna",
+   "viste": {
+    "piscina-comunale": "frontale"
+   },
+   "direzione": "Dal bordo est verso la tribuna.",
+   "data": null,
+   "tipoData": "ignota",
+   "autore": null,
+   "fonte": "InPiscina",
+   "url": "https://inpiscina.it/piscine/25831-piscina-comunale-cosenza/",
+   "immagine": "https://img.inpiscina.it/images/site/msm/piscina-comunale-cosenza-69a6aa7e9e428.jpg",
+   "licenza": null,
+   "nota": "Gradoni chiari, settore con sedute arancioni, scale blu e arancione, ringhiera bianca a croci e pensiline.",
+   "sha256": "0cdaa7430bc5e6de5b1715721fc650d070003270dc3bb9bef2de2719eb47f3d9"
+  },
+  {
+   "id": "piscina-trampolini",
+   "viste": {
+    "piscina-comunale": "scorcio"
+   },
+   "direzione": "Dal bordo sud, sotto i trampolini, verso nord.",
+   "data": null,
+   "tipoData": "ignota",
+   "autore": null,
+   "fonte": "InPiscina",
+   "url": "https://inpiscina.it/piscine/25831-piscina-comunale-cosenza/",
+   "immagine": "https://img.inpiscina.it/images/site/msm/piscina-comunale-cosenza-69a6aa7ee3bd2.jpg",
+   "licenza": null,
+   "nota": "Blocchi di partenza, casotto con la scritta della piscina a est, pannelli blu sul corpo nord.",
+   "sha256": "abb2c4929e74c63dd0aee7831dfce129ea47678b710d75354dcb7f8f146e25ac"
+  },
+  {
+   "id": "piscina-coperta",
+   "viste": {
+    "piscina-comunale": "dettaglio"
+   },
+   "direzione": "Interno della vasca coperta.",
+   "data": null,
+   "tipoData": "ignota",
+   "autore": null,
+   "fonte": "InPiscina",
+   "url": "https://inpiscina.it/piscine/25831-piscina-comunale-cosenza/",
+   "immagine": "https://img.inpiscina.it/images/site/msm/piscina-comunale-cosenza-69a6aa7ecf474.jpg",
+   "licenza": null,
+   "nota": "Copertura con travi in legno lamellare, tribunetta e blocchi di partenza.",
+   "sha256": "a964e689c8014b315c039f3188de4e9186af1df4fec7f16a2840c16a4700b046"
+  },
+  {
+   "id": "palazzetto-ovest",
+   "viste": {
+    "palazzetto": "frontale"
+   },
+   "direzione": "Da ovest, oltre il campo sportivo.",
+   "data": "2009-04-14",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Palazzetto_dello_sport_-_panoramio.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Palazzetto_dello_sport_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Diciotto campate, vetrate inclinate a due file, costoloni in cemento, pareti salmone, cupola bassa scura e canna fumaria.",
+   "sha256": "3c0c767c15ad7d4df897ad3e6fb5105aef4192da49f56311b562c9cee35720dd"
+  },
+  {
+   "id": "palazzetto-stadio",
+   "viste": {
+    "palazzetto": "scorcio"
+   },
+   "direzione": "Da ovest, dallo stadio Marca.",
+   "data": "2010-11-20",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Stadio_Marca_-_panoramio.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/0/03/Stadio_Marca_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Profilo del tamburo e del tetto, davanti al palazzo a vetri.",
+   "sha256": "c641e845a551cbabacbcdd16f4298152b2debdca5c4da0f4cc276affc0fac20d"
+  },
+  {
+   "id": "palazzetto-basamento",
+   "viste": {
+    "palazzetto": "dettaglio"
+   },
+   "direzione": "Dal parcheggio, fianco del tamburo a sinistra.",
+   "data": "2009-10-25",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Agenzia_delle_Entrate_-_panoramio.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/45/Agenzia_delle_Entrate_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Basamento grigio, fascia salmone verticale, cornice e parete inclinata fino alle vetrate.",
+   "sha256": "dd0dcfda401388330a88279e9915b0e811a9392e59ea479f8c1bc1d1382677bd"
+  },
+  {
+   "id": "passerella-drone-2026",
+   "viste": {
+    "passerella-campagnano": "alto",
+    "parco-nicholas-green": "alto",
+    "laghetti-campagnano": "alto"
+   },
+   "direzione": "Dal drone, da est verso la passerella e il laghetto.",
+   "data": "2026-09-10",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "CosenzaOk",
+   "url": "https://www.cosenzaok.it/cosenza-via-al-progetto-per-unire-i-parchi-nicholas-green-e-robinson-approvato-il-piano-da-un-milione-di-euro",
+   "immagine": "https://cdn7.webmaster360.it/2026/09/covers/01M25VQ463TFSHG2XVXSA7QF4S.jpg",
+   "licenza": null,
+   "nota": "Passerella in ferro a traliccio fitto, pista ciclabile rossa, vialetto chiaro e specchio d’acqua oltre gli alberi.",
+   "sha256": "69d1655b8ff1e2a45acb8891fcf074f882fa555ab350de0f8f77e41513e3e63f"
+  },
+  {
+   "id": "green-castello-rampa",
+   "viste": {
+    "parco-nicholas-green": "dettaglio"
+   },
+   "direzione": "Dal castello accessibile verso il prato.",
+   "data": "2023-02-17",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "Gazzetta del Sud",
+   "url": "https://cosenza.gazzettadelsud.it/foto/cronaca/2023/02/17/cosenza-rinasce-il-castello-nel-parco-giochi-nicholas-green-foto-da7480fa-996b-4713-acbe-57bbdddd6d66/",
+   "immagine": "https://assets.gazzettadelsud.it/2023/02/parco-giochi-cosenza.jpg",
+   "licenza": null,
+   "nota": "Rampe e parapetti rossi, pannelli in legno, torretta con tetto azzurro.",
+   "sha256": "eb156a9074386812d77ff770368d94a29b3985141703467812a2ea5bc5210fc9"
+  },
+  {
+   "id": "green-giochi",
+   "viste": {
+    "parco-nicholas-green": "scorcio"
+   },
+   "direzione": "Lungo la passerella del castello, verso gli altri giochi.",
+   "data": "2023-02-17",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "Gazzetta del Sud",
+   "url": "https://cosenza.gazzettadelsud.it/foto/cronaca/2023/02/17/cosenza-rinasce-il-castello-nel-parco-giochi-nicholas-green-foto-da7480fa-996b-4713-acbe-57bbdddd6d66/",
+   "immagine": "https://assets.gazzettadelsud.it/2023/02/parco-giochi-cosenza-1.jpg",
+   "licenza": null,
+   "nota": "Castello, gioco con scivoli giallo e blu, altalene, vaso scuro con panca ad anello, lampioni.",
+   "sha256": "bd77ba9ae44df874b8d473871336f3113974e3db8f5f2de78494c6f9211faf6a"
+  },
+  {
+   "id": "green-targa-rom",
+   "viste": {
+    "parco-nicholas-green": "dettaglio"
+   },
+   "direzione": "Davanti alla targa, con i giochi sullo sfondo.",
+   "data": "2025-04-08",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "QuiCosenza",
+   "url": "https://quicosenza.it/news/cosenza-una-targa-per-celebrare-i-diritti-dei-rom-ancora-troppo-discriminati/",
+   "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/04/una-targa-per-il-popolo-rom.jpg",
+   "licenza": null,
+   "nota": "Targa con la bandiera rom e la scritta dell’8 aprile, cestini rosso, giallo e verde.",
+   "sha256": "cb9678f86746b2972380327606055abe77c6fa6ccb096f6d7fcbb0b767144f72"
+  },
+  {
+   "id": "green-arredi",
+   "viste": {
+    "parco-nicholas-green": "dettaglio"
+   },
+   "direzione": "Particolari dell’area giochi.",
+   "data": "2024-04-15",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "Cosenza Due Punto Zero",
+   "url": "https://www.cosenzaduepuntozero.it/lettere-2-0-cosenza-parco-nicholas-green-nel-degrado-totale-ed-anche-pericoloso-per-i-bambini/",
+   "immagine": "https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/nicholas-green-collage.jpg",
+   "licenza": null,
+   "nota": "Fontanella in ghisa, pavimento rosso delle rampe, scivolo giallo.",
+   "sha256": "4f75ddf6a13321b3f59e91ed1d88fca6933bbe6aba3e2c597b9ab2a0d00e7e81"
+  },
+  {
+   "id": "laghetto-fontana-2002",
+   "viste": {
+    "laghetti-campagnano": "scorcio"
+   },
+   "direzione": "Dalla sponda verso il filare di pini.",
+   "data": "2002-01-01",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Parco_Robinson_Rende_-_panoramio_-_Salvatore_Migliari.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/6/61/Parco_Robinson_Rende_-_panoramio_-_Salvatore_Migliari.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Specchio d’acqua scuro con bordo chiaro basso, isolotto e getto centrale.",
+   "sha256": "f9ae86c25fe689661af71b693d68af885bae6480f10a5dea995988769e404694"
+  }
+ ]
+}

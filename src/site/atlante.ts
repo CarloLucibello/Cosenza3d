@@ -112,6 +112,9 @@ function start(data: Atlas) {
     tile.append(node('span', entry.key.toUpperCase()), node('strong', String(entry.ground)))
     tile.setAttribute('aria-label', entry.nome + ', ' + entry.ground + ' foto da terra' + (missing(entry) ? ', ' + missing(entry) + ' isolati da completare' : ''))
     tile.title = entry.nome
+    const share = (from: number, size: number, start: number, whole: number) => [(from - size / 2 - start + whole / 2) / whole * 100 + '%', size / whole * 100 + '%']
+    ;[tile.style.left, tile.style.width] = share(entry.x, entry.width, data.city.x, data.city.width)
+    ;[tile.style.top, tile.style.height] = share(entry.z, entry.depth, data.city.z, data.city.depth)
     sectorLayer.append(tile)
   }
 

@@ -1,7 +1,7 @@
 import { duration, type Pose, tourPose } from './flight.ts'
 import { type Point, type Network, rad, clamp } from './geo.ts'
 import type { Building } from './buildings.ts'
-import { center, city, contains, corso, oldTown, west, type Area } from './areas.ts'
+import { center, city, contains, corso, north, oldTown, west, type Area } from './areas.ts'
 import { nearestWalk, promenade, walkAt, walkStops } from './walk/route.ts'
 
 // `label` is the map caption: text, offset and alignment around the dot.
@@ -44,6 +44,17 @@ export const westVisits = [
     walk:{x:-2644,z:-2128,heading:49,pitch:1},label:['Campo Scuola',0,108] as Caption},
 ]
 
+export const northVisits = [
+  {id:'vaglio-lise',name:'Stazione di Vaglio Lise',x:26,z:-3162,lift:16,pose:{x:-118,y:248,z:-3150,heading:52,pitch:-17},
+    walk:{x:12,z:-3215.8,heading:91,pitch:8},label:['Vaglio Lise',0,-24] as Caption},
+  {id:'torre-alta',name:'Torre Alta',x:-937,z:-3355,lift:20,pose:{x:-860,y:300,z:-3220,heading:325,pitch:-20},
+    walk:{x:-900,z:-3300,heading:325,pitch:4},label:['Torre Alta',0,-24] as Caption},
+  {id:'parco-green',name:'Parco Nicholas Green',x:-938,z:-3793,lift:6,pose:{x:-780,y:240,z:-3745,heading:321,pitch:-34},
+    walk:{x:-808,z:-3783,heading:315,pitch:0},label:['Parco Green',0,-24] as Caption},
+  {id:'piscina',name:'Piscina comunale',x:-1325,z:-3507,lift:8,pose:{x:-1215,y:265,z:-3425,heading:320,pitch:-34},
+    walk:{x:-1252.6,z:-3454,heading:348,pitch:2},label:['Piscina',0,-24] as Caption},
+]
+
 export function locationName(p:Pose,walking=false) {
   if(walking && contains(center,p.x,p.z)) {
     const {along,distance}=nearestWalk(p.x,p.z)
@@ -61,6 +72,10 @@ export function locationName(p:Pose,walking=false) {
     if (Math.hypot(p.x+2600,p.z+2114)<130) return 'Campo Scuola'
     if (p.x>-1660 && p.x< -1140 && p.z< -2000) return 'Città 2000'
     return 'Via degli Stadi'
+  }
+  if (contains(north,p.x,p.z)) {
+    const near=northVisits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<170)
+    return near?near.id==='vaglio-lise'?'Vaglio Lise':near.name:p.x>-420?'Via Popilia':'Torre Alta'
   }
   if (modern(p)) {
     const [near]=corsoVisits.filter(c=>c.name!=='Corso Mazzini').map(c=>({name:c.name,d:Math.hypot(p.x-c.x,p.z-c.z)})).sort((a,b)=>a.d-b.d)
@@ -132,9 +147,10 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
   const historicPins=walkStops.map(({at,name})=>({...walkAt(at),label:[name,0,-28] as Caption}))
   const corsoWalkPins=corsoVisits.map(({walk,label})=>({...walk,label}))
   const westWalkPins=westVisits.map(({walk,label})=>({...walk,label}))
-  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins]
-  const airPins=[...stops,...visits,...corsoVisits,...westVisits]
-  const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola'])
+  const northWalkPins=northVisits.map(({walk,label})=>({...walk,label}))
+  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins]
+  const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits]
+  const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta'])
   return (canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false)=>{
     const g=canvas.getContext('2d')!
     const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/(walking?142:544)
@@ -147,7 +163,7 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
     g.fillStyle='#243b41'
     g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
     g.drawImage(tile,left-300,top-300,width+600,depth+600)
-    if(full!==west) {
+    if(full!==west && full!==north) {
       g.save()
       g.strokeStyle=walking?'#9df4c8':'#ffda65'
       g.lineWidth=overview?1.5*k:(walking?5:3.6)*k
@@ -159,9 +175,19 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
     if (full) {
       g.lineWidth=2
       g.strokeStyle='#a1b5b69a'
-      g.strokeRect(full.x-full.width/2,full.z-full.depth/2,full.width,full.depth)
+      const parts=full.parts??[full], frame=({x,z,width,depth}:Area,out=0)=>[x-width/2-out,z-depth/2-out,width+2*out,depth+2*out] as const
+      for (const part of parts) {
+        // Without the side shared with another part.
+        const visible=new Path2D()
+        visible.rect(...frame(full,100))
+        for (const other of parts) if (other!==part) visible.rect(...frame(other,2))
+        g.save()
+        g.clip(visible,'evenodd')
+        g.strokeRect(...frame(part))
+        g.restore()
+      }
     }
-    const pins=full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits)
+    const pins=full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits) : full===north ? (walking?northWalkPins:northVisits)
       : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
     for (const {x,z,label:[text,dx,dz,align]} of pins) {
       g.beginPath()
@@ -172,14 +198,15 @@ export function chart(network:Pick<Network,'roads'|'rivers'|'trees'>, buildings:
       g.strokeStyle='#192e36'
       g.stroke()
       if (full && (!overview || overviewLabels.has(text))) {
-        const offset=overview?k*.45:1
+        // On the map of the whole city the east side has no room beside its pins.
+        const flip=overview && align==='left', offset=overview?k*.45:1, tx=x+(flip?-dx:dx)*offset, tz=z+dz*offset
         g.font='800 '+(overview?24:38)*k+'px Manrope'
-        g.textAlign=align??'center'
+        g.textAlign=flip?'right':align??'center'
         g.strokeStyle='#16252f'
         g.lineWidth=(overview?4:8)*k
-        g.strokeText(text,x+dx*offset,z+dz*offset)
+        g.strokeText(text,tx,tz)
         g.fillStyle='#fff'
-        g.fillText(text,x+dx*offset,z+dz*offset)
+        g.fillText(text,tx,tz)
       }
     }
     if (!contains(full ?? city,p.x,p.z)) { g.restore(); return }

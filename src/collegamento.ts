@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { city } from './areas.ts'
+import { city, south } from './areas.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { addContext } from './context.ts'
@@ -9,7 +9,7 @@ export type LinkDistrict={buildings:Building[],context:[Point[],number][],networ
 
 export function buildLink(scene:THREE.Scene,{buildings,context,network}:LinkDistrict,ground:Ground,mobile:boolean) {
   addBuildings(scene,buildings,ground,mobile,city)
-  addContext(scene,context,ground,city)
+  addContext(scene,context,ground,south)
   const bridges=crossings(scene,network.bridges,ground,mobile)
   const solids=buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
   return {structures:solids,bridges}

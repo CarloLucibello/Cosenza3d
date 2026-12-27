@@ -1,11 +1,11 @@
 import * as THREE from 'three'
 
 type Zone=THREE.Sphere|THREE.Box3
-type Level={mesh:THREE.Mesh, zone:Zone, from:number, to:number}
+type Level={mesh:THREE.Object3D, zone:Zone, from:number, to:number}
 export type Levels={all:()=>void, seen:(eye:THREE.Vector3)=>void}
 
 /**
- * Meshes shown only at some distances: closer than `userData.range` and from `userData.beyond` on. The distance is
+ * Meshes, or groups with a `zone`, shown only at some distances: closer than `userData.range` and from `userData.beyond` on. The distance is
  * measured from the bounding sphere of the mesh or from `userData.zone`, in world coordinates, which the versions of
  * one object share so that exactly one of them is visible.
  * The static shadow map is drawn with every level present: `castShadow` picks the version that casts.
@@ -14,11 +14,13 @@ export function detailLevels(scene:THREE.Scene):Levels {
   const levels:Level[]=[]
   scene.updateMatrixWorld()
   scene.traverse(o=>{
-    if (!(o instanceof THREE.Mesh)) return
     const {range:to=Infinity,beyond:from=-Infinity,zone}=o.userData as {range?:number,beyond?:number,zone?:Zone}
     if (to===Infinity && from===-Infinity) return
-    if (!zone) o.geometry.computeBoundingSphere()
-    levels.push({mesh:o,from,to,zone:zone ?? o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld)})
+    if (zone) levels.push({mesh:o,from,to,zone})
+    else if (o instanceof THREE.Mesh) {
+      o.geometry.computeBoundingSphere()
+      levels.push({mesh:o,from,to,zone:o.geometry.boundingSphere!.clone().applyMatrix4(o.matrixWorld)})
+    }
   })
   return {
     all() { for (const {mesh} of levels) mesh.visible=true },

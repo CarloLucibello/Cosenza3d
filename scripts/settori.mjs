@@ -1,26 +1,31 @@
-import { city, contains } from '../src/areas.ts'
+import { contains, north, south } from '../src/areas.ts'
 
-const columns = 'abcdefgh'
-const rows = 7
-const west = city.x - city.width / 2
-const north = city.z - city.depth / 2
-const width = city.width / columns.length
-const depth = city.depth / rows
+// One grid for each part of the city: a new part gets letters of its own, so that the old sectors never move.
+export const griglie = [
+  { area: south, columns: 'abcdefgh', rows: 7 },
+  { area: north, columns: 'ijklmn', rows: 4 },
+].map(({ area, columns, rows }) => ({
+  area, columns, rows, width: area.width / columns.length, depth: area.depth / rows,
+  west: area.x - area.width / 2, north: area.z - area.depth / 2,
+}))
 
 export function settore(point) {
-  if (!point || !contains(city, ...point)) return null
-  const i = Math.min(columns.length - 1, Math.floor((point[0] - west) / width))
-  const j = Math.min(rows - 1, Math.floor((point[1] - north) / depth))
-  return columns[i] + (j + 1)
+  const grid = point && griglie.find(({ area }) => contains(area, ...point))
+  if (!grid) return null
+  const i = Math.min(grid.columns.length - 1, Math.floor((point[0] - grid.west) / grid.width))
+  const j = Math.min(grid.rows - 1, Math.floor((point[1] - grid.north) / grid.depth))
+  return grid.columns[i] + (j + 1)
 }
 
 export function griglia(places) {
   const cells = new Map()
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < columns.length; i++) {
-      const key = columns[i] + (j + 1)
-      const x = west + (i + 0.5) * width, z = north + (j + 0.5) * depth
-      cells.set(key, { key, x, z, width, depth, places: [], ground: new Set() })
+  for (const { columns, rows, west, north, width, depth } of griglie) {
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < columns.length; i++) {
+        const key = columns[i] + (j + 1)
+        const x = west + (i + 0.5) * width, z = north + (j + 0.5) * depth
+        cells.set(key, { key, x, z, width, depth, places: [], ground: new Set() })
+      }
     }
   }
   for (const l of places) {

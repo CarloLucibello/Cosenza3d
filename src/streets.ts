@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
 import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
-import { center, contains, west } from './areas.ts'
+import { center, contains, north, west } from './areas.ts'
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
   const color=new THREE.Color(hex), count=geometry.getAttribute('position').count
@@ -129,7 +129,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
     }
   }
   for (const [path,width] of network.roads) {
-    if (area===west && width===11) continue
+    // The motorway.
+    if ((area===west || area===north) && width===11) continue
     if (width<7.5 && width!==5.1) continue
     const wide=width>=7.5
     let lamp=wide?9+11*rng():Infinity, car=6+rng()*(wide?12:32)

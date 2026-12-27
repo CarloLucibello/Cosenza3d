@@ -1,9 +1,9 @@
 import * as THREE from 'three'
 import { rad } from './geo.ts'
-import { city, corso, oldTown, west, type Area } from './areas.ts'
+import { city, corso, north, oldTown, west, type Area } from './areas.ts'
 import { type Flight, type Pose, type Route, duration, tourPose } from './flight.ts'
 import { controls } from './input.ts'
-import { type chart, corsoVisits, locationName, modern, stops, visits, westVisits } from './map.ts'
+import { type chart, corsoVisits, locationName, modern, northVisits, stops, visits, westVisits } from './map.ts'
 import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
 import { poseView, reportHref } from './site/links.ts'
 
@@ -57,7 +57,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   let labels=true, guided=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
   let noLandingUntil=0
   let samples:number[]|null=null
-  const marks=[...stops,...westVisits,...corsoVisits.map(v=>({...v,lift:20}))].map((stop,i)=>{
+  const marks=[...stops,...westVisits,...northVisits,...corsoVisits.map(v=>({...v,lift:20}))].map((stop,i)=>{
     const button=document.createElement('button')
     button.className=i===0?'mark river':'mark'
     button.innerHTML='<span>'+stop.name+'<em></em></span>'
@@ -65,7 +65,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     button.onclick=()=>jump('t' in stop?stop.t:stop.pose)
     el('marks').append(button)
     const target=new THREE.Vector3(stop.x,0,stop.z)
-    return {button, distance:button.querySelector('em')!, target,lift:stop.lift,width:[152,110,239,135,162,251,153,150,145,175,145,130][i],river:i===0}
+    return {button, distance:button.querySelector('em')!, target,lift:stop.lift,width:[152,110,239,135,162,251,153,215,120,205,155,150,145,175,145,130][i],river:i===0}
   })
 
   function jump(t:number|Pose=0,route:Route='centro') {
@@ -189,15 +189,15 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
         '<p>'+sorted.length+' fotogrammi in '+duration+' secondi di volo. Il 95% ha richiesto al massimo '+number(percentile(.95))+' ms.</p>'
       action('speed','Ripeti la prova',measure,duration+' s')
     } else if (page==='map') {
-      body.innerHTML='<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button></div>'+
-        '<canvas id="atlas" width="880" height="796" aria-label="Mappa di Cosenza"></canvas><div id="destinations">'+
+      body.innerHTML='<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button><button>Torre Alta e Vaglio Lise</button></div>'+
+        '<canvas id="atlas" aria-label="Mappa di Cosenza"></canvas><div id="destinations">'+
         '<div id="travel"><button>'+svg('drone')+'In volo</button><button>'+svg('walk')+'A piedi</button></div>'+
         '<div id="locations" aria-live="polite"></div></div>'
       const buttons=body.querySelectorAll<HTMLButtonElement>('#areas button')
       const travel=body.querySelectorAll<HTMLButtonElement>('#travel button')
       const atlas=el<HTMLCanvasElement>('atlas'), list=el('locations')
       actions=list
-      const districts=[city,oldTown,corso,west]
+      const districts=[city,oldTown,corso,west,north]
       let pedestrian=!!flight.walker, selected=city
       function display(area:Area) {
         selected=area
@@ -206,9 +206,10 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
         districts.forEach((d,i)=>buttons[i].setAttribute('aria-pressed',String(d===area)))
         list.replaceChildren()
         list.scrollTop=0
-        atlas.height=all?796:area===west?468:880
+        atlas.width=all?660:880
+        atlas.height=all?868:area===west?468:area===north?568:880
         drawMap(atlas,flight.pose,area,pedestrian)
-        const departures=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[])]
+        const departures=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[]),...(all || area===north?northVisits:[])]
         if(pedestrian) {
           if(historic) {
             for(const {at,name} of walkStops) action('walk',name,()=>walkFrom(at),'↗')

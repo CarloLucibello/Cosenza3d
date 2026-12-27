@@ -32,7 +32,7 @@ TILES = ROOT / ".cache/lidar/tavole"
 INDEX = "https://gis.platform.sim.mase.gov.it/portalgis/rest/services/Hosted/Grigliato_lidar/FeatureServer/2/query"
 SERVICE = "https://sim.mase.gov.it/core/api/esri/api/v1/downloads"
 ORIGIN_E, ORIGIN_N = 608550, 4349660
-CITY = (605000, 4347000, 611500, 4353500)  # the whole town, EPSG:32633
+CITY = (605000, 4347000, 611500, 4354800)  # the whole town and the southern edge of Rende, EPSG:32633
 # Bare ground, first return (roofs and crowns), last return (roofs without most of the crowns).
 PRODUCTS = {"dtm": "dtm_1x1", "first": "dsm_first_1x1", "last": "dsm_last_1x1"}
 SUFFIX = {"dtm": "DTM", "first": "DSMFirst", "last": "DSMLast"}

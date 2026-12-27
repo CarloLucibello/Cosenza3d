@@ -91,7 +91,7 @@ function makeGeometry(batch: Batch) {
   return geometry;
 }
 
-export function addContext(scene: THREE.Scene, context: [Point[], number][], ground: (x: number, z: number) => number, district=center): void {
+export function addContext(scene: THREE.Object3D, context: [Point[], number][], ground: (x: number, z: number) => number, district=center, levels?: object): void {
   const zones = new Map<string, Batch>();
   for (let i = 0; i < context.length; i++) {
     const [inputRing, height] = context[i];
@@ -104,7 +104,8 @@ export function addContext(scene: THREE.Scene, context: [Point[], number][], gro
     const z = ring.reduce((sum, p) => sum + p[1], 0) / ring.length;
     if (Math.hypot(x-district.x, z-district.z) > 3200) continue;
 
-    const key = `${Math.floor(x / 2000)},${Math.floor(z / 2000)}`;
+    // Blocks that stand for a whole district from afar are one mesh.
+    const key = levels ? '' : `${Math.floor(x / 2000)},${Math.floor(z / 2000)}`;
     let batch = zones.get(key);
     if (!batch) zones.set(key, batch = makeBatch());
     addContextBuilding(batch, ring, height, ground, seeded(i + 1));
@@ -114,6 +115,7 @@ export function addContext(scene: THREE.Scene, context: [Point[], number][], gro
   for (const batch of zones.values()) {
     if (!batch.indices.length) continue;
     const mesh = new THREE.Mesh(makeGeometry(batch), material);
+    Object.assign(mesh.userData, levels);
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     scene.add(mesh);

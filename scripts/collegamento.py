@@ -8,6 +8,7 @@
 
 import json
 from pathlib import Path
+from typing import NamedTuple
 
 import numpy as np
 import shapely
@@ -26,13 +27,25 @@ from terrain import near_grid, save
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data"
 OSM_LINK = ROOT / ".cache/osm/collegamento.json"
-X0, Z0, X1, Z1 = -3420, -3120, 750, 750
+
+
+class Sheet(NamedTuple):
+    """A rectangle with its own ground and ground texture: west, north, east, south and pixels."""
+    name: str
+    bounds: tuple[int, int, int, int]
+    size: tuple[int, int]
+
+
+SHEET = Sheet("collegamento", (-3420, -3120, 750, 750), (4096, 3800))
+NORTH = Sheet("nord", (-2300, -4660, 750, -2560), (3072, 2112))  # drawn by scripts/nord.py
+X0, Z0, X1, Z1 = SHEET.bounds
 STEP = 5
-WIDTH, HEIGHT = 4096, 3800
 QUERY = """[out:json][timeout:120][bbox:39.2825,16.219,39.319,16.268];
 (way[highway];way[waterway];way[landuse];way[natural~"^(water|wood|scrub|grassland)$"];
 way[leisure~"^(park|garden|pitch)$"];way[railway=rail];way[place=square];);out geom;"""
 TILE = box(X0, Z0, X1, Z1)
+NORTH_TILE = box(*NORTH.bounds)
+DRAWN = unary_union((TILE, NORTH_TILE))  # the sheets with houses of their own
 DETAILS = unary_union((box(-500, -500, 500, 500), box(-770, -1520, 0, -450),
                        box(-3180, -2820, -780, -1560)))
 WEST_NETWORK = box(-3420, -3120, -540, -1320)
@@ -72,11 +85,11 @@ def building_items():
         for poly in rings(geom):
             if poly.intersects(TILE):
                 jobs.append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
-            elif poly.intersects(CONTEXT_AREA):
+            elif poly.intersects(CONTEXT_AREA) and not poly.intersects(NORTH_TILE):
                 distant.append((poly, h))
     context = []
     for ring, h in json.loads((DATA / "context.json").read_text()) + west["context"]:
-        if len(ring) > 2 and not Polygon(ring).envelope.intersects(TILE):
+        if len(ring) > 2 and not Polygon(ring).envelope.intersects(DRAWN):
             context.append((ring, h))
     heights = building_data.overall(*zip(*distant), CONTEXT_AREA.bounds)
     context += [(building_data.local_points(poly.simplify(1.0).exterior.coords[:-1], integer=True), h)
@@ -86,6 +99,10 @@ def building_items():
     return building_data.assemble(jobs, (X0 - 60, Z0 - 60, X1 + 60, Z1 + 60), kept), list(unique.values())
 
 
+def polygons(geom):
+    return [g for g in getattr(geom, "geoms", [geom]) if g.geom_type == "Polygon" and g.area > 5]
+
+
 def path_parts(points, clip=TILE, exclude=None):
     line = LineString(points).intersection(clip)
     if exclude is not None:
@@ -93,6 +110,15 @@ def path_parts(points, clip=TILE, exclude=None):
     for part in getattr(line, "geoms", [line]):
         if part.geom_type == "LineString" and part.length > 0.5:
             yield [[round(x, 1), round(z, 1)] for x, z in part.simplify(0.25).coords]
+
+
+def width_of(kind, tags):
+    try:
+        if "width" in tags:
+            return max(1, min(18, float(tags["width"].strip(" m"))))
+    except ValueError:
+        pass
+    return WIDTHS.get(kind, 5)
 
 
 def osm_network():
@@ -117,13 +143,7 @@ def osm_network():
                 rivers.append({"name": name or "waterway", "p": path, "w": width})
         kind = tags.get("highway") or tags.get("railway")
         if kind and kind not in ("construction", "proposed", "platform", "abandoned", "raceway"):
-            width = WIDTHS.get(kind, 5)
-            try:
-                if "width" in tags:
-                    width = max(1, min(18, float(tags["width"].strip(" m"))))
-            except ValueError:
-                pass
-            road = {"w": width, "kind": kind, "id": way["id"],
+            road = {"w": width_of(kind, tags), "kind": kind, "id": way["id"],
                     "bridge": tags.get("bridge", "no") != "no", "name": name}
             surface_roads.extend(dict(road, p=path) for path in path_parts(points))
             for path in path_parts(points, TILE, NETWORK_EXCLUDE):
@@ -138,26 +158,24 @@ def osm_network():
             if tags.get("area") == "yes" and tags.get("highway") in ("pedestrian", "footway"):
                 category = "square"
             if category:
-                clipped = Polygon(points).intersection(TILE).difference(DETAILS)
-                for poly in getattr(clipped, "geoms", [clipped]):
-                    if poly.geom_type == "Polygon" and poly.area > 5:
-                        areas.append((category, list(poly.exterior.coords)))
+                areas += [(category, list(poly.exterior.coords))
+                          for poly in polygons(Polygon(points).intersection(TILE).difference(DETAILS))]
     print(f"OSM ({source.name}): {len(roads)} tratti stradali, {len(rivers)} tratti d'acqua, {len(areas)} aree")
     return {"roads": [[r["p"], r["w"]] for r in roads], "rivers": rivers,
             "bridges": bridges, "trees": []}, surface_roads, areas
 
 
-def measured_ground(cover, dem, urban, lawn):
+def measured_ground(sheet, cover, dem, urban, lawn):
     """Natural ground from the LiDAR survey: crowns by species, olive groves, shrubs, terraces, meadow, dry grass and soil."""
-    bounds, size = (X0, Z0, X1, Z1), (WIDTH, HEIGHT)
-    scale = (WIDTH / (X1 - X0), HEIGHT / (Z1 - Z0))
+    bounds, size = sheet.bounds, sheet.size
+    scale = (size[0] / (bounds[2] - bounds[0]), size[1] / (bounds[3] - bounds[1]))
     lid = canopy.fields(cover, bounds, size, scale)
     P = PALETTE
     n_big = fbm(size, bounds, [(260, 1), (90, .7)])
     n_mid = fbm(size, bounds, [(45, 1), (14, .6)])
     n_fine = fbm(size, bounds, [(6, 1), (2.2, .7)])
     plots = fbm(size, bounds, [(130, 1)])
-    gy, gx = np.gradient(dem, (Z1 - Z0) / HEIGHT, (X1 - X0) / WIDTH)
+    gy, gx = np.gradient(dem, 1 / scale[1], 1 / scale[0])
     south = np.clip(-gy / (np.hypot(gx, gy) + 1e-3), -1, 1) * smooth(lid["slope"], 2, 8)
     slope = lid["slope"] + 3.2 * n_mid
     crown = lid["crown"]
@@ -193,53 +211,56 @@ def measured_ground(cover, dem, urban, lawn):
     return ndi.gaussian_filter(col, (.9, .9, 0))
 
 
-def valley_colors():
+def valley_colors(sheet):
     """The far texture of scripts/streets.py under the whole sheet, to meet it at the edge."""
     valley = Image.open(DATA / "valley.webp").convert("RGB")
     k = valley.width / 12000
-    return np.asarray(valley.transform((WIDTH, HEIGHT), Image.Transform.AFFINE, (
-        (X1 - X0) / WIDTH * k, 0, (X0 + 6000) * k, 0, (Z1 - Z0) / HEIGHT * k, (Z0 + 6000) * k), Image.Resampling.BILINEAR), np.float32)
+    (x0, z0, x1, z1), (cols, rows) = sheet.bounds, sheet.size
+    return np.asarray(valley.transform(sheet.size, Image.Transform.AFFINE, (
+        (x1 - x0) / cols * k, 0, (x0 + 6000) * k, 0, (z1 - z0) / rows * k, (z0 + 6000) * k), Image.Resampling.BILINEAR), np.float32)
 
 
-def texture(items, roads, rivers, areas, dem, cover):
+def texture(sheet, items, roads, rivers, areas, dem, cover):
+    (x0, z0, x1, z1), (cols, rows) = sheet.bounds, sheet.size
     dem = np.asarray(Image.fromarray(dem.astype(np.float32), "F").resize(
-        (WIDTH, HEIGHT), Image.Resampling.BICUBIC), np.float32)
-    color = valley_colors()
+        sheet.size, Image.Resampling.BICUBIC), np.float32)
+    color = valley_colors(sheet)
 
     def xy(points):
-        return [(round((x - X0) * WIDTH / (X1 - X0)), round((z - Z0) * HEIGHT / (Z1 - Z0)))
+        return [(round((x - x0) * cols / (x1 - x0)), round((z - z0) * rows / (z1 - z0)))
                 for x, z in points]
 
-    density = Image.new("L", (WIDTH, HEIGHT))
+    density = Image.new("L", sheet.size)
     mask = ImageDraw.Draw(density)
     for building in items:
         mask.polygon(xy(building["ring"]), fill=255)
     urban = np.clip(np.asarray(density.filter(ImageFilter.GaussianBlur(14)), np.float32) / 74, 0, 1)
-    # Next to the valley the ground takes its colours, so that the sheet meets it without a seam.
-    across = np.minimum(np.minimum(np.arange(WIDTH) * (X1 - X0) / WIDTH, (WIDTH - np.arange(WIDTH)) * (X1 - X0) / WIDTH)[None, :],
-                        np.minimum(np.arange(HEIGHT) * (Z1 - Z0) / HEIGHT, (HEIGHT - np.arange(HEIGHT)) * (Z1 - Z0) / HEIGHT)[:, None])
+    # Next to the valley the ground takes its colours, so that the sheets meet it without a seam.
+    xs, zs = x0 + np.arange(cols) * (x1 - x0) / cols, z0 + np.arange(rows) * (z1 - z0) / rows
+    across = np.maximum(*(np.minimum(np.minimum(xs - west, east - xs)[None, :], np.minimum(zs - north, south - zs)[:, None])
+                          for west, north, east, south in (SHEET.bounds, NORTH.bounds)))
     reach = smooth(across, 0, FADE).astype(np.float32)[..., None]
-    lawns = Image.new("L", (WIDTH, HEIGHT))
+    lawns = Image.new("L", sheet.size)
     lawn_draw = ImageDraw.Draw(lawns)
     for category, polygon in areas:
         if category in {"park", "garden", "cemetery"}:
             lawn_draw.polygon(xy(polygon), fill=255)
     lawn = np.asarray(lawns.filter(ImageFilter.GaussianBlur(1.5)), np.float32) / 255
-    color = color + (measured_ground(cover, dem, urban, lawn) - color) * reach
+    color = color + (measured_ground(sheet, cover, dem, urban, lawn) - color) * reach
     color += (np.array((160, 153, 135), dtype=np.float32) - color) * urban[..., None]
     image = Image.fromarray(color.astype(np.uint8), "RGB")
     draw = ImageDraw.Draw(image)
 
     colors = {"water": (76, 102, 111), "pitch": (102, 132, 71),
               "commercial": (158, 150, 131), "industrial": (158, 150, 131), "retail": (158, 150, 131),
-              "square": (193, 180, 157)}
+              "square": (193, 180, 157), "parking": (146, 142, 134)}
     for category, polygon in areas:
         if category not in VEGETATION:
             draw.polygon(xy(polygon), fill=colors.get(category, (115, 137, 79)))
     for building in items:
         draw.polygon(xy(building["ring"]), fill=(177, 168, 151))
     for river in rivers:
-        draw.line(xy(river["p"]), fill=(78, 105, 113), width=max(2, round(river["w"] * WIDTH / (X1 - X0))), joint="curve")
+        draw.line(xy(river["p"]), fill=(78, 105, 113), width=max(2, round(river["w"] * cols / (x1 - x0))), joint="curve")
     paths = {"path", "steps", "pedestrian", "footway", "cycleway", "track"}
     ordered = sorted(roads, key=lambda r: r["w"])
     for border in (True, False):
@@ -254,19 +275,20 @@ def texture(items, roads, rivers, areas, dem, cover):
                 tint = (122, 105, 87)
             else:
                 tint = (106, 105, 102) if width >= 6 else (131, 126, 118)
-            draw.line(xy(road["p"]), fill=tint, width=max(1, round(width * WIDTH / (X1 - X0))), joint="curve")
+            draw.line(xy(road["p"]), fill=tint, width=max(1, round(width * cols / (x1 - x0))), joint="curve")
     for road in ordered:
         if road["w"] < 7 or road["kind"] in paths or road["bridge"]:
             continue
         line = LineString(road["p"])
         for d in np.arange(4, line.length - 5, 8):
             draw.line(xy([line.interpolate(s).coords[0] for s in (d, d + 2.8)]), fill=(155, 150, 138))
-    image.save(DATA / "collegamento.webp", quality=54, method=5)
+    image.save(DATA / f"{sheet.name}.webp", quality=54, method=5)
 
 
-def survey_cover(items, roads, rivers, areas):
+def survey_cover(sheet, items, roads, rivers, areas):
     """LiDAR survey of the whole sheet: crowns, species and ground cover."""
-    return canopy.measure([b["ring"] for b in items], roads, rivers, areas, (X0 - 20, Z0 - 20, X1 + 20, Z1 + 20))
+    x0, z0, x1, z1 = sheet.bounds
+    return canopy.measure([b["ring"] for b in items], roads, rivers, areas, (x0 - 20, z0 - 20, x1 + 20, z1 + 20))
 
 
 def tree_exclusion():
@@ -288,9 +310,9 @@ def main():
     items, context = building_items()
     network, roads, areas = osm_network()
     rivers = [*network["rivers"], *json.loads((DATA / "network.json").read_text())["rivers"]]
-    cover = survey_cover(items, roads, rivers, areas)
+    cover = survey_cover(SHEET, items, roads, rivers, areas)
     network["trees"] = tree_items(cover)
-    texture(items, roads, rivers, areas, dem, cover)
+    texture(SHEET, items, roads, rivers, areas, dem, cover)
     out = {"buildings": items, "context": context, "network": network}
     (DATA / "collegamento.json").write_text(json.dumps(out, separators=(",", ":"), ensure_ascii=False) + "\n")
     print(f"Scritti collegamento.bin {dem.shape[1]}×{dem.shape[0]} a {STEP} m, collegamento.json e collegamento.webp")

@@ -351,7 +351,7 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
   obstacles.push({ring:[point(0,-w/2-.5),point(0,w/2+.5),point(length,w/2+.5),point(length,-w/2-.5)],top:peak+1.28})
 }
 
-export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:Ground, mobile=false):Obstacle[] {
+export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], ground:Ground, mobile=false):Obstacle[] {
   const shapes:[THREE.Matrix4,number][]=[]
   const obstacles:Obstacle[]=[]
   const detailed=makeBatch()

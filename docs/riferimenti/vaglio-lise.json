@@ -1,0 +1,233 @@
+{
+  "zona": "Stazione di Vaglio Lise",
+  "scheda": "vaglio-lise",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "fabbricato": {
+      "nome": "Stazione di Vaglio Lise, fabbricato viaggiatori",
+      "tipo": "isolato",
+      "sagome": [
+        "d0dc2aafc71a4bbc-0"
+      ],
+      "gioco": [
+        -118,
+        248,
+        -3150,
+        52,
+        -17
+      ],
+      "sopralluogo": "Riprendere il fronte verso i binari, il retro delle torri, il piano basso sotto il piazzale e la rampa di accesso.",
+      "punto": [
+        29,
+        -3257
+      ]
+    },
+    "banchine": {
+      "nome": "Banchine e pensiline di Vaglio Lise",
+      "tipo": "luogo",
+      "sagome": [
+        "9beb70612d0d4149-0",
+        "374939c5208c4723-0",
+        "4f79d1abb2f94425-0",
+        "11dc0cb837f64628-0"
+      ],
+      "gioco": [
+        200,
+        260,
+        -3250,
+        260,
+        -15
+      ],
+      "sopralluogo": "Controllare numerazione dei binari, passo dei pilastri, sottopasso, arcate e cartelli attuali.",
+      "punto": [
+        112,
+        -3276
+      ]
+    },
+    "scalo": {
+      "nome": "Capannoni dello scalo di Vaglio Lise",
+      "tipo": "luogo",
+      "sagome": [
+        "993213c646134e8c-0",
+        "62d94682b32d436e-0",
+        "4a2d7d2beff34f2e-0"
+      ],
+      "gioco": [
+        142,
+        235,
+        -3211,
+        77,
+        -14
+      ],
+      "sopralluogo": "Fotografare la torre dell’acqua, il capannone merci a nord e il lato orientale dell’officina.",
+      "punto": [
+        199,
+        -3221
+      ]
+    }
+  },
+  "foto": [
+    {
+      "id": "vl-ingresso",
+      "viste": {
+        "fabbricato": "frontale"
+      },
+      "direzione": "Dal piazzale superiore, di fronte all’ingresso.",
+      "data": "2021-03",
+      "tipoData": "caricamento",
+      "autore": "Alberto Sinigaglia",
+      "fonte": "Atlante dell'architettura contemporanea, Ministero della Cultura",
+      "url": "https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/",
+      "immagine": "https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-03.jpg",
+      "licenza": null,
+      "nota": "Insegna azzurra Cosenza, portico a pilastri, fascia vetrata e volumi superiori con parapetti verdi. Credito sull’immagine: © 2020 MiBACT.",
+      "sha256": "945a8df6cd1dc5ea8920ea4089bc79a087457d5eee8b662710dbba14c2e2434f"
+    },
+    {
+      "id": "vl-torri-nord",
+      "viste": {
+        "fabbricato": "scorcio"
+      },
+      "direzione": "Dal piazzale verso nord.",
+      "data": "2021-03",
+      "tipoData": "caricamento",
+      "autore": "Alberto Sinigaglia",
+      "fonte": "Atlante dell'architettura contemporanea, Ministero della Cultura",
+      "url": "https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/",
+      "immagine": "https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-01.jpg",
+      "licenza": null,
+      "nota": "Torri degli uffici su pilotis, cornici di piano, finestre a nastro, cilindri delle scale e guardrail delle rampe. Credito sull’immagine: © 2020 MiBACT.",
+      "sha256": "4fa90d21b4e18a476d96e45a27478b65f76a6c09c31e10532223bbf6e14d959a"
+    },
+    {
+      "id": "vl-torre-sud",
+      "viste": {
+        "fabbricato": "scorcio"
+      },
+      "direzione": "Dal piazzale verso sud.",
+      "data": "2021-03",
+      "tipoData": "caricamento",
+      "autore": "Alberto Sinigaglia",
+      "fonte": "Atlante dell'architettura contemporanea, Ministero della Cultura",
+      "url": "https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/",
+      "immagine": "https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-02.jpg",
+      "licenza": null,
+      "nota": "Torre sud con parapetti verdi e antenne, soletta dell’atrio su pilastri, rampa nel vuoto del piazzale. Credito sull’immagine: © 2020 MiBACT.",
+      "sha256": "41a2527d91002ebfc652bf3402198200bcda71c154f48c49676747d619af7ba2"
+    },
+    {
+      "id": "vl-atrio",
+      "viste": {
+        "fabbricato": "dettaglio"
+      },
+      "direzione": "Dentro l’atrio al piano del piazzale.",
+      "data": "2021-03",
+      "tipoData": "caricamento",
+      "autore": "Alberto Sinigaglia",
+      "fonte": "Atlante dell'architettura contemporanea, Ministero della Cultura",
+      "url": "https://atlantearchitetturacontemporanea.cultura.gov.it/it/stazione-vagliolise/",
+      "immagine": "https://atlantearchitetturacontemporanea.cultura.gov.it/wp-content/uploads/2021/03/MIBACT-Stazione-Vagliolise-07.jpg",
+      "licenza": null,
+      "nota": "Pilastri chiari, soffitto a lacunari e pavimento scuro. Credito sull’immagine: © 2020 MiBACT.",
+      "sha256": "151f205215fd9d46c40694e5fc3e649d6f4ca6b3c5d32f7a817807b35f1809f2"
+    },
+    {
+      "id": "vl-pensiline-archi",
+      "viste": {
+        "banchine": "scorcio",
+        "fabbricato": "dettaglio"
+      },
+      "direzione": "Dalla prima banchina lungo i binari.",
+      "data": "2022-06-23",
+      "tipoData": "scatto",
+      "autore": "Simon Legner",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_071911).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/df/Stazione_di_Cosenza_%28IMG_20220623_071911%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pensiline bianche su pilastri a calice, arcate reticolari e fronte della stazione con pannelli verdi.",
+      "sha256": "5146fee26a5bb8ce56f3f0de64b2aec23e33b2f0b072cd31c5bb1ca1637efb6c"
+    },
+    {
+      "id": "vl-pilastro",
+      "viste": {
+        "banchine": "dettaglio"
+      },
+      "direzione": "Dalla banchina fra i binari 2 e 3.",
+      "data": "2022-06-23",
+      "tipoData": "scatto",
+      "autore": "Simon Legner",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_071847).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/db/Stazione_di_Cosenza_%28IMG_20220623_071847%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pilastro a calice, soffitto a doghe, fascia tattile e treno regionale bianco, blu e rosso.",
+      "sha256": "99af11ab0ab34ddaa4480434ae379650f52d52f6d1ba806f1f03879dd0b5f5cc"
+    },
+    {
+      "id": "vl-tronchini",
+      "viste": {
+        "banchine": "frontale"
+      },
+      "direzione": "Dalla testa dei binari delle Ferrovie della Calabria.",
+      "data": "2022-06-23",
+      "tipoData": "scatto",
+      "autore": "Simon Legner",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_072306).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/2/23/Stazione_di_Cosenza_%28IMG_20220623_072306%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Paraurti, binari a scartamento ridotto, pensiline in cemento a vista e cartelli Cosenza.",
+      "sha256": "f5bc4c6aee0ee10605f220b81004855ea16af605611fee9ad28cde53ac498bfe"
+    },
+    {
+      "id": "vl-capannone",
+      "viste": {
+        "banchine": "scorcio",
+        "scalo": "scorcio"
+      },
+      "direzione": "Dalle banchine verso i binari orientali.",
+      "data": "2022-06-23",
+      "tipoData": "scatto",
+      "autore": "Simon Legner",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_(IMG_20220623_072933).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Stazione_di_Cosenza_%28IMG_20220623_072933%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pensiline, arcate della linea di contatto e capannone a due piani con tetto grigio azzurro.",
+      "sha256": "b79086ee06969bd9b13212954655bf9b578b514fe2fb37f2f61448f1fa890ae7"
+    },
+    {
+      "id": "vl-cartelli-2008",
+      "viste": {
+        "banchine": "frontale"
+      },
+      "direzione": "Di fronte, da una banchina all’altra.",
+      "data": "2008-02-19",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:STAZIONE_VAGLIO_LISE_COSENZA.JPG",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/8/86/STAZIONE_VAGLIO_LISE_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "nota": "Pensiline, cartelli Cosenza dell’epoca e materiale rotabile.",
+      "sha256": "19870af68a646a5b1560638034dc7057bbedfe72b7c51b9f9fdcbfdb54ae457d"
+    },
+    {
+      "id": "vl-automotrice",
+      "viste": {
+        "banchine": "dettaglio"
+      },
+      "direzione": "Dai binari delle Ferrovie della Calabria.",
+      "data": "2009-12-22",
+      "tipoData": "scatto",
+      "autore": "Francesco Lazzaro",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:M2_232_Cosenza_Vaglio_Lise_2009.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/9d/M2_232_Cosenza_Vaglio_Lise_2009.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Automotrice bianca e azzurra sotto la pensilina in cemento.",
+      "sha256": "e3405cfbb34b4c21dda18dd5a1ed44cb7c20dd220e9fabf0673770f1d833f79d"
+    }
+  ]
+}

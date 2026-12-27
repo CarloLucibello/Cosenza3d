@@ -287,7 +287,7 @@ test('Acqua, tronchi, auto, lampioni e limiti del centro bloccano il cammino',()
   }
 })
 
-test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del centro',()=>{
+test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del centro',async()=>{
   let edge=0
   const meets=(x,z)=>{
     if (Math.abs(inset(centerTile,x,z))>1e-9) return
@@ -302,17 +302,19 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
   }
   assert.ok(edge>2000)
   const tiles=new Scene()
-  terrain(tiles,ground,[{map:new Texture(),area:oldTownTile},{map:new Texture(),area:corsoTile}],new Texture())
+  await terrain(tiles,ground,[{map:new Texture(),area:oldTownTile},{map:new Texture(),area:corsoTile}],new Texture())
   // Near and coarse versions lie over the same ground: one level at a time.
-  const near=tiles.children.filter(tile=>!tile.userData.beyond)
+  const near=meshesOf(tiles).filter(tile=>!tile.userData.beyond)
   assert.ok(near.filter(tile=>tile.receiveShadow).length>=40)
   assert.equal(projectedArea(near),12000**2)
 })
 
-test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed errori di al più un metro',()=>{
+test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed errori di al più un metro',async()=>{
   const tiles=new Scene()
-  terrain(tiles,ground,[{map:new Texture(),area:oldTownTile}],new Texture(),undefined,false,(x,z)=>Math.hypot(x,z+300)<90,true)
-  const blocks=Map.groupBy(tiles.children.filter(tile=>tile.userData.zone),tile=>tile.userData.zone)
+  await terrain(tiles,ground,[{map:new Texture(),area:oldTownTile}],new Texture(),undefined,(x,z)=>Math.hypot(x,z+300)<90,true)
+  const levels=meshesOf(tiles).filter(tile=>tile.userData.zone)
+  const distant=Math.max(...levels.map(tile=>tile.userData.beyond ?? 0))
+  const blocks=Map.groupBy(levels.filter(tile=>tile.userData.beyond!==distant),tile=>tile.userData.zone)
   assert.ok(blocks.size>1)
   const corners=meshes=>meshes.flatMap(({geometry:{index,attributes:{position:p}}})=>
     Array.from(index.array,i=>[p.getX(i),p.getY(i),p.getZ(i)]))
@@ -336,6 +338,23 @@ test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed erro
     fine+=nodes.length/3
     rough+=points.length/3
     assert.deepEqual(outline(points),outline(nodes))
+    within(points,nodes,1)
+  }
+  assert.ok(rough<fine/2,rough+' su '+fine)
+  // From afar four blocks are one mesh, which stands for the group with their two versions.
+  let last=0
+  for (const tile of levels.filter(tile=>tile.userData.beyond===distant)) {
+    const group=tiles.children.find(o=>o.isGroup && o.userData.zone===tile.userData.zone)
+    assert.equal(group.userData.range,distant)
+    assert.ok(!tile.castShadow)
+    const full=group.children.filter(o=>o.userData.range)
+    assert.ok(Math.abs(projectedArea([tile])-projectedArea(full))<.01)
+    within(corners([tile]),corners(full),2)
+    last+=tile.geometry.index.count/3
+  }
+  assert.ok(last>0 && last<rough/2,last+' su '+rough)
+
+  function within(points,nodes,limit) {
     const heights=new Map(nodes.filter(([x,,z])=>x%5===0 && z%5===0).map(([x,y,z])=>[x+','+z,y]))
     for (let i=0;i<points.length;i+=3) {
       const [a,b,c]=points.slice(i,i+3)
@@ -346,12 +365,17 @@ test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed erro
           const v=((b[0]-a[0])*(z-a[2])-(x-a[0])*(b[2]-a[2]))/area
           if (u<0 || v<0 || u+v>1) continue
           const error=a[1]+u*(b[1]-a[1])+v*(c[1]-a[1])-heights.get(x+','+z)
-          assert.ok(Math.abs(error)<1.001,x+', '+z+': '+error)
+          assert.ok(Math.abs(error)<limit+.001,x+', '+z+': '+error)
         }
     }
   }
-  assert.ok(rough<fine/2,rough+' su '+fine)
 })
+
+function meshesOf(scene) {
+  const out=[]
+  scene.traverse(o=>{ if (o.isMesh) out.push(o) })
+  return out
+}
 
 function projectedArea(meshes) {
   let total=0

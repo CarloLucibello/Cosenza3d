@@ -12,8 +12,8 @@ const dem=name=>{
   return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
 }
 const network=JSON.parse(data('network.json'))
-const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'))
-const rivers=[...network.rivers,...json('ovest').rivers,...json('collegamento').rivers]
+const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'))
+const rivers=[...network.rivers,...json('ovest').rivers,...json('collegamento').rivers,...json('nord').rivers]
 const ground=rampGround(connectedWater(rivers,westGround(dem('ovest'),historic.ground)).ground)
 
 const left=city.x-city.width/2, north=city.z-city.depth/2, cols=city.width+1, rows=city.depth+1

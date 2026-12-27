@@ -48,7 +48,7 @@ test('I tratti dei fiumi coprono tutta l’acqua, una volta sola',()=>{
   const scene=new Scene()
   const channel=z=>Object.assign(Array.from({length:900},(_,i)=>({x:4*i,z:z+20*Math.sin(i/30),y:200,half:6,along:4*i})),{weirs:[]})
   waterways(scene,[channel(0),channel(900)])
-  const stretches=meshes(scene)
+  const stretches=meshes(scene).filter(m=>m.userData.range), distant=meshes(scene).filter(m=>m.userData.beyond)
   assert.equal(stretches.length,6)
   const p=new Vector3()
   let next=0
@@ -58,4 +58,21 @@ test('I tratti dei fiumi coprono tutta l’acqua, una volta sola',()=>{
     for (let i=start;i<next;i++) assert.ok(boundingSphere.distanceToPoint(p.fromBufferAttribute(position,index.getX(i)))<.01)
   }
   assert.equal(next,stretches[0].geometry.index.count)
+
+  // From afar each stretch gives way to a rougher one over the same water.
+  const surface=({geometry:{drawRange:{start,count},index,attributes:{position}}})=>{
+    const end=Math.min(index.count,start+count), at=i=>[position.getX(index.getX(i)),position.getZ(index.getX(i))]
+    let area=0
+    for (let i=start;i<end;i+=3) {
+      const [[ax,az],[bx,bz],[cx,cz]]=[at(i),at(i+1),at(i+2)]
+      area+=((bz-az)*(cx-ax)-(bx-ax)*(cz-az))/2
+    }
+    return {area,triangles:(end-start)/3}
+  }
+  assert.equal(distant.length,stretches.length)
+  distant.forEach((rough,i)=>{
+    const near=surface(stretches[i]), far=surface(rough)
+    assert.equal(rough.userData.beyond,stretches[i].userData.range)
+    assert.ok(Math.abs(far.area/near.area-1)<.01 && far.triangles<near.triangles/4,JSON.stringify({near,far}))
+  })
 })

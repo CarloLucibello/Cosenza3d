@@ -50,10 +50,11 @@ function join(meshes:Model[]) {
 }
 
 /** Replaces the meshes of nearby models that look alike with one mesh each: same triangles, far fewer draw calls. */
-export function joinModels(scene:THREE.Scene) {
+export function joinModels(scene:THREE.Object3D) {
   const groups=new Map<string,Model[]>(), centre=new THREE.Vector3()
   scene.updateMatrixWorld()
-  for (const model of scene.children.filter(o=>o instanceof THREE.Group)) {
+  // A district with a range of its own has already joined its models.
+  for (const model of scene.children.filter(o=>o instanceof THREE.Group && o.userData.range===undefined)) {
     new THREE.Box3().setFromObject(model).getCenter(centre)
     model.traverse(o=>{
       if (!joinable(o)) return
