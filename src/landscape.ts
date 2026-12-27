@@ -364,7 +364,8 @@ export function waterways(scene: THREE.Scene, channels: Channel[]) {
         float fizz=n2(vec2(u*19.,s*6.));
         float whiteness=clamp(drop*(.18+streak*.86)+foam*(.11+streak*.48+fizz*.39)+lace,0.,1.);
         diffuseColor.rgb=mix(diffuseColor.rgb,foamColor,whiteness);
-        diffuseColor.a=smoothstep(.0,.45,dp)*mix(.8,1.,depthT);
+        // Keep exposed shallow margins visible through the water, as in the March view of the confluence.
+        diffuseColor.a=smoothstep(.0,1.1,dp)*mix(.8,1.,depthT);
         float mirror=fres*(1.-whiteness)*(.6+.4*depthT);
       `)
       .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>

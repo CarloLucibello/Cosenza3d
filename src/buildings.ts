@@ -37,7 +37,11 @@ const roofSamples:Record<string,string>={
   '37ab3237bb5d477b-0:1':'#c09275','37ab3237bb5d477b-0:2':'#b09d86','37ab3237bb5d477b-0:3':'#a99983',
   '37ab3237bb5d477b-0:4':'#b5a28a','37ab3237bb5d477b-0:5':'#a5957f','37ab3237bb5d477b-0:6':'#c49a7b',
   '37ab3237bb5d477b-0:7':'#aa9881','37ab3237bb5d477b-0:8':'#b5a087','37ab3237bb5d477b-0:9':'#b39c82',
+  '37ab3237bb5d477b-0:10':'#b79f83','37ab3237bb5d477b-0:11':'#ab977f','37ab3237bb5d477b-0:13':'#d4ae92',
+  '37ab3237bb5d477b-0:16':'#a08a75','37ab3237bb5d477b-0:20':'#cda689','37ab3237bb5d477b-0:21':'#c59e83',
+  '37ab3237bb5d477b-0:23':'#a2947e','37ab3237bb5d477b-0:26':'#b29d84','37ab3237bb5d477b-0:29':'#c0aa8f',
 }
+const terraceSamples=new Map([['37ab3237bb5d477b-0:24',new THREE.Color('#d6bea0')]])
 const membrane=palette('#b9b1a4','#a8a49b','#c6bfb2','#b5a08d'), terrace=palette('#bfbbb2','#a5a29b','#b3afa7','#93918c','#ae998a','#ccc8c0','#a89d90')
 const shutters=palette('#4d5b48','#5d4a3b','#6b5846'), iron=new THREE.Color('#3b3936'), wood=new THREE.Color('#5a4334')
 const trim=palette('#eee2cb','#d8c6a9','#c9b99f','#f3e8d2')
@@ -225,7 +229,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     const row=Math.floor(rand()*8)
 
     const ridge=cover.clone().lerp(clay,.62)
-    const deck=kind==='flat' && b.modern?choose(terrace):null
+    const deck=kind==='flat'?(terraceSamples.get(b.id)??(b.modern?choose(terrace):null)):null
     for (const {plane,triangle} of parts) {
       const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
       if (deck) tri(terraces,points,deck,up)
@@ -342,7 +346,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       })
     }
 
-    if (deck && Math.abs(signedArea(b.ring))>170 && (!b.flat || rand()<.2)) {
+    if (deck && b.modern && Math.abs(signedArea(b.ring))>170 && (!b.flat || rand()<.2)) {
       const {triangle}=parts.reduce((best,part)=>Math.abs(signedArea(part.triangle))>Math.abs(signedArea(best.triangle))?part:best)
       const [x,z]=[0,1].map(i=>triangle.reduce((sum,p)=>sum+p[i],0)/3), [a,c]=b.ring
       const angle=Math.atan2(c[1]-a[1],c[0]-a[0])

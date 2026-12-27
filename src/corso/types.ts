@@ -41,7 +41,7 @@ export type Side = Partial<Look> & {
   bayWidths?: number[]                      // relative widths of the upper-floor bays
   openingWidths?: number[]                  // upper-floor opening widths in metres
   rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)
-  fascia?: { labels: string[], color: string, background: string } // shop lettering on a straight front
+  fascia?: { labels: string[], color: string, background: string, start?: number } // start in metres from the left of the front
 }
 
 export type Palazzo = {

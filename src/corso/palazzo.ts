@@ -248,7 +248,7 @@ class Mason {
         }
         continue
       }
-      if (o.kind==='S' && rand()<.8 && !f.side.fascia) this.panel(details,f,o.from,o.to,o.high+.02,Math.min(high-.12,o.high+.55),.07,sign)
+      if (o.kind==='S' && rand()<.8 && (!f.side.fascia || o.to<=(f.side.fascia.start??0))) this.panel(details,f,o.from,o.to,o.high+.02,Math.min(high-.12,o.high+.55),.07,sign)
       if (o.kind==='S' && look.awning && rand()<.6) {
         const cloth=hex(look.awning), y=o.high+.08
         this.pieces(f,o.from,o.to,(a,b,k,facing)=>{
@@ -350,11 +350,12 @@ class Mason {
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
       this.arcade(f,row,level,first,ground,look,rand,cladding)
-      if (side.fascia && f.normals.length===1) {
+      const fasciaStart=Math.max(0,side.fascia?.start??0), fasciaWidth=f.length-fasciaStart
+      if (side.fascia && f.normals.length===1 && fasciaWidth>=.2) {
         const {labels,color,background}=side.fascia, y=first-.6, height=.76
-        this.panel(details,f,0,f.length,y-height/2,y+height/2,.055,hex(background))
-        const [x,,z]=this.point(f,f.length/2,y,.06)
-        poster(this.signs,[x,z],f.normals[0],y,f.length,height,labels.join('|')+color+background,background,(g,w,h)=>{
+        this.panel(details,f,fasciaStart,f.length,y-height/2,y+height/2,.055,hex(background))
+        const [x,,z]=this.point(f,fasciaStart+fasciaWidth/2,y,.06)
+        poster(this.signs,[x,z],f.normals[0],y,fasciaWidth,height,labels.join('|')+color+background,background,(g,w,h)=>{
           g.fillStyle=color
           g.font='500 '+Math.floor(h*.76)+'px sans-serif'
           g.textAlign='center'
