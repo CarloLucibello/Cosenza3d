@@ -104,13 +104,15 @@ function place(mesh:THREE.Mesh,origin:THREE.Vector3,scale:number) {
 
 // A quad written as two triangles repeats two of its six vertices a few places back. Only the last `lookback` vertices are
 // compared, in a linear pass over the packed words; the index then says which vertex each position uses, so that draw
-// ranges of geometries sharing the buffers still select the same triangles.
+// ranges of geometries sharing the buffers still select the same triangles. Geometries that pick from the same buffers with
+// an index of their own (far versions) follow, or the GPU would keep both the welded vertices and the original ones.
 const lookback=6, columns=['position','normal','color','uv']
 type Column={name:string, array:THREE.TypedArray, words:Uint32Array, per:number}
 type Fresh=Record<string,THREE.BufferAttribute|THREE.InterleavedBufferAttribute>
 
 function weld(list:THREE.BufferGeometry[]) {
-  const names=Object.keys(list[0].attributes)
+  const names=Object.keys(list[0].attributes), whole=list.filter(g=>!g.index)
+  if (!whole.length) return
   if (names.some(n=>n!=='fine' && !columns.includes(n))) return
   if (!list.every(g=>Object.keys(g.attributes).length===names.length && names.every(n=>g.attributes[n]===list[0].attributes[n]))) return
   const used:Column[]=[]
@@ -155,10 +157,13 @@ function weld(list:THREE.BufferGeometry[]) {
       if (name==='position') fresh.fine=new THREE.InterleavedBufferAttribute(buffer,2,2,true)
     }
   }
-  const index=new THREE.BufferAttribute(wide?new Uint32Array(owner):new Uint16Array(owner),1)
+  const indexed=(vertices:Uint32Array)=>new THREE.BufferAttribute(wide?vertices:new Uint16Array(vertices),1)
+  const index=indexed(owner), renewed=new Map<THREE.BufferAttribute,THREE.BufferAttribute>()
   for (const g of list) {
     for (const name of Object.keys(fresh)) g.setAttribute(name,fresh[name])
-    g.setIndex(index)
+    const old=g.index
+    if (old && !renewed.has(old)) renewed.set(old,indexed(Uint32Array.from(old.array,i=>owner[i])))
+    g.setIndex(old?renewed.get(old)!:index)
   }
 }
 
@@ -284,7 +289,7 @@ export async function compact(scene:THREE.Object3D) {
   const shared=new Map<object,THREE.BufferGeometry[]>()
   for (const g of owners.keys()) {
     const p=g.attributes.position
-    if (g.index || isPlain(p) || !p || !p.normalized) continue
+    if (isPlain(p) || !p || !p.normalized) continue
     if (!shared.has(p.data)) shared.set(p.data,[])
     shared.get(p.data)!.push(g)
   }

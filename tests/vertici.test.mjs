@@ -136,8 +136,12 @@ test('Le facce fatte di due triangoli si saldano e gli intervalli di disegno ind
   const near=new THREE.BufferGeometry()
   for (const [name,a] of Object.entries(whole.attributes)) near.setAttribute(name,a)
   near.setDrawRange(12*6,10*6)
+  // The version for the distance picks some faces with an index of its own.
+  const far=new THREE.BufferGeometry(), picked=[3,4,5,60,61,62,237,238,239]
+  for (const [name,a] of Object.entries(whole.attributes)) far.setAttribute(name,a)
+  far.setIndex(picked)
   const scene=new THREE.Scene(), material=new THREE.MeshLambertMaterial({vertexColors:true})
-  const meshes=[whole,near].map(g=>new THREE.Mesh(g,material))
+  const meshes=[whole,near,far].map(g=>new THREE.Mesh(g,material))
   meshes.forEach(m=>scene.add(m))
   await compact(scene)
   assert.equal(whole.attributes.position.count,4*quads,'quattro vertici per faccia')
@@ -149,6 +153,8 @@ test('Le facce fatte di due triangoli si saldano e gli intervalli di disegno ind
     assert.ok(placed(meshes[1],v).distanceTo(at)<.002,'vertice '+i)
     assert.deepEqual([near.attributes.uv.getX(v),near.attributes.uv.getY(v)],[uv[2*i],uv[2*i+1]])
   }
+  assert.equal(far.attributes.position,whole.attributes.position,'la versione lontana usa gli stessi vertici saldati')
+  picked.forEach((i,k)=>assert.equal(far.index.getX(k),whole.index.getX(i)))
 })
 
 test('Istanze e shader propri restano come sono, salvo normali e colori',async ()=>{
