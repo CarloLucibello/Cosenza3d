@@ -9,6 +9,12 @@ type Vec = [number,number,number]
 const courses=[0xbab5a5,0xcac1aa,0x948576,0xb07455,0xd19b73,0x9e7056,0xc3b7a3,0xcec4af,0x958875]
 const stones=[0xbab5a8,0xc3b9a2,0xe3ded3,0xd4cbb9,0xaba598,0x948978]
 
+// Walls are split in squares of this side. From afar each keeps the face, the top and the back of its walls, in stretches of
+// up to `stride` sections of 3 m, shorter where the outline would move by more than `drift` metres.
+const side=500, stride=5, drift=.6
+type Shell={ positions:number[], colors:number[] }
+const shell=():Shell=>({positions:[],colors:[]})
+
 type Reach=(x:number,z:number)=>boolean
 const central:Reach=(x,z)=>contains(center,x,z,60)
 /** Upstream of the centre, with a short overlap. */
@@ -16,17 +22,35 @@ export const upstream:Reach=(x,z)=>contains(eastTile,x,z) && z>-600 && !contains
 
 export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground,mobile=false,within=central) {
   const rand=random(3557)
-  const banks:number[]=[], colors:number[]=[], obstacles:Obstacle[]=[]
+  const squares=new Map<string,{full:Shell, rough:Shell}>(), obstacles:Obstacle[]=[]
   const plants:Plant[]=[], rocks:THREE.Matrix4[]=[], tint=new THREE.Color()
   const dummy=new THREE.Object3D()
-  const quad=(a:Vec,b:Vec,c:Vec,d:Vec,hex:number)=>{
-    banks.push(...a,...b,...c,...a,...c,...d)
-    tint.setHex(hex).multiplyScalar(.93+rand()*.14)
-    for (let i=0;i<6;i++) colors.push(tint.r,tint.g,tint.b)
+  const square=([x,,z]:Vec)=>{
+    const key=Math.floor(x/side)+' '+Math.floor(z/side)
+    if (!squares.has(key)) squares.set(key,{full:shell(),rough:shell()})
+    return squares.get(key)!
   }
-  const cap=(rib:Vec[])=>{
-    quad(rib[0],rib[1],rib[8],rib[9],courses[1])
-    quad(rib[1],rib[4],rib[5],rib[7],courses[3])
+  const put=({positions,colors}:Shell,a:Vec,b:Vec,c:Vec,d:Vec,color:THREE.Color)=>{
+    positions.push(...a,...b,...c,...a,...c,...d)
+    for (let i=0;i<6;i++) colors.push(color.r,color.g,color.b)
+  }
+  const quad=(to:Shell,a:Vec,b:Vec,c:Vec,d:Vec,hex:number)=>put(to,a,b,c,d,tint.setHex(hex).multiplyScalar(.93+rand()*.14))
+  const cap=(rib:Vec[],{full,rough}=square(rib[0]))=>{
+    quad(full,rib[0],rib[1],rib[8],rib[9],courses[1])
+    quad(full,rib[1],rib[4],rib[5],rib[7],courses[3])
+    put(rough,rib[0],rib[4],rib[8],rib[9],tint.setHex(courses[1]))
+  }
+  // Ribs since the last one that the distant version kept, all in one square.
+  let run:Vec[][]=[]
+  const strays=(end:Vec[])=>run.slice(1).some((rib,i)=>[0,4].some(j=>{
+    const [a,p,b]=[run[0][j],rib[j],end[j]], t=(i+1)/run.length
+    return Math.hypot(...p.map((v,k)=>v-mix(a[k],b[k],t)))>drift
+  }))
+  function flush() {
+    const [a,b]=[run[0],run.at(-1)!]
+    if (run.length>1) for (const [i,j,hex] of [[0,4,courses[0]],[4,8,courses[7]],[8,9,courses[8]]])
+      put(square(b[0]).rough,a[i],a[j],b[j],b[i],tint.setHex(hex))
+    run=run.slice(-1)
   }
   for (const river of rivers) for (const side of [-1,1]) {
     const busento=river.at(-1)!.along===0
@@ -53,13 +77,19 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
           point(d+.51,h+.11),point(d+.43,h-.44),point(d+3.2,h-.44),point(d+3.2,y-.55)
         ]
         if (previous) {
-          for (let j=0;j<courses.length;j++)
-            quad(previous[j],previous[j+1],rib[j+1],rib[j],courses[j])
+          const to=square(rib[0])
+          for (let j=0;j<courses.length;j++) quad(to.full,previous[j],previous[j+1],rib[j+1],rib[j],courses[j])
+          if (run.length>stride || run.length>1 && (square(run.at(-1)![0])!==to || strays(rib))) flush()
+          run.push(rib)
           const ring=[previous[0],previous[5],rib[5],rib[0]].map(([x,,z]):Point=>[x,z])
           obstacles.push({ring,top:Math.max(previous[4][1],rib[4][1])})
-        } else cap(rib)
+        } else {
+          cap(rib)
+          run=[rib]
+        }
         previous=rib
       } else if (previous) {
+        flush()
         cap(previous)
         previous=undefined
       }
@@ -93,16 +123,28 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
         if (ground(u,v)>=y-.3) plants.push(plant(u,ground(u,v)-.1,v,kinds.shrub,10+Math.floor(rand()*22),rand,1.1))
       }
     }
-    if (previous) cap(previous)
+    if (previous) {
+      flush()
+      cap(previous)
+    }
   }
-  const geo=new THREE.BufferGeometry()
-  geo.setAttribute('position',new THREE.Float32BufferAttribute(banks,3))
-  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
-  geo.computeVertexNormals()
-  projectSurface(geo,5.4)
-  const walls=new THREE.Mesh(geo,masonry())
-  walls.castShadow=walls.receiveShadow=true
-  scene.add(walls)
+  const material=masonry()
+  for (const {full,rough} of squares.values()) {
+    const zone=new THREE.Box3().setFromArray(full.positions), reach=mobile?400:1100
+    for (const [{positions,colors},levels] of [[full,{range:reach}],[rough,{beyond:reach}]] as const) {
+      const geo=new THREE.BufferGeometry()
+      geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
+      geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))
+      geo.computeVertexNormals()
+      projectSurface(geo,5.4)
+      const walls=new THREE.Mesh(geo,material)
+      walls.name='Argini'
+      walls.castShadow='range' in levels
+      walls.receiveShadow=true
+      walls.userData={...levels,zone}
+      scene.add(walls)
+    }
+  }
   addPlants(plants)
   const rock=new THREE.IcosahedronGeometry(1), stone=new THREE.MeshLambertMaterial({flatShading:true})
   const spots=rocks.map((matrix):Spot=>({matrix,paint:stones[Math.floor(rand()*stones.length)]}))
