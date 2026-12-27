@@ -18,26 +18,85 @@ function block(w:number,h:number,d:number,hex:number,x:number,y:number,z=0) {
   return part(new THREE.BoxGeometry(w,h,d),hex,x,y,z)
 }
 
-function instances(scene:THREE.Scene,name:string,parts:THREE.BufferGeometry[],spots:Spot[],paint=false) {
-  if (!spots.length) return
-  const mesh=new THREE.InstancedMesh(mergeGeometries(parts),new THREE.MeshPhongMaterial({vertexColors:true,shininess:35}),spots.length)
+// Instances are split in squares of this side, so that the frustum and the levels of detail can drop them.
+const sector=250
+
+function sectors(spots:Spot[]) {
+  const groups=new Map<string,Spot[]>()
+  for (const spot of spots) {
+    const m=spot.matrix.elements, key=Math.floor(m[12]/sector)+' '+Math.floor(m[14]/sector)
+    let group=groups.get(key)
+    if (!group) groups.set(key,group=[])
+    group.push(spot)
+  }
+  return [...groups.values()]
+}
+
+function instances(scene:THREE.Scene,name:string,geometry:THREE.BufferGeometry,material:THREE.Material,spots:Spot[]) {
+  const mesh=new THREE.InstancedMesh(geometry,material,spots.length)
   mesh.name=name
   const color=new THREE.Color()
   spots.forEach(({matrix,paint:hex},i)=>{
     mesh.setMatrixAt(i,matrix)
-    if (paint && hex) mesh.setColorAt(i,color.setHex(hex))
+    if (hex) mesh.setColorAt(i,color.setHex(hex))
   })
-  mesh.castShadow=mesh.receiveShadow=true
+  mesh.computeBoundingSphere()
+  mesh.computeBoundingBox()
+  mesh.receiveShadow=true
   scene.add(mesh)
+  return mesh
 }
 
-function vehicles(scene:THREE.Scene,cars:Spot[]) {
-  const cabin=new THREE.BoxGeometry(3.12,.62,1.66)
-  const p=cabin.getAttribute('position')
-  for (let i=0;i<p.count;i++) {
-    if (p.getY(i)>0) p.setXYZ(i,p.getX(i)*.61-.23,p.getY(i),p.getZ(i)*.85)
+const lacquer=()=>new THREE.MeshPhongMaterial({vertexColors:true,shininess:35})
+
+// One material for the whole simple car: `painted` says which vertices take the colour of the instance.
+function distantLacquer() {
+  const material=lacquer()
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='attribute float painted;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+      #ifdef USE_INSTANCING_COLOR
+        vColor.xyz=color*mix(vec3(1.),instanceColor,painted);
+      #endif`)
   }
-  cabin.computeVertexNormals()
+  return material
+}
+
+// Narrows the top of a box, moving its centre by `shift`.
+function taper(geometry:THREE.BoxGeometry,length:number,width:number,shift:number) {
+  const p=geometry.getAttribute('position')
+  for (let i=0;i<p.count;i++) {
+    if (p.getY(i)>0) p.setXYZ(i,p.getX(i)*length+shift,p.getY(i),p.getZ(i)*width)
+  }
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+// Faces of a BoxGeometry come in the order +x, -x, +y, -y, +z, -z.
+function faces(geometry:THREE.BufferGeometry,keep:number[],painted:(face:number)=>boolean) {
+  const index=Array.from(geometry.index!.array), position=geometry.getAttribute('position')
+  const mask=new Float32Array(position.count)
+  for (let i=0;i<position.count;i++) mask[i]=Number(painted(Math.floor(i/4)))
+  geometry.setAttribute('painted',new THREE.BufferAttribute(mask,1))
+  geometry.setIndex(keep.flatMap(f=>index.slice(6*f,6*f+6)))
+  return geometry
+}
+
+// 38 triangles. The body stays closed because the shadow map is drawn from the back faces.
+function simpleCar() {
+  const cabin=taper(new THREE.BoxGeometry(3.12,.59,1.66),.615,.86,-.228)
+  const roof=part(cabin,0x35444a,-.17,1.195,0)
+  const color=roof.getAttribute('color')
+  for (let i=8;i<12;i++) color.setXYZ(i,1,1,1)
+  return mergeGeometries([
+    faces(block(4.06,.57,1.77,0xffffff,0,.615),[0,1,2,3,4,5],()=>true),
+    faces(roof,[0,1,2,4,5],f=>f===2),
+    ...[-1.28,1.28].map(x=>faces(block(.62,.33,1.86,0x212120,x,.165),[0,1,4,5],()=>false))
+  ])
+}
+
+function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
+  if (!cars.length) return
+  const cabin=taper(new THREE.BoxGeometry(3.12,.62,1.66),.61,.85,-.23)
   const trim=[
     part(cabin,0x35444a,-.17,1.15,0),block(3.93,.16,1.68,0x252629,0,.26),
     block(.04,.17,.82,0x222323,2.035,.52)
@@ -51,8 +110,21 @@ function vehicles(scene:THREE.Scene,cars:Spot[]) {
       trim.push(part(new THREE.CircleGeometry(.197,8).rotateY(side===1?0:Math.PI),0xa2a39f,x,.315,side*.93))
     }
   }
-  instances(scene,'Carrozzerie',body,cars,true)
-  instances(scene,'Vetri e ruote',trim,cars)
+  const bodywork=mergeGeometries(body), details=mergeGeometries(trim), simple=simpleCar()
+  const gloss=lacquer(), distant=distantLacquer()
+  const near=mobile?110:260, far=mobile?600:1500
+  for (const group of sectors(cars)) {
+    const low=instances(scene,'Auto semplificate',simple,distant,group)
+    const zone=low.boundingBox!
+    Object.assign(low.userData,{zone,beyond:near,range:far})
+    // The full model only receives: the simple one stands in for it in the shadow map.
+    low.castShadow=true
+    const full=[
+      instances(scene,'Carrozzerie',bodywork,gloss,group),
+      instances(scene,'Vetri e ruote',details,gloss,group.map(({matrix})=>({matrix})))
+    ]
+    for (const mesh of full) Object.assign(mesh.userData,{zone,range:near})
+  }
 }
 
 const paint=[0xd3cfc5,0xf5f3ea,0x818991,0x2c3033,0x344c61,0xaf352b,0x8e948f,0x41454b,0xe5e7e6]
@@ -61,7 +133,7 @@ const paint=[0xd3cfc5,0xf5f3ea,0x818991,0x2c3033,0x344c61,0xaf352b,0x8e948f,0x41
 const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
   Math.hypot(x+222,z+428)<34 || Math.hypot(x+586,z+1418)<42
 
-export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center) {
+export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center,mobile=false) {
   const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
   if (area===west) {
     for (const [x,z,azimuth,n,spacing,lift] of [
@@ -127,12 +199,17 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
       car-=length
     }
   }
-  instances(scene,'Lampioni',[
+  const lamp=mergeGeometries([
     part(new THREE.CylinderGeometry(.055,.107,5.5,6),0x424746,0,2.53,0),
     block(1.27,.09,.09,0x444846,.6,5.21),block(.58,.14,.29,0x555853,1.14,5.21),
     block(.49,.08,.23,0xe2dfcc,1.14,5.12)
-  ],lamps)
-  vehicles(scene,cars)
+  ]), iron=lacquer()
+  for (const group of sectors(lamps)) {
+    const mesh=instances(scene,'Lampioni',lamp,iron,group)
+    mesh.castShadow=true
+    Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?600:1800})
+  }
+  vehicles(scene,cars,mobile)
   function footprint({matrix}:Spot,a:number,b:number,height:number):Obstacle {
     const m=matrix.elements
     const ring=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v]):Point=>

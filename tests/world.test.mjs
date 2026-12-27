@@ -70,12 +70,39 @@ test('Le collisioni degli argini lasciano liberi entrambi gli alvei',()=>{
 
 test('Auto e lampioni poggiano sul terreno fuori dagli ostacoli e dai fiumi',()=>{
   for (const name of ['Carrozzerie','Lampioni']) {
-    const mesh=street.getObjectByName(name)
-    assert.ok(mesh.count>0 && mesh.instanceMatrix.array.every(Number.isFinite))
-    for (let i=0;i<mesh.count;i++) {
-      const [x,y,z]=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15)
-      assert.equal(flight.obstacle(x,z),-Infinity)
-      assert.ok(Math.abs(y-floor(x,z))<.001)
+    const meshes=street.getObjectsByProperty('name',name)
+    assert.ok(meshes.length>0)
+    for (const mesh of meshes) {
+      assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
+      for (let i=0;i<mesh.count;i++) {
+        const [x,y,z]=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15)
+        assert.equal(flight.obstacle(x,z),-Infinity)
+        assert.ok(Math.abs(y-floor(x,z))<.001)
+      }
+    }
+  }
+})
+
+test('Ogni auto ha una sola versione completa e una semplificata, con la stessa zona e soglia',()=>{
+  const versions=name=>{
+    const cars=new Map()
+    for (const mesh of street.getObjectsByProperty('name',name)) {
+      for (let i=0;i<mesh.count;i++) {
+        const key=mesh.instanceMatrix.array.subarray(i*16,i*16+16).join()
+        assert.ok(!cars.has(key),'auto doppia in '+name)
+        cars.set(key,mesh.userData)
+      }
+    }
+    return cars
+  }
+  const simple=versions('Auto semplificate')
+  for (const name of ['Carrozzerie','Vetri e ruote']) {
+    const full=versions(name)
+    assert.equal(full.size,furniture.filter(o=>o.top-floor(...o.ring[0])<3).length)
+    assert.equal(full.size,simple.size)
+    for (const [key,{zone,range}] of full) {
+      assert.equal(simple.get(key).zone,zone)
+      assert.equal(simple.get(key).beyond,range)
     }
   }
 })

@@ -112,9 +112,9 @@ async function start() {
   const floor=(x:number,z:number)=>Math.max(outer.floor(x,z),waterFloor(x,z))
   const flight=new Flight(floor,[...structures,...barriers],city)
   const trees=vegetation(scene,treeData,ground,mobile,branches,flight.obstacle)
-  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center),
-    ...streetDetails(scene,link.network,ground,flight.obstacle,city),
-    ...streetDetails(scene,district.network,ground,flight.obstacle,west),...addRiverside(scene,ground)]
+  const furniture=[...streetDetails(scene,network,ground,flight.obstacle,center,mobile),
+    ...streetDetails(scene,link.network,ground,flight.obstacle,city,mobile),
+    ...streetDetails(scene,district.network,ground,flight.obstacle,west,mobile),...addRiverside(scene,ground)]
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees})
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
