@@ -12,13 +12,13 @@ import { addPlaces, type Place } from './places.ts'
  * Gives the `district` group a range of `reach`: beyond it, plain blocks over the outlines of `houses` take its place.
  * A long district is drawn in halves, which leave the view one at a time.
  */
-export function standIn(scene:Scene,district:Group,area:Area,houses:Building[],ground:Ground,reach:number,mobile:boolean) {
+export function standIn(scene:Scene,district:Group,area:Area,houses:Building[],ground:Ground,reach:number,mobile:boolean,whole=false) {
   const zone=new Box3()
   for (const {ring} of houses) for (const [x,z] of ring) zone.expandByPoint(new Vector3(x,ground(x,z),z))
   Object.assign(district.userData,{zone,range:reach})
   scene.add(district)
   const half=(b:Building)=>area.depth>area.width?b.ring[0][1]<area.z:b.ring[0][0]<area.x
-  for (const blocks of [houses.filter(half),houses.filter(b=>!half(b))]) addContext(scene,blocks.map(b=>[b.ring,b.h]),ground,area,{zone,beyond:reach},mobile)
+  for (const blocks of whole?[houses]:[houses.filter(half),houses.filter(b=>!half(b))]) addContext(scene,blocks.map(b=>[b.ring,b.h]),ground,area,{zone,beyond:reach},mobile)
 }
 
 /**
