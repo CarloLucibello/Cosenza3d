@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { onPhone, setPhone, side } from '../src/telefono.ts'
+import { freeAfterUpload, onPhone, setPhone, side } from '../src/telefono.ts'
 import { atlasLayout } from '../src/walk/shops.ts'
 
 test('Su telefono le texture dipinte sono a metà lato, salvo dove si indica un altro lato', () => {
@@ -34,4 +34,12 @@ test('Nell’atlante delle botteghe le insegne restano intere e le vetrine stann
       assert.ok(a[2] <= b[0] + 1e-6 || b[2] <= a[0] + 1e-6 || a[3] <= b[1] + 1e-6 || b[3] <= a[1] + 1e-6, 'due celle si sovrappongono')
   }
   setPhone(false)
+})
+
+test('Dopo il primo invio alla GPU la tela non occupa più memoria', () => {
+  const canvas = { width: 512, height: 512 }, texture = {}
+  assert.equal(freeAfterUpload(texture, canvas), texture)
+  assert.deepEqual([canvas.width, canvas.height], [512, 512])
+  texture.onUpdate(texture)
+  assert.deepEqual([canvas.width, canvas.height], [0, 0])
 })

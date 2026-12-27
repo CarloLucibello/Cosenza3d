@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { P2 } from '../kit.ts'
+import { freeAfterUpload } from '../../telefono.ts'
 
 // All the lettering of the district is painted on one board: signs that share its material are joined in one draw call.
 type Rect=[x:number,y:number,w:number,h:number]
@@ -10,10 +11,14 @@ const side=1024, margin=4, slots=new Map<string,Slot>(), boards:Board[]=[]
 function blank():Board {
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=side
-  const map=new THREE.CanvasTexture(canvas)
+  const map=freeAfterUpload(new THREE.CanvasTexture(canvas),canvas)
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=4
-  return {g:canvas.getContext('2d')!,map,material:new THREE.MeshLambertMaterial({map,alphaTest:.4}),free:[[0,0,side,side]]}
+  const board:Board={g:canvas.getContext('2d')!,map,material:new THREE.MeshLambertMaterial({map,alphaTest:.4}),free:[[0,0,side,side]]}
+  // Once on the GPU the canvas is gone: a poster that comes later goes to a new board.
+  const release=map.onUpdate!
+  map.onUpdate=texture=>{ board.free=[]; release(texture) }
+  return board
 }
 
 // The tightest free rectangle takes the picture and is cut into what remains beside and below it.
