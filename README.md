@@ -88,6 +88,10 @@ npm run build
 npm run preview -- --host 0.0.0.0
 ```
 
+## Confrontare il gioco con le foto
+
+Nell’[indice fotografico](docs/riferimenti/indice.md) puoi scegliere un isolato, aprire la vista nel gioco e vedere quali facciate restano da fotografare. La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini nella cache e creare una galleria locale con le viste affiancate.
+
 ## Stato della demo
 
 L’area esplorabile copre **circa 11,8 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000 e via degli Stadi. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.

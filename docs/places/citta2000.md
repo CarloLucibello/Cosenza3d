@@ -8,11 +8,13 @@ La rampa del sottopasso segue il profilo misurato dal LiDAR lungo l’asse: la c
 
 ## Le fotografie di novembre 2024
 
-- Le [riprese dall’alto di QuiCosenza del 16 novembre](https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/) mostrano il diametro esterno di circa 21 m, la corona di masselli, i due bordi chiari, la ghiaia rosa e bianca e il lampione centrale. Le quattro immagini della serie «Rotatoria di Città 2000» riportano anche il 16 novembre 2024 nei metadati EXIF.
+- Le [riprese dall’alto di QuiCosenza del 16 novembre](https://quicosenza.it/news/in-settimana-apertura-della-rotatoria-di-via-degli-stadi-che-si-colleghera-a-san-vito-e-serra-spiga/) mostrano il diametro esterno di circa 21 m, la corona di masselli, i due bordi chiari, la ghiaia rosa e bianca e il lampione centrale. Il 16 novembre 2024 è la data di pubblicazione. Il campo EXIF `DateTime` dei file elaborati non basta a stabilire la data di scatto.
 - Nella [vista verso la rampa](https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok3.jpg) si distinguono lo spartitraffico, le auto in sosta a pettine, l’insegna G22, la siepe e il cancello sul lato opposto. Una [seconda angolazione](https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok5.jpg) permette di confrontare le vetrine e il parcheggio.
 - Il [servizio del 20 novembre](https://quicosenza.it/news/cosenza-domani-apertura-e-inaugurazione-della-nuova-rotonda-di-via-degli-stadi/) e la [foto dell’inaugurazione del 21 novembre](https://quicosenza.it/news/wp-content/uploads/2024/11/rotonda-citta-2000-01.jpg) documentano i triangoli di precedenza, i cordoli bianchi e rossi e le frecce azzurre su sostegni gialli. Al piano strada si vedono la tenda azzurra e i balconi con ringhiere e fioriere.
 
 ## I condomini
+
+L’[indice per isolato](../riferimenti/indice.md#citta-2000) distingue le due viste dello spigolo del condominio ovest dai dettagli di G22. Per riconoscere gli altri tre edifici si può partire dai tetti nella vista zenitale del 2025. Per verificare finestre e balconi servono ancora riprese da terra lungo la rampa e nelle traverse a nord.
 
 I modelli di [Città 2000](../../src/places/ovest/citta2000.place.ts) usano le stesse sagome EUBUCCO per le facciate e le collisioni, spostate di 1–2 m dove il tetto del LiDAR sta altrove. I tetti sono quelli misurati dal rilievo del 2009: a falde, con pendenze fra 11° e 33°, e non piani come nelle stime di partenza. Le pareti salgono fino alla linea di gronda e seguono i frontoni. Il numero di piani si ricava dalla gronda. Il ritmo delle finestre, le tapparelle e i balconi sono ricostruzioni indicative.
 

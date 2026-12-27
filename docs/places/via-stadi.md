@@ -6,6 +6,8 @@ Da Piazza Bilotti si raggiunge Città 2000 volando verso nord-ovest. La mappa of
 
 ## Il civico 140
 
+L’[indice di via degli Stadi](../riferimenti/indice.md#via-degli-stadi) affianca alle viste del civico 140 le foto dei portici e delle torri, con due viste dall’alto separate per controllare cortili e distanze dalla strada.
+
 La [mappa del centro servizi per il volontariato di Cosenza](https://csvcosenza.it/contatti/cittadella-del-volontariato/) indica la Cittadella a 39,309745° N e 16,233604° E. Il punto cade sul prospetto meridionale del complesso EUBUCCO `31cc62d6124e4f94-0`, a nord della via. La posizione del civico sulla strada da sola lascia ambiguità fra i due lati.
 
 | Riferimento fotografico | Elementi usati nel modello |
@@ -49,4 +51,4 @@ Il LiDAR è del 2009. Dove la zona è cambiata prevale la situazione di oggi, do
 - Le torri faro dello stadio e i lavori alla curva sud, che il modello non riproduce.
 - Gli edifici che il rilievo non mostra, ma che hanno sagoma sopra i 100 m².
 
-Le fotografie di riferimento sono associate a pubblicazioni o lavori del 2021–2024. Dove manca una data di scatto verificabile è indicata quella della pubblicazione o del progetto. Le immagini restano presso le fonti e fuori dai dati del gioco. Le foto servono a scegliere forme e colori. Auto, gran parte dei prospetti e piccoli arredi sono generati proceduralmente. I ponti e l’imbocco della galleria sono semplificati. Il drone può sorvolarli, mentre il passaggio sotterraneo e lo spazio sotto gli impalcati sono chiusi al volo.
+Le fotografie usate per la ricostruzione iniziale sono associate a pubblicazioni o lavori del 2021–2024. L’[indice fotografico](../riferimenti/indice.md) distingue la data di scatto da quella della pubblicazione o del progetto e segnala le date ignote. Le foto servono a scegliere forme e colori e restano fuori dai dati del gioco. Auto, gran parte dei prospetti e piccoli arredi sono generati proceduralmente. I ponti e l’imbocco della galleria sono semplificati. Il drone può sorvolarli, mentre il passaggio sotterraneo e lo spazio sotto gli impalcati sono chiusi al volo.

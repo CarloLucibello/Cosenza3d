@@ -14,6 +14,12 @@ Sotto il tetto ovest il laser non vede. L’ordine superiore della tribuna, da 4
 
 Le torri faro non si vedono nel LiDAR del 2009: sono state aggiunte dopo e restano come nelle foto del 2023, alte 42 m. Sotto la copertura ovest il rilievo non mostra le file, perché il laser vede solo il tetto: l’interno è ricostruito. La disposizione dei settori e i colori sono approssimati.
 
+### Il cantiere del 2026
+
+La [vista di fine settembre](https://www.corrieredellacalabria.it/2026/09/28/cosenza-al-via-i-lavori-di-restyling-del-san-vito-marulla/) e lo [scatto del 20 ottobre](https://www.tifocosenza.it/2026/10/20/cosenza-e-tutto-pronto-per-riprendersi-il-marulla-o-quasi/) mostrano l’interruzione della pista e la recinzione fra la porta sud e le gradinate della Bergamini. Il [servizio del 6 novembre](https://www.tifocosenza.it/2026/11/06/cosenza-al-via-i-lavori-anche-sotto-la-curva-nord-allestito-il-cantiere/) riguarda il settore nord. Le immagini documentano fasi diverse. Per aggiornare il modello nella [#16](https://github.com/CarloLucibello/Cosenza3d/issues/16) resta da verificare la sistemazione definitiva della curva sud.
+
+L’[indice dello stadio e del Campo Scuola](../riferimenti/indice.md#marulla) separa l’archivio precedente ai lavori dalle riprese del cantiere e include una vista zenitale dei due impianti.
+
 ## Torri di via degli Stadi
 
 La foto aerea del 2023 mostra le campate verticali scure, le fasce orizzontali dei balconi e le sommità piane. Le cinque sagome EUBUCCO elencate in [torri-stadi.place.ts](../../src/places/ovest/torri-stadi.place.ts) erano alte solo 9 m circa. Le indicazioni di 16 livelli in OpenStreetMap e la [scheda del complesso residenziale](https://grattacieliditalia.weebly.com/cosenza.html) hanno guidato la ricostruzione del basamento vetrato e dei piani superiori. Le altezze finali di circa 56 m e la scansione delle finestre sono stime. Ogni torre ha una collisione distinta.

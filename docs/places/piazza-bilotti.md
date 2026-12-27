@@ -16,8 +16,13 @@ Piazza Carlo Bilotti, ricostruita fra il 2012 e il 2017 sopra un parcheggio inte
 - Misurato: contorni (ortofoto 10 ottobre 2025, impronte OpenStreetMap e EUBUCCO), quote del terreno.
 - Stimato dalle foto: quote del piano sopra le strade (0,3 m, in realtà circa 1 m a ovest), altezza e forma della vela, dimensioni di padiglione e sculture, posizione del gruppo (circa -605,-1450, ma il centro OSM della piazza è -590,-1420), posizione delle aperture delle scale e dei pali. Il pavimento è un'immagine procedurale, non rilevata.
 
+## Cambiamenti nel 2026
+
+Le [foto di luglio](https://quicosenza.it/news/cosenza-isole-harris-piazza-bilotti-alberi-sed/) mostrano tre isole Harris con sedute e vasche piantumate lungo la rampa est. Nelle [foto del 17 dicembre](https://quicosenza.it/news/cosenza-a-piazza-bilotti-avviati-i-lavori/) si vedono anche lastre sollevate e transenne. Il modello descrive ancora la sistemazione precedente. Nell’[indice delle riprese](../riferimenti/indice.md#bilotti) si possono confrontare gli arredi con la foto di marzo e separare i lavori temporanei dalle modifiche permanenti.
+
 ## Fonti
-Foto usate come riferimento visivo, non come texture. Tutte su Wikimedia Commons con licenza CC BY-SA 4.0:
+
+Le fotografie servono al confronto visivo. Per le immagini di Commons qui elencate vale la licenza CC BY-SA 4.0.
 - Benjamin Smith, 8 marzo 2026: [Piazza Carlo Bilotti](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg), [Piazza Kennedy 1](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_1.jpg), [Piazza Kennedy 2](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg).
 - Vittorio martire, 6 settembre 2017: [Filosofi guerrieri](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri.jpg), [(2)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(2).jpg), [(3)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(3).jpg), [(5)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(5).jpg), [(6)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(6).jpg), [(7)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(7).jpg).
 - Il Quotidiano del Sud, 24 aprile 2020, foto della Guardia di Finanza, [articolo](https://www.quotidianodelsud.it/calabria/cosenza/cronache/giudiziaria/2020/04/24/sequestrata-piazza-bilotti-a-cosenza-e-larea-parcheggio-sigilli-in-pieno-centro/): solo per l'aspetto della vela.

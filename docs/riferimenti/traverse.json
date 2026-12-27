@@ -1,0 +1,174 @@
+{
+  "zona": "Viale degli Alimena e via Isonzo",
+  "scheda": "corso-mazzini",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "inam": {
+      "nome": "Ex INAM, viale degli Alimena 8",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Identificare l’angolo del lotto e le ali su entrambi i lati."
+    },
+    "eurospar": {
+      "nome": "Viale degli Alimena, Eurospar",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Verificare il civico e le campate coperte dai mezzi."
+    },
+    "isonzo": {
+      "nome": "Via Isonzo",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Annotare il civico di ogni ingresso e di ogni vetrina prima di assegnarli alle sagome."
+    }
+  },
+  "foto": [
+    {
+      "id": "ex-inam-alimena-prospetto-2017",
+      "viste": {
+        "inam": "scorcio"
+      },
+      "direzione": "Dall’incrocio verso i due prospetti del fabbricato.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "M.R. Caniglia",
+      "fonte": "MiC, Censimento delle architetture contemporanee",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2243",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/4/1/6/9/14169.jpg",
+      "licenza": null,
+      "nota": "Basamento rigato, ingresso laterale e finestre verticali sulla parete chiara. La scheda indica solo l’anno.",
+      "sha256": "cc370c72aa01c8176614e8d0a2274fd670ad125381b2b3d96724613e1d245ad4"
+    },
+    {
+      "id": "ex-inam-alimena-dettaglio-frontale-2017",
+      "viste": {
+        "inam": "frontale"
+      },
+      "direzione": "Dal lato opposto del viale verso il portale con le bandiere.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "M.R. Caniglia",
+      "fonte": "MiC, Censimento delle architetture contemporanee",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2243",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/4/1/7/0/14170.jpg",
+      "licenza": null,
+      "nota": "Infissi arretrati, cornice del portone e differenza di altezza tra i due ordini di aperture.",
+      "sha256": "1f602d30e028caf11b9d21489e1462cf80ac3259244e8989bf5658424aa867d4"
+    },
+    {
+      "id": "alimena-eurospar-cornicione-2023",
+      "viste": {
+        "eurospar": "scorcio"
+      },
+      "direzione": "Dal marciapiede opposto lungo il filare di alberi.",
+      "data": "2023-12-25",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-cornicioni-pericolanti-su-viale-alimena-lintervento-dei-vigili-del-fuoco/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/12/vigili-fuoco-cornicioni-pericolanti-viale-alimena.jpg",
+      "licenza": null,
+      "nota": "Rivestimenti rossi e grigi, balconi incassati e altezza relativa dei palazzi contigui.",
+      "sha256": "645485790070dc9a95574dfc8d32e797fbf83bad054af06f960e95db1fb10d86"
+    },
+    {
+      "id": "alimena-eurospar-cornicione-2023-02",
+      "viste": {
+        "eurospar": "dettaglio"
+      },
+      "direzione": "Dalla carreggiata verso l’immobile sopra il supermercato.",
+      "data": "2023-12-25",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-cornicioni-pericolanti-su-viale-alimena-lintervento-dei-vigili-del-fuoco/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/12/vigili-fuoco-cornicioni-pericolanti-viale-alimena-02.jpg",
+      "licenza": null,
+      "nota": "Taglio ravvicinato sulla fascia dei negozi e sulle campate superiori. I mezzi nascondono alcuni accessi.",
+      "sha256": "a72db610a41f9aa7a59ee6294c1f0c593423e198025e562bdc2ed207ccc7e10a"
+    },
+    {
+      "id": "isonzo-ex-inps-conservatorio-2026",
+      "viste": {
+        "isonzo": "scorcio"
+      },
+      "direzione": "Dalla strada verso l’ex INPS e il Conservatorio.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-ex-Inps-e-Conservatorio.jpg",
+      "licenza": null,
+      "nota": "Colonne del piano rialzato, rivestimento chiaro e volume rosso superiore.",
+      "sha256": "d2b1a7a39be69b5f42afe7a7077656257878d20bdf4cf63c18beb9ddb792c74a"
+    },
+    {
+      "id": "isonzo-clinica-santoro-2026",
+      "viste": {
+        "isonzo": "scorcio"
+      },
+      "direzione": "Dal marciapiede verso l’alto, sulla facciata della clinica Santoro.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-clinica-Santoro.jpg",
+      "licenza": null,
+      "nota": "Logge sovrapposte, finestre laterali e pensilina del piano terra.",
+      "sha256": "249d11b1956ec23d5d15ee4df560b239b507e496c02512065979856c933bcf6d"
+    },
+    {
+      "id": "isonzo-vista-strada-edifici-2026",
+      "viste": {
+        "isonzo": "scorcio"
+      },
+      "direzione": "Lungo via Isonzo dal lato dell’edificio rosso.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-generica.jpg",
+      "licenza": null,
+      "nota": "Proporzioni della sede stradale e successione dei due fronti fino agli alberi.",
+      "sha256": "81fef245ea2b1976ba1e661fd121aab2d83f91679f9ec45d6a2ea98369e2eb80"
+    },
+    {
+      "id": "isonzo-corte-androne-2026",
+      "viste": {
+        "isonzo": "dettaglio"
+      },
+      "direzione": "Attraverso l’androne verso il cortile.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-ingresso-casa.jpg",
+      "licenza": null,
+      "nota": "Pareti a due colori e passaggio coperto. Civico ignoto, nessuna attribuzione alle corti di Bilotti.",
+      "sha256": "81a7927996c922cab6c3cc99cc84ff1a851f5cb08eafe2321ad3e7991c6ccedb"
+    },
+    {
+      "id": "isonzo-fronte-negozi-chiusi-2026",
+      "viste": {
+        "isonzo": "dettaglio"
+      },
+      "direzione": "Di fronte alle serrande, dal lato opposto della strada.",
+      "data": "2026-05-03",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-negozi-chiusi.jpg",
+      "licenza": null,
+      "nota": "Passo dei pilastri e fascia vetrata sopra le serrande. Civico ignoto.",
+      "sha256": "bed99161c335459da7d2129980b3450af91fbe40a246f801d5120fff281a6300"
+    }
+  ]
+}

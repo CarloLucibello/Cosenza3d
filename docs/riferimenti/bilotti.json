@@ -1,0 +1,821 @@
+{
+  "zona": "Piazza Bilotti e Corso nord",
+  "scheda": "piazza-bilotti",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "piazza": {
+      "nome": "Piazza Carlo Bilotti",
+      "tipo": "luogo",
+      "sagome": [
+        "e17a4fef65ea4463-0",
+        "0e360134fbfd4a14-0"
+      ],
+      "gioco": [
+        -568,
+        241,
+        -1366,
+        328,
+        1
+      ],
+      "sopralluogo": "Riprendere le tre isole Harris in fila, i due estremi della rampa est e gli accessi alle scale dopo i lavori."
+    },
+    "palazzo-ovest": {
+      "nome": "Blocco rosa e verde a ovest",
+      "tipo": "isolato",
+      "sagome": [
+        "6c28a8c7e1444938-0"
+      ],
+      "gioco": [
+        -568,
+        248,
+        -1424,
+        272,
+        0
+      ],
+      "sopralluogo": "Completare il fronte est da sud a nord e riprendere i due androni rivestiti di verde."
+    },
+    "angolo-nord-est": {
+      "nome": "Angolo nord-est",
+      "tipo": "isolato",
+      "sagome": [
+        "2aeeebd1558441c0-0"
+      ],
+      "gioco": [
+        -606,
+        245,
+        -1443,
+        82,
+        6
+      ],
+      "sopralluogo": "Fotografare il prospetto lungo sulla piazza, il fianco sulla bretella e l’attico."
+    },
+    "palazzo-curvo": {
+      "nome": "Palazzo curvo e salita verso Kennedy",
+      "tipo": "isolato",
+      "sagome": [
+        "bbe9d11ce043426c-0"
+      ],
+      "gioco": [
+        -596,
+        246,
+        -1397,
+        92,
+        5
+      ],
+      "sopralluogo": "Seguire il fronte dalla curva B1 al Corso. Riprendere separatamente i corpi B2–B5 e gli accessi sul retro."
+    },
+    "farmacia": {
+      "nome": "Palazzo della Farmacia",
+      "tipo": "isolato",
+      "sagome": [
+        "6d8fa01d0fb44f4d-0"
+      ],
+      "gioco": [
+        -583,
+        245,
+        -1395,
+        174,
+        6
+      ],
+      "sopralluogo": "Riprendere tutta la facciata sopra i negozi, l’angolo e l’attico dal lato della vela."
+    },
+    "angolo-sud-ovest": {
+      "nome": "Angolo sud-ovest",
+      "tipo": "isolato",
+      "sagome": [
+        "8a7879bb110d4a22-0"
+      ],
+      "gioco": [
+        -609,
+        250,
+        -1375,
+        231,
+        1
+      ],
+      "sopralluogo": "Fotografare il prospetto a nord per intero e il risvolto a est oltre la vela."
+    },
+    "kennedy-ovest": {
+      "nome": "Da Kennedy verso la Farmacia",
+      "tipo": "isolato",
+      "sagome": [
+        "09799b087ff14ee4-0"
+      ],
+      "gioco": [
+        -507,
+        248,
+        -1256,
+        311,
+        1
+      ],
+      "sopralluogo": "Percorrere il lato ovest da Kennedy alla salita, includendo i negozi e i rientri sulle traverse."
+    },
+    "kennedy-mattoni": {
+      "nome": "Torre in mattoni e case basse",
+      "tipo": "isolato",
+      "sagome": [
+        "39b755d80029423a-0"
+      ],
+      "gioco": [
+        -496,
+        240,
+        -1216,
+        176,
+        3
+      ],
+      "sopralluogo": "Girare l’angolo della torre verso sud per documentare le case basse e i loro ingressi."
+    },
+    "kennedy": {
+      "nome": "Piazza Kennedy",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -504,
+        240,
+        -1234,
+        172,
+        3
+      ],
+      "sopralluogo": "Ripetere la ripresa verso la torre in mattoni e in senso inverso lungo la salita. Includere vasche e sculture."
+    },
+    "kennedy-giallo": {
+      "nome": "Case a ovest di Kennedy",
+      "tipo": "isolato",
+      "sagome": [
+        "cd635b533ef94dda-0"
+      ],
+      "gioco": [
+        -490,
+        244,
+        -1207,
+        288,
+        5
+      ],
+      "sopralluogo": "Dal margine est della piazza riprendere la sequenza giallo, rosa e bianco. Verificare gli arretramenti a sud e sui cortili."
+    },
+    "marini": {
+      "nome": "Isolato bianco verso via Marini Serra",
+      "tipo": "isolato",
+      "sagome": [
+        "23afbf94401d475a-0"
+      ],
+      "gioco": [
+        -506,
+        259,
+        -1162,
+        244,
+        -15
+      ],
+      "sopralluogo": "Fotografare il prospetto a nord e le ali della corte, oggi leggibili solo dall’alto."
+    },
+    "kennedy-est": {
+      "nome": "Palazzo ocra e corti a est",
+      "tipo": "isolato",
+      "sagome": [
+        "6eeea179a2484540-0"
+      ],
+      "gioco": [
+        -496,
+        245,
+        -1203,
+        101,
+        5
+      ],
+      "sopralluogo": "Percorrere il fronte est da nord a sud e passare sul retro per distinguere i corpi della corte."
+    },
+    "kennedy-nord": {
+      "nome": "Palazzo giallo a nord-est di Kennedy",
+      "tipo": "isolato",
+      "sagome": [
+        "ecbedaef145f4b1f-0"
+      ],
+      "gioco": [
+        -511,
+        239,
+        -1254,
+        104,
+        1
+      ],
+      "sopralluogo": "Riprendere le campate strette e la testata verso la piazza, poi il fronte laterale."
+    },
+    "corso-primo": {
+      "nome": "Corso, primo palazzo a sud di Kennedy",
+      "tipo": "isolato",
+      "sagome": [
+        "15bd9e007d1b4461-0"
+      ],
+      "gioco": [
+        -478,
+        243,
+        -1159,
+        133,
+        12
+      ],
+      "sopralluogo": "Dalla fontana riprendere l’angolo, affacci e balconi della prima campata sul lato est."
+    },
+    "corso-traversa": {
+      "nome": "Corso, testata sulla traversa",
+      "tipo": "isolato",
+      "sagome": [
+        "a852ca7f60814007-0"
+      ],
+      "gioco": [
+        -472,
+        245,
+        -1112,
+        61,
+        6
+      ],
+      "sopralluogo": "Riprendere l’intera testata dal lato ovest del Corso, poi il fianco lungo la traversa."
+    },
+    "corso-corte": {
+      "nome": "Corso, isolato con corte a sud",
+      "tipo": "isolato",
+      "sagome": [
+        "c7b515ad1f3a49e2-0"
+      ],
+      "gioco": [
+        -467,
+        244,
+        -1109,
+        139,
+        8
+      ],
+      "sopralluogo": "Proseguire sul lato est verso sud. Documentare la fila di vetrine e la profondità dei balconi della corte."
+    },
+    "corso-asse": {
+      "nome": "Corso verso Kennedy, lato via Macallè",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": [
+        -438,
+        240,
+        -1003,
+        342,
+        4
+      ],
+      "sopralluogo": "Allineare l’Accoccolata con il tratto in salita a nord per identificare gli edifici sullo sfondo."
+    }
+  },
+  "foto": [
+    {
+      "id": "bilotti-da-sud",
+      "viste": {
+        "piazza": "scorcio",
+        "palazzo-ovest": "scorcio",
+        "angolo-nord-est": "scorcio"
+      },
+      "direzione": "Dall’imbocco del Corso verso nord-ovest (circa 318°).",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/41/Cosenza_-_Piazza_Carlo_Bilotti.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "A sinistra si contano le campate rosa e verdi. A destra del padiglione si distingue il palazzo nord-est. Prima delle nuove sedute.",
+      "sha256": "effca4bf3f2c8c63a955323f8b5b478f75d19713f12d3d2d3ec5b9af4c4e91a6"
+    },
+    {
+      "id": "kennedy-torre",
+      "viste": {
+        "kennedy-mattoni": "frontale",
+        "kennedy": "frontale",
+        "kennedy-giallo": "scorcio",
+        "kennedy-est": "scorcio"
+      },
+      "direzione": "Dalla piazza verso sud, in asse con il fronte della torre.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Cosenza_-_Piazza_Kennedy_-_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte nord della torre, piano terra scuro e alternanza fra logge e finestre. Ai lati si leggono le case basse della piazza, fino alla statua di de Chirico.",
+      "sha256": "4ef70aac301f7635519a4d5def94ac354a9de3cf02452a3888295a38b3b920fe"
+    },
+    {
+      "id": "kennedy-asse",
+      "viste": {
+        "kennedy-mattoni": "frontale",
+        "kennedy-ovest": "scorcio",
+        "palazzo-curvo": "scorcio",
+        "kennedy": "scorcio",
+        "kennedy-giallo": "scorcio",
+        "kennedy-nord": "scorcio",
+        "kennedy-est": "dettaglio"
+      },
+      "direzione": "Da Kennedy verso sud lungo il Corso.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_1.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/2/20/Cosenza_-_Piazza_Kennedy_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Torre in asse. Agos e Città del Sole a sinistra individuano B6. Si susseguono balconi con tende, vetrine e lampioni sui due lati della discesa.",
+      "sha256": "7ecbdcc5e58ca809b072783864acebd0cb77fcccb34bbfd50380c0d6ace4cb3b"
+    },
+    {
+      "id": "bilotti-cantiere",
+      "viste": {
+        "piazza": "scorcio",
+        "angolo-nord-est": "frontale",
+        "palazzo-curvo": "dettaglio"
+      },
+      "direzione": "Dal piano verso nord, fra padiglione e rampa est.",
+      "data": "2026-12-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-a-piazza-bilotti-avviati-i-lavori/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/12/piazza-bilotti2.jpeg",
+      "licenza": null,
+      "nota": "Lastre sollevate e transenne. Dietro il pick-up si leggono le fasce curve del palazzo d’angolo. I lavori sul resto della piazza erano ancora annunciati.",
+      "sha256": "063a8e7781254dde3344749b7fd99d31148455fb8fe0d751b5a5f2a3acf95249"
+    },
+    {
+      "id": "bilotti-lastre",
+      "viste": {
+        "piazza": "dettaglio"
+      },
+      "direzione": "Dal bordo del cantiere verso il lastricato e le sedute.",
+      "data": "2026-12-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-a-piazza-bilotti-avviati-i-lavori/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/12/piazza-bilotti.jpeg",
+      "licenza": null,
+      "nota": "Spessore e giunti delle lastre aperte. Le fioriere sullo sfondo aiutano a situare la ripresa.",
+      "sha256": "9c75fe8226952243252992043c16ed556534d4629b5c0f469f9200f85868b3aa"
+    },
+    {
+      "id": "harris-in-fila",
+      "viste": {
+        "piazza": "frontale",
+        "palazzo-curvo": "scorcio"
+      },
+      "direzione": "Dal lato est verso nord, lungo le sedute.",
+      "data": "2026-07-30",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-isole-harris-piazza-bilotti-alberi-sed/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/Isole-Harris-Piazza-Bilotti.jpg",
+      "licenza": null,
+      "nota": "Tre sedute sfalsate con vasche piantumate, gradini della rampa a sinistra e parapetto di vetro a destra.",
+      "sha256": "b53211a94e45a7dc0c8551144b338aca85a1fbdfb51befd7a2dc8cfb69316e8f"
+    },
+    {
+      "id": "harris-due-versi",
+      "viste": {
+        "piazza": "scorcio",
+        "palazzo-curvo": "scorcio"
+      },
+      "direzione": "Dittico sul bordo est, verso la rampa e in senso opposto verso il Corso.",
+      "data": "2026-07-30",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-isole-harris-piazza-bilotti-alberi-sed/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/Isole-Harris-Cosenza-Piazza-Bilotti.jpg",
+      "licenza": null,
+      "nota": "Posizione delle panchine rispetto al palazzo giallo, agli alberi e alle vetrine. Il montaggio vale come un solo riferimento.",
+      "sha256": "f32c56dbe7e3df273e0bac775ce6c03df8030fad2931b1ee8307238caeba17a9"
+    },
+    {
+      "id": "harris-montaggio",
+      "viste": {
+        "piazza": "dettaglio"
+      },
+      "direzione": "Lungo il bordo est verso la rampa.",
+      "data": "2026-06-13",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/decoro-cosenza-caruso-arredi-urbani-4/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/arredi-urbani-cosenza-piazza-bilotti-03.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Profilo a gradoni, giunti e fori rettangolari delle vasche prima della piantumazione.",
+      "sha256": "09dd9c4f17685e6b3434bea2f87e5bf95f31d5662b0633cd66b5419c5d2a973e"
+    },
+    {
+      "id": "bilotti-gradini",
+      "viste": {
+        "piazza": "dettaglio"
+      },
+      "direzione": "Inquadrature ravvicinate verso il basso.",
+      "data": "2026-06-27",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-piazza-bilotti-degrado-vele-pavimentaz/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/06/Piazza-Bilotti_degrado-2.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Due particolari di spigoli rotti e giunti delle lastre. Non identificano la posizione di ogni danno.",
+      "sha256": "756cffe49249b1dd92d38d252ba3b2371fb7a7162f5c60d7402450483ade1507"
+    },
+    {
+      "id": "bilotti-dalla-vela",
+      "viste": {
+        "piazza": "alto",
+        "palazzo-ovest": "scorcio",
+        "angolo-nord-est": "frontale",
+        "palazzo-curvo": "scorcio"
+      },
+      "direzione": "Dal lato sud sopra la vela verso nord.",
+      "data": "2026-04-25",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-piazza-bilotti-3-isole-urbane-harris/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/Piazza-Bilotti_Cosenza.jpg",
+      "licenza": null,
+      "storica": true,
+      "nota": "Vetrata sotto la vela, sezione del piano e allineamento dei fronti. Mancano ancora il padiglione e il gruppo scultoreo, la pubblicazione è successiva alla scena.",
+      "sha256": "f734a127c94693c712a2eaacf771732dfe43e0d1206fa993df5e523818a87ac6"
+    },
+    {
+      "id": "bilotti-bretella",
+      "viste": {
+        "piazza": "scorcio",
+        "palazzo-ovest": "frontale",
+        "angolo-nord-est": "dettaglio"
+      },
+      "direzione": "Dalla bretella a nord-est verso ovest.",
+      "data": "2025-04-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-giro-inutile-e-tortuoso-nel-caotico-traffico-del-centro-riaprire-la-bretella-di-piazza-bilotti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/04/bretella-piazza-bilotti-cosenza_1.jpg",
+      "licenza": null,
+      "nota": "Spigolo vetrato sotto la rampa, coda delle campate verdi e rosa dall’altro lato e imbocco della traversa.",
+      "sha256": "5748429f2ebf14fdd429b143a7623b3675fbcba9ef1e60fb99f0db64c23b8c18"
+    },
+    {
+      "id": "bilotti-angolo",
+      "viste": {
+        "angolo-nord-est": "dettaglio",
+        "piazza": "dettaglio"
+      },
+      "direzione": "Dalla bretella verso l’incrocio presso il portale dei negozi.",
+      "data": "2025-04-22",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "QuiCosenza",
+      "url": "https://quicosenza.it/news/cosenza-giro-inutile-e-tortuoso-nel-caotico-traffico-del-centro-riaprire-la-bretella-di-piazza-bilotti/",
+      "immagine": "https://quicosenza.it/news/wp-content/uploads/2025/04/bretella-piazza-bilotti-cosenza_2.jpg",
+      "licenza": null,
+      "nota": "Verande, arretramento del piano strada e incrocio chiuso dalle transenne. Verificare sul posto a quale ala corrispondono le finestre.",
+      "sha256": "62de84a4703f1ae269b6a10d5c6325d5e53ea4671ae3d3ed826115beacd65c22"
+    },
+    {
+      "id": "filosofi-ovest",
+      "viste": {
+        "piazza": "dettaglio",
+        "palazzo-ovest": "scorcio"
+      },
+      "direzione": "Attraverso le sculture verso il fronte ovest.",
+      "data": "2017-09-06",
+      "tipoData": "scatto",
+      "autore": "Vittorio martire",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(2).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/5/56/Filosofi_guerrieri_%282%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Parapetto trasparente, toro e figure in corten sullo sfondo dei balconi e del rivestimento verde.",
+      "sha256": "f2c6a47b287456d89a24c2e72704558d1917e0f3ee2dc0b50d267e141eaed61c"
+    },
+    {
+      "id": "filosofi-vela",
+      "viste": {
+        "piazza": "scorcio",
+        "farmacia": "frontale",
+        "palazzo-ovest": "scorcio"
+      },
+      "direzione": "Dall’estremità nord verso la Farmacia e il margine ovest.",
+      "data": "2017-09-06",
+      "tipoData": "scatto",
+      "autore": "Vittorio martire",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Filosofi_guerrieri.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Gruppo intero, pendenza della vela e fasce continue sul lato sud della piazza.",
+      "sha256": "5ddfe0e74e76832d57b5eac2fc115b16486f2fb09767d2a85d8fed88fa0f99a4"
+    },
+    {
+      "id": "filosofi-farmacia",
+      "viste": {
+        "piazza": "scorcio",
+        "farmacia": "frontale",
+        "palazzo-curvo": "scorcio"
+      },
+      "direzione": "Dal parapetto occidentale verso sud.",
+      "data": "2017-09-06",
+      "tipoData": "scatto",
+      "autore": "Vittorio martire",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(3).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Filosofi_guerrieri_%283%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Coronamento arretrato della Farmacia dietro le figure. Sul lato sinistro si vedono i balconi del fronte est e l’angolo verso il Corso.",
+      "sha256": "1b87a849ac7349440f93668e4ec90722d16606caac46351422c35fa792a65992"
+    },
+    {
+      "id": "filosofi-lupo",
+      "viste": {
+        "piazza": "dettaglio"
+      },
+      "direzione": "Dall’alto vicino al basamento, verso le zampe.",
+      "data": "2017-09-06",
+      "tipoData": "scatto",
+      "autore": "Vittorio martire",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(5).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/2/23/Filosofi_guerrieri_%285%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sagoma del lupo, attacchi alla base e scala delle lastre.",
+      "sha256": "a9c43de922f048f9762c84d89f8d37444b2f81ca701e5b168568e8477094de92"
+    },
+    {
+      "id": "filosofi-arco",
+      "viste": {
+        "piazza": "dettaglio",
+        "palazzo-curvo": "scorcio"
+      },
+      "direzione": "Sotto l’arco verso la rampa a est.",
+      "data": "2017-09-06",
+      "tipoData": "scatto",
+      "autore": "Vittorio martire",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(6).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Filosofi_guerrieri_%286%29.jpg/960px-Filosofi_guerrieri_%286%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Trave curva tra le due figure e alternanza delle fasce gialle sullo sfondo.",
+      "sha256": "ab2f810d84659395febb5d5fbeedb0a2807fdb030d03adb970c137ab0b07dfca"
+    },
+    {
+      "id": "filosofi-nord",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Dal gruppo verso il margine nord della piazza.",
+      "data": "2017-09-06",
+      "tipoData": "scatto",
+      "autore": "Vittorio martire",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(7).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Filosofi_guerrieri_%287%29.jpg/960px-Filosofi_guerrieri_%287%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profilo delle figure e dei volumi sul lato opposto. Utile per i vuoti fra le sagome.",
+      "sha256": "7de89aa9dffa517400c3f97f340fbd1d2a31bde4ae3c4438f58a989470609a92"
+    },
+    {
+      "id": "bilotti-neve",
+      "viste": {
+        "piazza": "scorcio",
+        "angolo-sud-ovest": "scorcio",
+        "palazzo-ovest": "dettaglio"
+      },
+      "direzione": "Dal piano verso l’angolo sud-ovest.",
+      "data": "2017-01-11",
+      "tipoData": "scatto",
+      "autore": "Fabio Zimbo",
+      "fonte": "Meteo in Calabria",
+      "url": "https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/",
+      "immagine": "https://www.meteoincalabria.com/media/fotoservizio-neve-cs/Cosenza-FabioZimbo-12012017-180109.JPG",
+      "licenza": null,
+      "nota": "Foto 11. Il manto di neve evidenzia i cambi di pendenza della vela. Si leggono le fasce dei due fabbricati ai suoi lati.",
+      "sha256": "a1bdb1db42778611f972694dac22e1412f493281ae2cb3b384707fbf4ee04ced"
+    },
+    {
+      "id": "farmacia-angolo",
+      "viste": {
+        "farmacia": "scorcio",
+        "palazzo-curvo": "dettaglio"
+      },
+      "direzione": "Dalla piazza verso sud-est, lungo l’imbocco del Corso.",
+      "data": "2016-12-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "il Lametino.it",
+      "url": "https://www.lametino.it/Calabria/inaugurata-nuova-piazza-bilotti-a-cosenza-occhiuto-da-oggi-nuovo-spazio-vitale.html",
+      "immagine": "https://www.lametino.it/images/stories/IMG_1762.JPG",
+      "licenza": null,
+      "nota": "Fasce curve di balconi e negozi sotto l’angolo della Farmacia. La folla copre il basamento.",
+      "sha256": "bfb5f521e98356916a5afff219f81f900beb717b8aa7c10d44908dc9ece1ab9a"
+    },
+    {
+      "id": "bilotti-inaugurazione",
+      "viste": {
+        "piazza": "scorcio",
+        "palazzo-ovest": "scorcio",
+        "palazzo-curvo": "scorcio"
+      },
+      "direzione": "Dalla zona sud verso nord.",
+      "data": "2016-12-17",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "il Lametino.it",
+      "url": "https://www.lametino.it/Calabria/inaugurata-nuova-piazza-bilotti-a-cosenza-occhiuto-da-oggi-nuovo-spazio-vitale.html",
+      "immagine": "https://www.lametino.it/images/stories/IMG_1758.JPG",
+      "licenza": null,
+      "storica": true,
+      "nota": "Piano e fronti laterali all’inaugurazione, prima delle sculture e delle isole Harris.",
+      "sha256": "90980a15dc801dde6143c467785e0acb1ffae8151c7ccbd46d3d3c4cdb2275c4"
+    },
+    {
+      "id": "bilotti-capodanno",
+      "viste": {
+        "piazza": "alto"
+      },
+      "direzione": "Vista sopraelevata obliqua sulla folla e sulla vela.",
+      "data": "2016-12-31",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Bilotti_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/30/Piazza_Bilotti_Cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Le file di luci seguono il piano della piazza appena aperta. La folla nasconde la pavimentazione.",
+      "sha256": "5b7c73c9c6a063c5f5a7dd1b9778e3b89ae3a00c14b3f26fce102784e40deae9"
+    },
+    {
+      "id": "ortofoto-piazza-bilotti-kennedy",
+      "viste": {
+        "piazza": "alto",
+        "palazzo-ovest": "alto",
+        "angolo-nord-est": "alto",
+        "palazzo-curvo": "alto",
+        "farmacia": "alto",
+        "angolo-sud-ovest": "alto",
+        "kennedy-ovest": "alto",
+        "kennedy-mattoni": "alto"
+      },
+      "direzione": "Zenitale, nord in alto.",
+      "data": "2025-10-10",
+      "tipoData": "scatto",
+      "autore": "Vantor",
+      "fonte": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=16.252097%2C39.302379&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=16.2503%2C39.2997%2C16.2546%2C39.3034&imageDisplay=1200%2C1000%2C96&returnGeometry=false&f=json",
+      "immagine": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2503%2C39.2997%2C16.2546%2C39.3034&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false",
+      "licenza": null,
+      "nota": "Corte a mezzaluna, falde all’angolo sud-ovest e ali dietro i negozi, fino a Kennedy. Precede le isole Harris.",
+      "sha256": "c1f1b5ffe71cd29b6cedd6489e8534a3a4ac3b749f9b21d1b0490ba4bd2e53f4"
+    },
+    {
+      "id": "kennedy-sera",
+      "viste": {
+        "kennedy": "scorcio",
+        "kennedy-mattoni": "scorcio",
+        "kennedy-est": "scorcio"
+      },
+      "direzione": "Da Ettore e Andromaca verso sud-est.",
+      "data": "2019-06-30",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Kennedy_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/7/71/Piazza_Kennedy_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Scorcio del fianco della torre, balconi del lato est del Corso e vasca dietro la scultura. La luce artificiale altera i colori.",
+      "sha256": "4f1bf9b49c7f1ce671aa5ebe2d99c82c5e3aa1388705894afbda72c59be44036"
+    },
+    {
+      "id": "kennedy-cariatide",
+      "viste": {
+        "kennedy": "scorcio",
+        "kennedy-mattoni": "scorcio",
+        "kennedy-est": "scorcio"
+      },
+      "direzione": "Dalla Testa di cariatide verso sud.",
+      "data": "2015-10-17",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Testa_di_cariatide_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/f/fe/Testa_di_cariatide_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "storica": true,
+      "nota": "Facciate chiare e gialle, angolo della torre, insegne e cerchi a terra nel 2015. La scultura ha cambiato posizione.",
+      "sha256": "d01f529cab8fef5190101e02eff7cf2a9dbc76a07a2a25c6cd03a4d123875c3d"
+    },
+    {
+      "id": "corso-verso-kennedy",
+      "viste": {
+        "corso-asse": "scorcio",
+        "corso-corte": "dettaglio"
+      },
+      "direzione": "Dall’Accoccolata lungo il Corso verso nord-nord-ovest.",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Corso_Mazzini_-_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Cosenza_-_Corso_Mazzini_-_1.jpg/960px-Cosenza_-_Corso_Mazzini_-_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Le facciate più lontane a destra della salita si sovrappongono. La foto aiuta a situare la fila di balconi, ma non basta per separare i singoli fronti.",
+      "sha256": "8d0893507fbd698c405762e40d0954027ddca518b3c71d4bca289091cfde525c"
+    },
+    {
+      "id": "kennedy-natale",
+      "viste": {
+        "kennedy": "dettaglio"
+      },
+      "direzione": "Dal piano pedonale verso l’albero di Natale.",
+      "data": "2009-01-05",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PIAZZA_KENNEDY_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/PIAZZA_KENNEDY_COSENZA.JPG/960px-PIAZZA_KENNEDY_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "storica": true,
+      "nota": "Archi e reticolo del pavimento. Le luminarie coprono i prospetti.",
+      "sha256": "9f938c233f54dc08474bab5a9f5e8eafd3a25182df5605be65f7e18aa75bb903"
+    },
+    {
+      "id": "kennedy-risalita",
+      "viste": {
+        "kennedy": "scorcio",
+        "kennedy-giallo": "dettaglio",
+        "kennedy-est": "dettaglio"
+      },
+      "direzione": "Da sud verso la salita, lungo l’asse pedonale.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Isola_Pedonale_Corzo_Mazzini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Isola_Pedonale_Corzo_Mazzini_-_panoramio.jpg/960px-Isola_Pedonale_Corzo_Mazzini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Fioriere, ombrelloni ed Ettore e Andromaca al centro. La posizione della scultura differisce dalla vista del 2026.",
+      "sha256": "a77e828e273a25e2991ad05688bb3f88b05ef033dcb7c75e390b817d60950d90"
+    },
+    {
+      "id": "corso-statua",
+      "viste": {
+        "corso-asse": "scorcio"
+      },
+      "direzione": "Lungo il Corso verso il tratto in salita.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:MAB_Corso_Mazzini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/61/MAB_Corso_Mazzini_-_panoramio.jpg/960px-MAB_Corso_Mazzini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Rapporto fra la statua, gli ingressi e le fioriere nel 2013. L’arredo serve a distinguere la serie dalle riprese più recenti.",
+      "sha256": "c6d30d61eb36b868b24f9799136530008fa0c21937eca6ca688bb426e79dd136"
+    },
+    {
+      "id": "corso-bagnante",
+      "viste": {
+        "corso-asse": "dettaglio"
+      },
+      "direzione": "Di fronte alla Bagnante, verso i negozi sul lato della statua.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Museo_MAB_Bagnante_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Museo_MAB_Bagnante_-_panoramio.jpg/960px-Museo_MAB_Bagnante_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "storica": true,
+      "nota": "Illuminazione a globo, ritmo delle vetrine e proporzioni della scultura rispetto ai balconi.",
+      "sha256": "a91a58c3b4de072f5d9cda6eddd818cc0ea0725d9e1e177e4f68ec4086170d42"
+    },
+    {
+      "id": "ortofoto-kennedy",
+      "viste": {
+        "kennedy-mattoni": "alto",
+        "kennedy": "alto",
+        "kennedy-giallo": "alto",
+        "marini": "alto",
+        "kennedy-est": "alto",
+        "kennedy-nord": "alto",
+        "corso-primo": "alto",
+        "corso-traversa": "alto",
+        "corso-corte": "alto"
+      },
+      "direzione": "Zenitale, nord in alto.",
+      "data": "2025-10-10",
+      "tipoData": "scatto",
+      "autore": "Vantor",
+      "fonte": "Esri World Imagery",
+      "url": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=16.2532%2C39.3008&geometryType=esriGeometryPoint&sr=4326&layers=all&tolerance=1&mapExtent=16.2518%2C39.2990%2C16.2549%2C39.30160&imageDisplay=1200%2C1000%2C96&returnGeometry=false&f=json",
+      "immagine": "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=16.2518%2C39.2990%2C16.2549%2C39.30160&bboxSR=4326&imageSR=4326&size=1200%2C1000&format=jpg&f=image&transparent=false",
+      "licenza": null,
+      "nota": "Imbocco delle due strade ai lati della torre, cortili a est del Corso, isolato bianco e falde a sud della piazza.",
+      "sha256": "1c823172bb1686f39d10973e9bb0cbfb0bf1f47634a4a678c08b6efe521e19f1"
+    }
+  ]
+}
