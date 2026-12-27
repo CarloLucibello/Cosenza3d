@@ -90,7 +90,7 @@ Venti sagome in `solids`, tutte con la stessa quota della geometria visibile (±
 | Mesh (chiamate di disegno) | 3 | 7 (pietrame, conci, fasce di mattoni, ciottoli, tegole, prato, tinte unite) |
 | Triangoli | 7.644 | 6.324 |
 
-Limite: 8 mesh e 20.000 triangoli. Il numero di triangoli è stampato da un controllo in Node, non è nel collaudo del repository.
+Il numero di triangoli è stampato da un controllo in Node, non è nel collaudo del repository.
 
 ## Limiti
 
