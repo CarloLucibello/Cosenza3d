@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { instances, sectors, type Spot } from './instances.ts'
 import { weather } from './materials.ts'
 import { type Ground, type Network, type Point, type Obstacle, dist } from './geo.ts'
 
@@ -350,7 +351,7 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
   obstacles.push({ring:[point(0,-w/2-.5),point(0,w/2+.5),point(length,w/2+.5),point(length,-w/2-.5)],top:peak+1.28})
 }
 
-export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:Ground):Obstacle[] {
+export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:Ground, mobile=false):Obstacle[] {
   const shapes:[THREE.Matrix4,number][]=[]
   const obstacles:Obstacle[]=[]
   const detailed=makeBatch()
@@ -376,11 +377,17 @@ export function crossings(scene:THREE.Scene, bridges:Network['bridges'], ground:
     scene.add(mesh)
   }
   if(shapes.length) {
-    const mesh=new THREE.InstancedMesh(new THREE.BoxGeometry(),new THREE.MeshLambertMaterial(),shapes.length)
-    const c=new THREE.Color()
-    shapes.forEach(([m,tint],i)=>{mesh.setMatrixAt(i,m);mesh.setColorAt(i,c.setHex(tint))})
-    mesh.castShadow=mesh.receiveShadow=true
-    scene.add(mesh)
+    const box=new THREE.BoxGeometry(), look=new THREE.MeshLambertMaterial()
+    const spots=shapes.map(([matrix,paint]):Spot=>({matrix,paint}))
+    // Railings, lamp posts and road markings, too thin to be seen from afar.
+    const thin=({matrix}:Spot)=>new THREE.Vector3().setFromMatrixScale(matrix).toArray().sort((a,b)=>a-b)[1]<.2
+    const structure=spots.filter(s=>!thin(s))
+    if (structure.length) instances(scene,'Ponti',box,look,structure).castShadow=true
+    for (const group of sectors(spots.filter(thin))) {
+      const mesh=instances(scene,'Ringhiere dei ponti',box,look,group)
+      mesh.castShadow=true
+      Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?450:1500})
+    }
   }
   return obstacles
 }

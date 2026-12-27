@@ -136,6 +136,38 @@ Le memorie sono calcolate da dimensioni e formati richiesti a WebGL. I tempi son
 
 Oltre la soglia il terreno semplificato copre in parte le pavimentazioni sottili. Nelle [viste affiancate](volo/telefono.jpg) la differenza non si nota, perché l'ortofoto sottostante ha gli stessi colori.
 
+## Meno chiamate di disegno
+
+Misure del 27 dicembre 2026 con le stesse impostazioni da telefono. "Prima" è `main` a `56b151a`, con i marciapiedi.
+
+| | Prima | Dopo |
+|---|---:|---:|
+| Chiamate di disegno, massimo sul volo del centro | 441 | 289 |
+| Triangoli, massimo sul volo del centro | 1.565.844 | 1.447.625 |
+| Chiamate di disegno, massimo sul Corso | 390 | 275 |
+| Triangoli, massimo sul Corso | 1.383.736 | 1.235.318 |
+| Chiamate nel fotogramma che ridisegna le ombre, massimo | 776 | 593 |
+| Texture nella memoria GPU, stima | 203 MB | 203 MB |
+| Geometrie nella memoria GPU, stima massima | 195 MB | 197 MB |
+| Avvio · blocco più lungo della pagina | 4,6 s · 0,7 s | 4,0 s · 0,6 s |
+| Con la CPU rallentata 4 volte | 15,6 s · 2,5 s | 15,2 s · 2,6 s |
+
+I tempi sono mediane di quattro avvii alternati fra le due versioni. Le differenze sono piccole rispetto alla variabilità fra un avvio e l'altro: l'unione delle mesh non rallenta l'avvio.
+
+| Triangoli disegnati, in migliaia | 0 s | 9 s | 18 s | 34 s | 46 s | 60 s | 75 s | 90 s |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Centro storico, prima | 934 | 877 | 790 | 701 | 675 | 624 | 1.522 | 1.477 |
+| Centro storico, dopo | 891 | 794 | 686 | 560 | 505 | 447 | 1.405 | 1.325 |
+| Corso Mazzini, prima | 1.371 | 1.361 | 1.261 | 1.136 | 1.128 | 1.065 | 998 | 1.159 |
+| Corso Mazzini, dopo | 1.227 | 1.198 | 1.186 | 1.059 | 1.070 | 987 | 892 | 1.005 |
+
+- **Luoghi:** le mesh con materiali uguali, anche di colore diverso, sono unite in gruppi di 1 km. Il colore passa nei vertici.
+- **Sassi dei fiumi:** divisi in settori da 250 m, nascosti oltre 400 m su telefono e 1.100 m su desktop.
+- **Ponti:** ringhiere, lampioni e strisce sono divisi in settori e nascosti oltre 450 m su telefono e 1.500 m su desktop. Le strutture restano sempre visibili.
+- **Fiumi:** divisi in tratti di circa 1,5 km, che escono dall'inquadratura ciascuno per conto proprio.
+
+`npm test` si ferma se uno dei due voli supera **300 chiamate, 1,5 milioni di triangoli, 620 chiamate nel fotogramma delle ombre, 210 MB di texture o 205 MB di geometrie**. I limiti stanno in `scripts/phone.mjs`, poco sopra i valori attuali.
+
 ## Ripetizione
 
 Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.

@@ -3,7 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { launch, launchProfile } from './browser.mjs'
-import { measurePhone } from './phone.mjs'
+import { checkLimits, measurePhone } from './phone.mjs'
 
 const args=process.argv.slice(2)
 const out=process.env.FLIGHT_OUTPUT || '.cache/flight'
@@ -429,10 +429,13 @@ async function desktop() {
 }
 
 try {
-  if (args.includes('--phone') || args.includes('--phone-load')) {
+  const flown=args.includes('--benchmark') || args.includes('--soak')
+  if (!args.includes('--phone') && !args.includes('--phone-load')) await desktop()
+  if (!flown) {
     const report=await measurePhone(browser,url,errors,args.includes('--phone'))
     await writeFile(join(out,'phone.json'),JSON.stringify(report,null,2)+'\n')
-  } else await desktop()
+    checkLimits(report)
+  }
   assert.deepEqual(errors,[])
 } finally {
   await browser.close()

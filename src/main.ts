@@ -11,6 +11,7 @@ import { detailLevels } from './detail.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, landscape, type Network, rad, westGround } from './geo.ts'
 import { el, hud } from './hud.ts'
+import { joinModels } from './join.ts'
 import { addLandmarks } from './landmarks.ts'
 import { terrain, vegetation, waterways } from './landscape.ts'
 import { loadTexture, nextTask, upload } from './loading.ts'
@@ -135,8 +136,8 @@ async function start() {
   const {sky,light}=daylight(scene,mobile,panorama)
   const clock=waterways(scene,water)
   const draw=photograph(renderer,camera,mobile,clock)
-  const walls=riverbanks(scene,historic.water,ground)
-  const bridges=crossings(scene,network.bridges,ground)
+  const walls=riverbanks(scene,historic.water,ground,mobile)
+  const bridges=crossings(scene,network.bridges,ground,mobile)
   await stage(60,'Costruzione del centro storico…')
   const landmarks=addLandmarks(scene,ground)
   await step(62)
@@ -172,6 +173,8 @@ async function start() {
   flight.airspace.footway=walkingSurface({area:city,ground:outer.floor,floor,buildings:structures,barriers,
     bridges:[...network.bridges,...link.network.bridges,...district.network.bridges],furniture,trees,sidewalk:footpaths})
   await step(88)
+  joinModels(scene)
+  await step(89)
   const atlas=chart({roads:[...network.roads,...link.network.roads,...district.network.roads],rivers,trees:treeData},
     [...buildings,...link.buildings,...district.buildings],link.context)
   await stage(90,'Preparazione della vista…')

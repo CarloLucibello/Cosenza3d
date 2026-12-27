@@ -1,10 +1,9 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
+import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
 import { center, contains, west } from './areas.ts'
-
-type Spot={ matrix:THREE.Matrix4, paint?:number }
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
   const color=new THREE.Color(hex), count=geometry.getAttribute('position').count
@@ -16,35 +15,6 @@ function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:numbe
 
 function block(w:number,h:number,d:number,hex:number,x:number,y:number,z=0) {
   return part(new THREE.BoxGeometry(w,h,d),hex,x,y,z)
-}
-
-// Instances are split in squares of this side, so that the frustum and the levels of detail can drop them.
-const sector=250
-
-function sectors(spots:Spot[]) {
-  const groups=new Map<string,Spot[]>()
-  for (const spot of spots) {
-    const m=spot.matrix.elements, key=Math.floor(m[12]/sector)+' '+Math.floor(m[14]/sector)
-    let group=groups.get(key)
-    if (!group) groups.set(key,group=[])
-    group.push(spot)
-  }
-  return [...groups.values()]
-}
-
-function instances(scene:THREE.Scene,name:string,geometry:THREE.BufferGeometry,material:THREE.Material,spots:Spot[]) {
-  const mesh=new THREE.InstancedMesh(geometry,material,spots.length)
-  mesh.name=name
-  const color=new THREE.Color()
-  spots.forEach(({matrix,paint:hex},i)=>{
-    mesh.setMatrixAt(i,matrix)
-    if (hex) mesh.setColorAt(i,color.setHex(hex))
-  })
-  mesh.computeBoundingSphere()
-  mesh.computeBoundingBox()
-  mesh.receiveShadow=true
-  scene.add(mesh)
-  return mesh
 }
 
 const lacquer=()=>new THREE.MeshPhongMaterial({vertexColors:true,shininess:35})

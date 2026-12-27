@@ -14,7 +14,7 @@ export function buildWest(scene:Scene,{buildings,network}:District,ground:Ground
   const places=import.meta.glob<Place>('./places/ovest/*.place.ts',{eager:true,import:'default'})
   const extra=addPlaces(scene,buildings,ground,places,mobile)
   addBuildings(scene,extra.buildings,ground,mobile,west)
-  const bridges=crossings(scene,network.bridges,ground)
+  const bridges=crossings(scene,network.bridges,ground,mobile)
   const solids=extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
   const structures=[...solids,...extra.obstacles,...road.obstacles]
   return {terrain:road.ramp.terrain,floor:road.ramp.floor,structures,bridges}
