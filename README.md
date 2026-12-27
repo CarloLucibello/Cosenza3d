@@ -1,6 +1,6 @@
 # Cosenza3d
 
-**[Visita il sito di Cosenza3d](https://carlolucibello.github.io/cosenza3d-play/)** · [Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Contribuisci](https://carlolucibello.github.io/cosenza3d-play/contribuisci.html) · [Segnala](https://carlolucibello.github.io/cosenza3d-play/segnala.html)
+**[Visita il sito di Cosenza3d](https://carlolucibello.github.io/cosenza3d-play/)** · [Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Contribuisci](https://carlolucibello.github.io/cosenza3d-play/contribuisci.html)
 
 Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000 e lungo via degli Stadi, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
 
@@ -93,13 +93,21 @@ npm run preview -- --host 0.0.0.0
 
 ## Contribuire alla ricostruzione
 
-Apri **Contribuisci** dal sito per consultare i 56 settori dell’atlante sulla mappa. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
+Dal sito apri **Contribuisci** e scegli da dove cominciare.
+
+- **Trova cosa fotografare** porta alla mappa dei luoghi che hanno bisogno di foto.
+- **Proponi una foto** prepara una scheda con uno scatto o un link.
+- **Segnala un errore o un’idea** raccoglie correzioni, problemi tecnici e suggerimenti.
+
+![Pagina Contribuisci, con le tre strade e la mappa fotografica](docs/volo/sito-contribuisci.jpg)
+
+La mappa mostra i 56 settori dell’atlante. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
 
 ![Mappa dei riferimenti fotografici, con la copertura dei settori di Cosenza](docs/volo/sito-mappa.jpg)
 
 Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco o preparare una segnalazione con **Contribuisci qui**. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente. La scheda si può copiare o scaricare come testo.
 
-Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG, WebP, HEIC o AVIF (se il browser lo supporta) fino a 30 MB. Verifica il luogo, la data e la direzione suggerite dai metadati. Puoi scegliere se aggiungere alla scheda il GPS della foto o la tua posizione attuale e indicare come essere accreditato. Inviando il contributo autorizzi Cosenza3d a conservare privatamente l’originale e a utilizzare la foto per la revisione e la creazione di texture.
+Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG, WebP, HEIC o AVIF (se il browser lo supporta) fino a 30 MB. Data, direzione e coordinate GPS si compilano da sole quando sono nei metadati della foto. Se mancano la data o le coordinate, il modulo lo segnala. Puoi scrivere le coordinate, usare la posizione attuale o toglierle dalla scheda, e indicare come essere accreditato. Alcuni telefoni tolgono il GPS dalle foto scelte o scattate dal browser. Inviando il contributo autorizzi Cosenza3d a conservare privatamente l’originale e a utilizzare la foto per la revisione e la creazione di texture.
 
 **Scarica scheda con foto** prepara sul dispositivo un file ZIP con la segnalazione, l’originale e una copia JPEG per la revisione, senza i metadati dello scatto e con lato lungo fino a 4096 pixel. L’originale conserva i dati incorporati nel file ricevuto, comprese eventuali coordinate GPS. Puoi condividere lo ZIP con chi lavora al progetto. L’accesso e l’invio online sono in preparazione.
 

@@ -22,7 +22,7 @@ if ([...kind.options].some(option => option.value === proposedKind)) kind.value 
 place.value = (query.get('luogo') ?? '').slice(0, place.maxLength)
 function updateKind() {
   const photo = kind.value === 'foto'
-  document.getElementById('report-heading')!.textContent = photo ? 'Proponi un riferimento fotografico' : 'Segnala un errore'
+  document.getElementById('report-heading')!.textContent = photo ? 'Proponi una foto' : 'Segnala un errore o un’idea'
   document.getElementById('report-intro')!.textContent = photo
     ? 'Allega una foto, indica cosa puoi fotografare o condividi un riferimento al luogo nel catalogo.'
     : 'Indica cosa possiamo migliorare. Basta una descrizione del luogo e del particolare che hai notato.'

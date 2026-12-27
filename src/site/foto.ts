@@ -2,8 +2,8 @@ import { createReader } from 'exifreader/core'
 import { jpeg, png, webp, heic, avif } from 'exifreader/formats'
 import { gps } from 'exifreader/groups'
 import { DateTimeOriginal, GPSImgDirection, GPSImgDirectionRef } from 'exifreader/tags/exif'
+import { coordinates, type Coordinates } from './gps.ts'
 
-export type Coordinates = { latitude: number, longitude: number }
 export type North = 'T' | 'M' | ''
 
 export type PreparedPhoto = {
@@ -30,12 +30,6 @@ function captureDate(value: string) {
   const date = /^\d{4}:\d{2}:\d{2}(?=\s|$)/.exec(value)?.[0].replaceAll(':', '-') ?? ''
   const parsed = new Date(date + 'T00:00:00Z')
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : ''
-}
-
-function coordinates(latitude?: number, longitude?: number): Coordinates | null {
-  if (latitude === undefined || longitude === undefined || !Number.isFinite(latitude) || !Number.isFinite(longitude)
-    || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null
-  return { latitude, longitude }
 }
 
 async function reviewCopy(file: File, format: string) {
