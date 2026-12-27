@@ -2,9 +2,10 @@ import * as THREE from 'three'
 import type { Block, Palazzo } from '../corso/types.ts'
 import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
+import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
 
 // Palazzo giallo ocra lungo la scalinata (EUBUCCO a875a742f1114fb6-0, parti :1-:8). Quote delle gronde dal LiDAR, campate e piani contati sulle foto.
-const look = { wall: '#d0a955', trim: '#d8bf80', base: '#b9ad94', shutters: null, blind: '#6b4435', rail: 'iron', railColor: '#2f4a3c' } as const
+const look = { wall: '#cdb06c', trim: '#c4a76a', base: '#b9ad94', shutters: null, blind: '#6b4435', rail: 'iron', railColor: '#2f4a3c' } as const
 const grey = '#8d8a84'
 
 const palazzi: Palazzo[] = [
@@ -13,7 +14,7 @@ const palazzi: Palazzo[] = [
   {
     name: 'Palazzo giallo, scalinata (parte 7)',
     ring: [[-672.4, -624.86], [-669.19, -613.85], [-661.5, -600.41], [-653.59, -603.27], [-661.07, -628.6]],
-    ground: 2.2, floor: 3.41, floors: 4,
+    ground: 2.2, floor: 3.41, floors: 4, steep: true,
     look,
     sides: {
       0: { rear: true },
@@ -23,12 +24,12 @@ const palazzi: Palazzo[] = [
     },
     roof: { kind: 'flat', color: grey, attic: 0.7 },
   },
-  // visto: fronte di 26,8 m sulla scalinata, 8 campate di finestre con tapparelle rosso bruno, balconi sull'ultima campata a est; zoccolo in pietra, gronda a 259 m e tetto scuro, ripido e molto sporgente (LiDAR: falde fino a 270 m)
-  // stimato: lato ovest verso la piazzetta in cima, retro a nord
+  // visto: fronte di 26,8 m sulla scalinata, 8 campate di finestre con tapparelle rosso bruno, balconi sull'ultima campata a est; zoccolo in pietra fino a 248,2 m; gronda a 265 m dal LiDAR, un piano più in alto del corpo vicino perché segue la salita
+  // stimato: ultimo piano, coperto dall'albero, lato ovest verso la piazzetta in cima, retro a nord
   {
     name: 'Palazzo giallo, scalinata (parte 8)',
     ring: [[-669.19, -613.85], [-668.41, -611.19], [-686.96, -604.59], [-686.68, -591.31], [-661.5, -600.41]],
-    ground: 0.45, floor: 3.3, floors: 4,
+    ground: 1.5, floor: 3.36, floors: 5, steep: true,
     look,
     sides: {
       0: { rear: true },
@@ -37,7 +38,7 @@ const palazzi: Palazzo[] = [
       3: { shops: 'WWWWWWWW', rows: ['WWWWWWWW', 'WWWWWWWB'] },
       4: { rear: true },
     },
-    roof: { kind: 'hip', color: '#4c4743', pitch: 0.4, over: 1.1 },
+    roof: { kind: 'hip', color: '#cfc4ac', pitch: 0.06, over: 0.8 },
   },
   // stimato: le parti 1-6 lungo via Sabotino, da LiDAR e sagome; fronte est a finestre, ritmo di 3,3 m
   {
@@ -300,11 +301,11 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
   }
   const lamp = (s: number, t: number, toward: number) => {
     const p = at(s, t), y = levels[1].y0
-    lathe(k, 'iron', p, [[0.26, 0], [0.26, 0.15], [0.17, 0.35], [0.1, 0.6], [0.075, 0.9], [0.06, 5.6]], mobile ? 6 : 8, y)
-    lathe(k, 'iron', p, [[0.11, 0.9], [0.11, 1.0], [0.075, 1.05]], 8, y)
+    lathe(k, 'cast', p, [[0.26, 0], [0.26, 0.15], [0.17, 0.35], [0.1, 0.6], [0.075, 0.9], [0.06, 5.6]], mobile ? 6 : 8, y)
+    lathe(k, 'cast', p, [[0.11, 0.9], [0.11, 1.0], [0.075, 1.05]], 8, y)
     const h = y + 5.6, arm = (u: number): P3 => [p[0] + N[0] * toward * u * 0.9, h + Math.sin(u * Math.PI * 0.9) * 0.42 - u * 0.1, p[1] + N[1] * toward * u * 0.9]
     const steps = mobile ? 2 : 5
-    for (let i = 0; i < steps; i++) tube(k, 'iron', arm(i / steps), arm((i + 1) / steps), 0.04)
+    for (let i = 0; i < steps; i++) tube(k, 'cast', arm(i / steps), arm((i + 1) / steps), 0.04)
     const end = arm(1)
     lathe(k, 'white', [end[0], end[2]], [[0.05, 0], [0.22, -0.2], [0.26, -0.38], [0.12, -0.46]], 8, end[1])
     obstacles.push({ ring: Array.from({ length: 6 }, (_, i): Point => [p[0] + Math.cos(i * 1.047) * 0.25, p[1] + Math.sin(i * 1.047) * 0.25]), top: y + 5.8 })
@@ -319,52 +320,34 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
     solid('cap', s - 0.4, s + 0.4, t - 0.4, t + 0.4, yb, top, top, '')
     solid('cap', s - 0.5, s + 0.5, t - 0.5, t + 0.5, top, top + 0.1, top + 0.1)
     blocking(s - 0.45, s + 0.45, t - 0.45, t + 0.45, top + 0.7)
-    if (!mobile) lathe(fine, 'terra', at(s, t), [[0.0, 0], [0.2, 0], [0.3, 0.15], [0.44, 0.42], [0.46, 0.6], [0.38, 0.64], [0.43, 0.7]], 10, top + 0.1)
+    if (!mobile) lathe(fine, 'terra', at(s, t), [[0.0, 0], [0.16, 0], [0.12, 0.12], [0.26, 0.32], [0.3, 0.5], [0.24, 0.56], [0.33, 0.66]], 10, top + 0.1)
   }
   pillar(0.55, WIDTH + 0.35, Math.max(g(0.55, WIDTH + 0.35), levels[0].y0) + 2.4)
 
-  // Hedge over the wall, as dense and dark as the photographs show.
-  const hedge = (from: number, to: number, h: number) => {
-    for (const l of levels) {
-      const a = Math.max(l.s0, from), b = Math.min(l.s1, to)
-      if (b - a < 0.3) continue
-      const y0 = head(l, a) + 1.1, y1 = head(l, b) + 1.1
-      if (mobile) {
-        solid('leaf', a, b, WIDTH - 0.1, WIDTH + 2.2, Math.min(y0, y1) - 0.1, y0 + h * 0.8, y1 + h * 0.8)
-        continue
-      }
-      const lumps = Math.max(1, Math.round((b - a) / 1.3)), body = new THREE.SphereGeometry(1, 6, 4)
-      for (let i = 0; i < lumps; i++) {
-        const u = (i + 0.5) / lumps, s = a + (b - a) * u, y = y0 + (y1 - y0) * u, w = (b - a) / lumps * 0.75 + 0.3
-        for (const [t, r, up] of [[WIDTH + 0.6, 1.5, 0.45], [WIDTH + 1.1, 1.2, 0.8]]) {
-          const [x, z] = at(s, t), height = h * up * (0.9 + ((i * 3) % 4) * 0.07)
-          k.add('leaf', body, new THREE.Matrix4().makeScale(w, height * 0.62, r).setPosition(x, y + height * 0.48 - 0.1, z))
-        }
-      }
-    }
-  }
   // The garden wall along via Sabotino turns away from the pillar, with the hedge above it.
   {
     const t0 = WIDTH + 0.75, t1 = WIDTH + 13, a = g(0.55, t0) + 1.9, b = g(0.55, t1) + 1.9, yb = low(0.35, 0.75, t0, t1)
     solid('wall', 0.3, 0.8, t0, t1, yb, a, b, 'T')
     solid('cap', 0.25, 0.85, t0, t1, a - 0.08, a, b, 'FBLR')
     obstacles.push({ ring: [at(0.3, t0), at(0.8, t0), at(0.8, t1), at(0.3, t1)], top: Math.max(a, b) + 0.1 })
-    const body = new THREE.SphereGeometry(1, 6, 4), count = mobile ? 0 : 7
-    for (let i = 0; i < count; i++) {
-      const t = t0 + 0.8 + (t1 - t0 - 1.6) * i / (count - 1), [x, z] = at(0.65, t), y = g(0.55, t) + 1.9
-      k.add('leaf', body, new THREE.Matrix4().makeScale(1.3, 0.8 + (i % 3) * 0.25, 1.0 + (i % 2) * 0.3).setPosition(x, y + 0.55, z))
-    }
-    if (mobile) solid('leaf', 0.1, 1.9, t0, t1, a - 0.1, a + 1.6, b + 1.6)
   }
-  hedge(1.8, 6.2, 1.9)
-  hedge(6.2, 10.6, 2.4)
-  hedge(10.6, 14.4, 2.0)
 
-  // The shrubs of the beds, 6 m tall in the LiDAR, which the generic trees lose here: one by the right lane, a long hedge in the third bed.
-  for (const [s, t, a, b, h] of [[20.5, 3.4, 1.2, 1.2, 6.2], [28.3, 6.4, 4.2, 2.2, 6]]) {
-    const [x, z] = at(s, t), body = new THREE.SphereGeometry(1, mobile ? 5 : 7, 4)
-    k.add('leaf', body, new THREE.Matrix4().makeRotationY(Math.atan2(-D[1], D[0])).scale(new THREE.Vector3(a, h / 2, b)).setPosition(x, g(s, t) + h / 2 - 0.3, z))
+  // Araucaria, cedar, shrubs of the beds and hedges are plants of the game. The obstacles above keep out the generic trees of network.json at the same places.
+  const rand = random(17), plants: Plant[] = []
+  const grow = (x: number, y: number, z: number, kind: number, dm: number, crown: number, tint: string) => {
+    const p = plant(x, y, z, kind, dm, rand, 1, crown), c = new THREE.Color(tint).multiplyScalar(0.9 + rand() * 0.2)
+    plants.push([...p.slice(0, 7), c.r, c.g, c.b])
   }
+  const [tx, tz] = at(...TRUNK), ty = g(...TRUNK) - 0.2
+  obstacles.push({ ring: Array.from({ length: 10 }, (_, i): Point => [tx + Math.cos(i * Math.PI / 5) * 0.6, tz + Math.sin(i * Math.PI / 5) * 0.6]), top: ty + 25 })
+  // Two columns, one inside the other: the crown reaches the ground and stays wide near the top.
+  grow(tx, ty - 4, tz, kinds.poplar, 286, 46, '#26371f')
+  grow(tx - 0.5, ty - 4, tz + 0.4, kinds.poplar, 262, 47, '#22331d')
+  grow(-659, ground(-659, -582.3) - 0.3, -582.3, kinds.cypress, 264, 70, '#3f5548')
+  for (const [s, t, dm] of [[20.5, 6.3, 34], [27, 6.2, 30], [29.6, 6.6, 34]]) grow(...P(s, t, g(s, t) - 0.1), kinds.shrub, dm, 20, '#3f5233')
+  for (let s = 1.8; s < 14.4; s += mobile ? 2.4 : 1.3) grow(...P(s, WIDTH + 1.2, head(levelAt(s), s) + 0.5), kinds.shrub, 24 + rand() * 9, 12, '#3b5130')
+  for (let t = WIDTH + 1.6; t < WIDTH + 13; t += mobile ? 2.4 : 1.3) grow(...P(1.3, t, g(0.55, t) + 1.2), kinds.shrub, 19 + rand() * 8, 11, '#41562f')
+  addPlants(plants)
 
   if (!mobile) {
     // Lions: small and white, couchant on the bank on either side of the trunk.
@@ -406,13 +389,9 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
     }
   }
 
-  // Trunk and crown, with a collision of the trunk only.
-  const [tx, tz] = at(...TRUNK), ty = g(...TRUNK) - 0.2
-  obstacles.push({ ring: Array.from({ length: 10 }, (_, i): Point => [tx + Math.cos(i * Math.PI / 5) * 0.6, tz + Math.sin(i * Math.PI / 5) * 0.6]), top: ty + 25 })
-
   const materials = {
     step: paint(0x8d8a80), wall: paint(0xc5bca6), cap: paint(0xcfc9b8), pebble: paint(0x8d887c), plinth: paint(0xb7ab92, 'stone'),
-    water: paint(0x5c7f80, 'smooth'), iron: paint(0x1c1c1e, 'smooth'), white: paint(0xe9e6dd, 'smooth'), terra: paint(0xa65f3d), leaf: paint(0x1d3318, 'smooth'),
+    water: paint(0x5c7f80, 'smooth'), iron: paint(0x1c1c1e, 'smooth'), cast: paint(0x71807a, 'smooth'), white: paint(0xe9e6dd, 'smooth'), terra: paint(0xa8806c),
   }
   const object = new THREE.Group()
   object.add(k.build(materials))
@@ -421,113 +400,5 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
     details.children.forEach(m => { m.userData.range = 650 })
     object.add(details)
   }
-  const araucaria = conifer([tx, ty, tz], ARAUCARIA, mobile, 17)
-  araucaria.name = 'Araucaria'
-  const cedro = conifer([-659, ground(-659, -582.3) - 0.3, -582.3], CEDRO, mobile, 91)
-  cedro.name = 'Cedro'
-  object.add(araucaria, cedro)
   return { object, obstacles }
-}
-
-type Species = {
-  height: number, profile: [number, number][], first: number, step: number, sectors: number, droop: number, hang: number, trunk: number, lean: P2,
-  dark: P3, light: P3, brown: number, farStep: number, tilt: number,
-}
-
-// visto: araucaria alta 25 m (LiDAR 268 m s.l.m.), colonna scura di palchi a verticilli con rami penduli e punte rialzate, cima arrotondata
-const ARAUCARIA: Species = {
-  height: 24.0, first: 2.3, step: 0.8, sectors: 20, droop: 0.16, hang: 1.0, trunk: 0.6, lean: [-0.6, -1.2], brown: 0.55, farStep: 2.2, tilt: 0.6,
-  profile: [[2.3, 1.6], [5, 2.6], [9, 3.5], [13, 4.2], [17, 4.8], [20, 4.9], [22, 4.1], [23.3, 2.4], [24, 0]],
-  dark: [0.009, 0.019, 0.010], light: [0.022, 0.036, 0.013],
-}
-// visto: cedro alle spalle della scalinata (LiDAR 271 m, chioma di 22 m), palchi orizzontali, punte pendule, verde bluastro
-const CEDRO: Species = {
-  height: 26.4, first: 5, step: 1.8, sectors: 14, droop: 0.11, hang: 2.6, trunk: 1.0, lean: [-0.5, 0.3], brown: 0.1, farStep: 3, tilt: 2.2,
-  profile: [[5, 1.2], [8, 3.6], [11, 5.8], [14, 7.2], [17, 6.8], [20, 5.4], [23, 3.4], [25, 1.8], [26.4, 0]],
-  dark: [0.03, 0.048, 0.04], light: [0.075, 0.11, 0.085],
-}
-
-/** Conifer made of whorls: each is a scalloped skirt of drooping branches with pendants at the rim, on a tapering trunk. */
-function conifer([x, y, z]: P3, kind: Species, mobile: boolean, seed: number) {
-  const radius = (h: number) => {
-    const { profile } = kind
-    for (let i = 1; i < profile.length; i++) if (h <= profile[i][0]) { const [h0, r0] = profile[i - 1], [h1, r1] = profile[i]; return r0 + (r1 - r0) * (h - h0) / (h1 - h0) }
-    return 0
-  }
-  const build = (spacing: number, sectors: number, tufts: boolean, salt: number) => {
-    const rand = random(seed + salt), pos: number[] = [], col: number[] = []
-    // Linear colours: near black at the core, lighter and warmer at the tips of the branches.
-    const tint = (h: number, shade: number, rim: number) => {
-      const brown = Math.max(0, 1 - h / 7) * kind.brown, k = shade * 0.5 + rim * 0.9
-      return [0, 1, 2].map(i => (kind.dark[i] + (kind.light[i] - kind.dark[i]) * k) * (1 - brown) + [0.05, 0.03, 0.02][i] * brown)
-    }
-    const tri = (a: P3, b: P3, c: P3, ca: number[], cb = ca, cc = ca) => { pos.push(...a, ...b, ...c); col.push(...ca, ...cb, ...cc) }
-    const lean = (h: number): P2 => [kind.lean[0] * (h / kind.height) ** 2, kind.lean[1] * (h / kind.height) ** 2]
-    const ringAt = (h: number, r: number, phase: number, lift: (i: number) => number, n: number, jitter = 0): P3[] => {
-      const [lx, lz] = lean(h)
-      return Array.from({ length: n }, (_, i) => { const a = phase + 2 * Math.PI * i / n, q = r * (1 + (rand() - 0.5) * jitter); return [x + lx + Math.cos(a) * q, y + h + lift(i), z + lz + Math.sin(a) * q] as P3 })
-    }
-    let phase = 0
-    for (let h = kind.first; h < kind.height - 0.7; h += spacing) {
-      const R = radius(h) * (0.94 + rand() * 0.12), shade = rand(), n = sectors
-      phase += 0.9 + rand() * 0.4
-      const tilt = (rand() - 0.5) * kind.tilt, turn = rand() * 6.28, slope = (i: number, r: number) => tilt * Math.cos(phase + 2 * Math.PI * i / n - turn) * r * 0.12
-      const droop = 0.4 + R * kind.droop * 3, inner = ringAt(h + 0.3, 0.45, phase, () => 0, n)
-      const mid = ringAt(h + 0.2, R * 0.62, phase, i => slope(i, R * 0.62) + (rand() - 0.5) * (0.3 + kind.hang * 0.25), n, 0.1)
-      const rim = Array.from({ length: n }, (_, i): P3 => {
-        const a = phase + 2 * Math.PI * i / n, even = i % 2 === 0, r = R * (even ? 1.0 + rand() * 0.16 : 0.78 + rand() * 0.14) * (1 + (rand() - 0.5) * kind.hang * 0.15), [lx, lz] = lean(h)
-        return [x + lx + Math.cos(a) * r, y + h - droop * (even ? 1.2 : 0.7) + slope(i, r) + (rand() - 0.5) * 0.35, z + lz + Math.sin(a) * r]
-      })
-      for (let i = 0; i < n; i++) {
-        const j = (i + 1) % n, c = tint(h, shade * 0.6 + rand() * 0.4, 0), d = tint(h, shade, 0.35 + rand() * 0.4)
-        tri(inner[i], mid[i], mid[j], c); tri(inner[i], mid[j], inner[j], c)
-        tri(mid[i], rim[i], rim[j], c, d, d); tri(mid[i], rim[j], mid[j], c, d, c)
-        if (tufts && i % 2 === 0) {
-          const [px, py, pz] = rim[i], hang = kind.hang * (0.7 + rand() * 0.8), angle = phase + 2 * Math.PI * i / n, out = [Math.cos(angle), Math.sin(angle)]
-          const side = [-out[1] * 0.2, out[0] * 0.2], tip: P3 = [px + out[0] * 0.3 + (rand() - 0.5) * 0.4, py - hang, pz + out[1] * 0.3 + (rand() - 0.5) * 0.4], dark = tint(h, 0.05, 0.1)
-          tri([px + side[0], py + 0.1, pz + side[1]], [px - side[0], py + 0.1, pz - side[1]], tip, dark, dark, d)
-          const lead: P3 = [px + out[0] * 0.35, py + 0.35, pz + out[1] * 0.35]
-          tri([px + side[0] * 0.8, py, pz + side[1] * 0.8], [px - side[0] * 0.8, py, pz - side[1] * 0.8], lead, d, d, tint(h, 1, 1))
-        }
-      }
-    }
-    // Rounded top.
-    const [lx, lz] = lean(kind.height)
-    const rt = radius(kind.height - 1.8), crown = ringAt(kind.height - 1.3, Math.max(rt * 0.75, 0.7), phase, () => 0, sectors), cap = ringAt(kind.height - 0.55, rt * 0.38, phase, () => 0, sectors)
-    const tip: P3 = [x + lx, y + kind.height, z + lz]
-    for (let i = 0; i < sectors; i++) {
-      const j = (i + 1) % sectors, c = tint(24, 0.7, 0.3)
-      tri(crown[i], crown[j], cap[j], c); tri(crown[i], cap[j], cap[i], c); tri(cap[i], cap[j], tip, tint(24, 1, 1))
-    }
-    // Trunk.
-    const bark = [0.012, 0.009, 0.007], sidesTrunk = 8
-    const rings = [0, 0.14, 0.34, 0.6, 0.85, 0.97].map(u => ringAt(u * kind.height, kind.trunk * (1 - u * 0.75), 0, () => 0, sidesTrunk))
-    for (let r = 0; r + 1 < rings.length; r++) for (let i = 0; i < sidesTrunk; i++) {
-      const j = (i + 1) % sidesTrunk
-      tri(rings[r][i], rings[r][j], rings[r + 1][j], bark); tri(rings[r][i], rings[r + 1][j], rings[r + 1][i], bark)
-    }
-    const geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3))
-    geometry.setAttribute('color', new THREE.Float32BufferAttribute(col, 3))
-    geometry.computeVertexNormals()
-    return geometry
-  }
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
-  const object = new THREE.Group()
-  const make = (geometry: THREE.BufferGeometry, cast: boolean, data: object) => {
-    const mesh = new THREE.Mesh(geometry, material)
-    mesh.castShadow = cast
-    mesh.receiveShadow = true
-    Object.assign(mesh.userData, data)
-    object.add(mesh)
-  }
-  const reach = Math.max(...kind.profile.map(q => q[1])) + 1
-  const zone = new THREE.Box3(new THREE.Vector3(x - reach, y, z - reach), new THREE.Vector3(x + reach, y + kind.height + 1, z + reach))
-  const far = build(kind.farStep, Math.max(8, kind.sectors / 2), false, 24)
-  if (mobile) make(far, false, {})
-  else {
-    make(build(kind.step, kind.sectors, true, 0), true, { zone, range: 380 })
-    make(far, false, { zone, beyond: 380 })
-  }
-  return object
 }
