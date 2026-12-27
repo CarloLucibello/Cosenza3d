@@ -36,7 +36,12 @@
         190,
         -30
       ],
-      "sopralluogo": "Riprendere i lati sud del piazzale interno, le rampe con ringhiera ramata, i cornicioni (ocra, verde, bianco) e la disposizione dei piani."
+      "sopralluogo": "Riprendere i lati sud del piazzale interno, le rampe con ringhiera ramata, i cornicioni (ocra, verde, bianco) e la disposizione dei piani.",
+      "punto": [
+        1265,
+        -484
+      ],
+      "puntoIndicativo": true
     },
     "mausoleo-greco": {
       "nome": "Mausoleo Greco (cappella neogotica di Francesco Jerace)",
@@ -61,8 +66,19 @@
       "nome": "Viale principale con cipressi e fioriere",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Ritrovare il punto esatto della foto del 2017 e il percorso del viale sotto la chioma dei cipressi."
+      "gioco": [
+        1250,
+        395,
+        -465,
+        318,
+        -40
+      ],
+      "sopralluogo": "Ritrovare il punto esatto della foto del 2017 e il percorso del viale sotto la chioma dei cipressi.",
+      "punto": [
+        1210,
+        -510
+      ],
+      "puntoIndicativo": true
     },
     "edicole": {
       "nome": "Cappelle di famiglia e colombari del settore sud-ovest",
@@ -241,7 +257,13 @@
     },
     {
       "id": "cimitero-mausoleo-greco",
-      "scatto": {"punto": [996, -321], "azimut": 257.0},
+      "scatto": {
+        "punto": [
+          996,
+          -321
+        ],
+        "azimut": 257
+      },
       "viste": {
         "mausoleo-greco": "frontale"
       },

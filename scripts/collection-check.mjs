@@ -40,7 +40,7 @@ async function mailCode(address) {
     const { messages } = await response.json()
     if (messages?.length) {
       const { Text, HTML } = await fetch(new URL('/api/v1/message/' + messages[0].ID, mail)).then(r => r.json())
-      const code = /\b\d{6}\b/.exec(Text || HTML)?.[0]
+      const code = /\b\d{6,10}\b/.exec(Text || HTML)?.[0]
       assert.ok(code, 'L’email di prova contiene il codice monouso')
       return code
     }
@@ -71,6 +71,11 @@ async function guest(page) {
   await page.locator('[data-account-link]').waitFor()
   await page.getByRole('link', { name: /Hai trovato qualcosa da correggere/ }).click()
   await page.locator('#send-report').waitFor()
+  const notice = page.locator('#report-data-link a')
+  assert.ok(await notice.isVisible())
+  const [privacy] = await Promise.all([page.waitForEvent('popup'), notice.click()])
+  await privacy.locator('#privacy-collaudo').waitFor()
+  await privacy.close()
   const description = 'Prova locale. Il marciapiede termina prima dell’incrocio.'
   await page.locator('#report-description').fill(description)
   const attempts = []
@@ -126,6 +131,8 @@ async function collector(page) {
   })
   await page.getByRole('button', { name: 'Accedi per inviare la foto' }).click()
   await page.locator('#email-form').waitFor()
+  const notice = page.getByRole('link', { name: 'Informativa sulla privacy ↗' })
+  assert.equal(new URL(await notice.getAttribute('href'), page.url()).pathname, new URL('privacy.html', site).pathname)
   assert.equal(uploads.length, 0)
   await page.reload()
   await signIn(page)

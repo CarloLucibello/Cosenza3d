@@ -7,22 +7,53 @@
       "nome": "Ex INAM, viale degli Alimena 8",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Identificare l’angolo del lotto e le ali su entrambi i lati."
+      "gioco": [
+        -615,
+        290,
+        -766,
+        51,
+        -41
+      ],
+      "sopralluogo": "Identificare l’angolo del lotto e le ali su entrambi i lati.",
+      "punto": [
+        -574,
+        -799
+      ]
     },
     "eurospar": {
       "nome": "Viale degli Alimena, Eurospar",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Verificare il civico e le campate coperte dai mezzi."
+      "gioco": [
+        -634,
+        293,
+        -1105,
+        56,
+        -38
+      ],
+      "sopralluogo": "Verificare il civico e le campate coperte dai mezzi.",
+      "punto": [
+        -580,
+        -1141
+      ]
     },
     "isonzo": {
       "nome": "Via Isonzo",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Annotare il civico di ogni ingresso e di ogni vetrina prima di assegnarli alle sagome."
+      "gioco": [
+        -433,
+        285,
+        -662,
+        58,
+        -39
+      ],
+      "sopralluogo": "Annotare il civico di ogni ingresso e di ogni vetrina prima di assegnarli alle sagome.",
+      "punto": [
+        -378,
+        -697
+      ],
+      "puntoIndicativo": true
     }
   },
   "foto": [

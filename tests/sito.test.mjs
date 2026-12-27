@@ -1,13 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { atlanteWeb } from '../scripts/atlante-web.mjs'
+import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
 import { catalogo, copertura } from '../scripts/riferimenti.mjs'
 import { griglia, settore } from '../scripts/settori.mjs'
 import { coordinates, gpsText, readCoordinates } from '../src/site/gps.ts'
 import { gameHref, poseView, readView, reportHref } from '../src/site/links.ts'
 
 test('l’atlante del sito usa la copertura del catalogo, le sagome e i riferimenti pubblici', () => {
-  const data = atlanteWeb()
+  const data = atlanteWeb({ 'citta-2000_negozi-g22': 2, 'settore-d1': 1, 'soggetto-privato': 9 })
   const catalog = catalogo()
   const places = catalog.filter(z => z.id !== 'atlante').flatMap(copertura)
   const cells = griglia(places)
@@ -25,6 +26,10 @@ test('l’atlante del sito usa la copertura del catalogo, le sagome e i riferime
   const g22 = data.places.find(p => p.id === 'citta-2000_negozi-g22')
   assert.ok(g22.punto && g22.outline && data.cells.some(c => c.places.includes(g22.id)))
   assert.equal(g22.counts.frontale + g22.counts.scorcio, 0)
+  assert.equal(g22.fotoApprovate, 2)
+  assert.equal(data.cells.find(c => c.key === 'd1').fotoApprovate, 3)
+  assert.doesNotMatch(JSON.stringify(data), /soggetto-privato/)
+  assert.throws(() => coperturaPubblica({ 'citta-2000_negozi-g22': { gps: [39, 16] } }, catalog), /conteggi/)
   assert.ok(g22.counts.alto > 0)
   assert.ok(data.places.some(p => p.punto === null && p.shots.length))
   for (const p of data.places) for (const ref of p.shots) assert.ok(data.photos[ref.id])

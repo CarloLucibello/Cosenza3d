@@ -23,7 +23,7 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 
 Quando cambi il testo del consenso in `segnala.html`, aggiungi la nuova versione a `testi_consenso` con una migrazione. Il collaudo confronta i due testi.
 
-Per eliminare un account che ha inviato foto, cancella prima i file da R2 e le righe corrispondenti di `contributi`. Il database rifiuta l’operazione finché restano foto. Se una foto è usata nel gioco, toglila prima dal gioco e da `utilizzi`. Le segnalazioni solo testuali restano, senza autore.
+Per cancellare un contributo con foto, rimuovi gli eventuali utilizzi dal gioco e da `utilizzi`. Rimuovi i file associati da R2, poi elimina la riga da `contributi` per cancellare anche i dati in `foto`. Per cancellare anche l’account intervieni in **Authentication → Users** dopo le foto. Le eventuali segnalazioni testuali che non hai cancellato perdono il collegamento al profilo. Se il contributo compariva nell’atlante, genera di nuovo i conteggi.
 
 ## Come è organizzato il bucket
 
@@ -57,6 +57,21 @@ Durante l’accesso, il browser conserva la bozza con la foto in IndexedDB e ne 
 2. In `contributi`, filtra per `stato = ricevuto` o cerca il `codice` comunicato da chi ha fatto l’invio. Puoi passare a `in_revisione` e usare `nota_interna` per le osservazioni. Per una scheda con foto, filtra `foto.contributo` per l’ID della scheda e copia `foto.id`. La data `caricata_il` indica che i due file sono stati archiviati.
 3. Apri `account.html?revisione` sul sito configurato, accedi con l’account abilitato e incolla l’ID della foto. **Carica foto** mostra la copia JPEG e permette di salvarla. Per scaricare il file con i metadati ricevuti, scegli **Originale con eventuali metadati**. La funzione firma ciascuna lettura per cinque minuti. Chi ottiene il link può usarlo fino alla scadenza, quindi tienilo privato. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 4. In `contributi` imposta `approvato` o `respinto`. Quando la foto viene usata nel gioco, aggiungi in `utilizzi` una riga con `foto.id` nel campo `foto` e l’ID del luogo o il percorso della texture in `elemento`. Per i crediti usa `foto.credito`, salvato al momento dell’invio. Lo stato e i conteggi delle foto approvate e usate compaiono in **I miei contributi**.
+
+## Aggiornare la copertura dell’atlante
+
+Dopo la revisione, esegui questa richiesta nel **SQL Editor** di Supabase Studio. Copia il valore JSON della cella `conteggi` in un file nella cartella `.cache/`.
+
+```sql
+select public.copertura_raccolta() as conteggi;
+```
+
+```sh
+npm run riferimenti -- --importa-raccolta .cache/copertura-raccolta.json
+git diff -- docs/riferimenti/atlante/raccolta.json
+```
+
+La funzione conta le foto verificate in archivio e approvate da un revisore. Restituisce coppie come `"duomo_facciata": 2`. L’importazione ammette soltanto identificativi pubblici dell’atlante e numeri interi positivi. Conserva in Git il riepilogo `raccolta.json`. La build lo pubblica nelle schede dei luoghi e dei settori. Il riepilogo non contiene file, URL, profili, contatti, coordinate o metadati degli invii. Le conte per frontale e scorcio continuano a usare i riferimenti pubblici classificati. Ripeti l’esportazione dopo correzioni di stato o cancellazioni.
 
 ## Provare in locale
 
@@ -141,10 +156,58 @@ Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
 
 ## Limiti del piano gratuito
 
-Supabase sospende i progetti gratuiti dopo una settimana senza attività e non ne fa copie di sicurezza. Prima di aprire la raccolta al pubblico scegli il piano a pagamento oppure prepara un’esportazione periodica del database. R2 include 10 GB al mese. [Prezzi Supabase](https://supabase.com/pricing) · [Prezzi R2](https://developers.cloudflare.com/r2/pricing/)
+I progetti Supabase gratuiti possono essere sospesi dopo una settimana di inattività. La raccolta usa un’esportazione propria per avere una copia recuperabile anche sul piano gratuito. [Copie di sicurezza Supabase](https://supabase.com/docs/guides/platform/backups) · [Prezzi R2](https://developers.cloudflare.com/r2/pricing/)
+
+## Backup e ripristino
+
+Prima dell’apertura, pianifica una copia giornaliera su una macchina che resta accesa ed eseguine una prima di ogni migrazione. Conserva i dump in uno spazio privato cifrato, accessibile a chi ripristina la raccolta. Usa `pg_dump` della stessa versione maggiore del server o più recente, una connessione diretta o il pooler in modalità sessione e una password libpq fuori da Git. [Connessione a PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres)
+
+```sh
+PGSERVICE=cosenza-raccolta bash scripts/backup-raccolta.sh /percorso/backup/raccolta-AAAA-MM-GG.dump
+```
+
+Il dump comprende dati applicativi, identità e account. Le migrazioni ricreano lo schema e il testo del consenso. Le sessioni, i codici di accesso e le impronte delle reti degli ospiti scadono e non entrano nella copia. Mantieni una copia separata e privata di `originali/` e `revisione/`, con gli stessi percorsi delle foto. Conserva a parte la configurazione dei servizi e i segreti. Registra le cancellazioni da riapplicare se devi recuperare un dump più vecchio.
+
+Per verificare un ripristino, prepara un progetto di prova vuoto con la stessa versione di Supabase Auth e le stesse migrazioni. Controlla la destinazione prima di importare.
+
+```sh
+PGSERVICE=cosenza-ripristino pg_restore --exit-on-error --single-transaction \
+  --data-only --no-owner --no-acl --dbname=postgres /percorso/backup/raccolta-AAAA-MM-GG.dump
+```
+
+Controlla profili, schede, conteggi, identità e revisori. Nell’ambiente recuperato riconfigura SMTP e OAuth, collega la copia del bucket e prova un nuovo accesso e la lettura di una foto. Chi aveva una sessione deve accedere di nuovo. Abbiamo verificato il ripristino del database su un secondo stack locale con account, foto e utilizzi fittizi. [Guida Supabase al ripristino](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
 
 ## Attivare la raccolta sul sito pubblico
 
-La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Prima di configurarle per la pubblicazione, prepara l’informativa della raccolta con i tempi di conservazione e il contatto per il diritto di cancellazione. Configura inoltre il servizio di invio delle email e copia il modello del codice nei due modelli Supabase **Confirm sign up** e **Magic link**. [Modello del codice](../supabase/templates/codice.html) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+### Informativa e conservazione
 
-Per abilitare i pulsanti social, imposta `VITE_SUPABASE_PROVIDERS=google,facebook` dopo aver configurato entrambi i provider in Supabase Auth. Registra `account.html` e `account.html?revisione` del sito pubblico tra gli URL di reindirizzamento ammessi. Collauda ciascun accesso e l’invio di una foto fittizia al bucket R2 prima di aprire la raccolta. [Google](https://supabase.com/docs/guides/auth/social-login/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-login/auth-facebook)
+La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Quando la raccolta è online, **Segnala** e **Accedi** rimandano all’informativa di Carlo Lucibello e al contatto per esercitare i diritti. La scadenza per segnalazioni, foto e relativi metadati è a 10 anni dall’invio. Durante il controllo periodico, cerca in `contributi` le schede con `creato_il <= now() - interval '10 years'` e applica la [procedura di cancellazione](#che-cosa-contiene-il-database). Controlla anche le scadenze delle copie di sicurezza.
+
+Prima di attivare il servizio, completa il testo nelle variabili della build con le condizioni effettive.
+
+| Variabile | Testo pubblico |
+|---|---|
+| `VITE_PRIVACY_BASI` | Basi giuridiche per gli invii, gli account, l’uso delle fotografie e i limiti antiabuso, con la finalità di ciascun trattamento. |
+| `VITE_PRIVACY_CONSERVAZIONE` | Durata degli account, dei profili e delle copie di sicurezza. |
+| `VITE_PRIVACY_FORNITORI` | Fornitore SMTP e altri destinatari effettivi dei dati, con i collegamenti ai loro siti se necessari. |
+| `VITE_PRIVACY_TRASFERIMENTI` | Paesi in cui sono trattati i dati ed eventuali garanzie per i trasferimenti fuori dallo Spazio economico europeo. |
+
+Vite richiede queste informazioni e un indirizzo API HTTPS per una raccolta online. Per le prove in locale sono sufficienti l’API su loopback e la chiave pubblicabile. [Informazioni da fornire alla raccolta dei dati](https://www.garanteprivacy.it/diritti/diritto_essere_informati)
+
+### Accesso e pubblicazione
+
+1. In Supabase Auth configura un servizio SMTP per le email di accesso. Copia il [modello del codice](../supabase/templates/codice.html) in **Confirm sign up** e **Magic link** e prova entrambi gli invii. Il modulo accetta codici numerici da 6 a 10 cifre. [SMTP personalizzato](https://supabase.com/docs/guides/auth/auth-smtp) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
+2. Crea un client OAuth web con Google e un’app con Facebook Login. Nei due servizi registra `https://<codice-progetto>.supabase.co/auth/v1/callback`. In **Authentication → Providers** attiva ciascun provider con il suo ID e segreto. In **URL Configuration** aggiungi gli indirizzi HTTPS completi di `account.html` e `account.html?revisione` del sito e dell’ambiente di prova. Usa `VITE_SUPABASE_PROVIDERS=google,facebook` quando entrambi sono attivi. [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook)
+3. Esegui il collaudo con un’origine HTTPS di prova e abilita quella origine nel CORS del bucket di prova. Applica le [migrazioni e la funzione](#servizi-online) nell’ambiente usato per il collaudo.
+4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di GitHub. Esegui **Pubblica Cosenza3d** da `main`. Il workflow mostra il link al codice in **Contribuisci** quando il repository sorgente è pubblico.
+
+### Collaudo su Android, iPhone e servizi online
+
+Usa Chrome su un Android fisico e Safari su un iPhone fisico. Annota modello, versione del sistema e del browser, esito e codice delle sole schede fittizie.
+
+1. Apri **Contribuisci**, scegli un luogo ed entra nel modulo. Prova **Scatta una foto** e la selezione di un’immagine dalla libreria. Accedi con il codice ricevuto per email e controlla che luogo, foto e testo tornino nella scheda. Ripeti l’accesso con ciascun provider social abilitato.
+2. Nega la posizione, rimuovi eventuali coordinate importate, ruota lo schermo e invia una foto. Prova anche un allegato non supportato e controlla che l’errore permetta di scegliere un altro file. Il sistema può rimuovere i metadati prima di consegnare la foto al sito.
+3. Interrompi la connessione durante un invio e riprova dalla stessa scheda. Controlla il codice e verifica in **I miei contributi** che esista una sola proposta.
+4. Sul bucket di prova verifica che arrivino originale e copia senza metadati. Controlla che il caricamento con lo stesso URL venga rifiutato dopo 15 minuti e che il link di lettura del revisore scada dopo 5. Riprova dal sito per ottenerne di nuovi. Tieni i link temporanei fuori dalle catture e dai rapporti. Elimina i dati di prova al termine.
+
+Per ripetere parte della prova Android con lo stack locale del [collaudo](#provare-in-locale), collega il telefono via USB e inoltra con `adb reverse` la porta TCP 5173, la porta dell’API e quella di Moto (54380). Apri `http://localhost:5173` sul telefono e leggi i codici in Mailpit sul computer. Questo percorso usa servizi fittizi e permette di verificare la fotocamera e il selettore del dispositivo.

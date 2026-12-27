@@ -210,8 +210,18 @@
       "nome": "Piscina di Campagnano",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Confermare il bordo della vasca rispetto ai trampolini e alle case sullo sfondo."
+      "gioco": [
+        -1215,
+        265,
+        -3425,
+        320,
+        -34
+      ],
+      "sopralluogo": "Confermare il bordo della vasca rispetto ai trampolini e alle case sullo sfondo.",
+      "punto": [
+        -1264,
+        -3483
+      ]
     },
     "crati": {
       "nome": "Sponda del Crati presso Spirito Santo",
@@ -239,15 +249,37 @@
       "nome": "Viale della Repubblica, altri tratti",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Distinguere i civici e i due sensi di percorrenza del viale."
+      "gioco": [
+        -899,
+        312,
+        -1585,
+        327,
+        -36
+      ],
+      "sopralluogo": "Distinguere i civici e i due sensi di percorrenza del viale.",
+      "punto": [
+        -952,
+        -1667
+      ],
+      "puntoIndicativo": true
     },
     "panebianco": {
       "nome": "Via Panebianco, fronti commerciali",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Riconoscere i negozi, i filari e le fermate prima di assegnare la via a un settore."
+      "gioco": [
+        -996,
+        290,
+        -2340,
+        307,
+        -38
+      ],
+      "sopralluogo": "Riconoscere i negozi, i filari e le fermate prima di assegnare la via a un settore.",
+      "punto": [
+        -1057,
+        -2386
+      ],
+      "puntoIndicativo": true
     }
   },
   "foto": [
@@ -285,7 +317,13 @@
     },
     {
       "id": "ragazzi-torre",
-      "scatto": {"punto": [-1218, -2585], "azimut": 22.5},
+      "scatto": {
+        "punto": [
+          -1218,
+          -2585
+        ],
+        "azimut": 22.5
+      },
       "viste": {
         "ragazzi": "scorcio"
       },
@@ -353,7 +391,13 @@
     },
     {
       "id": "monaco-ingresso",
-      "scatto": {"punto": [112, -2435], "azimut": 337.0},
+      "scatto": {
+        "punto": [
+          112,
+          -2435
+        ],
+        "azimut": 337
+      },
       "viste": {
         "monaco": "scorcio"
       },
@@ -502,7 +546,13 @@
     },
     {
       "id": "autostazione-fila",
-      "scatto": {"punto": [-477, -1659], "azimut": 202.5},
+      "scatto": {
+        "punto": [
+          -477,
+          -1659
+        ],
+        "azimut": 202.5
+      },
       "viste": {
         "autostazione": "scorcio"
       },

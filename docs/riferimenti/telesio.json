@@ -88,8 +88,19 @@
       "nome": "Vicoli da identificare",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Localizzare i passaggi in base a targhe, aperture, rampe e disposizione delle case."
+      "gioco": [
+        83,
+        287,
+        -40,
+        326,
+        -37
+      ],
+      "sopralluogo": "Partire dal tratto tra Piazza Duomo e San Giovanni. I punti di scatto documentati appartengono a due vicoli distinti del centro storico.",
+      "punto": [
+        48,
+        -92
+      ],
+      "puntoIndicativo": true
     }
   },
   "foto": [
@@ -160,7 +171,13 @@
     },
     {
       "id": "telesio-botteghe",
-      "scatto": {"punto": [158, 114], "azimut": 303.75},
+      "scatto": {
+        "punto": [
+          158,
+          114
+        ],
+        "azimut": 303.75
+      },
       "viste": {
         "telesio": "scorcio"
       },

@@ -119,8 +119,19 @@
       "nome": "Città 2000, balconi bianchi",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Identificare il civico accanto al fabbricato basso giallo prima di assegnare la foto a una sagoma."
+      "gioco": [
+        -1325,
+        330,
+        -2170,
+        327,
+        -36
+      ],
+      "sopralluogo": "Identificare il civico accanto al fabbricato basso giallo prima di assegnare la foto a una sagoma.",
+      "punto": [
+        -1383,
+        -2259
+      ],
+      "puntoIndicativo": true
     }
   },
   "foto": [

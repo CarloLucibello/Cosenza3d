@@ -124,8 +124,19 @@
       "nome": "Via Riccardo Misasi, già via Roma",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Riconoscere i tratti dalle scuole e dagli incroci prima di assegnare un settore."
+      "gioco": [
+        -833,
+        305,
+        -1483,
+        135,
+        -37
+      ],
+      "sopralluogo": "Riprendere il tratto delle scuole e precisare, foto per foto, gli incroci e i fronti lungo la via.",
+      "punto": [
+        -776,
+        -1425
+      ],
+      "puntoIndicativo": true
     },
     "piave": {
       "nome": "Via Piave",
@@ -142,8 +153,19 @@
       "nome": "Via Monte Santo",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Individuare il passaggio pedonale e i negozi, poi riprendere l’isolato dal marciapiede."
+      "gioco": [
+        -509,
+        274,
+        -733,
+        29,
+        -32
+      ],
+      "sopralluogo": "Individuare il passaggio pedonale e i negozi, poi riprendere l’isolato dal marciapiede.",
+      "punto": [
+        -477,
+        -790
+      ],
+      "puntoIndicativo": true
     },
     "riforma": {
       "nome": "Piazza della Riforma",
@@ -827,7 +849,13 @@
     },
     {
       "id": "europa-gradini",
-      "scatto": {"punto": [-961, -1909], "azimut": 270.0},
+      "scatto": {
+        "punto": [
+          -961,
+          -1909
+        ],
+        "azimut": 270
+      },
       "viste": {
         "europa": "frontale"
       },

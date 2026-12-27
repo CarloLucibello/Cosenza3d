@@ -32,6 +32,15 @@ jobs:
         working-directory: game
       - run: npm run build
         working-directory: game
+        env:
+          VITE_REPOSITORY_URL: ${{ github.event.repository.private == false && github.event.repository.html_url || '' }}
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+          VITE_SUPABASE_PROVIDERS: ${{ vars.VITE_SUPABASE_PROVIDERS }}
+          VITE_PRIVACY_BASI: ${{ vars.VITE_PRIVACY_BASI }}
+          VITE_PRIVACY_CONSERVAZIONE: ${{ vars.VITE_PRIVACY_CONSERVAZIONE }}
+          VITE_PRIVACY_FORNITORI: ${{ vars.VITE_PRIVACY_FORNITORI }}
+          VITE_PRIVACY_TRASFERIMENTI: ${{ vars.VITE_PRIVACY_TRASFERIMENTI }}
       - name: Scarica il repository di pubblicazione
         uses: actions/checkout@v6
         with:
@@ -41,6 +50,7 @@ jobs:
           ssh-key: ${{ secrets.COSENZA3D_PAGES_DEPLOY_KEY }}
       - name: Aggiorna la build pubblica
         run: |
+          cp game/LICENSE game/dist/LICENSE
           rsync -a --delete game/dist/ pages-site/site/
           git -C pages-site add -A -- site
           if git -C pages-site diff --cached --quiet; then

@@ -24,8 +24,18 @@
       "nome": "Cupole geodetiche, viale Magna Grecia",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Individuare il lotto attuale e controllare le parti rimaste delle coperture."
+      "gioco": [
+        -1822,
+        298,
+        -2735,
+        41,
+        -34
+      ],
+      "sopralluogo": "Controllare le tre basi circolari lungo viale Magna Grecia e lo stato delle strutture vicino alla sponda del Campagnano.",
+      "punto": [
+        -1745,
+        -2825
+      ]
     },
     "arena": {
       "nome": "Giardino Donato Arena, via Saverio Albo",
@@ -48,15 +58,36 @@
       "nome": "Distretto sanitario di via degli Stadi",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Riconoscere il lotto dalla scritta sopra le porte e verificare la posizione rispetto alla rotatoria."
+      "gioco": [
+        -2168,
+        286,
+        -2188,
+        311,
+        -36
+      ],
+      "sopralluogo": "Riconoscere il lotto dalla scritta sopra le porte e verificare la posizione rispetto alla rotatoria.",
+      "punto": [
+        -2221,
+        -2234
+      ]
     },
     "serra": {
       "nome": "Serra Spiga, polo sanitario",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Acquisire un prospetto più ampio con le due ali del complesso e l’accesso stradale."
+      "gioco": [
+        -1902,
+        367,
+        -1570,
+        303,
+        -35
+      ],
+      "sopralluogo": "Ritrovare al numero 62 i due corpi della foto e riprendere gli accessi dal lato di via Enrico Berlinguer.",
+      "punto": [
+        -1977,
+        -1618
+      ],
+      "puntoIndicativo": true
     },
     "berlinguer": {
       "nome": "Serra Spiga, variante di via Berlinguer",
@@ -101,8 +132,19 @@
       "nome": "Percorsi del Parco del Benessere",
       "tipo": "luogo",
       "sagome": [],
-      "gioco": null,
-      "sopralluogo": "Individuare la porzione del parco dai palazzi oltre la ciclabile."
+      "gioco": [
+        -385,
+        258,
+        -2210,
+        303,
+        -32
+      ],
+      "sopralluogo": "Individuare la porzione del parco dai palazzi oltre la ciclabile.",
+      "punto": [
+        -447,
+        -2250
+      ],
+      "puntoIndicativo": true
     },
     "oberdan": {
       "nome": "Lungobusento Oberdan",
@@ -141,7 +183,13 @@
     },
     {
       "id": "cupole-panorama",
-      "scatto": {"punto": [-1770, -1956], "azimut": 0.0},
+      "scatto": {
+        "punto": [
+          -1770,
+          -1956
+        ],
+        "azimut": 0
+      },
       "viste": {
         "cupole": "alto"
       },

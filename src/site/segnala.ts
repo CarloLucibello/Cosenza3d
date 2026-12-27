@@ -224,7 +224,7 @@ copyButton.onclick = async () => {
 
 if (collectionEnabled) {
   document.getElementById('report-offline')!.hidden = true
-  for (const id of ['report-online', 'report-data-link', 'report-data']) document.getElementById(id)!.hidden = false
+  for (const id of ['report-online', 'report-data-link']) document.getElementById(id)!.hidden = false
   accountLink.hidden = sendButton.hidden = false
   downloadButton.classList.replace('primary', 'secondary')
   accountLink.onclick = async event => {
