@@ -138,26 +138,19 @@ export function westRoads(network:WestNetwork,ground:Ground,sidewalk:Ground=()=>
   }
   for (const index of network.avenue) {
     const [path]=network.roads[index]
-    let along=0
     for (let i=1;i<path.length;i++) {
       const [x,z]=path[i-1], [ex,ez]=path[i], len=dist(path[i-1],path[i])
       const f=frame(x,z,Math.atan2(ex-x,z-ez)/rad)
       for (let a=0;a<len;a++) {
         const b=Math.min(len,a+1)
-        if ((a+along)%7<3 && !network.zebra.some(([x,z])=>dist(f.p2(a,0),[x,z])<3))
-          strip('line',f,a,b,0,.15,.07)
         for (const s of [-1,1]) {
-          strip('line',f,a,b,s*4.64,.13,.072)
           if (sidewalk(...f.p2((a+b)/2,s*5.2))===-Infinity) strip('stone',f,a,b,s*5.2,.37,.12)
         }
       }
-      along+=len
     }
   }
   for (const [x,z,az] of network.zebra) {
     const f=frame(x,z,az)
-    for (let v=-4;v<=4;v++) for (let u=-1.5;u<1.5;u++)
-      strip('line',f,u,u+1,v,.47,.08)
     for (const s of [-1,1]) {
       const p=f.p2(-3*s,5.4*s), y=ground(...p)
       const post=frame(...p,az)

@@ -57,7 +57,9 @@ Con il sole basso la luce attraversa più aria e diventa più calda e più debol
 
 Il gioco calcola le ombre dirette per una zona alla volta. Le ridisegna quando si cambia zona e, mentre si sposta il cursore, al massimo ogni 0,12 secondi sul computer e 0,35 sul telefono. A ogni fotogramma usa la profondità per scurire i punti di contatto, per esempio sotto una gronda, e velare i rilievi più lontani. Su desktop usa un bersaglio HDR se disponibile. I riflessi sull'acqua dipendono da ciò che è visibile sullo schermo e sfumano ai bordi. Da Ponte Alarico si possono confrontare `?view=16,241.5,-423,173,-20&hud=0` verso la confluenza e `?view=16,241.5,-423,6,-20&hud=0` verso nord.
 
-Su telefono il gioco riduce da 24 a 6 i campioni per le ombre di contatto e usa il riflesso del cielo sull'acqua. Evita il multisampling e il caricamento delle due mappe di normali. Le texture pesano in totale 991.364 byte su desktop e 857.226 byte su telefono. Durante il volo tutti i dati vengono letti dallo stesso sito.
+Su telefono il gioco riduce da 24 a 6 i campioni per le ombre di contatto e usa il riflesso del cielo sull'acqua. Evita il multisampling e il caricamento delle due mappe di normali. Le texture preparate qui pesano in totale 1.212.076 byte su desktop e 1.077.938 byte su telefono. Durante il volo tutti i dati vengono letti dallo stesso sito.
+
+La grana delle [strade](places/strade.md) deriva da [Asphalt 02 di Rob Tuytel](https://polyhaven.com/a/asphalt_02). La scena usa due scale della stessa trama, con un lato di 768 pixel su desktop e 384 su telefono. La segnaletica viene disegnata in metri sul terreno.
 
 ## Rigenerare le texture
 
@@ -69,7 +71,7 @@ mkdir -p "$dir"
 base=https://dl.polyhaven.org/file/ph-assets
 sky=kloofendal_48d_partly_cloudy_puresky_4k.hdr
 curl -fsSL "$base/HDRIs/hdr/4k/$sky" -o "$dir/$sky"
-for texture in roof_09 medieval_wall_02 worn_mossy_plasterwall grass_path_2
+for texture in roof_09 medieval_wall_02 worn_mossy_plasterwall grass_path_2 asphalt_02
 do
   file=${texture}_diff_1k.jpg
   curl -fsSL "$base/Textures/jpg/1k/$texture/$file" -o "$dir/$file"

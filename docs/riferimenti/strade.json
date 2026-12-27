@@ -1,0 +1,111 @@
+{
+  "zona": "Strade e spartitraffico",
+  "scheda": "strade",
+  "verifica": "2026-12-27",
+  "luoghi": {
+    "municipio": {
+      "nome": "Corso Umberto I davanti a Palazzo dei Bruzi",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -230,
+        -454
+      ],
+      "gioco": [
+        -262,
+        239,
+        -443,
+        73,
+        -13
+      ],
+      "sopralluogo": "Confrontare la fascia di sosta, il bordo dell’asfalto e il passo dei dissuasori davanti al Municipio."
+    },
+    "xxiv-maggio": {
+      "nome": "Via XXIV Maggio",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -313,
+        -995
+      ],
+      "puntoIndicativo": true,
+      "gioco": [
+        -313,
+        244,
+        -995,
+        342,
+        -20
+      ],
+      "sopralluogo": "Riconoscere il tratto del cantiere e controllare il bordo della sosta a lavori finiti."
+    },
+    "magna": {
+      "nome": "Viale Magna Grecia, tratto a carreggiate separate",
+      "tipo": "luogo",
+      "sagome": [],
+      "punto": [
+        -1981,
+        -2565
+      ],
+      "puntoIndicativo": true,
+      "gioco": [
+        -1981,
+        247,
+        -2565,
+        240,
+        -22
+      ],
+      "sopralluogo": "Individuare il tratto esatto della foto. Controllare numero di corsie e interruzioni dello spartitraffico verso lo stadio."
+    }
+  },
+  "foto": [
+    {
+      "id": "umberto-palazzo-bruzi",
+      "viste": {
+        "municipio": "scorcio"
+      },
+      "direzione": "Lungo il corso verso est, con il portico del Municipio a destra.",
+      "data": "2026-09-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Calabria News 24",
+      "url": "https://www.calabrianews24.com/news/67852209670/cosenza-problemi-corso-umberto",
+      "immagine": "https://slyvi-tstorage.fra1.cdn.digitaloceanspaces.com/l227451748552_tml2901973907201_217014621397_1789976220386483.webp",
+      "licenza": null,
+      "nota": "La fascia di sosta a sinistra conserva elementi di pietra scura. Sul lato destro una fila di pali bassi separa l’asfalto dalla piazza.",
+      "sha256": "3c1313a332473789a808155ff855a31792a073acd3ff0c6d0af96897e7f3b8f7"
+    },
+    {
+      "id": "xxiv-maggio-fresatura",
+      "viste": {
+        "xxiv-maggio": "scorcio"
+      },
+      "direzione": "Due tratti ripresi lungo la carreggiata durante i lavori. Il verso è incerto.",
+      "data": "2024-04-10",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Corriere della Calabria",
+      "url": "https://www.corrieredellacalabria.it/2024/04/10/cosenza-pronta-la-rivoluzione-della-viabilita-su-via-misasi-da-lunedi-caos-e-disagi/",
+      "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2024/04/bitumazione-via-XXIV-Maggio-777x484.png",
+      "licenza": null,
+      "storica": true,
+      "nota": "La didascalia identifica via XXIV Maggio. La foto mostra la sezione tra gli edifici, una linea blu e il fondo fresato prima del nuovo asfalto.",
+      "sha256": "94d72dc3c12444834e4aa1db78ecdd5f44c5a6641e0a06bb82b424811229fa07"
+    },
+    {
+      "id": "magna-grecia-spartitraffico",
+      "viste": {
+        "magna": "scorcio"
+      },
+      "direzione": "Sulla carreggiata a destra dello spartitraffico, verso una curva. Punto di ripresa incerto.",
+      "data": "2024-10-08",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Gazzetta del Sud",
+      "url": "https://cosenza.gazzettadelsud.it/articoli/cronaca/2024/10/08/cosenza-rischi-su-viale-magna-grecia-trasformato-in-un-autodromo-b7ec62ae-d0f4-42df-af79-9848cfbd9b9c/",
+      "immagine": "https://assets.gazzettadelsud.it/2024/10/viale-magna-grecia-cosenza.png",
+      "licenza": null,
+      "nota": "Asfalto chiaro, strisce bianche, spartitraffico con erba discontinua, alberi giovani e pali alti.",
+      "sha256": "e916cf74371b1d0eee4983fcaf2594cccd5d4b3e82b024155326d856a7f44d0f"
+    }
+  ]
+}

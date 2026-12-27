@@ -3,16 +3,17 @@ import { type Channel, type Ground, bedAt } from './geo.ts'
 import { type Area, contains } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
+import type { roadSurface } from './roadSurface.ts'
 
 // Cells of 5 m on the side of a block of ground, and of the tile of four that replaces it from afar.
 const block=128, tile=2*block
 const coarsen:Record<number,ReturnType<typeof coarsener>>={}
 
-function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture) {
+function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture,streets?:ReturnType<typeof roadSurface>) {
   map.colorSpace=THREE.SRGBColorSpace
   map.anisotropy=4
   const material=new THREE.MeshLambertMaterial({map})
-  material.customProgramCacheKey=()=>String(layers.length)
+  material.customProgramCacheKey=()=>`terrain-${layers.length}-${!!streets}`
   for (const {map} of layers) {
     map.value.colorSpace=THREE.SRGBColorSpace
     map.value.anisotropy=4
@@ -23,6 +24,7 @@ function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture) {
       .replace('#include <uv_vertex>','vMapUv = .5+((modelMatrix*vec4(position,1.)).xz-sheet.xy)/vec2(sheet.z,-sheet.w);')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = (modelMatrix*vec4(position,1.)).xz;')
     shader.uniforms.soil={value:soil}
+    if (streets) Object.assign(shader.uniforms,streets.uniforms)
     const overlays=layers.map(({map,area,opacity},i)=>{
       shader.uniforms[`overlayMap${i}`]=map
       shader.uniforms[`overlayArea${i}`]={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
@@ -42,6 +44,7 @@ function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture) {
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+      ${streets?.shader??''}
       ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       ${overlays}
       {
@@ -66,6 +69,7 @@ function groundMaterial({map,area,over:layers=[]}:Sheet,soil?:THREE.Texture) {
         float green=clamp((diffuseColor.g-diffuseColor.b)*4.,0.,1.)*(1.-woody);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.1,.72),smoothstep(.05,.3,n2(vGround*.06+11.)-.35)*green*near*.8);
         diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.92,.8),smoothstep(.55,.8,n2(vGround*.11+5.))*green*near*.6);
+        ${streets?'diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist);':''}
       }`)
   }
   return material
@@ -84,7 +88,7 @@ export type Sheet={ map:THREE.Texture, area:Area, over?:Overlay[] }
 type Level={ size:number, error:number, sink:number, from:number, bank:number }
 
 /** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
-export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean) {
+export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farMap:THREE.Texture, soil?:THREE.Texture, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets?:ReturnType<typeof roadSurface>) {
   // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
   // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m
   // and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
@@ -228,7 +232,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       for (let q=0;q<4;q++) direct(first+m*m+q,x,y,z)
     }
     await nextTask()
-    const materials=layer.map(sheet=>groundMaterial(sheet,soil))
+    const materials=layer.map(sheet=>groundMaterial(sheet,soil,close?streets:undefined))
     const slot=new Int32Array(count).fill(-1)
     // Each mesh has vertices of its own: the GPU receives only the ground that comes into view.
     const add=(key:number,indices:number[],parent:THREE.Object3D,bounds=new THREE.Box3())=>{

@@ -5,10 +5,10 @@ import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
 const maps=new Map<string,THREE.Texture>()
 
-export async function loadSurfaces(picture:(name:string)=>Promise<THREE.Texture>) {
+export async function loadSurfaces(picture:(name:string,halve?:boolean)=>Promise<THREE.Texture>) {
   const mobile=onPhone()
   async function load(name:string,file:string) {
-    const texture=await picture(file)
+    const texture=await picture(file,mobile && name==='asphalt')
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping
     texture.anisotropy=mobile?2:4
     if (name==='roof' || name==='roof-normal') texture.repeat.set(2,2)
@@ -18,6 +18,7 @@ export async function loadSurfaces(picture:(name:string)=>Promise<THREE.Texture>
   }
   const [soil,...others]=await Promise.all([
     load('soil','soil'),load('patina','patina'),load('roof','tiles'),
+    load('asphalt','asphalt'),
     load('masonry','masonry'),load('duomo-stone','duomo-stone'),
     mobile?null:load('roof-normal','tiles-normal'),
     mobile?null:load('masonry-normal','masonry-normal')
@@ -169,10 +170,10 @@ export function cellAtlas(material:THREE.MeshLambertMaterial) {
   return material
 }
 
-export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone') {
+export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone'|'asphalt') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
-  if (style==='roof' || style==='soil') return null
+  if (style==='roof' || style==='soil' || style==='asphalt') return null
   if (style==='palazzi') return keep(style,paintPalazzi(side(1024)))
   const rand=random(84744)
   const canvas=document.createElement('canvas')

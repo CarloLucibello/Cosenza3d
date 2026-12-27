@@ -65,10 +65,14 @@ async function photoView(page, view) {
     flight.step=()=>{}
     camera.fov=fov
     camera.updateProjectionMatrix()
-    scene.onBeforeRender=(_renderer,_scene,current)=>{
-      if (current!==camera) return
-      camera.rotation.z=roll*Math.PI/180
-      camera.updateMatrixWorld(true)
+    // Keep vegetation culling in sync with the photographic camera across visits.
+    const update=window.sim.beforePhoto ??=scene.onBeforeRender
+    scene.onBeforeRender=function (...args) {
+      if (args[2]===camera) {
+        camera.rotation.z=roll*Math.PI/180
+        camera.updateMatrixWorld(true)
+      }
+      update.apply(this,args)
     }
   },view)
 }

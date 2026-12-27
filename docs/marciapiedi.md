@@ -23,7 +23,7 @@ Foto di Wikimedia Commons guardate alla risoluzione di 1280 pixel, usate solo co
 
 Inoltre la [fotogalleria del Dispaccio](https://ildispaccio.it/calabria/cosenza/2022/04/20/buche-voragini-e-marciapiedi-privi-di-pavimentazione-il-volto-delle-strade-di-cosenza-ai-confini-di-un-viaggio-post-bellico/) del 20 aprile 2022 (diritti riservati, senza indicazione della via per ogni foto) e la [foto di QuiCosenza della rotatoria di Città 2000](https://quicosenza.it/news/wp-content/uploads/2024/11/rotonda-citta-2000-01.jpg) del 21 novembre 2024.
 
-Per Viale Trieste, Viale degli Alimena, Viale della Repubblica e Via Misasi non ho trovato foto utili. Per Via degli Stadi e Città 2000 non ho trovato viste ravvicinate di un marciapiede. Non ho trovato delibere con materiali o misure.
+La [raccolta sulle strade](places/strade.md) aggiunge il bordo della carreggiata di viale della Repubblica e il piazzale del civico 140 di via degli Stadi. Mancano ancora misure dei cordoli e viste ravvicinate delle singole lastre in questi punti.
 
 ## Che cosa mostrano le foto
 
@@ -77,11 +77,11 @@ I colori vengono da piccoli ritagli delle foto diurne. Nel cordolo i campioni va
 
 | Risultato | |
 |---|---:|
-| Cordoli | 93,4 km |
-| di cui da tag OpenStreetMap | 43,3 km |
-| di cui dalla regola | 50,1 km |
-| File | 620 kB, 161 kB compresso |
-| Triangoli | 216.504 |
+| Cordoli | 93,45 km |
+| di cui da tag OpenStreetMap | 43,38 km |
+| di cui dalla regola | 50,07 km |
+| File con superfici e attraversamenti | 668 kB, 171 kB compresso |
+| Triangoli | 223.912 |
 
 Ogni striscia di `strips` è un elenco di interi in centimetri, cinque per campione: x e z del cordolo, x e z del bordo interno, altezza sul suolo. Il primo campione è assoluto, gli altri sono differenze dal precedente. Il bordo interno sta a destra di chi percorre la striscia.
 
@@ -90,6 +90,8 @@ uv run --script scripts/marciapiedi.py
 ```
 
 Rigenera il file dopo ogni modifica a strade, edifici, terreno o fiumi. Servono meno di 50 secondi e Node. Lo script usa gli estratti OpenStreetMap in `.cache/osm/`, preparati da `streets.py`, `ovest.py`, `collegamento.py`, `nord.py` ed `est.py`.
+
+Al primo avvio lo script scarica anche `attraversamenti-citta.json`. Le posizioni delle [strisce pedonali](places/strade.md) servono sia per disegnare la segnaletica sia per ribassare il cordolo sui due lati.
 
 ## Controlli
 

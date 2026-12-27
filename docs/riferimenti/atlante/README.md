@@ -19,7 +19,7 @@ Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di 
 | 2 | [1](#a2) | [20](#b2) | [0](#c2) | [5](#d2) | [2](#e2) | [1](#f2) | [1](#g2) | [1](#h2) |
 | 3 | [0](#a3) | [0](#b3) | [6](#c3) | [2](#d3) | [2](#e3) | [13](#f3) | [1](#g3) | [1](#h3) |
 | 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [1](#e4) | [20](#f4) | [0](#g4) | [10](#h4) |
-| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [3](#f5) | [13](#g5) | [0](#h5) |
+| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [3](#f5) | [14](#g5) | [0](#h5) |
 | 6 | [0](#a6) | [0](#b6) | [0](#c6) | [2](#d6) | [0](#e6) | [8](#f6) | [17](#g6) | [13](#h6) |
 | 7 | [0](#a7) | [0](#b7) | [0](#c7) | [0](#d7) | [0](#e7) | [2](#f7) | [22](#g7) | [27](#h7) |
 
@@ -62,7 +62,7 @@ Curva del viale, terreni a nord e limite superiore della pista di atletica. Riso
 
 Campi rettangolari, parcheggi e curva della strada sotto la scarpata. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Centro sportivo Real Cosenza](../indice.md#quartieri-sport_real)
+[Centro sportivo Real Cosenza](../indice.md#quartieri-sport_real) · [Viale Magna Grecia, tratto a carreggiate separate](../indice.md#strade_magna)
 
 <a id="d1"></a>
 
@@ -342,7 +342,7 @@ Trama degli isolati, sequenza di slarghi e cortili alle spalle del Corso. Risolu
 
 Percorsi nel verde, grandi fabbricati e innesto occidentale del ponte strallato. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Viale Mancini a est di Piazza Kennedy](../indice.md#mancini_centro)
+[Viale Mancini a est di Piazza Kennedy](../indice.md#mancini_centro) · [Via XXIV Maggio](../indice.md#strade_xxiv-maggio)
 
 <a id="h4"></a>
 
@@ -422,7 +422,7 @@ Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34
 
 Volumi commerciali, parcheggi e impianti ferroviari lungo il fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Corso Mazzini, asse pedonale](../indice.md#corso-mazzini-sud_corso) · [Palazzo rosso e bianco, Corso Mazzini](../indice.md#corso-mazzini-sud_edificio) · [Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Sculture del MAB sul Corso](../indice.md#corso-mazzini-sud_mab) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa) · [Via Isonzo](../indice.md#traverse_isonzo)
+[Corso Mazzini, asse pedonale](../indice.md#corso-mazzini-sud_corso) · [Palazzo rosso e bianco, Corso Mazzini](../indice.md#corso-mazzini-sud_edificio) · [Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Sculture del MAB sul Corso](../indice.md#corso-mazzini-sud_mab) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa) · [Corso Umberto I davanti a Palazzo dei Bruzi](../indice.md#strade_municipio) · [Via Isonzo](../indice.md#traverse_isonzo)
 
 <a id="h5"></a>
 

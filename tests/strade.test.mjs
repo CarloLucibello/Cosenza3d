@@ -1,0 +1,85 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { Scene } from 'three'
+import { center, city, east, north, west } from '../src/areas.ts'
+import { roadSpans, roadSurface } from '../src/roadSurface.ts'
+import { streetDetails } from '../src/streets.ts'
+import { network, link, district, uptown, hillside, json, ground } from './citta.mjs'
+
+const networks=[network,link.network,district.network,uptown.network,hillside.network]
+const roads=networks.flatMap(n=>n.roads)
+const data=json('marciapiedi')
+const streets=roadSurface(roads,data)
+const zebras=[]
+for (const [i,s] of data.crossings) {
+  for (const {x,z,dx,dz,crossings} of roadSpans(roads[i],[s])) for (const t of crossings)
+    zebras.push({x:x+t*dx,z:z+t*dz,dx,dz,half:roads[i][1]/2,i})
+}
+
+test('Su una curva il vertice condiviso riceve un solo attraversamento',()=>{
+  const road=[[[0,0],[3,4],[3,4],[3,12]],6]
+  const [first,second]=[...roadSpans(road,[5,8])]
+  assert.deepEqual(first.crossings,[5])
+  assert.equal(second.along,5)
+  assert.deepEqual(second.crossings,[3])
+  const branch=[[[3,12],[23,12]],4]
+  const {clear}=roadSurface([road,branch],{styles:['avenue','street'],crossings:[[0,5],[0,8]]})
+  assert.ok(!clear(road,[4,7],.5))
+  assert.ok(!clear(branch,[5,12],.5))
+  assert.ok(clear(branch,[12,12],.5))
+  assert.ok(!clear(branch,[2000,0],.5))
+})
+
+test('Le strisce dei cinque estratti coincidono con gli assi e con i cartelli di via degli Stadi',()=>{
+  assert.equal(zebras.length,data.crossings.length)
+  assert.equal(new Set(zebras.map(({x,z})=>[Math.round(x*10),Math.round(z*10)].join())).size,zebras.length)
+  let start=0
+  for (const n of networks) {
+    assert.ok(zebras.some(({i})=>i>=start && i<start+n.roads.length))
+    start+=n.roads.length
+  }
+  for (const [k,[i,s]] of data.crossings.entries()) {
+    assert.ok(s>=0 && (!k || i>data.crossings[k-1][0] || i===data.crossings[k-1][0] && s>data.crossings[k-1][1]))
+    assert.notEqual(streets.kinds.get(roads[i]),'base')
+  }
+  const stadi=zebras.filter(({i})=>data.styles[i]==='stadi')
+  assert.equal(stadi.length,district.network.zebra.length)
+  for (const [a,b] of district.network.zebra)
+    assert.ok(stadi.some(({x,z})=>Math.hypot(x-a,z-b)<.5))
+})
+
+test('I due cordoli di via degli Stadi scendono a 3 cm sulle strisce',()=>{
+  const {x,z,dx,dz,half}=zebras.find(p=>Math.hypot(p.x+2065,p.z+2239)<1)
+  const sides=new Set()
+  for (const strip of data.strips) {
+    let a=0,b=0,h=0
+    for (let i=0;i<strip.length;i+=5) {
+      a+=strip[i]; b+=strip[i+1]; h+=strip[i+4]
+      const u=a/100-x, v=b/100-z, lateral=dx*v-dz*u
+      if (Math.abs(dx*u+dz*v)<1.55 && Math.abs(Math.abs(lateral)-half)<.15) {
+        assert.equal(h,3)
+        sides.add(Math.sign(lateral))
+      }
+    }
+  }
+  assert.equal(sides.size,2)
+})
+
+test('Le auto in sosta lasciano liberi gli attraversamenti',()=>{
+  const scene=new Scene(), areas=[center,city,west,north,east]
+  for (const [i,n] of networks.entries()) {
+    const source=areas[i]===east?{...n,roads:[...network.roads,...n.roads]}:n
+    streetDetails(scene,source,ground,()=>-Infinity,areas[i],false,undefined,streets)
+  }
+  const cars=scene.children.filter(g=>g.name==='Carrozzerie')
+  assert.ok(cars.length)
+  for (const mesh of cars) for (let i=0;i<mesh.count;i++) {
+    const [x,y,z]=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15)
+    assert.ok(Math.abs(y-ground(x,z))<.1)
+    for (const p of zebras) {
+      const u=x-p.x, v=z-p.z
+      if (Math.abs(u*p.dx+v*p.dz)<3.6)
+        assert.ok(Math.abs(v*p.dx-u*p.dz)>p.half+.9,`Auto a ${x}, ${z} sul passaggio ${p.x}, ${p.z}`)
+    }
+  }
+})
