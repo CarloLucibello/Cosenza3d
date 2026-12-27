@@ -9,6 +9,19 @@ import { joinModels } from './join.ts'
 import { addPlaces, type Place } from './places.ts'
 
 /**
+ * Gives the `district` group a range of `reach`: beyond it, plain blocks over the outlines of `houses` take its place.
+ * A long district is drawn in halves, which leave the view one at a time.
+ */
+export function standIn(scene:Scene,district:Group,area:Area,houses:Building[],ground:Ground,reach:number) {
+  const zone=new Box3()
+  for (const {ring} of houses) for (const [x,z] of ring) zone.expandByPoint(new Vector3(x,ground(x,z),z))
+  Object.assign(district.userData,{zone,range:reach})
+  scene.add(district)
+  const half=(b:Building)=>area.depth>area.width?b.ring[0][1]<area.z:b.ring[0][0]<area.x
+  for (const blocks of [houses.filter(half),houses.filter(b=>!half(b))]) addContext(scene,blocks.map(b=>[b.ring,b.h]),ground,area,{zone,beyond:reach})
+}
+
+/**
  * A district at the edge of the city. From afar it costs as much as the plain blocks of the background, which take its place.
  * The data of `near`, the link district, reach inside it: those houses are drawn here, in the same style.
  */
@@ -20,13 +33,7 @@ function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildi
   addBuildings(district,houses,ground,mobile,area)
   const bridges=crossings(district,network.bridges,ground,mobile)
   joinModels(district)
-  const zone=new Box3()
-  for (const {ring} of all) for (const [x,z] of ring) zone.expandByPoint(new Vector3(x,ground(x,z),z))
-  Object.assign(district.userData,{zone,range:reach})
-  scene.add(district)
-  // A long district is drawn in halves, which leave the view one at a time.
-  const half=(b:Building)=>area.depth>area.width && b.ring[0][1]<area.z
-  for (const blocks of [all.filter(half),all.filter(b=>!half(b))]) addContext(scene,blocks.map(b=>[b.ring,b.h]),ground,area,{zone,beyond:reach})
+  standIn(scene,district,area,all,ground,reach)
   addContext(scene,context,ground,area)
   const solids=houses.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
   return {structures:[...solids,...extra.obstacles],bridges,near:near.filter(b=>kept.has(b) && !inside(b))}
