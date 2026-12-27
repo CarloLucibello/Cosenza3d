@@ -220,6 +220,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 #rotate::backdrop{background:#152632}
 #rotate svg{color:var(--gold);width:84px;height:84px;margin-bottom:12px}
 #rotate p{max-width:270px;line-height:1.55;color:#e3edf2}
+#rotate a,#loading a{color:var(--gold);padding:10px;font-weight:650}
 @media (pointer:coarse) and (orientation:landscape){
   .brand{margin-left:env(safe-area-inset-left)}
   .actions{margin-right:env(safe-area-inset-right)}

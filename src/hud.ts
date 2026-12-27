@@ -5,6 +5,7 @@ import { type Flight, type Pose, type Route, duration, tourPose } from './flight
 import { controls } from './input.ts'
 import { type chart, corsoVisits, locationName, modern, stops, visits, westVisits } from './map.ts'
 import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
+import { poseView, reportHref } from './site/links.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
@@ -165,11 +166,15 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       actions.appendChild(b)
     }
     if (page==='pause') {
+      action('camera','Segnala qui',()=>location.assign(reportHref({
+        name:locationName(flight.pose,!!flight.walker),view:poseView(flight.pose),walking:!!flight.walker
+      })))
       action('home','Torna alla partenza',home,'R')
       action('map','Mappa e punti di partenza',()=>open('map'),'M')
       action('keys','Comandi',()=>open('help'),'?')
       action('speed','Prova prestazioni',measure,duration+' s')
       action('info','Fonti e crediti',()=>open('info'))
+      action('info','Torna al sito',()=>location.assign('./index.html?sito'))
     } else if (page==='results' && samples?.length) {
       samples.sort((a,b)=>a-b)
       const sorted=samples

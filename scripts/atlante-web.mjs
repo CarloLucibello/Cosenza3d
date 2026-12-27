@@ -1,0 +1,78 @@
+import { readFileSync } from 'node:fs'
+import { city } from '../src/areas.ts'
+import { catalogo, copertura } from './riferimenti.mjs'
+import { griglia } from './settori.mjs'
+
+const root = new URL('../public/data/', import.meta.url)
+const read = file => JSON.parse(readFileSync(new URL(file + '.json', root), 'utf8'))
+const round = value => Math.round(value * 10) / 10
+const path = (points, close = false) => 'M' + points.map(p => p.map(round).join(',')).join('L') + (close ? 'Z' : '')
+const outline = b => [b.ring, ...(b.holes ?? [])].map(ring => path(ring, true)).join('')
+
+function visible(points) {
+  const left = city.x - city.width / 2, right = left + city.width
+  const top = city.z - city.depth / 2, bottom = top + city.depth
+  return points.some(p => p[0] >= left) && points.some(p => p[0] <= right)
+    && points.some(p => p[1] >= top) && points.some(p => p[1] <= bottom)
+}
+
+function mapLines(lines) {
+  return [...Map.groupBy(lines.filter(([points]) => visible(points)), ([, width]) => width)]
+    .map(([width, entries]) => ({ width, path: entries.map(([points]) => path(points)).join('') }))
+}
+
+function bounds(shapes) {
+  const points = shapes.flatMap(shape => shape.ring)
+  if (!points.length) return null
+  const xs = points.map(p => p[0]), zs = points.map(p => p[1])
+  return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]
+}
+
+function publicPhoto(p) {
+  const { id, fonte, url, immagine, autore, licenza, data, tipoData, direzione, nota, storica } = p
+  return { id, fonte, url, immagine, autore, licenza, data, tipoData, direzione, nota, storica: !!storica }
+}
+
+export function atlanteWeb() {
+  const catalog = catalogo()
+  const atlas = catalog.find(z => z.id === 'atlante')
+  const zones = catalog.filter(z => z !== atlas)
+  const west = read('ovest'), link = read('collegamento')
+  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings]
+    .filter(b => visible(b.ring))
+  const networks = [read('network'), west.network, link.network]
+  const byId = new Map(buildings.map(b => [b.id, b]))
+  const byBase = Map.groupBy(buildings, b => b.id.split(':')[0])
+
+  const entries = zones.flatMap(zone => copertura(zone).map(place => ({ ...place, zona: zone.zona })))
+  const places = entries.map(place => {
+    const { id, nome, tipo, punto, gioco, sopralluogo, views, shots, sagome } = place
+    const shapes = sagome.flatMap(code => code.includes(':') ? [byId.get(code)].filter(Boolean) : byBase.get(code) ?? [])
+    const counts = Object.fromEntries(Object.entries(views).map(([kind, photos]) => [kind, photos.length]))
+    return {
+      id, nome, tipo, zona: place.zona, punto: punto ?? null, gioco, sopralluogo,
+      counts, shots: shots.map(p => ({ id: p.id, kind: p.kind })),
+      outline: shapes.map(outline).join(''), bounds: bounds(shapes),
+    }
+  })
+  const cells = griglia(entries).map(cell => {
+    const l = atlas.luoghi[cell.key]
+    return {
+      key: cell.key, x: cell.x, z: cell.z, width: cell.width, depth: cell.depth,
+      nome: l.nome, gioco: l.gioco, ground: cell.ground.size,
+      places: cell.places.map(p => p.id), aerial: 'settore-' + cell.key,
+    }
+  })
+  return {
+    city,
+    checkedOn: catalog.map(z => z.verifica).sort().at(-1),
+    cells,
+    places,
+    photos: Object.fromEntries(catalog.flatMap(z => z.foto).map(p => [p.id, publicPhoto(p)])),
+    map: {
+      buildings: buildings.map(outline).join(''),
+      roads: mapLines(networks.flatMap(n => n.roads)),
+      rivers: mapLines(networks.flatMap(n => n.rivers.map(r => [r.p, r.w]))),
+    },
+  }
+}

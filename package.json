@@ -9,9 +9,10 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "riferimenti": "node --experimental-strip-types scripts/riferimenti.mjs",
-    "test": "npm run check:world && npm run build && npm run check:flight",
+    "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
-    "check:flight": "node scripts/flight-check.mjs"
+    "check:flight": "node scripts/flight-check.mjs",
+    "check:site": "node scripts/site-check.mjs"
   },
   "dependencies": {
     "three": "0.180.0",

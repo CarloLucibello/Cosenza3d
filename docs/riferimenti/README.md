@@ -6,6 +6,10 @@ Nell’indice, scegli un luogo per aprire il gioco nella stessa zona. I numeri a
 
 ## Cercare per area
 
+La pagina **Contribuisci** del sito usa la stessa griglia e gli stessi conteggi per una mappa interattiva. Ingrandendo un settore si vedono i soggetti localizzati e le sagome EUBUCCO degli isolati censiti. La posizione di un soggetto è il campo `punto` del catalogo, e il campo `gioco` permette di aprire un'inquadratura nella scena. Le immagini storiche, i dettagli e le vedute dall'alto restano consultabili per ogni soggetto. La mappa pubblica mostra collegamenti alle fonti e alle immagini, date, direzioni e crediti.
+
+Vite genera `data/atlante-web.json` a ogni build, e la stessa funzione serve i dati in sviluppo. La mappa segue il catalogo aggiornato secondo le istruzioni qui sotto.
+
 L’[atlante](atlante/README.md) divide l’intera [area esplorabile](../../src/areas.ts) in otto colonne da ovest a est e sette righe da nord a sud. Ogni settore misura circa 453 × 466 m. [A1](atlante/README.md#a1) è all’angolo nord-ovest, [H7](atlante/README.md#h7) contiene Duomo e Teatro Rendano. Per confrontare le sponde passa da [G6](atlante/README.md#g6) a [H6](atlante/README.md#h6).
 
 La griglia conta per settore le immagini frontali e di scorcio dei soggetti localizzati. Se una foto mostra tre palazzi nello stesso settore, vale una volta. Se mostra soggetti in due settori, vale una volta in ciascuno. Un settore con una sola foto richiede comunque altri rilievi. Le riprese verticali servono per tetti, corti, pendenze e vegetazione. Il loro campo visivo è diverso da quello della camera del gioco alla quota massima di 550 m.
