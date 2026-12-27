@@ -20,6 +20,7 @@ import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
 import { sidewalks, type Sidewalks } from './marciapiedi.ts'
 import { loadSurfaces } from './materials.ts'
+import { resolution } from './risoluzione.ts'
 import { addPlaces } from './places.ts'
 import { streetDetails } from './streets.ts'
 import { setPhone } from './telefono.ts'
@@ -99,8 +100,15 @@ async function start() {
   renderer.shadowMap.type=THREE.PCFSoftShadowMap
   const scene=new THREE.Scene()
   const camera=new THREE.PerspectiveCamera(59,1,.4,13500)
+  // Phones lower the resolution when they cannot keep up, but not under ?check, which must be repeatable: ?dinamica asks for it,
+  // ?scala=0.7 fixes a scale.
+  const forced=query.has('scala')?clamp(Number(query.get('scala')) || 1,.3,1):undefined
+  const adapt=forced===undefined && mobile && (!query.has('check') || query.has('dinamica')) ? resolution() : null
+  let scale=forced??1
+  // The one place that says how many pixels the canvas has.
+  const pixelRatio=()=>scale*Math.min(devicePixelRatio,mobile?1.35:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight)))
   function resize() {
-    renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.35:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight))))
+    renderer.setPixelRatio(pixelRatio())
     renderer.setSize(innerWidth,innerHeight,false)
     camera.aspect=innerWidth/innerHeight
     camera.fov=clamp(59/Math.min(1,camera.aspect)**.35,59,80)
@@ -248,7 +256,7 @@ async function start() {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
-  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt,
+  if (query.has('check')) Object.assign(window,{sim:{flight,renderer,scene,visit:go,walkAt,resolution:()=>({scale,level:adapt?.level}),
     waitForWest:()=>loadWest(flight.pose.x,flight.pose.z)??Promise.resolve(false),westOpacity:()=>westSheet.opacity.value}})
   clearInput=instruments.input.clear
   const levels=detailLevels(scene)
@@ -264,6 +272,15 @@ async function start() {
     const dt=last?(now-last)*.001:0
     last=now
     if (rotate.open || instruments.paused() || document.hidden) {last=0; return}
+    if (adapt) {
+      // A frame after a pause, a jump or the start has no interval to measure.
+      if (dt===0) adapt.interrupt()
+      const next=dt>0?adapt.frame(dt*1000):adapt.scale
+      if (next!==scale) {
+        scale=next
+        resize()
+      }
+    }
     if (dt>0) flight.step(flight.elapsed===null?Math.min(dt,.1):dt,instruments.input.read())
     const nearPlane=flight.walker ? .12 : .4
     if(camera.near!==nearPlane) {
