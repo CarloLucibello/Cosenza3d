@@ -2,7 +2,7 @@
 
 [Atlante per settore](atlante/README.md) · [Come leggere e aggiornare il catalogo](README.md) · [Ricerca e sequenze stradali](ricerca.md)
 
-**918 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **12 su 37** · Con una sola vista **16** · Senza nessuna delle due **9**.
+**938 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **12 su 37** · Con una sola vista **16** · Senza nessuna delle due **9**.
 
 I nomi cliccabili aprono il gioco. I numeri aprono le foto elencate sotto ogni tabella. Per ogni isolato servono una frontale e uno scorcio. Le immagini storiche, i dettagli e le viste dall’alto restano disponibili per approfondire il confronto.
 
@@ -681,7 +681,7 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 | Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
 |---|---|---|---|---|---|
 | <a id="mancini_stazione"></a>[Stazione di Cosenza Centro](https://carlolucibello.github.io/cosenza3d-play/?view=-124,258,-570,76,-16&hud=0) · luogo · [G5](atlante/README.md#g5) | [2][stazione-centro-frontale], [3][stazione-centro-ingresso], [6][stazione-centro-pensilina] | [1][stazione-centro-lato], [5][stazione-centro-binari], [31][centro-pensilina], [32][centro-cartello] | — | [4][stazione-centro-portico] | Affiancare le due testate del fabbricato e le quote di marciapiede e binari. |
-| <a id="mancini_parco"></a>[Parco del Benessere, arredi e sport](https://carlolucibello.github.io/cosenza3d-play/?view=-397,253,-2118,323,-32&hud=0) · luogo · [F2](atlante/README.md#f2) indicativo | — | [18][qc-205580] | — | [19][qc-236833], [20][qc-232592] | Separare gli accessi ai campi e il tratto delle fontane dal resto del parco. |
+| <a id="mancini_parco"></a>[Parco del Benessere, arredi e sport](https://carlolucibello.github.io/cosenza3d-play/?view=-397,253,-2118,323,-32&hud=0) · luogo · [F2](atlante/README.md#f2) indicativo | — | [18][qc-205580], [36][parco-benessere-viale-2024], [37][parco-benessere-percorso-tattile-2024] | — | [19][qc-236833], [20][qc-232592], [35][viale-mancini-fontana-2024] | Separare gli accessi ai campi e il tratto delle fontane dal resto del parco. |
 | <a id="mancini_nord"></a>[Viale Mancini presso lo Scorza](https://carlolucibello.github.io/cosenza3d-play/?view=-440,272,-2333,339,-17&hud=0) · luogo · [F1](atlante/README.md#f1) | — | — | — | — | Ripetere la vista lungo l’asse per confrontare alberature e carreggiate. |
 | <a id="mancini_popilia"></a>[Viale Mancini all’altezza di Popilia](https://carlolucibello.github.io/cosenza3d-play/?view=-372,272,-1917,339,-17&hud=0) · luogo · [G2](atlante/README.md#g2) | — | — | — | — | Ripetere la vista lungo l’asse per confrontare alberature e carreggiate. |
 | <a id="mancini_autostazione"></a>[Viale Mancini a est dell’autostazione](https://carlolucibello.github.io/cosenza3d-play/?view=-295,272,-1450,339,-17&hud=0) · luogo · [G3](atlante/README.md#g3) | — | — | — | — | Ripetere la vista lungo l’asse per confrontare alberature e carreggiate. |
@@ -725,6 +725,9 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 | 32 · [centro-cartello] | 2022-06-22 (scatto) | Simon Legner (simon04) · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stazione_di_Cosenza_Centro_(IMG_20220622_164413).jpg>) · CC BY-SA 4.0 | Dai binari verso la pensilina con l’insegna blu. | Il cartello Cosenza Centro conferma la stazione. Il punto GPS pubblicato è troppo distante dal fabbricato per usarlo come punto di scatto. |
 | 33 · [centro-1998] **storica** | 1998-03-26 (scatto) | Phil Richards · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:26.03.98_Cosenza_Centro_FC_DMU_(48981234901).jpg>) · CC BY-SA 2.0 | Dalla banchina lungo la curva dei binari. | Nel marzo 1998 la pensilina svoltava già insieme ai binari. Si vede la distanza fra il bordo della copertura e il convoglio. |
 | 34 · [mancini-filare-2008] **storica** | 2008-08-02 (scatto) | Luposilano1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:VIALE_PARCO1_COSENZA.JPG>) · Pubblico dominio | Dal percorso laterale lungo viale Parco. | Il filare di alberi separa il percorso dalla sede stradale. Vista del primo lotto prima dei lavori sul viale. |
+| 35 · [viale-mancini-fontana-2024] | 2024-02-07 (pubblicazione) | Autore ignoto · [Corriere della Calabria](<https://www.corrieredellacalabria.it/2024/02/07/parco-del-benessere-lattesa-e-quasi-finita-la-data-dellinaugurazione-si-avvicina-foto/>) | Dal bordo della fontana nel tratto meridionale, al crepuscolo. | Si vedono la geometria della vasca, i gradoni a lato e la luce lungo il bordo. |
+| 36 · [parco-benessere-viale-2024] | 2024-02-07 (pubblicazione) | Autore ignoto · [Corriere della Calabria](<https://www.corrieredellacalabria.it/2024/02/07/parco-del-benessere-lattesa-e-quasi-finita-la-data-dellinaugurazione-si-avvicina-foto/>) | In asse con il largo camminamento tra le piste. | Lastre, panchine geometriche e fasce verdi mostrano la disposizione dei percorsi al termine del cantiere. |
+| 37 · [parco-benessere-percorso-tattile-2024] | 2024-02-07 (pubblicazione) | Autore ignoto · [Corriere della Calabria](<https://www.corrieredellacalabria.it/2024/02/07/parco-del-benessere-lattesa-e-quasi-finita-la-data-dellinaugurazione-si-avvicina-foto/>) | Dalla fascia tattile verso il prato e i fronti del viale. | Il percorso tattile piega fra le lastre e le aiuole con alberi giovani. |
 
 [stazione-centro-lato]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Stazione_cosenza_centro.jpg/960px-Stazione_cosenza_centro.jpg>
 [stazione-centro-frontale]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/Stazione_di_Cosenza_Centro_%28IMG_20220622_183222%29.jpg/960px-Stazione_di_Cosenza_Centro_%28IMG_20220622_183222%29.jpg>
@@ -760,6 +763,9 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 [centro-cartello]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Stazione_di_Cosenza_Centro_%28IMG_20220622_164413%29.jpg/1280px-Stazione_di_Cosenza_Centro_%28IMG_20220622_164413%29.jpg>
 [centro-1998]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/26.03.98_Cosenza_Centro_FC_DMU_%2848981234901%29.jpg/1280px-26.03.98_Cosenza_Centro_FC_DMU_%2848981234901%29.jpg>
 [mancini-filare-2008]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/VIALE_PARCO1_COSENZA.JPG/1280px-VIALE_PARCO1_COSENZA.JPG>
+[viale-mancini-fontana-2024]: <https://www.corrieredellacalabria.it/wp-content/uploads/2024/02/parco-benessere_20240202-WA0086-1536x864.jpg>
+[parco-benessere-viale-2024]: <https://www.corrieredellacalabria.it/wp-content/uploads/2024/02/parco-benessere_20240206_103301-1536x1152.jpg>
+[parco-benessere-percorso-tattile-2024]: <https://www.corrieredellacalabria.it/wp-content/uploads/2024/02/parco-benessere_20240206_103618-1536x1152.jpg>
 
 <a id="marulla"></a>
 
@@ -798,6 +804,8 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 | 22 · [ricognizione-neve-2017-13] **storica** | 2017-01-12 (pubblicazione) | Autore ignoto · [Meteo in Calabria](<https://www.meteoincalabria.com/11-gennaio-2017-le-foto-di-cosenza-innevata-dal-drone-e-non-solo/2367/>) | Veduta obliqua dall’alto. | Stadio San Vito sotto la neve. La galleria attribuisce genericamente lo scatto al web. |
 | 23 · [ricognizione-stadio-marulla-dallalto] | 2016-10-26 (scatto) | Lupo silano 1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stadio_San_Vito-Marulla_-_Cosenza.jpg>) · CC BY-SA 4.0 | Veduta obliqua dall’alto. | Stadio San Vito-Marulla durante Cosenza–Aversa Normanna. La vista aerea mostra l’impianto ovale, la pista di atletica e la disposizione delle tribune. |
 | 24 · [ricognizione-campo-scuola-pista] | 2023-09-22 (scatto) | Autore ignoto · [Cosenza Channel / servizio immagini LAC News24](<https://www.cosenzachannel.it/societa/cosenza-nuova-pista-di-atletica-leggera-per-il-campo-scuola-hsvseczb>) | Vista di scorcio del soggetto e del contesto. | Pista blu del Campo Scuola di Cosenza. Veduta dal piano pista: corsie blu, prato interno, pedane rosse, alberi e torri faro sullo sfondo. La prospettiva aiuta a leggere il rapporto fra pista e campo centrale. |
+| 25 · [stadio-san-vito-dalla-curva-sud-2011] **storica** | 2011-03-03 (scatto) | Luposilano1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Stadio_San_Vito_Cosenza.JPG>) · Dominio pubblico | Dalla curva Bergamini verso il campo e la curva Catena. | L’inquadratura storica mostra l’anello della pista, la tribuna coperta e l’apertura sul paesaggio a nord. |
+| 26 · [stadio-san-vito-tribuna-a-2008] **storica** | 2008-07-08 (scatto) | Luposilano1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:TRIBUNA_A_SAN_VITO_DI_COSENZA.JPG>) · CC BY-SA 3.0 | Dal lato opposto del campo verso la tribuna A. | La vista storica include la copertura metallica, i livelli della tribuna e il bordo azzurro della pista. |
 
 [bergamini-porta]: <https://www.tifocosenza.it/wp-content/uploads/2026/10/Stadio-Marulla-20102026.jpeg>
 [campo-verso-sud]: <https://www.tifocosenza.it/wp-content/uploads/2026/11/IMG_5202.jpg>
@@ -823,6 +831,8 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 [ricognizione-neve-2017-13]: <https://www.meteoincalabria.com/media/fotoservizio-neve-cs/IMG_1954-12012017-180242.JPG>
 [ricognizione-stadio-marulla-dallalto]: <https://upload.wikimedia.org/wikipedia/commons/3/38/Stadio_San_Vito-Marulla_-_Cosenza.jpg>
 [ricognizione-campo-scuola-pista]: <https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1kdih1rbvbc34tzisze/0/pista_cosenza.jpeg?f=3%3A2>
+[stadio-san-vito-dalla-curva-sud-2011]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Stadio_San_Vito_Cosenza.JPG/1280px-Stadio_San_Vito_Cosenza.JPG>
+[stadio-san-vito-tribuna-a-2008]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/TRIBUNA_A_SAN_VITO_DI_COSENZA.JPG/1280px-TRIBUNA_A_SAN_VITO_DI_COSENZA.JPG>
 
 <a id="moderna-urbana"></a>
 
@@ -937,6 +947,8 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 | 11 · [ow-lavori-serra-spiga-e-san-vito] **storica** | 2025-03-01 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-un-secondo-accesso-da-mendicino-al-quartiere-serra-spiga-eliminando-il-semaforo/>) | Tre viste dei lavori fra San Vito e Serra Spiga. | Carreggiata, recinzioni provvisorie e piano della strada rispetto agli edifici. L’articolo segue più cantieri e la posizione delle singole viste va confermata. |
 | 12 · [ow-serra-spiga-2] **storica** | 2025-03-13 (scatto) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-riqualificazione-del-quartiere-san-vito-i-lavori-non-sono-fermi-e-termineranno-entro-fine-anno/>) | Da quota rialzata sullo slargo recintato. | Alberi spogli, palazzi di colori diversi e profilo della collina. L’articolo tratta San Vito e Serra Spiga e non specifica il punto della ripresa. |
 | 13 · [ow-villetta-citta-2000] **storica** | 2016-02-29 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/78439-potatura-assente-e-il-vento-sradica-gli-alberi-cittadini-indignati/>) | Dal lato alto verso il giardino affacciato sulla curva. | Terra scoperta al centro della villetta e alberi rimasti sul margine della strada dopo le rimozioni del 2016. |
+| 14 · [san-vito-alto-scalinata-2026] **storica** | 2026-02-15 (pubblicazione) | Autore ignoto · [CosenzaChannel](<https://www.cosenzachannel.it/societa/cosenza-a-san-vito-alto-riqualificazione-o-approssimazione-fotogallery-bicpkp0o>) | Dalla carreggiata verso la scala fra i muri. | La scalinata e il nuovo cordolo documentano una fase dei lavori di San Vito Alto. La posizione precisa della scala è da verificare. |
+| 15 · [san-vito-alto-slargo-2026] **storica** | 2026-02-15 (pubblicazione) | Autore ignoto · [CosenzaChannel](<https://www.cosenzachannel.it/societa/cosenza-a-san-vito-alto-riqualificazione-o-approssimazione-fotogallery-bicpkp0o>) | Dallo slargo verso il muro in pietra e il marciapiede in curva. | Muro di sostegno, raccordo fra marciapiede e slargo e materiali temporanei lungo il margine del cantiere. |
 
 [ow-via-degli-stadi-2]: <https://quicosenza.it/news/wp-content/uploads/2022/12/via-degli-stadi-1.jpg>
 [ow-via-degli-stadi-021]: <https://quicosenza.it/news/wp-content/uploads/2022/12/Via-degli-Stadi-021.jpg>
@@ -951,6 +963,8 @@ Isolati con frontale e scorcio **1 su 4** · Con una sola vista **2** · Senza n
 [ow-lavori-serra-spiga-e-san-vito]: <https://quicosenza.it/news/wp-content/uploads/2025/03/Lavori-Serra-Spiga-e-San-Vito.jpg>
 [ow-serra-spiga-2]: <https://quicosenza.it/news/wp-content/uploads/2025/03/Serra-Spiga.jpg>
 [ow-villetta-citta-2000]: <https://quicosenza.it/news/wp-content/uploads/2022/12/villetta-citta-2000.jpg>
+[san-vito-alto-scalinata-2026]: <https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1p7b84zgzqg7rfnydj2/0/whatsappimage2026-02-09at16-12-46-3-jpeg.webp?f=freeform&q=0.75&w=3840>
+[san-vito-alto-slargo-2026]: <https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1p7b84ymc208n0iwwcv/0/whatsappimage2026-02-09at16-12-46-6-jpeg.webp?f=freeform&q=0.75&w=3840>
 
 <a id="palasport-casali"></a>
 
@@ -995,9 +1009,9 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
 |---|---|---|---|---|---|
 | <a id="ponti_alarico"></a>[Ponte Alarico](https://carlolucibello.github.io/cosenza3d-play/?view=6,237,-364,4,-5&hud=0) · luogo · [G6](atlante/README.md#g6) | [1][alarico-archi] | — | [29][ponti-dal-colle], [33][calatrava-asse] | — | Riprendere di lato le quattro campate e le due spalle nelle stesse condizioni di luce. |
-| <a id="ponti_ferrovia"></a>[Ponte ferroviario sul Crati](https://carlolucibello.github.io/cosenza3d-play/?view=64,238,-262,330,-5&hud=0) · luogo · [G6](atlante/README.md#g6) | [7][ferrovia-traliccio] | [34][fotoamatori-ponte-ferroviario-a-traliccio], [54][ferrovia-sul-fiume], [55][ferrovia-in-curva] | — | — | Vedere traliccio, appoggi e percorso delle rotaie sulle due sponde. |
+| <a id="ponti_ferrovia"></a>[Ponte ferroviario sul Crati](https://carlolucibello.github.io/cosenza3d-play/?view=64,238,-262,330,-5&hud=0) · luogo · [G6](atlante/README.md#g6) | [7][ferrovia-traliccio] | [34][fotoamatori-ponte-ferroviario-a-traliccio], [54][ferrovia-sul-fiume], [55][ferrovia-in-curva] | [64][ponte-ferroviario-gussev-2025] | — | Vedere traliccio, appoggi e percorso delle rotaie sulle due sponde. |
 | <a id="ponti_confluenza"></a>[Confluenza del Crati e del Busento](https://carlolucibello.github.io/cosenza3d-play/?view=9,311,-484,179,-14&hud=0) · luogo · [G6](atlante/README.md#g6) | — | [7][ferrovia-traliccio], [17][busento-neve], [18][busento-orizzonte], [53][confluenza-argini], [54][ferrovia-sul-fiume], [57][confluenza-vista-alarico], [58][confluenza-alberi] | [36][fotoamatori-confluenza-e-centro-storico-al-crepuscolo], [50][ricognizione-spuntidiviaggio-confluenza-crati-busento] | — | Documentare argini e accessi alle due rive, seguendo i muri dal ponte verso San Domenico. |
-| <a id="ponti_pignatari"></a>[Ponte dei Pignatari](https://carlolucibello.github.io/cosenza3d-play/?view=87,246,-210,150,-6&hud=0) · luogo · [H6](atlante/README.md#h6) | — | — | — | — | Fotografare dal basso archi e spalle, poi da monte il parapetto. |
+| <a id="ponti_pignatari"></a>[Ponte dei Pignatari](https://carlolucibello.github.io/cosenza3d-play/?view=87,246,-210,150,-6&hud=0) · luogo · [H6](atlante/README.md#h6) | — | [63][ponte-dei-pignatari-2020] | — | — | Fotografare dal basso archi e spalle, poi da monte il parapetto. |
 | <a id="ponti_crati"></a>[Lungo Crati](https://carlolucibello.github.io/cosenza3d-play/?view=171,250,-20,350,-4&hud=0) · luogo · [H6](atlante/README.md#h6) | [43][fotoamatori-ponte-sul-crati-con-la-citta-vecchia-sullo-sfondo] | [39][fotoamatori-ponte-sul-crati-e-citta-vecchia-al-crepuscolo], [42][fotoamatori-ponte-sul-crati-e-alveo-del-fiume], [47][fotoamatori-ponte-sul-crati-con-argine-verde], [59][crati-da-pignatari], [60][crati-lampione] | — | — | Riprendere il rapporto tra alveo, muraglioni e strade su entrambe le sponde. |
 | <a id="ponti_europa"></a>[Ponte Europa](https://carlolucibello.github.io/cosenza3d-play/?view=106,256,-466,330,-6&hud=0) · luogo · [G5](atlante/README.md#g5) | [28][europa-orizzonte] | — | [29][ponti-dal-colle] | — | Inquadrare il bordo esterno della soletta, le pile e gli innesti stradali. |
 | <a id="ponti_calatrava"></a>[Ponte San Francesco da Paola di Calatrava](https://carlolucibello.github.io/cosenza3d-play/?view=218,283,-833,324,-6&hud=0) · luogo · [H4](atlante/README.md#h4) | [35][fotoamatori-ponte-di-calatrava-visto-dal-piano-pedonale], [44][fotoamatori-ponte-di-calatrava-visto-in-controluce], [46][fotoamatori-vista-dal-ponte-di-calatrava] | [28][europa-orizzonte], [30][calatrava-notte], [31][calatrava-stralli], [37][fotoamatori-ponte-di-calatrava-illuminato-di-sera], [41][fotoamatori-ponte-di-calatrava-illuminato], [45][fotoamatori-ponte-di-calatrava-illuminato-di-notte], [61][calatrava-in-asse] | [29][ponti-dal-colle], [32][calatrava-castello], [33][calatrava-asse], [40][fotoamatori-il-crati-e-i-ponti-da-un-punto-rialzato], [48][ricognizione-cosenza-veduta-aerea-ponte], [51][ricognizione-spuntidiviaggio-ponte-calatrava], [52][ricognizione-cosenza-by-night-3] | [38][fotoamatori-parapetto-del-ponte-di-calatrava] | Riprendere entrambi gli accessi, il piede dell’antenna e il piano stradale fra gli stralli. |
@@ -1066,6 +1080,8 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | 60 · [crati-lampione] | 2024-04-23 (scatto) | Sharon Hahn Darlin · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674510328.jpg>) · CC BY 2.0 | Lungo il parapetto verso la confluenza. | Lampione e parapetto in primo piano sul lato destro, scale e muri di sostegno a quote diverse sulla riva opposta. |
 | 61 · [calatrava-in-asse] | Data ignota | Autore ignoto · [Calabria Film Commission](<https://www.calabriafilmcommission.it/location/cosenza/>) | Dal percorso centrale verso il pilone. | Le due file di stralli salgono ai lati della corsia centrale, con ringhiere continue all’interno e marciapiedi rialzati. Data di ripresa ignota. |
 | 62 · [calatrava-rotatoria] **storica** | 2019-04-08 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/287045-cosenza-nuova-rotatoria-per-calatrava-via-popilia-snodo-centrale-per-la-viabilita/>) | Dalla viabilità di accesso con la rotatoria in primo piano. | Pendenza del pilone vista di lato, appoggio dietro il verde e bassi fabbricati di servizio a destra. Viabilità in trasformazione nel 2019. |
+| 63 · [ponte-dei-pignatari-2020] | 2020-03-14 (scatto) | Lupo silano 1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Ponte_dei_pignatari_Cosenza.jpg>) · CC BY-SA 4.0 | Dal marciapiede lungo l’asse dell’impalcato. | I due parapetti e il cordolo delimitano la carreggiata. Sullo sfondo si vede il raccordo con i fabbricati. |
+| 64 · [ponte-ferroviario-gussev-2025] | 2025-05-12 (scatto) | Sergei Gussev · [Flickr](<https://www.flickr.com/photos/sergeigussev/55012137835/>) · CC BY 4.0 | Dalla sponda rialzata verso la travata e San Domenico. | L’inquadratura obliqua mostra la maglia del traliccio, entrambe le pile arrotondate e la vegetazione vicino all’alveo. |
 
 [alarico-archi]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f2/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_April_2024_Alarico_Bridge.jpg/960px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_April_2024_Alarico_Bridge.jpg>
 [alarico-pile]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Ponte_Alarico_-_panoramio.jpg/960px-Ponte_Alarico_-_panoramio.jpg>
@@ -1129,6 +1145,8 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [crati-lampione]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674510328.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_53674510328.jpg>
 [calatrava-in-asse]: <https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/cosenza_calatrava.jpeg>
 [calatrava-rotatoria]: <https://quicosenza.it/news/wp-content/uploads/2022/12/Ponte-calatrava-con-tiranti-5.jpg>
+[ponte-dei-pignatari-2020]: <https://upload.wikimedia.org/wikipedia/commons/7/75/Ponte_dei_pignatari_Cosenza.jpg>
+[ponte-ferroviario-gussev-2025]: <https://live.staticflickr.com/65535/55012137835_6a0d308c90_b.jpg>
 
 <a id="quartieri-centro"></a>
 
@@ -1151,9 +1169,10 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | <a id="quartieri-centro_riforma"></a>[Piazza della Riforma](https://carlolucibello.github.io/cosenza3d-play/?view=-554,288,-269,309,-25&hud=0) · luogo · [F6](atlante/README.md#f6) | — | [25][qc-286057], [26][qc-282778], [50][riforma-aiuole] | [51][riforma-chiosco] | — | Verificare il disegno attuale a terra e i fronti verso il teatro. |
 | <a id="quartieri-centro_rivocati"></a>[Via Rivocati](https://carlolucibello.github.io/cosenza3d-play/?view=-576,355,-292,92,-45&hud=0) · luogo · [F6](atlante/README.md#f6) | — | [29][qc-219587], [42][ricognizione-rivocati-intervento-530], [43][ricognizione-rivocati-intervento-531], [44][ricognizione-via-rivocati-3bmeteo], [45][ricognizione-via-rivocati-palazzi] | — | — | Riprendere le due estremità della strada e i primi piani degli edifici più bassi. |
 | <a id="quartieri-centro_valdesi"></a>[Piazza dei Valdesi](https://carlolucibello.github.io/cosenza3d-play/?view=-76,264,-243,212,-21&hud=0) · luogo · [G6](atlante/README.md#g6) | — | — | — | — | Confrontare le diverse pavimentazioni e gli innesti con il ponte. |
-| <a id="quartieri-centro_martire"></a>[Ponte Mario Martire](https://carlolucibello.github.io/cosenza3d-play/?view=-154,266,-207,52,-23&hud=0) · luogo · [G6](atlante/README.md#g6) | — | [34][qc-56270], [49][martire-busento] | — | [33][qc-241464] | Fotografare il fianco del ponte dalla banchina e il raccordo con la strada. |
+| <a id="quartieri-centro_martire"></a>[Ponte Mario Martire](https://carlolucibello.github.io/cosenza3d-play/?view=-154,266,-207,52,-23&hud=0) · luogo · [G6](atlante/README.md#g6) | — | [34][qc-56270], [49][martire-busento], [60][lungobusento-sponda-2018] | — | [33][qc-241464] | Fotografare il fianco del ponte dalla banchina e il raccordo con la strada. |
 | <a id="quartieri-centro_pietro"></a>[Ponte Pietro Mancini](https://carlolucibello.github.io/cosenza3d-play/?view=-706,280,132,11,-14&hud=0) · luogo · [F6](atlante/README.md#f6) | — | [35][qc-267990] | — | [36][qc-263298] | Inquadrare pile, travi e attacco sulla sponda del Busento. |
 | <a id="quartieri-centro_viale-trieste"></a>Viale Trieste · luogo | — | — | — | — | Verificare il tratto e riprendere i due fronti di giorno dalla carreggiata. |
+| <a id="quartieri-centro_villa-nuova"></a>[Villa Nuova, Piazza della Vittoria](https://carlolucibello.github.io/cosenza3d-play/?view=-340,275,-352,322,-19&hud=0) · luogo · [F5](atlante/README.md#f5) | — | — | — | — | Riprendere il margine su viale Trieste e i percorsi interni dalla piazza. |
 
 | Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
 |---|---|---|---|---|
@@ -1216,6 +1235,9 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | 57 · [misasi-traffico-2017] **storica** | 2017-09-09 (pubblicazione) | Redazione · [QuiCosenza](<https://quicosenza.it/news/174922-cosenza-citta-cantiere-caos-e-critiche-dopo-la-chiusura-di-via-misasi/>) | In coda sotto gli alberi lungo la strada. | Fronte intonacato sopra la vegetazione a sinistra, alberi a bordo della carreggiata e più file di auto. L’articolo riguarda le deviazioni per la chiusura di via Misasi. |
 | 58 · [misasi-traffico-2018] **storica** | 2018-09-17 (pubblicazione) | Redazione · [QuiCosenza](<https://quicosenza.it/news/237558-primo-giorno-di-scuola-a-cosenza-prova-traffico-superata-su-via-misasi-bocciata-via-popilia-foto/>) | Lungo via Misasi tra alberi e facciate residenziali. | Filare, marciapiede e successione dei balconi nel tratto alberato. |
 | 59 · [misasi-vigili-2018] **storica** | 2018-09-17 (pubblicazione) | Redazione · [QuiCosenza](<https://quicosenza.it/news/237558-primo-giorno-di-scuola-a-cosenza-prova-traffico-superata-su-via-misasi-bocciata-via-popilia-foto/>) | In diagonale verso l’attraversamento pedonale. | Il semaforo e lo spigolo dell’edificio si affacciano sulle strisce. Si vede la distanza fra il portone e il bordo del marciapiede. |
+| 60 · [lungobusento-sponda-2018] | 2018-11-29 (pubblicazione) | Livio1 · [JuzaPhoto](<https://www.juzaphoto.com/galleria.php?l=it&t=2997826>) | Dal lato del ponte Mario Martire verso monte, lungo il Busento. | La vegetazione bassa lascia leggere il muraglione, le briglie e i prospetti sulla sponda opposta. |
+| 61 · [piazza-loreto-chiesa] **storica** | 2012-09-27 (scatto) | Luposilano1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:PIAZZA_LORETO_COSENZA.JPG>) · CC BY-SA 3.0 | Dalla piazza quasi in asse con la chiesa. | La vista del 2012 include il portico sui due lati e il disegno a fasce del sagrato, oltre al prospetto della chiesa. |
+| 62 · [villa-nuova-viale-trieste] **storica** | 2012-09-10 (scatto) | Luposilano1914 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:VILLA_NUOVA_COSENZA.JPG>) · CC BY-SA 3.0 | Da viale Trieste verso l’interno del giardino. | Dal bordo stradale si distinguono i platani, le aiuole e il passaggio sotto le chiome nell’assetto del 2012. |
 
 [qc-294720]: <https://quicosenza.it/news/wp-content/uploads/2026/06/Cosenza-fontane-piazza-loreto-caruso.jpg>
 [qc-270694]: <https://quicosenza.it/news/wp-content/uploads/2025/09/Piazza-Loreto.jpg>
@@ -1276,6 +1298,9 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [misasi-traffico-2017]: <https://quicosenza.it/news/wp-content/uploads/2022/12/Traffico-via-Roma2.jpg>
 [misasi-traffico-2018]: <https://quicosenza.it/news/wp-content/uploads/2018/09/via-misasi-via-roma-traffico.jpg>
 [misasi-vigili-2018]: <https://quicosenza.it/news/wp-content/uploads/2018/09/vigili-lavoro-via-misasi.jpg>
+[lungobusento-sponda-2018]: <https://img4.r3-it.storage.cloud.it/uploads/2997826.jpg>
+[piazza-loreto-chiesa]: <https://upload.wikimedia.org/wikipedia/commons/0/0d/PIAZZA_LORETO_COSENZA.JPG>
+[villa-nuova-viale-trieste]: <https://upload.wikimedia.org/wikipedia/commons/3/33/VILLA_NUOVA_COSENZA.JPG>
 
 <a id="quartieri-esterni"></a>
 
@@ -1395,7 +1420,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | <a id="quartieri-ovest_scorza"></a>[Area scolastica di via Popilia e Liceo Scorza](https://carlolucibello.github.io/cosenza3d-play/?view=-318,342,-2294,318,-40&hud=0) · luogo · [G1](atlante/README.md#g1) | — | [10][qc-302168], [11][qc-302170] | — | — | Verificare il perimetro del campus, i corpi collegati e la strada di accesso. |
 | <a id="quartieri-ovest_piazza-razza"></a>[Piazza dei Caduti di Razzà, via Popilia](https://carlolucibello.github.io/cosenza3d-play/?view=-567,236,-3858,323,-32&hud=0) · luogo · [L2](atlante/README.md#l2) indicativo | — | [12][qc-278116] | — | — | Confermare i confini della piazza, le alberature e gli arredi dopo gli interventi annunciati. |
 | <a id="quartieri-ovest_campetti-popilia"></a>[Campetti Pro Cosenza, via Popilia](https://carlolucibello.github.io/cosenza3d-play/?view=-540,272,-3531,320,-32&hud=0) · luogo · [L2](atlante/README.md#l2) | — | — | [13][qc-92166] | — | Confermare il sito dei campi e il rapporto con gli isolati circostanti. |
-| <a id="quartieri-ovest_via-panebianco"></a>[Via Panebianco, asse commerciale](https://carlolucibello.github.io/cosenza3d-play/?view=-952,287,-2020,307,-37&hud=0) · luogo · [E2](atlante/README.md#e2) indicativo | — | [14][qc-105415], [17][qc-47645], [33][panebianco-isolato] | [16][qc-76317] | — | Individuare il tratto e fotografare entrambi i fronti, gli incroci e gli ingressi dei grandi esercizi. |
+| <a id="quartieri-ovest_via-panebianco"></a>[Via Panebianco, asse commerciale](https://carlolucibello.github.io/cosenza3d-play/?view=-952,287,-2020,307,-37&hud=0) · luogo · [E2](atlante/README.md#e2) indicativo | — | [14][qc-105415], [17][qc-47645], [33][panebianco-isolato] | [16][qc-76317], [35][via-panebianco-torri-2018] | — | Individuare il tratto e fotografare entrambi i fronti, gli incroci e gli ingressi dei grandi esercizi. |
 | <a id="quartieri-ovest_ipercoop"></a>[Ipercoop di via Panebianco](https://carlolucibello.github.io/cosenza3d-play/?view=-968,312,-2561,311,-32&hud=0) · luogo · [E1](atlante/README.md#e1) | [15][qc-198845] | — | — | — | Verificare la posizione rispetto all’asse stradale e i volumi di ingresso e parcheggio. |
 | <a id="quartieri-ovest_tabacchi"></a>[Tabacchi e lotto, Via Panebianco 478–480](https://carlolucibello.github.io/cosenza3d-play/?view=-1204,288,-2885,131,-32&hud=0) · luogo · [K4](atlante/README.md#k4) indicativo | — | — | — | [18][qc-239877] | Individuare il fronte dei civici 478 e 480 e riprendere la facciata intera in luce diurna. |
 | <a id="quartieri-ovest_autostazione"></a>[Autostazione di Cosenza](https://carlolucibello.github.io/cosenza3d-play/?view=-432,330,-1495,319,-32&hud=0) · luogo · [F3](atlante/README.md#f3) | — | — | — | [19][qc-301038], [20][qc-301039] | Riprendere l’edificio dall’esterno e verificare quali ingressi e servizi siano ancora attivi. |
@@ -1440,6 +1465,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | 32 · [annunziata-gradinata] **storica** | 2012-04-05 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Ospedale_Civile_dell%27Annunziata_-_panoramio.jpg>) · CC BY 3.0 | Dal piede della scala verso l’ingresso principale. | Scalinata larga, blocco centrale in aggetto con iscrizione sull’attico e ali laterali più basse. Verificare gli accessi dopo i lavori. |
 | 33 · [panebianco-isolato] | 2025-07-17 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-attenti-alla-buca-su-via-panebianco-il-cassonetto-diventa-segnaletica/>) | Di traverso sulla carreggiata di via Panebianco. | Barriere attorno alla buca e spigolo della palazzina oltre le strisce. La scritta è sovrapposta dalla redazione e l’incrocio resta da identificare. |
 | 34 · [annunziata-cancello-2018] **storica** | 2018-11-19 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/264892-fecondazione-assistita-i-dati-dellannunziata-presto-anche-la-fecondazione-in-vitro/>) | Dal fronte su strada verso il cancello laterale dell’ospedale. | Pensilina con insegna, cancellata e accesso carrabile. La foto mostra l’ingresso laterale, distinto dalla scalinata principale. |
+| 35 · [via-panebianco-torri-2018] | 2018-02-03 (pubblicazione) | iphone · [3B Meteo Community](<https://www.3bmeteo.com/community/fotogallery/via-panebianco-cosenza/158119>) | Da un punto rialzato verso i palazzi di via Panebianco. | Le coperture più basse fanno da primo piano alle torri residenziali. Il tratto preciso della via è da verificare. |
 
 [qc-214848]: <https://quicosenza.it/news/wp-content/uploads/2023/10/parco-giochi-inclusivo-via-degli-stadi.jpg>
 [qc-218404]: <https://quicosenza.it/news/wp-content/uploads/2023/12/targa-gigino-lupo-via-degli-stadi.jpg>
@@ -1475,6 +1501,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [annunziata-gradinata]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Ospedale_Civile_dell%27Annunziata_-_panoramio.jpg/1280px-Ospedale_Civile_dell%27Annunziata_-_panoramio.jpg>
 [panebianco-isolato]: <https://quicosenza.it/news/wp-content/uploads/2025/07/buca-via-panebianco-cosenza-01.jpg>
 [annunziata-cancello-2018]: <https://quicosenza.it/news/wp-content/uploads/2022/12/ingresso-ospedale-annunziata-cosenza.jpg>
+[via-panebianco-torri-2018]: <https://image.3bmeteo.com/images/user_foto/w_800/367120180203101247365402.jpg>
 
 <a id="quartieri-sport"></a>
 
@@ -1486,7 +1513,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 |---|---|---|---|---|---|
 | <a id="quartieri-sport_real"></a>[Centro sportivo Real Cosenza](https://carlolucibello.github.io/cosenza3d-play/?view=-2113,315,-2293,311,-32&hud=0) · luogo · [C1](atlante/README.md#c1) | — | [1][qc-191652] | — | — | Accertare l’orientamento della tribuna rispetto ai campi e al viale. |
 | <a id="quartieri-sport_cupole"></a>[Cupole geodetiche, viale Magna Grecia](https://carlolucibello.github.io/cosenza3d-play/?view=-1822,298,-2735,41,-34&hud=0) · luogo · [I4](atlante/README.md#i4) | [4][qc-276350] | [3][qc-276351] | — | — | Controllare le tre basi circolari lungo viale Magna Grecia e lo stato delle strutture vicino alla sponda del Campagnano. |
-| <a id="quartieri-sport_arena"></a>[Giardino Donato Arena, via Saverio Albo](https://carlolucibello.github.io/cosenza3d-play/?view=-1393,312,-2053,311,-30&hud=0) · luogo · [D2](atlante/README.md#d2) | — | [7][qc-296440] | — | [6][qc-295012] | Verificare attrezzature presenti e accessi dal lato delle case. |
+| <a id="quartieri-sport_arena"></a>[Giardino Donato Arena, via Saverio Albo](https://carlolucibello.github.io/cosenza3d-play/?view=-1393,312,-2053,311,-30&hud=0) · luogo · [D2](atlante/README.md#d2) | — | [7][qc-296440], [20][piazza-saverio-albo-2025], [21][piazza-saverio-albo-rampe-2025] | — | [6][qc-295012] | Verificare attrezzature presenti e accessi dal lato delle case. |
 | <a id="quartieri-sport_distretto"></a>[Distretto sanitario di via degli Stadi](https://carlolucibello.github.io/cosenza3d-play/?view=-2168,286,-2188,311,-36&hud=0) · luogo · [B2](atlante/README.md#b2) | [8][qc-255346] | — | — | — | Riconoscere il lotto dalla scritta sopra le porte e verificare la posizione rispetto alla rotatoria. |
 | <a id="quartieri-sport_serra"></a>[Serra Spiga, polo sanitario](https://carlolucibello.github.io/cosenza3d-play/?view=-1902,367,-1570,303,-35&hud=0) · luogo · [C3](atlante/README.md#c3) indicativo | — | [17][ow-asp-serra-spiga-cosenza-01], [18][ow-asp-serra-spiga-cosenza-02], [19][ow-polo-sanitario-serra-spiga] | — | — | Ritrovare al numero 62 i due corpi della foto e riprendere gli accessi dal lato di via Enrico Berlinguer. |
 | <a id="quartieri-sport_berlinguer"></a>Serra Spiga, variante di via Berlinguer · luogo · [C3](atlante/README.md#c3) | — | — | — | — | Riconoscere sul tracciato il vecchio semaforo e l’inizio dei due nuovi rami. |
@@ -1516,6 +1543,8 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | 17 · [ow-asp-serra-spiga-cosenza-01] | 2026-03-16 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/il-polo-sanitario-di-serra-spiga-verso-chiusura/>) | Dal parcheggio verso l’ingresso e il corpo a finestre continue. | La vista senza ritratto sovrapposto lascia leggere l’innesto del corpo anteriore sul volume più alto, le finestre a nastro e la profondità del portico. |
 | 18 · [ow-asp-serra-spiga-cosenza-02] | 2026-03-16 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/il-polo-sanitario-di-serra-spiga-verso-chiusura/>) | Dal cortile verso l’angolo del corpo di fabbrica. | Automezzo sotto il portico a sinistra e lungo nastro di finestre su due livelli sulla destra. Utile per distinguere i volumi del polo sanitario. |
 | 19 · [ow-polo-sanitario-serra-spiga] | 2026-03-16 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/il-polo-sanitario-di-serra-spiga-verso-chiusura/>) | Dalla strada di accesso fra le due ante del cancello. | Il viale entra nel parcheggio davanti al fabbricato basso. Alberi e recinzione nascondono in parte il primo livello. |
+| 20 · [piazza-saverio-albo-2025] | 2025-05-05 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/riqualificazione-serra-spiga-e-san-vito-completata-la-nuova-piazza-di-via-saverio-albo-foto/>) | Dal margine verde verso i palazzi di via Saverio Albo. | Veduta d’insieme dei vialetti, delle sedute e dei prati alla fine dei lavori. |
+| 21 · [piazza-saverio-albo-rampe-2025] | 2025-05-05 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/riqualificazione-serra-spiga-e-san-vito-completata-la-nuova-piazza-di-via-saverio-albo-foto/>) | Dal prato verso le rampe e il muro di sostegno. | Si leggono l’andamento dei percorsi inclinati e i cambi di quota protetti da ringhiere. |
 
 [qc-191652]: <https://quicosenza.it/news/wp-content/uploads/2023/02/real-cosenza.jpg>
 [cupole-panorama]: <https://upload.wikimedia.org/wikipedia/commons/9/94/CUPOLE_GEODETICHE_COSENZA.jpg>
@@ -1536,6 +1565,8 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [ow-asp-serra-spiga-cosenza-01]: <https://quicosenza.it/news/wp-content/uploads/2026/03/ASP-Serra-Spiga-cosenza-01-.jpg>
 [ow-asp-serra-spiga-cosenza-02]: <https://quicosenza.it/news/wp-content/uploads/2026/03/ASP-Serra-Spiga-cosenza-02.jpg>
 [ow-polo-sanitario-serra-spiga]: <https://quicosenza.it/news/wp-content/uploads/2026/03/polo-sanitario-serra-spiga.jpg>
+[piazza-saverio-albo-2025]: <https://quicosenza.it/news/wp-content/uploads/2025/05/piazza-di-via-Saverio-Albo_Cosenza1.jpg>
+[piazza-saverio-albo-rampe-2025]: <https://quicosenza.it/news/wp-content/uploads/2025/05/piazza-di-via-Saverio-Albo_Cosenza4.jpg>
 
 <a id="rive-e-fondovalle"></a>
 
@@ -1548,7 +1579,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | <a id="rive-e-fondovalle_quattromani"></a>[Via Sertorio Quattromani, lato Busento](https://carlolucibello.github.io/cosenza3d-play/?view=-133,308,-222,0,-46&hud=0) · luogo · [G6](atlante/README.md#g6) | — | — | — | — | Rifare la vista dell’incrocio includendo i piani bassi delle due case d’angolo. |
 | <a id="rive-e-fondovalle_nicola"></a>[Chiesa di San Nicola di Bari](https://carlolucibello.github.io/cosenza3d-play/?view=-138,311,-345,260,-46&hud=0) · luogo · [G6](atlante/README.md#g6) | [2][nicola-fronte] | — | — | — | Affiancare al prospetto principale una vista dal marciapiede che comprenda il fianco. |
 | <a id="rive-e-fondovalle_cavaliere"></a>[Il tesoro di Alarico, statua equestre](https://carlolucibello.github.io/cosenza3d-play/?view=45,304,-359,190,-45&hud=0) · luogo · [G6](atlante/README.md#g6) | — | [3][alarico-cavallo] | — | — | Rilevare il dislivello tra la base della scultura, il percorso e l’alveo. |
-| <a id="rive-e-fondovalle_skanderbeg"></a>[Busto di Giorgio Castriota Scanderbeg](https://carlolucibello.github.io/cosenza3d-play/?view=20,321,-283,100,-45&hud=0) · luogo · [H6](atlante/README.md#h6) | — | [4][skanderbeg-basamento] | — | — | Includere nella foto il raccordo con il parapetto, l’albero e la strada. |
+| <a id="rive-e-fondovalle_skanderbeg"></a>[Busto di Giorgio Castriota Scanderbeg](https://carlolucibello.github.io/cosenza3d-play/?view=20,321,-283,100,-45&hud=0) · luogo · [H6](atlante/README.md#h6) | — | [4][skanderbeg-basamento], [22][corso-plebiscito-skanderbeg-2026] | — | — | Includere nella foto il raccordo con il parapetto, l’albero e la strada. |
 | <a id="rive-e-fondovalle_seta"></a>[Case sul Lungocrati de Seta](https://carlolucibello.github.io/cosenza3d-play/?view=100,354,-259,230,-45&hud=0) · luogo · [G6](atlante/README.md#g6) | [7][seta-fronti] | [8][seta-lungofiume], [9][seta-parapetto] | — | — | Riprendere le campate di ogni edificio a partire dal ponte dei Pignatari. |
 | <a id="rive-e-fondovalle_panorama"></a>[Città moderna vista dal centro storico](https://carlolucibello.github.io/cosenza3d-play/?view=-300,474,-509,340,-45&hud=0) · luogo · [G5](atlante/README.md#g5) indicativo | — | — | — | — | Confrontare il profilo dei palazzi dalle terrazze del centro, localizzando gli incroci sullo sfondo. |
 | <a id="rive-e-fondovalle_planetario"></a>[Planetario Giovan Battista Amico](https://carlolucibello.github.io/cosenza3d-play/?view=232,296,-841,96,-46&hud=0) · luogo · [H5](atlante/README.md#h5) | [13][planetario-ingresso] | [14][planetario-rampa] | — | — | Rilevare da entrambe le estremità la rampa sul fronte e il volume della cupola dietro la griglia. |
@@ -1580,6 +1611,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | 19 · [corsonello-fermata] **storica** | 2023-02-01 (pubblicazione) | Autore ignoto · [Cosenza 2.0](<https://www.cosenzaduepuntozero.it/lettere-2-0-chiedo-da-mesi-se-e-possibile-avere-una-pensilina-alla-fermata-del-bus-che-conduce-allinrca/>) · Tutti i diritti riservati | Dal lato della fermata all’arrivo del bus. | Un armadio metallico si trova subito a lato della carreggiata, davanti alla scarpata boscata. La segnalazione documenta un cantiere. |
 | 20 · [corsonello-curva] | 2023-02-01 (pubblicazione) | Autore ignoto · [Cosenza 2.0](<https://www.cosenzaduepuntozero.it/lettere-2-0-chiedo-da-mesi-se-e-possibile-avere-una-pensilina-alla-fermata-del-bus-che-conduce-allinrca/>) · Tutti i diritti riservati | Dal quadro elettrico attraverso la strada verso la curva. | Margine stretto, guardrail sul lato opposto e versante alberato. Da verificare la posizione esatta della fermata. |
 | 21 · [crati-ponti-alto] **storica** | Data ignota | Autore ignoto · [Calabria Film Commission](<https://www.calabriafilmcommission.it/location/cosenza/>) | Dal centro storico lungo la valle del Crati. | Gli attraversamenti in sequenza aiutano a leggere la larghezza dell’alveo e l’allineamento dei palazzi. Veduta precedente al ponte di Calatrava. |
+| 22 · [corso-plebiscito-skanderbeg-2026] | 2026-06-26 (scatto) | Paul VDV · [Flickr](<https://www.flickr.com/photos/201068712@N02/55538983452/>) · Tutti i diritti riservati | Dal marciapiede di corso Plebiscito verso il busto e il colle. | Il busto e il parapetto in primo piano lasciano visibili i fronti addossati sul pendio di fronte. |
 
 [quattromani-angolo]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Via_Sertorio_Quattromani_-_panoramio.jpg/1280px-Via_Sertorio_Quattromani_-_panoramio.jpg>
 [nicola-fronte]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Chiesa_di_San_Nicola_da_Bari.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Chiesa_di_San_Nicola_da_Bari.jpg>
@@ -1602,6 +1634,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [corsonello-fermata]: <https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/mendicino-fermata-autobus.jpg>
 [corsonello-curva]: <https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/mendicino-fermata-autobus-2.jpg>
 [crati-ponti-alto]: <https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/87-4-Cosenza.jpg>
+[corso-plebiscito-skanderbeg-2026]: <https://live.staticflickr.com/65535/55538983452_aefdf2328a_b.jpg>
 
 <a id="stazione-casali"></a>
 
@@ -2165,6 +2198,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 | 23 · [ricognizione-cosenza-by-night-2] | 2018-05-25 (pubblicazione) | Francesco (Comadjaerialphoto) · [Cosenza 2.0](<https://www.cosenzaduepuntozero.it/e-se-vi-dicessimo-che-questa-e-cosenza-vista-dallalto-foto-e-video/>) | Veduta obliqua dall’alto. | Veduta notturna della città dal drone. La trama illuminata delle strade fra il centro e la città moderna. |
 | 24 · [ricognizione-concorso-fotografico-2017] **storica** | 2017-03-24 (pubblicazione) | Tony Perri, Ciccio Gatto, Domenico Bongiorno, Fabio Elia e Luigi Vecchio · [Rosaria Succurro](<https://www.rosariasuccurro.it/concluso-concorso-fotografico-cosenza-2-0/>) | Inquadrature diverse riunite nella stessa tavola fotografica. | Cinque scatti premiati dal concorso Cosenza 2.0. Il collage include vedute del centro storico, San Domenico e il monumento di Ettore e Andromaca. |
 | 25 · [collina-e-domenico] | Data ignota | Autore ignoto · [Calabria Film Commission](<https://www.calabriafilmcommission.it/location/cosenza/>) | Da valle verso il colle Pancrazio e San Domenico. | Si leggono il rapporto fra il campanile e la cupola, la posizione dei tetti e la vegetazione sotto il castello. Data ignota. |
+| 26 · [vecchio-tribunale-portapiana-2005] **storica** | 2005-11-26 (scatto) | iz8esx · [Flickr](<https://www.flickr.com/photos/iz8esx/2968405387/>) · Tutti i diritti riservati | Da sotto il Castello, nel rione Portapiana, verso est. | Palazzo Arnone, già tribunale, si riconosce dalla lunga facciata rosa e dall’orologio. La veduta mostra anche le coperture sottostanti e il versante alle spalle. |
 
 [arnone-dal-castello]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Cosenza_-_View_from_the_castle_-_2.jpg/960px-Cosenza_-_View_from_the_castle_-_2.jpg>
 [tetti-da-est]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Cosenza_Centro_Storico_-_panoramio.jpg/960px-Cosenza_Centro_Storico_-_panoramio.jpg>
@@ -2191,6 +2225,7 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [ricognizione-cosenza-by-night-2]: <https://www.cosenzaduepuntozero.it/wp-content/uploads/2026/01/djcoma2.jpg>
 [ricognizione-concorso-fotografico-2017]: <https://www.rosariasuccurro.it/wp-content/uploads/2017/03/ase.jpg>
 [collina-e-domenico]: <https://www.calabriafilmcommission.it/wp-content/uploads/2022/04/87-1-Cosenza.jpg>
+[vecchio-tribunale-portapiana-2005]: <https://live.staticflickr.com/3013/2968405387_6ccc47e082_b.jpg>
 
 <a id="via-degli-stadi"></a>
 
@@ -2307,6 +2342,8 @@ Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza n
 | 33 · [portapiana-sostegno] **storica** | 2025-02-17 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/cosenza-parte-il-cantiere-per-mettere-in-sicurezza-il-muro-di-sostegno-di-portapiana/>) | In obliquo lungo il ciglio della carreggiata. | Il muro è diviso in riquadri irregolari da una trama di fasce chiare, con pilastrini che proseguono sopra il coronamento. |
 | 34 · [zinzi-via-grotte] **storica** | 2019-09-20 (caricamento) | Autore ignoto · [Università della Calabria, archivio Emilia Zinzi](<https://lisa.unical.it/items/53ac1fb7-a0d4-4477-abc8-edce240adeaf>) | Dal percorso superiore verso i tetti del complesso. | Fondo Emilia Zinzi, ripresa non datata. Parapetto a gradoni, lampione e falde di coppi a quota inferiore rispetto al percorso. |
 | 35 · [cipparrone-passaggio] **storica** | 2022-07-20 (caricamento) | Luigi Cipparrone · [Università della Calabria, archivio Luigi Cipparrone](<https://lisa.unical.it/items/0b064a28-2128-416b-861a-97708444d9a5>) · Eredi Luigi Cipparrone, tutti i diritti riservati | Dal muro alto verso il passaggio presso San Francesco d’Assisi. | Fine anni Ottanta o primi Novanta. Percorso in pendenza stretto fra due muri e ringhiera sotto la vegetazione. Il vicolo preciso resta da riconoscere. |
+| 36 · [piazzetta-toscano-flickr-2006] **storica** | 2006-12-30 (scatto) | Mirko Garufi Scornaienchi · [Flickr](<https://www.flickr.com/photos/mirkogarufi/348815280/>) · Tutti i diritti riservati | Dal piano della piazza verso le strutture in acciaio e vetro. | Le lastre e i montanti incorniciano il prospetto in pietra e le sue aperture ad arco. |
+| 37 · [piazzetta-toscano-dallalto] **storica** | 2021-12-21 (pubblicazione) | Autore ignoto · [Artribune](<https://www.artribune.com/progettazione/architettura/2021/12/intervista-marcello-guido/>) | Dal bordo alto della piazza verso le coperture degli scavi. | La foto fornita da Marcello Guido mostra la disposizione delle coperture, i dislivelli e le facciate perimetrali. La data di ripresa non è indicata. |
 
 [culture-tre-archi]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/CASA_DELLE_CULTURE_COSENZA.JPG/1280px-CASA_DELLE_CULTURE_COSENZA.JPG>
 [cipparrone-piazza-piccola]: <https://lisa.unical.it/server/api/core/bitstreams/81d76ec9-3745-46f8-ba91-f55fcb40a0d9/content>
@@ -2343,6 +2380,8 @@ Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza n
 [portapiana-sostegno]: <https://quicosenza.it/news/wp-content/uploads/2025/02/muro-di-sostegno-portapiana.jpg>
 [zinzi-via-grotte]: <https://lisa.unical.it/server/api/core/bitstreams/0bd58463-f4a9-41b8-b1ae-64987bb59811/content>
 [cipparrone-passaggio]: <https://lisa.unical.it/server/api/core/bitstreams/5fc4fcea-734a-4e40-9fab-c462895dda2c/content>
+[piazzetta-toscano-flickr-2006]: <https://live.staticflickr.com/154/348815280_b3ba0584a0_z.jpg>
+[piazzetta-toscano-dallalto]: <https://www.artribune.com/wp-content/uploads/2021/12/Piazza-Toscano-Cosenza-1999-2001-courtesy-Marcello-Guido-.jpg>
 
 <a id="villa-vecchia"></a>
 
@@ -2384,6 +2423,7 @@ Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza n
 | 22 · [villa-scala] | 2025-06-20 (pubblicazione) | Autore ignoto · [QuiCosenza](<https://quicosenza.it/news/bentornata-villa-vecchia-dopo-il-restyling-restituito-ai-cosentini-il-parco-verde-risalente-al-1600-foto/>) | Dalla base della scala fra le piante. | Scala larga con alzate basse e seduta curva in muratura chiara appoggiata al pendio. |
 | 23 · [villa-ringhiera] | 2026-03-08 (scatto) | Benjamin Smith · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Cosenza_-_Villa_Vecchia_-_1.jpg>) · CC BY-SA 4.0 | Dal sentiero alto lungo la ringhiera. | Aiuola in pendenza sopra il viale, alberi maturi, scale e steccato in basso. Si può confrontare con la vista della riapertura del 2025. |
 | 24 · [villa-primavera] | 2026-03-08 (scatto) | Benjamin Smith · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Cosenza_-_Villa_Vecchia_-_2.jpg>) · CC BY-SA 4.0 | Dall’angolo dell’aiuola verso il viale alberato. | Ghiaia, filari di piccoli arbusti, bordo curvo e chiome fitte al di là del sentiero nel marzo 2026. |
+| 25 · [villa-vecchia-viale-2024] **storica** | 2024-08-17 (scatto) | Mario Ottaviani · [Flickr](<https://www.flickr.com/photos/mario_alpha/55558734450/>) · Tutti i diritti riservati | Dal piano del viale lungo il percorso sotto gli alberi. | Si distinguono l’ampiezza del viale e le chiome mature prima della riapertura del 2025. |
 
 [governo-attico]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Cosenza_-_Palazzo_del_Governo.jpg/1280px-Cosenza_-_Palazzo_del_Governo.jpg>
 [governo-palma]: <https://upload.wikimedia.org/wikipedia/commons/8/83/Cosenza_Palazzo_del_Governo_-_panoramio.jpg>
@@ -2409,6 +2449,7 @@ Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza n
 [villa-scala]: <https://quicosenza.it/news/wp-content/uploads/2025/06/villa-vecchia-02-1.jpg>
 [villa-ringhiera]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Cosenza_-_Villa_Vecchia_-_1.jpg/1280px-Cosenza_-_Villa_Vecchia_-_1.jpg>
 [villa-primavera]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Cosenza_-_Villa_Vecchia_-_2.jpg/1280px-Cosenza_-_Villa_Vecchia_-_2.jpg>
+[villa-vecchia-viale-2024]: <https://live.staticflickr.com/65535/55558734450_9c0e7054e6_b.jpg>
 
 <a id="zona-nord-chiese"></a>
 

@@ -630,6 +630,22 @@
       "nota": "Gli attraversamenti in sequenza aiutano a leggere la larghezza dell’alveo e l’allineamento dei palazzi. Veduta precedente al ponte di Calatrava.",
       "sha256": "8eb03ce7fc35ed529ed9618683a029a60176f1c7bb52b12359a480842049e284",
       "storica": true
+    },
+    {
+      "id": "corso-plebiscito-skanderbeg-2026",
+      "viste": {
+        "skanderbeg": "scorcio"
+      },
+      "direzione": "Dal marciapiede di corso Plebiscito verso il busto e il colle.",
+      "data": "2026-06-26",
+      "tipoData": "scatto",
+      "autore": "Paul VDV",
+      "fonte": "Flickr",
+      "url": "https://www.flickr.com/photos/201068712@N02/55538983452/",
+      "immagine": "https://live.staticflickr.com/65535/55538983452_aefdf2328a_b.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Il busto e il parapetto in primo piano lasciano visibili i fronti addossati sul pendio di fronte.",
+      "sha256": "38241a0e6f991d2ea333d2d6aa6a29df5a534d98ae77948796eb0d829d94054f"
     }
   ]
 }

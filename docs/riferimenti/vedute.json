@@ -507,6 +507,23 @@
       "licenza": null,
       "nota": "Si leggono il rapporto fra il campanile e la cupola, la posizione dei tetti e la vegetazione sotto il castello. Data ignota.",
       "sha256": "db9a0d0523faeb1c3014a032b6697757cd6953bb03773da4bb215bbef9adf0d3"
+    },
+    {
+      "id": "vecchio-tribunale-portapiana-2005",
+      "viste": {
+        "arnone": "alto"
+      },
+      "direzione": "Da sotto il Castello, nel rione Portapiana, verso est.",
+      "data": "2005-11-26",
+      "tipoData": "scatto",
+      "autore": "iz8esx",
+      "fonte": "Flickr",
+      "url": "https://www.flickr.com/photos/iz8esx/2968405387/",
+      "immagine": "https://live.staticflickr.com/3013/2968405387_6ccc47e082_b.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Palazzo Arnone, già tribunale, si riconosce dalla lunga facciata rosa e dall’orologio. La veduta mostra anche le coperture sottostanti e il versante alle spalle.",
+      "storica": true,
+      "sha256": "eb4f630dcf94ad3921f820acf98bf5ea85bd7a6f1de0a29367eb61b2b30173c5"
     }
   ]
 }

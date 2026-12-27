@@ -295,6 +295,40 @@
       "nota": "Terra scoperta al centro della villetta e alberi rimasti sul margine della strada dopo le rimozioni del 2016.",
       "sha256": "0cf59d9358af6a4f715a2a22518f7a4ae15bbb4fb0ddc10d74df2e61f1e73a69",
       "storica": true
+    },
+    {
+      "id": "san-vito-alto-scalinata-2026",
+      "viste": {
+        "cantiere": "dettaglio"
+      },
+      "direzione": "Dalla carreggiata verso la scala fra i muri.",
+      "data": "2026-02-15",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "CosenzaChannel",
+      "url": "https://www.cosenzachannel.it/societa/cosenza-a-san-vito-alto-riqualificazione-o-approssimazione-fotogallery-bicpkp0o",
+      "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1p7b84zgzqg7rfnydj2/0/whatsappimage2026-02-09at16-12-46-3-jpeg.webp?f=freeform&q=0.75&w=3840",
+      "licenza": null,
+      "nota": "La scalinata e il nuovo cordolo documentano una fase dei lavori di San Vito Alto. La posizione precisa della scala è da verificare.",
+      "storica": true,
+      "sha256": "8b8f34da9b73722e23a700ebf093ffa8e8bb91656d00c379d279d020c20c199b"
+    },
+    {
+      "id": "san-vito-alto-slargo-2026",
+      "viste": {
+        "cantiere": "scorcio"
+      },
+      "direzione": "Dallo slargo verso il muro in pietra e il marciapiede in curva.",
+      "data": "2026-02-15",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "CosenzaChannel",
+      "url": "https://www.cosenzachannel.it/societa/cosenza-a-san-vito-alto-riqualificazione-o-approssimazione-fotogallery-bicpkp0o",
+      "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1p7b84ymc208n0iwwcv/0/whatsappimage2026-02-09at16-12-46-6-jpeg.webp?f=freeform&q=0.75&w=3840",
+      "licenza": null,
+      "nota": "Muro di sostegno, raccordo fra marciapiede e slargo e materiali temporanei lungo il margine del cantiere.",
+      "storica": true,
+      "sha256": "b7381871fed3a56c2a13e183442758cd2c4b6938d8ebf0bf33074d79bad39912"
     }
   ]
 }

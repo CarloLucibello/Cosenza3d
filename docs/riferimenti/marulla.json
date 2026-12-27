@@ -432,6 +432,40 @@
       "licenza": null,
       "nota": "Pista blu del Campo Scuola di Cosenza. Veduta dal piano pista: corsie blu, prato interno, pedane rosse, alberi e torri faro sullo sfondo. La prospettiva aiuta a leggere il rapporto fra pista e campo centrale.",
       "sha256": "fd7a31925bd02f89c97750e3c711fb63b6870a338af9331f6134dd0dd4ac10d6"
+    },
+    {
+      "id": "stadio-san-vito-dalla-curva-sud-2011",
+      "viste": {
+        "stadio": "scorcio"
+      },
+      "direzione": "Dalla curva Bergamini verso il campo e la curva Catena.",
+      "data": "2011-03-03",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stadio_San_Vito_Cosenza.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2e/Stadio_San_Vito_Cosenza.JPG/1280px-Stadio_San_Vito_Cosenza.JPG",
+      "licenza": "Dominio pubblico",
+      "nota": "L’inquadratura storica mostra l’anello della pista, la tribuna coperta e l’apertura sul paesaggio a nord.",
+      "storica": true,
+      "sha256": "7e5f8c5efab52f1613724588d1050085e41bdae8f442be0bf1f7fe8a8148a06b"
+    },
+    {
+      "id": "stadio-san-vito-tribuna-a-2008",
+      "viste": {
+        "stadio": "frontale"
+      },
+      "direzione": "Dal lato opposto del campo verso la tribuna A.",
+      "data": "2008-07-08",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:TRIBUNA_A_SAN_VITO_DI_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/TRIBUNA_A_SAN_VITO_DI_COSENZA.JPG/1280px-TRIBUNA_A_SAN_VITO_DI_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "La vista storica include la copertura metallica, i livelli della tribuna e il bordo azzurro della pista.",
+      "storica": true,
+      "sha256": "6625e8d45e420e7cb8e5f63010034ce6e509f08704ad23025e174287a7973486"
     }
   ]
 }

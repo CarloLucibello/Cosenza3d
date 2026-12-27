@@ -919,6 +919,40 @@
       "nota": "Fine anni Ottanta o primi Novanta. Percorso in pendenza stretto fra due muri e ringhiera sotto la vegetazione. Il vicolo preciso resta da riconoscere.",
       "sha256": "efe880a3d046716ec372db3dc11728e11c4484c43cbc3586ed159c9c231f293f",
       "storica": true
+    },
+    {
+      "id": "piazzetta-toscano-flickr-2006",
+      "viste": {
+        "toscano": "scorcio"
+      },
+      "direzione": "Dal piano della piazza verso le strutture in acciaio e vetro.",
+      "data": "2006-12-30",
+      "tipoData": "scatto",
+      "autore": "Mirko Garufi Scornaienchi",
+      "fonte": "Flickr",
+      "url": "https://www.flickr.com/photos/mirkogarufi/348815280/",
+      "immagine": "https://live.staticflickr.com/154/348815280_b3ba0584a0_z.jpg",
+      "licenza": "Tutti i diritti riservati",
+      "nota": "Le lastre e i montanti incorniciano il prospetto in pietra e le sue aperture ad arco.",
+      "storica": true,
+      "sha256": "ec2513ba77f262af93289fc0494bc9c2859f7088fee71ad63e5e2b4329da3f9f"
+    },
+    {
+      "id": "piazzetta-toscano-dallalto",
+      "viste": {
+        "toscano": "alto"
+      },
+      "direzione": "Dal bordo alto della piazza verso le coperture degli scavi.",
+      "data": "2021-12-21",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Artribune",
+      "url": "https://www.artribune.com/progettazione/architettura/2021/12/intervista-marcello-guido/",
+      "immagine": "https://www.artribune.com/wp-content/uploads/2021/12/Piazza-Toscano-Cosenza-1999-2001-courtesy-Marcello-Guido-.jpg",
+      "licenza": null,
+      "nota": "La foto fornita da Marcello Guido mostra la disposizione delle coperture, i dislivelli e le facciate perimetrali. La data di ripresa non è indicata.",
+      "storica": true,
+      "sha256": "10a4dd5c4f19fe8fcd17022757f2bfe8c4f9edab7c88e67294c60093b67f7aa6"
     }
   ]
 }
