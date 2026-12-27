@@ -2,7 +2,7 @@
 
 [Atlante per settore](atlante/README.md) · [Come leggere e aggiornare il catalogo](README.md) · [Ricerca e sequenze stradali](ricerca.md)
 
-**926 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **13 su 49** · Con una sola vista **22** · Senza nessuna delle due **14**.
+**926 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **13 su 47** · Con una sola vista **22** · Senza nessuna delle due **12**.
 
 I nomi cliccabili aprono il gioco. I numeri aprono le foto elencate sotto ogni tabella. Per ogni isolato servono una frontale e uno scorcio. Le immagini storiche, i dettagli e le viste dall’alto restano disponibili per approfondire il confronto.
 
@@ -2242,16 +2242,14 @@ Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza n
 
 [Scheda](../places/via-isonzo.md) · [Dati](via-isonzo.json) · Verifica del 2026-12-27
 
-Isolati con frontale e scorcio **1 su 12** · Con una sola vista **6** · Senza nessuna delle due **5**.
+Isolati con frontale e scorcio **1 su 10** · Con una sola vista **6** · Senza nessuna delle due **3**.
 
 | Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
 |---|---|---|---|---|---|
 | <a id="via-isonzo_inps"></a>[Ex INPS](https://carlolucibello.github.io/cosenza3d-play/?view=-495.4,237,-655.9,201,15&hud=0) (7dae) · [F5](atlante/README.md#f5) | [1][isonzo-ex-inps-conservatorio-2026] | [3][isonzo-vista-strada-edifici-2026], [11][isonzo-inps-2023] | — | [6][isonzo-alimentari-2026] | Riprendere i lati su via Monte San Michele e verso il cortile, oggi stimati, a ponteggi rimossi. |
 | <a id="via-isonzo_salmone"></a>[Casa salmone, civico 65](https://carlolucibello.github.io/cosenza3d-play/?view=-470,236,-664,190,14&hud=0) (d527) · [F5](atlante/README.md#f5) | — | [6][isonzo-alimentari-2026] | — | — | Riprendere l’intero prospetto fino alla gronda: si conosce solo il piano terra. |
-| <a id="via-isonzo_moderno-sud"></a>[Condominio d’angolo con via Monte Santo, lato sud](https://carlolucibello.github.io/cosenza3d-play/?view=-440,236,-677,215,20&hud=0) (4cda) · [F5](atlante/README.md#f5) | — | — | — | — | Nessuna foto. Contare piani e campate sui due fronti dell’angolo. |
 | <a id="via-isonzo_moderno-nord"></a>[Condominio con logge crema e palazzo d’angolo](https://carlolucibello.github.io/cosenza3d-play/?view=-470,236,-654,5,20&hud=0) (7666) · [F5](atlante/README.md#f5) | — | — | — | [5][isonzo-fronte-negozi-chiusi-2026], [9][isonzo-perdita-agosto-2026] | Confermare il civico delle serrande chiuse e riprendere l’angolo con via Monte Santo. |
-| <a id="via-isonzo_angolo-est"></a>[Isolato a est di via Monte Santo, lato nord](https://carlolucibello.github.io/cosenza3d-play/?view=-415,235,-676,340,14&hud=0) (932e) · [F5](atlante/README.md#f5) | — | — | — | — | Nessuna foto. Riprendere i due corpi, più basso a ovest e più alto a est. |
-| <a id="via-isonzo_chiara"></a>[Casa chiara accanto al palazzo bugnato](https://carlolucibello.github.io/cosenza3d-play/?view=-487,236,-649,350,16&hud=0) (0005) · [F5](atlante/README.md#f5) | — | — | — | — | Vista solo di scorcio. Contare le campate e le aperture a terra. |
+| <a id="via-isonzo_chiara"></a>[Casa chiara accanto al palazzo bugnato](https://carlolucibello.github.io/cosenza3d-play/?view=-487,236,-649,350,16&hud=0) (0005) · [F5](atlante/README.md#f5) | — | — | — | [9][isonzo-perdita-agosto-2026] | Vista solo di scorcio. Contare le campate e le aperture a terra. |
 | <a id="via-isonzo_bugnato"></a>[Palazzo bugnato di fronte all’ex INPS](https://carlolucibello.github.io/cosenza3d-play/?view=-506,236,-642,340,16&hud=0) (8cc1) · [F5](atlante/README.md#f5) | — | [3][isonzo-vista-strada-edifici-2026], [9][isonzo-perdita-agosto-2026] | — | — | Riprendere la prima campata a est, il portone e il fianco su via Monte San Michele. |
 | <a id="via-isonzo_rosa"></a>[Palazzi rosa e arancione fra via Monte San Michele e via Monte Grappa](https://carlolucibello.github.io/cosenza3d-play/?view=-570,239,-620,350,14&hud=0) (b690) · [F5](atlante/README.md#f5) | — | [3][isonzo-vista-strada-edifici-2026], [9][isonzo-perdita-agosto-2026] | — | [2][isonzo-clinica-santoro-2026], [10][isonzo-incidente-2019] | Riprendere la metà ovest del palazzo arancione e il suo attico. |
 | <a id="via-isonzo_arancio"></a>[Palazzo arancio a corte](https://carlolucibello.github.io/cosenza3d-play/?view=-560,238.5,-634,175,12&hud=0) (42a4) · [F5](atlante/README.md#f5) | — | [3][isonzo-vista-strada-edifici-2026], [9][isonzo-perdita-agosto-2026] | — | [1][isonzo-ex-inps-conservatorio-2026], [4][isonzo-corte-androne-2026] | Riprendere la metà est del fronte, il portone e i lati su via Monte Grappa e via Monte San Michele. |

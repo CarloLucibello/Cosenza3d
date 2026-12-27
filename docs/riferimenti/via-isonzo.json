@@ -41,25 +41,6 @@
         -649
       ]
     },
-    "moderno-sud": {
-      "nome": "Condominio d’angolo con via Monte Santo, lato sud",
-      "tipo": "isolato",
-      "sagome": [
-        "4cda378322e742ba-0"
-      ],
-      "gioco": [
-        -440,
-        236,
-        -677,
-        215,
-        20
-      ],
-      "sopralluogo": "Nessuna foto. Contare piani e campate sui due fronti dell’angolo.",
-      "punto": [
-        -447,
-        -655
-      ]
-    },
     "moderno-nord": {
       "nome": "Condominio con logge crema e palazzo d’angolo",
       "tipo": "isolato",
@@ -77,25 +58,6 @@
       "punto": [
         -465,
         -682
-      ]
-    },
-    "angolo-est": {
-      "nome": "Isolato a est di via Monte Santo, lato nord",
-      "tipo": "isolato",
-      "sagome": [
-        "932e837f3d2b4010-0"
-      ],
-      "gioco": [
-        -415,
-        235,
-        -676,
-        340,
-        14
-      ],
-      "sopralluogo": "Nessuna foto. Riprendere i due corpi, più basso a ovest e più alto a est.",
-      "punto": [
-        -418,
-        -698
       ]
     },
     "chiara": {
@@ -393,7 +355,8 @@
         "rosa": "scorcio",
         "bugnato": "scorcio",
         "arancio": "scorcio",
-        "moderno-nord": "dettaglio"
+        "moderno-nord": "dettaglio",
+        "chiara": "dettaglio"
       },
       "direzione": "Da via Monte Grappa verso est, lungo la discesa.",
       "data": "2026-08-03",

@@ -42,11 +42,11 @@ const palazzi: Block['palazzi'] = [
   },
   {
     name: 'Casa salmone, ala ovest',
-    ring: [[-474.4, -644.2], [-481.4, -641.7], [-474.2, -621.8], [-467.2, -624.3]],
+    ring: [[-468.1, -646.4], [-481.4, -641.7], [-474.2, -621.8], [-467.2, -624.3], [-472.6, -640], [-465.9, -641.9]],
     ground: 5, floor: 4.05, floors: 2,
     look: salmone,
-    sides: { 1: { rear: true }, 2: { rear: true }, 3: { rear: true } },
-    roof: { kind: 'hip', color: cotto, pitch: .2, over: .5 },
+    sides: { 1: { rear: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true } },
+    roof: { kind: 'hip', color: cotto, pitch: .1, over: .4 },
   },
   {
     name: 'Casa salmone, ala est',

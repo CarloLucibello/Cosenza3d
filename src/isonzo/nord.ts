@@ -162,6 +162,23 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'flat', color: '#a79b88', attic: .3 },
   },
+  // stimato: retro dell'isolato, altezze dal LiDAR
+  {
+    name: 'Ex clinica Santoro, ala nord-ovest',
+    ring: [[-641.7, -639.8], [-648.9, -637.5], [-654.5, -655], [-647.3, -657.3]],
+    ground: 4, floor: 3.4, floors: 3, steep: true,
+    look: { wall: '#d6c6a4', trim: '#cbbfa9' },
+    sides: { 0: { rear: true }, 1: { rear: true }, 2: { rear: true } },
+    roof: { kind: 'flat', color: '#918471', attic: .3, equipment: false },
+  },
+  {
+    name: 'Annesso basso su via Monte Grappa',
+    ring: [[-613.4, -632.8], [-619.5, -652.7], [-614.6, -654.2], [-608.6, -634.4]],
+    ground: 3.7, floor: 3.2, floors: 1, steep: true,
+    look: { wall: '#cfc0a2', trim: '#d9cfb9', shutters: null },
+    sides: { 1: { blank: true }, 2: { shops: 'GWGWW', rows: ['WWWWW'] }, 3: { blank: true } },
+    roof: { kind: 'flat', color: '#85816e', attic: .3, equipment: false },
+  },
   // visto in parte: balconi continui sopra la clinica, a sinistra
   {
     name: 'Condominio a balconi accanto alla clinica',

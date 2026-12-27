@@ -5,6 +5,7 @@ import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
 import { center, city, contains, east, north, west } from './areas.ts'
 import { roadSpans, type roadSurface } from './roadSurface.ts'
+import { nearestWalk } from './walk/route.ts'
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
   const color=new THREE.Color(hex), count=geometry.getAttribute('position').count
@@ -218,6 +219,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const side=kind==='umberto' || rng()<.67?verge:-verge, d=(width/2-1.11)*side, p=point(car,d)
         if (streets && !streets.clear(road,p,2.4)) continue
         if (!clear(p,4.8) || !clear(point(car-1.6,d),1.2) || !clear(point(car+1.6,d),1.2)) continue
+        // The guided walk crosses a few streets.
+        if (nearestWalk(...p).distance<3.2) continue
         const y=ground(...p)
         const grade=(u:number,v:number)=>ground(...point(car+u,d+v))-y
         const slope=(grade(1.3,0)-grade(-1.3,0))/2.6, bank=(grade(0,.82)-grade(0,-.82))/1.64
