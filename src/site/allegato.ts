@@ -1,6 +1,8 @@
-import type { Coordinates, North, PreparedPhoto } from './foto.ts'
+import type { North, PreparedPhoto } from './foto.ts'
+import { gpsText, readCoordinates, type Coordinates } from './gps.ts'
 
-type PhotoLocation = Coordinates & { source: 'foto' | 'attuale', accuracy?: number }
+type GpsOrigin = { source: 'foto' | 'attuale' | 'manuale', accuracy?: number }
+type PhotoLocation = Coordinates & GpsOrigin
 export type PhotoContribution = {
   photo: PreparedPhoto
   date: string
@@ -10,7 +12,7 @@ export type PhotoContribution = {
   credit: string
 }
 
-const gpsText = (position: Coordinates) => `${position.latitude.toFixed(6)}, ${position.longitude.toFixed(6)}`
+const gpsSources = { foto: 'dalla foto', attuale: 'posizione attuale', manuale: 'inserito a mano' }
 export const originalName = (photo: PreparedPhoto) => 'foto-originale.' + photo.extension
 
 export function photoLines(contribution: PhotoContribution) {
@@ -20,7 +22,7 @@ export function photoLines(contribution: PhotoContribution) {
     'Foto per la revisione: foto-revisione.jpg',
     date ? 'Data dello scatto: ' + date : '',
     direction === null ? '' : 'Direzione dello scatto: ' + direction + '°' + northLabel,
-    location ? 'GPS: ' + gpsText(location) + (location.source === 'foto' ? ' (dalla foto)' : ' (posizione attuale)') : '',
+    location ? 'GPS: ' + gpsText(location) + ' (' + gpsSources[location.source] + ')' : '',
     location?.accuracy !== undefined ? 'Precisione GPS: circa ' + Math.round(location.accuracy) + ' m' : '',
     'Con l’invio del contributo autorizzo la revisione e l’uso della foto per creare texture del gioco.',
     'Conservazione privata dell’originale autorizzata con l’invio: ' + originalName(photo) + ' (può contenere coordinate GPS e altri metadati).',
@@ -39,12 +41,14 @@ export function photoAttachment(onChange: () => void) {
   const north = document.querySelector<HTMLSelectElement>('#photo-north')!
   const northLabel = document.getElementById('photo-north-label')!
   const credit = document.querySelector<HTMLInputElement>('#photo-credit')!
+  const shotNote = document.getElementById('photo-metadata-note')!
+  const gps = document.querySelector<HTMLInputElement>('#photo-gps')!
   const gpsStatus = document.getElementById('photo-gps-status')!
   const usePhotoGps = document.querySelector<HTMLButtonElement>('#use-photo-gps')!
   const useDeviceGps = document.querySelector<HTMLButtonElement>('#use-device-gps')!
   const clearGps = document.querySelector<HTMLButtonElement>('#clear-photo-gps')!
   let photo: PreparedPhoto | null = null
-  let location: PhotoLocation | null = null
+  let gpsOrigin: GpsOrigin = { source: 'manuale' }
   let photoRequest = 0, gpsRequest = 0
   let preparing = false, locating = false
   let previewUrl = ''
@@ -57,37 +61,66 @@ export function photoAttachment(onChange: () => void) {
 
   function updateGps(message = '') {
     const suggested = photo?.gps
-    const text = location ? 'Coordinate aggiunte alla scheda: ' + gpsText(location) + (location.source === 'foto' ? ' (foto).' : ' (posizione attuale).')
-      : suggested ? 'GPS trovato nei metadati dell’originale: ' + gpsText(suggested) + '. Puoi scegliere se aggiungerlo alla scheda.'
-        : 'Puoi aggiungere la posizione dello scatto se la conosci.'
-    gpsStatus.textContent = message ? message + ' ' + text : text
-    usePhotoGps.hidden = !suggested
+    const found = {
+      foto: 'Coordinate lette dai metadati della foto.',
+      attuale: 'Posizione attuale' + (gpsOrigin.accuracy === undefined ? '.' : ', con precisione di circa ' + Math.round(gpsOrigin.accuracy) + ' m.'),
+      manuale: 'Coordinate inserite a mano.',
+    }
+    const text = gps.value.trim() ? found[gpsOrigin.source]
+      : suggested ? 'La scheda non riporterà le coordinate, che restano nei metadati dell’originale.'
+        : 'La foto non contiene coordinate GPS. A volte è il telefono a toglierle. Puoi scriverle qui o usare la posizione attuale.'
+    gpsStatus.textContent = message || text
+    gpsStatus.dataset.missing = String(!suggested && !gps.value.trim() && !locating)
+    gps.setCustomValidity(gps.value.trim() && !readCoordinates(gps.value) ? 'Scrivi latitudine e longitudine in gradi decimali, per esempio 39.2931, 16.2562.' : '')
+    usePhotoGps.hidden = !suggested || (gpsOrigin.source === 'foto' && !!gps.value)
     useDeviceGps.disabled = locating
-    clearGps.hidden = !location && !locating
+    clearGps.hidden = !gps.value && !locating
     clearGps.textContent = locating ? 'Annulla ricerca GPS' : 'Rimuovi GPS dalla scheda'
     onChange()
   }
 
-  function setLocation(value: PhotoLocation | null) {
+  function stopLocating() {
     gpsRequest++
     locating = false
-    location = value
+  }
+
+  function setGps(position: Coordinates | null, origin: GpsOrigin) {
+    stopLocating()
+    gps.value = position ? gpsText(position) : ''
+    gpsOrigin = origin
     updateGps()
   }
 
-  usePhotoGps.onclick = () => {
-    if (photo?.gps) setLocation({ ...photo.gps, source: 'foto' })
+  gps.oninput = () => {
+    stopLocating()
+    gpsOrigin = { source: 'manuale' }
+    updateGps()
   }
+  usePhotoGps.onclick = () => setGps(photo!.gps, { source: 'foto' })
+
+  function updateShotNote() {
+    if (!photo) return
+    const direction = photo.direction !== null
+    shotNote.textContent = photo.date
+      ? (direction ? 'Data e direzione lette' : 'Data letta') + ' dai metadati della foto.'
+      : 'La foto non contiene la data dello scatto. Inseriscila, se la ricordi.' + (direction ? ' La direzione è letta dai metadati.' : '')
+    shotNote.dataset.missing = String(!photo.date && !date.value)
+  }
+  date.oninput = updateShotNote
 
   function updateNorth() {
     northLabel.hidden = north.disabled = !direction.value
   }
   direction.oninput = updateNorth
-  clearGps.onclick = () => setLocation(locating ? location : null)
+  clearGps.onclick = () => {
+    if (!locating) return setGps(null, { source: 'manuale' })
+    stopLocating()
+    updateGps()
+  }
   useDeviceGps.onclick = () => {
     if (!photo) return
     if (!navigator.geolocation) {
-      updateGps('Posizione attuale non disponibile nel browser.')
+      updateGps('Posizione attuale non disponibile nel browser. Puoi scrivere le coordinate o proseguire senza.')
       return
     }
     const request = ++gpsRequest
@@ -95,11 +128,11 @@ export function photoAttachment(onChange: () => void) {
     updateGps('Ricerca della posizione…')
     navigator.geolocation.getCurrentPosition(({ coords }) => {
       if (request !== gpsRequest) return
-      setLocation({ latitude: coords.latitude, longitude: coords.longitude, accuracy: coords.accuracy, source: 'attuale' })
+      setGps(coords, { source: 'attuale', accuracy: coords.accuracy })
     }, () => {
       if (request !== gpsRequest) return
       locating = false
-      updateGps('Posizione attuale non disponibile. Puoi proseguire senza aggiungere una posizione alla scheda.')
+      updateGps('Posizione attuale non disponibile. Puoi scrivere le coordinate o proseguire senza.')
     }, { enableHighAccuracy: true, timeout: 10000 })
   }
 
@@ -117,10 +150,9 @@ export function photoAttachment(onChange: () => void) {
     direction.value = photo.direction?.toString() ?? ''
     north.value = photo.north
     updateNorth()
-    document.getElementById('photo-metadata-note')!.textContent = photo.date || photo.direction !== null
-      ? 'Verifica i dati dello scatto suggeriti dai metadati.' : 'Se conosci data e direzione dello scatto, inseriscile qui.'
+    updateShotNote()
     credit.value = ''
-    setLocation(null)
+    setGps(photo.gps, { source: photo.gps ? 'foto' : 'manuale' })
   }
 
   async function selectPhoto(input: HTMLInputElement) {
@@ -161,7 +193,7 @@ export function photoAttachment(onChange: () => void) {
     photoRequest++
     preparing = false
     photo = null
-    setLocation(null)
+    setGps(null, { source: 'manuale' })
     preview.removeAttribute('src')
     URL.revokeObjectURL(previewUrl)
     previewUrl = ''
@@ -176,9 +208,10 @@ export function photoAttachment(onChange: () => void) {
     get attached() { return photo !== null },
     get busy() { return preparing || locating },
     contribution(): PhotoContribution | null {
+      const position = readCoordinates(gps.value)
       return photo ? {
         photo, date: date.value, direction: direction.value ? direction.valueAsNumber % 360 : null,
-        north: north.value as North, location, credit: credit.value.trim(),
+        north: north.value as North, location: position && { ...position, ...gpsOrigin }, credit: credit.value.trim(),
       } : null
     },
   }

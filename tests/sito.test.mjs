@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { atlanteWeb } from '../scripts/atlante-web.mjs'
 import { catalogo, copertura } from '../scripts/riferimenti.mjs'
 import { griglia } from '../scripts/settori.mjs'
+import { coordinates, gpsText, readCoordinates } from '../src/site/gps.ts'
 import { gameHref, poseView, readView, reportHref } from '../src/site/links.ts'
 
 test('l’atlante del sito usa la copertura del catalogo, le sagome e i riferimenti pubblici', () => {
@@ -37,4 +38,14 @@ test('una segnalazione porta con sé la vista e la modalità, con percorsi relat
   assert.equal(new URL(gameHref(view, true), report).pathname, '/cosenza/gioca.html')
   for (const input of ['', '1,2,3,4', '0,240,0,,0', 'NaN,240,0,180,0', '501,240,0,180,0'])
     assert.equal(readView(new URLSearchParams({ view: input })), null)
+})
+
+test('le coordinate di una foto si leggono in gradi decimali e senza GPS restano vuote', () => {
+  const position = { latitude: 39.2931, longitude: 16.2562 }
+  for (const input of ['39.2931, 16.2562', ' 39.2931 16.2562 ', '39.2931;16.2562', gpsText(position)])
+    assert.deepEqual(readCoordinates(input), position)
+  for (const input of ['', '39.2931', '39,2931, 16,2562', '91, 16', '39, 181', '0, 0', 'Piazza Bilotti'])
+    assert.equal(readCoordinates(input), null)
+  assert.equal(coordinates(undefined, 16.25), null)
+  assert.equal(coordinates(NaN, 16.25), null)
 })

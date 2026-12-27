@@ -350,6 +350,7 @@ function start(data: Atlas) {
   el('atlas-loading').hidden = true
   el('atlas-app').hidden = false
   refresh(false)
+  if (location.hash === '#mappa' || ((cell || selected) && !scrollY)) el('mappa').scrollIntoView()
   document.body.dataset.atlasReady = 'true'
 }
 
