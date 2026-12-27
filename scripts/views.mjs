@@ -42,7 +42,9 @@ try {
         for(const img of images) img.loading='eager'
         await Promise.all(images.map(img=>img.decode()))
       })
-      if (reportPhoto && process.env.PHONE) await page.locator('#photo-section').evaluate(el=>el.scrollIntoView({block:'start'}))
+      if (reportPhoto && process.env.PHONE) await page.evaluate(id=>{
+        (document.getElementById(id) || document.getElementById('photo-section')).scrollIntoView({block:'start'})
+      },target.hash.slice(1))
       await page.screenshot({path:join(out,name+'.jpg'),quality:90,fullPage:!!reportPhoto && !process.env.PHONE})
       playing=false
       continue

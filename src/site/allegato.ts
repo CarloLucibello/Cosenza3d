@@ -24,7 +24,7 @@ export function photoLines(contribution: PhotoContribution) {
     direction === null ? '' : 'Direzione dello scatto: ' + direction + '°' + northLabel,
     location ? 'GPS: ' + gpsText(location) + (location.source === 'foto' ? ' (dalla foto)' : ' (posizione attuale)') : '',
     location?.accuracy !== undefined ? 'Precisione GPS: circa ' + Math.round(location.accuracy) + ' m' : '',
-    'Autorizzazione alla revisione: sì',
+    'Uso autorizzato con la condivisione della scheda: revisione della ricostruzione',
     'Autorizzazione all’uso per texture: ' + (textures ? 'sì' : 'no'),
     'Originale autorizzato: ' + (keepOriginal ? 'sì, ' + originalName(photo) : 'no'),
     credit ? 'Credito: ' + credit : 'Credito: non indicato',
@@ -41,7 +41,6 @@ export function photoAttachment(onChange: () => void) {
   const direction = document.querySelector<HTMLInputElement>('#photo-direction')!
   const north = document.querySelector<HTMLSelectElement>('#photo-north')!
   const northLabel = document.getElementById('photo-north-label')!
-  const review = document.querySelector<HTMLInputElement>('#photo-review-consent')!
   const textures = document.querySelector<HTMLInputElement>('#photo-textures-consent')!
   const original = document.querySelector<HTMLInputElement>('#photo-original-consent')!
   const credit = document.querySelector<HTMLInputElement>('#photo-credit')!
@@ -125,7 +124,7 @@ export function photoAttachment(onChange: () => void) {
     updateNorth()
     document.getElementById('photo-metadata-note')!.textContent = photo.date || photo.direction !== null
       ? 'Verifica i dati dello scatto suggeriti dai metadati.' : 'Se conosci data e direzione dello scatto, inseriscile qui.'
-    review.checked = textures.checked = original.checked = false
+    textures.checked = original.checked = false
     credit.value = ''
     setLocation(null)
   }

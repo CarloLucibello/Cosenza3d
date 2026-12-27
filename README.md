@@ -99,7 +99,7 @@ Apri **Contribuisci** dal sito per consultare i 56 settori dell’atlante sulla 
 
 Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco o preparare una segnalazione con **Contribuisci qui**. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente. La scheda si può copiare o scaricare come testo.
 
-Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG, WebP, HEIC o AVIF (se il browser lo supporta) fino a 30 MB. Verifica il luogo, la data e la direzione suggerite dai metadati. Puoi scegliere se includere il GPS della foto o la tua posizione attuale. Indica il credito desiderato e autorizza separatamente revisione, uso per texture e conservazione dell’originale.
+Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG, WebP, HEIC o AVIF (se il browser lo supporta) fino a 30 MB. Verifica il luogo, la data e la direzione suggerite dai metadati. Puoi scegliere se includere il GPS della foto o la tua posizione attuale. Condividendo la scheda autorizzi la revisione della fotografia. Puoi scegliere il credito e autorizzare separatamente l’uso per texture e l’inclusione dell’originale, senza ulteriori conferme obbligatorie.
 
 **Scarica scheda con foto** prepara sul dispositivo un file ZIP con la segnalazione e una copia JPEG per la revisione, senza i metadati dello scatto e con lato lungo fino a 4096 pixel. Il file originale viene incluso solo se lo autorizzi esplicitamente. Puoi condividere lo ZIP con chi lavora al progetto. L’accesso e l’invio online sono in preparazione.
 
