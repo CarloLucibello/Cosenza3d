@@ -1,31 +1,9 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync, readdirSync } from 'node:fs'
-import { PGlite } from '@electric-sql/pglite'
+import { readFileSync } from 'node:fs'
+import { anna, bruno, database } from './supabase.mjs'
 
-const root = new URL('../', import.meta.url)
-const anna = '00000000-0000-4000-8000-000000000001'
-const bruno = '00000000-0000-4000-8000-000000000002'
-let db
-
-// Older Supabase projects grant everything to anon and authenticated by default:
-// the migration must hold there too.
-const supabase = `
-  create role anon; create role authenticated; create role service_role bypassrls;
-  create schema auth;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable
-    as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-  grant usage on schema auth, public to anon, authenticated, service_role;
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-  insert into auth.users values ('${anna}'), ('${bruno}');`
-
-const as = (role, user, sql, params) => db.transaction(async tx => {
-  await tx.query(`select set_config('request.jwt.claim.sub', $1, true)`, [user ?? ''])
-  await tx.exec('set local role ' + role)
-  return (await tx.query(sql, params)).rows
-})
-const server = (sql, params) => as('service_role', null, sql, params)
+let db, as, server
 const denied = promise => assert.rejects(promise, { code: '42501' })
 const invalid = promise => assert.rejects(promise, { code: '23514' })
 
@@ -39,12 +17,7 @@ const photo = (contributo, author, extra = {}) => {
   return server(`insert into foto (${names}) values (${names.map((_, i) => '$' + (i + 1))}) returning *`, Object.values(row))
 }
 
-before(async () => {
-  db = await PGlite.create()
-  await db.exec(supabase)
-  const folder = new URL('supabase/migrations/', root)
-  for (const file of readdirSync(folder).sort()) await db.exec(readFileSync(new URL(file, folder), 'utf8'))
-})
+before(async () => { ({ db, as, server } = await database()) })
 after(() => db.close())
 
 test('ogni tabella pubblica ha le regole di accesso attive e agli ospiti non è concesso nulla', async () => {
@@ -114,5 +87,5 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
 
 test('il consenso registrato è quello mostrato nella scheda', async () => {
   const [{ testo }] = await server('select testo from testi_consenso order by versione desc limit 1')
-  assert.ok(readFileSync(new URL('segnala.html', root), 'utf8').includes(testo))
+  assert.ok(readFileSync(new URL('../segnala.html', import.meta.url), 'utf8').includes(testo))
 })

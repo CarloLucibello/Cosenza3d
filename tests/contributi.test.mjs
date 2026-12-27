@@ -1,0 +1,186 @@
+import { after, before, beforeEach, test } from 'node:test'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { createServer } from 'node:http'
+import { AwsClient } from 'aws4fetch'
+import { archive } from '../supabase/functions/contributi/archivio.ts'
+import { handle } from '../supabase/functions/contributi/gestore.ts'
+import { network, senderKey } from '../supabase/functions/contributi/mittente.ts'
+import { anna, bruno, database } from './supabase.mjs'
+
+const keys = { accessKeyId: 'prova', secretAccessKey: 'solo-per-il-collaudo' }
+const objects = new Map()
+let data, bucket, store, afterInspection
+
+// Checks the signature of presigned uploads as R2 does, over the headers actually sent.
+async function signed(request, url) {
+  const query = url.searchParams, given = query.get('X-Amz-Signature')
+  if (!given) return request.headers.authorization?.includes('Credential=prova/')
+  const names = query.get('X-Amz-SignedHeaders').split(';').filter(name => name !== 'host')
+  const datetime = query.get('X-Amz-Date'), plain = new URL(url.pathname, url)
+  plain.searchParams.set('X-Amz-Expires', query.get('X-Amz-Expires'))
+  const again = await new AwsClient({ ...keys, service: 's3', region: 'auto' }).sign(plain, {
+    method: request.method, headers: Object.fromEntries(names.map(name => [name, request.headers[name] ?? ''])),
+    aws: { signQuery: true, allHeaders: true, datetime },
+  })
+  return new URL(again.url).searchParams.get('X-Amz-Signature') === given
+}
+
+before(async () => {
+  data = await database()
+  bucket = createServer(async (request, response) => {
+    const chunks = []
+    for await (const chunk of request) chunks.push(chunk)
+    const url = new URL(request.url, `http://${request.headers.host}`), key = url.pathname.slice('/foto/'.length)
+    const end = (status, headers = {}, body = '') => response.writeHead(status, headers).end(body)
+    if (!await signed(request, url)) return end(403)
+    const etag = body => `"${body.length}-${body.at(-1)}"`
+    if (request.method === 'DELETE') return objects.delete(key), end(204)
+    if (request.method === 'GET') {
+      const body = objects.get(key)
+      if (!body) return end(404)
+      end(206, { etag: etag(body), 'content-range': `bytes 0-15/${body.length}` }, body.subarray(0, 16))
+      return afterInspection?.(key)
+    }
+    const source = request.headers['x-amz-copy-source']
+    if (!source) return objects.set(key, Buffer.concat(chunks)), end(200)
+    const body = objects.get(source.slice('/foto/'.length))
+    if (!body) return end(404)
+    if (etag(body) !== request.headers['x-amz-copy-source-if-match']) return end(412)
+    objects.set(key, body)
+    end(200, {}, '<CopyObjectResult/>')
+  })
+  await new Promise(resolve => bucket.listen(0, '127.0.0.1', resolve))
+  store = archive({ endpoint: `http://127.0.0.1:${bucket.address().port}`, bucket: 'foto', ...keys })
+})
+after(async () => {
+  bucket.closeAllConnections()
+  bucket.close()
+  await data.db.close()
+})
+beforeEach(async () => {
+  objects.clear()
+  afterInspection = null
+  await data.server('delete from contributi')
+  await data.server('delete from invii_ospiti')
+})
+
+async function send(body, { user = null, sender = 'rete', path = '' } = {}) {
+  const request = new Request('https://example.org/contributi' + path, { method: 'POST', body: typeof body === 'string' ? body : JSON.stringify(body) })
+  const response = await handle(request, {
+    user, sender, archive: () => store,
+    rpc: async (name, args) => {
+      const names = Object.keys(args)
+      const [row] = await data.server(`select ${name}(${names.map((n, i) => `${n} => $${i + 1}`)}) as result`, Object.values(args))
+      return row.result
+    },
+  })
+  return { status: response.status, ...await response.json() }
+}
+const confirm = (id, user) => send({ id }, { user, path: '/conferma' })
+const text = (extra = {}) => ({ id: randomUUID(), tipo: 'tecnico', luogo: '', descrizione: ' La mappa non si apre. ', ...extra })
+
+const original = Buffer.concat([Buffer.from('\0\0\0\x18ftypheic\0\0\0\0', 'latin1'), Buffer.alloc(100, 1)])
+const review = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(50, 2)])
+const withPhoto = () => text({
+  tipo: 'foto', luogo: 'Piazza Duomo', vista: [75.6, 242.19, -36.5, 180, 0], a_piedi: true,
+  foto: { formato: 'heic', byte_originale: original.length, byte_revisione: review.length, larghezza: 4096, altezza: 3072,
+    latitudine: 39.2931, longitudine: 16.2562, gps_origine: 'foto', credito: ' Anna ', consenso: '2026-12-27' },
+})
+const upload = ({ url, tipo }, body, type = tipo) => fetch(url, { method: 'PUT', headers: { 'content-type': type }, body })
+
+test('un ospite invia un testo e un secondo invio della stessa scheda restituisce lo stesso codice', async () => {
+  const report = text()
+  const first = await send(report)
+  assert.equal(first.status, 200)
+  assert.equal(first.stato, 'ricevuto')
+  assert.match(first.codice, /^C3D-/)
+  assert.deepEqual(await send(report), first)
+  assert.deepEqual(await data.server('select autore, luogo, descrizione from contributi'), [{ autore: null, luogo: null, descrizione: 'La mappa non si apre.' }])
+  assert.equal((await send(report, { user: anna })).status, 409)
+})
+
+test('ogni rete invia cinque segnalazioni al giorno e ogni account venti', async () => {
+  for (let i = 0; i < 5; i++) assert.equal((await send(text())).status, 200)
+  assert.equal((await send(text())).status, 429)
+  assert.equal((await send(text(), { sender: 'altra rete' })).status, 200)
+  for (let i = 0; i < 20; i++) assert.equal((await send(text(), { user: anna })).status, 200)
+  assert.equal((await send(text(), { user: anna })).status, 429)
+  assert.equal((await send(text(), { user: bruno })).status, 200)
+  await data.db.exec(`update invii_ospiti set creato_il = now() - interval '25 hours'`)
+  assert.equal((await send(text())).status, 200)
+})
+
+test('una foto passa dal caricamento firmato all’archivio privato', async () => {
+  const report = withPhoto()
+  assert.equal((await send(report)).status, 401)
+  const { status, stato, caricamenti } = await send(report, { user: anna })
+  assert.deepEqual([status, stato], [200, 'in_attesa'])
+  assert.equal((await confirm(report.id, anna)).status, 409)
+
+  assert.equal((await upload(caricamenti.originale, original, 'text/html')).status, 403)
+  assert.equal((await upload(caricamenti.originale, Buffer.alloc(5000))).status, 403)
+  assert.equal((await upload(caricamenti.originale, original)).status, 200)
+  assert.equal((await upload(caricamenti.revisione, review)).status, 200)
+  assert.equal((await confirm(report.id, bruno)).status, 404)
+
+  const done = await confirm(report.id, anna)
+  assert.deepEqual([done.status, done.stato, done.caricamenti], [200, 'ricevuto', undefined])
+  assert.deepEqual(await confirm(report.id, anna), done)
+  const [photo] = await data.server('select f.*, c.vista, c.a_piedi from foto f join contributi c on c.id = f.contributo')
+  assert.deepEqual([...objects.keys()].sort(), [photo.chiave_originale, photo.chiave_revisione])
+  assert.ok(objects.get(photo.chiave_originale).equals(original) && photo.caricata_il)
+  assert.deepEqual([photo.vista, photo.a_piedi, photo.credito, photo.latitudine], [[75.6, 242.19, -36.5, 180, 0], true, 'Anna', 39.2931])
+})
+
+test('un file che non è una foto o cambia dopo il controllo non entra in archivio', async () => {
+  const report = withPhoto()
+  const { caricamenti } = await send(report, { user: anna })
+  await upload(caricamenti.originale, Buffer.alloc(original.length, 60))
+  await upload(caricamenti.revisione, review)
+  assert.equal((await confirm(report.id, anna)).status, 422)
+  assert.equal(objects.size, 0)
+
+  await upload(caricamenti.originale, original)
+  await upload(caricamenti.revisione, review)
+  afterInspection = key => objects.set(key, Buffer.alloc(original.length, 60))
+  assert.equal((await confirm(report.id, anna)).status, 500)
+  assert.ok([...objects.keys()].every(key => key.startsWith('in-arrivo/')))
+  assert.deepEqual(await data.server('select stato from contributi'), [{ stato: 'in_attesa' }])
+})
+
+test('i dati non validi vengono rifiutati senza registrare nulla', async () => {
+  for (const body of ['', '[]', text({ id: '1' }), text({ tipo: 'altro' }), text({ descrizione: ' ' }), text({ fonte: 'javascript:alert(1)' }),
+    text({ vista: [1, 2] }), text({ vista: 'qui' }), text({ foto: 'sì' })]) assert.equal((await send(body)).status, 400, JSON.stringify(body))
+  assert.equal((await send(text({ descrizione: 'a'.repeat(50_000) }))).status, 413)
+  const huge = withPhoto()
+  huge.foto.byte_originale = 30_000_001
+  assert.equal((await send(huge, { user: anna })).status, 400)
+  assert.deepEqual(await data.server('select id from contributi'), [])
+  assert.deepEqual(await data.server('select id from invii_ospiti'), [])
+})
+
+test('la pulizia toglie le impronte dopo un giorno e le foto mai caricate dopo due', async () => {
+  await send(text())
+  await send(withPhoto(), { user: anna })
+  await data.db.exec(`update invii_ospiti set creato_il = now() - interval '25 hours'; update contributi set creato_il = now() - interval '3 days'; select pulisci_contributi()`)
+  assert.deepEqual(await data.server('select id from invii_ospiti'), [])
+  assert.deepEqual(await data.server('select stato from contributi'), [{ stato: 'ricevuto' }])
+})
+
+test('le funzioni del database si chiamano solo dal server', async () => {
+  for (const role of ['anon', 'authenticated'])
+    for (const call of [`registra_contributo('{}', null, 'x')`, `contributo_inviato('${anna}', null)`, `conferma_foto('${anna}', '${anna}')`, 'pulisci_contributi()'])
+      await assert.rejects(data.as(role, anna, 'select ' + call), { code: '42501' }, call)
+})
+
+test('gli ospiti si distinguono per rete, senza conservarne l’indirizzo', async () => {
+  assert.equal(network('203.0.113.7'), '203.0.113.7')
+  assert.equal(network('::ffff:203.0.113.7'), '203.0.113.7')
+  assert.equal(network('2001:db8:1:2::1'), network('2001:0DB8:0001:0002:aaaa:bbbb:cccc:dddd'))
+  assert.notEqual(network('2001:db8:1:2::1'), network('2001:db8:1:3::1'))
+  assert.equal(network('2001:db8::1'), '2001:db8:0:0::/64')
+  const key = await senderKey('203.0.113.7', 'segreto')
+  assert.match(key, /^[0-9a-f]{64}$/)
+  assert.notEqual(key, await senderKey('203.0.113.7', 'altro segreto'))
+})
