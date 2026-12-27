@@ -26,13 +26,14 @@ Altro: ortofoto PCN 2012 ed EUBUCCO v0.2 (copie nel banco), [voce Wikipedia](htt
 | Fronte del portico | 21,2 m × 7 m di profondità | misurata (EUBUCCO, ortofoto) |
 | Larghezza dell'avancorpo con le ali | 32,8 m | misurata |
 | Lunghezza complessiva | 60,5 m | misurata |
-| Arcate frontali | 3, luce 3,5 m, chiave 7,3 m; una per fianco | numero da foto, misure stimate |
+| Arcate frontali | 3, luce 3,5 m, chiave circa 6,8 m sul portico; una per fianco | numero da foto, misure stimate |
 | Finestre ad arco sul fronte | 3, fra coppie di lesene | da foto |
-| Cornice principale / attico / stemma | circa 18,5 / 20,5 / 23 m sul portico | stimate da foto, allungate di 1,235 volte |
-| Sala a ferro di cavallo | raggio 12,5 m, tetto a circa 19 m sul portico | pianta misurata, quota dal LiDAR (±0,5 m) |
-| Torre scenica | 16,5 × 26 m, colmo a circa 27,5 m sul portico | pianta misurata, quota dal LiDAR (±0,5 m) |
-| Quota del portico | 265,3 m | scelta dal terreno del gioco |
-| Altezze | un solo fattore verticale di 1,235 su tutto il prospetto, arcate comprese (era 1,06): corpo anteriore 288,5 m, scena 292,7 m, sala 285,0 m; corridoi (282,8–283,6 m) e annesso (287,4 m) misurati a parte | LiDAR; scarto mediano 0,1 m, medio 1,1 m |
+| Cornice superiore / attico / stemma | circa 287,7 / 289,4 / 292,5 m assoluti | quote del modello calibrato sul LiDAR |
+| Sala a ferro di cavallo | raggio 12,5 m, tetto a circa 18,5 m sul portico | pianta misurata, quota dal LiDAR (±0,5 m) |
+| Torre scenica | 16,5 × 26 m, colmo a circa 26 m sul portico | pianta misurata, quota dal LiDAR (±0,5 m) |
+| Quota del portico | 267,28 m | raccordo fra la piazza, il terreno sotto il portico e i gradini delle foto |
+| Nove pedate | profondità 0,42 m, alzata 0,225 m; prima 267,28 m, ultima 265,48 m | stimate dalle foto e dal raccordo col rilievo |
+| Altezze | il piano del portico è alzato di 2 m, il piano delle arcate è compresso fino alla cornice; il fattore 1,235 e le quote assolute da quella cornice in su sono conservati | LiDAR; confronto delle quote dei tetti |
 | Monumenti | circa 7–9 m dal piano della piazza | stimate |
 
 ## Identificazione dei monumenti
@@ -43,6 +44,12 @@ Altro: ortofoto PCN 2012 ed EUBUCCO v0.2 (copie nel banco), [voce Wikipedia](htt
 ## Sostituzioni
 
 `ab7965ad4c674ad8-1` (teatro), `e4d789a1a0674007-0` e `1e56d489a69349ab-0` (basi dei monumenti). I vicini restano al generatore standard. I muri con balaustra ai lati del fronte non hanno un ID nel dataset.
+
+## Scala e portico
+
+Sul rilievo DTM a 1 m il terreno sull'asse della scala è a circa 265,1 m a 4 m dal fronte, 266,1 m sul fronte e 267,2 m a 5 m all'interno. Le quote sotto l'arcata sono indicative, perché il tetto copre il pavimento. Le [foto 2–5 dell'atlante H7](../riferimenti/indice.md#storico-rendano_teatro) mostrano le pedate scure, i bordi chiari e i due muretti rosa con copertina in pietra.
+
+Le collisioni distinguono pedate e pianerottolo calpestabili, pilastri e parete delle porte, e volume soprastante le arcate. `tests/world.test.mjs` confronta le nove pedate visibili col suolo e verifica la salita e la discesa lungo i tre passaggi, fino a sotto il portico. Sul posto resta da misurare il profilo dei gradini e la quota delle due estremità dei muretti.
 
 ## Limiti
 

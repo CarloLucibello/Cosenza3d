@@ -80,10 +80,20 @@ class Mason {
   detail:boolean
   constructor(detail:boolean) { this.detail=detail }
 
-  point({points,normals,at}:Front,s:number,y:number,out:number,k?:number):Vec {
+  point({points,normals,at}:Front,s:number,y:number,out:number,k?:number,join=false):Vec {
     k??=Math.max(0,Math.min(at.length-2,at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1))
     const t=(s-at[k])/(at[k+1]-at[k] || 1), [a,b]=[points[k],points[k+1]]
-    return [a[0]+(b[0]-a[0])*t+normals[k][0]*out,y,a[1]+(b[1]-a[1])*t+normals[k][1]*out]
+    let offset=normals[k]
+    if (join && out && t<1e-6 && k>0) offset=this.miter(normals[k-1],normals[k])
+    else if (join && out && t>1-1e-6 && k<normals.length-1) offset=this.miter(normals[k],normals[k+1])
+    return [a[0]+(b[0]-a[0])*t+offset[0]*out,y,a[1]+(b[1]-a[1])*t+offset[1]*out]
+  }
+  miter(a:Point,b:Point):Point {
+    const length=Math.hypot(a[0]+b[0],a[1]+b[1])
+    if (length<1e-6) return a
+    const x=(a[0]+b[0])/length, z=(a[1]+b[1])/length
+    const scale=Math.min(4,1/Math.max(.25,x*a[0]+z*a[1]))
+    return [x*scale,z*scale]
   }
   /** Calls `draw` for every flat piece of the front between two abscissas. */
   pieces(f:Front,from:number,to:number,draw:(a:number,b:number,k:number,facing:Vec)=>void) {
@@ -92,52 +102,53 @@ class Mason {
       if (b-a>.004) draw(a,b,k,[f.normals[k][0],0,f.normals[k][1]])
     }
   }
-  panel(batch:Batch,f:Front,from:number,to:number,low:number,high:number,out:number,color:THREE.Color,foot=1) {
+  panel(batch:Batch,f:Front,from:number,to:number,low:number,high:number,out:number,color:THREE.Color,foot=1,join=false) {
     if (high-low<.004) return
     this.pieces(f,from,to,(a,b,k,facing)=>{
       const start=batch.colors.length
-      quad(batch,this.point(f,a,low,out,k),this.point(f,b,low,out,k),this.point(f,b,high,out,k),this.point(f,a,high,out,k),color,facing)
+      quad(batch,this.point(f,a,low,out,k,join),this.point(f,b,low,out,k,join),this.point(f,b,high,out,k,join),this.point(f,a,high,out,k,join),color,facing)
       if (foot<1) for (let i=start;i<batch.colors.length;i+=3) if (batch.positions[i+1]<low+.01) for (let j=0;j<3;j++) batch.colors[i+j]*=foot
     })
   }
   /** Horizontal strip between two distances from the wall. */
-  shelf(f:Front,from:number,to:number,y:number,near:number,far:number,color:THREE.Color,facing=up,batch=this.skin.details) {
-    this.pieces(f,from,to,(a,b,k)=>quad(batch,this.point(f,a,y,near,k),this.point(f,b,y,near,k),this.point(f,b,y,far,k),this.point(f,a,y,far,k),color,facing))
+  shelf(f:Front,from:number,to:number,y:number,near:number,far:number,color:THREE.Color,facing=up,batch=this.skin.details,join=false) {
+    this.pieces(f,from,to,(a,b,k)=>quad(batch,this.point(f,a,y,near,k,join),this.point(f,b,y,near,k,join),this.point(f,b,y,far,k,join),this.point(f,a,y,far,k,join),color,facing))
   }
   /** Vertical face across the front, looking towards `sign` along it. */
   cheek(f:Front,s:number,low:number,high:number,near:number,far:number,color:THREE.Color,sign:number,batch=this.skin.details) {
     const [n]=[f.normals[Math.max(0,Math.min(f.normals.length-1,f.at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1))]]
     quad(batch,this.point(f,s,low,near),this.point(f,s,low,far),this.point(f,s,high,far),this.point(f,s,high,near),color,[-n[1]*-sign,0,n[0]*-sign])
   }
-  slab(f:Front,from:number,to:number,low:number,high:number,out:number,color:THREE.Color,ends=true) {
-    this.panel(this.skin.details,f,from,to,low,high,out,color)
-    this.shelf(f,from,to,high,0,out,color)
-    this.shelf(f,from,to,low,0,out,color,down)
+  slab(f:Front,from:number,to:number,low:number,high:number,out:number,color:THREE.Color,ends=true,join=false) {
+    this.panel(this.skin.details,f,from,to,low,high,out,color,1,join)
+    this.shelf(f,from,to,high,0,out,color,up,this.skin.details,join)
+    this.shelf(f,from,to,low,0,out,color,down,this.skin.details,join)
     if (ends) { this.cheek(f,from,low,high,0,out,color,-1); this.cheek(f,to,low,high,0,out,color,1) }
   }
 
-  railing(f:Front,from:number,to:number,y:number,out:number,look:Look,ends=true) {
+  railing(f:Front,from:number,to:number,y:number,out:number,look:Look,ends=true,join=false) {
     const kind=look.rail ?? 'bars', color=hex(look.railColor ?? (kind==='stone'?'#e6dcc8':kind==='solid'?look.wall:kind==='glass'?'#a9c4c9':'#34322f'))
-    const top=y+1, {details,rails}=this.skin
-    if (kind==='solid') {
-      this.panel(details,f,from,to,y-.05,top,out,color)
-      this.panel(details,f,from,to,y,top,out-.1,shade(color,.86))
-      this.shelf(f,from,to,top,out-.1,out,color)
-      if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,y-.05,top,0,out,color,sign)
-      return
+    const top=y+1, bottom=y+(kind==='solid'?1:look.railBase?.height ?? 0), {details,rails}=this.skin
+    if (bottom>y) {
+      const base=kind==='solid'?color:hex(look.railBase!.color)
+      this.panel(details,f,from,to,y-.05,bottom,out,base,1,join)
+      this.panel(details,f,from,to,y,bottom,out-.1,shade(base,.86),1,join)
+      this.shelf(f,from,to,bottom,out-.1,out,base,up,details,join)
+      if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,y-.05,bottom,0,out,base,sign)
     }
+    if (kind==='solid') return
     const row=railRow[kind], v0=(3-row)/4+.012, v1=(4-row)/4-.012
     const sheet=(a:Vec,b:Vec,length:number,facing:Vec)=>{
       const c:Vec=[b[0],top,b[2]], d:Vec=[a[0],top,a[2]], uv:Point[]=[[0,v0],[length,v0],[length,v1],[0,v1]]
       tri(rails,[a,b,c],color,facing,[uv[0],uv[1],uv[2]])
       tri(rails,[a,c,d],color,facing,[uv[0],uv[2],uv[3]])
     }
-    this.pieces(f,from,to,(a,b,k,facing)=>sheet(this.point(f,a,y,out,k),this.point(f,b,y,out,k),b-a,facing))
-    if (ends && out>.3) for (const s of [from,to]) sheet(this.point(f,s,y,0),this.point(f,s,y,out),out,[f.normals[0][1],0,-f.normals[0][0]])
+    this.pieces(f,from,to,(a,b,k,facing)=>sheet(this.point(f,a,bottom,out,k,join),this.point(f,b,bottom,out,k,join),b-a,facing))
+    if (ends && out>.3) for (const s of [from,to]) sheet(this.point(f,s,bottom,0),this.point(f,s,bottom,out),out,[f.normals[0][1],0,-f.normals[0][0]])
     if (this.detail) {
       const thick=kind==='stone'?.16:.05
-      this.panel(details,f,from,to,top-(kind==='stone'?.1:.02),top+.03,out+thick/2,color)
-      this.shelf(f,from,to,top+.03,out-thick/2,out+thick/2,color)
+      this.panel(details,f,from,to,top-(kind==='stone'?.1:.02),top+.03,out+thick/2,color,1,join)
+      this.shelf(f,from,to,top+.03,out-thick/2,out+thick/2,color,up,details,join)
     }
   }
 
@@ -276,8 +287,9 @@ class Mason {
     const slabColor=hex(look.trim ?? '#d9d0bf')
     const balcony=(from:number,to:number)=>{
       const a=Math.max(.02,from), b=Math.min(f.length-.02,to), out=look.rail==='stone'?.95:1.05
-      this.slab(f,a,b,low-.14,low+.02,out,slabColor)
-      this.railing(f,a,b,low+.02,out-.06,look)
+      const join=f.normals.length>1 && f.at.slice(1,-1).some(s=>s>a+1e-4 && s<b-1e-4)
+      this.slab(f,a,b,low-.14,low+.02,out,slabColor,true,join)
+      this.railing(f,a,b,low+.02,out-.06,look,true,join)
     }
     for (let i=0;i<n;i++) {
       const kind=row[i], middle=(i+.5)*bay
@@ -345,7 +357,7 @@ class Mason {
         this.pieces(f,0,f.length,(a,b,k,[x,,z])=>quad(details,this.point(f,a,eave,-.22,k),this.point(f,b,eave,-.22,k),this.point(f,b,eave+attic,-.22,k),this.point(f,a,eave+attic,-.22,k),shade(wall,.9),[-x,0,-z]))
         this.shelf(f,0,f.length,eave+attic,-.24,.05,trim)
       }
-      this.rooftop(p,eave,wall,rand)
+      if (p.roof.equipment!==false) this.rooftop(p,eave,wall,rand)
       return attic
     }
     const c=hex(p.roof.color ?? '#b06a4c').clone().lerp(hex('#b39a7c'),.3), cover=new THREE.Color(Math.min(1.5,c.r/.58),Math.min(1.5,c.g/.43),Math.min(1.5,c.b/.33))
@@ -471,7 +483,8 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false) {
     const sides=[...fronts(p,p.ring,false,p.from?[]:others),...(p.holes ?? []).flatMap(h=>fronts(p,h,true,[]))]
     for (const f of sides) mason.front(f,p,level,eave,ground,rand)
     const rise=mason.roof(p,sides,eave,rand)
-    obstacles.push({ring:p.ring,holes:p.holes,top:eave+Math.max(rise+.9,p.roof.kind==='flat'?2.8:0)})
+    const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(rise,.04) : Math.max(rise+.9,p.roof.kind==='flat'?2.8:0)
+    obstacles.push({ring:p.ring,holes:p.holes,top:eave+height})
   }
   const object=new THREE.Group()
   for (const [name,batch] of Object.entries(mason.skin) as [keyof Skin,Batch][]) {
