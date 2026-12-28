@@ -26,23 +26,25 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'hip', color: '#a8705a', pitch: .17, over: .7 },
   },
+  // visto: fianco su via Monte Santo a destra della clinica, due campate con paraste chiare, balconi all'ultimo piano, cornice e coppi; il resto segue lo stesso ritmo
   {
     name: 'Casa d’angolo con via Monte Santo, lato est',
     ring: [[-413.6, -689.5], [-434, -681.9], [-442, -704.1], [-421.9, -711.8]],
-    ground: 4.7, floor: 4.35, floors: 2,
-    look: { wall: '#cf9f78', trim: '#e6dac4', base: '#bfa385', shutters: '#4d3b30', rail: 'iron', railColor: '#35302c', bands: true, hood: true },
+    holes: [[[-419.7, -697.7], [-426.4, -695.3], [-427.6, -698.9], [-421, -701.5]]],
+    ground: 4.9, floor: 4.25, floors: 2, heights: [3.8, 4.7],
+    look: { wall: '#d6a273', trim: '#e6d8b8', base: '#d2a67c', shutters: null, frames: '#3b322c', rail: 'iron', railColor: '#35302c', hood: true, pilasters: '#e6d8b8' },
     sides: {
-      0: { shops: 'SSPSS', rows: ['BWBWB', 'WBWBW'] },
-      1: { shops: 'SWPWS', rows: ['WBWBW', 'BWWWB'] },
+      0: { shops: 'SSPSS', rows: ['WWWWW', 'BBBBB'] },
+      1: { shops: 'SWPWS', rows: ['WWWWW', 'BBBBB'] },
       2: { shops: 'GWPWG', rows: ['WWWWW'] },
     },
-    roof: { kind: 'hip', color: '#a8705a', pitch: .17, over: .7 },
+    roof: { kind: 'court', color: '#b0644a', pitch: .48, over: .5 },
   },
-  // probabile: logge crema, muri rosa, pilastri in laterizio e serrande della foto dei negozi chiusi, civico non leggibile; balconi d'angolo e muri grigi in alto dalla foto di agosto
+  // probabile: logge crema, muri rosa, pilastri in laterizio e serrande della foto dei negozi chiusi, civico non leggibile; passo dei piani dalle solette accanto alla clinica; balconi d'angolo e muri grigi in alto dalla foto di agosto
   {
     name: 'Condominio con logge crema',
     ring: [[-463, -670.8], [-476.1, -666.2], [-483.1, -685.2], [-470.1, -689.9]],
-    ground: 4.4, floor: 3.2, floors: 7,
+    ground: 4.3, floor: 3.72, floors: 6,
     look: { wall: '#cf9b89', trim: '#ddd4c8', gate: '#6a5f55', base: '#a5604b', shutters: null, blind: '#7b5347', rail: 'bars', railColor: '#7a4038', loggiaColor: '#d79a86' },
     sides: {
       0: { shops: 'GGPG', rows: ['CSC', 'CCC'], bayWidths: [3.2, 7.2, 3.2], shopWidths: [3.2, 4.6, 2.6, 3.2] },
@@ -60,20 +62,21 @@ const palazzi: Block['palazzi'] = [
     sides: { 1: { rear: true }, 2: { rear: true }, 3: { rear: true } },
     roof: { kind: 'flat', color: '#a4705f', attic: .3, equipment: false },
   },
-  // stimato: arretrato sulla via, più basso del vicino
+  // visto: travertino a terra, intonaco crema, logge sovrapposte coperte da un tetto rialzato, una finestra a sinistra e due a destra, ingresso arretrato e negozio con tenda blu; misure in docs/riferimenti/facciate/santoro.json. Fianco su via Monte Santo visto solo dall'alto: muro chiaro, cinque file di finestre, nessun balcone
   {
-    name: 'Palazzo d’angolo con via Monte Santo, lato ovest',
-    ring: [[-445.8, -678.1], [-457, -673.9], [-458.3, -677.3], [-464.3, -674.9], [-470.1, -689.9], [-471.1, -692.4], [-465.4, -695.4], [-453.4, -699.6]],
-    ground: 4.3, floor: 3.75, floors: 4,
-    look: { wall: '#d9cbb0', trim: '#e8dfcc', base: '#b9ab94', shutters: null, blind: '#b9a98d', rail: 'bars', railColor: '#4a4541' },
+    name: 'Ex clinica Santoro',
+    ring: [[-445.8, -678.1], [-463.3, -671.6], [-470.1, -689.9], [-471.1, -692.4], [-465.4, -695.4], [-453.4, -699.6]],
+    street: 233.4, ground: 6, floor: 3.97, floors: 3,
+    look: { wall: '#dccfb2', trim: '#c9bea6', base: '#a59a8b', rustic: true, shutters: null, blind: '#c3c8c7', rail: 'bars', railColor: '#b5a98e', loggiaColor: '#d9c49d', loggiaDepth: 1.7 },
     sides: {
-      0: { shops: 'SPS', rows: ['BWB'] },
-      2: { shops: 'G', rows: ['W'] },
-      5: { rear: true },
-      6: { rear: true },
-      7: { shops: 'SSWPWS', rows: ['WBCCBW'] },
+      0: { shops: '.O.S.', rows: ['WLW.W'], rollers: ['90904', '80409', '70803'], bayWidths: [5.4, 6.68, 2.54, 1.1, 2.96], shopWidths: [5.4, 6.68, 1.3, 3.86, 1.44], openingWidths: [1.1, 6.6, 1.15, 0, 1.2], shopOpenings: [0, 6.6, 0, 3.5, 0], front: 4.95, head: 2.95, sill: 1.15, storeys: [{ railColor: '#4a3a35' }] },
+      1: { blank: true },
+      2: { rear: true },
+      3: { rear: true },
+      4: { rear: true },
+      5: { shops: 'WWPWW', rows: ['WWWWW'] },
     },
-    roof: { kind: 'flat', color: '#a4705f', attic: .5 },
+    roof: { kind: 'hip', color: '#a4574a', pitch: .2, over: .04 },
   },
   // visto solo di scorcio ad agosto: muri chiari, cornici bianche; piani dal LiDAR, campate stimate
   {
@@ -147,27 +150,36 @@ const palazzi: Block['palazzi'] = [
     sides: { 0: { rows: ['WWDWWDWW'] }, 1: { rows: ['WW'] }, 2: { blank: true }, 3: { blank: true } },
     roof: { kind: 'hip', color: '#a5735c', pitch: .1, over: .5 },
   },
-  // visto: travertino a terra, intonaco crema, logge sovrapposte al centro coperte da un tetto rialzato, una finestra a sinistra e due a destra, ingresso arretrato e negozio con tenda blu; fianco est cieco nella foto della via
+  // visto solo da lontano a maggio: intonaco beige, gronda sottile, metà est liscia, fianco est cieco; balconi verso via Sabotino probabili; volumi e quote dal LiDAR, campate stimate
   {
-    name: 'Ex clinica Santoro',
-    ring: [[-609.5, -619.7], [-632.7, -611.6], [-638.7, -630.5], [-641.7, -639.8], [-647.3, -657.3], [-623.9, -664.8]],
+    name: 'Edificio a corte all’angolo con via Monte Grappa',
+    ring: [[-609.5, -619.7], [-640.6, -608.9], [-646.7, -627.7], [-638.7, -630.5], [-641.7, -639.8], [-647.3, -657.3], [-623.9, -664.8]],
     holes: [[[-625, -629.2], [-631, -648.7], [-639.6, -646], [-633.8, -626.5]]],
-    street: 238.7, ground: 5.5, floor: 4.5, floors: 3,
-    look: { wall: '#dccfb2', trim: '#d6cab1', base: '#a59a8b', rustic: true, shutters: null, blind: '#c3c8c7', rail: 'bars', railColor: '#b5a98e', loggiaColor: '#d9c49d' },
+    street: 239.6, ground: 5.2, floor: 3.15, floors: 4,
+    look: { wall: '#d3b083', trim: '#ddd3c0', base: '#b8a083', shutters: null, blind: '#a99c86', rail: 'bars', railColor: '#5b4a3e' },
     sides: {
-      0: { shops: 'WO.S', rows: ['WLWW'], bayWidths: [5.6, 8.8, 4.6, 5.5], shopWidths: [5.6, 8.8, 4.6, 5.5], openingWidths: [1.5, 8.2, 1.35, 1.35], pier: .3, front: 3.6 },
-      1: { blank: true },
+      0: { shops: 'GWGWWPWWWW', rows: ['CCCCWWWWWW'] },
+      1: { shops: 'WWWWW', rows: ['WCCCW'] },
+      2: { rear: true },
       3: { rear: true },
       4: { rear: true },
-      5: { shops: '..W..W..W', rows: ['..W..W..W'] },
+      5: { rear: true },
+      6: { shops: '..W..W..W', rows: ['..W..W..W'] },
     },
-    roof: { kind: 'flat', color: '#a79b88', attic: .3 },
+    roof: { kind: 'flat', color: '#8f7c68', attic: .35, equipment: false },
   },
-  // stimato: retro dell'isolato, altezze dal LiDAR
   {
-    name: 'Ex clinica Santoro, ala nord-ovest',
+    name: 'Edificio a corte, piano arretrato',
+    ring: [[-617.4, -623.8], [-634.8, -617.7], [-637.3, -625.2], [-625, -629.4], [-631.2, -649], [-632.9, -653.7], [-627, -655.6]],
+    from: 17.8, ground: 0, floor: 2.9, floors: 1,
+    look: { wall: '#cfc6b2', trim: '#d8d3c6', shutters: null, blind: '#a99c86' },
+    sides: { 0: { rows: ['WWWWWW'] }, 1: { rear: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true } },
+    roof: { kind: 'flat', color: '#a3a8a8', attic: .25, equipment: false },
+  },
+  {
+    name: 'Edificio a corte, ala nord-ovest',
     ring: [[-641.7, -639.8], [-648.9, -637.5], [-654.5, -655], [-647.3, -657.3]],
-    street: 241.3, ground: 5.1, floor: 3.4, floors: 3,
+    street: 239.6, ground: 5.2, floor: 3.15, floors: 4,
     look: { wall: '#d6c6a4', trim: '#cbbfa9' },
     sides: { 0: { rear: true }, 1: { rear: true }, 2: { rear: true } },
     roof: { kind: 'flat', color: '#918471', attic: .3, equipment: false },
@@ -179,19 +191,6 @@ const palazzi: Block['palazzi'] = [
     look: { wall: '#cfc0a2', trim: '#d9cfb9', shutters: null },
     sides: { 1: { blank: true }, 2: { shops: 'GWGWW', rows: ['WWWWW'] }, 3: { blank: true } },
     roof: { kind: 'flat', color: '#85816e', attic: .3, equipment: false },
-  },
-  // visto in parte: balconi continui sopra la clinica, a sinistra
-  {
-    name: 'Condominio a balconi accanto alla clinica',
-    ring: [[-632.7, -611.6], [-640.6, -608.9], [-646.7, -627.7], [-638.7, -630.5]],
-    street: 240.4, ground: 5.1, floor: 3.1, floors: 4,
-    look: { wall: '#d6c6a4', trim: '#cbbfa9', base: '#b3a48c', shutters: null, blind: '#8d8170', rail: 'bars', railColor: '#5b4a3e' },
-    sides: {
-      0: { shops: 'GP', rows: ['CC'] },
-      1: { shops: 'WWWW', rows: ['WCCW'] },
-      2: { rear: true },
-    },
-    roof: { kind: 'flat', color: '#9b8f7f', attic: .5 },
   },
 ]
 

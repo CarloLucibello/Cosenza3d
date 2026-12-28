@@ -1,7 +1,7 @@
 {
   "zona": "Via Isonzo",
   "scheda": "via-isonzo",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-28",
   "luoghi": {
     "inps": {
       "nome": "Ex INPS",
@@ -42,10 +42,12 @@
       ]
     },
     "moderno-nord": {
-      "nome": "Condominio con logge crema e palazzo d’angolo",
+      "nome": "Condominio con logge crema",
       "tipo": "isolato",
       "sagome": [
-        "76666e360e0a4477-0"
+        "76666e360e0a4477-0:2",
+        "76666e360e0a4477-0:3",
+        "76666e360e0a4477-0:4"
       ],
       "gioco": [
         -470,
@@ -54,10 +56,10 @@
         5,
         20
       ],
-      "sopralluogo": "Confermare il civico delle serrande chiuse e riprendere l’angolo con via Monte Santo.",
+      "sopralluogo": "Confermare il civico delle serrande chiuse e riprendere il fronte sopra il secondo piano.",
       "punto": [
-        -465,
-        -682
+        -476,
+        -678
       ]
     },
     "chiara": {
@@ -137,19 +139,57 @@
       ]
     },
     "clinica": {
-      "nome": "Ex clinica Santoro, civico 38, e condominio accanto",
+      "nome": "Ex clinica Santoro, civico 38, angolo con via Monte Santo",
+      "tipo": "isolato",
+      "sagome": [
+        "76666e360e0a4477-0:1"
+      ],
+      "gioco": [
+        -461.1,
+        235.9,
+        -657.4,
+        20,
+        22
+      ],
+      "sopralluogo": "Riprendere il fianco su via Monte Santo e il piano terra senza auto davanti.",
+      "punto": [
+        -457,
+        -685
+      ]
+    },
+    "monte-santo-est": {
+      "nome": "Casa d’angolo a est di via Monte Santo",
+      "tipo": "isolato",
+      "sagome": [
+        "932e837f3d2b4010-0"
+      ],
+      "gioco": [
+        -447,
+        236,
+        -668,
+        62,
+        12
+      ],
+      "sopralluogo": "Si conoscono due campate del fianco. Riprendere il fronte su via Isonzo e il resto di via Monte Santo.",
+      "punto": [
+        -420,
+        -698
+      ]
+    },
+    "corte-grappa": {
+      "nome": "Edificio a corte fra via Sabotino e via Monte Grappa",
       "tipo": "isolato",
       "sagome": [
         "7d9e8ba0d74340e3-0"
       ],
       "gioco": [
-        -630.8,
-        241.2,
-        -597.6,
-        24,
-        20
+        -617,
+        241,
+        -607,
+        335,
+        22
       ],
-      "sopralluogo": "Completare il piano terra e il condominio a balconi sulla sinistra.",
+      "sopralluogo": "Nessuna foto da vicino. Riprendere il fronte su via Isonzo e i due fianchi.",
       "punto": [
         -628,
         -633
@@ -233,9 +273,10 @@
       "id": "isonzo-clinica-santoro-2026",
       "viste": {
         "clinica": "frontale",
-        "rosa": "dettaglio"
+        "moderno-nord": "dettaglio",
+        "monte-santo-est": "dettaglio"
       },
-      "direzione": "Dal marciapiede sud verso nord-nord-est, sulla facciata della clinica Santoro.",
+      "direzione": "Dalla carreggiata verso nord-nord-est, sulla facciata della clinica Santoro.",
       "data": "2026-05-03",
       "tipoData": "pubblicazione",
       "autore": null,
@@ -243,7 +284,7 @@
       "url": "https://www.corrieredellacalabria.it/2026/05/03/una-strada-tante-storie-cosi-via-isonzo-e-cambiata-come-lanima-di-cosenza/",
       "immagine": "https://www.corrieredellacalabria.it/wp-content/uploads/2026/05/via-isonzo-clinica-Santoro.jpg",
       "licenza": null,
-      "nota": "Logge sovrapposte sotto un tetto rialzato, finestre laterali, basamento in travertino. A destra, oltre via Monte Grappa, il palazzo arancione.",
+      "nota": "Logge sovrapposte sotto un tetto rialzato, finestre laterali, basamento in travertino. A sinistra i balconi del condominio con logge crema. A destra, oltre via Monte Santo, la casa d’angolo con paraste, cornice e coppi.",
       "sha256": "249d11b1956ec23d5d15ee4df560b239b507e496c02512065979856c933bcf6d"
     },
     {
@@ -254,7 +295,8 @@
         "rosa": "scorcio",
         "arancio": "scorcio",
         "casa-rosa": "dettaglio",
-        "scalinata": "dettaglio"
+        "scalinata": "dettaglio",
+        "corte-grappa": "dettaglio"
       },
       "direzione": "Dall’ex INPS verso ovest-sud-ovest (circa 254°), lungo la salita.",
       "data": "2026-05-03",
