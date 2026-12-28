@@ -74,3 +74,39 @@ test('la griglia contiene ogni pianta una sola volta, dentro la sua scatola', ()
   const total=[...Array(cells.length/2).keys()].reduce((s,c)=>s+cells[2*c+1]-cells[2*c],0)
   assert.equal(total,n)
 })
+
+test('alberi.bin: gli alberi del 2024 stanno nell’area, fuori dalle carreggiate, con altezze e raggi plausibili', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { readTrees } = await import('../scripts/alberi-dati.mjs')
+  const trees = readTrees(readFileSync(new URL('../public/data/alberi.bin', import.meta.url)))
+  assert.ok(trees.length > 45000 && trees.length < 120000, 'alberi: ' + trees.length)
+  const kinds = new Set(trees.map(t => Math.floor(t[2] / 1000)))
+  assert.ok([...kinds].every(k => k >= 0 && k <= 6) && kinds.has(0) && kinds.has(3))
+  assert.ok(trees.every(t => t[2] % 1000 >= 25 && t[2] % 1000 <= 255 && t[3] >= 5 && t[3] <= 128))
+  const inside = ([x, z]) => x > -3130 && x < 1410 && z > -4310 && z < 510
+  assert.ok(trees.every(inside))
+  // No trunk stands on the asphalt of a road: the placement of scripts/alberi.py moved or dropped those.
+  const network = JSON.parse(readFileSync(new URL('../public/data/network.json', import.meta.url)))
+  const cell = 40, index = new Map()
+  for (const [path, width] of network.roads) {
+    for (let i = 1; i < path.length; i++) {
+      const [a, b] = [path[i - 1], path[i]]
+      for (let u = Math.floor((Math.min(a[0], b[0]) - 20) / cell); u <= Math.floor((Math.max(a[0], b[0]) + 20) / cell); u++)
+        for (let v = Math.floor((Math.min(a[1], b[1]) - 20) / cell); v <= Math.floor((Math.max(a[1], b[1]) + 20) / cell); v++) {
+          const key = u + ',' + v
+          if (!index.has(key)) index.set(key, [])
+          index.get(key).push([a, b, width])
+        }
+    }
+  }
+  let onRoad = 0, sampled = 0
+  for (const [x, z] of trees.filter((_, i) => i % 7 === 0)) {
+    if (x < -1100 || x > 800 || z < -1800 || z > 800) continue
+    sampled++
+    for (const [a, b, width] of index.get(Math.floor(x / cell) + ',' + Math.floor(z / cell)) ?? []) {
+      const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)))
+      if (Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz) < width / 2 - .1) { onRoad++; break }
+    }
+  }
+  assert.ok(sampled > 1000 && onRoad / sampled < .005, `${onRoad} su ${sampled} alberi sulla strada`)
+})

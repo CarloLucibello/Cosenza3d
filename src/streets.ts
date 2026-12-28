@@ -4,7 +4,7 @@ import { dist, random, type Ground, type Network, type Obstacle, type Point } fr
 import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
 import { center, city, contains, east, north, west } from './areas.ts'
-import { roadSpans, type roadSurface } from './roadSurface.ts'
+import type { roadSurface } from './roadSurface.ts'
 import { repainted } from './superfici.ts'
 import { nearestWalk } from './walk/route.ts'
 
@@ -105,32 +105,6 @@ function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
 }
 
 const paint=[0xd3cfc5,0xf5f3ea,0x818991,0x2c3033,0x344c61,0xaf352b,0x8e948f,0x41454b,0xe5e7e6]
-
-export function roadsideTrees(streets:ReturnType<typeof roadSurface>,trees:Network['trees'],obstacle:Ground) {
-  const rng=random(21049)
-  const nearby=trees.filter(([x,z])=>z<-1000 && z>-3100 && x< -180)
-  const rows:Network['trees']=[]
-  for (const [road,kind] of streets.kinds) {
-    const [path]=road, median=kind==='magna'
-    if (!median && kind!=='mancini') continue
-    // One row shared by the two carriageways. The cycle track loops back at both ends.
-    if (path[0][1]>=path.at(-1)![1]) continue
-    for (const side of median?[-6.2]:[-4.5,3.8]) {
-      let t=10+8*rng()
-      for (const {x,z,dx,dz,length} of roadSpans(road)) {
-        for (;t<length;t+=(median?21:10)+rng()*4) {
-          const a=x+t*dx-side*dz, b=z+t*dz+side*dx
-          if (!streets.clear(road,[a,b],1.2) || obstacle(a,b)>-Infinity) continue
-          if (nearby.some(([u,v])=>(u-a)**2+(v-b)**2<25)) continue
-          const h=median?39+rng()*20:63+rng()*33
-          rows.push([a,b,Math.round(h),Math.round(h*(median?.24:.31))])
-        }
-        t-=length
-      }
-    }
-  }
-  return rows
-}
 
 // Corso Mazzini, Piazza dei Bruzi and Piazza Bilotti are closed to traffic.
 const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||

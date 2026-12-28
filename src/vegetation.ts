@@ -226,9 +226,11 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
             float s=ao*(.48+1.14*c)*(.74+.52*seam);
             vec3 warm=vec3(1.05,1.01,.86), cool=vec3(.78,.9,.92);
             diffuseColor.rgb*=vTint*s*mix(cool,warm,smoothstep(.3,.85,vert*.5+c*.6));
-            ${level==='far' ? `
-            float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
-            if (seam<.34*smoothstep(.35,.8,rim)) discard;
+            ${level==='far' || mobile && level==='mid' ? `
+            if (vTree.z<1.5) {
+              float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
+              if (seam<.34*smoothstep(.35,.8,rim)) discard;
+            }
             ` : `
             // Leaf clusters: light tips, dark gaps, and a frayed outline.
             float tleaf=1.-smoothstep(70.,520.,tdist);
@@ -291,7 +293,7 @@ const octahedron = { pos:[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]],
 function template(lod: 'lobe'|'mid'|'far', detail: number) {
   const position:number[]=[], normal:number[]=[], uv:number[]=[], part:number[]=[], aux:number[]=[], index:number[]=[]
   const vertex=(p:number[],n:number[],u:number,v:number,kind:number,slot=0)=>{ position.push(...p); normal.push(...n); uv.push(u,v); part.push(kind); aux.push(slot,0,0) }
-  const shapes=lod==='lobe'?lobes:[[0,0,0,1,0]]
+  const shapes=lod==='lobe'?lobes:[[0,0,0,lod==='mid' && detail<1?.55:1,0]]
   for (const [cx,cy,cz,r,level] of shapes) {
     const {pos,faces}=detail<0 ? octahedron : icosphere(lod==='lobe'?(level??0):detail)
     const base=position.length/3
@@ -304,8 +306,29 @@ function template(lod: 'lobe'|'mid'|'far', detail: number) {
     }
     for (const f of faces) index.push(f[0]+base,f[1]+base,f[2]+base)
   }
-  if (lod!=='far') {
-    const rand=random(lod==='lobe'?827:detail<1?431:973), sprigs=lod==='lobe'?68:detail<1?9:22
+  if (lod==='mid' && detail<1) {
+    // Phones: a small dark core and crossed pairs of large cards, each a whole bough running out from the middle of the crown.
+    const rand=random(431), count=10
+    for (let i=0;i<count;i++) {
+      const y=.85-1.2*i/(count-1), a=i*2.399963+rand()*.4, r=Math.sqrt(1-y*y)
+      const out=new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r)
+      const tangent=new THREE.Vector3().crossVectors(out,new THREE.Vector3(0,1,0))
+      if (tangent.lengthSq()<.01) tangent.set(1,0,0)
+      tangent.normalize()
+      const bitangent=new THREE.Vector3().crossVectors(out,tangent).normalize()
+      const slot=i%2, half=.56+rand()*.14, length=.58+rand()*.1, roll=rand()*Math.PI
+      for (let plane=0;plane<2;plane++) {
+        const angle=roll+plane*Math.PI/2, across=tangent.clone().multiplyScalar(Math.cos(angle)).addScaledVector(bitangent,Math.sin(angle))
+        const centre=out.clone().multiplyScalar(.28+length)
+        const base=position.length/3
+        const corners=[centre.clone().addScaledVector(across,-half).addScaledVector(out,-length),centre.clone().addScaledVector(across,half).addScaledVector(out,-length),
+          centre.clone().addScaledVector(across,half).addScaledVector(out,length*.6),centre.clone().addScaledVector(across,-half).addScaledVector(out,length*.6)]
+        for (const [j,p] of corners.entries()) vertex([p.x,p.y,p.z],[out.x,out.y,out.z],j===1||j===2?1:0,j>=2?1:0,2,slot)
+        index.push(base,base+1,base+2,base,base+2,base+3)
+      }
+    }
+  } else if (lod!=='far') {
+    const rand=random(lod==='lobe'?827:973), sprigs=lod==='lobe'?68:22
     for (let i=0;i<sprigs;i++) {
       const a=rand()*Math.PI*2, y=(rand()-.49)*1.68, r=.86*Math.sqrt(1-y*y)
       const center=[Math.cos(a)*r,y,Math.sin(a)*r]
@@ -398,13 +421,22 @@ export function forest(trees: Network['trees'], ground: Ground, mobile: boolean,
   const rand=random(6631)
   const all: Plant[]=[...pending]
   pending.length=0
+  // Plants set by hand in the places stay: a tree of the data that stands within their crown is the same tree.
+  const placed=new Map<number,Plant[]>(), key=(x:number,z:number)=>Math.floor(x/6)+Math.floor(z/6)*4096
+  for (const p of all) { const k=key(p[0],p[2]); if (!placed.has(k)) placed.set(k,[]); placed.get(k)!.push(p) }
+  const taken=(x:number,z:number,r:number)=>{
+    for (let i=-1;i<=1;i++) for (let j=-1;j<=1;j++) for (const p of placed.get(key(x+6*i,z+6*j))??[]) {
+      if ((p[0]-x)**2+(p[2]-z)**2<Math.max(1.2,.7*Math.max(p[5],r))**2) return true
+    }
+    return false
+  }
   for (const [x,z,v,crown] of trees) {
     const kind=Math.floor(v/1000)
     if (Math.abs(x+88)<12 && Math.abs(z-284)<26) continue // approach to the castle gate
     if (mobile && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
     const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1,crown)
     const r=tree[5]*.73
-    if (obstacle(x,z)>-Infinity || obstacle(x-r,z)>-Infinity || obstacle(x+r,z)>-Infinity ||
+    if (taken(x,z,tree[5]) || obstacle(x,z)>-Infinity || obstacle(x-r,z)>-Infinity || obstacle(x+r,z)>-Infinity ||
         obstacle(x,z-r)>-Infinity || obstacle(x,z+r)>-Infinity) continue
     all.push(tree)
   }
@@ -453,10 +485,10 @@ export function gridOf(data: Float32Array) {
 export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boolean, branches: THREE.Texture) {
   const {data,cells,boxes}=gridOf(source)
   const n=data.length/STRIDE
-  const nearRange=mobile?28:60, nearCap=mobile?25:160, lobeRange=mobile?0:200, midRange=mobile?330:480, farRange=mobile?1100:1500
-  const nearKinds:number[]=mobile?[kinds.broadleaf,kinds.pine,kinds.cypress]:[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.poplar,kinds.willow,kinds.shrub]
+  const nearRange=mobile?28:60, nearCap=mobile?25:160, lobeRange=mobile?0:200, midRange=mobile?120:480, farRange=mobile?1100:1500
+  const nearKinds:number[]=mobile?[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive]:[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.poplar,kinds.willow,kinds.shrub]
   const near=new Map(nearKinds.map(k=>[k,instances('near',nearCap,0,branches,mobile,k)]))
-  const sets={ lobe:instances('lobe',mobile?1:4200,0,branches,mobile), mid:instances('mid',n,mobile?0:1,branches,mobile), far:instances('far',n,mobile?-1:0,branches,mobile) }
+  const sets={ lobe:instances('lobe',mobile?1:4200,0,branches,mobile), mid:instances('mid',n,mobile?-1:1,branches,mobile), far:instances('far',n,mobile?-1:0,branches,mobile) }
   const all=[...near.values(),...Object.values(sets)]
   const group=new THREE.Group()
   group.name='Alberi'
@@ -479,7 +511,7 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
     frustum.setFromProjectionMatrix(view.multiplyMatrices(seen.projectionMatrix,seen.matrixWorldInverse))
     const pl=frustum.planes.map(p=>[p.normal.x,p.normal.y,p.normal.z,p.constant])
     for (const s of all) s.count=0
-    let nearCount=0
+    const nearer:number[]=[]
     for (let c=0;c<cells.length;c+=2) {
       const b=c*3.5, lox=boxes[b], loy=boxes[b+1], loz=boxes[b+2], hix=boxes[b+3], hiy=boxes[b+4], hiz=boxes[b+5], reach=boxes[b+6]
       const ddx=Math.max(lox-cx,0,cx-hix), ddy=Math.max(loy-cy,0,cy-hiy), ddz=Math.max(loz-cz,0,cz-hiz)
@@ -513,14 +545,23 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
             }
             if (!visible) continue
           }
-          const home=d<nearRange && nearCount<nearCap ? near.get(data[o+3]) : undefined
-          if (home) { target=home; nearCount++ }
-          else target=d<lobeRange && sets.lobe.count<sets.lobe.capacity ? sets.lobe : d<midRange ? sets.mid : sets.far
+          if (d<nearRange && near.has(data[o+3])) { nearer.push(o,d); continue }
+          target=d<lobeRange && sets.lobe.count<sets.lobe.capacity ? sets.lobe : d<midRange ? sets.mid : sets.far
         }
         const dst=target.count++*STRIDE, out=target.array
         for (let k=0;k<STRIDE;k++) out[dst+k]=data[o+k]
       }
     }
+    // The close level takes the plants nearest to the camera, whatever the order of the squares: the others stay in the levels beyond it.
+    const taken=nearer.length/2
+    const order=Array.from({length:taken},(_,k)=>k)
+    if (taken>nearCap) order.sort((a,b)=>nearer[2*a+1]-nearer[2*b+1])
+    order.forEach((k,rank)=>{
+      const o=nearer[2*k], d=nearer[2*k+1]
+      const target=rank<nearCap ? near.get(data[o+3])! : d<lobeRange && sets.lobe.count<sets.lobe.capacity ? sets.lobe : d<midRange ? sets.mid : sets.far
+      const dst=target.count++*STRIDE, out=target.array
+      for (let j=0;j<STRIDE;j++) out[dst+j]=data[o+j]
+    })
     settle=first || shadow
     first=false
     for (const s of all) {

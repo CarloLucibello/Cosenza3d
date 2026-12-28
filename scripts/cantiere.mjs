@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { createCanvas } from '@napi-rs/canvas'
 import { Texture } from 'three'
 import { createServer } from 'vite'
+import { readTrees } from './alberi-dati.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url)), data=name=>readFileSync(root+'public/data/'+name)
 const json=name=>JSON.parse(data(name+'.json').toString())
@@ -16,7 +17,8 @@ export function survey() {
   const [buildings,network,link,district,uptown,hillside,pavements]=['buildings','network','collegamento','ovest','nord','est','marciapiedi'].map(json)
   const heights=Object.fromEntries(['terrain','valley','collegamento','ovest','nord','est'].map(name=>[name,dem(name)]))
   const prospetti=existsSync(root+'public/data/prospetti.json')?json('prospetti'):undefined
-  return {heights,buildings,network,link,district,uptown,hillside,pavements,prospetti}
+  const alberi=existsSync(root+'public/data/alberi.bin')?readTrees(data('alberi.bin')):undefined
+  return {heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,alberi}
 }
 
 /** `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer. */
