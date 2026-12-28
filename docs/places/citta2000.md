@@ -22,6 +22,8 @@ Le viste oblique del 2024 permettono di riprodurre le due tabelle sul portale de
 
 ## I condomini
 
+Nel [primo tratto in salita](../volo/tre-fronti/README.md#città-2000) del condominio ovest, due foto del 2024 guidano le vetrine, le tende e le prime due file di balconi. I livelli superiori ripetono lo stesso ritmo per stima.
+
 L’[indice per isolato](../riferimenti/indice.md#citta-2000) distingue le due viste dello spigolo del condominio ovest dai dettagli di G22. Per riconoscere gli altri tre edifici si può partire dai tetti nella vista zenitale del 2025. Per verificare finestre e balconi servono ancora riprese da terra lungo la rampa e nelle traverse a nord.
 
 I modelli di [Città 2000](../../src/places/ovest/citta2000.place.ts) usano le stesse sagome EUBUCCO per le facciate e le collisioni, spostate di 1–2 m dove il tetto del LiDAR sta altrove. I tetti sono quelli misurati dal rilievo del 2009: a falde, con pendenze fra 11° e 33°, e non piani come nelle stime di partenza. Le pareti salgono fino alla linea di gronda e seguono i frontoni. Il numero di piani si ricava dalla gronda. Il ritmo delle finestre, le tapparelle e i balconi sono ricostruzioni indicative.

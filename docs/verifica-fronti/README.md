@@ -1,10 +1,10 @@
 # Tre facciate per misurare il lavoro di ricostruzione
 
-La [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) propone di raddoppiare i fronti approvati per ora attiva, mantenendo la qualità nelle viste di controllo. Abbiamo preparato tre casi, una prima ricostruzione manuale delle parti leggibili e il confronto tra due build. **Il guadagno complessivo rimane da misurare.** La [prova dei materiali a Piazza Kennedy](../volo/materiali-facciate/README.md) riguarda un edificio già conosciuto.
+La [prova del 28 dicembre 2026](prova/README.md) ha confrontato la lettura manuale con le proposte di posa e aperture della [#93](https://github.com/CarloLucibello/Cosenza3d/issues/93). I revisori hanno preferito la lettura manuale in tutte e tre le coppie. Nessun fronte ha superato la prima revisione. Il raddoppio dei fronti approvati per ora previsto dalla [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) resta da dimostrare. Le [catture prima e dopo](../volo/tre-fronti/README.md) mostrano il lavoro successivo ai giudizi.
 
 [Foto e limiti di ogni caso](scelta.md) · [Manifesto delle viste](fronti.json) · [Procedura per il confronto e i tempi](metodo.md)
 
-## Che cosa è pronto
+## Prima lettura, fuori dal confronto a tempo
 
 | Muro | Porzione leggibile nello scatto di lavoro | Aperture | Prima lettura |
 |---|---|---:|---:|
@@ -16,12 +16,8 @@ La lettura manuale del 28 dicembre 2026 è di un agente senza il riconoscimento 
 
 Le lunghezze e le altezze sono stime dalle proporzioni degli scatti di lavoro e dall'ingombro dei corpi individuati sulla mappa. Le larghezze riguardano il tratto di prova. Le sagome possono coprire più corpi. Altezze dei piani, profondità, sporgenze, tenda, tinte e avvolgibili restano da misurare o confermare. Un punto in `shops` o `rows` lascia intonaco dove la prova esclude un tratto. Una zona esclusa non attesta che lì manchi una porta. La veranda di Seta è approssimata da un balcone.
 
-Il [test](../../tests/verifica-fronti.test.mjs) costruisce i tre prospetti su volumi di prova isolati a quota zero e conta le aperture effettive del generatore Three.js. Ne risultano 24 su computer e 24 su telefono. La profondità di 6 m, il piano di appoggio e i tetti piani del test servono soltanto a esercitare il generatore. Le schede rimangono fuori dalla città finché non si verificano posizione, piani coperti, sagome, tetti e collisioni.
+Il [test](../../tests/verifica-fronti.test.mjs) costruisce i tre prospetti su volumi di prova isolati a quota zero e conta le aperture effettive del generatore Three.js. Ne risultano 24 su computer e 24 su telefono. La profondità di 6 m, il piano di appoggio e i tetti piani del test servono soltanto a esercitare il generatore. Queste schede preliminari restano un esempio su volumi isolati. Per la prova ogni autore ha ricominciato dalla foto e dalla sagoma.
 
-## Come ripartire
+## Per una nuova prova
 
-1. Per la prova assistita della [#93](https://github.com/CarloLucibello/Cosenza3d/issues/93) usa lo stesso insieme di foto di lavoro. Tieni fuori le tre foto di controllo dalla taratura e dalle correzioni. Chi produce la variante assistita deve partire dalla foto e dalla sagoma senza vedere le schede manuali. Segnala ogni riuso. I controlli della Riforma e di Città 2000 erano già stati visti per altri lavori sul contesto.
-2. Esegui un giro completo per metodo e per fronte, alternando l'ordine. Registra i tempi dall'inizio e annota sia le stime sia le parti coperte. Per valutare i materiali sulle immagini prive di licenza servono scatti autorizzati. La coppia di Seta ha licenza CC BY 2.0.
-3. Prepara la [revisione alla cieca](metodo.md) e consegna al revisore solo la cartella `revisione/`. Chiudi la misura includendo il controllo delle viste riservate, della percorribilità e del carico sul telefono.
-
-Per collaudare lo strumento sono state usate due build che differivano solo nella texture di Piazza Kennedy. Abbiamo verificato le tre inquadrature nel browser, evitando l'albero davanti alla Riforma e l'acqua animata del Crati. Per ogni fronte i due JPEG di controllo coincidono byte per byte. Senza misure o giudizi, il riepilogo lascia vuoti il rapporto di produttività e il numero di fronti necessari per ripagare lo sviluppo.
+Scegli altri scatti di controllo. Quelli del primo giro sono stati aperti e hanno già orientato le rifiniture. Segui il [protocollo](metodo.md) e tieni distinti il tempo della scheda e il lavoro di integrazione in città. Il [confronto dei materiali a Piazza Kennedy](../volo/materiali-facciate/README.md) riguarda un edificio già conosciuto.

@@ -4,6 +4,8 @@ Rilievo e modello · 28 dicembre 2026. La piazza è attorno a `(−620, −317)`
 
 ## Nel gioco
 
+Sul lato sud la [casa in pietra e la veranda](../volo/tre-fronti/README.md#piazza-della-riforma) seguono la falda della sagoma `af5804e473d043e9-0:18`. Il disegno in pietra è procedurale.
+
 | Parte | Da dove viene | Che cosa è stimato |
 | --- | --- | --- |
 | **Casa bassa a est**, due livelli | Aperture e quote dalla [scheda del muro](../riferimenti/facciate/riforma-est.json), lette su due foto con lo [strumento per le facciate](../facciate.md). Tetto e gronda dal LiDAR | Sporgenza dei balconi (0,6 m, ± 0,2), fianchi nord e sud, misure della tenda |
@@ -20,7 +22,7 @@ A sinistra la piazza prima della modifica, a destra dopo, dalla stessa posa e al
 ![Fronte est dalla terrazza del chiosco](../volo/riforma/est.jpg)
 ![Chiosco dall’alto](../volo/riforma/chiosco.jpg)
 
-Mancano lampioni, panchine, vasi, cavi, insegne leggibili, le mostre ad arco dei portali e i palazzi a sud, ancora generici. Il suolo segue il terreno campionato ogni 5 m: guardando la piazza radente, lungo le pieghe resta una linea scura sottile dell’occlusione ambientale. Vengono in gran parte dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti gradoni, cordoli, gronda e parapetto del chiosco, chioma dell’albero, colori di tetto, intonaci e fasce.
+Mancano lampioni, panchine, vasi, cavi, insegne leggibili, le mostre ad arco dei portali e il resto della fila sud. Il suolo segue il terreno campionato ogni 5 m: guardando la piazza radente, lungo le pieghe resta una linea scura sottile dell’occlusione ambientale. Vengono in gran parte dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti gradoni, cordoli, gronda e parapetto del chiosco, chioma dell’albero, colori di tetto, intonaci e fasce.
 
 ## Foto
 

@@ -60,9 +60,12 @@ export class Kit {
     const s = (area(ring) > 0 ? 1 : -1) * (courtyard ? -1 : 1)
     ring.forEach((a, i) => {
       const b = ring[(i + 1) % ring.length]
-      const out: P3 = [(b[1] - a[1]) * s, 0, (a[0] - b[0]) * s]
-      this.face(m, out, [a[0], at(bottom, ...a), a[1]], [b[0], at(bottom, ...b), b[1]], [b[0], at(top, ...b), b[1]], [a[0], at(top, ...a), a[1]])
+      this.wall(m, a, b, bottom, top, s)
     })
+  }
+  wall(m: string, a: P2, b: P2, bottom: Height, top: Height, s: number) {
+    const out: P3 = [(b[1] - a[1]) * s, 0, (a[0] - b[0]) * s]
+    this.face(m, out, [a[0], at(bottom, ...a), a[1]], [b[0], at(bottom, ...b), b[1]], [b[0], at(top, ...b), b[1]], [a[0], at(top, ...a), a[1]])
   }
   /** Horizontal polygon, facing up unless `down`. */
   cap(m: string, ring: P2[], y: number, holes: P2[][] = [], down = false) {

@@ -1,0 +1,393 @@
+{
+  "prova": "b7936168-d529-4682-ad4f-1af0fc1837c4",
+  "strumenti": {
+    "umano": null,
+    "agente": null,
+    "trascorso": null
+  },
+  "fronti": [
+    {
+      "id": "riforma-sud",
+      "versioni": [
+        {
+          "versione": 1,
+          "metodo": "manuale",
+          "trascorso": 1.65965,
+          "fasi": {
+            "ricerca": { "umano": 0, "agente": 0.07325, "trascorso": 0.07325 },
+            "posa": { "umano": 0, "agente": 0.609367, "trascorso": 0.609367 },
+            "correzione": { "umano": 0, "agente": 0.20905, "trascorso": 0.20905 },
+            "materiali": { "umano": 0, "agente": 0.471683, "trascorso": 0.471683 },
+            "elementiSpeciali": { "umano": 0, "agente": 0.000067, "trascorso": 0.000067 },
+            "collaudo": { "umano": 0, "agente": 0.296217, "trascorso": 0.296217 }
+          },
+          "autore": "Sol sud",
+          "calcoloSecondi": 0,
+          "scheda": {
+            "larghezza": 11.1,
+            "ground": 3.25,
+            "floor": 3.2,
+            "lato": {
+              "wall": "#a7977e",
+              "base": "#9b9389",
+              "trim": "#aca495",
+              "shops": "..PG",
+              "shopWidths": [ 3.36, 2.18, 1.92, 3.64 ],
+              "shopOpenings": [ 0, 0, 0.94, 2.35 ],
+              "rows": [ "CCWB", "CCWB" ],
+              "bayWidths": [ 3.36, 2.18, 1.92, 3.64 ],
+              "openingWidths": [ 0.83, 0.82, 0.63, 1.32 ],
+              "front": 2.45,
+              "head": 2.43,
+              "sill": 0.88,
+              "rail": "iron",
+              "railColor": "#3b3b34",
+              "balconyOut": 0.58,
+              "balconyWidth": 2.8,
+              "reveal": 0.23,
+              "shutters": null,
+              "blind": "#737970",
+              "frames": "#777b72",
+              "glass": "#5c625b",
+              "gate": "#84817c",
+              "rollers": [ "2116", "1102" ],
+              "storeys": [
+                {
+                  "balconyOut": 0.48
+                },
+                {
+                  "wall": "#a99a81"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "versione": 2,
+          "metodo": "assistito",
+          "trascorso": 3.010183,
+          "fasi": {
+            "ricerca": { "umano": 0, "agente": 0.00005, "trascorso": 0.00005 },
+            "posa": { "umano": 0, "agente": 0.701633, "trascorso": 1.8251 },
+            "correzione": { "umano": 0, "agente": 0.346967, "trascorso": 0.346967 },
+            "materiali": { "umano": 0, "agente": 0.8013, "trascorso": 0.8013 },
+            "elementiSpeciali": { "umano": 0, "agente": 0.00005, "trascorso": 0.00005 },
+            "collaudo": { "umano": 0, "agente": 0.001633, "trascorso": 0.001633 }
+          },
+          "autore": "Sol angolo",
+          "calcoloSecondi": 67.408,
+          "scheda": {
+            "larghezza": 12.1,
+            "ground": 3.55,
+            "floor": 3.05,
+            "lato": {
+              "wall": "#91846e",
+              "base": "#8f887c",
+              "trim": "#a19887",
+              "frames": "#66675e",
+              "glass": "#4c5351",
+              "gate": "#7f7d78",
+              "shutters": null,
+              "blind": "#777b6d",
+              "rail": "iron",
+              "railColor": "#52564e",
+              "reveal": 0.22,
+              "balconyOut": 0.64,
+              "balconyWidth": 2.24,
+              "head": 2.25,
+              "sill": 0.86,
+              "front": 2.68,
+              "shops": ".PG",
+              "shopWidths": [ 5.92, 2.8, 3.38 ],
+              "shopOpenings": [ 0, 1.18, 2.98 ],
+              "rows": [ "BBWB", "CCWB" ],
+              "bayWidths": [ 3.2, 2.85, 2.7, 3.35 ],
+              "openingWidths": [ 1.08, 1.04, 0.88, 1.38 ],
+              "rollers": [ "0002", "0000" ],
+              "storeys": [
+                {
+                  "balconyWidth": 2.16
+                },
+                {
+                  "balconyWidth": 2.64,
+                  "balconyOut": 0.68
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "lungocrati-seta",
+      "versioni": [
+        {
+          "versione": 1,
+          "metodo": "manuale",
+          "trascorso": 1.905233,
+          "fasi": {
+            "ricerca": { "umano": 0, "agente": 0.392817, "trascorso": 0.392817 },
+            "posa": { "umano": 0, "agente": 0.507617, "trascorso": 0.507617 },
+            "correzione": { "umano": 0, "agente": 0.629967, "trascorso": 0.629967 },
+            "materiali": { "umano": 0, "agente": 0.000083, "trascorso": 0.000083 },
+            "elementiSpeciali": { "umano": 0, "agente": 0.000083, "trascorso": 0.000083 },
+            "collaudo": { "umano": 0, "agente": 0.374667, "trascorso": 0.374667 }
+          },
+          "autore": "Sol seta",
+          "calcoloSecondi": 0,
+          "scheda": {
+            "larghezza": 12.8,
+            "ground": 0,
+            "floor": 3.15,
+            "lato": {
+              "wall": "#a69984",
+              "shops": "",
+              "rows": [ ".W.W.W", ".B.B.B", ".B.B.B", ".BCC-B" ],
+              "bayWidths": [ 1.65, 2.4, 1.4, 1.64, 1.01, 4.7 ],
+              "openingWidths": [ 0, 1, 1.1, 1.02, 0, 1.12 ],
+              "trim": "#b0a38e",
+              "frames": "#55534a",
+              "glass": "#32342f",
+              "blind": "#8e7754",
+              "shutters": null,
+              "reveal": 0.19,
+              "rail": "bars",
+              "railColor": "#3d3b34",
+              "balconyOut": 0.59,
+              "balconyWidth": 1.68,
+              "head": 2.34,
+              "rollers": [ "090909", "010203", "000000", "007508" ],
+              "storeys": [
+                {
+                  "sill": 0.19,
+                  "head": 2.19,
+                  "blind": "#8f8270"
+                },
+                {},
+                {
+                  "trim": "#423f34",
+                  "balconyOut": 0.68,
+                  "balconyWidth": 1.73
+                },
+                {
+                  "railColor": "#6e6253",
+                  "balconyOut": 0.73,
+                  "balconyWidth": 1.75,
+                  "blind": "#897361"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "versione": 2,
+          "metodo": "assistito",
+          "trascorso": 3.4745,
+          "fasi": {
+            "ricerca": { "umano": 0, "agente": 0.082917, "trascorso": 0.082917 },
+            "posa": { "umano": 0, "agente": 1.490367, "trascorso": 2.317483 },
+            "correzione": { "umano": 0, "agente": 0.72155, "trascorso": 0.72155 },
+            "materiali": { "umano": 0, "agente": 0.00005, "trascorso": 0.00005 },
+            "elementiSpeciali": { "umano": 0, "agente": 0.000033, "trascorso": 0.000033 },
+            "collaudo": { "umano": 0, "agente": 0.001483, "trascorso": 0.001483 }
+          },
+          "autore": "Sol sud",
+          "calcoloSecondi": 49.627,
+          "scheda": {
+            "larghezza": 12.76,
+            "ground": 0,
+            "floor": 3.2,
+            "lato": {
+              "wall": "#ad9f8a",
+              "trim": "#b5a995",
+              "shops": ".......",
+              "rows": [ ".W.W.W.", ".B.B.B.", ".B.B.B.", ".BCC-B." ],
+              "bayWidths": [ 1.27, 2.92, 1.21, 1.59, 1.46, 3.81, 0.5 ],
+              "openingWidths": [ 0, 0.92, 0.92, 1.05, 0, 1.07, 0 ],
+              "rail": "bars",
+              "railColor": "#363631",
+              "reveal": 0.27,
+              "balconyOut": 0.57,
+              "balconyWidth": 1.72,
+              "head": 2.35,
+              "sill": 0.36,
+              "frames": "#63584b",
+              "glass": "#4e4f47",
+              "shutters": null,
+              "blind": "#9b7952",
+              "rollers": [ "0909090", "0001030", "0000010", "0280080" ],
+              "storeys": [
+                {
+                  "wall": "#a59781",
+                  "blind": "#8a7556",
+                  "head": 1.94
+                },
+                {
+                  "balconyOut": 0.49,
+                  "balconyWidth": 1.52,
+                  "trim": "#a59985"
+                },
+                {
+                  "balconyOut": 0.63,
+                  "balconyWidth": 1.79,
+                  "railColor": "#30332d",
+                  "frames": "#706b60"
+                },
+                {
+                  "wall": "#b1a58f",
+                  "trim": "#aa9c88",
+                  "balconyOut": 0.46,
+                  "frames": "#80705e",
+                  "blind": "#8e745c",
+                  "railColor": "#575047"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "citta-2000-angolo",
+      "versioni": [
+        {
+          "versione": 1,
+          "metodo": "manuale",
+          "trascorso": 2.0815,
+          "fasi": {
+            "ricerca": { "umano": 0, "agente": 0.00005, "trascorso": 0.00005 },
+            "posa": { "umano": 0, "agente": 0.28435, "trascorso": 0.28435 },
+            "correzione": { "umano": 0, "agente": 1.795467, "trascorso": 1.795467 },
+            "materiali": { "umano": 0, "agente": 0.00005, "trascorso": 0.00005 },
+            "elementiSpeciali": { "umano": 0, "agente": 0.000033, "trascorso": 0.000033 },
+            "collaudo": { "umano": 0, "agente": 0.00155, "trascorso": 0.00155 }
+          },
+          "autore": "Sol angolo",
+          "calcoloSecondi": 0,
+          "scheda": {
+            "larghezza": 19.59,
+            "ground": 3.65,
+            "floor": 3.02,
+            "lato": {
+              "wall": "#cebea3",
+              "base": "#a7adb7",
+              "trim": "#cfc3ae",
+              "frames": "#777369",
+              "glass": "#697a83",
+              "shutters": null,
+              "blind": "#aba28a",
+              "rail": "bars",
+              "railColor": "#4c4941",
+              "reveal": 0.21,
+              "head": 2.33,
+              "sill": 0.88,
+              "balconyOut": 0.91,
+              "balconyWidth": 3.42,
+              "front": 2.72,
+              "shops": ".SS",
+              "shopWidths": [ 5.45, 7.15, 6.99 ],
+              "shopOpenings": [ 0, 3.8, 3.05 ],
+              "rows": [ "WBCC.", "WBCC." ],
+              "bayWidths": [ 4.85, 3.8, 1.75, 4, 5.19 ],
+              "openingWidths": [ 1.05, 1.3, 0.8, 1.65, 0 ],
+              "rollers": [ "96590", "91010" ],
+              "storeys": [
+                {
+                  "balconyOut": 0.88
+                },
+                {
+                  "balconyOut": 0.96
+                }
+              ],
+              "fascia": {
+                "start": 13.95,
+                "labels": [
+                  "express"
+                ],
+                "color": "#2d684b",
+                "background": "#e6e8df"
+              },
+              "canopy": [
+                {
+                  "from": 0.18,
+                  "to": 10.95,
+                  "high": 3.37,
+                  "low": 2.36,
+                  "out": 3.35,
+                  "color": "#a3c4dd",
+                  "posts": 4,
+                  "valance": 0.28
+                }
+              ]
+            }
+          }
+        },
+        {
+          "versione": 2,
+          "metodo": "assistito",
+          "trascorso": 4.666,
+          "fasi": {
+            "ricerca": { "umano": 0, "agente": 0.20305, "trascorso": 0.20305 },
+            "posa": { "umano": 0, "agente": 1.825833, "trascorso": 2.830767 },
+            "correzione": { "umano": 0, "agente": 0.486267, "trascorso": 0.486267 },
+            "materiali": { "umano": 0, "agente": 1.196317, "trascorso": 1.196317 },
+            "elementiSpeciali": { "umano": 0, "agente": 0.00005, "trascorso": 0.00005 },
+            "collaudo": { "umano": 0, "agente": 0.00165, "trascorso": 0.00165 }
+          },
+          "autore": "Sol seta",
+          "calcoloSecondi": 60.296,
+          "scheda": {
+            "larghezza": 19.59,
+            "ground": 4.13,
+            "floor": 3.1,
+            "lato": {
+              "wall": "#d2c6aa",
+              "shops": ".S.",
+              "shopWidths": [ 14.9, 3.5, 1.19 ],
+              "shopOpenings": [ 0, 2.65, 0 ],
+              "rows": [ "W.BCC-.", "W.BCC-." ],
+              "bayWidths": [ 4.6, 1.15, 2.7, 2.5, 3, 1.15, 4.49 ],
+              "openingWidths": [ 0.83, 0, 1.42, 0.74, 1.58, 0, 0 ],
+              "base": "#bbc1cc",
+              "trim": "#a47159",
+              "frames": "#8e8879",
+              "glass": "#454c49",
+              "blind": "#a4977c",
+              "shutters": null,
+              "rollers": [ "8043900", "8000200" ],
+              "rail": "bars",
+              "railColor": "#45423d",
+              "balconyWidth": 3.42,
+              "balconyOut": 1.04,
+              "reveal": 0.18,
+              "head": 2.43,
+              "sill": 0.98,
+              "front": 2.57,
+              "bands": true,
+              "fascia": {
+                "labels": [
+                  "express"
+                ],
+                "color": "#2e805c",
+                "background": "#e8e9e5",
+                "start": 14.45
+              },
+              "canopy": [
+                {
+                  "from": 0.1,
+                  "to": 11.6,
+                  "high": 3.82,
+                  "low": 2.11,
+                  "out": 3.2,
+                  "color": "#729cd4",
+                  "posts": 4,
+                  "valance": 1.05
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

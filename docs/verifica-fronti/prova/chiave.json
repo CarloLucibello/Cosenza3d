@@ -1,0 +1,60 @@
+{
+  "prova": "b7936168-d529-4682-ad4f-1af0fc1837c4",
+  "builds": [
+    "manuale",
+    "assistita"
+  ],
+  "impostazioni": {
+    "ORA": "09:00",
+    "GIORNO": "2026-04-22",
+    "PHONE": ""
+  },
+  "fronti": [
+    {
+      "id": "riforma-sud",
+      "vista": [
+        -593,
+        247,
+        -303,
+        156,
+        -2
+      ],
+      "A": 1,
+      "B": 2
+    },
+    {
+      "id": "lungocrati-seta",
+      "vista": [
+        79,
+        245,
+        -222,
+        226,
+        0
+      ],
+      "A": 1,
+      "B": 2
+    },
+    {
+      "id": "citta-2000-angolo",
+      "vista": [
+        -1378,
+        258,
+        -2255,
+        265,
+        3
+      ],
+      "A": 2,
+      "B": 1
+    }
+  ],
+  "indici": {
+    "manuale": [
+      "indice-40a79e34ddfb36.json",
+      "indice-c51606145a82dd.json"
+    ],
+    "assistita": [
+      "indice-c9fdb645650250.json",
+      "indice-ed471d472785d6.json"
+    ]
+  }
+}

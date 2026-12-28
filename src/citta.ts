@@ -4,6 +4,7 @@ import { type Area, center, city, corsoTile, east, eastTile, linkTile, north, no
 import { riverbanks, upstream } from './banks.ts'
 import { crossings } from './bridges.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
+import { lungocrati } from './places/fronti/prospetti.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { buildEast, buildNorth } from './district.ts'
 import { near as besideDuomo } from './duomo/piazza.ts'
@@ -57,7 +58,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile)
   const shopEdges=addShops(scene,ground,extra.buildings)
-  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges)
+  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges,lungocrati(ground,mobile))
   const sidewalk=sidewalks(scene,pavements,ground,mobile,bank).surface
   const outer=buildWest(scene,district,ground,mobile,sidewalk)
   const upper=buildNorth(scene,uptown,link.buildings,ground,mobile)

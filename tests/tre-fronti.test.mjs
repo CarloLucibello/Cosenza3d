@@ -1,0 +1,63 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { Scene } from 'three'
+import { citta, sagome } from '../scripts/facciate/citta.mjs'
+import { addBuildings, outline } from '../src/buildings.ts'
+import { lungocrati, riformaSud } from '../src/places/fronti/prospetti.ts'
+import corner from '../src/places/ovest/citta2000.place.ts'
+import { measuredRoof } from '../src/places/ovest/tetti.ts'
+
+function levels(model) {
+  const walls=model.children.filter(m=>m.name==='walls')
+  const near=walls.find(m=>m.userData.range), far=walls.find(m=>m.userData.beyond)
+  assert.ok(near && far)
+  assert.equal(near.userData.zone,far.userData.zone)
+  assert.equal(near.userData.range,far.userData.beyond)
+  assert.equal(near.geometry.attributes.position,far.geometry.attributes.position)
+  for (const mesh of model.children.filter(m=>m.isMesh)) {
+    const {position,uv}=mesh.geometry.attributes
+    assert.ok(position.array.every(Number.isFinite))
+    if (uv) assert.equal(uv.count,position.count)
+  }
+  return near.userData
+}
+
+test('I due fronti seguono il blocco della casa e lasciano le falde al generatore',()=>{
+  const {ground}=citta()
+  for (const mobile of [false,true]) for (const model of [riformaSud,lungocrati]) {
+    const fronts=model(ground,mobile), [id]=Object.keys(fronts), [building]=sagome([id])
+    const [i]=Object.keys(fronts[id]), wall=outline(building.ring,false,building.party)[i]
+    const before=new Scene(), after=new Scene()
+    addBuildings(before,[building],ground,mobile)
+    addBuildings(after,[building],ground,mobile,undefined,undefined,fronts)
+    const roof=scene=>scene.getObjectByName('Tetti').geometry.attributes.position.array
+    assert.deepEqual(roof(after),roof(before))
+    const group=after.children.find(o=>o.isGroup)
+    assert.equal(group.userData.range,after.getObjectByName('Tetti').userData.range)
+    assert.equal(group.userData.zone,after.getObjectByName('Tetti').userData.zone)
+    const near=levels(group)
+    const map=group.children.find(m=>m.material?.map?.name==='seta')
+    assert.equal(!!map,!mobile && model===lungocrati)
+    if (map) {
+      assert.equal(map.userData.zone,near.zone)
+      assert.equal(map.userData.range,near.range)
+      assert.ok(map.material.map.userData.local)
+      assert.ok(map.geometry.attributes.uv.array.every(v=>v>=-1e-5 && v<=1.00001))
+    }
+    const p=group.getObjectByName('glass').geometry.attributes.position
+    const depths=Array.from({length:p.count},(_,j)=>(p.getX(j)-wall.a[0])*wall.normal[0]+(p.getZ(j)-wall.a[1])*wall.normal[1])
+    assert.ok(Math.max(...depths)<0,'I vetri sono dietro la parete')
+  }
+})
+
+test('Il negozio in salita conserva le collisioni delle falde misurate',()=>{
+  const {ground}=citta(), buildings=sagome(corner.replace)
+  const [b]=buildings.filter(b=>b.id===corner.replace[0])
+  const survey=measuredRoof(b,Math.max(...b.ring.map(p=>ground(...p)))-.45)
+  for (const mobile of [false,true]) {
+    const {object,obstacles}=corner.build(ground,buildings,mobile)
+    const expected=survey.obstacles()
+    assert.deepEqual(obstacles.slice(0,expected.length),expected)
+    levels(object.getObjectByName('walls').parent)
+  }
+})

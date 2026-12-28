@@ -1,0 +1,52 @@
+{
+  "id": "prova-angolo",
+  "nome": "prova-angolo",
+  "sagome": ["d55791979e084427-0"],
+  "muro": { "da": [-1407.14, -2243.11], "a": [-1396.39, -2259.49], "basso": 253.37, "alto": 280.9 },
+  "piani": [
+    { "nome": "terra", "da": 253.37, "a": 257.5 },
+    { "nome": "primo", "da": 257.5, "a": 260.6 },
+    { "nome": "secondo", "da": 260.6, "a": 280.9 }
+  ],
+  "foto": [
+    {
+      "id": "angolo-carrefour",
+      "sha256": "f55ed1e944a95cb44c446d5ddbcc519623166df85393a0b200fe148f8e234c2e",
+      "size": [970, 574],
+      "camera": { "pose": [-1378.8, 256.21, -2250.83, -107.22, -10.93], "fov": 71.97, "roll": -0.02 },
+      "posa": { "metodo": "automatica", "fiducia": "incerta", "margine": 2.1 },
+      "visibile": [
+        { "piano": 0, "da": 0, "a": 19.59 },
+        { "piano": 1, "da": 0, "a": 19.59 }
+      ],
+      "proposte": "unsloth/sam3.1@cd353890"
+    }
+  ],
+  "aperture": [
+    { "piano": 0, "s": 9.86, "larghezza": 6.26, "basso": 250.91, "alto": 256.47, "tipo": "S", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.76, "dubbi": ["al bordo del muro"] },
+    { "piano": 0, "s": 16.59, "larghezza": 6.22, "basso": 252.52, "alto": 256.47, "tipo": "S", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.76, "dubbi": ["al bordo del muro"] },
+    { "piano": 1, "s": 1.29, "larghezza": 1.33, "basso": 257.74, "alto": 259.16, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.48, "dubbi": ["punteggio basso"] },
+    { "piano": 1, "s": 3.85, "larghezza": 0.53, "basso": 258.14, "alto": 259.35, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.56 },
+    { "piano": 1, "s": 5.07, "larghezza": 0.77, "basso": 258.2, "alto": 259.88, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.54 },
+    { "piano": 1, "s": 6.63, "larghezza": 1.23, "basso": 258.32, "alto": 259.75, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.67 },
+    { "piano": 1, "s": 15.79, "larghezza": 1.06, "basso": 257.28, "alto": 260.02, "tipo": "B", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.72 },
+    { "piano": 1, "s": 18.4, "larghezza": 0.75, "basso": 257.66, "alto": 259.19, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.91 },
+    {
+      "piano": 2,
+      "s": 0.04,
+      "larghezza": 1.2,
+      "basso": 269.28,
+      "alto": 270.39,
+      "tipo": "B",
+      "stato": "proposta",
+      "foto": ["angolo-carrefour"],
+      "punteggio": 0.66,
+      "dubbi": ["al bordo del muro", "balcone senza finestra"]
+    },
+    { "piano": 2, "s": 2.01, "larghezza": 1.69, "basso": 265.63, "alto": 268.25, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.53 },
+    { "piano": 2, "s": 3.82, "larghezza": 0.76, "basso": 263.28, "alto": 264.06, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.55, "dubbi": ["coperta da un ostacolo"] },
+    { "piano": 2, "s": 6.93, "larghezza": 0.83, "basso": 263.22, "alto": 264.54, "tipo": "B", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.5 },
+    { "piano": 2, "s": 15.73, "larghezza": 1, "basso": 263.11, "alto": 264.44, "tipo": "B", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.67 },
+    { "piano": 2, "s": 18.41, "larghezza": 0.75, "basso": 261.04, "alto": 262.77, "tipo": "W", "stato": "proposta", "foto": ["angolo-carrefour"], "punteggio": 0.9 }
+  ]
+}
