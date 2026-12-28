@@ -87,6 +87,8 @@ Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, do
 
 Dopo una modifica a strade, edifici, terreno o fiumi rigenera i marciapiedi con `uv run --script scripts/marciapiedi.py`. [Marciapiedi](docs/marciapiedi.md)
 
+Dopo i marciapiedi, o quando cambiano strade, case o fiumi, rigenera le classi del suolo con `uv run --script scripts/suolo-classi.py`, e le mappe di dettaglio con `uv run --script scripts/suolo-dettagli.py`. [Suolo](docs/suolo.md)
+
 Gli script aggiornano i file in `public/data/`. Le interrogazioni OpenStreetMap possono restituire dati diversi dall'estratto incluso. Conserva le correzioni EUBUCCO in `scripts/building_overrides.json`, i colori dei muri letti dalle foto in `scripts/colori_muri.json` e i download temporanei in `.cache/`. Documenta fonti, licenze e modifiche ai dati. [Attribuzioni](public/data/README.txt)
 
 Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node --experimental-strip-types scripts/heights.mjs`, poi `uv run --script scripts/heights.py`. Aggiungi `ovest`, `nord` o `est` a entrambi per le altre zone. [Come leggere gli scarti](docs/rilievo.md#controllare-il-gioco-con-il-rilievo)
