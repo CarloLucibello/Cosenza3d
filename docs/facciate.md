@@ -2,7 +2,9 @@
 
 Dalla foto di una strada alla descrizione di un palazzo: si sceglie un muro, si allinea la foto, si correggono le aperture proposte e si esportano i dati per il [generatore dei palazzi](../src/corso/types.ts). Le decisioni restano in una scheda per muro, così una facciata si può rigenerare quando migliora il generatore o arriva una foto nuova.
 
-![Pagina di revisione del fronte est di Piazza della Riforma](volo/riforma/revisione.jpg)
+![Pagina di revisione della torre di Piazza Kennedy](volo/facciate/revisione.jpg)
+
+La torre di Piazza Kennedy, trovata e letta senza alcun intervento. In alto il muro raddrizzato, in basso la foto. [Foto di Benjamin Smith](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), con annotazioni.
 
 ## Provarlo su un muro già descritto
 
@@ -94,6 +96,36 @@ Le proposte scartate sono quasi tutte finestrini di auto e infissi dentro le log
 
 **Ex clinica Santoro.** Il modello trova le nove finestre laterali e nessuna delle tre logge. La nuova posa e una misura manuale separata indicano che il fronte è largo 18–19 m, non i 24,6 del lato della sagoma usato nel gioco, e i piani alti circa 3,9 m invece di 4,5. Le due misure differiscono fra loro fino a 1 m. Il modello di via Isonzo non è stato cambiato.
 
+### La posa trovata da sola
+
+Prova del 28 dicembre 2026. Sulle quattro foto con posa già risolta a mano l'errore è misurato sul muro, senza dare al programma alcun punto.
+
+| Foto | Lungo il muro | In altezza | Fiducia |
+|---|---:|---:|---|
+| Ex INPS | 0,7 m | 0,5 m | incerta |
+| Ex clinica Santoro | 0,9 m | 0,5 m | incerta |
+| Riforma, foto del 2026 | 1,5 m | 0,2 m | incerta |
+| Riforma, foto del 2018 | 1,8 m | 0,4 m | probabile |
+
+Poi undici foto di sei palazzi mai descritti, giudicate a occhio sulla sovrapposizione.
+
+| Palazzo | Foto | Esito |
+|---|---:|---|
+| Torre di Piazza Kennedy | 4 | Giuste |
+| Palazzo della Farmacia, dietro le sculture | 2 | Giuste, con meno di 2 m di scarto |
+| Blocco rosa e verde di Piazza Bilotti | 2 | Una giusta, una sbagliata |
+| Stazione di Casali | 1 | Giusta |
+| Istituto Valentini-Majorana | 1 | Giusta |
+| Palazzo rosa di via Isonzo, foto specchiata e radente | 1 | Sbagliata |
+
+**Nove su undici sono giuste e le due sbagliate risultano «incerte».** Anche alcune giuste però lo sono: la fiducia bassa chiede un controllo, non dice che la posa è sbagliata. I pesi del punteggio sono stati scelti su nove foto, cinque delle quali compaiono anche in questa tabella, quindi su palazzi nuovi il risultato può essere un po' peggiore.
+
+![Palazzo della Farmacia da due foto](volo/facciate/farmacia.jpg)
+
+A sinistra il muro ritrovato in fondo alla piazza, a destra lo stesso muro raddrizzato dalle due foto: le finestre coperte dalle sculture in una si leggono nell'altra. Foto di Vittorio martire, [prima](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(3).jpg) e [seconda](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), con annotazioni.
+
+Una foto chiara richiede circa 15–20 secondi con 14 processori, una incerta 50–100 perché il programma prova anche dall'alto e specchiata.
+
 ### Tempi
 
 | Metodo manuale, un agente | Posa | Conteggio e misure | Scheda | Totale |
@@ -101,11 +133,13 @@ Le proposte scartate sono quasi tutte finestrini di auto e infissi dentro le log
 | Riforma, fronte est | 1,4 min | 2,5 min | 0,5 min | 4,4 min |
 | Ex clinica Santoro | 4,9 min | 1,4 min | 0,8 min | 7,0 min |
 
-**Il raddoppio proposto in [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) non è ancora dimostrato.** Le tre schede sono state fatte mentre si scriveva lo strumento e non c'è un tempo assistito confrontabile. Dai tempi manuali si vede però dove sta il costo: la posa ne prende dal 32 al 70 per cento, e le proposte automatiche non la toccano. La pagina di revisione registra i minuti attivi in `tempi`, per misurare le prossime facciate.
+**Il raddoppio proposto in [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) non è ancora dimostrato.** Le tre schede sono state fatte mentre si scriveva lo strumento e non c'è un tempo assistito confrontabile. Dai tempi manuali si vede però dove sta il costo: la posa ne prende dal 32 al 70 per cento. Ora la trova il programma, ma quanto si guadagna resta da misurare su facciate nuove. La pagina di revisione registra i minuti attivi in `tempi`, per misurare le prossime facciate.
 
 ## Limiti
 
-@@LIMITI@@- Il muro è un piano solo: corpi arretrati e risvolti vogliono una scheda a testa.
+- La ricerca della posa conosce solo sagome e quote LiDAR del 2009–2014. Non riesce sui monumenti che nelle sagome non hanno la loro forma, come il Duomo, né di notte. Fatica sulle viste molto radenti e su quelle con poco cielo.
+- Un errore di 1–2 m lungo il muro sposta tutte le aperture insieme. Le distanze fra loro restano giuste, ma la prima campata va controllata.
+- I piani si ricavano dalle file di finestre: il piano terra e i mezzanini sono spesso da correggere.
+- Il muro è un piano solo: corpi arretrati e risvolti vogliono una scheda a testa.
 - I contorni del modello hanno un errore di alcuni pixel. A un pixel corrispondono circa 7 cm sul fronte della Riforma e 2 cm alla Santoro.
-- Nella pagina i punti di controllo si spostano, ma si aggiungono modificando la scheda.
 - Colori, tetto, insegne e ciò che sta davanti al muro si descrivono ancora a mano.

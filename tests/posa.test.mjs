@@ -4,7 +4,7 @@ import * as g from '../scripts/facciate/geometria.mjs'
 import { latoInquadrato, muroDi, sagome } from '../scripts/facciate/citta.mjs'
 import { cerca, divario, fiducia } from '../scripts/facciate/posa.mjs'
 import { visibili, spigoli } from '../scripts/facciate/spigoli.mjs'
-import { stimaPiani } from '../scripts/facciate/scheda.mjs'
+import { inquadratura, stimaPiani } from '../scripts/facciate/scheda.mjs'
 
 // A square with five blocks of different heights, seen from a corner.
 const box = (id, x, z, w, d, h) => ({ id, h, ring: [[x, z], [x + w, z], [x + w, z + d], [x, z + d]], roof: [[0, 0, 100 + h]] })
@@ -63,4 +63,8 @@ test('Il lato fotografato e i suoi piani vengono dalla camera e dalle finestre',
   assert.equal(piani.length, 3)
   assert.deepEqual([piani[0].da, piani[2].a], [100, 113])
   assert.ok(piani.every((p, i) => !i || p.da === piani[i - 1].a))
+  const foto = { size, camera: vera }, visto = inquadratura({ muro, piani }, foto)
+  assert.deepEqual(visto.map(v => v.piano), [0, 1, 2])
+  const [u] = g.applica(g.omografiaDaPosa(vera, size, muro), [visto[0].da, 102])
+  assert.ok(visto[0].da === 0 || u < 15, `il tratto comincia a ${visto[0].da} m`)
 })

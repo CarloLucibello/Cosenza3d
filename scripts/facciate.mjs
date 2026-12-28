@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { catalogo } from './riferimenti.mjs'
 import { applica, parete, raddrizza, risoluzione } from './facciate/geometria.mjs'
-import { allineamento, candidati, fondi, mancanze, risolviCamera, stimaPiani } from './facciate/scheda.mjs'
+import { allineamento, candidati, fondi, inquadratura, mancanze, risolviCamera, stimaPiani } from './facciate/scheda.mjs'
 import { elenco, esportaFile, leggi, percorsoFoto, proponi, proposte, radice, salva } from './facciate/archivio.mjs'
 
 const uso = `Uso: npm run facciate -- <comando> [muro] [foto]
@@ -75,11 +75,23 @@ async function risolvi(scheda, foto, zone) {
   for (const f of foto) {
     const r = await posaFoto(scheda, f, { zone, avviso: s => console.log(`${f.id}: ${s}`) })
     esito(f.id, r)
+    if (f.camera && r.livello !== 'incerta') f.visibile ??= inquadratura(scheda, f)
     // An uncertain camera would add openings in the wrong place.
     const { scheda: nuova } = r.livello !== 'incerta' || !(scheda.aperture ?? []).length ? proponi(scheda, f.id, zone) : { scheda }
     Object.assign(scheda, nuova)
     salva(scheda)
   }
+}
+
+/** Floors and openings read again from the sharpest trusted photo, the others only where it does not see. */
+function rileggi(scheda, zone) {
+  const { lunghezza } = parete(scheda.muro), centro = [lunghezza / 2, (scheda.muro.basso + scheda.muro.alto) / 2], nitida = f => Math.max(...risoluzione(allineamento(scheda, f).H, centro))
+  const buone = scheda.foto.filter(f => f.posa?.fiducia !== 'incerta'), list = (buone.length ? buone : scheda.foto).map(f => [nitida(f), f.id]).sort((a, b) => a[0] - b[0])
+  const prima = scheda.foto.find(f => f.id === list[0][1])
+  let next = { ...scheda, aperture: [], piani: stimaPiani(scheda, prima, proposte(prima, zone).oggetti) }
+  next.foto = scheda.foto.map(f => ({ ...f, visibile: f.posa?.fiducia === 'incerta' && f !== prima ? undefined : inquadratura(next, f) }))
+  for (const [, id] of list) next = proponi(next, id, zone).scheda
+  return next
 }
 
 async function nuova(muro, ids, { sagoma, lato, nome }, zone) {
@@ -117,8 +129,10 @@ async function nuova(muro, ids, { sagoma, lato, nome }, zone) {
   }
   scheda.foto = [guida]
   scheda.piani = stimaPiani(scheda, guida, proposte(guida, zone).oggetti)
+  guida.visibile = inquadratura(scheda, guida)
   salva(proponi(scheda, guida.id, zone).scheda)
   for (const f of foto) if (f !== guida) { const s = leggi(muro, zone); s.foto.push(f); await risolvi(s, [f], zone) }
+  if (foto.length > 1) salva(rileggi(leggi(muro, zone), zone))
   const s = leggi(muro, zone)
   console.log(`${muro}: ${s.piani.length} piani, ${s.aperture.length} aperture proposte. Correggile con npm run facciate -- rivedi ${muro}`)
 }

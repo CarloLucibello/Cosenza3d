@@ -438,7 +438,8 @@ async function esportaFile() {
 function disponi() {
   const wrap = $('prospetto-wrap'), c = $('prospetto'), { ml, mr, mt, mb } = MARGINI, { muro, piani } = S.scheda
   const yBasso = Math.min(muro.basso, piani[0].da) - .2, yAlto = Math.max(muro.alto, piani.at(-1).a) + .2
-  const scala = (wrap.clientWidth - ml - mr) / S.L * S.zoom
+  // At rest the whole wall is in sight, and a tall one leaves room for the photo below.
+  const scala = Math.min((wrap.clientWidth - ml - mr) / S.L, Math.max(260, $('viste').clientHeight * .52 - mt - mb) / (yAlto - yBasso)) * S.zoom
   dpr = window.devicePixelRatio || 1
   P = { ml, mt, scala, yBasso, yAlto, width: Math.round(ml + mr + S.L * scala), height: Math.round(mt + mb + (yAlto - yBasso) * scala) }
   dimensiona(c, P.width, P.height)
