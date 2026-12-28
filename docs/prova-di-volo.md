@@ -426,6 +426,12 @@ Casa bassa, chiosco, pavimento e gradoni di [Piazza della Riforma](places/piazza
 
 Fuori dalla piazza le 72 viste di confronto restano uguali, con una differenza massima dello 0,04% dei pixel.
 
+### Ombre di contatto sul telefono
+
+Il [filtro delle ombre](materiali.md#resa-durante-il-volo) aggiunge una chiamata di disegno, due triangoli e una texture da 0,60 MB a 1139 × 526 pixel. Rispetto a `1210076`, sui due voli guidati il massimo passa da 231 a 232 chiamate, da 521 a 522 quando si ridisegnano le ombre e da 101 a 102 MB di texture stimati. Misure con Chromium e touch emulato su RTX 5090, il 28 dicembre 2026.
+
+Nel collaudo di un bordo verticale uniforme a 568 × 320 pixel, la differenza media tra pixel adiacenti lungo l’ombra scende da 17,3 a 1,8 su 255. Il contrasto fra la parte illuminata e quella in ombra passa da 42,8 a 44,1. Entrambe le misure usano il canale rosso su due superfici grigie. Su desktop le 72 viste di confronto restano identiche pixel per pixel.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

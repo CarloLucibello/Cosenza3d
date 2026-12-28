@@ -101,13 +101,13 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   return {sky,light,setTime,lit:sun.shadow.getFrustum()}
 }
 
-const finish=/* glsl */`
-  uniform sampler2D frame, depths;
+const view=/* glsl */`
+  uniform sampler2D depths;
   uniform vec2 inverseLens, clip, pixel;
-  uniform mat4 viewToWorld;
-  uniform vec3 sun;
-  uniform float seconds;
 
+  float grain() {
+    return fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+  }
   float viewDepth(vec2 uv) {
     float z=texture2D(depths,uv).r;
     return clip.x/(1.-z+z*clip.x/clip.y);
@@ -115,18 +115,24 @@ const finish=/* glsl */`
   vec3 pointAt(vec2 uv) {
     return vec3((2.*uv-1.)*inverseLens,-1.)*viewDepth(uv);
   }
+  float metresPerPixel(vec3 p) {
+    return -2.*p.z*inverseLens.y*pixel.y;
+  }
+`
+
+const occlusion=/* glsl */`
   vec3 slope(vec2 uv,vec2 stepUV,vec3 p) {
     vec3 a=p-pointAt(uv-stepUV), b=pointAt(uv+stepUV)-p;
     return abs(a.z)<abs(b.z)?a:b;
   }
 
   // Reconstruct from the nearer neighbour on each axis to keep silhouettes sharp.
-  float occlusion(vec2 uv,vec3 p,float jitter) {
+  float occlusion(vec2 uv,vec3 p) {
     vec3 dx=slope(uv,vec2(pixel.x,0.),p), dy=slope(uv,vec2(0.,pixel.y),p);
     vec3 n=normalize(cross(dx,dy));
-    float metres=-2.*p.z*inverseLens.y*pixel.y;
+    float metres=metresPerPixel(p);
     float radius=clamp(7.5/metres,3.,56.);
-    float a=6.2831853*jitter;
+    float a=6.2831853*grain();
     vec2 dir=vec2(cos(a),sin(a));
     float sum=0.;
     for(int i=0;i<TAPS;i++){
@@ -140,6 +146,50 @@ const finish=/* glsl */`
     }
     return exp(-3.65*sum/float(TAPS));
   }
+`
+
+const shadowMask=/* glsl */`
+  ${view}
+  ${occlusion}
+  void main() {
+    vec2 uv=gl_FragCoord.xy*pixel;
+    vec3 p=pointAt(uv);
+    float ao=length(p)<1200.?occlusion(uv,p):1.;
+    gl_FragColor=vec4(ao,0.,0.,1.);
+  }
+`
+
+const filteredOcclusion=/* glsl */`
+  uniform sampler2D mask;
+
+  // On a slope the two depth changes cancel. Shorten the filter at a discontinuity.
+  vec2 reach(vec2 uv,vec2 axis,float depth,float metres) {
+    vec2 dz=vec2(viewDepth(uv-axis),viewDepth(uv+axis))-depth;
+    vec2 gap=min(abs(dz),vec2(abs(dz.x+dz.y)));
+    return .6*(1.-smoothstep(.25*metres,1.25*metres,gap));
+  }
+
+  // Four bilinear reads cover the 3x3 neighbourhood without blurring the colour.
+  float occlusion(vec2 uv,vec3 p) {
+    float metres=metresPerPixel(p);
+    vec2 u=reach(uv,vec2(pixel.x,0.),-p.z,metres)*pixel.x;
+    vec2 v=reach(uv,vec2(0.,pixel.y),-p.z,metres)*pixel.y;
+    return .25*(texture2D(mask,uv+vec2(-u.x,-v.x)).r+texture2D(mask,uv+vec2(u.y,-v.x)).r
+               +texture2D(mask,uv+vec2(-u.x, v.y)).r+texture2D(mask,uv+vec2(u.y, v.y)).r);
+  }
+`
+
+const finish=/* glsl */`
+  ${view}
+  #ifdef FILTER_AO
+    ${filteredOcclusion}
+  #else
+    ${occlusion}
+  #endif
+  uniform sampler2D frame;
+  uniform mat4 viewToWorld;
+  uniform vec3 sun;
+  uniform float seconds;
 
   vec3 expose(vec3 rgb) {
     vec3 light=max(vec3(0.),rgb-.005);
@@ -189,9 +239,8 @@ const finish=/* glsl */`
         rgb=mix(rgb,reflection(p,dir,rgb),water);
       }
     #endif
-    float grain=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if(d<1200.) {
-      float ao=occlusion(uv,p,grain);
+      float ao=occlusion(uv,p);
       rgb*=mix(vec3(ao,ao,ao*.95+.05),vec3(1.),smoothstep(600.,1200.,d));
     }
     if(d<clip.y) {
@@ -205,7 +254,7 @@ const finish=/* glsl */`
     rgb*=1.08-.21*dot(uv-.5,uv-.5);
     gl_FragColor=vec4(expose(rgb),1.);
     #include <colorspace_fragment>
-    gl_FragColor.rgb+=(grain-.5)/255.;
+    gl_FragColor.rgb+=(grain()-.5)/255.;
   }
 `
 
@@ -220,20 +269,25 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     samples:mobile?0:Math.max(0,...samples.filter(n=>n<=4))
   })
   const pixel=new THREE.Vector2(), inverseLens=new THREE.Vector2()
-  const material=new THREE.ShaderMaterial({
-    depthWrite:false, depthTest:false,
-    uniforms:{
-      frame:{value:target.texture},depths:{value:target.depthTexture},
-      clip:{value:new THREE.Vector2(camera.near,camera.far)},
-      pixel:{value:pixel},inverseLens:{value:inverseLens},
-      viewToWorld:{value:camera.matrixWorld},sun:{value:direction},seconds:clock
-    },
-    defines:mobile?{TAPS:6}:{TAPS:24,REFLECTIONS:1},
-    vertexShader:'void main(){ gl_Position=vec4(position.xy,0.,1.); }',
-    fragmentShader:finish
+  const clip=new THREE.Vector2(camera.near,camera.far)
+  const uniforms={depths:{value:target.depthTexture},clip:{value:clip},pixel:{value:pixel},inverseLens:{value:inverseLens}}
+  const geometry=new THREE.PlaneGeometry(2,2)
+  function pass(fragmentShader:string,defines:Record<string,number>,extra:Record<string,THREE.IUniform>={}) {
+    const mesh=new THREE.Mesh(geometry,new THREE.ShaderMaterial({
+      depthWrite:false,depthTest:false,uniforms:{...uniforms,...extra},defines,fragmentShader,
+      vertexShader:'void main(){ gl_Position=vec4(position.xy,0.,1.); }'
+    }))
+    mesh.frustumCulled=false
+    return mesh
+  }
+  const ao=mobile?{
+    target:new THREE.WebGLRenderTarget(1,1,{format:THREE.RedFormat,depthBuffer:false}),
+    quad:pass(shadowMask,{TAPS:6})
+  }:null
+  const quad=pass(finish,ao?{FILTER_AO:1}:{TAPS:24,REFLECTIONS:1},{
+    frame:{value:target.texture},mask:{value:ao?.target.texture},
+    viewToWorld:{value:camera.matrixWorld},sun:{value:direction},seconds:clock
   })
-  const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),material)
-  quad.frustumCulled=false
   const screen=new THREE.Camera()
   // Sees nothing: it only redraws the shadow map, around the same point of view.
   const blind=new THREE.PerspectiveCamera(1,1,.01,.02)
@@ -241,9 +295,10 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   const draw=(scene:THREE.Scene,levels:Levels,light:THREE.Frustum)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
+    ao?.target.setSize(pixel.x,pixel.y)
     pixel.set(1/pixel.x,1/pixel.y)
     const m=camera.projectionMatrix.elements
-    material.uniforms.clip.value.set(camera.near,camera.far)
+    clip.set(camera.near,camera.far)
     inverseLens.set(1/m[0],1/m[5])
     renderer.info.reset()
     renderer.setRenderTarget(target)
@@ -254,15 +309,23 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     }
     levels.seen(camera.position)
     renderer.render(scene,camera)
+    if (ao) {
+      renderer.setRenderTarget(ao.target)
+      renderer.render(ao.quad,screen)
+    }
     renderer.setRenderTarget(null)
     renderer.render(quad,screen)
   }
   // Shaders depend on the render target, so they must be compiled with the one they are drawn into.
   async function compile(models:THREE.Object3D,scene:THREE.Scene) {
     renderer.setRenderTarget(target)
-    const ready=Promise.all([renderer.compileAsync(models,camera,scene),renderer.compileAsync(scene,camera)])
+    const ready=[renderer.compileAsync(models,camera,scene),renderer.compileAsync(scene,camera)]
+    if (ao) {
+      renderer.setRenderTarget(ao.target)
+      ready.push(renderer.compileAsync(ao.quad,screen))
+    }
     renderer.setRenderTarget(null)
-    await Promise.all([ready,renderer.compileAsync(quad,screen)])
+    await Promise.all([...ready,renderer.compileAsync(quad,screen)])
   }
   return Object.assign(draw,{compile})
 }
