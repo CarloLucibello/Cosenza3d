@@ -26,6 +26,9 @@ import './suolo.ts'
 import './superfici.ts'
 
 const query=new URLSearchParams(location.search)
+// Reloaded after starting from the site, the game still shares its history with that page: see site/schermo-intero.ts.
+const address=location.pathname
+window.addEventListener('popstate',()=>{ if (location.pathname!==address) location.reload() })
 const assets=new THREE.LoadingManager()
 const downloadShare=50
 let reached=0
