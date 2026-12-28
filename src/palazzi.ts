@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
-import { tileTint } from './materials.ts'
+import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
 
@@ -87,6 +87,7 @@ export function blockColours(data:Building[]) {
 
 const cell=(column:number,row:number,floors:number):Point=>[column,32*row+8+floors]
 export const blank=cell(.5,6,.5)
+const entranceHeight=2.5
 
 // Repeating cutout for the ironwork, including its shadow. One panel per side of a balcony.
 const bars=new THREE.DataTexture(new Uint8Array(16*64*4),16,64)
@@ -105,6 +106,28 @@ export const railing=new THREE.MeshLambertMaterial({
 
 function sheet(out:Batch,points:Vec[],color:THREE.Color,facing:Vec,uv:Point[]=points.map(()=>blank)) {
   for (let i=2;i<points.length;i++) tri(out,[points[0],points[i-1],points[i]],color,facing,[uv[0],uv[i-1],uv[i]])
+}
+
+function streetBands(bays:number,length:number,groundAt:(t:number)=>number) {
+  const bands:{left:number,right:number,low:number,high:number}[]=[]
+  const steps=Math.ceil(length/bays)
+  let high=-Infinity
+  for (let bay=0;bay<bays;bay++) {
+    let foot=Infinity, shoulder=-Infinity
+    for (let j=0;j<=steps;j++) {
+      const y=groundAt((bay+j/steps)/bays)
+      foot=Math.min(foot,y)
+      shoulder=Math.max(shoulder,y)
+    }
+    const last=bands.at(-1), right=(bay+1)/bays
+    if (last && (right-last.left)*bays<=48 && Math.max(last.high,shoulder)-Math.min(last.low,foot)<=.34) {
+      last.right=right
+      last.low=Math.min(last.low,foot)
+      last.high=Math.max(last.high,shoulder)
+    } else bands.push({left:bay/bays,right,low:foot,high:shoulder})
+    high=Math.max(high,shoulder)
+  }
+  return {bands,high}
 }
 
 export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean) {
@@ -142,7 +165,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
     })
     const ledged=info.map(s=>!!look.ledge && !(mobile && look.family==='casa') && s.open && s.length>=(look.family==='casa'?5:look.family==='mattoni'?5.5:7.5) && b.h>=(look.family==='casa'?5.5:8))
     sides.forEach((side:Wall,i)=>{
-      const {a,b:c,normal,shared}=side, {length,spot,cuts,tops,low,next,hidden,upper,joined}=info[i]
+      const {normal,shared}=side, {length,spot,cuts,tops,low,next,hidden,upper,joined}=info[i]
       if (length<.02 || joined) return
       const facing:Vec=[normal[0],0,normal[1]]
       const at=([x,z]:Point,y:number):Vec=>[x,y,z]
@@ -167,28 +190,66 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       }
       if (shared && !upper || length<2) plain(hidden,low)
       else {
-        const street=Math.min(ground(...a),ground(...c),ground(...spot(.5)))
-        const base=upper?hidden:street-1.2
-        // Fit the inferred floors below the actual eaves, including on sloping streets.
-        const height=top-street
-        const floors=upper?0:Math.max(0,Math.min(look.floors-1,Math.floor((height-2.6)/2.65)))
-        const storey=upper?3.2:THREE.MathUtils.clamp(height/(floors+1),2.65,3.8)
-        const split=upper?base:top-floors*storey
-        if (parapet) plain(top,low,wall)
-        if (look.family==='capannone') {
-          const foot=upper?base:street, head=Math.min(top,foot+4.6)
-          plain(head,top,wall)
-          if (!upper && head>foot+2) face(0,1,foot,head,column,column+bays,6,1,0)
-          else plain(foot,head,wall)
-          plain(base,foot,wall)
-        } else if (upper) {
-          face(0,1,base,top,column,column+bays,look.row,(top-base)/storey,0)
-        } else if (top>base) {
-          // One quad for the whole wall. The last storey switches to the entrance row in the shader.
-          const use=look.ground==='garage'?2:look.ground==='homes' || length<12?3:1
-          face(0,1,base,top,column,column+bays,look.row+8*use,16+Math.min(7,(split-base)/storey),16-floors)
+        const streetAt=(t:number)=>{
+          const [x,z]=spot(t)
+          return Math.max(ground(x,z),ground(x+.15*normal[0],z+.15*normal[1]))
         }
-        if (ledged[i]) balconies(i,top,Math.min(floors,12),storey,split,bays,facing)
+        const {bands,high}=streetBands(bays,length,streetAt)
+        const solid=(from:number,to:number,y0:number,y1:number)=>{
+          if (y1>y0+.001) sheet(walls,[point(from,y0),point(to,y0),point(to,y1),point(from,y1)],wall,facing)
+        }
+        if (parapet) plain(top,low,wall)
+        if (upper) {
+          const foot=high<=hidden?hidden:Math.max(hidden,top-3.2*Math.max(0,Math.floor((top-high-.06)/3.2)))
+          solid(0,1,hidden,foot)
+          if (top>foot+.02) face(0,1,foot,top,column,column+bays,look.row,(top-foot)/3.2,0)
+        } else if (look.family==='capannone') {
+          for (const {left,right,low,high} of bands) {
+            const base=low-1.2
+            const foot=high+.04, head=Math.min(top,foot+4.6)
+            if (head-foot<2.6 || high-low>.46) solid(left,right,base,top)
+            else {
+              solid(left,right,base,foot)
+              face(left,right,foot,head,column+left*bays,column+right*bays,6,1,0)
+              solid(left,right,head,top)
+            }
+          }
+        } else {
+          const street=Math.min(...[0,.5,1].map(t=>ground(...spot(t))))
+          const height=top-street
+          const inferred=Math.max(0,Math.min(look.floors-1,Math.floor((height-2.6)/2.65)))
+          const storey=THREE.MathUtils.clamp(height/(inferred+1),2.65,3.8)
+          const use=look.ground==='garage'?2:look.ground==='homes' || length<12?3:1
+          const stepped=bands.map(band=>{
+            const foot=band.high+.04
+            const possible=band.high-band.low<=.46
+            const clear=possible?foot+entranceHeight:band.high+.06
+            const floors=Math.max(0,Math.min(inferred,Math.floor((top-clear)/storey)))
+            return {...band,foot,floors,split:top-floors*storey,possible}
+          })
+          for (const {left,right,low,high,foot,floors,split,possible} of stepped) {
+            const base=low-1.2
+            if (top<=base+.001) continue
+            const row=look.row+8*use
+            const enough=possible && split-foot>=entranceHeight
+            // Keep the upstairs cells on the original floor grid and preserve their alternating columns.
+            const first=column+Math.round(left*bays)+4*((inferred-floors)%2)
+            const span=Math.round((right-left)*bays)
+            const rise=enough?Math.floor((split-foot)/storey*entranceUv):0
+            if (rise>=7*entranceUv) {
+              const head=foot+storey
+              solid(left,right,head,split)
+              face(left,right,base,head,first,first+span,row,17+(foot-base)/storey,16)
+              if (floors) face(left,right,split,top,first,first+span,look.row,16,16-floors)
+              continue
+            }
+            const u=Math.abs(rise-entranceUv)<=1 && split-storey>=high?first:first%8+8-(rise+1)*entranceUv
+            const limit=Math.max(base,split-7*storey)
+            solid(left,right,base,limit)
+            face(left,right,limit,top,u,u+span,row,16+(split-limit)/storey,16-floors)
+          }
+          if (ledged[i]) balconies(i,top,Math.min(inferred,12),storey,bays,facing,stepped)
+        }
       }
       const exposed=!shared || next!=null && low>next+.6
       if (!exposed || kind==='flat' || mobile && !tile) return
@@ -235,7 +296,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       }
     }
 
-    function balconies(i:number,top:number,floors:number,storey:number,split:number,bays:number,facing:Vec) {
+    function balconies(i:number,top:number,floors:number,storey:number,bays:number,facing:Vec,
+      bands:{left:number,right:number,split:number}[]) {
       const {every,wide,depth}=look.ledge!
       const spans:Point[]=[]
       if (continuous) spans.push([0,1])
@@ -245,15 +307,27 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           spans.push([(j+.08)/bays,(Math.min(bays,j+wide)-.08)/bays])
         }
       }
+      const {spot,length}=info[i]
+      const groundAt=([left,right]:Point)=>{
+        const steps=Math.ceil((right-left)*length), levels:number[]=[]
+        for (let j=0;j<=steps;j++) {
+          const [x,z]=spot(left+(right-left)*j/steps)
+          levels.push(ground(x+facing[0]*depth,z+facing[2]*depth))
+        }
+        return Math.max(...levels)
+      }
+      const grades=spans.map(span=>bands.reduce((high,{left,right,split})=>
+        span[0]<right && span[1]>left?Math.max(high,split):high,groundAt(span)+.2))
       for (let f=1;f<=floors;f++) {
         const y=top-f*storey
-        if (y<split-.1) break
         // Houses have only a few.
         if (look.family==='casa' && f>1 && f<floors) continue
-        for (const [l,r] of spans) {
+        for (const [j,[l,r]] of spans.entries()) {
+          // A balcony omitted on a slope must not move the tanks and stair heads on the roof.
+          const fabric=!mobile && rand()<=.085?canvas[Math.floor(rand()*canvas.length)]:undefined
+          if (y<grades[j]-.001) continue
           ledge(i,l,r,y,depth,facing)
-          if (mobile || rand()>.085) continue
-          const fabric=canvas[Math.floor(rand()*canvas.length)]
+          if (!fabric) continue
           const start=l+.05/bays, end=Math.min(r-.05/bays,start+1.6/bays)
           const cloth=(t:number,d:number,h:number):Vec=>{
             const [x,z]=info[i].spot(t)

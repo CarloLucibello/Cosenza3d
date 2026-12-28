@@ -30,6 +30,11 @@ export async function loadSurfaces(picture:(name:string,halve?:boolean)=>Promise
 // Cells of the plaster atlas with a full-height window, where balconies belong.
 const blank=(col:number,row:number)=>(col*3+row*5)%13===0
 export const frenchWindow=(col:number,row:number)=>!blank(col,row) && (col*5+row*3)%8<3
+export const plasterSill=(col:number,row:number)=>(frenchWindow(col,row)?127:105)/128
+export const plasterSpan=240
+const plasterStride=32
+// Negative U stores the first plain row together with up to 240 columns of the original UV.
+export const plasterU=(column:number,row:number)=>-((row+1)*plasterStride+.5+column/8)
 
 const spots=`
   varying vec3 vSpot;
@@ -141,6 +146,7 @@ export function masonry() {
 
 // v = 256·entrance + 32·family + 24 at the top of the ground floor, increasing one unit per storey down.
 // Walls without entrances (including blank panels) start at 8 below their family origin.
+export const entranceUv=64
 const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=>{
   const before=material.onBeforeCompile
   material.onBeforeCompile=(shader,renderer)=>{
@@ -155,17 +161,40 @@ const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=
     }
     shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
       #ifdef USE_MAP
-        ${historic?'if (vMapUv.y<4.) diffuseColor*=texture2D(historic,vMapUv); else':''} {
-        float atlasRow=floor(vMapUv.y/32.), down=vMapUv.y-atlasRow*32., column=vMapUv.x+floor(down)*4.;
+        ${historic?`if (vMapUv.y<4.) {
+          vec2 plasterUv=vMapUv;
+          if (plasterUv.x<0.) {
+            float firstPlain=floor(-plasterUv.x/${plasterStride}.)-1.;
+            plasterUv.x=mod(-plasterUv.x,${plasterStride}.)-.5;
+            vec2 wall=vec2(.02,.895)+.085*fract(8.*plasterUv);
+            vec2 texel=8.*(1.-plasterUv.y)>=firstPlain?wall:plasterUv;
+            diffuseColor*=textureGrad(historic,texel,dFdx(plasterUv),dFdy(plasterUv));
+          } else diffuseColor*=texture2D(historic,plasterUv);
+        } else`:''} {
+        float atlasRow=floor(vMapUv.y/32.), down=vMapUv.y-atlasRow*32., u=vMapUv.x;
+        // Negative u carries the distance to the threshold, in fractions of a storey.
+        float code=u<0. ? ceil(-u/${entranceUv}.) : 0.;
+        u+=code*${entranceUv}.;
+        float column=u+floor(down)*4., scaleV=1.;
         float entrance=floor(atlasRow/8.);
         atlasRow=mod(atlasRow,8.);
         if (entrance>.5 && down>=24.) {
           atlasRow=7.;
-          column=entrance<1.5?mod(vMapUv.x,4.):2.*entrance+mod(vMapUv.x,2.);
-          down=min(down-24.,.985);
+          column=entrance<1.5?mod(u,4.):2.*entrance+mod(u,2.);
+          down-=24.;
+          float foot=code>0.?(code-1.)/${entranceUv}.:1., head=max(0.,foot-1.);
+          if (foot==0. || down<head || down>foot) {
+            atlasRow=6.;
+            column=.5;
+            down=.5;
+          } else {
+            scaleV=1./(foot-head);
+            down=(down-head)*scaleV;
+          }
+          down=min(down,.985);
         }
         vec2 cell=vec2(column/8.,1.-(atlasRow+fract(down))/8.);
-        vec2 per=vec2(.125,-.125);
+        vec2 per=vec2(.125,-.125*scaleV);
         diffuseColor*=textureGrad(map,cell,dFdx(vMapUv)*per,dFdy(vMapUv)*per);
         }
       #endif

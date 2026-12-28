@@ -90,6 +90,23 @@ test('Il portale F ha la larghezza di shopOpenings, vetri a terra incassati e un
   near(span(inside(vertices(tight, 'details'), [-12, 0], [0, 4], [.079, .081]), 0).reduce((a, b) => b - a), 3.96)
 })
 
+test('La soglia supera entrambi gli stipiti e il pendio chiude i vani senza spazio', () => {
+  for (const mobile of [false,true]) {
+    // At the centre of the portal the street is level, but it rises at the right jamb.
+    const land=(x,z)=>z>=-.4 && x>-5.5 && x<-4.5?1.1:0
+    const house=probe({mobile,ground:land})
+    near(span(inside(vertices(house,'glass'),middle,[0,4]),1)[0],1.1+.04+.08)
+    const slope=probe({mobile,ground:(x,z)=>z>=-.4 && x>-8 && x<-4?6.3:0,rows:['WWW','WWW']})
+    for (const far of [false,true]) {
+      const windows=vertices(slope,far?'walls':'glass',far)
+      const panes=far?windows.filter(v=>v[2]>.29):windows
+      assert.equal(inside(panes,middle,[0,7]).length,0)
+      assert.ok(inside(panes,middle,second).length>0)
+      assert.ok(inside(panes,W,first).length>0)
+    }
+  }
+})
+
 test('La tenda copre da from a to, ha il bordo a out e i montanti scendono al suolo', () => {
   const canopy = { from: 2, to: 10, high: 3.4, low: 2.6, out: 2.8, color: '#d8c9a6' }
   const key = v => v.map(c => c.toFixed(4)).join()

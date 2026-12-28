@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { cellAtlas, frenchWindow, surface, tileTint, weather } from './materials.ts'
+import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, surface, tileTint, weather } from './materials.ts'
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, west } from './areas.ts'
@@ -300,39 +300,101 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
             base=low-parapet-floors*storey
             quad(details,point(0,street),point(1,street),point(1,base),point(0,base),wall,facing)
           }
-          const uv=(t:number,y:number):Point=>[(column+t*bays)/8,1-(row+(low-parapet-y)/storey)/8]
-          const top=low-parapet, corners:[number,number][]=[[0,base],[1,base],[1,top],[0,top]]
-          if (parapet) quad(details,point(0,top),point(1,top),point(1,low),point(0,low),wall,facing)
-          for (const loop of [[0,1,2],[0,2,3]]) {
-            const before=walls.colors.length
-            tri(walls,loop.map(j=>point(...corners[j])),wall,facing,loop.map(j=>uv(...corners[j])))
-            if (walls.colors.length===before) continue
-            // Damp and dirt towards the street.
-            for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<top-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.88
-          }
-          if (detailed && !hole && !upper) {
-            const d=(Math.floor(rand()*bays)+.5)/bays, half=Math.min(.75,length/bays*.3)/length, foot=ground(...spot(d))-.3
-            const casing=half+.14/length
-            const door=rand()<.5?wood:frame
-            if(!shop) {
-              quad(fixtures,point(d-casing,foot,.04),point(d+casing,foot,.04),point(d+casing,foot+2.91,.04),point(d-casing,foot+2.91,.04),slabColor,facing)
-              quad(fixtures,point(d-half,foot,.08),point(d+half,foot,.08),point(d+half,foot+2.75,.08),point(d-half,foot+2.75,.08),door,facing)
+          const top=low-parapet
+          const grade=(from:number,to:number,out=0):[number,number]=>{
+            let min=Infinity, max=-Infinity
+            const samples=Math.max(2,Math.ceil((to-from)*length/.65))
+            for (let j=0;j<=samples;j++) {
+              const [x,,z]=point(from+(to-from)*j/samples,0,out), y=ground(x,z)
+              min=Math.min(min,y)
+              max=Math.max(max,y)
             }
+            return [min,max]
+          }
+          const furnished=detailed && !hole && !upper
+          const preferred=furnished?Math.floor(rand()*bays):0
+          const doorColor=furnished && rand()<.5?wood:frame
+          const wide=Math.min(.75,length/bays*.3)/length, narrow=.46/length, step=.24
+          function doorway(bay:number,half:number) {
+            const center=(bay+.5)/bays, casing=half+.14/length, left=center-casing, right=center+casing
+            const [min,front]=grade(left,right,step)
+            const foot=Math.max(front,grade(left,right,.04)[1],grade(left,right,.08)[1])+.025
+            const head=Math.min(foot+2.91,top-.08)
+            const [x,,z]=point(center,0,step)
+            if (head-foot<2.15 || foot-ground(x,z)>.39 || foot-min>.82) return
+            return {bay,center,half,left,right,foot,head}
+          }
+          const atBay=(bay:number)=>doorway(bay,wide)??doorway(bay,narrow)
+          let entrance=furnished && !shop?atBay(preferred):undefined
+          if (furnished && !shop) for (let offset=1;!entrance && offset<bays;offset++) {
+            if (preferred-offset>=0) entrance=atBay(preferred-offset)
+            if (!entrance && preferred+offset<bays) entrance=atBay(preferred+offset)
+          }
+          const limits=upper?null:Array.from({length:bays},(_,bay)=>{
+            const [,groundAtWindow]=grade((bay+.16)/bays,(bay+.84)/bays)
+            const clearance=entrance?.bay===bay?Math.max(groundAtWindow,entrance.head):groundAtWindow
+            const height=Math.max(0,(top-clearance-.11)/storey), floors=Math.floor(height)
+            return row+floors+(height>=floors+plasterSill((column+bay)%8,(row+floors)%8)?1:0)
+          })
+          if (parapet) quad(details,point(0,top),point(1,top),point(1,low),point(0,low),wall,facing)
+          for (let from=0;from<bays;) {
+            const limit=limits?.[from], columnStart=(column+from)%8
+            let to=from+1
+            while (to<bays && to-from<plasterSpan && limits?.[to]===limit) to++
+            const u=(n:number)=>limit===undefined?n/8:plasterU(n,limit)
+            const left=from/bays, right=to/bays, u0=u(columnStart), u1=u(columnStart+to-from)
+            const v0=1-(row+(top-base)/storey)/8, v1=1-row/8
+            const leftLow=point(left,base), rightLow=point(right,base), leftHigh=point(left,top), rightHigh=point(right,top)
+            for (const [points,uv] of [
+              [[leftLow,rightLow,rightHigh],[[u0,v0],[u1,v0],[u1,v1]]],
+              [[leftLow,rightHigh,leftHigh],[[u0,v0],[u1,v1],[u0,v1]]]
+            ] as [Vec[],Point[]][]) {
+              const before=walls.colors.length
+              tri(walls,points,wall,facing,uv)
+              if (walls.colors.length===before) continue
+              // Damp and dirt towards the street.
+              for (let k=1;k<=3;k++) if (walls.positions.at(-3*k+1)!<top-.01) for (let j=1;j<=3;j++) walls.colors[walls.colors.length-3*k+3-j]*=.88
+            }
+            from=to
+          }
+          if (furnished) {
+            if (entrance) {
+              const {center,half,left,right,foot,head}=entrance
+              quad(fixtures,point(left,foot,.04),point(right,foot,.04),point(right,head,.04),point(left,head,.04),slabColor,facing)
+              quad(fixtures,point(center-half,foot,.08),point(center+half,foot,.08),point(center+half,head-.16,.08),point(center-half,head-.16,.08),doorColor,facing)
+              const atGround=(t:number,out:number)=>{
+                const p=point(t,0,out)
+                p[1]=ground(p[0],p[2])-.06
+                return p
+              }
+              quad(fixtures,point(left,foot),point(right,foot),point(right,foot,step),point(left,foot,step),slabColor,up)
+              quad(fixtures,atGround(left,step),atGround(right,step),point(right,foot,step),point(left,foot,step),slabColor,facing)
+              const along:Vec=[(c[0]-a[0])/length,0,(c[1]-a[1])/length]
+              for (const [t,normal] of [[left,[-along[0],0,-along[2]]],[right,along]] as [number,Vec][])
+                quad(fixtures,atGround(t,0),atGround(t,step),point(t,foot,step),point(t,foot),slabColor,normal)
+            }
+            const floorLimit=shop?base:ground(...spot((preferred+.5)/bays))+2.6
             if (length>2.6) for (let f=0;f<9;f++) {
               const floor=low-parapet-(f+1)*storey+storey*.1
-              if (floor<(shop?base:foot+2.9)) break
+              if (floor<floorLimit) break
               for (let bay=0;bay<bays;bay++) {
                 if (!frenchWindow((column+bay)%8,(row+f)%8) || rand()<.22) continue
                 const center=(bay+.5)/bays, half=Math.min(.59,length/bays*.22)/length
                 const sill=floor+.14, head=floor+storey*.67
+                const width=Math.min(.95,length/bays*.42)
+                const left=center-width/length, right=center+width/length
+                const clear=row+f<limits![bay] && [0,.39,.78].every(out=>floor-.13>grade(left,right,out)[1]+.06)
                 if (rand()<.72) {
                   const frameColor=trim[Math.floor(tint()*trim.length)].clone().multiplyScalar(.92+tint()*.12)
-                  quad(fixtures,point(center-half-.035/length,head,.06),point(center+half+.035/length,head,.06),point(center+half+.035/length,head+.075,.06),point(center-half-.035/length,head+.075,.06),frameColor,facing)
-                  quad(fixtures,point(center-half-.05/length,sill-.035,.13),point(center+half+.05/length,sill-.035,.13),point(center+half+.05/length,sill+.04,.13),point(center-half-.05/length,sill+.04,.13),frameColor,facing)
+                  if (clear) {
+                    quad(fixtures,point(center-half-.035/length,head,.06),point(center+half+.035/length,head,.06),point(center+half+.035/length,head+.075,.06),point(center-half-.035/length,head+.075,.06),frameColor,facing)
+                    quad(fixtures,point(center-half-.05/length,sill-.035,.13),point(center+half+.05/length,sill-.035,.13),point(center+half+.05/length,sill+.04,.13),point(center-half-.05/length,sill+.04,.13),frameColor,facing)
+                  }
                 }
-                balcony(fixtures,point,length,(bay+.5)/bays,floor,Math.min(.95,length/bays*.42),facing)
+                if (clear) balcony(fixtures,point,length,center,floor,width,facing)
                 if (accents()<.13) {
                   const tint=canvas[Math.floor(accents()*canvas.length)]
+                  if (!clear) continue
                   const l=center-half*1.48, r=center+half*1.48
                   const a=point(l,head-.33,.96), p=point(r,head-.33,.96)
                   quad(fixtures,point(l,head+.21),point(r,head+.21),p,a,tint,up)
@@ -340,7 +402,10 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
                 }
               }
             }
-            if (rand()<.35) quad(fixtures,point(.12/length,base,.1),point(.24/length,base,.1),point(.24/length,low,.1),point(.12/length,low,.1),edge,facing)
+            if (rand()<.35) {
+              const left=.12/length, right=.24/length, foot=Math.max(base,grade(left,right,.1)[1])
+              if (foot<low) quad(fixtures,point(left,foot,.1),point(right,foot,.1),point(right,low,.1),point(left,low,.1),edge,facing)
+            }
           }
         }
         const exposed=!shared || next!=null && low>next+.6
