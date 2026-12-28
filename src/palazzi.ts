@@ -3,6 +3,7 @@ import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, u
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
+import type { Front } from './segni.ts'
 
 export type Profile={
   section:number
@@ -250,7 +251,10 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             solid(left,right,base,limit)
             face(left,right,limit,top,u,u+span,row,16+(split-limit)/storey,16-floors)
           }
-          if (ledged[i]) balconies(i,top,Math.min(inferred,12),storey,bays,facing,stepped)
+          const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:'fronte',era:b.profile?.era??11,use:b.profile?.use??'residential',
+            bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
+          if (ledged[i]) balconies(i,top,Math.min(inferred,12),storey,bays,facing,stepped,front)
+          sector.notes?.push(front)
         }
       }
       const exposed=!shared || next!=null && low>next+.6
@@ -299,7 +303,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
     }
 
     function balconies(i:number,top:number,floors:number,storey:number,bays:number,facing:Vec,
-      bands:{left:number,right:number,split:number}[]) {
+      bands:{left:number,right:number,split:number}[],front:Front) {
       const {every,wide,depth}=look.ledge!
       const spans:Point[]=[]
       if (continuous) spans.push([0,1])
@@ -329,6 +333,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const fabric=!mobile && rand()<=.085?canvas[Math.floor(rand()*canvas.length)]:undefined
           if (y<grades[j]-.001) continue
           ledge(i,l,r,y,depth,facing)
+          front.balconies.push({from:l,to:r,y,depth})
           if (!fabric) continue
           const start=l+.05/bays, end=Math.min(r-.05/bays,start+1.6/bays)
           const cloth=(t:number,d:number,h:number):Vec=>{

@@ -5,6 +5,7 @@ import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type
 import { center, east, north, west } from './areas.ts'
 import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, railing, type Profile } from './palazzi.ts'
 import { addContext, type Block } from './context.ts'
+import { facadeDetails, type Front } from './segni.ts'
 
 export type Building = {
   id: string
@@ -32,7 +33,7 @@ export type Building = {
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[] }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -202,12 +203,12 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
 
 export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
   const zones=new Map<number,Sector>(), district=[west,north,east].includes(area), standIns=new Map<number,Block[]>()
-  const looks=buildingLooks(data), tones=blockColours(data), side=4
+  const looks=buildingLooks(data), tones=blockColours(data), side=4, notes:Front[]=[]
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch()})
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),notes})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     const profile=b.profile
@@ -498,6 +499,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     }
     if (!district && !zone.isEmpty()) addContext(scene,standIns.get(key)!,ground,area,{zone,beyond:afar},mobile,true)
   }
+  facadeDetails(scene,notes,mobile)
 }
 
 function boundsOf({positions}:Batch) {
