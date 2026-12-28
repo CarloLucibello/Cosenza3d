@@ -17,7 +17,8 @@ const FRONTS: [string, number, number[], number[]][] = [
   ['Palazzo bugnato', 0, [2, 10.6, 21.6, 30], [6, 16.1, 26]],
   ['Palazzo rosa con cantonali', 0, [8.6, 17.3, 24.2], [9.8]],
   ['Palazzo arancione con attico', 0, [4.8, 12.8, 21.4], [16.3]],
-  ['Ex clinica Santoro', 0, [5.2, 14.7, 23.6], [5.3, 14.6]],
+  ['Ex clinica Santoro', 0, [18], [1, 5.3]],
+  ['Edificio a corte all’angolo', 0, [4, 14, 24], []],
   ['Condominio d’angolo con via Monte Santo', 0, [3.9, 15.4], []],
   ['Casa salmone accanto', 0, [2.6, 11, 21.7], [22]],
   ['Palazzo arancio a corte', 0, [3, 7.6, 12.6, 18, 27, 36], [12.6, 21.6]],
@@ -25,7 +26,7 @@ const FRONTS: [string, number, number[], number[]][] = [
   ['Condominio rosa verso', 0, [4, 14], []],
 ]
 // Lamps hung over the carriageway, [x, z] of the axis between the houses.
-const HUNG: [number, number][] = [[-463, -663.3], [-508.6, -648.2], [-556.6, -630.9], [-603, -613.6], [-634, -603.4]]
+const HUNG: [number, number][] = [[-461.1, -664], [-508.6, -648.2], [-556.6, -630.9], [-603, -613.6], [-634, -603.4]]
 
 export function dettagli(ground: Ground, mobile = false) {
   const k = new Kit(), palazzi = [...nord.palazzi, ...sud.palazzi]
@@ -64,30 +65,57 @@ export function dettagli(ground: Ground, mobile = false) {
     if (!mobile) slab('joint', w, s - .02, s + .02, .06, .08, y, y + 3.4)
   }
 
+  // The balconies of the tall neighbour have a deep concrete edge, read on the two photos of May 2026.
+  {
+    const { p, w } = front('Condominio con logge crema')
+    for (let i = 0; i < p.floors; i++) {
+      const y = w.level + p.ground + i * p.floor
+      slab('concrete', w, 0, w.length, 1.02, 1.12, y - .55, y + .22)
+      if (!mobile) for (const s of [0, w.length - .1]) slab('concrete', w, s, s + .1, 0, 1.02, y - .55, y + .22)
+    }
+  }
+
   // Former clinic: the roof over the loggias stands above the others, a grille on the left, a shop with a blue awning on the right.
   {
-    const { p, w } = front('Ex clinica Santoro'), y = eave(p, w), a = 5.4, b = 14.6
+    const { p, w } = front('Ex clinica Santoro'), y = eave(p, w), a = 5.4, b = 12.08
     slab('plaster', w, a, b, -5.6, 0, y, y + .95)
-    for (let i = 0; i < 3; i++) slab('dark', w, a + .4 + i * 3, a + 2.9 + i * 3, 0, .03, y + .55, y + .8)
+    for (let i = 0; i < 3; i++) slab('dark', w, a + .35 + i * 2.1, a + 2.15 + i * 2.1, 0, .03, y + .55, y + .8)
     const roof = (s: number, o: number, h: number) => w.at(s, o, y - w.level + h)
     k.face('eaves', [0, 1, 0], roof(a - .5, .95, 1.75), roof(b + .5, .95, 1.75), roof(b + .5, -6, 1.05), roof(a - .5, -6, 1.05))
     k.face('eaves', [0, -1, 0], roof(a - .5, .95, 1.5), roof(b + .5, .95, 1.5), roof(b + .5, -6, .9), roof(a - .5, -6, .9))
     k.face('eaves', [w.n[0], 0, w.n[1]], roof(a - .5, .95, 1.5), roof(b + .5, .95, 1.5), roof(b + .5, .95, 1.75), roof(a - .5, .95, 1.75))
     for (const [s, e] of [[a - .5, -1], [b + .5, 1]]) k.face('eaves', [w.d[0] * e, 0, w.d[1] * e], roof(s, .95, 1.5), roof(s, .95, 1.75), roof(s, -6, 1.05), roof(s, -6, .9))
-    for (const [s0, s1] of [[0, a - .5], [b + .5, w.length]]) slab('eaves', w, s0, s1, -.3, .6, y + .28, y + .48)
+    for (const [s0, s1] of [[0, a - .5], [b + .5, w.length]]) slab('eaves', w, s0, s1, -.3, .6, y - .02, y + .2)
+    const base = street(w, 3)
+    slab('pane', w, 2.16, 3.56, .005, .02, base + 2.55, base + 4.7)
+    slab('tile', w, b + .5, w.length, -.3, .64, y + .2, y + .28)
+    slab('pipe', w, 18.3, 18.37, .02, .09, street(w, 18.3), w.level + p.ground)
+    // At the back of the portico a travertine wall with a barred window, not a shop front.
+    const back = mobile ? -.04 : -2.35, floor = street(w, 9)
+    slab('travertine', w, a + .05, b - .05, back, back + .02, floor, w.level + p.ground - .55)
+    slab('pane', w, 8.6, 10, back + .02, back + .03, floor + 1, floor + 3.5)
+    slab('pane', w, 5.9, 6.8, back + .02, back + .05, floor + 2.7, floor + 3.3)
+    slab('pane', w, 13.5, 17.12, .02, .1, floor + 2.6, floor + 5.35)
+    slab('navy', w, 13.5, 17.12, .1, .16, floor + 4.25, floor + 5.35)
+    slab('joint', w, 13.5, 17.12, .1, .12, floor + 2.6, floor + 3.6)
     if (!mobile) {
-      const base = street(w, 3)
-      for (let i = 0; i <= 8; i++) slab('iron', w, 2 + i * .22, 2.05 + i * .22, .02, .2, base + 1.2, base + 3.2)
-      for (const h of [1.25, 2.2, 3.1]) slab('iron', w, 1.95, 3.85, .02, .2, base + h, base + h + .05)
+      for (const h of [.55, 1]) slab('joint', w, 3.6, 11.6, .5, .54, floor + h, floor + h + .045)
+      for (let i = 0; i <= 5; i++) slab('joint', w, 3.6 + i * 1.6, 3.645 + i * 1.6, .5, .54, floor - .1, floor + 1)
+      for (let i = 0; i <= 9; i++) {
+        slab('lamp', w, 2.1 + i * .165, 2.13 + i * .165, .08, .11, base + 2.45, base + 4.8)
+        slab('lamp', w, 8.6 + i * .152, 8.63 + i * .152, back + .1, back + .13, floor + 1, floor + 3.5)
+      }
+      for (const h of [2.55, 3.6, 4.65]) slab('lamp', w, 2.04, 3.68, .02, .13, base + h, base + h + .04)
+      for (const h of [1.1, 2.2, 3.35]) slab('lamp', w, 8.55, 10.05, back + .03, back + .15, floor + h, floor + h + .04)
     }
     // The first loggia is closed by white panels, with the air conditioners in front.
     const low = w.level + p.ground
-    slab('panel', w, 8.7, 13.9, -.75, -.7, low + .02, low + p.floor - .34)
+    slab('panel', w, 7.6, 11.3, -.75, -.7, low + .02, low + p.floor - .34)
     if (!mobile) {
-      for (const e of [10.4, 12.1]) slab('joint', w, e - .02, e + .02, -.7, -.68, low + .02, low + p.floor - .34)
-      for (const [e, h] of [[6.3, 2.2], [6.3, 1.2], [12.6, .1]]) slab('panel', w, e, e + .8, -.6, -.3, low + h, low + h + .58)
+      for (const e of [8.9, 10.1]) slab('joint', w, e - .02, e + .02, -.7, -.68, low + .02, low + p.floor - .34)
+      for (const [s0, s1, o, h] of [[5.5, 5.9, -.05, 2.3], [5.5, 5.9, -.05, 1.4], [10.3, 11.1, -.3, .1]]) slab('panel', w, s0, s1, s1 - s0 > .5 ? o - .3 : o - .8, o, low + h, low + h + .58)
     }
-    const s = 21.4, top = street(w, s) + 2.9
+    const s = 15.31, top = street(w, s) + 3.1
     k.face('awning', [w.n[0], 1, w.n[1]], w.at(s - 1.7, .05, top - w.level), w.at(s + 1.7, .05, top - w.level), w.at(s + 1.7, 1, top - .5 - w.level), w.at(s - 1.7, 1, top - .5 - w.level))
     k.face('awning', [w.n[0], 0, w.n[1]], w.at(s - 1.7, 1, top - .5 - w.level), w.at(s + 1.7, 1, top - .5 - w.level), w.at(s + 1.7, 1, top - .78 - w.level), w.at(s - 1.7, 1, top - .78 - w.level))
   }
@@ -119,8 +147,8 @@ export function dettagli(ground: Ground, mobile = false) {
   addPlants(trees)
 
   const group = k.build({
-    iron: paint(0x2a2c2e, 'smooth'), pipe: paint(0x5f4b41, 'smooth'), door: paint(0x5a3c2a, 'smooth'), dark: paint(0x5b5145, 'smooth'), eaves: paint(0xd9d2c0, 'smooth'), panel: paint(0xdfe0dc, 'smooth'), joint: paint(0xa9a79f, 'smooth'),
-    pale: paint(0xdfe1dc), stone: paint(0xc3bdb1), plaster: paint(0xdccfb2), awning: paint(0x2454b4, 'smooth'), lamp: paint(0x8b9294, 'smooth'),
+    iron: paint(0x2a2c2e, 'smooth'), pipe: paint(0x5f4b41, 'smooth'), door: paint(0x5a3c2a, 'smooth'), dark: paint(0x5b5145, 'smooth'), pane: paint(0x2c3236, 'smooth'), concrete: paint(0xc9c3b6, 'smooth'), travertine: paint(0x82786a, 'smooth'), navy: paint(0x274a86, 'smooth'), tile: paint(0x86402f, 'smooth'), eaves: paint(0xd9d2c0, 'smooth'), panel: paint(0xdfe0dc, 'smooth'), joint: paint(0xa9a79f, 'smooth'),
+    pale: paint(0xdfe1dc), stone: paint(0xc3bdb1), plaster: paint(0xdccfb2, 'smooth'), awning: paint(0x2454b4, 'smooth'), lamp: paint(0x8b9294, 'smooth'),
     globe: new THREE.MeshLambertMaterial({ color: 0xf5f0e2, emissive: 0x4a4638 }),
   })
   // The glowing globes cannot join the other meshes: from afar they are not worth a call.

@@ -238,7 +238,7 @@ export class Mason {
       const measured=f.side.shopOpenings?.[i], wide=measured!==undefined && measured>0 && Number.isFinite(measured)?Math.min(measured,bay-.24):usual
       const from=middle-wide/2, to=middle+wide/2, [x,,z]=this.point(f,middle,0,.8)
       const foot=Math.max(low+.6,ground(x,z),this.grade(f,from,to,ground)+.04)
-      const head=Math.min(high-(kind==='F'?.85:.55),foot+(kind==='O'?4.2:kind==='P'?3:kind==='W'?2.7:kind==='F'?2.65:kind==='Q'?(look.front ?? 3.15)+.5:look.front ?? 3.15))-(kind==='A' || kind==='Q'?wide/2*.55:0)
+      const head=Math.min(high-(kind==='F'?.85:.55),foot+(kind==='O'?Math.max(4.2,look.front ?? 0):kind==='P'?3:kind==='W'?2.7:kind==='F'?2.65:kind==='Q'?(look.front ?? 3.15)+.5:look.front ?? 3.15))-(kind==='A' || kind==='Q'?wide/2*.55:0)
       openings.push({from,to,low:kind==='W'?foot+1:foot,high:head,kind,margin:(bay-wide)/2})
     })
     let s=0
@@ -592,7 +592,8 @@ export class Mason {
       this.panel(details,f,0,w,y+.02,y+.4,.05,hex(look.quoins))
       this.panel(details,f,f.length-w,f.length,y+.02,y+.4,.05,hex(look.quoins))
     }
-    if (p.roof.kind!=='flat') {
+    // Without eaves (`over` under 5 cm) there is no moulding either.
+    if (p.roof.kind!=='flat' && (p.roof.over ?? .6)>=.05) {
       this.slab(f,0,f.length,eave-.34,eave-.12,.16,trim,false)
       this.slab(f,0,f.length,eave-.12,eave,.3,trim,false)
     }

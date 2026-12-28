@@ -41,6 +41,13 @@ test('I palazzi di via Isonzo coprono le sagome sostituite senza sovrapporsi', (
   assert.ok(extra * .25 < .03 * total, `${extra * .25} m² aggiunti su ${total.toFixed(0)}`)
 })
 
+test('L’ex clinica sta sul muro della sua scheda, con gli stessi piani', () => {
+  const { muro, piani } = JSON.parse(readFileSync(new URL('../docs/riferimenti/facciate/santoro.json', import.meta.url)))
+  const p = palazzi.find(q => q.name === 'Ex clinica Santoro'), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
+  assert.ok(far(p.ring[0], muro.a) < .1 && far(p.ring[1], muro.da) < .1, 'estremi del fronte')
+  for (const [i, { a }] of piani.entries()) assert.ok(Math.abs(p.street + p.ground + i * p.floor - a) < .1, piani[i].nome)
+})
+
 test('Le finiture dei singoli piani si vedono anche da lontano', () => {
   const p = { name: 'prova', ring: [[0, 0], [-12, 0], [-12, -10], [0, -10]], ground: 4, floor: 3, floors: 3, look: { wall: '#cccccc' }, sides: { 0: { shops: '....', rows: ['WWWW'], storeys: [{ wall: '#aa3322', rustic: true }, undefined, { wall: '#774433', brick: true }] } }, roof: { kind: 'flat', equipment: false } }
   for (const mobile of [false, true]) {

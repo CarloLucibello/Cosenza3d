@@ -94,7 +94,7 @@ Le proposte scartate sono quasi tutte finestrini di auto e infissi dentro le log
 
 **Ex INPS.** Il secondo piano esce `WBBBBBW` senza correzioni e i quattro piani coincidono con la [descrizione fatta a mano](../src/isonzo/inps.ts). I centri delle campate distano al massimo 0,3 m. Posa e quote dei piani sono le stesse, quindi il confronto riguarda solo la lettura delle aperture.
 
-**Ex clinica Santoro.** Il modello trova le nove finestre laterali e nessuna delle tre logge. La nuova posa e una misura manuale separata indicano che il fronte è largo 18–19 m, non i 24,6 del lato della sagoma usato nel gioco, e i piani alti circa 3,9 m invece di 4,5. Le due misure differiscono fra loro fino a 1 m. Il modello di via Isonzo non è stato cambiato.
+**Ex clinica Santoro.** Il modello trova le nove finestre laterali e nessuna delle tre logge. La scheda era stata aperta sull’isolato sbagliato, come il modello del gioco: il fronte misurava 18–19 m contro i 24,6 della sagoma, e quella differenza era il segnale. La clinica è all’angolo con via Monte Santo, dove il fronte è di 18,7 m. [Come si è capito](places/via-isonzo.md#dove-si-trova-lex-clinica)
 
 ### La posa trovata da sola
 
@@ -103,9 +103,11 @@ Prova del 28 dicembre 2026. Sulle quattro foto con posa già risolta a mano l'er
 | Foto | Lungo il muro | In altezza | Fiducia |
 |---|---:|---:|---|
 | Ex INPS | 0,7 m | 0,5 m | incerta |
-| Ex clinica Santoro | 0,9 m | 0,5 m | incerta |
 | Riforma, foto del 2026 | 1,5 m | 0,2 m | incerta |
 | Riforma, foto del 2018 | 1,8 m | 0,4 m | probabile |
+| Ex clinica Santoro | 0,6 m | 2,2 m | sicura |
+
+La riga della Santoro è stata rifatta sul muro giusto. Sull'isolato sbagliato, dove la cercavamo all'inizio, il programma la dava «incerta» con un punteggio di 30,3. Su quello giusto dà 48,3 e «sicura». Riconosce il palazzo, ma sbaglia la scala: in altezza conviene la posa a mano, che mette la gronda di fronte a mezzo metro dal LiDAR invece che a due.
 
 Poi undici foto di sei palazzi mai descritti, giudicate a occhio sulla sovrapposizione.
 
@@ -138,6 +140,7 @@ Una foto chiara richiede circa 15–20 secondi con 14 processori, una incerta 50
 ## Limiti
 
 - La ricerca della posa conosce solo sagome e quote LiDAR del 2009–2014. Non riesce sui monumenti che nelle sagome non hanno la loro forma, come il Duomo, né di notte. Fatica sulle viste molto radenti e su quelle con poco cielo.
+- La ricerca parte dal palazzo indicato nel catalogo e non lo mette in dubbio: su un isolato sbagliato può trovare lo stesso una posa plausibile. Se la larghezza o il numero dei piani non tornano con la sagoma, controlla prima di tutto che cosa si vede ai lati e oltre la traversa.
 - Un errore di 1–2 m lungo il muro sposta tutte le aperture insieme. Le distanze fra loro restano giuste, ma la prima campata va controllata.
 - I piani si ricavano dalle file di finestre: il piano terra e i mezzanini sono spesso da correggere.
 - Il muro è un piano solo: corpi arretrati e risvolti vogliono una scheda a testa.

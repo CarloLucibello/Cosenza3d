@@ -37,7 +37,7 @@ La posizione della fotocamera si ricava dagli spigoli dei palazzi, noti dalle sa
 |---|---:|---|---|
 | Vista verso ovest | 7 spigoli | fino a 12 pixel su 2048 | (−491, −652), azimut 254° |
 | Ex INPS | fascia, portico e uno spigolo | circa 0,2 m sulle quote | (−495, −656), azimut 201° |
-| Ex clinica | gronda e allineamento delle finestre | circa 0,5 m | (−631, −597), azimut 24° |
+| Ex clinica | gronda, spigolo est, marcapiani e finestre | circa 0,4 m sulle quote del palazzo di fronte | (−461, −657), azimut 20° |
 | Agosto, raddrizzata | 6 spigoli | circa 1 m in orizzontale, quote incerte | (−585, −620), azimut 59° |
 
 Le prime tre pose sono nel [manifesto dei confronti](../riferimenti/confronti/issue-61.json). Per ripeterle: `npm run confronti -- isonzo-ovest isonzo-inps isonzo-clinica`. Per una strada nuova usa lo [strumento per le facciate](../facciate.md), che fa gli stessi conti e conserva le decisioni.
@@ -52,17 +52,31 @@ La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carr
 | Palazzo bugnato `8cc1…` | Cinque campate su sei, bugnato, colori, persiane, zoccolo | Campata est, portone, fianchi e retro |
 | Palazzo rosa `b690…` est | Sette campate, portale, marcapiani, prima campata sul fianco | Resto del fianco, retro |
 | Palazzo arancione `b690…` ovest | Metà est del fronte, portale, attico | Metà ovest, ultimi due piani |
-| Ex clinica Santoro, civico 38 `7d9e…` | Tutto il fronte | Piano terra dietro le auto, corpi interni |
-| Condominio a balconi `7d9e…` ovest | Bordo dei balconi | Campate e piano terra |
+| Ex clinica Santoro, civico 38 `7666…:1` | Tutto il fronte | Piano terra dietro le auto, porta e finestre su via Monte Santo, viste solo dall’alto |
+| Edificio a corte fra via Sabotino e via Monte Grappa `7d9e…` | Colore, gronda e fianco est, da lontano | Campate, balconi e piano terra |
 | Palazzo arancio a corte `42a4…` | Metà ovest del fronte, prima campata su via Monte San Michele | Metà est, portone, altri lati |
 | Casa salmone, civico 65 `d527…` | Piano terra | Piani alti |
-| Condominio con logge crema `7666…` | Primo piano e serrande, balconi in alto. L'attribuzione è probabile | Fianchi, campate sopra il secondo piano |
+| Condominio con logge crema `7666…:2`-`:4` | Primo piano e serrande, spigolo est e passo dei piani accanto alla clinica. L'attribuzione è probabile | Fianchi, campate sopra il secondo piano |
+| Casa d’angolo a est di via Monte Santo `932e…` | Due campate del fianco, cornice e tetto | Tutto il resto |
 | Isolato verso la scalinata `52d2…` | Spigolo su via Monte Grappa | Tutto il resto |
 | Casa chiara `0005…` | Colore, da lontano | Campate e aperture |
 | Palazzo ocra `a875…` | Fronte sulla scalinata, zoccolo in pietra | Fronte su via Sabotino, ultimo piano del corpo in salita, retri |
-| Angoli con via Monte Santo `932e…`, `4cda…`, `7666…` est | Nulla | Tutto, con piani e volumi dal LiDAR |
+| Angolo con via Monte Santo `4cda…` | Nulla | Tutto, con piani e volumi dal LiDAR |
 
 I due angoli a est di via Monte Santo verso il Corso restano quelli di [Corso sud](corso-mazzini-sud.md) e [Corso centro](corso-mazzini-centro.md).
+
+## Dove si trova l’ex clinica
+
+La clinica è all’angolo con via Monte Santo. Fino al 28 dicembre 2026 il gioco la metteva circa 170 m più a ovest, all’angolo con via Monte Grappa. Il civico 38 è [documentato](https://www.regione.calabria.it/wp-content/uploads/2024/04/decreto_5636_del_23-04-2024revoca-santoro.pdf#page=4), ma da solo non dice quale isolato sia.
+
+| Nella foto | Via Monte Santo | Via Monte Grappa |
+|---|---|---|
+| Fronte di circa 18,5 m | 18,7 m | 33 m |
+| Tetto rosso scuro a destra, gronda chiara a sinistra | Sì, nella vista aerea | Tetto piano marrone |
+| Vicino più alto attaccato a ovest | Condominio, 9 m più alto | Nessuno, c’è via Sabotino |
+| Oltre la traversa, casa a coppi con la gronda a 246,2-246,6 m | 245,5-246 m nel LiDAR | Palazzo con attico |
+
+L’ultima riga è la prova più forte: la foto è stata allineata alla sola clinica, e la gronda dall’altra parte della strada cade alla quota giusta. La fotocamera è fissata a 1,6 m dal suolo.
 
 ## Scalinata dei Leoni
 
@@ -101,15 +115,17 @@ La tabella riporta il costo all’integrazione iniziale di via Isonzo. Il volo �
 
 Le ultime tre voci vengono dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti il verso e il numero delle auto, il colore dei mattoni e della pietra, la sagoma dell'araucaria, i pannelli della prima loggia, i lampioni e la chioma degli alberelli.
 
-- **Il fronte dell’ex clinica è troppo largo.** Due misure del 28 dicembre 2026, indipendenti fra loro, danno 18–19 m e piani alti di circa 3,9 m. Il gioco usa l’intero lato della sagoma, 24,6 m, e 4,5 m. Prima di correggerlo serve lo spigolo ovest, nascosto dai balconi del vicino. [Prova](../facciate.md#prova-sulle-prime-tre-facciate)
+- **Dell’edificio a corte in via Monte Grappa non c’è una foto da vicino.** Volumi e quote vengono dal LiDAR, le campate sono stimate. → [#63](https://github.com/CarloLucibello/Cosenza3d/issues/63)
 
 ## Prima e dopo
 
-A sinistra il gioco prima della modifica, a destra dopo, dalla stessa posa.
+A sinistra il gioco prima della modifica, a destra dopo, dalla stessa posa. Le tre coppie sull’ex clinica sono del 28 dicembre 2026, quando è stata spostata. L’incrocio e la vista dall’alto precedono lo spostamento.
 
 ![Verso la scalinata](../volo/via-isonzo/ovest.jpg)
 ![Ex INPS](../volo/via-isonzo/inps.jpg)
-![Ex clinica Santoro](../volo/via-isonzo/clinica.jpg)
+![Ex clinica Santoro, dalla posa della foto](../volo/via-isonzo/clinica.jpg)
+![Angolo con via Monte Santo](../volo/via-isonzo/monte-santo.jpg)
+![Edificio a corte in via Monte Grappa](../volo/via-isonzo/monte-grappa.jpg)
 ![Scalinata dei Leoni](../volo/via-isonzo/scalinata.jpg)
 
 L’araucaria è stata ripresa di nuovo dalla stessa posa fotografica. [Prima](../volo/castello-isonzo/isonzo-prima.jpg) · [Dopo](../volo/castello-isonzo/isonzo-dopo.jpg)

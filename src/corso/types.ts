@@ -28,7 +28,7 @@ export type Look = {
   awning?: string | null                    // shop awnings
   bands?: boolean                           // string course at every floor
   pilasters?: string                        // vertical strips between bays
-  front?: number                            // height of the shop windows, default 3.15 m
+  front?: number                            // height of the shop windows, default 3.15 m, and of the porticoes O where above 4.2 m
   pier?: number                             // width of the piers between the O openings of a portico, default 0.55 m
   spandrel?: { color: string, motif?: string } // panel below a W window, optionally with a diamond motif
   loggiaColor?: string                      // inner walls of a recessed loggia
@@ -81,7 +81,7 @@ export type Palazzo = {
   look: Look
   sides?: Record<number, Side>              // by index of the side ring[i] → ring[i+1]
   // court = ridge halfway between the outline and a courtyard with as many corners
-  // pitch = rise over run (0.3), over = eaves overhang in metres (0.6), attic = parapet height of a flat roof (0.95)
+  // pitch = rise over run (0.3), over = eaves overhang in metres (0.6), under .05 no eaves and no cornice, attic = parapet height of a flat roof (0.95)
   roof: { kind: 'hip' | 'gable' | 'court' | 'flat', color?: string, pitch?: number, over?: number, attic?: number, equipment?: boolean } // rooftop heads and equipment, enabled by default
 }
 
