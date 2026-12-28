@@ -258,7 +258,25 @@ def nearest(valid, values, reach=None):
     return out
 
 
-def classify(kinds, feature, masks, houses1m, osm):
+def terrain_slope():
+    """Slope of the game's ground over 6 m in degrees, on the grid of 1 m of the sheet; flat outside `city`, where the survey is not read."""
+    import subprocess
+    path = CACHE / "quote1m.f32"
+    layout = subprocess.run(["node", "--experimental-strip-types", str(ROOT / "scripts/suolo.mjs"), str(path)], cwd=ROOT,
+                            check=True, capture_output=True, text=True).stdout
+    info = json.loads(layout.strip().splitlines()[-1])
+    heights = np.fromfile(path, np.float32).reshape(info["rows"], info["cols"])
+    heights = ndi.gaussian_filter(heights, 2)
+    gx = (np.roll(heights, -3, 1) - np.roll(heights, 3, 1)) / 6
+    gz = (np.roll(heights, -3, 0) - np.roll(heights, 3, 0)) / 6
+    degrees = np.degrees(np.arctan(np.hypot(gx, gz)))
+    out = np.zeros((Z1 - Z0, X1 - X0), np.float32)
+    top, left = info["north"] - Z0, info["left"] - X0
+    out[top:top + info["rows"], left:left + info["cols"]] = degrees
+    return out
+
+
+def classify(kinds, feature, masks, houses1m, osm, slope):
     """Combines the evidence on the grid of 1 m."""
     road, path, pave, water = (masks[k] for k in ("road", "path", "pave", "water"))
     density = ndi.uniform_filter(houses1m.astype(np.float32), 61)  # share of houses within 30 m
@@ -292,6 +310,15 @@ def classify(kinds, feature, masks, houses1m, osm):
     bed = ndi.binary_dilation(water, iterations=2)
     out[water | (bed & np.isin(out, (CROWN, INCOLTO, TERRA)))] = GHIAIA
     # Ground hidden by trees, shade and walls takes the class of the nearest ground; far from any it is earth in the open and paving in town.
+    # Asphalt, slabs and concrete do not lie on a bank: it is vegetation or earth, as beside it. A retaining wall by a road or a house may stay concrete.
+    steep = (slope > 18) & ~(road | pave | path | houses1m)
+    wall = (slope > 40) & (ndi.distance_transform_edt(~(road | pave | houses1m)) < 6)
+    on_bank = steep & np.isin(out, (ASFALTO, LASTRE, CEMENTO))
+    out[on_bank & wall] = CEMENTO
+    bank = on_bank & ~wall
+    ground_class = np.isin(out, (ERBA, INCOLTO, TERRA)) & ~bank
+    near_ground = nearest(ground_class, out, reach=20)
+    out[bank] = np.where(near_ground == CROWN, INCOLTO, near_ground)[bank]
     # A shaded verge belongs to the ground beside the road, not to the road.
     known = out != CROWN
     ground = known & ~(road | pave | path)
@@ -378,7 +405,8 @@ def main():
     clock("colour classes")
     houses1m = houses.reshape(houses.shape[0] // 2, 2, houses.shape[1] // 2, 2).mean((1, 3)) > .5
     osm = rasterise_osm(kinds.shape)
-    grid, town = classify(kinds, feature, masks, houses1m, osm)
+    slope = terrain_slope()
+    grid, town = classify(kinds, feature, masks, houses1m, osm, slope)
     clock("combined")
     cells = drop_islands(to_cells(majority(grid, 9)), 20)
     # Squares whose centre lies in a house are unknown: the shader leaves them out of the blend.

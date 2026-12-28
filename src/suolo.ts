@@ -37,6 +37,7 @@ const vec3 groundAlbedo[8]=vec3[8](${albedo.map(a=>`vec3(${a})`).join(',')});
 const float groundLuma[8]=float[8](${sheetLuma.join(',')});
 float gHeight=0.;
 float gTurf=0.;
+float gConcrete=0.;
 float groundByte(ivec2 c) {
   c=clamp(c,ivec2(0),groundCells-1);
   // The picture runs from north to south, the texture from south to north.
@@ -94,6 +95,7 @@ vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
     luma=groundLuma[k];
     gHeight=0.;
     gTurf=step(128.,far);
+    gConcrete=0.;
     return groundPatches(k,groundAlbedo[k],n2(p*.16+3.7),n2(p*.65+9.1));
   }
   vec2 g=(p-groundOrigin)*.5-.5;
@@ -133,6 +135,7 @@ vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
   }
   gHeight=relief;
   gTurf=dot(share,flag);
+  gConcrete=dot(share,step(2.5,kind)*(1.-step(3.5,kind)));
   // Where a wall meets the ground: a strip of earth and weeds along its foot.
   float away=mix(mix(wall.x,wall.y,f.x),mix(wall.z,wall.w,f.x),f.y);
   float foot=(1.-smoothstep(.12,.62,away+(nb-.5)*.55))*step(0.,away+.3)*(1.-smoothstep(40.,80.,dist));
@@ -184,6 +187,11 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         vec3 classed=groundNear(vGround,classLuma,known,dist);
         // The sheet only says how much lighter or darker than the average of its class the ground is.
         classed*=mix(1.,clamp(luma/classLuma,.45,1.6),.8);
+        // Concrete on a steep bank is a retaining wall: streaks of water run down it.
+        vec3 faceNormal=transpose(mat3(viewMatrix))*normalize(vNormal);
+        float faceSteep=1.-clamp(faceNormal.y,0.,1.);
+        float streak=n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*4.,dot(vGround,faceNormal.xz)*.12))*.65+.35*n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*17.,3.));
+        classed*=1.-.42*streak*smoothstep(.2,.35,faceSteep)*gConcrete*(1.-smoothstep(60.,160.,dist));
         // The large pitches (the flag of the class raster) are saturated green on the sheet: they keep it, with the grain of a lawn.
         float turf=gTurf*smoothstep(1.15,1.45,diffuseColor.g/max(diffuseColor.r,.01));
         vec3 sheet=diffuseColor.rgb*max(.5,1.+gHeight*.5);
