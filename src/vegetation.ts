@@ -151,13 +151,13 @@ vec3 barkColor(vec3 L, float seed, int k, out float rough) {
   vec3 col;
   if (k==0 && fract(seed*3.7)<.35) {
     // plane: pale, with olive and brown patches where the bark has flaked
-    col=mix(vec3(.2,.17,.11),vec3(.5,.46,.38),smoothstep(.38,.6,n3+.15*n1));
-    col*=.72+.4*ridge;
+    col=mix(vec3(.12,.1,.07),vec3(.31,.28,.22),smoothstep(.38,.6,n3+.15*n1));
+    col*=.8+.3*ridge;
   } else if (k==0) col=mix(vec3(.028,.022,.018),vec3(.15,.12,.093),ridge);
-  else if (k==1) col=mix(vec3(.045,.022,.016),vec3(.2,.092,.055),smoothstep(.3,.7,vnoise(vec3(L.x*4.,L.y*3.,L.z*4.)+seed*7.)*.6+n2*.4));
+  else if (k==1) col=mix(vec3(.04,.02,.015),vec3(.15,.07,.042),smoothstep(.3,.7,vnoise(vec3(L.x*4.,L.y*3.,L.z*4.)+seed*7.)*.6+n2*.4));
   else if (k==2) col=mix(vec3(.05,.027,.02),vec3(.16,.085,.06),ridge);
-  else if (k==3) col=mix(vec3(.04,.035,.03),vec3(.2,.185,.16),ridge);
-  else if (k==4) col=mix(vec3(.04,.036,.026),vec3(.17,.16,.12),ridge);
+  else if (k==3) col=mix(vec3(.035,.03,.026),vec3(.15,.138,.12),ridge);
+  else if (k==4) col=mix(vec3(.035,.032,.024),vec3(.14,.13,.1),ridge);
   else if (k==5) col=mix(vec3(.025,.02,.014),vec3(.11,.09,.065),ridge);
   else col=mix(vec3(.04,.03,.018),vec3(.14,.11,.06),ridge);
   return col*(.62+.38*smoothstep(0.,.9,L.y));
@@ -180,10 +180,14 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
         if (vTree.z>1.5) {
           vec4 leaf=texture2D(foliageMask,vMaskUv);
           diffuseColor=vec4(diffuseColor.rgb*leaf.rgb*${near?'1.7':'2.4'},leaf.a);
-        }${depth && !near ? `
+        }${depth && near ? `
+        else if (vTree.z>.5 && vAux.z>.5) {
+          float n=vnoise(vLocal*1.9+vTree.y*5.)*.6+vnoise(vLocal*5.+vTree.y*2.)*.4;
+          diffuseColor.a=step(.4,n);
+        }` : ''}${depth && !near ? `
         else if (vTree.z>.5) {
           float n=vnoise(vLocal*1.7+vTree.y*5.)*.55+vnoise(vLocal*4.3+vTree.y*2.)*.45;
-          diffuseColor.a=step(.34+.22*(1.-vTree.x),n);
+          diffuseColor.a=step(.1+.12*(1.-vTree.x),n);
         }` : ''}`)
     if (depth) {
       shader.vertexShader=shader.vertexShader.replace('#include <begin_vertex>',place+shrink+vertex+'vTree=vec4(tv,shape.w,part,shape.x); vLocal=treeP;')
@@ -197,6 +201,7 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
       const tleaf=near ? `
             // Wood, the dark inner volume, and cards of leaves lit from outside, darker inside and below.
             int kd=int(vTree.w+.5);
+            if (vTree.z>.5 && vTree.z<1.5 && vAux.z>.5) discard;
             if (vTree.z<.5) {
               float rough;
               diffuseColor.rgb=barkColor(vLocal,vTree.y,kd,rough);
@@ -267,9 +272,9 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
             float through=pow(clamp(-dot(normalize(vViewPosition),sunDirection),0.,1.),2.2);
             float away=smoothstep(-.1,.7,-dot(normal,sunDirection));
             ${near ? `float inside=.35+.65*clamp(vAux.x,0.,1.);
-            outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.55*through+.2*away)*inside*vec3(.95,1.12,.4);
+            outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.2*through+.07*away)*inside*vec3(1.,.98,.78);
             // Shaded foliage is about a fifth of the lit one, and greenish.
-            outgoingLight+=diffuseColor.rgb*vec3(.12,.16,.07);` : `outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.3*through+.1*away)*vec3(.95,1.1,.5);
+            outgoingLight+=diffuseColor.rgb*vec3(.12,.16,.07);` : `outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.12*through+.04*away)*vec3(1.,.98,.78);
             outgoingLight+=diffuseColor.rgb*vec3(.06,.08,.04);`}
           }
           #endif
@@ -380,8 +385,8 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
   shaders(depth,true,lod,branches,mobile)
   const mesh=new THREE.Mesh(geometry,material)
   mesh.customDepthMaterial=depth
-  // The shadow map is drawn with every plant in the far set: nearer levels never cast.
-  mesh.castShadow=lod!=='near'
+  // The map of the district is drawn with every plant in the far set, the sharp one near the camera with the levels that are seen from there.
+  mesh.castShadow=true
   mesh.receiveShadow=true
   mesh.frustumCulled=false
   mesh.visible=false
