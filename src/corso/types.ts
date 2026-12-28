@@ -7,7 +7,8 @@ import type { Point } from '../geo.ts'
  * A arched window, Z arched french window with its own balcony, Y the same on a shared balcony, . blank wall,
  * - blank wall behind a balcony shared with its neighbours.
  * Ground floor: S shop window, P main door, Q arched main door, A arched shop window, G lowered shutter,
- * H lowered shutter under a lunette, O open portico, W window, . blank wall.
+ * H lowered shutter under a lunette, O open portico, W window, F portal (rectangular opening, set-back glass door of two leaves
+ * down to the ground, wide flat surround), . blank wall.
  */
 export type Row = string
 
@@ -35,6 +36,12 @@ export type Look = {
   glass?: string                            // panes, where curtains or the sky lighten them; default a mix of dark ones
   head?: number                             // height of the tallest opening of a storey, default 2.5 m
   gate?: string                             // lowered shutters of the shops, default grey
+  // Measured sizes in metres, for a whole building, a side or one storey. A missing, non-finite or negative value means the usual one.
+  reveal?: number                           // how far the glass of the windows sits behind the wall, default .17 (phones draw .03: no reveals there)
+  balconyOut?: number                       // projection of the balconies B C Z Y, default 1.05, or .95 with a stone rail
+  balconyWidth?: number                     // width of the single balcony B Z, default min(2.5, .88 of the bay)
+  loggiaDepth?: number                      // how far the loggias L are set back, default 1.35; a loggia deeper than the volume is not checked
+  sill?: number                             // height of the sill of the windows W and A above the floor, default .95
 }
 
 export type Side = Partial<Look> & {
@@ -48,8 +55,14 @@ export type Side = Partial<Look> & {
   shopWidths?: number[]                     // the same for the ground floor
   storeys?: (Partial<Look> | undefined)[]   // what changes on single floors, from the first floor up; `rustic` here draws the joints of that floor
   openingWidths?: number[]                  // upper-floor opening widths in metres
+  shopOpenings?: number[]                   // the same for the ground floor, 0 or missing for the usual width; F has a surround of up to .26 m more on each side
   rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)
   fascia?: { labels: string[], color: string, background: string, start?: number } // start in metres from the left of the front
+  // Awnings over the pavement: s in metres from the left of the front, `high` at the wall and `low` at the outer edge in metres above the street
+  // level (`street`, else the mean ground of the ring), `out` the projection. Open at the sides, thin posts down to the ground (`posts` evenly spaced,
+  // default one every 3.5 m), a valance of `valance` m (default .22). People walk under them: cloth and posts add no collisions.
+  // Skipped: blank sides, and entries with a non-finite number, shorter than .3 m, with `low` above `high` or `out` under .3 m.
+  canopy?: { from: number, to: number, high: number, low: number, out: number, color: string, posts?: number, valance?: number }[]
 }
 
 export type Palazzo = {

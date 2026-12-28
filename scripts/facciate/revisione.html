@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisione della facciata</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --sfondo: #16171a; --pannello: #1f2126; --bordo: #373a41; --testo: #e8e9eb; --tenue: #a3a8b0; --accento: #6cb0ff;
+    --proposta: #ffb020; --osservato: #38d27a; --stimato: #b48cff; --piano: #ffe066; --visibile: #4dd0e1; --errore: #ff6b6b;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: grid; grid-template-rows: auto 1fr; background: var(--sfondo); color: var(--testo); font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
+  button, select, input { font: inherit; color: inherit; }
+  button { background: #2b2e35; border: 1px solid var(--bordo); border-radius: 5px; padding: 4px 11px; cursor: pointer; }
+  button:hover:not(:disabled) { background: #363a43; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primario { background: #1f5fae; border-color: #3b86e0; }
+  button.primario:hover:not(:disabled) { background: #2873cc; }
+  button.pericolo { border-color: #7a3a3a; }
+  button.piccolo { padding: 1px 7px; font-size: 12.5px; }
+  select, input[type=text], input[type=number] { background: #121317; border: 1px solid var(--bordo); border-radius: 4px; padding: 3px 6px; min-width: 0; }
+  input[type=number] { width: 5.6em; }
+  :focus-visible { outline: 2px solid var(--accento); outline-offset: 1px; }
+  kbd { font: 12px ui-monospace, monospace; background: #2b2e35; border: 1px solid var(--bordo); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; white-space: nowrap; }
+
+  #barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 7px 14px; background: var(--pannello); border-bottom: 1px solid var(--bordo); }
+  #barra h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  #barra label { display: flex; align-items: center; gap: 6px; color: var(--tenue); }
+  #barra .gruppo { display: flex; gap: 6px; align-items: center; }
+  #spazio { flex: 1; }
+  #cronometro { color: var(--tenue); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  #cronometro.pausa { opacity: .55; }
+  #stato { min-width: 14em; max-width: 34em; font-size: 13px; }
+  #stato.errore { color: var(--errore); }
+
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 372px; min-height: 0; }
+  #viste { min-width: 0; overflow-y: auto; padding: 10px 12px 16px; display: flex; flex-direction: column; gap: 10px; }
+  #prospetto-wrap { overflow: auto; scrollbar-gutter: stable; max-height: 72vh; border: 1px solid var(--bordo); border-radius: 6px; background: #101114; flex: none; }
+  #prospetto { display: block; outline-offset: -2px; }
+  #foto-wrap { flex: none; display: flex; justify-content: center; border: 1px solid var(--bordo); border-radius: 6px; background: #101114; }
+  #foto { display: block; }
+  #avvisi { display: flex; flex-direction: column; gap: 6px; }
+  #avvisi:empty { display: none; }
+  .avviso { padding: 7px 11px; border-radius: 6px; border: 1px solid #7a6420; background: #2b2410; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .avviso.errore { border-color: #8a3b3b; background: #301717; }
+  .avviso button { margin-left: auto; }
+  .titoletto { color: var(--tenue); font-size: 12.5px; margin: 0 0 3px; }
+
+  #pannello { overflow-y: auto; border-left: 1px solid var(--bordo); background: var(--pannello); padding: 4px 14px 20px; font-size: 13.5px; }
+  #pannello section { padding: 10px 0 12px; border-bottom: 1px solid var(--bordo); }
+  #pannello section:last-child { border-bottom: 0; }
+  #pannello h2 { font-size: 13.5px; margin: 0 0 7px; text-transform: uppercase; letter-spacing: .04em; color: var(--tenue); font-weight: 600; }
+  #pannello h3 { font-size: 13px; margin: 10px 0 4px; font-weight: 600; }
+  #pannello p { margin: 4px 0; }
+  .tenue { color: var(--tenue); }
+  .riga { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin: 5px 0; }
+  .campo { display: flex; align-items: center; gap: 6px; }
+  .campo > span { color: var(--tenue); min-width: 5.2em; }
+  .campo select { flex: 1; min-width: 0; max-width: 100%; }
+  .riga:has(select) .campo { flex: 1; min-width: 0; }
+  .azioni { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th { text-align: left; color: var(--tenue); font-weight: 500; padding: 2px 4px 2px 0; }
+  td { padding: 2px 4px 2px 0; vertical-align: middle; }
+  td input[type=text] { width: 100%; }
+  td input[type=number] { width: 4.6em; padding-right: 2px; }
+  td input[type=number]::-webkit-inner-spin-button { appearance: none; }
+  td select { max-width: 6em; }
+  tr.evidenza td { background: #2b3a55; }
+  ul.elenco { margin: 4px 0; padding-left: 18px; max-height: 17em; overflow-y: auto; }
+  ul.elenco li { margin: 2px 0; }
+  pre { margin: 6px 0; padding: 7px 9px; background: #121317; border: 1px solid var(--bordo); border-radius: 5px; max-height: 17em; overflow: auto; font: 12px/1.45 ui-monospace, monospace; white-space: pre; }
+  .bollino { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; border: 2px solid; }
+  .bollino.proposta { border-color: var(--proposta); border-style: dashed; }
+  .bollino.osservato { border-color: var(--osservato); }
+  .bollino.stimato { border-color: var(--stimato); border-style: dotted; }
+  .bollino.piano { border-color: var(--piano); border-style: dashed; border-width: 0 0 2px; border-radius: 0; }
+  .ok { color: var(--osservato); }
+  .att { color: var(--proposta); }
+  .err { color: var(--errore); }
+  details > summary { cursor: pointer; color: var(--tenue); }
+  .comandi { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin-top: 6px; align-items: baseline; }
+</style>
+</head>
+<body>
+<header id="barra">
+  <h1 id="titolo">Revisione della facciata</h1>
+  <label id="scelta-foto" hidden>Foto <select id="foto-sel"></select></label>
+  <label>Ingrandimento <input type="range" id="zoom" min="1" max="6" step="0.25" value="1" aria-label="Ingrandimento del prospetto"><output id="zoom-val">1×</output></label>
+  <span id="spazio"></span>
+  <span id="cronometro" title="Tempo attivo su questa foto, dalla prima apertura: si ferma dopo 60 s senza input"></span>
+  <span class="gruppo">
+    <button id="annulla" title="Annulla (Ctrl+Z)">Annulla</button>
+    <button id="ripeti" title="Ripeti (Ctrl+Maiusc+Z)">Ripeti</button>
+    <button id="salva" class="primario" title="Salva (Ctrl+S)">Salva</button>
+  </span>
+  <span id="stato" role="status" aria-live="polite"></span>
+</header>
+<main>
+  <div id="viste">
+    <div id="avvisi" role="alert"></div>
+    <div>
+      <p class="titoletto">Prospetto raddrizzato, in metri dal bordo sinistro del muro visto dalla strada</p>
+      <div id="prospetto-wrap"><canvas id="prospetto" tabindex="0" aria-label="Prospetto del muro: Tab passa all'apertura seguente, le frecce la spostano"></canvas></div>
+    </div>
+    <div>
+      <p class="titoletto"><span id="titolo-foto">Foto originale</span> · <label><input type="checkbox" id="inquadra" checked> ingrandisci sul muro <kbd>V</kbd></label></p>
+      <div id="foto-wrap"><canvas id="foto" aria-label="Foto originale con le aperture e i punti di controllo"></canvas></div>
+    </div>
+  </div>
+  <aside id="pannello" aria-label="Pannello">
+    <section><h2>Selezione</h2><div id="sez-selezione"></div></section>
+    <section><h2>Che cosa manca</h2><div id="sez-mancanze"></div></section>
+    <section><h2>Proposte</h2><div id="sez-proposte"></div></section>
+    <section><h2>Allineamento</h2><div id="sez-allineamento"></div></section>
+    <section><h2>Tratti visibili e ignoti</h2><div id="sez-tratti"></div></section>
+    <section><h2>Esportazione</h2><div id="sez-esporta"></div></section>
+    <section><h2>Legenda e comandi</h2><div id="sez-comandi"></div></section>
+  </aside>
+</main>
+<script type="module" src="/revisione.js"></script>
+</body>
+</html>

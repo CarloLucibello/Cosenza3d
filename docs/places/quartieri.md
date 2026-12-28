@@ -7,6 +7,7 @@ Apri l’[atlante fotografico](../riferimenti/atlante/README.md) per cercare una
 - A nord cerca la [sede Rai e il confine con Rende](../riferimenti/indice.md#confine-nord), poi passa ai [lotti di via Popilia e al piazzale di Vaglio Lise](../riferimenti/indice.md#nord-urbano).
 - Nella fascia intermedia confronta la larghezza di viale della Repubblica e via Panebianco, le scuole, il tribunale e gli ingressi degli ospedali. Le [foto dei quartieri](../riferimenti/indice.md#quartieri-ovest) distinguono i fronti leggibili dai dettagli degli accessi.
 - Dal Corso risali [via Isonzo](via-isonzo.md) fino alla scalinata dei Leoni: è la prima strada fuori da Corso Mazzini descritta palazzo per palazzo.
+- A sud di via Isonzo c'è [Piazza della Riforma](piazza-della-riforma.md), con il pavimento a fasce, il chiosco e la casa bassa a est ricavati dalle foto.
 - In centro confronta anche la [chiesa di Santa Teresa](santa-teresa.md), con le due torri e la scalinata verso la piazza.
 - A est segui il viale, il tracciato ferroviario e le sponde fino alla [confluenza](centro-storico.md). Sul versante meridionale le viste aeree aiutano a distinguere terrazzi, bosco, tornanti e case sparse.
 

@@ -4,13 +4,16 @@ import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { addContext } from './context.ts'
 import { type Ground, type Network, type Point } from './geo.ts'
+import { addPlaces, type Place } from './places.ts'
 
 export type LinkDistrict={buildings:Building[],context:[Point[],number][],network:Network}
 
 export function buildLink(scene:THREE.Scene,{buildings,context,network}:LinkDistrict,ground:Ground,mobile:boolean) {
-  addBuildings(scene,buildings,ground,mobile,city)
+  const places=import.meta.glob<Place>('./places/collegamento/*.place.ts',{eager:true,import:'default'})
+  const extra=addPlaces(scene,buildings,ground,places,mobile)
+  addBuildings(scene,extra.buildings,ground,mobile,city)
   addContext(scene,context,ground,south,undefined,mobile)
   const bridges=crossings(scene,network.bridges,ground,mobile)
-  const solids=buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
-  return {structures:solids,bridges}
+  const solids=extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
+  return {structures:[...solids,...extra.obstacles],bridges}
 }

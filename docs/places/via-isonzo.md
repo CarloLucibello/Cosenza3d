@@ -40,7 +40,7 @@ La posizione della fotocamera si ricava dagli spigoli dei palazzi, noti dalle sa
 | Ex clinica | gronda e allineamento delle finestre | circa 0,5 m | (−631, −597), azimut 24° |
 | Agosto, raddrizzata | 6 spigoli | circa 1 m in orizzontale, quote incerte | (−585, −620), azimut 59° |
 
-Le prime tre pose sono nel [manifesto dei confronti](../riferimenti/confronti/issue-61.json). Per ripeterle: `npm run confronti -- isonzo-ovest isonzo-inps isonzo-clinica`.
+Le prime tre pose sono nel [manifesto dei confronti](../riferimenti/confronti/issue-61.json). Per ripeterle: `npm run confronti -- isonzo-ovest isonzo-inps isonzo-clinica`. Per una strada nuova usa lo [strumento per le facciate](../facciate.md), che fa gli stessi conti e conserva le decisioni.
 
 La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carreggiata di 9-9,5 m con sosta sui due lati, marciapiede sud di circa 3 m. Il gioco usa 9,2 m, con l'asse spostato di 1 m verso sud rispetto a OpenStreetMap. Prima la carreggiata era di 5,1 m.
 
@@ -100,6 +100,8 @@ La tabella riporta il costo all’integrazione iniziale di via Isonzo. Il volo �
 - Riguardano tutto il gioco: auto semplificate, asfalto uniforme e azzurrino, riflesso caldo sotto i balconi.
 
 Le ultime tre voci vengono dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti il verso e il numero delle auto, il colore dei mattoni e della pietra, la sagoma dell'araucaria, i pannelli della prima loggia, i lampioni e la chioma degli alberelli.
+
+- **Il fronte dell’ex clinica è troppo largo.** Due misure del 28 dicembre 2026, indipendenti fra loro, danno 18–19 m e piani alti di circa 3,9 m. Il gioco usa l’intero lato della sagoma, 24,6 m, e 4,5 m. Prima di correggerlo serve lo spigolo ovest, nascosto dai balconi del vicino. [Prova](../facciate.md#prova-sulle-prime-tre-facciate)
 
 ## Prima e dopo
 

@@ -1,0 +1,76 @@
+{
+  "id": "inps-centro",
+  "nome": "Ex INPS, fronte centrale su via Isonzo",
+  "sagome": ["7daecc8e2add4f3b-0"],
+  "muro": { "da": [-493.13, -646.26], "a": [-519.94, -636.02], "basso": 234.61, "alto": 255.61 },
+  "piani": [
+    { "nome": "terra", "da": 234.61, "a": 239.21 },
+    { "nome": "primo", "da": 239.21, "a": 242.96 },
+    { "nome": "secondo", "da": 242.96, "a": 246.96 },
+    { "nome": "terzo", "da": 246.96, "a": 250.46 },
+    { "nome": "quarto", "da": 250.46, "a": 255.61 }
+  ],
+  "foto": [
+    {
+      "id": "isonzo-ex-inps-conservatorio-2026",
+      "sha256": "d2b1a7a39be69b5f42afe7a7077656257878d20bdf4cf63c18beb9ddb792c74a",
+      "size": [2048, 1536],
+      "camera": { "pose": [-495.4, 236.2, -655.9, 200.9, 17.3], "fov": 55.3, "roll": 0 },
+      "proposte": "unsloth/sam3.1@cd353890",
+      "visibile": [
+        { "piano": 0, "da": 0, "a": 28.7 },
+        { "piano": 1, "da": 0, "a": 28.7 },
+        { "piano": 2, "da": 0.8, "a": 28.7 },
+        { "piano": 3, "da": 4.9, "a": 28.7 },
+        { "piano": 4, "da": 12.6, "a": 28.7 }
+      ]
+    }
+  ],
+  "aperture": [
+    { "piano": 0, "s": 1.78, "larghezza": 1.59, "basso": 236.48, "alto": 238.5, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.91 },
+    { "piano": 0, "s": 5.63, "larghezza": 1.45, "basso": 236.56, "alto": 238.44, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.84 },
+    { "piano": 0, "s": 9.74, "larghezza": 1.76, "basso": 236.11, "alto": 238.65, "tipo": "P", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.94 },
+    { "piano": 0, "s": 14.1, "larghezza": 1.61, "basso": 236.1, "alto": 238.61, "tipo": "P", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.9 },
+    { "piano": 0, "s": 18.56, "larghezza": 1.44, "basso": 236.26, "alto": 238.55, "tipo": "P", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.87 },
+    { "piano": 0, "s": 27.58, "larghezza": 1.11, "basso": 236.24, "alto": 238.25, "tipo": "P", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.49 },
+    { "piano": 1, "s": 1.73, "larghezza": 1.51, "basso": 240.57, "alto": 242.17, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.88 },
+    { "piano": 1, "s": 5.58, "larghezza": 1.48, "basso": 240.82, "alto": 242.18, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.85 },
+    { "piano": 1, "s": 9.49, "larghezza": 1.19, "basso": 240.77, "alto": 241.99, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.84 },
+    { "piano": 1, "s": 13.57, "larghezza": 1.5, "basso": 240.72, "alto": 242.13, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.8 },
+    { "piano": 1, "s": 17.82, "larghezza": 1.53, "basso": 240.67, "alto": 242.1, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.78 },
+    { "piano": 1, "s": 22.23, "larghezza": 2, "basso": 240.61, "alto": 242.21, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.69 },
+    { "piano": 1, "s": 26.79, "larghezza": 2.06, "basso": 240.43, "alto": 242.19, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.81 },
+    { "piano": 2, "s": 1.76, "larghezza": 1.27, "basso": 244.22, "alto": 245.84, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.85 },
+    { "piano": 2, "s": 5.53, "larghezza": 1.49, "basso": 244.2, "alto": 246.06, "tipo": "B", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.81 },
+    { "piano": 2, "s": 9.47, "larghezza": 1.47, "basso": 244.82, "alto": 245.95, "tipo": "B", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.65 },
+    { "piano": 2, "s": 13.59, "larghezza": 1.62, "basso": 244.2, "alto": 246.22, "tipo": "B", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.74 },
+    { "piano": 2, "s": 17.67, "larghezza": 1.73, "basso": 244.11, "alto": 246.2, "tipo": "B", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.69 },
+    { "piano": 2, "s": 21.98, "larghezza": 1.96, "basso": 244.47, "alto": 246.28, "tipo": "B", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.74 },
+    { "piano": 2, "s": 26.68, "larghezza": 1.93, "basso": 244.19, "alto": 246.2, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.84 },
+    { "piano": 3, "s": 1.76, "larghezza": 1.4, "basso": 248, "alto": 249.88, "tipo": "W", "stato": "stimato", "foto": [], "nota": "fuori dal fotogramma, stesso asse dei piani sotto" },
+    { "piano": 3, "s": 5.55, "larghezza": 1.4, "basso": 248, "alto": 249.88, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.63 },
+    { "piano": 3, "s": 9.61, "larghezza": 1.37, "basso": 248, "alto": 249.88, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.82 },
+    { "piano": 3, "s": 13.74, "larghezza": 1.58, "basso": 248.02, "alto": 250.01, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.87 },
+    { "piano": 3, "s": 17.96, "larghezza": 1.58, "basso": 248.08, "alto": 250, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.87 },
+    { "piano": 3, "s": 22.14, "larghezza": 1.84, "basso": 248.11, "alto": 250.09, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.86 },
+    { "piano": 3, "s": 26.7, "larghezza": 2.06, "basso": 248.11, "alto": 250.21, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.85 },
+    { "piano": 4, "s": 1.76, "larghezza": 1.4, "basso": 251.97, "alto": 253.9, "tipo": "W", "stato": "stimato", "foto": [], "nota": "fuori dal fotogramma, stesso asse dei piani sotto" },
+    { "piano": 4, "s": 5.55, "larghezza": 1.4, "basso": 251.97, "alto": 253.9, "tipo": "W", "stato": "stimato", "foto": [], "nota": "fuori dal fotogramma, stesso asse dei piani sotto" },
+    { "piano": 4, "s": 9.55, "larghezza": 1.4, "basso": 251.97, "alto": 253.9, "tipo": "W", "stato": "stimato", "foto": [], "nota": "fuori dal fotogramma, stesso asse dei piani sotto" },
+    { "piano": 4, "s": 13.69, "larghezza": 1.53, "basso": 251.87, "alto": 253.84, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.83 },
+    { "piano": 4, "s": 17.83, "larghezza": 1.76, "basso": 251.97, "alto": 253.9, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.88 },
+    { "piano": 4, "s": 22.1, "larghezza": 1.84, "basso": 251.96, "alto": 254.06, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.88 },
+    { "piano": 4, "s": 26.42, "larghezza": 2.03, "basso": 252.12, "alto": 254.04, "tipo": "W", "stato": "osservato", "foto": ["isonzo-ex-inps-conservatorio-2026"], "punteggio": 0.87 }
+  ],
+  "scartate": [
+    { "piano": 0, "s": 8.22, "larghezza": 2.32, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 11.24, "larghezza": 2.05, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 22.85, "larghezza": 3.02, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 25.01, "larghezza": 3.04, "tipo": "W", "motivo": "finestrini delle auto" }
+  ],
+  "ignoti": [
+    { "piano": 2, "da": 0, "a": 0.8, "motivo": "fuori dal fotogramma", "resa": "cieco" },
+    { "piano": 3, "da": 0, "a": 4.9, "motivo": "fuori dal fotogramma", "resa": "stimato" },
+    { "piano": 4, "da": 0, "a": 12.6, "motivo": "fuori dal fotogramma", "resa": "stimato" }
+  ]
+}

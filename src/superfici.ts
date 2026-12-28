@@ -10,7 +10,8 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
       `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {
         bool arcs=vStyle>.5 && vStyle<1.5;
-        bool setts=arcs || vStyle>4.5;
+        bool seamless=vStyle>5.5;
+        bool setts=arcs || (vStyle>4.5 && !seamless);
         vec2 size=setts?vec2(.1):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
         vec2 q=vStone/size, pixel=fwidth(q);
         if (arcs) {
@@ -28,6 +29,7 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
         float shade=h21(floor(q))-.5, hue=h21(floor(q)+71.)-.5;
         vec3 stone=vec3(shade*(setts?.52:.29))+hue*vec3(.21,.015,-.09);
         if (!setts && (vStyle>2.5 || vStyle<.5)) stone*=.38;
+        if (seamless) { stone=vec3(.55*chip*(1.-smoothstep(.004,.03,max(fwidth(vStone.x),fwidth(vStone.y))))); joint=0.; }
         if (vStyle>2.5 && vStyle<3.5)
           stone+=.09*cos(vStone.x*125.664)*(1.-smoothstep(.03,.16,pixel.x));
         diffuseColor.rgb*=1.+detail*(stone+chip*.09+joint*(setts?.32:-.33));

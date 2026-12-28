@@ -127,8 +127,9 @@ export async function measurePhone(browser,url,errors,withTimes=true) {
   return {startup,...Object.fromEntries(routes.map((route,i)=>[route,results[i]]))}
 }
 
-// Just above the present values: lower them when the scene gets lighter. Memory is in MB.
-export const limits={calls:230,triangles:755000,shadowFrameCalls:515,textures:102,geometries:60}
+// Twice the values of December 2026, a choice that leaves room for more places: they no longer catch small increases, so compare every measure
+// with the last one in docs/prova-di-volo.md. Memory is in MB.
+export const limits={calls:460,triangles:1510000,shadowFrameCalls:1030,textures:204,geometries:120}
 
 export function checkLimits({centro,corso}) {
   for (const [route,{memoryMB,...load}] of Object.entries({centro,corso})) {

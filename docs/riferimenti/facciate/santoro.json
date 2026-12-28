@@ -1,0 +1,161 @@
+{
+  "id": "santoro",
+  "nome": "Ex clinica Santoro, via Isonzo 38",
+  "sagome": ["7d9e8ba0d74340e3-0"],
+  "muro": { "da": [-632.7, -611.6], "a": [-609.5, -619.7], "basso": 238.7, "alto": 257.2 },
+  "piani": [
+    { "nome": "terra", "da": 238.7, "a": 245.6 },
+    { "nome": "primo", "da": 245.6, "a": 249.47 },
+    { "nome": "secondo", "da": 249.47, "a": 253.34 },
+    { "nome": "terzo", "da": 253.34, "a": 257.2 }
+  ],
+  "foto": [
+    {
+      "id": "isonzo-clinica-santoro-2026",
+      "sha256": "249d11b1956ec23d5d15ee4df560b239b507e496c02512065979856c933bcf6d",
+      "size": [1536, 2048],
+      "camera": { "pose": [-624.87, 241.7, -599.86, 21.12, 29.02], "fov": 64.7, "roll": -2.35 },
+      "rette": [
+        {
+          "pixel": [
+            [1172, 900],
+            [1295, 1572]
+          ],
+          "verso": "s",
+          "valore": 24.57,
+          "nota": "spigolo est"
+        },
+        {
+          "pixel": [
+            [240, 400],
+            [60, 1400]
+          ],
+          "verso": "s",
+          "nota": "pluviale ovest"
+        },
+        {
+          "pixel": [
+            [545, 530],
+            [505, 1475]
+          ],
+          "verso": "s",
+          "nota": "pluviale accanto alle logge"
+        },
+        {
+          "pixel": [
+            [905, 760],
+            [985, 1560]
+          ],
+          "verso": "s",
+          "nota": "spigolo est delle logge"
+        },
+        {
+          "pixel": [
+            [10, 1393],
+            [1290, 1583]
+          ],
+          "verso": "y",
+          "nota": "marcapiano sopra il piano terra"
+        },
+        {
+          "pixel": [
+            [168, 385],
+            [1172, 900]
+          ],
+          "verso": "y",
+          "valore": 257.2,
+          "nota": "attacco della gronda, quota LiDAR"
+        },
+        {
+          "pixel": [
+            [243, 1315],
+            [1240, 1499]
+          ],
+          "verso": "y",
+          "nota": "davanzali del primo piano"
+        },
+        {
+          "pixel": [
+            [293, 783],
+            [1143, 1118]
+          ],
+          "verso": "y",
+          "nota": "architravi del secondo piano"
+        },
+        {
+          "pixel": [
+            [247, 1128],
+            [228, 1318]
+          ],
+          "verso": "s",
+          "uso": "verifica",
+          "nota": "finestra ovest del primo piano"
+        },
+        {
+          "pixel": [
+            [1183, 1370],
+            [1205, 1497]
+          ],
+          "verso": "s",
+          "uso": "verifica",
+          "nota": "finestra est del primo piano"
+        },
+        {
+          "pixel": [
+            [270, 945],
+            [1145, 1213]
+          ],
+          "verso": "y",
+          "uso": "verifica",
+          "nota": "davanzali del secondo piano"
+        }
+      ],
+      "proposte": "unsloth/sam3.1@cd353890",
+      "visibile": [
+        { "piano": 0, "da": 6.6, "a": 24.57 },
+        { "piano": 1, "da": 6.6, "a": 24.57 },
+        { "piano": 2, "da": 6.6, "a": 24.57 },
+        { "piano": 3, "da": 6.6, "a": 24.57 }
+      ]
+    }
+  ],
+  "aperture": [
+    { "piano": 0, "s": 9.19, "larghezza": 1.3, "basso": 242.43, "alto": 244.43, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.94 },
+    { "piano": 0, "s": 14.9, "larghezza": 6.5, "basso": 240.1, "alto": 245, "tipo": "O", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"] },
+    { "piano": 0, "s": 21.3, "larghezza": 3.4, "basso": 239.2, "alto": 244.6, "tipo": "S", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "nota": "tenda blu davanti alla vetrina" },
+    { "piano": 1, "s": 9.14, "larghezza": 1.11, "basso": 246.66, "alto": 248.4, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.94 },
+    { "piano": 1, "s": 14.9, "larghezza": 6.5, "basso": 245.6, "alto": 249.17, "tipo": "L", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"] },
+    { "piano": 1, "s": 19.39, "larghezza": 1.08, "basso": 246.7, "alto": 248.47, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.91 },
+    { "piano": 1, "s": 23.2, "larghezza": 1.11, "basso": 246.64, "alto": 248.41, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.9 },
+    { "piano": 2, "s": 9.13, "larghezza": 1.04, "basso": 250.71, "alto": 252.45, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.93 },
+    { "piano": 2, "s": 14.9, "larghezza": 6.5, "basso": 249.47, "alto": 253.04, "tipo": "L", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"] },
+    { "piano": 2, "s": 19.36, "larghezza": 1.17, "basso": 250.62, "alto": 252.46, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.91 },
+    { "piano": 2, "s": 23.14, "larghezza": 1.16, "basso": 250.61, "alto": 252.45, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.91 },
+    { "piano": 3, "s": 9.14, "larghezza": 1.06, "basso": 254.66, "alto": 256.36, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.9 },
+    { "piano": 3, "s": 14.9, "larghezza": 6.5, "basso": 253.34, "alto": 256.9, "tipo": "L", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"] },
+    { "piano": 3, "s": 19.38, "larghezza": 1.18, "basso": 254.5, "alto": 256.32, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.91 },
+    { "piano": 3, "s": 23.12, "larghezza": 1.24, "basso": 254.41, "alto": 256.29, "tipo": "W", "stato": "osservato", "foto": ["isonzo-clinica-santoro-2026"], "punteggio": 0.89 }
+  ],
+  "scartate": [
+    { "piano": 0, "s": 12.43, "larghezza": 2.13, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 15.23, "larghezza": 1.26, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 16.13, "larghezza": 1.03, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 18.59, "larghezza": 2.36, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 20.46, "larghezza": 1.48, "tipo": "W", "motivo": "finestrini delle auto" },
+    { "piano": 0, "s": 13.96, "larghezza": 1.19, "tipo": "P", "motivo": "porta in fondo al portico" },
+    { "piano": 1, "s": 12.07, "larghezza": 0.74, "tipo": "W", "motivo": "infissi e pannelli dentro la loggia" },
+    { "piano": 1, "s": 13.55, "larghezza": 0.6, "tipo": "W", "motivo": "infissi e pannelli dentro la loggia" },
+    { "piano": 1, "s": 15.46, "larghezza": 1.1, "tipo": "W", "motivo": "infissi e pannelli dentro la loggia" },
+    { "piano": 1, "s": 16.46, "larghezza": 1.08, "tipo": "W", "motivo": "infissi e pannelli dentro la loggia" },
+    { "piano": 2, "s": 13.85, "larghezza": 0.92, "tipo": "W", "motivo": "infissi dentro la loggia" },
+    { "piano": 2, "s": 5.99, "larghezza": 1.2, "tipo": "B", "motivo": "balcone del vicino" },
+    { "piano": 3, "s": 5.68, "larghezza": 0.69, "tipo": "B", "motivo": "balcone del vicino" },
+    { "piano": 3, "s": 14.85, "larghezza": 1.2, "tipo": "B", "motivo": "ringhiera della loggia" }
+  ],
+  "ignoti": [
+    { "piano": 0, "da": 0, "a": 6.6, "motivo": "il fronte della clinica comincia qui: a sinistra ci sono i balconi del vicino", "resa": "cieco" },
+    { "piano": 1, "da": 0, "a": 6.6, "motivo": "il fronte della clinica comincia qui: a sinistra ci sono i balconi del vicino", "resa": "cieco" },
+    { "piano": 2, "da": 0, "a": 6.6, "motivo": "il fronte della clinica comincia qui: a sinistra ci sono i balconi del vicino", "resa": "cieco" },
+    { "piano": 3, "da": 0, "a": 6.6, "motivo": "il fronte della clinica comincia qui: a sinistra ci sono i balconi del vicino", "resa": "cieco" }
+  ]
+}
