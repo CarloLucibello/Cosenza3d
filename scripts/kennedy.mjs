@@ -1,21 +1,27 @@
 // npm run riferimenti -- --scarica kennedy-torre
-// node --experimental-strip-types scripts/kennedy.mjs
+// node --experimental-strip-types scripts/kennedy.mjs [--proponi | --rivedi maschere.json]
 import { createHash } from 'node:crypto'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { parseArgs } from 'node:util'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
-import { atlasWidth, atlasHeight, padding, tile, tiles } from '../src/corso/kennedy.ts'
+import * as layout from '../src/corso/kennedy.ts'
+import { cercaCampioni } from './materiali/campioni.mjs'
+import { tavola } from './materiali/tavola.mjs'
 
+const {values:{proponi,rivedi}}=parseArgs({options:{proponi:{type:'boolean'},rivedi:{type:'string'}}})
+if ((proponi && rivedi!==undefined) || rivedi==='') throw Error('Scegli --proponi oppure --rivedi maschere.json')
 const photo=JSON.parse(readFileSync('docs/riferimenti/bilotti.json')).foto.find(f=>f.id==='kennedy-torre')
 const bytes=readFileSync('.cache/riferimenti/bilotti/kennedy-torre.jpg')
 if (createHash('sha256').update(bytes).digest('hex')!==photo.sha256) throw Error('Foto di Piazza Kennedy diversa dal catalogo')
 const image=await loadImage(bytes)
-const crop=createCanvas(1650,2070).getContext('2d')
-crop.drawImage(image,-2200,-310)
-const pixels=crop.getImageData(0,0,1650,2070).data
+const crop=createCanvas(1650,2070)
+const g=crop.getContext('2d')
+g.drawImage(image,-2200,-310)
+const pixels=g.getImageData(0,0,crop.width,crop.height)
 
 // Rectified strips entirely in shade. Left and right x, top and bottom y at the left, then at the right.
 // The mean sRGB colours set the white balance of the four finishes under the light in the game.
-const samples={
+const manuali={
   pier:{mean:[190,136,100],masks:[
     [441,505,62,331,68,335],[1241,1303,122,376,126,380],[441,507,384,660,388,664],
     [702,770,400,671,404,675],[1240,1302,429,695,433,699],[441,508,714,999,718,1002],
@@ -34,41 +40,37 @@ const samples={
     [523,765,1020,1042,1028,1050],[1064,1296,714,733,724,743],[1090,1294,1372,1390,1376,1394],
   ]},
 }
-const canvas=createCanvas(atlasWidth,atlasHeight), g=canvas.getContext('2d')
-const atlas=g.createImageData(atlasWidth,atlasHeight)
-const lerp=(a,b,t)=>a+(b-a)*t
-const clamp=(x,n)=>Math.max(0,Math.min(x,n-1))
-function rectify(part,mask,index,mean) {
-  const {x,y,width,height}=tile(part,index), w=width-2*padding, h=height-2*padding
-  const [left,right,tl,bl,tr,br]=mask
-  const values=new Float32Array(w*h)
-  for (let k=0;k<3;k++) {
-    // Fit a plane to the low-frequency light in each channel. Keep the joints, marks and local discolouration.
-    let sum=0, dx=0, dy=0
-    for (let j=0;j<h;j++) for (let i=0;i<w;i++) {
-      const u=(i+.5)/w, v=(j+.5)/h
-      const sx=lerp(left,right,u), sy=lerp(lerp(tl,tr,u),lerp(bl,br,u),v)
-      const p=4*(Math.floor(sy)*1650+Math.floor(sx))+k
-      const row=q=>lerp(pixels[q],pixels[q+4],sx%1)
-      const a=values[j*w+i]=lerp(row(p),row(p+6600),sy%1)
-      sum+=a
-      dx+=a*(u-.5)
-      dy+=a*(v-.5)
-    }
-    dx*=12/(1-1/w**2)
-    dy*=12/(1-1/h**2)
-    for (let j=0;j<height;j++) for (let i=0;i<width;i++) {
-      const u=clamp(i-padding,w), v=clamp(j-padding,h)
-      const light=(sum+dx*((u+.5)/w-.5)+dy*((v+.5)/h-.5))/(w*h)
-      const p=4*((y+j)*atlasWidth+x+i)
-      atlas.data[p+k]=mean[k]*values[v*w+u]/light
-      atlas.data[p+3]=255
-    }
+
+const parts=Object.keys(layout.tiles)
+const samples={}
+const scelta=rivedi && JSON.parse(readFileSync(rivedi))
+if (rivedi && (scelta?.foto!==photo.id || scelta.sha256!==photo.sha256 || !scelta.maschere))
+  throw Error('La selezione deve riferirsi alla foto originale della torre')
+for (const part of parts) {
+  const {mean,masks}=manuali[part]
+  const count=layout.tiles[part].count
+  if (proponi) {
+    const escludi=parts.filter(p=>p!==part).flatMap(p=>samples[p]?.masks??[manuali[p].masks[0]])
+    samples[part]={mean,masks:cercaCampioni(pixels,masks[0],count,{escludi})}
+  } else {
+    if (!rivedi && masks.length!==count) throw Error('Numero di maschere errato per '+part)
+    samples[part]={mean,masks:rivedi?scelta.maschere[part]:masks}
   }
 }
-for (const [part,{mean,masks}] of Object.entries(samples)) {
-  if (masks.length!==tiles[part].count) throw Error('Numero di maschere errato · '+part)
-  masks.forEach((mask,i)=>rectify(part,mask,i,mean))
+
+const atlas=tavola(pixels,samples,layout).toBuffer('image/webp',95)
+if (!proponi && !rivedi) {
+  writeFileSync('public/data/kennedy.webp',atlas)
+} else {
+  const dir='.cache/materiali/kennedy/'+(proponi?'proposta':'rivista')
+  mkdirSync(dir,{recursive:true})
+  const maschere=Object.fromEntries(parts.map(p=>[p,samples[p].masks]))
+  const scheda=JSON.stringify({foto:photo.id,sha256:photo.sha256,maschere})
+  const pagina=readFileSync(new URL('./materiali/rivedi.html',import.meta.url),'utf8')
+  writeFileSync(dir+'/maschere.json',scheda+'\n')
+  writeFileSync(dir+'/rivedi.html',pagina.replace('/*SCHEDA*/',scheda))
+  writeFileSync(dir+'/foto.jpg',crop.toBuffer('image/jpeg',96))
+  writeFileSync(dir+'/kennedy.webp',atlas)
+  for (const p of parts) console.log(p,maschere[p].length+'/'+layout.tiles[p].count,'ritagli distinti')
+  console.log('Apri '+dir+'/rivedi.html')
 }
-g.putImageData(atlas,0,0)
-writeFileSync('public/data/kennedy.webp',canvas.toBuffer('image/webp',95))
