@@ -4,11 +4,9 @@ Il [manifesto](fronti.json) assegna uno scatto di lavoro e uno di controllo a ci
 
 Le viste di gioco sono state provate in Chromium e avvicinate per leggere il muro senza l'albero della piazza, il fiume in primo piano e il centro della rotatoria. Servono per affiancare le due versioni. Per misurare uno scarto in pixel occorre allineare a parte la foto riservata. I segmenti del manifesto vengono dalle sagome in pianta, riscontrate sulle ortofoto, e includono anche superfici adiacenti al tratto visibile. A Seta il segmento indica il tratto dietro i magazzini, lungo il bordo nord-est della sagoma. La corrispondenza tra i suoi estremi e i cantonali visibili resta da verificare. [Manifesto dei confronti #61](../riferimenti/confronti/issue-61.json) · [Atlante, rilievi F6, G6 e H6](../riferimenti/atlante/README.md#f6)
 
-## Piazza della Riforma, lato sud
+## Piazza della Riforma, lato sud · caso storico escluso
 
-Il prospetto nord del corpo in pietra `af5804e473d043e9-0:18` ha il tetto a coppi tra la veranda gialla e rossa a est e il corpo più alto a ovest. Entrambi gli scatti mostrano lastre dei balconi, aperture e gronda. L'angolo tra albero, chiosco e facciata cambia. Nella vista più distante gli alberi e la sosta riducono la leggibilità del piano strada, dove si possono giudicare le sole parti visibili in entrambe le immagini.
-
-Lavoro `qc-286057`, pubblicata il 7 marzo 2026. Era già servita per la posa della casa del lato est. Alla scelta del campione il muro in pietra apparteneva alla fila sud ancora generica. Controllo `riforma-aiuole`, pubblicata il 26 novembre 2025. Era già citata per il cordolo e l'area alberata della piazza. QuiCosenza pubblica entrambe le immagini senza licenza dichiarata nel catalogo. Le date di pubblicazione lasciano incerta quella delle riprese. Usare le immagini solo come riferimento visivo. [Foto di lavoro](https://quicosenza.it/news/comitato-quartiere-piazza-riforma-varchera/) · [Foto di controllo](https://quicosenza.it/news/cosenza-sicurezza-riforma-comitato-presenza/) · [Sagome e modello della piazza](../places/piazza-della-riforma.md#sagome-e-quote)
+La selezione e gli esiti appartengono alla prova del 28 dicembre 2026. La foto di lavoro era una schermata Street View, rimossa dal catalogo e dai manifesti attivi. Il caso è conservato soltanto nell'archivio dei tempi e dei giudizi: non usarlo per nuove misure, taratura o ripetizione del confronto. Il [manifesto attuale](fronti.json) contiene i due casi ripetibili. La documentazione della piazza è nella [scheda del luogo](../places/piazza-della-riforma.md#sagome-e-quote).
 
 ## Lungocrati de Seta, casa grigia dietro i magazzini
 
@@ -24,6 +22,6 @@ Lavoro `angolo-carrefour`, pubblicata l'11 settembre 2024, prima dei lavori alla
 
 ## Controlli eseguiti
 
-- I sei file scaricati con il comando del catalogo hanno SHA-256 diversi e corrispondenti alle rispettive schede. Nell'ispezione a schermo cambiano le sovrapposizioni degli elementi vicini e lontani in tutte e tre le coppie. Le distanze Hamming delle impronte visive dHash a 64 bit sono rispettivamente 29, 28 e 35.
+- I file dei due casi ripetibili hanno SHA-256 diversi e corrispondenti alle rispettive schede. Nell'ispezione a schermo cambiano le sovrapposizioni degli elementi vicini e lontani in entrambe le coppie. Le distanze Hamming delle impronte visive dHash a 64 bit sono 28 e 35.
 - I tre ID di controllo sono assenti dalle schede di facciata esistenti. I riferimenti già visti nei lavori sulla piazza e sulla rotatoria limitano l'indipendenza rispetto al modello pregresso. La riserva vale per taratura e correzioni di questa prova.
 - Le foto di controllo sono servite alla selezione per riconoscere il muro, le parti coperte e le differenze di configurazione. Le quote e le aperture vanno rilevate dalle sole fonti di lavoro. Resta da controllare sul posto lo stato attuale dei tre prospetti.

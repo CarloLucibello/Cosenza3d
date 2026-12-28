@@ -664,22 +664,6 @@
       "sha256": "69f113f3eaa5e5de50cbd3e238927361e051ef1d5f460c8d6fc7117fe0c72ace"
     },
     {
-      "id": "qc-286057",
-      "viste": {
-        "riforma": "scorcio"
-      },
-      "direzione": "Dal bordo della pavimentazione verso il lato alberato.",
-      "data": "2026-03-07",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/comitato-quartiere-piazza-riforma-varchera/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Piazza-Riforma-Cosenza.jpg",
-      "licenza": null,
-      "nota": "Disegno curvo delle fasce, palazzi e bordo dello spazio pedonale.",
-      "sha256": "7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214"
-    },
-    {
       "id": "qc-282778",
       "viste": {
         "riforma": "scorcio"

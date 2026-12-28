@@ -27,7 +27,7 @@ function verifica(ok, message) {
 }
 
 export function validaFronti(fronti, foto, usate = []) {
-  verifica(Array.isArray(fronti) && fronti.length >= 3, 'Servono almeno tre fronti con foto di lavoro e di controllo')
+  verifica(Array.isArray(fronti) && fronti.length >= 2, 'Servono almeno due fronti con foto di lavoro e di controllo')
   const perId = mappa(foto)
   const ids = new Set()
   const lavoroIds = new Set(usate.map(p => p.id))
