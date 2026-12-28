@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { classGrid, groundKinds, groundReader, wallDistance } from '../src/classi.ts'
 import { readClasses } from '../scripts/suolo-leggi.mjs'
 
@@ -43,4 +45,20 @@ test('Al centro delle case grandi il quadrato è fuori vista, sulle strade largh
 test('Il raster ha le dimensioni di classGrid e lascia "ignoto" fuori', () => {
   assert.equal(classes.length,classGrid.columns*classGrid.rows)
   assert.equal(kindAt(classGrid.west-10,classGrid.north-10),'ignoto')
+})
+
+test('Sui pendii oltre 25° non ci sono asfalto, lastre o cemento se non sotto strade e muri di sostegno', () => {
+  // The ground of the game over `city`, every metre, as scripts/suolo.mjs writes it.
+  const file=mkdtempSync(tmpdir()+'/suolo-')+'/quote.f32'
+  const {left,north,cols,rows}=JSON.parse(execFileSync('node',['--experimental-strip-types',new URL('../scripts/suolo.mjs',import.meta.url).pathname,file]).toString().trim().split('\n').at(-1))
+  const bytes=readFileSync(file), heights=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/4)
+  let steep=0, paved=0
+  for (let z=north+30;z<north+rows-30;z+=6) for (let x=left+30;x<left+cols-30;x+=6) {
+    const at=(dx,dz)=>heights[(z+dz-north)*cols+(x+dx-left)]
+    const slope=Math.atan(Math.hypot(at(3,0)-at(-3,0),at(0,3)-at(0,-3))/6)*180/Math.PI
+    if (slope<25) continue
+    steep++
+    if (['asfalto','lastre','cemento'].includes(kindAt(x,z))) paved++
+  }
+  assert.ok(steep>10000 && paved/steep<.05,`${paved}/${steep}`)
 })
