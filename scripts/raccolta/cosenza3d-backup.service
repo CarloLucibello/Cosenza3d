@@ -1,0 +1,7 @@
+[Unit]
+Description=Copia giornaliera della raccolta Cosenza3d
+
+[Service]
+Type=oneshot
+EnvironmentFile=%h/.config/cosenza3d/backup.env
+ExecStart=/bin/bash %h/Git/Cosenza3d/scripts/raccolta/copia-giornaliera.sh
