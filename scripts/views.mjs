@@ -101,14 +101,19 @@ export async function captureViews(out, views, { photographic=false }={}) {
       const phoneOptions={...phone,deviceScaleFactor:1.35}
       if (phoneMode==='portrait') phoneOptions.viewport={width:390,height:844}
       const page=await browser.newPage(phoneMode?phoneOptions:{viewport:{width:1440,height:900}})
-      page.on('console',m=>{ if (['error','warning'].includes(m.type())) console.log(m.type(),m.text()) })
-      page.on('pageerror',e=>console.log('pageerror',String(e)))
+      let renderError
+      page.on('console',m=>{
+        if (m.type()==='error' && m.text().includes('THREE.WebGLProgram: Shader Error')) renderError ??= new Error(m.text())
+        else if (['error','warning'].includes(m.type())) console.log(m.type(),m.text())
+      })
+      page.on('pageerror',e=>{ renderError ??= e })
       let playing=null
       const base=host.resolvedUrls.local[0]
       for (const [name,value] of views) {
         const path=join(out,name+'.jpg')
         if (!photographic && value.startsWith('pagina:')) {
           await siteView(page,base,value,path,phoneMode)
+          if (renderError) throw renderError
           playing=null
           continue
         }
@@ -129,6 +134,7 @@ export async function captureViews(out, views, { photographic=false }={}) {
         await page.waitForFunction(()=>!window.sim.blocks?.pages?.pending)
         if (await page.evaluate(()=>window.sim.waitForWest?.())) await page.waitForFunction(()=>(window.sim.westOpacity?.()??1)===1)
         await page.waitForTimeout(150)
+        if (renderError) throw renderError
         await page.screenshot({path,quality:90})
       }
       const info=playing?await page.evaluate(()=>{
