@@ -242,6 +242,7 @@ async function atlas(page, mobile = false) {
   assert.match(await page.locator('#place-detail h3').textContent(), /G22/)
 
   await link(page, 'Contribuisci qui →').click()
+  await page.locator('#download-report:enabled').waitFor()
   assert.equal(await page.locator('#report-kind').inputValue(), 'foto')
   assert.match(await page.locator('#report-place').inputValue(), /G22/)
   assert.ok(await page.locator('#report-view').isVisible())
@@ -315,7 +316,7 @@ async function offlineSurvey(page) {
   assert.ok(await page.locator('#survey-form').isHidden())
   await noOverflow(page)
   await link(page, 'Proponi una foto').click()
-  await page.locator('#download-report').waitFor({ state: 'visible' })
+  await page.locator('#download-report:enabled').waitFor()
   assert.equal(await page.locator('#report-kind').inputValue(), 'foto')
   assert.ok(await page.locator('#survey-layout').isHidden())
 }

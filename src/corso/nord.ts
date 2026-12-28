@@ -1,4 +1,13 @@
-import type { Block } from './types.ts'
+import type { Block, Side } from './types.ts'
+
+const kennedy:Side={
+  fittings:'kennedy', bayWidths:[4.18,3.06,2.84,2.96,4.02], openingWidths:[3.28,1.9,1.89,1.84,3.13],
+  reveal:.25, loggiaDepth:1.55, sill:1, head:2.59, frames:'#593d30', railColor:'#fff9f0', glass:'#597488',
+  base:'#655d56', shopWidths:[3.8,2.7,2.25,4.35,2.35], shopOpenings:[3.65,2.6,2.2,4.3,2.2], front:3.25,
+  rollers:['09790','11142','19122','95169','29191','38189'],
+  storeys:[{blind:'#88522e',glass:'#9b896d'},{blind:'#996038',glass:'#857660'},{blind:'#6e3930',glass:'#947c62'},
+    {blind:'#955733',glass:'#718ba0'},{blind:'#a3753d',glass:'#698eb4'},{blind:'#653f39'}],
+}
 
 // Zona nord: Corso Mazzini da Via Macallè a Piazza Bilotti. Fonti e misure in docs/places/corso-nord.md.
 // Documentati in foto: torre MANGO (nord, est), 6c28, 6d8f (nord), bbe9 B1 (ovest, curva), bbe9 B6, cd63 nord, ecbe, 6eee sul Corso.
@@ -27,8 +36,8 @@ const block: Block = {
     ground: 4.2, floor: 3.5, floors: 6, bay: 6.0,
     look: { wall: '#c3916d', brick: true, trim: '#b8b7b0', base: '#b6a48c', shutters: null, blind: '#a27a48', rail: 'bars', railColor: '#b3b2a7', bands: true, front: 2.7 },
     sides: {
-      0: { shops: 'SSSSS', rows: ['LWLWL'], bayWidths: [4.1, 3.05, 2.5, 3.05, 4.1], openingWidths: [3.1, 2.2, 1.85, 2.2, 3.1],
-        rollers: ['59790', '12130', '28120', '95189', '09090', '46295'], loggiaColor: '#aca99f', spandrel: { color: '#89553e', motif: '#d3b798' },
+      0: { shops: 'SSSSS', rows: ['LWLWL'], ...kennedy, cladding:'kennedy',
+        loggiaColor: '#aca99f', spandrel: { color: '#89553e', motif: '#d3b798' },
         fascia: { labels: ['MANGO', 'MANGO'], color: '#f0eee7', background: '#343434' } },
       1: { shops: 'SSSSSSSSSS', rows: ['WLWLWLWLWL'], loggiaColor: '#aca99f', fascia: { labels: ['MANGO'], color: '#f0eee7', background: '#343434', start: 32 } },
       2: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },

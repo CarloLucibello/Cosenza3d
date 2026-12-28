@@ -45,6 +45,8 @@ export type Look = {
 }
 
 export type Side = Partial<Look> & {
+  cladding?: 'kennedy'                      // photographic finish on the piers and infill panels
+  fittings?: 'kennedy'                      // projecting loggia edges, handrails and sign
   shops?: Row
   rows?: Row[]                              // from the first floor up; the last one repeats if there are fewer than `floors`
   bay?: number                              // bay width of this side where `rows` is missing
