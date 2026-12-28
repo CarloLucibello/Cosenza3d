@@ -156,7 +156,7 @@ test('La revisione di una facciata blocca anche le copie di foto riservate prima
   assert.throws(() => verifica({ id: 'fronte', nome: 'Test', muro, sagome: ['a'], piani: [{ nome: 'terra', da: 0, a: 10 }], foto: [alias] }, catalogo), /riservata/)
 })
 
-test('La retrospettiva usa gli stessi centri di lavoro per la #105 e per le nuove proposte', () => {
+test('La retrospettiva sui due fronti ancora riproducibili usa gli stessi centri della #105', () => {
   const piano = pianifica(leggi('isolati/tre-fronti'), zone)
   const risultati = piano.map(({ fronte, esito }) => {
     const vecchia = leggi('prova/proposte/' + fronte.id.replace('-tratto', ''))
@@ -166,5 +166,5 @@ test('La retrospettiva usa gli stessi centri di lavoro per la #105 e per le nuov
     const { xMin, xMax } = fronte.lettura.zoneVisibili[0]
     return [centri.length, centri.filter(([x]) => x >= xMin && x <= xMax).length, v.denominatori.osservate, v.denominatori.abbinate, v.apertureSpurie]
   })
-  assert.deepEqual(risultati, [[16, 10, 8, 8, 0], [16, 0, 13, 0, 0], [14, 9, 8, 3, 3]])
+  assert.deepEqual(risultati, [[16, 0, 13, 0, 0], [14, 9, 8, 3, 3]])
 })

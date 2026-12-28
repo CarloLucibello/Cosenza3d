@@ -4,6 +4,8 @@ Usa la [mappa fotografica](../contribuisci.html#mappa) per scegliere il luogo e 
 
 ## Sul posto
 
+Con [Fotografa la città](../fotografa.html) puoi partire da un solo scatto, seguire i suggerimenti per un palazzo o riprendere una strada. Il sistema tiene da parte uno scatto ogni otto. Se usi la [scheda di rilievo manuale](../segnala.html?rilievo), scegli tu le foto di verifica. Fotografa dal marciapiede e abbassa il telefono agli attraversamenti.
+
 1. Fotografa prima tutto il fronte con luce diffusa. Includi base e tetto. Riprendi da entrambe le estremità per mostrare fianchi, rientri e sottobalconi.
 2. Usa la stessa ottica (1× sul telefono), senza zoom digitale e con esposizione stabile. Cammina lungo la facciata, facendo piccoli passi. Se nell’inquadratura entrano 5 m di muro, spostati di circa 1–1,25 m fra due foto. Mira al 75–80% di sovrapposizione sia nella serie generale sia nelle riprese ravvicinate.
 3. Per un portone, un portico o una scala, riprendi prima il contesto, poi i particolari da più angoli. Mantieni elementi comuni fra le viste larghe e le viste vicine per poterle allineare. Se un veicolo o un albero copre un punto, cerca un’inquadratura alternativa e annota quello che resta nascosto.

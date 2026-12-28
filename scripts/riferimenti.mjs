@@ -13,6 +13,19 @@ const directory = resolve(root, 'docs/riferimenti')
 const cache = resolve(root, '.cache/riferimenti')
 const json = path => JSON.parse(readFileSync(path, 'utf8'))
 const kinds = ['frontale', 'scorcio', 'alto', 'dettaglio']
+const streetView = new Set([
+  '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214',
+  'b1b205b9148ddc56aaa683346c7c1cf392769cd3e964ea056bc4059275c085e8',
+  'cd7ff9aa647005dca069eac5b0e469cd6e81b256357192a4a6dad54dc0a74490',
+  'edc8f759ca97e68c4b57ffdb106d9d0309aeec59d8e4736888093a7bbe5e9d5b',
+  'ef36b83a56a697ae60dced150e9a084b1fad91bd64d791af56c0418d1962e338',
+  '8810346a45284ea5bf2c22d3a2daa447c1ce92ed30c2c97f9b467141baaa7a60',
+  'c7679089d944102888eee6fbc84e716e8333ad27ee9ec656315d9215c2a5aeed',
+  '08b5de3afcb07f67e98db7eec77e6c07421c35c2462103f62bfc632fe4fa47f1',
+  'd992cfdbec9c21a9067647c4614a8af2a80b6dec7c8442e47cf388e56575e77b',
+  '14d8ef0f9b91deceb51abcef4ab84b79e5e22630e9bb707674f41d89c18884d6',
+])
+export const fotoEsclusa = sha256 => streetView.has(sha256)
 const slug = value => typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)
 const label = value => typeof value === 'string' && value.trim() && !/[|\r\n]/.test(value)
 const date = value => typeof value === 'string' && /^\d{4}(-\d\d(-\d\d)?)?$/.test(value)
@@ -88,6 +101,7 @@ export function verifica(zones, buildings) {
         check(azimut === undefined || (Number.isFinite(azimut) && azimut >= 0 && azimut < 360), where + ' / azimut di scatto')
       }
       check(/^[0-9a-f]{64}$/.test(p.sha256), where + ' / sha256')
+      check(!fotoEsclusa(p.sha256), where + ' / schermata Street View')
       unique(p.immagine, where + ' / immagine')
       unique(p.sha256, where + ' / sha256')
     }

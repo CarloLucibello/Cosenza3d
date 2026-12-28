@@ -223,6 +223,35 @@ async function studio(sql) {
   return JSON.parse(stdout).rows
 }
 
+async function seriesFromGallery(page, image) {
+  await page.goto(new URL('fotografa.html', site).href)
+  await page.locator('#photo-map[data-ready]').waitFor()
+  await page.locator('#gallery').setInputFiles({ name: 'prova.png', mimeType: 'image/png', buffer: image })
+  await text(page, '#capture-title', 'Quale palazzo')
+  const box = await page.locator('#photo-map').boundingBox()
+  await page.touchscreen.tap(box.x + box.width / 2 + 74, box.y + box.height / 2 - 29)
+  await text(page, '#tip', 'Palazzo selezionato')
+  await page.getByRole('button', { name: 'Accedi per inviare' }).click()
+  await signIn(page)
+  await page.waitForURL(/fotografa\.html$/)
+  await page.getByRole('button', { name: 'Invia 1 foto' }).click()
+  await text(page, '#capture-status', 'Foto ricevute')
+  const code = (await page.locator('#capture-status').textContent()).match(/C3D-[A-F0-9]{8}/)?.[0]
+  assert.ok(code)
+  if (stack) {
+    const [row] = await studio(`select c.modo, c.edificio, c.stato, f.ruolo, f.consenso, f.credito, f.scattata_il
+      from public.foto f join public.contributi c on f.contributo = c.id where c.codice = '${code}'`)
+    assert.equal(row.modo, 'galleria')
+    assert.equal(row.edificio, '7d2599c1529f44d0-0:1')
+    assert.equal(row.stato, 'ricevuto')
+    assert.equal(row.ruolo, 'rilievo')
+    assert.equal(row.consenso, '2026-12-28-serie')
+    assert.match(row.credito, /^Cosenza · [A-F0-9]{6}$/)
+    assert.equal(row.scattata_il, null)
+  }
+  console.log('Serie OK · galleria senza EXIF, sagoma, email, profilo automatico e consegna')
+}
+
 async function reviewPhoto(author, reviewer, address, { code, image }) {
   const [photo] = await studio(`select f.id, f.credito from public.foto f join public.contributi c on c.id = f.contributo
     where c.codice = '${code}'`)
@@ -293,6 +322,7 @@ try {
   await mobile.getByRole('button', { name: 'Esci', exact: true }).click()
   await mobile.locator('#email-form').waitFor()
   assert.ok(await mobile.locator('#account-history').isHidden())
+  await seriesFromGallery(mobile, photo.image)
 } finally {
   await browser.close()
 }

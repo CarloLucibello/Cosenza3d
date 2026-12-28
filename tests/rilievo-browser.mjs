@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { unzipSync } from 'fflate'
+import { verificaManifesto } from '../scripts/serie/analisi.mjs'
 import { createServer } from 'vite'
 import { launch } from '../scripts/browser.mjs'
 
 const api = 'http://127.0.0.1:4701'
 process.env.VITE_SUPABASE_URL = api
 process.env.VITE_SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_rilievo_collaudo'
+process.env.VITE_SUPABASE_PROVIDERS = 'google,facebook'
 
 const server = await createServer({ server: { host: '127.0.0.1', port: 4702, strictPort: false } })
 await server.listen()
@@ -51,10 +55,10 @@ async function login(page, id) {
   }, id)
 }
 
-async function draftCounts(page) {
-  return page.evaluate(async () => {
+async function draftCounts(page, database = 'cosenza3d-rilievi') {
+  return page.evaluate(async database => {
     const db = await new Promise((resolve, reject) => {
-      const open = indexedDB.open('cosenza3d-rilievi')
+      const open = indexedDB.open(database)
       open.onsuccess = () => resolve(open.result)
       open.onerror = () => reject(open.error)
     })
@@ -66,7 +70,7 @@ async function draftCounts(page) {
     } finally {
       db.close()
     }
-  })
+  }, database)
 }
 
 async function run(options) {
@@ -81,11 +85,13 @@ async function run(options) {
   let interrupted = false
   let interruptAt = 2
   const uploads = []
+  const copies = new Map()
   const manifests = []
   const access = []
+  let profile
   const headers = {
     'access-control-allow-origin': '*',
-    'access-control-allow-methods': 'POST, PUT, OPTIONS',
+    'access-control-allow-methods': 'POST, PUT, GET, OPTIONS',
     'access-control-allow-headers': 'authorization, apikey, content-type',
   }
   await context.route('**/*', async route => {
@@ -94,14 +100,24 @@ async function run(options) {
     if (url.origin === site.origin) return route.continue()
     assert.equal(url.origin, api, 'Il collaudo usa solo servizi fittizi su loopback')
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
-    if (url.pathname === '/rest/v1/profili') return route.fulfill({ status: 200, headers, json: [] })
+    if (url.pathname === '/rest/v1/profili') {
+      if (request.method() === 'POST') {
+        profile = request.postDataJSON()
+        assert.deepEqual(Object.keys(profile), ['nome'])
+      }
+      return route.fulfill({ status: 200, headers, json: profile ? [profile] : [] })
+    }
     if (request.method() === 'PUT') {
       const [id, part] = url.pathname.split('/').slice(-2)
       const shot = record.payload.foto.find(photo => photo.id === id)
       assert.ok(shot)
       assert.equal(request.postDataBuffer().length, shot['byte_' + part])
+      if (part === 'revisione') copies.set(id, request.postDataBuffer())
       uploads.push([id, part])
       return route.fulfill({ status: 200, headers })
+    }
+    if (request.method() === 'GET' && url.pathname.startsWith('/copie/')) {
+      return route.fulfill({ status: 200, headers, contentType: 'image/jpeg', body: copies.get(url.pathname.split('/').at(-1)) })
     }
     const parts = url.pathname.split('/')
     const action = url.pathname === path ? 'registra' : parts.at(-1)
@@ -110,6 +126,17 @@ async function run(options) {
     access.push([user, action])
     assert.equal(user, owner)
     assert.match(data.id, idPattern)
+    if (action === 'revisione') {
+      assert.equal(data.versione, 'revisione')
+      const { foto, ...serie } = record.payload
+      const index = foto.findIndex(shot => shot.id === data.id)
+      assert.ok(record.confirmed.has(data.id))
+      return route.fulfill({ status: 200, headers, json: {
+        nome: 'copia.jpg', url: api + '/copie/' + data.id, metadati: {
+          serie: { ...serie, scatti: foto.map(f => f.id) }, foto: { ...foto[index], ordine: index + 1 },
+        },
+      } })
+    }
     if (action === 'registra') {
       if (!record || record.payload.id !== data.id) record = { payload: data, confirmed: new Set() }
       else assert.deepEqual(data, record.payload)
@@ -236,6 +263,72 @@ async function run(options) {
     await page.getByRole('button', { name: 'Scarta bozza' }).click()
     await visibleText(page, '#survey-status', 'Bozza locale eliminata.')
     assert.deepEqual(await draftCounts(page), [0, 0])
+
+    await page.evaluate(() => localStorage.removeItem('sb-127-auth-token'))
+    await page.goto(new URL('fotografa.html', site).href)
+    await page.locator('#photo-map[data-ready]').waitFor()
+    await page.locator('#gallery').setInputFiles(files)
+    await visibleText(page, '#capture-title', 'Quale palazzo')
+    const box = await page.locator('#photo-map').boundingBox()
+    const x = box.x + box.width / 2 + 74, y = box.y + box.height / 2 - 29
+    if (options.hasTouch) await page.touchscreen.tap(x, y)
+    else await page.mouse.click(x, y)
+    await visibleText(page, '#tip', 'Palazzo selezionato')
+    await page.getByRole('button', { name: 'Accedi per inviare' }).click()
+    await page.waitForURL(/account\.html\?foto$/)
+    await page.locator('#login-google').waitFor()
+    assert.ok(await page.locator('#login-facebook').isHidden())
+    assert.equal(await page.locator('#login-otp').getAttribute('autocomplete'), 'one-time-code')
+    await login(page, owner)
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator.connection, 'type', { value: 'cellular', configurable: true })
+    })
+    await page.reload()
+    await page.waitForURL(/fotografa\.html$/)
+    await visibleText(page, '#send', 'Invia 3 foto')
+    assert.equal(await page.locator('#strip img').count(), 3)
+    const sentBefore = uploads.length
+    await page.locator('#wifi').check()
+    await page.locator('#send').click()
+    await visibleText(page, '#capture-status', 'Collegati al Wi-Fi')
+    assert.equal(uploads.length, sentBefore)
+    await page.locator('#wifi').uncheck()
+    interrupted = false
+    await page.locator('#send').click()
+    await visibleText(page, '#capture-status', 'Impossibile contattare')
+    const series = manifests.at(-1)
+    assert.equal(series.edificio, '7d2599c1529f44d0-0:1')
+    assert.equal(series.modo, 'galleria')
+    assert.equal(series.consenso, '2026-12-28-serie')
+    assert.equal(series.credito, profile.nome)
+    assert.equal(series.foto.length, 3)
+    assert.ok(series.foto.every(f => f.ruolo === 'rilievo' && !f.scattata_il && !f.latitudine))
+    await login(page, other)
+    await page.reload()
+    await visibleText(page, '#capture-title', 'Bozza privata')
+    assert.equal(await page.locator('#strip img').count(), 0)
+    await login(page, owner)
+    await page.reload()
+    await page.getByRole('button', { name: 'Riprendi invio' }).click()
+    await visibleText(page, '#capture-status', 'C3D-ABCD1234')
+    assert.deepEqual(manifests.at(-1), series)
+    assert.equal(uploads.length - sentBefore, 6)
+    assert.deepEqual(await draftCounts(page, 'cosenza3d-serie'), [0, 0])
+    await page.goto(new URL('account.html?revisione', site).href)
+    await page.locator('#review-id').fill(series.foto[1].id)
+    await page.getByRole('button', { name: 'Carica foto' }).click()
+    const downloading = page.waitForEvent('download')
+    await page.getByRole('button', { name: 'Scarica serie in ZIP' }).click()
+    const zip = unzipSync(await readFile(await (await downloading).path()))
+    const manifest = verificaManifesto(JSON.parse(Buffer.from(zip[series.id + '/serie.json'])))
+    assert.equal(manifest.edificio, series.edificio)
+    assert.deepEqual(manifest.foto.map(f => f.id), series.foto.map(f => f.id))
+    assert.ok(!('credito' in manifest) && !('consenso' in manifest))
+    assert.equal(Object.keys(zip).length, 4)
+    for (const shot of manifest.foto) {
+      assert.ok(!('byte_originale' in shot) && !('url' in shot))
+      assert.deepEqual(Buffer.from(zip[series.id + '/' + shot.file]), copies.get(shot.id))
+    }
     assert.deepEqual(errors, [])
   } finally {
     await context.close()
@@ -245,7 +338,7 @@ async function run(options) {
 try {
   await run({ viewport: { width: 1440, height: 900 } })
   await run({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
-  console.log('Rilievo desktop e touch OK · consenso, ordine, punti scoperti, accesso, ripresa, isolamento e pulizia locale')
+  console.log('Rilievi e serie desktop e touch OK · consenso, ordine, scelta del palazzo, accesso, ripresa, isolamento e pulizia locale')
 } finally {
   await browser.close()
   await server.close()

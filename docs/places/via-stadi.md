@@ -6,7 +6,7 @@ Da Piazza Bilotti si raggiunge Città 2000 volando verso nord-ovest. La mappa of
 
 ## Il civico 140
 
-L’[indice di via degli Stadi](../riferimenti/indice.md#via-degli-stadi) affianca alle viste del civico 140 le foto dei portici e delle torri, con due viste dall’alto separate per controllare cortili e distanze dalla strada.
+L’[indice di via degli Stadi](../riferimenti/indice.md#via-degli-stadi) affianca alle viste del civico 140 due viste dall’alto delle torri. Le schermate Street View delle torri sono state rimosse; per i prospetti e il basamento manca una verifica fotografica a livello strada.
 
 La [mappa del centro servizi per il volontariato di Cosenza](https://csvcosenza.it/contatti/cittadella-del-volontariato/) indica la Cittadella a 39,309745° N e 16,233604° E. Il punto cade sul prospetto meridionale del complesso EUBUCCO `31cc62d6124e4f94-0`, a nord della via. La posizione del civico sulla strada da sola lascia ambiguità fra i due lati.
 
@@ -80,7 +80,7 @@ Per gli edifici veri l’altezza è **stimata** dall’ombra, dalla facciata vis
 | `fd67f085f2024477-0` | 4,3 m | Tetto piano |
 | `a4efe7d98c3d4095-0` | 3 m | Tetto piano |
 
-`81b30bd5cf7a4402-0` è il supermercato ai piedi della quinta torre: un piano sotto una fascia grigia, come nella foto delle torri. Ora fa parte del [loro modello](../../src/places/ovest/torri-stadi.place.ts), alto circa 5,6 m.
+`81b30bd5cf7a4402-0` è il supermercato ai piedi della quinta torre: un piano sotto una fascia grigia, con altezza di circa 5,6 m. È un modello stimato; basamento, campate commerciali, fascia grigia e aperture delle torri richiedono una verifica con foto ammesse a livello strada.
 
 ## Cosa è cambiato dopo il volo del 2009
 
