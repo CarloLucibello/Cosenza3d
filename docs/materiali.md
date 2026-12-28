@@ -57,6 +57,15 @@ Con il sole basso la luce attraversa più aria e diventa più calda e più debol
 
 **Confronto con foto datate.** `?ora=12:30&giorno=2026-03-08` riproduce il sole di un’altra data. Per la foto di Benjamin Smith alla confluenza, scattata l’8 marzo 2026 alle 11:30:28 UTC, il calcolo dà un azimut di 188,83° e un’altezza di 45,56°. Dieci coppie del [manifesto dei confronti](riferimenti/confronti/issue-61.json) hanno in `scatto` l’ora ricavata dal GPS della foto. [Foto e metadati GPS](https://commons.wikimedia.org/wiki/File:Cosenza_-_Confluence_of_Busento_and_Crati.jpg#Metadata)
 
+**Toni.** La curva finale in `expose` di `src/daylight.ts` è scelta sulle 24 coppie del [metro](strati/README.md): stessa inquadratura, stessa ora, escluso il quarto superiore dell’immagine, quasi tutto cielo. Prima il gioco aveva neri troppo chiari, luci spente e colori più carichi delle foto.
+
+| Media sulle 24 coppie | L 5% | L 25% | L 50% | L 75% | L 95% | Deviazione di L | Croma |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Foto | 9,9 | 30,8 | 49,5 | 66,9 | 84,9 | 23,6 | 12,4 |
+| Gioco, prima | 20,7 | 40,4 | 54,8 | 65,8 | 81,8 | 18,6 | 15,8 |
+| Gioco, con i nuovi strati | 16,5 | 34,6 | 48,6 | 62,3 | 78,4 | 19,2 | 14,2 |
+| Gioco, con la nuova curva | 14,6 | 33,9 | 50,4 | 66,7 | 84,0 | 21,7 | 12,2 |
+
 **Sporco degli intonaci.** La texture `patina.webp` varia la tinta dei muri. Nello shader è divisa per la propria media, così aggiunge macchie senza scurire tutta la città: prima moltiplicava gli intonaci in media per 0,60 nel rosso e nel verde e per 0,54 nel blu.
 
 Il gioco calcola le ombre dirette per una zona alla volta. Le ridisegna quando si cambia zona e, mentre si sposta il cursore, al massimo ogni 0,12 secondi sul computer e 0,35 sul telefono. A ogni fotogramma usa la profondità per scurire i punti di contatto, per esempio sotto una gronda, e velare i rilievi più lontani. Su desktop usa un bersaglio HDR se disponibile. I riflessi sull'acqua dipendono da ciò che è visibile sullo schermo e sfumano ai bordi. Da Ponte Alarico si possono confrontare `?view=16,241.5,-423,173,-20&hud=0` verso la confluenza e `?view=16,241.5,-423,6,-20&hud=0` verso nord.

@@ -240,10 +240,13 @@ const finish=/* glsl */`
   uniform vec3 sun;
   uniform float seconds;
 
+  // Contrast around middle grey, on the luminance so that colours keep their tint, then a shoulder that reaches white only in full sun.
   vec3 expose(vec3 rgb) {
-    vec3 light=max(vec3(0.),rgb-.005);
-    vec3 shoulder=max(light-.55,0.);
-    return min(light,vec3(.55))+.45*shoulder/(shoulder+.45);
+    vec3 light=max(vec3(0.),rgb-.003);
+    float grey=max(dot(light,vec3(.2126,.7152,.0722)),1e-4);
+    light*=1.05*pow(grey*1.05/.18,.22);
+    vec3 shoulder=max(light-.6,0.);
+    return min(light,vec3(.6))+.4*shoulder/(shoulder+.5);
   }
 
   float h21(vec2 p) { vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
@@ -308,7 +311,7 @@ const finish=/* glsl */`
       air+=vec3(.4,.26,.12)*glare;
       rgb=mix(rgb,air,mist);
     }
-    rgb=mix(vec3(dot(rgb,vec3(.2126,.7152,.0722))),rgb,1.08);
+    rgb=mix(vec3(dot(rgb,vec3(.2126,.7152,.0722))),rgb,1.);
     rgb*=1.08-.21*dot(uv-.5,uv-.5);
     gl_FragColor=vec4(expose(rgb),1.);
     #include <colorspace_fragment>
