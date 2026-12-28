@@ -5,11 +5,12 @@ import { cell, columns as roadColumns, north as roadNorth, rows as roadRows, wes
 import { uniform } from './ricette.ts'
 
 /**
- * Grass and weeds near the camera: instanced tufts of a few blades, placed on a fixed grid from the classes of the ground
+ * Grass and weeds near the camera: instanced tufts, each two crossed cards of public/data/erba.webp (25-40 strands on a card),
+ * placed on a fixed grid from the classes of the ground
  * (public/data/suolo.webp, see src/classi.ts) and from its height. Tufts are made in squares of CHUNK metres, kept while they are near,
  * so that moving the camera only copies them.
  */
-export const tufts={ lawn:0, dry:1, weed:2, flower:3 } as const
+export const tufts={ lawn:0, dry:1, green:2, rosette:3, flower:4, stalks:5 } as const
 
 const CHUNK=8
 const STRIDE=10
@@ -74,109 +75,105 @@ export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Flo
 }
 
 const paved=new Set<GroundKind>(['asfalto','lastre','cemento','ignoto'])
-// Linear colours of the grass over each class: living lawn, straw on waste ground, dust, gravel.
-const colours:Record<string,number[]>={ erba:[.12,.165,.06], incolto:[.23,.2,.1], terra:[.2,.15,.085], ghiaia:[.16,.15,.09] }
-const straw=[.27,.22,.11], leaf=[.09,.15,.04]
+/** Tile of the atlas of each kind of tuft, and how many variants it has; the width of its card is `aspect` times its height. */
+export const cards=[{tile:0,variants:4,aspect:2.2},{tile:4,variants:4,aspect:.85},{tile:8,variants:2,aspect:.85},{tile:10,variants:2,aspect:1.7},{tile:12,variants:2,aspect:.75},{tile:14,variants:2,aspect:.7}]
 
-/** The tufts of a square of CHUNK metres: x, y, z, kind, height, turn, phase, then the linear colour. Deterministic from its place. */
+// What grows on each class: [kind, share of the squares, least height, most height, tone]. The painted tiles are green: the tone turns them
+// to straw or dust where the ground is dry. Whatever the shares do not add to is bare.
+type Growth=[number,number,number,number,[number,number,number]][]
+const green:[number,number,number]=[1,1,.95], straw:[number,number,number]=[2.1,1.45,.6], dust:[number,number,number]=[2.3,1.6,.9]
+const growth:Partial<Record<GroundKind,Growth>>={
+  erba:[[tufts.lawn,.85,.045,.09,green],[tufts.green,.04,.12,.22,green],[tufts.dry,.03,.2,.35,[1.3,1.1,.8]],[tufts.rosette,.03,.05,.09,green],[tufts.flower,.03,.1,.18,green]],
+  incolto:[[tufts.dry,.4,.22,.45,[1,1,1]],[tufts.lawn,.25,.05,.09,straw],[tufts.green,.08,.12,.25,[1.4,1.15,.7]],[tufts.rosette,.1,.05,.1,green],[tufts.stalks,.08,.15,.3,[1,1,1]],[tufts.flower,.04,.1,.18,green]],
+  terra:[[tufts.stalks,.12,.12,.28,[1,1,1]],[tufts.rosette,.1,.04,.08,[1.5,1.2,.8]],[tufts.lawn,.08,.04,.07,dust]],
+  ghiaia:[[tufts.rosette,.06,.04,.08,[1.4,1.15,.8]],[tufts.stalks,.03,.1,.2,[1,1,1]]]
+}
+// Along kerbs, roads and walls, where it is not paved: dry grass, stalks and weeds.
+const verge:Growth=[[tufts.dry,.4,.18,.35,[1,1,1]],[tufts.stalks,.2,.12,.25,[1,1,1]],[tufts.rosette,.2,.06,.12,green],[tufts.green,.1,.12,.2,[1.3,1.1,.75]]]
+const wallFoot:Growth=[[tufts.rosette,.45,.08,.14,green],[tufts.green,.3,.15,.3,green],[tufts.dry,.25,.2,.4,[1.2,1.1,.8]]]
+
+/** The tufts of a square of CHUNK metres: x, y, z, kind, height, turn, phase, tone. Deterministic from its place. */
 export function plantChunk(ci:number,cj:number,classes:Classes,floor:Ground,step:number,blocked:(x:number,z:number)=>boolean=()=>false):number[] {
   const rand=random(Math.imul(ci+4096,73856093)^Math.imul(cj+4096,19349663)), out:number[]=[]
-  const put=(x:number,z:number,tuft:number,height:number,ground:GroundKind,bright:number)=>{
-    const c=tuft===tufts.dry ? straw : tuft===tufts.weed || tuft===tufts.flower ? leaf : colours[ground] ?? colours.erba
-    out.push(x,floor(x,z)-.02,z,tuft,height,rand(),rand(),c[0]*bright,c[1]*bright,c[2]*bright)
+  const put=(x:number,z:number,[kind,,lo,hi,tone]:Growth[number],bright:number)=>{
+    out.push(x,floor(x,z)-.01,z,kind,lo+(hi-lo)*rand(),rand(),rand(),tone[0]*bright,tone[1]*bright,tone[2]*bright)
   }
-  for (let a=0;a<CHUNK;a+=step) for (let b=0;b<CHUNK;b+=step) {
-    const x=ci*CHUNK+a+(rand()*.8+.1)*step, z=cj*CHUNK+b+(rand()*.8+.1)*step
-    const value=classes.read(x,z), kind=kindOf(value)
-    const roll=rand(), bright=.8+rand()*.4, h=rand(), edge=rand()
-    // Nothing on what is paved, nor inside a house.
-    if (paved.has(kind) || blocked(x,z)) continue
-    if ([[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]].some(([u,v])=>paved.has(kindOf(classes.read(x+u,z+v))))) {
-      // Along the roads and the walls, where it is not paved, weeds grow.
-      if (edge<.5) put(x,z,roll<.6?tufts.dry:tufts.weed,.15+h*.2,kind,bright)
-      continue
+  const grow=(table:Growth,roll:number)=>{
+    let at=0
+    for (const row of table) { at+=row[1]; if (roll<at) return row }
+    return undefined
+  }
+  // The checks of the ground are made once for a block of 2 x 2 tufts.
+  const macro=step*2
+  for (let a=0;a<CHUNK;a+=macro) for (let b=0;b<CHUNK;b+=macro) {
+    const mx=ci*CHUNK+a+macro/2, mz=cj*CHUNK+b+macro/2, value=classes.read(mx,mz), kind=kindOf(value)
+    if (paved.has(kind) || blocked(mx,mz)) continue
+    const edge=[[1,1],[-1,1],[1,-1],[-1,-1]].some(([u,v])=>paved.has(kindOf(classes.read(mx+u*.8,mz+v*.8))))
+    // Along a pavement the weeds keep a step away from it: its edge is only known to the metre.
+    if (edge && [[1,1],[-1,1],[1,-1],[-1,-1]].some(([u,v])=>blocked(mx+u*.6,mz+v*.6))) continue
+    const table=nearWall(value) ? wallFoot : edge ? verge : growth[kind]
+    if (!table) continue
+    for (let i=0;i<2;i++) for (let j=0;j<2;j++) {
+      const x=mx+(i-.5)*step+(rand()-.5)*step*.9, z=mz+(j-.5)*step+(rand()-.5)*step*.9
+      const row=grow(table,rand())
+      if (row && !paved.has(kindOf(classes.read(x,z))) && !blocked(x,z)) put(x,z,row,.8+rand()*.4)
+      else { rand(); rand(); rand(); rand() }
     }
-    let tuft:number, height:number
-    if (kind==='erba') {
-      if (roll>.93) continue
-      tuft=roll<.04?tufts.weed:roll<.055?tufts.flower:roll<.09?tufts.dry:tufts.lawn
-      height=tuft===tufts.lawn?.07+h*.09:tuft===tufts.dry?.22+h*.2:tuft===tufts.flower?.12+h*.1:.1+h*.1
-    } else if (kind==='incolto') {
-      if (roll>.85) continue
-      tuft=roll<.45?tufts.dry:roll<.65?tufts.weed:roll<.7?tufts.flower:tufts.lawn
-      height=tuft===tufts.dry?.25+h*.3:tuft===tufts.lawn?.08+h*.1:.12+h*.14
-    } else if (kind==='terra') {
-      if (roll>.25) continue
-      tuft=roll<.12?tufts.dry:tufts.weed
-      height=.12+h*.2
-    } else {
-      if (roll>.12) continue
-      tuft=tufts.weed
-      height=.1+h*.14
-    }
-    put(x,z,tuft,height,kind,bright)
-    // A weed at the foot of a wall comes with a second one.
-    if (nearWall(value) && roll<.5 && !blocked(x+.15,z+.1)) put(x+.15,z+.1,tufts.weed,.2+h*.25,kind,bright)
   }
   return out
 }
 
-// A tuft of twelve blades, each a strip of three triangles with a side (-1, 0, 1) and a height along the blade; the kinds differ in the shader.
+// Two crossed cards: for each corner, where it is on the card (u across, v up) and which card it belongs to.
 function template() {
-  const along:number[]=[], blade:number[]=[], side:number[]=[], index:number[]=[]
-  for (let b=0;b<12;b++) {
-    const base=along.length
-    for (const [s,t] of [[-1,0],[1,0],[-.8,.5],[.8,.5],[0,1]]) { along.push(t); blade.push(b); side.push(s) }
-    index.push(base,base+1,base+2,base+1,base+3,base+2,base+2,base+3,base+4)
+  const corner:number[]=[], plane:number[]=[], index:number[]=[]
+  for (let p=0;p<2;p++) {
+    const base=corner.length/2
+    for (const [u,v] of [[0,0],[1,0],[1,1],[0,1]]) { corner.push(u,v); plane.push(p) }
+    index.push(base,base+1,base+2,base,base+2,base+3)
   }
   const g=new THREE.InstancedBufferGeometry()
-  g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(along.length*3),3))
-  g.setAttribute('along',new THREE.Float32BufferAttribute(along,1))
-  g.setAttribute('blade',new THREE.Float32BufferAttribute(blade,1))
-  g.setAttribute('side',new THREE.Float32BufferAttribute(side,1))
+  g.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(corner.length/2*3),3))
+  g.setAttribute('corner',new THREE.Float32BufferAttribute(corner,2))
+  g.setAttribute('plane',new THREE.Float32BufferAttribute(plane,1))
   g.setIndex(index)
   return g
 }
 
+const cardTable=`const vec4 cards[6]=vec4[6](${cards.map(c=>`vec4(${c.tile}.,${c.variants}.,${c.aspect},0.)`).join(',')});`
 const vertexShader=/* glsl */`
 attribute vec3 offset;
 attribute vec4 info;
 attribute vec3 tone;
-attribute float along;
-attribute float blade;
-attribute float side;
+attribute vec2 corner;
+attribute float plane;
 uniform float seconds;
-varying vec4 vInfo;
+varying vec2 vCard;
 varying vec3 vTone;
-varying float vAlong;
-varying float vBlade;
+${cardTable}
 `
-const bladeShader=/* glsl */`
+const cardShader=/* glsl */`
   int kind=int(info.x+.5);
-  float tall=info.y, turn=info.z*6.2831853, phase=info.w;
-  // Kinds: lawn blades, dry tall grass, broad weeds, flowers on a stem. Blades beyond the count of the kind fold into the root.
-  float count=kind==2||kind==3?5.:kind==1?10.:12.;
-  float seed=fract(sin(blade*12.9898+phase*78.233)*43758.5453);
-  float fade=1.-smoothstep(RANGE-6.,RANGE,length(offset.xz-cameraPosition.xz));
-  float h=tall*(.55+.5*seed)*fade*(blade<count?1.:0.);
-  float a=turn+blade*2.4;
-  vec2 out2=vec2(cos(a),sin(a)), across=vec2(-out2.y,out2.x);
-  float root=(.01+.06*seed)*(kind==2?2.:1.);
-  float spread=kind==2?.4:kind==3?.04:kind==1?.2:.16;
-  float lean=kind==1?.6:kind==2?.5:kind==3?.1:.3;
-  // Width: a thin blade tapering to the tip; a weed leaf is broad in the middle; the head of a flower is a small wedge.
-  float w=kind==2?.03*sin(3.1416*min(along,1.)*.9+.1):kind==3?(along>.8?.022:.003):kind==1?.003*(1.-.8*along):.0034*(1.-.85*along);
-  float bend=along*along*(kind==1?.5:.25);
-  vec2 flat2=out2*(root+(spread*along+lean*along*along)*h)+across*side*w;
-  float t=seconds*1.6+phase*40.+(offset.x+offset.z)*.35;
-  flat2+=vec2(sin(t)+.4*sin(t*2.7+1.),cos(t*.9)+.3*sin(t*2.1))*.05*along*along*min(h*(kind==1?3.:2.),.5);
-  vec3 transformed=vec3(flat2.x,along*h*(1.-bend),flat2.y)+offset;
-  vInfo=info; vTone=tone; vAlong=along; vBlade=seed;
+  vec4 card=cards[kind];
+  float phase=info.w;
+  float fade=1.-smoothstep(RANGE-8.,RANGE,length(offset.xz-cameraPosition.xz));
+  float h=info.y*fade, w=h*card.z;
+  float a=info.z*6.2831853+plane*1.5708+phase*.5;
+  vec2 across=vec2(cos(a),sin(a));
+  // Each tuft leans its own way, the tall ones more; the tip sways.
+  float lean=(fract(phase*91.7)-.5)*(kind==1||kind==5?.7:.35);
+  float t=seconds*1.5+phase*40.+(offset.x+offset.z)*.35;
+  float sway=(sin(t)+.4*sin(t*2.7+1.))*(kind==1||kind==5?.1:.05)*corner.y*corner.y;
+  vec2 flat2=across*((corner.x-.5)*w+(lean+sway)*h*corner.y);
+  vec3 transformed=vec3(flat2.x,corner.y*h,flat2.y)+offset;
+  float tile=card.x+floor(fract(phase*7.31)*card.y);
+  float col=tile-floor(tile/4.)*4., row=floor(tile/4.);
+  vCard=vec2((col+.02+corner.x*.96)*.25,1.-(row+1.-.02-corner.y*.96)*.25);
+  vTone=tone;
 `
 
 /** Grass and weeds around the camera, on the classes of the ground, with the floor of the walk. `classes` may arrive late. */
-export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)=>boolean,mobile:boolean,classes:Promise<Classes>) {
-  const range=mobile?12:22, step=mobile?.62:.42, load=range+4, capacity=mobile?1500:9000
+export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)=>boolean,mobile:boolean,classes:Promise<Classes>,atlas:Promise<THREE.Texture>) {
+  const range=mobile?12:22, step=mobile?.4:.3, load=range+4, capacity=mobile?3200:22000
   const chunks=new Map<number,Float32Array>()
   const geometry=template()
   const buffer=new THREE.InstancedInterleavedBuffer(new Float32Array(capacity*STRIDE),STRIDE)
@@ -185,26 +182,24 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
   geometry.setAttribute('info',new THREE.InterleavedBufferAttribute(buffer,4,3))
   geometry.setAttribute('tone',new THREE.InterleavedBufferAttribute(buffer,3,7))
   geometry.instanceCount=0
-  const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide})
+  const material=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,alphaTest:.5})
+  material.alphaToCoverage=!mobile
   Object.assign(material,{defines:{RANGE:range.toFixed(1)}})
+  const map={value:null as THREE.Texture|null}
   material.onBeforeCompile=shader=>{
     shader.uniforms.seconds=uniform<number>('secondi')
+    shader.uniforms.grassMap=map
     shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\n'+vertexShader)
       .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(0.,1.,0.);')
-      .replace('#include <begin_vertex>',bladeShader)
+      .replace('#include <begin_vertex>',cardShader)
     shader.fragmentShader=shader.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec4 vInfo;
-      varying vec3 vTone;
-      varying float vAlong;
-      varying float vBlade;`)
+      uniform sampler2D grassMap;
+      varying vec2 vCard;
+      varying vec3 vTone;`)
       .replace('#include <color_fragment>',`
-      diffuseColor.rgb*=vTone*(.62+.6*vAlong*(.7+.5*vBlade));
-      if (int(vInfo.x+.5)==3 && vAlong>.88) {
-        // The head of a flower: white, yellow, violet or pink, one colour for the tuft.
-        float c=fract(vInfo.w*7.3);
-        diffuseColor.rgb=c<.35?vec3(.62,.6,.5):c<.6?vec3(.7,.5,.03):c<.8?vec3(.22,.08,.34):vec3(.6,.14,.25);
-      }`)
-      // Seen from either side, a blade is lit as the ground under it.
+      vec4 strand=texture2D(grassMap,vCard);
+      diffuseColor=vec4(pow(strand.rgb,vec3(2.2))*vTone,strand.a);`)
+      // Seen from either side, a card is lit as the ground under it.
       .replace('#include <normal_fragment_begin>','#include <normal_fragment_begin>\n normal=normalize(vNormal);')
   }
   material.customProgramCacheKey=()=>'erba'+(mobile?'m':'c')
@@ -219,7 +214,7 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
   const eye=new THREE.Vector3()
   /** Missing squares near the camera are made a few at a time, so that a step never costs more than a frame can spare. */
   function update(camera:THREE.Camera) {
-    if (!ready) return
+    if (!ready || !map.value) return
     camera.getWorldPosition(eye)
     if (!pending && Math.hypot(eye.x-lastX,eye.z-lastZ)<2) return
     const c0=Math.floor((eye.x-load)/CHUNK), c1=Math.floor((eye.x+load)/CHUNK), d0=Math.floor((eye.z-load)/CHUNK), d1=Math.floor((eye.z+load)/CHUNK)
@@ -249,7 +244,7 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
     buffer.clearUpdateRanges(); buffer.addUpdateRange(0,Math.max(1,n)*STRIDE); buffer.needsUpdate=true
     if (!pending) { lastX=eye.x; lastZ=eye.z }
   }
-  const settled=classes.then(c=>{ ready=c },error=>console.warn('Erba · niente classi del suolo',error))
+  const settled=Promise.all([classes,atlas]).then(([c,texture])=>{ ready=c; map.value=texture },error=>console.warn('Erba · manca un dato',error))
   const previous=scene.onBeforeRender
   scene.onBeforeRender=function (...args) {
     previous.apply(this,args)

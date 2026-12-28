@@ -190,6 +190,8 @@ con SAM 3.1 e il prompt «tree». L'altezza viene dal LiDAR MASE dove la chioma 
 © AGEA, https://geoportale.agea.gov.it/ · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Si rigenera con scripts/alberi.py (docs/alberi.md).
 
+erba.webp — fili d'erba, spighe, rosette e fiori dipinti dal codice di scripts/erba-atlante.mjs. Nessuna fonte esterna.
+
 branches.webp — rami con foglie di latifoglie, leccio, ulivo, pino, cipresso, salice e canne,
 dipinti dal codice di scripts/alberi-atlante.mjs. Nessuna fonte esterna.
 

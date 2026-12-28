@@ -226,6 +226,9 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
             float s=ao*(.48+1.14*c)*(.74+.52*seam);
             vec3 warm=vec3(1.05,1.01,.86), cool=vec3(.78,.9,.92);
             diffuseColor.rgb*=vTint*s*mix(cool,warm,smoothstep(.3,.85,vert*.5+c*.6));
+            // From the air the woods were too dark and all alike: lighter, and each tree leans to yellow-green or to blue-green.
+            float lean=fract(seed*13.7+vTree.w*.37);
+            diffuseColor.rgb*=1.24*mix(vec3(.9,1.,1.04),vec3(1.2,1.1,.68),lean);
             ${level==='far' || mobile && level==='mid' ? `
             if (vTree.z<1.5) {
               float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
