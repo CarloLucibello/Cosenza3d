@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { easel, picture } from './immagini.ts'
 
 /** The 4 x 4 tiles of public/data/branches.webp, painted by scripts/alberi-atlante.mjs. */
 export const tiles = {
@@ -96,35 +97,28 @@ export function mipmaps(data:Uint8ClampedArray,width:number,height:number):THREE
   return levels
 }
 
-/** The atlas of the leaves, as a texture whose alpha keeps the coverage at every distance. `halve` loads half the side, for phones. */
-export async function foliage(url:string,manager:THREE.LoadingManager,halve=false) {
-  manager.itemStart(url)
-  try {
-    const response=await fetch(url)
-    if (!response.ok) throw new Error('Dati mancanti · '+url)
-    const bitmap=await createImageBitmap(await response.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none',
-      ...halve?{resizeWidth:512,resizeHeight:512,resizeQuality:'high'}:{}})
-    const canvas=document.createElement('canvas')
-    canvas.width=bitmap.width; canvas.height=bitmap.height
-    const g=canvas.getContext('2d',{willReadFrequently:true})!
-    g.drawImage(bitmap,0,0)
-    bitmap.close()
-    const {data,width,height}=g.getImageData(0,0,canvas.width,canvas.height)
-    bleed(data,width,height)
-    // Rows run upwards, like the texture coordinates.
-    const flipped=new Uint8ClampedArray(data.length)
-    for (let y=0;y<height;y++) flipped.set(data.subarray(y*width*4,(y+1)*width*4),(height-1-y)*width*4)
-    const levels=mipmaps(flipped,width,height)
-    const texture=new THREE.DataTexture(levels[0].data,width,height,THREE.RGBAFormat)
-    texture.mipmaps=levels
-    texture.generateMipmaps=false
-    texture.minFilter=THREE.LinearMipmapLinearFilter
-    texture.magFilter=THREE.LinearFilter
-    texture.anisotropy=4
-    texture.flipY=false
-    texture.needsUpdate=true
-    return texture
-  } finally {
-    manager.itemEnd(url)
-  }
+/** Reads an atlas of leaves and makes its levels. Slow: see src/officina.ts. `halve` loads half the side, for phones. */
+export async function leafLevels(url:string,halve:boolean) {
+  const bitmap=await picture(url,halve?{resizeWidth:512,resizeHeight:512,resizeQuality:'high'}:{}), {width,height}=bitmap
+  const g=easel(width,height)
+  g.drawImage(bitmap,0,0)
+  bitmap.close()
+  const {data}=g.getImageData(0,0,width,height)
+  bleed(data,width,height)
+  // Rows run upwards, like the texture coordinates.
+  const flipped=new Uint8ClampedArray(data.length)
+  for (let y=0;y<height;y++) flipped.set(data.subarray(y*width*4,(y+1)*width*4),(height-1-y)*width*4)
+  return mipmaps(flipped,width,height)
+}
+
+/** The atlas of the leaves, as a texture whose alpha keeps the coverage at every distance. */
+export function leafTexture(levels:THREE.CompressedTextureMipmap[]) {
+  const {data,width,height}=levels[0], texture=new THREE.DataTexture(data as Uint8Array<ArrayBuffer>,width,height,THREE.RGBAFormat)
+  texture.mipmaps=levels
+  texture.generateMipmaps=false
+  texture.minFilter=THREE.LinearMipmapLinearFilter
+  texture.magFilter=THREE.LinearFilter
+  texture.anisotropy=4
+  texture.needsUpdate=true
+  return texture
 }

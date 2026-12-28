@@ -6,22 +6,23 @@ import { Blocks } from './blocchi/flusso.ts'
 import type { BlockHeader, Index } from './blocchi/formato.ts'
 import { reader, readLights, readMaterials, readTextures, samples } from './blocchi/leggi.ts'
 import { openSolids } from './blocchi/collisioni.ts'
-import { fadeSky, hideSky, showSky } from './cielo.ts'
+import { fadeSky, hideSky, showSky, skyTexels } from './cielo.ts'
 import { patchChunks } from './compact.ts'
 import { coverReader } from './coperto.ts'
 import { daylight, photograph } from './daylight.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
-import { foliage } from './foglie.ts'
+import { leafLevels, leafTexture } from './foglie.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
+import { work } from './officina.ts'
 import { uniform } from './ricette.ts'
 import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
-import { grass, loadClasses, roadReader } from './erba.ts'
+import { classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
@@ -71,6 +72,9 @@ async function data<T>(file:string,read:(response:Response)=>Promise<T>) {
 function picture(name:string,halve=false) {
   return loadTexture(import.meta.env.BASE_URL+'data/'+name+'.webp',assets,halve)
 }
+/** For a worker, which has no page to complete it. */
+const pictureUrl=(name:string)=>new URL(import.meta.env.BASE_URL+'data/'+name+'.webp',location.href).href
+
 async function start() {
   const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
@@ -141,7 +145,7 @@ async function start() {
   let play=()=>{}
   const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(base+files.mappa)).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
   const [branches,textures,solids,plants,streets]=await Promise.all([
-    foliage(import.meta.env.BASE_URL+'data/branches.webp',assets,mobile),
+    counted('branches.webp',()=>work('foglie',leafLevels,pictureUrl('branches'),mobile)).then(leafTexture),
     readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
     counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
   ])
@@ -197,8 +201,8 @@ async function start() {
   // Where a pavement is raised over the ground, and not where the class of the ground says so, nothing grows on it.
   const paved=(x:number,z:number)=>onRoad(x,z,7) && airspace.footway(x,z)>airspace.floor(x,z)+.06
   let floored=(_x:number,_z:number)=>false
-  const lawns=Promise.all([loadClasses(import.meta.env.BASE_URL+'data/suolo.webp'),worker.plain(files.coperto)]).then(([classes,covered])=>{ floored=coverReader(covered); return classes })
-  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || floored(x,z) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,lawns,foliage(import.meta.env.BASE_URL+'data/erba.webp',assets,false))
+  const lawns=Promise.all([work('classi',packedClasses,pictureUrl('suolo')),worker.plain(files.coperto)]).then(([classes,covered])=>{ floored=coverReader(covered); return classReader(classes) })
+  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || floored(x,z) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,lawns,work('foglie',leafLevels,pictureUrl('erba'),false).then(leafTexture))
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
@@ -207,7 +211,7 @@ async function start() {
   await blocks.open(everywhere)
   // Not worth waiting for, except where captures must be repeatable.
   let shaded=false
-  const shadeSky=()=>worker.plain(files.cielo).then(file=>{ showSky(file); shaded=true },error=>console.warn(error))
+  const shadeSky=()=>worker.plain(files.cielo).then(file=>work('cielo',skyTexels,file)).then(showSky).then(()=>{ shaded=true },error=>console.warn(error))
   if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown }
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {

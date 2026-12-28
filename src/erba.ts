@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { classGrid, groundKinds, type GroundKind } from './classi.ts'
 import { clamp, random, type Ground } from './geo.ts'
+import { easel, picture } from './immagini.ts'
 import { cell, columns as roadColumns, north as roadNorth, rows as roadRows, west as roadWest } from './roadShader.ts'
 import { uniform } from './ricette.ts'
 
@@ -22,31 +23,29 @@ export const kindOf=(value:number):GroundKind=>groundKinds[value&7] ?? 'ignoto'
 export const nearWall=(value:number)=>(value&8)!==0
 
 /** Packs the bytes of suolo.webp (R channel of each pixel, rows from north to south) into nibbles. */
-export function packClasses(bytes:ArrayLike<number>,columns=classGrid.columns,rows=classGrid.rows):Classes {
-  const packed=new Uint8Array(Math.ceil(columns*rows/2))
-  for (let i=0;i<columns*rows;i++) {
-    const v=bytes[i], wall=(v>>3)&15, nibble=(v&7)|(wall>=5 && wall<=8 ? 8 : 0)
-    packed[i>>1]|=nibble<<((i&1)*4)
+export function packClasses(bytes:ArrayLike<number>) {
+  const packed=new Uint8Array(Math.ceil(classGrid.columns*classGrid.rows/2))
+  for (let i=0;i<2*packed.length;i++) {
+    const v=bytes[i]??0, wall=(v>>3)&15
+    packed[i>>1]|=((v&7)|(wall>=5 && wall<=8 ? 8 : 0))<<((i&1)*4)
   }
+  return packed
+}
+export function classReader(packed:Uint8Array):Classes {
+  const {columns,rows,step,west,north}=classGrid
   return {read:(x,z)=>{
-    const i=Math.floor((x-classGrid.west)/classGrid.step), j=Math.floor((z-classGrid.north)/classGrid.step)
+    const i=Math.floor((x-west)/step), j=Math.floor((z-north)/step)
     if (i<0 || j<0 || i>=columns || j>=rows) return 0
     const k=i+columns*j
     return packed[k>>1]>>((k&1)*4)&15
   }}
 }
 
-/** Decodes suolo.webp in bands of rows, so that the colour image never exists whole. */
-export async function loadClasses(url:string):Promise<Classes> {
-  const response=await fetch(url)
-  if (!response.ok) throw new Error('Dati mancanti · '+url)
-  const bitmap=await createImageBitmap(await response.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'})
-  const {columns,rows}=classGrid
+/** Decodes suolo.webp in bands of rows, so that the colour image never exists whole. Slow: see src/officina.ts. */
+export async function packedClasses(url:string) {
+  const bitmap=await picture(url), {columns,rows}=classGrid, band=256
   if (bitmap.width!==columns || bitmap.height!==rows) throw new Error('suolo.webp non ha le dimensioni attese')
-  const canvas=document.createElement('canvas'), band=256
-  canvas.width=columns; canvas.height=band
-  const g=canvas.getContext('2d',{willReadFrequently:true})!
-  const bytes=new Uint8Array(columns*rows)
+  const g=easel(columns,band), bytes=new Uint8Array(columns*rows)
   for (let y=0;y<rows;y+=band) {
     const h=Math.min(band,rows-y)
     g.clearRect(0,0,columns,band)

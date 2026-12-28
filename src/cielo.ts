@@ -93,11 +93,17 @@ uniform sampler2D skyGround;
   for (const name of ['lambert','phong'] as const) Object.assign(THREE.ShaderLib[name].uniforms,{skySeen:uniform('cielo-visto'),skyGround:uniform('cielo-suolo'),skyStrength:strength})
 }
 
-export function showSky(file:Uint8Array) {
+/** The numbers of the two textures. Slow: see src/officina.ts. */
+export function skyTexels(file:Uint8Array) {
   const {shares:[near,above],ground}=openSky(file), both=new Uint8Array(2*near.length)
-  near.forEach((v,i)=>{ both[2*i]=v*255/levels; both[2*i+1]=above[i]*255/levels })
+  for (let i=0;i<near.length;i++) { both[2*i]=near[i]*255/levels; both[2*i+1]=above[i]*255/levels }
+  return {both,ground}
+}
+
+export function showSky({both,ground}:ReturnType<typeof skyTexels>) {
+  const halves=Uint16Array.from({length:ground.reduce((a,b)=>Math.max(a,b),0)+1},(_,v)=>THREE.DataUtils.toHalfFloat(v/2))
   uniform('cielo-visto').value=texture(both,columns,rows,THREE.RGFormat,THREE.UnsignedByteType)
-  uniform('cielo-suolo').value=texture(Uint16Array.from(ground,v=>THREE.DataUtils.toHalfFloat(v/2)),wide,tall,THREE.RedFormat,THREE.HalfFloatType)
+  uniform('cielo-suolo').value=texture(ground.map(v=>halves[v]),wide,tall,THREE.RedFormat,THREE.HalfFloatType)
 }
 
 /** The shade comes in over a second, or at once. */

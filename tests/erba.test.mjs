@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { classGrid } from '../src/classi.ts'
 import { cell, columns as cellColumns, north as cellNorth, rows as cellRows, west as cellWest } from '../src/roadShader.ts'
-import { kindOf, nearWall, packClasses, plantChunk, roadReader, tufts } from '../src/erba.ts'
+import { classReader, kindOf, nearWall, packClasses, plantChunk, roadReader, tufts } from '../src/erba.ts'
 
 // A raster of grass with an asphalt road 6 m wide, a wall strip beside it, and one square of concrete.
 const {columns, rows, step, west, north} = classGrid
@@ -11,7 +11,7 @@ const column = x => Math.floor((x - west) / step)
 const row = z => Math.floor((z - north) / step)
 for (let j = 0; j < rows; j++) for (let x = 100; x < 106; x += step) bytes[column(x) + columns * j] = 1
 for (let j = 0; j < rows; j++) bytes[column(106) + columns * j] = 6 | (6 << 3)
-const classes = packClasses(bytes)
+const classes = classReader(packClasses(bytes))
 const flat = () => 200
 
 test('la griglia compatta restituisce la classe e la vicinanza a un muro', () => {
