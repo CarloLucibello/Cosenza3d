@@ -10,7 +10,7 @@ const maps=new Map<string,THREE.Texture>()
 export async function loadSurfaces(picture:(name:string,halve?:boolean)=>Promise<THREE.Texture>) {
   const mobile=onPhone()
   async function load(name:string,file:string) {
-    const texture=await picture(file,mobile && name==='asphalt')
+    const texture=await picture(file)
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping
     texture.anisotropy=mobile?2:4
     if (name==='roof' || name==='roof-normal') texture.repeat.set(2,2)
@@ -231,10 +231,10 @@ export const prospetti=(phone:boolean)=>wallFront(new THREE.MeshLambertMaterial(
 
 export const cellAtlas=(material:THREE.MeshLambertMaterial,mixed=false)=>cells(material,mixed && surface('plaster')!==null)
 
-export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone'|'asphalt'|'insegne') {
+export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone'|'insegne') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
-  if (style==='roof' || style==='soil' || style==='asphalt') return null
+  if (style==='roof' || style==='soil') return null
   if (style==='palazzi') return paint(style,paintPalazzi(side(1024)))
   if (style==='insegne') return paint(style,paintInsegne(side(1024)))
   const rand=random(84744)

@@ -9,7 +9,7 @@ uv run --script scripts/suolo-classi.py [--debug]
 
 One byte per square of 2 m, rows from north to south, written as a lossless grey WebP (the game keeps it as an 8-bit texture).
 Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall (negative inside), see `wall_code`: between two corners of a straight
-wall the bilinear reading of it is exact to a few centimetres. Bit 7 is free.
+wall the bilinear reading of it is exact to a few centimetres. Bit 7: a large pitch of grass or artificial turf (over 400 m², from OpenStreetMap), which keeps the colour of the sheet.
 
 Evidence: the AGEA 2024 orthophoto (0.46 m/px, CC BY 4.0), reduced to colour and texture on 1 m and read against
 prototypes found by k-means and named by eye on crops of the whole area; the roads, pavements, rivers and houses of the game;
@@ -232,11 +232,14 @@ def osm_areas():
             out.append((kind, ring, 3.5))
         elif geometry[0] == geometry[-1] and len(geometry) > 3:
             out.append((kind, ring, 0))
+            area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
+            if kind == "campo" and area >= 400:
+                out.append(("turf", ring, 0))
     return out
 
 
 def rasterise_osm(shape):
-    layers = {k: Image.new("L", (shape[1], shape[0])) for k in ("parcheggio", "campo", "campo-duro", "piazza", "verde", "cantiere", "ferrovia")}
+    layers = {k: Image.new("L", (shape[1], shape[0])) for k in ("parcheggio", "campo", "campo-duro", "turf", "piazza", "verde", "cantiere", "ferrovia")}
     draws = {k: ImageDraw.Draw(v) for k, v in layers.items()}
     for kind, ring, width in osm_areas():
         if width:
@@ -289,8 +292,11 @@ def classify(kinds, feature, masks, houses1m, osm):
     bed = ndi.binary_dilation(water, iterations=2)
     out[water | (bed & np.isin(out, (CROWN, INCOLTO, TERRA)))] = GHIAIA
     # Ground hidden by trees, shade and walls takes the class of the nearest ground; far from any it is earth in the open and paving in town.
+    # A shaded verge belongs to the ground beside the road, not to the road.
     known = out != CROWN
-    filled = nearest(known, out, reach=14)
+    ground = known & ~(road | pave | path)
+    beside = np.where(ndi.distance_transform_edt(~ground) <= 7, nearest(ground, out), nearest(known, out, reach=14))
+    filled = np.where(known, out, beside)
     default = np.where(town | ndi.binary_dilation(houses1m, iterations=6), CEMENTO, TERRA).astype(np.uint8)
     out = np.where(filled == CROWN, default, filled).astype(np.uint8)
     return out, town
@@ -379,7 +385,9 @@ def main():
     sdf = wall_distance(houses)
     cells = np.where(sdf < 0, IGNOTO, cells).astype(np.uint8)
     steps = wall_code(sdf)
-    packed = (cells | (steps << 3)).astype(np.uint8)
+    turf = osm["turf"].reshape(ROWS, CELL, COLUMNS, CELL).mean((1, 3)) > .5
+    flag = (turf & (cells == ERBA)).astype(np.uint8)
+    packed = (cells | (steps << 3) | (flag << 7)).astype(np.uint8)
     path = DATA / "suolo.webp"
     Image.fromarray(packed, "L").save(path, lossless=True, quality=100, method=6, exact=True)
     clock(f"{path.name}: {path.stat().st_size / 1024:.0f} kB, {COLUMNS}×{ROWS}")

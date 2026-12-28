@@ -36,6 +36,7 @@ const ivec2 groundCells=ivec2(${classGrid.columns},${classGrid.rows});
 const vec3 groundAlbedo[8]=vec3[8](${albedo.map(a=>`vec3(${a})`).join(',')});
 const float groundLuma[8]=float[8](${sheetLuma.join(',')});
 float gHeight=0.;
+float gTurf=0.;
 float groundByte(ivec2 c) {
   c=clamp(c,ivec2(0),groundCells-1);
   // The picture runs from north to south, the texture from south to north.
@@ -57,7 +58,7 @@ vec3 groundPatches(int k, vec3 c, float a, float b) {
   if (k==4) return c*(.78+.45*b)*mix(vec3(1.),vec3(1.12,1.,.86),a);
   if (k==5) return mix(c,vec3(.34,.25,.16),smoothstep(.5,.8,a)*.55)*(.82+.36*b);
   if (k==6) {
-    c=mix(c,vec3(.17,.17,.045),smoothstep(.5,.8,a)*.7);
+    c=mix(c,vec3(.14,.15,.05),smoothstep(.5,.8,a)*.5);
     return mix(c,vec3(.05,.09,.022),smoothstep(.55,.8,b)*.5);
   }
   if (k==7) {
@@ -85,12 +86,23 @@ vec3 groundCorner(float kind, vec4 d, float a, float b, vec2 p, out float relief
 }
 // The ground of the class raster at a point: colour, relative brightness of the sheet there, share of the point that the raster knows.
 vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
+  // From afar one square is enough, and no grain.
+  if (dist>450.) {
+    float far=groundByte(ivec2(floor((p-groundOrigin)*.5+(vec2(n2(p*.37),n2(p*.37+9.))-.5)*1.2)));
+    int k=int(mod(far,8.)+.5);
+    known=k>0?1.:0.;
+    luma=groundLuma[k];
+    gHeight=0.;
+    gTurf=step(128.,far);
+    return groundPatches(k,groundAlbedo[k],n2(p*.16+3.7),n2(p*.65+9.1));
+  }
   vec2 g=(p-groundOrigin)*.5-.5;
   ivec2 i=ivec2(floor(g));
   vec2 f=g-vec2(i);
   vec4 raw=vec4(groundByte(i),groundByte(i+ivec2(1,0)),groundByte(i+ivec2(0,1)),groundByte(i+ivec2(1,1)));
   vec4 kind=mod(raw,8.);
   vec4 coded=mod(floor(raw/8.),16.);
+  vec4 flag=step(128.,raw);
   vec4 wall=mix(-.2-.4*(4.-coded),(min(coded,8.)-5.)*.25,step(4.5,coded));
   // The same maps at three scales, so that something shows at every distance: fine grain, clumps and patches.
   #ifdef GROUND_PHONE
@@ -100,8 +112,8 @@ vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
   #endif
   float na=n2(p*.16+3.7), nb=n2(p*.65+9.1);
   // The borders between squares follow the noise: patches, not a staircase.
-  vec2 w=f+(vec2(n2(p*.9),n2(p*.9+31.7))-.5)*1.25+vec2(d.r,d.g)*.35;
-  w=smoothstep(.34,.66,clamp(w,0.,1.));
+  vec2 w=f+(vec2(n2(p*.9),n2(p*.9+31.7))-.5)*1.1+vec2(d.r,d.g)*.9;
+  w=smoothstep(.4,.6,clamp(w,0.,1.));
   vec4 share=vec4((1.-w.x)*(1.-w.y),w.x*(1.-w.y),(1.-w.x)*w.y,w.x*w.y)*step(.5,kind);
   float total=share.x+share.y+share.z+share.w;
   known=smoothstep(0.,.4,total);
@@ -120,6 +132,7 @@ vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
     }
   }
   gHeight=relief;
+  gTurf=dot(share,flag);
   // Where a wall meets the ground: a strip of earth and weeds along its foot.
   float away=mix(mix(wall.x,wall.y,f.x),mix(wall.z,wall.w,f.x),f.y);
   float foot=(1.-smoothstep(.12,.62,away+(nb-.5)*.55))*step(0.,away+.3)*(1.-smoothstep(40.,80.,dist));
@@ -171,8 +184,8 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         vec3 classed=groundNear(vGround,classLuma,known,dist);
         // The sheet only says how much lighter or darker than the average of its class the ground is.
         classed*=mix(1.,clamp(luma/classLuma,.45,1.6),.8);
-        // Pitches of artificial turf are saturated green on the sheet: they keep it, with the grain of a lawn.
-        float turf=smoothstep(1.35,1.65,diffuseColor.g/max(diffuseColor.r,.01));
+        // The large pitches (the flag of the class raster) are saturated green on the sheet: they keep it, with the grain of a lawn.
+        float turf=gTurf*smoothstep(1.15,1.45,diffuseColor.g/max(diffuseColor.r,.01));
         vec3 sheet=diffuseColor.rgb*max(.5,1.+gHeight*.5);
         diffuseColor.rgb=mix(mix(diffuseColor.rgb,classed,known),sheet,turf);`:`
         float woody=1.-smoothstep(.07,.16,luma);

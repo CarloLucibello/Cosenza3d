@@ -147,9 +147,9 @@ vec3 streets(vec3 ground, vec2 point, float range) {
     vec2 net=mat2(.94,.34,-.34,.94)*point/1.15+(vec2(n2(point*.9),n2(point*.9+5.))-.5)*.7;
     vec2 cellId=floor(net), within=fract(net);
     float dx=min(within.x,1.-within.x), dy=min(within.y,1.-within.y);
-    float lineX=(1.-smoothstep(.0,.014+px*.9,dx))*step(.62,h21(vec2(within.x<.5?cellId.x:cellId.x+1.,cellId.y)+4.1));
-    float lineY=(1.-smoothstep(.0,.014+px*.9,dy))*step(.62,h21(vec2(cellId.x,within.y<.5?cellId.y:cellId.y+1.)+9.7));
-    color*=1.-.45*max(lineX,lineY)*smoothstep(.5,.72,n2(point*.045+7.3)+.3*wear);
+    float lineX=(1.-smoothstep(.0,.009+px*.9,dx))*step(.66,h21(vec2(within.x<.5?cellId.x:cellId.x+1.,cellId.y)+4.1));
+    float lineY=(1.-smoothstep(.0,.009+px*.9,dy))*step(.66,h21(vec2(cellId.x,within.y<.5?cellId.y:cellId.y+1.)+9.7));
+    color*=1.-.42*max(lineX,lineY)*smoothstep(.45,.68,n2(point*.045+7.3)+.3*wear)*smoothstep(.3,.55,n2(point*2.1+3.))*(.4+.6*n2(point*.7));
     if (kind!=road_motorway && kind!=road_roundabout && !junction && crossing>2.1) {
       // Worn places of the carriageway, in blocks of 31 m along it: a patch, a trench, a crack. Their edges are straight.
       float blockAlong=along+5.;
@@ -188,8 +188,8 @@ vec3 streets(vec3 ground, vec2 point, float range) {
       }
       // Cracks along the carriageway, and across it where the ground has moved.
       float wobble=(n2(vec2(along*.35,radius))-.5)*.5+(n2(vec2(along*2.1,id.x))-.5)*.06;
-      float crack=band(across-(place*2.-1.)*spare+wobble,.012,px)*smoothstep(.35,.5,n2(vec2(along*.11,id.x+place*30.)));
-      float tick=band(mod(along+h21(id+2.)*40.,23.)-11.5,.012,px)*band(across+.3*(n2(vec2(along*.6,1.))-.5),radius*.7,.1)*step(.5,h21(id+11.));
+      float crack=band(across-(place*2.-1.)*spare+wobble,.006,px)*smoothstep(.35,.5,n2(vec2(along*.11,id.x+place*30.)))*smoothstep(.3,.55,n2(vec2(along*.9,id.x)))*(.45+.55*n2(vec2(along*.3,5.)));
+      float tick=band(mod(along+h21(id+2.)*40.,23.)-11.5,.006,px)*band(across+.3*(n2(vec2(along*.6,1.))-.5),radius*.7,.1)*step(.5,h21(id+11.));
       color*=1.-.5*max(crack,tick);
       // Drain grates against the kerb, on one side only.
       float sideOfGrate=h21(id+13.)<.5?-1.:1.;
@@ -221,9 +221,9 @@ vec3 streets(vec3 ground, vec2 point, float range) {
     if (kind==road_motorway) sidewalk=vec3(.201,.186,.154);
     // A low kerb of worn concrete, 14 cm wide, with a stone missing here and there and others stained; or a flush channel.
     float piece=floor(along*.9);
-    float gap=step(.94,h21(vec2(piece,radius)+17.)), dirty=step(.8,h21(vec2(piece,radius)+23.));
+    float gap=step(.96,h21(vec2(piece,radius)+17.)), dirty=step(.8,h21(vec2(piece,radius)+23.));
     vec3 kerb=vec3(.42,.4,.36)*(1.-.5*dirty*(.5+.5*n2(point*4.)))*(1.-.46*band(fract(along*.9)-.5,.012,px))*(.9+.2*grain);
-    kerb=mix(kerb,vec3(.1,.09,.075),gap);
+    kerb=mix(kerb,vec3(.27,.21,.15)*(.75+.5*n2(point*14.))*(1.+grit*.2),gap);
     vec3 channel=vec3(.36,.345,.32)*(1.+grain*.2)*(1.-.4*band(mod(along,2.)-1.,.01,px))*(1.-.35*band(abs(edge+.15)-.15,.012,px));
     float lowKerb=step(.45,style);
     sidewalk=mix(sidewalk,median?.5*kerb:mix(channel,kerb,lowKerb),band(edge+mix(.15,.07,lowKerb),mix(.15,.07,lowKerb),px));
