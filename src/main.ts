@@ -11,6 +11,7 @@ import { daylight, photograph } from './daylight.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
+import { foliage } from './foglie.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
 import { uniform } from './ricette.ts'
@@ -133,13 +134,12 @@ async function start() {
   let play=()=>{}
   const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(base+files.mappa)).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
   const [branches,textures,solids,plants,streets]=await Promise.all([
-    picture('branches'),
+    foliage(import.meta.env.BASE_URL+'data/branches.webp',assets,mobile),
     readTextures(index.textures,name=>picture(name,mobile && name==='asphalt'),name=>loadTexture(base+name,assets)),
     counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
   ])
   await stage(downloadShare,'Preparazione del terreno…')
   // What vegetation() and daylight() set too late: textures are not uploaded again when these change.
-  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   const loaded=await pictures, panorama=loaded.pop()!
   sheets.dispose()
   const maps=new Map<string,THREE.Texture>(names.map((name,i)=>[name,loaded[i]]))

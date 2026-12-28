@@ -164,9 +164,8 @@ asphalt.webp — Asphalt 02, Rob Tuytel.
 Colore ricampionato per la grana e le fessure delle carreggiate.
 https://polyhaven.com/a/asphalt_02
 
-branches.webp — Island Tree 03, Rico Cilliers e Rob Tuytel.
-Quattro gruppi di foglie composti a partire dalla texture con trasparenza.
-https://polyhaven.com/a/island_tree_03
+branches.webp — rami con foglie di latifoglie, leccio, ulivo, pino, cipresso, salice e canne,
+dipinti dal codice di scripts/alberi-atlante.mjs. Nessuna fonte esterna.
 
 duomo-stone.webp — campione della calcarenite sulla facciata del Duomo di Cosenza.
 Fonte: Benjamin Smith, Cosenza - Duomo di Santa Maria Assunta - 09.jpg,
