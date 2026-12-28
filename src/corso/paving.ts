@@ -2,7 +2,8 @@ import * as THREE from 'three'
 import { grid, type Ground, type Point } from '../geo.ts'
 import { paved } from '../superfici.ts'
 
-const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5}
+// `seamless` is concrete with exposed gravel, or asphalt: grain and no joints.
+const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6}
 export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number }
 
 const cross=(o:Point,a:Point,b:Point)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])

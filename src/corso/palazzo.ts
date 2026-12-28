@@ -10,7 +10,7 @@ import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 // `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
 type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids',Batch>
 type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean }
-type Opening={ from:number, to:number, low:number, high:number, kind:string, roller?:number }
+type Opening={ from:number, to:number, low:number, high:number, kind:string, roller?:number, margin?:number }
 
 const paint=new Map<string,THREE.Color>()
 // The light and the grading of the scene deepen saturated colours, so photo colours are softened first.
@@ -22,6 +22,8 @@ const hex=(value:string)=>{
   return paint.get(value)!
 }
 const shade=(color:THREE.Color,by:number)=>color.clone().multiplyScalar(by)
+// A measure in metres: anything that is not a finite number from zero up leaves the usual value.
+const measure=(value:number|undefined,usual:number)=>value!==undefined && Number.isFinite(value) && value>=0?value:usual
 const signs=['#2b2d30','#f0ece3','#25382f','#5b2328','#d8cfbd','#1f2f49','#3b3632','#e9e6e0','#8c1f22']
 const panes=['#2c3840','#39474d','#4b5d66','#27302f','#5d727d','#333537']
 const wood=['#5a4030','#3e322a','#6b4c36','#2f3a35']
@@ -91,8 +93,10 @@ class Mason {
   detail:boolean
   constructor(detail:boolean) { this.detail=detail }
 
-  point({points,normals,at}:Front,s:number,y:number,out:number,k?:number,join=false):Vec {
-    k??=Math.max(0,Math.min(at.length-2,at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1))
+  piece({at}:Front,s:number) { return Math.max(0,Math.min(at.length-2,at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1)) }
+  point(f:Front,s:number,y:number,out:number,k?:number,join=false):Vec {
+    const {points,normals,at}=f
+    k??=this.piece(f,s)
     const t=(s-at[k])/(at[k+1]-at[k] || 1), [a,b]=[points[k],points[k+1]]
     let offset=normals[k]
     if (join && out && t<1e-6 && k>0) offset=this.miter(normals[k-1],normals[k])
@@ -127,7 +131,7 @@ class Mason {
   }
   /** Vertical face across the front, looking towards `sign` along it. */
   cheek(f:Front,s:number,low:number,high:number,near:number,far:number,color:THREE.Color,sign:number,batch=this.skin.details) {
-    const [n]=[f.normals[Math.max(0,Math.min(f.normals.length-1,f.at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1))]]
+    const n=f.normals[this.piece(f,s)]
     quad(batch,this.point(f,s,low,near),this.point(f,s,low,far),this.point(f,s,high,far),this.point(f,s,high,near),color,[-n[1]*-sign,0,n[0]*-sign])
   }
   slab(f:Front,from:number,to:number,low:number,high:number,out:number,color:THREE.Color,ends=true,join=false) {
@@ -164,7 +168,7 @@ class Mason {
   }
 
   window(f:Front,o:Opening,look:Look,rand:()=>number,wall:THREE.Color) {
-    const {details,glass}=this.skin, trim=hex(look.trim ?? '#e9e2d4'), depth=this.detail?.17:.03
+    const {details,glass}=this.skin, trim=hex(look.trim ?? '#e9e2d4'), depth=this.detail?measure(look.reveal,.17):.03
     const {from,to,low,high,kind}=o, w=to-from, french=low<o.high-2.05 && kind!=='S'
     if (this.detail) {
       const side=shade(wall,.9)
@@ -213,9 +217,10 @@ class Mason {
     ;[...row].forEach((kind,i)=>{
       if (kind==='.') return
       const bay=at[i+1]-at[i], middle=(at[i]+at[i+1])/2, foot=Math.max(low+.6,ground(...(([x,,z])=>[x,z] as Point)(this.point(f,middle,0,.8))))
-      const wide=kind==='S'?Math.min(bay*.84,bay-.5):kind==='O'?Math.max(1,bay-(look.pier ?? .55)):kind==='A'?Math.min(2.6,bay*.7):kind==='Q'?Math.min(2.3,bay*.8):kind==='G' || kind==='H'?Math.min(3,bay*.78):kind==='P'?Math.min(1.7,bay*.6):Math.min(1.2,bay*.45)
-      const head=Math.min(high-.55,foot+(kind==='O'?4.2:kind==='P'?3:kind==='W'?2.7:kind==='Q'?(look.front ?? 3.15)+.5:look.front ?? 3.15))-(kind==='A' || kind==='Q'?wide/2*.55:0)
-      openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='W'?foot+1:foot,high:head,kind})
+      const usual=kind==='S'?Math.min(bay*.84,bay-.5):kind==='O'?Math.max(1,bay-(look.pier ?? .55)):kind==='A'?Math.min(2.6,bay*.7):kind==='Q'?Math.min(2.3,bay*.8):kind==='G' || kind==='H'?Math.min(3,bay*.78):kind==='P'?Math.min(1.7,bay*.6):kind==='F'?Math.min(1.7,bay*.55):Math.min(1.2,bay*.45)
+      const measured=f.side.shopOpenings?.[i], wide=measured!==undefined && measured>0 && Number.isFinite(measured)?Math.min(measured,bay-.24):usual
+      const head=Math.min(high-(kind==='F'?.85:.55),foot+(kind==='O'?4.2:kind==='P'?3:kind==='W'?2.7:kind==='F'?2.65:kind==='Q'?(look.front ?? 3.15)+.5:look.front ?? 3.15))-(kind==='A' || kind==='Q'?wide/2*.55:0)
+      openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='W'?foot+1:foot,high:head,kind,margin:(bay-wide)/2})
     })
     let s=0
     const rustic=(a:number,b:number,y0:number,y1:number)=>{
@@ -242,6 +247,7 @@ class Mason {
         if (o.kind==='H') this.lunette(f,(o.from+o.to)/2,(o.to-o.from)*.52,o.high+.45,high-.35,hex(wood[0]),cladding)
         continue
       }
+      if (o.kind==='F') { this.portal(f,o,deep,look); continue }
       if (o.kind==='P') {
         this.panel(details,f,o.from,o.to,o.low,o.high,-deep,hex(wood[Math.floor(rand()*wood.length)]))
         this.panel(glass,f,o.from+.12,o.to-.12,o.high-.62,o.high-.1,-deep+.02,hex(panes[0]))
@@ -305,6 +311,26 @@ class Mason {
     for (const s of [-.66,-.23,.23,.66]) this.panel(details,f,middle+half*s-.03,middle+half*s+.03,low,straight+(high-straight)*Math.sqrt(1-s*s)*.9,.036,frame)
   }
 
+  /** Rectangular opening with a set-back door of two glass leaves down to the ground, inside a wide flat surround that stands proud of the wall. */
+  portal(f:Front,o:Opening,deep:number,look:Look) {
+    const {details,glass}=this.skin, {from,to,low,high}=o, trim=hex(look.trim ?? '#e9e2d4'), frame=hex(look.frames ?? '#34373a')
+    // The surround is narrower where the bay is, and thicker than the fascia (.055) that may run behind it.
+    const proud=.08, side=Math.min(.26,Math.max(0,(o.margin ?? 0)-.02)), head=.3, edge=shade(trim,.88)
+    this.panel(details,f,from-side,from,low,high+head,proud,trim)
+    this.panel(details,f,to,to+side,low,high+head,proud,trim)
+    this.panel(details,f,from,to,high,high+head,proud,trim)
+    if (this.detail) {
+      this.cheek(f,from-side,low,high+head,0,proud,edge,-1); this.cheek(f,to+side,low,high+head,0,proud,edge,1)
+      this.shelf(f,from-side,to+side,high+head,0,proud,shade(trim,.94))
+      this.cheek(f,from,low,high,0,proud,shade(trim,.8),1); this.cheek(f,to,low,high,0,proud,shade(trim,.8),-1)
+      this.shelf(f,from,to,high,0,proud,shade(trim,.75),down)
+    }
+    this.panel(details,f,from,to,low,high,-deep,frame)
+    const middle=(from+to)/2, rail=.05, pane=hex(look.glass ?? panes[1])
+    for (const [a,b] of [[from+rail,middle-.02],[middle+.02,to-rail]]) this.panel(glass,f,a,b,low+.08,high-rail,-deep+.015,pane)
+    if (this.detail && high-low>2.4) this.panel(details,f,from+rail,to-rail,low+2.05,low+2.09,-deep+.03,frame)
+  }
+
   storey(f:Front,row:Row,low:number,high:number,look:Look,rand:()=>number,wall:THREE.Color,rollers?:Row,joints=false) {
     const walls=look.brick?this.skin.brick:this.skin.panels, n=row.length, openings:Opening[]=[]
     const breaks=cuts(f.length,n,f.side.bayWidths), at=(i:number)=>breaks[i]
@@ -316,7 +342,7 @@ class Mason {
       const wide=measured===undefined?usual:Math.min(measured,width-.24)
       const head=kind==='L'?high-.32:low+Math.min(high-low-.5,look.head ?? 2.5)-('AZY'.includes(kind)?.35:0)
       const roller=rollers?.[i]===undefined?undefined:Number(rollers[i])/9
-      openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='L'?low+.02:french?low+.04:low+(kind==='S'?.8:.95),high:head,kind,roller})
+      openings.push({from:middle-wide/2,to:middle+wide/2,low:kind==='L'?low+.02:french?low+.04:low+(kind==='S'?.8:measure(look.sill,.95)),high:head,kind,roller})
     })
     // The wall is cut at the heights where an opening starts or ends: one piece across each strip free of openings, one between
     // every pair of openings in the others. A house with eight windows of one size takes eleven pieces and not twenty-five.
@@ -361,7 +387,7 @@ class Mason {
         this.window(f,o,look,rand,wall)
         continue
       }
-      const deep=1.35, inner=look.loggiaColor?hex(look.loggiaColor):shade(wall,.92)
+      const deep=measure(look.loggiaDepth,1.35), inner=look.loggiaColor?hex(look.loggiaColor):shade(wall,.92)
       this.cheek(f,o.from,o.low,o.high,-deep,0,inner,1); this.cheek(f,o.to,o.low,o.high,-deep,0,inner,-1)
       this.shelf(f,o.from,o.to,o.high,-deep,0,shade(inner,.9),down); this.shelf(f,o.from,o.to,o.low,-deep,0,hex('#a89f90'))
       this.panel(look.loggiaColor?this.skin.panels:walls,f,o.from,o.to,o.low,o.high,-deep,inner)
@@ -374,14 +400,17 @@ class Mason {
     }
     const slabColor=hex(look.trim ?? '#d9d0bf')
     const balcony=(from:number,to:number)=>{
-      const a=Math.max(.02,from), b=Math.min(f.length-.02,to), out=look.rail==='stone'?.95:1.05
+      const a=Math.max(.02,from), b=Math.min(f.length-.02,to), out=measure(look.balconyOut,look.rail==='stone'?.95:1.05)
       const join=f.normals.length>1 && f.at.slice(1,-1).some(s=>s>a+1e-4 && s<b-1e-4)
       this.slab(f,a,b,low-.14,low+.02,out,slabColor,true,join)
       this.railing(f,a,b,low+.02,out-.06,look,true,join)
     }
     for (let i=0;i<n;i++) {
       const kind=row[i], middle=(at(i)+at(i+1))/2, width=at(i+1)-at(i)
-      if (kind==='B' || kind==='Z') balcony(middle-Math.min(1.25,width*.44),middle+Math.min(1.25,width*.44))
+      if (kind==='B' || kind==='Z') {
+        const half=measure(look.balconyWidth,2*Math.min(1.25,width*.44))/2
+        balcony(middle-half,middle+half)
+      }
       if (kind==='D') this.railing(f,middle-.68,middle+.68,low+.04,.07,look,false)
       const shared=(k:number)=>!!row[k] && 'CY-'.includes(row[k])
       if (shared(i) && !shared(i-1)) {
@@ -395,6 +424,53 @@ class Mason {
   /** A dark pane standing out of the shell, for the opening seen from afar: far enough in front of it not to flicker with it. */
   pane(f:Front,o:Opening) {
     this.panel(this.skin.panes,f,o.from,o.to,o.low,o.high,.3,hex('#59626a'))
+  }
+
+  /** Sloping awning on thin posts: cloth in strips with a valance, open at the sides. The posts stand on the ground and are not obstacles. */
+  canopy(f:Front,level:number,ground:Ground) {
+    const {details,shell}=this.skin
+    for (const c of f.side.canopy ?? []) {
+      const from=Math.max(0,c.from), to=Math.min(f.length,c.to), {high,low,out}=c
+      if (![c.from,c.to,high,low,out].every(Number.isFinite) || to-from<.3 || low>high || out<.3) continue
+      const color=hex(c.color), top=level+high, edge=level+low, drop=top-edge, cut=.035
+      const join=f.normals.length>1 && f.at.slice(1,-1).some(s=>s>from+1e-4 && s<to-1e-4)
+      const at=(s:number,y:number,o:number,k:number)=>this.point(f,s,y,o,k,join)
+      const lean=([x,,z]:Vec,sign=1):Vec=>[x*drop*sign,out*sign,z*drop*sign]
+      const strips=this.detail?Math.max(1,Math.round((to-from)/1.4)):1
+      for (let i=0;i<strips;i++) {
+        const tint=i%2?.965:1
+        this.pieces(f,from+(to-from)*i/strips,from+(to-from)*(i+1)/strips,(a,b,k,facing)=>{
+          quad(details,at(a,top,0,k),at(b,top,0,k),at(b,edge,out,k),at(a,edge,out,k),shade(color,tint),lean(facing))
+          quad(details,at(a,top-cut,0,k),at(b,top-cut,0,k),at(b,edge-cut,out,k),at(a,edge-cut,out,k),shade(color,1.08*tint),lean(facing,-1))
+        })
+      }
+      const hang=edge-measure(c.valance,.22)
+      this.pieces(f,from,to,(a,b,k,facing)=>{
+        quad(details,at(a,edge,out,k),at(b,edge,out,k),at(b,hang,out,k),at(a,hang,out,k),shade(color,.95),facing)
+        quad(shell,at(a,top,0,k),at(b,top,0,k),at(b,edge,out,k),at(a,edge,out,k),color,lean(facing))
+      })
+      const count=c.posts===undefined || !Number.isFinite(c.posts)?Math.ceil((to-from)/3.5)+1:Math.max(0,Math.floor(c.posts))
+      for (let i=0;i<count;i++) {
+        const s=count===1?(from+to)/2:from+.12+(to-from-.24)*i/(count-1), k=this.piece(f,s), [x,,z]=this.point(f,s,0,out-.1,k)
+        this.post(x,z,ground(x,z)-.02,top-cut-drop*(out-.1)/out,f.normals[k])
+      }
+    }
+  }
+  /** Thin square post: four sides on the computer, two crossed planes on the phone. */
+  post(x:number,z:number,base:number,top:number,[nx,nz]:Point) {
+    if (top-base<.3) return
+    const {details}=this.skin, metal=hex('#45423e'), h=.027, t:Point=[nz*h,-nx*h], p:Point=[nx*h,nz*h]
+    const wall=(a:Point,b:Point,facing:Vec)=>quad(details,[x+a[0],base,z+a[1]],[x+b[0],base,z+b[1]],[x+b[0],top,z+b[1]],[x+a[0],top,z+a[1]],metal,facing)
+    if (!this.detail) {
+      wall([-t[0],-t[1]],t,[nx,0,nz])
+      wall([-p[0],-p[1]],p,[t[0],0,t[1]])
+      return
+    }
+    const corners:Point[]=[[-t[0]-p[0],-t[1]-p[1]],[t[0]-p[0],t[1]-p[1]],[t[0]+p[0],t[1]+p[1]],[-t[0]+p[0],-t[1]+p[1]]]
+    corners.forEach((a,i)=>{
+      const b=corners[(i+1)%4]
+      wall(a,b,[a[0]+b[0],0,a[1]+b[1]])
+    })
   }
 
   front(f:Front,p:Palazzo,level:number,eave:number,ground:Ground,rand:()=>number,foot:number) {
@@ -449,6 +525,7 @@ class Mason {
       }
       this.slab(f,0,f.length,first-.2,first,.1,trim,false)
     }
+    this.canopy(f,level,ground)
     const pattern=['BW','WB','CC','WWB','B'][Math.floor(rand()*5)]
     const usual=f.yard?'W'.repeat(n):Array.from({length:n},(_,i)=>pattern[i%pattern.length]).join('')
     const rows=side.rows?.length?side.rows:[usual]
