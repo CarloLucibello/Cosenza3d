@@ -2,6 +2,10 @@
 
 Il gioco è un sito statico in TypeScript, Vite e Three.js con WebGL 2. L'interfaccia e la guida per chi gioca sono in italiano. Aggiorna il README quando cambiano l'avvio, i comandi o l'area esplorabile. [README](README.md) · [Attività aperte](https://github.com/CarloLucibello/Cosenza3d/issues)
 
+## Git e worktree
+
+Prima di iniziare un nuovo lavoro, verifica che il checkout principale sia su `main` e aggiornalo con `git pull --ff-only origin main`. Quando `main` e `origin/main` puntano allo stesso commit, crea il worktree con `git worktree add .claude/worktrees/cl+<nome> -b cl/<nome> origin/main`. Mantieni la sessione nella radice del repository e usa il percorso del worktree per ogni modifica e comando di lavoro.
+
 ## Avvio e collaudo
 
 Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenze con `npm ci` e avvia il gioco con `npm run dev`. I dati in `public/data/` sono già pronti per l'uso.
