@@ -242,7 +242,41 @@ const withSurvey = () => ({
     return { ...file, id: randomUUID(), ruolo }
   }),
 })
+const withSeries = (count = 1) => ({
+  id: randomUUID(), luogo: 'Via di prova', credito: 'Autrice di prova', consenso: '2026-12-28-serie',
+  modo: 'palazzo', edificio: '987654321',
+  foto: Array.from({ length: count }, (_, i) => {
+    const { consenso, credito, ...file } = withPhoto().foto
+    return { ...file, id: randomUUID(), ruolo: (i + 1) % 8 === 0 ? 'verifica' : 'rilievo',
+      istante: '2026-12-28T10:15:30.000Z', inclinazione: -10.5 }
+  }),
+})
 const surveyRequest = (id, path = '', user = anna, foto_id) => send({ id, foto_id }, { user, path: '/rilievo' + path })
+
+test('la serie accetta una sola foto, valida modo e metadati prima del database', async () => {
+  const series = withSeries()
+  const registered = await send(series, { user: anna, path: '/rilievo' })
+  assert.equal(registered.status, 200)
+  assert.deepEqual(registered.foto, [{ id: series.foto[0].id, ordine: 1, ruolo: 'rilievo', caricata_il: null }])
+  const badMode = { ...withSeries(), modo: 'panorama' }
+  assert.equal((await send(badMode, { user: anna, path: '/rilievo' })).status, 400)
+  const badRole = withSeries(8)
+  badRole.foto[7].ruolo = 'rilievo'
+  assert.equal((await send(badRole, { user: anna, path: '/rilievo' })).status, 400)
+  const badTime = withSeries()
+  badTime.foto[0].istante = 'ieri'
+  assert.equal((await send(badTime, { user: anna, path: '/rilievo' })).status, 400)
+})
+
+test('il rilievo manuale elimina i campi EXIF vuoti prima della validazione', async () => {
+  const survey = withSurvey()
+  survey.foto[0].scattata_il = ''
+  survey.foto[0].direzione = null
+  survey.foto[0].nord = ''
+  const response = await send(survey, { user: anna, path: '/rilievo' })
+  assert.equal(response.status, 200)
+  assert.equal(response.foto.length, 3)
+})
 
 test('un rilievo interrotto riparte con gli stessi scatti e viene revisionato e cancellato come gruppo', async () => {
   const survey = withSurvey(), { id } = survey
@@ -324,6 +358,31 @@ test('un rilievo interrotto riparte con gli stessi scatti e viene revisionato e 
   assert.equal(objects.size, 0)
   assert.deepEqual(await data.server('select id from foto where contributo = $1', [id]), [])
   assert.equal((await progress()).status, 404)
+  await data.db.query('delete from revisori where utente = $1', [bruno])
+})
+
+test('la revisione privata restituisce i metadati della serie solo al revisore', async () => {
+  const series = withSeries(), photo = series.foto[0]
+  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
+  const registered = await send(series, { user: anna, path: '/rilievo' })
+  const { caricamenti } = await surveyRequest(series.id, '/carica', anna, photo.id)
+  await upload(caricamenti.originale, original)
+  await upload(caricamenti.revisione, review)
+  assert.equal((await surveyRequest(series.id, '/conferma', anna, photo.id)).stato, 'ricevuto')
+  const result = await send({ id: photo.id, versione: 'revisione' }, { user: bruno, path: '/revisione' })
+  assert.equal(result.status, 200)
+  assert.equal(Date.parse(result.metadati.foto.istante), Date.parse(photo.istante))
+  delete result.metadati.foto.istante
+  assert.deepEqual(result.metadati, {
+    serie: { id: series.id, luogo: series.luogo, riferimento: null, modo: 'palazzo', edificio: '987654321',
+      credito: series.credito, consenso: series.consenso, descrizione: null, misure: null, lacune: null,
+      condizioni: null, codice: registered.codice, scatti: [photo.id] },
+    foto: { id: photo.id, ordine: 1, ruolo: 'rilievo', formato: 'heic', byte_originale: original.length,
+      byte_revisione: review.length, larghezza: 4096, altezza: 3072, scattata_il: null,
+      direzione: null, nord: null, inclinazione: photo.inclinazione, latitudine: 39.2931, longitudine: 16.2562,
+      gps_origine: 'foto', gps_precisione: null },
+  })
+  assert.equal((await send({ id: photo.id, versione: 'revisione' }, { user: anna, path: '/revisione' })).status, 403)
   await data.db.query('delete from revisori where utente = $1', [bruno])
 })
 

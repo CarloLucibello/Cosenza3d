@@ -1,15 +1,5 @@
 [
   {
-    "id": "riforma-sud",
-    "nome": "Piazza della Riforma, corpo in pietra sul lato sud",
-    "lavoro": ["qc-286057"],
-    "controllo": ["riforma-aiuole"],
-    "vista": [-593, 247, -303, 156, -2],
-    "sagome": ["af5804e473d043e9-0:18"],
-    "muro": [[-590.1, -283.02], [-569.62, -281.77]],
-    "porzione": "Facciata nord in pietra sotto i coppi, fra la veranda gialla e rossa a est e il corpo alto a ovest. Piano strada a tratti nascosto."
-  },
-  {
     "id": "lungocrati-seta",
     "nome": "Lungocrati de Seta, casa grigia dietro i magazzini",
     "lavoro": ["seta-fronti"],

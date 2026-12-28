@@ -8,8 +8,8 @@ import inps from '../src/isonzo/inps.ts'
 import * as g from '../scripts/facciate/geometria.mjs'
 import { candidati, esporta, fondi, modulo, testo } from '../scripts/facciate/scheda.mjs'
 
-const muro = { da: [-583.33, -330.94], a: [-583.46, -300.23] }, size = [970, 606]
-const camera = { pose: [-633.43, 244.26, -323.61, 111.95, -7.4], fov: 49.58, roll: .72 }
+const muro = { da: [-583.33, -330.94], a: [-583.46, -300.23] }, size = [1024, 640]
+const camera = { pose: [-635, 245, -325, 105, -4], fov: 50, roll: 1 }
 const near = (a, b, e, why) => assert.ok(Math.abs(a - b) < e, `${why ?? ''} ${a} ≠ ${b}`)
 const punti = [[0, 240.5], [30, 240.5], [30, 248.7], [0, 248.7], [12, 244], [21, 247]]
 
@@ -70,9 +70,9 @@ test('Risoluzione, sporgenza e prospetto sono in metri', () => {
 const base = (extra = {}) => ({
   id: 'prova', nome: 'Muro di prova', sagome: ['321255fabaa546f5-0:7'], uscita: 'src/prova/est.ts', muro: { ...muro, basso: 239.7, alto: 248.5 },
   piani: [{ nome: 'terra', da: 239.7, a: 244 }, { nome: 'primo', da: 244, a: 248.5 }],
-  foto: [{ id: 'qc-286057', size, camera, visibile: [{ piano: 0, da: 0, a: 30.71 }, { piano: 1, da: 0, a: 30.71 }] }], aperture: [], ...extra,
+  foto: [{ id: 'foto-prova', size, camera, visibile: [{ piano: 0, da: 0, a: 30.71 }, { piano: 1, da: 0, a: 30.71 }] }], aperture: [], ...extra,
 })
-const vano = (piano, s, tipo, larghezza = 1.2, stato = 'osservato') => ({ piano, s, larghezza, basso: 240, alto: 243, tipo, stato, foto: ['qc-286057'] })
+const vano = (piano, s, tipo, larghezza = 1.2, stato = 'osservato') => ({ piano, s, larghezza, basso: 240, alto: 243, tipo, stato, foto: ['foto-prova'] })
 // What a perfect detector would draw around [s0, y0]–[s1, y1] on the wall.
 const visto = (classe, [s0, y0, s1, y1], punteggio = .9, shift = 0) => {
   const H = g.omografiaDaPosa(camera, size, muro), contorno = [[s0, y0], [s1, y0], [s1, y1], [s0, y1]].map(p => g.applica(H, [p[0] + shift, p[1]]))

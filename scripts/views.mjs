@@ -18,6 +18,7 @@ async function siteView(page, base, value, path, phoneMode) {
   if (target.origin!==new URL(base).origin) throw new Error('URL della pagina non locale')
   await page.goto(target.href)
   if (target.pathname.endsWith('/contribuisci.html')) await page.waitForFunction(()=>document.body.dataset.atlasReady==='true')
+  if (target.pathname.endsWith('/fotografa.html')) await page.locator('#photo-map[data-ready]').waitFor()
   const reportPhoto=target.pathname.endsWith('/segnala.html') && process.env.REPORT_PHOTO
   if (reportPhoto) {
     await page.locator('#photo-file').setInputFiles(reportPhoto)

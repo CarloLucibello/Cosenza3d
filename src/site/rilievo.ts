@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { discardSurveyDraft, readSurveyDraft, saveSurveyDraft, type SurveyDraft } from './bozza-rilievo.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
-import { preparedPhotoFields, uploadPhoto, type PhotoUploads } from './invio.ts'
+import { preparedPhotoFields, sendSurvey, type SurveyResult } from './invio.ts'
 import { collectionClient, collectionEnabled, postContribution, watchSession } from './raccolta.ts'
 
 const maxShots = 60
@@ -27,13 +27,6 @@ byId<HTMLAnchorElement>('survey-single').href = './segnala.html?' + singleParams
 
 if (collectionEnabled) await start()
 else byId('survey-offline').hidden = false
-
-type SurveyResult = {
-  codice: string
-  stato: string
-  foto: { id: string; ordine: number; ruolo: string; caricata_il: string | null }[]
-  caricamenti?: PhotoUploads
-}
 
 function showMessage(element: HTMLElement, message: string, error = false) {
   element.textContent = message
@@ -430,30 +423,12 @@ async function start() {
       }
       refreshControls()
       showMessage(status, 'Preparazione dell’invio…')
-      function ensureOwner() {
+      const result = await sendSurvey(payload, photos, () => {
         if (!sameOwner()) throw new Error('Accesso cambiato. Accedi con lo stesso account per riprendere.')
-      }
-      let result = await postContribution<SurveyResult>(payload, current, '/rilievo')
-      ensureOwner()
-      updateProgress(result)
-      for (const [index, shot] of draft.shots.entries()) {
-        if (draft.received.includes(shot.id)) continue
-        ensureOwner()
-        const key = { id: draft.id, foto_id: shot.id }
-        showMessage(status, `Caricamento foto ${index + 1} di ${draft.shots.length}…`)
-        const loading = await postContribution<SurveyResult>(key, session ?? current, '/rilievo/carica')
-        ensureOwner()
-        if (loading.caricamenti) {
-          await uploadPhoto(loading.caricamenti, photos.get(shot.id)!)
-          ensureOwner()
-          result = await postContribution<SurveyResult>(key, session ?? current, '/rilievo/conferma')
-        } else result = loading
-        ensureOwner()
-        updateProgress(result)
-      }
-      if (result.stato === 'in_attesa' || draft.received.length !== draft.shots.length || !result.codice) {
-        throw new Error('L’invio è incompleto. Riprendilo per caricare le foto mancanti.')
-      }
+        return session ?? current
+      }, updateProgress, index => {
+        showMessage(status, 'Caricamento foto ' + (index + 1) + ' di ' + draft.shots.length + '…')
+      })
       await complete(result)
     } catch (error) {
       showMessage(status, error instanceof Error ? error.message : 'Invio interrotto. Riprova tra poco.', true)

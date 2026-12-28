@@ -130,7 +130,7 @@ npm run preview -- --host 0.0.0.0
 Dal sito apri **Contribuisci** e scegli da dove cominciare.
 
 - **Trova cosa fotografare** porta alla mappa dei luoghi che hanno bisogno di foto.
-- **Proponi una foto** prepara una scheda con uno scatto o un link.
+- **Fotografa la città** apre la mappa, la fotocamera e la galleria per le serie di foto.
 - **Segnala un errore o un’idea** raccoglie correzioni, problemi tecnici e suggerimenti.
 
 ![Pagina Contribuisci, con le tre strade e la mappa fotografica](docs/volo/sito-contribuisci.jpg)
@@ -155,11 +155,21 @@ Nel collaudo locale puoi inviare una segnalazione come ospite. Per le foto scegl
 
 [Scheda fotografica](docs/volo/scheda-fotografica.jpg) · [Scheda da telefono](docs/volo/scheda-fotografica-mobile.jpg)
 
+### Fotografare un palazzo o una strada
+
+Da [Fotografa la città](fotografa.html) puoi iniziare senza account. Consenti la posizione per centrare la mappa o tocca un palazzo. La fotocamera richiede HTTPS o `localhost`. Evita volti, targhe e interni privati. Agli attraversamenti fermati e abbassa il telefono.
+
+- **Libera** parte con uno scatto. Puoi aggiungere un altro angolo.
+- **Palazzo** ti guida in quattro viste, da sinistra, di fronte, da destra e vicino al piano terra. **Strada** propone una passeggiata di 100 m. Con un buon segnale GPS il telefono può scattare mentre ti sposti, ogni 2–3 m in Strada e quando ti fermi in Palazzo. Puoi sempre scattare a mano e terminare prima.
+- **Carica dalla galleria** raggruppa le foto per data, ora e luogo. Se manca la posizione, scegli il palazzo una volta per serie. Puoi inviare anche foto di data ignota.
+
+Con l’invio disattivato puoi scaricare uno ZIP privato di copie JPEG e metadati. Nei collaudi con la raccolta attiva, accedi all’invio con Google o con un codice email. La bozza resta nel browser per sette giorni. Il sistema riserva una foto ogni otto alla verifica. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche) · [Lettura con `npm run serie`](docs/serie.md)
+
 ### Confrontare il gioco con le foto
 
 Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 88 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini e affiancarle alle viste del gioco nella galleria locale. Per riprendere la stessa foto dopo una modifica al gioco, usa il [comando per aggiornare le coppie](docs/riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto).
 
-Per ricavare una texture da una foto autorizzata, prova la [selezione assistita dei materiali a Piazza Kennedy](docs/volo/materiali-facciate/README.md). Per misurare il lavoro di ricostruzione e confrontare due build senza indicare quale sia la nuova, segui la [verifica su tre facciate](docs/verifica-fronti/README.md).
+Per ricavare una texture da una foto autorizzata, prova la [selezione assistita dei materiali a Piazza Kennedy](docs/volo/materiali-facciate/README.md). Per misurare il lavoro di ricostruzione e confrontare due build senza indicare quale sia la nuova, segui la [procedura di verifica delle facciate](docs/verifica-fronti/README.md).
 
 Quando una foto comprende più case, usa `npm run isolati -- controlla docs/verifica-fronti/isolati/bilotti-kennedy.json` per confrontare la larghezza dei muri con le sagome. Puoi [verificare la scala](docs/verifica-fronti/riscontri.md) sulla gronda di un altro edificio. La [guida per isolati](docs/verifica-fronti/isolati/README.md) spiega come separare i corpi, correggere file di aperture e verificare il risultato su un’altra foto.
 

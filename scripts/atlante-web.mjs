@@ -34,15 +34,32 @@ function publicPhoto(p) {
   return { id, fonte, url, immagine, autore, licenza, data, tipoData, direzione, nota, storica: !!storica }
 }
 
+function geometry() {
+  const west = read('ovest'), link = read('collegamento'), uptown = read('nord'), hillside = read('est')
+  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings, ...uptown.buildings, ...hillside.buildings]
+    .filter(b => visible(b.ring))
+  const networks = [read('network'), west.network, link.network, uptown.network, hillside.network]
+  return {
+    buildings,
+    roads: mapLines(networks.flatMap(n => n.roads)),
+    rivers: mapLines(networks.flatMap(n => n.rivers.map(r => [r.p, r.w]))),
+  }
+}
+
+export function mappaFoto() {
+  const { buildings, roads, rivers } = geometry()
+  const labels = catalogo().filter(zone => zone.id !== 'atlante').flatMap(copertura)
+    .filter(p => p.punto && /^(Piazza |Via |Corso |Viale |Largo |Stadio |Parco |Duomo|Chiesa )/.test(p.nome))
+    .map(p => [p.nome.split(',')[0], ...p.punto])
+  return { buildings: buildings.map(b => [b.id, outline(b), ...bounds([b]).map(round)]), roads, rivers, labels }
+}
+
 export function atlanteWeb(snapshot = JSON.parse(readFileSync(coperturaRaccoltaFile, 'utf8'))) {
   const catalog = catalogo()
   const coverage = coperturaPubblica(snapshot, catalog)
   const atlas = catalog.find(z => z.id === 'atlante')
   const zones = catalog.filter(z => z !== atlas)
-  const west = read('ovest'), link = read('collegamento'), uptown = read('nord'), hillside = read('est')
-  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings, ...uptown.buildings, ...hillside.buildings]
-    .filter(b => visible(b.ring))
-  const networks = [read('network'), west.network, link.network, uptown.network, hillside.network]
+  const { buildings, roads, rivers } = geometry()
   const byId = new Map(buildings.map(b => [b.id, b]))
   const byBase = Map.groupBy(buildings, b => b.id.split(':')[0])
 
@@ -84,8 +101,7 @@ export function atlanteWeb(snapshot = JSON.parse(readFileSync(coperturaRaccoltaF
     photos: Object.fromEntries(catalog.flatMap(z => z.foto).map(p => [p.id, publicPhoto(p)])),
     map: {
       buildings: buildings.map(outline).join(''),
-      roads: mapLines(networks.flatMap(n => n.roads)),
-      rivers: mapLines(networks.flatMap(n => n.rivers.map(r => [r.p, r.w]))),
+      roads, rivers,
     },
   }
 }

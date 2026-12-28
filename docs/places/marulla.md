@@ -36,7 +36,7 @@ Il confronto con la superficie LiDAR del 2009 dà, prima e dopo, uno scarto medi
 
 ## Torri di via degli Stadi
 
-La foto aerea del 2023 mostra le campate verticali scure, le fasce orizzontali dei balconi e le sommità piane. Le cinque sagome EUBUCCO elencate in [torri-stadi.place.ts](../../src/places/ovest/torri-stadi.place.ts) erano alte solo 9 m circa. Le indicazioni di 16 livelli in OpenStreetMap e la [scheda del complesso residenziale](https://grattacieliditalia.weebly.com/cosenza.html) hanno guidato la ricostruzione del basamento vetrato e dei piani superiori. Le altezze finali di circa 56 m e la scansione delle finestre sono stime. Ogni torre ha una collisione distinta.
+La foto aerea del 2023 mostra le campate verticali scure, le fasce orizzontali dei balconi e le sommità piane. Le cinque sagome EUBUCCO elencate in [torri-stadi.place.ts](../../src/places/ovest/torri-stadi.place.ts) erano alte solo 9 m circa. OpenStreetMap indica 16 livelli. Le altezze finali di circa 56 m, il basamento vetrato e la scansione delle finestre sono stime. Le schermate Street View usate in precedenza sono escluse dal catalogo. Per verificare portici e aperture servono nuove foto da terra. Ogni torre ha una collisione distinta.
 
 Il LiDAR non può controllarle: nel 2009 il sito era un cantiere, una buca di fondazione di circa 100 × 130 m con il fondo a 238,6 m, 4–6 m sotto le strade intorno. Il gioco mostra la situazione di oggi, con la buca colmata fino al livello della strada. Le torri partono da lì.
 
