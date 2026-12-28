@@ -4,6 +4,7 @@ import test from 'node:test'
 import { Scene } from 'three'
 import { addBuildings } from '../src/buildings.ts'
 import { blockColours, buildingLooks, houseKey } from '../src/palazzi.ts'
+import { unpack } from '../src/prospetto.ts'
 
 const json=file=>JSON.parse(readFileSync(new URL('../'+file+'.json',import.meta.url)))
 const zones=['buildings','ovest','nord','est','collegamento']
@@ -72,7 +73,7 @@ test('La facciata segue la scheda anche cambiando ID. Il tetto segue la singola 
   assert.equal(colours(wing).roof.getHexString(),'ccbbaa')
 })
 
-test('In via Galluppi le ringhiere seguono i balconi e il piano terra usa la stessa parete',()=>{
+test('In via Galluppi le ringhiere seguono i balconi e il piano terra è nella stessa parete',()=>{
   const parts=json('public/data/collegamento').buildings.filter(b=>b.id.startsWith('374d4c4821de4866-0:'))
   assert.ok(parts.length)
   const scene=new Scene()
@@ -80,6 +81,11 @@ test('In via Galluppi le ringhiere seguono i balconi e il piano terra usa la ste
   const rails=scene.children.find(m=>m.name==='Ringhiere')
   assert.ok(rails && rails.material.alphaMap)
   assert.ok(scene.children.some(m=>m.name==='Dettagli' && m.userData.zone===rails.userData.zone))
-  const walls=scene.children.filter(m=>m.name==='Facciate')
-  assert.ok(walls.some(m=>m.geometry.getAttribute('uv').array.some((v,i)=>i%2 && v>=256 && v%32>=24)))
+  const walls=scene.children.filter(m=>m.name==='Prospetti')
+  assert.ok(walls.length)
+  // Each bay is one quad from below the ground floor to the roof: its record carries the height of the ground floor.
+  assert.ok(walls.some(m=>{
+    const {bay}=m.geometry.attributes
+    return Array.from({length:bay.count},(_,i)=>unpack([0,1,2,3].map(c=>bay.getComponent(i,c)))).some(r=>r.groundHeight>2.4 && r.floors>=2)
+  }))
 })

@@ -1,5 +1,5 @@
 // Runs the code that builds the city in Node: the modules of src/ through Vite, for import.meta.glob, with a canvas for the painted textures.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createCanvas } from '@napi-rs/canvas'
 import { Texture } from 'three'
@@ -15,7 +15,8 @@ function dem(name) {
 export function survey() {
   const [buildings,network,link,district,uptown,hillside,pavements]=['buildings','network','collegamento','ovest','nord','est','marciapiedi'].map(json)
   const heights=Object.fromEntries(['terrain','valley','collegamento','ovest','nord','est'].map(name=>[name,dem(name)]))
-  return {heights,buildings,network,link,district,uptown,hillside,pavements}
+  const prospetti=existsSync(root+'public/data/prospetti.json')?json('prospetti'):undefined
+  return {heights,buildings,network,link,district,uptown,hillside,pavements,prospetti}
 }
 
 /** `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer. */

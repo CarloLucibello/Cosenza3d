@@ -1,8 +1,10 @@
 import * as THREE from 'three'
-import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
+import { box, down, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
+import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
+  type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
 import type { Front } from './segni.ts'
 
 export type Profile={
@@ -27,6 +29,7 @@ type Look={
 const white=new THREE.Color('#e7e3d9'), iron=new THREE.Color('#4b4845')
 const tank=['#d9d8d2','#8fa0ab','#b9b6ae'].map(c=>new THREE.Color(c))
 const canvas=['#668270','#d2b686','#b17862','#e1d7bc'].map(c=>new THREE.Color(c))
+const brickRail=new THREE.Color('#8f6c5d'), glassRail=new THREE.Color('#9fb7bf')
 const rows:Record<Family,number>={mattoni:0,intonaco:1,fasce:2,nastro:3,tapparelle:4,casa:5,capannone:6}
 export const houseKey=(b:Building)=>b.id.split(':')[0]+':'+(b.look??'')
 
@@ -80,8 +83,7 @@ export function blockColours(data:Building[]) {
   return (b:Building)=>{
     const look=looks.get(houseKey(b))
     if (!look) return
-    const wall=look.wall.clone().multiply(plainWall)
-    if (look.family==='mattoni') wall.multiply(new THREE.Color('#c78b76'))
+    const wall=new THREE.Color(coloreMuro(hash(b.id.split(':')[0]),'#'+look.wall.getHexString(),look.family==='mattoni',tintaStrada(b.ring))).multiply(plainWall)
     return {wall,roof:new THREE.Color(b.profile?.cover??b.cover??look.deck)}
   }
 }
@@ -109,27 +111,29 @@ function sheet(out:Batch,points:Vec[],color:THREE.Color,facing:Vec,uv:Point[]=po
   for (let i=2;i<points.length;i++) tri(out,[points[0],points[i-1],points[i]],color,facing,[uv[0],uv[i-1],uv[i]])
 }
 
-function streetBands(bays:number,length:number,groundAt:(t:number)=>number) {
-  const bands:{left:number,right:number,low:number,high:number}[]=[]
-  const steps=Math.ceil(length/bays)
+function streetBands(edges:number[],length:number,groundAt:(t:number)=>number) {
+  const bands:{left:number,right:number,low:number,high:number}[]=[], bayBand:number[]=[]
   let high=-Infinity
-  for (let bay=0;bay<bays;bay++) {
+  for (let bay=0;bay<edges.length-1;bay++) {
+    const [left,right]=[edges[bay],edges[bay+1]], steps=Math.max(2,Math.ceil((right-left)*length))
     let foot=Infinity, shoulder=-Infinity
     for (let j=0;j<=steps;j++) {
-      const y=groundAt((bay+j/steps)/bays)
+      const y=groundAt(left+(right-left)*j/steps)
       foot=Math.min(foot,y)
       shoulder=Math.max(shoulder,y)
     }
-    const last=bands.at(-1), right=(bay+1)/bays
-    if (last && (right-last.left)*bays<=48 && Math.max(last.high,shoulder)-Math.min(last.low,foot)<=.34) {
+    const last=bands.at(-1)
+    if (last && Math.max(last.high,shoulder)-Math.min(last.low,foot)<=.34) {
       last.right=right
       last.low=Math.min(last.low,foot)
       last.high=Math.max(last.high,shoulder)
-    } else bands.push({left:bay/bays,right,low:foot,high:shoulder})
+    } else bands.push({left,right,low:foot,high:shoulder})
+    bayBand.push(bands.length-1)
     high=Math.max(high,shoulder)
   }
-  return {bands,high}
+  return {bands,high,bayBand}
 }
+
 
 export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean,fronts?:Facades) {
   const {walls,roofs,eaves,details,fixtures}=sector
@@ -164,7 +168,9 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       const open=!shared && !joined && length>=2 && !hole
       return {length,spot,cuts,tops,low,next,hidden,upper,joined,open}
     })
+    const kinds=classificaMuri(sides.map(({a,b:c,normal},i)=>({a,b:c,normal,length:info[i].length,exposed:info[i].open})),hole,b.id)
     const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(mobile && look.family==='casa') && s.open && s.length>=(look.family==='casa'?5:look.family==='mattoni'?5.5:7.5) && b.h>=(look.family==='casa'?5.5:8))
+    const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
     sides.forEach((side:Wall,i)=>{
       const {normal,shared}=side, {length,spot,cuts,tops,low,next,hidden,upper,joined}=info[i]
       if (length<.02 || joined) return
@@ -181,12 +187,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         if (Math.max(tops[k-1],tops[k])<low+.02) continue
         bare(point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1]),color)
       }
-      const top=low-parapet, bays=Math.max(1,Math.round(length/look.bay))
-      const column=4*Math.floor(rand()*2)+2*((bays+i)%2)
-      // Textured wall from the lower to the upper height, over a span of bays.
-      const face=(from:number,to:number,y0:number,y1:number,u0:number,u1:number,row:number,v0:number,v1:number,shade=paint)=>
-        sheet(walls,[point(from,y0),point(to,y0),point(to,y1),point(from,y1)],shade,facing,
-          [cell(u0,row,v0),cell(u1,row,v0),cell(u1,row,v1),cell(u0,row,v1)])
+      const top=low-parapet
       const plain=(y0:number,y1:number,shade=color)=>{
         if (y1>y0+.02) bare(point(0,y0),point(1,y0),point(1,y1),point(0,y1),shade)
       }
@@ -197,65 +198,114 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const [x,z]=spot(t)
           return Math.max(ground(x,z),ground(x+.15*normal[0],z+.15*normal[1]))
         }
-        const {bands,high}=streetBands(bays,length,streetAt)
-        const solid=(from:number,to:number,y0:number,y1:number)=>{
-          if (y1>y0+.001) sheet(walls,[point(from,y0),point(to,y0),point(to,y1),point(from,y1)],wall,facing)
-        }
+        const street=Math.min(...[0,.5,1].map(t=>ground(...spot(t))))
+        const height=top-street
+        const capannone=look.family==='capannone' && !upper
+        const inferred=upper?Math.max(1,Math.round((top-hidden)/3.1)):capannone?0:Math.max(0,Math.min(look.floors-1,Math.floor((height-2.6)/2.65)))
+        const storey=upper?THREE.MathUtils.clamp((top-hidden)/inferred,2.65,3.8):THREE.MathUtils.clamp(height/(inferred+1),2.65,3.8)
+        const profile=b.profile
+        const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i].tipo,cieco:kinds[i].vicolo,era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
+          piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:'#'+look.wall.getHexString(),area:Math.abs(signedArea(b.ring)),
+          pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:tintaStrada(b.ring)}
+        const prospetto=completa(hole?undefined:osservato(b.id,i),context)
+        const widths=prospetto.bayWidths, bays=widths.length
+        const edges=[0]
+        for (const w of widths) edges.push(edges.at(-1)!+w/length)
+        edges[bays]=1
         if (parapet) plain(top,low,wall)
-        if (upper) {
-          const foot=high<=hidden?hidden:Math.max(hidden,top-3.2*Math.max(0,Math.floor((top-high-.06)/3.2)))
-          solid(0,1,hidden,foot)
-          if (top>foot+.02) face(0,1,foot,top,column,column+bays,look.row,(top-foot)/3.2,0)
-        } else if (look.family==='capannone') {
-          for (const {left,right,low,high} of bands) {
-            const base=low-1.2
-            const foot=high+.04, head=Math.min(top,foot+4.6)
-            if (head-foot<2.6 || high-low>.46) solid(left,right,base,top)
-            else {
-              solid(left,right,base,foot)
-              face(left,right,foot,head,column+left*bays,column+right*bays,6,1,0)
-              solid(left,right,head,top)
-            }
+        const {bands,high,bayBand}=streetBands(edges,length,streetAt)
+        const entries=colonne(prospetto)
+        const paint=new THREE.Color(prospetto.wall)
+        if (prospetto.brick) paint.multiplyScalar(1.15)
+        const stepped=bands.map(band=>{
+          if (upper) {
+            const foot=high<=hidden?hidden:Math.max(hidden,top-3.2*Math.max(0,Math.floor((top-high-.06)/3.2)))
+            return {...band,foot,floors:inferred,split:foot,possible:false,enough:false,base:hidden}
           }
-        } else {
-          const street=Math.min(...[0,.5,1].map(t=>ground(...spot(t))))
-          const height=top-street
-          const inferred=Math.max(0,Math.min(look.floors-1,Math.floor((height-2.6)/2.65)))
-          const storey=THREE.MathUtils.clamp(height/(inferred+1),2.65,3.8)
-          const use=look.ground==='garage'?2:look.ground==='homes' || length<12?3:1
-          const stepped=bands.map(band=>{
-            const foot=band.high+.04
-            const possible=band.high-band.low<=.46
-            const clear=possible?foot+entranceHeight:band.high+.06
-            const floors=Math.max(0,Math.min(inferred,Math.floor((top-clear)/storey)))
-            return {...band,foot,floors,split:top-floors*storey,possible}
+          const foot=band.high+.04
+          const possible=band.high-band.low<=.46
+          const clear=possible?foot+entranceHeight:band.high+.06
+          // Uphill the ground hides storeys that downhill show, and a wall never has a ground floor taller than one storey and a half.
+          const floors=capannone?0:Math.max(0,Math.min(15,Math.floor((top-clear)/storey)))
+          const split=capannone?Math.min(top,foot+4.6):top-floors*storey
+          return {...band,foot,floors,split,possible,enough:possible && split-foot>=entranceHeight,base:band.low-1.2}
+        })
+        const letterOf=(bay:number,j:number)=>entries[bay]?letteraAl(entries[bay].column,entries[bay].top,entries[bay].exceptions,j):'.'
+        const signs=random(hash(b.id+'|'+i+'|insegne'))
+        let word=-1
+        entries.forEach((entry,k)=>{
+          const band=stepped[bayBand[k]], {foot,floors,split,possible,enough,base}=band
+          if (top<=base+.001) return
+          let ground=entry.ground
+          if (upper) ground='.'
+          else if (capannone) ground=top-foot<2.6 || !possible?'.':ground==='R' || ground==='W' || ground==='.'?ground:'W'
+          else if (!possible || !enough) ground='WW.'.includes(ground)?ground:'W'
+          if (!upper && ground==='S' || ground==='G' || ground==='H' || ground==='X') {
+            word=(word+1+Math.floor(signs()*7))%16
+          }
+          const record:Campata={
+            width:widths[k],storey,floors:Math.min(15,floors),groundHeight:upper?0:Math.min(7.9,split-foot),
+            ground,column:entry.column,top:entry.top,seed:hash(b.id+'|'+i+'|'+k)&255,sign:Math.max(0,word),plinthHeight:prospetto.plinthHeight,
+            material:prospetto.brick?1:0,shutter:shutterCode(prospetto.shutter),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
+            balcony:balconyCode(prospetto.balcony),size:hash(b.id+i+'s'+k)%4,sill:prospetto.sill,hood:prospetto.hood,plinth:plinthCode(prospetto.plinth),
+            cornice:corniceCode(prospetto.cornice),exceptions:entry.exceptions,pilasters:prospetto.pilasters,
+            family:capannone?1:look.family==='casa' || (b.profile?.era??11)<=9?2:0,dirt:prospetto.dirt,flip:turn>0,
+            first:k===0,last:k===bays-1,bands:prospetto.bands
+          }
+          const code=pack(record)
+          const [t0,t1]=[edges[k],edges[k+1]], w=widths[k], v0=base-split, v1=top-split
+          const corners=[point(t0,base),point(t1,base),point(t1,top),point(t0,top)]
+          const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
+          for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)
+        })
+        const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i].tipo,era:profile?.era??11,use:profile?.use??'residential',
+          bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
+        if (!mobile) {
+          const stone=prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)
+          const dark=stone.clone().multiplyScalar(.6), out=prospetto.sill>1?.1:.06
+          const at=(t:number,y:number,d:number):Vec=>{
+            const [x,z]=spot(t)
+            return [x+normal[0]*d,y,z+normal[1]*d]
+          }
+          // A box of stone from t0 to t1 and from y0 to y1, standing out by d.
+          const slab=(t0:number,t1:number,y0:number,y1:number,d:number,color=stone)=>{
+            quad(sector.reliefs,at(t0,y0,d),at(t1,y0,d),at(t1,y1,d),at(t0,y1,d),color,facing)
+            quad(sector.reliefs,at(t0,y1,0),at(t1,y1,0),at(t1,y1,d),at(t0,y1,d),color,up)
+            quad(sector.reliefs,at(t0,y0,0),at(t0,y0,d),at(t1,y0,d),at(t1,y0,0),dark,down)
+            for (const [t,s] of [[t0,-1],[t1,1]] as [number,number][])
+              quad(sector.reliefs,at(t,y0,0),at(t,y0,d),at(t,y1,d),at(t,y1,0),color,[s*normal[1]*turn*-1,0,s*normal[0]*turn])
+          }
+          if (prospetto.sill>0) entries.forEach((entry,k)=>{
+            const {floors,base}=stepped[bayBand[k]], mid=(edges[k]+edges[k+1])/2
+            if (top<=base+.001) return
+            for (let j=0;j<floors;j++) {
+              const letter=letterOf(k,j), hole='WA'.includes(letter)?apertura(letter,widths[k],storey,j===0):null
+              if (!hole) continue
+              const y=top-(j+1)*storey+hole.low, half=hole.width/2/length+(out*.9)/length
+              slab(mid-half,mid+half,y-.07,y-.01,out)
+            }
           })
-          for (const {left,right,low,high,foot,floors,split,possible} of stepped) {
-            const base=low-1.2
-            if (top<=base+.001) continue
-            const row=look.row+8*use
-            const enough=possible && split-foot>=entranceHeight
-            // Keep the upstairs cells on the original floor grid and preserve their alternating columns.
-            const first=column+Math.round(left*bays)+4*((inferred-floors)%2)
-            const span=Math.round((right-left)*bays)
-            const rise=enough?Math.floor((split-foot)/storey*entranceUv):0
-            if (rise>=7*entranceUv) {
-              const head=foot+storey
-              solid(left,right,head,split)
-              face(left,right,base,head,first,first+span,row,17+(foot-base)/storey,16)
-              if (floors) face(left,right,split,top,first,first+span,look.row,16,16-floors)
-              continue
-            }
-            const u=Math.abs(rise-entranceUv)<=1 && split-storey>=high?first:first%8+8-(rise+1)*entranceUv
-            const limit=Math.max(base,split-7*storey)
-            solid(left,right,base,limit)
-            face(left,right,limit,top,u,u+span,row,16+(split-limit)/storey,16-floors)
+          // The coping of a parapet and the cornice of a flat roof.
+          if (parapet && prospetto.cornice!=='nessuna') {
+            const big=prospetto.cornice==='cornicione'
+            slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big?stone:wall.clone().lerp(white,.2))
           }
-          const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:'fronte',era:b.profile?.era??11,use:b.profile?.use??'residential',
-            bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
-          if (ledged[i]) balconies(i,top,Math.min(inferred,12),storey,bays,facing,stepped,front)
-          sector.notes?.push(front)
         }
+        entries.forEach((entry,k)=>{
+          const {foot,floors,split,base}=stepped[bayBand[k]], w=widths[k], mid=(edges[k]+edges[k+1])/2
+          if (top<=base+.001) return
+          const add=(width:number,low:number,high:number)=>front.openings.push({from:mid-width/2/length,to:mid+width/2/length,low,high})
+          for (let j=0;j<floors;j++) {
+            const hole=apertura(letterOf(k,j),w,storey,j===0), y=top-(j+1)*storey
+            if (hole) add(hole.width,y+hole.low,y+hole.high)
+          }
+          if ('SPQAGHFE'.includes(entry.ground) && split-foot>=2.2) {
+            if ('PQ'.includes(entry.ground)) add(Math.min(1.7,Math.max(1.25,w*.5)),foot,foot+Math.min(2.55,split-foot-.35))
+            else add(Math.max(.8,w-.4),foot+.4,foot+Math.min(split-foot,Math.max(1.15*storey,3.4))-.78)
+          }
+        })
+        if (ledged[i] && !upper && !capannone) balconies(i,top,storey,edges,prospetto,letterOf,facing,stepped,bayBand,front)
+        sector.notes?.push(front)
       }
       const exposed=!shared || next!=null && low>next+.6
       if (!exposed || kind==='flat' || mobile && !tile) return
@@ -269,7 +319,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
     })
 
     // One balcony of side `i` from l to r, fractions of its length; at the ends of the side it turns the corner.
-    function ledge(i:number,l:number,r:number,y:number,depth:number,facing:Vec) {
+    function ledge(i:number,l:number,r:number,y:number,depth:number,facing:Vec,kind:Balcone) {
       const side=sides[i], {a,b:c,normal}=side, {spot,length}=info[i]
       const n=sides.length, before=(i+n-1)%n, after=(i+1)%n
       const left=continuous && l===0 && ledged[before], right=continuous && r===1 && ledged[after]
@@ -284,15 +334,18 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         if (!joined) quad(fixtures,at(inner[k],h0),at(edge[k],h0),at(edge[k],h1),at(inner[k],h1),color,k?along:back)
       })
       quad(fixtures,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
+      if (!mobile) quad(fixtures,at(inner[0],-.19),at(edge[0],-.19),at(edge[1],-.19),at(inner[1],-.19),look.slab.clone().multiplyScalar(.62),down)
+      const solid=kind==='pieno' || kind==='mattoni' || kind==='vetro'
       // Phones draw parapets only.
-      if (look.ledge!.solid || mobile) {
-        front(-.2,1,look.slab)
-        ends(-.2,1,look.slab)
+      if (solid || mobile) {
+        const parapetColor=kind==='mattoni'?brickRail:kind==='vetro'?glassRail:look.slab
+        front(-.2,1,parapetColor)
+        ends(-.2,1,parapetColor)
       } else {
         front(-.19,.01,look.slab)
         ends(-.19,.01,look.slab)
         const panel=(a:Point,b:Point,outward:Vec)=>{
-          const posts=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/.2))
+          const posts=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/(kind==='barre'?.13:.2)))
           sheet(sector.rails,[at(a,0),at(b,0),at(b,1.02),at(a,1.02)],look.rail,outward,
             [[0,0],[posts,0],[posts,1],[0,1]])
         }
@@ -302,18 +355,11 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       }
     }
 
-    function balconies(i:number,top:number,floors:number,storey:number,bays:number,facing:Vec,
-      bands:{left:number,right:number,split:number}[],front:Front) {
-      const {every,wide,depth}=look.ledge!
-      const spans:Point[]=[]
-      if (continuous) spans.push([0,1])
-      else {
-        for (let j=0;j<bays;j+=every) {
-          if (j===bays-1 && j%2) break
-          spans.push([(j+.08)/bays,(Math.min(bays,j+wide)-.08)/bays])
-        }
-      }
-      const {spot,length}=info[i]
+    // The balconies that the rows of letters ask for, wherever the ground leaves room for them.
+    function balconies(i:number,top:number,storey:number,edges:number[],p:Prospetto,letterOf:(bay:number,j:number)=>string,facing:Vec,
+      bands:{left:number,right:number,split:number}[],bayBand:number[],front:Front) {
+      const {depth,balcony}=p, {spot,length}=info[i]
+      const bays=edges.length-1
       const groundAt=([left,right]:Point)=>{
         const steps=Math.ceil((right-left)*length), levels:number[]=[]
         for (let j=0;j<=steps;j++) {
@@ -322,24 +368,53 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         }
         return Math.max(...levels)
       }
-      const grades=spans.map(span=>bands.reduce((high,{left,right,split})=>
-        span[0]<right && span[1]>left?Math.max(high,split):high,groundAt(span)+.2))
-      for (let f=1;f<=floors;f++) {
-        const y=top-f*storey
+      for (let j=0;j<p.floors;j++) {
+        const y=top-(j+1)*storey
+        const spans:Point[]=[]
+        for (let k=0;k<bays;k++) {
+          const letter=letterOf(k,j), [t0,t1]=[edges[k],edges[k+1]]
+          if (letter==='B') {
+            const half=Math.min(2.6,.86*(t1-t0)*length)/2/length, mid=(t0+t1)/2
+            spans.push([mid-half,mid+half])
+          } else if (letter==='C') {
+            let end=k
+            for (let m=k+1;m<bays;m++) {
+              const next=letterOf(m,j)
+              if (next==='C') end=m
+              else if (next!=='-' && next!=='N') break
+            }
+            spans.push([t0,edges[end+1]])
+            k=end
+          }
+        }
+        // French windows with a rail flush to the wall.
+        if (!mobile) for (let k=0;k<bays;k++) {
+          if (letterOf(k,j)!=='D') continue
+          const hole=apertura('D',(edges[k+1]-edges[k])*length,storey,j===0)!, mid=(edges[k]+edges[k+1])/2, half=hole.width/2/length
+          if (y<bands.reduce((high,{left,right,split})=>mid<right && mid>left?Math.max(high,split):high,groundAt([mid,mid])+.2)-.001) continue
+          const flush=(t:number,h:number):Vec=>{
+            const [x,z]=spot(t)
+            return [x+facing[0]*.07,y+.02+h,z+facing[2]*.07]
+          }
+          const posts=Math.max(1,Math.round(hole.width/.2))
+          sheet(sector.rails,[flush(mid-half,0),flush(mid+half,0),flush(mid+half,.98),flush(mid-half,.98)],look.rail,facing,[[0,0],[posts,0],[posts,1],[0,1]])
+        }
         // Houses have only a few.
-        if (look.family==='casa' && f>1 && f<floors) continue
-        for (const [j,[l,r]] of spans.entries()) {
+        if (look.family==='casa' && j>0 && j<p.floors-1) continue
+        for (const [s,[l,r]] of spans.entries()) {
           // A balcony omitted on a slope must not move the tanks and stair heads on the roof.
           const fabric=!mobile && rand()<=.085?canvas[Math.floor(rand()*canvas.length)]:undefined
-          if (y<grades[j]-.001) continue
-          ledge(i,l,r,y,depth,facing)
+          const grade=bands.reduce((high,{left,right,split})=>l<right && r>left?Math.max(high,split):high,groundAt([l,r])+.2)
+          if (y<grade-.001) continue
+          ledge(i,l,r,y,depth,facing,balcony)
           front.balconies.push({from:l,to:r,y,depth})
           if (!fabric) continue
-          const start=l+.05/bays, end=Math.min(r-.05/bays,start+1.6/bays)
+          const bay=r-l, start=l+.05/length, end=Math.min(r-.05/length,start+1.6/length)
           const cloth=(t:number,d:number,h:number):Vec=>{
             const [x,z]=info[i].spot(t)
             return [x+facing[0]*d,y+h,z+facing[2]*d]
           }
+          if (bay<=0) continue
           const p=cloth(start,depth,1.9), q=cloth(end,depth,1.9)
           quad(fixtures,cloth(start,0,2.4),cloth(end,0,2.4),q,p,fabric,up)
           quad(fixtures,p,q,cloth(end,depth,1.75),cloth(start,depth,1.75),fabric,facing)
@@ -347,6 +422,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       }
     }
   }
+
 
   const area=Math.abs(signedArea(b.ring))
   if (kind==='flat') {

@@ -1,10 +1,11 @@
 import * as THREE from 'three'
-import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, surface, tileTint, weather } from './materials.ts'
+import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, prospetti, surface, tileTint, weather } from './materials.ts'
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, west } from './areas.ts'
 import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, railing, type Profile } from './palazzi.ts'
 import { addContext, type Block } from './context.ts'
+import { usaEdifici } from './prospetto.ts'
 import { facadeDetails, type Front } from './segni.ts'
 
 export type Building = {
@@ -31,9 +32,9 @@ export type Building = {
 }
 
 export type Vec=[number,number,number]
-export type Batch={ positions:number[],colors:number[],uv:number[] }
+export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'prospetti'|'reliefs',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -95,7 +96,7 @@ export function buildingTop(b:Building,ground:Ground) {
 
 export const makeBatch=():Batch=>({positions:[],colors:[],uv:[]})
 // Faces are wound towards `facing`: the shadow bias follows the normals.
-export function tri(batch:Batch,[a,b,c]:Vec[],color:THREE.Color,facing:Vec,uv?:Point[]) {
+export function tri(batch:Batch,[a,b,c]:Vec[],color:THREE.Color,facing:Vec,uv?:Point[],bay?:number[]) {
   const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]], v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]]
   const nx=u[1]*v[2]-u[2]*v[1], ny=u[2]*v[0]-u[0]*v[2], nz=u[0]*v[1]-u[1]*v[0]
   // A quad with two corners on one point (the gable of a hip) has a triangle without area.
@@ -108,6 +109,7 @@ export function tri(batch:Batch,[a,b,c]:Vec[],color:THREE.Color,facing:Vec,uv?:P
     const [m,n]=side<0?[uv[2],uv[1]]:[uv[1],uv[2]]
     batch.uv.push(uv[0][0],uv[0][1],m[0],m[1],n[0],n[1])
   }
+  if (bay && batch.bay) for (let i=0;i<3;i++) batch.bay.push(...bay)
 }
 export function quad(batch:Batch,a:Vec,b:Vec,c:Vec,d:Vec,color:THREE.Color,facing:Vec) {
   tri(batch,[a,b,c],color,facing)
@@ -203,12 +205,13 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
 
 export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
   const zones=new Map<number,Sector>(), district=[west,north,east].includes(area), standIns=new Map<number,Block[]>()
+  usaEdifici(data)
   const looks=buildingLooks(data), tones=blockColours(data), side=4, notes:Front[]=[]
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),notes})
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     const profile=b.profile
@@ -217,8 +220,9 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       if (!standIns.has(blockKey)) standIns.set(blockKey,[])
       standIns.get(blockKey)!.push([b.ring,b.h,tones(b) ?? {wall:new THREE.Color(profile?.wall??b.wall??'#eadfc7'),roof:new THREE.Color(profile?.cover??b.cover??(shape.kind==='flat'?'#aaa49b':'#927c6a'))}])
     }
-    const modern=profile && (b.modern || profile.era>=10) && !b.wall && !b.ring.some(p=>shopEdges?.has(p))
-    if (district || modern) {
+    // The old town too goes through the generator of the façades, except the walls of the shops that have their own models.
+    const generic=profile && !b.ring.some(p=>shopEdges?.has(p))
+    if (district || generic) {
       apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district,fronts?.[b.id])
       continue
     }
@@ -448,11 +452,12 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
 
   const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
-  const facade=cellAtlas(material(surface('palazzi'),'render'),!district)
+  const facade=cellAtlas(material(surface('palazzi'),'render'),!district), front=prospetti(mobile)
+  surface('insegne')
   const roof=material(surface('roof'),'tiles'), plain=material(null,district?'render':'plaster')
   const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
   // Where flat roofs share a draw call with walls, cast only back faces to avoid self-shadowing.
-  if (district || mobile) facade.shadowSide=THREE.BackSide
+  if (district || mobile) facade.shadowSide=front.shadowSide=THREE.BackSide
   // The facades and the roofs of a block of 1 km are one call, and are not repeated by a version for the sectors: beyond `afar` plain
   // blocks with the same colours take their place. Only what is left to the sectors, the eaves, shows up close.
   const blocks=new Map<number,Sector[]>()
@@ -474,8 +479,10 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
   const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
   for (const [key,sectors] of blocks) {
     const zone=new THREE.Box3()
-    for (const {walls,roofs,terraces} of sectors) for (const batch of [walls,roofs,terraces]) zone.union(boundsOf(batch))
-    for (const {eaves,details,fixtures,rails,fronts} of sectors) {
+    for (const {walls,roofs,terraces,prospetti} of sectors) for (const batch of [walls,roofs,terraces,prospetti]) zone.union(boundsOf(batch))
+    for (const {eaves,details,fixtures,rails,fronts,reliefs} of sectors) {
+      // Sills and copings stick out a few centimetres: they matter only to someone close to the wall.
+      if (reliefs.positions.length && !mobile) add('Rilievi',geometry([reliefs]),plain,{zone:boundsOf(reliefs),range:70})
       if (fronts) for (const front of fronts) {
         if (!district) Object.assign(front.userData,{zone,range:afar})
         scene.add(front)
@@ -493,7 +500,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
         if (plainCount && close<tall) add('Dettagli',share(whole,0,plainCount),plain,{zone:own,beyond:close,range:tall},false)
       }
     }
-    for (const [name,layer,look] of [['Facciate','walls',facade],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {
+    for (const [name,layer,look] of [['Facciate','walls',facade],['Prospetti','prospetti',front],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {
       const batches=sectors.map(s=>s[layer]).filter(b=>b.positions.length)
       if (batches.length) add(name,geometry(batches),look,district?{}:{zone,range:afar})
     }
@@ -528,10 +535,10 @@ function share(whole:THREE.BufferGeometry,...ranges:number[]) {
 
 function geometry(batches:Batch[]) {
   const geo=new THREE.BufferGeometry()
-  for (const [name,key,size] of [['position','positions',3],['color','colors',3],['uv','uv',2]] as const) {
-    const array=new Float32Array(batches.reduce((sum,b)=>sum+b[key].length,0))
+  for (const [name,key,size] of [['position','positions',3],['color','colors',3],['uv','uv',2],['bay','bay',4]] as const) {
+    const array=new Float32Array(batches.reduce((sum,b)=>sum+(b[key]?.length??0),0))
     if (!array.length) continue
-    batches.reduce((offset,b)=>{ array.set(b[key],offset); return offset+b[key].length },0)
+    batches.reduce((offset,b)=>{ array.set(b[key]??[],offset); return offset+(b[key]?.length??0) },0)
     geo.setAttribute(name,new THREE.BufferAttribute(array,size))
   }
   geo.computeVertexNormals()
