@@ -92,6 +92,8 @@ test('i consensi registrati sono quelli mostrati nella scheda', async () => {
   const form = readFileSync(new URL('../segnala.html', import.meta.url), 'utf8')
   assert.equal(rows.length, 2)
   for (const { testo } of rows) assert.ok(form.includes(testo), testo)
+  const [series] = await server("select testo from testi_consenso where versione = '2026-12-28-serie'")
+  assert.ok(readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8').includes(series.testo))
 })
 
 test('Studio abilita i revisori e registra l’uso della foto con il credito scelto', async () => {
@@ -136,6 +138,15 @@ const survey = (bytes = 1000, count = 2) => ({
   id: randomUUID(), luogo: 'Facciata di prova', credito: 'Fotografa di prova', consenso: '2026-12-28-rilievi',
   condizioni: 'Autorizzazione di prova', misure: 'Larghezza 8 m', lacune: 'Manca il fianco est',
   foto: Array.from({ length: count }, (_, i) => shot(i === 0 ? 'verifica' : 'rilievo', bytes)),
+})
+const series = (bytes = 1000, count = 9) => ({
+  id: randomUUID(), luogo: 'Via di prova', credito: 'Fotografa di prova', consenso: '2026-12-28-serie',
+  modo: 'strada', edificio: '12345678',
+  foto: Array.from({ length: count }, (_, i) => ({
+    ...shot((i + 1) % 8 === 0 ? 'verifica' : 'rilievo', bytes),
+    istante: '2026-12-28T10:15:30.000Z', inclinazione: -12.5,
+    latitudine: 39.3, longitudine: 16.25, gps_origine: 'attuale', gps_precisione: 4.5,
+  })),
 })
 async function registerSurvey(dati, user) {
   const [{ risultato }] = await server('select registra_rilievo($1, $2) as risultato', [dati, user])
@@ -190,5 +201,48 @@ test('conteggio, volume e consenso dei rilievi sono controllati prima dei carica
   for (let i = 0; i < 3; i++) assert.equal((await registerSurvey(survey(), anna)).stato, 'in_attesa')
   assert.deepEqual(await registerSurvey(survey(), anna), { errore: 'limite' })
   assert.equal((await registerSurvey(survey(), bruno)).stato, 'in_attesa')
+  await server('delete from contributi where rilievo')
+})
+
+test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni ottavo', async () => {
+  const manifest = series()
+  const registered = await registerSurvey(manifest, anna)
+  assert.equal(registered.stato, 'in_attesa')
+  assert.deepEqual(registered.foto.map(f => f.ruolo), manifest.foto.map(f => f.ruolo))
+  assert.deepEqual(await as('authenticated', anna,
+    'select modo, edificio from contributi where id = $1', [manifest.id]), [{ modo: 'strada', edificio: '12345678' }])
+  assert.deepEqual(await as('authenticated', anna,
+    'select ordine, ruolo, istante, inclinazione, latitudine, longitudine, gps_origine, gps_precisione from foto where contributo = $1 order by ordine', [manifest.id]),
+  manifest.foto.map((f, i) => ({ ordine: i + 1, ruolo: f.ruolo, istante: new Date(f.istante), inclinazione: f.inclinazione,
+    latitudine: f.latitudine, longitudine: f.longitudine, gps_origine: f.gps_origine, gps_precisione: f.gps_precisione })))
+  const pending = await server('select file_da_revisionare($1, $2, false) as file', [bruno, manifest.foto[0].id])
+  assert.deepEqual(pending[0].file, { chiave: null, metadati: null })
+  await server('update foto set caricata_il = now() where contributo = $1', [manifest.id])
+  await server("update contributi set stato = 'ricevuto' where id = $1", [manifest.id])
+  const reviewed = await server('select file_da_revisionare($1, $2, false) as file', [bruno, manifest.foto[0].id])
+  assert.deepEqual(reviewed[0].file.metadati.serie.scatti, manifest.foto.map(f => f.id))
+  await denied(as('authenticated', bruno, 'select file_da_revisionare($1, $2, false)', [bruno, manifest.foto[0].id]))
+
+  const one = series(1000, 1)
+  one.foto[0].ruolo = 'rilievo'
+  assert.equal((await registerSurvey(one, bruno)).stato, 'in_attesa')
+  const wrongRole = series(1000, 8)
+  wrongRole.foto[7].ruolo = 'rilievo'
+  await assert.rejects(registerSurvey(wrongRole, bruno), { code: '22023' })
+  await assert.rejects(registerSurvey({ ...series(1000, 1), modo: 'panorama' }, bruno), { code: '22023' })
+  const badIncline = series(1000, 1)
+  badIncline.foto[0].inclinazione = 91
+  await assert.rejects(registerSurvey(badIncline, bruno), { code: '23514' })
+  await server('delete from contributi where rilievo')
+})
+
+test('le serie hanno tetti distinti di 30 invii e due gigabyte nelle 24 ore', async () => {
+  for (let i = 0; i < 30; i++) assert.equal((await registerSurvey(series(1000, 1), anna)).stato, 'in_attesa')
+  assert.deepEqual(await registerSurvey(series(1000, 1), anna), { errore: 'limite' })
+  await server('delete from contributi where rilievo')
+
+  const large = series(30_000_000, 10)
+  for (let i = 0; i < 3; i++) assert.equal((await registerSurvey({ ...large, id: randomUUID(), foto: large.foto.map(f => ({ ...f, id: randomUUID() })) }, anna)).stato, 'in_attesa')
+  assert.deepEqual(await registerSurvey({ ...large, id: randomUUID(), foto: large.foto.map(f => ({ ...f, id: randomUUID() })) }, anna), { errore: 'limite' })
   await server('delete from contributi where rilievo')
 })

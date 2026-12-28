@@ -1,15 +1,14 @@
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { atlanteWeb } from './scripts/atlante-web.mjs'
+import { atlanteWeb, mappaFoto } from './scripts/atlante-web.mjs'
 import { city, sources } from './scripts/citta.mjs'
 import { apiLocale, informativa } from './src/site/impostazioni-raccolta.ts'
 
-const atlasFile = 'data/atlante-web.json'
-function atlas(): Plugin {
-  const data = () => JSON.stringify(atlanteWeb())
+function atlas(atlasFile: string, generate: () => unknown): Plugin {
+  const data = () => JSON.stringify(generate())
   return {
-    name: 'atlante-fotografico',
+    name: atlasFile,
     configureServer(server) {
       server.middlewares.use('/' + atlasFile, (_request, response, next) => {
         try {
@@ -102,14 +101,14 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository),
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
     },
-    plugins: [atlas(), basis(), blocks()],
+    plugins: [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks()],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
     worker: { format: 'es' },
     build: {
       target: 'es2022',
       chunkSizeWarningLimit: 750,
       rollupOptions: {
-        input: ['index.html', 'gioca.html', 'contribuisci.html', 'segnala.html', 'account.html', 'privacy.html'],
+        input: ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html'],
         output: { manualChunks: { three: ['three'] } },
       },
     },
