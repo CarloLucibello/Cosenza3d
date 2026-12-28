@@ -54,7 +54,7 @@ vec3 streets(vec3 ground, vec2 point, float range) {
   int i=cell.x+streetGrid.x*cell.y, first=streetAt(i), last=streetAt(i+1);
   float best=-100., edge=-100., radius=0., across=0., along=0., zebra=0., crossing=100.;
   int kind=road_base;
-  vec2 axis=vec2(0.), outward=vec2(0.);
+  vec2 axis=vec2(0.), outward=vec2(0.), heading=vec2(1.,0.);
   bool junction=false;
   for (int j=first;j<last;j++) {
     int index=streetAt(j);
@@ -83,7 +83,7 @@ vec3 streets(vec3 ground, vec2 point, float range) {
     float score=depth;
     if (k==road_paving || k==road_steps) score-=2.2;
     if (score>best) {
-      best=score; kind=k; edge=depth; radius=info.y;
+      best=score; kind=k; edge=depth; radius=info.y; heading=line.zw;
       along=info.w+s;
       across=sign(d)*(info.y-depth);
       outward=vec2(-line.w,line.z)*sign(d);
@@ -130,8 +130,13 @@ vec3 streets(vec3 ground, vec2 point, float range) {
     float grit=(textureGrad(groundDetail,bias*point,bias*gx,bias*gy).a-.5)*2.4;
     // Where the road meets a paved place, a pavement or a wall it has a kerb or a concrete channel; against grass, earth and
     // uncultivated land the asphalt crumbles into the verge.
-    float beside=mod(groundByte(ivec2(floor((point+outward*(max(edge,0.)+1.5)-groundOrigin)*.5))),8.);
-    kerbed=median||kind==road_motorway?1.:step(beside,3.5);
+    // Decided for stretches of 9 m, so that a single paved square does not leave a splinter of kerb.
+    if (!median && kind!=road_motorway && edge<1.2) {
+      vec2 middle=point+outward*(max(edge,0.)+1.5)+heading*((floor(along/9.)+.5)*9.-along);
+      float paved=0.;
+      for (int i=-1;i<=1;i++) paved+=step(mod(groundByte(ivec2(floor((middle+heading*(3.6*float(i))-groundOrigin)*.5))),8.),3.5);
+      kerbed=step(2.5,paved);
+    }
     float style=h21(vec2(floor(along/90.),radius));
     // Polished by the tyres: smoother and a little darker.
     color=vec3(.99,1.,1.02)*base*(1.+grain*.61*(1.-.45*tracks)+grit*.24+wear*.29+broad*.37-.08*tracks);
