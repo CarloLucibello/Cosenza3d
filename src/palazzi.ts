@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
+import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
@@ -130,7 +130,7 @@ function streetBands(bays:number,length:number,groundAt:(t:number)=>number) {
   return {bands,high}
 }
 
-export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean) {
+export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean,fronts?:Facades) {
   const {walls,roofs,eaves,details,fixtures}=sector
   const {bottom,eave,kind,planes,faces}=shape, holes=b.holes??[]
   const {paint,wall}=look, parapet=kind==='flat'?.85:0
@@ -163,7 +163,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       const open=!shared && !joined && length>=2 && !hole
       return {length,spot,cuts,tops,low,next,hidden,upper,joined,open}
     })
-    const ledged=info.map(s=>!!look.ledge && !(mobile && look.family==='casa') && s.open && s.length>=(look.family==='casa'?5:look.family==='mattoni'?5.5:7.5) && b.h>=(look.family==='casa'?5.5:8))
+    const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(mobile && look.family==='casa') && s.open && s.length>=(look.family==='casa'?5:look.family==='mattoni'?5.5:7.5) && b.h>=(look.family==='casa'?5.5:8))
     sides.forEach((side:Wall,i)=>{
       const {normal,shared}=side, {length,spot,cuts,tops,low,next,hidden,upper,joined}=info[i]
       if (length<.02 || joined) return
@@ -175,7 +175,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         if (!district) quad(details,p,q,r,s,shade,facing)
         else sheet(walls,[p,q,r,s],shade,facing)
       }
-      for (let k=1;k<cuts.length;k++) {
+      const model=hole?undefined:fronts?.[i]
+      if (!model) for (let k=1;k<cuts.length;k++) {
         if (Math.max(tops[k-1],tops[k])<low+.02) continue
         bare(point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1]),color)
       }
@@ -188,7 +189,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       const plain=(y0:number,y1:number,shade=color)=>{
         if (y1>y0+.02) bare(point(0,y0),point(1,y0),point(1,y1),point(0,y1),shade)
       }
-      if (shared && !upper || length<2) plain(hidden,low)
+      if (model) (sector.fronts??=[]).push(model(side,hidden,cuts,tops))
+      else if (shared && !upper || length<2) plain(hidden,low)
       else {
         const streetAt=(t:number)=>{
           const [x,z]=spot(t)

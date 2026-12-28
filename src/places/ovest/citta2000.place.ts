@@ -5,6 +5,7 @@ import { dist, type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
 import { measuredRoof, type Surveyed } from './tetti.ts'
+import { salita } from '../fronti/prospetti.ts'
 
 type Block = { id: string, floors: number, primary: number, secondary: number, shop?: boolean }
 
@@ -39,7 +40,7 @@ const segmentDistance = (point: P2, a: P2, b: P2) => {
 }
 
 function build(ground: Ground, buildings: Building[], mobile: boolean) {
-  const kit = new Kit(), signs = new THREE.Group(), obstacles: Obstacle[] = []
+  const kit = new Kit(), details = new THREE.Group(), obstacles: Obstacle[] = []
   for (const [i, block] of blocks.entries()) {
     const source = buildings.find(building => building.id === block.id)!
     const ring = source.ring
@@ -51,8 +52,17 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
     const floors = survey ? Math.max(3, Math.round((roof - y - 3.42) / 3.15) + 1) : block.floors
     const storey = (roof - y - 3.42) / (floors - 1)
     const wall = `wall${i}`, trim = `trim${i}`, glass = 'glass', concrete = 'concrete'
+    const corner = block.id === 'd55791979e084427-0' && !!survey
+    const ccw = signedArea(ring) > 0
     if (survey) {
-      kit.walls(wall, survey.dense(), (x, z) => ground(x, z) - 1.7, (x, z) => survey.at(x, z) - .05)
+      const base = (x:number,z:number) => ground(x,z)-1.7
+      const dense = survey.dense()
+      dense.forEach((a, i) => {
+        const b = dense[(i+1)%dense.length]
+        const aboveShop = corner && segmentDistance(a,ring[1],ring[2]) < .01 && segmentDistance(b,ring[1],ring[2]) < .01
+        kit.wall(wall, a, b, aboveShop ? roof-.3 : base, (x, z) => survey.at(x,z)-.05, ccw ? 1 : -1)
+      })
+      if (corner) details.add(salita(ring[2],ring[1],ground,roof-.3,floors,mobile))
       survey.faces(kit, 'roof', 'tile')
       kit.band(concrete, ring, roof - 0.3, roof + 0.05, 0.2)
     } else {
@@ -63,9 +73,8 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
       kit.walls(concrete,ring,roof-.15,roof+.78,true)
       kit.band(concrete,ring,roof+.67,roof+.79,.22)
     }
-    const ccw = signedArea(ring) > 0
-
     ring.forEach((a, edge) => {
+      if (corner && edge === 1) return
       const b = ring[(edge + 1) % ring.length]
       const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz)
       if (length < 5) return
@@ -167,6 +176,17 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
           kit.face(concrete, [0, 1, 0], threshold(a, .12, height(a)), edgeA, edgeB, threshold(b, .12, height(b)))
           kit.face(concrete, [out[0], 0, out[1]], threshold(a, 1.24, -.02), threshold(b, 1.24, -.02), edgeB, edgeA)
         }
+      } else if (corner) {
+        const p = (s:number):P2 => [frontage.b[0]-dx*s/length, frontage.b[1]-dz*s/length]
+        kit.panel('sign', p(7.7), p(0), level+3.13, level+3.97, out, .18)
+        const width = length/7
+        for (let i=0; i<7; i++) {
+          const s = width*i, y0 = ground(...p(s+width/2))
+          kit.panel(concrete,p(s+width),p(s),y0-.3,level+3.11,out,.15)
+          kit.panel(glass,p(s+width-.32),p(s+.32),y0+.13,level+2.84,out,.17)
+          kit.panel('metal',p(s+width/2+.05),p(s+width/2-.05),y0+.13,level+2.84,out,.2)
+          kit.panel('metal',p(s+width-.32),p(s+.32),level+2.23,level+2.31,out,.2)
+        }
       } else {
         kit.panel(glass, frontage.a, frontage.b, level, level + 2.8, out, 0.16)
         const units = Math.max(1, Math.floor(length / 5))
@@ -184,7 +204,7 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
         const facing:P2=[-.956,-.292]
         kit.prism('sign',f.rect(-.08,.08,-1.25,1.25),h+3.15,h+4.48)
         kit.add('metal',new THREE.CylinderGeometry(.055,.078,3.3,8).translate(-1365.8,h+1.6,-2265.3))
-        sign(signs,f.p2(.105,0),facing,h+3.82,2.4,1.28,'G22','#b5222f')
+        sign(details,f.p2(.105,0),facing,h+3.82,2.4,1.28,'G22','#b5222f')
       }
     }
     if (survey) {
@@ -244,7 +264,7 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
     materials[`shutter${i}`] = paint([0x777e7f,0x939087,0x737a73,0xa69b8a,0x828684][i], 'smooth')
   }
   const object = kit.build(materials)
-  object.add(signs)
+  object.add(details)
   return {object,obstacles}
 }
 

@@ -32,7 +32,7 @@ export type Building = {
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails',Batch>&{ x:number, z:number }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[] }
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -133,6 +133,8 @@ export function tileUV([x,z]:Point,[a,b]:Plane):Point {
 }
 
 export type Wall={ a:Point, b:Point, normal:Point, shared:boolean }
+// A surveyed front replaces one wall up to its roof line. The roof and the solid stay with the building.
+export type Facades=Record<number,(wall:Wall,foot:number,cuts:number[],tops:number[])=>THREE.Object3D>
 export function outline(ring:Point[],hole:boolean,party:number[]) {
   const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
   return ring.map((a,i):Wall=>{
@@ -198,7 +200,7 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
   }
 }
 
-export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>) {
+export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
   const zones=new Map<number,Sector>(), district=[west,north,east].includes(area), standIns=new Map<number,Block[]>()
   const looks=buildingLooks(data), tones=blockColours(data), side=4
   for (const b of data) {
@@ -216,7 +218,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     }
     const modern=profile && (b.modern || profile.era>=10) && !b.wall && !b.ring.some(p=>shopEdges?.has(p))
     if (district || modern) {
-      apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district)
+      apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district,fronts?.[b.id])
       continue
     }
     const {bottom,eave,kind,planes,faces:parts}=shape, holes=b.holes??[]
@@ -282,11 +284,13 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
         // A wall that rises a storey or more above the neighbours has windows of its own.
         const upper=shared && next!=null && length>4 && low-hidden>4.2
         const plain=shared && !upper || length<2
-        for (let k=1;k<cuts.length;k++) {
+        const model=hole?undefined:fronts?.[b.id]?.[i]
+        if (!model) for (let k=1;k<cuts.length;k++) {
           if (Math.max(tops[k-1],tops[k])<low+.02) continue
           quad(details,point(cuts[k-1],low),point(cuts[k],low),point(cuts[k],tops[k]),point(cuts[k-1],tops[k-1]),shared?rough:wall,facing)
         }
-        if (plain) {
+        if (model) (sector.fronts??=[]).push(model(sides[i],hidden,cuts,tops))
+        else if (plain) {
           if (low>hidden+.02) quad(details,point(0,hidden),point(1,hidden),point(1,low),point(0,low),shared?rough:wall,facing)
         }
         else {
@@ -470,7 +474,11 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
   for (const [key,sectors] of blocks) {
     const zone=new THREE.Box3()
     for (const {walls,roofs,terraces} of sectors) for (const batch of [walls,roofs,terraces]) zone.union(boundsOf(batch))
-    for (const {eaves,details,fixtures,rails} of sectors) {
+    for (const {eaves,details,fixtures,rails,fronts} of sectors) {
+      if (fronts) for (const front of fronts) {
+        if (!district) Object.assign(front.userData,{zone,range:afar})
+        scene.add(front)
+      }
       if (eaves.positions.length) add('Gronde',geometry([eaves]),roof,{zone:boundsOf(eaves),range:reach},false)
       const plainCount=details.positions.length/3
       if (!plainCount && !fixtures.positions.length) continue

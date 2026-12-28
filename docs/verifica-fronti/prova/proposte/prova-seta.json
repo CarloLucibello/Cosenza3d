@@ -1,0 +1,79 @@
+{
+  "id": "prova-seta",
+  "nome": "prova-seta",
+  "sagome": ["e889794ae8544514-0:3"],
+  "muro": { "da": [70.88, -174.97], "a": [52.28, -211.13], "basso": 231.38, "alto": 249.03 },
+  "piani": [
+    { "nome": "terra", "da": 231.38, "a": 235.3 },
+    { "nome": "primo", "da": 235.3, "a": 240.1 },
+    { "nome": "secondo", "da": 240.1, "a": 243.5 },
+    { "nome": "terzo", "da": 243.5, "a": 249.03 }
+  ],
+  "foto": [
+    {
+      "id": "seta-fronti",
+      "sha256": "10df17404c4b6174130034e85aee3f43ab7178300369240a23bfec3a51b3f7a2",
+      "size": [1280, 880],
+      "camera": { "pose": [82.28, 245.43, -285.04, -145.47, 5.39], "fov": 63.4, "roll": -1.18 },
+      "posa": { "metodo": "automatica", "fiducia": "probabile", "margine": 3.7 },
+      "visibile": [
+        { "piano": 0, "da": 0, "a": 40.66 },
+        { "piano": 1, "da": 0, "a": 40.66 },
+        { "piano": 2, "da": 0, "a": 40.66 },
+        { "piano": 3, "da": 0, "a": 40.66 }
+      ],
+      "proposte": "unsloth/sam3.1@cd353890"
+    }
+  ],
+  "aperture": [
+    { "piano": 0, "s": 11.03, "larghezza": 3.22, "basso": 229.51, "alto": 233.6, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.85, "dubbi": ["al bordo del muro"] },
+    { "piano": 0, "s": 17.54, "larghezza": 2.97, "basso": 230.21, "alto": 233.95, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.83, "dubbi": ["al bordo del muro"] },
+    { "piano": 0, "s": 23.79, "larghezza": 2.75, "basso": 231.09, "alto": 234.59, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.84 },
+    { "piano": 0, "s": 34.04, "larghezza": 1.95, "basso": 231.82, "alto": 234.38, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.72 },
+    {
+      "piano": 0,
+      "s": 40.1,
+      "larghezza": 1.25,
+      "basso": 231.77,
+      "alto": 234.32,
+      "tipo": "W",
+      "stato": "proposta",
+      "foto": ["seta-fronti"],
+      "punteggio": 0.46,
+      "dubbi": ["al bordo del muro", "punteggio basso"]
+    },
+    { "piano": 1, "s": 11.15, "larghezza": 2.44, "basso": 237.57, "alto": 240.88, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.82 },
+    { "piano": 1, "s": 18.23, "larghezza": 2.97, "basso": 237.75, "alto": 241.19, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.83 },
+    { "piano": 1, "s": 23.67, "larghezza": 2.75, "basso": 237.91, "alto": 241.24, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.81 },
+    { "piano": 1, "s": 34.6, "larghezza": 1.96, "basso": 235.77, "alto": 239.01, "tipo": "D", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.51 },
+    { "piano": 1, "s": 39.81, "larghezza": 1.83, "basso": 236.01, "alto": 239.13, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.63, "dubbi": ["al bordo del muro"] },
+    { "piano": 2, "s": 34.56, "larghezza": 1.97, "basso": 241.22, "alto": 243.9, "tipo": "B", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.47, "dubbi": ["punteggio basso"] },
+    {
+      "piano": 2,
+      "s": 39.87,
+      "larghezza": 1.2,
+      "basso": 239.66,
+      "alto": 241.81,
+      "tipo": "B",
+      "stato": "proposta",
+      "foto": ["seta-fronti"],
+      "punteggio": 0.51,
+      "dubbi": ["al bordo del muro", "balcone senza finestra"]
+    },
+    { "piano": 3, "s": 1.82, "larghezza": 2.44, "basso": 244.24, "alto": 246.4, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.68 },
+    { "piano": 3, "s": 20.16, "larghezza": 2.73, "basso": 242.89, "alto": 246.07, "tipo": "D", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.37, "dubbi": ["punteggio basso"] },
+    { "piano": 3, "s": 30.05, "larghezza": 2.72, "basso": 244.03, "alto": 245.9, "tipo": "W", "stato": "proposta", "foto": ["seta-fronti"], "punteggio": 0.51 },
+    {
+      "piano": 3,
+      "s": 39.57,
+      "larghezza": 1.2,
+      "basso": 247,
+      "alto": 249.24,
+      "tipo": "B",
+      "stato": "proposta",
+      "foto": ["seta-fronti"],
+      "punteggio": 0.37,
+      "dubbi": ["al bordo del muro", "punteggio basso", "balcone senza finestra"]
+    }
+  ]
+}

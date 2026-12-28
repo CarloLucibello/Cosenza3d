@@ -95,6 +95,7 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
 export class Mason {
   skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch()}
   signs=new THREE.Group()
+  finish?:THREE.Mesh
   detail:boolean
   constructor(detail:boolean) { this.detail=detail }
 
@@ -516,7 +517,7 @@ export class Mason {
     })
   }
 
-  front(f:Front,p:Palazzo,level:number,eave:number,ground:Ground,rand:()=>number,foot:number) {
+  front(f:Front,p:Pick<Palazzo,'ground'|'floors'|'floor'|'heights'|'street'|'from'|'bay'|'roof'>,level:number,eave:number,ground:Ground,rand:()=>number,foot:number) {
     const {look,side}=f, wall=hex(look.wall), {walls,details}=this.skin
     const start=level+(p.from ?? 0), first=start+p.ground
     if (f.plain) {
@@ -770,6 +771,10 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far
     const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(top,.04) : Math.max(top+.9,p.roof.kind==='flat'?2.8:0)
     obstacles.push({ring:p.ring,holes:p.holes,top:eave+height})
   }
+  return {object:facadeGroup(mason,mobile,aged,far),obstacles}
+}
+
+export function facadeGroup(mason:Mason,mobile:boolean,aged:boolean,far=mobile?230:900) {
   const object=new THREE.Group(), {skin}=mason
   // The distance to every level of the building is measured from the box that holds it.
   const zone=new THREE.Box3(), corner=new THREE.Vector3()
@@ -817,9 +822,13 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far
     const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='kennedy'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
     place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids')
   }
+  if (mason.finish) {
+    mason.finish.userData={zone,range:far}
+    object.add(mason.finish)
+  }
   if (mason.signs.children.length) {
     for (const sign of mason.signs.children) sign.userData.range=mobile?150:500
     object.add(mason.signs)
   }
-  return {object,obstacles}
+  return object
 }

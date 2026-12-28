@@ -1,0 +1,45 @@
+{
+  "prova": "b7936168-d529-4682-ad4f-1af0fc1837c4",
+  "revisore": "Sol, un revisore diverso per fronte",
+  "fronti": [
+    {
+      "id": "riforma-sud",
+      "revisore": "Sol seta",
+      "preferenza": "A",
+      "A": {
+        "approvato": false, "correzioni": 3, "apertureMancanti": 0, "apertureErrate": 0, "scartiPx": null,
+        "note": "La soletta continua a sinistra è più vicina alla foto. Evidenziare le pietre ocra e brune tra le aperture, assottigliare e scurire le cornici di destra e la schermatura inferiore, dare profondità al sottogronda. Auto e chiome limitano il giudizio al piano terra."
+      },
+      "B": {
+        "approvato": false, "correzioni": 3, "apertureMancanti": 0, "apertureErrate": 2, "scartiPx": null,
+        "note": "Unire le solette delle due portefinestre in basso a sinistra, rendere la pietra più leggibile e meno chiare cornici e schermatura a destra, approfondire il sottogronda. Le due aperture errate riguardano il tipo di balcone, con confidenza media."
+      }
+    },
+    {
+      "id": "lungocrati-seta",
+      "revisore": "Sol angolo",
+      "preferenza": "A",
+      "A": {
+        "approvato": false, "correzioni": 3, "apertureMancanti": 0, "apertureErrate": 2, "scartiPx": null,
+        "note": "Lieve preferenza per la leggibilità dei vani in alto. Separare le due chiusure centrali con telai e tendina. Attenuare la trama ripetuta e il basamento giallo, accentuare i rappezzi grigi. Aggiungere i riquadri dell'infisso di destra e la parabola, variare avvolgibili e vasi del livello sotto. I due errori sono i vani accorpati dalla schermatura."
+      },
+      "B": {
+        "approvato": false, "correzioni": 3, "apertureMancanti": 0, "apertureErrate": 2, "scartiPx": null,
+        "note": "Vani inferiori più proporzionati. Differenziare le due chiusure centrali in alto, qui ancora più estese, e schiarire la prima a sinistra. Interrompere il motivo beige ripetuto e raccordare il basamento al grigio. Riprendere l'infisso a riquadri e la parabola a destra e diversificare i tre vasi. Stesso criterio di conteggio di A."
+      }
+    },
+    {
+      "id": "citta-2000-angolo",
+      "revisore": "Sol sud",
+      "preferenza": "B",
+      "A": {
+        "approvato": false, "correzioni": 4, "apertureMancanti": 0, "apertureErrate": 1, "scartiPx": null,
+        "note": "Separare le lastre e le ringhiere e alzare il davanzale intermedio. Liberare il secondo piano dal telo bianco e limitare il verde al balcone destro. Dividere la tenda commerciale, dare telaio e profondità alla vetrina. Smorzare fasce e spigolo, aggiungere pluviale e colature. Conteggio sui soli vani residenziali leggibili, errata la finestra intermedia del primo livello."
+      },
+      "B": {
+        "approvato": false, "correzioni": 4, "apertureMancanti": 0, "apertureErrate": 1, "scartiPx": null,
+        "note": "Lastre più distinte al secondo livello. Separarle anche al primo, alzare il davanzale intermedio e togliere il telo bianco. Ridurre e variare il verde a destra. Separare le tende, aprire la chiusura blu e approfondire la vetrina. Riprendere fasce, pluviale e variazioni sotto le lastre, smorzare lo spigolo. Conteggio limitato come in A."
+      }
+    }
+  ]
+}
