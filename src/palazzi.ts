@@ -7,6 +7,11 @@ import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, c
   type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
 import type { Front } from './segni.ts'
 
+// Only the street survey (scripts/ripetizioni.mjs) collects the bays as built, including changes on slopes.
+type Observer=(id:string,index:number,side:Wall,bays:Campata[])=>void
+let observe:Observer|undefined
+export function osservaFronti(fn?:Observer) { observe=fn }
+
 export type Profile={
   section:number
   era:number // ISTAT E8…E16
@@ -232,6 +237,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         })
         const letterOf=(bay:number,j:number)=>entries[bay]?letteraAl(entries[bay].column,entries[bay].top,entries[bay].exceptions,j):'.'
         const signs=random(hash(b.id+'|'+i+'|insegne'))
+        const survey=observe && !hole && !upper && prospetto.side==='fronte'?[] as Campata[]:undefined
         let word=-1
         entries.forEach((entry,k)=>{
           const band=stepped[bayBand[k]], {foot,floors,split,possible,enough,base}=band
@@ -253,11 +259,13 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             first:k===0,last:k===bays-1,bands:prospetto.bands
           }
           const code=pack(record)
+          survey?.push(record)
           const [t0,t1]=[edges[k],edges[k+1]], w=widths[k], v0=base-split, v1=top-split
           const corners=[point(t0,base),point(t1,base),point(t1,top),point(t0,top)]
           const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)
         })
+        if (survey?.length===bays) observe?.(b.id,i,side,survey)
         const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i].tipo,era:profile?.era??11,use:profile?.use??'residential',
           bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
         if (!mobile) {
@@ -299,9 +307,12 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             const hole=apertura(letterOf(k,j),w,storey,j===0), y=top-(j+1)*storey
             if (hole) add(hole.width,y+hole.low,y+hole.high)
           }
-          if ('SPQAGHFE'.includes(entry.ground) && split-foot>=2.2) {
+          if ('SPQAGHXFE'.includes(entry.ground) && split-foot>=2.2) {
             if ('PQ'.includes(entry.ground)) add(Math.min(1.7,Math.max(1.25,w*.5)),foot,foot+Math.min(2.55,split-foot-.35))
-            else add(Math.max(.8,w-.4),foot+.4,foot+Math.min(split-foot,Math.max(1.15*storey,3.4))-.78)
+            else {
+              const height=Math.min(split-foot,Math.max(1.15*storey,3.4))
+              add(Math.max(.8,w-.4),foot+.07,foot+Math.max(height-.78,Math.min(2.22,height-.24)))
+            }
           }
         })
         if (ledged[i] && !upper && !capannone) balconies(i,top,storey,edges,prospetto,letterOf,facing,stepped,bayBand,front)

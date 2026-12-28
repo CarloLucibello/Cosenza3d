@@ -10,6 +10,9 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { launch } from './browser.mjs'
 import { phone } from './phone.mjs'
+import { timeQuery, tools } from './misure.mjs'
+
+export { timeQuery }
 
 const tour=[0,9,18,26,34,41,46,52,60,68,75,82,90].map(t=>['volo-'+String(t).padStart(2,'0'),String(t)])
 
@@ -85,12 +88,6 @@ async function photoView(page, view) {
   },view)
 }
 
-/** `taken` is the local time of a photograph, as 2026-03-08T10:02. */
-export function timeQuery(taken) {
-  const [giorno,ora]=taken?.split('T')??[process.env.GIORNO,process.env.ORA]
-  return (ora?'&ora='+ora:'')+(giorno?'&giorno='+giorno:'')
-}
-
 export async function captureViews(out, views, { photographic=false }={}) {
   await mkdir(out,{recursive:true})
   const host=await preview({build:{outDir:process.env.DIST||'dist'},preview:{host:'127.0.0.1',port:4190,strictPort:false,open:false}})
@@ -101,14 +98,20 @@ export async function captureViews(out, views, { photographic=false }={}) {
       const phoneOptions={...phone,deviceScaleFactor:1.35}
       if (phoneMode==='portrait') phoneOptions.viewport={width:390,height:844}
       const page=await browser.newPage(phoneMode?phoneOptions:{viewport:{width:1440,height:900}})
-      page.on('console',m=>{ if (['error','warning'].includes(m.type())) console.log(m.type(),m.text()) })
-      page.on('pageerror',e=>console.log('pageerror',String(e)))
+      await page.addInitScript(tools)
+      let renderError
+      page.on('console',m=>{
+        if (m.type()==='error' && m.text().includes('THREE.WebGLProgram: Shader Error')) renderError ??= new Error(m.text())
+        else if (['error','warning'].includes(m.type())) console.log(m.type(),m.text())
+      })
+      page.on('pageerror',e=>{ renderError ??= e })
       let playing=null
       const base=host.resolvedUrls.local[0]
       for (const [name,value] of views) {
         const path=join(out,name+'.jpg')
         if (!photographic && value.startsWith('pagina:')) {
           await siteView(page,base,value,path,phoneMode)
+          if (renderError) throw renderError
           playing=null
           continue
         }
@@ -117,6 +120,8 @@ export async function captureViews(out, views, { photographic=false }={}) {
         if (playing!==query) {
           await page.goto(base+(photographic?'gioca.html':'')+query)
           await page.waitForFunction(()=>document.body.dataset.ready==='true')
+          // Fix the wind before the first visit renders the shadows.
+          if (!measure) await page.evaluate(()=>window.misure.freeze())
           playing=query
         }
         if (measure) {
@@ -127,8 +132,8 @@ export async function captureViews(out, views, { photographic=false }={}) {
         } else if (photographic) await photoView(page,value)
         else await gameView(page,value)
         await page.waitForFunction(()=>!window.sim.blocks?.pages?.pending)
-        if (await page.evaluate(()=>window.sim.waitForWest?.())) await page.waitForFunction(()=>(window.sim.westOpacity?.()??1)===1)
-        await page.waitForTimeout(150)
+        if (!measure) await page.evaluate(()=>window.misure.settle())
+        if (renderError) throw renderError
         await page.screenshot({path,quality:90})
       }
       const info=playing?await page.evaluate(()=>{

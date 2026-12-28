@@ -223,7 +223,7 @@ const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:bool
   material.onBeforeCompile=shader=>{
     shader.uniforms.signs=uniform('insegne')
     shader.vertexShader=vertexDeclarations+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody)
-    shader.fragmentShader=fragmentDeclarations(phone)+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone))
+    shader.fragmentShader=fragmentDeclarations+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone))
   }
   material.customProgramCacheKey=()=>'prospetto'+(phone?'-phone':'')
 })

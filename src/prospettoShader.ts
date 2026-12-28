@@ -29,7 +29,7 @@ export const vertexBody=/* glsl */`
   vWorld=(modelMatrix*vec4(transformed,1.)).xyz;
 `
 
-export const fragmentDeclarations=(phone:boolean)=>/* glsl */`
+export const fragmentDeclarations=/* glsl */`
 float speck(vec2 p) {
   vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
   a+=dot(a,a.yzx+33.33);
@@ -246,7 +246,8 @@ void upperOpening(vec2 p,int kind,float j,float top){
     }
   }
   // The windows of one flat on one floor share the habit: shut, half way or open.
-  float state=mix(h2(seed,9.),h2(floor(gWx/7.)*1.7,j*3.1+7.),.7);
+  float centre=gWx+cx-p.x;
+  float state=mix(h2(seed,9.),h2(floor(centre/7.)*1.7,j*3.1+7.),.7);
   float blind=0., leaf=1.;
   if (shutterOK>.5) {
     if (gShutterKind==2) blind=state<.17?1.:state<.5?.15+.55*h2(seed,10.):0.;
@@ -264,49 +265,31 @@ void upperOpening(vec2 p,int kind,float j,float top){
   if (shutterOK>.5 && gShutterKind==1) leaves(p,lo,hi,leaf);
 }
 
-// A shape lit inside the room: shelves, a counter, a fridge.
-void lit(vec2 b,vec2 lo,vec2 hi,float seed,float k,inout vec3 emit){
-  float cx=mix(lo.x+.15,hi.x-.15,h2(seed,k)), w=.25+.5*h2(seed,k+1.), h=.45+.9*h2(seed,k+2.);
-  float a=rect(b,vec2(cx-w*.5,lo.y+.05),vec2(cx+w*.5,lo.y+.05+h));
-  vec3 cool=vec3(.34,.38,.36), warm=vec3(.42,.34,.22);
-  emit+=mix(warm,cool,h2(seed,k+3.))*a*(.55+.45*h2(seed,k+4.));
-}
-
 // Iron bars one hand apart, lit on one side, with a rail at a third and at two thirds of the height.
 void grille(vec2 p,vec2 size,float gap,float inside){
   float x=(fract(p.x/gap)-.5)*gap, y=min(abs(p.y-size.y*.3),abs(p.y-size.y*.72));
   float bar=max(1.-smoothstep(.008,.008+gF.x,abs(x)),1.-smoothstep(.011,.011+gF.y,y))*min(1.,.03/max(gF.x,.001));
   paint(vec3(.15,.145,.14)*(.55+.9*step(0.,x)),bar*inside);
+  gEmit*=1.-bar*inside;
 }
 
 // Goods on shelves, a step behind the glass.
-vec3 goods(vec2 b,vec2 lo,float seed){
-  vec2 p=vec2(b.x/.27,(b.y-lo.y)/.44), cell=floor(p), f=fract(p);
+vec3 goods(vec2 b,float seed){
+  vec2 p=vec2(b.x/(.16+.12*h2(seed,53.)),(b.y-.71)/(.34+.14*h2(seed,54.))), cell=floor(p), f=fract(p);
   float key=cell.x*7.31+seed*3.7, tall=.3+.55*h2(key,cell.y+70.);
   float item=step(.22,h2(key,cell.y+60.))*step(.1,f.x)*step(f.x,.9)*step(.07,f.y)*step(f.y,tall);
   vec3 hue=.5+.5*cos(6.2832*(h2(key,cell.y+80.)+vec3(0.,.33,.67)));
+  float label=step(.24,f.y)*step(f.y,.47)*step(.38,h2(key,cell.y+100.));
+  float shade=.56+.44*smoothstep(.04,.27,f.x);
   vec3 shelf=vec3(.5,.45,.38)*step(f.y,.07);
-  return (mix(vec3(.55),hue,.4)*(.45+.55*h2(key,cell.y+90.))*item+shelf)*step(0.,cell.y)*step(cell.y,3.5);
-}
-
-// The room behind a shop window: dark, with two or three lit shapes and the light of the ceiling.
-vec3 shopRoom(vec2 q,vec2 lo,vec2 hi,float seed,out vec3 emit){
-  vec2 u=(q-lo)/(hi-lo);
-  ${phone?'vec2 b=q;':'vec2 b=q-gV.xy/max(gV.z,.12)*2.6;'}
-  emit=vec3(0.);
-  lit(b,lo,hi,seed,10.,emit);
-  lit(b,lo,hi,seed,20.,emit);
-  if (h2(seed,30.)<.6) lit(b,lo,hi,seed,40.,emit);
-  emit*=.7;
-  if (h2(seed,61.)>.2) emit+=goods(b,lo,seed)*(.07+.1*h2(seed,62.))*(1.-smoothstep(.04,.15,gF.x));
-  emit+=vec3(.28,.25,.18)*.16*smoothstep(.8,1.,u.y)*step(.35,h2(seed,50.));
-  return mix(vec3(.022,.02,.019),vec3(.07,.06,.05),h2(seed,2.))*(.5+.8*u.y);
+  return (mix(vec3(.67),hue,.68-.44*label)*(.45+.55*h2(key,cell.y+90.))*item*shade+shelf)*step(0.,cell.y)*step(cell.y,3.5);
 }
 
 // Sign band of a shop, from the lettering atlas: its height and length differ, it is faded, some are gone.
-void shopSign(vec2 p,float top,float word,float seed){
+void shopSign(vec2 p,float top,float bottom,float word,float seed){
   if (h2(seed,90.)<.14) return;
-  float high=.42+.26*h2(seed,91.), full=gW-.28;
+  float high=min(top-bottom-.15,.42+.26*h2(seed,91.)), full=gW-.28;
+  if (high<.24) return;
   float len=full*(.62+.38*h2(seed,92.));
   float x0=.14+(full-len)*h2(seed,93.), x1=x0+len;
   float y1=top-.06*h2(seed,94.), y0=y1-high;
@@ -328,7 +311,79 @@ void shopSign(vec2 p,float top,float word,float seed){
   paint(gWall*.5,rect(p,vec2(x0-.03,y0-.04),vec2(x1+.03,y0))*.8);
 }
 
-vec3 shopFrame(float seed){ float k=h2(seed,97.); return k<.45?vec3(.03,.032,.035):k<.8?vec3(.26,.27,.28):vec3(.8,.8,.78); }
+// Looking through a shop window, in metres from the lower left of the glass.
+vec3 shopRoom(vec2 q,vec2 size,float seed,float word){
+  float farWall=2.8+1.6*h2(seed,61.);
+  vec2 slope=-gV.xy/max(gV.z,.08);
+  vec2 hit=mix(q,size-q,step(vec2(0.),slope))/max(abs(slope),vec2(.0001));
+  float z=min(farWall,min(hit.x,hit.y));
+  vec2 p=q+slope*z;
+  float detail=1.-smoothstep(.015,.07,max(gF.x,gF.y));
+  vec3 wall=mix(vec3(.12,.115,.1),vec3(.09,.105,.11),h2(seed,58.));
+  if (hit.y<min(farWall,hit.x)) {
+    if (slope.y>0.) return wall*.48;
+    vec2 joint=abs(fract(vec2(p.x,z)/.46+.5)-.5);
+    float tile=smoothstep(.002,.016,min(joint.x,joint.y));
+    return wall*(1.-detail*.35*(1.-tile))*(1.15-.8*z/farWall);
+  }
+  bool side=hit.x<farWall;
+  float u=side?z:p.x;
+  vec3 c=wall*(.5+.5*step(.14,p.y));
+  if (detail>0. && (!side || z>.35)) {
+    // Closed counter below the display and a rail below the ceiling.
+    c*=.53+.47*smoothstep(.66,.7,p.y);
+    c+=vec3(.08,.069,.055)*cov(p.y,.62,.68,gF.y);
+    if (word==14.) {
+      vec2 drum=vec2(fract(u/.77)-.5,(p.y-.65)/.77);
+      float rim=length(drum);
+      vec3 panel=mix(vec3(.025,.037,.048)*(.7+.4*drum.y),vec3(.35),smoothstep(.24,.28,rim));
+      panel*=1.-.7*cov(rim,.305,.34,gF.x);
+      panel*=.6+.4*smoothstep(.0,.08,.5-abs(drum.x));
+      panel*=1.-.86*cov(drum.x,-.34,.04,gF.x)*cov(p.y,1.,1.09,gF.y);
+      panel*=1.-.6*cov(p.y,.962,.975,gF.y);
+      c=mix(c,panel,cov(p.y,.08,1.24,gF.y));
+    } else if (word==8. || word==3. || word==15.) {
+      float item=floor(u/.42);
+      float cloth=cov(p.y,.5+.34*h2(item,seed),1.85,gF.y)*cov(fract(u/.42),.04,.96,gF.x/.42);
+      c=mix(c,vec3(.14,.11,.08)*(.7+.6*cos(item+seed+vec3(0.,2.,4.))),cloth);
+    } else c+=goods(vec2(u,p.y),seed)*.38;
+    c+=vec3(.12)*cov(p.y,size.y-.22,size.y-.2,gF.y);
+  }
+  float light=(side?.8:1.)*(1.-.52*z/farWall)*(.55+.55*h2(seed,2.));
+  return mix(wall*.35,c*light,detail);
+}
+
+vec3 shopFrame(float seed){
+  float k=h2(seed,97.);
+  return k<.45?vec3(.04,.042,.045):k<.8?vec3(.26,.27,.28):vec3(.65,.62,.55);
+}
+
+// The glass door reaches the threshold. Only the fixed pane has a kick panel.
+void shopWindow(vec2 p,vec2 lo,vec2 hi,float seed,float word,float opening,bool portal){
+  vec2 q=p-gV.xy/max(gV.z,.08)*.22-lo, size=hi-lo;
+  float inside=rect(q,vec2(0.),size);
+  vec3 metal=shopFrame(seed);
+  paint(gWall*(q.y<0.?1.08:q.y>size.y?.24:.48),opening);
+  if (inside<.003) return;
+  vec3 roomLight=shopRoom(clamp(q,vec2(0.),size),size,seed,word);
+  if (h2(seed,47.)<.5) q.x=size.x-q.x;
+  float door=portal?size.x*.5:min(1.,size.x*.64);
+  float lower=portal?.14:mix(.14,.36,step(door,q.x));
+  float glass=rect(q,vec2(.058,lower),size-.058);
+  float bars=cov(q.x,door-.045,door+.045,gF.x)+cov(q.y,2.08,2.15,gF.y)*step(2.42,size.y);
+  float pull=cov(q.x,door-.15,door-.123,gF.x)*cov(q.y,.86,1.37,gF.y);
+  glass*=1.-clamp(bars+pull,0.,1.);
+  float bevel=cov(q.x,door-.045,door-.029,gF.x)+cov(q.y,lower-.018,lower,gF.y);
+  float edge=min(min(q.x,size.x-q.x),min(q.y,size.y-q.y));
+  vec3 frame=metal*(.38+.62*smoothstep(0.,.034,edge)+.68*bevel);
+  paint(mix(frame,vec3(.018,.021,.023),glass),inside*opening);
+  vec3 glint, sky=reflection(seed,glint);
+  float fres=clamp(dot(gVw,gNw),0.,1.);
+  float shine=.55+1.1*smoothstep(.18,.84,q.y/size.y);
+  // Dust catches the reflection at the foot of the glass.
+  shine+=.35*(1.-smoothstep(lower,lower+.18,q.y))*patches(q*17.);
+  gEmit+=opening*inside*((roomLight*(.42+.58*fres)+sky*shine+glint)*glass+pull*.32);
+}
 
 float graffiti(vec2 p,float seed){
   vec2 c=floor(p*vec2(1.6,2.2)+seed);
@@ -341,97 +396,113 @@ float graffiti(vec2 p,float seed){
 void groundFloor(vec2 p,uint kind,float word,float seed){
   float gd=gGd;
   float x0=.2, x1=gW-.2;
-  vec2 lo=vec2(.2,.4), hi=vec2(gW-.2,gd-.78);
+  vec2 lo=vec2(.2,.07), hi=vec2(gW-.2,max(gd-.78,min(2.22,gd-.24)));
   if (kind==1u || kind==4u || kind==5u || kind==6u || kind==12u) {
     // Shop: a sign over a window, or a roller shutter, or a closed shop.
     float bandHi=gd-.12;
     float state=h2(seed,41.);
     if (kind==12u) {
       paint(gWall*.78,rect(p,vec2(.14,gd-.62),vec2(gW-.14,bandHi))*.7);
-    } else shopSign(p,bandHi,word,seed);
-    if (kind==5u || kind==6u) {
-      // Roller shutter lowered by a random amount over the window.
-      vec3 cl=rollerPalette[int(h2(seed,43.)*8.)];
-      float drop=state<.6?1.:.25+.6*h2(seed,44.);
-      float opening=rect(p,lo,hi);
-      if (opening>.003) {
-        float low=hi.y-drop*(hi.y-lo.y);
-        float cover=rect(p,vec2(lo.x,low),vec2(hi.x,hi.y+.04));
-        if (cover<.999) {
-          vec2 q=p-gV.xy/max(gV.z,.12)*.18;
-          vec3 e; vec3 c=shopRoom(q,lo,hi,seed,e);
-          paint(gWall*.3,opening); paint(c,opening*rect(q,lo,hi)); gEmit+=e*opening*rect(q,lo,hi);
-          vec3 glint; vec3 sky=reflection(seed,glint);
-          gEmit+=sky*.4*smoothstep(.2,1.,(q.y-lo.y)/(hi.y-lo.y))*opening*rect(q,lo,hi);
-        }
-        vec3 slats=slatted(cl,p.y+h2(seed,49.)*.04,.078,gF.y);
+    } else shopSign(p,bandHi,hi.y,word,seed);
+    // Stone surround, threshold and the two guides of the roller shutter.
+    vec3 stone=mix(gWall,vec3(.43,.39,.33),.32);
+    paint(stone,rect(p,lo-vec2(.09,.06),hi+vec2(.09,.06)));
+    paint(stone*.57,rect(p,lo-.023,hi+.023));
+    float opening=rect(p,lo,hi);
+    if (opening>.003) {
+      bool shutter=kind==5u || kind==6u;
+      float drop=shutter?(state<.6?1.:.25+.6*h2(seed,44.)):0.;
+      float low=mix(hi.y,lo.y,drop);
+      float cover=shutter?cov(p.y,low,hi.y+.04,gF.y):0.;
+      if (kind==12u) {
+        vec2 q=p-gV.xy/max(gV.z,.12)*.18;
+        paint(gWall*.45,opening);
+        paint(shopFrame(seed),opening*rect(q,lo,hi));
+        paint(vec3(.35,.33,.28),opening*rect(q,lo+.07,hi-.07));
+        paint(vec3(.62,.34,.3),opening*rect(q,lo+vec2(.3,1.),lo+vec2(.9,1.45))*step(.5,h2(seed,46.)));
+      } else if (cover<.999) shopWindow(p,lo,hi,seed,word,opening,false);
+      if (shutter) {
+        vec3 cl=rollerPalette[int(h2(seed,43.)*8.)];
+        vec3 slats=slatted(cl,p.y-low,.078,gF.y);
         float g=graffiti(p,seed)*step(.6,h2(seed,45.));
         slats=mix(slats,vec3(.1,.1,.11)+.2*vec3(.5+.5*sin(seed*3.),.5,.5+.5*cos(seed*5.)),g*.5);
-        // A rust-streaked bottom bar and the shadow that the shutter throws on the room.
-        slats*=1.+.15*cov(p.y,low,low+.06,gF.y);
-        paint(slats*.95,cover*opening);
-        gCol*=1.-.45*rect(p,vec2(lo.x,low-.22),vec2(hi.x,low))*(1.-cover)*step(drop,.97);
-      }
-      paint(cl*.8,rect(p,vec2(lo.x-.04,hi.y+.04),vec2(hi.x+.04,hi.y+.1)));
-    } else if (kind==12u) {
-      recess(p,lo,hi,.2,seed,0.,vec3(0.));
-      paint(vec3(.6,.58,.53),rect(p,lo,hi));
-      paint(vec3(.62,.34,.3),rect(p,vec2(lo.x+.3,lo.y+.5),vec2(lo.x+.9,lo.y+1.2))*step(.5,h2(seed,46.)));
-    } else {
-      float opening=rect(p,lo,hi);
-      if (opening>.003) {
-        vec2 q=p-gV.xy/max(gV.z,.12)*.22;
-        paint(gWall*.3,opening);
-        float inner=rect(q,lo+.045,hi-.045);
-        vec3 e; vec3 c=shopRoom(q,lo+.045,hi-.045,seed,e);
-        vec3 glint; vec3 sky=reflection(seed,glint);
-        float u=(q.y-lo.y)/(hi.y-lo.y);
-        paint(mix(shopFrame(seed),c,inner),opening);
-        // The street and the sky on the upper part of the glass.
-        gEmit+=(e*inner+(sky*(.35+1.2*smoothstep(.25,1.,u))+glint)*inner)*opening;
-        // A glass door and the mullions.
-        float dx=mix(lo.x+.6,hi.x-.6,h2(seed,47.));
-        float bars=cov(q.x,dx-.025,dx+.025,gF.x)+cov(q.x,dx+.9,dx+.95,gF.x)*step(.3,h2(seed,48.));
-        bars+=cov(q.y,hi.y-.62,hi.y-.58,gF.y);
-        paint(shopFrame(seed),clamp(bars,0.,1.)*opening*rect(q,lo,hi));
+        float edge=min(p.x-lo.x,hi.x-p.x);
+        slats*=.56+.44*smoothstep(.04,.17,edge);
+        slats*=.62+.38*smoothstep(0.,.28,hi.y-p.y);
+        slats*=1.-.16*gDirt*patches(vec2(p.x*7.,p.y*.45))*(1.-smoothstep(0.,.62,p.y-low));
+        float bar=cov(p.y,low,low+.09,gF.y);
+        slats=mix(slats,cl*.64,bar);
+        float lock=cov(abs(p.x-gW*.5),.12,.27,gF.x)*cov(p.y,low+.13,low+.16,gF.y);
+        paint(slats*(1.-.8*lock),cover*opening);
+        float guide=1.-smoothstep(.04,.04+gF.x,edge);
+        paint(cl*.45,guide*opening);
+        gEmit*=(1.-cover)*(1.-guide)*(.52+.48*smoothstep(.0,.25,low-p.y));
       }
     }
-    // Stall riser.
-    paint(gWall*.72,rect(p,vec2(x0-.06,0.),vec2(x1+.06,lo.y)));
+    paint(stone*1.12,rect(p,vec2(x0-.06,0.),vec2(x1+.06,lo.y)));
   } else if (kind==2u || kind==3u) {
     // Main door, with a surround and an intercom.
     float dw=clamp(gW*.5,1.25,1.7), dh=min(2.55,gd-.35);
     vec2 dlo=vec2(gW*.5-dw*.5,.0), dhi=vec2(gW*.5+dw*.5,dh);
     paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,dlo-vec2(.2,0.),dhi+vec2(.2,.22)));
     vec3 leaf=doorPalette[int(h2(seed,51.)*4.)];
-    float o=kind==3u?arch(p,dlo,dhi):recess(p,dlo,dhi,.22,seed,0.,vec3(0.));
-    if (kind==3u) paint(leaf*.8,o);
+    float o=kind==3u?arch(p,dlo,dhi):rect(p,dlo,dhi);
     vec2 q=p-gV.xy/max(gV.z,.12)*.2;
-    float panelDoor=rect(q,dlo+vec2(.08,.08),dhi-vec2(.08,.08));
-    paint(leaf,rect(q,dlo,dhi)*rect(p,dlo,dhi));
-    float glassA=rect(q,vec2(dlo.x+.16,dlo.y+1.0),dhi-vec2(.16,.2));
-    vec3 e; vec3 c=room(q,vec2(dlo.x+.16,dlo.y+1.0),dhi-vec2(.16,.2),seed);
-    paint(c,glassA*rect(p,dlo,dhi));
-    grille(q-dlo,dhi-dlo,.12,glassA*rect(p,dlo,dhi));
-    paint(gWall*.6,rect(p,vec2(dlo.x-.3,0.),vec2(dhi.x+.3,.16)));
+    paint(gWall*(q.y>dh?.24:.48),o);
+    float panel=o*(kind==3u?arch(q,dlo,dhi):rect(q,dlo,dhi));
+    float dx=abs(q.x-gW*.5);
+    paint(leaf,panel);
+    // Recessed lower leaf panels, brass handle and a single fanlight over the two leaves.
+    float field=cov(dx,.076,dw*.5-.09,gF.x)*cov(q.y,.18,.76,gF.y);
+    paint(leaf*.48,panel*field);
+    paint(leaf*.83,panel*cov(dx,.095,dw*.5-.11,gF.x)*cov(q.y,.21,.735,gF.y));
+    float glass=panel*rect(q,dlo+vec2(.105,.91),dhi-vec2(.105,.1));
+    if (kind==3u) glass*=arch(q,dlo+vec2(.105,0.),dhi-.105);
+    float transom=cov(q.y,2.,2.08,gF.y);
+    glass*=1.-transom;
+    vec3 glint, sky=reflection(seed,glint);
+    paint(vec3(.032,.035,.038),glass);
+    gEmit+=(sky+glint)*glass;
+    grille(q-dlo,dhi-dlo,.12,glass);
+    paint(leaf*.36,panel*cov(dx,-.01,.012,gF.x)*step(q.y,2.08));
+    float handle=panel*cov(q.x-gW*.5,.051,.08,gF.x)*cov(q.y,.84,1.24,gF.y);
+    paint(vec3(.6,.44,.22),handle);
+    paint(gWall*.6,rect(p,vec2(dlo.x-.09,0.),vec2(dhi.x+.09,.07)));
     // Intercom.
     float side=h2(seed,52.)<.5?-1.:1.;
     float ix=side<0.?dlo.x-.46:dhi.x+.3;
     if (ix>.08 && ix+.16<gW-.05) {
-      paint(vec3(.35,.36,.38),rect(p,vec2(ix,1.15),vec2(ix+.16,1.62)));
-      for (int i=0;i<4;i++) paint(vec3(.8,.8,.72),rect(p,vec2(ix+.03,1.2+float(i)*.1),vec2(ix+.13,1.26+float(i)*.1)));
+      vec2 b=p-vec2(ix,1.15);
+      paint(vec3(.064),rect(b,vec2(-.008,-.01),vec2(.168,.48)));
+      paint(vec3(.35,.36,.38)*(.72+.42*b.y),rect(b,vec2(0.),vec2(.16,.47)));
+      paint(slatted(vec3(.08),b.y,.012,gF.y),rect(b,vec2(.024,.354),vec2(.136,.432)));
+      float row=mod(b.y-.022,.078);
+      float tag=cov(row,0.,.048,gF.y)*cov(b.y,.022,.33,gF.y);
+      paint(vec3(.8,.8,.72),tag*cov(b.x,.018,.104,gF.x));
+      paint(vec3(.058),tag*cov(b.x,.116,.144,gF.x));
     }
   } else if (kind==10u) {
     // Garage door.
-    float gw=clamp(gW-.6,2.2,3.1), gx=mix(.3,gW-.3-gw,h2(seed,63.)*step(gW,5.2)+.5*step(5.2,gW));
+    float gw=min(gW-.24,clamp(gW-.6,2.2,3.1));
+    float gx=(gW-gw)*mix(.5,.2+.6*h2(seed,63.),step(3.9,gW));
     vec2 glo=vec2(gx,0.), ghi=vec2(gx+gw,min(2.4,gd-.4));
     vec3 cl=garagePalette[int(h2(seed,61.)*6.)];
     paint(gWall*.6,rect(p,glo-vec2(.06,0.),ghi+vec2(.06,.12)));
-    vec3 leaf=slatted(cl,p.y,.62,gF.y);
     float panel=rect(p,glo,ghi);
+    vec2 q=p-gV.xy/max(gV.z,.12)*.17;
+    paint(gWall*(q.y>ghi.y?.22:.47),panel);
+    panel*=rect(q,glo,ghi);
+    vec2 rim=min(q-glo,ghi-q);
+    vec3 leaf=slatted(cl,q.y,.52,gF.y)*(.58+.42*smoothstep(.04,.23,min(rim.x,rim.y)));
+    leaf*=1.-.46*cov(mod(q.y,.52),0.,.012,gF.y)*(1.-smoothstep(.01,.08,gF.y));
+    leaf*=1.-.35*gDirt*(1.-smoothstep(.05,.48,q.y))*patches(vec2(q.x*8.,q.y*2.));
     paint(leaf,panel);
-    if (h2(seed,62.)<.45) paint(vec3(.05,.06,.07),rect(p,vec2(glo.x+.2,ghi.y-.5),vec2(ghi.x-.2,ghi.y-.3))*panel);
-    paint(vec3(.1),rect(p,vec2((glo.x+ghi.x)*.5-.15,.9),vec2((glo.x+ghi.x)*.5+.15,.96))*panel);
+    if (h2(seed,62.)<.45) {
+      float mid=(glo.x+ghi.x)*.5;
+      float glass=rect(q,vec2(glo.x+.2,ghi.y-.5),vec2(ghi.x-.2,ghi.y-.3));
+      paint(vec3(.05,.06,.07),glass*panel*(1.-cov(abs(q.x-mid),.4,.455,gF.x)));
+    }
+    paint(vec3(.1),rect(q,vec2((glo.x+ghi.x)*.5-.15,.9),vec2((glo.x+ghi.x)*.5+.15,.96))*panel);
   } else if (kind==11u || kind==7u) {
     // Open entrance hall.
     vec2 elo=vec2(gW*.5-.85,0.), ehi=vec2(gW*.5+.85,min(2.7,gd-.35));
@@ -454,12 +525,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     vec2 plo=vec2(.35,0.), phi=vec2(gW-.35,min(2.7,gd-.4));
     paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,plo-vec2(.15,0.),phi+vec2(.15,.2)));
     float a=rect(p,plo,phi);
-    vec2 q=p-gV.xy/max(gV.z,.12)*.25;
-    vec3 e; vec3 c=shopRoom(q,plo,phi,seed,e);
-    vec3 glint; vec3 sky=reflection(seed,glint);
-    paint(mix(gFrame,c,rect(q,plo+.04,phi-.04)),a);
-    gEmit+=(e+sky+glint)*a*.6;
-    paint(gFrame,cov(q.x,gW*.5-.03,gW*.5+.03,gF.x)*a);
+    shopWindow(p,plo,phi,seed,word,a,true);
   } else {
     // Blank wall with a vent or two.
     float v=step(.45,h2(seed,71.));
@@ -472,7 +538,8 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
 
 export const fragmentBody=(phone:boolean)=>/* glsl */`
   if (gl_FrontFacing) {
-    uvec4 d=uvec4(vBay+.5);
+    // Packed 24-bit integers are exact. Adding .5 would round odd values up above 2^23.
+    uvec4 d=uvec4(vBay);
     gW=float(d.x&255u)/32.;
     gSt=float((d.x>>8u)&31u)/20.+2.4;
     int floors=int((d.x>>13u)&15u);

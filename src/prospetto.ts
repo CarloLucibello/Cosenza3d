@@ -400,7 +400,7 @@ export function colonne(p:Prospetto) {
 // ------------------------------------------------------------------------------------------------------------------------------
 // Which side of a building is its front
 
-type Segment=[number,number,number,number,number,number]
+type Segment=[number,number,number,number,number,number,number]
 const cell=40
 let segments:Segment[]=[], grid=new Map<number,number[]>()
 const key=(i:number,j:number)=>i+4096*j
@@ -412,7 +412,7 @@ export function usaStrade(roads:[Point[],number][]) {
   for (const [id,[line,width]] of roads.entries()) {
     if (width<3.5) continue
     for (let k=1;k<line.length;k++) {
-      const [a,b]=[line[k-1],line[k]], at=segments.push([a[0],a[1],b[0],b[1],width,id])-1
+      const [a,b]=[line[k-1],line[k]], at=segments.push([a[0],a[1],b[0],b[1],width,id,k-1])-1
       const i0=Math.floor(Math.min(a[0],b[0])/cell), i1=Math.floor(Math.max(a[0],b[0])/cell)
       const j0=Math.floor(Math.min(a[1],b[1])/cell), j1=Math.floor(Math.max(a[1],b[1])/cell)
       for (let i=i0;i<=i1;i++) for (let j=j0;j<=j1;j++) {
@@ -425,16 +425,16 @@ export function usaStrade(roads:[Point[],number][]) {
 
 /** Distance to the nearest edge of a road, its width and the point on its axis. */
 export function stradaVicina([x,z]:Point,reach=40) {
-  let best:{distance:number,width:number,at:Point,road:number}|undefined
+  let best:{distance:number,width:number,at:Point,road:number,segment:number}|undefined
   const i0=Math.floor((x-reach)/cell), i1=Math.floor((x+reach)/cell), j0=Math.floor((z-reach)/cell), j1=Math.floor((z+reach)/cell)
   const seen=new Set<number>()
   for (let i=i0;i<=i1;i++) for (let j=j0;j<=j1;j++) for (const s of grid.get(key(i,j))??[]) {
     if (seen.has(s)) continue
     seen.add(s)
-    const [ax,az,bx,bz,width,road]=segments[s], dx=bx-ax, dz=bz-az, len=dx*dx+dz*dz
+    const [ax,az,bx,bz,width,road,segment]=segments[s], dx=bx-ax, dz=bz-az, len=dx*dx+dz*dz
     const t=len?clamp(((x-ax)*dx+(z-az)*dz)/len,0,1):0, px=ax+dx*t, pz=az+dz*t
     const distance=Math.hypot(x-px,z-pz)-width/2
-    if (!best || distance<best.distance) best={distance,width,at:[px,pz],road}
+    if (!best || distance<best.distance) best={distance,width,at:[px,pz],road,segment}
   }
   return best
 }

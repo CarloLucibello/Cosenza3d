@@ -50,7 +50,7 @@ function clip(subject:[number,number][],window:[number,number][]) {
  * nor floats, however coarse they are. Colours belong to the vertices.
  */
 function patch(shape:Shape,faces:Triangle[],end:number,z:[number,number],outline:Outline,lift:number,kind:number,color:(u:number,v:number)=>number,steps=8) {
-  const along=Array.from({length:steps+1},(_,i)=>i/steps)
+  const along=Array.from({length:steps+1},(_,i)=>smooth(i/steps))
   const low=along.map(u=>[lerp(z[0],z[1],u),outline(u)[0]] as [number,number]), high=along.map(u=>[lerp(z[0],z[1],u),outline(u)[1]] as [number,number])
   const window=[...low,...high.reverse()].filter(([z0,y0],i,list)=>i===0 || Math.hypot(z0-list[i-1][0],y0-list[i-1][1])>1e-5)
   const shade=(zz:number,yy:number):[number,number]=>{
@@ -70,7 +70,10 @@ function patch(shape:Shape,faces:Triangle[],end:number,z:[number,number],outline
       const [na,nb,nc]=[normal(a),normal(b),normal(c)]
       const n=unit([0,1,2].map(k=>u*na[k]+v*nb[k]+w*nc[k]) as V3)
       const x=u*pa[0]+v*pb[0]+w*pc[0]
-      return shape.vertex([x+n[0]*lift,yy+n[1]*lift,zz+n[2]*lift],n,kind,color(...shade(zz,yy)))
+      const uv=shade(zz,yy)
+      const xyz:V3=[x+n[0]*lift,yy+n[1]*lift,zz+n[2]*lift]
+      if (kind===Kind.lamp || kind===Kind.tail) return shape.panel(xyz,n,kind,zz<0?1-uv[0]:uv[0],uv[1])
+      return shape.vertex(xyz,n,kind,color(...uv),uv[1])
     })
     for (let k=1;k<ids.length-1;k++) shape.triangle(ids[0],ids[k],ids[k+1])
   }
@@ -85,11 +88,11 @@ const rounded=(y:number,height:number,power=6):Outline=>u=>{
 /** Head lamps, grille and plate on the nose; tail lamps and plate on the tail. */
 export function fascia(shape:Shape,body:Body,rich:boolean) {
   const {s}=body, W=s.W/2, nose=s.line[0][1]
-  const front=facing(shape,1,s.L/2-s.nose-.03), back=facing(shape,-1,s.L/2-s.tail-.03), steps=rich?8:2
+  const front=facing(shape,1,s.L/2-s.nose-.03), back=facing(shape,-1,s.L/2-s.tail-.03), steps=rich?8:4
   const [gw,gh,gy]=s.grille, [iw,ih,iy]=s.intake, [dw,dh,dy]=s.diffuser
   for (const sgn of [-1,1]) {
     // Head lamp, from the grille to the fender: tall at the inner end, thin and rounded at the outer, in a dark bezel.
-    const top=nose-.025, bottom=top-.13, inner=gw+.07, outer=W-.035
+    const top=nose-.061, bottom=top-.135, inner=gw+.056, outer=W-.055
     const lamp:Outline=u=>{
       const end=Math.sqrt(1-Math.pow(clamp((u-.84)/.16),2)), start=Math.sqrt(1-Math.pow(clamp((.05-u)/.05),2))
       const hi=top-.05*u*u, lo=bottom+.045*smooth((u-.35)/.65)+.02*(1-u)
@@ -101,11 +104,7 @@ export function fascia(shape:Shape,body:Body,rich:boolean) {
     const zs:[number,number]=sgn>0?[inner,outer]:[-outer,-inner]
     const shaped:Outline=u=>lamp(toward(u))
     if (rich) patch(shape,front,1,[zs[0]-.012,zs[1]+.012],u=>{ const [lo,hi]=shaped(clamp(u)); return [lo-.012,hi+.012] },.004,Kind.trim,()=>0x111214,steps)
-    patch(shape,front,1,zs,shaped,.008,Kind.lamp,(u,v)=>{
-      const along=toward(u)
-      if (v<.3) return mix(0xdfe4e6,0xffffff,1-along)
-      return mix(0x30353a,0xb9c0c4,(1-Math.abs(v-.62)*2)*(1-.6*along))
-    },steps)
+    patch(shape,front,1,zs,shaped,.008,Kind.lamp,()=>0,steps)
     // Tail lamp: a red lens in a dark bezel, a white reversing light low and inside.
     const [low,high]=s.lamp, [near,far]=s.tailZ
     const tail:Outline=u=>{
@@ -117,21 +116,24 @@ export function fascia(shape:Shape,body:Body,rich:boolean) {
     const zt:[number,number]=sgn>0?[near,far]:[-far,-near]
     const lit:Outline=u=>tail(toward(u))
     if (rich) patch(shape,back,-1,[zt[0]-.01,zt[1]+.01],u=>{ const [lo,hi]=lit(clamp(u)); return [lo-.01,hi+.01] },.004,Kind.trim,()=>0x14100f,steps)
-    patch(shape,back,-1,zt,lit,.008,Kind.tail,(u,v)=>{
-      const along=toward(u)
-      if (v<.28 && along<.45) return mix(0xd8d6d2,0xb8b4ae,v*3)
-      return mix(0x8a1913,0xd9301f,along*.6+v*.4)
-    },steps)
+    patch(shape,back,-1,zt,lit,.008,Kind.tail,()=>0,steps)
   }
   const dark=(_:number,v:number)=>mix(0x101112,0x1d1f21,v*.8)
-  patch(shape,front,1,[-gw,gw],rounded(gy,gh,5),.006,Kind.trim,dark,steps)
-  // A thin bright line above the grille on the cars that wear one.
-  if (rich && s.cladding) patch(shape,front,1,[-gw,gw],rounded(gy+gh/2+.014,.012,8),.006,Kind.chrome,()=>0x9fa3a6,steps)
-  if (rich) patch(shape,front,1,[-iw,iw],rounded(iy,ih,4),.006,Kind.trim,dark,steps)
-  patch(shape,back,-1,[-dw,dw],rounded(dy,dh,4),.006,Kind.trim,dark,steps)
-  const plateAt=(end:number,y:number)=>patch(shape,end>0?front:back,end,[-.26,.26],()=>[y,y+.11],.012,Kind.plate,()=>0xf4f4ee,2)
+  patch(shape,front,1,[-gw-.04,gw+.04],rounded(gy-.02,gh+.05,5),.006,Kind.trim,dark,steps)
+  if (rich) patch(shape,front,1,[-gw,gw],rounded(gy+gh/2-.022,.014,8),.01,Kind.chrome,()=>0x9fa3a6,4)
+  patch(shape,front,1,[-iw-.11,iw+.11],rounded(iy+.045,ih+.10,4),.006,Kind.trim,dark,steps)
+  patch(shape,back,-1,[-dw-.18,dw+.18],rounded(dy-.04,dh+.064,4),.006,Kind.trim,dark,steps)
+  const hatch=Math.max(dy+dh/2+.03,s.lamp[0]-.12)
+  patch(shape,back,-1,[-.17,.17],rounded(hatch+.155,.026),.008,Kind.trim,dark,4)
+  const plateAt=(end:number,y:number)=>{
+    const x=end*(s.L/2+.011), a=shape.count
+    for (const [z,v] of [[-.26,0],[.26,0],[.26,1],[-.26,1]]) {
+      shape.vertex([x,y+.11*v,z],[end,0,0],Kind.plate,0xf4f4ee,v)
+    }
+    shape.quad(a,a+1,a+2,a+3)
+  }
   plateAt(1,iy+ih/2+.02)
-  plateAt(-1,Math.max(dy+dh/2+.03,s.lamp[0]-.12))
+  plateAt(-1,hatch)
 }
 
 /** A mirror: a rounded shell, nose along +x, with a dark face at the back. */
@@ -155,13 +157,13 @@ export function furniture(shape:Shape,body:Body,rich:boolean) {
   const {s}=body, housing=shell(rich)
   for (const sgn of [-1,1]) {
     const mx=s.L/2-s.mirror, my=s.belt+.08, edge=body.side(mx,s.belt), reach=edge+.1
-    shape.merge(housing,new THREE.Matrix4().makeScale(.19,.115,.115).setPosition(mx-.04,my,sgn*reach))
+    shape.merge(housing,new THREE.Matrix4().makeScale(.16,.069,.112).setPosition(mx-.04,my,sgn*reach))
     // Stalk, in black, from the door to the shell.
     const [z0,z1]=sgn>0?[edge-.02,reach-.03]:[-(reach-.03),-(edge-.02)]
     shape.box([mx-.03,my-.05,z0],[mx+.035,my-.025,z1],Kind.trim,0x16181a,'+y-y+x-x')
     if (rich) for (const g of s.handles) {
       const x=s.L/2-g, y=s.belt-.1, z=sgn*(body.side(x,y)+.001)
-      shape.box([x-.07,y-.012,Math.min(z,z+sgn*.022)],[x+.07,y+.012,Math.max(z,z+sgn*.022)],Kind.trim,0x2a2c2e)
+      shape.box([x-.075,y-.013,Math.min(z,z+sgn*.022)],[x+.075,y+.013,Math.max(z,z+sgn*.022)],Kind.chrome,0x7d8081)
     }
   }
   if (s.cladding || s.name==='familiare') {

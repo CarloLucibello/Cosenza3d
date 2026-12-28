@@ -531,6 +531,20 @@ Su 280 pose libere il caso peggiore passa da 269 a 288 chiamate e da 790.441 a 8
 
 Sul computer, nel volo di 90 secondi lungo il Corso, la mediana resta 59,9 FPS con p95 di 16,7 ms. I triangoli passano da 2,1 a 3,5 milioni nel punto più carico. **Con questa scheda grafica il dato non dice nulla sui portatili né sui telefoni reali**, che restano da provare.
 
+## Auto, vetrine e pavimentazioni
+
+Massimi del 28 dicembre 2026 con `npm run check:flight -- --phone-load`, Chromium su Linux con touch emulato. La prima misura di ogni coppia è su `70226ee`. Le soglie sono quelle di `scripts/phone.mjs`.
+
+| Misura | Centro prima | Centro dopo | Corso prima | Corso dopo | Limite |
+|---|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 250 | 251 | 252 | 253 | 460 |
+| Triangoli | 713.104 | 713.000 | 902.365 | 908.167 | 1.510.000 |
+| Chiamate con il ridisegno delle ombre | 545 | 546 | 543 | 544 | 1.030 |
+| Texture, MB stimati | 119 | 116 | 122 | 119 | 204 |
+| Geometrie, MB stimati | 46 | 46 | 71 | 71 | 120 |
+
+Con `node scripts/volo-libero.mjs` su 280 pose libere i massimi sono 293 chiamate, 526 con le ombre, 877.055 triangoli, 119 MB di texture e 72 MB di geometrie. Queste prove misurano il carico della scena. Per conoscere la velocità dei nuovi shader sui telefoni occorre ripetere il volo su dispositivi fisici. [Confronti a piedi](volo/strati/strada-telefono.jpg) · [Giudizi alla cieca](strati/README.md)
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

@@ -173,6 +173,8 @@ Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare 
 
 Per ricavare una texture da una foto autorizzata, prova la [selezione assistita dei materiali a Piazza Kennedy](docs/volo/materiali-facciate/README.md). Per misurare il lavoro di ricostruzione e confrontare due build senza indicare quale sia la nuova, segui la [procedura di verifica delle facciate](docs/verifica-fronti/README.md).
 
+Per misurare quanto si ripetono i [fronti generati entro 100 m di strada](docs/prospetti.md#ripetizioni-entro-100-m-di-strada) esegui `npm run metro -- facciate`. Per confrontare un cambiamento in tutta la città, usa le [64 viste fisse e il giudizio alla cieca](docs/strati/README.md). Il comando `npm run metro -- esito <cartella>` riunisce i voti dei revisori.
+
 Quando una foto comprende più case, usa `npm run isolati -- controlla docs/verifica-fronti/isolati/bilotti-kennedy.json` per confrontare la larghezza dei muri con le sagome. Puoi [verificare la scala](docs/verifica-fronti/riscontri.md) sulla gronda di un altro edificio. La [guida per isolati](docs/verifica-fronti/isolati/README.md) spiega come separare i corpi, correggere file di aperture e verificare il risultato su un’altra foto.
 
 ## Stato della demo

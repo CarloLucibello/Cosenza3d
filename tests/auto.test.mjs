@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import * as THREE from 'three'
 import { carShape, farShape, footprint, models, parked, randomCar, vehicles } from '../src/auto.ts'
+import { Kind } from '../src/auto/forme.ts'
 import { random } from '../src/geo.ts'
 
 const box=shape=>{
@@ -29,6 +30,33 @@ test('the bodies have the size of the cars they stand for, and touch the ground'
     assert.ok(Math.abs(high-spec.H)<.06,`${spec.name}: ${high}`)
     assert.ok(low>-.002 && low<.01)
     assert.ok(height>1.3)
+  }
+})
+
+test('the near models have window coordinates on all four sides and matching plate dimensions',()=>{
+  for (const spec of models) for (const level of ['near','phone']) {
+    const shape=carShape(spec,level)
+    const plates=[[],[]], panes=new Set()
+    for (let i=0;i<shape.count;i++) {
+      const kind=shape.kind[2*i], detail=shape.kind[2*i+1]
+      const [x,y,z]=shape.position.slice(3*i,3*i+3)
+      if (kind===Kind.plate) {
+        assert.ok(Math.abs(x)>spec.L/2 && shape.normal[3*i]*x>0)
+        plates[+(x>0)].push([z,y,detail])
+      }
+      if (kind===Kind.glass && detail) {
+        const [u,v]=shape.color.slice(3*i,3*i+2)
+        assert.ok(u>=0 && u<=1 && v>=0 && v<=1)
+        assert.ok(Math.abs(Math.abs(detail)-spec.belt)<.03)
+        panes.add(detail<0?'side'+Math.sign(z):'end'+Math.sign(x))
+      }
+    }
+    assert.equal(panes.size,4)
+    for (const plate of plates) {
+      const span=k=>Math.max(...plate.map(p=>p[k]))-Math.min(...plate.map(p=>p[k]))
+      assert.ok(Math.abs(span(0)-.52)<1e-6 && Math.abs(span(1)-.11)<1e-6)
+      assert.equal(span(2),1)
+    }
   }
 })
 

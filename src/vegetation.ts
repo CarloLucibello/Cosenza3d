@@ -420,7 +420,7 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
 }
 
 /** The plants of the city: those of `trees` and of the river banks, except where they would grow into an obstacle. */
-export function forest(trees: Network['trees'], ground: Ground, mobile: boolean, obstacle: Ground): Plant[] {
+export function forest(trees: Network['trees'], ground: Ground, mobile: boolean, obstacle: Ground, paved?:(x:number,z:number)=>boolean): Plant[] {
   const rand=random(6631)
   const all: Plant[]=[...pending]
   pending.length=0
@@ -438,6 +438,7 @@ export function forest(trees: Network['trees'], ground: Ground, mobile: boolean,
     if (Math.abs(x+88)<12 && Math.abs(z-284)<26) continue // approach to the castle gate
     if (mobile && (kind===kinds.shrub || rand()<(Math.max(Math.abs(x),Math.abs(z))>470?.6:.45))) continue
     const tree=plant(x,ground(x,z)-.1,z,kind,v%1000,rand,mobile?1.22:1,crown)
+    if (paved?.(x,z)) continue
     const r=tree[5]*.73
     if (taken(x,z,tree[5]) || obstacle(x,z)>-Infinity || obstacle(x-r,z)>-Infinity || obstacle(x+r,z)>-Infinity ||
         obstacle(x,z-r)>-Infinity || obstacle(x,z+r)>-Infinity) continue
