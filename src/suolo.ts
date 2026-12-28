@@ -30,7 +30,8 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         }
       }`
     }).join('\n')
-    shader.fragmentShader = `varying vec2 vGround;
+    shader.fragmentShader = `#define ON_GROUND
+      varying vec2 vGround;
       uniform sampler2D soil;
       ${layers.map((_,i)=>`uniform sampler2D overlayMap${i}; uniform vec4 overlayArea${i}; uniform float overlayOpacity${i};`).join('\n')}
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }

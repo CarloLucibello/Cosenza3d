@@ -88,6 +88,23 @@ async function controls(page) {
   console.log('Desktop OK · pilotaggio, etichette, mappa, sei luoghi, volo sul Corso, pausa e pannello prestazioni')
 }
 
+// Many phones and laptops give a fragment shader 16 textures and no more: beyond them the material turns black.
+async function textureUnits(page) {
+  const [most,name]=await page.evaluate(()=>{
+    const {renderer}=window.sim, gl=renderer.getContext(), samplers=new Set([gl.SAMPLER_2D,gl.SAMPLER_CUBE,gl.SAMPLER_3D,gl.SAMPLER_2D_ARRAY,gl.SAMPLER_2D_SHADOW])
+    return renderer.info.programs.map(({program,cacheKey})=>{
+      let units=0
+      for (let i=0;i<gl.getProgramParameter(program,gl.ACTIVE_UNIFORMS);i++) {
+        const {type,size}=gl.getActiveUniform(program,i)
+        if (samplers.has(type)) units+=size
+      }
+      return [units,cacheKey.slice(0,60)]
+    }).sort((a,b)=>b[0]-a[0])[0]
+  })
+  assert.ok(most<=16,`Troppe texture in un materiale: ${most} · ${name}`)
+  console.log('Texture per materiale OK · al massimo '+most)
+}
+
 // Direction of the light that drew the shadows, towards the sun.
 const sunlight=page=>page.evaluate(()=>{
   const sun=window.sim.scene.children.find(o=>o.isDirectionalLight)
@@ -95,6 +112,7 @@ const sunlight=page=>page.evaluate(()=>{
 })
 
 async function timeOfDay(page) {
+  await textureUnits(page)
   const start=await pose(page)
   assert.ok((await sunlight(page))[0]>.5,'Alla partenza il sole è a est')
   await page.keyboard.press('o')
@@ -555,6 +573,7 @@ async function mobile(phone) {
   await page.tap('#walk')
   assert.equal(await page.evaluate(()=>window.sim.flight.walker),null)
   await contactShadows(page)
+  await textureUnits(page)
   await mobileResults(page)
   await page.close()
   console.log('Touch emulato OK · blocco verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
