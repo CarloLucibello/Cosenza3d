@@ -235,7 +235,7 @@ LENGTH = [3.65, 4.30, 4.30, 4.57, 4.40]
 WIDTH = [1.66, 1.80, 1.82, 1.80, 1.85]
 PAINTS = ["bianco", "argento", "grigio", "grigio scuro", "nero", "blu", "rosso", "verde", "beige", "marrone", "giallo", "arancio", "bordeaux"]
 KERB = {"street", "single", "avenue", "magna", "stadi", "umberto"}
-PARKED = KERB | {"service", "roundabout", "mancini"}
+PARKED = KERB | {"service", "aisle", "bus", "roundabout", "mancini"}
 WEST, NORTH = -3120, -4300
 
 

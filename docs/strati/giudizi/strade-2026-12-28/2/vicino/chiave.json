@@ -1,0 +1,12 @@
+[
+  {"caso":"01","id":"piedi-otto-piede","A":"dopo","B":"prima"},
+  {"caso":"02","id":"piedi-otto","A":"prima","B":"dopo"},
+  {"caso":"03","id":"piedi-vuoto","A":"prima","B":"dopo"},
+  {"caso":"04","id":"piedi-sei","A":"dopo","B":"prima"},
+  {"caso":"05","id":"piedi-salita","A":"dopo","B":"prima"},
+  {"caso":"06","id":"piedi-discesa","A":"dopo","B":"prima"},
+  {"caso":"07","id":"piedi-scala","A":"dopo","B":"prima"},
+  {"caso":"08","id":"piedi-terminale-piede","A":"prima","B":"dopo"},
+  {"caso":"09","id":"piedi-ovest","A":"prima","B":"dopo"},
+  {"caso":"10","id":"piedi-sei-piede","A":"dopo","B":"prima"}
+]

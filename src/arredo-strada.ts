@@ -80,6 +80,7 @@ export type Furnishing={
   mobile:boolean
   /** Whether a thing may stand there: not on the guided walk, not on the floor of the places that are built by hand. */
   free:(x:number,z:number)=>boolean
+  poleSite?:(x:number,z:number)=>boolean
   walkway:(x:number,z:number)=>boolean
   /** Roads of the centre, whose walls the cables of the old town are hung from. */
   town:(x:number,z:number)=>boolean
@@ -91,7 +92,7 @@ const KERB=new Set(['street','single','avenue','magna','stadi','umberto'])
  * Bins, signs, cabinets, bollards, benches and poles along the streets, and the cables over the narrow ones. They stand on the pavements,
  * never on the guided walk, and each kind is one mesh in every square of 250 m. Returns what stops whoever walks.
  */
-export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,ground,sidewalk,solid,mobile,free,walkway,town}:Furnishing):Obstacle[] {
+export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,ground,sidewalk,solid,mobile,free,walkway,town,poleSite}:Furnishing):Obstacle[] {
   const shapes=models(), material=small(), rng=random(40321)
   const lists:Record<string,Spot[]>={}, outlines:Obstacle[]=[], taken:Point[]=[]
   const roomFor=(x:number,z:number,gap:number)=>free(x,z) && !walkway(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>gap)
@@ -106,6 +107,11 @@ export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,gr
   }
   const right=(dx:number,dz:number):Point=>[-dz,dx]
   const kindOf=(road:Network['roads'][number])=>streets.kinds.get(road) ?? ''
+  // A change to one pavement must not move the bins and poles in the next district.
+  const alongRoad=([path]:Network['roads'][number],salt:number)=>{
+    const a=path[0]??[0,0], b=path.at(-1)??a
+    return random(salt+Math.round(a[0]*10)*7919+Math.round(a[1]*10)*104729+Math.round(b[0]*10)*541+Math.round(b[1]*10)*157)
+  }
 
   // At a zebra crossing: a sign for the traffic that comes from each side, a litter bin and a row of bollards now and then.
   for (const [index,distance] of crossings) {
@@ -158,15 +164,23 @@ export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,gr
   // Along the streets: containers, cabinets, no-parking signs.
   for (const road of roads) {
     if (!KERB.has(kindOf(road)) || road[1]<5.1) continue
-    const half=road[1]/2
+    const half=road[1]/2, rng=alongRoad(road,40321)
     let next=15+70*rng(), cabinetAt=50+200*rng(), signAt=25+90*rng()
     for (const {x,z,dx,dz,length} of roadSpans(road)) {
       const [rx,rz]=right(dx,dz), spot=(t:number,v:number):Point=>[x+dx*t+rx*v,z+dz*t+rz*v]
       for (;next<length;next+=75+110*rng()) {
         const side=rng()<.7?1:-1, lot=2+Math.floor(rng()*3)
         for (let k=0;k<lot;k++) {
-          const [qx,qz]=spot(next+k*1.5,side*(half+1.05))
-          if (sidewalk(qx,qz)>-Infinity && roomFor(qx,qz,1.4)) add(rng()<.75?'container':'wheelie',qx,qz,rx*side,rz*side,bins[Math.floor(rng()*bins.length)])
+          const kind=rng()<.75?'container':'wheelie', paint=bins[Math.floor(rng()*bins.length)]
+          const [w,d]=sizes[kind], s=next+k*1.5, rim=half+.3
+          const [qx,qz]=spot(s,side*(rim+d/2))
+          if (sidewalk(qx,qz)===-Infinity || !roomFor(qx,qz,1.4)) continue
+          // Both ends on the pavement and a metre left for pedestrians behind the bin.
+          const paved=(t:number,v:number)=>{
+            const [x,z]=spot(t,side*v)
+            return sidewalk(x,z)>-Infinity && solid(x,z)===-Infinity
+          }
+          if ([-w/2,w/2].every(u=>paved(s+u,rim) && paved(s+u,rim+d+1))) add(kind,qx,qz,rx*side,rz*side,paint)
         }
       }
       next-=length
@@ -207,24 +221,41 @@ export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,gr
       last=next
     }
   }
+  type Pole={x:number,z:number,dx:number,dz:number,color:number,placed:boolean}
+  const anchor=(p:Pole,d:number):[number,number,number]=>[p.x-p.dz*d,ground(p.x,p.z)+8.15,p.z+p.dx*d]
   for (const road of roads) {
-    const kind=kindOf(road)
+    const kind=kindOf(road), rng=alongRoad(road,81971)
     if (!['street','single','service'].includes(kind) || road[1]>8 || rng()<.45) continue
-    const side=rng()<.5?1:-1, half=road[1]/2
-    let run:Point[]=[]
+    const half=road[1]/2
+    let side=rng()<.5?1:-1
+    let previous:Pole|undefined
     let t=10+25*rng()
     for (const {x,z,dx,dz,length} of roadSpans(road)) {
       const [rx,rz]=right(dx,dz)
+      // Shorten the span around a hairpin and anchor it outside the bend.
+      if (previous && previous.dx*dx+previous.dz*dz<.65) {
+        side=previous.dx*dz-previous.dz*dx>0?-1:1
+        t=Math.min(t,length/2)
+      }
       for (;t<length;t+=34+10*rng()) {
         const px=x+dx*t+rx*side*(half+2.3), pz=z+dz*t+rz*side*(half+2.3)
         // On the hills, away from the pavements and the old town.
-        if (town(px,pz) || sidewalk(px,pz)>-Infinity || !roomFor(px,pz,12)) { run=[]; continue }
-        add('pole',px,pz,rx*side,rz*side,[0x7b6650,0x6c5a46,0x8a7a64,0xa09d96][Math.floor(rng()*4)])
-        run.push([px,pz])
-        if (run.length>1) {
-          const [qx,qz]=run.at(-2)!, y0=ground(qx,qz)+8.1, y1=ground(px,pz)+8.1
-          for (const off of [-.7,0,.7]) sag([qx+(dx)*off,y0,qz+dz*off],[px+dx*off,y1,pz+dz*off],.45)
+        if (town(px,pz) || poleSite?.(px,pz)===false || sidewalk(px,pz)>-Infinity ||
+            !roomFor(px,pz,12) || !streets.clear(undefined,[px,pz],1,true)) {
+          previous=undefined
+          continue
         }
+        const color=[0x7b6650,0x6c5a46,0x8a7a64,0xa09d96][Math.floor(rng()*4)]
+        const pole:Pole={x:px,z:pz,dx,dz,color,placed:false}
+        // Wait for a second support. Each end of a cable follows its own cross arm through the bend.
+        const span=previous?Math.hypot(previous.x-px,previous.z-pz):0
+        if (previous && span>12 && Math.abs(ground(px,pz)-ground(previous.x,previous.z))>.035*span) {
+          if (!previous.placed) add('pole',previous.x,previous.z,previous.dx,previous.dz,previous.color)
+          add('pole',px,pz,dx,dz,color)
+          pole.placed=true
+          for (const off of [-.7,0,.7]) sag(anchor(previous,off),anchor(pole,off),.45)
+        }
+        previous=pole
       }
       t-=length
     }
@@ -259,7 +290,7 @@ export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,gr
 
   const near=reach(mobile)
   for (const [name,geometry] of Object.entries(shapes)) {
-    if (mobile && !['container','crossing'].includes(name)) continue
+    if (mobile && !['container','crossing','pole'].includes(name)) continue
     if (lists[name]?.length) populate(scene,'Arredo · '+name,geometry,material,lists[name],near)
   }
   if (wires.length) {

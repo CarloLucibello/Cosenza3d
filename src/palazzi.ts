@@ -12,6 +12,20 @@ type Observer=(id:string,index:number,side:Wall,bays:Campata[])=>void
 let observe:Observer|undefined
 export function osservaFronti(fn?:Observer) { observe=fn }
 
+export type Entrance={id:string,type:string,at:Point,normal:Point,width:number,level:number}
+const surveys=new WeakMap<Ground,{entries:Entrance[],cliffs:number}>()
+export function collectEntrances(ground:Ground) {
+  const survey={entries:[] as Entrance[],cliffs:0,finish:()=>surveys.delete(ground)}
+  surveys.set(ground,survey)
+  return survey
+}
+
+// A generated door here would open onto a bank steeper than a person can walk on.
+function cliff([x,z]:Point,[nx,nz]:Point,ground:Ground) {
+  const height=(d:number)=>ground(x+nx*d,z+nz*d)
+  return Math.abs(height(3)-height(.5))>2
+}
+
 export type Profile={
   section:number
   era:number // ISTAT E8…E16
@@ -196,7 +210,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i].tipo,cieco:kinds[i].vicolo,era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
           piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:'#'+look.wall.getHexString(),area:Math.abs(signedArea(b.ring)),
           pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:tintaStrada(b.ring)}
-        const prospetto=completa(hole?undefined:osservato(b.id,i),context)
+        const observed=hole?undefined:osservato(b.id,i)
+        const prospetto=completa(observed,context)
         const widths=prospetto.bayWidths, bays=widths.length
         const edges=[0]
         for (const w of widths) edges.push(edges.at(-1)!+w/length)
@@ -218,6 +233,14 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const floors=capannone?0:Math.max(0,Math.min(15,Math.floor((top-clear)/storey)))
           const split=capannone?Math.min(top,foot+4.6):top-floors*storey
           return {...band,foot,floors,split,possible,enough:possible && split-foot>=entranceHeight,base:band.low-1.2}
+        })
+        const estimated=!observed && !hole && !capannone && prospetto.side==='fronte'
+        const doors=estimated?surveys.get(ground):undefined
+        if (estimated) entries.forEach((entry,k)=>{
+          if ('PQFOE'.includes(entry.ground) && stepped[bayBand[k]].enough && cliff(spot((edges[k]+edges[k+1])/2),normal,ground)) {
+            entry.ground='W'
+            if (doors) doors.cliffs++
+          }
         })
         if (!hole && !capannone && bays<=2 && prospetto.side==='fronte' && stepped.every(s=>s.enough)) {
           const visible=entries.map((e,k)=>({...e,width:widths[k],floors:stepped[bayBand[k]].floors}))
@@ -250,6 +273,9 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const code=pack(record)
           survey?.push(record)
           const [t0,t1]=[edges[k],edges[k+1]], w=widths[k], v0=base-split, v1=top-split
+          // Use the same height as the shader, rounded to sixteenths of a metre.
+          if (doors && 'SPQAGHXFOE'.includes(ground))
+            doors.entries.push({id:b.id,type:ground,at:spot((t0+t1)/2),normal,width:w,level:split-((code[0]>>17)&127)/16})
           const corners=[point(t0,base),point(t1,base),point(t1,top),point(t0,top)]
           const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)

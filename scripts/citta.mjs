@@ -59,7 +59,8 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 
 /** The files the city depends on: this code, the data, and the modules reached from those that build it. Changing the interface does not touch it. */
 export function sources() {
-  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp','docs/riferimenti/confronti/issue-61.json'])
+  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','scripts/suolo-leggi.mjs',
+    'public/data/suolo.webp','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp','docs/riferimenti/confronti/issue-61.json'])
   const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
   const visit=path=>{
     if (found.has(path)) return

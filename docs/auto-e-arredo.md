@@ -54,9 +54,13 @@ Le tessere stanno in `.cache/agea/` (le scarica `scripts/colori.py`). Ogni rilev
 
 La costruzione della città (`src/citta.ts`, `src/auto.ts`) toglie ancora le auto sui marciapiedi (le fa scivolare verso la strada fino a 1,2 m e le gira un poco, altrimenti le scarta; restano quelle del tutto su una pavimentazione larga), sopra le pareti, sulla passeggiata guidata, nelle zone pedonali, nei punti dove si atterra a piedi e sui pendii ripidi. Via Isonzo, il municipio e le file dell'ovest restano a mano. Dove nessuna auto è stata vista entro 24 m restano le auto a caso di prima.
 
+Nei piazzali dove ci sono almeno tre auto affiancate, il gioco stima le [righe degli stalli](stalli.md) e lascia un passaggio libero dietro i cassonetti.
+
 ## Arredo della strada
 
-`src/arredo-strada.ts`, una mesh per tipo in ogni quadrato di 250 m, visibile entro 110 m (45 m sul telefono, dove restano solo cassonetti e segnali di attraversamento): cassonetti e bidoni a bordo strada, cestini, armadi elettrici e telefonici, dissuasori, panchine lungo il Corso e nelle piazze, segnali su palo (attraversamento ai passaggi pedonali, divieto di sosta, stop e dare precedenza dove una strada finisce contro un'altra), pali di legno lungo le strade di collina con i cavi fra l'uno e l'altro, e cavi da muro a muro sopra le strade strette del centro. Non stanno sulla passeggiata guidata né sulle pavimentazioni fatte a mano, e hanno una collisione.
+`src/arredo-strada.ts`, una mesh per tipo in ogni quadrato di 250 m, visibile entro 90 m (45 m sul telefono, dove restano cassonetti, pali e segnali di attraversamento): cassonetti e bidoni a bordo strada, cestini, armadi elettrici e telefonici, dissuasori, panchine lungo il Corso e nelle piazze, segnali su palo (attraversamento ai passaggi pedonali, divieto di sosta, stop e dare precedenza dove una strada finisce contro un'altra), pali di legno lungo le strade di collina con i cavi fra l'uno e l'altro, e cavi da muro a muro sopra le strade strette del centro. Non stanno sulla passeggiata guidata né sulle pavimentazioni fatte a mano, e hanno una collisione.
+
+I pali sono stimati. Si collocano solo in coppia o in serie, fuori dalle chiome e dai suoli classificati come asfalto, cemento o lastre, sui tratti dove il dislivello fra i sostegni supera il 3,5% della distanza in pianta. Nei tornanti la linea si appoggia all'esterno della curva e la campata si accorcia. Le tre funi arrivano alla traversa di ogni palo, anche dove cambia direzione. La versione per computer conta 231 pali.
 
 ## Segni di vita sulle facciate
 

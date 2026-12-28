@@ -38,6 +38,7 @@ const float groundLuma[8]=float[8](${sheetLuma.join(',')});
 float gHeight=0.;
 float gTurf=0.;
 float gConcrete=0.;
+float gAsphalt=0.;
 float groundByte(ivec2 c) {
   c=clamp(c,ivec2(0),groundCells-1);
   // The picture runs from north to south, the texture from south to north.
@@ -127,6 +128,7 @@ vec3 groundNear(vec2 p, out float luma, float dist) {
   gHeight=relief;
   gTurf=dot(share,flag);
   gConcrete=dot(share,step(2.5,kind)*(1.-step(3.5,kind)));
+  gAsphalt=dot(share,step(.5,kind)*(1.-step(1.5,kind)));
   // Where a wall meets the ground: a strip of earth and weeds along its foot.
   float away=mix(mix(wall.x,wall.y,f.x),mix(wall.z,wall.w,f.x),f.y);
   float foot=(1.-smoothstep(.12,.62,away+(nb-.5)*.55))*smoothstep(-.4,.05,away)*(1.-smoothstep(40.,80.,dist));
@@ -183,6 +185,9 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         // Concrete on a steep bank is a retaining wall: streaks of water run down it.
         vec3 faceNormal=transpose(mat3(viewMatrix))*normalize(vNormal);
         float faceSteep=1.-clamp(faceNormal.y,0.,1.);
+        // The 2 m class cells spill over the lip of the roadway onto the bank below.
+        vec3 earth=vec3(.132,.115,.077)*clamp(luma/.14,.6,1.4)*(1.+gHeight*.7);
+        classed=mix(classed,earth,gAsphalt*smoothstep(.055,.19,faceSteep));
         float streak=n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*4.,dot(vGround,faceNormal.xz)*.12))*.65+.35*n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*17.,3.));
         classed*=1.-.42*streak*smoothstep(.2,.35,faceSteep)*gConcrete*(1.-smoothstep(60.,160.,dist));
         // The large pitches (the flag of the class raster) are saturated green on the sheet: they keep it, with the grain of a lawn.
@@ -193,7 +198,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
         float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
         diffuseColor.rgb*=1.+crowns*woody*(.45+far)*(.4+far);`}
-        ${streets?`diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist);
+        ${streets?`diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist,faceSteep);
         vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
       }`)
