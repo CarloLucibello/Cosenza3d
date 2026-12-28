@@ -197,11 +197,11 @@ Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
 
 ## Limiti del piano gratuito
 
-I progetti Supabase gratuiti possono essere sospesi dopo una settimana di inattività. La raccolta usa un’esportazione propria per avere una copia recuperabile anche sul piano gratuito. [Copie di sicurezza Supabase](https://supabase.com/docs/guides/platform/backups) · [Prezzi R2](https://developers.cloudflare.com/r2/pricing/)
+I progetti Supabase gratuiti possono essere sospesi dopo una settimana di inattività. Quando la raccolta è attiva, un [controllo automatico](apertura.md#6-controllo-automatico) la interroga ogni sei ore. La raccolta usa un’esportazione propria per avere una copia recuperabile anche sul piano gratuito. [Copie di sicurezza Supabase](https://supabase.com/docs/guides/platform/backups) · [Prezzi R2](https://developers.cloudflare.com/r2/pricing/)
 
 ## Backup e ripristino
 
-Prima dell’apertura, pianifica una copia giornaliera su una macchina che resta accesa ed eseguine una prima di ogni migrazione. Conserva i dump in uno spazio privato cifrato, accessibile a chi ripristina la raccolta. Usa `pg_dump` della stessa versione maggiore del server o più recente, una connessione diretta o il pooler in modalità sessione e una password libpq fuori da Git. [Connessione a PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres)
+Prima dell’apertura, pianifica una copia giornaliera su una macchina che resta accesa ed eseguine una prima di ogni migrazione. [Attivare il backup giornaliero](apertura.md#2-attivare-il-backup-giornaliero). Conserva i dump in uno spazio privato cifrato, accessibile a chi ripristina la raccolta. Usa `pg_dump` della stessa versione maggiore del server o più recente, una connessione diretta o il pooler in modalità sessione e una password libpq fuori da Git. [Connessione a PostgreSQL](https://supabase.com/docs/guides/database/connecting-to-postgres)
 
 ```sh
 PGSERVICE=cosenza-raccolta bash scripts/backup-raccolta.sh /percorso/backup/raccolta-AAAA-MM-GG.dump

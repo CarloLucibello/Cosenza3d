@@ -1,0 +1,111 @@
+# Demo fra amici e apertura della raccolta
+
+I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò che manca prima di aprirla a tutti. Il funzionamento dei servizi è descritto in [Raccolta di segnalazioni e foto](raccolta.md). [Attività](https://github.com/CarloLucibello/Cosenza3d/issues/34)
+
+| | Demo | Prima dell’apertura a tutti |
+|---|---|---|
+| Indirizzo | `https://carlolucibello.github.io/cosenza3d-play/` | Un dominio proprio, da scegliere prima di configurare il resto. Chi ha già un account dovrà accedere di nuovo e perderà le bozze non inviate. |
+| Email di accesso | `cosenza3d@gmail.com`, tramite Gmail | Un servizio di invio con il dominio verificato |
+| Accesso | Solo codice via email | Anche Google |
+| Iscrizioni | Chiuse, account aggiunti a mano | Aperte |
+| Informativa | [Bozza](informativa.env) da confermare | Testo riletto da una persona esperta |
+| Backup | Ogni notte su un computer sempre acceso | Anche su un disco cifrato |
+| Traffico | GitHub Pages ha un limite indicativo di [100 GB al mese](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), circa 5.600 avvii da telefono o 3.400 da computer | Decidere se serve un altro servizio |
+
+## 1. Preparare l’accesso
+
+1. Nell’account `cosenza3d@gmail.com` attiva la verifica in due passaggi e crea una [password per app](https://myaccount.google.com/apppasswords).
+2. In Supabase, nelle impostazioni SMTP di **Authentication**, indica server `smtp.gmail.com`, porta `587`, utente e mittente `cosenza3d@gmail.com`, nome `Cosenza3d` e la password per app. Il limite iniziale è di [30 email all’ora](https://supabase.com/docs/guides/auth/rate-limits). [Gmail con Supabase](https://supabase.com/docs/guides/troubleshooting/using-google-smtp-with-supabase-custom-smtp-ZZzU4Y)
+3. Copia il [modello del codice](../supabase/templates/codice.html) in **Magic link** e in **Confirm sign up**.
+4. Disattiva le nuove iscrizioni e aggiungi gli account da **Authentication → Users**, già confermati. Chi non è in elenco non riceve il codice e legge «Impossibile inviare il codice». Le segnalazioni di solo testo restano aperte agli ospiti.
+5. Dopo il passaggio 3, aggiungi il tuo account a `revisori`. [Revisionare i contributi](raccolta.md#revisionare-i-contributi)
+
+## 2. Attivare il backup giornaliero
+
+[copia-giornaliera.sh](../scripts/raccolta/copia-giornaliera.sh) salva il database, poi allinea la copia di `originali/` e `revisione/`. Le istruzioni sono per Ubuntu, con il repository in `~/Git/Cosenza3d` e `gh` già autenticato.
+
+1. Installa gli strumenti con `sudo apt install postgresql-client rclone`.
+2. In Cloudflare crea un token R2 separato, con permesso **Object Read only** limitato a `cosenza3d-foto`.
+3. In `~/.pg_service.conf` descrivi la connessione. Host e utente sono in **Connect → Session pooler** su Supabase. Scrivi la password in `~/.pgpass`, nella forma `host:5432:postgres:utente:password`.
+
+   ```ini
+   [cosenza-raccolta]
+   host=<host del pooler>
+   port=5432
+   user=postgres.<codice-progetto>
+   dbname=postgres
+   sslmode=require
+   ```
+
+4. Crea `~/.config/cosenza3d/backup.env`. Scegli una cartella fuori dal repository.
+
+   ```sh
+   BACKUP_CARTELLA=/home/<utente>/backup/cosenza3d
+   PGSERVICE=cosenza-raccolta
+   R2_ENDPOINT=https://<account-id>.eu.r2.cloudflarestorage.com
+   R2_BUCKET=cosenza3d-foto
+   R2_ACCESS_KEY_ID=<token di sola lettura>
+   R2_SECRET_ACCESS_KEY=<segreto>
+   ```
+
+5. Proteggi i file, attiva la copia delle 4:30 ed eseguine subito una.
+
+   ```sh
+   chmod 600 ~/.pgpass ~/.config/cosenza3d/backup.env
+   mkdir -p ~/.config/systemd/user
+   cp scripts/raccolta/cosenza3d-backup.* ~/.config/systemd/user/
+   systemctl --user daemon-reload
+   systemctl --user enable --now cosenza3d-backup.timer
+   systemctl --user start cosenza3d-backup.service
+   journalctl --user -u cosenza3d-backup.service -n 20
+   ```
+
+   Se il servizio deve partire anche senza una sessione aperta, esegui una volta `loginctl enable-linger`.
+
+| Cartella | Contenuto |
+|---|---|
+| `database/` | Un dump per ogni copia |
+| `foto/` | Le foto presenti nel bucket |
+| `eliminate/<data>/` | Le foto tolte dal bucket dopo la copia precedente |
+
+Dump e foto eliminate restano 28 giorni. Con l’attesa della copia successiva si resta nei 30 promessi dall’informativa. La pulizia avviene solo dopo una copia riuscita. Se dal bucket mancano più di 100 file per cartella la copia si ferma, perché può essere un errore. Se la cancellazione è voluta, ripeti la copia con `BACKUP_MAX_ELIMINAZIONI` più alto.
+
+I file sono leggibili solo dal tuo utente, ma senza un disco cifrato chi ha accesso fisico al computer può leggerli.
+
+Per il database segui [Backup e ripristino](raccolta.md#backup-e-ripristino). Per riportare le foto in un bucket nuovo configura in rclone un remoto `nuovo` con un token di scrittura, poi esegui `rclone copy <cartella>/foto nuovo:<bucket>`.
+
+## 3. Aggiornare i servizi online
+
+Il 28 dicembre 2026 online c’erano solo le prime due migrazioni e la prima versione della funzione. Dal ramo `main` aggiornato fai una copia, poi applica le migrazioni, pubblica la funzione e aggiorna le regole CORS con i comandi di [Servizi online](raccolta.md#servizi-online). `npx supabase@3.8.0 migration list --remote=<codice-progetto>` mostra che cosa manca.
+
+## 4. Confermare l’informativa
+
+[informativa.env](informativa.env) contiene i quattro testi richiesti dalla build. È una bozza: il titolare deve confermare che descriva ciò che avviene davvero.
+
+- **Copie di sicurezza.** Il testo parla di un computer gestito dal titolare, in Italia. Se appartiene a un ente, come un’università, indicalo e verifica di poterlo usare.
+- **Volti e targhe.** Il testo promette che non compaiono nel gioco. L’oscuramento è ancora manuale.
+- **Revoca del consenso.** Il testo promette di togliere le foto dall’archivio e dal gioco. [Procedura di cancellazione](raccolta.md#che-cosa-contiene-il-database)
+- **Durata.** La pagina indica 10 anni per foto e segnalazioni. È aperta la scelta di cancellare gli originali dopo l’elaborazione.
+- **Fornitori e trasferimenti.** Ricontrolla le fonti: [Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum), [Cloudflare R2](https://developers.cloudflare.com/r2/reference/data-location/), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [IP su GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). L’adesione di Google e GitHub al Data Privacy Framework si verifica nell’[elenco ufficiale](https://www.dataprivacyframework.gov/list). Sul Framework è pendente un ricorso alla Corte di giustizia.
+
+## 5. Accendere e spegnere la raccolta
+
+Carica prima l’informativa, perché senza la build si ferma. La chiave pubblicabile è in **Project Settings → API Keys**.
+
+```sh
+gh variable set -f docs/informativa.env
+gh variable set VITE_SUPABASE_URL --body 'https://<codice-progetto>.supabase.co'
+gh variable set VITE_SUPABASE_PUBLISHABLE_KEY --body 'sb_publishable_…'
+gh workflow run publish.yml --ref main
+gh workflow run controlla-raccolta.yml --ref main
+```
+
+Prima di invitare qualcuno prova l’accesso con un indirizzo Gmail e uno di un altro servizio, controllando lo spam. Poi segui il [collaudo sui telefoni](raccolta.md#collaudo-su-android-iphone-e-servizi-online).
+
+Per spegnerla esegui `gh variable delete VITE_SUPABASE_URL` e ripubblica. Il sito torna alla scheda scaricabile e i dati restano in archivio.
+
+## 6. Controllo automatico
+
+Ogni sei ore **Controlla la raccolta** interroga il database e la funzione. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. Finché la raccolta è spenta non fa nulla.
+
+Se il repository diventa pubblico, GitHub disattiva i controlli programmati dopo 60 giorni senza attività. Si riattivano dalla scheda **Actions**.
