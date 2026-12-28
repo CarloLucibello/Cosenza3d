@@ -1,0 +1,419 @@
+import { random, type Point } from './geo.ts'
+
+/**
+ * The description of one wall, as data: what the generator draws and what a photograph can correct. Letters are those of
+ * `Row` in src/corso/types.ts where they mean the same; the ones added here are listed below.
+ * Upper floors: W window, D french window with a flush railing, B french window with its own balcony, C the same on a balcony
+ * shared with the neighbouring Cs, L recessed loggia, S strip of glass, A arched window, . blank wall, - blank wall behind a
+ * shared balcony; added: N small window of the stairwell, V glazed veranda.
+ * Ground floor: S shop window, P main door, Q arched main door, A arched shop window, G lowered shutter, H lowered shutter
+ * under a lunette, O open portico, W window, F portal, . blank wall; added: R garage door, E open entrance hall, X closed shop.
+ */
+export const UPPER='.WDBCLSANV-', GROUND='.SPQAGHOWFREX'
+export type Lato='fronte'|'fianco'|'retro'
+export type Famiglia='mattoni'|'intonaco'|'fasce'|'nastro'|'tapparelle'|'casa'|'capannone'
+export type Uso='residential'|'commercial'|'industrial'|'agricultural'|'public'|'other'
+export type Balcone='pietra'|'ferro'|'barre'|'pieno'|'mattoni'|'vetro'
+export type Zoccolo='nessuno'|'pietra'|'fascia'|'bugnato'
+export type Cornice='nessuna'|'fascia'|'cornicione'|'parapetto'
+export type Cima='normale'|'attico'|'loggia'|'terrazza'
+
+export type Prospetto={
+  side:Lato
+  wall:string                  // plaster, or brick
+  brick:boolean
+  bayWidths:number[]           // metres, left to right looking at the wall from outside
+  ground:string                // one letter per bay
+  rows:string[]                // one per upper floor, from the first floor up, one letter per bay
+  floors:number                // upper floors drawn
+  stair:number                 // bay of the stairwell, -1 none
+  shutter:'nessuna'|'persiane'|'tapparelle'
+  shutterColor:number          // index in the palette of the shader
+  frame:number                 // 0 white, 1 cream, 2 wood, 3 dark metal
+  balcony:Balcone
+  depth:number                 // projection of the balconies, metres
+  plinth:Zoccolo
+  plinthHeight:number
+  cornice:Cornice
+  top:Cima
+  bands:boolean                // string course at every floor
+  pilasters:boolean
+  sill:0|1|2                   // none, flat stone, projecting stone
+  hood:0|1|2                   // none, flat lintel, moulded hood
+  dirt:number                  // 0 clean … 7 neglected
+}
+
+/** What the generator knows about the wall before it invents it. */
+export type Contesto={
+  id:string
+  lato:number                  // index of the side in its ring
+  tipo:Lato
+  era:number
+  uso:Uso
+  famiglia:Famiglia
+  piani:number                 // upper floors above the ground floor
+  lunghezza:number
+  seme:number                  // of the building: all its walls share it
+  muro:string
+  area:number
+  pianoTerra:'shops'|'garage'|'homes'
+  continuo:boolean             // balconies that run along the whole wall
+  largaStrada?:number          // width of the street in front, metres
+  tinta?:number                // shift of the tone shared by the street, -1…1
+}
+
+const clamp=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v))
+const pick=<T,>(rand:()=>number,list:readonly T[]):T=>list[Math.floor(rand()*list.length)]
+function weighted<T>(rand:()=>number,list:readonly (readonly [T,number])[]):T {
+  const total=list.reduce((n,[,w])=>n+w,0)
+  let at=rand()*total
+  for (const [value,weight] of list) if ((at-=weight)<0) return value
+  return list.at(-1)![0]
+}
+
+/** A number from a text, to seed the dice of a building. */
+export function hash(text:string) {
+  let state=2166136261
+  for (let i=0;i<text.length;i++) state=Math.imul(state^text.charCodeAt(i),16777619)
+  return state>>>0
+}
+
+/** Observed walls: footprint id (or id without the part suffix) → side index → the fields a photograph read. */
+let observed:Record<string,Record<string,Partial<Prospetto>>>={}
+export function leggiProspetti(data:typeof observed|undefined) { observed=data??{} }
+export const osservato=(id:string,lato:number):Partial<Prospetto>|undefined=>
+  (observed[id]??observed[id.split(':')[0]])?.[lato]
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// Rhythm of the bays
+
+type Ritmo={ widths:number[], stair:number }
+
+function bayWidth(c:Contesto) {
+  const base=c.famiglia==='capannone'?6:c.famiglia==='nastro'?3.9:c.famiglia==='casa'?3.1:c.era<=9?3.1:c.era<=10?3.25:c.era<=11?3.45:3.65
+  return base*(c.tipo==='fianco'?1.28:c.tipo==='retro'?1.05:1)
+}
+
+function ritmo(c:Contesto,rand:()=>number,bays?:number):Ritmo {
+  const L=c.lunghezza
+  if (bays) {
+    const widths=Array.from({length:bays},()=>.85+rand()*.3), sum=widths.reduce((a,b)=>a+b,0)
+    return {widths:widths.map(w=>w*L/sum),stair:-1}
+  }
+  const avg=bayWidth(c)
+  if (L<avg*1.45) return {widths:[L],stair:-1}
+  // A stairwell column of its own, narrow, with a small window between landings.
+  const stairW=c.era<=10?1.75:2.1+rand()*.3
+  const stairs=c.tipo!=='fianco' && c.piani>=2 && c.famiglia!=='casa' && c.famiglia!=='capannone' && c.uso==='residential' && L>=avg*2+stairW
+  const count=stairs?Math.max(1,Math.round(L/(avg*5.2))):0
+  const flats=Math.max(stairs?count+1:1,Math.round((L-count*stairW)/avg))
+  const style=weighted(rand,[['regolare',3],['alternato',3],['simmetrico',2],['libero',2]] as const)
+  const flatWidths=Array.from({length:flats},(_,i)=>{
+    const jitter=style==='regolare'?.97+rand()*.06:style==='alternato'?(i%2?.9:1.1)*(.97+rand()*.06):
+      style==='simmetrico'?(1+.16*Math.cos(Math.PI*(i+.5)/flats*2))*(.98+rand()*.04):.82+rand()*.36
+    return jitter
+  })
+  const share=flatWidths.reduce((a,b)=>a+b,0), scale=(L-count*stairW)/share
+  const widths=flatWidths.map(w=>w*scale)
+  // Stairs between groups of flats, nearest to even spacing.
+  const stairAt:number[]=[]
+  for (let k=1;k<=count;k++) stairAt.push(clamp(Math.round(flats*k/(count+1)+(rand()-.5)*.8),1,flats-1))
+  let stair=-1
+  const out:number[]=[]
+  widths.forEach((w,i)=>{
+    stairAt.forEach(at=>{ if (at===i) { if (stair<0) stair=out.length; out.push(stairW*(.97+rand()*.06)) } })
+    out.push(w)
+  })
+  // Rounded so that the bays fill the wall exactly.
+  const total=out.reduce((a,b)=>a+b,0)
+  return {widths:out.map(w=>w*L/total),stair}
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// What the openings are
+
+function balconyKind(c:Contesto,rand:()=>number):{kind:Balcone,depth:number} {
+  if (c.era<=9) return {kind:'pietra',depth:.8+rand()*.08}
+  if (c.era<=10) return {kind:rand()<.35?'pietra':'ferro',depth:.85+rand()*.15}
+  if (c.era<=11) return c.continuo?{kind:'pieno',depth:1.1+rand()*.15}:{kind:weighted(rand,[['barre',3],['ferro',2],['pieno',1]] as const),depth:1+rand()*.15}
+  if (c.era<=12) return {kind:weighted(rand,[['pieno',3],['mattoni',3],['barre',1]] as const),depth:1.15+rand()*.2}
+  if (c.era<=14) return {kind:weighted(rand,[['pieno',3],['barre',2],['mattoni',1],['vetro',1]] as const),depth:1.15+rand()*.2}
+  return {kind:weighted(rand,[['vetro',4],['pieno',2],['barre',1]] as const),depth:1.2+rand()*.2}
+}
+
+function upperRows(c:Contesto,rand:()=>number,r:Ritmo,floors:number):string[] {
+  const n=r.widths.length, flat=(i:number)=>i!==r.stair
+  const fianco=c.tipo==='fianco', retro=c.tipo==='retro'
+  const plan=fianco?'nessuno':retro?weighted(rand,[['nessuno',2],['servizio',3],['tutti',1]] as const):
+    c.famiglia==='casa'?weighted(rand,[['nessuno',3],['uno',2]] as const):
+    c.continuo?'continuo':
+    c.era<=10?weighted(rand,[['alternati',4],['assi',3],['tutti',2]] as const):
+    c.era<=11?weighted(rand,[['tutti',4],['alternati',2],['assi',2]] as const):
+    weighted(rand,[['tutti',4],['alternati',2],['assi',1]] as const)
+  const start=Math.floor(rand()*2), one=Math.floor(rand()*n)
+  const column:string[]=Array.from({length:n},(_,i):string=>{
+    if (!flat(i)) return 'N'
+    const near=Math.abs(i-r.stair)<=1
+    switch (plan) {
+      case 'continuo': return 'C'
+      case 'tutti': return 'B'
+      case 'alternati': return (i+start)%2?'W':'B'
+      case 'assi': return r.stair>=0?(near?'B':'W'):i%3===start?'B':'W'
+      case 'uno': return i===one?'B':'W'
+      case 'servizio': return rand()<.5?'B':'W'
+      default: return rand()<(fianco?.08:.15)?'D':'W'
+    }
+  })
+  // Blind bays and french windows without a balcony break the rhythm.
+  const first=0, last=n-1
+  if (!fianco) {
+    if (n>3 && rand()<.07 && flat(first)) column[first]='.'
+    if (n>3 && rand()<.07 && flat(last)) column[last]='.'
+    for (let i=0;i<n;i++) if (column[i]==='W' && flat(i) && rand()<(c.era<=10?.12:.2)) column[i]='D'
+  } else for (let i=0;i<n;i++) if (flat(i) && rand()<.4) column[i]=rand()<.7?'.':'N'
+  if (retro && c.era>=11) for (let i=0;i<n;i++) if (flat(i) && rand()<.1) column[i]='V'
+  const attic=floors>=3 && rand()<(c.era>=11?.18:.06)
+  const loggia=floors>=4 && c.era>=12 && !attic && rand()<.2
+  return Array.from({length:floors},(_,f)=>{
+    const top=f===floors-1
+    return column.map((letter,i)=>{
+      if (top && attic) return flat(i)?'W':'N'
+      if (top && loggia && flat(i) && letter!=='.') return 'L'
+      // A flat that closed its balcony, or never opened its door: the column keeps its type with exceptions.
+      if (!top && f>0 && (letter==='B' || letter==='C') && rand()<.06) return 'D'
+      if (letter==='W' && f===0 && c.pianoTerra==='shops' && rand()<.12) return 'D'
+      return letter
+    }).join('')
+  })
+}
+
+function groundRow(c:Contesto,rand:()=>number,r:Ritmo):string {
+  const n=r.widths.length
+  const door=r.stair>=0?r.stair:clamp(Math.round((n-1)/2+(rand()-.5)*2),0,n-1)
+  const arched=c.era<=10 && rand()<.45
+  const letters:string[]=r.widths.map((w):string=>{
+    if (c.famiglia==='capannone') return weighted(rand,[['R',5],['W',2],['.',2]] as const)
+    if (c.tipo==='fianco') return weighted(rand,[['.',6],['W',2],['R',1],['E',.4]] as const)
+    if (c.tipo==='retro') return weighted(rand,[['W',4],['.',2],['R',2],['G',.5]] as const)
+    if (c.famiglia==='casa') return weighted(rand,[['W',4],['R',2],['.',.6]] as const)
+    switch (c.pianoTerra) {
+      case 'shops': return w<2.6?'W':weighted(rand,[['S',9],['G',5],['X',2],[arched?'A':'S',2],['W',1.5]] as const)
+      case 'garage': return weighted(rand,[['R',5],['W',2],['.',1.5],['G',1]] as const)
+      default: return weighted(rand,[['W',4],['.',1],['R',1.4],['S',.6]] as const)
+    }
+  })
+  if (c.tipo==='fronte' && c.famiglia!=='capannone') letters[door]=c.pianoTerra==='shops' && !arched?'P':arched?'Q':'P'
+  return letters.join('')
+}
+
+const SHUTTER_COLORS=8, tones=['#eadfc7','#ecd6b9','#dacab5','#e2ded9','#ded1be','#dfc08a','#dcae90']
+
+/** Shifts the lightness and the hue a little: neighbours of one palette must not be equal. */
+export function varia(hex:string,rand:()=>number,tinta=0) {
+  const n=parseInt(hex.slice(1),16), rgb=[n>>16&255,n>>8&255,n&255].map(v=>v/255)
+  const max=Math.max(...rgb), min=Math.min(...rgb), l=(max+min)/2, d=max-min
+  let h=0
+  if (d) h=max===rgb[0]?((rgb[1]-rgb[2])/d+(rgb[1]<rgb[2]?6:0)):max===rgb[1]?(rgb[2]-rgb[0])/d+2:(rgb[0]-rgb[1])/d+4
+  h=(h/6+(rand()-.5)*.025+tinta*.012+1)%1
+  const s=clamp((l>.5?d/(2-max-min):d/(max+min))*(.85+rand()*.35),0,1), L=clamp(l+(rand()-.5)*.07+tinta*.02,.2,.93)
+  const q=L<.5?L*(1+s):L+s-L*s, p=2*L-q
+  const f=(t:number)=>{
+    t=(t+1)%1
+    return t<1/6?p+(q-p)*6*t:t<1/2?q:t<2/3?p+(q-p)*(2/3-t)*6:p
+  }
+  return '#'+[f(h+1/3),f(h),f(h-1/3)].map(v=>Math.round(clamp(v,0,1)*255).toString(16).padStart(2,'0')).join('')
+}
+
+function cima(rows:string[]):Cima {
+  const last=rows.at(-1)
+  if (!last || rows.length<3) return 'normale'
+  if (last.includes('L')) return 'loggia'
+  return last!==rows.at(-2) && [...last].every(l=>l==='W' || l==='N')?'attico':'normale'
+}
+
+/** A wall invented from what is known of the building. The same context always gives the same wall. */
+export function inventa(c:Contesto,bays?:number):Prospetto {
+  const rand=random(hash(c.id+'|'+c.lato)^c.seme)
+  const brick=c.famiglia==='mattoni'
+  const floors=Math.max(0,Math.round(c.piani))
+  const r=ritmo(c,rand,bays)
+  const ground=groundRow(c,rand,r)
+  const rows=upperRows(c,rand,r,floors)
+  const {kind,depth}=balconyKind(c,rand)
+  const old=c.era<=9, early=c.era<=10, modern=c.era>=13
+  const shutter=old?weighted(rand,[['persiane',6],['tapparelle',1]] as const):early?weighted(rand,[['persiane',3],['tapparelle',3]] as const):
+    c.famiglia==='casa'?weighted(rand,[['persiane',3],['tapparelle',2]] as const):modern?weighted(rand,[['tapparelle',6],['nessuna',2]] as const):'tapparelle'
+  const wall=brick?c.muro:varia(c.muro,random(c.seme),c.tinta)
+  return {
+    side:c.tipo,wall,brick,bayWidths:r.widths,ground,rows,floors,stair:r.stair,
+    shutter,shutterColor:Math.floor(rand()*SHUTTER_COLORS),frame:old?weighted(rand,[[1,2],[2,3],[0,1]] as const):modern?weighted(rand,[[0,3],[3,3],[1,1]] as const):weighted(rand,[[0,4],[1,2],[2,1],[3,1]] as const),
+    balcony:kind,depth,
+    plinth:old?weighted(rand,[['pietra',5],['fascia',2],['bugnato',2]] as const):early?weighted(rand,[['pietra',4],['fascia',3],['nessuno',1]] as const):
+      c.tipo==='fronte' && c.pianoTerra==='shops'?'pietra':weighted(rand,[['fascia',4],['nessuno',3],['pietra',2]] as const),
+    plinthHeight:old?.9+rand()*.5:.5+rand()*.5,
+    cornice:old?'cornicione':early?weighted(rand,[['cornicione',3],['fascia',3]] as const):c.era<=12?weighted(rand,[['fascia',4],['parapetto',2],['nessuna',1]] as const):weighted(rand,[['parapetto',3],['nessuna',3],['fascia',1]] as const),
+    top:cima(rows),
+    bands:c.famiglia==='fasce' || early && rand()<.3,pilasters:c.era<=10 && c.tipo==='fronte' && rand()<.3 || c.famiglia==='casa' && rand()<.15,
+    sill:old || early?2:c.era<=12?weighted(rand,[[1,3],[0,2],[2,1]] as const):weighted(rand,[[0,4],[1,2]] as const),
+    hood:old?weighted(rand,[[2,3],[1,2]] as const):early?weighted(rand,[[1,3],[0,3],[2,1]] as const):weighted(rand,[[0,5],[1,1]] as const),
+    dirt:clamp(Math.round((c.era<=9?4:c.era<=12?3:2)+(rand()-.5)*4+(c.tipo==='retro'?1.5:0)),0,7),
+  }
+}
+
+/**
+ * The wall as it is known: what a photograph read replaces, field by field, what it did not read is invented from the context.
+ * The number of bays follows the observed rows or widths, if there are any.
+ */
+export function completa(osservato:Partial<Prospetto>|undefined,c:Contesto):Prospetto {
+  const o=osservato??{}
+  const bays=o.bayWidths?.length??o.ground?.length??o.rows?.[0]?.length
+  const floors=o.floors??o.rows?.length
+  const made=inventa({...c,piani:floors??c.piani},bays)
+  const wall:Prospetto={...made}
+  for (const [key,value] of Object.entries(o)) if (value!==undefined) (wall as Record<string,unknown>)[key]=value
+  const n=wall.bayWidths.length
+  // Fields of another length would leave bays without a letter.
+  if (wall.ground.length!==n) wall.ground=made.ground.length===n?made.ground:wall.ground.padEnd(n,'.').slice(0,n)
+  wall.rows=Array.from({length:wall.floors},(_,f)=>{
+    const row=wall.rows[Math.min(f,wall.rows.length-1)]??''
+    return row.padEnd(n,'.').slice(0,n)
+  })
+  if (o.bayWidths) {
+    const total=wall.bayWidths.reduce((a,b)=>a+b,0)
+    if (total>0 && Math.abs(total-c.lunghezza)>.01) wall.bayWidths=wall.bayWidths.map(w=>w*c.lunghezza/total)
+  }
+  return wall
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// The record of one bay for the shader: four numbers of 24 bits, exact in a float.
+
+export type Campata={
+  width:number, storey:number, floors:number, groundHeight:number
+  ground:string, column:string, top:string, seed:number, sign:number, signPart:number, material:number
+  shutter:number, shutterColor:number, frame:number, balcony:number, size:number, sill:number, hood:number, plinth:number, cornice:number
+  exceptions:number[]       // 2 bits per floor from the second from the top down: 0 as the column, 1 the alternative, 2 blank, 3 window
+  pilasters:boolean, family:number, dirt:number, flip:boolean, first:boolean, last:boolean, bands:boolean
+}
+
+const BALCONY=['pietra','ferro','barre','pieno','mattoni','vetro'], PLINTH=['nessuno','pietra','fascia','bugnato'], CORNICE=['nessuna','fascia','cornicione','parapetto']
+export const balconyCode=(b:Balcone)=>BALCONY.indexOf(b)
+export const plinthCode=(z:Zoccolo)=>PLINTH.indexOf(z)
+export const corniceCode=(c:Cornice)=>CORNICE.indexOf(c)
+const SHUTTER=['nessuna','persiane','tapparelle']
+export const shutterCode=(s:Prospetto['shutter'])=>SHUTTER.indexOf(s)
+export const upperCode=(letter:string)=>Math.max(0,UPPER.indexOf(letter))
+export const groundCode=(letter:string)=>Math.max(0,GROUND.indexOf(letter))
+
+const bits=(value:number,width:number)=>{
+  const v=Math.round(value)
+  return clamp(v,0,2**width-1)
+}
+
+export function pack(m:Campata):[number,number,number,number] {
+  const f0=bits(m.width*32,8)|bits((m.storey-2.4)*20,5)<<8|bits(m.floors,4)<<13|bits(m.groundHeight*16,7)<<17
+  const f1=groundCode(m.ground)|upperCode(m.column)<<4|upperCode(m.top)<<8|bits(m.seed,8)<<12|bits(m.signPart,2)<<20|bits(m.material,2)<<22
+  const f2=bits(m.sign,4)|bits(m.shutter,2)<<4|bits(m.shutterColor,3)<<6|bits(m.frame,2)<<9|bits(m.balcony,3)<<11|bits(m.size,2)<<14|
+    bits(m.sill,2)<<16|bits(m.hood,2)<<18|bits(m.plinth,2)<<20|bits(m.cornice,2)<<22
+  const exceptions=m.exceptions.slice(0,7).reduce((n,e,i)=>n|bits(e,2)<<2*i,0)
+  const f3=exceptions|(m.pilasters?1:0)<<14|bits(m.family,2)<<15|bits(m.dirt,3)<<17|(m.flip?1:0)<<20|(m.first?1:0)<<21|(m.last?1:0)<<22|(m.bands?1:0)<<23
+  return [f0,f1,f2,f3]
+}
+
+export function unpack([f0,f1,f2,f3]:number[]):Campata {
+  const take=(v:number,from:number,width:number)=>v>>from&(2**width-1)
+  return {
+    width:take(f0,0,8)/32,storey:take(f0,8,5)/20+2.4,floors:take(f0,13,4),groundHeight:take(f0,17,7)/16,
+    ground:GROUND[take(f1,0,4)]??'.',column:UPPER[take(f1,4,4)]??'.',top:UPPER[take(f1,8,4)]??'.',seed:take(f1,12,8),signPart:take(f1,20,2),material:take(f1,22,2),
+    sign:take(f2,0,4),shutter:take(f2,4,2),shutterColor:take(f2,6,3),frame:take(f2,9,2),balcony:take(f2,11,3),size:take(f2,14,2),
+    sill:take(f2,16,2),hood:take(f2,18,2),plinth:take(f2,20,2),cornice:take(f2,22,2),
+    exceptions:Array.from({length:7},(_,i)=>take(f3,2*i,2)),pilasters:!!take(f3,14,1),family:take(f3,15,2),dirt:take(f3,17,3),
+    flip:!!take(f3,20,1),first:!!take(f3,21,1),last:!!take(f3,22,1),bands:!!take(f3,23,1),
+  }
+}
+
+/** For each bay, its letter on the ground floor, its column letter on the upper floors, its top floor and what differs on single floors. */
+export function colonne(p:Prospetto) {
+  const n=p.bayWidths.length
+  return Array.from({length:n},(_,i)=>{
+    const top=p.rows.length?p.rows.at(-1)![i]:'.'
+    const below=p.rows.slice(0,-1).map(r=>r[i])
+    const counts=new Map<string,number>()
+    for (const l of below) counts.set(l,(counts.get(l)??0)+1)
+    const column=below.length?[...counts].sort((a,b)=>b[1]-a[1])[0][0]:top
+    // From the second floor from the top down.
+    const exceptions=below.slice().reverse().map(l=>l===column?0:l==='.'?2:l==='W'?3:1)
+    return {ground:p.ground[i]??'.',column,top,exceptions}
+  })
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// Which side of a building is its front
+
+type Segment=[number,number,number,number,number]
+const cell=40
+let segments:Segment[]=[], grid=new Map<number,number[]>()
+const key=(i:number,j:number)=>i+4096*j
+
+/** The roads that the fronts look at: those wide enough for cars. Footpaths and steps do not make a front. */
+export function usaStrade(roads:[Point[],number][]) {
+  segments=[]
+  grid=new Map()
+  for (const [line,width] of roads) {
+    if (width<3.5) continue
+    for (let k=1;k<line.length;k++) {
+      const [a,b]=[line[k-1],line[k]], at=segments.push([a[0],a[1],b[0],b[1],width])-1
+      const i0=Math.floor(Math.min(a[0],b[0])/cell), i1=Math.floor(Math.max(a[0],b[0])/cell)
+      const j0=Math.floor(Math.min(a[1],b[1])/cell), j1=Math.floor(Math.max(a[1],b[1])/cell)
+      for (let i=i0;i<=i1;i++) for (let j=j0;j<=j1;j++) {
+        if (!grid.has(key(i,j))) grid.set(key(i,j),[])
+        grid.get(key(i,j))!.push(at)
+      }
+    }
+  }
+}
+
+/** Distance to the nearest edge of a road, its width and the point on its axis. */
+export function stradaVicina([x,z]:Point,reach=40) {
+  let best:{distance:number,width:number,at:Point}|undefined
+  const i0=Math.floor((x-reach)/cell), i1=Math.floor((x+reach)/cell), j0=Math.floor((z-reach)/cell), j1=Math.floor((z+reach)/cell)
+  const seen=new Set<number>()
+  for (let i=i0;i<=i1;i++) for (let j=j0;j<=j1;j++) for (const s of grid.get(key(i,j))??[]) {
+    if (seen.has(s)) continue
+    seen.add(s)
+    const [ax,az,bx,bz,width]=segments[s], dx=bx-ax, dz=bz-az, len=dx*dx+dz*dz
+    const t=len?clamp(((x-ax)*dx+(z-az)*dz)/len,0,1):0, px=ax+dx*t, pz=az+dz*t
+    const distance=Math.hypot(x-px,z-pz)-width/2
+    if (!best || distance<best.distance) best={distance,width,at:[px,pz]}
+  }
+  return best
+}
+
+export type LatoInfo={a:Point,b:Point,normal:Point,length:number,exposed:boolean}
+
+/**
+ * Front, side or rear of each wall of a ring. The fronts look at a street within 16 m; the rest are sides, except the walls
+ * opposite to a front, which are rears. Without a street the longest wall is the front. Courtyards are always rears.
+ */
+export function classifica(sides:LatoInfo[],hole:boolean):Lato[] {
+  if (hole) return sides.map(()=> 'retro')
+  const score=sides.map(({a,b,normal,length,exposed})=>{
+    if (!exposed || length<2.5) return Infinity
+    const mid:Point=[(a[0]+b[0])/2+normal[0]*2,(a[1]+b[1])/2+normal[1]*2]
+    const road=stradaVicina(mid)
+    if (!road) return Infinity
+    const toward=(road.at[0]-mid[0])*normal[0]+(road.at[1]-mid[1])*normal[1]
+    return toward>-1?road.distance:Infinity
+  })
+  const nearest=Math.min(...score)
+  const fronts=sides.map((side,i)=>side.exposed && Number.isFinite(score[i]) && score[i]<=16 && score[i]<=nearest+6)
+  if (!fronts.some(Boolean)) {
+    const longest=sides.reduce((best,s,i)=>s.exposed && s.length>(sides[best]?.length??0)?i:best,-1)
+    if (longest>=0) fronts[longest]=true
+  }
+  return sides.map((side,i):Lato=>{
+    if (fronts[i]) return 'fronte'
+    const front=sides.findIndex((s,j)=>fronts[j] && s.normal[0]*side.normal[0]+s.normal[1]*side.normal[1]<-.6)
+    return front>=0?'retro':'fianco'
+  })
+}
