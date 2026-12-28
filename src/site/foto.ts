@@ -10,6 +10,7 @@ export type PreparedPhoto = {
   original: File
   extension: string
   review: Blob
+  preview?: Blob
   width: number
   height: number
   date: string
@@ -32,32 +33,38 @@ function captureDate(value: string) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : ''
 }
 
-async function reviewCopy(file: File, format: string) {
+async function reviewCopy(file: File, format: string, previewSide?: number) {
   const bitmapUrl = URL.createObjectURL(new Blob([file], { type: 'image/' + format }))
   const image = new Image()
   try {
     image.src = bitmapUrl
     await image.decode()
     const canvas = document.createElement('canvas')
-    const scale = Math.min(1, maxSide / Math.max(image.naturalWidth, image.naturalHeight))
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
-    const context = canvas.getContext('2d', { alpha: false })!
-    context.fillStyle = '#fff'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    context.drawImage(image, 0, 0, canvas.width, canvas.height)
-    // Encoding pixels anew removes the original EXIF, XMP and embedded thumbnails.
-    const review = await new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => {
-      if (blob?.type === 'image/jpeg') resolve(blob)
-      else reject(new Error('Impossibile preparare la copia della foto.'))
-    }, 'image/jpeg', .9))
-    return { review, width: canvas.width, height: canvas.height }
+    const side = Math.max(image.naturalWidth, image.naturalHeight)
+    function encode(limit: number) {
+      const scale = Math.min(1, limit / side)
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+      const context = canvas.getContext('2d', { alpha: false })!
+      context.fillStyle = '#fff'
+      context.fillRect(0, 0, canvas.width, canvas.height)
+      context.drawImage(image, 0, 0, canvas.width, canvas.height)
+      // Encoding pixels anew removes the original EXIF, XMP and embedded thumbnails.
+      return new Promise<Blob>((resolve, reject) => canvas.toBlob(blob => {
+        if (blob?.type === 'image/jpeg') resolve(blob)
+        else reject(new Error('Impossibile preparare la copia della foto.'))
+      }, 'image/jpeg', .9))
+    }
+    const review = await encode(maxSide)
+    const { width, height } = canvas
+    const preview = previewSide && side > previewSide ? await encode(previewSide) : undefined
+    return { review, width, height, preview }
   } finally {
     URL.revokeObjectURL(bitmapUrl)
   }
 }
 
-export async function preparePhoto(file: File): Promise<PreparedPhoto> {
+export async function preparePhoto(file: File, previewSide?: number): Promise<PreparedPhoto> {
   if (!file.size || file.size > maxBytes) throw new Error('Scegli una foto non vuota di massimo 30 MB.')
   let tags
   try {
@@ -72,7 +79,7 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
   const ref = tags.exif?.GPSImgDirectionRef?.value[0]
   let copy
   try {
-    copy = await reviewCopy(file, format)
+    copy = await reviewCopy(file, format, previewSide)
   } catch {
     throw new Error(formatError)
   }

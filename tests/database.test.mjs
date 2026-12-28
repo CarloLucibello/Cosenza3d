@@ -1,6 +1,7 @@
 import { after, before, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { anna, bruno, database } from './supabase.mjs'
 
 let db, as, server
@@ -68,6 +69,7 @@ test('un ospite può lasciare solo testo e una foto appartiene a chi ha inviato 
   const { id } = await contribution(anna)
   await assert.rejects(photo(id, bruno), { code: '23503' })
   await assert.rejects(photo(id, anna, { consenso: 'mai pubblicato' }), { code: '23503' })
+  await invalid(photo(id, anna, { consenso: '2026-12-28-rilievi' }))
   await invalid(photo(id, anna, { latitudine: 39.29 }))
   await invalid(photo(id, anna, { nord: 'T' }))
   await invalid(photo(id, anna, { byte_originale: 30_000_001 }))
@@ -85,9 +87,11 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
   assert.deepEqual(await server('select autore from contributi where id = $1', [text.id]), [{ autore: null }])
 })
 
-test('il consenso registrato è quello mostrato nella scheda', async () => {
-  const [{ testo }] = await server('select testo from testi_consenso order by versione desc limit 1')
-  assert.ok(readFileSync(new URL('../segnala.html', import.meta.url), 'utf8').includes(testo))
+test('i consensi registrati sono quelli mostrati nella scheda', async () => {
+  const rows = await server("select testo from testi_consenso where versione in ('2026-12-27', '2026-12-28-rilievi')")
+  const form = readFileSync(new URL('../segnala.html', import.meta.url), 'utf8')
+  assert.equal(rows.length, 2)
+  for (const { testo } of rows) assert.ok(form.includes(testo), testo)
 })
 
 test('Studio abilita i revisori e registra l’uso della foto con il credito scelto', async () => {
@@ -123,4 +127,68 @@ test('la raccolta esporta solo i conteggi delle foto archiviate e approvate', as
   await denied(as('authenticated', anna, 'select copertura_raccolta()'))
   const [{ conteggi }] = await server('select copertura_raccolta() as conteggi')
   assert.deepEqual(conteggi, { [reference]: 1 })
+})
+
+const shot = (ruolo, bytes) => ({
+  id: randomUUID(), ruolo, formato: 'jpg', byte_originale: bytes, byte_revisione: bytes, larghezza: 320, altezza: 240,
+})
+const survey = (bytes = 1000, count = 2) => ({
+  id: randomUUID(), luogo: 'Facciata di prova', credito: 'Fotografa di prova', consenso: '2026-12-28-rilievi',
+  condizioni: 'Autorizzazione di prova', misure: 'Larghezza 8 m', lacune: 'Manca il fianco est',
+  foto: Array.from({ length: count }, (_, i) => shot(i === 0 ? 'verifica' : 'rilievo', bytes)),
+})
+async function registerSurvey(dati, user) {
+  const [{ risultato }] = await server('select registra_rilievo($1, $2) as risultato', [dati, user])
+  return risultato
+}
+
+test('il manifesto conserva ordine, ruoli e permessi, senza scritture o letture altrui', async () => {
+  const manifest = survey()
+  const first = await registerSurvey(manifest, anna)
+  assert.equal(first.stato, 'in_attesa')
+  assert.deepEqual(first.foto, manifest.foto.map(({ id, ruolo }, i) => ({ id, ordine: i + 1, ruolo, caricata_il: null })))
+  assert.deepEqual(await registerSurvey({ ...manifest, credito: 'Altro credito' }, anna), first)
+  assert.equal(await registerSurvey(manifest, bruno), null)
+  assert.equal(await registerSurvey(manifest, null), null)
+  assert.deepEqual(await as('authenticated', anna, 'select condizioni, misure, lacune from contributi where id = $1', [manifest.id]), [
+    { condizioni: manifest.condizioni, misure: manifest.misure, lacune: manifest.lacune },
+  ])
+  assert.deepEqual(await as('authenticated', anna, 'select credito, consenso, ruolo from foto where contributo = $1 order by ordine', [manifest.id]),
+    manifest.foto.map(({ ruolo }) => ({ credito: manifest.credito, consenso: manifest.consenso, ruolo })))
+  assert.deepEqual(await as('authenticated', bruno, 'select id from foto where contributo = $1', [manifest.id]), [])
+  assert.deepEqual(await as('authenticated', bruno, 'select id from contributi where id = $1', [manifest.id]), [])
+  await denied(as('authenticated', anna, 'select etag_originale from foto'))
+  await denied(as('authenticated', anna, 'update foto set ordine = 2'))
+  for (const role of ['anon', 'authenticated']) {
+    const calls = [
+      ['registra_rilievo($1, $2)', [manifest, anna]], ['rilievo_inviato($1, $2)', [manifest.id, anna]],
+      ['file_rilievo($1, $2, $3)', [manifest.id, anna, manifest.foto[0].id]],
+      ['fissa_file_rilievo($1, $2, $3, $4, $5)', [manifest.id, anna, manifest.foto[0].id, 'a', 'b']],
+      ['conferma_foto_rilievo($1, $2, $3)', [manifest.id, anna, manifest.foto[0].id]],
+    ]
+    for (const [call, args] of calls) await denied(as(role, anna, 'select ' + call, args))
+  }
+  await server('delete from contributi where id = $1', [manifest.id])
+})
+
+test('conteggio, volume e consenso dei rilievi sono controllati prima dei caricamenti', async () => {
+  const wrongRole = survey()
+  wrongRole.foto[0].ruolo = 'rilievo'
+  await assert.rejects(registerSurvey(wrongRole, anna), { code: '22023' })
+  await assert.rejects(registerSurvey({ ...survey(), consenso: '2026-12-27' }, anna), { code: '22023' })
+  await assert.rejects(registerSurvey(survey(30_000_001), anna), { code: '23514' })
+  const duplicate = survey()
+  duplicate.foto[1].id = duplicate.foto[0].id
+  await assert.rejects(registerSurvey(duplicate, anna), { code: '23505' })
+
+  assert.deepEqual(await registerSurvey(survey(30_000_000, 11), anna), { errore: 'volume' })
+  const full = survey(30_000_000, 10)
+  assert.equal((await registerSurvey(full, anna)).stato, 'in_attesa')
+  assert.deepEqual(await registerSurvey(survey(), anna), { errore: 'limite' })
+  assert.equal((await registerSurvey(full, anna)).stato, 'in_attesa')
+  await server("update contributi set creato_il = now() - interval '25 hours' where id = $1", [full.id])
+  for (let i = 0; i < 3; i++) assert.equal((await registerSurvey(survey(), anna)).stato, 'in_attesa')
+  assert.deepEqual(await registerSurvey(survey(), anna), { errore: 'limite' })
+  assert.equal((await registerSurvey(survey(), bruno)).stato, 'in_attesa')
+  await server('delete from contributi where rilievo')
 })

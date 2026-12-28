@@ -149,6 +149,8 @@ Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG
 
 **Scarica scheda con foto** prepara sul dispositivo un file ZIP con la segnalazione, l’originale e una copia JPEG per la revisione, senza i metadati dello scatto e con lato lungo fino a 4096 pixel. L’originale conserva i dati incorporati nel file ricevuto, comprese eventuali coordinate GPS. Puoi condividere lo ZIP con chi lavora al progetto.
 
+Per documentare una facciata con più scatti segui la [guida alle riprese](docs/riprese.md). Con la raccolta attiva, **Prepara un rilievo fotografico** permette di ordinare da 2 a 60 foto, annotare misure e parti nascoste e riservare alcune viste alla verifica. Puoi riprendere l’invio dal tuo account nello stesso browser entro sette giorni. [Condizioni d’uso e privacy](privacy.html) · [Limiti e collaudo](docs/raccolta.md#invio-di-un-rilievo)
+
 Nel collaudo locale puoi inviare una segnalazione come ospite. Per le foto scegli **Accedi**, entra con un codice email e indica un nome o pseudonimo per i crediti. Torna alla scheda per inviarla e conserva il codice di conferma. In **I miei contributi** trovi le schede inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. [Collaudo locale](docs/raccolta.md#provare-in-locale) · [Accesso da telefono](docs/volo/raccolta-accesso-mobile.jpg) · [Attivazione sul sito pubblico](docs/raccolta.md#attivare-la-raccolta-sul-sito-pubblico)
 
 [Scheda fotografica](docs/volo/scheda-fotografica.jpg) · [Scheda da telefono](docs/volo/scheda-fotografica-mobile.jpg)

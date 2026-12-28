@@ -44,26 +44,30 @@ export async function loadTexture(url:string,manager:THREE.LoadingManager,halve=
   try { return await decode(url,halve) } finally { manager.itemEnd(url) }
 }
 
-function within<T>(ms:number,promise:Promise<T>) {
+export function within<T>(ms:number,promise:Promise<T>) {
   let timer:ReturnType<typeof setTimeout>|undefined
   return Promise.race([promise,new Promise<never>((_,reject)=>{ timer=setTimeout(reject,ms,new Error('Trascodifica senza risposta')) })])
     .finally(()=>clearTimeout(timer))
 }
 
 /** The KTX2 loader, if this browser can run its WASM transcoder and keep some compressed format in the GPU. */
-async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager) {
+export async function transcoder(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager,workers=3) {
   try {
     if (typeof WebAssembly!=='object') throw new Error('WebAssembly non disponibile')
     const {KTX2Loader}=await import('three/addons/loaders/KTX2Loader.js')
     // The start waits for these textures; each worker holds a copy of the transcoder in memory until they are ready.
-    const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(3).detectSupport(renderer)
+    const loader=new KTX2Loader(manager).setTranscoderPath(import.meta.env.BASE_URL+'basis/').setWorkerLimit(workers).detectSupport(renderer)
     const {astcHDRSupported,...formats}=loader.workerConfig
     // Without a compressed format the textures would come out as RGBA8, as heavy as before.
     if (!Object.values(formats).some(Boolean)) throw new Error('Nessun formato di texture compressa supportato')
     // Starts the download of the transcoder now, so that the progress bar counts it from the beginning.
     const ready=loader.init()
     ready.catch(()=>{})
-    return {loader,ready}
+    const decode=async (buffer:ArrayBuffer)=>{
+      await ready
+      return new Promise<THREE.CompressedTexture>((resolve,reject)=>loader.parse(buffer,resolve,reject))
+    }
+    return {loader,decode}
   } catch (error) {
     console.warn('Texture compresse non disponibili · '+(error instanceof Error?error.message:error))
   }
@@ -93,8 +97,7 @@ export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager
       if (!response.ok) throw new Error('Dati mancanti · '+url)
       buffer=await response.arrayBuffer()
     } finally { manager.itemEnd(url) }
-    await support.ready
-    return within(20000,new Promise<THREE.CompressedTexture>((resolve,reject)=>support.loader.parse(buffer,resolve,reject)))
+    return within(20000,support.decode(buffer))
   }
   return {
     async load(name,halve=true) {

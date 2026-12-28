@@ -5,6 +5,7 @@ import { firstEqual } from './codice.ts'
 import { CASTS, gateKey, layout, materialTypes, LINES, ONLY_SHADOW, pack, RECEIVES, type BlockHeader, type BlockRecord, type Gate, type GeometryRecord, type Index, type MaterialRecord, type MeshRecord, type ProgramRecord, type TextureRecord } from './formato.ts'
 
 type Painted=(texture:THREE.Texture)=>{bytes:Uint8Array,extension:string}
+type Detail=(texture:THREE.Texture)=>Promise<{bytes:Uint8Array,preview:Uint8Array,width:number,height:number}>
 type Condition={zone:THREE.Box3|THREE.Sphere, from:number, to:number}
 type Drawn=THREE.Mesh|THREE.LineSegments
 type Entry={mesh:Drawn, gates:number[], hidden:boolean, key:string, indices:Uint32Array}
@@ -14,11 +15,12 @@ const photographs=new Set(['city','corso','collegamento','nord','est','ovest','v
 const side=(reach:number)=>reach<=500?250:reach<=1000?500:1000
 const round=(v:number,k=1000)=>Math.round(v*k)/k
 
-export async function writeBlocks(scene:THREE.Scene,paint:Painted) {
+export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail) {
   await MeshoptEncoder.ready
   scene.updateMatrixWorld(true)
   const files=new Map<string,Uint8Array>(), index:Index={textures:[],materials:[],programs:[],blocks:[],gates:[],lights:[],files:{}}
   const materials=catalogue(index,files,paint)
+  const pages=new Map<number,{source:THREE.Texture,users:Map<number,THREE.Box3>}>()
 
   const gates=new Map<string,number>(), far=new Map<number,boolean>()
   function gate(zone:THREE.Box3|THREE.Sphere,at:number) {
@@ -97,6 +99,14 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted) {
       const bounds=mesh instanceof THREE.InstancedMesh?mesh.boundingBox??(mesh.computeBoundingBox(),mesh.boundingBox!):extent(mesh,entry.indices)
       const world=bounds.clone().applyMatrix4(mesh.matrixWorld)
       box.union(world)
+      const map=(mesh.material as THREE.MeshLambertMaterial).map
+      if (detail && map?.userData.local && !entry.hidden && !entry.gates.some(s=>s<0)) {
+        const texture=index.materials[record].maps.map
+        if (!pages.has(texture)) pages.set(texture,{source:map,users:new Map()})
+        const {users}=pages.get(texture)!
+        if (!users.has(number)) users.set(number,new THREE.Box3())
+        users.get(number)!.union(world)
+      }
       if (Object.hasOwn(mesh,'onBeforeRender')) throw new Error('Funzione che non si può scrivere in un blocco · '+mesh.name)
       if (![...world.min,...world.max].every(Number.isFinite)) throw new Error('Coordinate non valide · '+(mesh.name || JSON.stringify(index.materials[record].recipe)))
       const made:MeshRecord={...(shared===undefined?placed.get(entry)!:{geometry:shared,shared:true as const,index:['',0,0] as MeshRecord['index']}),name:mesh.name||undefined,material:record,matrix:transform(mesh.matrixWorld),gates:entry.gates,
@@ -121,6 +131,16 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted) {
   }
   index.programs=[...programs.values()]
   for (const value of uniformValues()) if (value instanceof THREE.Texture) materials.texture(value)
+  for (const [texture,{source,users}] of pages) {
+    const {bytes,preview,width,height}=await detail!(source), file='pagina-'+digest(bytes)+'.ktx2'
+    const fallback=index.textures[texture]
+    if (fallback.file && !index.textures.some(t=>t!==fallback && t.file===fallback.file)) files.delete(fallback.file)
+    delete fallback.picture
+    fallback.file='tela-'+digest(preview)+'.webp'
+    files.set(fallback.file,preview)
+    files.set(file,bytes)
+    ;(index.pages??=[]).push({file,width,height,texture,users:[...users].map(([block,b])=>({block,box:[...b.min,...b.max].map(v=>round(v,10))}))})
+  }
   return {index,files}
 }
 

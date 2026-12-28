@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { gateKey, ONLY_SHADOW, type BlockHeader, type Index, type Unpacked } from './formato.ts'
 import { build, type Common, type Read } from './leggi.ts'
+import type { Pages } from './pagine.ts'
 
 /** What decides which meshes are in the scene: those that cast a shadow in the light, those that show from a point. */
 export type Levels={cast:(light:THREE.Frustum)=>void, seen:(eye:THREE.Vector3)=>void}
@@ -21,6 +22,7 @@ export class Blocks implements Levels {
   /** How many requests have failed since the last that did not. Errors do not stop the game: the far version stays. */
   failures=0
   bytes=0
+  pages?:Pages
   private present:Present[][]
   private state:State[]
   /** When to ask again for a block that did not arrive, and how many times it has not. */
@@ -71,7 +73,7 @@ export class Blocks implements Levels {
   }
 
   get loaded() { return this.state.filter(s=>s==='here').length }
-  get pending() { return this.missing(Infinity) }
+  get pending() { return this.missing(Infinity)+(this.pages?.pending??0) }
 
   /** How many blocks within some metres are still to come, of those that show already. Without a limit, all those asked for. */
   private missing(metres:number) {
@@ -99,6 +101,7 @@ export class Blocks implements Levels {
     }
     this.fetch()
     for (let b=1;b<this.state.length;b++) if (this.state[b]==='here' && this.slack[b]>this.reach.drop && !this.lit.has(b)) this.drop(b)
+    this.pages?.update(eye,b=>this.state[b]==='here')
   }
 
   private fetch() {
@@ -191,5 +194,6 @@ export class Blocks implements Levels {
       progress?.(1-left/total)
       await new Promise(resolve=>setTimeout(resolve,15))
     }
+    this.pages?.update(this.eye,b=>this.state[b]==='here')
   }
 }

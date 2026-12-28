@@ -27,7 +27,8 @@ export async function readProfile(client: SupabaseClient, user: string): Promise
 }
 
 export async function postContribution<T>(body: object, session: Session | null,
-  route: '' | '/conferma' | '/revisione' = '', signal?: AbortSignal): Promise<T> {
+  route: '' | '/conferma' | '/revisione' | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
+  signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { apikey: key!, 'content-type': 'application/json' }
   if (session) headers.authorization = 'Bearer ' + session.access_token
   const timeout = AbortSignal.timeout(30_000)

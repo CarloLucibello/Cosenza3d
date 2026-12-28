@@ -185,6 +185,7 @@ function masonry(size: number, seed: number, o: { mortar: string, courses: numbe
   }
   g.putImageData(pixels, 0, 0)
   const texture = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
+  texture.userData.local = true
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping
   texture.colorSpace = THREE.SRGBColorSpace
   texture.anisotropy = 4
@@ -199,9 +200,11 @@ const limestone = () => masonry(1024, 4417, {
 
 export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
   const make = (map: THREE.Texture | null, color = 0xffffff) => new THREE.MeshLambertMaterial({ color, map, vertexColors: true })
+  const photo = surface('duomo-stone')
+  if (photo) photo.userData.local = true
   return {
     stone: drips(weather(make(limestone(), 0xfffaf2), 'plaster')),
-    photostone: Object.assign(make(surface('duomo-stone')), { transparent: true, depthWrite: false }),
+    photostone: Object.assign(make(photo), { transparent: true, depthWrite: false }),
     roof: weather(make(surface('roof'), tileTint(new THREE.Color(0x937f6e)).getHex()), 'tiles'),
     plaster: weather(make(surface('plaster')), 'plaster'),
     wall: weather(make(null), 'plaster'),

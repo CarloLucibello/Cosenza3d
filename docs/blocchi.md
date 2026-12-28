@@ -13,6 +13,7 @@ La città si costruisce in Node quando si genera il sito. Il gioco scarica blocc
 | Texture dipinte e mappa | `scripts/tele.mjs`, `src/mappa.ts` | Dipinge intonaci, insegne e mappa con caratteri inclusi nel progetto. |
 | Lettura | `src/blocchi/lettore.ts` | Scarica e decodifica i file in un worker. |
 | Flusso | `src/blocchi/flusso.ts` | Sceglie quali blocchi chiedere, mostrare e liberare. |
+| Dettaglio delle texture | `src/blocchi/pagine.ts` | Carica le pagine vicine su computer e le libera quando escono di vista. |
 
 `npm run build` prepara la città da sola, in circa 20 secondi, e la conserva in `.cache/citta/`: se sorgenti e dati non cambiano, la build successiva la riusa. Lo stesso vale per `npm run dev`, che ricarica la pagina quando cambia un file della città. Per avere solo i file usa `node scripts/citta.mjs <cartella> [telefono|computer]`.
 
@@ -39,6 +40,20 @@ Un blocco contiene numeri, non funzioni. Per questo:
 - Le luci puntiformi stanno nell'indice e restano sempre accese. Ognuna pesa su tutti i pixel della scena: usane poche.
 
 La build si ferma se trova uno shader modificato senza ricetta, un tipo di materiale o di oggetto che il gioco non sa leggere, una funzione su una mesh o coordinate non valide.
+
+## Pagine di dettaglio su computer
+
+Per una tavola a colori sRGB usata solo da vicino, imposta `texture.userData.local = true` sulla `map` del materiale. Usa una tela o un’immagine WebP di `public/data/` con entrambi i lati multipli di quattro. Raggruppa le superfici vicine nella stessa tavola con margini fra i ritagli e usa le stesse UV per tutti i livelli. Le [insegne](../src/places/ovest/insegne.ts) riempiono una tavola da 1024 × 1024 per zona prima di aprirne un’altra. Le ortofoto, le texture ripetute per tutta la città e le uniformi comuni restano nel percorso ordinario.
+
+Su computer la build crea un’anteprima WebP a un quarto del lato e una pagina KTX2 UASTC con i livelli fino a 1 × 1. Ribalta la tavola prima di comprimerla per allinearla all’anteprima. Per il timpano del Duomo entrambe le versioni derivano dal [campione di Benjamin Smith, CC BY-SA 4.0](../public/data/README.txt). Sul telefono la build conserva le tavole originali e omette `pages` dall’indice.
+
+Ogni voce di `pages` indica il file, le dimensioni, la texture da sostituire e i blocchi che la usano. Per ogni blocco la build registra il volume che racchiude le sole superfici interessate. Le copie lontane e quelle riservate alle ombre non richiedono dettagli. Un blocco caricato conta fra gli utilizzatori della pagina entro 160 m da quel volume. Per evitare scaricamenti ripetuti sul confine, smette di contare a 240 m o quando il blocco viene liberato.
+
+Il primo fotogramma usa le anteprime. Poi il gioco serve prima le pagine più vicine, con al massimo due letture e decodifiche in corso e un caricamento sulla GPU per fotogramma. Finché il dettaglio manca, anche in caso di errore, la stessa mesh mostra l’anteprima. Dopo un errore il gioco attende 15 s prima di riprovare. Un ritorno rapido riusa la richiesta in corso. Se la pagina non serve più quando arriva, viene scartata. Dopo il caricamento restano solo i livelli nella GPU. All’uscita dell’ultimo utilizzatore si ripristinano le mappe di partenza e si libera la texture. Quando non rimangono pagine richieste o letture in corso si chiudono anche i worker.
+
+Il limite è **16 MiB per le pagine di dettaglio**. La prenotazione tiene conto anche dei livelli finali che occupano almeno un blocco di 4 × 4 pixel da 16 byte. Per le superfici escluse dal limite resta l’anteprima. Il limite riguarda la GPU, esclude anteprime e memoria temporanea del transcodificatore ed è indipendente dai limiti del telefono.
+
+Con `?check=1`, `window.sim.blocks.pages` espone i file e i riferimenti in `resident`, i byte residenti in `bytes` e la somma dei corpi KTX2 ricevuti in `transferred`. Quest’ultimo contatore include le risposte scartate e le letture dalla cache. Per i trasferimenti di rete usa anche le misure di `scripts/flusso-check.mjs`. Dopo la build esegui `node scripts/pagine-check.mjs` per provare condivisione, salti, ora del giorno, risposte tardive e server indisponibile. [Prove e capacità per risoluzione](prova-di-volo.md#pagine-di-dettaglio-su-computer)
 
 ## Formato dei file
 

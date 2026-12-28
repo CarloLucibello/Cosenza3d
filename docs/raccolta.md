@@ -9,8 +9,8 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 | Tabella | Contenuto |
 |---|---|
 | `profili` | Nome o pseudonimo e link per i crediti. L’indirizzo email resta nell’area riservata di Supabase Auth. |
-| `contributi` | Segnalazioni e proposte, con codice di conferma, luogo, vista nel gioco, stato e nota interna. |
-| `foto` | Dati dello scatto, crediti, consenso e percorsi dei file in R2. |
+| `contributi` | Segnalazioni e proposte, con codice di conferma, luogo, vista nel gioco, stato e nota interna. Nei rilievi include misure, lacune e condizioni d’uso. |
+| `foto` | Dati dello scatto, crediti, consenso e percorsi dei file in R2. Nei rilievi indica anche ordine e ruolo. |
 | `testi_consenso` | Le versioni del testo accettato con l’invio. |
 | `utilizzi` | Dove ogni foto è usata nel gioco. |
 | `revisori` | Account autorizzati ad aprire i file privati. |
@@ -24,6 +24,8 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 Quando cambi il testo del consenso in `segnala.html`, aggiungi la nuova versione a `testi_consenso` con una migrazione. Il collaudo confronta i due testi.
 
 Per cancellare un contributo con foto, rimuovi gli eventuali utilizzi dal gioco e da `utilizzi`. Rimuovi i file associati da R2, poi elimina la riga da `contributi` per cancellare anche i dati in `foto`. Per cancellare anche l’account intervieni in **Authentication → Users** dopo le foto. Le eventuali segnalazioni testuali che non hai cancellato perdono il collegamento al profilo. Se il contributo compariva nell’atlante, genera di nuovo i conteggi.
+
+Per un rilievo applica la procedura all’intero gruppo. Cerca tutte le righe in `foto` filtrando per `contributo`. Elimina entrambe le chiavi definitive di ciascuna foto, anche se `caricata_il` è vuota, ed eventuali file temporanei sotto `in-arrivo/<ID foto>/`. Per cancellare una sessione ancora aperta, imposta prima `respinto` e attendi la scadenza degli URL di caricamento e delle richieste già in corso. Il record della sessione conserva i percorsi finché la cancellazione dei file non è completata.
 
 ## Come è organizzato il bucket
 
@@ -47,9 +49,30 @@ Il sito mostra il codice a invio completato. Se un passaggio si interrompe, si p
 
 Le foto richiedono un account. I limiti nelle 24 ore sono 20 schede per account, 5 segnalazioni per rete e 200 in tutto per gli ospiti. Si cambiano nella funzione SQL `registra_contributo`, con una nuova migrazione.
 
-Degli ospiti si conserva un’impronta con chiave della rete di provenienza, non l’indirizzo IP. Ogni ora il database elimina le impronte più vecchie di un giorno e le schede rimaste `in_attesa` da più di due.
+Degli ospiti si conserva un’impronta con chiave della rete di provenienza. Ogni ora il database elimina le impronte più vecchie di un giorno e le schede singole rimaste `in_attesa` da più di due.
 
 Durante l’accesso, il browser conserva la bozza con la foto in IndexedDB e ne conserva l’identificativo in `sessionStorage`. **Torna alla scheda** recupera i campi e la foto e rimuove la copia dal database del browser. Le bozze abbandonate scadono dopo un giorno e vengono rimosse al prossimo utilizzo dell’archivio locale.
+
+### Invio di un rilievo
+
+La [guida alle riprese](riprese.md) spiega come preparare una sequenza. Per provare l’interruzione e la ripresa in un’altra scheda dello stesso browser usa `node tests/rilievo-browser.mjs` con Chrome o `CHROME_PATH`. Il collaudo usa immagini e risposte simulate su un server locale. I test di database e funzione in `npm run check:world` coprono registrazione, limiti, permessi, revisione e cancellazione.
+
+Un rilievo è una scheda con un unico codice e da 2 a 60 foto in ordine. Serve almeno una foto per la ricostruzione e una riservata alla verifica finale. La scheda conserva le misure e le lacune dichiarate, le condizioni d’uso e la versione del consenso specifica per il rilievo. Ogni foto conserva il credito dichiarato per la sequenza, anche se l’autore modifica il profilo dopo l’invio.
+
+Il browser prepara gli scatti uno per volta. Per mostrare l’elenco usa miniature con lato lungo fino a 320 pixel, conservate solo nella bozza locale in IndexedDB. L’invio comprende l’originale e la copia di revisione fino a 4096 pixel. Il conto dei byte si riferisce ai file da inviare.
+
+I percorsi seguenti sono richieste POST sotto `/functions/v1/contributi` con accesso autenticato.
+
+| Percorso | Dati e risposta |
+|---|---|
+| `/rilievo` | Registra `id`, `luogo`, `credito`, `consenso`, eventuali `descrizione`, `riferimento`, `misure`, `lacune` e `condizioni`, e l’elenco `foto`. Ogni scatto ha un UUID, formato, dimensioni, byte dichiarati e ruolo `rilievo` o `verifica`. Ripetere l’ID restituisce il progresso del gruppo già registrato. |
+| `/rilievo/stato` | Con `id` restituisce il codice, lo stato e l’elenco ordinato delle foto, ciascuna con `id`, `ordine`, `ruolo` e `caricata_il`. |
+| `/rilievo/carica` | Con `id` e `foto_id` restituisce lo stato e, per uno scatto ancora da archiviare, i due URL firmati di caricamento. |
+| `/rilievo/conferma` | Con gli stessi identificativi verifica e archivia un solo scatto, poi restituisce il progresso aggiornato. Dopo l’ultimo scatto la scheda passa a `ricevuto`. |
+
+Ogni versione ha un massimo di 30 MB. Originali e copie di revisione contano insieme nel limite di 600 MB per rilievo e di 600 MB di rilievi per account nelle 24 ore. Nello stesso intervallo ogni account può iniziare fino a tre rilievi, compresi nel limite di venti schede. Le quote si riservano alla registrazione. R2 riceve richieste firmate per il tipo e la lunghezza esatti e il servizio ricontrolla i byte prima di copiare i file. Se una copia si interrompe, i file della bozza permettono di riprendere con gli stessi identificativi. Gli scatti già confermati vengono saltati.
+
+La ripresa è disponibile per sette giorni dalla registrazione. La pulizia oraria elimina dopo otto giorni i rilievi incompleti che non hanno raggiunto il passaggio in archivio. Per gli altri filtra `rilievo = true`, `stato = in_attesa` e `creato_il < now() - interval '8 days'`, poi applica periodicamente la procedura di cancellazione. Questo filtro include anche i casi in cui una copia si è interrotta prima della conferma.
 
 ## Revisionare i contributi
 
@@ -57,6 +80,8 @@ Durante l’accesso, il browser conserva la bozza con la foto in IndexedDB e ne 
 2. In `contributi`, filtra per `stato = ricevuto` o cerca il `codice` comunicato da chi ha fatto l’invio. Puoi passare a `in_revisione` e usare `nota_interna` per le osservazioni. Per una scheda con foto, filtra `foto.contributo` per l’ID della scheda e copia `foto.id`. La data `caricata_il` indica che i due file sono stati archiviati.
 3. Apri `account.html?revisione` sul sito configurato, accedi con l’account abilitato e incolla l’ID della foto. **Carica foto** mostra la copia JPEG e permette di salvarla. Per scaricare il file con i metadati ricevuti, scegli **Originale con eventuali metadati**. La funzione firma ciascuna lettura per cinque minuti. Chi ottiene il link può usarlo fino alla scadenza, quindi tienilo privato. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 4. In `contributi` imposta `approvato` o `respinto`. Quando la foto viene usata nel gioco, aggiungi in `utilizzi` una riga con `foto.id` nel campo `foto` e l’ID del luogo o il percorso della texture in `elemento`. Per i crediti usa `foto.credito`, salvato al momento dell’invio. Lo stato e i conteggi delle foto approvate e usate compaiono in **I miei contributi**.
+
+Per un rilievo ricevuto, ordina le righe di `foto` per `ordine`, leggi le misure, le lacune e le condizioni d’uso della scheda e controlla che ogni foto abbia `caricata_il`. Tieni da parte le foto con ruolo `verifica` per confrontare il risultato finale. Registra un utilizzo per ogni foto usata in un modello o in una texture, con il percorso o l’identificativo del prodotto derivato.
 
 ## Aggiornare la copertura dell’atlante
 

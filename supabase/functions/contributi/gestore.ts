@@ -4,6 +4,10 @@ type Photo = {
   id: string, formato: string, byte_originale: number, byte_revisione: number, chiave_originale: string, chiave_revisione: string
 }
 type Sent = { codice: string, stato: string, foto: Photo | null }
+type Survey = {
+  codice: string, stato: string, scaduto: boolean
+  foto: { id: string, ordine: number, ruolo: 'rilievo' | 'verifica', caricata_il: string | null }[]
+}
 
 export type Context = {
   user: string | null
@@ -40,14 +44,17 @@ function matches({ head }: Upload, format: string) {
   return text(4, 8) === 'ftyp' && /^(hei[cxms]|hev[cx]|mif1|msf1|avi[fs])$/.test(text(8, 12))
 }
 
-async function sent({ codice, stato, foto }: Sent, context: Context) {
-  if (stato !== 'in_attesa' || !foto) return reply(200, { codice, stato })
-  const store = context.archive()
-  const uploads = await Promise.all(files(foto).map(async file => {
+async function uploadLinks(photo: Photo, store: Archive) {
+  const uploads = await Promise.all(files(photo).map(async file => {
     const type = imageType(file.format)
     return [file.name, { url: await store.uploadUrl(file.upload, type, file.bytes), tipo: type }]
   }))
-  return reply(200, { codice, stato, caricamenti: Object.fromEntries(uploads) })
+  return Object.fromEntries(uploads)
+}
+
+async function sent({ codice, stato, foto }: Sent, context: Context) {
+  if (stato !== 'in_attesa' || !foto) return reply(200, { codice, stato })
+  return reply(200, { codice, stato, caricamenti: await uploadLinks(foto, context.archive()) })
 }
 
 async function register(data: Record<string, unknown>, context: Context) {
@@ -75,13 +82,85 @@ async function confirm(id: string, context: Context) {
     await Promise.all(expected.map(file => store.remove(file.upload)))
     return refuse(422, 'La foto ricevuta non è valida. Allegala di nuovo.')
   }
-  const copies = await Promise.allSettled(expected.map((file, i) => store.copy(file.upload, file.key, received[i].etag)))
-  const failed = copies.find(copy => copy.status === 'rejected')
-  if (failed) throw failed.reason
+  await copyFiles(expected, received, store)
   const confirmed = await context.rpc('conferma_foto', args) as Sent
   // The bucket deletes leftovers after a day.
   await Promise.allSettled(expected.map(file => store.remove(file.upload)))
   return sent(confirmed, context)
+}
+
+async function copyFiles(expected: ReturnType<typeof files>, received: Upload[], store: Archive) {
+  const copies = await Promise.allSettled(expected.map((file, i) => store.copy(file.upload, file.key, received[i].etag)))
+  const failed = copies.find(copy => copy.status === 'rejected')
+  if (failed) throw failed.reason
+}
+
+const expired = () => refuse(410, 'Il rilievo è scaduto. Avvia un nuovo invio.')
+const surveySent = ({ codice, stato, foto }: Survey) => ({ codice, stato, foto })
+
+async function survey(id: string, data: Record<string, unknown>, action: string, context: Context) {
+  if (!context.user) return refuse(401, 'Accedi per inviare un rilievo.')
+  if (action === 'registra') {
+    const shots = data.foto
+    if (!Array.isArray(shots) || shots.length < 2 || shots.length > 60 || shots.some(shot =>
+      !isObject(shot) || typeof shot.id !== 'string' || !uuid.test(shot.id) || !['rilievo', 'verifica'].includes(shot.ruolo as string))) {
+      return refuse(400, 'Il rilievo deve contenere da 2 a 60 foto ordinate con un ruolo valido.')
+    }
+    const result = await context.rpc('registra_rilievo', { dati: { ...data, foto: shots.map(clean) }, autore: context.user }) as Survey | { errore: string } | null
+    if (!result) return refuse(409, 'L’identificativo del rilievo è già in uso.')
+    if ('errore' in result) return result.errore === 'volume'
+      ? refuse(413, 'Il rilievo supera 600 MB, comprese le copie di revisione.')
+      : refuse(429, 'Hai raggiunto il limite di invii o di volume nelle ultime 24 ore.')
+    return result.scaduto ? expired() : reply(200, surveySent(result))
+  }
+
+  const args = { rilievo: id, autore: context.user }
+  const progress = await context.rpc('rilievo_inviato', args) as Survey | null
+  if (!progress) return refuse(404, 'Rilievo non trovato.')
+  if (progress.scaduto) return expired()
+  if (action === 'stato') return reply(200, surveySent(progress))
+
+  const shot = progress.foto.find(file => file.id === data.foto_id)
+  if (!shot) return refuse(404, 'Foto non trovata nel rilievo.')
+  if (shot.caricata_il || progress.stato !== 'in_attesa') return reply(200, surveySent(progress))
+  const shotArgs = { ...args, foto_id: shot.id }
+  const file = await context.rpc('file_rilievo', shotArgs) as Photo | null
+  const current = async () => {
+    const result = await context.rpc('rilievo_inviato', args) as Survey | null
+    if (!result) return refuse(404, 'Rilievo non trovato.')
+    if (result.scaduto) return expired()
+    if (result.stato !== 'in_attesa' || result.foto.find(photo => photo.id === shot.id)?.caricata_il) {
+      return reply(200, surveySent(result))
+    }
+    return null
+  }
+  if (!file) return await current() ?? refuse(409, 'Lo stato del rilievo è cambiato. Riprova.')
+
+  const store = context.archive()
+  if (action === 'carica') return reply(200, { ...surveySent(progress), caricamenti: await uploadLinks(file, store) })
+
+  const expected = files(file)
+  const received = await Promise.all(expected.map(part => store.inspect(part.upload)))
+  if (!received[0] || !received[1]) return await current() ?? refuse(409, 'Il caricamento della foto non è completo. Riprova.')
+  const uploads = [received[0], received[1]]
+  if (expected.some((part, i) => !uploads[i].etag || uploads[i].size !== part.bytes || !matches(uploads[i], part.format))) {
+    return await current() ?? refuse(422, 'La foto ricevuta non è valida. Riprova con i file della bozza.')
+  }
+  const ready = await context.rpc('fissa_file_rilievo', {
+    ...shotArgs, originale: uploads[0].etag, revisione: uploads[1].etag,
+  })
+  if (!ready) return await current() ?? refuse(409, 'I file sono cambiati. Riprova con i file della bozza.')
+  try {
+    await copyFiles(expected, uploads, store)
+  } catch (error) {
+    const result = await current()
+    if (result) return result
+    throw error
+  }
+  const result = await context.rpc('conferma_foto_rilievo', shotArgs) as Survey | null
+  if (!result) return refuse(404, 'Rilievo non trovato.')
+  await Promise.allSettled(expected.map(part => store.remove(part.upload)))
+  return reply(200, surveySent(result))
 }
 
 async function review(id: string, version: unknown, context: Context) {
@@ -100,10 +179,11 @@ export async function handle(request: Request, context: Context) {
   if (request.method !== 'POST') return refuse(405, 'Metodo non consentito.')
   const path = new URL(request.url).pathname
   const reviewing = path.endsWith('/revisione')
+  const surveying = /\/rilievo(?:\/(stato|carica|conferma))?$/.exec(path)
   let data
   try {
     const text = await request.text()
-    if (text.length > maxBody) return refuse(413, 'La scheda è troppo lunga.')
+    if (text.length > (surveying ? 64_000 : maxBody)) return refuse(413, 'La scheda è troppo lunga.')
     data = JSON.parse(text)
   } catch {
     return refuse(400, 'La scheda contiene dati non validi.')
@@ -113,6 +193,7 @@ export async function handle(request: Request, context: Context) {
   }
   try {
     if (reviewing) return await review(data.id, data.versione, context)
+    if (surveying) return await survey(data.id, clean(data), surveying[1] ?? 'registra', context)
     return path.endsWith('/conferma') ? await confirm(data.id, context) : await register(clean(data), context)
   } catch (error) {
     const code = (error as { code?: unknown }).code

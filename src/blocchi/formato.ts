@@ -8,6 +8,7 @@ import { decode, encode, type Kind } from './codice.ts'
  */
 export type Index={
   textures:TextureRecord[]
+  pages?:PageRecord[]
   materials:MaterialRecord[]
   /** One example for each way of drawing, so that all the programs can be compiled at the start. */
   programs:ProgramRecord[]
@@ -16,6 +17,12 @@ export type Index={
   lights:LightRecord[]
   /** Other files, by role. */
   files:Record<string,string>
+}
+
+/** A local colour map replaces the small texture in the same UV space. Only the nearby users ask for it. */
+export type PageRecord={
+  file:string, width:number, height:number, texture:number
+  users:{block:number,box:number[]}[]
 }
 
 /** `picture` is a file of public/data, `photo` an orthophoto, `file` an image painted by the build, `raw` a few pixels in base64. */

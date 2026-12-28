@@ -1,5 +1,6 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { hasDraft } from './bozza.ts'
+import { hasOwnedSurveyDraft, hasSurveyDraft } from './bozza-rilievo.ts'
 import { gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
 import { collectionClient, collectionEnabled, enabledProviders, readProfile, watchSession, type Profile } from './raccolta.ts'
 import { bindPhotoReview } from './revisione.ts'
@@ -10,6 +11,7 @@ const status = byId('account-status')
 const signOut = byId<HTMLButtonElement>('sign-out')
 const retry = byId<HTMLButtonElement>('retry-account')
 const resume = byId('resume-draft')
+const resumeSurvey = byId('resume-survey')
 const login = byId('account-login')
 const emailForm = byId<HTMLFormElement>('email-form')
 const email = byId<HTMLInputElement>('login-email')
@@ -144,6 +146,7 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   login.hidden = !!user
   retry.hidden = content.hidden = historyPanel.hidden = byId('photo-counts').hidden = more.hidden = true
   resume.hidden = reviewPage || !hasDraft()
+  resumeSurvey.hidden = reviewPage || !hasSurveyDraft()
   profile = null
   offset = 0
   list.replaceChildren()
@@ -151,6 +154,12 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   message(status, '')
   message(profileStatus, '')
   if (user) {
+    const author = user
+    if (!reviewPage && resumeSurvey.hidden) {
+      void hasOwnedSurveyDraft(author).then(exists => {
+        if (user === author) resumeSurvey.hidden = !exists
+      }).catch(() => {})
+    }
     email.value = otp.value = ''
     otpForm.hidden = true
     requestOtp.textContent = 'Invia codice'

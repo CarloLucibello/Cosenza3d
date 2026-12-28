@@ -37,6 +37,13 @@ const rawReference = query.get('riferimento')
 const reference = rawReference && /^[a-z0-9_-]{1,140}$/.test(rawReference) ? rawReference : null
 const walking = query.has('piedi')
 let view = readView(query)
+function surveyLink() {
+  const link = document.querySelector<HTMLAnchorElement>('#report-survey')!
+  const target = new URLSearchParams({ rilievo: '' })
+  if (place.value.trim()) target.set('luogo', place.value.trim())
+  if (reference) target.set('riferimento', reference)
+  link.href = './segnala.html?' + target.toString()
+}
 const proposedKind = draft?.kind ?? query.get('tipo')
 if ([...kind.options].some(option => option.value === proposedKind)) kind.value = proposedKind!
 const proposedPlace = query.get('luogo')
@@ -48,6 +55,7 @@ if (draft) {
 }
 if (draft?.photo) attachment.restore(draft.photo)
 attempt = draft?.attempt ?? null
+surveyLink()
 if (resuming) {
   history.replaceState(null, '', location.pathname + (query.size ? '?' + query.toString() : ''))
   showStatus(draft ? 'Bozza ripristinata. Controllala prima di inviarla.' : 'Bozza non disponibile.', !draft)
@@ -128,7 +136,10 @@ function report() {
 }
 
 description.oninput = () => description.setCustomValidity('')
-place.oninput = () => place.setCustomValidity('')
+place.oninput = () => {
+  place.setCustomValidity('')
+  surveyLink()
+}
 source.oninput = () => source.setCustomValidity('')
 form.noValidate = true
 

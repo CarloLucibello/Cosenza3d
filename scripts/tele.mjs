@@ -1,5 +1,6 @@
 // The painted textures at build time: the fonts of the signs and the files.
 import { createRequire } from 'node:module'
+import { readFileSync } from 'node:fs'
 import { GlobalFonts, Image, createCanvas } from '@napi-rs/canvas'
 
 const resolve=createRequire(import.meta.url).resolve
@@ -26,6 +27,25 @@ const small=64*1024, lossy=90, blemish=16, blemished=.006
 const opaque=data=>{
   for (let i=3;i<data.length;i+=4) if (data[i]<255) return false
   return true
+}
+
+/** The same atlas at two resolutions. The compressed levels cannot be flipped at upload time. */
+export async function encodePage(texture) {
+  const {encodeToKTX2}=await import('ktx2-encoder')
+  const source=texture.image??new Image()
+  if (!texture.image) source.src=readFileSync(new URL('../public/data/'+texture.name+'.webp',import.meta.url))
+  const {width,height}=source
+  if (!width || !height || width%4 || height%4) throw new Error('Lati della pagina KTX2 non multipli di quattro')
+  const small=createCanvas(width/4,height/4), g=small.getContext('2d')
+  g.imageSmoothingQuality='high'
+  g.drawImage(source,0,0,small.width,small.height)
+  const canvas=createCanvas(width,height), full=canvas.getContext('2d')
+  full.drawImage(source,0,0)
+  const pixels=full.getImageData(0,0,width,height)
+  const bytes=await encodeToKTX2(pixels.data,{
+    imageDecoder:()=>pixels,enableDebug:false,isUASTC:true,generateMipmap:true,isYFlip:true,isSetKTX2SRGBTransferFunc:true,
+  })
+  return {bytes,width,height,preview:encodeTexture(small).bytes}
 }
 
 /** The share of texels that the file changes by more than `blemish`, in the premultiplied bytes that blending uses. */
