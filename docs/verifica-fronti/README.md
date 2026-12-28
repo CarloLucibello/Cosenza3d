@@ -4,6 +4,8 @@ La [prova del 28 dicembre 2026](prova/README.md) ha confrontato la lettura manua
 
 [Foto e limiti di ogni caso](scelta.md) · [Manifesto delle viste](fronti.json) · [Procedura per il confronto e i tempi](metodo.md)
 
+La [prova per isolati](isolati/README.md) riprende le proposte grezze su questi tre muri e prova una posa condivisa a Bilotti e Kennedy. Comprende un [censimento delle foto mancanti](copertura.md), le [misure sulle aperture](verifica.md), le [ricette per i materiali](materiali.md) e i [dettagli riutilizzabili](dettagli.md).
+
 ## Prima lettura, fuori dal confronto a tempo
 
 | Muro | Porzione leggibile nello scatto di lavoro | Aperture | Prima lettura |
