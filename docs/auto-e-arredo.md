@@ -58,11 +58,11 @@ La costruzione della città (`src/citta.ts`, `src/auto.ts`) toglie ancora le aut
 
 `src/segni.ts` riceve un `Front` per ogni muro dal generatore delle facciate (lato, aperture, balconi) e appende, a istanze, condizionatori (sul muro fra le finestre, o sul pavimento del balcone), pluviali alle estremità del muro, parabole (sui muri che guardano a sud-sud-est, come i satelliti), vasi e piante, stendini e tende arrotolate o a metà. Mai sulle aperture, né sospesi.
 
-Le frequenze vengono dal conteggio su 16 fotografie del catalogo (circa 250 balconi; `popilia-percorsi`, `popilia-piazzale-residenziale`, `nord-241307`, `nord-241309`, `qc-218404`, `qc-287841`, `qc-287842`, `qc-287843`, `ricognizione-via-rivocati-palazzi`, `edificio-corso-2015`, `corso-smith-centrale`, `telesio-balconi`, `piazza-duomo-angolo`, `mancini-carreggiata`, `alimena-eurospar-cornicione-2023`, `cipparrone-martiri`):
+Le frequenze vengono dal conteggio su 16 fotografie (per i condizionatori vale la stima di chi conosce la città, più alta di quanto mostrano le foto, che inquadrano di rado i fronti recenti) del catalogo (circa 250 balconi; `popilia-percorsi`, `popilia-piazzale-residenziale`, `nord-241307`, `nord-241309`, `qc-218404`, `qc-287841`, `qc-287842`, `qc-287843`, `ricognizione-via-rivocati-palazzi`, `edificio-corso-2015`, `corso-smith-centrale`, `telesio-balconi`, `piazza-duomo-angolo`, `mancini-carreggiata`, `alimena-eurospar-cornicione-2023`, `cipparrone-martiri`):
 
 | Segno | Per balcone | Note |
 |---|---:|---|
-| condizionatore | 5% (7% nei palazzi recenti, 1,5% nel centro storico) | negli uffici 15% delle finestre; più sul retro che sul fronte |
+| condizionatore | 5% dei balconi nelle foto; messo a un appartamento su tre o quattro, come a Cosenza (una finestra su otto nei palazzi recenti, una su venticinque nel centro storico) | negli uffici il doppio; più sul retro che sul fronte |
 | vaso o pianta | 14% | 30% nei fronti vecchi |
 | stendino | 6% | 9% sul retro |
 | parabola | 6% | solo sui palazzi non storici |

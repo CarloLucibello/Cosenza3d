@@ -15,18 +15,13 @@ renderer.shadowMap.type=THREE.PCFSoftShadowMap
 const camera=new THREE.PerspectiveCamera(60,1,.2,12000)
 const clock={value:0}
 const panorama=await new THREE.TextureLoader().loadAsync('/data/sky.webp')
-const asphalt=await new THREE.TextureLoader().loadAsync('/data/asphalt.webp')
-asphalt.wrapS=asphalt.wrapT=THREE.RepeatWrapping
-asphalt.colorSpace=THREE.SRGBColorSpace
-asphalt.repeat.set(30,30)
-asphalt.anisotropy=8
 
 const triangles:Record<string,number>={}
 async function show(p:Pose) {
   setPhone(p.phone)
   const scene=new THREE.Scene()
   const light=daylight(scene,p.phone,panorama,p.hour,'2026-04-22')
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({map:asphalt,color:0xb0b0b0}))
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(400,400).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({color:0x5b5c60}))
   ground.receiveShadow=true
   scene.add(ground)
   const material=carMaterial(), color=new THREE.Color()

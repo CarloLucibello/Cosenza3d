@@ -25,19 +25,18 @@ const canvas=[0x6c8a72,0xc9b27a,0xe6e0cc,0xb87c68]
 
 function models() {
   // An outdoor unit of an air conditioner, on its brackets: 0.8 m wide, 0.55 high, 0.3 deep.
-  const unit=()=>model([block(.8,.55,.3,0xffffff,[0,.355,.15]),block(.52,.4,.012,0x8e9290,[-.06,.38,.305]),block(.12,.4,.012,0xc6c8c4,[.28,.38,.305]),
-    block(.05,.05,.27,0x555759,[-.3,.05,.13]),block(.05,.05,.27,0x555759,[.3,.05,.13])])
+  const unit=()=>model([block(.8,.55,.3,0xffffff,[0,.355,.15]),block(.52,.4,.012,0x8e9290,[-.06,.38,.305]),block(.8,.05,.27,0x555759,[0,.05,.13])])
   // Awnings are 1 m wide and are stretched to the balcony: a panel of stripes that slopes out and down, and a valance.
   const stripes=(count:number,reach:number,drop:number)=>{
     const length=Math.hypot(reach,drop), turn=Math.atan2(reach,-drop)
     return model([...Array.from({length:count},(_,k)=>piece(new THREE.PlaneGeometry(1/count,length).rotateX(turn),k%2?0xffffff:0xa6a6a0,[(k+.5)/count-.5,-drop/2,reach/2])),
       block(1,.16,.01,0xdedcd2,[0,-drop-.08,reach])])
   }
-  const rolled=model([piece(new THREE.CylinderGeometry(.09,.09,1,10).rotateZ(Math.PI/2),0xffffff,[0,0,.12]),block(1,.02,.14,0xdedede,[0,-.1,.06]),block(.04,.2,.1,0x5a5a5a,[-.47,-.08,.05]),block(.04,.2,.1,0x5a5a5a,[.47,-.08,.05])])
+  const rolled=model([piece(new THREE.CylinderGeometry(.09,.09,1,6).rotateZ(Math.PI/2),0xffffff,[0,0,.12]),block(1,.02,.14,0xdedede,[0,-.1,.06]),block(.04,.2,.1,0x5a5a5a,[-.47,-.08,.05]),block(.04,.2,.1,0x5a5a5a,[.47,-.08,.05])])
   const pipe=model([tube(.045,.045,0,1,6,0xffffff)])
   const dish=model([piece(new THREE.CircleGeometry(.32,10),0xe4e6e3,[0,0,.1]),tube(.02,.02,-.25,0,5,0x777a7c,[0,0,.04]),block(.025,.025,.3,0x555555,[0,.06,.25])]).rotateX(-.6)
-  const pot=(flowers:boolean)=>model([tube(.12,.15,0,.26,8,0x9c5a3d),piece(new THREE.IcosahedronGeometry(.21,0),0x547a42,[0,.42,0]),piece(new THREE.IcosahedronGeometry(.14,0),0x66903f,[.1,.55,.04]),
-    ...(flowers?[[0,.62,.1],[-.14,.5,.14],[.16,.58,.12],[.04,.7,-.04]].map(at=>piece(new THREE.IcosahedronGeometry(.045,0),at[1]>.6?0xd8566b:0xf0eadf,at as [number,number,number])):[])])
+  const pot=(flowers:boolean)=>model([tube(.12,.15,0,.26,6,0x9c5a3d),piece(new THREE.IcosahedronGeometry(.22,0),0x547a42,[0,.44,0]),
+    ...(flowers?[[0,.66,.1],[-.14,.52,.15],[.16,.6,.12]].map(at=>piece(new THREE.OctahedronGeometry(.05,0),at[1]>.6?0xd8566b:0xf0eadf,at as [number,number,number])):[])])
   // A rack with some clothes: a frame 1 m wide and 1.1 m tall.
   const rack=model([block(.04,1.1,.04,0x9ea1a3,[-.5,.55,0]),block(.04,1.1,.04,0x9ea1a3,[.5,.55,0]),block(1,.025,.025,0x9ea1a3,[0,1.1,0]),block(1,.025,.025,0x9ea1a3,[0,.8,0]),
     ...[[-.36,0xe8e8e2],[-.12,0x6f93b8],[.12,0xc86c6c],[.36,0xf0e4a8]].map(([x,hex])=>block(.2,.55,.01,hex as number,[x as number,.78,0]))])
@@ -68,7 +67,8 @@ export function facadeDetails(scene:THREE.Object3D,fronts:Front[],mobile:boolean
     const behind=side==='retro'?1:side==='fianco'?.7:.4
     const flats=front.use==='residential' || front.use==='other'
     const residential=flats?1:.5
-    const ac=(modern?.07:old?.015:.04)*(.45+behind)*(flats?1:2.2)
+    // One flat in three or four has its unit on the street fronts too: a window in every two or three.
+    const ac=(modern?.12:old?.04:.08)*(.7+.4*behind)*(flats?1:1.6)
     // Downpipes at the ends of the wall, where no window is.
     for (const end of [0,1]) {
       if (rng()>(quiet?.2:.5)) continue
@@ -92,11 +92,11 @@ export function facadeDetails(scene:THREE.Object3D,fronts:Front[],mobile:boolean
       gaps.push([from,1])
       for (const [g0,g1] of gaps) {
         const room=(g1-g0)*length
-        if (room<1.5) continue
+        if (room<1.3) continue
         const t=(g0+g1)/2, unit=.4/length
-        if (g0===0 || g1===1) { if (room<1.4+.5) continue }
+        if ((g0===0 || g1===1) && room<1.7) continue
         if (slabs.some(b=>t+unit>b.from-.4/length && t-unit<b.to+.4/length)) continue
-        if (rng()<ac*.6*(floorY>front.foot+2?1:0)) put('unit',front,t+(g1===1?-.2:g0===0?.2:0)/length,floorY+1.72,0,[1,1,1],pick(white,rng()))
+        if (floorY>front.foot+1.5 && rng()<ac) put('unit',front,t+(g1===1?-.2:g0===0?.2:0)/length,floorY+1.72,0,[1,1,1],pick(white,rng()))
       }
     }
     // Per balcony.
@@ -106,8 +106,8 @@ export function facadeDetails(scene:THREE.Object3D,fronts:Front[],mobile:boolean
       const edge=b.depth-.12, y=b.y+.02
       const middle=(b.from+b.to)/2
       if (rng()<ac*.7) put('unit',front,b.from+(.45+.4*rng())/length,y+.14,.1,[1,1,1],pick(white,rng()))
-      if (rng()<(old&&quiet?.3:.17)*residential) {
-        const pots=1+Math.floor(rng()*Math.min(3,wide/.9))
+      if (rng()<(old&&quiet?.26:.13)*residential) {
+        const pots=1+Math.floor(rng()*Math.min(2,wide/.9))
         for (let k=0;k<pots;k++) put(rng()<.45?'flowers':'pot',front,b.from+(.3+(wide-.6)*rng())/length,y,edge,[.85+.5*rng(),.85+.4*rng(),.85+.5*rng()])
       }
       if (rng()<(side==='fronte'?.03:.09)*residential && wide>1.3) put('rack',front,middle,y,b.depth*.55,[Math.min(1.4,wide/1.5),1,1])

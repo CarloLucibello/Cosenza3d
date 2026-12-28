@@ -28,7 +28,7 @@ export const squareOf=(x:number,z:number)=>{
   const x0=Math.floor(x/250)*250, z0=Math.floor(z/250)*250
   return new THREE.Box3(new THREE.Vector3(x0,-100,z0),new THREE.Vector3(x0+250,700,z0+250))
 }
-export const reach=(mobile:boolean)=>mobile?45:110
+export const reach=(mobile:boolean)=>mobile?45:90
 
 /** One mesh in every square of 250 m. */
 export function populate(scene:THREE.Object3D,name:string,geometry:THREE.BufferGeometry,material:THREE.Material,spots:Spot[],range:number) {
@@ -49,12 +49,11 @@ const bins=[0x4f5d52,0x3d6b8f,0xd8b830,0x4a8049,0x7b5a3c,0x6b6e70]
 
 function models() {
   // Waste container of the kerb: a box with a lid and a flap.
-  const container=model([block(1.3,.95,1.1,0xffffff,[0,.62,0]),block(1.36,.08,1.16,0xc4c4c4,[0,1.13,0]),block(.5,.08,.06,0x2a2a2a,[0,1.0,.58]),
-    ...[[-.5,.4],[.5,.4],[-.5,-.4],[.5,-.4]].map(([x,z])=>tube(.05,.05,0,.15,6,0x222222,[x,0,z]))])
+  const container=model([block(1.3,1,1.1,0xffffff,[0,.62,0]),block(1.36,.08,1.16,0xc4c4c4,[0,1.16,0]),block(.5,.08,.06,0x2a2a2a,[0,1.0,.58])])
   const wheelie=model([block(.48,.8,.55,0xffffff,[0,.5,0]),block(.52,.05,.6,0xc4c4c4,[0,.92,0]),tube(.06,.06,.05,.16,6,0x1d1d1d,[0,0,-.22])])
-  const litter=model([tube(.17,.19,.72,1.1,8,0x3f5a46),tube(.03,.03,0,.72,6,0x555555),tube(.17,.17,1.1,1.12,8,0x2f4536)])
+  const litter=model([tube(.17,.19,.72,1.1,6,0x3f5a46),tube(.03,.03,0,.72,4,0x555555)])
   const cabinet=model([block(.95,1.55,.4,0x9fa69a,[0,.78,0]),block(.44,1.4,.02,0x8d948a,[-.23,.78,.21]),block(.44,1.4,.02,0x8d948a,[.23,.78,.21]),block(1,.06,.44,0x777d73,[0,1.57,0])])
-  const bollard=model([tube(.07,.06,0,.9,8,0x55585a),tube(.065,.065,.62,.68,8,0xe0e0dc),tube(.07,.07,.88,.9,8,0x3d3f41)])
+  const bollard=model([tube(.07,.06,0,.9,6,0x55585a),tube(.065,.065,.62,.68,6,0xe0e0dc)])
   const bench=model([block(1.7,.05,.42,0x7b5a3c,[0,.46,0]),block(1.7,.05,.1,0x7b5a3c,[0,.86,-.24]),block(.06,.45,.06,0x3b3d3e,[-.7,.22,0]),block(.06,.45,.06,0x3b3d3e,[.7,.22,0]),
     block(.05,.45,.05,0x3b3d3e,[-.7,.66,-.24]),block(.05,.45,.05,0x3b3d3e,[.7,.66,-.24])])
   const post=(faces:THREE.BufferGeometry[])=>model([tube(.035,.035,0,2.45,6,0x7b7e80),...faces])
@@ -66,7 +65,7 @@ function models() {
   const yielding=post([piece(new THREE.CircleGeometry(.4,3).rotateZ(-Math.PI/2),0x888888,[0,2.22,.045]),piece(new THREE.CircleGeometry(.4,3).rotateZ(-Math.PI/2),0xb12a22,[0,2.22,.056]),
     piece(new THREE.CircleGeometry(.27,3).rotateZ(-Math.PI/2),0xf0f0f0,[0,2.22,.062])])
   // A wooden pole of the electric and telephone lines, with a cross arm and three insulators.
-  const pole=model([tube(.17,.1,0,8.6,8,0xffffff),block(1.6,.09,.09,0x4a3b2e,[0,8.15,0]),...[-.7,0,.7].map(x=>tube(.03,.03,0,.12,5,0xd8d8cc,[x,8.2,0]))])
+  const pole=model([tube(.17,.1,0,8.6,6,0xffffff),block(1.6,.09,.09,0x4a3b2e,[0,8.15,0])])
   return {container,wheelie,litter,cabinet,bollard,bench,crossing,forbidden,stop,yielding,pole}
 }
 const sizes:Record<string,[number,number]>={container:[1.35,1.15],wheelie:[.5,.6],litter:[.4,.4],cabinet:[1,.44],bollard:[.14,.14],bench:[1.7,.45],crossing:[.1,.1],forbidden:[.1,.1],stop:[.1,.1],yielding:[.1,.1],pole:[.35,.35]}

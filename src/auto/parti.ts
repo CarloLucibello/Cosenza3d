@@ -11,14 +11,14 @@ const mix=(a:number,b:number,t:number)=>{
 type Outline=(u:number)=>[number,number]
 type Triangle={a:number,b:number,c:number}
 
-/** The triangles of a shape that look towards the nose (`end` 1) or the tail (-1). */
-function facing(shape:Shape,end:number):Triangle[] {
+/** The triangles that look towards the nose (`end` 1) or the tail (-1) and lie beyond `from`: not those of a wheel arch, which look both ways. */
+function facing(shape:Shape,end:number,from:number):Triangle[] {
   const out:Triangle[]=[]
   const p=(i:number):V3=>[shape.position[3*i],shape.position[3*i+1],shape.position[3*i+2]]
   for (let t=0;t<shape.triangles;t++) {
     const [a,b,c]=[shape.index[3*t],shape.index[3*t+1],shape.index[3*t+2]]
     const n=unit(cross(sub(p(b),p(a)),sub(p(c),p(a))))
-    if (end*n[0]>.15) out.push({a,b,c})
+    if (end*n[0]>.15 && [a,b,c].every(i=>end*shape.position[3*i]>=from)) out.push({a,b,c})
   }
   return out
 }
@@ -85,7 +85,7 @@ const rounded=(y:number,height:number,power=6):Outline=>u=>{
 /** Head lamps, grille and plate on the nose; tail lamps and plate on the tail. */
 export function fascia(shape:Shape,body:Body,rich:boolean) {
   const {s}=body, W=s.W/2, nose=s.line[0][1]
-  const front=facing(shape,1), back=facing(shape,-1), steps=rich?8:2
+  const front=facing(shape,1,s.L/2-s.nose-.03), back=facing(shape,-1,s.L/2-s.tail-.03), steps=rich?8:2
   const [gw,gh,gy]=s.grille, [iw,ih,iy]=s.intake, [dw,dh,dy]=s.diffuser
   for (const sgn of [-1,1]) {
     // Head lamp, from the grille to the fender: tall at the inner end, thin and rounded at the outer, in a dark bezel.
