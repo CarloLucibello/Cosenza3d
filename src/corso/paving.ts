@@ -2,9 +2,10 @@ import * as THREE from 'three'
 import { grid, type Ground, type Point } from '../geo.ts'
 import { paved } from '../superfici.ts'
 
+// `band` is a row of single slabs, with joints across it only. `worn` stones differ less from one another and have older joints.
 // `seamless` is concrete with exposed gravel, or asphalt: grain and no joints.
-const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6}
-export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number }
+const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6,band:7}
+export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number, worn?:boolean }
 
 const cross=(o:Point,a:Point,b:Point)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
 
@@ -27,7 +28,7 @@ function course(x:number,z:number):Point {
 /** Cuts flat shapes along the triangles of the terrain, so that they lie on it exactly. */
 export function pavement(slabs:Slab[],ground:Ground) {
   const position:number[]=[], colors:number[]=[], style:number[]=[], uv:number[]=[], tint=new THREE.Color(), {step}=grid
-  for (const {ring,holes=[],color,kind='slabs',lift=.035} of slabs) {
+  for (const {ring,holes=[],color,kind='slabs',lift=.035,worn=false} of slabs) {
     tint.set(color)
     const [[x0,z0],[x1,z1]]=ring, length=Math.hypot(x1-x0,z1-z0)
     const dx=(x1-x0)/length, dz=(z1-z0)/length
@@ -46,8 +47,8 @@ export function pavement(slabs:Slab[],ground:Ground) {
             for (let k=1;k<piece.length-1;k++) for (const p of [piece[0],piece[k+1],piece[k]]) {
               position.push(p[0],ground(...p)+lift,p[1])
               colors.push(tint.r,tint.g,tint.b)
-              style.push(styles[kind])
-              if (kind==='grooves' || kind==='tile' || kind==='inlay') {
+              style.push(styles[kind]+(worn?.25:0))
+              if (kind==='grooves' || kind==='tile' || kind==='inlay' || kind==='band') {
                 const u=p[0]-x0, v=p[1]-z0
                 uv.push(v*dx-u*dz,u*dx+v*dz)
               } else uv.push(...course(...p))

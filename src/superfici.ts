@@ -10,9 +10,10 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
       `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {
         bool arcs=vStyle>.5 && vStyle<1.5;
-        bool seamless=vStyle>5.5;
-        bool setts=arcs || (vStyle>4.5 && !seamless);
-        vec2 size=setts?vec2(.1):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
+        bool band=vStyle>6.5, seamless=vStyle>5.5 && !band;
+        bool setts=arcs || (vStyle>4.5 && !seamless && !band);
+        float worn=step(.2,fract(vStyle+.05));
+        vec2 size=setts?vec2(.1):band?vec2(1000.,.66):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
         vec2 q=vStone/size, pixel=fwidth(q);
         if (arcs) {
           // Circular courses with radial joints, staggered by half a stone.
@@ -20,19 +21,25 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
           q.y+=sqrt(1.12-x*x)/size.y;
           q.x-=(fract(q.y)-.5)*x;
         }
+        if (band) q.x=.5;
         if (vStyle<2.5) q.x+=.5*mod(floor(q.y),2.);
         float detail=1.-smoothstep(.32,1.35,max(pixel.x,pixel.y));
         vec2 edge=.5-abs(fract(q)-.5);
         float chip=h21(floor(vStone*96.))-.5;
         float gap=min(edge.x,edge.y)+(setts?.045:.009)*chip;
-        float joint=1.-smoothstep(.0,setts?.10:.027,gap);
+        float joint=1.-smoothstep(.0,setts?mix(.10,.17,worn):.027,gap);
         float shade=h21(floor(q))-.5, hue=h21(floor(q)+71.)-.5;
         vec3 stone=vec3(shade*(setts?.52:.29))+hue*vec3(.21,.015,-.09);
         if (!setts && (vStyle>2.5 || vStyle<.5)) stone*=.38;
+        stone*=mix(1.,.42,worn);
+        // Worn setts: rounded stones, and gaps that are pale with mortar in some patches and dark with moss in others.
+        float mortar=smoothstep(.3,.7,.5+.5*sin(1.7*vStone.x+2.*sin(1.1*vStone.y)));
+        if (setts) stone+=worn*(.12*smoothstep(.05,.4,gap)-.07);
+        vec3 seam=setts?mix(vec3(.32),mix(vec3(-.44,-.34,-.5),vec3(.16),mortar),worn):vec3(-.33);
         if (seamless) { stone=vec3(.55*chip*(1.-smoothstep(.004,.03,max(fwidth(vStone.x),fwidth(vStone.y))))); joint=0.; }
         if (vStyle>2.5 && vStyle<3.5)
           stone+=.09*cos(vStone.x*125.664)*(1.-smoothstep(.03,.16,pixel.x));
-        diffuseColor.rgb*=1.+detail*(stone+chip*.09+joint*(setts?.32:-.33));
+        diffuseColor.rgb*=1.+detail*(stone+chip*.09+joint*seam);
       }`)
   }
 })

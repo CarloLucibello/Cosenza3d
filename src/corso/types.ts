@@ -16,6 +16,7 @@ export type Look = {
   wall: string
   brick?: boolean                           // exposed brickwork
   trim?: string                             // frames, string courses and cornice
+  slabs?: string                            // balconies, eaves, string courses and the surround of F, where they differ from `trim`
   base?: string                             // ground floor cladding, default a lighter wall colour
   rustic?: boolean                          // horizontal joints on the ground floor
   quoins?: string                           // colour of the corner blocks
@@ -26,9 +27,11 @@ export type Look = {
   railColor?: string
   railBase?: { height: number, color: string } // solid parapet under the railing
   awning?: string | null                    // shop awnings
+  boards?: boolean                          // generic boards over the shop windows, on by default
   bands?: boolean                           // string course at every floor
   pilasters?: string                        // vertical strips between bays
   front?: number                            // height of the shop windows, default 3.15 m, and of the porticoes O where above 4.2 m
+  portal?: number                           // height of the F openings, default 2.65 m
   pier?: number                             // width of the piers between the O openings of a portico, default 0.55 m
   spandrel?: { color: string, motif?: string } // panel below a W window, optionally with a diamond motif
   loggiaColor?: string                      // inner walls of a recessed loggia
@@ -81,8 +84,9 @@ export type Palazzo = {
   look: Look
   sides?: Record<number, Side>              // by index of the side ring[i] → ring[i+1]
   // court = ridge halfway between the outline and a courtyard with as many corners
-  // pitch = rise over run (0.3), over = eaves overhang in metres (0.6), under .05 no eaves and no cornice, attic = parapet height of a flat roof (0.95)
-  roof: { kind: 'hip' | 'gable' | 'court' | 'flat', color?: string, pitch?: number, over?: number, attic?: number, equipment?: boolean } // rooftop heads and equipment, enabled by default
+  // pitch = rise over run (0.3), over = eaves overhang in metres (0.6), under .05 no eaves and no cornice, attic = parapet height of a flat roof (0.95),
+  // joined = side of the ring where the ridge runs on into the next volume, without a slope
+  roof: { kind: 'hip' | 'gable' | 'court' | 'flat', color?: string, pitch?: number, over?: number, attic?: number, joined?: number, equipment?: boolean } // rooftop heads and equipment, enabled by default
 }
 
 /** `replace` lists the EUBUCCO ids that the buildings stand for, whole blocks only. */

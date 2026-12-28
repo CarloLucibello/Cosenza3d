@@ -8,7 +8,7 @@ import { palazzi as model } from '../src/corso/palazzo.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
-  'Corpi bassi interni (est)': [724, 0], 'Palazzo ocra con tetto a falde, Corso (est) 2': [856.5, 0], 'Corpo orientale di 607a (est)': [788.6, 0],
+  'Corpi bassi interni (est)': [724, 0], 'Palazzo crema con lesene grigie, Corso (est)': [1518.4, 0], 'Corpo orientale di 607a (est)': [788.6, 0],
   'Annesso basso con terrazza e pergola, sotto la soletta (est)': [323.1, 0], 'Soletta bianca con balconi grigi (BNL)': [371.5, 0],
   'Palazzo a corte (71ed), Corso (est)': [3678, 0], 'Corpi interni e corte (ovest A)': [1790.2, 0], 'Banca Intesa Sanpaolo (lame bianche)': [508.6, 0],
   'Palazzo ovest (Corso) B2': [758, 0], 'Corpo alto retrostante (ovest C)': [470.1, 0], 'Corpi interni (ovest C)': [781, 0],

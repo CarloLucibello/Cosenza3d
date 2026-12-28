@@ -51,15 +51,50 @@ function chain(from:Point,to:Point,count:number,step=8.95,half=3.3):Slab[] {
   return slabs
 }
 
+// Viale Trieste to Via Piave, measured on five street photographs of 28 December 2026 rectified to the ground and on the 2024 AGEA
+// orthophoto: two chains of cells, a lane of slabs between them, square setts along the fronts and wherever the bands step inwards.
+export const SOUTH={ from:[-302.55,-590.5] as Point, u:[.3722,.9281] as Point, step:8.98, first:-5, last:3, east:14.2 }
+// Tones of this stretch against a daylight photograph of March 2026: less red than the common stones once lit.
+const setts='#736b66', stone='#6d6a69', pale='#b2a898'
+const south=():Slab[]=>{
+  const {from,u,step,first,last,east}=SOUTH
+  const at=(t:number,s:number):Point=>[from[0]+u[0]*t+u[1]*s,from[1]+u[1]*t-u[0]*s]
+  const area=(t0:number,t1:number,s0:number,s1:number)=>[at(t0,s0),at(t1,s0),at(t1,s1),at(t0,s1)]
+  /** Outline of a chain, `grow` metres outside the middle of its pale band. */
+  const cells=(axis:number,grow:number)=>{
+    const outer=3.15+grow, inner=1.65+grow, niche=1.1-grow
+    const side=[[(first-.5)*step+1.5-grow,outer]]
+    for (let k=first;k<last;k++) {
+      const b=(k+.5)*step
+      side.push([b-niche,outer],[b-niche,inner],[b+niche,inner],[b+niche,outer])
+    }
+    side.push([(last+.5)*step-1.5+grow,outer])
+    return [...side.map(([t,s])=>at(t,axis+s)),...side.reverse().map(([t,s])=>at(t,axis-s))]
+  }
+  /** Pale band around a chain, one slab wide: every side takes the corner where it ends. */
+  const course=(path:Point[],width:number)=>path.map((a,i):Slab=>{
+    const b=path[(i+1)%path.length], d=unit(a,b), half=width/2
+    return { ...rect([(a[0]+b[0])/2+d[0]*half,(a[1]+b[1])/2+d[1]*half],d,Math.hypot(b[0]-a[0],b[1]-a[1]),width,pale), kind:'band', lift:.055 }
+  })
+  const slabs:Slab[]=[
+    { ring:[at(30.2,-5),at(-.2,-4.9),[-317.6,-584.2],[-320.6,-594.3],at(-11.2,-4.2),at(-47.1,-3.7),at(-50,-3.9),at(-50,20.2),at(-47.1,20.3),at(-20.4,19.9),at(30,20.1)], color:setts, kind:'inlay', lift:.04 },
+    { ring:area(-50,29.9,4.7,9.35), color:stone, kind:'slabs', lift:.045 },
+    { ring:area(-50,23.5,9.35,9.9), color:pale, kind:'band', lift:.055 }
+  ]
+  for (const axis of [0,east]) {
+    slabs.push({ ring:cells(axis,.525), color:stone, kind:'slabs', lift:.045 },...course(cells(axis,0),.55))
+    for (let k=first;k<=last;k++) slabs.push({...rect(at(k*step,axis),u,2.55,2.55,setts),kind:'inlay',lift:.05},{...rect(at(k*step,axis),u,1.35,1.35,pale),lift:.055})
+  }
+  return slabs.map(s=>({ ...s, worn:true }))
+}
+
 function bands():Slab[] {
   const s:Slab[]=[]
   // Piazza Carratelli: cells, then two nested U frames
   s.push(...chain([-280.4,-543.0],[-267.5,-509.6],5))
   s.push(line([[-249.3,-510.0],[-267.9,-503.2],[-256.1,-473.2],[-247.1,-476.8]],1.2),line([[-249.0,-504.7],[-261.1,-500.4],[-253.2,-480.0],[-250.7,-481.1]],.8))
   s.push(rect([-251,-468],unit([0,0],[.358,.934]),1,1))
-  // from Viale Trieste to Via Piave: the same chain
-  s.push(...chain([-315.9,-632.7],[-299.4,-591.1],9))
-  s.push(line([[-304.5,-631.4],[-300.5,-621.4],[-294.5,-608.2],[-287.7,-592.7],[-284.1,-583.6],[-279.5,-572.7],[-277.7,-567.3]],.5))
+  s.push(...south())
   // Via Piave to Via Isonzo: straight strip with square tiles to the west and dashes to the east
   const axis=unit([-340.5,-703.2],[-318.6,-647.7])
   s.push({...line([[-340.5,-703.2],[-318.6,-647.7]],.6),kind:'grooves'})
