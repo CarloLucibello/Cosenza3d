@@ -13,13 +13,20 @@ export async function loadSurfaces(picture:(name:string,halve?:boolean)=>Promise
     texture.wrapS=texture.wrapT=THREE.RepeatWrapping
     texture.anisotropy=mobile?2:4
     if (name==='roof' || name==='roof-normal') texture.repeat.set(2,2)
-    if (!name.endsWith('-normal')) texture.colorSpace=THREE.SRGBColorSpace
+    if (!name.endsWith('-normal') && !name.startsWith('suolo-')) texture.colorSpace=THREE.SRGBColorSpace
+    if (name==='suolo-classi') {
+      // One byte per square of the ground, read exactly: no filtering, no mipmaps, one channel.
+      texture.wrapS=texture.wrapT=THREE.ClampToEdgeWrapping
+      texture.magFilter=texture.minFilter=THREE.NearestFilter
+      texture.generateMipmaps=false
+      texture.format=THREE.RedFormat
+    }
     keep(name,texture)
     return texture
   }
   const [soil,...others]=await Promise.all([
     load('soil','soil'),load('patina','patina'),load('roof','tiles'),
-    load('asphalt','asphalt'),
+    load('suolo-classi','suolo'),load('suolo-dettaglio','suolo-dettaglio'),
     load('masonry','masonry'),load('duomo-stone','duomo-stone'),
     mobile?null:load('roof-normal','tiles-normal'),
     mobile?null:load('masonry-normal','masonry-normal')

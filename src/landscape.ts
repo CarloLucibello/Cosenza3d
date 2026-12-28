@@ -165,7 +165,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       for (let q=0;q<4;q++) direct(first+m*m+q,x,y,z)
     }
     await nextTask()
-    const materials=layer.map(({photo,area,over=[]})=>paintGround(new THREE.MeshLambertMaterial({map:named(photo)}),area,over,close && streets))
+    const materials=layer.map(({photo,area,over=[]})=>paintGround(new THREE.MeshLambertMaterial({map:named(photo)}),area,over,close && streets,mobile))
     const slot=new Int32Array(count).fill(-1)
     // Each mesh has vertices of its own: the GPU receives only the ground that comes into view.
     const add=(key:number,indices:number[],parent:THREE.Object3D,bounds=new THREE.Box3())=>{

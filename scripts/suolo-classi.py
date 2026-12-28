@@ -65,7 +65,7 @@ PROTOTYPES = [
     (9, INCOLTO, (1.06, .54, .30, -.13, 2.02)),  # scrub and dry grass
     (10, CROWN, (1.07, .58, .23, -.24, 1.12)),  # dense shrubs
     (11, ERBA, (1.23, .73, .59, .01, .55)),  # lush grass
-    (12, CEMENTO, (1.96, -.26, .46, .67, .40)),  # pale flat yards
+    (12, ASFALTO, (1.96, -.26, .46, .67, .40)),  # worn pale asphalt
     (13, INCOLTO, (1.90, -.55, .71, 1.15, 1.88)),  # rows of vines on dry grass
     (14, ASFALTO, (1.95, -.17, .53, .67, 1.65)),  # car parks with cars
     (15, CROWN, (1.20, -.05, .39, .44, 2.97)),
@@ -126,7 +126,8 @@ def game_masks():
     layers = {name: Image.new("L", size["m"]) for name in ("road", "path", "pave", "water")}
     draws = {name: ImageDraw.Draw(im) for name, im in layers.items()}
     for (points, width), style in zip(roads, marks["styles"]):
-        draw_lines(draws["path" if style in ("paving", "steps") else "road"], [(points, width)], 1)
+        # Narrower than the carriageway: the shoulders are what the orthophoto says they are.
+        draw_lines(draws["path" if style in ("paving", "steps") else "road"], [(points, width - (0 if style in ("paving", "steps") else 1.6))], 1)
     for network in networks:
         draw_lines(draws["water"], [(r["p"], r["w"]) for r in network["rivers"]], 1)
         draw_lines(draws["road"], [(b["p"], b["w"]) for b in network.get("bridges", [])], 1)
@@ -254,12 +255,16 @@ def nearest(valid, values, reach=None):
     return out
 
 
-def classify(kinds, masks, houses1m, osm):
+def classify(kinds, feature, masks, houses1m, osm):
     """Combines the evidence on the grid of 1 m."""
     road, path, pave, water = (masks[k] for k in ("road", "path", "pave", "water"))
     density = ndi.uniform_filter(houses1m.astype(np.float32), 61)  # share of houses within 30 m
     town = density > .22
     out = kinds.copy()
+    built = ndi.distance_transform_edt(~(road | pave | path | houses1m)) < 14
+    # Shade and far-off dark grey are not asphalt: it lies where cars go, and in the sun.
+    stray = (out == ASFALTO) & ~osm["parcheggio"] & (~built | (feature[..., 0] < .95))
+    out[stray & ~(road | pave | path)] = CROWN
     near = ndi.binary_dilation(houses1m, iterations=3)
     # Walls lean over the foot of the houses and cast shade: the ground there is read from farther off.
     out[near & ~houses1m] = CROWN
@@ -361,11 +366,12 @@ def main():
     clock(f"orthophoto {ortho.shape[1]}×{ortho.shape[0]}")
     houses, masks = game_masks()
     clock("game outlines")
-    kinds = prototypes(features(ortho))
+    feature = features(ortho)
+    kinds = prototypes(feature)
     clock("colour classes")
     houses1m = houses.reshape(houses.shape[0] // 2, 2, houses.shape[1] // 2, 2).mean((1, 3)) > .5
     osm = rasterise_osm(kinds.shape)
-    grid, town = classify(kinds, masks, houses1m, osm)
+    grid, town = classify(kinds, feature, masks, houses1m, osm)
     clock("combined")
     cells = drop_islands(to_cells(majority(grid, 7)), 14)
     # Squares whose centre lies in a house are unknown: the shader leaves them out of the blend.

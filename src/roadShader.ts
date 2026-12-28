@@ -13,7 +13,6 @@ export const columns=Math.ceil(cityTile.width/cell), rows=Math.ceil(cityTile.dep
 
 const roadShader=/* glsl */`
 uniform highp sampler2D streetIndex, streetData;
-uniform sampler2D asphaltMap;
 ivec2 streetAddress(int i) { return ivec2(i%streetStride, i/streetStride); }
 int streetAt(int i) { return int(texelFetch(streetIndex,streetAddress(i),0).r); }
 
@@ -54,7 +53,7 @@ vec3 streets(vec3 ground, vec2 point, float range) {
   int i=cell.x+streetGrid.x*cell.y, first=streetAt(i), last=streetAt(i+1);
   float best=-100., edge=-100., radius=0., across=0., along=0., zebra=0., crossing=100.;
   int kind=road_base;
-  vec2 axis=vec2(0.);
+  vec2 axis=vec2(0.), outward=vec2(0.);
   bool junction=false;
   for (int j=first;j<last;j++) {
     int index=streetAt(j);
@@ -86,6 +85,7 @@ vec3 streets(vec3 ground, vec2 point, float range) {
       best=score; kind=k; edge=depth; radius=info.y;
       along=info.w+s;
       across=sign(d)*(info.y-depth);
+      outward=vec2(-line.w,line.z)*sign(d);
     }
   }
   if (kind==road_base) return ground;
@@ -101,10 +101,11 @@ vec3 streets(vec3 ground, vec2 point, float range) {
   vec2 uv=vec2(along,across);
   float wear=n2(point*.26)-.5;
   float broad=n2(point*.07)-.5;
-  vec2 broken=point/3.2+vec2(.31*broad,.19*wear);
-  float grain=textureGrad(asphaltMap,broken,gx/3.2,gy/3.2).g*9.3-1.;
+  vec2 broken=point/1.2+vec2(.31*broad,.19*wear);
+  float grain=(textureGrad(groundDetail,broken,gx/1.2,gy/1.2).a-.5)*2.7;
   grain=max(grain,-.32+min(.0,wear*.83));
   vec3 color;
+  float kerbed=1.;
   if (kind==road_mancini) {
     color=vec3(.347,.103,.096)*(1.+grain*.3+wear*.38+broad*.27);
     float white=max(band(edge-.095,.047,px),band(across,.05,px)*band(mod(along,2.)-1.,.51,px));
@@ -119,22 +120,49 @@ vec3 streets(vec3 ground, vec2 point, float range) {
     } else color*=slabs(uv,vec2(.46,.64),px);
     color*=1.+grain*.14+wear*.21;
   } else {
-    float base=kind==road_stadi?.106:kind==road_magna?.18:kind==road_street?.154:.141;
+    float base=kind==road_stadi?.12:kind==road_magna?.19:kind==road_street?.185:.17;
     float roundabout=length(point-vec2(-1381.1,-2259.1));
     base=mix(.078,base,smoothstep(29.,50.,roundabout));
     float lane=radius*.51;
     float tracks=band(abs(dist-lane)-.79,.25,.32);
     mat2 bias=mat2(.113,.06,-.06,.113);
-    float grit=textureGrad(asphaltMap,bias*point,bias*gx,bias*gy).r*9.-1.;
+    float grit=(textureGrad(groundDetail,bias*point,bias*gx,bias*gy).a-.5)*2.4;
     color=vec3(.99,1.,1.02)*base*(1.+grain*.61+grit*.24+wear*.29+broad*.37-.12*tracks);
     color*=1.-.22*band(edge-.08,.13,px+.07);
     if (kind!=road_motorway && kind!=road_roundabout && !junction && crossing>2.1) {
-      float offset=along+sign(across)*6.;
-      float patchSize=h21(vec2(floor(offset/43.),radius*sign(across)));
-      vec2 repairUV=vec2(mod(offset,43.)-9.-22.*patchSize,edge-.66-1.2*patchSize)+.29*vec2(wear,broad);
-      float repair=band(repairUV.x,.66+2.6*patchSize,.04+px)*band(repairUV.y,.39+.8*patchSize,.04+px);
-      color*=1.-repair*(.32+wear*.18)-.84*ironwork(vec2(mod(offset,27.)-12.,edge-.52),px);
+      // Worn places of the carriageway, in blocks of 31 m along it: a patch of new asphalt, a trench, a crack.
+      // The lateral offset runs from one side of the road to the other, so that nothing is cut at the axis.
+      float blockAlong=along+5.;
+      vec2 id=vec2(floor(blockAlong/31.),radius);
+      float shape=h21(id), place=h21(id+3.7), size=h21(id+8.1), spare=max(radius-1.1,.2);
+      float left=mod(blockAlong,31.);
+      vec2 jitter=(vec2(n2(point*1.7),n2(point*1.7+9.))-.5)*.34;
+      if (shape>.35) {
+        // A patch: an irregular rectangle, with a sealed border.
+        float length_=1.4+3.6*size, width_=min(.5+.8*h21(id+1.9),spare*.9), lat=(place*2.-1.)*(spare-width_);
+        vec2 q=vec2(left-4.-place*10.,across-lat)+jitter;
+        float inside=band(q.x,length_,.04+px)*band(q.y,width_,.04+px);
+        float rim=inside-band(q.x,length_-.07,.03+px)*band(q.y,width_-.07,.03+px);
+        float fresh=.62+.3*h21(id+5.3);
+        color*=1.-inside*(1.-fresh);
+        color*=1.-.34*clamp(rim,0.,1.);
+      }
+      if (shape<.55) {
+        // A trench dug along the road and sealed.
+        float length_=5.+14.*size, lat=(h21(id+6.2)*2.-1.)*spare;
+        vec2 q=vec2(left-2.-place*8.,across-lat)+jitter*.6;
+        float inside=band(q.x,length_,.04+px)*band(q.y,.18+.14*size,.03+px);
+        color*=1.-inside*.3-.22*inside*band(q.y,.13,.03+px);
+      }
+      // Cracks along the carriageway, and across it where the ground has moved.
+      float wobble=(n2(vec2(along*.35,radius))-.5)*.5+(n2(vec2(along*2.1,id.x))-.5)*.06;
+      float crack=band(across-(place*2.-1.)*spare+wobble,.012,px)*smoothstep(.45,.6,n2(vec2(along*.11,id.x+place*30.)));
+      float tick=band(mod(along+h21(id+2.)*40.,23.)-11.5,.012,px)*band(across+.3*(n2(vec2(along*.6,1.))-.5),radius*.7,.1)*step(.6,h21(id+11.));
+      color*=1.-.4*max(crack,tick);
+      color*=1.-.84*ironwork(vec2(mod(blockAlong,27.)-12.,edge-.52),px);
     }
+    // Long stretches of other wear: a band of lighter, faded asphalt and a band of darker.
+    color*=1.+.22*(n2(vec2(along*.045,across*.17+radius))-.5)*2.;
     bool bruzi=kind==road_umberto && point.x> -265. && point.x< -180.;
     if (bruzi) {
       float joint=across+.92+wear*1.36+.36*(n2(point*3.)-.5);
@@ -158,10 +186,16 @@ vec3 streets(vec3 ground, vec2 point, float range) {
         smoothstep(-.35,.67,wear+broad+.35*grain))*(1.+grain*.6+grit*.36);
     if (kind==road_motorway) sidewalk=vec3(.201,.186,.154);
     vec3 kerb=vec3(.49,.461,.405)*(1.-.46*band(fract(along*.98)-.5,.012,px));
+    // A kerb stands where the road meets a pavement or a paved place; elsewhere the asphalt crumbles into the verge.
+    float beside=mod(groundByte(ivec2(floor((point+outward*(max(edge,0.)+1.5)-groundOrigin)*.5))),8.);
+    kerbed=median||kind==road_motorway?1.:step(1.5,beside)*step(beside,3.5);
     sidewalk=mix(sidewalk,median?.5*kerb:kerb,band(edge+.111,.111,px));
     sidewalk*=1.+wear*.25+grain*.18;
-    color=mix(sidewalk,color,smoothstep(-px,px,edge));
-    color*=1.-.46*band(edge-.015,.035,px);
+    vec3 verge=mix(ground,vec3(.27,.235,.19)*(.8+.5*grit*.3+.4*wear),.55*smoothstep(-.7,-.1,edge+(n2(point*3.1)-.5)*.5));
+    sidewalk=mix(verge,sidewalk,kerbed);
+    float ragged=(n2(point*2.3)-.5)*.34+(n2(point*9.)-.5)*.1;
+    color=mix(sidewalk,color,smoothstep(-px,px,edge+ragged*(1.-kerbed)));
+    color*=1.-.46*band(edge-.015,.035,px)*kerbed;
   }
   return mix(ground,color,cover);
 }
