@@ -18,9 +18,19 @@ Le dimensioni nella tabella sono **stime di modellazione** in centimetri. La pri
 | E15 · 2001–2005 | Palazzine intonacate e complessi a fasce, toni chiari e sabbia | 4–8 / 5–8. Serramenti chiari, parapetti pieni, piani terra di servizio | Colature locali sotto le soglie, tende tra i pilastri e vani tecnici |
 | E16 · dal 2006 | Avorio e grigi chiari, corpi sfalsati e balconi profondi. Le Quattro Torri illustrano la varietà dei basamenti | 4–8 / 5–8. Grandi aperture, portici e accessi carrabili | Giunti e scarichi più scuri, schermature e impianti in posizione riparata |
 
-Le [regole delle facciate](../../src/palazzi.ts) incrociano queste famiglie con uso, area e piani. Le abitazioni piccole hanno persiane e pochi balconi. Nei palazzi il passo delle aperture è circa 3,15–3,45 m. Gli aggetti sporgono 0,8–1,25 m, con soletta di circa 19 cm e parapetto di circa un metro. Su telefono i parapetti sono pieni. Per uffici ed edifici pubblici si usano aperture regolari o a nastro, senza balconi residenziali. Gli esercizi hanno vetrine, i capannoni industriali o agricoli hanno portoni e finestre alte.
+Le [regole delle facciate](../../src/palazzi.ts) incrociano queste famiglie con uso, area e piani, e ogni muro ha una [descrizione propria](../prospetti.md), inventata dal seme dell'edificio e dal lato: nessun palazzo ripete il disegno di un altro. Il fronte ha asse d'ingresso, vano scale con finestrelle sfalsate, balconi e vetrine; il fianco ha meno aperture e più tratti ciechi; il retro ha finestre irregolari, balconi di servizio e verande. Le campate non sono tutte uguali (larga, stretta, larga attorno al vano scale), i piani alti seguono la colonna del piano sotto con qualche eccezione, e l'ultimo piano può essere attico o loggia.
 
-Il gioco riproduce alcune tende, le ombre degli infissi e tracce di colatura alle estremità dei davanzali. Le aggiunte elencate nella tabella servono anche da riferimento per [l’usura](https://github.com/CarloLucibello/Cosenza3d/issues/16) e per [i dettagli dei balconi](https://github.com/CarloLucibello/Cosenza3d/issues/72). Le singole fioriere, i condizionatori e i cavi restano da rilevare.
+| Classe | Balconi | Infissi | Zoccolo e cornice | Muro |
+|---|---|---|---|---|
+| E8–E9 | pietra con ringhiera di ferro, 0,8 m | persiane verdi, marroni o grigie, spalle di 30 cm, finestre non allineate | lastre di pietra alte 0,4–1,0 m, bugnato solo su pochi fronti, cornicione | intonaco ruvido con chiazze e tratti di pietra scoperti |
+| E10 | pietra o ferro, 0,9–1 m | persiane o tapparelle | pietra o fascia, cornicione o fascia | crema, salmone, ocra |
+| E11 | sbarre sottili o ferro; pieno se continuo | tapparelle | fascia, davanzali di pietra | avorio e ocra |
+| E12–E14 | parapetto pieno di cemento o mattoni, continuo sui corpi grandi | tapparelle | fascia o niente, parapetto sul tetto | mattone spento solo sul fronte e a volte sul retro, i fianchi sono intonaco |
+| E15–E16 | vetro | tapparelle, telai chiari | niente o parapetto | bianchi e grigi chiari |
+
+Il colore del muro parte dalla tavolozza dell'epoca letta sulle foto, e cambia per edificio di poco: gli edifici di una stessa strada condividono una piccola deriva di tono, quelli vicini sono diversi. I mattoni sono color terra spento (sRGB intorno a #8f6c5d) e corsi di 6,5 cm.
+
+Il gioco riproduce tende, serrande a diverse altezze con le lamelle, persiane aperte, chiuse o a metà (le finestre dello stesso appartamento hanno la stessa abitudine), tende alle finestre, vetri che riflettono il cielo solo su alcuni riquadri, e colature sotto i davanzali, le cornici e i balconi, umidità alla base, tinta più sbiadita sui muri a sud. Davanzali e cornici sporgono davvero entro 70 m. Le aggiunte elencate nella tabella servono anche da riferimento per [l’usura](https://github.com/CarloLucibello/Cosenza3d/issues/16) e per [i dettagli dei balconi](https://github.com/CarloLucibello/Cosenza3d/issues/72). Le singole fioriere, i condizionatori e i cavi restano da rilevare.
 
 ## Foto del catalogo
 

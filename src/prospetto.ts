@@ -59,6 +59,7 @@ export type Contesto={
   pianoTerra:'shops'|'garage'|'homes'
   continuo:boolean             // balconies that run along the whole wall
   balconi:boolean              // residential: the others have none
+  cieco?:boolean               // the wall looks at another wall within 8 m: a blind side may be most of it
   largaStrada?:number          // width of the street in front, metres
   tinta?:number                // shift of the tone shared by the street, -1…1
 }
@@ -92,7 +93,8 @@ type Ritmo={ widths:number[], stair:number }
 
 function bayWidth(c:Contesto) {
   const base=c.famiglia==='capannone'?6:c.famiglia==='nastro'?3.9:c.famiglia==='casa'?3.1:c.era<=9?3.1:c.era<=10?3.25:c.era<=11?3.45:3.65
-  return base*(c.tipo==='fianco'?1.28:c.tipo==='retro'?1.05:1)
+  // Bays are written in 8 bits of 1/32 m: none may pass 7.9 m, even with the jitter of the rhythm.
+  return Math.min(5.8,base*(c.tipo==='fianco'?1.28:c.tipo==='retro'?1.05:1))
 }
 
 function ritmo(c:Contesto,rand:()=>number,bays?:number):Ritmo {
@@ -102,7 +104,7 @@ function ritmo(c:Contesto,rand:()=>number,bays?:number):Ritmo {
     return {widths:widths.map(w=>w*L/sum),stair:-1}
   }
   const avg=bayWidth(c)
-  if (L<avg*1.45) return {widths:[L],stair:-1}
+  if (L<avg*1.45) return {widths:Array.from({length:Math.ceil(L/7.5)},()=>L/Math.ceil(L/7.5)),stair:-1}
   // A stairwell column of its own, narrow, with a small window between landings.
   const stairW=c.era<=10?1.75:2.1+rand()*.3
   const stairs=c.tipo!=='fianco' && c.piani>=2 && c.famiglia!=='casa' && c.famiglia!=='capannone' && c.uso==='residential' && L>=avg*2+stairW
@@ -178,11 +180,11 @@ function upperRows(c:Contesto,rand:()=>number,r:Ritmo,floors:number):string[] {
   } else for (let i=0;i<n;i++) if (flat(i) && rand()<(c.lunghezza<14?.4:.12)) column[i]=rand()<(c.lunghezza<14?.7:.3)?'.':'N'
   // A long wall keeps a window in most of its bays, and a front never has two blind bays in a row.
   const blind=(i:number)=>column[i]==='.'
-  const limit=c.lunghezza>14?Math.floor(n*.2):Math.floor(n*.5)
+  const limit=c.lunghezza>14 && !c.cieco?Math.floor(n*.2):Math.floor(n*.5)
   let blinds=0
   for (let i=0;i<n;i++) {
     if (!blind(i)) continue
-    if (++blinds>limit || i>0 && blind(i-1) && c.tipo!=='fianco' || i>0 && blind(i-1) && c.lunghezza>14) column[i]='W'
+    if (++blinds>limit || i>0 && blind(i-1) && c.tipo!=='fianco' || i>0 && blind(i-1) && c.lunghezza>14 && !c.cieco) column[i]='W'
   }
   if (retro && c.era>=11) for (let i=0;i<n;i++) if (flat(i) && rand()<.1) column[i]='V'
   const attic=floors>=3 && rand()<(c.era>=11?.18:.06)
@@ -265,7 +267,7 @@ export function inventa(c:Contesto,bays?:number):Prospetto {
   const wall=coloreMuro(c.seme,c.muro,brick,c.tinta)
   return {
     side:c.tipo,wall,brick,bayWidths:r.widths,ground,rows,floors,stair:r.stair,
-    shutter,shutterColor:pick(rand,shutter==='persiane'?[0,0,0,1,1,1,2,7]:shutter==='tapparelle'?[1,2,3,3,4,4,5,5,6,3,7]:[0]),frame:old?weighted(rand,[[1,2],[2,3],[0,1]] as const):modern?weighted(rand,[[0,3],[3,3],[1,1]] as const):weighted(rand,[[0,4],[1,2],[2,1],[3,1]] as const),
+    shutter,shutterColor:rand()<.025?2:pick(rand,shutter==='persiane'?[0,0,0,0,1,1,1,4,5,7]:shutter==='tapparelle'?[1,1,3,3,4,4,5,5,6,3,7,4]:[0]),frame:old?weighted(rand,[[1,2],[2,3],[0,1]] as const):modern?weighted(rand,[[0,3],[3,3],[1,1]] as const):weighted(rand,[[0,4],[1,2],[2,1],[3,1]] as const),
     balcony:kind,depth,
     plinth:old?weighted(rand,[['pietra',6],['fascia',3],['bugnato',c.tipo==='fronte' && random(c.seme)()<.25?2:0]] as const):
       early?weighted(rand,[['pietra',4],['fascia',3],['nessuno',1]] as const):
@@ -444,6 +446,46 @@ export function tintaStrada(ring:Point[]) {
   return road?hash('strada'+road.road)%2001/1000-1:0
 }
 
+type Facet=[number,number,number,number,number]
+let facets:Facet[]=[], facetGrid=new Map<number,number[]>()
+
+/** The outlines of the buildings, to see what a wall looks at: another wall close by, or open space. */
+export function usaEdifici(list:{id:string,ring:Point[]}[]) {
+  facets=[]
+  facetGrid=new Map()
+  for (const {id,ring} of list) {
+    const own=hash(id.split(':')[0])
+    ring.forEach(([ax,az],k)=>{
+      const [bx,bz]=ring[(k+1)%ring.length], at=facets.push([ax,az,bx,bz,own])-1
+      for (let i=Math.floor(Math.min(ax,bx)/cell);i<=Math.floor(Math.max(ax,bx)/cell);i++)
+        for (let j=Math.floor(Math.min(az,bz)/cell);j<=Math.floor(Math.max(az,bz)/cell);j++) {
+          if (!facetGrid.has(key(i,j))) facetGrid.set(key(i,j),[])
+          facetGrid.get(key(i,j))!.push(at)
+        }
+    })
+  }
+}
+
+/** Distance from `from` along `normal` to the first wall of another building, `reach` if there is none. */
+export function sguardoLibero(from:Point,normal:Point,own:string,reach=60) {
+  const me=hash(own.split(':')[0]), end:Point=[from[0]+normal[0]*reach,from[1]+normal[1]*reach]
+  let best=reach
+  const seen=new Set<number>()
+  for (let i=Math.floor(Math.min(from[0],end[0])/cell);i<=Math.floor(Math.max(from[0],end[0])/cell);i++)
+    for (let j=Math.floor(Math.min(from[1],end[1])/cell);j<=Math.floor(Math.max(from[1],end[1])/cell);j++)
+      for (const f of facetGrid.get(key(i,j))??[]) {
+        if (seen.has(f)) continue
+        seen.add(f)
+        const [ax,az,bx,bz,owner]=facets[f]
+        if (owner===me) continue
+        const ex=bx-ax, ez=bz-az, denominator=normal[0]*ez-normal[1]*ex
+        if (Math.abs(denominator)<1e-9) continue
+        const t=((ax-from[0])*ez-(az-from[1])*ex)/denominator, u=((ax-from[0])*normal[1]-(az-from[1])*normal[0])/denominator
+        if (t>=0 && u>=0 && u<=1 && t<best) best=t
+      }
+  return best
+}
+
 export type LatoInfo={a:Point,b:Point,normal:Point,length:number,exposed:boolean}
 
 // Distance to the nearest road that a wall looks at, from three points along it.
@@ -460,23 +502,37 @@ function sguardo({a,b,normal,length}:LatoInfo) {
   return best
 }
 
+// How far a wall sees in front of it, from three points along it.
+function veduta({a,b,normal,length}:LatoInfo,own:string) {
+  let best=60
+  for (const t of length>=14?[.2,.5,.8]:[.5]) {
+    const probe:Point=[a[0]+(b[0]-a[0])*t+normal[0]*.5,a[1]+(b[1]-a[1])*t+normal[1]*.5]
+    best=Math.min(best,sguardoLibero(probe,normal,own))
+  }
+  return best
+}
+
 /**
- * Front, side or rear of each wall of a ring. A wall is a front when it looks at a street within 16 m, or when it is long (14 m
- * or more) and looks at one within 60 m; without a street the longest wall is the front. The others are rears if they are long
- * or opposite to a front, and short sides otherwise. Courtyards are always rears.
+ * Front, side or rear of each wall of a ring, and whether it looks at another wall within 8 m. A wall is a front when it looks at
+ * a street within 16 m, or when it is long (14 m or more) and looks at a street within 60 m or at open space for 20 m; without
+ * a street the longest wall is the front. The others are rears if they are long or opposite to a front, and short sides
+ * otherwise. Courtyards are always rears.
  */
-export function classifica(sides:LatoInfo[],hole:boolean):Lato[] {
-  if (hole) return sides.map(()=> 'retro')
+export function classificaMuri(sides:LatoInfo[],hole:boolean,own='') {
+  if (hole) return sides.map(()=>({tipo:'retro' as Lato,vicolo:false}))
   const reach=sides.map(side=>side.exposed && side.length>=2.5?sguardo(side):Infinity)
-  const fronts=sides.map((side,i)=>side.exposed && (reach[i]<=16 || side.length>=14 && reach[i]<=60))
+  const gap=sides.map(side=>side.exposed && side.length>=2.5?veduta(side,own):60)
+  const fronts=sides.map((side,i)=>side.exposed && (reach[i]<=16 || side.length>=14 && (reach[i]<=60 || gap[i]>=20)))
   if (!fronts.some(Boolean)) {
     const longest=sides.reduce((best,s,i)=>s.exposed && s.length>(sides[best]?.length??0)?i:best,-1)
     if (longest>=0) fronts[longest]=true
   }
-  return sides.map((side,i):Lato=>{
-    if (fronts[i]) return 'fronte'
-    if (side.length>=14) return 'retro'
+  return sides.map((side,i)=>{
+    const vicolo=side.exposed && gap[i]<8 && reach[i]>16
+    if (fronts[i]) return {tipo:'fronte' as Lato,vicolo}
+    if (side.length>=14) return {tipo:'retro' as Lato,vicolo}
     const front=sides.findIndex((s,j)=>fronts[j] && s.normal[0]*side.normal[0]+s.normal[1]*side.normal[1]<-.6)
-    return front>=0?'retro':'fianco'
+    return {tipo:(front>=0?'retro':'fianco') as Lato,vicolo}
   })
 }
+export const classifica=(sides:LatoInfo[],hole:boolean,own='')=>classificaMuri(sides,hole,own).map(m=>m.tipo)

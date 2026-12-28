@@ -3,7 +3,7 @@ import { box, down, mitre, outline, overhang, quad, ridges, signedArea, tileUV, 
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
-import { apertura, balconyCode, classifica, coloreMuro, colonne, completa, corniceCode, hash, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
+import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
   type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
 import type { Front } from './segni.ts'
 
@@ -168,7 +168,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       const open=!shared && !joined && length>=2 && !hole
       return {length,spot,cuts,tops,low,next,hidden,upper,joined,open}
     })
-    const kinds=classifica(sides.map(({a,b:c,normal},i)=>({a,b:c,normal,length:info[i].length,exposed:info[i].open})),hole)
+    const kinds=classificaMuri(sides.map(({a,b:c,normal},i)=>({a,b:c,normal,length:info[i].length,exposed:info[i].open})),hole,b.id)
     const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(mobile && look.family==='casa') && s.open && s.length>=(look.family==='casa'?5:look.family==='mattoni'?5.5:7.5) && b.h>=(look.family==='casa'?5.5:8))
     const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
     sides.forEach((side:Wall,i)=>{
@@ -204,7 +204,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         const inferred=upper?Math.max(1,Math.round((top-hidden)/3.1)):capannone?0:Math.max(0,Math.min(look.floors-1,Math.floor((height-2.6)/2.65)))
         const storey=upper?THREE.MathUtils.clamp((top-hidden)/inferred,2.65,3.8):THREE.MathUtils.clamp(height/(inferred+1),2.65,3.8)
         const profile=b.profile
-        const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i],era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
+        const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i].tipo,cieco:kinds[i].vicolo,era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
           piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:'#'+look.wall.getHexString(),area:Math.abs(signedArea(b.ring)),
           pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:tintaStrada(b.ring)}
         const prospetto=completa(hole?undefined:osservato(b.id,i),context)
@@ -258,7 +258,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)
         })
-        const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i],era:profile?.era??11,use:profile?.use??'residential',
+        const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i].tipo,era:profile?.era??11,use:profile?.use??'residential',
           bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
         if (!mobile) {
           const stone=prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { classifica, colonne, completa, inventa, leggiProspetti, osservato, pack, unpack, usaStrade } from '../src/prospetto.ts'
+import { balconyCode, classifica, classificaMuri, colonne, completa, corniceCode, groundCode, inventa, leggiProspetti, osservato, pack, plinthCode, shutterCode, unpack, upperCode, usaEdifici, usaStrade } from '../src/prospetto.ts'
 
 const context=(over={})=>({id:'a1',lato:0,tipo:'fronte',era:11,uso:'residential',famiglia:'intonaco',piani:5,lunghezza:24,seme:7,
   muro:'#e2ded9',area:300,pianoTerra:'shops',continuo:false,balconi:true,...over})
@@ -79,6 +79,7 @@ test('La scheda di una campata passa intera nei quattro numeri per lo shader',()
 
 test('Fronte sulla strada, retro opposto, fianco fra i due; i cortili sono retri',()=>{
   usaStrade([[[[-50,-10],[50,-10]],7.6],[[[0,40],[10,40]],2]])
+  usaEdifici([{id:'b',ring:[[-5,22],[25,22],[25,30],[-5,30]]}])
   const ring=[[0,0],[20,0],[20,12],[0,12]]
   const sides=ring.map((a,i)=>{
     const b=ring[(i+1)%4], length=Math.hypot(b[0]-a[0],b[1]-a[1])
@@ -88,5 +89,36 @@ test('Fronte sulla strada, retro opposto, fianco fra i due; i cortili sono retri
   assert.deepEqual(kinds,['fronte','fianco','retro','fianco'])
   assert.deepEqual(classifica(sides,true),['retro','retro','retro','retro'])
   usaStrade([])
-  assert.equal(classifica(sides,false).filter(k=>k==='fronte').length,1)
+  usaEdifici([])
+  // Without a street, a long wall that looks at open space is a front too, and a wall at 4 m from another building is a blind side.
+  assert.equal(classifica(sides,false,'a').filter(k=>k==='fronte').length,2)
+  usaEdifici([{id:'b',ring:[[-5,16],[25,16],[25,24],[-5,24]]},{id:'c',ring:[[-8,-30],[28,-30],[28,-25],[-8,-25]]}])
+  const near=classificaMuri(sides,false,'a')
+  assert.deepEqual(near.map(m=>m.vicolo),[false,false,true,false])
+  usaEdifici([])
+})
+
+test('Le lettere hanno i numeri che lo shader si aspetta',()=>{
+  // The shader of src/prospettoShader.ts compares these codes: change both together.
+  const upper={'.':0,W:1,D:2,B:3,C:4,L:5,S:6,A:7,N:8,V:9,'-':10}, ground={'.':0,S:1,P:2,Q:3,A:4,G:5,H:6,O:7,W:8,F:9,R:10,E:11,X:12}
+  for (const [letter,code] of Object.entries(upper)) assert.equal(upperCode(letter),code,letter)
+  for (const [letter,code] of Object.entries(ground)) assert.equal(groundCode(letter),code,letter)
+})
+
+test('Ogni campata di una città inventata entra nei bit della scheda',()=>{
+  for (let seed=0;seed<30;seed++) for (const tipo of ['fronte','fianco','retro']) {
+    const w=completa(undefined,context({id:'d'+seed,seme:seed*131,tipo,lunghezza:10+seed*2,era:8+seed%9}))
+    colonne(w).forEach((col,k)=>{
+      const record={width:w.bayWidths[k],storey:3.2,floors:Math.min(15,w.floors),groundHeight:3.5,ground:col.ground,column:col.column,top:col.top,seed:k,sign:k%16,
+        plinthHeight:w.plinthHeight,material:w.brick?1:0,shutter:shutterCode(w.shutter),shutterColor:w.shutterColor,frame:w.frame,balcony:balconyCode(w.balcony),
+        size:k%4,sill:w.sill,hood:w.hood,plinth:plinthCode(w.plinth),cornice:corniceCode(w.cornice),exceptions:col.exceptions,pilasters:w.pilasters,family:0,
+        dirt:w.dirt,flip:false,first:k===0,last:k===w.bayWidths.length-1,bands:w.bands}
+      assert.ok(record.width<7.9 && w.bayWidths[k]>1.2,String(record.width))
+      const back=unpack(pack(record))
+      assert.equal(back.ground,col.ground)
+      assert.equal(back.column,col.column)
+      assert.equal(back.top,col.top)
+      assert.equal(back.shutter,record.shutter)
+    })
+  }
 })

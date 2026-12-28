@@ -5,6 +5,7 @@ import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type
 import { center, east, north, west } from './areas.ts'
 import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, railing, type Profile } from './palazzi.ts'
 import { addContext, type Block } from './context.ts'
+import { usaEdifici } from './prospetto.ts'
 import { facadeDetails, type Front } from './segni.ts'
 
 export type Building = {
@@ -204,6 +205,7 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
 
 export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
   const zones=new Map<number,Sector>(), district=[west,north,east].includes(area), standIns=new Map<number,Block[]>()
+  usaEdifici(data)
   const looks=buildingLooks(data), tones=blockColours(data), side=4, notes:Front[]=[]
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
