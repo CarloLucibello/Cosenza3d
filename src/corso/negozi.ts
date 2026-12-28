@@ -1,11 +1,11 @@
 import * as THREE from 'three'
-import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
-import { Kit, paint, type P3 } from '../places/kit.ts'
+import { random, type Ground, type Obstacle } from '../geo.ts'
+import { Kit, paint } from '../places/kit.ts'
 import { poster } from '../places/ovest/insegne.ts'
-import { SOUTH } from './pavimento.ts'
 import { blade, box, find, panel, wall, type Wall } from './sud-dettagli.ts'
+import { tavoli } from './tavoli.ts'
 
-// Shop fronts and outdoor tables between Viale Trieste and Via Piave, from five photographs of 28 December 2026.
+// Shop fronts between Viale Trieste and Via Piave, from five photographs of 28 December 2026.
 // Christmas lights, the red carpet and the faces and logos on the posters are left out.
 type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void
 type Window = { back: [string, string], goods: string[], shelves: number, rail?: boolean, frame: string, leaves: number[], transom?: number, seed: number }
@@ -174,55 +174,4 @@ export function negozi(ground: Ground, mobile = false): { object: THREE.Group, o
   // From afar only the walls behind them count.
   group.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 160 : 500 })
   return { object: group, obstacles: [...obstacles, ...tables.obstacles] }
-}
-
-/** Beer tables of the pub, placed on the photographs in metres along and across the Corso, and the high table by its door. */
-function tavoli(ground: Ground, mobile: boolean) {
-  const k = new Kit(), obstacles: Obstacle[] = [], { from, u } = SOUTH
-  /** Frame of a piece of furniture: `s` runs along the Corso towards the north, `out` across it towards the east. */
-  const spot = (t: number, s: number): Wall => {
-    const x = from[0] + u[0] * t + u[1] * s, z = from[1] + u[1] * t - u[0] * s, level = ground(x, z)
-    return { length: 0, d: [-u[0], -u[1]], n: [u[1], -u[0]], level, at: (a, out, y): P3 => [x - u[0] * a + u[1] * out, level + y, z - u[1] * a - u[0] * out] }
-  }
-  const block = (w: Wall, a: number, b: number, top: number) =>
-    obstacles.push({ ring: ([[-a, -b], [a, -b], [a, b], [-a, b]] as const).map(([p, q]): Point => { const [x, , z] = w.at(p, q, 0); return [x, z] }), top: w.level + top })
-  /** Top on two folding frames; phones get one plate for every frame. */
-  const trestle = (w: Wall, middle: number, half: number, top: number) => {
-    if (mobile) box(k, 'assi', w, middle - half, middle + half, -.62, .62, top - .045, top)
-    else {
-      box(k, 'assi', w, middle - half, middle - .0015, -.62, .62, top - .045, top)
-      box(k, 'assi chiare', w, middle + .0015, middle + half, -.62, .62, top - .045, top - .002)
-    }
-    for (const q of [-.46, .46]) {
-      if (mobile) { box(k, 'gambe', w, middle - half * .7, middle + half * .7, q - .015, q + .015, top * .45, top - .045); continue }
-      for (const e of [-1, 1]) box(k, 'gambe', w, middle + e * half * .75 - .015, middle + e * half * .75 + .015, q - .015, q + .015, 0, top - .045)
-      box(k, 'gambe', w, middle - half * .75, middle + half * .75, q - .012, q + .012, top * .5, top * .5 + .035)
-    }
-  }
-  for (const [t, s] of [[7.6, -.1], [8.95, -.05], [7.5, -1.85], [8.8, -1.85], [10.15, -1.85], [11.7, -1.55], [11.75, .45], [13.3, .45], [13.3, -1.1]]) {
-    const w = spot(t, s)
-    trestle(w, 0, .25, .77)
-    for (const e of [-1, 1]) trestle(w, e * .48, .125, .47)
-    block(w, .61, .62, .77)
-  }
-  const bar = spot(4, -4.5)
-  box(k, 'nero', bar, -.34, .34, -.38, .38, 1.02, 1.06)
-  for (const a of [-.31, .31]) for (const b of [-.35, .35]) box(k, 'nero', bar, a - .02, a + .02, b - .02, b + .02, 0, 1.02)
-  block(bar, .34, .38, 1.06)
-  for (const [t, s, back] of [[3.85, -3.78, 1], [4.75, -3.85, 1], [3.3, -4.4, 0]]) {
-    const w = spot(t, s)
-    box(k, 'nero', w, -.2, .2, -.2, .2, .73, .77)
-    if (back) box(k, 'nero', w, -.2, .2, .18, .21, .88, 1.04)
-    else box(k, 'nero', w, .18, .21, -.2, .2, .88, 1.04)
-    for (const a of [-.17, .17]) for (const b of [-.17, .17]) box(k, 'nero', w, a - .015, a + .015, b - .015, b + .015, 0, back && b > 0 || !back && a > 0 ? .9 : .73)
-    block(w, .2, .2, .77)
-  }
-  // Menu board on an easel.
-  const menu = spot(5.8, -.5)
-  box(k, 'assi', menu, -.45, .45, -.03, .03, .08, 1.3)
-  for (const q of [-.035, .035]) box(k, 'nero', menu, -.38, .38, Math.min(0, q), Math.max(0, q), .22, 1.2)
-  block(menu, .45, .1, 1.3)
-  const object = k.build({ assi: paint(0x5b4338, 'smooth'), 'assi chiare': paint(0x634a3e, 'smooth'), gambe: paint(0x2a5a44, 'smooth'), nero: paint(0x4b4846, 'smooth') })
-  object.name = 'Tavoli del Corso'
-  return { object, obstacles }
 }
