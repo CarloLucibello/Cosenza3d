@@ -67,6 +67,16 @@ Con sei campioni si vedeva un reticolo scuro attorno ai balconi. Ora sul telefon
 
 Per ripetere il confronto [prima](volo/ombre-balconi-prima.jpg) e [dopo](volo/ombre-balconi-dopo.jpg) usa `PHONE=1 node scripts/views.mjs .cache/viste "balconi=-566.09,263.9,-295.25,158.16,-7.4"`. Il collaudo touch verifica su un bordo uniforme che l’ombra resti visibile, che il primo piano resti chiaro e che non compaiano striature.
 
+### Luce fra i palazzi e ombre vicine
+
+In una strada stretta arriva meno luce dal cielo che in piazza. In fase di build `src/blocchi/volta.ts` misura, ogni 4 m e in 16 direzioni, quanto cielo resta visibile a 1,5 e a 10 m da terra fra gli edifici del gioco. Sotto i 30 m lo shader attenua la luce diffusa in proporzione, fino al 36% dove il cielo non si vede. Il file pesa 0,8 MB compresso e arriva dopo l’avvio, con una dissolvenza di un secondo. Non contiene ombre del sole e quindi vale a ogni ora. Gli alberi non sono considerati.
+
+La luce riflessa dal suolo è più neutra e più scura di prima: colorava di arancio i soffitti dei balconi.
+
+Una mappa sola per le ombre di un intero quartiere ha pixel di circa 0,3 m sul computer e 0,8 m sul telefono. Una seconda mappa segue la camera, con pixel di 5 cm entro 56 m da chi cammina sul computer e di 8 cm entro 40 m sul telefono. Sul computer si allarga salendo di quota, sul telefono in volo si spegne. Si ridisegna solo dopo uno spostamento di circa un quinto del raggio.
+
+Ogni materiale può usare al massimo 16 texture, il limite di molti telefoni e portatili: `npm run check:flight` lo controlla. Le mappe delle ombre e del cielo ne occupano quattro, tre sul terreno.
+
 La grana delle [strade](places/strade.md) deriva da [Asphalt 02 di Rob Tuytel](https://polyhaven.com/a/asphalt_02). La scena usa due scale della stessa trama, con un lato di 768 pixel su desktop e 384 su telefono. La segnaletica viene disegnata in metri sul terreno.
 
 ## Rigenerare le texture
