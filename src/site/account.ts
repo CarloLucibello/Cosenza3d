@@ -34,7 +34,6 @@ const accountPath = reviewPage ? './account.html?revisione' : photoLogin ? './ac
 const review = reviewPage && collectionEnabled ? bindPhotoReview() : null
 if (reviewPage) heading.textContent = 'Revisione foto'
 if (photoLogin) {
-  byId('login-google').className = 'button primary'
   emailForm.querySelector('h2')!.textContent = 'Usa l’email'
 }
 
@@ -186,10 +185,9 @@ function changeSession(client: SupabaseClient, session: Session | null) {
 function bindLogin(client: SupabaseClient) {
   let requestedEmail = ''
   let busy = false
-  const providerButtons = enabledProviders.filter(provider => !photoLogin || provider === 'google').map(provider => {
+  const providerButtons = enabledProviders.map(provider => {
     const button = byId<HTMLButtonElement>('login-' + provider)
     button.hidden = false
-    if (photoLogin) button.classList.replace('secondary', 'primary')
     button.onclick = () => {
       const redirectTo = new URL(accountPath, location.href).href
       void run(async () => {

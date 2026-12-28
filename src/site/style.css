@@ -12,6 +12,13 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: Google Sans;
+  src: url('@fontsource/google-sans/files/google-sans-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+
 :root {
   font: 500 16px/1.6 Manrope, system-ui, sans-serif;
   color: #172731;
@@ -270,6 +277,11 @@ summary { cursor: pointer; font-weight: 750 }
 .site-status[data-error="true"] { color: var(--red) }
 .site-status:empty { display: none }
 .account-login { display: grid; max-width: 470px; gap: 14px }
+.login-providers { display: grid; gap: 10px }
+.login-providers .button { justify-self: stretch; border-radius: 23px }
+/* Colori, carattere e logo richiesti da Google: developers.google.com/identity/branding-guidelines */
+.button.google { gap: 12px; border-color: #747775; background: #fff; color: #1f1f1f; font: 500 1rem/1.43 Google Sans, Manrope, sans-serif; transition: box-shadow .15s }
+.button.google:hover:enabled { box-shadow: 0 1px 2px #3c40434d, 0 2px 6px 1px #3c404326 }
 .review-form { max-width: 550px }
 .resume-draft { margin-bottom: 14px }
 #report-data { scroll-margin-block: 18px }

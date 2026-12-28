@@ -13,4 +13,5 @@ if (collectionEnabled) {
   } else {
     document.getElementById('privacy-collaudo')!.hidden = false
   }
+  document.getElementById(location.hash.slice(1))?.scrollIntoView()
 }
