@@ -90,6 +90,21 @@ export async function servi(id, { porta = 4390 } = {}) {
       if (scheda.id !== id) throw new Errore(422, `Questa pagina modifica solo la scheda ${id}`)
       try { return dati(res, 200, proponi(scheda, f, zone)) } catch (e) { throw new Errore(422, e.message) }
     }
+    const cerca = req.method === 'POST' && pathname.match(/^\/api\/(posa|rifinisci|citta)$/)?.[1]
+    if (cerca) {
+      const { scheda: bozza, camera } = await json(req) ?? {}, { posaFoto, rifinisciFoto, sovrapposizione, tonda } = await import('./automatica.mjs')
+      let scheda
+      try { scheda = verifica(bozza, zone) } catch (e) { throw new Errore(422, e.message) }
+      const f = scheda.foto.find(f => f.id === url.searchParams.get('foto'))
+      if (scheda.id !== id || !f) throw new Errore(422, 'La scheda non usa questa foto')
+      if (cerca !== 'posa' && !(camera?.pose?.length === 5 && [...camera.pose, camera.fov, camera.roll ?? 0].every(Number.isFinite) && camera.fov > 5 && camera.fov < 150)) throw new Errore(422, 'Camera non valida')
+      try {
+        if (cerca === 'citta') return dati(res, 200, sovrapposizione(scheda, f, { roll: 0, ...camera }, zone))
+        if (cerca === 'rifinisci') return dati(res, 200, { camera: rifinisciFoto(scheda, f, { roll: 0, ...camera }, zone) })
+        const { candidate, livello, margine, prove } = await posaFoto(scheda, f, { zone })
+        return dati(res, 200, { livello, margine, prove, posa: f.posa, candidate: candidate.map(c => ({ ...tonda(c), specchiata: !!c.specchiata, punteggio: +c.punteggio.toFixed(1) })) })
+      } catch (e) { throw new Errore(422, e.message) }
+    }
     if (req.method === 'POST' && pathname === '/api/esporta') {
       const scheda = letta().scheda
       try { return dati(res, 200, { uguale: esportaFile(scheda, url.searchParams.has('controlla')), uscita: scheda.uscita }) } catch (e) { throw new Errore(422, e.message) }

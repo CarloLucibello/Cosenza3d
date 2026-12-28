@@ -1,5 +1,5 @@
 // Review page of one wall. The geometry and the checks are those of geometria.mjs and scheda.mjs, which also fill and export the record.
-import { applica, parete, raddrizza, risoluzione } from './geometria.mjs'
+import { adattaPosa, applica, parete, raddrizza, risoluzione } from './geometria.mjs'
 import { TIPI, allineamento, campate, colonne, mancanze, modulo } from './scheda.mjs'
 
 const $ = id => document.getElementById(id)
@@ -20,6 +20,7 @@ const S = {
   scheda: null, base: '', impronta: '', tempiPrima: [], L: 0, fotoId: '', sel: new Set(), hover: null, hoverPunto: null,
   annulla: [], ripeti: [], ultimo: null, immagini: new Map(), al: new Map(), zoom: 1, piatta: null, rapido: false, tempo: new Map(),
   slittamento: 0, conflitto: null, esito: {}, calcolo: false, drag: null, tip: null, inquadra: true, crop: new Map(),
+  fisse: new Map(), candidate: new Map(), rifare: new Set(), regolazione: false, ricerca: null, rifinendo: false, mostraCitta: false, citta: null, cittaSeq: 0, cittaErrore: '',
 }
 let P = null, Q = null, dpr = 1
 
@@ -68,7 +69,7 @@ async function carica() {
 function imposta(scheda, impronta) {
   const { tempi = [], ...lavoro } = scheda
   lavoro.aperture ??= []
-  Object.assign(S, { scheda: lavoro, tempiPrima: tempi, base: JSON.stringify(lavoro), impronta, annulla: [], ripeti: [], ultimo: null, conflitto: null, slittamento: 0, hover: null, hoverPunto: null, piatta: null, esito: {}, tempo: new Map(), crop: new Map() })
+  Object.assign(S, { scheda: lavoro, tempiPrima: tempi, base: JSON.stringify(lavoro), impronta, annulla: [], ripeti: [], ultimo: null, conflitto: null, slittamento: 0, hover: null, hoverPunto: null, piatta: null, esito: {}, tempo: new Map(), crop: new Map(), fisse: new Map(), candidate: new Map(), rifare: new Set(), citta: null })
   S.sel = new Set()
   S.L = parete(lavoro.muro).lunghezza
   ricalcola()
@@ -91,6 +92,8 @@ function scegliFoto(id) {
   S.piatta = null
   tempoDi(id)
   caricaImmagine(S.scheda.foto.find(f => f.id === id))
+  S.citta = null
+  programmaCitta()
   richiedi()
 }
 async function caricaImmagine(f) {
@@ -134,18 +137,22 @@ function ripristina(json) {
   S.hover = null
   S.ultimo = null
   S.piatta = null
+  S.crop.clear()
   ricalcola()
+  programmaCitta()
   richiedi()
 }
 function annulla() {
   if (S.drag || !S.annulla.length) return
   S.ripeti.push(JSON.stringify(S.scheda))
+  S.fisse.clear()
   ripristina(S.annulla.pop())
   messaggio('Annullato')
 }
 function ripeti() {
   if (S.drag || !S.ripeti.length) return
   S.annulla.push(JSON.stringify(S.scheda))
+  S.fisse.clear()
   ripristina(S.ripeti.pop())
   messaggio('Ripetuto')
 }
@@ -213,6 +220,160 @@ function aggiungi(s, y) {
   richiedi()
 }
 
+// ---------- camera of the photo ----------
+const POSA = { sicura: 'posa-sicura', probabile: 'posa-probabile', incerta: 'posa-incerta' }
+const tonda = c => ({ pose: c.pose.map(v => R(v)), fov: R(c.fov), roll: R(c.roll ?? 0) })
+const stessa = (a, b) => !!a && !!b && a.pose.every((v, i) => Math.abs(v - b.pose[i]) < .006) && Math.abs(a.fov - b.fov) < .006 && Math.abs((a.roll ?? 0) - (b.roll ?? 0)) < .006
+const fotoDi = id => S.scheda.foto.find(f => f.id === id)
+function etichettaPosa(f) {
+  if (!f.camera) return null
+  const p = f.posa
+  if (p?.metodo === 'automatica') return { testo: `trovata da sola · ${p.fiducia ?? '?'}`, classe: POSA[p.fiducia] ?? 'posa-mano', titolo: p.margine !== undefined ? `Margine sulla seconda soluzione: ${num(p.margine, 1)}` : '' }
+  if (p?.metodo === 'a mano') return { testo: 'corretta a mano', classe: 'posa-mano', titolo: '' }
+  return { testo: 'posa della scheda', classe: 'posa-nota', titolo: 'La scheda non dice come è stata trovata' }
+}
+function cameraCambiata(id) {
+  S.rifare.add(id)
+  programmaCitta()
+}
+// A change of the camera made by a person: rounded, and marked as such. `chiave` merges a burst of clicks into one step of the history.
+function cambiaCamera(scrivi, chiave) {
+  const f = fotoCorrente()
+  if (!f?.camera) return false
+  const ok = modifica(() => {
+    const c = structuredClone(f.camera)
+    c.roll ??= 0
+    scrivi(c)
+    f.camera = tonda(c)
+    f.posa = { metodo: 'a mano' }
+  }, { chiave })
+  if (ok) { S.fisse.delete(f.id); cameraCambiata(f.id) }
+  return ok
+}
+const REGOLE = [
+  { k: 'azimut', nome: 'Direzione', unita: '°', passo: .2, leggi: c => c.pose[3], scrivi: (c, v) => { c.pose[3] = (v % 360 + 360) % 360 } },
+  { k: 'inclinazione', nome: 'Inclinazione', unita: '°', passo: .2, leggi: c => c.pose[4], scrivi: (c, v) => { c.pose[4] = limita(v, -85, 85) } },
+  { k: 'roll', nome: 'Rotazione', unita: '°', passo: .1, leggi: c => c.roll ?? 0, scrivi: (c, v) => { c.roll = limita(v, -45, 45) } },
+  { k: 'fov', nome: 'Campo visivo', unita: '°', passo: .5, leggi: c => c.fov, scrivi: (c, v) => { c.fov = limita(v, 8, 120) } },
+  { k: 'altezza', nome: 'Altezza dal piede', unita: 'm', passo: .1, leggi: c => c.pose[1] - S.scheda.muro.basso, scrivi: (c, v) => { c.pose[1] = S.scheda.muro.basso + v } },
+]
+// Moves along the view and across it, in the horizontal plane.
+const MOSSE = [
+  { k: 'avanti', nome: 'Avanti / indietro', passo: .5, muovi: (c, d) => { const a = c.pose[3] * Math.PI / 180; c.pose[0] += d * Math.sin(a); c.pose[2] -= d * Math.cos(a) } },
+  { k: 'destra', nome: 'Destra / sinistra', passo: .5, muovi: (c, d) => { const a = c.pose[3] * Math.PI / 180; c.pose[0] += d * Math.cos(a); c.pose[2] += d * Math.sin(a) } },
+]
+const regola = (r, v) => cambiaCamera(c => r.scrivi(c, v), 'cam-' + r.k)
+const muovi = (m, d) => cambiaCamera(c => m.muovi(c, d), 'cam-' + m.k)
+
+function applicaCandidata(id, i) {
+  const c = S.candidate.get(id), cand = c?.lista[i], f = fotoDi(id)
+  if (!cand || !f) return
+  const posa = i === 0 && c.posa ? c.posa : { metodo: 'automatica', fiducia: 'probabile' }
+  modifica(() => {
+    f.camera = tonda(cand)
+    if (cand.specchiata) f.specchiata = true; else delete f.specchiata
+    f.posa = posa
+  })
+  ricalcola(id)
+  S.fisse.delete(id)
+  S.crop.delete(id)
+  S.piatta = null
+  cameraCambiata(id)
+  richiedi()
+}
+async function chiamata(percorso, id, corpo) {
+  const r = await fetch(`/api/${percorso}?foto=${encodeURIComponent(id)}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) }), j = await r.json()
+  if (!r.ok) throw new Error(j.errore)
+  return j
+}
+async function cercaDaSola() {
+  const f = fotoCorrente()
+  if (S.ricerca) return
+  const id = f.id, prima = JSON.stringify([f.camera, !!f.specchiata])
+  S.ricerca = { foto: id, t0: Date.now() }
+  messaggio('Ricerca della camera in corso: serve almeno mezzo minuto, intanto puoi lavorare')
+  richiedi()
+  try {
+    const j = await chiamata('posa', id, { scheda: S.scheda }), g = fotoDi(id)
+    S.candidate.set(id, { lista: j.candidate, posa: j.posa, livello: j.livello, margine: j.margine, prove: j.prove })
+    if (!j.candidate.length) messaggio('Nessuna soluzione trovata per ' + id, true)
+    else if (JSON.stringify([g.camera, !!g.specchiata]) !== prima) messaggio('Ricerca finita, ma nel frattempo hai cambiato la camera: scegli una soluzione dall\'elenco')
+    else { applicaCandidata(id, 0); messaggio(`Camera trovata da sola: ${j.livello}`) }
+  } catch (e) { messaggio('Ricerca non riuscita: ' + e.message, true) }
+  S.ricerca = null
+  richiedi()
+}
+async function rifinisci() {
+  const f = fotoCorrente()
+  if (!f?.camera || S.rifinendo) return
+  S.rifinendo = true
+  messaggio('Rifinitura in corso…')
+  richiedi()
+  try {
+    const { camera } = await chiamata('rifinisci', f.id, { scheda: S.scheda, camera: f.camera })
+    if (stessa(camera, fotoCorrente().camera)) messaggio('La camera era già la migliore qui intorno')
+    else { cambiaCamera(c => Object.assign(c, camera), 'rifinitura'); S.crop.delete(f.id); messaggio('Camera rifinita') }
+  } catch (e) { messaggio('Rifinitura non riuscita: ' + e.message, true) }
+  S.rifinendo = false
+  richiedi()
+}
+
+// What the model of the city shows from this camera, asked of the server a moment after each change: an old answer is dropped.
+let timerCitta = null
+function programmaCitta() {
+  if (!S.mostraCitta || timerCitta) return
+  timerCitta = setTimeout(() => { timerCitta = null; richiediCitta() }, 150)
+}
+async function richiediCitta() {
+  const f = S.scheda && fotoCorrente()
+  if (!S.mostraCitta || !f?.camera) return
+  const seq = ++S.cittaSeq, chiave = JSON.stringify([f.id, f.camera, !!f.specchiata])
+  try {
+    const dati = await chiamata('citta', f.id, { scheda: S.scheda, camera: f.camera })
+    if (seq !== S.cittaSeq) return
+    S.citta = { chiave, dati }
+    S.cittaErrore = ''
+  } catch (e) { if (seq !== S.cittaSeq) return; S.citta = null; S.cittaErrore = e.message }
+  richiedi()
+}
+function mostraCitta(v) {
+  S.mostraCitta = v
+  S.cittaSeq++
+  $('citta').checked = v
+  if (v) richiediCitta(); else { S.citta = null; S.cittaErrore = '' }
+  richiedi()
+}
+
+// Handles on the corners of the wall: dragging one moves the camera as little as needed. A handle that has been dragged stays fixed.
+const ANGOLI = ['sb', 'db', 'da', 'sa']
+const VICINI = { sb: ['db', 'sa'], db: ['sb', 'da'], da: ['db', 'sa'], sa: ['sb', 'da'] }
+function maniglie() {
+  const f = fotoCorrente(), al = alCorrente()
+  if (!f.camera || !al?.H || !Q) return []
+  const { muro } = S.scheda, c = { sb: [0, muro.basso], db: [S.L, muro.basso], da: [S.L, muro.alto], sa: [0, muro.alto] }, m = 12 / Q.k, { H } = al
+  const proietta = p => H[6] * p[0] + H[7] * p[1] + H[8] > 0 ? applica(H, p) : null
+  const dentro = ([u, v]) => u >= Q.v.x0 + m && u <= Q.v.x0 + Q.v.w - m && v >= Q.v.y0 + m && v <= Q.v.y0 + Q.v.h - m
+  const fisse = S.fisse.get(f.id) ?? new Map(), out = []
+  for (const id of ANGOLI) {
+    const fissa = fisse.get(id)
+    if (fissa) { const pixel = proietta(fissa.muro); if (pixel) out.push({ id, muro: fissa.muro, pixel, obiettivo: fissa.pixel, fissa: true }); continue }
+    const pixel = proietta(c[id])
+    if (pixel && dentro(pixel)) { out.push({ id, muro: c[id], pixel }); continue }
+    // A corner outside the frame: the nearest point of one of its two sides that is inside it.
+    let best = null
+    for (const n of VICINI[id]) for (let k = 1; k <= 120; k++) {
+      const q = [0, 1].map(i => c[id][i] + (c[n][i] - c[id][i]) * k / 120), pq = proietta(q)
+      if (!pq || !dentro(pq)) continue
+      const d = Math.hypot(q[0] - c[id][0], q[1] - c[id][1])
+      if (!best || d < best.d) best = { muro: q, pixel: pq, d }
+      break
+    }
+    if (best) out.push({ id, muro: best.muro, pixel: best.pixel, lato: true })
+  }
+  return out
+}
+const maniglieFisse = id => S.fisse.get(id) ?? new Map()
+
 // ---------- time ----------
 let ultimoInput = Date.now(), ultimoTick = Date.now()
 for (const ev of ['pointerdown', 'pointermove', 'keydown', 'wheel']) addEventListener(ev, () => { ultimoInput = Date.now() }, { passive: true, capture: true })
@@ -224,6 +385,8 @@ setInterval(() => {
   const ms = [...S.tempo.values()].reduce((s, t) => s + t.ms, 0), el = $('cronometro')
   el.textContent = S.scheda ? `Tempo attivo ${num(ms / 60000, 1)} min${attivo ? '' : ' · in pausa'}` : ''
   el.classList.toggle('pausa', !attivo)
+  const att = document.getElementById('tempo-ricerca')
+  if (att && S.ricerca) att.textContent = Math.round((ora - S.ricerca.t0) / 1000) + ' s'
 }, 1000)
 const tempiSessione = () => [...S.tempo].filter(([, t]) => t.ms > 0).map(([foto, t]) => ({ foto, inizio: t.inizio, minuti: R(t.ms / 60000), correzioni: t.correzioni }))
 
@@ -254,6 +417,7 @@ async function proponi() {
     S.sel = new Set()
     S.slittamento = j.slittamento
     S.esito.proposte = `${j.aggiunte} proposte nuove, ${j.confermate} aperture già decise ritrovate.`
+    S.rifare.delete(f.id)
     messaggio(S.esito.proposte)
   } catch (e) { S.esito.proposte = e.message; messaggio('Proposte non riuscite: ' + e.message, true) }
   S.calcolo = false
@@ -278,7 +442,7 @@ function disponi() {
   dpr = window.devicePixelRatio || 1
   P = { ml, mt, scala, yBasso, yAlto, width: Math.round(ml + mr + S.L * scala), height: Math.round(mt + mb + (yAlto - yBasso) * scala) }
   dimensiona(c, P.width, P.height)
-  const v = vistaFoto(), k = Math.min(($('foto-wrap').clientWidth - 2) / v.w, Math.max(240, $('viste').clientHeight - $('prospetto-wrap').offsetHeight - 120) / v.h, 4)
+  const v = vistaFoto(), k = Math.min(($('foto-wrap').clientWidth - 2) / v.w, Math.max(240, $('viste').clientHeight - $('prospetto-wrap').offsetHeight - $('avvisi').offsetHeight - 120) / v.h, 4)
   Q = { k, v, w: Math.round(v.w * k), h: Math.round(v.h * k) }
   dimensiona($('foto'), Q.w, Q.h)
 }
@@ -492,6 +656,61 @@ function disegnaProspetto() {
   else if (S.drag?.tipo === 'linea' && S.drag.tip) nuvoletta(g, S.drag.tip, x0 + 12, Y(S.drag.y), P.width, P.height)
 }
 
+function polilinea(g, punti, [w], colore, spessore, tratto) {
+  g.strokeStyle = colore
+  g.lineWidth = spessore
+  g.setLineDash(tratto)
+  g.beginPath()
+  let prima = null
+  for (const p of punti) {
+    const [x, y] = aSchermo(p)
+    if (prima && Math.hypot(p[0] - prima[0], p[1] - prima[1]) < .2 * w) g.lineTo(x, y); else g.moveTo(x, y)
+    prima = p
+  }
+  g.stroke()
+  g.setLineDash([])
+}
+// Edges and eaves of the model, its skyline, and the edge of the sky seen in the photo: all in pixels of the original file.
+function disegnaCitta(g, f) {
+  const c = S.citta
+  if (!S.mostraCitta || !c) return
+  g.save()
+  g.globalAlpha = c.chiave === JSON.stringify([f.id, f.camera, !!f.specchiata]) ? 1 : .35
+  g.strokeStyle = 'rgba(120,205,255,.8)'
+  g.lineWidth = 1.4
+  g.beginPath()
+  for (const [a, b, x, y] of c.dati.spigoli) { const [u0, v0] = aSchermo([a, b]), [u1, v1] = aSchermo([x, y]); g.moveTo(u0, v0); g.lineTo(u1, v1) }
+  g.stroke()
+  polilinea(g, c.dati.profilo, f.size, 'rgba(255,170,110,.9)', 1.8, [])
+  polilinea(g, c.dati.cielo, f.size, 'rgba(130,255,180,.9)', 1.8, [6, 4])
+  g.restore()
+}
+function rombo(g, [x, y], { fissa, hov, lato }) {
+  const r = hov ? 10 : 8
+  g.beginPath()
+  g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y)
+  g.closePath()
+  g.fillStyle = fissa ? '#ff9f43' : '#7fd3ff'
+  g.fill()
+  g.lineWidth = 2
+  g.strokeStyle = '#fff'
+  g.stroke()
+  if (lato) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fillStyle = '#16171a'; g.fill() }
+  if (fissa) testo(g, 'fisso', x + 12, y - 8, { size: 11.5, colore: '#ffb766' })
+}
+function disegnaManiglie(g) {
+  const d = S.drag?.tipo === 'maniglia' ? S.drag : null
+  for (const m of maniglie()) {
+    if (d?.id === m.id) continue
+    const [x, y] = aSchermo(m.pixel)
+    if (m.fissa && Math.hypot(m.pixel[0] - m.obiettivo[0], m.pixel[1] - m.obiettivo[1]) * Q.k > 2) {
+      g.strokeStyle = 'rgba(255,159,67,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y); g.lineTo(...aSchermo(m.obiettivo)); g.stroke()
+    }
+    rombo(g, [x, y], { ...m, hov: S.hoverManiglia === m.id })
+  }
+  if (d?.mosso) rombo(g, aSchermo(d.bersaglio), { fissa: true, hov: true })
+}
+
 function disegnaFoto() {
   const c = $('foto'), g = c.getContext('2d'), f = fotoCorrente(), im = S.immagini.get(f.id), al = alCorrente(), { aperture } = S.scheda
   g.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -502,6 +721,7 @@ function disegnaFoto() {
   const [sx, sy] = [im.bmp.width / f.size[0], im.bmp.height / f.size[1]]
   g.drawImage(im.bmp, Q.v.x0 * sx, Q.v.y0 * sy, Q.v.w * sx, Q.v.h * sy, 0, 0, Q.w, Q.h)
   if (!al?.H) return
+  disegnaCitta(g, f)
   const pt = (s, y) => aSchermo(applica(al.H, [s, y]))
   const percorso = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath() }
   const { muro } = S.scheda
@@ -551,6 +771,7 @@ function disegnaFoto() {
     const destra = u > Q.w - 190
     testo(g, `${p.nota ?? ''}${sc ? ` ${num(sc.pixel, 1)} px` : ''}`, destra ? u - 10 : u + 10, v - 8, { size: 12.5, align: destra ? 'right' : 'left' })
   }
+  disegnaManiglie(g)
   if (S.hover) { const [x, y] = pt(S.hover.s - S.hover.larghezza / 2, S.hover.alto); nuvoletta(g, etichetta(S.hover), x, y, Q.w, Q.h) }
 }
 
@@ -646,15 +867,17 @@ const canvasFoto = $('foto')
 const suFoto = e => posizione(e, canvasFoto).map((v, i) => v / Q.k + [Q.v.x0, Q.v.y0][i])
 function sotto(e) {
   const al = alCorrente(), f = fotoCorrente(), [u, v] = suFoto(e)
-  const punto = (f.punti ?? []).find(p => Math.hypot((p.pixel[0] - u) * Q.k, (p.pixel[1] - v) * Q.k) < 9)
-  if (punto || !al?.inversa) return { punto }
+  const vicino = p => Math.hypot((p[0] - u) * Q.k, (p[1] - v) * Q.k)
+  const maniglia = maniglie().find(m => vicino(m.pixel) < 13), punto = (f.punti ?? []).find(p => vicino(p.pixel) < 9)
+  if (maniglia || punto || !al?.inversa) return { maniglia, punto }
   const [s, y] = applica(al.inversa, [u, v])
   return { punto, a: S.scheda.aperture.filter(a => contiene(a, s, y)).sort((a, b) => a.larghezza * (a.alto - a.basso) - b.larghezza * (b.alto - b.basso))[0] }
 }
 canvasFoto.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !S.scheda) return
-  const { punto, a } = sotto(e)
-  if (punto) { S.drag = { tipo: 'punto', punto, pre: JSON.stringify(S.scheda), mosso: false, x: e.clientX, y: e.clientY }; canvasFoto.setPointerCapture(e.pointerId) }
+  const { punto, a, maniglia } = sotto(e)
+  if (maniglia) { S.drag = { tipo: 'maniglia', id: maniglia.id, muro: maniglia.muro, bersaglio: maniglia.pixel, camera0: structuredClone(fotoCorrente().camera), pre: JSON.stringify(S.scheda), mosso: false, x: e.clientX, y: e.clientY }; canvasFoto.setPointerCapture(e.pointerId) }
+  else if (punto) { S.drag = { tipo: 'punto', punto, pre: JSON.stringify(S.scheda), mosso: false, x: e.clientX, y: e.clientY }; canvasFoto.setPointerCapture(e.pointerId) }
   else if (a) { if (e.shiftKey) { S.sel.has(a) ? S.sel.delete(a) : S.sel.add(a) } else S.sel = new Set([a]) }
   else if (!e.shiftKey) S.sel = new Set()
   richiedi()
@@ -671,20 +894,44 @@ canvasFoto.addEventListener('pointermove', e => {
     richiedi({ pannello: false })
     return
   }
+  if (d?.tipo === 'maniglia') return trascinaManiglia(e, d)
   if (d) return
-  const { punto, a } = sotto(e)
-  canvasFoto.style.cursor = punto ? 'grab' : a ? 'pointer' : 'default'
-  if (a !== S.hover || punto !== S.hoverPunto) { S.hover = a ?? null; S.hoverPunto = punto ?? null; richiedi({ pannello: false }) }
+  const { punto, a, maniglia } = sotto(e)
+  canvasFoto.style.cursor = maniglia || punto ? 'grab' : a ? 'pointer' : 'default'
+  if (a !== S.hover || punto !== S.hoverPunto || maniglia?.id !== S.hoverManiglia) { S.hover = a ?? null; S.hoverPunto = punto ?? null; S.hoverManiglia = maniglia?.id ?? null; richiedi({ pannello: false }) }
 })
+// Live: the camera that moves least while this corner and the ones fixed before fall on the pixels where they were put.
+function trascinaManiglia(e, d) {
+  if (!d.mosso && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 3) return
+  d.mosso = true
+  S.rapido = true
+  const f = fotoCorrente(), [w, hh] = f.size, [u, v] = suFoto(e), dritto = ([x, y]) => f.specchiata ? [w - x, y] : [x, y]
+  d.bersaglio = [limita(u, 0, w), limita(v, 0, hh)]
+  const fisse = [...maniglieFisse(f.id)].filter(([id]) => id !== d.id).map(([, m]) => ({ muro: m.muro, pixel: dritto(m.pixel) }))
+  try {
+    const c = adattaPosa(d.camera0, f.size, S.scheda.muro, [...fisse, { muro: d.muro, pixel: dritto(d.bersaglio) }])
+    f.camera = { pose: c.pose, fov: c.fov, roll: c.roll }
+  } catch (err) { return messaggio('Camera non calcolabile: ' + err.message, true) }
+  ricalcola(f.id)
+  programmaCitta()
+  richiedi({ pannello: false })
+}
 canvasFoto.addEventListener('pointerup', () => {
   const d = S.drag
-  if (d?.tipo !== 'punto') return
+  if (d?.tipo !== 'punto' && d?.tipo !== 'maniglia') return
   S.drag = null
   S.rapido = false
-  if (d.mosso) fine(d.pre)
+  if (d.tipo === 'maniglia' && d.mosso) {
+    const f = fotoCorrente()
+    f.camera = tonda(f.camera)
+    f.posa = { metodo: 'a mano' }
+    S.fisse.set(f.id, new Map([...maniglieFisse(f.id), [d.id, { muro: d.muro, pixel: d.bersaglio.map(v => R(v, 1)) }]]))
+    fine(d.pre)
+    cameraCambiata(f.id)
+  } else if (d.mosso) fine(d.pre)
   richiedi()
 })
-canvasFoto.addEventListener('pointerleave', () => { if (!S.drag && (S.hover || S.hoverPunto)) { S.hover = null; S.hoverPunto = null; richiedi({ pannello: false }) } })
+canvasFoto.addEventListener('pointerleave', () => { if (!S.drag && (S.hover || S.hoverPunto || S.hoverManiglia)) { S.hover = null; S.hoverPunto = null; S.hoverManiglia = null; richiedi({ pannello: false }) } })
 
 // ---------- the panel ----------
 const campoNumero = (etichetta, valore, onchange, k, { passo = .01, titolo } = {}) =>
@@ -763,9 +1010,38 @@ function pannelloProposte() {
   ])
 }
 
+function pannelloCamera(f) {
+  const e = etichettaPosa(f), cand = S.candidate.get(f.id), fisse = maniglieFisse(f.id).size
+  const occupato = S.ricerca || S.rifinendo
+  const regole = f.camera ? REGOLE.map(r => h('div', { class: 'regola' }, h('span', { class: 'nome' }, r.nome),
+    h('input', { type: 'number', step: r.passo, value: String(R(r.leggi(f.camera))), 'data-k': 'r-' + r.k, title: r.unita, onchange: ev => { const v = ev.target.valueAsNumber; if (Number.isFinite(v)) regola(r, v); else richiedi() }, onkeydown: invio }),
+    h('span', { class: 'unita' }, r.unita),
+    h('span', { class: 'passi' }, [[-5, '−−'], [-1, '−'], [1, '+'], [5, '++']].map(([m, t]) => h('button', { type: 'button', class: 'piccolo', title: `${m > 0 ? '+' : '−'}${num(Math.abs(m) * r.passo, 1)} ${r.unita}`, 'data-k': `r-${r.k}${m}`, onclick: () => regola(r, r.leggi(f.camera) + m * r.passo) }, t))))) : null
+  const mosse = f.camera ? MOSSE.map(m => h('div', { class: 'regola' }, h('span', { class: 'nome' }, m.nome), h('span', { class: 'unita' }, 'm'),
+    h('span', { class: 'passi' }, [[-5, '−−'], [-1, '−'], [1, '+'], [5, '++']].map(([k, t]) => h('button', { type: 'button', class: 'piccolo', title: `${k > 0 ? '+' : '−'}${num(Math.abs(k) * m.passo, 1)} m`, 'data-k': `m-${m.k}${k}`, onclick: () => muovi(m, k * m.passo) }, t))))) : null
+  return [
+    e ? h('p', null, h('span', { class: 'posa ' + e.classe, title: e.titolo }, e.testo), f.posa?.margine !== undefined && f.posa.metodo === 'automatica' ? h('span', { class: 'tenue' }, ` · margine ${num(f.posa.margine, 1)}`) : null) : null,
+    f.posa?.metodo === 'automatica' && f.posa.fiducia === 'incerta' ? h('p', { class: 'att' }, 'La ricerca non è sicura: controlla la sovrapposizione sulla foto, trascina gli angoli del muro dove devono stare o scegli un\'altra soluzione.') : null,
+    h('div', { class: 'azioni' },
+      bottone(S.ricerca?.foto === f.id ? 'Cerco…' : 'Cerca da sola', cercaDaSola, { disabilitato: !!S.ricerca, k: 'cerca', titolo: 'Trova la camera dai bordi della foto e dal modello della città: da 15 a 60 secondi' }),
+      f.camera ? bottone(S.rifinendo ? 'Rifinisco…' : 'Rifinisci da qui (X)', rifinisci, { disabilitato: occupato, k: 'rifinisci', titolo: 'La camera migliore vicino a quella attuale' }) : null,
+      f.camera ? bottone(`Libera gli angoli${fisse ? ` (${fisse})` : ''}`, () => { S.fisse.delete(f.id); richiedi() }, { disabilitato: !fisse, k: 'libera', titolo: 'Gli angoli già trascinati tornano liberi di muoversi' }) : null),
+    S.ricerca?.foto === f.id ? h('div', { class: 'attesa' }, h('div', { class: 'barra-attesa' }), h('p', { class: 'tenue' }, 'Ricerca in corso: di solito da 15 a 60 secondi, a volte di più. Puoi continuare a lavorare. ', h('span', { id: 'tempo-ricerca' }, Math.round((Date.now() - S.ricerca.t0) / 1000) + ' s'))) : null,
+    f.camera ? h('p', { class: 'tenue' }, 'Trascina i rombi agli angoli del muro sulla foto: la camera si sposta il meno possibile. Un angolo trascinato resta fisso (arancione).') : h('p', { class: 'tenue' }, 'Senza camera: il muro è allineato dai punti di controllo. «Cerca da sola» ne trova una.'),
+    S.cittaErrore ? h('p', { class: 'err' }, 'Modello della città: ' + S.cittaErrore) : null,
+    cand?.lista.length ? [h('h3', null, `Soluzioni trovate (${cand.lista.length})`), h('div', { class: 'candidate' }, cand.lista.map((c, i) => {
+      const scelta = stessa(c, f.camera) && !!c.specchiata === !!f.specchiata
+      return h('button', { type: 'button', class: 'candidata' + (scelta ? ' scelta' : ''), 'data-k': 'cand' + i, title: 'Mostra questa soluzione sulla foto e sul prospetto', onclick: () => applicaCandidata(f.id, i) },
+        h('b', null, String(i + 1)), h('span', null, `punteggio ${num(c.punteggio, 1)}`), h('span', { class: 'tenue' }, `dir. ${num(c.pose[3], 0)}° · incl. ${num(c.pose[4], 1)}° · campo ${num(c.fov, 0)}°`), c.specchiata ? h('span', { class: 'att' }, 'specchiata') : null)
+    }))] : null,
+    f.camera ? h('details', { class: 'regolazione', open: S.regolazione, ontoggle: ev => { S.regolazione = ev.target.open } }, h('summary', null, 'Regolazione fine della camera'), regole, mosse, h('p', { class: 'tenue' }, '«−−» e «++» fanno passi cinque volte più grandi. Avanti e destra seguono la direzione della vista.')) : null,
+  ]
+}
+
 function pannelloAllineamento() {
   const f = fotoCorrente(), al = alCorrente(), punti = f.punti ?? [], suMuro = punti.filter(p => p.muro)
   ricostruisci($('sez-allineamento'), [
+    pannelloCamera(f),
     h('p', null, f.camera ? 'Omografia dalla posa della scheda (camera). I punti non la cambiano: mostrano solo lo scarto.' : `Omografia dai punti di controllo (${punti.filter(p => p.uso !== 'verifica' && p.muro).length} usati nel calcolo). Spostali sulla foto.`),
     al?.errore ? h('p', { class: 'err' }, 'Allineamento non calcolabile: ' + al.errore) : null,
     h('label', { class: 'campo' }, h('input', { type: 'checkbox', checked: !!f.specchiata, 'data-k': 'specchiata', onchange: e => modifica(() => { if (e.target.checked) f.specchiata = true; else delete f.specchiata }) }), h('span', { style: 'min-width:0' }, 'foto specchiata dalla fonte')),
@@ -824,6 +1100,7 @@ function pannelloComandi() {
   ricostruisci($('sez-comandi'), [
     h('p', null, h('span', { class: 'bollino proposta' }), 'proposta  ', h('span', { class: 'bollino osservato' }), 'osservato  ', h('span', { class: 'bollino stimato' }), 'stimato'),
     h('p', null, h('span', { class: 'bollino piano' }), 'linea di piano (trascinala)  ', h('span', { style: 'color:var(--visibile)' }, '▬'), ' tratto visibile'),
+    h('p', { class: 'tenue' }, 'Rombo azzurro sulla foto: angolo del muro, trascinabile; arancione: angolo fissato. Con la città accesa: celeste gli spigoli del modello, arancione il profilo dei tetti, verde tratteggiato il bordo del cielo nella foto.'),
     h('p', { class: 'tenue' }, 'Tratteggio rosso: tratto che nessuno ha ancora dichiarato. Grigio: ignoto. Punto azzurro: punto di calcolo, rosa: di verifica, croce rossa: dove cade secondo l\'allineamento.'),
     h('details', { open: true }, h('summary', null, 'Comandi'), h('div', { class: 'comandi' },
       riga(k('doppio clic'), 'aggiunge un\'apertura (prospetto)'),
@@ -840,6 +1117,8 @@ function pannelloComandi() {
       riga(k('Esc'), 'deseleziona o annulla il trascinamento'),
       riga(k('F'), 'foto seguente'),
       riga(k('V'), 'foto intera o ingrandita sul muro'),
+      riga(k('C'), 'mostra o nasconde la città sulla foto'),
+      riga(k('X'), 'rifinisci la camera da qui'),
       riga(k('+', '−', '0'), 'ingrandimento'),
       riga(k('Ctrl', 'Z'), 'annulla (Ctrl+Maiusc+Z ripete)'),
       riga(k('Ctrl', 'S'), 'salva'))),
@@ -855,6 +1134,8 @@ function avvisi() {
   else if (im?.w && (im.w !== f.size[0] || im.h !== f.size[1])) lista.push(h('div', { class: 'avviso errore' }, `La foto scaricata è ${im.w}×${im.h} px, la scheda dice ${f.size.join('×')}: punti e aperture non cadono dove dovrebbero.`))
   if (al?.errore) lista.push(h('div', { class: 'avviso errore' }, 'Allineamento non calcolabile: ' + al.errore))
   if (al && !al.errore && al.specchiata !== !!f.specchiata) lista.push(h('div', { class: 'avviso' }, al.specchiata ? 'La foto sembra specchiata: il muro, letto da sinistra a destra, corre al contrario. Controlla scritte e targhe, poi spunta «foto specchiata dalla fonte» o correggi i punti.' : 'La foto è segnata come specchiata, ma il muro corre nel verso giusto: controlla i punti di controllo.'))
+  if (S.rifare.has(f.id)) lista.push(h('div', { class: 'avviso' }, h('span', null, 'Hai cambiato la camera: le aperture già decise restano dove sono, in metri sul muro, ma le proposte vengono dalla foto e dalla vecchia camera.'),
+    bottone('Proponi di nuovo', () => proponi(), { classe: 'primario', disabilitato: S.calcolo }), bottone('Ignora', () => { S.rifare.delete(f.id); richiedi() })))
   if (S.slittamento) lista.push(h('div', { class: 'avviso' }, h('span', null, `Le nuove proposte risultano spostate di ${num(S.slittamento)} m rispetto alle aperture già decise: correggi prima l'allineamento (posa o punti di controllo).`), bottone('Ho capito', () => { S.slittamento = 0; richiedi() })))
   const el = $('avvisi'), chiavi = lista.map(e => e.textContent).join('|')
   if (el.dataset.chiavi !== chiavi) { el.dataset.chiavi = chiavi; el.replaceChildren(...lista) }
@@ -868,6 +1149,11 @@ function barra() {
   $('salva').disabled = S.calcolo
   const f = fotoCorrente()
   $('titolo-foto').textContent = `Foto originale ${f.id} (${f.size.join('×')} px)${f.specchiata ? ', specchiata' : ''}`
+  const e = etichettaPosa(f), badge = $('posa-badge')
+  badge.hidden = !e
+  badge.className = 'posa ' + (e?.classe ?? '')
+  badge.textContent = e?.testo ?? ''
+  badge.title = e?.titolo ?? ''
 }
 
 // ---------- redraw loop ----------
@@ -882,11 +1168,7 @@ function flush() {
   if (!S.scheda || !S.fotoId) return
   const { pannello } = daFare
   daFare = { pannello: false }
-  disponi()
-  preparaPiatta()
-  disegnaProspetto()
-  disegnaFoto()
-  barra()
+  // The panel and the notices first: a notice changes the room left to the views.
   if (pannello) {
     pannelloMancanze()
     pannelloSelezione()
@@ -896,6 +1178,11 @@ function flush() {
     pannelloEsporta()
     avvisi()
   }
+  disponi()
+  preparaPiatta()
+  disegnaProspetto()
+  disegnaFoto()
+  barra()
 }
 
 // ---------- keyboard and toolbar ----------
@@ -956,6 +1243,8 @@ addEventListener('keydown', e => {
   if (k === 'p') { S.sel = new Set(S.scheda.aperture.filter(a => a.stato === 'proposta')); return richiedi() }
   if (k === 'f') return prossimaFoto()
   if (k === 'v') return inquadra(!S.inquadra)
+  if (k === 'c') return mostraCitta(!S.mostraCitta)
+  if (k === 'x') return rifinisci()
   if (tasto === '+' || tasto === '=') return zoom(S.zoom + .5)
   if (tasto === '-' || tasto === '−') return zoom(S.zoom - .5)
   if (tasto === '0') return zoom(1)
@@ -966,9 +1255,10 @@ $('salva').onclick = () => salvaTutto()
 $('zoom').oninput = e => zoom(+e.target.value)
 $('foto-sel').onchange = e => scegliFoto(e.target.value)
 $('inquadra').onchange = e => inquadra(e.target.checked)
+$('citta').onchange = e => mostraCitta(e.target.checked)
 addEventListener('beforeunload', e => { if (sporca()) { e.preventDefault(); e.returnValue = '' } })
 new ResizeObserver(() => richiedi({ pannello: false })).observe($('viste'))
 carica().then(() => pannelloComandi()).catch(e => {
   document.body.append(h('p', { style: 'padding:20px;color:#ff6b6b' }, 'Impossibile caricare la scheda: ' + e.message))
 })
-globalThis.__revisione = { S, vista: () => ({ P, Q }) } // handle for the browser test
+globalThis.__revisione = { S, vista: () => ({ P, Q }), maniglie } // handle for the browser test

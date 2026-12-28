@@ -12,6 +12,7 @@
     --proposta: #ffb020; --osservato: #38d27a; --stimato: #b48cff; --piano: #ffe066; --visibile: #4dd0e1; --errore: #ff6b6b;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; margin: 0; }
   body { display: grid; grid-template-rows: auto 1fr; background: var(--sfondo); color: var(--testo); font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', sans-serif; }
   button, select, input { font: inherit; color: inherit; }
@@ -83,6 +84,26 @@
   .att { color: var(--proposta); }
   .err { color: var(--errore); }
   details > summary { cursor: pointer; color: var(--tenue); }
+  .posa { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12.5px; border: 1px solid; }
+  .posa-sicura { color: #7be3a4; border-color: #2e7a4f; background: #112a1c; }
+  .posa-probabile { color: #ffd479; border-color: #8a6a1c; background: #2b2410; }
+  .posa-incerta { color: #ff9a8a; border-color: #8f3d34; background: #301817; }
+  .posa-mano { color: #9ccbff; border-color: #2f5f9a; background: #12233a; }
+  .posa-nota { color: var(--tenue); border-color: var(--bordo); }
+  .regola { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .regola .nome { flex: 1; color: var(--tenue); min-width: 0; }
+  .regola input { width: 5.4em; }
+  .regola input::-webkit-inner-spin-button { appearance: none; }
+  .regola .unita { width: 1.1em; color: var(--tenue); }
+  .regola .passi { display: flex; gap: 2px; }
+  .regola .passi button { min-width: 1.9em; padding: 1px 4px; }
+  details.regolazione { margin-top: 8px; }
+  .candidate { display: flex; flex-direction: column; gap: 3px; max-height: 15em; overflow-y: auto; }
+  .candidata { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: baseline; text-align: left; padding: 3px 8px; }
+  .candidata.scelta { border-color: var(--accento); background: #1b2f4a; }
+  .attesa { margin: 6px 0; }
+  .barra-attesa { height: 5px; border-radius: 3px; background: repeating-linear-gradient(90deg, #3b86e0 0 18px, #1f3a5e 18px 36px); background-size: 72px 100%; animation: scorri 1s linear infinite; }
+  @keyframes scorri { to { background-position: 36px 0; } }
   .comandi { display: grid; grid-template-columns: auto 1fr; gap: 3px 10px; margin-top: 6px; align-items: baseline; }
 </style>
 </head>
@@ -108,7 +129,7 @@
       <div id="prospetto-wrap"><canvas id="prospetto" tabindex="0" aria-label="Prospetto del muro: Tab passa all'apertura seguente, le frecce la spostano"></canvas></div>
     </div>
     <div>
-      <p class="titoletto"><span id="titolo-foto">Foto originale</span> · <label><input type="checkbox" id="inquadra" checked> ingrandisci sul muro <kbd>V</kbd></label></p>
+      <p class="titoletto"><span id="titolo-foto">Foto originale</span> <span id="posa-badge" class="posa" hidden></span> · <label><input type="checkbox" id="inquadra" checked> ingrandisci sul muro <kbd>V</kbd></label> · <label><input type="checkbox" id="citta"> mostra la città <kbd>C</kbd></label></p>
       <div id="foto-wrap"><canvas id="foto" aria-label="Foto originale con le aperture e i punti di controllo"></canvas></div>
     </div>
   </div>

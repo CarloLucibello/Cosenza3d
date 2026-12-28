@@ -46,6 +46,10 @@ CLASSES = {
     "persona": "person",
     "palo": "pole",
 }
+# The sky is one region, not an instance: only its lower edge is kept, column by column, for the search of the camera.
+SKY = "sky"
+PROMPTS = CLASSES | {"cielo": SKY}
+COLUMNS = 160
 SOGLIA = 0.3
 # Duplicates of one class: mask IoU above DUP_IOU, or a mask almost inside a larger one of comparable size
 # (a window and its shutter box, a balcony and its railing).
@@ -72,7 +76,7 @@ def fresh(file, soglia):
     except (OSError, ValueError):
         return False
     return (data.get("modello", {}).get("revisione") == REVISION and data.get("soglia") == soglia
-            and data.get("prompt") == CLASSES)
+            and data.get("prompt") == PROMPTS)
 
 
 def checkpoint():
@@ -106,7 +110,7 @@ class Segmenter:
         dtype = torch.bfloat16 if self.device == "cuda" else torch.float32
         self.model = Sam3Model.from_pretrained(folder, local_files_only=True, use_safetensors=True, dtype=dtype)
         self.model.to(self.device).eval()
-        self.text = {c: self.processor(text=p, return_tensors="pt").to(self.device) for c, p in CLASSES.items()}
+        self.text = {c: self.processor(text=p, return_tensors="pt").to(self.device) for c, p in PROMPTS.items()}
         self.load_s = time.perf_counter() - t
 
     def sync(self):
@@ -114,10 +118,11 @@ class Segmenter:
             self.torch.cuda.synchronize()
 
     def run(self, image, soglia):
-        """Objects of one RGB PIL image, best first, in pixels of the image."""
+        """Objects of one RGB PIL image, best first, and the lower edge of its sky, in pixels of the image."""
         torch = self.torch
         w, h = image.size
         found = []
+        regions = {}
         with torch.inference_mode():
             pixels = self.processor(images=image, return_tensors="pt").pixel_values
             vision = self.model.get_vision_features(pixel_values=pixels.to(self.device, self.model.dtype))
@@ -126,6 +131,11 @@ class Segmenter:
                 scores = pred.pred_logits[0].float().sigmoid()
                 if pred.presence_logits is not None:
                     scores = scores * pred.presence_logits[0].float().sigmoid()
+                if classe in ("cielo", "albero"):
+                    sure = pred.pred_masks[0][scores > 0.3].float().sigmoid()
+                    regions[classe] = sure.amax(0) if len(sure) else torch.zeros_like(pred.pred_masks[0][0]).float()
+                if classe == "cielo":
+                    continue
                 keep = (scores > soglia).nonzero().flatten()
                 if not len(keep):
                     continue
@@ -134,7 +144,17 @@ class Segmenter:
                 for i in dedupe(scores, probs > 0.5):
                     found.append(describe(self, classe, scores[i], boxes[i], probs[i], w, h))
         found.sort(key=lambda o: (-o["punteggio"], list(CLASSES).index(o["classe"]), o["riquadro"]))
-        return found
+        return found, horizon(self, regions["cielo"], regions["albero"], h)
+
+
+def horizon(seg, sky, trees, h):
+    """Lowest sky of every column, 0 without sky, and whether a tree stands under it."""
+    size = (min(h, WORK_SIDE), COLUMNS)
+    grow = lambda m: seg.torch.nn.functional.interpolate(m[None, None], size=size, mode="bilinear", align_corners=False)[0, 0].cpu().numpy()
+    sky, trees = grow(sky) > 0.5, grow(trees) > 0.5
+    rows = [int(c.nonzero()[0][-1]) + 1 if c.any() else 0 for c in sky.T]
+    under = [bool(trees[r : r + max(4, size[0] // 50), i].mean() > 0.4) if r < size[0] else False for i, r in enumerate(rows)]
+    return {"y": [round(r * h / size[0], 1) for r in rows], "albero": [int(v) for v in under]}
 
 
 def dedupe(scores, masks):
@@ -245,11 +265,11 @@ def main():
         first = False
         seg.sync()
         t = time.perf_counter()
-        objects = seg.run(image, args.soglia)
+        objects, cielo = seg.run(image, args.soglia)
         seg.sync()
         ms = round(1000 * (time.perf_counter() - t))
         data = {"sha256": sha, "modello": {"id": MODEL, "revisione": REVISION}, "soglia": args.soglia,
-                "prompt": CLASSES, "size": list(image.size), "ms": ms, "oggetti": objects}
+                "prompt": PROMPTS, "size": list(image.size), "ms": ms, "cielo": cielo, "oggetti": objects}
         tmp = file.with_name(f".{file.name}.{os.getpid()}.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n")
         os.replace(tmp, file)

@@ -1,0 +1,99 @@
+// The edges of the city that a photograph can show: corners and eaves of the footprints, at the heights of the LiDAR, and what hides them.
+
+const RAGGIO = 170 // metres around the camera
+const SETTORI = 1440
+
+const quotaTetto = (b, [x, z]) => b.roof ? Math.min(...b.roof.map(([a, c, d]) => a * (x - b.ring[0][0]) + c * (z - b.ring[0][1]) + d)) : undefined
+
+/** Walls and corners of the buildings within `raggio` of a point. Heights are absolute. */
+export function spigoli(edifici, ground, [cx, cz], raggio = RAGGIO + 130, conta = () => 1) {
+  const muri = [], angoli = []
+  for (const b of edifici) {
+    const { ring } = b, n = ring.length
+    if (n < 3 || !ring.some(([x, z]) => Math.hypot(x - cx, z - cz) < raggio)) continue
+    const turn = Math.sign(ring.reduce((s, p, i) => { const q = ring[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1] }, 0)) || 1
+    const mean = ring.reduce((s, p) => s + ground(...p), 0) / n
+    const low = ring.map(p => ground(...p)), high = ring.map((p, i) => Math.max(low[i] + 2, quotaTetto(b, p) ?? mean + b.h))
+    const lato = i => { const [a, c] = [ring[i], ring[(i + 1) % n]], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1; return [(c[0] - a[0]) / l, (c[1] - a[1]) / l, l] }
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n, [ux, uz, l] = lato(i), [vx, vz] = lato((i + n - 1) % n), bend = Math.abs(ux * vz - uz * vx), shared = !!b.party?.includes(i)
+      if (l > .05) muri.push({ a: ring[i], b: ring[j], fuori: [uz * turn, -ux * turn], da: [low[i], low[j]], a_: [high[i], high[j]], comune: !!shared, id: b.id, peso: conta(b.id) })
+      // Where two parts of one front meet at the same height there is nothing to see.
+      const side = shared ? i : b.party?.includes((i + n - 1) % n) ? (i + n - 1) % n : -1, over = side < 0 ? null : b.over?.[b.party.indexOf(side)], flush = over != null && Math.abs(over - high[i]) < 1.5
+      if (bend > .25 || side >= 0) angoli.push({ p: ring[i], da: low[i], a: high[i], peso: (flush ? .2 : 1) * conta(b.id) })
+    }
+  }
+  return { muri, angoli }
+}
+
+/** Is a point inside one of the footprints? */
+export const occupato = (edifici, [x, z]) => edifici.some(({ ring }) => {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) if ((ring[i][1] > z) !== (ring[j][1] > z) && x < (ring[j][0] - ring[i][0]) * (z - ring[i][1]) / (ring[j][1] - ring[i][1]) + ring[i][0]) hit = !hit
+  return hit
+})
+
+/** Slope of the hills beyond the houses, every degree around a point. */
+export function colline(ground, [x, z], y) {
+  return Float32Array.from({ length: 360 }, (_, i) => {
+    const t = (i + .5) * Math.PI / 180, dx = Math.sin(t), dz = -Math.cos(t)
+    let best = -.2
+    for (let r = 160; r < 3200; r *= 1.06) best = Math.max(best, (ground(x + dx * r, z + dz * r) + 2 - y) / r)
+    return best
+  })
+}
+
+/** What a point sees: pieces of edge, eight numbers each (two ends relative to the camera, a weight and the number of the edge), the slope of the skyline and the
+ *  nearest building every quarter of a degree. */
+export function visibili({ muri, angoli }, [x, y, z], monti) {
+  const bins = Array.from({ length: SETTORI }, () => []), davanti = Array(SETTORI).fill(null), vicino = new Float32Array(SETTORI).fill(1e9), k = SETTORI / (2 * Math.PI)
+  for (const m of muri) {
+    const ax = m.a[0] - x, az = m.a[1] - z, bx = m.b[0] - x, bz = m.b[1] - z
+    if (Math.min(ax * ax + az * az, bx * bx + bz * bz) > (RAGGIO + 110) ** 2) continue
+    const t0 = Math.atan2(ax, -az), t1 = Math.atan2(bx, -bz)
+    let d = t1 - t0
+    if (d > Math.PI) d -= 2 * Math.PI
+    if (d < -Math.PI) d += 2 * Math.PI
+    const from = d >= 0 ? t0 : t0 + d, n0 = Math.ceil(from * k - .5), n1 = Math.floor((from + Math.abs(d)) * k - .5)
+    for (let n = n0; n <= n1; n++) {
+      const t = (n + .5) / k, dx = Math.sin(t), dz = -Math.cos(t), ex = bx - ax, ez = bz - az, det = dx * ez - dz * ex
+      if (Math.abs(det) < 1e-9) continue
+      const r = (ax * ez - az * ex) / det, u = (ax * dz - az * dx) / det
+      const at = ((n % SETTORI) + SETTORI) % SETTORI
+      if (r > .3 && r < vicino[at]) { vicino[at] = r; davanti[at] = m.id }
+      if (r > .3) bins[at].push(r, (m.a_[0] + (m.a_[1] - m.a_[0]) * Math.max(0, Math.min(1, u)) - y) / r)
+    }
+  }
+  const libero = (px, py, pz) => {
+    const r = Math.hypot(px, pz), list = bins[((Math.floor(Math.atan2(px, -pz) * k) % SETTORI) + SETTORI) % SETTORI], slope = (py - .25) / r
+    for (let i = 0; i < list.length; i += 2) if (list[i] < r - 1.2 && list[i + 1] > slope) return false
+    return true
+  }
+  const out = []
+  let numero = 0
+  const pezzi = (a, b, peso) => {
+    numero++
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), near = Math.max(4, Math.min(Math.hypot(a[0], a[2]), Math.hypot(b[0], b[2]))), n = Math.max(1, Math.min(24, Math.ceil(l / Math.max(.9, near * .035))))
+    for (let i = 0; i < n; i++) {
+      const p = a.map((v, j) => v + (b[j] - v) * i / n), q = a.map((v, j) => v + (b[j] - v) * (i + 1) / n), m = p.map((v, j) => (v + q[j]) / 2)
+      if (libero(...m)) out.push(...p, ...q, peso, numero)
+    }
+  }
+  for (const { p: [px, pz], da, a, peso } of angoli) {
+    const dx = px - x, dz = pz - z
+    if (dx * dx + dz * dz < RAGGIO ** 2) pezzi([dx, da + 1 - y, dz], [dx, a - y, dz], peso)
+  }
+  for (const m of muri) {
+    if (m.comune) continue
+    const o = .4, a = [m.a[0] + m.fuori[0] * o - x, m.a_[0] - .15 - y, m.a[1] + m.fuori[1] * o - z], b = [m.b[0] + m.fuori[0] * o - x, m.a_[1] - .15 - y, m.b[1] + m.fuori[1] * o - z]
+    // Eaves of the walls turned away from the camera are behind the house.
+    if (a[0] * m.fuori[0] + a[2] * m.fuori[1] >= 0 || Math.min(Math.hypot(a[0], a[2]), Math.hypot(b[0], b[2])) > RAGGIO) continue
+    pezzi(a, b, m.peso)
+  }
+  const profilo = Float32Array.from(bins, (list, n) => {
+    let best = monti ? monti[Math.floor(n * 360 / SETTORI)] : -.2
+    for (let i = 1; i < list.length; i += 2) if (list[i] > best) best = list[i]
+    return best
+  })
+  return { pezzi: Float32Array.from(out), profilo, davanti }
+}

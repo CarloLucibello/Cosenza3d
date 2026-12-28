@@ -4,11 +4,14 @@ import { resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { catalogo } from './riferimenti.mjs'
 import { applica, parete, raddrizza, risoluzione } from './facciate/geometria.mjs'
-import { allineamento, candidati, fondi, mancanze, risolviCamera } from './facciate/scheda.mjs'
+import { allineamento, candidati, fondi, mancanze, risolviCamera, stimaPiani } from './facciate/scheda.mjs'
 import { elenco, esportaFile, leggi, percorsoFoto, proponi, proposte, radice, salva } from './facciate/archivio.mjs'
 
 const uso = `Uso: npm run facciate -- <comando> [muro] [foto]
 
+  nuova <muro> <foto> [altre] crea la scheda da una foto: trova palazzo, lato, camera, piani e aperture
+                              (--sagoma <id> se il catalogo non dice quale palazzo è, --lato <n> per sceglierlo)
+  posa <muro> [foto]          cerca da sola la camera delle foto che non l'hanno; con --rifai anche delle altre
   elenco                      muri già descritti e quello che manca a ciascuno
   allinea <muro> [foto]       scarti dei punti di controllo; con --risolvi stima la camera e la salva
                               (--liberi azimut,inclinazione,roll,fov sceglie i parametri)
@@ -61,11 +64,70 @@ async function prospetto(scheda, foto, zone, scala) {
   return files.map(([name, data]) => { const path = resolve(dir, `${scheda.id}-${foto.id}-${name}.png`); writeFileSync(path, data); return path })
 }
 
+const esito = (id, { livello, margine, candidate }) => {
+  console.log(`${id}: posa ${livello}${livello === 'nessuna' ? '' : `, margine ${margine}`}${candidate[0]?.specchiata ? ', foto specchiata dalla fonte' : ''}`)
+  if (livello !== 'sicura') console.log('  Controllala nella pagina di revisione: puoi scegliere un’altra soluzione o trascinare gli angoli del muro')
+}
+
+/** Solves the photos that have no camera, the clearest first: its openings hold the others in place. */
+async function risolvi(scheda, foto, zone) {
+  const { posaFoto } = await import('./facciate/automatica.mjs')
+  for (const f of foto) {
+    const r = await posaFoto(scheda, f, { zone, avviso: s => console.log(`${f.id}: ${s}`) })
+    esito(f.id, r)
+    // An uncertain camera would add openings in the wrong place.
+    const { scheda: nuova } = r.livello !== 'incerta' || !(scheda.aperture ?? []).length ? proponi(scheda, f.id, zone) : { scheda }
+    Object.assign(scheda, nuova)
+    salva(scheda)
+  }
+}
+
+async function nuova(muro, ids, { sagoma, lato, nome }, zone) {
+  if (elenco().includes(muro)) throw new Error(`La scheda ${muro} esiste già`)
+  const { loadImage } = await import('@napi-rs/canvas'), { tonda, trovaMuroFra } = await import('./facciate/automatica.mjs'), { muroDi, sagome } = await import('./facciate/citta.mjs')
+  // The building that most of these photos show, best from in front.
+  const soggetti = new Map()
+  for (const id of ids) {
+    const zona = zone.find(z => z.foto.some(p => p.id === id))
+    if (!zona) throw new Error('Foto fuori catalogo: ' + id)
+    for (const [k, vista] of Object.entries(zona.foto.find(p => p.id === id).viste)) {
+      const luogo = zona.luoghi[k], voto = { frontale: 1.5, scorcio: 1 }[vista]
+      if (luogo.sagome.length && voto) soggetti.set(luogo, (soggetti.get(luogo) ?? (luogo.tipo === 'isolato' ? .4 : 0)) + voto)
+    }
+  }
+  const [soggetto] = [...soggetti].sort((a, b) => b[1] - a[1])[0] ?? [], scelte = sagoma ? [sagoma] : soggetto?.sagome
+  if (!scelte) throw new Error('Il catalogo non dice quale palazzo mostra ' + ids[0] + ': indicalo con --sagoma')
+  if (!sagoma) console.log(`${muro}: ${soggetto.nome}. Per un altro palazzo usa --sagoma`)
+  const foto = await Promise.all(ids.map(async id => { const image = await loadImage(percorsoFoto(id, zone)); return { id, sha256: zone.flatMap(z => z.foto).find(p => p.id === id).sha256, size: [image.width, image.height] } }))
+  const scheda = { id: muro, nome: nome ?? (sagoma ? muro : soggetto.nome), sagome: scelte, muro: null, piani: [], foto: [], aperture: [] }
+  let guida = foto[0]
+  if (lato === undefined) {
+    const r = await trovaMuroFra(scelte, foto, { zone, avviso: s => console.log(`  ${s}`) })
+    guida = r.foto
+    Object.assign(scheda, { sagome: [r.sagoma], muro: r.muro })
+    guida.camera = tonda(r.candidate[0])
+    guida.posa = { metodo: 'automatica', fiducia: r.livello, margine: r.margine }
+    console.log(`${muro}: lato ${r.lato} di ${r.sagoma}, ${parete(r.muro).lunghezza.toFixed(1)} m`)
+    esito(guida.id, r)
+  } else {
+    const [b] = sagome(scelte)
+    Object.assign(scheda, { sagome: [b.id], muro: muroDi(b, +lato) })
+    const { posaFoto } = await import('./facciate/automatica.mjs')
+    esito(guida.id, await posaFoto(scheda, guida, { zone, avviso: s => console.log(`  ${s}`) }))
+  }
+  scheda.foto = [guida]
+  scheda.piani = stimaPiani(scheda, guida, proposte(guida, zone).oggetti)
+  salva(proponi(scheda, guida.id, zone).scheda)
+  for (const f of foto) if (f !== guida) { const s = leggi(muro, zone); s.foto.push(f); await risolvi(s, [f], zone) }
+  const s = leggi(muro, zone)
+  console.log(`${muro}: ${s.piani.length} piani, ${s.aperture.length} aperture proposte. Correggile con npm run facciate -- rivedi ${muro}`)
+}
+
 async function main() {
-  const { values, positionals: [comando, muro, id] } = parseArgs({ allowPositionals: true, options: {
-    risolvi: { type: 'boolean' }, liberi: { type: 'string' }, scala: { type: 'string', default: '40' }, controlla: { type: 'boolean' }, porta: { type: 'string', default: '4390' }, prova: { type: 'boolean' },
+  const { values, positionals: [comando, muro, id, ...altre] } = parseArgs({ allowPositionals: true, options: {
+    risolvi: { type: 'boolean' }, liberi: { type: 'string' }, scala: { type: 'string', default: '40' }, controlla: { type: 'boolean' }, porta: { type: 'string', default: '4390' }, prova: { type: 'boolean' }, rifai: { type: 'boolean' }, sagoma: { type: 'string' }, lato: { type: 'string' }, nome: { type: 'string' },
   } })
-  if (!comando || !['elenco', 'allinea', 'proponi', 'prospetto', 'rivedi', 'esporta'].includes(comando)) return console.log(uso)
+  if (!comando || !['nuova', 'posa', 'elenco', 'allinea', 'proponi', 'prospetto', 'rivedi', 'esporta'].includes(comando)) return console.log(uso)
   const zone = catalogo()
   if (comando === 'elenco') {
     for (const id of elenco()) { const s = leggi(id, zone), m = mancanze(s); console.log(`${id}\t${s.nome}\t${m.length ? m.length + ' cose da completare' : 'completa'}`) }
@@ -77,7 +139,9 @@ async function main() {
     if (values.controlla && vecchi.length) process.exitCode = 1
     return
   }
+  if (comando === 'nuova') return nuova(muro, [id, ...altre].filter(Boolean), values, zone)
   let scheda = leggi(muro, zone)
+  if (comando === 'posa') return risolvi(scheda, scheda.foto.filter(f => id ? f.id === id : values.rifai || !(f.camera || f.punti?.length)), zone)
   if (comando === 'rivedi') return (await import('./facciate/server.mjs')).servi(muro, { porta: +values.porta })
   const scelte = scheda.foto.filter(f => id ? f.id === id : true)
   if (!scelte.length) throw new Error(`La scheda ${muro} non usa la foto ${id}`)
@@ -100,4 +164,4 @@ async function main() {
   }
 }
 
-try { await main() } catch (error) { console.error(error.message); process.exitCode = 1 }
+try { await main(); if (!process.argv.includes('rivedi')) process.exit(process.exitCode ?? 0) } catch (error) { console.error(error.message); process.exitCode = 1 }

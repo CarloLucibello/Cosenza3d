@@ -13,10 +13,22 @@ npm run riferimenti -- --scarica qc-95968
 npm run facciate -- rivedi riforma-est
 ```
 
+Per cominciare da una foto del catalogo basta il suo identificativo:
+
+```sh
+npm run riferimenti -- --scarica kennedy-torre
+npm run facciate -- nuova torre-kennedy kennedy-torre
+npm run facciate -- rivedi torre-kennedy
+```
+
+`nuova` trova da sola il palazzo, il lato fotografato, la posizione della fotocamera, i piani e le aperture, in meno di un minuto. Se indichi più foto dello stesso muro, parte dalla più chiara e usa le sue finestre per allineare le altre.
+
 Apri l'indirizzo stampato nel terminale. In alto c'è il muro raddrizzato, in basso la foto con le stesse aperture. Trascina le aperture, i loro bordi o le linee dei piani. Con `Invio` confermi le proposte selezionate, con `Canc` le scarti, con `Ctrl+Z` annulli. Il pannello a destra dice che cosa manca prima di esportare.
 
 | Comando | Che cosa fa |
 |---|---|
+| `npm run facciate -- nuova <muro> <foto> [altre]` | Crea la scheda da una o più foto. `--sagoma` e `--lato` se vuoi scegliere tu il muro |
+| `npm run facciate -- posa <muro> [foto]` | Cerca la camera delle foto che non l'hanno. Con `--rifai` anche delle altre |
 | `npm run facciate -- elenco` | Muri descritti e quello che manca a ciascuno |
 | `npm run facciate -- allinea <muro> [foto]` | Scarti dei punti di controllo. Con `--risolvi` stima la camera e la salva |
 | `npm run facciate -- proponi <muro> [foto]` | Cerca le aperture e aggiunge quelle nuove. Con `--prova` conta senza salvare |
@@ -24,10 +36,39 @@ Apri l'indirizzo stampato nel terminale. In alto c'è il muro raddrizzato, in ba
 | `npm run facciate -- rivedi <muro>` | Pagina di correzione, solo su questo computer |
 | `npm run facciate -- esporta [muro]` | Scrive i dati per il gioco. Con `--controlla` li confronta soltanto |
 
-## Descrivere un muro nuovo
+## La posa della fotocamera
 
-1. **Scheda.** Crea `docs/riferimenti/facciate/<muro>.json` partendo da [riforma-est.json](riferimenti/facciate/riforma-est.json). `muro.da` e `muro.a` sono gli estremi in pianta, da sinistra a destra per chi guarda dalla strada, presi dalla sagoma EUBUCCO. `piani` elenca le quote assolute dei solai. In `foto` bastano l'identificativo del [catalogo](riferimenti/README.md), l'impronta e le dimensioni in pixel. Le foto restano fuori dal repository.
-2. **Allineamento.** Per una foto quasi frontale bastano quattro punti ben distribuiti, `[s, y]`: metri da sinistra e quota. Tieni almeno due punti con `"uso": "verifica"`, che non entrano nel calcolo. Se il muro è di scorcio o gli angoli non si vedono, parti da una `camera` del [manifesto dei confronti](riferimenti/confronti/issue-61.json) e usa anche `rette`: spigoli, pluviali e stipiti sono verticali, marcapiani e davanzali orizzontali.
+Per misurare un muro serve sapere da dove è stata scattata la foto. Il programma lo cerca da solo, confrontando la foto con le sagome e le quote LiDAR della città:
+
+- gli **spigoli e le gronde** dei palazzi visibili da un punto devono cadere sulle linee della foto;
+- il **profilo dei tetti** deve seguire il bordo del cielo, che ritaglia SAM 3.1;
+- **finestre, cornici e marcapiani** del muro, una volta raddrizzati, devono risultare orizzontali e verticali;
+- le **aperture già lette** su un'altra foto devono ritrovarsi in questa.
+
+Prova migliaia di punti attorno al muro ad altezza d'uomo, rifinisce i migliori e dice quanto fidarsi. Se il risultato è incerto riprova da un punto più alto, come un balcone, e con la foto specchiata.
+
+| Fiducia | Che cosa significa | Che cosa fare |
+|---|---|---|
+| **sicura** | Nessun'altra posizione spiega la foto altrettanto bene | Uno sguardo alla sovrapposizione |
+| **probabile** | C'è un'alternativa più debole | Controlla gli angoli del muro |
+| **incerta** | Due posizioni si equivalgono, oppure si riconosce poco | Correggila o scegli un'altra soluzione |
+
+### Correggerla a mano
+
+Nella pagina di revisione, sulla foto:
+
+- **trascina i rombi** agli angoli del muro. La camera si muove il meno possibile e l'angolo resta fissato;
+- premi **C** per vedere la città del modello sopra la foto. Gli spigoli celesti devono cadere su quelli veri e la linea arancione sui tetti;
+- premi **X** per rifinire da dove sei arrivato;
+- con **Cerca da sola** riparte la ricerca e compaiono le altre soluzioni. Un clic le mostra;
+- **Regolazione fine** sposta direzione, inclinazione, campo visivo, distanza e altezza a piccoli passi.
+
+Le aperture già confermate sono in metri sul muro e non si muovono. Dopo una correzione usa **Proponi di nuovo** per le altre.
+
+## Descrivere un muro nuovo a mano
+
+1. **Scheda.** Di solito la crea `nuova`. Per scriverla a mano parti da [riforma-est.json](riferimenti/facciate/riforma-est.json). `muro.da` e `muro.a` sono gli estremi in pianta, da sinistra a destra per chi guarda dalla strada, presi dalla sagoma EUBUCCO. `piani` elenca le quote assolute dei solai. In `foto` bastano l'identificativo del [catalogo](riferimenti/README.md), l'impronta e le dimensioni in pixel. Le foto restano fuori dal repository.
+2. **Allineamento.** Se la ricerca non basta, per una foto quasi frontale usa quattro punti ben distribuiti, `[s, y]`: metri da sinistra e quota. Tieni almeno due punti con `"uso": "verifica"`, che non entrano nel calcolo. Se il muro è di scorcio parti da una `camera` e usa anche `rette`: spigoli, pluviali e stipiti sono verticali, marcapiani e davanzali orizzontali.
 3. **Proposte e revisione.** Una proposta con il punto interrogativo è al bordo, coperta da un ostacolo o incerta. Il modello distingue i balconi dalle finestre, ma non le logge, la sporgenza o un portone da una vetrina.
 4. **Ciò che non si vede.** Segna i tratti `visibile` di ogni foto. Quelli che nessuna foto mostra vanno in `ignoti` con il motivo e una scelta: `cieco` o `stimato`. Senza questa scelta l'esportazione si ferma.
 5. **Misure.** `misure` accetta sporgenza dei balconi, rientro delle logge, arretramento dei vetri e davanzali, ciascuna `osservato` o `stimato`. Quelle che mancano restano ai valori usati finora.
@@ -64,8 +105,7 @@ Le proposte scartate sono quasi tutte finestrini di auto e infissi dentro le log
 
 ## Limiti
 
-- La posa resta manuale. Depth Anything 3 e VGGT non sono stati collegati.
-- Il muro è un piano solo: corpi arretrati e risvolti vogliono una scheda a testa.
+@@LIMITI@@- Il muro è un piano solo: corpi arretrati e risvolti vogliono una scheda a testa.
 - I contorni del modello hanno un errore di alcuni pixel. A un pixel corrispondono circa 7 cm sul fronte della Riforma e 2 cm alla Santoro.
 - Nella pagina i punti di controllo si spostano, ma si aggiungono modificando la scheda.
 - Colori, tetto, insegne e ciò che sta davanti al muro si descrivono ancora a mano.
