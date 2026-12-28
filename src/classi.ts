@@ -4,7 +4,10 @@ import { cityTile } from './areas.ts'
 export const groundKinds=['ignoto','asfalto','lastre','cemento','ghiaia','terra','erba','incolto'] as const
 export type GroundKind=typeof groundKinds[number]
 
-/** The raster of the classes: one byte per square of `step` metres, rows from north to south, from the north-west corner of `cityTile`. */
+/**
+ * The raster of the classes: one byte per square of `step` metres, rows from north to south, from the north-west corner of `cityTile`.
+ * Bits 3 to 6 hold the distance from the nearest wall, see `wallDistance`. A square whose centre lies in a house is 'ignoto'.
+ */
 export const classGrid={
   step:2, west:cityTile.x-cityTile.width/2, north:cityTile.z-cityTile.depth/2,
   columns:Math.ceil(cityTile.width/2), rows:Math.ceil(cityTile.depth/2)
@@ -17,4 +20,10 @@ export function groundReader(classes:Uint8Array) {
     const i=Math.floor((x-west)/step), j=Math.floor((z-north)/step)
     return i<0 || j<0 || i>=columns || j>=rows ? 'ignoto' : groundKinds[classes[i+columns*j]&7] ?? 'ignoto'
   }
+}
+
+/** Signed distance in metres from the wall of the nearest house (negative inside), read from the byte of a square. */
+export const wallDistance=(byte:number)=>{
+  const v=(byte>>3)&15
+  return v<=4 ? -(.2+.4*(4-v)) : (v-5)*.2
 }

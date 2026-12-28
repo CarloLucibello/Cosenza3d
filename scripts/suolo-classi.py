@@ -8,8 +8,8 @@
 uv run --script scripts/suolo-classi.py [--debug]
 
 One byte per square of 2 m, rows from north to south, written as a lossless grey WebP (the game keeps it as an 8-bit texture).
-Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall, in steps of 0.2 m
-from -1 m (15 stands for 2 m and more), exact to a few centimetres between the corners of a straight wall. Bit 7 is free.
+Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall (negative inside), see `wall_code`: between two corners of a straight
+wall the bilinear reading of it is exact to a few centimetres. Bit 7 is free.
 
 Evidence: the AGEA 2024 orthophoto (0.46 m/px, CC BY 4.0), reduced to colour and texture on 1 m and read against
 prototypes found by k-means and named by eye on crops of the whole area; the roads, pavements, rivers and houses of the game;
@@ -342,6 +342,13 @@ def wall_distance(houses):
     return ndi.map_coordinates(field, [np.clip(yy, 0, field.shape[0] - 1), np.clip(xx, 0, field.shape[1] - 1)], order=1)
 
 
+def wall_code(sdf):
+    """0 to 4: inside, 0.2 m to 1.8 m deep in steps of 0.4 m (a cell next to a wall is at most 2 m inside). 5 to 11: outside, 0 to 1.2 m in steps of 0.2 m."""
+    inside = np.clip(4 - np.round((-sdf - .2) / .4), 0, 4)
+    outside = 5 + np.clip(np.round(sdf / .2), 0, 6)
+    return np.where(sdf < 0, inside, outside).astype(np.uint8)
+
+
 def main():
     debug = "--debug" in sys.argv
     cached = CACHE / "ortho05.npy"
@@ -360,12 +367,11 @@ def main():
     osm = rasterise_osm(kinds.shape)
     grid, town = classify(kinds, masks, houses1m, osm)
     clock("combined")
-    cells = drop_islands(to_cells(majority(grid, 5)), 6)
-    np.save(CACHE / 'sdf.npy', wall_distance(houses))
+    cells = drop_islands(to_cells(majority(grid, 7)), 14)
     # Squares whose centre lies in a house are unknown: the shader leaves them out of the blend.
     sdf = wall_distance(houses)
     cells = np.where(sdf < 0, IGNOTO, cells).astype(np.uint8)
-    steps = np.clip(np.round((sdf + 1) / .2), 0, 15).astype(np.uint8)
+    steps = wall_code(sdf)
     packed = (cells | (steps << 3)).astype(np.uint8)
     path = DATA / "suolo.webp"
     Image.fromarray(packed, "L").save(path, lossless=True, quality=100, method=6, exact=True)
