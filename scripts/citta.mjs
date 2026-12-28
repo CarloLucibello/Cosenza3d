@@ -19,7 +19,7 @@ export async function prepare(mobile) {
   const site=await openSite(mobile)
   try {
     const load=async names=>Object.assign({},...await Promise.all(names.map(name=>site.load(`/src/${name}.ts`))))
-    const {compact,digest,distant,drawMap,pack,packSolids,trim,writeBlocks}=await load(['compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi'])
+    const {compact,digest,distant,drawMap,pack,packSolids,skyFile,trim,writeBlocks}=await load(['compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi','blocchi/volta'])
     const {scene,streets,plants,map,solids}=await site.city()
     await distant(scene,mobile)
     trim(scene)
@@ -30,6 +30,7 @@ export async function prepare(mobile) {
     add('piante',pack({},new Map([['float:40',{numbers:Float32Array.from(plants.flat(),v=>Math.round(v*1024)/1024)}]])))
     add('strade',pack({},new Map([['long:4',{numbers:Int32Array.from(streets.offsets)}],['float:32',{numbers:streets.segments}]])))
     add('collisioni',packSolids(solids))
+    add('cielo',skyFile(solids.ground,solids.structures))
     const tile=createCanvas(1,1)
     drawMap(tile,map)
     add('mappa',encodeTexture(tile,75).bytes,'webp')
@@ -65,7 +66,7 @@ export function sources() {
     for (const [,name] of readFileSync(root+path,'utf8').matchAll(/from '(\.[^']+\.ts)'/g)) visit(join(dirname(path),name))
   }
   // The places come from import.meta.glob, which leaves no import to follow.
-  for (const path of ['src/citta.ts','src/compact.ts','src/mappa.ts','src/blocchi/impacchetta.ts','src/blocchi/lontano.ts','src/blocchi/scrivi.ts',...folder('src/places')]) visit(path)
+  for (const path of ['src/citta.ts','src/compact.ts','src/mappa.ts','src/blocchi/impacchetta.ts','src/blocchi/lontano.ts','src/blocchi/scrivi.ts','src/blocchi/volta.ts',...folder('src/places')]) visit(path)
   for (const path of folder('public/data')) if (/\.(json|bin)$/.test(path)) found.add(path)
   return [...found].sort()
 }

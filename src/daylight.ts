@@ -7,15 +7,62 @@ const direction=new THREE.Vector3()
 // Extinction of red, green and blue for one more atmosphere along the ray, and the path at 45°.
 const extinction=[.1,.16,.28], reference=1.41
 
+/** A second shadow map around the camera, sharper than the one of the district: inside it, it takes its place. */
+function sharpen() {
+  const chunks=THREE.ShaderChunk, plain='getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] )'
+  if (!chunks.lights_fragment_begin.includes(plain)) throw new Error('Ombre · versione di Three.js diversa da quella attesa')
+  chunks.lights_fragment_begin=chunks.lights_fragment_begin.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? '+plain+' : 1.0;',`
+    #if UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 1
+    if (receiveShadow) {
+      vec3 rim=abs(vDirectionalShadowCoord[ 1 ].xyz-.5);
+      float close=rim.z<.5?1.-smoothstep(.43,.49,max(rim.x,rim.y)):0.;
+      float lit=close<1.?${plain}:1.;
+      if (close>0.) lit=mix(lit,getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, 1., vDirectionalShadowCoord[ 1 ] ),close);
+      directLight.color*=lit;
+    }
+    #elif UNROLLED_LOOP_INDEX == 0
+    directLight.color*=receiveShadow?${plain}:1.;
+    #endif`)
+}
+
 export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture,hour:number,day:string) {
   const sun=new THREE.DirectionalLight(0xffebce), warm=sun.color.toArray()
-  const air=new THREE.HemisphereLight(0xc3defd,0xf2ccad)
+  const air=new THREE.HemisphereLight(0xcfe0f5,0xbcab97)
   sun.castShadow=true
   const size=mobile?1536:4096
   sun.shadow.mapSize.set(size,size)
   sun.shadow.normalBias=mobile?.38:.19
   sun.shadow.bias=-.000047
   scene.add(sun,sun.target,air)
+
+  // Only its shadow counts: the light itself is black. On phones it works on foot alone, since each flight would keep redrawing it.
+  const close=new THREE.DirectionalLight(0), texel=mobile?.078:.055
+  sharpen()
+  sun.shadow.autoUpdate=close.shadow.autoUpdate=false
+  close.castShadow=true
+  close.shadow.mapSize.setScalar(mobile?1024:2048)
+  close.shadow.normalBias=.8*texel
+  close.shadow.bias=-.00009
+  scene.add(close,close.target)
+  const around=new THREE.Vector4(Infinity,0,0,1)
+  /** Moves the sharp map with the camera, `rise` metres over the ground. True when it must be drawn again. */
+  function follow({x,y,z}:THREE.Vector3,rise:number,redrawn:boolean) {
+    if (mobile && rise>4) {
+      around.x=Infinity
+      close.shadow.matrix.makeTranslation(9,9,9)
+      return false
+    }
+    const half=mobile?40:Math.min(170,56+.9*Math.max(0,rise-2)), low=y-rise
+    if (!redrawn && Math.hypot(x-around.x,low-around.y,z-around.z)<.22*around.w && Math.abs(half/around.w-1)<.25) return false
+    around.set(x,low,z,half)
+    close.target.position.set(x,low+4,z)
+    close.position.copy(close.target.position).addScaledVector(direction,400)
+    Object.assign(close.shadow.camera,{near:40,far:760,left:-half,right:half,top:half,bottom:-half})
+    close.shadow.camera.updateProjectionMatrix()
+    for (const o of [close,close.target]) o.updateMatrixWorld()
+    close.shadow.updateMatrices(close)
+    return close.shadow.needsUpdate=true
+  }
 
   // The static shadow map covers one district at a time. It is redrawn when the drone crosses over and, no more
   // than a few times a second, while the time of day changes.
@@ -98,8 +145,10 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     moved=true
   }
   setTime(hour)
-  return {sky,light,setTime,lit:sun.shadow.getFrustum()}
+  return {sky,light,setTime,shade:{wide:sun.shadow,close:close.shadow,follow}}
 }
+
+type Shade=ReturnType<typeof daylight>['shade']
 
 const view=/* glsl */`
   uniform sampler2D depths;
@@ -292,7 +341,8 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   // Sees nothing: it only redraws the shadow map, around the same point of view.
   const blind=new THREE.PerspectiveCamera(1,1,.01,.02)
   renderer.info.autoReset=false
-  const draw=(scene:THREE.Scene,levels:Levels,light:THREE.Frustum)=>{
+  /** `rise` is the height of the camera over the ground. */
+  const draw=(scene:THREE.Scene,levels:Levels,{wide,close,follow}:Shade,rise:number)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
     ao?.target.setSize(pixel.x,pixel.y)
@@ -302,9 +352,16 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     inverseLens.set(1/m[0],1/m[5])
     renderer.info.reset()
     renderer.setRenderTarget(target)
-    if (renderer.shadowMap.needsUpdate) {
-      levels.cast(light)
-      blind.position.copy(camera.position)
+    const all=renderer.shadowMap.needsUpdate
+    blind.position.copy(camera.position)
+    if (all) {
+      wide.needsUpdate=true
+      levels.cast(wide.getFrustum())
+      renderer.render(scene,blind)
+    }
+    if (follow(camera.position,rise,all)) {
+      renderer.shadowMap.needsUpdate=true
+      levels.cast(close.getFrustum(),true)
       renderer.render(scene,blind)
     }
     levels.seen(camera.position)

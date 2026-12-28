@@ -4,7 +4,7 @@ import { build, type Common, type Read } from './leggi.ts'
 import type { Pages } from './pagine.ts'
 
 /** What decides which meshes are in the scene: those that cast a shadow in the light, those that show from a point. */
-export type Levels={cast:(light:THREE.Frustum)=>void, seen:(eye:THREE.Vector3)=>void}
+export type Levels={cast:(light:THREE.Frustum,partly?:boolean)=>void, seen:(eye:THREE.Vector3)=>void}
 type Present={mesh:THREE.Object3D, gates:number[], hidden:boolean, box?:THREE.Box3}
 type State='absent'|'coming'|'here'
 
@@ -172,10 +172,13 @@ export class Blocks implements Levels {
     return this.partial || now-this.drawn>(still?500:5000)
   }
 
-  cast(light:THREE.Frustum) {
-    this.arrivals=0
-    this.partial=this.lacking()
-    this.drawn=performance.now()
+  /** Leaves visible what casts into a map. A `partly` drawn one does not settle what is still to arrive. */
+  cast(light:THREE.Frustum,partly=false) {
+    if (!partly) {
+      this.arrivals=0
+      this.partial=this.lacking()
+      this.drawn=performance.now()
+    }
     for (const list of this.present) for (const {mesh,box} of list) mesh.visible=mesh.castShadow=!!box && light.intersectsBox(box)
   }
 
