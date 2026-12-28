@@ -18,8 +18,10 @@ import { addPlaces } from './places.ts'
 import { leggiProspetti, usaStrade } from './prospetto.ts'
 import { roadSurface } from './roadSurface.ts'
 import type { Lattice } from './riverbed.ts'
-import { roadsideTrees, streetDetails } from './streets.ts'
+import { outline, parked, vehicles, type Detections } from './auto.ts'
+import { handPlaced, roadsideTrees, streetDetails } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
+import { nearestWalk } from './walk/route.ts'
 import { addPaving } from './walk/paving.ts'
 import { addRiverside } from './walk/riverside.ts'
 import { addShops } from './walk/shops.ts'
@@ -31,6 +33,8 @@ export type Survey={
   buildings:Building[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, pavements:Sidewalks
   /** Walls read from photographs: footprint id → side → fields of a `Prospetto`. */
   prospetti?:Parameters<typeof leggiProspetti>[0]
+  /** The cars read on the orthophoto, if public/data/auto.bin exists. */
+  cars?:Detections
 }
 
 /** What stops the drone and whoever walks. `ground` has the ramp of via degli Stadi, `floor` also the water, `lattice` is the survey they are made from, `sidewalk` is -Infinity off the sidewalks. */
@@ -48,7 +52,7 @@ export type City={
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -84,7 +88,14 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]
-  const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets))
+  // Cars are where the orthophoto shows them, 0.3 m from each other; the walls only stop them where they really are.
+  const seen=cars&&parked(cars,{ground,obstacle:spatialIndex([...structures,...barriers],.05),sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:handPlaced(roads,streets.kinds)})
+  const park=seen&&{spots:[...seen.spots],covered:seen.covered}
+  const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets,park))
+  if (seen && park) {
+    furniture.push(...seen.spots.map(outline))
+    vehicles(scene,park.spots,mobile)
+  }
   furniture.push(...addRiverside(scene,ground))
   joinModels(scene,500)
   return {scene,plants,streets:streets.tables,

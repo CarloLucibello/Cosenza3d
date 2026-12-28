@@ -71,7 +71,8 @@ test('Le auto in sosta lasciano liberi gli attraversamenti',()=>{
     const source=areas[i]===east?{...n,roads:[...network.roads,...n.roads]}:n
     streetDetails(scene,source,ground,()=>-Infinity,areas[i],false,undefined,streets)
   }
-  const cars=scene.children.filter(g=>g.name==='Carrozzerie')
+  const cars=[]
+  scene.traverse(o=>{ if (o.name==='Auto lontane') cars.push(o) })
   assert.ok(cars.length)
   for (const mesh of cars) for (let i=0;i<mesh.count;i++) {
     const [x,y,z]=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15)

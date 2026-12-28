@@ -22,6 +22,7 @@ import { setPhone } from './telefono.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
+import './auto/vernice.ts'
 import './duomo/selciato.ts'
 import './suolo.ts'
 import './superfici.ts'

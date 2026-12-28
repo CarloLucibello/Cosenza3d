@@ -103,6 +103,16 @@ docs/places/strade.md.
 Le banche dati elaborate da EUBUCCO e OpenStreetMap sono disponibili
 con licenza ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/
 
+auto.bin e auto.json
+Posizione, orientamento, carrozzeria e colore di circa 20.000 auto in sosta, lette
+sull'ortofoto AGEA 2024 (voli del 23 e 29 giugno 2024, © AGEA, CC BY 4.0,
+https://geoportale.agea.gov.it/) con SAM 3.1 e spostate sulle strade e sugli
+edifici del gioco. Il colore del tetto è letto sull'ortofoto; le tinte che
+l'ortofoto non mostra (rosso e colori rari) sono sorteggiate nelle proporzioni
+del traffico italiano. Formato in auto.json. Preparazione con scripts/auto.py,
+vedi docs/auto-e-arredo.md. Derivati da dati OpenStreetMap ed EUBUCCO (ODbL 1.0)
+per la registrazione sulle strade.
+
 citta/ (generata alla build del sito)
 La città divisa in blocchi: geometrie, collisioni, texture dipinte e mappa, ricavate dai
 file .json e .bin di questa cartella, con le stesse fonti e licenze. Il gioco legge i

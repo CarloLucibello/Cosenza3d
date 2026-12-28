@@ -69,10 +69,16 @@ test('Le collisioni degli argini lasciano liberi entrambi gli alvei',()=>{
   for (const river of water) for (const {x,z} of river) assert.equal(bank(x,z),-Infinity)
 })
 
+const instanced=match=>{
+  const found=[]
+  street.traverse(o=>{ if (o.isInstancedMesh && match(o.name)) found.push(o) })
+  return found
+}
+
 test('Auto e lampioni poggiano sul terreno fuori dagli ostacoli e dai fiumi',()=>{
-  for (const name of ['Carrozzerie','Lampioni']) {
-    const meshes=street.getObjectsByProperty('name',name)
-    assert.ok(meshes.length>0)
+  for (const [name,match] of [['auto',n=>n.startsWith('Auto ')],['lampioni',n=>n==='Lampioni']]) {
+    const meshes=instanced(match)
+    assert.ok(meshes.length>0,name)
     for (const mesh of meshes) {
       assert.ok(mesh.instanceMatrix.array.every(Number.isFinite))
       for (let i=0;i<mesh.count;i++) {
@@ -84,27 +90,29 @@ test('Auto e lampioni poggiano sul terreno fuori dagli ostacoli e dai fiumi',()=
   }
 })
 
-test('Ogni auto ha una sola versione completa e una semplificata, con la stessa zona e soglia',()=>{
-  const versions=name=>{
+test('Ogni auto ha una versione vicina, una a media distanza e una lontana, con la stessa zona e soglia',()=>{
+  const versions=match=>{
     const cars=new Map()
-    for (const mesh of street.getObjectsByProperty('name',name)) {
+    for (const mesh of instanced(match)) {
       for (let i=0;i<mesh.count;i++) {
-        const key=mesh.instanceMatrix.array.subarray(i*16,i*16+16).join()
-        assert.ok(!cars.has(key),'auto doppia in '+name)
-        cars.set(key,mesh.userData)
+        const key=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15).join()
+        assert.ok(!cars.has(key),'auto doppia in '+mesh.name)
+        cars.set(key,mesh)
       }
     }
     return cars
   }
-  const simple=versions('Auto semplificate')
-  for (const name of ['Carrozzerie','Vetri e ruote']) {
-    const full=versions(name)
-    assert.equal(full.size,furniture.filter(o=>o.top-floor(...o.ring[0])<3).length)
-    assert.equal(full.size,simple.size)
-    for (const [key,{zone,range}] of full) {
-      assert.equal(simple.get(key).zone,zone)
-      assert.equal(simple.get(key).beyond,range)
-    }
+  const near=versions(n=>n.startsWith('Auto ') && n!=='Auto lontane' && !n.endsWith('distanza'))
+  const mid=versions(n=>n.endsWith('distanza')), far=versions(n=>n==='Auto lontane')
+  assert.equal(near.size,furniture.filter(o=>o.top-floor(...o.ring[0])<3).length)
+  assert.equal(mid.size,near.size)
+  assert.equal(far.size,near.size)
+  for (const [key,mesh] of near) {
+    // Close, the near version; from there to the third level, the middle one; beyond it, the box that also casts the shadow.
+    assert.equal(mid.get(key).parent.userData.zone,mesh.parent.userData.zone)
+    assert.equal(mid.get(key).parent.userData.beyond,mesh.parent.userData.range)
+    assert.equal(far.get(key).userData.beyond,mid.get(key).parent.parent.userData.range)
+    assert.ok(far.get(key).castShadow && !mesh.castShadow && !mid.get(key).castShadow)
   }
 })
 
@@ -307,8 +315,8 @@ test('Acqua, tronchi, auto, lampioni e limiti del centro bloccano il cammino',()
   assert.equal(footway(501,0),-Infinity)
   const [x,,z]=trees.find(([x,,z])=>Math.max(Math.abs(x),Math.abs(z))<450)
   assert.equal(footway(x,z),-Infinity)
-  for (const name of ['Carrozzerie','Lampioni']) {
-    const m=street.getObjectByName(name).instanceMatrix.array
+  for (const mesh of [street.getObjectByName('Auto lontane'),street.getObjectByName('Lampioni')]) {
+    const m=mesh.instanceMatrix.array
     assert.equal(footway(m[12],m[14]),-Infinity)
   }
 })

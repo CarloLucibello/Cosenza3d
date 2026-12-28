@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-export type Spot={ matrix:THREE.Matrix4, paint?:number }
+export type Spot={ matrix:THREE.Matrix4, paint?:number, model?:number }
 
 // Instances are split in squares of this side, so that the frustum and the levels of detail can drop them.
 const sector=250
