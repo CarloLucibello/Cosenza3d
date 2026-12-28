@@ -2,7 +2,7 @@ import { clamp, mix, sampleGrid } from '../numeri.ts'
 import { riverGround, type Lattice } from '../riverbed.ts'
 import { rampGround, underpass } from '../westRamp.ts'
 import { deckProfile, deckSurface, type Deck } from '../walk/deck.ts'
-import { footway } from '../walk/footway.ts'
+import { footway, treadMargin } from '../walk/footway.ts'
 import type { Channel, Ground, Point } from '../geo.ts'
 
 /**
@@ -35,8 +35,6 @@ export const squares=[32,8,8]
 /** The nodes of a raster hold this where the tread is not defined. */
 export const hole=32767
 export const kerb=.25
-/** The steps are a centimetre wider than they were drawn: cut at the centimetre, two that touched would leave a crack that stops whoever walks. */
-const crack=.01
 
 export class Cursor {
   p=0
@@ -487,5 +485,5 @@ export function openSolids(bytes:Uint8Array):Opened {
   const inside=(x:number,z:number)=>meta.area.some(([px,pz,w,d])=>Math.min(w/2-Math.abs(x-px),d/2-Math.abs(z-pz))>=0)
   return {ground,floor,obstacle:(x,z)=>highest(x,z,1,1.3),
     footway:footway({inside,blocked:(x,z)=>highest(x,z,2,.45),deck:(x,z)=>walking().deck(x,z),floor,ground,banks:(x,z)=>highest(x,z,8,.35),
-      trunk:(x,z)=>walking().trunk(x,z),steps:(x,z)=>highest(x,z,4,crack,true),sidewalk:(x,z)=>walking().sidewalk(x,z)})}
+      trunk:(x,z)=>walking().trunk(x,z),steps:(x,z)=>highest(x,z,4,treadMargin,true),sidewalk:(x,z)=>walking().sidewalk(x,z)})}
 }

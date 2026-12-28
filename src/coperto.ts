@@ -47,7 +47,7 @@ export function coveredGround(scene:THREE.Object3D,ground:Ground) {
   return bits
 }
 
-export function coverCourts(bits:Uint8Array,courts=forecourts) {
+export function coverCourts(bits:Uint8Array,courts:Pick<typeof forecourts[number],'origin'|'axis'|'rects'>[]=forecourts) {
   for (const {origin:[x,z],axis:[dx,dz],rects} of courts) {
     for (const [u0,u1,v0,v1] of rects) for (let u=u0;u<u1;u+=.7) for (let v=v0;v<v1;v+=.7) {
       const i=Math.floor(x+dx*u-dz*v-west), j=Math.floor(z+dz*u+dx*v-north)

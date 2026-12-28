@@ -87,6 +87,20 @@ const ageing={
     float worn=patches(wall*vec2(.7,.5))*.55+patches(wall*vec2(.13,.2)+17.)*.45;
     diffuseColor.rgb*=mix(vec3(.88,.865,.84),vec3(1.07),worn);
     diffuseColor.rgb*=.965+.07*patches((n.y>max(n.x,n.z)?vSpot.xz:vec2(along,vSpot.y))*2.9);`,
+  bank:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=n.x>n.z?vSpot.z:vSpot.x;
+    vec2 wall=vec2(along,vSpot.y);
+    float rough=patches(wall*vec2(4.,2.))*.45+patches(vSpot.xz*1.3)*.55;
+    float wash=smoothstep(.35,.76,patches(wall*vec2(1.7,.3))*.67+.33*rough);
+    diffuseColor.rgb*=1.08-.42*wash+.16*(rough-.5);
+    if (diffuseColor.r>diffuseColor.b && n.y<max(n.x,n.z)) {
+      vec2 course=wall/vec2(.55,.28)+.11*(rough-.5);
+      course.x+=.5*mod(floor(course.y),2.);
+      vec2 seam=abs(fract(course)-.5);
+      float block=.88+.26*speck(floor(course))-.25*smoothstep(.43,.50,max(seam.x,seam.y));
+      diffuseColor.rgb*=mix(block,1.,smoothstep(.15,.55,fwidth(course.y)));
+    }`,
   brick:`
     vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=dot(vSpot.xz,normalize(vec2(n.z,-n.x)));

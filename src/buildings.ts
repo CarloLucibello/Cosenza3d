@@ -543,7 +543,7 @@ function share(whole:THREE.BufferGeometry,...ranges:number[]) {
   return geo.setIndex(new THREE.BufferAttribute(index,1))
 }
 
-function geometry(batches:Batch[]) {
+export function geometry(batches:Batch[]) {
   const geo=new THREE.BufferGeometry()
   for (const [name,key,size] of [['position','positions',3],['color','colors',3],['uv','uv',2],['bay','bay',4]] as const) {
     const array=new Float32Array(batches.reduce((sum,b)=>sum+(b[key]?.length??0),0))

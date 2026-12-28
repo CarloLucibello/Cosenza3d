@@ -563,6 +563,24 @@ Il costo sul telefono deriva dai pannelli separati per aste e vetro e dal bordo 
 
 Prima di integrare la nuova piazzetta, il volo di 90 secondi sul Corso con le nuove facciate a 1440 × 900 su RTX 5090 ha dato 59,9 FPS mediani, p95 di 16,8 ms e nessun fotogramma oltre 100 ms. Misura con Chromium 156 e `npm run check:flight -- --benchmark --corso`.
 
+## Strade, scarpate e accessi
+
+Massimi del 28 dicembre 2026 in Chromium su Linux con touch emulato, rispetto a `fbca063` ([#120](https://github.com/CarloLucibello/Cosenza3d/pull/120)). I limiti di [phone.mjs](../scripts/phone.mjs) sono rimasti invariati. Le prime due coppie di colonne si ripetono con `npm run check:flight -- --phone-load`, le ultime con `node scripts/volo-libero.mjs` su 280 pose.
+
+| Misura | Centro prima | Centro dopo | Corso prima | Corso dopo | Libero prima | Libero dopo | Limite |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 254 | 253 | 258 | 259 | 294 | 293 | 460 |
+| Triangoli | 719.448 | 721.279 | 922.275 | 922.714 | 886.113 | 890.529 | 1.510.000 |
+| Chiamate con il ridisegno delle ombre | 605 | 605 | 629 | 631 | 623 | 625 | 1.030 |
+| Texture, MB stimati | 116 | 116 | 119 | 119 | 119 | 119 | 204 |
+| Geometrie, MB stimati | 49 | 50 | 77 | 78 | 78 | 79 | 120 |
+
+L'aumento dei triangoli va dallo 0,05% sul Corso allo 0,50% in volo libero. Entrambi restano sopra l'obiettivo di 800.000 di [#28](https://github.com/CarloLucibello/Cosenza3d/issues/28). Le misure sui dispositivi fisici riportate sotto precedono questa modifica.
+
+La somma dei blocchi passa da 30,58 a 31,01 MB sul telefono e da 36,04 a 36,41 MB sul computer. Con le [scale](accessi.md) e le [protezioni lungo le scarpate](suolo.md#protezioni-e-bordi) il file delle collisioni cresce di 10,6 kB sul telefono e di 9,6 kB sul computer. La tabella delle strade comprende anche le 70 file di [stalli](stalli.md) e passa da 281.103 a 283.174 byte compressi.
+
+Il volo di 90 secondi sul Corso a 1440 × 900 in Chromium 156 su Linux con RTX 5090 ha dato 5.397 fotogrammi, 59,9 FPS mediani, p95 di 16,7 ms, massimo di 50 ms e nessun fotogramma oltre 100 ms. Comando `npm run check:flight -- --benchmark --corso`.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

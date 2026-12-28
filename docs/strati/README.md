@@ -149,3 +149,57 @@ PHONE=1 node scripts/views.mjs .cache/tel "pietra=walk:-1157.99,-1899.56,44,21" 
 node scripts/views.mjs .cache/pc "cemento=walk:-1405.47,-2459.03,110,23" "laterizio=walk:-870.2,-3467.46,52,22" "tipo5-2=walk:-1453.25,-2478.00,105.57,18" "tipo2-1=walk:204.20,-252.90,146.86,18"
 node scripts/views.mjs .cache/pc "passo=-961.25,268.63,-654.87,-1.66,-8" "portale=-2058.84,241.18,-2186.56,68.41,-8" "androne=-446.67,205.78,-2964.75,28.07,-8" "vicini=walk:-1013.5,-1840.43,68,24"
 ```
+
+## Strade, scarpate e accessi, 28 dicembre 2026
+
+Il riferimento è `fbca063` ([#120](https://github.com/CarloLucibello/Cosenza3d/pull/120)). A sinistra nelle tavole si vede la versione di partenza, a destra quella proposta. Le posizioni della camera e l'ora sono le stesse. A piedi, la quota della camera segue la superficie su cui si cammina.
+
+- [Strade di collina](../volo/strati/scarpate.jpg). Il tratto a est, il guardrail sul lato a valle e il muro a monte nel centro storico. Su 50.863 [sezioni misurate](../suolo.md#pendenze-e-scarpate), 213 hanno ancora una pendenza estrema, contro le 1.546 iniziali. Sull'asse lo scarto assoluto medio dal rilievo a 1 m cresce di 1,7 cm.
+- [Pianerottolo, scala e corrimani](../volo/strati/raccordi.jpg). Il generatore raccorda 292 aperture stimate su computer. La [prova di cammino](../accessi.md#controllo-ripetibile) percorre con le collisioni del gioco ciascuna delle 189 scale. Fra le 33.200 aperture considerate, quelle con un salto oltre 36 cm scendono da 733 a 563 sullo stesso terreno. Restano 709 punti impraticabili davanti alle soglie.
+- [Parcheggi e autostazione](../volo/strati/stalli.jpg). La geometria delle auto rilevate permette di stimare [260 posti in 70 file](../stalli.md). Le corsie dei bus seguono le strade di OpenStreetMap. [Carico sul telefono](../prova-di-volo.md#strade-scarpate-e-accessi)
+
+### Correzioni dopo le prove alla cieca
+
+Tre agenti GPT-6 che non hanno costruito la scena hanno giudicato le 28 viste a piedi, 12 in volo e 24 accanto alla foto di riferimento, più quattro controlli identici. Le dieci viste scelte per mostrare i particolari hanno una chiave e un conteggio a parte. Restano fuori dal voto le altre 47 pose del catalogo, ricatturate per controllare anche il resto della città.
+
+| Prova a piedi | Semi per le viste fisse e i particolari | Preferita la nuova | Preferita la precedente | Pari | Suolo al primo posto, prima e dopo |
+|---|---|---:|---:|---:|---:|
+| [Prima](giudizi/strade-2026-12-28/1) | 823 e 875 | 44 | 18 | 22 | 39 → 36 |
+| [Seconda](giudizi/strade-2026-12-28/2) | 1031 e 1058 | 57 | 7 | 20 | 34 → 30 |
+| [Terza](giudizi/strade-2026-12-28/3) | 1207 e 1237 | 54 | 4 | 26 | 32 → 29 |
+
+Nella prima prova tutti e tre segnalavano ondulazioni sulla strada di `piedi-est-3`. La correzione ora attenua anche le gobbe su 7 m dove la pendenza media è modesta. All'autostazione si distinguono meglio i bordi delle corsie. Nella seconda prova restavano cavi senza sostegni visibili al tornante di `piedi-est-1` e pali fra gli alberi o sul margine della strada in pianura. La terza prova ha evidenziato un palo in mezzo all'incrocio di `piedi-ovest-2`. La versione proposta esclude i pali dalle superfici classificate come asfalto, cemento o lastre e usa le stesse quote al millimetro nel generatore e nelle collisioni del gioco.
+
+### Risultato sulla versione proposta per le strade
+
+Nella [quarta prova](giudizi/strade-2026-12-28/4) i semi sono 1423 e 1489. Gli stessi tre revisori hanno riesaminato tutte le immagini, con le lettere riassegnate e l'ordine cambiato. I 12 giudizi sui controlli identici sono pari e i voti coincidono. I revisori sono istanze dello stesso modello, già familiari con queste inquadrature. Le prove vanno lette separatamente. Resta la prova con chi conosce la città prevista in [#73](https://github.com/CarloLucibello/Cosenza3d/issues/73).
+
+| Viste | Giudizi | Voto prima | Voto dopo | Preferita la nuova | Preferita la precedente | Pari |
+|---|---:|---:|---:|---:|---:|---:|
+| A piedi, 28 | 84 | 3,85 | 4,56 | 48 | 3 | 33 |
+| Con foto, 24 | 72 | 3,61 | 3,63 | 1 | 0 | 71 |
+| In volo, 12 | 36 | 5,67 | 5,67 | 0 | 0 | 36 |
+| Particolari scelti, 10 | 30 | 2,97 | 4,33 | 27 | 1 | 2 |
+
+**A piedi, in 15 viste su 28 tutti e tre preferiscono la nuova versione.** Le tre preferenze per la precedente si dividono fra il bordo che sfuma nella ghiaia in `piedi-est-1`, il cordolo che si interrompe in `piedi-est-2` e la distinzione fra carreggiata e piazzale all'autostazione in `piedi-collegamento-3`. Nei particolari scelti il dubbio riguarda la corsia di manovra in `vuoto`. In volo e accanto alle foto prevale il pari.
+
+**L'obiettivo di dimezzare le segnalazioni del suolo resta lontano.** A piedi il suolo passa da 38 a 34 primi posti su 84 e da 69 a 73 citazioni fra i primi tre difetti. Restano tratti ripidi, margini a zigzag e gradini che finiscono sull'erba. Sulle 64 viste fisse i primi posti scendono da 69 a 65 su 192. Solo sui particolari scelti scendono da 13 a 7 su 30.
+
+Nelle 24 coppie con foto il suolo rimane al primo posto 4, 5 e 5 volte per i tre revisori. La soglia di [#16](https://github.com/CarloLucibello/Cosenza3d/issues/16) è al massimo 3. Almeno due revisori segnalano ancora il Campo Scuola, la scala di Sant'Agostino, le banchine di Vaglio Lise, i terrazzamenti sotto la torre del Castello e Piazza Bilotti.
+
+Per ripetere i due conteggi e le dieci viste aggiuntive, usa i comandi seguenti. Per le catture cambia la cartella di uscita fra una build e l'altra. La chiave aggiunge il prefisso `piedi-` ai nomi dei particolari, comprese le tre viste dall'alto.
+
+```sh
+npm run metro -- esito docs/strati/giudizi/strade-2026-12-28/4
+npm run metro -- esito docs/strati/giudizi/strade-2026-12-28/4/vicino
+node scripts/views.mjs .cache/particolari "otto=-1385.30,261.66,-1764.27,160.86,-42.00" \
+  "otto-piede=walk:-1382.81,-1757.09,135.86,-18.00" \
+  "sei=-7.34,228.46,-1782.10,169.49,-42.00" \
+  "sei-piede=walk:-5.95,-1774.62,144.49,-18.00" \
+  "terminale-piede=walk:-525.31,-1531.52,-120.96,-18.00" \
+  "vuoto=-50.20,237.73,-1055.20,-180.00,-42.00" \
+  "scala=walk:-1157.75,-1919.45,303.4,6" \
+  "ovest=walk:-1158,-1910,314,-5" \
+  "salita=walk:-1275,449,70,-7" \
+  "discesa=walk:-1230,434,252,-9"
+```

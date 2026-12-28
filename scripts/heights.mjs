@@ -5,13 +5,13 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Group, Matrix4, Scene, Vector3 } from 'three'
 import { centerTile, contains, east as eastArea, north as northArea, west as westArea } from '../src/areas.ts'
-import { connectedWater } from '../src/acque.ts'
 import { crossings } from '../src/bridges.ts'
 import { addBuildings } from '../src/buildings.ts'
 import { landscape, westGround } from '../src/geo.ts'
 import { addLandmarks } from '../src/landmarks.ts'
 import { addPlaces } from '../src/places.ts'
 import { rampGround, westRoads } from '../src/westRoads.ts'
+import { streetTerrain } from '../src/sedeStradale.ts'
 
 const areas={ovest:westArea,nord:northArea,est:eastArea}
 const args=process.argv.slice(2), zone=args.find(a=>a in areas), ovest=zone==='ovest'
@@ -29,8 +29,9 @@ const shared=zone && !ovest ? link : {buildings:[],network:{bridges:[]}}
 const network=zone ? districts[zone].network : centre
 const buildings=zone ? [...districts[zone].buildings,...shared.buildings.filter(b=>inside(b.ring[0]))] : json('buildings')
 const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'),dem('est.bin'))
-const base=zone ? rampGround(connectedWater([centre,link.network,...Object.values(districts).map(d=>d.network)].flatMap(n=>n.rivers),
-  westGround(dem('ovest.bin'),historic.ground)).ground) : historic.ground
+const [westNet,upper,east]=Object.values(districts).map(d=>d.network)
+const water=streetTerrain(westGround(dem('ovest.bin'),historic.ground),[centre,link.network,westNet,upper,east],json('marciapiedi').styles)
+const base=rampGround(water.ground)
 const roads=ovest ? westRoads(network,base) : null
 // The terrain that is drawn: the western ramp lowers it under the underpass.
 const ground=roads ? roads.ramp.terrain : base

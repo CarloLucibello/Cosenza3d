@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
-import { connectedWater } from '../src/acque.ts'
 import { landscape, westGround } from '../src/geo.ts'
 import { rampGround } from '../src/westRoads.ts'
+import { streetTerrain } from '../src/sedeStradale.ts'
 
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
 export const json=name=>JSON.parse(raw(name+'.json'))
@@ -13,8 +13,9 @@ export const dem=name=>{
 /** The ground and the waters of the whole city, as in src/main.ts. */
 export const network=json('network'), link=json('collegamento'), district=json('ovest'), uptown=json('nord'), hillside=json('est')
 export const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),dem('est'))
-export const rivers=[network,district.network,link.network,uptown.network,hillside.network].flatMap(n=>n.rivers)
-export const {ground:survey,water,floor:waterFloor,bank}=connectedWater(rivers,westGround(dem('ovest'),historic.ground))
+const districts=[network,link.network,district.network,uptown.network,hillside.network]
+export const {ground:survey,water,floor:waterFloor,bank,survey:lattice,rivers}=
+  streetTerrain(westGround(dem('ovest'),historic.ground),districts,json('marciapiedi').styles)
 export const ground=rampGround(survey), floor=(x,z)=>Math.max(ground(x,z),waterFloor(x,z))
 
 export async function placesOf(name) {

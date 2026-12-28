@@ -66,7 +66,7 @@ export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Flo
     const bucket=row*roadColumns+col
     for (let j=offsets[bucket];j<offsets[bucket+1];j++) {
       const i=offsets[j]*4, length=segments[i+4], half=segments[i+5]
-      if (!length) continue
+      if (!length || segments[i+6]<0) continue
       const u=x-segments[i], v=z-segments[i+1], dx=segments[i+2], dz=segments[i+3], t=clamp(u*dx+v*dz,0,length)
       const shoulder=segments[i+6]===mancini && dx*v>dz*u ? manciniShoulder : 0
       if ((u-dx*t)**2+(v-dz*t)**2<(half+Math.max(gap,shoulder))**2) return true

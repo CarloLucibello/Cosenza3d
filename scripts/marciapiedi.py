@@ -115,11 +115,11 @@ class Index:
         return out
 
 
-def terrain():
+def terrain(styles):
     """The ground of the game, bilinear between the metres written by scripts/suolo.mjs."""
     out = ROOT / ".cache/suolo.f32"
-    grid = json.loads(subprocess.run(["node", "--experimental-strip-types", str(ROOT / "scripts/suolo.mjs"), str(out)],
-                                     check=True, capture_output=True, text=True).stdout)
+    grid = json.loads(subprocess.run(["node", "--experimental-strip-types", str(ROOT / "scripts/suolo.mjs"), str(out), "--styles"],
+                                     input=json.dumps(styles), check=True, capture_output=True, text=True).stdout)
     heights = np.fromfile(out, "<f4").reshape(grid["rows"], grid["cols"])
 
     def ground(p):
@@ -244,6 +244,10 @@ def street_kind(road):
         return "umberto"
     if way in (83366936, 247879221, 150537021, 247879281):
         return "magna"
+    if kind == "service" and tags.get("bus") == "yes" and tags.get("access") == "no":
+        return "bus"
+    if kind == "service" and tags.get("service") == "parking_aisle":
+        return "aisle"
     if road["w"] >= 6.5 and tags.get("lane_markings") != "no":
         if tags.get("lanes") == "1" or (tags.get("oneway") == "yes" and not tags.get("lanes")):
             return "single"
@@ -426,10 +430,10 @@ def thin(k, b, h):
 
 
 def main():
-    ground = terrain()
     ways = osm_elements()
     roads, network, districts, paths = load_roads(ways)
     styles, zebras = road_markings(roads, ways, paths)
+    ground = terrain(styles)
     houses = read(DATA / "buildings.json") + [b for d in districts for b in d["buildings"]]
     shapes = [shapely.make_valid(Polygon(b["ring"], b.get("holes"))) for b in houses]
     modern = np.array([bool(b.get("modern")) for b in houses])

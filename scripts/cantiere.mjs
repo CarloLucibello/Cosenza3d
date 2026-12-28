@@ -5,6 +5,7 @@ import { createCanvas } from '@napi-rs/canvas'
 import { Texture } from 'three'
 import { createServer } from 'vite'
 import { readTrees } from './alberi-dati.mjs'
+import { readClasses } from './suolo-leggi.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url)), data=name=>readFileSync(root+'public/data/'+name)
 const json=name=>JSON.parse(data(name+'.json').toString())
@@ -32,5 +33,5 @@ export async function openSite(mobile) {
   const {setPhone}=await load('/src/telefono.ts'), {loadSurfaces}=await load('/src/materials.ts')
   setPhone(mobile)
   await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
-  return {load,city:async()=>(await load('/src/citta.ts')).buildCity(survey(),mobile),close:()=>server.close()}
+  return {load,city:async()=>(await load('/src/citta.ts')).buildCity({...survey(),classes:await readClasses()},mobile),close:()=>server.close()}
 }

@@ -40,6 +40,40 @@ L'asfalto ha inerti di 8–12 mm, rete di fessure fine nelle zone consumate, fes
 
 `src/marciapiedi.ts` assegna a ogni via un tono e un pavimento (cemento, pietra in lastre da 50 cm, cemento vecchio, asfalto). Lo sporco si raccoglie lungo il cordolo. Sulla [ciclabile di viale Mancini](riferimenti/mancini.json) i ciuffi lasciano libera anche la fascia laterale di 1,60 m già disegnata accanto al rosso. Il bordo e la segnaletica seguono `mancini-ciclabile` e `mancini-cordolo`. L’usura sulle tracce delle ruote e sulla vernice è stimata.
 
+## Pendenze e scarpate
+
+Su una strada stretta la maglia LiDAR da 5 m può comprendere un tratto di carreggiata e parte della scarpata. [Il generatore](../src/sedeStradale.ts) corregge i nodi prima di costruire la città. Suolo visibile, case, [accessi](accessi.md), [marciapiedi](marciapiedi.md) e collisioni usano così le stesse quote. I file delle quote originali rimangono invariati.
+
+Su strade ordinarie, viali, strade a corsia singola e vie di servizio si campiona ogni 2 m al massimo. Per ogni sezione si confrontano i due bordi e si misura la salita lungo 4 m di asse. Se il dislivello supera il 14% della larghezza o il 20% in salita, più 5 cm di tolleranza, si distribuisce l'eccesso sui vertici dei due triangoli in proporzione al loro contributo. Agli incroci vale la media delle correzioni. Quattro passaggi lavorano in entrambe le direzioni. Altri cinque agiscono lungo l’asse e attenuano le ondulazioni, misurando lo scarto tra la quota al centro di un tratto rettilineo di 7 m e la media agli estremi. Lo spostamento è arrotondato al decimetro, come il rilievo in uso, e limitato a 1,6 m. La quota finale è espressa al millimetro come nel file delle collisioni, per mantenere la stessa percorribilità anche alla pendenza limite. Sono protetti gli argini, Piazza Duomo e il sottopasso di Città 2000.
+
+Per misurare il risultato [il controllo](../scripts/pendenze.mjs) prende sezioni a 2 m dal primo estremo di ogni segmento e poi ogni 4 m, fino a 2 m dal secondo. Le soglie di anomalia sono quelle usate per i marciapiedi. Una sezione estrema può rientrare in entrambe le prime due righe.
+
+| Su 50.863 sezioni | Prima | Dopo |
+|---|---:|---:|
+| Pendenza trasversale oltre il 17% | 6.734 | 1.267 |
+| Pendenza lungo l'asse oltre il 30% | 173 | 42 |
+| Trasversale oltre il 40% o lungo l'asse oltre il 50% | 1.546 | 213 |
+| Scarto in valore assoluto oltre 20 cm sui rettilinei di 7 m | 1.249 | 180 |
+| Scarto assoluto medio dal DTM a 1 m sull'asse | 8,9 cm | 10,6 cm |
+| Stesso scarto al 35% della larghezza dai due lati dell'asse | 11,3 cm | 13,1 cm |
+
+Cambiano 23.277 nodi, con uno spostamento mediano di 30 cm. La regolarizzazione della sede stradale costa un piccolo aumento dello scarto dal rilievo originale. Sull'intero terreno il confronto [con il LiDAR](rilievo.md#controllare-il-gioco-con-il-rilievo) dà un errore assoluto medio di 17 cm a ovest e 12 a nord, invariati al centimetro. Al centro si passa da 23 a 24 cm e a est da 21 a 23 cm. Restano tratti ripidi, soprattutto dove la scarpata è più vicina all'asse di quanto indichi la larghezza stimata.
+
+```sh
+node --experimental-strip-types scripts/pendenze.mjs
+# Per includere gli scarti, con le tavole LiDAR già in cache
+uv run --with numpy --with rasterio --with certifi python -c "from scripts import lidar; lidar.grid('dtm',(-3120,-4300,1400,500),1).tofile('.cache/dtm.f32')"
+node --experimental-strip-types scripts/pendenze.mjs .cache/dtm.f32
+```
+
+### Protezioni e bordi
+
+La [strada fra Serra Spiga e Mendicino e lo slargo di San Vito Alto](riferimenti/ovest-urbano.json) mostrano la barriera metallica e il muro in pietra con copertina, in immagini pubblicate il 1º settembre 2025 e il 15 febbraio 2026. La [foto di via Berlinguer](riferimenti/quartieri-esterni.json) del novembre 2023 mostra il margine stradale sotto gli alberi. Posizioni e misure dei singoli elementi sono stime.
+
+[Il modello](../src/scarpate.ts) cerca tratti liberi lunghi almeno 10 m dove il terreno, a partire da 38 cm oltre la carreggiata, sale o scende di almeno 1,9 m in 3 m. Sul lato a monte aggiunge un muro con giunti e copertina. A valle dispone un guardrail a doppia onda, alto circa 90 cm, su un basamento dove il ciglio scende sotto la strada. Si interrompe prima degli incroci e degli ostacoli. Per le collisioni ogni tratto usa il contorno alla base e la quota dell'estremo più alto.
+
+Agli incroci si arrotonda l'angolo interno fra due direzioni diverse. Per filtrare le righe e i cordoli conta la larghezza del pixel attraverso la strada. Nelle curve viste di scorcio questo mantiene leggibile la riga bianca. Sul bordo si vedono la polvere contro il cordolo e la banchina irregolare dove l'asfalto incontra la terra. Sulle scarpate ripide il bordo asfaltato si restringe.
+
 ## Piazze e piazzali
 
 `flagstones` in `src/suolo.ts` allinea le file di lastre attraverso i triangoli della piazza e rilegge la grana del cemento a due scale. Lo sporco segue i giunti, che si attenuano quando diventano più piccoli di un pixel. La fuga di 6 mm, lo smusso di 9 mm per lato e le macchie di pochi centimetri sono stime. Le foto servono da riferimento visivo.
@@ -55,7 +89,7 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 - Il suolo sotto un bosco fitto è «erba»: si vede solo fra i tronchi, ma è più chiaro del vero.
 - Strade sterrate non segnate in OpenStreetMap e campi in terra battuta (tennis) restano asfalto. L'asfalto chiaro e il cemento si confondono: i cortili hanno chiazze dell'uno e dell'altro.
 - La registrazione dell'ortofoto sulle sagome è lasciata a zero: le strade coincidono entro 1–2 m, e il raster ha comunque quadrati da 2 m.
-- Niente righe dei parcheggi: servirebbe l'orientamento di ogni piazzale.
+- Le [righe dei parcheggi](stalli.md) si vedono solo dove almeno tre auto osservate permettono di stimarne il passo e l'orientamento.
 - I bordi sfaldati e le fasce sono nel piano: sui pendii forti seguono i triangoli da 5 m del terreno.
 - Il campo sportivo e il verde saturo si riconoscono solo dove OpenStreetMap ha un `leisure=pitch` di oltre 400 m².
 - Piazza Duomo, Corso Mazzini e Corso Telesio mantengono i propri selciati sopra il suolo.

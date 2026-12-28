@@ -1,5 +1,6 @@
 import { clamp, dist, type Network, type Point } from './geo.ts'
 import { cell, columns, north, roadKinds, rows, rowSize, west } from './roadShader.ts'
+import type { StallRow } from './stalli.ts'
 
 type Road=Network['roads'][number]
 export type RoadKind=typeof roadKinds[number]
@@ -28,12 +29,12 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings) {
   const marks:number[][]=[]
   for (const [i,s] of crossings) (marks[i]??=[]).push(s)
   const cells:number[][]=new Array(columns*rows)
-  const data:number[]=[], owners:Road[]=[]
-  function insert(road:Road,style:RoadKind,x:number,z:number,dx:number,dz:number,length:number,half:number,along:number) {
-    const kind=roadKinds.indexOf(length?style:'base')
+  const data:number[]=[], owners:(Road|undefined)[]=[]
+  function insert(road:Road|undefined,style:RoadKind,x:number,z:number,dx:number,dz:number,length:number,half:number,along:number) {
+    const kind=road?roadKinds.indexOf(length?style:'base'):-1
     const index=data.length/4
     owners.push(road)
-    data.push(x,z,dx,dz,length,half,kind,along)
+    data.push(Math.fround(x),Math.fround(z),Math.fround(dx),Math.fround(dz),Math.fround(length),Math.fround(half),kind,along)
     const reach=length?half+(style==='magna'?5:2.5):Math.hypot(half+2.5,1.6+2.5)
     const endX=x+dx*length, endZ=z+dz*length
     const x0=Math.max(0,Math.floor((Math.min(x,endX)-reach-west)/cell))
@@ -57,33 +58,40 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings) {
     }
   }
 
-  // Offsets and segment indices share one table. Floats here are exact integer texel addresses.
-  const table=(n:number,channels=1)=>new Float32Array(rowSize*Math.max(1,Math.ceil(n/(rowSize*channels)))*channels)
-  const offsets=table(cells.length+1+cells.reduce((sum,c)=>sum+c.length,0))
-  const segments=table(data.length,4)
-  segments.set(data)
-  let cursor=cells.length+1
-  for (let i=0;i<cells.length;i++) {
-    offsets[i]=cursor
-    if (!cells[i]) continue
-    offsets.set(cells[i],cursor)
-    cursor+=cells[i].length
+  function addParking(parking:StallRow[]) {
+    for (const {x,z,dx,dz,length,half,pitch} of parking) insert(undefined,'base',x,z,dx,dz,length,half,pitch)
   }
-  offsets[cells.length]=cursor
-  function clear(road:Road,[x,z]:Point,gap:number) {
+  function clear(road:Road|undefined,[x,z]:Point,gap:number,avoidParking=false) {
     const col=Math.floor((x-west)/cell), row=Math.floor((z-north)/cell)
     if (col<0 || col>=columns || row<0 || row>=rows) return false
     const bucket=row*columns+col
-    for (let j=offsets[bucket];j<offsets[bucket+1];j++) {
-      const i=offsets[j]*4, length=segments[i+4], half=segments[i+5]
-      if (length && owners[i/8]===road) continue
-      const u=x-segments[i], v=z-segments[i+1], dx=segments[i+2], dz=segments[i+3]
+    for (const index of cells[bucket]??[]) {
+      const i=index*4, length=data[i+4], half=data[i+5]
+      if (road && length && owners[i/8]===road) continue
+      const u=x-data[i], v=z-data[i+1], dx=data[i+2], dz=data[i+3]
       const s=u*dx+v*dz, t=clamp(s,0,length)
-      if (!length) {
+      if (data[i+6]<0) {
+        if (avoidParking && s>-gap && s<length+gap && Math.abs(dx*v-dz*u)<half+gap) return false
+      } else if (!length) {
         if (Math.abs(s)<1.6+gap && Math.abs(dx*v-dz*u)<half+gap) return false
       } else if ((u-dx*t)**2+(v-dz*t)**2<(half+gap)**2) return false
     }
     return true
   }
-  return {clear,kinds,tables:{offsets,segments}}
+  // Offsets and segment indices share one table. Floats here are exact integer texel addresses.
+  return {clear,kinds,addParking,get tables() {
+    const table=(n:number,channels=1)=>new Float32Array(rowSize*Math.max(1,Math.ceil(n/(rowSize*channels)))*channels)
+    const offsets=table(cells.length+1+cells.reduce((sum,c)=>sum+c.length,0))
+    const segments=table(data.length,4)
+    segments.set(data)
+    let cursor=cells.length+1
+    for (let i=0;i<cells.length;i++) {
+      offsets[i]=cursor
+      if (!cells[i]) continue
+      offsets.set(cells[i],cursor)
+      cursor+=cells[i].length
+    }
+    offsets[cells.length]=cursor
+    return {offsets,segments}
+  }}
 }
