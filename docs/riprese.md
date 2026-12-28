@@ -22,7 +22,7 @@ Usa la [mappa fotografica](../contribuisci.html#mappa) per scegliere il luogo e 
 ## Consegnare la sequenza
 
 - Apri [Prepara un rilievo fotografico](../segnala.html?rilievo) oppure scegli un luogo sulla mappa, apri la scheda e passa al rilievo. Per un solo scatto usa [Proponi una foto](../segnala.html?tipo=foto).
-- Aggiungi gli originali nell’ordine in cui li hai scattati. Con **Su** e **Giù** ricomponi il percorso. Spunta **Riserva alla verifica** nelle viste da tenere a parte.
+- Aggiungi gli originali nell’ordine in cui li hai scattati. Con **Su** e **Giù** ricomponi il percorso. Spunta **Riserva alla verifica** nelle viste da tenere a parte. Nell’[esempio con tre viste del gioco](volo/rilievo.jpg) il terzo scatto serve al controllo finale.
 - Verifica con le anteprime se hai una frontale completa, i due scorci e i dettagli. Lascia visibili i punti scoperti e annota quali parti mancano e perché. Indica nel campo delle misure i numeri degli scatti a cui ti riferisci dopo averli ordinati.
 - Indica il nome o lo pseudonimo per i crediti. Se il materiale viene da altri, documenta da dove proviene e come hai ottenuto il permesso per la ricostruzione e la pubblicazione dei prodotti derivati. Usa il modulo quando puoi autorizzare gli usi indicati. Gli originali e le coordinate GPS restano privati. [Informativa](../privacy.html)
 - Con la raccolta attiva puoi inviare da 2 a 60 foto per rilievo, con almeno una foto per la ricostruzione e una per la verifica. Il limite complessivo è 600 MB, comprese le copie per la revisione. Prima di accedere tieni aperta la scheda. Per riprendere un invio interrotto, apri **Torna al rilievo fotografico** dal tuo account nello stesso browser, entro sette giorni dal primo tentativo.
