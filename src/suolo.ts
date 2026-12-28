@@ -27,7 +27,7 @@ const groundBump=`
     normal=normalize(abs(det)*normal-grad*.004*(1.-smoothstep(25.,70.,length(vViewPosition))));
   }`
 
-/** What the class raster says about a point: the colour of the nearest squares, blended, and how much of it is known. */
+/** Colour of the nearest squares of the class raster, blended. */
 const classShader=/* glsl */`
 uniform sampler2D groundClasses;
 uniform sampler2D groundDetail;
@@ -45,6 +45,7 @@ float groundByte(ivec2 c) {
 }
 // Brightness of the micro-relief of a class, centred on zero.
 float groundGrain(int k, vec4 d) {
+  if (k==0) return d.a+d.b*.65;
   if (k==1) return d.a*.75;
   if (k==2 || k==3) return d.a*.6;
   if (k==4) return d.b*2.4;
@@ -55,7 +56,7 @@ float groundGrain(int k, vec4 d) {
 // Patches of the colour of a class on the scale of metres, with two noises of 6 m and 1.5 m.
 vec3 groundPatches(int k, vec3 c, float a, float b) {
   if (k==1) return c*(1.+.34*(a-.5)+.14*(b-.5));
-  if (k==2 || k==3) return c*(1.+.2*(a-.5)+.12*(b-.5));
+  if (k==0 || k==2 || k==3) return c*(1.+.25*(a-.5)+.16*(b-.5));
   if (k==4) return c*(.78+.45*b)*mix(vec3(1.),vec3(1.12,1.,.86),a);
   if (k==5) return mix(c,vec3(.34,.25,.16),smoothstep(.5,.8,a)*.55)*(.82+.36*b);
   if (k==6) {
@@ -85,19 +86,7 @@ vec3 groundCorner(float kind, vec4 d, float a, float b, vec2 p, out float relief
   }
   return c*max(.25,1.+gr*.9);
 }
-// The ground of the class raster at a point: colour, relative brightness of the sheet there, share of the point that the raster knows.
-vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
-  // From afar one square is enough, and no grain.
-  if (dist>450.) {
-    float far=groundByte(ivec2(floor((p-groundOrigin)*.5+(vec2(n2(p*.37),n2(p*.37+9.))-.5)*1.2)));
-    int k=int(mod(far,8.)+.5);
-    known=k>0?1.:0.;
-    luma=groundLuma[k];
-    gHeight=0.;
-    gTurf=step(128.,far);
-    gConcrete=0.;
-    return groundPatches(k,groundAlbedo[k],n2(p*.16+3.7),n2(p*.65+9.1));
-  }
+vec3 groundNear(vec2 p, out float luma, float dist) {
   vec2 g=(p-groundOrigin)*.5-.5;
   ivec2 i=ivec2(floor(g));
   vec2 f=g-vec2(i);
@@ -106,39 +95,41 @@ vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
   vec4 coded=mod(floor(raw/8.),16.);
   vec4 flag=step(128.,raw);
   vec4 wall=mix(-.2-.4*(4.-coded),(min(coded,8.)-5.)*.25,step(4.5,coded));
-  // The same maps at three scales, so that something shows at every distance: fine grain, clumps and patches.
+  float closeUp=1.-smoothstep(4.,15.,dist);
+  vec4 fine=texture2D(groundDetail,p/1.8,-.25)-.5;
   #ifdef GROUND_PHONE
-  vec4 d=texture2D(groundDetail,p/2.6)-.5;
+  vec4 d=fine;
   #else
-  vec4 d=(texture2D(groundDetail,p/1.3)-.5)*.8+(texture2D(groundDetail,mat2(.62,.37,-.37,.62)*p/4.7+.37)-.5)*1.1+(texture2D(groundDetail,p/19.)-.5)*1.3;
+  vec4 d=fine*.8+(texture2D(groundDetail,mat2(.62,.37,-.37,.62)*p/4.7+.37)-.5)*1.1+(texture2D(groundDetail,p/19.)-.5)*1.3;
   #endif
+  // Up close the coarse octaves bury the blades and pebbles.
+  d.rgb=mix(d.rgb,fine.rgb*1.6+.38*d.rgb,closeUp);
   float na=n2(p*.16+3.7), nb=n2(p*.65+9.1);
-  // The borders between squares follow the noise: patches, not a staircase.
-  vec2 w=f+(vec2(n2(p*.9),n2(p*.9+31.7))-.5)*1.1+vec2(d.r,d.g)*.9;
-  w=smoothstep(.4,.6,clamp(w,0.,1.));
-  vec4 share=vec4((1.-w.x)*(1.-w.y),w.x*(1.-w.y),(1.-w.x)*w.y,w.x*w.y)*step(.5,kind);
-  float total=share.x+share.y+share.z+share.w;
-  known=smoothstep(0.,.4,total);
+  // Keep the ragged verge at walking distance. Taper displacement at cell edges to avoid seams.
+  float aerial=smoothstep(12.,100.,dist);
+  vec2 offset=(vec2(n2(p*.9),n2(p*.9+31.7))-.5)*1.1+d.rg*.9;
+  vec2 w=f+min(6.*f*(1.-f),1.)*offset;
+  w=mix(smoothstep(.4,.6,w),f,aerial);
+  vec4 share=vec4((1.-w.x)*(1.-w.y),w.x*(1.-w.y),(1.-w.x)*w.y,w.x*w.y);
   vec3 color=vec3(0.);
   float relief=0.;
   luma=0.;
-  if (total>.001) {
-    share/=total;
+  // A footprint can contain open passages. Give them a worn mineral floor instead of showing the roof colour.
+  if (all(equal(kind,kind.xxxx))) color=groundCorner(kind.x,d,na,nb,p,relief,luma);
+  else for (int m=0;m<4;m++) {
+    float s=share[m];
+    if (s<=0.) continue;
     float r,l;
-    for (int m=0;m<4;m++) {
-      float s=m==0?share.x:m==1?share.y:m==2?share.z:share.w;
-      if (s<.002) continue;
-      color+=s*groundCorner(m==0?kind.x:m==1?kind.y:m==2?kind.z:kind.w,d,na,nb,p,r,l);
-      relief+=s*r;
-      luma+=s*l;
-    }
+    color+=s*groundCorner(kind[m],d,na,nb,p,r,l);
+    relief+=s*r;
+    luma+=s*l;
   }
   gHeight=relief;
   gTurf=dot(share,flag);
   gConcrete=dot(share,step(2.5,kind)*(1.-step(3.5,kind)));
   // Where a wall meets the ground: a strip of earth and weeds along its foot.
   float away=mix(mix(wall.x,wall.y,f.x),mix(wall.z,wall.w,f.x),f.y);
-  float foot=(1.-smoothstep(.12,.62,away+(nb-.5)*.55))*step(0.,away+.3)*(1.-smoothstep(40.,80.,dist));
+  float foot=(1.-smoothstep(.12,.62,away+(nb-.5)*.55))*smoothstep(-.4,.05,away)*(1.-smoothstep(40.,80.,dist));
   vec3 dirt=vec3(.2,.15,.1)*(.7+.6*d.g);
   vec3 weeds=vec3(.06,.1,.028)*(.8+.8*d.r);
   color=mix(color,mix(dirt,weeds,smoothstep(.55,.75,n2(p*5.1+2.))),foot*.8);
@@ -183,12 +174,12 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       {
         float dist=length(vViewPosition);
         float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
-        ${streets?`float classLuma, known;
-        vec3 classed=groundNear(vGround,classLuma,known,dist);
+        ${streets?`float classLuma;
+        vec3 classed=groundNear(vGround,classLuma,dist);
         // The sheet only says how much lighter or darker than the average of its class the ground is.
         classed*=mix(1.,clamp(luma/classLuma,.45,1.6),.8);
         // From the air the sheet itself comes back in part, without its cast: the borders of the classes soften and the woods brighten.
-        classed=mix(classed,diffuseColor.rgb*vec3(1.05,.92,.68),.55*smoothstep(180.,600.,dist));
+        classed=mix(classed,diffuseColor.rgb*vec3(1.05,.92,.68),.2*smoothstep(40.,170.,dist)+.35*smoothstep(180.,600.,dist));
         // Concrete on a steep bank is a retaining wall: streaks of water run down it.
         vec3 faceNormal=transpose(mat3(viewMatrix))*normalize(vNormal);
         float faceSteep=1.-clamp(faceNormal.y,0.,1.);
@@ -197,7 +188,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         // The large pitches (the flag of the class raster) are saturated green on the sheet: they keep it, with the grain of a lawn.
         float turf=gTurf*smoothstep(1.15,1.45,diffuseColor.g/max(diffuseColor.r,.01));
         vec3 sheet=diffuseColor.rgb*max(.5,1.+gHeight*.5);
-        diffuseColor.rgb=mix(mix(diffuseColor.rgb,classed,known),sheet,turf);`:`
+        diffuseColor.rgb=mix(classed,sheet,turf);`:`
         float woody=1.-smoothstep(.07,.16,luma);
         float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
         float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
@@ -207,6 +198,48 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
       }`)
     if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+roadFlat+(mobile?'':groundBump))
+  }
+})
+
+/** Continuous courses across the triangles of a square, with joints, bevels and dirt collected at the edges. */
+export const flagstones=patch('lastroni',(material:THREE.MeshLambertMaterial,origin:[number,number],axis:[number,number],chequered=false)=>{
+  material.customProgramCacheKey=()=>'lastroni-'+chequered
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.groundDetail=uniform('suolo-dettaglio')
+    shader.uniforms.alignment={value:new THREE.Vector4(...origin,...axis)}
+    shader.vertexShader='varying vec2 vPaving; uniform vec4 alignment;\n'+shader.vertexShader
+      .replace('#include <begin_vertex>',`#include <begin_vertex>
+        vec2 p=(modelMatrix*vec4(position,1.)).xz-alignment.xy;
+        vPaving=vec2(dot(p,alignment.zw),dot(p,vec2(-alignment.w,alignment.z)));`)
+    shader.fragmentShader=`varying vec2 vPaving;
+      uniform sampler2D groundDetail;
+      float stoneHash(vec2 p) {
+        vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+        a+=dot(a,a.yzx+33.33);
+        return fract((a.x+a.y)*a.z);
+      }
+      `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      {
+        vec2 p=vPaving;
+        vec2 size=${chequered?'vec2(.4)':'vec2(1.2,.6)'};
+        vec2 q=p/size;
+        ${chequered?`diffuseColor.rgb*=mix(1.,.59,mod(dot(floor(p*.5),vec2(1.)),2.));`:`q.x+=.5*mod(floor(q.y),2.);`}
+        vec2 pixel=max(fwidth(p)*.5,vec2(.001));
+        float detail=1.-smoothstep(.06,.32,max(pixel.x,pixel.y));
+        float grit=texture2D(groundDetail,p/1.5).a-.5;
+        float stain=texture2D(groundDetail,p/15.).a-.5;
+        vec2 edge=(.5-abs(fract(q)-.5))*size+grit*.009;
+        vec2 joint=(1.-smoothstep(vec2(.003)-pixel,vec2(.003)+pixel,edge))*min(.003/pixel,1.);
+        vec2 bevel=(1.-smoothstep(vec2(.012)-pixel,vec2(.012)+pixel,edge))*min(.012/pixel,1.);
+        float mortar=max(joint.x,joint.y), lip=max(bevel.x,bevel.y)-mortar;
+        float tint=stoneHash(floor(q))-.5;
+        float dirty=(1.-smoothstep(.0,.08,min(edge.x,edge.y)))*smoothstep(-.05,.25,-stain+grit*.4);
+        vec2 spot=p*4.;
+        float speck=stoneHash(floor(spot));
+        float gum=step(.93,speck)*(1.-smoothstep(.025,.079,length(fract(spot)-.5)+grit*.03))
+          *(1.-smoothstep(.004,.023,max(pixel.x,pixel.y)));
+        diffuseColor.rgb*=max(.25,1.+.89*grit+.34*stain+detail*(.28*tint-.54*mortar+.17*lip-.19*dirty)-.44*gum);
+      }`)
   }
 })
 

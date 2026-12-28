@@ -1,5 +1,6 @@
 import type { Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
+import { flagstones } from '../../suolo.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
 import { bar, column, dir, square } from './chiese.ts'
 
@@ -164,19 +165,20 @@ export default {
     }
 
     // Chequered square in front of the steps.
-    if (!mobile) for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) {
+    for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) {
       const u = D + 2.2 + i * 2, v = -12 + j * 2
       const q = ([[u, v], [u + 2, v], [u + 2, v + 2], [u, v + 2]] as P2[]).map(([a, b]): P3 => {
         const [x, z] = f.p2(a, b)
         return [x, ground(x, z) + .08, z]
       })
-      kit.face((i + j) % 2 ? 'roof' : 'white', [0, 1, 0], ...q)
+      kit.face('square', [0, 1, 0], ...q)
     }
 
     const object = kit.build({
       concrete: paint(0xcbc7bb), white: paint(0xd4d4cf, 'smooth'), dark: paint(0x50534f, 'smooth'), pane: paint(0xa9bcb4, 'smooth'),
       glass: paint(0x2b363d, 'smooth'), wood: paint(0x684536, 'smooth'), roof: paint(0x7d838a, 'smooth'),
       panel: paint(0x35425a, 'smooth'),
+      square: flagstones(paint(0x868988, 'smooth'), f.p2(D + 2.2, -12), dir(f, 1, 0), true),
     })
     return { object, obstacles }
   },

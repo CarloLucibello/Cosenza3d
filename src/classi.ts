@@ -1,6 +1,6 @@
 import { cityTile } from './areas.ts'
 
-/** What covers the ground, as written by scripts/suolo-classi.py. 'ignoto' keeps the orthophoto. */
+/** What covers the ground, as written by scripts/suolo-classi.py. 'ignoto' is inside a building footprint. */
 export const groundKinds=['ignoto','asfalto','lastre','cemento','ghiaia','terra','erba','incolto'] as const
 export type GroundKind=typeof groundKinds[number]
 

@@ -3,7 +3,7 @@ import { connectedWater } from './acque.ts'
 import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
 import { crossings } from './bridges.ts'
-import { coveredGround, coverReader, openViews, type Camera } from './coperto.ts'
+import { coveredGround, coverCourts, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { lungocrati } from './places/fronti/prospetti.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
@@ -101,7 +101,9 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
     ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
   const obstacle=spatialIndex([...structures,...barriers])
-  const plants=forest(trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5+crown/12,crown/14)),ground,mobile,obstacle)
+  const candidates=trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5+crown/12,crown/14))
+  coverCourts(covered)
+  const plants=forest(candidates,ground,mobile,obstacle,floored)
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]

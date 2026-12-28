@@ -3,12 +3,45 @@ import test from 'node:test'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { Scene } from 'three'
 import { classGrid, groundKinds, groundReader, wallDistance } from '../src/classi.ts'
+import { coverReader, coveredGround, coverCourts } from '../src/coperto.ts'
+import { forest } from '../src/vegetation.ts'
+import { roadReader } from '../src/erba.ts'
+import { roadSurface } from '../src/roadSurface.ts'
 import { readClasses } from '../scripts/suolo-leggi.mjs'
 
 const json=name=>JSON.parse(readFileSync(new URL('../public/data/'+name,import.meta.url),'utf8'))
 const classes=await readClasses()
 const kindAt=groundReader(classes)
+
+test('La fascia pedonale di viale Mancini esclude i ciuffi solo sul suo lato della ciclabile', () => {
+  const {tables}=roadSurface([[[[0,-20],[0,20]],3]],{styles:['mancini'],crossings:[]})
+  const blocked=roadReader(tables)
+  assert.ok(blocked(-2.8,0,.9))
+  assert.ok(!blocked(-3.1,0,.9))
+  assert.ok(!blocked(2.8,0,.9))
+})
+
+test('I piazzali in masselli escludono gli alberi, l’aiuola a lato del Valentini-Majorana resta libera', () => {
+  const mask=coveredGround(new Scene(),()=>0)
+  coverCourts(mask)
+  const paved=coverReader(mask)
+  assert.ok(paved(-2195,-2202))
+  assert.ok(paved(-2442,-2665))
+  assert.ok(!paved(-2429.7,-2670.8))
+})
+
+test('Un nuovo piazzale lascia immutati gli alberi fuori dal suo perimetro anche sul telefono',()=>{
+  const trees=Array.from({length:40},(_,i)=>[i*5,10,112,30])
+  const paved=x=>x<32
+  for (const mobile of [false,true]) {
+    const build=mask=>forest(trees,()=>0,mobile,()=>-Infinity,mask)
+    const before=build()
+    assert.ok(before.some(([x])=>paved(x)) && before.some(([x])=>!paved(x)))
+    assert.deepEqual(build(paved),before.filter(([x])=>!paved(x)))
+  }
+})
 
 test('La distanza dal muro si legge dai bit 3-6 senza toccare la classe', () => {
   assert.equal(wallDistance(4<<3),-.2)

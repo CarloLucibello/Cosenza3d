@@ -5,6 +5,30 @@ import { uniform } from './ricette.ts'
 // The shader groups the non-motorised paths together from 'paving' onwards.
 export const roadKinds=['base','service','street','roundabout','single','avenue','motorway','magna','umberto','stadi',
   'paving','steps','mancini'] as const
+export const manciniShoulder=1.6
+
+// Origin, direction parallel to the facade and rectangles in metres from the doors.
+export const stadiCourt={origin:[-2190,-2189],axis:[.929,-.371],rects:[[-19,19,-22.9,-5.1]],size:[.24,.16],color:[.236,.224,.205]}
+export const forecourts=[
+  stadiCourt,
+  {origin:[-2468.03,-2678.95],axis:[.952,-.306],rects:[[0,27,-.3,30],[25,39,23,41]],size:[.22,.13],color:[.277,.236,.192]},
+]
+
+function courtShader({origin,axis,rects,size,color}:typeof forecourts[number]) {
+  const [dx,dz]=axis, reach=Math.max(...rects.map(([u,v,a,b])=>Math.max(u*u,v*v)+Math.max(a*a,b*b)))+100
+  const mask=(axis:string,a:number,b:number)=>`band(uv.${axis}-(${((a+b)/2).toFixed(3)}),${((b-a)/2).toFixed(3)},px)`
+  const masks=rects.map(([u,v,a,b])=>`apron=max(apron,${mask('x',u,v)}*${mask('y',a,b)});`)
+  return `{
+    vec2 court=point-vec2(${origin});
+    if (dot(court,court)<${reach.toFixed(2)}) {
+      vec2 uv=vec2(dot(court,vec2(${dx},${dz})),dot(court,vec2(${-dz},${dx})));
+      float apron=0.;
+      ${masks.join('\n')}
+      vec3 paving=vec3(${color})*slabs(uv,vec2(${size}),px);
+      ground=mix(ground,paving*(.73+.5*n2(uv*.32)),fade*apron);
+    }
+  }`
+}
 
 // Cells of 16 m over the city, and texels in a row of the two tables that say which roads cross each cell.
 export const cell=16, rowSize=1024
@@ -43,14 +67,7 @@ vec3 streets(vec3 ground, vec2 point, float range) {
   ivec2 cell=ivec2(floor((point-streetOrigin)/streetCell));
   if (range>620. || any(lessThan(cell,ivec2(0))) || any(greaterThanEqual(cell,streetGrid))) return ground;
   float fade=1.-smoothstep(350.,620.,range);
-  // The paved forecourt at Via degli Stadi 140 lies between the doors and the kerb.
-  vec2 court=point-vec2(-2190.,-2189.);
-  if (dot(court,court)<960.) {
-    vec2 uv=vec2(dot(court,vec2(.929,-.371)),dot(court,vec2(-.371,-.929)));
-    float apron=band(uv.x,19.,px)*band(uv.y-14.,8.9,px);
-    vec3 paving=vec3(.236,.224,.205)*slabs(uv,vec2(.24,.16),px);
-    ground=mix(ground,paving*(.73+.5*n2(uv*.32)),fade*apron);
-  }
+  ${forecourts.map(courtShader).join('\n')}
   int i=cell.x+streetGrid.x*cell.y, first=streetAt(i), last=streetAt(i+1);
   float best=-100., edge=-100., radius=0., across=0., along=0., zebra=0., crossing=100.;
   int kind=road_base;
@@ -93,7 +110,7 @@ vec3 streets(vec3 ground, vec2 point, float range) {
   float dist=abs(across), width=.26;
   bool walk=kind>=road_paving;
   bool median=kind==road_magna && across<0.;
-  if (walk) width=kind==road_mancini?(across>0.?1.6:.23):.38;
+  if (walk) width=kind==road_mancini?(across>0.?${manciniShoulder}:.23):.38;
   if (kind==road_motorway) width=.55;
   if (median) width=4.8;
   float cover=smoothstep(-width-.08-px,-width+.08+px,edge)*fade;
@@ -108,10 +125,12 @@ vec3 streets(vec3 ground, vec2 point, float range) {
   vec3 color;
   float kerbed=1.;
   if (kind==road_mancini) {
-    color=vec3(.347,.103,.096)*(1.+grain*.3+wear*.38+broad*.27);
+    color=vec3(.347,.103,.096)*(1.+grain*.5+wear*.46+broad*.27);
+    float worn=smoothstep(.15,.55,wear+.35*grain)*band(dist-.65,.24,.31);
+    color=mix(color,vec3(.19,.165,.15)*(1.+grain*.48),worn*.65);
     float white=max(band(edge-.095,.047,px),band(across,.05,px)*band(mod(along,2.)-1.,.51,px));
-    color=mix(color,vec3(.79,.76,.68),white*(.78+.21*wear));
-    vec3 rim=vec3(.245,.224,.207)*slabs(uv,vec2(.31,.44),px)*(1.+.38*wear);
+    color=mix(color,vec3(.79,.76,.68),white*clamp(.78+.27*wear+.22*grain,.32,1.));
+    vec3 rim=vec3(.245,.224,.207)*slabs(uv,vec2(.31,.44),px)*(1.+.38*wear+grain*.25);
     color=mix(rim,color,smoothstep(-.05-px,.02+px,edge+wear*.15));
     color*=1.-.33*band(edge+.08,.042,px);
   } else if (walk) {
@@ -233,7 +252,7 @@ vec3 streets(vec3 ground, vec2 point, float range) {
     float lowKerb=step(.45,style);
     sidewalk=mix(sidewalk,median?.5*kerb:mix(channel,kerb,lowKerb),band(edge+mix(.15,.07,lowKerb),mix(.15,.07,lowKerb),px));
     sidewalk*=1.+wear*.25+grain*.18;
-    vec3 verge=mix(ground,vec3(.27,.235,.19)*(.8+.5*grit*.3+.4*wear),.55*smoothstep(-.7,-.1,edge+(n2(point*3.1)-.5)*.5));
+    vec3 verge=mix(ground,vec3(.27,.235,.19)*(.8+.32*grit+.4*wear+.38*grain),.55*smoothstep(-.7,-.1,edge+(n2(point*3.1)-.5)*.5));
     sidewalk=mix(verge,sidewalk,kerbed);
     float ragged=(n2(point*2.3)-.5)*.34+(n2(point*9.)-.5)*.1;
     color=mix(sidewalk,color,smoothstep(-px,px,edge+ragged*(1.-kerbed)));

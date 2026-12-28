@@ -18,11 +18,12 @@ Per rigenerarlo: `uv run --script scripts/suolo-classi.py` (un minuto, scarica d
 
 ## Il materiale
 
-`src/suolo.ts`, per i fogli vicini:
+Sui fogli vicini `src/suolo.ts` interpola i colori dei quattro quadrati adiacenti del raster a 8 bit (6,9 MB). Se hanno tutti la stessa classe, calcola il materiale una volta sola. Da vicino la grana e il rumore rendono irregolari i confini. Lo spostamento dei pesi di interpolazione si annulla ai bordi della cella e si attenua fra 12 e 100 m dalla camera. In volo si conservano le quattro letture anche oltre i 450 m, così il passaggio a un solo quadrato non disegna scalini sulle colline.
 
-- Il raster è una texture da 8 bit (6,9 MB), letta con quattro `texelFetch`. I confini fra quadrati seguono il rumore e la mappa di dettaglio: macchie con bordo spezzato, non una scala.
-- Colore: albedo lineare della classe, con macchie di metri; il foglio dice solo quanto il punto è più chiaro o scuro della media della sua classe (ombre, chiome, zone secche). Oltre 450 m basta una lettura del raster e niente grana.
-- Grana: `suolo-dettaglio.webp`, quattro mappe grigie CC0 da 512 px (prato, erba secca e terra, ghiaia, asfalto e cemento), lette a tre scale (1,3 m, 4,7 m, 19 m). Su telefono una sola lettura a 2,6 m. Sui computer le stesse mappe danno il rilievo con le derivate dello schermo.
+- Il colore parte dall’albedo lineare della classe, con chiazze larghe qualche metro. Il foglio regola la luminosità rispetto alla media della classe. Il suo colore torna gradualmente dallo 0 al 20 % fra 40 e 170 m, fino al 55 % a 600 m.
+- Nei passaggi aperti entro sagome di edifici la classe `ignoto` riceve un fondo minerale neutro. È una stima per coprire il colore del tetto, verificata a vista all’[ingresso del cimitero](riferimenti/cimitero.json) con `cimitero-ingresso-2026` del 3 aprile 2026.
+- `suolo-dettaglio.webp` contiene quattro mappe grigie CC0 da 512 px (prato, erba secca e terra, ghiaia, asfalto e cemento). Fino a 4 m prevale la grana fine, ripetuta ogni 1,8 m, per distinguere fili e sassolini. Sul computer le altre due scale (circa 6,5 e 19 m) riprendono peso fino a 15 m e le derivate dello schermo danno il rilievo. Il telefono usa solo la prima lettura.
+- `src/erba.ts` varia altezza, larghezza e colore dei ciuffi già presenti. I ciuffi più secchi e bassi si raccolgono in chiazze.
 - Lastre: giunti ogni 50 cm, per quadrato un tono.
 - Dove un muro tocca il suolo: fascia di terra e erbacce nei primi 12–60 cm, da `wallDistance`.
 - I campi sportivi segnati nel bit 7 tengono il colore del foglio.
@@ -37,7 +38,17 @@ Per rigenerarlo: `uv run --script scripts/suolo-classi.py` (un minuto, scarica d
 
 L'asfalto ha inerti di 8–12 mm, rete di fessure fine nelle zone consumate, fessure lungo la corsia, corsie levigate dalle gomme e gocce d'olio presso il cordolo. In blocchi di 31 m ci sono rattoppi (rettangoli puliti di 1–4 m, anche due sovrapposti) e trincee dritte di 40–70 cm, lungo la corsia o di traverso, con la linea di sigillatura sui due bordi; i tombini stanno da un lato solo, contro il cordolo.
 
-`src/marciapiedi.ts`: ogni via ha il suo pavimento (cemento, pietra in lastre da 50 cm, cemento vecchio, asfalto) con un tono per via; lo sporco si raccoglie lungo il cordolo.
+`src/marciapiedi.ts` assegna a ogni via un tono e un pavimento (cemento, pietra in lastre da 50 cm, cemento vecchio, asfalto). Lo sporco si raccoglie lungo il cordolo. Sulla [ciclabile di viale Mancini](riferimenti/mancini.json) i ciuffi lasciano libera anche la fascia laterale di 1,60 m già disegnata accanto al rosso. Il bordo e la segnaletica seguono `mancini-ciclabile` e `mancini-cordolo`. L’usura sulle tracce delle ruote e sulla vernice è stimata.
+
+## Piazze e piazzali
+
+`flagstones` in `src/suolo.ts` allinea le file di lastre attraverso i triangoli della piazza e rilegge la grana del cemento a due scale. Lo sporco segue i giunti, che si attenuano quando diventano più piccoli di un pixel. La fuga di 6 mm, lo smusso di 9 mm per lato e le macchie di pochi centimetri sono stime. Le foto servono da riferimento visivo.
+
+- [Piazza Bilotti](riferimenti/bilotti.json). Le pose `bilotti-da-sud` (8 marzo 2026), `harris-in-fila` e `bilotti-cantiere` (pubblicate il 30 luglio e il 17 dicembre 2026) guidano il tono caldo e i giunti sfalsati. Si conserva la stima di 1,20 × 0,60 m per lastra e si omette il cantiere temporaneo. Il materiale sostituisce le due texture ripetute ogni 4,8 m.
+- [Madonna di Lourdes](riferimenti/zona-nord-chiese.json). In `lourdes-ingresso` si distinguono i due grigi della scacchiera. Per ogni riquadro di 2 m si stimano cinque lastre da 40 cm per lato. La foto è stata caricata dalla diocesi nel dicembre 2017, quindi lo stato attuale del sagrato resta da verificare. Sul telefono si usa lo stesso piano di 12 × 24 m del computer, con 144 triangoli.
+- [Valentini-Majorana](riferimenti/edifici-ovest.json). Da `vm-piazzale` (Comune di Castrolibero, caricamento di aprile 2025) si stimano masselli sfalsati di 22 × 13 cm. L’ortofoto AGEA 2024 dà l’estensione approssimata in due rettangoli allineati alla facciata, lasciando fuori l’aiuola a destra. Il verde dell’aiuola è ancora incompleto. Come al civico 140 di via degli Stadi, `src/roadShader.ts` disegna i masselli sul terreno e `src/coperto.ts` esclude gli alberi dai medesimi rettangoli.
+
+Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco dei candidati prima di aggiungere i nuovi piazzali alla maschera dei pavimenti. `forest` estrae le caratteristiche di ciascun albero e poi lo scarta se ricade sul nuovo pavimento. Al Valentini-Majorana scompaiono due alberi sul computer. Tutti gli altri conservano posizione e aspetto, compresi i 31.859 sul telefono.
 
 ## Limiti
 
@@ -47,10 +58,10 @@ L'asfalto ha inerti di 8–12 mm, rete di fessure fine nelle zone consumate, fes
 - Niente righe dei parcheggi: servirebbe l'orientamento di ogni piazzale.
 - I bordi sfaldati e le fasce sono nel piano: sui pendii forti seguono i triangoli da 5 m del terreno.
 - Il campo sportivo e il verde saturo si riconoscono solo dove OpenStreetMap ha un `leisure=pitch` di oltre 400 m².
-- Piazza Duomo, Corso Mazzini, Corso Telesio e gli altri selciati fatti a mano non cambiano: li disegnano mesh e shader propri sopra il suolo.
+- Piazza Duomo, Corso Mazzini e Corso Telesio mantengono i propri selciati sopra il suolo.
 
 ## Misure
 
 Un controllo a occhio su 60 ritagli (10 per zona: centro storico, Corso, collegamento, ovest, nord, est), ortofoto accanto alle classi: circa 8 su 60 hanno un errore in parte della scena (bosco letto come prato, sterrato come asfalto, campo di tennis come asfalto, piazzale chiaro come asfalto), nessuno è del tutto sbagliato. Otto punti dove i prati inventati dal vecchio foglio sono diventati cortili sono stati ricontrollati sull'ortofoto 2024: le classi erano giuste.
 
-Telefono: +8 MB di texture, nessun triangolo né chiamata in più. Download nuovi: 670 kB di classi e 208 kB di dettaglio, meno i 221 kB di `asphalt.webp`, che non serve più. Campionatori del programma del terreno vicino: 11 con l'ombra, 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).
+Sul telefono il raster e la grana occupano 8 MB di texture. Il download comprende 670 kB di classi e 208 kB di dettaglio. Le piazze riusano la stessa mappa di dettaglio. Il programma del terreno vicino usa 11 campionatori con l'ombra e 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).

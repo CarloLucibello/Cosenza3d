@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { cityTile } from './areas.ts'
+import { forecourts, stadiCourt } from './roadShader.ts'
 import type { Ground } from './geo.ts'
 
 // One bit per square metre of `cityTile`, rows from north to south.
@@ -41,12 +42,18 @@ export function coveredGround(scene:THREE.Object3D,ground:Ground) {
     o.children.forEach(visit)
   }
   visit(scene)
-  // The forecourt of Via degli Stadi 140 is drawn by the shader of the roads.
-  for (let u=-19;u<19;u+=.7) for (let v=5;v<23;v+=.7) {
-    const i=Math.floor(-2190+.929*u-.371*v-west), j=Math.floor(-2189-.371*u-.929*v-north)
-    bits[(j*columns+i)>>3]|=1<<(i&7)
-  }
+  // Keep the original mask for the seeded tree selection. Later paving must not reshuffle distant trees.
+  coverCourts(bits,[stadiCourt])
   return bits
+}
+
+export function coverCourts(bits:Uint8Array,courts=forecourts) {
+  for (const {origin:[x,z],axis:[dx,dz],rects} of courts) {
+    for (const [u0,u1,v0,v1] of rects) for (let u=u0;u<u1;u+=.7) for (let v=v0;v<v1;v+=.7) {
+      const i=Math.floor(x+dx*u-dz*v-west), j=Math.floor(z+dz*u+dx*v-north)
+      bits[(j*columns+i)>>3]|=1<<(i&7)
+    }
+  }
 }
 
 /** The place, height and lens of a photograph: pose is x, y, z, azimuth, pitch. */

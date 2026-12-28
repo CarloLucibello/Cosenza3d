@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { classGrid, groundKinds, type GroundKind } from './classi.ts'
 import { clamp, random, type Ground } from './geo.ts'
 import { easel, picture } from './immagini.ts'
-import { cell, columns as roadColumns, north as roadNorth, rows as roadRows, west as roadWest } from './roadShader.ts'
+import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKinds, rows as roadRows, west as roadWest } from './roadShader.ts'
 import { uniform } from './ricette.ts'
 
 /**
@@ -59,6 +59,7 @@ export async function packedClasses(url:string) {
 
 /** Whether a point is within `gap` metres of a road or a path of the tables of src/roadSurface.ts. */
 export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Float32Array}) {
+  const mancini=roadKinds.indexOf('mancini')
   return (x:number,z:number,gap:number)=>{
     const col=Math.floor((x-roadWest)/cell), row=Math.floor((z-roadNorth)/cell)
     if (col<0 || col>=roadColumns || row<0 || row>=roadRows) return false
@@ -67,7 +68,8 @@ export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Flo
       const i=offsets[j]*4, length=segments[i+4], half=segments[i+5]
       if (!length) continue
       const u=x-segments[i], v=z-segments[i+1], dx=segments[i+2], dz=segments[i+3], t=clamp(u*dx+v*dz,0,length)
-      if ((u-dx*t)**2+(v-dz*t)**2<(half+gap)**2) return true
+      const shoulder=segments[i+6]===mancini && dx*v>dz*u ? manciniShoulder : 0
+      if ((u-dx*t)**2+(v-dz*t)**2<(half+Math.max(gap,shoulder))**2) return true
     }
     return false
   }
@@ -155,7 +157,8 @@ const cardShader=/* glsl */`
   vec4 card=cards[kind];
   float phase=info.w;
   float fade=1.-smoothstep(RANGE-8.,RANGE,length(offset.xz-cameraPosition.xz));
-  float h=info.y*fade, w=h*card.z;
+  float patchSize=.5+.24*sin(offset.x*1.72+offset.z*1.18)+.26*sin(offset.z*2.83-offset.x*.93);
+  float h=info.y*fade*mix(.4,1.22,patchSize), w=h*card.z*mix(.86,1.42,fract(phase*23.));
   float a=info.z*6.2831853+plane*1.5708+phase*.5;
   vec2 across=vec2(cos(a),sin(a));
   // Each tuft leans its own way, the tall ones more; the tip sways.
@@ -167,7 +170,7 @@ const cardShader=/* glsl */`
   float tile=card.x+floor(fract(phase*7.31)*card.y);
   float col=tile-floor(tile/4.)*4., row=floor(tile/4.);
   vCard=vec2((col+.02+corner.x*.96)*.25,1.-(row+1.-.02-corner.y*.96)*.25);
-  vTone=tone;
+  vTone=mix(tone,vec3(1.85,1.4,1.),.65-.58*patchSize)*(1.-.33*corner.y*step(.5,info.x));
 `
 
 /** Grass and weeds around the camera, on the classes of the ground, with the floor of the walk. `classes` may arrive late. */
