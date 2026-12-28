@@ -6,6 +6,7 @@ import { Blocks } from './blocchi/flusso.ts'
 import type { BlockHeader, Index } from './blocchi/formato.ts'
 import { reader, readLights, readMaterials, readTextures, samples } from './blocchi/leggi.ts'
 import { openSolids } from './blocchi/collisioni.ts'
+import { fadeSky, hideSky, showSky } from './cielo.ts'
 import { patchChunks } from './compact.ts'
 import { daylight, photograph } from './daylight.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
@@ -177,9 +178,10 @@ async function start() {
     return undefined
   }
   layStreets({offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>})
+  hideSky()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
-  const {sky,light,setTime,lit}=daylight(scene,mobile,panorama,hour,day)
+  const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
   scene.add(...readLights(index))
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
@@ -190,6 +192,10 @@ async function start() {
     if (module) blocks.pages=new module.Pages(index,materials,module.pageSource(renderer,base),texture=>renderer.initTexture(texture))
   })
   await blocks.open(everywhere)
+  // Not worth waiting for, except where captures must be repeatable.
+  let shaded=false
+  const shadeSky=()=>worker.plain(files.cielo).then(file=>{ showSky(file); shaded=true },error=>console.warn(error))
+  if (query.has('check')) { await shadeSky(); fadeSky(0,true) }
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
@@ -287,7 +293,8 @@ async function start() {
     if (blocks.stale(now,flight.speed<1)) renderer.shadowMap.needsUpdate=true
     if (!first) blocks.pages?.frame()
     seconds.value+=Math.min(.1,dt)
-    draw(scene,blocks,lit)
+    if (shaded) fadeSky(now)
+    draw(scene,blocks,shade,y-flight.floor(x,z))
     if (first) {
       first=false
       progress(100)
@@ -296,6 +303,7 @@ async function start() {
       document.body.dataset.ready='true'
       performance.mark('flight-ready')
       play()
+      if (!shaded) void shadeSky()
       last=0
     }
     instruments.update(now,dt)
