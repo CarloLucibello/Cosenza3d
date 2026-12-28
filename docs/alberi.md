@@ -48,3 +48,16 @@ Attorno alla camera: fino a 22 m e circa 15.000 ciuffi sul computer (a passi di 
 Che cosa cresce lo dice la classe del suolo (`public/data/suolo.webp`, `src/classi.ts`): sull'erba prato di 4-9 cm con poche altre cose; sull'incolto erba secca di 22-45 cm, prato giallo e steli; sulla terra qualche stelo e rosetta; sulla ghiaia quasi niente. Lungo i bordi pavimentati e ai piedi dei muri crescono erbacce, rosette soprattutto. Il colore dipinto è quello dell'erba verde; il tono dato dalla classe lo porta a paglia o a polvere dove il suolo è secco.
 
 Dove non cresce nulla: asfalto, lastre, cemento e case secondo la classe; entro 0,9 m da una strada o da un sentiero delle tavole di `src/roadSurface.ts`; sotto ostacoli (case, auto, lampioni); sui marciapiedi rialzati vicino alle strade (altezza del cammino sopra il terreno). Ai bordi pavimentati le erbacce restano a mezzo metro. Il lettore delle classi occupa 3,4 MB e si legge una volta, in blocchi di righe.
+
+## Misure (28 dicembre 2026)
+
+Le 28 viste a piedi del [metro](strati/README.md), fotogramma fermo, con tutti gli strati uniti (auto e suolo compresi), prima e dopo:
+
+| | Chiamate, mediana / massimo | Triangoli, mediana / massimo |
+|---|---|---|
+| Computer, prima | 275 / 413 | 1,26 M / 1,92 M |
+| Computer, dopo | 313 / 454 | 1,73 M / 2,27 M |
+| Telefono, prima | 157 / 265 | 563 k / 770 k |
+| Telefono, dopo | 180 / 278 | 657 k / 778 k |
+
+Voli guidati da telefono: 243 chiamate e 699 k triangoli sul centro, 225 e 885 k sul Corso; texture 112-115 MB, geometrie 46-71 MB. Download nuovi: `branches.webp` +157 kB, `erba.webp` 68 kB, file delle piante +245 kB sul computer e +119 kB sul telefono. L'aggiornamento della partizione dei livelli costa in media 1,9 ms con un salto di 150-200 m, 3,5 ms al 95° percentile; in cammino scatta ogni 4 m (computer) o 9 m (telefono).
