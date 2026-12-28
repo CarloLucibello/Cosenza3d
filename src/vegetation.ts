@@ -115,6 +115,8 @@ attribute vec3 anchor;
 // The template is in metres of a reference tree: height and crown radius stretch separately, the leaves only by their mean.
 vec3 nearLocal(out float vert) {
   float s=shape.y/float(REF_H), sw=shape.z/float(REF_W), seed=shape.w;
+  // Columns stay narrow, whatever the measured crown.
+  if (KIND==2 || KIND==4) sw=min(sw,1.3);
   float cs=clamp(sqrt(s*sw),.5,1.7);
   vec3 q;
   if (part<.5) {
@@ -202,12 +204,12 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
               diffuseColor.rgb*=vTint*(.5+.3*vnoise(vLocal*3.+vTree.y*9.));
             } else {
               float depth=clamp(vAux.x,0.,1.);
-              float lit=mix(.2,1.,smoothstep(.1,.85,depth));
-              float low=mix(.66,1.12,smoothstep(.2,.95,vTree.x));
+              float lit=mix(.55,1.,smoothstep(.1,.85,depth));
+              float low=mix(.82,1.1,smoothstep(.2,.95,vTree.x));
               float tone=smoothstep(.15,.95,depth*.55+vAux.y*.45+(vAux.z-1.)*1.2);
-              vec3 warm=vec3(1.1,1.03,.8), cool=vec3(.78,.93,1.);
+              vec3 warm=vec3(1.1,1.03,.8), cool=vec3(.82,.95,1.);
               float along=fract(vMaskUv.y*4.);
-              diffuseColor.rgb*=vTint*lit*low*(.84+.32*vAux.y)*mix(cool,warm,tone)*(1.+.35*pow(depth,5.))*mix(.62,1.18,smoothstep(.05,.9,along));
+              diffuseColor.rgb*=vTint*lit*low*(.84+.32*vAux.y)*mix(cool,warm,tone)*(1.+.35*pow(depth,5.))*mix(.8,1.15,smoothstep(.05,.9,along));
             }` : `
             float tdist=length(vViewPosition);
             if (vTree.z<.5) diffuseColor.rgb=vec3(.11,.085,.065)*(.75+.5*vTree.x);
@@ -260,9 +262,15 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
         .replace('#include <opaque_fragment>',`
           #if NUM_DIR_LIGHTS>0
           if (vTree.z>1.5) {
-            // Light through the leaves when the sun is behind them.
-            float through=pow(clamp(-dot(normalize(vViewPosition),directionalLights[0].direction),0.,1.),2.5);
-            outgoingLight+=diffuseColor.rgb*directionalLights[0].color*through*${near?'.3*(.25+.75*clamp(vAux.x,0.,1.))':'.2'}*vec3(1.,1.06,.75);
+            // Leaves let the sun through: yellow-green seen against it, and on the side that faces away from it.
+            vec3 sunDirection=directionalLights[0].direction;
+            float through=pow(clamp(-dot(normalize(vViewPosition),sunDirection),0.,1.),2.2);
+            float away=smoothstep(-.1,.7,-dot(normal,sunDirection));
+            ${near ? `float inside=.35+.65*clamp(vAux.x,0.,1.);
+            outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.55*through+.2*away)*inside*vec3(.95,1.12,.4);
+            // Shaded foliage is about a fifth of the lit one, and greenish.
+            outgoingLight+=diffuseColor.rgb*vec3(.12,.16,.07);` : `outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.3*through+.1*away)*vec3(.95,1.1,.5);
+            outgoingLight+=diffuseColor.rgb*vec3(.06,.08,.04);`}
           }
           #endif
           #include <opaque_fragment>`)
@@ -292,7 +300,7 @@ function template(lod: 'lobe'|'mid'|'far', detail: number) {
     for (const f of faces) index.push(f[0]+base,f[1]+base,f[2]+base)
   }
   if (lod!=='far') {
-    const rand=random(lod==='lobe'?827:detail<1?431:973), sprigs=lod==='lobe'?42:detail<1?9:16
+    const rand=random(lod==='lobe'?827:detail<1?431:973), sprigs=lod==='lobe'?68:detail<1?9:22
     for (let i=0;i<sprigs;i++) {
       const a=rand()*Math.PI*2, y=(rand()-.49)*1.68, r=.86*Math.sqrt(1-y*y)
       const center=[Math.cos(a)*r,y,Math.sin(a)*r]
@@ -302,7 +310,7 @@ function template(lod: 'lobe'|'mid'|'far', detail: number) {
       tangent.normalize()
       const bitangent=new THREE.Vector3().crossVectors(out,tangent).normalize()
       const slot=rand()<.5?0:1
-      const base=position.length/3, width=.21+rand()*.1, height=.24+rand()*.11
+      const base=position.length/3, width=.24+rand()*.12, height=.27+rand()*.12
       for (let plane=0;plane<2;plane++) {
         const angle=plane*Math.PI*.56+rand()*.35, u=tangent.clone().multiplyScalar(Math.cos(angle)).addScaledVector(bitangent,Math.sin(angle))
         const v=new THREE.Vector3().crossVectors(out,u).addScaledVector(out,plane===0?.85:-1.6).normalize()
@@ -365,6 +373,8 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
   const material=new THREE.MeshLambertMaterial()
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide})
   for (const m of [material,depth]) { m.alphaTest=lod==='near'?.5:.31; m.side=THREE.DoubleSide }
+  // With multisampling the edge of a leaf keeps a share of its coverage that the plain test would round away at a distance.
+  material.alphaToCoverage=!mobile && lod!=='far'
   if (defines) for (const m of [material,depth]) Object.assign(m,{defines})
   shaders(material,false,lod,branches,mobile)
   shaders(depth,true,lod,branches,mobile)
@@ -454,13 +464,14 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
   const position=new THREE.Vector3(Infinity,0,0), look=new THREE.Vector3(), lastLook=new THREE.Vector3(), eye=new THREE.Vector3()
   let lastLens=0, first=true, settle=false
   const turn=Math.cos((mobile?3:1.4)*Math.PI/180), step=mobile?9:4, slack=mobile?.05:.025
-  function update(camera: THREE.Camera) {
+  /** `seen` is the camera whose frustum picks the plants: the one of a sharp shadow map while it is drawn, otherwise `camera` itself. */
+  function update(camera: THREE.Camera, seen: THREE.Camera, shadow: boolean) {
     const e=camera.projectionMatrix.elements, lens=e[0]+e[5]*7.3
     camera.getWorldDirection(look)
     const {x:cx,y:cy,z:cz}=camera.getWorldPosition(eye)
-    if (!first && !settle && lens===lastLens && look.dot(lastLook)>turn && (cx-position.x)**2+(cy-position.y)**2+(cz-position.z)**2<step*step) return
+    if (!shadow && !first && !settle && lens===lastLens && look.dot(lastLook)>turn && (cx-position.x)**2+(cy-position.y)**2+(cz-position.z)**2<step*step) return
     position.set(cx,cy,cz); lastLook.copy(look); lastLens=lens
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    frustum.setFromProjectionMatrix(view.multiplyMatrices(seen.projectionMatrix,seen.matrixWorldInverse))
     const pl=frustum.planes.map(p=>[p.normal.x,p.normal.y,p.normal.z,p.constant])
     for (const s of all) s.count=0
     let nearCount=0
@@ -505,7 +516,7 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
         for (let k=0;k<STRIDE;k++) out[dst+k]=data[o+k]
       }
     }
-    settle=first
+    settle=first || shadow
     first=false
     for (const s of all) {
       s.geometry.instanceCount=s.count
@@ -518,8 +529,14 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
   const previous=scene.onBeforeRender
   scene.onBeforeRender=function (...args) {
     previous.apply(this,args)
-    // Trees outside the view must still cast their shadow when the static map is redrawn.
-    if (args[0].shadowMap.needsUpdate) first=true
-    update(args[2])
+    const [renderer,,camera]=args
+    if (renderer.shadowMap.needsUpdate) {
+      // The sharp map around the camera (a light of no colour) is drawn with the plants the way they are seen from there, cards included;
+      // the map of the district takes every plant in the far set, so that trees outside the view still cast their shadow.
+      const redrawn=(scene.children as THREE.DirectionalLight[]).filter(c=>c.isDirectionalLight && c.castShadow && c.shadow.needsUpdate)
+      if (redrawn.length===1 && redrawn[0].color.getHex()===0) return update(camera,redrawn[0].shadow.camera,true)
+      first=true
+    }
+    update(camera,camera,false)
   }
 }

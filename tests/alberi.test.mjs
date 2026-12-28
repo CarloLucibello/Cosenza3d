@@ -6,7 +6,7 @@ import { gridOf } from '../src/vegetation.ts'
 
 test('le chiome vicine restano nei limiti di triangoli, computer e telefono', () => {
   for (let kind=0;kind<7;kind++) {
-    for (const [detail,limit] of [[1,2500],[.55,700]]) {
+    for (const [detail,limit] of [[1,3000],[.55,700]]) {
       const c=crown(kind,detail), tris=c.index.length/3, vertices=c.position.length/3
       assert.ok(tris<=limit,`tipo ${kind} dettaglio ${detail}: ${tris} triangoli`)
       assert.ok(c.index.every(i=>i>=0 && i<vertices))

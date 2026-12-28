@@ -53,7 +53,7 @@ function species(kind:number,rand:()=>number):Species {
     })
     limbs.push({path:[[0,2.5,0],[.05,5.4,0],[0,7.6,.05]],r0:.15,r1:.05})
     lobes.push(L([0,8.1,0],[2.2,1.9,2.2],36,1.1))
-    return {trunk:{r:.25,top:2.6,taper:.5,flare:.55,wobble:.1},limbs,lobes,cards:{tiles:[0,1,0,1,2,3],size:[.9,1.35],mode:'out',roll:3.1},dense:2.2}
+    return {trunk:{r:.25,top:2.6,taper:.5,flare:.55,wobble:.1},limbs,lobes,cards:{tiles:[0,1,0,1,2,3],size:[.8,1.5],mode:'out',roll:3.1},dense:1.7}
   }
   if (kind===1) {
     const angles=ring(6,rand()*6), limbs:Limb[]=[], lobes:Lobe[]=[]
@@ -67,12 +67,13 @@ function species(kind:number,rand:()=>number):Species {
     return {trunk:{r:.3,top:8,taper:.48,flare:.5,wobble:.5},limbs,lobes,cards:{tiles:[8,9],size:[1.5,2.1],mode:'flat',roll:1.4},dense:1.4}
   }
   if (kind===2) {
+    // A dense narrow flame, wide at the foot and ending in a point: the scales cover it down to a metre from the ground.
     const lobes:Lobe[]=[]
-    for (let i=0;i<7;i++) {
-      const y=1+i*1.3, t=y/10, profile=Math.pow(1-t,.62)*(.5+.5*Math.min(1,t/.4)), r=Math.max(.28,1.35*profile)
-      lobes.push(L([(rand()-.5)*.12,y,(rand()-.5)*.12],[r,1.2,r],i===6?18:28,.9+rand()*.2))
+    for (let i=0;i<8;i++) {
+      const y=1.3+i*1.05, t=y/10, profile=Math.pow(1-t,.62)*(.55+.45*Math.min(1,t/.35)), r=Math.max(.22,1.05*profile)
+      lobes.push(L([(rand()-.5)*.1,y,(rand()-.5)*.1],[r,.95,r],i===7?14:26,.9+rand()*.2))
     }
-    return {trunk:{r:.1,top:1.2,taper:.7,flare:.3,wobble:.02},limbs:[],lobes,cards:{tiles:[10,11],size:[.9,1.3],mode:'up',roll:.4},core:{c:[0,5,0],r:[.5,4.2,.5]}}
+    return {trunk:{r:.1,top:1.4,taper:.7,flare:.3,wobble:.02},limbs:[],lobes,cards:{tiles:[10,11],size:[.55,.85],mode:'up',roll:.25},core:{c:[0,5.4,0],r:[.7,4.4,.7]},dense:1.9,inner:.3}
   }
   if (kind===3) {
     const angles=ring(3,rand()*6), limbs:Limb[]=[], lobes:Lobe[]=[]
@@ -83,7 +84,7 @@ function species(kind:number,rand:()=>number):Species {
     })
     lobes.push(L([0,3.9,0],[1.3,.9,1.3],24,1.1))
     limbs.push({path:[[0,1.5,0],[.1,2.9,0],[0,3.7,0]],r0:.1,r1:.04})
-    return {trunk:{r:.22,top:1.5,taper:.5,flare:.5,wobble:.05,twist:.7},limbs,lobes,cards:{tiles:[6,7],size:[.8,1.2],mode:'out',roll:3.1},dense:2.2}
+    return {trunk:{r:.22,top:1.5,taper:.5,flare:.5,wobble:.05,twist:.7},limbs,lobes,cards:{tiles:[6,7],size:[.8,1.3],mode:'out',roll:3.1},dense:2}
   }
   if (kind===4) {
     const lobes:Lobe[]=[]
@@ -91,7 +92,7 @@ function species(kind:number,rand:()=>number):Species {
       const y=3+i*1.5, t=y/15, profile=Math.pow(1-t,.42)*(.62+.38*Math.min(1,t/.3)), r=Math.max(.3,1.6*profile)
       lobes.push(L([(rand()-.5)*.3,y,(rand()-.5)*.3],[r,1.4,r],i===7?16:22,.9+rand()*.2))
     }
-    return {trunk:{r:.24,top:4,taper:.6,flare:.5,wobble:.08},limbs:[],lobes,cards:{tiles:[13],size:[1,1.4],mode:'up',roll:.5},core:{c:[0,8,0],r:[.65,5.3,.65]}}
+    return {trunk:{r:.24,top:4,taper:.6,flare:.5,wobble:.08},limbs:[],lobes,cards:{tiles:[13],size:[.8,1.2],mode:'up',roll:.5},core:{c:[0,8,0],r:[.65,5.3,.65]},dense:1.6}
   }
   if (kind===5) {
     const angles=ring(5,rand()*6), limbs:Limb[]=[], lobes:Lobe[]=[]
@@ -159,11 +160,12 @@ function ellipsoid(mesh:Mesh,centre:V,radii:V,detail:number,rand:()=>number) {
   for (const f of faces) mesh.index.push(f[0]+base,f[1]+base,f[2]+base)
 }
 
-function cards(mesh:Mesh,sp:Species,lobe:Lobe,count:number,rand:()=>number,crown:V) {
+function cards(mesh:Mesh,sp:Species,lobe:Lobe,count:number,rand:()=>number,crown:V,strip:boolean) {
   const {tiles:list,size,mode,roll}=sp.cards
   for (let i=0;i<count;i++) {
     const dir=direction(rand,mode==='flat'?.9:.5)
-    const rho=rand()<(sp.inner??.25) ? .3+.32*rand() : .62+.38*Math.sqrt(rand())
+    // Most cards sit in the outer shell and some beyond it, so that the outline is a fringe of sprays; a few fill the inside.
+    const rho=rand()<(sp.inner??.22) ? .3+.45*rand() : .8+.3*Math.sqrt(rand())
     const p=add(lobe.c,[dir[0]*lobe.r[0]*rho,dir[1]*lobe.r[1]*rho,dir[2]*lobe.r[2]*rho])
     const outward=unit(add(dir,[(rand()-.5)*1.4,(rand()-.5)*1.4,(rand()-.5)*1.4]))
     let n:V, v:V
@@ -180,15 +182,19 @@ function cards(mesh:Mesh,sp:Species,lobe:Lobe,count:number,rand:()=>number,crown
       v=unit(sub(hint,mul(n,dot(hint,n))))
     }
     const u=unit(cross(v,n)), r=(rand()*2-1)*roll, cr=Math.cos(r), sr=Math.sin(r)
-    const uu=add(mul(u,cr),mul(v,sr)), vv=sub(mul(v,cr),mul(u,sr))
+    const uu=add(mul(u,cr),mul(v,sr)), vv=sub(mul(v,cr),mul(u,sr)), nn=cross(uu,vv)
     // The normal is bent towards the outside of the crown, so that the leaves shade as one volume.
     const bent=unit(add(add(mul(dir,.5),mul(unit(sub(p,crown)),.4)),[0,.3,0]))
-    const w=mix(size[0],size[1],rand())*.5, h=w*1.04, shade:V=[Math.max(0,Math.min(1,(rho-.3)/.7)),rand(),lobe.shade]
+    const w=mix(size[0],size[1],rand())*.5, h=w*1.04, shade:V=[Math.max(0,Math.min(1,(rho-.3)/.8)),rand(),lobe.shade]
     const tile=list[Math.floor(rand()*list.length)], [u0,v0,u1,v1]=tileRect(tile)
-    const corners:[number,number,number,number][]=[[-1,-1,u0,v0],[1,-1,u1,v0],[1,1,u1,v1],[-1,1,u0,v1]]
     const centre=add(p,mul(vv,h*.2)), base=mesh.size
-    for (const [su,sv,tu,tv] of corners) mesh.vertex(add(add(centre,mul(uu,su*w)),mul(vv,sv*h)),bent,[tu,tv],centre,shade,2)
-    mesh.index.push(base,base+1,base+2,base,base+2,base+3)
+    // Two quads along the length, bent: the middle row is lifted off the plane and the tip leans the other way.
+    const bend=(rand()-.5)*.7*h, rows=strip?[-1,0,1]:[-1,1]
+    for (const row of rows) {
+      const lift=strip?bend*(1-row*row)+bend*.5*Math.max(0,row):0, tv=mix(v0,v1,(row+1)/2)
+      for (const side of [-1,1]) mesh.vertex(add(add(add(centre,mul(uu,side*w)),mul(vv,row*h)),mul(nn,lift)),bent,[side<0?u0:u1,tv],centre,shade,2)
+    }
+    for (let k=0;k<rows.length-1;k++) { const o=base+2*k; mesh.index.push(o,o+1,o+3,o,o+3,o+2) }
   }
 }
 
@@ -248,12 +254,12 @@ export function crown(kind:number,detail:number,seed=0):Crown {
   }
   // Thin twigs from the lobes into their cards: seen through the gaps, they are what makes a crown look made of branches.
   const crownCentre=sp.lobes.reduce<V>((s,l)=>add(s,mul(l.c,1/sp.lobes.length)),[0,0,0])
-  if (detail>=1) for (const lobe of sp.lobes) for (let k=0;k<3;k++) {
-    const d=direction(rand,.8), tip=add(lobe.c,[d[0]*lobe.r[0]*.8,d[1]*lobe.r[1]*.8,d[2]*lobe.r[2]*.8])
-    tube(mesh,[lobe.c,tip],[.035,.012],3,true)
+  if (detail>=1 && kind!==2 && kind!==4) for (const lobe of sp.lobes) for (let k=0;k<2;k++) {
+    const d=direction(rand,.8), base=add(lobe.c,mul([d[0]*lobe.r[0],d[1]*lobe.r[1],d[2]*lobe.r[2]],-.15)), tip=add(lobe.c,[d[0]*lobe.r[0]*.5,d[1]*lobe.r[1]*.5,d[2]*lobe.r[2]*.5])
+    tube(mesh,[base,tip],[.03,.012],3,true)
   }
   if (sp.core) ellipsoid(mesh,sp.core.c,sp.core.r,detail<1?0:1,rand)
   const total=sp.lobes.reduce((s,l)=>s+l.n,0), budget=Math.round(total*detail*(sp.dense??1.6))
-  for (const lobe of sp.lobes) cards(mesh,sp,lobe,Math.max(3,Math.round(lobe.n*budget/total)),rand,crownCentre)
+  for (const lobe of sp.lobes) cards(mesh,sp,lobe,Math.max(3,Math.round(lobe.n*budget/total)),rand,crownCentre,detail>=1)
   return mesh
 }
