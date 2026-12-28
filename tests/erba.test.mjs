@@ -24,20 +24,20 @@ test('la griglia compatta restituisce la classe e la vicinanza a un muro', () =>
 test('i ciuffi non crescono sull’asfalto né oltre ciò che il gioco blocca, e sono sempre gli stessi', () => {
   const chunks = [], all = []
   for (let i = 8; i <= 14; i++) for (let j = -3; j <= 3; j++) {
-    const list = plantChunk(i, j, classes, flat, .42, (x, z) => x > 108 && x < 110)
-    assert.deepEqual(list, plantChunk(i, j, classes, flat, .42, (x, z) => x > 108 && x < 110))
+    const list = plantChunk(i, j, classes, flat, .3, (x, z) => x > 108 && x < 110)
+    assert.deepEqual(list, plantChunk(i, j, classes, flat, .3, (x, z) => x > 108 && x < 110))
     for (let k = 0; k < list.length; k += 10) all.push(list.slice(k, k + 10))
   }
-  assert.ok(all.length > 3000, 'ciuffi: ' + all.length)
+  assert.ok(all.length > 6000, 'ciuffi: ' + all.length)
   for (const [x, , z, kind] of all) {
     assert.ok(x < 100 || x > 106, 'sull’asfalto a ' + x)
     assert.ok(!(x > 108 && x < 110))
-    assert.ok(kind >= 0 && kind <= 3)
+    assert.ok(kind >= 0 && kind <= 5)
   }
   // Most of the lawn is lawn; weeds and flowers are a few.
   const share = k => all.filter(t => t[3] === k).length / all.length
   assert.ok(share(tufts.lawn) > .5 && share(tufts.flower) < .1)
-  assert.ok(all.every(t => t[1] === 200 - .02 && t[4] > .05 && t[4] < .9 && t.slice(7).every(c => c > 0 && c < .5)))
+  assert.ok(all.every(t => t[1] === 200 - .01 && t[4] > .03 && t[4] < .5 && t.slice(7).every(c => c > 0 && c < 3)))
 })
 
 test('il lettore delle strade trova l’asse di una via nelle tavole', () => {

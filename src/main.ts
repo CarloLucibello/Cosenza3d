@@ -190,7 +190,9 @@ async function start() {
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
   // The grass arrives with the classes of the ground, without holding up the start.
   const onRoad=roadReader(roadTables)
-  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || airspace.obstacle(x,z)>-Infinity,mobile,loadClasses(import.meta.env.BASE_URL+'data/suolo.webp'))
+  // Where a pavement is raised over the ground, and not where the class of the ground says so, nothing grows on it.
+  const paved=(x:number,z:number)=>onRoad(x,z,7) && airspace.footway(x,z)>airspace.floor(x,z)+.06
+  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,loadClasses(import.meta.env.BASE_URL+'data/suolo.webp'),foliage(import.meta.env.BASE_URL+'data/erba.webp',assets,false))
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
