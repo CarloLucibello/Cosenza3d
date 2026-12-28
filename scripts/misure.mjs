@@ -3,7 +3,12 @@
 // (visit() returns a promise, sim.blocks tells what is loaded).
 import { preview } from 'vite'
 import { countMemory, phone } from './phone.mjs'
-import { timeQuery } from './views.mjs'
+
+/** `taken` is the local time of a photograph, as 2026-03-08T10:02. */
+export function timeQuery(taken) {
+  const [giorno,ora]=taken?.split('T')??[process.env.GIORNO,process.env.ORA]
+  return (ora?'&ora='+ora:'')+(giorno?'&giorno='+giorno:'')
+}
 
 /** A static server for the build in `dist`. */
 export async function serve(dist) {
@@ -12,7 +17,7 @@ export async function serve(dist) {
 }
 
 // Runs in the page before the game: window.misure moves the drone and waits until the picture is the final one.
-function tools() {
+export function tools() {
   const frames=n=>new Promise(resolve=>{ const tick=()=>--n>0?requestAnimationFrame(tick):resolve(); requestAnimationFrame(tick) })
   const blocks=()=>window.sim.blocks
   async function idle(limit=120000) {
