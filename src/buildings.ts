@@ -506,7 +506,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     }
     if (!district && !zone.isEmpty()) addContext(scene,standIns.get(key)!,ground,area,{zone,beyond:afar},mobile,true)
   }
-  facadeDetails(scene,notes,mobile)
+  facadeDetails(scene,notes,mobile,ground)
 }
 
 function boundsOf({positions}:Batch) {

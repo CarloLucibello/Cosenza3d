@@ -19,6 +19,7 @@ import { leggiProspetti, usaStrade } from './prospetto.ts'
 import { roadSurface } from './roadSurface.ts'
 import type { Lattice } from './riverbed.ts'
 import { outline, parked, vehicles, type Detections } from './auto.ts'
+import { streetFurniture } from './arredo-strada.ts'
 import { corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
 import { handPlaced, streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
@@ -107,6 +108,8 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
     vehicles(scene,park.spots,mobile)
   }
   furniture.push(...addRiverside(scene,ground))
+  furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid:spatialIndex([...structures,...barriers],.05),mobile,
+    free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
   joinModels(scene,500)
   return {scene,plants,streets:streets.tables,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
