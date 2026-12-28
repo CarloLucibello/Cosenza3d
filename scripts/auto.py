@@ -324,7 +324,7 @@ def paint_classes(dets):
 
 def esporta():
     from shapely import STRtree
-    from shapely.geometry import LineString, Point, box
+    from shapely.geometry import LineString, Point, Polygon, box
     from scipy.spatial import cKDTree
     from rasterio.features import rasterize
     from affine import Affine
@@ -448,6 +448,30 @@ def esporta():
     middle = near & (np.abs(lateral) < half - 2.9) & (half >= 3.0)
     print("sul bordo:", int((kerb_zone & keep).sum()), " in mezzo alla carreggiata:", int((middle & keep).sum()), flush=True)
     keep &= ~middle
+    # Roundabouts, their aprons included, and the junctions: a car is there only when it is parked along the kerb of one of the arms.
+    along_kerb = kerb_zone & (np.abs(delta) < 16)
+    circles = []
+    for (path, width), style in zip(roads, styles):
+        if style == "roundabout" and len(path) > 2:
+            circles.append(Polygon(path).buffer(width / 2))
+    in_circle = np.zeros(len(q), bool)
+    if circles:
+        tree_c = STRtree(circles)
+        for i, p in enumerate(q):
+            in_circle[i] = any(circles[j].contains(Point(p)) for j in tree_c.query(Point(p)))
+    # The three round places of the west, drawn by hand in src/streets.ts.
+    for cx, cz, radius in ((-1381, -2259, 34), (-1810, -2340, 24), (-2285, -2155, 25)):
+        in_circle |= np.hypot(q[:, 0] - cx, q[:, 1] - cz) < radius
+    meeting = {}
+    for k, ((path, width), style) in enumerate(zip(roads, styles)):
+        if style in PARKED | {"motorway"} and width >= 3:
+            for v, p in enumerate(path):
+                meeting.setdefault((round(p[0] * 2), round(p[1] * 2)), []).append(1 if v in (0, len(path) - 1) else 2)
+    junctions = np.array([[a / 2, b / 2] for (a, b), hits in meeting.items() if sum(hits) >= 3])
+    near_junction = cKDTree(junctions).query(q)[0] < 6.0 if len(junctions) else np.zeros(len(q), bool)
+    print("nelle rotatorie:", int((in_circle & keep).sum()), " agli incroci (senza essere in fila al bordo):", int((near_junction & ~along_kerb & keep).sum()), flush=True)
+    keep &= ~in_circle
+    keep &= ~(near_junction & ~along_kerb)
     heading = angle.copy()
     parallel = kerb_zone & (np.abs(delta) < 16)
     crossed = near & (np.abs(np.abs(delta) - 90) < 16) & ~parallel & (np.abs(lateral) < half + 4)

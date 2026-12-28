@@ -88,7 +88,8 @@ export function handPlaced(roads:Network['roads'],kinds:Map<Network['roads'][num
 
 export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center,mobile=false,
   sidewalk:Ground=()=>-Infinity,streets?:ReturnType<typeof roadSurface>,park?:{spots:Spot[],covered:(x:number,z:number)=>boolean}) {
-  const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
+  // The looks of the cars have a generator of their own: the hand-placed rows keep the places that the other one gave them.
+  const rng=random(810273), looks=random(5821), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
   if (area===west) {
     for (const [x,z,azimuth,n,spacing,lift] of westRows) {
       const row=frame(x,z,azimuth)
@@ -100,7 +101,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const slope=(ground(...row.p2(u,2))-ground(...row.p2(u,-2)))/4
         matrix.multiply(new THREE.Matrix4().makeRotationZ(Math.atan(slope)))
         if (rng()<.4) matrix.multiply(new THREE.Matrix4().makeRotationY(Math.PI))
-        cars.push({matrix,...randomCar(rng)})
+        rng()
+        cars.push({matrix,...randomCar(looks)})
         occupied.push(p)
       }
     }
@@ -160,8 +162,10 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const lateral=new THREE.Vector3(-dz,bank,dx).multiplyScalar(direction)
         const up=new THREE.Vector3().crossVectors(lateral,front).normalize()
         const matrix=new THREE.Matrix4().makeBasis(front,up,lateral.crossVectors(front,up))
-        matrix.scale(new THREE.Vector3(.985+rng()*.03,.99+rng()*.02,.985+rng()*.03))
-        cars.push({matrix:matrix.setPosition(p[0],y,p[1]),...randomCar(rng)})
+        // The same three draws as when the cars were scaled a little: the rows set by hand stay where they were.
+        rng(); rng(); rng()
+        rng()
+        cars.push({matrix:matrix.setPosition(p[0],y,p[1]),...randomCar(looks)})
         occupied.push(p)
       }
       car-=length

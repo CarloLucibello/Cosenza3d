@@ -66,6 +66,6 @@ export const specs:Spec[]=[
     name:'furgoncino',L:4.40,W:1.85,H:1.84,wheelbase:2.75,front:.82,r:.33,tyre:.205,track:1.56,floor:.19,belt:1.08,roof:.88,
     line:[[0,.86],[.20,.98],[1.00,1.08],[1.55,1.70],[2.10,1.82],[4.22,1.80],[4.37,1.20],[4.40,1.12]],
     radii:[0,.26,.20,.30,4,.34,.06,0],nose:.30,tail:.26,
-    windows:[[1.28,2.10],[2.22,3.00]],gaps:[1.22,2.16,3.18],handles:[1.90,2.88],mirror:1.14,cladding:false,lamp:[.80,1.04],tailZ:[.66,.86],grille:[.27,.10,.72],intake:[.44,.10,.34],diffuser:[.33,.07,.36],spokes:5,share:.11
+    windows:[[1.28,2.10],[2.22,3.00]],gaps:[1.22,2.16,3.18],handles:[1.90,2.88],mirror:1.14,cladding:false,lamp:[.80,1.04],tailZ:[.66,.86],grille:[.20,.055,.62],intake:[.38,.07,.28],diffuser:[.33,.07,.36],spokes:5,share:.11
   }
 ]
