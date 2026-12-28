@@ -1,0 +1,31 @@
+{
+  "id": "santoro-riscontro",
+  "controllo": [],
+  "foto": [{
+    "id": "isonzo-clinica-santoro-2026",
+    "sha256": "249d11b1956ec23d5d15ee4df560b239b507e496c02512065979856c933bcf6d",
+    "size": [1536, 2048],
+    "camera": { "pose": [-461.13, 235.38, -657.39, 19.9, 29.02], "fov": 64.7, "roll": -2.35 }
+  }],
+  "fronti": [{
+    "id": "santoro",
+    "nome": "Ex clinica Santoro · via Isonzo",
+    "foto": "isonzo-clinica-santoro-2026",
+    "muroDaScheda": true,
+    "sagoma": "76666e360e0a4477-0:1",
+    "tolleranzaPx": 32,
+    "guide": [[251.3, [168, 385], [1172, 900]]],
+    "scala": {
+      "sagoma": "932e837f3d2b4010-0:4",
+      "lato": 1,
+      "pixel": [[1270, 1378], [1510, 1319]],
+      "fonte": "Attacco della gronda della casa a coppi oltre via Monte Santo, nella foto di lavoro isonzo-clinica-santoro-2026. Profilo del tetto da LiDAR in public/data/buildings.json.",
+      "tolleranzaM": 1.25
+    }
+  }],
+  "automatica": {
+    "pose": [-459.96, 235.57, -660.84, 21.97, 26.71],
+    "fov": 66.78,
+    "roll": -1.28
+  }
+}

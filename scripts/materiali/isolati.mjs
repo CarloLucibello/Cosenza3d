@@ -5,6 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { cercaCampioni } from './campioni.mjs'
 import { tavola } from './tavola.mjs'
+import { fotoRiservate as riserve } from '../isolati/riservate.mjs'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const json=file=>JSON.parse(readFileSync(file,'utf8'))
@@ -36,16 +37,7 @@ function leggiCatalogo(radice) {
 }
 
 export function fotoRiservate(radice=root,foto=leggiCatalogo(radice).map(voce=>voce.foto)) {
-  const directory=join(radice,'docs/verifica-fronti')
-  const fronti=json(join(directory,'fronti.json'))
-  const cartella=join(directory,'isolati')
-  verifica(Array.isArray(fronti),'Manifesto delle foto di controllo non valido')
-  const piloti=existsSync(cartella)?readdirSync(cartella).filter(file=>file.endsWith('.json')).map(file=>json(join(cartella,file))):[]
-  const liste=[...fronti.map(f=>f?.controllo),...piloti.map(p=>p.controllo ?? [])]
-  verifica(liste.every(lista=>Array.isArray(lista) && lista.every(slug)),'Manifesto delle foto di controllo non valido')
-  const ids=new Set(liste.flat())
-  const digests=new Set(foto.filter(p=>ids.has(p.id) && digest(p.sha256)).map(p=>p.sha256))
-  return {ids,digests}
+  return riserve(radice,foto)
 }
 
 async function apriFoto(radice,{zona, foto:id, sha256}) {

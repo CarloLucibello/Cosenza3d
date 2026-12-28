@@ -11,6 +11,7 @@ const qui = fileURLToPath(new URL('./', import.meta.url))
 const file = id => resolve(radice, 'docs/riferimenti/facciate', id + '.json')
 const statici = {
   '/': ['revisione.html', 'text/html; charset=utf-8'], '/revisione.html': ['revisione.html', 'text/html; charset=utf-8'],
+  '/file.mjs': ['file.mjs', 'text/javascript; charset=utf-8'],
   '/revisione.js': ['revisione.js', 'text/javascript; charset=utf-8'], '/geometria.mjs': ['geometria.mjs', 'text/javascript; charset=utf-8'], '/scheda.mjs': ['scheda.mjs', 'text/javascript; charset=utf-8'],
 }
 const IMMAGINI = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }

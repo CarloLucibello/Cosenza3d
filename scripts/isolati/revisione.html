@@ -14,6 +14,14 @@
   #scarica { background: #a4efcf; color: #12392e; margin-left: auto }
   p { margin: .55rem 0 0 }
   #stato { color: #a4efcf }
+  #controlli { margin-top: .35rem; font-size: .9rem; color: #cfdddd }
+  [data-stato="scarto"] { color: #ffb59f }
+  [data-stato="compatibile"] { color: #a4efcf }
+  #confronto { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; margin-top: .4rem; font-size: .9rem }
+  #confronto:not(:has(> :not([hidden]))) { display: none }
+  #confronto label { max-width: 100% }
+  #ipotesi { color: #ffb4f1 }
+  #alternativa { padding: .2rem .4rem }
   main { overflow: auto; max-height: 76vh }
   figure { position: relative; margin: 0 }
   img { display: block; width: 100%; cursor: crosshair }
@@ -24,11 +32,17 @@
   <nav>
     <label>Fronte <select id="fronte"></select></label>
     <button id="segna">Segna quattro punti</button>
+    <button id="gronda" hidden>Segna la gronda</button>
     <button id="annulla" disabled>Annulla</button>
     <label><input id="zoom" type="checkbox"> Scala 1∶1</label>
     <button id="scarica">Scarica manifesto</button>
   </nav>
   <p id="stato" role="status"></p>
+  <div id="controlli"><div id="edificio"></div><div id="scala"></div></div>
+  <div id="confronto">
+    <label id="ipotesi" hidden>Confronta in rosa <select id="alternativa"></select></label>
+    <label id="file" hidden><input id="anteprima" type="checkbox"> <span></span></label>
+  </div>
 </header>
 <main>
   <figure><img alt="Foto di lavoro"><svg aria-hidden="true"></svg></figure>
@@ -36,17 +50,34 @@
 <footer>
   Azzurro per la posa iniziale, verde per il tratto usato e giallo per gli estremi.
   I punti bianchi sono le proposte. I cerchi indicano i centri osservati, le linee uniscono le coppie. Il rosso segnala i centri senza corrispondenza.
-  Le misure si aggiornano eseguendo di nuovo il comando con il manifesto scaricato.
+  La linea arancione indica la gronda di controllo. Le sagome in rosa e l’anteprima delle file servono solo per il confronto.
+  Dopo aver spostato i riferimenti, ripeti il comando con il manifesto scaricato.
 </footer>
 <script>
-  const { dati, percorsi, rapporto } = /* DATI */
+  const { dati, percorsi, rapporto, controlli } = /* DATI */
   const $ = s => document.querySelector(s)
   const menu = $('#fronte'), img = $('img'), svg = $('svg'), stato = $('#stato')
   const modificati = new Set()
+  const alternativa = $('#alternativa'), anteprima = $('#anteprima')
   let clic, quote
   for (const f of dati.fronti) menu.add(new Option(f.nome ?? f.id, f.id))
   const corrente = () => dati.fronti[menu.selectedIndex]
   const scatto = () => dati.foto.find(p => p.id === corrente().foto)
+  function cambiaFronte() {
+    const r = rapporto[menu.selectedIndex]
+    alternativa.replaceChildren(new Option('Nessun altro lato', ''))
+    for (const [i, a] of (r.controlli.edificio.alternative ?? []).entries())
+      if (a.poligono) alternativa.add(new Option(a.sagoma + ' · lato ' + a.lato + ' · ' + a.scartoPx.toFixed(1).replace('.', ',') + ' px · ' + a.stato, i))
+    for (const [i, nome] of ['edificio', 'scala'].entries()) {
+      const nota = $('#' + nome)
+      nota.textContent = controlli[menu.selectedIndex][i] ?? ''
+      nota.dataset.stato = r.controlli[nome].stato
+    }
+    anteprima.checked = false
+    const a = r.anteprima
+    if (a) $('#file span').textContent = 'Anteprima delle file · piani ' + a.piani.join(', ') + ' · passo ' + a.passo.toFixed(2).replace('.', ',') + ' m · ' + a.spostate + ' spostamenti'
+    mostra()
+  }
   function disegna(tag, attributi) {
     const forma = document.createElementNS(svg.namespaceURI, tag)
     for (const [k,v] of Object.entries(attributi)) forma.setAttribute(k, v)
@@ -63,15 +94,20 @@
     const punto = ([cx,cy], fill) => disegna('circle', {cx,cy,r:3.5*u,fill,stroke:'#111','stroke-width':u})
     const bordo = (p, stroke) => disegna('polygon', {points:p.join(' '),fill:'none',stroke,'stroke-width':2*u})
     if (r.posa?.poligono) bordo(r.posa.poligono, '#52cfff')
-    const v = r.verifica
-    if (!modificati.has(f.id)) {
+    const aggiornato = !modificati.has(f.id) && !clic
+    $('#controlli').hidden = !aggiornato
+    $('#file').hidden = !aggiornato || !r.anteprima
+    $('#ipotesi').hidden = !aggiornato || alternativa.length < 2
+    const { centri, verifica: v } = anteprima.checked ? r.anteprima : r
+    if (aggiornato) {
       if (r.poligono) bordo(r.poligono, '#16f59a')
-      r.centri?.forEach((p,i) => punto(p, v?.indiciSpurie?.includes(i) ? '#ff4957' : 'white'))
+      if (alternativa.value) bordo(r.controlli.edificio.alternative[alternativa.value].poligono, '#ff72cf')
+      centri?.forEach((p,i) => punto(p, v?.indiciSpurie?.includes(i) ? '#ff4957' : 'white'))
       if (v && v.denominatori.abbinate !== null) {
         const cerchio = ({x,y},stroke) => disegna('circle',{cx:x,cy:y,r:6*u,stroke,fill:'none','stroke-width':2*u})
         for (const i of v.indiciMancanti) cerchio(f.lettura.centri[i],'#ff4957')
         for (const a of v.abbinamenti) {
-          const centro = f.lettura.centri[a.osservata], [x2,y2] = r.centri[a.prevista]
+          const centro = f.lettura.centri[a.osservata], [x2,y2] = centri[a.prevista]
           const stroke = a.tipoErrato ? '#ffa321' : '#16f59a'
           cerchio(centro,stroke)
           disegna('line',{x1:centro.x,y1:centro.y,x2,y2,stroke,'stroke-width':1.5*u})
@@ -79,11 +115,21 @@
       }
     }
     for (const z of f.coperture ?? []) disegna('rect', {x:z.xMin, y:z.yMin, width:z.xMax-z.xMin, height:z.yMax-z.yMin, fill:'#c3263c66'})
-    for (const p of clic ?? (f.guide ?? []).flatMap(g => g.slice(1))) punto(p, '#ffdc33')
+    for (const p of clic && quote ? clic : (f.guide ?? []).flatMap(g => g.slice(1))) punto(p, '#ffdc33')
+    const gronda = clic && !quote ? clic : f.scala?.pixel
+    if (Array.isArray(gronda) && gronda.every(p => Array.isArray(p) && p.length === 2)) {
+      disegna('polyline', {points:gronda.join(' '),fill:'none',stroke:'#ffa321','stroke-width':2*u})
+      for (const p of gronda) punto(p, '#ffa321')
+    }
     const conteggio = v && v.denominatori.abbinate !== null ? v.denominatori.abbinate + ' su ' + v.denominatori.osservate + ' centri, ' + v.apertureSpurie + (v.apertureSpurie === 1 ? ' spuria' : ' spurie') : ''
-    const messaggio = modificati.has(f.id) ? 'Estremi modificati, da ricalcolare' : [r.metodo,r.motivo,r.posa?.errore,conteggio].filter(Boolean).join(' · ')
-    stato.textContent = foto.id + ' · ' + (clic ?
-      'Indica l’estremo ' + (clic.length % 2 ? 'destro' : 'sinistro') + ' del muro a quota ' + quote[Math.floor(clic.length / 2)] + ' m' : messaggio)
+    let messaggio = [r.metodo,r.motivo,r.posa?.errore,conteggio].filter(Boolean).join(' · ')
+    if (modificati.has(f.id)) messaggio = 'Riferimenti modificati, da ricalcolare'
+    if (clic) messaggio = quote
+      ? 'Indica l’estremo ' + (clic.length % 2 ? 'destro' : 'sinistro') + ' del muro a quota ' + quote[Math.floor(clic.length / 2)] + ' m'
+      : 'Indica il ' + (clic.length ? 'secondo' : 'primo') + ' punto sulla gronda di ' + f.scala.sagoma + ', lato ' + f.scala.lato
+    stato.textContent = foto.id + ' · ' + messaggio
+    $('#gronda').hidden = !f.scala
+    $('#gronda').disabled = !!clic
     $('#scarica').disabled = !!clic
     $('#annulla').disabled = !clic
     $('#segna').disabled = !!clic
@@ -96,12 +142,14 @@
     clic = []
     mostra()
   }
+  $('#gronda').onclick = () => { quote = null; clic = []; mostra() }
   img.onclick = e => {
     if (!clic) return
     const b = img.getBoundingClientRect(), [w,h] = scatto().size
     clic.push([Math.round((e.clientX-b.left)*w/b.width), Math.round((e.clientY-b.top)*h/b.height)])
-    if (clic.length === 4) {
-      corrente().guide = quote.map((q,i) => [q,clic[2*i],clic[2*i+1]])
+    if (clic.length === (quote ? 4 : 2)) {
+      if (quote) corrente().guide = quote.map((q,i) => [q,clic[2*i],clic[2*i+1]])
+      else corrente().scala.pixel = clic
       modificati.add(corrente().id)
       clic = null
     }
@@ -115,7 +163,8 @@
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 1000)
   }
-  menu.onchange = $('#zoom').onchange = window.onresize = mostra
-  mostra()
+  menu.onchange = cambiaFronte
+  anteprima.onchange = alternativa.onchange = $('#zoom').onchange = window.onresize = mostra
+  cambiaFronte()
 </script>
 </html>

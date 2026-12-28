@@ -63,6 +63,7 @@
   .campo > span { color: var(--tenue); min-width: 5.2em; }
   .campo select { flex: 1; min-width: 0; max-width: 100%; }
   .riga:has(select) .campo { flex: 1; min-width: 0; }
+  .campate { display: grid; grid-template-columns: repeat(auto-fit, minmax(10em, 1fr)); gap: 6px 12px; margin: 8px 0; font-variant-numeric: tabular-nums; }
   .azioni { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 2px; }
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   th { text-align: left; color: var(--tenue); font-weight: 500; padding: 2px 4px 2px 0; }
@@ -137,6 +138,7 @@
     <section><h2>Selezione</h2><div id="sez-selezione"></div></section>
     <section><h2>Che cosa manca</h2><div id="sez-mancanze"></div></section>
     <section><h2>Proposte</h2><div id="sez-proposte"></div></section>
+    <section><details><summary>File e campate</summary><div id="sez-file"></div></details></section>
     <section><h2>Allineamento</h2><div id="sez-allineamento"></div></section>
     <section><h2>Tratti visibili e ignoti</h2><div id="sez-tratti"></div></section>
     <section><h2>Esportazione</h2><div id="sez-esporta"></div></section>

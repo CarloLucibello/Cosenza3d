@@ -2,7 +2,7 @@
 
 **Usa una posa per scatto e verifica ogni tratto prima di cercare le aperture.** Una sagoma può comprendere più case e una foto può mostrare più ali. A Bilotti basta una posa per la testata rosa e la scala verde. Per il corpo centrale serve una rettifica locale. Per l’angolo dall’altra parte della piazza mancano ancora riferimenti.
 
-[Prova e tempi](#risultati-del-28-dicembre-2026) · [Copertura dei 14 isolati](../copertura.md) · [Dettagli Three.js](../dettagli.md) · [Materiali](../materiali.md) · [Verifica dei centri](../verifica.md)
+[Prova e tempi](#risultati-del-28-dicembre-2026) · [Larghezza e scala](../riscontri.md) · [Copertura dei 14 isolati](../copertura.md) · [Dettagli Three.js](../dettagli.md) · [Materiali](../materiali.md) · [Verifica dei centri](../verifica.md)
 
 ## Prova locale
 
@@ -12,6 +12,8 @@ Dopo `npm ci` puoi controllare le proiezioni in Node, anche senza scaricare le f
 dir=docs/verifica-fronti/isolati
 npm run isolati -- controlla "$dir/bilotti-kennedy.json"
 ```
+
+Leggi separatamente il metodo usato per il tratto e i due [riscontri sulla posa](../riscontri.md). **Edificio** confronta la larghezza del tratto e gli estremi in foto. **Scala** confronta la quota di una gronda di un altro edificio con il tetto da LiDAR. Se la posa sposta più file insieme, correggi prima la camera.
 
 Per la revisione servono le foto di lavoro. Per produrre le proposte serve anche [uv con SAM 3.1](../../facciate.md). La prima esecuzione può scaricare circa 1,6 GB di pesi.
 
@@ -32,14 +34,17 @@ npm run riferimenti -- --scarica kennedy-torre
 npm run isolati -- misura "$dir/vista-kennedy.json" .cache/isolati/bilotti-kennedy-XXXXXX
 ```
 
+Su una foto di lavoro, **Anteprima delle file** alterna la scheda originale e la proposta di allineamento. Cambiano i centri e il conteggio degli abbinamenti. In `rapporto.json` trovi i riscontri in `controlli` e la variante in `anteprima`, quando disponibile. Le schede salvate da `prepara` conservano le quote originali. Applica le correzioni scelte in [File e campate](../../facciate.md#correggere-file-e-campate).
+
 ## Descrivere un isolato
 
 Copia il [manifesto di Bilotti e Kennedy](bilotti-kennedy.json). Le distanze sono in metri e le quote assolute. Per orientare i lati e stimare la posa usa la [guida alle facciate](../../facciate.md).
 
 - **`foto`** contiene una sola voce per scatto. Usa `id` e `sha256` del catalogo, `size` in pixel originali, la `camera` se disponibile ed eventualmente `specchiata`. Per una foto senza posa servono quattro punti su ogni tratto. L’impronta lega le coordinate alla versione dell’immagine.
-- **`controllo`** elenca gli ID riservati all’ultima verifica. Registrali prima di aprire gli scatti di lavoro. I comandi per isolati e materiali escludono dal lavoro ID e impronte di controllo di `../fronti.json` e dei manifesti JSON in questa cartella. Solo `misura` è destinato anche alle foto riservate, da usare dopo aver fissato le varianti. Controlla separatamente ritagli e scatti contigui della stessa serie.
+- **`controllo`** elenca gli ID riservati all’ultima verifica. Registrali prima di aprire gli scatti di lavoro. I comandi per isolati, singole facciate e materiali escludono dal lavoro ID e impronte di controllo di `../fronti.json` e dei manifesti JSON in questa cartella. Sulle foto riservate usa solo `misura`, dopo aver fissato le varianti. In questo caso viene valutata solo la scheda fornita, senza anteprima. Controlla separatamente ritagli e scatti contigui della stessa serie.
 - **`fronti`** contiene un `id` per corpo, il nome della `foto`, la `sagoma` completa di eventuale suffisso e il `lato`, numerato da zero nell’anello EUBUCCO. Con `tratto: [inizio, fine]` puoi prendere solo una parte del lato in metri da sinistra. Nella scheda risultante la distanza riparte da zero. Con `quote: [piede, sommità]` limiti l’alzato. Se conosci le altezze intermedie indica le quote assolute crescenti dei `solai`. Sulle schede esistenti prevalgono i piani già registrati.
 - **`guide`** contiene per ogni quota una terna `[quota, [xSinistra, ySinistra], [xDestra, yDestra]]`. Puoi partire senza guide e segnarle sulla foto, dal piede alla sommità. Scegli `tolleranzaPx` in base alla precisione dei riferimenti. Il comando confronta il massimo scarto degli estremi con questa soglia. Se la posa non basta, due coppie distanziate permettono di raddrizzare il tratto sul suo piano. Con punti insufficienti il tratto resta `fermo`. Lo scarto riportato riguarda sempre la posa iniziale. I punti di rettifica non valgono come verifica.
+- **`scala`** è facoltativa. Quando la indichi il tratto resta fermo finché la gronda di riscontro è incerta o fuori tolleranza, anche con quattro punti per la rettifica. Per riusare un muro misurato su più lati imposta **`muroDaScheda: true`** come nell’[esempio della Santoro](santoro-riscontro.json).
 - **`coperture`** esclude i centri in rettangoli `{xMin, yMin, xMax, yMax}`. Con parti coperte la scheda lascia la visibilità per piano da compilare. In **`lettura`** registra separatamente i centri osservati, le eventuali `zoneVisibili` e la soglia per [abbinare le aperture](../verifica.md). L’algoritmo usa ciascun punto al massimo una volta. Segna il tipo solo quando riconoscibile. Le coordinate partono dall’angolo alto a sinistra della foto, anche con una foto specchiata.
 
 ## Risultati del 28 dicembre 2026
@@ -85,6 +90,36 @@ A Bilotti la posa è stata adattata sul solo corpo rosa usando le quote di due f
 
 Le 105 proposte richiedono revisione. Abbiamo letto una parte delle aperture ai piani superiori. Sulla testata e sulla scala risultano 15 centri su 15 entro 55 px, più due spurie. Sulla torre ne coincidono 15 su 15 entro 60 px. Sulla [seconda vista della torre](vista-kennedy.json), proiettando le stesse aperture con quattro riferimenti diversi, ne coincidono **9 su 15 entro 75 px**, con 6 mancanze e 6 spurie. Le logge hanno profondità e parapetti che la rettifica su un unico piano trascura. Anche lo scarto della posa iniziale può propagarsi alla seconda vista. Le soglie sono stime dipendenti dalla scala delle campate nelle foto. Entrambe le immagini della torre sono di lavoro, della stessa serie. Nessuna foto riservata ha orientato le correzioni.
 
+### Allineare le file della torre
+
+Per ripetere il confronto senza eseguire SAM bastano la seconda foto di lavoro e la [scheda grezza](proposte/kennedy-torre-nord.json) prodotta da `prepara` su `kennedy-asse`. Apri la pagina indicata dal comando e alterna le due viste con **Anteprima delle file**.
+
+```sh
+dir=docs/verifica-fronti/isolati
+npm run riferimenti -- --scarica kennedy-torre
+npm run isolati -- misura "$dir/vista-kennedy.json" "$dir/proposte"
+```
+
+| Proposte originali · 9 centri su 15 | Anteprima · 15 centri su 15 |
+|---|---|
+| ![Sei coppie fuori tolleranza ai piani alti](../../volo/facciate/kennedy-prima.jpg) | ![I quindici cerchi verdi dopo l’allineamento](../../volo/facciate/kennedy-file.jpg) |
+
+[Foto di Benjamin Smith](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg), 8 marzo 2026. Foto e versioni annotate sotto [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+La torre ha sei file regolari di cinque campate. Quando si vede solo la ringhiera, il centro della maschera cade troppo in basso. Usiamo la ringhiera per riconoscere la campata e ricaviamo la quota dalle aperture leggibili. Con un passo di 3,39 m l’anteprima sposta **23 delle 30 proposte**. Le soglie, le zone leggibili e i centri di confronto sono quelli della prova precedente.
+
+| Foto di lavoro | Soglia | Centri prima | Centri in anteprima | Spurie prima → dopo |
+|---|---:|---:|---:|---:|
+| Torre, `kennedy-asse` | 60 px | 15/15 | 15/15 | 0 → 0 |
+| Torre, `kennedy-torre` | 75 px | 9/15 | 15/15 | 6 → 0 |
+| Scala verde, `bilotti-da-sud` | 55 px | 6/6 | 6/6 | 0 → 0 |
+
+Un passo imposto a tutte le file abbassava gli abbinamenti da 9 a 8 sulla testata rosa e da 6 a 3 a Città 2000. Per questo la [stima](../../../scripts/facciate/file.mjs) richiede almeno tre piani consecutivi con due campate ricorrenti e due aperture leggibili per piano. Sulla testata e sui tre casi della #105 lascia le quote invariate. Restano 9/9 con due spurie sulla testata e 25/29 con quattro spurie sui tre casi. Sul corpo centrale di Bilotti suggerisce 26 spostamenti, da verificare perché mancano letture dei centri.
+
+Sono misure retrospettive su foto usate per sviluppare il metodo. Il [test](../../../tests/isolati.test.mjs) verifica le due viste della torre e la separazione dalle immagini riservate. Restano da verificare tipo, profondità e dimensioni delle aperture e da misurare il tempo di revisione su fronti nuovi.
+
+Sul Threadripper PRO 9955WX, con i contorni SAM `cd353890` già in cache, le mediane di cinque giri dopo un avvio di prova sono 0,415 s per `controlla`, 0,836 s per `prepara` sui sei tratti di Bilotti e Kennedy e 0,564 s per `misura` sulla seconda foto della torre. Ogni comando include l’avvio di Node 26.13.1 con `--experimental-strip-types scripts/isolati.mjs`. Sono esclusi npm, inferenza e lavoro sulla scheda.
+
 ### Tempi di segmentazione
 
 Con le tre foto della #105 sulla RTX 5090, un unico avvio di SAM impiega **4,33 s** contro **11,33 s** per tre processi separati, circa il 62% di tempo in meno. I 654 oggetti e i contorni sono risultati identici nelle otto esecuzioni. Il modello era disponibile in locale, con revisione `cd353890`. Abbiamo forzato il ricalcolo, includendo avvio di Python, caricamento, riscaldamento CUDA e scrittura del risultato.
@@ -121,3 +156,5 @@ node scripts/volo-libero.mjs .cache/isolati/volo.json
 Sulle 280 pose libere in emulazione telefono coincidono in ogni vista chiamate, triangoli, dati dei blocchi caricati e memoria delle texture. Le stime per le geometrie differiscono in 16 viste, fino a 66.288 byte. I massimi arrotondati restano 102 MB per le texture e 62 MB per le geometrie. I picchi di 269 chiamate, 517 con le ombre e 790.205 triangoli rispettano i [limiti](../../../scripts/phone.mjs) invariati. Resta la prova su un telefono fisico.
 
 Dopo il riallineamento alla [#106](https://github.com/CarloLucibello/Cosenza3d/pull/106) con la clinica Santoro corretta, `npm test` supera 245 test e i collaudi nel browser. Rispetto alla nuova base coincidono i dati della città, le sei viste di scorcio e i risultati dei voli guidati. Ripetendo le 280 pose libere sulla città aggiornata, i massimi sono 269 chiamate, 517 con le ombre, 790.441 triangoli, 102 MB per le texture e 63 MB per le geometrie.
+
+Con i controlli di larghezza e scala e l’anteprima delle file passano 255 test e i collaudi nel browser. In una copia pulita, dopo aver accantonato `src/riforma/est.ts`, `npm run facciate -- esporta` lo rigenera identico dalla scheda. Rispetto alla [#107](https://github.com/CarloLucibello/Cosenza3d/pull/107) coincidono tutti i 2.483 file in `dist/citta/`. In `dist/data/` cambia solo `atlante-web.json` per l’aggiornamento del catalogo.

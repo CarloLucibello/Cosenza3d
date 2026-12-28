@@ -1,7 +1,7 @@
 {
   "zona": "Piazza Bilotti e Corso nord",
   "scheda": "piazza-bilotti",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-28",
   "luoghi": {
     "piazza": {
       "nome": "Piazza Carlo Bilotti",
@@ -262,7 +262,7 @@
         133,
         12
       ],
-      "sopralluogo": "Dalla fontana riprendere l’angolo, affacci e balconi della prima campata sul lato est.",
+      "sopralluogo": "Da Piazza Kennedy riprendere il fronte est da via Arturo Scola a via Ettore Loizzo, incluse vetrine, balconi e gronda.",
       "punto": [
         -459,
         -1147
@@ -281,7 +281,7 @@
         61,
         6
       ],
-      "sopralluogo": "Riprendere l’intera testata dal lato ovest del Corso, poi il fianco lungo la traversa.",
+      "sopralluogo": "Riprendere dal lato ovest del Corso l’intera testata tra via Ettore Loizzo e via Giovanni Minzoni, poi il fianco con il cantonale in comune.",
       "punto": [
         -438,
         -1128
@@ -300,7 +300,7 @@
         139,
         8
       ],
-      "sopralluogo": "Proseguire sul lato est verso sud. Documentare la fila di vetrine e la profondità dei balconi della corte.",
+      "sopralluogo": "A sud di via Giovanni Minzoni riprendere le vetrine di fronte, poi di scorcio i balconi e l’accesso alla corte.",
       "punto": [
         -432,
         -1103
@@ -864,6 +864,39 @@
       "storica": true,
       "nota": "Illuminazione a globo, ritmo delle vetrine e proporzioni della scultura rispetto ai balconi.",
       "sha256": "a91a58c3b4de072f5d9cda6eddd818cc0ea0725d9e1e177e4f68ec4086170d42"
+    },
+    {
+      "id": "kennedy-verso-bilotti-2025",
+      "viste": {
+        "kennedy": "scorcio",
+        "kennedy-giallo": "scorcio"
+      },
+      "direzione": "Da una quota elevata sul lato est del Corso presso Kennedy, verso Bilotti.",
+      "data": "2025-12-30",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "Cosenza Tomorrow",
+      "url": "https://www.cosenzatomorrow.it/2025/12/30/cosenza-scontro-sulla-consulta-del-commercio-assenze-in-commissione-scatenano-la-polemica/",
+      "immagine": "https://www.cosenzatomorrow.it/wp-content/uploads/2025/12/595115825_25281020954858519_8495092279926512758_n.jpg",
+      "licenza": null,
+      "nota": "Cosenza Store, Urban e Lovable identificano la sequenza di vetrine a ovest. Fino al cantonale si leggono le campate, i balconi e il piano arretrato. I primi fronti a sud di Kennedy sono alle spalle.",
+      "sha256": "55b3397484104ae1a170d12361f756524852fc81d96582547c78d1b7f20482fc"
+    },
+    {
+      "id": "corso-sorelle-loizzo-2023",
+      "viste": {
+        "corso-primo": "dettaglio"
+      },
+      "direzione": "Dal Corso presso via Ettore Loizzo, verso Kennedy.",
+      "data": "2023-02-06",
+      "tipoData": "pubblicazione",
+      "autore": null,
+      "fonte": "CosenzaChannel",
+      "url": "https://www.cosenzachannel.it/cronaca/cosenza-le-tre-sorelle-tornano-fruibili-sullisola-pedonale-qmofwyq5",
+      "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1kdmmcw5obnun5ozuqd/0/le-tre-sorelle-statua-mab.webp?f=16%3A9&q=0.75&w=3840",
+      "licenza": null,
+      "nota": "Trittico notturno. Nello scatto di sinistra New Line al civico 220, vetrina e balconi del fronte rosa. La scultura e il taglio coprono parte delle campate. Da verificare il giunto verso il civico 216.",
+      "sha256": "ffc3c1c1d37a3bb66e50ba3e54a8e257c383081f24f570b19291de40edda4170"
     },
     {
       "id": "ortofoto-kennedy",
