@@ -5,7 +5,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 | | Demo | Prima dell’apertura a tutti |
 |---|---|---|
 | Indirizzo | `https://carlolucibello.github.io/cosenza3d-play/` | Un dominio proprio, da scegliere prima di configurare il resto. Chi ha già un account dovrà accedere di nuovo e perderà le bozze non inviate. |
-| Email di accesso | `cosenza3d@gmail.com`, tramite Gmail | Un servizio di invio con il dominio verificato |
+| Email di accesso e avvisi | `cosenza3d@gmail.com`, tramite Gmail | Un servizio di invio con il dominio verificato |
 | Accesso | Codice via email, poi [Google e Facebook](#google-e-facebook) | Anche la verifica del marchio su Google |
 | Iscrizioni | Aperte | Aperte, con il [controllo anti-bot](#controllo-anti-bot) alla richiesta del codice |
 | Informativa | [Bozza](informativa.env) da confermare | Testo riletto da una persona esperta |

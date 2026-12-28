@@ -79,3 +79,25 @@ jobs:
             commit -m "Pubblica Cosenza3d v$VITE_VERSION da $game_revision"
           git -C pages-site tag "v$VITE_VERSION"
           git -C pages-site push --atomic origin HEAD:main "v$VITE_VERSION"
+
+  avvisa:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts/raccolta
+            public/data/contributi-usati.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: node scripts/raccolta/avvisa.mjs
+        env:
+          SITO: https://carlolucibello.github.io/cosenza3d-play/
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}

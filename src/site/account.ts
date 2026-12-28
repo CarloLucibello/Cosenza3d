@@ -22,6 +22,7 @@ const content = byId('account-content')
 const profileForm = byId<HTMLFormElement>('profile-form')
 const name = byId<HTMLInputElement>('profile-name')
 const social = byId<HTMLInputElement>('profile-link')
+const notices = byId<HTMLInputElement>('profile-notices')
 const profileStatus = byId('profile-status')
 const historyPanel = byId('account-history')
 const historyStatus = byId('history-status')
@@ -118,6 +119,7 @@ function showProfile(saved: Profile | null) {
   profile = saved
   name.value = saved?.nome ?? ''
   social.value = saved?.link ?? ''
+  notices.checked = saved?.avvisi ?? true
   byId('profile-heading').textContent = saved ? 'Profilo per i crediti' : 'Scegli come essere accreditato'
   historyPanel.hidden = !saved
   content.hidden = false
@@ -266,12 +268,13 @@ function bindAccount(client: SupabaseClient) {
     name.setCustomValidity(nome ? '' : 'Indica un nome o uno pseudonimo.')
     social.setCustomValidity(raw && !link ? 'Usa un indirizzo web HTTP o HTTPS.' : '')
     if (!profileForm.reportValidity()) return
-    save.disabled = name.disabled = social.disabled = true
+    const avvisi = notices.checked
+    save.disabled = name.disabled = social.disabled = notices.disabled = true
     const first = profile === null
     try {
-      const mutation = first ? client.from('profili').insert({ nome, link })
-        : client.from('profili').update({ nome, link }).eq('id', author)
-      const { data } = await mutation.select('nome, link').single().throwOnError()
+      const mutation = first ? client.from('profili').insert({ nome, link, avvisi })
+        : client.from('profili').update({ nome, link, avvisi }).eq('id', author)
+      const { data } = await mutation.select('nome, link, avvisi').single().throwOnError()
       if (user !== author) return
       showProfile(data)
       message(profileStatus, 'Profilo salvato.')
@@ -281,7 +284,7 @@ function bindAccount(client: SupabaseClient) {
       if ((error as { code?: string }).code === '23505') void loadAccount(client, author)
       else message(profileStatus, 'Impossibile salvare il profilo. Riprova tra poco.', true)
     } finally {
-      save.disabled = name.disabled = social.disabled = false
+      save.disabled = name.disabled = social.disabled = notices.disabled = false
     }
   }
   more.onclick = () => { if (user) void loadHistory(client, user) }

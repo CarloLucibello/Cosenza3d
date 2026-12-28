@@ -105,6 +105,8 @@ Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node
 
 ## Raccolta di segnalazioni e foto
 
+Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json` e carica il confronto privato: dopo la pubblicazione chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
+
 Lo schema del database è in `supabase/migrations/`, le regole del bucket fotografico in `r2/`. Per cambiare lo schema aggiungi una migrazione, con `GRANT` e regole di accesso esplicite per ogni nuova tabella, e verificala in `tests/database.test.mjs`. Non inserire credenziali nel repository. [Database e archivio fotografico](docs/raccolta.md) · [Demo, backup e apertura](docs/apertura.md)
 
 ## Pull request

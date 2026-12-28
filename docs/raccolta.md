@@ -13,6 +13,7 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 | `foto` | Dati dello scatto, crediti, consenso e percorsi dei file in R2. Nei rilievi indica anche ordine e ruolo. Negli scatti dal vivo `byte_revisione` è vuoto: il file è uno solo e fa anche da copia per la revisione. |
 | `testi_consenso` | Le versioni del testo accettato con l’invio. |
 | `utilizzi` | Dove ogni foto è usata nel gioco. |
+| `avvisi` | A chi abbiamo scritto che il suo contributo è nel gioco. |
 | `revisori` | Account autorizzati ad aprire i file privati. |
 | `invii_ospiti` | Impronte delle reti da cui scrivono gli ospiti, per limitare gli abusi. |
 
@@ -23,7 +24,7 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 
 Quando cambi il testo del consenso in `fotografa.html`, aggiungi la nuova versione a `testi_consenso` con una migrazione. Il collaudo confronta il testo `2026-12-28-serie` con la pagina.
 
-Per cancellare un contributo con foto, rimuovi gli eventuali utilizzi dal gioco e da `utilizzi`. Rimuovi i file associati da R2, poi elimina la riga da `contributi` per cancellare anche i dati in `foto`. Per cancellare anche l’account intervieni in **Authentication → Users** dopo le foto. Le eventuali segnalazioni testuali che non hai cancellato perdono il collegamento al profilo. Se il contributo compariva nell’atlante, genera di nuovo i conteggi.
+Per cancellare un contributo con foto, rimuovi gli eventuali utilizzi dal gioco, da `contributi-usati.json` e da `utilizzi`, nell’ordine. Rimuovi i file associati da R2, compreso un eventuale `confronti/<codice>.jpg`, poi elimina la riga da `contributi` per cancellare anche i dati in `foto`. Per cancellare anche l’account intervieni in **Authentication → Users** dopo le foto. Le eventuali segnalazioni testuali che non hai cancellato perdono il collegamento al profilo. Se il contributo compariva nell’atlante, genera di nuovo i conteggi.
 
 Per un rilievo applica la procedura all’intero gruppo. Cerca tutte le righe in `foto` filtrando per `contributo`. Elimina le chiavi definitive di ciascuna foto, anche se `caricata_il` è vuota: sono due, oppure una sola quando `byte_revisione` è vuoto (`chiave_originale` e `chiave_revisione` coincidono). Elimina anche gli eventuali file temporanei sotto `in-arrivo/<ID foto>/`. Per cancellare una sessione ancora aperta, imposta prima `respinto` e attendi la scadenza degli URL di caricamento e delle richieste già in corso. Il record della sessione conserva i percorsi finché la cancellazione dei file non è completata.
 
@@ -34,6 +35,7 @@ Per un rilievo applica la procedura all’intero gruppo. Cerca tutte le righe in
 | `in-arrivo/` | Caricamenti da verificare. R2 li elimina dopo un giorno. |
 | `originali/` | File ricevuti, con i loro metadati. Contiene anche gli scatti dal vivo, che non hanno una copia separata. |
 | `revisione/` | Copie JPEG senza metadati, per le foto che hanno due file. |
+| `confronti/` | Confronti da allegare agli avvisi, cancellati dopo l’invio. |
 
 La funzione sposta le foto da `in-arrivo/` alle altre due cartelle dopo averle verificate. Le regole sono in [r2/cors.json](../r2/cors.json) e [r2/scadenze.json](../r2/scadenze.json).
 
@@ -92,15 +94,45 @@ La ripresa è disponibile per sette giorni dalla registrazione. La pulizia orari
 
 ## Revisionare i contributi
 
-Si fa da `account.html?revisione`, anche dal telefono. Supabase Studio serve solo per abilitare i revisori, per la nota interna e per gli utilizzi.
+Si fa da `account.html?revisione`, anche dal telefono. Supabase Studio serve solo per abilitare i revisori e per la nota interna.
 
 1. **Abilita il revisore.** In Supabase Studio apri **Authentication → Users** e copia l’ID dell’account Cosenza3d. Nel **Table Editor** aggiungi una riga in `revisori` con quell’ID nel campo `utente`. Rimuovi la riga per bloccare il rilascio di nuovi link all’account. Chi non è abilitato legge «Questo account non è abilitato alla revisione.»
 2. **Apri l’elenco.** Accedi con l’account abilitato. Ogni scheda mostra luogo, tipo o modo, data, codice, stato, credito, descrizione e numero di foto, con i link **Vedi nel gioco** e **Vedi nell’atlante** quando ci sono. **Da rivedere** elenca i contributi `ricevuto` e `in_revisione`, dal più recente. **Tutti** aggiunge approvati e respinti. **Carica altri** ne mostra altri 50. In alto, «Archivio» dice quanto spazio occupano le foto rispetto al tetto di 50 GB e diventa rosso oltre l’80%.
 3. **Guarda le foto.** **Apri** mostra le copie JPEG una per volta, con **Indietro** e **Avanti**. Il sito scarica solo la foto che stai guardando e libera la precedente. **Scarica originale** salva il file con i metadati ricevuti. Per una serie di **Fotografa la città** c’è anche **Scarica serie in ZIP**, con i JPEG e `serie.json` con le coordinate disponibili. Lo ZIP esclude originali, profilo, crediti e link firmati. Conservalo in privato e oscura volti e targhe prima della [lettura assistita](serie.md). Ogni lettura usa un link firmato di cinque minuti che il sito non mostra e non conserva. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
 4. **Cambia lo stato.** **In revisione**, **Approva** e **Respingi** aggiornano la scheda senza ricaricare l’elenco. **Respingi** chiede conferma. Chi ha inviato legge lo stato e i conteggi in **I miei contributi**. Una scheda con il caricamento incompleto non compare: compare quando arriva l’ultima foto.
-5. **In Studio.** Cerca il `codice` in `contributi` per scrivere osservazioni in `nota_interna`. Quando una foto viene usata nel gioco, filtra `foto.contributo` per l’ID della scheda e aggiungi in `utilizzi` una riga con `foto.id` nel campo `foto` e l’ID del luogo o il percorso della texture in `elemento`. Per i crediti usa `foto.credito`, salvato al momento dell’invio.
+5. **Quando il contributo entra nel gioco** aggiungilo all’elenco dei [contributi usati](#avvisare-chi-ha-contribuito): lo stato e le righe di `utilizzi` si aggiornano da soli. Se il contributo è respinto il job lo segnala e non scrive a nessuno. Per i crediti usa `foto.credito`, salvato al momento dell’invio.
+6. **In Studio** cerca il `codice` in `contributi` per scrivere osservazioni in `nota_interna`.
 
-Per un rilievo ricevuto le foto compaiono in ordine di scatto. Tieni da parte quelle con ruolo `verifica` per confrontare il risultato finale. Misure, lacune e condizioni d’uso dei rilievi manuali già inviati stanno nella riga di `contributi`. Registra un utilizzo per ogni foto usata in un modello o in una texture, con il percorso o l’identificativo del prodotto derivato.
+Per un rilievo ricevuto le foto compaiono in ordine di scatto. Tieni da parte quelle con ruolo `verifica` per confrontare il risultato finale. Misure, lacune e condizioni d’uso dei rilievi manuali già inviati stanno nella riga di `contributi`. L’elenco dei contributi usati registra un utilizzo per ogni foto di rilievo e per ogni elemento indicato. Le foto di verifica restano fuori.
+
+## Avvisare chi ha contribuito
+
+Quando un contributo entra nel gioco, chi l’ha inviato riceve una email da `cosenza3d@gmail.com` con le novità, il link al punto esatto e il confronto fra le sue foto e il gioco prima e dopo. L’invio parte da solo dopo la pubblicazione, senza conferme.
+
+Nella PR che usa il contributo:
+
+1. Aggiungi una voce a [contributi-usati.json](../public/data/contributi-usati.json). Il file è pubblico: niente nomi, indirizzi o foto.
+
+   | Campo | Contenuto |
+   |---|---|
+   | `codice` | Il codice del contributo |
+   | `elementi` | I luoghi o le texture in cui è usato, che finiscono in `utilizzi` |
+   | `novita` | Che cosa è cambiato. Completa la frase «Con il tuo aiuto abbiamo potuto…» |
+   | `vista`, `a_piedi` | Facoltativi: posizione, direzione e inclinazione da cui guardare il risultato |
+   | `confronto` | `false` se non c’è un’immagine da allegare |
+
+2. Prima del merge carica nell’archivio privato il confronto, un JPEG fino a 8 MB senza metadati. Non aggiungerlo al repository.
+
+   ```sh
+   npx wrangler@4.177.0 r2 object put cosenza3d-foto/confronti/<codice>.jpg \
+     --file <confronto.jpg> --content-type image/jpeg --jurisdiction eu --remote
+   ```
+
+Dopo la pubblicazione il job **avvisa** aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
+
+- **Una sola email per contributo**, anche se in seguito viene usato altrove. Non riceve nulla chi ha disattivato gli avvisi nel profilo o ha scritto da ospite.
+- **Se manca il confronto o l’invio non riesce** il job fallisce e **Controlla la raccolta** riprova ogni sei ore.
+- **Se il collegamento cade dopo l’invio del testo** la riga in `avvisi` resta `in_invio` e non riparte, perché l’email potrebbe essere arrivata. Controlla la posta inviata. Per ripetere l’invio cancella la riga.
 
 ## Aggiornare la copertura dell’atlante
 
@@ -195,8 +227,9 @@ Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
 6. Pubblica la funzione.
 
    ```sh
-   npx supabase@3.8.0 functions deploy contributi --use-api
+   npx supabase@3.8.0 functions deploy contributi avvisi --use-api
    ```
+7. Per gli [avvisi](#avvisare-chi-ha-contribuito) salva allo stesso modo i segreti `SITO_URL`, cioè l’indirizzo pubblico del sito con la barra finale, `SMTP_UTENTE` e `SMTP_PASSWORD`, una password per app dedicata. La funzione usa `smtp.gmail.com` sulla porta 465, perché [Supabase blocca la 25 e la 587](https://supabase.com/docs/guides/functions/limits). Per un altro servizio aggiungi `SMTP_SERVER` e `SMTP_PORTA`.
 
 ## Limiti del piano gratuito
 

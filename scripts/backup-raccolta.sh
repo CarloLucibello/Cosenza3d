@@ -24,6 +24,6 @@ trap 'rm -f -- "$temporary"' EXIT
 pg_dump --format=custom --data-only --strict-names --file="$temporary" \
   --table=auth.users --table=auth.identities \
   --table=public.profili --table=public.contributi --table=public.foto \
-  --table=public.utilizzi --table=public.revisori
+  --table=public.utilizzi --table=public.revisori --table=public.avvisi
 pg_restore --list "$temporary" >/dev/null
 ln -- "$temporary" "$target"

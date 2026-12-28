@@ -342,6 +342,8 @@ summary { cursor: pointer; font-weight: 750 }
 .report-aside h2 { font-size: 1.25rem }
 .report-aside p { color: #415e55; font-size: .9rem }
 .report-aside .text-link { width: fit-content; min-height: 35px }
+#profile-form .check { white-space: normal }
+#profile-form .check input { flex: 0 0 17px }
 
 @media (max-width: 1000px) {
   .shell { width: calc(100% - 44px) }
