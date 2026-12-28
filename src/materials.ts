@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 import { paintInsegne, paintPalazzi } from './facciate.ts'
-import { fragmentBody, fragmentDeclarations, vertexBody, vertexDeclarations } from './prospettoShader.ts'
+import { fragmentBody, fragmentDeclarations, reflectedSky, vertexBody, vertexDeclarations } from './prospettoShader.ts'
 import { patch, uniform } from './ricette.ts'
 import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
@@ -219,15 +219,77 @@ const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=
   material.customProgramCacheKey=()=>key+(historic?'-mixed-cells':'-cells')
 })
 /** The walls of the generated buildings: every bay is a quad with its description in `bay`, the shader draws the rest. */
+function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
+  shader.uniforms.panorama=uniform('panorama')
+  shader.uniforms.panoramaOffset=uniform('panorama-offset')
+  shader.fragmentShader=reflectedSky+shader.fragmentShader
+}
+
 const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean)=>{
   material.onBeforeCompile=shader=>{
     shader.uniforms.signs=uniform('insegne')
     shader.vertexShader=vertexDeclarations+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody)
     shader.fragmentShader=fragmentDeclarations+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone))
+    glass(shader)
   }
   material.customProgramCacheKey=()=>'prospetto'+(phone?'-phone':'')
 })
 export const prospetti=(phone:boolean)=>wallFront(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),phone)
+
+export const parapetti=patch('parapetti',(material:THREE.MeshLambertMaterial)=>{
+  material.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(transformed,1.)).xyz;')
+    shader.fragmentShader=spots+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      // The six strips in parapetti.ts run from 12 texels below the floor to 60 above it.
+      float strip=vAlphaMapUv.y*6., x=vAlphaMapUv.x, h=(fract(strip)*80.-16.)/60.;
+      int kind=int(strip);
+      float pixel=max(fwidth(x),fwidth(h));
+      float seam=min(fract(x),1.-fract(x));
+      float detail=1.-smoothstep(.025,.16,pixel);
+      vec3 slab=diffuseColor.rgb, iron=vec3(.063,.057,.05);
+      vec3 c=iron;
+      if ((kind==3 || kind==4) && h<.82) {
+        if (kind==4) slab*=vec3(.69,.61,.54);
+        vec2 p=vec2(x+dot(vSpot.xz,vec2(.17,.13)),vSpot.y);
+        float stain=patches(p*vec2(4.,.74));
+        float drip=1.-smoothstep(.008,.058,seam);
+        float grain=patches(p*vec2(29.,2.3));
+        c=slab*(.82+.19*stain+.09*grain);
+        if (h<0.) {
+          c*=.77+.2*smoothstep(-.19,-.12,h);
+          c*=1.-.4*smoothstep(-.05,-.015,h);
+          c*=1.-.29*drip*grain;
+        } else {
+          if (kind==4) {
+            float row=h/.065;
+            vec2 brick=vec2(x*6.+.5*mod(floor(row),2.),row);
+            vec2 edge=abs(fract(brick)-.5);
+            float mortar=smoothstep(.43,.49,max(edge.x,edge.y));
+            c=vec3(.275,.148,.106)*(.83+.34*speck(floor(brick))*detail+.17*(1.-detail));
+            c=mix(c,vec3(.51,.42,.34),mortar*.64*detail);
+          } else c*=1.-.28*(1.-smoothstep(.001,.007+pixel,seam))*detail;
+          c*=.79+.21*smoothstep(0.,.09,h);
+          c*=1.-.37*(drip*.6+grain*stain)*smoothstep(.1,.8,h);
+          c*=1.-.46*smoothstep(.71,.767,h);
+          if (h>.77) c=slab*(.74+.21*stain);
+        }
+      } else if (kind==5 && h<.92 && seam>.036) {
+        vec3 view=normalize(vViewPosition), N=normalize(vNormal);
+        float oblique=1.-abs(dot(view,N));
+        c=vec3(.21,.35,.4)*(.75+.4*h+oblique);
+        c+=.07*smoothstep(.44,.49,abs(fract(x)-.5));
+        vec3 ray=reflect(-view,N)*mat3(viewMatrix);
+        if (ray.y>.0) totalEmissiveRadiance+=clouds(ray)*(.14+.42*oblique)*smoothstep(0.,.24,ray.y);
+      } else {
+        if (kind>=2) c=vec3(.103,.116,.117);
+        c*=1.+.68*smoothstep(.976,1.,h);
+      }
+      diffuseColor.rgb=c;`)
+    glass(shader)
+  }
+  material.customProgramCacheKey=()=>'parapetti'
+})
 
 export const cellAtlas=(material:THREE.MeshLambertMaterial,mixed=false)=>cells(material,mixed && surface('plaster')!==null)
 

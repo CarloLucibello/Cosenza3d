@@ -29,6 +29,17 @@ export const vertexBody=/* glsl */`
   vWorld=(modelMatrix*vec4(transformed,1.)).xyz;
 `
 
+// Same spherical coordinates and rotation as the sky in daylight.ts.
+export const reflectedSky=/* glsl */`
+uniform sampler2D panorama;
+uniform float panoramaOffset;
+vec3 clouds(vec3 ray) {
+  float azimuth=atan(ray.z,ray.x);
+  vec2 uv=vec2(panoramaOffset-.5+azimuth*.15915494,asin(clamp(ray.y,0.,1.))*.63661977);
+  return textureLod(panorama,uv,1.5).rgb*vec3(.85,1.02,1.06);
+}
+`
+
 export const fragmentDeclarations=/* glsl */`
 float speck(vec2 p) {
   vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
@@ -80,28 +91,32 @@ vec3 slatted(vec3 c,float y,float pitch,float f){
 // Sky as the glass sees it. The sun shows as a glint only on the panes tilted the right way.
 vec3 reflection(float seed,out vec3 glint){
   vec3 R=reflect(-gVw,gNw);
-  vec2 tilt=(vec2(h2(seed,31.),h2(seed,32.))-.5)*vec2(.2,.12);
+  vec2 tilt=(vec2(h2(seed,31.),h2(seed,32.))-.5)*vec2(.08,.05);
   R=normalize(R+gTw*tilt.x+vec3(0.,tilt.y,0.));
-  float fres=.05+.95*pow(1.-clamp(dot(gVw,gNw),0.,1.),5.);
+  float fres=.082+.84*pow(1.-clamp(dot(gVw,gNw),0.,1.),5.);
   vec3 sky=mix(gSkyLo,gSkyHi,smoothstep(-.05,.75,R.y));
+  float clear=smoothstep(.03,.24,R.y)*(1.-smoothstep(.06,.18,max(gF.x,gF.y)));
+  if (clear>0.) sky=mix(sky,clouds(R),clear*.95);
   vec3 street=gSkyLo*.32;
   vec3 seen=mix(street,sky,smoothstep(-.14,.1,R.y));
   glint=gSunCol*pow(max(dot(R,gSunDir),0.),90.)*.1;
   return seen*fres;
 }
 
-// What is behind the glass of a window: a dark room, sometimes with a curtain.
+// The curtain sits behind the frame and moves relative to it as the viewer passes.
 vec3 room(vec2 q,vec2 lo,vec2 hi,float seed){
-  vec2 u=(q-lo)/(hi-lo);
+  vec2 u=(q-lo-.15*gV.xy/max(gV.z,.12))/(hi-lo);
+  u=clamp(u,0.,1.);
   float tone=h2(seed,17.);
   vec3 c=mix(vec3(.028,.025,.024),vec3(.085,.074,.062),tone)*(.55+.9*u.y);
   float kind=h2(seed,3.);
   if (kind<.34) {
     float width=.22+.4*h2(seed,5.), side=h2(seed,6.)<.5?0.:1.;
-    float inside=side<.5?smoothstep(width+.03,width-.03,u.x):smoothstep(1.-width-.03,1.-width+.03,u.x);
-    if (kind<.12) inside=max(inside,smoothstep(1.-width-.03,1.-width+.03,u.x));
+    float inside=side<.5 || kind<.12?1.-smoothstep(width-.03,width+.03,u.x):0.;
+    if (side>.5 || kind<.12) inside=max(inside,smoothstep(1.-width-.03,1.-width+.03,u.x));
     vec3 cloth=mix(vec3(.5,.47,.41),vec3(.46,.45,.5),h2(seed,8.));
-    c=mix(c,cloth*(.88+.12*cos(u.x*(hi.x-lo.x)*38.)),inside*.9);
+    float folds=cos((u.x+.02*u.y)*(hi.x-lo.x)*38.)*(1.-smoothstep(.03,.1,gF.x));
+    c=mix(c,cloth*(.78+.21*folds),inside*.83);
   } else if (kind<.5) {
     c=mix(c,vec3(.3,.29,.27)*(.6+.5*u.y),.55);
   }
@@ -116,12 +131,16 @@ vec3 pane(vec2 q,vec2 lo,vec2 hi,float seed,float shade,out vec3 emit){
   float bars=0.;
   if (w>.85) bars+=cov(q.x,mid-.022,mid+.022,gF.x)*step(lo.y,q.y)*step(q.y,hi.y);
   if (h>1.6) bars+=cov(q.y,lo.y+h*.76-.02,lo.y+h*.76+.02,gF.y)*step(lo.x,q.x)*step(q.x,hi.x);
+  bars=clamp(bars,0.,1.);
   float frameCov=clamp(1.-glass+bars,0.,1.);
+  vec2 edge=min(q-lo,hi-q);
+  float joint=1.-smoothstep(.002,.018+max(gF.x,gF.y),abs(min(edge.x,edge.y)-ft));
+  vec3 frame=gFrame*(.69+.31*smoothstep(0.,.027,min(edge.x,edge.y))-.45*joint);
   vec3 glint;
-  vec3 sky=reflection(seed,glint);
-  float clean=h2(seed,33.)>.6?1.:.28;
-  emit=(sky+glint)*clean*glass*(1.-bars);
-  return mix(room(q,lo,hi,seed)*shade,gFrame,frameCov);
+  vec3 sky=reflection(seed+step(mid,q.x)*step(.85,w),glint);
+  float clean=.72+.68*h2(seed,33.);
+  emit=(sky+glint)*clean*(1.-frameCov);
+  return mix(room(q,lo,hi,seed)*shade,frame,frameCov);
 }
 
 // A recessed opening in the wall: the reveals, the window deep inside, a roller blind in between. The sun shades the glass under the
@@ -311,9 +330,9 @@ void shopSign(vec2 p,float top,float bottom,float word,float seed){
   paint(gWall*.5,rect(p,vec2(x0-.03,y0-.04),vec2(x1+.03,y0))*.8);
 }
 
-// Looking through a shop window, in metres from the lower left of the glass.
-vec3 shopRoom(vec2 q,vec2 size,float seed,float word){
-  float farWall=2.8+1.6*h2(seed,61.);
+// Looking into a shop or entrance hall, in metres from the lower left of the opening.
+vec3 groundRoom(vec2 q,vec2 size,float seed,float word,bool portal){
+  float farWall=portal?1.85:2.8+1.6*h2(seed,61.);
   vec2 slope=-gV.xy/max(gV.z,.08);
   vec2 hit=mix(q,size-q,step(vec2(0.),slope))/max(abs(slope),vec2(.0001));
   float z=min(farWall,min(hit.x,hit.y));
@@ -322,14 +341,39 @@ vec3 shopRoom(vec2 q,vec2 size,float seed,float word){
   vec3 wall=mix(vec3(.12,.115,.1),vec3(.09,.105,.11),h2(seed,58.));
   if (hit.y<min(farWall,hit.x)) {
     if (slope.y>0.) return wall*.48;
-    vec2 joint=abs(fract(vec2(p.x,z)/.46+.5)-.5);
+    vec2 joint=abs(fract(vec2(p.x,z)/(portal?.32:.46)+.5)-.5);
     float tile=smoothstep(.002,.016,min(joint.x,joint.y));
-    return wall*(1.-detail*.35*(1.-tile))*(1.15-.8*z/farWall);
+    if (portal) wall=vec3(.195,.18,.16)*(.59+.41*smoothstep(.0,.13,min(p.x,size.x-p.x)));
+    return wall*(1.-detail*(portal?.42:.35)*(1.-tile))*(1.15-.8*z/farWall);
   }
   bool side=hit.x<farWall;
   float u=side?z:p.x;
   vec3 c=wall*(.5+.5*step(.14,p.y));
-  if (detail>0. && (!side || z>.35)) {
+  if (portal) {
+    // Warm walls over a stone dado, mailboxes just inside, glazed leaves across the back.
+    c=mix(vec3(.12,.115,.104),mix(vec3(.25,.095,.052),vec3(.28,.225,.16),h2(seed,38.)),step(.96,p.y));
+    c*=.88+.2*patches(vec2(u,p.y)*5.);
+    c*=.52+.48*smoothstep(.0,.12,p.y);
+    if (side && p.x<.01 && detail>0.) {
+      float boxes=rect(vec2(u,p.y),vec2(.18,1.12),vec2(.94,1.74));
+      vec2 f=fract((vec2(u,p.y)-vec2(.18,1.12))/vec2(.38,.155));
+      vec3 box=vec3(.33,.31,.26)*(.36+.64*step(.06,min(f.x,f.y)));
+      box*=1.-.86*step(.1,f.x)*step(f.x,.9)*step(.66,f.y)*step(f.y,.78);
+      c=mix(c,box,boxes*detail);
+    }
+    if (!side) {
+      float x=p.x-size.x*.5, halfDoor=min(.72,size.x*.5-.08);
+      vec2 leaf=vec2(abs(x),p.y);
+      float door=rect(leaf,vec2(-.1,0.),vec2(halfDoor,2.18));
+      vec3 wood=vec3(.126,.072,.036)*(.71+.34*smoothstep(.05,.09,leaf.x));
+      wood*=1.-.46*rect(leaf,vec2(.095,.12),vec2(halfDoor-.08,.77));
+      vec3 pane=vec3(.36,.43,.45)*(.55+.55*p.y/2.1);
+      pane*=1.-.6*cov(fract(leaf.x/.12),.37,.52,gF.x/.12)*detail;
+      wood=mix(wood,pane,rect(leaf,vec2(.09,.85),vec2(halfDoor-.08,2.08)));
+      wood+=vec3(.92,.67,.31)*rect(vec2(x,p.y),vec2(.035,.87),vec2(.077,1.21));
+      c=mix(c,wood*1.35,door);
+    }
+  } else if (detail>0. && (!side || z>.35)) {
     // Closed counter below the display and a rail below the ceiling.
     c*=.53+.47*smoothstep(.66,.7,p.y);
     c+=vec3(.08,.069,.055)*cov(p.y,.62,.68,gF.y);
@@ -349,7 +393,7 @@ vec3 shopRoom(vec2 q,vec2 size,float seed,float word){
     } else c+=goods(vec2(u,p.y),seed)*.38;
     c+=vec3(.12)*cov(p.y,size.y-.22,size.y-.2,gF.y);
   }
-  float light=(side?.8:1.)*(1.-.52*z/farWall)*(.55+.55*h2(seed,2.));
+  float light=portal?1.-.46*z/farWall:(side?.8:1.)*(1.-.52*z/farWall)*(.55+.55*h2(seed,2.));
   return mix(wall*.35,c*light,detail);
 }
 
@@ -365,13 +409,14 @@ void shopWindow(vec2 p,vec2 lo,vec2 hi,float seed,float word,float opening,bool 
   vec3 metal=shopFrame(seed);
   paint(gWall*(q.y<0.?1.08:q.y>size.y?.24:.48),opening);
   if (inside<.003) return;
-  vec3 roomLight=shopRoom(clamp(q,vec2(0.),size),size,seed,word);
+  vec3 roomLight=groundRoom(clamp(q,vec2(0.),size),size,seed,word,portal);
   if (h2(seed,47.)<.5) q.x=size.x-q.x;
   float door=portal?size.x*.5:min(1.,size.x*.64);
   float lower=portal?.14:mix(.14,.36,step(door,q.x));
   float glass=rect(q,vec2(.058,lower),size-.058);
   float bars=cov(q.x,door-.045,door+.045,gF.x)+cov(q.y,2.08,2.15,gF.y)*step(2.42,size.y);
   float pull=cov(q.x,door-.15,door-.123,gF.x)*cov(q.y,.86,1.37,gF.y);
+  if (portal) pull+=cov(q.x,door+.123,door+.15,gF.x)*cov(q.y,.86,1.37,gF.y);
   glass*=1.-clamp(bars+pull,0.,1.);
   float bevel=cov(q.x,door-.045,door-.029,gF.x)+cov(q.y,lower-.018,lower,gF.y);
   float edge=min(min(q.x,size.x-q.x),min(q.y,size.y-q.y));
@@ -391,6 +436,20 @@ float graffiti(vec2 p,float seed){
   vec2 f=fract(p*vec2(1.6,2.2)+seed)-.5;
   float line=abs(sin(f.x*9.+h2(seed,c.x)*6.)*.18+f.y)-.035;
   return on*clamp(-line/max(gF.x*3.,.01)+.5,0.,1.);
+}
+
+void intercom(vec2 p,float left,float right,float seed){
+  if (left<.25) return;
+  float inset=min(.3,left-.2);
+  float ix=h2(seed,52.)<.5?left-inset-.16:right+inset;
+  vec2 b=p-vec2(ix,1.15);
+  paint(vec3(.064),rect(b,vec2(-.008,-.01),vec2(.168,.48)));
+  paint(vec3(.35,.36,.38)*(.72+.42*b.y),rect(b,vec2(0.),vec2(.16,.47)));
+  paint(slatted(vec3(.08),b.y,.012,gF.y),rect(b,vec2(.024,.354),vec2(.136,.432)));
+  float row=mod(b.y-.022,.078);
+  float tag=cov(row,0.,.048,gF.y)*cov(b.y,.022,.33,gF.y);
+  paint(vec3(.8,.8,.72),tag*cov(b.x,.018,.104,gF.x));
+  paint(vec3(.058),tag*cov(b.x,.116,.144,gF.x));
 }
 
 void groundFloor(vec2 p,uint kind,float word,float seed){
@@ -444,7 +503,8 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     // Main door, with a surround and an intercom.
     float dw=clamp(gW*.5,1.25,1.7), dh=min(2.55,gd-.35);
     vec2 dlo=vec2(gW*.5-dw*.5,.0), dhi=vec2(gW*.5+dw*.5,dh);
-    paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,dlo-vec2(.2,0.),dhi+vec2(.2,.22)));
+    vec2 left=dlo-vec2(.2,0.), right=dhi+vec2(.2,.22);
+    paint(gWall*vec3(1.1,1.09,1.05)+.04,kind==3u?arch(p,left,right):rect(p,left,right));
     vec3 leaf=doorPalette[int(h2(seed,51.)*4.)];
     float o=kind==3u?arch(p,dlo,dhi):rect(p,dlo,dhi);
     vec2 q=p-gV.xy/max(gV.z,.12)*.2;
@@ -468,19 +528,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     float handle=panel*cov(q.x-gW*.5,.051,.08,gF.x)*cov(q.y,.84,1.24,gF.y);
     paint(vec3(.6,.44,.22),handle);
     paint(gWall*.6,rect(p,vec2(dlo.x-.09,0.),vec2(dhi.x+.09,.07)));
-    // Intercom.
-    float side=h2(seed,52.)<.5?-1.:1.;
-    float ix=side<0.?dlo.x-.46:dhi.x+.3;
-    if (ix>.08 && ix+.16<gW-.05) {
-      vec2 b=p-vec2(ix,1.15);
-      paint(vec3(.064),rect(b,vec2(-.008,-.01),vec2(.168,.48)));
-      paint(vec3(.35,.36,.38)*(.72+.42*b.y),rect(b,vec2(0.),vec2(.16,.47)));
-      paint(slatted(vec3(.08),b.y,.012,gF.y),rect(b,vec2(.024,.354),vec2(.136,.432)));
-      float row=mod(b.y-.022,.078);
-      float tag=cov(row,0.,.048,gF.y)*cov(b.y,.022,.33,gF.y);
-      paint(vec3(.8,.8,.72),tag*cov(b.x,.018,.104,gF.x));
-      paint(vec3(.058),tag*cov(b.x,.116,.144,gF.x));
-    }
+    intercom(p,dlo.x,dhi.x,seed);
   } else if (kind==10u) {
     // Garage door.
     float gw=min(gW-.24,clamp(gW-.6,2.2,3.1));
@@ -505,13 +553,17 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     paint(vec3(.1),rect(q,vec2((glo.x+ghi.x)*.5-.15,.9),vec2((glo.x+ghi.x)*.5+.15,.96))*panel);
   } else if (kind==11u || kind==7u) {
     // Open entrance hall.
-    vec2 elo=vec2(gW*.5-.85,0.), ehi=vec2(gW*.5+.85,min(2.7,gd-.35));
+    vec2 elo=vec2(gW*.5-.85,.08), ehi=vec2(gW*.5+.85,min(2.7,gd-.35));
     paint(gWall*vec3(1.08,1.07,1.03)+.03,rect(p,elo-vec2(.18,0.),ehi+vec2(.18,.2)));
-    vec2 q=p-gV.xy/max(gV.z,.12)*2.;
     float a=rect(p,elo,ehi);
-    vec3 c=mix(vec3(.01),vec3(.12,.1,.08),smoothstep(.2,2.,q.y)*(.5+.5*smoothstep(.5,1.5,1.-abs(q.x-gW*.5))));
-    paint(c,a);
-    gEmit+=vec3(.03,.025,.02)*a;
+    if (a>.003) {
+      vec2 size=ehi-elo;
+      vec3 hall=groundRoom(clamp(p-elo,vec2(0.),size),size,seed,word,true);
+      paint(hall,a);
+      gEmit+=hall*.61*a;
+    }
+    paint(gWall*.59,rect(p,vec2(elo.x-.09,0.),vec2(ehi.x+.09,elo.y)));
+    intercom(p,elo.x,ehi.x,seed);
   } else if (kind==8u) {
     // High window with a grate, over the plinth.
     float ww=clamp(gW*.34,.7,1.1);
@@ -522,10 +574,12 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,vec2(wlo.x-.08,wlo.y-.06),vec2(whi.x+.08,wlo.y)));
   } else if (kind==9u) {
     // Portal with two glass doors.
-    vec2 plo=vec2(.35,0.), phi=vec2(gW-.35,min(2.7,gd-.4));
+    vec2 plo=vec2(.35,.08), phi=vec2(gW-.35,min(2.7,gd-.4));
     paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,plo-vec2(.15,0.),phi+vec2(.15,.2)));
     float a=rect(p,plo,phi);
     shopWindow(p,plo,phi,seed,word,a,true);
+    paint(gWall*.59,rect(p,vec2(plo.x-.09,0.),vec2(phi.x+.09,plo.y)));
+    intercom(p,plo.x,phi.x,seed);
   } else {
     // Blank wall with a vent or two.
     float v=step(.45,h2(seed,71.));

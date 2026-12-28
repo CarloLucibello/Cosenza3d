@@ -1,9 +1,9 @@
 import * as THREE from 'three'
-import { box, down, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
+import { box, down, mitre, outline, overhang, railPanel, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
-import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
+import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, ingresso, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
   type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
 import type { Front } from './segni.ts'
 
@@ -27,14 +27,13 @@ type Ledge={ every:number, wide:number, depth:number, solid:boolean }
 type Look={
   family:Family, row:number, bay:number, floors:number
   paint:THREE.Color, wall:THREE.Color, deck:THREE.Color
-  slab:THREE.Color, rail:THREE.Color, ledge:Ledge|null
+  slab:THREE.Color, ledge:Ledge|null
   ground:'shops'|'garage'|'homes'
 }
 
-const white=new THREE.Color('#e7e3d9'), iron=new THREE.Color('#4b4845')
+const white=new THREE.Color('#e7e3d9')
 const tank=['#d9d8d2','#8fa0ab','#b9b6ae'].map(c=>new THREE.Color(c))
 const canvas=['#668270','#d2b686','#b17862','#e1d7bc'].map(c=>new THREE.Color(c))
-const brickRail=new THREE.Color('#8f6c5d'), glassRail=new THREE.Color('#9fb7bf')
 const rows:Record<Family,number>={mattoni:0,intonaco:1,fasce:2,nastro:3,tapparelle:4,casa:5,capannone:6}
 export const houseKey=(b:Building)=>b.id.split(':')[0]+':'+(b.look??'')
 
@@ -75,7 +74,7 @@ export function buildingLooks(data:Building[]) {
       family,row:rows[family],floors,wall,ledge,ground,
       paint:brick?wall.clone().multiplyScalar(1.15):wall,
       bay:family==='capannone'?5:family==='nastro'?3.8:era<=10?3.15:3.45,
-      slab:era<=10?wall.clone().lerp(white,.42):white,rail:iron,
+      slab:era<=10?wall.clone().lerp(white,.42):white,
       deck:new THREE.Color(b.profile?.cover??b.cover??'#aba59c')
     })
   }
@@ -96,21 +95,6 @@ export function blockColours(data:Building[]) {
 const cell=(column:number,row:number,floors:number):Point=>[column,32*row+8+floors]
 export const blank=cell(.5,6,.5)
 const entranceHeight=2.5
-
-// Repeating cutout for the ironwork, including its shadow. One panel per side of a balcony.
-const bars=new THREE.DataTexture(new Uint8Array(16*64*4),16,64)
-for (let y=0;y<64;y++) for (let x=0;x<16;x++) {
-  if (x===0 || x===15 || y>=60 || y===6 || y===7) bars.image.data[4*(y*16+x)+1]=255
-}
-bars.wrapS=THREE.RepeatWrapping
-bars.anisotropy=8
-bars.magFilter=THREE.LinearFilter
-bars.minFilter=THREE.LinearMipmapLinearFilter
-bars.generateMipmaps=true
-bars.needsUpdate=true
-export const railing=new THREE.MeshLambertMaterial({
-  vertexColors:true,side:THREE.DoubleSide,alphaMap:bars,alphaTest:.03,transparent:true,depthWrite:false,forceSinglePass:true
-})
 
 function sheet(out:Batch,points:Vec[],color:THREE.Color,facing:Vec,uv:Point[]=points.map(()=>blank)) {
   for (let i=2;i<points.length;i++) tri(out,[points[0],points[i-1],points[i]],color,facing,[uv[0],uv[i-1],uv[i]])
@@ -235,6 +219,11 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const split=capannone?Math.min(top,foot+4.6):top-floors*storey
           return {...band,foot,floors,split,possible,enough:possible && split-foot>=entranceHeight,base:band.low-1.2}
         })
+        if (!hole && !capannone && bays<=2 && prospetto.side==='fronte' && stepped.every(s=>s.enough)) {
+          const visible=entries.map((e,k)=>({...e,width:widths[k],floors:stepped[bayBand[k]].floors}))
+          const change=ingresso(context,side,visible,turn>0)
+          if (change) entries[change.door].ground=change.choice
+        }
         const letterOf=(bay:number,j:number)=>entries[bay]?letteraAl(entries[bay].column,entries[bay].top,entries[bay].exceptions,j):'.'
         const signs=random(hash(b.id+'|'+i+'|insegne'))
         const survey=observe && !hole && !upper && prospetto.side==='fronte'?[] as Campata[]:undefined
@@ -309,6 +298,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           }
           if ('SPQAGHXFE'.includes(entry.ground) && split-foot>=2.2) {
             if ('PQ'.includes(entry.ground)) add(Math.min(1.7,Math.max(1.25,w*.5)),foot,foot+Math.min(2.55,split-foot-.35))
+            else if (entry.ground==='F') add(w-.7,foot,foot+Math.min(2.7,split-foot-.4))
+            else if (entry.ground==='E' && prospetto.side==='fronte') add(1.7,foot,foot+Math.min(2.7,split-foot-.35))
             else {
               const height=Math.min(split-foot,Math.max(1.15*storey,3.4))
               add(Math.max(.8,w-.4),foot+.07,foot+Math.max(height-.78,Math.min(2.22,height-.24)))
@@ -340,30 +331,13 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         right?mitre(c,side,sides[after],true,depth):out(inner[1],depth)]
       const at=([x,z]:Point,h:number):Vec=>[x,y+h,z]
       const along:Vec=[(c[0]-a[0])/length,0,(c[1]-a[1])/length], back:Vec=[-along[0],0,-along[2]]
-      const front=(h0:number,h1:number,color:THREE.Color)=>quad(fixtures,at(edge[0],h0),at(edge[1],h0),at(edge[1],h1),at(edge[0],h1),color,facing)
-      const ends=(h0:number,h1:number,color:THREE.Color)=>[left,right].forEach((joined,k)=>{
-        if (!joined) quad(fixtures,at(inner[k],h0),at(edge[k],h0),at(edge[k],h1),at(inner[k],h1),color,k?along:back)
-      })
       quad(fixtures,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
       if (!mobile) quad(fixtures,at(inner[0],-.19),at(edge[0],-.19),at(edge[1],-.19),at(inner[1],-.19),look.slab.clone().multiplyScalar(.62),down)
-      const solid=kind==='pieno' || kind==='mattoni' || kind==='vetro'
-      // Phones draw parapets only.
-      if (solid || mobile) {
-        const parapetColor=kind==='mattoni'?brickRail:kind==='vetro'?glassRail:look.slab
-        front(-.2,1,parapetColor)
-        ends(-.2,1,parapetColor)
-      } else {
-        front(-.19,.01,look.slab)
-        ends(-.19,.01,look.slab)
-        const panel=(a:Point,b:Point,outward:Vec)=>{
-          const posts=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/(kind==='barre'?.13:.2)))
-          sheet(sector.rails,[at(a,0),at(b,0),at(b,1.02),at(a,1.02)],look.rail,outward,
-            [[0,0],[posts,0],[posts,1],[0,1]])
-        }
-        panel(edge[0],edge[1],facing)
-        if (!left) panel(inner[0],edge[0],back)
-        if (!right) panel(inner[1],edge[1],along)
-      }
+      const panel=(a:Point,b:Point,outward:Vec)=>railPanel(sector,
+        [at(a,-.19),at(b,-.19),at(b,1.02),at(a,1.02)],look.slab,outward,kind,.19)
+      panel(edge[0],edge[1],facing)
+      if (!left) panel(inner[0],edge[0],back)
+      if (!right) panel(inner[1],edge[1],along)
     }
 
     // The balconies that the rows of letters ask for, wherever the ground leaves room for them.
@@ -372,7 +346,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       const {depth,balcony}=p, {spot,length}=info[i]
       const bays=edges.length-1
       const groundAt=([left,right]:Point)=>{
-        const steps=Math.ceil((right-left)*length), levels:number[]=[]
+        const steps=Math.max(1,Math.ceil((right-left)*length)), levels:number[]=[]
         for (let j=0;j<=steps;j++) {
           const [x,z]=spot(left+(right-left)*j/steps)
           levels.push(ground(x+facing[0]*depth,z+facing[2]*depth))
@@ -407,8 +381,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             const [x,z]=spot(t)
             return [x+facing[0]*.07,y+.02+h,z+facing[2]*.07]
           }
-          const posts=Math.max(1,Math.round(hole.width/.2))
-          sheet(sector.rails,[flush(mid-half,0),flush(mid+half,0),flush(mid+half,.98),flush(mid-half,.98)],look.rail,facing,[[0,0],[posts,0],[posts,1],[0,1]])
+          railPanel(sector,[flush(mid-half,0),flush(mid+half,0),flush(mid+half,.98),flush(mid-half,.98)],look.slab,facing,'ferro')
         }
         // Houses have only a few.
         if (look.family==='casa' && j>0 && j<p.floors-1) continue

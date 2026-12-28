@@ -1,0 +1,12 @@
+[
+  {"caso":"69","id":"piedi-pc-passo","A":"prima","B":"dopo"},
+  {"caso":"70","id":"piedi-pc-cemento","A":"prima","B":"dopo"},
+  {"caso":"71","id":"piedi-tel-ferro","A":"dopo","B":"prima"},
+  {"caso":"72","id":"piedi-pc-portale","A":"dopo","B":"prima"},
+  {"caso":"73","id":"piedi-tel-pietra","A":"dopo","B":"prima"},
+  {"caso":"74","id":"piedi-pc-laterizio","A":"dopo","B":"prima"},
+  {"caso":"75","id":"piedi-pc-tipo2-1","A":"dopo","B":"prima"},
+  {"caso":"76","id":"piedi-pc-tipo5-2","A":"dopo","B":"prima"},
+  {"caso":"77","id":"piedi-pc-androne","A":"prima","B":"dopo"},
+  {"caso":"78","id":"piedi-pc-vicini","A":"dopo","B":"prima"}
+]

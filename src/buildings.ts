@@ -3,9 +3,10 @@ import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, prospetti,
 import { dist, random, type Ground, type Point } from './geo.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, west } from './areas.ts'
-import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, railing, type Profile } from './palazzi.ts'
+import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, type Profile } from './palazzi.ts'
+import { panelUV, parapet, railing, solidPanel } from './parapetti.ts'
 import { addContext, type Block } from './context.ts'
-import { usaEdifici } from './prospetto.ts'
+import { usaEdifici, type Balcone } from './prospetto.ts'
 import { facadeDetails, type Front } from './segni.ts'
 
 export type Building = {
@@ -34,7 +35,7 @@ export type Building = {
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'prospetti'|'reliefs',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'parapets'|'prospetti'|'reliefs',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -146,18 +147,27 @@ export function outline(ring:Point[],hole:boolean,party:number[]) {
   })
 }
 
-function balcony(out:Batch,point:(t:number,y:number,d?:number)=>Vec,length:number,t:number,y:number,half:number,facing:Vec) {
+export function railPanel(sector:Sector,[a,b,c,d]:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness=0) {
+  const solid=solidPanel(kind), out=solid?sector.parapets:sector.rails
+  if (!solid && thickness) {
+    const top=(p:Vec):Vec=>[p[0],p[1]+thickness,p[2]]
+    const l=top(a), r=top(b)
+    quad(sector.fixtures,a,b,r,l,slab,facing)
+    a=l
+    b=r
+  }
+  const [u,v,w,x]=panelUV(kind,Math.hypot(b[0]-a[0],b[2]-a[2]))
+  tri(out,[a,b,c],slab,facing,[u,v,w])
+  tri(out,[a,c,d],slab,facing,[u,w,x])
+}
+
+function balcony(sector:Sector,point:(t:number,y:number,d?:number)=>Vec,length:number,t:number,y:number,half:number,facing:Vec) {
   const l=t-half/length, r=t+half/length, depth=.78
-  const strip=(from:number,to:number,low:number,high:number,color:THREE.Color)=>
-    quad(out,point(from,low,depth),point(to,low,depth),point(to,high,depth),point(from,high,depth),color,facing)
-  quad(out,point(l,y,.02),point(r,y,.02),point(r,y,depth),point(l,y,depth),slabColor,up)
-  strip(l,r,y-.13,y,slabColor)
-  strip(l,r,y+.86,y+.93,iron)
-  for (const s of [l,r]) quad(out,point(s,y+.86,0),point(s,y+.86,depth),point(s,y+.93,depth),point(s,y+.93,0),iron,[(s===r?1:-1)*-facing[2],0,(s===r?1:-1)*facing[0]])
-  const posts=Math.max(3,Math.round(half*2/.42))
-  for (let k=0;k<=posts;k++) {
-    const pos=l+(r-l)*k/posts
-    strip(pos-.018/length,pos+.018/length,y,y+.88,iron)
+  quad(sector.fixtures,point(l,y,.02),point(r,y,.02),point(r,y,depth),point(l,y,depth),slabColor,up)
+  railPanel(sector,[point(l,y-.13,depth),point(r,y-.13,depth),point(r,y+.93,depth),point(l,y+.93,depth)],slabColor,facing,'pietra',.13)
+  for (const s of [l,r]) {
+    const sign=s===r?1:-1
+    railPanel(sector,[point(s,y-.13),point(s,y-.13,depth),point(s,y+.93,depth),point(s,y+.93)],slabColor,[-sign*facing[2],0,sign*facing[0]],'pietra',.13)
   }
 }
 
@@ -211,7 +221,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes})
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),parapets:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     const profile=b.profile
@@ -400,7 +410,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
                     quad(fixtures,point(center-half-.05/length,sill-.035,.13),point(center+half+.05/length,sill-.035,.13),point(center+half+.05/length,sill+.04,.13),point(center-half-.05/length,sill+.04,.13),frameColor,facing)
                   }
                 }
-                if (clear) balcony(fixtures,point,length,center,floor,width,facing)
+                if (clear) balcony(sector,point,length,center,floor,width,facing)
                 if (accents()<.13) {
                   const tint=canvas[Math.floor(accents()*canvas.length)]
                   if (!clear) continue
@@ -475,12 +485,11 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     scene.add(mesh)
   }
   // The relief of `fixtures` shows only within `close`, the plain boxes within `tall`, the eaves within `reach`.
-  // The balconies of the painted blocks are solid parapets a storey tall: they count for more than the railings of the old town.
   const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
   for (const [key,sectors] of blocks) {
     const zone=new THREE.Box3()
     for (const {walls,roofs,terraces,prospetti} of sectors) for (const batch of [walls,roofs,terraces,prospetti]) zone.union(boundsOf(batch))
-    for (const {eaves,details,fixtures,rails,fronts,reliefs} of sectors) {
+    for (const {eaves,details,fixtures,rails,parapets,fronts,reliefs} of sectors) {
       // Sills and copings stick out a few centimetres: they matter only to someone close to the wall.
       if (reliefs.positions.length && !mobile) add('Rilievi',geometry([reliefs]),plain,{zone:boundsOf(reliefs),range:70})
       if (fronts) for (const front of fronts) {
@@ -493,6 +502,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       const whole=geometry([details,fixtures])
       // The distance is measured to the box, not to the sphere around a sector, which reaches 180 m further.
       const own=whole.boundingBox ?? (whole.computeBoundingBox(), whole.boundingBox!)
+      if (parapets.positions.length) add('Parapetti',geometry([parapets]),parapet,{zone:own,range:close})
       if (rails.positions.length) add('Ringhiere',geometry([rails]),railing,{zone:own,range:close})
       if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone:own,range:tall})
       else {
