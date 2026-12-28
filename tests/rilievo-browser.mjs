@@ -277,7 +277,7 @@ async function run(options) {
     await page.getByRole('button', { name: 'Accedi per inviare' }).click()
     await page.waitForURL(/account\.html\?foto$/)
     await page.locator('#login-google').waitFor()
-    assert.ok(await page.locator('#login-facebook').isHidden())
+    assert.ok(await page.locator('#login-facebook').isVisible())
     assert.equal(await page.locator('#login-otp').getAttribute('autocomplete'), 'one-time-code')
     await login(page, owner)
     await page.addInitScript(() => {

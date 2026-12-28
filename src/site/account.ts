@@ -186,10 +186,9 @@ function changeSession(client: SupabaseClient, session: Session | null) {
 function bindLogin(client: SupabaseClient) {
   let requestedEmail = ''
   let busy = false
-  const providerButtons = enabledProviders.filter(provider => !photoLogin || provider === 'google').map(provider => {
+  const providerButtons = enabledProviders.map(provider => {
     const button = byId<HTMLButtonElement>('login-' + provider)
     button.hidden = false
-    if (photoLogin) button.classList.replace('secondary', 'primary')
     button.onclick = () => {
       const redirectTo = new URL(accountPath, location.href).href
       void run(async () => {

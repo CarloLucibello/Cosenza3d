@@ -6,7 +6,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 |---|---|---|
 | Indirizzo | `https://carlolucibello.github.io/cosenza3d-play/` | Un dominio proprio, da scegliere prima di configurare il resto. Chi ha già un account dovrà accedere di nuovo e perderà le bozze non inviate. |
 | Email di accesso | `cosenza3d@gmail.com`, tramite Gmail | Un servizio di invio con il dominio verificato |
-| Accesso | Solo codice via email | Anche Google |
+| Accesso | Codice via email, poi [Google e Facebook](#google-e-facebook) | Anche la verifica del marchio su Google |
 | Iscrizioni | Aperte | Aperte, con un controllo anti-bot alla registrazione |
 | Informativa | [Bozza](informativa.env) da confermare | Testo riletto da una persona esperta |
 | Backup | Facoltativo, ogni notte su un computer sempre acceso | Attivo, su un disco cifrato |
@@ -21,6 +21,21 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 5. Dopo il tuo primo accesso al sito, aggiungi il tuo account a `revisori`. [Revisionare i contributi](raccolta.md#revisionare-i-contributi)
 
 Con le iscrizioni aperte chiunque trovi il sito può registrarsi e caricare foto. Valgono i [limiti per account](raccolta.md#registrazione-e-archivio), ma non c’è un tetto complessivo, e le 30 email all’ora sono condivise fra tutti. In caso di abusi disattiva **Allow new users to sign up**: chi è già iscritto continua a entrare, gli altri leggono «Impossibile inviare il codice» e puoi aggiungerli da **Authentication → Users**.
+
+### Google e Facebook
+
+Il sito mostra solo i pulsanti elencati in `VITE_SUPABASE_PROVIDERS`: aggiungi un servizio dopo aver salvato le sue credenziali in Supabase. Chi usa la stessa email con più metodi [entra nello stesso account](https://supabase.com/docs/guides/auth/auth-identity-linking).
+
+1. In Supabase, in **URL Configuration**, imposta come **Site URL** `https://carlolucibello.github.io/cosenza3d-play/` e aggiungi ai **Redirect URLs** gli indirizzi `account.html`, `account.html?foto` e `account.html?revisione` sotto quel percorso.
+2. **Google.** In [Google Auth Platform](https://console.cloud.google.com/auth/overview) crea un progetto con pubblico **External** e i soli ambiti `openid`, `email` e `profile`. Crea un client **Web application** con origine `https://carlolucibello.github.io` e indirizzo di ritorno `https://<codice-progetto>.supabase.co/auth/v1/callback`, poi pubblica l’app. Con questi ambiti [non serve un elenco di utenti di prova](https://support.google.com/cloud/answer/15549945). Finché il marchio non è verificato, Google mostra l’indirizzo di Supabase al posto di «Cosenza3d».
+3. **Facebook.** In [Meta for Developers](https://developers.facebook.com/apps) crea un’app con il caso d’uso **Authenticate and request data from users with Facebook Login** e aggiungi il permesso `email`. Indica lo stesso indirizzo di ritorno in **Valid OAuth Redirect URIs**. Per pubblicarla usa come informativa `privacy.html`, come istruzioni per la cancellazione `privacy.html#cancellazione` e come icona [icona-1024.png](icona-1024.png). Prima della pubblicazione entra solo chi ha un ruolo nell’app. Per gli altri `email` e `public_profile` devono avere l’accesso avanzato, e [Meta può chiedere una verifica](https://developers.facebook.com/docs/graph-api/overview/access-levels/).
+4. In Supabase, in **Sign In / Providers**, attiva ciascun servizio con ID e segreto.
+5. Imposta i servizi attivi e ripubblica.
+
+   ```sh
+   gh variable set VITE_SUPABASE_PROVIDERS --body 'google,facebook'
+   gh workflow run publish.yml --ref main
+   ```
 
 ## 2. Attivare il backup giornaliero
 
@@ -90,7 +105,7 @@ A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applic
 - **Volti e targhe.** Il testo promette che non compaiono nel gioco. L’oscuramento è ancora manuale.
 - **Revoca del consenso.** Il testo promette di togliere le foto dall’archivio e dal gioco. [Procedura di cancellazione](raccolta.md#che-cosa-contiene-il-database)
 - **Durata.** La pagina dice che foto, originali e segnalazioni si conservano a tempo indeterminato, finché servono al progetto o ne viene chiesta la cancellazione.
-- **Fornitori e trasferimenti.** Ricontrolla le fonti: [Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum), [Cloudflare R2](https://developers.cloudflare.com/r2/reference/data-location/), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [IP su GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). L’adesione di Google e GitHub al Data Privacy Framework si verifica nell’[elenco ufficiale](https://www.dataprivacyframework.gov/list). Sul Framework è pendente un ricorso alla Corte di giustizia.
+- **Fornitori e trasferimenti.** Ricontrolla le fonti: [Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum), [Cloudflare R2](https://developers.cloudflare.com/r2/reference/data-location/), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [IP su GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). L’adesione di Google, GitHub e Meta al Data Privacy Framework si verifica nell’[elenco ufficiale](https://www.dataprivacyframework.gov/list). Sul Framework è pendente un ricorso alla Corte di giustizia.
 
 ## 5. Accendere e spegnere la raccolta
 
