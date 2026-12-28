@@ -18,7 +18,8 @@ import { addPlaces } from './places.ts'
 import { roadSurface } from './roadSurface.ts'
 import type { Lattice } from './riverbed.ts'
 import { outline, parked, vehicles, type Detections } from './auto.ts'
-import { handPlaced, roadsideTrees, streetDetails } from './streets.ts'
+import { corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
+import { handPlaced, roadsideTrees, streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { nearestWalk } from './walk/route.ts'
 import { addPaving } from './walk/paving.ts'
@@ -46,6 +47,12 @@ export type City={
   streets:ReturnType<typeof roadSurface>['tables']
   solids:Solids
   map:{roads:Network['roads'], rivers:River[], trees:Network['trees'], outlines:Point[][]}
+}
+
+/** Where the cars read on the orthophoto do not go: hand-placed rows, pedestrian streets, and the places where whoever walks lands. */
+function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]) {
+  const hand=handPlaced(roads,kinds), landings=[...corsoVisits,...westVisits,...northVisits,...eastVisits].map(v=>v.walk)
+  return (x:number,z:number)=>hand(x,z) || walkway(x,z) || landings.some(p=>Math.hypot(p.x-x,p.z-z)<7)
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
@@ -84,7 +91,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]
   // Cars are where the orthophoto shows them, 0.3 m from each other; the walls only stop them where they really are.
-  const seen=cars&&parked(cars,{ground,obstacle:spatialIndex([...structures,...barriers],.05),sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:handPlaced(roads,streets.kinds)})
+  const seen=cars&&parked(cars,{ground,obstacle:spatialIndex([...structures,...barriers],.05),sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:noParking(roads,streets.kinds)})
   const park=seen&&{spots:[...seen.spots],covered:seen.covered}
   const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets,park))
   if (seen && park) {

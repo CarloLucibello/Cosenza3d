@@ -86,7 +86,8 @@ test('Il lato del gioco non importa costruttori, dati del rilievo né three',asy
 test('Il file è piccolo e si apre in un attimo',()=>{
   const gz=gzipSync(bytes).length
   console.log(`Collisioni: ${bytes.length} byte, ${gz} compressi; scrittura ${packing.toFixed(0)} ms, apertura ${opened.toFixed(0)} ms`)
-  assert.ok(gz<950e3)
+  // The 17,000 cars of the orthophoto add 140 kB.
+  assert.ok(gz<1150e3)
   assert.ok(opened<400)
 })
 
