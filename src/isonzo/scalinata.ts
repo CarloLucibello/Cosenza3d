@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import type { Block, Palazzo } from '../corso/types.ts'
 import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
-import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
+import { frame, Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
+import { piazzetta } from './piazzetta.ts'
 
 // Palazzo giallo ocra lungo la scalinata (EUBUCCO a875a742f1114fb6-0, parti :1-:8). Quote delle gronde dal LiDAR, campate e piani contati sulle foto.
 const look = { wall: '#c0a35f', trim: '#c4a76a', base: '#b9ad94', shutters: null, blind: '#6b4435', rail: 'iron', railColor: '#2f4a3c' } as const
@@ -189,20 +190,9 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
       walkable(l.s0, l.s1, t0, t1, s => surface(s))
     }
   }
-  // The top slab ends in a short apron that runs down into the ground of the little square.
-  const last = levels.at(-1)!, reach = 2.6, columns = 4
-  for (let j = 0; j < columns; j++) {
-    const t0 = 0.5 + (WIDTH - 0.5) * j / columns, t1 = 0.5 + (WIDTH - 0.5) * (j + 1) / columns
-    const e0 = Math.min(last.y1, g(last.s1 + reach, t0) + 0.03), e1 = Math.min(last.y1, g(last.s1 + reach, t1) + 0.03)
-    const s1 = last.s1 + reach
-    k.face('step', up, P(last.s1, t0, last.y1), P(s1, t0, e0), P(s1, t1, e1), P(last.s1, t1, last.y1))
-    k.face('step', dir(1, 0), P(s1, t0, Math.min(e0, low(s1, s1, t0, t1)) - 0.05), P(s1, t1, Math.min(e1, low(s1, s1, t0, t1)) - 0.05), P(s1, t1, e1), P(s1, t0, e0))
-    const ring: Point[] = [at(last.s1, t0), at(s1, t0), at(s1, t1), at(last.s1, t1)]
-    obstacles.push({ ring, top: last.y1, tread: (x, z) => {
-      const u = (along(x, z) - last.s1) / reach, v = ((x - O[0]) * N[0] + (z - O[1]) * N[1] - t0) / (t1 - t0)
-      return last.y1 + (e0 + (e1 - e0) * v - last.y1) * Math.min(1, Math.max(0, u))
-    } })
-  }
+  const last = levels.at(-1)!, side = WIDTH + 1.66
+  const square = piazzetta(frame(...at(last.s1, side), Math.atan2(N[0], -N[1]) * 180 / Math.PI), last.y1, ground, side - .5, mobile)
+  obstacles.push(...square.obstacles)
   // Retaining faces of the landings towards the beds between the lanes.
   for (const [i, l] of levels.entries()) if (!l.flight) {
     const [b0, b1] = BED
@@ -435,7 +425,7 @@ export function scalinata(ground: Ground, mobile = false): { object: THREE.Objec
     bark: paint(0x443c32, 'smooth'),
   }
   const object = new THREE.Group()
-  object.add(k.build(materials))
+  object.add(k.build(materials), square.object)
   if (!mobile) {
     const details = fine.build(materials)
     details.children.forEach(m => { m.userData.range = 650 })
