@@ -86,7 +86,7 @@ uniform sampler2D skyGround;
     #endif
     float sky=up<${high}.?mix(seen.r,seen.g,clamp((up-${low})/${high-low},0.,1.)):mix(seen.g,1.,smoothstep(${high}.,${3*high}.,up));
     // What the sky does not light is lit by the walls and the ground in front, which are darker and warmer.
-    reflectedLight.indirectDiffuse*=mix(vec3(1.),mix(vec3(.36,.335,.305),vec3(1.),sky*sky*(3.-2.*sky)),skyStrength);
+    reflectedLight.indirectDiffuse*=mix(vec3(1.),mix(vec3(.43,.405,.375),vec3(1.),sky*sky*(3.-2.*sky)),skyStrength);
   }
   #endif
   `

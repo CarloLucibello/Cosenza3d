@@ -10,7 +10,7 @@ export type Overlay={ photo:string, area:Area, opacity?:string }
 
 // Albedo of each class in linear light (ignoto, asfalto, lastre, cemento, ghiaia, terra, erba, incolto), and the mean brightness of the
 // generated sheets under it, which turns a sheet into a relative brightness: shade, crowns and dry patches survive in it.
-const albedo=['.2,.2,.2','.15,.15,.145','.31,.29,.25','.29,.285,.265','.27,.245,.2','.25,.18,.115','.09,.12,.04','.2,.17,.085']
+const albedo=['.2,.2,.2','.15,.15,.145','.25,.235,.205','.2,.195,.18','.27,.245,.2','.25,.18,.115','.09,.12,.04','.2,.17,.085']
 const sheetLuma=[.22,.26,.33,.28,.2,.25,.2,.235]
 
 /** The 5 m triangles of the ground show as steps on the shading of a road on a slope: on the road they count for little. */
@@ -187,6 +187,8 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         vec3 classed=groundNear(vGround,classLuma,known,dist);
         // The sheet only says how much lighter or darker than the average of its class the ground is.
         classed*=mix(1.,clamp(luma/classLuma,.45,1.6),.8);
+        // From the air the sheet itself comes back in part, without its cast: the borders of the classes soften and the woods brighten.
+        classed=mix(classed,diffuseColor.rgb*vec3(1.05,.92,.68),.55*smoothstep(180.,600.,dist));
         // Concrete on a steep bank is a retaining wall: streaks of water run down it.
         vec3 faceNormal=transpose(mat3(viewMatrix))*normalize(vNormal);
         float faceSteep=1.-clamp(faceNormal.y,0.,1.);

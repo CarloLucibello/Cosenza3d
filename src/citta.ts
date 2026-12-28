@@ -101,7 +101,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
     ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
   const obstacle=spatialIndex([...structures,...barriers])
-  const plants=forest(trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5,crown/14)),ground,mobile,obstacle)
+  const plants=forest(trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5+crown/12,crown/14)),ground,mobile,obstacle)
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]

@@ -272,6 +272,23 @@ void lit(vec2 b,vec2 lo,vec2 hi,float seed,float k,inout vec3 emit){
   emit+=mix(warm,cool,h2(seed,k+3.))*a*(.55+.45*h2(seed,k+4.));
 }
 
+// Iron bars one hand apart, lit on one side, with a rail at a third and at two thirds of the height.
+void grille(vec2 p,vec2 size,float gap,float inside){
+  float x=(fract(p.x/gap)-.5)*gap, y=min(abs(p.y-size.y*.3),abs(p.y-size.y*.72));
+  float bar=max(1.-smoothstep(.008,.008+gF.x,abs(x)),1.-smoothstep(.011,.011+gF.y,y))*min(1.,.03/max(gF.x,.001));
+  paint(vec3(.15,.145,.14)*(.55+.9*step(0.,x)),bar*inside);
+}
+
+// Goods on shelves, a step behind the glass.
+vec3 goods(vec2 b,vec2 lo,float seed){
+  vec2 p=vec2(b.x/.27,(b.y-lo.y)/.44), cell=floor(p), f=fract(p);
+  float key=cell.x*7.31+seed*3.7, tall=.3+.55*h2(key,cell.y+70.);
+  float item=step(.22,h2(key,cell.y+60.))*step(.1,f.x)*step(f.x,.9)*step(.07,f.y)*step(f.y,tall);
+  vec3 hue=.5+.5*cos(6.2832*(h2(key,cell.y+80.)+vec3(0.,.33,.67)));
+  vec3 shelf=vec3(.5,.45,.38)*step(f.y,.07);
+  return (mix(vec3(.55),hue,.4)*(.45+.55*h2(key,cell.y+90.))*item+shelf)*step(0.,cell.y)*step(cell.y,3.5);
+}
+
 // The room behind a shop window: dark, with two or three lit shapes and the light of the ceiling.
 vec3 shopRoom(vec2 q,vec2 lo,vec2 hi,float seed,out vec3 emit){
   vec2 u=(q-lo)/(hi-lo);
@@ -280,7 +297,8 @@ vec3 shopRoom(vec2 q,vec2 lo,vec2 hi,float seed,out vec3 emit){
   lit(b,lo,hi,seed,10.,emit);
   lit(b,lo,hi,seed,20.,emit);
   if (h2(seed,30.)<.6) lit(b,lo,hi,seed,40.,emit);
-  emit*=.55;
+  emit*=.7;
+  if (h2(seed,61.)>.2) emit+=goods(b,lo,seed)*(.07+.1*h2(seed,62.))*(1.-smoothstep(.04,.15,gF.x));
   emit+=vec3(.28,.25,.18)*.16*smoothstep(.8,1.,u.y)*step(.35,h2(seed,50.));
   return mix(vec3(.022,.02,.019),vec3(.07,.06,.05),h2(seed,2.))*(.5+.8*u.y);
 }
@@ -393,8 +411,8 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     paint(leaf,rect(q,dlo,dhi)*rect(p,dlo,dhi));
     float glassA=rect(q,vec2(dlo.x+.16,dlo.y+1.0),dhi-vec2(.16,.2));
     vec3 e; vec3 c=room(q,vec2(dlo.x+.16,dlo.y+1.0),dhi-vec2(.16,.2),seed);
-    float bars=step(.5,fract((q.x-dlo.x)/.1))*glassA*.4;
-    paint(mix(c,gFrame*.4,bars),glassA*rect(p,dlo,dhi));
+    paint(c,glassA*rect(p,dlo,dhi));
+    grille(q-dlo,dhi-dlo,.12,glassA*rect(p,dlo,dhi));
     paint(gWall*.6,rect(p,vec2(dlo.x-.3,0.),vec2(dhi.x+.3,.16)));
     // Intercom.
     float side=h2(seed,52.)<.5?-1.:1.;
@@ -428,8 +446,8 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     float ww=clamp(gW*.34,.7,1.1);
     vec2 wlo=vec2(gW*.5-ww*.5,1.15), whi=vec2(gW*.5+ww*.5,2.25);
     recess(p,wlo,whi,.2,seed,0.,vec3(0.));
-    float bars=step(.45,fract((p.x-wlo.x)/.11))*rect(p,wlo,whi);
-    paint(vec3(.06),bars*.8);
+    float inside=rect(p,wlo,whi);
+    grille(p-wlo,whi-wlo,.11,inside);
     paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,vec2(wlo.x-.08,wlo.y-.06),vec2(whi.x+.08,wlo.y)));
   } else if (kind==9u) {
     // Portal with two glass doors.
