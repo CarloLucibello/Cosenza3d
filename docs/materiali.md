@@ -63,6 +63,10 @@ Il gioco calcola le ombre dirette per una zona alla volta. Le ridisegna quando s
 
 Su telefono il gioco riduce da 24 a 6 i campioni per le ombre di contatto e usa il riflesso del cielo sull'acqua. Evita il multisampling e il caricamento delle due mappe di normali. Le texture preparate qui pesano in totale 1.212.076 byte su desktop e 1.077.938 byte su telefono. Durante il volo tutti i dati vengono letti dallo stesso sito.
 
+Con sei campioni si vedeva un reticolo scuro attorno ai balconi. Ora sul telefono il gioco salva l’ombra in una texture a un solo canale (R8) e la filtra prima di applicarla al colore. Quattro letture bilineari coprono un quadrato di 3 × 3 pixel. Dove la profondità cambia bruscamente, il filtro si restringe per tenere separati il parapetto e il muro retrostante. Il costo aggiuntivo è una chiamata di disegno e un byte per pixel alla risoluzione di rendering.
+
+Per ripetere il confronto [prima](volo/ombre-balconi-prima.jpg) e [dopo](volo/ombre-balconi-dopo.jpg) usa `PHONE=1 node scripts/views.mjs .cache/viste "balconi=-566.09,263.9,-295.25,158.16,-7.4"`. Il collaudo touch verifica su un bordo uniforme che l’ombra resti visibile, che il primo piano resti chiaro e che non compaiano striature.
+
 La grana delle [strade](places/strade.md) deriva da [Asphalt 02 di Rob Tuytel](https://polyhaven.com/a/asphalt_02). La scena usa due scale della stessa trama, con un lato di 768 pixel su desktop e 384 su telefono. La segnaletica viene disegnata in metri sul terreno.
 
 ## Rigenerare le texture

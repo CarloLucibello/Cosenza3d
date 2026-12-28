@@ -382,6 +382,43 @@ async function mobileResults(page) {
   await page.tap('#resume')
 }
 
+async function contactShadows(page) {
+  const {contrast,leak,noise}=await page.evaluate(async ()=>{
+    const {renderer,scene,camera}=window.sim, gl=renderer.getContext()
+    const x=Math.floor(gl.drawingBufferWidth/2), y=Math.floor(gl.drawingBufferHeight/2)
+    // One frame with a grey wall at 12 m and a ledge 1 m in front, independent of the city textures.
+    await new Promise((resolve,reject)=>{
+      const after=scene.onAfterRender
+      const timer=setTimeout(()=>reject(new Error('Fotogramma di prova delle ombre assente')),5000)
+      scene.onAfterRender=(r,s,cam)=>{
+        if (cam!==camera) return
+        scene.onAfterRender=after
+        clearTimeout(timer)
+        const depth=d=>gl.clearBufferfv(gl.DEPTH,0,[(1-camera.near/d)/(1-camera.near/camera.far)])
+        gl.clearBufferfv(gl.COLOR,0,[.4,.4,.4,1])
+        depth(12)
+        const box=gl.getParameter(gl.SCISSOR_BOX)
+        gl.enable(gl.SCISSOR_TEST)
+        gl.scissor(0,0,x,gl.drawingBufferHeight)
+        depth(11)
+        gl.scissor(...box)
+        gl.disable(gl.SCISSOR_TEST)
+        resolve()
+      }
+    })
+    const pixels=new Uint8Array(16*128*4)
+    gl.readPixels(x-8,y-64,16,128,gl.RGBA,gl.UNSIGNED_BYTE,pixels)
+    const column=dx=>Array.from({length:128},(_,i)=>pixels[4*(i*16+8+dx)])
+    const mean=a=>a.reduce((s,v)=>s+v,0)/a.length
+    const lit=mean(column(-8)), shadow=column(4)
+    const noise=mean(shadow.slice(1).map((v,i)=>Math.abs(v-shadow[i])))
+    return {contrast:lit-mean(shadow),leak:lit-mean(column(-1)),noise}
+  })
+  assert.ok(contrast>20,`Ombra assente dietro il bordo (contrasto ${contrast})`)
+  assert.ok(Math.abs(leak)<4,`Ombra sul bordo in primo piano (${leak})`)
+  assert.ok(noise<7,`Striature lungo il bordo (differenza media tra pixel adiacenti ${noise})`)
+}
+
 async function mobile(phone) {
   const page=await open('',phone)
   await page.locator('#rotate[open]').waitFor()
@@ -517,6 +554,7 @@ async function mobile(phone) {
   }))
   await page.tap('#walk')
   assert.equal(await page.evaluate(()=>window.sim.flight.walker),null)
+  await contactShadows(page)
   await mobileResults(page)
   await page.close()
   console.log('Touch emulato OK · blocco verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
