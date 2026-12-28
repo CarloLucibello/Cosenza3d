@@ -57,16 +57,6 @@ export const radial=patch('ciottoli-ad-anello',(material:THREE.MeshLambertMateri
   }
 })
 
-/** One material for the whole simple car: `painted` says which vertices take the colour of the instance. */
-export const repainted=patch('auto-semplice',(material:THREE.MeshPhongMaterial)=>{
-  material.onBeforeCompile=shader=>{
-    shader.vertexShader='attribute float painted;\n'+shader.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
-      #ifdef USE_INSTANCING_COLOR
-        vColor.xyz=color*color*mix(vec3(1.),instanceColor,painted);
-      #endif`)
-  }
-})
-
 /** Lines stay one pixel wide, so the cables of a bridge must fade with the distance from its `centre`, or the fan becomes a solid sheet. */
 export const threads=patch('stralli',(material:THREE.LineBasicMaterial,centre:number[])=>{
   material.onBeforeCompile=shader=>{
