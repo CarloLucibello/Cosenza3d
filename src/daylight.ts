@@ -246,10 +246,19 @@ const finish=/* glsl */`
     return min(light,vec3(.55))+.45*shoulder/(shoulder+.45);
   }
 
+  float h21(vec2 p) { vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+  float n2(vec2 p) {
+    vec2 i=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);
+  }
+
   vec3 reflection(vec3 p,vec3 ray,vec3 original) {
     vec2 xz=(viewToWorld*vec4(p,1.)).xz;
     float t=seconds*2.7;
-    vec2 ripples=sin(xz*4.2+xz.yx*6.3+t)+.65*sin(xz*12.-xz.yx*4.7-t*1.6)+.52*sin(xz*28.+t);
+    // Sines alone would draw a lattice of dots.
+    vec2 bent=xz+1.7*vec2(n2(xz*.7+.2*t),n2(xz*.7+31.-.2*t))+.5*vec2(n2(xz*2.3-.3*t),n2(xz*2.3+17.+.3*t));
+    vec2 ripples=sin(bent*4.2+bent.yx*6.3+t)+1.6*(vec2(n2(xz*5.1+t),n2(xz*5.1+53.-t))-.5);
     vec3 up=normalize(vec3(.016*ripples.x,1.,.018*ripples.y));
     vec3 bounce=reflect(ray,up)*mat3(viewToWorld);
     float fresnel=.18+.69*pow(1.-clamp(-dot(ray,up),0.,1.),2.);
