@@ -19,7 +19,7 @@ export function wall(p: Palazzo, i: number, ground: Ground): Wall {
   return { length, d, n, level, at: (s, out, y) => [o[0] + d[0] * s + n[0] * out, level + y, o[1] + d[1] * s + n[1] * out] }
 }
 
-const find = (text: string) => sud.palazzi.find(p => p.name.includes(text))!
+export const find = (text: string) => sud.palazzi.find(p => p.name.includes(text))!
 const front = (p: Palazzo, ground: Ground, blank = false) => {
   const [i] = Object.entries(p.sides ?? {}).find(([, s]) => !!(s.blank || s.rear) === blank)!
   return wall(p, Number(i), ground)
@@ -34,7 +34,7 @@ export function box(k: Kit, m: string, w: Wall, s0: number, s1: number, o0: numb
 }
 
 /** Vertical blade of thickness `t` at `s`, profile given as (out, height) points. */
-function blade(k: Kit, m: string, w: Wall, s: number, t: number, profile: [number, number][]) {
+export function blade(k: Kit, m: string, w: Wall, s: number, t: number, profile: [number, number][]) {
   const at = (h: number, [o, y]: [number, number]) => w.at(s + h, o, y)
   const cap = (h: number) => profile.map(q => at(h, q))
   k.face(m, [w.d[0], 0, w.d[1]], ...cap(t / 2))
@@ -46,8 +46,15 @@ function blade(k: Kit, m: string, w: Wall, s: number, t: number, profile: [numbe
   })
 }
 
+/** Middle of every bay of a row, with its letter. */
+function bays(w: Wall, row: string, widths = [...row].map(() => 1)) {
+  const total = widths.reduce((t, x) => t + x, 0)
+  let s = 0
+  return [...row].map((kind, i) => { const a = s; s += widths[i] * w.length / total; return { kind, middle: (a + s) / 2 } })
+}
+
 /** Flat panel on a wall. */
-function panel(k: Kit, m: string, w: Wall, pts: [number, number][], out = .04) {
+export function panel(k: Kit, m: string, w: Wall, pts: [number, number][], out = .04) {
   k.face(m, [w.n[0], 0, w.n[1]], ...pts.map(([s, y]) => w.at(s, out, y)))
 }
 
@@ -117,7 +124,78 @@ export function dettagli(ground: Ground, mobile = false) {
     }
   }
 
+  // Palazzo crema: grey pilasters and friezes with pale discs, brackets under the balconies and, in threes, under the eaves.
+  {
+    const [north, south, wing] = [1, 2, 3].map(i => find(`lesene grigie, Corso (est) (corpo ${i})`))
+    const first = north.ground, e = top(north), slab = first - .14
+    // Pilasters as [middle, width] and downpipes, in metres from the left of each front.
+    const fronts: [Palazzo, number, [number, number][], number[]][] = [
+      [north, 0, [[.36, .72], [15.47, .86]], [5.5]],
+      [south, 0, [[17.7, .6], [23.1, .6], [34.58, .76]], [.9, 18.3, 29.1]],
+      [south, 1, [[.38, .76]], []],
+      [wing, 0, [[7.8, .76]], [.3]],
+    ]
+    for (const [p, i, pilasters, pipes] of fronts) {
+      const w = wall(p, i, ground), side = p.sides![i], openings = bays(w, side.rows![0], side.bayWidths).filter(b => b.kind !== '.')
+      const strip = (y0: number, y1: number, gaps: number[], half = [.76], m = 'lesene') => {
+        let s = 0
+        for (const [j, g] of [...gaps, null].entries()) {
+          const room = half[j % half.length], end = g === null ? w.length : g - room
+          if (end - s > .1) panel(k, m, w, [[s, y0], [end, y0], [end, y1], [s, y1]], .05)
+          if (g !== null) s = g + room
+        }
+      }
+      strip(first + .02, first + .92, openings.filter(b => b.kind === 'B').map(b => b.middle))
+      strip(e - 1.42, e - .92, openings.map(b => b.middle))
+      if (side.shopOpenings) {
+        const lots = bays(w, side.shops!, side.shopWidths).map((b, j) => ({ ...b, half: side.shopOpenings![j] / 2 + (b.kind === 'F' ? .28 : .02) })).filter(b => b.kind !== '.')
+        for (const [y0, y1] of [[-.5, .98], [1.02, 1.1]]) strip(y0, y1, lots.map(b => b.middle), lots.map(b => b.half), 'zoccolo')
+      }
+      for (const [s, width] of pilasters) box(k, 'lesene', w, s - width / 2, s + width / 2, 0, .1, first, e - .3)
+      for (const s of pipes) box(k, 'pluviali', w, s - .05, s + .05, .02, .13, .1, e - .1)
+      for (const { kind, middle } of openings) {
+        if (kind === 'B') for (let y = slab; y < e - 3; y += north.floor) for (const s of [-1.3, 1.3])
+          blade(k, 'lesene', w, middle + s, .22, [[0, y - .7], [.16, y - .7], [.34, y - .42], [.8, y - .2], [.8, y], [0, y]])
+        // Wide flat frames under a flared lintel; the top floor meets the frieze.
+        for (let y = first; y < e - 1; y += north.floor) {
+          const last = y > e - 5, low = y + (kind === 'B' ? .04 : .7), high = y + (last ? 2.65 : 2.95)
+          for (const d of [-1, 1]) panel(k, 'lesene', w, [[middle + d * .6, low], [middle + d * .86, low], [middle + d * .86, high], [middle + d * .6, high]], .05)
+          if (!last) {
+            panel(k, 'lesene', w, [[middle - .86, high], [middle + .86, high], [middle + .86, high + .28], [middle - .86, high + .28]], .05)
+            box(k, 'lesene', w, middle - 1, middle + 1, 0, .16, high + .28, high + .42)
+          }
+        }
+        for (const s of [-.95, 0, .95]) blade(k, 'lesene', w, middle + s, .2, [[0, e - .9], [.16, e - .84], [.34, e - .5], [.74, e - .28], [.74, e - .1], [0, e - .1]])
+      }
+      if (mobile) continue
+      const disc = (s: number, y: number, r: number, out: number) => panel(k, 'fregi', w, Array.from({ length: 16 }, (_, j): [number, number] => [s + r * Math.cos(j * Math.PI / 8), y + r * Math.sin(j * Math.PI / 8)]), out)
+      const between = openings.slice(1).filter(b => b.kind === 'B').map((b, j) => (b.middle + openings[j].middle) / 2)
+      const clear = (s: number) => pilasters.every(([q, width]) => Math.abs(s - q) > width / 2 + .3) && s > .3 && s < w.length - .3
+      for (const s of between.filter(clear)) disc(s, first + .48, .2, .06)
+      // The last bay has no balcony, and its frieze carries outlined panels.
+      if (p === south && i === 0) for (const [s, half] of [[28.45, 1.1], [30.7, .34], [33, 1.05]]) {
+        disc(s, first + .48, .2, .062)
+        for (const [a, b, c, d] of [[-half, half, .24, .28], [-half, half, .68, .72], [-half, .04 - half, .24, .72], [half - .04, half, .24, .72]])
+          panel(k, 'fregi', w, [[s + a, first + c], [s + b, first + c], [s + b, first + d], [s + a, first + d]], .058)
+      }
+      for (const s of [...between, ...openings.flatMap(b => [b.middle - 1.2, b.middle + 1.2])].filter(clear)) disc(s, e - 1.17, .2, .06)
+      for (const [s] of pilasters) {
+        disc(s, first + .48, .22, .115)
+        disc(s, e - 1.9, .2, .115)
+        for (const [dx, low] of [[-.18, 3], [0, 3.25], [.18, 3]]) panel(k, 'fregi', w, [[s + dx - .025, e - low], [s + dx + .025, e - low], [s + dx + .025, e - 2.05], [s + dx - .025, e - 2.05]], .115)
+      }
+    }
+    // Railing of the terrace cut into the roof at the northern end.
+    const w = wall(north, 0, ground), y = e + .1
+    for (const h of [.42, .8]) box(k, 'fregi', w, 6.3, 13.6, -.35, -.31, y + h, y + h + .04)
+    for (let s = 6.3, n = mobile ? 6 : 24, d = 7.26 / n; s < 13.7; s += d) box(k, 'fregi', w, s, s + .03, -.35, -.31, y, y + .8)
+  }
+
   return k.build({
+    lesene: paint(0x77767b, 'smooth'),
+    fregi: paint(0xd9d3c6, 'smooth'),
+    pluviali: paint(0x4a3a34, 'smooth'),
+    zoccolo: paint(0xb3a998, 'smooth'),
     white: paint(0xf2f3ef, 'smooth'),
     grey: paint(0x8d9194, 'smooth'),
     brick: paint(0xb4714f),

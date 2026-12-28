@@ -93,7 +93,7 @@ Per il database segui [Backup e ripristino](raccolta.md#backup-e-ripristino). Pe
 
 ## 3. Aggiornare i servizi online
 
-Il 28 dicembre 2026 il database ha tutte le migrazioni fino a `20261228150000_serie_fotografiche` e la funzione della #111. Restano da riapplicare le regole CORS del bucket: senza `GET` non si possono rivedere le foto dal sito.
+Il 28 dicembre 2026 il database ha tutte le migrazioni fino a `20261228150000_serie_fotografiche`, la funzione della #111 e le regole CORS del bucket con `GET`, che serve per rivedere le foto dal sito.
 
 A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applica le migrazioni, pubblica la funzione e aggiorna le regole CORS con i comandi di [Servizi online](raccolta.md#servizi-online). `npx supabase@3.8.0 migration list --remote=<codice-progetto>` mostra che cosa manca.
 

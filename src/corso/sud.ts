@@ -1,4 +1,4 @@
-import type { Block } from './types.ts'
+import type { Block, Look, Side } from './types.ts'
 
 /** Zona `sud`: Corso Mazzini da Viale Trieste a Via Adige / Via Paul Harris. Rilievo da foto nov 2019 - mar 2026, webcam mar 2022 e ortofoto del 10 ott 2025; vedi scheda.md. `rows` e `shops` si leggono da sinistra a destra come li vede chi sta in strada; righe di lunghezza diversa nello stesso lato (es. la banca: 8 vetrine, 16 lame) sono volute. */
 const replace = [
@@ -17,15 +17,22 @@ const replace = [
   // piedistallo della testa di Modigliani (22 m², 5,4 m): nessun palazzo, lo fa la zona delle sculture
 ]
 
+const cream: Look = {
+  wall: '#d5c8ad', base: '#cabea8', trim: '#6f6e73', slabs: '#d0c8b7', shutters: '#5b6069', frames: '#e8e6e0',
+  rail: 'iron', railColor: '#2b2a2c', boards: false, head: 2.95, balconyWidth: 3.1, balconyOut: 1,
+}
+const creamStoreys: Side['storeys'] = [undefined, undefined, { head: 2.65 }]
+
 const palazzi: Block['palazzi'] = [
   // visto: NOVEMBRE_2019: 2 piani sopra il terreno, 3 campate sul lato corto, persiane marroni, cantonale a bugnato chiaro, insegna Bulldog a terra
   {
     name: 'Casa gialla (Bulldog), isola sud',
     ring: [[-296.6, -561.8], [-307.1, -589.1], [-316.2, -585.6], [-306.0, -558.6]],
-    ground: 5.5, floor: 4.4, floors: 2,
+    ground: 5.5, floor: 4.4, floors: 2, street: 231.45,
     look: { wall: '#dcae42', trim: '#efe6d0', base: '#d9b050', quoins: '#efe6d0', shutters: '#4a3328', rail: 'iron', railColor: '#2d2b2c' },
     sides: {
-      0: { shops: 'SSPSSSSS', rows: ['WWWWWWWW', 'WWWWWWWW'] },
+      // tenda nera del Bulldog, insegne e vetrine in negozi.ts
+      0: { shops: 'SSPSSSSS', rows: ['WWWWWWWW', 'WWWWWWWW'], boards: false, canopy: [{ from: 21.6, to: 25.6, high: 3.3, low: 2.6, out: 1.8, color: '#4a484c', posts: 0 }] },
       1: { shops: 'SPS', rows: ['WWW', 'WWW'] },
       2: { shops: 'SSSSPSSS', rows: ['WWWWWWWW', 'WWWWWWWW'] },
       3: { shops: 'SPS', rows: ['WWW', 'WWW'] },
@@ -114,61 +121,72 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.3, over: 0.6 },
   },
-  // stimato: stesso tipo dell'edificio ocra visto in webcam 2022 (lato nord della stessa fila): 3 piani sopra uno zoccolo di negozi, persiane marroni; contorno e tetto a padiglione dall'ortofoto; campate stimate
+  // visto: 5 foto di un contributo, 28 dic 2026 (sera): un solo palazzo color crema di 51 m sul Corso, lesene e fregi grigi; a nord della
+  // seconda lesena ringhiere chiare e persiane scure. Misurate campate, piani e aperture; stimati il tratto fra 21 e 29 m da nord, non
+  // fotografato, e il lato su Viale Trieste. Gronda e colmo dal LiDAR.
   {
-    name: 'Palazzo ocra con tetto a falde, Corso (est) 1',
-    ring: [[-254.0, -604.6], [-282.3, -593.0], [-272.8, -569.9], [-247.5, -577.9], [-249.4, -590.5], [-251.3, -595.7], [-262.2, -592.1], [-263.0, -594.6], [-265.6, -593.5], [-266.9, -597.3], [-253.6, -603.6]],
-    ground: 5, floor: 4.56, floors: 3,
-    look: { wall: '#cfae7a', trim: '#d9c795', base: '#c5ab7e', shutters: '#5c3c28', rail: 'iron', railColor: '#35302c', bands: true, hood: true },
+    name: 'Palazzo crema con lesene grigie, Corso (est) (corpo 1)',
+    ring: [[-292, -617], [-286.04, -602.26], [-272.44, -608.06], [-278.4, -622.8]],
+    ground: 5.3, floor: 4.35, floors: 3, street: 231.3,
+    look: { ...cream, shutters: '#3d3f47', railColor: '#c9c6bf' },
     sides: {
-      1: { shops: 'SSPSSSS', rows: ['WBWBWBW', 'WBWBWBW', 'WWWWWWW'] },
+      0: {
+        shops: 'SSS', shopWidths: [5.75, 4.85, 5.3], shopOpenings: [2, 1.9, 2],
+        rows: ['BBB'], bayWidths: [5.75, 4.85, 5.3], openingWidths: [1.2, 1.2, 1.2], storeys: creamStoreys,
+      },
+      1: { blank: true },
+      2: { rear: true },
+      3: { rear: true },
+    },
+    roof: { kind: 'hip', color: '#b4583a', pitch: 0.22, over: 0.9, joined: 1 },
+  },
+  {
+    name: 'Palazzo crema con lesene grigie, Corso (est) (corpo 2)',
+    ring: [[-286.04, -602.26], [-272.8, -569.9], [-255.3, -575.43], [-262.2, -592.1], [-263.0, -594.6], [-265.6, -593.5], [-266.9, -597.3], [-268.46, -598.67], [-272.44, -608.06]],
+    ground: 5.3, floor: 4.35, floors: 3, street: 231.3,
+    look: cream,
+    sides: {
+      0: {
+        shops: 'GSSS.FSS.', shopWidths: [7, 2.6, 3.7, 3.4, 1.3, 4.6, 5.6, 4.8, 1.97], shopOpenings: [2.8, 2.2, 2.2, 2.6, 0, 2.4, 4.7, 2.2], front: 3.6, portal: 3.9,
+        rows: ['BBBBBBW.'], bayWidths: [4.75, 4.2, 4.2, 4.1, 6.3, 3.9, 6.5, 1.02], openingWidths: [1.2, 1.2, 1.2, 1.2, 1.2, 1.2, 1.2], storeys: creamStoreys,
+      },
+      1: { shops: 'SSPS', rows: ['WBBB'], openingWidths: [1.2, 1.2, 1.2, 1.2], storeys: creamStoreys },
+      2: { blank: true },
       3: { rear: true },
       4: { rear: true },
       5: { rear: true },
       6: { rear: true },
       7: { rear: true },
-      9: { rear: true },
-      10: { rear: true },
+      8: { blank: true },
     },
-    roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.9 },
+    roof: { kind: 'hip', color: '#b4583a', pitch: 0.22, over: 0.9, joined: 8 },
   },
-  // visto: webcam 2022: ocra sporco, 3 piani sopra uno zoccolo di negozi, persiane marroni, balconcini in ferro, tetto a falde con abbaini; campate dalla fronte (26 m, 6 bacini) stimate
   {
-    name: 'Palazzo ocra con tetto a falde, Corso (est) 2',
-    ring: [[-292, -617], [-282.3, -593], [-278.74, -594.46], [-288.62, -618.44]],
-    ground: 5, floor: 4.43, floors: 3,
-    look: { wall: '#c8a864', trim: '#d9c795', base: '#bfa56c', shutters: '#5c3c28', rail: 'iron', railColor: '#35302c', bands: true, hood: true },
+    name: 'Palazzo crema con lesene grigie, Corso (est) (corpo 3)',
+    ring: [[-255.3, -575.43], [-247.5, -577.9], [-249.4, -590.5], [-251.3, -595.7], [-262.2, -592.1]],
+    ground: 5.3, floor: 4.35, floors: 3, street: 231.3,
+    look: cream,
     sides: {
-      0: { shops: 'SSPSSS', rows: ['WBWBWB', 'BWBWBW', 'WWWWWW'] },
+      0: { shops: 'SS', rows: ['BW'], openingWidths: [1.2, 1.2], storeys: creamStoreys },
       1: { rear: true },
       2: { rear: true },
       3: { rear: true },
+      4: { blank: true },
     },
-    roof: { kind: 'hip', color: '#b4583a', pitch: 0.3, over: 0.9 },
+    roof: { kind: 'hip', color: '#b4583a', pitch: 0.22, over: 0.9 },
   },
   {
-    name: 'Palazzo ocra con tetto a falde, Corso (est) 2 (corpo 2)',
-    ring: [[-268.46, -598.67], [-254, -604.6], [-265.3, -632.3], [-279.88, -626.39]],
+    name: 'Palazzo crema con lesene grigie, Corso (est) (corpo 4)',
+    ring: [[-268.46, -598.67], [-266.9, -597.3], [-253.6, -603.6], [-254, -604.6], [-265.3, -632.3], [-279.88, -626.39]],
     ground: 3.6, floor: 3, floors: 1,
-    look: { wall: '#c8a864', trim: '#d9c795', base: '#bfa56c', shutters: '#5c3c28', rail: 'iron', railColor: '#35302c', bands: true, hood: true },
+    look: cream,
     sides: {
       0: { rear: true },
       1: { rear: true },
       2: { rear: true },
       3: { rear: true },
-    },
-    roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.9 },
-  },
-  {
-    name: 'Palazzo ocra con tetto a falde, Corso (est) 2 (corpo 3)',
-    ring: [[-278.74, -594.46], [-268.46, -598.67], [-278.4, -622.8], [-288.62, -618.44]],
-    ground: 5, floor: 3.66, floors: 4,
-    look: { wall: '#c8a864', trim: '#d9c795', base: '#bfa56c', shutters: '#5c3c28', rail: 'iron', railColor: '#35302c', bands: true, hood: true },
-    sides: {
-      0: { rear: true },
-      1: { rear: true },
-      2: { rear: true },
-      3: { rear: true },
+      4: { rear: true },
+      5: { rear: true },
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.9 },
   },

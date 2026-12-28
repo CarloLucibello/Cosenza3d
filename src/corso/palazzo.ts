@@ -238,7 +238,7 @@ export class Mason {
       const measured=f.side.shopOpenings?.[i], wide=measured!==undefined && measured>0 && Number.isFinite(measured)?Math.min(measured,bay-.24):usual
       const from=middle-wide/2, to=middle+wide/2, [x,,z]=this.point(f,middle,0,.8)
       const foot=Math.max(low+.6,ground(x,z),this.grade(f,from,to,ground)+.04)
-      const head=Math.min(high-(kind==='F'?.85:.55),foot+(kind==='O'?Math.max(4.2,look.front ?? 0):kind==='P'?3:kind==='W'?2.7:kind==='F'?2.65:kind==='Q'?(look.front ?? 3.15)+.5:look.front ?? 3.15))-(kind==='A' || kind==='Q'?wide/2*.55:0)
+      const head=Math.min(high-(kind==='F'?.85:.55),foot+(kind==='O'?Math.max(4.2,look.front ?? 0):kind==='P'?3:kind==='W'?2.7:kind==='F'?look.portal ?? 2.65:kind==='Q'?(look.front ?? 3.15)+.5:look.front ?? 3.15))-(kind==='A' || kind==='Q'?wide/2*.55:0)
       openings.push({from,to,low:kind==='W'?foot+1:foot,high:head,kind,margin:(bay-wide)/2})
     })
     let s=0
@@ -249,7 +249,7 @@ export class Mason {
     const shopFinish=(o:Opening)=>{
       const board=signs[Math.floor(rand()*signs.length)], tone=rand()<.6?'#2d2e30':'#c9c7c0'
       const inside=rand()<.35?'#8d8169':panes[Math.floor(rand()*panes.length)]
-      const sign=o.kind==='S' && rand()<.8 && (!f.side.fascia || o.to<=(f.side.fascia.start??0))
+      const sign=o.kind==='S' && rand()<.8 && look.boards!==false && (!f.side.fascia || o.to<=(f.side.fascia.start??0))
       const awning=o.kind==='S' && look.awning && rand()<.6?look.awning:undefined
       return {board,tone,inside,sign,awning}
     }
@@ -347,7 +347,7 @@ export class Mason {
 
   /** Rectangular opening with a set-back door of two glass leaves down to the ground, inside a wide flat surround that stands proud of the wall. */
   portal(f:Front,o:Opening,deep:number,look:Look) {
-    const {details,glass}=this.skin, {from,to,low,high}=o, trim=hex(look.trim ?? '#e9e2d4'), frame=hex(look.frames ?? '#34373a')
+    const {details,glass}=this.skin, {from,to,low,high}=o, trim=hex(look.slabs ?? look.trim ?? '#e9e2d4'), frame=hex(look.frames ?? '#34373a')
     // The surround is narrower where the bay is, and thicker than the fascia (.055) that may run behind it.
     const proud=.08, side=Math.min(.26,Math.max(0,(o.margin ?? 0)-.02)), head=.3, edge=shade(trim,.88)
     this.panel(details,f,from-side,from,low,high+head,proud,trim)
@@ -442,7 +442,7 @@ export class Mason {
       if (this.detail && f.side.fittings==='kennedy') loggia(this,f,o,look,deep,glassTop,floor)
       else this.railing(f,o.from,o.to,o.low,-.04,look,false)
     }
-    const slabColor=hex(look.trim ?? '#d9d0bf')
+    const slabColor=hex(look.slabs ?? look.trim ?? '#d9d0bf')
     const balcony=(from:number,to:number)=>{
       const a=Math.max(.02,from), b=Math.min(f.length-.02,to), out=measure(look.balconyOut,look.rail==='stone'?.95:1.05)
       const join=f.normals.length>1 && f.at.slice(1,-1).some(s=>s>a+1e-4 && s<b-1e-4)
@@ -525,7 +525,7 @@ export class Mason {
       return
     }
     const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
-    const trim=hex(look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
+    const trim=hex(look.slabs ?? look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
     // Seen from afar, a solid wall with dark panes stands for the panels around the openings. Brick keeps a dark shell behind them.
     // Neighbouring floors with the same finish share one piece.
     const far:{low:number,high:number,wall?:THREE.Color,base?:boolean}[]=[]
@@ -600,7 +600,7 @@ export class Mason {
   }
 
   roof(p:Palazzo,sides:Front[],eave:number,rand:()=>number) {
-    const {details,roofs}=this.skin, holes=p.holes ?? [], wall=hex(p.look.wall), trim=hex(p.look.trim ?? '#e9e2d4')
+    const {details,roofs}=this.skin, holes=p.holes ?? [], wall=hex(p.look.wall), trim=hex(p.look.slabs ?? p.look.trim ?? '#e9e2d4')
     const {kind,pitch=.3,over=.6,attic=.95}=p.roof
     if (kind==='flat') {
       const cover=hex(p.roof.color ?? '#b7b3aa')
@@ -619,6 +619,10 @@ export class Mason {
     const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(this.skin.walls,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
     if (kind==='court') return this.court(p.ring,holes[0],eave,pitch,over,slope,trim)
     const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
+    if (p.roof.joined!==undefined) {
+      const [a,b]=[p.ring[p.roof.joined],p.ring[(p.roof.joined+1)%p.ring.length]], heights=planes.map(q=>planeHeight(q,[(a[0]+b[0])/2,(a[1]+b[1])/2]))
+      planes.splice(heights.indexOf(Math.min(...heights)),1)
+    }
     for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
       slope(triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),triangle,plane)
     for (const [ring,hole] of [[p.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
