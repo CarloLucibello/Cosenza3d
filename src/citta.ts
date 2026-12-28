@@ -3,6 +3,7 @@ import { connectedWater } from './acque.ts'
 import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
 import { crossings } from './bridges.ts'
+import { coveredGround, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { lungocrati } from './places/fronti/prospetti.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
@@ -39,6 +40,8 @@ export type Survey={
   cars?:Detections
   /** The trees read on the orthophoto of 2024 (scripts/alberi.py): they take the place of those of the networks. */
   alberi?:Network['trees']
+  /** Where the photographs of the comparisons were taken from. */
+  cameras?:Camera[]
 }
 
 /** What stops the drone and whoever walks. `ground` has the ramp of via degli Stadi, `floor` also the water, `lattice` is the survey they are made from, `sidewalk` is -Infinity off the sidewalks. */
@@ -50,6 +53,8 @@ export type City={
   /** The meshes of the city. Their materials know the photographs only by name. */
   scene:THREE.Scene
   plants:Plant[]
+  /** See `coverReader`. */
+  covered:Uint8Array
   streets:ReturnType<typeof roadSurface>['tables']
   solids:Solids
   map:{roads:Network['roads'], rivers:River[], trees:Network['trees'], outlines:Point[][]}
@@ -62,7 +67,7 @@ function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars,alberi}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars,alberi,cameras=[]}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -87,6 +92,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
   const roads=[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.roads)
   const streets=roadSurface(roads,pavements)
+  const covered=coveredGround(scene,ground), floored=coverReader(covered), open=openViews(cameras,ground)
   await terrain(scene,outer.terrain,[{photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
     {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,true)
@@ -95,12 +101,13 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
     ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
   const obstacle=spatialIndex([...structures,...barriers])
-  const plants=forest(trees,ground,mobile,obstacle)
+  const plants=forest(trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5,crown/14)),ground,mobile,obstacle)
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]
   // Cars are where the orthophoto shows them, 0.3 m from each other; the walls only stop them where they really are.
-  const seen=cars&&parked(cars,{ground,obstacle:spatialIndex([...structures,...barriers],.05),sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:noParking(roads,streets.kinds)})
+  const closed=noParking(roads,streets.kinds)
+  const seen=cars&&parked(cars,{ground,obstacle:spatialIndex([...structures,...barriers],.05),sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:(x,z)=>closed(x,z) || open(x,z,6.5,3.5)})
   const park=seen&&{spots:[...seen.spots],covered:seen.covered}
   const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets,park))
   if (seen && park) {
@@ -111,7 +118,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid:spatialIndex([...structures,...barriers],.05),mobile,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
   joinModels(scene,500)
-  return {scene,plants,streets:streets.tables,
+  return {scene,plants,covered,streets:streets.tables,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.bridges),trunks:trunks(plants)},
     map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings].flatMap(list=>list.map(b=>b.ring)),

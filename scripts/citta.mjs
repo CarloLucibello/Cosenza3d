@@ -20,7 +20,7 @@ export async function prepare(mobile) {
   try {
     const load=async names=>Object.assign({},...await Promise.all(names.map(name=>site.load(`/src/${name}.ts`))))
     const {compact,digest,distant,drawMap,pack,packSolids,skyFile,trim,writeBlocks}=await load(['compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi','blocchi/volta'])
-    const {scene,streets,plants,map,solids}=await site.city()
+    const {scene,streets,plants,covered,map,solids}=await site.city()
     await distant(scene,mobile)
     trim(scene)
     await compact(scene)
@@ -30,6 +30,7 @@ export async function prepare(mobile) {
     add('piante',pack({},new Map([['float:40',{numbers:Float32Array.from(plants.flat(),v=>Math.round(v*1024)/1024)}]])))
     add('strade',pack({},new Map([['long:4',{numbers:Int32Array.from(streets.offsets)}],['float:32',{numbers:streets.segments}]])))
     add('collisioni',packSolids(solids))
+    add('coperto',covered)
     add('cielo',skyFile(solids.ground,solids.structures))
     const tile=createCanvas(1,1)
     drawMap(tile,map)
@@ -58,7 +59,7 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 
 /** The files the city depends on: this code, the data, and the modules reached from those that build it. Changing the interface does not touch it. */
 export function sources() {
-  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp'])
+  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp','docs/riferimenti/confronti/issue-61.json'])
   const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
   const visit=path=>{
     if (found.has(path)) return

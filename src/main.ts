@@ -8,6 +8,7 @@ import { reader, readLights, readMaterials, readTextures, samples } from './bloc
 import { openSolids } from './blocchi/collisioni.ts'
 import { fadeSky, hideSky, showSky } from './cielo.ts'
 import { patchChunks } from './compact.ts'
+import { coverReader } from './coperto.ts'
 import { daylight, photograph } from './daylight.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, rad } from './geo.ts'
@@ -195,7 +196,9 @@ async function start() {
   const onRoad=roadReader(roadTables)
   // Where a pavement is raised over the ground, and not where the class of the ground says so, nothing grows on it.
   const paved=(x:number,z:number)=>onRoad(x,z,7) && airspace.footway(x,z)>airspace.floor(x,z)+.06
-  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,loadClasses(import.meta.env.BASE_URL+'data/suolo.webp'),foliage(import.meta.env.BASE_URL+'data/erba.webp',assets,false))
+  let floored=(_x:number,_z:number)=>false
+  const lawns=Promise.all([loadClasses(import.meta.env.BASE_URL+'data/suolo.webp'),worker.plain(files.coperto)]).then(([classes,covered])=>{ floored=coverReader(covered); return classes })
+  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || floored(x,z) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,lawns,foliage(import.meta.env.BASE_URL+'data/erba.webp',assets,false))
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
