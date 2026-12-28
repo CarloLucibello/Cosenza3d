@@ -136,7 +136,7 @@ async function start() {
   const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(base+files.mappa)).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
   const [branches,textures,solids,plants,streets]=await Promise.all([
     picture('branches'),
-    readTextures(index.textures,name=>picture(name,mobile && name==='asphalt'),name=>loadTexture(base+name,assets)),
+    readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
     counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
   ])
   await stage(downloadShare,'Preparazione del terreno…')

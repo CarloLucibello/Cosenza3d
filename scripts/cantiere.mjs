@@ -15,9 +15,10 @@ function dem(name) {
 export function survey() {
   const [buildings,network,link,district,uptown,hillside,pavements]=['buildings','network','collegamento','ovest','nord','est','marciapiedi'].map(json)
   const heights=Object.fromEntries(['terrain','valley','collegamento','ovest','nord','est'].map(name=>[name,dem(name)]))
+  const prospetti=existsSync(root+'public/data/prospetti.json')?json('prospetti'):undefined
   // The cars read on the orthophoto, six bytes each (scripts/auto.py).
   const cars=existsSync(root+'public/data/auto.bin')?data('auto.bin'):null
-  return {heights,buildings,network,link,district,uptown,hillside,pavements,cars:cars&&{count:cars.length/6,bytes:Uint8Array.from(cars)}}
+  return {heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars:cars&&{count:cars.length/6,bytes:Uint8Array.from(cars)}}
 }
 
 /** `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer. */

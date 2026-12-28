@@ -8,6 +8,8 @@ Per confrontare una piazza in epoche diverse parti dalle [serie fotografiche del
 
 ## Cercare per area
 
+Escludi le schermate Street View anche quando sono ripubblicate da terzi. Controlla la fonte, le filigrane e la data di ripresa. Per [Piazza della Riforma](../places/piazza-della-riforma.md) e le [torri di via degli Stadi](../places/marulla.md#torri-di-via-degli-stadi) sono state ritirate dieci immagini. Il catalogo e il [lettore di serie](../serie.md) riconoscono i dieci file anche sotto altri nomi tramite l’impronta SHA-256. Una copia ricodificata richiede un controllo visivo.
+
 La pagina **Contribuisci** del sito usa la stessa griglia e gli stessi conteggi per una mappa interattiva. Ingrandendo un settore si vedono i soggetti localizzati e le sagome EUBUCCO degli isolati censiti. La posizione di un soggetto è il campo `punto` del catalogo, e il campo `gioco` permette di aprire un'inquadratura nella scena. Le immagini storiche, i dettagli e le vedute dall'alto restano consultabili per ogni soggetto. La mappa pubblica mostra collegamenti alle fonti e alle immagini, date, direzioni e crediti. Può mostrare anche i conteggi delle foto approvate dalla [raccolta privata](../raccolta.md#aggiornare-la-copertura-dellatlante).
 
 Attiva **Punti di scatto** per individuare i settori con posizioni della fotocamera documentate. Nel dettaglio di un settore il simbolo blu indica da dove è stata ripresa ogni foto e la freccia mostra la direzione quando è nota. I riferimenti con posizione pubblicata includono il link **Punto di scatto**, che apre il settore della fotocamera.

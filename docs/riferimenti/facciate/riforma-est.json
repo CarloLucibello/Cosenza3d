@@ -26,44 +26,22 @@
         { "piano": 0, "da": 0, "a": 30.71 },
         { "piano": 1, "da": 0, "a": 30.71 }
       ]
-    },
-    {
-      "id": "qc-286057",
-      "sha256": "7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214",
-      "size": [970, 606],
-      "camera": { "pose": [-626.68, 244.26, -322.47, 113.57, -8.82], "fov": 57.84, "roll": 0.09 },
-      "punti": [
-        { "pixel": [108.5, 287], "muro": [0, 239.6], "nota": "piede dello spigolo nord, quota dal DTM" },
-        { "pixel": [95.5, 160], "muro": [0, 247.9], "nota": "spigolo nord sotto la cornice, quota da gronda LiDAR meno cornice" },
-        { "pixel": [521, 174], "muro": [30.71, 247.9], "nota": "spigolo sud sotto la cornice, quota da gronda LiDAR meno cornice" },
-        { "pixel": [521.5, 272], "muro": [30.71, 239.88], "uso": "verifica", "nota": "piede dello spigolo sud, dietro la tenda" },
-        { "pixel": [521, 220.5], "muro": [30.71, 243.95], "uso": "verifica", "nota": "marcapiano allo spigolo sud" },
-        { "pixel": [102, 221], "muro": [0, 243.95], "uso": "verifica", "nota": "marcapiano allo spigolo nord" },
-        { "pixel": [180, 181], "muro": [4.62, 246.8], "nota": "architrave della prima porta-finestra" },
-        { "pixel": [473.5, 188], "muro": [26.27, 246.8], "nota": "architrave della quinta porta-finestra" }
-      ],
-      "proposte": "unsloth/sam3.1@cd353890",
-      "visibile": [
-        { "piano": 0, "da": 0, "a": 14.5 },
-        { "piano": 0, "da": 19, "a": 30.71 },
-        { "piano": 1, "da": 0, "a": 30.71 }
-      ]
     }
   ],
   "aperture": [
-    { "piano": 0, "s": 4.57, "larghezza": 1.97, "basso": 239.66, "alto": 242.31, "tipo": "F", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
-    { "piano": 0, "s": 10, "larghezza": 1.77, "basso": 239.71, "alto": 242.36, "tipo": "F", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
+    { "piano": 0, "s": 4.57, "larghezza": 1.97, "basso": 239.66, "alto": 242.31, "tipo": "F", "stato": "osservato", "foto": ["qc-95968"] },
+    { "piano": 0, "s": 10, "larghezza": 1.77, "basso": 239.71, "alto": 242.36, "tipo": "F", "stato": "osservato", "foto": ["qc-95968"] },
     { "piano": 0, "s": 15.43, "larghezza": 1.7, "basso": 239.76, "alto": 242.41, "tipo": "F", "stato": "osservato", "foto": ["qc-95968"] },
-    { "piano": 0, "s": 20.95, "larghezza": 1.66, "basso": 239.81, "alto": 242.46, "tipo": "F", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
-    { "piano": 0, "s": 26.16, "larghezza": 1.74, "basso": 239.86, "alto": 242.51, "tipo": "F", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
-    { "piano": 1, "s": 4.62, "larghezza": 1.21, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
-    { "piano": 1, "s": 9.97, "larghezza": 1.23, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
-    { "piano": 1, "s": 15.43, "larghezza": 1.13, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
-    { "piano": 1, "s": 20.98, "larghezza": 1.06, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] },
-    { "piano": 1, "s": 26.27, "larghezza": 1.12, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968", "qc-286057"] }
+    { "piano": 0, "s": 20.95, "larghezza": 1.66, "basso": 239.81, "alto": 242.46, "tipo": "F", "stato": "osservato", "foto": ["qc-95968"] },
+    { "piano": 0, "s": 26.16, "larghezza": 1.74, "basso": 239.86, "alto": 242.51, "tipo": "F", "stato": "osservato", "foto": ["qc-95968"] },
+    { "piano": 1, "s": 4.62, "larghezza": 1.21, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968"] },
+    { "piano": 1, "s": 9.97, "larghezza": 1.23, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968"] },
+    { "piano": 1, "s": 15.43, "larghezza": 1.13, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968"] },
+    { "piano": 1, "s": 20.98, "larghezza": 1.06, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968"] },
+    { "piano": 1, "s": 26.27, "larghezza": 1.12, "basso": 244.05, "alto": 246.8, "tipo": "B", "stato": "osservato", "foto": ["qc-95968"] }
   ],
   "misure": {
-    "balconyWidth": { "valore": 2.4, "stato": "osservato", "nota": "ringhiere sul prospetto del 2018" },
-    "balconyOut": { "valore": 0.6, "stato": "stimato", "nota": "scarto fra ringhiera e finestra nella foto di scorcio, ± 0,2 m" }
+    "balconyWidth": { "valore": 2.4, "stato": "osservato", "nota": "dato preesistente letto sul prospetto storico del 2018; non ricalibrato" },
+    "balconyOut": { "valore": 0.6, "stato": "stimato", "nota": "stima non verificata sul posto, ± 0,2 m; senza una foto ammessa di scorcio" }
   }
 }

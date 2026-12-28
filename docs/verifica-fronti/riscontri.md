@@ -44,7 +44,7 @@ La posa automatica, ricalcolata da segmenti, bordo del cielo e proposte già in 
 
 ## Pose della #61 e tratti sospesi
 
-Le [pose della #61](../riferimenti/confronti/issue-61.json) servono a inquadrare la scena. Applicandole alle guide nei pixel originali, prima degli aggiustamenti locali, lo scarto massimo sulla torre è di 297,6 px da `kennedy-asse` e di 441,3 px da `kennedy-torre`. Per `kennedy-asse` correggere la posa sulla torre lo riduce a 47,5 px. Per `kennedy-torre` il confronto delle aperture usa la sola rettifica. Alla Riforma la posa `riforma-fronte` dà 36,1 px sul tratto sud. Alla Santoro `isonzo-clinica` coincide con la posa manuale.
+Le [pose della #61](../riferimenti/confronti/issue-61.json) servono a inquadrare la scena. Applicandole alle guide nei pixel originali, prima degli aggiustamenti locali, lo scarto massimo sulla torre è di 297,6 px da `kennedy-asse` e di 441,3 px da `kennedy-torre`. Per `kennedy-asse` correggere la posa sulla torre lo riduce a 47,5 px. Per `kennedy-torre` il confronto delle aperture usa la sola rettifica. Alla Santoro `isonzo-clinica` coincide con la posa manuale.
 
 Per ripetere il controllo sostituisci le camere a parità di foto. Ripeti cambiando `bilotti-kennedy` in `vista-kennedy` o `santoro-riscontro`.
 

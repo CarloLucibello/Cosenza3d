@@ -15,6 +15,7 @@ import { addLandmarks } from './landmarks.ts'
 import { terrain, waterways } from './landscape.ts'
 import { sidewalks, type Sidewalks, type Surface } from './marciapiedi.ts'
 import { addPlaces } from './places.ts'
+import { leggiProspetti, usaStrade } from './prospetto.ts'
 import { roadSurface } from './roadSurface.ts'
 import type { Lattice } from './riverbed.ts'
 import { outline, parked, vehicles, type Detections } from './auto.ts'
@@ -31,6 +32,8 @@ import { besideWall, rampGround } from './westRoads.ts'
 export type Survey={
   heights:Record<'terrain'|'valley'|'collegamento'|'ovest'|'nord'|'est',Int16Array>
   buildings:Building[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, pavements:Sidewalks
+  /** Walls read from photographs: footprint id → side → fields of a `Prospetto`. */
+  prospetti?:Parameters<typeof leggiProspetti>[0]
   /** The cars read on the orthophoto, if public/data/auto.bin exists. */
   cars?:Detections
 }
@@ -56,8 +59,10 @@ function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,cars}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
+  leggiProspetti(prospetti)
+  usaStrade(networks.flatMap(n=>n.roads))
   const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est)
   const rivers=networks.flatMap(n=>n.rivers)
   const trees=[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.trees)

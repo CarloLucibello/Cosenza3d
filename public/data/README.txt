@@ -167,12 +167,22 @@ Colore ricampionato e usato per le variazioni di intonaco e pietra.
 https://polyhaven.com/a/worn_mossy_plasterwall
 
 soil.webp — Grass Path 2, Rob Tuytel.
-Colore ricampionato per il suolo e il prato della corte.
+Colore ricampionato per il prato della corte del Castello.
 https://polyhaven.com/a/grass_path_2
 
-asphalt.webp — Asphalt 02, Rob Tuytel.
-Colore ricampionato per la grana e le fessure delle carreggiate.
-https://polyhaven.com/a/asphalt_02
+suolo.webp — classi del suolo su tutta la città: un byte per quadrato di 2 m, con la
+classe (asfalto, lastre, cemento, ghiaia, terra, erba, incolto), la distanza dal muro più
+vicino e i grandi campi sportivi. Ricavate con scripts/suolo-classi.py dall'ortofoto
+AGEA 2024, voli del 23 e 29 giugno 2024, © AGEA, https://geoportale.agea.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ ; dalle strade, i marciapiedi,
+i fiumi e le case di questa cartella; dalle aree (parcheggi, campi, piazze, parchi,
+cantieri) di © OpenStreetMap contributors, ODbL 1.0. Le classi sono una lettura
+dell'ortofoto riga per riga, non una copia: non contengono immagini.
+
+suolo-dettaglio.webp — quattro mappe grigie di 512 px, che si ripetono ogni metro circa:
+prato, erba secca e terra, ghiaia, asfalto e cemento. Derivate dai colori di
+ambientCG, licenza CC0, https://ambientcg.com : Grass004, Ground037, Gravel005 e
+Asphalt031, livellate e ricampionate con scripts/suolo-dettagli.py.
 
 branches.webp — Island Tree 03, Rico Cilliers e Rob Tuytel.
 Quattro gruppi di foglie composti a partire dalla texture con trasparenza.

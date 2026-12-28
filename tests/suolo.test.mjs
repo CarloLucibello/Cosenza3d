@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { readFileSync } from 'node:fs'
+import { classGrid, groundKinds, groundReader, wallDistance } from '../src/classi.ts'
+import { readClasses } from '../scripts/suolo-leggi.mjs'
+
+const json=name=>JSON.parse(readFileSync(new URL('../public/data/'+name,import.meta.url),'utf8'))
+const classes=await readClasses()
+const kindAt=groundReader(classes)
+
+test('La distanza dal muro si legge dai bit 3-6 senza toccare la classe', () => {
+  assert.equal(wallDistance(4<<3),-.2)
+  assert.equal(wallDistance(0),-1.8)
+  assert.equal(wallDistance(5<<3|6),0)
+  assert.equal(wallDistance(8<<3),.75)
+  assert.equal(groundKinds[(8<<3|6|128)&7],'erba')
+})
+
+test('Le classi coprono la città con le quote attese e ogni byte è valido', () => {
+  const share=Object.fromEntries(groundKinds.map(k=>[k,0]))
+  for (const byte of classes) share[groundKinds[byte&7]]++
+  for (const k of groundKinds) share[k]/=classes.length
+  assert.ok(share.ignoto>.05 && share.ignoto<.15,'case '+share.ignoto)
+  assert.ok(share.erba>.2 && share.incolto>.1 && share.asfalto>.1,JSON.stringify(share))
+  assert.ok(share.lastre<.05 && share.ghiaia<.05)
+})
+
+test('Al centro delle case grandi il quadrato è fuori vista, sulle strade larghe è pavimentato', () => {
+  const area=ring=>Math.abs(ring.reduce((sum,[x,z],i)=>sum+x*ring[(i+1)%ring.length][1]-ring[(i+1)%ring.length][0]*z,0))/2
+  const centre=ring=>[ring.reduce((s,p)=>s+p[0],0)/ring.length,ring.reduce((s,p)=>s+p[1],0)/ring.length]
+  const big=json('collegamento.json').buildings.filter(b=>!b.holes?.length && area(b.ring)>400)
+  const hits=big.filter(b=>kindAt(...centre(b.ring))==='ignoto').length
+  assert.ok(big.length>50 && hits/big.length>.85,`${hits}/${big.length}`)
+  const wide=json('collegamento.json').network.roads.filter(([,w])=>w>=8)
+  let paved=0, total=0
+  for (const [path] of wide) for (let i=1;i<path.length;i++) {
+    total++
+    if (['asfalto','lastre','cemento'].includes(kindAt((path[i][0]+path[i-1][0])/2,(path[i][1]+path[i-1][1])/2))) paved++
+  }
+  assert.ok(total>100 && paved/total>.85,`${paved}/${total}`)
+})
+
+test('Il raster ha le dimensioni di classGrid e lascia "ignoto" fuori', () => {
+  assert.equal(classes.length,classGrid.columns*classGrid.rows)
+  assert.equal(kindAt(classGrid.west-10,classGrid.north-10),'ignoto')
+})

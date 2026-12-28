@@ -304,7 +304,7 @@ function catalogue(index:Index,files:Map<string,Uint8Array>,paint:Painted) {
   function texture(t:THREE.Texture) {
     if (known.has(t)) return known.get(t)!
     const record:TextureRecord={settings:{}}, names=uniformNames(t)
-    for (const key of ['wrapS','wrapT','anisotropy','colorSpace','magFilter','minFilter','generateMipmaps'] as const)
+    for (const key of ['wrapS','wrapT','anisotropy','colorSpace','magFilter','minFilter','generateMipmaps','format'] as const)
       // Textures made of numbers have other defaults.
       if (t[key]!==standard[key] || t instanceof THREE.DataTexture) record.settings[key]=t[key]
     if (t.repeat.x!==1 || t.repeat.y!==1) record.repeat=[t.repeat.x,t.repeat.y]

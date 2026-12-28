@@ -20,6 +20,20 @@ test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', ()
   }
 })
 
+test('le schermate Street View non sono nel catalogo né nei confronti attivi', () => {
+  const vietate = new Set([
+    'qc-286057',
+    'torri-negozi', 'torri-incrocio', 'torri-viale', 'torri-logge', 'torri-retro', 'torri-podio', 'torri-cantiere',
+    'ricognizione-torri-stadi-01-orig', 'ricognizione-torri-stadi-02-orig',
+  ])
+  const ids = catalogo().flatMap(z => z.foto.map(f => f.id))
+  assert.deepEqual(ids.filter(id => vietate.has(id)), [])
+  const manifest = JSON.parse(readFileSync(new URL('../docs/riferimenti/confronti/issue-61.json', import.meta.url), 'utf8'))
+  assert.deepEqual(manifest.filter(c => ['riforma-fronte', 'torri-stadi'].includes(c.id)), [])
+  const scheda = JSON.parse(readFileSync(new URL('../docs/riferimenti/facciate/riforma-est.json', import.meta.url), 'utf8'))
+  assert.ok(scheda.aperture.every(a => !a.foto.includes('qc-286057')))
+})
+
 test('si aggiorna una coppia fotografica dal manifesto senza riscrivere il resto dell’issue', () => {
   const coppie = leggiCoppie()
   const selected = seleziona(coppie, ['duomo-portale', 'casali-stazione'])
@@ -111,6 +125,7 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
   assert.throws(() => check({ foto: [{ ...photo, data: '2025-02-29' }] }), /data/)
   assert.throws(() => check({ foto: [{ ...photo, viste: { ignoto: 'alto' } }] }), /ignoto/)
   assert.throws(() => check({ foto: [photo, { ...photo, id: 'copia', immagine: 'https://example.org/2.jpg' }] }), /sha256/)
+  assert.throws(() => check({ foto: [{ ...photo, sha256: '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214' }] }), /Street View/)
   assert.throws(() => check({ foto: [{ ...photo, id: '../altro' }] }), /altro/)
   assert.throws(() => check({ luoghi: { casa: { ...place, sagome: ['assente'] } } }), /sagoma/)
   const part = { ...place, sagome: [shape + ':1'] }

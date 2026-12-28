@@ -18,6 +18,21 @@ const floating=.08
 /** x, z and height of the kerb, the inner edge of the kerbstone and the edge towards the houses. */
 type Section={k:Point, c:Point, b:Point, y:[number,number,number], h:number}
 
+/**
+ * Pavements differ from street to street: tiles of concrete, slabs of stone, old worn concrete, asphalt. The colour multiplies the
+ * texture of the tiles, and the length of the tiles is a multiple of its first coordinate.
+ */
+const kinds:{tint:[number,number,number], stretch:number, weight:number}[]=[
+  {tint:[1,1,1],stretch:1,weight:.38},{tint:[1.12,1.03,.86],stretch:.5,weight:.2},
+  {tint:[.78,.77,.73],stretch:1,weight:.27},{tint:[.4,.41,.43],stretch:7,weight:.15}]
+function kindOf(x:number,z:number) {
+  const rand=random(Math.round(x*3)*7919+Math.round(z*3)*104729+17)
+  let pick=rand()
+  const kind=kinds.find(k=>(pick-=k.weight)<0) ?? kinds[0]
+  const shade=.9+.2*rand()
+  return {...kind,tint:kind.tint.map(v=>v*shade) as [number,number,number]}
+}
+
 /** Height of the terrain as landscape.ts draws it: 5 m triangles, split in three along the banks. */
 function drawn(ground:Ground,dense?:(x:number,z:number)=>boolean):Ground {
   const cache=new Map<number,number>()
@@ -149,6 +164,12 @@ function paving() {
     g.fillStyle=shade(tileColor,15)
     g.fillRect(col*side+.75,base-(row+1)*side+.75,side-1.5,side-1.5)
   }
+  // Dirt that gathers along the kerb.
+  const dirt=g.createLinearGradient(0,base,0,base-.35*scale)
+  dirt.addColorStop(0,'rgba(58,48,36,.42)')
+  dirt.addColorStop(1,'rgba(58,48,36,0)')
+  g.fillStyle=dirt
+  g.fillRect(0,base-.35*scale,size,.35*scale)
   for (let i=0;i<period;i++) {
     g.fillStyle=shade(kerbColor,14)
     g.fillRect(i*scale+.75,base,scale-1.5,size-base)
@@ -168,7 +189,7 @@ export type Surface=Ground & {triangles:number[]}
 
 export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:boolean,dense?:(x:number,z:number)=>boolean):{surface:Surface} {
   const terrain=drawn(ground,dense)
-  const sectors=new Map<string,{position:number[],normal:number[],uv:number[],index:number[]}>()
+  const sectors=new Map<string,{position:number[],normal:number[],uv:number[],color:number[],index:number[]}>()
   const triangles:number[]=[], cells=new Map<number,number[]>()
   const key=(x:number,z:number)=>Math.floor(x/cell)+8192*Math.floor(z/cell)
 
@@ -189,6 +210,7 @@ export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:
     if (samples.length<2) continue
     const first=samples[0], last=samples.at(-1)!
     const closed=first.every((v,i)=>Math.abs(v-last[i])<.001)
+    const variant=kindOf(first[0],first[1])
     const list=sections(terrain,samples)
     let along=0
     for (let i=1;i<list.length;i++) {
@@ -197,8 +219,8 @@ export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:
       along+=Math.hypot(q.k[0]-p.k[0],q.k[1]-p.k[1])
       const id=Math.floor((p.k[0]+q.k[0])/2/sector)+','+Math.floor((p.k[1]+q.k[1])/2/sector)
       let mesh=sectors.get(id)
-      if (!mesh) sectors.set(id,mesh={position:[],normal:[],uv:[],index:[]})
-      const {position,normal,uv,index}=mesh
+      if (!mesh) sectors.set(id,mesh={position:[],normal:[],uv:[],color:[],index:[]})
+      const {position,normal,uv,color,index}=mesh
       // Corners as [x, y, z, u, v], counterclockwise seen from the visible side.
       const quad=(a:number[],b:number[],c:number[],d:number[])=>{
         const base=position.length/3
@@ -208,7 +230,8 @@ export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:
         for (const [x,y,z,u,v] of [a,b,c,d]) {
           position.push(x,y,z)
           normal.push(...n.map(v=>Math.round(127*v/length)))
-          uv.push(u/period,v/period)
+          uv.push(u/period*variant.stretch,v/period)
+          color.push(...variant.tint)
         }
         index.push(base,base+1,base+3,base+1,base+2,base+3)
       }
@@ -241,14 +264,15 @@ export function sidewalks(scene:THREE.Scene,data:Sidewalks,ground:Ground,mobile:
     }
   }
 
-  const material=weather(new THREE.MeshLambertMaterial({map:paving()}),'render')
+  const material=weather(new THREE.MeshLambertMaterial({map:paving(),vertexColors:true}),'render')
   if (material.map) material.map.anisotropy=mobile?4:8
   else material.color.setRGB(.42,.39,.34)
-  for (const [id,{position,normal,uv,index}] of sectors) {
+  for (const [id,{position,normal,uv,color,index}] of sectors) {
     const geometry=new THREE.BufferGeometry()
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(position,3))
     geometry.setAttribute('normal',new THREE.BufferAttribute(Int8Array.from(normal),3,true))
     geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
+    geometry.setAttribute('color',new THREE.Float32BufferAttribute(color,3))
     geometry.setIndex(index)
     const mesh=new THREE.Mesh(geometry,material)
     mesh.name='Marciapiedi '+id
