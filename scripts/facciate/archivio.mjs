@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { catalogo } from '../riferimenti.mjs'
+import { fotoRiservate } from '../isolati/riservate.mjs'
 import { parete } from './geometria.mjs'
 import { STATI, candidati, fondi, modulo, ordina, testo } from './scheda.mjs'
 
@@ -14,6 +15,12 @@ const slug = v => typeof v === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)
 const punto = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite)
 
 export const elenco = () => existsSync(cartella) ? readdirSync(cartella).filter(f => f.endsWith('.json')).map(f => f.slice(0, -5)).sort() : []
+
+function verificaFotoDiLavoro(foto, zone) {
+  const { ids, digests } = fotoRiservate(radice, zone.flatMap(z => z.foto))
+  for (const f of foto)
+    if (ids.has(f.id) || digests.has(f.sha256)) throw Error('Foto riservata al controllo: ' + f.id)
+}
 
 /** Stops on a malformed record. What is only unfinished is up to `mancanze`. */
 export function verifica(scheda, zone = catalogo()) {
@@ -27,6 +34,7 @@ export function verifica(scheda, zone = catalogo()) {
   check(Array.isArray(piani) && piani.length && piani.every(p => p.nome && p.a > p.da), 'piani')
   const catalogate = new Map(zone.flatMap(z => z.foto.map(p => [p.id, p])))
   check(Array.isArray(foto) && foto.length && new Set(foto.map(f => f.id)).size === foto.length, 'foto')
+  verificaFotoDiLavoro(foto, zone)
   for (const f of foto) {
     check(catalogate.get(f.id)?.sha256 === f.sha256, `foto ${f.id}, impronta`)
     check(punto(f.size, 2), `foto ${f.id}, size`)
@@ -53,9 +61,10 @@ const scrivi = (path, text) => { writeFileSync(path + '.parte', text); renameSyn
 export const salva = scheda => scrivi(resolve(cartella, verifica(scheda).id + '.json'), testo({ ...scheda, aperture: ordina([...scheda.aperture ?? []]) }) + '\n')
 
 /** The local copy of a photograph, only if it is the one the catalogue describes. */
-export function percorsoFoto(id, zone = catalogo()) {
+export function percorsoFoto(id, zone = catalogo(), { misura = false } = {}) {
   const zona = zone.find(z => z.foto.some(p => p.id === id)), { sha256 } = zona?.foto.find(p => p.id === id) ?? {}
   if (!sha256) throw new Error('Foto fuori catalogo: ' + id)
+  if (!misura) verificaFotoDiLavoro([{ id, sha256 }], zone)
   const dir = resolve(radice, '.cache/riferimenti', zona.id), file = existsSync(dir) && readdirSync(dir).find(f => f.replace(/\.[^.]+$/, '') === id)
   if (!file) throw new Error(`Scarica prima la foto con npm run riferimenti -- --scarica ${id}`)
   const path = resolve(dir, file)

@@ -6,9 +6,9 @@ export const STATI = ['proposta', 'osservato', 'stimato']
 const GUESS = { finestra: 'W', porta: 'P', vetrina: 'S', serranda: 'G', arco: 'A' }
 const OSTACOLI = ['auto', 'albero', 'persona', 'palo', 'tenda']
 const round = (v, k = 2) => +v.toFixed(k) + 0
-const mediana = list => { const v = [...list].sort((a, b) => a - b), n = v.length; return n ? (v[(n - 1) >> 1] + v[n >> 1]) / 2 : NaN }
+export const mediana = list => { const v = [...list].sort((a, b) => a - b), n = v.length; return n ? (v[(n - 1) >> 1] + v[n >> 1]) / 2 : NaN }
 const lettere = piano => piano ? TIPI.piani : TIPI.terra
-const vicina = (a, b) => a.piano === b.piano && Math.abs(a.s - b.s) < Math.max(.6, Math.min(a.larghezza ?? 1.2, b.larghezza ?? 1.2) / 2)
+export const vicina = (a, b) => a.piano === b.piano && Math.abs(a.s - b.s) < Math.max(.6, Math.min(a.larghezza ?? 1.2, b.larghezza ?? 1.2) / 2)
 export const ordina = list => list.sort((a, b) => a.piano - b.piano || a.s - b.s)
 
 /** Wall → pixels of the original file, with the distances of the control points in pixels and in metres on the wall. */

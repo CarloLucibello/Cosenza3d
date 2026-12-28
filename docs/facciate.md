@@ -38,6 +38,16 @@ Apri l'indirizzo stampato nel terminale. In alto c'è il muro raddrizzato, in ba
 | `npm run facciate -- rivedi <muro>` | Pagina di correzione, solo su questo computer |
 | `npm run facciate -- esporta [muro]` | Scrive i dati per il gioco. Con `--controlla` li confronta soltanto |
 
+## Correggere file e campate
+
+Apri **File e campate** nel pannello di revisione. Le correzioni lavorano sulle proposte già presenti. Dopo averle confrontate con la foto, conferma le aperture dalla sezione **Selezione**. Per tornare indietro usa **Annulla**.
+
+- **Allineamento regolare** propone nuove quote per almeno tre file consecutive con interpiani compatibili e campate che si ripetono. Il pulsante **Mostra anteprima** disegna le nuove posizioni in azzurro sul prospetto. Se corrispondono alla foto, scegli **Applica allineamento**. Lo spostamento conserva altezza, larghezza e tipo delle aperture. Una ringhiera da sola aiuta a individuare la campata. Per la quota servono aperture leggibili sulle altre campate del piano.
+- **Spostamento della fila** applica lo stesso scarto verticale alle proposte del piano scelto. Indica lo scarto in metri. Un valore positivo alza la fila. Se un’apertura uscirebbe dal piano, correggi lo scarto o le quote del piano.
+- **Schema finestre e logge** applica alle proposte sui piani selezionati il tipo che hai scelto per ogni campata. I metri sono i centri dal bordo sinistro del muro. Lascia «—» sulle campate che vuoi conservare.
+
+Le operazioni lasciano intatte le aperture confermate o stimate, i rifiuti e i tratti ignoti. Ogni applicazione conta come una correzione e lascia le aperture allo stato di proposta. Per una facciata con piani irregolari, correggi le quote sul prospetto e usa la fila o le singole aperture. [Prova su due foto di Piazza Kennedy](verifica-fronti/isolati/README.md#allineare-le-file-della-torre).
+
 ## La posa della fotocamera
 
 Per misurare un muro serve sapere da dove è stata scattata la foto. Il programma lo cerca da solo, confrontando la foto con le sagome e le quote LiDAR della città:
@@ -107,7 +117,7 @@ Prova del 28 dicembre 2026. Sulle quattro foto con posa già risolta a mano l'er
 | Riforma, foto del 2018 | 1,8 m | 0,4 m | probabile |
 | Ex clinica Santoro | 0,6 m | 2,2 m | sicura |
 
-La riga della Santoro è stata rifatta sul muro giusto. Sull'isolato sbagliato, dove la cercavamo all'inizio, il programma la dava «incerta» con un punteggio di 30,3. Su quello giusto dà 48,3 e «sicura». Riconosce il palazzo, ma sbaglia la scala: in altezza conviene la posa a mano, che mette la gronda di fronte a mezzo metro dal LiDAR invece che a due.
+La riga della Santoro è stata rifatta sul muro giusto. Sull’isolato sbagliato il programma la dava «incerta» con un punteggio di 30,3. Su quello giusto dà 48,3 e «sicura». La prima lettura della gronda oltre via Monte Santo dava circa mezzo metro di scarto dal rilievo con la posa manuale e due metri con quella automatica. Il [controllo ripetibile su due pixel](verifica-fronti/riscontri.md) usa i piani di tetto ricavati dal LiDAR. Gli scarti massimi sono 1,11 e 1,42 m. Il punteggio di posa da solo lascia aperta la verifica della scala.
 
 Poi undici foto di sei palazzi mai descritti, giudicate a occhio sulla sovrapposizione.
 

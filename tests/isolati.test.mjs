@@ -4,6 +4,8 @@ import { test } from 'node:test'
 import { pianifica, elabora } from '../scripts/isolati.mjs'
 import { delimita, prepara, riscontro, ritaglia } from '../scripts/isolati/tratto.mjs'
 import { catalogo } from '../scripts/riferimenti.mjs'
+import { percorsoFoto, verifica } from '../scripts/facciate/archivio.mjs'
+import { allineamentoRegolare, applicaModificheFile } from '../scripts/facciate/file.mjs'
 
 const muro = { da: [-5, 0], a: [5, 0], basso: 0, alto: 10 }
 const foto = { id: 'strada', size: [400, 200], camera: { pose: [0, 5, 10, 0, 0], fov: 90 } }
@@ -98,6 +100,60 @@ test('La seconda vista verifica i centri senza segmentare e rifiuta la foto di p
   assert.equal(r.verifica.apertureMancanti, 15)
   assert.equal(r.scheda, undefined)
   assert.throws(() => elabora(piano, assert.fail, () => ({ ...scheda, foto: [piano[0].esito.foto] })), /già usato/)
+})
+
+test('La scala indicata blocca anche una rettifica locale finché la gronda è incoerente', () => {
+  const m = leggi('isolati/santoro-riscontro')
+  const [piano] = pianifica(m, zone)
+  assert.equal(piano.esito.metodo, 'posa')
+  assert.equal(piano.esito.controlli.scala.stato, 'compatibile')
+  assert.deepEqual(piano.muro, piano.precedente.muro)
+  const f = m.fronti[0]
+  assert.throws(() => pianifica({ ...m, fronti: [{ ...f, lato: 1 }] }, zone), /muro intero/)
+  f.guide.push([239.38, [10, 1393], [1290, 1583]])
+  m.foto[0].camera = m.automatica
+  assert.equal(delimita(piano.muro, m.foto[0], f).metodo, 'rettifica')
+  const [r] = elabora(pianifica(m, zone), assert.fail)
+  assert.equal(r.metodo, 'fermo')
+  assert.equal(r.controlli.scala.stato, 'scarto')
+  assert.equal(r.scheda, undefined)
+  f.scala.pixel = []
+  const [incerto] = elabora(pianifica(m, zone), assert.fail)
+  assert.equal(incerto.metodo, 'fermo')
+  assert.equal(incerto.controlli.scala.stato, 'incerto')
+})
+
+test('Le file della torre migliorano la seconda vista senza cambiare la scheda né usare foto riservate', () => {
+  const m = leggi('isolati/vista-kennedy')
+  const piano = pianifica(m, zone, true)
+  const scheda = verifica(leggi('isolati/proposte/kennedy-torre-nord'), zone)
+  const prima = structuredClone(scheda)
+  const conta = ({ verifica: v }) => [v.denominatori.abbinate, v.apertureMancanti, v.apertureSpurie]
+  const [r] = elabora(piano, assert.fail, () => scheda)
+  assert.equal(r.anteprima.spostate, 23)
+  assert.deepEqual(conta(r), [9, 6, 6])
+  assert.deepEqual(conta(r.anteprima), [15, 0, 0])
+  const fronte = leggi('isolati/bilotti-kennedy').fronti.find(f => f.id === scheda.id)
+  const corretta = applicaModificheFile(scheda, allineamentoRegolare(scheda).modifiche)
+  for (const s of [scheda, corretta]) assert.deepEqual(conta(riscontro(s, s.foto[0], fronte)), [15, 0, 0])
+  assert.deepEqual(elabora(piano, assert.fail, () => corretta)[0].verifica, r.anteprima.verifica)
+  assert.deepEqual(prima, scheda)
+  m.controllo = [m.foto[0].id]
+  const [riservato] = elabora(pianifica(m, zone, true), assert.fail, () => scheda)
+  assert.equal(riservato.anteprima, undefined)
+  assert.deepEqual(riservato.verifica, r.verifica)
+  m.controllo = [scheda.foto[0].id]
+  assert.throws(() => elabora(pianifica(m, zone, true), assert.fail, () => scheda), /riservata/)
+})
+
+test('La revisione di una facciata blocca anche le copie di foto riservate prima della lettura', () => {
+  const controllo = leggi('isolati/bilotti-kennedy').controllo[0]
+  const f = zone.flatMap(z => z.foto).find(p => p.id === controllo)
+  const alias = { ...f, id: 'copia' }
+  const catalogo = [...zone, { foto: [alias] }]
+  assert.throws(() => percorsoFoto(controllo, zone), /riservata/)
+  assert.throws(() => percorsoFoto(alias.id, catalogo), /riservata/)
+  assert.throws(() => verifica({ id: 'fronte', nome: 'Test', muro, sagome: ['a'], piani: [{ nome: 'terra', da: 0, a: 10 }], foto: [alias] }, catalogo), /riservata/)
 })
 
 test('La retrospettiva usa gli stessi centri di lavoro per la #105 e per le nuove proposte', () => {

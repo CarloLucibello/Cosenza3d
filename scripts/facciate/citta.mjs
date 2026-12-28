@@ -17,12 +17,17 @@ export function citta() {
 /** Footprint by id, or every part of it when the id has no suffix. */
 export const sagome = ids => citta().edifici.filter(b => ids.includes(b.id) || ids.includes(b.id.split(':')[0]))
 
+export function quotaTetto({ ring, roof }, [x, z]) {
+  const [x0, z0] = ring[0]
+  return Math.min(...roof.map(([u, v, w]) => u * (x - x0) + v * (z - z0) + w))
+}
+
 /** A side of a footprint as the wall of a record: left to right from the street, from the pavement to the eaves. */
 export function muroDi(b, i) {
   const { ground } = citta(), { ring } = b, n = ring.length, p = ring[i], q = ring[(i + 1) % n]
   const turn = Math.sign(ring.reduce((s, a, k) => { const c = ring[(k + 1) % n]; return s + a[0] * c[1] - c[0] * a[1] }, 0)), fuori = [(q[1] - p[1]) * turn, -(q[0] - p[0]) * turn]
   const [da, a] = (q[0] - p[0]) * fuori[1] - (q[1] - p[1]) * fuori[0] > 0 ? [p, q] : [q, p]
-  const tetto = ([x, z]) => b.roof ? Math.min(...b.roof.map(([u, v, w]) => u * (x - ring[0][0]) + v * (z - ring[0][1]) + w)) : ring.reduce((s, r) => s + ground(...r), 0) / n + b.h
+  const tetto = p => b.roof ? quotaTetto(b, p) : ring.reduce((s, r) => s + ground(...r), 0) / n + b.h
   const round = v => +v.toFixed(2)
   return { da, a, basso: round(Math.min(ground(...p), ground(...q))), alto: round((tetto(p) + tetto(q)) / 2) }
 }

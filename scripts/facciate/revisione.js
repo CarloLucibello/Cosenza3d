@@ -1,5 +1,6 @@
 // Review page of one wall. The geometry and the checks are those of geometria.mjs and scheda.mjs, which also fill and export the record.
 import { adattaPosa, applica, parete, raddrizza, risoluzione } from './geometria.mjs'
+import { allineamentoRegolare, applicaModificheFile, campateRipetute, spostaFila, tipiPerCampata } from './file.mjs'
 import { TIPI, allineamento, campate, colonne, mancanze, modulo } from './scheda.mjs'
 
 const $ = id => document.getElementById(id)
@@ -22,6 +23,8 @@ const S = {
   slittamento: 0, conflitto: null, esito: {}, calcolo: false, drag: null, tip: null, inquadra: true, crop: new Map(),
   fisse: new Map(), candidate: new Map(), rifare: new Set(), regolazione: false, ricerca: null, rifinendo: false, mostraCitta: false, citta: null, cittaSeq: 0, cittaErrore: '',
 }
+const lavoroFile = () => ({ anteprima: false, proposta: null, piano: 0, delta: '', piani: new Set(), tipi: new Map(), centri: '' })
+S.lavoroFile = lavoroFile()
 let P = null, Q = null, dpr = 1
 
 // ---------- small helpers ----------
@@ -71,6 +74,7 @@ function imposta(scheda, impronta) {
   lavoro.aperture ??= []
   Object.assign(S, { scheda: lavoro, tempiPrima: tempi, base: JSON.stringify(lavoro), impronta, annulla: [], ripeti: [], ultimo: null, conflitto: null, slittamento: 0, hover: null, hoverPunto: null, piatta: null, esito: {}, tempo: new Map(), crop: new Map(), fisse: new Map(), candidate: new Map(), rifare: new Set(), citta: null })
   S.sel = new Set()
+  S.lavoroFile = lavoroFile()
   S.L = parete(lavoro.muro).lunghezza
   ricalcola()
   document.title = 'Revisione · ' + lavoro.nome
@@ -118,6 +122,7 @@ function manuale(a) {
 function fine(pre, { chiave, unisci, conta = true } = {}) {
   ordina()
   if (JSON.stringify(S.scheda) === pre) return false
+  S.lavoroFile.anteprima = false
   if (!unisci) { S.annulla.push(pre); if (S.annulla.length > 300) S.annulla.shift() }
   S.ripeti = []
   S.ultimo = chiave ? { chiave, t: Date.now() } : null
@@ -133,6 +138,7 @@ function modifica(fn, { chiave, conta } = {}) {
 }
 function ripristina(json) {
   S.scheda = JSON.parse(json)
+  S.lavoroFile.anteprima = false
   S.sel = new Set()
   S.hover = null
   S.ultimo = null
@@ -637,6 +643,17 @@ function disegnaProspetto() {
     if (ax1 - ax0 > 14 && ay1 - ay0 > 16) testo(g, a.tipo, (ax0 + ax1) / 2, (ay0 + ay1) / 2 + 5, { size: Math.min(18, (ax1 - ax0) * .8), bold: true, align: 'center', colore: '#fff' })
     if (a.dubbi?.length) testo(g, '!', ax1 - 7, ay0 + 14, { size: 14, bold: true, colore: '#ffb020', align: 'center' })
   }
+  const { anteprima, proposta } = S.lavoroFile
+  if (anteprima && proposta) {
+    g.strokeStyle = '#6cb0ff'
+    g.lineWidth = 2
+    g.setLineDash([4, 3])
+    for (const a of proposta.modifiche.values()) {
+      const [x0, y0, x1, y1] = rettangolo(a)
+      g.strokeRect(x0, y0, x1 - x0, y1 - y0)
+    }
+    g.setLineDash([])
+  }
   // Ruler.
   const passo = [.5, 1, 2, 5, 10, 20].find(p => p * P.scala >= 56) ?? 20
   g.strokeStyle = '#6a6f78'
@@ -989,6 +1006,80 @@ function selezionaFila() {
   richiedi()
 }
 
+function applicaFile(calcola) {
+  try {
+    const modifiche = calcola()
+    if (!modifiche.size) return messaggio('Nessuna proposta da modificare.')
+    modifica(() => {
+      S.scheda = applicaModificheFile(S.scheda, modifiche)
+      S.sel = new Set([...S.sel].map(a => modifiche.get(a) ?? a))
+      S.hover = null
+    })
+    messaggio(`${modifiche.size} proposte modificate. Verificale prima di confermarle.`)
+  } catch (e) { messaggio(e.message, true) }
+}
+
+function pannelloFile() {
+  const lavoro = S.lavoroFile, { piani, aperture } = S.scheda
+  const proposte = aperture.filter(a => a.stato === 'proposta')
+  const proposta = allineamentoRegolare(S.scheda)
+  lavoro.proposta = proposta
+  const campate = campateRipetute(S.scheda)
+  const centri = campate.map(c => c.s).join(',')
+  if (centri !== lavoro.centri) {
+    lavoro.centri = centri
+    lavoro.tipi.clear()
+  }
+  const disponibili = new Set(proposte.map(a => a.piano))
+  if (!disponibili.has(lavoro.piano)) lavoro.piano = disponibili.values().next().value ?? 0
+  const residenziali = [...disponibili].filter(i => i > 0).sort((a, b) => a - b)
+  ricostruisci($('sez-file'), [
+    h('h3', null, 'Allineamento regolare'),
+    proposta
+      ? [h('p', null, `${proposta.modifiche.size} proposte dal piano ${nomePiano(proposta.piani[0])} al piano ${nomePiano(proposta.piani.at(-1))}. Passo ${num(proposta.passo)} m.`),
+        h('div', { class: 'azioni' },
+          bottone(lavoro.anteprima ? 'Nascondi anteprima' : 'Mostra anteprima', () => { lavoro.anteprima = !lavoro.anteprima; richiedi() }, { k: 'anteprima-file' }),
+          bottone('Applica allineamento', () => applicaFile(() => allineamentoRegolare(S.scheda)?.modifiche ?? new Map()), { disabilitato: !lavoro.anteprima, k: 'applica-file' })),
+        lavoro.anteprima ? h('p', { class: 'tenue' }, 'I contorni azzurri mostrano le nuove quote sul prospetto.') : null]
+      : h('p', { class: 'tenue' }, 'Nessuna sequenza regolare da proporre.'),
+    h('h3', null, 'Spostamento della fila'),
+    h('div', { class: 'riga' },
+      h('label', { class: 'campo' }, h('span', null, 'Piano'), h('select', {
+        'data-k': 'piano-fila', disabled: !disponibili.size, value: String(lavoro.piano), onchange: e => { lavoro.piano = +e.target.value },
+      }, piani.map((p, i) => disponibili.has(i) ? h('option', { value: String(i) }, p.nome) : null))),
+      h('label', { class: 'campo' }, h('span', null, 'Sposta di (m)'), h('input', {
+        id: 'delta-fila', type: 'number', step: .01, value: lavoro.delta, placeholder: '±0,00', 'data-k': 'delta-fila',
+        disabled: !disponibili.size, oninput: e => { lavoro.delta = e.target.value },
+      }))),
+    bottone('Sposta la fila', () => applicaFile(() => spostaFila(S.scheda, lavoro.piano, $('delta-fila').valueAsNumber)), {
+      disabilitato: !disponibili.size, k: 'sposta-fila',
+    }),
+    h('h3', null, 'Schema finestre e logge'),
+    residenziali.length
+      ? [h('p', { class: 'tenue' }, 'Scegli i piani e il tipo per ciascuna campata, indicata in metri dal bordo sinistro.'),
+        h('div', { class: 'riga' }, residenziali.map(i => h('label', { class: 'campo' },
+          h('input', { type: 'checkbox', 'data-k': 'schema-piano-' + i, checked: lavoro.piani.has(i), onchange: e => {
+            if (e.target.checked) lavoro.piani.add(i)
+            else lavoro.piani.delete(i)
+            richiedi()
+          } }), piani[i].nome))),
+        h('div', { class: 'campate' }, campate.map(({ s, list }, i) => list.some(a => a.stato === 'proposta')
+          ? h('label', { class: 'campo' }, num(s), h('select', {
+            'aria-label': `Tipo della campata a ${num(s)} m`, 'data-k': 'schema-campata-' + i, value: lavoro.tipi.get(i) ?? '', onchange: e => {
+              if (e.target.value) lavoro.tipi.set(i, e.target.value)
+              else lavoro.tipi.delete(i)
+              richiedi()
+            },
+          }, h('option', { value: '' }, '—'), h('option', { value: 'W' }, 'Finestra'), h('option', { value: 'L' }, 'Loggia')))
+          : null)),
+        bottone('Applica lo schema', () => applicaFile(() => tipiPerCampata(S.scheda, lavoro.piani, lavoro.tipi)), {
+          disabilitato: !residenziali.some(i => lavoro.piani.has(i)) || !lavoro.tipi.size, k: 'applica-schema',
+        })]
+      : h('p', { class: 'tenue' }, 'Servono proposte su almeno un piano superiore.'),
+    h('p', { class: 'tenue' }, 'Le operazioni modificano le proposte fuori dai tratti ignoti e dalle posizioni scartate.'),
+  ])
+}
+
 function pannelloMancanze() {
   const { aperture } = S.scheda, conta = s => aperture.filter(a => a.stato === s).length
   let problemi
@@ -1174,6 +1265,7 @@ function flush() {
     pannelloMancanze()
     pannelloSelezione()
     pannelloProposte()
+    pannelloFile()
     pannelloAllineamento()
     pannelloTratti()
     pannelloEsporta()
