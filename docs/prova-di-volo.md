@@ -410,6 +410,22 @@ Nei due voli guidati nessun dettaglio visibile entro 250 m è arrivato in ritard
 
 Il confronto di 72 viste, da telefono e da computer, mostra due sole differenze riconoscibili: le scritte dipinte usano caratteri inclusi nel progetto, uguali su ogni dispositivo, e sul telefono le case oltre 1200 m sono blocchi semplici dello stesso colore. [Viste affiancate](volo/blocchi-prima-dopo.jpg) · [Blocchi in memoria](volo/citta-a-blocchi.jpg)
 
+### Piazza della Riforma
+
+Casa bassa, chiosco, pavimento e gradoni di [Piazza della Riforma](places/piazza-della-riforma.md), 28 dicembre 2026. Stesso computer e stesso metodo della città a blocchi. "Prima" è `main` a `091e6a1`.
+
+| Impostazioni da telefono, massimi nei voli guidati | Prima | Dopo | Nuovo limite |
+|---|---:|---:|---:|
+| Chiamate di disegno | 226 | 231 | 460 |
+| Triangoli | 753.592 | 753.522 | 1.510.000 |
+| Chiamate nel fotogramma delle ombre | 511 | 521 | 1.030 |
+| Texture | 101 MB | 101 MB | 204 MB |
+| Geometrie | 59 MB | 59 MB | 120 MB |
+
+**I limiti sono raddoppiati per scelta**, per fare posto ad altri luoghi. Superano gli obiettivi usati finora, 300 chiamate, 800.000 triangoli e 250 MB in tutto, e il collaudo non segnala più gli aumenti piccoli: confronta ogni misura con l'ultima di questa pagina. Prima di avvicinarsi ai nuovi valori serve una prova su telefoni reali.
+
+Fuori dalla piazza le 72 viste di confronto restano uguali, con una differenza massima dello 0,04% dei pixel.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

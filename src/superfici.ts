@@ -29,7 +29,7 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
         float shade=h21(floor(q))-.5, hue=h21(floor(q)+71.)-.5;
         vec3 stone=vec3(shade*(setts?.52:.29))+hue*vec3(.21,.015,-.09);
         if (!setts && (vStyle>2.5 || vStyle<.5)) stone*=.38;
-        if (seamless) { stone=vec3(.4*chip*(1.-smoothstep(.004,.02,max(fwidth(vStone.x),fwidth(vStone.y))))); joint=0.; }
+        if (seamless) { stone=vec3(.55*chip*(1.-smoothstep(.004,.03,max(fwidth(vStone.x),fwidth(vStone.y))))); joint=0.; }
         if (vStyle>2.5 && vStyle<3.5)
           stone+=.09*cos(vStone.x*125.664)*(1.-smoothstep(.03,.16,pixel.x));
         diffuseColor.rgb*=1.+detail*(stone+chip*.09+joint*(setts?.32:-.33));
