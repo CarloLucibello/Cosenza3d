@@ -33,7 +33,7 @@ export type Building = {
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'prospetti',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'prospetti'|'reliefs',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -209,7 +209,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),prospetti:{...makeBatch(),bay:[]},notes})
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     const profile=b.profile
@@ -218,8 +218,9 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       if (!standIns.has(blockKey)) standIns.set(blockKey,[])
       standIns.get(blockKey)!.push([b.ring,b.h,tones(b) ?? {wall:new THREE.Color(profile?.wall??b.wall??'#eadfc7'),roof:new THREE.Color(profile?.cover??b.cover??(shape.kind==='flat'?'#aaa49b':'#927c6a'))}])
     }
-    const modern=profile && (b.modern || profile.era>=10) && !b.wall && !b.ring.some(p=>shopEdges?.has(p))
-    if (district || modern) {
+    // The old town too goes through the generator of the façades, except the walls of the shops that have their own models.
+    const generic=profile && !b.ring.some(p=>shopEdges?.has(p))
+    if (district || generic) {
       apartmentBlock(sector,b,looks.get(houseKey(b))!,shape,mobile,ground,district,fronts?.[b.id])
       continue
     }
@@ -477,7 +478,9 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
   for (const [key,sectors] of blocks) {
     const zone=new THREE.Box3()
     for (const {walls,roofs,terraces,prospetti} of sectors) for (const batch of [walls,roofs,terraces,prospetti]) zone.union(boundsOf(batch))
-    for (const {eaves,details,fixtures,rails,fronts} of sectors) {
+    for (const {eaves,details,fixtures,rails,fronts,reliefs} of sectors) {
+      // Sills and copings stick out a few centimetres: they matter only to someone close to the wall.
+      if (reliefs.positions.length && !mobile) add('Rilievi',geometry([reliefs]),plain,{zone:boundsOf(reliefs),range:70})
       if (fronts) for (const front of fronts) {
         if (!district) Object.assign(front.userData,{zone,range:afar})
         scene.add(front)

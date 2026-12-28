@@ -1,9 +1,9 @@
 import * as THREE from 'three'
-import { box, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
+import { box, down, mitre, outline, overhang, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
-import { apertura, balconyCode, classifica, coloreMuro, colonne, completa, corniceCode, hash, letteraAl, osservato, pack, plinthCode, shutterCode,
+import { apertura, balconyCode, classifica, coloreMuro, colonne, completa, corniceCode, hash, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
   type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
 import type { Front } from './segni.ts'
 
@@ -29,7 +29,7 @@ type Look={
 const white=new THREE.Color('#e7e3d9'), iron=new THREE.Color('#4b4845')
 const tank=['#d9d8d2','#8fa0ab','#b9b6ae'].map(c=>new THREE.Color(c))
 const canvas=['#668270','#d2b686','#b17862','#e1d7bc'].map(c=>new THREE.Color(c))
-const brickRail=new THREE.Color('#a05f48'), glassRail=new THREE.Color('#9fb7bf')
+const brickRail=new THREE.Color('#8f6c5d'), glassRail=new THREE.Color('#9fb7bf')
 const rows:Record<Family,number>={mattoni:0,intonaco:1,fasce:2,nastro:3,tapparelle:4,casa:5,capannone:6}
 export const houseKey=(b:Building)=>b.id.split(':')[0]+':'+(b.look??'')
 
@@ -83,7 +83,7 @@ export function blockColours(data:Building[]) {
   return (b:Building)=>{
     const look=looks.get(houseKey(b))
     if (!look) return
-    const wall=new THREE.Color(coloreMuro(hash(b.id.split(':')[0]),'#'+look.wall.getHexString(),look.family==='mattoni')).multiply(plainWall)
+    const wall=new THREE.Color(coloreMuro(hash(b.id.split(':')[0]),'#'+look.wall.getHexString(),look.family==='mattoni',tintaStrada(b.ring))).multiply(plainWall)
     return {wall,roof:new THREE.Color(b.profile?.cover??b.cover??look.deck)}
   }
 }
@@ -206,7 +206,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         const profile=b.profile
         const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i],era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
           piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:'#'+look.wall.getHexString(),area:Math.abs(signedArea(b.ring)),
-          pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge}
+          pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:tintaStrada(b.ring)}
         const prospetto=completa(hole?undefined:osservato(b.id,i),context)
         const widths=prospetto.bayWidths, bays=widths.length
         const edges=[0]
@@ -245,7 +245,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           }
           const record:Campata={
             width:widths[k],storey,floors:Math.min(15,floors),groundHeight:upper?0:Math.min(7.9,split-foot),
-            ground,column:entry.column,top:entry.top,seed:hash(b.id+'|'+i+'|'+k)&255,sign:Math.max(0,word),signPart:0,
+            ground,column:entry.column,top:entry.top,seed:hash(b.id+'|'+i+'|'+k)&255,sign:Math.max(0,word),plinthHeight:prospetto.plinthHeight,
             material:prospetto.brick?1:0,shutter:shutterCode(prospetto.shutter),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
             balcony:balconyCode(prospetto.balcony),size:hash(b.id+i+'s'+k)%4,sill:prospetto.sill,hood:prospetto.hood,plinth:plinthCode(prospetto.plinth),
             cornice:corniceCode(prospetto.cornice),exceptions:entry.exceptions,pilasters:prospetto.pilasters,
@@ -260,6 +260,37 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         })
         const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i],era:profile?.era??11,use:profile?.use??'residential',
           bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
+        if (!mobile) {
+          const stone=prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)
+          const dark=stone.clone().multiplyScalar(.6), out=prospetto.sill>1?.1:.06
+          const at=(t:number,y:number,d:number):Vec=>{
+            const [x,z]=spot(t)
+            return [x+normal[0]*d,y,z+normal[1]*d]
+          }
+          // A box of stone from t0 to t1 and from y0 to y1, standing out by d.
+          const slab=(t0:number,t1:number,y0:number,y1:number,d:number,color=stone)=>{
+            quad(sector.reliefs,at(t0,y0,d),at(t1,y0,d),at(t1,y1,d),at(t0,y1,d),color,facing)
+            quad(sector.reliefs,at(t0,y1,0),at(t1,y1,0),at(t1,y1,d),at(t0,y1,d),color,up)
+            quad(sector.reliefs,at(t0,y0,0),at(t0,y0,d),at(t1,y0,d),at(t1,y0,0),dark,down)
+            for (const [t,s] of [[t0,-1],[t1,1]] as [number,number][])
+              quad(sector.reliefs,at(t,y0,0),at(t,y0,d),at(t,y1,d),at(t,y1,0),color,[s*normal[1]*turn*-1,0,s*normal[0]*turn])
+          }
+          if (prospetto.sill>0) entries.forEach((entry,k)=>{
+            const {floors,base}=stepped[bayBand[k]], mid=(edges[k]+edges[k+1])/2
+            if (top<=base+.001) return
+            for (let j=0;j<floors;j++) {
+              const letter=letterOf(k,j), hole='WA'.includes(letter)?apertura(letter,widths[k],storey,j===0):null
+              if (!hole) continue
+              const y=top-(j+1)*storey+hole.low, half=hole.width/2/length+(out*.9)/length
+              slab(mid-half,mid+half,y-.07,y-.01,out)
+            }
+          })
+          // The coping of a parapet and the cornice of a flat roof.
+          if (parapet && prospetto.cornice!=='nessuna') {
+            const big=prospetto.cornice==='cornicione'
+            slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big?stone:wall.clone().lerp(white,.2))
+          }
+        }
         entries.forEach((entry,k)=>{
           const {foot,floors,split,base}=stepped[bayBand[k]], w=widths[k], mid=(edges[k]+edges[k+1])/2
           if (top<=base+.001) return
@@ -303,6 +334,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         if (!joined) quad(fixtures,at(inner[k],h0),at(edge[k],h0),at(edge[k],h1),at(inner[k],h1),color,k?along:back)
       })
       quad(fixtures,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
+      if (!mobile) quad(fixtures,at(inner[0],-.19),at(edge[0],-.19),at(edge[1],-.19),at(inner[1],-.19),look.slab.clone().multiplyScalar(.62),down)
       const solid=kind==='pieno' || kind==='mattoni' || kind==='vetro'
       // Phones draw parapets only.
       if (solid || mobile) {

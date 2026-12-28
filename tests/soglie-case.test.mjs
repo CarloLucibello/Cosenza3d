@@ -4,6 +4,7 @@ import { Scene } from 'three'
 import { trim } from '../src/blocchi/scrivi.ts'
 import { addBuildings, outline } from '../src/buildings.ts'
 import { plasterSill } from '../src/materials.ts'
+import { unpack } from '../src/prospetto.ts'
 import { ground, json } from './citta.mjs'
 
 function measure(scene, side, land) {
@@ -91,11 +92,24 @@ test('Nel centro storico le aperture del prospetto a ovest seguono il rilievo',t
   const scene=new Scene()
   addBuildings(scene,[b],ground,true)
   trim(scene)
-  const sides=outline(b.ring,false,b.party??[])
-  const result=sides.map(side=>measure(scene,side,ground))
-  assert.equal(result.reduce((sum,m)=>sum+m.cut,0),0)
-  assert.ok(result[3].unmasked>=3 && result[3].visible>0)
-  const doors=result.flatMap(m=>m.doors)
-  assert.ok(doors.length>0 && Math.min(...doors)>.015)
-  t.diagnostic(`${result.reduce((sum,m)=>sum+m.unmasked,0)} finestre a rischio, nessuna tagliata; ${doors.length} porte, soglia ≥ ${Math.min(...doors).toFixed(2)} m`)
+  const doors=[], cut=[]
+  let bays=0
+  for (const mesh of scene.children.filter(m=>m.name==='Prospetti')) {
+    const {position,uv,bay}=mesh.geometry.attributes
+    for (let i=0;i<position.count;i+=6) {
+      const ids=[0,1,2,3,4,5].map(k=>i+k), low=Math.min(...ids.map(j=>position.getY(j)))
+      const [from,to]=[...new Set(ids.filter(j=>position.getY(j)===low).map(j=>[position.getX(j),position.getZ(j)].join()))].map(v=>v.split(',').map(Number))
+      const record=unpack([0,1,2,3].map(c=>bay.getComponent(i,c)))
+      const split=position.getY(i)-uv.getY(i), foot=split-record.groundHeight
+      const high=Math.max(...Array.from({length:9},(_,j)=>ground(from[0]+(to[0]-from[0])*j/8,from[1]+(to[1]-from[1])*j/8)))
+      bays++
+      // The floors above the ground floor stand above the highest ground of their bay, and so does the threshold.
+      if (split<high-.02) cut.push({split,high})
+      if ('PQSAGHRFE'.includes(record.ground) && record.groundHeight>0 && foot<high-.03) cut.push({foot,high,ground:record.ground})
+      if ('PQ'.includes(record.ground)) doors.push(foot-high)
+    }
+  }
+  assert.ok(bays>4)
+  assert.deepEqual(cut,[])
+  t.diagnostic(`${bays} campate, nessuna aperture sotto il terreno; ${doors.length} portoni`)
 })

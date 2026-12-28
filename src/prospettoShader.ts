@@ -21,10 +21,12 @@ export const vertexDeclarations=/* glsl */`
   attribute vec4 bay;
   flat varying vec4 vBay;
   varying vec2 vWall;
+  varying vec3 vWorld;
 `
 export const vertexBody=/* glsl */`
   vBay=bay;
   vWall=uv;
+  vWorld=(modelMatrix*vec4(transformed,1.)).xyz;
 `
 
 export const fragmentDeclarations=(phone:boolean)=>/* glsl */`
@@ -41,6 +43,7 @@ float patches(vec2 p) {
 uniform sampler2D signs;
 flat varying vec4 vBay;
 varying vec2 vWall;
+varying vec3 vWorld;
 ${list('shutterPalette',shutters)}
 ${list('framePalette',frames)}
 ${list('rollerPalette',rollers)}
@@ -48,10 +51,12 @@ ${list('doorPalette',doors)}
 ${list('garagePalette',garages)}
 vec2 gF, gDx, gDy;
 vec3 gV, gVw, gNw, gTw;
+float gSunDirN, gPlinthH;
 vec3 gCol, gEmit, gWall, gSkyHi, gSkyLo, gSunDir, gSunCol, gFrame, gShutter;
 float gW, gSt, gSeed, gDepth, gSize, gSill, gHood, gDirt, gGd;
-int gShutterKind;
+int gShutterKind, gFamily;
 bool gFlip;
+float gWx, gWy, gSunOn, gSunT;
 
 float h2(float a,float b){ return speck(vec2(a,b)); }
 float cov(float x,float a,float b,float f){
@@ -69,7 +74,7 @@ float arch(vec2 p,vec2 lo,vec2 hi){
 void paint(vec3 c,float a){ gCol=mix(gCol,c,clamp(a,0.,1.)); }
 vec3 slatted(vec3 c,float y,float pitch,float f){
   float s=abs(fract(y/pitch)-.5)*2.;
-  return c*(1.-.22*smoothstep(.45,.95,s)*(1.-smoothstep(.15,.9,f/pitch)));
+  return c*(1.-.36*smoothstep(.4,.95,s)*(1.-smoothstep(.2,1.,f/pitch)));
 }
 
 // Sky as the glass sees it. The sun shows as a glint only on the panes tilted the right way.
@@ -77,7 +82,7 @@ vec3 reflection(float seed,out vec3 glint){
   vec3 R=reflect(-gVw,gNw);
   vec2 tilt=(vec2(h2(seed,31.),h2(seed,32.))-.5)*vec2(.2,.12);
   R=normalize(R+gTw*tilt.x+vec3(0.,tilt.y,0.));
-  float fres=.07+.93*pow(1.-clamp(dot(gVw,gNw),0.,1.),4.);
+  float fres=.05+.95*pow(1.-clamp(dot(gVw,gNw),0.,1.),5.);
   vec3 sky=mix(gSkyLo,gSkyHi,smoothstep(-.05,.75,R.y));
   vec3 street=gSkyLo*.32;
   vec3 seen=mix(street,sky,smoothstep(-.14,.1,R.y));
@@ -104,7 +109,7 @@ vec3 room(vec2 q,vec2 lo,vec2 hi,float seed){
 }
 
 // The leaf of a window: glass over a room, with a frame and bars. emit is the reflection.
-vec3 pane(vec2 q,vec2 lo,vec2 hi,float seed,out vec3 emit){
+vec3 pane(vec2 q,vec2 lo,vec2 hi,float seed,float shade,out vec3 emit){
   float ft=.05;
   float glass=rect(q,lo+ft,hi-ft);
   float w=hi.x-lo.x, h=hi.y-lo.y, mid=(lo.x+hi.x)*.5;
@@ -114,26 +119,37 @@ vec3 pane(vec2 q,vec2 lo,vec2 hi,float seed,out vec3 emit){
   float frameCov=clamp(1.-glass+bars,0.,1.);
   vec3 glint;
   vec3 sky=reflection(seed,glint);
-  emit=(sky+glint)*glass*(1.-bars);
-  return mix(room(q,lo,hi,seed),gFrame,frameCov);
+  float clean=h2(seed,33.)>.6?1.:.28;
+  emit=(sky+glint)*clean*glass*(1.-bars);
+  return mix(room(q,lo,hi,seed)*shade,gFrame,frameCov);
 }
 
-// A recessed opening in the wall: the reveals, the window deep inside, a roller blind in between.
-// Returns how much of the pixel the outer edge covers.
+// A recessed opening in the wall: the reveals, the window deep inside, a roller blind in between. The sun shades the glass under the
+// lintel and beside the jamb that it comes from. Returns how much of the pixel the outer edge covers.
 float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blindColor){
   float outer=rect(p,lo,hi);
+  paint(gWall*.5,max(rect(p,lo-vec2(.012),hi+vec2(.012))-outer,0.)*.8);
   if (outer<.003) return 0.;
   vec2 shift=gV.xy/max(gV.z,.12)*depth;
   vec2 q=p-shift;
+  float sunN=max(gSunDirN,.2);
+  float shTop=clamp(depth*gSunDir.y/sunN,0.,.6)*gSunOn, shSide=clamp(depth*abs(gSunT)/sunN,0.,.5)*gSunOn;
   vec3 seen;
-  if (q.y<lo.y) seen=gWall*vec3(1.06,1.03,.97);
-  else if (q.y>hi.y) seen=gWall*.3;
-  else seen=gWall*(q.x<lo.x?.58:.5);
+  if (q.y<lo.y) seen=gWall*mix(.8,1.06,gSunOn);
+  else if (q.y>hi.y) seen=gWall*.26;
+  else {
+    bool left=q.x<lo.x;
+    float litSide=(left?gSunT>0.:gSunT<0.)?1.:.32;
+    seen=gWall*mix(.5,litSide,gSunOn)*.85;
+  }
   vec3 emit=vec3(0.);
   float inside=rect(q,lo,hi);
   if (inside>0.) {
+    float shade=1.;
+    shade*=1.-.7*step(.001,shTop)*smoothstep(hi.y-shTop-.04,hi.y-shTop+.04,q.y);
+    shade*=gSunT>0.?1.-.7*step(.001,shSide)*smoothstep(hi.x-shSide-.04,hi.x-shSide+.04,q.x):1.-.7*step(.001,shSide)*(1.-smoothstep(lo.x+shSide-.04,lo.x+shSide+.04,q.x));
     vec3 e;
-    vec3 c=pane(q,lo,hi,seed,e);
+    vec3 c=pane(q,lo,hi,seed,shade,e);
     seen=mix(seen,c,inside);
     emit=e*inside;
   }
@@ -142,7 +158,12 @@ float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blin
     float drop=blind*(hi.y-lo.y);
     float cover=rect(qb,vec2(lo.x,hi.y-drop),vec2(hi.x,hi.y+.02));
     vec3 c=slatted(blindColor,qb.y,.052,gF.y);
-    seen=mix(seen,c*(.9+.1*cov(qb.y,hi.y-drop-.05,hi.y-drop,gF.y)),cover);
+    // The bottom bar is a little lighter, and under a half-closed blind the room is dark.
+    c*=1.+.18*cov(qb.y,hi.y-drop,hi.y-drop+.05,gF.y);
+    float gap=rect(qb,vec2(lo.x,hi.y-drop-.3),vec2(hi.x,hi.y-drop))*step(blind,.97);
+    seen*=1.-.6*gap*(1.-cover);
+    emit*=1.-.6*gap;
+    seen=mix(seen,c,cover);
     emit*=1.-cover;
   }
   paint(seen,outer);
@@ -195,8 +216,19 @@ void upperOpening(vec2 p,int kind,float j,float top){
     head=sill+(tall<.3?1.5:tall<.7?1.32:1.2);
   }
   if (top>.5 && kind<5) head=min(head,gSt-.68);
+  if (gFamily==2 && kind!=6 && kind!=9 && kind!=5) {
+    // Old houses: no window sits exactly on the axis or at the height of its neighbour.
+    cx+=(h2(seed,5.)-.5)*.34*clamp((gW-ww)/.6,0.,1.);
+    float dy=(h2(seed,6.)-.5)*.2*step(.3,sill);
+    sill+=dy; head+=dy;
+  }
   vec2 lo=vec2(cx-ww*.5,sill), hi=vec2(cx+ww*.5,head);
   if (kind!=6 && kind!=9 && kind!=5) {
+    if (gFamily==2 && gHood>.5 && kind!=8) {
+      float casing=rect(p,lo-vec2(.11,.1),hi+vec2(.11,.12));
+      paint(gWall*.62,max(rect(p,lo-vec2(.118,.108),hi+vec2(.118,.128))-casing,0.)*.8);
+      paint(gWall*vec3(1.1,1.08,1.03)+.04,casing);
+    }
     if (gSill>.5) {
       float out_=gSill>1.5?.1:.06;
       paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,vec2(lo.x-out_,lo.y-.06),vec2(hi.x+out_,lo.y)));
@@ -223,35 +255,41 @@ void upperOpening(vec2 p,int kind,float j,float top){
     float a=arch(p,lo,hi);
     if (a>.003) {
       vec2 q=p-gV.xy/max(gV.z,.12)*depth;
-      vec3 e; vec3 c=pane(q,lo,hi,seed,e);
+      vec3 e; vec3 c=pane(q,lo,hi,seed,1.,e);
       paint(c,a); gEmit+=e*a;
     }
   } else recess(p,lo,hi,depth,seed,blind,gShutter);
   if (shutterOK>.5 && gShutterKind==1) leaves(p,lo,hi,leaf);
 }
 
-// The room behind a shop window: lit shelves a few metres back.
-vec3 shopRoom(vec2 q,vec2 lo,vec2 hi,float seed,out vec3 emit){
-  vec2 u=(q-lo)/(hi-lo);
-  ${phone?'vec2 b=q;':'vec2 b=q-gV.xy/max(gV.z,.12)*3.;'}
-  float warm=h2(seed,2.);
-  vec3 back=mix(vec3(.36,.3,.22),vec3(.42,.42,.4),warm);
-  vec2 cell=floor(vec2(b.x*3.2,b.y*2.4));
-  float thing=h2(seed+cell.x*3.1,cell.y*5.7);
-  vec3 goods=mix(vec3(.34,.28,.22),vec3(.62,.56,.46),thing)*(.85+.3*h2(seed+cell.x,cell.y*1.3));
-  float on=step(.45,h2(seed+7.,cell.x*1.7+cell.y*2.9))*step(.08,fract(b.y*2.4))*step(.15,fract(b.x*3.2));
-  vec3 c=mix(back,goods,on*.7);
-  float shelf=smoothstep(.07,.03,fract(b.y*2.4));
-  c=mix(c,c*.35,shelf);
-  float lamp=smoothstep(.82,.95,u.y);
-  c=mix(c,vec3(.9,.85,.7),lamp*.5);
-  emit=c*.2*(.5+.7*u.y);
-  return c*.18;
+// A shape lit inside the room: shelves, a counter, a fridge.
+void lit(vec2 b,vec2 lo,vec2 hi,float seed,float k,inout vec3 emit){
+  float cx=mix(lo.x+.15,hi.x-.15,h2(seed,k)), w=.25+.5*h2(seed,k+1.), h=.45+.9*h2(seed,k+2.);
+  float a=rect(b,vec2(cx-w*.5,lo.y+.05),vec2(cx+w*.5,lo.y+.05+h));
+  vec3 cool=vec3(.34,.38,.36), warm=vec3(.42,.34,.22);
+  emit+=mix(warm,cool,h2(seed,k+3.))*a*(.55+.45*h2(seed,k+4.));
 }
 
-// Sign band of a shop, from the lettering atlas.
-void shopSign(vec2 p,float y0,float y1,float word,float seed){
-  float x0=.14, x1=gW-.14;
+// The room behind a shop window: dark, with two or three lit shapes and the light of the ceiling.
+vec3 shopRoom(vec2 q,vec2 lo,vec2 hi,float seed,out vec3 emit){
+  vec2 u=(q-lo)/(hi-lo);
+  ${phone?'vec2 b=q;':'vec2 b=q-gV.xy/max(gV.z,.12)*2.6;'}
+  emit=vec3(0.);
+  lit(b,lo,hi,seed,10.,emit);
+  lit(b,lo,hi,seed,20.,emit);
+  if (h2(seed,30.)<.6) lit(b,lo,hi,seed,40.,emit);
+  emit*=.55;
+  emit+=vec3(.28,.25,.18)*.16*smoothstep(.8,1.,u.y)*step(.35,h2(seed,50.));
+  return mix(vec3(.022,.02,.019),vec3(.07,.06,.05),h2(seed,2.))*(.5+.8*u.y);
+}
+
+// Sign band of a shop, from the lettering atlas: its height and length differ, it is faded, some are gone.
+void shopSign(vec2 p,float top,float word,float seed){
+  if (h2(seed,90.)<.14) return;
+  float high=.42+.26*h2(seed,91.), full=gW-.28;
+  float len=full*(.62+.38*h2(seed,92.));
+  float x0=.14+(full-len)*h2(seed,93.), x1=x0+len;
+  float y1=top-.06*h2(seed,94.), y0=y1-high;
   float a=rect(p,vec2(x0,y0),vec2(x1,y1));
   if (a<.003) return;
   vec2 u=vec2((p.x-x0)/(x1-x0),(p.y-y0)/(y1-y0));
@@ -261,10 +299,13 @@ void shopSign(vec2 p,float y0,float y1,float word,float seed){
   vec2 at=vec2((col+u.x)*.25,1.-(row+1.-u.y)*.25);
   vec2 gx=vec2(mirror*gDx.x/(x1-x0)*.25,-gDx.y/(y1-y0)*.25), gy=vec2(mirror*gDy.x/(x1-x0)*.25,-gDy.y/(y1-y0)*.25);
   vec3 c=textureGrad(signs,at,gx,gy).rgb;
-  c*=.85+.15*smoothstep(.0,.2,u.y);
+  float luma=dot(c,vec3(.3,.5,.2));
+  c=mix(vec3(luma),c,.62)*(.72+.2*h2(seed,96.));
+  // Weather: streaks down from the top and a dark rim.
+  c*=1.-.3*gDirt*patches(vec2(p.x*9.+seed,p.y*.7))*smoothstep(0.,.8,1.-u.y+.3);
+  c*=.8+.2*smoothstep(0.,.12,u.y)*smoothstep(0.,.05,u.x)*smoothstep(0.,.05,1.-u.x);
   paint(c,a);
-  gEmit+=c*a*.06;
-  paint(gWall*.55,rect(p,vec2(x0-.03,y0-.03),vec2(x1+.03,y0))*.8);
+  paint(gWall*.5,rect(p,vec2(x0-.03,y0-.04),vec2(x1+.03,y0))*.8);
 }
 
 float graffiti(vec2 p,float seed){
@@ -280,50 +321,57 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
   float x0=.2, x1=gW-.2;
   vec2 lo=vec2(.2,.4), hi=vec2(gW-.2,gd-.78);
   if (kind==1u || kind==4u || kind==5u || kind==6u || kind==12u) {
-    // Shop: sign band over a window, or a roller shutter, or a closed shop.
-    float bandLo=gd-.7, bandHi=gd-.14;
-    if (kind==12u) {
-      paint(gWall*.8,rect(p,vec2(.14,bandLo),vec2(gW-.14,bandHi)));
-    } else shopSign(p,bandLo,bandHi,word,seed);
+    // Shop: a sign over a window, or a roller shutter, or a closed shop.
+    float bandHi=gd-.12;
     float state=h2(seed,41.);
+    if (kind==12u) {
+      paint(gWall*.78,rect(p,vec2(.14,gd-.62),vec2(gW-.14,bandHi))*.7);
+    } else shopSign(p,bandHi,word,seed);
     if (kind==5u || kind==6u) {
       // Roller shutter lowered by a random amount over the window.
       vec3 cl=rollerPalette[int(h2(seed,43.)*8.)];
-      float drop=state<.55?1.:.3+.6*h2(seed,44.);
+      float drop=state<.6?1.:.25+.6*h2(seed,44.);
       float opening=rect(p,lo,hi);
       if (opening>.003) {
-        float cover=rect(p,vec2(lo.x,hi.y-drop*(hi.y-lo.y)),vec2(hi.x,hi.y+.04));
-        vec2 shop=lo;
+        float low=hi.y-drop*(hi.y-lo.y);
+        float cover=rect(p,vec2(lo.x,low),vec2(hi.x,hi.y+.04));
         if (cover<.999) {
           vec2 q=p-gV.xy/max(gV.z,.12)*.18;
           vec3 e; vec3 c=shopRoom(q,lo,hi,seed,e);
-          paint(gWall*.35,opening); paint(c,opening*rect(q,lo,hi)); gEmit+=e*opening*rect(q,lo,hi);
+          paint(gWall*.3,opening); paint(c,opening*rect(q,lo,hi)); gEmit+=e*opening*rect(q,lo,hi);
+          vec3 glint; vec3 sky=reflection(seed,glint);
+          gEmit+=sky*.4*smoothstep(.2,1.,(q.y-lo.y)/(hi.y-lo.y))*opening*rect(q,lo,hi);
         }
-        vec3 slats=slatted(cl,p.y,.078,gF.y);
-        float g=graffiti(p,seed)*step(.55,h2(seed,45.));
-        slats=mix(slats,vec3(.1,.1,.11)+.25*vec3(.5+.5*sin(seed*3.),.5,.5+.5*cos(seed*5.)),g*.55);
-        paint(slats,cover*opening);
+        vec3 slats=slatted(cl,p.y+h2(seed,49.)*.04,.078,gF.y);
+        float g=graffiti(p,seed)*step(.6,h2(seed,45.));
+        slats=mix(slats,vec3(.1,.1,.11)+.2*vec3(.5+.5*sin(seed*3.),.5,.5+.5*cos(seed*5.)),g*.5);
+        // A rust-streaked bottom bar and the shadow that the shutter throws on the room.
+        slats*=1.+.15*cov(p.y,low,low+.06,gF.y);
+        paint(slats*.95,cover*opening);
+        gCol*=1.-.45*rect(p,vec2(lo.x,low-.22),vec2(hi.x,low))*(1.-cover)*step(drop,.97);
       }
       paint(cl*.8,rect(p,vec2(lo.x-.04,hi.y+.04),vec2(hi.x+.04,hi.y+.1)));
     } else if (kind==12u) {
-      float opening=recess(p,lo,hi,.2,seed,0.,vec3(0.));
-      paint(vec3(.62,.6,.55),rect(p,lo,hi));
-      paint(vec3(.7,.35,.3),rect(p,vec2(lo.x+.3,lo.y+.5),vec2(lo.x+.9,lo.y+1.2))*step(.5,h2(seed,46.)));
+      recess(p,lo,hi,.2,seed,0.,vec3(0.));
+      paint(vec3(.6,.58,.53),rect(p,lo,hi));
+      paint(vec3(.62,.34,.3),rect(p,vec2(lo.x+.3,lo.y+.5),vec2(lo.x+.9,lo.y+1.2))*step(.5,h2(seed,46.)));
     } else {
       float opening=rect(p,lo,hi);
       if (opening>.003) {
         vec2 q=p-gV.xy/max(gV.z,.12)*.22;
-        paint(gWall*.4,opening);
-        float inner=rect(q,lo+.04,hi-.04);
-        vec3 e; vec3 c=shopRoom(q,lo+.04,hi-.04,seed,e);
+        paint(gWall*.3,opening);
+        float inner=rect(q,lo+.045,hi-.045);
+        vec3 e; vec3 c=shopRoom(q,lo+.045,hi-.045,seed,e);
         vec3 glint; vec3 sky=reflection(seed,glint);
-        paint(mix(gFrame,c,inner),opening);
-        gEmit+=(e*inner+(sky+glint)*inner)*opening;
-        // A door and the mullions.
+        float u=(q.y-lo.y)/(hi.y-lo.y);
+        paint(mix(gFrame*.55,c,inner),opening);
+        // The street and the sky on the upper part of the glass.
+        gEmit+=(e*inner+(sky*(.35+1.2*smoothstep(.25,1.,u))+glint)*inner)*opening;
+        // A glass door and the mullions.
         float dx=mix(lo.x+.6,hi.x-.6,h2(seed,47.));
-        float bars=cov(q.x,dx-.02,dx+.02,gF.x)+cov(q.x,dx+.92,dx+.96,gF.x)*step(.4,h2(seed,48.));
+        float bars=cov(q.x,dx-.025,dx+.025,gF.x)+cov(q.x,dx+.9,dx+.95,gF.x)*step(.3,h2(seed,48.));
         bars+=cov(q.y,hi.y-.62,hi.y-.58,gF.y);
-        paint(gFrame,clamp(bars,0.,1.)*opening*rect(q,lo,hi));
+        paint(gFrame*.55,clamp(bars,0.,1.)*opening*rect(q,lo,hi));
       }
     }
     // Stall riser.
@@ -353,14 +401,15 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     }
   } else if (kind==10u) {
     // Garage door.
-    vec2 glo=vec2(.3,0.), ghi=vec2(gW-.3,min(2.45,gd-.4));
+    float gw=clamp(gW-.6,2.2,3.1), gx=mix(.3,gW-.3-gw,h2(seed,63.)*step(gW,5.2)+.5*step(5.2,gW));
+    vec2 glo=vec2(gx,0.), ghi=vec2(gx+gw,min(2.4,gd-.4));
     vec3 cl=garagePalette[int(h2(seed,61.)*6.)];
     paint(gWall*.6,rect(p,glo-vec2(.06,0.),ghi+vec2(.06,.12)));
     vec3 leaf=slatted(cl,p.y,.62,gF.y);
     float panel=rect(p,glo,ghi);
     paint(leaf,panel);
     if (h2(seed,62.)<.45) paint(vec3(.05,.06,.07),rect(p,vec2(glo.x+.2,ghi.y-.5),vec2(ghi.x-.2,ghi.y-.3))*panel);
-    paint(vec3(.1),rect(p,vec2(gW*.5-.15,.9),vec2(gW*.5+.15,.96))*panel);
+    paint(vec3(.1),rect(p,vec2((glo.x+ghi.x)*.5-.15,.9),vec2((glo.x+ghi.x)*.5+.15,.96))*panel);
   } else if (kind==11u || kind==7u) {
     // Open entrance hall.
     vec2 elo=vec2(gW*.5-.85,0.), ehi=vec2(gW*.5+.85,min(2.7,gd-.35));
@@ -409,6 +458,7 @@ export const fragmentBody=(phone:boolean)=>/* glsl */`
     uint groundKind=d.y&15u, upperKind=(d.y>>4u)&15u, topKind=(d.y>>8u)&15u;
     gSeed=float((d.y>>12u)&255u)+1.;
     uint material=(d.y>>22u)&3u;
+    gPlinthH=float((d.y>>20u)&3u)*.2+.4;
     float word=float(d.z&15u);
     gShutterKind=int((d.z>>4u)&3u);
     gShutter=shutterPalette[(d.z>>6u)&7u];
@@ -425,6 +475,7 @@ export const fragmentBody=(phone:boolean)=>/* glsl */`
     bool flip=((d.w>>20u)&1u)==1u;
     gFlip=flip;
     bool first=((d.w>>21u)&1u)==1u, last=((d.w>>22u)&1u)==1u, bands=((d.w>>23u)&1u)==1u;
+    gFamily=int(family);
     gDepth=family==2u?.3:family==1u?.12:.18;
     gGd=min(gh,max(1.15*gSt,3.4));
 
@@ -450,23 +501,44 @@ export const fragmentBody=(phone:boolean)=>/* glsl */`
       gSunDir=vec3(0.,1.,0.); gSunCol=vec3(0.);
     #endif
 
+    gWx=dot(vWorld.xz,gTw.xz);
+    gWy=vWorld.y;
+    gSunDirN=dot(gSunDir,gNw);
+    gSunOn=smoothstep(.02,.25,gSunDirN);
+    gSunT=dot(gSunDir,gTw);
     gWall=diffuseColor.rgb;
     gCol=gWall;
     gEmit=vec3(0.);
-    float exposure=clamp(1.-dot(gSunDir,gNw)*.0,0.,2.);
 
-    // The surface of the wall.
-    float grain=patches(vec2(w.x*2.7+gSeed*3.7,w.y*2.7))*.6+patches(vec2(w.x*8.1,w.y*8.1))*.4;
-    gCol*=mix(.93,1.05,grain);
+    // The surface of the wall, in coordinates that run on across the bays: grain, mottling, streaks, a tone for every panel.
+    vec2 m=vec2(gWx,gWy);
+    ${phone?'float grain=patches(m*7.);':'float grain=patches(m*7.)*.6+patches(m*19.)*.4;'}
+    gCol*=mix(.95,1.04,grain);
+    ${phone?'float mottle=patches(m*vec2(.9,.55));':'float mottle=patches(m*vec2(.9,.55))*.55+patches(m*vec2(3.1,2.3)+9.)*.45;'}
+    gCol*=mix(1.-.13*(.4+gDirt),1.05,mottle);
+    ${phone?'':'gCol*=1.-.1*gDirt*smoothstep(.5,.9,patches(m*vec2(6.,.2)+4.));'}
+    gCol*=1.+(h2(floor(gWx/6.),floor(gWy/gSt)+gSeed*0.)-.5)*.06;
+    gCol=mix(gCol,vec3(dot(gCol,vec3(.3,.5,.2)))*1.05,.14*smoothstep(.2,.9,gNw.z));
+    gCol*=mix(vec3(1.),vec3(.95,.98,.95),smoothstep(.2,.9,-gNw.z));
     if (material==1u) {
-      float row=w.y/.075;
-      vec2 course=vec2((w.x+gSeed*1.7)/.245+.5*mod(floor(row),2.),row);
-      vec2 cell=fract(course), edge=min(cell,1.-cell);
-      float pixel=max(fwidth(course.x)*2.9,fwidth(course.y));
-      float detail=1.-smoothstep(.35,1.1,pixel);
-      float joint=1.-smoothstep(.055,.09+pixel*.27,min(edge.x*2.9,edge.y));
-      gCol*=mix(1.,.86+.25*speck(floor(course)),detail);
-      gCol=mix(gCol,gCol*vec3(1.19,1.29,1.34),.75*joint*detail);
+      if (vWall.y>=0.) {
+        float row=gWy/.065;
+        vec2 course=vec2(gWx/.24+.5*mod(floor(row),2.),row);
+        vec2 cell=fract(course), edge=min(cell,1.-cell);
+        float pixel=max(fwidth(course.x)*2.9,fwidth(course.y));
+        float detail=1.-smoothstep(.35,1.1,pixel);
+        float joint=1.-smoothstep(.055,.09+pixel*.27,min(edge.x*2.9,edge.y));
+        gCol*=mix(1.,.84+.3*speck(floor(course)),detail);
+        gCol=mix(gCol,gCol*vec3(1.19,1.29,1.34),.7*joint*detail);
+      } else gCol=mix(vec3(.5,.47,.42),gCol*1.4,.12)*(.9+.15*grain);
+    }
+    if (gFamily==2) {
+      // Rough old plaster: blotches, and patches where it has fallen and shows the stone.
+      gCol*=mix(.84,1.06,patches(m*vec2(.7,.5)+31.));
+      float bare=smoothstep(.64,.74,patches(m*vec2(.31,.43)+61.)*.75+grain*.25);
+      vec2 course=vec2(gWx*1.7+floor(gWy*3.4)*.5,gWy*3.4), edge=abs(fract(course)-.5);
+      float block=mix(.8,1.02,speck(floor(course)))*(1.-.16*smoothstep(.4,.48,max(edge.x,edge.y)));
+      gCol=mix(gCol,gCol*vec3(.93,.86,.77)*block,bare*(1.-smoothstep(.25,.8,fwidth(course.y))));
     }
     gWall=gCol;
 
@@ -512,21 +584,27 @@ export const fragmentBody=(phone:boolean)=>/* glsl */`
       // Ground floor.
       float hh=w.y+gh;
       vec2 p=vec2(w.x,hh);
-      float foot=0.;
-      if (hh>-.001 && hh<gGd+.2) groundFloor(p,groundKind,word,gSeed*1.7);
-      // Plinth.
-      float ph=plinth==3u?gGd:plinth==0u?0.:.55+.5*h2(gSeed,81.);
+      // Plinth: thin slabs of stone a little darker than the wall, or the rusticated ground floor of a few old buildings.
+      float ph=plinth==3u?gGd:plinth==0u?0.:gPlinthH;
       if (plinth>0u && hh<ph) {
-        if (plinth==2u) paint(gWall*.82,cov(hh,-3.,ph,gF.y));
+        float below=cov(hh,-3.,ph,gF.y);
+        if (plinth==2u) paint(gWall*.84,below);
         else {
-          vec2 st=vec2((w.x+gSeed*.7)/.6+.5*mod(floor(hh/.32),2.),hh/.32);
-          vec2 cell=fract(st), edge=min(cell,1.-cell);
-          float joint=1.-smoothstep(.04,.1+max(fwidth(st.x),fwidth(st.y)),min(edge.x*1.5,edge.y));
-          vec3 stone=gWall*vec3(.88,.87,.85)*(.88+.2*speck(floor(st)));
-          stone=mix(stone,stone*.7,joint*(plinth==3u?.8:.5));
-          paint(stone,cov(hh,-3.,ph,gF.y));
+          float course=plinth==3u?.46:ph/max(1.,floor(ph/.5));
+          float row=floor(max(hh,0.)/course);
+          float u=gWx/(plinth==3u?.9:.6+.4*h2(row,gSeed*0.+3.))+h2(row,7.)*3.;
+          float slab=floor(u);
+          float seam=plinth==3u?.012:.003;
+          vec2 f=vec2(fract(u)*(plinth==3u?.9:.8),fract(max(hh,0.)/course)*course);
+          float edge=min(min(f.x,(plinth==3u?.9:.8)-f.x),min(f.y,course-f.y));
+          float joint=1.-smoothstep(seam,seam+max(max(gF.x,gF.y),.002),edge);
+          vec3 stone=gWall*(plinth==3u?.95:.88)*(.94+.1*speck(vec2(slab,row+gSeed*0.)));
+          stone*=1.-.3*joint*(1.-smoothstep(.05,.3,max(gF.x,gF.y)));
+          paint(stone,below);
+          paint(gWall*1.08,cov(hh,ph-.03,ph,gF.y)*step(float(plinth),1.5)*.8);
         }
       }
+      if (hh>-.001 && hh<gGd+.2) groundFloor(p,groundKind,word,gSeed*1.7);
       // Damp climbing the wall, and the buried part.
       float rise=.5+.7*patches(vec2(w.x*1.3+gSeed,.5));
       gCol*=1.-.3*gDirt*(1.-smoothstep(0.,rise,hh));

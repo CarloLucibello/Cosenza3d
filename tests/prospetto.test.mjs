@@ -68,12 +68,12 @@ test('Le schede osservate si trovano per sagoma e per lato, anche senza il suffi
 test('La scheda di una campata passa intera nei quattro numeri per lo shader',()=>{
   const w=completa(undefined,context({lunghezza:30}))
   const [col]=colonne(w)
-  const bay={width:3.4,storey:3.05,floors:5,groundHeight:3.5,ground:col.ground,column:col.column,top:col.top,seed:201,sign:9,signPart:2,material:1,
+  const bay={width:3.4,storey:3.05,floors:5,groundHeight:3.5,ground:col.ground,column:col.column,top:col.top,seed:201,sign:9,plinthHeight:.8,material:1,
     shutter:2,shutterColor:5,frame:3,balcony:4,size:2,sill:2,hood:1,plinth:3,cornice:2,exceptions:[0,1,2,3,0,3,1],
     pilasters:true,family:2,dirt:6,flip:true,first:true,last:false,bands:true}
   const back=unpack(pack(bay))
   assert.deepEqual({...back,width:Math.round(back.width*32),storey:+back.storey.toFixed(2),groundHeight:Math.round(back.groundHeight*16)},
-    {...bay,width:Math.round(bay.width*32),storey:3.05,groundHeight:Math.round(bay.groundHeight*16),ground:bay.ground,column:bay.column,top:bay.top})
+    {...bay,width:Math.round(bay.width*32),storey:3.05,groundHeight:Math.round(bay.groundHeight*16),ground:bay.ground,column:bay.column,top:bay.top,plinthHeight:.8})
   for (const v of pack(bay)) assert.ok(Number.isInteger(v) && v>=0 && v<2**24)
 })
 
