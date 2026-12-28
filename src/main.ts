@@ -12,6 +12,7 @@ import { daylight, photograph } from './daylight.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
+import { foliage } from './foglie.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
 import { uniform } from './ricette.ts'
@@ -19,6 +20,7 @@ import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
+import { grass, loadClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
@@ -135,13 +137,12 @@ async function start() {
   let play=()=>{}
   const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(base+files.mappa)).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
   const [branches,textures,solids,plants,streets]=await Promise.all([
-    picture('branches'),
+    foliage(import.meta.env.BASE_URL+'data/branches.webp',assets,mobile),
     readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
     counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
   ])
   await stage(downloadShare,'Preparazione del terreno…')
   // What vegetation() and daylight() set too late: textures are not uploaded again when these change.
-  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   const loaded=await pictures, panorama=loaded.pop()!
   sheets.dispose()
   const maps=new Map<string,THREE.Texture>(names.map((name,i)=>[name,loaded[i]]))
@@ -177,7 +178,8 @@ async function start() {
     })
     return undefined
   }
-  layStreets({offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>})
+  const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
+  layStreets(roadTables)
   hideSky()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
@@ -186,6 +188,9 @@ async function start() {
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
+  // The grass arrives with the classes of the ground, without holding up the start.
+  const onRoad=roadReader(roadTables)
+  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || airspace.obstacle(x,z)>-Infinity,mobile,loadClasses(import.meta.env.BASE_URL+'data/suolo.webp'))
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
@@ -195,7 +200,7 @@ async function start() {
   // Not worth waiting for, except where captures must be repeatable.
   let shaded=false
   const shadeSky=()=>worker.plain(files.cielo).then(file=>{ showSky(file); shaded=true },error=>console.warn(error))
-  if (query.has('check')) { await shadeSky(); fadeSky(0,true) }
+  if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown }
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)

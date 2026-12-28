@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { connectedWater } from './acque.ts'
-import { type Area, center, city, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
+import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
 import { crossings } from './bridges.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
@@ -20,7 +20,7 @@ import { roadSurface } from './roadSurface.ts'
 import type { Lattice } from './riverbed.ts'
 import { outline, parked, vehicles, type Detections } from './auto.ts'
 import { corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
-import { handPlaced, roadsideTrees, streetDetails, walkway } from './streets.ts'
+import { handPlaced, streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { nearestWalk } from './walk/route.ts'
 import { addPaving } from './walk/paving.ts'
@@ -36,6 +36,8 @@ export type Survey={
   prospetti?:Parameters<typeof leggiProspetti>[0]
   /** The cars read on the orthophoto, if public/data/auto.bin exists. */
   cars?:Detections
+  /** The trees read on the orthophoto of 2024 (scripts/alberi.py): they take the place of those of the networks. */
+  alberi?:Network['trees']
 }
 
 /** What stops the drone and whoever walks. `ground` has the ramp of via degli Stadi, `floor` also the water, `lattice` is the survey they are made from, `sidewalk` is -Infinity off the sidewalks. */
@@ -59,13 +61,15 @@ function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars,alberi}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
   const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est)
   const rivers=networks.flatMap(n=>n.rivers)
-  const trees=[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.trees)
+  const surveyed=[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.trees)
+  // The trees of 2024 stop at the edge of the explorable area: the hills around it keep those of the survey.
+  const trees=alberi ? [...alberi,...surveyed.filter(([x,z])=>!contains(city,x,z))] : surveyed
   const {ground:survey,water,floor:waterFloor,bank,wet,survey:lattice}=connectedWater(rivers,westGround(heights.ovest,historic.ground))
   const ground=rampGround(survey)
   waterways(scene,water)
@@ -90,7 +94,6 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
     ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
   const obstacle=spatialIndex([...structures,...barriers])
-  trees.push(...roadsideTrees(streets,trees,obstacle))
   const plants=forest(trees,ground,mobile,obstacle)
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],

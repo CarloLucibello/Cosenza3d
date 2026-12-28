@@ -184,9 +184,14 @@ prato, erba secca e terra, ghiaia, asfalto e cemento. Derivate dai colori di
 ambientCG, licenza CC0, https://ambientcg.com : Grass004, Ground037, Gravel005 e
 Asphalt031, livellate e ricampionate con scripts/suolo-dettagli.py.
 
-branches.webp — Island Tree 03, Rico Cilliers e Rob Tuytel.
-Quattro gruppi di foglie composti a partire dalla texture con trasparenza.
-https://polyhaven.com/a/island_tree_03
+alberi.bin
+Posizione, raggio e specie di circa 61.000 alberi letti sull'ortofoto AGEA 2024 (voli del 23 e 29 giugno 2024)
+con SAM 3.1 e il prompt «tree». L'altezza viene dal LiDAR MASE dove la chioma c'è ancora (31%), altrimenti è stimata.
+© AGEA, https://geoportale.agea.gov.it/ · CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Si rigenera con scripts/alberi.py (docs/alberi.md).
+
+branches.webp — rami con foglie di latifoglie, leccio, ulivo, pino, cipresso, salice e canne,
+dipinti dal codice di scripts/alberi-atlante.mjs. Nessuna fonte esterna.
 
 duomo-stone.webp — campione della calcarenite sulla facciata del Duomo di Cosenza.
 Fonte: Benjamin Smith, Cosenza - Duomo di Santa Maria Assunta - 09.jpg,
