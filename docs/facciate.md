@@ -2,7 +2,9 @@
 
 Dalla foto di una strada alla descrizione di un palazzo: si sceglie un muro, si allinea la foto, si correggono le aperture proposte e si esportano i dati per il [generatore dei palazzi](../src/corso/types.ts). Le decisioni restano in una scheda per muro, così una facciata si può rigenerare quando migliora il generatore o arriva una foto nuova.
 
-![Pagina di revisione del fronte est di Piazza della Riforma](volo/riforma/revisione.jpg)
+![Pagina di revisione della torre di Piazza Kennedy](volo/facciate/revisione.jpg)
+
+La torre di Piazza Kennedy, trovata e letta senza alcun intervento. In alto il muro raddrizzato, in basso la foto. [Foto di Benjamin Smith](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), con annotazioni.
 
 ## Provarlo su un muro già descritto
 
@@ -13,10 +15,22 @@ npm run riferimenti -- --scarica qc-95968
 npm run facciate -- rivedi riforma-est
 ```
 
+Per cominciare da una foto del catalogo basta il suo identificativo:
+
+```sh
+npm run riferimenti -- --scarica kennedy-torre
+npm run facciate -- nuova torre-kennedy kennedy-torre
+npm run facciate -- rivedi torre-kennedy
+```
+
+`nuova` trova da sola il palazzo, il lato fotografato, la posizione della fotocamera, i piani e le aperture, in meno di un minuto. Se indichi più foto dello stesso muro, parte dalla più chiara e usa le sue finestre per allineare le altre.
+
 Apri l'indirizzo stampato nel terminale. In alto c'è il muro raddrizzato, in basso la foto con le stesse aperture. Trascina le aperture, i loro bordi o le linee dei piani. Con `Invio` confermi le proposte selezionate, con `Canc` le scarti, con `Ctrl+Z` annulli. Il pannello a destra dice che cosa manca prima di esportare.
 
 | Comando | Che cosa fa |
 |---|---|
+| `npm run facciate -- nuova <muro> <foto> [altre]` | Crea la scheda da una o più foto. `--sagoma` e `--lato` se vuoi scegliere tu il muro |
+| `npm run facciate -- posa <muro> [foto]` | Cerca la camera delle foto che non l'hanno. Con `--rifai` anche delle altre |
 | `npm run facciate -- elenco` | Muri descritti e quello che manca a ciascuno |
 | `npm run facciate -- allinea <muro> [foto]` | Scarti dei punti di controllo. Con `--risolvi` stima la camera e la salva |
 | `npm run facciate -- proponi <muro> [foto]` | Cerca le aperture e aggiunge quelle nuove. Con `--prova` conta senza salvare |
@@ -24,10 +38,39 @@ Apri l'indirizzo stampato nel terminale. In alto c'è il muro raddrizzato, in ba
 | `npm run facciate -- rivedi <muro>` | Pagina di correzione, solo su questo computer |
 | `npm run facciate -- esporta [muro]` | Scrive i dati per il gioco. Con `--controlla` li confronta soltanto |
 
-## Descrivere un muro nuovo
+## La posa della fotocamera
 
-1. **Scheda.** Crea `docs/riferimenti/facciate/<muro>.json` partendo da [riforma-est.json](riferimenti/facciate/riforma-est.json). `muro.da` e `muro.a` sono gli estremi in pianta, da sinistra a destra per chi guarda dalla strada, presi dalla sagoma EUBUCCO. `piani` elenca le quote assolute dei solai. In `foto` bastano l'identificativo del [catalogo](riferimenti/README.md), l'impronta e le dimensioni in pixel. Le foto restano fuori dal repository.
-2. **Allineamento.** Per una foto quasi frontale bastano quattro punti ben distribuiti, `[s, y]`: metri da sinistra e quota. Tieni almeno due punti con `"uso": "verifica"`, che non entrano nel calcolo. Se il muro è di scorcio o gli angoli non si vedono, parti da una `camera` del [manifesto dei confronti](riferimenti/confronti/issue-61.json) e usa anche `rette`: spigoli, pluviali e stipiti sono verticali, marcapiani e davanzali orizzontali.
+Per misurare un muro serve sapere da dove è stata scattata la foto. Il programma lo cerca da solo, confrontando la foto con le sagome e le quote LiDAR della città:
+
+- gli **spigoli e le gronde** dei palazzi visibili da un punto devono cadere sulle linee della foto;
+- il **profilo dei tetti** deve seguire il bordo del cielo, che ritaglia SAM 3.1;
+- **finestre, cornici e marcapiani** del muro, una volta raddrizzati, devono risultare orizzontali e verticali;
+- le **aperture già lette** su un'altra foto devono ritrovarsi in questa.
+
+Prova migliaia di punti attorno al muro ad altezza d'uomo, rifinisce i migliori e dice quanto fidarsi. Se il risultato è incerto riprova da un punto più alto, come un balcone, e con la foto specchiata.
+
+| Fiducia | Che cosa significa | Che cosa fare |
+|---|---|---|
+| **sicura** | Nessun'altra posizione spiega la foto altrettanto bene | Uno sguardo alla sovrapposizione |
+| **probabile** | C'è un'alternativa più debole | Controlla gli angoli del muro |
+| **incerta** | Due posizioni si equivalgono, oppure si riconosce poco | Correggila o scegli un'altra soluzione |
+
+### Correggerla a mano
+
+Nella pagina di revisione, sulla foto:
+
+- **trascina i rombi** agli angoli del muro. La camera si muove il meno possibile e l'angolo resta fissato;
+- premi **C** per vedere la città del modello sopra la foto. Gli spigoli celesti devono cadere su quelli veri e la linea arancione sui tetti;
+- premi **X** per rifinire da dove sei arrivato;
+- con **Cerca da sola** riparte la ricerca e compaiono le altre soluzioni. Un clic le mostra;
+- **Regolazione fine** sposta direzione, inclinazione, campo visivo, distanza e altezza a piccoli passi.
+
+Le aperture già confermate sono in metri sul muro e non si muovono. Dopo una correzione usa **Proponi di nuovo** per le altre.
+
+## Descrivere un muro nuovo a mano
+
+1. **Scheda.** Di solito la crea `nuova`. Per scriverla a mano parti da [riforma-est.json](riferimenti/facciate/riforma-est.json). `muro.da` e `muro.a` sono gli estremi in pianta, da sinistra a destra per chi guarda dalla strada, presi dalla sagoma EUBUCCO. `piani` elenca le quote assolute dei solai. In `foto` bastano l'identificativo del [catalogo](riferimenti/README.md), l'impronta e le dimensioni in pixel. Le foto restano fuori dal repository.
+2. **Allineamento.** Se la ricerca non basta, per una foto quasi frontale usa quattro punti ben distribuiti, `[s, y]`: metri da sinistra e quota. Tieni almeno due punti con `"uso": "verifica"`, che non entrano nel calcolo. Se il muro è di scorcio parti da una `camera` e usa anche `rette`: spigoli, pluviali e stipiti sono verticali, marcapiani e davanzali orizzontali.
 3. **Proposte e revisione.** Una proposta con il punto interrogativo è al bordo, coperta da un ostacolo o incerta. Il modello distingue i balconi dalle finestre, ma non le logge, la sporgenza o un portone da una vetrina.
 4. **Ciò che non si vede.** Segna i tratti `visibile` di ogni foto. Quelli che nessuna foto mostra vanno in `ignoti` con il motivo e una scelta: `cieco` o `stimato`. Senza questa scelta l'esportazione si ferma.
 5. **Misure.** `misure` accetta sporgenza dei balconi, rientro delle logge, arretramento dei vetri e davanzali, ciascuna `osservato` o `stimato`. Quelle che mancano restano ai valori usati finora.
@@ -53,6 +96,36 @@ Le proposte scartate sono quasi tutte finestrini di auto e infissi dentro le log
 
 **Ex clinica Santoro.** Il modello trova le nove finestre laterali e nessuna delle tre logge. La nuova posa e una misura manuale separata indicano che il fronte è largo 18–19 m, non i 24,6 del lato della sagoma usato nel gioco, e i piani alti circa 3,9 m invece di 4,5. Le due misure differiscono fra loro fino a 1 m. Il modello di via Isonzo non è stato cambiato.
 
+### La posa trovata da sola
+
+Prova del 28 dicembre 2026. Sulle quattro foto con posa già risolta a mano l'errore è misurato sul muro, senza dare al programma alcun punto.
+
+| Foto | Lungo il muro | In altezza | Fiducia |
+|---|---:|---:|---|
+| Ex INPS | 0,7 m | 0,5 m | incerta |
+| Ex clinica Santoro | 0,9 m | 0,5 m | incerta |
+| Riforma, foto del 2026 | 1,5 m | 0,2 m | incerta |
+| Riforma, foto del 2018 | 1,8 m | 0,4 m | probabile |
+
+Poi undici foto di sei palazzi mai descritti, giudicate a occhio sulla sovrapposizione.
+
+| Palazzo | Foto | Esito |
+|---|---:|---|
+| Torre di Piazza Kennedy | 4 | Giuste |
+| Palazzo della Farmacia, dietro le sculture | 2 | Giuste, con meno di 2 m di scarto |
+| Blocco rosa e verde di Piazza Bilotti | 2 | Una giusta, una sbagliata |
+| Stazione di Casali | 1 | Giusta |
+| Istituto Valentini-Majorana | 1 | Giusta |
+| Palazzo rosa di via Isonzo, foto specchiata e radente | 1 | Sbagliata |
+
+**Nove su undici sono giuste e le due sbagliate risultano «incerte».** Anche alcune giuste però lo sono: la fiducia bassa chiede un controllo, non dice che la posa è sbagliata. I pesi del punteggio sono stati scelti su nove foto, cinque delle quali compaiono anche in questa tabella, quindi su palazzi nuovi il risultato può essere un po' peggiore.
+
+![Palazzo della Farmacia da due foto](volo/facciate/farmacia.jpg)
+
+A sinistra il muro ritrovato in fondo alla piazza, a destra lo stesso muro raddrizzato dalle due foto: le finestre coperte dalle sculture in una si leggono nell'altra. Foto di Vittorio martire, [prima](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(3).jpg) e [seconda](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), con annotazioni.
+
+Una foto chiara richiede circa 15–20 secondi con 14 processori, una incerta 50–100 perché il programma prova anche dall'alto e specchiata.
+
 ### Tempi
 
 | Metodo manuale, un agente | Posa | Conteggio e misure | Scheda | Totale |
@@ -60,12 +133,13 @@ Le proposte scartate sono quasi tutte finestrini di auto e infissi dentro le log
 | Riforma, fronte est | 1,4 min | 2,5 min | 0,5 min | 4,4 min |
 | Ex clinica Santoro | 4,9 min | 1,4 min | 0,8 min | 7,0 min |
 
-**Il raddoppio proposto in [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) non è ancora dimostrato.** Le tre schede sono state fatte mentre si scriveva lo strumento e non c'è un tempo assistito confrontabile. Dai tempi manuali si vede però dove sta il costo: la posa ne prende dal 32 al 70 per cento, e le proposte automatiche non la toccano. La pagina di revisione registra i minuti attivi in `tempi`, per misurare le prossime facciate.
+**Il raddoppio proposto in [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) non è ancora dimostrato.** Le tre schede sono state fatte mentre si scriveva lo strumento e non c'è un tempo assistito confrontabile. Dai tempi manuali si vede però dove sta il costo: la posa ne prende dal 32 al 70 per cento. Ora la trova il programma, ma quanto si guadagna resta da misurare su facciate nuove. La pagina di revisione registra i minuti attivi in `tempi`, per misurare le prossime facciate.
 
 ## Limiti
 
-- La posa resta manuale. Depth Anything 3 e VGGT non sono stati collegati.
+- La ricerca della posa conosce solo sagome e quote LiDAR del 2009–2014. Non riesce sui monumenti che nelle sagome non hanno la loro forma, come il Duomo, né di notte. Fatica sulle viste molto radenti e su quelle con poco cielo.
+- Un errore di 1–2 m lungo il muro sposta tutte le aperture insieme. Le distanze fra loro restano giuste, ma la prima campata va controllata.
+- I piani si ricavano dalle file di finestre: il piano terra e i mezzanini sono spesso da correggere.
 - Il muro è un piano solo: corpi arretrati e risvolti vogliono una scheda a testa.
 - I contorni del modello hanno un errore di alcuni pixel. A un pixel corrispondono circa 7 cm sul fronte della Riforma e 2 cm alla Santoro.
-- Nella pagina i punti di controllo si spostano, ma si aggiungono modificando la scheda.
 - Colori, tetto, insegne e ciò che sta davanti al muro si descrivono ancora a mano.

@@ -31,6 +31,7 @@ export function verifica(scheda, zone = catalogo()) {
     check(catalogate.get(f.id)?.sha256 === f.sha256, `foto ${f.id}, impronta`)
     check(punto(f.size, 2), `foto ${f.id}, size`)
     check(f.camera ? punto(f.camera.pose, 5) && f.camera.fov > 0 && f.camera.fov < 180 : (f.punti ?? []).filter(p => p.uso !== 'verifica' && p.muro).length >= 4, `foto ${f.id}, camera o punti`)
+    if (f.posa) check(['automatica', 'a mano'].includes(f.posa.metodo), `foto ${f.id}, posa`)
     for (const p of f.punti ?? []) check(punto(p.pixel, 2) && (p.muro ? punto(p.muro, 2) : punto(p.mondo, 3)) && [undefined, 'calcolo', 'verifica'].includes(p.uso), `foto ${f.id}, punto ${p.nota ?? ''}`)
     for (const r of f.rette ?? []) check(r.pixel?.length === 2 && r.pixel.every(p => punto(p, 2)) && ['s', 'y'].includes(r.verso) && (r.valore === undefined || Number.isFinite(r.valore)), `foto ${f.id}, retta ${r.nota ?? ''}`)
     for (const v of f.visibile ?? []) check(piani[v.piano] && v.a > v.da, `foto ${f.id}, visibile`)
@@ -60,6 +61,13 @@ export function percorsoFoto(id, zone = catalogo()) {
   const path = resolve(dir, file)
   if (createHash('sha256').update(readFileSync(path)).digest('hex') !== sha256) throw new Error('La copia locale non corrisponde al catalogo: ' + id)
   return path
+}
+
+/** Straight edges of a photo, for the search of its camera. */
+export function segmenti(foto, zone) {
+  const path = percorsoFoto(foto.id, zone), file = resolve(radice, '.cache/facciate/segmenti', foto.sha256.slice(0, 16) + '.json')
+  execFileSync('uv', ['run', '--script', resolve(radice, 'scripts/facciate/segmenti.py'), path], { cwd: radice, stdio: ['ignore', 'ignore', 'inherit'] })
+  return JSON.parse(readFileSync(file, 'utf8')).segmenti
 }
 
 /** Proposals of the model, run only on photos it has not seen yet. */

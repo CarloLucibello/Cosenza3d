@@ -162,6 +162,20 @@ export function affinaPosa(camera, size, coppie, liberi = LIBERI, rette = [], mu
   return build(q)
 }
 
+/**
+ * Moves a camera as little as possible so that some wall points fall on the pixels where somebody dragged them. One point turns the camera,
+ * more of them move it too: every parameter resists in proportion to how well it is usually known.
+ */
+export function adattaPosa(camera, size, muro, maniglie) {
+  const start = [...camera.pose, camera.roll ?? 0, camera.fov], cede = [2.5, .4, 2.5, 25, 18, 1.2, 5], { punto } = parete(muro), px = Math.max(...size) / 1000
+  const build = v => ({ pose: v.slice(0, 5), roll: v[5], fov: Math.max(8, Math.min(120, v[6])) })
+  const q = discesa(start.map(() => 0), d => {
+    const view = ottica(build(start.map((v, i) => v + d[i] * cede[i])), size)
+    return [...maniglie.flatMap(({ muro: p, pixel }) => { const at = view.pixel(punto(p)); return at ? [(at[0] - pixel[0]) / px, (at[1] - pixel[1]) / px] : [1e3, 1e3] }), ...d.map(v => v * .8)]
+  }, start.map(() => 1e-5), 1e9)
+  return build(start.map((v, i) => v + q[i] * cede[i]))
+}
+
 /** A wall read from left to right runs to the right in the photo too, unless the source mirrored it. */
 export function specchiata(H, [s, y]) {
   const e = .01, [u, v] = applica(H, [s, y]), a = applica(H, [s + e, y]), b = applica(H, [s, y + e])

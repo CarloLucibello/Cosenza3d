@@ -46,6 +46,35 @@ export function pianoDi(scheda, basso, alto) {
   return cover[best] > 0 ? best : null
 }
 
+/** The stretch of every floor inside the frame. Whether something stands in front of it is left to whoever reviews. */
+export function inquadratura(scheda, foto) {
+  const { H } = allineamento(scheda, foto), { lunghezza } = parete(scheda.muro), [w, h] = foto.size
+  return scheda.piani.flatMap(({ da, a }, piano) => {
+    const dentro = Array.from({ length: 101 }, (_, i) => i / 100 * lunghezza).filter(s => [.25, .75].every(f => { const [u, v] = applica(H, [s, da + (a - da) * f]); return u > 0 && v > 0 && u < w && v < h }))
+    return dentro.length > 5 ? [{ piano, da: round(dentro[0]), a: round(dentro.at(-1)) }] : []
+  })
+}
+
+/** Floors of a wall from the rows of windows seen on it: a level just below each row, the last floor up to the eaves. */
+export function stimaPiani(scheda, foto, oggetti) {
+  const { inversa: back } = allineamento(scheda, foto), { lunghezza } = parete(scheda.muro), { basso, alto } = scheda.muro
+  const rows = oggetti.filter(o => o.classe === 'finestra' && o.punteggio > .4).flatMap(({ riquadro: [a, b, c, d] }) => {
+    const [s, y] = applica(back, [(a + c) / 2, (b + d) / 2]), [, low] = applica(back, [(a + c) / 2, d]), [, high] = applica(back, [(a + c) / 2, b])
+    return s > 0 && s < lunghezza && y > basso + .5 && y < alto && high - low > .7 && high - low < 3.6 ? [{ y, low }] : []
+  }).sort((a, b) => a.y - b.y).reduce((list, w) => { const last = list.at(-1); if (last && w.y - last.at(-1).y < 1.2) last.push(w); else list.push([w]); return list }, []).filter(r => r.length > 1)
+  const levels = []
+  for (const r of rows) {
+    const floor = mediana(r.map(w => w.low)) - .6, last = levels.at(-1) ?? basso
+    if (floor - last > 2.6 && alto - floor > 2.3) levels.push(round(floor, 1))
+  }
+  if (!levels.length) for (let y = basso + 4; alto - y > 2.4; y += 3.3) levels.push(round(y, 1))
+  // A row the photo hides leaves a floor twice as high as the others.
+  const passo = levels.length > 2 ? mediana(levels.slice(1).map((y, i) => y - levels[i])) : 3.4
+  for (let i = 0; i < levels.length; i++) while (levels[i] - (levels[i - 1] ?? basso) > passo * 1.75) levels.splice(i, 0, round(levels[i] - passo, 1))
+  const names = ['terra', 'primo', 'secondo', 'terzo', 'quarto', 'quinto', 'sesto', 'settimo', 'ottavo', 'nono']
+  return [basso, ...levels].map((da, i, all) => ({ nome: names[i] ?? `${i}°`, da, a: all[i + 1] ?? alto }))
+}
+
 /** Turns the outlines found in the photo into openings on the wall. Whatever is doubtful stays, with the reason. */
 export function candidati(scheda, foto, oggetti) {
   const { H, inversa: back } = allineamento(scheda, foto), { lunghezza } = parete(scheda.muro), { basso, alto } = scheda.muro
