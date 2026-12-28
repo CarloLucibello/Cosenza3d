@@ -237,7 +237,7 @@ export function distinte(list, metri, quante) {
  * Everything the search needs about one photo. `centro` is a point near the subject, `sagome` the footprints of the subject if known,
  * `ground` the terrain, `raggio` how far the photographer can stand, `altezze` the heights of the camera above the ground to try.
  */
-export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20 }) {
+export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20, azimutBussola, centroGPS = false }) {
   const lato = muro && parete(muro)
   if (muro) centro = [0, 1].map(i => (muro.da[i] + muro.a[i]) / 2)
   const vicini = edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - centro[0], p[1] - centro[1]) < raggio + 5)), target = new Set(sagome), mio = id => id && (target.has(id) || target.has(id.split(':')[0]))
@@ -293,9 +293,9 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
     if (target.size && !davanti.some(mio)) return null
     let best = null
     for (const { fov, inclinazione, roll } of lenti) {
-      const half = Math.atan(Math.tan(fov * rad / 2) * w / h) / rad, reach = dist < 12 ? 180 : half + 4, step = Math.max(1.2, fov / 26)
+      const half = Math.atan(Math.tan(fov * rad / 2) * w / h) / rad, reach = azimutBussola != null ? 40 : centroGPS || dist < 12 ? 180 : half + 4, step = Math.max(1.2, fov / 26)
       for (let t = -reach; t <= reach; t += step) {
-        const camera = { pose: [x, y, z, bearing + t, inclinazione], roll, fov }, alto = pesoCielo * cielo(profilo, camera, size, orizzonte) + favore(davanti, camera) + 40 * ritrovate(camera)
+        const camera = { pose: [x, y, z, (azimutBussola ?? bearing) + t, inclinazione], roll, fov }, alto = pesoCielo * cielo(profilo, camera, size, orizzonte) + favore(davanti, camera) + 40 * ritrovate(camera)
         if (best && alto + 30 < best.punteggio) continue
         const total = alto + valuta(pezzi, camera, size, image(LATO))[0]
         if (!best || total > best.punteggio) best = { ...camera, punteggio: total }
@@ -303,17 +303,27 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
     }
     return best
   }
-  const giudica = camera => {
-    const { pezzi, profilo, davanti } = visibili(modello, camera.pose, monti), [edges] = valuta(pezzi, camera, size, image(640)), sky = pesoCielo * cielo(profilo, camera, size, orizzonte), favor = favore(davanti, camera)
+  const giudica = (camera, scena = visibili(modello, camera.pose, monti)) => {
+    const { pezzi, profilo, davanti } = scena, [edges] = valuta(pezzi, camera, size, image(640)), sky = pesoCielo * cielo(profilo, camera, size, orizzonte), favor = favore(davanti, camera)
     const disegno = pesoTrama * trama(camera), vista = 40 * ritrovate(camera), alt = camera.pose[1] - ground(camera.pose[0], camera.pose[2]), fuori = altezze.reduce((d, v) => Math.min(d, Math.abs(alt - v)), 1e9)
     const naturale = -((fuori / .8) ** 2) / 2 - ((camera.roll / 3) ** 2) / 2 - ((Math.max(0, 28 - camera.fov) + Math.max(0, camera.fov - 78)) / 6) ** 2
     return { ...camera, punteggio: edges + sky + favor + naturale + disegno + vista, spigoli: edges, cielo: sky, soggetto: favor, trama: disegno, note: vista, naturale }
   }
   /** Climbs from a camera to the best one nearby: least squares on the lines, then small random steps on the score itself. */
   const rifinisci = (start, giri = 260) => {
-    let best = giudica(start), seed = 7
+    let scena = visibili(modello, start.pose, monti), best = giudica(start, scena), seed = 7
     const caso = () => (seed = (seed * 16807) % 2147483647) / 2147483647, gauss = () => (caso() + caso() + caso() + caso() - 2) * 1.7
-    const prova = c => { if (c && davantiAlMuro([c.pose[0], c.pose[2]]) && !occupato(vicini, [c.pose[0], c.pose[2]])) { const g = giudica(c); if (g.punteggio > best.punteggio) { best = g; return true } } return false }
+    const prova = c => {
+      if (!c || !davantiAlMuro([c.pose[0], c.pose[2]]) || occupato(vicini, [c.pose[0], c.pose[2]])) return false
+      // Changing only the orientation or the lens leaves the visible edges and skyline unchanged.
+      const [x, y, z] = c.pose, p = best.pose
+      const vista = x === p[0] && y === p[1] && z === p[2] ? scena : visibili(modello, c.pose, monti)
+      const g = giudica(c, vista)
+      if (!(g.punteggio > best.punteggio)) return false
+      best = g
+      scena = vista
+      return true
+    }
     prova(linee(start))
     let k = 1
     for (let i = 0; i < giri; i++) {

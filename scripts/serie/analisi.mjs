@@ -1,4 +1,5 @@
 import { resolve, dirname } from 'node:path'
+import { parete } from '../facciate/geometria.mjs'
 import { mediana } from '../facciate/scheda.mjs'
 
 const rad = Math.PI / 180
@@ -15,6 +16,7 @@ export function verificaManifesto(manifest) {
   if (manifest?.edificio !== undefined && typeof manifest.edificio !== 'string') {
     errori.push('edificio deve essere una stringa')
   }
+  if (manifest?.misure != null && typeof manifest.misure !== 'string') errori.push('misure deve essere un testo')
   if (!Array.isArray(manifest?.foto) || !manifest.foto.length || manifest.foto.length > 60) {
     throw new Error('foto deve contenere da 1 a 60 elementi')
   }
@@ -73,94 +75,105 @@ export function stimaDirezione(foto) {
   }
 }
 
-const distanzaSegmento = (p, a, b) => {
-  const dx = b[0] - a[0]
-  const dz = b[1] - a[1]
-  const dot = (p.x - a[0]) * dx + (p.z - a[1]) * dz
-  const t = Math.max(0, Math.min(1, dot / (dx * dx + dz * dz || 1)))
-  return Math.hypot(p.x - a[0] - t * dx, p.z - a[1] - t * dz)
+function descriviLato(building, lato, muroDi) {
+  const { da, a, basso, alto } = muroDi(building, lato)
+  if (!(alto - basso > 1)) return
+  return {
+    lato, da, a, quotaBassaM: basso, quotaGrondaM: alto,
+    larghezzaM: +Math.hypot(a[0] - da[0], a[1] - da[1]).toFixed(2),
+  }
 }
 
-function scartoAngolare(a, b) {
-  return Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
+function esterno({ ring, party }, lato) {
+  const [x, z] = ring[lato], [u, v] = ring[(lato + 1) % ring.length]
+  return !party?.includes(lato) && (u - x) ** 2 + (v - z) ** 2 > 1
 }
 
-function latiInVista(building, posizione, azimut, cono, muroDi, raggio) {
-  if (!muroDi) return []
-  return building.ring.map((_, index) => muroDi(building, index)).filter(wall => {
-    const midpoint = {
-      x: (wall.da[0] + wall.a[0]) / 2,
-      z: (wall.da[1] + wall.a[1]) / 2,
-    }
-    const bearing = Math.atan2(midpoint.x - posizione.x, -(midpoint.z - posizione.z))
-    return distanzaSegmento(posizione, wall.da, wall.a) <= raggio
-      && scartoAngolare(bearing, azimut) <= cono * rad
-  }).map(wall => ({
-    da: wall.da,
-    a: wall.a,
-    quotaBassaM: wall.basso,
-    quotaGrondaM: wall.alto,
-    larghezzaM: +Math.hypot(wall.a[0] - wall.da[0], wall.a[1] - wall.da[1]).toFixed(2),
-  }))
+function inVista(da, a, camera, azimut, raggio, cono, precisioneM) {
+  const { asse, lunghezza, coordinate } = parete({ da, a })
+  const { s, out } = coordinate(camera)
+  if (out <= 0 || out > raggio) return
+  // Clip the wall to the search radius before measuring the angle to its nearest visible point.
+  const limite = Math.sqrt(raggio ** 2 - out ** 2)
+  const sx = Math.max(-s, -limite), dx = Math.min(lunghezza - s, limite)
+  if (sx > dx) return
+  if (azimut === null) {
+    const distanza = Math.hypot(out, Math.max(0, sx, -dx))
+    return { distanza, scarto: null, punteggio: Math.exp(-distanza / 35) / 2 }
+  }
+  const angolo = azimut - Math.atan2(asse[2], asse[0])
+  const mira = Math.atan2(Math.sin(angolo), Math.cos(angolo))
+  const vicino = Math.max(Math.atan2(sx, out), Math.min(mira, Math.atan2(dx, out)))
+  const scarto = Math.abs(mira - vicino)
+  if (scarto > cono) return
+  const distanza = out / Math.cos(vicino)
+  const laterale = distanza * Math.sin(scarto)
+  const inAsse = precisioneM > 0 ? Math.exp(-.5 * (laterale / precisioneM) ** 2) : Number(scarto === 0)
+  const punteggio = (inAsse + Math.exp(-distanza / 35) * Math.cos(scarto)) / 2
+  return { distanza, scarto, punteggio }
 }
 
 export function candidatiEdificio(posizione, direzione, edifici, options = {}) {
-  if (!posizione || !direzione) return []
+  if (!posizione) return []
   const { raggio = 60, cono = 65, muroDi = null } = options
-  const azimut = direzione.gradi * rad
-  return edifici.flatMap(building => {
-    let best = Infinity
-    let midpoint = null
-    for (let i = 0; i < building.ring.length; i++) {
-      const a = building.ring[i]
-      const b = building.ring[(i + 1) % building.ring.length]
-      const distance = distanzaSegmento(posizione, a, b)
-      if (distance < best) {
-        best = distance
-        midpoint = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
-      }
+  const { x, z } = posizione, camera = [x, 0, z], azimut = direzione ? direzione.gradi * rad : null
+  const prima = (a, b) => b.punteggio - a.punteggio
+  const candidati = []
+  for (const building of edifici) {
+    const { ring } = building
+    let verso
+    const lati = []
+    for (let i = 0; i < ring.length; i++) {
+      const p = ring[i], q = ring[(i + 1) % ring.length]
+      if (Math.max(p[0], q[0]) < x - raggio || Math.min(p[0], q[0]) > x + raggio ||
+          Math.max(p[1], q[1]) < z - raggio || Math.min(p[1], q[1]) > z + raggio || !esterno(building, i)) continue
+      verso ??= ring.reduce((sum, a, k) => {
+        const b = ring[(k + 1) % ring.length]
+        return sum + a[0] * b[1] - a[1] * b[0]
+      }, 0)
+      const vista = inVista(verso < 0 ? p : q, verso < 0 ? q : p, camera, azimut, raggio, cono * rad, options.precisioneM)
+      if (!vista) continue
+      const muro = muroDi && descriviLato(building, i, muroDi)
+      if (!muroDi || muro) lati.push({ muro, ...vista })
     }
-    if (best > raggio) return []
-    const bearing = Math.atan2(midpoint[0] - posizione.x, -(midpoint[1] - posizione.z))
-    const delta = scartoAngolare(bearing, azimut)
-    if (delta > cono * rad) return []
-    return [{
-      id: building.id,
-      distanzaM: +best.toFixed(1),
-      scartoDirezioneGradi: +(delta / rad).toFixed(1),
-      lati: latiInVista(building, posizione, azimut, cono, muroDi, raggio),
-      punteggio: +(Math.exp(-best / 35) * Math.cos(delta)).toFixed(3),
-    }]
-  }).sort((a, b) => b.punteggio - a.punteggio).slice(0, 5)
+    if (lati.length) {
+      const { distanza, scarto, punteggio } = lati.sort(prima)[0]
+      candidati.push({ building, distanza, scarto, punteggio, lati })
+    }
+  }
+  return candidati.sort(prima).slice(0, 5).map(({ building, distanza, scarto, punteggio, lati }) => ({
+    id: building.id,
+    distanzaM: +distanza.toFixed(1),
+    scartoDirezioneGradi: scarto === null ? null : +(scarto / rad).toFixed(1),
+    punteggio: +punteggio.toFixed(3),
+    lati: muroDi ? lati.map(v => v.muro) : [],
+  }))
 }
 
 export function candidatiDaEdificio(id, edifici, raggio = 45, muroDi = null) {
-  const subject = edifici.find(building => building.id === id || building.id.split(':')[0] === id)
-  if (!subject) return []
-  const centro = building => [
-    building.ring.reduce((sum, p) => sum + p[0], 0) / building.ring.length,
-    building.ring.reduce((sum, p) => sum + p[1], 0) / building.ring.length,
+  const parti = edifici.filter(b => b.id === id || b.id.startsWith(id + ':'))
+  if (!parti.length) return []
+  const centro = ({ ring }) => [
+    ring.reduce((sum, p) => sum + p[0], 0) / ring.length,
+    ring.reduce((sum, p) => sum + p[1], 0) / ring.length,
   ]
-  const origin = centro(subject)
-  return edifici.map(building => {
-    const point = centro(building)
-    const distance = Math.hypot(point[0] - origin[0], point[1] - origin[1])
-    return { building, distance }
-  }).filter(({ distance }) => distance <= raggio)
-    .sort((a, b) => a.distance - b.distance)
-    .slice(0, 8)
-    .map(({ building, distance }) => ({
-      id: building.id,
-      distanzaCentroM: +distance.toFixed(1),
-      fiducia: 'bassa',
-      lati: muroDi ? building.ring.map((_, index) => muroDi(building, index)).map(wall => ({
-        da: wall.da,
-        a: wall.a,
-        quotaBassaM: wall.basso,
-        quotaGrondaM: wall.alto,
-        larghezzaM: +Math.hypot(wall.a[0] - wall.da[0], wall.a[1] - wall.da[1]).toFixed(2),
-      })) : [],
-    }))
+  const candidati = parti.map(building => ({ building, distance: 0 }))
+  if (parti.length < 8) {
+    const centri = parti.map(centro)
+    const vicini = edifici.filter(b => !parti.includes(b)).map(building => {
+      const [x, z] = centro(building)
+      const distance = Math.min(...centri.map(([u, v]) => Math.hypot(x - u, z - v)))
+      return { building, distance }
+    }).filter(({ distance }) => distance <= raggio)
+      .sort((a, b) => a.distance - b.distance)
+    candidati.push(...vicini.slice(0, 8 - parti.length))
+  }
+  return candidati.map(({ building, distance }) => ({
+    id: building.id,
+    distanzaCentroM: +distance.toFixed(1),
+    fiducia: 'bassa',
+    lati: muroDi ? building.ring.map((_, i) => esterno(building, i) && descriviLato(building, i, muroDi)).filter(Boolean) : [],
+  }))
 }
 
 const area = ([x0, y0, x1, y1]) => Math.max(0, x1 - x0) * Math.max(0, y1 - y0)

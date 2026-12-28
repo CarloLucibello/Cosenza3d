@@ -102,7 +102,7 @@ function normalizza(points) {
   const k = Math.SQRT2 / (points.reduce((s, p) => s + Math.hypot(p[0] - cx, p[1] - cy), 0) / points.length || 1)
   return { list: points.map(([x, y]) => [(x - cx) * k, (y - cy) * k]), T: [k, 0, -k * cx, 0, k, -k * cy, 0, 0, 1] }
 }
-const prodotto = (a, b) => [0, 3, 6].flatMap(r => [0, 1, 2].map(c => a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6]))
+export const prodotto = (a, b) => [0, 3, 6].flatMap(r => [0, 1, 2].map(c => a[r] * b[c] + a[r + 1] * b[c + 3] + a[r + 2] * b[c + 6]))
 
 /** Wall → pixel homography from at least four [s, y] ↔ pixel pairs, no three of them in line. */
 export function omografia(coppie) {

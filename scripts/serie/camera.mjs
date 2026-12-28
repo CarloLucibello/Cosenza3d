@@ -1,0 +1,53 @@
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { trovaCamera } from '../facciate/automatica.mjs'
+import { radice } from '../facciate/archivio.mjs'
+import { sagome } from '../facciate/citta.mjs'
+
+const cache = join(radice, '.cache/serie/camere')
+let versione
+
+function versionePosa() {
+  const hash = createHash('sha256')
+  const dati = ['buildings.json', 'network.json', 'terrain.bin', 'valley.bin',
+    ...['ovest', 'nord', 'est', 'collegamento'].flatMap(x => [x + '.json', x + '.bin'])]
+  const terreno = ['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo']
+  for (const file of [...terreno.map(x => 'src/' + x + '.ts'), ...dati.map(x => 'public/data/' + x),
+    ...['segmenti.py', 'automatica.mjs', 'citta.mjs', 'geometria.mjs', 'spigoli.mjs', 'posa.mjs'].map(x => 'scripts/facciate/' + x)])
+    hash.update(readFileSync(join(radice, file)))
+  return hash.digest('hex')
+}
+
+export function ricerca(f, edificio) {
+  const ids = edificio ? [edificio] : f.candidati.map(b => b.id)
+  const parti = sagome(ids)
+  if (!parti.length) return null
+  const size = [f.larghezza, f.altezza], orizzonte = f.proposte.cielo
+  if (f.posizione) {
+    const raggio = Math.max(10, Math.min(40, 2 * (f.gpsPrecisioneM ?? 10)))
+    return { size, orizzonte, sagome: ids, centro: [f.posizione.x, f.posizione.z], centroGPS: true,
+      raggio, passo: Math.max(1.5, raggio / 12), azimutBussola: f.direzione?.gradi }
+  }
+  const punti = parti.flatMap(b => b.ring)
+  const centro = [0, 1].map(i => punti.reduce((s, p) => s + p[i], 0) / punti.length)
+  return { size, orizzonte, sagome: ids, centro }
+}
+
+export async function stimaCamera(f, dati) {
+  versione ??= versionePosa()
+  const id = createHash('sha256').update(versione).update(f.sha256).update(JSON.stringify(dati)).digest('hex')
+  const file = join(cache, id + '.json')
+  if (existsSync(file)) return JSON.parse(readFileSync(file, 'utf8'))
+  console.log('Ricerca della fotocamera · ' + f.id)
+  execFileSync('uv', ['run', '--script', 'scripts/facciate/segmenti.py', f.file], { cwd: radice, stdio: 'inherit' })
+  const segmenti = JSON.parse(readFileSync(join(radice, '.cache/facciate/segmenti', f.sha256.slice(0, 16) + '.json')))
+  if (segmenti.size[0] !== f.larghezza || segmenti.size[1] !== f.altezza) throw Error('Scala errata dei segmenti di ' + f.id)
+  const risultato = await trovaCamera({ ...dati, segmenti: segmenti.segmenti }, { prove: ['strada'] })
+  mkdirSync(cache, { recursive: true })
+  const temp = file + '.' + process.pid
+  writeFileSync(temp, JSON.stringify(risultato))
+  renameSync(temp, file)
+  return risultato
+}

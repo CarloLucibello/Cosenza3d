@@ -2,6 +2,10 @@
 
 const RAGGIO = 170 // metres around the camera
 const SETTORI = 1440
+const k = SETTORI / (2 * Math.PI)
+// An edge through the back of the panorama can cross either end of the range of atan2.
+const raggi = f => Float64Array.from({ length: 2 * SETTORI }, (_, i) => f((i - SETTORI + .5) / k))
+const seno = raggi(Math.sin), coseno = raggi(Math.cos)
 
 const quotaTetto = (b, [x, z]) => b.roof ? Math.min(...b.roof.map(([a, c, d]) => a * (x - b.ring[0][0]) + c * (z - b.ring[0][1]) + d)) : undefined
 
@@ -46,7 +50,7 @@ export function colline(ground, [x, z], y) {
 /** What a point sees: pieces of edge, eight numbers each (two ends relative to the camera, a weight and the number of the edge), the slope of the skyline and the
  *  nearest building every quarter of a degree. */
 export function visibili({ muri, angoli }, [x, y, z], monti) {
-  const bins = Array.from({ length: SETTORI }, () => []), davanti = Array(SETTORI).fill(null), vicino = new Float32Array(SETTORI).fill(1e9), k = SETTORI / (2 * Math.PI)
+  const bins = Array.from({ length: SETTORI }, () => []), davanti = Array(SETTORI).fill(null), vicino = new Float32Array(SETTORI).fill(1e9)
   for (const m of muri) {
     const ax = m.a[0] - x, az = m.a[1] - z, bx = m.b[0] - x, bz = m.b[1] - z
     if (Math.min(ax * ax + az * az, bx * bx + bz * bz) > (RAGGIO + 110) ** 2) continue
@@ -56,7 +60,7 @@ export function visibili({ muri, angoli }, [x, y, z], monti) {
     if (d < -Math.PI) d += 2 * Math.PI
     const from = d >= 0 ? t0 : t0 + d, n0 = Math.ceil(from * k - .5), n1 = Math.floor((from + Math.abs(d)) * k - .5)
     for (let n = n0; n <= n1; n++) {
-      const t = (n + .5) / k, dx = Math.sin(t), dz = -Math.cos(t), ex = bx - ax, ez = bz - az, det = dx * ez - dz * ex
+      const dx = seno[n + SETTORI], dz = -coseno[n + SETTORI], ex = bx - ax, ez = bz - az, det = dx * ez - dz * ex
       if (Math.abs(det) < 1e-9) continue
       const r = (ax * ez - az * ex) / det, u = (ax * dz - az * dx) / det
       const at = ((n % SETTORI) + SETTORI) % SETTORI
@@ -74,9 +78,13 @@ export function visibili({ muri, angoli }, [x, y, z], monti) {
   const pezzi = (a, b, peso) => {
     numero++
     const l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]), near = Math.max(4, Math.min(Math.hypot(a[0], a[2]), Math.hypot(b[0], b[2]))), n = Math.max(1, Math.min(24, Math.ceil(l / Math.max(.9, near * .035))))
-    for (let i = 0; i < n; i++) {
-      const p = a.map((v, j) => v + (b[j] - v) * i / n), q = a.map((v, j) => v + (b[j] - v) * (i + 1) / n), m = p.map((v, j) => (v + q[j]) / 2)
-      if (libero(...m)) out.push(...p, ...q, peso, numero)
+    let [x, y, z] = a
+    for (let i = 1; i <= n; i++) {
+      const u = a[0] + (b[0] - a[0]) * i / n, v = a[1] + (b[1] - a[1]) * i / n, w = a[2] + (b[2] - a[2]) * i / n
+      if (libero((x + u) / 2, (y + v) / 2, (z + w) / 2)) out.push(x, y, z, u, v, w, peso, numero)
+      x = u
+      y = v
+      z = w
     }
   }
   for (const { p: [px, pz], da, a, peso } of angoli) {

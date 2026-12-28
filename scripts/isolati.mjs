@@ -172,11 +172,15 @@ async function main(comando, file, cartella) {
     return riga
   })
   salva(join(dest, 'rapporto.json'), rapporto)
+  scriviRevisione(join(dest, 'index.html'), { dati, percorsi, rapporto })
+  console.log(relative(process.cwd(), join(dest, 'index.html')))
+}
+
+export function scriviRevisione(file, { dati, percorsi, rapporto, ...opzioni }) {
   const pagina = readFileSync(join(radice, 'scripts/isolati/revisione.html'), 'utf8')
   const controlli = rapporto.map(r => descrivi(r.controlli))
-  const contenuto = JSON.stringify({ dati, percorsi, rapporto, controlli }).replaceAll('<', '\\u003c')
-  writeFileSync(join(dest, 'index.html'), pagina.replace('/* DATI */', () => contenuto))
-  console.log(relative(process.cwd(), join(dest, 'index.html')))
+  const contenuto = JSON.stringify({ dati, percorsi, rapporto, controlli, ...opzioni }).replaceAll('<', '\\u003c')
+  writeFileSync(file, pagina.replace('/* DATI */', () => contenuto))
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
