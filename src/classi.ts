@@ -25,5 +25,5 @@ export function groundReader(classes:Uint8Array) {
 /** Signed distance in metres from the wall of the nearest house (negative inside), read from the byte of a square. */
 export const wallDistance=(byte:number)=>{
   const v=(byte>>3)&15
-  return v<=4 ? -(.2+.4*(4-v)) : (v-5)*.2
+  return v<=4 ? -(.2+.4*(4-v)) : (v-5)*.25
 }

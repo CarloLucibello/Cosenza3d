@@ -281,6 +281,7 @@ def classify(kinds, feature, masks, houses1m, osm):
     out[osm["cantiere"] & np.isin(out, (INCOLTO, ERBA, CROWN))] = TERRA
     out[osm["ferrovia"] & ~road & ~houses1m] = GHIAIA
     out[road] = ASFALTO
+    out[road & (kinds == TERRA) & ~town] = TERRA  # unpaved tracks
     out[pave] = LASTRE
     soft = path & np.isin(out, (CROWN, ERBA, INCOLTO, TERRA, CEMENTO))
     out[soft] = np.where(town, LASTRE, TERRA)[soft]
@@ -348,9 +349,9 @@ def wall_distance(houses):
 
 
 def wall_code(sdf):
-    """0 to 4: inside, 0.2 m to 1.8 m deep in steps of 0.4 m (a cell next to a wall is at most 2 m inside). 5 to 11: outside, 0 to 1.2 m in steps of 0.2 m."""
+    """0 to 4: inside, 0.2 m to 1.8 m deep in steps of 0.4 m (a cell next to a wall is at most 2 m inside). 5 to 8: outside, 0 to 0.75 m in steps of 0.25 m, then 8 stands for farther."""
     inside = np.clip(4 - np.round((-sdf - .2) / .4), 0, 4)
-    outside = 5 + np.clip(np.round(sdf / .2), 0, 6)
+    outside = 5 + np.clip(np.round(sdf / .25), 0, 3)
     return np.where(sdf < 0, inside, outside).astype(np.uint8)
 
 
@@ -373,7 +374,7 @@ def main():
     osm = rasterise_osm(kinds.shape)
     grid, town = classify(kinds, feature, masks, houses1m, osm)
     clock("combined")
-    cells = drop_islands(to_cells(majority(grid, 7)), 14)
+    cells = drop_islands(to_cells(majority(grid, 9)), 20)
     # Squares whose centre lies in a house are unknown: the shader leaves them out of the blend.
     sdf = wall_distance(houses)
     cells = np.where(sdf < 0, IGNOTO, cells).astype(np.uint8)

@@ -13,6 +13,9 @@ export type Overlay={ photo:string, area:Area, opacity?:string }
 const albedo=['.2,.2,.2','.15,.15,.145','.31,.29,.25','.29,.285,.265','.27,.245,.2','.25,.18,.115','.09,.12,.04','.2,.17,.085']
 const sheetLuma=[.22,.26,.33,.28,.2,.25,.2,.235]
 
+/** The 5 m triangles of the ground show as steps on the shading of a road on a slope: on the road they count for little. */
+const roadFlat='normal=normalize(mix(normal,normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),.85*gRoad));\n'
+
 /** Bumps from the micro-relief of the classes, by the derivatives of its height on the screen. Computers only. */
 const groundBump=`
   {
@@ -88,7 +91,7 @@ vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
   vec4 raw=vec4(groundByte(i),groundByte(i+ivec2(1,0)),groundByte(i+ivec2(0,1)),groundByte(i+ivec2(1,1)));
   vec4 kind=mod(raw,8.);
   vec4 coded=mod(floor(raw/8.),16.);
-  vec4 wall=mix(-.2-.4*(4.-coded),(coded-5.)*.2,step(4.5,coded));
+  vec4 wall=mix(-.2-.4*(4.-coded),(min(coded,8.)-5.)*.25,step(4.5,coded));
   // The same maps at three scales, so that something shows at every distance: fine grain, clumps and patches.
   #ifdef GROUND_PHONE
   vec4 d=texture2D(groundDetail,p/2.6)-.5;
@@ -168,7 +171,10 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         vec3 classed=groundNear(vGround,classLuma,known,dist);
         // The sheet only says how much lighter or darker than the average of its class the ground is.
         classed*=mix(1.,clamp(luma/classLuma,.45,1.6),.8);
-        diffuseColor.rgb=mix(diffuseColor.rgb,classed,known);`:`
+        // Pitches of artificial turf are saturated green on the sheet: they keep it, with the grain of a lawn.
+        float turf=smoothstep(1.35,1.65,diffuseColor.g/max(diffuseColor.r,.01));
+        vec3 sheet=diffuseColor.rgb*max(.5,1.+gHeight*.5);
+        diffuseColor.rgb=mix(mix(diffuseColor.rgb,classed,known),sheet,turf);`:`
         float woody=1.-smoothstep(.07,.16,luma);
         float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
         float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
@@ -177,7 +183,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
       }`)
-    if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+(mobile?'':groundBump))
+    if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+roadFlat+(mobile?'':groundBump))
   }
 })
 
