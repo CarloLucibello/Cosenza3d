@@ -15,6 +15,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | `npm run check:world` | Controlla geometrie, collisioni e pilotaggio in Node. |
 | `npm run riferimenti` | Controlla il [catalogo fotografico](docs/riferimenti/README.md) e rigenera l’[indice](docs/riferimenti/indice.md) e l’[atlante](docs/riferimenti/atlante/README.md). |
 | `npm run facciate` | Ricava le aperture di un muro dalle foto, le fa correggere e le esporta per il generatore. [Guida](docs/facciate.md) |
+| `npm run metro` | Cattura le viste fisse su cui si giudicano gli strati e prepara la prova alla cieca. [Guida](docs/strati/README.md) |
 | `npm run isolati` | Controlla più tratti nella stessa foto e prepara le schede in cache. [Guida](docs/verifica-fronti/isolati/README.md) |
 | `npm run build` | Controlla i tipi e genera il sito statico in `dist/`. |
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
@@ -37,6 +38,7 @@ Per un confronto visivo, apri il gioco con `?tour&hud=0` per seguire il percorso
 - La città si costruisce in Node, in fase di build, e il gioco la carica a blocchi attorno al giocatore. `src/citta.ts` assembla terreno, edifici, luoghi e arredi. Per aggiungere mesh, materiali o versioni lontane leggi [Città a blocchi](docs/blocchi.md).
 - `src/main.ts` avvia il gioco e carica i blocchi. `src/flight.ts` gestisce pilotaggio e traiettoria guidata. I comandi, l'interfaccia e la mappa sono in `src/input.ts`, `src/hud.ts` e `src/map.ts`.
 - Gli edifici e le auto sono raggruppati in settori da 250 m, il terreno vicino in settori da 320 m. La scena è continua fra centro storico, Corso Mazzini, zona ovest, zona nord e zona est. Ogni mesh del terreno ha i propri vertici, così la GPU riceve solo il suolo inquadrato. Da lontano terreno, fiumi, argini ed edifici passano a versioni semplificate. [Soglie](docs/prova-di-volo.md#memoria-e-triangoli-dimezzati)
+- Ogni materiale può usare al massimo 16 texture, il limite di molti telefoni: `npm run check:flight` lo controlla. Il lavoro su immagini intere, come le foglie o le classi del suolo, va in `src/officina.worker.ts` per non bloccare la pagina.
 - `src/compact.ts` comprime i vertici della scena finita, prima della scrittura dei blocchi. Le posizioni diventano relative alla mesh e i colori sono radici quadrate. Negli shader usa `(modelMatrix*vec4(position,1.)).xyz` per i metri nel mondo ed eleva al quadrato l'attributo `color`.
 - Sul telefono le texture dipinte passano da `side()` e `freeAfterUpload()` di `src/telefono.ts`, che dimezzano il lato e liberano la tela.
 - `src/join.ts` unisce le mesh dei luoghi vicini quando i materiali differiscono solo nel colore. Texture e parametri propri aggiungono chiamate di disegno: usali solo dove servono.
@@ -84,6 +86,8 @@ Dopo aver rigenerato gli edifici di una o più zone o i colori del centro, esegu
 Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest`, `nord`, `est` e `valley.webp`) o il cielo (`sky.webp`), rigenera le versioni KTX2 per i telefoni in `public/data/telefono/` con `uv run --script scripts/ortofoto-telefono.py`. Al primo avvio lo script scarica il codificatore in `.cache/basisu/`.
 
 Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, dopo una modifica ai contorni della piazza o dei gradini.
+
+Suolo, facciate generate, auto, arredo e alberi sono [strati su tutta la città](docs/strati/README.md): correggi la regola o il dato, non il singolo punto. Gli alberi si rileggono dall'ortofoto con `uv run --script scripts/alberi.py`, che scrive `public/data/alberi.bin`. [Alberi](docs/alberi.md)
 
 Le auto in sosta si rilevano sull'ortofoto e si registrano sulle strade con `uv run --script scripts/auto.py tutto`, che scrive `public/data/auto.bin`. [Auto e arredo](docs/auto-e-arredo.md)
 

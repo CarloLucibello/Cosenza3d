@@ -513,6 +513,24 @@ Nelle 72 viste, solo Piazza Duomo e la stazione di Vaglio Lise hanno riquadri di
 
 Per ripetere le prove usa `npm test`, `node scripts/pagine-check.mjs`, `npm run check:flight -- --phone-load`, `node scripts/volo-libero.mjs` e `node scripts/flusso-check.mjs`. Ripeti l’ultimo con `DESKTOP=1`. Per confrontare le immagini usa `node scripts/confronta.mjs <cartella> <prima> <dopo>`. Per l’avvio e il volo di 90 secondi esegui separatamente `npm run check:flight -- --phone` e `npm run check:flight -- --benchmark` a macchina scarica.
 
+## Strati su tutta la città
+
+Misure del 28 dicembre 2026 sullo stesso computer, con RTX 5090 e Chromium headless 156. «Prima» è `f64c359`. [Che cosa contengono gli strati](strati/README.md)
+
+| Impostazioni da telefono, massimo sui due voli | Prima | Dopo | Limite |
+|---|---:|---:|---:|
+| Chiamate di disegno | 234 | 250 | 460 |
+| Triangoli | 773.835 | 896.140 | 1.510.000 |
+| Chiamate con il ridisegno delle ombre | 528 | 545 | 1.030 |
+| Texture, MB | 102 | 115 | 204 |
+| Geometrie, MB | 61 | 71 | 120 |
+| Dati scaricati all’avvio in collaudo, MB | 17,9 | 20,4 | |
+| Avvio con il processore rallentato 4 volte, mediana di 5 | 1,11 s | 1,33 s | |
+
+Su 280 pose libere il caso peggiore passa da 269 a 288 chiamate e da 790.441 a 874.928 triangoli. In `scripts/flusso-check.mjs` la memoria non cresce fra il secondo e il quinto giro e la mediana resta 60 FPS.
+
+Sul computer, nel volo di 90 secondi lungo il Corso, la mediana resta 59,9 FPS con p95 di 16,7 ms. I triangoli passano da 2,1 a 3,5 milioni nel punto più carico. **Con questa scheda grafica il dato non dice nulla sui portatili né sui telefoni reali**, che restano da provare.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.
