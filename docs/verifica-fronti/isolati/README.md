@@ -51,27 +51,26 @@ Copia il [manifesto di Bilotti e Kennedy](bilotti-kennedy.json). Le distanze son
 
 ### Tre casi già studiati
 
-Sulle foto di lavoro della [#105](../prova/README.md) il conteggio riguarda **29 centri** letti a mano ai piani superiori. Le coordinate derivano dalle letture degli autori del primo giro. Abbiamo usato gli stessi rettangoli leggibili e una distanza massima di 8 px per tutti i metodi. Ogni cella indica **centri abbinati / proposte spurie** nella zona valutata.
+Sulle foto di lavoro dei due casi ripetibili della [#105](../prova/README.md) il conteggio riguarda **21 centri** letti a mano ai piani superiori. Le coordinate derivano dalle letture degli autori del primo giro. Abbiamo usato gli stessi rettangoli leggibili e una distanza massima di 8 px per tutti i metodi. Ogni cella indica **centri abbinati / proposte spurie** nella zona valutata.
 
 | Fronte | Leggibili | Proposte della #105 | Tratto rettificato | Con solai indicati |
 | --- | ---: | ---: | ---: | ---: |
-| Riforma sud | 8 | 8 / 0 | 8 / 0 | 8 / 0 |
 | Lungocrati de Seta | 13 | 0 / 0 | 9 / 0 | 11 / 1 |
 | Città 2000 | 8 | 3 / 3 | 3 / 2 | 6 / 3 |
-| **Totale** | **29** | **11 / 3** | **20 / 2** | **25 / 4** |
+| **Totale** | **21** | **3 / 3** | **12 / 2** | **17 / 4** |
 
-Il primo filtro orizzontale lasciava 19 dei 46 centri grezzi. La tabella restringe ulteriormente il conteggio ai piani leggibili e misura la distanza in entrambe le direzioni. A Seta tutte le proposte iniziali cadevano fuori dalla zona, da cui 13 mancanze e zero spurie conteggiate al suo interno. Con le quote dei solai restano in totale 4 mancanze e 4 spurie. Una proposta troppo distante può causare entrambe. Il tipo dei vani resta da verificare.
+Il conteggio riguarda solo i due casi ripetibili. La tabella restringe le proposte ai piani leggibili e misura la distanza in entrambe le direzioni. A Seta tutte le proposte iniziali cadevano fuori dalla zona, da cui 13 mancanze e zero spurie conteggiate al suo interno. Con le quote dei solai restano in totale 4 mancanze e 4 spurie. Una proposta troppo distante può causare entrambe. Il tipo dei vani resta da verificare.
 
-Le guide sono stime. Alla Riforma il piede è in parte coperto e la pietra occupa circa gli ultimi 11,1 m del lato. A Seta gli ultimi 12,8 m e i quattro interpiani da 3,15 m derivano dalle proporzioni in foto. A Città 2000 lo spigolo in alto a destra è prolungato a vista. Gli scarti massimi iniziali sono 18,5, 216 e 185,7 px. Abbiamo aggiunto i solai di Seta e Città 2000 dopo aver osservato che la stima automatica fondeva due livelli. È una prova retrospettiva. Restano da misurare il tempo di preparazione dei punti e la precisione su nuovi muri.
+Le guide sono stime. A Seta gli ultimi 12,8 m e i quattro interpiani da 3,15 m derivano dalle proporzioni in foto. A Città 2000 lo spigolo in alto a destra è prolungato a vista. Gli scarti massimi iniziali sono 216 e 185,7 px. Abbiamo aggiunto i solai di Seta e Città 2000 dopo aver osservato che la stima automatica fondeva due livelli. È una prova retrospettiva. Restano da misurare il tempo di preparazione dei punti e la precisione su nuovi muri.
 
 ```sh
-for foto in qc-286057 seta-fronti angolo-carrefour; do npm run riferimenti -- --scarica "$foto"; done
+for foto in seta-fronti angolo-carrefour; do npm run riferimenti -- --scarica "$foto"; done
 npm run isolati -- prepara "$dir/tre-fronti.json"
 jq 'del(.fronti[].solai)' "$dir/tre-fronti.json" > .cache/isolati/senza-solai.json
 npm run isolati -- prepara .cache/isolati/senza-solai.json
 ```
 
-Il [test](../../../tests/isolati.test.mjs) ripete il confronto delle proposte della #105 leggendo i file originali. [Punti e intervalli della prova](tre-fronti.json).
+Il [test](../../../tests/isolati.test.mjs) ripete il confronto delle proposte della #105 sui due fronti ancora riproducibili. [Punti e intervalli riutilizzabili](tre-fronti.json).
 
 ### Bilotti e Kennedy
 
@@ -122,17 +121,17 @@ Sul Threadripper PRO 9955WX, con i contorni SAM `cd353890` già in cache, le med
 
 ### Tempi di segmentazione
 
-Con le tre foto della #105 sulla RTX 5090, un unico avvio di SAM impiega **4,33 s** contro **11,33 s** per tre processi separati, circa il 62% di tempo in meno. I 654 oggetti e i contorni sono risultati identici nelle otto esecuzioni. Il modello era disponibile in locale, con revisione `cd353890`. Abbiamo forzato il ricalcolo, includendo avvio di Python, caricamento, riscaldamento CUDA e scrittura del risultato.
+Nella misura storica con le tre foto della #105 sulla RTX 5090, un unico avvio di SAM impiega **4,33 s** contro **11,33 s** per tre processi separati, circa il 62% di tempo in meno. I 654 oggetti e i contorni sono risultati identici nelle otto esecuzioni. Il modello era disponibile in locale, con revisione `cd353890`. Abbiamo forzato il ricalcolo, includendo avvio di Python, caricamento, riscaldamento CUDA e scrittura del risultato.
 
 | Modalità | Secondi per tre foto, in ordine di esecuzione | Mediana |
 | --- | --- | ---: |
 | Un solo avvio | 7,30 · 4,32 · 4,24 · 4,34 | 4,33 |
 | Tre avvii | 11,31 · 11,34 · 11,40 · 11,16 | 11,33 |
 
-Per ripetere una coppia di prove usa i comandi seguenti. Abbiamo alternato gli avvii in ordine ABBA e poi BAAB, con A per il gruppo. Il primo avvio più lento è incluso.
+I comandi seguenti provano i due scatti rimasti dopo la rimozione della schermata della Riforma. I loro tempi hanno un denominatore diverso da quelli della tabella. Abbiamo alternato gli avvii in ordine ABBA e poi BAAB, con A per il gruppo. Il primo avvio più lento è incluso.
 
 ```sh
-foto=(.cache/riferimenti/quartieri-centro/qc-286057.jpg .cache/riferimenti/rive-e-fondovalle/seta-fronti.jpg .cache/riferimenti/citta-2000/angolo-carrefour.jpg)
+foto=(.cache/riferimenti/rive-e-fondovalle/seta-fronti.jpg .cache/riferimenti/citta-2000/angolo-carrefour.jpg)
 time uv run --script scripts/facciate/proposte.py --rifai "${foto[@]}"
 time for file in "${foto[@]}"; do uv run --script scripts/facciate/proposte.py --rifai "$file"; done
 ```

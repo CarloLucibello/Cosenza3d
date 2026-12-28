@@ -8,10 +8,10 @@ Sul lato sud la [casa in pietra e la veranda](../volo/tre-fronti/README.md#piazz
 
 | Parte | Da dove viene | Che cosa è stimato |
 | --- | --- | --- |
-| **Casa bassa a est**, due livelli | Aperture e quote dalla [scheda del muro](../riferimenti/facciate/riforma-est.json), lette su due foto con lo [strumento per le facciate](../facciate.md). Tetto e gronda dal LiDAR | Sporgenza dei balconi (0,6 m, ± 0,2), fianchi nord e sud, misure della tenda |
+| **Casa bassa a est**, due livelli | Tetto e gronda dal LiDAR. La scheda conserva le dieci aperture già documentate nel 2018. Le misure che avevano un secondo riscontro sulla schermata rimossa attendono una nuova verifica. | Sporgenza dei balconi (0,6 m, ± 0,2), fianchi nord e sud, misure della tenda |
 | **Chiosco**, un piano con terrazza | Sagome EUBUCCO e quota LiDAR a 245,7 m. Serrande, gronda di tegole e parapetto traforato dalla vista dall’alto | Larghezza delle serrande, altezza del parapetto |
-| **Pavimento e aiuole** | Contorni dall’ortofoto di ottobre 2025. Fasce dalla foto del 2018, raddrizzata sul piano del suolo. Colori dalla foto del 2026, più sbiaditi | Le fasce a ovest di X −610, il cordolo a sud, in ombra nell’ortofoto, e le isole fra le corsie |
-| **Gradoni e aiuola attorno all’albero** | Contorni dalla foto del 2026, raddrizzata sul suolo con un errore di 2–3 m | Altezze (17 cm per gradone) e chiusura verso il chiosco |
+| **Pavimento e aiuole** | Contorni dall’ortofoto di ottobre 2025. Fasce dalla foto del 2018, raddrizzata sul piano del suolo. Colori sbiaditi da verificare su un nuovo scatto | Le fasce a ovest di X −610, il cordolo a sud, in ombra nell’ortofoto, e le isole fra le corsie |
+| **Gradoni e aiuola attorno all’albero** | I due gradoni si vedono in `qc-282778`. I contorni sono stime da verificare | Altezze (17 cm per gradone) e chiusura verso il chiosco |
 | **Albero dietro il chiosco** | Posizione e altezza dal LiDAR, chioma dalle foto | Specie |
 
 I dati sono in `src/riforma/`: `est.ts` è generato dalla scheda, `casa.ts` contiene casa e chiosco, `piazza.ts` il suolo. Il luogo è `src/places/collegamento/piazza-riforma.place.ts`. Le foto sono riferimenti e nessun pixel finisce nel gioco.
@@ -28,10 +28,11 @@ Mancano lampioni, panchine, vasi, cavi, insegne leggibili, le mostre ad arco dei
 
 | Riferimento | Pubblicazione | Cosa si vede |
 | --- | --- | --- |
-| [`qc-286057`](https://quicosenza.it/news/wp-content/uploads/2026/03/Piazza-Riforma-Cosenza.jpg) | 7 marzo 2026 | Fronte basso del lato est con tetto a coppi. Sopra la tenda si leggono cinque porte-finestre con balconcini. |
 | [`qc-282778`](https://quicosenza.it/news/wp-content/uploads/2026/02/piazza-riforma-cosenza-ecologia-oggi.jpg), [`riforma-aiuole`](https://quicosenza.it/news/wp-content/uploads/2025/11/piazza-riforma-cosenza-1.jpg) | 3 febbraio 2026, 26 novembre 2025 | Cordolo a doppia curva, due gradoni bassi, albero e lato cieco del chiosco. La chioma copre gran parte del fronte retrostante. |
 | [`riforma-chiosco`](https://quicosenza.it/news/wp-content/uploads/2025/11/piazza-riforma-cosenza.jpg) | 10 novembre 2025 | Serrande sotto la copertura curva, terrazza con parapetto intorno all’albero, isole stradali e fasce di pavimento beige, grigie e terracotta. |
 | [`qc-95968`](https://quicosenza.it/news/wp-content/uploads/2022/12/Piazza-Riforma-666x400-1.jpg), [`qc-85021`](https://quicosenza.it/news/wp-content/uploads/2022/12/Piazza-riforma1.jpg) | 19 luglio 2018, 20 ottobre 2017 | La prima mostra di fronte tutto il lato est senza la tenda: cinque porte-finestre e, sotto, cinque portali con mostra bianca. La seconda il pavimento in cantiere. |
+
+Le viste `qc-282778` e `riforma-aiuole` hanno la stessa gru, chioma e fila di auto in sosta. Sono scorci molto vicini e mostrano soltanto parte della casa bassa. Restano da verificare la profondità dei balconi e le misure del prospetto con una ripresa indipendente e datata dell’intera facciata.
 
 ## Sagome e quote
 
@@ -51,15 +52,14 @@ Nel fronte est ci sono cinque campate a entrambi i livelli. Le foto della fila a
 
 ## Pose di confronto
 
-Le stazioni sono stime. Gli scarti sono misurati sui punti usati per l’allineamento. La prima stazione cade a nord del chiosco, come nella foto. Per la seconda, i due estremi della terrazza usano il piano a 245,68 m della parte `:1`; le quote al piede vengono dal DTM.
+Le stazioni sono stime. Gli scarti sono misurati sui punti usati per l’allineamento. Per il chiosco i due estremi della terrazza usano il piano a 245,68 m della parte `:1` e le quote al piede vengono dal DTM. Il confronto da terra sul fronte est è stato ritirato perché la fonte era una schermata Street View.
 
 | Coppia | Posizione X, Y, Z in m | Azimut, inclinazione, rollio | FOV verticale e immagine | Controlli |
 | --- | --- | --- | --- | --- |
-| `riforma-fronte` | −633,43, 244,26, −323,61 | 111,95°, −7,40°, 0,72° | 49,58° · 970 × 606 | Piede e gronda alle estremità del fronte est. Scarti di 3–11 px. |
 | `riforma-chiosco-alto` | −657,64, 254,43, −299,21 | 53,39°, −13,47°, 0,54° | 48,15° · 970 × 600 | Quota al piede e al parapetto presso i bordi nord e sud-est del chiosco. Scarti di 4–11 px. |
 | `riforma-est-2018` | −622,82, 247,87, −320,10 | 101,83°, −10,03°, 0,39° | 36° · 900 × 541 | Quattro spigoli del fronte e marcapiano. Scarti di 2–4 px. La focale è scelta perché la camera cada sulla terrazza del chiosco. |
 
-Per ripetere le viste dopo una build usa `npm run confronti -- riforma-fronte riforma-chiosco-alto riforma-est-2018`. [Manifesto dei confronti](../riferimenti/confronti/issue-61.json)
+Per ripetere le viste dopo una build usa `npm run confronti -- riforma-chiosco-alto riforma-est-2018`. [Manifesto dei confronti](../riferimenti/confronti/issue-61.json)
 
 ## Scatti mancanti
 

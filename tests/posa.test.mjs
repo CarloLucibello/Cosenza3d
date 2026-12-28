@@ -55,7 +55,8 @@ test('Trascinare gli angoli del muro sposta la camera del minimo necessario', ()
 })
 
 test('Il lato fotografato e i suoi piani vengono dalla camera e dalle finestre', () => {
-  const casa = sagome(['321255fabaa546f5-0:7'])[0], camera = { pose: [-626.68, 244.26, -322.47, 113.57, -8.82], fov: 57.84, roll: .09 }, lato = latoInquadrato(['321255fabaa546f5-0:7'], camera, [970, 606])
+  const casa = sagome(['321255fabaa546f5-0:7'])[0], camera = { pose: [-620, 243, -320, 90, 2], fov: 55, roll: 0 }
+  const lato = latoInquadrato([casa.id], camera, [1024, 640])
   assert.deepEqual(lato.muro, muroDi(casa, lato.lato))
   assert.deepEqual([lato.muro.da, lato.muro.a], [[-583.33, -330.94], [-583.39, -315.76]])
   assert.ok(lato.muro.alto > 248 && lato.muro.alto < 249.2 && lato.muro.basso > 239 && lato.muro.basso < 240)

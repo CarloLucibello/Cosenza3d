@@ -27,7 +27,7 @@ Il gioco riproduce alcune tende, le ombre degli infissi e tracce di colatura all
 - [Quartieri fra Loreto e il Busento](../riferimenti/quartieri-centro.json) · `qc-230500` e `qc-227659` mostrano via Galluppi dall’alto e dalla carreggiata. Le due foto sono state pubblicate nel 2024. [Dai balconi](https://quicosenza.it/news/cosenza-da-via-galluppi-a-via-misasi-le-lamentele-dei-cittadini-mai-visto-un-traffico-cosi/) · [Dalla strada](https://quicosenza.it/news/rivoluzione-mobilita-a-cosenza-nuove-modifiche-al-piano-viabilita-tutte-le-vie-interessate/)
 - Nello stesso catalogo, `loreto-slargo-2018` aiuta a distinguere i fronti con e senza balconi e `misasi-traffico-2018` mostra la successione dei palazzi dietro le chiome. `valdesi-botteghe` mostra nel 2004 intonaci, persiane, tende e rappezzi dei negozi. Lo stato di conservazione attuale può essere diverso.
 - [Via Popilia](../riferimenti/moderna-urbana.json) · `popilia-piazzale-residenziale` e `popilia-ultimo-lotto-2018` mostrano blocchi, rientri e accessi.
-- [Città 2000](../riferimenti/citta-2000.json) · `residenze-quartiere-archivio` mostra parapetti continui e campiture. [Via degli Stadi](../riferimenti/via-degli-stadi.json) · `torri-negozi` mostra portici, fasce e negozi. Per entrambe la data è incerta.
+- [Città 2000](../riferimenti/citta-2000.json) · `residenze-quartiere-archivio` mostra parapetti continui e campiture. Per via degli Stadi restano le ortofoto e le immagini ammesse della scheda, ma non le schermate Street View.
 
 ## Prova tra Loreto e il Busento
 

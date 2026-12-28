@@ -1,6 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { hasDraft } from './bozza.ts'
 import { hasOwnedSurveyDraft, hasSurveyDraft } from './bozza-rilievo.ts'
+import { drafts } from './serie.ts'
 import { gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
 import { collectionClient, collectionEnabled, enabledProviders, readProfile, watchSession, type Profile } from './raccolta.ts'
 import { bindPhotoReview } from './revisione.ts'
@@ -28,9 +29,14 @@ const historyStatus = byId('history-status')
 const list = byId('contribution-list')
 const more = byId<HTMLButtonElement>('more-contributions')
 const reviewPage = new URLSearchParams(location.search).has('revisione')
-const accountPath = reviewPage ? './account.html?revisione' : './account.html'
+const photoLogin = !reviewPage && new URLSearchParams(location.search).has('foto')
+const accountPath = reviewPage ? './account.html?revisione' : photoLogin ? './account.html?foto' : './account.html'
 const review = reviewPage && collectionEnabled ? bindPhotoReview() : null
 if (reviewPage) heading.textContent = 'Revisione foto'
+if (photoLogin) {
+  byId('login-google').className = 'button primary'
+  emailForm.querySelector('h2')!.textContent = 'Usa l’email'
+}
 
 const statuses = {
   in_attesa: 'Caricamento incompleto', ricevuto: 'Ricevuto', in_revisione: 'In revisione',
@@ -145,8 +151,9 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   signOut.hidden = !user
   login.hidden = !!user
   retry.hidden = content.hidden = historyPanel.hidden = byId('photo-counts').hidden = more.hidden = true
-  resume.hidden = reviewPage || !hasDraft()
-  resumeSurvey.hidden = reviewPage || !hasSurveyDraft()
+  resume.hidden = reviewPage || photoLogin || !hasDraft()
+  resumeSurvey.hidden = reviewPage || photoLogin || !hasSurveyDraft()
+  byId('resume-photos').hidden = reviewPage || !drafts.hasDraft()
   profile = null
   offset = 0
   list.replaceChildren()
@@ -154,7 +161,16 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   message(status, '')
   message(profileStatus, '')
   if (user) {
+    if (photoLogin) {
+      location.replace('./fotografa.html')
+      return
+    }
     const author = user
+    if (!reviewPage && !drafts.hasDraft()) {
+      void drafts.hasOwned(author).then(exists => {
+        if (user === author) byId('resume-photos').hidden = !exists
+      }).catch(() => {})
+    }
     if (!reviewPage && resumeSurvey.hidden) {
       void hasOwnedSurveyDraft(author).then(exists => {
         if (user === author) resumeSurvey.hidden = !exists
@@ -170,9 +186,10 @@ function changeSession(client: SupabaseClient, session: Session | null) {
 function bindLogin(client: SupabaseClient) {
   let requestedEmail = ''
   let busy = false
-  const providerButtons = enabledProviders.map(provider => {
+  const providerButtons = enabledProviders.filter(provider => !photoLogin || provider === 'google').map(provider => {
     const button = byId<HTMLButtonElement>('login-' + provider)
     button.hidden = false
+    if (photoLogin) button.classList.replace('secondary', 'primary')
     button.onclick = () => {
       const redirectTo = new URL(accountPath, location.href).href
       void run(async () => {

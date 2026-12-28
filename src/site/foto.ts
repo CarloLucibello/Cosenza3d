@@ -1,7 +1,7 @@
 import { createReader } from 'exifreader/core'
 import { jpeg, png, webp, heic, avif } from 'exifreader/formats'
 import { gps } from 'exifreader/groups'
-import { DateTimeOriginal, GPSImgDirection, GPSImgDirectionRef } from 'exifreader/tags/exif'
+import { DateTimeOriginal, GPSImgDirection, GPSImgDirectionRef, OffsetTimeOriginal } from 'exifreader/tags/exif'
 import { coordinates, type Coordinates } from './gps.ts'
 
 export type North = 'T' | 'M' | ''
@@ -14,6 +14,8 @@ export type PreparedPhoto = {
   width: number
   height: number
   date: string
+  localTime?: string
+  instant?: string
   direction: number | null
   north: North
   gps: Coordinates | null
@@ -21,7 +23,7 @@ export type PreparedPhoto = {
 
 const reader = createReader({
   formats: [jpeg, png, webp, heic, avif], groups: [gps],
-  tags: [DateTimeOriginal, GPSImgDirection, GPSImgDirectionRef],
+  tags: [DateTimeOriginal, OffsetTimeOriginal, GPSImgDirection, GPSImgDirectionRef],
 })
 const formatError = 'Scegli una foto JPEG, PNG, WebP, HEIC o AVIF leggibile dal browser.'
 const maxBytes = 30_000_000
@@ -58,6 +60,7 @@ async function reviewCopy(file: File, format: string, previewSide?: number) {
     const review = await encode(maxSide)
     const { width, height } = canvas
     const preview = previewSide && side > previewSide ? await encode(previewSide) : undefined
+    canvas.width = canvas.height = 0
     return { review, width, height, preview }
   } finally {
     URL.revokeObjectURL(bitmapUrl)
@@ -83,9 +86,15 @@ export async function preparePhoto(file: File, previewSide?: number): Promise<Pr
   } catch {
     throw new Error(formatError)
   }
+  const taken = tags.exif?.DateTimeOriginal?.value[0] ?? ''
+  const date = captureDate(taken)
+  const time = /^\d{4}:\d\d:\d\d ([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/.test(taken) ? taken.slice(11) : ''
+  const localTime = date && time ? date + 'T' + time : undefined
+  const offset = tags.exif?.OffsetTimeOriginal?.value[0] ?? ''
+  const stamp = localTime && /^[+-](0\d|1[0-4]):[0-5]\d$/.test(offset) ? Date.parse(localTime + offset) : NaN
   return {
     ...copy, original: file, extension: format === 'jpeg' ? 'jpg' : format,
-    date: captureDate(tags.exif?.DateTimeOriginal?.value[0] ?? ''),
+    date, localTime, instant: Number.isFinite(stamp) ? new Date(stamp).toISOString() : undefined,
     direction: angle >= 0 && angle <= 360 ? Math.round(angle * 10) % 3600 / 10 : null,
     north: ref === 'M' || ref === 'T' ? ref : '',
     gps: coordinates(tags.gps?.Latitude, tags.gps?.Longitude),

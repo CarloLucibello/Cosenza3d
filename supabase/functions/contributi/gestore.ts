@@ -101,12 +101,19 @@ const surveySent = ({ codice, stato, foto }: Survey) => ({ codice, stato, foto }
 async function survey(id: string, data: Record<string, unknown>, action: string, context: Context) {
   if (!context.user) return refuse(401, 'Accedi per inviare un rilievo.')
   if (action === 'registra') {
-    const shots = data.foto
-    if (!Array.isArray(shots) || shots.length < 2 || shots.length > 60 || shots.some(shot =>
-      !isObject(shot) || typeof shot.id !== 'string' || !uuid.test(shot.id) || !['rilievo', 'verifica'].includes(shot.ruolo as string))) {
-      return refuse(400, 'Il rilievo deve contenere da 2 a 60 foto ordinate con un ruolo valido.')
+    const rawShots = data.foto
+    const shots = Array.isArray(rawShots) ? rawShots.map(shot => isObject(shot) ? clean(shot) : shot) : rawShots
+    const serie = data.consenso === '2026-12-28-serie'
+    const validRoles = !serie && Array.isArray(shots) && shots.some(shot => isObject(shot) && shot.ruolo === 'rilievo') &&
+      shots.some(shot => isObject(shot) && shot.ruolo === 'verifica')
+    if (!Array.isArray(shots) || shots.length < (serie ? 1 : 2) || shots.length > 60 ||
+      (serie && (!modes.includes(data.modo as string) || data.edificio !== undefined &&
+        (typeof data.edificio !== 'string' || data.edificio.trim().length < 1 || data.edificio.trim().length > 80))) ||
+      (!serie && data.consenso !== '2026-12-28-rilievi') ||
+      shots.some((shot, index) => !isObject(shot) || !validShot(shot, index, serie)) || (!serie && !validRoles)) {
+      return refuse(400, 'La serie contiene dati non validi.')
     }
-    const result = await context.rpc('registra_rilievo', { dati: { ...data, foto: shots.map(clean) }, autore: context.user }) as Survey | { errore: string } | null
+    const result = await context.rpc('registra_rilievo', { dati: { ...data, foto: shots }, autore: context.user }) as Survey | { errore: string } | null
     if (!result) return refuse(409, 'L’identificativo del rilievo è già in uso.')
     if ('errore' in result) return result.errore === 'volume'
       ? refuse(413, 'Il rilievo supera 600 MB, comprese le copie di revisione.')
@@ -168,11 +175,40 @@ async function review(id: string, version: unknown, context: Context) {
   if (version !== 'revisione' && version !== 'originale') return refuse(400, 'Scegli una versione della foto.')
   const file = await context.rpc('file_da_revisionare', {
     revisore: context.user, foto_id: id, originale: version === 'originale',
-  }) as { chiave: string | null } | null
+  }) as { chiave: string | null, metadati: Record<string, unknown> | null } | null
   if (!file) return refuse(403, 'Questo account non è abilitato alla revisione.')
   if (!file.chiave) return refuse(404, 'Foto non trovata o caricamento incompleto.')
   const url = await context.archive().readUrl(file.chiave)
-  return reply(200, { url, nome: file.chiave.split('/').at(-1) })
+  return reply(200, { url, nome: file.chiave.split('/').at(-1), ...(file.metadati ? { metadati: file.metadati } : {}) })
+}
+
+const modes = ['libera', 'palazzo', 'strada', 'galleria', 'rilievo']
+const formats = ['jpg', 'png', 'webp', 'heic', 'avif']
+const isoInstant = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/
+const dateOnly = /^\d{4}-\d{2}-\d{2}$/
+const between = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
+const integerBetween = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isInteger(value) && between(value, min, max)
+
+function validShot(shot: Record<string, unknown>, index: number, serie: boolean) {
+  const expectedRole = serie && (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
+  if (typeof shot.id !== 'string' || !uuid.test(shot.id) || !formats.includes(shot.formato as string) ||
+    !integerBetween(shot.byte_originale, 1, 30_000_000) || !integerBetween(shot.byte_revisione, 1, 30_000_000) ||
+    !integerBetween(shot.larghezza, 1, 4096) || !integerBetween(shot.altezza, 1, 4096) ||
+    (serie ? shot.ruolo !== expectedRole : !['rilievo', 'verifica'].includes(shot.ruolo as string))) return false
+  if (shot.scattata_il !== undefined && (typeof shot.scattata_il !== 'string' || !dateOnly.test(shot.scattata_il) ||
+    Number.isNaN(Date.parse(shot.scattata_il + 'T00:00:00Z')))) return false
+  if (shot.istante !== undefined && (typeof shot.istante !== 'string' || !isoInstant.test(shot.istante) || Number.isNaN(Date.parse(shot.istante)))) return false
+  if (shot.scattata_il !== undefined && new Date(shot.scattata_il + 'T00:00:00Z').toISOString().slice(0, 10) !== shot.scattata_il) return false
+  if (shot.direzione !== undefined && !between(shot.direzione, 0, 360)) return false
+  if (shot.direzione === 360 || shot.nord !== undefined && !['T', 'M'].includes(shot.nord as string)) return false
+  if (shot.nord !== undefined && shot.direzione === undefined) return false
+  if (shot.inclinazione !== undefined && !between(shot.inclinazione, -90, 90)) return false
+  if (shot.latitudine !== undefined || shot.longitudine !== undefined || shot.gps_origine !== undefined) {
+    if (!between(shot.latitudine, -90, 90) || !between(shot.longitudine, -180, 180) ||
+      !['foto', 'attuale', 'manuale'].includes(shot.gps_origine as string)) return false
+  }
+  if (shot.gps_precisione !== undefined && (!between(shot.gps_precisione, 0, Number.MAX_VALUE) || shot.latitudine === undefined)) return false
+  return true
 }
 
 export async function handle(request: Request, context: Context) {
