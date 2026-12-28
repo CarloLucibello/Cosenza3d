@@ -10,7 +10,7 @@ import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 import { createCanvas } from '@napi-rs/canvas'
 import { openSite } from './cantiere.mjs'
-import { encodeTexture, registerFonts } from './tele.mjs'
+import { encodePage, encodeTexture, registerFonts } from './tele.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url))
 
@@ -24,7 +24,7 @@ export async function prepare(mobile) {
     await distant(scene,mobile)
     trim(scene)
     await compact(scene)
-    const {index,files}=await writeBlocks(scene,encodeTexture)
+    const {index,files}=await writeBlocks(scene,encodeTexture,mobile?undefined:encodePage)
     const add=(role,bytes,extension='bin')=>{ const file=`${role}-${digest(bytes)}.${extension}`; files.set(file,bytes); index.files[role]=file }
     // Thirds of a millimetre are lost in the place of a tree, nothing in the roads.
     add('piante',pack({},new Map([['float:40',{numbers:Float32Array.from(plants.flat(),v=>Math.round(v*1024)/1024)}]])))
@@ -57,7 +57,7 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 
 /** The files the city depends on: this code, the data, and the modules reached from those that build it. Changing the interface does not touch it. */
 export function sources() {
-  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs'])
+  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','public/data/duomo-stone.webp'])
   const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
   const visit=path=>{
     if (found.has(path)) return

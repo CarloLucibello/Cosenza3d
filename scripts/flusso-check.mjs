@@ -25,29 +25,37 @@ function streaming() {
   const sim=()=>window.sim
   const blocks=()=>sim().blocks
   const mb=n=>Math.round(n/1e5)/10
-  let samples=[], marks=[], running=false, generation=0, previous=0, longest=0, frames=0, origin=0, lastSample=0, control=null, patched=false
+  let samples=[], marks=[], intervals=[], running=false, generation=0, previous=0, longest=0, frames=0, origin=0, lastSample=0, control=null, patched=false
   function sample(now) {
     const b=blocks(), g=window.gpuBytes?.(), {flight,renderer}=sim(), {calls,triangles}=renderer.info.render, p=flight.pose
     samples.push({t:Math.round((now-origin)/100)/10,loaded:b?.loaded??null,pending:b?.pending??null,blockMB:b?.bytes==null?null:mb(b.bytes),
+      pageBytes:b?.pages?.bytes??0,
       geometryMB:g&&mb(g.geometries),textureMB:g&&mb(g.textures),heapMB:mb(performance.memory?.usedJSHeapSize??0),
       longestMs:Math.round(longest),frames,calls,triangles,x:Math.round(p.x),y:Math.round(p.y),z:Math.round(p.z)})
     longest=0; frames=0; lastSample=now
   }
   function frame(now,id) {
     if (!running || id!==generation) return
-    if (previous) longest=Math.max(longest,now-previous)
+    if (previous) {
+      intervals.push(now-previous)
+      longest=Math.max(longest,now-previous)
+    }
     previous=now; frames++
     if (now-lastSample>=1000) sample(now)
     requestAnimationFrame(t=>frame(t,id))
   }
   const start=()=>{
-    samples=[]; marks=[]; running=true; previous=0; longest=0; frames=0; origin=lastSample=performance.now()
+    samples=[]; marks=[]; intervals=[]; running=true; previous=0; longest=0; frames=0; origin=lastSample=performance.now()
     const id=++generation
     requestAnimationFrame(t=>frame(t,id))
   }
-  const stop=()=>{ running=false; return {samples,marks} }
+  const stop=()=>{ running=false; return {samples,marks,intervals} }
   const mark=label=>marks.push({t:Math.round((performance.now()-origin)/100)/10,label})
-  const resources=()=>performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,0)
+  performance.setResourceTimingBufferSize(10000)
+  const resources=()=>({
+    bytes:performance.getEntriesByType('resource').reduce((sum,r)=>sum+r.transferSize,sim().downloaded?.()??0),
+    pages:blocks()?.pages?.transferred??0,
+  })
   const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
   const frames_=n=>new Promise(resolve=>{ const tick=()=>--n>0?requestAnimationFrame(tick):resolve(); requestAnimationFrame(tick) })
   // Moves the drone as a person would: the step of the flight gets the input of `control`.
@@ -147,9 +155,12 @@ try {
     const before=await page.evaluate(()=>window.flusso.resources())
     await page.evaluate(()=>window.flusso.start())
     const result=await run()
-    const {samples,marks}=await page.evaluate(()=>window.flusso.stop())
-    const transferMB=Math.round(((await page.evaluate(()=>window.flusso.resources()))-before)/1e5)/10
-    report.scenarios[name]={summary:summarize(samples,{transferMB,...result?.summary}),detail:result?.detail,marks,samples}
+    const {samples,marks,intervals}=await page.evaluate(()=>window.flusso.stop())
+    const after=await page.evaluate(()=>window.flusso.resources())
+    const transferMB=Math.round((after.bytes-before.bytes)/1e5)/10
+    const detail={pageDownloadBytes:after.pages-before.pages,maxPageBytes:Math.max(0,...stats(samples,'pageBytes')),
+      medianFrameMs:percentile(intervals,.5),p95FrameMs:percentile(intervals,.95)}
+    report.scenarios[name]={summary:summarize(samples,{transferMB,...detail,...result?.summary}),detail:result?.detail,marks,samples}
     const s=report.scenarios[name].summary
     console.log(`${name.padEnd(8)} ${String(s.seconds).padStart(6)} s  in attesa max ${s.maxPending??'-'}  caricati max ${s.maxLoaded??'-'}  geometrie ${s.maxGeometryMB} MB  texture ${s.maxTextureMB} MB  heap ${s.maxHeapMB} MB  `+
       `fotogramma più lungo ${s.longestFrameMs} ms (p95 ${s.p95LongestMs})  fps mediani ${s.medianFps}  rete ${transferMB} MB`)

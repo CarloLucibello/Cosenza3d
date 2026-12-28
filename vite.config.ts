@@ -27,7 +27,7 @@ function atlas(): Plugin {
   }
 }
 
-// The KTX2 loader's WASM transcoder, served from the site itself: phones download it, desktops never do.
+// The KTX2 loader's WASM transcoder for phone orthophotos and local details on desktop.
 const transcoder = { 'basis_transcoder.js': 'text/javascript', 'basis_transcoder.wasm': 'application/wasm' }
 const transcoderSource = (name: string) => readFileSync(new URL(`./node_modules/three/examples/jsm/libs/basis/${name}`, import.meta.url))
 function basis(): Plugin {

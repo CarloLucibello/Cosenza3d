@@ -42,13 +42,13 @@ async function gameView(page, value) {
       const metres=Number(value.slice(6))
       await visit(0)
       if (!Number.isFinite(metres) || !flight.land(walkAt(metres))) throw new Error('Partenza a piedi non valida')
-      return
+      return window.sim.settle?.()
     }
     if (value.startsWith('walk:')) {
       const [x,z,heading,pitch]=value.slice(5).split(',').map(Number)
       await visit({x,y:flight.floor(x,z)+25,z,heading,pitch})
       if (![x,z,heading,pitch].every(Number.isFinite) || !flight.land({x,z,heading,pitch})) throw new Error('Partenza a piedi non valida')
-      return
+      return window.sim.settle?.()
     }
     const route=value.startsWith('corso:')?'corso':'centro', n=value.replace('corso:','').split(',').map(Number)
     const start=n.length===1?n[0]:{x:n[0],y:n[1],z:n[2],heading:n[3],pitch:n[4]}
@@ -125,6 +125,7 @@ export async function captureViews(out, views, { photographic=false }={}) {
           playing=null
         } else if (photographic) await photoView(page,value)
         else await gameView(page,value)
+        await page.waitForFunction(()=>!window.sim.blocks?.pages?.pending)
         if (await page.evaluate(()=>window.sim.waitForWest?.())) await page.waitForFunction(()=>(window.sim.westOpacity?.()??1)===1)
         await page.waitForTimeout(150)
         await page.screenshot({path,quality:90})

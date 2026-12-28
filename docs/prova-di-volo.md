@@ -432,6 +432,87 @@ Il [filtro delle ombre](materiali.md#resa-durante-il-volo) aggiunge una chiamata
 
 Nel collaudo di un bordo verticale uniforme a 568 × 320 pixel, la differenza media tra pixel adiacenti lungo l’ombra scende da 17,3 a 1,8 su 255. Il contrasto fra la parte illuminata e quella in ombra passa da 42,8 a 44,1. Entrambe le misure usano il canale rosso su due superfici grigie. Su desktop le 72 viste di confronto restano identiche pixel per pixel.
 
+## Pagine di dettaglio su computer
+
+28 dicembre 2026, Chromium 156.0.8078.4, RTX 5090, 1440 × 900. Le [pagine KTX2](blocchi.md#pagine-di-dettaglio-su-computer) interessano il Duomo, due tavole di Piazza Bilotti e le insegne di quattro zone. Il campione fotografico è quello già autorizzato del timpano. Per provare un intero isolato fotografico alla Riforma mancano ancora immagini riutilizzabili.
+
+### Memoria disponibile per le facciate
+
+Con **16 MiB** riservati al colore locale, queste sono le capacità se ogni facciata riempie una pagina. La stima usa 16 byte per blocco di 4 × 4 pixel, fino all’ultimo livello di 1 × 1. I margini fra ritagli, lo spazio libero nelle tavole e una seconda mappa, per esempio per le normali, cambiano il numero di facciate.
+
+| Pixel per pagina | Byte per pagina sulla GPU | Pagine simultanee |
+|---|---:|---:|
+| 512 × 512 | 349.552 | 47 |
+| 1024 × 512 | 699.088 | 23 |
+| 1024 × 1024 | 1.398.128 | **11** |
+| 2048 × 2048 | 5.592.432 | 2 |
+
+Con la sola pagina fotografica da 256 × 248 si leggono 74.929 byte per 84.848 byte residenti. Nella città completa le otto pagine pesano 1.462.604 byte su disco. Le anteprime sono già comprese nelle misure di memoria dell’intera scena.
+
+| Percorso sul Corso | Pagine residenti | Byte delle pagine sulla GPU | Byte KTX2 letti dall’inizio della prova |
+|---|---:|---:|---:|
+| Fuori zona | 0 | 0 | 0 |
+| Insegne, due blocchi sulla stessa pagina | 1 | 1.398.128 | 28.855 |
+| Verso Bilotti | 3 | 4.194.384 | 53.510 |
+| Ritorno alle insegne | 1 | 1.398.128 | 53.510 |
+
+Il test con due isolati sintetici usa tre pagine, una condivisa e una esclusiva di ciascun isolato. Si libera prima quella del lato lasciato e poi, all’uscita, anche le altre due. Nel browser, dopo tre ritorni al Duomo con cambio d’ora, il contatore di Three.js torna a 49 texture fuori zona. Con una risposta trattenuta durante un salto o un errore HTTP 503 restano le anteprime. La risposta in ritardo non occupa memoria sulla GPU.
+
+### Avvio, memoria e traffico
+
+Le misure di avvio, il volo di 90 secondi e i cinque percorsi con rete rallentata confrontano le versioni senza e con pagine a partire da `1210076`, che include Piazza della Riforma.
+
+Avvii a macchina scarica, con una pagina per volta. Per il telefono si riporta la mediana di tre avvii. Per il computer si riporta l’avvio del volo completo di 90 secondi per ciascuna build. Sono misure locali e le piccole variazioni dei tempi non bastano a stabilire un vantaggio.
+
+| Profilo | Avvio prima | Avvio dopo | Trasferiti all’avvio prima | Trasferiti all’avvio dopo |
+|---|---:|---:|---:|---:|
+| Telefono emulato | 1.211 ms | 1.217 ms | 17,510 MB | 17,510 MB |
+| Telefono emulato, CPU rallentata 4 volte | 1.763 ms | 1.790 ms | 18,237 MB | 18,237 MB |
+| Computer | 2.651 ms | 2.549 ms | 30,043 MB | 29,738 MB |
+
+Il conteggio alla comparsa della scena include le risposte già arrivate. Sul telefono lo scarto è inferiore a 1 kB in entrambi i casi. Solo il computer richiede le pagine di dettaglio. Il volo di 90 secondi sul centro storico ha prodotto **5.400 fotogrammi** in ciascuna build, a 59,9 FPS mediani. In entrambe la mediana e il 95° percentile sono 16,7 ms, il massimo 16,8 ms.
+
+Con rete a 10 Mbit/s, 100 ms di latenza, CPU rallentata quattro volte e cache HTTP disattivata, il picco di texture su computer scende da **681,9 a 664,5 MB**. Il massimo delle geometrie resta a 118,1 MB. I valori sono una stima delle richieste a WebGL, campionate ogni secondo. Il test esegue i due profili e le due build in parallelo.
+
+| Durante il percorso su computer | Rete prima | Rete dopo |
+|---|---:|---:|
+| Volo a 18 m/s | 19,5 MB | 23,2 MB |
+| Volo a 35 m/s | 21,8 MB | 25,5 MB |
+| A piedi, un minuto | 9,5 MB | 11,3 MB |
+| Dieci salti dalla mappa | 39,8 MB | 42,3 MB |
+| Cinque giri fra quattro zone | 67,3 MB | 70,3 MB |
+
+Il traffico include i blocchi letti nel worker. Per misurarlo su entrambe le build si è usato il nuovo `scripts/flusso-check.mjs`, che somma i byte del worker alle risorse della pagina. Con la cache disattivata si riscarica anche il transcodificatore quando, dopo un tratto senza dettagli, serve una nuova pagina. I file KTX2 da soli pesano 1,46 MB in ciascuno dei due voli.
+
+Su computer ogni percorso mantiene una mediana di 16,7 ms per fotogramma e un 95° percentile fra 16,7 e 16,8 ms. Dopo i salti la mediana dell’attesa per tutti i blocchi e dettagli passa da 2,07 a 2,10 s, il massimo da 2,58 a 2,62 s. Al secondo e al quinto giro, nello stesso punto, si misurano 48,7 MB di geometrie, 661,7 MB di texture e 73,2 MB di heap JavaScript dopo il recupero della memoria inutilizzata. Il picco dell’heap nell’intera prova passa da 162,3 a 163,8 MB.
+
+I due voli guidati da telefono danno gli stessi risultati di [Piazza della Riforma](#piazza-della-riforma). I 1.686 file della città per telefono, compreso l’indice, sono identici byte per byte. Il browser non richiede né le pagine né il modulo che le carica. Nei cinque percorsi con rete rallentata il traffico da telefono è invariato entro 0,1 MB. Fra il secondo e il quinto giro le texture restano a 100,9 MB e le geometrie a 20,6 MB. L’heap passa da 57,8 a 58,2 MB.
+
+### Controllo dopo il filtro delle ombre
+
+Abbiamo ripetuto i confronti a partire da `beafcba`, con il [filtro delle ombre di contatto](#ombre-di-contatto-sul-telefono) attivo in entrambe le versioni per telefono. Le due build danno gli stessi risultati nei voli guidati e mantengono identici i 1.686 file della città per telefono.
+
+Nei dieci salti dalla mappa il picco stimato delle texture su computer scende di nuovo da 681,9 a 664,5 MB. Sul telefono emulato resta a 101,5 MB. Fra il secondo e il quinto giro nessuna delle quattro prove supera le soglie di crescita della memoria. Per ripetere questi due percorsi imposta `SCENARIOS=salti,giri`.
+
+Nelle 280 pose libere coincidono le chiamate ordinarie e con ombre, i triangoli e la memoria delle texture in ogni vista, con un massimo di 102 MB di texture. La memoria delle geometrie varia in alcune pose durante il caricamento dei blocchi, con lo stesso massimo di 60 MB.
+
+| Massimi a posa fissa, uguali nelle due build | Chiamate | Con ombre | Triangoli |
+|---|---:|---:|---:|
+| Telefono, voli guidati | 232 | 522 | 753.524 |
+| Telefono, 280 pose libere | 268 | 514 | 772.516 |
+| Computer, 72 viste | 419 | 847 | 2.102.199 |
+
+Su computer, forzando il ridisegno delle ombre nello stesso fotogramma dopo ogni posa, coincidono anche i triangoli di quel passaggio, con un massimo di 4.849.201. I file delle collisioni sono identici in entrambi i profili. La verifica su un [telefono fisico](https://github.com/CarloLucibello/Cosenza3d/issues/20) resta da fare.
+
+| A piedi, 22 aprile alle 9 | Prima | Con le pagine |
+|---|---|---|
+| Piazza Duomo, `piedi:471` | [Prima](volo/pagine/duomo-prima.jpg) | [Dopo](volo/pagine/duomo-dopo.jpg) |
+| Piazza Bilotti, `walk:-568,-1379,321,-12` | [Prima](volo/pagine/bilotti-prima.jpg) | [Dopo](volo/pagine/bilotti-dopo.jpg) |
+
+Nelle 72 viste, solo Piazza Duomo e la stazione di Vaglio Lise hanno riquadri di 16 × 16 pixel con scarto sopra 6 livelli su 255, al massimo lo 0,04% della superficie. Fra le 11 viste aggiuntive, ripetute alle 9 e alle 17:30, la differenza maggiore è sull’insegna in basso a sinistra a Piazza Duomo, sullo 0,08% dell’immagine. Le tre viste del fronte est e del chiosco della Riforma coincidono a entrambe le ore. Non sono emerse facciate vuote o giunte nuove. La revisione indipendente con le foto ha evidenziato i profili semplificati dei portali e, a Bilotti, le fasce della pavimentazione e la forma delle fioriere e delle sedute. Gli stessi difetti compaiono nelle viste iniziali.
+
+Per ripetere le prove usa `npm test`, `node scripts/pagine-check.mjs`, `npm run check:flight -- --phone-load`, `node scripts/volo-libero.mjs` e `node scripts/flusso-check.mjs`. Ripeti l’ultimo con `DESKTOP=1`. Per confrontare le immagini usa `node scripts/confronta.mjs <cartella> <prima> <dopo>`. Per l’avvio e il volo di 90 secondi esegui separatamente `npm run check:flight -- --phone` e `npm run check:flight -- --benchmark` a macchina scarica.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

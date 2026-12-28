@@ -124,6 +124,9 @@ async function start() {
     try { return await read(file) } finally { assets.itemEnd(file) }
   }
   const index=await data(folder+(mobile?telefono:computer),response=>response.json() as Promise<Index>), {files}=index
+  const details=!mobile && index.pages?.length ? import('./blocchi/pagine.ts').catch(error=>{
+    console.warn('Uso le anteprime per i dettagli locali',error)
+  }) : undefined
   const everywhere=counted(index.blocks[0].file,file=>worker.read<BlockHeader>(file))
   everywhere.catch(()=>{})
   // The map can wait: it does not hold up the start.
@@ -182,6 +185,9 @@ async function start() {
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
+  details?.then(module=>{
+    if (module) blocks.pages=new module.Pages(index,materials,module.pageSource(renderer,base),texture=>renderer.initTexture(texture))
+  })
   await blocks.open(everywhere)
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
@@ -278,6 +284,7 @@ async function start() {
       warned=blocks.failures>=12
     }
     if (blocks.stale(now,flight.speed<1)) renderer.shadowMap.needsUpdate=true
+    if (!first) blocks.pages?.frame()
     seconds.value+=Math.min(.1,dt)
     draw(scene,blocks,lit)
     if (first) {

@@ -199,6 +199,7 @@ function slabs(light: number, joint: number) {
     for (const dx of [0, -1024]) g.fillRect(x + dx + 2, r * 128 + 2, 252, 124)
   }
   const map = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
+  map.userData.local = true
   map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8
   slabMaps.set(key, map)
   return map
