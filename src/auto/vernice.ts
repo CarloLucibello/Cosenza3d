@@ -38,42 +38,43 @@ export const lacquer=patch('vernice',(material:THREE.MeshPhongMaterial)=>{
       .replace('#include <opaque_fragment>',`
         {
           vec3 V=normalize(vViewPosition);
-          // The glass is gently curved: tilt the normal across its width and height.
-          vec3 n=normal;
-          if (kind>.5 && kind<1.5) n=normalize(normal+(vec3(vLocal.z*.1,vLocal.y*-.05+.05,vLocal.x*.08)*mat3(viewMatrix)).xyz*0.);
-          float ndv=clamp(dot(n,V),0.,1.);
-          vec3 R=inverseTransformDirection(reflect(-V,n),viewMatrix);
+          float ndv=clamp(dot(normal,V),0.,1.);
+          vec3 R=inverseTransformDirection(reflect(-V,normal),viewMatrix);
+          float up=inverseTransformDirection(normal,viewMatrix).y;
           #if NUM_HEMI_LIGHTS>0
             vec3 skyL=hemisphereLights[0].skyColor*.3183, groundL=hemisphereLights[0].groundColor*.3183;
           #else
             vec3 skyL=vec3(.5,.6,.75), groundL=vec3(.3,.28,.25);
           #endif
           vec3 zenith=skyL*vec3(.74,.9,1.12), horizon=skyL*vec3(1.15,1.12,1.06);
-          // Across the street: house fronts darken the reflection under the roofs.
+          // Across the street: house fronts under their roofs, dark where the reflected ray goes down to the street.
           vec3 houses=skyL*vec3(.62,.56,.5)+groundL*.08;
           vec3 street=groundL*vec3(.3,.28,.26);
-          vec3 up=mix(horizon,zenith,smoothstep(.2,.8,R.y));
-          vec3 env=mix(houses,up,smoothstep(.06,.4,R.y));
-          env=mix(street,env,smoothstep(-.25,.02,R.y));
+          vec3 sky=mix(horizon,zenith,smoothstep(.2,.8,R.y));
+          vec3 env=mix(street,mix(houses,sky,smoothstep(.06,.4,R.y)),smoothstep(-.25,.02,R.y));
           float fresnel=pow(1.-ndv,4.);
           float mirror=0.;
-          if (kind<.5) mirror=.07+.6*fresnel;
-          else if (kind<1.5) mirror=.2+.75*fresnel;
+          bool glass=kind>.5 && kind<1.5;
+          if (kind<.5) mirror=.07+.6*fresnel+.14*smoothstep(.55,1.,up);
+          else if (glass) mirror=.03+.9*pow(1.-ndv,4.5);
           else if (abs(kind-3.)<.5 || abs(kind-8.)<.5) mirror=.3+.5*fresnel;
           else if (abs(kind-4.)<.5 || abs(kind-5.)<.5) mirror=.1+.6*fresnel;
           else if (kind<2.5 || abs(kind-7.)<.5) mirror=.015+.1*fresnel;
           vec3 base=outgoingLight;
-          if (kind>.5 && kind<1.5) {
-            // Behind the glass: a dark interior, lighter under the roof, and the black of the seats.
-            vec3 inside=vec3(.022,.024,.028)+.045*smoothstep(1.,1.5,vLocal.y);
-            float seat=smoothstep(.15,.0,abs(abs(vLocal.z)-.4)-.1)*smoothstep(.9,1.05,vLocal.y)*(1.-smoothstep(1.12,1.25,vLocal.y));
-            inside=mix(inside,vec3(.008),seat);
-            base=inside*(.35+.65*skyL.g)+reflectedLight.directSpecular;
+          if (glass) {
+            // Glass is nearly black from outside. The sky shows only where the ray leaves upwards; houses opposite are dark.
+            env=mix(street*.5,mix(houses*.2,sky*.9,smoothstep(.12,.55,R.y)),smoothstep(-.2,.04,R.y));
+            // Behind it: the dashboard a little lighter than the seats, whose head rests stand out against the rear window.
+            vec3 inside=vec3(.012,.013,.015)+.02*smoothstep(1.,1.5,vLocal.y);
+            inside+=.018*smoothstep(.16,.0,abs(vLocal.y-.98))*step(.2,vLocal.x);
+            float seat=smoothstep(.14,.0,abs(abs(vLocal.z)-.4)-.1)*smoothstep(.9,1.05,vLocal.y)*(1.-smoothstep(1.12,1.25,vLocal.y));
+            inside=mix(inside,vec3(.006),seat);
+            base=inside*(.4+.6*skyL.g)+reflectedLight.directSpecular;
           }
           outgoingLight=mix(base,env,clamp(mirror,0.,.95));
           // Contact with the ground: the lower body is in the shadow of the car itself.
-          float down=mix(.55,1.,smoothstep(.17,.55,vLocal.y));
-          outgoingLight*=kind<1.5?down:mix(.8,1.,down);
+          float down=mix(.45,1.,smoothstep(.15,.6,vLocal.y));
+          outgoingLight*=kind<1.5?down:mix(.7,1.,down);
         }
         #include <opaque_fragment>`)
   }
@@ -86,6 +87,6 @@ export const blob=patch('ombra-auto',(material:THREE.MeshBasicMaterial)=>{
     shader.fragmentShader='varying vec2 vBlob;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec2 q=abs(vBlob);
       float e=pow(pow(q.x,3.)+pow(q.y,3.),1./3.);
-      diffuseColor.a*=.7*(1.-smoothstep(.3,1.,e));`)
+      diffuseColor.a*=.82*(1.-smoothstep(.62,1.,e));`)
   }
 })

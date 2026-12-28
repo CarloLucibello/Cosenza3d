@@ -57,14 +57,12 @@ async function show(p:Pose) {
   camera.lookAt(...p.target)
   camera.updateMatrixWorld(true)
   const draw=photograph(renderer,camera,p.phone,clock)
-  const frustum=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().makeOrthographicCamera?.(-1,1,1,-1,0,1) ?? new THREE.Matrix4())
   light.light(0,0,renderer.shadowMap,performance.now(),undefined)
   renderer.shadowMap.needsUpdate=true
   await draw.compile(scene,scene)
   const levels={cast:()=>{},seen:()=>{}}
   if (new URLSearchParams(location.search).has('raw')) { renderer.shadowMap.needsUpdate=true; renderer.render(scene,camera) }
-  else for (let i=0;i<3;i++) { renderer.shadowMap.needsUpdate=true; draw(scene,levels,light.lit) }
-  void frustum
+  else for (let i=0;i<3;i++) { renderer.shadowMap.needsUpdate=true; draw(scene,levels,light.shade,1.7) }
   scene.traverse(o=>{ if ((o as THREE.Mesh).isMesh) { (o as THREE.Mesh).geometry.dispose() } })
 }
 Object.assign(window,{show,triangles,info:()=>({render:{...renderer.info.render},camera:camera.position.toArray(),programs:renderer.info.programs?.length})})

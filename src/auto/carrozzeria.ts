@@ -17,8 +17,8 @@ export type Detail={
 }
 
 const keep=(...list:number[])=>Array.from({length:10},(_,i)=>list.includes(i))
-export const detailNear:Detail={arch:[.96,.84,.64,.38,0],ends:[0,.5,.8,.95,1],keep:keep(0,1,2,3,4,5,6,7,9),bend:.32,arches:true,gaps:true}
-export const detailPhone:Detail={arch:[.6,0],ends:[0,.65,1],keep:keep(1,2,3,4,5,7,9),bend:.35,arches:true,gaps:false}
+export const detailNear:Detail={arch:[.95,.7,.38,0],ends:[0,.5,.8,.95,1],keep:keep(0,1,2,3,4,5,6,7,9),bend:.4,arches:true,gaps:true}
+export const detailPhone:Detail={arch:[.5,0],ends:[0,.7,1],keep:keep(1,3,4,5,7,9),bend:.6,arches:true,gaps:false}
 export const detailMid:Detail={arch:[],ends:[0,.8,1],keep:keep(1,3,4,5,7,9),bend:.8,arches:false,gaps:false}
 
 /** Everything about a body that depends on where along it we look: the half sections, which the loft lines up. */

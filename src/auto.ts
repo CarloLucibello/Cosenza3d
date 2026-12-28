@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { instances, sectors, type Spot } from './instances.ts'
 import { Body, detailMid, detailNear, detailPhone, loft, type Detail } from './auto/carrozzeria.ts'
-import { Kind, Shape } from './auto/forme.ts'
+import { Kind, Shape, type V3 } from './auto/forme.ts'
 import { specs, type Spec } from './auto/modelli.ts'
 import { furniture, fascia } from './auto/parti.ts'
 import { wheel, type WheelDetail } from './auto/ruote.ts'
@@ -30,25 +30,31 @@ export function carShape(spec:Spec,level:Level) {
   return shape
 }
 
-/** A box on wheels: 40 triangles for what is too far to tell apart, and the shadow of the car. */
+/** What is too far to tell apart, and what casts the shadow of every car: its plan with the rounded ends, its hood and tail, its cabin. */
 export function farShape() {
   const shape=new Shape()
-  const L=4.2, W=1.78, base=.2, belt=.98, top=1.5
-  // Body and cabin, sharing the nose and the tail.
-  shape.box([-L/2,base,-W/2],[L/2,belt,W/2],Kind.paint,0xffffff,'+x-x+y-y+z-z')
-  const inset=.34, front=.4, back=-.78
-  const z=W/2-.14, zr=W/2-.34
-  const a:[number,number,number][]=[[front+.55,belt,-z],[front+.55,belt,z],[back-.5,belt,z],[back-.5,belt,-z]]
-  const b:[number,number,number][]=[[front-.55,top,-zr],[front-.55,top,zr],[back+.55,top,zr],[back+.55,top,-zr]]
-  void inset
+  const L=4.2, W=1.78, base=.22
+  // Rings of the hull from the tail to the nose: position, half width, height of the top.
+  const rings:[number,number,number][]=[[-L/2,.27*W,.92],[-L/2+.34,.482*W,.97],[L/2-.6,.482*W,.97],[L/2,.27*W,.76]]
+  const ring=([x,w,top]:[number,number,number]):V3[]=>[[x,base,-w*.97],[x,top,-w],[x,top,w],[x,base,w*.97]]
+  const outward:V3[]=[[0,0,-1],[0,1,0],[0,0,1],[0,-1,0]]
+  for (let i=0;i<rings.length-1;i++) {
+    const a=ring(rings[i]), b=ring(rings[i+1])
+    for (let j=0;j<4;j++) shape.flat([a[j],b[j],b[(j+1)%4],a[(j+1)%4]],outward[j],Kind.paint,0xffffff)
+  }
+  shape.flat(ring(rings[0]),[-1,0,0],Kind.paint,0xffffff)
+  shape.flat(ring(rings.at(-1)!),[1,0,0],Kind.paint,0xffffff)
   // Cabin: windscreen, rear window, two sides, roof.
-  shape.flat([a[0],a[1],b[1],b[0]],[1,.6,0],Kind.glass,0x10161b)
-  shape.flat([a[2],a[3],b[3],b[2]],[-1,.8,0],Kind.glass,0x10161b)
-  shape.flat([a[1],a[2],b[2],b[1]],[0,.3,1],Kind.glass,0x10161b)
-  shape.flat([a[3],a[0],b[0],b[3]],[0,.3,-1],Kind.glass,0x10161b)
-  shape.flat([b[0],b[1],b[2],b[3]],[0,1,0],Kind.paint,0xffffff)
+  const belt=.97, top=1.5, z=W/2-.15, zr=W/2-.36
+  const lower:V3[]=[[.82,belt,-z],[.82,belt,z],[-1.18,belt,z],[-1.18,belt,-z]]
+  const upper:V3[]=[[.12,top,-zr],[.12,top,zr],[-.7,top,zr],[-.7,top,-zr]]
+  shape.flat([lower[0],lower[1],upper[1],upper[0]],[1,.6,0],Kind.glass,0x10161b)
+  shape.flat([lower[2],lower[3],upper[3],upper[2]],[-1,.8,0],Kind.glass,0x10161b)
+  shape.flat([lower[1],lower[2],upper[2],upper[1]],[0,.3,1],Kind.glass,0x10161b)
+  shape.flat([lower[3],lower[0],upper[0],upper[3]],[0,.3,-1],Kind.glass,0x10161b)
+  shape.flat([upper[0],upper[1],upper[2],upper[3]],[0,1,0],Kind.paint,0xffffff)
   for (const x of [1.28,-1.28]) for (const g of [-1,1]) {
-    shape.box([x-.31,0,g*(W/2-.1)-.1],[x+.31,.62,g*(W/2-.1)+.1],Kind.tyre,0x151515,g>0?'+z+x-x+y':'-z+x-x+y')
+    shape.box([x-.31,0,g*(W/2-.1)-.1],[x+.31,.62,g*(W/2-.1)+.1],Kind.tyre,0x151515,g>0?'+z+y':'-z+y')
   }
   return shape
 }
@@ -64,6 +70,7 @@ export function carMaterial() {
   return lacquer(new THREE.MeshPhongMaterial({vertexColors:true,shininess:70,specular:0x3a3a3a}))
 }
 
+// Share of the traffic and the colours that make it up; the rarest colours stay below two per cent each.
 const palette:[number,number[]][]=[
   [.30,[0xf3f3ef,0xeceae4,0xe6e7e5,0xf6f4ee]],
   [.14,[0xb7bbbf,0xa9adb2,0xc4c6c6]],
@@ -72,7 +79,12 @@ const palette:[number,number[]][]=[
   [.17,[0x18191b,0x202225,0x111214]],
   [.09,[0x233b63,0x2e4f7e,0x1b2c4b,0x48739e]],
   [.08,[0xa8211f,0x8e1c1a,0xb83a2d]],
-  [.08,[0x3f5b47,0xcbbd9f,0x5b4737,0xd7b52a,0xc0652a,0x5b1b25]]
+  [.03,[0x3f5b47,0x2f4a3a]],
+  [.02,[0xcbbd9f,0xb9ae96]],
+  [.01,[0x5b4737]],
+  [.01,[0xd7b52a]],
+  [.005,[0xc0652a]],
+  [.005,[0x5b1b25]]
 ]
 const vanPalette:[number,number[]][]=[[.72,[0xf3f3ef,0xeceae4,0xf6f4ee]],[.14,[0x9a9ea2,0x686c71]],[.14,[0x233b63,0xa8211f,0x18191b,0x3f5b47]]]
 
@@ -114,7 +126,7 @@ export function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
   const far=farShape().geometry(), material=carMaterial()
   const patch=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2).translate(0,.03,0)
   const dark=blob(new THREE.MeshBasicMaterial({color:0x050607,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}))
-  const spread=models.map(({L,W})=>new THREE.Matrix4().makeScale(L/2+.35,1,W/2+.3))
+  const spread=models.map(({L,W})=>new THREE.Matrix4().makeScale(L/2+.2,1,W/2+.2))
   const scaled=models.map(({L,H,W})=>new THREE.Matrix4().makeScale(L/farSize[0],H/farSize[1],W/farSize[2]))
   const byModel=(spots:Spot[])=>{
     const lists=new Map<number,Spot[]>()

@@ -79,9 +79,7 @@ export function wheel(s:Spec,d:WheelDetail) {
     shape.flat([p(inner,-w0,z1),p(outer,-w1,z1),p(outer,w1,z1),p(inner,w0,z1)],[0,0,1],Kind.rim,0xa9acad)
     if (flat) continue
     for (const g of [-1,1]) shape.flat([p(inner,g*w0,z0),p(outer,g*w1,z0),p(outer,g*w1,z1),p(inner,g*w0,z1)],[-sn*g,c*g,0],Kind.rim,0x7d8081)
-    shape.flat([p(outer,-w1,z0),p(outer,w1,z0),p(outer,w1,z1),p(outer,-w1,z1)],[c,sn,0],Kind.rim,0x7d8081)
   }
   disc(.052,z1+.004,Kind.rim,0x8c8f90)
-  if (!flat) cone(.052,z1+.004,.058,z0,[1,0],Kind.rim,0x6d7071)
   return shape
 }
