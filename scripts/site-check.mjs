@@ -308,12 +308,25 @@ async function referenceLocation(page) {
   await noOverflow(page)
 }
 
+async function offlineSurvey(page) {
+  await page.goto(new URL('contribuisci.html#come-fotografare', url).href)
+  await link(page, 'Prepara un rilievo fotografico').click()
+  await page.locator('#survey-offline').waitFor()
+  assert.ok(await page.locator('#survey-form').isHidden())
+  await noOverflow(page)
+  await link(page, 'Proponi una foto').click()
+  await page.locator('#download-report').waitFor({ state: 'visible' })
+  assert.equal(await page.locator('#report-kind').inputValue(), 'foto')
+  assert.ok(await page.locator('#survey-layout').isHidden())
+}
+
 try {
   const desktop = await open({ viewport: { width: 1440, height: 900 } })
   await home(desktop)
   await atlas(desktop)
   await shotAtlas(desktop)
   await referenceLocation(desktop)
+  await offlineSurvey(desktop)
   await desktop.close()
   console.log('Sito desktop OK · home senza WebGL, atlante, punti di scatto, segnalazione, foto con EXIF, orientamento, consensi, GPS e ZIP')
 
