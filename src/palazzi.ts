@@ -387,6 +387,18 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             k=end
           }
         }
+        // French windows with a rail flush to the wall.
+        if (!mobile) for (let k=0;k<bays;k++) {
+          if (letterOf(k,j)!=='D') continue
+          const hole=apertura('D',(edges[k+1]-edges[k])*length,storey,j===0)!, mid=(edges[k]+edges[k+1])/2, half=hole.width/2/length
+          if (y<bands.reduce((high,{left,right,split})=>mid<right && mid>left?Math.max(high,split):high,groundAt([mid,mid])+.2)-.001) continue
+          const flush=(t:number,h:number):Vec=>{
+            const [x,z]=spot(t)
+            return [x+facing[0]*.07,y+.02+h,z+facing[2]*.07]
+          }
+          const posts=Math.max(1,Math.round(hole.width/.2))
+          sheet(sector.rails,[flush(mid-half,0),flush(mid+half,0),flush(mid+half,.98),flush(mid-half,.98)],look.rail,facing,[[0,0],[posts,0],[posts,1],[0,1]])
+        }
         // Houses have only a few.
         if (look.family==='casa' && j>0 && j<p.floors-1) continue
         for (const [s,[l,r]] of spans.entries()) {

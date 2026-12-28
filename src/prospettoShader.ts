@@ -540,7 +540,7 @@ export const fragmentBody=(phone:boolean)=>/* glsl */`
     if (gFamily==2) {
       // Rough old plaster: blotches, and patches where it has fallen and shows the stone.
       gCol*=mix(.84,1.06,patches(m*vec2(.7,.5)+31.));
-      float bare=smoothstep(.64,.74,patches(m*vec2(.31,.43)+61.)*.75+grain*.25);
+      float bare=.8*smoothstep(.7,.8,patches(m*vec2(.31,.43)+61.)*.75+grain*.25);
       vec2 course=vec2(gWx*1.7+floor(gWy*3.4)*.5,gWy*3.4), edge=abs(fract(course)-.5);
       float block=mix(.8,1.02,speck(floor(course)))*(1.-.16*smoothstep(.4,.48,max(edge.x,edge.y)));
       gCol=mix(gCol,gCol*vec3(.93,.86,.77)*block,bare*(1.-smoothstep(.25,.8,fwidth(course.y))));
