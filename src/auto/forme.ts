@@ -30,13 +30,20 @@ export class Shape {
   get count() { return this.position.length/3 }
   get triangles() { return this.index.length/3 }
 
-  vertex(p:V3,n:V3,kind:number,hex=0xffffff) {
+  vertex(p:V3,n:V3,kind:number,hex=0xffffff,detail=0) {
     this.position.push(...p)
     this.normal.push(...unit(n))
     const c=paint.setHex(hex)
     this.color.push(c.r,c.g,c.b)
-    this.kind.push(kind,0)
+    this.kind.push(kind,detail)
     return this.count-1
+  }
+  /** Lenses and glass get their colour from the shader, so their two colour channels are free for panel coordinates. */
+  panel(p:V3,n:V3,kind:number,u:number,v:number,detail=0) {
+    const i=this.vertex(p,n,kind,0,detail)
+    this.color[3*i]=clamp(u)
+    this.color[3*i+1]=clamp(v)
+    return i
   }
   /** The triangle is wound to agree with the normal of its first vertex. */
   triangle(a:number,b:number,c:number) {

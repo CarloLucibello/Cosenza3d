@@ -1,4 +1,4 @@
-import { clamp, cross, dot, filleted, Kind, lerp, Shape, smooth, step, sub, unit, type V3 } from './forme.ts'
+import { clamp, cross, dot, filleted, Kind, lerp, scale, Shape, smooth, step, sub, unit, type V3 } from './forme.ts'
 import type { Spec } from './modelli.ts'
 
 /** How much of the body a level of detail keeps. */
@@ -39,7 +39,7 @@ export class Body {
     this.top=filleted(points,[...s.radii].reverse())
     const front=s.L/2-s.front
     this.axles=[front,front-s.wheelbase]
-    this.arch=s.r+.055
+    this.arch=s.r+.042
     // Cowl and top of the windscreen; end of the roof and foot of the rear window.
     this.xw=[points[points.length-3][0],points[points.length-4][0]]
     this.xr=[points[2][0],points[1][0]]
@@ -52,6 +52,14 @@ export class Body {
     const a=L/2-nose, b=-L/2+tail
     const u=x>a?(x-a)/nose:x<b?(b-x)/tail:0
     return u>=1?0:Math.pow(1-Math.pow(u,p),1/p)
+  }
+
+  flank(x:number,y:number,z:number):V3 {
+    const {L,nose,tail,floor}=this.s, reach=x>0?nose:tail
+    const t=clamp(1-(L/2-Math.abs(x))/reach)
+    const turn=Math.sign(x)*this.s.W/2/reach*Math.pow(t/Math.max(.001,this.plan(x)),2.2)
+    const height=y-Math.min(this.beltAt(x),this.top(x)-.03)
+    return [turn,.44*(height+.24)+.52*step(-.1,0,height)-.48*step(.33,floor,y),Math.sign(z)]
   }
 
   /** Whether the arches are cut; the lofts of the far levels leave them out. */
@@ -75,19 +83,19 @@ export class Body {
   /** The right half of the section at x: ten points of (z, y), from the floor edge to the centre of the roof. */
   half(x:number,window:boolean):[number,number][] {
     const s=this.s, f=this.plan(x), W=s.W/2
-    const yTop=this.top(x), crown=.04+.012*step(this.xw[1],this.xw[0],x)
+    const yTop=this.top(x), crown=.028
     const yG=yTop-crown
     const yBelt=Math.min(this.beltAt(x),yG)
-    const lip=s.cladding?.13:.05
+    const lip=s.cladding?.075:.05
     const yA=this.cut(x)
-    const zS=W-.075, zL=W-.028, zBelt=W-.058
-    const y4=yA+lip, y5=Math.max(y4+.06,lerp(s.floor+lip,yBelt,.45))
+    const y4=yA+lip, y5=Math.max(y4+.03,yBelt-.1)
+    const zS=W-.042+.024*step(s.floor,.36,yA), zL=W-.01, zBelt=W-.045
     const h=yG-yBelt
     const cab=smooth(h/.12)
     const roofHalf=W*s.roof
     const tc=clamp(h/Math.max(.2,s.H-s.belt))
     const zG=lerp(zBelt,roofHalf,Math.pow(tc,.7))
-    const yS8=yBelt+.018*cab, zS8=zBelt-.065*cab
+    const yS8=yBelt+.024*cab, zS8=zBelt-.045*cab
     // The pillars are the whole wall; a window leaves a rail of a few centimetres.
     const slanted=x<this.xw[0]+.05 && x>this.xw[1]-.05 || x<this.xr[0]+.05 && x>this.xr[1]-.05
     const rail=window?.04+(slanted?.07:0):Infinity
@@ -156,7 +164,7 @@ function stations(b:Body,d:Detail):Station[] {
     if (turned>d.bend || x-last>.9) { xs.add(x); last=x; turned=0 }
   }
   for (const x of [b.xw[0],b.xw[1],b.xr[0],b.xr[1],b.xw[0]-.03,b.xr[1]+.02]) xs.add(x)
-  if (d.gaps) for (const g of s.gaps) { xs.add(L-g-.004); xs.add(L-g+.004) }
+  if (d.arches) for (const g of d.gaps?s.gaps:s.gaps.slice(1,2)) { xs.add(L-g-.004); xs.add(L-g+.004) }
   const boundaries:{x:number,enter:boolean}[]=[]
   for (const [a,c] of s.windows) boundaries.push({x:L-c,enter:true},{x:L-a,enter:false})
   const list:Station[]=[]
@@ -239,11 +247,10 @@ export function loft(b:Body,d:Detail) {
   const kindOf=(seg:number,xa:number,xb:number,wa:boolean,wb:boolean):number=>{
     const x=(xa+xb)/2
     if (seg<0 || seg===0) return Kind.under
-    if (seg===1) return s.cladding?Kind.trim:Kind.paint
-    if (seg===2 || seg===3) return gap(x) && Math.abs(xb-xa)<.013?Kind.trim:Kind.paint
+    if (seg<=3) return (seg===1 && s.cladding || Math.abs(xb-xa)<.013 && gap(x))?Kind.trim:Kind.paint
     const w=wa && wb
-    if (seg===4) return w?Kind.trim:Kind.paint
-    if (seg===5) return w?Kind.glass:Kind.paint
+    if (seg===4) return w || pillar(x)?Kind.trim:Kind.paint
+    if (seg===5) return w?Kind.glass:pillar(x)?Kind.trim:Kind.paint
     if (seg===6) return pillar(x)?Kind.trim:Kind.paint
     if (glassTop(x)) return Kind.glass
     return x<xw[0] && x>xw[0]-.075?Kind.trim:Kind.paint
@@ -253,13 +260,28 @@ export function loft(b:Body,d:Detail) {
     for (let j=0;j<N;j++) {
       const n=normal[i][j]
       if (!n) continue
-      let kind=kindOf(segment(j),xa,xb,sts[i].window,sts[i+1].window)
+      const seg=segment(j)
+      let kind=kindOf(seg,xa,xb,sts[i].window,sts[i+1].window)
       // A jamb (a face across the car) of a window is its frame.
       if (Math.abs(xb-xa)<1e-6 && kind===Kind.glass) kind=Kind.trim
       const corners:[number,number][]=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]]
       const ids=corners.map(([ci,cj])=>{
-        const m=smoothed(i,j,ci,cj)
-        return shape.vertex(rings[ci][cj%N],[m[0]*sign,m[1]*sign,m[2]*sign],kind,palette[kind]??0xffffff)
+        const p=rings[ci][cj%N], [x,y,z]=p
+        if (kind===Kind.glass) {
+          const waist=b.beltAt(x)
+          if (seg===5) {
+            const fromNose=s.L/2-(xa+xb)/2, [a,c]=s.windows.find(([a,c])=>fromNose>=a && fromNose<=c)!
+            const u=(s.L/2-x-a)/(c-a), v=kept[Math.min(cj%N,N-1-cj%N)]===5?0:1
+            return shape.panel(p,[.08*(x+.3),.12+.32*(y-waist),Math.sign(z)],kind,u,v,-waist)
+          }
+          const dh=(b.top(x+.06)-b.top(x-.06))/.12, u=z/(s.W*s.roof)+.5
+          const v=x>0?(xw[0]-.03-x)/(xw[0]-.03-xw[1]):(x-xr[1]-.02)/(xr[0]-xr[1]-.02)
+          return shape.panel(p,[-dh,1,.19*z],kind,u,v,waist)
+        }
+        // The doors follow one stamped curve. The cut of the arch must not twist the highlights above it.
+        const out=d.arches && seg>=1 && seg<=3?b.flank(x,y,z):scale(smoothed(i,j,ci,cj),sign)
+        const hatch=kind===Kind.paint && d.arches && seg<=4?Math.max(0,.19-s.L/2-x):0
+        return shape.vertex(p,out,kind,palette[kind]??0xffffff,hatch)
       })
       if (sign>0) { shape.triangle(ids[0],ids[1],ids[2]); shape.triangle(ids[0],ids[2],ids[3]) }
       else { shape.triangle(ids[0],ids[2],ids[1]); shape.triangle(ids[0],ids[3],ids[2]) }

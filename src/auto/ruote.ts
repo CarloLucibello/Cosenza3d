@@ -65,9 +65,10 @@ export function wheel(s:Spec,d:WheelDetail) {
       shape.quad(ids[0],ids[1],ids[2],ids[3])
     }
   }
-  if (!d.simple) cone(rr+.004,lip,rr-.012,lip-.004,[0,1],Kind.rim,0xb9bcbd)
+  if (d.simple) cone(profile[0][0],profile[0][1],rr-.013,dish,[0,1],Kind.rim,0x899093)
+  else cone(rr+.004,lip,rr-.012,lip-.004,[0,1],Kind.rim,0xb9bcbd)
   if (d.barrel) cone(rr-.012,lip-.004,rr-.016,dish,[-1,0],Kind.rim,0x6d7071)
-  disc(rr-.014,dish,Kind.under,0x101011)
+  disc(rr-.013,dish,Kind.under,0x343337)
   if (d.rim==='disc') { disc(rr*.6,dish+.03,Kind.rim,0x9ea1a2); return shape }
   const flat=d.rim==='flat'
 
@@ -75,10 +76,10 @@ export function wheel(s:Spec,d:WheelDetail) {
   for (let k=0;k<s.spokes;k++) {
     const t=2*Math.PI*k/s.spokes, c=Math.cos(t), sn=Math.sin(t)
     const p=(r:number,w:number,z:number):V3=>[r*c-w*sn,r*sn+w*c,z]
-    const inner=.05, outer=rr-.012, w0=.024, w1=.017
-    shape.flat([p(inner,-w0,z1),p(outer,-w1,z1),p(outer,w1,z1),p(inner,w0,z1)],[0,0,1],Kind.rim,0xa9acad)
+    const inner=.044, outer=rr-.009, w0=.037, w1=.016
+    shape.flat([p(inner,-w0,z1),p(outer,-w1,lip),p(outer,w1,lip),p(inner,w0,z1)],[0,0,1],Kind.rim,0xb8bbbf)
     if (flat) continue
-    for (const g of [-1,1]) shape.flat([p(inner,g*w0,z0),p(outer,g*w1,z0),p(outer,g*w1,z1),p(inner,g*w0,z1)],[-sn*g,c*g,0],Kind.rim,0x7d8081)
+    for (const g of [-1,1]) shape.flat([p(inner,g*w0,z0),p(outer,g*w1,z0),p(outer,g*w1,lip),p(inner,g*w0,z1)],[-sn*g,c*g,0],Kind.rim,0x7d8081)
   }
   disc(.052,z1+.004,Kind.rim,0x8c8f90)
   return shape

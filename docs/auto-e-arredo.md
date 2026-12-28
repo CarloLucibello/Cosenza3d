@@ -16,15 +16,19 @@ Cinque carrozzerie generiche del traffico italiano, con le misure delle schede t
 
 Le linee (cofano, parabrezza, tetto, portellone) sono lette su viste laterali alla stessa scala: nessuna forma né logo di un marchio. I valori stanno in `src/auto/modelli.ts`.
 
-La carrozzeria è una superficie unica, generata per sezioni (`src/auto/carrozzeria.ts`): per ogni stazione lungo l'auto una sezione con spalla, rastremazione dei vetri e passaruota tagliato nel fianco. I vetri, i montanti, i giunti delle porte e le cornici stanno sulla stessa superficie. Fari, luci posteriori, griglia, presa d'aria, inserto del paraurti e targhe sono pezze che copiano i triangoli veri della carrozzeria, a 4–8 mm (`src/auto/parti.ts`). Le ruote hanno 20 lati, battistrada, spalla, cerchio con cinque razze e fondo scuro (`src/auto/ruote.ts`).
+La carrozzeria è una superficie unica, generata per sezioni (`src/auto/carrozzeria.ts`). Ogni sezione ha una spalla, una rastremazione dei vetri e un passaruota tagliato nel fianco. Le normali del fianco seguono la curvatura della lamiera anche sopra le ruote, così il riflesso sulla portiera resta continuo. I vetri, i montanti, i giunti delle porte e le cornici stanno sulla stessa superficie. Fari, luci posteriori, griglia, presa d'aria e inserti dei paraurti copiano i triangoli della carrozzeria a 4–10 mm dalla superficie (`src/auto/parti.ts`). Le ruote hanno 20 lati su computer e 10 su telefono, battistrada, spalla, cerchio con cinque, sei, sette o otto razze secondo il modello e fondo scuro (`src/auto/ruote.ts`).
 
-Il materiale è uno solo (`src/auto/vernice.ts`, ricetta `vernice`): ogni vertice dice di che cosa è fatto (vernice, vetro, plastica, cromo, fanale, gomma, cerchio). La vernice prende il colore dell'istanza, il resto quello del vertice. Cielo, orizzonte e strada si riflettono in modo analitico, con Fresnel: poco sulla vernice (più sul tetto e sul cofano), molto sul vetro, che da fuori è quasi nero e mostra il cielo solo dove il raggio riflesso sale. Una macchia scura sotto ogni auto (`ombra-auto`) non dipende dal sole.
+Il materiale è uno solo (`src/auto/vernice.ts`, ricetta `vernice`). La vernice prende il colore dell'istanza. I vetri e i fanali riusano due canali del colore del vertice per le coordinate sul pannello. Il secondo numero di `kind` porta la quota alla base del vetro, negativa per i finestrini, oppure la posizione sul particolare da disegnare. Le targhe sono due rettangoli da 52 × 11 cm a 11 mm dalla carrozzeria. Lo shader disegna la stessa sigla di fantasia sui due lati, ricavata dalla posizione dell'auto. Da lontano i caratteri sfumano per evitare sfarfallii. Non servono texture aggiuntive.
+
+Su vetri e lamiera si riflettono cielo, profili di case e strada. I riflessi variano con la luce e l'angolo di osservazione. L'abitacolo è simulato proiettando il raggio di vista sui sedili e sui finestrini opposti. Si vedono anche le guarnizioni, lo specchio interno, la spazzola e i fili sul lunotto. Restano approssimazioni sia gli interni sia gli edifici riflessi. Una macchia scura sotto ogni auto (`ombra-auto`) non dipende dal sole.
+
+Per valutare questi particolari abbiamo usato le foto già in catalogo. In [via degli Stadi](riferimenti/via-degli-stadi.json) (`civico-140`, pubblicata il 28 aprile 2022) si vedono poggiatesta attraverso i lunotti e targhe con fasce blu. Nel [piazzale di via Popilia](riferimenti/moderna-urbana.json) (`popilia-piazzale-residenziale`, caricata il 23 febbraio 2023) si leggono le fiancate e i riflessi sui finestrini. La [veduta più lontana](riferimenti/nord-urbano.json) (`nord-241307`, pubblicata l'8 ottobre 2024) mostra le file di auto all'ombra delle case. Sono riferimenti per la resa dei materiali. I dettagli dei singoli veicoli, le dimensioni di targhe, specchi e fanali e il gioco di 42 mm fra pneumatico e passaruota sono stimati. Posizioni e ingombri di collisione restano invariati.
 
 Livelli, in triangoli (i limiti sono in `tests/auto.test.mjs`):
 
 | Livello | Computer | Telefono |
 |---|---|---|
-| vicino | 3.200–3.420, entro 45 m | 1.180–1.380, entro 18 m |
+| vicino | 3.206–3.405, entro 45 m | 1.242–1.380, entro 18 m |
 | medio | 394 (un corpo solo, allungato alla misura di ogni auto), entro 130 m | 250 senza ruote, entro 55 m |
 | lontano | 54, fino a 1.500 m, fa anche l'ombra | 38, fino a 350 m |
 
