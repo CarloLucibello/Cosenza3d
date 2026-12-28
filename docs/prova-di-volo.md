@@ -353,7 +353,7 @@ Massimi nei due voli guidati del 27 dicembre 2026 su Chromium con touch emulato,
 | Texture, MB | 90 | 92 | 102 | 102 | 102 |
 | Geometrie, MB | 57 | 58 | 82 | 82 | 83 |
 
-Lo shader disegna il piano terra sulla stessa superficie dei piani superiori. Su telefono i tetti senza coppi condividono il materiale delle pareti, i balconi larghi si uniscono e i parapetti pieni sostituiscono le ringhiere traforate. I cinque file di dati occupano circa 237 kB in più con gzip. [Viste prima e dopo](places/facciate-per-epoca.md#prova-tra-loreto-e-il-busento)
+Lo shader disegna il piano terra sulla stessa superficie dei piani superiori. Su telefono i tetti senza coppi condividono il materiale delle pareti e i balconi larghi si uniscono. In questa versione i parapetti pieni sostituivano le ringhiere traforate, ora [presenti anche su telefono](#balconi-e-ingressi). I cinque file di dati occupano circa 237 kB in più con gzip. [Viste prima e dopo](places/facciate-per-epoca.md#prova-tra-loreto-e-il-busento)
 
 ### Castello e araucaria
 
@@ -544,6 +544,24 @@ Massimi del 28 dicembre 2026 con `npm run check:flight -- --phone-load`, Chromiu
 | Geometrie, MB stimati | 46 | 46 | 71 | 71 | 120 |
 
 Con `node scripts/volo-libero.mjs` su 280 pose libere i massimi sono 293 chiamate, 526 con le ombre, 877.055 triangoli, 119 MB di texture e 72 MB di geometrie. Queste prove misurano il carico della scena. Per conoscere la velocità dei nuovi shader sui telefoni occorre ripetere il volo su dispositivi fisici. [Confronti a piedi](volo/strati/strada-telefono.jpg) · [Giudizi alla cieca](strati/README.md)
+
+## Balconi e ingressi
+
+Massimi del 28 dicembre 2026 in Chromium su Linux con touch emulato. Entrambe le versioni comprendono la piazzetta dei Due Leoni di `0a29daf`. La prova di carico dei voli guidati si ripete con `npm run check:flight -- --phone-load`.
+
+| Misura | Centro prima | Centro dopo | Corso prima | Corso dopo | Limite |
+|---|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 251 | 254 | 253 | 258 | 460 |
+| Triangoli | 713.164 | 719.448 | 908.151 | 922.275 | 1.510.000 |
+| Chiamate con il ridisegno delle ombre | 546 | 605 | 544 | 629 | 1.030 |
+| Texture, MB stimati | 116 | 116 | 119 | 119 | 204 |
+| Geometrie, MB stimati | 46 | 49 | 71 | 77 | 120 |
+
+Con `node scripts/volo-libero.mjs`, su 280 pose libere si arriva a 294 chiamate, 623 con le ombre, 886.113 triangoli, 119 MB di texture e 78 MB di geometrie. Il collaudo passa. Sul Corso il picco di triangoli cresce dell’1,6% e resta sopra l’obiettivo di 800.000 di [#28](https://github.com/CarloLucibello/Cosenza3d/issues/28). Le misure su dispositivi fisici riportate sotto precedono questa modifica.
+
+Il costo sul telefono deriva dai pannelli separati per aste e vetro e dal bordo della soletta sotto le ringhiere. Sul computer per le case con facciate dipinte una maschera sostituisce le singole aste. La somma dei blocchi passa da 29,74 a 30,58 MB sul telefono e da 36,17 a 36,04 MB sul computer. La maschera delle aperture viaggia con l’indice della città, che cresce di 1,8 kB con gzip sul telefono. I file delle collisioni, delle strade e del cielo visibile tra gli edifici sono identici a quelli di partenza in entrambi i profili. [Prima e dopo](volo/strati/balconi.jpg) · [Metodo](prospetti.md#balconi-vetri-e-androni)
+
+Prima di integrare la nuova piazzetta, il volo di 90 secondi sul Corso con le nuove facciate a 1440 × 900 su RTX 5090 ha dato 59,9 FPS mediani, p95 di 16,8 ms e nessun fotogramma oltre 100 ms. Misura con Chromium 156 e `npm run check:flight -- --benchmark --corso`.
 
 ## Prove su telefoni reali
 

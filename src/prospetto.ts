@@ -1,4 +1,4 @@
-import { random, type Point } from './geo.ts'
+import { dist, random, type Point } from './geo.ts'
 
 /**
  * The description of one wall, as data: what the generator draws and what a photograph can correct. Letters are those of
@@ -318,7 +318,8 @@ export type Campata={
   pilasters:boolean, family:number, dirt:number, flip:boolean, first:boolean, last:boolean, bands:boolean
 }
 
-const BALCONY=['pietra','ferro','barre','pieno','mattoni','vetro'], PLINTH=['nessuno','pietra','fascia','bugnato'], CORNICE=['nessuna','fascia','cornicione','parapetto']
+export const BALCONY:readonly Balcone[]=['pietra','ferro','barre','pieno','mattoni','vetro']
+const PLINTH=['nessuno','pietra','fascia','bugnato'], CORNICE=['nessuna','fascia','cornicione','parapetto']
 export const balconyCode=(b:Balcone)=>BALCONY.indexOf(b)
 export const plinthCode=(z:Zoccolo)=>PLINTH.indexOf(z)
 export const corniceCode=(c:Cornice)=>CORNICE.indexOf(c)
@@ -404,13 +405,26 @@ type Segment=[number,number,number,number,number,number,number]
 const cell=40
 let segments:Segment[]=[], grid=new Map<number,number[]>()
 const key=(i:number,j:number)=>i+4096*j
+type Affaccio={at:Point,road:number,segment:number}
+const junctions=new Map<string,Point[]>(), lines:Point[][]=[]
+const entrances=new Map<string,{owner:string,street:Affaccio}[]>()
 
 /** The roads that the fronts look at: those wide enough for cars. Footpaths and steps do not make a front. */
 export function usaStrade(roads:[Point[],number][]) {
   segments=[]
   grid=new Map()
+  entrances.clear()
+  junctions.clear()
+  lines.length=0
   for (const [id,[line,width]] of roads.entries()) {
     if (width<3.5) continue
+    lines[id]=line
+    for (const [k,p] of line.entries()) {
+      const neighbours=junctions.get(p.join())??[]
+      if (k>0) neighbours.push(line[k-1])
+      if (k+1<line.length) neighbours.push(line[k+1])
+      junctions.set(p.join(),neighbours)
+    }
     for (let k=1;k<line.length;k++) {
       const [a,b]=[line[k-1],line[k]], at=segments.push([a[0],a[1],b[0],b[1],width,id,k-1])-1
       const i0=Math.floor(Math.min(a[0],b[0])/cell), i1=Math.floor(Math.max(a[0],b[0])/cell)
@@ -437,6 +451,61 @@ export function stradaVicina([x,z]:Point,reach=40) {
     if (!best || distance<best.distance) best={distance,width,at:[px,pz],road,segment}
   }
   return best
+}
+
+// Two projections on the same segment see each other directly. Else follow the roads through shared vertices.
+function nearby(a:Affaccio,b:Affaccio) {
+  if (dist(a.at,b.at)>100) return false
+  if (a.road===b.road && a.segment===b.segment) return true
+  const ends=({road,segment}:Affaccio)=>lines[road].slice(segment,segment+2)
+  const goal=ends(b).map(p=>p.join())
+  const queue:Point[]=[], best=new Map<string,number>()
+  const visit=(p:Point,d:number)=>{
+    if (d<=100 && d<(best.get(p.join())??Infinity)) {
+      best.set(p.join(),d)
+      queue.push(p)
+    }
+  }
+  for (const p of ends(a)) visit(p,dist(a.at,p))
+  for (const p of queue) {
+    const d=best.get(p.join())!
+    if (goal.includes(p.join()) && d+dist(p,b.at)<=100) return true
+    for (const q of junctions.get(p.join())!) visit(q,d+dist(p,q))
+  }
+  return false
+}
+
+type Colonna=Pick<Campata,'width'|'ground'|'column'|'top'|'exceptions'|'floors'>
+
+/** On a repeated short frontage vary the entrance in its own bay. Keep the first design and every photographic reading. */
+export function ingresso(c:Contesto,{a,b,normal:[nx,nz]}:Pick<LatoInfo,'a'|'b'|'normal'>,bays:Colonna[],flip:boolean) {
+  if (c.tipo!=='fronte' || c.cieco || bays.length>2) return
+  const door=bays.findIndex(b=>'PQFE'.includes(b.ground))
+  if (door<0) return
+  const x=(a[0]+b[0])/2, z=(a[1]+b[1])/2
+  const street=stradaVicina([x+2*nx,z+2*nz])
+  if (!street) return
+  const [u,v]=street.at, d=Math.hypot(u-x,v-z)
+  if (d-street.width/2>16 || (u-x)*nx+(v-z)*nz<d*.5) return
+  const owner=c.id.split(':')[0], columns=bays.map(({ground,column,top,exceptions,floors,width},k)=>{
+    const saved=exceptions.slice(0,7)
+    const above=Array.from({length:floors},(_,j)=>letteraAl(column,top,saved,j)).join('')
+    return Math.round(width*10)+(k===door?'*':ground)+above
+  })
+  const pattern=(flip?columns.reverse():columns).join('|')
+  const {ground,width}=bays[door]
+  const free=(kind:string)=>!entrances.get(pattern+kind)?.some(p=>p.owner!==owner && nearby(street,p.street))
+  let choice=ground
+  if (!osservato(c.id,c.lato) && !free(ground)) {
+    const traditional=c.era<=10?'PQ':'P'
+    const glass=width>=2.4 && width<=4.1?'F':''
+    const hall=width>=2.5?'E':''
+    choice=[...traditional+glass+hall].find(free)??ground
+  }
+  const seen=entrances.get(pattern+choice)??[]
+  seen.push({owner,street})
+  entrances.set(pattern+choice,seen)
+  if (choice!==ground) return {door,choice}
 }
 
 /** The tone that the buildings of a street share, between -1 and 1: that of the street nearest to the centre of the footprint. */

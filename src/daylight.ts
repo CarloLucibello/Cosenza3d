@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { Levels } from './blocchi/flusso.ts'
 import { contains, corso, oldTown, west } from './areas.ts'
 import { sunAt } from './sun.ts'
+import { uniform } from './ricette.ts'
 
 const direction=new THREE.Vector3()
 // Extinction of red, green and blue for one more atmosphere along the ray, and the path at 45°.
@@ -95,7 +96,8 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   // The HDR panorama's sun is at u = .59509. SphereGeometry runs from west to east.
   panorama.wrapS=THREE.RepeatWrapping
   panorama.colorSpace=THREE.SRGBColorSpace
-  const offset={value:0}
+  uniform<THREE.Texture>('panorama').value=panorama
+  const offset=uniform<number>('panorama-offset')
   // Only down to 20 degrees under the horizon: the ground hides what is below. Its rows are 3.5 degrees apart, and its
   // columns 7.5: the lookup in the panorama is exact at the corners and moves by less than 0.1 degree between them.
   const reach=Math.PI*110/180

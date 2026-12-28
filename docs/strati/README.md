@@ -5,7 +5,7 @@ Ogni strato è una modifica che un comando applica ovunque, senza lavorare luogo
 | Strato | Codice | Dati e guida |
 |---|---|---|
 | Suolo: asfalto, lastre, cemento, ghiaia, terra, erba, incolto | `src/suolo.ts`, `src/roadShader.ts`, `src/classi.ts` | ortofoto AGEA 2024 · [Suolo](../suolo.md) |
-| Facciate: fronte, fianco e retro, piano terra, vetri, sporco | `src/prospetto.ts`, `src/prospettoShader.ts` | schede degli edifici, letture da foto facoltative · [Prospetti](../prospetti.md) |
+| Facciate, piano terra, balconi, vetri e sporco | `src/prospetto.ts`, `src/prospettoShader.ts`, `src/parapetti.ts` | schede degli edifici, letture da foto facoltative · [Prospetti](../prospetti.md) |
 | Auto in sosta, arredo della strada, segni di vita sui balconi | `src/auto.ts`, `src/arredo-strada.ts`, `src/segni.ts` | ortofoto AGEA 2024 · [Auto e arredo](../auto-e-arredo.md) |
 | Alberi, erba vicino alla camera | `src/vegetation.ts`, `src/erba.ts` | ortofoto AGEA 2024 e LiDAR · [Alberi](../alberi.md) |
 | Luce fra i palazzi, ombre vicine, toni | `src/cielo.ts`, `src/blocchi/volta.ts`, `src/daylight.ts` | calcolati in build · [Resa durante il volo](../materiali.md#luce-fra-i-palazzi-e-ombre-vicine) |
@@ -103,3 +103,49 @@ Nei 12 giudizi di controllo i voti sono uguali e la preferenza è sempre pari. S
 **Il suolo resta sopra la soglia** di [#16](https://github.com/CarloLucibello/Cosenza3d/issues/16). Nelle 24 coppie i revisori lo indicano per primo rispettivamente 7, 8 e 7 volte prima e 3, 4 e 4 dopo. L’obiettivo è al massimo 3. Almeno due revisori lo mettono ancora al primo posto per la pista del Campo Scuola, la scarpata sotto la torre del Castello, la scala di Sant’Agostino e il pavimento fra le pensiline di Vaglio Lise.
 
 **A piedi il miglioramento più evidente riguarda le auto.** I revisori riconoscono sedili e fari, ma notano ancora le forme ripetute. Quando un difetto diventa meno visibile, altri passano al primo posto. Il suolo e il rilievo delle facciate sono citati più spesso per primi a piedi. Restano da migliorare i balconi troppo pieni e i vetri scuri. Le [ripetizioni misurate su strada](../prospetti.md#ripetizioni-entro-100-m-di-strada) e il dettaglio degli infissi restano aperti in [#94](https://github.com/CarloLucibello/Cosenza3d/issues/94).
+
+## Balconi e ingressi, 28 dicembre 2026
+
+Il confronto parte da `e81e39c`, dopo [#118](https://github.com/CarloLucibello/Cosenza3d/pull/118). I [balconi](../volo/strati/balconi.jpg) mostrano il ferro sul telefono e i parapetti di mattoni e di vetro sul computer. Gli [ingressi](../volo/strati/ingressi.jpg) mostrano un arco, un portale vetrato e un androne. Le [ripetizioni entro 100 m di strada](../prospetti.md#ripetizioni-entro-100-m-di-strada) scendono da 23 a 4 sulle stesse 97.881 coppie. [Carico misurato nei voli](../prova-di-volo.md#balconi-e-ingressi).
+
+Tre agenti GPT-6 estranei alla costruzione della scena hanno confrontato A e B senza conoscere la chiave. Hanno visto le 64 inquadrature fisse, le 24 foto associate e quattro controlli identici. Le dieci viste ravvicinate, scelte per mostrare i dettagli, hanno una chiave e un conteggio a parte. Tutte le catture usano lo stesso orologio fermo. Restano fuori dal voto le altre 47 pose del catalogo e sei viste alle 17:30, usate per controllare anche la resa con il sole più basso.
+
+Nella [prima prova](giudizi/prospetti-2026-12-28/1) (semi 382 e 461), a piedi i revisori hanno preferito la nuova versione 42 volte e la precedente 13, con 29 pareggi. Tutti e tre hanno preferito la precedente in quattro viste. A nord, nel centro storico e davanti al parcheggio di `piedi-collegamento-3`, i pixel semitrasparenti delle ringhiere lasciavano una trama a scacchi sul muro. Ora [solo le parti opache scrivono la profondità](../prospetti.md#balconi-vetri-e-androni). Dei 30 giudizi sui particolari, 8 preferivano la versione precedente. Oltre alla trama sui ferri, mancavano soglie, pulsantiere e maniglie negli androni. La seconda versione li ripristina e adatta la cornice alla curva dei portoni ad arco.
+
+### Risultato dopo la correzione dei parapetti
+
+Gli stessi revisori hanno riesaminato tutte le coppie in un nuovo ordine e con le lettere riassegnate (semi 501 e 563). Tutti e 12 i giudizi sui controlli sono pari con voti uguali. I revisori sono istanze dello stesso modello e avevano già visto parte delle immagini. I voti delle due prove vanno letti separatamente. Resta da svolgere la prova prevista in [#73](https://github.com/CarloLucibello/Cosenza3d/issues/73) con chi conosce la città.
+
+| Viste | Giudizi | Voto prima | Voto dopo | Preferita la nuova | Preferita la vecchia | Pari |
+|---|---:|---:|---:|---:|---:|---:|
+| A piedi, 28 | 84 | 4,21 | 4,83 | 52 | 1 | 31 |
+| Con foto, 24 | 72 | 3,42 | 3,44 | 2 | 0 | 70 |
+| In volo, 12 | 36 | 5,50 | 5,50 | 0 | 0 | 36 |
+| Particolari scelti, 10 | 30 | 3,47 | 5,17 | 30 | 0 | 0 |
+
+**Il guadagno si vede a piedi.** In 17 pose su 28 tutti e tre i revisori preferiscono la nuova versione. In `piedi-collegamento-3` il giudizio è diviso, una preferenza a testa e un pari. Uno dei revisori distingue meglio i corrimani precedenti sul fronte basso dietro il parcheggio. Nelle altre pose nessuno preferisce la versione precedente. **In volo e nei confronti con foto il risultato rimane incerto.** Le dieci viste scelte documentano il dettaglio da vicino e non rappresentano l'intera città.
+
+Su 84 giudizi a piedi, materiali e rilievo delle facciate passano da 17 a 6 segnalazioni al primo posto e da 41 a 32 nei primi tre difetti. I vetri scendono da 29 a 23 nei primi tre, le aperture salgono da 15 a 17. Restano visibili file di finestre identiche, soglie sullo sterrato e vetrine con oggetti troppo schematici.
+
+Per ricalcolare i risultati dai [giudizi della seconda prova](giudizi/prospetti-2026-12-28/2) esegui i due comandi.
+
+```sh
+npm run metro -- esito docs/strati/giudizi/prospetti-2026-12-28/2
+npm run metro -- esito docs/strati/giudizi/prospetti-2026-12-28/2/vicino
+```
+
+### Verifica dopo la piazzetta dei Due Leoni
+
+Dopo [#119](https://github.com/CarloLucibello/Cosenza3d/pull/119) abbiamo ripetuto le catture su `0a29daf` con e senza le nuove facciate. Per 60 viste fisse su 64 e per tutti e 10 i particolari, i file di entrambe le versioni sono identici a quelli della seconda prova. I tre revisori hanno riesaminato alla cieca le [quattro viste cambiate](giudizi/prospetti-2026-12-28/119) con il seme 677 e un controllo identico, giudicato pari da tutti.
+
+Su `isonzo-scalinata`, `volo-corso-1` e `volo-storico-1` restano tutti pareggi. In `piedi-est-5` due revisori danno un pari e uno preferisce i vetri più scuri di prima dietro l’auto gialla. Sostituendo questi quattro confronti a quelli della seconda prova, a piedi si contano **52 preferenze per la nuova versione, 2 per la precedente e 30 pareggi**. Il voto medio passa da 4,21 a 4,82. I risultati degli altri gruppi restano invariati.
+
+### Come ripetere le viste ravvicinate
+
+Esegui i tre comandi su ciascuna build, cambiando la cartella di uscita. I nomi sono gli stessi della chiave, senza il prefisso `piedi-pc-` o `piedi-tel-`.
+
+```sh
+PHONE=1 node scripts/views.mjs .cache/tel "pietra=walk:-1157.99,-1899.56,44,21" "ferro=walk:-1157.99,-1899.56,317,15"
+node scripts/views.mjs .cache/pc "cemento=walk:-1405.47,-2459.03,110,23" "laterizio=walk:-870.2,-3467.46,52,22" "tipo5-2=walk:-1453.25,-2478.00,105.57,18" "tipo2-1=walk:204.20,-252.90,146.86,18"
+node scripts/views.mjs .cache/pc "passo=-961.25,268.63,-654.87,-1.66,-8" "portale=-2058.84,241.18,-2186.56,68.41,-8" "androne=-446.67,205.78,-2964.75,28.07,-8" "vicini=walk:-1013.5,-1840.43,68,24"
+```

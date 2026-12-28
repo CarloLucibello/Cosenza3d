@@ -5,6 +5,7 @@ import { Scene } from 'three'
 import { addBuildings } from '../src/buildings.ts'
 import { blockColours, buildingLooks, houseKey } from '../src/palazzi.ts'
 import { unpack } from '../src/prospetto.ts'
+import { panelUV, parapet, railing, solidPanel } from '../src/parapetti.ts'
 
 const json=file=>JSON.parse(readFileSync(new URL('../'+file+'.json',import.meta.url)))
 const zones=['buildings','ovest','nord','est','collegamento']
@@ -81,6 +82,13 @@ test('In via Galluppi le ringhiere seguono i balconi e il piano terra è nella s
   const rails=scene.children.find(m=>m.name==='Ringhiere')
   assert.ok(rails && rails.material.alphaMap)
   assert.ok(scene.children.some(m=>m.name==='Dettagli' && m.userData.zone===rails.userData.zone))
+  const phone=new Scene()
+  addBuildings(phone,parts,()=>251,true)
+  const near=phone.getObjectByName('Ringhiere')
+  assert.equal(near.material,rails.material)
+  assert.ok(near.castShadow && near.geometry.attributes.position.count>0)
+  assert.equal(near.geometry.attributes.uv.count,near.geometry.attributes.position.count)
+  assert.ok(phone.children.some(m=>m.name==='Dettagli' && m.userData.zone===near.userData.zone && m.userData.range===near.userData.range))
   const walls=scene.children.filter(m=>m.name==='Prospetti')
   assert.ok(walls.length)
   // Each bay is one quad from below the ground floor to the roof: its record carries the height of the ground floor.
@@ -88,4 +96,27 @@ test('In via Galluppi le ringhiere seguono i balconi e il piano terra è nella s
     const {bay}=m.geometry.attributes
     return Array.from({length:bay.count},(_,i)=>unpack([0,1,2,3].map(c=>bay.getComponent(i,c)))).some(r=>r.groundHeight>2.4 && r.floors>=2)
   }))
+})
+
+test('Solo i parapetti pieni includono la soletta e scrivono la profondità, anche da lontano',()=>{
+  const {width,height,data}=railing.alphaMap.image
+  assert.equal(railing.depthWrite,false)
+  assert.equal(parapet.depthWrite,true)
+  assert.equal(railing.alphaMap,parapet.alphaMap)
+  for (const kind of ['pietra','ferro','barre','pieno','mattoni','vetro']) {
+    const [[,bottom],[modules],[,top]]=panelUV(kind,3.8)
+    const floor=top-1/8
+    assert.ok(modules>1 && Number.isInteger(modules))
+    assert.ok(0<bottom && bottom<top && top<1)
+    const row=y=>Array.from({length:width},(_,x)=>data[2*(Math.floor(y*height)*width+x)+1])
+    if (solidPanel(kind)) {
+      assert.ok(bottom<floor)
+      assert.ok(row((floor+bottom)/2).every(a=>a===255))
+    } else assert.ok(Math.abs(bottom-floor)<1e-6)
+    assert.ok(row(top-.01*(top-floor)).every(a=>a===255))
+    const fill=row(floor+.41*(top-floor))
+    if (kind==='pieno'||kind==='mattoni') assert.ok(fill.every(a=>a===255))
+    else if (kind==='vetro') assert.ok(fill.some(a=>a>0 && a<255))
+    else assert.ok(fill.includes(0) && fill.includes(255))
+  }
 })

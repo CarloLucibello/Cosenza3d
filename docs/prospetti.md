@@ -53,6 +53,16 @@ Le [foto di via Isonzo](riferimenti/via-isonzo.json) pubblicate il 3 maggio 2026
 
 I quattro numeri interi di una campata occupano fino a 24 bit ciascuno. Passano al frammento senza interpolazione. Sommando 0,5 prima della conversione a intero si perdeva il bit meno significativo per i valori dispari da 8.388.609 in su. Potevano cambiare l’insegna o la lettera di un’apertura. Ora la conversione è diretta.
 
+## Balconi, vetri e androni
+
+I piccoli aggetti in pietra con ringhiere scure di [via Isonzo](riferimenti/via-isonzo.json) (`isonzo-vista-strada-edifici-2026`) e il ritmo di frontalini chiari e corrimani in [via Galluppi e via Misasi](riferimenti/quartieri-centro.json) (`qc-230500`, `qc-227659`, `misasi-traffico-2018`) guidano le proporzioni. Le due foto di via Galluppi sono del 2024, quella di via Misasi del 2018. Servono per le [famiglie di facciate](places/facciate-per-epoca.md). Misure, disegno dei ferri e materiali sono stime, possono differire da quelli sul posto.
+
+La [maschera dei parapetti](../src/parapetti.ts) vale anche per le ombre. Tre disegni di ferro si distinguono per passo delle aste, anelli e traversi. I parapetti in cemento e in mattoni hanno una copertina, uno spazio sotto il corrimano e colature lungo i giunti. Il vetro lascia intravedere il balcone. Il modulo si ripete un numero intero di volte su ogni lato, così agli estremi rimane un montante. Sui palazzi si stimano 19 cm per la soletta, 1,02 m per la protezione, circa 13–20 cm fra le aste e corsi di 6,5 cm per il laterizio.
+
+Sul telefono i balconi generati che prima diventavano pieni conservano questi sei disegni. Restano le semplificazioni nella scelta dei balconi da costruire. Per i balconcini delle case con facciate dipinte, la stessa maschera sostituisce le singole aste. Le solette e i muretti scrivono la profondità. I ferri e i vetri la leggono soltanto, altrimenti le ombre calcolate sullo schermo lasciano una trama a scacchi sul muro dietro le aste.
+
+I vetri riprendono il panorama del cielo già in memoria con la rotazione dell'ora di gioco. Le tende arretrano di 15 cm rispetto all'infisso. Il riflesso della strada resta approssimato da una tinta. Nei portali a due ante e negli androni il pavimento, lo zoccolo e la porta sul fondo seguono la prospettiva dietro la soglia. Si stimano 8 cm per la soglia e 1,85 m fino alla porta. Il riferimento per pareti e pavimento è `isonzo-corte-androne-2026`. Il vano resta chiuso alla vista sul fondo e le collisioni restano sul muro esterno.
+
 ## Ripetizioni entro 100 m di strada
 
 `npm run metro -- facciate` costruisce la città su computer e registra le campate che entrano effettivamente nei blocchi, con le correzioni per pendenza. Confronta i fronti di sagome diverse, escludendo le parti di uno stesso edificio. Salva in `.cache/metro/facciate.json` gli identificativi delle coppie ripetute, i lati, le proiezioni sulla strada e la distanza.
@@ -61,7 +71,15 @@ I quattro numeri interi di una campata occupano fino a 24 bit ciascuno. Passano 
 - Si seguono le polilinee stradali nelle due direzioni, anche attraverso incroci con un vertice comune. Contano le coppie a distanza al massimo 100 m lungo la rete, anche su lati opposti della strada. Un muro può comparire in più coppie.
 - Si confrontano da sinistra a destra le colonne di aperture dal suolo all’ultimo piano, comprese le eccezioni decodificate dallo shader. A parità di lettere si confrontano le larghezze delle campate arrotondate al decimetro. Colore, posizione delle tapparelle e insegne diverse non bastano a distinguere due fronti.
 
-Su 20.418 fronti generati, 12.533 risultano su strada e appartengono a 3.450 sagome. Su 97.881 coppie, **493** ripetono le lettere e **23** anche le larghezze. Delle 23, 19 hanno una sola campata e 4 ne hanno due. Nessuna ne ha tre o più. **L’obiettivo di zero ripetizioni resta aperto.** Il conteggio esclude le facciate fatte a mano e non verifica se alberi, altri edifici o arredi nascondono un muro. Le vie senza vertici condivisi restano separate anche dove si incrociano in pianta.
+Su un fronte di una o due campate, `ingresso` confronta il disegno con quelli già costruiti entro 100 m di strada. Se trova una ripetizione, conserva l’asse dell’ingresso e cerca una variante compatibile con l’epoca e la larghezza della campata. Rispetta le letture da foto, le pareti cieche e le soglie in pendenza. Se le varianti sono esaurite conserva il portone iniziale.
+
+Il primo fronte mantiene il disegno originale. Riordinare le sagome può quindi spostare la variante da un edificio all’altro. Il computer e il telefono visitano i fronti nello stesso ordine. A ogni nuova costruzione della città `usaStrade` svuota il registro degli ingressi.
+
+I riferimenti sono gli archi di [Piazza Duomo](riferimenti/duomo.json) (`piazza-duomo-balconi`, 2022), il portone fra le finestre con grata in [via degli Stadi](riferimenti/quartieri-ovest.json) (`qc-218404`, pubblicata nel 2023) e gli ingressi di [via Isonzo](riferimenti/via-isonzo.json) (`isonzo-fronte-negozi-chiusi-2026` e `isonzo-corte-androne-2026`). Le dimensioni sono stimate. Nelle classi E8–E10 si alternano portoni ad arco e rettangolari. Per il portale vetrato a due ante si stimano 35 cm di muro per lato e una luce fra 1,70 e 3,40 m, per l’androne una luce di 1,70 m in una campata di almeno 2,50 m. Gli ingressi non sono attraversabili.
+
+Su 20.418 fronti generati, 12.533 risultano su strada e appartengono a 3.450 sagome. Cambia l’ingresso di 18 fronti. Su 97.881 coppie, quelle con le stesse lettere scendono da 493 a **459**, quelle con le stesse lettere e larghezze da 23 a **4**. Le quattro coppie rimaste hanno solo finestre. La pendenza o l’altezza utile escludono un ingresso. In tre coppie manca anche il piano superiore. **L’obiettivo di zero ripetizioni resta aperto.**
+
+Il conteggio esclude le facciate fatte a mano e non verifica se alberi, altri edifici o arredi nascondono un muro. Le vie senza vertici condivisi restano separate anche dove si incrociano in pianta.
 
 ## Punti da tenere d'occhio
 

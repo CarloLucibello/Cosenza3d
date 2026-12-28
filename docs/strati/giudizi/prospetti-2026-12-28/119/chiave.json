@@ -1,0 +1,7 @@
+[
+  {"caso":"01","id":"volo-storico-1","A":"dopo","B":"prima"},
+  {"caso":"02","id":"piedi-est-5","A":"dopo","B":"prima"},
+  {"caso":"03","id":"volo-corso-1","A":"prima","B":"dopo"},
+  {"caso":"04","id":"isonzo-scalinata","A":"dopo","B":"prima"},
+  {"caso":"05","id":"volo-storico-1","A":"prima","B":"prima"}
+]

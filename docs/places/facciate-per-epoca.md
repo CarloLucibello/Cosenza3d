@@ -18,7 +18,7 @@ Le dimensioni nella tabella sono **stime di modellazione** in centimetri. La pri
 | E15 · 2001–2005 | Palazzine intonacate e complessi a fasce, toni chiari e sabbia | 4–8 / 5–8. Serramenti chiari, parapetti pieni, piani terra di servizio | Colature locali sotto le soglie, tende tra i pilastri e vani tecnici |
 | E16 · dal 2006 | Avorio e grigi chiari, corpi sfalsati e balconi profondi. Le Quattro Torri illustrano la varietà dei basamenti | 4–8 / 5–8. Grandi aperture, portici e accessi carrabili | Giunti e scarichi più scuri, schermature e impianti in posizione riparata |
 
-Le [regole delle facciate](../../src/palazzi.ts) incrociano queste famiglie con uso, area e piani. Il generatore ricava la [descrizione di ogni muro](../prospetti.md) dal seme dell'edificio e dal lato. Su fronti di una o due campate si incontrano ancora [ripetizioni entro 100 m di strada](../prospetti.md#ripetizioni-entro-100-m-di-strada).
+Le [regole delle facciate](../../src/palazzi.ts) incrociano queste famiglie con uso, area e piani. Il generatore ricava la [descrizione di ogni muro](../prospetti.md) dal seme dell'edificio e dal lato. Sui fronti di una o due campate varia gli ingressi secondo l’epoca e lo spazio disponibile. Le quattro [ripetizioni entro 100 m di strada](../prospetti.md#ripetizioni-entro-100-m-di-strada) rimaste riguardano fronti senza ingressi.
 
 Il fronte ha asse d'ingresso, vano scale con finestrelle sfalsate, balconi e vetrine. Il fianco ha meno aperture e più tratti ciechi. Il retro ha finestre irregolari, balconi di servizio e verande. Le campate cambiano larghezza attorno al vano scale, i piani alti seguono la colonna del piano sotto con qualche eccezione, e l'ultimo piano può essere attico o loggia.
 
