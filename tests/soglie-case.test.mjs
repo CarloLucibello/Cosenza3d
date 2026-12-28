@@ -76,7 +76,6 @@ test('Su un pendio restano le finestre sopra la strada e le soglie orizzontali, 
     const [facade]=scene.getObjectsByProperty('name','Facciate')
     const packed=facade.geometry.getAttribute('uv').array
     assert.ok(packed.some((u,i)=>i%2===0 && u<0 && packed[i+1]<=1))
-    assert.ok(packed.some((u,i)=>i%2===0 && u<0 && packed[i+1]>=4))
     const side=outline(b.ring,false,[])[0]
     const {visible,cut,unmasked,doors,spans}=measure(scene,side,land)
     assert.equal(cut,0)

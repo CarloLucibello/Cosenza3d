@@ -3,7 +3,7 @@ import test from 'node:test'
 import { classifica, colonne, completa, inventa, leggiProspetti, osservato, pack, unpack, usaStrade } from '../src/prospetto.ts'
 
 const context=(over={})=>({id:'a1',lato:0,tipo:'fronte',era:11,uso:'residential',famiglia:'intonaco',piani:5,lunghezza:24,seme:7,
-  muro:'#e2ded9',area:300,pianoTerra:'shops',continuo:false,...over})
+  muro:'#e2ded9',area:300,pianoTerra:'shops',continuo:false,balconi:true,...over})
 
 test('Un muro inventato ha una lettera per campata e riempie il muro',()=>{
   for (const [length,type,era] of [[24,'fronte',11],[9,'fianco',13],[40,'retro',9],[3,'fronte',10],[60,'fronte',12]]) {

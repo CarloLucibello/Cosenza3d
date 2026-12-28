@@ -58,6 +58,7 @@ export type Contesto={
   area:number
   pianoTerra:'shops'|'garage'|'homes'
   continuo:boolean             // balconies that run along the whole wall
+  balconi:boolean              // residential: the others have none
   largaStrada?:number          // width of the street in front, metres
   tinta?:number                // shift of the tone shared by the street, -1…1
 }
@@ -150,6 +151,10 @@ function upperRows(c:Contesto,rand:()=>number,r:Ritmo,floors:number):string[] {
     c.era<=10?weighted(rand,[['alternati',4],['assi',3],['tutti',2]] as const):
     c.era<=11?weighted(rand,[['tutti',4],['alternati',2],['assi',2]] as const):
     weighted(rand,[['tutti',4],['alternati',2],['assi',1]] as const)
+  if (!c.balconi) return Array.from({length:floors},(_,f)=>Array.from({length:n},(_,i)=>{
+    if (c.famiglia==='nastro') return i===0 || i===n-1 || rand()<.08?'.':'S'
+    return f===0 && c.pianoTerra==='shops' && rand()<.15?'D':rand()<.04?'.':'W'
+  }).join(''))
   const start=Math.floor(rand()*2), one=Math.floor(rand()*n)
   const column:string[]=Array.from({length:n},(_,i):string=>{
     if (!flat(i)) return 'N'
@@ -231,6 +236,13 @@ function cima(rows:string[]):Cima {
   return last!==rows.at(-2) && [...last].every(l=>l==='W' || l==='N')?'attico':'normale'
 }
 
+const BRICKS=['#9a6552','#8d5d4c','#a2705a','#946453','#8a6354','#a67b66']
+/** The colour of the walls of a building, shared by the near walls and by the plain block that stands for them from afar. */
+export function coloreMuro(seme:number,muro:string,brick:boolean,tinta=0) {
+  const rand=random(seme)
+  return brick?varia(BRICKS[Math.floor(rand()*BRICKS.length)],rand,0):varia(muro,rand,tinta)
+}
+
 /** A wall invented from what is known of the building. The same context always gives the same wall. */
 export function inventa(c:Contesto,bays?:number):Prospetto {
   const rand=random(hash(c.id+'|'+c.lato)^c.seme)
@@ -243,7 +255,7 @@ export function inventa(c:Contesto,bays?:number):Prospetto {
   const old=c.era<=9, early=c.era<=10, modern=c.era>=13
   const shutter=old?weighted(rand,[['persiane',6],['tapparelle',1]] as const):early?weighted(rand,[['persiane',3],['tapparelle',3]] as const):
     c.famiglia==='casa'?weighted(rand,[['persiane',3],['tapparelle',2]] as const):modern?weighted(rand,[['tapparelle',6],['nessuna',2]] as const):'tapparelle'
-  const wall=brick?c.muro:varia(c.muro,random(c.seme),c.tinta)
+  const wall=coloreMuro(c.seme,c.muro,brick,c.tinta)
   return {
     side:c.tipo,wall,brick,bayWidths:r.widths,ground,rows,floors,stair:r.stair,
     shutter,shutterColor:Math.floor(rand()*SHUTTER_COLORS),frame:old?weighted(rand,[[1,2],[2,3],[0,1]] as const):modern?weighted(rand,[[0,3],[3,3],[1,1]] as const):weighted(rand,[[0,4],[1,2],[2,1],[3,1]] as const),
@@ -329,6 +341,34 @@ export function unpack([f0,f1,f2,f3]:number[]):Campata {
     sill:take(f2,16,2),hood:take(f2,18,2),plinth:take(f2,20,2),cornice:take(f2,22,2),
     exceptions:Array.from({length:7},(_,i)=>take(f3,2*i,2)),pilasters:!!take(f3,14,1),family:take(f3,15,2),dirt:take(f3,17,3),
     flip:!!take(f3,20,1),first:!!take(f3,21,1),last:!!take(f3,22,1),bands:!!take(f3,23,1),
+  }
+}
+
+/** The letter of a bay on the floor `j` counted from the top, as the shader reconstructs it from the record of the bay. */
+export function letteraAl(column:string,top:string,exceptions:number[],j:number) {
+  if (j===0) return top
+  const e=exceptions[j-1]??0
+  if (e===2) return '.'
+  if (e===3) return 'W'
+  if (e===1) return column==='B' || column==='C'?'D':column==='D'?'W':column==='W'?'D':column==='L'?'W':column
+  return column
+}
+
+/**
+ * The opening that a letter draws in a bay, as width and heights above the floor, with the numbers of the shader.
+ * Upper floors; `top` is the storey that stops under the cornice.
+ */
+export function apertura(letter:string,width:number,storey:number,top=false) {
+  const wide=(f:number,lo:number,hi:number)=>clamp(width*f,lo,hi)
+  switch (letter) {
+    case 'W': return {width:wide(.4,.78,1.5),low:.98,high:top?Math.min(2.28,storey-.68):2.28}
+    case 'D': case 'B': case 'C': return {width:wide(.36,.82,1.3),low:.02,high:top?Math.min(2.26,storey-.68):2.26}
+    case 'A': return {width:wide(.34,.8,1.1),low:.62,high:2.5}
+    case 'N': return {width:.62,low:storey*.5-.1,high:storey*.5+.86}
+    case 'S': return {width:width-.2,low:.95,high:2.15}
+    case 'V': return {width:width*.84,low:.12,high:2.3}
+    case 'L': return {width:width*.7,low:.05,high:2.5}
+    default: return null
   }
 }
 
