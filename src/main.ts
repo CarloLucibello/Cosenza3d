@@ -20,6 +20,7 @@ import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
+import { grass, loadClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
@@ -176,7 +177,8 @@ async function start() {
     })
     return undefined
   }
-  layStreets({offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>})
+  const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
+  layStreets(roadTables)
   hideSky()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
@@ -185,6 +187,9 @@ async function start() {
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
+  // The grass arrives with the classes of the ground, without holding up the start.
+  const onRoad=roadReader(roadTables)
+  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || airspace.obstacle(x,z)>-Infinity,mobile,loadClasses(import.meta.env.BASE_URL+'data/suolo.webp'))
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
@@ -194,7 +199,7 @@ async function start() {
   // Not worth waiting for, except where captures must be repeatable.
   let shaded=false
   const shadeSky=()=>worker.plain(files.cielo).then(file=>{ showSky(file); shaded=true },error=>console.warn(error))
-  if (query.has('check')) { await shadeSky(); fadeSky(0,true) }
+  if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown }
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
