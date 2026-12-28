@@ -1,18 +1,20 @@
 # Tre fronti nuovi, prova del 28 dicembre 2026
 
-**Conviene partire ancora dalla lettura manuale.** Sui tre casi della [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) i revisori hanno preferito sempre la scheda manuale. Con la [posa automatica](../../facciate.md) e le proposte di SAM 3.1 la preparazione delle schede ha richiesto il 39% di lavoro agente in più. Nessuna delle sei versioni ha superato la prima revisione. Il campione è piccolo e non dimostra un vantaggio generale per uno dei due metodi.
+**Nell'archivio storico i revisori hanno preferito la lettura manuale.** Il confronto sui tre casi della [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) resta documentazione della prova originale; il caso Riforma è escluso da misure e confronti ripetibili. Sui due casi ancora utilizzabili i revisori hanno preferito la scheda manuale. Nessuna delle sei versioni storiche ha superato la prima revisione. Il campione non dimostra un vantaggio generale per uno dei due metodi.
 
-Il gioco usa le [versioni rifinite dopo la prova](../../volo/tre-fronti/README.md). La tabella e le catture A/B qui sotto riguardano il primo giro, prima di qualsiasi modifica suggerita dai revisori.
+**Archivio storico, non ripetibile integralmente.** Il caso Riforma usava `qc-286057`, una schermata Street View. La foto è stata rimossa dal catalogo e dai manifesti attivi. Conserviamo tempi, schede e giudizi della prova originale per documentare il lavoro già svolto; non usare i relativi conteggi per calibrare modelli o valutare nuove versioni. Gli altri due casi restano ripetibili.
+
+Il gioco usa le [versioni rifinite dopo la prova](../../volo/tre-fronti/README.md). I giudizi e i tempi qui sotto sono archivio storico; le catture A/B sono riportate solo per i due casi ripetibili.
 
 ## Confronto alla cieca
 
 | Fronte e foto riservata | A | B | Preferita | Correzioni A / B | Aperture errate A / B |
 |---|---|---|---|---:|---:|
-| [Riforma sud](../scelta.md#piazza-della-riforma-lato-sud) | [Manuale](../../volo/tre-fronti/cieca/riforma-sud-A.jpg) | [Assistita](../../volo/tre-fronti/cieca/riforma-sud-B.jpg) | A | 3 / 3 | 0 / 2 |
+| Riforma sud · archivio non ripetibile | — | — | A | 3 / 3 | 0 / 2 |
 | [Lungocrati de Seta](../scelta.md#lungocrati-de-seta-casa-grigia-dietro-i-magazzini) | [Manuale](../../volo/tre-fronti/cieca/lungocrati-seta-A.jpg) | [Assistita](../../volo/tre-fronti/cieca/lungocrati-seta-B.jpg) | A, di poco | 3 / 3 | 2 / 2 |
 | [Città 2000](../scelta.md#città-2000-condominio-a-ovest-della-rotatoria) | [Assistita](../../volo/tre-fronti/cieca/citta-2000-angolo-A.jpg) | [Manuale](../../volo/tre-fronti/cieca/citta-2000-angolo-B.jpg) | B | 4 / 4 | 1 / 1 |
 
-Ogni intervento può correggere più dettagli. Nessuna apertura mancante nelle parti leggibili. Alla Riforma si distinguono male le soglie. I due errori dell'assistita riguardano il balcone condiviso a sinistra, con confidenza media. A Seta entrambe le versioni coprono due aperture con un'unica schermatura. A Città 2000 entrambe scambiano la finestra tra i balconi per una portafinestra. Il conteggio qui esclude i vani commerciali coperti. Le due fotografie hanno insegne differenti e solo una mostra l'allestimento temporaneo della rotatoria.
+Ogni intervento può correggere più dettagli. I giudizi storici sulla Riforma sono conservati nel registro, ma i conteggi e le note basati sulla schermata rimossa non sono verificabili. A Seta entrambe le versioni coprono due aperture con un'unica schermatura. A Città 2000 entrambe scambiano la finestra tra i balconi per una portafinestra. Il conteggio qui esclude i vani commerciali coperti. Le due fotografie hanno insegne differenti e solo una mostra l'allestimento temporaneo della rotatoria.
 
 I tre agenti Sol hanno lavorato sulle [stesse fonti](../scelta.md) da `38167e5`, con i tratti e le viste decisi [prima della prova](../fronti.json). Per ogni muro un agente ha misurato a mano, uno ha corretto le proposte automatiche e il terzo ha ricevuto solo la foto riservata e le due catture in ordine sorteggiato. Ogni agente ha fatto un caso per metodo e ha giudicato il terzo. Due sono partiti dal manuale, uno dall'assistito. I due autori dello stesso fronte non hanno scambiato le schede. La posa automatica dei tre casi è partita in serie mentre gli agenti lavoravano in parallelo.
 
@@ -37,7 +39,6 @@ La scelta iniziale delle foto e dei muri, lo sviluppo degli strumenti, l'integra
 
 | Proposte grezze | Risultato e correzione |
 |---|---|
-| [Riforma sud](proposte/prova-sud.json), lato 0, incerta, margine 1 | Su 16 proposte, 6 ricadono sul corpo adiacente. Utili gli 8 centri residenziali. Da riclassificare i 2 vani a terra. |
 | [Lungocrati](proposte/prova-seta.json), lato 22, probabile, margine 3,7 | Il bordo di 40,66 m comprende più case. Tutti i 16 centri stanno a sinistra di x 481 nella foto larga 1280 px. La casa grigia occupa circa x 490–690. Lettura rifatta a mano. |
 | [Città 2000](proposte/prova-angolo.json), lato 1, incerta, margine 2,1 | A quota 257,5 m la posa colloca il muro a x 499–873 anziché circa 464–694. Le 14 proposte comprendono anche l'altra ala. Posa corretta su quattro riferimenti, uno stimato per prolungamento. |
 
@@ -45,7 +46,7 @@ La prossima prova dovrebbe **delimitare il singolo corpo prima della ricerca del
 
 ## Ripetere i conteggi
 
-La [chiave](chiave.json) identifica le due build con i nomi degli indici della città. Il [registro](tempi.json) conserva anche le sei schede `Side` originali e il [giudizio](giudizio.json) raccoglie i tre pareri indicando chi ha giudicato ciascuna coppia. Dalla radice del progetto si può ricalcolare il riepilogo.
+La [chiave](chiave.json) identifica le due build con i nomi degli indici della città. Il [registro](tempi.json) conserva anche le quattro schede `Side` dei due casi ripetibili e il [giudizio](giudizio.json) raccoglie i tre pareri indicando chi ha giudicato ciascuna coppia. Dalla radice del progetto si può ricalcolare il riepilogo.
 
 ```sh
 node --experimental-strip-types scripts/verifica-fronti.mjs controlla

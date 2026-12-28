@@ -22,45 +22,7 @@
             "collaudo": { "umano": 0, "agente": 0.296217, "trascorso": 0.296217 }
           },
           "autore": "Sol sud",
-          "calcoloSecondi": 0,
-          "scheda": {
-            "larghezza": 11.1,
-            "ground": 3.25,
-            "floor": 3.2,
-            "lato": {
-              "wall": "#a7977e",
-              "base": "#9b9389",
-              "trim": "#aca495",
-              "shops": "..PG",
-              "shopWidths": [ 3.36, 2.18, 1.92, 3.64 ],
-              "shopOpenings": [ 0, 0, 0.94, 2.35 ],
-              "rows": [ "CCWB", "CCWB" ],
-              "bayWidths": [ 3.36, 2.18, 1.92, 3.64 ],
-              "openingWidths": [ 0.83, 0.82, 0.63, 1.32 ],
-              "front": 2.45,
-              "head": 2.43,
-              "sill": 0.88,
-              "rail": "iron",
-              "railColor": "#3b3b34",
-              "balconyOut": 0.58,
-              "balconyWidth": 2.8,
-              "reveal": 0.23,
-              "shutters": null,
-              "blind": "#737970",
-              "frames": "#777b72",
-              "glass": "#5c625b",
-              "gate": "#84817c",
-              "rollers": [ "2116", "1102" ],
-              "storeys": [
-                {
-                  "balconyOut": 0.48
-                },
-                {
-                  "wall": "#a99a81"
-                }
-              ]
-            }
-          }
+          "calcoloSecondi": 0
         },
         {
           "versione": 2,
@@ -75,46 +37,7 @@
             "collaudo": { "umano": 0, "agente": 0.001633, "trascorso": 0.001633 }
           },
           "autore": "Sol angolo",
-          "calcoloSecondi": 67.408,
-          "scheda": {
-            "larghezza": 12.1,
-            "ground": 3.55,
-            "floor": 3.05,
-            "lato": {
-              "wall": "#91846e",
-              "base": "#8f887c",
-              "trim": "#a19887",
-              "frames": "#66675e",
-              "glass": "#4c5351",
-              "gate": "#7f7d78",
-              "shutters": null,
-              "blind": "#777b6d",
-              "rail": "iron",
-              "railColor": "#52564e",
-              "reveal": 0.22,
-              "balconyOut": 0.64,
-              "balconyWidth": 2.24,
-              "head": 2.25,
-              "sill": 0.86,
-              "front": 2.68,
-              "shops": ".PG",
-              "shopWidths": [ 5.92, 2.8, 3.38 ],
-              "shopOpenings": [ 0, 1.18, 2.98 ],
-              "rows": [ "BBWB", "CCWB" ],
-              "bayWidths": [ 3.2, 2.85, 2.7, 3.35 ],
-              "openingWidths": [ 1.08, 1.04, 0.88, 1.38 ],
-              "rollers": [ "0002", "0000" ],
-              "storeys": [
-                {
-                  "balconyWidth": 2.16
-                },
-                {
-                  "balconyWidth": 2.64,
-                  "balconyOut": 0.68
-                }
-              ]
-            }
-          }
+          "calcoloSecondi": 67.408
         }
       ]
     },

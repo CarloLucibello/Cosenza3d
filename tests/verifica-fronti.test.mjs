@@ -5,6 +5,7 @@ import { join } from 'node:path'
 import { test } from 'node:test'
 import { mescola, prepara, riepilogo, validaFronti } from '../scripts/verifica-fronti.mjs'
 import { Mason, palazzi } from '../src/corso/palazzo.ts'
+import { catalogo } from '../scripts/riferimenti.mjs'
 
 const fronti = ['primo', 'secondo', 'terzo'].map((id, i) => ({
   id, nome: 'Fronte ' + id, vista: [-600, 240, -325, 110 + i, -3],
@@ -14,10 +15,10 @@ const foto = fronti.flatMap(({ lavoro, controllo }) => [...lavoro, ...controllo]
   .map((id, i) => ({ id, sha256: String(i).repeat(64), immagine: 'https://example.org/' + id + '.jpg', url: 'https://example.org/' + id }))
 const leggi = async path => JSON.parse(await readFile(path, 'utf8'))
 
-test('le tre schede manuali producono le aperture lette dalle foto su computer e telefono', async t => {
+test('le due schede manuali ripetibili producono le aperture lette dalle foto su computer e telefono', async t => {
   const modelli = await leggi('docs/verifica-fronti/manuale.json')
   const campione = await leggi('docs/verifica-fronti/fronti.json')
-  const attese = { 'riforma-sud': 'CCWBCCWB', 'lungocrati-seta': 'BBBBBBBBB', 'citta-2000-angolo': 'SWBBWBB' }
+  const attese = { 'lungocrati-seta': 'BBBBBBBBB', 'citta-2000-angolo': 'SWBBWBB' }
   const vetri = t.mock.method(Mason.prototype, 'pane')
   for (const { id } of campione) {
     const { larghezza: w, lato, ground, floor } = modelli[id]
@@ -34,10 +35,19 @@ test('le tre schede manuali producono le aperture lette dalle foto su computer e
   }
 })
 
-test('richiede tre fronti, foto note e controllo escluso da lavoro e taratura', () => {
+test('la selezione attiva usa due fronti ripetibili con foto ammesse', async () => {
+  const attivi = await leggi('docs/verifica-fronti/fronti.json')
+  const fotoCatalogo = catalogo().flatMap(z => z.foto)
+  assert.equal(attivi.length, 2)
+  const perId = validaFronti(attivi, fotoCatalogo)
+  assert.ok(attivi.flatMap(f => [...f.lavoro, ...f.controllo]).every(id => perId.has(id)))
+})
+
+test('richiede due fronti, foto note e controllo escluso da lavoro e taratura', () => {
   const copia = () => structuredClone(fronti)
   assert.equal(validaFronti(fronti, foto).size, 6)
-  assert.throws(() => validaFronti(fronti.slice(1), foto), /almeno tre/)
+  assert.equal(validaFronti(fronti.slice(1), foto).size, 6)
+  assert.throws(() => validaFronti(fronti.slice(0, 1), foto), /almeno due/)
   const sconosciuta = copia()
   sconosciuta[0].controllo = ['assente']
   assert.throws(() => validaFronti(sconosciuta, foto), /foto sconosciuta/)

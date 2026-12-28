@@ -15,6 +15,7 @@ import { addLandmarks } from './landmarks.ts'
 import { terrain, waterways } from './landscape.ts'
 import { sidewalks, type Sidewalks, type Surface } from './marciapiedi.ts'
 import { addPlaces } from './places.ts'
+import { leggiProspetti, usaStrade } from './prospetto.ts'
 import { roadSurface } from './roadSurface.ts'
 import type { Lattice } from './riverbed.ts'
 import { roadsideTrees, streetDetails } from './streets.ts'
@@ -28,6 +29,8 @@ import { besideWall, rampGround } from './westRoads.ts'
 export type Survey={
   heights:Record<'terrain'|'valley'|'collegamento'|'ovest'|'nord'|'est',Int16Array>
   buildings:Building[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, pavements:Sidewalks
+  /** Walls read from photographs: footprint id → side → fields of a `Prospetto`. */
+  prospetti?:Parameters<typeof leggiProspetti>[0]
 }
 
 /** What stops the drone and whoever walks. `ground` has the ramp of via degli Stadi, `floor` also the water, `lattice` is the survey they are made from, `sidewalk` is -Infinity off the sidewalks. */
@@ -45,8 +48,10 @@ export type City={
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
+  leggiProspetti(prospetti)
+  usaStrade(networks.flatMap(n=>n.roads))
   const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est)
   const rivers=networks.flatMap(n=>n.rivers)
   const trees=[network,link.network,district.network,uptown.network,hillside.network].flatMap(n=>n.trees)

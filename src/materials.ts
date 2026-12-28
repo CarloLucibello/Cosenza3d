@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
-import { paintPalazzi } from './facciate.ts'
+import { paintInsegne, paintPalazzi } from './facciate.ts'
+import { fragmentBody, fragmentDeclarations, vertexBody, vertexDeclarations } from './prospettoShader.ts'
 import { patch, uniform } from './ricette.ts'
 import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
@@ -217,13 +218,25 @@ const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=
   const key=material.customProgramCacheKey()
   material.customProgramCacheKey=()=>key+(historic?'-mixed-cells':'-cells')
 })
+/** The walls of the generated buildings: every bay is a quad with its description in `bay`, the shader draws the rest. */
+const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean)=>{
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.signs=uniform('insegne')
+    shader.vertexShader=vertexDeclarations+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody)
+    shader.fragmentShader=fragmentDeclarations(phone)+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone))
+  }
+  material.customProgramCacheKey=()=>'prospetto'+(phone?'-phone':'')
+})
+export const prospetti=(phone:boolean)=>wallFront(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),phone)
+
 export const cellAtlas=(material:THREE.MeshLambertMaterial,mixed=false)=>cells(material,mixed && surface('plaster')!==null)
 
-export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone'|'asphalt') {
+export function surface(style:'roof'|'stone'|'plaster'|'modern'|'soil'|'palazzi'|'duomo-stone'|'asphalt'|'insegne') {
   if (typeof document==='undefined') return null
   if (maps.has(style)) return maps.get(style)!
   if (style==='roof' || style==='soil' || style==='asphalt') return null
   if (style==='palazzi') return paint(style,paintPalazzi(side(1024)))
+  if (style==='insegne') return paint(style,paintInsegne(side(1024)))
   const rand=random(84744)
   const canvas=document.createElement('canvas')
   canvas.width=canvas.height=style==='plaster'?side(1024,768):512
