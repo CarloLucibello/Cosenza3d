@@ -34,7 +34,6 @@ const accountPath = reviewPage ? './account.html?revisione' : photoLogin ? './ac
 const review = reviewPage && collectionEnabled ? bindPhotoReview() : null
 if (reviewPage) heading.textContent = 'Revisione foto'
 if (photoLogin) {
-  byId('login-google').className = 'button primary'
   emailForm.querySelector('h2')!.textContent = 'Usa l’email'
 }
 
