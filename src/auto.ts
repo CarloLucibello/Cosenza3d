@@ -161,7 +161,7 @@ export function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
     scene.add(group)
     instances(group,'Ombre',patch,dark,sector.map(({matrix,model})=>({matrix:matrix.clone().multiply(spread[model??0])})))
     const x0=Math.floor(sector[0].matrix.elements[12]/250)*250, z0=Math.floor(sector[0].matrix.elements[14]/250)*250
-    const cells=divide(sector,x0,z0,250,mobile?40:36)
+    const cells=divide(sector,x0,z0,250,mobile?64:36)
     for (const spots of cells) {
       const here=boxOf(spots)
       const close=new THREE.Group(), between=new THREE.Group()

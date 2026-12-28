@@ -85,6 +85,8 @@ Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest`, `nord`, `
 
 Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, dopo una modifica ai contorni della piazza o dei gradini.
 
+Le auto in sosta si rilevano sull'ortofoto e si registrano sulle strade con `uv run --script scripts/auto.py tutto`, che scrive `public/data/auto.bin`. [Auto e arredo](docs/auto-e-arredo.md)
+
 Dopo una modifica a strade, edifici, terreno o fiumi rigenera i marciapiedi con `uv run --script scripts/marciapiedi.py`. [Marciapiedi](docs/marciapiedi.md)
 
 Dopo i marciapiedi, o quando cambiano strade, case o fiumi, rigenera le classi del suolo con `uv run --script scripts/suolo-classi.py`, e le mappe di dettaglio con `uv run --script scripts/suolo-dettagli.py`. [Suolo](docs/suolo.md)
