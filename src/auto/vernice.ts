@@ -55,7 +55,7 @@ export const lacquer=patch('vernice',(material:THREE.MeshPhongMaterial)=>{
           float fresnel=pow(1.-ndv,4.);
           float mirror=0.;
           bool glass=kind>.5 && kind<1.5;
-          if (kind<.5) mirror=.07+.6*fresnel+.14*smoothstep(.55,1.,up);
+          if (kind<.5) mirror=.1+.62*fresnel+.2*smoothstep(.2,.95,up);
           else if (glass) mirror=.03+.9*pow(1.-ndv,4.5);
           else if (abs(kind-3.)<.5 || abs(kind-8.)<.5) mirror=.3+.5*fresnel;
           else if (abs(kind-4.)<.5 || abs(kind-5.)<.5) mirror=.1+.6*fresnel;
@@ -73,7 +73,7 @@ export const lacquer=patch('vernice',(material:THREE.MeshPhongMaterial)=>{
           }
           outgoingLight=mix(base,env,clamp(mirror,0.,.95));
           // Contact with the ground: the lower body is in the shadow of the car itself.
-          float down=mix(.45,1.,smoothstep(.15,.6,vLocal.y));
+          float down=mix(.32,1.,smoothstep(.15,.62,vLocal.y));
           outgoingLight*=kind<1.5?down:mix(.7,1.,down);
         }
         #include <opaque_fragment>`)
@@ -87,6 +87,6 @@ export const blob=patch('ombra-auto',(material:THREE.MeshBasicMaterial)=>{
     shader.fragmentShader='varying vec2 vBlob;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec2 q=abs(vBlob);
       float e=pow(pow(q.x,3.)+pow(q.y,3.),1./3.);
-      diffuseColor.a*=.82*(1.-smoothstep(.62,1.,e));`)
+      diffuseColor.a*=.95*(1.-smoothstep(.6,1.,e));`)
   }
 })

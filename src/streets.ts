@@ -49,25 +49,48 @@ export function roadsideTrees(streets:ReturnType<typeof roadSurface>,trees:Netwo
 }
 
 // Corso Mazzini, Piazza dei Bruzi and Piazza Bilotti are closed to traffic.
-const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
+export const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
   Math.hypot(x+222,z+428)<34 || Math.hypot(x+586,z+1418)<42
 
 // Along Via Isonzo the lamps are on the walls and on cables, see src/isonzo/dettagli.ts, and cars are parked bumper to bumper.
-const isonzo=(x:number,z:number)=>x>-660 && x<-340 && Math.abs(z+673-.355*(-438-x))<9
+export const isonzo=(x:number,z:number)=>x>-660 && x<-340 && Math.abs(z+673-.355*(-438-x))<9
+
+/** Rows of cars set by hand in the west: x, z, azimuth, how many, spacing, lift. */
+const westRows:[number,number,number,number,number,number][]=[
+  [-1360,-2267,106,10,2.77,.08],
+  [-1328.1,-2257.8,106,10,2.77,.08],
+  [-1369,-2272,88,3,2.75,0],
+  [-2244,-2191,69,14,2.9,0],
+  [-2475,-2060,69,12,2.9,0],
+  [-2436,-2046,69,11,2.9,0],
+  [-2204,-2199,69,8,2.76,0], // Piazzale del civico 140.
+]
+
+/** Where hand-placed cars stand (Via Isonzo, the municipio, the lots of the west): the cars read on the orthophoto leave those places alone. */
+export function handPlaced(roads:Network['roads'],kinds:Map<Network['roads'][number],string>) {
+  const segments:[Point,Point][]=[]
+  for (const road of roads) if (kinds.get(road)==='umberto') for (let i=1;i<road[0].length;i++) if (road[0][i-1][0]>-280) segments.push([road[0][i-1],road[0][i]])
+  const rows=westRows.map(([x,z,azimuth,n,spacing])=>{
+    const row=frame(x,z,azimuth)
+    return {row,length:(n-1)*spacing}
+  })
+  const near=([a,b]:[Point,Point],x:number,z:number)=>{
+    const dx=b[0]-a[0], dz=b[1]-a[1], t=Math.min(1,Math.max(0,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)))
+    return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)<12
+  }
+  return (x:number,z:number)=>isonzo(x,z) || segments.some(s=>near(s,x,z)) || rows.some(({row,length})=>{
+    // The rows are drawn along their azimuth: the point in the frame of the row.
+    const [x0,z0]=row.p2(0,0), [x1,z1]=row.p2(1,0), [x2,z2]=row.p2(0,1)
+    const u=(x-x0)*(x1-x0)+(z-z0)*(z1-z0), v=(x-x0)*(x2-x0)+(z-z0)*(z2-z0)
+    return u>-3.5 && u<length+3.5 && Math.abs(v)<5
+  })
+}
 
 export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center,mobile=false,
-  sidewalk:Ground=()=>-Infinity,streets?:ReturnType<typeof roadSurface>) {
+  sidewalk:Ground=()=>-Infinity,streets?:ReturnType<typeof roadSurface>,park?:{spots:Spot[],covered:(x:number,z:number)=>boolean}) {
   const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
   if (area===west) {
-    for (const [x,z,azimuth,n,spacing,lift] of [
-      [-1360,-2267,106,10,2.77,.08],
-      [-1328.1,-2257.8,106,10,2.77,.08],
-      [-1369,-2272,88,3,2.75,0],
-      [-2244,-2191,69,14,2.9,0],
-      [-2475,-2060,69,12,2.9,0],
-      [-2436,-2046,69,11,2.9,0],
-      [-2204,-2199,69,8,2.76,0], // Piazzale del civico 140.
-    ]) {
+    for (const [x,z,azimuth,n,spacing,lift] of westRows) {
       const row=frame(x,z,azimuth)
       for (let i=0;i<n;i++) {
         const u=i*spacing, p=row.p2(u,0)
@@ -123,6 +146,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         if (municipio && car>82) continue
         const side=kind==='umberto' || rng()<.67?verge:-verge, d=(width/2-1.11)*side, p=point(car,d)
         if (streets && !streets.clear(road,p,2.4)) continue
+        // Where the orthophoto shows cars, they are those; the rest of the street keeps a few chance ones.
+        if (park && !municipio && !packed && park.covered(p[0],p[1])) continue
         if (!clear(p,4.8) || !clear(point(car-1.6,d),1.2) || !clear(point(car+1.6,d),1.2)) continue
         // The guided walk crosses a few streets.
         if (nearestWalk(...p).distance<3.2) continue
@@ -152,7 +177,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
     mesh.castShadow=true
     Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?600:1800})
   }
-  vehicles(scene,cars,mobile)
+  if (park) park.spots.push(...cars)
+  else vehicles(scene,cars,mobile)
   function outline(spot:Spot,a:number,b:number,height:number):Obstacle {
     const m=spot.matrix.elements
     const ring=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v]):Point=>
