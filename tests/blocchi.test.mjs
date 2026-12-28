@@ -5,6 +5,7 @@ import { Blocks } from '../src/blocchi/flusso.ts'
 import { beginnings, unpack } from '../src/blocchi/formato.ts'
 import { readLights } from '../src/blocchi/leggi.ts'
 import { trim, writeBlocks } from '../src/blocchi/scrivi.ts'
+import { packPoses, unpackPoses } from '../src/blocchi/posa.ts'
 import { compact } from '../src/compact.ts'
 
 const wait=()=>new Promise(resolve=>setTimeout(resolve,20)), eye=x=>new THREE.Vector3(x,0,0)
@@ -160,4 +161,21 @@ test('Ciò che un blocco non può contenere ferma la build',async ()=>{
   broken.computeBoundingSphere()
   broken.attributes.position.setY(0,NaN)
   await assert.rejects(alone(new THREE.Mesh(broken,new THREE.MeshLambertMaterial())),/non valide/)
+})
+
+test('Le matrici delle istanze si scrivono come pose e tornano uguali, o restano matrici se non sono rotazioni e scale',()=>{
+  const rand=(seed=>()=>{ seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296 })(4)
+  const list=[]
+  for (let i=0;i<50;i++) {
+    // A car on a slope, and a lamp stretched along two axes.
+    const m=new THREE.Matrix4().compose(new THREE.Vector3(-3000*rand(),250*rand(),-4300*rand()),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(.3*(rand()-.5),6.28*rand()-3.14,.3*(rand()-.5),'YXZ')),
+      new THREE.Vector3(1+.4*rand()*(i%2),1+.5*rand()*(i%2),1))
+    list.push(...m.elements)
+  }
+  const array=Float32Array.from(list), poses=packPoses(array,50), back=unpackPoses(poses,50)
+  assert.ok(poses)
+  for (let i=0;i<array.length;i++) assert.ok(Math.abs(back[i]-array[i])<(i%16>11?.006:.0006),String(i))
+  const sheared=new THREE.Matrix4().makeShear(.3,0,0,0,0,0)
+  assert.equal(packPoses(Float32Array.from(sheared.elements),1),null)
 })

@@ -3,6 +3,7 @@ import { cook } from '../ricette.ts'
 import { keep } from '../materials.ts'
 import { CASTS, LINES, materialTypes, RECEIVES, type BlockHeader, type Index, type MeshRecord, type TextureRecord, type Unpacked } from './formato.ts'
 import type { Reply, Request } from './lettore.ts'
+import { unpackPoses } from './posa.ts'
 
 /** Reads the files of the city in a worker: blocks and tables decoded, or with `plain` just the bytes. `base` is an absolute address. */
 export function reader(base:string) {
@@ -96,9 +97,10 @@ export function build(block:Unpacked<BlockHeader>,materials:Map<string,THREE.Mat
     const {name,material:m,matrix,flags,order,instances:group}=record, geometry=record.shared?common[record.geometry]:shape(record), material=materials.get(used[m])!
     let mesh:THREE.Mesh|THREE.LineSegments
     if (group) {
-      const many=new THREE.InstancedMesh(geometry,material,0), {count,at,tint,sphere,box}=group
+      const many=new THREE.InstancedMesh(geometry,material,0), {count,at,pose,tint,sphere,box}=group
       many.count=count
-      many.instanceMatrix=once(new THREE.InstancedBufferAttribute(streams['instances:64'].subarray(16*at,16*(at+count)),16))
+      const matrices=pose?unpackPoses((streams['long:36'] as Int32Array).subarray(9*at,9*(at+count)),count):streams['instances:64'].subarray(16*at,16*(at+count))
+      many.instanceMatrix=once(new THREE.InstancedBufferAttribute(matrices as Float32Array,16))
       if (tint!==undefined) many.instanceColor=once(new THREE.InstancedBufferAttribute(streams['tints:12'].subarray(3*tint,3*(tint+count)),3))
       many.boundingSphere=new THREE.Sphere(new THREE.Vector3(...sphere),sphere[3])
       many.boundingBox=new THREE.Box3(new THREE.Vector3(...box),new THREE.Vector3(...box.slice(3)))

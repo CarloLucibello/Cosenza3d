@@ -78,7 +78,8 @@ export type MeshRecord={
   order?:number
   /** Box in the world, for what casts. */
   box?:number[]
-  instances?:{count:number, at:number, tint?:number, sphere:number[], box:number[]}
+  /** With `pose`, `at` is a place in the stream of poses (`long:36`, see posa.ts), not of matrices. */
+  instances?:{count:number, at:number, pose?:true, tint?:number, sphere:number[], box:number[]}
 }
 /**
  * Materials by id and gates by `gateKey`, not by their number in the index: a block stays the same when others change. `common`, in the

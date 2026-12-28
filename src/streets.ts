@@ -162,7 +162,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const lateral=new THREE.Vector3(-dz,bank,dx).multiplyScalar(direction)
         const up=new THREE.Vector3().crossVectors(lateral,front).normalize()
         const matrix=new THREE.Matrix4().makeBasis(front,up,lateral.crossVectors(front,up))
-        matrix.scale(new THREE.Vector3(.985+rng()*.03,.99+rng()*.02,.985+rng()*.03))
+        // The same three draws as when the cars were scaled a little: the rows set by hand stay where they were.
+        rng(); rng(); rng()
         rng()
         cars.push({matrix:matrix.setPosition(p[0],y,p[1]),...randomCar(looks)})
         occupied.push(p)

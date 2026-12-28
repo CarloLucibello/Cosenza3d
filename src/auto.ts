@@ -8,22 +8,26 @@ import { furniture, fascia } from './auto/parti.ts'
 import { wheel, type WheelDetail } from './auto/ruote.ts'
 import { blob, lacquer } from './auto/vernice.ts'
 
-export type Level='near'|'phone'|'mid'
+export type Level='near'|'phone'|'mid'|'lean'
 
-const detail:Record<Level,{body:Detail,wheel:WheelDetail,parts:boolean,rich:boolean}>={
+const detail:Record<Level,{body:Detail,wheel:WheelDetail|null,parts:boolean,rich:boolean}>={
   near:{body:detailNear,wheel:{sectors:20,rim:'spokes',barrel:true},parts:true,rich:true},
   phone:{body:detailPhone,wheel:{sectors:10,rim:'flat',barrel:false,simple:true},parts:true,rich:false},
+  // For a phone, with the wheels left out: the hull comes lower to make up for them.
+  lean:{body:detailMid,wheel:null,parts:false,rich:false},
   mid:{body:detailMid,wheel:{sectors:6,rim:'none',barrel:false,simple:true},parts:false,rich:false}
 }
 
 /** The model of a car, standing on the ground, nose towards +x, the middle of its length at the origin. */
 export function carShape(spec:Spec,level:Level) {
   const {body:bodyDetail,wheel:wheelDetail,parts,rich}=detail[level]
+  if (!wheelDetail) spec={...spec,floor:.1}
   const body=new Body(spec), shape=loft(body,bodyDetail)
   if (parts) {
     fascia(shape,body,rich)
     furniture(shape,body,rich)
   }
+  if (!wheelDetail) return shape
   const tyres=wheel(spec,wheelDetail)
   for (const x of body.axles) for (const side of [-1,1]) {
     shape.merge(tyres,new THREE.Matrix4().makeScale(1,1,side).setPosition(x,spec.r,side*spec.track/2))
@@ -115,15 +119,23 @@ export function footprint(spot:Spot) {
   return {a:L/2*sx,b:W/2*sz,height:H*m[5]/Math.hypot(m[4],m[5],m[6])}
 }
 
+/** A square cut in four as long as it holds more than `most` cars, down to squares of 31 m: dense streets get small cells, empty ones large. */
+function divide(spots:Spot[],x0:number,z0:number,size:number,most:number):Spot[][] {
+  if (spots.length<=most || size<=32) return [spots]
+  const half=size/2, quarters:Spot[][]=[[],[],[],[]]
+  for (const spot of spots) quarters[(spot.matrix.elements[12]>=x0+half?1:0)+(spot.matrix.elements[14]>=z0+half?2:0)].push(spot)
+  return quarters.flatMap((list,k)=>list.length?divide(list,x0+(k&1?half:0),z0+(k&2?half:0),half,most):[])
+}
+
 /**
- * Three levels of detail, each one a mesh for every body in every cell of 60 m: the full model close to the camera, one a tenth of
- * its size at middle distance, and one box for the rest. The cells are small because three.js draws a whole mesh or none of it.
+ * Three levels of detail: the full model, a mesh for every body in every cell, close to the camera; one body of a tenth of its size at
+ * middle distance; and one box for the rest. The cells are small where the cars are many, because three.js draws a whole mesh or none of it.
  */
 export function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
   if (!cars.length) return
-  const level:Level=mobile?'phone':'near', t1=mobile?25:45, t2=mobile?60:130, reach=mobile?350:1500, cell=mobile?40:60
+  const level:Level=mobile?'phone':'near', t1=mobile?18:45, t2=mobile?55:130, reach=mobile?350:1500
   // One body in the middle distance, stretched to the size of each car: the draw calls count more than the silhouette there.
-  const near=models.map(spec=>carShape(spec,level).geometry()), mid=carShape(models[1],'mid').geometry()
+  const near=models.map(spec=>carShape(spec,level).geometry()), mid=carShape(models[1],mobile?'lean':'mid').geometry()
   const stretch=models.map(({L,W,H})=>new THREE.Matrix4().makeScale(L/models[1].L,H/models[1].H,W/models[1].W))
   const far=farShape(mobile).geometry(), material=carMaterial()
   const patch=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2).translate(0,.03,0)
@@ -148,13 +160,9 @@ export function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
     Object.assign(group.userData,{zone,range:t2})
     scene.add(group)
     instances(group,'Ombre',patch,dark,sector.map(({matrix,model})=>({matrix:matrix.clone().multiply(spread[model??0])})))
-    const cells=new Map<string,Spot[]>()
-    for (const spot of sector) {
-      const m=spot.matrix.elements, key=Math.floor(m[12]/cell)+' '+Math.floor(m[14]/cell)
-      if (!cells.has(key)) cells.set(key,[])
-      cells.get(key)!.push(spot)
-    }
-    for (const spots of cells.values()) {
+    const x0=Math.floor(sector[0].matrix.elements[12]/250)*250, z0=Math.floor(sector[0].matrix.elements[14]/250)*250
+    const cells=divide(sector,x0,z0,250,mobile?40:36)
+    for (const spots of cells) {
       const here=boxOf(spots)
       const close=new THREE.Group(), between=new THREE.Group()
       Object.assign(close.userData,{zone:here,range:t1})
@@ -232,17 +240,39 @@ export function parked(fleet:Detections,{ground,obstacle,sidewalk,walk,excluded}
   const spots:Spot[]=[], cloud=new Cloud<Point>(40)
   const dropped:Record<string,number>={walk:0,building:0,steep:0,sidewalk:0,excluded:0}
   const groups=palette.map(([,list])=>list)
+  // The nine points of a car's rectangle that tell whether it stands on a pavement.
+  const marks=(spec:Spec):Point[]=>{
+    const a=spec.L/2*.9, b=spec.W/2*.85
+    return [[0,0],[a,b],[a,-b],[-a,b],[-a,-b],[a,0],[-a,0],[0,b],[0,-b]]
+  }
+  const onWalk=(x:number,z:number,front:number,spec:Spec)=>{
+    const c=Math.cos(front), s=Math.sin(front)
+    return marks(spec).filter(([u,v])=>sidewalk(x+u*c-v*s,z+u*s+v*c)>-Infinity).length
+  }
+  /** A car partly on a pavement slides towards the road along its short axis (1.2 m at most) and turns a little to follow the kerb. */
+  const settle=(x:number,z:number,front:number,spec:Spec):[number,number,number]|null=>{
+    const touching=onWalk(x,z,front,spec)
+    if (touching===0 || touching===9) return [x,z,front]
+    let best:[number,number,number]|null=null, cost=Infinity
+    for (let shift=-1.2;shift<=1.2001;shift+=.1) for (const turn of [0,-.09,.09,-.17,.17,-.26,.26]) {
+      const f=front+turn, c=-Math.sin(f)*shift, d=Math.cos(f)*shift, price=Math.abs(shift)+1.5*Math.abs(turn)
+      if (price<cost && onWalk(x+c,z+d,f,spec)===0) { cost=price; best=[x+c,z+d,f] }
+    }
+    return best
+  }
   for (let i=0;i<count;i++) {
-    const px=corner[0]+x[i]/10, pz=corner[1]+z[i]/10, front=2*Math.PI*heading[i]/256, model=flags[i]&7
+    const model=flags[i]&7
     if (model>=specs.length) continue
-    const spec=specs[model], c=Math.cos(front), s=Math.sin(front)
+    const spec=specs[model], first=[corner[0]+x[i]/10,corner[1]+z[i]/10,2*Math.PI*heading[i]/256] as const
+    if (excluded(first[0],first[1])) { dropped.excluded++; continue }
+    const moved=settle(first[0],first[1],first[2],spec)
+    if (!moved) { dropped.sidewalk++; continue }
+    const [px,pz,front]=moved, c=Math.cos(front), s=Math.sin(front)
     const at=(u:number,v:number):Point=>[px+u*c-v*s,pz+u*s+v*c]
     const a=spec.L/2*.9, b=spec.W/2*.85
-    if (excluded(px,pz)) { dropped.excluded++; continue }
     // A corner may graze a wall: the positions have the error of the orthophoto.
     if (obstacle(...at(0,0))>-Infinity || [[a,b],[a,-b],[-a,b],[-a,-b],[a,0],[-a,0],[0,b],[0,-b]].filter(([u,v])=>obstacle(...at(u,v))>-Infinity).length>=3) { dropped.building++; continue }
     if ([[0,0],[a,0],[-a,0]].some(([u,v])=>walk(...at(u,v))<1.35)) { dropped.walk++; continue }
-    if ([[0,0],[a,b],[a,-b],[-a,b],[-a,-b]].filter(([u,v])=>sidewalk(...at(u,v))>-Infinity).length>=4) { dropped.sidewalk++; continue }
     const y=ground(px,pz), grade=(u:number,v:number)=>ground(...at(u,v))-y
     const slope=(grade(1.3,0)-grade(-1.3,0))/2.6, bank=(grade(0,.82)-grade(0,-.82))/1.64
     if (Math.abs(slope)>.34 || Math.abs(bank)>.36) { dropped.steep++; continue }
@@ -250,7 +280,7 @@ export function parked(fleet:Detections,{ground,obstacle,sidewalk,walk,excluded}
     const forward=new THREE.Vector3(c,slope,s).normalize(), lateral=new THREE.Vector3(-s,bank,c)
     const up=new THREE.Vector3().crossVectors(lateral,forward).normalize()
     const matrix=new THREE.Matrix4().makeBasis(forward,up,lateral.crossVectors(forward,up))
-    matrix.scale(new THREE.Vector3(.99+rng()*.02,.99+rng()*.02,.99+rng()*.02)).setPosition(px,y,pz)
+    matrix.setPosition(px,y,pz)
     spots.push({matrix,model,paint:tinted(groups[(flags[i]>>3)&15]??groups[0],rng)})
     cloud.add([px,pz])
   }

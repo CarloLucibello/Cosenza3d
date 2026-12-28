@@ -103,14 +103,19 @@ test('the cars read on the orthophoto stand where the game has room for them',()
   const open={ground:flat,obstacle:(x,z)=>x>10 && x<30 && z>-5 && z<5?120:-Infinity,sidewalk:(x,z)=>x<-20 && x>-30?100:-Infinity,
     walk:(x,z)=>Math.abs(z-40),excluded:(x,z)=>Math.hypot(x-50,z)<3}
   const {spots,dropped}=parked(encode([
-    {x:0,z:0,heading:90},{x:12,z:0},{x:-25,z:0},{x:0,z:40},{x:50,z:0},{x:-100,z:0,paint:4},{x:60,z:60,model:4,paint:6}
+    {x:0,z:0,heading:90},{x:12,z:0},{x:-19,z:0},{x:0,z:40},{x:50,z:0},{x:-100,z:0,paint:4},{x:60,z:60,model:4,paint:6},{x:-25,z:70}
   ]),open)
-  assert.deepEqual(spots.map(s=>s.matrix.elements[12]),[0,-100,60])
+  // The car across the edge of a pavement that it cannot leave is dropped; the one wholly on the pavement stays.
+  assert.deepEqual(spots.map(s=>s.matrix.elements[12]),[0,-100,60,-25])
   assert.deepEqual(dropped,{walk:1,building:1,steep:0,sidewalk:1,excluded:1})
   const [first]=spots, m=first.matrix.elements
   // Heading 90 degrees (a quarter of the 256 steps): the nose looks towards +z.
   assert.ok(Math.abs(m[2]-1)<.02 && Math.abs(m[0])<.02 && Math.abs(m[13]-100)<1e-9)
-  assert.deepEqual(spots.map(s=>s.model),[1,1,4])
+  assert.deepEqual(spots.map(s=>s.model),[1,1,4,1])
+  // A car half on a pavement along the road slides off it, 0.3 m is enough here.
+  const kerb=parked(encode([{x:100,z:0}]),{...open,sidewalk:(x,z)=>z>.5 && z<10?100:-Infinity})
+  assert.equal(kerb.spots.length,1)
+  assert.ok(kerb.spots[0].matrix.elements[14]<-.1 && kerb.spots[0].matrix.elements[14]>-1.25)
   const slope=parked(encode([{x:0,z:0},{x:100,z:0}]),{...open,ground:x=>100+.5*x})
   assert.equal(slope.spots.length,0)
 })
