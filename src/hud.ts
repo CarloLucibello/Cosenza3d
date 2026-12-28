@@ -160,12 +160,13 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   }
   const full=el<HTMLButtonElement>('full')
   const touch=matchMedia('(pointer:coarse)')
+  const autoFullscreen=new URLSearchParams(location.search).get('schermo')!=='manuale'
   full.hidden=!document.fullscreenEnabled || (touch.matches && matchMedia('(display-mode: fullscreen)').matches)
   function firstTouch(e:TouchEvent) {
     if (ui.hidden || rotate.open || dialog.open || e.touches.length || full.contains(e.target as Node)) return
     void fullscreen('auto')
   }
-  if (touch.matches && !full.hidden) document.addEventListener('touchend',firstTouch)
+  if (autoFullscreen && touch.matches && !full.hidden) document.addEventListener('touchend',firstTouch)
   async function fullscreen(mode:'auto'|'toggle'='toggle') {
     document.removeEventListener('touchend',firstTouch)
     if (full.hidden) return
