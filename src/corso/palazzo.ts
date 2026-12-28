@@ -10,7 +10,7 @@ import { cladding, kennedyWall, loggia, signboard } from './kennedy.ts'
 
 // `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
 type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy',Batch>
-export type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean }
+export type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean, left?:Point, right?:Point }
 export type Opening={ from:number, to:number, low:number, high:number, kind:string, roller?:number, margin?:number }
 
 const paint=new Map<string,THREE.Color>()
@@ -89,6 +89,11 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
     const yard=hole || !!side.rear, simple=yard?{trim:undefined,shutters:null,hood:false,quoins:undefined,pilasters:undefined,bands:false}:{}
     result.push({points,normals,at,length:at.at(-1)!,side,look:{...p.look,...simple,...side},plain:!!side.blank || touching[i] || at.at(-1)!<1.6,yard})
   }
+  const continuous=result.filter(f=>!f.plain && f.look.bands==='continuous')
+  for (const f of continuous) {
+    f.left=continuous.find(g=>g.points.at(-1)===f.points[0])?.normals.at(-1)
+    f.right=continuous.find(g=>g.points[0]===f.points.at(-1))?.normals[0]
+  }
   return result
 }
 
@@ -107,6 +112,8 @@ export class Mason {
     let offset=normals[k]
     if (join && out && t<1e-6 && k>0) offset=this.miter(normals[k-1],normals[k])
     else if (join && out && t>1-1e-6 && k<normals.length-1) offset=this.miter(normals[k],normals[k+1])
+    else if (join && out && t<1e-6 && f.left) offset=this.miter(f.left,offset)
+    else if (join && out && t>1-1e-6 && f.right) offset=this.miter(offset,f.right)
     return [a[0]+(b[0]-a[0])*t+offset[0]*out,y,a[1]+(b[1]-a[1])*t+offset[1]*out]
   }
   miter(a:Point,b:Point):Point {
@@ -198,8 +205,15 @@ export class Mason {
     }
     if (look.shutters && kind!=='S') {
       const color=hex(look.shutters), half=w*.52
-      if (rand()<.3 && !arched) this.panel(details,f,from-.02,to+.02,low+.02,high,.03,color)
-      else for (const [a,b] of [[from-half-.03,from-.03],[to+.03,to+half+.03]]) if (a>0 && b<f.length) {
+      if (rand()<.3 && !arched) {
+        this.panel(details,f,from-.02,to+.02,low+.02,high,.03,color)
+        if (this.detail && look.shutterPanels) {
+          const mid=(from+to)/2, bar=low+(high-low)*.47
+          this.panel(details,f,mid-.014,mid+.014,low+.02,high,.05,shade(color,.45))
+          for (const a of [from,mid]) for (const [y,z] of [[low+.12,bar-.055],[bar+.055,high-.09]])
+            this.panel(details,f,a+.065,a+w/2-.065,y,z,.05,shade(color,.65))
+        }
+      } else for (const [a,b] of [[from-half-.03,from-.03],[to+.03,to+half+.03]]) if (a>0 && b<f.length) {
         this.panel(details,f,a,b,low+.02,high,.055,color)
         if (this.detail) this.panel(details,f,a+.06,b-.06,low+.12,high-.1,.062,shade(color,.72))
       }
@@ -229,7 +243,7 @@ export class Mason {
 
   arcade(f:Front,row:Row,low:number,high:number,ground:Ground,look:Look,rand:()=>number,cladding:THREE.Color,bottom:number) {
     const {details,glass}=this.skin, n=row.length, at=cuts(f.length,n,f.side.shopWidths)
-    const trim=hex(look.trim ?? '#e9e2d4')
+    const trim=hex(look.trim ?? '#e9e2d4'), steps=this.detail?16:8
     const openings:Opening[]=[]
     ;[...row].forEach((kind,i)=>{
       if (kind==='.') return
@@ -295,8 +309,8 @@ export class Mason {
         this.panel(details,f,o.from,o.to,o.low,o.high,-deep,leaf)
         if (this.detail) for (const s of [-.75,-.25,.25,.75]) for (let y=o.low+.25;y<o.high-.5;y+=.75) this.panel(details,f,middle+r*s-r*.18,middle+r*s+r*.18,y,y+.58,-deep+.015,shade(leaf,.8))
         this.panel(details,f,middle-.02,middle+.02,o.low,o.high,-deep+.02,shade(leaf,.5))
-        for (let i=0;i<8;i++) {
-          const a=Math.PI*i/8, b=Math.PI*(i+1)/8
+        for (let i=0;i<steps;i++) {
+          const a=Math.PI*i/steps, b=Math.PI*(i+1)/steps
           tri(details,[this.point(f,middle,o.high,.02),arc(r,a,.02),arc(r,b,.02)],shade(leaf,.62),facing)
           quad(details,arc(r,a,.07),arc(r,b,.07),arc(r+.26,b,.07),arc(r+.26,a,.07),trim,facing)
         }
@@ -311,8 +325,8 @@ export class Mason {
       if (o.kind==='A') {
         const middle=(o.from+o.to)/2, r=(o.to-o.from)/2, facing:Vec=[f.normals[0][0],0,f.normals[0][1]]
         const arc=(q:number,t:number,out:number):Vec=>this.point(f,middle+Math.cos(t)*q,o.high+Math.sin(t)*q*.55,out)
-        for (let i=0;i<8;i++) {
-          const a=Math.PI*i/8, b=Math.PI*(i+1)/8
+        for (let i=0;i<steps;i++) {
+          const a=Math.PI*i/steps, b=Math.PI*(i+1)/steps
           tri(details,[this.point(f,middle,o.high,.03),arc(r,a,.03),arc(r,b,.03)],hex(panes[1]),facing)
           quad(details,arc(r,a,.05),arc(r,b,.05),arc(r+.2,b,.05),arc(r+.2,a,.05),trim,facing)
         }
@@ -545,6 +559,7 @@ export class Mason {
       if (wall) this.panel(this.skin.shell,f,0,f.length,low,high,0,wall,base?.8:1)
       else this.panel(this.skin.voids,f,0,f.length,low,high===eave?eave-.2:high,-.25,hex('#59626a'))
     }
+    const band=(low:number,high:number,out:number)=>this.slab(f,0,f.length,low,high,out,trim,false,look.bands==='continuous')
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
       this.arcade(f,row,p.street===undefined && !side.fittings?level:level-.6,first,ground,look,rand,cladding,foot)
@@ -567,7 +582,7 @@ export class Mason {
           })
         })
       }
-      this.slab(f,0,f.length,first-.2,first,.1,trim,false)
+      band(first-.2,first,.1)
     }
     this.canopy(f,level,ground)
     const pattern=['BW','WB','CC','WWB','B'][Math.floor(rand()*5)]
@@ -576,7 +591,7 @@ export class Mason {
     for (let i=0,y=first;i<p.floors;y+=p.heights?.[i] ?? p.floor,i++) {
       const own=side.storeys?.[i], style=own?{...look,...own}:look
       this.storey(f,rows[Math.min(i,rows.length-1)] || usual,y,y+(p.heights?.[i] ?? p.floor),style,rand,own?.wall?hex(own.wall):wall,i,ground,side.rollers?.[i],!!own?.rustic)
-      if (look.bands && i>0) this.slab(f,0,f.length,y-.1,y+.06,.08,trim,false)
+      if (look.bands && i>0) band(y-.1,y+.06,.08)
     }
     if (this.detail && side.fittings==='kennedy') signboard(this,f,first+2*p.floor)
     if (look.pilasters) {
@@ -594,8 +609,8 @@ export class Mason {
     }
     // Without eaves (`over` under 5 cm) there is no moulding either.
     if (p.roof.kind!=='flat' && (p.roof.over ?? .6)>=.05) {
-      this.slab(f,0,f.length,eave-.34,eave-.12,.16,trim,false)
-      this.slab(f,0,f.length,eave-.12,eave,.3,trim,false)
+      band(eave-.34,eave-.12,.16)
+      band(eave-.12,eave,.3)
     }
   }
 

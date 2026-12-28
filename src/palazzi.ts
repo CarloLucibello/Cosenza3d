@@ -204,21 +204,25 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         const street=Math.min(...[0,.5,1].map(t=>ground(...spot(t))))
         const height=top-street
         const capannone=look.family==='capannone' && !upper
-        const inferred=upper?Math.max(1,Math.round((top-hidden)/3.1)):capannone?0:Math.max(0,Math.min(look.floors-1,Math.floor((height-2.6)/2.65)))
+        const observed=hole?undefined:osservato(b.id,i)
+        const count=observed?.floors??observed?.rows?.length
+        const inferred=upper?Math.max(1,Math.round((top-hidden)/3.1)):capannone?0:Math.max(0,Math.min(count??look.floors-1,Math.floor((height-2.6)/2.65)))
         const storey=upper?THREE.MathUtils.clamp((top-hidden)/inferred,2.65,3.8):THREE.MathUtils.clamp(height/(inferred+1),2.65,3.8)
         const profile=b.profile
         const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i].tipo,cieco:kinds[i].vicolo,era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
           piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:'#'+look.wall.getHexString(),area:Math.abs(signedArea(b.ring)),
           pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:tintaStrada(b.ring)}
-        const observed=hole?undefined:osservato(b.id,i)
         const prospetto=completa(observed,context)
-        const widths=prospetto.bayWidths, bays=widths.length
+        // Measurements run left to right from the street. The ring may run the other way.
+        const reverse=observed && turn>0
+        const widths=reverse?[...prospetto.bayWidths].reverse():prospetto.bayWidths, bays=widths.length
         const edges=[0]
         for (const w of widths) edges.push(edges.at(-1)!+w/length)
         edges[bays]=1
         if (parapet) plain(top,low,wall)
         const {bands,high,bayBand}=streetBands(edges,length,streetAt)
         const entries=colonne(prospetto)
+        if (reverse) entries.reverse()
         const paint=new THREE.Color(prospetto.wall)
         if (prospetto.brick) paint.multiplyScalar(1.15)
         const stepped=bands.map(band=>{
@@ -230,11 +234,11 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const possible=band.high-band.low<=.46
           const clear=possible?foot+entranceHeight:band.high+.06
           // Uphill the ground hides storeys that downhill show, and a wall never has a ground floor taller than one storey and a half.
-          const floors=capannone?0:Math.max(0,Math.min(15,Math.floor((top-clear)/storey)))
+          const floors=capannone?0:Math.max(0,Math.min(15,count??15,Math.floor((top-clear)/storey)))
           const split=capannone?Math.min(top,foot+4.6):top-floors*storey
           return {...band,foot,floors,split,possible,enough:possible && split-foot>=entranceHeight,base:band.low-1.2}
         })
-        const estimated=!observed && !hole && !capannone && prospetto.side==='fronte'
+        const estimated=!observed?.ground && !hole && !capannone && prospetto.side==='fronte'
         const doors=estimated?surveys.get(ground):undefined
         if (estimated) entries.forEach((entry,k)=>{
           if ('PQFOE'.includes(entry.ground) && stepped[bayBand[k]].enough && cliff(spot((edges[k]+edges[k+1])/2),normal,ground)) {

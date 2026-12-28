@@ -5,6 +5,7 @@ import sud from '../src/corso/sud.ts'
 import centro from '../src/corso/centro.ts'
 import nord from '../src/corso/nord.ts'
 import { palazzi as model } from '../src/corso/palazzo.ts'
+import { LAMPS } from '../src/corso/arredo.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
@@ -40,6 +41,31 @@ test('I contorni divisi lungo il LiDAR hanno lati di almeno 1 m, la stessa area 
     for (let x = Math.min(...xs) + .25; x < Math.max(...xs); x += .5) for (let z = Math.min(...zs) + .25; z < Math.max(...zs); z += .5)
       if (parts.filter(p => inside([x, z], p.ring) && !(p.holes ?? []).some(h => inside([x, z], h))).length > 1) twice++
     assert.ok(twice * .25 <= 1, `${name}: ${twice * .25} m² coperti due volte`)
+  }
+})
+
+test('Via Piave conserva la gronda, con due piani sugli archi e le lampade sui pieni', () => {
+  const body = sud.palazzi.find(p => p.name.startsWith("Palazzo ocra d'angolo"))
+  assert.equal(body.floors, 2)
+  assert.match(body.sides[1].shops, /^[AQ]+$/)
+  assert.ok(Math.abs(body.ground + body.floors * body.floor - 14.27) < .001)
+  const { object } = model([{ replace: [], palazzi: [body] }], () => 0, false)
+  object.updateMatrixWorld(true)
+  const [a, b] = body.ring.slice(1, 3)
+  const width = Math.hypot(b[0]-a[0], b[1]-a[1])
+  const n = new Vector3(a[1]-b[1], 0, b[0]-a[0]).normalize()
+  const lamps = LAMPS.filter(([, z, angle]) => z > a[1] && z < b[1] && angle === 248)
+  assert.equal(lamps.length, 3)
+  for (const [x, z] of lamps) {
+    const ray = new Raycaster(new Vector3(x, 2, z).add(n), n.clone().negate())
+    const hit = ray.intersectObject(object, true)[0]
+    assert.ok(hit && Math.abs(hit.distance - 1) < .08)
+  }
+  for (const [x, z, sign] of [[...a, -1], [...b, 1]]) {
+    const ray = new Raycaster(new Vector3(x + n.x*.04 + sign*.04*(b[0]-a[0])/width, 5.3,
+      z + n.z*.04 + sign*.04*(b[1]-a[1])/width), new Vector3(0, -1, 0))
+    const hit = ray.intersectObject(object, true)[0]
+    assert.ok(hit && Math.abs(hit.point.y - body.ground) < .001)
   }
 })
 

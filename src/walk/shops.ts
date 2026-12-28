@@ -143,7 +143,7 @@ function frontageAtlas({ k, w: cellW, h: cellH, perRow, height }: ReturnType<typ
   return texture
 }
 
-function frontages(buildings: Building[], ground: Ground) {
+export function frontages(buildings: Building[], ground: Ground) {
   type Candidate = { building: Building, a: Point, normal: Point, x: number, z: number, distance: number, along: number, right: boolean }
   const start = nearestWalk(...telesio[0]).along, end = nearestWalk(...telesio.at(-1)!).along
   const candidates: Candidate[] = []

@@ -25,10 +25,21 @@ Le foto non sono nel repository.
 - **Stimato**: fronte ovest di `24325a…` (75 m), palazzo crema nel tratto fra 21 e 29 m dallo spigolo nord e su Viale Trieste, colori diurni dello stesso palazzo, dei negozi e dei tavoli (le foto sono serali), i due negozi a 8 e 11 m a sud della lesena e la merce nelle vetrine, l'insegna «CARUSO», in parte coperta dai rami, e le scritte della lavagna, che nella foto riportano marchi, fronte di `71ed…` (75 m), tutti i corpi interni e i lati su altre strade (finestre generiche); colori dei palazzi non fotografati.
 - **Ipotesi**: l'angolo sud-ovest del palazzo giallo sta circa 14 m più a nord della punta del contorno EUBUCCO (misurato in foto 4), e la punta è occupata dal palazzo bianco a due piani; annesso basso con terrazza sotto la soletta bianca; altezza della torre olivastra (22-30 m, messa 25,8).
 
+## L’angolo con Via Piave
+
+Il palazzo ocra subito a nord del vicolo, fra il palazzo crema e Via Piave, si affaccia sul Corso lungo il lato 1 di `faaff079c2864a60-0:11`. La lettura delle cinque foto serali nella [PR #116](https://github.com/CarloLucibello/Cosenza3d/pull/116) aveva già segnalato due piani sopra gli archi e ringhiere chiare. Il modello seguiva ancora la lettura della webcam del 2022, con tre file di finestre sopra le vetrine. Il palazzo giallo con logge più a nord è un altro edificio.
+
+Il [fronte sul Corso](../../src/corso/sud.ts) conserva la pianta, il tetto, le collisioni e la gronda a 14,27 m sopra il livello di riferimento. Tolti i 5 m del piano terra, ho diviso lo spazio in due piani uguali. Le cinque campate, il portone centrale, il disegno dei balconi e le tinte diurne sono stime. Le cornici girano sui due spigoli. Le lampade di questo fronte e del palazzo crema sono fissate ai tratti pieni fra le aperture. Anche queste posizioni sono stimate.
+
+| Prima | Dopo |
+|---|---|
+| ![Tre piani sopra le vetrine squadrate](../volo/corso-sud-piave-prima.jpg) | ![Due piani con ringhiere chiare sopra gli archi](../volo/corso-sud-piave-dopo.jpg) |
+
+Vista da `-308,235,-605,27,9` alle 9 del 22 aprile. Sul settore `corso-sud` il confronto con il LiDAR restituisce gli stessi scarti prima e dopo, con mediana di +0,06 m e media assoluta di 1,72 m. La quota del tetto da sola non risolve il numero di piani.
+
 ## Differenze note
 
 - Palazzo crema: la terrazza scavata nel tetto a nord è resa con la sola ringhiera. Le vetrine su Viale Trieste sono generiche.
-- Il palazzo giallo accanto, a nord del vicolo, in foto ha due piani su un piano terra ad archi e ringhiere chiare. Nel gioco ne ha tre.
 - Fra Viale Trieste e Via Piave mancano gli alberelli giovani, i dissuasori e i vasi grandi. I lampioni a globo hanno un braccio dritto, in foto è a ricciolo, e le panche sono più semplici.
 - La posa di `CORSO_MAZZINI_Cosenza_NOVEMBRE_2019` non è riprodotta: da sud-est la composizione è simile (giallo `bdc4…` a sinistra, rosa `705a…` al centro), ma non ho trovato un punto di vista coerente coi contorni EUBUCCO per la faccia di 3 campate del giallo, che in foto è molto obliqua e senza il lato est visibile.
 - Le vetrine della banca sono alte 3,8 m, in foto circa 4,4 m.

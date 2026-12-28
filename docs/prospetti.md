@@ -30,6 +30,8 @@ Le lettere di una colonna restano uguali ai vari piani, come nei palazzi veri. L
 
 ## Cosa può correggere una foto
 
+Con [la lettura automatica delle serie](serie.md#dalle-foto-ai-prospetti) puoi ricavare `floors`, `bayWidths` e, per file complete, `rows`. Il generatore usa il numero di piani osservato per calcolare l’interpiano e mantiene il limite imposto dal terreno in salita. Dispone le campate nell’ordine della foto anche quando il contorno è percorso al contrario. Se manca `ground`, restano attivi i controlli sulle soglie e sulle ripetizioni degli ingressi.
+
 Il file facoltativo `public/data/prospetti.json` ha la forma
 
 ```json

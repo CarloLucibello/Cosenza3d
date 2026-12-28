@@ -21,6 +21,7 @@ export type Look = {
   rustic?: boolean                          // horizontal joints on the ground floor
   quoins?: string                           // colour of the corner blocks
   shutters?: string | null                  // side shutters, null for roller blinds
+  shutterPanels?: boolean                   // framed leaves when closed
   blind?: string                            // colour of the roller blinds
   hood?: boolean                            // moulding above the windows
   rail?: 'iron' | 'bars' | 'stone' | 'solid' | 'glass'
@@ -28,7 +29,7 @@ export type Look = {
   railBase?: { height: number, color: string } // solid parapet under the railing
   awning?: string | null                    // shop awnings
   boards?: boolean                          // generic boards over the shop windows, on by default
-  bands?: boolean                           // string course at every floor
+  bands?: boolean | 'continuous'            // string course at every floor, optionally mitred at the corners
   pilasters?: string                        // vertical strips between bays
   front?: number                            // height of the shop windows, default 3.15 m, and of the porticoes O where above 4.2 m
   portal?: number                           // height of the F openings, default 2.65 m

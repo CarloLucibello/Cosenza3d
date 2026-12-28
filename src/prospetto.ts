@@ -496,7 +496,7 @@ export function ingresso(c:Contesto,{a,b,normal:[nx,nz]}:Pick<LatoInfo,'a'|'b'|'
   const {ground,width}=bays[door]
   const free=(kind:string)=>!entrances.get(pattern+kind)?.some(p=>p.owner!==owner && nearby(street,p.street))
   let choice=ground
-  if (!osservato(c.id,c.lato) && !free(ground)) {
+  if (!osservato(c.id,c.lato)?.ground && !free(ground)) {
     const traditional=c.era<=10?'PQ':'P'
     const glass=width>=2.4 && width<=4.1?'F':''
     const hall=width>=2.5?'E':''

@@ -170,7 +170,8 @@ export function dettagli(ground: Ground, mobile = false) {
       if (mobile) continue
       const disc = (s: number, y: number, r: number, out: number) => panel(k, 'fregi', w, Array.from({ length: 16 }, (_, j): [number, number] => [s + r * Math.cos(j * Math.PI / 8), y + r * Math.sin(j * Math.PI / 8)]), out)
       const between = openings.slice(1).filter(b => b.kind === 'B').map((b, j) => (b.middle + openings[j].middle) / 2)
-      const clear = (s: number) => pilasters.every(([q, width]) => Math.abs(s - q) > width / 2 + .3) && s > .3 && s < w.length - .3
+      const clear = (s: number) => pilasters.every(([q, width]) => Math.abs(s - q) > width / 2 + .3)
+        && pipes.every(q => Math.abs(s - q) > .27) && s > .3 && s < w.length - .3
       for (const s of between.filter(clear)) disc(s, first + .48, .2, .06)
       // The last bay has no balcony, and its frieze carries outlined panels.
       if (p === south && i === 0) for (const [s, half] of [[28.45, 1.1], [30.7, .34], [33, 1.05]]) {
