@@ -1,9 +1,10 @@
 // Runs the code that builds the city in Node: the modules of src/ through Vite, for import.meta.glob, with a canvas for the painted textures.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { createCanvas } from '@napi-rs/canvas'
 import { Texture } from 'three'
 import { createServer } from 'vite'
+import { readTrees } from './alberi-dati.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url)), data=name=>readFileSync(root+'public/data/'+name)
 const json=name=>JSON.parse(data(name+'.json').toString())
@@ -15,7 +16,12 @@ function dem(name) {
 export function survey() {
   const [buildings,network,link,district,uptown,hillside,pavements]=['buildings','network','collegamento','ovest','nord','est','marciapiedi'].map(json)
   const heights=Object.fromEntries(['terrain','valley','collegamento','ovest','nord','est'].map(name=>[name,dem(name)]))
-  return {heights,buildings,network,link,district,uptown,hillside,pavements}
+  const prospetti=existsSync(root+'public/data/prospetti.json')?json('prospetti'):undefined
+  const alberi=existsSync(root+'public/data/alberi.bin')?readTrees(data('alberi.bin')):undefined
+  const cameras=JSON.parse(readFileSync(root+'docs/riferimenti/confronti/issue-61.json','utf8')).map(({camera})=>camera)
+  // The cars read on the orthophoto, six bytes each (scripts/auto.py).
+  const cars=existsSync(root+'public/data/auto.bin')?data('auto.bin'):null
+  return {heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,alberi,cameras,cars:cars&&{count:cars.length/6,bytes:Uint8Array.from(cars)}}
 }
 
 /** `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer. */

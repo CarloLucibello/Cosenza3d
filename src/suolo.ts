@@ -1,22 +1,161 @@
 import * as THREE from 'three'
 import type { Area } from './areas.ts'
 import { squareNormal, squareShader } from './duomo/selciato.ts'
+import { classGrid } from './classi.ts'
 import { patch, uniform } from './ricette.ts'
 import { streetShader } from './roadShader.ts'
 
 /** A photograph blended on top of a sheet. The map, and the opacity when it has a name, are shared values that can change during the game. */
 export type Overlay={ photo:string, area:Area, opacity?:string }
 
-/** The ground: a photograph over `area`, the overlays above it, the last one on top, and with `streets` the roads and Piazza Duomo. */
-export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,area:Area,layers:Overlay[],streets:boolean)=>{
-  material.customProgramCacheKey=()=>`terrain-${layers.length}-${streets}`
+// Albedo of each class in linear light (ignoto, asfalto, lastre, cemento, ghiaia, terra, erba, incolto), and the mean brightness of the
+// generated sheets under it, which turns a sheet into a relative brightness: shade, crowns and dry patches survive in it.
+const albedo=['.2,.2,.2','.15,.15,.145','.25,.235,.205','.2,.195,.18','.27,.245,.2','.25,.18,.115','.09,.12,.04','.2,.17,.085']
+const sheetLuma=[.22,.26,.33,.28,.2,.25,.2,.235]
+
+/** The 5 m triangles of the ground show as steps on the shading of a road on a slope: on the road they count for little. */
+const roadFlat='normal=normalize(mix(normal,normalize(mat3(viewMatrix)*vec3(0.,1.,0.)),.85*gRoad));\n'
+
+/** Bumps from the micro-relief of the classes, by the derivatives of its height on the screen. Computers only. */
+const groundBump=`
+  {
+    vec3 sx=dFdx(-vViewPosition), sy=dFdy(-vViewPosition);
+    float hx=clamp(dFdx(gHeight),-.25,.25), hy=clamp(dFdy(gHeight),-.25,.25);
+    vec3 r1=cross(sy,normal), r2=cross(normal,sx);
+    float det=dot(sx,r1);
+    vec3 grad=sign(det)*(hx*r1+hy*r2);
+    normal=normalize(abs(det)*normal-grad*.004*(1.-smoothstep(25.,70.,length(vViewPosition))));
+  }`
+
+/** What the class raster says about a point: the colour of the nearest squares, blended, and how much of it is known. */
+const classShader=/* glsl */`
+uniform sampler2D groundClasses;
+uniform sampler2D groundDetail;
+const vec2 groundOrigin=vec2(${classGrid.west}.,${classGrid.north}.);
+const ivec2 groundCells=ivec2(${classGrid.columns},${classGrid.rows});
+const vec3 groundAlbedo[8]=vec3[8](${albedo.map(a=>`vec3(${a})`).join(',')});
+const float groundLuma[8]=float[8](${sheetLuma.join(',')});
+float gHeight=0.;
+float gTurf=0.;
+float gConcrete=0.;
+float groundByte(ivec2 c) {
+  c=clamp(c,ivec2(0),groundCells-1);
+  // The picture runs from north to south, the texture from south to north.
+  return floor(texelFetch(groundClasses,ivec2(c.x,groundCells.y-1-c.y),0).r*255.+.5);
+}
+// Brightness of the micro-relief of a class, centred on zero.
+float groundGrain(int k, vec4 d) {
+  if (k==1) return d.a*.75;
+  if (k==2 || k==3) return d.a*.6;
+  if (k==4) return d.b*2.4;
+  if (k==5) return d.g*1.8+d.b*.4;
+  if (k==6) return d.r*1.9;
+  return d.r*1.1+d.g*1.2;
+}
+// Patches of the colour of a class on the scale of metres, with two noises of 6 m and 1.5 m.
+vec3 groundPatches(int k, vec3 c, float a, float b) {
+  if (k==1) return c*(1.+.34*(a-.5)+.14*(b-.5));
+  if (k==2 || k==3) return c*(1.+.2*(a-.5)+.12*(b-.5));
+  if (k==4) return c*(.78+.45*b)*mix(vec3(1.),vec3(1.12,1.,.86),a);
+  if (k==5) return mix(c,vec3(.34,.25,.16),smoothstep(.5,.8,a)*.55)*(.82+.36*b);
+  if (k==6) {
+    c=mix(c,vec3(.14,.15,.05),smoothstep(.5,.8,a)*.5);
+    return mix(c,vec3(.05,.09,.022),smoothstep(.55,.8,b)*.5);
+  }
+  if (k==7) {
+    c=mix(c,vec3(.09,.12,.04),smoothstep(.55,.8,a)*.7);
+    return mix(c,vec3(.27,.2,.12),smoothstep(.62,.85,b)*.45);
+  }
+  return c;
+}
+vec3 groundCorner(float kind, vec4 d, float a, float b, vec2 p, out float relief, out float luma) {
+  int k=int(kind+.5);
+  float gr=groundGrain(k,d);
+  relief=gr;
+  luma=groundLuma[k];
+  vec3 c=groundPatches(k,groundAlbedo[k],a,b);
+  if (k==2) {
+    // Slabs of 50 × 50 cm, set in rows with the joints out of step.
+    vec2 q=p*2.;
+    q.x+=.5*mod(floor(q.y),2.);
+    vec2 t=abs(fract(q)-.5);
+    float joint=smoothstep(.45,.5,max(t.x,t.y));
+    c*=1.+(h21(floor(q))-.5)*.2-joint*.4;
+    relief-=joint*.9;
+  }
+  return c*max(.25,1.+gr*.9);
+}
+// The ground of the class raster at a point: colour, relative brightness of the sheet there, share of the point that the raster knows.
+vec3 groundNear(vec2 p, out float luma, out float known, float dist) {
+  // From afar one square is enough, and no grain.
+  if (dist>450.) {
+    float far=groundByte(ivec2(floor((p-groundOrigin)*.5+(vec2(n2(p*.37),n2(p*.37+9.))-.5)*1.2)));
+    int k=int(mod(far,8.)+.5);
+    known=k>0?1.:0.;
+    luma=groundLuma[k];
+    gHeight=0.;
+    gTurf=step(128.,far);
+    gConcrete=0.;
+    return groundPatches(k,groundAlbedo[k],n2(p*.16+3.7),n2(p*.65+9.1));
+  }
+  vec2 g=(p-groundOrigin)*.5-.5;
+  ivec2 i=ivec2(floor(g));
+  vec2 f=g-vec2(i);
+  vec4 raw=vec4(groundByte(i),groundByte(i+ivec2(1,0)),groundByte(i+ivec2(0,1)),groundByte(i+ivec2(1,1)));
+  vec4 kind=mod(raw,8.);
+  vec4 coded=mod(floor(raw/8.),16.);
+  vec4 flag=step(128.,raw);
+  vec4 wall=mix(-.2-.4*(4.-coded),(min(coded,8.)-5.)*.25,step(4.5,coded));
+  // The same maps at three scales, so that something shows at every distance: fine grain, clumps and patches.
+  #ifdef GROUND_PHONE
+  vec4 d=texture2D(groundDetail,p/2.6)-.5;
+  #else
+  vec4 d=(texture2D(groundDetail,p/1.3)-.5)*.8+(texture2D(groundDetail,mat2(.62,.37,-.37,.62)*p/4.7+.37)-.5)*1.1+(texture2D(groundDetail,p/19.)-.5)*1.3;
+  #endif
+  float na=n2(p*.16+3.7), nb=n2(p*.65+9.1);
+  // The borders between squares follow the noise: patches, not a staircase.
+  vec2 w=f+(vec2(n2(p*.9),n2(p*.9+31.7))-.5)*1.1+vec2(d.r,d.g)*.9;
+  w=smoothstep(.4,.6,clamp(w,0.,1.));
+  vec4 share=vec4((1.-w.x)*(1.-w.y),w.x*(1.-w.y),(1.-w.x)*w.y,w.x*w.y)*step(.5,kind);
+  float total=share.x+share.y+share.z+share.w;
+  known=smoothstep(0.,.4,total);
+  vec3 color=vec3(0.);
+  float relief=0.;
+  luma=0.;
+  if (total>.001) {
+    share/=total;
+    float r,l;
+    for (int m=0;m<4;m++) {
+      float s=m==0?share.x:m==1?share.y:m==2?share.z:share.w;
+      if (s<.002) continue;
+      color+=s*groundCorner(m==0?kind.x:m==1?kind.y:m==2?kind.z:kind.w,d,na,nb,p,r,l);
+      relief+=s*r;
+      luma+=s*l;
+    }
+  }
+  gHeight=relief;
+  gTurf=dot(share,flag);
+  gConcrete=dot(share,step(2.5,kind)*(1.-step(3.5,kind)));
+  // Where a wall meets the ground: a strip of earth and weeds along its foot.
+  float away=mix(mix(wall.x,wall.y,f.x),mix(wall.z,wall.w,f.x),f.y);
+  float foot=(1.-smoothstep(.12,.62,away+(nb-.5)*.55))*step(0.,away+.3)*(1.-smoothstep(40.,80.,dist));
+  vec3 dirt=vec3(.2,.15,.1)*(.7+.6*d.g);
+  vec3 weeds=vec3(.06,.1,.028)*(.8+.8*d.r);
+  color=mix(color,mix(dirt,weeds,smoothstep(.55,.75,n2(p*5.1+2.))),foot*.8);
+  return color;
+}
+`
+
+/** The ground: a photograph over `area`, the overlays above it, the last one on top, and with `streets` the roads, Piazza Duomo and the materials of the classes. */
+export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,area:Area,layers:Overlay[],streets:boolean,mobile=false)=>{
+  material.customProgramCacheKey=()=>`terrain-${layers.length}-${streets}-${mobile}`
   material.onBeforeCompile = shader => {
     shader.uniforms.sheet={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
     shader.vertexShader = 'uniform vec4 sheet; varying vec2 vGround;\n' + shader.vertexShader
       .replace('#include <uv_vertex>','vMapUv = .5+((modelMatrix*vec4(position,1.)).xz-sheet.xy)/vec2(sheet.z,-sheet.w);')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = (modelMatrix*vec4(position,1.)).xz;')
-    shader.uniforms.soil=uniform('soil')
-    if (streets) Object.assign(shader.uniforms,{streetIndex:uniform('strade-indice'),streetData:uniform('strade-dati'),asphaltMap:uniform('asphalt')})
+    if (streets) Object.assign(shader.uniforms,{streetIndex:uniform('strade-indice'),streetData:uniform('strade-dati'),
+      groundClasses:uniform('suolo-classi'),groundDetail:uniform('suolo-dettaglio')})
     const overlays=layers.map(({photo,area,opacity},i)=>{
       shader.uniforms[`overlayMap${i}`]=uniform(photo)
       shader.uniforms[`overlayArea${i}`]={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
@@ -30,43 +169,44 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         }
       }`
     }).join('\n')
-    shader.fragmentShader = `varying vec2 vGround;
-      uniform sampler2D soil;
+    shader.fragmentShader = `#define ON_GROUND
+      varying vec2 vGround;
       ${layers.map((_,i)=>`uniform sampler2D overlayMap${i}; uniform vec4 overlayArea${i}; uniform float overlayOpacity${i};`).join('\n')}
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+      ${streets?(mobile?'#define GROUND_PHONE\n':'')+classShader:''}
       ${streets?streetShader:''}
       ${streets?squareShader:''}
       ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       ${overlays}
       {
         float dist=length(vViewPosition);
-        float luma=dot(diffuseColor.rgb,vec3(.3,.55,.15));
+        float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+        ${streets?`float classLuma, known;
+        vec3 classed=groundNear(vGround,classLuma,known,dist);
+        // The sheet only says how much lighter or darker than the average of its class the ground is.
+        classed*=mix(1.,clamp(luma/classLuma,.45,1.6),.8);
+        // From the air the sheet itself comes back in part, without its cast: the borders of the classes soften and the woods brighten.
+        classed=mix(classed,diffuseColor.rgb*vec3(1.05,.92,.68),.55*smoothstep(180.,600.,dist));
+        // Concrete on a steep bank is a retaining wall: streaks of water run down it.
+        vec3 faceNormal=transpose(mat3(viewMatrix))*normalize(vNormal);
+        float faceSteep=1.-clamp(faceNormal.y,0.,1.);
+        float streak=n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*4.,dot(vGround,faceNormal.xz)*.12))*.65+.35*n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*17.,3.));
+        classed*=1.-.42*streak*smoothstep(.2,.35,faceSteep)*gConcrete*(1.-smoothstep(60.,160.,dist));
+        // The large pitches (the flag of the class raster) are saturated green on the sheet: they keep it, with the grain of a lawn.
+        float turf=gTurf*smoothstep(1.15,1.45,diffuseColor.g/max(diffuseColor.r,.01));
+        vec3 sheet=diffuseColor.rgb*max(.5,1.+gHeight*.5);
+        diffuseColor.rgb=mix(mix(diffuseColor.rgb,classed,known),sheet,turf);`:`
         float woody=1.-smoothstep(.07,.16,luma);
-        float near=1.-smoothstep(80.,490.,dist);
-        float grass=smoothstep(.15,.43,1.-diffuseColor.b/max(.02,diffuseColor.g));
-        float paving=(1.-grass)*smoothstep(.26,.41,luma);
-        float grain=dot(texture2D(soil,vGround/6.).rgb,vec3(1.,1.95,1.3))-1.;
-        grain+=.45*(texture2D(soil,mat2(.032,.024,-.024,.032)*vGround).g*4.2-1.);
-        diffuseColor.rgb*=mix(vec3(1.),vec3(.86,.91,1.02),grass);
-        vec2 block=vGround*vec2(1.82,2.7);
-        block.x+=.5*mod(floor(block.y),2.);
-        vec2 seam=abs(fract(block)-.5);
-        float joint=smoothstep(.441,.493,max(seam.x,seam.y));
-        diffuseColor.rgb*=1.+paving*(1.-smoothstep(20.,95.,dist))*((h21(floor(block))-.5)*.15-joint*.22);
-        float blot=n2(vGround*.075+4.2)-.5;
-        float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
         float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
-        diffuseColor.rgb*=1.+grain*near*(.19+.57*grass)+blot*.26*near+crowns*(woody+.33*grass)*(.45+far)*(.4+.6*near+far);
-        float green=clamp((diffuseColor.g-diffuseColor.b)*4.,0.,1.)*(1.-woody);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.1,.72),smoothstep(.05,.3,n2(vGround*.06+11.)-.35)*green*near*.8);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.8,.92,.8),smoothstep(.55,.8,n2(vGround*.11+5.))*green*near*.6);
+        float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
+        diffuseColor.rgb*=1.+crowns*woody*(.45+far)*(.4+far);`}
         ${streets?`diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist);
         vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
       }`)
-    if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal)
+    if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+roadFlat+(mobile?'':groundBump))
   }
 })
 

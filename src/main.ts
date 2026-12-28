@@ -6,21 +6,27 @@ import { Blocks } from './blocchi/flusso.ts'
 import type { BlockHeader, Index } from './blocchi/formato.ts'
 import { reader, readLights, readMaterials, readTextures, samples } from './blocchi/leggi.ts'
 import { openSolids } from './blocchi/collisioni.ts'
+import { fadeSky, hideSky, showSky, skyTexels } from './cielo.ts'
 import { patchChunks } from './compact.ts'
+import { coverReader } from './coperto.ts'
 import { daylight, photograph } from './daylight.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
+import { leafLevels, leafTexture } from './foglie.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
+import { work } from './officina.ts'
 import { uniform } from './ricette.ts'
 import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
+import { classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
+import './auto/vernice.ts'
 import './duomo/selciato.ts'
 import './suolo.ts'
 import './superfici.ts'
@@ -66,6 +72,9 @@ async function data<T>(file:string,read:(response:Response)=>Promise<T>) {
 function picture(name:string,halve=false) {
   return loadTexture(import.meta.env.BASE_URL+'data/'+name+'.webp',assets,halve)
 }
+/** For a worker, which has no page to complete it. */
+const pictureUrl=(name:string)=>new URL(import.meta.env.BASE_URL+'data/'+name+'.webp',location.href).href
+
 async function start() {
   const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
@@ -136,13 +145,12 @@ async function start() {
   let play=()=>{}
   const tile=new Promise<void>(resolve=>{ play=resolve }).then(()=>fetch(base+files.mappa)).then(response=>response.blob()).then(blob=>createImageBitmap(blob))
   const [branches,textures,solids,plants,streets]=await Promise.all([
-    picture('branches'),
-    readTextures(index.textures,name=>picture(name,mobile && name==='asphalt'),name=>loadTexture(base+name,assets)),
+    counted('branches.webp',()=>work('foglie',leafLevels,pictureUrl('branches'),mobile)).then(leafTexture),
+    readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
     counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
   ])
   await stage(downloadShare,'Preparazione del terreno…')
   // What vegetation() and daylight() set too late: textures are not uploaded again when these change.
-  branches.wrapS=branches.wrapT=THREE.RepeatWrapping
   const loaded=await pictures, panorama=loaded.pop()!
   sheets.dispose()
   const maps=new Map<string,THREE.Texture>(names.map((name,i)=>[name,loaded[i]]))
@@ -178,20 +186,33 @@ async function start() {
     })
     return undefined
   }
-  layStreets({offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>})
+  const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
+  layStreets(roadTables)
+  hideSky()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
-  const {sky,light,setTime,lit}=daylight(scene,mobile,panorama,hour,day)
+  const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
   scene.add(...readLights(index))
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
+  // The grass arrives with the classes of the ground, without holding up the start.
+  const onRoad=roadReader(roadTables)
+  // Where a pavement is raised over the ground, and not where the class of the ground says so, nothing grows on it.
+  const paved=(x:number,z:number)=>onRoad(x,z,7) && airspace.footway(x,z)>airspace.floor(x,z)+.06
+  let floored=(_x:number,_z:number)=>false
+  const lawns=Promise.all([work('classi',packedClasses,pictureUrl('suolo')),worker.plain(files.coperto)]).then(([classes,covered])=>{ floored=coverReader(covered); return classReader(classes) })
+  const grown=grass(scene,airspace.floor,(x,z)=>onRoad(x,z,.9) || floored(x,z) || airspace.obstacle(x,z)>-Infinity || paved(x,z),mobile,lawns,work('foglie',leafLevels,pictureUrl('erba'),false).then(leafTexture))
   Object.assign(flight.airspace,airspace)
   const blocks=new Blocks(scene,index,materials,worker.read,mobile?{ask:150,drop:350}:{ask:300,drop:600})
   details?.then(module=>{
     if (module) blocks.pages=new module.Pages(index,materials,module.pageSource(renderer,base),texture=>renderer.initTexture(texture))
   })
   await blocks.open(everywhere)
+  // Not worth waiting for, except where captures must be repeatable.
+  let shaded=false
+  const shadeSky=()=>worker.plain(files.cielo).then(file=>work('cielo',skyTexels,file)).then(showSky).then(()=>{ shaded=true },error=>console.warn(error))
+  if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown }
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
@@ -289,7 +310,8 @@ async function start() {
     if (blocks.stale(now,flight.speed<1)) renderer.shadowMap.needsUpdate=true
     if (!first) blocks.pages?.frame()
     seconds.value+=Math.min(.1,dt)
-    draw(scene,blocks,lit)
+    if (shaded) fadeSky(now)
+    draw(scene,blocks,shade,y-flight.floor(x,z))
     if (first) {
       first=false
       progress(100)
@@ -298,6 +320,7 @@ async function start() {
       document.body.dataset.ready='true'
       performance.mark('flight-ready')
       play()
+      if (!shaded) void shadeSky()
       last=0
     }
     instruments.update(now,dt)

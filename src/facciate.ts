@@ -184,3 +184,55 @@ export function paintPalazzi(size:number) {
   g.putImageData(pixels,0,0)
   return canvas
 }
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// The painted lettering of the shop signs: one cell of 4:1 for each word, stretched over the sign band by the shader.
+
+export const insegne=[
+  ['BAR','#b3322c','#ffffff'],['FARMACIA','#1f7a46','#ffffff'],['ALIMENTARI','#e8dcc0','#5a2a1c'],['PARRUCCHIERE','#27394f','#f2ede2'],
+  ['TABACCHI','#171717','#f1d34a'],['PIZZERIA','#a8321f','#f6e7c0'],['OTTICA','#f1f1ee','#1d4f8a'],['EDICOLA','#e1a21f','#1e1e1e'],
+  ['ABBIGLIAMENTO','#5b2a45','#f1e6ea'],['FERRAMENTA','#d7d3ca','#a1201a'],['PANETTERIA','#c98a3a','#fff7e6'],['FIORI','#d9e8d0','#25663a'],
+  ['CALZATURE','#2a5b8a','#ffffff'],['MACELLERIA','#8c1d1d','#f5ead8'],['LAVANDERIA','#d8ecf4','#1d5d86'],['AGENZIA','#3a3a3d','#e8e4da']
+] as const
+
+export function paintInsegne(size:number) {
+  const canvas=document.createElement('canvas'), rand=random(5521)
+  canvas.width=size
+  canvas.height=size/4
+  const g=canvas.getContext('2d')!, cell=size/4, high=cell/4
+  insegne.forEach(([word,back,ink],i)=>{
+    g.save()
+    g.translate(i%4*cell,Math.floor(i/4)*high)
+    g.beginPath()
+    g.rect(0,0,cell,high)
+    g.clip()
+    g.fillStyle=back
+    g.fillRect(0,0,cell,high)
+    g.fillStyle='#00000026'
+    g.fillRect(0,high*.9,cell,high*.1)
+    g.fillStyle='#ffffff22'
+    g.fillRect(0,0,cell,high*.06)
+    g.fillStyle=ink
+    g.textAlign='center'
+    g.textBaseline='middle'
+    // The band is 6 to 1 on the wall and 4 to 1 here: the text is drawn narrow so that the stretch makes it regular.
+    g.font='bold '+Math.floor(high*.62)+'px sans-serif'
+    g.save()
+    g.translate(cell/2,high*.52)
+    g.scale(.72,1)
+    g.fillText(word,0,0,cell*1.2*.9)
+    g.restore()
+    if (word==='FARMACIA') {
+      g.fillRect(cell*.04,high*.3,cell*.04,high*.4)
+      g.fillRect(cell*.02,high*.42,cell*.08,high*.16)
+    }
+    g.restore()
+  })
+  const pixels=g.getImageData(0,0,canvas.width,canvas.height), data=pixels.data
+  for (let i=0;i<data.length;i+=4) {
+    const offset=(rand()-.5)*10
+    for (let j=0;j<3;j++) data[i+j]+=offset
+  }
+  g.putImageData(pixels,0,0)
+  return canvas
+}

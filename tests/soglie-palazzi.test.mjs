@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { Scene } from 'three'
 import { addBuildings } from '../src/buildings.ts'
-import { entranceUv } from '../src/materials.ts'
+import { unpack } from '../src/prospetto.ts'
 
 const ring=[[0,0],[18,0],[18,12],[0,12]]
 const building=(eave,floors,use='commercial')=>({
@@ -14,58 +14,66 @@ function front(b,ground,mobile) {
   const scene=new Scene()
   addBuildings(scene,[b],ground,mobile)
   const panels=[]
-  for (const mesh of scene.children.filter(m=>m.name==='Facciate')) {
-    const {position,uv}=mesh.geometry.attributes
-    for (let i=0;i<position.count;i+=3) {
-      const corners=[i,i+1,i+2]
+  for (const mesh of scene.children.filter(m=>m.name==='Prospetti')) {
+    const {position,uv,bay}=mesh.geometry.attributes
+    // Two triangles per bay: the side along z=0 is the first of the ring.
+    for (let i=0;i<position.count;i+=6) {
+      const corners=[0,1,2,3,4,5].map(k=>i+k)
       if (corners.some(j=>position.getZ(j)!==0)) continue
-      const first=Math.min(...corners.map(j=>uv.getY(j)))
-      const last=Math.max(...corners.map(j=>uv.getY(j)))
-      if (last===first || corners.filter(j=>uv.getY(j)===first).length!==2) continue
-      const bottom=corners.find(j=>uv.getY(j)===last)
-      const top=corners.find(j=>uv.getY(j)===first)
-      const u=uv.getX(top), y0=position.getY(bottom), y1=position.getY(top)
-      const from=Math.min(...corners.map(j=>position.getX(j)))
-      const to=Math.max(...corners.map(j=>position.getX(j)))
-      const row=Math.floor(last/32), entrance=Math.floor(row/8)
-      const code=u<0?Math.ceil(-u/entranceUv):0
-      const floor=row*32+24
-      const at=v=>y1+(y0-y1)*(v-first)/(last-first)
-      const sill=at(floor+(code?(code-1)/entranceUv:1))
-      panels.push({from,to,y0,y1,entrance,sill,split:at(floor),closed:code===1})
+      const record=unpack([0,1,2,3].map(c=>bay.getComponent(i,c)))
+      const xs=corners.map(j=>position.getX(j)), ys=corners.map(j=>position.getY(j))
+      const split=position.getY(i)-uv.getY(i)
+      panels.push({from:Math.min(...xs),to:Math.max(...xs),y0:Math.min(...ys),y1:Math.max(...ys),split,foot:split-record.groundHeight,
+        ground:record.ground,floors:record.floors})
     }
   }
   return panels
 }
+// The panels of equal threshold are the bands in which the ground floor steps up with the street.
+function bands(panels) {
+  const steps=new Map()
+  for (const p of panels) {
+    const key=p.foot.toFixed(3)
+    if (!steps.has(key)) steps.set(key,{foot:p.foot,split:p.split,from:p.from,to:p.to,panels:[]})
+    const band=steps.get(key)
+    band.from=Math.min(band.from,p.from)
+    band.to=Math.max(band.to,p.to)
+    band.panels.push(p)
+  }
+  return [...steps.values()].sort((a,b)=>a.from-b.from)
+}
+const entrances='SPQAGHRFEOX'
 
 test('Finestre moderne e accessi salgono per campate con il suolo, su computer e telefono',()=>{
   const ground=x=>120+.09*x
   for (const mobile of [false,true]) {
-    const panels=front(building(138,5),ground,mobile).filter(p=>p.entrance)
-    assert.ok(panels.length>1 && panels.length<=6)
-    assert.ok(panels.every(p=>!p.closed))
-    for (const p of panels) {
-      const grade=ground(p.to)
-      assert.ok(p.sill>=grade-.001 && p.sill<=grade+.11,JSON.stringify(p))
-      assert.ok(p.split-p.sill>=2.49)
-      assert.equal(p.y1,138)
+    const panels=front(building(138,5),ground,mobile)
+    const steps=bands(panels)
+    assert.ok(steps.length>1 && steps.length<=6,String(steps.length))
+    for (const band of steps) {
+      const grade=ground(band.to)
+      assert.ok(band.foot>=grade-.001 && band.foot<=grade+.11,JSON.stringify([band.foot,grade]))
+      assert.ok(band.panels.every(p=>p.y1===138))
+      for (const p of band.panels) if (entrances.includes(p.ground)) assert.ok(p.split-p.foot>=2.49,JSON.stringify(p))
     }
-    assert.ok(panels.at(-1).sill-panels[0].sill>1)
+    assert.ok(steps.at(-1).foot-steps[0].foot>1)
+    assert.ok(panels.some(p=>'PQ'.includes(p.ground)))
   }
 })
 
-test('Un alto piano terra in piano usa ancora un solo pannello e l’accesso parte alla quota della strada',()=>{
-  const [panel,...rest]=front(building(138,3),()=>120,false).filter(p=>p.entrance)
-  assert.equal(rest.length,0)
-  assert.ok(panel.sill>=120 && panel.sill<120.11)
-  assert.equal(panel.y1,138)
+test('Un alto piano terra in piano usa ancora una sola fascia e l’accesso parte alla quota della strada',()=>{
+  const steps=bands(front(building(138,3),()=>120,false))
+  assert.equal(steps.length,1)
+  assert.ok(steps[0].foot>=120 && steps[0].foot<120.11)
+  assert.ok(steps[0].panels.every(p=>p.y1===138))
 })
 
 test('Una rampa troppo ripida per la soglia mantiene la parete e le finestre sopra il terreno',()=>{
   const ground=x=>120+x*.9
-  const panels=front(building(142,6),ground,true).filter(p=>p.entrance)
-  assert.ok(panels.length>1 && panels.every(p=>p.closed))
-  for (const p of panels) {
+  const steps=bands(front(building(142,6),ground,true))
+  assert.ok(steps.length>1)
+  for (const band of steps) for (const p of band.panels) {
+    assert.ok(!'PQSRFEG'.includes(p.ground),'nessuna porta sulla rampa '+p.ground)
     assert.ok(p.y0<ground(p.from))
     assert.ok(p.split>=ground(p.to))
     assert.equal(p.y1,142)
@@ -74,9 +82,9 @@ test('Una rampa troppo ripida per la soglia mantiene la parete e le finestre sop
 
 test('Le grandi porte dei capannoni si appoggiano alla strada su ogni fascia',()=>{
   const ground=x=>120+x*.06
-  const panels=front(building(129,2,'industrial'),ground,true)
-  assert.ok(panels.length>1)
-  for (const p of panels) assert.ok(p.y0>=ground(p.to) && p.y0<ground(p.to)+.07)
+  const steps=bands(front(building(129,2,'industrial'),ground,true))
+  assert.ok(steps.length>1)
+  for (const band of steps) assert.ok(band.foot>=ground(band.to) && band.foot<ground(band.to)+.07)
 })
 
 test('Un balcone in meno sul pendio lascia al loro posto i volumi del terrazzo',()=>{

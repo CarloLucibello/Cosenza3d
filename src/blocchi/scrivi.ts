@@ -2,6 +2,7 @@ import { MeshoptEncoder } from 'meshoptimizer'
 import * as THREE from 'three'
 import { uniformNames, uniformValues } from '../ricette.ts'
 import { firstEqual } from './codice.ts'
+import { packPoses } from './posa.ts'
 import { CASTS, gateKey, layout, materialTypes, LINES, ONLY_SHADOW, pack, RECEIVES, type BlockHeader, type BlockRecord, type Gate, type GeometryRecord, type Index, type MaterialRecord, type MeshRecord, type ProgramRecord, type TextureRecord } from './formato.ts'
 
 type Painted=(texture:THREE.Texture)=>{bytes:Uint8Array,extension:string}
@@ -114,8 +115,11 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail
         order:mesh.renderOrder||undefined,box:mesh.castShadow?[...world.min,...world.max].map(v=>round(v,100)):undefined}
       if (mesh instanceof THREE.InstancedMesh) {
         const sphere=mesh.boundingSphere??(mesh.computeBoundingSphere(),mesh.boundingSphere!)
-        made.instances={count:mesh.count,at:block.stream('instances:64',(mesh.instanceMatrix.array as Float32Array).subarray(0,16*mesh.count)),
-          tint:mesh.instanceColor?block.stream('tints:12',mesh.instanceColor.array):undefined,
+        const matrices=(mesh.instanceMatrix.array as Float32Array).subarray(0,16*mesh.count), poses=packPoses(matrices,mesh.count)
+        // Colours to a thousandth: the eye does not tell, and the numbers repeat more.
+        const tints=mesh.instanceColor&&Float32Array.from(mesh.instanceColor.array,v=>Math.round(v*1024)/1024)
+        made.instances={count:mesh.count,at:poses?block.stream('long:36',poses):block.stream('instances:64',matrices),pose:poses?true:undefined,
+          tint:tints?block.stream('tints:12',tints):undefined,
           sphere:[...sphere.center,sphere.radius].map(v=>round(v,100)),box:[...bounds.min,...bounds.max].map(v=>round(v,100))}
       }
       block.header.meshes.push({...made,material:block.place('materials',index.materials[record].id),
@@ -304,7 +308,7 @@ function catalogue(index:Index,files:Map<string,Uint8Array>,paint:Painted) {
   function texture(t:THREE.Texture) {
     if (known.has(t)) return known.get(t)!
     const record:TextureRecord={settings:{}}, names=uniformNames(t)
-    for (const key of ['wrapS','wrapT','anisotropy','colorSpace','magFilter','minFilter','generateMipmaps'] as const)
+    for (const key of ['wrapS','wrapT','anisotropy','colorSpace','magFilter','minFilter','generateMipmaps','format'] as const)
       // Textures made of numbers have other defaults.
       if (t[key]!==standard[key] || t instanceof THREE.DataTexture) record.settings[key]=t[key]
     if (t.repeat.x!==1 || t.repeat.y!==1) record.repeat=[t.repeat.x,t.repeat.y]

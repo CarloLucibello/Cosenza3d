@@ -4,8 +4,8 @@ import { dist, random, type Ground, type Network, type Obstacle, type Point } fr
 import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
 import { center, city, contains, east, north, west } from './areas.ts'
-import { roadSpans, type roadSurface } from './roadSurface.ts'
-import { repainted } from './superfici.ts'
+import type { roadSurface } from './roadSurface.ts'
+import { footprint, randomCar, vehicles } from './auto.ts'
 import { nearestWalk } from './walk/route.ts'
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
@@ -22,136 +22,50 @@ function block(w:number,h:number,d:number,hex:number,x:number,y:number,z=0) {
 
 const lacquer=()=>new THREE.MeshPhongMaterial({vertexColors:true,shininess:35})
 
-// Narrows the top of a box, moving its centre by `shift`.
-function taper(geometry:THREE.BoxGeometry,length:number,width:number,shift:number) {
-  const p=geometry.getAttribute('position')
-  for (let i=0;i<p.count;i++) {
-    if (p.getY(i)>0) p.setXYZ(i,p.getX(i)*length+shift,p.getY(i),p.getZ(i)*width)
-  }
-  geometry.computeVertexNormals()
-  return geometry
-}
-
-// Faces of a BoxGeometry come in the order +x, -x, +y, -y, +z, -z.
-function faces(geometry:THREE.BufferGeometry,keep:number[],painted:(face:number)=>boolean) {
-  const index=Array.from(geometry.index!.array), position=geometry.getAttribute('position')
-  const mask=new Float32Array(position.count)
-  for (let i=0;i<position.count;i++) mask[i]=Number(painted(Math.floor(i/4)))
-  geometry.setAttribute('painted',new THREE.BufferAttribute(mask,1))
-  geometry.setIndex(keep.flatMap(f=>index.slice(6*f,6*f+6)))
-  return geometry
-}
-
-// 38 triangles. The body stays closed because the shadow map is drawn from the back faces.
-function simpleCar() {
-  const cabin=taper(new THREE.BoxGeometry(3.12,.59,1.66),.615,.86,-.228)
-  const roof=part(cabin,0x35444a,-.17,1.195,0)
-  const color=roof.getAttribute('color')
-  for (let i=8;i<12;i++) color.setXYZ(i,1,1,1)
-  return mergeGeometries([
-    faces(block(4.06,.57,1.77,0xffffff,0,.615),[0,1,2,3,4,5],()=>true),
-    faces(roof,[0,1,2,4,5],f=>f===2),
-    ...[-1.28,1.28].map(x=>faces(block(.62,.33,1.86,0x212120,x,.165),[0,1,4,5],()=>false))
-  ])
-}
-
-function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
-  if (!cars.length) return
-  const cabin=taper(new THREE.BoxGeometry(3.12,.62,1.66),.61,.85,-.23)
-  const trim=[
-    part(cabin,0x35444a,-.17,1.15,0),block(3.93,.16,1.68,0x252629,0,.26),
-    block(.04,.17,.82,0x222323,2.035,.52)
-  ]
-  const shell=new THREE.BoxGeometry(4.06,.57,1.77,mobile?1:3,1,mobile?1:3)
-  if (!mobile) {
-    const p=shell.getAttribute('position')
-    for (let i=0;i<p.count;i++) {
-      const x=p.getX(i), y=p.getY(i), z=p.getZ(i)
-      const corner=Math.abs(x)>2 && Math.abs(z)>.8
-      p.setXYZ(i,x*(corner?.955:1),y-(x>2 && y>0?.09:0),z*(corner?.855:1))
-    }
-    shell.computeVertexNormals()
-    trim.push(block(.05,.13,.53,0xe4e4da,-2.034,.6),block(.05,.12,.53,0xe4e4da,2.035,.52),
-      block(.08,.14,1.52,0x272a2e,-2.012,.394),block(.08,.11,1.52,0x272a2e,2.012,.38))
-  }
-  const body=[part(shell,0xffffff,0,.615,0),block(1.95,.09,1.44,0xffffff,-.4,1.46)]
-  for (const side of [-1,1]) {
-    body.push(part(new THREE.BoxGeometry(.09,.58,.06).rotateX(-side*.215),0xffffff,-.31,1.17,side*.77))
-    trim.push(block(.075,.145,.39,0xe7e6d9,2.012,.728,side*.56),block(.085,.18,.34,0xac291d,-2.01,.73,side*.59))
-    if (!mobile) {
-      trim.push(block(.12,.115,.18,0x272a2e,.77,.992,side*.891),
-        block(.47,.032,.025,0xeccba3,0,.694,side*.887))
-    }
-    for (const x of [-1.28,1.28]) {
-      trim.push(part(new THREE.CylinderGeometry(.335,.335,.21,8).rotateX(Math.PI/2),0x212120,x,.315,side*.822))
-      trim.push(part(new THREE.CircleGeometry(.197,8).rotateY(side===1?0:Math.PI),0xa2a39f,x,.315,side*.93))
-    }
-  }
-  const bodywork=mergeGeometries(body), details=mergeGeometries(trim), simple=simpleCar()
-  const gloss=lacquer(), distant=repainted(lacquer())
-  const near=mobile?110:260, far=mobile?600:1500
-  for (const group of sectors(cars)) {
-    const low=instances(scene,'Auto semplificate',simple,distant,group)
-    const zone=low.boundingBox!
-    Object.assign(low.userData,{zone,beyond:near,range:far})
-    // The full model only receives: the simple one stands in for it in the shadow map.
-    low.castShadow=true
-    const full=[
-      instances(scene,'Carrozzerie',bodywork,gloss,group),
-      instances(scene,'Vetri e ruote',details,gloss,group.map(({matrix})=>({matrix})))
-    ]
-    for (const mesh of full) Object.assign(mesh.userData,{zone,range:near})
-  }
-}
-
-const paint=[0xd3cfc5,0xf5f3ea,0x818991,0x2c3033,0x344c61,0xaf352b,0x8e948f,0x41454b,0xe5e7e6]
-
-export function roadsideTrees(streets:ReturnType<typeof roadSurface>,trees:Network['trees'],obstacle:Ground) {
-  const rng=random(21049)
-  const nearby=trees.filter(([x,z])=>z<-1000 && z>-3100 && x< -180)
-  const rows:Network['trees']=[]
-  for (const [road,kind] of streets.kinds) {
-    const [path]=road, median=kind==='magna'
-    if (!median && kind!=='mancini') continue
-    // One row shared by the two carriageways. The cycle track loops back at both ends.
-    if (path[0][1]>=path.at(-1)![1]) continue
-    for (const side of median?[-6.2]:[-4.5,3.8]) {
-      let t=10+8*rng()
-      for (const {x,z,dx,dz,length} of roadSpans(road)) {
-        for (;t<length;t+=(median?21:10)+rng()*4) {
-          const a=x+t*dx-side*dz, b=z+t*dz+side*dx
-          if (!streets.clear(road,[a,b],1.2) || obstacle(a,b)>-Infinity) continue
-          if (nearby.some(([u,v])=>(u-a)**2+(v-b)**2<25)) continue
-          const h=median?39+rng()*20:63+rng()*33
-          rows.push([a,b,Math.round(h),Math.round(h*(median?.24:.31))])
-        }
-        t-=length
-      }
-    }
-  }
-  return rows
-}
-
 // Corso Mazzini, Piazza dei Bruzi and Piazza Bilotti are closed to traffic.
-const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
+export const walkway=(x:number,z:number)=>z<-455 && z>-1385 && Math.abs(x+240-.35*(z+450))<15 ||
   Math.hypot(x+222,z+428)<34 || Math.hypot(x+586,z+1418)<42
 
 // Along Via Isonzo the lamps are on the walls and on cables, see src/isonzo/dettagli.ts, and cars are parked bumper to bumper.
-const isonzo=(x:number,z:number)=>x>-660 && x<-340 && Math.abs(z+673-.355*(-438-x))<9
+export const isonzo=(x:number,z:number)=>x>-660 && x<-340 && Math.abs(z+673-.355*(-438-x))<9
+
+/** Rows of cars set by hand in the west: x, z, azimuth, how many, spacing, lift. */
+const westRows:[number,number,number,number,number,number][]=[
+  [-1360,-2267,106,10,2.77,.08],
+  [-1328.1,-2257.8,106,10,2.77,.08],
+  [-1369,-2272,88,3,2.75,0],
+  [-2244,-2191,69,14,2.9,0],
+  [-2475,-2060,69,12,2.9,0],
+  [-2436,-2046,69,11,2.9,0],
+  [-2204,-2199,69,8,2.76,0], // Piazzale del civico 140.
+]
+
+/** Where hand-placed cars stand (Via Isonzo, the municipio, the lots of the west): the cars read on the orthophoto leave those places alone. */
+export function handPlaced(roads:Network['roads'],kinds:Map<Network['roads'][number],string>) {
+  const segments:[Point,Point][]=[]
+  for (const road of roads) if (kinds.get(road)==='umberto') for (let i=1;i<road[0].length;i++) if (road[0][i-1][0]>-280) segments.push([road[0][i-1],road[0][i]])
+  const rows=westRows.map(([x,z,azimuth,n,spacing])=>{
+    const row=frame(x,z,azimuth)
+    return {row,length:(n-1)*spacing}
+  })
+  const near=([a,b]:[Point,Point],x:number,z:number)=>{
+    const dx=b[0]-a[0], dz=b[1]-a[1], t=Math.min(1,Math.max(0,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)))
+    return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)<12
+  }
+  return (x:number,z:number)=>isonzo(x,z) || segments.some(s=>near(s,x,z)) || rows.some(({row,length})=>{
+    // The rows are drawn along their azimuth: the point in the frame of the row.
+    const [x0,z0]=row.p2(0,0), [x1,z1]=row.p2(1,0), [x2,z2]=row.p2(0,1)
+    const u=(x-x0)*(x1-x0)+(z-z0)*(z1-z0), v=(x-x0)*(x2-x0)+(z-z0)*(z2-z0)
+    return u>-3.5 && u<length+3.5 && Math.abs(v)<5
+  })
+}
 
 export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,obstacle:Ground,area=center,mobile=false,
-  sidewalk:Ground=()=>-Infinity,streets?:ReturnType<typeof roadSurface>) {
-  const rng=random(810273), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
+  sidewalk:Ground=()=>-Infinity,streets?:ReturnType<typeof roadSurface>,park?:{spots:Spot[],covered:(x:number,z:number)=>boolean}) {
+  // The looks of the cars have a generator of their own: the hand-placed rows keep the places that the other one gave them.
+  const rng=random(810273), looks=random(5821), lamps:Spot[]=[], cars:Spot[]=[], occupied:Point[]=[]
   if (area===west) {
-    for (const [x,z,azimuth,n,spacing,lift] of [
-      [-1360,-2267,106,10,2.77,.08],
-      [-1328.1,-2257.8,106,10,2.77,.08],
-      [-1369,-2272,88,3,2.75,0],
-      [-2244,-2191,69,14,2.9,0],
-      [-2475,-2060,69,12,2.9,0],
-      [-2436,-2046,69,11,2.9,0],
-      [-2204,-2199,69,8,2.76,0], // Piazzale del civico 140.
-    ]) {
+    for (const [x,z,azimuth,n,spacing,lift] of westRows) {
       const row=frame(x,z,azimuth)
       for (let i=0;i<n;i++) {
         const u=i*spacing, p=row.p2(u,0)
@@ -161,7 +75,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const slope=(ground(...row.p2(u,2))-ground(...row.p2(u,-2)))/4
         matrix.multiply(new THREE.Matrix4().makeRotationZ(Math.atan(slope)))
         if (rng()<.4) matrix.multiply(new THREE.Matrix4().makeRotationY(Math.PI))
-        cars.push({matrix,paint:paint[Math.floor(rng()*paint.length)]})
+        rng()
+        cars.push({matrix,...randomCar(looks)})
         occupied.push(p)
       }
     }
@@ -207,6 +122,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         if (municipio && car>82) continue
         const side=kind==='umberto' || rng()<.67?verge:-verge, d=(width/2-1.11)*side, p=point(car,d)
         if (streets && !streets.clear(road,p,2.4)) continue
+        // Where the orthophoto shows cars, they are those; the rest of the street keeps a few chance ones.
+        if (park && !municipio && !packed && park.covered(p[0],p[1])) continue
         if (!clear(p,4.8) || !clear(point(car-1.6,d),1.2) || !clear(point(car+1.6,d),1.2)) continue
         // The guided walk crosses a few streets.
         if (nearestWalk(...p).distance<3.2) continue
@@ -219,8 +136,10 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
         const lateral=new THREE.Vector3(-dz,bank,dx).multiplyScalar(direction)
         const up=new THREE.Vector3().crossVectors(lateral,front).normalize()
         const matrix=new THREE.Matrix4().makeBasis(front,up,lateral.crossVectors(front,up))
-        matrix.scale(new THREE.Vector3(.88+rng()*.23,.9+rng()*.17,.95+rng()*.08))
-        cars.push({matrix:matrix.setPosition(p[0],y,p[1]),paint:paint[Math.floor(rng()*paint.length)]})
+        // The same three draws as when the cars were scaled a little: the rows set by hand stay where they were.
+        rng(); rng(); rng()
+        rng()
+        cars.push({matrix:matrix.setPosition(p[0],y,p[1]),...randomCar(looks)})
         occupied.push(p)
       }
       car-=length
@@ -236,12 +155,13 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
     mesh.castShadow=true
     Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?600:1800})
   }
-  vehicles(scene,cars,mobile)
-  function footprint({matrix}:Spot,a:number,b:number,height:number):Obstacle {
-    const m=matrix.elements
+  if (park) park.spots.push(...cars)
+  else vehicles(scene,cars,mobile)
+  function outline(spot:Spot,a:number,b:number,height:number):Obstacle {
+    const m=spot.matrix.elements
     const ring=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v]):Point=>
       [m[12]+u*m[0]+v*m[8],m[14]+u*m[2]+v*m[10]])
     return {ring,top:m[13]+height*m[5]}
   }
-  return [...cars.map(s=>footprint(s,2.04,.94,1.5)),...lamps.map(s=>footprint(s,.11,.11,5.5))]
+  return [...cars.map(spot=>{ const {a,b,height}=footprint(spot); return outline(spot,a,b,height) }),...lamps.map(spot=>outline(spot,.11,.11,5.5))]
 }
