@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import ExifReader from 'exifreader'
 import { unzipSync, strFromU8 } from 'fflate'
-import { launch } from './browser.mjs'
+import { launch, launchProfile } from './browser.mjs'
 
 const host = await preview({
   base: '/cosenza3d-play/',
@@ -321,6 +321,64 @@ async function offlineSurvey(page) {
   assert.ok(await page.locator('#survey-layout').isHidden())
 }
 
+const isFull = () => document.fullscreenElement === document.documentElement
+const gameReady = page => page.waitForFunction(() => document.body.dataset.ready === 'true')
+
+// The game takes the place of the page it is opened from, because a change of page would leave fullscreen.
+async function fullscreenGame(options) {
+  const context = await launchProfile(options)
+  try {
+    const page = await context.newPage()
+    page.on('pageerror', e => errors.push(String(e)))
+    page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
+    const press = target => options.hasTouch ? target.tap() : target.click()
+    await page.goto(url)
+    await page.evaluate(() => scrollTo(0, 60))
+    await press(page.locator('.hero').getByRole('link', { name: /Gioca/ }))
+    await page.waitForFunction(isFull)
+    await gameReady(page)
+    assert.ok(await page.evaluate(isFull), 'Il gioco parte a schermo intero')
+    assert.equal(new URL(page.url()).pathname, '/cosenza3d-play/gioca.html')
+    assert.equal(await page.title(), 'Cosenza3d')
+    assert.equal(await page.locator('.site-header').count(), 0)
+    assert.equal(await page.locator('link[rel=stylesheet]').count(), 1, 'Restano solo gli stili del gioco')
+    const exit = page.getByRole('button', { name: 'Esci dallo schermo intero', exact: true })
+    await press(exit)
+    await page.waitForFunction(() => !document.fullscreenElement)
+    await press(page.locator('#pins'))
+    assert.ok(await page.evaluate(() => !document.fullscreenElement), 'Dopo l’uscita il gioco resta nella finestra')
+    await page.goBack()
+    await page.locator('.hero h1').waitFor()
+    assert.equal(await page.locator('#view').count(), 0)
+    await page.waitForFunction(() => scrollY === 60)
+    await page.goForward()
+    await gameReady(page)
+    await page.goBack()
+    await page.locator('.hero h1').waitFor()
+
+    await press(link(page, 'Città 2000'))
+    await gameReady(page)
+    assert.ok(await page.evaluate(isFull))
+    assert.equal(new URL(page.url()).search, '?luogo=citta-2000')
+    await page.waitForFunction(() => document.querySelector('#location').textContent.includes('Città 2000'))
+    await page.reload()
+    await gameReady(page)
+    assert.ok(await page.locator('#hud').isVisible(), 'L’indirizzo apre il gioco anche da solo')
+    await page.goBack()
+    await page.locator('.hero h1').waitFor()
+
+    // Without permission for fullscreen the link still leads to the game.
+    await page.goto(url)
+    await page.evaluate(() => { document.documentElement.requestFullscreen = () => Promise.reject(new TypeError('negato')) })
+    await press(page.locator('.hero').getByRole('link', { name: /Gioca/ }))
+    await page.waitForURL(/gioca\.html$/)
+    await gameReady(page)
+    assert.ok(await page.evaluate(() => !document.fullscreenElement))
+  } finally {
+    await context.close()
+  }
+}
+
 async function photoWalk(page, mobile) {
   await page.context().clearPermissions()
   await page.goto(new URL('fotografa.html', url).href)
@@ -465,6 +523,12 @@ try {
   await noOverflow(mobile)
   await mobile.close()
   console.log('Sito touch OK · navigazione, rotazione, fotocamera simulata, galleria, GPS negato, mappa e ZIP delle serie')
+
+  await Promise.all([
+    fullscreenGame({ viewport: { width: 1440, height: 900 } }),
+    fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
+  ])
+  console.log('Gioca OK · schermo intero dal clic e dal tocco, uscita, ritorno al sito e rifiuto del browser')
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

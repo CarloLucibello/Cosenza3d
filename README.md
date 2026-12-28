@@ -88,11 +88,13 @@ Dal centro storico puoi risalire il Crati verso est. Nella mappa scegli **Casali
 | P / Esc | Metti in pausa o riprendi |
 | F / ? | Schermo intero, dove disponibile / guida ai comandi |
 
+Quando apri il gioco da un collegamento del sito, per esempio **Gioca**, parte **a schermo intero** nei browser che lo permettono. Per uscire premi F o Esc. Dalla pagina delle segnalazioni il gioco si apre nella finestra, così tornando indietro ritrovi la scheda che stavi scrivendo.
+
 ### Da telefono
 
 Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma e riprende dallo stesso punto quando torni in orizzontale.
 
-- Nei browser compatibili, il gioco passa **a schermo intero** al primo tocco sul paesaggio o sui comandi. Per uscire o rientrare, tocca l’icona con i quattro angoli in alto a destra.
+- Se apri direttamente l’indirizzo del gioco, nei browser compatibili passa **a schermo intero** al primo tocco sul paesaggio o sui comandi. Per uscire o rientrare, tocca l’icona con i quattro angoli in alto a destra.
 - Sui dispositivi compatibili, l’app installata si apre a schermo intero fin dall’avvio.
 - Su iPhone, seleziona **Gioca**, quindi in Safari scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvia Cosenza3d dalla sua icona per giocare senza la barra del browser. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
 - Tocca l’icona del pedone per scendere a terra o quella del drone per tornare in volo.

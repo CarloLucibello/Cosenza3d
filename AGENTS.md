@@ -33,7 +33,7 @@ Per un confronto visivo, apri il gioco con `?tour&hud=0` per seguire il percorso
 
 ## Scena, coordinate e collisioni
 
-- La home, `contribuisci.html` e `segnala.html` usano `src/site/` senza caricare la scena. Il gioco è in `gioca.html`. La build genera `data/atlante-web.json` dal catalogo in `docs/riferimenti/` tramite `scripts/atlante-web.mjs`.
+- La home, `contribuisci.html` e `segnala.html` usano `src/site/` senza caricare la scena. Il gioco è in `gioca.html`. I link al gioco lo aprono a schermo intero dentro la stessa pagina, con `src/site/schermo-intero.ts`: includilo nelle nuove pagine del sito, tranne dove si compila una scheda che andrebbe persa tornando indietro. La build genera `data/atlante-web.json` dal catalogo in `docs/riferimenti/` tramite `scripts/atlante-web.mjs`.
 - La città si costruisce in Node, in fase di build, e il gioco la carica a blocchi attorno al giocatore. `src/citta.ts` assembla terreno, edifici, luoghi e arredi. Per aggiungere mesh, materiali o versioni lontane leggi [Città a blocchi](docs/blocchi.md).
 - `src/main.ts` avvia il gioco e carica i blocchi. `src/flight.ts` gestisce pilotaggio e traiettoria guidata. I comandi, l'interfaccia e la mappa sono in `src/input.ts`, `src/hud.ts` e `src/map.ts`.
 - Gli edifici e le auto sono raggruppati in settori da 250 m, il terreno vicino in settori da 320 m. La scena è continua fra centro storico, Corso Mazzini, zona ovest, zona nord e zona est. Ogni mesh del terreno ha i propri vertici, così la GPU riceve solo il suolo inquadrato. Da lontano terreno, fiumi, argini ed edifici passano a versioni semplificate. [Soglie](docs/prova-di-volo.md#memoria-e-triangoli-dimezzati)

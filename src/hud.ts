@@ -160,12 +160,14 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   }
   const full=el<HTMLButtonElement>('full')
   const touch=matchMedia('(pointer:coarse)')
-  full.hidden=!document.fullscreenEnabled || (touch.matches && matchMedia('(display-mode: fullscreen)').matches)
+  // This media query also matches when the site has already asked for fullscreen, and then the button is needed to leave it.
+  const installed=!document.fullscreenElement && matchMedia('(display-mode: fullscreen)').matches
+  full.hidden=!document.fullscreenEnabled || (touch.matches && installed)
   function firstTouch(e:TouchEvent) {
     if (ui.hidden || rotate.open || dialog.open || e.touches.length || full.contains(e.target as Node)) return
     void fullscreen('auto')
   }
-  if (touch.matches && !full.hidden) document.addEventListener('touchend',firstTouch)
+  if (touch.matches && !full.hidden && !document.fullscreenElement) document.addEventListener('touchend',firstTouch)
   async function fullscreen(mode:'auto'|'toggle'='toggle') {
     document.removeEventListener('touchend',firstTouch)
     if (full.hidden) return
@@ -176,12 +178,16 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       if (mode==='toggle') notify('Schermo intero non disponibile.',3000)
     }
   }
-  document.addEventListener('fullscreenchange',()=>{
+  function showFullscreen() {
     const active=!!document.fullscreenElement
     const label=active?'Esci dallo schermo intero':'Schermo intero'
     full.innerHTML=svg(active?'small':'full')
     full.setAttribute('aria-label',label)
     full.title=label+' (F)'
+  }
+  showFullscreen()
+  document.addEventListener('fullscreenchange',()=>{
+    showFullscreen()
     noticeUntil=0
   })
   function open(page:Page) {
