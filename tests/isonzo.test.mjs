@@ -5,8 +5,11 @@ import { Raycaster, Vector3 } from 'three'
 import { palazzi as model } from '../src/corso/palazzo.ts'
 import inps from '../src/isonzo/inps.ts'
 import nord from '../src/isonzo/nord.ts'
+import { piazzetta } from '../src/isonzo/piazzetta.ts'
 import scala from '../src/isonzo/scalinata.ts'
 import sud from '../src/isonzo/sud.ts'
+import { frame } from '../src/places/kit.ts'
+import { walkingSurface } from '../src/walk/surface.ts'
 
 const blocks = [nord, sud, inps, scala], palazzi = blocks.flatMap(b => b.palazzi)
 const buildings = JSON.parse(readFileSync(new URL('../public/data/buildings.json', import.meta.url)))
@@ -46,6 +49,22 @@ test('L’ex clinica sta sul muro della sua scheda, con gli stessi piani', () =>
   const p = palazzi.find(q => q.name === 'Ex clinica Santoro'), far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1])
   assert.ok(far(p.ring[0], muro.a) < .1 && far(p.ring[1], muro.da) < .1, 'estremi del fronte')
   for (const [i, { a }] of piani.entries()) assert.ok(Math.abs(p.street + p.ground + i * p.floor - a) < .1, piani[i].nome)
+})
+
+test('In cima ai Leoni si cammina sulle lastre fra i tavoli e sotto l’ombrellone', () => {
+  const ground = (x, z) => 249.7 + .05 * Math.max(0, z - 7) + .05 * Math.min(x, 3) - .022 * Math.max(0, x - 11)
+  const { object, obstacles } = piazzetta(frame(0, 0, 0), 250, ground, 13.76, false)
+  const foot = walkingSurface({ area: { x: 10, z: 7, width: 30, depth: 20 }, ground, floor: ground,
+    buildings: obstacles, barriers: [], bridges: [], furniture: [], trees: [] })
+  object.updateMatrixWorld(true)
+  for (let x = .1; x < 21; x += .25) assert.ok(Number.isFinite(foot(x, 3)), 'passaggio dalla scala')
+  assert.equal(foot(2.42, 4.93), -Infinity, 'tavolino')
+  assert.equal(foot(3.46, 6.84), -Infinity, 'palo')
+  const floor = object.getObjectByName('Pavimentazione')
+  for (const [x, z] of [[4.5, 6], [1.55, 12.85], [2.4, 11], [16, 3]]) {
+    const ray = new Raycaster(new Vector3(x, 254, z), new Vector3(0, -1, 0))
+    assert.ok(Math.abs(ray.intersectObject(floor)[0].point.y - foot(x, z)) < .001, `quota a ${x}, ${z}`)
+  }
 })
 
 test('Le finiture dei singoli piani si vedono anche da lontano', () => {

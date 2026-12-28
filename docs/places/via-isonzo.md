@@ -25,6 +25,9 @@ Un fronte è leggibile se in almeno una foto dal 2015 in poi si contano piani e 
 | [QuiCosenza, perdita idrica](https://quicosenza.it/news/cosenza-perdita-idrica-via-isonzo-acqua/) | 3 ago 2026 | Palazzi rosa e arancione, palazzo a corte |
 | [Gazzetta del Sud, ex INPS](https://cosenza.gazzettadelsud.it/articoli/cronaca/2023/10/29/fitti-passivi-lasp-di-cosenza-mette-fine-agli-affari-doro-32e33bbe-b72c-43c9-8bf6-964c0686b802/) | 29 ott 2023 | Fronte dell'ex INPS prima dei ponteggi |
 | [QuiCosenza, scalinata](https://quicosenza.it/news/cosenza-scalinata-dei-due-leoni-progetto/) e [Cosenza Post, araucaria](https://www.cosenzapost.it/cosenza-una-tac-per-salvare-la-storica-araucaria-della-scalinata-dei-due-leoni-controlli-a-25-metri-daltezza/) | feb e nov 2026 | Vasca, leoni, albero, palazzo ocra |
+| [Cosenza 2.0, asta benefica](https://www.cosenzaduepuntozero.it/solidarieta-oggi-a-cosenza-lasta-benefica-hasta-cuanto-podemos/) | 28 dic 2025 | Nome e posizione del Foor Nada in piazza Due Leoni |
+| Sei foto serali del contributo privato `C3D-58F19627` | 28 dic 2026 | Locale, arredi e affacci sulla piazzetta |
+| Nove foto serali del contributo privato `C3D-15467C16` | 28 dic 2026 | Tavoli, pavimento, vetrina e ingresso. L’ottava è riservata alla verifica |
 | [LiDAR del Ministero dell'Ambiente](../rilievo.md) | 2009-2014 | Gronde, tetti, corti e suolo |
 
 Le foto sono riferimenti e non sono nel repository. **La foto di agosto è specchiata alla fonte**: la P del parcometro e la marca dell'escavatore si leggono al contrario. Raddrizzata, la sequenza dei palazzi coincide con quella di maggio.
@@ -87,6 +90,20 @@ La via finisce contro una scalinata larga 12,6 m che sale da 241 a circa 250 m f
 - **Stimato:** numero dei gradini (circa 54), diametro della vasca (4,4 m), posizione dei ripiani lungo la salita.
 
 L’araucaria ha un fusto inclinato, palchi di rami più larghi in alto e ciuffi di fogliame distribuiti lungo i rami. Sul telefono si usano meno palchi e ciuffi. La cima è a circa 268 m dal LiDAR. La geometria dei palchi è stimata dalle foto del 2026. I ciuffi, il cedro e le siepi riusano le [piante del gioco](../../src/vegetation.ts). Gli ostacoli della scalinata escludono gli alberi generici sovrapposti.
+
+## La piazzetta in cima ai gradini
+
+Il muro basso a sud della piazzetta è il fronte del Foor Nada. Nelle foto si distinguono la vetrina con le bottiglie, la porta a vetri con i ferri curvi, la tenda con la scritta, tre cactus e il paravento sul vicolo. Oltre il vicolo si vede una porta sotto una tenda chiara. Sul lato opposto della piazza si vedono due ingressi rialzati, il pluviale fra i due e la balaustra.
+
+Il [modello](../../src/isonzo/piazzetta.ts) parte dall’ultimo gradino, a 250,09 m. Della parete di 8,8 m della sagoma `68e82d9e88794b87-0` rimangono circa 7,1 m davanti alla piazza. Il muro del giardino copre il resto. Le foto inquadrano soprattutto il piano terra. Le sagome, i tetti e i piani superiori restano quelli del gioco.
+
+Le pose sono stimate a vista. Anche le misure degli arredi sono indicative. Il piano dei tavoli è di 72 cm di lato e 22 mm di spessore, a 1,07 m da terra. Gli sgabelli sono alti 72 cm. La disposizione dei sei tavoli, l’estensione dell’ombrellone e il contorno dell’aiuola sono ricostruiti dalle parti visibili in più scatti.
+
+La luce rossa altera i colori delle foto. Le tinte diurne sono stimate e la stufa è spenta. I [vetri e le insegne](../../src/isonzo/vetrine.ts) sono disegnati nel gioco. Gli interni sono piatti e le scritte che non si leggono sono omesse. Nello scatto tenuto da parte per la verifica si ritrovano la porta fra i due vasi e lo zerbino. La prospettiva e i riflessi sul vetro restano approssimativi.
+
+Le tre coppie mostrano il gioco prima (a sinistra) e dopo (a destra), guardando prima il locale, poi la scala e infine l’aiuola.
+
+![Piazzetta dei Due Leoni prima e dopo, dalle stesse inquadrature](../volo/via-isonzo/piazzetta.jpg)
 
 ## Costo
 
