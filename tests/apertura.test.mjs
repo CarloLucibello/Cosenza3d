@@ -13,11 +13,8 @@ const run = promisify(execFile)
 const path = name => fileURLToPath(new URL('../' + name, import.meta.url))
 const day = ago => new Date(Date.now() - ago * 86_400_000).toISOString().slice(0, 10)
 
-test('la bozza dell’informativa è completa e promette la durata effettiva dei backup', () => {
-  const dati = informativa(parseEnv(readFileSync(path('docs/informativa.env'), 'utf8')))
-  assert.ok(dati)
-  const giorni = Number(/^giorni=(\d+)$/m.exec(readFileSync(path('scripts/raccolta/copia-giornaliera.sh'), 'utf8'))[1])
-  assert.equal(Number(/altri (\d+) giorni/.exec(dati.conservazione)[1]), giorni + 2)
+test('la bozza dell’informativa è completa', () => {
+  assert.ok(informativa(parseEnv(readFileSync(path('docs/informativa.env'), 'utf8'))))
 })
 
 test('la copia giornaliera elimina i vecchi backup solo se tutto è riuscito', async t => {

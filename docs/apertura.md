@@ -9,7 +9,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 | Accesso | Solo codice via email | Anche Google |
 | Iscrizioni | Aperte | Aperte, con un controllo anti-bot alla registrazione |
 | Informativa | [Bozza](informativa.env) da confermare | Testo riletto da una persona esperta |
-| Backup | Ogni notte su un computer sempre acceso | Anche su un disco cifrato |
+| Backup | Facoltativo, ogni notte su un computer sempre acceso | Attivo, su un disco cifrato |
 | Traffico | GitHub Pages ha un limite indicativo di [100 GB al mese](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), circa 5.600 avvii da telefono o 3.400 da computer | Decidere se serve un altro servizio |
 
 ## 1. Preparare l’accesso
@@ -24,7 +24,7 @@ Con le iscrizioni aperte chiunque trovi il sito può registrarsi e caricare foto
 
 ## 2. Attivare il backup giornaliero
 
-[copia-giornaliera.sh](../scripts/raccolta/copia-giornaliera.sh) salva il database, poi allinea la copia di `originali/` e `revisione/`. Le istruzioni sono per Ubuntu, con il repository in `~/Git/Cosenza3d` e `gh` già autenticato.
+[copia-giornaliera.sh](../scripts/raccolta/copia-giornaliera.sh) salva il database, poi allinea la copia di `originali/` e `revisione/`. Prima di attivarlo aggiungi all’informativa dove stanno le copie e per quanto vi restano i dati cancellati. Se il computer appartiene a un ente, verifica di poterlo usare. Le istruzioni sono per Ubuntu, con il repository in `~/Git/Cosenza3d` e `gh` già autenticato.
 
 1. Installa gli strumenti con `sudo apt install postgresql-client rclone`.
 2. In Cloudflare crea un token R2 separato, con permesso **Object Read only** limitato a `cosenza3d-foto`.
@@ -70,7 +70,7 @@ Con le iscrizioni aperte chiunque trovi il sito può registrarsi e caricare foto
 | `foto/` | Le foto presenti nel bucket |
 | `eliminate/<data>/` | Le foto tolte dal bucket dopo la copia precedente |
 
-Dump e foto eliminate restano 28 giorni. Con l’attesa della copia successiva si resta nei 30 promessi dall’informativa. La pulizia avviene solo dopo una copia riuscita. Se dal bucket mancano più di 100 file per cartella la copia si ferma, perché può essere un errore. Se la cancellazione è voluta, ripeti la copia con `BACKUP_MAX_ELIMINAZIONI` più alto.
+Dump e foto eliminate restano 30 giorni. La pulizia avviene solo dopo una copia riuscita. Se dal bucket mancano più di 100 file per cartella la copia si ferma, perché può essere un errore. Se la cancellazione è voluta, ripeti la copia con `BACKUP_MAX_ELIMINAZIONI` più alto.
 
 I file sono leggibili solo dal tuo utente, ma senza un disco cifrato chi ha accesso fisico al computer può leggerli.
 
@@ -86,10 +86,10 @@ A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applic
 
 [informativa.env](informativa.env) contiene i quattro testi richiesti dalla build. È una bozza: il titolare deve confermare che descriva ciò che avviene davvero.
 
-- **Copie di sicurezza.** Il testo parla di un computer gestito dal titolare, in Italia. Se appartiene a un ente, come un’università, indicalo e verifica di poterlo usare.
+- **Copie di sicurezza.** Il testo non ne parla e non promette che esistano. Va integrato se attivi il [backup](#2-attivare-il-backup-giornaliero).
 - **Volti e targhe.** Il testo promette che non compaiono nel gioco. L’oscuramento è ancora manuale.
 - **Revoca del consenso.** Il testo promette di togliere le foto dall’archivio e dal gioco. [Procedura di cancellazione](raccolta.md#che-cosa-contiene-il-database)
-- **Durata.** La pagina indica 10 anni per foto e segnalazioni. È aperta la scelta di cancellare gli originali dopo l’elaborazione.
+- **Durata.** La pagina dice che foto, originali e segnalazioni si conservano a tempo indeterminato, finché servono al progetto o ne viene chiesta la cancellazione.
 - **Fornitori e trasferimenti.** Ricontrolla le fonti: [Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum), [Cloudflare R2](https://developers.cloudflare.com/r2/reference/data-location/), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [IP su GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). L’adesione di Google e GitHub al Data Privacy Framework si verifica nell’[elenco ufficiale](https://www.dataprivacyframework.gov/list). Sul Framework è pendente un ricorso alla Corte di giustizia.
 
 ## 5. Accendere e spegnere la raccolta

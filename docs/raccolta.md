@@ -222,14 +222,14 @@ Controlla profili, schede, conteggi, identità e revisori. Nell’ambiente recup
 
 ### Informativa e conservazione
 
-La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Quando la raccolta è online, **Segnala** e **Accedi** rimandano all’informativa di Carlo Lucibello e al contatto per esercitare i diritti. La scadenza per segnalazioni, foto e relativi metadati è a 10 anni dall’invio. Durante il controllo periodico, cerca in `contributi` le schede con `creato_il <= now() - interval '10 years'` e applica la [procedura di cancellazione](#che-cosa-contiene-il-database). Controlla anche le scadenze delle copie di sicurezza.
+La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Quando la raccolta è online, **Segnala** e **Accedi** rimandano all’informativa di Carlo Lucibello e al contatto per esercitare i diritti. Segnalazioni, foto e relativi metadati si conservano a tempo indeterminato, finché servono al progetto o finché chi li ha inviati non ne chiede la cancellazione. [Procedura di cancellazione](#che-cosa-contiene-il-database)
 
 Prima di attivare il servizio, completa il testo nelle variabili della build con le condizioni effettive.
 
 | Variabile | Testo pubblico |
 |---|---|
 | `VITE_PRIVACY_BASI` | Basi giuridiche per gli invii, gli account, l’uso delle fotografie e i limiti antiabuso, con la finalità di ciascun trattamento. |
-| `VITE_PRIVACY_CONSERVAZIONE` | Durata degli account, dei profili e delle copie di sicurezza. |
+| `VITE_PRIVACY_CONSERVAZIONE` | Durata degli account e dei profili. |
 | `VITE_PRIVACY_FORNITORI` | Fornitore SMTP e altri destinatari effettivi dei dati, con i collegamenti ai loro siti se necessari. |
 | `VITE_PRIVACY_TRASFERIMENTI` | Paesi in cui sono trattati i dati ed eventuali garanzie per i trasferimenti fuori dallo Spazio economico europeo. |
 

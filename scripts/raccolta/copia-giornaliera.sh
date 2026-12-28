@@ -6,8 +6,7 @@ umask 077
 : "${BACKUP_CARTELLA:?Indica la cartella privata dei backup}"
 : "${R2_ENDPOINT:?}" "${R2_BUCKET:?}" "${R2_ACCESS_KEY_ID:?}" "${R2_SECRET_ACCESS_KEY:?}"
 
-# L'informativa promette 30 giorni: due di margine per l'attesa della copia e della pulizia successive.
-giorni=28
+giorni=30
 script=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 oggi=$(date +%F)
 limite=$(date -d "$giorni days ago" +%F)
