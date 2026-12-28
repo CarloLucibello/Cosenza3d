@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisione dell’isolato</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #192125; color: #f5f3e8; font: 16px/1.45 system-ui }
+  header { padding: .8rem 2vw; background: #263337 }
+  nav { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem }
+  select, button { font: inherit; border: 1px solid #95afb1; padding: .42rem .7rem; border-radius: .35rem; background: #263337; color: inherit; max-width: 100% }
+  button { cursor: pointer }
+  button:disabled { opacity: .5 }
+  #scarica { background: #a4efcf; color: #12392e; margin-left: auto }
+  p { margin: .55rem 0 0 }
+  #stato { color: #a4efcf }
+  main { overflow: auto; max-height: 76vh }
+  figure { position: relative; margin: 0 }
+  img { display: block; width: 100%; cursor: crosshair }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+  footer { margin: .7rem 2vw; font-size: .94rem }
+</style>
+<header>
+  <nav>
+    <label>Fronte <select id="fronte"></select></label>
+    <button id="segna">Segna quattro punti</button>
+    <button id="annulla" disabled>Annulla</button>
+    <label><input id="zoom" type="checkbox"> Scala 1∶1</label>
+    <button id="scarica">Scarica manifesto</button>
+  </nav>
+  <p id="stato" role="status"></p>
+</header>
+<main>
+  <figure><img alt="Foto di lavoro"><svg aria-hidden="true"></svg></figure>
+</main>
+<footer>
+  Azzurro per la posa iniziale, verde per il tratto usato e giallo per gli estremi.
+  I punti bianchi sono le proposte. I cerchi indicano i centri osservati, le linee uniscono le coppie. Il rosso segnala i centri senza corrispondenza.
+  Le misure si aggiornano eseguendo di nuovo il comando con il manifesto scaricato.
+</footer>
+<script>
+  const { dati, percorsi, rapporto } = /* DATI */
+  const $ = s => document.querySelector(s)
+  const menu = $('#fronte'), img = $('img'), svg = $('svg'), stato = $('#stato')
+  const modificati = new Set()
+  let clic, quote
+  for (const f of dati.fronti) menu.add(new Option(f.nome ?? f.id, f.id))
+  const corrente = () => dati.fronti[menu.selectedIndex]
+  const scatto = () => dati.foto.find(p => p.id === corrente().foto)
+  function disegna(tag, attributi) {
+    const forma = document.createElementNS(svg.namespaceURI, tag)
+    for (const [k,v] of Object.entries(attributi)) forma.setAttribute(k, v)
+    svg.append(forma)
+  }
+  function mostra() {
+    const f = corrente(), r = rapporto[menu.selectedIndex], foto = scatto()
+    const [w,h] = foto.size
+    if (img.getAttribute('src') !== percorsi[foto.id]) img.src = percorsi[foto.id]
+    $('figure').style.width = $('#zoom').checked ? w + 'px' : '100%'
+    svg.setAttribute('viewBox', [0,0,w,h].join(' '))
+    svg.replaceChildren()
+    const u = w / (img.clientWidth || 900)
+    const punto = ([cx,cy], fill) => disegna('circle', {cx,cy,r:3.5*u,fill,stroke:'#111','stroke-width':u})
+    const bordo = (p, stroke) => disegna('polygon', {points:p.join(' '),fill:'none',stroke,'stroke-width':2*u})
+    if (r.posa?.poligono) bordo(r.posa.poligono, '#52cfff')
+    const v = r.verifica
+    if (!modificati.has(f.id)) {
+      if (r.poligono) bordo(r.poligono, '#16f59a')
+      r.centri?.forEach((p,i) => punto(p, v?.indiciSpurie?.includes(i) ? '#ff4957' : 'white'))
+      if (v && v.denominatori.abbinate !== null) {
+        const cerchio = ({x,y},stroke) => disegna('circle',{cx:x,cy:y,r:6*u,stroke,fill:'none','stroke-width':2*u})
+        for (const i of v.indiciMancanti) cerchio(f.lettura.centri[i],'#ff4957')
+        for (const a of v.abbinamenti) {
+          const centro = f.lettura.centri[a.osservata], [x2,y2] = r.centri[a.prevista]
+          const stroke = a.tipoErrato ? '#ffa321' : '#16f59a'
+          cerchio(centro,stroke)
+          disegna('line',{x1:centro.x,y1:centro.y,x2,y2,stroke,'stroke-width':1.5*u})
+        }
+      }
+    }
+    for (const z of f.coperture ?? []) disegna('rect', {x:z.xMin, y:z.yMin, width:z.xMax-z.xMin, height:z.yMax-z.yMin, fill:'#c3263c66'})
+    for (const p of clic ?? (f.guide ?? []).flatMap(g => g.slice(1))) punto(p, '#ffdc33')
+    const conteggio = v && v.denominatori.abbinate !== null ? v.denominatori.abbinate + ' su ' + v.denominatori.osservate + ' centri, ' + v.apertureSpurie + (v.apertureSpurie === 1 ? ' spuria' : ' spurie') : ''
+    const messaggio = modificati.has(f.id) ? 'Estremi modificati, da ricalcolare' : [r.metodo,r.motivo,r.posa?.errore,conteggio].filter(Boolean).join(' · ')
+    stato.textContent = foto.id + ' · ' + (clic ?
+      'Indica l’estremo ' + (clic.length % 2 ? 'destro' : 'sinistro') + ' del muro a quota ' + quote[Math.floor(clic.length / 2)] + ' m' : messaggio)
+    $('#scarica').disabled = !!clic
+    $('#annulla').disabled = !clic
+    $('#segna').disabled = !!clic
+    menu.disabled = !!clic
+  }
+  $('#segna').onclick = () => {
+    const m = rapporto[menu.selectedIndex].muro, g = corrente().guide
+    const a = g?.[0]?.[0] ?? m.basso
+    quote = [a, g?.[1]?.[0] ?? (a < (m.alto + m.basso) / 2 ? m.alto : m.basso)]
+    clic = []
+    mostra()
+  }
+  img.onclick = e => {
+    if (!clic) return
+    const b = img.getBoundingClientRect(), [w,h] = scatto().size
+    clic.push([Math.round((e.clientX-b.left)*w/b.width), Math.round((e.clientY-b.top)*h/b.height)])
+    if (clic.length === 4) {
+      corrente().guide = quote.map((q,i) => [q,clic[2*i],clic[2*i+1]])
+      modificati.add(corrente().id)
+      clic = null
+    }
+    mostra()
+  }
+  $('#annulla').onclick = () => { clic = null; mostra() }
+  $('#scarica').onclick = () => {
+    const a = document.createElement('a')
+    a.download = dati.id + '.json'
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(dati,null,2)+'\n'], {type:'application/json'}))
+    a.click()
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+  }
+  menu.onchange = $('#zoom').onchange = window.onresize = mostra
+  mostra()
+</script>
+</html>

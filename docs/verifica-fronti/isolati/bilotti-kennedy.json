@@ -1,0 +1,199 @@
+{
+  "id": "bilotti-kennedy",
+  "controllo": ["bilotti-dalla-vela", "farmacia-angolo", "bilotti-inaugurazione", "kennedy-assi-2026", "kennedy-monumento-2026", "kennedy-sera"],
+  "foto": [
+    {
+      "id": "bilotti-da-sud",
+      "sha256": "effca4bf3f2c8c63a955323f8b5b478f75d19713f12d3d2d3ec5b9af4c4e91a6",
+      "size": [6588, 3293],
+      "camera": { "pose": [-576.965, 239.29, -1392.507, 304.507, 1.09], "fov": 84.086, "roll": -0.429 }
+    },
+    {
+      "id": "kennedy-asse",
+      "sha256": "7ecbdcc5e58ca809b072783864acebd0cb77fcccb34bbfd50380c0d6ace4cb3b",
+      "size": [6720, 3780],
+      "camera": { "pose": [-500, 235.69, -1241, 176.706, 3.981], "fov": 43.813, "roll": -0.387 }
+    }
+  ],
+  "fronti": [
+    {
+      "id": "bilotti-testata",
+      "nome": "Bilotti · testata rosa",
+      "sagoma": "6c28a8c7e1444938-0:1",
+      "lato": 12,
+      "foto": "bilotti-da-sud",
+      "tolleranzaPx": 42,
+      "tratto": [0, 9.12],
+      "guide": [
+        [
+          258.2,
+          [570, 502],
+          [1402, 705]
+        ],
+        [
+          246.7,
+          [542, 1245],
+          [1400, 1300]
+        ]
+      ],
+      "coperture": [
+        { "xMin": 0, "yMin": 1300, "xMax": 1400, "yMax": 3293 }
+      ],
+      "lettura": {
+        "tolleranzaPx": 55,
+        "zoneVisibili": [
+          { "xMin": 560, "yMin": 620, "xMax": 1390, "yMax": 1280 }
+        ],
+        "centri": [
+          { "x": 770, "y": 702 },
+          { "x": 1048, "y": 738 },
+          { "x": 1280, "y": 790 },
+          { "x": 770, "y": 918 },
+          { "x": 1048, "y": 944 },
+          { "x": 1280, "y": 970 },
+          { "x": 770, "y": 1140 },
+          { "x": 1048, "y": 1154 },
+          { "x": 1280, "y": 1166 }
+        ]
+      }
+    },
+    {
+      "id": "bilotti-scala",
+      "nome": "Bilotti · scala verde",
+      "sagoma": "6c28a8c7e1444938-0:1",
+      "lato": 12,
+      "foto": "bilotti-da-sud",
+      "tolleranzaPx": 42,
+      "tratto": [9.12, 15.25],
+      "guide": [
+        [
+          258.2,
+          [1402, 705],
+          [1810, 774]
+        ],
+        [
+          246.7,
+          [1400, 1300],
+          [1805, 1320]
+        ]
+      ],
+      "coperture": [
+        { "xMin": 1400, "yMin": 1320, "xMax": 1830, "yMax": 3293 }
+      ],
+      "lettura": {
+        "tolleranzaPx": 55,
+        "zoneVisibili": [
+          { "xMin": 1410, "yMin": 785, "xMax": 1790, "yMax": 1300 }
+        ],
+        "centri": [
+          { "x": 1500, "y": 830 },
+          { "x": 1700, "y": 866 },
+          { "x": 1500, "y": 1018 },
+          { "x": 1700, "y": 1046 },
+          { "x": 1500, "y": 1204 },
+          { "x": 1700, "y": 1228 }
+        ]
+      }
+    },
+    {
+      "id": "bilotti-centro",
+      "nome": "Bilotti · parte centrale",
+      "sagoma": "6c28a8c7e1444938-0:4",
+      "lato": 0,
+      "foto": "bilotti-da-sud",
+      "tolleranzaPx": 42,
+      "tratto": [0, 37.25],
+      "guide": [
+        [
+          261.8,
+          [1945, 628],
+          [3375, 984]
+        ],
+        [
+          243,
+          [1945, 1526],
+          [3375, 1600]
+        ]
+      ],
+      "coperture": [
+        { "xMin": 1850, "yMin": 1550, "xMax": 3400, "yMax": 3293 }
+      ]
+    },
+    {
+      "id": "bilotti-nord-est",
+      "nome": "Bilotti · angolo di fronte",
+      "sagoma": "2aeeebd1558441c0-0",
+      "lato": 3,
+      "foto": "bilotti-da-sud",
+      "tolleranzaPx": 42,
+      "guide": [
+        [
+          255,
+          [5008, 1222],
+          [5490, 1192]
+        ]
+      ]
+    },
+    {
+      "id": "kennedy-torre-nord",
+      "nome": "Kennedy · torre, facciata con le logge",
+      "sagoma": "39b755d80029423a-0:1",
+      "lato": 5,
+      "foto": "kennedy-asse",
+      "tolleranzaPx": 48,
+      "guide": [
+        [
+          256.7,
+          [2810, 1020],
+          [3760, 1025]
+        ],
+        [
+          236.5,
+          [2810, 2185],
+          [3760, 2185]
+        ]
+      ],
+      "coperture": [
+        { "xMin": 2770, "yMin": 2200, "xMax": 3800, "yMax": 2600 }
+      ],
+      "lettura": {
+        "tolleranzaPx": 60,
+        "zoneVisibili": [
+          { "xMin": 2820, "yMin": 1045, "xMax": 3740, "yMax": 1600 }
+        ],
+        "centri": [
+          { "x": 2920, "y": 1120 },
+          { "x": 3120, "y": 1120 },
+          { "x": 3280, "y": 1120 },
+          { "x": 3446, "y": 1120 },
+          { "x": 3634, "y": 1120 },
+          { "x": 2920, "y": 1310 },
+          { "x": 3120, "y": 1310 },
+          { "x": 3280, "y": 1310 },
+          { "x": 3446, "y": 1310 },
+          { "x": 3634, "y": 1310 },
+          { "x": 2920, "y": 1500 },
+          { "x": 3120, "y": 1500 },
+          { "x": 3280, "y": 1500 },
+          { "x": 3446, "y": 1500 },
+          { "x": 3634, "y": 1500 }
+        ]
+      }
+    },
+    {
+      "id": "kennedy-laterale",
+      "nome": "Kennedy · corpo a est",
+      "sagoma": "6eeea179a2484540-0:3",
+      "lato": 1,
+      "foto": "kennedy-asse",
+      "tolleranzaPx": 48,
+      "guide": [
+        [
+          237.3,
+          [1340, 2110],
+          [1760, 2130]
+        ]
+      ]
+    }
+  ]
+}

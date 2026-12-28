@@ -1,0 +1,10 @@
+# Dettagli dei prospetti
+
+Le [schede](../../src/places/fronti/schede.ts) raccolgono colori, aperture e dettagli delle case di Riforma sud, Lungocrati de Seta e Città 2000. Per un altro fronte, passa a `drawDetails` il muro già impostato per `Mason`, le quote del fabbricato e la lista dei suoi dettagli. I componenti confluiscono negli stessi gruppi di geometria della facciata, con il dettaglio ridotto già previsto per il telefono. [Generatore](../../src/places/fronti/dettagli.ts)
+
+- Le distanze orizzontali sono in metri da sinistra per chi guarda. `{right: 0.13}` indica una distanza dal bordo destro e `{ratio: 0.51}` indica il 51% della larghezza. `{bay: 2, offset: -0.3}` indica 30 cm a sinistra del centro della terza campata. Per posizionare dettagli in base alle campate, esprimi `bayWidths` in metri.
+- Le quote hanno la forma `[riferimento, scarto]`. `['street', 0.2]` è 20 cm sopra il livello stradale, `['foot', 0]` parte dal piede del muro e `['roof', -0.12]` finisce 12 cm sotto la gronda. Con `[1, 0.35]` il dettaglio si trova 35 cm sopra la soletta del secondo livello descritto in `rows`. Dentro `eachStorey`, usa `'storey'` per riferirti alla soletta corrente.
+- La fioriera usa la soletta del suo `floor`. `offset` alza il vaso, `inset` positivo lo arretra dal bordo del balcone e `leaves` regola l'altezza delle foglie. Il condizionatore usa `s` e `y`, con la griglia visibile sul computer.
+- Per un pluviale indica gli estremi in `span` o fornisci i centri e la semilarghezza `half`. `low` e `high` fissano origine e fine, `out` la sporgenza dalla parete. Usa `panel`, `slab`, `posts` e `valance` per comporre rivestimenti, fasce e schermature a partire da misure.
+
+Conserva l'ordine dei dettagli quando dividi una scheda esistente. Il [test di regressione](../../tests/dettagli-fronti.test.mjs) confronta con la #105 gli attributi delle mesh, il loro ordine, le ombre e le distanze sui due profili. Verifica anche che una fioriera segua una nuova posizione della campata e una nuova soletta.

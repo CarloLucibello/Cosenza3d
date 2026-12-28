@@ -14,6 +14,7 @@
     "riferimenti": "node --experimental-strip-types scripts/riferimenti.mjs",
     "confronti": "node --experimental-strip-types scripts/confronti.mjs",
     "facciate": "node --experimental-strip-types scripts/facciate.mjs",
+    "isolati": "node --experimental-strip-types scripts/isolati.mjs",
     "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:flight": "node scripts/flight-check.mjs",

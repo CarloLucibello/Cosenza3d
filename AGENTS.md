@@ -15,6 +15,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | `npm run check:world` | Controlla geometrie, collisioni e pilotaggio in Node. |
 | `npm run riferimenti` | Controlla il [catalogo fotografico](docs/riferimenti/README.md) e rigenera l’[indice](docs/riferimenti/indice.md) e l’[atlante](docs/riferimenti/atlante/README.md). |
 | `npm run facciate` | Ricava le aperture di un muro dalle foto, le fa correggere e le esporta per il generatore. [Guida](docs/facciate.md) |
+| `npm run isolati` | Controlla più tratti nella stessa foto e prepara le schede in cache. [Guida](docs/verifica-fronti/isolati/README.md) |
 | `npm run build` | Controlla i tipi e genera il sito statico in `dist/`. |
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
 | `npm run check:site` | Collauda home, atlante e segnalazioni su desktop e touch dopo la build. |
