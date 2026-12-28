@@ -7,7 +7,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 | Indirizzo | `https://carlolucibello.github.io/cosenza3d-play/` | Un dominio proprio, da scegliere prima di configurare il resto. Chi ha già un account dovrà accedere di nuovo e perderà le bozze non inviate. |
 | Email di accesso | `cosenza3d@gmail.com`, tramite Gmail | Un servizio di invio con il dominio verificato |
 | Accesso | Solo codice via email | Anche Google |
-| Iscrizioni | Chiuse, account aggiunti a mano | Aperte |
+| Iscrizioni | Aperte | Aperte, con un controllo anti-bot alla registrazione |
 | Informativa | [Bozza](informativa.env) da confermare | Testo riletto da una persona esperta |
 | Backup | Ogni notte su un computer sempre acceso | Anche su un disco cifrato |
 | Traffico | GitHub Pages ha un limite indicativo di [100 GB al mese](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), circa 5.600 avvii da telefono o 3.400 da computer | Decidere se serve un altro servizio |
@@ -17,8 +17,10 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 1. Nell’account `cosenza3d@gmail.com` attiva la verifica in due passaggi e crea una [password per app](https://myaccount.google.com/apppasswords).
 2. In Supabase, nelle impostazioni SMTP di **Authentication**, indica server `smtp.gmail.com`, porta `587`, utente e mittente `cosenza3d@gmail.com`, nome `Cosenza3d` e la password per app. Il limite iniziale è di [30 email all’ora](https://supabase.com/docs/guides/auth/rate-limits). [Gmail con Supabase](https://supabase.com/docs/guides/troubleshooting/using-google-smtp-with-supabase-custom-smtp-ZZzU4Y)
 3. Copia il [modello del codice](../supabase/templates/codice.html) in **Magic link** e in **Confirm sign up**.
-4. Disattiva le nuove iscrizioni e aggiungi gli account da **Authentication → Users**, già confermati. Chi non è in elenco non riceve il codice e legge «Impossibile inviare il codice». Le segnalazioni di solo testo restano aperte agli ospiti.
-5. Dopo il passaggio 3, aggiungi il tuo account a `revisori`. [Revisionare i contributi](raccolta.md#revisionare-i-contributi)
+4. In **Sign In / Providers** lascia attivi **Allow new users to sign up**, il provider **Email** e la conferma dell’indirizzo.
+5. Dopo il tuo primo accesso al sito, aggiungi il tuo account a `revisori`. [Revisionare i contributi](raccolta.md#revisionare-i-contributi)
+
+Con le iscrizioni aperte chiunque trovi il sito può registrarsi e caricare foto. Valgono i [limiti per account](raccolta.md#registrazione-e-archivio), ma non c’è un tetto complessivo, e le 30 email all’ora sono condivise fra tutti. In caso di abusi disattiva **Allow new users to sign up**: chi è già iscritto continua a entrare, gli altri leggono «Impossibile inviare il codice» e puoi aggiungerli da **Authentication → Users**.
 
 ## 2. Attivare il backup giornaliero
 
@@ -76,7 +78,9 @@ Per il database segui [Backup e ripristino](raccolta.md#backup-e-ripristino). Pe
 
 ## 3. Aggiornare i servizi online
 
-Il 28 dicembre 2026 online c’erano solo le prime due migrazioni e la prima versione della funzione. Dal ramo `main` aggiornato fai una copia, poi applica le migrazioni, pubblica la funzione e aggiorna le regole CORS con i comandi di [Servizi online](raccolta.md#servizi-online). `npx supabase@3.8.0 migration list --remote=<codice-progetto>` mostra che cosa manca.
+Il 28 dicembre 2026 il database ha tutte le migrazioni fino a `20261228150000_serie_fotografiche` e la funzione della #111. Restano da riapplicare le regole CORS del bucket: senza `GET` non si possono rivedere le foto dal sito.
+
+A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applica le migrazioni, pubblica la funzione e aggiorna le regole CORS con i comandi di [Servizi online](raccolta.md#servizi-online). `npx supabase@3.8.0 migration list --remote=<codice-progetto>` mostra che cosa manca.
 
 ## 4. Confermare l’informativa
 
