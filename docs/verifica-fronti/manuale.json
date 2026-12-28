@@ -1,0 +1,35 @@
+{
+  "riforma-sud": {
+    "larghezza": 14.5, "ground": 4.1, "floor": 3.4,
+    "lato": {
+      "wall": "#b69e85", "base": "#a0978d", "frames": "#574e43",
+      "rail": "iron", "railColor": "#433d38", "bands": true,
+      "shops": ".", "rows": ["CCWB", "CCWB"],
+      "bayWidths": [3.6, 3.5, 3.1, 4.3], "openingWidths": [1.05, 1.15, 0.9, 1.65],
+      "balconyOut": 0.67, "balconyWidth": 3.1, "head": 2.65
+    }
+  },
+  "lungocrati-seta": {
+    "larghezza": 12.6, "ground": 3.25, "floor": 3.1,
+    "lato": {
+      "wall": "#af9b80", "trim": "#d3c4a9", "frames": "#443b33",
+      "rail": "iron", "railColor": "#463c36", "blind": "#835b38",
+      "shops": ".", "rows": [".BBB", ".BBB", ".BBB"],
+      "bayWidths": [1.2, 3.35, 3.65, 4.4], "openingWidths": [0, 1, 1.08, 1.15],
+      "balconyOut": 0.46, "balconyWidth": 1.58, "head": 2.26,
+      "storeys": [{}, {}, {"blind": "#695246"}], "rollers": ["0031", "0000", "0709"]
+    }
+  },
+  "citta-2000-angolo": {
+    "larghezza": 13.8, "ground": 4, "floor": 3.18,
+    "lato": {
+      "wall": "#e5d7ba", "base": "#c7c5c6", "blind": "#b8a683",
+      "rail": "bars", "railColor": "#514c45", "bands": true, "trim": "#9b664c",
+      "shops": ".S.", "shopWidths": [9.6, 2.8, 1.4], "shopOpenings": [0, 2.55, 0],
+      "rows": ["WBB.", "WBB."], "bayWidths": [2.4, 3.05, 3.75, 4.6],
+      "openingWidths": [1.08, 1.32, 1.55], "rollers": ["9390", "9110"],
+      "balconyOut": 1.18, "balconyWidth": 2.92,
+      "canopy": [{"from": 0.2, "to": 7.7, "high": 3.6, "low": 2.35, "out": 2.5, "color": "#617fc2"}]
+    }
+  }
+}

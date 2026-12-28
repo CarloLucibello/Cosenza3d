@@ -1,0 +1,32 @@
+[
+  {
+    "id": "riforma-sud",
+    "nome": "Piazza della Riforma, corpo in pietra sul lato sud",
+    "lavoro": ["qc-286057"],
+    "controllo": ["riforma-aiuole"],
+    "vista": [-593, 247, -303, 156, -2],
+    "sagome": ["af5804e473d043e9-0:18"],
+    "muro": [[-590.1, -283.02], [-569.62, -281.77]],
+    "porzione": "Facciata nord in pietra sotto i coppi, fra la veranda gialla e rossa a est e il corpo alto a ovest. Piano strada a tratti nascosto."
+  },
+  {
+    "id": "lungocrati-seta",
+    "nome": "Lungocrati de Seta, casa grigia dietro i magazzini",
+    "lavoro": ["seta-fronti"],
+    "controllo": ["seta-lungofiume"],
+    "vista": [79, 245, -222, 226, 0],
+    "sagome": ["e889794ae8544514-0:3"],
+    "muro": [[52.28, -211.13], [63.96, -188.42]],
+    "porzione": "Alzato sopra i tetti bassi, con balconi scuri e intonaco consunto, fra la casa gialla e il vicolo. Estremi in pianta indicativi."
+  },
+  {
+    "id": "citta-2000-angolo",
+    "nome": "Città 2000, condominio a ovest della rotatoria",
+    "lavoro": ["angolo-carrefour"],
+    "controllo": ["apertura-rotatoria"],
+    "vista": [-1378, 258, -2255, 265, 3],
+    "sagome": ["d55791979e084427-0"],
+    "muro": [[-1396.39, -2259.49], [-1407.14, -2243.11]],
+    "porzione": "Primo tratto lungo la strada in salita, a sinistra dello spigolo marrone. Vetrina, tenda e primi due livelli residenziali."
+  }
+]
