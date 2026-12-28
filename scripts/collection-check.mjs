@@ -71,6 +71,7 @@ async function guest(page) {
   await page.locator('[data-account-link]').waitFor()
   await page.getByRole('link', { name: /Hai trovato qualcosa da correggere/ }).click()
   await page.locator('#send-report').waitFor()
+  assert.ok(await page.locator('#download-report').isHidden() && await page.locator('#copy-report').isHidden())
   const notice = page.locator('#report-data-link a')
   assert.ok(await notice.isVisible())
   const [privacy] = await Promise.all([page.waitForEvent('popup'), notice.click()])
@@ -102,80 +103,42 @@ async function guest(page) {
 
 async function collector(page) {
   await page.goto(new URL('contribuisci.html?luogo=citta-2000_negozi-g22', site).href)
-  await page.getByRole('link', { name: 'Contribuisci qui →' }).click()
+  await page.getByRole('link', { name: 'Segnala un errore', exact: true }).click()
   await page.locator('#send-report').waitFor()
   assert.match(await page.locator('#report-place').inputValue(), /G22/)
   const view = await page.locator('#view-link').getAttribute('href')
-  const description = 'Prova locale. Vista frontale del prospetto nord.'
+  const photo = new URL(await page.locator('#report-photo').getAttribute('href'), page.url())
+  assert.equal(photo.pathname, new URL('fotografa.html', site).pathname)
+  assert.equal(photo.searchParams.get('riferimento'), 'citta-2000_negozi-g22')
+  const description = 'Prova locale. Il prospetto nord è più alto del reale.'
   await page.locator('#report-description').fill(description)
-  const encoded = await page.evaluate(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 64
-    canvas.height = 32
-    const context = canvas.getContext('2d')
-    context.fillStyle = '#40635a'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    return canvas.toDataURL('image/png').split(',')[1]
-  })
-  const image = Buffer.from(encoded, 'base64')
-  await page.locator('#photo-file').setInputFiles({ name: 'collaudo.png', mimeType: 'image/png', buffer: image })
-  await page.locator('#photo-preview').waitFor()
-  await page.locator('#photo-gps').fill('39.2931, 16.2562')
-  const uploads = []
+  const reports = []
   await page.route(matchesFunction(''), route => {
-    if (route.request().method() === 'POST') {
-      const body = route.request().postDataJSON()
-      if (body.foto) uploads.push(body)
-    }
+    if (route.request().method() === 'POST') reports.push(route.request())
     return route.fallback()
   })
-  await page.getByRole('button', { name: 'Accedi per inviare la foto' }).click()
+  await page.getByRole('link', { name: 'Accedi', exact: true }).click()
   await page.locator('#email-form').waitFor()
-  const notice = page.getByRole('link', { name: 'Informativa sulla privacy ↗' })
-  assert.equal(new URL(await notice.getAttribute('href'), page.url()).pathname, new URL('privacy.html', site).pathname)
-  assert.equal(uploads.length, 0)
+  assert.equal(reports.length, 0)
   await page.reload()
   await signIn(page)
-  await saveProfile(page, 'Fotografo di prova', 'https://example.com/')
+  await saveProfile(page, 'Collaboratore di prova', 'https://example.com/')
   await page.getByRole('link', { name: 'Torna alla scheda' }).click()
   await text(page, '#report-status', 'Bozza ripristinata')
   assert.equal(await page.locator('#report-description').inputValue(), description)
   assert.equal(await page.locator('#view-link').getAttribute('href'), view)
-  assert.equal(await page.locator('#photo-gps').inputValue(), '39.2931, 16.2562')
-  await page.locator('#photo-preview').evaluate(image => image.decode())
-  await text(page, '#profile-credit', 'Fotografo di prova')
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-
-  const copies = []
-  const lifetimes = []
-  await page.route(signedObject, route => {
-    if (route.request().method() !== 'PUT') return route.fallback()
-    copies.push(route.request().headers()['content-type'])
-    lifetimes.push(new URL(route.request().url()).searchParams.get('X-Amz-Expires'))
-    // R2 returns the expiry error without CORS headers.
-    if (copies.length === 2) return route.fulfill({ status: 403 })
-    return route.fallback()
-  })
-  await page.getByRole('button', { name: 'Invia contributo con foto' }).click()
-  await text(page, '#report-status[data-error="true"]', 'Caricamento della foto interrotto')
-  assert.ok(await page.locator('#photo-preview').isVisible())
   await page.locator('#send-report').click()
   const code = await receipt(page)
-  assert.equal(uploads.length, 2)
-  assert.deepEqual(uploads[0], uploads[1])
-  assert.deepEqual(copies, ['image/png', 'image/jpeg', 'image/png', 'image/jpeg'])
-  assert.deepEqual(lifetimes, ['900', '900', '900', '900'])
-  assert.equal(uploads[1].foto.credito, 'Fotografo di prova')
-  assert.equal(uploads[1].foto.gps_origine, 'manuale')
-  assert.equal(uploads[1].foto.scattata_il, '')
+  assert.equal(reports.length, 1)
+  assert.match(reports[0].headers().authorization, /^Bearer /)
+  assert.equal(reports[0].postDataJSON().riferimento, 'citta-2000_negozi-g22')
   await page.locator('#receipt-account').click()
   await text(page, '#contribution-list li', code)
   await text(page, '#contribution-list li', 'Ricevuto')
-  await text(page, '#approved-photos', '0')
-  await text(page, '#used-photos', '0')
   await page.screenshot({ path: output + '/i-miei-contributi.jpg', fullPage: true })
-  console.log('Foto OK · accesso con codice, bozza, recupero dopo la scadenza simulata di un upload e storico')
-  return { code, image }
+  console.log('Segnalazione OK · accesso con codice, bozza di testo ripresa dopo l’accesso e storico')
+  return code
 }
 
 async function report(page, description) {
@@ -196,7 +159,7 @@ async function accountLimit(page) {
   console.log('Limite OK · 20 schede per account, la proposta in eccesso resta nel modulo')
 }
 
-async function accountIsolation(author, other, photoCode) {
+async function accountIsolation(author, other, reportCode) {
   const account = new URL('account.html', site).href
   await other.goto(account)
   const address = await signIn(other)
@@ -209,7 +172,7 @@ async function accountIsolation(author, other, photoCode) {
   await text(other, rows, code)
   assert.equal(await other.locator(rows).count(), 1)
   await author.goto(account)
-  await text(author, rows, photoCode)
+  await text(author, rows, reportCode)
   assert.equal(await author.locator(rows).count(), 20)
   assert.equal(await author.locator(rows).filter({ hasText: code }).count(), 0)
   console.log('Account OK · storico isolato e limite indipendente per il secondo account')
@@ -223,7 +186,55 @@ async function studio(sql) {
   return JSON.parse(stdout).rows
 }
 
-async function seriesFromGallery(page, image) {
+async function photosReceived(page, count) {
+  await text(page, '#thanks-title', count + (count === 1 ? ' foto ricevuta' : ' foto ricevute'))
+  const code = (await page.locator('#thanks-codes').textContent()).match(/C3D-[A-F0-9]{8}/)?.[0]
+  assert.ok(code)
+  return code
+}
+
+// A live shot travels and is stored as one file.
+async function liveShot(page) {
+  await page.goto(new URL('fotografa.html?riferimento=citta-2000_negozi-g22', site).href)
+  await text(page, '#place-name', 'G22')
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 640
+    canvas.height = 480
+    const context = canvas.getContext('2d')
+    let x = 0
+    setInterval(() => { context.fillStyle = `hsl(${x += 40} 40% 50%)`; for (let i = 0; i < 640; i += 40) context.fillRect(i, 0, 20, 480) }, 60)
+    navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(15)
+  })
+  const uploads = []
+  const record = request => { if (request.method() === 'PUT') uploads.push(new URL(request.url()).pathname.split('/').at(-1)) }
+  page.on('request', record)
+  await page.locator('#open-camera').click()
+  await page.locator('#shutter:enabled').click()
+  await page.getByRole('button', { name: 'Invia 1 foto' }).click()
+  const code = await photosReceived(page, 1)
+  page.off('request', record)
+  assert.deepEqual(uploads, ['originale'])
+  if (stack) {
+    const [row] = await studio(`select c.riferimento, c.luogo, c.stato, f.byte_revisione, f.chiave_originale = f.chiave_revisione as unico
+      from public.foto f join public.contributi c on f.contributo = c.id where c.codice = '${code}'`)
+    assert.deepEqual({ ...row, luogo: undefined }, { riferimento: 'citta-2000_negozi-g22', luogo: undefined, stato: 'ricevuto', byte_revisione: null, unico: true })
+    assert.match(row.luogo, /G22/)
+  }
+  console.log('Scatto dal vivo OK · luogo dall’atlante, un solo file caricato e archiviato')
+}
+
+async function seriesFromGallery(page) {
+  const encoded = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 64
+    canvas.height = 32
+    const context = canvas.getContext('2d')
+    context.fillStyle = '#40635a'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    return canvas.toDataURL('image/png').split(',')[1]
+  })
+  const image = Buffer.from(encoded, 'base64')
   await page.goto(new URL('fotografa.html', site).href)
   await page.locator('#photo-map[data-ready]').waitFor()
   await page.locator('#gallery').setInputFiles({ name: 'prova.png', mimeType: 'image/png', buffer: image })
@@ -235,34 +246,31 @@ async function seriesFromGallery(page, image) {
   await signIn(page)
   await page.waitForURL(/fotografa\.html$/)
   await page.getByRole('button', { name: 'Invia 1 foto' }).click()
-  await text(page, '#capture-status', 'Foto ricevute')
-  const code = (await page.locator('#capture-status').textContent()).match(/C3D-[A-F0-9]{8}/)?.[0]
-  assert.ok(code)
+  const code = await photosReceived(page, 1)
   if (stack) {
-    const [row] = await studio(`select c.modo, c.edificio, c.stato, f.ruolo, f.consenso, f.credito, f.scattata_il
+    const [row] = await studio(`select c.modo, c.edificio, c.stato, c.luogo, c.riferimento, f.ruolo, f.consenso, f.credito, f.scattata_il
       from public.foto f join public.contributi c on f.contributo = c.id where c.codice = '${code}'`)
     assert.equal(row.modo, 'galleria')
     assert.equal(row.edificio, '7d2599c1529f44d0-0:1')
     assert.equal(row.stato, 'ricevuto')
+    assert.match(row.riferimento, /^[a-z0-9_-]+$/)
+    assert.doesNotMatch(row.luogo, /7d2599c1529f44d0/)
     assert.equal(row.ruolo, 'rilievo')
     assert.equal(row.consenso, '2026-12-28-serie')
     assert.match(row.credito, /^Cosenza · [A-F0-9]{6}$/)
     assert.equal(row.scattata_il, null)
   }
   console.log('Serie OK · galleria senza EXIF, sagoma, email, profilo automatico e consegna')
+  return { code, image }
 }
 
 async function reviewPhoto(author, reviewer, address, { code, image }) {
   const [photo] = await studio(`select f.id, f.credito from public.foto f join public.contributi c on c.id = f.contributo
     where c.codice = '${code}'`)
-  assert.equal(photo?.credito, 'Fotografo di prova')
+  assert.match(photo?.credito, /^Cosenza · [A-F0-9]{6}$/)
   await reviewer.goto(new URL('account.html?revisione', site).href)
-  await reviewer.locator('#review-id').fill(photo.id)
-  const load = reviewer.getByRole('button', { name: 'Carica foto' })
-  const failure = '#review-status[data-error="true"]'
-  const download = reviewer.locator('#review-download')
-  await load.click()
-  await text(reviewer, failure, 'non è abilitato alla revisione')
+  const refused = '#review-status[data-error="true"]'
+  await text(reviewer, refused, 'non è abilitato alla revisione')
 
   const target = `(select id from auth.users where email = '${address}')`
   const [grant] = await studio(`insert into public.revisori (utente) values (${target}) returning utente`)
@@ -275,33 +283,32 @@ async function reviewPhoto(author, reviewer, address, { code, image }) {
       if (lifetimes.length === 1) return route.fulfill({ status: 403 })
       return route.fallback()
     })
-    await load.click()
-    await text(reviewer, failure, 'Impossibile leggere il file in archivio')
-    assert.ok(await download.isHidden())
-    await load.click()
-    await download.waitFor()
-    await reviewer.locator('#review-preview img').evaluate(preview => preview.decode())
-    await reviewer.locator('#review-version').selectOption('originale')
-    await load.click()
-    await download.waitFor()
-    const [file] = await Promise.all([reviewer.waitForEvent('download'), download.click()])
+    await reviewer.reload()
+    const card = reviewer.locator('#review-list > li', { hasText: code })
+    await text(reviewer, '#review-storage', 'di 50 GB')
+    const press = name => card.getByRole('button', { name, exact: true }).click()
+    await press('Apri ' + code)
+    await text(reviewer, '.review-viewer [role="status"]', 'Impossibile leggere il file in archivio')
+    await press('Chiudi ' + code)
+    await press('Apri ' + code)
+    await card.locator('.review-photo img[src]').evaluate(photo => photo.decode())
+    const [file] = await Promise.all([reviewer.waitForEvent('download'), press('Scarica l’originale di questa foto')])
     assert.deepEqual(await readFile(await file.path()), image)
     assert.deepEqual(lifetimes, ['300', '300', '300'])
+    await press('Approva ' + code)
+    await text(reviewer, '.review-badge', 'Approvato')
   } finally {
     await studio(`delete from public.revisori where utente = ${target} returning utente`)
   }
-  await load.click()
-  await text(reviewer, failure, 'non è abilitato alla revisione')
-  assert.ok(await download.isHidden())
+  await reviewer.reload()
+  await text(reviewer, refused, 'non è abilitato alla revisione')
+  assert.equal(await reviewer.locator('#review-list > li').count(), 0)
 
-  const used = await studio(`with approvata as (
-      update public.contributi set stato = 'approvato' where codice = '${code}' returning id
-    )
-    insert into public.utilizzi (foto, elemento)
-    select f.id, v.elemento from public.foto f join approvata a on f.contributo = a.id
+  const used = await studio(`insert into public.utilizzi (foto, elemento)
+    select f.id, v.elemento from public.foto f join public.contributi c on c.id = f.contributo and c.codice = '${code}' and c.stato = 'approvato'
     cross join (values ('facciata-collaudo'), ('dettaglio-collaudo')) as v(elemento) returning id`)
   assert.equal(used.length, 2)
-  await author.reload()
+  await author.goto(new URL('account.html', site).href)
   await text(author, '#contribution-list li', 'Approvato')
   assert.equal(await author.locator('#approved-photos').textContent(), '1')
   assert.equal(await author.locator('#used-photos').textContent(), '1')
@@ -314,15 +321,16 @@ try {
   await guest(desktop)
   await desktop.close()
   const mobile = await open(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
-  const photo = await collector(mobile)
+  const code = await collector(mobile)
   await accountLimit(mobile)
   const other = await open(browser, { viewport: { width: 1440, height: 900 } })
-  const address = await accountIsolation(mobile, other, photo.code)
-  if (stack) await reviewPhoto(mobile, other, address, photo)
+  const address = await accountIsolation(mobile, other, code)
   await mobile.getByRole('button', { name: 'Esci', exact: true }).click()
   await mobile.locator('#email-form').waitFor()
   assert.ok(await mobile.locator('#account-history').isHidden())
-  await seriesFromGallery(mobile, photo.image)
+  const series = await seriesFromGallery(mobile)
+  await liveShot(mobile)
+  if (stack) await reviewPhoto(mobile, other, address, series)
 } finally {
   await browser.close()
 }

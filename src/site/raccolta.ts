@@ -6,6 +6,11 @@ export const collectionEnabled = Boolean(api && key?.startsWith('sb_publishable_
 const providers = (import.meta.env.VITE_SUPABASE_PROVIDERS ?? '').split(',').map((name: string) => name.trim())
 export const enabledProviders = (['google', 'facebook'] as const).filter(name => providers.includes(name))
 
+export const statuses = {
+  in_attesa: 'Caricamento incompleto', ricevuto: 'Ricevuto', in_revisione: 'In revisione',
+  approvato: 'Approvato', respinto: 'Respinto',
+}
+
 let client: Promise<SupabaseClient> | undefined
 export function collectionClient() {
   if (!collectionEnabled) throw new Error('La raccolta online non è configurata.')
@@ -26,8 +31,28 @@ export async function readProfile(client: SupabaseClient, user: string): Promise
   return data
 }
 
+// Series sent before readable names carry the building id after the mode.
+export function placeName(place: string | null, building?: string | null) {
+  const suffix = building ? ' · ' + building : ''
+  return place && suffix && place.endsWith(suffix) ? place.slice(0, -suffix.length) : place
+}
+
+export class RequestError extends Error {
+  status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
+const failures: Record<string, string> = {
+  '/revisione': 'Impossibile aprire la foto. Riprova tra poco.',
+  '/revisione/elenco': 'Impossibile caricare l’elenco. Riprova tra poco.',
+  '/revisione/stato': 'Impossibile cambiare lo stato. Riprova tra poco.',
+}
+
 export async function postContribution<T>(body: object, session: Session | null,
-  route: '' | '/conferma' | '/revisione' | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
+  route: '' | '/conferma' | `/revisione${'' | '/elenco' | '/stato'}` | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
   signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { apikey: key!, 'content-type': 'application/json' }
   if (session) headers.authorization = 'Bearer ' + session.access_token
@@ -39,8 +64,7 @@ export async function postContribution<T>(body: object, session: Session | null,
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
-    const fallback = route === '/revisione' ? 'Impossibile aprire la foto. Riprova tra poco.' : 'Invio non riuscito. Riprova tra poco.'
-    throw new Error(typeof data?.errore === 'string' ? data.errore : fallback)
+    throw new RequestError(typeof data?.errore === 'string' ? data.errore : failures[route] ?? 'Invio non riuscito. Riprova tra poco.', response.status)
   }
   return data
 }

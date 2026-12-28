@@ -3,6 +3,7 @@ import { cpSync, existsSync, readFileSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { atlanteWeb, mappaFoto } from './scripts/atlante-web.mjs'
 import { city, sources } from './scripts/citta.mjs'
+import { publicSite } from './src/site/indirizzo.ts'
 import { apiLocale, informativa } from './src/site/impostazioni-raccolta.ts'
 
 function atlas(atlasFile: string, generate: () => unknown): Plugin {
@@ -22,6 +23,27 @@ function atlas(atlasFile: string, generate: () => unknown): Plugin {
     },
     generateBundle() {
       this.emitFile({ type: 'asset', fileName: atlasFile, source: data() })
+    },
+  }
+}
+
+// WhatsApp and Facebook read these tags instead of the page: title and description are the page's own.
+const preview = { image: 'anteprima.jpg', width: 1200, height: 630, alt: 'La confluenza del Crati e del Busento e il centro storico ricostruiti nel gioco' }
+function linkPreview(): Plugin {
+  return {
+    name: 'anteprima-link',
+    transformIndexHtml(html, { path }) {
+      const title = html.match(/<title>([^<]+)<\/title>/)?.[1]
+      const description = html.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1]
+      if (!title || !description) throw new Error(`${path}: servono <title> e meta description per l’anteprima dei link`)
+      const page = path.slice(1) === 'index.html' ? '' : path.slice(1)
+      const tags = {
+        'og:site_name': 'Cosenza3d', 'og:type': 'website', 'og:locale': 'it_IT', 'og:title': title, 'og:description': description,
+        'og:url': publicSite + page, 'og:image': publicSite + preview.image, 'og:image:width': preview.width,
+        'og:image:height': preview.height, 'og:image:alt': preview.alt,
+      }
+      const meta = Object.entries(tags).map(([property, content]) => `  <meta property="${property}" content="${content}">\n`).join('')
+      return html.replace('</head>', () => meta + '  <meta name="twitter:card" content="summary_large_image">\n</head>')
     },
   }
 }
@@ -101,14 +123,14 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository),
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
     },
-    plugins: [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks()],
+    plugins: [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(), linkPreview()],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
     worker: { format: 'es' },
     build: {
       target: 'es2022',
       chunkSizeWarningLimit: 750,
       rollupOptions: {
-        input: ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html'],
+        input: ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html', 'crediti.html'],
         output: { manualChunks: { three: ['three'] } },
       },
     },

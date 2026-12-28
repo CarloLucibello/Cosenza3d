@@ -30,6 +30,8 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
         working-directory: game
+      - run: npm run check:world
+        working-directory: game
       - run: npm run build
         working-directory: game
         env:
@@ -37,6 +39,7 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_PROVIDERS: ${{ vars.VITE_SUPABASE_PROVIDERS }}
+          VITE_TURNSTILE_SITE_KEY: ${{ vars.VITE_TURNSTILE_SITE_KEY }}
           VITE_PRIVACY_BASI: ${{ vars.VITE_PRIVACY_BASI }}
           VITE_PRIVACY_CONSERVAZIONE: ${{ vars.VITE_PRIVACY_CONSERVAZIONE }}
           VITE_PRIVACY_FORNITORI: ${{ vars.VITE_PRIVACY_FORNITORI }}

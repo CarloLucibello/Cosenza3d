@@ -1,0 +1,46 @@
+export type Missing = 'entrambe' | 'frontale' | 'scorcio' | null
+export type Place = {
+  id: string; nome: string; tipo: 'isolato' | 'luogo'; punto: [number, number] | null
+  edifici: string[]; manca: Missing; nota: string
+}
+export type Sector = { key: string; nome: string; x: number; z: number; width: number; depth: number }
+export type Atlas = { places: Place[]; sectors: Sector[] }
+type Point = { x: number; z: number }
+
+const nearby = 40
+// A catalogue code names one outline (`id:2`) or every part of a building (`id`).
+export const covers = (code: string, building: string) => code.includes(':') ? code === building : building.split(':')[0] === code
+
+export function placeFor(places: Place[], building: string | undefined, hint?: string) {
+  const found = building ? places.filter(place => place.edifici.some(code => covers(code, building))) : []
+  return found.find(place => place.id === hint)
+    ?? found.sort((a, b) => a.edifici.length - b.edifici.length || a.id.localeCompare(b.id))[0]
+}
+
+export function sectorAt(sectors: Sector[], { x, z }: Point) {
+  return sectors.find(s => x >= s.x - s.width / 2 && x < s.x + s.width / 2 && z >= s.z - s.depth / 2 && z < s.z + s.depth / 2)
+}
+
+export const sectorName = (sector: Sector) => sector.nome.replace(/^[A-Z]\d+ · /, '')
+
+// The address place may have no outline: trust it for photos taken at its point.
+function atAddress(places: Place[], hint: string | undefined, point?: Point | null) {
+  const place = places.find(p => p.id === hint)
+  return place && !place.edifici.length && place.punto && point
+    && Math.hypot(point.x - place.punto[0], point.z - place.punto[1]) <= nearby ? place : undefined
+}
+
+export function whereIs({ places, sectors }: Atlas, { building, point, hint }: { building?: string; point?: Point | null; hint?: string }) {
+  const place = placeFor(places, building, hint) ?? atAddress(places, hint, point)
+  const sector = !place && point ? sectorAt(sectors, point) : undefined
+  return {
+    riferimento: place?.id ?? (sector && 'settore-' + sector.key),
+    luogo: (place?.nome ?? (sector && sectorName(sector)) ?? 'Cosenza').slice(0, 160),
+  }
+}
+
+export function missingText({ tipo, manca }: Place) {
+  if (!manca) return tipo === 'isolato' ? 'Ha già una frontale e uno scorcio.' : 'Ha già foto da terra.'
+  if (manca === 'entrambe') return tipo === 'isolato' ? 'Servono una frontale e uno scorcio.' : 'Serve una foto frontale o di scorcio.'
+  return manca === 'frontale' ? 'Manca una vista frontale.' : 'Manca uno scorcio.'
+}

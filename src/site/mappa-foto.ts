@@ -1,5 +1,6 @@
 import { cityPosition } from '../geo.ts'
 import type { Coordinates } from './gps.ts'
+import { covers, type Place, type Sector } from './luogo.ts'
 
 type Point = { x: number; z: number }
 type Line = { path: string; width: number }
@@ -8,9 +9,12 @@ type MapData = {
   labels: [string, number, number][]
   roads: Line[]
   rivers: Line[]
+  places: Place[]
+  sectors: Sector[]
 }
 const lines = (data: Line[]) => data.map(({ path, width }) => ({ path: new Path2D(path), width }))
 const position = (p: Coordinates) => cityPosition(p.latitude, p.longitude)
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
 
 export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string) => void) {
   const response = await fetch('./data/mappa-foto.json')
@@ -19,6 +23,15 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   const buildings = data.buildings.map(([id, path, left, top, right, bottom]) =>
     ({ id, path: new Path2D(path), left, top, right, bottom }))
   const byId = new Map(buildings.map(b => [b.id, b]))
+  const places = new Map(data.places.map(place => [place.id, place]))
+  const outlines = new Map(data.places.map(place =>
+    [place.id, buildings.filter(b => place.edifici.some(code => covers(code, b.id)))]))
+  const wanted = data.places.filter(place => place.manca)
+  const needed = [...new Set(wanted.flatMap(place => outlines.get(place.id)!))]
+  const marked = new Set(needed)
+  const plain = buildings.filter(b => !marked.has(b))
+  // Places without an outline are drawn as dots.
+  const dots = wanted.filter(place => place.punto && !outlines.get(place.id)!.length)
   const roads = lines(data.roads), rivers = lines(data.rivers)
   const context = canvas.getContext('2d')!
   const test = document.createElement('canvas').getContext('2d')!
@@ -28,12 +41,15 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   let selected: string | undefined
   let here: Point | null = null
   let progress = 0
+  let shown: { place?: Place; sector?: Sector; point?: Point } = {}
 
   function paint() {
     const ratio = canvas.width / width
     if (!ratio || !height) return
     const left = center.x - width / (2 * scale), top = center.z - height / (2 * scale)
     const right = left + width / scale, bottom = top + height / scale
+    const visible = (b: { left: number; top: number; right: number; bottom: number }) =>
+      !(b.right < left || b.left > right || b.top > bottom || b.bottom < top)
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
     context.clearRect(0, 0, width, height)
     context.save()
@@ -48,12 +64,28 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       }
     }
     context.lineWidth = .85 / scale
-    context.strokeStyle = '#9bada8'
-    context.fillStyle = '#c2ccc7'
-    for (const b of buildings) {
-      if (b.right < left || b.left > right || b.top > bottom || b.bottom < top) continue
-      context.fill(b.path, 'evenodd')
-      if (scale >= 1) context.stroke(b.path)
+    for (const [group, fill, stroke] of [[plain, '#c2ccc7', '#9bada8'], [needed, '#edbe6b', '#af721f']] as const) {
+      context.fillStyle = fill
+      context.strokeStyle = stroke
+      for (const b of group) {
+        if (!visible(b)) continue
+        context.fill(b.path, 'evenodd')
+        if (scale >= 1 || group !== plain) context.stroke(b.path)
+      }
+    }
+    const place = shown.place
+    for (const b of place ? outlines.get(place.id)! : []) {
+      context.lineWidth = 3 / scale
+      context.strokeStyle = '#8a4b0f'
+      context.stroke(b.path)
+    }
+    const sector = shown.sector
+    if (sector) {
+      context.setLineDash([9 / scale, 6 / scale])
+      context.lineWidth = 3 / scale
+      context.strokeStyle = '#8a4b0f'
+      context.strokeRect(sector.x - sector.width / 2, sector.z - sector.depth / 2, sector.width, sector.depth)
+      context.setLineDash([])
     }
     const target = selected && byId.get(selected)
     if (target) {
@@ -72,6 +104,26 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       }
     }
     context.restore()
+    const radius = scale < .5 ? 3.5 : 6
+    const screen = ([x, z]: [number, number]) => [(x - left) * scale, (z - top) * scale]
+    context.lineWidth = 2
+    for (const { punto } of dots) {
+      const [px, py] = screen(punto!)
+      if (px < -radius || px > width + radius || py < -radius || py > height + radius) continue
+      context.beginPath()
+      context.arc(px, py, radius, 0, 2 * Math.PI)
+      context.fillStyle = '#e0a23c'
+      context.strokeStyle = '#fff'
+      context.fill()
+      context.stroke()
+    }
+    if (place?.punto && !outlines.get(place.id)!.length) {
+      context.beginPath()
+      context.arc(...screen(place.punto) as [number, number], radius + 6, 0, 2 * Math.PI)
+      context.strokeStyle = '#8a4b0f'
+      context.lineWidth = 3
+      context.stroke()
+    }
     context.textAlign = 'center'
     context.font = '750 13px Manrope, sans-serif'
     context.lineWidth = 4
@@ -89,10 +141,11 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       context.fillText(name, px, py)
       labels.push([px, py, w])
     }
-    if (here) {
+    for (const [point, color] of [[here, '#177aba'], [shown.point, '#135b51']] as const) {
+      if (!point) continue
       context.beginPath()
-      context.arc((here.x - left) * scale, (here.z - top) * scale, 7, 0, 2 * Math.PI)
-      context.fillStyle = '#177aba'
+      context.arc((point.x - left) * scale, (point.z - top) * scale, 7, 0, 2 * Math.PI)
+      context.fillStyle = color
       context.fill()
       context.stroke()
     }
@@ -102,10 +155,20 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   }
 
   function move(x: number, z: number, zoom = scale) {
-    center.x = Math.min(1400, Math.max(-3120, x))
-    center.z = Math.min(500, Math.max(-4300, z))
-    scale = Math.min(10, Math.max(.12, zoom))
+    center.x = clamp(x, -3120, 1400)
+    center.z = clamp(z, -4300, 500)
+    scale = clamp(zoom, .12, 10)
     paint()
+  }
+  const world = (px: number, py: number) => ({ x: center.x + (px - width / 2) / scale, z: center.z + (py - height / 2) / scale })
+  // Zoom so that `at`, a point of the map, stays under the canvas pixel (px, py).
+  function zoomAround(px: number, py: number, zoom: number, at = world(px, py)) {
+    const next = clamp(zoom, .12, 10)
+    move(at.x - (px - width / 2) / next, at.z - (py - height / 2) / next, next)
+  }
+  function fit(box: { left: number; top: number; right: number; bottom: number }, share: number, least: number) {
+    const zoom = Math.min(width * share / Math.max(box.right - box.left, 1), height * share / Math.max(box.bottom - box.top, 1))
+    move((box.left + box.right) / 2, (box.top + box.bottom) / 2, clamp(zoom, least, 6))
   }
   function resize() {
     width = canvas.clientWidth
@@ -120,31 +183,75 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       && test.isPointInPath(b.path, x, z, 'evenodd'))
   }
   function pick(px: number, py: number) {
-    const x = center.x + (px - width / 2) / scale
-    const z = center.z + (py - height / 2) / scale
+    const { x, z } = world(px, py)
     const b = hit(x, z)
     if (b) onSelect(b.id)
     else move(x, z, Math.min(5, scale * 1.4))
   }
+
+  // One finger drags or taps, two fingers drag and zoom. A touch that ever had a second finger never taps.
+  const fingers = new Map<number, { x: number; y: number }>()
   let drag: { x: number; y: number; origin: Point; id: number; moved: boolean } | undefined
+  let pinch: { distance: number; scale: number; at: { x: number; z: number } } | undefined
+  const local = (x: number, y: number) => {
+    const rect = canvas.getBoundingClientRect()
+    return { x: x - rect.left, y: y - rect.top }
+  }
+  function grip() {
+    const [a, b] = [...fingers.values()]
+    const mid = local((a.x + b.x) / 2, (a.y + b.y) / 2)
+    return { ...mid, distance: Math.max(Math.hypot(a.x - b.x, a.y - b.y), 1) }
+  }
+  function begin() {
+    drag = undefined
+    if (fingers.size < 2) return pinch = undefined
+    const { x, y, distance } = grip()
+    pinch = { distance, scale, at: world(x, y) }
+  }
+  function lift(id: number) {
+    fingers.delete(id)
+    if (fingers.size > 1) return begin()
+    const [last] = fingers
+    drag = pinch && last ? { x: last[1].x, y: last[1].y, origin: { ...center }, id: last[0], moved: true } : undefined
+    pinch = undefined
+  }
   canvas.onpointerdown = e => {
-    if (!e.isPrimary || e.button !== 0) return
+    if (e.pointerType === 'mouse' && e.button !== 0) return
     canvas.setPointerCapture(e.pointerId)
-    drag = { x: e.clientX, y: e.clientY, origin: { ...center }, id: e.pointerId, moved: false }
+    fingers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    if (fingers.size === 1) drag = { x: e.clientX, y: e.clientY, origin: { ...center }, id: e.pointerId, moved: false }
+    else begin()
   }
   canvas.onpointermove = e => {
-    if (drag?.id !== e.pointerId) return
-    const dx = e.clientX - drag.x, dy = e.clientY - drag.y
-    if (Math.hypot(dx, dy) > 5) drag.moved = true
-    if (drag.moved) move(drag.origin.x - dx / scale, drag.origin.z - dy / scale)
+    const finger = fingers.get(e.pointerId)
+    if (!finger) return
+    finger.x = e.clientX
+    finger.y = e.clientY
+    if (pinch) {
+      const { x, y, distance } = grip()
+      zoomAround(x, y, pinch.scale * distance / pinch.distance, pinch.at)
+    } else if (drag?.id === e.pointerId) {
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y
+      if (Math.hypot(dx, dy) > 5) drag.moved = true
+      if (drag.moved) move(drag.origin.x - dx / scale, drag.origin.z - dy / scale)
+    }
   }
   canvas.onpointerup = e => {
-    if (drag?.id !== e.pointerId) return
-    const rect = canvas.getBoundingClientRect()
-    if (!drag.moved) pick(e.clientX - rect.left, e.clientY - rect.top)
-    drag = undefined
+    if (!fingers.has(e.pointerId)) return
+    const tap = drag?.id === e.pointerId && !drag.moved
+    lift(e.pointerId)
+    if (tap) {
+      const { x, y } = local(e.clientX, e.clientY)
+      pick(x, y)
+    }
   }
-  canvas.onpointercancel = () => { drag = undefined }
+  canvas.onpointercancel = e => lift(e.pointerId)
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault()
+    const { x, y } = local(e.clientX, e.clientY)
+    const lines = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1
+    zoomAround(x, y, scale * Math.exp(-e.deltaY * lines * (e.ctrlKey ? .01 : .002)))
+  }, { passive: false })
   const zoom = (factor: number) => move(center.x, center.z, scale * factor)
   canvas.onkeydown = event => {
     switch (event.key) {
@@ -166,6 +273,12 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   void document.fonts.ready.then(paint)
   canvas.dataset.ready = 'true'
   return {
+    atlas: { places: data.places, sectors: data.sectors },
+    centerOf(id: string): Point | undefined {
+      const b = byId.get(id)
+      return b && { x: (b.left + b.right) / 2, z: (b.top + b.bottom) / 2 }
+    },
+    buildingsOf: (id: string) => outlines.get(id)?.map(b => b.id) ?? [],
     locate(p: Coordinates, follow: boolean) {
       here = position(p)
       if (here && follow) move(here.x, here.z, Math.max(scale, 3))
@@ -177,6 +290,35 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       const pt = gps && position(gps)
       if (b) move((b.left + b.right) / 2, (b.top + b.bottom) / 2, Math.max(scale, 3))
       else if (pt) move(pt.x, pt.z, Math.max(scale, 3))
+    },
+    showPlace(id: string) {
+      const place = places.get(id)
+      if (!place) return
+      shown = { place }
+      const group = outlines.get(id)!
+      if (group.length) {
+        fit({
+          left: Math.min(...group.map(b => b.left)), top: Math.min(...group.map(b => b.top)),
+          right: Math.max(...group.map(b => b.right)), bottom: Math.max(...group.map(b => b.bottom)),
+        }, .6, 1)
+      } else if (place.punto) move(place.punto[0], place.punto[1], Math.max(scale, 3))
+      else paint()
+      return place
+    },
+    showSector(key: string) {
+      const sector = data.sectors.find(s => s.key === key)
+      if (!sector) return
+      shown = { sector }
+      fit({ left: sector.x - sector.width / 2, right: sector.x + sector.width / 2, top: sector.z - sector.depth / 2, bottom: sector.z + sector.depth / 2 }, .9, .2)
+      return sector
+    },
+    showPoint(x: number, z: number) {
+      shown = { point: { x, z } }
+      move(x, z, Math.max(scale, 3))
+    },
+    clearReference() {
+      shown = {}
+      paint()
     },
     select(id: string | undefined, count: number) {
       selected = id

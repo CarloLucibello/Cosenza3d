@@ -46,12 +46,27 @@ function geometry() {
   }
 }
 
+// A block needs a front and a corner view, any other place one of the two. A zone-level position proves nothing.
+function manca({ tipo, views, puntoIndicativo }) {
+  const [front, corner] = [views.frontale, views.scorcio].map(photos => photos.length > 0 && !puntoIndicativo)
+  if (tipo === 'isolato') return front && corner ? null : front ? 'scorcio' : corner ? 'frontale' : 'entrambe'
+  return front || corner ? null : 'entrambe'
+}
+
 export function mappaFoto() {
   const { buildings, roads, rivers } = geometry()
-  const labels = catalogo().filter(zone => zone.id !== 'atlante').flatMap(copertura)
+  const catalog = catalogo()
+  const atlas = catalog.find(z => z.id === 'atlante')
+  const entries = catalog.filter(zone => zone !== atlas).flatMap(copertura)
+  const labels = entries
     .filter(p => p.punto && /^(Piazza |Via |Corso |Viale |Largo |Stadio |Parco |Duomo|Chiesa )/.test(p.nome))
     .map(p => [p.nome.split(',')[0], ...p.punto])
-  return { buildings: buildings.map(b => [b.id, outline(b), ...bounds([b]).map(round)]), roads, rivers, labels }
+  const places = entries.filter(p => p.punto || p.sagome.length).map(p => ({
+    id: p.id, nome: p.nome, tipo: p.tipo, punto: p.punto ?? null, edifici: p.sagome, manca: manca(p), nota: p.sopralluogo,
+  }))
+  const sectors = griglia(entries).map(({ key, x, z, width, depth }) =>
+    ({ key, nome: atlas.luoghi[key].nome, x: round(x), z: round(z), width: round(width), depth: round(depth) }))
+  return { buildings: buildings.map(b => [b.id, outline(b), ...bounds([b]).map(round)]), roads, rivers, labels, places, sectors }
 }
 
 export function atlanteWeb(snapshot = JSON.parse(readFileSync(coperturaRaccoltaFile, 'utf8'))) {

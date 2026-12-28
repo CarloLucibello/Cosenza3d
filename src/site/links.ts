@@ -1,5 +1,6 @@
 import type { Pose } from '../flight.ts'
 import { city, contains } from '../areas.ts'
+import { publicSite } from './indirizzo.ts'
 
 export type View = [number, number, number, number, number]
 export type ReportKind = 'ricostruzione' | 'tecnico' | 'suggerimento' | 'foto'
@@ -20,6 +21,11 @@ export function webLink(value: string, limit: number) {
 
 export function poseView(pose: Pose): View {
   return [pose.x, pose.y, pose.z, pose.heading, pose.pitch]
+}
+
+export function readReference(query: URLSearchParams) {
+  const reference = query.get('riferimento')
+  return reference && /^[a-z0-9_-]{1,140}$/.test(reference) ? reference : null
 }
 
 export function readView(query: URLSearchParams): View | null {
@@ -56,6 +62,20 @@ export function reportHref({ name, reference, view, walking, kind = 'ricostruzio
   return href('segnala.html', params)
 }
 
+export function photoHref({ reference, view }: { reference?: string | null, view?: View | null } = {}) {
+  const params = new URLSearchParams()
+  if (reference) params.set('riferimento', reference)
+  if (view) params.set('view', view.join(','))
+  return href('fotografa.html', params)
+}
+
+// Photos used to be sent from segnala.html: old addresses keep only the place and the view.
+export function legacyPhotoHref(search: string) {
+  const query = new URLSearchParams(search)
+  if (query.get('tipo') !== 'foto' && !query.has('rilievo')) return null
+  return photoHref({ reference: readReference(query), view: readView(query) })
+}
+
 export function publicViewHref(view: View, walking = false) {
-  return 'https://carlolucibello.github.io/cosenza3d-play/?' + viewParams(view, walking).toString()
+  return publicSite + '?' + viewParams(view, walking).toString()
 }

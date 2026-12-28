@@ -16,6 +16,8 @@ body.capture { min-height: 100dvh }
 .zoom { right: 16px; bottom: 38px; display: grid }
 .zoom button, .group-nav button { border: none; background: transparent; padding: 0; width: 44px; height: 44px; font: 500 1.45rem/1 system-ui }
 .zoom button + button { border-top: 1px solid var(--line) }
+#map-legend { position: absolute; left: 16px; bottom: 50px; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: #ffffffdb; font-size: .72rem; font-weight: 750; line-height: 1 }
+#map-legend i { width: 12px; height: 12px; border-radius: 3px; background: #edbe6b; border: 1.5px solid #af721f }
 #photo-scale { position: absolute; left: 16px; bottom: 16px; font: 500 .71rem var(--mono); border: solid var(--ink); border-width: 0 2px 2px; padding: 2px; white-space: nowrap; text-align: center; background: #ffffffdb }
 .capture-panel { background: white; padding: clamp(22px, 3vw, 46px); display: grid; align-content: center; min-width: 0 }
 .capture-controls { min-width: 0; display: grid; gap: 15px }
@@ -23,6 +25,9 @@ body.capture { min-height: 100dvh }
 .capture .eyebrow { color: #296653 }
 .capture h1 { font-size: clamp(1.9rem, 3vw, 2.45rem); letter-spacing: -.05em }
 #tip { color: #40545c; font-size: 1rem; line-height: 1.45 }
+#place-card { display: grid; gap: 2px; padding: 9px 12px; border-left: 4px solid #edbe6b; border-radius: 0 8px 8px 0; background: #fbf4e3; font-size: .9rem; line-height: 1.4 }
+#place-name { font-size: 1rem }
+#place-note { color: var(--muted); font-size: .82rem }
 #capture-status { color: var(--green); font-size: .91rem; line-height: 1.45; overflow-wrap: anywhere }
 #capture-status:empty { display: none }
 #capture-status[data-error=true], #discard { color: #a63e36 }
@@ -44,7 +49,16 @@ body.capture { min-height: 100dvh }
 #strip img { width: 100%; height: 66px; object-fit: cover }
 #strip span { position: absolute; inset: 0 0 auto auto; width: 22px; background: #142a36d9; color: white; border-radius: 0 0 0 7px; font-size: 1rem }
 #strip button:disabled { opacity: 1 }
+#same { width: 100%; margin-top: 4px }
 #measure-label { display: grid; font-size: .85rem }
+#controls[data-state=thanks] > :not(#thanks, .capture-foot) { display: none }
+#thanks { display: grid; gap: 12px; padding: 20px; border: 2px solid var(--green); border-radius: 12px; background: #f1f8f3 }
+#thanks:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px }
+#thanks h2 { margin: 0; font-size: 1.5rem; letter-spacing: -.04em; line-height: 1.2 }
+#thanks p { margin: 0; line-height: 1.5; overflow-wrap: anywhere }
+#thanks-codes { font: .86rem/1.5 var(--mono) }
+#thanks-codes code { font: inherit; white-space: nowrap }
+#thanks .actions .button { flex: 1 1 150px }
 #unselect, #discard { font-size: .82rem; padding: 0; min-height: 36px }
 #confirm-discard { max-width: min(390px, 94vw); border-radius: 16px; border: none; color: var(--ink) }
 #confirm-discard p { margin-block: 16px }

@@ -1,21 +1,25 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { cameraAngles, groupGallery, nextShot, shotMetadata, streetStep } from '../src/site/serie.ts'
+import { mappaFoto, atlanteWeb } from '../scripts/atlante-web.mjs'
+import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
+import { catalogo } from '../scripts/riferimenti.mjs'
 import { quality } from '../src/site/fotocamera.ts'
+import { missingText, whereIs } from '../src/site/luogo.ts'
+import { bytes, cameraAngles, groupGallery, nextShot, regroup, shotMetadata, streetStep } from '../src/site/serie.ts'
 
 const gps = { latitude: 39.30224, longitude: 16.25223 }
 const near = { ...gps, latitude: gps.latitude + .000027 }
 const far = { ...gps, latitude: gps.latitude + .003 }
 const shot = id => ({ id, fingerprint: id })
-const photo = (time, point = null) => ({
-  original: { size: 2 }, review: { size: 1 }, date: time ? '2026-03-08' : '',
-  localTime: time && '2026-03-08T' + time, gps: point, direction: null, north: '', width: 640, height: 480,
+const photo = (time, point = null, date = '2026-03-08') => ({
+  original: { size: 2 }, review: { size: 1 }, date: time ? date : '',
+  localTime: time && date + 'T' + time, gps: point, direction: null, north: '', width: 640, height: 480,
 })
 
 test('la galleria separa ora, luogo e scatti senza data mantenendo l’ordine fra questi ultimi', () => {
   const photos = new Map([
     ['b', photo('10:07:08', near)], ['e', photo('')], ['a', photo('10:07:04', gps)],
-    ['d', photo('10:08:17', far)], ['c', photo('10:08:16', gps)], ['f', photo('')],
+    ['d', photo('10:11:17', far)], ['c', photo('10:11:16', gps)], ['f', photo('')],
   ])
   const groups = groupGallery([...photos.keys()].map(shot), photos)
   assert.deepEqual(groups.map(g => g.shots.map(s => s.id)), [['a', 'b'], ['c'], ['d'], ['e', 'f']])
@@ -24,6 +28,21 @@ test('la galleria separa ora, luogo e scatti senza data mantenendo l’ordine fr
   assert.equal(meta[0].latitudine, undefined)
   assert.equal(meta[0].istante, undefined)
   assert.equal(shotMetadata(groups[0], photos)[0].gps_origine, 'foto')
+})
+
+test('dieci foto senza GPS a un minuto l’una dall’altra restano una serie, il giorno o gli spostamenti la dividono', () => {
+  const minute = i => '10:' + String(i).padStart(2, '0') + ':00'
+  const photos = new Map(Array.from({ length: 10 }, (_, i) => [String(i), photo(minute(i))]))
+  assert.equal(groupGallery([...photos.keys()].map(shot), photos).length, 1)
+  photos.set('next', photo(minute(11), null, '2026-03-09'))
+  photos.set('late', photo('14:00:00'))
+  assert.deepEqual(groupGallery([...photos.keys()].map(shot), photos).map(g => g.shots.length), [10, 1, 1])
+})
+
+test('un file solo vale una volta nel limite del volume', () => {
+  const file = { size: 5 }
+  assert.equal(bytes({ original: file, review: file }), 5)
+  assert.equal(bytes({ original: file, review: { size: 2 } }), 7)
 })
 
 test('ogni ottava foto è riservata dopo il riordino, con precisione e inclinazione dello scatto', () => {
@@ -62,4 +81,56 @@ test('la guida tiene conto del passo, del tempo, della sosta e di un GPS poco pr
   assert.match(quality(new Uint8Array(64), 8), /scura/)
   assert.match(quality(new Uint8Array(64).fill(100), 8), /dettagli/)
   assert.equal(quality(Uint8Array.from({ length: 64 }, (_, i) => i % 2 * 255), 8), undefined)
+})
+
+const atlas = mappaFoto()
+const catalog = catalogo()
+const accepted = id => Object.keys(coperturaPubblica({ [id]: 1 }, catalog)).length === 1
+
+test('riferimenti e settori della mappa sono quelli accettati dalla raccolta', () => {
+  assert.ok(atlas.places.length > 200 && atlas.sectors.length === 88)
+  for (const { id } of atlas.places) assert.ok(/^[a-z0-9_-]{1,140}$/.test(id) && accepted(id), id)
+  for (const { key } of atlas.sectors) assert.ok(accepted('settore-' + key), key)
+})
+
+test('a un luogo manca ciò che l’atlante conta come mancante', () => {
+  const byId = new Map(atlanteWeb().places.map(p => [p.id, p]))
+  const needs = p => !!p.puntoIndicativo || Number(p.counts.frontale > 0) + Number(p.counts.scorcio > 0) < (p.tipo === 'isolato' ? 2 : 1)
+  for (const place of atlas.places) assert.equal(place.manca !== null, needs(byId.get(place.id)), place.id)
+  assert.match(missingText({ tipo: 'isolato', manca: 'scorcio' }), /scorcio/)
+})
+
+test('la serie ha il luogo che contiene l’edificio, altrimenti il settore, e il testo non nomina l’edificio', () => {
+  const place = (id, edifici, punto = null) => ({ id, nome: 'Luogo ' + id, tipo: 'isolato', punto, edifici, manca: null, nota: '' })
+  const places = [place('grande', ['x1', 'x2', 'x3']), place('piccolo', ['x1']), place('indirizzo', ['x1:2', 'x4']), place('senza', [], [100, 100])]
+  const sectors = [{ key: 'f5', nome: 'F5 · Via Roma', x: 0, z: 0, width: 400, depth: 400 }]
+  const atlante = { places, sectors }
+  assert.equal(whereIs(atlante, { building: 'x1:1' }).riferimento, 'piccolo')
+  assert.equal(whereIs(atlante, { building: 'x1:2' }).riferimento, 'piccolo')
+  assert.equal(whereIs(atlante, { building: 'x1:2', hint: 'indirizzo' }).riferimento, 'indirizzo')
+  assert.equal(whereIs(atlante, { building: 'x9', point: { x: 90, z: 90 }, hint: 'indirizzo' }).riferimento, 'settore-f5')
+  assert.deepEqual(whereIs(atlante, { point: { x: 110, z: 100 }, hint: 'senza' }), { riferimento: 'senza', luogo: 'Luogo senza' })
+  assert.deepEqual(whereIs(atlante, { point: { x: 150, z: 100 }, hint: 'senza' }), { riferimento: 'settore-f5', luogo: 'Via Roma' })
+  assert.deepEqual(whereIs(atlante, { point: { x: 900, z: 0 } }), { riferimento: undefined, luogo: 'Cosenza' })
+  assert.equal(whereIs({ places: [place('lungo', ['x1'])].map(p => ({ ...p, nome: 'N'.repeat(200) })), sectors }, { building: 'x1' }).luogo.length, 160)
+  for (const p of atlas.places.filter(p => p.edifici.length)) {
+    const found = whereIs(atlas, { building: p.edifici[0], hint: p.id })
+    assert.equal(found.riferimento, p.id)
+    assert.equal(found.luogo, p.nome.slice(0, 160))
+    assert.ok(accepted(found.riferimento))
+  }
+  for (const s of atlas.sectors) {
+    const found = whereIs(atlas, { point: { x: s.x, z: s.z } })
+    assert.equal(found.riferimento, 'settore-' + s.key)
+    assert.ok(accepted(found.riferimento) && !found.luogo.startsWith(s.key.toUpperCase()))
+  }
+})
+
+test('una foto che spezza una serie non ne raddoppia l’identificativo', () => {
+  const photos = new Map([['a', photo('10:00:00', gps)], ['b', photo('10:02:00', gps)], ['c', photo('10:01:00', far)]])
+  const previous = [{ id: 'serie', mode: 'galleria', building: 'palazzo', shots: [shot('a'), shot('b')] }]
+  const groups = regroup(previous, shot('c'), photos)
+  assert.deepEqual(groups.map(g => g.shots.map(s => s.id)), [['a'], ['c'], ['b']])
+  assert.equal(new Set(groups.map(g => g.id)).size, 3)
+  assert.deepEqual(groups.map(g => g.building), ['palazzo', undefined, 'palazzo'])
 })

@@ -1,6 +1,6 @@
-import type { PreparedPhoto } from './foto.ts'
+import { single, type PreparedPhoto } from './foto.ts'
 import type { Coordinates } from './gps.ts'
-import { photoDraftStore } from './bozza-rilievo.ts'
+import { photoDraftStore } from './bozza-foto.ts'
 
 export const modes = { libera: 'Libera', palazzo: 'Palazzo', strada: 'Strada', rilievo: 'Rilievo', galleria: 'Galleria' }
 export type Mode = keyof typeof modes
@@ -19,14 +19,16 @@ export type Collection = {
   groups: Series[]
   credit: string
   wifi: boolean
+  // The place the person came for, from the address: it wins when a building belongs to several places.
+  hint?: string
 }
 
-export const drafts = photoDraftStore<Collection>('cosenza3d-serie', 'cosenza3d-bozza-serie')
+export const drafts = photoDraftStore<Collection>()
 export const maxShots = 60
 export const maxBytes = 600_000_000
 export const steps = ['Parti dall’angolo sinistro', 'Spostati di fronte', 'Vai all’angolo destro', 'Avvicinati al piano terra']
 export const role = (index: number) => (index + 1) % 8 ? 'rilievo' : 'verifica'
-export const bytes = (photo: PreparedPhoto) => photo.original.size + photo.review.size
+export const bytes = (photo: PreparedPhoto) => photo.original.size + (single(photo) ? 0 : photo.review.size)
 export const distance = (a: Coordinates, b: Coordinates) =>
   111_195 * Math.hypot(a.latitude - b.latitude, (a.longitude - b.longitude) * Math.cos((a.latitude + b.latitude) * Math.PI / 360))
 
@@ -42,7 +44,7 @@ export function groupGallery(shots: Shot[], photos: Map<string, PreparedPhoto>) 
     const group = groups.at(-1)
     if (!group || !previous || group.shots.length >= maxShots || volume + bytes(current) > maxBytes
       || current.date !== previous.date || Boolean(current.localTime) !== Boolean(previous.localTime)
-      || time(current) - time(previous) > 30_000
+      || time(current) - time(previous) > 180_000
       || (lastGps && current.gps && distance(lastGps, current.gps) > 45)) {
       groups.push({ id: crypto.randomUUID(), mode: 'galleria', shots: [] })
       volume = 0
@@ -54,6 +56,18 @@ export function groupGallery(shots: Shot[], photos: Map<string, PreparedPhoto>) 
     if (current.gps) lastGps = current.gps
   }
   return groups
+}
+
+// A new photo can split a series in two: both keep the building, only the first keeps the id.
+export function regroup(previous: Series[], shot: Shot, photos: Map<string, PreparedPhoto>) {
+  const taken = new Set<string>()
+  return groupGallery([...previous.flatMap(g => g.shots), shot], photos).map(series => {
+    const old = previous.find(o => o.shots.some(s => series.shots.some(t => t.id === s.id)))
+    if (!old) return series
+    const id = taken.has(old.id) ? series.id : old.id
+    taken.add(id)
+    return { ...series, id, building: old.building, measures: old.measures }
+  })
 }
 
 export function shotMetadata(series: Series, photos: Map<string, PreparedPhoto>) {

@@ -1,0 +1,64 @@
+name: Controlli
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    # The last four patterns bring back what tests and build read from docs/.
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - 'docs/riferimenti/**'
+      - 'docs/verifica-fronti/**'
+      - 'docs/strati/metro.json'
+      - 'docs/informativa.env'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controlli-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controlla:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check:world
+      # The city folder is named after a hash of its sources, so the same key finds it ready.
+      - name: Calcola la chiave della città
+        id: citta
+        run: |
+          node --input-type=module - <<'JS' >> "$GITHUB_OUTPUT"
+          import { createHash } from 'node:crypto'
+          import { readFileSync } from 'node:fs'
+          import { sources } from './scripts/citta.mjs'
+          const hash = createHash('sha256')
+          for (const path of sources()) { hash.update(path); hash.update(readFileSync(path)) }
+          console.log('chiave=' + hash.digest('hex').slice(0, 16))
+          JS
+      - uses: actions/cache@v6
+        with:
+          path: .cache/citta
+          key: citta-${{ steps.citta.outputs.chiave }}
+      - run: npm run build
+      - run: npm run check:site
+      - name: Conserva le catture
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: catture
+          path: .cache/collaudo
+          if-no-files-found: ignore
+          retention-days: 7

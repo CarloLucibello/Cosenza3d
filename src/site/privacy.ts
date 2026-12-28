@@ -13,5 +13,6 @@ if (collectionEnabled) {
   } else {
     document.getElementById('privacy-collaudo')!.hidden = false
   }
+  if (import.meta.env.VITE_TURNSTILE_SITE_KEY) document.getElementById('privacy-antibot')!.hidden = false
   document.getElementById(location.hash.slice(1))?.scrollIntoView()
 }
