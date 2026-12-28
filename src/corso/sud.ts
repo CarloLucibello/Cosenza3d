@@ -19,7 +19,7 @@ const replace = [
 
 const cream: Look = {
   wall: '#d5c8ad', base: '#cabea8', trim: '#6f6e73', slabs: '#d0c8b7', shutters: '#5b6069', frames: '#e8e6e0',
-  rail: 'iron', railColor: '#2b2a2c', boards: false, head: 2.95, balconyWidth: 3.1, balconyOut: 1,
+  rail: 'iron', railColor: '#2b2a2c', boards: false, head: 2.95, balconyWidth: 3.1, balconyOut: 1, shutterPanels: true,
 }
 const creamStoreys: Side['storeys'] = [undefined, undefined, { head: 2.65 }]
 
@@ -190,14 +190,14 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.9 },
   },
-  // visto: webcam 2022: ocra sporco, 3 piani sopra uno zoccolo di negozi, persiane marroni, tetto a falde con abbaini, lato lungo su Via Piave; fronte sul Corso di 20 m, 5 campate stimate
+  // Foto serali del 28 dicembre: due piani sopra gli archi e ringhiere chiare. Stimate le cinque campate e le altezze interne, a gronda invariata.
   {
     name: "Palazzo ocra d'angolo con Via Piave, Corso (est) 3",
     ring: [[-280.9, -649.9], [-301.9, -641.8], [-294.1, -622.8], [-281.0, -628.1], [-280.1, -626.3], [-272.5, -629.4]],
-    ground: 5, floor: 3.09, floors: 3,
-    look: { wall: '#c8a864', trim: '#d9c795', base: '#bfa56c', shutters: '#5c3c28', rail: 'iron', railColor: '#35302c', bands: true, hood: true },
+    ground: 5, floor: 4.635, floors: 2,
+    look: { wall: '#d7ab59', trim: '#eadfc6', base: '#d1ac6c', shutters: '#685140', shutterPanels: true, rail: 'bars', railColor: '#e2ded1', bands: 'continuous', hood: true, head: 2.95 },
     sides: {
-      1: { shops: 'SSPSS', rows: ['WBWBW', 'BWBWB', 'WWWWW'] },
+      1: { shops: 'AAQAA', front: 3.1, rows: ['WBWBB', 'BWBWB'] },
       3: { rear: true },
       5: { rear: true },
     },
