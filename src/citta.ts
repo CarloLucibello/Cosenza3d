@@ -98,7 +98,8 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const upper=buildNorth(scene,uptown,link.buildings,ground,mobile)
   const slope=buildEast(scene,hillside,upper.near,ground,mobile)
   const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
-  const streets=roadSurface(roads,pavements)
+  const surface=classes && groundReader(classes)
+  const streets=roadSurface(roads,pavements,{surface,sidewalk})
   const covered=coveredGround(scene,ground), floored=coverReader(covered), open=openViews(cameras,ground)
   await terrain(scene,outer.terrain,[{photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
@@ -120,7 +121,6 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const seen=cars&&parked(cars,{ground,obstacle:solid,sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:(x,z)=>closed(x,z) || open(x,z,6.5,3.5)})
   const park=seen&&{spots:[...seen.spots],covered:seen.covered}
   const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets,park))
-  const surface=classes && groundReader(classes)
   if (seen && park) {
     furniture.push(...seen.spots.map(outline))
     vehicles(scene,park.spots,mobile)
@@ -134,7 +134,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const poleSite=(x:number,z:number)=>!tree(x,z,true) && (!surface || !['asfalto','cemento','lastre'].includes(surface(x,z)))
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid,mobile,poleSite,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
-  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered}))
+  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet}))
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&
     occupied(x,z)===-Infinity && sidewalk(x,z)===-Infinity && nearestWalk(x,z).distance>3},mobile))

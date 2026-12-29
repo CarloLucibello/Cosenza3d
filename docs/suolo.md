@@ -1,6 +1,6 @@
 # Suolo
 
-Il terreno attorno a chi gioca non è più la foto sfocata generata dai vettori: ogni quadrato di 2 m ha una classe, e la classe dà colore, grana e rilievo. Le strade seguono la classe accanto: cordolo dove c'è un marciapiede o un cortile pavimentato, bordo sfaldato dove c'è erba o terra.
+Ogni quadrato di 2 m attorno a chi gioca ha una classe che dà al terreno colore, grana e rilievo. Ai lati delle strade, i marciapiedi modellati e le classi del suolo determinano come la carreggiata si raccorda ai piazzali e alle banchine.
 
 ## Le classi
 
@@ -29,12 +29,18 @@ Sui fogli vicini `src/suolo.ts` interpola i colori dei quattro quadrati adiacent
 - I campi sportivi segnati nel bit 7 tengono il colore del foglio.
 - Le strade appiattiscono la normale: i triangoli di 5 m del terreno non fanno più gradini nella luce.
 
-`src/roadShader.ts` legge la classe accanto alla carreggiata (1,5 m oltre il bordo):
+### Il margine della carreggiata
 
-| Accanto | Bordo |
+In fase di build [`src/roadSurface.ts`](../src/roadSurface.ts) campiona entrambi i lati della strada ogni 4 m al massimo. Cerca il marciapiede modellato vicino al bordo. Per gli altri margini, tre letture della classe del suolo, fra 1,05 e 3,05 m oltre il bordo, distinguono un piazzale asfaltato, cemento o lastre, terreno scoperto e pareti vicine. Le letture comprendono i vertici, dove i due tratti dello stesso asse usano la stessa bisettrice. Il tipo di margine viaggia con gli assi stradali nelle tabelle già caricate dal terreno. Lo [shader](../src/roadShader.ts) interpola fra i campioni.
+
+| Superficie adiacente | Raccordo |
 |---|---|
-| asfalto, lastre, cemento, casa | cordolo basso da 14 cm (pietre mancanti 1 su 25, qualcuna macchiata) o canaletta di cemento a filo |
-| ghiaia, terra, erba, incolto | asfalto che si sfalda nella banchina |
+| Marciapiede modellato | Il manto arriva sotto il ciglio del marciapiede. Polvere e sedimenti si concentrano sul lato della carreggiata. |
+| Piazzale asfaltato | Le due superfici asfaltate si fondono entro una fascia di circa 1 m. |
+| Cemento, lastre o muro vicino | Una fascia minerale a raso larga circa 20 cm separa i materiali. |
+| Ghiaia, terra, erba o incolto | Il bordo irregolare passa a una fascia stretta di inerti e terra. Sulle scarpate la fascia arretra di al massimo 28 cm. |
+
+La vista di [via Berlinguer](riferimenti/quartieri-esterni.json), pubblicata a novembre 2023, mostra la banchina stretta, con la ghiaia subito sotto il guardrail. [La strada di Serra Spiga](riferimenti/ovest-urbano.json), pubblicata a settembre 2025, mostra lo stesso passaggio sul lato a valle e un margine netto presso i muri. La [foto dell’autostazione](riferimenti/quartieri-esterni.json) mostra l’accesso a raso alle corsie. Queste foto guidano il trattamento dei margini. Classi, larghezze e posizione dei singoli raccordi sono stimate. La rotatoria modellata di [Città 2000](places/citta2000.md) conserva i suoi cordoli documentati dalle foto del novembre 2024.
 
 L'asfalto ha inerti di 8–12 mm, rete di fessure fine nelle zone consumate, fessure lungo la corsia, corsie levigate dalle gomme e gocce d'olio presso il cordolo. In blocchi di 31 m ci sono rattoppi (rettangoli puliti di 1–4 m, anche due sovrapposti) e trincee dritte di 40–70 cm, lungo la corsia o di traverso, con la linea di sigillatura sui due bordi; i tombini stanno da un lato solo, contro il cordolo.
 
@@ -72,7 +78,7 @@ La [strada fra Serra Spiga e Mendicino e lo slargo di San Vito Alto](riferimenti
 
 [Il modello](../src/scarpate.ts) cerca tratti liberi lunghi almeno 10 m dove il terreno, a partire da 38 cm oltre la carreggiata, sale o scende di almeno 1,9 m in 3 m. Sul lato a monte aggiunge un muro con giunti e copertina. A valle dispone un guardrail a doppia onda, alto circa 90 cm, su un basamento dove il ciglio scende sotto la strada. Si interrompe prima degli incroci e degli ostacoli. Per le collisioni ogni tratto usa il contorno alla base e la quota dell'estremo più alto.
 
-Agli incroci si arrotonda l'angolo interno fra due direzioni diverse. Per filtrare le righe e i cordoli conta la larghezza del pixel attraverso la strada. Nelle curve viste di scorcio questo mantiene leggibile la riga bianca. Sul bordo si vedono la polvere contro il cordolo e la banchina irregolare dove l'asfalto incontra la terra. Sulle scarpate ripide il bordo asfaltato si restringe.
+Agli incroci si arrotonda l'angolo interno fra due direzioni diverse. Per filtrare le righe e i cordoli conta la larghezza del pixel attraverso la strada. Nelle curve viste di scorcio questo mantiene leggibile la riga bianca.
 
 ## Piazze e piazzali
 
@@ -98,4 +104,4 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 
 Un controllo a occhio su 60 ritagli (10 per zona: centro storico, Corso, collegamento, ovest, nord, est), ortofoto accanto alle classi: circa 8 su 60 hanno un errore in parte della scena (bosco letto come prato, sterrato come asfalto, campo di tennis come asfalto, piazzale chiaro come asfalto), nessuno è del tutto sbagliato. Otto punti dove i prati inventati dal vecchio foglio sono diventati cortili sono stati ricontrollati sull'ortofoto 2024: le classi erano giuste.
 
-Sul telefono il raster e la grana occupano 8 MB di texture. Il download comprende 670 kB di classi e 208 kB di dettaglio. Le piazze riusano la stessa mappa di dettaglio. Il programma del terreno vicino usa 11 campionatori con l'ombra e 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).
+Sul telefono il raster e la grana occupano 8 MB di texture. Il download comprende 670 kB di classi e 208 kB di dettaglio. Le piazze riusano la stessa mappa di dettaglio. Con i profili dei margini il file stradale passa da 283 a 348 kB compressi e usa 0,26 MB di texture in più. Il programma del terreno vicino usa 11 campionatori con l'ombra e 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).

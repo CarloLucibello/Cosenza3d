@@ -203,3 +203,41 @@ node scripts/views.mjs .cache/particolari "otto=-1385.30,261.66,-1764.27,160.86,
   "salita=walk:-1275,449,70,-7" \
   "discesa=walk:-1230,434,252,-9"
 ```
+
+## Margini della strada e percorsi fino alle soglie, 29 dicembre 2026
+
+Le tavole usano la stessa inquadratura e la stessa ora su `279fea7` e sulla build proposta.
+
+- Su 8.921 tratti campionati l’asfalto può proseguire a raso nel piazzale, accostarsi a un marciapiede modellato o finire contro la banchina. La regola dà un bordo più regolare sulle strade di collina. [Viste dei margini](../volo/strati/margini-asfalto.jpg) · [Dati e regole](../suolo.md#il-margine-della-carreggiata)
+- Su computer le scale passano da 189 a 200 e le aperture servite da 292 a 304. Tre raccordi a raso coprono in tutto 9,9 m. Il collaudo con le collisioni compresse percorre le 200 scale su entrambi i profili, con un salto massimo di 26 cm. Restano 551 soglie stimate oltre 36 cm. [Viste degli accessi](../volo/strati/margini-accessi.jpg) · [Controllo ripetibile](../accessi.md#controllo-ripetibile)
+
+### Prove alla cieca e correzioni
+
+Un revisore indipendente ha confrontato le 64 viste fisse con la base `11ad67d`, prima dell’integrazione delle modifiche agli alberi e alle leve touch. I quattro controlli identici hanno ricevuto voti uguali e un pari. Il suolo è il primo difetto in 15 viste a piedi su 28, contro 20 prima. Nelle 24 coppie con foto è il primo difetto in tre viste in entrambe le versioni. Il giudizio di un solo revisore dà un’indicazione sui margini. La prova con chi conosce la città resta in [#73](https://github.com/CarloLucibello/Cosenza3d/issues/73).
+
+| Prima prova | Viste | Voto prima | Voto dopo | Preferita la nuova | Preferita la precedente | Pari |
+|---|---:|---:|---:|---:|---:|---:|
+| A piedi | 28 | 5,18 | 5,64 | 14 | 3 | 11 |
+| Con foto | 24 | 4,71 | 4,67 | 0 | 1 | 23 |
+| In volo | 12 | 6,17 | 6,17 | 0 | 0 | 12 |
+
+La foto del Municipio mostra un cordolo sotto i dissuasori. La modifica ha ripristinato il trattamento fotografico in quel tratto e aggiunto una fascia minerale stretta ai margini vicini alle pareti. La regola per gli accessi ha scartato una fascia di lastre che avrebbe attraversato un piazzale già asfaltato.
+
+Il revisore ha poi ricontrollato otto viste con lettere riassegnate. Nelle due coppie con foto e nei due controlli ha dato pari. Nelle sei viste a piedi si contano tre preferenze per versione. L’isola vicino a via Padre Giglio, il passaggio davanti ai negozi di via Ariosto e la curva da Corso Vittorio Emanuele II sono i tre casi in cui il trattamento precedente era più leggibile. I tre tratti usano quel trattamento con una transizione di 8 m verso il resto della strada. Sono state ricatturate anche le altre 47 pose fotografiche del catalogo per verificare la resa fuori dal campione.
+
+Per ricalcolare i due conteggi usa i giudizi archiviati con i semi 1901 e 1961. Il secondo gruppo comprende le viste ritoccate e si legge separatamente.
+
+```sh
+npm run metro -- esito docs/strati/giudizi/margini-2026-12-29/1
+npm run metro -- esito docs/strati/giudizi/margini-2026-12-29/2
+```
+
+Le pose delle tavole si ripetono con questi comandi su ciascuna build.
+
+```sh
+npm run metro -- cattura .cache/tavole viste piedi-est-2 piedi-est-3 piedi-nord-1
+node scripts/views.mjs .cache/tavole \
+  "raccordo-nord=walk:-1044.62,-2288.28,-115.34,-14" \
+  "raccordo-ovest=walk:-2683.80,-257.21,139.34,-14" \
+  "scala-marciapiede=walk:-997.96,-877.99,-117.24,-12"
+```
