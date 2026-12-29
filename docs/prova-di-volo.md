@@ -677,6 +677,22 @@ I blocchi compressi per telefono passano da 89,10 a 106,80 MB, quelli per comput
 
 Nel confronto di 71 pose nella vecchia area restano uguali strade ed edifici. Cambiano le forme sorteggiate degli alberi, i colori delle auto e lo sfondo verso nord. [Confronto prima e dopo](volo/rende-confronto.jpg): nelle riprese "prima" il limite di volo è disattivato, per avere la stessa inquadratura. Resta da misurare il costo su un telefono fisico.
 
+## Tre facciate del centro storico
+
+Massimi del 29 dicembre 2026 in Chromium con touch emulato, rispetto a `c1d2822`. Le [tre facciate](places/centro-storico.md) usano un blocco separato per i rilievi piccoli sul telefono. I dettagli si vedono entro 210 m, dove una sporgenza di 40 cm occupa circa un pixel.
+
+| Voli guidati | Centro prima | Centro dopo | Corso prima | Corso dopo |
+|---|---:|---:|---:|---:|
+| Chiamate di disegno | 301 | 303 | 301 | 301 |
+| Triangoli | 956.970 | 958.013 | 1.393.462 | 1.393.462 |
+| Chiamate con il ridisegno delle ombre | 704 | 719 | 813 | 818 |
+| Texture, MB stimati | 126 | 126 | 129 | 129 |
+| Geometrie, MB stimati | 83 | 83 | 120 | 120 |
+
+Il controllo confronta i MB arrotondati all’intero. Sul Corso il picco di geometrie richieste a WebGL passa da 120,28 a 120,47 MB. Con i rilievi sempre presenti arrivava a 120,75 MB. Il limite di 120 MB resta invariato e il margine per altri edifici è minimo.
+
+Su 304 pose in volo libero il picco di geometrie resta a 92 MB. Sopra Commenda, verso sud, si misurano 355 chiamate di disegno e 1.279.205 triangoli. I blocchi compressi per telefono occupano 106,84 MB, di cui 2,33 MB nel primo blocco.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

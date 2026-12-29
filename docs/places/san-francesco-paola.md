@@ -15,7 +15,7 @@ Foto usate come riferimento visivo (copie in `.cache/claude/san-francesco-paola/
 | Schede ICCD [chiesa](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14411791), [chiesa](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14412089), [convento](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14472187) | MiC, catalogo generale | non verificata | impianto, storia, foto d'epoca |
 | Ortofoto AGEA 2012 (Geoportale Nazionale), EUBUCCO | vedi banco comune | | posizioni in pianta |
 
-Non ho trovato una voce di Wikipedia italiana sulla chiesa né foto specifiche del SS. Salvatore oltre al portale visibile di taglio.
+Per il [Santissimo Salvatore](#chiesa-del-santissimo-salvatore) si usano anche le foto del vicolo, del fronte e del portale.
 
 ## Misure
 
@@ -26,7 +26,7 @@ Non ho trovato una voce di Wikipedia italiana sulla chiesa né foto specifiche d
 | Facciata | 14 m, coronamento piano a circa 20 m | larghezza EUBUCCO, altezza stimata dalle proporzioni |
 | Navata | gronda 16 m, colmo 19 m circa | stimata |
 | Quote assolute | tutte alzate di 4,8 m (campanile, navata, ali e annessi) | LiDAR: scarto mediano 0,0 m, medio 1,7 m |
-| Corpo nord, ali dell'Archivio, SS. Salvatore | gronde fra quota 254 e 258 m | stimate adattando una prospettiva alla foto panoramica (errore di pochi pixel sui punti noti) |
+| Corpo nord, ali dell'Archivio | gronde fra quota 254 e 258 m | stimate adattando una prospettiva alla foto panoramica (errore di pochi pixel sui punti noti) |
 | Pianta degli annessi | | misurata su ortofoto ed EUBUCCO |
 
 Il campanile coincide con la sagoma `-3`: la facciata guarda a sud, il campanile è al suo angolo ovest (schede ICCD e foto concordano). Gli 8,8 m di EUBUCCO sono errati.
@@ -47,3 +47,17 @@ Il campanile coincide con la sagoma `-3`: la facciata guarda a sud, il campanile
 ## Viste
 
 `obliqua.jpg`, `alto.jpg`, `ponte-alarico.jpg` (come `city.jpg`), `crati.jpg` (avvicinamento da sud-ovest).
+
+## Chiesa del Santissimo Salvatore
+
+La chiesa chiude a est lo spazio davanti all’Archivio. Il [fronte](../../src/places/san-francesco-paola/salvatore.ts) è largo 8,8 m e guarda a ovest. Il corpo conserva il contorno del modello precedente, la gronda a 260 m e il colmo a 262,7 m. La piccola croce arriva a quota 263,18 m.
+
+Le [foto 28–31, 40 e 41](../riferimenti/indice.md#arenella-e-spirito-santo_salvatore) su Wikimedia Commons coprono il periodo 2018–2022. La vista frontale di M&A e lo scorcio di Samuele1607 (CC BY-SA 4.0) distinguono la bifora dalle due finestre rettangolari più alte. I dettagli di Superchilum (CC BY-SA 4.0) e Asia (CC0) permettono di contare le scanalature degli stipiti e leggere i due intarsi sui battenti.
+
+Dal confronto con la larghezza della facciata stimiamo la luce del portale a 2,22 m, l’imposta dell’arco a 3,22 m sopra il suolo e la larghezza della cornice della bifora a 2,62 m. Gli archivolti sporgono fra 24 e 36 cm. Sopra l’architrave corre una lunetta cieca. Il lastricato del sagrato arriva a tutta la soglia.
+
+Restano stimate le campate sul fianco e la distribuzione delle chiazze d’intonaco. Le sculture e le iscrizioni sono semplificate. L’arco con le due campane nella foto 30 si trova in fondo al vicolo. La sua posizione in pianta resta da verificare.
+
+![Santissimo Salvatore dal sagrato, prima e dopo](../volo/pilota-salvatore.jpg)
+
+Dopo la build usa `npm run confronti -- salvatore-facciata salvatore-vicolo salvatore-portale`.

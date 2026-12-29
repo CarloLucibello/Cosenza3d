@@ -98,6 +98,7 @@ test('I marciapiedi della città stanno nel budget e lasciano libere le partenze
   const data=json('marciapiedi')
   const town=new Scene()
   const walk=sidewalks(town,data,cityGround,false,bank).surface
+  assert.equal(walk(103,-312),-Infinity,'Il cordolo lascia libero il portale del Santissimo Salvatore')
   const count=triangles(town.children)
   t.diagnostic(`${data.strips.length} strisce, ${count} triangoli, ${town.children.length} mesh`)
   assert.ok(count>0 && count<=350000)

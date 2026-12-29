@@ -321,6 +321,10 @@ def exclusions(ways, networks, ground):
     out.append(LineString(riverside + telesio + [[284, 301], [281, 309], [274, 318]]).buffer(3.2))
     out.append(Point(280.7, 325.1).buffer(12.5))  # ring in front of the Rendano
     out.append(LineString([[272.7, 331.4], [263.1, 339.4]]).buffer(4))
+    # The forecourt meets the kerb across the whole entrance to SS. Salvatore.
+    for area in json.loads((ROOT / "scripts/piazzali-rilievi.json").read_text()):
+        if area["id"] == "salvatore-sagrato":
+            add(area["ring"])
     # Duomo: the steps and the slope in front of the facade, frame of src/duomo/plan.ts.
     for e in ways.values():
         if e.get("tags", {}).get("name") == "Piazza Duomo":
