@@ -29,7 +29,7 @@ node --experimental-strip-types scripts/accessi.mjs --telefono
 node --experimental-strip-types tests/accessi.test.mjs
 ```
 
-[La misura](../scripts/accessi.mjs) apre due volte le collisioni compresse della stessa città, con e senza i nuovi accessi. Tiene fissi il terreno, le finestre sulle scarpate e tutti gli altri ostacoli. Per ciascuna delle 33.200 aperture stimate nell’area di gioco prova un punto a 55 cm dal muro, al centro della campata.
+[La misura](../scripts/accessi.mjs) apre due volte le collisioni compresse della stessa città, con e senza i nuovi accessi. Tiene fissi il terreno, le finestre sulle scarpate e tutti gli altri ostacoli. Prova un punto a 55 cm dal muro, al centro di ogni campata. La tabella riporta la misura sulle 33.200 aperture precedenti all’estensione a Rende.
 
 | Misura | Senza raccordi | Prima, computer · telefono | Ora, computer · telefono |
 |---|---:|---:|---:|
@@ -42,4 +42,32 @@ La prova segue l’asse delle 200 scale da 50 cm davanti alla porta fino a 35 cm
 
 Le geometrie sommano 31.992 triangoli su computer e 31.342 su telefono nell’intera città e sono visibili rispettivamente entro 150 e 85 m dai settori. Le collisioni occupano circa 11 kB in più su computer e 10 kB su telefono rispetto alla stessa città senza raccordi.
 
-La misura fino alla strada segue la direzione del portone. Un punto occupato, per esempio da un’auto, può avere un passaggio di lato. Restano da verificare le scale parallele alle facciate e le soglie su terreni troppo ripidi o con ostacoli.
+La misura sulle scale segue la direzione del portone. Restano da verificare le scale parallele alle facciate e le soglie su terreni troppo ripidi o con ostacoli.
+
+## Dalla soglia al marciapiede
+
+```sh
+node --experimental-strip-types scripts/sosta.mjs
+node --experimental-strip-types scripts/sosta.mjs --telefono
+```
+
+[Il controllo](../scripts/sosta.mjs) costruisce la città due volte, prima con le posizioni iniziali e poi con la [correzione della sosta](auto-e-arredo.md#sosta-davanti-alle-aperture). Usa le collisioni compresse del gioco, comprese le scale di ciascuna versione. Salva le posizioni, gli spostamenti e gli esiti per apertura in `.cache/sosta/computer/` o `.cache/sosta/telefono/`. Si ferma con errore se si perde una soglia praticabile o un percorso trovato prima.
+
+Il campione parte dalle 39.563 aperture stimate, incluse quelle di Rende. Prima della correzione 815 punti centrali sono impraticabili. Per isolare **621 casi** in cui l’auto fa la differenza, il controllo toglie le sole collisioni delle auto e tiene i punti che tornano liberi. In 607 casi il dislivello rispetto alla soglia è entro 36 cm. Di questi, 245 erano privi anche di un passaggio laterale con le auto presenti, fra cui 130 portoni dei tipi P, Q e F.
+
+La [ricerca](../scripts/percorsi-accessi.mjs) riparte con tutte le collisioni. Prova il centro e i due lati ogni 8 cm, lasciando 45 cm dagli stipiti. Cerca prima un arrivo diretto al marciapiede o al ciglio della strada. Se serve una deviazione esplora una griglia con passi di 12 cm nelle quattro direzioni, fino a circa 10 m in avanti e 5 m per lato. Ogni passo deve essere praticabile e superare al massimo 36 cm di dislivello. Un esito negativo può dipendere dai limiti della ricerca o dalla distanza della strada.
+
+### Risultati del 29 dicembre 2026
+
+Su computer e telefono i punti centrali impraticabili scendono **da 815 a 407**. Dei 408 liberati, 401 hanno anche un dislivello entro 36 cm. In Chromium, sugli stessi 621 punti, il gioco consente di atterrare alle coordinate richieste in 408 casi contro zero nella build precedente, sia su computer sia con telefono emulato. Le aperture senza un varco praticabile, nemmeno di lato, passano da 682 a 533. Le prime tre righe della tabella sono una dentro l’altra.
+
+| Aperture | Totale | Con varco prima | Con varco dopo | Con arrivo prima | Con arrivo dopo |
+|---|---:|---:|---:|---:|---:|
+| Campione | 621 | 362 | 511 | 249 | 350 |
+| Di cui in quota senza auto e senza varco iniziale | 245 | 0 | 146 | 0 | 95 |
+| Di cui portoni P, Q e F | 130 | 0 | 76 | 0 | 47 |
+| Altre aperture entro 15 m dalla vecchia o nuova posizione | 1.731 | 1.708 | 1.708 | 1.097 | 1.101 |
+
+Sulle 2.352 aperture controllate si guadagnano **105 collegamenti** e si conservano tutti i precedenti. Dei nuovi arrivi, 58 sono al marciapiede e 47 alla strada. In 11 casi il punto liberato è già sulla superficie di arrivo. Nel campione restano 102 aperture con ostacolo, 8 con una soglia troppo alta e 161 con un varco da cui la ricerca non trova l’arrivo.
+
+Le 16.733 autorimesse si controllano a parte. A 55 cm, 1 m, 1,5 m, 2 m e 2,5 m dal muro, lungo l’asse della serranda, si prova la quota a piedi. Tutti i 15.642 accessi inizialmente liberi sul computer e i 15.643 sul telefono restano liberi nei cinque punti. Questa prova non simula la manovra di un veicolo.

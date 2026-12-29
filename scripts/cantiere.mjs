@@ -36,5 +36,5 @@ export async function openSite(mobile) {
   const {setPhone}=await load('/src/telefono.ts'), {loadSurfaces}=await load('/src/materials.ts')
   setPhone(mobile)
   await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
-  return {load,city:async()=>(await load('/src/citta.ts')).buildCity({...survey(),classes:await readClasses()},mobile),close:()=>server.close()}
+  return {load,city:async(parkingCheck)=>(await load('/src/citta.ts')).buildCity({...survey(),classes:await readClasses()},mobile,parkingCheck),close:()=>server.close()}
 }

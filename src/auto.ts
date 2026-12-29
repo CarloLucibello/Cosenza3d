@@ -230,6 +230,16 @@ export type Parking={
   excluded:(x:number,z:number)=>boolean
 }
 
+export function carPose(x:number,z:number,front:number,ground:Ground) {
+  const c=Math.cos(front),s=Math.sin(front), y=ground(x,z)
+  const grade=(u:number,v:number)=>ground(x+u*c-v*s,z+u*s+v*c)-y
+  const slope=(grade(1.3,0)-grade(-1.3,0))/2.6, bank=(grade(0,.82)-grade(0,-.82))/1.64
+  if (Math.abs(slope)>.34 || Math.abs(bank)>.36) return
+  const forward=new THREE.Vector3(c,slope,s).normalize(), lateral=new THREE.Vector3(-s,bank,c)
+  const up=new THREE.Vector3().crossVectors(lateral,forward).normalize()
+  return new THREE.Matrix4().makeBasis(forward,up,lateral.crossVectors(forward,up)).setPosition(x,y,z)
+}
+
 /**
  * Places the cars read on the orthophoto where they were seen, as long as the game has a place for them: not over buildings or water, not on the
  * guided walk or the pedestrian streets, not on steep ground, nor on the sidewalks. Their count, paint and heading come from the data.
@@ -237,7 +247,7 @@ export type Parking={
 export function parked(fleet:Detections,{ground,obstacle,sidewalk,walk,excluded}:Parking) {
   const {count,bytes}=fleet, x=new Uint16Array(bytes.buffer,bytes.byteOffset,count), z=new Uint16Array(bytes.buffer,bytes.byteOffset+2*count,count)
   const heading=bytes.subarray(4*count,5*count), flags=bytes.subarray(5*count,6*count)
-  const spots:Spot[]=[], cloud=new Cloud<Point>(40)
+  const spots:Spot[]=[], detections:number[]=[], cloud=new Cloud<Point>(40)
   const dropped:Record<string,number>={walk:0,building:0,steep:0,sidewalk:0,excluded:0}
   const groups=palette.map(([,list])=>list)
   // The nine points of a car's rectangle that tell whether it stands on a pavement.
@@ -273,18 +283,14 @@ export function parked(fleet:Detections,{ground,obstacle,sidewalk,walk,excluded}
     // A corner may graze a wall: the positions have the error of the orthophoto.
     if (obstacle(...at(0,0))>-Infinity || [[a,b],[a,-b],[-a,b],[-a,-b],[a,0],[-a,0],[0,b],[0,-b]].filter(([u,v])=>obstacle(...at(u,v))>-Infinity).length>=3) { dropped.building++; continue }
     if ([[0,0],[a,0],[-a,0]].some(([u,v])=>walk(...at(u,v))<1.35)) { dropped.walk++; continue }
-    const y=ground(px,pz), grade=(u:number,v:number)=>ground(...at(u,v))-y
-    const slope=(grade(1.3,0)-grade(-1.3,0))/2.6, bank=(grade(0,.82)-grade(0,-.82))/1.64
-    if (Math.abs(slope)>.34 || Math.abs(bank)>.36) { dropped.steep++; continue }
+    const matrix=carPose(px,pz,front,ground)
+    if (!matrix) { dropped.steep++; continue }
     const rng=random(Math.imul(x[i]+1,73856093)^Math.imul(z[i]+1,19349663))
-    const forward=new THREE.Vector3(c,slope,s).normalize(), lateral=new THREE.Vector3(-s,bank,c)
-    const up=new THREE.Vector3().crossVectors(lateral,forward).normalize()
-    const matrix=new THREE.Matrix4().makeBasis(forward,up,lateral.crossVectors(forward,up))
-    matrix.setPosition(px,y,pz)
+    detections.push(i)
     spots.push({matrix,model,paint:tinted(groups[(flags[i]>>3)&15]??groups[0],rng)})
     cloud.add([px,pz])
   }
-  return {spots,dropped,covered:(px:number,pz:number)=>cloud.near(px,pz,24,p=>Math.hypot(p[0]-px,p[1]-pz)<24)}
+  return {spots,detections,dropped,covered:(px:number,pz:number)=>cloud.near(px,pz,24,p=>Math.hypot(p[0]-px,p[1]-pz)<24)}
 }
 
 /** The rectangle of a car on the ground, for the collisions. */
@@ -295,10 +301,10 @@ export function outline(spot:Spot):Obstacle {
 }
 
 /** Whether a car of this body at (x, z), facing `front`, would touch one of those already placed. */
-export function crowded(cars:Spot[],x:number,z:number,front:number,model:number) {
-  const mine=rectangle(x,z,front,specs[model],.15)
+export function crowded(cars:Spot[],x:number,z:number,front:number,model:number,margin=.15) {
+  const mine=rectangle(x,z,front,specs[model],margin)
   return cars.some(({matrix:{elements:m},model:other})=>{
-    const q=rectangle(m[12],m[14],Math.atan2(m[2],m[0]),specs[other??0],.15)
-    return Math.hypot(q.x-x,q.z-z)<6 && !apart(mine,q)
+    const q=rectangle(m[12],m[14],Math.atan2(m[2],m[0]),specs[other??0],margin)
+    return !apart(mine,q)
   })
 }

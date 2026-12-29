@@ -28,7 +28,8 @@ import { pavingReader, type Paving } from './piazzali.ts'
 import { stalls } from './stalli.ts'
 import { groundReader } from './classi.ts'
 import type { Lattice } from './riverbed.ts'
-import { outline, parked, vehicles, type Detections } from './auto.ts'
+import { outline, parked, vehicles, type Detections, type Parking } from './auto.ts'
+import { clearEntrances, type Move } from './sosta.ts'
 import { streetFurniture } from './arredo-strada.ts'
 import { corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './visite.ts'
 import { handPlaced, streetDetails, walkway } from './streets.ts'
@@ -80,8 +81,10 @@ function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]
   return (x:number,z:number)=>hand(x,z) || walkway(x,z) || landings.some(p=>Math.hypot(p.x-x,p.z-z)<7)
 }
 
+type ParkingCheck={original:boolean,record:(cars:Obstacle[],moves:Move[])=>void}
+
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,cars,classes,paving=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,cars,classes,paving=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean,check?:ParkingCheck):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -133,22 +136,29 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   // Cars are where the orthophoto shows them, 0.3 m from each other; the walls only stop them where they really are.
   const closed=noParking(roads,streets.kinds)
   const solid=spatialIndex([...structures,...barriers],.05)
-  const seen=cars&&parked(cars,{ground,obstacle:solid,sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:(x,z)=>closed(x,z) || open(x,z,6.5,3.5)})
+  const parking:Parking={ground,obstacle:solid,sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:(x,z)=>closed(x,z) || open(x,z,6.5,3.5)}
+  const seen=cars&&parked(cars,parking)
   const park=seen&&{spots:[...seen.spots],covered:seen.covered}
   const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets,park))
-  if (seen && park) {
-    furniture.push(...seen.spots.map(outline))
-    vehicles(scene,park.spots,mobile)
-    if (surface) {
-      streets.addParking(stalls(seen.spots,ground,(x,z)=>surface(x,z)==='asfalto' && sidewalk(x,z)===-Infinity &&
-        solid(x,z)===-Infinity && !floored(x,z) && streets.clear(undefined,[x,z],.35)))
-    }
-  }
+  const rows=seen && surface ? stalls(seen.spots,ground,(x,z)=>surface(x,z)==='asfalto' && sidewalk(x,z)===-Infinity &&
+    solid(x,z)===-Infinity && !floored(x,z) && streets.clear(undefined,[x,z],.35)) : []
+  streets.addParking(rows)
   furniture.push(...addRiverside(scene,ground))
   const stems=trunks(plants), tree=trunkIndex(city,stems)
   const poleSite=(x:number,z:number)=>!tree(x,z,true) && (!surface || !['asfalto','cemento','lastre'].includes(surface(x,z)))
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid,mobile,poleSite,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
+  if (seen && park) {
+    const fixtures=spatialIndex(furniture,.3)
+    const marked=(x:number,z:number)=>!streets.clear('any',[x,z],.1,true)
+    const moves=check?.original ? [] : clearEntrances(park.spots,seen.detections,[...entrances.entries,...entrances.garages],{...parking,surface,
+      excluded:(x,z)=>marked(x,z) || parking.excluded(x,z),
+      free:(x,z)=>!marked(x,z) && !tree(x,z) && !wet(x,z) && !floored(x,z) && fixtures(x,z)===-Infinity})
+    const bodies=park.spots.map(outline)
+    check?.record(bodies,moves)
+    furniture.push(...bodies)
+    vehicles(scene,park.spots,mobile)
+  }
   structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet}))
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&
