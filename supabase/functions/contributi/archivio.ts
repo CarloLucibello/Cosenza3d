@@ -44,6 +44,17 @@ export function archive({ endpoint, bucket, accessKeyId, secretAccessKey }: {
         head: new Uint8Array(await response.arrayBuffer()),
       }
     },
+    async read(key: string, maxBytes: number) {
+      const response = await client.fetch(address(key))
+      if (response.status === 404) {
+        await response.body?.cancel()
+        return null
+      }
+      await expect(response, 'lettura', 200)
+      const bytes = new Uint8Array(await response.arrayBuffer())
+      if (bytes.length > maxBytes) throw new Error('R2 lettura: file troppo grande')
+      return bytes
+    },
     // The upload URL is still valid: the etag guarantees that the copy is the inspected file.
     async copy(from: string, to: string, etag: string) {
       const response = await client.fetch(address(to), {

@@ -1,0 +1,8 @@
+{
+  "imports": {
+    "@supabase/server": "npm:@supabase/server@1.10.0",
+    "@supabase/supabase-js": "npm:@supabase/supabase-js@2.121.0",
+    "aws4fetch": "npm:aws4fetch@1.0.20",
+    "nodemailer": "npm:nodemailer@11.4.1"
+  }
+}

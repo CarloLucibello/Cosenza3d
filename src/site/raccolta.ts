@@ -23,10 +23,10 @@ export async function watchSession(update: (session: Session | null) => void) {
   supabase.auth.onAuthStateChange((_event, session) => { setTimeout(() => update(session), 0) })
 }
 
-export type Profile = { nome: string; link: string | null }
+export type Profile = { nome: string; link: string | null; avvisi: boolean }
 
 export async function readProfile(client: SupabaseClient, user: string): Promise<Profile | null> {
-  const { data, error } = await client.from('profili').select('nome, link').eq('id', user).maybeSingle()
+  const { data, error } = await client.from('profili').select('nome, link, avvisi').eq('id', user).maybeSingle()
   if (error) throw error
   return data
 }

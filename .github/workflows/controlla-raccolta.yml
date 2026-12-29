@@ -25,3 +25,9 @@ jobs:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           RACCOLTA_ULTIMO_BACKUP: ${{ vars.RACCOLTA_ULTIMO_BACKUP }}
+      # Retries the emails that did not leave after publication.
+      - run: node scripts/raccolta/avvisa.mjs
+        if: always()
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
