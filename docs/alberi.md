@@ -4,20 +4,47 @@ Gli alberi del gioco sono quelli dell'ortofoto AGEA 2024, con chiome fatte di ca
 
 ## Chiome (`src/vegetation.ts`, `src/chioma.ts`, `src/foglie.ts`)
 
-Quattro livelli, scelti per distanza dalla camera:
+La distanza fra la camera e il piede di ciascuna pianta determina il dettaglio. Le fasce indicano dove un modello lascia gradualmente il posto al successivo.
 
-| Livello | Computer | Telefono | Che cosa è |
-|---|---|---|---|
-| vicino | sotto 60 m, al massimo 160 piante, 1000-1900 triangoli | sotto 28 m, 25 piante, 350-650 triangoli | tronco rastremato, rami, 200-400 carte curve di rami con foglie; una forma per tipo (platano, pino a ombrello, cipresso, ulivo, pioppo, salice, arbusto) |
-| medio | 60-200 m, 7 lobi e 68 carte | 28-120 m, cinque coppie incrociate di carte grandi attorno a un nucleo scuro (circa 60 triangoli) | |
-| lontano | fino a 480 m, lobo unico e 22 carte | oltre 120 m, ottaedro | |
-| sagoma | fino a 1500 m | fino a 1100 m | un volume solo, senza carte |
+| Passaggio | Computer | Telefono |
+|---|---|---|
+| Dal tronco ramificato con carte di foglie ai sette lobi con 68 ciuffi | 51–69 m | — |
+| Dai sette lobi a un solo lobo con 22 ciuffi | 180–220 m | — |
+| Dal tronco ramificato al nucleo con carte incrociate | — | 28–40 m |
+| Dall’ultima chioma con carte alla sagoma senza carte | 450–510 m | 136–200 m |
+| Scomparsa della sagoma negli ultimi 64 m | limite fra 1.500 e 1.850 m | limite fra 1.100 e 1.450 m |
 
-Le piante vicine si scelgono per distanza, non per ordine dei quadrati. L'elenco si scorre con una griglia di quadrati da 96 m, con le scatole delle piante: i quadrati fuori dal campo si saltano, quelli interi dentro si copiano senza controllare le piante una per una.
+Da vicino il computer usa 1.000–1.900 triangoli per pianta e un modello per specie (platano, pino a ombrello, cipresso, ulivo, pioppo, salice, arbusto). Il telefono usa 350–650 triangoli e riserva il modello vicino alle prime quattro specie. Le altre piante partono dal livello successivo.
+
+Il gioco sceglie le piante con una griglia di quadrati da 96 m. Di norma ricalcola l’elenco ogni 4 m sul computer e ogni 9 m sul telefono, o quando cambia la direzione dello sguardo. Prepara entrambi i modelli con un passo di anticipo. A ogni fotogramma lo shader li alterna a piccoli gruppi di foglie. Per ogni raggio di vista usa il punto più vicino al centro della chioma, comune ai due modelli anche quando i rami hanno profondità diverse. Così la trama segue la pianta durante il movimento.
+
+Il modello vicino spetta al massimo alle 160 piante più vicine sul computer e alle 25 sul telefono. Il conteggio include le piante alle spalle della camera, così girarsi sul posto non cambia il dettaglio di quelle che restano in vista. Quando il limite si avvicina, il passo si accorcia fino a mezzo metro. Nei gruppi fitti la prima fascia finisce alla distanza della prima pianta esclusa.
 
 **Atlante** (`public/data/branches.webp`, 210 kB, dipinto da `node scripts/alberi-atlante.mjs`): 16 riquadri da 256 px, ciascuno un ramo aperto a ventaglio su tutto il riquadro, con 40-100 foglie singole e a coppie, il cielo fra l'una e l'altra e un 20-50% di alfa pieno. Il WebP ha l'alfa con qualità 45: quello senza perdita da solo pesa 250 kB. Al caricamento `src/foglie.ts` riempie di colore le zone trasparenti e costruisce i mipmap con l'alfa riportata, riquadro per riquadro, alla copertura del primo livello; con il multicampionamento (computer) il bordo delle foglie tiene la sua parte di copertura anche da lontano.
 
-**Luce.** La normale delle carte è piegata verso l'esterno della chioma, così le foglie si ombreggiano come un volume. Dentro la chioma e sotto è più scuro, ma mai nero: un fondo verde. Il sole passa dalle foglie quando è dietro e sul lato che gli volta le spalle. Le ombre: la mappa larga prende tutte le piante dal livello lontano, con un volume quasi pieno e buchi; la mappa nitida attorno alla camera le prende dal livello da cui sono viste, carte comprese, più un volume che ferma il sole solo nelle mappe delle ombre.
+**Luce.** La normale delle carte è piegata verso l'esterno della chioma, così le foglie si ombreggiano come un volume. Dentro la chioma e sotto resta un fondo verde più scuro. Il sole passa dalle foglie quando è dietro e sul lato che gli volta le spalle. Ogni mappa delle ombre usa un solo modello per pianta. La mappa larga usa le sagome, anche fuori dall’inquadratura. Quella nitida sceglie il dettaglio alla distanza dalla camera e include le carte e un volume che ferma il sole solo nelle ombre.
+
+## Continuità in volo
+
+Dopo la build esegui `node scripts/alberi-check.mjs`, oppure `DIST=<cartella> node scripts/alberi-check.mjs` per un’altra build. La prova parte da 24 posizioni sul Corso e nel centro storico, con acqua e vento fermi. Per ogni partenza verifica un aggiornamento dell’elenco e confronta i due fotogrammi a 0,1 mm di distanza, uno appena prima e uno appena dopo. Conta sull’intero schermo i pixel con una differenza assoluta media sui tre canali superiore a 25 su 255. La misura include anche i bordi che si spostano per il movimento della camera.
+
+| Profilo in Chromium, 29 dicembre 2026 | Pixel cambiati su 24 passaggi con `86c6790` | Con le fasce | Massimo per passaggio, prima → dopo |
+|---|---:|---:|---:|
+| Computer | 76.270 | 5.637 | 29.995 → 825 |
+| Telefono emulato | 75.625 | 1.482 | 21.259 → 182 |
+
+Con `npm run check:flight -- --phone-load` il picco di triangoli passa da 721.243 a 724.691 sul centro e da 922.264 a 925.082 sul Corso. I massimi di chiamate di disegno restano 253 e 259. Il costo su un telefono fisico resta da misurare.
+
+Le catture sul Corso mostrano uno spostamento di 10 cm verso nord con il profilo da telefono. Guarda il margine destro della chioma sopra la panchina bianca.
+
+| Versione | Partenza | 10 cm più avanti | Pendio del Castello |
+|---|---|---|---|
+| Prima | [Corso 1](volo/alberi/corso-prima-1.jpg) | [Corso 2](volo/alberi/corso-prima-2.jpg) | [Pendio](volo/alberi/castello-prima.jpg) |
+| Dopo | [Corso 1](volo/alberi/corso-dopo-1.jpg) | [Corso 2](volo/alberi/corso-dopo-2.jpg) | [Pendio](volo/alberi/castello-dopo.jpg) |
+
+```sh
+PHONE=1 node scripts/views.mjs .cache/alberi/volo corso1=-404,251,-890.38,324,-28 corso2=-404,251,-890.48,324,-28 castello=54.9
+```
 
 ## Alberi del 2024 (`scripts/alberi.py` → `public/data/alberi.bin`)
 
