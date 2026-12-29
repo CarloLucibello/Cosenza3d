@@ -98,12 +98,13 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma
 - Sui dispositivi compatibili, l’app installata si apre a schermo intero fin dall’avvio.
 - Su iPhone, seleziona **Gioca**, quindi in Safari scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvia Cosenza3d dalla sua icona per giocare senza la barra del browser. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
 - Tocca l’icona del pedone per scendere a terra o quella del drone per tornare in volo.
-- Appoggia i pollici negli angoli in basso: ogni leva si sposta sotto il dito. Con la sinistra ti muovi. Spingila **oltre il bordo** per accelerare in volo o correre a 30 km/h.
+- Con la leva sinistra ti muovi. Spingila **oltre il bordo** per accelerare in volo o correre a 30 km/h.
 - Con la leva destra ruoti e, in volo, sali e scendi. Se la spingi quasi di lato ruoti soltanto, se la spingi quasi in verticale cambi solo quota. A piedi inclina lo sguardo.
 - In volo la vista si inclina verso i tetti quando sali e torna verso l’orizzonte quando scendi. Trascina un dito sul paesaggio per correggerla: la correzione resta. Per tenerla ferma aggiungi `?inclina=0` all’indirizzo del gioco.
 - Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
 - Tocca il sole in alto a destra per cambiare l’ora del giorno.
-- Apri **Pausa → Prova prestazioni** e lascia terminare il volo di 90 secondi. Il riepilogo mostra le misure, il commit del gioco e i dati che il browser rende disponibili su modello, sistema e versione del browser. Con **Copia risultati** puoi incollare il testo nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
+- Per sapere quale **versione** stai usando apri **Pausa**, oppure guarda in basso durante il caricamento o in fondo alla pagina iniziale del sito. Il gioco controlla da solo se ne è uscita una più recente: all’avvio la carica subito, mentre giochi mostra **Aggiorna** quando torni nell’app. Toccalo per riaprire il gioco dallo stesso punto.
+- Apri **Pausa → Prova prestazioni** e lascia terminare il volo di 90 secondi. Il riepilogo mostra le misure, la versione e il commit del gioco e i dati che il browser rende disponibili su modello, sistema e versione del browser. Con **Copia risultati** puoi incollare il testo nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
 
 ## Avvio in locale
 

@@ -48,6 +48,12 @@ function linkPreview(): Plugin {
   }
 }
 
+// The game reads it to know whether a newer version is online.
+const versionFile = (versione: string): Plugin => ({
+  name: 'versione',
+  generateBundle() { this.emitFile({ type: 'asset', fileName: 'versione.json', source: JSON.stringify({ versione }) }) },
+})
+
 // The KTX2 loader's WASM transcoder for phone orthophotos and local details on desktop.
 const transcoder = { 'basis_transcoder.js': 'text/javascript', 'basis_transcoder.wasm': 'application/wasm' }
 const transcoderSource = (name: string) => readFileSync(new URL(`./node_modules/three/examples/jsm/libs/basis/${name}`, import.meta.url))
@@ -119,13 +125,16 @@ export default defineConfig(({ mode }) => {
   }
   const repository = existsSync(new URL('./LICENSE', import.meta.url)) ? env.VITE_REPOSITORY_URL ?? '' : ''
   const commit = existsSync('.git') ? spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() : ''
+  // The number comes from publish.yml.
+  const version = env.VITE_VERSION?.trim() || 'di sviluppo'
   return {
     base: './',
     define: {
       'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository),
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
+      'import.meta.env.VITE_VERSION': JSON.stringify(version),
     },
-    plugins: [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(), linkPreview()],
+    plugins: [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(), linkPreview(), versionFile(version)],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
     worker: { format: 'es' },
     build: {

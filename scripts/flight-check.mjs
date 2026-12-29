@@ -73,11 +73,13 @@ async function controls(page) {
   const report=await page.locator('#content').innerText()
   assert.ok(report.includes('FPS mediani') && !/NaN|Infinity/.test(report))
   assert.match(report,/Commit\s+(?:[0-9a-f]{7,}|Non disponibile)/)
+  assert.match(report,/Versione\s+(?:\d+\.\d+\.\d+|di sviluppo)/)
   assert.ok(!report.includes('Altre risoluzioni'))
   await page.click('#resume')
   await page.click('#guide')
   await page.waitForFunction(()=>window.sim.flight.elapsed>.15)
   await page.click('#pause')
+  assert.match(await page.locator('#version').innerText(),/^Versione (?:\d+\.\d+\.\d+|di sviluppo)/)
   const paused=await pose(page)
   await sleep(220)
   assert.deepEqual(await pose(page),paused)
@@ -438,29 +440,61 @@ async function contactShadows(page) {
   assert.ok(noise<7,`Striature lungo il bordo (differenza media tra pixel adiacenti ${noise})`)
 }
 
-async function floatingLevers(page,touch,[left,right]) {
+async function updates() {
+  const context=await browser.newContext({viewport:{width:844,height:390}})
+  let online='9.9.9'
+  await context.route('**/versione.json',route=>route.fulfill({json:{versione:online}}))
+  const page=await open('',context)
+  await page.waitForURL(/[?&]v=9\.9\.9(&|$)/)
+  await ready(page)
+  assert.ok(await page.locator('#update').isHidden(),'Se la pagina nuova non arriva, il gioco parte lo stesso')
+  online='9.9.10'
+  const here={x:-300,y:300,z:-700,heading:20,pitch:-10}
+  await page.evaluate(pose=>{
+    window.sim.flight.reset(pose)
+    document.dispatchEvent(new Event('visibilitychange'))
+  },here)
+  await page.click('#update')
+  await page.waitForURL(/[?&]v=9\.9\.10(&|$)/)
+  await ready(page)
+  assert.deepEqual(await pose(page),here,'Il gioco aggiornato riparte da dove eri')
+  await context.close()
+  console.log('Aggiornamento OK · all’avvio, al ritorno nel gioco e senza ricaricamenti a vuoto')
+}
+
+async function fixedLevers(page,touch,[left,right]) {
   const settled=()=>page.waitForFunction(()=>window.sim.flight.speed<.02)
-  const ring=i=>page.locator('.stick').nth(i).evaluate(el=>{
-    const b=el.getBoundingClientRect()
-    return {x:b.x+b.width/2,y:b.y+b.height/2,travel:b.width/2,boost:el.hasAttribute('data-boost')}
-  })
-  const close=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1
-  // Away from the ring, still in the corner: the lever comes under the thumb and nothing moves.
-  const thumb={x:left.x+70,y:left.y-60}, before=await pose(page), {travel}=await ring(0)
-  await touch('touchStart',[{...thumb,id:6}])
-  assert.ok(close(await ring(0),thumb),'La leva nasce sotto il pollice')
-  await sleep(150)
-  const resting=await pose(page)
-  assert.ok(Math.hypot(resting.x-before.x,resting.z-before.z)<.05 && resting.heading===before.heading,'Il solo appoggio non muove il drone')
-  await touch('touchMove',[{x:thumb.x,y:thumb.y-travel,id:6}])
+  const boxes=()=>page.locator('.stick').evaluateAll(nodes=>nodes.map(el=>{
+    const box=e=>{ const b=e.getBoundingClientRect(); return [b.x,b.y,b.width,b.height] }
+    const [x,y,w,h]=box(el), [a,b,c,d]=box(el.querySelector('.knob'))
+    return {ring:[x,y,w,h],shadow:getComputedStyle(el).boxShadow,inside:a>=x-1 && b>=y-1 && a+c<=x+w+1 && b+d<=y+h+1}
+  }))
+  const rest=await boxes(), travel=rest[0].ring[2]/2
+  const still=async ()=>{
+    const now=await boxes()
+    assert.deepEqual(now.map(b=>[b.ring,b.shadow]),rest.map(b=>[b.ring,b.shadow]),'Le leve restano ferme e della stessa misura')
+    assert.ok(now.every(b=>b.inside),'Il pomello resta dentro la leva')
+  }
+  const boost=()=>page.locator('#left-stick').evaluate(el=>el.hasAttribute('data-boost'))
+  // Beside the ring a finger turns the view and leaves the lever alone.
+  const beside={x:left.x+90,y:left.y-60}, before=await pose(page)
+  await touch('touchStart',[{...beside,id:6}])
+  await touch('touchMove',[{x:beside.x+40,y:beside.y,id:6}])
+  await page.waitForFunction(h=>window.sim.flight.pose.heading>h+5,before.heading)
+  await still()
+  await touch('touchEnd',[])
+  assert.equal(await page.locator('.stick[data-active]').count(),0)
+  await touch('touchStart',[{...left,id:6}])
+  await touch('touchMove',[{x:left.x,y:left.y-travel,id:6}])
   await page.waitForFunction(()=>Math.abs(window.sim.flight.speed-18)<.3)
-  assert.ok(!(await ring(0)).boost)
-  await touch('touchMove',[{x:thumb.x,y:thumb.y-travel*1.5,id:6}])
+  assert.ok(!await boost())
+  await still()
+  await touch('touchMove',[{x:left.x,y:left.y-travel*1.5,id:6}])
   await page.waitForFunction(()=>window.sim.flight.speed>33)
-  assert.ok((await ring(0)).boost,'Oltre il bordo la leva accelera')
+  assert.ok(await boost(),'Oltre il bordo la leva accelera')
+  await still()
   await shot(page,'leva-veloce')
   await touch('touchEnd',[])
-  assert.ok(close(await ring(0),left),'Al rilascio la leva torna al suo posto')
   await settled()
   // A slightly crooked turn keeps the height.
   const level=await pose(page)
@@ -506,7 +540,7 @@ async function mobile(phone) {
   },start)
   await touch('touchEnd',[])
   await page.waitForFunction(()=>window.sim.flight.speed<.08)
-  await floatingLevers(page,touch,pads)
+  await fixedLevers(page,touch,pads)
   await page.tap('#home')
   assert.deepEqual(await pose(page),start)
   await page.getByRole('button',{name:'Esci dallo schermo intero',exact:true}).tap()
@@ -690,6 +724,7 @@ async function desktop() {
     assert.equal(await page.evaluate(()=>window.sim.renderer.getContext().getError()),0,'L’ortofoto ovest viene caricata sulla GPU')
     await walking(page)
     await reportView(page)
+    await updates()
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)
       await sleep(300)

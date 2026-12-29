@@ -13,7 +13,8 @@ window.addEventListener('popstate', () => {
 })
 
 async function download(url: string) {
-  const response = await fetch(url)
+  // Without asking the server, the browser may answer with the page of the version before.
+  const response = await fetch(url, { cache: 'no-cache' })
   if (!response.ok) throw new Error('Pagina del gioco non disponibile')
   const page = new DOMParser().parseFromString(await response.text(), 'text/html')
   const sheets = [...page.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')]

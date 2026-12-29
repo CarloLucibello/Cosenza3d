@@ -1,4 +1,5 @@
 // Usage: node scripts/citta.mjs <output folder> [telefono|computer]
+//        node scripts/citta.mjs --impronta   prints the name of the city in .cache/citta/, which changes with what it depends on
 // Builds the city, one version for phones and one for computers, and writes it as blocks (see src/blocchi/formato.ts).
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
@@ -98,5 +99,6 @@ export async function city() {
 if (import.meta.url===pathToFileURL(process.argv[1]).href) {
   const [out,name]=process.argv.slice(2)
   if (!out) throw new Error('Indica la cartella in cui scrivere')
-  await (name?write(out,name):writeAll(out))
+  if (out==='--impronta') console.log(fingerprint())
+  else await (name?write(out,name):writeAll(out))
 }

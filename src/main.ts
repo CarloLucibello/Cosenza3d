@@ -10,6 +10,7 @@ import { fadeSky, hideSky, showSky, skyTexels } from './cielo.ts'
 import { patchChunks } from './compact.ts'
 import { coverReader } from './coperto.ts'
 import { daylight, photograph } from './daylight.ts'
+import { leaving, newVersion, updateTo } from './aggiornamento.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
@@ -76,6 +77,14 @@ function picture(name:string,halve=false) {
 const pictureUrl=(name:string)=>new URL(import.meta.env.BASE_URL+'data/'+name+'.webp',location.href).href
 
 async function start() {
+  // During the loading the page can still be replaced. Later it is the player who chooses.
+  async function lookForUpdate() {
+    const version=await newVersion()
+    if (!version) return
+    if (document.body.dataset.ready) instruments.offerUpdate(version)
+    else updateTo(version)
+  }
+  void lookForUpdate()
   const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
   setPhone(mobile)
@@ -266,6 +275,7 @@ async function start() {
   document.addEventListener('visibilitychange',()=>{
     instruments.input.clear()
     last=0
+    if (!document.hidden) void lookForUpdate()
   })
   let lastWalker=flight.walker, asked=-Infinity, warned=false
   renderer.setAnimationLoop(now=>{
@@ -345,6 +355,7 @@ function fail(message:string) {
   }
 }
 start().catch(e=>{
+  if (leaving) return
   console.error(e)
   fail('Impossibile avviare il volo. Controlla che WebGL 2 sia disponibile e i file del gioco siano raggiungibili.')
 })
