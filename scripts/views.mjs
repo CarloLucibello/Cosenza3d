@@ -1,10 +1,11 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres | name=walk:x,z,heading,pitch ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
 // For pages outside the game use name=pagina:contribuisci.html?settore=d1
+// Prefix a game pose with ombre: to capture the exact frame that redraws the shadow maps.
 // name=prestazioni captures the results after a full 90-second flight.
 // ORA=17:30 sets the time of day and GIORNO=2026-03-08 the date.
 import { preview } from 'vite'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { launch } from './browser.mjs'
@@ -106,7 +107,7 @@ export async function captureViews(out, views, { photographic=false }={}) {
           playing=null
           continue
         }
-        const measure=value==='prestazioni'
+        const measure=value==='prestazioni', shadows=!photographic && value.startsWith('ombre:')
         const query='?check=1'+(measure?'&dinamica':'&hud=0')+(photographic?timeQuery(value.scatto):timeQuery())
         if (playing!==query) {
           await page.goto(base+(photographic?'gioca.html':'')+query)
@@ -121,11 +122,17 @@ export async function captureViews(out, views, { photographic=false }={}) {
           await page.getByText('Prestazioni in volo').waitFor({timeout:150000})
           playing=null
         } else if (photographic) await photoView(page,value)
-        else await gameView(page,value)
+        else await gameView(page,shadows?value.slice(6):value)
         await page.waitForFunction(()=>!window.sim.blocks?.pages?.pending)
         if (!measure) await page.evaluate(()=>window.misure.settle())
         if (renderError) throw renderError
-        await page.screenshot({path,quality:90})
+        if (shadows) {
+          const jpeg=await page.evaluate(async ()=>{
+            await window.misure.redrawShadows()
+            return window.sim.renderer.domElement.toDataURL('image/jpeg',.9).split(',')[1]
+          })
+          await writeFile(path,Buffer.from(jpeg,'base64'))
+        } else await page.screenshot({path,quality:90})
       }
       const info=playing?await page.evaluate(()=>{
         const {render,memory}=window.sim.renderer.info

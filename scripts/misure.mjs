@@ -51,6 +51,37 @@ export function tools() {
     await frames(2)
     return frozen
   }
+  // Read the canvas in this same animation frame. A later screenshot misses one-frame glitches.
+  async function redrawShadows() {
+    const {renderer}=window.sim
+    renderer.shadowMap.needsUpdate=true
+    await frames(1)
+    if (renderer.shadowMap.needsUpdate) throw new Error('Ombre non ridisegnate')
+  }
+  function pixels() {
+    const gl=window.sim.renderer.getContext(), {drawingBufferWidth:w,drawingBufferHeight:h}=gl
+    const data=new Uint8Array(w*h*4)
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data)
+    if (!data.some(Boolean)) throw new Error('Fotogramma vuoto')
+    return data
+  }
+  function changedPixels(a,b) {
+    if (a.length!==b.length) throw new Error('Risoluzione cambiata tra due fotogrammi')
+    let changed=0
+    for (let i=0;i<a.length;i+=4) {
+      const delta=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])
+      if (delta>3*25) changed++
+    }
+    return changed
+  }
+  async function shadowChanges() {
+    const {renderer}=window.sim
+    await redrawShadows()
+    const a=pixels(), calls=renderer.info.render.calls
+    await frames(1)
+    if (calls<=renderer.info.render.calls) throw new Error('Manca il confronto con un fotogramma senza ricalcolo delle ombre')
+    return changedPixels(a,pixels())
+  }
   const round=p=>Object.fromEntries(Object.entries(p).map(([k,v])=>[k,Math.round(v*100)/100]))
   // The most draw calls in one frame while the picture settles: the frame that redraws the shadows has the most.
   function watchPeak() {
@@ -87,7 +118,7 @@ export function tools() {
     const {flight}=window.sim, roof=flight.obstacle(x,z)
     return {floor:flight.floor(x,z),roof:Number.isFinite(roof)?roof:null}
   }
-  window.misure={frames,idle,freeze,settle,go,measure,ground}
+  window.misure={frames,idle,freeze,settle,redrawShadows,pixels,changedPixels,shadowChanges,go,measure,ground}
 }
 
 /**

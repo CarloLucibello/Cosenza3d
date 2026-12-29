@@ -426,6 +426,11 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
   geometry.setAttribute('tint',new THREE.InterleavedBufferAttribute(buffer,3,7))
   geometry.setAttribute('transition',new THREE.InterleavedBufferAttribute(buffer,2,STRIDE))
   geometry.instanceCount=0
+  // Three.js caches uploads by geometry. The shadow pass and the next camera pass share a frame id,
+  // so give them distinct geometries over the same buffers to upload both lists of plants.
+  const caster=new THREE.InstancedBufferGeometry()
+  caster.setIndex(geometry.index)
+  caster.attributes=geometry.attributes
   const defines:Record<string,number>|undefined=lod==='near' ? {NEAR:1,KIND:kind,REF_H:reference[kind][0],REF_W:reference[kind][1]}
     : lod==='far' ? {FAR:1,VFAR:1} : lod==='mid'&&detail<1 ? {FAR:1} : undefined
   const material=new THREE.MeshLambertMaterial()
@@ -443,7 +448,7 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
   mesh.receiveShadow=true
   mesh.frustumCulled=false
   mesh.visible=false
-  return { mesh, buffer, geometry, array:buffer.array as Float32Array, count:0, capacity }
+  return { mesh, buffer, geometry, caster, array:buffer.array as Float32Array, count:0, capacity }
 }
 
 /** The plants of the city: those of `trees` and of the river banks, except where they would grow into an obstacle. */
@@ -629,7 +634,8 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
       else pair(o,d,close,distant,start,end)
     }
     for (const s of all) {
-      s.geometry.instanceCount=s.count
+      s.mesh.geometry=shadow?s.caster:s.geometry
+      s.mesh.geometry.instanceCount=s.count
       s.mesh.visible=s.count>0
       s.buffer.clearUpdateRanges()
       s.buffer.addUpdateRange(0,Math.max(1,s.count)*INSTANCE)
