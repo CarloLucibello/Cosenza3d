@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene } from 'three'
 import { center, city, east, north, west } from '../src/areas.ts'
+import { cell, columns, marginStep, north as roadNorth, roadKindBits, west as roadWest } from '../src/roadShader.ts'
 import { roadSpans, roadSurface } from '../src/roadSurface.ts'
 import { streetDetails } from '../src/streets.ts'
 import { network, link, district, uptown, hillside, json, ground } from './citta.mjs'
@@ -28,6 +29,24 @@ test('Su una curva il vertice condiviso riceve un solo attraversamento',()=>{
   assert.ok(!clear(branch,[5,12],.5))
   assert.ok(clear(branch,[12,12],.5))
   assert.ok(!clear(branch,[2000,0],.5))
+})
+
+test('Il profilo dei bordi distingue marciapiede, piazzale e terra sui due lati',()=>{
+  const road=[[[0,0],[12,0],[24,0]],6]
+  const {tables:{offsets,segments}}=roadSurface([road],{styles:['street'],crossings:[[0,2]]},{
+    surface:(x,z)=>z>0?(x<12?'cemento':'ignoto'):x<12?'asfalto':'terra',
+    sidewalk:(x,z)=>x<9 && z>3 && z<4?1:-Infinity,
+  })
+  const bucket=Math.floor((6-roadWest)/cell)+columns*Math.floor(-roadNorth/cell)
+  const at=[...offsets.slice(offsets[bucket],offsets[bucket+1])].map(index=>index*4)
+  assert.equal(at.filter(i=>segments[i+4]===0).length,1)
+  const profiles=at.filter(i=>segments[i+4]>0).map(i=>{
+    const profile=segments[i+6]>>roadKindBits, count=1+Math.ceil(segments[i+4]/marginStep)
+    const samples=profile<16?Array(count).fill(profile):segments.subarray(profile-16,profile-16+count)
+    return Array.from(samples,sample=>[sample&3,sample>>2])
+  })
+  assert.deepEqual(profiles[0],[[1,3],[1,3],[1,3],[0,2]])
+  assert.ok(profiles[1].every(pair=>pair[0]===0 && pair[1]===2))
 })
 
 test('Le strisce dei cinque estratti coincidono con gli assi e con i cartelli di via degli Stadi',()=>{

@@ -1,0 +1,12 @@
+[
+  {"caso":"01","id":"piedi-ovest-2","A":"prima","B":"prima"},
+  {"caso":"02","id":"citta-2000-g22","A":"prima","B":"prima"},
+  {"caso":"03","id":"piedi-ovest-2","A":"prima","B":"dopo"},
+  {"caso":"04","id":"citta-2000-g22","A":"prima","B":"dopo"},
+  {"caso":"05","id":"piedi-nord-4","A":"dopo","B":"prima"},
+  {"caso":"06","id":"piedi-ovest-4","A":"dopo","B":"prima"},
+  {"caso":"07","id":"piedi-storico-4","A":"prima","B":"dopo"},
+  {"caso":"08","id":"umberto-municipio","A":"prima","B":"dopo"},
+  {"caso":"09","id":"piedi-storico-5","A":"dopo","B":"prima"},
+  {"caso":"10","id":"piedi-est-2","A":"dopo","B":"prima"}
+]

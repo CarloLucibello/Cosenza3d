@@ -5,6 +5,7 @@ import { uniform } from './ricette.ts'
 // The shader groups the non-motorised paths together from 'paving' onwards.
 export const roadKinds=['base','service','street','roundabout','single','avenue','motorway','magna','umberto','stadi',
   'bus','aisle','paving','steps','mancini'] as const
+export const roadKindBits=5, marginStep=4
 export const manciniShoulder=1.6
 
 // Origin, direction parallel to the facade and rectangles in metres from the doors.
@@ -12,6 +13,13 @@ export const stadiCourt={origin:[-2190,-2189],axis:[.929,-.371],rects:[[-19,19,-
 export const forecourts=[
   stadiCourt,
   {origin:[-2468.03,-2678.95],axis:[.952,-.306],rects:[[0,27,-.3,30],[25,39,23,41]],size:[.22,.13],color:[.277,.236,.192]},
+]
+
+// Survey of the legibility of the approaches, docs/strati/README.md.
+const existingKerbs=[
+  [-113,-60,26,70], // Corso Vittorio Emanuele II, access to the west
+  [-1038,-969,-1888,-1813], // Via Ludovico Ariosto, at Via Eduardo De Filippo
+  [-1147,-998,-2201,-2152], // Strada dell’Unità d’Italia, at Via Padre Giglio
 ]
 
 function courtShader({origin,axis,rects,size,color}:typeof forecourts[number]) {
@@ -40,6 +48,25 @@ uniform highp sampler2D streetIndex, streetData;
 float gRoad=0.;
 ivec2 streetAddress(int i) { return ivec2(i%streetStride, i/streetStride); }
 int streetAt(int i) { return int(texelFetch(streetIndex,streetAddress(i),0).r); }
+
+vec4 vergeKind(int pair, int side) {
+  int kind=(pair>>side)&3;
+  return vec4(equal(ivec4(kind),ivec4(0,1,2,3)));
+}
+
+vec4 vergeAt(int sampleIndex, int side) {
+  vec4 samples=texelFetch(streetData,streetAddress(sampleIndex/4),0);
+  return vergeKind(int(samples[sampleIndex%4]),side);
+}
+
+vec4 roadside(int profile, float fraction, float length_, float across) {
+  int side=across<0.?0:2;
+  if (profile<16) return vergeKind(profile,side);
+  float steps=ceil(length_/${marginStep}.);
+  float s=clamp(fraction,0.,1.)*steps;
+  int base=profile-16, first=base+int(s), last=base+int(steps);
+  return mix(vergeAt(first,side),vergeAt(min(first+1,last),side),smoothstep(0.,1.,fract(s)));
+}
 
 float band(float x, float halfWidth, float pixel) {
   return (1.-smoothstep(halfWidth-pixel,halfWidth+pixel,abs(x)))*min(1.,halfWidth/pixel);
@@ -70,8 +97,8 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
   ${forecourts.map(courtShader).join('\n')}
   int i=cell.x+streetGrid.x*cell.y, first=streetAt(i), last=streetAt(i+1);
   float best=-100., edge=-100., radius=0., across=0., along=0., zebra=0., crossing=100.;
-  float branch=-100., mainDepth=-100., cap=0.;
-  int kind=road_base;
+  float branch=-100., mainDepth=-100., cap=0., fraction=0., spanLength=0.;
+  int kind=road_base, profile=0;
   vec2 axis=vec2(0.), outward=vec2(0.), heading=vec2(1.,0.);
   bool junction=false;
   for (int j=first;j<last;j++) {
@@ -80,8 +107,8 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
     vec4 info=texelFetch(streetData,streetAddress(index+1),0);
     vec2 p=point-line.xy;
     float s=dot(p,line.zw), d=dot(p,vec2(-line.w,line.z));
-    int k=int(info.z);
-    if (k<0) {
+    int data=int(info.z);
+    if (data<0) {
       // One segment per row of stalls. Its last component is the pitch of the dividers.
       if (s>-.4 && s<info.x+.4 && abs(d)<info.y+.4 && range<180.) {
         float divider=abs(mod(s+.5*info.w,info.w)-.5*info.w);
@@ -96,6 +123,7 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
       }
       continue;
     }
+    int k=data&${(1<<roadKindBits)-1};
     if (k==road_base) {
       if (abs(d)<info.y) {
         crossing=min(crossing,abs(s));
@@ -126,6 +154,9 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
       across=sign(d)*(info.y-depth);
       outward=(p-line.zw*u)/max(.001,info.y-depth);
       cap=abs(s-u);
+      fraction=u/info.x;
+      spanLength=info.x;
+      profile=data>>${roadKindBits};
     }
   }
   if (kind==road_base) return ground;
@@ -154,12 +185,25 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
   // At eye level the footprint of a pixel along the street can be metres long but only centimetres across.
   float lateral=clamp(.6*length(vec2(dot(gx,outward),dot(gy,outward))),.001,px);
   bool median=kind==road_magna && across<0.;
+  bool motorway=kind==road_motorway;
+  float roundabout=length(point-vec2(-1381.1,-2259.1));
+  bool bruzi=kind==road_umberto && point.x> -265. && point.x< -180.;
+  float existing=median || motorway || roundabout<32. || bruzi ? 1. : 0.;
+  if (!walk && existing==0. && edge<1.4) {
+    ${existingKerbs.map(([x0,x1,z0,z1])=>
+      `existing=max(existing,smoothstep(-8.,0.,min(min(point.x-(${x0}.),${x1}.-point.x),min(point.y-(${z0}.),${z1}.-point.y))));`).join('\n    ')}
+  }
+  vec4 margin=vec4(0.,0.,0.,1.);
+  if (!walk && existing<1. && edge<1.4) {
+    margin=roadside(profile,fraction,spanLength,across);
+    width=mix(mix(.56,1.05,margin.x+margin.y),.34,existing);
+  }
   if (walk) width=kind==road_mancini?(across>0.?${manciniShoulder}:.23):.38;
-  if (kind==road_motorway) width=.55;
+  if (motorway) width=.55;
   if (median) width=4.8;
   float cover=smoothstep(-width-.055-lateral,-width+.055+lateral,edge)*fade;
   if (!walk && !median)
-    cover*=1.-smoothstep(.10,.31,steep)*(1.-smoothstep(.0,.63*radius,edge));
+    cover*=1.-existing*smoothstep(.10,.31,steep)*(1.-smoothstep(.0,.63*radius,edge));
   if (cover<=0.) return ground;
 
   vec2 uv=vec2(along,across);
@@ -169,7 +213,7 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
   float grain=(textureGrad(groundDetail,broken,gx/1.2,gy/1.2).a-.5)*2.7;
   grain=max(grain,-.32+min(.0,wear*.83));
   vec3 color;
-  float kerbed=1.;
+  float asphalt=1.;
   if (kind==road_mancini) {
     color=vec3(.347,.103,.096)*(1.+grain*.5+wear*.46+broad*.27);
     float worn=smoothstep(.15,.55,wear+.35*grain)*band(dist-.65,.24,.31);
@@ -187,22 +231,19 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
     color*=1.+grain*.14+wear*.21;
   } else {
     float base=kind==road_stadi?.12:kind==road_magna?.19:kind==road_street?.185:.17;
-    float roundabout=length(point-vec2(-1381.1,-2259.1));
     base=mix(.078,base,smoothstep(29.,50.,roundabout));
     float lane=kind==road_single || radius<2.6?0.:radius*.51;
     float tracks=band(abs(dist-lane)-.79,.25,.32);
     mat2 bias=mat2(.113,.06,-.06,.113);
     float grit=(textureGrad(groundDetail,bias*point,bias*gx,bias*gy).a-.5)*2.4;
-    // Where the road meets a paved place, a pavement or a wall it has a kerb or a concrete channel; against grass, earth and
-    // uncultivated land the asphalt crumbles into the verge.
-    // Decided for stretches of 9 m, so that a single paved square does not leave a splinter of kerb.
-    if (!median && kind!=road_motorway && edge<1.2) {
+    float oldKerb=1.;
+    if (existing>0. && !median && !motorway && edge<1.2) {
       vec2 middle=point+outward*(edge+1.5)+heading*((floor(along/9.)+.5)*9.-along);
       float paved=0.;
       for (int i=-1;i<=1;i++) paved+=step(mod(groundByte(ivec2(floor((middle+heading*(3.6*float(i))-groundOrigin)*.5))),8.),3.5);
-      kerbed=step(2.5,paved);
+      oldKerb=step(2.5,paved);
     }
-    float style=h21(vec2(floor(along/90.),radius));
+    float kerbed=mix(margin.w,oldKerb,existing);
     // Polished by the tyres: smoother and a little darker.
     color=vec3(.99,1.,1.02)*base*(1.+grain*.61*(1.-.45*tracks)+grit*.24+wear*.29+broad*.37-.08*tracks);
     // Dust collects against the stone. The tyres leave the centre of a one-lane road less polished.
@@ -271,7 +312,6 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
     }
     // Long stretches of other wear: a band of lighter, faded asphalt and a band of darker.
     color*=1.+.22*(n2(vec2(along*.045,across*.17+radius))-.5)*2.;
-    bool bruzi=kind==road_umberto && point.x> -265. && point.x< -180.;
     if (bruzi) {
       float joint=across+.92+wear*1.36+.36*(n2(point*3.)-.5);
       vec3 stone=vec3(.119,.114,.11)*slabs(uv,vec2(.14,.11),px)*(1.+wear*.67+grain*.16);
@@ -290,27 +330,44 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
         paint=max(paint,band(across,.073,lateral)*band(mod(along,7.5)-3.75,1.55,px)*(1.-.32*worn));
     }
     color=mix(color,vec3(.79,.77,.71)*(1.+grain*.28),paint*clamp(.79+wear*.4+grain*.26,.24,1.));
-    vec3 sidewalk=vec3(.396,.371,.33)*slabs(uv,vec2(.48,.48),px);
-    if (median) sidewalk=mix(vec3(.094,.137,.045),vec3(.25,.195,.127),
+    vec3 oldColor=color;
+    if (existing>0.) {
+      vec3 shoulder=vec3(.396,.371,.33)*slabs(uv,vec2(.48,.48),px);
+      if (median) shoulder=mix(vec3(.094,.137,.045),vec3(.25,.195,.127),
         smoothstep(-.35,.67,wear+broad+.35*grain))*(1.+grain*.6+grit*.36);
-    if (kind==road_motorway) sidewalk=vec3(.201,.186,.154);
-    // A low kerb of worn concrete, 14 cm wide, with a stone missing here and there and others stained; or a flush channel.
-    float piece=floor(along*.9);
-    float gap=step(.96,h21(vec2(piece,radius)+17.)), dirty=step(.8,h21(vec2(piece,radius)+23.));
-    vec3 kerb=vec3(.42,.4,.36)*(1.-.5*dirty*(.5+.5*n2(point*4.)))*(1.-.46*band(fract(along*.9)-.5,.012,px))*(.9+.2*grain);
-    kerb=mix(kerb,vec3(.27,.21,.15)*(.75+.5*n2(point*14.))*(1.+grit*.2),gap);
-    vec3 channel=vec3(.36,.345,.32)*(1.+grain*.2)*(1.-.4*band(mod(along,2.)-1.,.01,px))*(1.-.35*band(abs(edge+.15)-.15,.012,px));
-    float lowKerb=step(.45,style);
-    sidewalk=mix(sidewalk,median?.5*kerb:mix(channel,kerb,lowKerb),band(edge+mix(.15,.07,lowKerb),mix(.15,.07,lowKerb),lateral));
-    sidewalk*=1.+wear*.25+grain*.18;
-    float wash=(n2(point*.78)-.5)*.5+(n2(point*3.1)-.5)*.29;
-    vec3 verge=mix(ground,vec3(.235,.207,.153)*(.8+.32*grit+.4*wear+.51*grain),.54*smoothstep(-.61,-.02,edge+wash));
-    sidewalk=mix(verge,sidewalk,kerbed);
-    float ragged=(n2(point*2.3)-.5)*.29+(n2(point*9.)-.5)*.13+.45*wash;
-    color=mix(sidewalk,color,smoothstep(-lateral,lateral,edge+ragged*(1.-kerbed)));
-    color*=1.-.46*band(edge-.015,.035,lateral)*kerbed;
+      if (motorway) shoulder=vec3(.201,.186,.154);
+      float piece=floor(along*.9);
+      float gap=step(.96,h21(vec2(piece,radius)+17.)), dirty=step(.8,h21(vec2(piece,radius)+23.));
+      vec3 kerb=vec3(.42,.4,.36)*(1.-.5*dirty*(.5+.5*n2(point*4.)))*(1.-.46*band(fract(along*.9)-.5,.012,px))*(.9+.2*grain);
+      kerb=mix(kerb,vec3(.27,.21,.15)*(.75+.5*n2(point*14.))*(1.+grit*.2),gap);
+      vec3 channel=vec3(.36,.345,.32)*(1.+grain*.2)*(1.-.4*band(mod(along,2.)-1.,.01,px))*(1.-.35*band(abs(edge+.15)-.15,.012,px));
+      float lowKerb=step(.45,h21(vec2(floor(along/90.),radius)));
+      shoulder=mix(shoulder,median?.5*kerb:mix(channel,kerb,lowKerb),band(edge+mix(.15,.07,lowKerb),mix(.15,.07,lowKerb),lateral));
+      shoulder*=1.+wear*.25+grain*.18;
+      float wash=(n2(point*.78)-.5)*.5+(n2(point*3.1)-.5)*.29;
+      vec3 verge=mix(ground,vec3(.235,.207,.153)*(.8+.32*grit+.4*wear+.51*grain),.54*smoothstep(-.61,-.02,edge+wash));
+      float ragged=(n2(point*2.3)-.5)*.29+(n2(point*9.)-.5)*.13+.45*wash;
+      oldColor=mix(mix(verge,shoulder,oldKerb),color,smoothstep(-lateral,lateral,edge+ragged*(1.-oldKerb)));
+      oldColor*=1.-.46*band(edge-.015,.035,lateral)*oldKerb;
+    }
+    if (existing<1. && edge<1.4) {
+      float lip=edge-.28*smoothstep(.10,.31,steep)*(1.-margin.w);
+      float ragged=(n2(point*2.7)-.5)*.15+(n2(point*11.)-.5)*.055;
+      float gravel=smoothstep(-.73,-.17,lip+ragged)*(.46+.22*n2(point*3.4));
+      vec3 shoulder=mix(ground,vec3(.183,.16,.122)*(1.+.26*grit+.31*wear+.42*grain),gravel*margin.x);
+      float channel=band(lip+.10,.10,lateral)*margin.z;
+      vec3 concrete=vec3(.245,.224,.19)*(1.+.18*grain+.22*wear);
+      shoulder=mix(shoulder,concrete,.62*channel);
+      asphalt=dot(margin,vec4(smoothstep(-.018-lateral,.027+lateral,lip+ragged),
+        smoothstep(-.70-lateral,.28+lateral,lip),smoothstep(-.055-lateral,.09+lateral,lip),
+        smoothstep(-.32-lateral,-.13+lateral,edge)));
+      color*=1.-.20*band(edge-.025,.06,lateral)*margin.w;
+      color=mix(shoulder,color,asphalt);
+    }
+    color=mix(color,oldColor,existing);
+    asphalt=mix(asphalt,1.,existing);
   }
-  gRoad=cover*step(.5,float(kind<road_paving));
+  gRoad=cover*asphalt*step(.5,float(kind<road_paving));
   return mix(ground,color,cover);
 }
 `

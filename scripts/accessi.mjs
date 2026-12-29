@@ -4,7 +4,7 @@ import { openSite } from './cantiere.mjs'
 
 const site=await openSite(process.argv.includes('--telefono'))
 try {
-  const {approach,osservaAccessi}=await site.load('/src/accessi.ts')
+  const {accessDestination,approach,osservaAccessi}=await site.load('/src/accessi.ts')
   const {packSolids}=await site.load('/src/blocchi/impacchetta.ts')
   const {openSolids}=await site.load('/src/blocchi/collisioni.ts')
   const {city,contains}=await site.load('/src/areas.ts')
@@ -35,23 +35,47 @@ try {
   console.table({prima:count(doors,before),dopo:count(doors,after),
     servitiPrima:count(served,before),servitiDopo:count(served,after)})
 
-  // Follow each approach on the same compressed surface and at the same maximum stride as the game.
-  let worst=0,broken=0
-  for (const {door,steps} of ramps) {
-    const at=approach(door), end=steps.at(-1).to+.35, n=Math.ceil((end-.5)/.14)
-    let h=after(...at(.5))
+  function walk(at,from,end,s=0) {
+    const n=Math.ceil((end-from)/.14)
+    let h=after(...at(from,s)), worst=0
+    if (!Number.isFinite(h)) return {p:at(from,s),h,rise:Infinity}
     for (let i=1;i<=n;i++) {
-      const p=at(.5+i*(end-.5)/n), y=after(...p)
+      const p=at(from+i*(end-from)/n,s), y=after(...p)
       const rise=Math.abs(y-h)
-      if (!Number.isFinite(rise) || rise>.36) {
-        console.error('Interruzione',door.id,p,h,y)
-        broken++
-        break
-      }
+      if (!Number.isFinite(rise) || rise>.36) return {p,h,y,rise}
       worst=Math.max(worst,rise)
       h=y
     }
+    return {worst}
   }
+
+  let worst=0,broken=0,marciapiede=0,strada=0,senzaArrivo=0,oltreLaScala=0
+  const sentieri={marciapiede:0,strada:0,metri:0}
+  for (const {door,steps,path} of ramps) {
+    const at=approach(door), end=steps.at(-1).to
+    const foot=walk(at,.5,end+.35)
+    if (foot.worst===undefined) {
+      console.error('Interruzione sulla scala',door.id,foot)
+      broken++
+    } else worst=Math.max(worst,foot.worst)
+    const arrival=accessDestination(at,end,end+5,solids.sidewalk)
+    if (!arrival) senzaArrivo++
+    else if (walk(at,.5,arrival.to+.09).worst===undefined) oltreLaScala++
+    else if (arrival.tipo==='marciapiede') marciapiede++
+    else strada++
+    if (!path) continue
+    sentieri[path.ends[1].tipo]++
+    sentieri.metri+=path.ends[1].to-path.from
+    for (const [lane,entry] of path.ends.entries()) {
+      const route=walk(at,path.from+.04,entry.to+.08,(lane-1)*path.half)
+      if (route.worst!==undefined) continue
+      console.error('Interruzione sul raccordo pavimentato',door.id,route)
+      broken++
+      break
+    }
+  }
+  sentieri.metri=Math.round(sentieri.metri*10)/10
+  console.log({arriviEntro5m:{marciapiede,strada,senzaArrivo,oltreLaScala},sentieri})
   console.log({interruzioni:broken,saltoMassimoCm:Math.round(worst*100)})
   if (broken) process.exitCode=1
 } finally {

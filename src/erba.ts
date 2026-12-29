@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import { classGrid, groundKinds, type GroundKind } from './classi.ts'
 import { clamp, random, type Ground } from './geo.ts'
 import { easel, picture } from './immagini.ts'
-import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKinds, rows as roadRows, west as roadWest } from './roadShader.ts'
+import { cell, columns as roadColumns, manciniShoulder, north as roadNorth, roadKindBits, roadKinds, rows as roadRows, west as roadWest } from './roadShader.ts'
 import { uniform } from './ricette.ts'
 
 /**
@@ -68,7 +68,7 @@ export function roadReader({offsets,segments}:{offsets:Float32Array,segments:Flo
       const i=offsets[j]*4, length=segments[i+4], half=segments[i+5]
       if (!length || segments[i+6]<0) continue
       const u=x-segments[i], v=z-segments[i+1], dx=segments[i+2], dz=segments[i+3], t=clamp(u*dx+v*dz,0,length)
-      const shoulder=segments[i+6]===mancini && dx*v>dz*u ? manciniShoulder : 0
+      const shoulder=(segments[i+6]&((1<<roadKindBits)-1))===mancini && dx*v>dz*u ? manciniShoulder : 0
       if ((u-dx*t)**2+(v-dz*t)**2<(half+Math.max(gap,shoulder))**2) return true
     }
     return false

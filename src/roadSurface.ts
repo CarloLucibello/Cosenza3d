@@ -1,10 +1,28 @@
-import { clamp, dist, type Network, type Point } from './geo.ts'
-import { cell, columns, north, roadKinds, rows, rowSize, west } from './roadShader.ts'
+import type { GroundKind } from './classi.ts'
+import { clamp, dist, type Ground, type Network, type Point } from './geo.ts'
+import { cell, columns, marginStep, north, roadKindBits, roadKinds, rows, rowSize, west } from './roadShader.ts'
 import type { StallRow } from './stalli.ts'
 
 type Road=Network['roads'][number]
 export type RoadKind=typeof roadKinds[number]
 export type Markings={styles:RoadKind[],crossings:[index:number,distance:number][]}
+type Roadside={surface?: (x:number,z:number)=>GroundKind,sidewalk:Ground}
+
+const record=8
+const paved=(kind:GroundKind|undefined)=>kind==='asfalto' || kind==='lastre' || kind==='cemento'
+
+// The raised pavement is already a mesh. A paved yard must meet the road at grade.
+function verge({surface,sidewalk}:Roadside,x:number,z:number,nx:number,nz:number,half:number) {
+  for (const gap of [-.08,.22,.52,.78])
+    if (Number.isFinite(sidewalk(x+nx*(half+gap),z+nz*(half+gap)))) return 3
+  if (!surface) return 0
+  const near=surface(x+nx*(half+1.05),z+nz*(half+1.05))
+  const middle=surface(x+nx*(half+2.05),z+nz*(half+2.05))
+  const far=surface(x+nx*(half+3.05),z+nz*(half+3.05))
+  if (near==='ignoto' || (middle==='ignoto' && far==='ignoto')) return 2
+  if (near==='asfalto' && (middle==='asfalto' || far==='asfalto')) return 1
+  return near==='lastre' || near==='cemento' || (paved(near) && paved(middle)) ? 2 : 0
+}
 
 export function* roadSpans([path]:Road,marks:number[]=[]) {
   let along=0, next=0
@@ -22,19 +40,21 @@ export function* roadSpans([path]:Road,marks:number[]=[]) {
 
 // A cell lists all intersecting segments, including the verges. Distances are
 // evaluated on the terrain itself so the markings stay flush even on a steep bend.
-export function roadSurface(roads:Road[],{styles,crossings}:Markings) {
+export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:Roadside) {
   if (roads.length!==styles.length || styles.some(kind=>!roadKinds.includes(kind)))
     throw new Error('Dati stradali incompleti')
   const kinds=new Map<Road,RoadKind>()
   const marks:number[][]=[]
   for (const [i,s] of crossings) (marks[i]??=[]).push(s)
   const cells:number[][]=new Array(columns*rows)
-  const data:number[]=[], owners:(Road|undefined)[]=[]
-  function insert(road:Road|undefined,style:RoadKind,x:number,z:number,dx:number,dz:number,length:number,half:number,along:number) {
+  const data:number[]=[], margins:number[]=[], addresses:number[]=[], owners:(Road|undefined)[]=[]
+  function insert(road:Road|undefined,style:RoadKind,x:number,z:number,dx:number,dz:number,length:number,half:number,along:number,
+      profile=0) {
     const kind=road?roadKinds.indexOf(length?style:'base'):-1
     const index=data.length/4
     owners.push(road)
-    data.push(Math.fround(x),Math.fround(z),Math.fround(dx),Math.fround(dz),Math.fround(length),Math.fround(half),kind,along)
+    data.push(Math.fround(x),Math.fround(z),Math.fround(dx),Math.fround(dz),Math.fround(length),Math.fround(half),kind+(profile<<roadKindBits),along)
+    if (profile>=16) addresses.push(index*4+6)
     const reach=length?half+(style==='magna'?5:2.5):Math.hypot(half+2.5,1.6+2.5)
     const endX=x+dx*length, endZ=z+dz*length
     const x0=Math.max(0,Math.floor((Math.min(x,endX)-reach-west)/cell))
@@ -52,8 +72,22 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings) {
     kinds.set(road,kind)
     if (kind==='base') continue
     const half=kind==='mancini'?1.35:road[1]/2
-    for (const {x,z,dx,dz,length,along,crossings} of roadSpans(road,marks[i])) {
-      insert(road,kind,x,z,dx,dz,length,half,along)
+    const spans=[...roadSpans(road,marks[i])]
+    const useMargin=roadside && roadKinds.indexOf(kind)<roadKinds.indexOf('bus') && kind!=='motorway'
+    for (const [j,{x,z,dx,dz,length,along,crossings}] of spans.entries()) {
+      const start=margins.length, steps=useMargin?Math.ceil(Math.fround(length)/marginStep):0
+      if (roadside && steps) for (let k=0;k<=steps;k++) {
+        // Both segments use the bisector at a shared vertex.
+        const adjacent=k===0?spans[j-1]:k===steps?spans[j+1]:undefined
+        const tx=dx+(adjacent?.dx??0), tz=dz+(adjacent?.dz??0), norm=Math.hypot(tx,tz)
+        const nx=norm>1e-5?-tz/norm:-dz, nz=norm>1e-5?tx/norm:dx
+        const d=length*k/steps, sx=x+dx*d, sz=z+dz*d
+        margins.push(verge(roadside,sx,sz,-nx,-nz,half) | verge(roadside,sx,sz,nx,nz,half)<<2)
+      }
+      const constant=margins.slice(start).every(sample=>sample===margins[start])
+      const profile=steps?(constant?margins[start]:start+16):0
+      if (constant) margins.length=start
+      insert(road,kind,x,z,dx,dz,length,half,along,profile)
       for (const t of crossings) insert(road,kind,x+dx*t,z+dz*t,dx,dz,0,half,0)
     }
   }
@@ -67,7 +101,7 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings) {
     const bucket=row*columns+col
     for (const index of cells[bucket]??[]) {
       const i=index*4, length=data[i+4], half=data[i+5]
-      if (road && length && owners[i/8]===road) continue
+      if (road && length && owners[i/record]===road) continue
       const u=x-data[i], v=z-data[i+1], dx=data[i+2], dz=data[i+3]
       const s=u*dx+v*dz, t=clamp(s,0,length)
       if (data[i+6]<0) {
@@ -82,8 +116,12 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings) {
   return {clear,kinds,addParking,get tables() {
     const table=(n:number,channels=1)=>new Float32Array(rowSize*Math.max(1,Math.ceil(n/(rowSize*channels)))*channels)
     const offsets=table(cells.length+1+cells.reduce((sum,c)=>sum+c.length,0))
-    const segments=table(data.length,4)
+    // Above the road kind: a constant pair of verges, or the address of the variable profile past the records.
+    if (data.length+margins.length+16>=2**(24-roadKindBits)) throw new Error('Profili stradali oltre la precisione della tabella')
+    const segments=table(data.length+margins.length,4)
     segments.set(data)
+    segments.set(margins,data.length)
+    for (const i of addresses) segments[i]+=data.length<<roadKindBits
     let cursor=cells.length+1
     for (let i=0;i<cells.length;i++) {
       offsets[i]=cursor
