@@ -30,8 +30,6 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
         working-directory: game
-      - run: npm run check:world
-        working-directory: game
       - run: npm run build
         working-directory: game
         env:

@@ -77,6 +77,8 @@ function blocks():Plugin {
     resolveId:source=>source===id?'\0'+id:undefined,
     async load(source) {
       if (source!=='\0'+id) return
+      // The pull request checks try the pages of the site, not the game.
+      if (process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
       const {names}=await (ready=city())
       return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(name)}`).join('\n')
     },

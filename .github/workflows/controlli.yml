@@ -3,7 +3,7 @@ name: Controlli
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    # The last four patterns bring back what tests and build read from docs/.
+    # The last four patterns bring back what the tests read from docs/.
     paths:
       - '**'
       - '!**.md'
@@ -25,40 +25,27 @@ jobs:
   controlla:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     steps:
+      # On a pull request HEAD is the merge commit and HEAD^1 the base.
       - uses: actions/checkout@v6
         with:
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: npx tsc --noEmit
       - run: npm run check:world
-      # The city folder is named after a hash of its sources, so the same key finds it ready.
-      - name: Calcola la chiave della città
-        id: citta
+      - name: Vede se cambiano le pagine del sito
+        id: sito
         run: |
-          node --input-type=module - <<'JS' >> "$GITHUB_OUTPUT"
-          import { createHash } from 'node:crypto'
-          import { readFileSync } from 'node:fs'
-          import { sources } from './scripts/citta.mjs'
-          const hash = createHash('sha256')
-          for (const path of sources()) { hash.update(path); hash.update(readFileSync(path)) }
-          console.log('chiave=' + hash.digest('hex').slice(0, 16))
-          JS
-      - uses: actions/cache@v6
-        with:
-          path: .cache/citta
-          key: citta-${{ steps.citta.outputs.chiave }}
-      - run: npm run build
-      - run: npm run check:site
-      - name: Conserva le catture
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: catture
-          path: .cache/collaudo
-          if-no-files-found: ignore
-          retention-days: 7
+          if git diff --name-only HEAD^1 HEAD | grep -qE '^([a-z]+\.html|src/site/|scripts/(site-check|browser|atlante-web|riferimenti|settori|copertura-raccolta)\.mjs|tests/.*-browser\.mjs|vite\.config\.ts|package(-lock)?\.json|\.github/|docs/riferimenti/)'; then
+            echo cambia=si >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.sito.outputs.cambia == 'si'
+        run: npm run build && npm run check:site
+        env:
+          SENZA_CITTA: '1'

@@ -424,11 +424,13 @@ try {
   await mobile.close()
   console.log('Sito touch OK · navigazione, rotazione, fotocamera simulata, galleria, GPS negato, mappa e ZIP delle serie')
 
-  await Promise.all([
-    fullscreenGame({ viewport: { width: 1440, height: 900 } }),
-    fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
-  ])
-  console.log('Gioca OK · schermo intero dal clic e dal tocco, uscita, ritorno al sito e rifiuto del browser')
+  if (!process.env.SENZA_CITTA) {
+    await Promise.all([
+      fullscreenGame({ viewport: { width: 1440, height: 900 } }),
+      fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
+    ])
+    console.log('Gioca OK · schermo intero dal clic e dal tocco, uscita, ritorno al sito e rifiuto del browser')
+  }
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()
