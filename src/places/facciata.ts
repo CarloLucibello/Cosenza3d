@@ -7,7 +7,7 @@ import { frame, Kit, type P2, type P3 } from './kit.ts'
 
 // Fine lime render without the exposed courses of the ordinary houses.
 let grain: THREE.Texture | undefined
-export function intonaco(color: number) {
+export function intonaco(color: number, aged = true) {
   if (!grain && typeof document !== 'undefined') {
     const canvas = document.createElement('canvas'), size = side(512), rand = random(616)
     canvas.width = canvas.height = size
@@ -22,7 +22,8 @@ export function intonaco(color: number) {
     grain.wrapS = grain.wrapT = THREE.RepeatWrapping
     grain.userData.local = true
   }
-  return weather(new THREE.MeshLambertMaterial({ color, map: grain ?? null }), 'plaster')
+  const material = new THREE.MeshLambertMaterial({ color, map: grain ?? null })
+  return aged ? weather(material, 'plaster') : material
 }
 
 // On phones keep the small reliefs out of the distant model and the shadow map.
@@ -94,4 +95,24 @@ export function facciata(k: Kit, a: P2, b: P2, base: number) {
       return [x + rx * Math.cos(angle), y + ry * Math.sin(angle)]
     }), d)
   return { width, out, at, panel, footprint, block, relief, arch, oval }
+}
+
+// A recessed panel with repeated pairs of leaves, in the coordinates of the door.
+export function intaglio(face: ReturnType<typeof facciata>, x: number, y: number, w: number, h: number, d: number,
+  [rim, dark, wood]: [string, string, string]) {
+  const { panel, relief, oval } = face
+  panel(rim, x, y, w, h, d)
+  panel(dark, x, y + .035, w - .07, h - .07, d + .013)
+  panel(wood, x, y + .063, w - .126, h - .126, d + .021)
+  const n = Math.max(1, Math.round((h - .14) / .31)), step = (h - .14) / n
+  for (let i = 0; i < n; i++) {
+    const mid = y + .07 + (i + .5) * step
+    for (const s of [-1, 1]) {
+      const r = s * (w - .15) * .46
+      relief(rim, [[x,mid - .24 * step],[x + r * .18,mid + .14 * step],
+        [x + r,mid + .36 * step],[x + r * .66,mid - .08 * step]], d + .039)
+    }
+    oval(dark, x, mid, .072, .077, d + .041, 8)
+    oval(rim, x, mid, .047, .052, d + .052, 8)
+  }
 }

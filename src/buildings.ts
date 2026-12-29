@@ -141,7 +141,7 @@ export function tileUV([x,z]:Point,[a,b]:Plane):Point {
 
 export type Wall={ a:Point, b:Point, normal:Point, shared:boolean }
 // A surveyed front replaces one wall up to its roof line. The roof and the solid stay with the building.
-export type Facades=Record<number,(wall:Wall,foot:number,cuts:number[],tops:number[])=>THREE.Object3D>
+export type Facades=Record<number,((wall:Wall,foot:number,cuts:number[],tops:number[])=>THREE.Object3D) & {parapet?:boolean}>
 export function outline(ring:Point[],hole:boolean,party:number[]) {
   const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
   return ring.map((a,i):Wall=>{
@@ -431,7 +431,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
           }
         }
         const exposed=!shared || next!=null && low>next+.6
-        if (!exposed || kind==='flat') return
+        if (model?.parapet || !exposed || kind==='flat') return
         overhang(sides,i,cuts,planes,eave,hole,(corners,drop,plane)=>{
           const [p,q,r,t]=corners.map(([x,z],j):Vec=>[x,eave+planeHeight(plane,[x,z])+.03-drop[j],z])
           if (deck) quad(fixtures,p,q,r,t,deck,up)

@@ -693,6 +693,24 @@ Il controllo confronta i MB arrotondati all’intero. Sul Corso il picco di geom
 
 Su 304 pose in volo libero il picco di geometrie resta a 92 MB. Sopra Commenda, verso sud, si misurano 355 chiamate di disegno e 1.279.205 triangoli. I blocchi compressi per telefono occupano 106,84 MB, di cui 2,33 MB nel primo blocco.
 
+## Nove luoghi e memoria delle facciate
+
+Confronto del 29 dicembre 2026 con `340ede2` in Chromium con impostazioni da telefono. La memoria indica i byte richiesti a WebGL, in milioni, prima dell’arrotondamento del collaudo. I massimi di ciascuna colonna possono cadere in punti diversi del percorso.
+
+| Voli guidati | Centro prima | Centro dopo | Corso prima | Corso dopo |
+|---|---:|---:|---:|---:|
+| Chiamate di disegno | 303 | 319 | 301 | 301 |
+| Triangoli | 958.013 | 961.367 | 1.393.462 | 1.393.462 |
+| Chiamate con il ridisegno delle ombre | 719 | 770 | 818 | 843 |
+| Texture, MB stimati | 125,86 | 125,86 | 129,35 | 129,35 |
+| Geometrie, MB stimati | 83,26 | 79,74 | 120,47 | 114,87 |
+
+Con la sola [compressione delle campate](blocchi.md#formato-dei-file) si misurano 79,45 MB di geometrie in centro e 114,73 MB sul Corso. In `scripts/confronta.mjs` coincidono tutti i pixel di 85 viste per computer e delle stesse 85 per telefono. Con i [nuovi fronti](places/fronti-storici.md) e i ritocchi agli altri sei luoghi il risparmio netto sul Corso è di 5,6 MB. Il limite resta a 120 MB. I blocchi compressi per telefono occupano 106,01 MB, di cui 2,33 MB nel primo blocco.
+
+Nelle stesse 304 pose libere il picco di geometrie passa da 92,22 a 89,06 MB. Si misurano al massimo 356 chiamate di disegno e 1.279.324 triangoli. Le nove partenze a piedi usano il profilo da telefono.
+
+La prova di carico con `SCENARIOS=giri LAPS=5 node scripts/flusso-check.mjs` ripete cinque giri fra quattro punti distanti con rete a 10 Mbit/s, 100 ms di latenza e CPU rallentata quattro volte. Al secondo e al quinto giro le geometrie occupano 29,5 MB e le texture 129,4 MB. L’heap JavaScript passa da 109,7 a 109,9 MB. Le prove su dispositivi fisici restano da fare per questa versione.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

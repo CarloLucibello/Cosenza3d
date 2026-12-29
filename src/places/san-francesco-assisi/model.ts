@@ -62,7 +62,7 @@ function facade(k: Kit, y0: number) {
   }
   const center = 0
   arch(center, y0, 2.2, y0 + 3.4)
-  hole([[center - 1.55, y0 + 9.55], [center + 1.55, y0 + 9.55], [center + 1.55, y0 + 13.05], [center - 1.55, y0 + 13.05]])
+  hole([[center - 1.1, y0 + 9.55], [center + 1.1, y0 + 9.55], [center + 1.1, y0 + 13.05], [center - 1.1, y0 + 13.05]])
   for (const v of [-4.25, 4.25]) arch(v, y0 + 9.25, 0.9, y0 + 11.9)
   const geometry = new THREE.ExtrudeGeometry(shape, { depth: 0.72, bevelEnabled: false, curveSegments: 10 })
   k.add('facade', geometry, f.matrix(0.6, 0, 0))
@@ -71,16 +71,16 @@ function facade(k: Kit, y0: number) {
     const box = new THREE.BoxGeometry(v1 - v0, top - bottom, depth)
     k.add(m, box, f.matrix(u, (bottom + top) / 2, (v0 + v1) / 2))
   }
-  // Sandstone window surround and recessed blue glazing.
-  panel('ochre', center - 1.88, center - 1.55, y0 + 9.25, y0 + 13.35, -0.28, 0.22)
-  panel('ochre', center + 1.55, center + 1.88, y0 + 9.25, y0 + 13.35, -0.28, 0.22)
-  panel('ochre', center - 1.55, center + 1.55, y0 + 9.25, y0 + 9.62, -0.28, 0.22)
-  panel('ochre', center - 1.55, center + 1.55, y0 + 12.98, y0 + 13.35, -0.28, 0.22)
-  panel('glass', center - 1.53, center + 1.53, y0 + 9.62, y0 + 12.98, 0.48, 0.05)
-  for (let i = 1; i < 3; i++) panel('mullion', center - 1.53 + i * 1.02 - 0.04, center - 1.53 + i * 1.02 + 0.04, y0 + 9.62, y0 + 12.98, 0.31, 0.09)
-  for (let i = 1; i < 5; i++) panel('mullion', center - 1.53, center + 1.53, y0 + 9.62 + i * 0.672 - 0.04, y0 + 9.62 + i * 0.672 + 0.04, 0.31, 0.09)
-  panel('ochre', center - 1.75, center + 1.75, y0 + 9.18, y0 + 9.34, -0.2, 0.16)
-  panel('ochre', center - 1.75, center + 1.75, y0 + 13.27, y0 + 13.43, -0.2, 0.16)
+  // Sandstone window surround and recessed glazing.
+  panel('ochre', center - 1.32, center - 1.1, y0 + 9.25, y0 + 13.35, -0.28, 0.22)
+  panel('ochre', center + 1.1, center + 1.32, y0 + 9.25, y0 + 13.35, -0.28, 0.22)
+  panel('ochre', center - 1.1, center + 1.1, y0 + 9.25, y0 + 9.62, -0.28, 0.22)
+  panel('ochre', center - 1.1, center + 1.1, y0 + 12.98, y0 + 13.35, -0.28, 0.22)
+  panel('dark', center - 1.1, center + 1.1, y0 + 9.62, y0 + 12.98, 0.48, 0.05)
+  for (let i = 1; i < 3; i++) panel('mullion', center - 1.1 + i * .733 - .024, center - 1.1 + i * .733 + .024, y0 + 9.62, y0 + 12.98, 0.31, 0.09)
+  for (let i = 1; i < 5; i++) panel('mullion', center - 1.1, center + 1.1, y0 + 9.62 + i * 0.672 - .024, y0 + 9.62 + i * 0.672 + .024, 0.31, 0.09)
+  panel('ochre', center - 1.38, center + 1.38, y0 + 9.18, y0 + 9.34, -0.2, 0.16)
+  panel('ochre', center - 1.38, center + 1.38, y0 + 13.27, y0 + 13.43, -0.2, 0.16)
 
   // Projecting archivolt around the portal, with a timber door set behind it.
   const doorShape = new THREE.Shape()
@@ -225,7 +225,11 @@ export default {
       const length = Math.hypot(v1-v0,h1-h0), angle = Math.atan2(h1-h0,v1-v0)
       k.add(m,new THREE.BoxGeometry(length,thick,depth),f.matrix(-.23-depth/2,y0+(h0+h1)/2,(v0+v1)/2).multiply(new THREE.Matrix4().makeRotationZ(angle)))
     }
-    moulding('ochre',-5.8,7.13,5.8,7.13,.77,.24)
+    moulding('ochre',-5.8,7.13,5.8,7.13,.7,.24)
+    for (let i = -10; i <= 10; i++) {
+      const x = .54 * i
+      moulding('trim', x - .105, 7.41, x + .105, 7.41, .18, .35)
+    }
     moulding('trim',-6,7.62,6,7.62,.23,.44)
     moulding('ochre',-5.9,6.65,5.9,6.65,.18,.3)
     const pilaster = (v:number,bottom:number,top:number,w:number) => {
@@ -244,6 +248,10 @@ export default {
       moulding('ochre',sign*5.68,16.04,0,19.1,.12,.27)
     }
     moulding('trim',-5.94,16.2,5.94,16.2,.28,.45)
+    for (let i = -11; i <= 11; i++) {
+      const x = .49 * i
+      moulding('trim', x - .09, 15.79, x + .09, 15.79, .19, .39)
+    }
     moulding('ochre',-5.8,15.91,5.8,15.91,.16,.28)
     k.add('mullion',new THREE.BoxGeometry(.13,.96,.13),f.matrix(-.05,y0+19.95,0))
     k.add('mullion',new THREE.BoxGeometry(.68,.13,.13),f.matrix(-.05,y0+20.11,0))
@@ -309,7 +317,7 @@ export default {
     solid(FAR, eaveOf(FAR, 8) + 3.7)
 
     const materials = {
-      wall: paint(0xf0ead8), facade: paint(0xf4ebd0, 'smooth'), conv: paint(0xe4dac0), trim: paint(0xf5eddf), ochre: paint(0xc2a17c, 'stone'),
+      wall: paint(0xeee2d5), facade: paint(0xf2e5d9, 'smooth'), conv: paint(0xe4dac0), trim: paint(0xf2e7dc), ochre: paint(0xb09376, 'stone'),
       tiles: paint(0x96816e, 'tiles'), dark: paint(0x4a4039, 'smooth'), glass: paint(0x617b89, 'smooth'), wood: paint(0x54351f, 'smooth'), doorline: paint(0x2a2118, 'smooth'), niche: paint(0xd7cbb7, 'smooth'), statue: paint(0xd0c7b5, 'smooth'), mullion: paint(0x69655c, 'smooth'),
     }
     const object = k.build(materials)

@@ -12,6 +12,8 @@ Foto usate come riferimento visivo (copie in `.cache/claude/san-francesco-paola/
 | [Archivio di Stato di Cosenza](https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Archivio_di_Stato_di_Cosenza.jpg) | Sharon Hahn Darlin | CC BY 2.0 | facciata attuale |
 | [Centro storico Fiume Crati](https://commons.wikimedia.org/wiki/File:Centro_storico_Fiume_Crati_-_panoramio.jpg) | Salvatore Migliari | CC BY 3.0 | volumi, falde, altezze relative |
 | [Archivio di Stato 01](https://commons.wikimedia.org/wiki/File:Archivio_di_Stato_(Cosenza)_01.jpg), [02](https://commons.wikimedia.org/wiki/File:Archivio_di_Stato_(Cosenza)_02.jpg) | Superchilum | CC BY-SA 4.0 | muro d'ingresso, SS. Salvatore |
+| [Portale](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_(Cosenza)_05.jpg) | Superchilum, 2022 | CC BY-SA 4.0 | intagli e lunetta |
+| [Facciata](https://commons.wikimedia.org/wiki/File:Cosenza,_san_francesco_di_paola,_esterno,_facciata_01.jpg) | Sailko, 2023 | CC BY-SA 4.0 | proporzioni dell’ingresso |
 | Schede ICCD [chiesa](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14411791), [chiesa](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14412089), [convento](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14472187) | MiC, catalogo generale | non verificata | impianto, storia, foto d'epoca |
 | Ortofoto AGEA 2012 (Geoportale Nazionale), EUBUCCO | vedi banco comune | | posizioni in pianta |
 
@@ -28,6 +30,7 @@ Per il [Santissimo Salvatore](#chiesa-del-santissimo-salvatore) si usano anche l
 | Quote assolute | tutte alzate di 4,8 m (campanile, navata, ali e annessi) | LiDAR: scarto mediano 0,0 m, medio 1,7 m |
 | Corpo nord, ali dell'Archivio | gronde fra quota 254 e 258 m | stimate adattando una prospettiva alla foto panoramica (errore di pochi pixel sui punti noti) |
 | Pianta degli annessi | | misurata su ortofoto ed EUBUCCO |
+| Portale principale | luce modellata 2,5 m, cornice esterna 3,2 m, altezza porta 4,1 m | stima dalla foto frontale di Sailko |
 
 Il campanile coincide con la sagoma `-3`: la facciata guarda a sud, il campanile è al suo angolo ovest (schede ICCD e foto concordano). Gli 8,8 m di EUBUCCO sono errati.
 
@@ -38,6 +41,7 @@ Il campanile coincide con la sagoma `-3`: la facciata guarda a sud, il campanile
 ## Limiti
 
 - Dettagli scultorei (portali, capitelli, statua, scritta CHARITAS, affreschi) ridotti a volumi e nicchie.
+- La posa `paola-ante` mostra i pannelli delle due ante e i piccoli rosoni metallici. Il disegno della lunetta e gli intagli figurati sono ridotti a motivi geometrici.
 - Forometria di ali, corpo nord e fianco ovest indicativa. Fronte est poco documentato.
 - Chiostro a portici suggerito con archi ciechi scuri. La terrazza a nord degli annessi, fuori dalle sagome sostituite, non è modellata.
 - Il sagrato è lasciato al terreno e alla strada del gioco. Ci sono solo pochi gradini sotto il campanile.

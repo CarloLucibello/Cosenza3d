@@ -10,6 +10,12 @@ La piazza e le case attorno sono misurate su sette fotografie e sul LiDAR del Mi
 
 Sul selciato gli errori sono di qualche decimetro. Le altezze lette sulle foto risultano dal 2 all'11% più basse delle gronde LiDAR: piani e aperture tengono le proporzioni delle foto e sono portati alla gronda misurata. Una gronda LiDAR vicino a un muro è incerta di circa mezzo metro.
 
+## Portale della cattedrale
+
+Le fotografie del [portone](https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_01.jpg) e dei [capitelli](https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg) di Sailko (15 febbraio 2023, CC BY-SA 4.0) mostrano i riquadri del legno e il rilievo sotto l’abaco. Nel gioco i riquadri sporgono dalle ante, con cornici più chiare. Tre foglie con nervatura centrale suggeriscono la decorazione di ogni capitello.
+
+Il modello conserva le misure del portale principale, largo 5,94 m all’archivolto esterno e alto 6,7 m alla punta. Le pose `duomo-ante` e `duomo-capitelli` servono a verificare il dettaglio da vicino.
+
 ## Piazza e scalinate
 
 Le ascisse e le distanze sono riferite alla facciata, come in `squareLocal` di `src/duomo/plan.ts`.

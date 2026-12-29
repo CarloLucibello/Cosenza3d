@@ -5,7 +5,7 @@ import { arch, area, frame, lerp, offset, rect, tools, type Frame, type UV } fro
 
 const C={
   wall:0xf9f5ed, light:0xfffaf2, talus:0xe4ded0, ash:0xf3eedd, tower:0xf7f0da, dark:0x2d2924, glass:0x3b4a54,
-  iron:0x72756f, wood:0x8d7355, grey:0x9fa09f, grass:0x7a8c4b, path:0xb8ad98, brick:0xa8664b, lift:0xe3d6b7,
+  iron:0x72756f, steel:0xa8acaa, grey:0x9fa09f, grass:0x7a8c4b, path:0xb8ad98, lift:0xe3d6b7,
   tile:0xccab93, tileOld:0xc2a38d, moss:0x728050,
 }
 
@@ -59,7 +59,7 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
       fbox(F,key,color,u,u+.95,y-.3,y+h-rng()*.25,o0,o1)
     }
   }
-  function bar(a:Vec,c:Vec,t=.035) {
+  function bar(a:Vec,c:Vec,t=.035,color=C.iron) {
     const d=new THREE.Vector3(c[0]-a[0],c[1]-a[1],c[2]-a[2]).normalize()
     const axis=Math.abs(d.y)>.95?new THREE.Vector3(1,0,0):new THREE.Vector3(0,1,0)
     const h=new THREE.Vector3().crossVectors(d,axis).normalize().multiplyScalar(t)
@@ -67,15 +67,15 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     const corner=(p:Vec,i:number):Vec=>{const s=[[1,1],[-1,1],[-1,-1],[1,-1]][i];return [p[0]+h.x*s[0]+v.x*s[1],p[1]+h.y*s[0]+v.y*s[1],p[2]+h.z*s[0]+v.z*s[1]]}
     for (let i=0;i<4;i++) {
       const j=(i+1)%4, mid:Vec=[(corner(a,i)[0]+corner(a,j)[0])/2-a[0],(corner(a,i)[1]+corner(a,j)[1])/2-a[1],(corner(a,i)[2]+corner(a,j)[2])/2-a[2]]
-      b.face('plain',C.iron,mid,corner(a,i),corner(a,j),corner(c,j),corner(c,i))
+      b.face('plain',color,mid,corner(a,i),corner(a,j),corner(c,j),corner(c,i))
     }
   }
   /** Steel handrail on posts, level or following a slope from height ya to yc. */
   function railing(a:Point,c:Point,ya:number,h=1,step=3,yc=ya,
-    bars:readonly (readonly [number,number])[]=[[.45,.035],[1,.035]], post=.04) {
+    bars:readonly (readonly [number,number])[]=[[.45,.035],[1,.035]], post=.04, color=C.iron) {
     const n=Math.max(1,Math.round(Math.hypot(c[0]-a[0],c[1]-a[1])/step))
-    for (let i=0;i<=n;i++) { const p=lerp(a,c,i/n), y=ya+(yc-ya)*i/n; bar([p[0],y,p[1]],[p[0],y+h,p[1]],post) }
-    for (const [k,r] of bars) bar([a[0],ya+h*k,a[1]],[c[0],yc+h*k,c[1]],r)
+    for (let i=0;i<=n;i++) { const p=lerp(a,c,i/n), y=ya+(yc-ya)*i/n; bar([p[0],y,p[1]],[p[0],y+h,p[1]],post,color) }
+    for (const [k,r] of bars) bar([a[0],ya+h*k,a[1]],[c[0],yc+h*k,c[1]],r,color)
   }
 
   // ---- mound: battered rubble base around the whole plan -----------------------------------------
@@ -200,12 +200,15 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   prism('rubble',C.wall,rect(-12.3,3.4,north+3.1,-12.3),-.6,10.4)
   gable(-12.3,3.4,north,-12.3,10.4,13.4,C.tile)
   for (const u of [2.05,5.85,9.65]) {
-    flat(front,'plain',0x8a7d69,arch(u,0,2.9,3.85),-3.05)
-    fbox(front,'plain',C.brick,u-.7,u+.7,6.2,8.9,-.02,.1)
-    fbox(front,'plain',0x70858f,u-.5,u+.5,6.4,8.7,.1,.11)
-    for (const x of [u-.48,u,u+.48]) fbox(front,'plain',0xa7aeb0,x-.022,x+.022,6.4,8.7,.11,.14)
-    for (const y of [6.41,6.53,6.65,6.77,6.89,7.01,8.69])
-      fbox(front,'plain',0x969da0,u-.49,u+.49,y-.014,y+.014,.11,.14)
+    flat(front,'plain',0xa39989,arch(u,0,2.9,3.85),-3.05)
+    const w=u===5.85 ? .57 : .48, sill=u===5.85 ? 6.14 : 6.42
+    fbox(front,'ashlar',0xd1aa8f,u-w-.135,u+w+.135,sill-.09,8.75,-.02,.1)
+    fbox(front,'plain',0x8097ae,u-w,u+w,sill,8.7,.1,.11)
+    for (const x of [u-w,u,u+w]) fbox(front,'plain',0xa7aeb0,x-.022,x+.022,sill,8.7,.11,.14)
+    for (let i=0;i<8;i++) {
+      const y=sill+.035+.119*i
+      fbox(front,'plain',0xabb5b8,u-w,u+w,y-.014,y+.014,.11,.14)
+    }
     fbox(front,'ashlar',C.ash,u-.85,u+.85,8.9,9.15,-.02,.14)
   }
   for (const u of [0,12]) fbox(front,'ashlar',C.ash,u-.45,u+.45,-.3,10.4,0,.1)
@@ -229,6 +232,9 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     for (const a of [-1,1]) for (const c of [-1,1])
       bar([x+a*.093,2.99,z+c*.093],[x+a*.139,3.21,z+c*.139],.012)
   }
+  fbox(front,'plain',0x564f44,1.14,2.02,.02,2.45,-3.04,-3)
+  fbox(front,'plain',0x746856,10.36,10.78,.02,.78,-3.04,-3)
+  flat(front,'ashlar',0xb09a83,arch(5.85,2.78,1.88,3.83),-3.01)
   fbox(front,'ashlar',C.ash,4.75,6.95,.02,2.88,-3.2,-3.03)
   fbox(front,'plain',0xd1c7b1,4.91,6.79,.15,2.66,-3.02,-2.96)
   for (const x of [-12.3,-.3]) fbox(frame([x,north],[0,-1]),'ashlar',C.ash,-.5,.5,-.3,10.4,0,.12)
@@ -353,7 +359,7 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     solid(ring4(a,c,1),2.3)
   }
 
-  // ---- entrance: timber walkway over the ditch, stone landing and steps ------------------------------------
+  // ---- entrance: walkway over the ditch, stone landing and steps ------------------------------------
   {
     const x0=-7.45, x1=-4.85, g0=gl(-6.15,-50), landing=-44, deck=0
     const count=Math.ceil((deck-g0)/.17), run=.32, boardStart=-41.6
@@ -366,20 +372,26 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
       solid(rect(x0,x1,z0,z1),top,true)
     }
     const boardEnd=-35.55, surface=deck+.025
-    box('plain',0x514638,x0,x1,deck-.22,deck,boardStart,boardEnd)
-    const gap=.04, boards=16, length=(boardEnd-boardStart-gap*(boards-1))/boards
+    box('plain',0x737671,x0,x1,deck-.22,deck,boardStart,boardEnd)
+    const gap=.017, boards=16, length=(boardEnd-boardStart-gap*(boards-1))/boards
     for (let i=0;i<boards;i++) {
       const start=boardStart+i*(length+gap)
-      box('plain',C.wood,x0,x1,deck,surface,start,start+length)
+      box('plain',i%3===0?0xb19982:0xbda993,x0,x1,deck,surface,start,start+length)
     }
+    for (const x of [x0,x1]) box('plain',0x8e928e,x-.04,x+.04,deck-.28,deck+.04,boardStart,boardEnd)
     box('ashlar',C.path,x0,x1,deck,surface,boardEnd,portalBack)
-    const rails=[[.12,.009],[.34,.009],[.56,.009],[.78,.009],[1,.027]] as const
+    const rails=[[.13,.009],[.31,.009],[.49,.009],[.67,.009],[.85,.009],[1,.029]] as const
     for (const x of [x0,x1]) {
       const upper:Point=[x,landing], end:Point=[x,boardEnd], lower:Point=[x,landing-count*run]
-      railing(upper,end,surface,1,1,surface,rails,.022)
+      railing(upper,end,surface,1,1,surface,rails,.022,C.steel)
       solid(ring4(upper,end,.05),surface+1)
-      railing(upper,lower,surface,1,1.8,deck-count*.17,rails,.022)
+      railing(upper,lower,surface,1,1.8,deck-count*.17,rails,.022,C.steel)
       solid(ring4(lower,upper,.05),surface+1)
+    }
+    for (const x of [-9.95,-2.35]) {
+      const a:Point=[x-1.43,north+.11], c:Point=[x+1.43,north+.11]
+      railing(a,c,surface,1,1.45,surface,rails,.022,C.steel)
+      solid(ring4(a,c,.05),surface+1)
     }
     solid(rect(x0,x1,boardStart,portalBack),surface,true)
   }

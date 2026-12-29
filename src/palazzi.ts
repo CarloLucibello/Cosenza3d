@@ -327,7 +327,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         sector.notes?.push(front)
       }
       const exposed=!shared || next!=null && low>next+.6
-      if (!exposed || kind==='flat' || mobile && !tile) return
+      if (model?.parapet || !exposed || kind==='flat' || mobile && !tile) return
       const trim=tile?look.slab:cover
       overhang(sides,i,cuts,planes,eave,hole,(corners,drop,plane)=>{
         const points=corners.map(([x,z],j):Vec=>[x,eave+planeHeight(plane,[x,z])+.03-drop[j],z])
