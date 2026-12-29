@@ -21,6 +21,11 @@ async function open(query='',context) {
   return page
 }
 const ready=page=>page.waitForFunction(()=>document.body.dataset.ready==='true')
+const loading=(page,screen)=>page.waitForFunction(screen=>{
+  const bar=document.querySelector(screen+' #loading-progress')
+  return bar?.offsetWidth>0 && bar.position>0 && bar.position<1 &&
+    document.querySelector('#loading-percent').textContent===bar.value+'%'
+},screen)
 const pose=page=>page.evaluate(()=>window.sim.flight.pose)
 const westRequests=page=>page.evaluate(()=>performance.getEntriesByType('resource')
   .filter(resource=>new URL(resource.name).pathname.endsWith('/ovest.webp')).length)
@@ -595,13 +600,23 @@ async function fixedLevers(page,touch,[left,right]) {
 }
 
 async function mobile(phone) {
+  const index=Promise.withResolvers()
+  await phone.route('**/citta/indice-*.json',async route=>{
+    await index.promise
+    await route.continue()
+  },{times:1})
   const page=await open('',phone)
-  await page.locator('#rotate[open]').waitFor()
-  await page.keyboard.press('Escape')
-  assert.ok(await page.locator('#rotate').isVisible())
-  await shot(page,'verticale')
-  await page.setViewportSize({width:844,height:390})
+  try {
+    await page.locator('#rotate[open]').waitFor()
+    await page.keyboard.press('Escape')
+    assert.ok(await page.locator('#rotate').isVisible())
+    await loading(page,'#rotate')
+    await shot(page,'verticale')
+  } finally {index.resolve()}
   await ready(page)
+  assert.ok(await page.locator('#rotate').isVisible())
+  assert.equal(await page.locator('#rotate #loading-phase').innerText(),'Il gioco è pronto.')
+  await page.setViewportSize({width:844,height:390})
   await page.waitForFunction(()=>!document.querySelector('#rotate').open)
   await page.evaluate(()=>document.fonts.ready)
   await shot(page,'orizzontale')
@@ -720,13 +735,13 @@ async function mobile(phone) {
   await page.setViewportSize({width:320,height:568})
   await page.locator('#rotate[open]').waitFor()
   assert.match(await page.locator('#turn-lock').innerText(),/Rotazione automatica/)
-  assert.ok(await page.locator('#rotate').evaluate(d=>[...d.children].every(e=>{
+  assert.ok(await page.locator('#rotate').evaluate(d=>[...d.children].filter(e=>!e.hidden).every(e=>{
     const r=e.getBoundingClientRect()
     return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
   })),'L’invito a ruotare il telefono si legge per intero')
   assert.match(await page.locator('#rotate').innerText(),/^Cosenza3d\n[^]*\nVersione (?:\d+\.\d+\.\d+|di sviluppo)$/)
   assert.ok(await page.locator('#rotate').evaluate(d=>{
-    const boxes=[...d.children].map(e=>e.getBoundingClientRect())
+    const boxes=[...d.children].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect())
     return boxes.every((r,i)=>!i || r.top>=boxes[i-1].bottom)
   }),'Nome e versione non coprono l’invito')
   const stopped=await pose(page)
@@ -754,7 +769,7 @@ async function mobile(phone) {
   await mobileResults(page)
   await treeShadows(page)
   await page.close()
-  console.log('Touch emulato OK · blocco verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
+  console.log('Touch emulato OK · avvio in verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
 }
 
 async function benchmark(page,seconds,route) {
@@ -809,11 +824,7 @@ async function benchmark(page,seconds,route) {
 
 async function desktop() {
   const page=await open()
-  await page.waitForFunction(()=>{
-    const bar=document.querySelector('#loading progress')
-    return bar?.offsetWidth>0 && bar.position>0 && bar.position<1 &&
-      document.querySelector('#loading-percent').textContent===bar.value+'%'
-  })
+  await loading(page,'#loading')
   await ready(page)
   assert.ok(await page.locator('#loading').isHidden())
   assert.equal(await page.locator('#loading progress').evaluate(bar=>bar.position),1)
