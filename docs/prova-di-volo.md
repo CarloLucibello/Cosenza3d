@@ -657,6 +657,26 @@ Le siepi e le masse di arbusti riusano l’atlante dei rami. I blocchi compressi
 
 I massimi dei triangoli e delle geometrie coincidono con quelli di `da00cf5`. Sul centro il picco di chiamate passa da 278 a 281. Tutte le pose rispettano i limiti del collaudo. La verifica riguarda Chromium con il profilo da telefono, con il costo sui dispositivi fisici ancora da misurare.
 
+## Rende
+
+La [zona di Rende](places/zona-rende.md) aggiunge 6 km² e porta l'area esplorabile a 23,1 km². Massimi del 29 dicembre 2026 in Chromium con touch emulato, rispetto a `main` a `ad8399f`.
+
+| Voli guidati | Centro prima | Centro dopo | Corso prima | Corso dopo | Limite |
+|---|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 281 | 301 | 276 | 301 | 460 |
+| Triangoli | 952.560 | 956.970 | 1.322.311 | 1.393.462 | 1.510.000 |
+| Chiamate con il ridisegno delle ombre | 704 | 704 | 788 | 813 | 1.030 |
+| Texture, MB stimati | 116 | 126 | 120 | 129 | 204 |
+| Geometrie, MB stimati | 82 | 83 | 118 | 120 | 120 |
+
+Sul Corso la memoria delle geometrie arriva al limite: la prossima zona dovrà liberarne altrove. I voli guidati vedono Rende sempre nella versione da lontano, che resta in memoria.
+
+In volo libero, su 304 pose, i massimi sono 353 chiamate, 1.278.635 triangoli e 92 MB di geometrie. Il caso peggiore è sopra Commenda a 260 m, verso sud. Prima, su 280 pose, erano 303 chiamate, 1.100.685 triangoli e 97 MB.
+
+I blocchi compressi per telefono passano da 89,10 a 106,80 MB, quelli per computer da 94,03 a 112,89 MB. Si scaricano solo quelli attorno al giocatore: con `SCENARIOS=salti,giri node scripts/flusso-check.mjs` i salti fra i luoghi, Rende compresa, arrivano a 86 MB di geometrie e fra il secondo e il quinto giro la memoria non cresce. Il primo blocco, con le versioni da lontano di tutta la città, passa da 2,06 a 2,32 MB sul telefono e da 2,56 a 2,91 MB sul computer.
+
+Nel confronto di 71 pose nella vecchia area restano uguali strade ed edifici. Cambiano le forme sorteggiate degli alberi, i colori delle auto e lo sfondo verso nord. [Confronto prima e dopo](volo/rende-confronto.jpg): nelle riprese "prima" il limite di volo è disattivato, per avere la stessa inquadratura. Resta da misurare il costo su un telefono fisico.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

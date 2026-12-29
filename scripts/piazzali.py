@@ -12,7 +12,7 @@ from shapely import make_valid, normalize, union_all
 from shapely.geometry import Polygon, box, shape
 from shapely.strtree import STRtree
 
-CITY = union_all([box(-3120, -2760, 500, 500), box(-2000, -4300, 500, -2760), box(500, -1100, 1400, 500)])
+CITY = union_all([box(-3120, -2760, 500, 500), box(-2000, -4300, 500, -2760), box(500, -1100, 1400, 500), box(-2400, -6700, 100, -4300)])
 MATERIALS = {
     "asphalt": "asfalto", "concrete": "cemento", "concrete:plates": "lastre",
     "paving_stones": "masselli", "sett": "cubetti", "cobblestone": "cubetti",

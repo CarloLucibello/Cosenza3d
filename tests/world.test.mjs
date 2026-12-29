@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { Raycaster, Scene, Vector3 } from 'three'
-import { center, centerTile, corsoTile, inset, oldTownTile } from '../src/areas.ts'
+import { center, centerTile, corsoTile, inset, oldTownTile, valleyTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
 import { Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
 import { spatialIndex } from '../src/ostacoli.ts'
@@ -341,13 +341,13 @@ test('Il terreno copre la valle senza buchi o sovrapposizioni ai margini del cen
   // Near and coarse versions lie over the same ground: one level at a time.
   const near=meshesOf(tiles).filter(tile=>!tile.userData.beyond)
   assert.ok(near.filter(tile=>tile.receiveShadow).length>=40)
-  assert.equal(projectedArea(near),12000**2)
+  assert.equal(projectedArea(near),valleyTile.width*valleyTile.depth)
 
   // Edges that fall between two steps of the far grid leave no gap either, and the two grids share their heights there.
   const odd=new Scene(), sheet={x:-5,z:5,width:310,depth:310}
   await terrain(odd,ground,[{photo:'city',area:sheet}],'valley')
   const parts=meshesOf(odd).filter(tile=>!tile.userData.beyond)
-  assert.ok(Math.abs(projectedArea(parts)-12000**2)<1)
+  assert.ok(Math.abs(projectedArea(parts)-valleyTile.width*valleyTile.depth)<1)
   const rim=meshes=>new Map(meshes.flatMap(({geometry:{attributes:{position:p}}})=>Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i)])
     .filter(([x,,z])=>x===-160 && Math.abs(z-sheet.z)<=155).map(([x,y,z])=>[z,y])))
   const fine=rim(parts.filter(tile=>tile.receiveShadow)), rough=[...rim(parts.filter(tile=>!tile.receiveShadow))].sort((a,b)=>a[0]-b[0])

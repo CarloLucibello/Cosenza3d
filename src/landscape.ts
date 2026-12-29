@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
-import { type Area, contains } from './areas.ts'
+import { type Area, contains, valleyTile } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
 import { named } from './materials.ts'
@@ -38,14 +38,14 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   const [east,south]=[Math.max(...sheets.map(({area:a})=>a.x+a.width/2)),Math.max(...sheets.map(({area:a})=>a.z+a.depth/2))]
   const edgesX=sheets.flatMap(({area:a})=>[a.x-a.width/2,a.x+a.width/2]), edgesZ=sheets.flatMap(({area:a})=>[a.z-a.depth/2,a.z+a.depth/2])
   // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
-  function wide(low:number,high:number,edges:number[]) {
+  function wide(low:number,high:number,edges:number[],middleOfAll:number,size:number) {
     const middle=(low+high)/2, from=Math.floor(Math.min(low-120,middle-1500)/60)*60, to=Math.ceil(Math.max(high+120,middle+1500)/60)*60
     const values:number[]=[]
-    for (let x=-6000;x<=6000;x+=x<from || x>=to?60:30) values.push(x)
+    for (let x=middleOfAll-size/2;x<=middleOfAll+size/2;x+=x<from || x>=to?60:30) values.push(x)
     // It has a line along every edge, also where an edge falls between two of its steps.
     return [...new Set([...values,...edges])].sort((a,b)=>a-b)
   }
-  const farX=wide(west,east,edgesX), farZ=wide(north,south,edgesZ)
+  const farX=wide(west,east,edgesX,valleyTile.x,valleyTile.width), farZ=wide(north,south,edgesZ,valleyTile.z,valleyTile.depth)
   // Along such an edge the far grid is straight between two of its lines, so the sheet is too.
   const oddX=new Set(edgesX.filter(v=>v%30)), oddZ=new Set(edgesZ.filter(v=>v%30))
   const covered=(x:number,z:number)=>sheets.some(({area})=>contains(area,x,z))
@@ -58,7 +58,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
     const xs=close?narrow(left,east):farX, zs=close?narrow(top,south):farZ
-    const layer:Sheet[]=close?sheets:[{photo:farPhoto,area:{x:0,z:0,width:12000,depth:12000}}]
+    const layer:Sheet[]=close?sheets:[{photo:farPhoto,area:valleyTile}]
     const n=xs.length, rows=zs.length, nodes=n*rows
     // Cells drawn with a finer grid of their own. Its edges stay straight where it meets a coarse cell.
     const split=new Map<number,number>(), parts=3, own=(parts+1)**2+4

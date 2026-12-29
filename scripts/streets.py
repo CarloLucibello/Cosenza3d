@@ -27,11 +27,16 @@ QUERY = """[out:json][timeout:60][bbox:39.267,16.229,39.316,16.293];
 (way[highway];way[waterway];way[landuse];way[natural~"^(water|wood|scrub|grassland)$"];
 way[leisure~"^(park|garden|pitch)$"];way[railway=rail];way[place=square];);
 out geom;"""
+STRIP_QUERY = '[out:json][timeout:60];way[waterway=river](39.32,16.18,39.39,16.34);out geom;'
 RAIL = '[out:json][timeout:60];way["railway"](39.28,16.245,39.30,16.27);out geom;'
 project = Transformer.from_crs(4326, 32633, always_xy=True)
 rng = np.random.default_rng(87036)
 # West, north, east, south of the two detailed ground textures: `oldTownTile` and `corsoTile` in src/areas.ts.
-OLD, NEW, VALLEY = (-750, -750, 750, 750), (-990, -1740, 240, -450), (-6000, -6000, 6000, 6000)
+OLD, NEW, VALLEY = (-750, -750, 750, 750), (-990, -1740, 240, -450), (-6000, -10500, 6000, 6000)
+VALLEY_SCALE = 2048 / 12000  # pixels per metre
+# `uv run --script scripts/streets.py --valle` draws again only this strip of the valley, north of the first map, and
+# fades it into the rest over OVERLAP metres.
+STRIP, OVERLAP = (-6000, -10500, 6000, -5250), 750
 GRID = (-990, -1740, 349, 499)  # west, north, columns and rows of terrain.bin, 5 m apart
 CORSO = {47043785, 120667285, 169611572, 169611573, 169611574}
 # Tree-lined avenues traced by eye on the 2025 aerial view: path, spacing in metres.
@@ -164,11 +169,14 @@ OFFSETS = np.arange(-70, 70.01, .5)  # across the river, m; positive to the left
 STEP = 4  # m between the vertices of the measured rivers
 
 
-def lidar_grids():
+def lidar_grids(window=None):
+    """Heights at 1 m on LIDAR_WINDOW, or on the `window` that replaces it for `height_at`."""
+    global LIDAR_WINDOW
     import lidar
+    LIDAR_WINDOW = window or LIDAR_WINDOW
     x0, z0, x1, z1 = LIDAR_WINDOW
     # GDAL approximates the projection over each window: the east is read apart to leave the centre as it was measured.
-    windows = (x0, z0, SEAM, z1), (SEAM + 1, z0, x1, z1)
+    windows = [(x0, z0, SEAM, z1), (SEAM + 1, z0, x1, z1)] if x1 > SEAM else [LIDAR_WINDOW]
     return {kind: np.hstack([lidar.grid(kind, w, 1) for w in windows]) for kind in ("dtm", "last")}
 
 
@@ -637,7 +645,7 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     older procedural method inside the first tens of metres from the edge of the detailed sheets, so that
     the valley texture still matches there.
     """
-    close = bounds != VALLEY
+    close = scale > 1
     x0, z0, x1, z1 = bounds
     n = (round((x1 - x0) * scale), round((z1 - z0) * scale))
     shape = n[::-1]
@@ -665,7 +673,8 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
         col, row = (x0 - GRID[0]) // 5, (z0 - GRID[1]) // 5
         dem = dem[row:row + (z1 - z0) // 5 + 1, col:col + (x1 - x0) // 5 + 1]
     else:
-        dem = np.fromfile(DATA / "valley.bin", "<i2").reshape(401, 401) / 10
+        dem = np.fromfile(DATA / "valley.bin", "<i2").reshape((VALLEY[3] - VALLEY[1]) // 30 + 1, -1) / 10
+        dem = dem[(z0 - VALLEY[1]) // 30:(z1 - VALLEY[1]) // 30 + 1]
     height = np.asarray(Image.fromarray(dem.astype(np.float32), "F").resize(
         n, Image.Resampling.BICUBIC), np.float32)
     gz, gx = np.gradient(height, 1 / scale)
@@ -869,6 +878,8 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
         border = np.where((across > u0) & (across < u1) & (down > v0), np.minimum(x1 - across, z1 - down), 99)
         col = mix(far, col, smooth(border, 2, 32))
     out = Image.fromarray(col.clip(0, 255).astype(np.uint8))
+    if bounds == STRIP:
+        return out, []
     out.save(DATA / f"{name}.webp", quality=80 if close else 74, method=5)
     out.resize((1024, 1024 * n[1] // n[0]), Image.Resampling.BILINEAR).save(ROOT / f".cache/{name}-preview.png")
     if not close:
@@ -1039,9 +1050,28 @@ def waterside(trees, rivers, roads, footprints):
     return trees + found
 
 
+def valley_strip():
+    """The north of the valley with the houses of Rende and the Crati, over valley.webp of the first map or of the whole one."""
+    import footprints as eubucco
+    x0, z0, x1, z1 = STRIP
+    houses = [list(g.exterior.coords) for _, shape in eubucco.footprints(STRIP) for g in getattr(shape, "geoms", [shape])]
+    rivers = [dict(p=[local(p) for p in way["geometry"]], w=19) for way in download("valle.json", STRIP_QUERY)]
+    strip, _ = draw_ground("valley", STRIP, VALLEY_SCALE, [], [], rivers, houses)
+    old = Image.open(DATA / "valley.webp").convert("RGB")
+    out = Image.new("RGB", (old.width, round((VALLEY[3] - VALLEY[1]) * VALLEY_SCALE)))
+    out.paste(old, (0, out.height - old.height))
+    fade = np.clip((strip.height - np.arange(strip.height) - .5) / (OVERLAP * VALLEY_SCALE), 0, 1)
+    mask = Image.fromarray(np.repeat((smooth(fade, 0, 1) * 255).round().astype(np.uint8)[:, None], strip.width, 1), "L")
+    out.paste(strip, (0, 0), mask)
+    out.save(DATA / "valley.webp", quality=80, method=5)
+    print("valley.webp:", out.size)
+
+
 def main():
     if sys.argv[1:] == ["--acqua"]:
         return lidar_water()
+    if sys.argv[1:] == ["--valle"]:
+        return valley_strip()
     roads, areas, rivers = extract(download("cosenza.json", QUERY) + download("rail.json", RAIL))
     grids = lidar_grids()
     rivers = lidar_rivers(rivers, grids)
@@ -1056,7 +1086,8 @@ def main():
     scene = roads, areas, rivers, footprints
     measured = canopy.measure(footprints, roads, rivers, areas)
     city, data["trees"] = draw_ground("city", OLD, 4096 / 1500, *scene, measured=measured)
-    draw_ground("valley", VALLEY, 2048 / 12000, *scene)
+    draw_ground("valley", VALLEY, VALLEY_SCALE, *scene)
+    valley_strip()
     _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD), measured=measured)
     data["trees"] += [t for t in trees if not (abs(t[0]) < 750 and t[1] > -750)]
     # Where the LiDAR leaves a gap the procedural trees stay; elsewhere the measured crowns replace them.

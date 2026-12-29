@@ -23,7 +23,7 @@ import canopy
 from piazzali import polygons
 
 ROOT, DATA, STEP = alberi.ROOT, alberi.DATA, alberi.CELL
-BOUNDS = (-3120, -4300, 1400, 500)
+BOUNDS = (-3120, -6700, 1400, 500)
 LEFT, TOP, RIGHT, BOTTOM = BOUNDS
 SIZE = (round((BOTTOM - TOP) / STEP), round((RIGHT - LEFT) / STEP))
 GRID = Affine(STEP, 0, LEFT, 0, STEP, TOP)

@@ -75,7 +75,7 @@ async function atlas(page, mobile = false) {
   assert.deepEqual(await page.locator('.contribution-ways a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
     ['#mappa', './fotografa.html', './segnala.html'])
   assert.ok(await page.locator('#map-sectors').isVisible())
-  assert.equal(await page.locator('#map-sectors button').count(), 88)
+  assert.equal(await page.locator('#map-sectors button').count(), 124)
   await noOverflow(page)
   await page.locator('#missing-only').check()
   assert.ok((await page.locator('#map-sectors button:disabled').count()) > 0)

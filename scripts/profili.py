@@ -3,7 +3,7 @@
 # dependencies = ["certifi>=2025.1", "duckdb>=1.2", "numpy>=2", "pillow>=11", "pyproj>=3.7",
 #                 "pyshp>=2.3", "rasterio>=1.4", "scipy>=1.14", "shapely>=2.1"]
 # ///
-"""Enrich the five finished sets of buildings. Run after colori.py and the district scripts."""
+"""Enrich the six finished sets of buildings. Run after colori.py and the district scripts."""
 
 import json
 import re
@@ -23,7 +23,7 @@ from footprints import PARQUET
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data"
-FILES = ("buildings", "ovest", "collegamento", "nord", "est")
+FILES = ("buildings", "ovest", "collegamento", "nord", "est", "rende")
 PERIODS = (1919, 1946, 1961, 1971, 1981, 1991, 2001, 2006)
 USES = {"residential", "commercial", "industrial", "public", "agricultural", "other"}
 PALETTES = (

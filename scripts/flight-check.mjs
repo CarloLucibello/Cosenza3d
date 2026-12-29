@@ -33,7 +33,7 @@ const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
 // Taps the large map at a point of the city, given in metres. `district` is the area on show, as in src/areas.ts.
-async function tapMap(page,x,z,district={x:-860,z:-1900,width:4520,depth:4800}) {
+async function tapMap(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
   const at=await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
     const r=canvas.getBoundingClientRect(), scale=Math.min(canvas.width/(district.width+120),canvas.height/(district.depth+120))
     const shown=Math.min(r.width/canvas.width,r.height/canvas.height)*scale
@@ -50,15 +50,15 @@ async function largeMap(page) {
   assert.deepEqual([(await pose(page)).x,(await pose(page)).z],[-545,-1350],'Il punto di Piazza Bilotti')
   await page.click('#mini')
   // The caption of Vaglio Lise is written above its dot.
-  await tapMap(page,26,-3162-60)
+  await tapMap(page,26,-3162-90)
   await closed()
   assert.deepEqual([(await pose(page)).x,(await pose(page)).z],[-118,-3150],'La scritta di Vaglio Lise')
   await page.click('#mini')
   await tapMap(page,-900,-1100)
   await closed()
   const p=await pose(page), a=p.heading*Math.PI/180
-  // A pixel of the whole city is 13 m, and clicks come in whole pixels.
-  assert.ok(Math.hypot(p.x+110*Math.sin(a)+900,p.z-110*Math.cos(a)+1100)<20,'Un punto qualsiasi finisce davanti al drone')
+  // A pixel of the whole city is 19 m, and clicks come in whole pixels.
+  assert.ok(Math.hypot(p.x+110*Math.sin(a)+900,p.z-110*Math.cos(a)+1100)<30,'Un punto qualsiasi finisce davanti al drone')
   assert.ok(p.pitch<-25)
   await page.click('#mini')
   await tapMap(page,900,-3000)
@@ -231,7 +231,7 @@ async function connectedCity(page) {
   const origin=await pose(page)
   const scene=await page.evaluate(()=>window.sim.scene.uuid)
   const area=await page.evaluate(()=>window.sim.flight.area)
-  assert.deepEqual([area.x,area.z,area.width,area.depth,area.parts.length],[-860,-1900,4520,4800,3])
+  assert.deepEqual([area.x,area.z,area.width,area.depth,area.parts.length],[-860,-3100,4520,7200,4])
   await page.evaluate(()=>window.sim.visit({x:-590,y:460,z:-1498,heading:0,pitch:-12}))
   await page.keyboard.down('w')
   await page.waitForFunction(()=>window.sim.flight.pose.z< -1500,null,{timeout:5000})
@@ -248,10 +248,10 @@ async function connectedCity(page) {
   const reached=await page.evaluate(()=>{
     const f=window.sim.flight
     window.sim.visit({x:-900,y:330,z:-2700,heading:0,pitch:-12})
-    for (let i=0;i<900;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
+    for (let i=0;i<1500;i++) f.step(.1,{forward:1,right:0,climb:0,turn:0,tilt:0,boost:true})
     return f.pose.z
   })
-  assert.ok(reached< -4250 && reached>=-4300,'Il volo passa a nord senza interruzioni e si ferma al nuovo limite: z='+reached)
+  assert.ok(reached< -6650 && reached>=-6700,'Il volo passa a nord e a Rende senza interruzioni e si ferma al nuovo limite: z='+reached)
   const upstream=await page.evaluate(()=>{
     const f=window.sim.flight
     window.sim.visit({x:400,y:420,z:100,heading:75,pitch:-12})
@@ -269,7 +269,7 @@ async function connectedCity(page) {
   assert.equal(await tabs.first().textContent(),'Tutta Cosenza')
   assert.equal(await tabs.first().getAttribute('aria-pressed'),'true')
   assert.equal(await page.locator('#atlas').count(),1)
-  assert.equal(await page.locator('#locations button').count(),25)
+  assert.equal(await page.locator('#locations button').count(),29)
   await shot(page,'mappa-unica')
   for (const [i,name] of names.entries()) {
     if (i) await page.click('#mini')
@@ -295,6 +295,14 @@ async function connectedCity(page) {
     await page.waitForFunction(name=>document.querySelector('#location').textContent===name,place??name,{timeout:5000})
     if (place) await shot(page,'vaglio-lise')
   }
+  for (const name of ['Via Pietro Mascagni','Municipio di Rende','PalaPirossigeno','Stadio Marco Lorenzon']) {
+    await page.click('#mini')
+    await tabs.filter({hasText:'Rende'}).click()
+    await page.locator('#locations button').filter({hasText:name}).click()
+    assert.ok((await pose(page)).z< -4300)
+    await page.waitForFunction(name=>document.querySelector('#location').textContent===name,name,{timeout:5000})
+    if (name==='Via Pietro Mascagni') await shot(page,'rende')
+  }
   for (const name of ['Cimitero di Cosenza','Palasport di Casali','Stazione di Casali']) {
     await page.click('#mini')
     await tabs.filter({hasText:'Casali'}).click()
@@ -317,7 +325,7 @@ async function connectedCity(page) {
   const p=await pose(bilotti)
   assert.deepEqual([p.x,p.z],[-545,-1350])
   await bilotti.close()
-  console.log('Città connessa OK · attraversamento dal Corso a ovest, a nord e a est, mappa unica, partenze e link diretti')
+  console.log('Città connessa OK · attraversamento dal Corso a ovest, a nord, a Rende e a est, mappa unica, partenze e link diretti')
 }
 
 async function walking(page) {

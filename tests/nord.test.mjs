@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Scene } from 'three'
-import { city, contains, inset, linkTile, north, northTile, south } from '../src/areas.ts'
+import { city, contains, inset, linkTile, north, northTile, rendeTile, south } from '../src/areas.ts'
 import { crossings } from '../src/bridges.ts'
 import { buildingTop } from '../src/buildings.ts'
 import { Flight, neutral } from '../src/flight.ts'
@@ -23,14 +23,15 @@ const flight=new Flight(floor,[...solids,...models.obstacles,...bridges],city)
 
 test('Il terreno a nord continua quello della fascia intermedia e raggiunge la valle senza gradini',()=>{
   assert.throws(()=>landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),new Int16Array(30)))
-  const before=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'))
+  const before=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento')), alone=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'))
   for (let x=-2200;x<=700;x+=50) {
     // Both sheets hold the same survey, but fill the ground under the houses near their own edges in a different way.
     for (const z of [-2562,-2590,-2650]) assert.ok(Math.abs(historic.ground(x,z)-before.ground(x,z))<.5,`${x} ${z}`)
     assert.ok(Math.abs(historic.ground(x,-2560.01)-historic.ground(x,-2559.99))<.03,`bordo ${x}`)
-    assert.ok(Math.abs(historic.ground(x,-4659.99)-before.ground(x,-4659.99))<.05,`nord ${x}`)
+    assert.ok(Math.abs(alone.ground(x,-4659.99)-before.ground(x,-4659.99))<.05,`nord ${x}`)
   }
-  for (let z=-4600;z<=-3200;z+=50) for (const x of [northTile.x-northTile.width/2+.01,northTile.x+northTile.width/2-.01])
+  // North of −4060 the sides lie inside the sheet of Rende.
+  for (let z=-4050;z<=-3200;z+=50) for (const x of [northTile.x-northTile.width/2+.01,northTile.x+northTile.width/2-.01])
     assert.ok(Math.abs(historic.ground(x,z)-before.ground(x,z))<.05,`lato ${x} ${z}`)
   for (let x=-1990;x<=490;x+=20) for (let z=-4290;z<=-2700;z+=20)
     assert.ok(Math.abs(ground(x+1,z)-ground(x,z))<6 && Number.isFinite(ground(x,z)),`${x} ${z}`)
@@ -60,7 +61,7 @@ test('Gli edifici della zona nord non ripetono quelli delle altre zone',()=>{
 test('Gli edifici cambiati dopo il LiDAR seguono le correzioni a mano',()=>{
   const overrides=JSON.parse(readFileSync(new URL('../scripts/building_overrides.json',import.meta.url)))
   const parts=id=>uptown.buildings.filter(b=>b.id.split(':')[0]===id)
-  const added=Object.entries(overrides).filter(([,edit])=>edit.add)
+  const added=Object.entries(overrides).filter(([,edit])=>edit.add && !edit.ring.every(p=>contains(rendeTile,...p) && !contains(northTile,...p)))
   assert.ok(added.length>10)
   for (const [id,{h}] of added) {
     assert.ok(parts(id).length,id)
@@ -100,7 +101,9 @@ test('Si vola fra la zona nord e il resto della città, ma non oltre il limite a
   assert.match(flight.warning,/Limite/)
   assert.equal(fly(-1900,-3500,270).x,north.x-north.width/2)
   assert.match(flight.warning,/Limite/)
-  assert.equal(fly(-900,-4200,0).z,north.z-north.depth/2)
+  // Rende continues the district: it starts further west and ends before its eastern side.
+  assert.ok(fly(-900,-4200,0).z< -4400)
+  assert.equal(fly(300,-4200,0).z,north.z-north.depth/2)
 })
 
 test('Le partenze a nord sono libere, in volo e a piedi',()=>{

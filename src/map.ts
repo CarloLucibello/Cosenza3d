@@ -1,11 +1,11 @@
 import { duration, type Pose, tourPose } from './flight.ts'
 import { rad, clamp } from './geo.ts'
-import { center, city, contains, corso, east, north, oldTown, west, type Area } from './areas.ts'
+import { center, city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
 import { margin } from './mappa.ts'
-import { type Caption, corsoVisits, eastVisits, northVisits, westVisits } from './visite.ts'
+import { type Caption, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './visite.ts'
 import { nearestWalk, promenade, walkAt, walkStops } from './walk/route.ts'
 
-export { corsoVisits, eastVisits, northVisits, westVisits }
+export { corsoVisits, eastVisits, northVisits, rendeVisits, westVisits }
 
 export const stops = [
   {name:'Confluenza', x:30, z:-344, lift:2, t:0, label:['Confluenza',0,-36] as Caption},
@@ -42,6 +42,12 @@ export function locationName(p:Pose,walking=false) {
   if (contains(north,p.x,p.z)) {
     const near=northVisits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<170)
     return near?near.id==='vaglio-lise'?'Vaglio Lise':near.name:p.x>-420?'Via Popilia':'Torre Alta'
+  }
+  if (contains(rende,p.x,p.z)) {
+    const near=rendeVisits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<170)
+    if (near) return near.name
+    if (p.x>-560) return 'Santa Chiara'
+    return p.z>-4640?'Roges':p.z>-5560?'Commenda':'Villaggio Europa'
   }
   if (contains(east,p.x,p.z)) {
     const near=eastVisits.find(v=>Math.hypot(p.x-v.x,p.z-v.z)<(v.id==='cimitero'?130:80))
@@ -89,11 +95,13 @@ export function chart(tile:Promise<CanvasImageSource>) {
   const westWalkPins=westVisits.map(({walk,name,label})=>({...walk,name,label}))
   const northWalkPins=northVisits.map(({walk,name,label})=>({...walk,name,label}))
   const eastWalkPins=eastVisits.map(({walk,name,label})=>({...walk,name,label}))
-  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins]
-  const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits]
-  const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta','Cimitero','Stazione'])
+  const rendeWalkPins=rendeVisits.map(({walk,name,label})=>({...walk,name,label}))
+  const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins,...rendeWalkPins]
+  const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits,...rendeVisits]
+  const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta','Cimitero','Stazione','Via Mascagni','Stadio Lorenzon'])
   const pinsOf=(full:Area|undefined,walking:boolean):Pin[]=>full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits)
     : full===north ? (walking?northWalkPins:northVisits) : full===east ? (walking?eastWalkPins:eastVisits)
+    : full===rende ? (walking?rendeWalkPins:rendeVisits)
     : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
   /** Pixels per metre of a large map, and the metres that its symbols are measured in. */
   function fit({width,height}:HTMLCanvasElement,full:Area) {
@@ -108,7 +116,9 @@ export function chart(tile:Promise<CanvasImageSource>) {
     const flip=overview && align==='left', offset=overview?k*.45:1
     g.font='800 '+(overview?24:38)*k+'px Manrope'
     g.textAlign=flip?'right':align??'center'
-    return {text,x:x+(flip?-dx:dx)*offset,z:z+dz*offset}
+    const {actualBoundingBoxLeft:left,actualBoundingBoxRight:right}=g.measureText(text), side=full.width/2+60-6*k
+    const at=x+(flip?-dx:dx)*offset
+    return {text,x:overview?clamp(at,full.x-side+left,full.x+side-right):at,z:z+dz*offset}
   }
   function draw(canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false) {
     // The large map is drawn once, when it opens.
@@ -124,7 +134,7 @@ export function chart(tile:Promise<CanvasImageSource>) {
     g.fillStyle='#243b41'
     g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
     if (ground) g.drawImage(ground,left-margin,top-margin,width+2*margin,depth+2*margin)
-    if(![west,north,east].includes(full!)) {
+    if(![west,north,east,rende].includes(full!)) {
       g.save()
       g.strokeStyle=walking?'#9df4c8':'#ffda65'
       g.lineWidth=overview?1.5*k:(walking?5:3.6)*k
@@ -199,17 +209,20 @@ export function chart(tile:Promise<CanvasImageSource>) {
     // The page may leave empty bands beside the drawing.
     const shown=Math.min(box.width/canvas.width,box.height/canvas.height)*scale
     const x=full.x+(at.clientX-box.x-box.width/2)/shown, z=full.z+(at.clientY-box.y-box.height/2)/shown
-    let name:string|undefined, least=fingertip/shown
+    let name:string|undefined, least=Infinity
     g.save()
     for (const pin of pinsOf(full,walking)) {
-      let distance=Math.hypot(x-pin.x,z-pin.z)
+      const dot=Math.hypot(x-pin.x,z-pin.z)
+      let words=Infinity
       const written=caption(g,pin,full,k)
       if (written) {
         const {actualBoundingBoxLeft:left,actualBoundingBoxRight:right,actualBoundingBoxAscent:up,actualBoundingBoxDescent:down}=g.measureText(written.text)
         const out=(v:number,from:number,to:number)=>Math.max(from-v,0,v-to)
-        distance=Math.min(distance,Math.hypot(out(x,written.x-left,written.x+right),out(z,written.z-up,written.z+down)))
+        words=Math.hypot(out(x,written.x-left,written.x+right),out(z,written.z-up,written.z+down))
       }
-      if (distance<least) { name=pin.name; least=distance }
+      // A caption may cover the dot of another place: within 4 pixels the dot wins.
+      const distance=Math.min(dot,words+4/shown)
+      if (Math.min(dot,words)<fingertip/shown && distance<least) { name=pin.name; least=distance }
     }
     g.restore()
     return {x,z,name}

@@ -54,13 +54,16 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
   assert.equal(settore([500, -2760]), 'h1')
   assert.equal(settore([-3120, 500]), 'a7')
   assert.equal(settore([500, 501]), null)
-  // The north and the east have grids of their own: the first 56 sectors never move.
+  // The north, the east and Rende have grids of their own: the first 56 sectors never move.
   assert.equal(settore([-2000, -4300]), 'i1')
   assert.equal(settore([500, -2761]), 'n4')
   assert.equal(settore([-2001, -3000]), null)
   assert.equal(settore([501, -1100]), 'o1')
   assert.equal(settore([1400, 500]), 'p4')
   assert.equal(settore([501, -1101]), null)
+  assert.equal(settore([-2400, -6700]), 'q1')
+  assert.equal(settore([99, -4301]), 'v6')
+  assert.equal(settore([101, -4301]), null)
   const shots = [
     { id: 'fronte', kind: 'frontale' }, { id: 'lato', kind: 'scorcio' },
     { id: 'tetto', kind: 'alto' }, { id: 'porta', kind: 'dettaglio' },
@@ -71,7 +74,7 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
     { punto: [500, 500], shots: shots.slice(1) }, { shots },
     { punto: [-3110, -2350], puntoIndicativo: true, shots: [{ id: 'via', kind: 'frontale' }] },
   ])
-  assert.equal(cells.length, 88)
+  assert.equal(cells.length, 124)
   for (const c of cells) assert.equal(settore([c.x, c.z]), c.key)
   assert.equal(cells[0].places.length, 3)
   assert.deepEqual([...cells[0].ground], ['fronte', 'lato'])
@@ -132,10 +135,10 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
   for (const luoghi of [{ casa: place, ala: part }, { ala: part, casa: place }])
     assert.throws(() => verifica([{ ...zone, luoghi }], new Set([shape, shape + ':1'])), /già conteggiata/)
   assert.throws(() => check({ luoghi: { casa: { ...place, gioco: [1401, 240, 0, 0, 0] } } }), /gioco/)
-  assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -4400] } } }), /punto/)
+  assert.throws(() => check({ luoghi: { casa: { ...place, punto: [0, -6800] } } }), /punto/)
   assert.throws(() => check({ luoghi: { casa: { ...place, tipo: 'luogo', puntoIndicativo: true } } }), /punto indicativo/)
   check({ foto: [{ ...photo, scatto: { punto: [100, 100] } }] })
-  assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [0, -4400] } }] }), /punto di scatto/)
+  assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [0, -6800] } }] }), /punto di scatto/)
   assert.throws(() => check({ foto: [{ ...photo, scatto: { punto: [100, 100], azimut: 360 } }] }), /azimut di scatto/)
 })
 

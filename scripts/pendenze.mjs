@@ -8,9 +8,9 @@ import { gradeRoads,motorRoad,streetTerrain } from '../src/sedeStradale.ts'
 import { rampGround } from '../src/westRamp.ts'
 import { survey } from './cantiere.mjs'
 
-const {network,district,link,uptown,hillside,pavements,heights}=survey()
-const districts=[network,link.network,district.network,uptown.network,hillside.network]
-const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est)
+const {network,district,link,uptown,hillside,suburb,pavements,heights}=survey()
+const districts=[network,link.network,district.network,uptown.network,hillside.network,suburb.network]
+const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est,heights.rende)
 const {ground,survey:grid,roads}=streetTerrain(westGround(heights.ovest,historic.ground),districts)
 const surface=rampGround(ground)
 function reference(file) {

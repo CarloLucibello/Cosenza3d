@@ -1,10 +1,10 @@
 import * as THREE from 'three'
 import { cityPosition, rad } from './geo.ts'
-import { city, contains, corso, east, north, oldTown, west, type Area } from './areas.ts'
+import { city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
 import { type Flight, type Pose, type Route, duration, insideArea, tourPose } from './flight.ts'
 import { controls } from './input.ts'
 import { updateTo } from './aggiornamento.ts'
-import { type chart, corsoVisits, eastVisits, locationName, modern, northVisits, stops, visits, westVisits } from './map.ts'
+import { type chart, corsoVisits, eastVisits, locationName, modern, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
 import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
 import { devicePosition } from './site/gps.ts'
 import { poseView, reportHref } from './site/links.ts'
@@ -50,7 +50,7 @@ const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bord
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p><p>Apri la mappa e fai clic su un luogo, o su un punto qualsiasi, per andarci.</p>'+walkHelp+
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
-  <p>Circa 17,1 km² da esplorare in volo e a piedi, da Vaglio Lise a Casali e a via degli Stadi. Terreno, altezze e tetti derivano da un rilievo laser del 2009–2014. Colori e finestre di molte case sono verosimili. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi sono indicativi.</p>
+  <p>Circa 23,1 km² da esplorare in volo e a piedi, da Rende a Casali e a via degli Stadi. Terreno, altezze e tetti derivano da un rilievo laser del 2009–2014. Colori e finestre di molte case sono verosimili. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi sono indicativi.</p>
   <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
   <p>Rilievo laser a 1 m del <a href="https://sim.mase.gov.it/pst">Ministero dell’Ambiente e della Sicurezza Energetica</a>, Piano Straordinario di Telerilevamento, riproiettato e ricampionato · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Per i monti intorno, Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p>Colori dei tetti, alberi e auto letti sull’<a href="https://geoportale.agea.gov.it/">ortofoto AGEA 2024</a>, © AGEA · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
@@ -69,7 +69,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   let samples:number[]|null=null
   const sizes=new Map<string,number>()
   const screen=el<HTMLCanvasElement>('view')
-  const marks=[...stops,...westVisits,...northVisits,...eastVisits,...corsoVisits.map(v=>({...v,lift:20}))].map((stop,i)=>{
+  const marks=[...stops,...westVisits,...northVisits,...eastVisits,...rendeVisits,...corsoVisits.map(v=>({...v,lift:20}))].map((stop,i)=>{
     const button=document.createElement('button')
     button.className=i===0?'mark river':'mark'
     button.innerHTML='<span>'+stop.name+'<em></em></span>'
@@ -237,8 +237,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       action('speed','Ripeti la prova',measure)
     } else if (page==='map') {
       body.innerHTML='<div id="locate-status" role="status"></div>'+
-        '<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button><button>Torre Alta e Vaglio Lise</button><button>Casali e cimitero</button></div>'+
-        '<canvas id="atlas" aria-label="Mappa di Cosenza"></canvas><div id="destinations">'+
+        '<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button><button>Torre Alta e Vaglio Lise</button><button>Casali e cimitero</button><button>Rende</button></div>'+
+        '<canvas id="atlas" aria-label="Mappa di Cosenza e Rende"></canvas><div id="destinations">'+
         '<div id="travel"><button>'+svg('drone')+'In volo</button><button>'+svg('walk')+'A piedi</button></div>'+
         '<div id="locations" aria-live="polite"></div></div>'
       const buttons=body.querySelectorAll<HTMLButtonElement>('#areas button')
@@ -250,7 +250,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         departures.set(name,cb)
         action(icon,name,cb,'↗')
       }
-      const districts=[city,oldTown,corso,west,north,east]
+      const districts=[city,oldTown,corso,west,north,east,rende]
       let pedestrian=!!flight.walker, selected=city
       const locate=el<HTMLButtonElement>('locate'), status=el('locate-status')
       let request=0
@@ -287,7 +287,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         atlas.height=Math.round(depth*scale)
         map.draw(atlas,flight.pose,area,pedestrian)
         departures.clear()
-        const districtVisits=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[]),...(all || area===north?northVisits:[]),...(all || area===east?eastVisits:[])]
+        const districtVisits=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[]),...(all || area===north?northVisits:[]),...(all || area===east?eastVisits:[]),...(all || area===rende?rendeVisits:[])]
         if(pedestrian) {
           if(historic) {
             for(const {at,name} of walkStops) depart('walk',name,()=>walkFrom(at))

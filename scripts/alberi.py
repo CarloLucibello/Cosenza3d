@@ -12,7 +12,7 @@ uv run --script scripts/alberi.py                 # everything; each step keeps 
 uv run --script scripts/alberi.py --rifai         # forget the cache
 uv run --script scripts/alberi.py --figura nome x z [lato]   # crowns over the orthophoto, to check, in .cache/alberi/figure
 
-Steps, over blocks of 300 m of the explorable area (the three rectangles of src/areas.ts):
+Steps, over blocks of 300 m of the explorable area (the four rectangles of src/areas.ts):
 1. SAM 3.1 with the prompt "tree" on the orthophoto at 0.2 m/px, in crops of 200 m; the union of the masks, at 0.5 m.
 2. Registration: the orthophoto lies up to some metres from the building outlines of the game. Each block is compared with them (as
    scripts/colori.py does for the roofs) on a grid of 50 m; the shifts are smoothed and interpolated at every crown.
@@ -30,10 +30,12 @@ import argparse
 import gzip
 import json
 import math
+import os
 import re
 import struct
 import sys
 import time
+from multiprocessing import get_context
 from pathlib import Path
 
 import numpy as np
@@ -60,7 +62,8 @@ DATA = ROOT / "public/data"
 CACHE = ROOT / ".cache/alberi"
 OUT = DATA / "alberi.bin"
 ORIGIN_E, ORIGIN_N = colori.ORIGIN_E, colori.ORIGIN_N
-RECTS = {"south": (-3120, -2760, 500, 500), "north": (-2000, -4300, 500, -2760), "east": (500, -1100, 1400, 500)}
+RECTS = {"south": (-3120, -2760, 500, 500), "north": (-2000, -4300, 500, -2760), "east": (500, -1100, 1400, 500),
+         "rende": (-2400, -6700, 100, -4300)}
 CORE, MARGIN = 300, 25
 SCALE, CROP, STRIDE, CELL = 0.2, 1000, 500, 0.5
 MIN_SCORE = 0.3
@@ -70,7 +73,7 @@ UNIT_XZ, UNIT_H, UNIT_R = 0.25, 0.1, 0.05
 
 # ---------------------------------------------------------------- data of the game
 def zone_files():
-    return [json.loads((DATA / f"{n}.json").read_text()) for n in ("collegamento", "ovest", "nord", "est")]
+    return [json.loads((DATA / f"{n}.json").read_text()) for n in ("collegamento", "ovest", "nord", "est", "rende")]
 
 
 def game_data():
@@ -191,10 +194,10 @@ def masks(todo, force):
 def shift_field(todo, houses, force):
     """Shift (east, south) from the outlines to the image at the points of a 50 m grid: array [x, z, dx, dz]."""
     path = CACHE / "spostamenti.json"
-    if path.exists() and not force:
-        return np.array(json.loads(path.read_text()))
+    rows, start = json.loads(path.read_text()) if path.exists() and not force else [], time.time()
+    # The blocks already registered keep their points.
+    todo = [b for b in todo if not any(b[1] <= x < b[3] and b[2] <= z < b[4] for x, z, *_ in rows)]
     centres = np.array([np.mean(r, 0) for r in houses])
-    rows, start = [], time.time()
     for i, (name, x0, z0, x1, z1) in enumerate(todo):
         near = np.flatnonzero(np.all((centres >= [x0 - 270, z0 - 270]) & (centres <= [x1 + 270, z1 + 270]), axis=1))
         if len(near) < 8:
@@ -434,22 +437,27 @@ def place(c, placement, walk):
 
 
 # ---------------------------------------------------------------- driver
+def run_job(block):
+    return job(block)
+
+
 def build(todo, force):
     houses, context, roads, rivers, old = game_data()
     rings = houses + context
     footprints = np.array([[min(p[0] for p in r), min(p[1] for p in r), max(p[0] for p in r), max(p[1] for p in r)] for r in rings])
     field = smooth_field(shift_field(blocks(), houses, force))
     placement, walk = Placement(houses, roads, rivers), guided_walk()
-    all_c, report, start = [], [], time.time()
-    for i, (name, x0, z0, x1, z1) in enumerate(todo):
+
+    def crowns(block):
+        name, x0, z0, x1, z1 = block
         path = CACHE / "maschere" / f"{name}_{x0}_{z0}.npz"
         if not path.exists():
-            continue
+            return None
         z = np.load(path)
         mask = np.unpackbits(z["mask"], axis=1)[:, :int(z["shape"][1])].astype(bool)
         c = block_crowns(mask, z["rgb"], float(z["west"]), float(z["north"]), x0, z0, x1, z1)
         if c is None or not len(c["x"]):
-            continue
+            return None
         c["xi"], c["zi"] = c["x"].copy(), c["z"].copy()
         shift = field(np.column_stack([c["x"], c["z"]]))
         c["x"], c["z"] = c["x"] - shift[:, 0], c["z"] - shift[:, 1]
@@ -469,7 +477,6 @@ def build(todo, force):
         keep, xs, zs = place(c, placement, walk)
         out = {k: v[keep] for k, v in c.items() if isinstance(v, np.ndarray) and len(v) == len(c["x"])}
         out["x"], out["z"] = xs, zs
-        all_c.append(out)
         # Share of the canopy of the core that the discs of the kept crowns cover (the radius is that of the game: the crown as drawn).
         disc = Image.new("L", mask.shape[::-1], 0)
         draw = ImageDraw.Draw(disc)
@@ -480,9 +487,21 @@ def build(todo, force):
         core[int((z0 - float(z["north"])) / CELL):int((z1 - float(z["north"])) / CELL), int((x0 - float(z["west"])) / CELL):int((x1 - float(z["west"])) / CELL)] = True
         canopy_cells = mask & core
         covered = (np.asarray(disc) > 0) & canopy_cells
-        report.append(dict(block=f"{name}_{x0}_{z0}", crowns=int(len(c["x"])), kept=int(len(keep)), lidar=float(c["lidar"].mean()), houses=float(houses_near.mean()),
-                           canopy=float(canopy_cells.sum() * CELL * CELL), covered=float(covered.sum() * CELL * CELL)))
-        print(f"Chiome {i + 1}/{len(todo)} {name} {x0} {z0}: {len(c['x'])} -> {len(keep)}, {time.time() - start:.0f} s", flush=True)
+        row = dict(block=f"{name}_{x0}_{z0}", crowns=int(len(c["x"])), kept=int(len(keep)), lidar=float(c["lidar"].mean()), houses=float(houses_near.mean()),
+                   canopy=float(canopy_cells.sum() * CELL * CELL), covered=float(covered.sum() * CELL * CELL))
+        return out, row, f"{name} {x0} {z0}: {len(c['x'])} -> {len(keep)}"
+
+    all_c, report, start = [], [], time.time()
+    # The blocks do not depend on each other: the processes inherit the data and `crowns` through the fork.
+    global job
+    job = crowns
+    with get_context("fork").Pool(min(12, os.cpu_count())) as pool:
+        for i, result in enumerate(pool.imap(run_job, todo)):
+            if result is None:
+                continue
+            all_c.append(result[0])
+            report.append(result[1])
+            print(f"Chiome {i + 1}/{len(todo)} {result[2]}, {time.time() - start:.0f} s", flush=True)
     merged = {k: np.concatenate([a[k] for a in all_c]) for k in ("x", "z", "r", "h", "kind", "lidar")}
     CACHE.mkdir(parents=True, exist_ok=True)
     (CACHE / "riassunto.json").write_text(json.dumps(report, indent=1))

@@ -9,7 +9,7 @@
 // Exits with 1 when memory in lap LAPS is more than 5% (geometry, textures) or 10% (JS heap) above lap 2.
 import { mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { eastVisits, northVisits, corsoVisits, visits, westVisits } from '../src/map.ts'
+import { eastVisits, northVisits, corsoVisits, rendeVisits, visits, westVisits } from '../src/map.ts'
 import { walkAt } from '../src/walk/route.ts'
 import { launch } from './browser.mjs'
 import { openGame, serve } from './misure.mjs'
@@ -169,7 +169,7 @@ try {
   if (wanted.has('volo18')) await timed('volo18',async ()=>({detail:await page.evaluate(legs=>window.flusso.fly(legs,false),legs)}))
   if (wanted.has('volo35')) await timed('volo35',async ()=>({detail:await page.evaluate(legs=>window.flusso.fly(legs,true),legs)}))
   if (wanted.has('piedi')) await timed('piedi',async ()=>({detail:await page.evaluate(()=>window.flusso.walk(60))}))
-  const around=[visits[0].pose,at('marulla',westVisits),corsoVisits[4].pose,at('torre-alta',northVisits),at('cimitero',eastVisits),visits[2].pose,
+  const around=[visits[0].pose,at('marulla',westVisits),corsoVisits[4].pose,at('municipio-rende',rendeVisits),at('torre-alta',northVisits),at('cimitero',eastVisits),visits[2].pose,
     westVisits[0].pose,at('piscina',northVisits),at('palasport',eastVisits),corsoVisits[0].pose]
   if (wanted.has('salti')) await timed('salti',async ()=>{
     const jumps=[]
@@ -181,7 +181,7 @@ try {
     return {detail:jumps,summary:{jumps:jumps.length,maxDelayMs:delays.length?Math.max(...delays):null,medianDelayMs:percentile(delays,.5),maxVisitMs:Math.max(...jumps.map(j=>j.visitMs))}}
   })
   if (wanted.has('giri')) {
-    const corners=[visits[3].pose,at('marulla',westVisits),at('torre-alta',northVisits),at('cimitero',eastVisits)]
+    const corners=[visits[3].pose,at('marulla',westVisits),at('municipio-rende',rendeVisits),at('cimitero',eastVisits)]
     const rows=[]
     await timed('giri',async ()=>{
       for (let lap=1;lap<=laps;lap++) {

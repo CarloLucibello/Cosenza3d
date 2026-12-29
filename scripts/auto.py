@@ -17,7 +17,7 @@ uv run --script scripts/auto.py tutto
 position in the orthophoto frame (metres, x = E - 608550, z = 4349660 - N), the long axis, the length, the score and the colour
 of the roof. `esporta` moves them into the frame of the game (the shift of the block, then a second shift that puts the cars on the
 kerbs), drops those that cannot be parked cars, aligns the rest to the street or to their row, and writes six bytes for each:
-x and z in decimetres (two bytes each), the heading in 1.4 degree steps, and the body and the paint in the last byte.
+x and z in steps of 0.125 m from the north-west corner of the area (two bytes each), the heading in 1.4 degree steps, and the body and the paint in the last byte.
 """
 import json
 import math
@@ -35,8 +35,9 @@ DATA = ROOT / "public/data"
 ORIGIN_E, ORIGIN_N = 608550, 4349660
 CORE, MARGIN, SCALE, CROP = 300, 25, 0.1, 1000
 MIN_SCORE = 0.3
-# West, north, east, south of the three rectangles of src/areas.ts.
-RECTS = {"south": (-3120, -2760, 500, 500), "north": (-2000, -4300, 500, -2760), "east": (500, -1100, 1400, 500)}
+# West, north, east, south of the four rectangles of src/areas.ts.
+RECTS = {"south": (-3120, -2760, 500, 500), "north": (-2000, -4300, 500, -2760), "east": (500, -1100, 1400, 500),
+         "rende": (-2400, -6700, 100, -4300)}
 
 
 def blocks():
@@ -208,7 +209,7 @@ def spostamenti():
     out = CACHE / "spostamenti.json"
     result = json.loads(out.read_text()) if out.exists() else {}
     houses = json.loads((DATA / "buildings.json").read_text())
-    for name in ("collegamento", "ovest", "nord", "est"):
+    for name in ("collegamento", "ovest", "nord", "est", "rende"):
         houses += json.loads((DATA / f"{name}.json").read_text())["buildings"]
     centres = np.array([np.mean(h["ring"], 0) for h in houses])
     started = time.time()
@@ -236,7 +237,7 @@ WIDTH = [1.66, 1.80, 1.82, 1.80, 1.85]
 PAINTS = ["bianco", "argento", "grigio", "grigio scuro", "nero", "blu", "rosso", "verde", "beige", "marrone", "giallo", "arancio", "bordeaux"]
 KERB = {"street", "single", "avenue", "magna", "stadi", "umberto"}
 PARKED = KERB | {"service", "aisle", "bus", "roundabout", "mancini"}
-WEST, NORTH = -3120, -4300
+WEST, NORTH, UNIT = -3120, -6700, .125  # corner of `city` and step of the file, m
 
 
 def load_game():
@@ -245,7 +246,7 @@ def load_game():
     nets = [json.loads((DATA / "network.json").read_text())]
     houses = [h["ring"] for h in json.loads((DATA / "buildings.json").read_text())]
     outlines = list(houses)
-    for name in ("collegamento", "ovest", "nord", "est"):
+    for name in ("collegamento", "ovest", "nord", "est", "rende"):
         zone = json.loads((DATA / f"{name}.json").read_text())
         nets.append(zone["network"])
         outlines += [h["ring"] for h in zone["buildings"]]
@@ -551,7 +552,7 @@ def esporta():
     print(f"dopo gli spazi di 0,3 m: {len(chosen)} auto di {int(keep.sum())}", flush=True)
 
     chosen = np.array(sorted(chosen, key=lambda i: (int(qq[i][1] // 60), int(qq[i][0] // 60), qq[i][0])))
-    x = np.round((qq[chosen, 0] - WEST) * 10).astype(int); z = np.round((qq[chosen, 1] - NORTH) * 10).astype(int)
+    x = np.round((qq[chosen, 0] - WEST) / UNIT).astype(int); z = np.round((qq[chosen, 1] - NORTH) / UNIT).astype(int)
     ok = (x >= 0) & (x < 65536) & (z >= 0) & (z < 65536)
     chosen, x, z = chosen[ok], x[ok], z[ok]
     heading_byte = (np.round((front[chosen] % 360) / 360 * 256).astype(int)) % 256
@@ -560,7 +561,7 @@ def esporta():
                            heading_byte.astype(np.uint8), flags.astype(np.uint8)])
     (DATA / "auto.bin").write_bytes(blob.tobytes())
     np.savez(CACHE / "auto.npz", position=qq[chosen], front=front[chosen], body=body[chosen], paint=paint[chosen], seen=np.array([[d["x"], d["z"]] for d in dets])[chosen])
-    meta = {"version": 1, "cars": int(len(chosen)), "origin": [WEST, NORTH], "step_m": .1, "heading_steps": 256, "bodies": BODIES, "paints": PAINTS,
+    meta = {"version": 1, "cars": int(len(chosen)), "origin": [WEST, NORTH], "step_m": UNIT, "heading_steps": 256, "bodies": BODIES, "paints": PAINTS,
             "layout": "x:u16, z:u16, heading:u8, flags:u8 (body in bits 0-2, paint in bits 3-6); one column after the other",
             "source": "AGEA orthophoto 2024 (CC BY 4.0), SAM 3.1 prompt 'car', score >= 0.4; see scripts/auto.py",
             "counts": {"bodies": np.bincount(body[chosen], minlength=5).tolist(), "paints": np.bincount(paint[chosen], minlength=13).tolist()}}

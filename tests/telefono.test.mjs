@@ -24,7 +24,7 @@ function ktx2(name) {
 }
 
 const roundUp4=side=>Math.ceil(side/4)*4
-const expected={...Object.fromEntries(['city','corso','collegamento','ovest','nord','est','valley'].map(name=>
+const expected={...Object.fromEntries(['city','corso','collegamento','ovest','nord','est','rende','valley'].map(name=>
   [name,webpSize(name).map(side=>roundUp4(Math.ceil(side/2)))])),sky:webpSize('sky')}
 
 test('Le texture per telefono sono ETC1S con mipmap, sRGB e senza alfa',()=>{
@@ -44,6 +44,6 @@ test('Le texture per telefono sono ETC1S con mipmap, sRGB e senza alfa',()=>{
 
 test('Le texture per telefono stanno entro il budget di scaricamento',()=>{
   const total=Object.keys(expected).reduce((sum,name)=>sum+data('telefono/'+name+'.ktx2').length,0)
-  // The phone WebP files and sky.webp weighed 3.2 MB.
-  assert.ok(total<4.25e6,`File KTX2 per telefono: ${(total/1e6).toFixed(2)} MB`)
+  // The phone WebP files and sky.webp weighed 3.2 MB, before Rende.
+  assert.ok(total<4.85e6,`File KTX2 per telefono: ${(total/1e6).toFixed(2)} MB`)
 })

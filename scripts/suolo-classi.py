@@ -42,8 +42,8 @@ if not colori.TILES.is_dir():
     colori.TILES = ROOT.parents[2] / ".cache/agea"
 ORIGIN_E, ORIGIN_N = 608550, 4349660
 
-# `cityTile` of src/areas.ts: the union of the three sheets, as a rectangle.
-X0, Z0, X1, Z1 = -3420, -4660, 1680, 750
+# `cityTile` of src/areas.ts: the union of the four sheets, as a rectangle.
+X0, Z0, X1, Z1 = -3420, -7060, 1680, 750
 CELL = 2
 COLUMNS, ROWS = -(-(X1 - X0) // CELL), -(-(Z1 - Z0) // CELL)
 
@@ -106,12 +106,12 @@ def draw_lines(draw, lines, step):
 def game_masks():
     """Houses at 0.5 m, roads, pavements, paths and rivers at 1 m, from the data of the game."""
     read = lambda name: json.loads((DATA / name).read_text())
-    networks = [read("network.json")] + [read(f"{n}.json")["network"] for n in ("collegamento", "ovest", "nord", "est")]
+    networks = [read("network.json")] + [read(f"{n}.json")["network"] for n in ("collegamento", "ovest", "nord", "est", "rende")]
     roads = [r for n in networks for r in n["roads"]]
     marks = read("marciapiedi.json")
     assert len(marks["styles"]) == len(roads), "scripts/marciapiedi.py è da rigenerare"
     rings = [(h["ring"], h.get("holes", [])) for h in read("buildings.json")]
-    for name in ("collegamento", "ovest", "nord", "est"):
+    for name in ("collegamento", "ovest", "nord", "est", "rende"):
         data = read(f"{name}.json")
         rings += [(h["ring"], h.get("holes", [])) for h in data["buildings"]]
         rings += [(c[0], []) for c in data.get("context", [])]
@@ -219,7 +219,7 @@ def osm_ways(extra=()):
 def osm_areas():
     """Polygons of OpenStreetMap that say what the ground is: [(kind, ring in local metres)]."""
     out = []
-    for _, tags, ring in osm_ways():
+    for _, tags, ring in osm_ways(("rende",)):
         kind = None
         if tags.get("amenity") == "parking" or tags.get("landuse") in ("garages",):
             kind = "parcheggio"
@@ -397,7 +397,7 @@ def wall_code(sdf):
 
 def main():
     debug = "--debug" in sys.argv
-    extra = ("nord", "est")
+    extra = ("nord", "est", "rende")
     required = ("collegamento", "cosenza", "ovest-esteso", *extra)
     if "--piazzali" in sys.argv and not all((OSM / (name + ".json")).is_file() for name in required):
         raise SystemExit("Servono gli estratti OpenStreetMap " + ", ".join(required) + " in .cache/osm")

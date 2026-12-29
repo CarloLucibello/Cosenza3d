@@ -4,7 +4,7 @@ import { Scene, Vector3 } from 'three'
 import { city } from '../src/areas.ts'
 import { Flight, neutral } from '../src/flight.ts'
 import { lattice, sampleGrid } from '../src/geo.ts'
-import { corsoVisits, eastVisits, northVisits, westVisits } from '../src/map.ts'
+import { corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from '../src/map.ts'
 import { sidewalks } from '../src/marciapiedi.ts'
 import { walkAt, walkStops } from '../src/walk/route.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
@@ -127,7 +127,7 @@ test('I marciapiedi della città stanno nel budget e lasciano libere le partenze
   const footway=walkingSurface({area:city,ground:cityGround,floor,buildings:[],barriers:[],bridges:[],furniture:[],trees:[],sidewalk:walk})
   const person=new Flight(floor,[],city)
   person.airspace={...person.airspace,footway}
-  for (const view of [...corsoVisits.map(v=>v.walk),...westVisits.map(v=>v.walk),...northVisits.map(v=>v.walk),...eastVisits.map(v=>v.walk),...walkStops.map(s=>walkAt(s.at))]) {
+  for (const view of [...corsoVisits.map(v=>v.walk),...westVisits.map(v=>v.walk),...northVisits.map(v=>v.walk),...eastVisits.map(v=>v.walk),...rendeVisits.map(v=>v.walk),...walkStops.map(s=>walkAt(s.at))]) {
     assert.ok(person.land(view))
     for (let i=0;i<15;i++) person.step(.1,{...neutral(),forward:1})
     assert.ok(person.walker.distance>2.5,`${view.x} ${view.z}`)

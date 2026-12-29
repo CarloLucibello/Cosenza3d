@@ -2,11 +2,11 @@
 
 [Atlante per settore](atlante/README.md) · [Come leggere e aggiornare il catalogo](README.md) · [Ricerca e sequenze stradali](ricerca.md)
 
-**1154 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **12 su 49** · Con una sola vista **22** · Senza nessuna delle due **15**.
+**1215 immagini** incluse le viste dell’atlante · Isolati con frontale e scorcio **17 su 55** · Con una sola vista **23** · Senza nessuna delle due **15**.
 
 I nomi cliccabili aprono il gioco. I numeri aprono le foto elencate sotto ogni tabella. Per ogni isolato servono una frontale e uno scorcio. Le immagini storiche, i dettagli e le viste dall’alto restano disponibili per approfondire il confronto.
 
-[Da Villa Rendano all’Arenella e a Spirito Santo](#arenella-e-spirito-santo) · [Piazza Bilotti e Corso nord](#bilotti) · [Casali e Vallone di Rovito](#casali-e-rovito) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Cimitero di Cosenza (Colle Mussano)](#cimitero) · [Città 2000](#citta-2000) · [Da viale Marconi a Rende](#confine-nord) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Scuole e chiese della zona ovest](#edifici-ovest) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Da via Misasi a via Popilia](#moderna-urbana) · [Via Popilia e piazzale di Vaglio Lise](#nord-urbano) · [Via degli Stadi, Serra Spiga e Città 2000](#ovest-urbano) · [Palasport di Casali](#palasport-casali) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Le rive, i monumenti e il fondovalle](#rive-e-fondovalle) · [Stazione di Cosenza Casali](#stazione-casali) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Strade e spartitraffico](#strade) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Da piazza Mancini a via Arabia](#traverse-del-corso) · [Viale degli Alimena](#traverse) · [Stazione di Vaglio Lise](#vaglio-lise) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi) · [Via Isonzo](#via-isonzo) · [Da Santa Lucia a Portapiana, lungo i vicoli del centro storico](#vicoli-e-piazze) · [Palazzo del Governo, Biblioteca civica e Villa Vecchia](#villa-vecchia) · [Chiese della zona nord](#zona-nord-chiese) · [Sport e parco della zona nord](#zona-nord-sport)
+[Da Villa Rendano all’Arenella e a Spirito Santo](#arenella-e-spirito-santo) · [Piazza Bilotti e Corso nord](#bilotti) · [Casali e Vallone di Rovito](#casali-e-rovito) · [Castello normanno-svevo e colle Pancrazio](#castello) · [Cimitero di Cosenza (Colle Mussano)](#cimitero) · [Città 2000](#citta-2000) · [Da viale Marconi a Rende](#confine-nord) · [Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè](#corso-mazzini-sud) · [Corso Mazzini lungo il percorso pedonale](#corso-tratti) · [Duomo e Piazza Duomo](#duomo) · [Scuole e chiese della zona ovest](#edifici-ovest) · [Viale Mancini e ferrovia](#mancini) · [San Vito-Gigi Marulla e Campo Scuola](#marulla) · [Da via Misasi a via Popilia](#moderna-urbana) · [Via Popilia e piazzale di Vaglio Lise](#nord-urbano) · [Via degli Stadi, Serra Spiga e Città 2000](#ovest-urbano) · [Palasport di Casali](#palasport-casali) · [Ponti, confluenza e lungofiumi](#ponti) · [Piazze e strade tra Loreto e il Busento](#quartieri-centro) · [Dai quartieri nord a Mariano Santo](#quartieri-esterni) · [Quartieri ovest e fascia intermedia](#quartieri-ovest) · [Via degli Stadi, San Vito e impianti sportivi](#quartieri-sport) · [Chiese di Rende](#rende-chiese) · [Municipio di Rende e piazza San Carlo Borromeo](#rende-municipio) · [Stadio e palazzetto di Rende](#rende-sport) · [Le rive, i monumenti e il fondovalle](#rive-e-fondovalle) · [Stazione di Cosenza Casali](#stazione-casali) · [Complesso di Sant’Agostino e Museo Brettii](#storico-agostino) · [Palazzo Arnone e Galleria Nazionale](#storico-arnone) · [Chiesa delle Cappuccinelle](#storico-cappuccinelle) · [San Francesco d’Assisi e piazza](#storico-francesco-assisi) · [San Francesco di Paola e Archivio di Stato](#storico-francesco-paola) · [Teatro Rendano e piazza XV Marzo](#storico-rendano) · [San Domenico, convento e chiostro](#storico-san-domenico) · [Strade e spartitraffico](#strade) · [Corso Telesio, Padolisi e vicoli](#telesio) · [Da piazza Mancini a via Arabia](#traverse-del-corso) · [Viale degli Alimena](#traverse) · [Stazione di Vaglio Lise](#vaglio-lise) · [Dal Castello al fondovalle](#vedute) · [Via degli Stadi](#via-degli-stadi) · [Via Isonzo](#via-isonzo) · [Da Santa Lucia a Portapiana, lungo i vicoli del centro storico](#vicoli-e-piazze) · [Palazzo del Governo, Biblioteca civica e Villa Vecchia](#villa-vecchia) · [Chiese della zona nord](#zona-nord-chiese) · [Sport e parco della zona nord](#zona-nord-sport)
 
 <a id="arenella-e-spirito-santo"></a>
 
@@ -1776,6 +1776,108 @@ Isolati con frontale e scorcio **1 su 1** · Con una sola vista **0** · Senza n
 [parco-benessere-cosenza]: <https://upload.wikimedia.org/wikipedia/commons/f/f0/Parco_Benessere_Cosenza.jpg>
 [parco-del-benessere-cosenza]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Parco_del_benessere_Cosenza.jpg/1280px-Parco_del_benessere_Cosenza.jpg>
 [viale-parco-sul-campagnano]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Viale_Parco_sul_Campagnano_-_panoramio.jpg/1280px-Viale_Parco_sul_Campagnano_-_panoramio.jpg>
+
+<a id="rende-chiese"></a>
+
+## Chiese di Rende
+
+[Scheda](../places/rende-chiese.md) · [Dati](rende-chiese.json) · Verifica del 2026-12-29
+
+Isolati con frontale e scorcio **1 su 2** · Con una sola vista **1** · Senza nessuna delle due **0**.
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="rende-chiese_sant-antonio"></a>[Chiesa e convento di Sant’Antonio di Padova, Commenda](https://carlolucibello.github.io/cosenza3d-play/?view=-1290,255,-4935,232,-22&hud=0) (fdc6) · [S5](atlante/README.md#s5) | [1][sant-antonio-censimento-sud-est], [6][sant-antonio-commons-nord-est] | [2][sant-antonio-censimento-fianco], [3][sant-antonio-censimento-scale] | — | [4][sant-antonio-censimento-vetrate], [5][sant-antonio-censimento-interno] | Riprendere i fronti sud e interni del convento, le rampe del garage, il campanile da vicino e il crocifisso. |
+| <a id="rende-chiese_san-giovanni"></a>[Chiesa di San Giovanni Battista, Commenda](https://carlolucibello.github.io/cosenza3d-play/?view=-1178,228,-5098,287,-24&hud=0) (3ab8) · [S4](atlante/README.md#s4) | [7][san-giovanni-commons-facciata] | — | — | — | Riprendere i fianchi, il retro e il sagrato. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [sant-antonio-censimento-sud-est] | 2017 (scatto) | F. Marino · [Censimento delle architetture italiane dal 1945 ad oggi](<https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673>) | Da sud-est, sul prospetto principale. | Falde della piramide, riquadro di Sant’Antonio sull’angolo est, crocifisso e scale. |
+| 2 · [sant-antonio-censimento-fianco] | 2017 (scatto) | F. Marino · [Censimento delle architetture italiane dal 1945 ad oggi](<https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673>) | Da ovest-nord-ovest, sul fianco del convento. | Piramide con lucernari, vetrate lungo il taglio, campanile e ala del convento con le logge. |
+| 3 · [sant-antonio-censimento-scale] | 2017 (scatto) | F. Marino · [Censimento delle architetture italiane dal 1945 ad oggi](<https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673>) | Da nord-nord-ovest dell’angolo nord-ovest, verso sud. | Scale con muri inclinati, garage e testata in cemento dell’ala ovest. |
+| 4 · [sant-antonio-censimento-vetrate] | 2017 (scatto) | F. Marino · [Censimento delle architetture italiane dal 1945 ad oggi](<https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673>) | Angolo nord-est, visto da nord-est. | Gronda, vetrate d’angolo con zoccolo in laterizio, camminamento con fioriera e rampa. |
+| 5 · [sant-antonio-censimento-interno] | 2017 (scatto) | F. Marino · [Censimento delle architetture italiane dal 1945 ad oggi](<https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673>) | Interno, verso l’altare. | Parete a vetrate a gradoni del presbiterio. |
+| 6 · [sant-antonio-commons-nord-est] | 2013-08-15 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Sant%27Antonio_-_panoramio.jpg>) · CC BY 3.0 | Da nord-est, verso sud-ovest. | Insieme di piramide, volumi d’angolo in cemento, campanile e cappella. |
+| 7 · [san-giovanni-commons-facciata] | 2025-08-07 (scatto) | Pierpaoloeffe005 · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Battista,_Commenda_di_Rende_(CS).jpg>) · CC BY-SA 4.0 | Di fronte alla facciata, da est-nord-est. | Lesene ioniche, timpano, oculo, portale con due figure, nicchie e muretto. |
+
+[sant-antonio-censimento-sud-est]: <https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/6/18076.jpg>
+[sant-antonio-censimento-fianco]: <https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/7/18077.jpg>
+[sant-antonio-censimento-scale]: <https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/8/18078.jpg>
+[sant-antonio-censimento-vetrate]: <https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/9/18079.jpg>
+[sant-antonio-censimento-interno]: <https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/8/2/18082.jpg>
+[sant-antonio-commons-nord-est]: <https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Sant%27Antonio_-_panoramio.jpg/1920px-Sant%27Antonio_-_panoramio.jpg>
+[san-giovanni-commons-facciata]: <https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Chiesa_di_San_Giovanni_Battista%2C_Commenda_di_Rende_%28CS%29.jpg/1920px-Chiesa_di_San_Giovanni_Battista%2C_Commenda_di_Rende_%28CS%29.jpg>
+
+<a id="rende-municipio"></a>
+
+## Municipio di Rende e piazza San Carlo Borromeo
+
+[Scheda](../places/rende-municipio.md) · [Dati](rende-municipio.json) · Verifica del 2026-12-29
+
+Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza nessuna delle due **0**.
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="rende-municipio_municipio"></a>[Municipio di Rende](https://carlolucibello.github.io/cosenza3d-play/?view=-1436,187,-6323,26,0&hud=0) (07ca) · [S1](atlante/README.md#s1) | [2][rende-municipio-fronte-2011], [3][rende-municipio-viale-2010] | [1][rende-municipio-2009], [4][rende-municipio-piazza-2017], [8][san-carlo-municipio-2011] | — | — | Riprendere il lato nord con la scala rossa, i fianchi est e ovest e il cortile. |
+| <a id="rende-municipio_san-carlo"></a>[Chiesa di San Carlo Borromeo](https://carlolucibello.github.io/cosenza3d-play/?view=-1455,190,-6288,343,6&hud=0) (4542) · [S1](atlante/README.md#s1) | [5][san-carlo-fronte-2016], [9][san-carlo-ovest], [11][san-carlo-viale-2009] | [4][rende-municipio-piazza-2017], [6][san-carlo-est-2010], [7][san-carlo-portico-2011], [8][san-carlo-municipio-2011] | — | [10][san-carlo-ingresso] | Riprendere il lato nord con la torretta e il tetto lungo e un dettaglio recente della copertura. |
+| <a id="rende-municipio_piazza-san-carlo"></a>[Piazza San Carlo Borromeo](https://carlolucibello.github.io/cosenza3d-play/?view=-1540,205,-6300,55,-18&hud=0) · luogo · [S1](atlante/README.md#s1) | [12][san-carlo-aiuole-2009] | [4][rende-municipio-piazza-2017], [9][san-carlo-ovest] | — | — | Riprendere la pavimentazione, le aiuole curve e i lampioni attorno alla chiesa. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [rende-municipio-2009] | 2009-11-18 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Municipio_-_panoramio_(2).jpg>) · CC BY 3.0 | Dal parco a sud-ovest verso il fronte d’ingresso. | Blocco scuro a lastre quadrate con vetrata che si allarga sul portale, ali chiare con tre grandi vetrate fra lesene e piano arretrato con finestrelle. Parco ancora in cantiere. |
+| 2 · [rende-municipio-fronte-2011] | 2011-09-25 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Municipio_-_panoramio_(4).jpg>) · CC BY 3.0 | Di fronte all’ingresso, da sud-sud-ovest. | Scritta «Municipio» e stemma a destra della vetrata, due riquadri scuri, cancello nel portale strombato, vialetto in cubetti e bandiere. |
+| 3 · [rende-municipio-viale-2010] | 2010-05-13 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Palazzo_Comunale_-_panoramio.jpg>) · CC BY 3.0 | Dal viale del parco verso l’ingresso. | Viale in cubetti fra due file di alberi e fioriture rosse, blocco centrale e ali. |
+| 4 · [rende-municipio-piazza-2017] | 2017-09-10 (scatto) | Fernando Santopaolo · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Parco_Rossini_Rende.jpg>) · CC BY-SA 4.0 | Da sud-est, dalla strada che chiude il parco. | Cupola con la vetrata verticale a sud-sud-est, portico, municipio con il fianco chiaro a est, prato con vialetti e lampioni. |
+| 5 · [san-carlo-fronte-2016] | 2016-04-16 (caricamento) | Fernando Santopaolo · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Carlo_Borromeo_(Rende).jpg>) · Dominio pubblico | Di fronte al portico d’ingresso, da sud-sud-est. | Piloni a fasce chiare e grigioverdi, traliccio, pensilina curva in legno, vetrata nella cupola, guglia con croce. A sinistra le case arancioni a ovest. |
+| 6 · [san-carlo-est-2010] | 2010-05-13 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:San_Carlo_Borromeo_-_panoramio.jpg>) · CC BY 3.0 | Dal prato a est verso il portico e il tamburo. | Profilo della cupola, costolature, fascia in pietra grigioverde, finestrelle del piano basso sul lato est. |
+| 7 · [san-carlo-portico-2011] | 2011-09-25 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:San_Carlo_Borromeo_-_panoramio_(1).jpg>) · CC BY 3.0 | Da est-sud-est, vicino al portico. | Sommità dei piloni, corpo tondo dell’ingresso con il cono vetrato, pensilina a onda e finestre a nastro sotto la cupola. |
+| 8 · [san-carlo-municipio-2011] | 2011-09-25 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:San_Carlo_Borromeo_e_Municipio_-_panoramio.jpg>) · CC BY 3.0 | Da est-sud-est, con il municipio a destra. | Proporzioni fra cupola, portico e blocco centrale del municipio. |
+| 9 · [san-carlo-ovest] | Data ignota | djciccio · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Chiesa_del_Borromeo_-_Via_Rossini_RENDE_(CS)_-_panoramio.jpg>) · CC BY 3.0 | Da ovest, da via Rossini verso est. | Archi in legno del lato aperto a nord, tetto lungo che scende, torretta chiara, muro grigio con vetrata inclinata. Data EXIF non affidabile. |
+| 10 · [san-carlo-ingresso] | Data ignota | djciccio · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Chiesa_del_Borromeo_-_Villa_Rossini_a_Rende_(CS)_-_panoramio.jpg>) · CC BY 3.0 | Presso l’ingresso, immagine ruotata di 90 gradi. | Lastre di travertino, fasce in pietra, gradini, scaglie di ardesia e telaio della vetrata. Data EXIF non affidabile. |
+| 11 · [san-carlo-viale-2009] | 2009-11-18 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Viale_G._Rossini_-_panoramio_(1).jpg>) · CC BY 3.0 | Da sud, lungo via Rossini. | La cupola come si vede da lontano, con la vetrata a destra del centro, lampioni a tre globi e spartitraffico in pietra. |
+| 12 · [san-carlo-aiuole-2009] | 2009-11-18 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Villa_Rossini_-_panoramio.jpg>) · CC BY 3.0 | Dal lato sud-ovest della piazza. | Pavimentazione grigioverde con liste chiare, aiuole curve, panchine verdi e lampioni a tre globi. |
+
+[rende-municipio-2009]: <https://upload.wikimedia.org/wikipedia/commons/3/32/Municipio_-_panoramio_%282%29.jpg>
+[rende-municipio-fronte-2011]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Municipio_-_panoramio_%284%29.jpg/1920px-Municipio_-_panoramio_%284%29.jpg>
+[rende-municipio-viale-2010]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Palazzo_Comunale_-_panoramio.jpg/1920px-Palazzo_Comunale_-_panoramio.jpg>
+[rende-municipio-piazza-2017]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Parco_Rossini_Rende.jpg/1920px-Parco_Rossini_Rende.jpg>
+[san-carlo-fronte-2016]: <https://upload.wikimedia.org/wikipedia/commons/4/4e/Chiesa_di_San_Carlo_Borromeo_%28Rende%29.jpg>
+[san-carlo-est-2010]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/San_Carlo_Borromeo_-_panoramio.jpg/1920px-San_Carlo_Borromeo_-_panoramio.jpg>
+[san-carlo-portico-2011]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/San_Carlo_Borromeo_-_panoramio_%281%29.jpg/1920px-San_Carlo_Borromeo_-_panoramio_%281%29.jpg>
+[san-carlo-municipio-2011]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/San_Carlo_Borromeo_e_Municipio_-_panoramio.jpg/1920px-San_Carlo_Borromeo_e_Municipio_-_panoramio.jpg>
+[san-carlo-ovest]: <https://upload.wikimedia.org/wikipedia/commons/e/ec/Chiesa_del_Borromeo_-_Via_Rossini_RENDE_%28CS%29_-_panoramio.jpg>
+[san-carlo-ingresso]: <https://upload.wikimedia.org/wikipedia/commons/3/32/Chiesa_del_Borromeo_-_Villa_Rossini_a_Rende_%28CS%29_-_panoramio.jpg>
+[san-carlo-viale-2009]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Viale_G._Rossini_-_panoramio_%281%29.jpg/1920px-Viale_G._Rossini_-_panoramio_%281%29.jpg>
+[san-carlo-aiuole-2009]: <https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Villa_Rossini_-_panoramio.jpg/1920px-Villa_Rossini_-_panoramio.jpg>
+
+<a id="rende-sport"></a>
+
+## Stadio e palazzetto di Rende
+
+[Scheda](../places/rende-sport.md) · [Dati](rende-sport.json) · Verifica del 2026-12-29
+
+Isolati con frontale e scorcio **2 su 2** · Con una sola vista **0** · Senza nessuna delle due **0**.
+
+| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
+|---|---|---|---|---|---|
+| <a id="rende-sport_stadio-lorenzon"></a>[Stadio Marco Lorenzon](https://carlolucibello.github.io/cosenza3d-play/?view=-1690,265,-4790,318,-24&hud=0) (e78b, a007) · [R5](atlante/README.md#r5) | [1][lorenzon-commons-2017] | [2][lorenzon-calabriadiretta-2025] | — | [3][lorenzon-cosenzaok-2026] | Riprendere il retro della tribuna ovest, la tribuna sud dopo la riapertura del 2026, il lato est e le torri faro. |
+| <a id="rende-sport_palapirossigeno"></a>[PalaPirossigeno](https://carlolucibello.github.io/cosenza3d-play/?view=-1935,228,-6448,313,-16&hud=0) (dfff) · [Q1](atlante/README.md#q1) | [4][palapirossigeno-commons-2011] | [5][palapirossigeno-lac-2025] | — | [6][palapirossigeno-cosenzachannel-2026] | Riprendere i lati ovest e nord, gli ingressi dalla strada e un’eventuale insegna. |
+
+| Foto | Data | Autore e fonte | Direzione della ripresa | Elementi visibili |
+|---|---|---|---|---|
+| 1 · [lorenzon-commons-2017] | 2017-09-08 (scatto) | Fernando Santopaolo · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Marco_Lorenzon_Rende.jpg>) · Pubblico dominio | Dalla tribuna ovest verso sud-est | Gradoni, schermi verdi, ringhiere rosse, pensilina, tribuna sud con sedute grigie, muro est e torri faro |
+| 2 · [lorenzon-calabriadiretta-2025] | 2025-05 (caricamento) | Autore ignoto · [Calabria Diretta News](<https://www.calabriadirettanews.com/2026/10/29/la-rinascita-dello-stadio-lorenzon-rende-ritrova-la-sua-casa-sportiva/>) | Dalla tribuna sud verso nord-ovest | Tribuna ovest con piano terra bianco, pensilina e cabina, erba a strisce, porta, rete alta e torre faro |
+| 3 · [lorenzon-cosenzaok-2026] | 2026-10-30 (pubblicazione) | Ufficio stampa del Comune di Rende · [CosenzaOk](<https://www.cosenzaok.it/rende-lo-stadio-marco-lorenzon-riapre-al-pubblico-disponibili-1511-posti>) | Dai gradoni della tribuna ovest verso nord | Gradoni bianchi e rossi, pensilina scura, cabina bianca e schermi verdi |
+| 4 · [palapirossigeno-commons-2011] | 2011-09-25 (scatto) | Salvatore Migliari · [Wikimedia Commons](<https://commons.wikimedia.org/wiki/File:Palazzetto_dello_Sport_-_panoramio.jpg>) · CC BY 3.0 | Dalla strada a est verso ovest | Volta, timpano rigato, finestre quadrate, fascia bianca, ingressi rossi e corpo bianco a nord |
+| 5 · [palapirossigeno-lac-2025] | 2025-03 (pubblicazione) | Autore ignoto · [LaC News24](<https://www.lacnews24.it/sport/rende-nasce-il-palapirossigeno-domani-il-taglio-del-nastro-della-struttura-polifunzionale-qjahqt8h>) | Dalla strada a sud-est | Murale sul corpo sud-est, ala sud con lesene, timpano, recinzione e cancello rosso |
+| 6 · [palapirossigeno-cosenzachannel-2026] | 2026-06-26 (pubblicazione) | Autore ignoto · [Cosenza Channel](<https://www.cosenzachannel.it/sport/rende-urban-cup-finali-palapirossigeno-u1v6icac>) | Dal piazzale a sud-est | Parete del murale, cuneo bianco, ingressi rossi e corpo bianco con pensilina di tegole |
+
+[lorenzon-commons-2017]: <https://upload.wikimedia.org/wikipedia/commons/f/f9/Marco_Lorenzon_Rende.jpg>
+[lorenzon-calabriadiretta-2025]: <https://www.calabriadirettanews.com/wp-content/uploads/2025/05/stadio-Marco-Lorenzon_.jpeg>
+[lorenzon-cosenzaok-2026]: <https://cdn7.webmaster360.it/2026/10/covers/01M6673S4DYJ2PM0A3X61B7ETS.jpg>
+[palapirossigeno-commons-2011]: <https://upload.wikimedia.org/wikipedia/commons/b/bc/Palazzetto_dello_Sport_-_panoramio.jpg>
+[palapirossigeno-lac-2025]: <https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1i4h1a2ysv903a987ua/0/copy-of-palazzetto-sport-rende.jpeg?f=3%3A2>
+[palapirossigeno-cosenzachannel-2026]: <https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1s1siik2a1i4ku4pplj/0/r62_2286-jpg.jpeg?f=3%3A2>
 
 <a id="rive-e-fondovalle"></a>
 

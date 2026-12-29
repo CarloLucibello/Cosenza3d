@@ -89,9 +89,9 @@ Ogni striscia di `strips` è un elenco di interi in centimetri, cinque per campi
 uv run --script scripts/marciapiedi.py
 ```
 
-Rigenera il file dopo ogni modifica a strade, edifici, terreno o fiumi. Servono meno di 50 secondi e Node. Lo script usa gli estratti OpenStreetMap in `.cache/osm/`, preparati da `streets.py`, `ovest.py`, `collegamento.py`, `nord.py` ed `est.py`.
+Rigenera il file dopo ogni modifica a strade, edifici, terreno o fiumi. Servono meno di 50 secondi e Node. Lo script usa gli estratti OpenStreetMap in `.cache/osm/`, preparati da `streets.py`, `ovest.py`, `collegamento.py`, `nord.py`, `est.py` e `rende.py`.
 
-Al primo avvio lo script scarica anche `attraversamenti-citta.json`. Le posizioni delle [strisce pedonali](places/strade.md) servono sia per disegnare la segnaletica sia per ribassare il cordolo sui due lati.
+Al primo avvio lo script scarica anche `attraversamenti-citta.json` e `attraversamenti-rende.json`. Le posizioni delle [strisce pedonali](places/strade.md) servono sia per disegnare la segnaletica sia per ribassare il cordolo sui due lati.
 
 ## Controlli
 

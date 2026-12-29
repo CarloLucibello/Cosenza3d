@@ -1,10 +1,10 @@
-// Usage: node --experimental-strip-types scripts/heights.mjs [output folder] [ovest | nord | est]
+// Usage: node --experimental-strip-types scripts/heights.mjs [output folder] [ovest | nord | est | rende]
 // Rasterises the top of every solid of the central area, or of the district with that name, on a 1 m grid.
 // scripts/heights.py compares it with the LiDAR.
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { Group, Matrix4, Scene, Vector3 } from 'three'
-import { centerTile, contains, east as eastArea, north as northArea, west as westArea } from '../src/areas.ts'
+import { centerTile, contains, east as eastArea, north as northArea, rende as rendeArea, west as westArea } from '../src/areas.ts'
 import { crossings } from '../src/bridges.ts'
 import { addBuildings } from '../src/buildings.ts'
 import { landscape, westGround } from '../src/geo.ts'
@@ -13,7 +13,7 @@ import { addPlaces } from '../src/places.ts'
 import { rampGround, westRoads } from '../src/westRoads.ts'
 import { streetTerrain } from '../src/sedeStradale.ts'
 
-const areas={ovest:westArea,nord:northArea,est:eastArea}
+const areas={ovest:westArea,nord:northArea,est:eastArea,rende:rendeArea}
 const args=process.argv.slice(2), zone=args.find(a=>a in areas), ovest=zone==='ovest'
 const [out='.cache/lidar/gioco'+(zone?'-'+zone:'')]=args.filter(a=>a!==zone)
 const raw=name=>readFileSync(new URL('../public/data/'+name,import.meta.url))
@@ -24,13 +24,13 @@ const dem=name=>{
 const json=name=>JSON.parse(raw(name+'.json'))
 const centre=json('network'), link=json('collegamento'), districts=Object.fromEntries(Object.keys(areas).map(name=>[name,json(name)]))
 const area=areas[zone] ?? centerTile, inside=p=>contains(area,...p)
-// The data of the link district reach inside the northern and the eastern one.
-const shared=zone && !ovest ? link : {buildings:[],network:{bridges:[]}}
+// The data of the link district reach inside the northern and the eastern one, and those of the north inside Rende.
+const shared=zone==='rende' ? districts.nord : zone && !ovest ? link : {buildings:[],network:{bridges:[]}}
 const network=zone ? districts[zone].network : centre
 const buildings=zone ? [...districts[zone].buildings,...shared.buildings.filter(b=>inside(b.ring[0]))] : json('buildings')
-const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'),dem('est.bin'))
-const [westNet,upper,east]=Object.values(districts).map(d=>d.network)
-const water=streetTerrain(westGround(dem('ovest.bin'),historic.ground),[centre,link.network,westNet,upper,east],json('marciapiedi').styles)
+const historic=landscape(dem('terrain.bin'),dem('valley.bin'),centre.rivers,dem('collegamento.bin'),dem('nord.bin'),dem('est.bin'),dem('rende.bin'))
+const outer=Object.values(districts).map(d=>d.network)
+const water=streetTerrain(westGround(dem('ovest.bin'),historic.ground),[centre,link.network,...outer],json('marciapiedi').styles)
 const base=rampGround(water.ground)
 const roads=ovest ? westRoads(network,base) : null
 // The terrain that is drawn: the western ramp lowers it under the underpass.

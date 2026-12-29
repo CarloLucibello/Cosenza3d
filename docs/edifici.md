@@ -22,8 +22,8 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `new` | Conserva un edificio costruito dopo il LiDAR. L'altezza va indicata in `h`, in metri. Con `flat` il tetto è piano. |
 | `single` | Dà a tutte le parti della sagoma la stessa facciata. |
 | `shift` | Solo a ovest: sposta la sagoma di `[x, z]` metri, dove il tetto del LiDAR sta altrove. |
-| `ring` | Solo a ovest, a nord e a est: sostituisce la sagoma con un contorno tracciato sul LiDAR o sull'ortofoto, in coordinate locali. |
-| `add` | Solo a nord e a est: aggiunge un edificio che EUBUCCO non ha, con il contorno in `ring`. Con `new` l'altezza è quella in `h`, altrimenti viene dal LiDAR. |
+| `ring` | Solo a ovest, a nord, a est e a Rende: sostituisce la sagoma con un contorno tracciato sul LiDAR o sull'ortofoto, in coordinate locali. |
+| `add` | Solo a nord, a est e a Rende: aggiunge un edificio che EUBUCCO non ha, con il contorno in `ring`. Con `new` l'altezza è quella in `h`, altrimenti viene dal LiDAR. |
 
 | Campo in `buildings.json` | Significato |
 |---|---|
@@ -40,13 +40,13 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `wall` | Colore del muro letto in una foto |
 | `profile` | Scheda dell’edificio usata per l’aspetto, comprese le tinte definitive |
 
-`scripts/ovest.py`, `scripts/collegamento.py`, `scripts/nord.py` e `scripts/est.py` usano le stesse funzioni per la zona ovest, per la fascia intermedia, per la [zona nord](places/zona-nord.md) e per la [zona est](places/zona-est.md). A ovest, se nessun taglio singolo migliora il tetto, lo script prova due tagli paralleli insieme: servono per un corpo basso fra due torri.
+`scripts/ovest.py`, `scripts/collegamento.py`, `scripts/nord.py`, `scripts/est.py` e `scripts/rende.py` usano le stesse funzioni per la zona ovest, per la fascia intermedia, per la [zona nord](places/zona-nord.md), per la [zona est](places/zona-est.md) e per [Rende](places/zona-rende.md). A ovest, se nessun taglio singolo migliora il tetto, lo script prova due tagli paralleli insieme: servono per un corpo basso fra due torri.
 
 `context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. La scena mostra quelli con centro entro circa 3,2 km.
 
 ## Schede degli edifici
 
-[`profili.py`](../scripts/profili.py) lavora insieme sui cinque estratti della città. Le 15.033 parti corrispondono a 5.134 sagome in 615 sezioni di otto comuni. L’ID senza suffisso conta una volta sola. Le suddivisioni del LiDAR e i confini fra i file non moltiplicano gli edifici da assegnare alle epoche. I modelli disegnati a mano continuano a sostituire le rispettive sagome nel gioco.
+[`profili.py`](../scripts/profili.py) lavora insieme sui sei estratti della città. Le 18.246 parti corrispondono a 6.408 sagome in 673 sezioni di dieci comuni. L’ID senza suffisso conta una volta sola. Le suddivisioni del LiDAR e i confini fra i file non moltiplicano gli edifici da assegnare alle epoche. I modelli disegnati a mano continuano a sostituire le rispettive sagome nel gioco.
 
 | Campo di `profile` | Come si ottiene |
 |---|---|

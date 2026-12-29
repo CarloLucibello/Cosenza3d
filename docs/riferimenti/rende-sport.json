@@ -1,0 +1,144 @@
+{
+ "zona": "Stadio e palazzetto di Rende",
+ "scheda": "rende-sport",
+ "verifica": "2026-12-29",
+ "luoghi": {
+  "stadio-lorenzon": {
+   "nome": "Stadio Marco Lorenzon",
+   "tipo": "isolato",
+   "sagome": [
+    "e78b3a7fed0548b6-0",
+    "a007e1aa199d4a5e-0"
+   ],
+   "gioco": [
+    -1690,
+    265,
+    -4790,
+    318,
+    -24
+   ],
+   "punto": [
+    -1783,
+    -4893
+   ],
+   "sopralluogo": "Riprendere il retro della tribuna ovest, la tribuna sud dopo la riapertura del 2026, il lato est e le torri faro."
+  },
+  "palapirossigeno": {
+   "nome": "PalaPirossigeno",
+   "tipo": "isolato",
+   "sagome": [
+    "dfffe16c92374c9e-0"
+   ],
+   "gioco": [
+    -1935,
+    228,
+    -6448,
+    313,
+    -16
+   ],
+   "punto": [
+    -2025,
+    -6531
+   ],
+   "sopralluogo": "Riprendere i lati ovest e nord, gli ingressi dalla strada e un’eventuale insegna."
+  }
+ },
+ "foto": [
+  {
+   "id": "lorenzon-commons-2017",
+   "viste": {
+    "stadio-lorenzon": "frontale"
+   },
+   "direzione": "Dalla tribuna ovest verso sud-est",
+   "data": "2017-09-08",
+   "tipoData": "scatto",
+   "autore": "Fernando Santopaolo",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Marco_Lorenzon_Rende.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Marco_Lorenzon_Rende.jpg",
+   "licenza": "Pubblico dominio",
+   "nota": "Gradoni, schermi verdi, ringhiere rosse, pensilina, tribuna sud con sedute grigie, muro est e torri faro",
+   "sha256": "3982bf356cbceb70c9429259f2b0486550b658a34da3adf2f596649089cadd72"
+  },
+  {
+   "id": "lorenzon-calabriadiretta-2025",
+   "viste": {
+    "stadio-lorenzon": "scorcio"
+   },
+   "direzione": "Dalla tribuna sud verso nord-ovest",
+   "data": "2025-05",
+   "tipoData": "caricamento",
+   "autore": null,
+   "fonte": "Calabria Diretta News",
+   "url": "https://www.calabriadirettanews.com/2026/10/29/la-rinascita-dello-stadio-lorenzon-rende-ritrova-la-sua-casa-sportiva/",
+   "immagine": "https://www.calabriadirettanews.com/wp-content/uploads/2025/05/stadio-Marco-Lorenzon_.jpeg",
+   "licenza": null,
+   "nota": "Tribuna ovest con piano terra bianco, pensilina e cabina, erba a strisce, porta, rete alta e torre faro",
+   "sha256": "ac6835840c44ec038f4f45c0bbeba5757da162d7b9050803008fb0fb0d9f36d2"
+  },
+  {
+   "id": "lorenzon-cosenzaok-2026",
+   "viste": {
+    "stadio-lorenzon": "dettaglio"
+   },
+   "direzione": "Dai gradoni della tribuna ovest verso nord",
+   "data": "2026-10-30",
+   "tipoData": "pubblicazione",
+   "autore": "Ufficio stampa del Comune di Rende",
+   "fonte": "CosenzaOk",
+   "url": "https://www.cosenzaok.it/rende-lo-stadio-marco-lorenzon-riapre-al-pubblico-disponibili-1511-posti",
+   "immagine": "https://cdn7.webmaster360.it/2026/10/covers/01M6673S4DYJ2PM0A3X61B7ETS.jpg",
+   "licenza": null,
+   "nota": "Gradoni bianchi e rossi, pensilina scura, cabina bianca e schermi verdi",
+   "sha256": "4c249881fa42eca117655da1969f1e468cf246d5b6803d75c0c678ffca6ceaba"
+  },
+  {
+   "id": "palapirossigeno-commons-2011",
+   "viste": {
+    "palapirossigeno": "frontale"
+   },
+   "direzione": "Dalla strada a est verso ovest",
+   "data": "2011-09-25",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Palazzetto_dello_Sport_-_panoramio.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Palazzetto_dello_Sport_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Volta, timpano rigato, finestre quadrate, fascia bianca, ingressi rossi e corpo bianco a nord",
+   "sha256": "6d9a62dd2e2d4e72d27269b8d380df12d1bf229843870a8a5b6312417eaaa9a0"
+  },
+  {
+   "id": "palapirossigeno-lac-2025",
+   "viste": {
+    "palapirossigeno": "scorcio"
+   },
+   "direzione": "Dalla strada a sud-est",
+   "data": "2025-03",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "LaC News24",
+   "url": "https://www.lacnews24.it/sport/rende-nasce-il-palapirossigeno-domani-il-taglio-del-nastro-della-struttura-polifunzionale-qjahqt8h",
+   "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1i4h1a2ysv903a987ua/0/copy-of-palazzetto-sport-rende.jpeg?f=3%3A2",
+   "licenza": null,
+   "nota": "Murale sul corpo sud-est, ala sud con lesene, timpano, recinzione e cancello rosso",
+   "sha256": "f7bde702a4f46a7fa3e62f1a1b37ef1e5c5c37d17f448bdebb9b1988fc7d4796"
+  },
+  {
+   "id": "palapirossigeno-cosenzachannel-2026",
+   "viste": {
+    "palapirossigeno": "dettaglio"
+   },
+   "direzione": "Dal piazzale a sud-est",
+   "data": "2026-06-26",
+   "tipoData": "pubblicazione",
+   "autore": null,
+   "fonte": "Cosenza Channel",
+   "url": "https://www.cosenzachannel.it/sport/rende-urban-cup-finali-palapirossigeno-u1v6icac",
+   "immagine": "https://images.lac.atexcloud.io/view/acePublic/alias/contentid/1s1siik2a1i4ku4pplj/0/r62_2286-jpg.jpeg?f=3%3A2",
+   "licenza": null,
+   "nota": "Parete del murale, cuneo bianco, ingressi rossi e corpo bianco con pensilina di tegole",
+   "sha256": "48447dd13a0e99b16f95ed1351b29c8d3eb2849b139233134d250242233cc11d"
+  }
+ ]
+}

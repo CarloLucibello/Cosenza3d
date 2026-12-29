@@ -156,7 +156,7 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
 
   function move(x: number, z: number, zoom = scale) {
     center.x = clamp(x, -3120, 1400)
-    center.z = clamp(z, -4300, 500)
+    center.z = clamp(z, -6700, 500)
     scale = clamp(zoom, .12, 10)
     paint()
   }

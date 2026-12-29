@@ -2,14 +2,14 @@ import * as THREE from 'three'
 import { addAccesses, collectEntrances } from './accessi.ts'
 import { streetTerrain } from './sedeStradale.ts'
 import { banksAlongRoads } from './scarpate.ts'
-import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
+import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, rende, rendeTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
 import { crossings } from './bridges.ts'
 import { coveredGround, coverCourts, coverPolygons, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { lungocrati } from './places/fronti/prospetti.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
-import { buildEast, buildNorth } from './district.ts'
+import { buildEast, buildNorth, buildRende } from './district.ts'
 import { near as besideDuomo } from './duomo/piazza.ts'
 import { spatialIndex } from './ostacoli.ts'
 import { landscape, westGround, type Bridge, type Ground, type Network, type Obstacle, type Point, type River } from './geo.ts'
@@ -26,7 +26,7 @@ import { groundReader } from './classi.ts'
 import type { Lattice } from './riverbed.ts'
 import { outline, parked, vehicles, type Detections } from './auto.ts'
 import { streetFurniture } from './arredo-strada.ts'
-import { corsoVisits, eastVisits, northVisits, westVisits } from './visite.ts'
+import { corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './visite.ts'
 import { handPlaced, streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { lowGrowth, type LowGrowth } from './verde-basso.ts'
@@ -39,8 +39,8 @@ import { buildWest, type District } from './west.ts'
 import { besideWall, rampGround } from './westRoads.ts'
 
 export type Survey={
-  heights:Record<'terrain'|'valley'|'collegamento'|'ovest'|'nord'|'est',Int16Array>
-  buildings:Building[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, pavements:Sidewalks
+  heights:Record<'terrain'|'valley'|'collegamento'|'ovest'|'nord'|'est'|'rende',Int16Array>
+  buildings:Building[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, suburb:LinkDistrict, pavements:Sidewalks
   /** Walls read from photographs: footprint id → side → fields of a `Prospetto`. */
   prospetti?:Parameters<typeof leggiProspetti>[0]
   /** The cars read on the orthophoto, if public/data/auto.bin exists. */
@@ -72,17 +72,17 @@ export type City={
 
 /** Where the cars read on the orthophoto do not go: hand-placed rows, pedestrian streets, and the places where whoever walks lands. */
 function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]) {
-  const hand=handPlaced(roads,kinds), landings=[...corsoVisits,...westVisits,...northVisits,...eastVisits].map(v=>v.walk)
+  const hand=handPlaced(roads,kinds), landings=[...corsoVisits,...westVisits,...northVisits,...eastVisits,...rendeVisits].map(v=>v.walk)
   return (x:number,z:number)=>hand(x,z) || walkway(x,z) || landings.some(p=>Math.hypot(p.x-x,p.z-z)<7)
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars,classes,paving=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean):Promise<City> {
-  const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,cars,classes,paving=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean):Promise<City> {
+  const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
-  const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est)
-  const districts=[network,link.network,district.network,uptown.network,hillside.network]
+  const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est,heights.rende)
+  const districts=[network,link.network,district.network,uptown.network,hillside.network,suburb.network]
   const surveyed=districts.flatMap(n=>n.trees)
   // The trees of 2024 stop at the edge of the explorable area: the hills around it keep those of the survey.
   const trees=alberi ? [...alberi,...surveyed.filter(([x,z])=>!contains(city,x,z))] : surveyed
@@ -99,27 +99,29 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges,lungocrati(ground,mobile))
   const sidewalk=sidewalks(scene,pavements,ground,mobile,bank).surface
   const outer=buildWest(scene,district,ground,mobile,sidewalk)
-  const upper=buildNorth(scene,uptown,link.buildings,ground,mobile)
+  // The sheet of the north reaches into Rende: those houses are drawn with the others of that district.
+  const outskirts=buildRende(scene,suburb,uptown.buildings,ground,mobile)
+  const upper=buildNorth(scene,{...uptown,buildings:outskirts.near},link.buildings,ground,mobile)
   const slope=buildEast(scene,hillside,upper.near,ground,mobile)
   const between=buildLink(scene,{...link,buildings:slope.near},ground,mobile)
   const groundKind=classes && groundReader(classes), paved=pavingReader(paving)
   const surface=groundKind && ((x:number,z:number)=>paved(x,z)??groundKind(x,z))
   const streets=roadSurface(roads,pavements,{surface,sidewalk},paving)
   const covered=coveredGround(scene,ground), floored=coverReader(covered), open=openViews(cameras,ground)
-  await terrain(scene,outer.terrain,[{photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
+  await terrain(scene,outer.terrain,[{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
     {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,true)
   addPaving(scene,ground)
   const structures:Obstacle[]=[...extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)})),
-    ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures]
-  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges]
+    ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures,...outskirts.structures]
+  const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges,...outskirts.bridges]
   const obstacle=spatialIndex([...structures,...barriers])
   const candidates=trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5+crown/12,crown/14))
   coverCourts(covered)
   const replaceable=new Set<Plant>()
   const plants=forest(candidates,ground,mobile,obstacle,(x,z)=>floored(x,z) || (!alberi && paved(x,z)!==undefined),replaceable)
   // The roads of the centre reach x = 860, in the eastern district.
-  const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
+  const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],[suburb.network,rende],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]
   // Cars are where the orthophoto shows them, 0.3 m from each other; the walls only stop them where they really are.
   const closed=noParking(roads,streets.kinds)
@@ -157,6 +159,6 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   return {scene,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
-    map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings].flatMap(list=>list.map(b=>b.ring)),
-      ...[link.context,uptown.context,hillside.context].flatMap(list=>list.map(([ring])=>ring))]}}
+    map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),
+      ...[link.context,uptown.context,hillside.context,suburb.context].flatMap(list=>list.map(([ring])=>ring))]}}
 }

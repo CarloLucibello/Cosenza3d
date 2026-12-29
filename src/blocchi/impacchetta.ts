@@ -216,7 +216,7 @@ export function water(lattice:Lattice) {
 
 /** Position along a Hilbert curve of the squares of 8 m, to keep neighbours together. */
 function hilbert(x:number,z:number) {
-  let u=Math.floor((x+3500)/8)&1023, v=Math.floor((z+4700)/8)&1023, d=0
+  let u=Math.floor((x+3500)/8)&1023, v=Math.floor((z+7000)/8)&1023, d=0
   for (let s=512;s>0;s>>=1) {
     const rx=(u&s)>0 ? 1 : 0, ry=(v&s)>0 ? 1 : 0
     d+=s*s*((3*rx)^ry)

@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene, Texture } from 'three'
 import { daylight } from '../src/daylight.ts'
+import { valleyTile } from '../src/areas.ts'
 import { terrain } from '../src/landscape.ts'
 import { bank, ground } from './citta.mjs'
 
@@ -87,7 +88,7 @@ test('Su telefono il terreno vicino ha quattro versioni, con gli stessi bordi',(
 
 test('Il terreno lontano copre il resto della valle con pochi triangoli e si incontra con il foglio al bordo',()=>{
   const near=all.filter(m=>m.userData.range===200)
-  assert.ok(Math.abs(projectedArea(corners([...far,...near]))-12000**2)<1)
+  assert.ok(Math.abs(projectedArea(corners([...far,...near]))-valleyTile.width*valleyTile.depth)<1)
   const triangles=far.reduce((sum,m)=>sum+m.geometry.index.count/3,0)
   // The old far ground had 121,000 triangles.
   assert.ok(triangles<30000,String(triangles))

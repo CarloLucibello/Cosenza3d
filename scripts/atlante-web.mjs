@@ -35,10 +35,10 @@ function publicPhoto(p) {
 }
 
 function geometry() {
-  const west = read('ovest'), link = read('collegamento'), uptown = read('nord'), hillside = read('est')
-  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings, ...uptown.buildings, ...hillside.buildings]
+  const west = read('ovest'), link = read('collegamento'), uptown = read('nord'), hillside = read('est'), suburb = read('rende')
+  const buildings = [...read('buildings'), ...west.buildings, ...link.buildings, ...uptown.buildings, ...hillside.buildings, ...suburb.buildings]
     .filter(b => visible(b.ring))
-  const networks = [read('network'), west.network, link.network, uptown.network, hillside.network]
+  const networks = [read('network'), west.network, link.network, uptown.network, hillside.network, suburb.network]
   return {
     buildings,
     roads: mapLines(networks.flatMap(n => n.roads)),

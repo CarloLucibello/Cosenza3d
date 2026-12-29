@@ -8,7 +8,7 @@ import { unpack } from '../src/prospetto.ts'
 import { panelUV, parapet, railing, solidPanel } from '../src/parapetti.ts'
 
 const json=file=>JSON.parse(readFileSync(new URL('../'+file+'.json',import.meta.url)))
-const zones=['buildings','ovest','nord','est','collegamento']
+const zones=['buildings','ovest','nord','est','rende','collegamento']
 
 test('Ogni sagoma ha una scheda, anche oltre il confine e quando il LiDAR la divide',()=>{
   const homes=new Map(), facades=new Map(), sections=new Set()

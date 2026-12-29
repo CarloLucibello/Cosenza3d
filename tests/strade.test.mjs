@@ -5,9 +5,9 @@ import { center, city, east, north, west } from '../src/areas.ts'
 import { cell, columns, marginStep, north as roadNorth, roadKindBits, west as roadWest } from '../src/roadShader.ts'
 import { roadSpans, roadSurface } from '../src/roadSurface.ts'
 import { streetDetails } from '../src/streets.ts'
-import { network, link, district, uptown, hillside, json, ground } from './citta.mjs'
+import { network, link, district, uptown, hillside, suburb, json, ground } from './citta.mjs'
 
-const networks=[network,link.network,district.network,uptown.network,hillside.network]
+const networks=[network,link.network,district.network,uptown.network,hillside.network,suburb.network]
 const roads=networks.flatMap(n=>n.roads)
 const data=json('marciapiedi')
 const streets=roadSurface(roads,data)
@@ -49,7 +49,7 @@ test('Il profilo dei bordi distingue marciapiede, piazzale e terra sui due lati'
   assert.ok(profiles[1].every(pair=>pair[0]===0 && pair[1]===2))
 })
 
-test('Le strisce dei cinque estratti coincidono con gli assi e con i cartelli di via degli Stadi',()=>{
+test('Le strisce di tutti gli estratti coincidono con gli assi e con i cartelli di via degli Stadi',()=>{
   assert.equal(zebras.length,data.crossings.length)
   assert.equal(new Set(zebras.map(({x,z})=>[Math.round(x*10),Math.round(z*10)].join())).size,zebras.length)
   let start=0

@@ -86,8 +86,8 @@ test('Il lato del gioco non importa costruttori, dati del rilievo né three',asy
 test('Il file è piccolo e si apre in un attimo',()=>{
   const gz=gzipSync(bytes).length
   console.log(`Collisioni: ${bytes.length} byte, ${gz} compressi; scrittura ${packing.toFixed(0)} ms, apertura ${opened.toFixed(0)} ms`)
-  // The 17,000 cars of the orthophoto add 140 kB.
-  assert.ok(gz<1150e3)
+  // The cars of the orthophoto take 200 kB, Rende 300 kB.
+  assert.ok(gz<1450e3)
   assert.ok(opened<400)
 })
 
@@ -142,7 +142,7 @@ test('Lungo la passeggiata guidata e alle partenze a piedi i passi coincidono',(
     const {x,z,heading}=walkAt(s), a=heading*Math.PI/180
     for (const v of [-1,0,.4]) points.push([x+v*Math.cos(a),z+v*Math.sin(a)])
   }
-  const visits=[...map.corsoVisits,...map.westVisits,...map.northVisits,...map.eastVisits]
+  const visits=[...map.corsoVisits,...map.westVisits,...map.northVisits,...map.eastVisits,...map.rendeVisits]
   for (const {walk} of visits) for (let dx=-2;dx<=2;dx+=.1) for (let dz=-2;dz<=2;dz+=.1) points.push([walk.x+dx,walk.z+dz])
   settle(compare('footway',points))
   for (const {walk} of visits) {
