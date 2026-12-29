@@ -37,7 +37,7 @@ export const materialTypes=['MeshLambertMaterial','MeshPhongMaterial','MeshBasic
 /** `id` depends on the content. `maps` gives the texture of each slot (`map`, `normalMap`…); `params` are the properties that differ from the defaults of the class. */
 export type MaterialRecord={id:string, type:string, params:Record<string,unknown>, maps:Record<string,number>, recipe?:Recipe}
 
-export type ProgramRecord={material:number, attributes:[name:string,size:number][], instanced?:true, tinted?:true, shaded?:true, casts?:true}
+export type ProgramRecord={material:number, attributes:[name:string,size:number][], instanced?:true, tinted?:true, shaded?:true, casts?:true, fade?:true}
 
 /** A lamp that shines all the time: colour, place in the world, and how far and how fast its light falls. */
 export type LightRecord={color:number[], intensity:number, distance:number, decay:number, at:number[]}

@@ -4,6 +4,7 @@ import { keep } from '../materials.ts'
 import { CASTS, LINES, materialTypes, RECEIVES, type BlockHeader, type Index, type MeshRecord, type TextureRecord, type Unpacked } from './formato.ts'
 import type { Reply, Request } from './lettore.ts'
 import { unpackPoses } from './posa.ts'
+import { faded } from './sfuma.ts'
 
 /** Reads the files of the city in a worker: blocks and tables decoded, or with `plain` just the bytes. `base` is an absolute address. */
 export function reader(base:string) {
@@ -129,7 +130,7 @@ export const readLights=({lights}:Index)=>lights.map(({color,intensity,distance,
 /** A mesh that draws nothing for each way of drawing the city, to compile the programs before the blocks arrive. */
 export function samples({programs}:Index,materials:THREE.Material[]) {
   const group=new THREE.Group()
-  for (const {material,attributes,instanced,tinted,shaded,casts} of programs) {
+  for (const {material,attributes,instanced,tinted,shaded,casts,fade} of programs) {
     const geometry=new THREE.BufferGeometry()
     for (const [name,size] of attributes) geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(3*size),size))
     const mesh=instanced?new THREE.InstancedMesh(geometry,materials[material],1):materials[material].type.startsWith('Line')?new THREE.LineSegments(geometry,materials[material]):new THREE.Mesh(geometry,materials[material])
@@ -138,6 +139,11 @@ export function samples({programs}:Index,materials:THREE.Material[]) {
     mesh.castShadow=!!casts
     mesh.frustumCulled=false
     group.add(mesh)
+    if (fade) {
+      const copy=mesh.clone()
+      copy.material=faded(materials[material]).material
+      group.add(copy)
+    }
   }
   return group
 }

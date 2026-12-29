@@ -30,6 +30,14 @@ Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal co
 
 All'avvio il gioco aspetta il primo blocco e ciò che si vede entro 120 m. Il resto arriva durante il volo, dal più vicino al più lontano. Se un blocco non arriva resta la versione lontana: il gioco lo richiede dopo 15 secondi, poi a intervalli più lunghi, e avvisa chi gioca se le richieste continuano a fallire. Senza il primo blocco il gioco non parte e propone di riprovare.
 
+## Passaggi di dettaglio
+
+La distanza `range` resta il limite esterno del modello vicino. Negli ultimi metri prima di quel limite, `Blocks.seen` calcola la quota di pixel del modello vicino con una curva `smoothstep`. La fascia misura il doppio della radice della distanza in metri, al massimo metà della distanza. Per esempio, a 18 m è larga circa 8,5 m, a 400 m è larga 40 m. Se il giocatore vede già il sostituto quando arriva il blocco, il dettaglio entra in 320 ms.
+
+Le due versioni condividono la stessa soglia. Il modello con `range` prende i pixel sotto la quota, quello con `beyond` i rimanenti. Un modello intermedio deve rispettare entrambi i limiti. Per auto e accessori conta anche la posizione dell'istanza, comune ai suoi modelli, così le auto della stessa fila cambiano in momenti diversi. La mappa delle ombre continua a usare un solo modello.
+
+Durante il passaggio [sfuma.ts](../src/blocchi/sfuma.ts) riusa copie dei materiali con le stesse texture e un intervallo di pixel per ciascuna. Le varianti si compilano all'avvio insieme agli altri shader. Fuori dalla fascia torna il materiale originale. [Misure e confronto dei fotogrammi](prova-di-volo.md#continuità-in-volo)
+
 ## Materiali e shader
 
 Un blocco contiene numeri, non funzioni. Per questo:

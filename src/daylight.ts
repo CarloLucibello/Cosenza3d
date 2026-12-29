@@ -1,6 +1,5 @@
 import * as THREE from 'three'
 import type { Levels } from './blocchi/flusso.ts'
-import { contains, corso, oldTown, west } from './areas.ts'
 import { sunAt } from './sun.ts'
 import { uniform } from './ricette.ts'
 
@@ -8,22 +7,45 @@ const direction=new THREE.Vector3()
 // Extinction of red, green and blue for one more atmosphere along the ray, and the path at 45°.
 const extinction=[.1,.16,.28], reference=1.41
 
-/** A second shadow map around the camera, sharper than the one of the district: inside it, it takes its place. */
+const wideHalf=760, sharpTexel=80/1024, step=.2
+
+/** Fade both maps around the eye, inside the area shared by two consecutive draws. */
 function sharpen() {
   const chunks=THREE.ShaderChunk, plain='getShadow( directionalShadowMap[ i ], directionalLightShadow.shadowMapSize, directionalLightShadow.shadowIntensity, directionalLightShadow.shadowBias, directionalLightShadow.shadowRadius, vDirectionalShadowCoord[ i ] )'
   if (!chunks.lights_fragment_begin.includes(plain)) throw new Error('Ombre · versione di Three.js diversa da quella attesa')
   chunks.lights_fragment_begin=chunks.lights_fragment_begin.replace('directLight.color *= ( directLight.visible && receiveShadow ) ? '+plain+' : 1.0;',`
     #if UNROLLED_LOOP_INDEX == 0 && NUM_DIR_LIGHT_SHADOWS > 1
     if (receiveShadow) {
-      vec3 rim=abs(vDirectionalShadowCoord[ 1 ].xyz-.5);
-      float close=rim.z<.5?1.-smoothstep(.43,.49,max(rim.x,rim.y)):0.;
-      float lit=close<1.?${plain}:1.;
+      float groundDistance=length((vec4(vViewPosition,0.)*viewMatrix).xz);
+      float wide=1.-smoothstep(460.,590.,groundDistance);
+      float radius=directionalLightShadows[ 1 ].shadowMapSize.x*${sharpTexel/2};
+      float close=directionalLightShadows[ 1 ].shadowIntensity*(1.-smoothstep(.52*radius,.78*radius,length(vViewPosition)));
+      float lit=close<1. && wide>0.?mix(1.,${plain},wide):1.;
       if (close>0.) lit=mix(lit,getShadow( directionalShadowMap[ 1 ], directionalLightShadows[ 1 ].shadowMapSize, 1., directionalLightShadows[ 1 ].shadowBias, 1., vDirectionalShadowCoord[ 1 ] ),close);
       directLight.color*=lit;
     }
     #elif UNROLLED_LOOP_INDEX == 0
     directLight.color*=receiveShadow?${plain}:1.;
     #endif`)
+}
+
+/** A translation by whole texels keeps buildings on the same samples of the shadow map. */
+function aim(light:THREE.DirectionalLight,centre:THREE.Vector3,width:number,height:number,distance:number) {
+  const {shadow,target}=light, right=new THREE.Vector3(direction.z,0,-direction.x).normalize()
+  const up=new THREE.Vector3().crossVectors(direction,right)
+  target.position.copy(centre)
+  function snap(axis:THREE.Vector3,spacing:number) {
+    const position=axis.dot(centre)
+    target.position.addScaledVector(axis,Math.round(position/spacing)*spacing-position)
+  }
+  snap(right,2*width/shadow.mapSize.x)
+  snap(up,2*height/shadow.mapSize.y)
+  light.position.copy(target.position).addScaledVector(direction,distance)
+  Object.assign(shadow.camera,{near:40,far:distance*2-40,left:-width,right:width,top:height,bottom:-height})
+  shadow.camera.updateProjectionMatrix()
+  target.updateMatrixWorld()
+  light.updateMatrixWorld()
+  shadow.updateMatrices(light)
 }
 
 export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture,hour:number,day:string) {
@@ -36,59 +58,38 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   sun.shadow.bias=-.000047
   scene.add(sun,sun.target,air)
 
-  // Only its shadow counts: the light itself is black. On phones it works on foot alone, since each flight would keep redrawing it.
-  const close=new THREE.DirectionalLight(0), texel=mobile?.078:.055
+  // Only its shadow counts: the light itself is black.
+  const close=new THREE.DirectionalLight(0)
   sharpen()
   sun.shadow.autoUpdate=close.shadow.autoUpdate=false
   close.castShadow=true
   close.shadow.mapSize.setScalar(mobile?1024:2048)
-  close.shadow.normalBias=.8*texel
+  close.shadow.normalBias=.8*sharpTexel
   close.shadow.bias=-.00009
   scene.add(close,close.target)
-  const around=new THREE.Vector4(Infinity,0,0,1)
+  const around=new THREE.Vector3(Infinity,0,0), half=close.shadow.mapSize.x*sharpTexel/2
   /** Moves the sharp map with the camera, `rise` metres over the ground. True when it must be drawn again. */
-  function follow({x,y,z}:THREE.Vector3,rise:number,redrawn:boolean) {
-    if (mobile && rise>4) {
+  function follow(eye:THREE.Vector3,rise:number,redrawn:boolean) {
+    close.shadow.intensity=mobile?1-THREE.MathUtils.smoothstep(rise,3,9):1
+    if (!close.shadow.intensity) {
       around.x=Infinity
-      close.shadow.matrix.makeTranslation(9,9,9)
       return false
     }
-    const half=mobile?40:Math.min(170,56+.9*Math.max(0,rise-2)), low=y-rise
-    if (!redrawn && Math.hypot(x-around.x,low-around.y,z-around.z)<.22*around.w && Math.abs(half/around.w-1)<.25) return false
-    around.set(x,low,z,half)
-    close.target.position.set(x,low+4,z)
-    close.position.copy(close.target.position).addScaledVector(direction,400)
-    Object.assign(close.shadow.camera,{near:40,far:760,left:-half,right:half,top:half,bottom:-half})
-    close.shadow.camera.updateProjectionMatrix()
-    for (const o of [close,close.target]) o.updateMatrixWorld()
-    close.shadow.updateMatrices(close)
+    if (!redrawn && eye.distanceTo(around)<step*half) return false
+    around.copy(eye)
+    aim(close,around,half,half,400)
     return close.shadow.needsUpdate=true
   }
 
-  // The static shadow map covers one district at a time. It is redrawn when the drone crosses over and, no more
-  // than a few times a second, while the time of day changes.
-  const districts=[oldTown,corso,west]
-  const pause=mobile?350:120
-  let litX=Infinity, litZ=Infinity, moved=false, drawn=-Infinity
+  const pause=mobile?350:120, lit=new THREE.Vector3(Infinity,276,0)
+  let moved=false, drawn=-Infinity
   function light(x:number,z:number,shadows:THREE.WebGLShadowMap,now:number,blocks?:{shine(light:THREE.Frustum):void}) {
-    const district=districts.filter(d=>contains(d,x,z)).at(-1)
-    const cx=district?.x??Math.round(x/500)*500, cz=district?.z??Math.round(z/500)*500
-    if (cx===litX && cz===litZ && !(moved && now-drawn>pause)) return
-    litX=cx; litZ=cz; moved=false; drawn=now
-    // Half sides of the lit rectangle, across the rays and along them. Seen from a low sun the ground is foreshortened
-    // and what remains is its relief: the Corso is almost flat.
-    const {x:dx,y:rise,z:dz}=direction, flat=Math.hypot(dx,dz), least=mobile?635:685
-    const w=(district?.width??1000)/2, d=(district?.depth??1000)/2
-    const across=Math.max(least,(w*Math.abs(dz)+d*Math.abs(dx))/flat+40)
-    const along=Math.max(least,(w*Math.abs(dx)+d*Math.abs(dz))/flat+40)
-    const height=along*rise+(district===corso?50:115)*flat, distance=Math.max(1100,along*1.35)
-    sun.target.position.set(cx,district===corso?233:276,cz)
-    sun.position.copy(sun.target.position).addScaledVector(direction,distance)
-    sun.target.updateMatrixWorld()
-    Object.assign(sun.shadow.camera,{near:40,far:distance*2,left:-across,right:across,top:height,bottom:-height})
-    sun.shadow.camera.updateProjectionMatrix()
-    sun.updateMatrixWorld()
-    sun.shadow.updateMatrices(sun)
+    if (Math.hypot(x-lit.x,z-lit.z)<step*wideHalf && !(moved && now-drawn>pause)) return
+    lit.set(x,276,z)
+    moved=false; drawn=now
+    // At low sun the ground is foreshortened. Leave room for the relief above and below the centre.
+    const height=wideHalf*direction.y+260*Math.hypot(direction.x,direction.z)
+    aim(sun,lit,wideHalf,height,1100)
     blocks?.shine(sun.shadow.getFrustum())
     shadows.needsUpdate=true
   }

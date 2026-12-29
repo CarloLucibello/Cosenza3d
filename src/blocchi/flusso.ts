@@ -2,10 +2,11 @@ import * as THREE from 'three'
 import { gateKey, ONLY_SHADOW, type BlockHeader, type Index, type Unpacked } from './formato.ts'
 import { build, type Common, type Read } from './leggi.ts'
 import type { Pages } from './pagine.ts'
+import { Fades } from './sfuma.ts'
 
 /** What decides which meshes are in the scene: those that cast a shadow in the light, those that show from a point. */
 export type Levels={cast:(light:THREE.Frustum,partly?:boolean)=>void, seen:(eye:THREE.Vector3)=>void}
-type Present={mesh:THREE.Object3D, gates:number[], hidden:boolean, box?:THREE.Box3}
+type Present={mesh:THREE.Mesh|THREE.LineSegments, material:THREE.Material, gates:number[], hidden:boolean, box?:THREE.Box3}
 type State='absent'|'coming'|'here'
 
 /** Metres beyond the distance at which a block shows where it is asked for, and beyond which it is dropped. */
@@ -32,7 +33,10 @@ export class Blocks implements Levels {
   private away:Float32Array
   private slack:Float32Array
   private zones:(THREE.Box3|THREE.Sphere)[]
-  private near:Uint8Array
+  private near:Float32Array
+  private width:number[]
+  private since:Float64Array
+  private fades=new Fades()
   private common:Common=[]
   private boxes:(THREE.Box3|null)[]
   private lit=new Set<number>()
@@ -61,7 +65,10 @@ export class Blocks implements Levels {
     this.missed=blocks.map(()=>0)
     this.away=new Float32Array(blocks.length)
     this.slack=new Float32Array(blocks.length)
-    this.near=new Uint8Array(gates.length)
+    this.near=new Float32Array(gates.length)
+    // Broader bands for distant models, all inside the existing drawing ranges.
+    this.width=gates.map(({at})=>Math.min(at/2,2*Math.sqrt(at)))
+    this.since=new Float64Array(gates.length).fill(-Infinity)
     this.zones=gates.map(({zone})=>zone.length===4?new THREE.Sphere(new THREE.Vector3(...zone),zone[3]):box(zone))
     this.boxes=blocks.map(b=>b.cast?box(b.box):null)
   }
@@ -137,7 +144,7 @@ export class Blocks implements Levels {
     this.present[b]=meshes.map((mesh,i)=>{
       const {gates,flags,box:bounds}=block.header.meshes[i]
       this.scene.add(mesh)
-      return {mesh,gates:gates.map(s=>Math.sign(s)*numbers[Math.abs(s)-1]),hidden:!!(flags&ONLY_SHADOW),box:mesh.castShadow && bounds?box(bounds):undefined}
+      return {mesh,material:mesh.material as THREE.Material,gates:gates.map(s=>Math.sign(s)*numbers[Math.abs(s)-1]),hidden:!!(flags&ONLY_SHADOW),box:mesh.castShadow && bounds?box(bounds):undefined}
     })
     this.state[b]='here'
     this.bytes+=this.index.blocks[b].bytes
@@ -148,7 +155,7 @@ export class Blocks implements Levels {
     const shared=new Set(this.common)
     for (const {mesh} of this.present[b]) {
       mesh.removeFromParent()
-      const {geometry}=mesh as THREE.Mesh
+      const {geometry}=mesh
       if (!shared.has(geometry)) geometry.dispose()
       if (mesh instanceof THREE.InstancedMesh) mesh.dispose()
     }
@@ -182,12 +189,32 @@ export class Blocks implements Levels {
     for (const list of this.present) for (const {mesh,box} of list) mesh.visible=mesh.castShadow=!!box && light.intersectsBox(box)
   }
 
-  seen(eye:THREE.Vector3) {
+  seen(eye:THREE.Vector3,now=performance.now()) {
     const {gates}=this.index
     for (let g=0;g<gates.length;g++) {
-      this.near[g]=Number(this.zones[g].distanceToPoint(eye)<gates[g].at && gates[g].blocks.every(b=>this.state[b]==='here'))
+      const {at,blocks}=gates[g], inside=at-this.zones[g].distanceToPoint(eye)
+      if (inside<=0) {
+        this.near[g]=0
+        this.since[g]=-Infinity
+      } else if (!blocks.every(b=>this.state[b]==='here')) {
+        this.near[g]=0
+        this.since[g]=Infinity
+      } else {
+        // If the player has already seen the fallback here, ease in a late download too.
+        if (this.since[g]===Infinity) this.since[g]=now
+        this.near[g]=Math.min(THREE.MathUtils.smoothstep(inside,0,this.width[g]),THREE.MathUtils.smoothstep(now-this.since[g],0,320))
+      }
     }
-    for (const list of this.present) for (const {mesh,gates,hidden} of list) mesh.visible=!hidden && gates.every(s=>s>0?this.near[s-1]===1:this.near[-s-1]===0)
+    this.fades.begin()
+    for (const list of this.present) for (const {mesh,material,gates,hidden} of list) {
+      let low=0, high=hidden?0:1
+      for (const s of gates) {
+        if (s>0) high=Math.min(high,this.near[s-1])
+        else low=Math.max(low,this.near[-s-1])
+      }
+      mesh.visible=low<high
+      mesh.material=mesh.visible && (low>0 || high<1)?this.fades.take(material,low,high):material
+    }
   }
 
   /** Waits until what shows within some metres of the last point is here, or has failed. Without a limit, until nothing is left to come. */
@@ -198,5 +225,6 @@ export class Blocks implements Levels {
       await new Promise(resolve=>setTimeout(resolve,15))
     }
     this.pages?.update(this.eye,b=>this.state[b]==='here')
+    this.since.fill(-Infinity)
   }
 }
