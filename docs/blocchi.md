@@ -15,7 +15,7 @@ La città si costruisce in Node quando si genera il sito. Il gioco scarica blocc
 | Flusso | `src/blocchi/flusso.ts` | Sceglie quali blocchi chiedere, mostrare e liberare. |
 | Dettaglio delle texture | `src/blocchi/pagine.ts` | Carica le pagine vicine su computer e le libera quando escono di vista. |
 
-`npm run build` prepara la città da sola, in circa 20 secondi, e la conserva in `.cache/citta/`: se sorgenti e dati non cambiano, la build successiva la riusa. Lo stesso vale per `npm run dev`, che ricarica la pagina quando cambia un file della città. Per avere solo i file usa `node scripts/citta.mjs <cartella> [telefono|computer]`.
+`npm run build` prepara la città, stampa il tempo impiegato per profilo e conserva i risultati in `.cache/citta/`. La build successiva li riusa finché sorgenti e dati coincidono. Lo stesso vale per `npm run dev`, che ricarica la pagina quando cambia un file della città. Per avere solo i file usa `node scripts/citta.mjs <cartella> [telefono|computer]`.
 
 Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal contenuto: due versioni del sito non si mescolano nella cache, e un edificio nuovo cambia solo il proprio blocco e il primo.
 
@@ -27,6 +27,7 @@ Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal co
 - Ogni **soglia** dell'indice è una distanza da una zona. Più vicino si vede la versione completa, ma solo quando tutti i suoi blocchi sono arrivati. Prima resta quella lontana.
 - Le geometrie ripetute in tutta la città, come le auto, stanno una volta sola nel primo blocco.
 - I blocchi con oggetti che fanno ombra, e la cui versione lontana non ne fa, restano in memoria finché la luce li raggiunge.
+- `userData.reach` può assegnare alle mesh del blocco un anticipo `ask` e una distanza di rilascio `drop`, in metri oltre la soglia di visibilità. I [rilievi dei prospetti](prospetti.md#rilievo-da-vicino) usano 45 e 110 m sul telefono, 100 e 230 m sul computer.
 
 All'avvio il gioco aspetta il primo blocco e ciò che si vede entro 120 m. Il resto arriva durante il volo, dal più vicino al più lontano. Se un blocco non arriva resta la versione lontana: il gioco lo richiede dopo 15 secondi, poi a intervalli più lunghi, e avvisa chi gioca se le richieste continuano a fallire. Senza il primo blocco il gioco non parte e propone di riprovare.
 

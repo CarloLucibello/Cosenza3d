@@ -319,6 +319,7 @@ export type Campata={
 }
 
 export const BALCONY:readonly Balcone[]=['pietra','ferro','barre','pieno','mattoni','vetro']
+export const FRAME_COLORS=['#f3f1ea','#e6dcc6','#6b4a34','#33363a']
 const PLINTH=['nessuno','pietra','fascia','bugnato'], CORNICE=['nessuna','fascia','cornicione','parapetto']
 export const balconyCode=(b:Balcone)=>BALCONY.indexOf(b)
 export const plinthCode=(z:Zoccolo)=>PLINTH.indexOf(z)

@@ -1,7 +1,9 @@
 import * as THREE from 'three'
+import { FRAME_COLORS } from './prospetto.ts'
+import { shopArchRise } from './prospettoAperture.ts'
 
-// The shader of the generated façades. Each bay of a wall is a quad that carries `uv` = (metres from its left edge, metres above the
-// ceiling of the ground floor) and four flat numbers, `bay`, packed by `pack` in src/prospetto.ts. Everything else is drawn here, in the
+// The shader of the generated façades. Each bay carries `uv` = (metres from its left edge, metres above the
+// ceiling of the ground floor) and four flat numbers, `bay`, packed by `pack` in src/prospetto.ts. Paint and glass are drawn here, in the
 // metres of the wall: openings with reveals that follow the view, shutters, shopfronts, plinth, cornice, glass and dirt.
 // Letter codes: UPPER '.WDBCLSANV-' and GROUND '.SPQAGHOWFREX' of src/prospetto.ts.
 
@@ -12,21 +14,28 @@ const lin=(hex:string)=>{
 const list=(name:string,colors:string[])=>`const vec3 ${name}[${colors.length}]=vec3[${colors.length}](${colors.map(lin).join(',')});`
 
 const shutters=['#4d5b48','#5d4a3b','#6a403a','#b9b6ae','#8c8a84','#d6d3ca','#a89c8a','#3d4247']
-const frames=['#f3f1ea','#e6dcc6','#6b4a34','#33363a']
 const rollers=['#8c8a84','#6e7377','#c9c5bb','#5e5147','#4a5b4f','#a39a8c','#d3b979','#3f4347']
 const doors=['#4a3426','#33363a','#5a4a3a','#6d7378']
 const garages=['#d8d6d0','#8d9094','#6d4d36','#3f5545','#b9b3a6','#7b7e80']
 
-export const vertexDeclarations=/* glsl */`
+export const vertexDeclarations=(relief:boolean)=>/* glsl */`
   attribute vec4 bay;
   flat varying vec4 vBay;
   varying vec2 vWall;
   varying vec3 vWorld;
+  ${relief?'attribute float setback; flat varying float vSetback;':''}
 `
-export const vertexBody=/* glsl */`
+export const vertexBody=(relief:boolean)=>/* glsl */`
   vBay=bay;
   vWall=uv;
   vWorld=(modelMatrix*vec4(transformed,1.)).xyz;
+  ${relief?'vSetback=setback;':''}
+`
+export const shadowAtOpening=/* glsl */`
+  // The shadow map uses the solid walls. Sample it at the mouth, then account for the reveals in recess().
+  #ifdef USE_SHADOWMAP
+    if (setback>0.) worldPosition.xyz+=inverseTransformDirection(transformedNormal,viewMatrix)*(setback+.025);
+  #endif
 `
 
 // Same spherical coordinates and rotation as the sky in daylight.ts.
@@ -40,7 +49,7 @@ vec3 clouds(vec3 ray) {
 }
 `
 
-export const fragmentDeclarations=/* glsl */`
+export const fragmentDeclarations=(relief:boolean)=>/* glsl */`
 float speck(vec2 p) {
   vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
   a+=dot(a,a.yzx+33.33);
@@ -55,8 +64,9 @@ uniform sampler2D signs;
 flat varying vec4 vBay;
 varying vec2 vWall;
 varying vec3 vWorld;
+${relief?'flat varying float vSetback;':''}
 ${list('shutterPalette',shutters)}
-${list('framePalette',frames)}
+${list('framePalette',FRAME_COLORS)}
 ${list('rollerPalette',rollers)}
 ${list('doorPalette',doors)}
 ${list('garagePalette',garages)}
@@ -66,7 +76,7 @@ float gSunDirN, gPlinthH;
 vec3 gCol, gEmit, gWall, gSkyHi, gSkyLo, gSunDir, gSunCol, gFrame, gShutter;
 float gW, gSt, gSeed, gDepth, gSize, gSill, gHood, gDirt, gGd;
 int gShutterKind, gFamily;
-bool gFlip;
+bool gFlip, gRealPane;
 float gWx, gWy, gSunOn, gSunT;
 
 float h2(float a,float b){ return speck(vec2(a,b)); }
@@ -82,7 +92,14 @@ float arch(vec2 p,vec2 lo,vec2 hi){
   float round_=clamp((r-length(p-c))/max(gF.x,.0001)+.5,0.,1.)*step(c.y-.01,p.y);
   return max(body,round_);
 }
+float shopArch(vec2 p,vec2 lo,vec2 hi,float rise){
+  float x=(p.x-lo.x)/(hi.x-lo.x)*2.-1.;
+  return rect(p,lo,vec2(hi.x,hi.y-rise*(1.-sqrt(max(1.-x*x,0.)))));
+}
 void paint(vec3 c,float a){ gCol=mix(gCol,c,clamp(a,0.,1.)); }
+vec2 recessShift(float depth,float minFacing){
+  return gRealPane?vec2(0.):gV.xy/max(gV.z,minFacing)*depth;
+}
 vec3 slatted(vec3 c,float y,float pitch,float f){
   float s=abs(fract(y/pitch)-.5)*2.;
   return c*(1.-.36*smoothstep(.4,.95,s)*(1.-smoothstep(.2,1.,f/pitch)));
@@ -149,7 +166,7 @@ float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blin
   float outer=rect(p,lo,hi);
   paint(gWall*.5,max(rect(p,lo-vec2(.012),hi+vec2(.012))-outer,0.)*.8);
   if (outer<.003) return 0.;
-  vec2 shift=gV.xy/max(gV.z,.12)*depth;
+  vec2 shift=recessShift(depth,.12);
   vec2 q=p-shift;
   float sunN=max(gSunDirN,.2);
   float shTop=clamp(depth*gSunDir.y/sunN,0.,.6)*gSunOn, shSide=clamp(depth*abs(gSunT)/sunN,0.,.5)*gSunOn;
@@ -276,7 +293,7 @@ void upperOpening(vec2 p,int kind,float j,float top){
   if (kind==7) {
     float a=arch(p,lo,hi);
     if (a>.003) {
-      vec2 q=p-gV.xy/max(gV.z,.12)*depth;
+      vec2 q=p-recessShift(depth,.12);
       vec3 e; vec3 c=pane(q,lo,hi,seed,1.,e);
       paint(c,a); gEmit+=e*a;
     }
@@ -404,7 +421,7 @@ vec3 shopFrame(float seed){
 
 // The glass door reaches the threshold. Only the fixed pane has a kick panel.
 void shopWindow(vec2 p,vec2 lo,vec2 hi,float seed,float word,float opening,bool portal){
-  vec2 q=p-gV.xy/max(gV.z,.08)*.22-lo, size=hi-lo;
+  vec2 q=p-recessShift(.22,.08)-lo, size=hi-lo;
   float inside=rect(q,vec2(0.),size);
   vec3 metal=shopFrame(seed);
   paint(gWall*(q.y<0.?1.08:q.y>size.y?.24:.48),opening);
@@ -465,16 +482,17 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     } else shopSign(p,bandHi,hi.y,word,seed);
     // Stone surround, threshold and the two guides of the roller shutter.
     vec3 stone=mix(gWall,vec3(.43,.39,.33),.32);
-    paint(stone,rect(p,lo-vec2(.09,.06),hi+vec2(.09,.06)));
-    paint(stone*.57,rect(p,lo-.023,hi+.023));
-    float opening=rect(p,lo,hi);
+    float rise=kind==4u || kind==6u?${shopArchRise}:0.;
+    paint(stone,shopArch(p,lo-vec2(.09,.06),hi+vec2(.09,.06),rise));
+    paint(stone*.57,shopArch(p,lo-.023,hi+.023,rise));
+    float opening=shopArch(p,lo,hi,rise);
     if (opening>.003) {
       bool shutter=kind==5u || kind==6u;
       float drop=shutter?(state<.6?1.:.25+.6*h2(seed,44.)):0.;
-      float low=mix(hi.y,lo.y,drop);
-      float cover=shutter?cov(p.y,low,hi.y+.04,gF.y):0.;
+      float spring=hi.y-rise, low=mix(spring,lo.y,drop);
+      float cover=shutter?cov(p.y,low,spring+.04,gF.y):0.;
       if (kind==12u) {
-        vec2 q=p-gV.xy/max(gV.z,.12)*.18;
+        vec2 q=p-recessShift(.18,.12);
         paint(gWall*.45,opening);
         paint(shopFrame(seed),opening*rect(q,lo,hi));
         paint(vec3(.35,.33,.28),opening*rect(q,lo+.07,hi-.07));
@@ -507,7 +525,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     paint(gWall*vec3(1.1,1.09,1.05)+.04,kind==3u?arch(p,left,right):rect(p,left,right));
     vec3 leaf=doorPalette[int(h2(seed,51.)*4.)];
     float o=kind==3u?arch(p,dlo,dhi):rect(p,dlo,dhi);
-    vec2 q=p-gV.xy/max(gV.z,.12)*.2;
+    vec2 q=p-recessShift(.2,.12);
     paint(gWall*(q.y>dh?.24:.48),o);
     float panel=o*(kind==3u?arch(q,dlo,dhi):rect(q,dlo,dhi));
     float dx=abs(q.x-gW*.5);
@@ -537,7 +555,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     vec3 cl=garagePalette[int(h2(seed,61.)*6.)];
     paint(gWall*.6,rect(p,glo-vec2(.06,0.),ghi+vec2(.06,.12)));
     float panel=rect(p,glo,ghi);
-    vec2 q=p-gV.xy/max(gV.z,.12)*.17;
+    vec2 q=p-recessShift(.17,.12);
     paint(gWall*(q.y>ghi.y?.22:.47),panel);
     panel*=rect(q,glo,ghi);
     vec2 rim=min(q-glo,ghi-q);
@@ -590,9 +608,9 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
 }
 `
 
-export const fragmentBody=(phone:boolean)=>/* glsl */`
+export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
   if (gl_FrontFacing) {
-    // Packed 24-bit integers are exact. Adding .5 would round odd values up above 2^23.
+    gRealPane=${relief?'vSetback>0.':'false'};
     uvec4 d=uvec4(vBay);
     gW=float(d.x&255u)/32.;
     gSt=float((d.x>>8u)&31u)/20.+2.4;

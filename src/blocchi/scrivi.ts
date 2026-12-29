@@ -3,13 +3,13 @@ import * as THREE from 'three'
 import { uniformNames, uniformValues } from '../ricette.ts'
 import { firstEqual } from './codice.ts'
 import { packPoses } from './posa.ts'
-import { CASTS, gateKey, layout, materialTypes, LINES, ONLY_SHADOW, pack, RECEIVES, type BlockHeader, type BlockRecord, type Gate, type GeometryRecord, type Index, type MaterialRecord, type MeshRecord, type ProgramRecord, type TextureRecord } from './formato.ts'
+import { CASTS, gateKey, layout, materialTypes, LINES, ONLY_SHADOW, pack, RECEIVES, type BlockHeader, type BlockRecord, type Gate, type GeometryRecord, type Index, type MaterialRecord, type MeshRecord, type ProgramRecord, type Reach, type TextureRecord } from './formato.ts'
 
 type Painted=(texture:THREE.Texture)=>{bytes:Uint8Array,extension:string}
 type Detail=(texture:THREE.Texture)=>Promise<{bytes:Uint8Array,preview:Uint8Array,width:number,height:number}>
 type Condition={zone:THREE.Box3|THREE.Sphere, from:number, to:number}
 type Drawn=THREE.Mesh|THREE.LineSegments
-type Entry={mesh:Drawn, gates:number[], hidden:boolean, key:string, indices:Uint32Array}
+type Entry={mesh:Drawn, gates:number[], hidden:boolean, key:string, indices:Uint32Array, reach?:Reach}
 
 const photographs=new Set(['city','corso','collegamento','nord','est','ovest','valley'])
 // Squares of 250 m for what shows up close, larger ones for what shows from far away.
@@ -53,20 +53,21 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail
     return {mesh,conditions,hidden,sides}
   })
   const users=new Map<THREE.BufferGeometry,Set<string>>()
-  const entries=sided.map(({mesh,conditions,hidden,sides}):Entry=>{
+  const entries=sided.map(({mesh,hidden,sides}):Entry=>{
     const near=sides.filter(s=>s>0).map(s=>s-1), tight=near.sort((a,b)=>index.gates[a].at-index.gates[b].at)[0]
+    const reach=mesh.userData.reach as Reach|undefined
     let key='0'
     if (tight!==undefined && !hidden) {
       const {zone,at}=index.gates[tight], [x,z]=zone.length===4?[zone[0],zone[2]]:[(zone[0]+zone[3])/2,(zone[2]+zone[5])/2], s=side(at)
       // Without a version for the distance that casts, the shadow map needs this one wherever it reaches.
       const needed=mesh.castShadow && far.get(tight)===false
-      key=[at,Math.floor(x/s),Math.floor(z/s),needed?'s':''].join(' ')
+      key=[at,Math.floor(x/s),Math.floor(z/s),...reach?[reach.ask,reach.drop]:[],needed?'s':''].join(' ')
     }
     if (mesh instanceof THREE.InstancedMesh) {
       if (!users.has(mesh.geometry)) users.set(mesh.geometry,new Set())
       users.get(mesh.geometry)!.add(key)
     }
-    return {mesh,gates:sides,hidden,key,indices:corners(mesh.geometry)}
+    return {mesh,gates:sides,hidden,key,indices:corners(mesh.geometry),reach}
   }).filter(({mesh,indices})=>indices.length && (!(mesh instanceof THREE.InstancedMesh) || mesh.count))
 
   const blocks=new Map<string,Entry[]>([['0',[]]])
@@ -133,7 +134,8 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail
     }
     const bytes=block.bytes(), file='blocco-'+digest(bytes)+'.bin'
     files.set(file,bytes)
-    index.blocks.push({file,bytes:block.size,box:box.isEmpty()?[]:[...box.min,...box.max].map(v=>round(v,10)),cast:key.endsWith('s') || undefined} satisfies BlockRecord)
+    index.blocks.push({file,bytes:block.size,box:box.isEmpty()?[]:[...box.min,...box.max].map(v=>round(v,10)),cast:key.endsWith('s') || undefined,
+      reach:list[0]?.reach} satisfies BlockRecord)
   }
   index.programs=[...programs.values()]
   for (const value of uniformValues()) if (value instanceof THREE.Texture) materials.texture(value)

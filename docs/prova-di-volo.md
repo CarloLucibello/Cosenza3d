@@ -615,6 +615,24 @@ Nella fascia di passaggio si disegnano entrambi i modelli. Massimi con `npm run 
 
 Nelle 280 viste di `node scripts/volo-libero.mjs` i massimi sono 296 chiamate, 721 con le ombre, e 922.849 triangoli. Con `SCENARIOS=volo35,giri node scripts/flusso-check.mjs` il drone completa i tre tratti a 35 m/s. Fra il secondo e il quinto giro restano stabili le geometrie (32,9 MB), le texture (119,6 MB) e la memoria JavaScript (90,8 MB). Sono prove in emulazione.
 
+## Facciate in rilievo
+
+Massimi del 29 dicembre 2026 in Chromium con touch emulato, rispetto a `c66a52c`. I voli guidati usano `npm run check:flight -- --phone-load` e le 280 pose libere `node scripts/volo-libero.mjs`.
+
+| Misura | Centro prima | Centro dopo | Corso prima | Corso dopo | Libero prima | Libero dopo | Limite |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 268 | 278 | 262 | 276 | 296 | 303 | 460 |
+| Triangoli | 765.876 | 952.560 | 980.473 | 1.322.311 | 922.849 | 1.100.685 | 1.510.000 |
+| Chiamate con il ridisegno delle ombre | 695 | 704 | 774 | 788 | 721 | 732 | 1.030 |
+| Texture, MB stimati | 116 | 116 | 120 | 120 | 120 | 120 | 204 |
+| Geometrie, MB stimati | 65 | 82 | 84 | 118 | 85 | 97 | 120 |
+
+Il volo sul Corso arriva al 98% del limite per la memoria delle geometrie. I massimi dei triangoli superano l’obiettivo di 800.000 di [#28](https://github.com/CarloLucibello/Cosenza3d/issues/28). Le misure riguardano il carico della scena su un telefono emulato. La verifica della fluidità su un [telefono fisico](https://github.com/CarloLucibello/Cosenza3d/issues/20) resta da fare.
+
+Il peso totale dei blocchi compressi passa da 31,01 a 84,59 MB sul telefono e da 36,42 a 87,43 MB sul computer. I 409 blocchi dei rilievi e dei prospetti di settore pesano in tutto 53,58 MB sul telefono, con un massimo di 777 kB per blocco. Si scaricano quelli attorno al giocatore. I primi blocchi pesano 2,06 MB sul telefono e 2,56 MB sul computer. Per le collisioni il confronto dà lo stesso file di partenza in entrambi i profili. [Soglie e fonti delle misure](prospetti.md#rilievo-da-vicino)
+
+Con `SCENARIOS=salti,giri node scripts/flusso-check.mjs`, rete a 10 Mbit/s, latenza di 100 ms e CPU rallentata quattro volte, i dieci salti raggiungono 83,9 MB di geometrie. Alla fine del secondo e del quinto giro si misurano 33,2 MB in entrambi i casi. Il test di caricamento ritarda separatamente i prospetti di settore e i rilievi e verifica che la facciata abbia una versione visibile a ogni passaggio. Le otto prove di continuità in volo passano anche con le nuove facciate.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

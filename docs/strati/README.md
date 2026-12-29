@@ -5,7 +5,7 @@ Ogni strato è una modifica che un comando applica ovunque, senza lavorare luogo
 | Strato | Codice | Dati e guida |
 |---|---|---|
 | Suolo: asfalto, lastre, cemento, ghiaia, terra, erba, incolto | `src/suolo.ts`, `src/roadShader.ts`, `src/classi.ts` | ortofoto AGEA 2024 · [Suolo](../suolo.md) |
-| Facciate, piano terra, balconi, vetri e sporco | `src/prospetto.ts`, `src/prospettoShader.ts`, `src/parapetti.ts` | schede degli edifici, letture da foto facoltative · [Prospetti](../prospetti.md) |
+| Facciate, piano terra, balconi, vetri e sporco | `src/prospetto.ts`, `src/prospettoShader.ts`, `src/rilievi.ts`, `src/parapetti.ts` | schede degli edifici, letture da foto facoltative · [Prospetti](../prospetti.md) |
 | Auto in sosta, arredo della strada, segni di vita sui balconi | `src/auto.ts`, `src/arredo-strada.ts`, `src/segni.ts` | ortofoto AGEA 2024 · [Auto e arredo](../auto-e-arredo.md) |
 | Alberi, erba vicino alla camera | `src/vegetation.ts`, `src/erba.ts` | ortofoto AGEA 2024 e LiDAR · [Alberi](../alberi.md) |
 | Luce fra i palazzi, ombre vicine, toni | `src/cielo.ts`, `src/blocchi/volta.ts`, `src/daylight.ts` | calcolati in build · [Resa durante il volo](../materiali.md#luce-fra-i-palazzi-e-ombre-vicine) |
@@ -241,3 +241,22 @@ node scripts/views.mjs .cache/tavole \
   "raccordo-ovest=walk:-2683.80,-257.21,139.34,-14" \
   "scala-marciapiede=walk:-997.96,-877.99,-117.24,-12"
 ```
+
+## Facciate in rilievo, 29 dicembre 2026
+
+I muri generici di tutta la città passano alle aperture in geometria mentre ci si avvicina. Le immagini affiancano le stesse pose su `c66a52c` e con i rilievi, alle 9 del 22 aprile. Si vedono la [finestra sopra la scala e i portoni nel vicolo](../volo/strati/facciate-rilievo-soglie.jpg), gli [stipiti di scorcio e l’arretramento delle vetrine](../volo/strati/facciate-rilievo-vetrine.jpg). Il [prospetto](../prospetti.md#rilievo-da-vicino) riporta i riferimenti per finestre, soglie e logge e le profondità stimate.
+
+La revisione indipendente con le foto ha segnalato le ringhiere ripetute e la poca varietà dei vetri in via Galluppi, il fronte a griglia di piazza Loreto, il bugnato in via Isonzo e le campate della Cittadella del Volontariato. Sono punti da trattare nelle letture dei singoli fronti e nei materiali. Nelle prove a due ore del giorno è stato corretto l’annerimento dei portoni al sole campionando l’ombra esterna al filo del muro.
+
+Il confronto comprende le 64 viste del metro e le 47 pose fotografiche fuori dal campione. Nel metro le differenze più estese si vedono a piedi in `piedi-ovest-4` e `piedi-storico-2`. Riducendo le viste a 640 × 400, lo scarto medio sui tre canali raggiunge almeno 12 livelli su 255 nel 12,1% dei pixel della prima vista e nel 10,2% della seconda. Nelle viste in volo lo stesso conteggio arriva al massimo all’1,0% in `volo-nord-1`.
+
+```sh
+npm run metro -- cattura .cache/metro
+npm run metro -- cattura .cache/tavole viste piedi-storico-2
+node scripts/views.mjs .cache/tavole \
+  "scala=walk:-997.96,-877.99,-117.24,-12" \
+  "lavanderia=walk:-1013.5,-1840.43,80,2" \
+  "portale=-2058.84,241.18,-2186.56,68.41,-8"
+```
+
+[Misure su telefono emulato](../prova-di-volo.md#facciate-in-rilievo)

@@ -287,9 +287,9 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         if (survey?.length===bays) observe?.(b.id,i,side,survey)
         const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i].tipo,era:profile?.era??11,use:profile?.use??'residential',
           bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
-        if (!mobile) {
+        if (!mobile && parapet && prospetto.cornice!=='nessuna') {
           const stone=prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)
-          const dark=stone.clone().multiplyScalar(.6), out=prospetto.sill>1?.1:.06
+          const dark=stone.clone().multiplyScalar(.6)
           const at=(t:number,y:number,d:number):Vec=>{
             const [x,z]=spot(t)
             return [x+normal[0]*d,y,z+normal[1]*d]
@@ -302,21 +302,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             for (const [t,s] of [[t0,-1],[t1,1]] as [number,number][])
               quad(sector.reliefs,at(t,y0,0),at(t,y0,d),at(t,y1,d),at(t,y1,0),color,[s*normal[1]*turn*-1,0,s*normal[0]*turn])
           }
-          if (prospetto.sill>0) entries.forEach((entry,k)=>{
-            const {floors,base}=stepped[bayBand[k]], mid=(edges[k]+edges[k+1])/2
-            if (top<=base+.001) return
-            for (let j=0;j<floors;j++) {
-              const letter=letterOf(k,j), hole='WA'.includes(letter)?apertura(letter,widths[k],storey,j===0):null
-              if (!hole) continue
-              const y=top-(j+1)*storey+hole.low, half=hole.width/2/length+(out*.9)/length
-              slab(mid-half,mid+half,y-.07,y-.01,out)
-            }
-          })
-          // The coping of a parapet and the cornice of a flat roof.
-          if (parapet && prospetto.cornice!=='nessuna') {
-            const big=prospetto.cornice==='cornicione'
-            slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big?stone:wall.clone().lerp(white,.2))
-          }
+          const big=prospetto.cornice==='cornicione'
+          slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big?stone:wall.clone().lerp(white,.2))
         }
         entries.forEach((entry,k)=>{
           const {foot,floors,split,base}=stepped[bayBand[k]], w=widths[k], mid=(edges[k]+edges[k+1])/2

@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 import { paintInsegne, paintPalazzi } from './facciate.ts'
-import { fragmentBody, fragmentDeclarations, reflectedSky, vertexBody, vertexDeclarations } from './prospettoShader.ts'
+import { fragmentBody, fragmentDeclarations, reflectedSky, shadowAtOpening, vertexBody, vertexDeclarations } from './prospettoShader.ts'
 import { patch, uniform } from './ricette.ts'
 import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
@@ -239,16 +239,17 @@ function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
   shader.fragmentShader=reflectedSky+shader.fragmentShader
 }
 
-const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean)=>{
+const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean,relief:boolean=false)=>{
   material.onBeforeCompile=shader=>{
     shader.uniforms.signs=uniform('insegne')
-    shader.vertexShader=vertexDeclarations+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody)
-    shader.fragmentShader=fragmentDeclarations+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone))
+    shader.vertexShader=vertexDeclarations(relief)+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+vertexBody(relief))
+    if (relief) shader.vertexShader=shader.vertexShader.replace('#include <shadowmap_vertex>',shadowAtOpening+'\n#include <shadowmap_vertex>')
+    shader.fragmentShader=fragmentDeclarations(relief)+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+fragmentBody(phone,relief))
     glass(shader)
   }
-  material.customProgramCacheKey=()=>'prospetto'+(phone?'-phone':'')
+  material.customProgramCacheKey=()=>'prospetto'+(phone?'-phone':'')+(relief?'-rilievo':'')
 })
-export const prospetti=(phone:boolean)=>wallFront(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),phone)
+export const prospetti=(phone:boolean,relief=false)=>wallFront(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),phone,relief)
 
 export const parapetti=patch('parapetti',(material:THREE.MeshLambertMaterial)=>{
   material.onBeforeCompile=shader=>{
