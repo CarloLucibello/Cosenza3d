@@ -27,6 +27,82 @@ const westRequests=page=>page.evaluate(()=>performance.getEntriesByType('resourc
 const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
+// Taps the large map at a point of the city, given in metres. `district` is the area on show, as in src/areas.ts.
+async function tapMap(page,x,z,district={x:-860,z:-1900,width:4520,depth:4800}) {
+  const at=await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
+    const r=canvas.getBoundingClientRect(), scale=Math.min(canvas.width/(district.width+120),canvas.height/(district.depth+120))
+    const shown=Math.min(r.width/canvas.width,r.height/canvas.height)*scale
+    return [r.x+r.width/2+(x-district.x)*shown,r.y+r.height/2+(z-district.z)*shown]
+  },{x,z,district})
+  await page.mouse.click(...at)
+}
+
+async function largeMap(page) {
+  const start=await pose(page), closed=()=>page.locator('#panel').waitFor({state:'hidden'})
+  await page.click('#mini')
+  await tapMap(page,-592,-1420)
+  await closed()
+  assert.deepEqual([(await pose(page)).x,(await pose(page)).z],[-545,-1350],'Il punto di Piazza Bilotti')
+  await page.click('#mini')
+  // The caption of Vaglio Lise is written above its dot.
+  await tapMap(page,26,-3162-60)
+  await closed()
+  assert.deepEqual([(await pose(page)).x,(await pose(page)).z],[-118,-3150],'La scritta di Vaglio Lise')
+  await page.click('#mini')
+  await tapMap(page,-900,-1100)
+  await closed()
+  const p=await pose(page), a=p.heading*Math.PI/180
+  // A pixel of the whole city is 13 m, and clicks come in whole pixels.
+  assert.ok(Math.hypot(p.x+110*Math.sin(a)+900,p.z-110*Math.cos(a)+1100)<20,'Un punto qualsiasi finisce davanti al drone')
+  assert.ok(p.pitch<-25)
+  await page.click('#mini')
+  await tapMap(page,900,-3000)
+  assert.match(await page.locator('#locate-status').textContent(),/fuori dall’area/)
+  await page.locator('#travel button').last().click()
+  await page.locator('#areas button').filter({hasText:'Centro storico'}).click()
+  const oldTown={x:0,z:0,width:1000,depth:1000}
+  await tapMap(page,77,48,oldTown)
+  await closed()
+  await page.waitForFunction(()=>window.sim.flight.walker && document.querySelector('#location').textContent==='Piazza Duomo')
+  await page.click('#mini')
+  await page.locator('#areas button').filter({hasText:'Centro storico'}).click()
+  await tapMap(page,-150,120,oldTown)
+  await closed()
+  const foot=await pose(page)
+  assert.ok(Math.hypot(foot.x+150,foot.z-120)<50 && await page.evaluate(()=>!!window.sim.flight.walker),'A piedi si parte vicino al punto toccato')
+  await page.keyboard.press('t')
+  await page.keyboard.press('r')
+  assert.deepEqual(await pose(page),start)
+  console.log('Mappa grande OK · luoghi, scritte, punti qualsiasi in volo e a piedi, limite della città')
+}
+
+async function guidedFlight(page) {
+  const label=text=>page.waitForFunction(text=>document.querySelector('#guide').innerText.trim()===text,text)
+  await page.click('#guide')
+  await label('Interrompi')
+  await page.mouse.move(640,400)
+  await page.mouse.down()
+  await page.mouse.move(340,400,{steps:5})
+  await page.mouse.up()
+  const turned=await page.evaluate(()=>[window.sim.flight.elapsed,window.sim.flight.pose.heading])
+  assert.ok(turned[0]>0 && turned[1]<150,'La vista gira e il volo continua')
+  await page.keyboard.down('w')
+  await label('Riprendi')
+  await page.keyboard.up('w')
+  await page.getByText('Giro interrotto').waitFor()
+  const left=await page.evaluate(()=>window.sim.flight.paused)
+  await page.click('#guide')
+  await label('Interrompi')
+  assert.ok(await page.locator('#notice').isHidden())
+  await page.waitForFunction(t=>window.sim.flight.elapsed>t+.2,left)
+  assert.ok(await page.evaluate(()=>window.sim.flight.elapsed)<left+3,'Il volo riprende da dove era stato interrotto')
+  await page.click('#guide')
+  await label('Riprendi')
+  await page.click('#home')
+  await label('Volo guidato')
+  console.log('Volo guidato OK · vista libera, interruzione e ripresa')
+}
+
 async function controls(page) {
   const start=await pose(page)
   await page.keyboard.down('w')
@@ -229,6 +305,7 @@ async function connectedCity(page) {
   assert.ok((await pose(direct)).x<-2200)
   await direct.keyboard.press('g')
   await direct.waitForFunction(()=>window.sim.flight.elapsed>0 && window.sim.flight.route==='centro')
+  await direct.getByText('Trascina per guardarti intorno').waitFor()
   await direct.close()
   const bilotti=await open('&luogo=piazza-bilotti')
   await ready(bilotti)
@@ -267,7 +344,10 @@ async function walking(page) {
   assert.deepEqual(await pose(page),paused)
   await page.click('#resume')
   await page.mouse.wheel(0,100)
-  await page.waitForFunction(()=>window.sim.flight.walker.guided===null)
+  await page.waitForFunction(()=>window.sim.flight.walker.detour.turned)
+  assert.ok(await page.evaluate(()=>window.sim.flight.guided),'La rotella inclina la vista senza fermare la passeggiata')
+  await page.keyboard.press('g')
+  await page.waitForFunction(()=>!window.sim.flight.guided && document.querySelector('#guide').innerText.trim()==='Riprendi')
   const here=await pose(page)
   await page.click('#walk')
   const up=await pose(page)
@@ -556,6 +636,12 @@ async function mobile(phone) {
   await full.waitFor()
   await page.tap('#guide')
   await page.waitForFunction(()=>window.sim.flight.elapsed>.15)
+  const tilt=(await pose(page)).pitch
+  await touch('touchStart',[{...pads[1],id:8}])
+  await touch('touchMove',[{x:pads[1].x,y:pads[1].y-46,id:8}])
+  await page.waitForFunction(p=>window.sim.flight.pose.pitch>p+8,tilt)
+  await touch('touchEnd',[])
+  assert.ok(await page.evaluate(()=>window.sim.flight.guided),'Durante il volo guidato la leva destra gira la vista e basta')
   await page.setViewportSize({width:390,height:844})
   await page.locator('#rotate[open]').waitFor()
   const frozen=await page.evaluate(()=>window.sim.flight.elapsed)
@@ -572,6 +658,9 @@ async function mobile(phone) {
   await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
   await page.tap('#mini')
   await shot(page,'mappa-mobile')
+  await tapMap(page,-1325,-3507)
+  assert.equal((await pose(page)).x,-1215,'Sulla mappa si tocca anche la piscina')
+  await page.tap('#mini')
   await page.locator('#content button').filter({hasText:'Teatro Rendano'}).tap()
   assert.equal((await pose(page)).x,295)
   await page.tap('#mini')
@@ -630,6 +719,16 @@ async function mobile(phone) {
   await shot(page,'piedi-mobile')
   await page.setViewportSize({width:320,height:568})
   await page.locator('#rotate[open]').waitFor()
+  assert.match(await page.locator('#turn-lock').innerText(),/Rotazione automatica/)
+  assert.ok(await page.locator('#rotate').evaluate(d=>[...d.children].every(e=>{
+    const r=e.getBoundingClientRect()
+    return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
+  })),'L’invito a ruotare il telefono si legge per intero')
+  assert.match(await page.locator('#rotate').innerText(),/^Cosenza3d\n[^]*\nVersione (?:\d+\.\d+\.\d+|di sviluppo)$/)
+  assert.ok(await page.locator('#rotate').evaluate(d=>{
+    const boxes=[...d.children].map(e=>e.getBoundingClientRect())
+    return boxes.every((r,i)=>!i || r.top>=boxes[i-1].bottom)
+  }),'Nome e versione non coprono l’invito')
   const stopped=await pose(page)
   await sleep(180)
   assert.deepEqual(await pose(page),stopped)
@@ -725,6 +824,8 @@ async function desktop() {
   } else {
     assert.equal(await westRequests(page),0,'Il centro storico parte senza richiedere l’ortofoto ovest')
     await controls(page)
+    await largeMap(page)
+    await guidedFlight(page)
     await timeOfDay(page)
     await connectedCity(page)
     assert.ok(await page.evaluate(()=>window.sim.waitForWest()),'L’ortofoto diventa disponibile visitando la zona ovest')
@@ -747,7 +848,8 @@ async function desktop() {
     }
     await treeShadows(page)
     await page.close()
-    const phone=await launchProfile({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
+    const phone=await launchProfile({viewport:{width:390,height:844},isMobile:true,hasTouch:true,
+      userAgent:'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'})
     try {await mobile(phone)} finally {await phone.close()}
   }
 }
