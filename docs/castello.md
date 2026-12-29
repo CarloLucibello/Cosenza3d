@@ -77,11 +77,17 @@ Le tegole usano `surface('roof')` con tinta 0xccab93 (0xc2a38d sulla falda ovest
 
 ## Dintorni (entro circa 60 m)
 
-Strada di accesso con ciottoli e fasce scure: 167 m lungo il lato est e nord, più 39 m fino alla porta del piazzale. Muretto a secco sul lato verso il castello lungo tutta la strada, su entrambi i lati nell'ultimo tratto verso la porta. Piazzale nord con scalinata, muro merlato e rudere d'angolo. Il terreno è quello del LiDAR (celle da 5 m, medie del suolo nudo): la scarpata segue il terreno colonna per colonna e finisce 0,7 m sotto di esso; sotto la torre ottagonale resta un basamento stretto, non più il cono largo 13 m. I muretti seguono il terreno e non hanno collisione (sono più bassi di 1,2 m, il drone vola almeno 2,5 m sopra il suolo).
+Il [modello del pendio](../src/castle/terraces.ts) segue la [foto di Benjamin Smith dell’8 marzo 2026](https://commons.wikimedia.org/wiki/File:Cosenza_-_Castello_Normanno-Svevo_-_2.jpg) (CC BY-SA 4.0). Sotto la torre ottagonale il muro di sostegno gira da sud a est. La base segue il terreno del gioco e la quota superiore segue il versante a monte. Spessore al piede di 88 cm, ripiano largo fino a 1,65 m, vegetazione e posizione dei cinque lampioni con braccio ad anello sono stime. La sagoma della torre e la scarpa restano quelle precedenti.
+
+La strada segue per circa 174 m i lati est e nord e per altri 39 m sale alla porta del piazzale. Le foto [133](https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_133.jpg) e [136](https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_136.jpg) di Superchilum (1° maggio 2022, CC BY-SA 4.0) mostrano la stessa salita a nord. Si vedono i ciottoli e due fasce scure, larghe circa 44 cm nel modello. Il muretto sul lato a monte segue la pendenza, quello sull’altro lato accompagna l’ultimo tratto. L’altezza dei muri e il profilo delle curve restano approssimati.
+
+[Prima e dopo sotto la torre](volo/scale-castello-torre.jpg) · [Prove sulla salita](places/scale-terrazze.md)
 
 ## Collisioni
 
 Le sagome di collisione seguono piattaforma, ali, terrazze, torri, rudere, passerella e muri del piazzale. Nel vano centrale la collisione aerea segue la copertura e si cammina sul pavimento fino al portone. Nella corte si può volare sopra la piattaforma bassa (+0,6 m). Su 696 punti del prato, 642 hanno quota di collisione 0,6 m. Gli altri 54 sono a meno di 1,3 m dal rudere, dall’ascensore o dai muri.
+
+I muretti, i pali e il muro di sostegno hanno ingombri propri. Il piano di cammino usa gli stessi triangoli della strada. Le due fasce di pietra scura sono suddivisioni di quei triangoli.
 
 Impalcato, pianerottolo, gradini e pavimento del portico forniscono le quote pedonali. Il modello sostituisce geometria e appoggio del ponte OSM `1271724653`. Il controllo in Node verifica la quota sulla passerella e sotto il portico.
 
@@ -93,12 +99,7 @@ Il confronto dalla passerella usa la posa `castello-arcate`, stimata dalle apert
 
 ## Costi
 
-| | Prima | Dopo |
-|---|---|---|
-| Mesh (chiamate di disegno) | 3 | 7 (pietrame, conci, fasce di mattoni, ciottoli, tegole, prato, tinte unite) |
-| Triangoli | 7.644 | 6.324 |
-
-Il numero di triangoli è stampato da un controllo in Node, non è nel collaudo del repository.
+Prima dell’unione delle mesh, il Castello completo di strada e pendio passa da 10.186 triangoli in `cee5a76` a 14.796. Le mesh rimangono sette. Gli arbusti entrano nel sistema di vegetazione della città. [Misure in volo](prova-di-volo.md#scale-e-terrazzamenti)
 
 ## Limiti
 

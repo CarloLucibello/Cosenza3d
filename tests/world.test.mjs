@@ -157,6 +157,32 @@ test('La passerella del Castello porta dal tavolato sotto il portico',()=>{
   assert.ok(Math.abs(person.pose.y-385.725)<.002)
 })
 
+test('Il muro sotto la torre del Castello lascia libera la salita lastricata',()=>{
+  const {p2}=frame(-78.62,346.31,79)
+  const [x,z]=p2(32,33), castle=scene.getObjectByName('Castello normanno-svevo')
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+  castle.updateMatrixWorld(true)
+  assert.ok(spatialIndex(monuments,0)(x,z)>ground(x,z)+.3)
+  assert.equal(footway(x,z),-Infinity)
+  const path=[[46.5,55.8],[41.4,47.5],[39.5,26],[37.25,.25]]
+  for (const offset of [-1,0,1]) {
+    let previous=footway(...p2(path[0][0]+offset,path[0][1]))
+    for (let i=1;i<path.length;i++) {
+      const [u,v]=path[i-1], [s,t]=path[i], n=Math.ceil(Math.hypot(s-u,t-v)/.1)
+      for (let j=1;j<=n;j++) {
+        const [a,b]=p2(u+(s-u)*j/n+offset,v+(t-v)*j/n), y=footway(a,b)
+        assert.ok(Math.abs(y-previous)<.06,`salita interrotta a ${a},${b}`)
+        if (j%50===0) {
+          ray.ray.origin.set(a,y+1,b)
+          const hit=ray.intersectObject(castle,true)[0]
+          assert.ok(hit && Math.abs(hit.point.y-y)<.01)
+        }
+        previous=y
+      }
+    }
+  }
+})
+
 test('Le cinque partenze a piedi sul Corso lasciano liberi i primi passi',()=>{
   const person=pedestrian()
   for(const {name,walk} of corsoVisits) {
@@ -167,6 +193,38 @@ test('Le cinque partenze a piedi sul Corso lasciano liberi i primi passi',()=>{
   }
   assert.ok(footway(-578,-1405)>ground(-578,-1405)+.2)
   assert.equal(footway(-582,-1437),-Infinity)
+})
+
+test('La rampa nord-est di Piazza Bilotti segue le lastre e conserva i bordi laterali',()=>{
+  const square=scene.getObjectByName('piazza-bilotti')
+  square.updateMatrixWorld(true)
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+  for (const [[x,z],[u,v]] of [[[-574,-1437],[-569.3,-1440.55]],[[-570.5,-1430.5],[-564,-1432.25]]]) {
+    const n=Math.ceil(Math.hypot(u-x,v-z)/.1)
+    let previous=footway(x,z)
+    for (let i=1;i<=n;i++) {
+      const a=x+(u-x)*i/n, b=z+(v-z)*i/n, y=footway(a,b)
+      assert.ok(Math.abs(y-previous)<.04,`salto sulla rampa a ${a},${b}`)
+      ray.ray.origin.set(a,240,b)
+      const hit=ray.intersectObject(square,true)[0]
+      assert.ok(hit && Math.abs(hit.point.y-y)<.01)
+      previous=y
+    }
+    assert.ok(previous-footway(x,z)>.8)
+  }
+  for (const edge of [[-574.25,-1443.45],[-564.1,-1428.35]]) assert.equal(footway(...edge),-Infinity)
+})
+
+test('Il piazzale a sud di Bilotti sale dal Corso alla fila di fioriere senza scalini',()=>{
+  for (const x of [-577,-568]) {
+    let previous=footway(x,-1367)
+    for (let i=1;i<=160;i++) {
+      const z=-1367-i/10, y=footway(x,z)
+      assert.ok(Math.abs(y-previous)<.03,`salto a ${x},${z}`)
+      previous=y
+    }
+  }
+  assert.equal(footway(-573.1,-1382.9),-Infinity)
 })
 
 test('Lo stesso itinerario si può percorrere ai comandi anche di corsa',()=>{
@@ -211,6 +269,30 @@ test('Si salgono le scale fino alla soglia del Duomo',()=>{
   person.reset(p)
   assert.equal(person.walker,null)
   assert.ok(person.pose.y>person.obstacle(p.x,p.z))
+})
+
+test('A Sant’Agostino i piedi seguono il piazzale in pendenza e i sette gradini fino al portale',()=>{
+  const f=frame(446.4,-14.9,65.1), church=scene.getObjectByName('sant-agostino')
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+  church.updateMatrixWorld(true)
+  for (const offset of [-2,0,2]) {
+    const point=d=>f.p2(-d,-6.15+offset)
+    for (let i=0;i<7;i++) {
+      const surface=footway(...point(i===0?.9:1.12+.48*i))
+      assert.ok(Math.abs(surface-(244.71-i*.2))<.001)
+    }
+    for (const d of [7.6,6.6,5.1,4,3.52,3.04,2.56,2.08,1.6,.9]) {
+      const [x,z]=point(d)
+      ray.ray.origin.set(x,246,z)
+      const hit=ray.intersectObject(church,true)[0]
+      assert.ok(hit && Math.abs(hit.point.y-footway(x,z))<.01,`dislivello a ${d} m, lato ${offset}`)
+    }
+    const [x,z]=point(9), [u,v]=point(0), person=pedestrian()
+    assert.ok(person.land({x,z,heading:65.1,pitch:0}))
+    for(let i=0;i<20;i++) person.step(.1,{...neutral(),forward:1})
+    assert.ok(Math.hypot(person.pose.x-u,person.pose.z-v)<.65)
+    assert.ok(Math.abs(person.pose.y-1.7-244.71)<.01)
+  }
 })
 
 test('Le nove pedate del Rendano sono visibili e percorribili fino alle tre arcate',()=>{

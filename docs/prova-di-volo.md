@@ -717,6 +717,18 @@ Il 29 dicembre 2026 la [correzione delle posizioni di sosta](auto-e-arredo.md#so
 
 Su 304 pose libere si misurano al massimo 356 chiamate di disegno, 792 con il ridisegno delle ombre, e 89,06 MB di geometrie. Il picco di triangoli passa da 1.279.324 a 1.279.400. I limiti del collaudo restano invariati.
 
+## Scale e terrazzamenti
+
+La [scala di Sant’Agostino, il pendio del Castello e Piazza Bilotti](places/scale-terrazze.md) cambiano questi massimi rispetto a `cee5a76`. Prova del 29 dicembre 2026 in Chromium con impostazioni da telefono. La memoria indica i byte richiesti a WebGL, in MB decimali.
+
+| Percorso | Chiamate prima → dopo | Triangoli prima → dopo | Geometrie prima → dopo | Texture dopo |
+|---|---:|---:|---:|---:|
+| Centro | 319 → 321 | 961.367 → 967.420 | 79,74 → 80,18 MB | 125,86 MB |
+| Corso | 301 → 301 | 1.393.462 → 1.395.075 | 114,87 → 115,08 MB | 129,35 MB |
+| 304 pose libere | 356 → 358 | 1.279.400 → 1.282.220 | 89,06 → 89,27 MB | 129,35 MB |
+
+Con il ridisegno delle ombre si raggiungono 774 chiamate in centro, 845 sul Corso e 794 nelle pose libere. I blocchi compressi da telefono passano da 106,02 a 106,09 MB e il primo da 2,33 a 2,36 MB. Sul Corso rimangono 4,92 MB di margine per le geometrie e 114.925 triangoli rispetto ai limiti del collaudo. La prova misura il carico della scena. Per la fluidità occorre ripetere il volo su un dispositivo fisico.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

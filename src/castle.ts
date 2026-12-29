@@ -1,5 +1,7 @@
 import * as THREE from 'three'
 import { type Ground, type Obstacle, type Point, rad, random } from './geo.ts'
+import { treadTriangle } from './places/kit.ts'
+import { terraces, lamps } from './castle/terraces.ts'
 import { Batch, type Vec } from './castle/batch.ts'
 import { arch, area, frame, lerp, offset, rect, tools, type Frame, type UV } from './castle/build.ts'
 
@@ -450,37 +452,75 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     solid(rect(-24.2,-19.8,-61.6,-57.6),h+5.3)
   }
 
+  terraces(b,gl,solid,toWorld,base)
+  lamps(b,gl,solid)
+
   // ---- approach road: cobbles with two dark stripes, low rubble walls, as in the photographs --------------
   function road(line:Point[],width:number,stripe:number,walled:(-1|1)[],wallSkip:(p:Point)=>boolean=()=>false) {
     const pts:Point[]=[]
     line.forEach((p,i)=>{
       if (!i) return pts.push(p)
-      const q=line[i-1], n=Math.max(1,Math.ceil(Math.hypot(p[0]-q[0],p[1]-q[1])/2.8))
+      const q=line[i-1], n=Math.max(1,Math.ceil(Math.hypot(p[0]-q[0],p[1]-q[1])/1.6))
       for (let k=1;k<=n;k++) pts.push(lerp(q,p,k/n))
     })
     const side=(i:number,off:number):Point=>{
       const a=pts[Math.max(0,i-1)], c=pts[Math.min(pts.length-1,i+1)], l=Math.hypot(c[0]-a[0],c[1]-a[1])
       return [pts[i][0]-(c[1]-a[1])/l*off,pts[i][1]+(c[0]-a[0])/l*off]
     }
-    const strip=(o0:number,o1:number,lift:number,color:number)=>{
-      for (let i=0;i<pts.length-1;i++) {
-        const q=[side(i,o0),side(i,o1),side(i+1,o1),side(i+1,o0)]
-        b.face('cobble',color,[0,1,0],...q.map((v):Vec=>[v[0],gl(...v)+lift,v[1]]))
+    const profile=(offset:number)=>{
+      const heights=pts.map((_,i)=>gl(...side(i,offset)))
+      return heights.map((height,i)=>{
+        const at=(d:number)=>heights[Math.max(0,Math.min(i+d,heights.length-1))]
+        const mean=(at(-2)+2*at(-1)+3*height+2*at(1)+at(2))/9
+        return Math.max(height+.055,mean+.16)
+      })
+    }
+    const absolute=([u,y,v]:Vec):Vec=>{
+      const [x,z]=toWorld([u,v])
+      return [x,base+y,z]
+    }
+    const row=(offset:number)=>profile(offset).map((y,i):Vec=>{
+      const [u,v]=side(i,offset)
+      return [u,y,v]
+    })
+    const middle=row(0)
+    // Split each half of the carriageway just once for collision. Inlay the two stripes on those planes.
+    const blend=(a:Vec,c:Vec,t:number):Vec=>[a[0]+t*(c[0]-a[0]),a[1]+t*(c[1]-a[1]),a[2]+t*(c[2]-a[2])]
+    const pave=(tip:Vec,a:Vec,c:Vec,outer:boolean)=>{
+      solids.push(treadTriangle(absolute(tip),absolute(a),absolute(c)))
+      const centre=outer?1-2*stripe/width:2*stripe/width, half=.44/width
+      const p=blend(tip,a,centre-half), q=blend(tip,c,centre-half)
+      const r=blend(tip,a,centre+half), s=blend(tip,c,centre+half)
+      b.face('cobble',0xeee7d7,[0,1,0],tip,p,q)
+      b.face('cobble',0x938e82,[0,1,0],p,r,s,q)
+      b.face('cobble',0xeee7d7,[0,1,0],r,a,c,s)
+    }
+    for (const sign of [-1,1]) {
+      const edge=row(sign*width/2)
+      for (let i=1;i<pts.length;i++) {
+        pave(middle[i-1],edge[i-1],edge[i],false)
+        pave(edge[i],middle[i-1],middle[i],true)
       }
     }
-    strip(-width/2,width/2,.1,0xfff2dc)
-    for (const k of [-stripe,stripe]) strip(k-.25,k+.25,.13,0xb3ab9b)
     for (const sgn of walled) {
-      const h=sgn<0?1.1:.7
-      for (let i=0;i<pts.length-1;i++) {
-        const p=side(i,sgn*(width/2+.55)), q=side(i+1,sgn*(width/2+.55))
-        if (wallSkip(p)||wallSkip(q)) continue
-        const g=Math.min(gl(...p),gl(...q))
-        prism('rubble',C.talus,ring4(p,q,.8),g-.8,gl(...lerp(p,q,.5))+h+rng()*.15,{key:'rubble',color:C.talus})
+      const grade=profile(sgn*width/2)
+      const wall=pts.map((_,i)=>{
+        const edge=side(i,sgn*width/2), outer=side(i,sgn*(width/2+.63))
+        const h=grade[i]+(sgn<0?.65:.55)
+        return {edge,outer,h}
+      })
+      const v=([x,z]:Point,y:number):Vec=>[x,y,z]
+      for (let i=1;i<wall.length;i++) {
+        const a=wall[i-1], c=wall[i]
+        if (wallSkip(a.edge)||wallSkip(c.edge)) continue
+        const ring=[a.edge,c.edge,c.outer,a.outer]
+        walls('rubble',C.talus,ring,p=>gl(...p)-.45,p=>p===a.edge||p===a.outer?a.h:c.h)
+        b.face('rubble',C.talus,[0,1,0],v(a.edge,a.h),v(c.edge,c.h),v(c.outer,c.h),v(a.outer,a.h))
+        solid(ring,Math.max(a.h,c.h))
       }
     }
   }
-  road([[46.5,55.8],[41.4,47.5],[36.4,-9.6],[33.4,-49.7],[23.7,-65.9],[10,-76.3],[3.6,-86.7],[-.5,-89.4],[-3.6,-89.6],[-6.8,-87.5]],4.9,.95,[-1])
+  road([[50.3,61.9],[46.5,55.8],[43.2,50.43],[41.97,48.15],[41.15,44.65],[36.4,-9.6],[33.4,-49.7],[23.7,-65.9],[10,-76.3],[3.6,-86.7],[-.5,-89.4],[-3.6,-89.6],[-6.8,-87.5]],4.9,.95,[-1])
   road([[-6.8,-87.5],[-7.9,-54.5],[-7.9,-48.4]],3.5,.7,[-1,1],p=>p[1]>-61)
 
   const group=b.flush()

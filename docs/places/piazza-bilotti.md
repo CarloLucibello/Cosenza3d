@@ -36,6 +36,11 @@ Le fotografie servono al confronto visivo. Per le immagini di Commons qui elenca
 - Dati: OpenStreetMap contributors (ODbL), EUBUCCO.
 
 ## Confronti
+
+Il [confronto da sud](../volo/scale-piazza-bilotti.jpg) usa la [foto di Benjamin Smith dell’8 marzo 2026](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg) (CC BY-SA 4.0). Le fasce chiare attraversano la pietra grigia fino alle vasche. Posizione e larghezza delle fasce (25–47 cm) sono stime. Le sei fioriere grigie, alte fra 52 e 62 cm nel modello, hanno il piede più stretto del bordo. Il raccordo all’imbocco del Corso e la rampa nord-est danno ora la quota a chi cammina. [Verifica dei passaggi](scale-terrazze.md)
+
+La foto di marzo precede le isole Harris. Per le doghe, le vasche in corten e gli alberi il riferimento è [la vista pubblicata da QuiCosenza il 30 luglio](https://quicosenza.it/news/cosenza-isole-harris-piazza-bilotti-alberi-sed/). La [foto dei lavori del 17 dicembre](https://quicosenza.it/news/cosenza-a-piazza-bilotti-avviati-i-lavori/) permette di controllare le fughe delle lastre. Gli allestimenti temporanei restano esclusi. Le foto di stampa servono solo per il confronto visivo.
+
 Punto di vista e foto: Carlo Bilotti (-568,-1366, verso 318°), Kennedy 1 e 2, Filosofi 0, 2, 3 e 7. Per le isole, confronto con le viste di luglio dal bordo est e le foto del cantiere di dicembre; vista del gioco da terra a `(-576,241,-1426)`, heading 130°, pitch 0°. Differenze rimaste: il pavimento reale è più vario, le figure di Gallo hanno sagome più complesse, il padiglione ha montanti più sottili, la posizione di aperture, pali e seconda rampa è incerta. Verifica delle immagini e dei riferimenti aggiornata al 27 dicembre 2026.
 
 La scheda del [palazzo all'angolo nord-est](bilotti-angolo-nord-est.md) descrive i parapetti dei balconi e l'attico visibili dietro il lato est della piazza. Le nuove sedute sono visibili nelle [catture prima e dopo](../volo/luoghi-2026/README.md#piazza-bilotti).
