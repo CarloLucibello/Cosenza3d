@@ -126,7 +126,9 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail
         gates:entry.gates.map(s=>Math.sign(s)*(1+block.place('gates',gateKey(index.gates[Math.abs(s)-1]))))})
       const program:ProgramRecord={material:record,attributes:Object.entries(mesh.geometry.attributes).filter(([name])=>name!=='fine').map(([name,a]):[string,number]=>[name,(a as THREE.BufferAttribute).itemSize]).sort(),
         instanced:mesh instanceof THREE.InstancedMesh || undefined,tinted:mesh instanceof THREE.InstancedMesh && !!mesh.instanceColor || undefined,shaded:mesh.receiveShadow || undefined,casts:mesh.castShadow || undefined}
-      programs.set(JSON.stringify({...program,material:{...index.materials[record],params:{...index.materials[record].params,color:0},maps:Object.keys(index.materials[record].maps)}}),program)
+      const key=JSON.stringify({...program,material:{...index.materials[record],params:{...index.materials[record].params,color:0},maps:Object.keys(index.materials[record].maps)}})
+      if (programs.get(key)?.fade || entry.gates.length) program.fade=true
+      programs.set(key,program)
       for (const s of entry.gates) if (s>0 && !index.gates[s-1].blocks.includes(number) && tightest(entry.gates,index.gates)===s-1) index.gates[s-1].blocks.push(number)
     }
     const bytes=block.bytes(), file='blocco-'+digest(bytes)+'.bin'

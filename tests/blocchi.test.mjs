@@ -89,6 +89,50 @@ test('Vicino si vede la versione completa, lontano quella semplice, e i blocchi 
   assert.ok(Math.abs(blocks.bytes-start)<start*.2,'la memoria non cresce')
 })
 
+function band(mesh) {
+  const shader={uniforms:{},fragmentShader:'#include <clipping_planes_fragment>'}
+  mesh.material.onBeforeCompile(shader)
+  return shader.uniforms.lodBand.value.toArray()
+}
+
+test('Le versioni di una casa si dividono i pixel senza cambiare il materiale delle altre',async ()=>{
+  const {scene,blocks,go}=await game(await town(2))
+  const mesh=name=>scene.getObjectByName(name)
+  await go(195)
+  const front=mesh('casa 0'), back=mesh('casa da lontano 0')
+  const [a,b]=band(front)
+  assert.ok(a===0 && b>0 && b<1)
+  assert.deepEqual(band(back),[b,1])
+  assert.ok(band(mesh('casa 1'))[1]<b)
+  assert.equal(mesh('torre').material,material[0])
+  const active=front.material
+  blocks.cast(new THREE.Frustum())
+  blocks.seen(eye(195))
+  assert.equal(front.material,active)
+  assert.deepEqual(band(front),[a,b])
+  blocks.seen(eye(0))
+  assert.ok(front.visible && !back.visible)
+  assert.equal(front.material,material[0])
+  blocks.seen(eye(210))
+  assert.ok(!front.visible && back.visible)
+  assert.equal(back.material,material[0])
+})
+
+test('Se il dettaglio arriva tardi entra gradualmente anche a camera ferma',async ()=>{
+  const {scene,blocks,shown}=await game(await town(1))
+  const here=eye(0)
+  blocks.seen(here,0)
+  blocks.update(here)
+  await wait()
+  blocks.seen(here,1000)
+  assert.ok(!shown().includes('casa 0') && shown().includes('casa da lontano 0'))
+  blocks.seen(here,1160)
+  assert.deepEqual(band(scene.getObjectByName('casa 0')),[0,.5])
+  assert.deepEqual(band(scene.getObjectByName('casa da lontano 0')),[.5,1])
+  blocks.seen(here,1320)
+  assert.ok(shown().includes('casa 0') && !shown().includes('casa da lontano 0'))
+})
+
 test('Finché il blocco non arriva resta la versione lontana, e anche se non arriva mai',async ()=>{
   const city=await town(), slow=[], {warn}=console
   const {blocks,shown}=await game(city,file=>new Promise((_,reject)=>slow.push({file,reject})))

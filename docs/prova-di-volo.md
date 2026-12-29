@@ -581,6 +581,40 @@ La somma dei blocchi passa da 30,58 a 31,01 MB sul telefono e da 36,04 a 36,41 M
 
 Il volo di 90 secondi sul Corso a 1440 × 900 in Chromium 156 su Linux con RTX 5090 ha dato 5.397 fotogrammi, 59,9 FPS mediani, p95 di 16,7 ms, massimo di 50 ms e nessun fotogramma oltre 100 ms. Comando `npm run check:flight -- --benchmark --corso`.
 
+### Continuità in volo
+
+Le due mappe delle ombre ora seguono il giocatore con una scala fissa. Il centro si sposta di un numero intero di pixel nella proiezione del sole. Il passaggio tra le mappe dipende dalla distanza dalla camera e finisce nella zona comune a due disegni successivi. Sul telefono il contributo della mappa nitida diminuisce fra 3 e 9 m da terra. Per auto, case e arredi si usano i [passaggi di dettaglio dei blocchi](blocchi.md#passaggi-di-dettaglio).
+
+Dopo la build esegui `node --experimental-strip-types scripts/continuita-check.mjs`. Con acqua e vento fermi, lo script sposta il drone di meno di un millimetro e conta i pixel con variazione media assoluta sui canali RGB superiore a 25 su 255. Il controllo si ferma se cambiano almeno lo 0,15% dei pixel o se la vista cambia ancora a camera ferma. Confronto del 29 dicembre 2026 in Chromium, da `b5a7a57`. Sul telefono emulato il fotogramma ha 599.114 pixel, sul computer 1.296.000.
+
+| Passaggio | Profilo | Pixel prima | Pixel dopo |
+|---|---|---:|---:|
+| 4 m di quota sul Corso | Telefono | 53.256 | 130 |
+| Auto nella laterale, 16,82 s | Telefono | 1.531 | 13 |
+| Case della zona est | Telefono | 4.535 | 69 |
+| Accessori di facciata | Telefono | 1.393 | 192 |
+| Confine nord del Corso | Computer | 89.856 | 530 |
+| Ingresso sul Corso, 8,80 s | Computer | 6.219 | 118 |
+| Ombre ravvicinate, 47,39 s | Computer | 5.502 | 924 |
+| Auto in piazza, 4,98 s | Computer | 3.246 | 336 |
+
+| Catture | Prima | Dopo |
+|---|---|---|
+| Selciato e parete a sinistra | [A](volo/continuita/quota-prima-a.jpg) · [B](volo/continuita/quota-prima-b.jpg) | [A](volo/continuita/quota-dopo-a.jpg) · [B](volo/continuita/quota-dopo-b.jpg) |
+| Isolati lungo il viale | [A](volo/continuita/corso-prima-a.jpg) · [B](volo/continuita/corso-prima-b.jpg) | [A](volo/continuita/corso-dopo-a.jpg) · [B](volo/continuita/corso-dopo-b.jpg) |
+
+Nella fascia di passaggio si disegnano entrambi i modelli. Massimi con `npm run check:flight -- --phone-load` sui voli guidati, con i limiti invariati.
+
+| Misura | Centro prima | Centro dopo | Corso prima | Corso dopo | Limite |
+|---|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 253 | 268 | 259 | 262 | 460 |
+| Triangoli | 724.691 | 765.876 | 925.082 | 980.473 | 1.510.000 |
+| Chiamate con il ridisegno delle ombre | 605 | 695 | 632 | 774 | 1.030 |
+| Texture, MB stimati | 116 | 116 | 120 | 120 | 204 |
+| Geometrie, MB stimati | 50 | 65 | 78 | 84 | 120 |
+
+Nelle 280 viste di `node scripts/volo-libero.mjs` i massimi sono 296 chiamate, 721 con le ombre, e 922.849 triangoli. Con `SCENARIOS=volo35,giri node scripts/flusso-check.mjs` il drone completa i tre tratti a 35 m/s. Fra il secondo e il quinto giro restano stabili le geometrie (32,9 MB), le texture (119,6 MB) e la memoria JavaScript (90,8 MB). Sono prove in emulazione.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.
