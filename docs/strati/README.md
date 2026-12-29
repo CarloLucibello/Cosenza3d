@@ -6,7 +6,7 @@ Ogni strato è una modifica che un comando applica ovunque, senza lavorare luogo
 |---|---|---|
 | Suolo: asfalto, lastre, cemento, ghiaia, terra, erba, incolto | `src/suolo.ts`, `src/roadShader.ts`, `src/classi.ts` | ortofoto AGEA 2024 · [Suolo](../suolo.md) |
 | Facciate, piano terra, balconi, vetri e sporco | `src/prospetto.ts`, `src/prospettoShader.ts`, `src/rilievi.ts`, `src/parapetti.ts` | schede degli edifici, letture da foto facoltative · [Prospetti](../prospetti.md) |
-| Auto in sosta, arredo della strada, segni di vita sui balconi | `src/auto.ts`, `src/arredo-strada.ts`, `src/segni.ts` | ortofoto AGEA 2024 · [Auto e arredo](../auto-e-arredo.md) |
+| Auto in sosta, arredo della strada, segni di vita sui balconi | `src/auto.ts`, `src/sosta.ts`, `src/arredo-strada.ts`, `src/segni.ts` | ortofoto AGEA 2024 · [Auto e arredo](../auto-e-arredo.md) |
 | Alberi, erba vicino alla camera | `src/vegetation.ts`, `src/erba.ts` | ortofoto AGEA 2024 e LiDAR · [Alberi](../alberi.md) |
 | Luce fra i palazzi, ombre vicine, toni | `src/cielo.ts`, `src/blocchi/volta.ts`, `src/daylight.ts` | calcolati in build · [Resa durante il volo](../materiali.md#luce-fra-i-palazzi-e-ombre-vicine) |
 
@@ -303,3 +303,32 @@ node scripts/views.mjs .cache/verde \
 ```
 
 [Misure su telefono emulato](../prova-di-volo.md#verde-basso)
+
+## Sosta e accessi, 29 dicembre 2026
+
+[Tre confronti prima e dopo](../volo/strati/sosta-accessi.jpg) rispetto a `98ad09a`. In alto l’auto scorre lungo il fronte e libera il portone ad arco. Nelle altre due viste si apre un passaggio fino al marciapiede di 4,6 e 2,5 m. Le [regole della sosta](../auto-e-arredo.md#sosta-davanti-alle-aperture) spostano 375 auto. Il [controllo a piedi](../accessi.md#dalla-soglia-al-marciapiede) trova 105 collegamenti in più sulle 2.352 aperture verificate.
+
+Per ripetere le inquadrature, i parametri di [`captureViews`](../../scripts/views.mjs) con `photographic: true` sono i seguenti.
+
+| Vista | X, Y, Z, azimut, inclinazione | Campo verticale | Dimensioni |
+|---|---|---:|---:|
+| In alto | −996,33240 · 235,09554 · −2378,36093 · 128,76809 · −23 | 55° | 1056 × 594 |
+| Al centro | −477,73279 · 234,21780 · −1324,38595 · 48,91113 · −12 | 57° | 890 × 530 |
+| In basso | −318,89385 · 238,71194 · −335,77683 · −130,97195 · −12 | 57° | 890 × 530 |
+
+### Critica indipendente
+
+Sulle 64 viste fisse, 46 JPEG coincidono con la base. In 15 viste cambia almeno un pixel di 20 livelli su 255 o più in almeno un canale RGB. Gli scarti maggiori sono in `piedi-corso-1` (0,97% dei pixel) e `piedi-ovest-4` (0,21%). Nelle sei pose fotografiche aggiuntive, provate anche da vicino e da lontano, lo scarto più esteso è nella vista di via Galluppi dall’alto arretrata di 20 m (0,60%).
+
+Tre agenti Luna estranei alla modellazione hanno confrontato foto e gioco per via degli Stadi 140, Città 2000 e via Galluppi. Hanno poi giudicato alla cieca due serie mirate, ciascuna con 12 coppie e 2 controlli identici. Le prime 12 sono viste ravvicinate, le altre 12 hanno un campo più largo per valutare l’intera fila di auto. Le due serie comprendono anche angoli diversi dello stesso luogo.
+
+| Serie | Preferenze per la modifica | Preferenze per la base | Pari |
+|---|---:|---:|---:|
+| Ravvicinate | 4 | 4 | 16 |
+| Più larghe | 5 | 5 | 14 |
+
+La tabella considera i due revisori che hanno dato pari in tutti i controlli. Il terzo ha preferito B in tutti e quattro i controlli. Sulle coppie rimanenti ha dato rispettivamente 5, 3 e 4 preferenze nella prima serie e 5, 4 e 3 nella seconda, nello stesso ordine della tabella.
+
+**Il giudizio visivo non dimostra un aumento del realismo.** Un accesso più visibile può lasciare l’auto più in primo piano e meno allineata alle vicine. Restano evidenti la ripetizione delle carrozzerie e i vetri molto scuri. Nei casi di apparente sovrapposizione si sono controllate le sagome in pianta. Fra le auto spostate e le altre, il minimo distacco misurato sugli assi delle carrozzerie è di 30,2 cm.
+
+[Misure nei voli guidati e liberi su telefono emulato](../prova-di-volo.md#sosta-davanti-alle-aperture)

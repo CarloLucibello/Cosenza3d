@@ -711,6 +711,12 @@ Nelle stesse 304 pose libere il picco di geometrie passa da 92,22 a 89,06 MB. Si
 
 La prova di carico con `SCENARIOS=giri LAPS=5 node scripts/flusso-check.mjs` ripete cinque giri fra quattro punti distanti con rete a 10 Mbit/s, 100 ms di latenza e CPU rallentata quattro volte. Al secondo e al quinto giro le geometrie occupano 29,5 MB e le texture 129,4 MB. L’heap JavaScript passa da 109,7 a 109,9 MB. Le prove su dispositivi fisici restano da fare per questa versione.
 
+## Sosta davanti alle aperture
+
+Il 29 dicembre 2026 la [correzione delle posizioni di sosta](auto-e-arredo.md#sosta-davanti-alle-aperture) lascia invariati i massimi dei due voli guidati rispetto a `98ad09a`. In Chromium con telefono emulato, le geometrie richieste a WebGL raggiungono 79,74 MB sul centro e 114,87 MB sul Corso. Le texture arrivano rispettivamente a 125,86 e 129,35 MB. I blocchi compressi per telefono passano da 106,01 a 106,02 MB. Il primo resta di 2,33 MB.
+
+Su 304 pose libere si misurano al massimo 356 chiamate di disegno, 792 con il ridisegno delle ombre, e 89,06 MB di geometrie. Il picco di triangoli passa da 1.279.324 a 1.279.400. I limiti del collaudo restano invariati.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

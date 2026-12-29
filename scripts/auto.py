@@ -591,6 +591,25 @@ def confronto(positions=None):
     print(f"{'totale':24s} rilevate {total[0]:4d}  nel gioco {total[1]:4d}  {100 * (total[1] - total[0]) / total[0]:+5.0f}%")
 
 
+def scarti(moves):
+    """Displacement from the same detection on the registered orthophoto, before and after clearing the entrances."""
+    observed = [m for m in moves if "detection" in m]
+    if not observed:
+        print("Nessuna auto rilevata fra quelle spostate")
+        return
+    with np.load(CACHE / "auto.npz") as data:
+        indices = [m["detection"] for m in observed]
+        seen = data["seen"][indices]
+        packed = np.fromfile(DATA / "auto.bin", "<u2", count=2 * len(data["seen"])).reshape(2, -1).T
+        if not np.allclose(packed * UNIT + [WEST, NORTH], data["position"], rtol=0, atol=UNIT / 2):
+            raise ValueError("auto.npz e auto.bin non corrispondono")
+    field, _, _ = shift_field()
+    registered = seen - field(seen)
+    for key, label in [("before", "prima"), ("after", "dopo")]:
+        distance = np.linalg.norm(np.array([m[key] for m in observed]) - registered, axis=1)
+        print(f"{label} · {len(distance)} auto · mediana {np.median(distance):.2f} m · 90° percentile {np.quantile(distance, .9):.2f} m")
+
+
 def vista(cx, cz, half=70):
     """The orthophoto with the roads and outlines of the game and the exported cars drawn over it, to look at the registration."""
     from PIL import Image, ImageDraw
@@ -636,5 +655,7 @@ if __name__ == "__main__":
         esporta()
     if command == "confronto":
         confronto(json.loads(Path(sys.argv[2]).read_text()) if len(sys.argv) > 2 else None)
+    if command == "scarti":
+        scarti(json.loads(Path(sys.argv[2]).read_text()))
     if command == "vista":
         vista(float(sys.argv[2]), float(sys.argv[3]), float(sys.argv[4]) if len(sys.argv) > 4 else 70)

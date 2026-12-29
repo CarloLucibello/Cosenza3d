@@ -96,7 +96,8 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:R
   function addParking(parking:StallRow[]) {
     for (const {x,z,dx,dz,length,half,pitch} of parking) insert(undefined,'base',x,z,dx,dz,length,half,pitch)
   }
-  function clear(road:Road|undefined,[x,z]:Point,gap:number,avoidParking=false) {
+  // 'any' allows the road surface, but never a crossing.
+  function clear(road:Road|'any'|undefined,[x,z]:Point,gap:number,avoidParking=false) {
     const col=Math.floor((x-west)/cell), row=Math.floor((z-north)/cell)
     if (col<0 || col>=columns || row<0 || row>=rows) return false
     const bucket=row*columns+col
@@ -109,7 +110,7 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:R
         if (avoidParking && s>-gap && s<length+gap && Math.abs(dx*v-dz*u)<half+gap) return false
       } else if (!length) {
         if (Math.abs(s)<1.6+gap && Math.abs(dx*v-dz*u)<half+gap) return false
-      } else if ((u-dx*t)**2+(v-dz*t)**2<(half+gap)**2) return false
+      } else if (road!=='any' && (u-dx*t)**2+(v-dz*t)**2<(half+gap)**2) return false
     }
     return true
   }

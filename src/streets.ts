@@ -5,7 +5,7 @@ import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
 import { center, city, contains, east, north, rende, west } from './areas.ts'
 import type { roadSurface } from './roadSurface.ts'
-import { footprint, randomCar, vehicles } from './auto.ts'
+import { outline, randomCar, vehicles } from './auto.ts'
 import { nearestWalk } from './walk/route.ts'
 
 function part(geometry:THREE.BufferGeometry,hex:number,x:number,y:number,z:number) {
@@ -157,11 +157,13 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
   }
   if (park) park.spots.push(...cars)
   else vehicles(scene,cars,mobile)
-  function outline(spot:Spot,a:number,b:number,height:number):Obstacle {
+  const lights=lamps.map((spot):Obstacle=>{
     const m=spot.matrix.elements
-    const ring=[[-a,-b],[a,-b],[a,b],[-a,b]].map(([u,v]):Point=>
+    const ring=[[-.11,-.11],[.11,-.11],[.11,.11],[-.11,.11]].map(([u,v]):Point=>
       [m[12]+u*m[0]+v*m[8],m[14]+u*m[2]+v*m[10]])
-    return {ring,top:m[13]+height*m[5]}
-  }
-  return [...cars.map(spot=>{ const {a,b,height}=footprint(spot); return outline(spot,a,b,height) }),...lamps.map(spot=>outline(spot,.11,.11,5.5))]
+    return {ring,top:m[13]+5.5*m[5]}
+  })
+  // The shared fleet gets its collisions once parking has been adjusted at the entrances.
+  if (park) return lights
+  return [...cars.map(outline),...lights]
 }

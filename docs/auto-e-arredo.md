@@ -56,6 +56,29 @@ La costruzione della città (`src/citta.ts`, `src/auto.ts`) toglie ancora le aut
 
 Nei piazzali dove ci sono almeno tre auto affiancate, il gioco stima le [righe degli stalli](stalli.md) e lascia un passaggio libero dietro i cassonetti.
 
+## Sosta davanti alle aperture
+
+La [fascia pavimentata di via degli Stadi 140](riferimenti/via-degli-stadi.json) e il parcheggio di via Popilia mostrano come si passa fra i veicoli e i muri. I riferimenti sono `civico-140` (pubblicazione del 28 aprile 2022), [`popilia-piazzale-residenziale`](riferimenti/moderna-urbana.json) (caricamento del 23 febbraio 2023) e [`nord-241307`](riferimenti/nord-urbano.json) (pubblicazione dell’8 ottobre 2024). Le posizioni delle aperture e lo spazio necessario per raggiungerle restano stime del gioco.
+
+[La correzione](../src/sosta.ts) avviene durante la costruzione della città, dopo le righe degli stalli e gli arredi, prima di generare scale e collisioni. Si prova il centro di ogni apertura a 55 cm dal muro. Se la carrozzeria arriva entro 46 cm da quel punto, si cerca il posto più vicino a passi di 20 cm lungo il fronte o allontanandosi dal muro, fino a 2,4 m. A parità di distanza si preferisce scorrere lungo il fronte.
+
+- Il nuovo ingombro deve lasciare almeno 65 cm dai punti davanti alle aperture vicine. Si mantengono 30 cm fra le carrozzerie e si proteggono i varchi fra auto che lasciavano passare un pedone di 90 cm di diametro.
+- Si controllano gli angoli e l’interno del rettangolo a intervalli di al massimo 40 cm. Si evitano marciapiedi, strisce, stalli già disegnati, arredi, tronchi, acqua, edifici e percorsi guidati. Il bordo verso la corsia deve lasciare spazio al transito. Se lo spazio era già insufficiente, la nuova posa non può ridurlo di oltre 1 cm.
+- Di fronte a ogni autorimessa di tipo R si riserva una fascia larga 2,2 m e profonda 3 m. Il vincolo vale per le nuove pose. Un garage da solo non fa spostare un’auto.
+- Si conservano modello, vernice e direzione. La pendenza segue il terreno della nuova posizione. Se manca un posto adatto l’auto resta dov’era. La sagoma di collisione deriva dalla stessa matrice usata per disegnarla.
+
+La scena comprende 23.254 auto rilevate e 1.105 generate. Se ne spostano 375 su 24.359, di cui 374 rilevate e una generata. Lo spostamento mediano è di 82 cm, il 90° percentile di 1,61 m. I conteggi prima e dopo coincidono in ciascuno dei 20 riquadri di 150 m di lato del controllo AGEA. In totale vi si trovano 941 auto nel gioco e 1.023 rilevamenti con punteggio di almeno 0,5. Lo scarto resta entro il 20% in 17 riquadri su 20.
+
+Per le 374 auto rilevate che si spostano il compromesso è misurabile. Rispetto al centro del veicolo sull’ortofoto, corretta con il campo degli spostamenti di zona, lo scarto mediano passa da 0,85 a 1,12 m e il 90° percentile da 1,43 a 2,05 m. `auto.bin` resta invariato.
+
+Il [controllo dei percorsi](accessi.md#dalla-soglia-al-marciapiede) produce i file seguenti. Per ripetere anche il confronto fotografico servono in cache i rilievi, `spostamenti.json` e `auto.npz` della stessa esportazione.
+
+```sh
+uv run --script scripts/auto.py confronto .cache/sosta/computer/prima.json
+uv run --script scripts/auto.py confronto .cache/sosta/computer/dopo.json
+uv run --script scripts/auto.py scarti .cache/sosta/computer/spostamenti.json
+```
+
 ## Arredo della strada
 
 `src/arredo-strada.ts`, una mesh per tipo in ogni quadrato di 250 m, visibile entro 90 m (45 m sul telefono, dove restano cassonetti, pali e segnali di attraversamento): cassonetti e bidoni a bordo strada, cestini, armadi elettrici e telefonici, dissuasori, panchine lungo il Corso e nelle piazze, segnali su palo (attraversamento ai passaggi pedonali, divieto di sosta, stop e dare precedenza dove una strada finisce contro un'altra), pali di legno lungo le strade di collina con i cavi fra l'uno e l'altro, e cavi da muro a muro sopra le strade strette del centro. Non stanno sulla passeggiata guidata né sulle pavimentazioni fatte a mano, e hanno una collisione.
