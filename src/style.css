@@ -186,6 +186,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   .stick:after{transform:rotate(90deg)}
   .stick .knob{width:39%;aspect-ratio:1;border-radius:50%;background:#ffffffe3;box-shadow:0 3px 9px #0004}
   .stick[data-active] .knob{background:var(--gold)}
+  .stick[data-boost]{border-color:var(--gold);box-shadow:0 0 0 7px #ffcf5452,0 3px 12px #0001}
   .stick span{position:absolute;top:calc(100% + 6px);font-size:10px;font-weight:750;white-space:nowrap;text-shadow:0 1px 5px #000}
   #left-stick{left:max(5vw,env(safe-area-inset-left))}
   #right-stick{right:max(5vw,env(safe-area-inset-right))}
@@ -248,7 +249,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   #route{bottom:calc(var(--bottom) + 205px)}
 }
 @media (max-height:480px) and (orientation:landscape){
-  :root{--edge:12px;--stick:96px}
+  :root{--edge:12px;--stick:104px}
   header{left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
   #mini{top:calc(var(--top) + 51px);left:max(16px,env(safe-area-inset-left));width:94px;height:64px}
   #route{top:calc(var(--top) + 47px);bottom:auto;padding:6px 12px;width:225px}
