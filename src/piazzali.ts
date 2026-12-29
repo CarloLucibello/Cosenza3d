@@ -15,7 +15,7 @@ export function pavingReader(paving:Paving[]) {
   }
 }
 
-export function pavingBounds({ring}:Paving) {
+export function pavingBounds({ring}:Pick<Paving,'ring'>) {
   const x=ring.map(p=>p[0]), z=ring.map(p=>p[1])
   return [Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)] as const
 }

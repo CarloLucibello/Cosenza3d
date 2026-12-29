@@ -32,6 +32,7 @@ import './auto/vernice.ts'
 import './duomo/selciato.ts'
 import './suolo.ts'
 import './superfici.ts'
+import './verde-basso.ts'
 
 const query=new URLSearchParams(location.search)
 // Reloaded after starting from the site, the game still shares its history with that page: see site/schermo-intero.ts.
@@ -204,6 +205,7 @@ async function start() {
   const {hour,day}=readTime(query)
   const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
   scene.add(...readLights(index))
+  uniform('verde-rami').value=branches
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)

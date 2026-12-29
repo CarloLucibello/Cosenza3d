@@ -5,7 +5,7 @@ import { banksAlongRoads } from './scarpate.ts'
 import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
 import { crossings } from './bridges.ts'
-import { coveredGround, coverCourts, coverPaving, coverReader, openViews, type Camera } from './coperto.ts'
+import { coveredGround, coverCourts, coverPolygons, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { lungocrati } from './places/fronti/prospetti.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
@@ -29,6 +29,7 @@ import { streetFurniture } from './arredo-strada.ts'
 import { corsoVisits, eastVisits, northVisits, westVisits } from './visite.ts'
 import { handPlaced, streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
+import { lowGrowth, type LowGrowth } from './verde-basso.ts'
 import { nearestWalk } from './walk/route.ts'
 import { trunkIndex } from './walk/surface.ts'
 import { addPaving } from './walk/paving.ts'
@@ -48,6 +49,7 @@ export type Survey={
   paving?:Paving[]
   /** The trees read on the orthophoto of 2024 (scripts/alberi.py): they take the place of those of the networks. */
   alberi?:Network['trees']
+  shrubs?:LowGrowth[]
   /** Where the photographs of the comparisons were taken from. */
   cameras?:Camera[]
 }
@@ -75,7 +77,7 @@ function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars,classes,paving=[],alberi,cameras=[]}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,pavements,prospetti,cars,classes,paving=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -114,7 +116,8 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const obstacle=spatialIndex([...structures,...barriers])
   const candidates=trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5+crown/12,crown/14))
   coverCourts(covered)
-  const plants=forest(candidates,ground,mobile,obstacle,(x,z)=>floored(x,z) || (!alberi && paved(x,z)!==undefined))
+  const replaceable=new Set<Plant>()
+  const plants=forest(candidates,ground,mobile,obstacle,(x,z)=>floored(x,z) || (!alberi && paved(x,z)!==undefined),replaceable)
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]
@@ -141,9 +144,17 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&
     occupied(x,z)===-Infinity && sidewalk(x,z)===-Infinity && nearestWalk(x,z).distance>3},mobile))
-  coverPaving(covered,paving,paved)
+  coverPolygons(covered,paving,(x,z)=>paved(x,z)!==undefined)
+  const built=spatialIndex([...structures,...barriers,...furniture],.08)
+  const green=lowGrowth(scene,shrubs,ground,(x,z)=>{
+    const kind=surface?.(x,z)
+    return kind!=='asfalto' && kind!=='lastre' && kind!=='cemento' && !floored(x,z) && !wet(x,z) && !open(x,z,0,1) &&
+      nearestWalk(x,z).distance>1.6 && sidewalk(x,z)===-Infinity && built(x,z)===-Infinity && streets.clear(undefined,[x,z],.05)
+  },mobile)
+  coverPolygons(covered,green.patches,green.contains)
+  structures.push(...green.hedges)
   joinModels(scene,500)
-  return {scene,plants,covered,streets:streets.tables,
+  return {scene,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
     map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings].flatMap(list=>list.map(b=>b.ring)),

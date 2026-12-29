@@ -86,6 +86,22 @@ Risultato: 60.849 alberi (52.365 latifoglie, 5.996 ulivi, 1.018 salici, 717 pini
 
 Limiti: SAM conta come chioma anche siepi e arbusti, e il suolo sotto un bosco fitto non si vede; la specie si indovina; nel bosco le chiome sono tagli regolari, non individui. Fonte e licenza dell'ortofoto in `public/data/README.txt`.
 
+## Siepi, bordure e arbusti
+
+```sh
+uv run --script scripts/verde-basso.py --debug
+```
+
+Il comando riusa maschere e registrazione prodotte da `scripts/alberi.py` in `.cache/alberi/`. Da un worktree si può indicare la cache già pronta con `--maschere <cartella>`. Servono anche le tavole LiDAR elencate nella [guida al rilievo](rilievo.md). Il comando scrive `public/data/verde-basso.bin`, contorni e altezze in JSON compresso. Con `--debug` salva anche i raster di lavoro e i contorni leggibili in `.cache/verde-basso/`.
+
+1. Le 215 maschere AGEA 2024 vengono riportate sulla griglia a 50 cm con la stessa registrazione degli alberi. Il verde dell’ortofoto e i ritorni LiDAR fra 60 cm e 2 m confermano le masse basse. Dove manca il riscontro LiDAR, il rilevatore tiene solo fasce strette, allungate e verdi vicino alla strada o all’acqua.
+2. Il generatore esclude le chiome alte più compatte, le strade, i marciapiedi, le aree pavimentate, i fiumi, i ponti e gli edifici. Lungo Mancini e il Busento quattro contorni letti sull’ortofoto usano le altezze stimate dalle foto indicate in `scripts/verde-basso-rilievi.json`. Il campo `measured` distingue i contorni con un riscontro nel rilievo storico. Lo scarto mediano di registrazione è di 1,6 m, importante per una siepe stretta.
+3. La build verifica i contorni ai bordi e all’interno contro la scena e le classi del suolo, escludendo anche asfalto, lastre e cemento. Scarta i tratti dove la chioma scavalcherebbe un salto del terreno. La stessa sagoma dirada l’erba e sostituisce gli arbusti puntuali dei dati che ricadono al suo interno. Le siepi misurate di almeno 90 cm entrano anche nelle collisioni. I getti delle altre piante si distribuiscono entro i contorni e riusano l’atlante dei rami. Il dettaglio sfuma al limite della fascia vicina, a 84 m sul telefono e 175 m sul computer dal settore.
+
+La build conserva circa 6.000 contorni su 15,3 ettari. Di questi, 190 sono classificati come siepi, 16 come fasce riparie e 2 come bordure. Le altre superfici sono masse di arbusti, più frequenti sui pendii e nella zona di collegamento. Le altezze con riscontro LiDAR si riferiscono ai voli del 2009–2014. I percorsi di controllo e le aree verdi troppo strette per la registrazione possono lasciare interruzioni.
+
+[Catture a confronto](strati/README.md#verde-basso-29-dicembre-2026) · [Misure su telefono emulato](prova-di-volo.md#verde-basso)
+
 ## Erba (`src/erba.ts`)
 
 Ogni ciuffo è una coppia di carte incrociate che mostra 25-40 fili sottili dipinti in `public/data/erba.webp` (68 kB, `node scripts/erba-atlante.mjs`, 16 riquadri da 128 px): prato fitto, erba secca alta con le spighe e il piede ancora verde, erba verde alta, rosette di foglie larghe, fiori e steli secchi per la terra. Un filo è largo 2-4 mm sulla carta. Alfa a soglia con multicampionamento sul computer; la stessa copertura dei mipmap degli alberi (`src/foglie.ts`).
@@ -94,7 +110,7 @@ Attorno alla camera: fino a 22 m e circa 15.000 ciuffi sul computer (a passi di 
 
 Che cosa cresce lo dice la classe del suolo (`public/data/suolo.webp`, `src/classi.ts`): sull'erba prato di 4-9 cm con poche altre cose; sull'incolto erba secca di 22-45 cm, prato giallo e steli; sulla terra qualche stelo e rosetta; sulla ghiaia quasi niente. Lungo i bordi pavimentati e ai piedi dei muri crescono erbacce, rosette soprattutto. Il colore dipinto è quello dell'erba verde; il tono dato dalla classe lo porta a paglia o a polvere dove il suolo è secco.
 
-Dove non cresce nulla: asfalto, lastre, cemento e case secondo la classe; entro 0,9 m da una strada o da un sentiero delle tavole di `src/roadSurface.ts`; sotto ostacoli (case, auto, lampioni); sui marciapiedi rialzati vicino alle strade (altezza del cammino sopra il terreno). Ai bordi pavimentati le erbacce restano a mezzo metro. Il lettore delle classi occupa 3,4 MB e si legge una volta, in blocchi di righe.
+Dove non cresce nulla: asfalto, lastre, cemento e case secondo la classe; entro 0,9 m da una strada o da un sentiero delle tavole di `src/roadSurface.ts`; sotto ostacoli (case, auto, lampioni) e masse di arbusti; sui marciapiedi rialzati vicino alle strade (altezza del cammino sopra il terreno). Ai bordi pavimentati le erbacce restano a mezzo metro. Il lettore delle classi occupa 3,4 MB e si legge una volta, in blocchi di righe.
 
 ## Misure (28 dicembre 2026)
 

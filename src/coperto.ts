@@ -1,8 +1,8 @@
 import * as THREE from 'three'
 import { cityTile } from './areas.ts'
-import { pavingBounds, type pavingReader, type Paving } from './piazzali.ts'
+import { pavingBounds } from './piazzali.ts'
 import { forecourts, stadiCourt } from './roadShader.ts'
-import type { Ground } from './geo.ts'
+import type { Ground, Point } from './geo.ts'
 
 // One bit per square metre of `cityTile`, rows from north to south.
 const west=cityTile.x-cityTile.width/2, north=cityTile.z-cityTile.depth/2, columns=Math.ceil(cityTile.width/8)*8, rows=Math.ceil(cityTile.depth)
@@ -57,12 +57,12 @@ export function coverCourts(bits:Uint8Array,courts:Pick<typeof forecourts[number
   }
 }
 
-export function coverPaving(bits:Uint8Array,pieces:Paving[],paved:ReturnType<typeof pavingReader>) {
+export function coverPolygons(bits:Uint8Array,pieces:{ring:Point[]}[],covered:(x:number,z:number)=>boolean) {
   for (const piece of pieces) {
     const [left,top,right,bottom]=pavingBounds(piece)
     for (let j=Math.max(0,Math.floor(top-north));j<rows && north+j<bottom;j++) {
       for (let i=Math.max(0,Math.floor(left-west));i<columns && west+i<right;i++) {
-        if (paved(west+i+.5,north+j+.5)) bits[(j*columns+i)>>3]|=1<<(i&7)
+        if (covered(west+i+.5,north+j+.5)) bits[(j*columns+i)>>3]|=1<<(i&7)
       }
     }
   }

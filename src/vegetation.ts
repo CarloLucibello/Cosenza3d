@@ -452,7 +452,8 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
 }
 
 /** The plants of the city: those of `trees` and of the river banks, except where they would grow into an obstacle. */
-export function forest(trees: Network['trees'], ground: Ground, mobile: boolean, obstacle: Ground, paved?:(x:number,z:number)=>boolean): Plant[] {
+export function forest(trees: Network['trees'], ground: Ground, mobile: boolean, obstacle: Ground, paved?:(x:number,z:number)=>boolean,
+    shrubs?:Set<Plant>): Plant[] {
   const rand=random(6631)
   const all: Plant[]=[...pending]
   pending.length=0
@@ -474,6 +475,7 @@ export function forest(trees: Network['trees'], ground: Ground, mobile: boolean,
     const r=tree[5]*.73
     if (taken(x,z,tree[5]) || obstacle(x,z)>-Infinity || obstacle(x-r,z)>-Infinity || obstacle(x+r,z)>-Infinity ||
         obstacle(x,z-r)>-Infinity || obstacle(x,z+r)>-Infinity) continue
+    if (kind===kinds.shrub) shrubs?.add(tree)
     all.push(tree)
   }
   return all
