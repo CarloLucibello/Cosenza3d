@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
 import { instances, sectors, type Spot } from './instances.ts'
 import { frame } from './places/kit.ts'
-import { center, city, contains, east, north, west } from './areas.ts'
+import { center, city, contains, east, north, rende, west } from './areas.ts'
 import type { roadSurface } from './roadSurface.ts'
 import { footprint, randomCar, vehicles } from './auto.ts'
 import { nearestWalk } from './walk/route.ts'
@@ -88,8 +88,8 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
   for (const road of network.roads) {
     const [path,width]=road, kind=streets?.kinds.get(road)
     if (kind && !['street','single','avenue','magna','stadi','umberto'].includes(kind)) continue
-    // The motorway, and east the state road 107.
-    if ((area===west || area===north) && width===11 || area===east && width>=9) continue
+    // The motorway, and the state road 107 in Rende and east.
+    if ((area===west || area===north || area===rende) && width===11 || area===east && width>=9) continue
     if (width<7.5 && width!==5.1) continue
     const wide=width>=7.5
     let lamp=wide?9+11*rng():Infinity, car=6+rng()*(wide?12:32)

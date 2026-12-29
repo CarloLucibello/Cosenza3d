@@ -792,6 +792,330 @@
       "risoluzione": 0.34,
       "accuratezza": 8.47,
       "sha256": "c2678259894ad3d98ab1c0055fae96494ec8f8e4c377a0d06056b5bb1ae69c85"
+    },
+    "q1": {
+      "nome": "PalaPirossigeno e SS 107",
+      "nota": "Autostrada e statale con rampa ad anello, capannoni bianchi, palazzetto e campi da calcio.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "94481b8bfb90f61bfbdd4caf2b120c4f5e3f464d3aeb798ecbf9d6e8ae313622"
+    },
+    "q2": {
+      "nome": "Aree di servizio dell’A2",
+      "nota": "Due aree di sosta ai lati dell’autostrada, statale parallela a ovest e palazzine a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "ff5dc6bf86ebd15450b4ad99c5b746a5815f0f679b4be053585cde0fa6a0e2d0"
+    },
+    "q3": {
+      "nome": "Cantiere di via Londra",
+      "nota": "Campi fra statale e autostrada, grandi sterri a est e palazzine bianche a sud-ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "1f8a4c612d06242b12e1f39ae0eeb7306c96faa91eee6c0b2fe567c63fcefc09"
+    },
+    "q4": {
+      "nome": "Viale dei Giardini",
+      "nota": "Palazzine bianche sfalsate, bosco lungo il torrente e autostrada che scavalca una strada alberata.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "352a81435c2f8e7977abd27038d3014bdcce2304a77d8b4c9507715e9c7b4551"
+    },
+    "q5": {
+      "nome": "Via Carlo Carrà",
+      "nota": "Tetti in coppi e ville bianche lungo la via e le traverse, bosco fitto a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "9c7ef44919a12df86feec913b5ef0a84546ee8c927ce33f80bfbe43be4979407"
+    },
+    "q6": {
+      "nome": "Via Benvenuto Cellini",
+      "nota": "Bosco fitto al centro, case a schiera a sud-ovest e ville con piscine a sud-est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "9cac3f55acc2619fbcec73fdb3691974262120569b39a58c12ba6ed5cd33c1ac"
+    },
+    "r1": {
+      "nome": "Villaggio Europa",
+      "nota": "Lunghi palazzi bianchi ricurvi fra prati e vialetti, campetti al centro e rotatorie a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "c6ba9083d1b25825c21ad88f81d58ea2e5201fab10b8f8a0dc73d28d59b8e5aa"
+    },
+    "r2": {
+      "nome": "Via Atene",
+      "nota": "Palazzi in curva dai tetti rossi, edificio a semicerchio con pannelli solari e villette a ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "13e8a04ace0516e64ddbc91b2c897f30335d12bf57eedfebc5de0676467c18de"
+    },
+    "r3": {
+      "nome": "Via Mosca",
+      "nota": "Giostre e carovane di un luna park a est, case in linea e un cantiere a ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "77196e8e4a160ab89f1ae8f91a80239a0c7e47f04e21af49ccd5187c89cc5f06"
+    },
+    "r4": {
+      "nome": "Chiappetta Sport Village",
+      "nota": "Parco lungo il torrente, campi da tennis, capannone a sei volte bianche e palazzine isolate.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "7c7c515991704dfbf31cdd9f9620825a4efa08a7a9aef75ae8601f4a7e7ed01d"
+    },
+    "r5": {
+      "nome": "Stadio Marco Lorenzon",
+      "nota": "Due campi da calcio affiancati, autostrada a ovest, rotatoria a sud e isolati regolari a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "e0685bcc7e6c615eca594ab0eb11031f16694540dfd6952a84f9ff0d2c855cc5"
+    },
+    "r6": {
+      "nome": "Scuola elementare Stancati",
+      "nota": "Autostrada in diagonale, grandi coperture chiare e corpi curvi a est, ville e bosco a ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "8549477712c1cb1a0bad7aee4be9bbc70830c8201f66a8c4998fcf3eb7acc929"
+    },
+    "s1": {
+      "nome": "Municipio e piazza San Carlo",
+      "nota": "Chiesa circolare, edificio ad anello con pannelli solari, isolati di palazzi e prati a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "7822fc01d40708241e72ed69e76ef4f6773f6f2c224614d91ecc2e3e4d59752b"
+    },
+    "s2": {
+      "nome": "Via Rossini",
+      "nota": "Palazzi chiari attorno alle corti, grande prato alberato a est e supermercato a sud-est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "642e80eb2b7beffdb23d93915095451558cce6f81580347ebbf421bf68cc66e2"
+    },
+    "s3": {
+      "nome": "Surdo e area del CNR",
+      "nota": "Fascia alberata del torrente fra palazzi a corte, vasca circolare e parcheggi a sud-est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "f0f8889a32f911d8a52f275527e7a08a6808900042556f73fcd6fa29b9e5b56b"
+    },
+    "s4": {
+      "nome": "Via Don Minzoni",
+      "nota": "Quattro palazzine gemelle dai tetti rossi, un grande capannone bruno e una gru di cantiere.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "af7f9182367749ca6b77a6a04742a1b8f8fe53db45ed786d80ce6f19f1744b38"
+    },
+    "s5": {
+      "nome": "Sant’Antonio di Padova",
+      "nota": "Isolati a corte, chiesa dal tetto verde a spioventi, parcheggi e piazza lastricata a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "e815de7bc8ab6297fb7887a7b8f31a8052d8dadf45eec83ccc202076619934bd"
+    },
+    "s6": {
+      "nome": "Piazza della Libertà",
+      "nota": "Strada curva a nord, palazzi fra viali alberati e centro commerciale con aiuola verde a sud-ovest.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "46708e3a65f77bffddfde83046d94afa537704a9873e82c1e4c8a16d87384109"
+    },
+    "t1": {
+      "nome": "Ferrovia sul Surdo",
+      "nota": "Binari in diagonale con un ponte, prati e boschi lungo il torrente e case a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "02f4c5671caa15eead632ad191ae2d29de6db94f449305b0d7acb253a7819e43"
+    },
+    "t2": {
+      "nome": "Prati di viale Principe",
+      "nota": "Viale con due rotatorie a ovest, ampi prati, un piccolo rudere e la ferrovia obliqua.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "35c08eab94a8ab9155db0e9111fa232d8fdb5ed8181dfa989b1a8f4ae880dcbf"
+    },
+    "t3": {
+      "nome": "Via Fratelli Salerno",
+      "nota": "Grandi edifici con parcheggi accanto al viale, prato con ulivi a nord e case a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "1a8cc3b8b00259db644c24b4405af27fa53298500bf3febdfc5ed8470b7236b4"
+    },
+    "t4": {
+      "nome": "Rotatorie di viale Principe",
+      "nota": "Due rotatorie sul viale, campetti a ovest, prati a est e un deposito di materiali chiari.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "1971d515fb87169140e4ab09846a7fdfbf8107fe84a8d5f196789584ec03b4d5"
+    },
+    "t5": {
+      "nome": "Istituto tecnico Cosentino",
+      "nota": "Lungo edificio scolastico obliquo con campetto, viale alberato al centro, case e campi a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "ee25756ad2f4698bed02aaaa4ad715328850c121a7566eee27df1230a4ec6368"
+    },
+    "t6": {
+      "nome": "Ipercoop e viale Principe",
+      "nota": "Supermercato con pannelli solari e parcheggio, rotatoria sotto un cavalcavia, cantiere e vasche verdi.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "602d6deed549b6d32a27f40b8964c9962e9a1bfa7f1cf5a6a45810504b36d879"
+    },
+    "u1": {
+      "nome": "Via Santa Rosa",
+      "nota": "Gruppi di case lungo la strada e lunghe strisce di campi, una arata, verso sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "6c9eea118f97481e1019629e9bb721b1c5bfe0cdefd1283e5f8f5ba3bf99d5d0"
+    },
+    "u2": {
+      "nome": "Campi di via Santa Rosa",
+      "nota": "Prati divisi da siepi e filari, case raccolte a ovest e strada sul margine est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "769ed56fc5176648f92c77583f3cfa21a30ae86a0c0dd7710077192da845b593"
+    },
+    "u3": {
+      "nome": "Via Sant’Umile e ferrovia",
+      "nota": "Binari e strada si incrociano accanto a un impianto elettrico, un recinto sterrato e filari.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "f1b511100ac007d67be3878c216a9898fa8f961b8071e32ef51a7714c7627e96"
+    },
+    "u4": {
+      "nome": "Piazzale di via Santa Chiara",
+      "nota": "Ampio spiazzo sterrato e recintato, case lungo la strada, ferrovia in curva e bosco a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "d0ce9e7ed5ef684469d44cc69b0df601c6fae3c22e2835d9737418e89aaa251e"
+    },
+    "u5": {
+      "nome": "Case di via Santa Chiara",
+      "nota": "Gruppi di case fra strada e ferrovia, campo arato a sud-ovest e bosco fitto a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "d4fc56e87a9af5a04145a07cd929b790356dceabba6854229d3c5faa18d1cbb1"
+    },
+    "u6": {
+      "nome": "Parco acquatico Santa Chiara",
+      "nota": "Grande vasca circolare verde, torrente alberato in diagonale, ferrovia e capannoni con mezzi in sosta.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "5cfce8aee3f089c69a0f41952b869cbdbe1f62c216579f3029601022a8e82fde"
+    },
+    "v1": {
+      "nome": "Pista di via Sant’Umile",
+      "nota": "Tracciato tortuoso di terra battuta a nord-est, bosco fitto, prati e distributore lungo la strada.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "111cc0df1a84751b3015a82e7bf860d769eab1df63327430013ac90152b86c16"
+    },
+    "v2": {
+      "nome": "Crati e prati di Sant’Umile",
+      "nota": "Fiume dall’acqua marrone fra gli alberi, grande prato e piazzale con cumuli di inerti a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "93be9e0df342cdd1f978faced296ad4b9ac0ac6a445f2289845ed68c4d9b6604"
+    },
+    "v3": {
+      "nome": "Anse del Crati",
+      "nota": "Il fiume serpeggia nel bosco fitto, con la curva di una pista sterrata a sud-est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "d00dbdcaf1555a56577fc8f575c0240c6a79951f865a6fe6e8c005190b479b0d"
+    },
+    "v4": {
+      "nome": "La Duchessa Ricevimenti",
+      "nota": "Pista ovale sterrata, campi a filari, il Crati a ovest e un complesso con parcheggio a sud.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "3ceb1a6ce4a6efa6f5164187bab292ca00c01d983f9d77dd5c32390df84b3fd2"
+    },
+    "v5": {
+      "nome": "Provinciale Riva Destra Crati",
+      "nota": "Cumuli di sabbia e ghiaia fra capannoni, il fiume a ovest e la strada a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "53f305b5bbfe5c9520ebabc9672d6038d5375931fc7b32afa18d27eafe088cbd"
+    },
+    "v6": {
+      "nome": "Eco centro di Vaglio Lise",
+      "nota": "Il Crati nel bosco, lungo capannone presso i binari a ovest e coperture con pannelli a est.",
+      "autore": "Vantor",
+      "data": "2025-10-10",
+      "risoluzione": 0.34,
+      "accuratezza": 8.47,
+      "sha256": "e3e833d0ab568ecf105288b9b098d53194f56db91e81d0d8f4cad989935968e1"
     }
   }
 }

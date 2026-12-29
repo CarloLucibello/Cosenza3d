@@ -12,7 +12,7 @@ let versione
 function versionePosa() {
   const hash = createHash('sha256')
   const dati = ['buildings.json', 'network.json', 'terrain.bin', 'valley.bin',
-    ...['ovest', 'nord', 'est', 'collegamento'].flatMap(x => [x + '.json', x + '.bin'])]
+    ...['ovest', 'nord', 'est', 'rende', 'collegamento'].flatMap(x => [x + '.json', x + '.bin'])]
   const terreno = ['geo', 'areas', 'riverbed', 'numeri', 'duomo/piazza', 'duomo/plan', 'duomo/rilievo']
   for (const file of [...terreno.map(x => 'src/' + x + '.ts'), ...dati.map(x => 'public/data/' + x),
     ...['segmenti.py', 'automatica.mjs', 'citta.mjs', 'geometria.mjs', 'spigoli.mjs', 'posa.mjs'].map(x => 'scripts/facciate/' + x)])

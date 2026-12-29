@@ -21,7 +21,7 @@ from shapely.ops import unary_union
 import buildings as building_data
 import canopy
 from footprints import ORIGIN_E, ORIGIN_N, records
-from streets import PALETTE, WIDTHS, download, fbm, mix, smooth
+from streets import PALETTE, VALLEY, VALLEY_SCALE, WIDTHS, download, fbm, mix, smooth
 from terrain import near_grid, save
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -39,13 +39,15 @@ class Sheet(NamedTuple):
 SHEET = Sheet("collegamento", (-3420, -3120, 750, 750), (4096, 3800))
 NORTH = Sheet("nord", (-2300, -4660, 750, -2560), (3072, 2112))  # drawn by scripts/nord.py
 EAST = Sheet("est", (420, -1380, 1680, 720), (1260, 2100))  # drawn by scripts/est.py
+RENDE = Sheet("rende", (-2700, -7060, 350, -4060), (3072, 3024))  # drawn by scripts/rende.py
+SHEETS = (SHEET, NORTH, EAST, RENDE)
 X0, Z0, X1, Z1 = SHEET.bounds
 STEP = 5
 QUERY = """[out:json][timeout:120][bbox:39.2825,16.219,39.319,16.268];
 (way[highway];way[waterway];way[landuse];way[natural~"^(water|wood|scrub|grassland)$"];
 way[leisure~"^(park|garden|pitch)$"];way[railway=rail];way[place=square];);out geom;"""
 TILE = box(X0, Z0, X1, Z1)
-DRAWN = unary_union((TILE, box(*NORTH.bounds), box(*EAST.bounds)))  # the sheets with houses of their own
+DRAWN = unary_union([box(*sheet.bounds) for sheet in SHEETS])  # the sheets with houses of their own
 DETAILS = unary_union((box(-500, -500, 500, 500), box(-770, -1520, 0, -450),
                        box(-3180, -2820, -780, -1560)))
 WEST_NETWORK = box(-3420, -3120, -540, -1320)
@@ -216,10 +218,10 @@ def measured_ground(sheet, cover, dem, urban, lawn):
 def valley_colors(sheet):
     """The far texture of scripts/streets.py under the whole sheet, to meet it at the edge."""
     valley = Image.open(DATA / "valley.webp").convert("RGB")
-    k = valley.width / 12000
+    k = VALLEY_SCALE
     (x0, z0, x1, z1), (cols, rows) = sheet.bounds, sheet.size
     return np.asarray(valley.transform(sheet.size, Image.Transform.AFFINE, (
-        (x1 - x0) / cols * k, 0, (x0 + 6000) * k, 0, (z1 - z0) / rows * k, (z0 + 6000) * k), Image.Resampling.BILINEAR), np.float32)
+        (x1 - x0) / cols * k, 0, (x0 - VALLEY[0]) * k, 0, (z1 - z0) / rows * k, (z0 - VALLEY[1]) * k), Image.Resampling.BILINEAR), np.float32)
 
 
 def texture(sheet, items, roads, rivers, areas, dem, cover):
@@ -240,7 +242,7 @@ def texture(sheet, items, roads, rivers, areas, dem, cover):
     # Next to the valley the ground takes its colours, so that the sheets meet it without a seam.
     xs, zs = x0 + np.arange(cols) * (x1 - x0) / cols, z0 + np.arange(rows) * (z1 - z0) / rows
     across = np.maximum.reduce([np.minimum(np.minimum(xs - west, east - xs)[None, :], np.minimum(zs - north, south - zs)[:, None])
-                                for west, north, east, south in (SHEET.bounds, NORTH.bounds, EAST.bounds)])
+                                for west, north, east, south in (sheet.bounds for sheet in SHEETS)])
     reach = smooth(across, 0, FADE).astype(np.float32)[..., None]
     lawns = Image.new("L", sheet.size)
     lawn_draw = ImageDraw.Draw(lawns)

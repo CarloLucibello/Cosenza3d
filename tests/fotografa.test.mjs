@@ -88,7 +88,7 @@ const catalog = catalogo()
 const accepted = id => Object.keys(coperturaPubblica({ [id]: 1 }, catalog)).length === 1
 
 test('riferimenti e settori della mappa sono quelli accettati dalla raccolta', () => {
-  assert.ok(atlas.places.length > 200 && atlas.sectors.length === 88)
+  assert.ok(atlas.places.length > 200 && atlas.sectors.length === 124)
   for (const { id } of atlas.places) assert.ok(/^[a-z0-9_-]{1,140}$/.test(id) && accepted(id), id)
   for (const { key } of atlas.sectors) assert.ok(accepted('settore-' + key), key)
 })

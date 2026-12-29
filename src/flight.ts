@@ -58,11 +58,19 @@ export function tourPose(seconds:number,route:Route='centro'):Pose {
   return {x:get(1),y:get(2),z:get(3),heading:get(4),pitch:get(5)}
 }
 
-// Allowed interval along one axis (0 east, 1 south) for a given position on the other.
-function reach(area:Area,axis:0|1,other:number) {
+/** Allowed interval along one axis (0 east, 1 south) around `at`, for a given position on the other. Parts that touch make one interval. */
+function reach(area:Area,axis:0|1,other:number,at:number) {
   const spans=(area.parts ?? [area]).map(({x,z,width,depth})=>[[x,width/2],[z,depth/2]])
-  const open=spans.filter(s=>Math.abs(other-s[1-axis][0])<=s[1-axis][1]).map(s=>s[axis])
-  return [Math.min(...open.map(([c,half])=>c-half)),Math.max(...open.map(([c,half])=>c+half))]
+  const open=spans.filter(s=>Math.abs(other-s[1-axis][0])<=s[1-axis][1])
+    .map(s=>[s[axis][0]-s[axis][1],s[axis][0]+s[axis][1]]).sort((p,q)=>p[0]-q[0])
+  const joined:number[][]=[]
+  for (const [from,to] of open) {
+    const last=joined.at(-1)
+    if (last && from<=last[1]+.001) last[1]=Math.max(last[1],to)
+    else joined.push([from,to])
+  }
+  const away=([from,to]:number[])=>Math.max(from-at,at-to)
+  return joined.reduce((p,q)=>away(q)<away(p)?q:p)
 }
 export function insideArea(area:Area,x:number,z:number):Point {
   if (contains(area,x,z)) return [x,z]
@@ -216,7 +224,7 @@ export class Flight {
     const h=dt/steps
     for (let i=0;i<steps;i++) {
       let x=p.x+this.vx*h, z=p.z+this.vz*h
-      const [west,east]=reach(this.area,0,p.z)
+      const [west,east]=reach(this.area,0,p.z,p.x)
       if (x<west || x>east) {
         this.warning='Limite dell’area di volo'
         this.vx=0
@@ -225,7 +233,7 @@ export class Flight {
       const pass=(ex:number,ez:number)=>this.obstacle(ex,ez)+1.5<=p.y+.001
       if (pass(x,p.z)) p.x=x
       else { this.vx=0; this.warning='Ostacolo · Prendi quota' }
-      const [north,south]=reach(this.area,1,p.x)
+      const [north,south]=reach(this.area,1,p.x,p.z)
       if (z<north || z>south) {
         this.warning='Limite dell’area di volo'
         this.vz=0

@@ -12,10 +12,10 @@ const dem=name=>{
   return new Int16Array(buf.buffer,buf.byteOffset,buf.byteLength/2)
 }
 const network=JSON.parse(data('network.json'))
-const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),dem('est'))
-const west=json('ovest'), link=json('collegamento'), upper=json('nord'), east=json('est')
+const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),dem('est'),dem('rende'))
+const west=json('ovest'), link=json('collegamento'), upper=json('nord'), east=json('est'), suburb=json('rende')
 const styles=process.argv.includes('--styles')?JSON.parse(readFileSync(0,'utf8')):JSON.parse(data('marciapiedi.json')).styles
-const terrain=streetTerrain(westGround(dem('ovest'),historic.ground),[network,link,west,upper,east],styles)
+const terrain=streetTerrain(westGround(dem('ovest'),historic.ground),[network,link,west,upper,east,suburb],styles)
 const ground=rampGround(terrain.ground)
 
 const left=city.x-city.width/2, north=city.z-city.depth/2, cols=city.width+1, rows=city.depth+1

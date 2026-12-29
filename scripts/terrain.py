@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import math
 import ssl
+import sys
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -35,21 +36,21 @@ ORIGIN_E = 608550.0
 ORIGIN_N = 4349660.0
 # Local bounds of the detailed grid, the same as `centerTile` in src/areas.ts.
 NEAR = (-990, -1740, 750, 750)
-VALLEY = (-6000, -6000, 6000, 6000)
+VALLEY = (-6000, -10500, 6000, 6000)  # `valleyTile` in src/areas.ts
 CASTLE = {"10d8a800217e4421-0", "10d8a800217e4421-1"}  # its platform is ground, seen by the LiDAR
 
 
 def get_source() -> Path:
     CACHE.mkdir(parents=True, exist_ok=True)
-    path = CACHE / "tinitaly_1_1_cosenza_32632.tif"
+    path = CACHE / "tinitaly_1_1_cosenza_rende_32632.tif"
     if path.exists() and path.stat().st_size > 1_000_000:
         return path
 
     transform = Transformer.from_crs(32633, 32632, always_xy=True)
     corners = [
-        transform.transform(ORIGIN_E + dx, ORIGIN_N + dn)
-        for dx in (-6100, 6100)
-        for dn in (-6100, 6100)
+        transform.transform(ORIGIN_E + x, ORIGIN_N - z)
+        for x in (VALLEY[0] - 100, VALLEY[2] + 100)
+        for z in (VALLEY[1] - 100, VALLEY[3] + 100)
     ]
     left = math.floor((min(x for x, _ in corners) - 30) / 10) * 10
     right = math.ceil((max(x for x, _ in corners) + 30) / 10) * 10
@@ -68,7 +69,7 @@ def get_source() -> Path:
     )
     url = f"{WCS}?{params}"
     print(f"Scarico ritaglio TINITALY WCS: E {left:.0f}–{right:.0f}, N {bottom:.0f}–{top:.0f} (EPSG:32632)")
-    request = urllib.request.Request(url, headers={"User-Agent": "Cosenza3D terrain preparation"})
+    request = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
     context = ssl.create_default_context(cafile=certifi.where())
     with urllib.request.urlopen(request, timeout=120, context=context) as response, path.open("wb") as out:
         while chunk := response.read(1024 * 1024):
@@ -161,6 +162,8 @@ def far_grid(source: Path, step: int = 30) -> np.ndarray:
 
 def main() -> None:
     source = get_source()
+    if sys.argv[1:] == ["--valle"]:  # only the ground around the city
+        return save(far_grid(source), 30, ROOT / "public/data/valley.bin")
     save(near_grid(NEAR), 5, ROOT / "public/data/terrain.bin")
     save(far_grid(source), 30, ROOT / "public/data/valley.bin")
 

@@ -1,5 +1,5 @@
 import { Box3, Group, Vector3, type Scene } from 'three'
-import { type Area, contains, east, north } from './areas.ts'
+import { type Area, contains, east, north, rende } from './areas.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import type { LinkDistrict } from './collegamento.ts'
@@ -44,6 +44,11 @@ function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildi
 export function buildNorth(scene:Scene,data:LinkDistrict,near:Building[],ground:Ground,mobile:boolean) {
   const places=import.meta.glob<Place>('./places/nord/*.place.ts',{eager:true,import:'default'})
   return buildDistrict(scene,north,places,data,near,ground,mobile,mobile?900:2600)
+}
+
+export function buildRende(scene:Scene,data:LinkDistrict,near:Building[],ground:Ground,mobile:boolean) {
+  const places=import.meta.glob<Place>('./places/rende/*.place.ts',{eager:true,import:'default'})
+  return buildDistrict(scene,rende,places,data,near,ground,mobile,mobile?900:2600)
 }
 
 export function buildEast(scene:Scene,data:LinkDistrict,near:Building[],ground:Ground,mobile:boolean) {

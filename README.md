@@ -2,7 +2,7 @@
 
 **[Visita il sito di Cosenza3d](https://carlolucibello.github.io/cosenza3d-play/)** · [Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Contribuisci](https://carlolucibello.github.io/cosenza3d-play/contribuisci.html)
 
-Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000, lungo via degli Stadi, a nord fino a Torre Alta e alla stazione di Vaglio Lise e a est fino a Casali e al cimitero, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
+Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000, lungo via degli Stadi, a nord fino a Vaglio Lise e a Rende, e a est fino a Casali e al cimitero, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
 
 ![Vista dal drone alla partenza, sopra la confluenza del Crati e del Busento](docs/volo/partenza.jpg)
 
@@ -63,6 +63,14 @@ A nord del centro la mappa continua oltre il Tribunale, fra il Campagnano e il C
 ![La stazione di Vaglio Lise vista dal drone](docs/volo/vaglio-lise.jpg)
 
 [Zona nord, fonti e dettagli](docs/places/zona-nord.md)
+
+### Rende
+
+Oltre Torre Alta la mappa entra a Rende, fra l’autostrada A2 e il Crati, da Commenda a Villaggio Europa. Nella mappa scegli **Rende** per partire da via Pietro Mascagni, dal municipio, dal PalaPirossigeno o dallo stadio Marco Lorenzon. Anche qui la camminata è libera.
+
+![Via Pietro Mascagni e Villaggio Europa visti dal drone](docs/volo/rende.jpg)
+
+[Zona di Rende, fonti e dettagli](docs/places/zona-rende.md)
 
 ### Casali e il cimitero
 
@@ -143,7 +151,7 @@ Dal sito apri **Contribuisci** e scegli da dove cominciare.
 
 ![Pagina Contribuisci, con le tre strade e la mappa fotografica](docs/volo/sito-contribuisci.jpg)
 
-La mappa mostra gli 88 settori dell’atlante. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
+La mappa mostra i 124 settori dell’atlante. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
 
 Attiva **Punti di scatto** per vedere dove sono state riprese le foto con una posizione pubblicata. Quando la direzione è documentata, la freccia indica verso dove puntava la fotocamera. Seleziona un punto per aprire il riferimento e la fonte.
 
@@ -167,7 +175,7 @@ Per elaborare insieme le serie estratte, `npm run serie -- .cache/raccolta/` cer
 
 ### Confrontare il gioco con le foto
 
-Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 88 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini e affiancarle alle viste del gioco nella galleria locale. Per riprendere la stessa foto dopo una modifica al gioco, usa il [comando per aggiornare le coppie](docs/riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto).
+Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 124 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini e affiancarle alle viste del gioco nella galleria locale. Per riprendere la stessa foto dopo una modifica al gioco, usa il [comando per aggiornare le coppie](docs/riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto).
 
 Per ricavare una texture da una foto autorizzata, prova la [selezione assistita dei materiali a Piazza Kennedy](docs/volo/materiali-facciate/README.md). Per misurare il lavoro di ricostruzione e confrontare due build senza indicare quale sia la nuova, segui la [procedura di verifica delle facciate](docs/verifica-fronti/README.md).
 
@@ -177,7 +185,7 @@ Quando una foto comprende più case, usa `npm run isolati -- controlla docs/veri
 
 ## Stato della demo
 
-L’area esplorabile copre **circa 17,1 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise, Casali e il cimitero. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
+L’area esplorabile copre **circa 23,1 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise, Rende da Commenda a Villaggio Europa, Casali e il cimitero. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
 
 Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Per le [facciate generate](docs/places/facciate-per-epoca.md) il gioco usa epoca, uso e numero di piani. Il censimento indica le epoche per zona, quindi quella attribuita a una singola casa può essere imprecisa. Le [strade](docs/places/strade.md) seguono il rilievo, con strisce pedonali agli attraversamenti segnalati in mappa. I [marciapiedi](docs/marciapiedi.md) seguono OpenStreetMap dove li segnala e una regola nel resto della città moderna. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi lungo la passeggiata sono indicativi. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati. [Corso Telesio](docs/places/corso-telesio.md)
 

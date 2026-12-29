@@ -8,9 +8,11 @@ export const west:Area={x:-1980,z:-2190,width:2280,depth:1140}
 export const north:Area={x:-750,z:-3530,width:2500,depth:1540}
 /** The cemetery, Casali and the left bank of the Crati upstream of the old town. */
 export const east:Area={x:950,z:-300,width:900,depth:1600}
+/** Rende from Commenda to Villaggio Europa, between the motorway and the Crati. */
+export const rende:Area={x:-1150,z:-5500,width:2500,depth:2400}
 /** The first area of the game, up to z = -2760: the grid of the 56 original sectors of the atlas follows it. */
 export const south:Area={x:-1310,z:-1130,width:3620,depth:3260}
-export const city:Area={x:-860,z:-1900,width:4520,depth:4800,parts:[south,north,east]}
+export const city:Area={x:-860,z:-3100,width:4520,depth:7200,parts:[south,north,east,rende]}
 export const oldTownTile:Area={...oldTown,width:1500,depth:1500}
 export const corsoTile:Area={x:-375,z:-1095,width:1230,depth:1290}
 export const centerTile:Area={x:-120,z:-495,width:1740,depth:2490,parts:[oldTownTile,corsoTile]}
@@ -18,8 +20,11 @@ export const westTile:Area={x:-1980,z:-2220,width:2880,depth:1800}
 export const linkTile:Area={x:-1335,z:-1185,width:4170,depth:3870}
 export const northTile:Area={x:-775,z:-3610,width:3050,depth:2100}
 export const eastTile:Area={x:1050,z:-330,width:1260,depth:2100}
-/** The ground measured at 5 m, in data/collegamento.bin, data/nord.bin and data/est.bin. */
-export const cityTile:Area={x:-870,z:-1955,width:5100,depth:5410,parts:[linkTile,northTile,eastTile]}
+export const rendeTile:Area={x:-1175,z:-5560,width:3050,depth:3000}
+/** The ground measured at 5 m, in data/collegamento.bin, data/nord.bin, data/est.bin and data/rende.bin. */
+export const cityTile:Area={x:-870,z:-3155,width:5100,depth:7810,parts:[linkTile,northTile,eastTile,rendeTile]}
+/** The ground at 30 m around the city, in data/valley.bin and data/valley.webp. */
+export const valleyTile:Area={x:0,z:-2250,width:12000,depth:16500}
 
 /** Distance from the edge, positive inside. */
 export function inset(area:Area,x:number,z:number):number {

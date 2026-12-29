@@ -95,7 +95,7 @@ test('la home e il gioco dichiarano l’area esplorabile calcolata sui rettangol
 
 test('le immagini della home sono leggere e, tranne la prima, si caricano solo quando servono', () => {
   const images = [...text('index.html').matchAll(/<img\b[^>]*>/g)].map(([tag]) => tag).filter(tag => !tag.includes('drone.svg'))
-  assert.equal(images.length, 6)
+  assert.equal(images.length, 7)
   let bytes = 0
   for (const tag of images) {
     const src = tag.match(/src="([^"]+)"/)[1]

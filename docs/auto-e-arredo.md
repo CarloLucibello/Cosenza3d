@@ -39,7 +39,7 @@ I livelli di un'auto hanno la stessa zona, e la soglia è la distanza dalla zona
 `scripts/auto.py` ripete tutto dalle tessere dell'ortofoto AGEA 2024 (CC BY 4.0):
 
 ```sh
-uv run --script scripts/auto.py rileva        # SAM 3.1 "car", 214 blocchi di 300 m, circa 9 minuti e 3 GB di GPU
+uv run --script scripts/auto.py rileva        # SAM 3.1 "car", 286 blocchi di 300 m, circa 13 minuti e 3 GB di GPU
 uv run --script scripts/auto.py spostamenti   # scarto dell'ortofoto dalle sagome degli edifici (colori.py), circa 2 minuti
 uv run --script scripts/auto.py esporta       # registra, allinea e scrive public/data/auto.bin e auto.json, 3 secondi
 uv run --script scripts/auto.py confronto [file]   # auto del gioco contro i rilevamenti nei 20 riquadri della revisione
@@ -50,7 +50,7 @@ Le tessere stanno in `.cache/agea/` (le scarica `scripts/colori.py`). Ogni rilev
 
 `esporta`: porta le auto nel gioco con lo scarto di ciascun blocco (una griglia di 50 m, con i vicini che votano insieme) e, dove le auto lo mostrano, con un secondo spostamento di al più 3 m che le mette sulle corsie di sosta delle strade del gioco; scarta quelle dentro gli edifici, quelle in mezzo alla carreggiata (in marcia), quelle dentro le rotatorie e agli incroci (a meno che non siano in fila al bordo di un braccio); allinea alla strada quelle entro 16° dal parallelo e dal perpendicolare, e porta le file nei parcheggi a un orientamento comune; tiene 0,3 m fra i rettangoli; sceglie la carrozzeria dalla lunghezza e la vernice dal tetto. L'ortofoto mostra bene bianco, grigi, nero e blu, male il rosso e i colori rari: ciò che manca si sorteggia nelle proporzioni del traffico (bianco 30%, argento 14, grigio 10, grigio scuro 4, nero 17, blu 9, rosso 8, verde 3, beige 2, marrone 1, giallo 1).
 
-`auto.bin` ha sei byte per auto, una colonna dopo l'altra: x e z in decimetri dall'angolo (due byte ciascuno), direzione in 256 passi, carrozzeria e vernice. 19.862 auto, 119 kB.
+`auto.bin` ha sei byte per auto, una colonna dopo l'altra: x e z in passi di 12,5 cm dall'angolo nord-ovest (due byte ciascuno), direzione in 256 passi, carrozzeria e vernice. 25.646 auto, 154 kB.
 
 La costruzione della città (`src/citta.ts`, `src/auto.ts`) toglie ancora le auto sui marciapiedi (le fa scivolare verso la strada fino a 1,2 m e le gira un poco, altrimenti le scarta; restano quelle del tutto su una pavimentazione larga), sopra le pareti, sulla passeggiata guidata, nelle zone pedonali, nei punti dove si atterra a piedi e sui pendii ripidi. Via Isonzo, il municipio e le file dell'ovest restano a mano. Dove nessuna auto è stata vista entro 24 m restano le auto a caso di prima.
 

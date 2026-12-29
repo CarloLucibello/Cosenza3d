@@ -46,3 +46,14 @@ export const eastVisits = [
   {id:'stazione-casali',name:'Stazione di Casali',x:649,z:153,lift:12,pose:{x:600,y:285,z:215,heading:38,pitch:-23},
     walk:{x:634,z:157.6,heading:98,pitch:3},label:['Stazione',0,60] as Caption},
 ]
+
+export const rendeVisits = [
+  {id:'via-mascagni',name:'Via Pietro Mascagni',x:-1405,z:-6070,lift:12,pose:{x:-1290,y:300,z:-5990,heading:305,pitch:-24},
+    walk:{x:-1397,z:-6070,heading:270,pitch:4},label:['Via Mascagni',0,-24] as Caption},
+  {id:'municipio-rende',name:'Municipio di Rende',x:-1400,z:-6396,lift:14,pose:{x:-1478,y:264,z:-6252,heading:27,pitch:-25},
+    walk:{x:-1424,z:-6352,heading:28,pitch:12},label:['Municipio di Rende',0,-24] as Caption},
+  {id:'palapirossigeno',name:'PalaPirossigeno',x:-2022,z:-6521,lift:14,pose:{x:-1935,y:228,z:-6448,heading:313,pitch:-16},
+    walk:{x:-1968,z:-6522,heading:278,pitch:14},label:['PalaPirossigeno',0,-24] as Caption},
+  {id:'lorenzon',name:'Stadio Marco Lorenzon',x:-1802,z:-4868,lift:10,pose:{x:-1690,y:265,z:-4790,heading:318,pitch:-24},
+    walk:{x:-1768,z:-4852,heading:305,pitch:6},label:['Stadio Lorenzon',0,-24] as Caption},
+]

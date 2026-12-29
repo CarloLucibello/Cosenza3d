@@ -11,7 +11,7 @@ type Condition={zone:THREE.Box3|THREE.Sphere, from:number, to:number}
 type Drawn=THREE.Mesh|THREE.LineSegments
 type Entry={mesh:Drawn, gates:number[], hidden:boolean, key:string, indices:Uint32Array, reach?:Reach}
 
-const photographs=new Set(['city','corso','collegamento','nord','est','ovest','valley'])
+const photographs=new Set(['city','corso','collegamento','nord','est','rende','ovest','valley'])
 // Squares of 250 m for what shows up close, larger ones for what shows from far away.
 const side=(reach:number)=>reach<=500?250:reach<=1000?500:1000
 const round=(v:number,k=1000)=>Math.round(v*k)/k

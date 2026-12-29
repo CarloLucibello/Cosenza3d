@@ -175,9 +175,9 @@ export function vehicles(scene:THREE.Scene,cars:Spot[],mobile:boolean) {
   }
 }
 
-/** The cars read on the orthophoto, the file of public/data/auto.bin: columns of x and z (decimetres from the corner), heading (256 steps) and body and paint, six bytes each. */
+/** The cars read on the orthophoto, the file of public/data/auto.bin: columns of x and z (steps of 0.125 m from the corner), heading (256 steps) and body and paint, six bytes each. */
 export type Detections={count:number,bytes:Uint8Array}
-const corner=[-3120,-4300]
+const corner=[-3120,-6700], unit=.125
 
 /** The colour of a class of paint of public/data/auto.json, with a little dust. */
 function tinted(group:number[],rng:()=>number) {
@@ -263,7 +263,7 @@ export function parked(fleet:Detections,{ground,obstacle,sidewalk,walk,excluded}
   for (let i=0;i<count;i++) {
     const model=flags[i]&7
     if (model>=specs.length) continue
-    const spec=specs[model], first=[corner[0]+x[i]/10,corner[1]+z[i]/10,2*Math.PI*heading[i]/256] as const
+    const spec=specs[model], first=[corner[0]+x[i]*unit,corner[1]+z[i]*unit,2*Math.PI*heading[i]/256] as const
     if (excluded(first[0],first[1])) { dropped.excluded++; continue }
     const moved=settle(first[0],first[1],first[2],spec)
     if (!moved) { dropped.sidewalk++; continue }

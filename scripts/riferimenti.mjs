@@ -38,7 +38,7 @@ export function catalogo() {
     .map(name => ({ ...json(resolve(directory, name)), id: name.slice(0, -5) }))
   zones.push(atlante(json(resolve(directory, 'atlante/settori.json'))))
   const data = name => json(resolve(root, 'public/data', name + '.json'))
-  const buildings = [...data('buildings'), ...['ovest', 'collegamento', 'nord', 'est'].flatMap(name => data(name).buildings)]
+  const buildings = [...data('buildings'), ...['ovest', 'collegamento', 'nord', 'est', 'rende'].flatMap(name => data(name).buildings)]
   const ids = new Set(buildings.flatMap(b => [b.id, b.id.split(':')[0]]))
   verifica(zones, ids)
   return zones
@@ -181,7 +181,7 @@ export function mappa(zones) {
         .map(c => '[' + c.ground.size + '](#' + c.key + ')').join(' | ') + ' |')
     lines.push('')
   }
-  lines.push('Le lettere da I a N coprono la zona nord, da Torre Alta a Vaglio Lise. O e P coprono la zona est, con il cimitero e Casali. Quelle da A ad H il resto della città.', '', 'I riquadri Esri World Imagery si sovrappongono ai bordi: di pochi metri in città, fino a 90 m nelle zone nord ed est. Data, fornitore e precisione si riferiscono al centro del riquadro alla verifica del ' + atlas.verifica + '. Il gioco guarda lo stesso centro dalla quota massima. I bordi visibili dipendono da rilievo e schermo.', '')
+  lines.push('Le lettere da I a N coprono la zona nord, da Torre Alta a Vaglio Lise. O e P coprono la zona est, con il cimitero e Casali. Da Q a V c’è Rende, da Commenda a Villaggio Europa. Quelle da A ad H il resto della città.', '', 'I riquadri Esri World Imagery si sovrappongono ai bordi: di pochi metri in città, fino a 90 m nelle zone nord ed est e a Rende. Data, fornitore e precisione si riferiscono al centro del riquadro alla verifica del ' + atlas.verifica + '. Il gioco guarda lo stesso centro dalla quota massima. I bordi visibili dipendono da rilievo e schermo.', '')
   for (const c of cells) {
     const l = atlas.luoghi[c.key], p = atlas.foto.find(p => p.id === 'settore-' + c.key)
     const links = c.places.map(place => '[' + place.nome + '](../indice.md#' + place.id + ')')

@@ -16,7 +16,7 @@ import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { leafLevels, leafTexture } from './foglie.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
-import { chart, corsoVisits, eastVisits, northVisits, westVisits } from './map.ts'
+import { chart, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './map.ts'
 import { work } from './officina.ts'
 import { uniform } from './ricette.ts'
 import { resolution } from './risoluzione.ts'
@@ -144,7 +144,7 @@ async function start() {
   seconds.value=0
   const draw=photograph(renderer,camera,mobile,seconds)
   // Phones read KTX2 files written by scripts/ortofoto-telefono.py.
-  const sheets=photos(renderer,assets,mobile), names=['city','corso','collegamento','nord','est','valley'] as const
+  const sheets=photos(renderer,assets,mobile), names=['city','corso','collegamento','nord','est','rende','valley'] as const
   const pictures=Promise.all([...names.map(name=>sheets.load(name)),sheets.load('sky',false)])
   pictures.catch(()=>{})
   const folder='citta/', base=new URL(import.meta.env.BASE_URL+folder,location.href).href, worker=reader(base)
@@ -242,7 +242,7 @@ async function start() {
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
   const place=query.get('luogo')
-  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits].find(v=>v.id===place)
+  const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits,...rendeVisits].find(v=>v.id===place)
   const route=query.has('corso')?'corso':'centro'
   const onFoot=query.has('piedi')
   if (onFoot && (query.has('tour') || (!view && !destination && route==='centro'))) {

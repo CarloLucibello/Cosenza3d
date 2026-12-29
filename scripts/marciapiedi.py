@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / ".cache/osm"
 DATA = ROOT / "public/data"
 OUT = DATA / "marciapiedi.json"
-CITY = unary_union((box(-3120, -2760, 500, 500), box(-2000, -4300, 500, -2760), box(500, -1100, 1400, 500)))  # `city` in src/areas.ts
+CITY = unary_union((box(-3120, -2760, 500, 500), box(-2000, -4300, 500, -2760), box(500, -1100, 1400, 500), box(-2400, -6700, 100, -4300)))  # `city` in src/areas.ts
 CENTER = unary_union((box(-860, -860, 860, 860), box(-1100, -1850, 350, -450)))  # roads painted from network.json
 STEP = .5           # fine sampling of the kerb, m
 HIGH, LOW = 14, 3   # cm
@@ -37,6 +37,7 @@ TOWN = 2300  # m² of houses within 50 m, below which only an OSM tag gives a si
 CARRIAGE = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street", "road"}
 BY_RULE = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
 TO_UTM = Transformer.from_crs(4326, 32633, always_xy=True)
+CROSSINGS = {"attraversamenti-citta": "39.28,16.21,39.333,16.279", "attraversamenti-rende": "39.333,16.21,39.359,16.279"}
 
 
 def read(path):
@@ -44,12 +45,12 @@ def read(path):
 
 
 def osm_elements():
-    for name in ("collegamento", "nord", "est", "attraversamenti-citta"):
+    for name in ("collegamento", "nord", "est", "rende", *CROSSINGS):
         extract = CACHE / f"{name}.json"
         if extract.is_file():
             continue
-        if name == "attraversamenti-citta":
-            query = "[out:json][timeout:60][bbox:39.28,16.21,39.333,16.279];node[highway=crossing];out body;"
+        if name in CROSSINGS:
+            query = f"[out:json][timeout:60][bbox:{CROSSINGS[name]}];node[highway=crossing];out body;"
         else:
             query = re.search(r'QUERY = """(.*?)"""', (ROOT / f"scripts/{name}.py").read_text(), re.S)[1]
         tmp = extract.with_suffix(".tmp")
@@ -59,7 +60,7 @@ def osm_elements():
         read(tmp)["elements"]
         tmp.replace(extract)
     ways = {}
-    for name in ("cosenza.json", "rail.json", "ovest.json", "collegamento.json", "nord.json", "est.json"):
+    for name in ("cosenza.json", "rail.json", "ovest.json", "collegamento.json", "nord.json", "est.json", "rende.json"):
         for e in read(CACHE / name)["elements"]:
             if e["type"] == "way" and e.get("geometry"):
                 ways[e["id"]] = e
@@ -161,7 +162,7 @@ def tiles(geom, size=60):
 
 
 def load_roads(ways):
-    network, *districts = (read(DATA / f"{name}.json") for name in ("network", "collegamento", "ovest", "nord", "est"))
+    network, *districts = (read(DATA / f"{name}.json") for name in ("network", "collegamento", "ovest", "nord", "est", "rende"))
     paths = network["roads"] + [r for d in districts for r in d["network"]["roads"]]
     raw = []
     for index, (path, w) in enumerate(network["roads"]):
@@ -256,7 +257,7 @@ def street_kind(road):
 
 
 def road_markings(roads, ways, paths):
-    nodes = read(CACHE / "attraversamenti-citta.json")["elements"]
+    nodes = [n for name in CROSSINGS for n in read(CACHE / f"{name}.json")["elements"]]
     marked = {}
     for n in nodes:
         if n["tags"].get("crossing:markings") in ("yes", "zebra"):

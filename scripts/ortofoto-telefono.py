@@ -30,7 +30,7 @@ ENCODER = CACHE / "basisu_st.wasm"
 SHA256 = "bc5b376989524f585cea72ba12fec524c250780d1622d679c93f1aeb7cd60c16"
 Image.MAX_IMAGE_PIXELS = None
 
-GROUND = ("city", "corso", "collegamento", "ovest", "nord", "est", "valley")
+GROUND = ("city", "corso", "collegamento", "ovest", "nord", "est", "rende", "valley")
 # ETC1S quality 80, effort 6: about 1 MB more to download than the old WebP files. Quality 100 adds
 # 6% of size for 0.3 dB; UASTC is 4 to 5 times larger at the same quality.
 QUALITY, EFFORT = "80", "6"

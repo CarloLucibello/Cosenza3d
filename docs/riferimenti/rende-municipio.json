@@ -1,0 +1,284 @@
+{
+ "zona": "Municipio di Rende e piazza San Carlo Borromeo",
+ "scheda": "rende-municipio",
+ "verifica": "2026-12-29",
+ "luoghi": {
+  "municipio": {
+   "nome": "Municipio di Rende",
+   "tipo": "isolato",
+   "sagome": [
+    "07caab6d1e02440c-0"
+   ],
+   "gioco": [
+    -1436,
+    187,
+    -6323,
+    26,
+    0
+   ],
+   "punto": [
+    -1411,
+    -6382
+   ],
+   "sopralluogo": "Riprendere il lato nord con la scala rossa, i fianchi est e ovest e il cortile."
+  },
+  "san-carlo": {
+   "nome": "Chiesa di San Carlo Borromeo",
+   "tipo": "isolato",
+   "sagome": [
+    "45428579f0aa4a7e-0"
+   ],
+   "gioco": [
+    -1455,
+    190,
+    -6288,
+    343,
+    6
+   ],
+   "punto": [
+    -1484,
+    -6380
+   ],
+   "sopralluogo": "Riprendere il lato nord con la torretta e il tetto lungo e un dettaglio recente della copertura."
+  },
+  "piazza-san-carlo": {
+   "nome": "Piazza San Carlo Borromeo",
+   "tipo": "luogo",
+   "sagome": [],
+   "gioco": [
+    -1540,
+    205,
+    -6300,
+    55,
+    -18
+   ],
+   "punto": [
+    -1466,
+    -6340
+   ],
+   "sopralluogo": "Riprendere la pavimentazione, le aiuole curve e i lampioni attorno alla chiesa."
+  }
+ },
+ "foto": [
+  {
+   "id": "rende-municipio-2009",
+   "viste": {
+    "municipio": "scorcio"
+   },
+   "direzione": "Dal parco a sud-ovest verso il fronte d’ingresso.",
+   "data": "2009-11-18",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Municipio_-_panoramio_(2).jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/32/Municipio_-_panoramio_%282%29.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Blocco scuro a lastre quadrate con vetrata che si allarga sul portale, ali chiare con tre grandi vetrate fra lesene e piano arretrato con finestrelle. Parco ancora in cantiere.",
+   "sha256": "77578e243928886f8020f1751e74ca1df9babc5567fdc4d19950ce6599bb9027"
+  },
+  {
+   "id": "rende-municipio-fronte-2011",
+   "viste": {
+    "municipio": "frontale"
+   },
+   "direzione": "Di fronte all’ingresso, da sud-sud-ovest.",
+   "data": "2011-09-25",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Municipio_-_panoramio_(4).jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Municipio_-_panoramio_%284%29.jpg/1920px-Municipio_-_panoramio_%284%29.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Scritta «Municipio» e stemma a destra della vetrata, due riquadri scuri, cancello nel portale strombato, vialetto in cubetti e bandiere.",
+   "sha256": "97ec6b60154905a6c0cc6293f2601df7a6abebbefef5f8ca95ef5129ed5a476a"
+  },
+  {
+   "id": "rende-municipio-viale-2010",
+   "viste": {
+    "municipio": "frontale"
+   },
+   "direzione": "Dal viale del parco verso l’ingresso.",
+   "data": "2010-05-13",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Comunale_-_panoramio.jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Palazzo_Comunale_-_panoramio.jpg/1920px-Palazzo_Comunale_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Viale in cubetti fra due file di alberi e fioriture rosse, blocco centrale e ali.",
+   "sha256": "52100037d515f04543d94088e34f84fb5f4a55fb0bbb9479ef322ac48546a4d6"
+  },
+  {
+   "id": "rende-municipio-piazza-2017",
+   "viste": {
+    "municipio": "scorcio",
+    "san-carlo": "scorcio",
+    "piazza-san-carlo": "scorcio"
+   },
+   "direzione": "Da sud-est, dalla strada che chiude il parco.",
+   "data": "2017-09-10",
+   "tipoData": "scatto",
+   "autore": "Fernando Santopaolo",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Parco_Rossini_Rende.jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/Parco_Rossini_Rende.jpg/1920px-Parco_Rossini_Rende.jpg",
+   "licenza": "CC BY-SA 4.0",
+   "nota": "Cupola con la vetrata verticale a sud-sud-est, portico, municipio con il fianco chiaro a est, prato con vialetti e lampioni.",
+   "scatto": {
+    "punto": [
+     -1395,
+     -6261
+    ]
+   },
+   "sha256": "cfa0b9e09e1ca023c2557aca52661014f00a120d4a4980f5ffae60522e26c62d"
+  },
+  {
+   "id": "san-carlo-fronte-2016",
+   "viste": {
+    "san-carlo": "frontale"
+   },
+   "direzione": "Di fronte al portico d’ingresso, da sud-sud-est.",
+   "data": "2016-04-16",
+   "tipoData": "caricamento",
+   "autore": "Fernando Santopaolo",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Carlo_Borromeo_(Rende).jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Chiesa_di_San_Carlo_Borromeo_%28Rende%29.jpg",
+   "licenza": "Dominio pubblico",
+   "nota": "Piloni a fasce chiare e grigioverdi, traliccio, pensilina curva in legno, vetrata nella cupola, guglia con croce. A sinistra le case arancioni a ovest.",
+   "sha256": "fdb2108730ec3a54b8351f3a2b81de465f6bc1941aa1cceb8c54d1a7d2b87540"
+  },
+  {
+   "id": "san-carlo-est-2010",
+   "viste": {
+    "san-carlo": "scorcio"
+   },
+   "direzione": "Dal prato a est verso il portico e il tamburo.",
+   "data": "2010-05-13",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:San_Carlo_Borromeo_-_panoramio.jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/San_Carlo_Borromeo_-_panoramio.jpg/1920px-San_Carlo_Borromeo_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Profilo della cupola, costolature, fascia in pietra grigioverde, finestrelle del piano basso sul lato est.",
+   "sha256": "532555f8652390f050a1e5017fb172d1c8344387ddf204fca09a4f209a95006b"
+  },
+  {
+   "id": "san-carlo-portico-2011",
+   "viste": {
+    "san-carlo": "scorcio"
+   },
+   "direzione": "Da est-sud-est, vicino al portico.",
+   "data": "2011-09-25",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:San_Carlo_Borromeo_-_panoramio_(1).jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/San_Carlo_Borromeo_-_panoramio_%281%29.jpg/1920px-San_Carlo_Borromeo_-_panoramio_%281%29.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Sommità dei piloni, corpo tondo dell’ingresso con il cono vetrato, pensilina a onda e finestre a nastro sotto la cupola.",
+   "sha256": "34e0127b8b4c3a9d9f4fdac186480857d22c82b7c4c4516a6f5afff45d57d523"
+  },
+  {
+   "id": "san-carlo-municipio-2011",
+   "viste": {
+    "san-carlo": "scorcio",
+    "municipio": "scorcio"
+   },
+   "direzione": "Da est-sud-est, con il municipio a destra.",
+   "data": "2011-09-25",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:San_Carlo_Borromeo_e_Municipio_-_panoramio.jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4e/San_Carlo_Borromeo_e_Municipio_-_panoramio.jpg/1920px-San_Carlo_Borromeo_e_Municipio_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Proporzioni fra cupola, portico e blocco centrale del municipio.",
+   "scatto": {
+    "punto": [
+     -1362,
+     -6330
+    ]
+   },
+   "sha256": "aa9cb2cc7e117153fe5468961da75fefee9943f3cbe4e8eda535dd541169111e"
+  },
+  {
+   "id": "san-carlo-ovest",
+   "viste": {
+    "san-carlo": "frontale",
+    "piazza-san-carlo": "scorcio"
+   },
+   "direzione": "Da ovest, da via Rossini verso est.",
+   "data": null,
+   "tipoData": "ignota",
+   "autore": "djciccio",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Borromeo_-_Via_Rossini_RENDE_(CS)_-_panoramio.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/e/ec/Chiesa_del_Borromeo_-_Via_Rossini_RENDE_%28CS%29_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Archi in legno del lato aperto a nord, tetto lungo che scende, torretta chiara, muro grigio con vetrata inclinata. Data EXIF non affidabile.",
+   "scatto": {
+    "punto": [
+     -1514,
+     -6393
+    ]
+   },
+   "sha256": "b2cea436d4df6a05c84185196ad52b28947ede5a43750a9b78ef378382a855db"
+  },
+  {
+   "id": "san-carlo-ingresso",
+   "viste": {
+    "san-carlo": "dettaglio"
+   },
+   "direzione": "Presso l’ingresso, immagine ruotata di 90 gradi.",
+   "data": null,
+   "tipoData": "ignota",
+   "autore": "djciccio",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Borromeo_-_Villa_Rossini_a_Rende_(CS)_-_panoramio.jpg",
+   "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/32/Chiesa_del_Borromeo_-_Villa_Rossini_a_Rende_%28CS%29_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Lastre di travertino, fasce in pietra, gradini, scaglie di ardesia e telaio della vetrata. Data EXIF non affidabile.",
+   "sha256": "94d8ad79858eb9dbdbe043a023b3c687654232365a4afcdc907de477f6d1e277"
+  },
+  {
+   "id": "san-carlo-viale-2009",
+   "viste": {
+    "san-carlo": "frontale"
+   },
+   "direzione": "Da sud, lungo via Rossini.",
+   "data": "2009-11-18",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Viale_G._Rossini_-_panoramio_(1).jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Viale_G._Rossini_-_panoramio_%281%29.jpg/1920px-Viale_G._Rossini_-_panoramio_%281%29.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "La cupola come si vede da lontano, con la vetrata a destra del centro, lampioni a tre globi e spartitraffico in pietra.",
+   "scatto": {
+    "punto": [
+     -1490,
+     -6260
+    ]
+   },
+   "sha256": "5b0c9d668663f6ba92e9374bef1bbd374f96b2030e20a123009cc5d848aae224"
+  },
+  {
+   "id": "san-carlo-aiuole-2009",
+   "viste": {
+    "piazza-san-carlo": "frontale"
+   },
+   "direzione": "Dal lato sud-ovest della piazza.",
+   "data": "2009-11-18",
+   "tipoData": "scatto",
+   "autore": "Salvatore Migliari",
+   "fonte": "Wikimedia Commons",
+   "url": "https://commons.wikimedia.org/wiki/File:Villa_Rossini_-_panoramio.jpg",
+   "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Villa_Rossini_-_panoramio.jpg/1920px-Villa_Rossini_-_panoramio.jpg",
+   "licenza": "CC BY 3.0",
+   "nota": "Pavimentazione grigioverde con liste chiare, aiuole curve, panchine verdi e lampioni a tre globi.",
+   "sha256": "5902a4728e9bcda4b14109d70fd8448e172bd36c810bb40217a0b1f5a1f03def"
+  }
+ ]
+}

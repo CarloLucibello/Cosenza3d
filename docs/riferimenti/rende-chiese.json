@@ -1,0 +1,125 @@
+{
+  "zona": "Chiese di Rende",
+  "scheda": "rende-chiese",
+  "verifica": "2026-12-29",
+  "luoghi": {
+    "sant-antonio": {
+      "nome": "Chiesa e convento di Sant’Antonio di Padova, Commenda",
+      "tipo": "isolato",
+      "sagome": ["fdc65da8f9f24142-0"],
+      "gioco": [-1290, 255, -4935, 232, -22],
+      "sopralluogo": "Riprendere i fronti sud e interni del convento, le rampe del garage, il campanile da vicino e il crocifisso.",
+      "punto": [-1370, -4866]
+    },
+    "san-giovanni": {
+      "nome": "Chiesa di San Giovanni Battista, Commenda",
+      "tipo": "isolato",
+      "sagome": ["3ab8acd0a6014889-0"],
+      "gioco": [-1178, 228, -5098, 287, -24],
+      "sopralluogo": "Riprendere i fianchi, il retro e il sagrato.",
+      "punto": [-1240, -5117]
+    }
+  },
+  "foto": [
+    {
+      "id": "sant-antonio-censimento-sud-est",
+      "viste": { "sant-antonio": "frontale" },
+      "direzione": "Da sud-est, sul prospetto principale.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "F. Marino",
+      "fonte": "Censimento delle architetture italiane dal 1945 ad oggi",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/6/18076.jpg",
+      "licenza": null,
+      "nota": "Falde della piramide, riquadro di Sant’Antonio sull’angolo est, crocifisso e scale.",
+      "sha256": "d831f2a63d01c791d224f4cdef910efa7c8482376086ff5c13d68c48d5beb0e3"
+    },
+    {
+      "id": "sant-antonio-censimento-fianco",
+      "viste": { "sant-antonio": "scorcio" },
+      "direzione": "Da ovest-nord-ovest, sul fianco del convento.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "F. Marino",
+      "fonte": "Censimento delle architetture italiane dal 1945 ad oggi",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/7/18077.jpg",
+      "licenza": null,
+      "nota": "Piramide con lucernari, vetrate lungo il taglio, campanile e ala del convento con le logge.",
+      "sha256": "9e31ef4550a915609d289c16e9b82b4818d4758e21fed6690d65962cc8ec2009"
+    },
+    {
+      "id": "sant-antonio-censimento-scale",
+      "viste": { "sant-antonio": "scorcio" },
+      "direzione": "Da nord-nord-ovest dell’angolo nord-ovest, verso sud.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "F. Marino",
+      "fonte": "Censimento delle architetture italiane dal 1945 ad oggi",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/8/18078.jpg",
+      "licenza": null,
+      "nota": "Scale con muri inclinati, garage e testata in cemento dell’ala ovest.",
+      "sha256": "906dbec15b5da7460c2e93f4a9630dada119a527b08980e6a2012b38f70d83b5"
+    },
+    {
+      "id": "sant-antonio-censimento-vetrate",
+      "viste": { "sant-antonio": "dettaglio" },
+      "direzione": "Angolo nord-est, visto da nord-est.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "F. Marino",
+      "fonte": "Censimento delle architetture italiane dal 1945 ad oggi",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/7/9/18079.jpg",
+      "licenza": null,
+      "nota": "Gronda, vetrate d’angolo con zoccolo in laterizio, camminamento con fioriera e rampa.",
+      "sha256": "a55c00dad6927d9b6148c42e9e166013175f046d41d1a121f141b2fa5878bd94"
+    },
+    {
+      "id": "sant-antonio-censimento-interno",
+      "viste": { "sant-antonio": "dettaglio" },
+      "direzione": "Interno, verso l’altare.",
+      "data": "2017",
+      "tipoData": "scatto",
+      "autore": "F. Marino",
+      "fonte": "Censimento delle architetture italiane dal 1945 ad oggi",
+      "url": "https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=2673",
+      "immagine": "https://censimentoarchitetturecontemporanee.cultura.gov.it/img/1/8/0/8/2/18082.jpg",
+      "licenza": null,
+      "nota": "Parete a vetrate a gradoni del presbiterio.",
+      "sha256": "e74104be38a7d19c696baf24abcf9e10ea36cdd0779b8590f4fc7b69d5d2f0d3"
+    },
+    {
+      "id": "sant-antonio-commons-nord-est",
+      "viste": { "sant-antonio": "frontale" },
+      "direzione": "Da nord-est, verso sud-ovest.",
+      "data": "2013-08-15",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Sant%27Antonio_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e5/Sant%27Antonio_-_panoramio.jpg/1920px-Sant%27Antonio_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Insieme di piramide, volumi d’angolo in cemento, campanile e cappella.",
+      "sha256": "b07f567729cd7ba3c1a8084e59cf341e2b067f0d798285a5ee8df0ac2835ddfb",
+      "scatto": { "punto": [-1329, -4911], "azimut": 222 }
+    },
+    {
+      "id": "san-giovanni-commons-facciata",
+      "viste": { "san-giovanni": "frontale" },
+      "direzione": "Di fronte alla facciata, da est-nord-est.",
+      "data": "2025-08-07",
+      "tipoData": "scatto",
+      "autore": "Pierpaoloeffe005",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Battista,_Commenda_di_Rende_(CS).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/79/Chiesa_di_San_Giovanni_Battista%2C_Commenda_di_Rende_%28CS%29.jpg/1920px-Chiesa_di_San_Giovanni_Battista%2C_Commenda_di_Rende_%28CS%29.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Lesene ioniche, timpano, oculo, portale con due figure, nicchie e muretto.",
+      "sha256": "f957e907a15effc44f208818551671d82fa5815ce42f523503861846bd33e225",
+      "scatto": { "punto": [-1223, -5121], "azimut": 256 }
+    }
+  ]
+}

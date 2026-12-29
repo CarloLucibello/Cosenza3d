@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { DirectionalLight, PerspectiveCamera, Scene, Texture } from 'three'
+import { city, contains } from '../src/areas.ts'
 import { crown, reference } from '../src/chioma.ts'
 import { mipmaps, tileRect } from '../src/foglie.ts'
 import { gridOf, vegetation } from '../src/vegetation.ts'
@@ -167,7 +168,7 @@ test('alberi.bin: gli alberi del 2024 stanno nell’area, fuori dalle carreggiat
   const kinds = new Set(trees.map(t => Math.floor(t[2] / 1000)))
   assert.ok([...kinds].every(k => k >= 0 && k <= 6) && kinds.has(0) && kinds.has(3))
   assert.ok(trees.every(t => t[2] % 1000 >= 25 && t[2] % 1000 <= 255 && t[3] >= 5 && t[3] <= 128))
-  const inside = ([x, z]) => x > -3130 && x < 1410 && z > -4310 && z < 510
+  const inside = ([x, z]) => contains(city, x, z, 10)
   assert.ok(trees.every(inside))
   // No trunk stands on the asphalt of a road: the placement of scripts/alberi.py moved or dropped those.
   const network = JSON.parse(readFileSync(new URL('../public/data/network.json', import.meta.url)))

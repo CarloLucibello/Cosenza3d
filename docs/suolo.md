@@ -4,7 +4,7 @@ Ogni quadrato di 2 m attorno a chi gioca ha una classe che dà al terreno colore
 
 ## Le classi
 
-Il file `public/data/suolo.webp` (670 kB, senza perdita) ha un byte per quadrato di 2 m su `cityTile`, righe da nord a sud. Si legge con `groundReader` di `src/classi.ts`, e in Node con `readClasses()` di `scripts/suolo-leggi.mjs`.
+Il file `public/data/suolo.webp` (938 kB, senza perdita) ha un byte per quadrato di 2 m su `cityTile`, righe da nord a sud. Si legge con `groundReader` di `src/classi.ts`, e in Node con `readClasses()` di `scripts/suolo-leggi.mjs`.
 
 | Bit | Contenuto |
 |---|---|
@@ -84,17 +84,18 @@ Agli incroci si arrotonda l'angolo interno fra due direzioni diverse. Per filtra
 
 ### Superfici continue
 
-[`piazzali.json`](../public/data/piazzali.json) descrive 130 superfici da 127 contorni, circa 23 ettari nelle sei zone. Molti sono parcheggi a raso. Nel file stanno il contorno, le eventuali aiuole, il materiale e la direzione delle file. Gli ID con prefisso `osm:` rimandano alle aree di OpenStreetMap.
+[`piazzali.json`](../public/data/piazzali.json) descrive 196 superfici da 192 contorni, circa 35 ettari in tutta la città. Molti sono parcheggi a raso. Nel file stanno il contorno, le eventuali aiuole, il materiale e la direzione delle file. Gli ID con prefisso `osm:` rimandano alle aree di OpenStreetMap.
 
 Il generatore verifica il suolo esposto sull’ortofoto AGEA 2024. Le misure di tetti, carreggiate, marciapiedi e ombre sono escluse dal riconoscimento del materiale. I tag espliciti distinguono asfalto, cemento, lastre, masselli e cubetti. Dove il tag è generico o assente si sceglie fra asfalto e cemento se la superficie minerale prevale. I parcheggi sotterranei, le coperture, le scarpate ripide e le aree verdi mappate restano fuori. Le aiuole più estese si ricavano anche dalla lettura dell’erba e degli arbusti. Contorni e finiture dedotti dall’ortofoto hanno un’incertezza dell’ordine del metro.
 
 - Al [Palasport di Casali](riferimenti/palasport-casali.json) la fascia occidentale segue il terrazzo fra la strada e il tamburo. Il colore più chiaro degli inerti e i bordi consumati seguono le foto del 2021 e 2023. La posizione delle fessure è stimata.
 - All’[ingresso del cimitero](riferimenti/cimitero.json) la graniglia della foto del 3 aprile 2026 arriva ai due gradini e si distingue dal piazzale a nord.
+- Il viale del [municipio di Rende](places/rende-municipio.md) e i vialetti che lo incrociano sono in cubetti, come nella foto del 2010. L'asse viene da OpenStreetMap, la larghezza di circa 5 m dalla vista aerea del 2025.
 - I masselli generici sono stimati a 23 × 15 cm, a partire dai due piazzali di via degli Stadi 140 e del Valentini-Majorana. La maglia dell’area [169420693](https://www.openstreetmap.org/way/169420693) a nord è stimata a 2,6 m dall’ortofoto.
 
 I contorni passano nelle tabelle già usate per le strade. Lo shader legge i bordi che attraversano la fila di celle da 16 m in vista e disegna il materiale sul terreno, con la stessa quota calpestabile. Sull’asfalto conserva parte della grana del fondo. Al di sopra si raccordano le strade, i marciapiedi, le scale e le righe degli stalli. La medesima lettura dei contorni entra nei campioni dei bordi stradali e nella maschera che esclude l’erba. La posizione degli alberi dipende dalle chiome rilevate sull’ortofoto.
 
-Per rigenerare il file, esegui `uv run --script scripts/suolo-classi.py --piazzali` con gli estratti `collegamento`, `cosenza`, `ovest-esteso`, `nord` ed `est` in `.cache/osm/`. Il comando legge il suolo dagli stessi tasselli di `suolo.webp`. Le due aggiunte lette da foto e ortofoto si modificano in [`scripts/piazzali-rilievi.json`](../scripts/piazzali-rilievi.json).
+Per rigenerare il file, esegui `uv run --script scripts/suolo-classi.py --piazzali` con gli estratti `collegamento`, `cosenza`, `ovest-esteso`, `nord`, `est` e `rende` in `.cache/osm/`. Il comando legge il suolo dagli stessi tasselli di `suolo.webp`. Le tre aggiunte lette da foto e ortofoto si modificano in [`scripts/piazzali-rilievi.json`](../scripts/piazzali-rilievi.json).
 
 ### Pavimenti misurati dalle foto
 
@@ -120,4 +121,4 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 
 Un controllo a occhio su 60 ritagli (10 per zona: centro storico, Corso, collegamento, ovest, nord, est), ortofoto accanto alle classi: circa 8 su 60 hanno un errore in parte della scena (bosco letto come prato, sterrato come asfalto, campo di tennis come asfalto, piazzale chiaro come asfalto), nessuno è del tutto sbagliato. Otto punti dove i prati inventati dal vecchio foglio sono diventati cortili sono stati ricontrollati sull'ortofoto 2024: le classi erano giuste.
 
-Sul telefono il raster e la grana occupano 8 MB di texture. Il download comprende 670 kB di classi e 208 kB di dettaglio. Le piazze riusano la stessa mappa di dettaglio. Con i profili dei margini il file stradale passa da 283 a 348 kB compressi e usa 0,26 MB di texture in più. Il programma del terreno vicino usa 11 campionatori con l'ombra e 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).
+Sul telefono il raster e la grana occupano 8 MB di texture. Il download comprende 938 kB di classi e 208 kB di dettaglio. Le piazze riusano la stessa mappa di dettaglio. Con i profili dei margini il file stradale passa da 283 a 348 kB compressi e usa 0,26 MB di texture in più. Il programma del terreno vicino usa 11 campionatori con l'ombra e 10 senza (`node scripts/campionatori.mjs`, anche con `PHONE=1`).

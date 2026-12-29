@@ -9,9 +9,9 @@ import { cos, sin, length, x0, z0 } from './westRamp.ts'
 export const motorRoad=(kind:RoadKind)=>kind==='street' || kind==='avenue' || kind==='single' || kind==='service'
 
 // Keep the order of the road indices in marciapiedi.json and the historical order of the waterways.
-export function streetTerrain(base:Ground,[center,link,west,north,east]:Network[],styles?:RoadKind[]) {
-  const roads=[center,link,west,north,east].flatMap(n=>n.roads)
-  const rivers=[center,west,link,north,east].flatMap(n=>n.rivers)
+export function streetTerrain(base:Ground,[center,link,west,...outer]:Network[],styles?:RoadKind[]) {
+  const roads=[center,link,west,...outer].flatMap(n=>n.roads)
+  const rivers=[center,west,link,...outer].flatMap(n=>n.rivers)
   const terrain=connectedWater(rivers,base)
   if (styles) gradeRoads(terrain.survey,roads,styles)
   return {...terrain,roads,rivers}

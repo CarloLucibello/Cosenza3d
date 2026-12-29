@@ -114,12 +114,12 @@ test('the footprint of a car is the size of its body',()=>{
   assert.ok(Math.abs(a-models[0].L/2)<1e-9 && Math.abs(b-models[0].W/2)<1e-9 && Math.abs(height-models[0].H)<1e-9)
 })
 
-// Six bytes a car, one column after the other: x and z in decimetres from (-3120, -4300), the heading in 256 steps, body and paint.
+// Six bytes a car, one column after the other: x and z in steps of 0.125 m from (-3120, -6700), the heading in 256 steps, body and paint.
 const encode=cars=>{
   const n=cars.length, bytes=new Uint8Array(6*n), view=new DataView(bytes.buffer)
   cars.forEach(({x,z,heading=0,model=1,paint=0},i)=>{
-    view.setUint16(2*i,Math.round((x+3120)*10),true)
-    view.setUint16(2*n+2*i,Math.round((z+4300)*10),true)
+    view.setUint16(2*i,Math.round((x+3120)*8),true)
+    view.setUint16(2*n+2*i,Math.round((z+6700)*8),true)
     bytes[4*n+i]=Math.round(heading/360*256)%256
     bytes[5*n+i]=model|paint<<3
   })
@@ -151,11 +151,11 @@ test('the cars read on the orthophoto stand where the game has room for them',()
 test('the file of the cars is complete and the cars are in the area',()=>{
   const meta=JSON.parse(readFileSync(new URL('../public/data/auto.json',import.meta.url),'utf8')), bytes=readFileSync(new URL('../public/data/auto.bin',import.meta.url))
   assert.equal(bytes.length,6*meta.cars)
-  assert.ok(meta.cars>15000 && meta.cars<30000)
+  assert.ok(meta.cars>20000 && meta.cars<40000)
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.length), n=meta.cars
   for (let i=0;i<n;i+=97) {
-    const x=-3120+view.getUint16(2*i,true)/10, z=-4300+view.getUint16(2*n+2*i,true)/10
-    assert.ok(x>-3125 && x<1405 && z>-4305 && z<505)
+    const x=-3120+view.getUint16(2*i,true)/8, z=-6700+view.getUint16(2*n+2*i,true)/8
+    assert.ok(x>-3125 && x<1405 && z>-6705 && z<505)
     assert.ok((bytes[5*n+i]&7)<5 && (bytes[5*n+i]>>3)<13)
   }
   assert.equal(meta.counts.bodies.reduce((a,b)=>a+b,0),n)

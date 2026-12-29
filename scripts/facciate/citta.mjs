@@ -9,8 +9,8 @@ let pronta
 
 export function citta() {
   if (pronta) return pronta
-  const historic = landscape(quote('terrain'), quote('valley'), json('network').rivers, quote('collegamento'), quote('nord'), quote('est'))
-  const edifici = [...json('buildings'), ...['collegamento', 'ovest', 'nord', 'est'].flatMap(name => json(name).buildings)]
+  const historic = landscape(quote('terrain'), quote('valley'), json('network').rivers, quote('collegamento'), quote('nord'), quote('est'), quote('rende'))
+  const edifici = [...json('buildings'), ...['collegamento', 'ovest', 'nord', 'est', 'rende'].flatMap(name => json(name).buildings)]
   return pronta = { edifici, ground: westGround(quote('ovest'), historic.ground) }
 }
 

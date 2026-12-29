@@ -11,9 +11,9 @@ export const dem=name=>{
 }
 
 /** The ground and the waters of the whole city, as in src/main.ts. */
-export const network=json('network'), link=json('collegamento'), district=json('ovest'), uptown=json('nord'), hillside=json('est')
-export const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),dem('est'))
-const districts=[network,link.network,district.network,uptown.network,hillside.network]
+export const network=json('network'), link=json('collegamento'), district=json('ovest'), uptown=json('nord'), hillside=json('est'), suburb=json('rende')
+export const historic=landscape(dem('terrain'),dem('valley'),network.rivers,dem('collegamento'),dem('nord'),dem('est'),dem('rende'))
+const districts=[network,link.network,district.network,uptown.network,hillside.network,suburb.network]
 export const {ground:survey,water,floor:waterFloor,bank,survey:lattice,rivers}=
   streetTerrain(westGround(dem('ovest'),historic.ground),districts,json('marciapiedi').styles)
 export const ground=rampGround(survey), floor=(x,z)=>Math.max(ground(x,z),waterFloor(x,z))

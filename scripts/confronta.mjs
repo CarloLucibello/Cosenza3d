@@ -9,8 +9,8 @@
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { city, corso, east, inset, north, oldTown, west } from '../src/areas.ts'
-import { corsoVisits, eastVisits, northVisits, stops, visits, westVisits } from '../src/map.ts'
+import { city, corso, east, inset, north, oldTown, rende, west } from '../src/areas.ts'
+import { corsoVisits, eastVisits, northVisits, rendeVisits, stops, visits, westVisits } from '../src/map.ts'
 import { walkAt, walkLength, walkStops } from '../src/walk/route.ts'
 import { launch } from './browser.mjs'
 import { describe, go, openGame, parsePose, serve, warm } from './misure.mjs'
@@ -26,20 +26,20 @@ export function standardPoses() {
   tour('volo-','centro',[18,46,75,90])
   tour('corso-','corso',[0,34,67,90])
   for (const {name,t} of stops) list.push(['sosta-'+slug(name),{kind:'tour',t,route:'centro'}])
-  const places=[...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits]
+  const places=[...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits,...rendeVisits]
   for (const {name,pose} of places) list.push(fly('vista-'+slug(name),pose))
   for (const {name,walk} of places) if (walk) list.push(['piedi-'+slug(name),{kind:'walk',...walk}])
   for (const {id,at} of [...walkStops.filter(s=>s.id!=='rendano'),{id:'tratto',at:640}]) list.push(['piedi-'+id,{kind:'piedi',metres:at}])
   list.push(['piedi-rendano',{kind:'piedi',metres:walkLength-30}])
   // Corners of the playable area, moved inwards, looking at the middle of the city.
-  const corners=[[-3120,500],[-3120,-2760],[-2000,-2760],[-2000,-4300],[500,-4300],[500,-1100],[1400,-1100],[1400,500]]
+  const corners=[[-3120,500],[-3120,-2760],[-2000,-2760],[-2000,-4300],[-2400,-4300],[-2400,-6700],[100,-6700],[100,-4300],[500,-4300],[500,-1100],[1400,-1100],[1400,500]]
   corners.forEach(([x,z],i)=>{
     const spots=[-1,1].flatMap(sx=>[-1,1].map(sz=>[x+70*sx,z+70*sz])).filter(([u,v])=>inset(city,u,v)>=50)
     const [px,pz]=spots.sort((p,q)=>Math.hypot(p[0]+400,p[1]+1500)-Math.hypot(q[0]+400,q[1]+1500))[0]
     list.push(fly('angolo-'+(i+1),{x:px,y:330,z:pz,heading:Math.round(bearing(px,pz,-400,-1500)),pitch:-8}))
   })
   // From the south of each district, high, looking at its middle.
-  for (const [name,area,y,heading] of [['centro-storico',oldTown,480,0],['corso',corso,470,160],['ovest',west,520,90],['nord',north,540,180],['est',east,420,270],['collegamento',{x:-1310,z:-1130},400,45]]) {
+  for (const [name,area,y,heading] of [['centro-storico',oldTown,480,0],['corso',corso,470,160],['ovest',west,520,90],['nord',north,540,180],['est',east,420,270],['rende',rende,560,200],['collegamento',{x:-1310,z:-1130},400,45]]) {
     const d=420, r=heading*Math.PI/180
     list.push(fly('alto-'+name,{x:Math.round(area.x-d*Math.sin(r)),y,z:Math.round(area.z+d*Math.cos(r)),heading,pitch:-32}))
   }
