@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["certifi>=2025.1", "numpy>=2.0", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "scipy>=1.14", "affine"]
+# dependencies = ["certifi>=2025.1", "numpy>=2.0", "pillow>=11", "pyproj>=3.7", "rasterio>=1.4", "scipy>=1.14", "affine", "shapely>=2.1"]
 # ///
 """Classes of the ground over `cityTile`: public/data/suolo.webp, read by src/classi.ts and src/suolo.ts.
 
-uv run --script scripts/suolo-classi.py [--debug]
+uv run --script scripts/suolo-classi.py [--debug | --piazzali]
 
 One byte per square of 2 m, rows from north to south, written as a lossless grey WebP (the game keeps it as an 8-bit texture).
 Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall (negative inside), see `wall_code`: between two corners of a straight
@@ -197,20 +197,29 @@ def prototypes(feature):
     return out.reshape(feature.shape[:2])
 
 
-def osm_areas():
-    """Polygons of OpenStreetMap that say what the ground is: [(kind, ring in local metres)]."""
+def osm_ways(extra=()):
+    """The latest copy of each way in the local Overpass extracts."""
     to_utm = Transformer.from_crs(4326, 32633, always_xy=True)
     found = {}
-    for name in ("collegamento", "cosenza", "ovest-esteso", "rail"):
+    for name in ("collegamento", "cosenza", "ovest-esteso", "rail", *extra):
         path = OSM / f"{name}.json"
         if not path.is_file():
             continue
         for e in json.loads(path.read_text())["elements"]:
             if e.get("type") == "way" and "geometry" in e:
                 found[e["id"]] = e
-    out = []
-    for e in found.values():
+    for ident, e in found.items():
         tags, geometry = e.get("tags", {}), e["geometry"]
+        if len(geometry) < 2:
+            continue
+        xs, zs = to_utm.transform([p["lon"] for p in geometry], [p["lat"] for p in geometry])
+        yield ident, tags, [(x - ORIGIN_E, ORIGIN_N - z) for x, z in zip(xs, zs)]
+
+
+def osm_areas():
+    """Polygons of OpenStreetMap that say what the ground is: [(kind, ring in local metres)]."""
+    out = []
+    for _, tags, ring in osm_ways():
         kind = None
         if tags.get("amenity") == "parking" or tags.get("landuse") in ("garages",):
             kind = "parcheggio"
@@ -224,13 +233,11 @@ def osm_areas():
             kind = "cantiere"
         elif tags.get("railway") == "rail" or tags.get("landuse") == "railway":
             kind = "ferrovia"
-        if kind is None or len(geometry) < 2:
+        if kind is None:
             continue
-        xs, zs = to_utm.transform([p["lon"] for p in geometry], [p["lat"] for p in geometry])
-        ring = [(x - ORIGIN_E, ORIGIN_N - z) for x, z in zip(xs, zs)]
         if kind == "ferrovia" and tags.get("railway"):
             out.append((kind, ring, 3.5))
-        elif geometry[0] == geometry[-1] and len(geometry) > 3:
+        elif ring[0] == ring[-1] and len(ring) > 3:
             out.append((kind, ring, 0))
             area = abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1]))) / 2
             if kind == "campo" and area >= 400:
@@ -390,6 +397,10 @@ def wall_code(sdf):
 
 def main():
     debug = "--debug" in sys.argv
+    extra = ("nord", "est")
+    required = ("collegamento", "cosenza", "ovest-esteso", *extra)
+    if "--piazzali" in sys.argv and not all((OSM / (name + ".json")).is_file() for name in required):
+        raise SystemExit("Servono gli estratti OpenStreetMap " + ", ".join(required) + " in .cache/osm")
     cached = CACHE / "ortho05.npy"
     CACHE.mkdir(parents=True, exist_ok=True)
     if cached.is_file():
@@ -404,6 +415,10 @@ def main():
     kinds = prototypes(feature)
     clock("colour classes")
     houses1m = houses.reshape(houses.shape[0] // 2, 2, houses.shape[1] // 2, 2).mean((1, 3)) > .5
+    if "--piazzali" in sys.argv:
+        from piazzali import write_paving
+        write_paving(DATA, (X0, Z0), kinds, masks, houses1m, terrain_slope(), osm_ways(extra))
+        return
     osm = rasterise_osm(kinds.shape)
     slope = terrain_slope()
     grid, town = classify(kinds, feature, masks, houses1m, osm, slope)

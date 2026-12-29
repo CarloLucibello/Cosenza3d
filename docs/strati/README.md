@@ -260,3 +260,26 @@ node scripts/views.mjs .cache/tavole \
 ```
 
 [Misure su telefono emulato](../prova-di-volo.md#facciate-in-rilievo)
+
+## Pavimentazioni continue, 29 dicembre 2026
+
+I [contorni dei piazzali](../suolo.md#superfici-continue) coprono circa 23 ettari. Le tavole affiancano le stesse pose su `b6b8517` e sulla build con le pavimentazioni. Si vedono [l’asfalto sul terrazzo di Casali](../volo/strati/piazzali-casali.jpg), [la graniglia all’ingresso del cimitero](../volo/strati/piazzali-cimitero.jpg) e [i giunti allineati della piazza a nord](../volo/strati/piazzali-riquadri.jpg). La maglia dei giunti è stimata.
+
+Tre revisori hanno giudicato alla cieca le 64 viste e quattro controlli identici. Tutti preferiscono il nuovo accesso al cimitero, dove il fondo continuo arriva ai gradini. I pareri sul Palasport sono divisi. In `piedi-nord-2` due revisori preferiscono la grana della base. Dopo la prova si conserva parte di quella grana sull’asfalto e si ricatturano tutte le viste. Nella serie definitiva 48 immagini su 64 sono identiche alla base. I giudizi si riferiscono alla serie prima dell’ultima correzione.
+
+| Viste | Giudizi | Preferita la nuova | Preferita la base | Pari | Suolo come primo difetto, prima → dopo |
+|---|---:|---:|---:|---:|---:|
+| Con foto | 72 | 4 | 1 | 67 | 14 → 11 |
+| A piedi | 84 | 0 | 2 | 82 | 49 → 50 |
+| In volo | 36 | 0 | 0 | 36 | 10 → 10 |
+
+Nelle 24 coppie con foto, i tre conteggi individuali del suolo al primo posto passano da 5, 4 e 5 a 5, 3 e 3. La soglia di [#16](https://github.com/CarloLucibello/Cosenza3d/issues/16), tre casi al massimo per revisore, resta da raggiungere. I 12 controlli ricevono voti uguali e preferenza pari. La [chiave e i voti](giudizi/piazzali-2026-12-29/) si rileggono con `npm run metro -- esito docs/strati/giudizi/piazzali-2026-12-29`.
+
+```sh
+node scripts/views.mjs .cache/tavole \
+  "casali=826,277,191,63,-15" \
+  "cimitero=1350,358,-546,253,-11" \
+  "riquadri=walk:-1442,-4255,53,-5"
+```
+
+[Misure su telefono emulato](../prova-di-volo.md#pavimentazioni-continue)

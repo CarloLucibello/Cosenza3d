@@ -633,6 +633,18 @@ Il peso totale dei blocchi compressi passa da 31,01 a 84,59 MB sul telefono e da
 
 Con `SCENARIOS=salti,giri node scripts/flusso-check.mjs`, rete a 10 Mbit/s, latenza di 100 ms e CPU rallentata quattro volte, i dieci salti raggiungono 83,9 MB di geometrie. Alla fine del secondo e del quinto giro si misurano 33,2 MB in entrambi i casi. Il test di caricamento ritarda separatamente i prospetti di settore e i rilievi e verifica che la facciata abbia una versione visibile a ogni passaggio. Le otto prove di continuità in volo passano anche con le nuove facciate.
 
+## Pavimentazioni continue
+
+I [piazzali](suolo.md#superfici-continue) entrano nelle stesse due texture delle strade. Il file compresso passa da 348 a 427 kB. Le tabelle occupano 127 kB in più sulla GPU.
+
+| Telefono emulato | Chiamate di disegno | Triangoli | Geometrie, stima |
+|---|---:|---:|---:|
+| Volo del centro | 278 | 952.560 | 82 MB |
+| Volo del Corso | 276 | 1.322.311 | 118 MB |
+| 280 pose libere | 303 | 1.100.685 | 97 MB |
+
+Sono massimi per ciascun collaudo. I due voli riproducono i conteggi della base `b6b8517`. Il programma con più texture ne usa 13 su 16 ammesse. Il controllo a piedi percorre 200 scale generate su computer e su telefono, con un salto massimo di 26 cm e zero interruzioni.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

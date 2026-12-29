@@ -82,6 +82,22 @@ Agli incroci si arrotonda l'angolo interno fra due direzioni diverse. Per filtra
 
 ## Piazze e piazzali
 
+### Superfici continue
+
+[`piazzali.json`](../public/data/piazzali.json) descrive 130 superfici da 127 contorni, circa 23 ettari nelle sei zone. Molti sono parcheggi a raso. Nel file stanno il contorno, le eventuali aiuole, il materiale e la direzione delle file. Gli ID con prefisso `osm:` rimandano alle aree di OpenStreetMap.
+
+Il generatore verifica il suolo esposto sull’ortofoto AGEA 2024. Le misure di tetti, carreggiate, marciapiedi e ombre sono escluse dal riconoscimento del materiale. I tag espliciti distinguono asfalto, cemento, lastre, masselli e cubetti. Dove il tag è generico o assente si sceglie fra asfalto e cemento se la superficie minerale prevale. I parcheggi sotterranei, le coperture, le scarpate ripide e le aree verdi mappate restano fuori. Le aiuole più estese si ricavano anche dalla lettura dell’erba e degli arbusti. Contorni e finiture dedotti dall’ortofoto hanno un’incertezza dell’ordine del metro.
+
+- Al [Palasport di Casali](riferimenti/palasport-casali.json) la fascia occidentale segue il terrazzo fra la strada e il tamburo. Il colore più chiaro degli inerti e i bordi consumati seguono le foto del 2021 e 2023. La posizione delle fessure è stimata.
+- All’[ingresso del cimitero](riferimenti/cimitero.json) la graniglia della foto del 3 aprile 2026 arriva ai due gradini e si distingue dal piazzale a nord.
+- I masselli generici sono stimati a 23 × 15 cm, a partire dai due piazzali di via degli Stadi 140 e del Valentini-Majorana. La maglia dell’area [169420693](https://www.openstreetmap.org/way/169420693) a nord è stimata a 2,6 m dall’ortofoto.
+
+I contorni passano nelle tabelle già usate per le strade. Lo shader legge i bordi che attraversano la fila di celle da 16 m in vista e disegna il materiale sul terreno, con la stessa quota calpestabile. Sull’asfalto conserva parte della grana del fondo. Al di sopra si raccordano le strade, i marciapiedi, le scale e le righe degli stalli. La medesima lettura dei contorni entra nei campioni dei bordi stradali e nella maschera che esclude l’erba. La posizione degli alberi dipende dalle chiome rilevate sull’ortofoto.
+
+Per rigenerare il file, esegui `uv run --script scripts/suolo-classi.py --piazzali` con gli estratti `collegamento`, `cosenza`, `ovest-esteso`, `nord` ed `est` in `.cache/osm/`. Il comando legge il suolo dagli stessi tasselli di `suolo.webp`. Le due aggiunte lette da foto e ortofoto si modificano in [`scripts/piazzali-rilievi.json`](../scripts/piazzali-rilievi.json).
+
+### Pavimenti misurati dalle foto
+
 `flagstones` in `src/suolo.ts` allinea le file di lastre attraverso i triangoli della piazza e rilegge la grana del cemento a due scale. Lo sporco segue i giunti, che si attenuano quando diventano più piccoli di un pixel. La fuga di 6 mm, lo smusso di 9 mm per lato e le macchie di pochi centimetri sono stime. Le foto servono da riferimento visivo.
 
 - [Piazza Bilotti](riferimenti/bilotti.json). Le pose `bilotti-da-sud` (8 marzo 2026), `harris-in-fila` e `bilotti-cantiere` (pubblicate il 30 luglio e il 17 dicembre 2026) guidano il tono caldo e i giunti sfalsati. Si conserva la stima di 1,20 × 0,60 m per lastra e si omette il cantiere temporaneo. Il materiale sostituisce le due texture ripetute ogni 4,8 m.
