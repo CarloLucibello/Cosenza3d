@@ -117,7 +117,8 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const groundKind=classes && groundReader(classes), paved=pavingReader(paving)
   const surface=groundKind && ((x:number,z:number)=>paved(x,z)??groundKind(x,z))
   const streets=roadSurface(roads,pavements,{surface,sidewalk},paving)
-  const covered=coveredGround(scene,ground), floored=coverReader(covered), open=openViews(cameras,ground)
+  const extraPaving:(()=>void)[]=[]
+  const covered=coveredGround(scene,ground,extraPaving), floored=coverReader(covered), open=openViews(cameras,ground)
   await terrain(scene,outer.terrain,[{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
     {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,true)
@@ -127,6 +128,8 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges,...outskirts.bridges]
   const obstacle=spatialIndex([...structures,...barriers])
   const candidates=trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5+crown/12,crown/14))
+  // Filter new pavement in forest(), after each candidate has drawn its seed.
+  for (const cover of extraPaving) cover()
   coverCourts(covered)
   const replaceable=new Set<Plant>()
   const plants=forest(candidates,ground,mobile,obstacle,(x,z)=>floored(x,z) || (!alberi && paved(x,z)!==undefined),replaceable)

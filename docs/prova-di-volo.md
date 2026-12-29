@@ -729,6 +729,18 @@ La [scala di Sant’Agostino, il pendio del Castello e Piazza Bilotti](places/sc
 
 Con il ridisegno delle ombre si raggiungono 774 chiamate in centro, 845 sul Corso e 794 nelle pose libere. I blocchi compressi da telefono passano da 106,02 a 106,09 MB e il primo da 2,33 a 2,36 MB. Sul Corso rimangono 4,92 MB di margine per le geometrie e 114.925 triangoli rispetto ai limiti del collaudo. La prova misura il carico della scena. Per la fluidità occorre ripetere il volo su un dispositivo fisico.
 
+## Campo Scuola e Vaglio Lise
+
+Il 29 dicembre 2026 abbiamo confrontato [la pista e le banchine](places/pista-banchine.md) con `fcf92a7` in Chromium con impostazioni da telefono. La tabella riporta i massimi, con la memoria richiesta a WebGL in MB decimali.
+
+| Percorso | Chiamate prima → dopo | Con ombre | Triangoli prima → dopo | Geometrie | Texture |
+|---|---:|---:|---:|---:|---:|
+| Centro | 321 → 321 | 774 | 967.420 → 967.420 | 80,18 MB | 125,86 MB |
+| Corso | 301 → 301 | 845 | 1.395.075 → 1.395.075 | 115,08 MB | 129,35 MB |
+| 304 pose libere | 358 → 360 | 794 | 1.282.220 → 1.287.034 | 89,27 MB | 129,35 MB |
+
+Il picco di memoria e le chiamate con ridisegno delle ombre restano invariati sui tre percorsi. I blocchi compressi da telefono passano da 106,09 a 106,15 MB. Il primo resta a 2,36 MB. Sul Corso il margine è di 4,92 MB per le geometrie e 114.925 triangoli rispetto ai [limiti del collaudo](../scripts/phone.mjs). La misura della fluidità su un dispositivo fisico resta separata.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

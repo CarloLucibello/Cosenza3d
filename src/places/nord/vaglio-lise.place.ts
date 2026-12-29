@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import type { Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
+import { weather } from '../../materials.ts'
 import { Kit, paint, type P2 } from '../kit.ts'
 import { poster } from '../ovest/insegne.ts'
 import { quay, uv, type Site } from './vaglio-lise-comune.ts'
@@ -32,8 +33,8 @@ function signs(group: THREE.Group) {
   const board = (u: number, v: number) => {
     for (const d of [-1, 1]) poster(group, uv(u + d * .03, v), facing(d, 0), quay + 3.35, 2.6, .7, 'vaglio-lise-nome', '#1d72b8', (g, w, h) => name(g, w, h, 'COSENZA', false), 192)
   }
-  for (const [u, v] of [[-60, 102], [30, 102], [125, 100.8], [-20, 115.2], [78, 115.2], [-130, 77.8], [-128, 90.2]] as const) board(u, v)
-  for (const [n, u, v] of [['1', -40, 102], ['2', -40, 115.2], ['3', -40, 128.4], ['1', 40, 102], ['2', 40, 115.2]] as const)
+  for (const [u, v] of [[-125, 102], [30, 102], [125, 100.8], [-20, 115.2], [78, 115.2], [-130, 77.8], [-128, 90.2]] as const) board(u, v)
+  for (const [n, u, v] of [['1', -40, 102], ['2', -40, 115.2], ['3', -40, 117.6], ['1', 40, 102], ['2', 40, 115.2]] as const)
     for (const d of [-1, 1]) poster(group, uv(u + d * .03, v), facing(d, 0), quay + 3.3, .75, .75, 'vaglio-lise-binario-' + n, '#163f86', (g, w, h) => name(g, w, h, n, false), 64)
 }
 
@@ -51,15 +52,16 @@ const place: Place = {
     const site: Site = { kit, near, obstacles, mobile }
     building(site)
     forecourt(site, ground)
-    railway(site, ground)
+    const platforms = railway(site, ground)
 
     const materials = {
       concrete: paint(0xd2cbb4), stone: paint(0x9d988b), green: paint(0x8da57b), panel: paint(0x8f857a),
+      precast: weather(paint(0xd0cbbf, 'smooth'), 'render'), concreteWear: paint(0xb9b2a1, 'smooth'), lamp: paint(0xb8b6af, 'smooth'),
       white: paint(0xe3e1d8, 'smooth'), glass: paint(0x566872, 'smooth'), dark: paint(0x453e37, 'smooth'), red: paint(0x97432f, 'smooth'),
       blue: paint(0x24488e, 'smooth'), yellow: paint(0xc9a84f, 'smooth'),
     }
     const object = new THREE.Group()
-    object.add(kit.build(materials))
+    object.add(kit.build(materials), platforms)
     // Rails, railings, parked cars and joints vanish at a distance.
     const details = near.build(materials)
     for (const mesh of [...details.children]) {

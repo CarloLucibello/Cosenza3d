@@ -4,7 +4,7 @@ import { paved } from '../superfici.ts'
 
 // `band` is a row of single slabs, with joints across it only. `worn` stones differ less from one another and have older joints.
 // `seamless` is concrete with exposed gravel, or asphalt: grain and no joints.
-const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6,band:7}
+export const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6,band:7}
 export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number, worn?:boolean }
 
 const cross=(o:Point,a:Point,b:Point)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
@@ -58,6 +58,10 @@ export function pavement(slabs:Slab[],ground:Ground) {
       }
     }
   }
+  return pavingMesh(position,colors,style,uv)
+}
+
+export function pavingMesh(position:number[],colors:number[],style:number[],uv:number[]) {
   const geo=new THREE.BufferGeometry()
   geo.setAttribute('position',new THREE.Float32BufferAttribute(position,3))
   geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3))

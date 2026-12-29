@@ -187,6 +187,8 @@ Nella [quarta prova](giudizi/strade-2026-12-28/4) i semi sono 1423 e 1489. Gli s
 
 Nelle 24 coppie con foto il suolo rimane al primo posto 4, 5 e 5 volte per i tre revisori. La soglia di [#16](https://github.com/CarloLucibello/Cosenza3d/issues/16) è al massimo 3. Almeno due revisori segnalano ancora il Campo Scuola, la scala di Sant'Agostino, le banchine di Vaglio Lise, i terrazzamenti sotto la torre del Castello e Piazza Bilotti.
 
+Le verifiche successive riguardano [Sant’Agostino, Castello e Piazza Bilotti](../places/scale-terrazze.md) e [Campo Scuola e Vaglio Lise](../places/pista-banchine.md). Per aggiornare il conteggio complessivo occorre ripetere la prova sulle 24 coppie.
+
 Per ripetere i due conteggi e le dieci viste aggiuntive, usa i comandi seguenti. Per le catture cambia la cartella di uscita fra una build e l'altra. La chiave aggiunge il prefisso `piedi-` ai nomi dei particolari, comprese le tre viste dall'alto.
 
 ```sh

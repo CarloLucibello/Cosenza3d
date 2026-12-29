@@ -150,6 +150,22 @@
       "sha256": "5146fee26a5bb8ce56f3f0de64b2aec23e33b2f0b072cd31c5bb1ca1637efb6c"
     },
     {
+      "id": "vl-testa-binari",
+      "viste": {
+        "banchine": "scorcio"
+      },
+      "direzione": "Dal passaggio fra le prime due pensiline verso la testa dei binari RFI 1 e 2.",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza_binario1_2.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/8/8c/Stazione_cosenza_binario1_2.jpg",
+      "licenza": "CC0",
+      "nota": "Il parapetto chiude la testa dei binari. Si vedono le lastre e la guida tattile sul piano continuo fra le pensiline. Il punto EXIF cade lontano dalle banchine.",
+      "sha256": "49712e1bff776c35d9f422aa49ab30c9d9fa3fe0288dc7c81a63139e248ac517"
+    },
+    {
       "id": "vl-pilastro",
       "viste": {
         "banchine": "dettaglio"

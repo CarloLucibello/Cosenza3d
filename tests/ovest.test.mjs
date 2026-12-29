@@ -11,10 +11,12 @@ import { westGround } from '../src/geo.ts'
 import { westVisits } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
 import { frame } from '../src/places/kit.ts'
+import { azimuth, cx, cz, inner, lane, lanes, oval } from '../src/places/ovest/pista.ts'
 import { streetDetails } from '../src/streets.ts'
 import { forest, trunks } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 import { rampGround, underpass, westRoads } from '../src/westRoads.ts'
+import { ground as cityGround } from './citta.mjs'
 
 const raw=name=>readFileSync(new URL('../public/data/ovest.'+name,import.meta.url))
 const {buildings,network}=JSON.parse(raw('json'))
@@ -67,7 +69,7 @@ test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al lo
   const hit=spatialIndex(models.obstacles)
   const f=frame(-2430.62,-2243.5,-12)
   assert.equal(flight.obstacle(...f.p2(0,0)),-Infinity)
-  assert.equal(flight.obstacle(-2600,-2114),-Infinity)
+  assert.equal(flight.obstacle(cx,cz),ground(cx,cz)+.11)
   const pitch=ground(...f.p2(0,0))
   assert.ok(hit(...f.p2(0,68))>pitch+3.5 && hit(...f.p2(110,0))>pitch+10)
   assert.ok(hit(...f.p2(0,78))>pitch+11 && hit(...f.p2(0,-85))>pitch+21)
@@ -85,6 +87,26 @@ test('Restano accessibili i campi, con gradinate, fari, torri e civico 140 al lo
   assert.ok(ground(...ramp.p2(95,10))-flight.floor(...p)>4)
   assert.equal(flight.obstacle(...p),-Infinity)
   assert.ok(flight.obstacle(...ramp.p2(110,0))>ground(...p)-1)
+})
+
+test('Al Campo Scuola le sei corsie restano percorribili sul manto anche nelle curve',()=>{
+  const {obstacles}=places['campo-scuola.place.ts'].build(cityGround,[],false)
+  const footway=walkingSurface({area:west,ground:cityGround,floor:cityGround,buildings:obstacles,barriers:[],bridges:[],furniture:[],trees:[]})
+  const f=frame(cx,cz,azimuth), top=cityGround(cx,cz)+.14
+  for (let n=0;n<lanes;n++) for (let i=0;i<128;i++) {
+    const r=inner+(n+.5)*lane
+    const [x,z]=oval(f,r,i), [u,v]=oval(f,r,i+1)
+    for (const t of [0,.25,.5,.75]) {
+      const y=footway(x+t*(u-x),z+t*(v-z))
+      assert.ok(Math.abs(y-top)<.01,`corsia ${n+1}, tratto ${i} a ${t}, quota ${y}`)
+    }
+    if (n===lanes-1) {
+      const [a,b]=oval(f,inner+lanes*lane,i), [c,d]=oval(f,inner+lanes*lane,i+1)
+      for (let j=0;j<20;j++) assert.ok(cityGround(a+(c-a)*j/20,b+(d-b)*j/20)<top)
+    }
+  }
+  assert.equal(footway(...f.p2(67,4)),top)
+  assert.equal(footway(...f.p2(50,-9)),-Infinity)
 })
 
 test('La fase di cantiere della curva sud conserva le vecchie gradinate e interrompe la pista',()=>{

@@ -93,3 +93,11 @@ Il LiDAR è del 2009. Dove la zona è cambiata prevale la situazione di oggi, do
 - Gli edifici che il rilievo non mostra, ma che hanno sagoma sopra i 100 m².
 
 Le fotografie usate per la ricostruzione iniziale sono associate a pubblicazioni o lavori del 2021–2024. L’[indice fotografico](../riferimenti/indice.md) distingue la data di scatto da quella della pubblicazione o del progetto e segnala le date ignote. Le foto servono a scegliere forme e colori e restano fuori dai dati del gioco. Auto, gran parte dei prospetti e piccoli arredi sono generati proceduralmente. I ponti e l’imbocco della galleria sono semplificati. Il drone può sorvolarli, mentre il passaggio sotterraneo e lo spazio sotto gli impalcati sono chiusi al volo.
+
+## Campo Scuola
+
+Nel [catalogo del Marulla](../riferimenti/marulla.json), `campo-curva` e `campo-rettilineo` di Polytan documentano il rifacimento del 2023. Il 21 giugno è la data associata all’intervento. La vista da oltre la siepe mostra la pedana blu che attraversa il settore rosso e raggiunge la fascia interna della curva. L’ortofoto AGEA del giugno 2024 permette di situare la corda fra le due superfici, la striscia di rincorsa e i due materassini. La vista Esri del 10 ottobre 2025 e `campo-verso-sud`, pubblicata nel novembre 2026, danno il contesto dell’impianto.
+
+La [pista](../../src/places/ovest/pista.ts) conserva due rettilinei da 84,4 m, raggio interno di 36,5 m e sei corsie da 1,22 m. Nel sistema locale con asse a 48° la corda cade a circa 68 m dal centro e la pedana larga 4 m è spostata di circa 4 m verso sud-est. Le righe di corsia di 9 cm, i materassini alti 52 cm, la siepe con rete e cordolo e la larghezza di 2,4 m del percorso esterno sono stime. Anche il profilo della copertura bianca sopra lo zoccolo verde è approssimato.
+
+La piattaforma è a circa 235,10 m. L’anello e il settore colorato stanno 14 cm più in alto, il prato 11 cm. Il bordo in salita interpolato sulla griglia a 5 m affiorava nelle corsie. La correzione abbassa 12 vertici attorno all’anello. Lascia intatti quelli che superano la piattaforma di 10 cm o meno e conserva fino a mezzo metro di rialzo sulla fascia più esterna. Il percorso dietro la siepe segue la pendenza del terreno. Il gioco usa la stessa griglia per terreno e collisioni. [Verifica a piedi e viste di confronto](pista-banchine.md)

@@ -51,6 +51,8 @@ npm run confronti -- duomo-portale casali-stazione
 
 Il comando apre Chromium una volta e scrive i JPEG e `README.md` in `.cache/confronti/`. Senza identificativi cattura tutte le pose. Il Markdown collega le foto alle fonti del catalogo. Con `DIST=<cartella>` puoi ripetere la cattura su un’altra build che include la modalità di cattura.
 
+Se una posa è stimata solo per il confronto, puoi mettere `"soloConfronto": true` dentro `camera`. La cattura funziona come per le altre pose. Durante la costruzione della città quella posa non serve a tenere libero lo spazio davanti all’obiettivo da alberi, auto e arbusti. Le [viste del Campo Scuola e di Vaglio Lise](../places/pista-banchine.md) usano questa opzione.
+
 Per aggiornare l’issue, pubblica i JPEG con gli stessi nomi nel repository. Passa a `--markdown` l’URL della cartella fissato al commit delle immagini e a `--aggiorna` il corpo scaricato dell’issue. Il comando produce su standard output un corpo pronto per la revisione con le sole righe selezionate riscritte. Usa `--markdown` da solo per produrre una nuova tabella.
 
 ```sh

@@ -58,6 +58,17 @@ const spots=`
   }
 `
 const ageing={
+  hedge:`
+    vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
+    vec2 p=vSpot.xz+vSpot.y*vec2(.73,.65);
+    float leaves=patches(p*21.)*.7+patches(p*7.)*.3;
+    diffuseColor.rgb*=.44+1.25*leaves;
+    // Galvanised mesh on the vertical faces, fading out below pixel size.
+    vec2 cell=vec2(abs(n.z)>abs(n.x)?vSpot.x:vSpot.z,vSpot.y)*12.;
+    vec2 pixel=max(fwidth(cell),vec2(.001));
+    vec2 wire=(1.-smoothstep(vec2(.012),.03+pixel,abs(fract(cell)-.5)))*min(vec2(1.),.05/pixel);
+    float grid=max(wire.x,wire.y)*(1.-smoothstep(.36,1.,max(pixel.x,pixel.y)));
+    diffuseColor.rgb+=vec3(.29,.28,.24)*grid*(1.-abs(n.y));`,
   tiles:`
     float worn=patches(vSpot.xz*.19)*.64+patches(vSpot.xz*.76)*.36;
     // Remove the large light patch that would repeat every 2.4 m.
