@@ -1,4 +1,4 @@
-import { duration, type Pose, tourPose } from './flight.ts'
+import type { Pose } from './flight.ts'
 import { rad, clamp } from './geo.ts'
 import { center, city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
 import { margin } from './mappa.ts'
@@ -19,7 +19,7 @@ export const visits = [
   {name:'Teatro Rendano',x:239,z:362,pose:{x:295,y:285,z:313,heading:232,pitch:-16},label:['Rendano',0,-24] as Caption},
 ]
 
-export const modern=(p:{x:number,z:number})=>(!contains(oldTown,p.x,p.z) && contains(center,p.x,p.z)) || Math.hypot(p.x+222,p.z+425)<66
+const modern=(p:{x:number,z:number})=>(!contains(oldTown,p.x,p.z) && contains(center,p.x,p.z)) || Math.hypot(p.x+222,p.z+425)<66
 
 export function locationName(p:Pose,walking=false) {
   if(walking && contains(center,p.x,p.z)) {
@@ -79,14 +79,6 @@ export function chart(tile:Promise<CanvasImageSource>) {
   tile.then(picture=>{ ground=picture; again?.() },()=>{})
   const {x:ox,z:oz,width,depth}=city
   const left=ox-width/2, top=oz-depth/2
-  const airRoute=new Path2D()
-  for(const route of ['centro','corso'] as const) {
-    for(let t=0;t<=duration;t++) {
-      const p=tourPose(t,route)
-      if(t===0) airRoute.moveTo(p.x,p.z)
-      else airRoute.lineTo(p.x,p.z)
-    }
-  }
   const walkRoute=new Path2D()
   for(const [x,z] of promenade) walkRoute.lineTo(x,z)
   type Pin={name:string,x:number,z:number,label:Caption}
@@ -134,13 +126,12 @@ export function chart(tile:Promise<CanvasImageSource>) {
     g.fillStyle='#243b41'
     g.fillRect(cx-w/scale,cz-h/scale,2*w/scale,2*h/scale)
     if (ground) g.drawImage(ground,left-margin,top-margin,width+2*margin,depth+2*margin)
-    if(![west,north,east,rende].includes(full!)) {
+    if(walking && ![west,north,east,rende].includes(full!)) {
       g.save()
-      g.strokeStyle=walking?'#9df4c8':'#ffda65'
-      g.lineWidth=overview?1.5*k:(walking?5:3.6)*k
+      g.strokeStyle='#9df4c8'
+      g.lineWidth=overview?1.5*k:5*k
       g.lineCap='round'
-      if(!walking) g.setLineDash([6,9])
-      g.stroke(walking?walkRoute:airRoute)
+      g.stroke(walkRoute)
       g.restore()
     }
     if (full) {

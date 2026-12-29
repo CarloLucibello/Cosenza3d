@@ -245,12 +245,10 @@ async function start() {
   const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits,...rendeVisits].find(v=>v.id===place)
   const route=query.has('corso')?'corso':'centro'
   const onFoot=query.has('piedi')
-  if (onFoot && (query.has('tour') || (!view && !destination && route==='centro'))) {
+  if (onFoot && !view && !destination && route==='centro') {
     const stop=walkStops.find(s=>s.id===query.get('piedi'))??walkStops[0]
     flight.land(walkAt(stop.at))
-    if(query.has('tour') && flight.walker) flight.walker.guided=stop.at
-  } else if (query.has('tour')) { go(0,route); flight.elapsed=0 }
-  else if (view?.length===5 && view.every(Number.isFinite)) {
+  } else if (view?.length===5 && view.every(Number.isFinite)) {
     const [x,y,z,heading,pitch]=view
     const [px,pz]=insideArea(city,x,z)
     go({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)})
@@ -262,6 +260,11 @@ async function start() {
     go(0,'corso')
     flight.land(corsoVisits[0].walk)
   } else if (Number.isFinite(at)) go(clamp(at,0,duration),route)
+  // Repeatable camera movement for captures without the HUD.
+  if (!onFoot && query.has('check') && query.get('hud')==='0' && query.has('tour')) {
+    go(0,route)
+    flight.elapsed=0
+  }
   // Resolves when what the pose shows has arrived and its shadows are drawn.
   async function visit(start:number|Pose,route?:Route) {
     go(start,route)

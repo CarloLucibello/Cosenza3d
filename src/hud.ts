@@ -1,15 +1,16 @@
 import * as THREE from 'three'
 import { cityPosition, rad } from './geo.ts'
 import { city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
-import { type Flight, type Pose, type Route, duration, insideArea, tourPose } from './flight.ts'
+import { type Flight, type Pose, duration, insideArea, tourPose } from './flight.ts'
 import { controls } from './input.ts'
 import { updateTo } from './aggiornamento.ts'
-import { type chart, corsoVisits, eastVisits, locationName, modern, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
-import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
+import { type chart, corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
+import { walkAt, walkStops } from './walk/route.ts'
 import { devicePosition } from './site/gps.ts'
 import { poseView, reportHref } from './site/links.ts'
 import { clockTime, daytime } from './sun.ts'
 import { showResults } from './prestazioni.ts'
+import { tutorial } from './tutorial.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
@@ -39,10 +40,9 @@ function compass(heading:number) {
 const table = [
   ['Avanti e indietro','W S'],['Spostamento laterale','A D'],['Sali e scendi in volo','E Q'],
   ['Gira e inclina la vista','← → ↑ ↓'],['Accelera o corri','Maiusc'],['Ritorna al punto di partenza','R'],
-  ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Segui, interrompi o riprendi il giro','G'],['Pausa','P']
+  ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Pausa','P']
 ]
-const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa o avvia <b>Passeggiata</b> per percorrere Corso Telesio fino al Rendano. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
-  '<p>Durante un giro guidato puoi guardarti intorno: dopo qualche secondo la vista torna sul percorso. Se ti muovi il giro si interrompe, e con <b>Riprendi</b> continua da dove l’hai lasciato.</p>'+
+const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa per percorrere Corso Telesio fino al Rendano. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
   '<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>'
 const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bordo, acceleri. Con la destra ruoti e, in volo, sali e scendi.</p>'+
   '<p>In volo la vista si inclina verso il basso quando sali e si rialza quando scendi. Trascina un dito sul paesaggio per correggerla. A piedi inclini lo sguardo con la leva destra.</p>'+
@@ -57,14 +57,16 @@ const credits=`
   <p><a href="./crediti.html">Fonti e crediti completi</a> · Three.js · Manrope · IBM Plex Mono</p>`
 type Page='pause'|'help'|'map'|'info'|'results'
 
-export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose,route?:Route)=>void,
+export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose)=>void,
   startHour:number,setTime:(hour:number)=>void) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
+  const touch=matchMedia('(pointer:coarse)')
+  const lesson=tutorial(()=>!!flight.walker,touch)
   const reticle=el('reticle')
   const view=el<HTMLCanvasElement>('map')
-  let labels=true, guided=false, walking=false, waiting=false, hinted=false, lastUpdate=-Infinity, lastMap=-Infinity
+  let labels=true, measuring=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
   let notice='', noticeUntil=0
   let samples:number[]|null=null
   const sizes=new Map<string,number>()
@@ -91,8 +93,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (dialog.open) dialog.close()
     lastMap=lastUpdate=-Infinity
   }
-  function jump(t:number|Pose=0,route:Route='centro') {
-    go(t,route)
+  function jump(t:number|Pose=0) {
+    go(t)
     arrive()
   }
   function land(view:Omit<Pose,'y'>) {
@@ -103,10 +105,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     arrive()
     return true
   }
-  function walkFrom(at=0,follow=false) {
+  function walkFrom(at=0) {
     jump()
     land(walkAt(at))
-    if(follow && flight.walker) flight.walker.guided=at
   }
   /** Brings the point to the middle of the view, seen from the side the drone faces now if there is room. */
   function flyOver(x:number,z:number) {
@@ -127,18 +128,6 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if(flight.walker) jump(p)
     else if(Math.hypot(p.x-origin.x,p.z-origin.z)<1) walkFrom()
     else land({...p,pitch:1})
-  }
-  function toggleTour() {
-    input.clear()
-    const {walker}=flight
-    if (samples) endMeasure()
-    else if (flight.guided) flight.interrupt()
-    else if (walker) {
-      const {distance,along}=nearestWalk(flight.pose.x,flight.pose.z), ahead=along<walkLength-3
-      if (distance<.01 && ahead) walker.follow(along,flight.pose)
-      else walkFrom(distance<12 && ahead?along:flight.resumable?walker.paused!:0,true)
-    } else if (flight.resumable) flight.resume()
-    else { jump(0,modern(flight.pose)?'corso':'centro'); flight.elapsed=0 }
   }
   function endMeasure() {
     samples=null
@@ -174,7 +163,6 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     else slider.blur()
   }
   const full=el<HTMLButtonElement>('full')
-  const touch=matchMedia('(pointer:coarse)')
   // This media query also matches when the site has already asked for fullscreen, and then the button is needed to leave it.
   const installed=!document.fullscreenElement && matchMedia('(display-mode: fullscreen)').matches
   full.hidden=!document.fullscreenEnabled || (touch.matches && installed)
@@ -289,10 +277,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         departures.clear()
         const districtVisits=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[]),...(all || area===north?northVisits:[]),...(all || area===east?eastVisits:[]),...(all || area===rende?rendeVisits:[])]
         if(pedestrian) {
-          if(historic) {
-            for(const {at,name} of walkStops) depart('walk',name,()=>walkFrom(at))
-            action('play','Passeggiata guidata',()=>walkFrom(0,true),Math.round(walkLength)+' m')
-          }
+          if(historic) for(const {at,name} of walkStops) depart('walk',name,()=>walkFrom(at))
           for(const {pose,walk,name} of districtVisits) depart('walk',name,()=>{jump(pose);land(walk)})
           return
         }
@@ -302,7 +287,6 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
           action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
         }
         for (const {pose,name} of districtVisits) depart('goto',name,()=>jump(pose))
-        if (modernDistrict) action('play','Volo guidato sul Corso',()=>{ jump(0,'corso'); flight.elapsed=0 })
       }
       atlas.onclick=e=>{
         const {x,z,name}=map.pick(atlas,selected,pedestrian,e)
@@ -316,8 +300,15 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       districts.forEach((d,i)=>{ buttons[i].onclick=()=>display(d) })
       travel.forEach((b,i)=>b.onclick=()=>{pedestrian=i===1;display(selected)})
       display(selected)
+    } else if (page==='help') {
+      action('keys','Avvia il tutorial',()=>{
+        if (samples) endMeasure()
+        dialog.close()
+        lesson.start()
+      })
+      body.insertAdjacentHTML('beforeend',touch.matches?touchHelp:help)
     } else {
-      body.innerHTML=page==='help'?(touch.matches?touchHelp:help):credits
+      body.innerHTML=credits
       body.querySelectorAll('a').forEach(a=>{a.target='_blank';a.rel='noopener'})
     }
     if (!dialog.open) dialog.showModal()
@@ -330,7 +321,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   el('pins').onclick=togglePins
   el('sun').onclick=()=>toggleHours()
   full.onclick=()=>fullscreen()
-  el('guide').onclick=toggleTour
+  el('stop-test').onclick=()=>{ input.clear(); endMeasure() }
   el('walk').onclick=changeMode
   el('home').onclick=home
   el('close').onclick=el('resume').onclick=()=>dialog.close()
@@ -353,7 +344,6 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (e.code==='KeyL' && !flight.walker) togglePins()
     if (e.code==='KeyR') home()
     if (e.code==='KeyT') changeMode()
-    if (e.code==='KeyG') toggleTour()
     if (e.code==='KeyF') void fullscreen()
   })
 
@@ -372,19 +362,12 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         endMeasure()
       }
     }
-    const {resumable}=flight
-    if (guided!==flight.guided || walking!==!!flight.walker || waiting!==resumable) {
-      if (guided && resumable) notify('Giro interrotto · Premi Riprendi per continuare',3500)
-      guided=flight.guided
+    if (measuring!==!!samples || walking!==!!flight.walker) {
+      measuring=!!samples
       walking=!!flight.walker
-      waiting=resumable
-      if (guided) {
-        notify(hinted || samples?'':'Trascina per guardarti intorno',4500)
-        hinted=true
-      }
-      ui.classList.toggle('guiding',guided)
+      ui.classList.toggle('measuring',measuring)
       ui.classList.toggle('walking',walking)
-      text('mode',walking?(guided?'Passeggiata':'A piedi'):guided?'Volo guidato':'Volo libero')
+      text('mode',walking?'A piedi':measuring?'In prova':'Volo libero')
       ui.querySelector('.brand use')!.setAttribute('href',walking?'#i-walk':'#i-drone')
       const button=el('walk'), goal=walking?'Passa in volo':'Passa a piedi'
       button.innerHTML=svg(walking?'drone':'walk')+'<span>'+(walking?'Vola':'A piedi')+'</span>'
@@ -392,15 +375,14 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       button.setAttribute('aria-label',goal)
       text('meter-title',walking?'Percorsi':'Quota')
       el('meter-icon').innerHTML='<use href="#i-'+(walking?'walk':'height')+'"/>'
-      const stick=el('right-stick'), label=walking || guided?'Guarda intorno':'Quota e rotazione'
+      const stick=el('right-stick'), label=walking || measuring?'Guarda intorno':'Quota e rotazione'
       stick.querySelector('span')!.textContent=label
       stick.setAttribute('aria-label','Leva · '+label)
       el('resume').innerHTML=svg('play')+(walking?'Riprendi la passeggiata':'Riprendi il volo')
-      el('guide').innerHTML=svg(guided?'stop':'play')+'<span>'+(guided?'Interrompi':waiting?'Riprendi':walking?'Passeggiata':'Volo guidato')+'</span>'
-      el('route').hidden=!guided
-      el<HTMLProgressElement>('progress').max=walking?walkLength:duration
+      el('route').hidden=!measuring
       lastMap=lastUpdate=-Infinity
     }
+    if (!rotate.open && !dialog.open) lesson.update(dt,!measuring)
     const p=flight.pose
     if (!walking) {
       const horizonY=(1+Math.tan(p.pitch*rad)*camera.projectionMatrix.elements[5])*50
@@ -416,7 +398,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         const x=(pin.x+1)*innerWidth/2, y=(1-pin.y)*innerHeight/2
         const d=camera.position.distanceTo(target), w=width*(innerWidth<740?.44:.51)
         button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:125) ||
-          y>innerHeight-(river?140:100) || d<(river?45:109) || d>1500 || (guided && y<210 && Math.abs(x-innerWidth/2)<165+w) ||
+          y>innerHeight-(river?140:100) || d<(river?45:109) || d>1500 || (measuring && y<210 && Math.abs(x-innerWidth/2)<165+w) ||
           shown.some(([a,b,c])=> Math.abs(x-a)<c+w+10 && Math.abs(y-b)<47)
         if (button.hidden) continue
         shown.push([x,y,w])
@@ -432,16 +414,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     text('speed',String(Math.round(flight.speed*3.6)))
     text('notice',now<noticeUntil?notice:flight.warning)
     compass(p.heading)
-    if (flight.walker?.guided!=null) {
-      const s=flight.walker.guided
-      text('leg',s<140?'Lungo il Busento':s<445?'Corso Telesio':s<512?'Piazza Duomo':'Verso il Rendano')
-      text('timer',Math.round(s)+' / '+Math.round(walkLength)+' m')
-      el<HTMLProgressElement>('progress').value=s
-    } else if (flight.elapsed!==null) {
-      const t=flight.elapsed
-      text('leg',samples?'Prova prestazioni':flight.route==='corso'?locationName(p):t<16?'Crati e Busento':t<46?'Verso il Duomo':t<75?'Salita al Castello':'Panorama sulla valle')
-      text('timer',elapsedTime(t)+' / 1:30')
-      el<HTMLProgressElement>('progress').value=t
+    if (measuring && flight.elapsed!==null) {
+      text('timer',elapsedTime(flight.elapsed)+' / '+elapsedTime(duration))
+      el<HTMLProgressElement>('progress').value=flight.elapsed
     }
     if (now-lastMap<95) return
     lastMap=now
