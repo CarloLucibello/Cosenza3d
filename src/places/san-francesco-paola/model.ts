@@ -1,7 +1,9 @@
 import * as THREE from 'three'
 import type { Place } from '../../places.ts'
 import type { Ground, Obstacle } from '../../geo.ts'
-import { Kit, frame, offset, paint, type P2, type P3 } from '../kit.ts'
+import { FacadeKit, intonaco } from '../facciata.ts'
+import { frame, offset, paint, type P2, type P3 } from '../kit.ts'
+import { salvatore } from './salvatore.ts'
 
 type Side = 'n' | 's' | 'w' | 'e'
 type Box = [number, number, number, number] // x0, x1, z0, z1 (world, north is -z)
@@ -17,8 +19,8 @@ const OUT: Record<Side, P2> = { n: [0, -1], s: [0, 1], w: [-1, 0], e: [1, 0] }
 /** Point on a wall line: s is x for north/south walls, z for east/west ones. */
 const on = (side: Side, line: number, s: number): P2 => side === 'n' || side === 's' ? [s, line] : [line, s]
 
-function build(ground: Ground) {
-  const k = new Kit(), obstacles: Obstacle[] = []
+function build(ground: Ground, _buildings: unknown, mobile = false) {
+  const k = new FacadeKit(mobile), obstacles: Obstacle[] = []
   const base = (x: number, z: number) => ground(x, z) - 1.3
   const solid = (box: Box, top: number, pad = 0.5) => obstacles.push({ ring: offset(ring(box), pad), top })
   const block = (m: string, box: Box, top: number) => { k.walls(m, dense(ring(box)), base, top); k.cap(m, ring(box), top) }
@@ -249,26 +251,20 @@ function build(ground: Ground) {
   window('s', -317, 102.2, gy + 7.2, 1.2, 2)
   solid(GATE, 259.6, 0.3)
 
-  // SS. Salvatore: gabled hall with its carved portal facing west.
-  const SS: Box = [105.2, 126, -317, -308.2], SE = 260
-  block('plaster', SS, SE)
-  k.roof('coppi', 'plaster', frame(105.2, -312.6, 90), [0, 20.8, -4.4, 4.4], SE, 262.7, { over: 0.4 })
-  eaves(SS, SE)
-  solid(SS, 262.7, 0.6)
-  const sy = ground(104.6, -312.6)
-  panel('trim', 'w', 105.2, -312.6, sy, 4, 5.6, 0.08, true)
-  panel('dark', 'w', 105.2, -312.6, sy, 2.2, 4.2, 0.15, true)
-  panel('trim', 'w', 105.2, -312.6, sy + 5.6, 4.6, 0.4, 0.3)
-  window('w', 105.2, -312.6, sy + 6.6, 1.6, 2.2, true)
-  for (const z of [-314.7, -310.5]) window('w', 105.2, z, 257, 0.8, 1.6, true)
-  row('s', -308.2, 106, 125, 256.7, 3.1, 1, 1.7)
-  row('s', -308.2, 106, 125, 253.1, 3.1, 1, 1.4)
+  const SS: Box = [105.2, 126, -317, -308.2]
+  block('lime', SS, 260)
+  k.roof('coppi', 'aged', frame(105.2, -312.6, 90), [0, 20.8, -4.4, 4.4], 260, 262.7, { over: .27 })
+  solid(SS, 263.18, .6)
+  salvatore(k, ground)
   row('n', -317, 106, 125, 257.8, 3.6, 1, 1.4)
 
   return {
     object: k.build({
       stone: paint(0xe9d3aa, 'stone'), trim: paint(0xecdcbc), niche: paint(0xc9ab80), white: paint(0xe9ddc2),
-      plaster: paint(0xe2d0ae), coppi: paint(0x8d7364, 'tiles'), dark: paint(0x4a4038, 'smooth'),
+      plaster: paint(0xe2d0ae), lime: intonaco(0xf1dfbc), aged: intonaco(0xd0aa8d), wood: paint(0x573f33, 'smooth'),
+      recess: paint(0x302722, 'smooth'), inlay: paint(0x97643e, 'smooth'), glass: paint(0x71808d, 'smooth'),
+      ashlar: intonaco(0xd9cdb6), worn: paint(0xafa08b, 'stone'),
+      coppi: paint(0x8d7364, 'tiles'), dark: paint(0x4a4038, 'smooth'),
       dome: paint(0xaa9c84), iron: paint(0x3d3732, 'smooth'), flat: paint(0xaaa996),
     }),
     obstacles,

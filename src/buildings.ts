@@ -66,7 +66,7 @@ export function buildingBase(b:Building,ground:Ground) {
 }
 
 const shapes=new WeakMap<Building,Shape>()
-function shapeOf(b:Building,ground:Ground):Shape {
+export function shapeOf(b:Building,ground:Ground):Shape {
   const known=shapes.get(b)
   if (known) return known
   if (b.roof) {

@@ -112,7 +112,9 @@
     "parrasio": {
       "nome": "Piazza Parrasio e Palazzo Arcivescovile",
       "tipo": "luogo",
-      "sagome": [],
+      "sagome": [
+        "48cf0c54ad7844a8-0:21"
+      ],
       "punto": [
         184,
         126
@@ -197,7 +199,12 @@
     "battista": {
       "nome": "Chiesa di San Giovanni Battista",
       "tipo": "luogo",
-      "sagome": [],
+      "sagome": [
+        "c5c06c3f9fdf4022-0:1",
+        "c5c06c3f9fdf4022-0:2",
+        "c5c06c3f9fdf4022-0:3",
+        "c5c06c3f9fdf4022-1"
+      ],
       "punto": [
         -65,
         470
@@ -1191,7 +1198,7 @@
       "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Battista_(Cosenza)_01.jpg",
       "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_01.jpg/1280px-Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_01.jpg",
       "licenza": "CC BY-SA 4.0",
-      "nota": "Prospetto principale con portale e campanile, a distanza ravvicinata.",
+      "nota": "Portale sotto il fastigio, finestra assiale e oculo nel timpano. Sulla sinistra si vede l’ala più bassa.",
       "sha256": "47adf95832df369e8584678644cb4f7166733c5bd0b5e978cfeea8fce873dc23"
     },
     {
@@ -1223,7 +1230,7 @@
       "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Battista_(Cosenza)_04.jpg",
       "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_04.jpg/1280px-Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_04.jpg",
       "licenza": "CC BY-SA 4.0",
-      "nota": "Vista più ampia del retro e dei muri laterali nel tessuto edilizio.",
+      "nota": "Tre finestre sul fianco a monte, falde in coppi e campanile con cuspide grigia all’angolo del corpo posteriore.",
       "sha256": "fc9a4355e78b1543cfe5f18c7edcca81396322ef2e027c5868e9ae05acb39b12"
     },
     {
@@ -1771,7 +1778,7 @@
       "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arcivescovile_Cosenza_01.jpg",
       "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Palazzo_Arcivescovile_Cosenza_01.jpg/1280px-Palazzo_Arcivescovile_Cosenza_01.jpg",
       "licenza": "CC BY-SA 4.0",
-      "nota": "Fronte esterno e volume d’angolo rispetto alla strada.",
+      "nota": "Cortile interno con quattro grandi finestre ad arco, serramenti bruni e accessi sul lato destro.",
       "sha256": "59711910e8a039bfe88b343e56f8ea167a6b07685d4fce8439f14bc948c14c71"
     },
     {
@@ -1835,7 +1842,7 @@
       "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arcivescovile_Cosenza_06.jpg",
       "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Palazzo_Arcivescovile_Cosenza_06.jpg/1280px-Palazzo_Arcivescovile_Cosenza_06.jpg",
       "licenza": "CC BY-SA 4.0",
-      "nota": "Prospetto del cortile con sequenza di finestre e accessi a piano terra.",
+      "nota": "Fronte sulla piazza con cinque assi di finestre, due portoni chiusi, portale a bugne con tre stemmi e Gran Caffè Renzelli a destra.",
       "sha256": "e52c484cf6bd8020374e5b146a1c1b38cdf603fe50cfbd2c3f5c0d7e2ce8810b"
     },
     {

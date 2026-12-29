@@ -244,6 +244,31 @@ test('Le nove pedate del Rendano sono visibili e percorribili fino alle tre arca
   assert.equal(footway(...f.p2(-5,0)),-Infinity)
 })
 
+test('Il sagrato di San Giovanni sale fino al portone e la cuspide ferma il volo',()=>{
+  const church=scene.getObjectByName('san-giovanni-centro')
+  church.updateMatrixWorld(true)
+  const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
+  const f=frame(-58.285,469.335,99.12)
+  for(const v of [-1,0,1]) {
+    let last=ground(...f.p2(1.8,v))
+    for(const d of [1.51,1.13,.7]) {
+      const [x,z]=f.p2(d,v), tread=footway(x,z)
+      ray.ray.origin.set(x,338,z)
+      const hit=ray.intersectObject(church,true)[0]
+      assert.ok(hit && Math.abs(hit.point.y-tread)<.001 && tread>last,'pedata '+d+', v='+v)
+      last=tread
+    }
+  }
+  const [x,z]=f.p2(3,0), person=pedestrian()
+  assert.ok(person.land({x,z,heading:279.12,pitch:0}))
+  for(let i=0;i<30;i++) person.step(.05,{...neutral(),forward:1})
+  assert.ok(Math.hypot(person.pose.x+58.285,person.pose.z-469.335)<.55)
+  assert.equal(footway(...f.p2(0,0)),-Infinity)
+  ray.ray.origin.set(-77.23,360,462.5)
+  const peak=ray.intersectObject(church,true)[0].point.y
+  assert.ok(peak>352 && Math.abs(flight.obstacle(-77.23,462.5)-peak)<.05)
+})
+
 test('La scala di Santa Teresa emerge dal terreno lungo tutta la facciata',()=>{
   const church=scene.getObjectByName('santa-teresa'), ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
   church.updateMatrixWorld(true)

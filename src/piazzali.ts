@@ -2,8 +2,8 @@ import type { GroundKind } from './classi.ts'
 import type { Point } from './geo.ts'
 import { spatialIndex } from './ostacoli.ts'
 
-const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri'] as const
-const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre']
+const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri','ciottoli'] as const
+const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre','lastre']
 
 export type Paving={id:string, kind:typeof kinds[number], axis:Point, ring:Point[], holes:Point[][]}
 
@@ -72,6 +72,16 @@ vec4 pavingAt(int index, vec3 ground, vec2 point, vec2 gx, vec2 gy, float px, fl
     vec2 size=kind==paving_lastre?vec2(.54,.43):kind==paving_cubetti?vec2(.115,.108):vec2(.233,.153);
     relief=slabs(uv,size,px);
     tone=kind==paving_cubetti?vec3(.213,.205,.191):vec3(.243,.228,.206);
+  } else if (kind==paving_ciottoli) {
+    tone=vec3(.236,.215,.182);
+    vec2 grid=uv/vec2(.128,.102)+vec2(aggregate,grit)*.31;
+    grid.x+=h21(vec2(floor(grid.y),9.));
+    float stone=h21(floor(grid));
+    vec2 r=abs(fract(grid)-.5);
+    float edge=.45-mix(max(r.x,r.y),length(r),.57+.4*stone);
+    float cover=smoothstep(-.045,.04,edge);
+    relief=mix(1.,mix(.57,.84+.57*stone,cover),1.-smoothstep(.012,.065,px));
+    grit+=.32*(detail.b-.5);
   } else if (kind==paving_ghiaia_compatta) {
     tone=vec3(.223,.217,.207);
     grit=1.5*(detail.b-.5);

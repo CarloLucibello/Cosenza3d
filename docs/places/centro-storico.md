@@ -12,4 +12,6 @@ Per confrontare i modelli apri uno dei luoghi nell’[indice fotografico](../rif
 | [Villa Vecchia](../riferimenti/indice.md#villa-vecchia) | Confronta i gradoni del teatro all’aperto, i viali e le vasche prima e dopo i lavori del 2025. |
 | [Ponti e lungofiumi](../riferimenti/indice.md#ponti) | Leggi la [geometria degli impalcati](../ponti.md) e confronta i due lati dei ponti con il livello delle banchine. |
 
+Per ripetere i confronti a livello della strada segui le schede di [San Giovanni Battista](san-giovanni-centro.md), [Santissimo Salvatore](san-francesco-paola.md#chiesa-del-santissimo-salvatore) e [Palazzo Arcivescovile in Piazza Parrasio](piazza-parrasio.md).
+
 Le schede di [San Domenico](san-domenico.md), [San Francesco di Paola](san-francesco-paola.md), [Palazzo Arnone](palazzo-arnone.md), [Sant’Agostino](sant-agostino.md), [San Francesco d’Assisi](san-francesco-assisi.md), [Cappuccinelle](cappuccinelle.md) e [Teatro Rendano](rendano.md) descrivono i singoli modelli. Per passare da una sponda all’altra usa i settori [G6](../riferimenti/atlante/README.md#g6), [H6](../riferimenti/atlante/README.md#h6), [G7](../riferimenti/atlante/README.md#g7) e [H7](../riferimenti/atlante/README.md#h7).

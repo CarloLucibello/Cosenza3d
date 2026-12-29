@@ -4,6 +4,7 @@ import { Scene } from 'three'
 import { citta, sagome } from '../scripts/facciate/citta.mjs'
 import { addBuildings, outline } from '../src/buildings.ts'
 import { lungocrati, riformaSud } from '../src/places/fronti/prospetti.ts'
+import { parrasio } from '../src/places/fronti/parrasio.ts'
 import corner from '../src/places/ovest/citta2000.place.ts'
 import { measuredRoof } from '../src/places/ovest/tetti.ts'
 
@@ -60,4 +61,33 @@ test('Il negozio in salita conserva le collisioni delle falde misurate',()=>{
     assert.deepEqual(obstacles.slice(0,expected.length),expected)
     levels(object.getObjectByName('walls').parent)
   }
+})
+
+test('Il fronte su Piazza Parrasio resta sul muro di strada senza spostare il tetto',()=>{
+  const {ground}=citta(), fronts=parrasio(ground,true), [b]=sagome(Object.keys(fronts))
+  const before=new Scene(), after=new Scene()
+  addBuildings(before,[b],ground,true)
+  addBuildings(after,[b],ground,true,undefined,undefined,fronts)
+  const roof=scene=>scene.getObjectByName('Tetti').geometry.attributes.position.array
+  assert.deepEqual(roof(after),roof(before))
+  const wall=outline(b.ring,false,b.party)[0], front=after.getObjectByName('Palazzo Arcivescovile')
+  assert.equal(front.userData.zone,after.getObjectByName('Tetti').userData.zone)
+  const dx=wall.b[0]-wall.a[0], dz=wall.b[1]-wall.a[1], length=Math.hypot(dx,dz)
+  let min=Infinity, max=-Infinity, details=0
+  front.traverse(o=>{
+    if(!o.isMesh) return
+    if(o.userData.range<front.userData.range) {
+      assert.ok(!o.castShadow)
+      details++
+    }
+    const p=o.geometry.attributes.position
+    for(let i=0;i<p.count;i++) {
+      const x=p.getX(i)-wall.a[0], z=p.getZ(i)-wall.a[1], d=x*wall.normal[0]+z*wall.normal[1]
+      assert.ok(d>=-.001 && d<.45)
+      const u=(x*dx+z*dz)/length
+      min=Math.min(min,u)
+      max=Math.max(max,u)
+    }
+  })
+  assert.ok(details>0 && Math.abs(min)<.001 && Math.abs(max-length)<.001)
 })

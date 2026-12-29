@@ -8,6 +8,7 @@ import { crossings } from './bridges.ts'
 import { coveredGround, coverCourts, coverPolygons, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { lungocrati } from './places/fronti/prospetti.ts'
+import { parrasio } from './places/fronti/parrasio.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { buildEast, buildNorth, buildRende } from './district.ts'
 import { near as besideDuomo } from './duomo/piazza.ts'
@@ -96,7 +97,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile)
   const shopEdges=addShops(scene,ground,extra.buildings)
-  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges,lungocrati(ground,mobile))
+  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges,{...lungocrati(ground,mobile),...parrasio(ground,mobile)})
   const sidewalk=sidewalks(scene,pavements,ground,mobile,bank).surface
   const outer=buildWest(scene,district,ground,mobile,sidewalk)
   // The sheet of the north reaches into Rende: those houses are drawn with the others of that district.
