@@ -98,6 +98,8 @@ export function layout(id:string):{channels:number, kind:Kind, make:(length:numb
   const [name,bytes]=id.split(':'), size=Number(bytes)
   if (name==='index' || name==='line') return {channels:1,kind:'index',make:size===4?n=>new Uint32Array(n):n=>new Uint16Array(n)}
   if (id==='position:8') return {channels:4,kind:'short',make:n=>new Uint16Array(n)}
+  if (id==='bay:12') return {channels:3,kind:'long',make:n=>new Uint32Array(n)}
+  if (id==='uv:4') return {channels:2,kind:'short',make:n=>new Uint16Array(n)}
   if (id==='normal:4') return {channels:4,kind:'byte',make:n=>new Int8Array(n)}
   if (id==='color:4') return {channels:4,kind:'byte',make:n=>new Uint8Array(n)}
   if (name==='long') return {channels:size/4,kind:'long',make:n=>new Int32Array(n)}

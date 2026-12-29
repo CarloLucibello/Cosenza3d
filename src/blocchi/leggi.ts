@@ -70,11 +70,12 @@ function attributesOf({streams}:Unpacked<BlockHeader>,at:Record<string,number>,c
   const made:Record<string,THREE.BufferAttribute|THREE.InterleavedBufferAttribute>={}
   for (const [id,first] of Object.entries(at)) {
     const [name,bytes]=id.split(':'), stream=streams[id], per=Number(bytes)/stream.BYTES_PER_ELEMENT, array=stream.subarray(first*per,(first+count)*per)
-    if (stream instanceof Float32Array) made[name]=once(new THREE.BufferAttribute(array,per))
+    if (stream instanceof Float32Array || id==='bay:12' || id==='uv:4') made[name]=once(new THREE.BufferAttribute(array,per))
     else {
       const data=once(new THREE.InterleavedBuffer(array,per))
       made[name]=new THREE.InterleavedBufferAttribute(data,3,0,true)
       if (name==='position') made.fine=new THREE.InterleavedBufferAttribute(data,2,2,true)
+      if (name==='color' && 'bay:12' in at) made.wallHi=new THREE.InterleavedBufferAttribute(data,1,3,false)
     }
   }
   return made
@@ -132,7 +133,12 @@ export function samples({programs}:Index,materials:THREE.Material[]) {
   const group=new THREE.Group()
   for (const {material,attributes,instanced,tinted,shaded,casts,fade} of programs) {
     const geometry=new THREE.BufferGeometry()
-    for (const [name,size] of attributes) geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(3*size),size))
+    for (const [name,size] of attributes) {
+      if (name==='bay') {
+        geometry.setAttribute('bay',new THREE.BufferAttribute(new Uint32Array(9),3))
+        geometry.setAttribute('wallHi',new THREE.BufferAttribute(new Uint8Array(3),1))
+      } else geometry.setAttribute(name,new THREE.BufferAttribute(new Float32Array(3*size),size))
+    }
     const mesh=instanced?new THREE.InstancedMesh(geometry,materials[material],1):materials[material].type.startsWith('Line')?new THREE.LineSegments(geometry,materials[material]):new THREE.Mesh(geometry,materials[material])
     if (tinted) (mesh as THREE.InstancedMesh).instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(3),3)
     mesh.receiveShadow=!!shaded

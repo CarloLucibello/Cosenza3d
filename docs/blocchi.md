@@ -69,3 +69,7 @@ Con `?check=1`, `window.sim.blocks.pages` espone i file e i riferimenti in `resi
 Un file è un'intestazione JSON seguita da flussi di numeri, uno per tipo di attributo, compressi insieme con gzip. In ogni flusso gli elementi ripetuti diventano riferimenti, i numeri differenze dal precedente e i byte dello stesso peso stanno vicini (`src/blocchi/codice.ts`). Sulla stessa città pesa il 22% in meno di meshopt con gzip e non richiede WebAssembly. Meshopt resta nella build, per ordinare i triangoli e semplificare le versioni lontane.
 
 Prima della scrittura posizioni e coordinate delle texture si arrotondano a ciò che si distingue dalla distanza minima di vista: 1 mm da vicino, 16 mm oltre 200 m.
+
+Per una campata delle facciate generate, `packWall` in `scrivi.ts` usa 20 byte per vertice fra descrizione, coordinate e colore. I quattro interi da 24 bit di `prospetto.ts` occupano tre parole da 32 bit (`bay:12`). I due valori in metri conservano il passo di 1/8192 m di `trim`. I 16 bit bassi di ciascuno vanno in `uv:4`, gli altri quattro in ciascuna metà del quarto byte di `color:4`, già riservato per l’allineamento. `wallHi` legge quel byte dallo stesso buffer del colore. Lo shader ricostruisce i valori prima dell’interpolazione.
+
+La build si ferma se la coordinata orizzontale esce dall’intervallo da 0 a 128 m o quella verticale da −32 a 96 m, estremi superiori esclusi. La build controlla anche che ciascuno dei quattro interi della campata stia in 24 bit. La prova in `tests/blocchi.test.mjs` copre i bordi e il superamento di entrambi i limiti.

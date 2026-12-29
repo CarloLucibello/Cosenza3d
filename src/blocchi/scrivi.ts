@@ -255,8 +255,15 @@ class Block {
       if (rank[v]<0) rank[v]=sorted.push(kept[v])-1
       list[i]=rank[v]
     }
-    const at:GeometryRecord['at']={}
+    const at:GeometryRecord['at']={}, attributes=mesh.geometry.attributes
+    if (attributes.bay) {
+      const {bay,uv,color}=packWall(attributes,sorted)
+      at['bay:12']=this.stream('bay:12',bay)
+      at['uv:4']=this.stream('uv:4',uv)
+      at['color:4']=this.stream('color:4',color)
+    }
     for (const {name,words,per} of columns) {
+      if (attributes.bay && (name==='bay' || name==='uv' || name==='color')) continue
       const out=new Uint32Array(sorted.length*per), id=name+':'+4*per
       sorted.forEach((i,j)=>{ for (let k=0;k<per;k++) out[j*per+k]=words[i*per+k] })
       const typed=layout(id).make(0).constructor as new(b:ArrayBuffer)=>Uint32Array
@@ -280,6 +287,28 @@ class Block {
     }))
     return pack(this.header,streams)
   }
+}
+
+// Four 24-bit values per bay. Keep the 1/8192 m of trim(): the high four bits of each coordinate fit in the padding of RGB.
+function packWall(a:THREE.BufferGeometry['attributes'],sorted:number[]) {
+  const n=sorted.length, bay=new Uint32Array(3*n), uv=new Uint16Array(2*n), color=new Uint8Array(4*n)
+  if (!(a.color instanceof THREE.InterleavedBufferAttribute && a.color.data.stride===4)) throw new Error('Colore della campata non compattato')
+  const b=a.bay.array, p=a.uv.array, rgb=a.color.array
+  for (let j=0;j<n;j++) {
+    const i=sorted[j], k=4*i, t=b[k+3], u=p[2*i]*8192, v=(p[2*i+1]+32)*8192
+    if (!(Number.isInteger(u) && u>=0 && u<2**20 && Number.isInteger(v) && v>=0 && v<2**20)) throw new Error('Coordinate della campata fuori griglia')
+    for (let l=k;l<k+4;l++) if (!Number.isInteger(b[l]) || b[l]<0 || b[l]>=2**24) throw new Error('Campata oltre i 24 bit')
+    bay[3*j]=b[k]|t<<24
+    bay[3*j+1]=b[k+1]|(t>>>8)<<24
+    bay[3*j+2]=b[k+2]|(t>>>16)<<24
+    uv[2*j]=u
+    uv[2*j+1]=v
+    color[4*j]=rgb[k]
+    color[4*j+1]=rgb[k+1]
+    color[4*j+2]=rgb[k+2]
+    color[4*j+3]=(u>>>16)|((v>>>16)<<4)
+  }
+  return {bay,uv,color}
 }
 
 function around({geometry:{attributes:{position}}}:Drawn,sorted:number[],rank:Int32Array,list:Uint32Array) {
