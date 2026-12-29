@@ -106,7 +106,7 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma
 - Durante un giro guidato la leva destra serve solo a guardarti intorno.
 - Tocca la minimappa per scegliere dove andare o l'icona della casa per tornare alla confluenza.
 - Tocca il sole in alto a destra per cambiare l’ora del giorno.
-- Per sapere quale **versione** stai usando apri **Pausa**, oppure guarda in basso durante il caricamento o in fondo alla pagina iniziale del sito. Il gioco controlla da solo se ne è uscita una più recente: all’avvio la carica subito, mentre giochi mostra **Aggiorna** quando torni nell’app. Toccalo per riaprire il gioco dallo stesso punto.
+- Per sapere quale **versione** stai usando apri **Pausa**, oppure guarda in basso durante il caricamento, con il telefono in verticale o in fondo alla pagina iniziale del sito. Il gioco controlla da solo se ne è uscita una più recente: all’avvio la carica subito, mentre giochi mostra **Aggiorna** quando torni nell’app. Toccalo per riaprire il gioco dallo stesso punto.
 - Apri **Pausa → Prova prestazioni** e lascia terminare il volo di 90 secondi. Il riepilogo mostra le misure, la versione e il commit del gioco e i dati che il browser rende disponibili su modello, sistema e versione del browser. Con **Copia risultati** puoi incollare il testo nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
 
 ## Avvio in locale
