@@ -43,7 +43,10 @@ export type ProgramRecord={material:number, attributes:[name:string,size:number]
 export type LightRecord={color:number[], intensity:number, distance:number, decay:number, at:number[]}
 
 /** `bytes` once in memory. `box` holds the meshes, `cast` says that their shadows are needed in the whole lit area. */
-export type BlockRecord={file:string, bytes:number, box:number[], cast?:true}
+export type BlockRecord={file:string, bytes:number, box:number[], cast?:true, reach?:Reach}
+
+/** Metres before a block shows where it is asked for, and beyond which it is dropped. */
+export type Reach={ask:number, drop:number}
 
 /**
  * A distance from a box, or from a sphere, where one version of an object gives way to another. Closer than `at` the near side

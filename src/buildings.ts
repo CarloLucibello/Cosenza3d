@@ -8,6 +8,7 @@ import { panelUV, parapet, railing, solidPanel } from './parapetti.ts'
 import { addContext, type Block } from './context.ts'
 import { usaEdifici, type Balcone } from './prospetto.ts'
 import { facadeDetails, type Front } from './segni.ts'
+import { distanzaRilievi, rilievi } from './rilievi.ts'
 
 export type Building = {
   id: string
@@ -35,7 +36,9 @@ export type Building = {
 export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
-export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'parapets'|'prospetti'|'reliefs',Batch>&{ x:number, z:number, fronts?:THREE.Object3D[], notes?:Front[] }
+export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'parapets'|'reliefs',Batch>&{
+  x:number, z:number, prospetti:Batch&{bay:number[]}, fronts?:THREE.Object3D[], notes?:Front[]
+}
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -462,35 +465,36 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
 
   const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
-  const facade=cellAtlas(material(surface('palazzi'),'render'),!district), front=prospetti(mobile)
+  const facade=cellAtlas(material(surface('palazzi'),'render'),!district), front=prospetti(mobile), perforated=prospetti(mobile,true)
   surface('insegne')
   const roof=material(surface('roof'),'tiles'), plain=material(null,district?'render':'plaster')
   const concrete=weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}),'render')
   // Where flat roofs share a draw call with walls, cast only back faces to avoid self-shadowing.
   if (district || mobile) facade.shadowSide=front.shadowSide=THREE.BackSide
-  // The facades and the roofs of a block of 1 km are one call, and are not repeated by a version for the sectors: beyond `afar` plain
-  // blocks with the same colours take their place. Only what is left to the sectors, the eaves, shows up close.
+  // The roofs and plain walls of a 1 km block give way to simple buildings at `afar`. Bays have a closer switch of their own.
   const blocks=new Map<number,Sector[]>()
   for (const sector of zones.values()) {
     const key=Math.floor(sector.x/side)+32*Math.floor(sector.z/side)
     if (!blocks.has(key)) blocks.set(key,[])
     blocks.get(key)!.push(sector)
   }
-  const add=(name:string,geo:THREE.BufferGeometry,look:THREE.Material,data:object={},castShadow=true)=>{
+  const add=(name:string,geo:THREE.BufferGeometry,look:THREE.Material,data:object={},castShadow=true,parent=scene)=>{
     const mesh=new THREE.Mesh(geo,look)
     mesh.name=name
     Object.assign(mesh.userData,data)
     mesh.castShadow=castShadow
     mesh.receiveShadow=true
-    scene.add(mesh)
+    parent.add(mesh)
   }
   // The relief of `fixtures` shows only within `close`, the plain boxes within `tall`, the eaves within `reach`.
   const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
+  const near=distanzaRilievi(mobile), sectorsAt=near+15
+  const reliefReach=mobile?{ask:45,drop:110}:{ask:100,drop:230}
   for (const [key,sectors] of blocks) {
     const zone=new THREE.Box3()
     for (const {walls,roofs,terraces,prospetti} of sectors) for (const batch of [walls,roofs,terraces,prospetti]) zone.union(boundsOf(batch))
     for (const {eaves,details,fixtures,rails,parapets,fronts,reliefs} of sectors) {
-      // Sills and copings stick out a few centimetres: they matter only to someone close to the wall.
+      // The coping of a flat roof.
       if (reliefs.positions.length && !mobile) add('Rilievi',geometry([reliefs]),plain,{zone:boundsOf(reliefs),range:70})
       if (fronts) for (const front of fronts) {
         if (!district) Object.assign(front.userData,{zone,range:afar})
@@ -510,9 +514,36 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
         if (plainCount && close<tall) add('Dettagli',share(whole,0,plainCount),plain,{zone:own,beyond:close,range:tall},false)
       }
     }
-    for (const [name,layer,look] of [['Facciate','walls',facade],['Prospetti','prospetti',front],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {
+    for (const [name,layer,look] of [['Facciate','walls',facade],['Tetti','roofs',roof],['Terrazze','terraces',concrete]] as const) {
       const batches=sectors.map(s=>s[layer]).filter(b=>b.positions.length)
       if (batches.length) add(name,geometry(batches),look,district?{}:{zone,range:afar})
+    }
+    const bays=sectors.map(s=>s.prospetti).filter(b=>b.positions.length)
+    if (bays.length) {
+      const versions=bays.map(flat=>({flat,detail:rilievi(flat)})), detailed=versions.some(v=>v.detail)
+      const gate=district?{}:{zone,range:afar}
+      // One draw for the whole block from afar, and the same walls for the shadow map at every distance.
+      add('Prospetti',geometry(bays),front,detailed?{...gate,zone,beyond:sectorsAt}:gate)
+      if (detailed) {
+        const group=new THREE.Group()
+        group.userData={zone,range:sectorsAt}
+        if (district) scene.add(group)
+        else {
+          const block=new THREE.Group()
+          block.userData=gate
+          scene.add(block)
+          block.add(group)
+        }
+        for (const {flat,detail} of versions) {
+          const cell=boundsOf(flat)
+          add('Prospetti di settore',geometry([flat]),front,{reach:reliefReach,...detail?{zone:cell,beyond:near}:{}},false,group)
+          if (detail) {
+            const visible={zone:cell,range:near,reach:reliefReach}
+            add('Prospetti forati',detail[0],perforated,visible,false,group)
+            add('Rilievi delle aperture',detail[1],plain,visible,false,group)
+          }
+        }
+      }
     }
     if (!district && !zone.isEmpty()) addContext(scene,standIns.get(key)!,ground,area,{zone,beyond:afar},mobile,true)
   }

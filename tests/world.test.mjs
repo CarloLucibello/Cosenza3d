@@ -460,7 +460,7 @@ test('I tetti coprono la sagoma lasciando aperti anche i cortili',t=>{
   addBuildings(city,extra.buildings,ground)
   const expected=extra.buildings.reduce((sum,b)=>sum+area(b.ring)-(b.holes??[]).reduce((s,h)=>s+area(h),0),0)
   // Block meshes repeat their sectors, seen from afar.
-  const near=city.children.filter(mesh=>mesh.userData.beyond===undefined)
+  const near=city.children.filter(mesh=>mesh.isMesh && mesh.userData.beyond===undefined)
   const roofs=near.filter(mesh=>['Tetti','Terrazze'].includes(mesh.name))
   const error=Math.abs(projectedArea(roofs)-expected)
   assert.ok(error<expected*.00001,'Scarto di '+error+' m²')
@@ -484,7 +484,7 @@ test('Ogni blocco di case è una sola mesh, con le gronde a parte; oltre la sogl
       assert.equal(block.userData.range,afar)
       assert.ok(block.castShadow)
       // Nothing else draws the same vertices: no second version of the sectors.
-      assert.equal(city.children.filter(mesh=>mesh.geometry.getAttribute('position')===block.geometry.getAttribute('position')).length,1)
+      assert.equal(city.children.filter(mesh=>mesh.geometry?.getAttribute('position')===block.geometry.getAttribute('position')).length,1)
       const stand=city.children.filter(mesh=>mesh.userData.zone===block.userData.zone && mesh.userData.beyond===afar)
       assert.ok(stand.length<=1,'Un solo blocco semplice per zona')
       for (const mesh of stand) assert.ok(!mesh.castShadow && mesh.geometry.index.count>0)

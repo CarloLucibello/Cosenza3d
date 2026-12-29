@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { gateKey, ONLY_SHADOW, type BlockHeader, type Index, type Unpacked } from './formato.ts'
+import { gateKey, ONLY_SHADOW, type BlockHeader, type Index, type Reach, type Unpacked } from './formato.ts'
 import { build, type Common, type Read } from './leggi.ts'
 import type { Pages } from './pagine.ts'
 import { Fades } from './sfuma.ts'
@@ -8,9 +8,6 @@ import { Fades } from './sfuma.ts'
 export type Levels={cast:(light:THREE.Frustum,partly?:boolean)=>void, seen:(eye:THREE.Vector3)=>void}
 type Present={mesh:THREE.Mesh|THREE.LineSegments, material:THREE.Material, gates:number[], hidden:boolean, box?:THREE.Box3}
 type State='absent'|'coming'|'here'
-
-/** Metres beyond the distance at which a block shows where it is asked for, and beyond which it is dropped. */
-export type Reach={ask:number, drop:number}
 
 const box=(n:number[])=>new THREE.Box3(new THREE.Vector3(n[0],n[1],n[2]),new THREE.Vector3(n[3],n[4],n[5]))
 
@@ -89,9 +86,11 @@ export class Blocks implements Levels {
 
   private wanted() {
     const list:number[]=[]
-    for (let b=1;b<this.state.length;b++) if (this.lit.has(b) || this.slack[b]<this.reach.ask) list.push(b)
+    for (let b=1;b<this.state.length;b++) if (this.lit.has(b) || this.slack[b]<this.range(b).ask) list.push(b)
     return list
   }
+
+  private range(b:number) { return this.index.blocks[b].reach??this.reach }
 
   /** Asks for the blocks around a point and drops the others. */
   update(eye:THREE.Vector3) {
@@ -107,14 +106,14 @@ export class Blocks implements Levels {
       }
     }
     this.fetch()
-    for (let b=1;b<this.state.length;b++) if (this.state[b]==='here' && this.slack[b]>this.reach.drop && !this.lit.has(b)) this.drop(b)
+    for (let b=1;b<this.state.length;b++) if (this.state[b]==='here' && this.slack[b]>this.range(b).drop && !this.lit.has(b)) this.drop(b)
     this.pages?.update(eye,b=>this.state[b]==='here')
   }
 
   private fetch() {
     const now=performance.now(), missing=this.wanted().filter(b=>this.state[b]==='absent' && this.retry[b]<=now)
     // First what shows already, from the nearest, then what is about to, then what only casts shadows.
-    const urgency=(b:number)=>this.slack[b]<0?this.away[b]:this.slack[b]<this.reach.ask?1e4+this.slack[b]:1e5
+    const urgency=(b:number)=>this.slack[b]<0?this.away[b]:this.slack[b]<this.range(b).ask?1e4+this.slack[b]:1e5
     missing.sort((a,b)=>urgency(a)-urgency(b))
     for (const b of missing) {
       if (this.coming>=10) break

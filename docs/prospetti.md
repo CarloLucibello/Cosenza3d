@@ -6,7 +6,7 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 
 1. `classificaMuri` guarda la rete stradale e gli altri edifici. Un muro è un **fronte** se dà su una strada entro 16 m, oppure se è lungo (14 m o più) e dà su una strada entro 60 m o su 20 m di spazio aperto. Se nessun muro ha una strada davanti, il più lungo è il fronte. Gli altri sono **retri** se sono lunghi o opposti a un fronte, **fianchi** se sono corti. Un muro che guarda un altro muro entro 8 m può avere molte campate cieche. I cortili sono retri.
 2. `completa(osservato, contesto)` produce il `Prospetto`: prima ciò che la foto ha letto, poi il resto inventato con lo stesso seme, che dipende dall'edificio e dal lato. Lo stesso contesto dà sempre lo stesso muro.
-3. `apartmentBlock` (`src/palazzi.ts`) ne fa una fila di campate, un quad per campata, con la scheda di quattro numeri in `bay`, e lo shader di `src/prospettoShader.ts` disegna aperture, serrande, vetrine, insegne, zoccolo, cornice, vetri e sporco in metri di muro. I balconi sono geometria e seguono le stesse lettere.
+3. `apartmentBlock` (`src/palazzi.ts`) ne fa una fila di campate, con la scheda di quattro numeri in `bay`. Lo shader disegna materiali, serrande, insegne, zoccolo, cornice, riflessi e sporco in metri di muro. [Da vicino](#rilievo-da-vicino) le campate hanno pareti forate, imbotti e infissi in geometria. Anche i balconi seguono le lettere della descrizione.
 
 ## Il formato
 
@@ -46,6 +46,24 @@ La chiave esterna è l'id della sagoma (vale anche per le sue parti `:1`, `:2`),
 - Con `bayWidths` si dà il ritmo misurato.
 
 Il gioco legge il file quando costruisce la città (`scripts/cantiere.mjs`, `leggiProspetti` in `src/citta.ts`): dopo averlo cambiato basta ripetere la build. Se un campo è fuori misura (lettere mancanti, larghezze che non sommano alla lunghezza) viene completato o riscalato.
+
+## Rilievo da vicino
+
+[`prospettoAperture.ts`](../src/prospettoAperture.ts) ricava i contorni dalla campata già impacchettata. Quote, verso del muro, altezze interpiano e soglie vengono quindi dalle stesse misure usate dallo shader. Le aperture che escono dalla parete della campata si disegnano con lo shader. Le campate cieche restano piene.
+
+[`rilievi.ts`](../src/rilievi.ts) ritaglia le pareti e costruisce stipiti, archi, architravi, fondi delle logge, telai e davanzali. Vetri e ante stanno in fondo all’imbotte. Sul vetro il materiale disegna riflessi, tende e interni a partire dalla nuova posizione. Davanti a un androne il primo mezzo metro di pareti e soglia ha geometria, poi lo shader prosegue fino al fondo del vano. Le collisioni seguono la sagoma esterna del fabbricato.
+
+| Parte | Stima |
+|---|---|
+| Finestre | Vetro arretrato di 24 cm nei palazzi, 34 cm nelle case più vecchie, 12 cm nei capannoni e 5 cm nelle verande |
+| Telaio | Fino a 5,2 cm di larghezza, con vetro circa 2 cm dietro lo spigolo |
+| Davanzale e soglia | Sporgenza fra 6 e 10 cm e spessore di circa 6 cm |
+| Vetrine e portoni | Cavità fra 18 e 22 cm per vetrine e porte, 17 cm per le autorimesse |
+| Loggia | 1,35 m dal filo della facciata al telaio di fondo |
+
+Le stime seguono gli scorci delle finestre e delle serrande in [via Galluppi](riferimenti/quartieri-centro.json) (`qc-230500` e `qc-227659`, pubblicate nel 2024). Per le soglie in pietra, le logge e le pareti degli androni si usano le foto [di via Isonzo](riferimenti/via-isonzo.json) (`isonzo-alimentari-2026`, `isonzo-clinica-santoro-2026` e `isonzo-corte-androne-2026`, pubblicate il 3 maggio 2026). I [portoni in pendenza](accessi.md#riferimenti-e-stime) usano le fasce orizzontali definite dal terreno della scena. Le nuove misure sono stime di tipo costruttivo, valide per i muri generici. Le letture fotografiche regolano i campi del prospetto già disponibili.
+
+Il passaggio al rilievo inizia a 65 m dal settore da 250 m sul telefono e a 115 m sul computer. A 80 e 130 m dal blocco da 1 km le campate si dividono nei settori più piccoli. Quando arrivano pareti forate e imbotti, i [passaggi graduali dei blocchi](blocchi.md#passaggi-di-dettaglio) li fanno comparire insieme. Durante l’attesa si vede il prospetto calcolato dallo shader. Le ombre della città usano la mesh da 1 km e il materiale legge l’ombra esterna all’imbocco della cavità. [Costo sul telefono](prova-di-volo.md#facciate-in-rilievo)
 
 ## Vetrine, portoni e serrande
 
@@ -87,5 +105,5 @@ Il conteggio esclude le facciate fatte a mano e non verifica se alberi, altri ed
 
 - Una campata larga più di 7,9 m non entra nella scheda: il ritmo inventato non la produce, una foto sì, e va divisa.
 - I piani alti dell'edificio sono contati dall'alto: sulle pendenze il terreno nasconde i piani in basso, non quelli in alto, e le campate più a valle ne mostrano di più.
-- Davanzali e cornici di rilievo, più vicini di 70 m, sono geometria del solo computer; sul telefono sono solo dipinti.
-- Le campate sono quad con `uv` = (metri dal bordo sinistro, metri sopra il soffitto del piano terra): un edificio dentro un blocco ha tutte le sue campate nella stessa mesh `Prospetti`.
+- Sul computer le copertine dei tetti piani hanno rilievo fino a 70 m dai settori.
+- Le coordinate `uv` sono in metri dal bordo sinistro della campata e dal soffitto del piano terra. L’attributo `setback` dà la distanza dal filo del muro del vetro o dell’anta arretrata.
