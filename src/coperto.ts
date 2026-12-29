@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { cityTile } from './areas.ts'
+import { pavingBounds, type pavingReader, type Paving } from './piazzali.ts'
 import { forecourts, stadiCourt } from './roadShader.ts'
 import type { Ground } from './geo.ts'
 
@@ -52,6 +53,17 @@ export function coverCourts(bits:Uint8Array,courts:Pick<typeof forecourts[number
     for (const [u0,u1,v0,v1] of rects) for (let u=u0;u<u1;u+=.7) for (let v=v0;v<v1;v+=.7) {
       const i=Math.floor(x+dx*u-dz*v-west), j=Math.floor(z+dz*u+dx*v-north)
       bits[(j*columns+i)>>3]|=1<<(i&7)
+    }
+  }
+}
+
+export function coverPaving(bits:Uint8Array,pieces:Paving[],paved:ReturnType<typeof pavingReader>) {
+  for (const piece of pieces) {
+    const [left,top,right,bottom]=pavingBounds(piece)
+    for (let j=Math.max(0,Math.floor(top-north));j<rows && north+j<bottom;j++) {
+      for (let i=Math.max(0,Math.floor(left-west));i<columns && west+i<right;i++) {
+        if (paved(west+i+.5,north+j+.5)) bits[(j*columns+i)>>3]|=1<<(i&7)
+      }
     }
   }
 }

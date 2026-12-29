@@ -5,7 +5,9 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { Scene } from 'three'
 import { classGrid, groundKinds, groundReader, wallDistance } from '../src/classi.ts'
-import { coverReader, coveredGround, coverCourts } from '../src/coperto.ts'
+import { coverReader, coveredGround, coverCourts, coverPaving } from '../src/coperto.ts'
+import { pack, unpack } from '../src/blocchi/formato.ts'
+import { pavingReader } from '../src/piazzali.ts'
 import { forest } from '../src/vegetation.ts'
 import { roadReader } from '../src/erba.ts'
 import { roadSurface } from '../src/roadSurface.ts'
@@ -30,6 +32,30 @@ test('I piazzali in masselli escludono gli alberi, l’aiuola a lato del Valenti
   assert.ok(paved(-2195,-2202))
   assert.ok(paved(-2442,-2665))
   assert.ok(!paved(-2429.7,-2670.8))
+})
+
+test('Un piazzale attraversa i settori, lascia libera l’aiuola e condivide le tabelle con la strada', () => {
+  const pieces=[{id:'p',kind:'masselli',axis:[1,0],ring:[[4,-8],[22,-8],[22,42],[4,42]],
+    holes:[[[9,8],[14,8],[14,15],[9,15]]]}]
+  const paving=pavingReader(pieces)
+  const mask=coveredGround(new Scene(),()=>0)
+  coverPaving(mask,pieces,paving)
+  const covered=coverReader(mask)
+  for (const [x,z,on] of [[5.5,-7.5,true],[15.5,35.5,true],[10.5,10.5,false],[3.5,19.5,false]]) {
+    assert.equal(paving(x,z),on?'lastre':undefined)
+    assert.equal(covered(x,z),on)
+  }
+  const street=[[[0,-10],[0,44]],6]
+  const roads=roadSurface([street],{styles:['street'],crossings:[]},{sidewalk:()=>-Infinity,surface:paving},pieces)
+  assert.ok(roads.clear(undefined,[10,20],.4,true))
+  const {offsets,segments}=roads.tables
+  const packed=pack({},new Map([['long:4',{numbers:Int32Array.from(offsets)}],['float:32',{numbers:segments}]]))
+  const {streams}=unpack(packed)
+  assert.deepEqual(streams['long:4'],Int32Array.from(offsets))
+  assert.ok(offsets.some(address=>address<0))
+  const onRoad=roadReader({offsets:streams['long:4'],segments:streams['float:32']})
+  assert.ok(onRoad(1,16,.4))
+  assert.ok(!onRoad(10,20,.4))
 })
 
 test('Un nuovo piazzale lascia immutati gli alberi fuori dal suo perimetro anche sul telefono',()=>{

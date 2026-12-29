@@ -1,0 +1,410 @@
+[
+ {
+  "caso": "01",
+  "id": "volo-storico-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "02",
+  "id": "piedi-nord-3",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "03",
+  "id": "volo-storico-2",
+  "A": "prima",
+  "B": "prima"
+ },
+ {
+  "caso": "04",
+  "id": "piedi-corso-3",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "05",
+  "id": "valentini-majorana",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "06",
+  "id": "volo-nord-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "07",
+  "id": "piedi-est-5",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "08",
+  "id": "valentini-majorana",
+  "A": "prima",
+  "B": "prima"
+ },
+ {
+  "caso": "09",
+  "id": "duomo-testata",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "10",
+  "id": "rendano-scorcio",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "11",
+  "id": "pignatari-alveo",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "12",
+  "id": "piedi-storico-5",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "13",
+  "id": "citta-2000-g22",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "14",
+  "id": "piedi-nord-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "15",
+  "id": "piedi-corso-4",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "16",
+  "id": "palasport-casali",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "17",
+  "id": "volo-est-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "18",
+  "id": "piedi-collegamento-4",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "19",
+  "id": "vaglio-banchine",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "20",
+  "id": "agostino-facciata",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "21",
+  "id": "piedi-nord-3",
+  "A": "prima",
+  "B": "prima"
+ },
+ {
+  "caso": "22",
+  "id": "stadi-civico-140",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "23",
+  "id": "ponte-alarico",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "24",
+  "id": "volo-nord-1",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "25",
+  "id": "piedi-storico-1",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "26",
+  "id": "piedi-corso-3",
+  "A": "prima",
+  "B": "prima"
+ },
+ {
+  "caso": "27",
+  "id": "piedi-ovest-4",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "28",
+  "id": "volo-collegamento-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "29",
+  "id": "volo-storico-1",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "30",
+  "id": "piedi-storico-4",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "31",
+  "id": "piedi-corso-2",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "32",
+  "id": "piedi-corso-1",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "33",
+  "id": "piedi-ovest-2",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "34",
+  "id": "piedi-collegamento-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "35",
+  "id": "piedi-collegamento-1",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "36",
+  "id": "lourdes",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "37",
+  "id": "piedi-est-4",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "38",
+  "id": "santa-teresa",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "39",
+  "id": "casali-stazione",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "40",
+  "id": "piedi-storico-3",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "41",
+  "id": "piedi-nord-1",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "42",
+  "id": "volo-est-1",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "43",
+  "id": "isonzo-scalinata",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "44",
+  "id": "piedi-collegamento-3",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "45",
+  "id": "san-giuseppe",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "46",
+  "id": "assisi-facciata",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "47",
+  "id": "piazza-bruzi",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "48",
+  "id": "campo-scuola",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "49",
+  "id": "piedi-est-3",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "50",
+  "id": "piedi-est-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "51",
+  "id": "volo-ovest-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "52",
+  "id": "volo-ovest-1",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "53",
+  "id": "telesio-salumeria",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "54",
+  "id": "volo-corso-1",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "55",
+  "id": "piedi-corso-5",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "56",
+  "id": "cimitero-ingresso",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "57",
+  "id": "piedi-ovest-3",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "58",
+  "id": "bilotti-harris",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "59",
+  "id": "piedi-storico-2",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "60",
+  "id": "piedi-ovest-1",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "61",
+  "id": "volo-corso-2",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "62",
+  "id": "volo-collegamento-1",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "63",
+  "id": "piedi-est-1",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "64",
+  "id": "bilotti-angolo",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "65",
+  "id": "piedi-collegamento-5",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "66",
+  "id": "umberto-municipio",
+  "A": "prima",
+  "B": "dopo"
+ },
+ {
+  "caso": "67",
+  "id": "piedi-nord-4",
+  "A": "dopo",
+  "B": "prima"
+ },
+ {
+  "caso": "68",
+  "id": "castello-torre",
+  "A": "prima",
+  "B": "dopo"
+ }
+]

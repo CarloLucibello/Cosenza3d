@@ -1,0 +1,14 @@
+[
+  {
+    "id": "palasport-casali",
+    "kind": "asfalto-usurato",
+    "ring": [[841,158],[846,150],[853,147],[863,149],[865,185],[874,192],[869,196],[860,195],[852,191],[845,187],[842,178]],
+    "fonti": ["ortofoto AGEA 2024", "palasport-scala-2023", "palasport-piazzale-2021"]
+  },
+  {
+    "id": "cimitero-ingresso",
+    "kind": "ghiaia-compatta",
+    "ring": [[1318,-555],[1337,-560],[1345,-551],[1348,-543],[1340,-537],[1336,-529],[1327,-528],[1322,-533]],
+    "fonti": ["ortofoto AGEA 2024", "cimitero-ingresso-2026"]
+  }
+]

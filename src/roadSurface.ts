@@ -1,5 +1,6 @@
 import type { GroundKind } from './classi.ts'
 import { clamp, dist, type Ground, type Network, type Point } from './geo.ts'
+import { pavingBounds, pavingRecord, type Paving } from './piazzali.ts'
 import { cell, columns, marginStep, north, roadKindBits, roadKinds, rows, rowSize, west } from './roadShader.ts'
 import type { StallRow } from './stalli.ts'
 
@@ -40,7 +41,7 @@ export function* roadSpans([path]:Road,marks:number[]=[]) {
 
 // A cell lists all intersecting segments, including the verges. Distances are
 // evaluated on the terrain itself so the markings stay flush even on a steep bend.
-export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:Roadside) {
+export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:Roadside,paving:Paving[]=[]) {
   if (roads.length!==styles.length || styles.some(kind=>!roadKinds.includes(kind)))
     throw new Error('Dati stradali incompleti')
   const kinds=new Map<Road,RoadKind>()
@@ -112,22 +113,35 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:R
     }
     return true
   }
-  // Offsets and segment indices share one table. Floats here are exact integer texel addresses.
+  // Offsets and record indices share one table. Negative entries are paving, drawn before road markings.
   return {clear,kinds,addParking,get tables() {
     const table=(n:number,channels=1)=>new Float32Array(rowSize*Math.max(1,Math.ceil(n/(rowSize*channels)))*channels)
-    const offsets=table(cells.length+1+cells.reduce((sum,c)=>sum+c.length,0))
+    const firstPaving=Math.ceil((data.length+margins.length)/4), pavingData:number[]=[], courts:number[][]=[]
+    for (const piece of paving) {
+      const bounds=pavingBounds(piece), [left,top,right,bottom]=bounds
+      const x0=Math.max(0,Math.floor((left-1-west)/cell)), x1=Math.min(columns-1,Math.floor((right+1-west)/cell))
+      const z0=Math.max(0,Math.floor((top-1-north)/cell)), z1=Math.min(rows-1,Math.floor((bottom+1-north)/cell))
+      for (let j=z0;j<=z1;j++) {
+        const address=-1-firstPaving-pavingData.length/4
+        pavingData.push(...pavingRecord(piece,bounds,north+j*cell-1,north+(j+1)*cell+1))
+        for (let i=x0;i<=x1;i++) (courts[j*columns+i]??=[]).push(address)
+      }
+    }
+    const offsets=table(cells.length+1+cells.reduce((sum,c)=>sum+c.length,0)+courts.reduce((sum,c)=>sum+c.length,0))
     // Above the road kind: a constant pair of verges, or the address of the variable profile past the records.
     if (data.length+margins.length+16>=2**(24-roadKindBits)) throw new Error('Profili stradali oltre la precisione della tabella')
-    const segments=table(data.length+margins.length,4)
+    const segments=table(paving.length?firstPaving*4+pavingData.length:data.length+margins.length,4)
     segments.set(data)
     segments.set(margins,data.length)
+    if (paving.length) segments.set(pavingData,firstPaving*4)
     for (const i of addresses) segments[i]+=data.length<<roadKindBits
     let cursor=cells.length+1
     for (let i=0;i<cells.length;i++) {
       offsets[i]=cursor
-      if (!cells[i]) continue
-      offsets.set(cells[i],cursor)
-      cursor+=cells[i].length
+      for (const list of [courts[i],cells[i]]) if (list) {
+        offsets.set(list,cursor)
+        cursor+=list.length
+      }
     }
     offsets[cells.length]=cursor
     return {offsets,segments}

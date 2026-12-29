@@ -198,7 +198,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
         float crowns=(n2(vGround*.16+1.7)-.5)*.5+(n2(vGround*.42+8.3)-.5)*.35;
         diffuseColor.rgb*=1.+crowns*woody*(.45+far)*(.4+far);`}
-        ${streets?`diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist,faceSteep);
+        ${streets?`diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist,faceSteep,luma);
         vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
       }`)

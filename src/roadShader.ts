@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { cityTile } from './areas.ts'
+import { pavingShader } from './piazzali.ts'
 import { uniform } from './ricette.ts'
 
 // The shader groups the non-motorised paths together from 'paving' onwards.
@@ -88,7 +89,9 @@ float ironwork(vec2 uv, float px) {
   return band(frame,.3,px)*(.51+.36*slot+.34*band(frame-.276,.015,px));
 }
 
-vec3 streets(vec3 ground, vec2 point, float range, float steep) {
+${pavingShader}
+
+vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
   vec2 gx=dFdx(point), gy=dFdy(point);
   float px=clamp(.55*max(length(gx),length(gy)),.001,.7);
   ivec2 cell=ivec2(floor((point-streetOrigin)/streetCell));
@@ -98,11 +101,21 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
   int i=cell.x+streetGrid.x*cell.y, first=streetAt(i), last=streetAt(i+1);
   float best=-100., edge=-100., radius=0., across=0., along=0., zebra=0., crossing=100.;
   float branch=-100., mainDepth=-100., cap=0., fraction=0., spanLength=0.;
+  float paving=0.;
   int kind=road_base, profile=0;
   vec2 axis=vec2(0.), outward=vec2(0.), heading=vec2(1.,0.);
   bool junction=false;
   for (int j=first;j<last;j++) {
     int index=streetAt(j);
+    if (index<0) {
+      if (range<300.) {
+        vec4 apron=pavingAt(-index-1,ground,point,gx,gy,px,luma);
+        float cover=apron.a*(1.-smoothstep(100.,300.,range));
+        ground=mix(ground,apron.rgb,cover);
+        paving=max(paving,cover);
+      }
+      continue;
+    }
     vec4 line=texelFetch(streetData,streetAddress(index),0);
     vec4 info=texelFetch(streetData,streetAddress(index+1),0);
     vec2 p=point-line.xy;
@@ -159,6 +172,7 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
       profile=data>>${roadKindBits};
     }
   }
+  gHeight*=1.-.63*paving;
   if (kind==road_base) return ground;
   if (kind==road_aisle || kind==road_bus) {
     // The parking aisle is flush with the apron on either side.
@@ -202,6 +216,7 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep) {
   if (motorway) width=.55;
   if (median) width=4.8;
   float cover=smoothstep(-width-.055-lateral,-width+.055+lateral,edge)*fade;
+  if (kind==road_paving) cover*=1.-paving;
   if (!walk && !median)
     cover*=1.-existing*smoothstep(.10,.31,steep)*(1.-smoothstep(.0,.63*radius,edge));
   if (cover<=0.) return ground;
