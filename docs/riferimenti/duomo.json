@@ -1,7 +1,7 @@
 {
   "zona": "Duomo e Piazza Duomo",
   "scheda": "centro-storico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "facciata": {
       "nome": "Cattedrale di Santa Maria Assunta",
@@ -554,6 +554,184 @@
       "nota": "Fondo Emilia Zinzi, ripresa non datata. Sequenza dei capitelli e delle colonnine nell’imbotte del portale.",
       "sha256": "4a36920f64222f3a74c514054f705a59a7677baecee83c497e4dbbbb2b353e8c",
       "storica": true
+    },
+    {
+      "id": "cosenza-duomo-di-cosenza-2025-09-16-23-54-50-001",
+      "viste": {
+        "facciata": "scorcio"
+      },
+      "direzione": "Scorcio · Cattedrale di Santa Maria Assunta",
+      "data": "2025-07-24",
+      "tipoData": "scatto",
+      "autore": "Milla Leonetti",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Cosenza_-_2025-09-16_23-54-50_001.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Cosenza_-_Duomo_di_Cosenza_-_2025-09-16_23-54-50_001.jpg/1280px-Cosenza_-_Duomo_di_Cosenza_-_2025-09-16_23-54-50_001.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista esterna recente della facciata e del sagrato, utile per verificare lo stato attuale.",
+      "sha256": "806689d93f83c2038a92b71638756e5b4a70e83e5d63146bc848dcbfb3236194"
+    },
+    {
+      "id": "cosenza-duomo-2",
+      "viste": {
+        "campagna": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza Duomo e Palazzo Campagna",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_duomo_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Cosenza_duomo_2.jpg/1280px-Cosenza_duomo_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista obliqua della facciata e dei fronti che delimitano la piazza.",
+      "sha256": "ed553d21d038519651ad1bed035e09adc59b3a28a8af51bf601d0b621403884f"
+    },
+    {
+      "id": "cosenza-duomo-4",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Vista frontale · Cattedrale di Santa Maria Assunta",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_duomo_4.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Cosenza_duomo_4.jpg/1280px-Cosenza_duomo_4.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata intera dalla piazza, con gradini, prospettiva e rapporti di scala.",
+      "sha256": "a1c42e4f948fac56b6cde4e8afb14e3a92aa462dcf7491dd0a773185985751fb"
+    },
+    {
+      "id": "cosenza-duomo-esterno-facciata-del-xiii-secolo-01",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Vista frontale · Cattedrale di Santa Maria Assunta",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_01.jpg/1280px-Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Intero prospetto esterno, con articolazione della facciata e accesso principale.",
+      "sha256": "ce697b7d47cac242cb1d123c357f6ee3af84270444a92328411d5bbc4c6b360d"
+    },
+    {
+      "id": "cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-00",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Cattedrale di Santa Maria Assunta",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_00.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_portale_00.jpg/1280px-Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_portale_00.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale centrale e gradini, con proporzioni della cornice e del vano d’ingresso.",
+      "sha256": "f3afd6239af47f3751eb8b1b7defe12c83402b1c85a36a2939ecd8adbbb88785"
+    },
+    {
+      "id": "cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-01",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Cattedrale di Santa Maria Assunta",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_portale_01.jpg/1280px-Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_portale_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Dettaglio ravvicinato dell’anta lignea e del portale lapideo.",
+      "sha256": "3447db9fcdfe1715256360106d89194f7386a89f92dd879347d1ccf73b32fbef"
+    },
+    {
+      "id": "cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-02-capitelli",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Cattedrale di Santa Maria Assunta",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_portale_02_capitelli.jpg/1280px-Cosenza%2C_duomo%2C_esterno%2C_facciata_del_xiii_secolo%2C_portale_02_capitelli.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Capitelli scolpiti del portale, riferimento ravvicinato per rilievo e materiale lapideo.",
+      "sha256": "9874b9528a26598ab5b977c15d2fd7f9b99e223603b63ca30ffb9062da1cbf24"
+    },
+    {
+      "id": "duomo-di-cosenza-08",
+      "viste": {
+        "abside": "scorcio"
+      },
+      "direzione": "Scorcio · Abside e tiburio",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_08.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Duomo_di_Cosenza_08.jpg/1280px-Duomo_di_Cosenza_08.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Volumi absidali del Duomo, aperture strette, pietra a vista e quota del sagrato laterale.",
+      "sha256": "88172cb01a1de122bf2e96d39fcd9af94f710c1e0853471bd858df9d945cac5e"
+    },
+    {
+      "id": "duomo-di-cosenza-09",
+      "viste": {
+        "facciata": "frontale"
+      },
+      "direzione": "Vista frontale · Cattedrale di Santa Maria Assunta",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Duomo_di_Cosenza_09.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Duomo_di_Cosenza_09.jpg/1280px-Duomo_di_Cosenza_09.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata completa del Duomo, gradinata e contiguità dei fronti che chiudono la piazza.",
+      "sha256": "bf45f980dca631c22266df33d62cc1b34cf65a0858dd6deb4747ced4c5c22127"
+    },
+    {
+      "id": "facciata-del-duomo-di-cosenza",
+      "viste": {
+        "facciata": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Cattedrale di Santa Maria Assunta",
+      "data": "2012-12-12",
+      "tipoData": "scatto",
+      "autore": "Speedy.fc",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Facciata_del_Duomo_di_Cosenza.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Facciata_del_Duomo_di_Cosenza.JPG/1280px-Facciata_del_Duomo_di_Cosenza.JPG",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Rosone e fascia superiore del Duomo, con profondità degli archetti e modanature.",
+      "storica": true,
+      "sha256": "cf422dd129aa3172e7f768f8d6007544a48c22f872d3e96c48b5d0d0190cd1ad"
+    },
+    {
+      "id": "il-tiburio-neogotico-del-duomo-di-cosenza-italia",
+      "viste": {
+        "abside": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Abside e tiburio",
+      "data": "2012",
+      "tipoData": "scatto",
+      "autore": "Alfredo Ledonne di Wikipedia in italiano",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Il_tiburio_neogotico_del_Duomo_di_Cosenza,_Italia.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/13/Il_tiburio_neogotico_del_Duomo_di_Cosenza%2C_Italia.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Tiburio del Duomo visto dal basso, con ritmo degli archetti, cornice e sporgenza del tetto.",
+      "storica": true,
+      "sha256": "bf7bb062ab0467c0e2a20cd05a74ca60bd817fef990ed116e662bb2f2292aac7"
     }
   ]
 }

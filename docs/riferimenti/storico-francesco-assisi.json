@@ -1,7 +1,7 @@
 {
   "zona": "San Francesco d’Assisi e piazza",
   "scheda": "san-francesco-assisi",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "chiesa": {
       "nome": "Chiesa e convento di San Francesco d’Assisi",
@@ -246,6 +246,38 @@
       "nota": "Facciate ravvicinate, ringhiere, sporti di gronda e cornici delle aperture di diversa altezza.",
       "sha256": "820464d70e99b200f27ab41dec4056e3c44e8c519ef631045b99e4d0994cd048",
       "storica": true
+    },
+    {
+      "id": "chiesa-san-francesco-d-assisi-cosenza",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa e convento di San Francesco d’Assisi",
+      "data": "2015-11-25",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_san_Francesco_d%27Assisi_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Chiesa_san_Francesco_d%27Assisi_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte della chiesa e piazzetta, con il rapporto fra facciata e spazio pubblico.",
+      "sha256": "72faa13465ba2965c54475b7517f3693c49c508d90e361e2f9f3117c21b2b609"
+    },
+    {
+      "id": "cosenza-san-francesco-esterno-facciata-01",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa e convento di San Francesco d’Assisi",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_san_francesco,_esterno,_facciata_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Cosenza%2C_san_francesco%2C_esterno%2C_facciata_01.jpg/1280px-Cosenza%2C_san_francesco%2C_esterno%2C_facciata_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata vista di tre quarti, con giunzione del fianco e contesto immediato.",
+      "sha256": "6c1b47abcb24ee80367db01bf105f67f5bce8316a2cd4cd783aa87a719eb2de7"
     }
   ]
 }

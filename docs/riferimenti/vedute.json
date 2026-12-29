@@ -1,7 +1,7 @@
 {
   "zona": "Dal Castello al fondovalle",
   "scheda": "centro-storico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "arnone": {
       "nome": "Palazzo Arnone dal colle",
@@ -91,6 +91,13 @@
       "sagome": [],
       "gioco": null,
       "sopralluogo": "Riprendere i fronti alle due quote e documentare il raccordo con il pendio."
+    },
+    "citta-nuova-dal-castello": {
+      "nome": "Città moderna dal Castello",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Ripetere la veduta dal camminamento verso la città moderna con luce uniforme sui fronti della valle."
     }
   },
   "foto": [
@@ -524,6 +531,104 @@
       "nota": "Palazzo Arnone, già tribunale, si riconosce dalla lunga facciata rosa e dall’orologio. La veduta mostra anche le coperture sottostanti e il versante alle spalle.",
       "storica": true,
       "sha256": "eb4f630dcf94ad3921f820acf98bf5ea85bd7a6f1de0a29367eb61b2b30173c5"
+    },
+    {
+      "id": "cosenza-panorama-citta-nuova",
+      "viste": {
+        "panorama-centro-storico": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Panorami del centro storico dal fiume",
+      "data": "2004",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Panorama_Citt%C3%A0_nuova_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/42/Cosenza_Panorama_Citt%C3%A0_nuova_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Trame dei tetti e profilo urbano prima delle trasformazioni successive.",
+      "storica": true,
+      "sha256": "7c9bdd45fe9897f0329a77113b8878434cc4a625b66eca3143b419a017fb9d08"
+    },
+    {
+      "id": "cosenza-panorama-da-portapiana-al-tramonto",
+      "viste": {
+        "panorama-centro-storico": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Panorami del centro storico dal fiume",
+      "data": "2018-08-01",
+      "tipoData": "scatto",
+      "autore": "Ric64 Rinaldo Panucci",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza-panorama-da-portapiana-al-tramonto.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Cosenza-panorama-da-portapiana-al-tramonto.jpg/1280px-Cosenza-panorama-da-portapiana-al-tramonto.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profilo e continuità del tessuto urbano osservati dall’alto.",
+      "sha256": "61256ecd5c859860179770a8bf6a1ab67023a0ed58ed237d66dc640f6282c58f"
+    },
+    {
+      "id": "cs-nuova-dal-castello",
+      "viste": {
+        "citta-nuova-dal-castello": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Città moderna dal Castello",
+      "data": "2015-08-25",
+      "tipoData": "scatto",
+      "autore": "Alfredo Ledonne",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CS_Nuova_dal_Castello.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/CS_Nuova_dal_Castello.jpg/1280px-CS_Nuova_dal_Castello.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Panorama dal Castello sulla città nuova e la valle. Utile per allineamento e silhouette urbana, anche se datato.",
+      "sha256": "70ef82d0ada715de923401f101771ef636deace8259b79fdf7e7b962e74f6bb0"
+    },
+    {
+      "id": "cosenza-veduta-da-corso-vittorio-emanuele-ii-02-san-francesco",
+      "viste": {
+        "tetti": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Coperture fra il Corso e il Crati",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_02_san_francesco.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_02_san_francesco.jpg/1280px-Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_02_san_francesco.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Seconda veduta ravvicinata del tessuto e delle coperture. Complementare per geometrie dei fronti e pendenze.",
+      "sha256": "4a57d885886a3ec916f6c53e05224359877e2761df8fd13609f0808cff64a53c"
+    },
+    {
+      "id": "panorama-cosenza-notturno",
+      "viste": {
+        "panorama-notturno": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Panorami serali della città moderna",
+      "data": "2018-06-27",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_Cosenza_notturno.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Panorama_Cosenza_notturno.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Panorama notturno con asse urbano e luci. Riferimento di skyline e rapporto fra quote, non di dettaglio.",
+      "sha256": "11862926a34703a3a48ec3e25192bf6c541cac5b961ffb32c84e40bd81e41c87"
+    },
+    {
+      "id": "cosenza-panorama-notturno",
+      "viste": {
+        "panorama-notturno": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Panorami serali della città moderna",
+      "data": "2013-12-01",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:COSENZA_PANORAMA_NOTTURNO.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/a/a6/COSENZA_PANORAMA_NOTTURNO.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Panorama notturno dalla collina di Zumpano del 2013, utile per riconoscere il profilo storico della valle urbana.",
+      "storica": true,
+      "sha256": "a89434526c07f1ab22c622310fca3a430cd50674a7d2c8fecf62bd8faffa066b"
     }
   ]
 }

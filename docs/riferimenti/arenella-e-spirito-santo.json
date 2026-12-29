@@ -1,7 +1,7 @@
 {
   "zona": "Da Villa Rendano all’Arenella e a Spirito Santo",
   "scheda": "centro-storico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "villa": {
       "nome": "Villa Rendano",
@@ -665,6 +665,230 @@
       "nota": "Targa dipinta sulla parete con il nome della città e la quota di 240 metri, cornice sottile e coppi.",
       "sha256": "177fbd2fc4cb893c609691f0de3ad7d63b733f4bbf7478923c9481c3252215c8",
       "storica": true
+    },
+    {
+      "id": "chiesa-del-santissimo-salvatore-cosenza-01",
+      "viste": {
+        "salvatore": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa del Santissimo Salvatore",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Santissimo_Salvatore_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Chiesa_del_Santissimo_Salvatore_%28Cosenza%29_01.jpg/1280px-Chiesa_del_Santissimo_Salvatore_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Volume in pietra visto dall’angolo, con facciata, fianco e innesto sulla strada.",
+      "sha256": "30e726cecd153ff4af534aa145d4eda953769286a97abcec3e8ce154ef301430"
+    },
+    {
+      "id": "chiesa-del-santissimo-salvatore-cosenza-04",
+      "viste": {
+        "salvatore": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa del Santissimo Salvatore",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Santissimo_Salvatore_(Cosenza)_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Chiesa_del_Santissimo_Salvatore_%28Cosenza%29_04.jpg/1280px-Chiesa_del_Santissimo_Salvatore_%28Cosenza%29_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale ad arco e cornice scolpita, riferimento per la pietra e l’ingresso.",
+      "sha256": "bfef4519c011012404c9d681e04fe6953189a559c988a633477a7974da0bf927"
+    },
+    {
+      "id": "chiesa-del-santissimo-salvatore-cosenza-05",
+      "viste": {
+        "salvatore": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa del Santissimo Salvatore",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Santissimo_Salvatore_(Cosenza)_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Chiesa_del_Santissimo_Salvatore_%28Cosenza%29_05.jpg/1280px-Chiesa_del_Santissimo_Salvatore_%28Cosenza%29_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Passaggio laterale ad arco e muro di contenimento lungo il vicolo.",
+      "sha256": "d4a33d16bc8cdcb3b8a6c06702b9f0557429934d2bb95805bc05e3affa778090"
+    },
+    {
+      "id": "chiesa-del-santissimo-salvatore-cosenza",
+      "viste": {
+        "salvatore": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa del Santissimo Salvatore",
+      "data": "2021-07-11",
+      "tipoData": "scatto",
+      "autore": "Samuele1607",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Santissimo_Salvatore_-_Cosenza.jpeg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Chiesa_del_Santissimo_Salvatore_-_Cosenza.jpeg/1280px-Chiesa_del_Santissimo_Salvatore_-_Cosenza.jpeg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista obliqua della torre e della facciata, utile come confronto precedente ai rilievi 2022.",
+      "sha256": "053ebcdee9b6e45b7f08611fb317e132611560a80ec6c334632661029ecbd97e"
+    },
+    {
+      "id": "chiesa-di-san-gaetano-cosenza-01",
+      "viste": {
+        "gaetano": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa di San Gaetano",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Chiesa_di_San_Gaetano%2C_Cosenza_01.jpg/1280px-Chiesa_di_San_Gaetano%2C_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista ravvicinata del fianco e del campanile, distinta dalla facciata sulla piazza.",
+      "sha256": "5addbf2dadf2e5c646741a6a7583d5e7199138e0df46a62d8f655b088c2a5224"
+    },
+    {
+      "id": "chiesa-di-san-gaetano-cosenza-02",
+      "viste": {
+        "gaetano": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa di San Gaetano",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Chiesa_di_San_Gaetano%2C_Cosenza_02.jpg/1280px-Chiesa_di_San_Gaetano%2C_Cosenza_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto e rapporto con la strada e gli edifici contigui.",
+      "sha256": "29dab9fc91c6e19e9e6fc6003880bd972ceab092dd1701921fa20b3e8f896059"
+    },
+    {
+      "id": "chiesa-di-san-gaetano-cosenza-04",
+      "viste": {
+        "gaetano": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa di San Gaetano",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Chiesa_di_San_Gaetano%2C_Cosenza_04.jpg/1280px-Chiesa_di_San_Gaetano%2C_Cosenza_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Ingresso principale e cornici, dettaglio architettonico della facciata.",
+      "sha256": "8cef4486e1cd8776fe4be7cbb474eed75e049e07f186b48651f68ff970dd24b4"
+    },
+    {
+      "id": "chiesa-di-san-gaetano-cosenza-05",
+      "viste": {
+        "gaetano": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Chiesa di San Gaetano",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Chiesa_di_San_Gaetano%2C_Cosenza_05.jpg/1280px-Chiesa_di_San_Gaetano%2C_Cosenza_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Coperture, orientamento della chiesa e isolato circostante.",
+      "sha256": "0c427063ff58c1a3545a3413d040b032f955866fd4b8b7b2d0a751732c23d46b"
+    },
+    {
+      "id": "chiesa-di-san-rocco-cosenza-01",
+      "viste": {
+        "rocco": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesetta di San Rocco",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Rocco_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Chiesa_di_San_Rocco_%28Cosenza%29_01.jpg/1280px-Chiesa_di_San_Rocco_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto principale, campanile e volume della navata in rapporto alla strada.",
+      "sha256": "73ae79a4a1381cbd38d09d0b050a1de061de6360715e492da3009d92426a612a"
+    },
+    {
+      "id": "chiesa-di-san-rocco-cosenza-02",
+      "viste": {
+        "rocco": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesetta di San Rocco",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Rocco_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Chiesa_di_San_Rocco_%28Cosenza%29_02.jpg/1280px-Chiesa_di_San_Rocco_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Angolo e fianco della chiesa con i fronti residenziali contigui e il dislivello stradale.",
+      "sha256": "85b9437b9348cb34fdc670c0d60c04f40fefec1a25e5c73032a754cc1f674ba0"
+    },
+    {
+      "id": "chiesa-di-san-rocco-cosenza-03",
+      "viste": {
+        "rocco": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Chiesetta di San Rocco",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Rocco_(Cosenza)_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Chiesa_di_San_Rocco_%28Cosenza%29_03.jpg/1280px-Chiesa_di_San_Rocco_%28Cosenza%29_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Coperture, sedime e rapporto con le case sul pendio.",
+      "sha256": "4f6a963d0fa299b48d114b38d1cd4e49bad81380d433a313e7225a2b2048ecd5"
+    },
+    {
+      "id": "chiesa-san-gaetano-cosenza",
+      "viste": {
+        "gaetano": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa di San Gaetano",
+      "data": "2022-09-29",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_San_Gaetano-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Chiesa_San_Gaetano-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto ravvicinato, conci e aperture visibili in luce diurna.",
+      "sha256": "2ec68c1845dae617cccdd853443349ca6d39082ac15c108fe327ec6bf69503a6"
+    },
+    {
+      "id": "chiesa-santissimo-salvatore-cosenza-33",
+      "viste": {
+        "salvatore": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa del Santissimo Salvatore",
+      "data": "2018-05-20",
+      "tipoData": "scatto",
+      "autore": "Asia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_Santissimo_Salvatore_(Cosenza)33.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Chiesa_Santissimo_Salvatore_%28Cosenza%2933.jpg/1280px-Chiesa_Santissimo_Salvatore_%28Cosenza%2933.jpg",
+      "licenza": "CC0",
+      "nota": "Portale lapideo, arco e lavorazione della cornice.",
+      "sha256": "8c0637093192390a25448e0af0032e56d69a9238657d5d7d143ce1d0cd6374fb"
+    },
+    {
+      "id": "cosenza-chiesa-ss-salvatore-chiesa-greca-rito-bizantino-comunita",
+      "viste": {
+        "salvatore": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa del Santissimo Salvatore",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_chiesa_Ss_Salvatore_chiesa_greca_rito_bizantino_comunit%C3%A0.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Cosenza_chiesa_Ss_Salvatore_chiesa_greca_rito_bizantino_comunit%C3%A0.jpg/1280px-Cosenza_chiesa_Ss_Salvatore_chiesa_greca_rito_bizantino_comunit%C3%A0.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata, rosone, campanile e sagrato nel contesto immediato.",
+      "sha256": "abfd54daeeac5de07584c7acfd233806682a2027290d7417de6dbc87331f7620"
     }
   ]
 }

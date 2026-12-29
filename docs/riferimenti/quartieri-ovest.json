@@ -1,7 +1,7 @@
 {
   "zona": "Quartieri ovest e fascia intermedia",
   "scheda": "quartieri",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "bretella-stadi": {
       "nome": "Via degli Stadi, rotatoria e contesto a sud",
@@ -822,6 +822,57 @@
       "licenza": null,
       "nota": "Le coperture più basse fanno da primo piano alle torri residenziali. Il tratto preciso della via è da verificare.",
       "sha256": "0ea5045d8f1241cdb77a790e52bc497d01b80dacb9ccbbab2baeca245c2bc25c"
+    },
+    {
+      "id": "nuovi-edifici-1-via-panebianco-cosenza",
+      "viste": {
+        "via-panebianco": "scorcio"
+      },
+      "direzione": "Scorcio · Via Panebianco, asse commerciale",
+      "data": "2009",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Nuovi_Edifici_(1)_Via_Panebianco_(Cosenza)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Nuovi_Edifici_%281%29_Via_Panebianco_%28Cosenza%29_-_panoramio.jpg/1280px-Nuovi_Edifici_%281%29_Via_Panebianco_%28Cosenza%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Isolato residenziale, balconi e arretramenti leggibili. Scegliere questa vista fra le tre simili.",
+      "storica": true,
+      "sha256": "377c83be1c80e2737ae2355cd5c5ea242b73b31d122f2fd3fdde40a11aa773ed"
+    },
+    {
+      "id": "skyline-cosenza",
+      "viste": {
+        "via-panebianco": "frontale"
+      },
+      "direzione": "Vista frontale · Via Panebianco, asse commerciale",
+      "data": "2013-05-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:SKYLINE_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/15/SKYLINE_COSENZA.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Buon riscontro per ritmo delle aperture e colore della facciata.",
+      "storica": true,
+      "sha256": "5f1d535b06163ff29f3ed662c8f6c326bcec30ca1866e49ecdf962969741ae15"
+    },
+    {
+      "id": "torre-skyline-via-panebianco-1",
+      "viste": {
+        "via-panebianco": "scorcio"
+      },
+      "direzione": "Scorcio · Via Panebianco, asse commerciale",
+      "data": "2010",
+      "tipoData": "scatto",
+      "autore": "djciccio",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Torre_Skyline_-_Via_Panebianco_(1)_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Torre_Skyline_-_Via_Panebianco_%281%29_-_panoramio.jpg/1280px-Torre_Skyline_-_Via_Panebianco_%281%29_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Utile per inserimento urbano e scala, scatto storico.",
+      "storica": true,
+      "sha256": "0ff0a3ba4a9f3de672fbea0a95d78fad36d4682a3ba93188636af02764dee010"
     }
   ]
 }

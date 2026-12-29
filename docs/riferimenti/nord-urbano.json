@@ -1,7 +1,7 @@
 {
   "zona": "Via Popilia e piazzale di Vaglio Lise",
   "scheda": "zona-nord",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "popilia": {
       "nome": "Lotti di via Popilia",
@@ -302,6 +302,40 @@
       "licenza": null,
       "nota": "Fasce vetrate e parapetti verdi sul prospetto. L’articolo la colloca a Vaglio Lise, manca la conferma della singola torre.",
       "sha256": "bd340810c4556c76d1a385a3906e91f0ed50a0d01beb376237802d457db126c8"
+    },
+    {
+      "id": "piazza-autolinee",
+      "viste": {
+        "piazzale": "scorcio"
+      },
+      "direzione": "Scorcio · Piazzale e viabilità di Vaglio Lise",
+      "data": "2007",
+      "tipoData": "scatto",
+      "autore": "Cicciocs di Wikipedia in italiano",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_autolinee.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/90/Piazza_autolinee.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Buon riferimento esterno per rampe, pilotis e accessi.",
+      "storica": true,
+      "sha256": "02fc7c63e049c25ff0e34c3914cc92362f1ccce13297387d4fa4ec34e51b0cab"
+    },
+    {
+      "id": "via-pio-latorre-36",
+      "viste": {
+        "popilia": "scorcio"
+      },
+      "direzione": "Scorcio · Lotti di via Popilia",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Pio_Latorre_36_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Via_Pio_Latorre_36_-_panoramio.jpg/1280px-Via_Pio_Latorre_36_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Incrocio e fronti residenziali con vegetazione, utile per il corridoio stradale nord-occidentale.",
+      "storica": true,
+      "sha256": "b7c3f55c3c0df2dbd6cfa535a61392feeaf316d16026ad3528e6a03fbdf46f6f"
     }
   ]
 }

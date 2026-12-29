@@ -21,6 +21,12 @@ A Bilotti i metadati indicano la sequenza `3579533`, fotogramma `132`, ID `12965
 
 Mapillary non copre Cosenza, secondo l’indicazione del curatore del progetto del 27 dicembre 2026. Il controllo diretto non era riuscito perché la [mappa](https://www.mapillary.com/app/?lat=39.303&lng=16.247&z=14) restava in caricamento.
 
+## Fotografie a licenza documentata del 29 dicembre 2026
+
+Il catalogo aggiunge 216 fotografie, 215 da Wikimedia Commons e una da Flickr. Le nuove viste documentano soprattutto il centro storico, con riprese del Castello, del Duomo e dei vicoli, e comprendono anche il Planetario, viale Mancini, via Panebianco e Vaglio Lise. Le schede registrano licenza, fonte e data disponibile con l’impronta del file. I soggetti da posizionare restano consultabili nell’indice del luogo. [Wikimedia Commons](https://commons.wikimedia.org/wiki/Category:Cosenza) · [Scalinata del centro storico su Flickr](https://www.flickr.com/photos/146832554@N06/31783588145/)
+
+La ricerca Panoramax estesa all’intero riquadro ha restituito due record. Per quello nel centro storico il server dell’istanza ha risposto `404` sia per l’originale sia per la copia standard. L’altro punto cade fuori dall’area esplorabile, a nord-ovest. L’interrogazione della sequenza KartaView di Bilotti ha restituito `500`. [Ricerca Panoramax](https://api.panoramax.xyz/api/search?bbox=16.215,39.280,16.279,39.329&limit=12) · [Sequenza KartaView](https://api.kartaview.org/2.0/sequence/3579533/photos)
+
 ## Dove sono emerse le viste utili
 
 Per estendere la ricerca oltre i primi 21 isolati ho incrociato le [immagini geolocalizzate di Commons](https://commons.wikimedia.org/w/api.php?action=query&format=json&list=geosearch&gscoord=39.300%7C16.2435&gsradius=2800&gslimit=500&gsnamespace=6), le categorie dei monumenti e le gallerie della stampa locale. Per le strade ho cercato anche il nome delle scuole, degli impianti e degli incroci. In [via Berlinguer](https://quicosenza.it/news/cosenza-nuova-strada-a-serra-spiga-mendicino/) le viste dei lavori aiutano a distinguere la variante di Serra Spiga dal tracciato precedente. Le [immagini del parco di fronte allo Scorza](https://quicosenza.it/news/ancora-vandali-al-parco-del-benessere-vetri-rotti-e-danni-al-campo-di-padel-altro-schiaffo-alla-citta/) mostrano il liceo dietro la recinzione dei campi.

@@ -1,7 +1,7 @@
 {
   "zona": "Stazione di Vaglio Lise",
   "scheda": "vaglio-lise",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "fabbricato": {
       "nome": "Stazione di Vaglio Lise, fabbricato viaggiatori",
@@ -245,6 +245,54 @@
       "licenza": null,
       "nota": "Si leggono il portico con pensilina, la fascia continua di finestre e i tre volumi arretrati a diverse altezze.",
       "sha256": "ecbf707ce51630169ee9e5fdece23d107d651c692be8c8e1519a20ccec72914f"
+    },
+    {
+      "id": "cosenza-calabria-italia-aprile-2024-station",
+      "viste": {
+        "fabbricato": "scorcio"
+      },
+      "direzione": "Scorcio · Stazione di Vaglio Lise, fabbricato viaggiatori",
+      "data": "2024-04-22",
+      "tipoData": "scatto",
+      "autore": "Sharon Hahn Darlin",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_Aprile_2024_-_Station.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/Cosenza%2C_Calabria%2C_Italia_Aprile_2024_-_Station.jpg/1280px-Cosenza%2C_Calabria%2C_Italia_Aprile_2024_-_Station.jpg",
+      "licenza": "CC BY 2.0",
+      "nota": "Struttura e accesso visibili, utile per masse e facciata.",
+      "sha256": "0897f17f5498c25c73aa83f3c49381208b124c849263e07fbcf91c407c6def60"
+    },
+    {
+      "id": "stazione-cosenza",
+      "viste": {
+        "fabbricato": "scorcio"
+      },
+      "direzione": "Scorcio · Stazione di Vaglio Lise, fabbricato viaggiatori",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Stazione_cosenza.jpg/1280px-Stazione_cosenza.jpg",
+      "licenza": "CC0",
+      "nota": "Vista esterna dell'edificio e delle coperture, utile per configurazione fissa.",
+      "sha256": "321c5bdcdae5f407acc7979862284e0dab4baddd4b6166e49292c0797e413699"
+    },
+    {
+      "id": "stazione-cosenza-sala",
+      "viste": {
+        "fabbricato": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Stazione di Vaglio Lise, fabbricato viaggiatori",
+      "data": "2019-07-23",
+      "tipoData": "scatto",
+      "autore": "Emanu37429",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Stazione_cosenza_sala.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Stazione_cosenza_sala.jpg/1280px-Stazione_cosenza_sala.jpg",
+      "licenza": "CC0",
+      "nota": "Struttura, pilastri e profondità interna leggibili. Dettaglio utile se modellato l'atrio.",
+      "sha256": "9e3948fd2cd8559169be5820ceff7c9d40f71e83c5d5ba24cbbe82bedc39b479"
     }
   ]
 }

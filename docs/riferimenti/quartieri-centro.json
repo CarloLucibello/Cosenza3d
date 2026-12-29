@@ -1,7 +1,7 @@
 {
   "zona": "Piazze e strade tra Loreto e il Busento",
   "scheda": "quartieri",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "loreto": {
       "nome": "Piazza Loreto",
@@ -275,6 +275,34 @@
         -19
       ],
       "sopralluogo": "Riprendere il margine su viale Trieste e i percorsi interni dalla piazza."
+    },
+    "aroldo-tieri": {
+      "nome": "Cinema teatro Aroldo Tieri e piazza Amendola",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere fronte, ingressi e rapporto del cinema con la piazza dopo i lavori esterni."
+    },
+    "piazza-xxv-luglio": {
+      "nome": "Piazza XXV Luglio",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Documentare bordi delle aiuole, pavimentazione e raccordo con i fronti circostanti."
+    },
+    "scuole-nicola-misasi": {
+      "nome": "Scuole Nicola Misasi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Rilevare il prospetto lungo, il corpo d’angolo e i raccordi con marciapiede e strada."
+    },
+    "viale-francesco-principe": {
+      "nome": "Viale Francesco Principe",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere sezione stradale, spartitraffico e filari lungo il viale."
     }
   },
   "foto": [
@@ -1294,6 +1322,203 @@
       "nota": "Dal bordo stradale si distinguono i platani, le aiuole e il passaggio sotto le chiome nell’assetto del 2012.",
       "storica": true,
       "sha256": "7afe5224b6da47427b4fcad3a3c799892fd45ed694000b6521d0d8e16d6c5da7"
+    },
+    {
+      "id": "chiesa-santa-teresa-cosenza",
+      "viste": {
+        "santa": "frontale"
+      },
+      "direzione": "Vista frontale · Piazza e chiesa di Santa Teresa",
+      "data": "2006",
+      "tipoData": "scatto",
+      "autore": "Original uploader was Gianlucacs at it.wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_santa_teresa_cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/5/52/Chiesa_santa_teresa_cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Prospetto e rapporto con la strada. Vista utile come documentazione storica.",
+      "storica": true,
+      "sha256": "efb85dd2fdec76befcced9a75d425382d470a6b72604bbb2681705f40c2ed2df"
+    },
+    {
+      "id": "cinema-teatro-aroldo-tieri-cosenza",
+      "viste": {
+        "aroldo-tieri": "frontale"
+      },
+      "direzione": "Vista frontale · Cinema teatro Aroldo Tieri e piazza Amendola",
+      "data": "2026-07-14",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cinema_teatro_Aroldo_Tieri_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Cinema_teatro_Aroldo_Tieri_Cosenza.jpg/1280px-Cinema_teatro_Aroldo_Tieri_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata recente, ingresso e piazza Amendola dopo i lavori esterni.",
+      "sha256": "cf3eee4e9dd4da4a9e7774f0019caba7ebae29f89b637841420b56ddbccb5ece"
+    },
+    {
+      "id": "piazza-riforma-cosenza",
+      "viste": {
+        "riforma": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza della Riforma",
+      "data": "2019-01-10",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PIAZZA_RIFORMA_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/d4/PIAZZA_RIFORMA_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Geometria delle fasce colorate, bordo curvo e aiuole rialzate.",
+      "sha256": "315ae26238d796668fbbc20309ca8b388d9911d89b2de324670c37315354f9b3"
+    },
+    {
+      "id": "piazza-santa-teresa-cosenza",
+      "viste": {
+        "santa": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza e chiesa di Santa Teresa",
+      "data": "2015-06-23",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Santa_Teresa_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Piazza_Santa_Teresa_-_Cosenza.jpg/1280px-Piazza_Santa_Teresa_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Chiesa e spazio pubblico visti insieme, con accessi e margini della piazza.",
+      "sha256": "67e7830ea23a110586d9f65bce44494feabaf970a7546634ec38c3b17cc120b2"
+    },
+    {
+      "id": "piazza-xxv-luglio-cosenza",
+      "viste": {
+        "piazza-xxv-luglio": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza XXV Luglio",
+      "data": "2018-01-07",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XXV_Luglio_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/3b/Piazza_XXV_Luglio_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Bordi curvi delle aiuole e raccordo fra pavimentazione e fronti.",
+      "sha256": "b9e95edea7af2da74f34887fb00e97fb56264e62fb5c10e4d5168c832da0682d"
+    },
+    {
+      "id": "scuole-nicola-misasi",
+      "viste": {
+        "scuole-nicola-misasi": "scorcio"
+      },
+      "direzione": "Scorcio · Scuole Nicola Misasi",
+      "data": "2013",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Scuole_Nicola_Misasi_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Scuole_Nicola_Misasi_-_panoramio.jpg/1280px-Scuole_Nicola_Misasi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Prospetto lungo, corpo d’angolo e rapporto con strada e marciapiede.",
+      "storica": true,
+      "sha256": "906d532f3cc9a0b780fa90133bdd17c294fa5b370bca56015f60d74bd154105d"
+    },
+    {
+      "id": "edificio-ex-banca-popolare-cosentina-cosenza",
+      "viste": {
+        "valdesi": "frontale"
+      },
+      "direzione": "Vista frontale · Piazza dei Valdesi",
+      "data": "2012-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Edificio_ex_Banca_Popolare_Cosentina_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Edificio_ex_Banca_Popolare_Cosentina_COSENZA.JPG/1280px-Edificio_ex_Banca_Popolare_Cosentina_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Facciata su piazza dei Valdesi e asse del portale.",
+      "storica": true,
+      "sha256": "6fcf058e4a42e131a94b99e696f0b3f5e6f88b348a97e210ad281b592bb1fec2"
+    },
+    {
+      "id": "palazzo-valdesi-cosenza-01",
+      "viste": {
+        "valdesi": "frontale"
+      },
+      "direzione": "Vista frontale · Piazza dei Valdesi",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Valdesi_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Palazzo_Valdesi_%28Cosenza%29_01.jpg/1280px-Palazzo_Valdesi_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata principale, portale e rapporto con lo spazio aperto antistante.",
+      "sha256": "02ded5d528b1db2525f10703339a8bfb7a7c46095397b1085403c13bd0553eb2"
+    },
+    {
+      "id": "palazzo-valdesi-cosenza-02",
+      "viste": {
+        "valdesi": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza dei Valdesi",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Valdesi_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Palazzo_Valdesi_%28Cosenza%29_02.jpg/1280px-Palazzo_Valdesi_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto laterale e contatto con gli edifici vicini.",
+      "sha256": "29ff85e93426a947e38a2947f8652ed9d83bed07e2cc2918b507e0892ebcb380"
+    },
+    {
+      "id": "piazza-valdesi-panoramio-salvatore-migliari",
+      "viste": {
+        "valdesi": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza dei Valdesi",
+      "data": "2004",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_Valdesi_-_panoramio_-_Salvatore_Migliari.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/8/8e/Piazza_Valdesi_-_panoramio_-_Salvatore_Migliari.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Assetto storico dell’incrocio e dei fronti prima dei cambiamenti successivi.",
+      "storica": true,
+      "sha256": "4f759c19aca6dee30e9a593d8c435a49394453d1d9ca2b12f8870ac371c2c827"
+    },
+    {
+      "id": "autunno-al-viale-f-principe-panoramio-1",
+      "viste": {
+        "viale-francesco-principe": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Francesco Principe",
+      "data": "2010",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Autunno_al_Viale_F._Principe_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Autunno_al_Viale_F._Principe_-_panoramio_%281%29.jpg/1280px-Autunno_al_Viale_F._Principe_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Viale F. Principe: carreggiata, spartitraffico e filare in prospettiva. Buona lettura del corridoio stradale, pur datata.",
+      "storica": true,
+      "sha256": "36f5aa280a9d86fe70d0e93f5d73e9f13ebcc8c91255102bf161b289c0018275"
+    },
+    {
+      "id": "fontane-piazza-europa-cosenza",
+      "viste": {
+        "europa": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Piazza Europa",
+      "data": "2026-07-10",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fontane_piazza_europa_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Fontane_piazza_europa_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Geometria e sistemazione della vasca ben leggibili, stato recente.",
+      "sha256": "71ca5e32fff02dd0cd3be068fe075d29ab7990075ac473ee9f106401e7c245c5"
     }
   ]
 }

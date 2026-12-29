@@ -1,7 +1,7 @@
 {
   "zona": "Da piazza Mancini a via Arabia",
   "scheda": "quartieri",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "mancini": {
       "nome": "Piazza Giacomo Mancini",
@@ -230,6 +230,23 @@
       "nota": "Fila di grandi vasi, alberi bassi, pavimentazione chiara e casa a un solo piano con tetto a due falde sulla destra.",
       "sha256": "d50be8133e7347df8b7e0093aaa5467d3bba48aa15f08f41bac7bf3d8f2fdafb",
       "storica": true
+    },
+    {
+      "id": "via-arabia-cosenza",
+      "viste": {
+        "arabia": "scorcio"
+      },
+      "direzione": "Scorcio · Fontane di via Arabia",
+      "data": "2012-09-28",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIA_ARABIA_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/VIA_ARABIA_COSENZA.JPG/1280px-VIA_ARABIA_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Gradinata di via Arabia nel 2012. Si leggono il rapporto fra scale e fontane e l’allineamento dei fronti.",
+      "storica": true,
+      "sha256": "8bccde9044c6b170d2d084a0321ec3a798ea68b7b702e6bfdb8fb534ba477250"
     }
   ]
 }

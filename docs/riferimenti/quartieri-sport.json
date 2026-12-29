@@ -1,7 +1,7 @@
 {
   "zona": "Via degli Stadi, San Vito e impianti sportivi",
   "scheda": "quartieri",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "real": {
       "nome": "Centro sportivo Real Cosenza",
@@ -162,6 +162,13 @@
         -27
       ],
       "sopralluogo": "Verificare la continuità del percorso lungo il fiume e gli accessi alla passerella."
+    },
+    "viale-parco-campagnano": {
+      "nome": "Viale Parco presso il Campagnano",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Rilevare andamento della strada e margine verde nel tratto presso il Campagnano."
     }
   },
   "foto": [
@@ -511,6 +518,55 @@
       "licenza": null,
       "nota": "Si leggono l’andamento dei percorsi inclinati e i cambi di quota protetti da ringhiere.",
       "sha256": "4118235af4c745f75fcd6e01d4aa2312b5fe6c2bbb3fc3585e8fca4da735fdc4"
+    },
+    {
+      "id": "parco-benessere-cosenza",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Scorcio · Percorsi del Parco del Benessere",
+      "data": "2023-09-22",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Parco_Benessere_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/f/f0/Parco_Benessere_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pista ciclabile, aiuole e arredo lineare lungo il percorso.",
+      "sha256": "416af4d6fb450cf9dc28f11ce31cadf9c55ea50b1d3f68cf3a622808b632f695"
+    },
+    {
+      "id": "parco-del-benessere-cosenza",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Scorcio · Percorsi del Parco del Benessere",
+      "data": "2026-07-14",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Parco_del_benessere_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Parco_del_benessere_Cosenza.jpg/1280px-Parco_del_benessere_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Assetto recente del percorso, pavimentazione e arredo stradale.",
+      "sha256": "a98b0f2ba42f9402a382d6c23cd1ee462833348944190085b0e6bad9cf883727"
+    },
+    {
+      "id": "viale-parco-sul-campagnano",
+      "viste": {
+        "viale-parco-campagnano": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Parco presso il Campagnano",
+      "data": "2010",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Parco_sul_Campagnano_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Viale_Parco_sul_Campagnano_-_panoramio.jpg/1280px-Viale_Parco_sul_Campagnano_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Profilo della strada e margine verde, riferimento distinto per questo tratto.",
+      "storica": true,
+      "sha256": "7c1a121e6d4c9d9e245029de45dc1c02bef3d2aa0c5c523d490c73ae88514eb1"
     }
   ]
 }
