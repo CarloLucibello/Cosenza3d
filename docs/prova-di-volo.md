@@ -741,6 +741,18 @@ Il 29 dicembre 2026 abbiamo confrontato [la pista e le banchine](places/pista-ba
 
 Il picco di memoria e le chiamate con ridisegno delle ombre restano invariati sui tre percorsi. I blocchi compressi da telefono passano da 106,09 a 106,15 MB. Il primo resta a 2,36 MB. Sul Corso il margine è di 4,92 MB per le geometrie e 114.925 triangoli rispetto ai [limiti del collaudo](../scripts/phone.mjs). La misura della fluidità su un dispositivo fisico resta separata.
 
+## Città senza auto
+
+Confronto con la v0.0.95 in Chromium con impostazioni da telefono. La memoria delle geometrie sull’ultimo volo guidato scende da 115,08 a circa 114 MB. [Confronti e accessi](accessi.md#città-senza-auto)
+
+| Percorso | Chiamate prima → dopo | Con ombre prima → dopo | Triangoli prima → dopo |
+|---|---:|---:|---:|
+| Centro | 321 → 315 | 774 → 742 | 967.420 → 921.028 |
+| Corso | 301 → 281 | 845 → 794 | 1.395.075 → 1.301.745 |
+| 304 pose libere | 360 → 353 | 794 → 761 | 1.287.034 → 1.243.020 |
+
+Per il telefono i blocchi compressi scendono da 106,15 a 103,66 MB e il file delle collisioni da 1,25 a 1,04 MB. I limiti dei voli di prova scendono a 450 chiamate, 980 con le ombre e 1.420.000 triangoli. [Collaudo](../scripts/phone.mjs)
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

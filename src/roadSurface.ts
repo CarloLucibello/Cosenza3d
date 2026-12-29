@@ -2,7 +2,9 @@ import type { GroundKind } from './classi.ts'
 import { clamp, dist, type Ground, type Network, type Point } from './geo.ts'
 import { pavingBounds, pavingRecord, type Paving } from './piazzali.ts'
 import { cell, columns, marginStep, north, roadKindBits, roadKinds, rows, rowSize, west } from './roadShader.ts'
-import type { StallRow } from './stalli.ts'
+
+/** Axis of the row from the first separator to the last. */
+export type StallRow={x:number,z:number,dx:number,dz:number,length:number,half:number,pitch:number}
 
 type Road=Network['roads'][number]
 export type RoadKind=typeof roadKinds[number]
@@ -96,8 +98,7 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:R
   function addParking(parking:StallRow[]) {
     for (const {x,z,dx,dz,length,half,pitch} of parking) insert(undefined,'base',x,z,dx,dz,length,half,pitch)
   }
-  // 'any' allows the road surface, but never a crossing.
-  function clear(road:Road|'any'|undefined,[x,z]:Point,gap:number,avoidParking=false) {
+  function clear(road:Road|undefined,[x,z]:Point,gap:number,avoidParking=false) {
     const col=Math.floor((x-west)/cell), row=Math.floor((z-north)/cell)
     if (col<0 || col>=columns || row<0 || row>=rows) return false
     const bucket=row*columns+col
@@ -110,7 +111,7 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:R
         if (avoidParking && s>-gap && s<length+gap && Math.abs(dx*v-dz*u)<half+gap) return false
       } else if (!length) {
         if (Math.abs(s)<1.6+gap && Math.abs(dx*v-dz*u)<half+gap) return false
-      } else if (road!=='any' && (u-dx*t)**2+(v-dz*t)**2<(half+gap)**2) return false
+      } else if ((u-dx*t)**2+(v-dz*t)**2<(half+gap)**2) return false
     }
     return true
   }

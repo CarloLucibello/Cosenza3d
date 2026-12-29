@@ -46,18 +46,38 @@ La misura sulle scale segue la direzione del portone. Restano da verificare le s
 
 ## Dalla soglia al marciapiede
 
+### Città senza auto
+
+La scena è senza auto su computer e telefono, anche nelle vie con file inserite a mano e sul piazzale di Vaglio Lise. Le 97 file di stalli e le corsie di manovra escono nella stessa tabella delle strade della v0.0.95. I lampioni generici ora vengono posizionati indipendentemente dalle file di sosta. [Stalli](stalli.md)
+
+| Stesse aperture e stessi limiti di ricerca | v0.0.95 | Senza auto |
+|---|---:|---:|
+| Punti centrali impraticabili su 39.563 aperture | 407 | 194 |
+| Aperture senza varco laterale o centrale | 533 | 426 |
+| Arrivi su 2.352 aperture, entro 10 m in avanti e 5,04 m per lato | 1.451 | 1.566 |
+| Arrivi su 2.352 aperture, entro 18 m in avanti e 8,04 m per lato | 1.717 | 1.826 |
+| Portoni raggiungibili fra i 130 del campione, con la ricerca estesa | 56 | 108 |
+
+I risultati coincidono sui due profili. Tutti i percorsi e i passi carrabili già percorribili nella v0.0.95 superano di nuovo la verifica. Il generatore dei raccordi ora serve 331 aperture, contro 318. Restano 267 soglie con dislivello centrale oltre 36 cm e senza varco laterale, rispetto a 268 sulla base. [Ricerca dei percorsi](../scripts/percorsi-accessi.mjs) · [Misura della base](https://github.com/CarloLucibello/Cosenza3d/issues/16#dal-portone-alla-strada)
+
+Sono state ricatturate le 64 viste fisse. Nelle tre coppie fotografiche esaminate da un revisore indipendente, le vedute senza auto rendono più visibili difetti già presenti. In via Isonzo l’asfalto è troppo uniforme, a Città 2000 la vegetazione dell’aiuola è troppo regolare e al civico 140 il portico ha ancora pannelli senza scritte e campate troppo simili. [Via Isonzo](volo/senza-auto/via-isonzo.jpg) · [Città 2000](volo/senza-auto/citta-2000.jpg) · [Piazzale di Vaglio Lise](volo/senza-auto/vaglio-lise.jpg)
+
+### Controllo della sosta nella v0.0.95
+
+Questo controllo è ripetibile dal commit della v0.0.95, quando le auto erano ancora nella scena. [Archivio](https://github.com/CarloLucibello/Cosenza3d/blob/d1b9ee404c33e53f410241d3f552abf3a3a4573f/scripts/sosta.mjs)
+
 ```sh
 node --experimental-strip-types scripts/sosta.mjs
 node --experimental-strip-types scripts/sosta.mjs --telefono
 ```
 
-[Il controllo](../scripts/sosta.mjs) costruisce la città due volte, prima con le posizioni iniziali e poi con la [correzione della sosta](auto-e-arredo.md#sosta-davanti-alle-aperture). Usa le collisioni compresse del gioco, comprese le scale di ciascuna versione. Salva le posizioni, gli spostamenti e gli esiti per apertura in `.cache/sosta/computer/` o `.cache/sosta/telefono/`. Si ferma con errore se si perde una soglia praticabile o un percorso trovato prima.
+Il controllo costruisce la città due volte, prima con le posizioni iniziali e poi con la [correzione della sosta](https://github.com/CarloLucibello/Cosenza3d/blob/d1b9ee404c33e53f410241d3f552abf3a3a4573f/docs/auto-e-arredo.md#sosta-davanti-alle-aperture). Usa le collisioni compresse del gioco, comprese le scale di ciascuna versione. Salva le posizioni, gli spostamenti e gli esiti per apertura in `.cache/sosta/computer/` o `.cache/sosta/telefono/`. Si ferma con errore se si perde una soglia praticabile o un percorso trovato prima.
 
 Il campione parte dalle 39.563 aperture stimate, incluse quelle di Rende. Prima della correzione 815 punti centrali sono impraticabili. Per isolare **621 casi** in cui l’auto fa la differenza, il controllo toglie le sole collisioni delle auto e tiene i punti che tornano liberi. In 607 casi il dislivello rispetto alla soglia è entro 36 cm. Di questi, 245 erano privi anche di un passaggio laterale con le auto presenti, fra cui 130 portoni dei tipi P, Q e F.
 
 La [ricerca](../scripts/percorsi-accessi.mjs) riparte con tutte le collisioni. Prova il centro e i due lati ogni 8 cm, lasciando 45 cm dagli stipiti. Cerca prima un arrivo diretto al marciapiede o al ciglio della strada. Se serve una deviazione esplora una griglia con passi di 12 cm nelle quattro direzioni, fino a circa 10 m in avanti e 5 m per lato. Ogni passo deve essere praticabile e superare al massimo 36 cm di dislivello. Un esito negativo può dipendere dai limiti della ricerca o dalla distanza della strada.
 
-### Risultati del 29 dicembre 2026
+#### Risultati del 29 dicembre 2026
 
 Su computer e telefono i punti centrali impraticabili scendono **da 815 a 407**. Dei 408 liberati, 401 hanno anche un dislivello entro 36 cm. In Chromium, sugli stessi 621 punti, il gioco consente di atterrare alle coordinate richieste in 408 casi contro zero nella build precedente, sia su computer sia con telefono emulato. Le aperture senza un varco praticabile, nemmeno di lato, passano da 682 a 533. Le prime tre righe della tabella sono una dentro l’altra.
 

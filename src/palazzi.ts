@@ -13,9 +13,9 @@ let observe:Observer|undefined
 export function osservaFronti(fn?:Observer) { observe=fn }
 
 export type Entrance={id:string,type:string,at:Point,normal:Point,width:number,level:number}
-const surveys=new WeakMap<Ground,{entries:Entrance[],garages:Entrance[],cliffs:number}>()
+const surveys=new WeakMap<Ground,{entries:Entrance[],cliffs:number}>()
 export function collectEntrances(ground:Ground) {
-  const survey={entries:[] as Entrance[],garages:[] as Entrance[],cliffs:0,finish:()=>surveys.delete(ground)}
+  const survey={entries:[] as Entrance[],cliffs:0,finish:()=>surveys.delete(ground)}
   surveys.set(ground,survey)
   return survey
 }
@@ -239,8 +239,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           return {...band,foot,floors,split,possible,enough:possible && split-foot>=entranceHeight,base:band.low-1.2}
         })
         const estimated=!observed?.ground && !hole && !capannone && prospetto.side==='fronte'
-        const openings=surveys.get(ground)
-        const doors=estimated?openings:undefined
+        const doors=estimated?surveys.get(ground):undefined
         if (estimated) entries.forEach((entry,k)=>{
           if ('PQFOE'.includes(entry.ground) && stepped[bayBand[k]].enough && cliff(spot((edges[k]+edges[k+1])/2),normal,ground)) {
             entry.ground='W'
@@ -279,8 +278,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           survey?.push(record)
           const [t0,t1]=[edges[k],edges[k+1]], w=widths[k], v0=base-split, v1=top-split
           // Use the same height as the shader, rounded to sixteenths of a metre.
-          const targets=ground==='R'?openings?.garages:'SPQAGHXFOE'.includes(ground)?doors?.entries:undefined
-          targets?.push({id:b.id,type:ground,at:spot((t0+t1)/2),normal,width:w,level:split-((code[0]>>17)&127)/16})
+          if (doors && 'SPQAGHXFOE'.includes(ground))
+            doors.entries.push({id:b.id,type:ground,at:spot((t0+t1)/2),normal,width:w,level:split-((code[0]>>17)&127)/16})
           const corners=[point(t0,base),point(t1,base),point(t1,top),point(t0,top)]
           const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)

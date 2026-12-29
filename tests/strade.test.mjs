@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { Scene } from 'three'
-import { center, city, east, north, west } from '../src/areas.ts'
+import { center, city, east, north, rende, west } from '../src/areas.ts'
 import { cell, columns, marginStep, north as roadNorth, roadKindBits, west as roadWest } from '../src/roadShader.ts'
 import { roadSpans, roadSurface } from '../src/roadSurface.ts'
 import { streetDetails } from '../src/streets.ts'
@@ -84,22 +84,21 @@ test('I due cordoli di via degli Stadi scendono a 3 cm sulle strisce',()=>{
   assert.equal(sides.size,2)
 })
 
-test('Le auto in sosta lasciano liberi gli attraversamenti',()=>{
-  const scene=new Scene(), areas=[center,city,west,north,east]
+test('Le strisce pedonali restano libere dai lampioni',()=>{
+  const scene=new Scene(), areas=[center,city,west,north,rende,east]
   for (const [i,n] of networks.entries()) {
     const source=areas[i]===east?{...n,roads:[...network.roads,...n.roads]}:n
     streetDetails(scene,source,ground,()=>-Infinity,areas[i],false,undefined,streets)
   }
-  const cars=[]
-  scene.traverse(o=>{ if (o.name==='Auto lontane') cars.push(o) })
-  assert.ok(cars.length)
-  for (const mesh of cars) for (let i=0;i<mesh.count;i++) {
-    const [x,y,z]=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15)
-    assert.ok(Math.abs(y-ground(x,z))<.1)
+  const lamps=[]
+  scene.traverse(o=>{ if (o.name==='Lampioni') lamps.push(o) })
+  assert.ok(lamps.length)
+  for (const mesh of lamps) for (let i=0;i<mesh.count;i++) {
+    const [x,,z]=mesh.instanceMatrix.array.subarray(i*16+12,i*16+15)
     for (const p of zebras) {
       const u=x-p.x, v=z-p.z
-      if (Math.abs(u*p.dx+v*p.dz)<3.6)
-        assert.ok(Math.abs(v*p.dx-u*p.dz)>p.half+.9,`Auto a ${x}, ${z} sul passaggio ${p.x}, ${p.z}`)
+      if (Math.abs(u*p.dx+v*p.dz)<1.7)
+        assert.ok(Math.abs(v*p.dx-u*p.dz)>p.half+.11,`Lampione a ${x}, ${z} sul passaggio ${p.x}, ${p.z}`)
     }
   }
 })

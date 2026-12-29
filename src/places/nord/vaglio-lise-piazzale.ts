@@ -67,47 +67,6 @@ function strip(s: Site, line: [number, number, number][], half: number) {
   }
 }
 
-function cars(s: Site) {
-  const { near } = s
-  // [u, v, heading in the station frame, colour]
-  const list: [number, number, number, string][] = []
-  const colours = ['white', 'dark', 'red', 'white', 'blue', 'white', 'dark']
-  const row = (a: [number, number], b: [number, number], step: number, turn: number) => {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), along = Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI
-    for (let t = step / 2, i = 0; t < l; t += step, i++) {
-      if ((list.length * 7 + i) % 9 === 4) continue
-      list.push([a[0] + (b[0] - a[0]) * t / l, a[1] + (b[1] - a[1]) * t / l, along + turn, colours[list.length % colours.length]])
-    }
-  }
-  row([30.5, -22], [33, 16], 2.7, 90)
-  row([28, 24], [3, 44], 2.8, 90)
-  row([-4, 43], [-26, 41], 5.6, 0)
-  row([-49, -12], [-47, 6], 2.7, 90)
-  for (const [u, v, heading, colour] of list) {
-    const a = heading * Math.PI / 180, c = Math.cos(a), sn = Math.sin(a)
-    const rect = (l0: number, l1: number, w: number) => ring([
-      [u + c * l0 - sn * w, v + sn * l0 + c * w], [u + c * l1 - sn * w, v + sn * l1 + c * w],
-      [u + c * l1 + sn * w, v + sn * l1 - c * w], [u + c * l0 + sn * w, v + sn * l0 - c * w]])
-    const body = rect(-2.05, 2.05, .88), low = rect(-1.35, .9, .82), high = rect(-.95, .35, .72)
-    s.obstacles.push({ ring: body, top: deck + 1.45 })
-    near.walls('dark', rect(-1.7, 1.7, .78), deck + .2, deck + .34)
-    // Four wheels as octagons just proud of the flanks.
-    for (const l of [-1.35, 1.35]) for (const w of [-.91, .91]) {
-      const at = (dl: number, y: number) => pt(uv(u + c * (l + dl) - sn * w, v + sn * (l + dl) + c * w), y)
-      const o = uv(0, 0), q = uv(-sn * w, c * w)
-      near.face('dark', [q[0] - o[0], 0, q[1] - o[1]], ...Array.from({ length: 8 }, (_, i) => at(.34 * Math.cos(i * Math.PI / 4), deck + .34 + .34 * Math.sin(i * Math.PI / 4))))
-    }
-    near.walls(colour, body, deck + .32, deck + .9); near.cap(colour, body, deck + .9)
-    // Cabin with raked windows, narrower at the top.
-    const middle = pt(uv(u - c * .25, v - sn * .25), deck + 1.1)
-    low.forEach((p, i) => {
-      const j = (i + 1) % 4, q = [pt(p, deck + .9), pt(low[j], deck + .9), pt(high[j], deck + 1.45), pt(high[i], deck + 1.45)]
-      near.face('glass', [(q[0][0] + q[1][0]) / 2 - middle[0], .4, (q[0][2] + q[1][2]) / 2 - middle[2]], ...q)
-    })
-    near.cap(colour, high, deck + 1.45)
-  }
-}
-
 export function forecourt(s: Site, ground: Ground) {
   const { kit, obstacles, mobile } = s
   const footing = (x: number, z: number) => ground(x, z) - 1
@@ -179,5 +138,4 @@ export function forecourt(s: Site, ground: Ground) {
     bar(kit, 'dark', point(u, deck, v), point(u, deck + 6.5, v), .16)
     box(kit, 'white', u - .45, u + .45, v - .18, v + .18, deck + 6.4, deck + 6.62, 'white', 'white')
   }
-  if (!mobile) cars(s)
 }

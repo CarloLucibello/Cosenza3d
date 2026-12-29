@@ -6,7 +6,7 @@ Ogni strato è una modifica che un comando applica ovunque, senza lavorare luogo
 |---|---|---|
 | Suolo: asfalto, lastre, cemento, ghiaia, terra, erba, incolto | `src/suolo.ts`, `src/roadShader.ts`, `src/classi.ts` | ortofoto AGEA 2024 · [Suolo](../suolo.md) |
 | Facciate, piano terra, balconi, vetri e sporco | `src/prospetto.ts`, `src/prospettoShader.ts`, `src/rilievi.ts`, `src/parapetti.ts` | schede degli edifici, letture da foto facoltative · [Prospetti](../prospetti.md) |
-| Auto in sosta, arredo della strada, segni di vita sui balconi | `src/auto.ts`, `src/sosta.ts`, `src/arredo-strada.ts`, `src/segni.ts` | ortofoto AGEA 2024 · [Auto e arredo](../auto-e-arredo.md) |
+| Stalli, arredo della strada e segni di vita sui balconi | `public/data/stalli.json`, `src/arredo-strada.ts`, `src/segni.ts` | [Stalli](../stalli.md) · [Arredo e facciate](../auto-e-arredo.md) |
 | Alberi, erba vicino alla camera | `src/vegetation.ts`, `src/erba.ts` | ortofoto AGEA 2024 e LiDAR · [Alberi](../alberi.md) |
 | Luce fra i palazzi, ombre vicine, toni | `src/cielo.ts`, `src/blocchi/volta.ts`, `src/daylight.ts` | calcolati in build · [Resa durante il volo](../materiali.md#luce-fra-i-palazzi-e-ombre-vicine) |
 

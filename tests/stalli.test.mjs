@@ -1,38 +1,32 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Matrix4, Scene } from 'three'
+import { readFileSync } from 'node:fs'
+import { Scene } from 'three'
 import { streetFurniture } from '../src/arredo-strada.ts'
 import { roadReader } from '../src/erba.ts'
 import { roadSurface } from '../src/roadSurface.ts'
-import { stalls } from '../src/stalli.ts'
 
 const flat=()=>0, clear=()=>true
-const car=(x,z=0,turn=Math.PI/2)=>({matrix:new Matrix4().makeRotationY(turn).setPosition(x,0,z),model:1})
-const row=[car(0),car(2.6,.15,-Math.PI/2),car(7.8)]
-
-test('Gli stalli seguono le auto in entrambi i versi e colmano un solo vuoto',()=>{
-  const [r]=stalls(row,flat,clear)
-  assert.ok(Math.abs(r.pitch-2.6)<1e-6)
-  assert.equal(Math.round(r.length/r.pitch),4)
-  assert.ok(Math.abs(r.x+1.3)<1e-6)
-  assert.equal(stalls([car(0),car(2.6)],flat,clear).length,0)
-  assert.equal(stalls([...row,car(2.6)],flat,clear).length,0)
-  assert.equal(stalls([car(0),car(2.6),car(10.4)],flat,clear).length,0)
-  assert.equal(stalls([car(0),car(2.6,0,0),car(5.2)],flat,clear).length,0)
-  assert.equal(stalls([...row,car(5.2,0,0)],flat,clear).length,0)
-  const adjacent=[0,3,6,8.52,10.9,13.3].map(x=>car(x))
-  assert.equal(stalls(adjacent,flat,clear).length,1)
+test('Le 97 file di stalli descrivono 354 posti con misure valide',()=>{
+  const stalls=JSON.parse(readFileSync(new URL('../public/data/stalli.json',import.meta.url),'utf8'))
+  assert.equal(stalls.length,97)
+  let spaces=0
+  for (const {x,z,dx,dz,length,half,pitch} of stalls) {
+    assert.ok([x,z,dx,dz,length,half,pitch].every(Number.isFinite))
+    assert.ok(Math.abs(Math.hypot(dx,dz)-1)<1e-6)
+    assert.ok(half>0 && pitch>0)
+    const count=Math.round(length/pitch)
+    assert.ok(count>=3 && Math.abs(length/pitch-count)<1e-6)
+    spaces+=count
+  }
+  assert.equal(spaces,354)
 })
 
-test('Le file si fermano davanti a ostacoli, scarpate e corsie',()=>{
-  assert.equal(stalls(row,(x,z)=>.2*z,clear).length,0)
-  assert.equal(stalls(row,flat,(x,z)=>x<5 || x>6 || z>1).length,0)
+test('Le tabelle distinguono le file di stalli dalle corsie di manovra',()=>{
   const lane=[[[5,-10],[5,10]],3.7]
   const streets=roadSurface([lane],{styles:['aisle'],crossings:[]})
   const free=(x,z)=>streets.clear(undefined,[x,z],.35)
-  assert.equal(stalls(row,flat,free).length,0)
-  const moved=row.map(({matrix})=>({matrix:matrix.clone().setPosition(matrix.elements[12]+15,0,0)}))
-  streets.addParking(stalls(moved,flat,free))
+  streets.addParking([{x:13.7,z:0,dx:1,dz:0,length:10.4,half:2.4,pitch:2.6}])
   const tables=streets.tables
   assert.equal(tables.segments[14],-1)
   assert.ok(free(16,0))

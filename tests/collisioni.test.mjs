@@ -86,7 +86,6 @@ test('Il lato del gioco non importa costruttori, dati del rilievo né three',asy
 test('Il file è piccolo e si apre in un attimo',()=>{
   const gz=gzipSync(bytes).length
   console.log(`Collisioni: ${bytes.length} byte, ${gz} compressi; scrittura ${packing.toFixed(0)} ms, apertura ${opened.toFixed(0)} ms`)
-  // The cars of the orthophoto take 200 kB, Rende 300 kB.
   assert.ok(gz<1450e3)
   assert.ok(opened<400)
 })

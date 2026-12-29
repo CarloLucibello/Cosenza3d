@@ -7,7 +7,7 @@ export function faded(base:THREE.Material) {
   material.onBeforeCompile=(shader,renderer)=>{
     base.onBeforeCompile.call(material,shader,renderer)
     shader.uniforms.lodBand={value:band}
-    // Stagger cars and fittings within a batch. All versions of an instance have the same origin.
+    // Stagger instances within a batch. All versions of an instance have the same origin.
     const phase=shader.instancing?'varying float vLodPhase;\n':''
     if (shader.instancing) shader.vertexShader=phase+shader.vertexShader.replace('#include <project_vertex>',`
       #include <project_vertex>

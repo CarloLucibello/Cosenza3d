@@ -25,7 +25,7 @@ L’[asse locale](../../src/places/nord/vaglio-lise-comune.ts) parte da (0, −3
 - Le lastre quadrate da 1 m, la fascia gialla da 38 cm a 54 cm dal bordo e la guida da 30 cm sul passaggio. Lo shader disegna i giunti e le scanalature. Il colore del calcestruzzo e l’alone alla base dei pilastri sono stime visive.
 - Il passo delle finestre, gli interni visibili attraverso le porte aperte, le colonne dell'atrio e il disegno dei lacunari.
 - Il piano basso sotto il piazzale, con le aperture scure, e i pilastri delle rampe.
-- Le auto in sosta, i lampioni e la posizione dei treni fermi.
+- I lampioni e la posizione dei treni fermi.
 - La facciata del capannone merci e la forma della torre dell'acqua (fusto e serbatoio), di cui non ci sono foto.
 
 ## Da verificare sul posto
