@@ -1,7 +1,7 @@
 {
   "zona": "Le rive, i monumenti e il fondovalle",
   "scheda": "quartieri",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "quattromani": {
       "nome": "Via Sertorio Quattromani, lato Busento",
@@ -193,6 +193,20 @@
       ],
       "sopralluogo": "Controllare la fermata sulla strada per Mendicino cercando il quadro elettrico e il guardrail sul lato opposto.",
       "puntoIndicativo": true
+    },
+    "bocs-art": {
+      "nome": "BoCS Art",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere i prospetti e il volume completo con accessi, spazi esterni e rapporto con il fiume."
+    },
+    "lungofiume": {
+      "nome": "Lungofiume Boulevard e Viale degli Artisti",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere strada, percorso pedonale e ciclabile, aiuole e riva nei due sensi, includendo raccordi e quote."
     }
   },
   "foto": [
@@ -646,6 +660,104 @@
       "licenza": "Tutti i diritti riservati",
       "nota": "Il busto e il parapetto in primo piano lasciano visibili i fronti addossati sul pendio di fronte.",
       "sha256": "38241a0e6f991d2ea333d2d6aa6a29df5a534d98ae77948796eb0d829d94054f"
+    },
+    {
+      "id": "planetario-cosenza",
+      "viste": {
+        "planetario": "frontale"
+      },
+      "direzione": "Vista frontale · Planetario Giovan Battista Amico",
+      "data": "2019-06-24",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Planetario_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/e/e6/Planetario_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Griglia strutturale, ingresso arretrato e volume retrostante.",
+      "sha256": "7e400488f78908e6f598aff9f45a2810f7e8f3010db6a681d2cd91bc11b0521a"
+    },
+    {
+      "id": "chiesa-san-nicola-cosenza",
+      "viste": {
+        "nicola": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa di San Nicola di Bari",
+      "data": "2006",
+      "tipoData": "scatto",
+      "autore": "Original uploader was Gianlucacs at it.wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_san_nicola_cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Chiesa_san_nicola_cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Volume e facciata prima degli interventi recenti. Riferimento storico, non per lo stato attuale.",
+      "storica": true,
+      "sha256": "6266f7a4cfb9a689e7e428f3caf20c947b66ddc57e8293bc42d72eadf7ed090d"
+    },
+    {
+      "id": "cosenza-bocs-art-museum-esterno-3",
+      "viste": {
+        "bocs-art": "frontale"
+      },
+      "direzione": "Vista frontale · BoCS Art",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_BoCS_art_museum_esterno_3.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/Cosenza_BoCS_art_museum_esterno_3.jpg/1280px-Cosenza_BoCS_art_museum_esterno_3.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto del volume contemporaneo e rapporto con la strada e il parcheggio.",
+      "sha256": "56cb5e44c512fe18492ca3b02eced2c391685694efcce37a51aee8823494e056"
+    },
+    {
+      "id": "edificio-privato-corso-umberto-cosenza",
+      "viste": {
+        "umberto": "scorcio"
+      },
+      "direzione": "Scorcio · Corso Umberto I, zona Riforma",
+      "data": "2012-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:EDIFICIO_PRIVATO_CORSO_UMBERTO_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/EDIFICIO_PRIVATO_CORSO_UMBERTO_COSENZA.JPG/1280px-EDIFICIO_PRIVATO_CORSO_UMBERTO_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Palazzo d’angolo su Corso Umberto, con zoccolo, marcapiani, finestre e sviluppo delle due facciate.",
+      "storica": true,
+      "sha256": "5fabd6af9b9e61144816a839bfcd7eb0fd08a0365cf704cf8cfb199d2a64d68a"
+    },
+    {
+      "id": "lungofiume-boulevard-e-viale-degli-artisti-cosenza",
+      "viste": {
+        "lungofiume": "scorcio"
+      },
+      "direzione": "Scorcio · Lungofiume Boulevard e Viale degli Artisti",
+      "data": "2015-10-14",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Lungofiume_Boulevard_e_Viale_degli_Artisti_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/11/Lungofiume_Boulevard_e_Viale_degli_Artisti_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pavimentazione e sezione del percorso del Lungofiume Boulevard fra strada, aiuole e riva.",
+      "sha256": "67739207eab12eaa5429a1c1af4e15ea722473e34e5e87146325c40f64ec5771"
+    },
+    {
+      "id": "cosenza-veduta-da-corso-vittorio-emanuele-ii-01",
+      "viste": {
+        "panorama": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Città moderna vista dal centro storico",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_01.jpg/1280px-Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Veduta del tessuto edilizio e dei tetti sul margine urbano. Utile per masse e quote, non per facciate minute.",
+      "sha256": "3f2fc2a65c1cf6385951c38c20e916eaac3acd9c6f61b1be0d5b87eb44dc2012"
     }
   ]
 }

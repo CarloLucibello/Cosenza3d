@@ -1,7 +1,7 @@
 {
   "zona": "Ponti, confluenza e lungofiumi",
   "scheda": "centro-storico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "alarico": {
       "nome": "Ponte Alarico",
@@ -121,6 +121,13 @@
         -6
       ],
       "sopralluogo": "Riprendere entrambi gli accessi, il piede dell’antenna e il piano stradale fra gli stralli."
+    },
+    "passerella-pedonale": {
+      "nome": "Passerella pedonale del centro storico",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Identificare l’attraversamento e riprendere da entrambe le sponde parapetti e raccordi al lungofiume."
     }
   },
   "foto": [
@@ -1245,6 +1252,119 @@
       "licenza": "CC BY 4.0",
       "nota": "L’inquadratura obliqua mostra la maglia del traliccio, entrambe le pile arrotondate e la vegetazione vicino all’alveo.",
       "sha256": "e8c3236f25312cd5392e9a4ae32c5f4ef33e93ccd56b1f997caadeb4eae18831"
+    },
+    {
+      "id": "bukuria-arbereshe-kosenxe-ponte-alarico",
+      "viste": {
+        "alarico": "scorcio"
+      },
+      "direzione": "Scorcio · Ponte Alarico",
+      "data": "2017-05-21",
+      "tipoData": "scatto",
+      "autore": "Asia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Bukuria_Arb%C3%ABreshe_Kosenx%C3%AB_-_Ponte_Alarico.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Bukuria_Arb%C3%ABreshe_Kosenx%C3%AB_-_Ponte_Alarico.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Arcate, parapetti e rapporto fra ponte e sponde.",
+      "sha256": "fad428f5bbf9a30c1b66117c4fe0df4fe85c1209cfc12f8c9548080cbc09857d"
+    },
+    {
+      "id": "ponte-dei-pignatari-cosenza-01",
+      "viste": {
+        "pignatari": "scorcio"
+      },
+      "direzione": "Scorcio · Ponte dei Pignatari",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_dei_Pignatari_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Ponte_dei_Pignatari_%28Cosenza%29_01.jpg/1280px-Ponte_dei_Pignatari_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Asse del piano pedonale, parapetti e prospettiva verso l’imbocco.",
+      "sha256": "8dec3d6785687cb2fd13bc9faf6427a13122cb657ccddae4729a4828d16b84f5"
+    },
+    {
+      "id": "ponte-di-cosenza",
+      "viste": {
+        "passerella-pedonale": "scorcio"
+      },
+      "direzione": "Scorcio · Passerella pedonale del centro storico",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_di_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Ponte_di_Cosenza.jpg/1280px-Ponte_di_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Passerella pedonale con travi laterali, appoggi sui muri di sponda e fronti addossati all’argine.",
+      "sha256": "5dd317404e37a1e531a428bca719d723ac857189e8013295787eecd44b18a909"
+    },
+    {
+      "id": "vista-dal-ponte-ponte-alarico",
+      "viste": {
+        "alarico": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Ponte Alarico",
+      "data": "2017-05-21",
+      "tipoData": "scatto",
+      "autore": "Asia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Vista_dal_ponte_Ponte_Alarico.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Vista_dal_ponte_Ponte_Alarico.jpg/1280px-Vista_dal_ponte_Ponte_Alarico.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fiumi, sponde, San Francesco di Paola e profilo urbano nella stessa veduta.",
+      "sha256": "fed5436d825b779994e8a24503c9ac83ff6483cdadb5d3dfc856309eebe51704"
+    },
+    {
+      "id": "panorama-cosenza-2015",
+      "viste": {
+        "ferrovia": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Ponte ferroviario sul Crati",
+      "data": "2017-01-02",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Panorama_Cosenza_2015.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Panorama_Cosenza_2015.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Utile per profilo urbano e rapporto col fiume, distinta dalle viste estive.",
+      "sha256": "16e7f828ca29de05c8d098eba395d976c38de4f93b0fa3fa91ac76e63c015dd4"
+    },
+    {
+      "id": "parco-fluviale-cosenza-centro-storico",
+      "viste": {
+        "crati": "scorcio"
+      },
+      "direzione": "Scorcio · Lungo Crati",
+      "data": "2008-12-12",
+      "tipoData": "scatto",
+      "autore": "http://web.tiscali.it/cosenzaintheworld/",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PARCO_FLUVIALE_COSENZA_CENTRO_STORICO.JPG",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/de/PARCO_FLUVIALE_COSENZA_CENTRO_STORICO.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Chiarisce percorso, argine e margine costruito.",
+      "storica": true,
+      "sha256": "f798fa1b7191496e43ca68028bc658f66cb6e33b65d23b8f39b74b01da0e806c"
+    },
+    {
+      "id": "cosenza-veduta-da-corso-vittorio-emanuele-ii-04-ponte",
+      "viste": {
+        "calatrava": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Ponte San Francesco da Paola di Calatrava",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_veduta_da_corso_vittorio_emanuele_II,_04_ponte.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_04_ponte.jpg/1280px-Cosenza%2C_veduta_da_corso_vittorio_emanuele_II%2C_04_ponte.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Veduta dal Corso Vittorio Emanuele II sul ponte e i collegamenti con le due sponde del Crati.",
+      "sha256": "65bf2640b4f4695c9a335cc755b17ee5d0a218d4d4acc694992eb0d08c9960b9"
     }
   ]
 }

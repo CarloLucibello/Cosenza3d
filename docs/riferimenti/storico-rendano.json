@@ -1,7 +1,7 @@
 {
   "zona": "Teatro Rendano e piazza XV Marzo",
   "scheda": "rendano",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "teatro": {
       "nome": "Teatro Comunale Alfonso Rendano",
@@ -474,6 +474,136 @@
       "licenza": null,
       "nota": "I due margini della pavimentazione conducono al basamento. Si leggono i bordi delle aiuole e la distanza dei lampioni.",
       "sha256": "5911d2c06e6cca4d2e529b97ab08b1ffcb9e41db6b52a5497c938a51a944d089"
+    },
+    {
+      "id": "cosenza-teatro-rendano",
+      "viste": {
+        "teatro": "frontale"
+      },
+      "direzione": "Vista frontale · Teatro Comunale Alfonso Rendano",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_teatro_Rendano.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Cosenza_teatro_Rendano.jpg/1280px-Cosenza_teatro_Rendano.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata in asse e gradinata della piazza, senza il monumento in primo piano.",
+      "sha256": "f1326bedb4584dbfd79b8ee9e43e6bfff276149940c7231caa53f0e9b3a4b6bc"
+    },
+    {
+      "id": "cosenza-teatro-rendano-e-monumento-a-telesio-2",
+      "viste": {
+        "piazza": "frontale"
+      },
+      "direzione": "Vista frontale · Piazza XV Marzo",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_teatro_Rendano_e_monumento_a_Telesio_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Cosenza_teatro_Rendano_e_monumento_a_Telesio_2.jpg/1280px-Cosenza_teatro_Rendano_e_monumento_a_Telesio_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata, piazza e relazione fra i due elementi nello spazio pubblico.",
+      "sha256": "669861fc6597121680a6b01b3db64b52af63ca85d4bd662e63b2d1901b4ad298"
+    },
+    {
+      "id": "piazza-xv-marzo",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza XV Marzo",
+      "data": "2006",
+      "tipoData": "scatto",
+      "autore": "Gianlucacs di Wikipedia in italiano",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XV_marzo.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/b/bb/Piazza_XV_marzo.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Statua di Telesio, Teatro Rendano, biblioteca e Accademia nello stesso asse urbano.",
+      "storica": true,
+      "sha256": "bd16fc95c145bde28ea5458497c0f6b9562b24379bb0c29f4ef85cf3f0aedd6a"
+    },
+    {
+      "id": "piazza-xvi-marzo-cosenza-01",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza XV Marzo",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XVI_Marzo_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Piazza_XVI_Marzo_%28Cosenza%29_01.jpg/1280px-Piazza_XVI_Marzo_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Veduta d’insieme con il teatro e gli alberi, utile per la composizione dello spazio aperto.",
+      "sha256": "4c43a70231ba9a3656e8b318999b09b5e0f4cf2b05624592a8d9d6850ae99c85"
+    },
+    {
+      "id": "piazza-xvi-marzo-cosenza-03",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza XV Marzo",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XVI_Marzo_(Cosenza)_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Piazza_XVI_Marzo_%28Cosenza%29_03.jpg/1280px-Piazza_XVI_Marzo_%28Cosenza%29_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte opposto e pavimentazione, con distanze e orientamento dei fabbricati.",
+      "sha256": "429591bb4a2eb7f331b0d42332f2a9b0d98af7ad3224501da9541de5c865c6ab"
+    },
+    {
+      "id": "piazza-xvi-marzo-cosenza-05",
+      "viste": {
+        "piazza": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza XV Marzo",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XVI_Marzo_(Cosenza)_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Piazza_XVI_Marzo_%28Cosenza%29_05.jpg/1280px-Piazza_XVI_Marzo_%28Cosenza%29_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista trasversale dei fronti e della superficie della piazza.",
+      "sha256": "c472df5daa269478f1f587f5e618200ac2d327e50a85e2489bd5d53bb0a932f7"
+    },
+    {
+      "id": "piazza-xvi-marzo-cosenza-07",
+      "viste": {
+        "piazza": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Piazza XV Marzo",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_XVI_Marzo_(Cosenza)_07.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Piazza_XVI_Marzo_%28Cosenza%29_07.jpg/1280px-Piazza_XVI_Marzo_%28Cosenza%29_07.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Impronta della piazza, tetti e distribuzione dei fabbricati attorno.",
+      "sha256": "dd63d7ac219e258f17980b2a2e7e54d7d2230fa123014133df586bd116bd69cc"
+    },
+    {
+      "id": "teatro-comunale-rendano-2-2303647617",
+      "viste": {
+        "teatro": "scorcio"
+      },
+      "direzione": "Scorcio · Teatro Comunale Alfonso Rendano",
+      "data": "2008-02-20",
+      "tipoData": "scatto",
+      "autore": "Rino Porrovecchio from Palermo, Italy",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Teatro_comunale_Rendano-2_(2303647617).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Teatro_comunale_Rendano-2_%282303647617%29.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "nota": "Facciata e piazza da un angolo diverso, documentazione storica dello spazio pubblico.",
+      "storica": true,
+      "sha256": "d15e025f81984595e61f310e948f2d1e57b9b2ad78f8141734b7837d8f79615e"
     }
   ]
 }

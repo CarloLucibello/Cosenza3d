@@ -1,7 +1,7 @@
 {
  "zona": "Sport e parco della zona nord",
  "scheda": "zona-nord-sport",
- "verifica": "2026-12-27",
+ "verifica": "2026-12-29",
  "luoghi": {
   "piscina-comunale": {
    "nome": "Piscina comunale di Cosenza",
@@ -324,6 +324,40 @@
    "licenza": "CC BY 3.0",
    "nota": "Specchio d’acqua scuro con bordo chiaro basso, isolotto e getto centrale.",
    "sha256": "f9ae86c25fe689661af71b693d68af885bae6480f10a5dea995988769e404694"
-  }
+  },
+    {
+      "id": "parco-nicholas-green",
+      "viste": {
+        "parco-nicholas-green": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Parco Nicholas Green",
+      "data": "2005",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Parco_Nicholas_Green_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/f/f3/Parco_Nicholas_Green_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Organizzazione dei percorsi e delle aree verdi in vista d'insieme.",
+      "storica": true,
+      "sha256": "9ee79ba2f0a250263dcaaf4b618214effeca7ae97c36583f7b91e30c5eba51ca"
+    },
+    {
+      "id": "parco-nicholas-green-cosenza",
+      "viste": {
+        "parco-nicholas-green": "scorcio"
+      },
+      "direzione": "Scorcio · Parco Nicholas Green",
+      "data": "2003",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Parco_Nicholas_Green_Cosenza_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/0/0a/Parco_Nicholas_Green_Cosenza_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Scorcio a livello pedonale, utile per palme, prato e andamento dei vialetti.",
+      "storica": true,
+      "sha256": "aee5bf931568ef2c108bac01d9f65d161f197dac67d43a7b6461cca469efb363"
+    }
  ]
 }

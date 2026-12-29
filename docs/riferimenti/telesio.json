@@ -1,7 +1,7 @@
 {
   "zona": "Corso Telesio, Padolisi e vicoli",
   "scheda": "centro-storico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "telesio": {
       "nome": "Corso Bernardino Telesio",
@@ -821,6 +821,55 @@
       "nota": "Stemma tra due volute, pietra corrosa e vegetazione che emerge dalle fughe. Il civico è da riconoscere.",
       "sha256": "61475913ab33ac2662d8e8ab03065e8474bf63cd70662d1ae8ad1ab9935ff4ee",
       "storica": true
+    },
+    {
+      "id": "corso-telesio-cosenza",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Scorcio · Corso Bernardino Telesio",
+      "data": "2015-10-12",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_Telesio_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/d/d6/Corso_Telesio_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vicolo in pendenza, pavimentazione e distanze fra i fronti.",
+      "sha256": "79c1cff3447991c74697c10f5da6e16a90bef732aeeab2b7981691d84e14d753"
+    },
+    {
+      "id": "edificio-corso-telesio-cosenza",
+      "viste": {
+        "telesio": "scorcio"
+      },
+      "direzione": "Scorcio · Corso Bernardino Telesio",
+      "data": "2015-10-17",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Edificio_Corso_Telesio_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Edificio_Corso_Telesio_-_Cosenza.jpg/1280px-Edificio_Corso_Telesio_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte di Corso Telesio in pendenza, con balconi, rientri, gronda e rapporto con la carreggiata.",
+      "sha256": "fcaea0fceab0ee6b6f8388924b5a826c959e6d779d01ceb74dbe118bb3d45b31"
+    },
+    {
+      "id": "scalinata-in-un-vicolo-del-centro-storico",
+      "viste": {
+        "vicoli": "scorcio"
+      },
+      "direzione": "Dal piede della scalinata, verso i fronti in salita.",
+      "data": "2012-02-03",
+      "tipoData": "scatto",
+      "autore": "Pom'",
+      "fonte": "Flickr",
+      "url": "https://www.flickr.com/photos/146832554@N06/31783588145/",
+      "immagine": "https://live.staticflickr.com/506/31783588145_8dd02e8631_b.jpg",
+      "licenza": "CC BY-SA 2.0",
+      "nota": "Gradini, portale ad arco e balconi a distanza ravvicinata. Gli intonaci lasciano visibili muratura mista, umidità e riprese in laterizio.",
+      "storica": true,
+      "sha256": "cd186319f32b2206d774cfdc097d66fde532d6ba749132d888dfebee5da11b24"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "zona": "San Francesco di Paola e Archivio di Stato",
   "scheda": "san-francesco-paola",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "chiesa": {
       "nome": "Chiesa di San Francesco di Paola e fabbricati annessi",
@@ -139,6 +139,102 @@
       "licenza": "CC BY-SA 4.0",
       "nota": "Facciata, navata e campanile separati dalle case sul lato. Dettaglio della quota.",
       "sha256": "6f3357bdef65821130923d53f58aa2b261ee91f7ce1920b2275b19b030a83e58"
+    },
+    {
+      "id": "chiesa-di-san-francesco-di-paola-cosenza-01",
+      "viste": {
+        "chiesa": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa di San Francesco di Paola e fabbricati annessi",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_01.jpg/1280px-Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata e piazzale in asse, con aperture e proporzioni leggibili.",
+      "sha256": "5ea08a5b25f5819e77869c56f844e5165a20e8a06535dc43f7b9527ee521a617"
+    },
+    {
+      "id": "chiesa-di-san-francesco-di-paola-cosenza-05",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa di San Francesco di Paola e fabbricati annessi",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_(Cosenza)_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_05.jpg/1280px-Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale d’ingresso e cornici lapidee da vicino.",
+      "sha256": "15639c2a927a364f87d2f7c597087b8b1e8648c1e1053b398952533ff4b0246f"
+    },
+    {
+      "id": "chiesa-di-san-francesco-di-paola-cosenza-07",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa di San Francesco di Paola e fabbricati annessi",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_(Cosenza)_07.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_07.jpg/1280px-Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_07.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Lato posteriore e coperture, utile per completare il volume oltre la facciata.",
+      "sha256": "ccc662998cea55454eb7a1182364f7120320ba9cbaee008c558219fdf82adaaf"
+    },
+    {
+      "id": "chiesa-di-san-francesco-di-paola-cosenza-08",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Chiesa di San Francesco di Paola e fabbricati annessi",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_(Cosenza)_08.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_08.jpg/1280px-Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_08.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sedime, tetto e posizione rispetto al tessuto del quartiere.",
+      "sha256": "9ce242ce4550a1fa89c0d26327fac0ddde20b4876b3c6c73be73793bf21055d6"
+    },
+    {
+      "id": "cosenza-chiesa-di-san-francesco-di-paola-2023-09-08-23-32-31-001",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa di San Francesco di Paola e fabbricati annessi",
+      "data": "2022-09-22",
+      "tipoData": "scatto",
+      "autore": "Aniello Bizzoco",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Francesco_di_Paola_-_2023-09-08_23-32-31_001.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Cosenza_-_Chiesa_di_San_Francesco_di_Paola_-_2023-09-08_23-32-31_001.JPG/1280px-Cosenza_-_Chiesa_di_San_Francesco_di_Paola_-_2023-09-08_23-32-31_001.JPG",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto laterale e campanile, con le altezze relative dei volumi.",
+      "sha256": "6c930e352960abfc2e1a3096bcabe95251c84a61b98219ba82b456e46039f29b"
+    },
+    {
+      "id": "cosenza-chiesa-di-san-francesco-di-paola-2023-09-08-23-36-58-001",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Chiesa di San Francesco di Paola e fabbricati annessi",
+      "data": "2022-09-22",
+      "tipoData": "scatto",
+      "autore": "Aniello Bizzoco",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Francesco_di_Paola_-_2023-09-08_23-36-58_001.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Cosenza_-_Chiesa_di_San_Francesco_di_Paola_-_2023-09-08_23-36-58_001.JPG/1280px-Cosenza_-_Chiesa_di_San_Francesco_di_Paola_-_2023-09-08_23-36-58_001.JPG",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profilo della chiesa, coperture e rapporto con il pendio urbano.",
+      "sha256": "84d8bc251200ddbb1e2ad4c8609891c472c4fcae0bdc549ca141757b274510d1"
     }
   ]
 }

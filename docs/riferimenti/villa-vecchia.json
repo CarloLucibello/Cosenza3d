@@ -1,7 +1,7 @@
 {
   "zona": "Palazzo del Governo, Biblioteca civica e Villa Vecchia",
   "scheda": "centro-storico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "governo": {
       "nome": "Palazzo del Governo",
@@ -569,6 +569,56 @@
       "nota": "Si distinguono l’ampiezza del viale e le chiome mature prima della riapertura del 2025.",
       "storica": true,
       "sha256": "65613fdeb08938772e9637a0846950d1932fd478746adf889ceab8254958b7a7"
+    },
+    {
+      "id": "fontana-villa-vecchia-cosenza",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Scorcio · Villa Vecchia, giardino e viali",
+      "data": "2026-07-10",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fontana_villa_vecchia_cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Fontana_villa_vecchia_cosenza.jpg/1280px-Fontana_villa_vecchia_cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vasca, bordi e pavimentazione di Villa Vecchia in una ripresa del 2026.",
+      "sha256": "1a6c64064413914b1d10fd5726dfe234dc6a51e8fde990087bd5db594c73aa09"
+    },
+    {
+      "id": "palazzo-del-governo-cosenza",
+      "viste": {
+        "governo": "frontale"
+      },
+      "direzione": "Vista frontale · Palazzo del Governo",
+      "data": "2007",
+      "tipoData": "scatto",
+      "autore": "Gianlucacs di Wikipedia in italiano",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_del_governo_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/7/75/Palazzo_del_governo_-_Cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Facciata e rapporto con la piazza, riferimento storico.",
+      "storica": true,
+      "sha256": "886bc7a7308cc227797670dcb5b5b1a8381f1a3028da135270fae1bef7a0306e"
+    },
+    {
+      "id": "fontana-villa-vecchia-2",
+      "viste": {
+        "parco": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Villa Vecchia, giardino e viali",
+      "data": "2006",
+      "tipoData": "scatto",
+      "autore": "Gianlucacs di Wikipedia in italiano",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fontana_villa_vecchia_2.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/3e/Fontana_villa_vecchia_2.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Fontana e vasca in pietra tra sentiero, pendio alberato e parapetto della Villa Vecchia nel 2006.",
+      "storica": true,
+      "sha256": "50150ad7022d6c82abfc1239a60d511a9f81051d725b95849f1ad48cbc48e86a"
     }
   ]
 }

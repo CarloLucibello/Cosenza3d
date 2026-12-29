@@ -1,7 +1,7 @@
 {
   "zona": "Palazzo Arnone e Galleria Nazionale",
   "scheda": "palazzo-arnone",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "palazzo": {
       "nome": "Palazzo Arnone, Galleria Nazionale di Cosenza",
@@ -152,6 +152,22 @@
       "nota": "Porta arcuata in pietra, bandiere sull’asse della finestra e fascia marcapiano in continuità con le finestre laterali.",
       "sha256": "986b79563cec94785cfae24e62c1a7271ce142f9c94b928dc0afce28d29997ac",
       "storica": true
+    },
+    {
+      "id": "cosenza-galleria-nazionale-palazzo-arnone-01",
+      "viste": {
+        "palazzo": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Arnone, Galleria Nazionale di Cosenza",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_galleria_nazionale_(palazzo_arnone)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Cosenza%2C_galleria_nazionale_%28palazzo_arnone%29_01.jpg/1280px-Cosenza%2C_galleria_nazionale_%28palazzo_arnone%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte esterno e volume complessivo della Galleria Nazionale dalla strada.",
+      "sha256": "39d5d183da5f45c40848b09778908ab4980697283fc40b521adf1dc145cd1ace"
     }
   ]
 }

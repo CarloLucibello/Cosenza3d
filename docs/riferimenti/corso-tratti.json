@@ -1,7 +1,7 @@
 {
   "zona": "Corso Mazzini lungo il percorso pedonale",
   "scheda": "corso-mazzini",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "sud": {
       "nome": "Corso Mazzini a sud di Piazza XI Settembre",
@@ -120,6 +120,38 @@
       "licenza": null,
       "nota": "Luci natalizie su Corso Mazzini. Anteprima statica del post dedicato alle luminarie del corso.",
       "sha256": "f5c5d512f5dd6fa7774351180762fdeecfc7c9abdbd46cecc7cf20702c571a24"
+    },
+    {
+      "id": "corso-mazzini-2022",
+      "viste": {
+        "centrale": "scorcio"
+      },
+      "direzione": "Scorcio · Corso Mazzini nel tratto centrale",
+      "data": "2022-09-29",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_mazzini_2022.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Corso_mazzini_2022.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fascia pedonale e fronti continui, con installazione temporanea in primo piano.",
+      "sha256": "ef5e43dee4437dbc9ede2b9256434c728b7b1cd7326a458e3a3637abbd37cdef"
+    },
+    {
+      "id": "corso-mazzini-cosenza-1",
+      "viste": {
+        "centrale": "scorcio"
+      },
+      "direzione": "Scorcio · Corso Mazzini nel tratto centrale",
+      "data": "2026-07-14",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_mazzini_cosenza_1.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Corso_mazzini_cosenza_1.jpg/1280px-Corso_mazzini_cosenza_1.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Allineamento dei fronti, larghezza dell’isola e arredi lungo il percorso.",
+      "sha256": "ed594b91079dafdcebbda5cd330fd28dcdbb141da5719eff36f4507e40162da6"
     }
   ]
 }

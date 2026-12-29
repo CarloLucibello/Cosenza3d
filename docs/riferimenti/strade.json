@@ -1,7 +1,7 @@
 {
   "zona": "Strade e spartitraffico",
   "scheda": "strade",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "municipio": {
       "nome": "Corso Umberto I davanti a Palazzo dei Bruzi",
@@ -55,6 +55,27 @@
         -22
       ],
       "sopralluogo": "Individuare il tratto esatto della foto. Controllare numero di corsie e interruzioni dello spartitraffico verso lo stadio."
+    },
+    "viale-principe": {
+      "nome": "Viale Francesco Principe",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il viale in entrambe le direzioni, includendo sezione stradale, marciapiedi, alberature e lampioni."
+    },
+    "antonio-serra": {
+      "nome": "Via Antonio Serra",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il tratto nei due sensi, identificando incroci, sezione stradale e fronti degli edifici."
+    },
+    "antonio-siniscalchi": {
+      "nome": "Via Antonio Siniscalchi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere entrambi i fronti e la sezione della strada, includendo alberi, marciapiedi e incroci."
     }
   },
   "foto": [
@@ -106,6 +127,72 @@
       "licenza": null,
       "nota": "Asfalto chiaro, strisce bianche, spartitraffico con erba discontinua, alberi giovani e pali alti.",
       "sha256": "e916cf74371b1d0eee4983fcaf2594cccd5d4b3e82b024155326d856a7f44d0f"
+    },
+    {
+      "id": "autunno-al-viale-f-principe",
+      "viste": {
+        "viale-principe": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Francesco Principe",
+      "data": "2010",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Autunno_al_Viale_F._Principe_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Autunno_al_Viale_F._Principe_-_panoramio.jpg/1280px-Autunno_al_Viale_F._Principe_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Viale F. Principe nel 2010: sezione stradale, marciapiedi, alberature e lampioni prima dell’assetto attuale.",
+      "storica": true,
+      "sha256": "a80b0241bea8447b1daeb96c3a7d0ca766ec1149299f2b7ed34a1845c094ae98"
+    },
+    {
+      "id": "via-antonio-serra-cosenza-01",
+      "viste": {
+        "antonio-serra": "scorcio"
+      },
+      "direzione": "Scorcio · Via Antonio Serra",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Antonio_Serra_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Via_Antonio_Serra_%28Cosenza%29_01.jpg/1280px-Via_Antonio_Serra_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte continuo, marciapiede e sosta lungo la strada nel 2022.",
+      "sha256": "ff538d8d9ef8a48c10ab8261697ced3b9bcd8b7328e0167504c978bf1ce282a4"
+    },
+    {
+      "id": "via-antonio-serra-cosenza-02",
+      "viste": {
+        "antonio-serra": "scorcio"
+      },
+      "direzione": "Scorcio · Via Antonio Serra",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Antonio_Serra_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Via_Antonio_Serra_%28Cosenza%29_02.jpg/1280px-Via_Antonio_Serra_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pendenza e selciato di via Antonio Serra, con i due fronti continui e il portico sul fondo.",
+      "sha256": "c8bde24b925d5bfcc3ec0a5173a9347273b8bf2d900c9ba11a83a93ba17a29f9"
+    },
+    {
+      "id": "via-antonio-siniscalchi",
+      "viste": {
+        "antonio-siniscalchi": "scorcio"
+      },
+      "direzione": "Scorcio · Via Antonio Siniscalchi",
+      "data": "2004",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Antonio_Siniscalchi_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Via_Antonio_Siniscalchi_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Profilo storico dei fronti, alberature e sezione stradale.",
+      "storica": true,
+      "sha256": "36b52df5c368bbc60d2b9c4cae4d49e62acf7f9d80ecdfb21e0da331b9421472"
     }
   ]
 }

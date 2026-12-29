@@ -1,7 +1,7 @@
 {
   "zona": "Dai quartieri nord a Mariano Santo",
   "scheda": "quartieri",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "ragazzi": {
       "nome": "Città dei Ragazzi",
@@ -280,6 +280,13 @@
         -2386
       ],
       "puntoIndicativo": true
+    },
+    "via-sergio-cosmai": {
+      "nome": "Via Sergio Cosmai",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Documentare rotatoria, carreggiate, arredi e rapporto con il margine aperto."
     }
   },
   "foto": [
@@ -875,6 +882,40 @@
       "nota": "Facciata vetrata, insegna, ingresso e area di sosta davanti ai padiglioni.",
       "sha256": "425cc310ec72990d202b19d1ed90b16674191f7884b2e44b8da1d67eb9173cf0",
       "storica": true
+    },
+    {
+      "id": "via-sergio-cosmai",
+      "viste": {
+        "via-sergio-cosmai": "scorcio"
+      },
+      "direzione": "Scorcio · Via Sergio Cosmai",
+      "data": "2009",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Via_Sergio_Cosmai_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/Via_Sergio_Cosmai_-_panoramio.jpg/1280px-Via_Sergio_Cosmai_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Rotatoria e carreggiata nel contesto aperto, utile per geometria e arredi stradali.",
+      "storica": true,
+      "sha256": "374e8c400aad6c3a40934e8f0041afc30cc60d1a32de4d792a071ba10877f2e0"
+    },
+    {
+      "id": "viale-sergio-cosmai",
+      "viste": {
+        "via-sergio-cosmai": "scorcio"
+      },
+      "direzione": "Scorcio · Via Sergio Cosmai",
+      "data": "2009",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Sergio_Cosmai_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Viale_Sergio_Cosmai_-_panoramio.jpg/1280px-Viale_Sergio_Cosmai_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Tratto alberato e carreggiata in prospettiva, utile per sezione e filare.",
+      "storica": true,
+      "sha256": "cd8d3d36d6006282df5d16cb65a146ec2f3c39d5b564c05d640182e2c79ad668"
     }
   ]
 }

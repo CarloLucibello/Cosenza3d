@@ -1,7 +1,7 @@
 {
   "zona": "Viale Mancini e ferrovia",
   "scheda": "quartieri",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "stazione": {
       "nome": "Stazione di Cosenza Centro",
@@ -788,6 +788,424 @@
       "licenza": null,
       "nota": "Il percorso tattile piega fra le lastre e le aiuole con alberi giovani.",
       "sha256": "563cc9ca5205b8a7bea74a6ce223a1a6141f1133348d428b03446acac0e6ef18"
+    },
+    {
+      "id": "26-marzo-2011-fine-lavori-viale-parco",
+      "viste": {
+        "parco": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Parco del Benessere, arredi e sport",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:26_marzo_2011_fine_lavori_Viale_Parco_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/26_marzo_2011_fine_lavori_Viale_Parco_-_panoramio.jpg/1280px-26_marzo_2011_fine_lavori_Viale_Parco_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Piano della pista, rampe e rapporto con il fronte urbano sullo sfondo.",
+      "storica": true,
+      "sha256": "7f73e0906700aed77c9f2219b05e84ae6cfd141cf4cc91bf90fb8f30feda6931"
+    },
+    {
+      "id": "complesso-edilizio-2026-cosenza",
+      "viste": {
+        "viale": "frontale"
+      },
+      "direzione": "Vista frontale · Viale Mancini, tratti da localizzare",
+      "data": "2026-10-26",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Complesso_edilizio_2026_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Complesso_edilizio_2026_Cosenza.jpg/1280px-Complesso_edilizio_2026_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte stretto del palazzo vicino a piazza Mancini. Leggere balconi, aggetti e proporzioni dei piani.",
+      "sha256": "7b07a046dffe353e7cf2c730b8bcad6d071d5dca3d711c465d4e589439a0abed"
+    },
+    {
+      "id": "complesso-edilizio-cosenza",
+      "viste": {
+        "nord": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini presso lo Scorza",
+      "data": "2009-01-08",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:COMPLESSO_EDILIZIO_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/COMPLESSO_EDILIZIO_COSENZA.JPG/1280px-COMPLESSO_EDILIZIO_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "nota": "Utile per piani, balconi continui e massa dei tetti.",
+      "storica": true,
+      "sha256": "eff30bc2f21ada7999c997a773360c5b40df35bfb11540aaeccb41bb478cca75"
+    },
+    {
+      "id": "piste-ciclabile-viale-mancini-cosenza",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Scorcio · Parco del Benessere, arredi e sport",
+      "data": "2020-11-11",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piste_ciclabile_Viale_Mancini_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/Piste_ciclabile_Viale_Mancini_Cosenza.jpg/1280px-Piste_ciclabile_Viale_Mancini_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Larghezza del percorso, cordolo e fasce verdi.",
+      "sha256": "6c70826b4df50a75aa1d11ad01af642858672e958280ca1a5f232921b491877e"
+    },
+    {
+      "id": "ponte-san-francesco-da-paola-cosenza-marzo-2020",
+      "viste": {
+        "ponte": "scorcio"
+      },
+      "direzione": "Scorcio · Ponte di Calatrava, raccordi e cantiere",
+      "data": "2020-04-02",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_San_Francesco_da_Paola_Cosenza_marzo_2020.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Ponte_San_Francesco_da_Paola_Cosenza_marzo_2020.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profilo del pilone e proporzioni dell’impalcato nella vista notturna.",
+      "sha256": "54001712fe5bc89e117aa7a0f668ff912c34f78fbb1b448a336ca9453bfd47aa"
+    },
+    {
+      "id": "ponte-san-francesco-da-paola-cosenza",
+      "viste": {
+        "ponte": "scorcio"
+      },
+      "direzione": "Scorcio · Ponte di Calatrava, raccordi e cantiere",
+      "data": "2018-06-27",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Ponte_San_Francesco_da_Paola-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Ponte_San_Francesco_da_Paola-_Cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Pylon, stralli e proporzione dell’impalcato nella vista ampia.",
+      "sha256": "452f9db679f6820da1b5cdf922cb9a7ab62e98c1f4fbafd9f9bac01fa723bc97"
+    },
+    {
+      "id": "rotonda-viale-giacomo-mancini",
+      "viste": {
+        "viale": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Viale Mancini, tratti da localizzare",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Rotonda_viale_Giacomo_Mancini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/Rotonda_viale_Giacomo_Mancini_-_panoramio.jpg/1280px-Rotonda_viale_Giacomo_Mancini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Forma dell’incrocio, spartitraffico e innesti delle corsie.",
+      "storica": true,
+      "sha256": "c642b5591a55ea0e040bf384d223cbf40ee64e735bea968c413ab2770ccbfd35"
+    },
+    {
+      "id": "san-francesco-di-paola-bridge",
+      "viste": {
+        "ponte": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Ponte di Calatrava, raccordi e cantiere",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:San_Francesco_di_Paola_Bridge.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/San_Francesco_di_Paola_Bridge.jpg/1280px-San_Francesco_di_Paola_Bridge.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Andamento dell’impalcato e innesti stradali nel fondovalle.",
+      "sha256": "1c91ba792985f1aaaa82636bae8d265cf7c42982682429313edb999cccc5c8c4"
+    },
+    {
+      "id": "viale-g-mancini-cosenza",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini, tratti da localizzare",
+      "data": "2026-08-01",
+      "tipoData": "scatto",
+      "autore": "GrandeMister2022",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_G._Mancini_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Viale_G._Mancini_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Sezione, pavimentazione e quinte di edifici.",
+      "sha256": "df257ee0ad632f5655dee1fa360d208465d1ec80868b95997d6a913b3d1fe23f"
+    },
+    {
+      "id": "viale-g-mancini-pista-ciclabile",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Scorcio · Parco del Benessere, arredi e sport",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_G._Mancini_pista_ciclabile_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Viale_G._Mancini_pista_ciclabile_-_panoramio.jpg/1280px-Viale_G._Mancini_pista_ciclabile_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Sezione storica e sistemazione precedente al Parco del Benessere.",
+      "storica": true,
+      "sha256": "0554ed068bc57d53ad3c1f4427c978524580511be3cee8ab77ba6d75322d819d"
+    },
+    {
+      "id": "viale-giacomo-mancini",
+      "viste": {
+        "centro": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini a est di Piazza Kennedy",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Giacomo_Mancini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Viale_Giacomo_Mancini_-_panoramio.jpg/1280px-Viale_Giacomo_Mancini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Vista lungo carreggiata e filari, utile per l’assetto stradale storico.",
+      "storica": true,
+      "sha256": "e1326f70ac5d65757377679feffcacf7eaaa318149a57398f31ea336e87de2da"
+    },
+    {
+      "id": "viale-giacomo-mancini-panoramio-1",
+      "viste": {
+        "centro": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Viale Mancini a est di Piazza Kennedy",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Giacomo_Mancini_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Viale_Giacomo_Mancini_-_panoramio_%281%29.jpg/1280px-Viale_Giacomo_Mancini_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Distingue carreggiata, ciclabile e alberature per un tratto esteso.",
+      "storica": true,
+      "sha256": "6defd906729ba5a718bc08ba9528a16e4ed12a6cb686ac56c236d48d84873187"
+    },
+    {
+      "id": "viale-giacomo-mancini-panoramio-2",
+      "viste": {
+        "nord": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Viale Mancini presso lo Scorza",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Giacomo_Mancini_-_panoramio_(2).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Viale_Giacomo_Mancini_-_panoramio_%282%29.jpg/1280px-Viale_Giacomo_Mancini_-_panoramio_%282%29.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Vista dall’alto sull’asse del viale e le aree laterali, utile per leggere la sezione urbana complessiva.",
+      "storica": true,
+      "sha256": "d48326c08f9e8b2e6fd4237e6ad9c19fcfab8c38cd9c2021187bea0fc1ebbd40"
+    },
+    {
+      "id": "viale-giacomo-mancini-appena-aperto",
+      "viste": {
+        "nord": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini presso lo Scorza",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Giacomo_Mancini_appena_aperto_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Viale_Giacomo_Mancini_appena_aperto_-_panoramio.jpg/1280px-Viale_Giacomo_Mancini_appena_aperto_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Configurazione iniziale della carreggiata e dei margini prima delle sistemazioni successive.",
+      "storica": true,
+      "sha256": "1d090f21e75e482f0ae0dfebd0e899bc692b26d94067425897dff3629ff6187f"
+    },
+    {
+      "id": "viale-giacomo-mancini-autunno",
+      "viste": {
+        "centro": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini a est di Piazza Kennedy",
+      "data": "2009",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Giacomo_Mancini_Autunno_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9d/Viale_Giacomo_Mancini_Autunno_-_panoramio.jpg/1280px-Viale_Giacomo_Mancini_Autunno_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Profilo della strada e distanza tra alberi e carreggiata.",
+      "storica": true,
+      "sha256": "b29eff91b344a6e4c19140265b484682720837c006f0feacdf28373ec7b042de"
+    },
+    {
+      "id": "viale-giacomo-mancini-autunno-panoramio-1",
+      "viste": {
+        "centro": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini a est di Piazza Kennedy",
+      "data": "2009",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Giacomo_Mancini_Autunno_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Viale_Giacomo_Mancini_Autunno_-_panoramio_%281%29.jpg/1280px-Viale_Giacomo_Mancini_Autunno_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Larghezza, pavimentazione e rapporto con la corsia del viale.",
+      "storica": true,
+      "sha256": "46943e4c29f8af0ba461cefb42803b6c244af7e9514dd7e9792ca60e12e82879"
+    },
+    {
+      "id": "viale-giacomo-mancini-ultimo-tratto",
+      "viste": {
+        "centro": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Viale Mancini a est di Piazza Kennedy",
+      "data": "2010",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Giacomo_Mancini_ultimo_tratto_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Viale_Giacomo_Mancini_ultimo_tratto_-_panoramio.jpg/1280px-Viale_Giacomo_Mancini_ultimo_tratto_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Andamento del tracciato e quote prima della sistemazione.",
+      "storica": true,
+      "sha256": "3d1988b33c55fec133b991327b3478a09804f7d40a7755b1882422c1cc472d36"
+    },
+    {
+      "id": "viale-mancini",
+      "viste": {
+        "nord": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini presso lo Scorza",
+      "data": "2009",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Mancini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Viale_Mancini_-_panoramio.jpg/1280px-Viale_Mancini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Massa degli edifici e rapporto con il tracciato stradale.",
+      "storica": true,
+      "sha256": "7c77bc2ff05feb5c418b62eb8ed11a5bb02dc2d11892b5ae8581774852439c72"
+    },
+    {
+      "id": "viale-mancini-nord-cosenza",
+      "viste": {
+        "nord": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini presso lo Scorza",
+      "data": "2022-10-19",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIALE_MANCINI_Nord_COSENZA.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c3/VIALE_MANCINI_Nord_COSENZA.jpg/1280px-VIALE_MANCINI_Nord_COSENZA.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pista, verde spartitraffico e relazione con le quinte edilizie.",
+      "sha256": "b82c2f28d649024f9b11dea7b4bf9e8e5ffa182d4f3178043c8bda5bddc8d874"
+    },
+    {
+      "id": "viale-parco",
+      "viste": {
+        "parco": "scorcio"
+      },
+      "direzione": "Scorcio · Parco del Benessere, arredi e sport",
+      "data": "2010",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Parco_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Viale_Parco_-_panoramio.jpg/1280px-Viale_Parco_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Carreggiata, bordi e sistemazione dei margini in una fase precedente.",
+      "storica": true,
+      "sha256": "6215c671c0a16d53ea6e5090ae1d89bdfa683fb7cb040263553c61926062323c"
+    },
+    {
+      "id": "viale-parco-3-cosenza",
+      "viste": {
+        "centro": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini a est di Piazza Kennedy",
+      "data": "2008-08-02",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIALE_PARCO_3_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/VIALE_PARCO_3_COSENZA.JPG/1280px-VIALE_PARCO_3_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "nota": "Asse stradale e profilo degli edifici laterali.",
+      "storica": true,
+      "sha256": "1d6b5cf2c16cce7d428b3ea4cea7e03130a50ad4d28e43231f7f6f529e4d7551"
+    },
+    {
+      "id": "viale-parco-in-costruzione-panoramio-1",
+      "viste": {
+        "nord": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Viale Mancini presso lo Scorza",
+      "data": "2010",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Parco_in_costruzione_-_panoramio_(1).jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Viale_Parco_in_costruzione_-_panoramio_%281%29.jpg/1280px-Viale_Parco_in_costruzione_-_panoramio_%281%29.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Dettaglio delle sistemazioni del terreno e dei bordi stradali.",
+      "storica": true,
+      "sha256": "bfd2e0485e889a116dc01d2dddd7baa5b65d0e135c58be305e22e8bb0e609fa5"
+    },
+    {
+      "id": "viale-parco-quasi-ultimato",
+      "viste": {
+        "nord": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini presso lo Scorza",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Parco_quasi_ultimato_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Viale_Parco_quasi_ultimato_-_panoramio.jpg/1280px-Viale_Parco_quasi_ultimato_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Raccordo tra aiuole, percorso e strada, fase utile al confronto storico.",
+      "storica": true,
+      "sha256": "a3d1040c90559eb5016753cc028573ca91ed1a92fb7f37be49708a4d9636f8d9"
+    },
+    {
+      "id": "viale-mancini2-cosenza",
+      "viste": {
+        "viale": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini, tratti da localizzare",
+      "data": "2012-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:VIALE_MANCINI2_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/VIALE_MANCINI2_COSENZA.JPG/1280px-VIALE_MANCINI2_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Percorso alberato, bordo pedonale e larghezza del viale.",
+      "storica": true,
+      "sha256": "0bc8e2dcde5c5068a89f3905b438eb2ae6ce5be54a0cf6c6457b312b2cf80add"
+    },
+    {
+      "id": "viale-mancini-sul-campagnano",
+      "viste": {
+        "nord": "scorcio"
+      },
+      "direzione": "Scorcio · Viale Mancini presso lo Scorza",
+      "data": "2011",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Viale_Mancini_sul_Campagnano_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Viale_Mancini_sul_Campagnano_-_panoramio.jpg/1280px-Viale_Mancini_sul_Campagnano_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Margine stradale e area aperta utili per l'assetto del corridoio.",
+      "storica": true,
+      "sha256": "df13fff6631bb24f15d14ec7fd96df69c0f8b9b92a8e113710a9bc8177f6168f"
     }
   ]
 }

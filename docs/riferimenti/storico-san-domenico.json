@@ -1,7 +1,7 @@
 {
   "zona": "San Domenico, convento e chiostro",
   "scheda": "san-domenico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "chiesa": {
       "nome": "Chiesa di San Domenico",
@@ -440,6 +440,119 @@
       "nota": "Lampione a braccio curvo davanti alla chiesa, torre campanaria a sinistra e alberi nell’area fra cupola e convento.",
       "sha256": "563c792c7c8bef47f8b592bcf7b2d9d486143cd4caeb3cad5e5541b9d8694dd6",
       "storica": true
+    },
+    {
+      "id": "chiesa-di-san-domenico-cosenza-75",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Chiesa di San Domenico",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Domenico_(Cosenza)_75.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Chiesa_di_San_Domenico_%28Cosenza%29_75.jpg/1280px-Chiesa_di_San_Domenico_%28Cosenza%29_75.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Ingombro del complesso, coperture e rapporto con le strade circostanti.",
+      "sha256": "c16c853ab6834f53c8413330b1b73fe0fb62a5b5362f27463a06e430384dece8"
+    },
+    {
+      "id": "chiesa-di-san-domenico-cosenza-76",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Chiesa di San Domenico",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Domenico_(Cosenza)_76.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Chiesa_di_San_Domenico_%28Cosenza%29_76.jpg/1280px-Chiesa_di_San_Domenico_%28Cosenza%29_76.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista obliqua dall’alto che mostra il retro e la giunzione fra navata e corpi laterali.",
+      "sha256": "9fcd96d1601d3310782482cf9fa94267da34473a6819c22458bf446e92c94759"
+    },
+    {
+      "id": "chiesa-di-san-domenico-cosenza-78",
+      "viste": {
+        "chiesa": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa di San Domenico",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Domenico_(Cosenza)_78.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Chiesa_di_San_Domenico_%28Cosenza%29_78.jpg/1280px-Chiesa_di_San_Domenico_%28Cosenza%29_78.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Campanile, pareti della navata e case adiacenti.",
+      "sha256": "df57d694b00f0b470de8c0ea7e0110c80f706889bd7cc919bd39dde8cbc952fb"
+    },
+    {
+      "id": "cosenza-chiesa-di-san-domenico-06",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa di San Domenico",
+      "data": "2026-03-08",
+      "tipoData": "scatto",
+      "autore": "Benjamin Smith",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Domenico_-_06.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Cosenza_-_Chiesa_di_San_Domenico_-_06.jpg/1280px-Cosenza_-_Chiesa_di_San_Domenico_-_06.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale esterno e porta lignea, riferimento ravvicinato per pietra e serramento.",
+      "sha256": "914c2102057b0a8612dcf8a78fc4d99c51c3860d69e1b2451aea5b1946eb53e6"
+    },
+    {
+      "id": "cosenza-chiesa-di-san-domenico-2023-09-08-23-45-46-001",
+      "viste": {
+        "chiesa": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Chiesa di San Domenico",
+      "data": "2022-09-22",
+      "tipoData": "scatto",
+      "autore": "Aniello Bizzoco",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Domenico_-_2023-09-08_23-45-46_001.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/Cosenza_-_Chiesa_di_San_Domenico_-_2023-09-08_23-45-46_001.JPG/1280px-Cosenza_-_Chiesa_di_San_Domenico_-_2023-09-08_23-45-46_001.JPG",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pianta dei corpi, tetto e contesto urbano sul pendio.",
+      "sha256": "d895ae908a778956852f8ac22bc329637951b3f383dbfa90cc1233b477b7a834"
+    },
+    {
+      "id": "fiume-busento-e-chiostro-di-san-domenico",
+      "viste": {
+        "convento": "scorcio"
+      },
+      "direzione": "Scorcio · Convento di San Domenico",
+      "data": "2013-09-28",
+      "tipoData": "scatto",
+      "autore": "Widiti",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fiume_Busento_e_Chiostro_di_San_Domenico.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Fiume_Busento_e_Chiostro_di_San_Domenico.JPG/1280px-Fiume_Busento_e_Chiostro_di_San_Domenico.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Rapporti di quota fra il Busento, le sponde e il volume di San Domenico.",
+      "storica": true,
+      "sha256": "afb5db73da2e00b2dbf9bc267309c7918299afb53b2d79e380637a87ca6352e3"
+    },
+    {
+      "id": "chiesa-san-domenico-cosenza",
+      "viste": {
+        "chiesa": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa di San Domenico",
+      "data": null,
+      "tipoData": "ignota",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:CHIESA_SAN_DOMENICO_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/CHIESA_SAN_DOMENICO_COSENZA.JPG/1280px-CHIESA_SAN_DOMENICO_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "nota": "Rosone e portale di San Domenico in una vista serale ravvicinata, con cornici e modanature leggibili.",
+      "sha256": "78bdddfdceb8ac987a823d98742b2539ff14e6a58579aabe5d084112021d2822"
     }
   ]
 }

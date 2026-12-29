@@ -1,7 +1,7 @@
 {
   "zona": "Da Santa Lucia a Portapiana, lungo i vicoli del centro storico",
   "scheda": "centro-storico",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "culture": {
       "nome": "Casa delle Culture",
@@ -246,6 +246,181 @@
       ],
       "sopralluogo": "Cercare il parapetto a monte del complesso e la fila delle finestre laterali.",
       "puntoIndicativo": true
+    },
+    "acquedotto-merone": {
+      "nome": "Acquedotto Merone",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere gli archi e il muro di sostegno dai due lati del passaggio, con il pendio e la strada nel quadro."
+    },
+    "acquedotto-normanno": {
+      "nome": "Acquedotto normanno",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Fotografare il prospetto degli archi, il tratto di muro pieno e il raccordo con il terreno circostante."
+    },
+    "carmine": {
+      "nome": "Chiesa del Carmine",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere facciata, campanile, fianchi e raccordo con gli edifici e la strada circostanti."
+    },
+    "convento-cappuccini": {
+      "nome": "Convento dei Frati Minori Cappuccini",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere la chiesa, i corpi del convento, i fianchi e l’accesso dal contesto stradale."
+    },
+    "plebiscito": {
+      "nome": "Corso Plebiscito",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Seguire il corso nei due sensi, rilevando pendenza, parapetti, marciapiedi e fronti edilizi."
+    },
+    "fontana-tredici-canali": {
+      "nome": "Fontana dei tredici canali",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Fotografare vasca, bocche, muro e pavimentazione da fronte e lati, indicando il rapporto con la strada."
+    },
+    "palazzo-cosentini": {
+      "nome": "Palazzo Cosentini",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere i fronti, l’angolo, gli accessi e il rapporto del palazzo con la strada e gli edifici contigui."
+    },
+    "santa-chiara": {
+      "nome": "Ex chiesa di Santa Chiara",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere facciata e fianchi, inclusi finestrone, rosoni e portale del 1578, con la piazzetta nel quadro."
+    },
+    "palazzo-tarsia": {
+      "nome": "Palazzo di Galeazzo dei Tarsia",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il prospetto su Lungocrati Miceli, l’angolo, gli accessi e i dettagli lapidei della facciata."
+    },
+    "piazza-accademia": {
+      "nome": "Piazza lungo via dell’Accademia",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Rilevare il perimetro della piazza, gli accessi, i dislivelli e i fronti che la delimitano."
+    },
+    "sanita": {
+      "nome": "Chiesa di Santa Maria della Sanità",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere facciata, portale del XVII secolo, fianchi e raccordo con la strada."
+    },
+    "archi-sambiasi": {
+      "nome": "Via Archi di Sambiasi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Rilevare la scalinata nei due sensi, la pendenza, i muri laterali e gli sbocchi su corso Vittorio Emanuele II."
+    },
+    "argento-53": {
+      "nome": "Portale di via Argento Gaetano 53",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il portale completo, stipiti, architrave e soglia, con un’inquadratura che ne mostri la posizione sul fronte."
+    },
+    "biagio-miraglia": {
+      "nome": "Arco di via Biagio Miraglia",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere l’arco da entrambi i lati e includere i fronti, la rampa e le quote del passaggio."
+    },
+    "via-del-liceo": {
+      "nome": "Portale di via del Liceo 27",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il portale intero e il tratto di facciata circostante, documentando stipiti e battenti."
+    },
+    "ex-banca-calabria": {
+      "nome": "Ex Banca di Calabria, via Trento",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere la facciata completa e il rapporto con marciapiede, alberature e carreggiata."
+    },
+    "ex-poste-telegrafi": {
+      "nome": "Ex edificio delle Poste e Telegrafi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Individuare il fabbricato e documentare facciata, portico, fianchi e innesto sulla strada."
+    },
+    "camera-commercio": {
+      "nome": "Palazzo della Camera di Commercio",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere intera facciata e fianchi, con ritmo delle aperture, ingresso e rapporto con il marciapiede."
+    },
+    "caselli-vaccaro": {
+      "nome": "Palazzo Caselli Vaccaro",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Documentare portico e cortile, archi, accessi e fronti che chiudono lo spazio interno."
+    },
+    "cassa-risparmio": {
+      "nome": "Palazzo della Cassa di Risparmio",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere facciata principale e laterale, portale e rapporto con gli edifici e la strada circostanti."
+    },
+    "palazzo-compagna": {
+      "nome": "Palazzo Compagna",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il fronte su corso Telesio, i piani superiori, l’accesso e l’innesto con gli edifici vicini."
+    },
+    "gervasi-mantovani": {
+      "nome": "Palazzo Gervasi Mantovani",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il fronte completo, i piani superiori, i balconi e il raccordo con i fabbricati contigui."
+    },
+    "pompeo-sersale": {
+      "nome": "Palazzo Pompeo Sersale",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere facciata, portale, fianchi e coperture da punti di vista che chiariscano l’angolo e l’impronta dell’edificio."
+    },
+    "palazzo-michele-bianchi": {
+      "nome": "Edificio del rione Michele Bianchi",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere il prospetto intero e le facciate laterali, documentando piani, aperture e materiali."
+    },
+    "campanella": {
+      "nome": "Piazza Tommaso Campanella",
+      "tipo": "luogo",
+      "sagome": [],
+      "gioco": null,
+      "sopralluogo": "Riprendere i fronti e gli accessi alla piazza, gli alberi, gli arredi e il rapporto con le strade in ingresso."
     }
   },
   "foto": [
@@ -953,6 +1128,1023 @@
       "nota": "La foto fornita da Marcello Guido mostra la disposizione delle coperture, i dislivelli e le facciate perimetrali. La data di ripresa non è indicata.",
       "storica": true,
       "sha256": "10a4dd5c4f19fe8fcd17022757f2bfe8c4f9edab7c88e67294c60093b67f7aa6"
+    },
+    {
+      "id": "acquedotto-merone-cosenza",
+      "viste": {
+        "acquedotto-merone": "scorcio"
+      },
+      "direzione": "Scorcio · Acquedotto Merone",
+      "data": "2015-10-17",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Acquedotto_Merone_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/1/10/Acquedotto_Merone_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Arco e parapetto in laterizio. La risoluzione è bassa, utile solo per la forma generale.",
+      "sha256": "daccaa3daeaa76c3e91fc936c9f451a069096a98f4f76c424ea823cb13285b5a"
+    },
+    {
+      "id": "acquedotto-normanno-cosenza",
+      "viste": {
+        "acquedotto-normanno": "scorcio"
+      },
+      "direzione": "Scorcio · Acquedotto normanno",
+      "data": "2010-10-17",
+      "tipoData": "scatto",
+      "autore": "Original uploaded by Inviaggio (Transfered by T137 )",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Acquedotto_normanno_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Acquedotto_normanno_-_Cosenza.jpg/1280px-Acquedotto_normanno_-_Cosenza.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Muratura, arco ogivale e rapporto con il pendio alberato.",
+      "storica": true,
+      "sha256": "03c28651903047c6f26eeeacf1093448ea16d16e231a376dd054b94954a6bc4f"
+    },
+    {
+      "id": "chiesa-del-carmine-cosenza",
+      "viste": {
+        "carmine": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa del Carmine",
+      "data": "2017-01-02",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_del_Carmine_-_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/4/42/Chiesa_del_Carmine_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto principale, rosone, campanile e volume della navata.",
+      "sha256": "64de9bc89c22eef61cfa7bf169208e22aca5d524389b14fa2696b1c0de166c9f"
+    },
+    {
+      "id": "chiesa-di-san-giovanni-battista-cosenza-01",
+      "viste": {
+        "battista": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa di San Giovanni Battista",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Battista_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_01.jpg/1280px-Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto principale con portale e campanile, a distanza ravvicinata.",
+      "sha256": "47adf95832df369e8584678644cb4f7166733c5bd0b5e978cfeea8fce873dc23"
+    },
+    {
+      "id": "chiesa-di-san-giovanni-battista-cosenza-03",
+      "viste": {
+        "battista": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa di San Giovanni Battista",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Battista_(Cosenza)_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_03.jpg/1280px-Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte e fianco della chiesa con il sagrato e le quote della strada.",
+      "sha256": "ea731f78a16ed0fbbe38ea5b1d1269577df8239a0f85ffd09183e3a56a8480fe"
+    },
+    {
+      "id": "chiesa-di-san-giovanni-battista-cosenza-04",
+      "viste": {
+        "battista": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa di San Giovanni Battista",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Battista_(Cosenza)_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_04.jpg/1280px-Chiesa_di_San_Giovanni_Battista_%28Cosenza%29_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista più ampia del retro e dei muri laterali nel tessuto edilizio.",
+      "sha256": "fc9a4355e78b1543cfe5f18c7edcca81396322ef2e027c5868e9ae05acb39b12"
+    },
+    {
+      "id": "chiesa-di-san-giovanni-gerosolimitano-cosenza-01",
+      "viste": {
+        "portapiana": "scorcio"
+      },
+      "direzione": "Scorcio · Portapiana, corso Vittorio Emanuele II",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Gerosolimitano_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Chiesa_di_San_Giovanni_Gerosolimitano_%28Cosenza%29_01.jpg/1280px-Chiesa_di_San_Giovanni_Gerosolimitano_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto laterale e giunzione del muro con i fabbricati adiacenti.",
+      "sha256": "bf8f9c17fa4afb278b37b9e07b1a94bde4ced4eb36ebb3720533f6ff3994899e"
+    },
+    {
+      "id": "chiesa-di-san-giovanni-gerosolimitano-cosenza-02",
+      "viste": {
+        "portapiana": "scorcio"
+      },
+      "direzione": "Scorcio · Portapiana, corso Vittorio Emanuele II",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Giovanni_Gerosolimitano_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Chiesa_di_San_Giovanni_Gerosolimitano_%28Cosenza%29_02.jpg/1280px-Chiesa_di_San_Giovanni_Gerosolimitano_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata, campanile e raccordo con i fabbricati vicini.",
+      "sha256": "1e3cea19938318e88bd48bfac315bd5f357f826e81310661eb0d3a05fc29f984"
+    },
+    {
+      "id": "convento-dei-frati-minori-cappuccini-cosenza",
+      "viste": {
+        "convento-cappuccini": "scorcio"
+      },
+      "direzione": "Scorcio · Convento dei Frati Minori Cappuccini",
+      "data": "2008",
+      "tipoData": "scatto",
+      "autore": ". Original uploader was F.buccieri at it.wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Convento_dei_Frati_Minori_Cappuccini_(Cosenza).jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Convento_dei_Frati_Minori_Cappuccini_%28Cosenza%29.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Chiesa e corpi conventuali nel loro insieme, con coperture e terreno circostante.",
+      "storica": true,
+      "sha256": "96d5b72cab4922ad5baf0bcc4c86f8855f1737d458de132295fea5ee81c2c5af"
+    },
+    {
+      "id": "corso-plebiscito-cosenza",
+      "viste": {
+        "plebiscito": "scorcio"
+      },
+      "direzione": "Scorcio · Corso Plebiscito",
+      "data": "2019-01-10",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Corso_plebiscito_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/0/01/Corso_plebiscito_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Andamento della strada, parapetto e successione dei fronti al crepuscolo.",
+      "sha256": "f678a158fd2d34ccf27790d19dc41b42c1d1348da8d484e2ef7b0cfa5a2be83a"
+    },
+    {
+      "id": "cosenza-chiesa-del-carmine-esterno",
+      "viste": {
+        "carmine": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa del Carmine",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_chiesa_del_Carmine_esterno.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Cosenza_chiesa_del_Carmine_esterno.jpg/1280px-Cosenza_chiesa_del_Carmine_esterno.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata e basamento dal lato opposto rispetto alla vista laterale già selezionata.",
+      "sha256": "b83821264a1013d68c513e171b27d3c14f71874ca1a48193a818f6bdbd3c80f1"
+    },
+    {
+      "id": "cosenza-chiesa-del-carmine-esterno-2",
+      "viste": {
+        "carmine": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa del Carmine",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_chiesa_del_Carmine_esterno_2.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Cosenza_chiesa_del_Carmine_esterno_2.jpg/1280px-Cosenza_chiesa_del_Carmine_esterno_2.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Vista laterale con facciata, fianco e margine stradale.",
+      "sha256": "73c880f9f99de58ca87d5f78b78d5d84f74ca03a1586e05427e63a79b1aafc7f"
+    },
+    {
+      "id": "cosenza-fontana-dei-tredici-canali",
+      "viste": {
+        "fontana-tredici-canali": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Fontana dei tredici canali",
+      "data": "2004",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Fontana_dei_tredici_canali_-_panoramio.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/c/c8/Cosenza_Fontana_dei_tredici_canali_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Bocche, vasca e tessitura della muratura. Documentazione storica.",
+      "storica": true,
+      "sha256": "f2191beff60cb2f13fed77ca8914f7ebe98b2eb610a43d0704832db05e776e54"
+    },
+    {
+      "id": "cosenza-palazzo-cosentini-gaia-galleria-d-arte-indipendente",
+      "viste": {
+        "palazzo-cosentini": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Cosentini",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "M&A",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza_Palazzo_Cosentini_GAIA_Galleria_d%27arte_indipendente.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Cosenza_Palazzo_Cosentini_GAIA_Galleria_d%27arte_indipendente.jpg/1280px-Cosenza_Palazzo_Cosentini_GAIA_Galleria_d%27arte_indipendente.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Ingresso della galleria e facciata a piano strada, con materiali e aperture del prospetto.",
+      "sha256": "23493b1eb7c23671a2c9a247be2349202e718eb359bd3eb755ecd25301480fd5"
+    },
+    {
+      "id": "cosenza-ex-chiesa-di-santa-chiara-00",
+      "viste": {
+        "santa-chiara": "scorcio"
+      },
+      "direzione": "Scorcio · Ex chiesa di Santa Chiara",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_ex-chiesa_di_santa_chiara_00.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Cosenza%2C_ex-chiesa_di_santa_chiara_00.jpg/1280px-Cosenza%2C_ex-chiesa_di_santa_chiara_00.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Prospetto e piazzetta, utili per ricostruire il volume nel contesto.",
+      "sha256": "56b314a868b843859a92d75641fcda85806d3520c5f9365526700ac858b06488"
+    },
+    {
+      "id": "cosenza-ex-chiesa-di-santa-chiara-01",
+      "viste": {
+        "santa-chiara": "scorcio"
+      },
+      "direzione": "Scorcio · Ex chiesa di Santa Chiara",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_ex-chiesa_di_santa_chiara_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Cosenza%2C_ex-chiesa_di_santa_chiara_01.jpg/1280px-Cosenza%2C_ex-chiesa_di_santa_chiara_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Angolo e fianco, con le aperture e il raccordo dei prospetti.",
+      "sha256": "f84d15ed2de8ecb06712953c3008d959d3c3af7fbd07a213707ac3e02cd5fd1f"
+    },
+    {
+      "id": "cosenza-ex-chiesa-di-santa-chiara-facciata-con-finestrone-incorniciato-da-rosoni",
+      "viste": {
+        "santa-chiara": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Ex chiesa di Santa Chiara",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_ex-chiesa_di_santa_chiara,_facciata_con_finestrone_incorniciato_da_rosoni.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c2/Cosenza%2C_ex-chiesa_di_santa_chiara%2C_facciata_con_finestrone_incorniciato_da_rosoni.jpg/1280px-Cosenza%2C_ex-chiesa_di_santa_chiara%2C_facciata_con_finestrone_incorniciato_da_rosoni.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Finestrone centrale e rosoni laterali, dettaglio compositivo della facciata.",
+      "sha256": "d3536ffa807c8fcf9bab45d0c8c60946b89f599e3f084c1086215868e0336184"
+    },
+    {
+      "id": "cosenza-ex-chiesa-di-santa-chiara-facciata-portale-del-1578-architrave-con-cherubini-e",
+      "viste": {
+        "santa-chiara": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Ex chiesa di Santa Chiara",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_ex-chiesa_di_santa_chiara,_facciata,_portale_del_1578,_architrave_con_cherubini_e_festoni_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Cosenza%2C_ex-chiesa_di_santa_chiara%2C_facciata%2C_portale_del_1578%2C_architrave_con_cherubini_e_festoni_01.jpg/1280px-Cosenza%2C_ex-chiesa_di_santa_chiara%2C_facciata%2C_portale_del_1578%2C_architrave_con_cherubini_e_festoni_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Architrave del portale del 1578 e decorazione scolpita.",
+      "sha256": "db0b72db007c8a91a3f73e8a8612d3c1a09f07585d8058ff317737ca14dc18b8"
+    },
+    {
+      "id": "cosenza-lungocrati-miceli-palazzo-di-galeazzo-dei-tarsia-01",
+      "viste": {
+        "palazzo-tarsia": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo di Galeazzo dei Tarsia",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_lungocrati_miceli,_palazzo_di_galeazzo_dei_tarsia,_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Cosenza%2C_lungocrati_miceli%2C_palazzo_di_galeazzo_dei_tarsia%2C_01.jpg/1280px-Cosenza%2C_lungocrati_miceli%2C_palazzo_di_galeazzo_dei_tarsia%2C_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Facciata su Lungocrati Miceli e rapporto con la strada.",
+      "sha256": "1beff78b037d20c2767eca3969b038b58833d703a036a4829da9a0a852ab0654"
+    },
+    {
+      "id": "cosenza-lungocrati-miceli-palazzo-di-galeazzo-dei-tarsia-02-busto-entro-ghirlanda",
+      "viste": {
+        "palazzo-tarsia": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Palazzo di Galeazzo dei Tarsia",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_lungocrati_miceli,_palazzo_di_galeazzo_dei_tarsia,_02_busto_entro_ghirlanda.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Cosenza%2C_lungocrati_miceli%2C_palazzo_di_galeazzo_dei_tarsia%2C_02_busto_entro_ghirlanda.jpg/1280px-Cosenza%2C_lungocrati_miceli%2C_palazzo_di_galeazzo_dei_tarsia%2C_02_busto_entro_ghirlanda.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Busto entro ghirlanda e dettaglio della superficie in facciata.",
+      "sha256": "c8e583654308b418bab29447ff8d8afb3e10fa61237d913c1e27e1dfe5a95e70"
+    },
+    {
+      "id": "cosenza-piazza-lungo-via-dell-accademia",
+      "viste": {
+        "piazza-accademia": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza lungo via dell’Accademia",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_piazza_lungo_via_dell%27accademia.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Cosenza%2C_piazza_lungo_via_dell%27accademia.jpg/1280px-Cosenza%2C_piazza_lungo_via_dell%27accademia.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Pavimentazione, quote, alberi e disposizione dei fronti.",
+      "sha256": "b0828d1e59c5432ec12c8443c452116b51436916a4ad87f65d41e191301ce07d"
+    },
+    {
+      "id": "cosenza-santa-maria-della-sanita-esterno-portale-del-xvii-secolo",
+      "viste": {
+        "sanita": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa di Santa Maria della Sanità",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_della_sanit%C3%A0,_esterno,_portale_del_xvii_secolo.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Cosenza%2C_santa_maria_della_sanit%C3%A0%2C_esterno%2C_portale_del_xvii_secolo.jpg/1280px-Cosenza%2C_santa_maria_della_sanit%C3%A0%2C_esterno%2C_portale_del_xvii_secolo.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale esterno del XVII secolo, arco e cornice lapidea.",
+      "sha256": "4b6816085ddfa5dee57b06d067f03507896baae6de8d83ad0165a94645adadb4"
+    },
+    {
+      "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-chiesa-esterno-portale-del-xviii-secolo",
+      "viste": {
+        "vergini": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_portale_del_xviii_secolo,_battenti_intagliati_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_01.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Portale intero e porta lignea entro il prospetto esterno.",
+      "sha256": "de1190c506f90b3a94f84aa30769bee7f91c0e8f91ea867ea7476d8f2a20bf05"
+    },
+    {
+      "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-chiesa-esterno-portale-del-xviii-secolo-137152939",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_portale_del_xviii_secolo,_battenti_intagliati_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_02.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_02.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Battenti intagliati, disegno dei pannelli e lavorazione del legno.",
+      "sha256": "d36fff0a4e33d9f43de200236981f4a81250ad89a34ab9d28cf1c607eb225ab1"
+    },
+    {
+      "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-chiesa-esterno-portale-del-xviii-secolo-137152941",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_portale_del_xviii_secolo,_battenti_intagliati_05_vergine_nuda.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_05_vergine_nuda.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_05_vergine_nuda.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Rilievo figurato sul battente, utile per il dettaglio della porta scolpita.",
+      "sha256": "f266af575b4f398e0ce25fa99d27402aa251c34973d51f2371483f214cb89e3b"
+    },
+    {
+      "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-chiesa-esterno-portale-del-xviii-secolo-137152946",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_portale_del_xviii_secolo,_battenti_intagliati_06.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_06.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_chiesa%2C_esterno%2C_portale_del_xviii_secolo%2C_battenti_intagliati_06.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Rilievo scolpito sull’anta lignea del portale delle Vergini, con spessori e suddivisione dei riquadri.",
+      "sha256": "2f8d48ad4c5bff3d34ff8fead60ddf749e314f6d6472ac6bb3f45f6cd2b1365f"
+    },
+    {
+      "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01",
+      "viste": {
+        "vergini": "scorcio"
+      },
+      "direzione": "Scorcio · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno_01.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Fronte del convento lungo la strada in pendenza, con altezze delle aperture e tessitura della pietra.",
+      "sha256": "4415576d6c93e34c77e854e4d125c0e69efcb6b74c67a485cb2a604b7d0825bb"
+    },
+    {
+      "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-capitello-in-stile-cata",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_capitello_in_stile_catalano.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_capitello_in_stile_catalano.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_capitello_in_stile_catalano.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Profilo del capitello catalano e raccordo fra la colonna e il muro del convento.",
+      "sha256": "8c64cc639d38ba9e9477b6983440a7efb2950b78b4cafe1cb44f4604ffb085b7"
+    },
+    {
+      "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-portale-in-stile-catala",
+      "viste": {
+        "vergini": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_in_stile_catalano_03_foglie.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_in_stile_catalano_03_foglie.jpg/1280px-Cosenza%2C_santa_maria_delle_vergini%2C_1515-1516_ca.%2C_convento%2C_esterno%2C_portale_in_stile_catalano_03_foglie.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Sezione delle modanature concentriche e raccordo dell’arco catalano con l’intonaco.",
+      "sha256": "69926e72660b55f26f2198d385ed5e92db2365870c6ccfd30013a40f3fb03ebc"
+    },
+    {
+      "id": "cosenza-via-archi-di-sambiasi-scalinata-verso-corso-vittorio-emanuele-ii-01",
+      "viste": {
+        "archi-sambiasi": "scorcio"
+      },
+      "direzione": "Scorcio · Via Archi di Sambiasi",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_archi_di_sambiasi,_scalinata_verso_corso_vittorio_emanuele_II,_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Cosenza%2C_via_archi_di_sambiasi%2C_scalinata_verso_corso_vittorio_emanuele_II%2C_01.jpg/1280px-Cosenza%2C_via_archi_di_sambiasi%2C_scalinata_verso_corso_vittorio_emanuele_II%2C_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Profondità e pendenza delle rampe di via Archi di Sambiasi, muri di margine e pavimentazione.",
+      "sha256": "622cad70461c575ffb3a7e7dbaba0bcaac0f164f4315bae9dd09f3e0661fa519"
+    },
+    {
+      "id": "cosenza-via-argento-gaetano-53-portale-con-maniglia-a-testa-di-leone",
+      "viste": {
+        "argento-53": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Portale di via Argento Gaetano 53",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_argento_gaetano_53,_portale_con_maniglia_a_testa_di_leone.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Cosenza%2C_via_argento_gaetano_53%2C_portale_con_maniglia_a_testa_di_leone.jpg/1280px-Cosenza%2C_via_argento_gaetano_53%2C_portale_con_maniglia_a_testa_di_leone.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Maniglia a testa di leone con anello e finitura del portone in via Gaetano Argento.",
+      "sha256": "4f7999b0ec30d05af2c57ff4262e43903284e380fa2d01d690c408bf3b8f7daa"
+    },
+    {
+      "id": "cosenza-via-biagio-miraglia-arco-01",
+      "viste": {
+        "biagio-miraglia": "scorcio"
+      },
+      "direzione": "Scorcio · Arco di via Biagio Miraglia",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_biagio_miraglia,_arco_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Cosenza%2C_via_biagio_miraglia%2C_arco_01.jpg/1280px-Cosenza%2C_via_biagio_miraglia%2C_arco_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Arco di via Biagio Miraglia, fra i due fronti intonacati, con la rampa sullo sfondo.",
+      "sha256": "bc2aace344e7ba53dd34dd2aa98711005b94ff488dc7b6667a82e995de6b63c4"
+    },
+    {
+      "id": "cosenza-via-del-liceo-27-portale-con-borchie",
+      "viste": {
+        "via-del-liceo": "frontale"
+      },
+      "direzione": "Vista frontale · Portale di via del Liceo 27",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_del_liceo_27,_portale_con_borchie.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Cosenza%2C_via_del_liceo_27%2C_portale_con_borchie.jpg/1280px-Cosenza%2C_via_del_liceo_27%2C_portale_con_borchie.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Sagoma del portale di via del Liceo, con stipiti, cornice e disegno delle borchie.",
+      "sha256": "0ae5990330a40ef78360bb4b6a8ecb5aa691e84219003721c2d5bc7364ad0314"
+    },
+    {
+      "id": "cosenza-via-giostra-vecchia-12-portale-in-stile-catalano-01",
+      "viste": {
+        "giostra": "scorcio"
+      },
+      "direzione": "Scorcio · Via Giostra Vecchia",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_giostra_vecchia_12,_portale_in_stile_catalano_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Cosenza%2C_via_giostra_vecchia_12%2C_portale_in_stile_catalano_01.jpg/1280px-Cosenza%2C_via_giostra_vecchia_12%2C_portale_in_stile_catalano_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Fronte di via Giostra Vecchia, con portali in sequenza, basamento e raccordo al selciato.",
+      "sha256": "8e5787d6c2bb80864d5ab1498d9b6ddeb1531b8009c73c7b2efae125d565ba74"
+    },
+    {
+      "id": "cosenza-via-giostra-vecchia-2-palazzo-cortile-01",
+      "viste": {
+        "giostra": "frontale"
+      },
+      "direzione": "Vista frontale · Via Giostra Vecchia",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_giostra_vecchia_2,_palazzo,_cortile_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c7/Cosenza%2C_via_giostra_vecchia_2%2C_palazzo%2C_cortile_01.jpg/1280px-Cosenza%2C_via_giostra_vecchia_2%2C_palazzo%2C_cortile_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Prospetto sul cortile di via Giostra Vecchia, con scansione delle arcate, colonne e gradini.",
+      "sha256": "99e7f6babcc5e41635740c1f77f14c4e40b56e448389dcf745c43b7c00ea8100"
+    },
+    {
+      "id": "cosenza-via-giostra-vecchia-2-palazzo-portale-01",
+      "viste": {
+        "giostra": "frontale"
+      },
+      "direzione": "Vista frontale · Via Giostra Vecchia",
+      "data": "2023-02-15",
+      "tipoData": "scatto",
+      "autore": "Sailko",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Cosenza,_via_giostra_vecchia_2,_palazzo,_portale_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Cosenza%2C_via_giostra_vecchia_2%2C_palazzo%2C_portale_01.jpg/1280px-Cosenza%2C_via_giostra_vecchia_2%2C_palazzo%2C_portale_01.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Portale di via Giostra Vecchia 2 con piedritti, arco, sopraluce e fascia in pietra.",
+      "sha256": "7b3003ef1debc7e45533b3607a53636ccf2e6d10c7e0940a2f62408dee8603a3"
+    },
+    {
+      "id": "edificio-ex-banca-di-calabria-cosenza",
+      "viste": {
+        "ex-banca-calabria": "scorcio"
+      },
+      "direzione": "Scorcio · Ex Banca di Calabria, via Trento",
+      "data": "2012-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Edificio_ex_banca_di_calabria_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Edificio_ex_banca_di_calabria_COSENZA.JPG/1280px-Edificio_ex_banca_di_calabria_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Facciata, alberature e arretramento rispetto alla carreggiata nel 2012.",
+      "storica": true,
+      "sha256": "5d03b1c6d98cbfcc7cf79f16f0a2a51cbf70e5cef6fd8fb108247b645f71431a"
+    },
+    {
+      "id": "edificio-ex-poste-e-telegrafi-2020-cosenza",
+      "viste": {
+        "ex-poste-telegrafi": "frontale"
+      },
+      "direzione": "Vista frontale · Ex edificio delle Poste e Telegrafi",
+      "data": "2020-03-12",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Edificio_ex_poste_e_telegrafi_2020_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/3/33/Edificio_ex_poste_e_telegrafi_2020_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Volumi delle ex Poste e del fronte adiacente in vista notturna, con il portico e la strada.",
+      "sha256": "14e44167c27919b520a8faf261561aa7a45447f963d22d7c3682430489e7df36"
+    },
+    {
+      "id": "fontana-13canali",
+      "viste": {
+        "fontana-tredici-canali": "frontale"
+      },
+      "direzione": "Vista frontale · Fontana dei tredici canali",
+      "data": "2006",
+      "tipoData": "scatto",
+      "autore": "Gianluca L. at it.wikipedia",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Fontana_13canali.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/b/b2/Fontana_13canali.jpg",
+      "licenza": "Pubblico dominio",
+      "nota": "Fontana dei Tredici Canali di fronte, con vasca, sponda, cannelle e profilo della parete.",
+      "storica": true,
+      "sha256": "8311195cf4a7b8f005a04ab451d1bfe92fa884f59a68571a27e4c593c34ef882"
+    },
+    {
+      "id": "palazzo-arcivescovile-cosenza-01",
+      "viste": {
+        "parrasio": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza Parrasio e Palazzo Arcivescovile",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arcivescovile_Cosenza_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Palazzo_Arcivescovile_Cosenza_01.jpg/1280px-Palazzo_Arcivescovile_Cosenza_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte esterno e volume d’angolo rispetto alla strada.",
+      "sha256": "59711910e8a039bfe88b343e56f8ea167a6b07685d4fce8439f14bc948c14c71"
+    },
+    {
+      "id": "palazzo-arcivescovile-cosenza-03",
+      "viste": {
+        "parrasio": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza Parrasio e Palazzo Arcivescovile",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arcivescovile_Cosenza_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Palazzo_Arcivescovile_Cosenza_03.jpg/1280px-Palazzo_Arcivescovile_Cosenza_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Cortile interno, profondità e disposizione dei corpi intorno allo spazio aperto.",
+      "sha256": "ee029d0f497ac16fd81ff595be365dd27e12aab6136386c76b7d1f222b8785f0"
+    },
+    {
+      "id": "palazzo-arcivescovile-cosenza-04",
+      "viste": {
+        "parrasio": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Piazza Parrasio e Palazzo Arcivescovile",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arcivescovile_Cosenza_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Palazzo_Arcivescovile_Cosenza_04.jpg/1280px-Palazzo_Arcivescovile_Cosenza_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale del cortile, arco e rientro dell’ingresso.",
+      "sha256": "b37bbecacb36a842424f37a81cfc4b0308a7c2af79b15a15ef06b1a87e75e93f"
+    },
+    {
+      "id": "palazzo-arcivescovile-cosenza-05",
+      "viste": {
+        "parrasio": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Piazza Parrasio e Palazzo Arcivescovile",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arcivescovile_Cosenza_05.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Palazzo_Arcivescovile_Cosenza_05.jpg/1280px-Palazzo_Arcivescovile_Cosenza_05.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Stemma del Palazzo Arcivescovile, con profilo del rilievo, cornice e fasce dell’intonaco.",
+      "sha256": "6d2cbc85edb2ed645b2a04f4c52e8019f0d84d06a48bec008f620503a8115673"
+    },
+    {
+      "id": "palazzo-arcivescovile-cosenza-06",
+      "viste": {
+        "parrasio": "frontale"
+      },
+      "direzione": "Vista frontale · Piazza Parrasio e Palazzo Arcivescovile",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Arcivescovile_Cosenza_06.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Palazzo_Arcivescovile_Cosenza_06.jpg/1280px-Palazzo_Arcivescovile_Cosenza_06.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto del cortile con sequenza di finestre e accessi a piano terra.",
+      "sha256": "e52c484cf6bd8020374e5b146a1c1b38cdf603fe50cfbd2c3f5c0d7e2ce8810b"
+    },
+    {
+      "id": "palazzo-camera-di-commercio-cosenza",
+      "viste": {
+        "camera-commercio": "frontale"
+      },
+      "direzione": "Vista frontale · Palazzo della Camera di Commercio",
+      "data": "2015-10-13",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Camera_di_Commercio_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f0/Palazzo_Camera_di_Commercio_-_Cosenza.jpg/1280px-Palazzo_Camera_di_Commercio_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata moderna, ritmo delle aperture e volume sul marciapiede.",
+      "sha256": "70743ae7ad8a64815a193307b3aa59ee0fc906b8e124720f4f40562d807a7def"
+    },
+    {
+      "id": "palazzo-caselli-vaccaro-cosenza",
+      "viste": {
+        "caselli-vaccaro": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Caselli Vaccaro",
+      "data": "2008-12-12",
+      "tipoData": "scatto",
+      "autore": "http://web.tiscali.it/cosenzaintheworld/",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:PALAZZO_CASELLI_VACCARO_COSENZA.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/b/b2/PALAZZO_CASELLI_VACCARO_COSENZA.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Portico esterno del cortile di Palazzo Caselli Vaccaro, con archi, chiavi e quote di accesso.",
+      "storica": true,
+      "sha256": "194007a4aae7d695af6e1b45b2d6d03e394bdd578805f0af25cd22e2fee965c8"
+    },
+    {
+      "id": "palazzo-cassa-di-risparmio-cosenza",
+      "viste": {
+        "cassa-risparmio": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo della Cassa di Risparmio",
+      "data": "2015-10-17",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Cassa_di_Risparmio_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Palazzo_Cassa_di_Risparmio_-_Cosenza.jpg/1280px-Palazzo_Cassa_di_Risparmio_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto lungo e rapporto con gli edifici del centro.",
+      "sha256": "f5df446fe13471399549c44c2f0006d8aee991a126ffb04b1c82c5928c553e64"
+    },
+    {
+      "id": "palazzo-compagna-1700-cosenza",
+      "viste": {
+        "palazzo-compagna": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Compagna",
+      "data": "2015-10-17",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Compagna_1700_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Palazzo_Compagna_1700_-_Cosenza.jpg/1280px-Palazzo_Compagna_1700_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata storica e prospettiva del fronte strada.",
+      "sha256": "5b267463a250021ca7d87e860b7b9eaa4e4e47bc30af54437f7df16e92e394a5"
+    },
+    {
+      "id": "palazzo-cosentini-cosenza-01",
+      "viste": {
+        "palazzo-cosentini": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Cosentini",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Cosentini_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Palazzo_Cosentini_%28Cosenza%29_01.jpg/1280px-Palazzo_Cosentini_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Angolo principale e sviluppo dei due fronti sulla strada.",
+      "sha256": "7be379ad9e81bfd1a99b554d3b838a6d0fd10416ed239e2abe19b4820bdc7111"
+    },
+    {
+      "id": "palazzo-cosentini-cosenza-02",
+      "viste": {
+        "palazzo-cosentini": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Cosentini",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Cosentini_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Palazzo_Cosentini_%28Cosenza%29_02.jpg/1280px-Palazzo_Cosentini_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Fronte laterale e sequenza delle finestre rispetto al vicolo.",
+      "sha256": "5d0f4a038abad769b0147420913a579ff4dc8761a74e78c2063fa52e5fe6dae4"
+    },
+    {
+      "id": "palazzo-della-cassa-di-risparmio-cosenza-01",
+      "viste": {
+        "cassa-risparmio": "frontale"
+      },
+      "direzione": "Vista frontale · Palazzo della Cassa di Risparmio",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_della_Cassa_di_Risparmio_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Palazzo_della_Cassa_di_Risparmio_%28Cosenza%29_01.jpg/1280px-Palazzo_della_Cassa_di_Risparmio_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata principale e proporzioni del piano terreno.",
+      "sha256": "c43307559070eb2cd83644d3f49f4a2b0d1f62e357daaa485cfdbf10bc06c449"
+    },
+    {
+      "id": "palazzo-della-cassa-di-risparmio-cosenza-02",
+      "viste": {
+        "cassa-risparmio": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Palazzo della Cassa di Risparmio",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_della_Cassa_di_Risparmio_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Palazzo_della_Cassa_di_Risparmio_%28Cosenza%29_02.jpg/1280px-Palazzo_della_Cassa_di_Risparmio_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale d’ingresso e cornice in pietra, dettaglio del piano strada.",
+      "sha256": "fcf0b2d4d4bb78bbff436e35bb4f97000be014424a53971ead74fc8ec5643662"
+    },
+    {
+      "id": "palazzo-della-cassa-di-risparmio-cosenza-04",
+      "viste": {
+        "cassa-risparmio": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo della Cassa di Risparmio",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_della_Cassa_di_Risparmio_(Cosenza)_04.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Palazzo_della_Cassa_di_Risparmio_%28Cosenza%29_04.jpg/1280px-Palazzo_della_Cassa_di_Risparmio_%28Cosenza%29_04.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Angolo e facciata laterale, utili per completare il volume dell’isolato.",
+      "sha256": "5aca6195be18512541fbfafbff8ff6f88a597956405bd494af89f674616343af"
+    },
+    {
+      "id": "palazzo-delle-culture-cosenza-italia",
+      "viste": {
+        "culture": "frontale"
+      },
+      "direzione": "Vista frontale · Casa delle Culture",
+      "data": "2013-09-29",
+      "tipoData": "scatto",
+      "autore": "Accattatis.paolo",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_delle_culture,_Cosenza,_Italia.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Palazzo_delle_culture%2C_Cosenza%2C_Italia.jpg/1280px-Palazzo_delle_culture%2C_Cosenza%2C_Italia.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Fronte e portale del fabbricato storico nel contesto della strada.",
+      "storica": true,
+      "sha256": "268403f2f39c246f64df583bd13416b7bcedb297113e0f5115a64f7c81aa5643"
+    },
+    {
+      "id": "palazzo-gervasi-mantovani-cosenza-02",
+      "viste": {
+        "gervasi-mantovani": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Gervasi Mantovani",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Gervasi_Mantovani_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Palazzo_Gervasi_Mantovani_%28Cosenza%29_02.jpg/1280px-Palazzo_Gervasi_Mantovani_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata sulla via e continuità con il fronte edilizio vicino.",
+      "sha256": "c85b20a03495e95f794920856520c2de694715f2c798260a626579663fc66db4"
+    },
+    {
+      "id": "palazzo-piazza-parrasio-cosenza",
+      "viste": {
+        "parrasio": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza Parrasio e Palazzo Arcivescovile",
+      "data": "2015-10-17",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Piazza_Parrasio_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Palazzo_Piazza_Parrasio_-_Cosenza.jpg/1280px-Palazzo_Piazza_Parrasio_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto storico e raccordo con i fabbricati della piazza.",
+      "sha256": "95f607bbf15669719663513dbb12301ed18acedd6f613c61ad78bc2cffc5bfaf"
+    },
+    {
+      "id": "palazzo-pompeo-sersale-cosenza-01",
+      "viste": {
+        "pompeo-sersale": "scorcio"
+      },
+      "direzione": "Scorcio · Palazzo Pompeo Sersale",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Pompeo_Sersale_(Cosenza)_01.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Palazzo_Pompeo_Sersale_%28Cosenza%29_01.jpg/1280px-Palazzo_Pompeo_Sersale_%28Cosenza%29_01.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Facciata e angolo dell’edificio nel vicolo.",
+      "sha256": "3b567e9aa57486f5fa73d4a1f45fe627af80fb7178fddc47aa659b9779670832"
+    },
+    {
+      "id": "palazzo-pompeo-sersale-cosenza-02",
+      "viste": {
+        "pompeo-sersale": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Palazzo Pompeo Sersale",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Pompeo_Sersale_(Cosenza)_02.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Palazzo_Pompeo_Sersale_%28Cosenza%29_02.jpg/1280px-Palazzo_Pompeo_Sersale_%28Cosenza%29_02.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Portale ad arco e rientro dell’ingresso.",
+      "sha256": "76341980fd3dee1a8af3ff8497d3a2534079a56a9edca37c7f097b4d068b19bb"
+    },
+    {
+      "id": "palazzo-pompeo-sersale-cosenza-03",
+      "viste": {
+        "pompeo-sersale": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Palazzo Pompeo Sersale",
+      "data": "2022-05-01",
+      "tipoData": "scatto",
+      "autore": "Superchilum",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Pompeo_Sersale_(Cosenza)_03.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Palazzo_Pompeo_Sersale_%28Cosenza%29_03.jpg/1280px-Palazzo_Pompeo_Sersale_%28Cosenza%29_03.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Falde, corti e rapporto con i tetti circostanti.",
+      "sha256": "3dc4bc1e19d89f93a43f7a675e1d717f2ea1f554e31897b9ff51f2a5a71c1b29"
+    },
+    {
+      "id": "palazzo-rione-michele-bianchi-cosenza",
+      "viste": {
+        "palazzo-michele-bianchi": "frontale"
+      },
+      "direzione": "Vista frontale · Edificio del rione Michele Bianchi",
+      "data": "2015-10-13",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Palazzo_Rione_Michele_Bianchi_-_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Palazzo_Rione_Michele_Bianchi_-_Cosenza.jpg/1280px-Palazzo_Rione_Michele_Bianchi_-_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Prospetto centrale, aperture e scansione dei piani.",
+      "sha256": "d562c09270eb9b1fd8f83de4126b0adbbb2b11465a4679f23ec86099dc6c4c30"
+    },
+    {
+      "id": "piazza-tommaso-campanella-2-cosenza",
+      "viste": {
+        "campanella": "scorcio"
+      },
+      "direzione": "Scorcio · Piazza Tommaso Campanella",
+      "data": "2019-06-30",
+      "tipoData": "scatto",
+      "autore": "Lupo silano 1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Piazza_tommaso_campanella_2_Cosenza.jpg",
+      "immagine": "https://upload.wikimedia.org/wikipedia/commons/f/ff/Piazza_tommaso_campanella_2_Cosenza.jpg",
+      "licenza": "CC BY-SA 4.0",
+      "nota": "Edifici di bordo, carreggiata e disposizione degli alberi.",
+      "sha256": "0f6629e8bbc02a390ad6e0754a05b24d5fdb37d21bc78d98907245fe9a1047ca"
+    },
+    {
+      "id": "porta-palazzo-delle-culture-cosenza-italia",
+      "viste": {
+        "culture": "dettaglio"
+      },
+      "direzione": "Vista ravvicinata · Casa delle Culture",
+      "data": "2013-09-29",
+      "tipoData": "scatto",
+      "autore": "Laura Campise",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Porta,_Palazzo_delle_culture,_Cosenza,_Italia.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Porta%2C_Palazzo_delle_culture%2C_Cosenza%2C_Italia.jpg/1280px-Porta%2C_Palazzo_delle_culture%2C_Cosenza%2C_Italia.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Portale ad arco e profondità dell’ingresso, dettaglio distinto dalla vista d’insieme.",
+      "storica": true,
+      "sha256": "af0e9b709a716f9dc5365bfb196a862d173c04c092b2fd7dc0c495575f682546"
+    },
+    {
+      "id": "portale-santa-maria-delle-vergini",
+      "viste": {
+        "vergini": "frontale"
+      },
+      "direzione": "Vista frontale · Chiesa e convento di Santa Maria delle Vergini",
+      "data": "2012",
+      "tipoData": "scatto",
+      "autore": "Salvatore Migliari",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:Portale_Santa_Maria_delle_Vergini_-_panoramio.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Portale_Santa_Maria_delle_Vergini_-_panoramio.jpg/1280px-Portale_Santa_Maria_delle_Vergini_-_panoramio.jpg",
+      "licenza": "CC BY 3.0",
+      "nota": "Portale e battenti nella loro interezza, riferimento storico anteriore ai dettagli recenti.",
+      "storica": true,
+      "sha256": "da65d9665e49ec42220e50493a65c19756b2e63f856c2e897c99c127b5898d65"
     }
   ]
 }

@@ -1,7 +1,7 @@
 {
   "zona": "Corso Mazzini sud, da Piazza dei Bruzi a Via Macallè",
   "scheda": "corso-mazzini",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "corso": {
       "nome": "Corso Mazzini, asse pedonale",
@@ -797,6 +797,40 @@
       "nota": "Riquadri della pavimentazione precedente, anelli attorno agli alberi e fioriere a bordo strada.",
       "sha256": "35132e990a240dc89977c2bdb1d5e6d0f3cfd1f51570d3253743c3e3e54f60d7",
       "storica": true
+    },
+    {
+      "id": "edificio-corso-mazzini-cosenza",
+      "viste": {
+        "edificio": "frontale"
+      },
+      "direzione": "Vista frontale · Palazzo rosso e bianco, Corso Mazzini",
+      "data": "2012-09-27",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:EDIFICIO_CORSO_MAZZINI_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/EDIFICIO_CORSO_MAZZINI_COSENZA.JPG/1280px-EDIFICIO_CORSO_MAZZINI_COSENZA.JPG",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Facciata, balconi e scansione dei piani leggibili in luce notturna.",
+      "storica": true,
+      "sha256": "5df8ef2e7f8cda9e5b67378487d14378ea521609a2f81688899d570018900e1f"
+    },
+    {
+      "id": "fontana-di-giugno-cosenza",
+      "viste": {
+        "fontana": "scorcio"
+      },
+      "direzione": "Scorcio · Fontana di Giugno e scultura",
+      "data": "2008-09-10",
+      "tipoData": "scatto",
+      "autore": "Luposilano1914",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:FONTANA_DI_GIUGNO_COSENZA.JPG",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/FONTANA_DI_GIUGNO_COSENZA.JPG/1280px-FONTANA_DI_GIUGNO_COSENZA.JPG",
+      "licenza": "Pubblico dominio",
+      "nota": "Fontana di Giugno nel 2008, con il profilo della vasca e della scultura lungo il Corso.",
+      "storica": true,
+      "sha256": "1753b9abeabaf3e417cdbb778555723495e632d024dded7a57040d1ffad1daa7"
     }
   ]
 }

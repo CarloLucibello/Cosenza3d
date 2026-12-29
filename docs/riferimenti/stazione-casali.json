@@ -1,7 +1,7 @@
 {
   "zona": "Stazione di Cosenza Casali",
   "scheda": "stazione-casali",
-  "verifica": "2026-12-27",
+  "verifica": "2026-12-29",
   "luoghi": {
     "fabbricato": {
       "nome": "Fabbricato viaggiatori, via Casali 116",
@@ -179,6 +179,23 @@
       "licenza": null,
       "nota": "Pali a braccio lungo lungo i binari e l’automotrice di sera. Copia ridotta e con filigrana. Titolo dell’agenzia: Stazione Cosenza Casali.",
       "sha256": "cd73ad0afff6a97dbdcafd75d9353508902cfd23802e1a8c4d2c9934a4bce3a9"
+    },
+    {
+      "id": "fcl-cosenza",
+      "viste": {
+        "binari": "alto"
+      },
+      "direzione": "Veduta sopraelevata · Binari, banchine e portale dei segnali",
+      "data": "1984",
+      "tipoData": "scatto",
+      "autore": "Smiley.toerist",
+      "fonte": "Wikimedia Commons",
+      "url": "https://commons.wikimedia.org/wiki/File:FCL_Cosenza.jpg",
+      "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/FCL_Cosenza.jpg/1280px-FCL_Cosenza.jpg",
+      "licenza": "CC BY-SA 3.0",
+      "nota": "Veduta storica della ferrovia nella valle urbana, utile per riconoscere il tracciato e le pendenze.",
+      "storica": true,
+      "sha256": "3b0295eba98f6ac2f217354bcbe2eb6b18280ace6692ec75a0bde9f7d9d9d6cd"
     }
   ]
 }
