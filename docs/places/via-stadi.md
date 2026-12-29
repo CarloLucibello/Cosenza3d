@@ -89,7 +89,7 @@ Il LiDAR è del 2009. Dove la zona è cambiata prevale la situazione di oggi, do
 - Le torri e i due edifici bassi accanto: nel 2009 il sito era un cantiere con la buca delle fondamenta.
 - La rotatoria di Città 2000, aperta il 21 novembre 2024.
 - La pista del Campo Scuola, rifatta nel 2023, e la copertura a botte.
-- Le torri faro dello stadio e i lavori alla curva sud, che il modello non riproduce.
+- Le torri faro dello stadio e il cantiere della curva sud, ripreso nel gioco nella fase documentata nell’autunno 2026. [Scheda del Marulla](marulla.md#curva-sud-e-lavori-del-2026)
 - Gli edifici che il rilievo non mostra, ma che hanno sagoma sopra i 100 m².
 
 Le fotografie usate per la ricostruzione iniziale sono associate a pubblicazioni o lavori del 2021–2024. L’[indice fotografico](../riferimenti/indice.md) distingue la data di scatto da quella della pubblicazione o del progetto e segnala le date ignote. Le foto servono a scegliere forme e colori e restano fuori dai dati del gioco. Auto, gran parte dei prospetti e piccoli arredi sono generati proceduralmente. I ponti e l’imbocco della galleria sono semplificati. Il drone può sorvolarli, mentre il passaggio sotterraneo e lo spazio sotto gli impalcati sono chiusi al volo.
