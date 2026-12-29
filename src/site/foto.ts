@@ -21,6 +21,9 @@ export type PreparedPhoto = {
   gps: Coordinates | null
 }
 
+// A live shot is one file, already free of metadata: its review copy is the original itself.
+export const single = (photo: PreparedPhoto) => photo.review === photo.original
+
 const reader = createReader({
   formats: [jpeg, png, webp, heic, avif], groups: [gps],
   tags: [DateTimeOriginal, OffsetTimeOriginal, GPSImgDirection, GPSImgDirectionRef],
@@ -35,7 +38,7 @@ function captureDate(value: string) {
   return Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : ''
 }
 
-async function reviewCopy(file: File, format: string, previewSide?: number) {
+async function reviewCopy(file: File, format: string, previewSide?: number, reencode = true) {
   const bitmapUrl = URL.createObjectURL(new Blob([file], { type: 'image/' + format }))
   const image = new Image()
   try {
@@ -57,8 +60,8 @@ async function reviewCopy(file: File, format: string, previewSide?: number) {
         else reject(new Error('Impossibile preparare la copia della foto.'))
       }, 'image/jpeg', .9))
     }
-    const review = await encode(maxSide)
-    const { width, height } = canvas
+    const review = reencode ? await encode(maxSide) : file
+    const { width, height } = reencode ? canvas : { width: image.naturalWidth, height: image.naturalHeight }
     const preview = previewSide && side > previewSide ? await encode(previewSide) : undefined
     canvas.width = canvas.height = 0
     return { review, width, height, preview }
@@ -67,8 +70,12 @@ async function reviewCopy(file: File, format: string, previewSide?: number) {
   }
 }
 
-export async function preparePhoto(file: File, previewSide?: number): Promise<PreparedPhoto> {
+export async function preparePhoto(file: File, previewSide?: number, live = false): Promise<PreparedPhoto> {
   if (!file.size || file.size > maxBytes) throw new Error('Scegli una foto non vuota di massimo 30 MB.')
+  if (live) {
+    const copy = await reviewCopy(file, 'jpeg', previewSide, false).catch(() => { throw new Error(formatError) })
+    return { ...copy, original: file, extension: 'jpg', date: '', direction: null, north: '', gps: null }
+  }
   let tags
   try {
     tags = await reader.load(file)

@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import type { PreparedPhoto } from './foto.ts'
 import { preparedPhotoFields, sendSurvey } from './invio.ts'
 import { collectionClient, readProfile } from './raccolta.ts'
-import { modes, shotMetadata, type Collection, type Series } from './serie.ts'
+import { shotMetadata, type Collection, type Series } from './serie.ts'
 
 export async function creditName(user: string, proposed: string, create = false) {
   const client = await collectionClient()
@@ -26,14 +26,13 @@ function metadata(group: Series, photos: Map<string, PreparedPhoto>) {
 
 export async function sendCollection(
   draft: Collection, photos: Map<string, PreparedPhoto>, session: () => Session,
-  progress: (text: string) => void,
+  progress: (text: string) => void, where: (series: Series) => { riferimento?: string; luogo: string },
 ) {
   const codes: string[] = []
   for (const [i, group] of draft.groups.entries()) {
     const data = metadata(group, photos)
     const payload = {
-      ...data, credito: draft.credit, consenso: '2026-12-28-serie',
-      luogo: 'Cosenza · ' + modes[group.mode] + (group.building ? ' · ' + group.building : ''),
+      ...data, ...where(group), credito: draft.credit, consenso: '2026-12-28-serie',
       foto: data.foto.map(shot => ({ ...shot, ...preparedPhotoFields(photos.get(shot.id)!) })),
     }
     const result = await sendSurvey(payload, photos, session, () => {}, index => {

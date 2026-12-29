@@ -1,34 +1,22 @@
 import type { Session } from '@supabase/supabase-js'
-import type { PhotoContribution } from './allegato.ts'
-import type { PreparedPhoto } from './foto.ts'
+import { single, type PreparedPhoto } from './foto.ts'
 import { postContribution } from './raccolta.ts'
-
-export function photoFields({ photo, date, direction, north, location, credit }: PhotoContribution, defaultCredit: string) {
-  return {
-    ...preparedPhotoFields(photo), scattata_il: date, direzione: direction,
-    nord: direction === null ? undefined : north,
-    latitudine: location?.latitude, longitudine: location?.longitude,
-    gps_origine: location?.source, gps_precisione: location?.accuracy,
-    credito: credit || defaultCredit, consenso: '2026-12-27',
-  }
-}
 
 export function preparedPhotoFields(photo: PreparedPhoto) {
   return {
-    formato: photo.extension, byte_originale: photo.original.size, byte_revisione: photo.review.size,
+    formato: photo.extension, byte_originale: photo.original.size, byte_revisione: single(photo) ? undefined : photo.review.size,
     larghezza: photo.width, altezza: photo.height,
   }
 }
 
 type Upload = { url: string; tipo: string }
-export type PhotoUploads = { originale: Upload; revisione: Upload }
+export type PhotoUploads = { originale: Upload; revisione?: Upload }
 export type SurveyResult = {
   codice: string
   stato: string
   foto: { id: string; ordine: number; ruolo: string; caricata_il: string | null }[]
   caricamenti?: PhotoUploads
 }
-type Response = { codice: string; stato: string; caricamenti?: PhotoUploads }
 
 async function upload(target: Upload, file: Blob) {
   try {
@@ -46,6 +34,7 @@ async function upload(target: Upload, file: Blob) {
 export async function uploadPhoto(targets: PhotoUploads, photo: PreparedPhoto, check?: () => void) {
   check?.()
   await upload(targets.originale, photo.original)
+  if (!targets.revisione) return
   check?.()
   await upload(targets.revisione, photo.review)
 }
@@ -79,17 +68,4 @@ export async function sendSurvey(
     throw new Error('L’invio è incompleto. Riprendilo per caricare le foto mancanti.')
   }
   return result
-}
-
-export async function sendReport(id: string, payload: object, photo: PreparedPhoto | undefined, session: Session | null, progress: (text: string) => void) {
-  let result = await postContribution<Response>({ ...payload, id }, session)
-  if (result.stato === 'in_attesa') {
-    if (!result.caricamenti || !photo) throw new Error('La scheda è incompleta. Riprova.')
-    progress('Caricamento dell’originale e della copia per la revisione…')
-    await uploadPhoto(result.caricamenti, photo)
-    progress('Verifica delle foto caricate…')
-    result = await postContribution<Response>({ id }, session, '/conferma')
-  }
-  if (!result.codice || result.stato === 'in_attesa') throw new Error('L’invio non è completo. Riprova.')
-  return result.codice
 }

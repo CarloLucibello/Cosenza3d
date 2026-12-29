@@ -1,7 +1,6 @@
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import ExifReader from 'exifreader'
 import { unzipSync, strFromU8 } from 'fflate'
 import { launch, launchProfile } from './browser.mjs'
 
@@ -64,139 +63,6 @@ function withExif(jpeg) {
   return Buffer.concat([jpeg.subarray(0, 2), header, app, jpeg.subarray(2)])
 }
 
-async function photoArchive(page) {
-  const pending = page.waitForEvent('download')
-  await page.getByRole('button', { name: /Scarica scheda con foto/ }).click()
-  const download = await pending
-  assert.equal(download.suggestedFilename(), 'cosenza3d-segnalazione.zip')
-  return unzipSync(await readFile(await download.path()))
-}
-
-async function photoReport(page, mobile) {
-  const requests = []
-  const recordRequest = request => {
-    const target = new URL(request.url())
-    if (['http:', 'https:'].includes(target.protocol)) requests.push([target.origin, request.method()])
-  }
-  page.on('request', recordRequest)
-  const mimeType = mobile ? 'image/png' : 'image/jpeg'
-  const encoded = await page.evaluate(mime => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 96
-    canvas.height = 48
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#d7bd85'
-    ctx.fillRect(0, 0, 96, 48)
-    ctx.fillStyle = '#39576b'
-    ctx.fillRect(0, 0, 32, 48)
-    return canvas.toDataURL(mime).split(',')[1]
-  }, mimeType)
-  const base = Buffer.from(encoded, 'base64')
-  const original = mobile ? base : withExif(base)
-  await page.locator('#photo-file').setInputFiles({ name: mobile ? 'scatto.png' : 'scatto.jpg', mimeType, buffer: original })
-  await page.locator('#photo-preview').waitFor({ state: 'visible' })
-  await page.locator('#photo-preview').evaluate(img => img.decode())
-  await noOverflow(page)
-  assert.equal(await page.locator('#photo-preview').evaluate(img => img.naturalWidth), mobile ? 96 : 48)
-  assert.equal(await page.locator('#photo-preview').evaluate(img => img.naturalHeight), mobile ? 48 : 96)
-  assert.equal(await page.locator('#photo-date').inputValue(), mobile ? '' : '2025-06-07')
-  assert.equal(await page.locator('#photo-direction').inputValue(), mobile ? '' : '123.4')
-  assert.equal(await page.locator('#photo-north').inputValue(), mobile ? '' : 'M')
-  assert.equal(await page.locator('#photo-gps').inputValue(), mobile ? '' : '39.308333, 16.250000')
-  for (const id of ['photo-gps-status', 'photo-metadata-note']) assert.equal(await page.locator('#' + id).getAttribute('data-missing'), String(mobile))
-  assert.ok(await page.locator('#use-photo-gps').isHidden())
-  assert.equal(await page.locator('#photo-fields input[type="checkbox"]').count(), 0)
-  assert.match(await page.locator('#photo-permissions').innerText(), /conservarlo privatamente e a utilizzare la foto per la revisione e la creazione di texture del gioco/)
-  await page.locator('#report-kind').selectOption('tecnico')
-  assert.equal(await page.locator('#report-place').evaluate(input => input.required), false)
-  assert.equal(await page.locator('#report-description').evaluate(input => input.required), true)
-  await page.locator('#report-kind').selectOption('foto')
-
-  if (mobile) {
-    await page.locator('#report-description').fill('')
-    await page.locator('#photo-date').fill('2025-06-07')
-    await page.locator('#photo-direction').fill('90')
-    await page.locator('#photo-north').selectOption('T')
-    await page.evaluate(() => {
-      const gps = navigator.geolocation, get = gps.getCurrentPosition
-      gps.getCurrentPosition = (_success, error) => {
-        gps.getCurrentPosition = get
-        error({ code: 1 })
-      }
-    })
-    await page.locator('#use-device-gps').click()
-    assert.match(await page.locator('#photo-gps-status').innerText(), /Accesso alla posizione negato/)
-    assert.equal(await page.locator('#photo-metadata-note').getAttribute('data-missing'), 'false')
-    await page.setViewportSize({ width: 844, height: 390 })
-    await noOverflow(page)
-    await page.setViewportSize({ width: 390, height: 844 })
-    await noOverflow(page)
-    await page.context().setGeolocation({ latitude: 39.30, longitude: 16.25, accuracy: 10 })
-    await page.context().grantPermissions(['geolocation'], { origin: new URL(url).origin })
-    await page.locator('#use-device-gps').click()
-    await page.waitForFunction(() => document.getElementById('photo-gps').value === '39.300000, 16.250000')
-    assert.match(await page.locator('#photo-gps-status').innerText(), /circa 10 m/)
-    await page.locator('#photo-gps').fill('Piazza Bilotti')
-    assert.equal(await page.locator('#photo-gps').evaluate(input => input.validity.valid), false)
-    await page.locator('#photo-gps').fill('39.2931, 16.2562')
-  } else {
-    assert.match(await page.locator('#photo-gps-status').innerText(), /lette dai metadati della foto/)
-    await page.locator('#clear-photo-gps').click()
-    assert.match(await page.locator('#photo-gps-status').innerText(), /restano nei metadati dell’originale/)
-    const preview = await page.locator('#photo-preview').getAttribute('src')
-    await page.locator('#photo-file').setInputFiles({ name: 'guasta.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('file non valido') })
-    await page.waitForFunction(() => document.getElementById('photo-status').dataset.error === 'true')
-    assert.equal(await page.locator('#photo-preview').getAttribute('src'), preview)
-  }
-
-  const archive = await photoArchive(page)
-  const originalFile = mobile ? 'foto-originale.png' : 'foto-originale.jpg'
-  assert.deepEqual(Object.keys(archive).sort(), [originalFile, 'foto-revisione.jpg', 'segnalazione.txt'])
-  assert.deepEqual(Buffer.from(archive[originalFile]), original)
-  const text = strFromU8(archive['segnalazione.txt'])
-  assert.match(text, /G22/)
-  assert.match(text, /Con l’invio del contributo autorizzo la revisione e l’uso della foto per creare texture del gioco/)
-  assert.ok(text.includes('Conservazione privata dell’originale autorizzata con l’invio: ' + originalFile))
-  assert.match(text, /Data dello scatto: 2025-06-07/)
-  assert.doesNotMatch(text, /Artista di prova/)
-  if (mobile) assert.match(text, /GPS: 39\.293100, 16\.256200 \(inserito a mano\)/)
-  else assert.doesNotMatch(text, /\nGPS:/)
-  const metadata = ExifReader.load(archive['foto-revisione.jpg'], { expanded: true })
-  assert.equal(metadata.file['Image Width'].value, mobile ? 96 : 48)
-  assert.equal(metadata.file['Image Height'].value, mobile ? 48 : 96)
-  assert.ok(!metadata.exif?.DateTimeOriginal && !metadata.exif?.Artist && !metadata.gps?.Latitude && !metadata.xmp && !metadata.iptc)
-
-  if (!mobile) {
-    await page.locator('#use-photo-gps').click()
-    await page.locator('#photo-credit').fill('Collaboratore di prova')
-    const shared = await photoArchive(page)
-    assert.deepEqual(Buffer.from(shared['foto-originale.jpg']), original)
-    const report = strFromU8(shared['segnalazione.txt'])
-    assert.match(report, /Data dello scatto: 2025-06-07/)
-    assert.match(report, /Direzione dello scatto: 123\.4° \(nord magnetico\)/)
-    assert.match(report, /GPS: 39\.308333, 16\.250000 \(dalla foto\)/)
-    assert.match(report, /Credito: Collaboratore di prova/)
-    const wide = await page.evaluate(() => {
-      const canvas = document.createElement('canvas')
-      canvas.width = 4200
-      canvas.height = 10
-      return canvas.toDataURL('image/jpeg').split(',')[1]
-    })
-    await page.locator('#photo-file').setInputFiles({ name: 'altra.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(wide, 'base64') })
-    await page.waitForFunction(() => !document.getElementById('photo-date').value && !document.getElementById('download-report').disabled)
-    await page.locator('#photo-preview').evaluate(img => img.decode())
-    assert.equal(await page.locator('#photo-preview').evaluate(img => img.naturalWidth), 4096)
-    assert.equal(await page.locator('#photo-credit').inputValue(), '')
-    assert.ok(await page.locator('#use-photo-gps').isHidden())
-    assert.equal(await page.locator('#photo-gps').inputValue(), '')
-  }
-  await page.locator('#remove-photo').click()
-  assert.ok(await page.locator('#photo-preview').isHidden())
-  assert.ok(await page.getByRole('button', { name: /Scarica segnalazione/ }).isVisible())
-  page.off('request', recordRequest)
-  assert.ok(requests.every(([origin, method]) => origin === new URL(url).origin && method === 'GET'), 'Le foto restano sul dispositivo')
-}
-
 async function atlas(page, mobile = false) {
   await page.getByRole('link', { name: /Dove servono foto/ }).click()
   await loaded(page)
@@ -241,14 +107,21 @@ async function atlas(page, mobile = false) {
   await loaded(page)
   assert.match(await page.locator('#place-detail h3').textContent(), /G22/)
 
-  await link(page, 'Contribuisci qui →').click()
+  const photo = link(page, 'Fotografa qui →')
+  assert.equal(await photo.getAttribute('href'), './fotografa.html?riferimento=' + g22)
+  await link(page, 'Segnala un errore').click()
   await page.locator('#download-report:enabled').waitFor()
-  assert.equal(await page.locator('#report-kind').inputValue(), 'foto')
+  assert.equal(await page.locator('#report-kind').inputValue(), 'ricostruzione')
   assert.match(await page.locator('#report-place').inputValue(), /G22/)
   assert.ok(await page.locator('#report-view').isVisible())
   assert.match(await page.locator('#view-link').getAttribute('href'), /gioca\.html\?view=/)
+  const shoot = new URL(await page.locator('#report-photo').getAttribute('href'), page.url())
+  assert.equal(shoot.pathname, new URL('fotografa.html', url).pathname)
+  assert.equal(shoot.searchParams.get('riferimento'), g22)
+  assert.ok(shoot.searchParams.has('view'))
+  assert.ok(await page.locator('#send-report').isHidden())
   await noOverflow(page)
-  await page.locator('#report-description').fill('Fotografare il prospetto nord e i balconi.')
+  await page.locator('#report-description').fill('Il prospetto nord è più alto del reale.')
   const pending = page.waitForEvent('download')
   await page.getByRole('button', { name: /Scarica segnalazione/ }).click()
   const downloaded = await pending
@@ -258,10 +131,46 @@ async function atlas(page, mobile = false) {
   assert.match(report, /Riferimento: citta-2000_negozi-g22/)
   assert.match(report, /https:\/\/carlolucibello\.github\.io\/cosenza3d-play\/\?view=/)
   assert.match(report, /prospetto nord/)
-  await photoReport(page, mobile)
   await page.getByRole('button', { name: 'Rimuovi la vista' }).click()
   assert.ok(await page.locator('#report-view').isHidden())
   assert.ok(!new URL(page.url()).searchParams.has('view'))
+  assert.ok(!new URL(await page.locator('#report-photo').getAttribute('href'), page.url()).searchParams.has('view'))
+  await page.goBack()
+  await loaded(page)
+  await link(page, 'Fotografa qui →').click()
+  await page.locator('#photo-map[data-ready]').waitFor()
+}
+
+// Photos are sent only from fotografa.html: the old addresses of segnala.html lead there.
+async function legacyAddresses(page) {
+  const view = '75.6,242.19,-36.5,-20,58'
+  const target = async address => {
+    await page.goto(new URL('contribuisci.html', url).href)
+    await loaded(page)
+    const redirected = page.waitForRequest(request => request.isNavigationRequest() && new URL(request.url()).pathname.endsWith('/fotografa.html'))
+    await page.goto(new URL(address, url).href)
+    const { pathname, searchParams } = new URL((await redirected).url())
+    assert.equal(pathname, new URL('fotografa.html', url).pathname)
+    await page.locator('#photo-map[data-ready]').waitFor()
+    await page.goBack()
+    await loaded(page)
+    assert.equal(new URL(page.url()).pathname, new URL('contribuisci.html', url).pathname, 'Il rimando sostituisce la pagina')
+    return searchParams
+  }
+  const full = await target('segnala.html?tipo=foto&riferimento=citta-2000_negozi-g22&view=' + view + '&luogo=Altro&piedi')
+  assert.deepEqual([...full.keys()].sort(), ['riferimento', 'view'])
+  assert.equal(full.get('riferimento'), 'citta-2000_negozi-g22')
+  assert.equal(full.get('view'), view)
+  assert.deepEqual([...(await target('segnala.html?rilievo&riferimento=settore-d1')).entries()], [['riferimento', 'settore-d1']])
+  assert.equal((await target('segnala.html?rilievo&riferimento=NON%20VALIDO&view=1,2,3')).size, 0)
+  assert.equal((await target('segnala.html?tipo=foto&view=99999,0,0,0,0')).size, 0)
+  await page.goto(new URL('segnala.html?tipo=tecnico', url).href)
+  await page.locator('#download-report:enabled').waitFor()
+  assert.equal(await page.locator('#report-kind').inputValue(), 'tecnico')
+  assert.equal(await page.locator('#report-kind option[value=foto]').count(), 0)
+  assert.ok(await page.locator('#report-offline').isVisible())
+  assert.ok(await page.locator('#copy-report').isVisible())
+  await noOverflow(page)
 }
 
 async function shotAtlas(page, mobile = false) {
@@ -307,18 +216,6 @@ async function referenceLocation(page) {
   assert.ok(await page.locator('#privacy-offline').isVisible())
   assert.ok(await page.locator('#privacy-online').isHidden())
   await noOverflow(page)
-}
-
-async function offlineSurvey(page) {
-  await page.goto(new URL('contribuisci.html#come-fotografare', url).href)
-  await link(page, 'Prepara un rilievo fotografico').click()
-  await page.locator('#survey-offline').waitFor()
-  assert.ok(await page.locator('#survey-form').isHidden())
-  await noOverflow(page)
-  await link(page, 'Proponi una foto').click()
-  await page.locator('#download-report:enabled').waitFor()
-  assert.equal(await page.locator('#report-kind').inputValue(), 'foto')
-  assert.ok(await page.locator('#survey-layout').isHidden())
 }
 
 const isFull = () => document.fullscreenElement === document.documentElement
@@ -456,6 +353,10 @@ async function photoWalk(page, mobile) {
   assert.equal(manifest.modo, 'palazzo')
   assert.deepEqual(manifest.foto.map(f => [f.direzione, f.inclinazione, f.gps_precisione]), [[270, 10, 3], [240, -10, 3]])
   assert.ok(manifest.foto.every(f => f.istante && f.gps_origine === 'attuale'))
+  for (const shot of manifest.foto) {
+    const file = archive[manifest.id + '/' + shot.file]
+    assert.ok(file && file[0] === 0xff && file[1] === 0xd8 && !Buffer.from(file).includes('Exif'))
+  }
   await page.locator('#discard').click()
   await page.locator('button[value=discard]').click()
   await page.locator('#pick-photos:enabled').waitFor()
@@ -463,8 +364,7 @@ async function photoWalk(page, mobile) {
   const one = { name: 'uno.jpg', mimeType: 'image/jpeg', buffer: jpeg }
   await page.locator('#gallery').setInputFiles([one, { ...one, name: 'copia.jpg' }, { ...one, name: 'due.jpg', buffer: withExif(jpeg) }])
   await page.locator('#capture-status', { hasText: 'già presente' }).waitFor()
-  assert.match(await page.locator('#group-label').textContent(), /Serie 1 di 2/)
-  await page.locator('#next').click()
+  assert.match(await page.locator('#group-label').textContent(), /Serie 2 di 2/)
   assert.match(await page.locator('#capture-title').textContent(), /Quale palazzo/)
   await page.reload()
   await page.locator('#photo-map[data-ready]').waitFor()
@@ -509,10 +409,10 @@ try {
   await atlas(desktop)
   await shotAtlas(desktop)
   await referenceLocation(desktop)
-  await offlineSurvey(desktop)
+  await legacyAddresses(desktop)
   await photoWalk(desktop, false)
   await desktop.close()
-  console.log('Sito desktop OK · home senza WebGL, atlante, punti di scatto, segnalazione, foto con EXIF, orientamento, consensi, GPS e ZIP')
+  console.log('Sito desktop OK · home senza WebGL, atlante, punti di scatto, segnalazione di testo, rimandi, orientamento, consensi, GPS e ZIP')
 
   const mobile = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   await home(mobile)
@@ -524,11 +424,13 @@ try {
   await mobile.close()
   console.log('Sito touch OK · navigazione, rotazione, fotocamera simulata, galleria, GPS negato, mappa e ZIP delle serie')
 
-  await Promise.all([
-    fullscreenGame({ viewport: { width: 1440, height: 900 } }),
-    fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
-  ])
-  console.log('Gioca OK · schermo intero dal clic e dal tocco, uscita, ritorno al sito e rifiuto del browser')
+  if (!process.env.SENZA_CITTA) {
+    await Promise.all([
+      fullscreenGame({ viewport: { width: 1440, height: 900 } }),
+      fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
+    ])
+    console.log('Gioca OK · schermo intero dal clic e dal tocco, uscita, ritorno al sito e rifiuto del browser')
+  }
   assert.deepEqual(errors, [])
 } finally {
   await browser.close()

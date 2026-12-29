@@ -68,6 +68,7 @@ beforeEach(async () => {
   objects.clear()
   afterInspection = null
   failCopyTo = null
+  await data.server('delete from utilizzi')
   await data.server('delete from contributi')
   await data.server('delete from invii_ospiti')
 })
@@ -220,7 +221,8 @@ test('la pulizia toglie le impronte dopo un giorno e le foto mai caricate dopo d
 test('le funzioni del database si chiamano solo dal server', async () => {
   for (const role of ['anon', 'authenticated'])
     for (const call of [`registra_contributo('{}', null, 'x')`, `contributo_inviato('${anna}', null)`, `conferma_foto('${anna}', '${anna}')`,
-      `file_da_revisionare('${anna}', '${bruno}', false)`, 'pulisci_contributi()'])
+      `file_da_revisionare('${anna}', '${bruno}', false)`, 'pulisci_contributi()', 'limite_archivio()', 'volume_archivio()', 'archivio_pieno(1)',
+      `elenco_revisione('${anna}', '{ricevuto}', null)`, `cambia_stato_revisione('${anna}', '${bruno}', 'respinto')`])
       await assert.rejects(data.as(role, anna, 'select ' + call), { code: '42501' }, call)
 })
 
@@ -266,6 +268,10 @@ test('la serie accetta una sola foto, valida modo e metadati prima del database'
   const badTime = withSeries()
   badTime.foto[0].istante = 'ieri'
   assert.equal((await send(badTime, { user: anna, path: '/rilievo' })).status, 400)
+  assert.equal((await send({ ...withSeries(), riferimento: 'Duomo, facciata' }, { user: anna, path: '/rilievo' })).status, 400)
+  const placed = { ...withSeries(), riferimento: 'settore-d1' }
+  assert.equal((await send(placed, { user: anna, path: '/rilievo' })).status, 200)
+  assert.deepEqual(await data.server('select riferimento from contributi where id = $1', [placed.id]), [{ riferimento: 'settore-d1' }])
 })
 
 test('il rilievo manuale elimina i campi EXIF vuoti prima della validazione', async () => {
@@ -402,4 +408,156 @@ test('i rilievi scaduti con possibili copie in archivio restano individuabili pe
   const [record] = await data.server('select chiave_originale, caricata_il from foto where id = $1', [foto])
   assert.equal(record.caricata_il, null)
   assert.ok(objects.has(record.chiave_originale))
+})
+
+const withSingleFile = (count = 1) => {
+  const series = withSeries(count)
+  series.foto = series.foto.map(({ byte_revisione, ...file }) => ({ ...file, formato: 'jpg', byte_originale: review.length }))
+  return series
+}
+async function archiveShots(series, shots = series.foto) {
+  for (const { id } of shots) {
+    const { caricamenti } = await surveyRequest(series.id, '/carica', anna, id)
+    assert.deepEqual(Object.keys(caricamenti), ['originale'])
+    assert.equal((await upload(caricamenti.originale, review)).status, 200)
+    assert.equal((await surveyRequest(series.id, '/conferma', anna, id)).status, 200)
+  }
+}
+
+test('una foto con un solo file passa dall’archivio una volta sola e fa anche da copia di revisione', async () => {
+  const series = withSingleFile(), [{ id }] = series.foto
+  const finish = () => surveyRequest(series.id, '/conferma', anna, id)
+  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
+  const registered = await send(series, { user: anna, path: '/rilievo' })
+  assert.equal(registered.status, 200)
+  const { caricamenti } = await surveyRequest(series.id, '/carica', anna, id)
+  assert.deepEqual(Object.keys(caricamenti), ['originale'])
+  assert.equal((await finish()).status, 409)
+  assert.equal((await upload(caricamenti.originale, Buffer.alloc(review.length, 60))).status, 200)
+  assert.equal((await finish()).status, 422)
+
+  assert.equal((await upload(caricamenti.originale, review)).status, 200)
+  failCopyTo = `originali/${id}.jpg`
+  assert.equal((await finish()).status, 500)
+  assert.equal(objects.has(failCopyTo), false)
+  assert.equal((await surveyRequest(series.id, '/stato')).foto[0].caricata_il, null)
+  failCopyTo = null
+  const different = Buffer.from(review)
+  different[different.length - 1] = 23
+  assert.equal((await upload(caricamenti.originale, different)).status, 200)
+  assert.equal((await finish()).status, 409)
+  assert.equal((await upload(caricamenti.originale, review)).status, 200)
+  const done = await finish()
+  assert.deepEqual([done.status, done.stato], [200, 'ricevuto'])
+  assert.deepEqual([...objects.keys()], [`originali/${id}.jpg`])
+  for (const versione of ['revisione', 'originale']) {
+    const file = await send({ id, versione }, { user: bruno, path: '/revisione' })
+    assert.deepEqual([file.status, file.nome], [200, id + '.jpg'])
+    assert.deepEqual(Buffer.from(await (await fetch(file.url)).arrayBuffer()), review)
+  }
+  await data.db.query('delete from revisori where utente = $1', [bruno])
+})
+
+test('il file unico è ammesso soltanto nelle serie in jpg', async () => {
+  const png = withSingleFile()
+  png.foto[0].formato = 'png'
+  const manual = withSurvey()
+  delete manual.foto[0].byte_revisione
+  const legacy = withPhoto()
+  delete legacy.foto.byte_revisione
+  const empty = withSingleFile()
+  empty.foto[0].byte_revisione = 0
+  for (const [body, path] of [[png, '/rilievo'], [manual, '/rilievo'], [empty, '/rilievo'], [legacy, '']])
+    assert.equal((await send(body, { user: anna, path })).status, 400, path)
+  assert.deepEqual(await data.server('select id from contributi'), [])
+})
+
+test('quando l’archivio è pieno le foto sono rifiutate con 503 e i testi no', async () => {
+  const defineLimit = bytes => data.db.exec(`create or replace function public.limite_archivio() returns bigint
+    language sql stable set search_path = '' as $$ select ${bytes}::bigint $$`)
+  await defineLimit(original.length + review.length + 50)
+  try {
+    assert.equal((await send(withSeries(), { user: anna, path: '/rilievo' })).status, 200)
+    const full = 'L’archivio delle foto è pieno per ora. La bozza resta su questo dispositivo.'
+    for (const [body, path] of [[withSeries(), '/rilievo'], [withPhoto(), '']]) {
+      const refused = await send(body, { user: anna, path })
+      assert.deepEqual([refused.status, refused.errore], [503, full], path)
+    }
+    assert.equal((await send(text(), { user: anna })).status, 200)
+    assert.equal((await data.server('select count(*)::int as n from contributi'))[0].n, 2)
+  } finally {
+    await defineLimit(50_000_000_000)
+  }
+})
+
+test('solo i revisori leggono l’elenco dei contributi e ne cambiano lo stato, senza dati dell’autore', async () => {
+  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
+  const list = (body = {}, user = bruno) => send(body, { user, path: '/revisione/elenco' })
+  const change = (id, stato, user = bruno) => send({ id, stato }, { user, path: '/revisione/stato' })
+
+  const report = text({ tipo: 'suggerimento', fonte: 'https://example.org/idea' })
+  const done = withSingleFile(2), waiting = withSingleFile(2)
+  const codes = []
+  for (const body of [report, done, waiting]) {
+    codes.push((await send(body, { user: anna, path: body.foto ? '/rilievo' : '' })).codice)
+  }
+  await data.server("update contributi set nota_interna = 'riservata', creato_il = now() - interval '3 minutes' where id = $1", [report.id])
+  await data.server("update contributi set creato_il = now() - interval '2 minutes' where id = $1", [done.id])
+  await archiveShots(done)
+  await archiveShots(waiting, waiting.foto.slice(0, 1))
+  await data.server(`insert into utilizzi (foto, elemento) values ($1, 'facciata.glb')`, [done.foto[1].id])
+
+  assert.equal((await list({}, null)).status, 401)
+  assert.equal((await list({}, anna)).status, 403)
+  assert.equal((await change(done.id, 'approvato', null)).status, 401)
+  for (const body of [{ stati: [] }, { stati: 'ricevuto' }, { stati: ['in_attesa'] }, { stati: ['ricevuto', 'altro'] },
+    { prima_di: 'ieri' }, { prima_di: '2026-02-31T00:00:00Z' }]) assert.equal((await list(body)).status, 400, JSON.stringify(body))
+
+  const page = await list()
+  assert.equal(page.status, 200)
+  assert.deepEqual(page.contributi.map(c => c.codice), [codes[1], codes[0]])
+  assert.equal(page.altri, false)
+  assert.deepEqual(page.archivio, { byte: 4 * review.length, limite: 50_000_000_000 })
+  const [series, idea] = page.contributi
+  assert.deepEqual(Object.keys(series).sort(), ['a_piedi', 'codice', 'creato_il', 'credito', 'descrizione', 'edificio', 'fonte', 'foto', 'id',
+    'luogo', 'modo', 'riferimento', 'stato', 'tipo', 'usate', 'vista'])
+  assert.deepEqual([series.id, series.stato, series.modo, series.edificio, series.credito, series.foto, series.usate],
+    [done.id, 'ricevuto', 'palazzo', '987654321', done.credito, done.foto.map(f => f.id), 1])
+  assert.match(series.creato_il, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/)
+  assert.deepEqual([idea.tipo, idea.fonte, idea.foto, idea.usate, idea.credito], ['suggerimento', 'https://example.org/idea', [], 0, null])
+  for (const secret of [anna, 'riservata', 'autore', 'nota_interna', 'email']) assert.equal(JSON.stringify(page).includes(secret), false, secret)
+
+  await data.server("update contributi set stato = 'ricevuto', creato_il = now() - interval '1 minute' where id = $1", [waiting.id])
+  const incomplete = (await list()).contributi.find(c => c.id === waiting.id)
+  assert.deepEqual([incomplete.foto, incomplete.usate], [[], 0])
+  await data.server("update contributi set stato = 'in_attesa' where id = $1", [waiting.id])
+
+  assert.deepEqual((await list({ stati: ['in_revisione', 'approvato'] })).contributi, [])
+  assert.equal((await change(done.id, 'in_revisione', anna)).status, 403)
+  assert.equal((await change(randomUUID(), 'in_revisione')).status, 404)
+  assert.equal((await change(waiting.id, 'approvato')).status, 409)
+  for (const stato of ['in_attesa', 'altro', 7]) assert.equal((await change(done.id, stato)).status, 400, String(stato))
+  assert.equal((await change('1', 'approvato')).status, 400)
+  assert.deepEqual(await data.server('select stato from contributi where id = $1', [done.id]), [{ stato: 'ricevuto' }])
+  assert.deepEqual(await change(done.id, 'in_revisione'), { status: 200, id: done.id, stato: 'in_revisione' })
+  assert.deepEqual((await list({ stati: ['in_revisione'] })).contributi.map(c => c.id), [done.id])
+  assert.deepEqual((await list()).contributi.map(c => c.id), [done.id, report.id])
+  await data.db.query('delete from revisori where utente = $1', [bruno])
+  assert.equal((await list()).status, 403)
+  assert.equal((await change(done.id, 'approvato')).status, 403)
+})
+
+test('l’elenco ha 50 schede per pagina, dalla più recente, e riparte da prima_di senza saltarne', async () => {
+  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
+  await data.server(`insert into contributi (autore, tipo, luogo, creato_il)
+    select $1, 'suggerimento', 'Luogo ' || n, timestamptz '2026-01-01 00:00:00.123456+00' - n * interval '1 second' - n * interval '1 microsecond'
+    from generate_series(1, 55) n`, [anna])
+  const list = body => send(body, { user: bruno, path: '/revisione/elenco' })
+  const first = await list({})
+  assert.deepEqual([first.contributi.length, first.altri], [50, true])
+  const second = await list({ prima_di: first.contributi.at(-1).creato_il })
+  assert.deepEqual([second.contributi.length, second.altri], [5, false])
+  const places = [...first.contributi, ...second.contributi].map(c => c.luogo)
+  assert.deepEqual(places, Array.from({ length: 55 }, (_, i) => 'Luogo ' + (i + 1)))
+  await data.db.query('delete from revisori where utente = $1', [bruno])
 })

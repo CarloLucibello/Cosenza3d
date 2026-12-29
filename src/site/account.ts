@@ -1,10 +1,9 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { hasDraft } from './bozza.ts'
-import { hasOwnedSurveyDraft, hasSurveyDraft } from './bozza-rilievo.ts'
-import { drafts } from './serie.ts'
+import { drafts, modes, type Mode } from './serie.ts'
 import { gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
-import { collectionClient, collectionEnabled, enabledProviders, readProfile, watchSession, type Profile } from './raccolta.ts'
-import { bindPhotoReview } from './revisione.ts'
+import { captchaEnabled, CaptchaError, createCaptcha } from './captcha.ts'
+import { collectionClient, collectionEnabled, enabledProviders, placeName, readProfile, statuses, watchSession, type Profile } from './raccolta.ts'
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const heading = byId('account-heading')
@@ -12,7 +11,7 @@ const status = byId('account-status')
 const signOut = byId<HTMLButtonElement>('sign-out')
 const retry = byId<HTMLButtonElement>('retry-account')
 const resume = byId('resume-draft')
-const resumeSurvey = byId('resume-survey')
+const resumePhotos = byId('resume-photos')
 const login = byId('account-login')
 const emailForm = byId<HTMLFormElement>('email-form')
 const email = byId<HTMLInputElement>('login-email')
@@ -31,19 +30,17 @@ const more = byId<HTMLButtonElement>('more-contributions')
 const reviewPage = new URLSearchParams(location.search).has('revisione')
 const photoLogin = !reviewPage && new URLSearchParams(location.search).has('foto')
 const accountPath = reviewPage ? './account.html?revisione' : photoLogin ? './account.html?foto' : './account.html'
-const review = reviewPage && collectionEnabled ? bindPhotoReview() : null
-if (reviewPage) heading.textContent = 'Revisione foto'
+const captcha = captchaEnabled ? createCaptcha(byId('login-captcha')) : null
+let review: ((session: Session | null) => void) | null = null
+if (reviewPage) heading.textContent = 'Revisione contributi'
 if (photoLogin) {
   emailForm.querySelector('h2')!.textContent = 'Usa l’email'
 }
 
-const statuses = {
-  in_attesa: 'Caricamento incompleto', ricevuto: 'Ricevuto', in_revisione: 'In revisione',
-  approvato: 'Approvato', respinto: 'Respinto',
-}
 type Contribution = {
   codice: string; tipo: ReportKind; stato: keyof typeof statuses; luogo: string | null;
   descrizione: string | null; vista: View | null; a_piedi: boolean; creato_il: string
+  modo: Mode | null; edificio: string | null; foto: unknown[]
 }
 const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium' })
 const batch = 20
@@ -59,10 +56,11 @@ function message(element: HTMLElement, text: string, error = false) {
 function showContribution(item: Contribution) {
   const row = document.createElement('li')
   const title = document.createElement('strong')
-  title.textContent = item.luogo || reportLabels[item.tipo]
+  title.textContent = placeName(item.luogo, item.edificio) || reportLabels[item.tipo]
   const meta = document.createElement('p')
   meta.className = 'muted'
-  meta.textContent = [statuses[item.stato], item.codice, dateFormat.format(new Date(item.creato_il))].join(' · ')
+  meta.textContent = [statuses[item.stato], item.modo && modes[item.modo], item.modo && item.foto.length && `${item.foto.length} foto`,
+    item.codice, dateFormat.format(new Date(item.creato_il))].filter(Boolean).join(' · ')
   row.append(title, meta)
   if (item.descrizione) {
     const text = document.createElement('p')
@@ -85,7 +83,7 @@ async function loadHistory(client: SupabaseClient, author: string) {
   message(historyStatus, 'Caricamento dei contributi…')
   try {
     const reports = client.from('contributi')
-      .select('codice, tipo, stato, luogo, descrizione, vista, a_piedi, creato_il')
+      .select('codice, tipo, stato, luogo, descrizione, vista, a_piedi, creato_il, modo, edificio, foto(ordine)')
       .eq('autore', author).order('creato_il', { ascending: false }).order('id').range(start, start + batch)
     const [page, approved, used] = await Promise.all([
       reports.throwOnError(),
@@ -151,30 +149,25 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   login.hidden = !!user
   retry.hidden = content.hidden = historyPanel.hidden = byId('photo-counts').hidden = more.hidden = true
   resume.hidden = reviewPage || photoLogin || !hasDraft()
-  resumeSurvey.hidden = reviewPage || photoLogin || !hasSurveyDraft()
-  byId('resume-photos').hidden = reviewPage || !drafts.hasDraft()
+  resumePhotos.hidden = reviewPage || !drafts.hasDraft()
   profile = null
   offset = 0
   list.replaceChildren()
   name.value = social.value = ''
   message(status, '')
   message(profileStatus, '')
+  if (!reviewPage && resumePhotos.hidden) {
+    const owner = user
+    void drafts.hasAny(owner ?? undefined).then(exists => {
+      if (user === owner) resumePhotos.hidden = !exists
+    }).catch(() => {})
+  }
   if (user) {
     if (photoLogin) {
       location.replace('./fotografa.html')
       return
     }
-    const author = user
-    if (!reviewPage && !drafts.hasDraft()) {
-      void drafts.hasOwned(author).then(exists => {
-        if (user === author) byId('resume-photos').hidden = !exists
-      }).catch(() => {})
-    }
-    if (!reviewPage && resumeSurvey.hidden) {
-      void hasOwnedSurveyDraft(author).then(exists => {
-        if (user === author) resumeSurvey.hidden = !exists
-      }).catch(() => {})
-    }
+    captcha?.stop()
     email.value = otp.value = ''
     otpForm.hidden = true
     requestOtp.textContent = 'Invia codice'
@@ -219,14 +212,26 @@ function bindLogin(client: SupabaseClient) {
     requestOtp.textContent = 'Invia codice'
     message(status, '')
   }
+  if (captcha) emailForm.addEventListener('focusin', () => { captcha.start().catch(() => {}) }, { once: true })
   emailForm.onsubmit = event => {
     event.preventDefault()
     void run(async () => {
       message(status, 'Invio del codice…')
       const address = email.value.trim()
-      const { error } = await client.auth.signInWithOtp({ email: address })
+      const send = (captchaToken?: string) => client.auth.signInWithOtp({ email: address, options: { captchaToken } })
+      let result
+      try {
+        result = captcha ? await captcha.withToken(send, () => message(status, 'Verifica anti-bot in corso…')) : await send()
+      } catch (error) {
+        if (!(error instanceof CaptchaError)) throw error
+        const social = enabledProviders.map(provider => provider === 'google' ? 'Google' : 'Facebook').join(' o ')
+        message(status, error.message + (social ? ' Puoi entrare anche con ' + social + '.' : ''), true)
+        return
+      }
+      const { error } = result
       if (error) {
         message(status, error.status === 429 ? 'Attendi un minuto prima di chiedere un altro codice.'
+          : error.code === 'captcha_failed' ? 'La verifica anti-bot non è riuscita. Riprova.'
           : 'Impossibile inviare il codice. Controlla l’indirizzo o riprova tra poco.', true)
         return
       }
@@ -298,6 +303,7 @@ if (collectionEnabled) {
   message(status, 'Caricamento dell’accesso…')
   try {
     const client = await collectionClient()
+    if (reviewPage) review = (await import('./revisione.ts')).bindReview()
     bindLogin(client)
     bindAccount(client)
     await watchSession(session => { changeSession(client, session) })

@@ -1,7 +1,7 @@
 import type { Archive, Upload } from './archivio.ts'
 
 type Photo = {
-  id: string, formato: string, byte_originale: number, byte_revisione: number, chiave_originale: string, chiave_revisione: string
+  id: string, formato: string, byte_originale: number, byte_revisione: number | null, chiave_originale: string, chiave_revisione: string
 }
 type Sent = { codice: string, stato: string, foto: Photo | null }
 type Survey = {
@@ -20,6 +20,7 @@ const maxBody = 40_000
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 const refuse = (status: number, errore: string) => reply(status, { errore })
+const archiveFull = () => refuse(503, 'L’archivio delle foto è pieno per ora. La bozza resta su questo dispositivo.')
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -31,9 +32,12 @@ function clean(value: Record<string, unknown>): Record<string, unknown> {
 }
 
 const imageType = (format: string) => 'image/' + (format === 'jpg' ? 'jpeg' : format)
+// A photo without review bytes is a single file: it is also the review copy.
 const files = (photo: Photo) => [
   { name: 'originale', upload: `in-arrivo/${photo.id}/originale`, key: photo.chiave_originale, format: photo.formato, bytes: photo.byte_originale },
-  { name: 'revisione', upload: `in-arrivo/${photo.id}/revisione`, key: photo.chiave_revisione, format: 'jpg', bytes: photo.byte_revisione },
+  ...photo.byte_revisione === null ? [] : [
+    { name: 'revisione', upload: `in-arrivo/${photo.id}/revisione`, key: photo.chiave_revisione, format: 'jpg', bytes: photo.byte_revisione },
+  ],
 ]
 
 function matches({ head }: Upload, format: string) {
@@ -62,7 +66,9 @@ async function register(data: Record<string, unknown>, context: Context) {
   if (data.foto && !context.user) return refuse(401, 'Accedi per inviare una foto.')
   const result = await context.rpc('registra_contributo', { dati: data, autore: context.user, mittente: context.sender }) as Sent | { errore: string } | null
   if (!result) return refuse(409, 'Questa scheda è già stata inviata da un altro account.')
-  if ('errore' in result) return refuse(429, 'Hai raggiunto il numero massimo di invii per oggi. Riprova domani.')
+  if ('errore' in result) {
+    return result.errore === 'archivio' ? archiveFull() : refuse(429, 'Hai raggiunto il numero massimo di invii per oggi. Riprova domani.')
+  }
   return sent(result, context)
 }
 
@@ -115,9 +121,12 @@ async function survey(id: string, data: Record<string, unknown>, action: string,
     }
     const result = await context.rpc('registra_rilievo', { dati: { ...data, foto: shots }, autore: context.user }) as Survey | { errore: string } | null
     if (!result) return refuse(409, 'L’identificativo del rilievo è già in uso.')
-    if ('errore' in result) return result.errore === 'volume'
-      ? refuse(413, 'Il rilievo supera 600 MB, comprese le copie di revisione.')
-      : refuse(429, 'Hai raggiunto il limite di invii o di volume nelle ultime 24 ore.')
+    if ('errore' in result) {
+      if (result.errore === 'archivio') return archiveFull()
+      return result.errore === 'volume'
+        ? refuse(413, 'Il rilievo supera 600 MB, comprese le copie di revisione.')
+        : refuse(429, 'Hai raggiunto il limite di invii o di volume nelle ultime 24 ore.')
+    }
     return result.scaduto ? expired() : reply(200, surveySent(result))
   }
 
@@ -148,13 +157,13 @@ async function survey(id: string, data: Record<string, unknown>, action: string,
 
   const expected = files(file)
   const received = await Promise.all(expected.map(part => store.inspect(part.upload)))
-  if (!received[0] || !received[1]) return await current() ?? refuse(409, 'Il caricamento della foto non è completo. Riprova.')
-  const uploads = [received[0], received[1]]
+  if (received.includes(null)) return await current() ?? refuse(409, 'Il caricamento della foto non è completo. Riprova.')
+  const uploads = received as Upload[]
   if (expected.some((part, i) => !uploads[i].etag || uploads[i].size !== part.bytes || !matches(uploads[i], part.format))) {
     return await current() ?? refuse(422, 'La foto ricevuta non è valida. Riprova con i file della bozza.')
   }
   const ready = await context.rpc('fissa_file_rilievo', {
-    ...shotArgs, originale: uploads[0].etag, revisione: uploads[1].etag,
+    ...shotArgs, originale: uploads[0].etag, revisione: uploads[1]?.etag ?? null,
   })
   if (!ready) return await current() ?? refuse(409, 'I file sono cambiati. Riprova con i file della bozza.')
   try {
@@ -168,6 +177,31 @@ async function survey(id: string, data: Record<string, unknown>, action: string,
   if (!result) return refuse(404, 'Rilievo non trovato.')
   await Promise.allSettled(expected.map(part => store.remove(part.upload)))
   return reply(200, surveySent(result))
+}
+
+const reviewStates = ['ricevuto', 'in_revisione', 'approvato', 'respinto']
+const isoDate = (value: unknown) => typeof value === 'string' && isoInstant.test(value) && !Number.isNaN(Date.parse(value))
+
+async function reviewList(data: Record<string, unknown>, context: Context) {
+  if (!context.user) return refuse(401, 'Accedi per consultare i contributi.')
+  const states = data.stati ?? ['ricevuto', 'in_revisione']
+  const before = data.prima_di ?? null
+  if (!Array.isArray(states) || states.length < 1 || states.some(state => !reviewStates.includes(state)) ||
+    before !== null && !isoDate(before)) return refuse(400, 'Scegli stati e una data validi.')
+  const list = await context.rpc('elenco_revisione', { revisore: context.user, stati: [...new Set(states)], prima_di: before })
+  return list ? reply(200, list as Record<string, unknown>) : refuse(403, 'Questo account non è abilitato alla revisione.')
+}
+
+async function reviewState(id: string, state: unknown, context: Context) {
+  if (!context.user) return refuse(401, 'Accedi per aggiornare i contributi.')
+  if (typeof state !== 'string' || !reviewStates.includes(state)) return refuse(400, 'Scegli uno stato valido.')
+  const result = await context.rpc('cambia_stato_revisione', { revisore: context.user, contributo: id, nuovo: state }) as
+    { id: string, stato: string } | { errore: 'assente' | 'in_attesa' } | null
+  if (!result) return refuse(403, 'Questo account non è abilitato alla revisione.')
+  if ('errore' in result) {
+    return result.errore === 'assente' ? refuse(404, 'Scheda non trovata.') : refuse(409, 'La scheda attende ancora le foto dell’autore.')
+  }
+  return reply(200, result)
 }
 
 async function review(id: string, version: unknown, context: Context) {
@@ -192,7 +226,8 @@ const integerBetween = (value: unknown, min: number, max: number) => typeof valu
 function validShot(shot: Record<string, unknown>, index: number, serie: boolean) {
   const expectedRole = serie && (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
   if (typeof shot.id !== 'string' || !uuid.test(shot.id) || !formats.includes(shot.formato as string) ||
-    !integerBetween(shot.byte_originale, 1, 30_000_000) || !integerBetween(shot.byte_revisione, 1, 30_000_000) ||
+    !integerBetween(shot.byte_originale, 1, 30_000_000) ||
+    !(shot.byte_revisione === undefined ? serie && shot.formato === 'jpg' : integerBetween(shot.byte_revisione, 1, 30_000_000)) ||
     !integerBetween(shot.larghezza, 1, 4096) || !integerBetween(shot.altezza, 1, 4096) ||
     (serie ? shot.ruolo !== expectedRole : !['rilievo', 'verifica'].includes(shot.ruolo as string))) return false
   if (shot.scattata_il !== undefined && (typeof shot.scattata_il !== 'string' || !dateOnly.test(shot.scattata_il) ||
@@ -214,7 +249,8 @@ function validShot(shot: Record<string, unknown>, index: number, serie: boolean)
 export async function handle(request: Request, context: Context) {
   if (request.method !== 'POST') return refuse(405, 'Metodo non consentito.')
   const path = new URL(request.url).pathname
-  const reviewing = path.endsWith('/revisione')
+  const reviewing = /\/revisione(?:\/(elenco|stato))?$/.exec(path)
+  const action = reviewing?.[1]
   const surveying = /\/rilievo(?:\/(stato|carica|conferma))?$/.exec(path)
   let data
   try {
@@ -224,18 +260,21 @@ export async function handle(request: Request, context: Context) {
   } catch {
     return refuse(400, 'La scheda contiene dati non validi.')
   }
-  if (!isObject(data) || typeof data.id !== 'string' || !uuid.test(data.id)) {
-    return refuse(400, reviewing ? 'Inserisci l’ID della foto da Supabase Studio.' : 'La scheda contiene dati non validi.')
-  }
+  if (!isObject(data)) return refuse(400, 'La scheda contiene dati non validi.')
   try {
-    if (reviewing) return await review(data.id, data.versione, context)
-    if (surveying) return await survey(data.id, clean(data), surveying[1] ?? 'registra', context)
-    return path.endsWith('/conferma') ? await confirm(data.id, context) : await register(clean(data), context)
+    if (action === 'elenco') return await reviewList(data, context)
+    const id = data.id
+    if (typeof id !== 'string' || !uuid.test(id)) {
+      return refuse(400, reviewing && !action ? 'Inserisci l’ID della foto da Supabase Studio.' : 'La scheda contiene dati non validi.')
+    }
+    if (reviewing) return action === 'stato' ? await reviewState(id, data.stato, context) : await review(id, data.versione, context)
+    if (surveying) return await survey(id, clean(data), surveying[1] ?? 'registra', context)
+    return path.endsWith('/conferma') ? await confirm(id, context) : await register(clean(data), context)
   } catch (error) {
     const code = (error as { code?: unknown }).code
-    if (!reviewing && typeof code === 'string' && /^(22|23)/.test(code)) return refuse(400, 'La scheda contiene dati non validi.')
+    if (typeof code === 'string' && /^(22|23)/.test(code)) return refuse(400, 'La scheda contiene dati non validi.')
     console.error('contributi:', code ?? '', error instanceof Error ? error.message : 'errore del database')
-    if (reviewing) return refuse(500, 'Impossibile aprire la foto. Riprova tra poco.')
+    if (reviewing) return refuse(500, action ? 'Richiesta non riuscita. Riprova tra poco.' : 'Impossibile aprire la foto. Riprova tra poco.')
     return refuse(500, 'Invio non riuscito. Riprova tra poco: i dati inseriti restano nella scheda.')
   }
 }

@@ -1,0 +1,51 @@
+name: Controlli
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    # The last four patterns bring back what the tests read from docs/.
+    paths:
+      - '**'
+      - '!**.md'
+      - '!docs/**'
+      - 'docs/riferimenti/**'
+      - 'docs/verifica-fronti/**'
+      - 'docs/strati/metro.json'
+      - 'docs/informativa.env'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: controlli-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controlla:
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      # On a pull request HEAD is the merge commit and HEAD^1 the base.
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run check:world
+      - name: Vede se cambiano le pagine del sito
+        id: sito
+        run: |
+          if git diff --name-only HEAD^1 HEAD | grep -qE '^([a-z]+\.html|src/site/|scripts/(site-check|browser|atlante-web|riferimenti|settori|copertura-raccolta)\.mjs|tests/.*-browser\.mjs|vite\.config\.ts|package(-lock)?\.json|\.github/|docs/riferimenti/)'; then
+            echo cambia=si >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.sito.outputs.cambia == 'si'
+        run: npm run build && npm run check:site
+        env:
+          SENZA_CITTA: '1'

@@ -1,5 +1,5 @@
 import type { Area } from '../areas.ts'
-import { gameHref, reportHref, type View } from './links.ts'
+import { gameHref, photoHref, reportHref, type View } from './links.ts'
 
 type Kind = 'frontale' | 'scorcio' | 'alto' | 'dettaglio'
 type Photo = {
@@ -328,8 +328,9 @@ function start(data: Atlas) {
     }
     detail.append(counts, node('h4', 'Sul posto'), node('p', place.sopralluogo))
     const actions = node('div', '', 'actions')
-    actions.append(anchor('Contribuisci qui →', reportHref({ name: place.nome, reference: place.id, view: place.gioco, kind: 'foto' }), 'button primary'))
+    actions.append(anchor('Fotografa qui →', photoHref({ reference: place.id }), 'button primary'))
     if (place.gioco) actions.append(anchor('Vedi nel gioco ↗', gameHref(place.gioco), 'button secondary'))
+    actions.append(anchor('Segnala un errore', reportHref({ name: place.nome, reference: place.id, view: place.gioco }), 'quiet-link'))
     detail.append(actions)
     const current = place.shots.filter(ref => !data.photos[ref.id].storica)
     const historical = place.shots.filter(ref => data.photos[ref.id].storica)
@@ -377,7 +378,7 @@ function start(data: Atlas) {
       panel.append(node('h3', 'Luoghi del settore'))
       if (list.length) panel.append(placeList(list))
       else panel.append(node('p', cell.places.length ? 'Nessun luogo corrisponde al filtro.' : 'Cerchiamo riferimenti da terra per questo settore. Puoi indicare una via o un edificio da documentare.'))
-      panel.append(anchor('Contribuisci in questo settore →', reportHref({ name: cell.nome, reference: 'settore-' + cell.key, view: cell.gioco, kind: 'foto' }), 'button secondary'))
+      panel.append(anchor('Fotografa in questo settore →', photoHref({ reference: 'settore-' + cell.key }), 'button secondary'))
     } else if (selected) {
       panel.append(button('← Tutta la città', () => chooseSector(), 'text-link'), placeDetail(selected))
     } else {
@@ -394,7 +395,7 @@ function start(data: Atlas) {
         priorities.append(item)
       }
       panel.append(priorities)
-      panel.append(anchor('Hai una zona in mente? →', './segnala.html?tipo=foto', 'text-link'))
+      panel.append(anchor('Hai una zona in mente? →', photoHref(), 'text-link'))
       panel.append(node('p', 'Mappa aggiornata al ' + data.checkedOn.split('-').reverse().join('/') + '.', 'map-credit'))
     }
   }

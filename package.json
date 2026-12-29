@@ -20,7 +20,7 @@
     "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:flight": "node scripts/flight-check.mjs",
-    "check:site": "node scripts/site-check.mjs && node tests/rilievo-browser.mjs",
+    "check:site": "node scripts/site-check.mjs && node --experimental-strip-types tests/fotografa-browser.mjs && node --experimental-strip-types tests/revisione-browser.mjs",
     "check:collection": "node scripts/collection-check.mjs"
   },
   "dependencies": {

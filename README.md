@@ -132,7 +132,7 @@ npm run preview -- --host 0.0.0.0
 Dal sito apri **Contribuisci** e scegli da dove cominciare.
 
 - **Trova cosa fotografare** porta alla mappa dei luoghi che hanno bisogno di foto.
-- **Fotografa la città** apre la mappa, la fotocamera e la galleria per le serie di foto.
+- **Fotografa la città** apre la mappa, la fotocamera e la galleria per inviare le foto.
 - **Segnala un errore o un’idea** raccoglie correzioni, problemi tecnici e suggerimenti.
 
 ![Pagina Contribuisci, con le tre strade e la mappa fotografica](docs/volo/sito-contribuisci.jpg)
@@ -145,27 +145,17 @@ I riferimenti con **Posizione di zona** aprono un’inquadratura di orientamento
 
 ![Mappa dei riferimenti fotografici, con la copertura dei settori di Cosenza](docs/volo/sito-mappa.jpg)
 
-Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco o preparare una segnalazione con **Contribuisci qui**. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente. La scheda si può copiare o scaricare come testo.
-
-Con **Allega una foto** puoi scattare dal telefono o scegliere un file JPEG, PNG, WebP, HEIC o AVIF (se il browser lo supporta) fino a 30 MB. Data, direzione e coordinate GPS si compilano da sole quando sono nei metadati della foto. Se mancano la data o le coordinate, il modulo lo segnala. Puoi scrivere le coordinate, usare la posizione attuale o toglierle dalla scheda, e indicare come essere accreditato. Alcuni telefoni tolgono il GPS dalle foto scelte o scattate dal browser. Inviando il contributo autorizzi Cosenza3d a conservare privatamente l’originale e a utilizzare la foto per la revisione e la creazione di texture.
-
-**Scarica scheda con foto** prepara sul dispositivo un file ZIP con la segnalazione, l’originale e una copia JPEG per la revisione, senza i metadati dello scatto e con lato lungo fino a 4096 pixel. L’originale conserva i dati incorporati nel file ricevuto, comprese eventuali coordinate GPS. Puoi condividere lo ZIP con chi lavora al progetto.
-
-Per documentare una facciata con più scatti segui la [guida alle riprese](docs/riprese.md). Con la raccolta attiva, **Prepara un rilievo fotografico** permette di ordinare da 2 a 60 foto, annotare misure e parti nascoste e riservare alcune viste alla verifica. Puoi riprendere l’invio dal tuo account nello stesso browser entro sette giorni. [Condizioni d’uso e privacy](privacy.html) · [Limiti e collaudo](docs/raccolta.md#invio-di-un-rilievo)
-
-Nel collaudo locale puoi inviare una segnalazione come ospite. Per le foto scegli **Accedi**, entra con un codice email e indica un nome o pseudonimo per i crediti. Torna alla scheda per inviarla e conserva il codice di conferma. In **I miei contributi** trovi le schede inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. [Collaudo locale](docs/raccolta.md#provare-in-locale) · [Accesso da telefono](docs/volo/raccolta-accesso-mobile.jpg) · [Attivazione sul sito pubblico](docs/raccolta.md#attivare-la-raccolta-sul-sito-pubblico)
-
-[Scheda fotografica](docs/volo/scheda-fotografica.jpg) · [Scheda da telefono](docs/volo/scheda-fotografica-mobile.jpg)
+Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco, aprire **Fotografa qui** o segnalare un errore. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente in una segnalazione. La segnalazione è solo testo: si invia come ospite o con un account, e con la raccolta spenta si scarica o si copia. Per le foto c’è un solo percorso, **Fotografa la città**. In **I miei contributi** trovi le schede inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. [Privacy e condizioni d’uso](privacy.html) · [Come funziona la raccolta](docs/raccolta.md)
 
 ### Fotografare un palazzo o una strada
 
-Da [Fotografa la città](fotografa.html) puoi iniziare senza account. Consenti la posizione per centrare la mappa o tocca un palazzo. La fotocamera richiede HTTPS o `localhost`. Evita volti, targhe e interni privati. Agli attraversamenti fermati e abbassa il telefono.
+Da [Fotografa la città](fotografa.html) puoi iniziare senza account. Consenti la posizione per centrare la mappa o tocca un palazzo. Quelli in ambra hanno bisogno di foto. La fotocamera richiede HTTPS o `localhost`. Evita volti, targhe e interni privati. Agli attraversamenti fermati e abbassa il telefono. Per il metodo di ripresa segui la [guida alle riprese](docs/riprese.md).
 
 - **Libera** parte con uno scatto. Puoi aggiungere un altro angolo.
 - **Palazzo** ti guida in quattro viste, da sinistra, di fronte, da destra e vicino al piano terra. **Strada** propone una passeggiata di 100 m. Con un buon segnale GPS il telefono può scattare mentre ti sposti, ogni 2–3 m in Strada e quando ti fermi in Palazzo. Puoi sempre scattare a mano e terminare prima.
-- **Carica dalla galleria** raggruppa le foto per data, ora e luogo. Se manca la posizione, scegli il palazzo una volta per serie. Puoi inviare anche foto di data ignota.
+- **Carica dalla galleria** raggruppa le foto per data, ora e luogo. Se manca la posizione, scegli il palazzo una volta per serie, o una volta per tutte. Puoi inviare anche foto di data ignota.
 
-Con l’invio disattivato puoi scaricare uno ZIP privato di copie JPEG e metadati. Nei collaudi con la raccolta attiva, accedi all’invio con Google o con un codice email. La bozza resta nel browser per sette giorni. Il sistema riserva una foto ogni otto alla verifica. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche) · [Lettura con `npm run serie`](docs/serie.md)
+Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La bozza resta nel browser per sette giorni e il sistema riserva una foto ogni otto alla verifica. Se l’invio è disattivato scarichi uno ZIP privato di copie JPEG e metadati. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche) · [Lettura con `npm run serie`](docs/serie.md)
 
 Per elaborare insieme le serie estratte, `npm run serie -- .cache/raccolta/` cerca il muro e misura piani e campate su più foto. [La guida](docs/serie.md) spiega come leggere le eccezioni e usare `--applica` per aggiungere i nuovi prospetti agli edifici generici. [Risultati e limiti sui contributi di Corso Mazzini e piazzetta dei Due Leoni](docs/serie-contributi.md)
 

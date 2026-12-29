@@ -3,7 +3,6 @@
 // For pages outside the game use name=pagina:contribuisci.html?settore=d1
 // name=prestazioni captures the results after a full 90-second flight.
 // ORA=17:30 sets the time of day and GIORNO=2026-03-08 the date.
-// REPORT_PHOTO=<file> attaches a photo to a screenshot of segnala.html.
 import { preview } from 'vite'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -16,27 +15,19 @@ export { timeQuery }
 
 const tour=[0,9,18,26,34,41,46,52,60,68,75,82,90].map(t=>['volo-'+String(t).padStart(2,'0'),String(t)])
 
-async function siteView(page, base, value, path, phoneMode) {
+async function siteView(page, base, value, path) {
   const target=new URL(value.slice(7),base)
   if (target.origin!==new URL(base).origin) throw new Error('URL della pagina non locale')
   await page.goto(target.href)
   if (target.pathname.endsWith('/contribuisci.html')) await page.waitForFunction(()=>document.body.dataset.atlasReady==='true')
   if (target.pathname.endsWith('/fotografa.html')) await page.locator('#photo-map[data-ready]').waitFor()
-  const reportPhoto=target.pathname.endsWith('/segnala.html') && process.env.REPORT_PHOTO
-  if (reportPhoto) {
-    await page.locator('#photo-file').setInputFiles(reportPhoto)
-    await page.locator('#photo-preview').waitFor({state:'visible'})
-  }
   await page.evaluate(async ()=>{
     await document.fonts.ready
     const images=[...document.images].filter(img=>img.hasAttribute('src'))
     for (const img of images) img.loading='eager'
     await Promise.all(images.map(img=>img.decode()))
   })
-  if (reportPhoto && phoneMode) await page.evaluate(id=>{
-    (document.getElementById(id) || document.getElementById('photo-section')).scrollIntoView({block:'start'})
-  },target.hash.slice(1))
-  await page.screenshot({path,quality:90,fullPage:!!reportPhoto && !phoneMode})
+  await page.screenshot({path,quality:90})
 }
 
 async function gameView(page, value) {
@@ -110,7 +101,7 @@ export async function captureViews(out, views, { photographic=false }={}) {
       for (const [name,value] of views) {
         const path=join(out,name+'.jpg')
         if (!photographic && value.startsWith('pagina:')) {
-          await siteView(page,base,value,path,phoneMode)
+          await siteView(page,base,value,path)
           if (renderError) throw renderError
           playing=null
           continue

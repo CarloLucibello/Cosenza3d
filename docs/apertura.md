@@ -7,7 +7,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 | Indirizzo | `https://carlolucibello.github.io/cosenza3d-play/` | Un dominio proprio, da scegliere prima di configurare il resto. Chi ha già un account dovrà accedere di nuovo e perderà le bozze non inviate. |
 | Email di accesso | `cosenza3d@gmail.com`, tramite Gmail | Un servizio di invio con il dominio verificato |
 | Accesso | Codice via email, poi [Google e Facebook](#google-e-facebook) | Anche la verifica del marchio su Google |
-| Iscrizioni | Aperte | Aperte, con un controllo anti-bot alla registrazione |
+| Iscrizioni | Aperte | Aperte, con il [controllo anti-bot](#controllo-anti-bot) alla richiesta del codice |
 | Informativa | [Bozza](informativa.env) da confermare | Testo riletto da una persona esperta |
 | Backup | Facoltativo, ogni notte su un computer sempre acceso | Attivo, su un disco cifrato |
 | Traffico | GitHub Pages ha un limite indicativo di [100 GB al mese](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), circa 5.600 avvii da telefono o 3.400 da computer | Decidere se serve un altro servizio |
@@ -20,7 +20,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 4. In **Sign In / Providers** lascia attivi **Allow new users to sign up**, il provider **Email** e la conferma dell’indirizzo.
 5. Dopo il tuo primo accesso al sito, aggiungi il tuo account a `revisori`. [Revisionare i contributi](raccolta.md#revisionare-i-contributi)
 
-Con le iscrizioni aperte chiunque trovi il sito può registrarsi e caricare foto. Valgono i [limiti per account](raccolta.md#registrazione-e-archivio), ma non c’è un tetto complessivo, e le 30 email all’ora sono condivise fra tutti. In caso di abusi disattiva **Allow new users to sign up**: chi è già iscritto continua a entrare, gli altri leggono «Impossibile inviare il codice» e puoi aggiungerli da **Authentication → Users**.
+Con le iscrizioni aperte chiunque trovi il sito può registrarsi e caricare foto. Valgono i [limiti per account](raccolta.md#registrazione-e-archivio) e un tetto complessivo di 50 GB sull’archivio: quando è raggiunto il sito rifiuta nuove foto e le bozze restano sul dispositivo. La revisione mostra lo spazio occupato e lo evidenzia oltre l’80%. Le email di accesso sono 30 all’ora, condivise fra tutti: pochi tentativi automatici bastano a esaurirle e a bloccare chi vuole entrare, perciò prima dell’apertura attiva il [controllo anti-bot](#controllo-anti-bot). Per ogni indirizzo Supabase aspetta comunque un minuto fra un codice e l’altro. In caso di abusi disattiva **Allow new users to sign up**: chi è già iscritto continua a entrare, gli altri leggono «Impossibile inviare il codice» e puoi aggiungerli da **Authentication → Users**.
 
 ### Google e Facebook
 
@@ -36,6 +36,29 @@ Il sito mostra solo i pulsanti elencati in `VITE_SUPABASE_PROVIDERS`: aggiungi u
    gh variable set VITE_SUPABASE_PROVIDERS --body 'google,facebook'
    gh workflow run publish.yml --ref main
    ```
+
+### Controllo anti-bot
+
+Senza un controllo, un programma può chiedere codici a ripetizione e consumare le 30 email all’ora. [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) è gratuito e quasi sempre invisibile. Il sito lo carica solo quando qualcuno usa il modulo email, e solo se esiste `VITE_TURNSTILE_SITE_KEY`. Senza la variabile non cambia nulla e il sito non contatta Cloudflare. Esegui i passaggi **in quest’ordine**.
+
+1. In Cloudflare, nella pagina **Turnstile**, scegli **Add widget**. Indica un nome, per esempio `Cosenza3d`, come hostname `carlolucibello.github.io` e la modalità **Managed**. Copia la **site key**, che è pubblica, e la **secret key**, che resta fuori da Git, issue e chat.
+2. Imposta la site key e ripubblica.
+
+   ```sh
+   gh variable set VITE_TURNSTILE_SITE_KEY --body '<site key>'
+   gh workflow run publish.yml --ref main
+   ```
+
+   A pubblicazione finita apri `account.html`, scrivi un indirizzo nel modulo email e controlla che il sito carichi lo script da `challenges.cloudflare.com`.
+3. Solo adesso, in Supabase, apri **Project Settings → Authentication → Bot and Abuse Protection**. Attiva **Enable CAPTCHA protection**, scegli **Cloudflare Turnstile**, incolla la secret key e salva. [Guida Supabase](https://supabase.com/docs/guides/auth/auth-captcha)
+4. Prova la richiesta del codice con un indirizzo nuovo e l’accesso con Google.
+
+**Perché questo ordine.** Dopo il passaggio 3 Supabase rifiuta ogni richiesta di codice senza token. Se il sito pubblicato non lo invia ancora, nessuno entra con l’email finché non lo pubblichi. Per spegnere il controllo fai il contrario: prima disattivalo in Supabase, poi esegui `gh variable delete VITE_TURNSTILE_SITE_KEY` e ripubblica.
+
+- **Dove serve il token.** Solo nella richiesta del codice. Inserire il codice, entrare con Google o Facebook e rinnovare la sessione non lo richiedono, secondo il [codice di Supabase Auth](https://github.com/supabase/auth/blob/master/internal/api/api.go). Il sito chiede un token nuovo a ogni codice, perché vale una volta sola e per cinque minuti.
+- **Se lo script non si carica**, per un blocco dei contenuti o perché Cloudflare non risponde, chi usa l’email legge un avviso e può entrare con Google o Facebook.
+- **Nuovo dominio.** Aggiungilo agli hostname del widget in Cloudflare prima di pubblicare.
+- **Informativa.** Chi usa l’email manda dati del browser a Cloudflare: aggiungilo ai fornitori e ai trasferimenti in [informativa.env](informativa.env).
 
 ## 2. Attivare il backup giornaliero
 
@@ -93,7 +116,7 @@ Per il database segui [Backup e ripristino](raccolta.md#backup-e-ripristino). Pe
 
 ## 3. Aggiornare i servizi online
 
-Il 28 dicembre 2026 il database ha tutte le migrazioni fino a `20261228150000_serie_fotografiche`, la funzione della #111 e le regole CORS del bucket con `GET`, che serve per rivedere le foto dal sito.
+Il 29 dicembre 2026 il database ha tutte le migrazioni fino a `20261229120000_raccolta_semplice`, la funzione della #123 e le regole CORS del bucket con `GET`, che serve per rivedere le foto dal sito.
 
 A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applica le migrazioni, pubblica la funzione e aggiorna le regole CORS con i comandi di [Servizi online](raccolta.md#servizi-online). `npx supabase@3.8.0 migration list --remote=<codice-progetto>` mostra che cosa manca.
 

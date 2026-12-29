@@ -87,11 +87,7 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
   assert.deepEqual(await server('select autore from contributi where id = $1', [text.id]), [{ autore: null }])
 })
 
-test('i consensi registrati sono quelli mostrati nella scheda', async () => {
-  const rows = await server("select testo from testi_consenso where versione in ('2026-12-27', '2026-12-28-rilievi')")
-  const form = readFileSync(new URL('../segnala.html', import.meta.url), 'utf8')
-  assert.equal(rows.length, 2)
-  for (const { testo } of rows) assert.ok(form.includes(testo), testo)
+test('il consenso registrato è quello mostrato in Fotografa la città', async () => {
   const [series] = await server("select testo from testi_consenso where versione = '2026-12-28-serie'")
   assert.ok(readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8').includes(series.testo))
 })
@@ -236,8 +232,8 @@ test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni 
   await server('delete from contributi where rilievo')
 })
 
-test('le serie hanno tetti distinti di 30 invii e due gigabyte nelle 24 ore', async () => {
-  for (let i = 0; i < 30; i++) assert.equal((await registerSurvey(series(1000, 1), anna)).stato, 'in_attesa')
+test('le serie hanno tetti distinti di 60 invii e due gigabyte nelle 24 ore', async () => {
+  for (let i = 0; i < 60; i++) assert.equal((await registerSurvey(series(1000, 1), anna)).stato, 'in_attesa')
   assert.deepEqual(await registerSurvey(series(1000, 1), anna), { errore: 'limite' })
   await server('delete from contributi where rilievo')
 
@@ -245,4 +241,75 @@ test('le serie hanno tetti distinti di 30 invii e due gigabyte nelle 24 ore', as
   for (let i = 0; i < 3; i++) assert.equal((await registerSurvey({ ...large, id: randomUUID(), foto: large.foto.map(f => ({ ...f, id: randomUUID() })) }, anna)).stato, 'in_attesa')
   assert.deepEqual(await registerSurvey({ ...large, id: randomUUID(), foto: large.foto.map(f => ({ ...f, id: randomUUID() })) }, anna), { errore: 'limite' })
   await server('delete from contributi where rilievo')
+})
+
+const single = manifest => ({ ...manifest, foto: manifest.foto.map(({ byte_revisione, ...file }) => file) })
+
+test('una foto senza copia di revisione usa l’originale ed è ammessa solo nelle serie in jpg', async () => {
+  const manifest = series(1000, 2)
+  manifest.foto[1].byte_revisione = 800
+  manifest.foto[0] = single({ foto: [manifest.foto[0]] }).foto[0]
+  assert.equal((await registerSurvey(manifest, anna)).stato, 'in_attesa')
+  const [alone, pair] = manifest.foto.map(f => f.id)
+  assert.deepEqual(await server('select id, chiave_originale, chiave_revisione from foto where contributo = $1 order by ordine', [manifest.id]), [
+    { id: alone, chiave_originale: `originali/${alone}.jpg`, chiave_revisione: `originali/${alone}.jpg` },
+    { id: pair, chiave_originale: `originali/${pair}.jpg`, chiave_revisione: `revisione/${pair}.jpg` },
+  ])
+  await invalid(photo((await contribution(anna)).id, anna, { byte_revisione: null }))
+  await invalid(registerSurvey(single(survey()), anna))
+  const png = single(series(1000, 1))
+  png.foto[0].formato = 'png'
+  await invalid(registerSurvey(png, anna))
+
+  const etags = (...args) => server('select fissa_file_rilievo($1, $2, $3, $4, $5) as ok', [manifest.id, anna, ...args]).then(([row]) => row.ok)
+  assert.equal(await etags(alone, 'a', null), true)
+  assert.deepEqual(await server('select etag_originale, etag_revisione from foto where id = $1', [alone]), [{ etag_originale: 'a', etag_revisione: 'a' }])
+  assert.equal(await etags(alone, 'a', null), true)
+  assert.equal(await etags(alone, 'b', null), false)
+  assert.equal(await etags(pair, 'a', 'b'), true)
+  assert.equal(await etags(pair, 'a', 'c'), false)
+  const [{ risultato }] = await server('select conferma_foto_rilievo($1, $2, $3) as risultato', [manifest.id, anna, alone])
+  assert.ok(risultato.foto[0].caricata_il)
+  assert.deepEqual(await server('select etag_originale, etag_revisione from foto where id = $1', [alone]), [{ etag_originale: null, etag_revisione: null }])
+  await server('delete from contributi where rilievo')
+})
+
+test('i volumi contano un solo file per foto', async () => {
+  assert.deepEqual(await registerSurvey(single(series(30_000_000, 21)), anna), { errore: 'volume' })
+  for (let i = 0; i < 3; i++) assert.equal((await registerSurvey(single(series(30_000_000, 20)), anna)).stato, 'in_attesa')
+  assert.deepEqual(await registerSurvey(single(series(30_000_000, 20)), anna), { errore: 'limite' })
+  await server('delete from contributi where rilievo')
+})
+
+test('il tetto dell’archivio conta tutte le foto registrate, anche in arrivo, e si cambia con una riga', async () => {
+  const defineLimit = bytes => db.exec(`create or replace function public.limite_archivio() returns bigint
+    language sql stable set search_path = '' as $$ select ${bytes}::bigint $$`)
+  const volume = async () => Number((await server('select volume_archivio() as volume'))[0].volume)
+  const legacyIds = []
+  const legacy = bytes => ({
+    id: legacyIds[legacyIds.push(randomUUID()) - 1], tipo: 'foto', luogo: 'Piazza Duomo',
+    foto: { formato: 'jpg', byte_originale: bytes, byte_revisione: bytes, larghezza: 320, altezza: 240, credito: 'Anna', consenso: '2026-12-27' },
+  })
+  const register = dati => server('select registra_contributo($1, $2, null) as risultato', [dati, anna]).then(([row]) => row.risultato)
+  assert.equal(Number((await server('select limite_archivio() as limite'))[0].limite), 50_000_000_000)
+  const used = await volume()
+  await defineLimit(used + 5000)
+  try {
+    const first = series(1000, 2)
+    assert.equal((await registerSurvey(first, anna)).stato, 'in_attesa')
+    assert.equal(await volume(), used + 4000)
+    assert.deepEqual(await registerSurvey(series(1000, 1), anna), { errore: 'archivio' })
+    assert.deepEqual(await register(legacy(600)), { errore: 'archivio' })
+    assert.equal((await registerSurvey(first, anna)).stato, 'in_attesa')
+    assert.equal((await registerSurvey(single(series(900, 1)), bruno)).stato, 'in_attesa')
+    assert.deepEqual(await registerSurvey(single(series(101, 1)), bruno), { errore: 'archivio' })
+    assert.equal((await register({ id: randomUUID(), tipo: 'tecnico', descrizione: 'Solo testo' })).stato, 'ricevuto')
+    await server('delete from contributi where rilievo')
+    assert.equal((await register(legacy(2400))).stato, 'in_attesa')
+    assert.deepEqual(await register(legacy(2400)), { errore: 'archivio' })
+  } finally {
+    await defineLimit(50_000_000_000)
+    await server('delete from contributi where id = any($1)', [legacyIds])
+    await server('delete from contributi where rilievo')
+  }
 })
