@@ -2,6 +2,7 @@ import { connectedWater } from './acque.ts'
 import { contains, city } from './areas.ts'
 import { near as besideDuomo } from './duomo/piazza.ts'
 import { clamp, sampleGrid, type Ground, type Network } from './geo.ts'
+import { levelTrack } from './places/ovest/pista.ts'
 import type { Lattice } from './riverbed.ts'
 import { roadSpans, type RoadKind } from './roadSurface.ts'
 import { cos, sin, length, x0, z0 } from './westRamp.ts'
@@ -14,6 +15,7 @@ export function streetTerrain(base:Ground,[center,link,west,...outer]:Network[],
   const rivers=[center,west,link,...outer].flatMap(n=>n.rivers)
   const terrain=connectedWater(rivers,base)
   if (styles) gradeRoads(terrain.survey,roads,styles)
+  levelTrack(terrain.survey)
   return {...terrain,roads,rivers}
 }
 

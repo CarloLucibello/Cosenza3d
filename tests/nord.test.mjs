@@ -9,6 +9,7 @@ import { Flight, neutral } from '../src/flight.ts'
 import { landscape } from '../src/geo.ts'
 import { locationName, northVisits } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
+import { deck, quay, uv } from '../src/places/nord/vaglio-lise-comune.ts'
 import { streetDetails } from '../src/streets.ts'
 import { forest, trunks } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
@@ -104,6 +105,22 @@ test('Si vola fra la zona nord e il resto della città, ma non oltre il limite a
   // Rende continues the district: it starts further west and ends before its eastern side.
   assert.ok(fly(-900,-4200,0).z< -4400)
   assert.equal(fly(300,-4200,0).z,north.z-north.depth/2)
+})
+
+test('A Vaglio Lise si passa dall’atrio alla seconda pensilina dietro i respingenti',()=>{
+  const footway=walkingSurface({area:city,ground,floor,buildings:models.obstacles,barriers:[],bridges:[],furniture:[],trees:[]})
+  const at=(u,v)=>footway(...uv(u,v))
+  for (const u of [-75.27,-49.82]) {
+    assert.equal(at(u,96),deck)
+    for (let j=1;j<=200;j++) assert.equal(at(u,97+j/10),quay)
+  }
+  for (let u=-175;u<=-45;u++) assert.equal(at(u,109),quay)
+  for (const v of [108,112.4]) {
+    assert.equal(at(-44.25,v),-Infinity)
+    assert.equal(at(-43,v),-Infinity)
+    const bed=at(20,v)
+    assert.ok(Number.isFinite(bed) && bed<quay)
+  }
 })
 
 test('Le partenze a nord sono libere, in volo e a piedi',()=>{

@@ -16,7 +16,7 @@ export const coverReader=(bits:Uint8Array)=>(x:number,z:number)=>{
 }
 
 /** The floors made by hand in a scene that does not have its terrain yet: the faces that look up, up to a step from the ground. */
-export function coveredGround(scene:THREE.Object3D,ground:Ground) {
+export function coveredGround(scene:THREE.Object3D,ground:Ground,afterSelection?:(()=>void)[]) {
   const bits=new Uint8Array(columns*rows/8), p=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()], side=new THREE.Vector3(), up=new THREE.Vector3()
   scene.updateMatrixWorld(true)
   const visit=(o:THREE.Object3D)=>{
@@ -40,7 +40,10 @@ export function coveredGround(scene:THREE.Object3D,ground:Ground) {
         }
       }
     }
-    o.children.forEach(visit)
+    for (const child of o.children) {
+      if (afterSelection && child.userData.extraPaving) afterSelection.push(()=>visit(child))
+      else visit(child)
+    }
   }
   visit(scene)
   // Keep the original mask for the seeded tree selection. Later paving must not reshuffle distant trees.
@@ -69,10 +72,10 @@ export function coverPolygons(bits:Uint8Array,pieces:{ring:Point[]}[],covered:(x
 }
 
 /** The place, height and lens of a photograph: pose is x, y, z, azimuth, pitch. */
-export type Camera={pose:number[], size:number[], fov:number}
+export type Camera={pose:number[], size:number[], fov:number, soloConfronto?:boolean}
 /** Where a photograph taken from the ground shows that nothing stands: around whoever took it, and for some metres in front of the lens. `radius` is that of what would stand there. */
 export function openViews(cameras:Camera[],ground:Ground) {
-  const views=cameras.filter(({pose:[x,y,z]})=>y-ground(x,z)<8).map(({pose:[x,,z,azimuth],size:[w,h],fov})=>{
+  const views=cameras.filter(({pose:[x,y,z],soloConfronto})=>!soloConfronto && y-ground(x,z)<8).map(({pose:[x,,z,azimuth],size:[w,h],fov})=>{
     const a=azimuth*Math.PI/180
     return {x,z,dx:Math.sin(a),dz:-Math.cos(a),wide:Math.tan(fov*Math.PI/360)*w/h}
   })
