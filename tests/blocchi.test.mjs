@@ -223,3 +223,32 @@ test('Le matrici delle istanze si scrivono come pose e tornano uguali, o restano
   const sheared=new THREE.Matrix4().makeShear(.3,0,0,0,0,0)
   assert.equal(packPoses(Float32Array.from(sheared.elements),1),null)
 })
+
+test('Le campate conservano i 96 bit del prospetto, il colore e le coordinate di trim in 20 byte',async ()=>{
+  const scene=new THREE.Scene(), g=new THREE.BufferGeometry()
+  const records=[[0xffffff,0x800000,0x8080ff,0xffff80],[9,0x123456,789,0x123456],[0,2,3,0]]
+  const metres=[[8.6878662109375,-15.970947265625],[127.9998779296875,95.9998779296875],[0,-32]]
+  g.setAttribute('position',new THREE.Float32BufferAttribute([0,0,0, 1,0,0, 0,1,0],3))
+  g.setAttribute('color',new THREE.Float32BufferAttribute([1,0,0, 0,1,0, 0,0,1],3))
+  g.setAttribute('bay',new THREE.Float32BufferAttribute(records.flat(),4))
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(metres.flat(),2))
+  scene.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})))
+  trim(scene)
+  await compact(scene)
+  const {scene:result}=await game(await writeBlocks(scene,painted))
+  const {bay,uv,color,wallHi}=result.children[0].geometry.attributes
+  assert.equal(wallHi.data,color.data)
+  assert.equal((bay.array.byteLength+uv.array.byteLength+color.array.byteLength)/3,20)
+  for (let i=0;i<3;i++) {
+    const rgb=[color.getX(i),color.getY(i),color.getZ(i)], j=rgb.indexOf(1)
+    assert.equal(rgb.filter(Boolean).length,1)
+    const x=bay.getX(i), y=bay.getY(i), z=bay.getZ(i), h=wallHi.getX(i)
+    assert.deepEqual([x&0xffffff,y&0xffffff,z&0xffffff,(x>>>24)|(y>>>24)<<8|(z>>>24)<<16],records[j])
+    assert.deepEqual([uv.getX(i)/8192+(h&15)*8,uv.getY(i)/8192+(h>>4)*8-32],metres[j])
+  }
+  g.attributes.uv.array[0]=128
+  await assert.rejects(writeBlocks(scene,painted),/fuori griglia/)
+  g.attributes.uv.array[0]=0
+  g.attributes.bay.array[3]=2**24
+  await assert.rejects(writeBlocks(scene,painted),/24 bit/)
+})

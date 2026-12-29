@@ -5,7 +5,8 @@ import { Mesh, MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three'
 import { addBuildings, makeBatch, tri } from '../src/buildings.ts'
 import { Blocks } from '../src/blocchi/flusso.ts'
 import { beginnings, unpack } from '../src/blocchi/formato.ts'
-import { writeBlocks } from '../src/blocchi/scrivi.ts'
+import { trim, writeBlocks } from '../src/blocchi/scrivi.ts'
+import { compact } from '../src/compact.ts'
 import { pack } from '../src/prospetto.ts'
 import { rilievi } from '../src/rilievi.ts'
 
@@ -37,6 +38,8 @@ test('Il prospetto piatto rimane visibile durante entrambi i passaggi ai blocchi
   const scene=new Scene()
   addBuildings(scene,[{id:'fronte',ring:[[0,0],[18,0],[18,12],[0,12]],h:15,source:'LiDAR',roof:[[0,0,135]],
     profile:{era:11,use:'residential',floors:4,wall:'#ddd3bc'}}],()=>120,true)
+  trim(scene)
+  await compact(scene)
   const {index,files}=await writeBlocks(scene,()=>({bytes:new Uint8Array(),extension:'png'}))
   const staged=new Map()
   const {promise:sector,resolve:showSector}=Promise.withResolvers()

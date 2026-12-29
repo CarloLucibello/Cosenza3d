@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Place } from '../../places.ts'
 import type { Ground, Obstacle } from '../../geo.ts'
-import { FacadeKit, intonaco } from '../facciata.ts'
+import { facciata, FacadeKit, intaglio, intonaco } from '../facciata.ts'
 import { frame, offset, paint, type P2, type P3 } from '../kit.ts'
 import { salvatore } from './salvatore.ts'
 
@@ -144,8 +144,36 @@ function build(ground: Ground, _buildings: unknown, mobile = false) {
     panel('trim', 's', FZ, x, 256.6, 2.2, 4.8, 0.07, true); panel('niche', 's', FZ, x, 256.9, 1.6, 4.15, 0.13, true)
   }
   panel('trim', 's', FZ, FX, DOOR, 3.2, 253 - DOOR, 0.07, true)
-  panel('dark', 's', FZ, FX, DOOR, 2.5, 4.1, 0.13)
-  panel('niche', 's', FZ, FX, DOOR + 4.55, 2.4, 1.35, 0.13, true)
+  const door = facciata(k.details, [FX - 1.25, FZ], [FX + 1.25, FZ], DOOR)
+  panel('recess', 's', FZ, FX, DOOR, 2.5, 4.27, .13)
+  door.panel('wood', 0, .08, 2.38, 4.1, .16)
+  door.panel('recess', 0, 3.47, 2.34, .64, .18)
+  door.panel('wood', 0, 3.56, 2.16, .48, .19)
+  door.block('trim', 0, 4.4, 3.41, .15, .41)
+  for (const s of [-1, 1]) {
+    const x = s * .348
+    door.panel('inlay', x, .36, .65, 3.06, .2)
+    door.panel('wood', x, .42, .56, 1.51, .22)
+    door.panel('recess', x, .51, .43, 1.31, .24)
+    door.panel('wood', x, .57, .36, 1.18, .25)
+    for (const y of [2.03, 2.73]) intaglio(door, x, y, .58, .62, .225, ['inlay', 'recess', 'wood'])
+    for (let i = 0; i < 7; i++) {
+      const y = .4 + i * .434
+      door.panel('recess', s * .95, y, .397, .392, .21)
+      door.oval('inlay', s * .95, y + .2, .081, .084, .24, 8)
+    }
+    door.oval('inlay', x, 1.21, .078, .125, .28)
+    door.oval('wood', x, 1.21, .044, .079, .29)
+    door.block('ashlar', s * 1.385, 0, .26, 4.43, .28)
+  }
+  door.panel('recess', 0, .07, .034, 3.36, .255)
+  door.panel('aged', 0, 4.57, 2.37, 1.18, .13, 1.17)
+  door.panel('glass', 0, 4.57, 2.16, 1.07, .16, 1.06)
+  door.arch('ashlar', 0, 4.57, 1.17, .14, .29, .09)
+  for (const x of [-.68, -.3, 0, .37, .68]) {
+    const h = Math.abs(x) < .1 ? .63 : .32
+    door.oval(x < 0 ? 'aged' : 'inlay', x, 4.58 + h / 2, .24, h / 2, .18)
+  }
   window('s', FZ, FX, 256.7, 2.15, 4.3)
   panel('trim', 's', FZ, FX, 261.45, 2.9, 0.25, 0.22)
   const disc = (r: number, m: string, z: number) => k.add(m, new THREE.CircleGeometry(r, 14), new THREE.Matrix4().makeTranslation(FX, 262.4, z))

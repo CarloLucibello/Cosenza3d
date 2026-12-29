@@ -23,6 +23,7 @@ Modulo `san-domenico`: chiesa, cupola, campanile, blocco absidale, chiostro e pa
 Non ho trovato misure documentate.
 
 - Misurate sull'ortofoto (±1–2 m): asse della chiesa (azimut 75°), navata larga circa 13 m, centro della cupola circa (−57, −313), ali del chiostro di 11–13 m.
+- Nel modello la luce del portale misura 3,1 m e il rosone ha un diametro di circa 6 m. Entrambe le dimensioni sono stimate dalle foto.
 - Stimate dalle foto (±2–3 m), sopra il suolo della facciata: gronda della navata 14 m, colmo 17,3 m (il LiDAR dà gronda 16,6 m e colmo 21,1 m, usati nel modello), tamburo ottagonale largo 10,8 m, croce della cupola circa 35,5 m, cuspide del campanile circa 24 m, facciata alta circa 18 m, rosone di 6,5 m.
 - Dal LiDAR: gronde del convento (13,2 m sul cortile) e del palazzo (10,8 m). Nel chiostro il LiDAR vede le chiome degli alberi, 4 m più in alto del suolo del modello: non sono scarti da correggere.
 
@@ -37,7 +38,7 @@ La parte sud della `-3` è occupata dal corpo in pietra con frontone e dalle cap
 - Niente alberi (nelle foto cipressi e cedri coprono buona parte del lato fiume) né muro d'argine.
 - Il numero e la posizione delle finestre del convento, del palazzo e dei prospetti nascosti sono convenzionali.
 - Il palazzo a nord-ovest è semplificato; le falde seguono rettangoli interni alla sagoma, con il resto coperto in piano.
-- Decorazioni di facciata, rosone e portale semplificati. Arcate del chiostro dipinte come aperture scure, senza portico in profondità.
+- Nella vista di Benjamin Smith dell’8 marzo 2026 si leggono tre fasce per anta, ognuna con due pannelli verticali e un traverso. La posa `domenico-ante` mostra la ripartizione nel gioco. Intagli e colonnine del rosone sono semplificati. Le arcate del chiostro sono dipinte come aperture scure.
 - Provato nel gioco (build di produzione, Chrome su MacBook Pro M1): modulo caricato, edifici sostituiti, test di volo e di tocco emulato superati. Nessuna prova su telefono.
 - Sovrapposizione di circa 10 m² con la `-0` (ingombri di collisione e coperture delle cappelle).
 

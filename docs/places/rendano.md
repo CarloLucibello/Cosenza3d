@@ -51,6 +51,12 @@ Sul rilievo DTM a 1 m il terreno sull'asse della scala è a circa 265,1 m a 4 m 
 
 Le collisioni distinguono pedate e pianerottolo calpestabili, pilastri e parete delle porte, e volume soprastante le arcate. `tests/world.test.mjs` confronta le nove pedate visibili col suolo e verifica la salita e la discesa lungo i tre passaggi, fino a sotto il portico. Sul posto resta da misurare il profilo dei gradini e la quota delle due estremità dei muretti.
 
+## Piazza XV Marzo
+
+La [vista frontale](https://commons.wikimedia.org/wiki/File:Piazza_XVI_Marzo_(Cosenza)_01.jpg) e lo [scorcio laterale](https://commons.wikimedia.org/wiki/File:Piazza_XVI_Marzo_(Cosenza)_03.jpg) di Superchilum e la [vista con Telesio](https://commons.wikimedia.org/wiki/File:Cosenza_teatro_Rendano_e_monumento_a_Telesio_2.jpg) di M&A risalgono al 1° maggio 2022 (CC BY-SA 4.0). I primi due file riportano «XVI» nel titolo su Commons.
+
+Le nove pedate, profonde 42 cm con alzata di 22,5 cm, e il basamento del monumento riprendono il grigio della pietra nelle fotografie. Le quote e le collisioni restano invariate. Sulle tre finestre centrali le lunette hanno raggi chiari. La scritta «TEATRO COMUNALE A. RENDANO» usa la stessa tela delle altre insegne della città. Le pose `xv-monumento` e `xv-piazza` mostrano questi dettagli e l’insieme della piazza.
+
 ## Limiti
 
 - Il terreno sale di circa 12 m verso il retro e scende di circa 0,2 m/m sulla piazza. Il portico è a quota unica con nove gradini, il retro della scena emerge poco dal pendio.

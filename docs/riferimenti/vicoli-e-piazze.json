@@ -148,17 +148,21 @@
     "vergini": {
       "nome": "Chiesa e convento di Santa Maria delle Vergini",
       "tipo": "luogo",
-      "sagome": [],
+      "sagome": [
+        "818a24cd35684f8b-0:5",
+        "818a24cd35684f8b-0:8",
+        "818a24cd35684f8b-0:11"
+      ],
       "punto": [
-        134,
-        272
+        131,
+        274
       ],
       "gioco": [
-        64,
-        364,
-        266,
-        95,
-        -46
+        113,
+        288.29,
+        272.3,
+        93,
+        15
       ],
       "sopralluogo": "Dalla strada entrare fino al sagrato e riprendere i due portali con la stessa focale."
     },

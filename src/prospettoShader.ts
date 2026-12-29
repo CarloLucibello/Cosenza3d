@@ -19,15 +19,18 @@ const doors=['#4a3426','#33363a','#5a4a3a','#6d7378']
 const garages=['#d8d6d0','#8d9094','#6d4d36','#3f5545','#b9b3a6','#7b7e80']
 
 export const vertexDeclarations=(relief:boolean)=>/* glsl */`
-  attribute vec4 bay;
+  attribute highp uvec3 bay;
+  attribute float wallHi;
   flat varying vec4 vBay;
   varying vec2 vWall;
   varying vec3 vWorld;
   ${relief?'attribute float setback; flat varying float vSetback;':''}
 `
 export const vertexBody=(relief:boolean)=>/* glsl */`
-  vBay=bay;
-  vWall=uv;
+  uint last=(bay.x>>24u) | ((bay.y>>24u)<<8u) | ((bay.z>>24u)<<16u);
+  vBay=vec4(bay & 0xffffffu,last);
+  uint hi=uint(wallHi);
+  vWall=(uv+vec2(hi & 15u,hi>>4u)*65536.)/8192.-vec2(0.,32.);
   vWorld=(modelMatrix*vec4(transformed,1.)).xyz;
   ${relief?'vSetback=setback;':''}
 `

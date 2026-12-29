@@ -23,17 +23,20 @@
     "gaetano": {
       "nome": "Chiesa di San Gaetano",
       "tipo": "luogo",
-      "sagome": [],
+      "sagome": [
+        "fcc7662e4a8c46dd-2:3",
+        "fcc7662e4a8c46dd-2:5"
+      ],
       "punto": [
-        168,
-        -169
+        202,
+        -134
       ],
       "gioco": [
-        192,
-        326,
-        -103,
-        340,
-        -45
+        178,
+        243,
+        -137,
+        100,
+        16
       ],
       "sopralluogo": "Riprendere il portale dopo il restauro e misurare il dislivello tra strada e sagrato."
     },

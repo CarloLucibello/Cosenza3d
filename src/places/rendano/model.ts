@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { Kit, frame, offset, paint, type P2, type P3 } from '../kit.ts'
+import { poster } from '../ovest/insegne.ts'
 import { monuments } from './monuments.ts'
 
 // u: along the main axis towards the square (azimuth 52°), v: to the right (south-east), heights above the portico floor.
@@ -131,11 +132,12 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
     for (const d of [-1.3, 1.3]) panel('salmon', front(0), s + d, 1.1, 14.8, 16)
     panel('tan', front(0), s, 0.9, 14.85, 15.95, 0.12, 0.45)
   }
-  // Inscription "TEATRO COMUNALE A. RENDANO" as letter blocks.
-  let letter = -4.6
-  for (const word of [6, 8, 2, 7]) {
-    for (let i = 0; i < word; i++, letter += 0.36) panel('slate', front(0), letter, 0.2, 16.62, 16.98, 0.07)
-    letter += 0.32
+  for (const s of [-6.1, 0, 6.1]) {
+    for (let i = 1; i < 6; i++) {
+      const a = i * Math.PI / 6, r = .98
+      k.add('white', new THREE.BoxGeometry(.061, r, .074), f.matrix(.204, Y(13.18) + .5 * r * Math.sin(a), s + .5 * r * Math.cos(a))
+        .multiply(new THREE.Matrix4().makeRotationZ(a - Math.PI / 2)))
+    }
   }
 
   for (const sign of [-1, 1]) {
@@ -307,9 +309,17 @@ function build(ground: Ground) {
   monuments(kit, ground, obstacles)
   const object = kit.build({
     cream: paint(0xf0e3c8), salmon: paint(0xe58f6a), coppi: paint(0xa7876f, 'tiles'), slate: paint(0x716a62), shade: paint(0xb56f56),
-    tan: paint(0xdcc199), white: paint(0xefebe0), stone: paint(0xbfb8a9), steps: paint(0x8e8a82, 'stone'), glass: paint(0x52606c, 'smooth'),
+    tan: paint(0xdcc199), white: paint(0xefebe0), stone: paint(0xaaa79f), steps: paint(0x77756f, 'stone'), glass: paint(0x52606c, 'smooth'),
     bronze: paint(0x5d7a69, 'smooth'),
   })
+  poster(object, f.p2(.075, 0), [Math.sin(52 * Math.PI / 180), -Math.cos(52 * Math.PI / 180)], Y(16.85), 10.77, .685,
+    'teatro-rendano', null, (g, w, h) => {
+      g.fillStyle = '#53473e'
+      g.font = 'bold ' + Math.floor(h * .88) + 'px serif'
+      g.textBaseline = 'middle'
+      g.textAlign = 'center'
+      g.fillText('TEATRO COMUNALE A. RENDANO', w / 2, h / 2, w * .98)
+    })
   return { object, obstacles }
 }
 

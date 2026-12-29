@@ -7,7 +7,7 @@ export const FACADE = { half: 11.65, nave: 6, aisle: 11.75, eave: 17.3, apex: 19
 type P2 = [number, number]
 const warm = (k: number): [number, number, number] => [k * 1.34, k * 1.31, k * 1.26]
 const AGED: [number, number, number] = [.42, .41, .4], GABLE: [number, number, number] = [1.06, 1.05, 1.03]
-const DARK = 0x262120, WOOD = 0x241c1b, PANEL = 0x3b3231, GLASS = 0x8b9aa6, IRON = 0x4a443c, LEAD = 0x1f1512
+const DARK = 0x262120, WOOD = 0x583931, PANEL = 0x80584a, GLASS = 0x8b9aa6, IRON = 0x4a443c, LEAD = 0x1f1512
 
 /** Two-centred pointed arch from the base up the jambs to the apex and down again. */
 function outline(hw: number, base: number, spring: number, apex: number, n = 6): P2[] {
@@ -54,7 +54,10 @@ function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spri
   for (let i = 0; i < panels; i++) for (let j = 0; j < rows; j++) {
     const a = x - door.hw * .93 + step * (i + .5), h = .12 + step * (j + .5), w = step * .36
     if (Math.abs(a - x) + w > half(h + w) - .08) continue
-    b.poly('dark', [0, 0, 1], [[a - w, h - w, .115], [a + w, h - w, .115], [a + w, h + w, .115], [a - w, h + w, .115]], PANEL)
+    b.box('dark', [a - w, a + w], [h - w, h + w], [.1, .128], PANEL)
+    const inset = w * .78
+    b.poly('dark', [0, 0, 1], [[a - inset, h - inset, .13], [a + inset, h - inset, .13],
+      [a + inset, h + inset, .13], [a - inset, h + inset, .13]], 0x684437)
   }
   for (const u of [x - .18, x + .18]) {
     disc(b, u, 1.24, .05, .14, 'dark', 0x5c4a38, 10)
@@ -64,6 +67,18 @@ function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spri
     const mid = (layers[k].hw + layers[k + 1].hw) / 2, c = x + side * mid
     b.box('stone', [c - .1, c + .1], [.15, l.spring - .22], [0, l.depth + .05], warm(1.1))
     b.box('stone', [c - .17, c + .17], [l.spring - .22, l.spring + .08], [0, l.depth + .1], warm(1.04))
+    b.box('stone', [c - .2, c + .2], [l.spring - .3, l.spring - .2], [0, l.depth + .13], warm(.88))
+    // Three folded leaves under the abacus, with a projecting central rib.
+    for (const i of [-1, 0, 1]) {
+      const a = c + i * .109, y = l.spring - .29, d = l.depth + .135
+      const root: V3 = [c + i * .073, y - .12, d], tip: V3 = [a + i * .024, y + .091, d + .026]
+      const rib: V3 = [a, y + .026, d + .066]
+      for (const side of [-1, 1]) {
+        const edge: V3 = [a + side * .058, y + .012, d + .019]
+        b.poly('stone', [0, 0, 1], [root, edge, rib], warm(.97))
+        b.poly('stone', [0, 0, 1], [rib, edge, tip], warm(1.16))
+      }
+    }
   })
 }
 

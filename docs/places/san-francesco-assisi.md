@@ -14,6 +14,8 @@ Modulo `san-francesco-assisi`: chiesa a tre navate con facciata neoclassica, bra
 | [Tetto San Francesco d'Assisi](https://commons.wikimedia.org/wiki/File:Tetto_San_Francesco_d%27Assisi_-_panoramio.jpg) | Salvatore Migliari | CC BY 3.0 |
 | [Chiesa di San Francesco d'Assisi (Cosenza) 01](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_d%27Assisi_(Cosenza)_01.jpg) | Superchilum | CC BY-SA 4.0 |
 | [Cosenza20231](https://commons.wikimedia.org/wiki/File:Cosenza20231.jpg) | Pianopera | CC BY-SA 4.0 |
+| [Facciata 01](https://commons.wikimedia.org/wiki/File:Cosenza,_san_francesco,_esterno,_facciata_01.jpg) | Sailko, 15 febbraio 2023 | CC BY-SA 4.0 |
+| [Chiesa di San Francesco d'Assisi](https://commons.wikimedia.org/wiki/File:Chiesa_san_Francesco_d%27Assisi_-_Cosenza.jpg) | Lupo silano 1914, 25 novembre 2015 | CC BY-SA 4.0 |
 
 ## Misure
 
@@ -24,6 +26,7 @@ Non ho trovato misure documentate. Tutto è **stimato** dalle foto, con un error
 - Abside con raggio di 7,3 m, otto gradoni alti 0,95 m, lanterna con apertura ad arco e cappello a coppi. Campanile con cella a 19,5 m e cuspide a 27,4 m sopra il suo terreno. Il braccio nord-est ha un tetto a padiglione.
 - Convento: gronda del lato nord-est a circa 11 m sul terreno del centro dell'ala (più alta verso il fiume), striscia accanto alla navata a 9,4 m sopra il piano della facciata, altre ali 5,5–8 m sopra il loro punto più alto. File di finestre ogni 3,4 m, la più alta ad arco sul fronte nord-est come nella foto dal fiume.
 - Colori: facciata crema con fascia ocra, convento grigio-crema, coppi come le case ordinarie.
+- La finestra centrale misura 2,2 m fra gli stipiti, stimati in rapporto alla larghezza del corpo centrale nella foto di Sailko. Sotto i due cornicioni si distinguono i dentelli. Per il crema rosato del prospetto la luce del 2023 è più neutra di quella radente del 2015. La posa `assisi-ordine` mostra la finestra e il timpano.
 
 ## Sagome
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
+import { facciata, intaglio } from '../facciata.ts'
 import { Kit, frame, offset, paint, type Frame, type P2, type P3 } from '../kit.ts'
 
 // Church frame: u from the west facade towards the apse, v to the south.
@@ -115,7 +116,27 @@ export default {
     arch('trim', 3.1, 4.9, 2.5, 4.8, 0.65, -0.02)
     arch('church', 2.5, 4.8, 2.0, 4.6, 0.4, -0.02)
     arch('trim', 2.0, 4.6, 1.55, 4.3, 0.25, -0.02)
-    arch('wood', 1.55, 4.3, 0, 0, 0.1, -0.02)
+    arch('oak', 1.55, 4.3, 0, 0, 0.1, -0.02)
+    const gate = facciata(k, f.p2(0, c - 1.55), f.p2(0, c + 1.55), y0)
+    for (const y of [4.57, 4.94, 5.31, 5.68, 6.05]) {
+      const half = Math.sqrt(2.325 ** 2 - (y - 4.25) ** 2) - .775
+      gate.panel('shadow', 0, y, 2 * half, .021, .128)
+    }
+    gate.block('shadow', 0, 4.17, 3.02, .087, .199, .13)
+    for (const s of [-1, 1]) {
+      const x = s * .736
+      gate.panel('shadow', x, .08, 1.425, 4.04, .16)
+      gate.panel('oak', x, .14, 1.32, 3.92, .18)
+      for (let i = 0; i < 3; i++) {
+        const y = .21 + i * 1.28
+        for (const dx of [-.3, .3]) intaglio(gate, x + dx, y + .42, .566, .782, .2, ['wood', 'shadow', 'oak'])
+        intaglio(gate, x, y, 1.17, .36, .2, ['wood', 'shadow', 'oak'])
+      }
+      for (const r of [1.71, 1.91, 2.12]) {
+        gate.block('trim', s * r, .02, .093, 4.46, .52, .23)
+        gate.block('church', s * r, 4.43, .185, .19, .56, .26)
+      }
+    }
 
     const rose = y0 + 11.7
     circle(k, 'dark', front, mid, rose, 2.45, 0.1)
@@ -123,7 +144,7 @@ export default {
       k.add('trim', new THREE.TorusGeometry(r, tube, 6, seg), f.matrix(-0.3, rose, c))
     for (let i = 0; i < 16; i++) {
       const a = i * Math.PI / 8
-      const spoke = new THREE.BoxGeometry(1.9, 0.13, 0.12).translate(1.5, 0, 0).rotateZ(a)
+      const spoke = new THREE.BoxGeometry(1.9, 0.09, 0.09).translate(1.5, 0, 0).rotateZ(a)
       k.add('trim', spoke, f.matrix(-0.25, rose, c))
       k.add('trim', new THREE.TorusGeometry(0.4, 0.07, 4, 8).translate(Math.cos(a) * 2.1, Math.sin(a) * 2.1, 0), f.matrix(-0.25, rose, c))
     }
@@ -341,7 +362,7 @@ export default {
       church: paint(0xe3c8a6), white: paint(0xf0e0c0),
       stone: paint(0xe0cba8, 'stone'), brick: paint(0xd9a484, 'stone'),
       tiles: paint(0x97826e, 'tiles'), copper: paint(0x869d91),
-      trim: paint(0xefe1c6), dark: paint(0x4a443f, 'smooth'), wood: paint(0x8a5636, 'smooth'), lead: paint(0xb4b0a4, 'roof'),
+      trim: paint(0xefe1c6), dark: paint(0x4a443f, 'smooth'), wood: paint(0xad7550, 'smooth'), oak: paint(0x89543c, 'smooth'), shadow: paint(0x4e2f26, 'smooth'), lead: paint(0xb4b0a4, 'roof'),
     })
     return { object, obstacles }
   },
