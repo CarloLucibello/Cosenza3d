@@ -30,6 +30,15 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
         working-directory: game
+      - name: Calcola l’impronta della città
+        id: citta
+        run: echo "impronta=$(node scripts/citta.mjs --impronta)" >> "$GITHUB_OUTPUT"
+        working-directory: game
+      # Building the city takes two minutes: when nothing it depends on has changed, the last one is used again.
+      - uses: actions/cache@v6
+        with:
+          path: game/.cache/citta
+          key: citta-${{ runner.os }}-${{ steps.citta.outputs.impronta }}
       - name: Assegna la versione
         # The next commit of the public repository is its N-th. Only the history is downloaded, without the files.
         run: |

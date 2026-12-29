@@ -1,6 +1,6 @@
 import { contains, type Area } from '../areas.ts'
 import { footbridges } from '../bridges.ts'
-import { spatialIndex } from '../flight.ts'
+import { spatialIndex } from '../ostacoli.ts'
 import type { Ground, Network, Obstacle } from '../geo.ts'
 import type { Plant } from '../vegetation.ts'
 import { footway, treadMargin } from './footway.ts'

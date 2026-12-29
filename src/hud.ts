@@ -3,6 +3,7 @@ import { cityPosition, rad } from './geo.ts'
 import { city, corso, east, north, oldTown, west, type Area } from './areas.ts'
 import { type Flight, type Pose, type Route, duration, tourPose } from './flight.ts'
 import { controls } from './input.ts'
+import { updateTo } from './aggiornamento.ts'
 import { type chart, corsoVisits, eastVisits, locationName, modern, northVisits, stops, visits, westVisits } from './map.ts'
 import { nearestWalk, walkAt, walkLength, walkStops } from './walk/route.ts'
 import { devicePosition } from './site/gps.ts'
@@ -413,5 +414,18 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     text('location',locationName(p,walking))
     drawMap(view,p,undefined,walking)
   }
-  return { update, input, say:notify, paused:()=>dialog.open }
+  /** The new version opens where the player is now. */
+  function offerUpdate(version:string) {
+    const button=el('update')
+    button.textContent='Nuova versione '+version+' · Aggiorna'
+    button.hidden=false
+    button.onclick=()=>{
+      const address=new URL(location.href), {searchParams}=address
+      for (const start of ['t','tour','corso','luogo','piedi']) searchParams.delete(start)
+      searchParams.set('view',poseView(flight.pose).join(','))
+      if (flight.walker) searchParams.set('piedi','1')
+      updateTo(version,address)
+    }
+  }
+  return { update, input, offerUpdate, say:notify, paused:()=>dialog.open }
 }

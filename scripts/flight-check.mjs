@@ -440,6 +440,28 @@ async function contactShadows(page) {
   assert.ok(noise<7,`Striature lungo il bordo (differenza media tra pixel adiacenti ${noise})`)
 }
 
+async function updates() {
+  const context=await browser.newContext({viewport:{width:844,height:390}})
+  let online='9.9.9'
+  await context.route('**/versione.json',route=>route.fulfill({json:{versione:online}}))
+  const page=await open('',context)
+  await page.waitForURL(/[?&]v=9\.9\.9(&|$)/)
+  await ready(page)
+  assert.ok(await page.locator('#update').isHidden(),'Se la pagina nuova non arriva, il gioco parte lo stesso')
+  online='9.9.10'
+  const here={x:-300,y:300,z:-700,heading:20,pitch:-10}
+  await page.evaluate(pose=>{
+    window.sim.flight.reset(pose)
+    document.dispatchEvent(new Event('visibilitychange'))
+  },here)
+  await page.click('#update')
+  await page.waitForURL(/[?&]v=9\.9\.10(&|$)/)
+  await ready(page)
+  assert.deepEqual(await pose(page),here,'Il gioco aggiornato riparte da dove eri')
+  await context.close()
+  console.log('Aggiornamento OK · all’avvio, al ritorno nel gioco e senza ricaricamenti a vuoto')
+}
+
 async function fixedLevers(page,touch,[left,right]) {
   const settled=()=>page.waitForFunction(()=>window.sim.flight.speed<.02)
   const boxes=()=>page.locator('.stick').evaluateAll(nodes=>nodes.map(el=>{
@@ -702,6 +724,7 @@ async function desktop() {
     assert.equal(await page.evaluate(()=>window.sim.renderer.getContext().getError()),0,'L’ortofoto ovest viene caricata sulla GPU')
     await walking(page)
     await reportView(page)
+    await updates()
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)
       await sleep(300)

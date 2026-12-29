@@ -8,8 +8,8 @@ import { openSite } from '../scripts/cantiere.mjs'
 const site=await openSite(false)
 after(()=>site.close())
 const {solids}=await site.city()
-const [{packSolids},{openSolids},{Flight,neutral,spatialIndex,tourPose,duration},{walkingSurface},{city,contains},{promenade,walkAt,walkLength},map]=await Promise.all([
-  '/src/blocchi/impacchetta.ts','/src/blocchi/collisioni.ts','/src/flight.ts','/src/walk/surface.ts','/src/areas.ts','/src/walk/route.ts','/src/map.ts'
+const [{packSolids},{openSolids},{Flight,neutral,tourPose,duration},{spatialIndex},{walkingSurface},{city,contains},{promenade,walkAt,walkLength},map]=await Promise.all([
+  '/src/blocchi/impacchetta.ts','/src/blocchi/collisioni.ts','/src/flight.ts','/src/ostacoli.ts','/src/walk/surface.ts','/src/areas.ts','/src/walk/route.ts','/src/map.ts'
 ].map(path=>site.load(path)))
 const written=performance.now(), bytes=packSolids(solids), packing=performance.now()-written
 const opening=performance.now(), packed=openSolids(bytes), opened=performance.now()-opening

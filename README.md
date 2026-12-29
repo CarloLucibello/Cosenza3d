@@ -103,7 +103,7 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma
 - In volo la vista si inclina verso i tetti quando sali e torna verso l’orizzonte quando scendi. Trascina un dito sul paesaggio per correggerla: la correzione resta. Per tenerla ferma aggiungi `?inclina=0` all’indirizzo del gioco.
 - Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
 - Tocca il sole in alto a destra per cambiare l’ora del giorno.
-- Per sapere quale **versione** stai usando apri **Pausa**, oppure guarda in basso durante il caricamento o in fondo alla pagina iniziale del sito. Se dopo un aggiornamento vedi ancora il numero precedente, chiudi del tutto il gioco e riaprilo dopo dieci minuti.
+- Per sapere quale **versione** stai usando apri **Pausa**, oppure guarda in basso durante il caricamento o in fondo alla pagina iniziale del sito. Il gioco controlla da solo se ne è uscita una più recente: all’avvio la carica subito, mentre giochi mostra **Aggiorna** quando torni nell’app. Toccalo per riaprire il gioco dallo stesso punto.
 - Apri **Pausa → Prova prestazioni** e lascia terminare il volo di 90 secondi. Il riepilogo mostra le misure, la versione e il commit del gioco e i dati che il browser rende disponibili su modello, sistema e versione del browser. Con **Copia risultati** puoi incollare il testo nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
 
 ## Avvio in locale

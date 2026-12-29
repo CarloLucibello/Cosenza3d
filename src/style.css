@@ -84,6 +84,7 @@ progress::-webkit-progress-bar{background:transparent}
 progress::-webkit-progress-value{background:var(--gold)}
 #notice{top:62%;width:auto;max-width:90vw;background:var(--panel);font-size:14px;font-weight:750;text-align:center;padding:9px 16px}
 #notice:empty{display:none}
+#update{position:absolute;z-index:1;left:50%;transform:translateX(-50%);top:calc(var(--top) + 146px);white-space:nowrap}
 #loading{display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at 60% 0,#396077,#152632);text-align:center;padding:24px}
 #loading svg{width:60px;height:60px;color:var(--gold)}
 #loading strong{font-weight:800;font-size:28px;letter-spacing:-1px}
@@ -255,6 +256,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   header{left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
   #mini{top:calc(var(--top) + 51px);left:max(16px,env(safe-area-inset-left));width:94px;height:64px}
   #route{top:calc(var(--top) + 47px);bottom:auto;padding:6px 12px;width:225px}
+  #update{top:calc(var(--top) + 98px);height:40px;font-size:13px}
   .stick{bottom:calc(var(--bottom) + 20px)}
   #meters{bottom:calc(var(--bottom) + 59px);padding:5px 0}
   .flight-actions{bottom:calc(var(--bottom) + 9px)}
