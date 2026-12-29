@@ -5,12 +5,13 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { Scene } from 'three'
 import { classGrid, groundKinds, groundReader, wallDistance } from '../src/classi.ts'
-import { coverReader, coveredGround, coverCourts, coverPaving } from '../src/coperto.ts'
+import { coverReader, coveredGround, coverCourts, coverPolygons } from '../src/coperto.ts'
 import { pack, unpack } from '../src/blocchi/formato.ts'
 import { pavingReader } from '../src/piazzali.ts'
 import { forest } from '../src/vegetation.ts'
 import { roadReader } from '../src/erba.ts'
 import { roadSurface } from '../src/roadSurface.ts'
+import { lowGrowth } from '../src/verde-basso.ts'
 import { readClasses } from '../scripts/suolo-leggi.mjs'
 
 const json=name=>JSON.parse(readFileSync(new URL('../public/data/'+name,import.meta.url),'utf8'))
@@ -39,7 +40,7 @@ test('Un piazzale attraversa i settori, lascia libera l’aiuola e condivide le 
     holes:[[[9,8],[14,8],[14,15],[9,15]]]}]
   const paving=pavingReader(pieces)
   const mask=coveredGround(new Scene(),()=>0)
-  coverPaving(mask,pieces,paving)
+  coverPolygons(mask,pieces,(x,z)=>paving(x,z)!==undefined)
   const covered=coverReader(mask)
   for (const [x,z,on] of [[5.5,-7.5,true],[15.5,35.5,true],[10.5,10.5,false],[3.5,19.5,false]]) {
     assert.equal(paving(x,z),on?'lastre':undefined)
@@ -67,6 +68,35 @@ test('Un nuovo piazzale lascia immutati gli alberi fuori dal suo perimetro anche
     assert.ok(before.some(([x])=>paved(x)) && before.some(([x])=>!paved(x)))
     assert.deepEqual(build(paved),before.filter(([x])=>!paved(x)))
   }
+})
+
+test('Il verde basso segue il pendio, lascia aperti i vuoti e colloca la collisione sulla stessa siepe',()=>{
+  const scene=new Scene(), ground=x=>x*.5+200
+  const hedge={kind:'siepe',height:1.2,measured:true,ring:[[0,0],[12,0],[12,6],[0,6]],
+    holes:[[[4,2],[8,2],[8,4],[4,4]]]}
+  const overRoad={...hedge,ring:[[14,0],[18,0],[18,6],[14,6]],holes:[]}
+  const plants=lowGrowth(scene,[hedge,overRoad],ground,x=>x<14,false)
+  assert.deepEqual(plants.patches,[hedge])
+  assert.ok(plants.contains(1,1) && !plants.contains(6,3) && !plants.contains(15,1))
+  assert.equal(plants.hedges.length,1)
+  assert.deepEqual(plants.hedges[0].ring,hedge.ring)
+  assert.deepEqual(plants.hedges[0].holes,hedge.holes)
+  const geom=scene.children[0].geometry
+  assert.ok(Math.abs(geom.boundingBox.max.y-plants.hedges[0].top)<.001)
+  assert.ok(geom.boundingBox.min.y<ground(0))
+  const pos=geom.getAttribute('position'), index=geom.index
+  for (let i=0;i<index.count;i+=3) {
+    const [a,b,c]=[0,1,2].map(j=>index.getX(i+j))
+    const x=(pos.getX(a)+pos.getX(b)+pos.getX(c))/3, z=(pos.getZ(a)+pos.getZ(b)+pos.getZ(c))/3
+    assert.ok(x<=4 || x>=8 || z<=2 || z>=4,'triangolo nel vuoto')
+  }
+  const verge=new Scene(), bed={...overRoad,kind:'bordura',measured:false,height:.6}
+  const flowers=lowGrowth(verge,[bed],ground,()=>true,true)
+  assert.deepEqual(flowers.patches,[bed])
+  assert.equal(flowers.hedges.length,0)
+  const foliage=verge.children[0].geometry
+  assert.ok(foliage.attributes.uv.count>0)
+  assert.ok(foliage.boundingBox.min.x>=14 && foliage.boundingBox.max.x<=18)
 })
 
 test('La distanza dal muro si legge dai bit 3-6 senza toccare la classe', () => {

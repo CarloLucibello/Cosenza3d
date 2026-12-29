@@ -645,6 +645,18 @@ I [piazzali](suolo.md#superfici-continue) entrano nelle stesse due texture delle
 
 Sono massimi per ciascun collaudo. I due voli riproducono i conteggi della base `b6b8517`. Il programma con più texture ne usa 13 su 16 ammesse. Il controllo a piedi percorre 200 scale generate su computer e su telefono, con un salto massimo di 26 cm e zero interruzioni.
 
+## Verde basso
+
+Le siepi e le masse di arbusti riusano l’atlante dei rami. I blocchi compressi per telefono passano da 84,59 a 88,97 MB in tutta la città. Il primo blocco pesa 2,06 MB in entrambe le versioni. [Dati e generatore](alberi.md#siepi-bordure-e-arbusti)
+
+| Telefono emulato | Chiamate di disegno | Triangoli | Geometrie, stima |
+|---|---:|---:|---:|
+| Volo del centro | 281 | 952.560 | 82 MB |
+| Volo del Corso | 276 | 1.322.311 | 118 MB |
+| 280 pose libere | 303 | 1.100.685 | 97 MB |
+
+I massimi dei triangoli e delle geometrie coincidono con quelli di `da00cf5`. Sul centro il picco di chiamate passa da 278 a 281. Tutte le pose rispettano i limiti del collaudo. La verifica riguarda Chromium con il profilo da telefono, con il costo sui dispositivi fisici ancora da misurare.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.

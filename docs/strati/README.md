@@ -283,3 +283,23 @@ node scripts/views.mjs .cache/tavole \
 ```
 
 [Misure su telefono emulato](../prova-di-volo.md#pavimentazioni-continue)
+
+## Verde basso, 29 dicembre 2026
+
+Le masse di arbusti, le siepi e le bordure usano le 215 maschere AGEA 2024 e le altezze basse del LiDAR. I contorni che entrano in gioco coprono 15,3 ettari. [Generatore](../alberi.md#siepi-bordure-e-arbusti)
+
+Le tavole affiancano le stesse pose su `da00cf5` e sulla build proposta. [Viale Mancini](../volo/strati/verde-mancini.jpg) · [Busento](../volo/strati/verde-busento.jpg) · [Pendio della zona di collegamento](../volo/strati/verde-collegamento.jpg)
+
+Un revisore indipendente ha giudicato sei coppie alla cieca, tre con una foto di riferimento. Ha preferito la proposta a Mancini e la base in tre viste, con due parità. Ha segnalato bordure troppo squadrate, arbusti sul pavimento e masse geometriche sulla scarpata. Dopo il giudizio il generatore verifica le classi del suolo e gli scarti di quota e riempie le fasce di getti sagomati. A viale Magna Grecia il filtro recupera l’apertura dello spartitraffico. La fascia oltre la carreggiata nella foto resta leggibile solo in parte.
+
+Il controllo sull’ortofoto ha usato sei riquadri fuori dai tratti rifiniti. La copertura è più fitta sul pendio a est e nella zona di collegamento. Nei riquadri del Corso e del nord il filtro finale scarta tutti i candidati, compresi quelli che ricadevano sulla pavimentazione in gioco. L’ortofoto ha guidato anche il rilevatore, mentre le foto da terra hanno permesso di controllare forma e altezza apparente.
+
+Nelle 64 viste fisse, 37 JPEG coincidono con la base. Gli scarti più estesi sono in `piedi-est-1` e `piedi-collegamento-2`. Riducendo le immagini a 640 × 400, una differenza media di almeno 12 livelli RGB su 255 riguarda il 2,1% e l’1,7% dei pixel.
+
+```sh
+node scripts/views.mjs .cache/verde \
+  "mancini=walk:-306.3,-1397.9,350,-6" \
+  "busento=-51,256,-223,318,-39"
+```
+
+[Misure su telefono emulato](../prova-di-volo.md#verde-basso)
