@@ -20,6 +20,7 @@ const width = [.4,.34,.09,.5,.13,.4,.8,.28]
 // The shader's crown is narrower than its radius parameter for the flame and column shapes.
 const fill = [1,1,1.35,1,1.15,.95,1,1.1]
 const STRIDE = 10
+const INSTANCE = STRIDE+2
 
 // A plant is [x, y, z, kind, height, crown radius, seed, r, g, b].
 export type Plant = number[]
@@ -142,6 +143,29 @@ vec3 nearLocal(out float vert) {
 
 type Lod = 'near'|'lobe'|'mid'|'far'
 
+// The two levels of one tree keep complementary pixels. Measure from its foot, even between updates of the instance buffers.
+const blendVertex=/* glsl */`
+  vBand=vec3(0.,1.,shape.w);
+  if (transition.x!=transition.y) {
+    float end=max(transition.x,transition.y);
+    float t=smoothstep(min(transition.x,transition.y),end,distance(cameraPosition,offset));
+    if (transition.x<transition.y) vBand.x=t;
+    else vBand.y=t;
+    if (vBand.x>=vBand.y) { gl_Position=vec4(2.,2.,2.,1.); return; }
+    vCrown=(viewMatrix*vec4(offset+vec3(0.,shape.y*.6,0.),1.)).xyz*min(6.,420./end);
+  }
+`
+const blendFragment=/* glsl */`
+  if (vBand.x>0. || vBand.y<1.) {
+    // The closest point on the view ray to the crown is the same for both models, even at different depths.
+    vec3 ray=normalize(vViewPosition);
+    vec3 q=(vCrown-dot(ray,vCrown)*ray)*mat3(viewMatrix);
+    float grain=vnoise(q+vBand.z*17.);
+    grain=mix(grain,smoothstep(.15,.85,grain),.8);
+    if (grain<vBand.x || grain>=vBand.y) discard;
+  }
+`
+
 const barkColor=/* glsl */`
 vec3 barkColor(vec3 L, float seed, int k, out float rough) {
   float n1=vnoise(vec3(L.x*6.,L.y*1.5,L.z*6.)+seed*9.), n2=vnoise(vec3(L.x*15.,L.y*3.5,L.z*15.)+seed*3.);
@@ -194,7 +218,8 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
       shader.fragmentShader='varying vec4 vTree;\nvarying vec3 vLocal;\n'+noise+shader.fragmentShader
     } else {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <beginnormal_vertex>',place+`
+        .replace('#include <common>','#include <common>\nattribute vec2 transition;\nflat out vec3 vBand, vCrown;')
+        .replace('#include <beginnormal_vertex>',blendVertex+place+`
           int tk=int(shape.x+.5);
           vec3 objectNormal=treeRotate(normalize(normal+${near?'vec3(0.)':'vec3(0.,part<.5?0.:(tk==2||tk==4?.1:.42),0.)'}),shape.w);`)
         .replace('#include <begin_vertex>',vertex+'vTree=vec4(tv,shape.w,part,shape.x); vLocal=treeP; vTint=tint;')
@@ -257,11 +282,12 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
           }`
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>',`#include <common>
+          flat in vec3 vBand, vCrown;
           varying vec4 vTree;
           varying vec3 vLocal;
           varying vec3 vTint;
           ${noise}${tileGlsl}${near?barkColor:''}`)
-        .replace('#include <color_fragment>',tleaf)
+        .replace('#include <color_fragment>',blendFragment+tleaf)
         .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
           if (vTree.z>1.5) normal=normalize(vNormal);`)
         .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
@@ -393,11 +419,12 @@ function nearTemplate(kind: number, mobile: boolean) {
 
 function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Texture, mobile:boolean, kind=0) {
   const geometry=lod==='near' ? nearTemplate(kind,mobile) : template(lod,detail)
-  const buffer=new THREE.InstancedInterleavedBuffer(new Float32Array(capacity*STRIDE),STRIDE)
+  const buffer=new THREE.InstancedInterleavedBuffer(new Float32Array(capacity*INSTANCE),INSTANCE)
   buffer.setUsage(THREE.DynamicDrawUsage)
   geometry.setAttribute('offset',new THREE.InterleavedBufferAttribute(buffer,3,0))
   geometry.setAttribute('shape',new THREE.InterleavedBufferAttribute(buffer,4,3))
   geometry.setAttribute('tint',new THREE.InterleavedBufferAttribute(buffer,3,7))
+  geometry.setAttribute('transition',new THREE.InterleavedBufferAttribute(buffer,2,STRIDE))
   geometry.instanceCount=0
   const defines:Record<string,number>|undefined=lod==='near' ? {NEAR:1,KIND:kind,REF_H:reference[kind][0],REF_W:reference[kind][1]}
     : lod==='far' ? {FAR:1,VFAR:1} : lod==='mid'&&detail<1 ? {FAR:1} : undefined
@@ -489,7 +516,8 @@ export function gridOf(data: Float32Array) {
 export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boolean, branches: THREE.Texture) {
   const {data,cells,boxes}=gridOf(source)
   const n=data.length/STRIDE
-  const nearRange=mobile?28:60, nearCap=mobile?25:160, lobeRange=mobile?0:200, midRange=mobile?120:480, farRange=mobile?1100:1500
+  const nearRange=mobile?34:60, nearCap=mobile?25:160, lobeRange=200, midRange=mobile?168:480, farRange=mobile?1100:1500
+  const nearFade=mobile?6:9, lobeFade=20, midFade=mobile?32:30, farFade=64
   const nearKinds:number[]=mobile?[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive]:[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.poplar,kinds.willow,kinds.shrub]
   const near=new Map(nearKinds.map(k=>[k,instances('near',nearCap,0,branches,mobile,k)]))
   const sets={ lobe:instances('lobe',mobile?1:4200,0,branches,mobile), mid:instances('mid',n,mobile?-1:1,branches,mobile), far:instances('far',n,mobile?-1:0,branches,mobile) }
@@ -503,28 +531,48 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
 
   const frustum=new THREE.Frustum(), view=new THREE.Matrix4()
   const position=new THREE.Vector3(Infinity,0,0), look=new THREE.Vector3(), lastLook=new THREE.Vector3(), eye=new THREE.Vector3()
-  let lastLens=0, first=true, settle=false
+  let lastLens=0
   const turn=Math.cos((mobile?3:1.4)*Math.PI/180), step=mobile?9:4, slack=mobile?.05:.025
-  /** `seen` is the camera whose frustum picks the plants: the one of a sharp shadow map while it is drawn, otherwise `camera` itself. */
-  function update(camera: THREE.Camera, seen: THREE.Camera, shadow: boolean) {
+  let nextStep=step
+  type TreeSet=typeof sets.far
+  function put(set:TreeSet,o:number,from=0,to=0) {
+    const dst=set.count++*INSTANCE, out=set.array
+    for (let k=0;k<STRIDE;k++) out[dst+k]=data[o+k]
+    out[dst+STRIDE]=from
+    out[dst+STRIDE+1]=to
+  }
+  // Keep both models within one step of the blend, so repartitioning never changes what is already visible.
+  function pair(o:number,d:number,close:TreeSet,distant:TreeSet,start:number,end:number) {
+    if (d<start-step) put(close,o)
+    else if (end<=start) put(distant,o)
+    else {
+      put(close,o,start,end)
+      put(distant,o,end,start)
+    }
+  }
+  /** The wide shadow map takes every plant in range. The sharp one selects a single model from the viewer's distance. */
+  function update(camera: THREE.Camera, seen: THREE.Camera|null) {
+    const shadow=seen!==camera
     const e=camera.projectionMatrix.elements, lens=e[0]+e[5]*7.3
     camera.getWorldDirection(look)
     const {x:cx,y:cy,z:cz}=camera.getWorldPosition(eye)
-    if (!shadow && !first && !settle && lens===lastLens && look.dot(lastLook)>turn && (cx-position.x)**2+(cy-position.y)**2+(cz-position.z)**2<step*step) return
-    position.set(cx,cy,cz); lastLook.copy(look); lastLens=lens
-    frustum.setFromProjectionMatrix(view.multiplyMatrices(seen.projectionMatrix,seen.matrixWorldInverse))
+    if (!shadow && lens===lastLens && look.dot(lastLook)>turn && position.distanceToSquared(eye)<nextStep*nextStep) return
+    if (shadow) position.x=Infinity
+    else { position.copy(eye); lastLook.copy(look); lastLens=lens }
+    if (seen) frustum.setFromProjectionMatrix(view.multiplyMatrices(seen.projectionMatrix,seen.matrixWorldInverse))
     const pl=frustum.planes.map(p=>[p.normal.x,p.normal.y,p.normal.z,p.constant])
     for (const s of all) s.count=0
-    const nearer:number[]=[]
+    const nearer:{o:number,d:number,visible:boolean}[]=[]
+    const guard=shadow?0:step, nearEnd=nearRange+(shadow?0:nearFade)
+    const midEnd=midRange+(shadow?0:midFade), lobeEnd=lobeRange+(shadow?0:lobeFade)
     for (let c=0;c<cells.length;c+=2) {
       const b=c*3.5, lox=boxes[b], loy=boxes[b+1], loz=boxes[b+2], hix=boxes[b+3], hiy=boxes[b+4], hiz=boxes[b+5], reach=boxes[b+6]
       const ddx=Math.max(lox-cx,0,cx-hix), ddy=Math.max(loy-cy,0,cy-hiy), ddz=Math.max(loz-cz,0,cz-hiz)
       const near2=Math.sqrt(ddx*ddx+ddy*ddy+ddz*ddz)
-      if (near2>farRange+350+reach) continue
-      let inside=true
-      if (!first) {
-        const margin=reach+near2*slack
-        let out=false
+      if (near2>farRange+350+reach+guard) continue
+      let inside=true,out=false
+      if (seen) {
+        const margin=reach+near2*slack+guard
         for (let k=0;k<6;k++) {
           const q=pl[k]
           const px=q[0]>0?hix:lox, py=q[1]>0?hiy:loy, pz=q[2]>0?hiz:loz
@@ -532,47 +580,59 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
           const mx=q[0]>0?lox:hix, my=q[1]>0?loy:hiy, mz=q[2]>0?loz:hiz
           if (q[0]*mx+q[1]*my+q[2]*mz+q[3]<margin) inside=false
         }
-        if (out) continue
+        if (out && (shadow || near2>nearEnd+guard+reach)) continue
       }
       for (let i=cells[c];i<cells[c+1];i++) {
         const o=i*STRIDE, x=data[o], y=data[o+1], z=data[o+2]
         const dx=x-cx, dy=y-cy, dz=z-cz, d=Math.sqrt(dx*dx+dy*dy+dz*dz)
-        if (d>farRange+350*data[o+6]) continue
-        let target=sets.far
-        if (!first) {
-          if (!inside) {
-            const r=Math.max(data[o+4],data[o+5])+3+d*slack
-            let visible=true
-            for (let k=0;k<6;k++) {
-              const q=pl[k]
-              if (q[0]*x+q[1]*(y+data[o+4]*.5)+q[2]*z+q[3]<-r) { visible=false; break }
-            }
-            if (!visible) continue
+        const limit=farRange+350*data[o+6]
+        if (d>limit+guard) continue
+        if (!seen) { put(sets.far,o); continue }
+        let visible=!out
+        if (!inside && visible) {
+          const r=Math.max(data[o+4],data[o+5])+3+d*slack+guard
+          for (let k=0;k<6;k++) {
+            const q=pl[k]
+            if (q[0]*x+q[1]*(y+data[o+4]*.5)+q[2]*z+q[3]<-r) { visible=false; break }
           }
-          if (d<nearRange && near.has(data[o+3])) { nearer.push(o,d); continue }
-          target=d<lobeRange && sets.lobe.count<sets.lobe.capacity ? sets.lobe : d<midRange ? sets.mid : sets.far
         }
-        const dst=target.count++*STRIDE, out=target.array
-        for (let k=0;k<STRIDE;k++) out[dst+k]=data[o+k]
+        // Count all directions for the close budget: turning in a wood must not change the trees straight ahead.
+        if (d<nearEnd+guard && near.has(data[o+3]) && (visible || !shadow)) {
+          nearer.push({o,d,visible})
+          continue
+        }
+        if (!visible) continue
+        if (!mobile && d<lobeEnd+guard && sets.lobe.count<sets.lobe.capacity) {
+          if (shadow) put(sets.lobe,o)
+          else pair(o,d,sets.lobe,sets.mid,lobeRange-lobeFade,lobeEnd)
+        } else if (d<midEnd+guard) {
+          if (shadow) put(sets.mid,o)
+          else pair(o,d,sets.mid,sets.far,midRange-midFade,midEnd)
+        } else if (shadow || d<limit-farFade-guard) put(sets.far,o)
+        else put(sets.far,o,limit-farFade,limit)
       }
     }
-    // The close level takes the plants nearest to the camera, whatever the order of the squares: the others stay in the levels beyond it.
-    const taken=nearer.length/2
-    const order=Array.from({length:taken},(_,k)=>k)
-    if (taken>nearCap) order.sort((a,b)=>nearer[2*a+1]-nearer[2*b+1])
-    order.forEach((k,rank)=>{
-      const o=nearer[2*k], d=nearer[2*k+1]
-      const target=rank<nearCap ? near.get(data[o+3])! : d<lobeRange && sets.lobe.count<sets.lobe.capacity ? sets.lobe : d<midRange ? sets.mid : sets.far
-      const dst=target.count++*STRIDE, out=target.array
-      for (let j=0;j<STRIDE;j++) out[dst+j]=data[o+j]
-    })
-    settle=first || shadow
-    first=false
+    if (nearer.length>nearCap) nearer.sort((a,b)=>a.d-b.d)
+    const overflow=nearer[nearCap]?.d??Infinity
+    // In a dense stand the first tree outside the budget bounds the blend too.
+    const end=Math.min(nearEnd,overflow), start=Math.max(end*.5,end-2*nearFade)
+    if (!shadow) {
+      nextStep=Math.min(step,Math.max(.5,overflow-nearEnd))
+      group.userData.step=nextStep
+    }
+    for (let i=0;i<nearer.length;i++) {
+      const {o,d,visible}=nearer[i]
+      if (!visible) continue
+      const close=near.get(data[o+3])!, distant=mobile || sets.lobe.count>=sets.lobe.capacity ? sets.mid : sets.lobe
+      if (i>=nearCap) put(distant,o)
+      else if (shadow) put(close,o)
+      else pair(o,d,close,distant,start,end)
+    }
     for (const s of all) {
       s.geometry.instanceCount=s.count
       s.mesh.visible=s.count>0
       s.buffer.clearUpdateRanges()
-      s.buffer.addUpdateRange(0,Math.max(1,s.count)*STRIDE)
+      s.buffer.addUpdateRange(0,Math.max(1,s.count)*INSTANCE)
       s.buffer.needsUpdate=true
     }
   }
@@ -584,9 +644,8 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
       // The sharp map around the camera (a light of no colour) is drawn with the plants the way they are seen from there, cards included;
       // the map of the district takes every plant in the far set, so that trees outside the view still cast their shadow.
       const redrawn=(scene.children as THREE.DirectionalLight[]).filter(c=>c.isDirectionalLight && c.castShadow && c.shadow.needsUpdate)
-      if (redrawn.length===1 && redrawn[0].color.getHex()===0) return update(camera,redrawn[0].shadow.camera,true)
-      first=true
+      return update(camera,redrawn.length===1 && redrawn[0].color.getHex()===0 ? redrawn[0].shadow.camera : null)
     }
-    update(camera,camera,false)
+    update(camera,camera)
   }
 }

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { DirectionalLight, PerspectiveCamera, Scene, Texture } from 'three'
 import { crown, reference } from '../src/chioma.ts'
 import { mipmaps, tileRect } from '../src/foglie.ts'
-import { gridOf } from '../src/vegetation.ts'
+import { gridOf, vegetation } from '../src/vegetation.ts'
 
 test('le chiome vicine restano nei limiti di triangoli, computer e telefono', () => {
   for (let kind=0;kind<7;kind++) {
@@ -73,6 +74,82 @@ test('la griglia contiene ogni pianta una sola volta, dentro la sua scatola', ()
   assert.equal(seen.size,new Set(Array.from({length:n},(_,i)=>data[i*stride+6])).size)
   const total=[...Array(cells.length/2).keys()].reduce((s,c)=>s+cells[2*c+1]-cells[2*c],0)
   assert.equal(total,n)
+})
+
+function forestView(mobile,distances) {
+  const scene=new Scene(), camera=new PerspectiveCamera(60,1,.4,4000)
+  const trees=distances.flatMap(d=>[0,0,-d,0,10,4,.5,.3,.4,.2])
+  vegetation(scene,Float32Array.from(trees),mobile,new Texture())
+  const {near,lobe,mid,far}=scene.getObjectByName('Alberi').userData.sets
+  const draw=(z,shadows=false)=>{
+    camera.position.z=z
+    camera.updateMatrixWorld()
+    scene.onBeforeRender({shadowMap:{needsUpdate:shadows}},scene,camera)
+  }
+  return {scene,draw,close:near.get(0),lobe,mid,far}
+}
+
+test('i due livelli si dividono la stessa fascia anche fra due aggiornamenti delle piante',()=>{
+  for (const mobile of [false,true]) {
+    const step=mobile?9:4
+    const bands=mobile?[[34,'close','mid'],[168,'mid','far']]:[[60,'close','lobe'],[200,'lobe','mid'],[480,'mid','far']]
+    for (const [distance,a,b] of bands) {
+      const view=forestView(mobile,[distance])
+      const high=view[a],low=view[b]
+      const band=s=>[s.geometry.attributes.transition.getX(0),s.geometry.attributes.transition.getY(0)]
+      view.draw(0)
+      const [start,end]=band(high)
+      assert.ok(start<distance && distance<end)
+      for (const z of [end-distance+step-.1,start-distance-step+.1]) {
+        view.draw(z)
+        assert.deepEqual([high.count,low.count],[1,1])
+        assert.deepEqual(band(high),[start,end])
+        assert.deepEqual(band(low),[end,start])
+        const version=high.buffer.version
+        view.draw(z-Math.sign(z)*(step-.01))
+        assert.equal(high.buffer.version,version)
+      }
+      view.draw(-distance+5)
+      assert.deepEqual([view.close.count,view.lobe.count,view.mid.count,view.far.count],[1,0,0,0])
+    }
+  }
+})
+
+test('le ombre usano una sola copia e il fotogramma ripristina le due chiome in transizione',()=>{
+  const {scene,draw,close,mid,far}=forestView(true,[34,168,1250])
+  const counts=()=>[close.count,mid.count,far.count]
+  draw(0)
+  assert.deepEqual(counts(),[1,2,2])
+  const {transition,offset}=far.geometry.attributes
+  const i=offset.getZ(0)===-1250?0:1
+  assert.ok(transition.getX(i)<1250 && transition.getY(i)>1250)
+  draw(0,true)
+  assert.deepEqual(counts(),[0,0,3])
+  const light=new DirectionalLight(0)
+  light.castShadow=light.shadow.needsUpdate=true
+  light.shadow.camera.far=400
+  light.shadow.camera.updateProjectionMatrix()
+  scene.add(light)
+  draw(0,true)
+  assert.deepEqual(counts(),[0,1,1])
+  draw(0)
+  assert.deepEqual(counts(),[1,2,2])
+  draw(1300)
+  assert.deepEqual(counts(),[0,0,0])
+})
+
+test('nel bosco la sfumatura finisce al primo albero escluso dal livello vicino',()=>{
+  const distances=Array.from({length:30},(_,i)=>30-i/2)
+  const {draw,close,mid}=forestView(true,distances)
+  draw(0)
+  assert.equal(close.count,25)
+  assert.equal(mid.count,distances.length)
+  const {transition,offset}=close.geometry.attributes
+  assert.equal(transition.getY(24),28)
+  assert.equal(offset.getZ(24),-27.5)
+  assert.equal(offset.getZ(0),-15.5)
+  draw(1)
+  assert.equal(transition.getY(24),29)
 })
 
 test('alberi.bin: gli alberi del 2024 stanno nell’area, fuori dalle carreggiate, con altezze e raggi plausibili', async () => {
