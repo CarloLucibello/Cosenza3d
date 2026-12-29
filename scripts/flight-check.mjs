@@ -438,6 +438,40 @@ async function contactShadows(page) {
   assert.ok(noise<7,`Striature lungo il bordo (differenza media tra pixel adiacenti ${noise})`)
 }
 
+async function floatingLevers(page,touch,[left,right]) {
+  const settled=()=>page.waitForFunction(()=>window.sim.flight.speed<.02)
+  const ring=i=>page.locator('.stick').nth(i).evaluate(el=>{
+    const b=el.getBoundingClientRect()
+    return {x:b.x+b.width/2,y:b.y+b.height/2,travel:b.width/2,boost:el.hasAttribute('data-boost')}
+  })
+  const close=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<1
+  // Away from the ring, still in the corner: the lever comes under the thumb and nothing moves.
+  const thumb={x:left.x+70,y:left.y-60}, before=await pose(page), {travel}=await ring(0)
+  await touch('touchStart',[{...thumb,id:6}])
+  assert.ok(close(await ring(0),thumb),'La leva nasce sotto il pollice')
+  await sleep(150)
+  const resting=await pose(page)
+  assert.ok(Math.hypot(resting.x-before.x,resting.z-before.z)<.05 && resting.heading===before.heading,'Il solo appoggio non muove il drone')
+  await touch('touchMove',[{x:thumb.x,y:thumb.y-travel,id:6}])
+  await page.waitForFunction(()=>Math.abs(window.sim.flight.speed-18)<.3)
+  assert.ok(!(await ring(0)).boost)
+  await touch('touchMove',[{x:thumb.x,y:thumb.y-travel*1.5,id:6}])
+  await page.waitForFunction(()=>window.sim.flight.speed>33)
+  assert.ok((await ring(0)).boost,'Oltre il bordo la leva accelera')
+  await shot(page,'leva-veloce')
+  await touch('touchEnd',[])
+  assert.ok(close(await ring(0),left),'Al rilascio la leva torna al suo posto')
+  await settled()
+  // A slightly crooked turn keeps the height.
+  const level=await pose(page)
+  await touch('touchStart',[{...right,id:7}])
+  await touch('touchMove',[{x:right.x+48,y:right.y-14,id:7}])
+  await page.waitForFunction(h=>window.sim.flight.pose.heading>h+15,level.heading)
+  await touch('touchEnd',[])
+  const turned=await pose(page)
+  assert.ok(Math.abs(turned.y-level.y)<.05 && Math.abs(turned.pitch-level.pitch)<.01,'Ruotando la quota resta ferma')
+}
+
 async function mobile(phone) {
   const page=await open('',phone)
   await page.locator('#rotate[open]').waitFor()
@@ -465,13 +499,14 @@ async function mobile(phone) {
   const start=await pose(page)
   await touch('touchStart',[{...pads[0],id:1}])
   await touch('touchStart',[{...pads[0],id:1},{...pads[1],id:2}])
-  await touch('touchMove',[{x:pads[0].x,y:pads[0].y-28,id:1},{x:pads[1].x+19,y:pads[1].y-24,id:2}])
+  await touch('touchMove',[{x:pads[0].x,y:pads[0].y-46,id:1},{x:pads[1].x+33,y:pads[1].y-33,id:2}])
   await page.waitForFunction(p=>{
     const q=window.sim.flight.pose
-    return q.y>p.y+1 && q.z>p.z+1 && q.heading>p.heading+2
+    return q.y>p.y+1 && q.z>p.z+1 && q.heading>p.heading+2 && q.pitch<p.pitch
   },start)
   await touch('touchEnd',[])
   await page.waitForFunction(()=>window.sim.flight.speed<.08)
+  await floatingLevers(page,touch,pads)
   await page.tap('#home')
   assert.deepEqual(await pose(page),start)
   await page.getByRole('button',{name:'Esci dallo schermo intero',exact:true}).tap()
@@ -540,7 +575,7 @@ async function mobile(phone) {
   const here=await pose(page), [left,right]=await sticks()
   await touch('touchStart',[{...left,id:4}])
   await touch('touchStart',[{...left,id:4},{...right,id:5}])
-  await touch('touchMove',[{x:left.x,y:left.y-36,id:4},{x:right.x,y:right.y-22,id:5}])
+  await touch('touchMove',[{x:left.x,y:left.y-54,id:4},{x:right.x,y:right.y-40,id:5}])
   await page.waitForFunction(p=>{
     const f=window.sim.flight
     return f.pose.pitch>p.pitch+2 && f.walker.distance>.2 && Math.round(f.speed*3.6)===20

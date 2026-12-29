@@ -3,7 +3,8 @@ import { clamp, type Ground, mix, type Obstacle, type Point, rad } from './geo.t
 import { landing, Walker } from './walk/motion.ts'
 
 export type Pose = { x: number, y:number, z:number, heading:number, pitch:number }
-export type Input = { forward:number, right:number, climb:number, turn:number, tilt:number, boost:boolean }
+/** With `lean` the camera looks further down as it climbs. */
+export type Input = { forward:number, right:number, climb:number, turn:number, tilt:number, boost:boolean, lean?:boolean }
 export const neutral = ():Input => ({forward:0,right:0,climb:0,turn:0,tilt:0,boost:false})
 export const duration = 90
 
@@ -102,6 +103,9 @@ export function insideArea(area:Area,x:number,z:number):Point {
   return near.sort((p,q)=>Math.hypot(p[0]-x,p[1]-z)-Math.hypot(q[0]-x,q[1]-z))[0]
 }
 
+/** Pitch that keeps the ground 333 m ahead in the middle of the view: -14° at 83 m, -37° at 250 m. */
+const restingPitch=(height:number)=>-Math.atan(height/333)/rad
+
 export type Airspace = { area:Area, floor:Ground, obstacle:Ground, footway?:Ground }
 
 export class Flight {
@@ -114,6 +118,9 @@ export class Flight {
   private vx=0
   private vy=0
   private vz=0
+  private lean=false
+  /** Degrees between the resting pitch and the one chosen by hand. */
+  private correction=0
   airspace:Airspace
   walker:Walker|null=null
 
@@ -134,7 +141,8 @@ export class Flight {
   }
 
   private stop() {
-    this.speed=this.vx=this.vy=this.vz=0
+    this.speed=this.vx=this.vy=this.vz=this.correction=0
+    this.lean=false
     this.elapsed=null
     this.completed=false
     this.warning=''
@@ -155,6 +163,15 @@ export class Flight {
     if(this.walker) this.walker.guided=null
     this.pose.heading+=yaw
     this.pose.pitch=clamp(this.pose.pitch+pitch,-88,75)
+    if (pitch) this.correction=this.pose.pitch-restingPitch(this.pose.y-this.floor(this.pose.x,this.pose.z))
+  }
+
+  private follow(from:number,to:number) {
+    const p=this.pose, ground=this.floor(p.x,p.z)
+    const goal=(y:number)=>restingPitch(y-ground)+this.correction
+    // What is left over from slopes flown across, or from the view of a departure, fades with the metres climbed.
+    const rest=(p.pitch-goal(from))*Math.exp(-Math.abs(to-from)/40)
+    p.pitch=clamp(goal(to)+rest,-88,75)
   }
 
   step(dt:number,k:Input) {
@@ -178,6 +195,8 @@ export class Flight {
       return
     }
     this.look(k.turn*dt*78,k.tilt*dt*57)
+    // The choice lasts while the drone slows down after the command.
+    if (k.climb) this.lean=!!k.lean
     const p=this.pose, a=p.heading*rad
     const factor=(k.boost?35:18)/Math.max(1,Math.hypot(k.forward,k.right))
     const dx=factor*(k.forward*Math.sin(a)+k.right*Math.cos(a))
@@ -208,8 +227,9 @@ export class Flight {
       if (pass(p.x,z)) p.z=z
       else { this.vz=0; this.warning='Ostacolo · Prendi quota' }
       const min=Math.max(this.floor(p.x,p.z)+2.5,this.obstacle(p.x,p.z)+1.5)
-      const y=p.y+this.vy*h
+      const y=p.y+this.vy*h, from=Math.max(p.y,min)
       p.y=clamp(y,min,550)
+      if (this.lean) this.follow(from,p.y)
       if (y<min || y>550) {
         this.vy=0
         if (k.climb) this.warning=y>550?'Quota massima':'Quota minima'
