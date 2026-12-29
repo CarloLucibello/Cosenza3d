@@ -76,6 +76,7 @@ export function showResults(body: HTMLElement, samples: number[], sizes: Map<str
   stat('Fotogrammi oltre 100 ms', String(samples.filter(t => t > 100).length))
   stat(others.length ? 'Risoluzione più frequente' : 'Risoluzione', usual)
   const model = stat('Dispositivo', '…'), system = stat('Sistema', '…'), browser = stat('Browser', '…')
+  stat('Versione', import.meta.env.VITE_VERSION)
   stat('Commit', import.meta.env.VITE_COMMIT || unknown)
   const summary = document.createElement('p')
   summary.textContent = samples.length + ' fotogrammi in ' + duration + ' secondi di volo. Il 95% ha richiesto al massimo ' + p95 + '.'

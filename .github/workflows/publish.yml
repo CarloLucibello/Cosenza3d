@@ -30,6 +30,11 @@ jobs:
           cache-dependency-path: game/package-lock.json
       - run: npm ci
         working-directory: game
+      - name: Assegna la versione
+        # The next commit of the public repository is its N-th. Only the history is downloaded, without the files.
+        run: |
+          git clone --quiet --bare --single-branch --filter=tree:0 https://github.com/CarloLucibello/cosenza3d-play.git "$RUNNER_TEMP/storia"
+          echo "VITE_VERSION=0.0.$(($(git -C "$RUNNER_TEMP/storia" rev-list --count HEAD) + 1))" >> "$GITHUB_ENV"
       - run: npm run build
         working-directory: game
         env:
@@ -62,5 +67,6 @@ jobs:
           git -C pages-site \
             -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-            commit -m "Pubblica Cosenza3d da $game_revision"
-          git -C pages-site push origin HEAD:main
+            commit -m "Pubblica Cosenza3d v$VITE_VERSION da $game_revision"
+          git -C pages-site tag "v$VITE_VERSION"
+          git -C pages-site push --atomic origin HEAD:main "v$VITE_VERSION"

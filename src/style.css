@@ -92,6 +92,8 @@ progress::-webkit-progress-value{background:var(--gold)}
 #loading-progress{margin:0;flex:1;min-width:0;height:6px;border-radius:3px}
 #loading-progress::-webkit-progress-value{border-radius:3px}
 #loading-progress::-moz-progress-bar{background:var(--gold);border-radius:3px}
+#loading-version{position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom));font-size:12px;color:#b9cad5}
+#version{margin:0 16px 0 auto;font-size:13px;color:#b9cad5}
 #loading-percent{font:500 14px var(--mono);color:var(--gold);width:4ch;text-align:right}
 dialog{background:#172630f5;border:1px solid #ffffff3b;color:white;max-width:min(462px,92vw);width:100%;padding:0;border-radius:23px;box-shadow:0 22px 110px #0006;max-height:88dvh;overscroll-behavior:contain}
 dialog::backdrop{background:#09182464;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
@@ -186,7 +188,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   .stick:after{transform:rotate(90deg)}
   .stick .knob{width:39%;aspect-ratio:1;border-radius:50%;background:#ffffffe3;box-shadow:0 3px 9px #0004}
   .stick[data-active] .knob{background:var(--gold)}
-  .stick[data-boost]{border-color:var(--gold);box-shadow:0 0 0 7px #ffcf5452,0 3px 12px #0001}
+  .stick[data-boost]{border-color:var(--gold)}
   .stick span{position:absolute;top:calc(100% + 6px);font-size:10px;font-weight:750;white-space:nowrap;text-shadow:0 1px 5px #000}
   #left-stick{left:max(5vw,env(safe-area-inset-left))}
   #right-stick{right:max(5vw,env(safe-area-inset-right))}

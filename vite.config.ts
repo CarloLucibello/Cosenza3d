@@ -124,6 +124,8 @@ export default defineConfig(({ mode }) => {
     define: {
       'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository),
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
+      // The number comes from publish.yml.
+      'import.meta.env.VITE_VERSION': JSON.stringify(env.VITE_VERSION?.trim() || 'di sviluppo'),
     },
     plugins: [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(), linkPreview()],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },

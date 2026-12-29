@@ -26,6 +26,7 @@ async function home(page) {
   const requests = []
   page.on('request', r => requests.push(new URL(r.url()).pathname))
   await page.goto(url)
+  assert.match(await page.locator('.site-footer').innerText(), /Versione (?:\d+\.\d+\.\d+|di sviluppo)/)
   await page.locator('.hero-image').evaluate(img => img.decode())
   assert.ok(await page.locator('.hero h1').isVisible())
   assert.ok(!(await page.locator('#view').count()))

@@ -75,6 +75,7 @@
       <div class="dialog-body">
         <div class="dialog-title">
           <h2 id="title"></h2>
+          <span id="version" hidden>Versione %VITE_VERSION%</span>
           <button id="locate" title="Parti a piedi dalla posizione attuale"><svg><use href="#i-locate"/></svg>Localizzami a piedi</button>
           <button class="icon" id="close" aria-label="Chiudi" autofocus><svg><use href="#i-x"/></svg></button>
         </div>
@@ -90,6 +91,7 @@
         <progress id="loading-progress" aria-label="Caricamento di Cosenza3d" value="0" max="100"></progress>
         <span id="loading-percent" aria-hidden="true">0%</span>
       </div>
+      <span id="loading-version">Versione %VITE_VERSION%</span>
     </div>
     <dialog id="rotate" aria-labelledby="turn-title" aria-describedby="turn-hint">
       <svg viewBox="0 0 84 84" aria-hidden="true">
