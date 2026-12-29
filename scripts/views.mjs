@@ -1,6 +1,6 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres | name=walk:x,z,heading,pitch ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
-// For pages outside the game use name=pagina:contribuisci.html?settore=d1
+// Use name=pagina:contribuisci.html?settore=d1 for site pages, or name=pagina:gioca.html for the game with the HUD.
 // Prefix a game pose with ombre: to capture the exact frame that redraws the shadow maps.
 // name=prestazioni captures the results after a full 90-second flight.
 // ORA=17:30 sets the time of day and GIORNO=2026-03-08 the date.
@@ -20,6 +20,12 @@ async function siteView(page, base, value, path) {
   const target=new URL(value.slice(7),base)
   if (target.origin!==new URL(base).origin) throw new Error('URL della pagina non locale')
   await page.goto(target.href)
+  if (target.pathname.endsWith('/gioca.html')) {
+    await page.waitForFunction(()=>document.body.dataset.ready==='true')
+    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(
+      entry=>entry.name.includes('/citta/mappa-') && performance.now()-entry.responseEnd>200,
+    ))
+  }
   if (target.pathname.endsWith('/contribuisci.html')) await page.waitForFunction(()=>document.body.dataset.atlasReady==='true')
   if (target.pathname.endsWith('/fotografa.html')) await page.locator('#photo-map[data-ready]').waitFor()
   await page.evaluate(async ()=>{

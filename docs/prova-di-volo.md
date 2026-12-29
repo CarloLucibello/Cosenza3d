@@ -747,4 +747,4 @@ Su telefono apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzonta
 
 Il commit è quello dei sorgenti al momento della build. Se si parte da uno ZIP senza Git il campo indica «Non disponibile». Le risoluzioni sono le dimensioni in pixel della scena disegnata dal gioco. Se cambiano, il pannello mostra la più frequente e le altre osservate, anche quando il volo finisce alla risoluzione di partenza.
 
-Per la verifica di riconoscibilità avvia `?tour&hud=0` e chiedi a una persona che conosce Cosenza di identificare i luoghi senza anticiparne i nomi. La verifica con un osservatore locale resta aperta nella [issue #16](https://github.com/CarloLucibello/Cosenza3d/issues/16).
+Per la verifica di riconoscibilità avvia `?check=1&tour&hud=0` e chiedi a una persona che conosce Cosenza di identificare i luoghi senza anticiparne i nomi. La verifica con un osservatore locale resta aperta nella [issue #16](https://github.com/CarloLucibello/Cosenza3d/issues/16).

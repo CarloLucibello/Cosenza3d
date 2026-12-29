@@ -30,6 +30,7 @@ async function home(page) {
   await page.locator('.hero-image').evaluate(img => img.decode())
   assert.ok(await page.locator('.hero h1').isVisible())
   assert.ok(!(await page.locator('#view').count()))
+  assert.equal(await page.locator('a[href*="tour"]').count(),0)
   assert.ok(requests.every(path => !path.includes('/data/') && !path.includes('/three-') && !path.includes('/gioca-')))
   await noOverflow(page)
 }

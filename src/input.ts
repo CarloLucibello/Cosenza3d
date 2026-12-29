@@ -82,7 +82,7 @@ export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>bo
   const has=(...k:string[])=>Number(k.some(key=>keys.has(key)))
   return { clear, read:()=>{
     if (blocked()) return neutral()
-    // On foot and during a tour the right lever only looks around.
+    // On foot and during the performance test the right lever looks around.
     const looking=!!flight.walker || flight.guided
     return {
       forward:has('KeyW')-has('KeyS')-left.y,

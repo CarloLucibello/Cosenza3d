@@ -10,7 +10,9 @@ Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul 
 
 Dal sito scegli **Gioca**. Serve un browser con WebGL 2. La barra di caricamento avanza mentre il gioco scarica i dati e costruisce la città. Scompare quando la prima vista è pronta.
 
-Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Durante un giro guidato puoi guardarti intorno: dopo qualche secondo la vista torna sul percorso. Se ti muovi o premi **Interrompi** il giro si ferma, e finché resti entro 300 m **Riprendi** lo continua da dove l’hai lasciato.
+Si parte in volo libero dalla confluenza del Crati e del Busento. La prima volta in volo e la prima volta a piedi, una scheda mostra i comandi essenziali per il tuo dispositivo. Puoi provare subito i comandi e chiudere la scheda quando vuoi.
+
+Il pulsante **Avvia il tutorial** compare per 12 secondi. Poi lo ritrovi nel menu **Comandi** in alto a destra, con l’icona della tastiera. Il tutorial ti fa provare il movimento e lo sguardo direttamente nel gioco, e in volo anche il cambio di quota.
 
 Apri la mappa con **M** o tocca la minimappa per vedere tutta l’area esplorabile, passare al dettaglio di un quartiere e scegliere se andare in volo o a piedi. Tocca un luogo, sulla mappa o nell’elenco, per raggiungerlo. Se tocchi un altro punto qualsiasi il drone ti ci porta davanti, mentre a piedi parti dal punto libero più vicino.
 
@@ -34,7 +36,7 @@ Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle de
 
 Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare a **20 km/h**, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
 
-Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **823 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato o, se te ne sei allontanato, da dove l’avevi interrotta. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
+Segui la linea verde sulla minimappa per raggiungere il Rendano. Il percorso di **823 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo.
 
 ![Piazza Duomo vista a piedi dal Corso](docs/volo/piedi-duomo.jpg)
 
@@ -91,7 +93,6 @@ Dal centro storico puoi risalire il Crati verso est. Nella mappa scegli **Casali
 | Trascinamento del mouse o frecce | Gira e inclina la visuale |
 | Rotella | Inclina la visuale |
 | Maiusc | Accelera in volo o corri a 30 km/h |
-| G | Avvia, interrompi o riprendi il volo guidato o la passeggiata |
 | R | Torna alla confluenza |
 | M / L | Apri la mappa / mostra o nascondi le etichette in volo |
 | O, poi ← → | Cambia l’ora del giorno |
@@ -111,7 +112,6 @@ Il gioco si carica anche con il telefono in verticale. Per giocare, tienilo **in
 - Con la leva sinistra ti muovi. Spingila **oltre il bordo** per accelerare in volo o correre a 30 km/h.
 - Con la leva destra ruoti e, in volo, sali e scendi. Se la spingi quasi di lato ruoti soltanto, se la spingi quasi in verticale cambi solo quota. A piedi inclina lo sguardo.
 - In volo la vista si inclina verso i tetti quando sali e torna verso l’orizzonte quando scendi. Trascina un dito sul paesaggio per correggerla: la correzione resta. Per tenerla ferma aggiungi `?inclina=0` all’indirizzo del gioco.
-- Durante un giro guidato la leva destra serve solo a guardarti intorno.
 - Tocca la minimappa per scegliere dove andare o l'icona della casa per tornare alla confluenza.
 - Tocca il sole in alto a destra per cambiare l’ora del giorno.
 - Per sapere quale **versione** stai usando apri **Pausa**, oppure guarda in basso durante il caricamento, con il telefono in verticale o in fondo alla pagina iniziale del sito. Il gioco controlla da solo se ne è uscita una più recente: all’avvio la carica subito, mentre giochi mostra **Aggiorna** quando torni nell’app. Toccalo per riaprire il gioco dallo stesso punto.
@@ -130,7 +130,7 @@ npm run dev
 
 Apri nel browser l'indirizzo stampato nel terminale. Il sito funziona anche senza WebGL. Seleziona **Gioca** o apri direttamente `gioca.html`. Per partire da un altro punto aggiungi `?luogo=piazza-bilotti`, `?luogo=citta-2000`, `?luogo=via-degli-stadi`, `?luogo=marulla`, `?luogo=campo-scuola`, `?luogo=torre-alta`, `?luogo=parco-green`, `?luogo=piscina`, `?luogo=vaglio-lise`, `?luogo=cimitero`, `?luogo=palasport` o `?luogo=stazione-casali`. I collegamenti alla radice del sito con i parametri del gioco continuano ad aprire la scena.
 
-Per partire a piedi aggiungi `?piedi`, `?piedi=telesio`, `?piedi=duomo` o `?piedi=rendano`. Con `?piedi&tour` la passeggiata parte da sola. Per partire da Piazza dei Bruzi usa `?corso&piedi`, per il campo del Marulla `?luogo=marulla&piedi`.
+Per partire a piedi aggiungi `?piedi`, `?piedi=telesio`, `?piedi=duomo` o `?piedi=rendano`. Per partire da Piazza dei Bruzi usa `?corso&piedi`, per il campo del Marulla `?luogo=marulla&piedi`.
 
 Per scegliere l’ora di partenza aggiungi `?ora=17:30`. Con `&giorno=2026-03-08` il sole è quello di un’altra data, per esempio quella di una foto.
 
@@ -189,7 +189,7 @@ L’area esplorabile copre **circa 23,1 km²** e include il centro storico, Cors
 
 Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](docs/rilievo.md). Per le [facciate generate](docs/places/facciate-per-epoca.md) il gioco usa epoca, uso e numero di piani. Il censimento indica le epoche per zona, quindi quella attribuita a una singola casa può essere imprecisa. Le [strade](docs/places/strade.md) seguono il rilievo, con strisce pedonali agli attraversamenti segnalati in mappa. I [marciapiedi](docs/marciapiedi.md) seguono OpenStreetMap dove li segnala e una regola nel resto della città moderna. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi lungo la passeggiata sono indicativi. Gli interni sono chiusi. Le collisioni tengono conto di terreno, acqua, edifici, ponti e muri di sponda. A piedi occorre aggirare anche tronchi, auto in sosta, panchine e lampioni. Alcuni dislivelli del terreno e piccoli elementi decorativi sono approssimati. [Corso Telesio](docs/places/corso-telesio.md)
 
-Sul Pixel 10a con Chrome il volo guidato ha raggiunto **59,9 FPS mediani** in 90 secondi. Restano da verificare la fluidità su iPhone con Safari, i comandi touch e la stabilità durante partite più lunghe su telefoni reali. [Rapporto di volo](docs/prova-di-volo.md#prove-su-telefoni-reali)
+Sul Pixel 10a con Chrome la prova prestazioni ha raggiunto **59,9 FPS mediani** in 90 secondi. Restano da verificare la fluidità su iPhone con Safari, i comandi touch e la stabilità durante partite più lunghe su telefoni reali. [Rapporto di volo](docs/prova-di-volo.md#prove-su-telefoni-reali)
 
 [Vista su Piazza Duomo](docs/volo/piazza.jpg) · [Vista sulla corte del Castello](docs/volo/corte.jpg) · [Prima e dopo](docs/volo/materiali.jpg) · [Luce, materiali e riferimenti fotografici](docs/materiali.md)
 
