@@ -31,7 +31,7 @@ I confini degli estratti differiscono dai limiti di volo. **394** passaggi ricad
 
 In `marciapiedi.json`, `styles` segue l’ordine delle strade nei cinque file in tabella. Ogni coppia di `crossings` indica l’indice della strada a partire da zero e la distanza in metri lungo la polilinea. Per aggiornare entrambe le serie segui la procedura dei [marciapiedi](../marciapiedi.md#come-si-generano). L’estratto degli attraversamenti resta in `.cache/osm/attraversamenti-citta.json`.
 
-La segnaletica segue il terreno, anche lungo le curve e sulle pendenze. Le bande pedonali misurano circa 50 cm per 3,1 m. La stessa posizione guida il ribasso del cordolo a 3 cm dove c’è un marciapiede ed esclude le auto in sosta dal passaggio. A distanza torna visibile l’ortofoto. Il disegno di Corso Telesio, Corso Mazzini e delle piazze pedonali resta affidato ai rispettivi modelli.
+La segnaletica segue il terreno, anche lungo le curve e sulle pendenze. Le bande pedonali misurano circa 50 cm per 3,1 m. La stessa posizione guida il ribasso del cordolo a 3 cm dove c’è un marciapiede e tiene i lampioni fuori dalle strisce. A distanza prevale il colore del terreno di sfondo. Il disegno di Corso Telesio, Corso Mazzini e delle piazze pedonali è nei rispettivi modelli.
 
 ## Ripetere le viste della PR
 

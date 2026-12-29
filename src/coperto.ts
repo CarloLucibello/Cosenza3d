@@ -7,7 +7,7 @@ import type { Ground, Point } from './geo.ts'
 // One bit per square metre of `cityTile`, rows from north to south.
 const west=cityTile.x-cityTile.width/2, north=cityTile.z-cityTile.depth/2, columns=Math.ceil(cityTile.width/8)*8, rows=Math.ceil(cityTile.depth)
 /** What stands on the ground without being a floor of its own. */
-const others=/^(Prospetti|Facciate|Tetti|Terrazze|Dettagli|Rilievi|Gronde|Ringhiere|Pluviali|Condizionatori|Vasi|Stendini|Tende|Parabole|Marciapiedi|Fiumi|Argini|Sassi|Ponti|Auto|Arredo|Ombre|Lampioni)/
+const others=/^(Prospetti|Facciate|Tetti|Terrazze|Dettagli|Rilievi|Gronde|Ringhiere|Pluviali|Condizionatori|Vasi|Stendini|Tende|Parabole|Marciapiedi|Fiumi|Argini|Sassi|Ponti|Arredo|Ombre|Lampioni)/
 
 /** Tells where a floor made by hand, like a square or a running track, lies over the terrain. */
 export const coverReader=(bits:Uint8Array)=>(x:number,z:number)=>{

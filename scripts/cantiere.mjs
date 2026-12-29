@@ -18,14 +18,12 @@ function dem(name) {
 export function survey() {
   const [buildings,network,link,district,uptown,hillside,suburb,pavements]=['buildings','network','collegamento','ovest','nord','est','rende','marciapiedi'].map(json)
   const heights=Object.fromEntries(['terrain','valley','collegamento','ovest','nord','est','rende'].map(name=>[name,dem(name)]))
-  const paving=json('piazzali')
+  const paving=json('piazzali'), stalls=json('stalli')
   const prospetti=existsSync(root+'public/data/prospetti.json')?json('prospetti'):undefined
   const alberi=existsSync(root+'public/data/alberi.bin')?readTrees(data('alberi.bin')):undefined
   const shrubs=existsSync(root+'public/data/verde-basso.bin')?JSON.parse(gunzipSync(data('verde-basso.bin')).toString()):undefined
   const cameras=JSON.parse(readFileSync(root+'docs/riferimenti/confronti/issue-61.json','utf8')).map(({camera})=>camera)
-  // The cars read on the orthophoto, six bytes each (scripts/auto.py).
-  const cars=existsSync(root+'public/data/auto.bin')?data('auto.bin'):null
-  return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,prospetti,alberi,shrubs,cameras,cars:cars&&{count:cars.length/6,bytes:Uint8Array.from(cars)}}
+  return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,stalls,prospetti,alberi,shrubs,cameras}
 }
 
 /** `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer. */
@@ -36,5 +34,5 @@ export async function openSite(mobile) {
   const {setPhone}=await load('/src/telefono.ts'), {loadSurfaces}=await load('/src/materials.ts')
   setPhone(mobile)
   await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
-  return {load,city:async(parkingCheck)=>(await load('/src/citta.ts')).buildCity({...survey(),classes:await readClasses()},mobile,parkingCheck),close:()=>server.close()}
+  return {load,city:async()=>(await load('/src/citta.ts')).buildCity({...survey(),classes:await readClasses()},mobile),close:()=>server.close()}
 }

@@ -23,16 +23,12 @@ import { terrain, waterways } from './landscape.ts'
 import { sidewalks, type Sidewalks, type Surface } from './marciapiedi.ts'
 import { addPlaces } from './places.ts'
 import { leggiProspetti, usaStrade } from './prospetto.ts'
-import { roadSurface } from './roadSurface.ts'
+import { roadSurface, type StallRow } from './roadSurface.ts'
 import { pavingReader, type Paving } from './piazzali.ts'
-import { stalls } from './stalli.ts'
 import { groundReader } from './classi.ts'
 import type { Lattice } from './riverbed.ts'
-import { outline, parked, vehicles, type Detections, type Parking } from './auto.ts'
-import { clearEntrances, type Move } from './sosta.ts'
 import { streetFurniture } from './arredo-strada.ts'
-import { corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './visite.ts'
-import { handPlaced, streetDetails, walkway } from './streets.ts'
+import { streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { lowGrowth, type LowGrowth } from './verde-basso.ts'
 import { nearestWalk } from './walk/route.ts'
@@ -48,10 +44,9 @@ export type Survey={
   buildings:Building[], network:Network, link:LinkDistrict, district:District, uptown:LinkDistrict, hillside:LinkDistrict, suburb:LinkDistrict, pavements:Sidewalks
   /** Walls read from photographs: footprint id → side → fields of a `Prospetto`. */
   prospetti?:Parameters<typeof leggiProspetti>[0]
-  /** The cars read on the orthophoto, if public/data/auto.bin exists. */
-  cars?:Detections
   classes?:Uint8Array
   paving?:Paving[]
+  stalls?:StallRow[]
   /** The trees read on the orthophoto of 2024 (scripts/alberi.py): they take the place of those of the networks. */
   alberi?:Network['trees']
   shrubs?:LowGrowth[]
@@ -75,16 +70,8 @@ export type City={
   map:{roads:Network['roads'], rivers:River[], trees:Network['trees'], outlines:Point[][]}
 }
 
-/** Where the cars read on the orthophoto do not go: hand-placed rows, pedestrian streets, and the places where whoever walks lands. */
-function noParking(roads:Network['roads'],kinds:Parameters<typeof handPlaced>[1]) {
-  const hand=handPlaced(roads,kinds), landings=[...corsoVisits,...westVisits,...northVisits,...eastVisits,...rendeVisits].map(v=>v.walk)
-  return (x:number,z:number)=>hand(x,z) || walkway(x,z) || landings.some(p=>Math.hypot(p.x-x,p.z-z)<7)
-}
-
-type ParkingCheck={original:boolean,record:(cars:Obstacle[],moves:Move[])=>void}
-
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,cars,classes,paving=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean,check?:ParkingCheck):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -136,32 +123,14 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],[suburb.network,rende],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]
-  // Cars are where the orthophoto shows them, 0.3 m from each other; the walls only stop them where they really are.
-  const closed=noParking(roads,streets.kinds)
   const solid=spatialIndex([...structures,...barriers],.05)
-  const parking:Parking={ground,obstacle:solid,sidewalk,walk:(x,z)=>nearestWalk(x,z).distance,excluded:(x,z)=>closed(x,z) || open(x,z,6.5,3.5)}
-  const seen=cars&&parked(cars,parking)
-  const park=seen&&{spots:[...seen.spots],covered:seen.covered}
-  const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets,park))
-  const rows=seen && surface ? stalls(seen.spots,ground,(x,z)=>surface(x,z)==='asfalto' && sidewalk(x,z)===-Infinity &&
-    solid(x,z)===-Infinity && !floored(x,z) && streets.clear(undefined,[x,z],.35)) : []
-  streets.addParking(rows)
+  const furniture=lined.flatMap(([net,area])=>streetDetails(scene,net,ground,obstacle,area,mobile,sidewalk,streets))
+  streets.addParking(stalls)
   furniture.push(...addRiverside(scene,ground))
   const stems=trunks(plants), tree=trunkIndex(city,stems)
   const poleSite=(x:number,z:number)=>!tree(x,z,true) && (!surface || !['asfalto','cemento','lastre'].includes(surface(x,z)))
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid,mobile,poleSite,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
-  if (seen && park) {
-    const fixtures=spatialIndex(furniture,.3)
-    const marked=(x:number,z:number)=>!streets.clear('any',[x,z],.1,true)
-    const moves=check?.original ? [] : clearEntrances(park.spots,seen.detections,[...entrances.entries,...entrances.garages],{...parking,surface,
-      excluded:(x,z)=>marked(x,z) || parking.excluded(x,z),
-      free:(x,z)=>!marked(x,z) && !tree(x,z) && !wet(x,z) && !floored(x,z) && fixtures(x,z)===-Infinity})
-    const bodies=park.spots.map(outline)
-    check?.record(bodies,moves)
-    furniture.push(...bodies)
-    vehicles(scene,park.spots,mobile)
-  }
   structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet}))
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&

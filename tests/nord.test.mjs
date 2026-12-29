@@ -107,9 +107,10 @@ test('Si vola fra la zona nord e il resto della città, ma non oltre il limite a
   assert.equal(fly(300,-4200,0).z,north.z-north.depth/2)
 })
 
-test('A Vaglio Lise si passa dall’atrio alla seconda pensilina dietro i respingenti',()=>{
+test('A Vaglio Lise si cammina sul piazzale libero e dietro i respingenti',()=>{
   const footway=walkingSurface({area:city,ground,floor,buildings:models.obstacles,barriers:[],bridges:[],furniture:[],trees:[]})
   const at=(u,v)=>footway(...uv(u,v))
+  assert.equal(at(30.59,-20.65),deck)
   for (const u of [-75.27,-49.82]) {
     assert.equal(at(u,96),deck)
     for (let j=1;j<=200;j++) assert.equal(at(u,97+j/10),quay)

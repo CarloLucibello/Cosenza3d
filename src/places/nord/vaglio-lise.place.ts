@@ -62,7 +62,7 @@ const place: Place = {
     }
     const object = new THREE.Group()
     object.add(kit.build(materials), platforms)
-    // Rails, railings, parked cars and joints vanish at a distance.
+    // Rails, railings and joints vanish at a distance.
     const details = near.build(materials)
     for (const mesh of [...details.children]) {
       mesh.userData.range = mobile ? 250 : 550

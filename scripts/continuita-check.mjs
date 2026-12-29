@@ -34,14 +34,14 @@ try {
     await page.evaluate(()=>window.misure.freeze())
     const cases=phoneMode?[
       across('Quota di 4 m',[-428,235.300003,-968,337,-11],'y'),
-      corso('Auto in una laterale',16.81567055),
+      corso('Strada laterale',16.81567055),
       across('Zona est',[102.81,382,180,90,-11],'x'),
       across('Accessori di facciata',[130,275,-45,193,-25],'z'),
     ]:[
       across('Confine nord del Corso',[-325,360,-1500,360,-22],'z'),
       corso('Ingresso sul Corso',8.79760218),
       corso('Ombre ravvicinate',47.38876944,.000015,46.1),
-      corso('Auto in piazza',4.98370169),
+      corso('Pavimentazione in piazza',4.98370169),
     ]
     for (const pair of cases) {
       await go(page,{kind:'fly',...(pair.start??pair.a)})

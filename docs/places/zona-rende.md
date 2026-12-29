@@ -13,7 +13,7 @@ La zona va da X −2400 a 100 m e da Z −6700 a −4300 m, 6 km². Continua la 
 | Terreno, altezze, tetti, ponti | [LiDAR](../rilievo.md) del ministero, voli del 2009 |
 | Sagome degli edifici | EUBUCCO v0.2, con le correzioni descritte sotto |
 | Strade, binari, ponti, corsi d'acqua, parchi | OpenStreetMap, estratto del 29 dicembre 2026 |
-| Alberi, auto, verde basso, suolo | ortofoto AGEA del giugno 2024, con gli stessi [strati](../strati/README.md) del resto della città |
+| Alberi, verde basso, suolo e stalli | ortofoto AGEA del giugno 2024, con gli stessi [strati](../strati/README.md) del resto della città |
 | Edifici cambiati dopo il 2009 | ortofoto Vantor del 10 ottobre 2025, la stessa dei [settori](../riferimenti/ricerca.md) |
 
 `scripts/rende.py` scrive `rende.json`, `rende.webp` e `rende.bin`. Il foglio va da X −2700 a 350 m e da Z −7060 a −4060 m, almeno 240 m oltre il limite di volo. Quello della zona nord arriva a Z −4660: dove i due si sovrappongono le case restano in `nord.json`, ma `src/district.ts` disegna con Rende quelle a nord di Z −4300. Lo script toglie anche dagli sfondi delle altre zone gli edifici che ora hanno una casa sul foglio.
@@ -28,14 +28,13 @@ uv run --script scripts/rende.py
 uv run --script scripts/profili.py
 uv run --script scripts/marciapiedi.py
 uv run --script scripts/alberi.py
-uv run --script scripts/auto.py tutto
 uv run --script scripts/suolo-classi.py
 uv run --script scripts/suolo-classi.py --piazzali
 uv run --script scripts/verde-basso.py
 uv run --script scripts/ortofoto-telefono.py rende valley
 ```
 
-Alberi, auto e classi del suolo si possono rifare insieme, dopo i marciapiedi. Il verde basso viene per ultimo.
+Alberi e classi del suolo si possono rifare insieme, dopo i marciapiedi. Il verde basso viene per ultimo.
 
 ![San Carlo Borromeo, PalaPirossigeno, Sant’Antonio di Padova e San Giovanni Battista nel gioco](../volo/rende-luoghi.jpg)
 

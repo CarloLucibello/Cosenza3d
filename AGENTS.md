@@ -41,7 +41,7 @@ Per un confronto visivo, apri il gioco con `?check=1&tour&hud=0` per seguire il 
 - La home, `contribuisci.html`, `segnala.html` e `crediti.html` usano `src/site/` senza caricare la scena. Il gioco è in `gioca.html`. I link al gioco lo aprono a schermo intero dentro la stessa pagina, con `src/site/schermo-intero.ts`: includilo nelle nuove pagine del sito, tranne dove si compila una scheda che andrebbe persa tornando indietro. La build genera `data/atlante-web.json` dal catalogo in `docs/riferimenti/` tramite `scripts/atlante-web.mjs`. Ogni pagina nuova va tra gli input di `vite.config.ts` e ha bisogno di `<title>` e meta description: il plugin `linkPreview` ne ricava le anteprime dei link (`og:*`, con `public/anteprima.jpg` di 1200×630 sotto i 300 kB e l’indirizzo pubblico di `src/site/indirizzo.ts`). `crediti.html` riassume `public/data/README.txt`: ogni fonte nuova va in entrambi, e `tests/sito.test.mjs` controlla che i link coincidano e che home e crediti nel gioco dichiarino l’area di `city`. Le immagini della home sono WebP leggeri in `src/site/home/`, ricavati dalle catture di `scripts/views.mjs`: la home resta sotto 2 MB.
 - La città si costruisce in Node, in fase di build, e il gioco la carica a blocchi attorno al giocatore. `src/citta.ts` assembla terreno, edifici, luoghi e arredi. Per aggiungere mesh, materiali o versioni lontane leggi [Città a blocchi](docs/blocchi.md).
 - `src/main.ts` avvia il gioco e carica i blocchi. `src/flight.ts` gestisce pilotaggio e traiettoria guidata, `src/giro.ts` lo sguardo libero e la ripresa dei giri guidati. I comandi, l'interfaccia e la mappa sono in `src/input.ts`, `src/hud.ts` e `src/map.ts`. La risposta delle leve touch è in `src/leve.ts`. In volo la leva della quota inclina anche la vista: `?inclina=0` lo disattiva.
-- Gli edifici e le auto sono raggruppati in settori da 250 m, il terreno vicino in settori da 320 m. La scena è continua fra centro storico, Corso Mazzini, zona ovest, zona nord, Rende e zona est. Ogni mesh del terreno ha i propri vertici, così la GPU riceve solo il suolo inquadrato. Da lontano terreno, fiumi, argini ed edifici passano a versioni semplificate. [Soglie](docs/prova-di-volo.md#memoria-e-triangoli-dimezzati)
+- Gli edifici sono raggruppati in settori da 250 m, il terreno vicino in settori da 320 m. La scena è continua fra centro storico, Corso Mazzini, zona ovest, zona nord, Rende e zona est. Ogni mesh del terreno ha i propri vertici, così la GPU riceve solo il suolo inquadrato. Da lontano terreno, fiumi, argini ed edifici passano a versioni semplificate. [Soglie](docs/prova-di-volo.md#memoria-e-triangoli-dimezzati)
 - Ogni materiale può usare al massimo 16 texture, il limite di molti telefoni: `npm run check:flight` lo controlla. Il lavoro su immagini intere, come le foglie o le classi del suolo, va in `src/officina.worker.ts` per non bloccare la pagina.
 - `src/compact.ts` comprime i vertici della scena finita, prima della scrittura dei blocchi. Le posizioni diventano relative alla mesh e i colori sono radici quadrate. Negli shader usa `(modelMatrix*vec4(position,1.)).xyz` per i metri nel mondo ed eleva al quadrato l'attributo `color`.
 - Sul telefono le texture dipinte passano da `side()` e `freeAfterUpload()` di `src/telefono.ts`, che dimezzano il lato e liberano la tela.
@@ -67,7 +67,7 @@ Prima di una modifica che si vede nel gioco leggi [Rendere realistica una modifi
 - **Fai criticare le catture a chi non ha fatto la modifica.** Prima di aprire la PR passa foto e catture, senza spiegazioni, a un subagente o a una sessione nuova con il [testo pronto](docs/realismo.md#critica-indipendente). Basta una volta per PR.
 - **Correggi da una lista precisa**, dal difetto più grande, scrivendo anche che cosa deve restare uguale.
 - **Confronta prima e dopo** dalla stessa inquadratura, comprese le altre coppie della zona. Se una vista peggiora, tieni la versione precedente.
-- **Niente persone.** La città resta vuota per scelta: non aggiungere figure umane e non segnalarne l'assenza.
+- **Niente persone né auto.** Nei confronti con le foto considera questa una scelta del gioco.
 
 ## Dati geografici
 
@@ -91,9 +91,9 @@ Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest`, `nord`, `
 
 Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, dopo una modifica ai contorni della piazza o dei gradini.
 
-Suolo, facciate generate, auto, arredo e alberi sono [strati su tutta la città](docs/strati/README.md): correggi la regola o il dato, non il singolo punto. Gli alberi si rileggono dall'ortofoto con `uv run --script scripts/alberi.py`, che scrive `public/data/alberi.bin`. [Alberi](docs/alberi.md)
+Suolo, facciate generate, arredo e alberi sono [strati su tutta la città](docs/strati/README.md): correggi la regola o il dato, non il singolo punto. Gli alberi si rileggono dall'ortofoto con `uv run --script scripts/alberi.py`, che scrive `public/data/alberi.bin`. [Alberi](docs/alberi.md)
 
-Le auto in sosta si rilevano sull'ortofoto e si registrano sulle strade con `uv run --script scripts/auto.py tutto`, che scrive `public/data/auto.bin`. [Auto e arredo](docs/auto-e-arredo.md)
+Le file di stalli sono descritte in `public/data/stalli.json` e disegnate sul terreno. [Stalli](docs/stalli.md)
 
 Dopo una modifica a strade, edifici, terreno o fiumi rigenera i marciapiedi con `uv run --script scripts/marciapiedi.py`. [Marciapiedi](docs/marciapiedi.md)
 
