@@ -120,11 +120,14 @@ test('le ombre usano una sola copia e il fotogramma ripristina le due chiome in 
   const counts=()=>[close.count,mid.count,far.count]
   draw(0)
   assert.deepEqual(counts(),[1,2,2])
-  const {transition,offset}=far.geometry.attributes
+  const view=far.mesh.geometry, {transition,offset}=view.attributes
   const i=offset.getZ(0)===-1250?0:1
   assert.ok(transition.getX(i)<1250 && transition.getY(i)>1250)
   draw(0,true)
   assert.deepEqual(counts(),[0,0,3])
+  assert.notEqual(far.mesh.geometry,view)
+  assert.equal(far.mesh.geometry.attributes.offset.data,offset.data)
+  assert.equal(far.mesh.geometry.instanceCount,3)
   const light=new DirectionalLight(0)
   light.castShadow=light.shadow.needsUpdate=true
   light.shadow.camera.far=400
@@ -132,8 +135,12 @@ test('le ombre usano una sola copia e il fotogramma ripristina le due chiome in 
   scene.add(light)
   draw(0,true)
   assert.deepEqual(counts(),[0,1,1])
+  assert.notEqual(mid.mesh.geometry,mid.geometry)
   draw(0)
   assert.deepEqual(counts(),[1,2,2])
+  assert.equal(far.mesh.geometry,view)
+  assert.equal(mid.mesh.geometry,mid.geometry)
+  assert.equal(view.instanceCount,2)
   draw(1300)
   assert.deepEqual(counts(),[0,0,0])
 })

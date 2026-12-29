@@ -46,6 +46,26 @@ Le catture sul Corso mostrano uno spostamento di 10 cm verso nord con il profilo
 PHONE=1 node scripts/views.mjs .cache/alberi/volo corso1=-404,251,-890.38,324,-28 corso2=-404,251,-890.48,324,-28 castello=54.9
 ```
 
+### Il fotogramma che ridisegna le ombre
+
+Per disegnare le ombre servono anche piante fuori campo. Three.js 0.180 memorizza per ogni geometria l’ultimo fotogramma in cui ha aggiornato i dati sulla GPU. Il disegno delle ombre e la preparazione della vista del giocatore hanno lo stesso numero di fotogramma. Con una geometria sola la GPU conservava per un fotogramma l’elenco delle ombre, mentre il gioco aveva già impostato il numero di alberi della vista. Sulle rive sparivano interi gruppi di piante e restavano le loro ombre.
+
+Ogni modello usa ora due geometrie che condividono gli stessi attributi e indici. Così Three.js invia l’elenco giusto in entrambi i passaggi senza duplicare i dati sulla GPU.
+
+Nelle stesse 24 posizioni `node scripts/alberi-check.mjs` misura anche questo caso. A camera ferma confronta il fotogramma del ricalcolo con quello subito dopo, con la stessa soglia di 25 su 255. In Chromium con `77ceace` cambiavano in totale 487.385 pixel su computer e 141.818 su telefono emulato. Con le due geometrie il conteggio è zero su entrambi. `npm run check:flight` ripete la prova alla confluenza dei fiumi.
+
+Con il prefisso `ombre:` si cattura la vista proprio durante il ricalcolo.
+
+```sh
+node scripts/views.mjs .cache/alberi/ombre rive=ombre:0
+PHONE=1 node scripts/views.mjs .cache/alberi/ombre pendio=ombre:54.9
+```
+
+| Vista | Prima | Dopo |
+|---|---|---|
+| Confluenza su computer | [Rive](volo/alberi/rive-ombre-prima.jpg) | [Rive](volo/alberi/rive-ombre-dopo.jpg) |
+| Castello su telefono emulato | [Pendio](volo/alberi/pendio-ombre-prima.jpg) | [Pendio](volo/alberi/pendio-ombre-dopo.jpg) |
+
 ## Alberi del 2024 (`scripts/alberi.py` → `public/data/alberi.bin`)
 
 ```sh

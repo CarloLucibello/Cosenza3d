@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import { join } from 'node:path'
 import { launch, launchProfile } from './browser.mjs'
+import { go, tools } from './misure.mjs'
 import { checkLimits, measurePhone } from './phone.mjs'
 
 const args=process.argv.slice(2)
@@ -401,6 +402,13 @@ async function mobileResults(page) {
   await page.tap('#resume')
 }
 
+async function treeShadows(page) {
+  await page.evaluate(tools)
+  await go(page,{kind:'tour',route:'centro',t:0})
+  const changed=await page.evaluate(()=>window.misure.shadowChanges())
+  assert.equal(changed,0,'Gli alberi sulle rive restano visibili nel fotogramma che ridisegna le ombre')
+}
+
 async function contactShadows(page) {
   const {contrast,leak,noise}=await page.evaluate(async ()=>{
     const {renderer,scene,camera}=window.sim, gl=renderer.getContext()
@@ -611,6 +619,7 @@ async function mobile(phone) {
   await contactShadows(page)
   await textureUnits(page)
   await mobileResults(page)
+  await treeShadows(page)
   await page.close()
   console.log('Touch emulato OK · blocco verticale, schermo intero automatico e manuale, due leve, rientro, rotazione, mappa e sguardo')
 }
@@ -701,6 +710,7 @@ async function desktop() {
       await sleep(220)
       await shot(page,name)
     }
+    await treeShadows(page)
     await page.close()
     const phone=await launchProfile({viewport:{width:390,height:844},isMobile:true,hasTouch:true})
     try {await mobile(phone)} finally {await phone.close()}
