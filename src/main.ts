@@ -91,6 +91,7 @@ async function start() {
   const mobile=touch || innerWidth<700
   setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
+  const loading=el('loading'), status=el('loading-status')
   el('turn-lock').innerHTML='<b>Lo schermo non gira?</b> '+rotationHelp({userAgent:navigator.userAgent,width:screen.width,height:screen.height})
   const vertical=matchMedia('(orientation:portrait)')
   let last=0, first=true
@@ -99,8 +100,13 @@ async function start() {
     const blocked=touch && vertical.matches
     if (blocked && !rotate.open) {
       clearInput()
+      status.hidden=loading.hidden
+      el('turn-home').before(status)
       rotate.showModal()
-    } else if (!blocked && rotate.open) rotate.close()
+    } else if (!blocked && rotate.open) {
+      el('loading-home').before(status)
+      rotate.close()
+    }
     last=0
   }
   rotate.addEventListener('cancel',e=>e.preventDefault())
@@ -285,7 +291,7 @@ async function start() {
   renderer.setAnimationLoop(now=>{
     const dt=last?(now-last)*.001:0
     last=now
-    if (rotate.open || instruments.paused() || document.hidden) {last=0; return}
+    if ((rotate.open && !first) || instruments.paused() || document.hidden) {last=0; return}
     if (adapt) {
       // A frame after a pause, a jump or the start has no interval to measure.
       if (dt===0) adapt.interrupt()
@@ -329,7 +335,11 @@ async function start() {
     if (first) {
       first=false
       progress(100)
-      el('loading').hidden=!renderer.getContext().isContextLost()
+      loading.hidden=!renderer.getContext().isContextLost()
+      if (loading.hidden) {
+        el('loading-meter').hidden=true
+        el('loading-phase').textContent='Il gioco è pronto.'
+      }
       el('hud').hidden=query.get('hud')==='0'
       document.body.dataset.ready='true'
       performance.mark('flight-ready')
@@ -342,21 +352,14 @@ async function start() {
 }
 
 function fail(message:string) {
-  const status=el('loading')
-  status.hidden=false
+  el('loading').hidden=false
+  el('loading-status').hidden=false
   el('loading-meter').hidden=true
   el('loading-phase').textContent=message
-  if (!status.querySelector('button')) {
-    const reload=document.createElement('button')
-    reload.className='primary'
-    reload.textContent='Riprova'
-    reload.onclick=()=>location.reload()
-    status.appendChild(reload)
-    const site=document.createElement('a')
-    site.href='./index.html?sito'
-    site.textContent='Torna al sito'
-    status.appendChild(site)
-  }
+  const retry=el('loading-retry')
+  retry.hidden=false
+  retry.onclick=()=>location.reload()
+  el('loading-home').hidden=false
 }
 start().catch(e=>{
   if (leaving) return

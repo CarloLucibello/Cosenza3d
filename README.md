@@ -94,7 +94,7 @@ Quando apri il gioco da un collegamento del sito, per esempio **Gioca**, parte *
 
 ### Da telefono
 
-Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma e riprende dallo stesso punto quando torni in orizzontale. Se lo schermo non gira, attiva la rotazione automatica: il gioco indica dove trovarla su iPhone e su Android.
+Il gioco si carica anche con il telefono in verticale. Per giocare, tienilo **in orizzontale**. Se lo giri in verticale durante l’esplorazione, il gioco si ferma e riprende dallo stesso punto quando torni in orizzontale. Se lo schermo non gira, attiva la rotazione automatica. Il gioco indica dove trovarla su iPhone e su Android.
 
 - Se apri direttamente l’indirizzo del gioco, nei browser compatibili passa **a schermo intero** al primo tocco sul paesaggio o sui comandi. Per uscire o rientrare, tocca l’icona con i quattro angoli in alto a destra.
 - Sui dispositivi compatibili, l’app installata si apre a schermo intero fin dall’avvio.
