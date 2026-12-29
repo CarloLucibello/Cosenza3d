@@ -23,6 +23,7 @@ import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
+import { rotationHelp } from './rotazione.ts'
 import { classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
@@ -89,6 +90,7 @@ async function start() {
   const mobile=touch || innerWidth<700
   setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
+  el('turn-lock').innerHTML='<b>Lo schermo non gira?</b> '+rotationHelp({userAgent:navigator.userAgent,width:screen.width,height:screen.height})
   const vertical=matchMedia('(orientation:portrait)')
   let last=0, first=true
   let clearInput=()=>{}

@@ -80,13 +80,19 @@ export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>bo
   },{passive:false})
 
   const has=(...k:string[])=>Number(k.some(key=>keys.has(key)))
-  return { clear, read:()=> blocked() ? neutral() : ({
-    forward:has('KeyW')-has('KeyS')-left.y,
-    right:has('KeyD')-has('KeyA')+left.x,
-    climb:flight.walker?0:has('KeyE','Space')-has('KeyQ','KeyC')-right.y,
-    turn:has('ArrowRight')-has('ArrowLeft')+right.x,
-    tilt:has('ArrowUp')-has('ArrowDown')-(flight.walker?right.y:0),
-    boost:left.boost || !!has('ShiftLeft','ShiftRight'),
-    lean:autoLean && right.y!==0
-  }) }
+  return { clear, read:()=>{
+    if (blocked()) return neutral()
+    // On foot and during a tour the right lever only looks around.
+    const looking=!!flight.walker || flight.guided
+    return {
+      forward:has('KeyW')-has('KeyS')-left.y,
+      right:has('KeyD')-has('KeyA')+left.x,
+      climb:flight.walker?0:has('KeyE','Space')-has('KeyQ','KeyC')-(looking?0:right.y),
+      turn:has('ArrowRight')-has('ArrowLeft')+right.x,
+      tilt:has('ArrowUp')-has('ArrowDown')-(looking?right.y:0),
+      boost:left.boost || !!has('ShiftLeft','ShiftRight'),
+      lean:autoLean && right.y!==0,
+      hold:!!drag
+    }
+  } }
 }

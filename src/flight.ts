@@ -1,11 +1,13 @@
 import { center, contains, type Area } from './areas.ts'
-import { clamp, type Ground, mix, type Obstacle, type Point, rad } from './geo.ts'
+import { clamp, type Ground, mix, type Obstacle, type Point, rad, smooth } from './geo.ts'
+import { Detour } from './giro.ts'
 import { spatialIndex } from './ostacoli.ts'
 import { landing, Walker } from './walk/motion.ts'
+import { walkAt } from './walk/route.ts'
 
 export type Pose = { x: number, y:number, z:number, heading:number, pitch:number }
-/** With `lean` the camera looks further down as it climbs. */
-export type Input = { forward:number, right:number, climb:number, turn:number, tilt:number, boost:boolean, lean?:boolean }
+/** With `lean` the camera looks further down as it climbs. With `hold` a finger keeps the view where it is. */
+export type Input = { forward:number, right:number, climb:number, turn:number, tilt:number, boost:boolean, lean?:boolean, hold?:boolean }
 export const neutral = ():Input => ({forward:0,right:0,climb:0,turn:0,tilt:0,boost:false})
 export const duration = 90
 
@@ -77,6 +79,9 @@ export class Flight {
   pose = tourPose(0)
   speed = 0
   elapsed: number | null = null
+  /** Second at which the guided flight was interrupted by hand. */
+  paused: number | null = null
+  detour=new Detour()
   route: Route = 'centro'
   completed=false
   warning = ''
@@ -108,7 +113,8 @@ export class Flight {
   private stop() {
     this.speed=this.vx=this.vy=this.vz=this.correction=0
     this.lean=false
-    this.elapsed=null
+    this.elapsed=this.paused=null
+    this.detour=new Detour()
     this.completed=false
     this.warning=''
   }
@@ -123,12 +129,47 @@ export class Flight {
     return true
   }
 
+  get guided() { return this.walker?this.walker.guided!==null:this.elapsed!==null }
+
+  /** A tour left by hand waits as long as the player stays around. */
+  get resumable() {
+    const at=this.walker?this.walker.paused:this.paused
+    if (at===null) return false
+    const {x,z}=this.walker?walkAt(at):tourPose(at,this.route)
+    return Math.hypot(this.pose.x-x,this.pose.z-z)<300
+  }
+
+  interrupt() {
+    if (this.walker) this.walker.interrupt()
+    else {
+      this.paused=this.elapsed
+      this.elapsed=null
+    }
+  }
+
+  /** Continues the guided flight from where it was left. It glides back if it is near and nothing is in between, otherwise it jumps. */
+  resume() {
+    if (this.paused===null) return
+    const at=this.paused, {route}=this, here={...this.pose}, there=tourPose(at,route)
+    const metres=Math.hypot(here.x-there.x,here.y-there.y,here.z-there.z), seconds=1.5+metres/30
+    this.reset(at,route)
+    this.elapsed=at
+    if (metres>120) return
+    for (let t=0;t<seconds;t+=.05) {
+      const p=tourPose(at+t,route), left=1-smooth(t/seconds)
+      const x=p.x+left*(here.x-there.x), y=p.y+left*(here.y-there.y), z=p.z+left*(here.z-there.z)
+      if (y<Math.max(this.floor(x,z)+2.5,this.obstacle(x,z)+1.5)-.001) return
+    }
+    this.detour.ease(here,there)
+    this.detour.glide(here,there,seconds)
+    this.pose=here
+  }
+
   look(yaw:number,pitch:number) {
-    this.elapsed=null
-    if(this.walker) this.walker.guided=null
     this.pose.heading+=yaw
     this.pose.pitch=clamp(this.pose.pitch+pitch,-88,75)
-    if (pitch) this.correction=this.pose.pitch-restingPitch(this.pose.y-this.floor(this.pose.x,this.pose.z))
+    if (this.guided) (this.walker??this).detour.look(yaw,pitch)
+    else if (pitch) this.correction=this.pose.pitch-restingPitch(this.pose.y-this.floor(this.pose.x,this.pose.z))
   }
 
   private follow(from:number,to:number) {
@@ -146,10 +187,11 @@ export class Flight {
       this.speed=this.walker.step(dt,k,this.pose)
       return
     }
-    if (k.forward || k.right || k.climb || k.turn || k.tilt) this.elapsed=null
+    if (this.elapsed!==null && (k.forward || k.right || k.climb)) this.interrupt()
     if (this.elapsed!==null) {
+      this.look(k.turn*dt*78,k.tilt*dt*57)
       this.elapsed=Math.min(duration,this.elapsed+dt)
-      const p=tourPose(this.elapsed,this.route)
+      const p=this.detour.step(tourPose(this.elapsed,this.route),dt,k.hold)
       p.y=Math.max(p.y,this.floor(p.x,p.z)+3,this.obstacle(p.x,p.z)+2)
       this.speed=Math.hypot(p.x-this.pose.x,p.z-this.pose.z,p.y-this.pose.y)/dt
       this.pose=p

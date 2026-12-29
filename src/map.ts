@@ -64,6 +64,9 @@ export function locationName(p:Pose,walking=false) {
   return contains(oldTown,p.x,p.z)?'Centro storico':'Cosenza'
 }
 
+/** Pixels of the page within which a tap on the map means a place. */
+const fingertip=12
+
 /** `tile` is the picture that the build paints with `drawMap` in src/mappa.ts. It may arrive when the map is already on show. */
 export function chart(tile:Promise<CanvasImageSource>) {
   let ground:CanvasImageSource|undefined, again:(()=>void)|undefined
@@ -80,22 +83,41 @@ export function chart(tile:Promise<CanvasImageSource>) {
   }
   const walkRoute=new Path2D()
   for(const [x,z] of promenade) walkRoute.lineTo(x,z)
-  const historicPins=walkStops.map(({at,name})=>({...walkAt(at),label:[name,0,-28] as Caption}))
-  const corsoWalkPins=corsoVisits.map(({walk,label})=>({...walk,label}))
-  const westWalkPins=westVisits.map(({walk,label})=>({...walk,label}))
-  const northWalkPins=northVisits.map(({walk,label})=>({...walk,label}))
-  const eastWalkPins=eastVisits.map(({walk,label})=>({...walk,label}))
+  type Pin={name:string,x:number,z:number,label:Caption}
+  const historicPins=walkStops.map(({at,name})=>({...walkAt(at),name,label:[name,0,-28] as Caption}))
+  const corsoWalkPins=corsoVisits.map(({walk,name,label})=>({...walk,name,label}))
+  const westWalkPins=westVisits.map(({walk,name,label})=>({...walk,name,label}))
+  const northWalkPins=northVisits.map(({walk,name,label})=>({...walk,name,label}))
+  const eastWalkPins=eastVisits.map(({walk,name,label})=>({...walk,name,label}))
   const walkPins=[...historicPins,...corsoWalkPins,...westWalkPins,...northWalkPins,...eastWalkPins]
   const airPins=[...stops,...visits,...corsoVisits,...westVisits,...northVisits,...eastVisits]
   const overviewLabels=new Set(['Confluenza','Duomo','Castello','Corso Mazzini','Piazza Bilotti','Città 2000','Marulla','Campo Scuola','Vaglio Lise','Torre Alta','Cimitero','Stazione'])
-  return function draw(canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false) {
+  const pinsOf=(full:Area|undefined,walking:boolean):Pin[]=>full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits)
+    : full===north ? (walking?northWalkPins:northVisits) : full===east ? (walking?eastWalkPins:eastVisits)
+    : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
+  /** Pixels per metre of a large map, and the metres that its symbols are measured in. */
+  function fit({width,height}:HTMLCanvasElement,full:Area) {
+    const scale=Math.min(width/(full.width+120),height/(full.depth+120))
+    return {scale,k:full===city?1/scale:Math.max(full.width,full.depth)/1000}
+  }
+  /** Sets the font of a caption and says where it goes, or nothing if the map of the whole city leaves it out. */
+  function caption(g:CanvasRenderingContext2D,{x,z,label:[text,dx,dz,align]}:Pin,full:Area,k:number) {
+    const overview=full===city
+    if (overview && !overviewLabels.has(text)) return
+    // On the map of the whole city the east side has no room beside its pins.
+    const flip=overview && align==='left', offset=overview?k*.45:1
+    g.font='800 '+(overview?24:38)*k+'px Manrope'
+    g.textAlign=flip?'right':align??'center'
+    return {text,x:x+(flip?-dx:dx)*offset,z:z+dz*offset}
+  }
+  function draw(canvas:HTMLCanvasElement,p:Pose,full?:Area,walking=false) {
     // The large map is drawn once, when it opens.
     if (full && !ground) again=()=>draw(canvas,p,full,walking)
     const g=canvas.getContext('2d')!
-    const w=canvas.width, h=canvas.height, scale=full?Math.min(w/(full.width+120),h/(full.depth+120)):w/(walking?142:544)
+    const w=canvas.width, h=canvas.height, large=full && fit(canvas,full), scale=large?large.scale:w/(walking?142:544)
     const cx=full?full.x:clamp(p.x,left+20,left+width-20), cz=full?full.z:clamp(p.z+(walking?6:24),top+20,top+depth-20)
     const overview=full===city
-    const k=overview?1/scale:full?Math.max(full.width,full.depth)/1000:walking?.28:1
+    const k=large?large.k:walking?.28:1
     g.save()
     g.translate(w/2-cx*scale,h/2-cz*scale)
     g.scale(scale,scale)
@@ -126,27 +148,21 @@ export function chart(tile:Promise<CanvasImageSource>) {
         g.restore()
       }
     }
-    const pins=full===corso ? (walking?corsoWalkPins:corsoVisits) : full===west ? (walking?westWalkPins:westVisits) : full===north ? (walking?northWalkPins:northVisits)
-      : full===east ? (walking?eastWalkPins:eastVisits)
-      : full===oldTown ? (walking?historicPins:[...stops,...visits]) : (walking?walkPins:airPins)
-    for (const {x,z,label:[text,dx,dz,align]} of pins) {
+    for (const pin of pinsOf(full,walking)) {
       g.beginPath()
-      g.arc(x,z,(overview?4.5:full?10:8)*k,0,Math.PI*2)
+      g.arc(pin.x,pin.z,(overview?4.5:full?10:8)*k,0,Math.PI*2)
       g.fillStyle='#ffcf54'
       g.fill()
       g.lineWidth=(overview?1.5:full?4:3)*k
       g.strokeStyle='#192e36'
       g.stroke()
-      if (full && (!overview || overviewLabels.has(text))) {
-        // On the map of the whole city the east side has no room beside its pins.
-        const flip=overview && align==='left', offset=overview?k*.45:1, tx=x+(flip?-dx:dx)*offset, tz=z+dz*offset
-        g.font='800 '+(overview?24:38)*k+'px Manrope'
-        g.textAlign=flip?'right':align??'center'
+      const written=full && caption(g,pin,full,k)
+      if (written) {
         g.strokeStyle='#16252f'
         g.lineWidth=(overview?4:8)*k
-        g.strokeText(text,tx,tz)
+        g.strokeText(written.text,written.x,written.z)
         g.fillStyle='#fff'
-        g.fillText(text,tx,tz)
+        g.fillText(written.text,written.x,written.z)
       }
     }
     if (!contains(full ?? city,p.x,p.z)) { g.restore(); return }
@@ -177,4 +193,26 @@ export function chart(tile:Promise<CanvasImageSource>) {
     g.stroke()
     g.restore()
   }
+  /** What is under a point of a large map, in pixels of the page: a place, by its dot or its caption, or just the ground. */
+  function pick(canvas:HTMLCanvasElement,full:Area,walking:boolean,at:{clientX:number,clientY:number}) {
+    const g=canvas.getContext('2d')!, {scale,k}=fit(canvas,full), box=canvas.getBoundingClientRect()
+    // The page may leave empty bands beside the drawing.
+    const shown=Math.min(box.width/canvas.width,box.height/canvas.height)*scale
+    const x=full.x+(at.clientX-box.x-box.width/2)/shown, z=full.z+(at.clientY-box.y-box.height/2)/shown
+    let name:string|undefined, least=fingertip/shown
+    g.save()
+    for (const pin of pinsOf(full,walking)) {
+      let distance=Math.hypot(x-pin.x,z-pin.z)
+      const written=caption(g,pin,full,k)
+      if (written) {
+        const {actualBoundingBoxLeft:left,actualBoundingBoxRight:right,actualBoundingBoxAscent:up,actualBoundingBoxDescent:down}=g.measureText(written.text)
+        const out=(v:number,from:number,to:number)=>Math.max(from-v,0,v-to)
+        distance=Math.min(distance,Math.hypot(out(x,written.x-left,written.x+right),out(z,written.z-up,written.z+down)))
+      }
+      if (distance<least) { name=pin.name; least=distance }
+    }
+    g.restore()
+    return {x,z,name}
+  }
+  return {draw,pick}
 }

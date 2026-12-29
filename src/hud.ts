@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { cityPosition, rad } from './geo.ts'
-import { city, corso, east, north, oldTown, west, type Area } from './areas.ts'
-import { type Flight, type Pose, type Route, duration, tourPose } from './flight.ts'
+import { city, contains, corso, east, north, oldTown, west, type Area } from './areas.ts'
+import { type Flight, type Pose, type Route, duration, insideArea, tourPose } from './flight.ts'
 import { controls } from './input.ts'
 import { updateTo } from './aggiornamento.ts'
 import { type chart, corsoVisits, eastVisits, locationName, modern, northVisits, stops, visits, westVisits } from './map.ts'
@@ -39,14 +39,15 @@ function compass(heading:number) {
 const table = [
   ['Avanti e indietro','W S'],['Spostamento laterale','A D'],['Sali e scendi in volo','E Q'],
   ['Gira e inclina la vista','← → ↑ ↓'],['Accelera o corri','Maiusc'],['Ritorna al punto di partenza','R'],
-  ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Segui o interrompi il percorso','G'],['Pausa','P']
+  ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Segui, interrompi o riprendi il giro','G'],['Pausa','P']
 ]
-const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa o avvia <b>Passeggiata</b> per percorrere Corso Telesio fino al Rendano. Muoviti per riprendere i comandi. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
+const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa o avvia <b>Passeggiata</b> per percorrere Corso Telesio fino al Rendano. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
+  '<p>Durante un giro guidato puoi guardarti intorno: dopo qualche secondo la vista torna sul percorso. Se ti muovi il giro si interrompe, e con <b>Riprendi</b> continua da dove l’hai lasciato.</p>'+
   '<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>'
 const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bordo, acceleri. Con la destra ruoti e, in volo, sali e scendi.</p>'+
   '<p>In volo la vista si inclina verso il basso quando sali e si rialza quando scendi. Trascina un dito sul paesaggio per correggerla. A piedi inclini lo sguardo con la leva destra.</p>'+
-  walkHelp+'<p>Tocca la mappa per cambiare partenza o la casa per tornare alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
-const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p>'+walkHelp+
+  walkHelp+'<p>Apri la mappa e tocca un luogo, o un punto qualsiasi, per andarci. Con la casa torni alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
+const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p><p>Apri la mappa e fai clic su un luogo, o su un punto qualsiasi, per andarci.</p>'+walkHelp+
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
   <p>Circa 17,1 km² da esplorare in volo e a piedi, da Vaglio Lise a Casali e a via degli Stadi. Terreno, altezze e tetti derivano da un rilievo laser del 2009–2014. Colori e finestre di molte case sono verosimili. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi sono indicativi.</p>
@@ -56,14 +57,14 @@ const credits=`
   <p><a href="./crediti.html">Fonti e crediti completi</a> · Three.js · Manrope · IBM Plex Mono</p>`
 type Page='pause'|'help'|'map'|'info'|'results'
 
-export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof chart>,go:(start:number|Pose,route?:Route)=>void,
+export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose,route?:Route)=>void,
   startHour:number,setTime:(hour:number)=>void) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
   const reticle=el('reticle')
   const view=el<HTMLCanvasElement>('map')
-  let labels=true, guided=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
+  let labels=true, guided=false, walking=false, waiting=false, hinted=false, lastUpdate=-Infinity, lastMap=-Infinity
   let notice='', noticeUntil=0
   let samples:number[]|null=null
   const sizes=new Map<string,number>()
@@ -107,6 +108,16 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     land(walkAt(at))
     if(follow && flight.walker) flight.walker.guided=at
   }
+  /** Brings the point to the middle of the view, seen from the side the drone faces now if there is room. */
+  function flyOver(x:number,z:number) {
+    const back=(turn:number):[number,number]=>{
+      const a=(flight.pose.heading+turn)*rad
+      return [x-110*Math.sin(a),z+110*Math.cos(a)]
+    }
+    const [u,v]=[0,180,90,270].map(back).find(([u,v])=>contains(city,u,v)) ?? insideArea(city,...back(0))
+    const ground=flight.floor(x,z), y=Math.max(ground,flight.floor(u,v))+75
+    jump({x:u,y,z:v,heading:Math.atan2(x-u,v-z)/rad,pitch:-Math.atan2(y-ground,Math.hypot(x-u,z-v))/rad})
+  }
   function home() {
     if(flight.walker) walkFrom()
     else jump()
@@ -119,18 +130,19 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   }
   function toggleTour() {
     input.clear()
+    const {walker}=flight
+    if (samples) endMeasure()
+    else if (flight.guided) flight.interrupt()
+    else if (walker) {
+      const {distance,along}=nearestWalk(flight.pose.x,flight.pose.z), ahead=along<walkLength-3
+      if (distance<.01 && ahead) walker.follow(along,flight.pose)
+      else walkFrom(distance<12 && ahead?along:flight.resumable?walker.paused!:0,true)
+    } else if (flight.resumable) flight.resume()
+    else { jump(0,modern(flight.pose)?'corso':'centro'); flight.elapsed=0 }
+  }
+  function endMeasure() {
     samples=null
-    if(flight.walker) {
-      if(flight.walker.guided!==null) flight.walker.guided=null
-      else {
-        const {distance,along}=nearestWalk(flight.pose.x,flight.pose.z)
-        if(distance<.01 && along<walkLength-3) flight.walker.guided=along
-        else walkFrom(distance<12 && along<walkLength-3?along:0,true)
-      }
-      return
-    }
-    if (flight.elapsed===null) { jump(0,modern(flight.pose)?'corso':'centro'); flight.elapsed=0 }
-    else flight.elapsed=null
+    flight.elapsed=flight.paused=null
   }
   function measure() {
     jump()
@@ -195,7 +207,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   })
   function open(page:Page) {
     input.clear()
-    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:'Mappa e punti di partenza',info:'Fonti e crediti',results:'Prestazioni in volo'}
+    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:(touch.matches?'Tocca':'Clicca')+' dove vuoi andare',info:'Fonti e crediti',results:'Prestazioni in volo'}
     text('title',heading[page])
     const body=el('content')
     el('version').hidden=page!=='pause'
@@ -233,6 +245,11 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       const travel=body.querySelectorAll<HTMLButtonElement>('#travel button')
       const atlas=el<HTMLCanvasElement>('atlas'), list=el('locations')
       actions=list
+      const departures=new Map<string,()=>void>()
+      const depart=(icon:string,name:string,cb:()=>void)=>{
+        departures.set(name,cb)
+        action(icon,name,cb,'↗')
+      }
       const districts=[city,oldTown,corso,west,north,east]
       let pedestrian=!!flight.walker, selected=city
       const locate=el<HTMLButtonElement>('locate'), status=el('locate-status')
@@ -268,23 +285,33 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
         const width=area.width+120, depth=area.depth+120, scale=880/Math.max(width,depth)
         atlas.width=Math.round(width*scale)
         atlas.height=Math.round(depth*scale)
-        drawMap(atlas,flight.pose,area,pedestrian)
-        const departures=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[]),...(all || area===north?northVisits:[]),...(all || area===east?eastVisits:[])]
+        map.draw(atlas,flight.pose,area,pedestrian)
+        departures.clear()
+        const districtVisits=[...(modernDistrict?corsoVisits:[]),...(all || area===west?westVisits:[]),...(all || area===north?northVisits:[]),...(all || area===east?eastVisits:[])]
         if(pedestrian) {
           if(historic) {
-            for(const {at,name} of walkStops) action('walk',name,()=>walkFrom(at),'↗')
+            for(const {at,name} of walkStops) depart('walk',name,()=>walkFrom(at))
             action('play','Passeggiata guidata',()=>walkFrom(0,true),Math.round(walkLength)+' m')
           }
-          for(const {pose,walk,name} of departures) action('walk',name,()=>{jump(pose);land(walk)},'↗')
+          for(const {pose,walk,name} of districtVisits) depart('walk',name,()=>{jump(pose);land(walk)})
           return
         }
         if (historic) {
-          for (const {t,name} of stops) action('goto',name,()=>jump(t),'↗')
-          for (const {pose,name} of visits) action('goto',name,()=>jump(pose),'↗')
+          for (const {t,name} of stops) depart('goto',name,()=>jump(t))
+          for (const {pose,name} of visits) depart('goto',name,()=>jump(pose))
           action('goto','Panorama sulla città moderna',()=>jump(duration),'↗')
         }
-        for (const {pose,name} of departures) action('goto',name,()=>jump(pose),'↗')
+        for (const {pose,name} of districtVisits) depart('goto',name,()=>jump(pose))
         if (modernDistrict) action('play','Volo guidato sul Corso',()=>{ jump(0,'corso'); flight.elapsed=0 })
+      }
+      atlas.onclick=e=>{
+        const {x,z,name}=map.pick(atlas,selected,pedestrian,e)
+        request++
+        locate.disabled=false
+        if (name) departures.get(name)!()
+        else if (!contains(city,x,z)) status.textContent='Questo punto è fuori dall’area esplorabile.'
+        else if (!pedestrian) flyOver(x,z)
+        else if (!land({x,z,heading:flight.pose.heading,pitch:0})) status.textContent=noLanding
       }
       districts.forEach((d,i)=>{ buttons[i].onclick=()=>display(d) })
       travel.forEach((b,i)=>b.onclick=()=>{pedestrian=i===1;display(selected)})
@@ -333,6 +360,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
   const pin = new THREE.Vector3()
   function update(now:number,dt:number) {
     if (ui.hidden) return
+    if (samples && flight.detour.turned) endMeasure()
     if (samples) {
       if (dt>0) {
         samples.push(dt*1000)
@@ -341,13 +369,19 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       }
       if (flight.elapsed===null) {
         if (flight.completed) open('results')
-        samples=null
+        endMeasure()
       }
     }
-    const following=flight.elapsed!==null || flight.walker?.guided!=null
-    if (guided!==following || walking!==!!flight.walker) {
-      guided=following
+    const {resumable}=flight
+    if (guided!==flight.guided || walking!==!!flight.walker || waiting!==resumable) {
+      if (guided && resumable) notify('Giro interrotto · Premi Riprendi per continuare',3500)
+      guided=flight.guided
       walking=!!flight.walker
+      waiting=resumable
+      if (guided) {
+        notify(hinted || samples?'':'Trascina per guardarti intorno',4500)
+        hinted=true
+      }
       ui.classList.toggle('guiding',guided)
       ui.classList.toggle('walking',walking)
       text('mode',walking?(guided?'Passeggiata':'A piedi'):guided?'Volo guidato':'Volo libero')
@@ -358,11 +392,11 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
       button.setAttribute('aria-label',goal)
       text('meter-title',walking?'Percorsi':'Quota')
       el('meter-icon').innerHTML='<use href="#i-'+(walking?'walk':'height')+'"/>'
-      const stick=el('right-stick'), label=walking?'Guarda intorno':'Quota e rotazione'
+      const stick=el('right-stick'), label=walking || guided?'Guarda intorno':'Quota e rotazione'
       stick.querySelector('span')!.textContent=label
       stick.setAttribute('aria-label','Leva · '+label)
       el('resume').innerHTML=svg('play')+(walking?'Riprendi la passeggiata':'Riprendi il volo')
-      el('guide').innerHTML=svg(guided?'stop':'play')+'<span>'+(guided?'Interrompi':walking?'Passeggiata':'Volo guidato')+'</span>'
+      el('guide').innerHTML=svg(guided?'stop':'play')+'<span>'+(guided?'Interrompi':waiting?'Riprendi':walking?'Passeggiata':'Volo guidato')+'</span>'
       el('route').hidden=!guided
       el<HTMLProgressElement>('progress').max=walking?walkLength:duration
       lastMap=lastUpdate=-Infinity
@@ -382,7 +416,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
         const x=(pin.x+1)*innerWidth/2, y=(1-pin.y)*innerHeight/2
         const d=camera.position.distanceTo(target), w=width*(innerWidth<740?.44:.51)
         button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:125) ||
-          y>innerHeight-(river?140:100) || d<(river?45:109) || d>1500 || (guided && y<210 && Math.abs(x-innerWidth/2)<185) ||
+          y>innerHeight-(river?140:100) || d<(river?45:109) || d>1500 || (guided && y<210 && Math.abs(x-innerWidth/2)<165+w) ||
           shown.some(([a,b,c])=> Math.abs(x-a)<c+w+10 && Math.abs(y-b)<47)
         if (button.hidden) continue
         shown.push([x,y,w])
@@ -412,7 +446,7 @@ export function hud(flight:Flight,camera:THREE.Camera,drawMap:ReturnType<typeof 
     if (now-lastMap<95) return
     lastMap=now
     text('location',locationName(p,walking))
-    drawMap(view,p,undefined,walking)
+    map.draw(view,p,undefined,walking)
   }
   /** The new version opens where the player is now. */
   function offerUpdate(version:string) {

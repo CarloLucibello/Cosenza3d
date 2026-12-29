@@ -1,5 +1,6 @@
 import { clamp, rad, type Ground } from '../geo.ts'
 import type { Input, Pose } from '../flight.ts'
+import { Detour } from '../giro.ts'
 import { walkAt, walkLength } from './route.ts'
 
 export const eyeHeight=1.7
@@ -22,19 +23,34 @@ export function landing(surface:Ground,view:View):Pose|undefined {
 export class Walker {
   surface:Ground
   guided:number|null=null
+  /** Metre at which the guided walk was interrupted by hand. */
+  paused:number|null=null
+  detour=new Detour()
   distance=0
   constructor(surface:Ground) { this.surface=surface }
 
+  follow(along:number,p:Pose) {
+    this.guided=along
+    this.paused=null
+    this.detour.ease(p,walkAt(along))
+  }
+
+  interrupt() {
+    this.paused=this.guided
+    this.guided=null
+  }
+
   step(dt:number,k:Input,p:Pose) {
-    if(k.forward || k.right || k.turn || k.tilt) this.guided=null
+    if(this.guided!==null && (k.forward || k.right)) this.interrupt()
     const speed=(k.boost?30:20)/3.6
     if(this.guided!==null) {
       const along=Math.min(walkLength,this.guided+speed*dt)
       const next=walkAt(along), y=this.surface(next.x,next.z)+eyeHeight
+      this.detour.look(k.turn*dt*87,k.tilt*dt*64)
       if(Number.isFinite(y) && Math.abs(y-p.y)<.5) {
         this.distance+=along-this.guided
         this.guided=along===walkLength?null:along
-        Object.assign(p,next,{y})
+        Object.assign(p,this.detour.step({...next,y},dt,k.hold))
         return this.guided===null?0:speed
       }
       this.guided=null

@@ -10,7 +10,9 @@ Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul 
 
 Dal sito scegli **Gioca**. Serve un browser con WebGL 2. La barra di caricamento avanza mentre il gioco scarica i dati e costruisce la città. Scompare quando la prima vista è pronta.
 
-Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Apri la mappa con **M** o tocca la minimappa per vedere tutta l’area esplorabile, passare al dettaglio di un quartiere e scegliere modalità e partenza.
+Si parte in volo libero dalla confluenza del Crati e del Busento. **Volo guidato** segue uno dei due percorsi di 90 secondi in base alla zona di partenza. Dal centro storico si arriva al Castello normanno-svevo passando davanti al Duomo. Sul Corso si va da Piazza dei Bruzi a Piazza Bilotti. Durante un giro guidato puoi guardarti intorno: dopo qualche secondo la vista torna sul percorso. Se ti muovi o premi **Interrompi** il giro si ferma, e finché resti entro 300 m **Riprendi** lo continua da dove l’hai lasciato.
+
+Apri la mappa con **M** o tocca la minimappa per vedere tutta l’area esplorabile, passare al dettaglio di un quartiere e scegliere se andare in volo o a piedi. Tocca un luogo, sulla mappa o nell’elenco, per raggiungerlo. Se tocchi un altro punto qualsiasi il drone ti ci porta davanti, mentre a piedi parti dal punto libero più vicino.
 
 In volo il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
 
@@ -32,7 +34,7 @@ Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle de
 
 Seleziona **A piedi** o premi **T** alla partenza per scendere sul lungofiume. Altrove, lo stesso comando cerca un punto libero vicino a dove ti trovi. Puoi camminare a **20 km/h**, attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Teatro Rendano. **Vola** o **T** fa ripartire il drone dalla tua posizione.
 
-Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **823 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti, guarda altrove o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
+Segui la linea verde sulla minimappa o seleziona **Passeggiata**. Il percorso di **823 m** risale il Busento, imbocca Corso Telesio, passa davanti al Duomo e termina in Piazza XV Marzo, davanti al Rendano. Dura circa due minuti e mezzo. Muoviti o premi **Interrompi** per riprendere i comandi. **G** riprende la guida dal punto più vicino sul tracciato o, se te ne sei allontanato, da dove l’avevi interrotta. Se sei lontano o hai raggiunto il teatro, riparti dalla confluenza.
 
 ![Piazza Duomo vista a piedi dal Corso](docs/volo/piedi-duomo.jpg)
 
@@ -81,7 +83,7 @@ Dal centro storico puoi risalire il Crati verso est. Nella mappa scegli **Casali
 | Trascinamento del mouse o frecce | Gira e inclina la visuale |
 | Rotella | Inclina la visuale |
 | Maiusc | Accelera in volo o corri a 30 km/h |
-| G | Avvia o interrompi il volo guidato o la passeggiata |
+| G | Avvia, interrompi o riprendi il volo guidato o la passeggiata |
 | R | Torna alla confluenza |
 | M / L | Apri la mappa / mostra o nascondi le etichette in volo |
 | O, poi ← → | Cambia l’ora del giorno |
@@ -92,7 +94,7 @@ Quando apri il gioco da un collegamento del sito, per esempio **Gioca**, parte *
 
 ### Da telefono
 
-Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma e riprende dallo stesso punto quando torni in orizzontale.
+Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma e riprende dallo stesso punto quando torni in orizzontale. Se lo schermo non gira, attiva la rotazione automatica: il gioco indica dove trovarla su iPhone e su Android.
 
 - Se apri direttamente l’indirizzo del gioco, nei browser compatibili passa **a schermo intero** al primo tocco sul paesaggio o sui comandi. Per uscire o rientrare, tocca l’icona con i quattro angoli in alto a destra.
 - Sui dispositivi compatibili, l’app installata si apre a schermo intero fin dall’avvio.
@@ -101,7 +103,8 @@ Tieni il telefono **in orizzontale**. Se lo giri in verticale, il gioco si ferma
 - Con la leva sinistra ti muovi. Spingila **oltre il bordo** per accelerare in volo o correre a 30 km/h.
 - Con la leva destra ruoti e, in volo, sali e scendi. Se la spingi quasi di lato ruoti soltanto, se la spingi quasi in verticale cambi solo quota. A piedi inclina lo sguardo.
 - In volo la vista si inclina verso i tetti quando sali e torna verso l’orizzonte quando scendi. Trascina un dito sul paesaggio per correggerla: la correzione resta. Per tenerla ferma aggiungi `?inclina=0` all’indirizzo del gioco.
-- Tocca la mappa per cambiare partenza o l'icona della casa per tornare alla confluenza.
+- Durante un giro guidato la leva destra serve solo a guardarti intorno.
+- Tocca la minimappa per scegliere dove andare o l'icona della casa per tornare alla confluenza.
 - Tocca il sole in alto a destra per cambiare l’ora del giorno.
 - Per sapere quale **versione** stai usando apri **Pausa**, oppure guarda in basso durante il caricamento o in fondo alla pagina iniziale del sito. Il gioco controlla da solo se ne è uscita una più recente: all’avvio la carica subito, mentre giochi mostra **Aggiorna** quando torni nell’app. Toccalo per riaprire il gioco dallo stesso punto.
 - Apri **Pausa → Prova prestazioni** e lascia terminare il volo di 90 secondi. Il riepilogo mostra le misure, la versione e il commit del gioco e i dati che il browser rende disponibili su modello, sistema e versione del browser. Con **Copia risultati** puoi incollare il testo nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
