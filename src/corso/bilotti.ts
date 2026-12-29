@@ -82,9 +82,9 @@ export function fenceObstacles(path: P2[], y: (x: number, z: number) => number, 
   })
 }
 /** Flat band along a segment, on the deck. */
-export function strip(k: Kit, m: string, a: P2, b: P2, width: number, y: (x: number, z: number) => number, lift = 0.014) {
+export function strip(k: Kit, m: string, a: P2, b: P2, width: number, y: (x: number, z: number) => number, lift = 0.014, step = 6) {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n: P2 = [-(b[1] - a[1]) / l * width / 2, (b[0] - a[0]) / l * width / 2]
-  const steps = Math.max(1, Math.ceil(l / 6))
+  const steps = Math.max(1, Math.ceil(l / step))
   for (let i = 0; i < steps; i++) {
     const p: P2 = [a[0] + (b[0] - a[0]) * i / steps, a[1] + (b[1] - a[1]) * i / steps], q: P2 = [a[0] + (b[0] - a[0]) * (i + 1) / steps, a[1] + (b[1] - a[1]) * (i + 1) / steps]
     const c = [[p[0] + n[0], p[1] + n[1]], [q[0] + n[0], q[1] + n[1]], [q[0] - n[0], q[1] - n[1]], [p[0] - n[0], p[1] - n[1]]] as P2[]
@@ -101,7 +101,13 @@ const clipLine = (a: P2, b: P2): [P2, P2] | null => {
 export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], mobile: boolean) {
   const low = (x: number, z: number) => ground(x, z) - 0.9
   sheet(k, 'paving', deck, h)
-  k.walls('wall', dense(deck, 3), low, h)
+  const edge = (x: number, z: number) => h(x, z) - 0.18
+  const perimeter = dense(deck, 3)
+  k.walls('wall', perimeter, low, edge)
+  k.walls('white', perimeter, edge, h)
+  // The grey approach from Corso Mazzini continues past the row of concrete planters.
+  sheet(k, 'apron', [deck[7], deck[8], deck[9], [-586.3, -1385.9], [-568, -1385.9], [-555.6, -1389.6]],
+    h)
   // Paving: the ring under the figures and long bands that cross the square.
   const ring = (r0: number, r1: number) => Array.from({ length: 48 }, (_, i) => {
     const a = i / 48 * Math.PI * 2, b = (i + 1) / 48 * Math.PI * 2
@@ -142,11 +148,18 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   obstacles.push({ ring: sail, top: h(...corner) + SAIL_HEIGHT + 0.1 })
   // A second raised edge along the north-east side of the deck, a ramp 4 m wide rising 1 m towards the street.
   const E: P2[] = [[-572.6, -1445.1], [-566, -1436], [-562, -1428.5]], I: P2[] = [[-576, -1441.8], [-570.2, -1434.5], [-566.2, -1428.2]]
-  const lift = new Map([...E.map(q => [q.join(), 1] as const), ...I.map(q => [q.join(), 0] as const)])
-  sheet(k, 'paving', [...E, ...I.slice().reverse()], (x, z) => h(x, z) + (lift.get([x, z].join()) ?? 0))
+  const rampPoint = ([x, z]: P2, rise: number): P3 => [x, h(x, z) + rise, z]
+  for (let i = 0; i < E.length - 1; i++) {
+    const points: P3[] = [rampPoint(E[i], 1), rampPoint(E[i + 1], 1), rampPoint(I[i + 1], 0), rampPoint(I[i], 0)]
+    k.walkable('paving', obstacles, points[0], points[1], points[2])
+    k.walkable('paving', obstacles, points[0], points[2], points[3])
+  }
   for (let i = 1; i < E.length; i++) k.face('wall', [9.1, 0, -6.6], [E[i - 1][0], h(...E[i - 1]), E[i - 1][1]], [E[i][0], h(...E[i]), E[i][1]], [E[i][0], h(...E[i]) + 1, E[i][1]], [E[i - 1][0], h(...E[i - 1]) + 1, E[i - 1][1]])
-  k.face('wall', [0, 0, 1], [E[2][0], h(...E[2]), E[2][1]], [E[2][0], h(...E[2]) + 1, E[2][1]], [I[2][0], h(...I[2]), I[2][1]])
-  obstacles.push({ ring: [...E, ...I.slice().reverse()], top: h(...E[1]) + 1.1 })
+  for (const i of [0, 2]) {
+    const a = E[i], b = I[i]
+    k.face('wall', [0, 0, i - 1], rampPoint(a, 0), rampPoint(a, 1), rampPoint(b, 0))
+    obstacles.push(...fenceObstacles([a, b], h, 1))
+  }
   // Street level apron between the square, the sail and the shops of the Farmacia building, laid on the ground.
   const apron: P2[] = [[-609, -1361.8], [-604.5, -1361.8], [-571.2, -1360.8], [-568.7, -1360], [-563.5, -1355.7], [-553.5, -1376.5], [-566, -1378], [-585.3, -1370], [-605, -1369.4], [-607.5, -1375], [-609, -1375]]
   const cut = (a: P2, b: P2, c: P2, n = 0): P2[][] => {
@@ -155,8 +168,25 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
     const [p, q] = e[m], o = [a, b, c].find(v => v !== p && v !== q)!, mid: P2 = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]
     return [...cut(p, mid, o, n + 1), ...cut(mid, q, o, n + 1)]
   }
-  for (const t of THREE.ShapeUtils.triangulateShape(vec(apron), []))
-    for (const tri of cut(...(t.map(i => apron[i]) as [P2, P2, P2]))) k.face('apron', [0, 1, 0], ...tri.map((q): P3 => [q[0], ground(...q) + 0.06, q[1]]))
+  const approach = (x: number, z: number) => {
+    const [a, b] = x < deck[8][0] ? [deck[9], deck[8]] : [deck[8], deck[7]]
+    const distance = z - a[1] - (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+    const blend = THREE.MathUtils.clamp((x - deck[9][0]) / 3, 0, 1) * THREE.MathUtils.clamp(1 - distance / 4, 0, 1)
+    return THREE.MathUtils.lerp(ground(x, z) + .06, h(x, z), blend)
+  }
+  for (const t of THREE.ShapeUtils.triangulateShape(vec(apron), [])) {
+    for (const tri of cut(...(t.map(i => apron[i]) as [P2, P2, P2]))) {
+      const [a, b, c] = tri.map(([x, z]): P3 => [x, approach(x, z), z])
+      if (tri.some(([x]) => x > deck[9][0])) k.walkable('apron', obstacles, a, b, c)
+      else k.face('apron', [0, 1, 0], a, b, c)
+    }
+  }
+  const stripe = (a: P2, b: P2, width: number) => strip(k, 'white', a, b, width, approach, .016, 1)
+  stripe([-581, -1361.7], [-581, -1385.7], .47)
+  stripe([-578.6, -1361.7], [-563, -1386.7], .45)
+  stripe([-574.9, -1361.7], [-569, -1380.9], .25)
+  stripe([-569, -1380.9], [-560.5, -1387.4], .25)
+  stripe([-572.3, -1371.8], [-575.1, -1385.6], .25)
   // Glass fences: along the west street and east of the sail on the south edge.
   fence(k, [[-612.5, -1464.5], [-606.4, -1392]], h)
   obstacles.push(...fenceObstacles([[-612.5, -1464.5], [-606.4, -1392]], h))
@@ -187,12 +217,12 @@ export function materials() {
   const glass = (color: number, opacity: number) => new THREE.MeshPhongMaterial({ color, specular: 0xaec3c6, shininess: 80, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })
   const flat = (c: number) => { const m = paint(c, 'smooth'); m.side = THREE.DoubleSide; return m }
   const pave = (color: number) => flagstones(paint(color, 'smooth'), centre, [0.1, Math.sqrt(0.99)])
-  const band = pave(0xb69b87), slate = pave(0x606468)
+  const band = pave(0xb9a18f), slate = pave(0x666969)
   for (const m of [band, slate]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4 }
   const white = paint(0xf1efe9, 'smooth')
-  white.polygonOffset = true; white.polygonOffsetFactor = -1; white.polygonOffsetUnits = -2
+  white.polygonOffset = true; white.polygonOffsetFactor = -4; white.polygonOffsetUnits = -6
   return {
-    paving: pave(0xd2bfaa), band, wall: paint(0xcfcac1, 'stone'), white, glass: glass(0xb4cfcb, 0.42), glass2: glass(0x5f9487, 0.62),
-    steel: flat(0x232426), corten: flat(0x8a4a2a), seat: flat(0xb5795d), 'seat-joint': flat(0x754b3b), soil: flat(0x514333), apron: slate, planter: weather(paint(0x606468, 'smooth'), 'render'), green: flat(0x547b3b),
+    paving: pave(0xcbbba7), band, wall: paint(0xcfcac1, 'stone'), white, glass: glass(0xb4cfcb, 0.42), glass2: glass(0x5f9487, 0.62),
+    steel: flat(0x232426), corten: flat(0x8a4a2a), seat: flat(0xca8b6a), 'seat-joint': flat(0x754b3b), soil: flat(0x514333), apron: slate, planter: weather(paint(0x606468, 'smooth'), 'render'), green: flat(0x547b3b),
   } as Record<string, THREE.Material>
 }

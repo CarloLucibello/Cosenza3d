@@ -87,10 +87,14 @@ export function arredo(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
     sheet(k, 'corten', baseRing, plinth)
     k.walls('seat', seatRing, plinth, (a, b) => h(a, b) + 0.47)
     sheet(k, 'seat', seatRing, (a, b) => h(a, b) + 0.47)
-    const groove = (a: P2, b: P2) => strip(k, 'seat-joint', a, b, 0.018, (px, pz) => h(px, pz) + 0.478, 0)
-    for (let v = -1.81; v <= -1.39; v += 0.14) groove(p(-1.95, v), p(0.34, v))
-    for (let u = -1.96; u <= -1.54; u += 0.14) groove(p(u, -1.12), p(u, 0.42))
-    for (let v = 0.69; v <= 1.11; v += 0.14) groove(p(-1.95, v), p(1.24, v))
+    const groove = (a: P2, b: P2) => strip(k, 'seat-joint', a, b, 0.012, (px, pz) => h(px, pz) + 0.478, 0)
+    for (let i = 1; i < 5; i++) {
+      groove(p(-2.1, -1.95 + i * .14), p(.5, -1.95 + i * .14))
+      groove(p(-2.1 + i * .14, -1.25), p(-2.1 + i * .14, .55))
+      groove(p(-2.1, .55 + i * .14), p(1.4, .55 + i * .14))
+    }
+    for (const u of [-1.4, -.5, .4]) groove(p(u, .55), p(u, 1.25))
+    for (const v of [-1.25, -.36, .55]) groove(p(-2.1, v), p(-1.4, v))
     obstacles.push({ ring: seatRing, top: Math.max(...seatRing.map(q => h(...q))) + 0.47 })
 
     const rng = random(seed), plants: Plant[] = []
@@ -98,19 +102,19 @@ export function arredo(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
       const w = tree ? 1.35 : 1.45, d = tree ? 1.4 : 1.35, ring = rect(u, v, w, d), inner = rect(u, v, w - 0.13, d - 0.13)
       k.walls('corten', ring, (a, b) => h(a, b), (a, b) => h(a, b) + 0.56)
       sheet(k, 'soil', inner, (a, b) => h(a, b) + 0.49)
-      sheet(k, 'seat', ring, (a, b) => h(a, b) + 0.56, [inner])
+      sheet(k, 'corten', ring, (a, b) => h(a, b) + 0.56, [inner])
       const [tx, tz] = p(u, v), floor = h(tx, tz) + 0.5
       obstacles.push({ ring, top: h(tx, tz) + 0.6 })
       if (tree) {
-        const planted = plant(tx, floor, tz, kinds.broadleaf, 36 + Math.floor(rng() * 5), rng, 0.72)
+        const planted = plant(tx, floor, tz, kinds.broadleaf, 42 + Math.floor(rng() * 5), rng, 0.6)
         plants.push(planted)
         const diameter = planted[5] * 2.4
         obstacles.push({ ring: rect(u, v, diameter, diameter), top: floor + planted[4] + 0.1, overhead: true })
       } else {
         let top = floor
-        for (const [du, dv, dm] of [[-0.34, -0.22, 14], [0.31, -0.17, 18], [-0.08, 0.31, 16]]) {
+        for (const [du, dv, dm] of [[-0.34, -0.22, 8], [0.31, -0.17, 15], [-0.08, 0.31, 10]]) {
           const [sx, sz] = p(u + du, v + dv)
-          const shrub = plant(sx, h(sx, sz) + 0.5, sz, kinds.shrub, dm, rng, 0.46)
+          const shrub = plant(sx, h(sx, sz) + 0.5, sz, kinds.shrub, dm, rng, 0.38)
           plants.push(shrub)
           top = Math.max(top, shrub[1] + shrub[4])
         }
@@ -125,15 +129,42 @@ export function arredo(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   island(-564.9, -1407, -0.015, 907)
   island(-563.7, -1397, 0.02, 1021)
 
-  // Older low concrete troughs remain along the northern apron.
-  const tub = (x: number, z: number, w: number, d: number, hh: number, m: string, angle = 0.34) => {
-    const c = Math.cos(angle), s = Math.sin(angle), r: P2[] = [[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([u, v]): P2 => [x + u * c - v * s, z + u * s + v * c])
-    k.walls(m, r, h(x, z) - 0.05, h(x, z) + hh); k.cap(m, r, h(x, z) + hh)
-    if (!mobile) k.add('green', new THREE.SphereGeometry(Math.min(w, d) * 0.55, 7, 5).scale(1.3, 0.8, 1), new THREE.Matrix4().setPosition(x, h(x, z) + hh + 0.3, z))
-    obstacles.push({ ring: r, top: h(x, z) + hh + 0.1 })
+  // The concrete planters have a tapered body, projecting rim and exposed soil.
+  const tub = (x: number, z: number, w: number, d: number, hh: number, angle: number, seed: number, material = 'planter') => {
+    const c = Math.cos(angle), s = Math.sin(angle), at = (u: number, v: number): P2 => [x + u * c - v * s, z + u * s + v * c]
+    const rect = (width: number, depth: number): P2[] => [at(-width / 2, -depth / 2), at(width / 2, -depth / 2), at(width / 2, depth / 2), at(-width / 2, depth / 2)]
+    const bottom = rect(w - .18, d - .14), body = rect(w, d), rim = rect(w + .1, d + .1), inner = rect(w - .16, d - .16)
+    const top = (a: number, b: number) => h(a, b) + hh
+    const vertex = ([a, b]: P2, y: number): P3 => [a, h(a, b) + y, b]
+    for (let i = 0; i < 4; i++) {
+      const j = (i + 1) % 4, out: P3 = [body[i][0] - x, 0, body[i][1] - z]
+      k.face(material, out, vertex(bottom[i], -.04), vertex(bottom[j], -.04), vertex(body[j], hh - .09), vertex(body[i], hh - .09))
+    }
+    k.walls(material, rim, (px, pz) => top(px, pz) - .09, top)
+    sheet(k, material, rim, top, [inner])
+    sheet(k, 'soil', inner, (px, pz) => top(px, pz) - .09)
+    obstacles.push({ ring: rim, top: Math.max(...rim.map(q => top(...q))) })
+    const rng = random(seed), plants: Plant[] = []
+    const count = Math.round(w / .95)
+    for (let i = 0; i < count; i++) {
+      const u = ((i + .5) / count - .5) * (w - .25), v = (rng() - .5) * d * .45
+      const [px, pz] = at(u, v), height = Math.round(5 + (d + .2) * 5 * rng())
+      const shrub = plant(px, top(px, pz) - .09, pz, kinds.shrub, height, rng, .44)
+      plants.push(shrub)
+      const r = shrub[5]
+      obstacles.push({ ring: [at(u-r, v-r), at(u+r, v-r), at(u+r, v+r), at(u-r, v+r)], top: shrub[1] + shrub[4] })
+    }
+    addPlants(plants)
   }
-  tub(-593, -1391.5, 5, 1.8, 0.85, 'corten', 0.2); tub(-587.2, -1390.5, 3.6, 1.8, 0.85, 'corten', 0.2)
-  for (let i = 0; i < 6; i++) tub(-584 + i * 3.4, -1383.5 - (i % 3) * 0.5, 2.5, 1, 0.65, 'planter', 0.25 + i * 0.04)
+
+  tub(-593, -1391.5, 5, 1.8, .85, .2, 341, 'corten')
+  tub(-587.2, -1390.5, 3.6, 1.8, .85, .2, 812, 'corten')
+  const planters = [
+    [-583.5, -1383.7, 1.45, 0.82, 0.58, 0.22], [-580.9, -1384.1, 1.3, 0.76, 0.54, 0.28],
+    [-578.3, -1383.3, 1.5, 0.84, 0.62, 0.34], [-575.7, -1383.8, 1.32, 0.74, 0.55, 0.4],
+    [-573.1, -1382.9, 1.46, 0.8, 0.6, 0.46], [-570.5, -1383.5, 1.28, 0.72, 0.52, 0.52],
+  ] as const
+  planters.forEach(([x, z, w, d, hh, angle], i) => tub(x, z, w, d, hh, angle, 311 + i * 47))
 
   // Tall black poles with floodlights.
   for (const [x, z, hh] of [[-556.8, -1386, 10], [-559.4, -1410, 10], [-565.2, -1433, 9], [-609, -1405, 9], [-610, -1440, 9]]) {

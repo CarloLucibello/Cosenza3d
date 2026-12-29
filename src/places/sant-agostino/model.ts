@@ -1,15 +1,18 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
+import { flagstones } from '../../suolo.ts'
+import { weather } from '../../materials.ts'
 import type { Place } from '../../places.ts'
 import { Kit, frame, paint, type P2, type P3 } from '../kit.ts'
 
-// u runs along the nave from the west facade to the apse (azimuth 62.6°), v to the right (south-east, towards the convent).
+// u runs along the nave from the west facade to the apse (azimuth 65.1°), v to the right (south-east, towards the convent).
 // Origin: right corner of the facade. Church and convent outlines come from OSM, the houses on the north-west side from EUBUCCO shifted onto them.
 const f = frame(446.4, -14.9, 65.1)
 // Same origin turned a quarter: g.u = -f.v, g.v = f.u, for ridges that run along v.
 const g = frame(446.4, -14.9, -24.9)
 const Y0 = 244.9
 const Y = (h: number) => Y0 + h
+const portal = -6.15, sill = 244.71
 
 const NAVE = { u1: 25.2, v0: -12.3, eave: 13.1, ridge: 15.3 }
 const CLOISTER = { u0: 4.5, u1: 17.5, v0: 5.3, v1: 16 }
@@ -24,6 +27,39 @@ const wallU = (v: number, sign: 1 | -1): W => (s, d = 0) => f.p2(s, v + sign * d
 const wallV = (u: number, sign: 1 | -1): W => (s, d = 0) => f.p2(u + sign * d, s)
 const normal = (w: W): P2 => { const a = w(0), b = w(0, 1); return [b[0] - a[0], b[1] - a[1]] }
 const uv = (ring: P2[]) => ring.map(([u, v]) => f.p2(u, v))
+
+function stair(k: Kit, ground: Ground, obstacles: Obstacle[]) {
+  const count = 7, rise = .2, landing = 1.36, going = .48
+  const toe = landing + (count - 1) * going, width = 11.8
+  const bed = (x: number, z: number) => ground(x, z) - .18
+  for (let i = 0; i < count; i++) {
+    const d = landing + i * going, half = 2.6 + i * .55, top = sill - i * rise
+    const ring = f.rect(-d, 0, portal - half, portal + half)
+    k.prism('riser', ring, i === count - 1 ? bed : top - rise, top, 'tread')
+    k.band('edge', ring, top - .052, top, .024)
+    obstacles.push({ ring, top, tread: true })
+  }
+
+  // The left side of the square falls away by almost a metre under the first step.
+  const point = (i: number, j: number): P3 => {
+    const v = portal + width * (i / 8 - .5), [x, z] = f.p2(-toe - j, v)
+    const base = sill - count * rise, end = ground(...f.p2(-toe - 6, v)) + .085
+    return [x, Math.max(ground(x, z) + .085, base + j * (end - base) / 6), z]
+  }
+  for (let j = 0; j < 6; j++) {
+    for (let i = 0; i < 8; i++) {
+      const a = point(i, j), b = point(i + 1, j), c = point(i + 1, j + 1), d = point(i, j + 1)
+      k.walkable('paving', obstacles, a, b, c)
+      k.walkable('paving', obstacles, a, c, d)
+      if (j === 5) k.face('riser', [d[0] - a[0], 0, d[2] - a[2]], d, c, [c[0], bed(c[0], c[2]), c[2]], [d[0], bed(d[0], d[2]), d[2]])
+    }
+    for (const i of [0, 8]) {
+      const a = point(i, j), b = point(i, j + 1), side = f.p3(0, 0, i - 4), origin = f.p2(0, 0)
+      k.face('riser', [side[0] - origin[0], 0, side[2] - origin[1]], a, b,
+        [b[0], bed(b[0], b[2]), b[2]], [a[0], bed(a[0], a[2]), a[2]])
+    }
+  }
+}
 
 function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const base = (x: number, z: number) => ground(x, z) - 1.2
@@ -61,18 +97,39 @@ function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const fa = wallV(0, -1)
   plane('plaster', fa, NAVE.v0, 0, base, Y(NAVE.eave))
   for (const [a, b] of [[NAVE.v0, NAVE.v0 + 0.9], [-0.9, 0]]) relief('stone', fa, a, b, base, NAVE.eave + 0.9, 0.12)
-  relief('stone', fa, NAVE.v0, 0, NAVE.eave - 0.25, NAVE.eave, 0.3)
-  const P = -6.15
-  for (let i = 0; i < 5; i++) {
-    const d = 0.5 + (4 - i) * 0.45, top = Y(0.2 * (i + 1)), r = [fa(P - 5.9, d), fa(P + 5.9, d), fa(P + 5.9, -0.05), fa(P - 5.9, -0.05)]
-    k.walls('stone', r, base, top); k.cap('stone', r, top)
+  stair(k, ground, obstacles)
+  const P = portal, foot = sill - Y0
+  pointed('stone', fa, P, 4.52, foot, 3.06, .08)
+  pointed('riser', fa, P, 4.12, foot, 3.06, .105)
+  pointed('edge', fa, P, 3.91, foot, 3.06, .13)
+  pointed('stone', fa, P, 3.70, foot, 3.06, .145)
+  pointed('wood', fa, P, 3.25, foot, 3.06, .155)
+  for (let i = -7; i <= 7; i++) {
+    const x = i * .2, h = Math.sqrt(2.015 ** 2 - (Math.abs(x) + .39) ** 2)
+    panel('recess', fa, P + x, .024, foot, foot + 3.06 + h, .17)
   }
-  pointed('stone', fa, P, 4.2, 1.0, 2.9, 0.06)
-  pointed('glass', fa, P, 2.6, 1.0, 2.5, 0.12)
-  for (const sg of [-1, 1]) relief('stone', fa, P + sg * 2.45 - 0.3, P + sg * 2.45 + 0.3, base, 4.0, 0.3)
-  window(fa, P, 8.7, 2.1, 3.1, true)
-  panel('stone', fa, P, 0.7, 13.0, 13.7, 0.07, 0.35)
-  for (const s of [-9.3, -3.1]) panel('stone', fa, s, 0.9, 5.5, 8.6, 0.06)
+  panel('recess', fa, P, 1.35, foot, foot + 2.15, .19)
+  for (const sg of [-1, 1]) {
+    const s = P + sg * 1.94
+    relief('stone', fa, s - .32, s + .32, foot, foot + 3.1, .28)
+    for (const delta of [-.23, .23]) k.add('stone', new THREE.CylinderGeometry(.104, .12, 2.47, 8), f.matrix(-.28, sill + 1.59, s + delta))
+    for (const y of [0, .24, 2.85, 3.04]) relief('edge', fa, s - .41, s + .41, foot + y, foot + y + .14, .39)
+  }
+  panel('edge', fa, P, 2.93, 8.15, 12.35, .08, .43)
+  panel('wood', fa, P, 2.55, 8.23, 12.04, .12, .37)
+  panel('pane', fa, P, 2.35, 8.33, 11.87, .15, .33)
+  for (const s of [P - .48, P + .48]) panel('wood', fa, s, .034, 8.3, 11.85, .18)
+  for (const y of [9.18, 10.1, 11]) panel('wood', fa, P, 2.4, y, y + .034, .18)
+  k.add('recess', new THREE.CircleGeometry(.21, 12), f.matrix(-.08, Y(13.9), P))
+  for (const sg of [-1, 1]) {
+    const s = P + sg * 3.1, n = normal(fa)
+    const p = (dx: number, y: number) => f.p3(-.06, Y(y), s + sg * dx)
+    k.face('stone', [n[0], 0, n[1]], p(-.32, 5), p(.46, 5), p(.32, 8.4), p(-.02, 8.4))
+    panel('edge', fa, s, .81, 8.34, 8.44, .1)
+  }
+  panel('wood', fa, -1.31, .06, -1.6, 2.64, .12)
+  panel('wood', fa, -1.31, .53, 2.3, 2.69, .14)
+  panel('edge', fa, -1.31, .44, 2.35, 2.64, .17)
   // Raking cornice along the gable.
   const rake = (sg: number) => {
     const a = fa(sg * 6.15 + P, 0), n = normal(fa), out: P3 = [n[0], 0, n[1]]
@@ -107,6 +164,10 @@ function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   for (const [w, s] of [[wallV(5.6, -1), -15.5], [wallV(9.8, 1), -15.5], [wallU(-17.6, -1), 7.7], [wallU(-13.4, 1), 7.7]] as [W, number][]) {
     panel('glass', w, s, 1.5, 8.2, 10.6, 0.1, 0.75); panel('stone', w, s, 2.0, 8.0, 10.9, 0.06, 1.0)
   }
+  const bell = wallV(5.6, -1)
+  panel('wood', bell, -15.5, 1.52, 10.03, 10.2, .14)
+  k.add('bronze', new THREE.CylinderGeometry(.2, .45, .71, 12), f.matrix(5.4, Y(9.7), -15.5))
+  k.add('bronze', new THREE.CylinderGeometry(.48, .53, .1, 12), f.matrix(5.4, Y(9.34), -15.5))
   const apexT = f.p3(7.7, Y(14), -15.5), top = [f.p3(5.4, Y(11.8), -17.8), f.p3(10, Y(11.8), -17.8), f.p3(10, Y(11.8), -13.2), f.p3(5.4, Y(11.8), -13.2)]
   top.forEach((a, i) => k.face('roof', [0, 1, 0], a, top[(i + 1) % 4], apexT))
   column(bt, 14)
@@ -123,7 +184,18 @@ function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   house(10.5, 21, -21.6, -12.3, 7.8, 9.6, 'v')
   house(6.4, 26, -28.4, -21.6, 6.6, 8.4, 'u')
   const front = wallV(-1.2, -1)
-  for (const s of [-19.6, -14.2]) { window(front, s, 4.3, 1.0, 1.7, true); window(front, s, 1.0, 1.0, 1.9, false) }
+  for (const s of [-19.6, -16.3]) {
+    panel('edge', front, s, 1.83, 2.58, 5.85, .06, .33)
+    panel('wood', front, s, 1.55, 2.65, 5.67, .1, .26)
+    for (const dx of [-.55, 0, .55]) panel('recess', front, s + dx, .034, 2.65, 5.55, .13)
+    for (const y of [3.44, 4.23, 5.02]) panel('recess', front, s, 1.55, y, y + .04, .13)
+    relief('edge', front, s - 1, s + 1, 2.5, 2.63, .42)
+    for (let i = -4; i <= 4; i++) panel('recess', front, s + i * .2, .034, 2.63, 3.46, .39)
+    panel('recess', front, s, 1.67, 3.45, 3.51, .39)
+    const bottom = ground(...front(s)) - Y0
+    panel('wood', front, s, 1.3, bottom, bottom + 3.1, .08)
+    panel('recess', front, s, 1.3, bottom + 2.7, bottom + 3.1, .1)
+  }
   window(wallU(-12.3, -1), 14.5, 4.3, 0.9, 1.5, false)
 
   // Convent: ring of wings around the cloister, ochre render, two floors of windows.
@@ -132,6 +204,31 @@ function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   k.band('stone', outer, Y(5.2), Y(5.5), 0.12); k.band('stone', outer, Y(CONVENT.eave - 0.4), Y(CONVENT.eave), 0.4)
   column(outer, CONVENT.ridge, [court])
   k.cap('roof', outer, Y(CONVENT.eave - 0.6), [court])
+  // The museum entrance occupies the bay between the nave and the projecting west wing.
+  const gate = 1.8
+  panel('stone', fa, gate, 3, -1.55, 2.95, .09, 1.5)
+  panel('recess', fa, gate, 2.42, -1.55, 2.67, .12, 1.21)
+  panel('wood', fa, gate, 2.32, -1.55, 1.52, .16)
+  panel('edge', fa, gate, .042, -1.55, 1.52, .18)
+  for (let i = -3; i <= 3; i++) panel('bronze', fa, gate + i * .3, .035, 1.52, 1.46 + Math.sqrt(1.38 - (i * .3) ** 2), .17)
+  window(fa, gate, 7.3, 1.35, 2.3)
+  const rampHeight = (x: number, z: number) => {
+    const [u, v] = normal(fa), [x0, z0] = fa(gate)
+    return 243.39 - .155 * ((x - x0) * u + (z - z0) * v)
+  }
+  const ramp = (d: number, s: number): P3 => {
+    const [x, z] = fa(gate + s, d)
+    return [x, rampHeight(x, z), z]
+  }
+  const a = ramp(0, -1.23), b = ramp(0, 1.23), c = ramp(3.2, 1.23), d = ramp(3.2, -1.23)
+  k.walkable('tread', obstacles, a, b, c)
+  k.walkable('tread', obstacles, a, c, d)
+  k.walls('riser', f.rect(-3.2, 0, gate - 1.23, gate + 1.23), base, rampHeight)
+  const sideDoor = wallU(3.6, -1)
+  const footDoor = ground(...sideDoor(-2.35)) - Y0 - .3
+  panel('stone', sideDoor, -2.35, 2.56, footDoor, 2.46, .06, 1.28)
+  panel('recess', sideDoor, -2.35, 2.06, footDoor, 2.16, .08, 1.03)
+  panel('wood', sideDoor, -2.35, 1.95, footDoor, 1.05, .11)
   const windows = (w: W, s0: number, s1: number, step: number, floors = [[1.3, 2.2, true], [6.6, 2.2, false]] as [number, number, boolean][]) => {
     for (let s = s0 + step / 2; s < s1; s += step) for (const [h0, ht, arch] of floors) window(w, s, h0, 1.0, ht, false, arch)
   }
@@ -139,7 +236,7 @@ function complex(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const west = wallV(-4.7, -1)
   windows(west, 3.6, 16.2, 3.3); windows(wallV(-0.9, -1), 16.2, 25.7, 3.2)
   windows(wallU(25.7, 1), -0.9, 35.1, 3.6); windows(wallV(35.1, 1), 14.3, 25.7, 3.6)
-  windows(wallU(3.6, -1), -4.7, 0, 3.0)
+  window(sideDoor, -2.35, 6.6, 1, 2.2, false)
   windows(wallU(16.2, 1), -4.7, -0.9, 3.8)
   windows(wallU(14.3, -1), 30.4, 35.1, 4)
   // Cloister: two superimposed arcades of round arches on piers.
@@ -171,7 +268,12 @@ function build(ground: Ground) {
   const kit = new Kit(), obstacles: Obstacle[] = []
   complex(kit, ground, obstacles)
   const object = kit.build({
-    plaster: paint(0xe6dcc0), ochre: paint(0xdfd0b0), house: paint(0xe9d6b0), cream: paint(0xefe2c0), stone: paint(0xcdb68e, 'stone'),
+    plaster: weather(paint(0xfff0cc, 'smooth'), 'render'), ochre: weather(paint(0xe5cba1, 'smooth'), 'render'),
+    house: weather(paint(0xf3ddad, 'smooth'), 'render'), bronze: paint(0x9a896c, 'smooth'),
+    cream: paint(0xefe2c0), stone: paint(0xc8b18a, 'stone'), riser: paint(0x89796a, 'stone'), tread: paint(0x9a9287, 'stone'),
+    edge: paint(0xe1d6be, 'smooth'), wood: paint(0x77523e, 'smooth'),
+    paving: flagstones(paint(0x938e86, 'smooth'), f.p2(0, portal), normal(wallV(0, -1))),
+    pane: paint(0x94a9a0, 'smooth'), recess: paint(0x241811, 'smooth'),
     roof: paint(0x907b6a, 'tiles'), glass: paint(0x4a3f36, 'smooth'),
   })
   object.children.filter(c => c.name === 'stone').forEach(c => {

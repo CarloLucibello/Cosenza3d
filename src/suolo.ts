@@ -208,6 +208,8 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
 
 /** Continuous courses across the triangles of a square, with joints, bevels and dirt collected at the edges. */
 export const flagstones=patch('lastroni',(material:THREE.MeshLambertMaterial,origin:[number,number],axis:[number,number],chequered=false)=>{
+  const jointWidth=chequered?'.003':'.005', gritScale=chequered?'.89':'.78', stainScale=chequered?'.34':'.31'
+  const tintScale=chequered?'.28':'.16', mortarScale=chequered?'.54':'.72', lipScale=chequered?'.17':'.18'
   material.customProgramCacheKey=()=>'lastroni-'+chequered
   material.onBeforeCompile=shader=>{
     shader.uniforms.groundDetail=uniform('suolo-dettaglio')
@@ -234,7 +236,7 @@ export const flagstones=patch('lastroni',(material:THREE.MeshLambertMaterial,ori
         float grit=texture2D(groundDetail,p/1.5).a-.5;
         float stain=texture2D(groundDetail,p/15.).a-.5;
         vec2 edge=(.5-abs(fract(q)-.5))*size+grit*.009;
-        vec2 joint=(1.-smoothstep(vec2(.003)-pixel,vec2(.003)+pixel,edge))*min(.003/pixel,1.);
+        vec2 joint=(1.-smoothstep(vec2(${jointWidth})-pixel,vec2(${jointWidth})+pixel,edge))*min(${jointWidth}/pixel,1.);
         vec2 bevel=(1.-smoothstep(vec2(.012)-pixel,vec2(.012)+pixel,edge))*min(.012/pixel,1.);
         float mortar=max(joint.x,joint.y), lip=max(bevel.x,bevel.y)-mortar;
         float tint=stoneHash(floor(q))-.5;
@@ -243,7 +245,7 @@ export const flagstones=patch('lastroni',(material:THREE.MeshLambertMaterial,ori
         float speck=stoneHash(floor(spot));
         float gum=step(.93,speck)*(1.-smoothstep(.025,.079,length(fract(spot)-.5)+grit*.03))
           *(1.-smoothstep(.004,.023,max(pixel.x,pixel.y)));
-        diffuseColor.rgb*=max(.25,1.+.89*grit+.34*stain+detail*(.28*tint-.54*mortar+.17*lip-.19*dirty)-.44*gum);
+        diffuseColor.rgb*=max(.25,1.+${gritScale}*grit+${stainScale}*stain+detail*(${tintScale}*tint-${mortarScale}*mortar+${lipScale}*lip-.19*dirty)-.44*gum);
       }`)
   }
 })

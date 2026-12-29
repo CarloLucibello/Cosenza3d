@@ -793,9 +793,9 @@
     {
       "id": "castello-normanno-svevo-cosenza-136",
       "viste": {
-        "torre": "scorcio"
+        "castello": "frontale"
       },
-      "direzione": "Scorcio · Torre ottagonale e pendio",
+      "direzione": "Dal basso lungo la salita a nord, come in castello-salita.",
       "data": "2022-05-01",
       "tipoData": "scatto",
       "autore": "Superchilum",
@@ -803,7 +803,7 @@
       "url": "https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_136.jpg",
       "immagine": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/62/Castello_Normanno-Svevo_Cosenza_136.jpg/1280px-Castello_Normanno-Svevo_Cosenza_136.jpg",
       "licenza": "CC BY-SA 4.0",
-      "nota": "Torre ottagonale, muro di cinta e seduta in rapporto alla pavimentazione.",
+      "nota": "Doppia fascia scura fra i ciottoli, muretto merlato e ingresso sulla destra. Scatto quasi coincidente con il 133 della stessa serie.",
       "sha256": "ee32aeb42dd9e7549d323071fb72348d664833f599ffa1a8dcae869e14eabfe6"
     },
     {

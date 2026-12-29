@@ -1,6 +1,14 @@
 # Chiesa e convento di Sant'Agostino, Museo dei Brettii e degli Enotri (`sant-agostino`)
 
-Sorgente: `src/places/sant-agostino/` (ingresso `src/places/sant-agostino.place.ts`, modello in `model.ts`). 7 mesh, circa 2.000 triangoli. Le foto sono poche: la facciata è fedele, il resto è un modello semplice.
+Il [modello](../../src/places/sant-agostino/model.ts) ha 15 mesh e 2.902 triangoli prima dell’unione dei materiali. Le foto documentano soprattutto la facciata e il chiostro.
+
+## Dal piazzale al portale
+
+La [foto del museo del settembre 2023](../riferimenti/storico-agostino.json) mostra la scala che si allarga verso il basso, i due stipiti e le ghiere, il portone a doghe, il finestrone ad arco ribassato e l’ingresso del museo sulla destra. Rimangono stime le larghezze di 5,2 e 11,8 m agli estremi della scala, il rilievo della pietra e l’inclinazione della rampa laterale.
+
+Lungo l’asse della navata, a 2,5, 3, 3,5 e 4 m dal muro, l’ultimo ritorno del LiDAR scende da 244,15 a 243,90, 243,66 e 243,41 m. Il modello approssima questo profilo con sette alzate da 20 cm fino a quota 244,71 m. Il ripiano superiore è profondo 1,36 m, le altre sei pedate 48 cm. Davanti alla scala, sei metri di lastricato raccordano il piede dei gradini al terreno che scende più rapidamente a sinistra.
+
+[Confronto dalla piazza](../volo/scale-agostino-facciata.jpg) · [Prove sui tre percorsi a piedi](scale-terrazze.md)
 
 ## Fonti
 
@@ -43,9 +51,9 @@ Riferimento: asse della navata (azimut 65,1°), origine nell'angolo destro della
 
 - Dell'abside e dei fianchi della chiesa si conosce solo la sagoma OSM; tetti e finestre alte sono convenzionali.
 - Le case a nord-ovest sono semplificate a tre blocchi con tetti a falde, solo il fronte sulla facciata ha finestre, ispirate alla foto.
-- Portale e finestra della facciata sono semplificati; le tracce di decorazione ai lati sono due pannelli di pietra. Mancano lampione, targhe e striscione.
+- Le tracce di decorazione accanto al finestrone sono due pannelli di pietra. La campana è un rilievo sulla parete del campanile. Mancano il lampione a muro e lo striscione.
 - Il chiostro ha due ordini di arcate con aperture scure fra i piedritti, senza portico in profondità e senza il pozzo.
 - Le ali del convento hanno finestre regolari per ogni lato, non rilevate.
-- Provato nel gioco (build di produzione, Chrome senza interfaccia su Linux): modulo caricato, sagome sostituite, `npm run check:world` e `npm run check:flight` superati. Nessuna prova su telefono.
+- Le prove di cammino usano le due versioni dei dati di gioco. Resta da provare il percorso su un telefono fisico.
 
-Anteprime in `docs/places/sant-agostino/`: `facciata.jpg` (resa dal punto di vista della foto), `obliqua.jpg`, `alto.jpg`.
+La cartella `docs/places/sant-agostino/` conserva le anteprime della prima versione.

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import type { Obstacle } from '../geo.ts'
 import { surface, tileTint, weather } from '../materials.ts'
 
 export type P2 = [number, number]
@@ -8,6 +9,15 @@ type Height = number | ((x: number, z: number) => number)
 
 const area = (r: P2[]) => r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0) / 2
 const at = (h: Height, x: number, z: number) => typeof h === 'number' ? h : h(x, z)
+
+/** Build the collision plane from the same three vertices as the visible tread. */
+export function treadTriangle(a: P3, b: P3, c: P3): Obstacle {
+  const [x0, y0, z0] = a
+  const n = THREE.Triangle.getNormal(new THREE.Vector3(...a), new THREE.Vector3(...b), new THREE.Vector3(...c), new THREE.Vector3())
+  if (Math.abs(n.y) < 1e-6) throw new Error('Superficie pedonale verticale o degenere')
+  const tread = (x: number, z: number) => y0 - ((x - x0) * n.x + (z - z0) * n.z) / n.y
+  return { ring: [a, b, c].map(([x, , z]) => [x, z]), top: Math.max(y0, b[1], c[1]), tread }
+}
 
 /** Local frame: u along the azimuth direction (degrees clockwise from north), v to its right. */
 export function frame(x: number, z: number, azimuth: number) {
@@ -46,6 +56,10 @@ export class Kit {
     const flip = b.sub(a).cross(c.sub(a)).dot(new THREE.Vector3(...out)) < 0
     const q = flip ? [...p].reverse() : p
     for (let i = 1; i < q.length - 1; i++) this.tri(m, q[0], q[i], q[i + 1])
+  }
+  walkable(m: string, obstacles: Obstacle[], a: P3, b: P3, c: P3) {
+    obstacles.push(treadTriangle(a, b, c))
+    this.face(m, [0, 1, 0], a, b, c)
   }
   /** Any Three.js geometry, optionally smooth shaded. */
   add(m: string, geometry: THREE.BufferGeometry, matrix?: THREE.Matrix4) {
