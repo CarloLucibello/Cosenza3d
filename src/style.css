@@ -100,6 +100,7 @@ progress::-webkit-progress-value{background:var(--gold)}
 #loading{display:grid;place-content:center;justify-items:center;gap:14px;background:radial-gradient(ellipse at 60% 0,#396077,#152632);text-align:center;padding:24px}
 #loading svg{width:60px;height:60px;color:var(--gold)}
 #loading strong{font-weight:800;font-size:28px;letter-spacing:-1px}
+#loading-brand,#turn-brand{display:grid;justify-items:center;gap:4px}
 #loading-status{display:grid;justify-items:center;gap:14px}
 #loading-phase{font-size:14px;color:#dae4ee;max-width:40ch}
 #loading-meter{display:flex;align-items:center;gap:12px;width:min(280px,76vw)}
@@ -107,7 +108,6 @@ progress::-webkit-progress-value{background:var(--gold)}
 #loading-progress::-webkit-progress-value{border-radius:3px}
 #loading-progress::-moz-progress-bar{background:var(--gold);border-radius:3px}
 #loading-version,#turn-version{font-size:12px;color:#b9cad5}
-#loading-version{position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom))}
 #version{margin:0 16px 0 auto;font-size:13px;color:#b9cad5}
 #loading-percent{font:500 14px var(--mono);color:var(--gold);width:4ch;text-align:right}
 dialog{background:#172630f5;border:1px solid #ffffff3b;color:white;max-width:min(462px,92vw);width:100%;padding:0;border-radius:23px;box-shadow:0 22px 110px #0006;max-height:88dvh;overscroll-behavior:contain}
@@ -272,10 +272,11 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 #rotate[open]{margin:0;inset:0;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:max(26px,env(safe-area-inset-top)) 24px max(18px,env(safe-area-inset-bottom));width:100vw;height:100dvh;max-width:none;max-height:none;overflow:auto;border:0;border-radius:0;background:radial-gradient(ellipse at 60% 0,#396077,#152632 76%)}
 #rotate::backdrop{background:#152632}
 #rotate svg{color:var(--gold);width:84px;height:84px;margin-bottom:12px}
-#turn-name{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:auto;font-size:23px;letter-spacing:-.8px}
+#turn-brand{margin-bottom:auto}
+#turn-name{display:flex;align-items:center;gap:10px;font-size:23px;letter-spacing:-.8px}
 #turn-name strong{font-weight:800}
 #rotate #turn-name svg{width:32px;height:32px;margin:0}
-#turn-version{margin-top:auto}
+#turn-home{margin-bottom:auto}
 #rotate p{max-width:270px;line-height:1.55;color:#e3edf2}
 #rotate #loading-status{gap:8px}
 #turn-lock{font-size:14px;padding:12px 14px;border:1px solid #ffffff30;border-radius:13px;background:#0d192166}
