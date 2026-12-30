@@ -34,8 +34,6 @@ Per catturare viste scelte dopo una build usa `node scripts/views.mjs <cartella>
 
 Per una pagina del sito usa `"nome=pagina:index.html"` oppure `"nome=pagina:fotografa.html?riferimento=settore-d1"`. Con `PHONE=portrait` catturi la pagina in verticale.
 
-`node scripts/gif.mjs` gira la GIF del README, `docs/volo/volo.gif`, dalla build in `dist/`: rifalla quando cambiano la partenza o l’aspetto della prima vista.
-
 Per confrontare due build usa `node scripts/confronta.mjs <cartella> <build A> <build B>`: cattura 72 viste in entrambe, misura le differenze e affianca le peggiori. La stessa build due volte dà zero. `DIST=<build> node scripts/volo-libero.mjs` misura il carico da telefono su 280 pose libere. `DIST=<build> node scripts/flusso-check.mjs` prova voli, salti e giri lunghi con il processore rallentato e si ferma se la memoria cresce. I parametri sono nell'intestazione di ogni script.
 
 Per un confronto visivo, apri il gioco con `?check=1&tour&hud=0` per seguire il percorso di prova senza interfaccia o con `?t=39&hud=0` per partire da un'inquadratura precisa. Aggiungi `&corso` per usare il volo lungo Corso Mazzini. Per modifiche a comandi o interfaccia, controlla il volo sia con mouse e tastiera sia con i comandi touch, incluso il passaggio da verticale a orizzontale.
