@@ -126,6 +126,6 @@ export function facadeDetails(scene:THREE.Object3D,fronts:Front[],mobile:boolean
   for (const [kind,name] of Object.entries(kinds)) {
     // On a phone: only what is seen from the street, the units and the downpipes.
     if (mobile && !['unit','pipe','pot'].includes(kind)) continue
-    if (lists[kind]?.length) populate(scene,name,shapes[kind as keyof typeof shapes],material,lists[kind],near)
+    if (lists[kind]?.length) populate(scene,name,shapes[kind as keyof typeof shapes],material,lists[kind],near,mobile?250/3:undefined)
   }
 }

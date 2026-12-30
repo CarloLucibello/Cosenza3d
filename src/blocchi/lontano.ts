@@ -1,5 +1,6 @@
 import { MeshoptSimplifier } from 'meshoptimizer'
 import * as THREE from 'three'
+import type { Casting } from './formato.ts'
 
 /**
  * The versions for the distance, made when the site is built. One pixel is about `distance/pixels` metres wide, so a version that is at most
@@ -170,7 +171,33 @@ export async function models(scene:THREE.Scene,{error,reach}:Distance) {
   return made
 }
 
+/**
+ * Phones: a texel of the wide shadow map is a metre, and it covers a square of 1.5 km. What shows only from nearby, railings, sills, lamps and
+ * stones, would flicker in it, and every block that holds it would stay in memory. It casts in the sharp map alone, around whoever walks.
+ * Where walls come with the small things (`Dettagli` holds gables and party walls too), their version for the distance takes the wide map.
+ */
+function lightShadows(scene:THREE.Scene) {
+  // The districts at the edges show up to 400 m or more, houses included: only a mesh of its own may go farther than that and still be small.
+  const small=600, group=350, closer:{name:string,at:number,zone:unknown}[]=[], farther:{mesh:THREE.Mesh,at:number,zone:unknown}[]=[]
+  const visit=(o:THREE.Object3D,within:number)=>{
+    const {range:own=Infinity,beyond,zone,shadow,solid}=o.userData as Condition&{zone?:THREE.Box3,shadow?:Casting,solid?:true}
+    if (o instanceof THREE.Mesh && !shadow && !solid) {
+      if (o.castShadow && (own<=small || within<=group)) {
+        o.userData.shadow='sharp'
+        closer.push({name:o.name,at:own,zone})
+      } else if (!o.castShadow && beyond!==undefined) farther.push({mesh:o,at:beyond,zone})
+    }
+    for (const child of o.children) visit(child,Math.min(within,own))
+  }
+  visit(scene,Infinity)
+  for (const {mesh,at,zone} of farther) if (closer.some(c=>c.name===mesh.name && c.at===at && c.zone===zone)) {
+    mesh.castShadow=true
+    mesh.userData.shadow='wide'
+  }
+}
+
 /** Called when the scene is complete, before `trim` and `compact`. */
 export async function distant(scene:THREE.Scene,mobile:boolean) {
   await models(scene,settings(mobile))
+  if (mobile) lightShadows(scene)
 }

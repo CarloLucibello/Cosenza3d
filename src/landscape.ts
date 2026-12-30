@@ -19,6 +19,11 @@ export type Sheet={ photo:string, area:Area, over?:Overlay[] }
  * A cell of the river banks is drawn in full only where its true surface lies more than `bank` metres off the plain cell.
  */
 type Level={ size:number, error:number, sink:number, from:number, bank:number }
+/**
+ * Phones: the ground of the wide shadow map, never drawn. It hardly rises over the true one, by less than the bias of the light, or it would
+ * shade it, and it may sink by two texels.
+ */
+const shade:Level={ size:block, error:2, sink:2, from:Infinity, bank:Infinity }, rise=.25
 
 /** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
@@ -29,7 +34,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   const levels:Level[]=mobile
     ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity}]
     : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
-  for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
+  for (const size of [tile,block,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size
   const [west,north]=[Math.min(...sheets.map(({area:a})=>a.x-a.width/2)),Math.min(...sheets.map(({area:a})=>a.z-a.depth/2))]
   // Squares start from the corner of the last sheet, so that few of them lie across two sheets.
@@ -301,7 +306,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     const calm=Float32Array.from(away,k=>Math.min(1,Math.max(0,(k*10-10)/80)))
     // The network of a square, kept for the levels that share it.
     const networks=new Map<string,{triangles:number[], keep:Uint8Array, mine:Uint8Array}>()
-    const simplified=(key:number,col:number,row:number,{size,error,sink,bank}:Level)=>{
+    const simplified=(key:number,col:number,row:number,{size,error,sink,bank,from}:Level)=>{
       const side=size+1, sheet=key%8, name=[size,error,col,row,sheet].join()
       const at=(j:number)=>(row+Math.floor(j/size))*n+col+j%size
       if (!networks.has(name)) {
@@ -317,6 +322,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
             // The other stretches of river have no bank cells, but the ground must not rise over their water: the bed is 1.2 m deep.
             up[j]=near && damp[calmRow+((col+c)>>2)] && wet!(xs[col+c],zs[z])?Math.min(bound,.7):bound
             down[j]=Math.min(bound,sink)
+            if (from===Infinity) { up[j]=rise; down[j]=sink }
           }
         }
         // The cells of other sheets are left empty, and those of the river banks all stay.
@@ -371,7 +377,22 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       // The shadow map takes the full version only, which leaves no acne on the ground.
       for (const mesh of fine) {
         mesh.castShadow=true
-        mesh.userData={range:level.from,zone:bounds}
+        mesh.userData={range:level.from,zone:bounds,...mobile?{shadow:'sharp'}:{}}
+      }
+    }
+    if (mobile) {
+      const plots=new Map<string,[key:number,col:number,row:number]>()
+      for (const {key,col,row} of squares[0].values()) {
+        const [c,r]=[col,row].map(v=>Math.floor(v/block)*block)
+        plots.set([c,r,key%8].join(),[key,c,r])
+      }
+      for (const [key,col,row] of plots.values()) {
+        const indices=simplified(key,col,row,shade)
+        if (!indices.length) continue
+        const mesh=add(key,indices,scene)
+        mesh.castShadow=true
+        mesh.receiveShadow=false
+        mesh.userData={beyond:Infinity,shadow:'wide'}
       }
     }
   }

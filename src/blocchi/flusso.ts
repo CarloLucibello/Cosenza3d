@@ -12,6 +12,7 @@ export type Levels={cast:(light:THREE.Frustum,sharp?:boolean)=>THREE.Mesh[], tou
 type Present={mesh:THREE.Mesh|THREE.LineSegments, material:THREE.Material, gates:number[], hidden:boolean, box?:THREE.Box3, only:number}
 type State='absent'|'coming'|'here'
 
+const around=25
 const box=(n:number[])=>new THREE.Box3(new THREE.Vector3(n[0],n[1],n[2]),new THREE.Vector3(n[3],n[4],n[5]))
 
 /**
@@ -47,6 +48,9 @@ export class Blocks implements Levels {
   private drawn=-Infinity
   private coming=0
   private eye=new THREE.Vector3(Infinity,0,0)
+  /** The gates that may open before the eye has moved by `around` metres from `from`: thousands are far away. */
+  private close:number[]=[]
+  private from=new THREE.Vector3(Infinity,0,0)
 
   private scene:THREE.Scene
   private index:Index
@@ -206,7 +210,16 @@ export class Blocks implements Levels {
 
   seen(eye:THREE.Vector3,now=performance.now()) {
     const {gates}=this.index
-    for (let g=0;g<gates.length;g++) {
+    if (!(eye.distanceTo(this.from)<around)) {
+      this.from.copy(eye)
+      this.close=[]
+      this.near.fill(0)
+      for (let g=0;g<gates.length;g++) {
+        if (this.zones[g].distanceToPoint(eye)<gates[g].at+around) this.close.push(g)
+        else this.since[g]=-Infinity
+      }
+    }
+    for (const g of this.close) {
       const {at,blocks}=gates[g], inside=at-this.zones[g].distanceToPoint(eye)
       if (inside<=0) {
         this.near[g]=0

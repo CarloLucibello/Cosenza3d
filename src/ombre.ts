@@ -62,7 +62,7 @@ export function shadows(renderer:THREE.WebGLRenderer,mobile:boolean) {
     for (const mesh of casters) mesh.visible=true
     for (const mesh of trees) mesh.frustumCulled=true
     stage.children=[light,...casters,...trees]
-    stage.onBeforeRender=(renderer,_stage,_away,target)=>{ if (plants) scene.onBeforeRender(renderer,scene,blind,target) }
+    stage.onBeforeRender=(renderer,_stage,_away,...rest)=>{ if (plants) scene.onBeforeRender(renderer,scene,blind,...rest) }
     const target=renderer.getRenderTarget(), {clear}=renderer
     renderer.setRenderTarget(nowhere)
     // The map keeps what the earlier frames have drawn.
