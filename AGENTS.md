@@ -1,6 +1,6 @@
 # Istruzioni per lavorare su Cosenza3d
 
-Il gioco è un sito statico in TypeScript, Vite e Three.js con WebGL 2. L'interfaccia e la guida per chi gioca sono in italiano. Aggiorna il README quando cambiano l'avvio, i comandi o l'area esplorabile. [README](README.md) · [Attività aperte](https://github.com/CarloLucibello/Cosenza3d/issues)
+Il gioco è un sito statico in TypeScript, Vite e Three.js con WebGL 2. L'interfaccia e la guida per chi gioca sono in italiano. Aggiorna il README quando cambiano l'avvio, i comandi o l'area esplorabile, e la [guida al gioco](docs/guida.md) per tutto il resto che riguarda chi gioca. [README](README.md) · [Attività aperte](https://github.com/CarloLucibello/Cosenza3d/issues)
 
 ## Git e worktree
 
@@ -34,6 +34,8 @@ Per catturare viste scelte dopo una build usa `node scripts/views.mjs <cartella>
 
 Per una pagina del sito usa `"nome=pagina:index.html"` oppure `"nome=pagina:fotografa.html?riferimento=settore-d1"`. Con `PHONE=portrait` catturi la pagina in verticale.
 
+`node scripts/gif.mjs` gira la GIF del README, `docs/volo/volo.gif`, dalla build in `dist/`: rifalla quando cambiano la partenza o l’aspetto della prima vista.
+
 Per confrontare due build usa `node scripts/confronta.mjs <cartella> <build A> <build B>`: cattura 72 viste in entrambe, misura le differenze e affianca le peggiori. La stessa build due volte dà zero. `DIST=<build> node scripts/volo-libero.mjs` misura il carico da telefono su 280 pose libere. `DIST=<build> node scripts/flusso-check.mjs` prova voli, salti e giri lunghi con il processore rallentato e si ferma se la memoria cresce. I parametri sono nell'intestazione di ogni script.
 
 Per un confronto visivo, apri il gioco con `?check=1&tour&hud=0` per seguire il percorso di prova senza interfaccia o con `?t=39&hud=0` per partire da un'inquadratura precisa. Aggiungi `&corso` per usare il volo lungo Corso Mazzini. Per modifiche a comandi o interfaccia, controlla il volo sia con mouse e tastiera sia con i comandi touch, incluso il passaggio da verticale a orizzontale.
@@ -42,7 +44,7 @@ Per un confronto visivo, apri il gioco con `?check=1&tour&hud=0` per seguire il 
 
 - La home, `fotografa.html` e `crediti.html` usano `src/site/` senza caricare la scena. Il gioco è in `gioca.html`. I link al gioco lo aprono a schermo intero dentro la stessa pagina, con `src/site/schermo-intero.ts`: includilo nelle nuove pagine del sito, tranne dove si compila una scheda che andrebbe persa tornando indietro. La build genera `data/mappa-foto.json` dal catalogo in `docs/riferimenti/` tramite `scripts/mappa-foto.mjs`. I vecchi indirizzi di Contribuisci e Segnala passano da `src/site/rimandi.ts`. Ogni pagina nuova va tra gli input di `vite.config.ts` e ha bisogno di `<title>` e meta description: il plugin `linkPreview` ne ricava le anteprime dei link (`og:*`, con `public/anteprima.jpg` di 1200×630 sotto i 300 kB e l’indirizzo pubblico di `src/site/indirizzo.ts`). `crediti.html` riassume `public/data/README.txt`: ogni fonte nuova va in entrambi, e `tests/sito.test.mjs` controlla che i link coincidano e che home e crediti nel gioco dichiarino l’area di `city`. Le immagini della home sono WebP leggeri in `src/site/home/`, ricavati dalle catture di `scripts/views.mjs`: la home resta sotto 2 MB.
 - La città si costruisce in Node, in fase di build, e il gioco la carica a blocchi attorno al giocatore. `src/citta.ts` assembla terreno, edifici, luoghi e arredi. Per aggiungere mesh, materiali o versioni lontane leggi [Città a blocchi](docs/blocchi.md).
-- `src/main.ts` avvia il gioco e carica i blocchi. `src/flight.ts` gestisce pilotaggio e traiettoria guidata, `src/giro.ts` lo sguardo libero e la ripresa dei giri guidati. I comandi, l'interfaccia e la mappa sono in `src/input.ts`, `src/hud.ts` e `src/map.ts`. La risposta delle leve touch è in `src/leve.ts`. In volo la leva della quota inclina anche la vista: `?inclina=0` lo disattiva.
+- `src/main.ts` avvia il gioco e carica i blocchi. `src/flight.ts` gestisce pilotaggio e traiettoria guidata, `src/giro.ts` lo sguardo libero e la ripresa dei giri guidati. I comandi, l'interfaccia e la mappa sono in `src/input.ts`, `src/hud.ts` e `src/map.ts`. La risposta delle leve touch è in `src/leve.ts`. La posa di partenza è `departure` in `src/flight.ts`. Alla prima partenza `src/introduzione.ts` mostra da fuori il drone di `src/drone.ts`: `?introduzione` la ripete, ogni altro parametro di partenza la salta. In volo la leva della quota inclina anche la vista: `?inclina=0` lo disattiva.
 - Gli edifici sono raggruppati in settori da 250 m, il terreno vicino in settori da 320 m. La scena è continua fra centro storico, Corso Mazzini, zona ovest, zona nord, Rende e zona est. Ogni mesh del terreno ha i propri vertici, così la GPU riceve solo il suolo inquadrato. Da lontano terreno, fiumi, argini ed edifici passano a versioni semplificate. [Soglie](docs/prova-di-volo.md#memoria-e-triangoli-dimezzati)
 - Ogni materiale può usare al massimo 16 texture, il limite di molti telefoni: `npm run check:flight` lo controlla. Il lavoro su immagini intere, come le foglie o le classi del suolo, va in `src/officina.worker.ts` per non bloccare la pagina.
 - `src/compact.ts` comprime i vertici della scena finita, prima della scrittura dei blocchi. Le posizioni diventano relative alla mesh e i colori sono radici quadrate. Negli shader usa `(modelMatrix*vec4(position,1.)).xyz` per i metri nel mondo ed eleva al quadrato l'attributo `color`.
@@ -98,6 +100,8 @@ Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, do
 Suolo, facciate generate, arredo e alberi sono [strati su tutta la città](docs/strati/README.md): correggi la regola o il dato, non il singolo punto. Gli alberi si rileggono dall'ortofoto con `uv run --script scripts/alberi.py`, che scrive `public/data/alberi.bin`. [Alberi](docs/alberi.md)
 
 I nomi e i tracciati delle vie, usati dalla Regia e da **Fotografa la città**, sono in `public/data/vie.json`: si rigenerano con `uv run --script scripts/vie.py`. Le correzioni ai nomi di OpenStreetMap vanno in `scripts/vie_correzioni.json`, le vie che lì mancano o sono senza nome in `scripts/vie_aggiunte.json`: gli ID delle strade senza nome, anche solo per la parte fra due punti, o i tracciati disegnati sull’ortofoto. Dopo averli cambiati, `uv run --script scripts/stradario.py` rifà il confronto con lo stradario ufficiale e l’elenco delle [vie da verificare sulle targhe](docs/vie-da-verificare.md), con i nomi ufficiali ancora senza una via.
+
+I numeri civici della mappa sono in `public/data/civici.json`, con i nomi di `vie.json`: rigenerali con `uv run --script scripts/civici.py` quando cambiano le vie o l’indirizzario ANNCSU. `src/indirizzi.ts` sceglie l’indirizzo di un punto e `src/coordinate.ts` ne ricava le coordinate GPS.
 
 Le file di stalli sono descritte in `public/data/stalli.json` e disegnate sul terreno. [Stalli](docs/stalli.md)
 

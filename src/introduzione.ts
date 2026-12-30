@@ -6,7 +6,7 @@ import { clamp, rad, smooth } from './geo.ts'
 /** Seconds in which the drone is seen from outside, and then those in which the view enters its camera. */
 const hold=1.7, enter=1.5, hurried=.45
 /** Where the outside view starts: degrees to the right of the tail, metres behind the drone and above it. */
-const start={side:27,behind:4.6,above:1.75}
+const start={side:27,behind:4,above:1.55}
 
 /** The game starts behind the drone, then the view goes into its camera. The drone obeys all along, and any command hurries it up. */
 export function introduction(scene:THREE.Scene,still:boolean) {
