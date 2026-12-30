@@ -202,8 +202,8 @@ function plainly(mesh:THREE.Mesh,stained=false) {
 
 /**
  * Meshes that show up close and the version for the distance of each square of `far` metres: from `reach` metres on, the versions of
- * a square are drawn instead of the full ones, which are in blocks of their own. Squares under `few` triangles change sooner. The shadow map takes the version for the distance: its
- * error is under the pixel of the map.
+ * a square are drawn instead of the full ones, which are in blocks of their own. The shadow map takes the version for the distance: its
+ * error is under the pixel of the map. Squares under `few` triangles change sooner, and the meshes named in `except` stay as they are.
  */
 export async function models(scene:THREE.Object3D,distance:Distance,few=0,except?:Set<string>) {
   const {mobile}=distance
@@ -282,10 +282,6 @@ function lightShadows(scene:THREE.Scene) {
   }
 }
 
-/**
- * Phones: beyond `at` metres the versions for the distance of a square of `side` become one mesh, simplified again. The single ones
- * then leave the first block, which stays in memory, for blocks of their own.
- */
 /** What stands in the scene on its own, or in groups that only keep the parts of a model together. */
 function loose(scene:THREE.Object3D):THREE.Object3D[] {
   const still=new THREE.Matrix4()
@@ -295,7 +291,11 @@ function loose(scene:THREE.Object3D):THREE.Object3D[] {
 type Horizon={from:number, to:number, at:number, side:number, error:number, houses?:number}
 const horizons:Horizon[]=[{from:200,to:420,at:600,side:1500,error:.7},{from:0,to:1000,at:900,side:1500,error:1},{from:700,to:1450,at:1500,side:2000,error:2,houses:0},
   {from:1500,to:2000,at:3300,side:4000,error:4,houses:180}]
-/** `houses` is the least area in square metres of the blocks that stand for houses, which have levels of their own. */
+/**
+ * Phones: beyond `at` metres the versions for the distance of a square of `side` become one mesh, simplified again. The single ones
+ * then leave the first block, which stays in memory, for blocks of their own. `houses` is the least area in square metres of the
+ * blocks that stand for houses, which have levels of their own.
+ */
 async function gather(scene:THREE.Scene,{from,to,at,side,error,houses}:Horizon) {
   const groups=new Map<string,THREE.Mesh[]>(), centre=new THREE.Vector3()
   for (const o of loose(scene)) {

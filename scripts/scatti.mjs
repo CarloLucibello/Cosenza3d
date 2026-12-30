@@ -38,6 +38,7 @@ try {
       window.scattiOn=true
       await new Promise(resolve=>setTimeout(resolve,seconds*1000))
       window.scattiOn=false
+      window.misure.alive()
       return window.scatti
     },[seconds,route])
     const gaps=frames.slice(1).map((f,i)=>f.now-frames[i].now)

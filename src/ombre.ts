@@ -40,7 +40,10 @@ function depthMap(size:number) {
   return new THREE.WebGLRenderTarget(size,size,{format:THREE.RedFormat,depthTexture:depth})
 }
 
-const weight=({geometry:{index,attributes},...mesh}:THREE.Mesh)=>(index?.count??attributes.position.count)/3*((mesh as Partial<THREE.InstancedMesh>).count??1)
+const weight=(mesh:THREE.Mesh)=>{
+  const {index,attributes}=mesh.geometry
+  return (index?.count??attributes.position.count)/3*(mesh instanceof THREE.InstancedMesh?mesh.count:1)
+}
 
 /**
  * Draws the shadow maps. The casters go on a stage of their own, so that the city is not traversed again for each map. Phones spread a
