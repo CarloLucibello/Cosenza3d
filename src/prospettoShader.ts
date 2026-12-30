@@ -45,10 +45,11 @@ export const shadowAtOpening=/* glsl */`
 export const reflectedSky=/* glsl */`
 uniform sampler2D panorama;
 uniform float panoramaOffset;
+uniform vec3 skylight;
 vec3 clouds(vec3 ray) {
   float azimuth=atan(ray.z,ray.x);
   vec2 uv=vec2(panoramaOffset-.5+azimuth*.15915494,asin(clamp(ray.y,0.,1.))*.63661977);
-  return textureLod(panorama,uv,1.5).rgb*vec3(.85,1.02,1.06);
+  return textureLod(panorama,uv,1.5).rgb*vec3(.85,1.02,1.06)*skylight;
 }
 `
 

@@ -255,14 +255,14 @@ export const flowing=patch('acqua',(material:THREE.MeshPhongMaterial,weirs:[numb
   const tone=(hex:string)=>({value:new THREE.Color(hex)})
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,{
-      seconds:uniform('secondi'), lips:{value:Array.from({length:64},(_,i)=>new THREE.Vector2(...weirs[i]??[-1,0]))},
+      seconds:uniform('secondi'), skylight:uniform('cielo-luce'), lips:{value:Array.from({length:64},(_,i)=>new THREE.Vector2(...weirs[i]??[-1,0]))},
       deep:tone('#424637'), shallow:tone('#958264'), horizon:tone('#deebef'), zenith:tone('#779ac1'), foamColor:tone('#e4ebe5'),
     })
     shader.vertexShader = `varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
       attribute float depth; attribute float lane;
       ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vDepth = depth; vLane = lane;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = (modelMatrix*vec4(position,1.)).xyz;')
-    shader.fragmentShader = `uniform float seconds; uniform vec2 lips[64]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
+    shader.fragmentShader = `uniform float seconds; uniform vec2 lips[64]; uniform vec3 deep, shallow, horizon, zenith, foamColor, skylight;
       varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -298,7 +298,7 @@ export const flowing=patch('acqua',(material:THREE.MeshPhongMaterial,weirs:[numb
         float cosv=clamp(dot(wn,V),0.,1.);
         float fres=.037+.77*pow(1.-cosv,3.55);
         vec3 R=reflect(-V,wn);
-        vec3 sky=mix(horizon,zenith,smoothstep(.0,.65,R.y));
+        vec3 sky=mix(horizon,zenith,smoothstep(.0,.65,R.y))*skylight;
         float depthT=smoothstep(.0,1.25,dp);
         vec3 body=mix(shallow,deep,depthT);
         body*=1.+h*.07*depthT+(n2(vec2(u*1.6,s*1.2))-.5)*.16;

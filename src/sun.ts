@@ -1,7 +1,7 @@
 import { clamp, rad } from './geo.ts'
 
-/** Local time in hours. Below 8 the hills around the lit district would have to cast shadows too. */
-export const daytime={from:8,to:18,step:.25,start:9}
+/** Local time in hours, over the whole day, in steps of five minutes. */
+export const daytime={from:0,to:24,step:1/12,start:9}
 const date='2026-04-22', latitude=39.292*rad, longitude=16.26
 
 const rome=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'})
@@ -21,7 +21,7 @@ export function readTime(query:URLSearchParams) {
   }
 }
 
-/** Altitude and bearing of the sun over Cosenza, in radians, to about a hundredth of a degree. */
+/** Altitude and bearing of the sun over Cosenza, in radians, to about a hundredth of a degree. The altitude is negative at night. */
 export function sunAt(hour:number,day=date) {
   const midnight=Date.parse(day), offset=Number(rome.format(midnight+12*3600e3))-12
   const days=(midnight+(hour-offset)*3600e3-Date.UTC(2000,0,1,12))/86400e3
@@ -32,6 +32,23 @@ export function sunAt(hour:number,day=date) {
   const angle=(280.46062+360.98564737*days+longitude)*rad-ascension
   const altitude=Math.asin(Math.sin(latitude)*Math.sin(declination)+Math.cos(latitude)*Math.cos(declination)*Math.cos(angle))
   const bearing=Math.atan2(-Math.sin(angle),Math.tan(declination)*Math.cos(latitude)-Math.sin(latitude)*Math.cos(angle))
-  // On winter dates the sun may be too low, or already set.
-  return {altitude:Math.max(altitude,8*rad),bearing:(bearing+2*Math.PI)%(2*Math.PI)}
+  return {altitude,bearing:(bearing+2*Math.PI)%(2*Math.PI)}
+}
+
+/** A full moon every night: opposite the sun, it rises at sunset, stands highest in the south around midnight and sets at dawn. */
+export function moonAt(hour:number,day=date) {
+  const {altitude,bearing}=sunAt(hour,day)
+  return {altitude:-altitude,bearing:(bearing+Math.PI)%(2*Math.PI)}
+}
+
+/** When the sun crosses an altitude, in degrees, before or after noon. Where it never does, the hour when it comes nearest. */
+export function hourOf(degrees:number,morning:boolean,day=date) {
+  // Midnight and noon by the sun come almost an hour late in summer.
+  let [low,high]=morning?[.9,12.9]:[24,12.9]
+  for (let i=0;i<24;i++) {
+    const middle=(low+high)/2
+    if (sunAt(middle,day).altitude<degrees*rad) low=middle
+    else high=middle
+  }
+  return (low+high)/2
 }

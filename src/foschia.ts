@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import { uniform } from './ricette.ts'
 
-/** Unit vector towards the sun, or towards the moon at night. src/daylight.ts moves it with the hour. */
+/** Unit vector towards the light that casts the shadows: the sun, or the moon at night. src/daylight.ts moves it with the hour. */
 export const sunward=new THREE.Vector3()
+/** Unit vector towards the sun even when it has set: the side of the sky that glows. */
+export const glowward=new THREE.Vector3()
 
 /** The air between the eye and what it sees, in linear light: close by, on the horizon, and what it gains looking into the sun. */
 export const haze={
@@ -24,3 +26,6 @@ export const hazeShader=/* glsl */`
 /** 0 by day, 1 when lamps and windows are lit, in between at dusk and dawn. Every shader may ask for it by name. */
 export const night=uniform<number>('notte')
 night.value=0
+/** What is left of the light of a clear sky, 1 by day: for the reflections of the panorama and the colours that no lamp lights. */
+export const skylight=uniform<THREE.Color>('cielo-luce')
+skylight.value=new THREE.Color(1,1,1)

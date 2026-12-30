@@ -284,6 +284,7 @@ const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=
 function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.panorama=uniform('panorama')
   shader.uniforms.panoramaOffset=uniform('panorama-offset')
+  shader.uniforms.skylight=uniform('cielo-luce')
   shader.fragmentShader=reflectedSky+shader.fragmentShader
 }
 
