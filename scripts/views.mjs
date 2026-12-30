@@ -20,7 +20,7 @@ async function siteView(page, base, value, path) {
   const target=new URL(value.slice(7),base)
   if (target.origin!==new URL(base).origin) throw new Error('URL della pagina non locale')
   await page.goto(target.href)
-  if (target.pathname.endsWith('/gioca.html')) {
+  if (await page.locator('#view').count()) {
     await page.waitForFunction(()=>document.body.dataset.ready==='true')
     await page.waitForFunction(()=>performance.getEntriesByType('resource').some(
       entry=>entry.name.includes('/citta/mappa-') && performance.now()-entry.responseEnd>200,

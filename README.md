@@ -119,6 +119,8 @@ Il gioco si carica anche con il telefono in verticale. Per giocare, tienilo **in
 
 ## Avvio in locale
 
+La [guida iOS](ios/README.md) descrive come preparare e collaudare l’app per iPhone.
+
 Scarica il progetto da **Code → Download ZIP** ed estrai la cartella. Per avviare la demo in locale servono Node.js 22.13 o successivo, npm e un browser con WebGL 2. I dati della città sono già inclusi.
 
 Apri un terminale nella cartella estratta ed esegui questi comandi.

@@ -1,0 +1,11 @@
+{
+  "appId": "io.github.carlolucibello.cosenza3d",
+  "appName": "Cosenza3d",
+  "webDir": "../.cache/ios-web",
+  "ios": {
+    "path": "native",
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "backgroundColor": "#172731"
+  }
+}

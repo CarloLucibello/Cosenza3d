@@ -1,0 +1,91 @@
+name: Cosenza3d per iPhone
+
+on:
+  push:
+    paths:
+      - 'ios/**'
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'gioca.html'
+      - 'vite.config.ts'
+      - 'package*.json'
+      - '.github/workflows/ios.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gioco:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Calcola l’impronta della città
+        id: citta
+        run: echo "impronta=$(node scripts/citta.mjs --impronta)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: .cache/citta
+          key: citta-${{ runner.os }}-${{ steps.citta.outputs.impronta }}
+      - run: npm run build:ios
+      - name: Prepara i file del gioco
+        run: tar -C .cache -cf "$RUNNER_TEMP/ios-web.tar" ios-web
+      - uses: actions/upload-artifact@v6
+        with:
+          name: gioco-ios
+          path: ${{ runner.temp }}/ios-web.tar
+          compression-level: 0
+          retention-days: 7
+
+  simulatore:
+    needs: gioco
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ios/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: gioco-ios
+          path: ${{ runner.temp }}
+      - run: mkdir -p .cache && tar -C .cache -xf "$RUNNER_TEMP/ios-web.tar"
+      - run: npm --prefix ios ci && npm --prefix ios run sync
+      - name: Compila per il simulatore
+        run: |
+          xcodebuild -project ios/native/App/App.xcodeproj -scheme App \
+            -configuration Debug -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
+      - name: Avvia gioco e mappa su iPhone
+        run: bash ios/collauda.sh "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/ios-collaudo"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: collaudo-iphone
+          path: ${{ runner.temp }}/ios-collaudo
+          retention-days: 14
+      - name: Archivia l’app per il simulatore
+        run: ditto -c -k --keepParent "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator/App.app" "$RUNNER_TEMP/Cosenza3d-simulatore.zip"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Cosenza3d-simulatore
+          path: ${{ runner.temp }}/Cosenza3d-simulatore.zip
+          retention-days: 14
