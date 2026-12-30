@@ -28,11 +28,11 @@ const shade:Level={ size:tile, error:2, sink:2, from:Infinity, bank:Infinity }, 
 /** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
   // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
-  // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m
-  // and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
+  // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m,
+  // squares of 640 m and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
   // shading of the full one up to 800 m, where it would show as dark outlines. The desktop keeps blocks and tiles.
   const levels:Level[]=mobile
-    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity},{size:2*tile,error:7,sink:6,from:2000,bank:Infinity}]
+    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:block,error:2.2,sink:2,from:330,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity},{size:2*tile,error:7,sink:6,from:2000,bank:Infinity}]
     : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
   for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size

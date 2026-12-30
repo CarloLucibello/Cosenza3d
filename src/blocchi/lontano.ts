@@ -289,7 +289,7 @@ function loose(scene:THREE.Object3D):THREE.Object3D[] {
 }
 
 type Horizon={from:number, to:number, at:number, side:number, error:number, houses?:number}
-const horizons:Horizon[]=[{from:0,to:1000,at:900,side:1500,error:1},{from:700,to:1450,at:1500,side:2000,error:2,houses:0},
+const horizons:Horizon[]=[{from:200,to:420,at:600,side:1500,error:.7},{from:0,to:1000,at:900,side:1500,error:1},{from:700,to:1450,at:1500,side:2000,error:2,houses:0},
   {from:1500,to:2000,at:3300,side:4000,error:4,houses:180}]
 /** `houses` is the least area in square metres of the blocks that stand for houses, which have levels of their own. */
 async function gather(scene:THREE.Scene,{from,to,at,side,error,houses}:Horizon) {

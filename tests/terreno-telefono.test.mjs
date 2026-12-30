@@ -48,8 +48,8 @@ const shaded=meshesOf(scene).filter(m=>m.userData.beyond===Infinity)
 const all=meshesOf(scene).filter(m=>!shaded.includes(m)), full=all.filter(m=>m.userData.range===200), coarse=all.filter(m=>m.userData.beyond!==undefined)
 const far=all.filter(m=>!m.userData.zone)
 
-test('Su telefono il terreno vicino ha cinque versioni, con gli stessi bordi',()=>{
-  assert.deepEqual([...new Set(coarse.map(m=>m.userData.beyond))].sort((a,b)=>a-b),[200,450,800,2000])
+test('Su telefono il terreno vicino ha sei versioni, con gli stessi bordi',()=>{
+  assert.deepEqual([...new Set(coarse.map(m=>m.userData.beyond))].sort((a,b)=>a-b),[200,330,450,800,2000])
   assert.ok(full.every(m=>m.castShadow && m.userData.shadow==='sharp') && coarse.every(m=>!m.castShadow))
   const settori=Map.groupBy(full,m=>m.userData.zone), medi=coarse.filter(m=>m.userData.beyond===200)
   assert.equal(medi.length,settori.size)
@@ -66,14 +66,14 @@ test('Su telefono il terreno vicino ha cinque versioni, con gli stessi bordi',()
   const lattice=new Map(corners(full).filter(([x,,z])=>x%5===0 && z%5===0).map(([x,y,z])=>[x+','+z,y]))
   const groups=[]
   scene.traverse(o=>{ if (o.isGroup) groups.push(o) })
-  for (const tile of coarse.filter(m=>m.userData.beyond>=450)) {
+  for (const tile of coarse.filter(m=>m.userData.beyond>=330)) {
     const group=groups.find(o=>o.userData.zone===tile.userData.zone && o.userData.range===tile.userData.beyond)
     const sectors=full.filter(m=>{ for (let o=m.parent;o;o=o.parent) if (o===group) return true })
     assert.ok(sectors.length>0)
     assert.ok(meet(outline(corners([tile]),tile.userData.zone),outline(corners(sectors),tile.userData.zone)))
   }
   // Their surface lies within the error of the full one: 1 m for the sectors, 4.5 m for the tiles.
-  for (const [limit,meshes] of [[1,medi],[4.5,coarse.filter(m=>m.userData.beyond===450 || m.userData.beyond===800)],[7,coarse.filter(m=>m.userData.beyond===2000)]]) {
+  for (const [limit,meshes] of [[1,medi],[2.2,coarse.filter(m=>m.userData.beyond===330)],[4.5,coarse.filter(m=>m.userData.beyond===450 || m.userData.beyond===800)],[7,coarse.filter(m=>m.userData.beyond===2000)]]) {
     const points=corners(meshes)
     for (let i=0;i<points.length;i+=3) {
       const [a,b,c]=points.slice(i,i+3), area=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2])
