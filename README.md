@@ -161,7 +161,9 @@ Per una passeggiata di confronto, scegli **Strada** e attiva **Riserva la passeg
 
 Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La bozza resta nel browser per sette giorni. Se l’invio è disattivato scarichi uno ZIP privato di copie JPEG e metadati. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche)
 
-Le foto approvate entrano nel catalogo insieme ai riferimenti web. Nella scheda vedi quante sono e quali viste mancano. Per esempio, se c’è già una frontale e invii uno scorcio dello stesso palazzo, dopo l’approvazione la sagoma passa da **Parziale** a **Viste di base**. Le immagini inviate restano private. Le foto di verifica sono escluse dai conteggi.
+Le foto approvate entrano nel catalogo insieme ai riferimenti web. Nella scheda vedi quante sono e quali viste mancano. Per esempio, se c’è già una frontale e invii uno scorcio dello stesso palazzo, dopo l’approvazione la sagoma passa da **Parziale** a **Viste di base**.
+
+Prima di inviare confermi le [condizioni](privacy.html#cc0). Le nuove foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it), che permette anche la pubblicazione nell’app e il riuso commerciale. Oggi la mappa mostra solo i conteggi dei contributi. Le foto di verifica restano private e sono escluse da CC0 e dai conteggi. Gli invii già iniziati conservano le condizioni originali.
 
 Quando servono foto in vie precise la pagina le propone sotto il titolo e le segna sulla mappa con un tratteggio arancione.
 

@@ -286,9 +286,10 @@ test('il rilievo manuale elimina i campi EXIF vuoti prima della validazione', as
 
 test('il servizio registra una passeggiata riservata e rifiuta ruoli incompatibili', async () => {
   const start = series => send(series, { user: anna, path: '/rilievo' })
-  const series = { ...withSingleFile(9), modo: 'strada', solo_verifica: true }
+  const series = { ...withSingleFile(9), consenso: '2026-12-30-verifica', modo: 'strada', solo_verifica: true }
   const reserved = { ...series, foto: series.foto.map(f => ({ ...f, ruolo: 'verifica' })) }
-  for (const invalid of [series, { ...reserved, modo: 'palazzo' }, { ...reserved, solo_verifica: 'true' },
+  for (const invalid of [series, { ...reserved, consenso: '2026-12-30-serie' },
+    { ...withSingleFile(1), consenso: '2026-12-30-verifica' }, { ...reserved, modo: 'palazzo' }, { ...reserved, solo_verifica: 'true' },
     { ...series, solo_verifica: null }, { ...reserved, solo_verifica: undefined }, { ...withSurvey(), solo_verifica: true }]) {
     assert.equal((await start(invalid)).status, 400)
   }
@@ -386,7 +387,7 @@ test('un rilievo interrotto riparte con gli stessi scatti e viene revisionato e 
 })
 
 test('la revisione privata restituisce i metadati della serie solo al revisore', async () => {
-  const series = withSeries(), photo = series.foto[0]
+  const series = { ...withSeries(), consenso: '2026-12-30-serie' }, photo = series.foto[0]
   await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
   const registered = await send(series, { user: anna, path: '/rilievo' })
   const { caricamenti } = await surveyRequest(series.id, '/carica', anna, photo.id)

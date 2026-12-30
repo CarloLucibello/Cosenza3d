@@ -112,6 +112,7 @@ async function liveShot(page) {
   page.on('request', record)
   await page.locator('#open-camera').click()
   await page.locator('#shutter:enabled').click()
+  await page.locator('#accept-photos').check()
   await page.getByRole('button', { name: 'Invia 1 foto' }).click()
   const code = await photosReceived(page, 1)
   page.off('request', record)
@@ -147,6 +148,7 @@ async function seriesFromGallery(page) {
   await page.getByRole('button', { name: 'Accedi per inviare' }).click()
   await signIn(page)
   await page.waitForURL(/fotografa\.html$/)
+  await page.locator('#accept-photos').check()
   await page.getByRole('button', { name: 'Invia 1 foto' }).click()
   const code = await photosReceived(page, 1)
   if (stack) {
@@ -158,7 +160,7 @@ async function seriesFromGallery(page) {
     assert.match(row.riferimento, /^[a-z0-9_-]+$/)
     assert.doesNotMatch(row.luogo, /7d2599c1529f44d0/)
     assert.equal(row.ruolo, 'rilievo')
-    assert.equal(row.consenso, '2026-12-28-serie')
+    assert.equal(row.consenso, '2026-12-30-serie')
     assert.match(row.credito, /^Cosenza · [A-F0-9]{6}$/)
     assert.equal(row.scattata_il, null)
   }
@@ -196,7 +198,7 @@ async function reviewPhoto(author, reviewer, address, { code, image }) {
     const { file } = await collection.anteprima(contribution.id, photo.id)
     assert.deepEqual([...(await readFile(file)).subarray(0, 2)], [0xff, 0xd8])
     assert.deepEqual((await collection.originale(photo.id)).dati, image)
-    assert.equal((await collection.cambiaStato(contribution.id, 'approvato')).stato, 'approvato')
+    assert.equal((await collection.approvaCatalogo(contribution, 'edificio-' + contribution.edificio, { [photo.id]: 'frontale' })).stato, 'approvato')
   } finally {
     await studio(`delete from public.revisori where utente = ${target} returning utente`)
   }

@@ -87,9 +87,14 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
   assert.deepEqual(await server('select autore from contributi where id = $1', [text.id]), [{ autore: null }])
 })
 
-test('il consenso registrato è quello mostrato in Fotografa la città', async () => {
-  const [series] = await server("select testo from testi_consenso where versione = '2026-12-28-serie'")
-  assert.ok(readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8').includes(series.testo))
+test('ciascuna versione del consenso coincide con il testo mostrato in Fotografa la città', async () => {
+  const html = readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8')
+  for (const version of ['2026-12-28-serie', '2026-12-30-serie', '2026-12-30-verifica']) {
+    const [{ testo }] = await server('select testo from testi_consenso where versione = $1', [version])
+    const p = html.split('data-consent="' + version + '" hidden>')[1].split('</p>')[0]
+    assert.equal(p.replace(/<[^>]*>/g, ''), testo)
+    assert.equal(testo.includes('CC0'), version === '2026-12-30-serie')
+  }
 })
 
 test('Studio abilita i revisori e registra l’uso della foto con il credito scelto', async () => {
@@ -229,6 +234,28 @@ test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni 
   const badIncline = series(1000, 1)
   badIncline.foto[0].inclinazione = 91
   await assert.rejects(registerSurvey(badIncline, bruno), { code: '23514' })
+  await server('delete from contributi where rilievo')
+})
+
+test('il consenso resta quello del primo invio, anche con una pagina precedente o una ripresa', async () => {
+  const nuova = { ...series(1000, 8), consenso: '2026-12-30-serie' }
+  const vecchia = series(1000, 1)
+  const verifica = { ...series(1000, 1), consenso: '2026-12-30-verifica', solo_verifica: true }
+  verifica.foto[0].ruolo = 'verifica'
+  for (const c of [nuova, verifica, vecchia]) {
+    for (const f of c.foto) delete f.byte_revisione
+    const invio = await registerSurvey(c, anna)
+    assert.equal(invio.stato, 'in_attesa')
+    assert.deepEqual(await registerSurvey(c, anna), invio)
+    const consenso = c === vecchia ? nuova.consenso : vecchia.consenso
+    await assert.rejects(registerSurvey({ ...c, consenso }, anna), { code: '22023' })
+    const foto = await server('select consenso, ruolo from foto where contributo = $1 order by ordine', [c.id])
+    assert.deepEqual(foto, c.foto.map(f => ({ consenso: c.consenso, ruolo: f.ruolo })))
+  }
+  await assert.rejects(registerSurvey({ ...nuova, consenso: verifica.consenso }, anna), { code: '22023' })
+  await assert.rejects(registerSurvey({ ...verifica, consenso: nuova.consenso }, anna), { code: '22023' })
+  await invalid(server("update foto set ruolo = 'rilievo' where id = $1", [nuova.foto[7].id]))
+  await invalid(server("update foto set ruolo = 'rilievo' where id = $1", [verifica.foto[0].id]))
   await server('delete from contributi where rilievo')
 })
 
