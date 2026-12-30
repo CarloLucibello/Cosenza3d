@@ -184,18 +184,18 @@ function plainLook(mesh:THREE.Mesh):{look:'muri'|'lisci',tint:THREE.Color}|undef
   if (share===undefined || !photo) return
   return {look:name?'muri':'lisci',tint:tint.multiply(photo).multiplyScalar(share)}
 }
-// Only the faces turned away from the sun enter the shadow map: flat roofs would shade themselves in stripes.
-const white=new THREE.Color(1,1,1), plain=()=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide})
-const looks={muri:weather(plain(),'remote'),lisci:plain()}
+// A closed model gives the shadow map the faces turned away from the sun, or flat roofs would shade themselves in stripes. A sheet gives both.
+const white=new THREE.Color(1,1,1), plain=(solid:boolean)=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:solid?THREE.BackSide:null})
+const looks={muri:{solid:weather(plain(true),'remote'),sheet:weather(plain(false),'remote')},lisci:{solid:plain(true),sheet:plain(false)}}
 function plainly(mesh:THREE.Mesh,stained=false) {
-  const {look,tint}=plainLook(mesh)!, {position,normal,color}=mesh.geometry.attributes, n=position.count, own=(mesh.material as THREE.MeshLambertMaterial).vertexColors && color
+  const {look,tint}=plainLook(mesh)!, {side,shadowSide}=mesh.material as THREE.Material, body=(shadowSide??side)===THREE.DoubleSide?'sheet':'solid', {position,normal,color}=mesh.geometry.attributes, n=position.count, own=(mesh.material as THREE.MeshLambertMaterial).vertexColors && color
   const colors=new Float32Array(3*n), rgb=tint.toArray()
   for (let i=0;i<n;i++) for (let k=0;k<3;k++) colors[3*i+k]=rgb[k]*(own?color.array[3*i+k]:1)
   const geometry=new THREE.BufferGeometry().setIndex(mesh.geometry.index)
   geometry.setAttribute('position',position)
   geometry.setAttribute('normal',normal)
   geometry.setAttribute('color',new THREE.BufferAttribute(colors,3))
-  const made=new THREE.Mesh(geometry,looks[stained?'muri':look])
+  const made=new THREE.Mesh(geometry,looks[stained?'muri':look][body])
   made.matrixWorld.copy(mesh.matrixWorld)
   return Object.assign(made,{castShadow:mesh.castShadow,receiveShadow:mesh.receiveShadow,name:'Luoghi'})
 }
@@ -205,10 +205,11 @@ function plainly(mesh:THREE.Mesh,stained=false) {
  * a square are drawn instead of the full ones, which are in blocks of their own. Squares under `few` triangles change sooner. The shadow map takes the version for the distance: its
  * error is under the pixel of the map.
  */
-export async function models(scene:THREE.Object3D,distance:Distance,few=0) {
+export async function models(scene:THREE.Object3D,distance:Distance,few=0,except?:Set<string>) {
   const {mobile}=distance
   const squares=new Map<string,Part[]>()
   for (const part of free(scene)) {
+    if (except?.has(part.mesh.name)) continue
     const c=part.box.getCenter(new THREE.Vector3()), key=Math.floor(c.x/far)+' '+Math.floor(c.z/far)
     if (!squares.has(key)) squares.set(key,[])
     squares.get(key)!.push(part)
@@ -315,7 +316,7 @@ async function gather(scene:THREE.Scene,{from,to,at,side,error,houses}:Horizon) 
     group.add(...meshes)
     scene.add(group)
     if (!far.index!.count) continue
-    const mesh=new THREE.Mesh(far,walls?looks[walls]:first.material)
+    const mesh=new THREE.Mesh(far,walls?looks[walls].solid:first.material)
     Object.assign(mesh,{name:first.name,receiveShadow:first.receiveShadow,renderOrder:first.renderOrder})
     mesh.userData={beyond:at,zone,...seen.length?{boxes:seen}:{}}
     scene.add(mesh)
@@ -362,11 +363,14 @@ async function thin(scene:THREE.Scene) {
   }
 }
 
+/** The houses of a district: roofs and walls are as simple as they can be. */
+const generic=new Set(['Tetti','Facciate','Terrazze','Muri','Prospetti'])
+
 /** Called when the scene is complete, before `trim` and `compact`. */
 export async function distant(scene:THREE.Scene,mobile:boolean) {
   await models(scene,settings(mobile))
   if (!mobile) return
-  for (const district of scene.children) if (district instanceof THREE.Group && district.userData.range>settings(mobile).reach) await models(district,{...settings(mobile),error:.75},3000)
+  for (const district of scene.children) if (district instanceof THREE.Group && district.userData.range>settings(mobile).reach) await models(district,{...settings(mobile),error:.75},3000,generic)
   // What stands in many copies and has no threshold, brackets and globes of lamps for the most part: to where it is a pixel and a half wide.
   scene.updateMatrixWorld(true)
   for (const mesh of loose(scene)) {
