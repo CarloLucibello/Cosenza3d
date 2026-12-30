@@ -90,6 +90,6 @@ function bands():Slab[] {
 }
 
 export function pavimento(ground:Ground):THREE.Mesh {
-  const slabs:Slab[]=[...BASE.map(a=>({ ...a, color:'#827d75', kind:'setts' as const, lift:LIFT })),...bands()]
+  const slabs:Slab[]=[...BASE.map(a=>({ ...a, color:'#807e78', kind:'setts' as const, lift:LIFT })),...bands()]
   return pavement(slabs,ground)
 }

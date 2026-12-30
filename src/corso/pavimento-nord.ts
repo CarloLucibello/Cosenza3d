@@ -3,7 +3,7 @@ import { cord, oval, spline, type Slab } from './paving.ts'
 
 // Corso from Via Piave to Piazza Kennedy, read off six street photographs of 2022 and 2026 rectified to the ground and off the
 // 2024 AGEA orthophoto. The table with the photograph behind each stretch is in docs/places/corso-mazzini.md.
-const SETT='#827d75', SLAB='#7e7e79', TILE='#c0b49c', STRIP='#bbbdb2', CREAM='#b5ab98', GREY='#868e8d', DARK='#4c4946'
+const SETT='#807e78', SLAB='#7e7e79', TILE='#c0b49c', STRIP='#bbbdb2', CREAM='#b5ab98', GREY='#868e8d', DARK='#4c4946'
 
 const unit=(a:Point,b:Point):Point=>{ const l=Math.hypot(b[0]-a[0],b[1]-a[1]); return [(b[0]-a[0])/l,(b[1]-a[1])/l] }
 /** Frame with `t` along `u` and `s` to its right. */
@@ -132,17 +132,19 @@ const STRIPES:Point[][]=[
   [[-499.4,-1168.7],[-496.1,-1170.6],[-492.8,-1171.2],[-489.7,-1169.8],[-487.2,-1166.4],[-483.9,-1163.1],[-480.2,-1159.4],[-480.8,-1154.6]],
   [[-506.4,-1171.6],[-506.9,-1166.4]]
 ]
-const EAST_BAND:Point[]=[[-487.4,-1213.4],[-489.6,-1221.6],[-499.2,-1256.4]], WEST_BAND:Point[]=[[-503.1,-1209.9],[-504.7,-1228.9],[-506.4,-1243.9],[-507.4,-1253.4]]
+const EAST_BAND:Point[]=[[-487.4,-1213.4],[-489.6,-1221.6],[-503.6,-1262],[-504,-1266.8],[-498,-1266.6]], WEST_BAND:Point[]=[[-503.1,-1209.9],[-504.7,-1228.9],[-506.4,-1243.9],[-509.4,-1257.8]]
 function kennedy():Slab[] {
   const north:Point=[-.262,-.965], band=(path:Point[],width:number,color=CREAM):Slab[]=>path.slice(1).map((b,i)=>{ const a=path[i], u=unit(a,b), l=Math.hypot(b[0]-a[0],b[1]-a[1]); return { ring:area(frame(a,u),0,l,-width/2,width/2), color, kind:'band', lift:.055 } })
-  const out:Slab[]=[{ ring:[...WEST_BAND,[-499.2,-1256.4],...EAST_BAND.slice(0,2).reverse(),[-486.6,-1210.6],[-495,-1209.6]], color:GREY, kind:'slabs', lift:.045 }]
+  const out:Slab[]=[{ ring:[...WEST_BAND,...EAST_BAND.slice(0,3).reverse(),[-486.6,-1210.6],[-495,-1209.6]], color:GREY, kind:'slabs', lift:.045 },
+    // North of the bend the grey slabs take the whole width.
+    { ring:[[-509.4,-1257.8],[-517.1,-1256.4],[-517.4,-1271.6],[-498,-1272.4],[-498,-1266.6],[-504,-1266.8],[-503.6,-1262]], color:GREY, kind:'slabs', lift:.045 }]
   for (const path of STRIPES) out.push(...cord(path.length>2?spline(path,1.3):path,.95,SETT,'double',.052))
   out.push(
     ...band(WEST_BAND,.42), ...band(EAST_BAND,.42),
     ...band([[-512.8,-1236.7],[-499.4,-1239.4]],.4), ...band([[-509.4,-1228.6],[-501.1,-1230]],.4), ...band([[-515.4,-1249.4],[-499.4,-1250.8]],.4), ...band([[-515.8,-1253],[-503.9,-1254.2]],.8),
-    ...[-1255.6,-1257.4,-1259,-1260.4].flatMap(z=>band([[-513.4,z],[-505.4,z-.4]],.35)), ...band([[-517,-1253.2],[-517.3,-1270.4]],.42),
+    ...band([[-516.8,-1256.4],[-504.6,-1258.4]],.4), ...band([[-516.8,-1257.9],[-503.6,-1260.3]],.4), ...[-1262.9,-1264.2,-1265.4].flatMap(z=>band([[-517.1,z+.7],[-506.8,z-.1]],.33)), ...band([[-502.4,-1262.5],[-496.4,-1262]],.33), ...band([[-505.2,-1260.6],[-505.7,-1268.6]],.75), ...band([[-517,-1253.2],[-517.3,-1270.4]],.42),
     { ring:oval(DISC,3.45,3.45,0,36), color:'#aaa090', kind:'slabs', lift:.05 },
-    ...strip([[-498.2,-1216.6],[-500,-1218.7],[-500.6,-1225],[-502.8,-1243.9],[-504,-1254.8]],.85,8,.04), ...strip([[-494.6,-1215.8],[-492.8,-1214.7],[-488.9,-1219.2]],.8,8,.04), ...strip([[-493.9,-1212.2],[-490.4,-1209.6]],.8,8,.04),
+    ...strip([[-498.2,-1216.6],[-500,-1218.7],[-500.6,-1225],[-502.8,-1243.9],[-504.7,-1259.4]],.85,8,.04), ...strip([[-494.6,-1215.8],[-492.8,-1214.7],[-488.9,-1219.2]],.8,8,.04), ...strip([[-493.9,-1212.2],[-490.4,-1209.6]],.8,8,.04),
     ...strip([[-503.2,-1243.8],[-508.4,-1242.5]],.6), tile([-508.4,-1242.4],north,.6,1.7,STRIP),
     { ring:oval(BASIN,3.5,3.5,0,28), holes:[oval(BASIN,2.6,2.6,0,28)], color:CREAM, kind:'plain', lift:.055 },
     tile([-486.6,-1207.6],north,1.1,1.5,CREAM), tile([-485.6,-1204.8],north,.9,1.1,CREAM),
