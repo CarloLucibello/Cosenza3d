@@ -25,6 +25,8 @@ export const rendeTile:Area={x:-1175,z:-5560,width:3050,depth:3000}
 export const cityTile:Area={x:-870,z:-3155,width:5100,depth:7810,parts:[linkTile,northTile,eastTile,rendeTile]}
 /** The ground at 30 m around the city, in data/valley.bin and data/valley.webp. */
 export const valleyTile:Area={x:0,z:-2250,width:12000,depth:16500}
+/** Which of the four slices around the city a point is in: what lies beyond the sheets is all around, and most of it is out of view. */
+export const slice=(x:number,z:number)=>Math.floor((Math.atan2(z-city.z,x-city.x)/(2*Math.PI)+.5)*4)%4
 
 /** Distance from the edge, positive inside. */
 export function inset(area:Area,x:number,z:number):number {

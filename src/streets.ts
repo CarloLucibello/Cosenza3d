@@ -71,7 +71,7 @@ export function streetDetails(scene:THREE.Scene,network:Network,ground:Ground,ob
   for (const group of sectors(lamps)) {
     const mesh=instances(scene,'Lampioni',lamp,iron,group)
     mesh.castShadow=true
-    Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?600:1800})
+    Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?400:1800})
   }
   return lamps.map((spot):Obstacle=>{
     const m=spot.matrix.elements

@@ -6,9 +6,11 @@ type Point = [number, number];
 /** Outline, height and, for a block that stands for a house of the map, its colours. */
 export type Block = [Point[], number, { wall: THREE.Color, roof: THREE.Color }?];
 // `far` is what the blocks draw from afar: the same buffers, with outlines of fewer corners.
-type Batch = { positions: number[]; colors: number[]; indices: number[]; uv:number[]; far: number[] };
+// `boxes` are the same blocks for even farther away, mostly with four corners: see `horizon`.
+type Batch = { positions: number[]; colors: number[]; indices: number[]; uv:number[]; far: number[]; boxes: Box[] };
+export type Box = { ring: Point[]; bottom: number; top: number; wall: THREE.Color; roof: THREE.Color };
 
-const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [], uv:[], far: [] });
+const makeBatch = (): Batch => ({ positions: [], colors: [], indices: [], uv:[], far: [], boxes: [] });
 
 function seeded(seed: number) {
   let state = (seed ^ 0x9e3779b9) >>> 0;
@@ -64,6 +66,44 @@ function simplify(ring: Point[], tolerance: number) {
   return kept;
 }
 
+/** The rectangle along one of the sides that holds `ring` in the least area, shrunk to the same area; or `ring`, when it fills less than `fill` of it. */
+function rectangle(ring: Point[], fill: number): Point[] {
+  let best: { u: Point; box: number[]; size: number } | undefined;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i], b = ring[(i + 1) % ring.length], length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < 1) continue;
+    const u: Point = [(b[0] - a[0]) / length, (b[1] - a[1]) / length];
+    const along = ring.map(p => p[0] * u[0] + p[1] * u[1]), across = ring.map(p => p[1] * u[0] - p[0] * u[1]);
+    const box = [Math.min(...along), Math.max(...along), Math.min(...across), Math.max(...across)], size = (box[1] - box[0]) * (box[3] - box[2]);
+    if (!best || size < best.size) best = { u, box, size };
+  }
+  if (!best || area(ring) < fill * best.size) return ring;
+  const { u, box: [l, r, n, f], size } = best, share = (1 - Math.sqrt(area(ring) / size)) / 2, dx = (r - l) * share, dz = (f - n) * share;
+  return ([[l + dx, n + dz], [r - dx, n + dz], [r - dx, f - dz], [l + dx, f - dz]] as Point[]).map(([s, t]) => [s * u[0] - t * u[1], s * u[1] + t * u[0]]);
+}
+
+/** One mesh for blocks so far away that a pixel is metres wide: those that fill `fill` of a rectangle become it. */
+export function horizon(boxes: Box[], fill: number) {
+  const batch = makeBatch(), windowed = windows();
+  for (const { ring: outline, bottom, top, wall, roof } of boxes) {
+    const ring = rectangle(outline, fill), shade = wall.clone().multiply(windowed);
+    ring.forEach((a, i) => {
+      const b = ring[(i + 1) % ring.length];
+      quad(batch, [[a[0], bottom, a[1]], [b[0], bottom, b[1]], [b[0], top, b[1]], [a[0], top, a[1]]], shade);
+    });
+    const start = batch.positions.length / 3;
+    for (const [x, z] of ring) vertex(batch, [x, top, z], roof);
+    for (const tri of THREE.ShapeUtils.triangulateShape(ring.map(([x, z]) => new THREE.Vector2(x, z)), [])) batch.indices.push(...tri.map(i => start + i));
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(batch.positions, 3));
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(batch.colors, 3));
+  geometry.setIndex(batch.indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
 function addContextBuilding(batch: Batch, ring: Point[], height: number, ground: (x: number, z: number) => number, rand: () => number, tolerance: number, small: number, own?: Block[2]) {
   const bases = ring.map(([x, z]) => ground(x, z));
   if (bases.some(y => !Number.isFinite(y))) return;
@@ -104,6 +144,7 @@ function addContextBuilding(batch: Batch, ring: Point[], height: number, ground:
   // Below two pixels of the farthest version, the block is left out of it.
   if (area(ring) < small) return;
   const kept = simplify(ring, Math.min(tolerance, 0.1 * Math.sqrt(area(ring))));
+  batch.boxes.push({ ring: kept.map(i => ring[i]), bottom: bottom - buried, top: roofY, wall: wallColor, roof: roofColor });
   const corners = kept.map(corner);
   if (kept.length === ring.length || corners.some(c => !c)) {
     for (let i = first; i < batch.indices.length; i++) batch.far.push(batch.indices[i]);
@@ -194,7 +235,13 @@ export function addContext(scene: THREE.Object3D, context: Block[], ground: (x: 
   for (const batch of zones.values()) {
     if (!batch.indices.length) continue;
     if (coarseOnly) {
-      if (batch.far.length) scene.add(Object.assign(new THREE.Mesh(plain(batch), bare), { userData: { ...levels }, receiveShadow: true }));
+      if (batch.far.length) scene.add(Object.assign(new THREE.Mesh(mobile ? horizon(batch.boxes, .85) : plain(batch), bare), { userData: { ...levels, boxes: batch.boxes }, receiveShadow: true }));
+      continue;
+    }
+    // Windows are a pixel wide from 700 m: a district that gives way to its blocks beyond that needs only the plain ones.
+    const start = (levels as { beyond?: number } | undefined)?.beyond ?? 0
+    if (mobile && start >= 700) {
+      scene.add(Object.assign(new THREE.Mesh(horizon(batch.boxes, .85), bare), { userData: { ...levels, boxes: batch.boxes }, receiveShadow: true }));
       continue;
     }
     const geometry = makeGeometry(batch), mesh = new THREE.Mesh(geometry, material);
@@ -209,10 +256,10 @@ export function addContext(scene: THREE.Object3D, context: Block[], ground: (x: 
     const zone = (levels as { zone?: THREE.Box3 } | undefined)?.zone ?? (geometry.computeBoundingBox(), geometry.boundingBox!);
     const beyond = (levels as { beyond?: number } | undefined)?.beyond ?? 0;
     Object.assign(mesh.userData, levels, { zone, range: Math.max(far, beyond + 1) });
-    const lower = new THREE.Mesh(plain(batch), bare);
+    const lower = new THREE.Mesh(mobile ? horizon(batch.boxes, .85) : plain(batch), bare);
     lower.castShadow = false;
     lower.receiveShadow = true;
-    Object.assign(lower.userData, { zone, beyond: Math.max(far, beyond + 1) });
+    Object.assign(lower.userData, { zone, beyond: Math.max(far, beyond + 1), boxes: batch.boxes });
     scene.add(lower);
   }
 }

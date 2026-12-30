@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
-import { type Area, contains, valleyTile } from './areas.ts'
+import { type Area, contains, slice, valleyTile } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
 import { named } from './materials.ts'
@@ -19,6 +19,11 @@ export type Sheet={ photo:string, area:Area, over?:Overlay[] }
  * A cell of the river banks is drawn in full only where its true surface lies more than `bank` metres off the plain cell.
  */
 type Level={ size:number, error:number, sink:number, from:number, bank:number }
+/**
+ * Phones: the ground of the wide shadow map, never drawn. It lies `under` metres lower, so that a coarse surface hardly rises over the true one,
+ * by less than the bias of the light, or it would shade it.
+ */
+const shade:Level={ size:tile, error:2, sink:2, from:Infinity, bank:Infinity }, under=1.75, rise=.25
 
 /** The height of the surface that `triangles` (nodes of `points`) draw, or `ground` where there are none. */
 function drawnGround(points:Float32Array,triangles:number[],ground:Ground):Ground {
@@ -47,11 +52,11 @@ function drawnGround(points:Float32Array,triangles:number[],ground:Ground):Groun
  */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
   // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
-  // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m
-  // and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
+  // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m,
+  // squares of 640 m and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
   // shading of the full one up to 800 m, where it would show as dark outlines. The desktop keeps blocks and tiles.
   const levels:Level[]=mobile
-    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity}]
+    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:block,error:2.2,sink:2,from:330,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity},{size:2*tile,error:7,sink:6,from:2000,bank:Infinity}]
     : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
   for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size
@@ -290,8 +295,13 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           coarsen[tile](heights,keep,up,down,(a,b,c)=>indices.push(node(a),node(b),node(c)),borders)
           for (let j=0;j<keep.length;j++) if (keep[j] && drawn(col0+j%tile,row0+Math.floor(j/tile))) plain(at(col0+j%tile,row0+Math.floor(j/tile)),indices)
         }
-        if (indices.length) add(0,indices,scene)
+        if (indices.length && !mobile) add(0,indices,scene)
         for (const i of indices) whole.push(i)
+      }
+      if (mobile) {
+        const parts:number[][]=[], middle=(k:number,axis:number)=>[0,1,2].reduce((sum,q)=>sum+points[3*whole[k+q]+axis],0)/3
+        for (let k=0;k<whole.length;k+=3) (parts[slice(middle(k,0),middle(k,2))]??=[]).push(whole[k],whole[k+1],whole[k+2])
+        for (const part of parts) if (part) add(0,part,scene)
       }
       distant=drawnGround(points,whole,ground)
       continue
@@ -329,7 +339,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     const calm=Float32Array.from(away,k=>Math.min(1,Math.max(0,(k*10-10)/80)))
     // The network of a square, kept for the levels that share it.
     const networks=new Map<string,{triangles:number[], keep:Uint8Array, mine:Uint8Array}>()
-    const simplified=(key:number,col:number,row:number,{size,error,sink,bank}:Level)=>{
+    const simplified=(key:number,col:number,row:number,{size,error,sink,bank,from}:Level)=>{
       const side=size+1, sheet=key%8, name=[size,error,col,row,sheet].join()
       const at=(j:number)=>(row+Math.floor(j/size))*n+col+j%size
       if (!networks.has(name)) {
@@ -345,6 +355,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
             // The other stretches of river have no bank cells, but the ground must not rise over their water: the bed is 1.2 m deep.
             up[j]=near && damp[calmRow+((col+c)>>2)] && wet!(xs[col+c],zs[z])?Math.min(bound,.7):bound
             down[j]=Math.min(bound,sink)
+            if (from===Infinity) { up[j]=under+rise; down[j]=sink }
           }
         }
         // The cells of other sheets are left empty, and those of the river banks all stay.
@@ -353,7 +364,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           for (let c=0;c<size;c++) {
             const i=base+c, j=r*size+c
             mine[j]=Number(col+c<n-1 && row+r<rows-1 && owner[i]===sheet+1)
-            keep[j]=Number(!mine[j] || banks[i])
+            keep[j]=Number(!mine[j] || banks[i] && from!==Infinity)
           }
         }
         coarsen[size](heights,keep,up,down,(a,b,c)=>{ triangles.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
@@ -399,7 +410,23 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       // The shadow map takes the full version only, which leaves no acne on the ground.
       for (const mesh of fine) {
         mesh.castShadow=true
-        mesh.userData={range:level.from,zone:bounds}
+        mesh.userData={range:level.from,zone:bounds,...mobile?{shadow:'sharp'}:{}}
+      }
+    }
+    if (mobile) {
+      const plots=new Map<string,[key:number,col:number,row:number]>()
+      for (const {key,col,row} of squares[0].values()) {
+        const [c,r]=[col,row].map(v=>Math.floor(v/shade.size)*shade.size)
+        plots.set([c,r,key%8].join(),[key,c,r])
+      }
+      for (const [key,col,row] of plots.values()) {
+        const indices=simplified(key,col,row,shade)
+        if (!indices.length) continue
+        const mesh=add(key,indices,scene)
+        mesh.position.y=-under
+        mesh.castShadow=true
+        mesh.receiveShadow=false
+        mesh.userData={beyond:Infinity,shadow:'wide'}
       }
     }
   }

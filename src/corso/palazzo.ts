@@ -973,7 +973,7 @@ export function facadeGroup(mason:Mason,mobile:boolean,aged:boolean,far=mobile?2
     object.add(mason.finish)
   }
   if (mason.signs.children.length) {
-    for (const sign of mason.signs.children) sign.userData.range=mobile?150:500
+    for (const sign of mason.signs.children) sign.userData.range=mobile?110:500
     object.add(mason.signs)
   }
   return object

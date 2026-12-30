@@ -41,12 +41,14 @@ test('le case oltre il limite poggiano sul terreno e hanno le facce verso l’es
 test('sul telefono le case intere e i volumi semplici si danno il cambio alla stessa distanza', () => {
   const scene=new Scene()
   surroundings(scene,data,slope,true)
-  const houses=scene.children.filter(m=>!(m instanceof InstancedMesh)), near=houses.filter(m=>m.userData.range)
-  assert.ok(near.length)
+  const houses=[]
+  scene.traverse(m=>{ if (m!==scene && !(m instanceof InstancedMesh)) houses.push(m) })
+  const near=houses.filter(m=>m.userData.range)
+  assert.ok(near.some(m=>m.children.length) && near.some(m=>!m.children.length))
   for (const {userData:{zone,range}} of near) assert.equal(houses.filter(m=>m.userData.zone===zone && m.userData.beyond===range).length,1)
   // What the first block brings to every phone.
-  const always=houses.filter(m=>!m.userData.range).reduce((n,m)=>n+m.geometry.index.count/3,0)
-  assert.ok(always<200000,`${always} triangoli sempre in memoria`)
+  const always=houses.filter(m=>m.geometry && !m.userData.range && !m.parent.userData.range).reduce((n,m)=>n+m.geometry.index.count/3,0)
+  assert.ok(always<120000,`${always} triangoli sempre in memoria`)
 })
 
 test('le strade lontane stanno nella valle, senza salti fra un punto e l’altro', () => {

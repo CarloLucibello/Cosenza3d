@@ -3,12 +3,12 @@ import * as THREE from 'three'
 export type Spot={ matrix:THREE.Matrix4, paint?:number, model?:number }
 
 // Instances are split in squares of this side, so that the frustum and the levels of detail can drop them.
-const sector=250
+export const sector=250
 
-export function sectors(spots:Spot[]) {
+export function sectors(spots:Spot[],side=sector) {
   const groups=new Map<string,Spot[]>()
   for (const spot of spots) {
-    const m=spot.matrix.elements, key=Math.floor(m[12]/sector)+' '+Math.floor(m[14]/sector)
+    const m=spot.matrix.elements, key=Math.floor(m[12]/side)+' '+Math.floor(m[14]/side)
     let group=groups.get(key)
     if (!group) groups.set(key,group=[])
     group.push(spot)

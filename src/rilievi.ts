@@ -4,7 +4,7 @@ import type { Point } from './geo.ts'
 import { FRAME_COLORS, PIETRA, unpack } from './prospetto.ts'
 import { aperture, type Apertura } from './prospettoAperture.ts'
 
-export const distanzaRilievi=(mobile:boolean)=>mobile?65:115
+export const distanzaRilievi=(mobile:boolean)=>mobile?70:115
 const frames=FRAME_COLORS.map(hex=>new THREE.Color(hex)), metal=new THREE.Color('#514d47')
 const threshold=new THREE.Color('#b6a78e')
 type Code=[number,number,number,number]

@@ -35,7 +35,7 @@ La curva è regolata su [questa foto dal Castello](https://commons.wikimedia.org
 | Cresta della Sila | 158, 186, 200 | 164, 184, 198 |
 | Fianco della Sila | 154, 179, 190 | 163, 182, 195 |
 
-Il telefono disegna un campione per pixel, e una cresta quasi orizzontale finirebbe a gradini. `besideLand` in `src/ripresa.ts` cerca i due gradini vicini e sfuma il pixel di cielo in mezzo, contro qualunque sagoma. Costa quattro letture ai soli pixel di cielo.
+Il telefono disegna un campione per pixel, e una cresta quasi orizzontale finirebbe a gradini lunghi decine di pixel. Oltre 2500 m `alongRidge` in `src/ripresa.ts` cerca i due capi del gradino e sfuma i pixel ai lati del bordo come se fosse dritto, contro il cielo e contro i monti dietro. Più vicino basta la levigatura breve di `smoothEdges`, che regge meglio foglie e ringhiere. Ogni pixel passa da una sola delle due.
 
 ## Controllo del profilo
 

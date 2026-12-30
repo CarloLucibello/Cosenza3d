@@ -157,7 +157,7 @@ async function start() {
   const adapt=forced===undefined && mobile && (!query.has('check') || query.has('dinamica')) ? resolution() : null
   let scale=forced??1
   // The one place that says how many pixels the canvas has.
-  const pixelRatio=()=>scale*Math.min(devicePixelRatio,mobile?1.35:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight)))
+  const pixelRatio=()=>scale*Math.min(devicePixelRatio,mobile?1.5:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight)))
   function resize() {
     renderer.setPixelRatio(pixelRatio())
     renderer.setSize(innerWidth,innerHeight,false)
@@ -266,6 +266,7 @@ async function start() {
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
+  airspace.prepare()
   // The grass arrives with the classes of the ground, without holding up the start.
   const onRoad=roadReader(roadTables)
   // Where a pavement is raised over the ground, and not where the class of the ground says so, nothing grows on it.
@@ -391,7 +392,7 @@ async function start() {
       if (blocks.failures>=12 && !warned) instruments.say(appIos?'I dettagli della città non si caricano · Riapri l’app':'I dettagli della città non arrivano · Controlla la rete o ricarica la pagina',9000)
       warned=blocks.failures>=12
     }
-    if (blocks.stale(now,flight.speed<1)) renderer.shadowMap.needsUpdate=true
+    if (blocks.stale(now,flight.speed<1)) shade.due=true
     if (!first) blocks.pages?.frame()
     seconds.value+=Math.min(.1,dt)
     if (shaded) fadeSky(now)

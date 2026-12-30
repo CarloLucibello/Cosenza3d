@@ -76,7 +76,7 @@ export type MeshRecord={
   index:[id:string,first:number,count:number]
   /** Position and scale, or the 16 numbers of a matrix. */
   matrix:number[]
-  /** Flags: 1 casts, 2 receives, 4 lines, 8 only for the shadow map. */
+  /** Flags: 1 casts, 2 receives, 4 lines, 8 only for the shadow map, 16 casts only in the sharp map around the camera, 32 only in the wide one. */
   flags:number
   order?:number
   /** Box in the world, for what casts. */
@@ -90,7 +90,9 @@ export type MeshRecord={
  */
 export type BlockHeader={materials:string[], gates:string[], geometries:GeometryRecord[], meshes:MeshRecord[], common?:Pick<MeshRecord,'geometry'|'index'>[]}
 
-export const CASTS=1, RECEIVES=2, LINES=4, ONLY_SHADOW=8
+export const CASTS=1, RECEIVES=2, LINES=4, ONLY_SHADOW=8, SHARP_ONLY=16, WIDE_ONLY=32
+/** `userData.shadow` of a mesh that casts in one of the two maps. */
+export type Casting='sharp'|'wide'|undefined
 
 type Numbers=Float32Array|Int32Array|Uint32Array|Uint16Array|Int8Array|Uint8Array
 /** How the elements of a stream are encoded, and the array they become. */

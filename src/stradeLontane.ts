@@ -166,6 +166,7 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
   int i=cell.x+${columns}*cell.y, first=laneAt(i), last=laneAt(i+1);
   if (first==last) return ground;
   float around=1.-smoothstep(${laneReach-100}.,${laneReach}.,-rim);
+  float roads=mix(1.,smoothstep(250.,350.,range),sheet)*(1.-smoothstep(${inner[0]}.,${inner[1]}.,rim));
   float asphalt=0., gravel=0., other=0., deepest=-1e3, paint=0., tone=.17, stones=0., track=0., bed=0., lamps=0.;
   for (int j=first;j<last;j++) {
     int at=laneAt(j);
@@ -183,6 +184,7 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
       }
       continue;
     }
+    if (roads<=0.) continue;
     float here=info.y>${wide/2}?1.:around, cover=here*laneStrip(d,info.y,px), depth=info.y-d;
     gravel=max(gravel,here*laneStrip(d,info.y+${verge},px));
     if (laneNight>0. && fract(info.z)>.1) {
@@ -204,11 +206,10 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
     } else other=max(other,cover);
     asphalt=max(asphalt,cover);
   }
-  float near=mix(1.,smoothstep(250.,350.,range),sheet);
+  if (max(stones,max(asphalt,gravel))<=0.) return ground;
   float grit=1.+.2*(n2(p*.13)-.5)+.14*(n2(p*.55)-.5);
   vec3 bedding=mix(vec3(.2,.19,.172)*grit,vec3(.13,.118,.105),bed*.6);
   ground=mix(ground,mix(bedding,vec3(.34,.33,.32),track*.8),stones*.95);
-  float roads=near*(1.-smoothstep(${inner[0]}.,${inner[1]}.,rim));
   laneGlow=1.7*lamps*roads*laneNight*vec3(1.,.74,.46);
   ground=mix(ground,vec3(.205,.182,.138)*grit,gravel*.5*roads);
   vec3 surface=mix(vec3(tone*1.01,tone,tone*.97)*grit,vec3(.72,.71,.67),paint*(1.-smoothstep(.1,.6,other)));

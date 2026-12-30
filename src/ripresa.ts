@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import type { Levels } from './blocchi/flusso.ts'
 import { glowward, haze, hazeShader, night } from './foschia.ts'
-
-type Shade=ReturnType<typeof import('./daylight.ts').daylight>['shade']
+import { shadows, type Shade } from './ombre.ts'
 
 const view=/* glsl */`
   uniform sampler2D depths;
@@ -55,81 +54,125 @@ const occlusion=/* glsl */`
   }
 `
 
+// Phones: one pixel in four, the even ones, with its distance beside the shade: a square root, finer close by.
+const farthest='1200.'
 const shadowMask=/* glsl */`
   ${view}
   ${occlusion}
   void main() {
-    vec2 uv=gl_FragCoord.xy*pixel;
+    vec2 uv=(2.*floor(gl_FragCoord.xy)+.5)*pixel;
     vec3 p=pointAt(uv);
-    float ao=length(p)<1200.?occlusion(uv,p):1.;
-    gl_FragColor=vec4(ao,0.,0.,1.);
+    float d=sqrt(min(1.,-p.z/${farthest}))*255., whole=floor(d);
+    gl_FragColor=vec4(length(p)<${farthest}?occlusion(uv,p):1.,whole/255.,d-whole,1.);
   }
 `
 
-const filteredOcclusion=/* glsl */`
+const readMask=/* glsl */`
   uniform sampler2D mask;
-
-  // On a slope the two depth changes cancel. Shorten the filter at a discontinuity.
-  vec2 reach(vec2 uv,vec2 axis,float depth,float metres) {
-    vec2 dz=vec2(viewDepth(uv-axis),viewDepth(uv+axis))-depth;
-    vec2 gap=min(abs(dz),vec2(abs(dz.x+dz.y)));
-    return .6*(1.-smoothstep(.25*metres,1.25*metres,gap));
+  float distanceIn(vec3 t) {
+    float root=(t.g*255.+t.b)/255.;
+    return root*root*${farthest};
   }
-
-  // Four bilinear reads cover the 3x3 neighbourhood without blurring the colour.
+  // How much a sample counts: a step in the distance larger than the slope explains keeps the shade on its side.
+  float alike(float z,float expected,float metres) {
+    float gap=(z-expected)/(2.5*metres+.006*expected);
+    return exp(-gap*gap);
+  }
+`
+// The noise has all its values in a square of three pixels.
+const spreadMask=/* glsl */`
+  ${view}
+  ${readMask}
+  void main() {
+    ivec2 centre=ivec2(gl_FragCoord.xy), last=textureSize(mask,0)-1;
+    vec3 own=texelFetch(mask,centre,0).rgb;
+    float z=distanceIn(own), metres=2.*z*inverseLens.y*pixel.y;
+    vec2 before=vec2(distanceIn(texelFetch(mask,max(centre-ivec2(1,0),0),0).rgb),distanceIn(texelFetch(mask,max(centre-ivec2(0,1),0),0).rgb));
+    vec2 after=vec2(distanceIn(texelFetch(mask,min(centre+ivec2(1,0),last),0).rgb),distanceIn(texelFetch(mask,min(centre+ivec2(0,1),last),0).rgb));
+    // Of the two sides, the slope of the gentler.
+    vec2 slope=mix(after-z,z-before,step(abs(z-before),abs(after-z)));
+    float sum=0., weight=0.;
+    for (int k=0;k<9;k++) {
+      ivec2 away=ivec2(k%3-1,k/3-1);
+      vec3 t=texelFetch(mask,clamp(centre+away,ivec2(0),last),0).rgb;
+      float w=alike(distanceIn(t),z+dot(slope,vec2(away)),2.*metres)+1e-4;
+      sum+=w*t.r;
+      weight+=w;
+    }
+    gl_FragColor=vec4(sum/weight,own.gb,1.);
+  }
+`
+const spreadOcclusion=/* glsl */`
+  ${readMask}
+  // Between the four samples around, those on the same surface.
   float occlusion(vec2 uv,vec3 p) {
-    float metres=metresPerPixel(p);
-    vec2 u=reach(uv,vec2(pixel.x,0.),-p.z,metres)*pixel.x;
-    vec2 v=reach(uv,vec2(0.,pixel.y),-p.z,metres)*pixel.y;
-    return .25*(texture2D(mask,uv+vec2(-u.x,-v.x)).r+texture2D(mask,uv+vec2(u.y,-v.x)).r
-               +texture2D(mask,uv+vec2(-u.x, v.y)).r+texture2D(mask,uv+vec2(u.y, v.y)).r);
+    vec2 at=.5*floor(gl_FragCoord.xy), low=floor(at-.01), f=at-low;
+    ivec2 last=textureSize(mask,0)-1;
+    float metres=metresPerPixel(p), sum=0., weight=0.;
+    vec2 slope=-vec2(dFdx(p.z),dFdy(p.z));
+    slope=clamp(slope,-8.*metres,8.*metres);
+    for (int k=0;k<4;k++) {
+      vec2 corner=vec2(k&1,k>>1);
+      vec3 t=texelFetch(mask,clamp(ivec2(low+corner),ivec2(0),last),0).rgb;
+      vec2 share=mix(1.-f,f,corner)+.08;
+      float w=share.x*share.y*(alike(distanceIn(t),-p.z+dot(slope,2.*(low+corner-at)),metres)+1e-4);
+      sum+=w*t.r;
+      weight+=w;
+    }
+    return sum/weight;
   }
 `
 
 /**
- * Phones draw one sample per pixel: against the sky every ridge and roof would end in steps. A pixel of sky beside one takes the share
- * that the edge would cover if it ran straight from one step to the next. Only the sky pays, four readings, and more along the edge itself.
+ * Phones: a ridge far away is almost level, and its steps are tens of pixels long. Both rows along it look for the two ends of their step, and
+ * a pixel takes the share of the other side that a straight edge from one end to the other would give it.
  */
-const outline=/* glsl */`
+const ridges=/* glsl */`
   const float strides[10]=float[10](1.,2.,3.,4.,6.,8.,11.,15.,20.,26.);
-  bool open(vec2 uv) { return texture2D(depths,uv).r>=1.; }
+  // The inverse of the distance, up to a factor.
+  float nearness(vec2 uv) { return 1.-texture2D(depths,uv).r*(1.-clip.x/clip.y); }
 
-  // Which way the edge leaves this row at one of its ends, and how far that is: 1 where it comes to cover this pixel, 0 where it draws back.
-  vec2 stepAt(vec2 uv,vec2 across,vec2 along) {
+  // Half a pixel towards the other side, or away from it, at the end of the step, and how far that is.
+  vec2 stepAt(vec2 uv,vec2 across,vec2 along,float middle,float jump) {
     for(int i=0;i<10;i++) {
       vec2 at=uv+strides[i]*along;
-      if(!open(at)) return vec2(1.,strides[i]-.5);
-      if(open(at+across)) return vec2(0.,strides[i]-.5);
+      float own=nearness(at), other=nearness(at+across);
+      if((other-own)*jump<.5*jump*jump) return vec2((own-middle)*jump>0.?.5:-.5,strides[i]-.5);
     }
-    return vec2(.5,26.);
+    return vec2(0.,26.);
   }
-
-  float cover(vec2 uv,vec2 across,vec2 along) {
-    vec2 a=stepAt(uv,across,-along), b=stepAt(uv,across,along);
+  float cover(vec2 uv,vec2 across,vec2 along,float here,float there) {
+    vec2 a=stepAt(uv,across,-along,.5*(here+there),there-here), b=stepAt(uv,across,along,.5*(here+there),there-here);
     float t=a.y/(a.y+b.y);
-    // Between two steps of the same kind the edge rises, or falls, to the middle and comes back.
-    if(a.x==b.x) return mix(a.x,.5,1.-abs(2.*t-1.));
-    return mix(a.x,b.x,t);
+    // Between two ends of the same kind the edge comes back to the middle.
+    return a.x==b.x?a.x*abs(2.*t-1.):mix(a.x,b.x,t);
   }
-
-  vec3 besideLand(vec3 sky,vec2 uv) {
+  vec3 alongRidge(vec2 uv,vec3 own,vec3 dir,float stretch) {
     vec2 x=vec2(pixel.x,0.), y=vec2(0.,pixel.y), side=vec2(0.);
-    float most=0.;
-    if(!open(uv-y)) { most=cover(uv,-y,x); side=-y; }
-    if(!open(uv+y)) { float c=cover(uv,y,x); if(c>most) { most=c; side=y; } }
-    if(!open(uv-x)) { float c=cover(uv,-x,y); if(c>most) { most=c; side=-x; } }
-    if(!open(uv+x)) { float c=cover(uv,x,y); if(c>most) { most=c; side=x; } }
-    if(most<=0.) return sky;
-    vec3 p=pointAt(uv+side);
-    float d=length(p);
-    return mix(sky,veil(texture2D(frame,uv+side).rgb,mat3(viewToWorld)*(p/d),d,sun),most);
+    float here=nearness(uv), most=0.;
+    vec4 around=vec4(nearness(uv-x),nearness(uv+x),nearness(uv-y),nearness(uv+y));
+    vec2 bend=vec2(around.x+around.y,around.z+around.w)-2.*here;
+    // The second term is the precision of the depth.
+    float least=4.*inverseLens.y*pixel.y*here+2e-7;
+    if(abs(bend.x)>least) {
+      bool after=(around.y>around.x)==(bend.x>0.);
+      side=after?x:-x;
+      most=cover(uv,side,y,here,after?around.y:around.x);
+    }
+    if(abs(bend.y)>least) {
+      bool after=(around.w>around.z)==(bend.y>0.);
+      vec2 other=after?y:-y;
+      float share=cover(uv,other,x,here,after?around.w:around.z);
+      if(share>most) { most=share; side=other; }
+    }
+    return most>0.?mix(own,through(uv+side,dir,stretch),most):own;
   }
 `
 
 const finish=/* glsl */`
   ${view}
   #ifdef FILTER_AO
-    ${filteredOcclusion}
+    ${spreadOcclusion}
   #else
     ${occlusion}
   #endif
@@ -161,6 +204,35 @@ const finish=/* glsl */`
     return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);
   }
 
+  // Phones draw one sample for each pixel: blend along the outlines (after FXAA by T. Lottes), where the distance jumps. What is painted on a wall
+  // stays sharp: the inverse of the distance is straight across a flat surface.
+  float brightness(vec3 rgb) { return sqrt(dot(rgb,vec3(.299,.587,.114))); }
+  // Another point through its own air: a dark hill far away is pale, and would draw a dark line on the sky beside it.
+  // It is in the same shade as the pixel at hand.
+  vec3 gShade=vec3(1.);
+  vec3 through(vec2 at,vec3 dir,float stretch) {
+    vec3 rgb=texture2D(frame,at).rgb;
+    float d=viewDepth(at)*stretch;
+    return d<clip.y?veil(rgb*gShade,dir,d,sun):rgb;
+  }
+  ${ridges}
+  vec3 smoothEdges(vec2 uv,vec3 own,vec3 p,vec3 dir) {
+    float z=-p.z, stretch=length(p)/z;
+    vec4 w=z/vec4(viewDepth(uv-pixel),viewDepth(uv+pixel),viewDepth(uv+vec2(1.,-1.)*pixel),viewDepth(uv+vec2(-1.,1.)*pixel));
+    if (max(abs(w.x+w.y-2.),abs(w.z+w.w-2.))<4.*inverseLens.y*pixel.y) return own;
+    if (z>2500.*max(1.,max(max(w.x,w.y),max(w.z,w.w)))) return alongRidge(uv,own,dir,stretch);
+    vec4 l=vec4(brightness(through(uv+vec2(-1.,-1.)*pixel,dir,stretch)),brightness(through(uv+vec2(1.,-1.)*pixel,dir,stretch)),
+      brightness(through(uv+vec2(-1.,1.)*pixel,dir,stretch)),brightness(through(uv+pixel,dir,stretch)));
+    float m=brightness(own), low=min(m,min(min(l.x,l.y),min(l.z,l.w))), high=max(m,max(max(l.x,l.y),max(l.z,l.w)));
+    if (high-low<max(.05,.14*high)) return own;
+    vec2 along=vec2(l.z+l.w-l.x-l.y,l.x+l.z-l.y-l.w);
+    along=clamp(along/(min(abs(along.x),abs(along.y))+max(.03*(l.x+l.y+l.z+l.w),.008)),-6.,6.)*pixel;
+    vec3 near=.5*(through(uv-along/6.,dir,stretch)+through(uv+along/6.,dir,stretch));
+    vec3 wide=.5*near+.25*(through(uv-.5*along,dir,stretch)+through(uv+.5*along,dir,stretch));
+    float b=brightness(wide);
+    return b<low || b>high?near:wide;
+  }
+
   vec3 reflection(vec3 p,vec3 ray,vec3 original) {
     vec2 xz=(viewToWorld*vec4(p,1.)).xz;
     float t=seconds*2.7;
@@ -189,10 +261,6 @@ const finish=/* glsl */`
     return original;
   }
 
-  #ifdef OUTLINE
-    ${outline}
-  #endif
-
   void main() {
     vec2 uv=gl_FragCoord.xy*pixel;
     vec4 sampleColor=texture2D(frame,uv);
@@ -211,11 +279,12 @@ const finish=/* glsl */`
     #endif
     if(d<1200.) {
       float ao=occlusion(uv,p);
-      rgb*=mix(vec3(ao,ao,ao*.95+.05),vec3(1.),smoothstep(600.,1200.,d));
+      gShade=mix(vec3(ao,ao,ao*.95+.05),vec3(1.),smoothstep(600.,1200.,d));
+      rgb*=gShade;
     }
     if(d<clip.y) rgb=veil(rgb,dir,d,sun);
-    #ifdef OUTLINE
-    else rgb=besideLand(rgb,uv);
+    #ifdef FILTER_AO
+      rgb=smoothEdges(uv,rgb,p,dir);
     #endif
     rgb=mix(vec3(dot(rgb,vec3(.2126,.7152,.0722))),rgb,1.);
     rgb*=1.08-.21*dot(uv-.5,uv-.5);
@@ -225,9 +294,22 @@ const finish=/* glsl */`
   }
 `
 
+/**
+ * Phones: the ground costs a pixel more than all the rest, so it comes last, where the houses have not covered it. The bays before it. Then as in
+ * Three.js, by material and from the nearest.
+ */
+const dear:Record<string,number>={prospetto:1,terreno:2}
+const cost=({userData:{recipe}}:THREE.Material)=>dear[recipe?.[0]?.[0]]??0
+type Item={renderOrder:number,z:number,id:number,material:THREE.Material & {id?:number}}
+const cheapFirst=(a:Item,b:Item)=>a.renderOrder-b.renderOrder || cost(a.material)-cost(b.material) || a.material.id!-b.material.id! || a.z-b.z || a.id-b.id
+
 export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,mobile:boolean,clock:{value:number}) {
   const hdr=!mobile && renderer.extensions.has('EXT_color_buffer_float')
   const gl=renderer.getContext() as WebGL2RenderingContext
+  // Safari draws through Metal, which gives flat values to a triangle from its first vertex: with the rule of WebGL, the last one, it would
+  // write the indices of every façade and tree again. Here the three vertices always agree.
+  const flat=gl.getExtension('WEBGL_provoking_vertex')
+  flat?.provokingVertexWEBGL(flat.FIRST_VERTEX_CONVENTION_WEBGL)
   const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,hdr?gl.RGBA16F:gl.SRGB8_ALPHA8,gl.SAMPLES) as Int32Array
   const target=new THREE.WebGLRenderTarget(1,1,{
     type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,
@@ -247,46 +329,41 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     mesh.frustumCulled=false
     return mesh
   }
+  const half=()=>new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false})
   const ao=mobile?{
-    target:new THREE.WebGLRenderTarget(1,1,{format:THREE.RedFormat,depthBuffer:false}),
-    quad:pass(shadowMask,{TAPS:6})
+    target:half(),
+    quad:pass(shadowMask,{TAPS:6}),
+    smooth:half(),
+    blur:pass(spreadMask,{},{mask:{value:null}})
   }:null
-  const quad=pass(finish,ao?{FILTER_AO:1,OUTLINE:1}:{TAPS:24,REFLECTIONS:1},{
-    frame:{value:target.texture},mask:{value:ao?.target.texture},
+  if (ao) (ao.blur.material as THREE.ShaderMaterial).uniforms.mask.value=ao.target.texture
+  const quad=pass(finish,ao?{FILTER_AO:1}:{TAPS:24,REFLECTIONS:1},{
+    frame:{value:target.texture},mask:{value:ao?.smooth.texture},
     viewToWorld:{value:camera.matrixWorld},sun:{value:glowward},seconds:clock,night,...haze
   })
   const screen=new THREE.Camera()
-  // Sees nothing: it only redraws the shadow map, around the same point of view.
-  const blind=new THREE.PerspectiveCamera(1,1,.01,.02)
+  const cast=shadows(renderer,mobile)
+  if (mobile) renderer.setOpaqueSort(cheapFirst)
   renderer.info.autoReset=false
   /** `rise` is the height of the camera over the ground. */
-  const draw=(scene:THREE.Scene,levels:Levels,{wide,close,follow}:Shade,rise:number)=>{
+  const draw=(scene:THREE.Scene,levels:Levels,shade:Shade,rise:number)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
-    ao?.target.setSize(pixel.x,pixel.y)
+    for (const map of ao?[ao.target,ao.smooth]:[]) map.setSize(Math.ceil(pixel.x/2),Math.ceil(pixel.y/2))
     pixel.set(1/pixel.x,1/pixel.y)
     const m=camera.projectionMatrix.elements
     clip.set(camera.near,camera.far)
     inverseLens.set(1/m[0],1/m[5])
     renderer.info.reset()
+    cast(scene,levels,shade,camera.position,rise)
     renderer.setRenderTarget(target)
-    const all=renderer.shadowMap.needsUpdate
-    blind.position.copy(camera.position)
-    if (all) {
-      wide.needsUpdate=true
-      levels.cast(wide.getFrustum())
-      renderer.render(scene,blind)
-    }
-    if (follow(camera.position,rise,all)) {
-      renderer.shadowMap.needsUpdate=true
-      levels.cast(close.getFrustum(),true)
-      renderer.render(scene,blind)
-    }
     levels.seen(camera.position)
     renderer.render(scene,camera)
     if (ao) {
       renderer.setRenderTarget(ao.target)
       renderer.render(ao.quad,screen)
+      renderer.setRenderTarget(ao.smooth)
+      renderer.render(ao.blur,screen)
     }
     renderer.setRenderTarget(null)
     renderer.render(quad,screen)
@@ -297,7 +374,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     const ready=[renderer.compileAsync(models,camera,scene),renderer.compileAsync(scene,camera)]
     if (ao) {
       renderer.setRenderTarget(ao.target)
-      ready.push(renderer.compileAsync(ao.quad,screen))
+      ready.push(renderer.compileAsync(ao.quad,screen),renderer.compileAsync(ao.blur,screen))
     }
     renderer.setRenderTarget(null)
     await Promise.all([...ready,renderer.compileAsync(quad,screen)])
