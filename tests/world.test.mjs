@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { Box3, Raycaster, Scene, Vector3 } from 'three'
 import { center, centerTile, corsoTile, inset, oldTownTile, valleyTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
-import { Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
+import { departure, Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
 import { spatialIndex } from '../src/ostacoli.ts'
 import { addBuildings, buildingTop } from '../src/buildings.ts'
 import { addLandmarks } from '../src/landmarks.ts'
@@ -740,6 +740,16 @@ test('Il volo lungo il Corso passa fra i palazzi senza toccarli',t=>{
   }
   t.diagnostic('Margine minimo '+clearance.toFixed(2)+' m a '+when+' s')
   assert.ok(clearance>=3)
+})
+
+test('Dalla partenza si vola avanti per dieci secondi, anche veloci, senza ostacoli',()=>{
+  flight.reset()
+  assert.deepEqual(flight.pose,departure)
+  for (let i=0;i<200;i++) {
+    flight.step(.05,{...neutral(),forward:1,boost:true})
+    assert.equal(flight.warning,'')
+  }
+  assert.ok(Math.hypot(flight.pose.x-departure.x,flight.pose.z-departure.z)>330)
 })
 
 test('Una parete stretta arresta il drone accelerato, poi è possibile sorvolarla',()=>{

@@ -79,6 +79,20 @@ function picture(name:string,halve=false) {
 /** For a worker, which has no page to complete it. */
 const pictureUrl=(name:string)=>new URL(import.meta.env.BASE_URL+'data/'+name+'.webp',location.href).href
 
+/** The drone from outside, for who opens the game for the first time and starts from the usual place. */
+async function introduce(scene:THREE.Scene) {
+  const chosen=['check','view','t','piedi','luogo','tour','corso','hud'].some(name=>query.has(name)), key='cosenza3d-introduzione'
+  if (!query.has('introduzione')) {
+    if (chosen) return
+    try {
+      if (localStorage.getItem(key)) return
+      localStorage.setItem(key,'1')
+    } catch {}
+  }
+  const {introduction}=await import('./introduzione.ts')
+  return introduction(scene,matchMedia('(prefers-reduced-motion: reduce)').matches)
+}
+
 async function start() {
   // During the loading the page can still be replaced. Later it is the player who chooses.
   async function lookForUpdate() {
@@ -91,6 +105,7 @@ async function start() {
   void lookForUpdate()
   const touch=appIos || matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
+  el('loading-hint').hidden=query.has('piedi')
   setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
   const loading=el('loading'), status=el('loading-status')
@@ -241,6 +256,7 @@ async function start() {
   let shaded=false
   const shadeSky=()=>worker.plain(files.cielo).then(file=>work('cielo',skyTexels,file)).then(showSky).then(()=>{ shaded=true },error=>console.warn(error))
   if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown }
+  const opening=await introduce(scene)
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
@@ -249,7 +265,7 @@ async function start() {
   }
   const instruments=hud(flight,camera,chart(tile),go,hour,setTime)
   const view=query.get('view')?.split(',').map(Number)
-  const at=Number(query.get('t'))
+  const at=query.has('t')?Number(query.get('t')):NaN
   const place=query.get('luogo')
   const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits,...rendeVisits].find(v=>v.id===place)
   const route=query.has('corso')?'corso':'centro'
@@ -299,7 +315,8 @@ async function start() {
     last=0
     if (!document.hidden) void lookForUpdate()
   })
-  let lastWalker=flight.walker, asked=-Infinity, warned=false
+  let lastWalker=flight.walker, asked=-Infinity, warned=false, outside=!!opening
+  instruments.introduce(outside)
   renderer.setAnimationLoop(now=>{
     const dt=last?(now-last)*.001:0
     last=now
@@ -314,7 +331,7 @@ async function start() {
       }
     }
     if (dt>0) flight.step(flight.elapsed===null?Math.min(dt,.1):dt,instruments.input.read())
-    const nearPlane=flight.walker ? .12 : .4
+    const nearPlane=flight.walker || outside ? .12 : .4
     if(camera.near!==nearPlane) {
       camera.near=nearPlane
       camera.updateProjectionMatrix()
@@ -330,6 +347,11 @@ async function start() {
     camera.position.set(x,ease?y+(camera.position.y-y)*Math.exp(-dt*17):y,z)
     lastWalker=flight.walker
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
+    if (outside && opening) {
+      if (flight.walker) opening.end()
+      outside=!flight.walker && opening.step(dt,camera,flight.pose)
+      if (!outside) instruments.introduce(false)
+    }
     sky.position.copy(camera.position)
     light(x,z,renderer.shadowMap,now,blocks)
     if (now-asked>120) {
