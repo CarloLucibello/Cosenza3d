@@ -6,13 +6,13 @@
       "id": "chiesa-di-san-gaetano-cosenza-01",
       "sha256": "5addbf2dadf2e5c646741a6a7583d5e7199138e0df46a62d8f655b088c2a5224",
       "size": [1280, 1707],
-      "camera": { "pose": [174.47, 242.66, -136.04, 92.46, 16.39], "fov": 43.58, "roll": 4.18 }
+      "camera": { "pose": [172.37, 243.0, -138.35, 96.34, 13.77], "fov": 43.77, "roll": 3.32 }
     },
     {
       "id": "chiesa-di-san-gaetano-cosenza-02",
       "sha256": "29dab9fc91c6e19e9e6fc6003880bd972ceab092dd1701921fa20b3e8f896059",
       "size": [1280, 960],
-      "camera": { "pose": [174.54, 242.8, -130.41, 98.35, 17.01], "fov": 54.82, "roll": -1.24 }
+      "camera": { "pose": [172.16, 243.07, -131.18, 99.97, 14.38], "fov": 54.74, "roll": -1.4 }
     },
     {
       "id": "palazzo-valdesi-cosenza-01",
@@ -35,7 +35,7 @@
       "lato": 1,
       "foto": "chiesa-di-san-gaetano-cosenza-01",
       "tolleranzaPx": 30,
-      "guide": [[254.2, [447, 697], [985, 507]], [252.4, [432, 821], [980, 630]]],
+      "guide": [[254, [447, 697], [985, 507]], [252.1, [432, 821], [980, 630]]],
       "livelli": [
         { "nome": "Colmo del timpano", "punti": [{ "tipo": "cuspide", "pixel": [705, 168] }] },
         { "nome": "Gronda", "punti": [{ "tipo": "cima", "pixel": [487, 424] }, { "tipo": "cima", "pixel": [990, 172] }] },
@@ -52,7 +52,7 @@
       "lato": 1,
       "foto": "chiesa-di-san-gaetano-cosenza-02",
       "tolleranzaPx": 15,
-      "guide": [[254.2, [300, 424], [474, 326]], [252.4, [295, 480], [474, 380]]],
+      "guide": [[254, [300, 424], [474, 326]], [252.1, [295, 480], [474, 380]]],
       "scala": { "sagoma": "fcc7662e4a8c46dd-1:17", "lato": 1, "pixel": [[1060, 385], [1270, 454]], "tolleranzaM": 1, "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa" },
       "livelli": [
         { "nome": "Colmo del timpano", "punti": [{ "tipo": "cuspide", "pixel": [387, 181] }] },
