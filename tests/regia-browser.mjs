@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { createCanvas } from '@napi-rs/canvas'
 import { launch } from '../scripts/browser.mjs'
 import { radice } from '../scripts/facciate/archivio.mjs'
+import { muroDi, quotaTetto, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
 import { avvia } from '../scripts/regia/server.mjs'
 import { lettura, SAGOMA, SIZE } from './regia-lettore.mjs'
@@ -112,6 +113,20 @@ async function prova(nome, opzioni) {
     await tocca(bottone('Valuta e salva riscontri'))
     await page.locator('.muro-esito').getByText('Compatibile', { exact: true }).waitFor()
     assert.ok(await bottone('Va bene').isEnabled())
+    // Reprojected points agree by construction. Without a separate pose, scale must remain uncertain.
+    const [vicinoLiDAR] = sagome(['88c1ca05c55c4fff-0:1']), gronda = parete(muroDi(vicinoLiDAR, 1))
+    await page.getByLabel('Lato di riscontro LiDAR').selectOption(vicinoLiDAR.id + '/1')
+    await page.getByLabel('Come hai riconosciuto il lato').fill('Gronda di prova sul palazzo vicino')
+    await tocca(bottone('Segna la gronda'))
+    for (const t of [.2, .8]) {
+      const [x, , z] = gronda.punto([t * gronda.lunghezza, 0])
+      await segna(pixel([x, quotaTetto(vicinoLiDAR, [x, z]), z]))
+    }
+    await tocca(bottone('Valuta e salva riscontri'))
+    await page.getByText(/Per confermare la scala serve una posa/).waitFor()
+    await page.getByText(/Quote dalla foto/).waitFor()
+    assert.ok(await bottone('Va bene').isEnabled())
+    await cattura('riscontri-gronda')
     await tocca(page.getByText('Larghezza e scala', { exact: true }))
     await tocca(aperture.nth(12))
     await tocca(bottone('Balcone'))

@@ -142,7 +142,7 @@ export function paginaMuri(ctx) {
     const esito = (r, ...dati) => h('div', { class: 'muro-esito', hidden: !validoPerLato }, h('p', { class: r.stato === 'incompatibile' ? 'errore' : 'tenue' }, h('strong', {}, STATO_MISURA[r.stato]), r.motivo && ' · ' + r.motivo), ...dati)
     const puntiMisura = (tipo, titolo, pixel) => h('div', { class: 'muro-coppia' },
       h('button', { type: 'button', disabled: occupato, onclick: () => avviaMarcatura(tipo) }, (pixel?.length ? 'Risegna ' : 'Segna ') + titolo),
-      pixel?.length && h('button', { type: 'button', class: 'testo', 'aria-label': 'Togli ' + titolo, disabled: occupato, onclick: () => {
+      pixel?.length > 0 && h('button', { type: 'button', class: 'testo', 'aria-label': 'Togli ' + titolo, disabled: occupato, onclick: () => {
         if (tipo === 'gronda') misure.gronda.pixel = []
         else misure.guide[tipo] = null
         modificata = true

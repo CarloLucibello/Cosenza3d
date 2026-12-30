@@ -142,5 +142,6 @@ dialog form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 2
   .scena { display: flex; flex-direction: column; height: min(60dvh, 105vw) } .scena > svg { flex: 1; min-height: 0 }
   .strumenti { position: static; flex-wrap: nowrap; padding: 8px; overflow-x: auto } .strumenti > * { display: flex; flex: none; box-shadow: none } .strumenti button { white-space: nowrap; min-height: 44px }
   .scheda { overflow: visible } .lato > .azioni { position: sticky; bottom: 10px; z-index: 2 }
+  .lato:has(.muro-riscontri[open]) > .azioni { position: static }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }
