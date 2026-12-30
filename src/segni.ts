@@ -103,7 +103,8 @@ export function facadeDetails(scene:THREE.Object3D,fronts:Front[],mobile:boolean
     for (const b of balconies) {
       const wide=(b.to-b.from)*length
       if (wide<1) continue
-      const edge=b.depth-.12, y=b.y+.02
+      // Behind the parapet, leaves included.
+      const edge=b.depth-.38, y=b.y+.02
       const middle=(b.from+b.to)/2
       if (rng()<ac*.7) put('unit',front,b.from+(.45+.4*rng())/length,y+.14,.1,[1,1,1],pick(white,rng()))
       if (rng()<(old&&quiet?.26:.13)*residential) {
