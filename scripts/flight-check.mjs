@@ -32,17 +32,48 @@ const westRequests=page=>page.evaluate(()=>performance.getEntriesByType('resourc
 const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
-// Taps the large map at a point of the city, given in metres. `district` is the area on show, as in src/areas.ts.
-async function tapMap(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
-  const at=await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
+// A point of the large map, given in metres. `district` is the area on show, as in src/areas.ts.
+async function mapPixel(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
+  return await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
     const r=canvas.getBoundingClientRect(), scale=Math.min(canvas.width/(district.width+120),canvas.height/(district.depth+120))
     const shown=Math.min(r.width/canvas.width,r.height/canvas.height)*scale
     return [r.x+r.width/2+(x-district.x)*shown,r.y+r.height/2+(z-district.z)*shown]
   },{x,z,district})
-  await page.mouse.click(...at)
+}
+const tapMap=async (page,...point)=>page.mouse.click(...await mapPixel(page,...point))
+
+// Address and coordinates of the player, and of the point under a long press.
+async function mapPoint(page,hold=async (x,y)=>{
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await sleep(500)
+  await page.mouse.up()
+}) {
+  const corso={x:-375,z:-975,width:750,depth:1050}, words=()=>page.locator('#point b').allTextContents()
+  await page.click('#mini')
+  await page.locator('#areas button').filter({hasText:'Corso Mazzini'}).click()
+  await page.waitForFunction(()=>!/Ricerca|Nessuna/.test(document.querySelector('#point b').textContent))
+  const here=await words(), at=await mapPixel(page,-542,-1356,corso)
+  await hold(...at)
+  assert.ok(await page.locator('#panel').isVisible(),'Leggere un punto non fa partire il volo')
+  const [address,gps]=await words()
+  assert.match(address,/^(Corso|Via|Viale|Piazza) .+ \d+/)
+  const [lat,lon]=gps.split(', ').map(Number)
+  assert.ok(Math.hypot((lat-39.30180)*111e3,(lon-16.25264)*86e3)<4,gps)
+  assert.ok(await page.locator('#spot').isVisible())
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{async writeText(text){window.copied=text}}}))
+  for (const [i,value] of [address,gps].entries()) {
+    await page.locator('#point button').nth(i).click()
+    assert.match((await words())[i],/^(Copiato|Via|Corso|Viale|Piazza|\d)/)
+    assert.equal(await page.evaluate(()=>window.copied),value)
+  }
+  await page.keyboard.press('Escape')
+  await page.locator('#panel').waitFor({state:'hidden'})
+  console.log('Punto della mappa OK · '+here.join(' · ')+' · '+address)
 }
 
 async function largeMap(page) {
+  await mapPoint(page)
   const start=await pose(page), closed=()=>page.locator('#panel').waitFor({state:'hidden'})
   await page.click('#mini')
   assert.equal(await page.locator('#locations').getByText(/guidat[ao]/i).count(),0)
@@ -725,6 +756,13 @@ async function mobile(phone) {
   await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
   await page.tap('#mini')
   await shot(page,'mappa-mobile')
+  await page.keyboard.press('Escape')
+  await mapPoint(page,async (x,y)=>{
+    await touch('touchStart',[{x,y,id:8}])
+    await sleep(500)
+    await touch('touchEnd',[])
+  })
+  await page.tap('#mini')
   await tapMap(page,-1325,-3507)
   assert.equal((await pose(page)).x,-1215,'Sulla mappa si tocca anche la piscina')
   await page.tap('#mini')

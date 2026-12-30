@@ -78,6 +78,14 @@ disegnati sull'ortofoto AGEA. Elenco in scripts/vie_aggiunte.json.
 https://www.anncsu.gov.it/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 
+civici.json
+Numeri civici nell'area esplorabile, circa 20.000, dall'indirizzario ANNCSU
+del 1° dicembre 2026, Agenzia delle Entrate e Istat. Punti riproiettati e
+arrotondati al metro, uno per posizione, con i nomi delle vie di vie.json.
+Preparati con scripts/civici.py.
+https://www.anncsu.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
 ovest.json e ovest.webp
 EUBUCCO v0.2, Calabria ITF6, e © OpenStreetMap contributors, estratto
 Overpass del 26 dicembre 2026. Case, altezze, tetti e alberi dal LiDAR,
