@@ -41,6 +41,17 @@ export function moonAt(hour:number,day=date) {
   return {altitude:-altitude,bearing:(bearing+Math.PI)%(2*Math.PI)}
 }
 
+export type Phase='Alba'|'Giorno'|'Tramonto'|'Notte'
+/** An hour for each part of the day, on the steps of the cursor. */
+export function moments(day=date):{name:Phase,hour:number}[] {
+  const step=(hour:number)=>Math.round(hour/daytime.step)*daytime.step
+  return [{name:'Alba',hour:step(hourOf(4,true,day))},{name:'Giorno',hour:11},{name:'Tramonto',hour:step(hourOf(3.8,false,day))},{name:'Notte',hour:step(Math.max(21.5,hourOf(-15,false,day)))}]
+}
+export function phaseAt(hour:number,day=date):Phase {
+  const {altitude,bearing}=sunAt(hour,day), height=altitude/rad
+  return height<-7?'Notte':height>10?'Giorno':bearing<Math.PI?'Alba':'Tramonto'
+}
+
 /** When the sun crosses an altitude, in degrees, before or after noon. Where it never does, the hour when it comes nearest. */
 export function hourOf(degrees:number,morning:boolean,day=date) {
   // Midnight and noon by the sun come almost an hour late in summer.

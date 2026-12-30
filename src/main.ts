@@ -252,7 +252,7 @@ async function start() {
     renderer.shadowMap.needsUpdate=true
     last=0
   }
-  const instruments=hud(flight,camera,chart(tile),go,hour,setTime)
+  const instruments=hud(flight,camera,chart(tile),go,hour,setTime,day)
   const view=query.get('view')?.split(',').map(Number)
   const at=Number(query.get('t'))
   const place=query.get('luogo')

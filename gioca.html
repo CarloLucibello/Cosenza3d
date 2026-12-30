@@ -29,6 +29,7 @@
       <symbol id="i-expand" viewBox="0 0 24 24"><path d="m9 15-6 6m0-6v6h6M15 9l6-6m0 6V3h-6"/></symbol>
       <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
       <symbol id="i-map" viewBox="0 0 24 24"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.4 8.4 0 1 1 9.8 4a6.7 6.7 0 0 0 10.2 10.2Z"/></symbol>
       <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4m0 15.2V22M2 12h2.4m15.2 0H22M4.9 4.9l1.7 1.7m10.8 10.8 1.7 1.7m0-14.2-1.7 1.7M6.6 17.4l-1.7 1.7"/></symbol>
       <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
     </svg>
@@ -48,7 +49,7 @@
           <button id="pause" class="glass icon" aria-label="Pausa" title="Pausa (P)"><svg><use href="#i-pause"/></svg></button>
         </div>
       </header>
-      <div id="daytime" class="glass" hidden><label for="hour">Ora del giorno</label><output id="clock" for="hour"></output><input type="range" id="hour"></div>
+      <div id="daytime" class="glass" hidden><label for="hour">Ora del giorno</label><output id="clock" for="hour"></output><div id="phases" aria-hidden="true"></div><input type="range" id="hour"><div id="moments" role="group" aria-label="Momenti del giorno"></div></div>
       <div id="marks"></div>
       <div id="reticle" aria-hidden="true"><i></i></div>
       <div role="status" id="notice"></div>
