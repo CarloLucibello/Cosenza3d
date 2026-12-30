@@ -134,7 +134,7 @@ function hall(s: Site) {
     const b = glazed[(i + 1) % glazed.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), out = outward(a, b, area(glazed))
     for (let t = .9; t < l; t += 1.8) kit.panel('white', lerp(a, b, (t - .06) / l), lerp(a, b, (t + .06) / l), 205.6, 206.6, out, .05)
   })
-  s.obstacles.push({ ring: outer, holes: [court], top: 207.1, overhead: true })
+  s.obstacles.push({ ring: outer, holes: [court], top: 207.1, overhead: true, edificio: 'E000023' })
 
   // Glass wall of the atrium, set back behind the portico.
   const front = ring([[-66, -6], [-64, 5], [-52, 21], [-40, 40], [-31, 50], [-8, 52], [20, 54], [44, 52], [60, 45]])

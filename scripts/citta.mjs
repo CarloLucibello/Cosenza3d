@@ -23,7 +23,7 @@ export async function prepare(mobile,{choose,finish}={}) {
   try {
     const load=async names=>Object.assign({},...await Promise.all(names.map(name=>site.load(`/src/${name}.ts`))))
     const {compact,digest,distant,drawMap,pack,packSolids,skyFile,trim,writeBlocks}=await load(['compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi','blocchi/volta'])
-    const {scene,lamps,streets,plants,covered,map,solids}=await site.city(choose && (data=>choose(data,site)))
+    const {scene,lamps,streets,lanes,plants,covered,map,solids}=await site.city(choose && (data=>choose(data,site)))
     await finish?.(scene,solids,site)
     await distant(scene,mobile)
     trim(scene)
@@ -32,7 +32,7 @@ export async function prepare(mobile,{choose,finish}={}) {
     const add=(role,bytes,extension='bin')=>{ const file=`${role}-${digest(bytes)}.${extension}`; files.set(file,bytes); index.files[role]=file }
     // Thirds of a millimetre are lost in the place of a tree, nothing in the roads.
     add('piante',pack({},new Map([['float:40',{numbers:Float32Array.from(plants.flat(),v=>Math.round(v*1024)/1024)}]])))
-    add('strade',pack({},new Map([['long:4',{numbers:Int32Array.from(streets.offsets)}],['float:32',{numbers:streets.segments}]])))
+    add('strade',pack({lanes:lanes.map(({kind,width,path})=>[kind,width,path.length])},new Map([['long:4',{numbers:Int32Array.from(streets.offsets)}],['float:32',{numbers:streets.segments}],['long:8',{numbers:Int32Array.from(lanes.flatMap(({path})=>path.flat()),v=>Math.round(4*v))}]])))
     add('luci',pack({},new Map([['long:16',{numbers:lamps}]])))
     add('collisioni',packSolids(solids))
     add('coperto',covered)
@@ -70,7 +70,7 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 export function sources() {
   const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','scripts/riuso.mjs','scripts/suolo-leggi.mjs',
     'public/data/suolo.webp','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp',
-    'docs/riferimenti/confronti/issue-61.json'])
+    'docs/riferimenti/confronti/issue-61.json','dati/edifici.json'])
   const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
   const visit=path=>{
     if (found.has(path)) return

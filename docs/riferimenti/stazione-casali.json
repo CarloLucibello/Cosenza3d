@@ -6,9 +6,7 @@
     "fabbricato": {
       "nome": "Fabbricato viaggiatori, via Casali 116",
       "tipo": "isolato",
-      "sagome": [
-        "20988f02954843f8-0"
-      ],
+      "edificio": "E000018",
       "gioco": [
         640.2,
         259.5,
@@ -25,9 +23,7 @@
     "magazzino": {
       "nome": "Magazzino merci con tettoie, oggi Fondazione Roberta Lanzino",
       "tipo": "isolato",
-      "sagome": [
-        "f4da896824934f15-0"
-      ],
+      "edificio": "E000019",
       "gioco": [
         747.3,
         258,

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Place } from '../../places.ts'
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import type { Ground, Obstacle, Point } from '../../geo.ts'
 import { Kit, offset } from '../kit.ts'
 
@@ -28,7 +28,7 @@ const area = (ring: Point[]) => ring.reduce((s, p, i) => {
   return s + p[0] * q[1] - q[0] * p[1]
 }, 0) / 2
 
-function build(ground: Ground, buildings: Building[], mobile: boolean) {
+function build(ground: Ground, buildings: BuildingPart[], mobile: boolean) {
   const kit = new Kit(), obstacles: Obstacle[] = []
 
   for (const id of IDS) {

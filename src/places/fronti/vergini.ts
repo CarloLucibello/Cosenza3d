@@ -1,4 +1,4 @@
-import type { Building, Facades } from '../../buildings.ts'
+import type { BuildingPart, Facades } from '../../buildings.ts'
 import type { Ground, Obstacle } from '../../geo.ts'
 import { facciata, intaglio, intonaco } from '../facciata.ts'
 import { paint } from '../kit.ts'
@@ -6,7 +6,7 @@ import { fronte } from './storici.ts'
 
 const convent = '818a24cd35684f8b-0:5', north = '818a24cd35684f8b-0:8', nave = '818a24cd35684f8b-0:11'
 
-export function vergini(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
+export function vergini(ground: Ground, buildings: BuildingPart[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
   const materials = {
     lime: intonaco(0xeee7d9, false), stone: paint(0xb39c87, 'stone'), carved: paint(0xdac6a9, 'stone'),
     cream: paint(0xf1dfc4), mould: paint(0xb9a083), base: paint(0x99897d, 'stone'), dirt: paint(0x988068),

@@ -28,9 +28,7 @@
   "palazzetto": {
    "nome": "Palazzetto dello sport PalaFerraro",
    "tipo": "isolato",
-   "sagome": [
-    "2297e3e600684146-0"
-   ],
+   "edificio": "E000038",
    "gioco": [
     -570,
     216,

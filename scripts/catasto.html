@@ -33,7 +33,7 @@ a{color:inherit}
 </style>
 <header><h1>Confronto in pianta</h1><p>Cosenza 3D &nbsp; / &nbsp; Verifica degli edifici</p></header>
 <div class="controls">
-  <input id="query" type="search" placeholder="Cerca via, particella, ID o caso" aria-label="Cerca via, particella, ID o caso">
+  <input id="query" type="search" placeholder="Cerca edificio, via, particella, ID o caso" aria-label="Cerca edificio, via, particella, ID o caso">
   <select id="type" aria-label="Tipo di confronto">
     <option value="">Tutti i casi</option>
     <option value="solo mappa">Solo sulla mappa</option><option value="solo gioco">Solo nel gioco</option>
@@ -59,6 +59,14 @@ a{color:inherit}
     <nav><button id="prev" aria-label="Precedente">←</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Successivo">→</button></nav>
     <section>
       <p id="code"></p><h2 id="via"></h2><p id="kind"></p><dl></dl>
+      <div id="registry">
+        <strong>Identità nelle impronte</strong><small id="entities"></small>
+        <strong>Modelli manuali</strong><small id="models"></small>
+        <details id="context-model"><summary>Altre identità senza impronta assegnata</summary>
+          <small>Queste identità riguardano il modello nel suo insieme.</small>
+          <small id="related"></small>
+        </details>
+      </div>
       <strong>Particelle</strong><small id="parcels"></small>
       <strong class="blue">Gioco</strong><small id="ids"></small>
       <strong class="orange">Mappa</strong><small id="refs"></small>
@@ -72,7 +80,7 @@ a{color:inherit}
   <span>Cosenza 3D · EUBUCCO · LiDAR MASE · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></span>
 </footer>
 <script>
-const [rows,geometry,photos]=/*DATI*/
+const [rows,geometry,photos,registry]=/*DATI*/
 const $=id=>document.getElementById(id)
 $('ortho').hidden=!photos.length
 $('survey').hidden=!rows.some(r=>r.lidar!=null)
@@ -80,7 +88,19 @@ const tiles=new Map()
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
 const number=x=>x.toLocaleString('it-IT',{maximumFractionDigits:1})
 const percent=x=>x==null?'–':number(100*x)+'%'
-const search=rows.map(r=>[r.caso,r.via,r.particelle,r.gioco,r.mappa].join(' ').toLowerCase())
+$('registry').hidden=!registry
+function describe(ids) {
+  const all=new Set(ids.flatMap(id=>[id,...(registry.edifici[id].complessi??[])]))
+  return [...all].map(id=>{
+    const e=registry.edifici[id]
+    return id+' · '+(e.nome??'provvisorio')+(e.tipo==='complesso'?' (complesso)':'')
+  }).join(' / ')
+}
+const labels=rows.map(r=>registry ? [
+  describe(r.edifici), r.modelli.map(id=>id+' · '+registry.modelli[id].nome).join(' / '),
+  describe(r.modelli.flatMap(id=>registry.modelli[id].senzaImpronta)),
+]:[])
+const search=rows.map((r,i)=>[r.caso,r.via,r.particelle,r.gioco,r.mappa,...labels[i]].join(' ').toLowerCase())
 const all=rows.map((r,i)=>i).sort((a,b)=>rows[b].priorita-rows[a].priorita)
 let matches=[], pos=0
 function draw() {
@@ -154,6 +174,12 @@ function show() {
   $('code').textContent=[r.caso,r.priorita?'prioritario':'',r.bordo?'bordo':'',r.modello?'modello manuale':''].filter(Boolean).join(' · ')
   $('via').textContent=r.via
   $('kind').textContent=[r.tipo,r.indizi].filter(Boolean).join(' · ')
+  const [entities,models,related]=labels[matches[pos]]
+  $('entities').textContent=entities||'–'
+  $('models').textContent=models||'–'
+  $('related').textContent=related||''
+  $('context-model').hidden=!related
+  $('context-model').open=!!related && !!$('query').value && related.toLowerCase().includes($('query').value.toLowerCase().trim())
   $('parcels').textContent=r.particelle||'–'
   $('ids').textContent=r.gioco||'–'
   $('refs').textContent=r.mappa||'–'

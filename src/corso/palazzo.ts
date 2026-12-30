@@ -913,7 +913,7 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far
     for (const f of sides) mason.front(f,p,level,eave,ground,rand,foot)
     const top=mason.roof(p,sides,eave,rand)
     const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(top,.04) : Math.max(top+.9,p.roof.kind==='flat'?2.8:0)
-    obstacles.push({ring:p.ring,holes:p.holes,top:eave+height})
+    obstacles.push({ring:p.ring,holes:p.holes,top:eave+height,edificio:p.edificio})
   }
   return {object:facadeGroup(mason,mobile,aged,far),obstacles}
 }

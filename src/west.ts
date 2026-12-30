@@ -1,6 +1,6 @@
 import { Box3, Group, Vector3, type Scene } from 'three'
 import { west } from './areas.ts'
-import { addBuildings, buildingTop, type Building } from './buildings.ts'
+import { addBuildings, buildingObstacle, type BuildingPart } from './buildings.ts'
 import { crossings } from './bridges.ts'
 import { standIn } from './district.ts'
 import type { Ground, Point } from './geo.ts'
@@ -8,7 +8,7 @@ import { joinModels } from './join.ts'
 import { addPlaces, type Place } from './places.ts'
 import { westRoads, type WestNetwork } from './westRoads.ts'
 
-export type District = {buildings:Building[], context:[Point[],number][], network:WestNetwork}
+export type District = {buildings:BuildingPart[], context:[Point[],number][], network:WestNetwork}
 
 // The line between the two halves, on a boundary of the blocks of sectors.
 const split=-2000
@@ -31,7 +31,7 @@ export function buildWest(scene:Scene,{buildings,network}:District,ground:Ground
     standIn(scene,group,west,buildings.filter(b=>half(b.ring[0][0])===k),ground,mobile?800:2600,mobile,true)
     return crossing
   })
-  const solids=extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)}))
+  const solids=extra.buildings.map(b=>buildingObstacle(b,ground))
   const structures=[...solids,...extra.obstacles,...road.obstacles]
-  return {terrain:road.ramp.terrain,floor:road.ramp.floor,structures,bridges}
+  return {terrain:road.ramp.terrain,floor:road.ramp.floor,structures,modelli:extra.modelli,bridges}
 }

@@ -1,4 +1,4 @@
-// Usage: npm run tratto -- <x0,z0,x1,z1 | luogo | via | coppia> [--margine 90] [--dist folder] [--telefono]
+// Usage: npm run tratto -- <x0,z0,x1,z1 | edificio | luogo | via | coppia> [--margine 90] [--dist folder] [--telefono]
 // Builds in a few seconds a game with only one stretch of the city, for views.mjs, confronti.mjs and ciclo.mjs with DIST=<folder>.
 // Guide: docs/foto-citta/README.md
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
@@ -7,15 +7,16 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { Worker, isMainThread, workerData } from 'node:worker_threads'
-import { Box3, Vector3 } from 'three'
+import { Box3, Scene, Vector3 } from 'three'
+import { indicizza, sagoma as base } from '../src/edifici.ts'
+import { citta as rilievo } from './facciate/citta.mjs'
+import { registro } from './registro.mjs'
 import { quoteDelTratto } from './ciclo/misure.mjs'
 import { write } from './citta.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url)), json=path=>JSON.parse(readFileSync(root+path,'utf8'))
 // Walls look 60 m ahead for what stands in front of them (sguardoLibero in src/prospetto.ts).
 export const margine=90
-const zones=['buildings','collegamento','ovest','nord','est','rende']
-const base=id=>id.split(':')[0]
 
 const boundsOf=points=>[0,1].map(i=>Math.min(...points.map(p=>p[i]))).concat([0,1].map(i=>Math.max(...points.map(p=>p[i]))))
 /** Does the box of these points touch the rectangle, widened by `margin`? */
@@ -24,7 +25,6 @@ export function touches([x0,z0,x1,z1],points,margin=0) {
   return a<=x1+margin && c>=x0-margin && b<=z1+margin && d>=z0-margin
 }
 
-const footprints=()=>zones.flatMap(name=>{ const data=json(`public/data/${name}.json`); return data.buildings??data })
 function placeFiles(folder='src/places') {
   return readdirSync(root+folder,{withFileTypes:true}).flatMap(e=>e.isDirectory()?placeFiles(folder+'/'+e.name):e.name.endsWith('.place.ts')?[folder+'/'+e.name]:[])
 }
@@ -33,23 +33,40 @@ const plain=text=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().repl
 /** Streets called like this, with or without the first word. */
 export const strade=name=>json('public/data/vie.json').filter(({nome})=>plain(nome)===plain(name) || plain(nome).endsWith(' '+plain(name)))
 
-/** The rectangle of a name: four numbers, a comparison of the manifest, a file of src/places/, a street. */
+async function edificio(id) {
+  const {edifici,ground}=rilievo(), indice=indicizza(registro(),edifici)
+  const ids=new Set(indice.risolvi(id).flatMap(k=>indice.edifici.get(k).componenti??[k]))
+  const points=edifici.filter(b=>ids.has(indice.perParte.get(b.id))).flatMap(b=>b.ring)
+  const modelli=[...ids].map(k=>indice.edifici.get(k).modello).filter(Boolean)
+  if (modelli.length) {
+    const {landmarkModels}=await import('../src/landmarks.ts')
+    for (const m of landmarkModels(new Scene(),ground))
+      if (modelli.includes(m.id)) for (const o of m.ostacoli) points.push(...o.ring)
+  }
+  if (!points.length) throw new Error('Edificio senza contorno: '+id)
+  return boundsOf(points)
+}
+
+/** The rectangle of a name: four numbers, a building, a comparison, a place or a street. */
 export async function rettangolo(name) {
   const numbers=name.split(',').map(Number)
   if (numbers.length===4 && numbers.every(Number.isFinite)) return boundsOf([numbers.slice(0,2),numbers.slice(2)])
+  if (/^E\d{6}$/.test(name)) return edificio(name)
   const pair=json('docs/riferimenti/confronti/issue-61.json').find(({id})=>id===name)
   if (pair) return daCamera(pair.camera)
-  const file=placeFiles().find(path=>path.split('/').at(-1)===name+'.place.ts')
+  const files=placeFiles().filter(path=>path==='src/places/'+name+'.place.ts' || path.split('/').at(-1)===name+'.place.ts')
+  if (files.length>1) throw new Error('Più modelli con questo nome: '+files.map(p=>p.slice('src/places/'.length,-'.place.ts'.length)).join(', '))
+  const [file]=files
   if (file) {
-    // The ids are read from the text: the modules need Vite.
-    const ids=new Set([...readFileSync(root+file,'utf8').matchAll(/['"]([0-9a-f]{16}-\d+(?::\d+)?)['"]/g)].map(([,id])=>id))
-    const points=footprints().filter(b=>ids.has(b.id) || ids.has(base(b.id))).flatMap(b=>b.ring)
+    const {default:place}=await import(pathToFileURL(root+file))
+    const ids=new Set([...place.replace,...Object.keys(place.reshape??{})])
+    const points=rilievo().edifici.filter(b=>ids.has(b.id) || ids.has(base(b.id))).flatMap(b=>b.ring)
     if (points.length) return boundsOf(points)
     throw new Error(`${file} non dichiara sagome: indica il rettangolo x0,z0,x1,z1`)
   }
   const street=strade(name)
   if (street.length===1) return boundsOf(street[0].tratti.flat())
-  throw new Error(street.length?`Più vie con questo nome: ${street.map(s=>s.nome).join(', ')}`:`Tratto sconosciuto: ${name}. Usa x0,z0,x1,z1, un luogo di src/places, una via o una coppia dei confronti`)
+  throw new Error(street.length?`Più vie con questo nome: ${street.map(s=>s.nome).join(', ')}`:`Tratto sconosciuto: ${name}. Usa x0,z0,x1,z1, un ID di edificio, un luogo di src/places, una via o una coppia dei confronti`)
 }
 
 /** Takes away what a camera inside the rectangle is too far to see. Returns how many meshes are left. */
@@ -94,7 +111,7 @@ export function sceglitratto(rect,margin=margine) {
     const only=b=>kept.has(b.id), cut=district=>({...district,buildings:district.buildings.filter(only),context:[]})
     far.push(...all.flat().filter(b=>!only(b)))
     const context=['link','district','uptown','hillside','suburb'].flatMap(k=>data[k].context??[])
-    return {data:{...data,only,link:cut(data.link),district:cut(data.district),uptown:cut(data.uptown),hillside:cut(data.hillside),suburb:cut(data.suburb),
+    return {data:{...data,only,beyond:undefined,link:cut(data.link),district:cut(data.district),uptown:cut(data.uptown),hillside:cut(data.hillside),suburb:cut(data.suburb),
       paving:data.paving.filter(p=>near(p.ring)),shrubs:data.shrubs?.filter(p=>near(p.ring))},far,context,known}
   }
   return choose
@@ -116,10 +133,10 @@ async function city(out,name,rect,margin) {
     async finish(scene,{ground,structures},site) {
       console.warn=warn
       quote=quoteDelTratto(rect,scene)
-      const [{addContext},{blockColours},{buildingTop}]=await Promise.all(['/src/context.ts','/src/palazzi.ts','/src/buildings.ts'].map(site.load)), colours=blockColours(rest.far)
+      const [{addContext},{blockColours},{buildingObstacle}]=await Promise.all(['/src/context.ts','/src/palazzi.ts','/src/buildings.ts'].map(site.load)), colours=blockColours(rest.far)
       const [x0,z0,x1,z1]=rect
       // They hide the sky and stop the drone like the real ones.
-      structures.push(...rest.far.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)})))
+      structures.push(...rest.far.map(b=>buildingObstacle(b,ground)))
       addContext(scene,[...rest.far.map(b=>[b.ring,b.h,colours(b)]),...rest.context],ground,{x:(x0+x1)/2,z:(z0+z1)/2},undefined,name==='telefono')
       sfronda(scene,rect,margin)
     },
@@ -163,7 +180,7 @@ else if (process.argv[1] && import.meta.url===pathToFileURL(realpathSync(process
   const isRect=text=>/^-?[\d.]+,/.test(text), args=process.argv.slice(2)
   const {values,positionals:names}=parseArgs({args:args.filter(a=>!isRect(a)),allowPositionals:true,options:{margine:{type:'string'},dist:{type:'string'},telefono:{type:'boolean'}}})
   const positionals=[...args.filter(isRect),...names]
-  if (!positionals.length) throw new Error('Indica il tratto: x0,z0,x1,z1, un luogo di src/places, una via o una coppia dei confronti')
+  if (!positionals.length) throw new Error('Indica il tratto: x0,z0,x1,z1, un ID di edificio, un luogo di src/places, una via o una coppia dei confronti')
   const rects=await Promise.all(positionals.map(rettangolo)), rect=boundsOf(rects.flatMap(([a,b,c,d])=>[[a,b],[c,d]]))
   const dist=resolve(values.dist??'.cache/tratto/'+positionals.join('_').replace(/[^\w,.-]+/g,'-'))
   const {citta,pagina}=await tratto(rect,{margin:Number(values.margine??margine),dist,version:values.telefono?'telefono':'computer'})

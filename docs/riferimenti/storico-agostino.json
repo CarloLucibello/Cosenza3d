@@ -6,12 +6,7 @@
     "complesso": {
       "nome": "Complesso di Sant’Agostino, Museo dei Brettii e degli Enotri",
       "tipo": "luogo",
-      "sagome": [
-        "ccb03441614c4674-1",
-        "ccb03441614c4674-2",
-        "ccb03441614c4674-3",
-        "ccb03441614c4674-4"
-      ],
+      "complesso": "E006467",
       "gioco": [
         426,
         252,

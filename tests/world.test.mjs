@@ -36,6 +36,14 @@ for (const name of readdirSync(new URL('../src/places/',import.meta.url))) {
   if (name.endsWith('.place.ts')) modules[name]=(await import('../src/places/'+name)).default
 }
 const extra=addPlaces(scene,buildings,ground,modules)
+test('Via Isonzo distingue i due edifici compresi nella stessa sagoma di origine',()=>{
+  const {ostacoli}=extra.modelli.find(m=>m.id==='via-isonzo')
+  const clinica=ostacoli.filter(o=>o.edificio==='E000030')
+  const logge=ostacoli.filter(o=>o.edificio==='E000026')
+  assert.equal(clinica.length,1)
+  assert.equal(logge.length,2)
+  for (const o of [...clinica,...logge]) assert.deepEqual(o.origine,{tipo:'modello',modello:'via-isonzo'})
+})
 const solids=extra.buildings.map(b=>({...b,top:buildingTop(b,ground)}))
 const monuments=addLandmarks(scene,ground)
 const bridges=crossings(scene,network.bridges,ground)

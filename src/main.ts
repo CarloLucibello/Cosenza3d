@@ -25,6 +25,7 @@ import { uniform } from './ricette.ts'
 import { photograph } from './ripresa.ts'
 import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
+import { layLanes, type LaneHeader } from './stradeLontane.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
 import { rotationHelp } from './rotazione.ts'
@@ -33,6 +34,7 @@ import { classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
+import './dintorniShader.ts'
 import './duomo/selciato.ts'
 import './suolo.ts'
 import './superfici.ts'
@@ -177,10 +179,10 @@ async function start() {
   const sheets=photos(renderer,assets,mobile), names=['city','corso','collegamento','nord','est','rende','valley'] as const
   const pictures=Promise.all([...names.map(name=>sheets.load(name)),sheets.load('sky',false)])
   pictures.catch(()=>{})
-  // The mountains do not hold up the start: until they arrive the haze closes the view, as it does behind them.
-  const far=Promise.all([data('data/orizzonte.bin',response=>response.arrayBuffer()),sheets.load('orizzonte'),sheets.load('orizzonte-rilievo')])
-  far.catch(()=>{})
   const folder='citta/', base=new URL(import.meta.env.BASE_URL+folder,location.href).href, worker=reader(base)
+  // The mountains do not hold up the start: until they arrive the haze closes the view, as it does behind them.
+  const far=Promise.all([worker.plain('../data/orizzonte.bin'),sheets.load('orizzonte'),sheets.load('orizzonte-rilievo')])
+  far.catch(()=>{})
   // A file read by the worker counts in the progress bar like the others.
   const counted=async <T>(file:string,read:(file:string)=>Promise<T>)=>{
     assets.itemStart(file)
@@ -198,7 +200,7 @@ async function start() {
   const [branches,textures,solids,plants,streets]=await Promise.all([
     counted('branches.webp',()=>work('foglie',leafLevels,pictureUrl('branches'),mobile)).then(leafTexture),
     readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
-    counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
+    counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,file=>worker.read<LaneHeader>(file)),
   ])
   await stage(downloadShare,'Preparazione del terreno…')
   // What vegetation() and daylight() set too late: textures are not uploaded again when these change.
@@ -207,7 +209,8 @@ async function start() {
   const maps=new Map<string,THREE.Texture>(names.map((name,i)=>[name,loaded[i]]))
   for (const [name,map] of maps) {
     map.colorSpace=THREE.SRGBColorSpace
-    map.anisotropy=4
+    // The valley is only seen at a grazing angle.
+    map.anisotropy=name==='valley' && !mobile?16:4
     uniform(name).value=map
   }
   panorama.colorSpace=THREE.SRGBColorSpace
@@ -239,6 +242,7 @@ async function start() {
   }
   const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
   layStreets(roadTables)
+  layLanes(streets.header.lanes,streets.streams['long:8'])
   hideSky()
   lightStreets()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
@@ -377,7 +381,7 @@ async function start() {
     }
     sky.position.copy(camera.position)
     haze.hazeEye.value=camera.position.y
-    range?.update(camera,now,query.has('check'),renderer.getPixelRatio())
+    range?.update(camera,now,innerHeight*renderer.getPixelRatio(),query.has('check'))
     light(x,z,renderer.shadowMap,now,blocks)
     lamps.update(camera.position,camera)
     if (now-asked>120) {

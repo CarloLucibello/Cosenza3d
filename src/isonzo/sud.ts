@@ -29,6 +29,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto al piano terra: bugnato salmone, cornici grigio chiaro, zoccolo ruvido, due vetrine e un ingresso accanto all'ex INPS; piani alti stimati
   {
+    edificio: 'E000025',
     name: 'Casa salmone accanto all’ex INPS',
     ring: [[-463.1, -656.8], [-484.1, -649.4], [-481.4, -641.7], [-460.4, -649.1]],
     ground: 5, floor: 4.1, floors: 2,
@@ -41,6 +42,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'hip', color: cotto, pitch: .36, over: .7 },
   },
   {
+    edificio: 'E000025',
     name: 'Casa salmone, ala ovest',
     ring: [[-468.1, -646.4], [-481.4, -641.7], [-474.2, -621.8], [-467.2, -624.3], [-472.6, -640], [-465.9, -641.9]],
     ground: 5, floor: 4.05, floors: 2,
@@ -49,6 +51,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'hip', color: cotto, pitch: .1, over: .4 },
   },
   {
+    edificio: 'E000025',
     name: 'Casa salmone, ala est',
     ring: [[-460.4, -649.1], [-468.1, -646.4], [-460.7, -626.9], [-453.4, -629.7]],
     ground: 5, floor: 4.05, floors: 2,
@@ -58,6 +61,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto: tre livelli arancio, fasce dello stesso colore, scuri bruni, balconi singoli su mensole, gronda larga; metà ovest del fronte e prima campata su via Monte San Michele; il resto ripete il ritmo
   {
+    edificio: 'E000029',
     name: 'Palazzo arancio a corte',
     ring: [[-546.9, -627], [-586.5, -612.1], [-564, -556.2], [-525.5, -571]],
     holes: [[[-554.1, -611.3], [-570.1, -605], [-557.6, -572.5], [-541.5, -578.8]]],

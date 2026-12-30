@@ -46,12 +46,12 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
     if (!parts.has(root)) parts.set(root, [])
     parts.get(root)!.push(b)
   }
-  const outlines = new Map(atlas.places.map(place => [place.id, place.edifici.flatMap(code =>
+  const outlines = new Map(atlas.places.map(place => [place.id, place.sagome.flatMap(code =>
     code.includes(':') ? byId.get(code) ?? [] : parts.get(code) ?? [])]))
   const markers = new Map<string, { point: [number, number]; places: Place[] }>()
   for (const place of atlas.places) {
     const shapes = outlines.get(place.id)!
-    if (!shapes.length || !refersToOneBuilding(place)) {
+    if (!shapes.length || (!refersToOneBuilding(place) && !place.id.startsWith('edificio-'))) {
       let point = place.punto
       if (!point && shapes.length) {
         const { left, top, right, bottom } = extent(shapes)

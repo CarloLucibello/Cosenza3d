@@ -110,9 +110,7 @@
     "palazzo-bruzi": {
       "nome": "Palazzo dei Bruzi",
       "tipo": "luogo",
-      "sagome": [
-        "47a3687fe92647d1-1"
-      ],
+      "edificio": "E000007",
       "gioco": [
         -224,
         249,
@@ -146,9 +144,7 @@
     "banca": {
       "nome": "Palazzo storico della Banca d’Italia",
       "tipo": "luogo",
-      "sagome": [
-        "1f22a3fbf11e4ff2-0"
-      ],
+      "edificio": "E000008",
       "gioco": [
         -285,
         278,

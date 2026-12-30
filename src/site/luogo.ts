@@ -1,4 +1,5 @@
 import type { View } from './links.ts'
+import type { IdEdificio } from '../edifici.ts'
 
 export type Missing = 'entrambe' | 'frontale' | 'scorcio' | null
 export type PhotoCoverage = 'ignota' | 'nessuna' | 'parziale' | 'base' | 'indicativa'
@@ -9,7 +10,8 @@ export type PhotoSource = {
 export type Views = Partial<Record<PhotoSource['kind'] | 'incerta', number>>
 export type Place = {
   id: string; nome: string; tipo: 'isolato' | 'luogo'; punto: [number, number] | null
-  edifici: string[]; manca: Missing; nota: string; puntoIndicativo?: boolean; fotoApprovate?: number
+  edificio?: IdEdificio; complesso?: IdEdificio; sagome: string[]
+  manca: Missing; nota: string; puntoIndicativo?: boolean; fotoApprovate?: number
   gioco?: View | null; fonti?: PhotoSource[]; visteApprovate?: Views
 }
 export type Sector = {
@@ -20,11 +22,11 @@ export type Atlas = { places: Place[]; sectors: Sector[] }
 type Point = { x: number; z: number }
 
 const nearby = 40
-// A catalogue code names one outline (`id:2`) or every part of a building (`id`).
+// A selector names one part (`id:2`) or the whole source footprint (`id`).
 export const covers = (code: string, building: string) => code.includes(':') ? code === building : building.split(':')[0] === code
 
-export function refersToOneBuilding({ edifici, puntoIndicativo }: Place) {
-  return !puntoIndicativo && new Set(edifici.map(code => code.split(':')[0])).size === 1
+export function refersToOneBuilding({ edificio, puntoIndicativo }: Place) {
+  return !puntoIndicativo && !!edificio
 }
 
 export function missingViews(type: Place['tipo'], front: boolean, corner: boolean): Missing {
@@ -49,9 +51,9 @@ export function approvedPhotos(count: number, views?: Views) {
 }
 
 export function placeFor(places: Place[], building: string | undefined, hint?: string) {
-  const found = building ? places.filter(place => !place.id.startsWith('edificio-') && place.edifici.some(code => covers(code, building))) : []
+  const found = building ? places.filter(place => !place.id.startsWith('edificio-') && place.sagome.some(code => covers(code, building))) : []
   return found.find(place => place.id === hint)
-    ?? found.sort((a, b) => a.edifici.length - b.edifici.length || a.id.localeCompare(b.id))[0]
+    ?? found.sort((a, b) => a.sagome.length - b.sagome.length || a.id.localeCompare(b.id))[0]
 }
 
 export function sectorAt(sectors: Sector[], { x, z }: Point) {
@@ -63,7 +65,7 @@ export const sectorName = (sector: Sector) => sector.nome.replace(/^[A-Z]\d+ · 
 // The address place may have no outline: trust it for photos taken at its point.
 function atAddress(places: Place[], hint: string | undefined, point?: Point | null) {
   const place = places.find(p => p.id === hint)
-  return place && !place.edifici.length && place.punto && point
+  return place && !place.sagome.length && place.punto && point
     && Math.hypot(point.x - place.punto[0], point.z - place.punto[1]) <= nearby ? place : undefined
 }
 
