@@ -7,7 +7,7 @@ import { updateTo } from './aggiornamento.ts'
 import { type chart, corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 import { devicePosition } from './site/gps.ts'
-import { poseView, reportHref } from './site/links.ts'
+import { photoHref, poseView } from './site/links.ts'
 import { publicSite } from './site/indirizzo.ts'
 import { clockTime, daytime } from './sun.ts'
 import { showResults } from './prestazioni.ts'
@@ -45,7 +45,7 @@ const table = [
   ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Pausa','P']
 ]
 const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa per percorrere Corso Telesio fino al Rendano. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
-  (appIos?'':'<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>')
+  (appIos?'':'<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per fotografare il luogo, scegli <b>Pausa → Fotografa qui</b>.</p>')
 const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bordo, acceleri. Con la destra ruoti e, in volo, sali e scendi.</p>'+
   '<p>In volo la vista si inclina verso il basso quando sali e si rialza quando scendi. Trascina un dito sul paesaggio per correggerla. A piedi inclini lo sguardo con la leva destra.</p>'+
   walkHelp+'<p>Apri la mappa e tocca un luogo, o un punto qualsiasi, per andarci. Con la casa torni alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
@@ -215,9 +215,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       actions.appendChild(b)
     }
     if (page==='pause') {
-      if (!appIos) action('camera','Segnala qui',()=>location.assign(reportHref({
-        name:locationName(flight.pose,!!flight.walker),view:poseView(flight.pose),walking:!!flight.walker
-      })))
+      if (!appIos) action('camera','Fotografa qui',()=>location.assign(photoHref({view:poseView(flight.pose)})))
       action('home','Torna alla partenza',home,'R')
       action('map','Mappa e punti di partenza',()=>open('map'),'M')
       action('keys','Comandi',()=>open('help'),'?')

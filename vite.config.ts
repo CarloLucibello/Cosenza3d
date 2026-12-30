@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
-import { atlanteWeb, mappaFoto } from './scripts/atlante-web.mjs'
+import { mappaFoto } from './scripts/mappa-foto.mjs'
 import { city, sources } from './scripts/citta.mjs'
 import { publicSite } from './src/site/indirizzo.ts'
 import { apiLocale, informativa } from './src/site/impostazioni-raccolta.ts'
@@ -154,19 +154,17 @@ export default defineConfig(({ mode }) => {
       throw new Error('Per attivare la raccolta pubblica servono HTTPS e le informazioni privacy della guida alla raccolta.')
     }
   }
-  const repository = existsSync(new URL('./LICENSE', import.meta.url)) ? env.VITE_REPOSITORY_URL ?? '' : ''
   const commit = existsSync('.git') ? spawnSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).stdout?.trim() : ''
   // The number comes from publish.yml.
   const version = env.VITE_VERSION?.trim() || 'di sviluppo'
   return {
     base: './',
     define: {
-      'import.meta.env.VITE_REPOSITORY_URL': JSON.stringify(repository),
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
       'import.meta.env.VITE_VERSION': JSON.stringify(version),
     },
     plugins: ios ? [basis(), blocks(true), iosPackage()] :
-      [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(false), linkPreview(), versionFile(version)],
+      [atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(false), linkPreview(), versionFile(version)],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
     worker: { format: 'es' },
     build: {

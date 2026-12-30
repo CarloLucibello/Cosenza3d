@@ -3,8 +3,8 @@ import { cityPosition } from '../geo.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
 import { creditName, downloadCollection, sendCollection } from './invio-serie.ts'
-import { readReference, readView } from './links.ts'
-import { missingText, placeFor, sectorName, whereIs, type Sector } from './luogo.ts'
+import { gameHref, readReference, readView } from './links.ts'
+import { approvedPhotos, missingText, photoCoverage, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
 import { collectionClient, collectionEnabled, watchSession } from './raccolta.ts'
 import { bytes, drafts, maxBytes, maxShots, modes, regroup, steps, type Collection, type Fix, type Mode, type Series, type Shot } from './serie.ts'
@@ -94,16 +94,87 @@ function showGroup(i: number) {
 }
 
 function renderCard(label: string | undefined, hasPhotos: boolean) {
-  const place = map && (label ? placeFor(map.atlas.places, label, draft.hint) : map.atlas.places.find(p => p.id === draft.hint))
+  const place = map && (label ? map.buildingPlace(label) : map.atlas.places.find(p => p.id === draft.hint))
   const areaOnly = !place && !label && !hasPhotos ? sector : undefined
   const lines: [string, string, string] | undefined = place ? [place.nome, missingText(place), place.nota]
+    : label && map ? ['Edificio selezionato', 'Copertura fotografica da censire.', '']
     : areaOnly ? [sectorName(areaOnly), areaNeeds(areaOnly), ''] : undefined
-  el('place-card').hidden = !lines || receipt !== undefined || (hasPhotos && !label)
+  const card = el('place-card')
+  card.hidden = !lines || receipt !== undefined || (hasPhotos && !label)
   if (!lines) return
+  card.dataset.coverage = photoCoverage(place)
   el('place-name').textContent = lines[0]
   el('place-missing').textContent = lines[1]
   el('place-note').textContent = lines[2]
   el('place-note').hidden = !lines[2]
+  const approved = place?.fotoApprovate ?? areaOnly?.fotoApprovate ?? 0
+  el('place-approved').textContent = approved ? approvedPhotos(approved) : ''
+  el('place-approved').hidden = !approved
+  const sources = el('place-sources'), id = place?.id ?? ''
+  if (sources.dataset.place !== id) {
+    sources.dataset.place = id
+    sources.replaceChildren(...(place ? placeSources(place) : []))
+    sources.hidden = !sources.childElementCount
+  }
+}
+
+function placeSources(place: Place): HTMLElement[] {
+  const items: HTMLElement[] = []
+  if (place.gioco) {
+    const game = document.createElement('a')
+    game.className = 'text-link'
+    game.href = gameHref(place.gioco)
+    game.target = '_blank'
+    game.rel = 'noopener'
+    game.textContent = 'Vedi nel gioco ↗'
+    items.push(game)
+  }
+  if (!place.fonti?.length) return items
+  const details = document.createElement('details'), summary = document.createElement('summary')
+  summary.textContent = 'Fonti fotografiche'
+  const list = document.createElement('ul')
+  const kinds = { frontale: 'Frontale', scorcio: 'Scorcio', alto: 'Dall’alto', dettaglio: 'Dettaglio' }
+  const dates: Record<string, string> = { scatto: 'Scatto', caricamento: 'Caricamento', pubblicazione: 'Pubblicazione', intervento: 'Intervento' }
+  for (const source of place.fonti) {
+    const item = document.createElement('li'), link = document.createElement('a'), credit = document.createElement('small')
+    link.href = source.url
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.textContent = kinds[source.kind] + ' · ' + source.fonte + ' ↗'
+    credit.textContent = [source.autore ?? 'Autore ignoto', source.licenza ?? 'Licenza da verificare',
+      source.data && (dates[source.tipoData] ?? '') + ' ' + source.data, source.storica && 'Foto storica'].filter(Boolean).join(' · ')
+    item.append(link, credit)
+    list.append(item)
+  }
+  details.append(summary, list)
+  items.push(details)
+  return items
+}
+
+function inspectPlaces(places: Place[]) {
+  const rows = places.sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map(place => {
+    const row = document.createElement('article')
+    row.dataset.coverage = photoCoverage(place)
+    const name = document.createElement('strong')
+    name.textContent = place.nome
+    const status = document.createElement('p')
+    status.textContent = missingText(place)
+    row.append(name, status)
+    if (place.fotoApprovate) {
+      const count = document.createElement('small')
+      count.textContent = approvedPhotos(place.fotoApprovate)
+      row.append(count)
+    }
+    if (place.nota) {
+      const note = document.createElement('small')
+      note.textContent = place.nota
+      row.append(note)
+    }
+    row.append(...placeSources(place))
+    return row
+  })
+  el('coverage-places').replaceChildren(...rows)
+  el<HTMLDialogElement>('map-coverage').showModal()
 }
 function renderStreets(idle: boolean) {
   const card = el('street-card'), names = idle && map ? map.streets().slice(0, 3) : []
@@ -124,10 +195,12 @@ function renderStreets(idle: boolean) {
     return item
   }))
 }
-function areaNeeds({ x, z, width, depth }: Sector) {
-  const count = map!.atlas.places.filter(p => p.manca && p.punto
+function areaNeeds({ x, z, width, depth, visteDaTerra }: Sector) {
+  const count = map!.atlas.places.filter(p => p.manca && !p.puntoIndicativo && p.punto
     && Math.abs(p.punto[0] - x) < width / 2 && Math.abs(p.punto[1] - z) < depth / 2).length
-  return count ? count + (count === 1 ? ' luogo ha' : ' luoghi hanno') + ' bisogno di foto.' : 'Tocca un palazzo per sceglierlo.'
+  const views = visteDaTerra === undefined ? '' : visteDaTerra + (visteDaTerra === 1 ? ' riferimento da terra. ' : ' riferimenti da terra. ')
+  const missing = count ? count + (count === 1 ? ' luogo da documentare.' : ' luoghi da documentare.') : 'Tocca un palazzo per sceglierlo.'
+  return views + missing
 }
 
 function render() {
@@ -167,7 +240,7 @@ function render() {
     : hasPhotos ? (mode === 'palazzo' && count < 4 ? steps[count] + '. Puoi anche finire qui.'
       : mode === 'libera' && count === 1 ? 'Ora dall’altro angolo?' : label ? 'Palazzo selezionato sulla mappa.' : 'Controlla la zona. Tocca la sagoma per indicare il palazzo.')
     : label ? 'Palazzo selezionato. ' + tips[mode] : tips[mode]
-  map?.select(locked ? undefined : label, mode === 'palazzo' ? count : 0)
+  map?.select(locked ? undefined : label, mode === 'palazzo' ? count : undefined)
   renderCard(locked ? undefined : label, hasPhotos)
   renderStreets(!locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
   strip.replaceChildren()
@@ -490,6 +563,8 @@ function again() {
 }
 
 function applyAddress() {
+  const shot = readReference(address, 'scatto')
+  if (shot && map!.showShot(shot)) return true
   const ref = readReference(address), view = readView(address)
   if (ref?.startsWith('settore-')) sector = map!.showSector(ref.slice(8))
   else if (ref) {
@@ -574,7 +649,7 @@ async function start() {
   }
   const place = readReference(address)
   if (!group() && place && !place.startsWith('settore-')) draft.hint = place
-  const opening = photoMap(el<HTMLCanvasElement>('photo-map'), choose).then(loaded => { map = loaded })
+  const opening = photoMap(el<HTMLCanvasElement>('photo-map'), choose, inspectPlaces).then(loaded => { map = loaded })
   mapLoading = opening.catch(() => {})
   busy = false
   render()

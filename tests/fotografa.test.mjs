@@ -1,10 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mappaFoto, atlanteWeb, vieSullaMappa } from '../scripts/atlante-web.mjs'
+import { mappaFoto, vieSullaMappa } from '../scripts/mappa-foto.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
-import { catalogo } from '../scripts/riferimenti.mjs'
+import { catalogo, copertura } from '../scripts/riferimenti.mjs'
 import { quality } from '../src/site/fotocamera.ts'
-import { missingText, whereIs } from '../src/site/luogo.ts'
+import { missingText, photoCoverage, refersToOneBuilding, whereIs } from '../src/site/luogo.ts'
 import { bytes, cameraAngles, groupGallery, nextShot, regroup, shotMetadata, streetStep } from '../src/site/serie.ts'
 
 const gps = { latitude: 39.30224, longitude: 16.25223 }
@@ -102,11 +102,41 @@ test('una via richiesta ha tracciato e limiti, un nome sconosciuto si ignora', (
   assert.ok(x0 < x1 && z1 - z0 > 500)
 })
 
-test('a un luogo manca ciò che l’atlante conta come mancante', () => {
-  const byId = new Map(atlanteWeb().places.map(p => [p.id, p]))
-  const needs = p => !!p.puntoIndicativo || Number(p.counts.frontale > 0) + Number(p.counts.scorcio > 0) < (p.tipo === 'isolato' ? 2 : 1)
-  for (const place of atlas.places) assert.equal(place.manca !== null, needs(byId.get(place.id)), place.id)
+test('la mappa distingue le viste del catalogo, la posizione indicativa e la copertura da censire', () => {
+  const entries = catalog.filter(z => z.id !== 'atlante').flatMap(copertura)
+  const byId = new Map(entries.map(p => [p.id, p]))
+  const levels = new Set([photoCoverage()])
+  for (const place of atlas.places) {
+    const p = byId.get(place.id)
+    const views = Number(p.views.frontale.length > 0) + Number(p.views.scorcio.length > 0)
+    const coverage = p.puntoIndicativo ? 'indicativa' : views === 0 ? 'nessuna'
+      : p.tipo === 'isolato' && views === 1 ? 'parziale' : 'base'
+    assert.equal(photoCoverage(place), coverage, place.id)
+    levels.add(coverage)
+  }
+  assert.deepEqual([...levels].sort(), ['base', 'ignota', 'indicativa', 'nessuna', 'parziale'])
+  assert.ok(refersToOneBuilding({ edifici: ['p:1', 'p:2'] }))
+  assert.ok(!refersToOneBuilding({ edifici: ['p:1', 'q'] }))
+  assert.ok(!refersToOneBuilding({ edifici: ['p'], puntoIndicativo: true }))
   assert.match(missingText({ tipo: 'isolato', manca: 'scorcio' }), /scorcio/)
+})
+
+test('i conteggi approvati restano distinti dalle viste e le fonti pubbliche conservano i crediti', () => {
+  const id = 'citta-2000_negozi-g22', snapshot = { [id]: 2, 'settore-d1': 1, 'soggetto-privato': 9 }
+  const { places, sectors, scatti } = mappaFoto(snapshot)
+  const g22 = places.find(p => p.id === id)
+  assert.equal(g22.fotoApprovate, 2)
+  assert.equal(photoCoverage(g22), 'nessuna')
+  assert.equal(sectors.find(s => s.key === 'd1').fotoApprovate, 3)
+  assert.ok(!places.some(p => p.id === 'soggetto-privato'))
+  assert.throws(() => coperturaPubblica({ [id]: { gps: [39, 16] } }, catalog), /conteggi/)
+  const photos = catalog.filter(z => z.id !== 'atlante').flatMap(z => z.foto)
+  for (const p of photos.filter(p => p.scatto)) assert.deepEqual(scatti[p.id], p.scatto.punto)
+  assert.ok(g22.fonti.some(p => p.kind === 'alto'))
+  for (const { fonti } of places) for (const source of fonti) {
+    assert.equal(new URL(source.url).protocol, 'https:')
+    assert.ok('licenza' in source && 'autore' in source && !('path' in source) && !('sha256' in source))
+  }
 })
 
 test('la serie ha il luogo che contiene l’edificio, altrimenti il settore, e il testo non nomina l’edificio', () => {

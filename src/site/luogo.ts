@@ -1,15 +1,40 @@
+import type { View } from './links.ts'
+
 export type Missing = 'entrambe' | 'frontale' | 'scorcio' | null
+export type PhotoCoverage = 'ignota' | 'nessuna' | 'parziale' | 'base' | 'indicativa'
+export type PhotoSource = {
+  fonte: string; url: string; autore: string | null; licenza: string | null; data: string | null
+  tipoData: string; storica: boolean; kind: 'frontale' | 'scorcio' | 'alto' | 'dettaglio'
+}
 export type Place = {
   id: string; nome: string; tipo: 'isolato' | 'luogo'; punto: [number, number] | null
-  edifici: string[]; manca: Missing; nota: string
+  edifici: string[]; manca: Missing; nota: string; puntoIndicativo?: boolean; fotoApprovate?: number
+  gioco?: View | null; fonti?: PhotoSource[]
 }
-export type Sector = { key: string; nome: string; x: number; z: number; width: number; depth: number }
+export type Sector = {
+  key: string; nome: string; x: number; z: number; width: number; depth: number
+  visteDaTerra?: number; fotoApprovate?: number
+}
 export type Atlas = { places: Place[]; sectors: Sector[] }
 type Point = { x: number; z: number }
 
 const nearby = 40
 // A catalogue code names one outline (`id:2`) or every part of a building (`id`).
 export const covers = (code: string, building: string) => code.includes(':') ? code === building : building.split(':')[0] === code
+
+export function refersToOneBuilding({ edifici, puntoIndicativo }: Place) {
+  return !puntoIndicativo && new Set(edifici.map(code => code.split(':')[0])).size === 1
+}
+
+export function photoCoverage(place?: Place): PhotoCoverage {
+  if (!place) return 'ignota'
+  if (place.puntoIndicativo) return 'indicativa'
+  if (place.manca === 'entrambe') return 'nessuna'
+  return place.manca ? 'parziale' : 'base'
+}
+
+export const approvedPhotos = (count: number) =>
+  count === 1 ? '1 foto approvata dalla raccolta' : count + ' foto approvate dalla raccolta'
 
 export function placeFor(places: Place[], building: string | undefined, hint?: string) {
   const found = building ? places.filter(place => place.edifici.some(code => covers(code, building))) : []
@@ -39,7 +64,8 @@ export function whereIs({ places, sectors }: Atlas, { building, point, hint }: {
   }
 }
 
-export function missingText({ tipo, manca }: Place) {
+export function missingText({ tipo, manca, puntoIndicativo }: Pick<Place, 'tipo' | 'manca' | 'puntoIndicativo'>) {
+  if (puntoIndicativo) return 'Posizione indicativa. Serve una foto che confermi dove si trova il soggetto.'
   if (!manca) return tipo === 'isolato' ? 'Ha già una frontale e uno scorcio.' : 'Ha già foto da terra.'
   if (manca === 'entrambe') return tipo === 'isolato' ? 'Servono una frontale e uno scorcio.' : 'Serve una foto frontale o di scorcio.'
   return manca === 'frontale' ? 'Manca una vista frontale.' : 'Manca uno scorcio.'

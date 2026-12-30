@@ -1,23 +1,49 @@
-body.capture { min-height: 100dvh }
+body.capture {
+  min-height: 100dvh;
+  --foto-ignota: #c2ccc7;
+  --foto-nessuna: #e99778;
+  --foto-parziale: #efd078;
+  --foto-base: #72b6ad;
+  --foto-indicativa: #fffdf8;
+  --foto-via: #b25410;
+}
 .capture .site-nav { width: calc(100% - 44px); min-height: 60px }
 .capture .site-nav nav { gap: 20px }
 .capture main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(375px, 34%, 510px) }
 .capture svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 .capture button:disabled { opacity: .48 }
-.street-map { position: relative; overflow: hidden; min-height: 220px; background: #e6ecdf }
+.photo-map-panel { display: grid; grid-template-rows: minmax(230px, 1fr) auto; min-width: 0 }
+.street-map { position: relative; overflow: hidden; background: #e6ecdf }
 #photo-map { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none }
 #photo-map:active { cursor: grabbing }
 #photo-map:focus-visible { outline-offset: -4px }
 #photo-map:focus-visible ~ .reticle { position: absolute; left: 50%; top: 50%; width: 12px; height: 12px; border: 2px solid #194c44; box-shadow: 0 0 0 2px white; border-radius: 100%; transform: translate(-50%,-50%); pointer-events: none }
-.street-map .map-north { top: 16px; right: 16px; left: auto; line-height: 1; background: white; border-radius: 6px; padding: 6px; font-size: .78rem }
+.map-north { position: absolute; top: 16px; right: 16px; text-align: center; pointer-events: none; background: white; border-radius: 6px; padding: 6px; font: 500 .78rem/1 var(--mono) }
 .street-map small { position: absolute; background: #ffffffeb; right: 0; bottom: 0; padding: 2px 6px; font-size: .68rem }
 #locate, .zoom { position: absolute; background: white; border-radius: 10px; border: 1px solid #c8d0c8; box-shadow: 0 2px 8px #18312a15 }
 #locate { top: 16px; left: 16px; color: var(--accent); padding-inline: 14px; font-size: .88rem }
 .zoom { right: 16px; bottom: 38px; display: grid }
 .zoom button, .group-nav button { border: none; background: transparent; padding: 0; width: 44px; height: 44px; font: 500 1.45rem/1 system-ui }
 .zoom button + button { border-top: 1px solid var(--line) }
-#map-legend { position: absolute; left: 16px; bottom: 50px; display: flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 6px; background: #ffffffdb; font-size: .72rem; font-weight: 750; line-height: 1 }
-#map-legend i { width: 12px; height: 12px; border-radius: 3px; background: #edbe6b; border: 1.5px solid #af721f }
+[data-coverage=ignota] { --coverage-color: var(--foto-ignota) }
+[data-coverage=nessuna] { --coverage-color: var(--foto-nessuna) }
+[data-coverage=parziale] { --coverage-color: var(--foto-parziale) }
+[data-coverage=base] { --coverage-color: var(--foto-base) }
+[data-coverage=indicativa] { --coverage-color: var(--foto-indicativa) }
+#photo-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 9px 16px; text-align: left; background: #f7f8f3; border: 0; border-top: 1px solid var(--line); font-size: .76rem; font-weight: 750 }
+#photo-legend:focus-visible { outline-offset: -4px }
+#legend-action { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: .2em }
+span[data-coverage] { display: flex; align-items: center; gap: 7px }
+span[data-coverage]::before { content: ''; width: 12px; height: 12px; box-sizing: border-box; border-radius: 3px; background: var(--coverage-color); border: 1px solid #58665f }
+span[data-coverage=indicativa]::before { border-style: dashed; border-radius: 50% }
+span[data-coverage=luogo]::before { background: white; border-radius: 50% }
+span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; background: linear-gradient(90deg, var(--foto-via) 40%, transparent 40% 60%, var(--foto-via) 60%) }
+#legend-guide { width: min(460px, 94vw); max-height: 90dvh; padding: 0 18px 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-size: .9rem; line-height: 1.4; overscroll-behavior: contain }
+#legend-guide form { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: white; border-bottom: 1px solid var(--line); padding-block: 4px; margin-bottom: 12px }
+#legend-guide h2 { font-size: 1.18rem }
+#legend-guide dl { margin: 0 }
+#legend-guide dt { margin: 12px 0 2px; font-weight: 800 }
+#legend-guide dd { margin: 0 0 0 19px; color: #40545c }
 #photo-scale { position: absolute; left: 16px; bottom: 16px; font: 500 .71rem var(--mono); border: solid var(--ink); border-width: 0 2px 2px; padding: 2px; white-space: nowrap; text-align: center; background: #ffffffdb }
 .capture-panel { background: white; padding: clamp(22px, 3vw, 46px); display: grid; align-content: center; min-width: 0 }
 .capture-controls { min-width: 0; display: grid; gap: 15px }
@@ -29,9 +55,18 @@ body.capture { min-height: 100dvh }
 #street-card div { display: flex; flex-wrap: wrap; gap: 6px }
 #street-card button { min-height: 44px; padding: 6px 14px; border: 1.5px solid #af721f; border-radius: 99px; background: #fbf4e3; font-weight: 700 }
 #street-card button[aria-pressed="true"] { background: #edbe6b }
-#place-card { display: grid; gap: 2px; padding: 9px 12px; border-left: 4px solid #edbe6b; border-radius: 0 8px 8px 0; background: #fbf4e3; font-size: .9rem; line-height: 1.4 }
+#place-card { display: grid; gap: 2px; padding: 9px 12px; border-left: 4px solid var(--coverage-color, var(--foto-ignota)); border-radius: 0 8px 8px 0; background: #f5f7f2; font-size: .9rem; line-height: 1.4 }
 #place-name { font-size: 1rem }
-#place-note { color: var(--muted); font-size: .82rem }
+#place-note, #place-approved, #coverage-places small { color: var(--muted); font-size: .82rem }
+#map-coverage { width: min(460px, 94vw); max-height: 80dvh; padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink) }
+#map-coverage h2 { font-size: 1.18rem; margin-bottom: 12px }
+#coverage-places { display: grid; gap: 8px; margin-bottom: 14px }
+#coverage-places article { display: grid; gap: 3px; padding: 9px 12px; border-left: 4px solid var(--coverage-color); background: #f5f7f2; line-height: 1.4 }
+#coverage-places p { margin: 0; font-size: .9rem }
+#place-sources details, #coverage-places details { font-size: .85rem }
+#place-sources ul, #coverage-places ul { list-style: none; margin: 5px 0 0; padding: 0; overflow-wrap: anywhere }
+#place-sources li, #coverage-places li { display: grid; padding: 5px 0 }
+#place-sources a, #coverage-places a { color: var(--accent) }
 #capture-status { color: var(--green); font-size: .91rem; line-height: 1.45; overflow-wrap: anywhere }
 #capture-status:empty { display: none }
 #capture-status[data-error=true], #discard { color: #a63e36 }
@@ -90,7 +125,7 @@ dialog::backdrop { background: #081c2ab3 }
   .capture .site-nav nav a { font-size: .85rem }
   .capture .brand { font-size: 1.13rem; gap: 4px }
   .capture .brand img { width: 29px }
-  .capture main { grid-template-columns: 100%; grid-template-rows: minmax(230px,1fr) auto }
+  .capture main { grid-template-columns: 100%; grid-template-rows: auto auto }
   .capture-panel { padding: 20px 20px max(16px,env(safe-area-inset-bottom)) }
   .capture-controls { gap: 10px }
   .capture h1 { font-size: 1.78rem }

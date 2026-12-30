@@ -1,4 +1,4 @@
-# Raccolta di segnalazioni e foto
+# Raccolta delle foto
 
 Profili, segnalazioni e stati di revisione stanno in un database PostgreSQL su Supabase. Le foto stanno in un bucket privato di Cloudflare R2 e il database ne conserva i dati e i percorsi. La funzione `contributi` registra gli invii. Accesso, scheda e storico si possono provare in locale con il sito Vite. [Attività](https://github.com/CarloLucibello/Cosenza3d/issues/34)
 
@@ -39,7 +39,7 @@ Per un rilievo applica la procedura all’intero gruppo. Cerca tutte le righe in
 
 La funzione sposta le foto da `in-arrivo/` alle altre due cartelle dopo averle verificate. Le regole sono in [r2/cors.json](../r2/cors.json) e [r2/scadenze.json](../r2/scadenze.json).
 
-## Come funziona l’invio
+## Invii del vecchio modulo
 
 Il codice è in [supabase/functions/contributi](../supabase/functions/contributi). Il browser sceglie l’identificativo della scheda, così può ripetere un invio interrotto senza creare doppioni.
 
@@ -52,13 +52,13 @@ Le foto richiedono un account. I limiti nelle 24 ore sono 20 schede per account,
 
 Degli ospiti si conserva un’impronta con chiave della rete di provenienza. Ogni ora il database elimina le impronte più vecchie di un giorno e le schede singole rimaste `in_attesa` da più di due.
 
-Durante l’accesso, il browser conserva il testo della segnalazione in `sessionStorage`, nella stessa scheda. **Torna alla scheda** recupera i campi e rimuove la bozza. Chiudere la scheda la elimina. Le bozze delle foto sono un’altra cosa: stanno in IndexedDB, per sette giorni, e le gestisce `fotografa.html`.
+Le bozze di testo del vecchio modulo restano nella scheda del browser fino alla chiusura. Da **I miei contributi**, **Recupera la vecchia bozza di testo** permette di scaricarla. Per nuove correzioni e idee si usano le [issue pubbliche](https://github.com/CarloLucibello/cosenza3d-play/issues). Le bozze delle foto si conservano in IndexedDB per sette giorni.
 
 La scheda di una serie conserva luogo, modo, riferimento dell’atlante, eventuale ID EUBUCCO, misura e consenso. Ogni foto conserva il credito che aveva l’autore al momento dell’invio, anche se poi cambia il profilo.
 
 ### Serie fotografiche
 
-La pagina `fotografa.html` apre la mappa in zona Loreto o, se il permesso è già concesso, vicino al telefono. Con `?riferimento=` si apre su un luogo o un settore dell’atlante, con `?view=` sul punto di una vista del gioco. In ambra ci sono i palazzi a cui mancano foto. Ogni serie parte con il `riferimento` del luogo che contiene l’edificio scelto, altrimenti del settore, così entra nei [conteggi dell’atlante](#aggiornare-la-copertura-dellatlante). Richiede l’accesso per l’invio. Il ritorno da `account.html?foto` ripristina la bozza. Si entra con un codice email o, se abilitato, Google. Il primo invio crea il profilo con lo pseudonimo proposto. Il consenso `2026-12-28-serie` copre le foto proprie di chi ha almeno 18 anni, la revisione privata, le misure e la pubblicazione di modelli e texture derivati. È una scelta per il prototipo che va verificata prima dell’apertura al pubblico.
+La pagina `fotografa.html` apre la mappa in zona Loreto o, se il permesso è già concesso, vicino al telefono. Con `?riferimento=` si apre su un luogo o un settore dell’atlante, con `?view=` sul punto di una vista del gioco. La legenda indica se le viste di base sono presenti, mancanti o da censire. Le sagome colorate hanno un riferimento al singolo edificio. I pallini mostrano la copertura di luoghi e isolati, comprese le posizioni indicative. Il tratteggio arancione indica le vie richieste dalla Regia. Ogni serie parte con il `riferimento` del luogo che contiene l’edificio scelto, altrimenti del settore, così entra nei [conteggi dell’atlante](#aggiornare-la-copertura-dellatlante). Richiede l’accesso per l’invio. Il ritorno da `account.html?foto` ripristina la bozza. Si entra con un codice email o, se abilitato, Google. Il primo invio crea il profilo con lo pseudonimo proposto. Il consenso `2026-12-28-serie` copre le foto proprie di chi ha almeno 18 anni, la revisione privata, le misure e la pubblicazione di modelli e texture derivati. È una scelta per il prototipo che va verificata prima dell’apertura al pubblico.
 
 **Galleria** ordina per ora locale EXIF. Separa giornate diverse, intervalli oltre 3 minuti, spostamenti oltre 45 m e immagini prive di orario. Usa il fuso dello scatto solo quando è specificato. Non usa la data di modifica del file né il GPS del telefono per le foto importate. Se mancano coordinate utili, si indica un edificio per il gruppo e **Stesso palazzo per tutte** lo assegna agli altri gruppi senza luogo. Lo ZIP locale ha lo stesso formato di quello per i revisori.
 
@@ -150,7 +150,7 @@ npm run riferimenti -- --importa-raccolta .cache/copertura-raccolta.json
 git diff -- docs/riferimenti/atlante/raccolta.json
 ```
 
-La funzione conta le foto verificate in archivio e approvate da un revisore. Restituisce coppie come `"duomo_facciata": 2`. L’importazione ammette soltanto identificativi pubblici dell’atlante e numeri interi positivi. Conserva in Git il riepilogo `raccolta.json`. La build lo pubblica nelle schede dei luoghi e dei settori. Il riepilogo non contiene file, URL, profili, contatti, coordinate o metadati degli invii. Le conte per frontale e scorcio continuano a usare i riferimenti pubblici classificati. Ripeti l’esportazione dopo correzioni di stato o cancellazioni.
+La funzione conta le foto verificate in archivio e approvate da un revisore. Restituisce coppie come `"duomo_facciata": 2`. L’importazione ammette soltanto identificativi pubblici dell’atlante e numeri interi positivi. Conserva in Git il riepilogo `raccolta.json`. La build lo pubblica nelle schede dei luoghi e dei settori in **Fotografa la città**. Il riepilogo non contiene file, URL, profili, contatti, coordinate o metadati degli invii. I colori per frontali e scorci derivano dai riferimenti fotografici pubblici classificati. Ripeti l’esportazione dopo correzioni di stato o cancellazioni.
 
 ## Provare in locale
 
@@ -261,7 +261,7 @@ Controlla profili, schede, conteggi, identità e revisori. Nell’ambiente recup
 
 ### Informativa e conservazione
 
-La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Quando la raccolta è online, **Segnala** e **Accedi** rimandano all’informativa di Carlo Lucibello e al contatto per esercitare i diritti. Segnalazioni, foto e relativi metadati si conservano a tempo indeterminato, finché servono al progetto o finché chi li ha inviati non ne chiede la cancellazione. [Procedura di cancellazione](#che-cosa-contiene-il-database)
+Senza le variabili Vite della raccolta, **Fotografa la città** prepara uno ZIP locale. Con la raccolta online, **Fotografa** e **Accedi** rimandano all’informativa di Carlo Lucibello e al contatto per esercitare i diritti. Le foto, le segnalazioni già ricevute e i relativi metadati si conservano a tempo indeterminato, finché servono al progetto o finché chi li ha inviati non ne chiede la cancellazione. [Procedura di cancellazione](#che-cosa-contiene-il-database)
 
 Prima di attivare il servizio, completa il testo nelle variabili della build con le condizioni effettive.
 
@@ -279,13 +279,13 @@ Vite richiede queste informazioni e un indirizzo API HTTPS per una raccolta onli
 1. In Supabase Auth configura un servizio SMTP per le email di accesso. Copia il [modello del codice](../supabase/templates/codice.html) in **Confirm sign up** e **Magic link** e prova entrambi gli invii. Il modulo accetta codici numerici da 6 a 10 cifre. [SMTP personalizzato](https://supabase.com/docs/guides/auth/auth-smtp) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
 2. Crea un client OAuth web con Google e un’app con Facebook Login. Nei due servizi registra `https://<codice-progetto>.supabase.co/auth/v1/callback`. In **Authentication → Providers** attiva ciascun provider con il suo ID e segreto. In **URL Configuration** aggiungi gli indirizzi HTTPS completi di `account.html` e `account.html?foto` del sito e dell’ambiente di prova. [Procedura per Google e Facebook](apertura.md#google-e-facebook) Usa `VITE_SUPABASE_PROVIDERS=google,facebook` quando entrambi sono attivi. [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook)
 3. Esegui il collaudo con un’origine HTTPS di prova e abilita quella origine nel CORS del bucket di prova. Applica le [migrazioni e la funzione](#servizi-online) nell’ambiente usato per il collaudo.
-4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di GitHub. Esegui **Pubblica Cosenza3d** da `main`. Il workflow mostra il link al codice in **Contribuisci** quando il repository sorgente è pubblico.
+4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di GitHub. Esegui **Pubblica Cosenza3d** da `main`.
 
 ### Collaudo su Android, iPhone e servizi online
 
 Usa Chrome su un Android fisico e Safari su un iPhone fisico. Annota modello, versione del sistema e del browser, esito e codice delle sole schede fittizie.
 
-1. Apri **Contribuisci**, scegli un luogo e tocca **Segnala un errore**. Scrivi un testo, accedi con il codice ricevuto per email e controlla che luogo e testo tornino nella scheda. Ripeti l’accesso con ciascun provider social abilitato.
+1. Apri **Fotografa la città**, scegli un luogo e prepara una serie. Accedi con il codice ricevuto per email e controlla che le foto e la scelta dell’edificio tornino nella bozza. Ripeti l’accesso con ciascun provider social abilitato.
 2. Apri **Fotografa la città**. Prova la fotocamera e la selezione di immagini dalla libreria, nega la posizione, ruota lo schermo e invia una serie. Prova anche un file non supportato e controlla che l’errore permetta di scegliere un altro file.
 3. Interrompi la connessione durante un invio e riprova dalla stessa scheda. Controlla il codice e verifica in **I miei contributi** che esista una sola proposta.
 4. Sul bucket di prova verifica che gli scatti dal vivo arrivino come un solo file senza metadati e quelli dalla galleria come originale e copia. Controlla che il caricamento con lo stesso URL venga rifiutato dopo 15 minuti e che il link di lettura del revisore scada dopo 5. Riprova dal sito per ottenerne di nuovi. Tieni i link temporanei fuori dalle catture e dai rapporti. Elimina i dati di prova al termine.

@@ -1,6 +1,6 @@
 # Cosenza3d
 
-**[Visita il sito di Cosenza3d](https://carlolucibello.github.io/cosenza3d-play/)** · [Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Contribuisci](https://carlolucibello.github.io/cosenza3d-play/contribuisci.html)
+**[Visita il sito di Cosenza3d](https://carlolucibello.github.io/cosenza3d-play/)** · [Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Fotografa la città](https://carlolucibello.github.io/cosenza3d-play/fotografa.html)
 
 Esplora Cosenza in volo o a piedi direttamente nel browser. Pilota un drone sul centro storico, lungo Corso Mazzini, su Città 2000, lungo via degli Stadi, a nord fino a Vaglio Lise e a Rende, e a est fino a Casali e al cimitero, oppure scendi a terra e percorri i vicoli fino a Piazza Duomo.
 
@@ -22,7 +22,7 @@ In volo il mirino indica la direzione in cui il drone avanza a quota costante. S
 
 Se sei a Cosenza, apri la **mappa** con **M** o tocca la minimappa, scegli **Localizzami a piedi** e consenti al browser di leggere la posizione. Parti dal punto rilevato o, se c’è un ostacolo, da un punto libero entro 45 m. Il gioco indica la precisione della posizione e l’eventuale spostamento. Fuori dall’area esplorabile o se la ricerca fallisce, resti dove eri.
 
-Il gioco legge la posizione una volta per ogni richiesta e la converte sul dispositivo. Serve HTTPS o `localhost`. Per confrontare la vista con una foto, orientati verso il soggetto e scegli **Pausa → Segnala qui**. La scheda include la posizione e la direzione nel gioco. Puoi poi [allegare una foto](#contribuire-alla-ricostruzione).
+Il gioco legge la posizione una volta per ogni richiesta e la converte sul dispositivo. Serve HTTPS o `localhost`. Per fotografare un luogo che stai esplorando scegli **Pausa → Fotografa qui**. La [raccolta](#contribuire-alla-ricostruzione) apre la mappa sulla posizione nel gioco.
 
 [Localizzami sulla mappa](docs/volo/localizzami-mappa.jpg) · [Esempio con posizione simulata a Piazza Bilotti](docs/volo/localizzami-bilotti.jpg)
 
@@ -99,7 +99,7 @@ Dal centro storico puoi risalire il Crati verso est. Nella mappa scegli **Casali
 | P / Esc | Metti in pausa o riprendi |
 | F / ? | Schermo intero, dove disponibile / guida ai comandi |
 
-Quando apri il gioco da un collegamento del sito, per esempio **Gioca**, parte **a schermo intero** nei browser che lo permettono. Per uscire premi F o Esc. Dalla pagina delle segnalazioni il gioco si apre nella finestra, così tornando indietro ritrovi la scheda che stavi scrivendo.
+Quando apri il gioco da **Gioca** nella home parte **a schermo intero** nei browser che lo permettono. Per uscire premi F o Esc.
 
 ### Da telefono
 
@@ -145,27 +145,13 @@ npm run preview -- --host 0.0.0.0
 
 ## Contribuire alla ricostruzione
 
-Dal sito apri **Contribuisci** e scegli da dove cominciare.
+Apri **Fotografa la città** per consultare le viste disponibili e contribuire con la fotocamera o la galleria. In **I miei contributi** trovi le serie inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. [Privacy e condizioni d’uso](privacy.html) · [Come funziona la raccolta](docs/raccolta.md)
 
-- **Trova cosa fotografare** porta alla mappa dei luoghi che hanno bisogno di foto.
-- **Fotografa la città** apre la mappa, la fotocamera e la galleria per inviare le foto.
-- **Segnala un errore o un’idea** raccoglie correzioni, problemi tecnici e suggerimenti.
-
-![Pagina Contribuisci, con le tre strade e la mappa fotografica](docs/volo/sito-contribuisci.jpg)
-
-La mappa mostra i 124 settori dell’atlante. I numeri indicano le foto frontali e di scorcio dei soggetti localizzati in ciascun settore. Ingrandisci uno dei riquadri per distinguere le sagome degli isolati censiti in base alle viste mancanti. Gli altri edifici sono in grigio. Il filtro **Dove servono foto** evidenzia i settori senza riprese da terra o con soggetti da documentare.
-
-Attiva **Punti di scatto** per vedere dove sono state riprese le foto con una posizione pubblicata. Quando la direzione è documentata, la freccia indica verso dove puntava la fotocamera. Seleziona un punto per aprire il riferimento e la fonte.
-
-I riferimenti con **Posizione di zona** aprono un’inquadratura di orientamento. Per precisare il soggetto puoi partire dai riferimenti fotografici o dal sopralluogo suggerito nella scheda.
-
-![Mappa dei riferimenti fotografici, con la copertura dei settori di Cosenza](docs/volo/sito-mappa.jpg)
-
-Seleziona un luogo per consultare le fonti, vedere la stessa zona nel gioco, aprire **Fotografa qui** o segnalare un errore. Dal gioco usa **Pausa → Segnala qui** per includere posizione, direzione e modalità della vista corrente in una segnalazione. La segnalazione è solo testo: si invia come ospite o con un account, e con la raccolta spenta si scarica o si copia. Per le foto c’è un solo percorso, **Fotografa la città**. In **I miei contributi** trovi le schede inviate, lo stato della revisione e quante foto sono state approvate o usate nel gioco. [Privacy e condizioni d’uso](privacy.html) · [Come funziona la raccolta](docs/raccolta.md)
+Per correzioni, problemi di gioco e idee usa le [issue pubbliche di Cosenza3d](https://github.com/CarloLucibello/cosenza3d-play/issues).
 
 ### Fotografare un palazzo o una strada
 
-Da [Fotografa la città](fotografa.html) puoi iniziare senza account. Consenti la posizione per centrare la mappa o tocca un palazzo. Quelli in ambra hanno bisogno di foto. La fotocamera richiede HTTPS o `localhost`. Evita volti, targhe e interni privati. Agli attraversamenti fermati e abbassa il telefono. Per il metodo di ripresa segui la [guida alle riprese](docs/riprese.md).
+Da [Fotografa la città](fotografa.html) puoi iniziare senza account. Consenti la posizione per centrare la mappa o tocca un palazzo. Tocca la legenda sotto la mappa per aprire **Come leggere la mappa**. La guida spiega i colori degli edifici, i pallini e il tratteggio arancione delle vie prioritarie. Puoi inviare foto anche delle altre vie. Tocca un pallino per leggere la scheda di un luogo o di un isolato, consultare le fonti e, quando disponibile, vedere il soggetto nel gioco. Una foto dell’isolato documenta il soggetto della scheda e può lasciare da censire i singoli edifici. La fotocamera richiede HTTPS o `localhost`. Evita volti, targhe e interni privati. Agli attraversamenti fermati e abbassa il telefono. Per il metodo di ripresa segui la [guida alle riprese](docs/riprese.md).
 
 - **Libera** parte con uno scatto. Puoi aggiungere un altro angolo.
 - **Palazzo** ti guida in quattro viste, da sinistra, di fronte, da destra e vicino al piano terra. **Strada** propone una passeggiata di 100 m. Con un buon segnale GPS il telefono può scattare mentre ti sposti, ogni 2–3 m in Strada e quando ti fermi in Palazzo. Puoi sempre scattare a mano e terminare prima.
@@ -175,7 +161,7 @@ Per una passeggiata di confronto, scegli **Strada** e attiva **Riserva la passeg
 
 Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La bozza resta nel browser per sette giorni. Se l’invio è disattivato scarichi uno ZIP privato di copie JPEG e metadati. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche)
 
-Quando servono foto in vie precise la pagina le propone sotto il titolo e le segna sulla mappa.
+Quando servono foto in vie precise la pagina le propone sotto il titolo e le segna sulla mappa con un tratteggio arancione.
 
 ### Curare la raccolta
 
