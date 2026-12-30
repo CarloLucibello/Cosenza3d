@@ -67,7 +67,7 @@ export function quadcopter() {
     return r<.12?0:.1+.6*along**16+.2*Math.max(0,1-Math.abs(r-.96)/.06)
   }
   const veil=new THREE.Mesh(paint(new THREE.RingGeometry(.012,.13,72,12).rotateX(-Math.PI/2),'#eef3f6',blade),
-    new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide}))
+    new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true}))
   for (const rotor of rotors) rotor.add(veil.clone())
   drone.scale.setScalar(scale)
   return Object.assign(drone,{
