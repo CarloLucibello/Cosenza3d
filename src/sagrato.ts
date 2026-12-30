@@ -26,8 +26,9 @@ export const treads = 16
 
 // Heights every 1.5 m, in steps of 5 cm.
 const step = 1.5, margin = 3
-type Quote = { west: number, near: number, rows: number[][] }
-const quote = (west: number, near: number, base: number, rows: string[]): Quote => ({ west, near, rows: rows.map(row => row.match(/../g)!.map(v => base + Number(v) / 20)) })
+type Quote = { west: number, near: number, wall: number, rows: number[][] }
+/** `wall` is how much sooner the heights hold on the left side. */
+const quote = (west: number, near: number, base: number, rows: string[], wall = 1): Quote => ({ west, near, wall, rows: rows.map(row => row.match(/../g)!.map(v => base + Number(v) / 20)) })
 /** The square. Under the steps and the planters the ground stays 40 cm below them. */
 const square = quote(-9, -3, 240, [
   '686868686868686868614842322419', '686868686868686867594842332722', '686868686868686868682222222214',
@@ -44,13 +45,14 @@ const street = quote(9, -30, 239, [
   '2525252524242424', '2727272626262626', '2929292727272727', '3030302827292827',
   '3030302928292929', '3232322929303030', '3333333030313131', '3434343131323233',
   '3434343232333434', '3434343434343535', '3636363535353636', '3838383636363636',
-])
+], 6)
 
-const inset = ({ west, near, rows }: Quote, x: number, d: number) => Math.min(x - west, west + step * (rows[0].length - 1) - x, d - near, near + step * (rows.length - 1) - d)
+const inset = ({ west, near, wall, rows }: Quote, x: number, d: number) => Math.min((x - west) * wall, west + step * (rows[0].length - 1) - x, d - near, near + step * (rows.length - 1) - d)
 /** Where the ground needs more points than one every 5 m. */
 export const besideChurch = (x: number, z: number) => {
   const [a, d] = churchLocal(x, z)
-  return inset(square, a, d) > 0 && d > -1 || inset(street, a, d) > 0 && a > 10.5
+  // A cell with its middle under the houses may still reach the street.
+  return inset(square, a, d) > 0 && d > -1 || a > 8.2 && inset(street, Math.max(a, 9.5), d) > 0
 }
 
 export function churchGround(x: number, z: number, terrain: number): number {
