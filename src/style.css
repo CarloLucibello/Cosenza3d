@@ -18,14 +18,14 @@ button:active{filter:brightness(.91)}
 .icon{width:44px;padding:0}
 .glass,.mark span{background:var(--panel);border:1px solid #ffffff30;box-shadow:var(--shadow);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px)}
 .primary{background:var(--gold);color:var(--ink);box-shadow:var(--shadow);font-size:15px;letter-spacing:-.25px}
-@media (hover:hover){.primary:hover{background:#ffdf86}.glass:is(button):hover,.mark:hover span{background:#233b4c}.icon:not(.glass):hover,.link:hover{background:#ffffff1a}#mini:hover{border-color:var(--gold)}}
+@media (hover:hover){#point button:not(:disabled):hover{background:#ffffff14}.primary:hover{background:#ffdf86}.glass:is(button):hover,.mark:hover span{background:#233b4c}.icon:not(.glass):hover,.link:hover{background:#ffffff1a}#mini:hover{border-color:var(--gold)}}
 header,.brand,.actions,.flight-actions,#meters,#meters>div{display:flex;align-items:center}
 header{position:absolute;inset:var(--top) var(--edge) auto;justify-content:space-between}
 .brand{gap:13px;text-shadow:0 2px 12px #11263169}
 .brand>svg{width:43px;height:43px;color:var(--gold);filter:drop-shadow(0 2px 6px #1126315c)}
 h1{font-size:25px;line-height:1.12;letter-spacing:-1.1px;font-weight:800}
 h1 span{font-weight:550}
-#mode{font:500 11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-top:6px}
+#mode{font:500 11px var(--mono);letter-spacing:1.6px;text-transform:uppercase;display:flex;align-items:center;gap:7px;margin-top:6px;text-shadow:0 1px 3px #0b1d2ae6,0 0 9px #0b1d2ab3}
 #caption{position:absolute;left:50%;top:9%;transform:translateX(-50%);width:max-content;max-width:86vw;font-size:clamp(23px,3.4vw,44px);font-weight:800;letter-spacing:-.035em;line-height:1.15;text-align:center;text-shadow:0 2px 5px #0b1d2a8c,0 3px 32px #0b1d2ab0}
 #hud>*{transition:opacity .6s}
 #hud.outside>:not(.stick,#caption){opacity:0;transition:none}
@@ -58,6 +58,9 @@ h1 span{font-weight:550}
 .north{left:10px;right:auto;font:500 12px var(--mono);height:22px;width:20px;padding:4px}
 .north:before{content:'';position:absolute;left:7px;top:-3px;border:3px solid transparent;border-top:0;border-bottom:4px solid var(--gold)}
 .location{display:flex;gap:6px;align-items:center;position:absolute;inset:auto 0 0;background:linear-gradient(transparent,#0b1926e6 70%);padding:24px 12px 10px;color:white;font-size:13px;letter-spacing:.1px}
+.location>span{min-width:0;text-align:left}
+#address{display:block;font-size:11px;line-height:1.3;font-weight:600;color:#dbe5ec;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#address:empty{display:none}
 .location svg{width:16px;height:16px;color:var(--gold);stroke-width:2}
 #info{height:22px;position:absolute;bottom:calc(var(--bottom) - 24px);left:var(--edge);font-size:10px;font-weight:650;text-shadow:0 1px 5px #000;gap:4px;padding:0 2px;color:#ffffffef}
 #info svg{width:13px;height:13px}
@@ -178,6 +181,17 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   .results #resume{grid-column:1/-1}
 }
 #atlas{cursor:pointer;width:100%;height:auto;max-height:43dvh;object-fit:contain;border-radius:13px;margin:0 auto 10px}
+#atlas{touch-action:none;-webkit-touch-callout:none}
+#point{display:grid;gap:2px;margin-top:8px;padding-top:8px;border-top:1px solid #ffffff24}
+#point small{font-size:12px;color:#b9cad5}
+#point button{height:30px;padding:0 6px;margin:0 -6px;border-radius:8px;justify-content:space-between;font-size:14px;font-weight:650;text-align:left}
+#point button:last-child{font:500 13px var(--mono)}
+#point button:disabled{cursor:default;color:#b9cad5}
+#point button:disabled svg{visibility:hidden}
+#point svg{width:17px;height:17px;color:var(--gold)}
+#point b{font-weight:inherit;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#panel.atlas #content{position:relative}
+#spot{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;border:2px solid #fff;background:#ffcf5466;box-shadow:0 0 0 1.5px #12212b,0 1px 6px #000;pointer-events:none}
 #areas,#travel{grid-column:1/-1;display:flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:13px;background:#0d1921}
 #areas button,#travel button{flex:auto;font-size:13px;padding:4px 8px;height:auto;min-height:36px;border-radius:10px;color:#c5d3d9}
 #areas button[aria-pressed=true],#travel button[aria-pressed=true]{background:#344959;color:var(--gold)}
@@ -185,7 +199,7 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
 #travel svg{height:18px;width:18px}
 #travel button:last-child[aria-pressed=true]{color:#9df4c8}
 #destinations{min-width:0}
-#locations{max-height:52dvh;overflow:auto}
+#locations{max-height:min(52dvh,calc(96dvh - 392px));overflow:auto}
 .stick,.touch-only{display:none}
 @media (max-width:980px){
   :root{--edge:19px}
@@ -349,11 +363,19 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   .atlas h2{font-size:17px}
   .atlas .link{padding:4px 3px;min-height:33px;gap:6px}
   .atlas #resume{display:none}
+  #point{gap:0;margin-top:4px;padding-top:4px}
+  #point small{font-size:11px;line-height:14px}
+  #point button{height:25px;font-size:13px}
+  #point button:last-child{font-size:12px}
+}
+@media (max-width:620px) and (max-height:480px) and (orientation:landscape){
+  #areas button{font-size:11px;padding:2px 4px}
+  #point small{display:none}
 }
 @media (min-width:560px) and (max-height:480px) and (orientation:landscape){
   .atlas #content{grid-template-rows:auto auto minmax(0,1fr);max-height:calc(96dvh - 62px)}
   #atlas,#destinations{min-height:0;max-height:100%}
-  #destinations{display:grid;grid-template-rows:auto minmax(0,1fr)}
+  #destinations{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
   #locations{max-height:round(down,100%,33px)}
 }
 @keyframes demo{0%,36%,64%,100%{transform:none}14%{transform:translateY(-62%)}50%{transform:none}78%{transform:translateX(62%)}}
