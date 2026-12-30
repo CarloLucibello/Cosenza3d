@@ -27,7 +27,7 @@ test('La luna sta di fronte al sole: sale dopo il tramonto e a mezzanotte è alt
 })
 
 test('Fra un’ora e l’altra la luce non salta e di giorno resta quella piena',()=>{
-  const full={...hourAt(13,{}),dusk:0,mirror:[1,1,1]}
+  const full={...hourAt(12,{}),dusk:0,mirror:[1,1,1]}
   assert.equal(hourAt(fullDay,full),full)
   for (let h=0;h<24;h+=1/12) {
     const [a,b]=[h,h+1/12].map(hour=>hourAt(degrees(sunAt(hour))[0],full))
