@@ -139,6 +139,14 @@ const ageing={
     float tint=.86+.25*speck(floor(course));
     diffuseColor.rgb*=mix(1.,tint,detail);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.19,1.29,1.34),.75*joint*detail);`,
+  courses:`
+    // Brick cladding in bands of 25 cm, each closed by a recessed course. A line thinner than a pixel keeps its average weight.
+    vec3 n=cross(dFdx(vSpot),dFdy(vSpot));
+    vec2 cell=vec2(dot(vSpot.xz,normalize(vec2(n.z,-n.x)+1e-6)),vSpot.y)/.25, pixel=fwidth(cell);
+    vec2 half_=vec2(.025,.085), joint=1.-smoothstep(half_,half_+pixel,.5-abs(fract(cell)-.5));
+    joint=mix(joint*2.*half_/(2.*half_+pixel),2.*half_,smoothstep(.4,.9,pixel));
+    float tint=mix(.93+.14*speck(vec2(floor(cell.x*.5),floor(cell.y))),1.,smoothstep(.3,.8,pixel.y));
+    diffuseColor.rgb*=tint*(1.-vec3(.40,.43,.45)*joint.y)*(1.-.22*joint.x);`,
   plaster:`
     vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=n.x>n.z?vSpot.z:vSpot.x;

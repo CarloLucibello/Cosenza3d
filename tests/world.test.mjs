@@ -325,21 +325,21 @@ test('Il sagrato di San Giovanni sale fino al portone e la cuspide ferma il volo
 test('La scala di Santa Teresa emerge dal terreno lungo tutta la facciata',()=>{
   const church=scene.getObjectByName('santa-teresa'), ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
   church.updateMatrixWorld(true)
-  for (const z of [-1004,-991,-981]) {
-    const front=-709.03+.045*(z+991)
-    for (let i=0;i<9;i++) {
-      const x=front+.1+(i+.6)*.85, y=footway(x,z)
+  for (const z of [-1002,-991,-984.8]) {
+    const front=-709.03+.045*(z+991), steps=Array.from({length:11},(_,i)=>front+4.4+(i+.6)*.9)
+    for (const [i,x] of [front+2.5,...steps].entries()) {
+      const y=footway(x,z)
       ray.ray.origin.set(x,251,z)
       const hit=ray.intersectObject(church,true)[0]
       assert.ok(hit && Math.abs(hit.point.y-y)<.001,`pedata ${i+1}, z=${z}`)
       assert.ok(y>ground(x,z)+.02)
     }
-    const x=front+8.45, end=front+.8, person=pedestrian(), dt=(x-end)/(20/3.6)/60
+    const x=front+15, end=front+.8, person=pedestrian(), dt=(x-end)/(20/3.6)/60
     assert.ok(person.land({x,z,heading:270,pitch:0}))
     assert.deepEqual([person.pose.x,person.pose.z],[x,z])
     const low=person.pose.y
     for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
-    assert.ok(Math.abs(person.pose.x-end)<.001 && person.pose.y>low+.9,`salita z=${z}`)
+    assert.ok(Math.abs(person.pose.x-end)<.001 && person.pose.y>low+2,`salita z=${z}`)
     person.pose.heading=90
     for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
     assert.ok(Math.abs(person.pose.x-x)<.001 && Math.abs(person.pose.y-low)<.001,`discesa z=${z}`)
