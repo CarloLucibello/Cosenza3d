@@ -14,16 +14,13 @@
     "preview": "vite preview",
     "riferimenti": "node --experimental-strip-types scripts/riferimenti.mjs",
     "confronti": "node --experimental-strip-types scripts/confronti.mjs",
-    "facciate": "node --experimental-strip-types scripts/facciate.mjs",
     "metro": "node --experimental-strip-types scripts/metro.mjs",
-    "isolati": "node --experimental-strip-types scripts/isolati.mjs",
-    "serie": "node --experimental-strip-types scripts/serie.mjs",
-    "foto-citta": "node --experimental-strip-types scripts/serie/ricognizione.mjs",
+    "regia": "node --experimental-strip-types --no-warnings scripts/regia.mjs",
     "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:flight": "node scripts/flight-check.mjs",
     "check:ios-web": "node scripts/ios-check.mjs",
-    "check:site": "node scripts/site-check.mjs && node --experimental-strip-types tests/fotografa-browser.mjs && node --experimental-strip-types tests/revisione-browser.mjs",
+    "check:site": "node scripts/site-check.mjs && node --experimental-strip-types tests/fotografa-browser.mjs && node --experimental-strip-types tests/regia-browser.mjs",
     "check:collection": "node scripts/collection-check.mjs"
   },
   "dependencies": {

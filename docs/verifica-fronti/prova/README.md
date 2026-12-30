@@ -1,5 +1,7 @@
 # Tre fronti nuovi, prova del 28 dicembre 2026
 
+> I comandi citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../../regia.md).
+
 **Nell'archivio storico i revisori hanno preferito la lettura manuale.** Il confronto sui tre casi della [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) resta documentazione della prova originale; il caso Riforma è escluso da misure e confronti ripetibili. Sui due casi ancora utilizzabili i revisori hanno preferito la scheda manuale. Nessuna delle sei versioni storiche ha superato la prima revisione. Il campione non dimostra un vantaggio generale per uno dei due metodi.
 
 **Archivio storico, non ripetibile integralmente.** Il caso Riforma usava `qc-286057`, una schermata Street View. La foto è stata rimossa dal catalogo e dai manifesti attivi. Conserviamo tempi, schede e giudizi della prova originale per documentare il lavoro già svolto; non usare i relativi conteggi per calibrare modelli o valutare nuove versioni. Gli altri due casi restano ripetibili.

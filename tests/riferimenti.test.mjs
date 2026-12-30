@@ -6,7 +6,6 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { catalogo, copertura, indice, mappa, scarica, verifica } from '../scripts/riferimenti.mjs'
 import { griglia, settore } from '../scripts/settori.mjs'
-import { render } from '../scripts/galleria.mjs'
 import { aggiorna, leggiCoppie, markdown, seleziona } from '../scripts/confronti.mjs'
 
 test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', () => {
@@ -80,19 +79,6 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
   assert.deepEqual([...cells[0].ground], ['fronte', 'lato'])
   assert.deepEqual([...cells[55].ground], ['lato'])
   assert.equal(cells.flatMap(c => c.places).length, 4)
-})
-
-test('una galleria parziale collega fra loro solo i luoghi e i settori scaricati', () => {
-  const shots = [{ ...photo, kind: 'frontale', path: 'a.jpg', date: '2024' }]
-  const house = { ...place, punto: [100, 100], id: 'corso_casa', shots }
-  const block = { ...house, id: 'atlante_h7', key: 'h7', nome: 'H7', shots: [{ ...shots[0], kind: 'alto' }] }
-  const subjects = { id: 'corso', name: 'Corso', places: [house] }
-  const atlas = { id: 'atlante', name: 'Atlante', places: [block] }
-  assert.doesNotMatch(render([subjects], 1), /#atlante_/)
-  const html = render([subjects, atlas], 2)
-  assert.match(html, /href="#atlante_h7"/)
-  assert.match(html, /Nel settore<\/h3><a href="#corso_casa"/)
-  assert.doesNotMatch(html, /#atlante_a1/)
 })
 
 test('una foto può mostrare due isolati, le viste storiche e dall’alto non completano la coppia', () => {

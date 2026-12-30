@@ -20,7 +20,7 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 - **Ospiti** non leggono e non scrivono direttamente nel database.
 - **Chi ha un account** modifica il proprio profilo e legge i propri contributi, senza la nota interna e i percorsi in R2.
 - **La funzione `contributi`** è l’unica a registrare gli invii.
-- **I responsabili** cambiano `stato` dalla [pagina di revisione](#revisionare-i-contributi) e `nota_interna` da Supabase Studio.
+- **I responsabili** cambiano `stato` dalla [Regia](regia.md) e `nota_interna` da Supabase Studio.
 
 Quando cambi il testo del consenso in `fotografa.html`, aggiungi la nuova versione a `testi_consenso` con una migrazione. Il collaudo confronta il testo `2026-12-28-serie` con la pagina.
 
@@ -94,14 +94,13 @@ La ripresa è disponibile per sette giorni dalla registrazione. La pulizia orari
 
 ## Revisionare i contributi
 
-Si fa da `account.html?revisione`, anche dal telefono. Supabase Studio serve solo per abilitare i revisori e per la nota interna.
+Si fa dalla [Regia](regia.md), con `npm run regia`. Supabase Studio serve solo per abilitare i revisori e per la nota interna.
 
 1. **Abilita il revisore.** In Supabase Studio apri **Authentication → Users** e copia l’ID dell’account Cosenza3d. Nel **Table Editor** aggiungi una riga in `revisori` con quell’ID nel campo `utente`. Rimuovi la riga per bloccare il rilascio di nuovi link all’account. Chi non è abilitato legge «Questo account non è abilitato alla revisione.»
-2. **Apri l’elenco.** Accedi con l’account abilitato. Ogni scheda mostra luogo, tipo o modo, data, codice, stato, credito, descrizione e numero di foto, con i link **Vedi nel gioco** e **Vedi nell’atlante** quando ci sono. **Da rivedere** elenca i contributi `ricevuto` e `in_revisione`, dal più recente. **Tutti** aggiunge approvati e respinti. **Carica altri** ne mostra altri 50. In alto, «Archivio» dice quanto spazio occupano le foto rispetto al tetto di 50 GB e diventa rosso oltre l’80%.
-3. **Guarda le foto.** **Apri** mostra le copie JPEG una per volta, con **Indietro** e **Avanti**. Il sito scarica solo la foto che stai guardando e libera la precedente. **Scarica originale** salva il file con i metadati ricevuti. Per una serie di **Fotografa la città** c’è anche **Scarica serie in ZIP**, con i JPEG e `serie.json` con le coordinate disponibili. Lo ZIP esclude originali, profilo, crediti e link firmati. Conservalo in privato e oscura volti e targhe prima della [lettura assistita](serie.md). Ogni lettura usa un link firmato di cinque minuti che il sito non mostra e non conserva. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
-4. **Cambia lo stato.** **In revisione**, **Approva** e **Respingi** aggiornano la scheda senza ricaricare l’elenco. **Respingi** chiede conferma. Chi ha inviato legge lo stato e i conteggi in **I miei contributi**. Una scheda con il caricamento incompleto non compare: compare quando arriva l’ultima foto.
-5. **Quando il contributo entra nel gioco** aggiungilo all’elenco dei [contributi usati](#avvisare-chi-ha-contribuito): lo stato e le righe di `utilizzi` si aggiornano da soli. Se il contributo è respinto il job lo segnala e non scrive a nessuno. Per i crediti usa `foto.credito`, salvato al momento dell’invio.
-6. **In Studio** cerca il `codice` in `contributi` per scrivere osservazioni in `nota_interna`.
+2. **Collega la Regia.** Nella sezione **Foto** scrivi l’email dell’account abilitato e il codice ricevuto. Compaiono uno alla volta gli invii `ricevuto` e `in_revisione`, dal più recente, con luogo, modo, data, codice, credito e descrizione. **Nel gioco** apre la vista collegata, **Originale** scarica il file con i metadati ricevuti.
+3. **Approva o respingi.** Approvando, la Regia scarica le copie di revisione in una cartella privata e legge i muri. Chi ha inviato vede stato e conteggi in **I miei contributi**. Una scheda con il caricamento incompleto compare quando arriva l’ultima foto. Ogni file si legge con un link firmato di cinque minuti che la Regia non mostra e non conserva. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
+4. **Quando il contributo entra nel gioco** la Regia lo aggiunge all’elenco dei [contributi usati](#avvisare-chi-ha-contribuito). Fallo a mano se la modifica nasce altrove: lo stato e le righe di `utilizzi` si aggiornano da soli. Se il contributo è respinto il job lo segnala e non scrive a nessuno. Per i crediti usa `foto.credito`, salvato al momento dell’invio.
+5. **In Studio** cerca il `codice` in `contributi` per scrivere osservazioni in `nota_interna`.
 
 Per un rilievo ricevuto le foto compaiono in ordine di scatto. Tieni da parte quelle con ruolo `verifica` per confrontare il risultato finale. Misure, lacune e condizioni d’uso dei rilievi manuali già inviati stanno nella riga di `contributi`. L’elenco dei contributi usati registra un utilizzo per ogni foto di rilievo e per ogni elemento indicato. Le foto di verifica restano fuori.
 
@@ -274,7 +273,7 @@ Vite richiede queste informazioni e un indirizzo API HTTPS per una raccolta onli
 ### Accesso e pubblicazione
 
 1. In Supabase Auth configura un servizio SMTP per le email di accesso. Copia il [modello del codice](../supabase/templates/codice.html) in **Confirm sign up** e **Magic link** e prova entrambi gli invii. Il modulo accetta codici numerici da 6 a 10 cifre. [SMTP personalizzato](https://supabase.com/docs/guides/auth/auth-smtp) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
-2. Crea un client OAuth web con Google e un’app con Facebook Login. Nei due servizi registra `https://<codice-progetto>.supabase.co/auth/v1/callback`. In **Authentication → Providers** attiva ciascun provider con il suo ID e segreto. In **URL Configuration** aggiungi gli indirizzi HTTPS completi di `account.html`, `account.html?revisione` e `account.html?foto` del sito e dell’ambiente di prova. [Procedura per Google e Facebook](apertura.md#google-e-facebook) Usa `VITE_SUPABASE_PROVIDERS=google,facebook` quando entrambi sono attivi. [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook)
+2. Crea un client OAuth web con Google e un’app con Facebook Login. Nei due servizi registra `https://<codice-progetto>.supabase.co/auth/v1/callback`. In **Authentication → Providers** attiva ciascun provider con il suo ID e segreto. In **URL Configuration** aggiungi gli indirizzi HTTPS completi di `account.html` e `account.html?foto` del sito e dell’ambiente di prova. [Procedura per Google e Facebook](apertura.md#google-e-facebook) Usa `VITE_SUPABASE_PROVIDERS=google,facebook` quando entrambi sono attivi. [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook)
 3. Esegui il collaudo con un’origine HTTPS di prova e abilita quella origine nel CORS del bucket di prova. Applica le [migrazioni e la funzione](#servizi-online) nell’ambiente usato per il collaudo.
 4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di GitHub. Esegui **Pubblica Cosenza3d** da `main`. Il workflow mostra il link al codice in **Contribuisci** quando il repository sorgente è pubblico.
 

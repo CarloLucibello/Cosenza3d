@@ -1,5 +1,7 @@
 # Misurare il lavoro di ricostruzione delle facciate
 
+> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../regia.md).
+
 La [prova storica del 28 dicembre 2026](prova/README.md) ha confrontato la lettura manuale con le proposte di posa e aperture della [#93](https://github.com/CarloLucibello/Cosenza3d/issues/93) su tre casi. Quello della Riforma usava una schermata Street View ed è escluso dalle misure e dai controlli ripetibili attuali. Sui due casi ancora utilizzabili i revisori hanno preferito la lettura manuale e nessun fronte ha superato la prima revisione. Il raddoppio dei fronti approvati per ora previsto dalla [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) resta da dimostrare. Le [catture prima e dopo](../volo/tre-fronti/README.md) documentano il lavoro successivo ai giudizi storici.
 
 [Foto e limiti di ogni caso](scelta.md) · [Manifesto delle viste](fronti.json) · [Procedura per il confronto e i tempi](metodo.md)

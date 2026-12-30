@@ -42,7 +42,7 @@ jobs:
       - name: Vede se cambiano le pagine del sito
         id: sito
         run: |
-          if git diff --name-only HEAD^1 HEAD | grep -qE '^([a-z]+\.html|src/site/|scripts/(site-check|browser|atlante-web|riferimenti|settori|copertura-raccolta)\.mjs|tests/.*-browser\.mjs|vite\.config\.ts|package(-lock)?\.json|\.github/|docs/riferimenti/)'; then
+          if git diff --name-only HEAD^1 HEAD | grep -qE '^([a-z]+\.html|src/site/|scripts/(site-check|browser|atlante-web|riferimenti|settori|copertura-raccolta)\.mjs|scripts/(regia|facciate|serie)/|tests/(.*-browser|regia-.*)\.mjs|public/data/(vie|richieste-foto)\.json|vite\.config\.ts|package(-lock)?\.json|\.github/|docs/riferimenti/)'; then
             echo cambia=si >> "$GITHUB_OUTPUT"
           fi
       - if: steps.sito.outputs.cambia == 'si'

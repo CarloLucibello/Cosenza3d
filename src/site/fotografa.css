@@ -25,6 +25,10 @@ body.capture { min-height: 100dvh }
 .capture .eyebrow { color: #296653 }
 .capture h1 { font-size: clamp(1.9rem, 3vw, 2.45rem); letter-spacing: -.05em }
 #tip { color: #40545c; font-size: 1rem; line-height: 1.45 }
+#street-card { display: grid; gap: 6px; font-size: .9rem }
+#street-card div { display: flex; flex-wrap: wrap; gap: 6px }
+#street-card button { min-height: 44px; padding: 6px 14px; border: 1.5px solid #af721f; border-radius: 99px; background: #fbf4e3; font-weight: 700 }
+#street-card button[aria-pressed="true"] { background: #edbe6b }
 #place-card { display: grid; gap: 2px; padding: 9px 12px; border-left: 4px solid #edbe6b; border-radius: 0 8px 8px 0; background: #fbf4e3; font-size: .9rem; line-height: 1.4 }
 #place-name { font-size: 1rem }
 #place-note { color: var(--muted); font-size: .82rem }

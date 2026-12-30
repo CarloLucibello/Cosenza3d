@@ -14,10 +14,8 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 |---|---|
 | `npm run check:world` | Controlla geometrie, collisioni e pilotaggio in Node. |
 | `npm run riferimenti` | Controlla il [catalogo fotografico](docs/riferimenti/README.md) e rigenera l’[indice](docs/riferimenti/indice.md) e l’[atlante](docs/riferimenti/atlante/README.md). |
-| `npm run facciate` | Ricava le aperture di un muro dalle foto, le fa correggere e le esporta per il generatore. [Guida](docs/facciate.md) |
+| `npm run regia` | Apre la pagina di chi cura il gioco: foto ricevute, muri letti dalle foto, vie da fotografare, pubblicazione. [Guida](docs/regia.md) |
 | `npm run metro` | Cattura le viste fisse su cui si giudicano gli strati e prepara la prova alla cieca. [Guida](docs/strati/README.md) |
-| `npm run isolati` | Controlla più tratti nella stessa foto e prepara le schede in cache. [Guida](docs/verifica-fronti/isolati/README.md) |
-| `npm run foto-citta` | Mostra quali parti di una strada sono già nelle foto, che cosa riprendere e quale file disegna ogni muro. [Guida](docs/foto-citta/README.md) |
 | `npm run build` | Controlla i tipi e genera il sito statico in `dist/`. |
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
 | `npm run check:site` | Collauda le pagine del sito su desktop e touch dopo la build. |
@@ -55,7 +53,7 @@ Per un confronto visivo, apri il gioco con `?check=1&tour&hud=0` per seguire il 
 - `src/district.ts` raccoglie edifici, ponti e luoghi di ciascuna delle zone nord, est e di Rende in un gruppo, `src/west.ts` quelli della zona ovest in due. Oltre 2600 m sul computer, e sul telefono oltre 900 m a nord e a Rende, 800 m a ovest e 400 m a est, li sostituiscono blocchi semplici con gli stessi colori, per non appesantire i voli sul centro.
 - Le schede degli edifici generici guidano le facciate in `src/buildings.ts` e `src/palazzi.ts`. Ogni muro generato ha un `Prospetto` ([formato e letture da foto](docs/prospetti.md)) e lo shader di `src/prospettoShader.ts` disegna le sue campate; le famiglie del centro storico restano dipinte in `src/facciate.ts`. Per le scritte dei luoghi a ovest usa `sign` o `poster` di `src/places/ovest/insegne.ts`. Stanno tutte su una texture e si disegnano insieme. [Facciate per epoca](docs/places/facciate-per-epoca.md)
 - Il suolo di Piazza Duomo, le due scalinate e il selciato sono in `src/duomo/piazza.ts` e `src/duomo/selciato.ts`, le case attorno in `src/places/piazza-duomo/`. Terreno, gradini e percorso a piedi usano le stesse quote. [Piazza Duomo](docs/places/piazza-duomo.md)
-- I palazzi di Corso Mazzini, in `src/corso/`, e di via Isonzo, in `src/isonzo/`, sono descritti come dati: contorno, piani, colori e una lettera per ogni campata, contata sulle foto. `src/corso/types.ts` spiega il formato, `src/corso/palazzo.ts` genera facciate, tetti e collisioni. Il formato vale in qualunque `Place`: nel centro storico usa `street` per le case in pendenza e l'opzione `aged` per gli intonaci. Per una nuova strada segui la [scheda di via Isonzo](docs/places/via-isonzo.md), e misura le campate con lo [strumento per le facciate](docs/facciate.md). I file generati, come `src/riforma/est.ts`, si cambiano dalla scheda in `docs/riferimenti/facciate/`. Le misure lette sulle foto, come sporgenza dei balconi e rientro delle logge, sono campi facoltativi di `Look`.
+- I palazzi di Corso Mazzini, in `src/corso/`, e di via Isonzo, in `src/isonzo/`, sono descritti come dati: contorno, piani, colori e una lettera per ogni campata, contata sulle foto. `src/corso/types.ts` spiega il formato, `src/corso/palazzo.ts` genera facciate, tetti e collisioni. Il formato vale in qualunque `Place`: nel centro storico usa `street` per le case in pendenza e l'opzione `aged` per gli intonaci. Per una nuova strada segui la [scheda di via Isonzo](docs/places/via-isonzo.md). I muri generici letti dalle foto arrivano invece dalla [Regia](docs/regia.md) in `public/data/prospetti.json`. I file generati, come `src/riforma/est.ts`, si cambiano dalla scheda in `docs/riferimenti/facciate/` e si riscrivono con `node --experimental-strip-types scripts/facciate/esporta.mjs`. Le misure lette sulle foto, come sporgenza dei balconi e rientro delle logge, sono campi facoltativi di `Look`.
 - Mantieni geometrie visibili e collisioni allineate. Un `Obstacle` usa un contorno `ring` ed eventuali `holes` sul piano XZ. `top` è la quota assoluta superiore del volume, incluso il tetto. Verifica ingombri, quote e cortili sulle viste di gioco. [Monumenti](docs/monumenti.md) · [Ponti](docs/ponti.md) · [Confronti fotografici](docs/places/confronti.md)
 
 ## Realismo
@@ -94,6 +92,8 @@ Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, do
 
 Suolo, facciate generate, arredo e alberi sono [strati su tutta la città](docs/strati/README.md): correggi la regola o il dato, non il singolo punto. Gli alberi si rileggono dall'ortofoto con `uv run --script scripts/alberi.py`, che scrive `public/data/alberi.bin`. [Alberi](docs/alberi.md)
 
+I nomi e i tracciati delle vie, usati dalla Regia e da **Fotografa la città**, sono in `public/data/vie.json`: si rigenerano con `uv run --script scripts/vie.py`.
+
 Le file di stalli sono descritte in `public/data/stalli.json` e disegnate sul terreno. [Stalli](docs/stalli.md)
 
 Dopo una modifica a strade, edifici, terreno o fiumi rigenera i marciapiedi con `uv run --script scripts/marciapiedi.py`. [Marciapiedi](docs/marciapiedi.md)
@@ -105,6 +105,8 @@ Gli script aggiornano i file in `public/data/`. Le interrogazioni OpenStreetMap 
 Dopo una modifica a quote, volumi o tetti confronta il gioco con il LiDAR: `node --experimental-strip-types scripts/heights.mjs`, poi `uv run --script scripts/heights.py`. Aggiungi `ovest`, `nord`, `est` o `rende` a entrambi per le altre zone. [Come leggere gli scarti](docs/rilievo.md#controllare-il-gioco-con-il-rilievo)
 
 ## Raccolta di segnalazioni e foto
+
+Chi cura il gioco rivede foto e muri e sceglie le vie da fotografare soltanto dalla [Regia](docs/regia.md): non aggiungere altre pagine o comandi per questi compiti. `public/data/richieste-foto.json` elenca le vie in cui il sito chiede foto.
 
 Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json` e carica il confronto privato: dopo la pubblicazione chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
 

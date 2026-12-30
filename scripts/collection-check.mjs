@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
 import { mkdir, readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { launch } from './browser.mjs'
+import { apriRaccolta } from './regia/raccolta.mjs'
 
 const isLocal = url => ['http:', 'https:'].includes(url.protocol)
   && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)
@@ -15,7 +17,6 @@ const output = '.cache/collection'
 await mkdir(output, { recursive: true })
 
 const matchesFunction = suffix => url => isLocal(url) && url.pathname === '/functions/v1/contributi' + suffix
-const signedObject = url => isLocal(url) && url.searchParams.has('X-Amz-Signature')
 const text = (page, selector, expected) => page.locator(selector).filter({ hasText: expected }).waitFor()
 const receipt = async page => {
   await page.locator('#report-confirmation').waitFor()
@@ -264,45 +265,41 @@ async function seriesFromGallery(page) {
   return { code, image }
 }
 
+// The Regia signs in with the session of the second account, against the same local service.
+async function regia(reviewer) {
+  const url = new URL(process.env.VITE_SUPABASE_URL), chiave = process.env.VITE_SUPABASE_PUBLISHABLE_KEY
+  assert.ok(isLocal(url) && chiave, 'La revisione usa la funzione su loopback')
+  const session = await reviewer.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('-auth-token')))))
+  const files = new Map([['sessione.json', { token: session.access_token, rinnovo: session.refresh_token, scade: session.expires_at * 1000 }]])
+  return apriRaccolta({ url: url.origin, chiave }, {
+    leggiFile: name => files.get(name) ?? null, scriviFile: (name, data) => files.set(name, data), togliFile: name => files.delete(name),
+    cartellaDi: id => resolve(output, 'regia', id),
+  })
+}
+
 async function reviewPhoto(author, reviewer, address, { code, image }) {
   const [photo] = await studio(`select f.id, f.credito from public.foto f join public.contributi c on c.id = f.contributo
     where c.codice = '${code}'`)
   assert.match(photo?.credito, /^Cosenza · [A-F0-9]{6}$/)
-  await reviewer.goto(new URL('account.html?revisione', site).href)
-  const refused = '#review-status[data-error="true"]'
-  await text(reviewer, refused, 'non è abilitato alla revisione')
+  const collection = await regia(reviewer), refused = () => assert.rejects(collection.elenco(['ricevuto']), /non è abilitato alla revisione/)
+  await refused()
 
   const target = `(select id from auth.users where email = '${address}')`
   const [grant] = await studio(`insert into public.revisori (utente) values (${target}) returning utente`)
   assert.ok(grant?.utente)
   try {
-    const lifetimes = []
-    await reviewer.route(signedObject, route => {
-      if (route.request().method() !== 'GET') return route.fallback()
-      lifetimes.push(new URL(route.request().url()).searchParams.get('X-Amz-Expires'))
-      if (lifetimes.length === 1) return route.fulfill({ status: 403 })
-      return route.fallback()
-    })
-    await reviewer.reload()
-    const card = reviewer.locator('#review-list > li', { hasText: code })
-    await text(reviewer, '#review-storage', 'di 50 GB')
-    const press = name => card.getByRole('button', { name, exact: true }).click()
-    await press('Apri ' + code)
-    await text(reviewer, '.review-viewer [role="status"]', 'Impossibile leggere il file in archivio')
-    await press('Chiudi ' + code)
-    await press('Apri ' + code)
-    await card.locator('.review-photo img[src]').evaluate(photo => photo.decode())
-    const [file] = await Promise.all([reviewer.waitForEvent('download'), press('Scarica l’originale di questa foto')])
-    assert.deepEqual(await readFile(await file.path()), image)
-    assert.deepEqual(lifetimes, ['300', '300', '300'])
-    await press('Approva ' + code)
-    await text(reviewer, '.review-badge', 'Approvato')
+    const { contributi, archivio } = await collection.elenco(['ricevuto', 'in_revisione', 'approvato'])
+    const contribution = contributi.find(c => c.codice === code)
+    assert.deepEqual(contribution?.foto, [photo.id])
+    assert.ok(archivio.byte > 0)
+    const { file } = await collection.anteprima(contribution.id, photo.id)
+    assert.deepEqual([...(await readFile(file)).subarray(0, 2)], [0xff, 0xd8])
+    assert.deepEqual((await collection.originale(photo.id)).dati, image)
+    assert.equal((await collection.cambiaStato(contribution.id, 'approvato')).stato, 'approvato')
   } finally {
     await studio(`delete from public.revisori where utente = ${target} returning utente`)
   }
-  await reviewer.reload()
-  await text(reviewer, refused, 'non è abilitato alla revisione')
-  assert.equal(await reviewer.locator('#review-list > li').count(), 0)
+  await refused()
 
   const used = await studio(`insert into public.utilizzi (foto, elemento)
     select f.id, v.elemento from public.foto f join public.contributi c on c.id = f.contributo and c.codice = '${code}' and c.stato = 'approvato'
@@ -312,7 +309,7 @@ async function reviewPhoto(author, reviewer, address, { code, image }) {
   await text(author, '#contribution-list li', 'Approvato')
   assert.equal(await author.locator('#approved-photos').textContent(), '1')
   assert.equal(await author.locator('#used-photos').textContent(), '1')
-  console.log('Revisione OK · abilitazione e revoca, lettura dopo scadenza simulata, originale e conteggi')
+  console.log('Revisione OK · abilitazione e revoca, elenco e foto letti dalla Regia, originale e conteggi')
 }
 
 const browser = await launch()

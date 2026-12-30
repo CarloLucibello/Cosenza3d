@@ -8,7 +8,7 @@ Per confrontare una piazza in epoche diverse parti dalle [serie fotografiche del
 
 ## Cercare per area
 
-Escludi le schermate Street View anche quando sono ripubblicate da terzi. Controlla la fonte, le filigrane e la data di ripresa. Per [Piazza della Riforma](../places/piazza-della-riforma.md) e le [torri di via degli Stadi](../places/marulla.md#torri-di-via-degli-stadi) sono state ritirate dieci immagini. Il catalogo e il [lettore di serie](../serie.md) riconoscono i dieci file anche sotto altri nomi tramite l’impronta SHA-256. Una copia ricodificata richiede un controllo visivo.
+Escludi le schermate Street View anche quando sono ripubblicate da terzi. Controlla la fonte, le filigrane e la data di ripresa. Per [Piazza della Riforma](../places/piazza-della-riforma.md) e le [torri di via degli Stadi](../places/marulla.md#torri-di-via-degli-stadi) sono state ritirate dieci immagini. Il catalogo e la [Regia](../regia.md) riconoscono i dieci file anche sotto altri nomi tramite l’impronta SHA-256. Una copia ricodificata richiede un controllo visivo.
 
 La pagina **Contribuisci** del sito usa la stessa griglia e gli stessi conteggi per una mappa interattiva. Ingrandendo un settore si vedono i soggetti localizzati e le sagome EUBUCCO degli isolati censiti. La posizione di un soggetto è il campo `punto` del catalogo, e il campo `gioco` permette di aprire un'inquadratura nella scena. Le immagini storiche, i dettagli e le vedute dall'alto restano consultabili per ogni soggetto. La mappa pubblica mostra collegamenti alle fonti e alle immagini, date, direzioni e crediti. Può mostrare anche i conteggi delle foto approvate dalla [raccolta privata](../raccolta.md#aggiornare-la-copertura-dellatlante).
 
@@ -22,21 +22,19 @@ La griglia conta per settore le immagini frontali e di scorcio dei soggetti con 
 
 Nell’[indice](indice.md) trovi anche i vicoli da identificare, i tratti di strade lunghe senza incroci riconoscibili e le altre foto senza settore. Per orientarti tra i modelli vedi [centro storico e fiumi](../places/centro-storico.md) e [quartieri e collegamenti](../places/quartieri.md).
 
-## Vedere le foto accanto al gioco
+## Scaricare le foto
 
 Dalla radice del progetto, dopo [l’installazione](../../README.md#avvio-in-locale), esegui
 
 ```sh
 npm run riferimenti -- --scarica
-npm run build
-npm run riferimenti -- --galleria
 ```
 
-Apri `.cache/riferimenti/index.html`. La galleria funziona anche senza rete. Se hai scaricato le immagini dell’atlante, scegli un riquadro del mosaico per aprire il confronto dall’alto e passare ai luoghi del settore. A sinistra resta la vista del gioco mentre scorri le immagini a destra. Sul telefono le due colonne si dispongono una sotto l’altra. Per vedere i dettagli apri la singola immagine. Le viste sono punti di confronto indicativi, senza calibrazione della fotocamera.
+Per affiancare una foto alla stessa inquadratura del gioco usa le [coppie di confronto](#ripetere-le-inquadrature-di-un-confronto).
 
-- Puoi limitare il download a un settore con la lettera maiuscola (`npm run riferimenti -- --scarica H7`). Ottieni il riquadro e tutte le foto associate ai suoi soggetti, comprese quelle storiche. Usa `--scarica atlante` per il solo mosaico, `--scarica citta-2000` per una zona o `--scarica bergamini-porta` per una foto. La galleria conta e mostra solo le copie presenti e verificate.
+- Puoi limitare il download a un settore con la lettera maiuscola (`npm run riferimenti -- --scarica H7`). Ottieni il riquadro e tutte le foto associate ai suoi soggetti, comprese quelle storiche. Usa `--scarica atlante` per il solo mosaico, `--scarica citta-2000` per una zona o `--scarica bergamini-porta` per una foto.
 - Le copie stanno in `.cache/riferimenti/<zona>/<id>.<estensione>`. Il comando controlla l’impronta SHA-256 prima di scrivere e a ogni riuso. Se un sito limita i download, ripeti il comando più tardi. I file già verificati restano disponibili. Se il contenuto è cambiato, confronta le due versioni prima di aggiornare l’impronta.
-- La galleria usa [lo stesso strumento del collaudo visivo](../../scripts/views.mjs) e richiede Chrome o `CHROME_PATH`. Ripeti la build e la generazione della galleria dopo modifiche al gioco. Foto, catture e pagina locale restano nella cache esclusa da Git e dal sito.
+- Foto e catture restano nella cache esclusa da Git e dal sito.
 
 Per la [foto di Casali del 2014](https://www.flickr.com/photos/pierpalol/13996711544/) Flickr ha restituito un JPEG con metadati diversi. Il confronto delle due copie ha dato gli stessi valori RGB in tutti i 900 × 600 pixel. Se la cache contiene la versione precedente, sposta il solo file `.cache/riferimenti/stazione-casali/casali-facciata-2014.jpg` fuori dalla cartella e ripeti `npm run riferimenti -- --scarica casali-facciata-2014`.
 
@@ -72,7 +70,7 @@ Un isolato è un’unità da confrontare sul posto. Corrisponde a una sagoma EUB
 
 Una **frontale** permette di leggere un prospetto quasi di fronte, anche se ne mostra solo una parte. Uno **scorcio** mostra il fianco, l’angolo o la successione dei fronti. Per entrare nel conteggio delle coppie servono due immagini distinte. Una vista dall’**alto** documenta tetti e corti. Un **dettaglio** isola pochi elementi. Una coppia permette un primo confronto, ma possono ancora mancare intere ali, i piani bassi o una conferma recente.
 
-Una foto può documentare più luoghi, anche con ruoli diversi. L’indice la numera una volta sola per zona. Le foto marcate come storiche rimangono nella tabella delle fonti e nella galleria, fuori dai conteggi di copertura. Per il [modello del Corso](../places/corso-mazzini.md#fonti) valgono solo fotografie documentabili dal 2015 in avanti.
+Una foto può documentare più luoghi, anche con ruoli diversi. L’indice la numera una volta sola per zona. Le foto marcate come storiche rimangono nella tabella delle fonti, fuori dai conteggi di copertura. Per il [modello del Corso](../places/corso-mazzini.md#fonti) valgono solo fotografie documentabili dal 2015 in avanti.
 
 ## Aggiungere una zona o una foto
 

@@ -1,5 +1,7 @@
 # Verifica alla cieca delle facciate
 
+> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../regia.md).
+
 La prova della [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) misura qualità e lavoro necessario sui [fronti scelti](fronti.json). Fissa le regole prima di modellare e usa le stesse regole per la lavorazione manuale e quella assistita. La taratura sulla Riforma est, sull’ex INPS e sull’ex clinica Santoro precede questa prova.
 
 ## Foto e lavorazione

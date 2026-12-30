@@ -6,7 +6,7 @@ import { catalogo } from '../scripts/riferimenti.mjs'
 import { elenco, esportaFile, leggi } from '../scripts/facciate/archivio.mjs'
 import inps from '../src/isonzo/inps.ts'
 import * as g from '../scripts/facciate/geometria.mjs'
-import { candidati, esporta, fondi, modulo, testo } from '../scripts/facciate/scheda.mjs'
+import { candidati, esporta, modulo, testo } from '../scripts/facciate/scheda.mjs'
 
 const muro = { da: [-583.33, -330.94], a: [-583.46, -300.23] }, size = [1024, 640]
 const camera = { pose: [-635, 245, -325, 105, -4], fov: 50, roll: 1 }
@@ -37,34 +37,17 @@ test('L’omografia raddrizza il muro e riconosce una foto specchiata', () => {
   assert.throws(() => g.omografia([[0, 241], [10, 241], [20, 241], [5, 246]].map(p => ({ muro: p, pixel: g.applica(H, p) }))), /allineati/)
 })
 
-test('Un clic sbagliato non trascina l’omografia né la posa', () => {
-  const H = g.omografiaDaPosa(camera, size, muro), view = g.ottica(camera, size), { punto } = g.parete(muro)
+test('Un clic sbagliato non trascina l’omografia', () => {
+  const H = g.omografiaDaPosa(camera, size, muro)
   const noisy = punti.concat([[6, 242], [25, 243.5]]).map((p, i) => ({ muro: p, pixel: g.applica(H, p).map((n, k) => n + (i === 4 ? 60 : Math.sin(i * 7 + k) * .5)) }))
   const solved = g.omografia(noisy), [u, v] = g.applica(solved, [15, 245]), [x, y] = g.applica(H, [15, 245])
   near(Math.hypot(u - x, v - y), 0, 2.5, 'omografia')
-  const mondo = [...punti.map(p => punto(p)), [-600, 239.9, -290], [-615, 239.7, -330], [-575, 257, -327]].map(p => ({ mondo: p, pixel: view.pixel(p) }))
-  mondo[2].pixel = mondo[2].pixel.map(n => n + 40)
-  const start = { pose: camera.pose.map((n, i) => n + [1.5, -.6, 1, 2, -1.5][i]), fov: camera.fov + 3, roll: 0 }
-  const fit = g.affinaPosa(start, size, mondo)
-  fit.pose.forEach((n, i) => near(n, camera.pose[i], i < 3 ? .8 : .35, 'posa ' + i))
-  near(fit.fov, camera.fov, .5, 'fov')
-  assert.throws(() => g.affinaPosa(start, size, mondo.slice(0, 3)), /al più 6/)
 })
 
-test('Risoluzione, sporgenza e prospetto sono in metri', () => {
-  const H = g.omografiaDaPosa(camera, size, muro), view = g.ottica(camera, size), { punto } = g.parete(muro)
+test('La risoluzione è in metri', () => {
+  const H = g.omografiaDaPosa(camera, size, muro)
   const [ds, dy] = g.risoluzione(H, [15, 245])
   assert.ok(ds > .05 && ds < .15 && dy > .05 && dy < .12, `${ds} ${dy}`)
-  const edge = g.sporgenza(camera, size, muro, view.pixel(punto([10, 244.6], .62)), 244.6)
-  near(edge.out, .62, 1e-6)
-  near(edge.s, 10, 1e-6)
-  const photo = { width: size[0], height: size[1], data: new Uint8ClampedArray(size[0] * size[1] * 4).fill(255) }
-  const [u, v] = g.applica(H, [15, 245]).map(Math.floor)
-  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) photo.data.set([255, 0, 0, 255], ((v + j) * size[0] + u + i) * 4)
-  const flat = g.raddrizza(photo, H, { da: 0, a: 30, basso: 240, alto: 250, scala: 20 })
-  assert.deepEqual([flat.width, flat.height], [600, 200])
-  assert.deepEqual([...flat.data.slice((100 * 600 + 300) * 4, (100 * 600 + 300) * 4 + 4)], [255, 0, 0, 255])
-  assert.deepEqual([...flat.data.slice((20 * 600 + 60) * 4, (20 * 600 + 60) * 4 + 3)], [255, 255, 255])
 })
 
 const base = (extra = {}) => ({
@@ -91,15 +74,6 @@ test('Le sagome del modello diventano campate in metri, con i dubbi in vista', (
   assert.deepEqual(upper[2].dubbi, ['balcone senza finestra'])
   assert.deepEqual(found.filter(o => !o.piano).map(o => [o.tipo, o.s, o.larghezza]), [['S', 11, 2], ['P', 27.1, 1.6]])
   assert.deepEqual(found[0].dubbi, ['coperta da un ostacolo'])
-})
-
-test('Una nuova inferenza rispetta le decisioni e segnala la camera spostata', () => {
-  const scheda = base({ aperture: [vano(1, 4.8, 'D'), vano(1, 10.4, 'B'), vano(1, 16, 'B')], scartate: [{ piano: 1, s: 21.3, larghezza: 1.2, tipo: 'B', motivo: 'riflesso' }] }), [foto] = scheda.foto
-  const first = fondi(scheda, foto, candidati(scheda, foto, fronte(0)))
-  assert.deepEqual(first.scheda.aperture.map(a => [a.s, a.tipo, a.stato]), [[4.8, 'D', 'osservato'], [10.4, 'B', 'osservato'], [16, 'B', 'osservato'], [26.4, 'B', 'proposta']])
-  assert.deepEqual([first.aggiunte, first.confermate, first.slittamento], [1, 3, 0])
-  assert.deepEqual(fondi(first.scheda, foto, candidati(scheda, foto, fronte(0))).scheda, first.scheda)
-  assert.equal(fondi(scheda, foto, candidati(scheda, foto, fronte(.4))).slittamento, .4)
 })
 
 test('L’esportazione centra le campate sulle aperture e rifiuta ciò che non è deciso', () => {
@@ -134,8 +108,8 @@ test('Le schede pubblicate sono valide e i dati del gioco vengono da lì', () =>
   const zone = catalogo()
   for (const id of elenco()) {
     const scheda = leggi(id, zone)
-    assert.equal(testo(scheda) + '\n', readFileSync(new URL(`../docs/riferimenti/facciate/${id}.json`, import.meta.url), 'utf8'), `${id}: salva la scheda con npm run facciate`)
-    if (scheda.uscita) assert.ok(esportaFile(scheda, true), `Esegui npm run facciate -- esporta ${id}`)
+    assert.equal(testo(scheda) + '\n', readFileSync(new URL(`../docs/riferimenti/facciate/${id}.json`, import.meta.url), 'utf8'), `${id}: impaginazione della scheda`)
+    if (scheda.uscita) assert.ok(esportaFile(scheda, true), `Esegui scripts/facciate/esporta.mjs: ${id}`)
   }
 })
 
