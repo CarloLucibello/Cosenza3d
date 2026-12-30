@@ -380,9 +380,11 @@ def ground():
         for width, kind, tags, path in sorted(roads, key=lambda r: r[0]):
             if edge and width < 5:
                 continue
-            tint = (172, 164, 144, 110) if edge else (122, 105, 87, 220) if "rail" in tags else (174, 160, 130, 130) if kind == "track" else \
-                (112, 109, 103, 235) if width >= 7 else (126, 122, 114, 205)
-            draw.line(at(path), fill=tint, width=max(2, round((width + (3 if edge else 0)) * scale * 2)), joint="curve")
+            # Light verges set the asphalt off from yards and fields, as on the sheets of the city. The compressed files keep five bits of each
+            # colour: greys that fall between two steps turn purple.
+            tint = (173, 165, 140, 170) if edge else (123, 107, 90, 220) if "railway" in tags else (173, 165, 132, 130) if kind == "track" else \
+                (99, 99, 90, 250) if width >= 7 else (107, 107, 99, 240)
+            draw.line(at(path), fill=tint, width=max(2, round((width + (4.5 if edge else 0)) * scale * 2)), joint="curve")
     over = np.asarray(over.convert("RGBa").resize(FULL, Image.Resampling.BOX).convert("RGBA"))
     alpha = over[..., 3:].astype(np.float32) / 255
     return encoded(color + (linear(over[..., :3]) - color) * alpha)

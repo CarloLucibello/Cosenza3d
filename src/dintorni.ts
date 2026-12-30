@@ -109,6 +109,11 @@ export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,groun
   const place=({house:{parts:[p]}}:Painted):[number,number]=>[p.x,p.z]
   const material=(windows:boolean)=>distantHouses(new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),windows)
   const full=material(true), bare=mobile?material(false):full
+  // From afar a house is a single block of the same area, or nothing at all.
+  const whole=(list:Painted[],least:number)=>list.flatMap(p=>{
+    const area=footprint(p.house), [main]=[...p.house.parts].sort((a,b)=>b.width*b.depth-a.width*a.depth), k=Math.min(1.2,Math.sqrt(area/(main.width*main.depth)))
+    return area<least?[]:[{...p,house:{...p.house,parts:[{...main,width:main.width*k,depth:main.depth*k}]}}]
+  })
   const draw=(list:Painted[],plain:boolean)=>{
     const out=batch()
     for (const {house,wall} of list) build(out,house,ground,wall,plain)
@@ -120,21 +125,21 @@ export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,groun
   else {
     const reach=900, close=(p:Painted)=>inset(city,...place(p))>-reach-300
     for (const list of squares(painted.filter(close),2000,place)) {
-      const near=draw(list,false), far=draw(list.filter(p=>footprint(p.house)>45),true), zone=near.geometry.boundingBox!
+      const near=draw(list,false), far=draw(whole(list,45),true), zone=near.geometry.boundingBox!
       near.userData={range:reach,zone}
       far.userData={beyond:reach,zone}
       scene.add(near,far)
     }
-    for (const list of squares(painted.filter(p=>!close(p) && footprint(p.house)>70),4000,place)) scene.add(draw(list,true))
+    for (const list of squares(whole(painted.filter(p=>!close(p)),75),4000,place)) scene.add(draw(list,true))
   }
 
   const foliage=distantCrowns(new THREE.MeshLambertMaterial())
-  const matrix=new THREE.Matrix4(), turn=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0), tint=new THREE.Color(), reach=mobile?900:1500
-  const wanted=trees.filter(([x,z])=>inset(city,x,z)>-reach-100 && (!mobile || rand()<.7))
-  // The same distances at which the trees of the city change on computers.
-  const shapes=mobile?[{model:ball(new THREE.IcosahedronGeometry(1,0)),range:reach}]
-    :[{model:ball(new THREE.IcosahedronGeometry(1,1)),range:480},{model:ball(new THREE.IcosahedronGeometry(1,0)),beyond:480,range:reach}]
-  for (const list of squares(wanted,mobile?1000:500,([x,z])=>[x,z])) {
+  const matrix=new THREE.Matrix4(), turn=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0), tint=new THREE.Color(), reach=mobile?800:1500
+  const wanted=trees.filter(([x,z])=>inset(city,x,z)>-reach-100 && (!mobile || rand()<.6))
+  // On computers the trees of the city change at the same distances.
+  const [fine,plain]=mobile?[new THREE.IcosahedronGeometry(1,0),new THREE.OctahedronGeometry(1,0)]:[new THREE.IcosahedronGeometry(1,1),new THREE.IcosahedronGeometry(1,0)]
+  const change=mobile?400:480, shapes=[{model:ball(fine),range:change},{model:ball(plain),beyond:change,range:reach}]
+  for (const list of squares(wanted,mobile?750:500,([x,z])=>[x,z])) {
     const poses=list.map(([x,z,h,r])=>{
       const wide=r*(mobile?1.15:1), foot=h*.16
       return matrix.compose(new THREE.Vector3(x,ground(x,z)+(h+foot)/2,z),turn.setFromAxisAngle(up,rand()*6.28),new THREE.Vector3(wide,(h-foot)/2,wide)).clone()

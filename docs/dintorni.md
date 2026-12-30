@@ -31,4 +31,4 @@ Case e alberi poggiano sul terreno disegnato, non su quello misurato. Il terreno
 
 ## Alberi
 
-Un classificatore addestrato sugli alberi della città ([metodo](alberi.md)) trova le chiome in tutta la valle. Entro 1500 m dai riquadri ne restano circa 165.000: quelle isolate stanno al centro della macchia trovata, quelle dentro i boschi su una griglia irregolare di 7,5 m. Si vedono entro 1500 m dal computer e 900 m dal telefono, come gli alberi della città. Più lontano il bosco è nel disegno del suolo.
+Un classificatore addestrato sugli alberi della città ([metodo](alberi.md)) trova le chiome in tutta la valle. Entro 1500 m dai riquadri ne restano circa 165.000: quelle isolate stanno al centro della macchia trovata, quelle dentro i boschi su una griglia irregolare di 7,5 m. Si vedono entro 1500 m dal computer e, tre su cinque, entro 800 m dal telefono. Più lontano il bosco è nel disegno del suolo.

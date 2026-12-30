@@ -151,7 +151,7 @@ vec3 valleyGround(vec3 c, vec2 p, float dist) {
     float tuft=n2(p*.36+4.1)*.5+n2(p*1.05+2.3)*.3+n2(p*2.9)*.2*(1.-smoothstep(200.,600.,dist))-.5;
     // Asphalt and yards, which have hardly any colour, stay even.
     float grown=smoothstep(.1,.4,1.-c.b/max(max(c.r,c.g),.01));
-    c*=1.+(1.-woody)*(.2+.8*grown)*close*tuft*vec3(1.05,.8,1.15);
+    c*=1.+(1.-woody)*(.2+.8*grown)*close*tuft*vec3(.8,.62,.88);
   }
   return c*(1.+woody*crowns*(.45+far)*(.4+far));
 }
