@@ -152,6 +152,24 @@ const finish=/* glsl */`
     return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);
   }
 
+  // Phones draw one sample for each pixel: blend along the outlines (after FXAA by T. Lottes), where the distance jumps. What is painted on a wall
+  // stays sharp: the inverse of the distance is straight across a flat surface.
+  float brightness(vec3 rgb) { return sqrt(dot(rgb,vec3(.299,.587,.114))); }
+  vec3 smoothEdges(vec2 uv,vec3 own,float z) {
+    vec4 w=z/vec4(viewDepth(uv-pixel),viewDepth(uv+pixel),viewDepth(uv+vec2(1.,-1.)*pixel),viewDepth(uv+vec2(-1.,1.)*pixel));
+    if (max(abs(w.x+w.y-2.),abs(w.z+w.w-2.))<4.*inverseLens.y*pixel.y) return own;
+    vec4 l=vec4(brightness(texture2D(frame,uv+vec2(-1.,-1.)*pixel).rgb),brightness(texture2D(frame,uv+vec2(1.,-1.)*pixel).rgb),
+      brightness(texture2D(frame,uv+vec2(-1.,1.)*pixel).rgb),brightness(texture2D(frame,uv+pixel).rgb));
+    float m=brightness(own), low=min(m,min(min(l.x,l.y),min(l.z,l.w))), high=max(m,max(max(l.x,l.y),max(l.z,l.w)));
+    if (high-low<max(.05,.14*high)) return own;
+    vec2 along=vec2(l.z+l.w-l.x-l.y,l.x+l.z-l.y-l.w);
+    along=clamp(along/(min(abs(along.x),abs(along.y))+max(.03*(l.x+l.y+l.z+l.w),.008)),-6.,6.)*pixel;
+    vec3 near=.5*(texture2D(frame,uv-along/6.).rgb+texture2D(frame,uv+along/6.).rgb);
+    vec3 wide=.5*near+.25*(texture2D(frame,uv-.5*along).rgb+texture2D(frame,uv+.5*along).rgb);
+    float b=brightness(wide);
+    return b<low || b>high?near:wide;
+  }
+
   vec3 reflection(vec3 p,vec3 ray,vec3 original) {
     vec2 xz=(viewToWorld*vec4(p,1.)).xz;
     float t=seconds*2.7;
@@ -185,6 +203,9 @@ const finish=/* glsl */`
     vec4 sampleColor=texture2D(frame,uv);
     vec3 rgb=sampleColor.rgb;
     vec3 p=pointAt(uv);
+    #ifdef FILTER_AO
+      rgb=smoothEdges(uv,rgb,-p.z);
+    #endif
     float d=length(p);
     vec3 dir=mat3(viewToWorld)*normalize(p);
     #ifdef REFLECTIONS
@@ -208,6 +229,15 @@ const finish=/* glsl */`
     gl_FragColor.rgb+=(grain()-.5)/255.;
   }
 `
+
+/**
+ * Phones: the ground costs a pixel more than all the rest, so it comes last, where the houses have not covered it. The bays before it. Then as in
+ * Three.js, by material and from the nearest.
+ */
+const dear:Record<string,number>={prospetto:1,terreno:2}
+const cost=({userData:{recipe}}:THREE.Material)=>dear[recipe?.[0]?.[0]]??0
+type Item={renderOrder:number,z:number,id:number,material:THREE.Material & {id?:number}}
+const cheapFirst=(a:Item,b:Item)=>a.renderOrder-b.renderOrder || cost(a.material)-cost(b.material) || a.material.id!-b.material.id! || a.z-b.z || a.id-b.id
 
 export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,mobile:boolean,clock:{value:number}) {
   const hdr=!mobile && renderer.extensions.has('EXT_color_buffer_float')
@@ -249,6 +279,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   })
   const screen=new THREE.Camera()
   const cast=shadows(renderer,mobile)
+  if (mobile) renderer.setOpaqueSort(cheapFirst)
   renderer.info.autoReset=false
   /** `rise` is the height of the camera over the ground. */
   const draw=(scene:THREE.Scene,levels:Levels,shade:Shade,rise:number)=>{

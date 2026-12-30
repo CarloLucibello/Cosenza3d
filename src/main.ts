@@ -135,7 +135,7 @@ async function start() {
   const adapt=forced===undefined && mobile && (!query.has('check') || query.has('dinamica')) ? resolution() : null
   let scale=forced??1
   // The one place that says how many pixels the canvas has.
-  const pixelRatio=()=>scale*Math.min(devicePixelRatio,mobile?1.35:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight)))
+  const pixelRatio=()=>scale*Math.min(devicePixelRatio,mobile?1.5:1.75,Math.sqrt((mobile?1300000:3700000)/(innerWidth*innerHeight)))
   function resize() {
     renderer.setPixelRatio(pixelRatio())
     renderer.setSize(innerWidth,innerHeight,false)
