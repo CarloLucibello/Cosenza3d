@@ -224,7 +224,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     if (!close) {
       // The far ground lies beyond the reach of the drone, and the haze softens it more and more: the farther a node is
       // from the sheets, the more metres it may be off. A pixel is worth `pixel` metres per metre of distance, and a
-      // multiple of that where the haze is thick (as in the finishing pass of daylight.ts). It sinks half as much as it
+      // multiple of that where the haze is thick (as in src/foschia.ts). It sinks half as much as it
       // rises: a house a little deeper in the ground goes unnoticed, one that floats on the skyline does not.
       const margin=250, [pixel,haze]=mobile?[100,4]:[1000,0], allow=new Float32Array(nodes)
       const across=sheets.map(({area:a})=>xs.map(x=>a.width/2-Math.abs(x-a.x))), down=sheets.map(({area:a})=>zs.map(z=>a.depth/2-Math.abs(z-a.z)))
@@ -232,7 +232,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         let inside=-Infinity
         for (let k=0;k<sheets.length;k++) inside=Math.max(inside,Math.min(across[k][col],down[k][row]))
         const d=margin+Math.max(0,-inside)
-        allow[row*n+col]=d/pixel*(1+haze*(1-Math.exp(-d*(.000125+.000000062*d))))
+        allow[row*n+col]=d/pixel*(1+haze*(1-Math.exp(-.00016*d/(1+d/22000))))
       }
       const at=(c:number,r:number)=>r*n+c, drawn=(c:number,r:number)=>c>=0 && r>=0 && c<n-1 && r<rows-1 && owner[at(c,r)]===1
       // Two squares across, cut where the sheets leave the fewest cells to draw.
