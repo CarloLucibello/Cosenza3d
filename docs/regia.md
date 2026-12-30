@@ -58,6 +58,10 @@ Per proporre un primo piano servono almeno due aperture alte, ben separate dal p
 4. **Lascia stare i modelli dedicati.** Un muro già disegnato a mano non entra in coda. La Regia lo dice nella nota dell’invio.
 5. **Ordina le vie.** Conta i metri di facciata senza foto né modello e dà più peso a ciò che è vicino a Corso Mazzini. Le vie scelte compaiono in **Fotografa la città**, sulla mappa e come scorciatoie.
 
+### Preparare una passeggiata
+
+In **Raccolta** cerca una via per nome, anche fuori dalle prime 40. Per [piazza Loreto e via Misasi](foto-citta/loreto-misasi.md), **Prima delle riprese** mostra la pianta del tratto, gli scatti da fare e i riferimenti del catalogo. Puoi aprirli senza cambiare le richieste del sito. La classifica e **Scegli le 10 più utili** considerano sempre tutte le vie. Le note di orientamento restano separate dal conto dei metri di facciata.
+
 ## Dove finiscono le decisioni
 
 | File | Contenuto |

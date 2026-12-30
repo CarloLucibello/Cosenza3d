@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { applica, parete } from '../scripts/facciate/geometria.mjs'
+import { sagome } from '../scripts/facciate/citta.mjs'
 import { radice } from '../scripts/facciate/archivio.mjs'
 import { apriDeposito } from '../scripts/regia/deposito.mjs'
 import { componi, impedimento, leggibile, prospettoDi, proiezione, rileggi } from '../scripts/regia/muro.mjs'
@@ -143,7 +144,22 @@ test('la Regia risponde solo a chi ha la chiave, dalla propria pagina', async t 
   assert.equal((await chiedi('/api/muri/' + muroId, { corpo: { azione: 'approva', aperture: [{ piano: 1 }] } })).status, 422)
   await dati('/api/muri/' + muroId, { corpo: { azione: 'approva' } })
   await dati('/api/vie', { corpo: { nomi: ['Via Popilia'] } })
-  assert.equal((await dati('/api/vie')).find(v => v.nome === 'Via Popilia').chiesta, true)
+  const vie = await dati('/api/vie')
+  assert.equal(vie.find(v => v.nome === 'Via Popilia').chiesta, true)
+  const schede = vie.filter(v => v.scheda)
+  assert.deepEqual(schede.map(v => v.nome).sort(), ['Piazza Loreto', 'Via Riccardo Misasi'])
+  for (const { scheda: { pianta, riferimenti } } of schede) {
+    assert.equal(riferimenti.length, pianta === 'misasi' ? 1 : 3)
+    assert.equal((await chiedi('/' + pianta + '.svg')).headers.get('content-type'), 'image/svg+xml')
+    for (const { url, nota, lati } of riferimenti) {
+      assert.match(url, /^https:\/\//)
+      assert.ok(nota.trim())
+      for (const chiave of Object.values(lati ?? {})) {
+        const [id, lato] = chiave.split('/')
+        assert.ok(sagome([id]).find(b => b.id === id)?.ring[lato], chiave)
+      }
+    }
+  }
   assert.deepEqual((await dati('/api/stato')).bozza, { muri: 1, vie: 1, avvisi: 1 })
   assert.deepEqual(await dati('/api/pubblica', { corpo: {} }), { url: 'https://example.org/pull/1' })
   assert.equal(inviate[0].muri[0].prospetto.floors, 5)

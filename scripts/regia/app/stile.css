@@ -96,6 +96,10 @@ h3 { font-size: .8rem; color: var(--muted); font-weight: 700; letter-spacing: 0 
 .riquadro { display: grid; gap: 7px }
 
 .vie { display: grid; gap: 2px; padding: 0; list-style: none }
+.vie details { padding: 0 10px 12px; font-size: .9rem }
+.vie summary { color: var(--verde); cursor: pointer; font-weight: 700 }
+.vie details p, .vie details h3 { margin: 10px 0 }
+.vie details img { width: 100%; border-radius: 8px }
 .vie label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 10px; border-radius: 12px; cursor: pointer }
 .vie label:hover { background: var(--bg) }
 .vie small { grid-column: 1; color: var(--muted) }

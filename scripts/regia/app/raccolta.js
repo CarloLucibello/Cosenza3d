@@ -3,10 +3,23 @@ import { creaMappa } from './mappa.js'
 
 const MIGLIORI = 10, IN_ELENCO = 40
 
+function osservazioni({ nome, scheda }, mappa) {
+  if (!scheda) return
+  const link = (href, testo) => h('a', { href, target: '_blank', rel: 'noreferrer' }, testo)
+  return h('details', { ontoggle: e => { if (e.target.open) mappa.inquadraVia(nome) } }, h('summary', {}, 'Prima delle riprese'),
+    h('p', {}, scheda.riprese),
+    link('/' + scheda.pianta + '.svg', h('img', { src: '/' + scheda.pianta + '.svg', alt: 'Lati del tratto di ' + nome + ' da fotografare' })),
+    h('small', {}, 'Strade © ', link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors'), ' · Sagome EUBUCCO'),
+    h('h3', {}, 'Riferimenti da verificare'),
+    ...scheda.riferimenti.map(({ id, url, nota, lati }) => h('p', {}, link(url, id), ' · ', nota,
+      lati && h('strong', {}, ' Possibili lati ' + Object.keys(lati).join(' e ') + '.'))))
+}
+
 export function paginaRaccolta(ctx) {
   const tela = h('canvas', { 'aria-label': 'Mappa delle vie: tocca una via per chiedere foto' }), elenco = h('ul', { class: 'vie' }), scegli = h('button', { type: 'button', onclick: () => migliori() }), conto = h('p', { class: 'tenue' })
+  const cerca = h('input', { type: 'search', placeholder: 'Cerca una via', 'aria-label': 'Cerca una via', oninput: disegna })
   let vie = []
-  ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena chiara' }, tela), h('div', { class: 'lato' }, h('section', { class: 'scheda' }, h('h1', {}, 'Dove servono foto'), conto, scegli, elenco))))
+  ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena chiara' }, tela), h('div', { class: 'lato' }, h('section', { class: 'scheda' }, h('h1', {}, 'Dove servono foto'), conto, scegli, cerca, elenco))))
   const mappa = creaMappa(tela, { scegliVia: nome => { const via = vie.find(v => v.nome === nome); if (via) void cambia(via, !via.chiesta).then(() => avvisa(via.chiesta ? `Chiedo foto in ${nome}` : `${nome}: richiesta tolta`)) } })
 
   const utili = () => vie.filter(v => v.mancano).slice(0, MIGLIORI)
@@ -17,9 +30,12 @@ export function paginaRaccolta(ctx) {
     const pronte = utili()
     scegli.textContent = `Scegli le ${MIGLIORI} più utili`
     scegli.disabled = pronte.length === chieste.length && pronte.every(v => v.chiesta)
-    elenco.replaceChildren(...[...chieste, ...altre].slice(0, Math.max(IN_ELENCO, chieste.length)).map(v => h('li', { onpointerenter: () => mappa.evidenzia({ via: v.nome }), onpointerleave: () => mappa.evidenzia({ via: null }) },
+    const testo = cerca.value.trim().toLowerCase()
+    const visibili = testo ? vie.filter(v => v.nome.toLowerCase().includes(testo)) : [...chieste, ...altre].slice(0, Math.max(IN_ELENCO, chieste.length))
+    if (testo && !visibili.length) return elenco.replaceChildren(h('li', {}, 'Nessuna via trovata.'))
+    elenco.replaceChildren(...visibili.map(v => h('li', { onpointerenter: () => mappa.evidenzia({ via: v.nome }), onpointerleave: () => mappa.evidenzia({ via: null }) },
       h('label', {}, h('strong', {}, v.nome), h('input', { type: 'checkbox', role: 'switch', checked: v.chiesta, onchange: e => { void cambia(v, e.target.checked); mappa.inquadraVia(v.nome) } }),
-        h('small', {}, v.mancano ? `${conta(v.mancano, 'palazzo', 'palazzi')} senza foto · ${v.metri.toLocaleString('it-IT')} m di facciate` : 'Tutti i palazzi hanno foto')))))
+        h('small', {}, v.mancano ? `${conta(v.mancano, 'palazzo', 'palazzi')} senza foto · ${v.metri.toLocaleString('it-IT')} m di facciate` : 'Tutti i palazzi hanno foto')), osservazioni(v, mappa))))
   }
   async function cambia(via, chiesta) {
     const fatto = await prova(() => api('vie', { nome: via.nome, chiesta }))

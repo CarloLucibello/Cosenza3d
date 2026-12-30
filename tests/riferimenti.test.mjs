@@ -19,9 +19,9 @@ test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', ()
   }
 })
 
-test('le schermate Street View non sono nel catalogo né nei confronti attivi', () => {
+test('le immagini escluse per Street View non sono nel catalogo né nei confronti attivi', () => {
   const vietate = new Set([
-    'qc-286057',
+    'qc-286057', 'qc-299230', 'qc-287582',
     'torri-negozi', 'torri-incrocio', 'torri-viale', 'torri-logge', 'torri-retro', 'torri-podio', 'torri-cantiere',
     'ricognizione-torri-stadi-01-orig', 'ricognizione-torri-stadi-02-orig',
   ])
@@ -114,7 +114,11 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
   assert.throws(() => check({ foto: [{ ...photo, data: '2025-02-29' }] }), /data/)
   assert.throws(() => check({ foto: [{ ...photo, viste: { ignoto: 'alto' } }] }), /ignoto/)
   assert.throws(() => check({ foto: [photo, { ...photo, id: 'copia', immagine: 'https://example.org/2.jpg' }] }), /sha256/)
-  assert.throws(() => check({ foto: [{ ...photo, sha256: '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214' }] }), /Street View/)
+  for (const sha256 of [
+    '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214',
+    '2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5',
+    '0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2',
+  ]) assert.throws(() => check({ foto: [{ ...photo, sha256 }] }), /Street View/)
   assert.throws(() => check({ foto: [{ ...photo, id: '../altro' }] }), /altro/)
   assert.throws(() => check({ luoghi: { casa: { ...place, sagome: ['assente'] } } }), /sagoma/)
   const part = { ...place, sagome: [shape + ':1'] }

@@ -12,6 +12,9 @@ const cache = resolve(root, '.cache/riferimenti')
 const json = path => JSON.parse(readFileSync(path, 'utf8'))
 const kinds = ['frontale', 'scorcio', 'alto', 'dettaglio']
 const streetView = new Set([
+  // Via Misasi: probabili fotogrammi di un panorama stradale.
+  '2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5',
+  '0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2',
   '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214',
   'b1b205b9148ddc56aaa683346c7c1cf392769cd3e964ea056bc4059275c085e8',
   'cd7ff9aa647005dca069eac5b0e469cd6e81b256357192a4a6dad54dc0a74490',

@@ -10,6 +10,8 @@ Foto ricevute, muri letti e vie da fotografare si gestiscono dalla [Regia](../re
 
 ## 1. Fotografare le strade di prova
 
+Per [piazza Loreto e via Misasi](loreto-misasi.md) ci sono due piante numerate, sei foto esaminate e otto viste di partenza del gioco. Nella Regia, cerca la via in **Raccolta** e apri **Prima delle riprese**. Le note indicano dove guardare. Per misurare un fronte servono ancora riprese sul posto.
+
 | Che cosa manca | Modo dell’app | Che cosa si ottiene |
 |---|---|---|
 | Un tratto senza foto | **Strada**, su un lato e poi sull’altro, con angoli riconoscibili alle estremità | Punti comuni fra scatti vicini e copertura continua |

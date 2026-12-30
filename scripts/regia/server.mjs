@@ -6,9 +6,11 @@ import { createServer } from 'node:http'
 import { setPriority } from 'node:os'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import ricognizioni from '../../docs/foto-citta/loreto-misasi.json' with { type: 'json' }
 import { mappaFoto } from '../atlante-web.mjs'
 import { radice as radiceProgetto } from '../facciate/archivio.mjs'
 import { citta, muroDi } from '../facciate/citta.mjs'
+import { fotoRiservate } from '../facciate/riservate.mjs'
 import { catalogo, copertura } from '../riferimenti.mjs'
 import { destinazioniMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
@@ -23,6 +25,7 @@ const STATICI = {
   '/': ['app/index.html', 'text/html; charset=utf-8'], '/stile.css': ['app/stile.css', 'text/css; charset=utf-8'], '/icona.svg': ['../../public/drone.svg', 'image/svg+xml'],
   '/app/app.js': ['app/app.js', JS], '/app/base.js': ['app/base.js', JS], '/app/foto.js': ['app/foto.js', JS], '/app/muri.js': ['app/muri.js', JS], '/app/raccolta.js': ['app/raccolta.js', JS], '/app/mappa.js': ['app/mappa.js', JS],
   '/regia/muro.mjs': ['muro.mjs', JS], '/facciate/geometria.mjs': ['../facciate/geometria.mjs', JS], '/facciate/scheda.mjs': ['../facciate/scheda.mjs', JS],
+  '/loreto.svg': ['../../docs/foto-citta/loreto.svg', 'image/svg+xml'], '/misasi.svg': ['../../docs/foto-citta/misasi.svg', 'image/svg+xml'],
   '/manrope.woff2': ['../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2', 'font/woff2'],
 }
 const IMMAGINI = { '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.avif': 'image/avif' }
@@ -47,7 +50,12 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   const deposito = apriDeposito(radice), { stato } = deposito, raccolta = servizio && apriRaccolta(servizio, deposito)
   const { edifici, ground } = citta(), destinazione = await destinazioniMuri(), perId = new Map(edifici.map(b => [b.id, b]))
   const vie = json(resolve(radice, 'public/data/vie.json')), trovaVia = indiceVie(vie), dati = (nome, vuoto) => { const f = resolve(radice, FILE[nome]); return existsSync(f) ? json(f) : vuoto }
-  const fotografati = new Set(catalogo().filter(z => z.id !== 'atlante').flatMap(copertura).filter(l => l.views.frontale.length || l.views.scorcio.length).flatMap(l => l.sagome))
+  const zone = catalogo(), foto = zone.flatMap(z => z.foto), riservate = fotoRiservate(radiceProgetto, foto)
+  const fonti = new Map(foto.filter(f => !f.storica && !riservate.ids.has(f.id) && !riservate.digests.has(f.sha256)).map(f => [f.id, f.url]))
+  const schede = new Map(Object.entries(ricognizioni).map(([nome, { pianta, riprese, foto }]) => [nome, {
+    pianta, riprese, riferimenti: Object.entries(foto).filter(([id]) => fonti.has(id)).map(([id, nota]) => ({ id, url: fonti.get(id), ...nota })),
+  }]))
+  const fotografati = new Set(zone.filter(z => z.id !== 'atlante').flatMap(copertura).filter(l => l.views.frontale.length || l.views.scorcio.length).flatMap(l => l.sagome))
   const chiave = deposito.leggiFile('chiave.json') ?? randomBytes(24).toString('base64url')
   deposito.scriviFile('chiave.json', chiave)
   // Kept until now so that a discarded wall could be reopened.
@@ -190,7 +198,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     const prospetti = dati('prospetti', {}), haFoto = set => id => set.has(id) || set.has(id.split(':')[0]), [a, b, c] = [fotografati, contributi, letti].map(haFoto)
     graduatoria ??= classifica({ vie, edifici, fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || !!(prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors, fotografato: id => a(id) || b(id) || c(id) })
     const chieste = richieste()
-    return graduatoria.map(({ edifici, ...v }) => ({ ...v, chiesta: chieste.has(v.nome) }))
+    return graduatoria.map(({ edifici, ...v }) => ({ ...v, chiesta: chieste.has(v.nome), scheda: schede.get(v.nome) }))
   }
   function bozza() {
     const muri = Object.values(stato.muri).filter(m => m.stato === 'approvato')
