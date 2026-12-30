@@ -114,8 +114,7 @@ const ageing={
     }`,
   // Slabs of travertine or limestone on ground floors: courses of .52 m with staggered joints, veins along the bed, rain streaks.
   stone:`
-    vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
-    float along=dot(vSpot.xz,normalize(vec2(n.z,-n.x)));
+    float along=dot(vSpot.xz,normalize(vec2(vFace.z,-vFace.x)));
     vec2 course=vec2(along/.94,vSpot.y/.52);
     course.x+=.5*mod(floor(course.y),2.)+.3*speck(vec2(floor(course.y),3.));
     vec2 cell=fract(course), edge=min(cell,1.-cell)*vec2(.94,.52);
@@ -128,8 +127,7 @@ const ageing={
     diffuseColor.rgb*=1.+detail*((own-.5)*.2+(vein-.5)*.13);
     diffuseColor.rgb*=1.-.45*joint;`,
   brick:`
-    vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
-    float along=dot(vSpot.xz,normalize(vec2(n.z,-n.x)));
+    float along=dot(vSpot.xz,normalize(vec2(vFace.z,-vFace.x)));
     float row=vSpot.y/.075;
     vec2 course=vec2(along/.245+.5*mod(floor(row),2.),row);
     vec2 cell=fract(course), edge=min(cell,1.-cell);
@@ -188,11 +186,13 @@ export const tileTint=({r,g,b}:THREE.Color)=>new THREE.Color(r/plainTile.r,g/pla
 
 // Stains and faded areas in world space, so repeated textures do not look tiled.
 const age=patch('intemperie',(material:THREE.MeshLambertMaterial,kind:keyof typeof ageing)=>{
+  // The way along a wall comes from its normal: from the derivatives it would tremble by metres, a kilometre from the origin.
+  const face=kind==='stone' || kind==='brick'
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;')
+    shader.vertexShader='varying vec3 vSpot;\n'+(face?'varying vec3 vFace;\n':'')+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;'+(face?'\n vFace=mat3(modelMatrix)*normal;':''))
     if (kind==='plaster') shader.uniforms.patina=uniform('patina')
-    shader.fragmentShader='uniform sampler2D patina;\n'+spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
+    shader.fragmentShader='uniform sampler2D patina;\n'+(face?'varying vec3 vFace;\n':'')+spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
   }
   material.customProgramCacheKey=()=>'weather-'+kind
 })

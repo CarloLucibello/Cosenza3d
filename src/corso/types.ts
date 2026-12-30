@@ -65,6 +65,7 @@ export type Side = Partial<Look> & {
   storeys?: (Partial<Look> | undefined)[]   // what changes on single floors, from the first floor up; `rustic` here draws the joints of that floor
   bayWalls?: (string | undefined)[]         // plaster of single bays of the upper floors, where it differs from `wall`
   shopAwnings?: (string | null)[]           // cloth over each opening of `shops` ('.' left out), null for none; without it a few at random in a shopping street
+  shopAwningsRolled?: boolean               // the cloths are rolled up on their tube against the wall: only the valance hangs
   openingWidths?: number[]                  // upper-floor opening widths in metres
   shopOpenings?: number[]                   // the same for the ground floor, 0 or missing for the usual width; F has a surround of up to .26 m more on each side
   rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)

@@ -4,7 +4,7 @@ import { Kit, frame, paint, type P2 } from '../places/kit.ts'
 import { addPlants, kinds, plant } from '../vegetation.ts'
 
 /**
- * Piazza XI Settembre. Trees and benches are the OpenStreetMap nodes, moved 2.6 m to the west: that is how far the aerial view they were drawn on
+ * Piazza XI Settembre. Trees are the OpenStreetMap nodes, moved 2.6 m to the west: that is how far the aerial view they were drawn on
  * lies from the 2024 orthophoto, where the crowns and the tactile strip along the trunks are. The dehors around the square are in `dehors.ts`.
  * The two kiosks are read from the aerial view of 2025 (no photo): sizes are estimates.
  */
@@ -14,8 +14,9 @@ const trees = ([
   [-420, -918.5], [-425.5, -917.3], [-431.4, -915.5], [-418.2, -912.4], [-429.2, -909.2], [-416.3, -906.7],
   [-427.3, -903.8], [-414.7, -901.2], [-419.8, -899.6], [-425.4, -897.8],
 ] as P2[]).map(([x, z]): P2 => [x + SHIFT, z + 0.2])
-const benches = ([[-425.4, -943.5], [-423.7, -938.3], [-421.8, -933], [-427.8, -931.4], [-434.1, -930], [-418.1, -919], [-423.4, -917.7], [-429.2, -916.4], [-416.3, -913.1], [-414.3, -907.4]] as P2[]).map(([x, z]): P2 => [x + SHIFT, z + 0.2])
-const CORSO = 165 // azimuth of the Corso along the square, degrees
+// Every OpenStreetMap bench lies a step to the east of a trunk: in the photograph of January 2016 it is an arc of pale stone around it.
+const benches = [3, 5, 7, 8, 9, 10, 11, 12, 13, 15].map(i => trees[i])
+const ARC = { inner: 1.08, outer: 1.62, from: 55, to: 178, sides: 10, lean: 0.12 } // metres from the trunk, azimuths of the two ends
 
 function build(ground: Ground, _: unknown, mobile = false) {
   const k = new Kit(), obstacles: Obstacle[] = [], rand = random(11092001)
@@ -32,8 +33,9 @@ function build(ground: Ground, _: unknown, mobile = false) {
   addPlants(trees.map(t => plant(t[0], y(t) + 0.2, t[1], kinds.broadleaf, 115 + Math.floor(rand() * 20), rand, 0.86)))
   for (const t of trees) cylinder('soil', t, 0.75, 0.7, 0, 0.08, 12)
   for (const b of benches) {
-    const f = frame(b[0], b[1], CORSO + 90), g = y(b), foot = f.rect(-1.3, 1.3, -0.2, 0.2), top = f.rect(-1.45, 1.45, -0.3, 0.3)
-    foot.forEach((p, i) => { const j = (i + 1) % 4, out: P2 = [p[0] + foot[j][0] - 2 * b[0], p[1] + foot[j][1] - 2 * b[1]]; k.face('stone', [out[0], 0, out[1]], [p[0], g, p[1]], [foot[j][0], g, foot[j][1]], [top[j][0], g + 0.48, top[j][1]], [top[i][0], g + 0.48, top[i][1]]) })
+    const g = y(b), n = mobile ? 5 : ARC.sides, arc = (r: number) => Array.from({ length: n + 1 }, (_, i): P2 => { const a = (ARC.from + (ARC.to - ARC.from) * i / n) * Math.PI / 180; return [b[0] + Math.sin(a) * r, b[1] - Math.cos(a) * r] })
+    const ring = (lean: number) => [...arc(ARC.outer - lean), ...arc(ARC.inner + lean).reverse()], foot = ring(ARC.lean), top = ring(0)
+    foot.forEach((p, i) => { const j = (i + 1) % foot.length, q = foot[j]; k.face('stone', [p[1] - q[1], 0, q[0] - p[0]], [p[0], g - 0.1, p[1]], [q[0], g - 0.1, q[1]], [top[j][0], g + 0.48, top[j][1]], [top[i][0], g + 0.48, top[i][1]]) })
     k.cap('stone', top, g + 0.48)
     obstacles.push({ ring: top, top: g + 0.48 })
   }

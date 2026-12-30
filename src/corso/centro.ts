@@ -36,7 +36,7 @@ const block: Block = {
       ring: [[-377.74, -827.55], [-371.27, -811.5], [-350.87, -819.72], [-356.55, -833.81]],
       ground: 4.6, floor: 4.23, floors: 3, bay: 3.5,
       look: { wall: '#d2875b', trim: '#e3b064', base: '#c9bba2', rustic: false, shutters: null, frames: '#4b3226', hood: false, rail: 'iron', railColor: '#26231f', awning: null, bands: true, pilasters: '#e0aa58', brackets: true, slabs: '#dba95c' },
-      sides: { 0: { rows: ['BBBB', 'BBBB', 'BBBB'], shops: 'SSPS', shopAwnings: ['#a8322c', null, null, null] }, 1: { rear: true }, 2: { rear: true } },
+      sides: { 0: { rows: ['BBBB', 'BBBB', 'BBBB'], shops: 'SSPS', shopAwnings: ['#a8322c', null, null, null], shopAwningsRolled: true }, 1: { rear: true }, 2: { rear: true } },
       roof: { kind: 'hip', color: '#5c6468', pitch: 0.3, over: 0.8 },
     },
     {
@@ -211,7 +211,9 @@ const block: Block = {
       ring: [[-443.91, -1057.58], [-437.03, -1027.89], [-420.82, -1032.58], [-428.47, -1061.74]],
       ground: 4, floor: 2.8, floors: 2, bay: 3.8,
       look: { wall: '#e09a40', trim: '#ddd6c8', base: '#d18e3c', rustic: false, quoins: '#ddd6c8', shutters: '#3f2a22', hood: false, rail: 'bars', railColor: '#26231f', awning: '#8a6a4a', bands: false },
-      sides: { 0: { rows: ['BBBBBBBB', 'LCWBBWCL', 'WWWWWWWW'], shops: 'SSSPSSSS', shopAwnings: [null, null, null, null, null, null, null, '#5d4030'], loggiaDepth: 1.2 }, 1: { rows: ['..W.', '.W..'], shops: '.P..' }, 2: { rear: true }, 3: { rear: true } },
+      sides: { 0: { rows: ['BBBBBBBB', 'LCWBBWCL', 'WWWWWWWW'], shops: 'SSSPSSSS', shopAwnings: [null, null, null, null, null, null, null, '#5d4030'], loggiaDepth: 1.2 }, 
+        // Foto `corso-verso-kennedy`: una finestra e sotto un'apertura con la tenda arrotolata a 2,9 m dallo spigolo; il resto del fianco, coperto, è stimato.
+        1: { rows: ['.W.W.', '..W..'], bayWidths: [1.9, 2.1, 4.3, 4.3, 4.3], openingWidths: [0, 1.3, 1.2, 1.2, 0], sill: 1.2, head: 2.62, shops: '.S.P.', shopWidths: [1.9, 2.1, 4.3, 4.3, 4.3], shopAwnings: ['#5d4030', null], shopAwningsRolled: true }, 2: { rear: true }, 3: { rear: true } },
       roof: { kind: 'hip', color: '#6b4a3a', pitch: 0.45, over: 1.3 },
     },
     // ---- e4011849c6b64e00-0
@@ -548,12 +550,12 @@ const block: Block = {
       },
       roof: { kind: 'hip', color: '#b4684c', pitch: 0.2, over: 1 },
     },
-    // Stessa foto: cinque piani gialli, due colonne di balconi con parapetto pieno. LiDAR: gronda a 19,1 m.
+    // Stessa foto: cinque piani gialli, due colonne di balconi stretti con un parapetto pieno basso e sopra una ringhiera sottile. LiDAR: gronda a 19,1 m.
     {
-      name: 'Casa gialla stretta con balconi pieni (1f53)',
+      name: 'Casa gialla stretta (1f53)',
       ring: [[-438.33, -979.6], [-441.57, -990.34], [-442.4, -993.08], [-444.93, -995.2], [-454.5, -983.78], [-450.02, -984.34], [-447.5, -976.83]],
       ground: 4, floor: 3.78, floors: 4, bay: 3.6,
-      look: { wall: '#d3ab5c', trim: '#e4d8ba', base: '#cfc3a8', shutters: null, hood: false, rail: 'solid', railColor: '#dcd6c6', awning: null, blind: '#cfc6b2' },
+      look: { wall: '#d3ab5c', trim: '#e4d8ba', base: '#cfc3a8', shutters: null, hood: false, rail: 'bars', railColor: '#5f605c', railBase: { height: .52, color: '#d5cdba' }, balconyOut: .85, balconyWidth: 1.9, awning: null, blind: '#cfc6b2' },
       sides: { 0: { run: 3, rows: ['.BWBW'], bayWidths: [.7, 4.8, 5, 4, 2.9], shops: '.SPSS' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { blank: true } },
       roof: { kind: 'hip', color: '#b4684c', pitch: 0.2, over: 0.8 },
     },

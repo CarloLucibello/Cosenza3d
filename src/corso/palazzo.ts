@@ -174,6 +174,12 @@ export class Mason {
       quad(details,[x,y-.75,z],[x,y-.69,z],[u,y-drop-.02,v],[u,y-drop-.08,v],hex('#6d6b66'),[n[1],0,-n[0]])
     }
   }
+  /** The same awning rolled up on its tube, with the valance hanging. */
+  rolled(f:Front,from:number,to:number,y:number,color:THREE.Color) {
+    this.slab(f,from,to,y-.16,y,.34,hex('#dcdad3'))
+    this.pieces(f,from,to,(a,b,k,facing)=>quad(this.skin.details,this.point(f,a,y-.5,.33,k),this.point(f,b,y-.5,.33,k),this.point(f,b,y-.14,.33,k),this.point(f,a,y-.14,.33,k),color,facing))
+    for (const s of [from+.12,to-.12]) this.slab(f,s-.04,s+.04,y-.13,y-.03,.22,hex('#6d6b66'))
+  }
   /** Horizontal strip between two distances from the wall. */
   shelf(f:Front,from:number,to:number,y:number,near:number,far:number,color:THREE.Color,facing=up,batch=this.skin.details,join=false) {
     this.pieces(f,from,to,(a,b,k)=>quad(batch,this.point(f,a,y,near,k,join),this.point(f,b,y,near,k,join),this.point(f,b,y,far,k,join),this.point(f,a,y,far,k,join),color,facing))
@@ -411,7 +417,7 @@ export class Mason {
     if (o.kind==='A' || street.signs===false) { if (sign && o.kind!=='A') this.panel(details,f,o.from,o.to,o.high+.02,Math.min(high-.12,o.high+.55),.07,hex(signs[name%signs.length])); return }
     const bay=openings.indexOf(o), chosen=f.side.shopAwnings?.[bay], free=!street.lamps?.some(([x,z])=>Math.hypot(x-mx,z-mz)<(o.to-o.from)/2+.55)
     const color=chosen===undefined?(look.awning!==undefined && look.awning!==null && style<.5?look.awning:style<.24?cloths[Math.floor(cloth*cloths.length)]:null):chosen
-    if (color && (free || chosen)) { this.awning(f,o.from-.08,o.to+.08,o.high+.1,hex(color)); return }
+    if (color && (free || chosen)) { if (f.side.shopAwningsRolled) this.rolled(f,o.from-.08,o.to+.08,o.high+.1,hex(color)); else this.awning(f,o.from-.08,o.to+.08,o.high+.1,hex(color)); return }
     const top=Math.min(high-.26,o.high+.56), low=o.high+.08
     if (style>.84 || top-low<.26 || look.boards===false) return
     const letters=name>=SIGNS-LETTERS
