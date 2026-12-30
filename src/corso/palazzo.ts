@@ -9,7 +9,7 @@ import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 import { localPhoto } from '../places/foto.ts'
 import { bilottiWall } from './bilotti-ovest.ts'
 import { cladding, kennedyWall, loggia, signboard } from './kennedy.ts'
-import { LETTERS, SIGNS, WINDOWS, corners, region, vetrine } from './vetrine.ts'
+import { LETTERS, SIGNS, STOCK, WINDOWS, corners, region, vetrine } from './vetrine.ts'
 
 // `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
 type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'clad'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy'|'bilotti'|'vetrine',Batch>
@@ -107,6 +107,7 @@ const white=new THREE.Color(1,1,1), cloths=['#cfc0a2','#ded3ba','#5d4030','#cfc0
 export class Mason {
   skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),clad:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch(),bilotti:makeBatch(),vetrine:makeBatch()}
   signs=new THREE.Group()
+  shops=new Map<string,number>()
   finish?:THREE.Mesh
   detail:boolean
   street?:Street
@@ -400,10 +401,13 @@ export class Mason {
   shop(f:Front,o:Opening,look:Look,deep:number,high:number,openings:Opening[],sign:boolean) {
     const {details}=this.skin, street=this.street!, fronts=openings.filter(q=>'ASO'.includes(q.kind)), i=fronts.indexOf(o)
     const [x0,z0]=f.points[0], own=(k:number)=>{ const r=random(Math.abs(Math.round(x0*13.7+z0*7.3))+k*101); r(); return r }
-    const span=2+Math.floor(own(-1)()*2), shop=Math.floor(i/span), r=own(shop), first=Math.floor(r()*WINDOWS), style=r(), cloth=r(), name=Math.floor(r()*SIGNS)
+    const span=2+Math.floor(own(-1)()*2), shop=Math.floor(i/span), r=own(shop), first=Math.floor(r()*WINDOWS), style=r(), cloth=r()
+    // Neighbouring shops never share a name.
+    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size, name=turn*7%SIGNS
+    this.shops.set(key,turn)
     const middle=(o.from+o.to)/2, [mx,,mz]=this.point(f,middle,0,.62)
     this.panel(details,f,o.from,o.to,o.low,o.high,-deep,hex('#4b4a47'))
-    this.picture(f,o.from+.03,o.to-.03,o.low+.1,o.high-.03,-deep+.02,'window',(first+(i%span)*7)%WINDOWS,shade(white,.94+.12*own(shop*9+i)()))
+    this.picture(f,o.from+.03,o.to-.03,o.low+.1,o.high-.03,-deep+.02,'window',style>.84?(first+(i%span)*7)%WINDOWS:STOCK[name][i%span%STOCK[name].length],shade(white,.94+.12*own(shop*9+i)()))
     if (o.kind==='A' || street.signs===false) { if (sign && o.kind!=='A') this.panel(details,f,o.from,o.to,o.high+.02,Math.min(high-.12,o.high+.55),.07,hex(signs[name%signs.length])); return }
     const bay=openings.indexOf(o), chosen=f.side.shopAwnings?.[bay], free=!street.lamps?.some(([x,z])=>Math.hypot(x-mx,z-mz)<(o.to-o.from)/2+.55)
     const color=chosen===undefined?(look.awning!==undefined && look.awning!==null && style<.5?look.awning:style<.24?cloths[Math.floor(cloth*cloths.length)]:null):chosen

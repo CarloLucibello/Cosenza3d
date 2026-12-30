@@ -35,6 +35,19 @@ export function pavement(slabs:Slab[],ground:Ground) {
     const [[x0,z0],[x1,z1]]=ring, length=Math.hypot(x1-x0,z1-z0)
     const dx=(x1-x0)/length, dz=(z1-z0)/length
     const points=[...ring,...holes.flat()], vectors=(r:Point[])=>r.map(p=>new THREE.Vector2(...p))
+    const emit=(piece:Point[])=>{
+      for (let k=1;k<piece.length-1;k++) for (const p of [piece[0],piece[k+1],piece[k]]) {
+        position.push(p[0],ground(...p)+lift,p[1])
+        colors.push(tint.r,tint.g,tint.b)
+        style.push(styles[kind]+(worn?.25:0))
+        if (styles[kind]>2 && kind!=='seamless') {
+          const u=p[0]-x0, v=p[1]-z0
+          uv.push(origin[0]+v*dx-u*dz,origin[1]+u*dx+v*dz)
+        } else uv.push(...course(...p))
+      }
+    }
+    // Pieces by triangle of the terrain: one that is covered all over needs a single triangle, however the outline was split.
+    const cells=new Map<string,{ half:Point[], pieces:Point[][], area:number }>()
     for (const face of THREE.ShapeUtils.triangulateShape(vectors(ring),holes.map(vectors))) {
       let t=face.map(i=>points[i])
       if (cross(t[0],t[1],t[2])<0) t=[t[0],t[2],t[1]]
@@ -43,22 +56,19 @@ export function pavement(slabs:Slab[],ground:Ground) {
         for (let j=Math.floor((Math.min(...zs)-grid.z)/step);j<=Math.floor((Math.max(...zs)-grid.z)/step);j++) {
           const x=grid.x+i*step, z=grid.z+j*step
           const cell:Point[]=[[x,z],[x+step,z],[x+step,z+step],[x,z+step]]
-          for (const half of [[cell[0],cell[1],cell[3]],[cell[1],cell[2],cell[3]]]) {
+          for (const [h,half] of [[cell[0],cell[1],cell[3]],[cell[1],cell[2],cell[3]]].entries()) {
             let piece=t
             for (let k=0;k<3 && piece.length;k++) piece=clip(piece,half[k],half[(k+1)%3])
-            for (let k=1;k<piece.length-1;k++) for (const p of [piece[0],piece[k+1],piece[k]]) {
-              position.push(p[0],ground(...p)+lift,p[1])
-              colors.push(tint.r,tint.g,tint.b)
-              style.push(styles[kind]+(worn?.25:0))
-              if (styles[kind]>2 && kind!=='seamless') {
-                const u=p[0]-x0, v=p[1]-z0
-                uv.push(origin[0]+v*dx-u*dz,origin[1]+u*dx+v*dz)
-              } else uv.push(...course(...p))
-            }
+            if (piece.length<3) continue
+            const key=i+','+j+','+h, own=cells.get(key) ?? { half, pieces:[], area:0 }
+            own.pieces.push(piece)
+            for (let k=1;k<piece.length-1;k++) own.area+=cross(piece[0],piece[k],piece[k+1])
+            cells.set(key,own)
           }
         }
       }
     }
+    for (const { half,pieces,area } of cells.values()) if (area>step*step*.9999) emit(half); else pieces.forEach(emit)
   }
   return pavingMesh(position,colors,style,uv)
 }

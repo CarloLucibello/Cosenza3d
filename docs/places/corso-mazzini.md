@@ -17,6 +17,28 @@ Il Corso va da Piazza dei Bruzi a Piazza Bilotti, circa 970 m. È la parte nord 
 
 Ogni palazzo è descritto come dati: contorno, altezza dei piani, colori e una riga di lettere per piano, una lettera per campata. `W` è una finestra, `B` un balcone, `L` una loggia. Il formato completo è in `src/corso/types.ts` e `src/corso/palazzo.ts` ne ricava facciate, tetti e collisioni. Per correggere un palazzo basta cambiare i suoi dati. I pezzi unici, come le lame della banca, stanno nei file `*-dettagli.ts`.
 
+## Da Via Isonzo a Piazza Kennedy
+
+Il tratto più percorso è stato riletto il 28 e 29 dicembre 2026 su otto foto con licenza aperta. Per sei di esse la posizione della camera è stata ricavata da punti riconoscibili a terra e sui muri: così il pavimento si raddrizza sul piano del suolo e si misura in metri. Dove nessuna foto copre il suolo vale l'ortofoto AGEA del giugno 2024, e il resto è continuità dichiarata qui sotto.
+
+| Da → a (z) | Foto e data | Materiale e disegno | Passo e misure | Tinta in luce | Certezza |
+|---|---|---|---|---|---|
+| Via Piave → Via Isonzo (−648 → −703) | `corso-smith-bruzi`, 8 marzo 2026 | Lastre in blocchi. Al centro di ognuno un quadrato di cubetti con una piastra di travertino. Cubetti ad arco fra i blocchi e i negozi | Blocchi ogni 8,8 m, piastra 1,3 m, striscia tattile bianca 0,56 m | Grigio viola, piastre crema | Misurato |
+| Via Isonzo → San Giorgio (−703 → −793) | Ortofoto 2024, `corso-dicembre-2019` di notte | Come sopra. Striscia a 2,7–3 m dai negozi ovest, piastre 3,1 m più a est, panche lunghe 4,2 × 0,6 m | 8,8 m | Come sopra | Striscia, piastre e panche misurate; cubetti fra i blocchi stimati |
+| San Giorgio → Piazza XI Settembre (−793 → −890) | `corso-smith-centrale` e `corso-smith-sud`, 8 marzo 2026; `corso-tavolini` | Cubetti da 10 cm con malta chiara. Corsia centrale di lastre 55 × 27 cm, larga 10,8 m, con un nastro sinuoso e rosette | Nastro 0,92 m, rosette di 2,8 m di raggio ogni 9,9 m circa. In una su quattro c'è un'aiuola, nelle altre un anello di marmo | Cubetti grigio caldo, nastro viola fra due corsi di lastre grigie | Misurato fino a −830, poi continuità e aiuole dall'ortofoto |
+| Piazza XI Settembre (−893 → −967) | `piazza-xi-2022`, 21 ottobre 2022; `xi-settembre-alberi`, 2024 | Celle di cubetti chiuse da fasce triple ad angolo retto (crema, viola, crema) | Fasce 1,05 m, traverse ogni 6,2 m con una riga crema a metà | Crema e viola scuro | Misurato lungo Palazzo Rizzo; il resto della piazza ripete la maglia (stima) |
+| Via Arabia → Piazza Kennedy (−993 → −1160) | `corso-verso-kennedy`, 8 marzo 2026 | Le stesse rosette, attorno all'Accoccolata una piazzola di lastre | Aiuole a z −991, −1030, −1069, −1108, −1146 | Come fra San Giorgio e la piazza | Misurato fino a −1050, poi continuità e aiuole dall'ortofoto |
+| Piazza Kennedy, a sud di z −1209 | `kennedy-torre`, 8 marzo 2026; ortofoto 2024 | Cubetti scuri con coppie di righe chiare ad arco attorno alla vasca | Vasca di pietra di 6 m a (−494, −1192) | Grigio scuro, righe avorio | Tracciati dall'ortofoto, forma dalla foto |
+| Piazza Kennedy, a nord di z −1209 | `kennedy-torre` e `kennedy-asse`, 8 marzo 2026 | Lastre grigie fra due fasce chiare, cubetti lungo i negozi, disco crema con Ettore e Andromaca, percorsi tattili | Disco di 3,45 m di raggio, fasce 0,42 m, percorsi 0,8 m | Grigio azzurro, crema | Misurato |
+
+**Che cosa non torna con l'idea di partenza.** Il Corso non è una distesa di lastre grigie con fasce diritte: è soprattutto porfido in cubetti, con lastre al centro e un nastro viola. In Piazza Kennedy la grande aiuola in primo piano è una vasca di pietra bassa con un alberello.
+
+**Facciate.** I fronti hanno piani terra di pietra a lastre con lo zoccolo, vetrine dipinte (24 disegni), insegne di fantasia (16) e tende. Le soglie seguono il selciato e gli architravi restano in piano. Nelle foto del 2026 il fronte est di Piazza Kennedy è circa 2 m più indietro della sagoma EUBUCCO: con quello scarto i piedi dei muri cadono a terra e i confini fra le case coincidono con quelli del rilievo. Le tre case a nord seguono la foto, la casa crema e il palazzo a balconi curvi stanno ancora sulla sagoma.
+
+**Stimato.** La trama delle pietre (corsi di 52 cm), i nomi sulle insegne e la merce, la disposizione dei negozi dove la folla li copre, il numero dei petali dei balconi curvi, le facciate fra z −1050 e −1160.
+
+Le coppie [`corso-accoccolata`, `corso-san-giorgio`, `corso-verso-sud` e `corso-cariatide`](confronti.md) ripetono le inquadrature del 2026. Le pose di `piazza-kennedy`, `kennedy-corso` e `piazza-xi` sono state corrette: erano spostate di 22–36 m.
+
 ## Quote e LiDAR
 
 Gronda, tipo di tetto e corpi interni dei palazzi seguono la superficie a 1 m del Ministero dell'Ambiente (voli 2009, 2011 e 2014). Le foto contano i piani, il LiDAR dà la quota: `ground` e `floor` sono scelti perché la gronda coincida, e il numero di piani cambia solo dove l'altezza di piano sarebbe sotto 2,8 m o sopra 4,6 m e non c'è una foto. Dove un contorno copriva corpi di altezza diversa o un cortile aperto, è stato diviso lungo il rilievo con lati diritti, paralleli o perpendicolari al lato lungo, senza lati sotto 1 m e senza fessure fra un corpo e l'altro (nomi con «corpo 2», «corpo 3»; `tests/corso-contorni.test.mjs` controlla lati, area e sovrapposizioni). Scarto del gioco dal LiDAR, mediana e medio in metri: sud +0,06 e 1,74, centro +0,10 e 1,82, nord +0,08 e 1,77, Piazza dei Bruzi +0,04 e 1,86.

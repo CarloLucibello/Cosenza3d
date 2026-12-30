@@ -65,14 +65,14 @@ export const CHAINS:Node[][]=[
   [{ at:[-442,-1020.5] },...between([-444.7,-1030],[-455.3,-1069.4],4,[true,true]),...between([-455.3,-1069.4],[-465.4,-1107.7],4,[true,true]).slice(1),
     ...between([-465.4,-1107.7],[-476.1,-1146],4,[true,true]).slice(1),{ at:[-478.7,-1155.4] }]
 ]
-function rosettes(nodes:Node[]):Slab[] {
-  const out:Slab[]=[]
+function rosettes(nodes:Node[],sides:number):Slab[] {
+  const out:Slab[]=[], bend=sides>16?3:2
   nodes.forEach(({at:c,planter},i)=>{
     const next=nodes[i+1]?.at
     if (next) {
       const l=Math.hypot(next[0]-c[0],next[1]-c[1]), at=frame(c,unit(c,next)), lane:Point[][]=[]
       for (const s of [-1,1]) {
-        const corner=(t:number,dir:number)=>Array.from({length:4},(_,k):Point=>{ const a=k/3*Math.PI/2; return at(t+dir*TURN*(1-Math.cos(a)),s*(LANE-TURN+TURN*Math.sin(a))) })
+        const corner=(t:number,dir:number)=>Array.from({length:bend+1},(_,k):Point=>{ const a=k/bend*Math.PI/2; return at(t+dir*TURN*(1-Math.cos(a)),s*(LANE-TURN+TURN*Math.sin(a))) })
         const path=[at(NECK,s*(CIRCLE-.35)),...corner(NECK,1),...corner(l-NECK,-1).reverse(),at(l-NECK,s*(CIRCLE-.35))]
         out.push(...cord(path,CORD,SLAB,'cordon',.055)); lane.push(path)
         // Setts fill the corners of the lane beside the circles.
@@ -80,10 +80,10 @@ function rosettes(nodes:Node[]):Slab[] {
       }
       out.push({ ring:[...lane[0],...lane[1].slice().reverse()], color:SLAB, kind:'slabs', lift:.045 })
     }
-    const ring=oval(c,CIRCLE,CIRCLE,0,24)
-    out.push({ ring, color:SETT, kind:'setts', lift:.05 },...cord([ring[23],...ring,ring[0],ring[1]],CORD,SLAB,'cordon',.058).slice(1,-1))
+    const ring=oval(c,CIRCLE,CIRCLE,0,sides)
+    out.push({ ring, color:SETT, kind:'setts', lift:.05 },...cord([ring[sides-1],...ring,ring[0],ring[1]],CORD,SLAB,'cordon',.058).slice(1,-1))
     const inner=planter?1.62:.7, outer=planter?2.05:1.02
-    out.push({ ring:oval(c,outer,outer,0,24), holes:[oval(c,inner,inner,0,24)], color:CREAM, kind:'plain', lift:.06 })
+    out.push({ ring:oval(c,outer,outer,0,sides), holes:[oval(c,inner,inner,0,sides)], color:CREAM, kind:'plain', lift:.06 })
   })
   return out
 }
@@ -133,12 +133,12 @@ const STRIPES:Point[][]=[
   [[-506.4,-1171.6],[-506.9,-1166.4]]
 ]
 const EAST_BAND:Point[]=[[-487.4,-1213.4],[-489.6,-1221.6],[-503.6,-1262],[-504,-1266.8],[-498,-1266.6]], WEST_BAND:Point[]=[[-503.1,-1209.9],[-504.7,-1228.9],[-506.4,-1243.9],[-509.4,-1257.8]]
-function kennedy():Slab[] {
+function kennedy(step:number):Slab[] {
   const north:Point=[-.262,-.965], band=(path:Point[],width:number,color=CREAM):Slab[]=>path.slice(1).map((b,i)=>{ const a=path[i], u=unit(a,b), l=Math.hypot(b[0]-a[0],b[1]-a[1]); return { ring:area(frame(a,u),0,l,-width/2,width/2), color, kind:'band', lift:.055 } })
   const out:Slab[]=[{ ring:[...WEST_BAND,...EAST_BAND.slice(0,3).reverse(),[-486.6,-1210.6],[-495,-1209.6]], color:GREY, kind:'slabs', lift:.045 },
     // North of the bend the grey slabs take the whole width.
     { ring:[[-509.4,-1257.8],[-517.1,-1256.4],[-517.4,-1271.6],[-498,-1272.4],[-498,-1266.6],[-504,-1266.8],[-503.6,-1262]], color:GREY, kind:'slabs', lift:.045 }]
-  for (const path of STRIPES) out.push(...cord(path.length>2?spline(path,1.3):path,.95,SETT,'double',.052))
+  for (const path of STRIPES) out.push(...cord(path.length>2?spline(path,step):path,.95,SETT,'double',.052))
   out.push(
     ...band(WEST_BAND,.42), ...band(EAST_BAND,.42),
     ...band([[-512.8,-1236.7],[-499.4,-1239.4]],.4), ...band([[-509.4,-1228.6],[-501.1,-1230]],.4), ...band([[-515.4,-1249.4],[-499.4,-1250.8]],.4), ...band([[-515.8,-1253],[-503.9,-1254.2]],.8),
@@ -154,4 +154,5 @@ function kennedy():Slab[] {
   return out
 }
 
-export const nord=():Slab[]=>flat([...south(),...CHAINS.flatMap(rosettes),...square(),...strip(WEST_STRIP),...crossing(),...kennedy()])
+/** On phones the curves have half the pieces. */
+export const nord=(mobile=false):Slab[]=>flat([...south(),...CHAINS.flatMap(nodes=>rosettes(nodes,mobile?14:24)),...square(),...strip(WEST_STRIP),...crossing(),...kennedy(mobile?2.4:1.3)])

@@ -17,6 +17,8 @@ const UMBRELLAS:Umbrella[]=[
   // Palazzo Rizzo: a row on side masts along the lane and a lower one by the wall, then the wide ones.
   ...[0,1,2,3,4].flatMap((i):Umbrella[]=>{ const x=-417.1+i*1.07, z=-938+i*3.95; return [{ at:[x,z], size:[3.9,3.7], azimuth:north, mast:-1, height:2.62 },{ at:[x+3.9,z-1.05], size:[3.9,3.7], azimuth:north, mast:1, height:2.34 }] }),
   { at:[-412.2,-914.7], size:[5.2,7.6], azimuth:north }, { at:[-410,-905.8], size:[5.2,7.6], azimuth:north }, { at:[-421.6,-954.2], size:[5.2,5.8], azimuth:north }, { at:[-420.1,-948], size:[5.2,5.8], azimuth:north },
+  // The other corners of the square (estimated).
+  { at:[-403.8,-887.4], size:[4.6,4.6], azimuth:-16 }, ...[[-420.6,-889.4],[-427.2,-887.1],[-433.8,-884.7]].map(([x,z]):Umbrella=>({ at:[x,z], size:[3.8,3.8], azimuth:-19.4 })),
   // From Via Arabia to Piazza Kennedy, along the east front.
   { at:[-447.4,-1035.4], size:[3,3], azimuth:north, mast:1 }, { at:[-444.4,-1034.6], size:[3,3], azimuth:north, mast:1 }, { at:[-448.2,-1038.6], size:[3,3], azimuth:north }, { at:[-445.2,-1037.8], size:[3,3], azimuth:north },
   { at:[-451,-1054.8], size:[4,4], azimuth:north }, { at:[-452,-1060], size:[4.8,4], azimuth:north }, { at:[-453.1,-1064.2], size:[4.8,4], azimuth:north },
@@ -29,6 +31,7 @@ const UMBRELLAS:Umbrella[]=[
 type Style='rattan'|'white'|'wood'|'ochre'
 /** Table and its chairs: [x, z, azimuth, chairs, style]. */
 const TABLES:[number,number,number,number,Style][]=[
+  ...[[-402.5,-886.6],[-403.1,-888.7],[-404.7,-887.1],[-419.6,-889.4],[-421.4,-888.8],[-426.2,-887.1],[-428,-886.5],[-432.8,-884.8],[-434.6,-884.1]].map(([x,z]):[number,number,number,number,Style]=>[x,z,-18,2,'rattan']),
   ...[[-388.4,-838.6],[-389.9,-838.2],[-388.1,-835.6],[-389.7,-834.9],[-394.4,-848.6],[-392.8,-847.1],[-394.9,-846.2],[-393.4,-844.9],[-399.5,-866.3],[-397.9,-866.8],[-398.9,-863.4],[-397.4,-862.6],[-398,-859.9],[-396.4,-859.2]].map(([x,z]):[number,number,number,number,Style]=>[x,z,-18,x%1<-.5?4:2,'rattan']),
   ...[0,1,2,3,4,5,6,7].flatMap((i):[number,number,number,number,Style][]=>{ const x=-417.9+i*.66, z=-939+i*2.42; return [[x+.7,z-.1,north,4,'ochre'],[x+2.9,z-.8,north,4,'ochre'],...(i%2?[[x+5,z-1.3,north,2,'ochre'] as [number,number,number,number,Style]]:[])] }),
   ...[[-413.4,-916.6],[-411.1,-917.2],[-412.9,-913.8],[-410.7,-914.4],[-412,-911.8],[-411.3,-908.2],[-409,-908.8],[-410.6,-905.2],[-408.5,-905.8],[-409.6,-902.9],[-422.8,-956],[-420.6,-956.6],[-422,-952.6],[-419.9,-953.2],[-421,-949],[-418.9,-949.5],[-420,-946]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,4,'rattan']),

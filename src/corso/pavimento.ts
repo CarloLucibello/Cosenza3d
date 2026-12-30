@@ -76,20 +76,20 @@ const south=():Slab[]=>{
   return slabs.map(s=>({ ...s, worn:true }))
 }
 
-function bands():Slab[] {
+function bands(mobile:boolean):Slab[] {
   const s:Slab[]=[]
   // Piazza Carratelli: cells, then two nested U frames
   s.push(...chain([-280.4,-543.0],[-267.5,-509.6],5))
   s.push(line([[-249.3,-510.0],[-267.9,-503.2],[-256.1,-473.2],[-247.1,-476.8]],1.2),line([[-249.0,-504.7],[-261.1,-500.4],[-253.2,-480.0],[-250.7,-481.1]],.8))
   s.push(rect([-251,-468],unit([0,0],[.358,.934]),1,1))
   s.push(...south())
-  s.push(...nord())
+  s.push(...nord(mobile))
   // north of Via Miceli: kerb band
   s.push(line([[-560.6,-1368],[-540,-1346],[-521.7,-1322]],.4))
   return s
 }
 
-export function pavimento(ground:Ground):THREE.Mesh {
-  const slabs:Slab[]=[...BASE.map(a=>({ ...a, color:'#807e78', kind:'setts' as const, lift:LIFT })),...bands()]
+export function pavimento(ground:Ground,mobile=false):THREE.Mesh {
+  const slabs:Slab[]=[...BASE.map(a=>({ ...a, color:'#807e78', kind:'setts' as const, lift:LIFT })),...bands(mobile)]
   return pavement(slabs,ground)
 }

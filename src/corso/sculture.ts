@@ -41,6 +41,7 @@ export const WORKS:Work[]=[
 
 export function sculture(ground:Ground,mobile=false) {
   const parts=new Parts(), obstacles:Obstacle[]=[]
+  parts.coarse=mobile
   for (const w of WORKS) {
     const { top, base, wide, size, plinth }=work(parts,w,ground)
     if (top-ground(w.x,w.z)<2) continue

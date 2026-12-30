@@ -8,6 +8,8 @@ import { freeAfterUpload, onPhone } from '../telefono.ts'
  */
 const W=2048, H=1024, cell=256, rows=3, signRow=64
 export const WINDOWS=24, SIGNS=16, LETTERS=6
+/** Windows that suit each sign, so that a café shows no coats. */
+export const STOCK=[[0,7,4],[5,6],[14,2],[8,23],[9,22],[1,4,20],[11],[10,15],[16,19],[6,19],[7,3],[15,2],[16,3],[0,21],[5,20],[17,23]]
 type G=CanvasRenderingContext2D
 type Rect=[number,number,number,number]
 

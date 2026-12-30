@@ -13,6 +13,8 @@ export type Work={
 export class Parts {
   private list:THREE.BufferGeometry[]=[]
   private world:THREE.Matrix4
+  /** Fewer facets, for phones. */
+  coarse=false
   constructor(world=new THREE.Matrix4()) { this.world=world }
   /** Moves the following parts to another work. */
   at(world:THREE.Matrix4) { this.world=world; return this }
