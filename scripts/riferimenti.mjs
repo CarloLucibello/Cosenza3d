@@ -15,6 +15,9 @@ const streetView = new Set([
   // Via Misasi: probabili fotogrammi di un panorama stradale.
   '2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5',
   '0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2',
+  // Via Galluppi e piazza Kennedy: targhe o volti sfocati e resa da panorama stradale.
+  '99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4',
+  '0134e6e9d2fe917a4e9668c26b9310fa432605d9a8db0126923b32dca1272723',
   '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214',
   'b1b205b9148ddc56aaa683346c7c1cf392769cd3e964ea056bc4059275c085e8',
   'cd7ff9aa647005dca069eac5b0e469cd6e81b256357192a4a6dad54dc0a74490',

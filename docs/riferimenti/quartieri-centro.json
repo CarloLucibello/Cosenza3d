@@ -483,22 +483,6 @@
       "sha256": "063bf7102ee839851dc49b995c1e94536aa59a063c6a7f02aea152ccf42ff491"
     },
     {
-      "id": "qc-227659",
-      "viste": {
-        "galluppi": "scorcio"
-      },
-      "direzione": "Dalla carreggiata verso il restringimento.",
-      "data": "2024-04-12",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/rivoluzione-mobilita-a-cosenza-nuove-modifiche-al-piano-viabilita-tutte-le-vie-interessate/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/04/Via-Galluppi.jpg",
-      "licenza": null,
-      "nota": "Sagome delle chiome, linee dei balconi e parcheggi ai bordi.",
-      "sha256": "99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4"
-    },
-    {
       "id": "qc-294639",
       "viste": {
         "santa": "frontale"
