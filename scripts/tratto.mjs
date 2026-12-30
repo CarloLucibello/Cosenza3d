@@ -116,10 +116,10 @@ async function city(out,name,rect,margin) {
     async finish(scene,{ground,structures},site) {
       console.warn=warn
       quote=quoteDelTratto(rect,scene)
-      const [{addContext},{blockColours},{buildingTop}]=await Promise.all(['/src/context.ts','/src/palazzi.ts','/src/buildings.ts'].map(site.load)), colours=blockColours(rest.far)
+      const [{addContext},{blockColours},{buildingObstacle}]=await Promise.all(['/src/context.ts','/src/palazzi.ts','/src/buildings.ts'].map(site.load)), colours=blockColours(rest.far)
       const [x0,z0,x1,z1]=rect
       // They hide the sky and stop the drone like the real ones.
-      structures.push(...rest.far.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)})))
+      structures.push(...rest.far.map(b=>buildingObstacle(b,ground)))
       addContext(scene,[...rest.far.map(b=>[b.ring,b.h,colours(b)]),...rest.context],ground,{x:(x0+x1)/2,z:(z0+z1)/2},undefined,name==='telefono')
       sfronda(scene,rect,margin)
     },

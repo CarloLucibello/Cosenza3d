@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { sign } from './insegne.ts'
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import { dist, type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
@@ -39,7 +39,7 @@ const segmentDistance = (point: P2, a: P2, b: P2) => {
   return Math.hypot(point[0] - a[0] - dx * t, point[1] - a[1] - dz * t)
 }
 
-function build(ground: Ground, buildings: Building[], mobile: boolean) {
+function build(ground: Ground, buildings: BuildingPart[], mobile: boolean) {
   const kit = new Kit(), details = new THREE.Group(), obstacles: Obstacle[] = []
   for (const [i, block] of blocks.entries()) {
     const source = buildings.find(building => building.id === block.id)!

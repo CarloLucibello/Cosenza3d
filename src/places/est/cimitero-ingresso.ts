@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import { lift, planeHeight, roofBreaks } from '../../roofs.ts'
 import { frame, offset, type P2, type P3 } from '../kit.ts'
 import { dir } from '../nord/chiese.ts'
@@ -20,13 +20,13 @@ const porch = '4fc6da056cf14e6b-0'
 const pink = (k = 1) => 'plaster:' + hex(shade(0xfcccb4, k))
 const black = 'smooth:242227', dark = 'smooth:2b2d33', slate = 'plaster:8d8c88', cream = 'plaster:fdf6e8', lattice = 'gate:1d1d1f'
 
-export function drawStrip(ctx: Context, parts: Building[]) {
+export function drawStrip(ctx: Context, parts: BuildingPart[]) {
   for (const b of parts) if (b.id !== porch) wing(ctx, b)
   portico(ctx.draw)
 }
 
 /** Wing: cream walls between pink pilasters, pairs of narrow dark doors, a pink band under the black cornice, grey roof as measured. */
-function wing(ctx: Context, b: Building) {
+function wing(ctx: Context, b: BuildingPart) {
   const { kit, obstacles, ground, mobile } = ctx.draw, shape = shapeOf(b, ground), ring = b.ring as P2[], n = ring.length
   const { eave, planes, faces, bottom } = shape, top = (p: P2) => eave + lift(planes, p) + .35
   for (const { plane, triangle } of faces)

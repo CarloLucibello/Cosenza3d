@@ -2,12 +2,16 @@ import { centerTile, city, contains, eastTile, inset, linkTile, northTile, rende
 import { squareGround } from './duomo/piazza.ts'
 import { clamp, mix, sampleGrid, smooth, type Grid } from './numeri.ts'
 import { bedAt } from './riverbed.ts'
+import type { IdEdificio, Origine } from './edifici.ts'
 
 export { bedAt, clamp, mix, sampleGrid, smooth }
 
 export type Point = [number, number]
 export type Ground = (x: number, z: number) => number
-export type Obstacle = { ring: Point[], top: number, holes?: Point[][], tread?: true | Ground, overhead?: boolean }
+export type Obstacle = {
+  ring: Point[], top: number, holes?: Point[][], tread?: true | Ground, overhead?: boolean
+  origine?: Origine, edificio?: IdEdificio
+}
 /** `y` is the deck height measured by the LiDAR, as [distance from the first vertex, height] pairs. */
 export type Bridge = { p: Point[], w: number, kind: string, id: number, name: string, y?: Point[] }
 /** Distance of the face of a bank wall from the axis, and height of its top. */

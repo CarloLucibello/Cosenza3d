@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, prospetti, surface, tileTint, weather } from './materials.ts'
-import { dist, random, type Ground, type Point } from './geo.ts'
+import { dist, random, type Ground, type Obstacle, type Point } from './geo.ts'
+import { sagoma, type IdEdificio } from './edifici.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, rende, west } from './areas.ts'
 import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, type Profile } from './palazzi.ts'
@@ -10,8 +11,9 @@ import { usaEdifici, type Balcone } from './prospetto.ts'
 import { facadeDetails, type Front } from './segni.ts'
 import { distanzaRilievi, rilievi } from './rilievi.ts'
 
-export type Building = {
+export type BuildingPart = {
   id: string
+  edificio?: IdEdificio
   ring: Point[]
   holes?: Point[][]
   h: number
@@ -21,7 +23,7 @@ export type Building = {
   over?: (number|null)[]
   // Measured planes, relative to the first corner, with absolute heights.
   roof?: Plane[]
-  // Parts with the same number belong to one house.
+  // Facade group within the source outline.
   look?: number
   y?: number
   modern?: true
@@ -61,12 +63,12 @@ function seeded(id:string) {
   return random(state)
 }
 
-export function buildingBase(b:Building,ground:Ground) {
+export function buildingBase(b:BuildingPart,ground:Ground) {
   return b.y ?? b.ring.reduce((sum,[x,z])=>sum+ground(x,z),0)/b.ring.length
 }
 
-const shapes=new WeakMap<Building,Shape>()
-export function shapeOf(b:Building,ground:Ground):Shape {
+const shapes=new WeakMap<BuildingPart,Shape>()
+export function shapeOf(b:BuildingPart,ground:Ground):Shape {
   const known=shapes.get(b)
   if (known) return known
   if (b.roof) {
@@ -94,9 +96,13 @@ export function shapeOf(b:Building,ground:Ground):Shape {
   return shape
 }
 
-export function buildingTop(b:Building,ground:Ground) {
+export function buildingTop(b:BuildingPart,ground:Ground) {
   const {top,kind}=shapeOf(b,ground)
   return top+(b.modern && kind==='flat'?2.85:.95)
+}
+
+export function buildingObstacle(b:BuildingPart,ground:Ground):Obstacle {
+  return {ring:b.ring,holes:b.holes,top:buildingTop(b,ground),edificio:b.edificio,origine:{tipo:'parte',parte:b.id}}
 }
 
 export const makeBatch=():Batch=>({positions:[],colors:[],uv:[]})
@@ -217,13 +223,13 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
   }
 }
 
-export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
+export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
   const zones=new Map<number,Sector>(), district=[west,north,east,rende].includes(area), standIns=new Map<number,Block[]>()
   usaEdifici(data)
   const looks=buildingLooks(data), tones=blockColours(data), side=4, notes:Front[]=[]
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
-    const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
+    const rand=seeded(b.id), tint=b.look!==undefined?seeded(sagoma(b.id)+':'+b.look):b.y===undefined?rand:seeded(sagoma(b.id)), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
     if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),parapets:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
