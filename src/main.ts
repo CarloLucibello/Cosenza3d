@@ -24,6 +24,7 @@ import { layStreets } from './roadShader.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
 import { rotationHelp } from './rotazione.ts'
+import { publicSite } from './site/indirizzo.ts'
 import { classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
@@ -34,6 +35,7 @@ import './superfici.ts'
 import './verde-basso.ts'
 
 const query=new URLSearchParams(location.search)
+const appIos=import.meta.env.MODE==='ios'
 // Reloaded after starting from the site, the game still shares its history with that page: see site/schermo-intero.ts.
 const address=location.pathname
 window.addEventListener('popstate',()=>{ if (location.pathname!==address) location.reload() })
@@ -80,17 +82,25 @@ const pictureUrl=(name:string)=>new URL(import.meta.env.BASE_URL+'data/'+name+'.
 async function start() {
   // During the loading the page can still be replaced. Later it is the player who chooses.
   async function lookForUpdate() {
+    if (appIos) return
     const version=await newVersion()
     if (!version) return
     if (document.body.dataset.ready) instruments.offerUpdate(version)
     else updateTo(version)
   }
   void lookForUpdate()
-  const touch=matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
+  const touch=appIos || matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
   setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
   const loading=el('loading'), status=el('loading-status')
+  if (appIos) for (const id of ['turn-home','loading-home']) {
+    const link=el<HTMLAnchorElement>(id)
+    link.href=publicSite
+    link.target='_blank'
+    link.rel='noopener'
+    link.textContent='Apri il sito'
+  }
   el('turn-lock').innerHTML='<b>Lo schermo non gira?</b> '+rotationHelp({userAgent:navigator.userAgent,width:screen.width,height:screen.height})
   const vertical=matchMedia('(orientation:portrait)')
   let last=0, first=true
@@ -326,7 +336,7 @@ async function start() {
       blocks.update(camera.position)
       asked=now
       // The line has dropped, or a new version of the site has replaced the files of this one.
-      if (blocks.failures>=12 && !warned) instruments.say('I dettagli della città non arrivano · Controlla la rete o ricarica la pagina',9000)
+      if (blocks.failures>=12 && !warned) instruments.say(appIos?'I dettagli della città non si caricano · Riapri l’app':'I dettagli della città non arrivano · Controlla la rete o ricarica la pagina',9000)
       warned=blocks.failures>=12
     }
     if (blocks.stale(now,flight.speed<1)) renderer.shadowMap.needsUpdate=true
@@ -366,5 +376,5 @@ function fail(message:string) {
 start().catch(e=>{
   if (leaving) return
   console.error(e)
-  fail('Impossibile avviare il volo. Controlla che WebGL 2 sia disponibile e i file del gioco siano raggiungibili.')
+  fail(appIos?'Impossibile avviare il volo. Riprova a caricare il gioco.':'Impossibile avviare il volo. Controlla che WebGL 2 sia disponibile e i file del gioco siano raggiungibili.')
 })

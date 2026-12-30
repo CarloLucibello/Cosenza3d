@@ -8,11 +8,13 @@ import { type chart, corsoVisits, eastVisits, locationName, northVisits, rendeVi
 import { walkAt, walkStops } from './walk/route.ts'
 import { devicePosition } from './site/gps.ts'
 import { poseView, reportHref } from './site/links.ts'
+import { publicSite } from './site/indirizzo.ts'
 import { clockTime, daytime } from './sun.ts'
 import { showResults } from './prestazioni.ts'
 import { tutorial } from './tutorial.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
+const appIos=import.meta.env.MODE==='ios'
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
 const noLanding='Nessun punto libero qui vicino'
 const elapsedTime=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
@@ -43,7 +45,7 @@ const table = [
   ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Pausa','P']
 ]
 const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa per percorrere Corso Telesio fino al Rendano. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
-  '<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>'
+  (appIos?'':'<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per allegare una foto, scegli <b>Pausa → Segnala qui</b>.</p>')
 const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bordo, acceleri. Con la destra ruoti e, in volo, sali e scendi.</p>'+
   '<p>In volo la vista si inclina verso il basso quando sali e si rialza quando scendi. Trascina un dito sul paesaggio per correggerla. A piedi inclini lo sguardo con la leva destra.</p>'+
   walkHelp+'<p>Apri la mappa e tocca un luogo, o un punto qualsiasi, per andarci. Con la casa torni alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
@@ -54,7 +56,8 @@ const credits=`
   <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
   <p>Rilievo laser a 1 m del <a href="https://sim.mase.gov.it/pst">Ministero dell’Ambiente e della Sicurezza Energetica</a>, Piano Straordinario di Telerilevamento, riproiettato e ricampionato · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Per i monti intorno, Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p>Colori dei tetti, alberi, suolo e stalli ricavati dall’<a href="https://geoportale.agea.gov.it/">ortofoto AGEA 2024</a>, © AGEA · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
-  <p><a href="./crediti.html">Fonti e crediti completi</a> · Three.js · Manrope · IBM Plex Mono</p>`
+  <p><a href="${appIos?publicSite+'crediti.html':'./crediti.html'}">Fonti e crediti completi</a> · Three.js · Manrope · IBM Plex Mono</p>
+  ${appIos?`<p><a href="${publicSite}privacy.html#app-ios">Privacy dell’app</a></p>`:''}`
 type Page='pause'|'help'|'map'|'info'|'results'
 
 export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose)=>void,
@@ -165,7 +168,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   const full=el<HTMLButtonElement>('full')
   // This media query also matches when the site has already asked for fullscreen, and then the button is needed to leave it.
   const installed=!document.fullscreenElement && matchMedia('(display-mode: fullscreen)').matches
-  full.hidden=!document.fullscreenEnabled || (touch.matches && installed)
+  full.hidden=appIos || !document.fullscreenEnabled || (touch.matches && installed)
+  el('locate').hidden=appIos
   function firstTouch(e:TouchEvent) {
     if (ui.hidden || rotate.open || dialog.open || e.touches.length || full.contains(e.target as Node)) return
     void fullscreen('auto')
@@ -211,7 +215,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       actions.appendChild(b)
     }
     if (page==='pause') {
-      action('camera','Segnala qui',()=>location.assign(reportHref({
+      if (!appIos) action('camera','Segnala qui',()=>location.assign(reportHref({
         name:locationName(flight.pose,!!flight.walker),view:poseView(flight.pose),walking:!!flight.walker
       })))
       action('home','Torna alla partenza',home,'R')
@@ -219,7 +223,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       action('keys','Comandi',()=>open('help'),'?')
       action('speed','Prova prestazioni',measure,duration+' s')
       action('info','Fonti e crediti',()=>open('info'))
-      action('info','Torna al sito',()=>location.assign('./index.html?sito'))
+      if (appIos) action('info','Apri il sito',()=>window.open(publicSite,'_blank','noopener'))
+      else action('info','Torna al sito',()=>location.assign('./index.html?sito'))
     } else if (page==='results' && samples?.length) {
       showResults(body,samples,sizes,duration)
       action('speed','Ripeti la prova',measure)

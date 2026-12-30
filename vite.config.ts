@@ -1,10 +1,11 @@
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, readFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from 'node:fs'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import { atlanteWeb, mappaFoto } from './scripts/atlante-web.mjs'
 import { city, sources } from './scripts/citta.mjs'
 import { publicSite } from './src/site/indirizzo.ts'
 import { apiLocale, informativa } from './src/site/impostazioni-raccolta.ts'
+import type { Index } from './src/blocchi/formato.ts'
 
 function atlas(atlasFile: string, generate: () => unknown): Plugin {
   const data = () => JSON.stringify(generate())
@@ -75,7 +76,7 @@ function basis(): Plugin {
 }
 
 // The city, built in Node and written as blocks. During development it is prepared again after every change.
-function blocks():Plugin {
+function blocks(ios:boolean):Plugin {
   const id='virtual:citta'
   let ready:ReturnType<typeof city>|undefined
   return {
@@ -84,13 +85,23 @@ function blocks():Plugin {
     async load(source) {
       if (source!=='\0'+id) return
       // The pull request checks try the pages of the site, not the game.
-      if (process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
+      if (!ios && process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
       const {names}=await (ready=city())
-      return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(name)}`).join('\n')
+      return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(ios && version==='computer'?'':name)}`).join('\n')
     },
     // Not as assets of the build, which would list two thousand files.
     async writeBundle({dir}) {
-      if (ready) cpSync((await ready).folder,dir+'/citta',{recursive:true,filter:path=>!path.endsWith('.nome')})
+      if (!ready) return
+      const {folder,names}=await ready
+      if (!ios) {
+        cpSync(folder,dir+'/citta',{recursive:true,filter:path=>!path.endsWith('.nome')})
+        return
+      }
+      const index=JSON.parse(readFileSync(folder+'/'+names.telefono,'utf8')) as Index
+      const files=new Set([names.telefono,...Object.values(index.files),...index.blocks.map(block=>block.file),
+        ...index.textures.flatMap(texture=>texture.file?[texture.file]:[])])
+      mkdirSync(dir+'/citta',{recursive:true})
+      for (const file of files) cpSync(folder+'/'+file,dir+'/citta/'+file)
     },
     configureServer(server) {
       // The page does not import the code that builds the city, so Vite would not reload it.
@@ -110,7 +121,27 @@ function blocks():Plugin {
   }
 }
 
+function iosPackage():Plugin {
+  return {
+    name:'pacchetto-ios',
+    transformIndexHtml:{
+      order:'pre',
+      handler:html=>html.replace(/^.*<link rel="manifest".*\n/m,''),
+    },
+    writeBundle({dir}) {
+      renameSync(dir+'/gioca.html',dir+'/index.html')
+      mkdirSync(dir+'/data',{recursive:true})
+      for (const file of readdirSync('public/data').filter(file=>file.endsWith('.webp') || file==='README.txt'))
+        cpSync('public/data/'+file,dir+'/data/'+file)
+      cpSync('public/data/telefono',dir+'/data/telefono',{recursive:true})
+      cpSync('public/drone.svg',dir+'/drone.svg')
+      cpSync('LICENSE',dir+'/LICENSE')
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
+  const ios = mode === 'ios'
   const env = loadEnv(mode, process.cwd())
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
   if (key && !key.startsWith('sb_publishable_')) {
@@ -134,14 +165,17 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
       'import.meta.env.VITE_VERSION': JSON.stringify(version),
     },
-    plugins: [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(), linkPreview(), versionFile(version)],
+    plugins: ios ? [basis(), blocks(true), iosPackage()] :
+      [atlas('data/atlante-web.json', atlanteWeb), atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(false), linkPreview(), versionFile(version)],
     server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
     worker: { format: 'es' },
     build: {
       target: 'es2022',
+      outDir: ios ? '.cache/ios-web' : 'dist',
+      copyPublicDir: !ios,
       chunkSizeWarningLimit: 750,
       rollupOptions: {
-        input: ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html', 'crediti.html'],
+        input: ios ? ['gioca.html'] : ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html', 'crediti.html'],
         output: { manualChunks: { three: ['three'] } },
       },
     },
