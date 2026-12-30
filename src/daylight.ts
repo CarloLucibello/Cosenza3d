@@ -54,7 +54,7 @@ function aim(light:THREE.DirectionalLight,centre:THREE.Vector3,width:number,heig
  * the light from below. `beam` is the cosine of the angle from the sun, which may have set.
  */
 const evening=/* glsl */`
-  uniform vec3 zenith, horizon, glow, cloudLit, cloudShade, moon;
+  uniform vec3 zenith, horizon, glow, rose, cloudLit, cloudShade, moon;
   uniform float dusk, stars;
   uniform mat3 heavens;
 
@@ -75,18 +75,23 @@ const evening=/* glsl */`
     return bright*(1.-smoothstep(.3*size,size,length(off)))*min(1.,.004/(size*size));
   }
 
+  float puffs(vec3 photo) { return smoothstep(.72,.93,photo.r/max(photo.b,.02)); }
+
   vec3 twilight(vec3 d,vec3 photo,float beam) {
     float up=max(d.y,0.), toward=clamp(.5+.5*dot(normalize(d.xz+1e-5),normalize(sun.xz+1e-5)),0.,1.);
-    vec3 low=mix(horizon,glow,pow(toward,3.5));
-    // The glow hugs the horizon, and climbs a little on the side of the sun.
-    vec3 sky=mix(zenith,low,exp(-up*mix(4.6,3.1,toward)));
-    float cloud=smoothstep(.72,.93,photo.r/max(photo.b,.02))*smoothstep(.0,.16,d.y);
-    float under=1.-smoothstep(.55,1.,photo.g);
-    vec3 puff=mix(cloudShade,cloudLit,(.18+.82*pow(toward,1.6))*mix(.55,1.,under));
+    // On the side of the sun fire on the horizon, rose above it, then blue. On the other side the shadow of the Earth.
+    float side=pow(toward,3.4)*(1.-stars), fire=exp(-up*mix(8.5,6.,side)), flush=exp(-up*3.7)-fire;
+    // By night the lamps of the city warm the air over it.
+    vec3 low=mix(horizon,glow,side)+vec3(.022,.013,.003)*stars;
+    vec3 sky=mix(mix(zenith,horizon,exp(-up*mix(4.6,8.5,stars))),glow*fire+rose*flush+zenith*(1.-fire-flush),side)+vec3(.022,.013,.003)*stars*exp(-up*13.);
+    float cloud=puffs(photo)*smoothstep(.0,.16,d.y), bright=smoothstep(.55,1.,photo.g);
+    // Lit from below while the sun is there: brightest where two degrees lower there is no cloud. At night the moon silvers them.
+    float belly=1.-.75*puffs(texture2D(clouds,coord-vec2(0.,.022)).rgb);
+    vec3 puff=mix(cloudShade,cloudLit,mix((.1+.9*pow(toward,1.8))*mix(belly,1.-.4*bright,.25),(.25+.75*pow(1.-toward,2.))*bright,stars));
     // The sun turns to a disc that the eye can bear as it goes down.
-    float gap=acos(min(beam,1.));
-    sky+=glow*(.4*pow(beam,40.)+.8*pow(beam,700.))*smoothstep(-.04,.02,sun.y);
-    sky+=vec3(1.5,.95,.5)*(1.-smoothstep(.0085,.0085+max(.0015,1.5*fwidth(gap)),gap));
+    float gap=acos(min(beam,1.)), down=1.-smoothstep(.03,.25,sun.y);
+    sky+=glow*(.22*pow(beam,60.)+.8*pow(beam,900.))*smoothstep(-.04,.02,sun.y);
+    sky+=mix(vec3(2.6,2.2,1.5),vec3(2.2,1.15,.38),down)*(1.-smoothstep(.0085,.0085+max(.0015,1.5*fwidth(gap)),gap));
     if (stars>0. && d.y>.0) {
       sky+=vec3(.8,.9,1.)*(starry(heavens*d)*stars*smoothstep(.02,.3,d.y)*2.2);
       // The moon, a little larger than the real one, with its seas.
@@ -95,7 +100,7 @@ const evening=/* glsl */`
       vec2 on=vec2(dot(d,normalize(vec3(-moon.z,0.,moon.x))),d.y-moon.y)/.0075;
       float seas=smoothstep(.2,.75,length(on-vec2(-.25,.3)))*smoothstep(.1,.5,length(on-vec2(.38,.12)))*smoothstep(.1,.42,length(on-vec2(-.35,-.32)));
       float edge=fwidth(off);
-      sky+=stars*(disc*(.35+.55*seas)*(1.-smoothstep(.0075-edge,.0075+edge,off))+vec3(.55,.68,1.)*(.06*exp(-off*24.)+.016*exp(-off*5.)));
+      sky+=stars*(disc*(.35+.55*seas)*(1.-smoothstep(.0075-edge,.0075+edge,off))+vec3(.5,.68,1.)*(.08*exp(-off*24.)+.03*exp(-off*4.5)));
     }
     sky=mix(sky,puff,cloud*.9);
     // Close to the horizon the colour comes near to that of the air in front of the last mountains.
@@ -156,7 +161,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   uniform<THREE.Texture>('panorama').value=panorama
   const offset=uniform<number>('panorama-offset')
   const tone={
-    zenith:{value:new THREE.Color()}, horizon:{value:new THREE.Color()}, glow:{value:new THREE.Color()},
+    zenith:{value:new THREE.Color()}, horizon:{value:new THREE.Color()}, glow:{value:new THREE.Color()}, rose:{value:new THREE.Color()},
     cloudLit:{value:new THREE.Color()}, cloudShade:{value:new THREE.Color()},
     dusk:{value:0}, stars:{value:0}, moon:{value:new THREE.Vector3()}, heavens:{value:new THREE.Matrix3()}
   }
@@ -199,7 +204,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   scene.add(sky)
 
   const colour=(c:THREE.Color)=>c.toArray() as [number,number,number], blank:[number,number,number]=[0,0,0]
-  const day:Hour={sky:blank,ground:blank,zenith:[.2,.37,.7],horizon:[.6,.7,.8],glow:[.9,.88,.8],lit:[1,.95,.88],shade:[.7,.7,.72],
+  const day:Hour={sky:blank,ground:blank,zenith:[.2,.37,.7],horizon:[.6,.7,.8],glow:[.9,.88,.8],rose:[.7,.78,.85],lit:[1,.95,.88],shade:[.7,.7,.72],
     near:colour(haze.hazeNear.value),far:colour(haze.hazeFar.value),glare:colour(haze.hazeGlare.value),dusk:0,mirror:[1,1,1]}
   const above=colour(air.color), below=colour(air.groundColor), pole=new THREE.Vector3(0,Math.sin(39.3/deg),-Math.cos(39.3/deg)), turn=new THREE.Matrix4()
   const aimAt=(v:THREE.Vector3,{altitude,bearing}:{altitude:number,bearing:number})=>v.set(Math.sin(bearing)*Math.cos(altitude),Math.sin(altitude),-Math.cos(bearing)*Math.cos(altitude))
@@ -222,8 +227,8 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       sun.color.setRGB(...extinction.map((k,i)=>warm[i]*Math.exp(-k*path)) as [number,number,number])
       sun.intensity=4.3*exposure*smoothstep(height,.5,5.5)
     } else {
-      sun.color.setRGB(.62,.76,1)
-      sun.intensity=.48*smoothstep(-height,5.5,14)
+      sun.color.setRGB(.5,.7,1)
+      sun.intensity=.38*smoothstep(-height,5.5,14)
     }
     day.sky=above.map(v=>2.2*exposure*v) as typeof blank
     day.ground=below.map(v=>2.2*exposure*v) as typeof blank
@@ -244,6 +249,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     tone.zenith.value.setRGB(...now.zenith)
     tone.horizon.value.setRGB(...now.horizon)
     tone.glow.value.setRGB(...now.glow)
+    tone.rose.value.setRGB(...now.rose)
     tone.cloudLit.value.setRGB(...now.lit)
     tone.cloudShade.value.setRGB(...now.shade)
     tone.dusk.value=now.dusk
