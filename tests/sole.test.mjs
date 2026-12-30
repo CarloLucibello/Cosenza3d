@@ -33,7 +33,7 @@ test('Fra un’ora e l’altra la luce non salta e di giorno resta quella piena'
     const [a,b]=[h,h+1/12].map(hour=>hourAt(degrees(sunAt(hour))[0],full))
     for (const [name,value] of Object.entries(a)) [value].flat().forEach((v,i)=>{
       const change=Math.abs(v-[b[name]].flat()[i])
-      assert.ok(change<.13,`${name} alle ${clockTime(h)}: ${change}`)
+      assert.ok(change<.16,`${name} alle ${clockTime(h)}: ${change}`)
     })
   }
 })

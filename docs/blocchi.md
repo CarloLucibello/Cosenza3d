@@ -10,6 +10,7 @@ La città si costruisce in Node quando si genera il sito. Il gioco scarica blocc
 | Versioni lontane | `src/blocchi/lontano.ts` | Semplifica i modelli per le viste da lontano. |
 | Scrittura | `src/blocchi/scrivi.ts` | Divide le mesh in blocchi e scrive l'indice con materiali, texture e soglie. |
 | Collisioni | `src/blocchi/impacchetta.ts` | Scrive ostacoli, suolo e percorsi a piedi in un file unico. |
+| Luci della notte | `src/lampade.ts` | Raccoglie i lampioni dei modelli, ne stima altri lungo le vie abitate e aggiunge le luci dei paesi attorno. |
 | Texture dipinte e mappa | `scripts/tele.mjs`, `src/mappa.ts` | Dipinge intonaci, insegne e mappa con caratteri inclusi nel progetto. |
 | Lettura | `src/blocchi/lettore.ts` | Scarica e decodifica i file in un worker. |
 | Flusso | `src/blocchi/flusso.ts` | Sceglie quali blocchi chiedere, mostrare e liberare. |
@@ -50,7 +51,7 @@ Un blocco contiene numeri, non funzioni. Per questo:
 - Cambia uno shader solo con `patch()` di `src/ricette.ts`, che gli dà un nome. Il materiale annota nome e argomenti, e il gioco ripete la modifica. Le modifiche stanno in moduli che il gioco può caricare senza i costruttori: `src/materials.ts`, `src/superfici.ts`, `src/suolo.ts` e `src/duomo/selciato.ts`.
 - I valori condivisi fra shader, come il tempo dell'acqua o le ortofoto, passano da `uniform(nome)`.
 - Non usare `onBeforeRender` nelle mesh della città.
-- Le luci puntiformi stanno nell'indice e restano sempre accese. Ognuna pesa su tutti i pixel della scena: usane poche.
+- Le luci puntiformi stanno nell'indice e restano sempre accese. Ognuna pesa su tutti i pixel della scena: usane poche. Quelle della notte, circa 13.000, passano invece da `accendi()` di `src/lampade.ts` e stanno nel file `luci`, che il gioco scarica quando fa buio (67 kB).
 
 La build si ferma se trova uno shader modificato senza ricetta, un tipo di materiale o di oggetto che il gioco non sa leggere, una funzione su una mesh o coordinate non valide.
 

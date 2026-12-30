@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { box, down, makeBatch, outline, quad, signedArea, tileUV, tri, up, type Batch, type Vec } from '../buildings.ts'
 import { dist, random, type Ground, type Obstacle, type Point } from '../geo.ts'
-import { litPanes, surface, weather } from '../materials.ts'
+import { litOrder, litPanes, surface, weather } from '../materials.ts'
 import { poster } from '../places/ovest/insegne.ts'
 import { freeAfterUpload } from '../telefono.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane } from '../roofs.ts'
@@ -964,7 +964,9 @@ export function facadeGroup(mason:Mason,mobile:boolean,aged:boolean,far=mobile?2
       continue
     }
     const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='clad' || name==='kennedy' || name==='bilotti' || name==='vetrine'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
-    place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids' && name!=='vetrine')
+    const geo=build([batch])
+    if (name==='glass' || name==='vetrine') litOrder(batch.positions,geo.getAttribute('color') as THREE.BufferAttribute,name==='vetrine')
+    place(name,geo,data,name!=='rails' && name!=='glass' && name!=='voids' && name!=='vetrine')
   }
   if (mason.finish) {
     mason.finish.userData={zone,range:far}

@@ -75,6 +75,7 @@ function attributesOf({streams}:Unpacked<BlockHeader>,at:Record<string,number>,c
       const data=once(new THREE.InterleavedBuffer(array,per))
       made[name]=new THREE.InterleavedBufferAttribute(data,3,0,true)
       if (name==='position') made.fine=new THREE.InterleavedBufferAttribute(data,2,2,true)
+      if (name==='color' && !('bay:12' in at)) made.lit=new THREE.InterleavedBufferAttribute(data,1,3,true)
       if (name==='color' && 'bay:12' in at) made.wallHi=new THREE.InterleavedBufferAttribute(data,1,3,false)
     }
   }

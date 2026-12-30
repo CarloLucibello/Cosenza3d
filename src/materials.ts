@@ -306,16 +306,32 @@ function placed(shader:THREE.WebGLProgramParametersWithUniforms,more='') {
   shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+roomLight).replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\n'+windowPlace+more)
 }
 
+/**
+ * For panes modelled one by one, triangle by triangle: which window goes out before which, in the byte that the colour of a vertex leaves free.
+ * The panes of a window follow one another within a metre, those of a shop within a few.
+ */
+export function litOrder(positions:ArrayLike<number>,colors:THREE.BufferAttribute,shop:boolean) {
+  const fourth=new Uint8Array(positions.length/3), next=random(Math.round(10*positions[0])*7919+Math.round(10*positions[2]))
+  const last=new THREE.Vector3(Infinity), here=new THREE.Vector3(), v=new THREE.Vector3()
+  let own=0
+  for (let i=0;i<fourth.length;i+=3) {
+    here.setScalar(0)
+    for (let k=0;k<3;k++) here.addScaledVector(v.fromArray(positions as number[],3*(i+k)),1/3)
+    if (!(here.distanceTo(last)<(shop?5.5:1.3))) own=255*next()
+    last.copy(here)
+    fourth.fill(own,i,i+3)
+  }
+  return Object.assign(colors,{fourth})
+}
+
 /** Panes modelled one by one: at night some have the light on, or with `shop` most of them until closing time. */
 export const litPanes=patch('vetri-accesi',(material:THREE.MeshPhongMaterial,shop:boolean)=>{
   material.onBeforeCompile=shader=>{
-    placed(shader)
-    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-      if (night>0.) {
-        vec2 at=${shop?'vec2(windowAt().x/2.6,0.)':'windowAt()'}, who=floor(at);
-        float own=litHash(who+${shop?'5.':'11.'}), lit=roomLit(own,${shop?'awake.y':'awake.x'});
-        totalEmissiveRadiance+=lit*${shop?'diffuseColor.rgb*vec3(2.1,1.8,1.4)':'roomTone(litHash(who+41.))*(.34+.3*fract(at.y))'};
-      }`)
+    shader.uniforms.night=uniform('notte')
+    shader.uniforms.awake=uniform('luci-accese')
+    shader.vertexShader='attribute float lit; varying float vLit;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLit=lit;')
+    shader.fragmentShader='varying float vLit;\n'+shader.fragmentShader.replace('#include <common>','#include <common>\n'+roomLight).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if (night>0.) totalEmissiveRadiance+=roomLit(vLit,${shop?'awake.y)*diffuseColor.rgb*vec3(2.1,1.8,1.4)':'awake.x)*roomTone(fract(vLit*37.3))*.55'};`)
   }
   material.customProgramCacheKey=()=>'vetri-accesi-'+shop
 })

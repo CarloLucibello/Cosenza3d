@@ -20,6 +20,11 @@ Elenco in scripts/colori_muri.json.
 Le tinte degli altri muri sono stime: seguono le frequenze contate sulle foto del
 catalogo in docs/riferimenti/, con metodo in docs/prospetti.md.
 
+luci-valle.json
+Posizione delle luci notturne dei paesi attorno alla città: il baricentro di
+tre case su dieci di EUBUCCO v0.2, Calabria ITF6, fuori dall'area di gioco.
+https://docs.eubucco.com/latest/license/
+
 Identificazione di due facciate nel centro storico
 Piazza Valdesi, Agenzia del Demanio, fascicolo CSD0003, pagina 2.
 https://www.agenziademanio.it/export/sites/demanio/download/documentigare_2019_2/190614_DRC_Lotto-6_SK_CSD0003_Fascicolo-Immobiliare-.pdf

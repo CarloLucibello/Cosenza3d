@@ -88,6 +88,9 @@ function packColors(a:THREE.BufferAttribute,scale:THREE.Vector3) {
       out[j+2]=255*Math.sqrt(Math.max(0,v[i+2]/z))
     }
   }
+  // The fourth byte is free: see `litOrder`.
+  const {fourth}=a as {fourth?:Uint8Array}
+  if (fourth) for (let i=0;i<a.count;i++) out[4*i+3]=fourth[i]
   return pad(out,4,true)
 }
 
