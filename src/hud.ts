@@ -418,8 +418,11 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   }
 
   const pin = new THREE.Vector3()
-  let mini=new DOMRect()
-  new ResizeObserver(()=>{ mini=el('mini').getBoundingClientRect() }).observe(ui)
+  // What the labels must not run under: the small map and the card of the first commands.
+  const panels=[el('mini'),el('coaching')]
+  let taken:DOMRect[]=[]
+  const measured=new ResizeObserver(()=>{ taken=panels.map(panel=>panel.getBoundingClientRect()).filter(r=>r.height>0) })
+  for (const node of [ui,...panels]) measured.observe(node)
   function update(now:number,dt:number) {
     if (ui.hidden) return
     if (samples && flight.detour.turned) endMeasure()
@@ -472,9 +475,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         pin.copy(target).project(camera)
         const x=(pin.x+1)*innerWidth/2, y=(1-pin.y)*innerHeight/2
         const d=camera.position.distanceTo(target), w=width*(innerWidth<740?.44:.51)
-        button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:125) ||
+        button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:142) ||
           y>innerHeight-(river?140:100) || d<(river?45:109) || d>1500 || (measuring && y<210 && Math.abs(x-innerWidth/2)<165+w) ||
-          (x-w<mini.right+8 && y>mini.top && y-66<mini.bottom) ||
+          taken.some(r=>x-w<r.right+8 && x+w>r.left-8 && y>r.top && y-66<r.bottom) ||
           shown.some(([a,b,c])=> Math.abs(x-a)<c+w+10 && Math.abs(y-b)<47)
         if (button.hidden) continue
         shown.push([x,y,w])

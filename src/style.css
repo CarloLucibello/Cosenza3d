@@ -229,7 +229,8 @@ kbd{font:500 12px var(--mono);padding:3px 6px;border:1px solid #ffffff54;backgro
   .stick[data-active] .knob{background:var(--gold)}
   .stick[data-boost]{border-color:var(--gold)}
   .stick span{position:absolute;top:calc(100% + 5px);font-size:11px;font-weight:750;white-space:nowrap;text-shadow:0 1px 5px #000,0 0 2px #000a}
-  .stick.demo:not([data-active]){border-color:var(--gold);color:var(--gold)}
+  .stick.demo:not([data-active]){border-color:var(--gold)}
+  .stick.demo:not([data-active]) svg{color:var(--gold)}
   @media (prefers-reduced-motion:no-preference) {
     .stick.demo:not([data-active]) .knob{animation:demo 2.6s ease-in-out infinite}
     #right-stick.demo:not([data-active]) .knob{animation-delay:-1.3s}
