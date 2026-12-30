@@ -1,5 +1,7 @@
 # Edifici
 
+Il [confronto con il Catasto](catasto/README.md) verifica le sagome in pianta nei due sensi. Include le differenze per via e particella, i casi riletti sull'ortofoto e le istruzioni per esplorarli sulla mappa locale.
+
 ## Dalle sagome alle case misurate
 
 [EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce le sagome di Cosenza e dei comuni vicini, spesso un intero isolato in un pezzo solo. Dove il [LiDAR](rilievo.md) vede gli edifici, ne ricaviamo altezze, tetti e cortili. Nel centro e sul Corso lo scarto medio assoluto delle case generate con tetto misurato è 0,76 m includendo i balconi.

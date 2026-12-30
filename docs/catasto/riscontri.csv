@@ -1,0 +1,38 @@
+caso,via,mappa,particelle,x,z,mappa_m2,cop_mappa,lidar,lettura,ortofoto_AGEA_2024
+C06859,Via Santa Chiara,F1276,H235_004000.1230,-520.6614,-5588.5061,627.75,0.0,0.7029,dubbio,Edifici o manufatti nella metà nord. Le chiome coprono la fascia sud.
+C07698,Lungocrati de Seta,F8357,D086_0022A0.1556,35.4966,-245.664,584.5,0.0119,0.7042,tetto,Copertura quadrata a ovest ben leggibile. Verificare quanto si estenda a est verso lo slargo.
+C07242,Via Gioacchino Rossini,F5156,C108_000900.1646,-3044.202,-1862.7136,487.25,0.0927,0.7042,porzione,Fascia chiara lungo il lato sud del complesso. L'ala ovest è in ombra.
+C07500,Via Riccardo Misasi,F7037,D086_001300.516,-774.1305,-838.5911,301.25,0.0,0.8993,altro,La sagoma semicircolare cade sulle chiome nella piazza.
+C07208,Viale Giovanni e Francesca Falcone,F4670,D086_000800.238,-463.3995,-2075.0015,242.5,0.0,0.8841,porzione,La L coincide con il margine nord e ovest della copertura esistente. Verificare l'aggetto.
+C07184,Via degli Stadi,F4358,D086_000600.751,-1460.8214,-2252.986,224.0,0.0,0.7902,dubbio,Superficie rosata tra gli alberi. Il contorno è parzialmente nascosto.
+C07394,Via Luigi Miceli,F6459,D086_001300.159,-844.1189,-1181.1113,195.5,0.0,0.9701,tetto,Copertura rossa continua sul lato interno del cortile. Il tracciato segue due tratti sfalsati.
+C07607,Via Monte Grappa,F7848,D086_001700.521,-510.0611,-426.2956,189.25,0.018,1.0,tetto,Tetto stretto visibile tra due corpi. Solo una piccola parte si sovrappone al gioco.
+C07693,Via Domenico Milelli,F8356,D086_001600.106,-304.5417,-249.4731,160.25,0.0,0.7551,dubbio,Fascia fra tetti e ombra del corpo a nord. Quota e continuità da controllare.
+C07732,Piazza Arenella,F8648,D086_0022A0.235,146.6953,-123.6962,146.25,0.0,0.845,altro,La sagoma è in gran parte sul verde al margine del fabbricato.
+C07799,Ponte Pietro Mancini,F9058,D086_001600.61,-740.5335,-10.5246,139.75,0.0,0.9675,altro,La sagoma intercetta l'impalcato del ponte. Controllare le opere stradali.
+C07378,Via Luigi Miceli,F6307,D086_001300.468,-829.4394,-1258.4981,132.0,0.0,0.8214,porzione,Striscia obliqua lungo una copertura più estesa. Verificare i raccordi con i corpi vicini.
+C07532,Via Sabotino,F7297,D086_001700.398,-696.6433,-644.1138,131.25,0.0,0.8889,dubbio,Fascia molto stretta lungo un fronte alberato. Tetti e chiome si alternano.
+C07386,Via Luigi Miceli,F6364,D086_001300.280,-633.439,-1224.295,125.0,0.0457,0.8505,porzione,La sagoma segue il bordo del tetto sul lato ovest del fabbricato.
+C07435,Corso Giuseppe Mazzini,F6709,D086_001300.68,-477.9506,-1038.6594,122.75,0.0,1.0,porzione,Il rettangolo cade sul bordo di una grande superficie chiara. Verificare il modello del Corso.
+C07545,Via Trento,F7438,D086_001700.202,-353.7093,-579.4525,119.75,0.0051,0.932,tetto,Fascia di tetti con due colori tra edifici contigui. Verificare il confine a est.
+C07712,Via Vallone di Rovito,F8507,D086_002900.135,1284.7156,-179.1686,119.75,0.0,0.785,altro,Chiome continue. Non si distingue un tetto.
+C07449,Via Riccardo Misasi,F6757,D086_001300.569,-768.6888,-1014.6776,112.25,0.0,0.7172,dubbio,Fascia grigia fra gli alberi e la copertura rossa. La forma resta incerta.
+C07298,Viale della Repubblica,F5600,D086_001200.9,-980.4751,-1589.8937,110.5,0.0173,0.8,dubbio,L'angolo tra i fabbricati è in parte in ombra. Verificare se il raccordo è coperto.
+C07463,Via Arabia,F6820,D086_001300.403,-625.1078,-973.5029,107.25,0.0,0.9043,porzione,Fascia stretta sul margine est della copertura chiara.
+C07949,Via Antonio Spadafora,F10074,D086_0022B0.1026,325.0735,424.3175,105.5,0.0,0.7614,altro,La sagoma è a cavallo tra strada e vegetazione.
+C07402,Via Carlo Cattaneo,F6501,D086_001300.159,-836.4283,-1159.103,103.75,0.0,0.8621,dubbio,Zona triangolare in ombra fra edifici. Difficile distinguere la copertura.
+C07616,Viale della Repubblica,F7917,D086_001700.1119,-945.9331,-403.1789,103.75,0.0,0.9011,tetto,Si distingue una piccola copertura rossastra nel cortile a fianco della strada.
+C07624,Via Felice Migliori,F7955,D086_001700.1104,-887.3299,-387.4134,103.25,0.0203,1.0,porzione,La linea curva segue il bordo della grande copertura chiara. Verificare la sporgenza.
+C07066,Viale Sergio Cosmai,F3309,D086_000300.1059,-955.5718,-3227.7401,101.0,0.0,0.75,dubbio,Spiazzo chiaro in parte in ombra a lato del fabbricato. Non si distingue un tetto autonomo.
+C07613,Via Felice Migliori,F7903,D086_001700.1105,-900.9327,-408.8185,98.5,0.0,0.9419,porzione,Superficie chiara all'incrocio dei corpi. Verificare il passaggio coperto.
+C07629,Via Sabotino,F7977,D086_001700.229,-555.8604,-382.5761,98.5,0.0451,1.0,porzione,La fascia cade su una porzione del tetto rosso e lambisce il cortile.
+C07238,Via Alessandro Lupinacci,F5157,D086_001500.423,-229.3885,-1869.7487,97.5,0.0,0.9634,tetto,Copertura rossastra lunga e stretta nel cortile tra due isolati.
+C07442,Via Arabia,F6734,D086_001300.302,-621.9,-1030.15,97.5,0.0,0.7303,tetto,Corpo con tetto rossastro tra due coperture più grandi.
+C07855,Corso Bernardino Telesio,F9441,D086_0022B0.924,112.8237,97.7916,93.25,0.0059,0.7468,altro,Spazio tra coperture occupato da vegetazione e ombre.
+C07180,Via Beato Umile,F4347,D086_000700.1348,-1056.7055,-2265.3133,92.75,0.0052,1.0,tetto,Piccola copertura chiara affacciata sul piazzale a sud.
+C07835,Via Grotte San Francesco d'Assisi,F9292,D086_0022B0.877,-11.2003,52.0732,90.5,0.111,1.0,tetto,Tetto in continuità con l'isolato. L'estremità a sud è in ombra.
+C07415,Via Reggio Calabria,F6609,D086_001500.613,-1.3308,-1091.5606,89.75,0.0,0.8784,dubbio,Il lato lungo è coperto dalle chiome. Verificare la continuità col tetto a nord.
+C07278,Via Mele,F5420,D086_001200.299,-878.6852,-1718.6007,88.75,0.0908,0.9863,porzione,La sagoma attraversa il raccordo di due tetti con finiture diverse.
+C07766,Via Lungo Busento Oberdan,F8849,D086_001600.522,-459.9582,-62.4817,85.25,0.0013,0.7568,tetto,Tetto rosso rettangolare distinto dal corpo chiaro a ovest.
+C07625,Strada Provinciale 45 Cosenza Fiumefreddo,F7982,D086_000500.493,-1930.7722,-383.0828,84.5,0.0,0.8194,tetto,Tetto rosso triangolare affacciato sullo spiazzo con auto.
+C07612,Via Doberdò,F7897,D086_001700.215,-620.9062,-411.0968,83.25,0.0,1.0,porzione,Coperture contigue fra corpi più grandi. Da distinguere le quote dei raccordi.

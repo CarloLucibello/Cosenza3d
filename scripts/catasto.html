@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="it">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cosenza 3D · Confronto in pianta</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1450px;padding:clamp(12px,3vw,48px);font:16px/1.45 system-ui;color:#172e3b;background:#f4f3ee}
+h1,h2,p{margin:0 0 .45rem}
+h1{font-size:clamp(24px,3vw,42px);letter-spacing:-.04em}
+h2{font-size:20px}
+header,footer,.controls,nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+header,footer,nav{justify-content:space-between}
+input,select,button{accent-color:#075b77;border:1px solid #c1cccf;border-radius:6px;padding:10px;font:inherit;color:inherit;background:white}
+button{cursor:pointer;background:#16445a;color:white;padding:8px 16px}
+input[type=search]{flex:1;min-width:min(100%,290px)}
+main{display:grid;grid-template-columns: minmax(0,1.8fr) minmax(320px,1fr);margin:18px 0;background:white;box-shadow:0 3px 20px #132f4010;border-radius:10px;overflow:hidden}
+aside{padding:clamp(14px,2vw,30px);overflow-wrap:anywhere;min-width:0}
+figure{margin:0;position:relative;background:#e8eeed;background-image:radial-gradient(#bacacc 1px,transparent 1px);background-size:22px 22px}
+canvas{display:block;width:100%;height:100%;position:absolute}
+figcaption{position:absolute;background:#fffefaee;padding:8px;border-radius:6px;top:12px;left:12px}
+.blue{color:#005d91}.orange{color:#ab4100}
+label{white-space:nowrap}
+nav{margin-bottom:20px}
+#code,dt,footer{font-size:14px;color:#496375}
+#code{letter-spacing:.04em}
+#kind{font-weight:bold}
+dl{display:grid;grid-template-columns: 1fr 1.2fr;gap:5px;margin:12px 0}
+dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+small{font-size:13px;display:block;margin-bottom:8px;max-height:68px;overflow:auto}
+a{color:inherit}
+@media(max-width:800px){main{grid-template-columns:100%}figure{height:45vh}footer{gap:4px}select{max-width:100%}}
+</style>
+<header><h1>Confronto in pianta</h1><p>Cosenza 3D &nbsp; / &nbsp; Verifica degli edifici</p></header>
+<div class="controls">
+  <input id="query" type="search" placeholder="Cerca via, particella, ID o caso" aria-label="Cerca via, particella, ID o caso">
+  <select id="type" aria-label="Tipo di confronto">
+    <option value="">Tutti i casi</option>
+    <option value="solo mappa">Solo sulla mappa</option><option value="solo gioco">Solo nel gioco</option>
+    <option id="survey" value="lidar">Possibili assenze con LiDAR ≥ 70%</option>
+    <option value="1:N">Possibile accorpamento</option><option value="N:1">Possibile suddivisione</option>
+    <option value="N:M">Gruppo complesso</option><option value="vicini">Coppia da verificare</option>
+    <option>1:1</option><option>traslazione</option><option>rotazione</option><option>forma</option><option>scarto</option>
+  </select>
+  <label><input id="priority" type="checkbox"> Solo prioritari</label>
+  <label><input id="border" type="checkbox"> Includi il bordo</label>
+</div>
+<main>
+  <figure>
+    <canvas aria-label="Sagome sovrapposte, con il nord in alto"></canvas>
+    <figcaption>
+      <label class="blue"><input type="checkbox" id="game" checked> Gioco</label>
+      <label class="orange"><input type="checkbox" id="map" checked> Mappa</label>
+      <label><input type="checkbox" id="context" checked> Dintorni</label>
+      <label id="ortho"><input type="checkbox" id="photo"> Ortofoto 2024</label>
+    </figcaption>
+  </figure>
+  <aside>
+    <nav><button id="prev" aria-label="Precedente">←</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Successivo">→</button></nav>
+    <section>
+      <p id="code"></p><h2 id="via"></h2><p id="kind"></p><dl></dl>
+      <strong>Particelle</strong><small id="parcels"></small>
+      <strong class="blue">Gioco</strong><small id="ids"></small>
+      <strong class="orange">Mappa</strong><small id="refs"></small>
+    </section>
+  </aside>
+</main>
+<p>La via è la più vicina. Una differenza è un indizio da verificare. I codici F del WMS sono locali e una particella può comprendere più fabbricati.</p>
+<footer>
+  <a href="https://agenziaentrate.gov.it/portale/download-massivo-cartografia-catastale">Cartografia catastale © Agenzia delle Entrate · CC BY 4.0</a>
+  <a href="https://geoportale.agea.gov.it/">Ortofoto © AGEA 2024 · CC BY 4.0</a>
+  <span>Cosenza 3D · EUBUCCO · LiDAR MASE · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></span>
+</footer>
+<script>
+const [rows,geometry,photos]=/*DATI*/
+const $=id=>document.getElementById(id)
+$('ortho').hidden=!photos.length
+$('survey').hidden=!rows.some(r=>r.lidar!=null)
+const tiles=new Map()
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+const number=x=>x.toLocaleString('it-IT',{maximumFractionDigits:1})
+const percent=x=>x==null?'–':number(100*x)+'%'
+const search=rows.map(r=>[r.caso,r.via,r.particelle,r.gioco,r.mappa].join(' ').toLowerCase())
+const all=rows.map((r,i)=>i).sort((a,b)=>rows[b].priorita-rows[a].priorita)
+let matches=[], pos=0
+function draw() {
+  const w=canvas.clientWidth, h=canvas.clientHeight, dpr=devicePixelRatio
+  canvas.width=w*dpr
+  canvas.height=h*dpr
+  if (!matches.length) return
+  const i=matches[pos], points=geometry[i].flat(2)
+  const xs=points.map(p=>p[0]), zs=points.map(p=>p[1])
+  const x=(Math.min(...xs)+Math.max(...xs))/2, z=(Math.min(...zs)+Math.max(...zs))/2
+  const s=Math.max(.1,Math.min((w-52)/Math.max(25,Math.max(...xs)-Math.min(...xs)),(h-150)/Math.max(25,Math.max(...zs)-Math.min(...zs))))
+  ctx.scale(dpr,dpr)
+  if ($('photo').checked) for (const [url,px,pz,a,b,c,d] of photos) {
+    if (Math.abs(px-x)>w/(2*s)+160 || Math.abs(pz-z)>h/(2*s)+160) continue
+    if (!tiles.has(url)) {
+      const tile=new Image()
+      tile.onload=draw
+      tiles.set(url,tile)
+      tile.src=url
+    }
+    const tile=tiles.get(url)
+    if (!tile.naturalWidth) continue
+    ctx.save()
+    ctx.globalAlpha=.78
+    ctx.transform(s*a,s*b,s*c,s*d,w/2+s*(px-x),h/2+12+s*(pz-z))
+    ctx.drawImage(tile,0,0,1,1)
+    ctx.restore()
+  }
+  function plot(k,focus) {
+    geometry[k].forEach((rings,n)=>{
+      const game=n<rows[k].n_gioco
+      if (!$(game?'game':'map').checked) return
+      const color=game?'#005d91':'#bc4a01'
+      ctx.beginPath()
+      for (const ring of rings) {
+        ring.forEach(([a,b],j)=>ctx[j?'lineTo':'moveTo'](w/2+s*(a-x),h/2+12+s*(b-z)))
+        ctx.closePath()
+      }
+      ctx.fillStyle=color+(focus?($('photo').checked?'0f':'38'):'0b')
+      if (focus && $('photo').checked) {
+        ctx.strokeStyle='#ffffffd0'
+        ctx.lineWidth=4.5
+        ctx.stroke()
+      }
+      ctx.strokeStyle=color+(focus?'ff':'42')
+      ctx.lineWidth=focus?2.3:1
+      ctx.fill('evenodd')
+      ctx.stroke()
+    })
+  }
+  if ($('context').checked) rows.forEach((r,k)=>{
+    if (i!==k && Math.abs(r.x-x)<w/(2*s)+220 && Math.abs(r.z-z)<h/(2*s)+220) plot(k,false)
+  })
+  plot(i,true)
+  const m=[1,2,5,10,20,50,100,200,500].filter(d=>s*d<w*.25).at(-1)??1
+  ctx.fillStyle='#fffefaee'
+  ctx.fillRect(10,h-48,m*s+20,40)
+  ctx.fillRect(w-55,h-43,48,36)
+  ctx.fillStyle='#15394b'
+  ctx.font='bold 14px system-ui'
+  ctx.fillRect(20,h-20,m*s,3)
+  ctx.fillText(m+' m',20,h-28)
+  ctx.fillText('↑ N',w-46,h-20)
+}
+function show() {
+  const r=rows[matches[pos]]
+  document.querySelector('section').hidden=!r
+  $('count').textContent=r?(pos+1)+' di '+matches.length:'Nessun caso'
+  draw()
+  if (!r) return
+  $('code').textContent=[r.caso,r.priorita?'prioritario':'',r.bordo?'bordo':'',r.modello?'modello manuale':''].filter(Boolean).join(' · ')
+  $('via').textContent=r.via
+  $('kind').textContent=[r.tipo,r.indizi].filter(Boolean).join(' · ')
+  $('parcels').textContent=r.particelle||'–'
+  $('ids').textContent=r.gioco||'–'
+  $('refs').textContent=r.mappa||'–'
+  const dl=document.querySelector('dl')
+  dl.replaceChildren()
+  function line(label,value) {
+    const dt=document.createElement('dt'), dd=document.createElement('dd')
+    dt.textContent=label
+    dd.textContent=value
+    dl.append(dt,dd)
+  }
+  line('X, Z in metri',number(r.x)+', '+number(r.z))
+  for (const [k,name] of [['gioco','Gioco'],['mappa','Mappa']]) {
+    if (!r['n_'+k]) continue
+    line(name+' · '+r['n_'+k],number(r[k+'_m2'])+' m²')
+    line('Copertura',percent(r['cop_'+k]))
+  }
+  if (r.iou!=null) line('Intersezione / unione',percent(r.iou))
+  if (r.dx_m!=null) {
+    line('Scarto dei centri',number(Math.hypot(r.dx_m,r.dz_m))+' m')
+    if (r.gradi!=null) line('Differenza assi',number(r.gradi)+'°')
+    line('Dopo allineamento',percent(r.allineata))
+  }
+  if (r.lidar!=null) line('LiDAR sopra 2,2 m',percent(r.lidar))
+}
+function filter() {
+  const t=$('type').value, q=$('query').value.toLowerCase().trim()
+  matches=all.filter(i=>{
+    const r=rows[i]
+    const type=t==='lidar' ? r.priorita && r.tipo==='solo mappa' && r.lidar>=.70 : !t || t===r.tipo || r.indizi.includes(t)
+    return type && (!$('priority').checked || r.priorita) && ($('border').checked || !r.bordo) && search[i].includes(q)
+  })
+  pos=0
+  show()
+}
+for (const el of document.querySelectorAll('.controls input,select')) el.oninput=filter
+for (const el of document.querySelectorAll('figcaption input')) el.onchange=draw
+for (const [id,delta] of [['prev',-1],['next',1]]) $(id).onclick=()=>{
+  if (!matches.length) return
+  pos=(pos+delta+matches.length)%matches.length
+  show()
+}
+new ResizeObserver(draw).observe(canvas)
+filter()
+</script>
+</html>
