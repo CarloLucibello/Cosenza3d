@@ -1,4 +1,4 @@
-import { BENCHES } from './corso/arredo.ts'
+import { SEATS } from './corso/arredo.ts'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
@@ -202,7 +202,7 @@ export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,gr
   for (let z=-500;z>-1350;z-=42+8*rng()) {
     for (const side of [-1,1]) {
       const x=corso(z)+side*(7+4*rng())
-      if (walkway(x,z) && free(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>10) && BENCHES.every(([a,b])=>dist([a,b],[x,z])>5)) add('bench',x,z,-side*.94,-side*.34)
+      if (walkway(x,z) && free(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>10) && SEATS.every(p=>dist(p,[x,z])>5)) add('bench',x,z,-side*.94,-side*.34)
     }
   }
   for (const [cx,cz,r] of [[-222,-428,28],[-586,-1418,34]]) for (let k=0;k<7;k++) {

@@ -1,6 +1,9 @@
 import * as THREE from 'three'
-import { random, type Ground, type Obstacle } from '../geo.ts'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
+import { dehors } from './dehors.ts'
+import { CHAINS } from './pavimento-nord.ts'
 
 // Positions in metres, local frame. Lamps: [x, z, azimuth of the outward normal]; benches: [x, z, azimuth of the long side].
 export const LAMPS:[number,number,number][]=[
@@ -48,24 +51,27 @@ export const LAMPS:[number,number,number][]=[
 export const BENCHES:[number,number,number][]=[
   [-260.1,-514,339],[-269,-520.5,339],[-266.6,-530.8,339],[-275.5,-537.5,339],[-292.8,-577.8,338],[-289.3,-585.5,338],
   [-299.0,-593.5,338],[-297.7,-606.3,338],[-305.3,-609.2,338],[-303.8,-621.6,338],[-311.5,-624.6,338],[-310.0,-637.0,338],
-  [-328.2,-669.8,338],[-334.7,-687,338],[-332.5,-696.7,338],[-351.3,-728.8,340],[-349,-739.3,340],[-357.4,-745.6,340],
-  [-354.8,-755.5,340],[-361.3,-771.4,340],[-388.1,-829.3,340],[-389.9,-850,340],[-401.1,-867.6,345],[-414.3,-907.4,345],
-  [-416.3,-913.1,345],[-418.1,-919,345],[-423.4,-917.7,345],[-429.2,-916.4,345],[-421.8,-933,343],[-427.8,-931.4,343],
-  [-434.1,-930,343],[-423.7,-938.3,343],[-425.4,-943.5,343],[-427.1,-979.9,345],[-443.6,-1043.5,345],[-447.6,-1052.2,345],
-  [-465.2,-1121.8,344],[-474.6,-1140,344],[-473,-1150,344],[-479.8,-1158.9,344],[-491.5,-1175.3,342],[-483,-1186.4,342],
-  [-493,-1193,342],[-493.3,-1198.2,342],[-497.3,-1245.8,344],[-508.1,-1269.6,342],[-513.7,-1285.2,342],[-517.8,-1298.7,342],
-  [-554.2,-1354.9,325]
+  [-326.4,-670.6,338],[-332.9,-687.2,338],[-446,-1043.4,345],[-450,-1052,345],[-467.6,-1121.6,344],[-475.4,-1149.8,344],[-482.2,-1158.7,344],
+  [-499.9,-1246,344],[-510.4,-1269.4,342],[-516,-1285,342],[-520.1,-1298.5,342],[-554.2,-1354.9,325]
 ]
-export const ARCS:[number,number,number][]=[[-375.9,-811.8,340],[-383.1,-820.2,340],[-434.3,-990.2,345],[-443.3,-1023,345]]
-export const YOUNG:[number,number][]=[[-311.1,-650.3],[-328.8,-659.4],[-322.3,-678.1],[-340,-687.2],[-333.5,-706],[-351.1,-715.3],[-343.9,-733.8],[-361.2,-743.6],[-354,-762.1],[-371.3,-771.8],[-364.1,-790.3],[-381.4,-800.1],[-391.5,-828.3],[-409.8,-885.9]]
-export const UMBRELLAS:[number,number][]=[[-265.2,-496.4],[-267,-501.1],[-268.8,-505.8],[-443.6,-1031],[-445.2,-1037],[-448.6,-1031.9],[-450.4,-1036.6],[-451.2,-1041.6],[-453,-1046.3],[-403.6,-913.6],[-405.1,-919.4],[-408.3,-930.9],[-410,-936.9],[-411.8,-942.7],[-413.6,-948.4],[-499.5,-1170],[-494.5,-1168.5],[-487,-1174]]
-export const BOXES:[number,number,number][]=[[-405.4,-917.2,345],[-407.5,-924.9,345],[-409.6,-932.8,344],[-412,-940.5,343],[-414.4,-948.2,343]]
-export const DRUMS:[number,number,number][]=[[-379.6,-816.7,3.3],[-392.6,-856.6,3.3],[-439.7,-1021.8,3.6],[-489.5,-1193,9],[-491.5,-1214.5,7],[-491,-1206,6]]
+// Young purple-leaved trees: crowns on the 2024 orthophoto, trunks on the photograph of the Cariatide.
+export const YOUNG:[number,number][]=[[-311.1,-650.3],[-323.9,-659.6],[-321.3,-678.1],[-334.2,-687.6],[-338.3,-703.3],[-350,-718.4],[-348.7,-729.3],[-360.7,-762.3],[-368.7,-768.7],[-374.7,-785.7],[-373.3,-794.4]]
+const UMBRELLAS:[number,number][]=[[-265.2,-496.4],[-267,-501.1],[-268.8,-505.8]]
+/** Where the rule for the benches of the pedestrian streets must not add its own. */
+export const SEATS:Point[]=[...BENCHES.map(([x,z]):Point=>[x,z]),...CHAINS.flat().flatMap(({at:[x,z]}):Point[]=>[[x,z],[x+4.6,z-1.2],[x-4.6,z+1.2],[x-1.3,z-4.9],[x+3.4,z-6.1],[x-5.9,z-3.7]])]
 
 // The kiosk stands on the EUBUCCO outline 749928c791e44890-0, replaced by the place. [x, z, azimuth, width, depth, height]
 const KIOSKS:[number,number,number,number,number,number,string][]=[
   [-542.6,-1347.4,244.5,6.19,5.13,3.4,'#d9c98f']
 ]
+
+/** Bracket of a wall lamp: +z points to the street, the origin is on the wall at the height of the globe. */
+function bracket(mobile:boolean) {
+  const curve=new THREE.CatmullRomCurve3([[.02,-.52],[.2,-.58],[.4,-.5],[.52,-.36],[.62,-.24]].map(([z,y])=>new THREE.Vector3(0,y,z)))
+  const parts:THREE.BufferGeometry[]=[new THREE.TubeGeometry(curve,mobile?4:9,.02,mobile?3:5),new THREE.BoxGeometry(.09,.42,.03).translate(0,-.45,.015),new THREE.CylinderGeometry(.11,.05,.06,mobile?5:8).translate(0,-.235,.62)]
+  if (!mobile) parts.push(new THREE.TorusGeometry(.075,.013,4,9,5).rotateY(Math.PI/2).translate(0,-.47,.2),new THREE.TorusGeometry(.055,.012,4,8,5).rotateY(Math.PI/2).translate(0,-.36,.09))
+  return mergeGeometries(parts)!
+}
 
 const turn=(h:number)=>Math.PI-h*Math.PI/180
 const hex=(c:string)=>new THREE.Color(c)
@@ -90,40 +96,17 @@ export function arredo(ground:Ground,mobile=false) {
   const cylinder=new THREE.CylinderGeometry(1,1,1,8).translate(0,.5,0)
   const solids:{ m:THREE.Matrix4, color:THREE.Color }[]=[], posts:{ m:THREE.Matrix4, color:THREE.Color }[]=[], plants:Plant[]=[]
 
-  // Wall lamps: opal globe, 0.40 m, on a black arm that projects 0.55 m, 3.2 m above the street.
-  const globes:{ m:THREE.Matrix4 }[]=[]
+  // Wall lamps: opal globe, 0.50 m, on a black bracket that leaves the wall below it and curls up under the glass, 3.2 m above the street.
+  const globes:{ m:THREE.Matrix4 }[]=[], brackets:{ m:THREE.Matrix4 }[]=[]
   LAMPS.forEach(([x,z,h],i)=>{
     if (mobile && i%2) return
     const a=turn(h), y=ground(x,z)+3.2, dx=Math.sin(h*Math.PI/180), dz=-Math.cos(h*Math.PI/180)
-    globes.push({ m:place(x+dx*.62,y,z+dz*.62,0,.2) })
-    solids.push({ m:place(x+dx*.28,y-.03,z+dz*.28,a,.06,.06,.55), color:hex("#26282a") })
+    globes.push({ m:place(x+dx*.62,y,z+dz*.62,0,.25) })
+    brackets.push({ m:place(x,y,z,a) })
   })
 
   // Benches of pale travertine, 2.0 x 0.45 x 0.5 m.
   for (const [x,z,h] of BENCHES) solids.push({ m:place(x,ground(x,z),z,Math.PI/2-h*Math.PI/180,2,.45,.5), color:hex('#d6ccb5') })
-  for (const [x,z,h] of BOXES) {
-    const y=ground(x,z)
-    solids.push({ m:place(x,y,z,Math.PI/2-h*Math.PI/180,1.2,.6,.6), color:hex('#e3dccb') })
-    plants.push(plant(x,y+.5,z,kinds.cypress,14+Math.floor(vr()*5),vr,2.6))
-  }
-
-  // Round stone planters with a pruned shrub; Piazza Kennedy has wide, low basins filled with a dense mass of grey-green shrubs.
-  const grey=(p:Plant,hexColor:string)=>{ const c=new THREE.Color(hexColor).multiplyScalar(.85+vr()*.3); p[7]=c.r; p[8]=c.g; p[9]=c.b; return p }
-  for (const [x,z,d] of DRUMS) {
-    const y=ground(x,z), r=d/2, rim=d>5?.45:.55
-    posts.push({ m:place(x,y,z,0,r,rim,r), color:hex('#cbbb92') })
-    if (d>5) {
-      posts.push({ m:place(x,y+rim,z,0,r*.9,.03,r*.9), color:hex('#8a8a6c') })
-      const n=Math.round(d*1.6)
-      for (let i=0;i<n;i++) {
-        const a=vr()*Math.PI*2, k=Math.sqrt(vr())*r*.72
-        plants.push(grey(plant(x+Math.cos(a)*k,y+rim-.1,z+Math.sin(a)*k,kinds.shrub,7+Math.floor(vr()*7),vr,1.15),'#6f7c62'))
-      }
-    } else {
-      plants.push(plant(x,y+rim-.05,z,kinds.shrub,20+Math.floor(vr()*4),vr,.82))
-      plants.push(plant(x+r*.35,y+rim-.05,z-r*.2,kinds.shrub,13,vr,.8))
-    }
-  }
 
   // Young street trees on stakes, purple-leaved: the game's own broadleaf, tinted dark purple-red.
   for (const [x,z] of YOUNG) {
@@ -155,30 +138,12 @@ export function arredo(ground:Ground,mobile=false) {
   group.add(instances('Arredo, volumi',box,lambert(),solids))
   group.add(instances('Arredo, pali e tronchi',cylinder,lambert(),posts))
   addPlants(plants)
-  group.add(instances('Lampade a globo',new THREE.SphereGeometry(1,6,4),lambert({ color:0xf5f0e2, emissive:0x4a4638 }),globes))
+  group.add(instances('Bracci dei lampioni',bracket(mobile),lambert({ color:0x26282a }),brackets))
+  group.add(instances('Lampade a globo',new THREE.SphereGeometry(1,mobile?7:12,mobile?5:8),lambert({ color:0xf5f0e2, emissive:0x4a4638 }),globes))
   group.add(instances('Ombrelloni',new THREE.ConeGeometry(1,1,4,1).translate(0,.5,0),lambert({ side:THREE.DoubleSide }),canopies))
 
-  // Curved benches: a quarter of a ring, 0.45 m high.
-  const arc=new THREE.Shape()
-  arc.absarc(0,0,2.3,0,Math.PI/2,false); arc.absarc(0,0,1.8,Math.PI/2,0,true)
-  const arcs:THREE.BufferGeometry[]=[]
-  for (const [x,z,h] of ARCS) {
-    const g=new THREE.ExtrudeGeometry(arc,{ depth:.45, bevelEnabled:false, curveSegments:6 }).rotateX(-Math.PI/2)
-    g.applyMatrix4(place(x,ground(x,z),z,Math.PI/2-h*Math.PI/180)); arcs.push(g)
-  }
-  if (arcs.length) {
-    const merged=mergeAll(arcs)
-    const mesh=new THREE.Mesh(merged,new THREE.MeshLambertMaterial({ color:0xd6ccb5 }))
-    mesh.name='Panche curve'; mesh.castShadow=mesh.receiveShadow=true
-    group.add(mesh)
-  }
+  const extra=dehors(ground,mobile)
+  group.add(...extra.object.children)
+  obstacles.push(...extra.obstacles)
   return { object:group, obstacles }
-}
-
-function mergeAll(list:THREE.BufferGeometry[]) {
-  const position:number[]=[]
-  for (const g of list) position.push(...(g.getAttribute('position').array as Float32Array))
-  const g=new THREE.BufferGeometry()
-  g.setAttribute('position',new THREE.Float32BufferAttribute(position,3)); g.computeVertexNormals()
-  return g
 }

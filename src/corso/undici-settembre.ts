@@ -4,15 +4,17 @@ import { Kit, frame, paint, type P2 } from '../places/kit.ts'
 import { addPlants, kinds, plant } from '../vegetation.ts'
 
 /**
- * Piazza XI Settembre. Trees and benches are the OpenStreetMap nodes; the dehors along Palazzo Rizzo, the planters and the umbrellas
- * come from photos of 2016, 2022 and 2026. The two kiosks are read from the aerial view of 2025 (no photo): sizes are estimates.
+ * Piazza XI Settembre. Trees and benches are the OpenStreetMap nodes, moved 2.6 m to the west: that is how far the aerial view they were drawn on
+ * lies from the 2024 orthophoto, where the crowns and the tactile strip along the trunks are. The dehors along Palazzo Rizzo are in `dehors.ts`.
+ * The two kiosks are read from the aerial view of 2025 (no photo): sizes are estimates.
  */
-const trees: P2[] = [
+const SHIFT = -2.6
+const trees = ([
   [-428.4, -947.4], [-434.6, -946.1], [-440.9, -943.9], [-426.8, -942.8], [-439.1, -939.1], [-425.3, -937.8], [-437.5, -934.3], [-423.6, -932.4], [-429.4, -930.8], [-435.8, -929.2],
   [-420, -918.5], [-425.5, -917.3], [-431.4, -915.5], [-418.2, -912.4], [-429.2, -909.2], [-416.3, -906.7],
   [-427.3, -903.8], [-414.7, -901.2], [-419.8, -899.6], [-425.4, -897.8],
-]
-const benches: P2[] = [[-425.4, -943.5], [-423.7, -938.3], [-421.8, -933], [-427.8, -931.4], [-434.1, -930], [-418.1, -919], [-423.4, -917.7], [-429.2, -916.4], [-416.3, -913.1], [-414.3, -907.4]]
+] as P2[]).map(([x, z]): P2 => [x + SHIFT, z + 0.2])
+const benches = ([[-425.4, -943.5], [-423.7, -938.3], [-421.8, -933], [-427.8, -931.4], [-434.1, -930], [-418.1, -919], [-423.4, -917.7], [-429.2, -916.4], [-416.3, -913.1], [-414.3, -907.4]] as P2[]).map(([x, z]): P2 => [x + SHIFT, z + 0.2])
 const CORSO = 165 // azimuth of the Corso along the square, degrees
 
 type Line = { a: P2, d: P2, n: P2 }
@@ -37,13 +39,17 @@ function build(ground: Ground, _: unknown, mobile = false) {
   const cylinder = (m: string, c: P2, r0: number, r1: number, h0: number, h1: number, sides = 8) =>
     k.add(m, new THREE.CylinderGeometry(r1, r0, h1 - h0, sides, 1), new THREE.Matrix4().makeTranslation(c[0], y(c) + (h0 + h1) / 2, c[1]))
 
-  // Bare trunk to about 3.5 m and crown to about 12 m, in a round ochre tub, as in the photos of 2022.
+  // Limes with a bare trunk to about 3.5 m and a crown to about 12 m, that grow out of the paving.
   addPlants(trees.map(t => plant(t[0], y(t) + 0.2, t[1], kinds.broadleaf, 115 + Math.floor(rand() * 20), rand, 0.86)))
-  for (const t of trees) cylinder('ochre', t, 1.05, 1.05, 0, 0.45, 12)
-  for (const b of benches) box('stone', b, 2.4, 0.55, CORSO, 0, 0.45)
+  for (const t of trees) cylinder('soil', t, 0.75, 0.7, 0, 0.08, 12)
+  for (const b of benches) {
+    const f = frame(b[0], b[1], CORSO + 90), g = y(b), foot = f.rect(-1.3, 1.3, -0.2, 0.2), top = f.rect(-1.45, 1.45, -0.3, 0.3)
+    foot.forEach((p, i) => { const j = (i + 1) % 4, out: P2 = [p[0] + foot[j][0] - 2 * b[0], p[1] + foot[j][1] - 2 * b[1]]; k.face('stone', [out[0], 0, out[1]], [p[0], g, p[1]], [foot[j][0], g, foot[j][1]], [top[j][0], g + 0.48, top[j][1]], [top[i][0], g + 0.48, top[i][1]]) })
+    k.cap('stone', top, g + 0.48)
+    obstacles.push({ ring: top, top: g + 0.48 })
+  }
 
-  // Dehors along Palazzo Rizzo: planters with cypresses at the edge, umbrellas and tables against the facade.
-  const rizzo = line([-400.4, -905.4], [-411.1, -945], [-380, -925])
+  // Tables and umbrellas on the other sides of the square.
   const table = (c: P2, az: number) => {
     cylinder('ochre', c, 0.42, 0.42, 0, 0.74, 8)
     if (mobile) return
@@ -59,20 +65,6 @@ function build(ground: Ground, _: unknown, mobile = false) {
     const corner = (u: number, v: number): [number, number, number] => { const [x, z] = f.p2(u, v); return [x, g + 2.45, z] }
     const q = [corner(-size / 2, -size / 2), corner(size / 2, -size / 2), corner(size / 2, size / 2), corner(-size / 2, size / 2)]
     for (let i = 0; i < 4; i++) k.face('canvas', [0, 1, 0], q[i], q[(i + 1) % 4], apex)
-  }
-  const az = azimuth(rizzo)
-  for (let s = 7; s < 40; s += 7) {
-    const c = along(rizzo, s, 3.4)
-    umbrella(c, az)
-    for (const [ds, o] of [[-1.1, 0.3], [1.1, 0.3], [0, 1.6]]) table(along(rizzo, s + ds, 3.4 + o), az)
-  }
-  for (let s = 3.5; s < 40; s += 3.6) {
-    const c = along(rizzo, s, 5.9)
-    box('planter', c, 1.3, 0.65, az, 0, 0.6)
-    for (const d of [-0.3, 0.3]) {
-      const [x, z] = along(rizzo, s + d, 5.9)
-      k.add('leaf', new THREE.ConeGeometry(0.34, 2.1, 6, 1), new THREE.Matrix4().makeTranslation(x, y(c) + 1.65, z))
-    }
   }
   // Umbrellas in front of the beige palazzo (5a41) and under the south-west corner (UniCredit).
   const beige = line([-397.2, -880.4], [-402, -897.2], [-380, -890])
@@ -100,7 +92,7 @@ function build(ground: Ground, _: unknown, mobile = false) {
   stand([-469.5, -948.5], 9.5, 4.8, 165, 'flat')
 
   const object = k.build({
-    leaf: paint(0x56783a, 'smooth'), ochre: paint(0xd4b560, 'smooth'),
+    ochre: paint(0xc9b98f, 'smooth'), soil: paint(0x5a5142),
     stone: paint(0xdad2bd, 'stone'), planter: paint(0xe2ddcf, 'smooth'), canvas: paint(0xf0e8d2, 'smooth'),
     metal: paint(0x2d2f30, 'smooth'), chair: paint(0x4b4036, 'smooth'), kiosk: paint(0x3f5a4a, 'smooth'),
   })
