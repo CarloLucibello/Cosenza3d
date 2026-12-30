@@ -4,6 +4,7 @@ import { mix, random, type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { Kit, frame, paint, type Frame, type P2, type P3 } from '../kit.ts'
 import { postRing, seating, terraces, type Terraces } from './marulla-gradinate.ts'
+import { bar, enclosure, netting } from './marulla-recinto.ts'
 import { beam, covers } from './marulla-tribune.ts'
 import { inner, lane, lanes, oval, stadium } from './pista.ts'
 
@@ -108,18 +109,12 @@ function trackAndDitch(kit:Kit,f:Frame,y:number,ground:Ground,obstacles:Obstacle
     const b=lip[(t+1)%lip.length], inward:P2=[cx-a[0],cz-a[1]]
     const base=y+.065, top=base+1.28
     const gate=[1,31,47,63,97,111,113,120,125].includes(t)
-    const ring=wallRing(a,b,.055)
+    const ring=bar(a,b,.055)
     kit.panel(gate?'gate':'fenceBase',a,b,base,base+(gate?1.19:.76),inward,0)
     for (const h of [.79,1.22]) kit.panel('guard',a,b,base+h,base+h+.06,inward,0)
     kit.prism(gate?'gateFrame':'guard',postRing(a,.044),base,top)
     obstacles.push({ring,top})
   }
-}
-
-function wallRing(a:P2,b:P2,half:number):P2[] {
-  const dx=b[0]-a[0], dz=b[1]-a[1], scale=half/Math.hypot(dx,dz)
-  const nx=-dz*scale, nz=dx*scale
-  return [[a[0]+nx,a[1]+nz],[b[0]+nx,b[1]+nz],[b[0]-nx,b[1]-nz],[a[0]-nx,a[1]-nz]]
 }
 
 function southWorks(kit:Kit,f:Frame,y:number,obstacles:Obstacle[]) {
@@ -145,7 +140,7 @@ function fenceRun(kit:Kit,a:P2,b:P2,y:number,obstacles:Obstacle[]) {
       const h=y+.21+rib*.24
       kit.panel('fenceRib',p0,p1,h,h+.035,[side*nx,side*nz],.025)
     }
-    obstacles.push({ring:wallRing(p0,p1,.07),top:y+2.04})
+    obstacles.push({ring:bar(p0,p1,.07),top:y+2.04})
   }
   for (let i=0;i<=count;i++) kit.prism('guard',postRing(point(i/count),.053),y+.18,y+2.04)
 }
@@ -203,6 +198,7 @@ function build(ground:Ground,buildings:Building[],mobile=false) {
   southWorks(kit,f,y,obstacles)
   terraces(kit,f,ground,site.stands,seats,obstacles)
   covers(kit,f,y,ground,seats,obstacles)
+  enclosure(kit,f,ground,site.stands,obstacles)
   dugouts(kit,f,y,obstacles)
   lights(kit,f,y,ground,obstacles)
   const both=(color:number)=>Object.assign(paint(color,'smooth'),{side:THREE.DoubleSide})
@@ -210,19 +206,20 @@ function build(ground:Ground,buildings:Building[],mobile=false) {
     lawn:paint(0x727d50),apron:paint(0x747a51),white:paint(0xecebe0,'smooth'),marking:paint(0xe9e9d9,'smooth'),goalNet:both(0xc1c5ba),
     track:paint(0x99aab5,'smooth'),trackShade:paint(0x92a4b0,'smooth'),lane:paint(0xb4bfc4,'smooth'),works:paint(0x98958a),
     concrete:paint(0x979994,'smooth'),fascia:paint(0xcac7b9,'smooth'),foot:paint(0x7f7b6e,'smooth'),rear:paint(0xa6a49a),
-    sandWall:paint(0xaf9469),railBase:paint(0x98675b,'smooth'),opening:paint(0x333635,'smooth'),guard:both(0x47535a),
+    sandWall:paint(0xc6ab86),railBase:paint(0x98675b,'smooth'),opening:paint(0x333635,'smooth'),guard:both(0x47535a),
     gate:both(0x6a8072),gateFrame:paint(0xb8aa70,'smooth'),fenceBase:both(0x565e5b),fence:both(0x929b9b),fenceRib:both(0xb1baba),
     whiteRoof:paint(0xd8dbd5,'smooth'),roof:paint(0x7f8583,'smooth'),roofUnder:paint(0x52636c,'smooth'),edge:paint(0x9ca9ae,'smooth'),
     roofJoin:paint(0xa3a095,'smooth'),roofEdge:paint(0x6d8d9f,'smooth'),steel:paint(0x737c7c,'smooth'),ladder:both(0x888d85),
     truss:paint(0x784138,'smooth'),redWall:paint(0x9b514d),press:paint(0xbcbbb2,'smooth'),
-    glass:paint(0x687c88,'smooth'),glassFrame:paint(0x8d9fa7,'smooth'),dugout:both(0xc2c9c7)
+    glass:paint(0x687c88,'smooth'),glassFrame:paint(0x8d9fa7,'smooth'),dugout:both(0xc2c9c7),
+    net:netting(),bars:both(0x737c7c),reader:paint(0x2f5796,'smooth'),tube:paint(0xb4babb,'smooth'),gateRoof:paint(0x57524c)
   })
-  for (const name of ['fenceRib','goalNet','ladder']) {
+  for (const name of ['fenceRib','goalNet','ladder','bars','tube','reader']) {
     const mesh=object.getObjectByName(name)!
     mesh.userData.range=mobile?230:380
     mesh.castShadow=false
   }
-  object.getObjectByName('marking')!.castShadow=false
+  for (const name of ['marking','net']) object.getObjectByName(name)!.castShadow=false
   object.add(grass(f,y),seats.mesh())
   return {object,obstacles}
 }

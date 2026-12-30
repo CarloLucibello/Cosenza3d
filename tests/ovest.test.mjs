@@ -181,3 +181,46 @@ test('Gli edifici senza LiDAR seguono le correzioni a mano',()=>{
   assert.equal(height('211b6ededff146b9-0'),undefined)
   for (const id of ['5935c0cd990842bc-0','d1d03a69740a41e1-0','260ade81a72e496d-0','6a63005f23d34982-0']) assert.equal(height(id),overrides[id].h)
 })
+
+/** Squares of half a metre that a walker reaches from a point, climbing no more than a step at a time. */
+function reachable(surface,{x0,z0,x1,z1},from,step=.5) {
+  const cols=Math.round((x1-x0)/step)+1, rows=Math.round((z1-z0)/step)+1, seen=new Uint8Array(cols*rows)
+  const queue=[Math.round((from[1]-z0)/step)*cols+Math.round((from[0]-x0)/step)]
+  seen[queue[0]]=1
+  for (let n=0;n<queue.length;n++) {
+    const i=queue[n]%cols, j=Math.floor(queue[n]/cols), x=x0+i*step, z=z0+j*step
+    for (const [di,dj] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+      const u=i+di, v=j+dj, k=v*cols+u
+      if (u<0 || v<0 || u>=cols || v>=rows || seen[k]) continue
+      let y=surface(x,z), open=true
+      for (let s=1;s<=4 && open;s++) {
+        const next=surface(x+di*step*s/4,z+dj*step*s/4)
+        open=Math.abs(next-y)<=.36
+        y=next
+      }
+      if (open) { seen[k]=1; queue.push(k) }
+    }
+  }
+  return (x,z)=>seen[Math.round((z-z0)/step)*cols+Math.round((x-x0)/step)]===1
+}
+
+test('Il recinto del Marulla non si supera a piedi e il suolo fuori resta sotto le gradinate',()=>{
+  const surface=walkingSurface({area:west,ground,floor:ground,buildings:[...models.obstacles,...solids],barriers:[],bridges:[],furniture:[],trees:[]})
+  const visited=reachable(surface,{x0:-2570,z0:-2420,x1:-2290,z1:-2080},[-2404,-2101])
+  const f=frame(-2430.62,-2243.5,-12), {r1,h1}=buildings.find(b=>b.id==='3492258727714c79-0').stands
+  assert.ok(visited(-2310,-2200) && visited(-2440,-2380),'Le strade attorno allo stadio restano percorribili')
+  for (const [x,z] of [[-2425,-2113],[-2468,-2120],[-2335,-2170],[-2330,-2240],[-2531,-2240]]) assert.ok(!visited(x,z),`Piazzale raggiunto in ${x}, ${z}`)
+  for (let t=0;t<128;t++) for (let r=0;r<r1[t];r+=2) assert.ok(!visited(...oval(f,r,t)),`Gradinata raggiunta nel settore ${t}`)
+  const hit=spatialIndex(models.obstacles)
+  for (let t=36;t<=60;t+=.25) {
+    const outside=ground(...oval(f,86,t))
+    let wall=-Infinity
+    for (let r=76;r<84;r+=.1) wall=Math.max(wall,hit(...oval(f,r,t)))
+    assert.ok(wall>=outside+2.4,`Muro alto ${(wall-outside).toFixed(1)} m nel settore ${t}`)
+  }
+  // The yard to the north is 11 m below the last row: no mound leans on the outer wall.
+  for (let t=102;t<=120;t++) for (const d of [1,3,6]) {
+    const y=ground(...oval(f,r1[t]+d,t))
+    assert.ok(y<h1[t]-8.5,`Suolo a ${y.toFixed(1)} m dietro il settore ${t}`)
+  }
+})
