@@ -114,9 +114,12 @@ export function quotaModello(list,{s,y,tipo,finestra=1.5}) {
   }
   const span=tipo==='cima'?Math.max(3,finestra):finestra, low=y-span, out=profilo(list,s,[low,y+span],tipo==='piano'?3:.9)
   if (tipo==='cima') {
-    // The roof starts behind the face. Above a gap there is something else, like a chimney.
-    let top=null
-    for (let i=0;i<out.length && (top===null || i-top<.3/step);i++) if (out[i]>-.15) top=i
+    // The roof starts behind the face. An opening is a recess: above a gap with nothing in it there is something else, like a chimney.
+    let top=null, last=0
+    for (let i=0;i<out.length && (top===null || i-last<.3/step);i++) {
+      if (out[i]>-.15) top=i
+      if (out[i]>-1) last=i
+    }
     return top===null || top===out.length-1?null:low+top*step
   }
   const sign=tipo==='sporge'?1:-1

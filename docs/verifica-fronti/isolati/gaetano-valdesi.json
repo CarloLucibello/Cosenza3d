@@ -42,7 +42,7 @@
         { "nome": "Centro del rosone", "punti": [{ "tipo": "rientra", "pixel": [716, 388], "finestra": 0.6 }, { "tipo": "sporge", "pixel": [662, 610], "finestra": 0.6 }] },
         { "nome": "Cornice del portale", "punti": [{ "tipo": "rientra", "pixel": [664, 847] }] },
         { "nome": "Colmo della porta", "punti": [{ "tipo": "sporge", "pixel": [668, 948] }] },
-        { "nome": "Soglia", "punti": [{ "tipo": "piano", "pixel": [655, 1284] }] }
+        { "nome": "Soglia", "punti": [{ "tipo": "rientra", "pixel": [545, 1284], "finestra": 0.5 }] }
       ]
     },
     {

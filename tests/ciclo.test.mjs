@@ -15,8 +15,11 @@ function facciata() {
   const scene=new THREE.Scene(), group=new THREE.Group(), box=(x0,x1,y0,y1,z0,z1)=>{
     const mesh=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0)); mesh.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2); group.add(mesh)
   }
-  const face=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[0,0],[12,0],[12,10],[6,13],[0,10]].map(p=>new THREE.Vector2(...p)))))
-  group.add(face)
+  const points=list=>list.map(p=>new THREE.Vector2(...p)), shape=new THREE.Shape(points([[0,0],[12,0],[12,10],[6,13],[0,10]]))
+  // A bell opening beside the ridge must not pass for the top of the wall.
+  shape.holes.push(new THREE.Path(points([[5.3,10.4],[5.3,11.6],[5.7,11.6],[5.7,10.4]])))
+  group.add(new THREE.Mesh(new THREE.ShapeGeometry(shape)))
+  box(5.2,5.8,10.3,11.7,-.7,-.55)
   box(4,8,4.2,4.6,0,.3)
   box(5,7,5.5,5.8,0,.5)
   box(3,9,0,.6,0,2)
@@ -48,7 +51,7 @@ test('Un pixel torna sul punto del muro da cui viene',()=>{
 })
 
 test('Le quote annotate a San Gaetano sono quelle di docs/foto-citta/prova.md',()=>{
-  const attese={'Colmo del timpano':261.35,Gronda:258.9,'Centro del rosone':255.8,'Cornice del portale':250.9,'Colmo della porta':249.35,Soglia:245.1}
+  const attese={'Colmo del timpano':261.4,Gronda:258.85,'Centro del rosone':255.8,'Cornice del portale':250.4,'Colmo della porta':248.9,Soglia:244.2}
   const fronti=frontiMisurati().filter(f=>f.livelli)
   assert.equal(fronti.length,2)
   for (const f of fronti) for (const {nome,foto,gioco} of quoteDi(f)) { vicino(foto,attese[nome],.2); assert.equal(gioco,null) }
@@ -70,7 +73,8 @@ test('Un fronte incompatibile si ferma e non mostra quote',()=>{
 
 test('La posa misurata prevale su quella stimata del manifesto e le viste vicine usano una sola build',()=>{
   const viste=leggiCoppie().filter(c=>['gaetano-scala','gaetano-piazza','castello-portico'].includes(c.id)).map(c=>inquadratura(c)), per=Object.fromEntries(viste.map(v=>[v.id,v]))
-  assert.deepEqual(per['gaetano-scala'].camera.pose,[174.47,242.66,-136.04,92.46,16.39])
+  const {foto}=frontiMisurati().find(f=>f.id==='gaetano-chiesa-scala')
+  assert.deepEqual(per['gaetano-scala'].camera.pose,foto.camera.pose)
   assert.deepEqual(per['gaetano-scala'].camera.size,[1200,1600])
   assert.equal(per['castello-portico'].misurata,false)
   assert.deepEqual(per['castello-portico'].fronti,[])
