@@ -694,22 +694,6 @@
       "sha256": "1c27ced6be318b7894adf17faf587710ae60aeddf69ef785fea21e6a293e08de"
     },
     {
-      "id": "qc-219587",
-      "viste": {
-        "rivocati": "scorcio"
-      },
-      "direzione": "Lungo l’asse in direzione del pendio.",
-      "data": "2023-12-28",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/cosenza-mostra-fotografica-de-rivo-il-quartiere-rivocati-raccontato-nelle-attivita-commerciali/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/12/via-rivocati-cosenza.jpg",
-      "licenza": null,
-      "nota": "Sezione stradale, differenza d’altezza tra i due fronti e balconi.",
-      "sha256": "bd4065ca58317ffbe806e156f986add23991fafca9b7309a4e102aea5e62588c"
-    },
-    {
       "id": "qc-62177",
       "viste": {
         "valdesi": "scorcio"

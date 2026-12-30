@@ -21,7 +21,7 @@ test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', ()
 
 test('le immagini escluse per Street View non sono nel catalogo né nei confronti attivi', () => {
   const vietate = new Set([
-    'qc-286057', 'qc-299230', 'qc-287582', 'qc-227659', 'kennedy-assi-2026',
+    'qc-286057', 'qc-299230', 'qc-287582', 'qc-227659', 'kennedy-assi-2026', 'qc-219587', 'qc-115169',
     'torri-negozi', 'torri-incrocio', 'torri-viale', 'torri-logge', 'torri-retro', 'torri-podio', 'torri-cantiere',
     'ricognizione-torri-stadi-01-orig', 'ricognizione-torri-stadi-02-orig',
   ])
@@ -118,6 +118,8 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
     '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214',
     '99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4',
     '0134e6e9d2fe917a4e9668c26b9310fa432605d9a8db0126923b32dca1272723',
+    'bd4065ca58317ffbe806e156f986add23991fafca9b7309a4e102aea5e62588c',
+    '113d7c2f9eb949739bfabe1e48dec75943d236798447f519ec225061b20bb470',
     '2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5',
     '0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2',
   ]) assert.throws(() => check({ foto: [{ ...photo, sha256 }] }), /Street View/)
