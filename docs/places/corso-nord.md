@@ -34,7 +34,7 @@ Con le due foto dell’8 marzo 2026 raddrizzate sui muri, la piazza ha ora i suo
 La foto [`kennedy-monumento-2026`](../riferimenti/indice.md) non è stata usata: ha i segni di una schermata di panoramica stradale (croce di navigazione a terra, giunture sfocate) e non ha autore né licenza.
 
 ## LiDAR
-Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,07 m, medio 1,78 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
+Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,05 m, medio 1,80 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
 
 ## Stimato
 Facciate senza foto utile (39b7 sud, cd63 centro e sud, 23af, 6eee retro, 15bd, a852, c7b5, 0979, bbe9 B2-B5, 8a78): altezze dalle sagome, colori e ritmo di facciata. I tagli dei blocchi 39b7, cd63 e 6eee sono ipotesi dai tetti dell'ortofoto. Per 2aee restano da accertare le campate dei fianchi e quelle dell'attico.
