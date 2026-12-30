@@ -52,7 +52,7 @@ https://agenziaentrate.gov.it/portale/schede/fabbricatiterreni/consultazione-car
 https://agenziaentrate.gov.it/portale/download-massivo-cartografia-catastale
 https://creativecommons.org/licenses/by/4.0/
 
-network.json, city.webp, corso.webp e valley.webp
+network.json, city.webp e corso.webp
 © OpenStreetMap contributors, estratti Overpass del 26 dicembre 2026.
 Strade riproiettate con larghezze stimate. Livello dei fiumi, briglie, muri
 di sponda e quote dei ponti misurati sul LiDAR. Alberi: posizione, altezza e
@@ -143,7 +143,7 @@ endian, 611×601 campioni a 5 m. Preparazione con scripts/rende.py, dopo
 scripts/nord.py e scripts/est.py.
 
 telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.ktx2,
-rende.ktx2, valley.ktx2 e sky.ktx2
+rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,
 caricate sui telefoni, con le stesse fonti e licenze. Sono KTX2 con Basis Universal ETC1S,
 mipmap e trasferimento sRGB: il telefono li trascodifica in un worker in ETC2 o ASTC e li
@@ -251,6 +251,18 @@ suolo-dettaglio.webp — quattro mappe grigie di 512 px, che si ripetono ogni me
 prato, erba secca e terra, ghiaia, asfalto e cemento. Derivate dai colori di
 ambientCG, licenza CC0, https://ambientcg.com : Grass004, Ground037, Gravel005 e
 Asphalt031, livellate e ricampionate con scripts/suolo-dettagli.py.
+
+valley.webp, telefono/valley.ktx2, computer/valley.ktx2 e dintorni.bin
+Suolo, case e alberi fra i riquadri della città e il bordo della valle.
+Colori del suolo, chiome e tinte dei tetti letti sull'ortofoto AGEA 2024, voli del
+23 e 29 giugno 2024, © AGEA, https://geoportale.agea.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Il suolo è un disegno in 49 tinte e non contiene immagini dell'ortofoto.
+Sagome delle case da EUBUCCO v0.2, Calabria ITF6, e da OpenStreetMap, ridotte a
+rettangoli. Altezze dal LiDAR MASE dove arriva, altrove dai piani di OpenStreetMap
+o stimate. Strade, ferrovie, fiumi e parcheggi © OpenStreetMap contributors, ODbL 1.0,
+estratti Overpass del 30 dicembre 2026. Metodo in docs/dintorni.md,
+preparazione con scripts/dintorni.py.
 
 alberi.bin
 Posizione, raggio e specie di circa 61.000 alberi letti sull'ortofoto AGEA 2024 (voli del 23 e 29 giugno 2024)

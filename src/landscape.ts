@@ -20,7 +20,31 @@ export type Sheet={ photo:string, area:Area, over?:Overlay[] }
  */
 type Level={ size:number, error:number, sink:number, from:number, bank:number }
 
-/** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
+/** The height of the surface that `triangles` (nodes of `points`) draw, or `ground` where there are none. */
+function drawnGround(points:Float32Array,triangles:number[],ground:Ground):Ground {
+  const cell=60, found=new Map<number,number[]>(), key=(i:number,j:number)=>(i+500)*1000+j+500
+  for (let k=0;k<triangles.length;k+=3) {
+    const xs=[0,1,2].map(q=>points[3*triangles[k+q]]/cell), zs=[0,1,2].map(q=>points[3*triangles[k+q]+2]/cell)
+    for (let i=Math.floor(Math.min(...xs));i<=Math.max(...xs);i++) for (let j=Math.floor(Math.min(...zs));j<=Math.max(...zs);j++) {
+      if (!found.has(key(i,j))) found.set(key(i,j),[])
+      found.get(key(i,j))!.push(k)
+    }
+  }
+  return (x,z)=>{
+    for (const k of found.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]) {
+      const [a,b,c]=[3*triangles[k],3*triangles[k+1],3*triangles[k+2]]
+      const ux=points[b]-points[a], uz=points[b+2]-points[a+2], vx=points[c]-points[a], vz=points[c+2]-points[a+2], px=x-points[a], pz=z-points[a+2]
+      const area=ux*vz-uz*vx, s=(px*vz-pz*vx)/area, t=(ux*pz-uz*px)/area
+      if (s>=-1e-6 && t>=-1e-6 && s+t<=1+1e-6) return points[a+1]+s*(points[b+1]-points[a+1])+t*(points[c+1]-points[a+1])
+    }
+    return ground(x,z)
+  }
+}
+
+/**
+ * Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. Returns the height of
+ * the far ground as it is drawn.
+ */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
   // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
   // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m
@@ -55,6 +79,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     const v=across?z:x, lines=across?farZ:farX, i=lines.findIndex((line,k)=>line>v || k===lines.length-1), [a,b]=[lines[i-1],lines[i]], t=(v-a)/(b-a)
     return across?ground(x,a)*(1-t)+ground(x,b)*t:ground(a,z)*(1-t)+ground(b,z)*t
   }
+  let distant=ground
   const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
     const xs=close?narrow(left,east):farX, zs=close?narrow(top,south):farZ
@@ -243,7 +268,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       }
       const cutX=cut(n-1,line=>{ let k=0; for (let r=0;r<rows-1;r++) k+=Number(drawn(line-1,r) || drawn(line,r)); return k })
       const cutZ=cut(rows-1,line=>{ let k=0; for (let c=0;c<n-1;c++) k+=Number(drawn(c,line-1) || drawn(c,line)); return k })
-      const side=tile+1
+      const side=tile+1, whole:number[]=[]
       // One piece on each side of the cut, so that the one out of view is not drawn.
       for (const col0 of [cutX-tile,cutX]) {
         const indices:number[]=[]
@@ -265,7 +290,9 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           for (let j=0;j<keep.length;j++) if (keep[j] && drawn(col0+j%tile,row0+Math.floor(j/tile))) plain(at(col0+j%tile,row0+Math.floor(j/tile)),indices)
         }
         if (indices.length) add(0,indices,scene)
+        for (const i of indices) whole.push(i)
       }
+      distant=drawnGround(points,whole,ground)
       continue
     }
     // Squares of every level, nested: a square holds the finer levels inside it, which it shows up to its distance.
@@ -375,6 +402,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       }
     }
   }
+  return distant
 }
 
 export function waterways(scene: THREE.Scene, channels: Channel[]) {

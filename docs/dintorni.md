@@ -1,0 +1,34 @@
+# Oltre il limite di volo
+
+Fra i riquadri della città e il bordo della valle, a 5–7 km dal centro, il gioco mostra suolo, case e alberi veri nella posizione e semplici nella forma. Li prepara [`dintorni.py`](../scripts/dintorni.py), li mette in scena [`src/dintorni.ts`](../src/dintorni.ts).
+
+```sh
+uv run --script scripts/dintorni.py                 # solo i passi che mancano in .cache/dintorni
+uv run --script scripts/dintorni.py --rifai suolo   # da un passo in poi: foto, chiome, suolo, case, alberi
+```
+
+Il primo avvio scarica circa 60 MB di tasselli e due estratti di OpenStreetMap. Servono anche le [tavole LiDAR](rilievo.md) e il [file degli edifici](edifici.md). La codifica del suolo per computer richiede quattro minuti, il resto due. Ripetilo dopo una modifica a `valley.bin`, alle ortofoto della città o a `suolo.webp`, da cui prende i toni.
+
+## Suolo
+
+`valley.webp` è un disegno. Dell'ortofoto AGEA 2024 usa solo la lettura: quale fra 40 tinte di campo, prato, terra o piazzale prevale in ogni punto, e quale fra 9 tinte di bosco. Prima della lettura si tolgono i tetti, che stanno fino a 8 m dalle sagome, e la luce del sole sui versanti. Le tinte ricevono media e varianza dei colori che la città ha vista dall'alto. Grana e chiome sono inventate, strade, ferrovie, parcheggi e fiumi vengono da OpenStreetMap. Nessun pezzo della fotografia finisce nel gioco.
+
+| File | Lato di un pixel | Chi lo usa |
+|---|---:|---|
+| `computer/valley.ktx2` | 2,9 m | computer |
+| `telefono/valley.ktx2` | 5,9 m | telefoni |
+| `valley.webp` | 5,9 m | gli altri script e i browser che non leggono i primi due |
+
+Negli ultimi 130 m prima del bordo dei riquadri il suolo della città sfuma in quello della valle, dentro lo shader (`towardsValley` in `src/suolo.ts`). I colori del bordo esterno servono anche a chi disegna le montagne: se cambia `valley.webp`, controlla quel raccordo.
+
+## Case
+
+Sono le sagome di EUBUCCO fuori dai riquadri, più circa 570 che ha solo OpenStreetMap. Ogni sagoma diventa da uno a tre rettangoli. L'altezza viene dal LiDAR dove arriva (da X −4280 a 3600 e da Z −5660 a 3340), poi dai piani di OpenStreetMap. Altrove è sorteggiata fra quelle delle case misurate che somigliano per area, forma e vicini: è verosimile per il quartiere, non per la singola casa. Il colore del tetto è letto sull'ortofoto per l'85% delle case. Forma delle falde, tinta dei muri e finestre sono inventate.
+
+I computer disegnano tutte le case intere da qualsiasi distanza. I telefoni tengono in memoria volumi semplici e, vicino al limite, ricevono le case intere entro 900 m. Il materiale è uno solo, `distantHouses` in [`src/dintorniShader.ts`](../src/dintorniShader.ts): finestre, balconi e capannoni si cambiano lì.
+
+Case e alberi poggiano sul terreno disegnato, non su quello misurato. Il terreno lontano dei telefoni è più grossolano e altrimenti le case resterebbero sospese.
+
+## Alberi
+
+Un classificatore addestrato sugli alberi della città ([metodo](alberi.md)) trova le chiome in tutta la valle. Entro 1500 m dai riquadri ne restano circa 165.000: quelle isolate stanno al centro della macchia trovata, quelle dentro i boschi su una griglia irregolare di 7,5 m. Si vedono entro 1500 m dal computer e 900 m dal telefono, come gli alberi della città. Più lontano il bosco è nel disegno del suolo.

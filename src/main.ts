@@ -30,6 +30,7 @@ import { classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
+import './dintorniShader.ts'
 import './duomo/selciato.ts'
 import './suolo.ts'
 import './superfici.ts'
@@ -184,7 +185,8 @@ async function start() {
   const maps=new Map<string,THREE.Texture>(names.map((name,i)=>[name,loaded[i]]))
   for (const [name,map] of maps) {
     map.colorSpace=THREE.SRGBColorSpace
-    map.anisotropy=4
+    // The valley is only seen at a grazing angle.
+    map.anisotropy=name==='valley' && !mobile?16:4
     uniform(name).value=map
   }
   panorama.colorSpace=THREE.SRGBColorSpace
