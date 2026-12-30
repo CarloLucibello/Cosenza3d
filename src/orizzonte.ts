@@ -3,7 +3,7 @@ import { valleyTile } from './areas.ts'
 import { uniform } from './ricette.ts'
 
 /** The ring of mountains around the valley, written by scripts/orizzonte.py. Its two images are polar around the centre of the valley. */
-export const horizon={x:valleyTile.x, z:valleyTile.z, inner:5900, reach:86000}
+export const horizon={x:valleyTile.x, z:valleyTile.z, inner:5900, reach:78000}
 
 /** Only the camera of the player sees it: the passes that draw the shadow maps skip this layer. */
 export const horizonLayer=1

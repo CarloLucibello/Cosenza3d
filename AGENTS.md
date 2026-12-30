@@ -89,7 +89,9 @@ La zona nord, oltre Z −3120, e la zona est, oltre X 750, si rigenerano con `uv
 
 Dopo aver rigenerato gli edifici di una o più zone o i colori del centro, esegui `uv run --script scripts/profili.py` sui sei estratti insieme. Le [correzioni per ID](docs/edifici.md#schede-degli-edifici) vanno in `scripts/profili_correzioni.json`.
 
-Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest`, `nord`, `est`, `rende` e `valley.webp`) o il cielo (`sky.webp`), rigenera le versioni KTX2 per i telefoni in `public/data/telefono/` con `uv run --script scripts/ortofoto-telefono.py`. Al primo avvio lo script scarica il codificatore in `.cache/basisu/`.
+Le montagne oltre la valle, fino a 78 km, si rigenerano con `uv run --script scripts/orizzonte.py`, dopo una modifica al bordo di `valley.bin`. Se cambia solo `valley.webp` basta `--colore`. [Orizzonte](docs/orizzonte.md)
+
+Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest`, `nord`, `est`, `rende` e `valley.webp`), le immagini dell’orizzonte (`orizzonte` e `orizzonte-rilievo`) o il cielo (`sky.webp`), rigenera le versioni KTX2 per i telefoni in `public/data/telefono/` con `uv run --script scripts/ortofoto-telefono.py`. Al primo avvio lo script scarica il codificatore in `.cache/basisu/`.
 
 Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, dopo una modifica ai contorni della piazza o dei gradini.
 

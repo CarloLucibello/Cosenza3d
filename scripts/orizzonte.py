@@ -2,9 +2,9 @@
 # /// script
 # requires-python = ">=3.11"
 # dependencies = ["certifi>=2025.1", "numpy>=2.0", "rasterio>=1.4", "pyproj>=3.7", "scipy>=1.14", "numba>=0.61",
-#                 "pillow>=11"]
+#                 "pillow>=11", "duckdb>=1.2", "shapely>=2.0"]
 # ///
-"""The mountains beyond the ground of the game: a ring of terrain up to 86 km away, with its colour and its relief.
+"""The mountains beyond the ground of the game: a ring of terrain up to 78 km away, with its colour and its relief.
 
     uv run --script scripts/orizzonte.py            everything
     uv run --script scripts/orizzonte.py --colore   only the colour, after a change to valley.webp
@@ -47,14 +47,14 @@ VALLEY = (-6000, -10500, 6000, 6000)  # `valleyTile` in src/areas.ts
 HUB = (0.0, -2250.0)  # its centre, and that of the polar images
 WORLD = (-87000, -89250, 87000, 84750)  # local bounds of the working grid, the square around the disc
 STEP = 30
-REACH = 86000.0  # the ring ends here: Pollino is at 70 km
+REACH = 78000.0  # the ring ends here, behind Pollino
 INNER = 5900.0  # where the polar images begin, just inside the border of the valley
 CEILING = 550.0  # highest flight, src/flight.ts
 PARTS = ((-3120, -2760, 500, 500), (-2000, -4300, 500, -2760), (-2400, -6700, 100, -4300), (500, -1100, 1400, 500))  # `city`
 CASTLE = (-77.0, 346.0)
 # Curvature of the Earth less the usual refraction of light near the ground.
 BEND = (1 - 0.13) / (2 * 6371000)
-VERTICES = 5200
+VERTICES = 4900
 CURTAIN = 60  # metres of wall under the inner border, which close what the two simplified edges leave open
 AGENT = {"User-Agent": "python-urllib"}
 
@@ -221,18 +221,22 @@ def mesh(heights: np.ndarray, mark: np.ndarray, budget: int = VERTICES):
     rows, cols = heights.shape
     column, row = (lambda x: round((x - WORLD[0]) / STEP)), (lambda z: round((z - WORLD[1]) / STEP))
     x0, z0, x1, z1 = column(VALLEY[0]), row(VALLEY[1]), column(VALLEY[2]), row(VALLEY[3])
-    rim = [(x0 + i, z) for z in (z0, z1) for i in border(heights[z, x0:x1 + 1], 4, 16)]
-    rim += [(x, z0 + i) for x in (x0, x1) for i in border(heights[z0:z1 + 1, x], 4, 16)[1:-1]]
-    hub = np.array([column(HUB[0]), row(HUB[1])])
-    turn = np.arange(60) * 2 * math.pi / 60
-    outer = np.rint(hub + REACH / STEP * np.stack([np.sin(turn), -np.cos(turn)], 1)).astype(int)
-    points = np.array([*rim, *map(tuple, outer)])
+    rim = [(x0 + i, z) for z in (z0, z1) for i in border(heights[z, x0:x1 + 1], 6, 24)]
+    rim += [(x, z0 + i) for x in (x0, x1) for i in border(heights[z0:z1 + 1, x], 6, 24)[1:-1]]
     X, Z = np.meshgrid(np.arange(cols) * STEP + WORLD[0], np.arange(rows) * STEP + WORLD[1])
     weight = np.array([.04, 1, 2.2])[mark] / distance(X, Z).clip(1500)
+    # In each direction the mesh ends a little behind the last thing that shows.
+    away, parts = np.hypot(X - HUB[0], Z - HUB[1]), 72
+    part = np.rint(np.arctan2(X - HUB[0], HUB[1] - Z) / (2 * np.pi) * parts).astype(int) % parts
+    last = np.zeros(parts)
+    np.maximum.at(last, part[mark > 0], away[mark > 0])
+    end = np.minimum(np.maximum(np.maximum(last, np.roll(last, 1)), np.roll(last, -1)) + 1500, REACH)
+    turn, hub = np.arange(parts) * 2 * math.pi / parts, np.array([column(HUB[0]), row(HUB[1])])
+    points = np.array([*rim, *map(tuple, np.rint(hub + end[:, None] / STEP * np.stack([np.sin(turn), -np.cos(turn)], 1)).astype(int))])
     # Not so close to the border that its segments would leave the triangulation, nor beyond the end.
     near = np.maximum(np.maximum(VALLEY[0] - X, X - VALLEY[2]), np.maximum(VALLEY[1] - Z, Z - VALLEY[3]))
-    weight[(near < 250) | (np.hypot(X - HUB[0], Z - HUB[1]) > REACH - 400)] = 0
-    del X, Z
+    weight[(near < 370) | (away > end[part] * .98)] = 0
+    del X, Z, away, part
     def network():
         found = Delaunay(points).simplices
         middle = points[found].mean(1)
@@ -253,7 +257,7 @@ def mesh(heights: np.ndarray, mark: np.ndarray, budget: int = VERTICES):
     drawn = np.full_like(heights, -9999)
     drawn[z0:z1 + 1, x0:x1 + 1] = heights[z0:z1 + 1, x0:x1 + 1]
     rebuild(heights, points[triangles].astype(np.int64), drawn)
-    kept = np.zeros(len(triangles), np.uint8)
+    kept = (np.isin(triangles, np.arange(len(rim))).sum(1) >= 2).astype(np.uint8)
     crosses((mark > 0) | (visible(drawn) > 0), points[triangles].astype(np.int64), kept)
     return points, triangles[kept > 0], len(rim)
 
@@ -268,7 +272,8 @@ def crosses(shown, corners, kept):
                 if shown[z, x] and not kept[t]:
                     wb = ((x - ax) * (cz - az) - (z - az) * (cx - ax)) / area
                     wc = ((bx - ax) * (z - az) - (bz - az) * (x - ax)) / area
-                    # A corner in sight belongs to many triangles, also behind a crest. Not so a side, which must have both of its own.
+                    # A corner in sight belongs to many triangles, also behind a crest. A side on a crest keeps both of its own, or the sky
+                    # would show through in slits.
                     kept[t] = wb >= 0 and wc >= 0 and wb + wc <= 1 and max(wb, wc, 1 - wb - wc) < .9
 
 
@@ -384,6 +389,8 @@ def picture(half: int, step: int) -> np.ndarray:
 # The two images -------------------------------------------------------------------------------------------------------------
 
 WIDTH, HEIGHT = 4096, 1024
+WOOD = np.array([.05, .09, .031])  # the woods of valley.webp
+HOUSE = np.array([.5, .42, .34])  # walls in the light and some of the roof
 
 
 def polar(width: int, height: int, across: int = 2):
@@ -454,12 +461,57 @@ def matched(colour: np.ndarray, step: int) -> tuple[np.ndarray, np.ndarray]:
     return np.exp(b[away].mean(0) - power * a[away].mean(0)), power
 
 
+def houses() -> tuple[np.ndarray, np.ndarray]:
+    """Share of each texel that a house hides, seen from the city, and its brightness.
+
+    From there one sees the walls more than the roofs: a house is as deep as its plan and as the ground its height hides."""
+    import footprints
+    rows, cols, across = HEIGHT, WIDTH, 2
+    boxes, tones = [], np.random.default_rng(39)
+    for _, shape in footprints.footprints((-40000, -42000, 40000, 32000)):
+        x, z = shape.centroid.x - HUB[0], shape.centroid.y - HUB[1]
+        r = math.hypot(x, z)
+        if distance_to_valley(np.float64(shape.centroid.x), np.float64(shape.centroid.y)) > 0 and r > INNER and shape.area > 25:
+            wide, deep = math.sqrt(shape.area), math.sqrt(shape.area) + 14
+            u, v = (math.atan2(x, -z) / (2 * math.pi) + .5) * cols * across, (1 - math.log(r / INNER) / math.log(REACH / INNER)) * rows * across
+            du, dv = wide / r / (4 * math.pi) * cols * across, deep / r / (2 * math.log(REACH / INNER)) * rows * across
+            boxes.append((u - du, v - dv, u + du, v + dv, tones.uniform(.7, 1.3)))
+    share, tone = np.zeros((rows * across, cols * across), np.float32), np.zeros((rows * across, cols * across), np.float32)
+    fill(np.array(boxes), share, tone)
+    print(f"  {len(boxes)} case dipinte")
+    share, tone = shrink(share, across), shrink(tone, across)
+    return np.minimum(share, 1), tone / np.maximum(share, 1e-6)
+
+
+@numba.njit(cache=True)
+def fill(boxes, share, tone):
+    """Adds to every cell the part of it that each box covers."""
+    rows, cols = share.shape
+    for a, b, c, d, light in boxes:
+        for i in range(max(0, int(b)), min(rows, int(d) + 1)):
+            for j in range(max(0, int(a)), min(cols, int(c) + 1)):
+                part = max(0., min(c, j + 1) - max(a, j)) * max(0., min(d, i + 1) - max(b, i))
+                share[i, j] += part
+                tone[i, j] += part * light
+
+
 def draw_colour() -> None:
     layers = [(step, picture(half, step)) for half, step in PICTURES]
     gain, power = matched(layers[0][1], layers[0][0])
     print("  verso i colori della valle: guadagno", gain.round(2), "esponente", power.round(2))
     image = unwrap(layers, WIDTH, HEIGHT)
     image = gain * np.maximum(image, 1e-4) ** power
+    # The beeches of May come out of the correction for the slopes greener than any wood of the valley: they take the tint of those.
+    bright = image @ (.2126, .7152, .0722)
+    lush = np.clip((image[..., 1] / np.maximum(image[..., 0], 1e-4) - 1.8) / 1.4, 0, .85)
+    image += lush[..., None] * (bright[..., None] * WOOD / (WOOD @ (.2126, .7152, .0722)) - image)
+    # At 10 m the villages are red smears: under them the colour of the gardens around, over it the houses one by one.
+    share, tone = houses()
+    town = np.clip(gaussian_filter(share, 2.5) * 5, 0, 1)
+    free = 1 - town + 1e-3
+    around = np.stack([gaussian_filter(image[..., c] * free, 12) / gaussian_filter(free, 12) for c in range(3)], -1)
+    image += (.85 * town)[..., None] * (around - image)
+    image += share[..., None] * (HOUSE * tone[..., None] - image)
     out = Image.fromarray(encoded(image))
     out.save(DATA / "orizzonte.webp", quality=78, method=6)
     print("orizzonte.webp:", out.size, (DATA / "orizzonte.webp").stat().st_size // 1000, "kB")
