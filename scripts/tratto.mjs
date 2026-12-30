@@ -8,6 +8,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
 import { Worker, isMainThread, workerData } from 'node:worker_threads'
 import { Box3, Vector3 } from 'three'
+import { quoteDelTratto } from './ciclo/misure.mjs'
 import { write } from './citta.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url)), json=path=>JSON.parse(readFileSync(root+path,'utf8'))
@@ -29,6 +30,9 @@ function placeFiles(folder='src/places') {
 }
 const plain=text=>text.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
 
+/** Streets called like this, with or without the first word. */
+export const strade=name=>json('public/data/vie.json').filter(({nome})=>plain(nome)===plain(name) || plain(nome).endsWith(' '+plain(name)))
+
 /** The rectangle of a name: four numbers, a comparison of the manifest, a file of src/places/, a street. */
 export async function rettangolo(name) {
   const numbers=name.split(',').map(Number)
@@ -43,7 +47,7 @@ export async function rettangolo(name) {
     if (points.length) return boundsOf(points)
     throw new Error(`${file} non dichiara sagome: indica il rettangolo x0,z0,x1,z1`)
   }
-  const street=json('public/data/vie.json').filter(({nome})=>plain(nome)===plain(name) || plain(nome).endsWith(' '+plain(name)))
+  const street=strade(name)
   if (street.length===1) return boundsOf(street[0].tratti.flat())
   throw new Error(street.length?`Più vie con questo nome: ${street.map(s=>s.nome).join(', ')}`:`Tratto sconosciuto: ${name}. Usa x0,z0,x1,z1, un luogo di src/places, una via o una coppia dei confronti`)
 }
@@ -97,7 +101,7 @@ export function sceglitratto(rect,margin=margine) {
 }
 
 async function city(out,name,rect,margin) {
-  let rest
+  let rest, quote
   const warn=console.warn
   await write(out,name,{
     list:`indice-${name}.json`,
@@ -111,6 +115,7 @@ async function city(out,name,rect,margin) {
     // The other houses are plain blocks, as in the game from afar.
     async finish(scene,{ground,structures},site) {
       console.warn=warn
+      quote=quoteDelTratto(rect,scene)
       const [{addContext},{blockColours},{buildingTop}]=await Promise.all(['/src/context.ts','/src/palazzi.ts','/src/buildings.ts'].map(site.load)), colours=blockColours(rest.far)
       const [x0,z0,x1,z1]=rect
       // They hide the sky and stop the drone like the real ones.
@@ -119,6 +124,7 @@ async function city(out,name,rect,margin) {
       sfronda(scene,rect,margin)
     },
   })
+  return quote
 }
 
 /** The page and its code, which read the city from a fixed name. */
@@ -140,11 +146,11 @@ export async function tratto(rect,{margin=margine,dist,version='computer'}) {
   const draft=`${dist}-${process.pid}`
   await rm(draft,{recursive:true,force:true})
   await mkdir(draft,{recursive:true})
-  const lap=async promise=>{ const start=performance.now(); await promise; return ((performance.now()-start)/1000).toFixed(1)+' s' }
+  const lap=async promise=>{ const start=performance.now(), value=await promise; return [+((performance.now()-start)/1000).toFixed(1),value] }
   const thread=new Promise((resolve,reject)=>new Worker(new URL(import.meta.url),{workerData:{page:draft},execArgv:process.execArgv}).on('error',reject).on('exit',code=>code?reject(new Error('Pagina non costruita')):resolve()))
-  const [citta,pagina]=await Promise.all([lap(city(draft+'/citta',version,rect,margin)),lap(thread)])
+  const [[citta,quote],[pagina]]=await Promise.all([lap(city(draft+'/citta',version,rect,margin)),lap(thread)])
   await link(root+'public',draft)
-  await writeFile(draft+'/tratto.json',JSON.stringify({rettangolo:rect,margine:margin,versione:version}))
+  await writeFile(draft+'/tratto.json',JSON.stringify({rettangolo:rect,margine:margin,versione:version,quote}))
   await rm(dist,{recursive:true,force:true})
   await rename(draft,dist)
   return {citta,pagina}
@@ -161,5 +167,5 @@ else if (process.argv[1] && import.meta.url===pathToFileURL(realpathSync(process
   const rects=await Promise.all(positionals.map(rettangolo)), rect=boundsOf(rects.flatMap(([a,b,c,d])=>[[a,b],[c,d]]))
   const dist=resolve(values.dist??'.cache/tratto/'+positionals.join('_').replace(/[^\w,.-]+/g,'-'))
   const {citta,pagina}=await tratto(rect,{margin:Number(values.margine??margine),dist,version:values.telefono?'telefono':'computer'})
-  console.log(`Tratto X ${rect[0].toFixed(0)}…${rect[2].toFixed(0)} Z ${rect[1].toFixed(0)}…${rect[3].toFixed(0)}: città ${citta}, pagina ${pagina}, in tutto ${((performance.now()-start)/1000).toFixed(1)} s\nDIST=${dist}`)
+  console.log(`Tratto X ${rect[0].toFixed(0)}…${rect[2].toFixed(0)} Z ${rect[1].toFixed(0)}…${rect[3].toFixed(0)}: città ${citta} s, pagina ${pagina} s, in tutto ${((performance.now()-start)/1000).toFixed(1)} s\nDIST=${dist}`)
 }

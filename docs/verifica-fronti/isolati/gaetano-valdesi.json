@@ -35,7 +35,15 @@
       "lato": 1,
       "foto": "chiesa-di-san-gaetano-cosenza-01",
       "tolleranzaPx": 30,
-      "guide": [[254.2, [447, 697], [985, 507]], [252.4, [432, 821], [980, 630]]]
+      "guide": [[254.2, [447, 697], [985, 507]], [252.4, [432, 821], [980, 630]]],
+      "livelli": [
+        { "nome": "Colmo del timpano", "punti": [{ "tipo": "cuspide", "pixel": [705, 168] }] },
+        { "nome": "Gronda", "punti": [{ "tipo": "cima", "pixel": [487, 424] }, { "tipo": "cima", "pixel": [990, 172] }] },
+        { "nome": "Centro del rosone", "punti": [{ "tipo": "rientra", "pixel": [716, 388], "finestra": 0.6 }, { "tipo": "sporge", "pixel": [662, 610], "finestra": 0.6 }] },
+        { "nome": "Cornice del portale", "punti": [{ "tipo": "rientra", "pixel": [664, 847] }] },
+        { "nome": "Colmo della porta", "punti": [{ "tipo": "sporge", "pixel": [668, 948] }] },
+        { "nome": "Soglia", "punti": [{ "tipo": "piano", "pixel": [655, 1284] }] }
+      ]
     },
     {
       "id": "gaetano-chiesa-piazza",
@@ -45,7 +53,14 @@
       "foto": "chiesa-di-san-gaetano-cosenza-02",
       "tolleranzaPx": 15,
       "guide": [[254.2, [300, 424], [474, 326]], [252.4, [295, 480], [474, 380]]],
-      "scala": { "sagoma": "fcc7662e4a8c46dd-1:17", "lato": 1, "pixel": [[1060, 385], [1270, 454]], "tolleranzaM": 1, "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa" }
+      "scala": { "sagoma": "fcc7662e4a8c46dd-1:17", "lato": 1, "pixel": [[1060, 385], [1270, 454]], "tolleranzaM": 1, "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa" },
+      "livelli": [
+        { "nome": "Colmo del timpano", "punti": [{ "tipo": "cuspide", "pixel": [387, 181] }] },
+        { "nome": "Gronda", "punti": [{ "tipo": "cima", "pixel": [311, 299] }, { "tipo": "cima", "pixel": [481, 175] }] },
+        { "nome": "Centro del rosone", "punti": [{ "tipo": "rientra", "pixel": [390, 281], "finestra": 0.6 }, { "tipo": "sporge", "pixel": [370, 381], "finestra": 0.6 }] },
+        { "nome": "Cornice del portale", "punti": [{ "tipo": "rientra", "pixel": [368, 489] }] },
+        { "nome": "Colmo della porta", "punti": [{ "tipo": "sporge", "pixel": [369, 534] }] }
+      ]
     },
     {
       "id": "valdesi-lungofiume",
