@@ -43,7 +43,7 @@ Prima di iniziare congela elenco dei fronti, metri visibili, foto di lavoro, fot
 |---|---|---|
 | **Lettore attuale** | La [Regia](../regia.md) | Legge un muro per gruppo di scatti. Restano fuori piano terra, logge e colori |
 | **Mappa metrica locale** | COLMAP, già provato sul [portale del Duomo](../duomo-fotogrammetria.md) | Aggancio a sagome e LiDAR, più muri per foto |
-| **Agente che si corregge** | [Passo 4](#4-lagente-che-si-corregge) | Pose misurate per più foto: oggi sono sette |
+| **Agente che si corregge** | [Passo 4](#4-lagente-che-si-corregge) | Un comando per misurare le pose: a San Gaetano e al [Castello](../castello.md#foto-e-pose) il calcolo è ancora fatto con script di prova |
 | **Texture dalle serie** | [Passo 5](#5-texture-di-facciate-e-pavimenti), sulla geometria migliore | Raddrizzare fronti interi e piano stradale |
 
 Per la mappa metrica:
@@ -74,7 +74,8 @@ npm run ciclo -- --registro gaetano-scala                             # tempi e 
 Il comando costruisce il [tratto](#anteprima-del-tratto), cattura il gioco dalla camera di ogni foto e scrive in `.cache/ciclo/<giro>/` foto, gioco e sovrapposizione affiancati. Un giro su San Gaetano dura circa 20 s. Con `DIST=<build>` cattura una build già pronta. `.cache/ciclo/giri.jsonl` conserva ora, commit, durata di ogni passaggio e scarti, da cui vengono i tempi dei rapporti.
 
 - **Posa misurata.** Se la foto è fra i [casi misurati](../verifica-fronti/isolati/README.md) si usa quella camera al posto dell’inquadratura del manifesto, e per ogni fronte si controllano larghezza e gronda. Un’incompatibilità ferma il fronte: niente quote, il motivo sullo schermo e uscita con codice 2. `--fronti id,id` limita il controllo.
-- **Posa stimata.** Restano le immagini, da giudicare a occhio. Nessuno scarto in metri.
+- **Posa stimata.** Restano le immagini, da giudicare a occhio. Nessuno scarto in metri. Vale anche per il Castello, le cui pose sono misurate ma che non ha una sagoma fra gli edifici: le sue quote stanno in [una prova a parte](../../tests/castello.test.mjs).
+- **Foto con le verticali raddrizzate.** L’asse ottico cade fuori dal centro. Indicalo nella camera come frazione della larghezza e dell’altezza, per esempio `"centro": [0.51, 1.04]`: lo usano catture, ciclo e rettifica.
 - **Quote annotate.** Nel caso misurato, `livelli` elenca per ogni fronte i punti da ritrovare nel modello, con il pixel nella foto originale:
 
 ```json

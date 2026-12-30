@@ -46,7 +46,7 @@ Confronto storico dello scarto medio fra la superficie del gioco e l'ultimo rito
 | Palazzi di Corso Mazzini, quattro gruppi | 4,26–7,67 | 1,74–1,86 |
 | Ponti del centro | 6,04 | 0,34 |
 
-Lo scarto che resta viene soprattutto dai bordi dei tetti, che a 1 m sfumano, dagli alberi sopra i tetti e dalle parti cambiate dopo i voli. Nel Castello pesa l'ala est: il LiDAR ne vede il pavimento, il modello ha la terrazza delle foto.
+Lo scarto che resta viene soprattutto dai bordi dei tetti, che a 1 m sfumano, dagli alberi sopra i tetti e dalle parti cambiate dopo i voli. Nel Castello pesava l'ala est, che nel rilievo è senza tetto. Con il [modello rifatto sulle foto](castello.md#quanto-coincide) la media scende da 2,06 a 0,99 m.
 
 Con le [schede degli edifici](edifici.md#schede-degli-edifici) lo scarto del centro e del Corso passa da 0,79 a 0,88 m rispetto a `099aa06`. Il confronto include i balconi aggiunti fuori sagoma. Togliendo dalle due scene i dettagli come nelle zone esterne, la media è 0,70 m in entrambe e il 90° percentile è 1,66 m. Le altre zone misurano 0,61 m a ovest, 0,72 m a nord e 0,39 m a est.
 
