@@ -27,8 +27,9 @@ export const hazeShader=/* glsl */`
     float climb=dir.y*d/1400.;
     float thin=exp(-max(0.,hazeEye-200.)/1400.)*(abs(climb)<.02?1.-.5*climb:(1.-exp(-climb))/climb);
     float km=d*.001;
-    vec3 clear=exp(-thin*.16*pow(km,.78)*vec3(.8,1.,1.3));
-    vec3 air=mix(hazeNear,hazeFar,1.-exp(-km/16.))+glare(dir,sun);
+    // About 33% at 3 km, 65% at 10 km and 90% at 50 km: the line of sight to the far ranges leaves the haze of the valley.
+    vec3 clear=exp(-thin*.17*km/(1.+km/22.)*vec3(.82,1.,1.22));
+    vec3 air=mix(hazeNear,hazeFar,1.-exp(-km/25.))+glare(dir,sun);
     return mix(air,rgb,clear);
   }
 `

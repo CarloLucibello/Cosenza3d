@@ -232,7 +232,7 @@ async function start() {
   const surrounded=far.then(async ([file,land,relief])=>{
     land.colorSpace=THREE.SRGBColorSpace
     land.wrapS=relief.wrapS=THREE.RepeatWrapping
-    land.anisotropy=relief.anisotropy=4
+    land.anisotropy=relief.anisotropy=mobile?4:16
     const all=mountains(openRing(file),land,relief)
     await upload(renderer,[land,relief])
     await draw.compile(all.samples,scene)
