@@ -58,6 +58,10 @@ Aggiungi i parametri all’indirizzo di `gioca.html`.
 | `?ora=17:30` | Sceglie l’ora. Con `&giorno=2026-03-08` il sole è quello di un’altra data |
 | `?introduzione` | Mostra di nuovo il drone da fuori |
 
+## Segnalare un problema
+
+Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è successo e premi **Invia segnalazione**. Il gioco allega la cattura della visuale corrente e mostra un codice di conferma. Puoi inviare senza account. [Informativa](../privacy.html)
+
 ## Fotografare la città
 
 [Fotografa la città](https://carlolucibello.github.io/cosenza3d-play/fotografa.html) raccoglie foto per ricostruire palazzi e strade. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.

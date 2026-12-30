@@ -24,6 +24,7 @@ import { uniform } from './ricette.ts'
 import { photograph } from './ripresa.ts'
 import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
+import { captureFrame } from './segnalazione.ts'
 import { layLanes, type LaneHeader } from './stradeLontane.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
@@ -287,7 +288,19 @@ async function start() {
     renderer.shadowMap.needsUpdate=true
     last=0
   }
-  const instruments=hud(flight,camera,chart(tile),go,hour,setTime)
+  function drawScene() {
+    const {x,y,z}=flight.pose
+    draw(scene,blocks,shade,y-flight.floor(x,z))
+  }
+  function captureView() {
+    if (renderer.getContext().isContextLost()) return null
+    try {
+      // The browser clears the WebGL buffer after presenting a frame.
+      drawScene()
+      return captureFrame(canvas)
+    } catch { return null }
+  }
+  const instruments=hud(flight,camera,chart(tile),go,hour,setTime,captureView)
   const view=query.get('view')?.split(',').map(Number)
   const at=query.has('t')?Number(query.get('t')):NaN
   const place=query.get('luogo')
@@ -391,7 +404,7 @@ async function start() {
     if (!first) blocks.pages?.frame()
     seconds.value+=Math.min(.1,dt)
     if (shaded) fadeSky(now)
-    draw(scene,blocks,shade,y-flight.floor(x,z))
+    drawScene()
     if (first) {
       first=false
       progress(100)
