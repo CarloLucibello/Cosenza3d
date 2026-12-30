@@ -6,10 +6,12 @@ import { poster } from '../places/ovest/insegne.ts'
 import { freeAfterUpload } from '../telefono.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane } from '../roofs.ts'
 import type { Block, Look, Palazzo, Row, Side } from './types.ts'
+import { localPhoto } from '../places/foto.ts'
+import { bilottiWall } from './bilotti-ovest.ts'
 import { cladding, kennedyWall, loggia, signboard } from './kennedy.ts'
 
 // `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
-type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy',Batch>
+type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy'|'bilotti',Batch>
 export type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean, left?:Point, right?:Point }
 export type Opening={ from:number, to:number, low:number, high:number, kind:string, roller?:number, margin?:number }
 
@@ -98,7 +100,7 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
 }
 
 export class Mason {
-  skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch()}
+  skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch(),bilotti:makeBatch()}
   signs=new THREE.Group()
   finish?:THREE.Mesh
   detail:boolean
@@ -399,6 +401,7 @@ export class Mason {
     const blocked=(o:Opening)=>o.kind==='W' && o.high-o.low<.55
     const openings=bays.filter(o=>!blocked(o))
     if (photo) kennedyWall(this,f,openings,low,high,floor)
+    if (this.detail && (f.side.cladding==='bilotti' || f.side.cladding==='scala-bilotti')) bilottiWall(this,f,openings,low,high,floor)
     // The wall is cut at the heights where an opening starts or ends: one piece across each strip free of openings, one between
     // every pair of openings in the others. A house with eight windows of one size takes eleven pieces and not twenty-five.
     const levels=[...new Set([low,high,...openings.flatMap(o=>[o.low,o.high])])].sort((a,b)=>a-b)
@@ -734,6 +737,7 @@ function material(name:keyof Skin,aged:boolean) {
   const common={vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}
   const made=name==='walls'?weather(new THREE.MeshLambertMaterial(common),aged?'plaster':'render')
     :name==='brick'?weather(new THREE.MeshLambertMaterial(common),'brick')
+    :name==='bilotti'?new THREE.MeshLambertMaterial({...common,map:localPhoto('bilotti-ceramica')})
     :name==='kennedy'?new THREE.MeshLambertMaterial({...common,map:cladding()})
     :name==='roofs'?weather(new THREE.MeshLambertMaterial({...common,map:surface('roof')}),'tiles')
     :name==='glass'?new THREE.MeshPhongMaterial({...common,specular:0x8fa6b5,shininess:70})
@@ -839,7 +843,7 @@ export function facadeGroup(mason:Mason,mobile:boolean,aged:boolean,far=mobile?2
       place('walls',coarse,{zone,beyond:far},false)
       continue
     }
-    const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='kennedy'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
+    const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='kennedy' || name==='bilotti'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
     place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids')
   }
   if (mason.finish) {

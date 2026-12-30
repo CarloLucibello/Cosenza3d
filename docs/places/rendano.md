@@ -4,11 +4,11 @@ Sorgente: `src/places/rendano/` (ingresso `src/places/rendano.place.ts`, modello
 
 ## Fonti
 
-Le foto sono solo riferimenti visivi, scaricate in `.cache/claude/rendano/foto/`. Pagine: `https://commons.wikimedia.org/wiki/File:<nome>`.
+Il [catalogo](../riferimenti/storico-rendano.json) rimanda alle fonti. Dalla [foto di Benjamin Smith](https://commons.wikimedia.org/wiki/File:Cosenza_-_Teatro_Comunale.jpg) dell'8 marzo 2026 provengono quattro ritagli dei fregi. Le altre foto servono al confronto visivo.
 
 | File su Wikimedia Commons | Autore | Licenza | Uso |
 |---|---|---|---|
-| `Cosenza - Teatro Comunale.jpg` | Benjamin Smith | CC BY-SA 4.0 | fronte, campate, colori, altezze |
+| `Cosenza - Teatro Comunale.jpg` | Benjamin Smith | CC BY-SA 4.0 | fronte, campate, colori, altezze, fregi |
 | `Teatro Rendano Cosenza 01.jpg` … `05.jpg` | Superchilum | CC BY-SA 4.0 | fianchi del portico, tetti, sala, scena |
 | `Cosenza, teatro alfonso rendano.jpg` | Sailko | CC BY-SA 4.0 | muri laterali sulla piazza, pendio |
 | `Teatro Rendano visto dal Palazzo di Provincia.JPG` | Settimioma | CC BY-SA 3.0 | fronte |
@@ -17,6 +17,12 @@ Le foto sono solo riferimenti visivi, scaricate in `.cache/claude/rendano/foto/`
 | `Monumento alla Indipendenza e Unità d'Italia, Cosenza 01.jpg`, `Monumento a Telesio, Cosenza 01.jpg` | Superchilum | CC BY-SA 4.0 | monumenti |
 
 Altro: ortofoto PCN 2012 ed EUBUCCO v0.2 (copie nel banco), [voce Wikipedia](https://it.wikipedia.org/wiki/Teatro_di_tradizione_Alfonso_Rendano) (portico, bugnato, ricostruzione riaperta nel 1967).
+
+## Portico e fregi
+
+Sulla foto del 2026 si distinguono lo stemma, i rosoni di due dimensioni e un mascherone su ciascuna delle tre finestre. [La ricetta](../../scripts/materiali/centro.mjs) corregge luce e colore dei quattro campioni. [Le sagome](../../src/places/rendano/fregi.ts) seguono i rilievi e lasciano un margine di 4 px fra ciascun campione e il bordo del suo riquadro. Sul telefono restano le forme semplificate.
+
+Le foto del 2022 mostrano i giunti del bugnato anche nelle imbotti, gli archi in fondo al portico e la divisione orizzontale delle finestre. Il passo di circa 42 cm dei filari, i dentelli del cornicione e le modanature sono stimati. La porta centrale era scura nel 2022. Per il disegno dei vetri seguiamo la foto del 2026. [Confronti e limiti](../foto-citta/cinque-zone.md)
 
 ## Misure
 

@@ -12,7 +12,7 @@ Sul selciato gli errori sono di qualche decimetro. Le altezze lette sulle foto r
 
 ## Portale della cattedrale
 
-Le fotografie del [portone](https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_01.jpg) e dei [capitelli](https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg) di Sailko (15 febbraio 2023, CC BY-SA 4.0) mostrano i riquadri del legno e il rilievo sotto l’abaco. Nel gioco i riquadri sporgono dalle ante, con cornici più chiare. Tre foglie con nervatura centrale suggeriscono la decorazione di ogni capitello.
+Le fotografie del [portone](https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_01.jpg) e dei [capitelli](https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg) di Sailko (15 febbraio 2023, CC BY-SA 4.0) mostrano i riquadri del legno e il rilievo sotto l’abaco. Sul portone maggiore si contano otto colonne e sette file tra lo zoccolo e la traversa. Le quote di 47 cm e 3,10 m sono stimate. Al computer il ritaglio delle ante segue il rilievo di ciascun riquadro. Sopra la traversa si riusano le file senza maniglie. Sul telefono si distinguono i riquadri dal colore e dal rilievo. Tre foglie con nervatura centrale suggeriscono la decorazione di ogni capitello. La soglia, gli anelli delle colonnine e le modanature sono stimati. [Ricetta dei materiali e confronti](../foto-citta/cinque-zone.md)
 
 Il modello conserva le misure del portale principale, largo 5,94 m all’archivolto esterno e alto 6,7 m alla punta. Le pose `duomo-ante` e `duomo-capitelli` servono a verificare il dettaglio da vicino.
 

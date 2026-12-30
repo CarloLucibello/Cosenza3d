@@ -68,6 +68,12 @@ La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carr
 
 I due angoli a est di via Monte Santo verso il Corso restano quelli di [Corso sud](corso-mazzini-sud.md) e [Corso centro](corso-mazzini-centro.md).
 
+## Il portico dell’ex INPS
+
+Le viste del [Corriere della Calabria di maggio 2026](../riferimenti/indice.md#via-isonzo) e della Gazzetta del Sud di ottobre 2023 mostrano la stessa sequenza. Fra i primi due pilastri c’è una finestra con davanzale e serranda scura. Seguono i portoni di legno a doghe verticali. Il bordo scuro in alto e la fascia a metà dell’architrave raccolgono le colature, più lunghe in corrispondenza dei giunti.
+
+Nel [modello](../../src/isonzo/inps.ts) il passo dei corsi dei pilastri è di circa 52 cm. Quello delle stecche delle serrande e dei filari di mattoni è di 7,5 cm. Sono stime anche la larghezza dei portoni (2,1 m), la profondità degli imbotti centrali (31 cm) e l’altezza delle finestre sopra il portico (1,96 m). I materiali sono disegnati nel gioco. Le foto di stampa servono solo per leggere proporzioni, tinte e disposizione. Sul telefono restano i colori, la finestra e le due fasce scure del portico. Sul computer si vedono anche le doghe, le stecche delle tapparelle e i traversi dei vetri. Lo spessore dei pilastri e la quota del cornicione restano quelli del modello precedente. La vista di scorcio tende a nascondere la parte bassa delle finestre.
+
 ## Dove si trova l’ex clinica
 
 La clinica è all’angolo con via Monte Santo. Fino al 28 dicembre 2026 il gioco la metteva circa 170 m più a ovest, all’angolo con via Monte Grappa. Il civico 38 è [documentato](https://www.regione.calabria.it/wp-content/uploads/2024/04/decreto_5636_del_23-04-2024revoca-santoro.pdf#page=4), ma da solo non dice quale isolato sia.
@@ -125,7 +131,7 @@ La tabella riporta il costo all’integrazione iniziale di via Isonzo. Il volo �
 
 - I ponteggi sull'ex INPS e la recinzione di cantiere, visti nel 2026, sono temporanei e non ci sono.
 - Il bugnato ha solo i giunti orizzontali. I timpani sopra le finestre sono cornici piatte. Le ringhiere curve della clinica sono dritte.
-- I mattoni dell'ex INPS non hanno corsi leggibili.
+- Il passo dei mattoni dell’ex INPS è uniforme. La foto mostra variazioni e rappezzi.
 - Le chiome generiche hanno foglie più grandi del vero da vicino.
 - Mancano condizionatori, piante sui balconi, graffiti, cartelli e grate del palazzo ocra. → [#72](https://github.com/CarloLucibello/Cosenza3d/issues/72)
 - Riguardano tutto il gioco: auto semplificate, asfalto uniforme e azzurrino, riflesso caldo sotto i balconi.

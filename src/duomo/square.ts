@@ -6,7 +6,7 @@ import { random, type Obstacle, type Point } from '../geo.ts'
 import { addPlants, kinds, plant } from '../vegetation.ts'
 
 type Tint = [number, number, number]
-const WHITE: Tint = [1, 1, 1], TREAD: Tint = [.225, .22, .212], RISER: Tint = [.1, .096, .083], EDGE: Tint = [.15, .148, .15]
+const WHITE: Tint = [1, 1, 1], TREAD: Tint = [.36, .34, .29], RISER: Tint = [.28, .26, .21], EDGE: Tint = [.15, .148, .15]
 const WALL: Tint = [.2, .185, .15], COPING: Tint = [.1, .1, .075]
 const nosing = .22
 

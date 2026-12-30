@@ -250,6 +250,19 @@ function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
   shader.fragmentShader=reflectedSky+shader.fragmentShader
 }
 
+/** The same moving sky as on the generated windows, for individual glass panes. */
+export const glazing=patch('vetrata',(material:THREE.MeshLambertMaterial)=>{
+  material.onBeforeCompile=shader=>{
+    glass(shader)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      vec3 viewRay=normalize(vViewPosition);
+      vec3 skyRay=reflect(-viewRay,normal)*mat3(viewMatrix);
+      float grazing=1.-abs(dot(normal,viewRay));
+      if (skyRay.y>0.) totalEmissiveRadiance+=clouds(skyRay)*(.18+.34*grazing)*smoothstep(0.,.26,skyRay.y);`)
+  }
+  material.customProgramCacheKey=()=>'vetrata'
+})
+
 const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean,relief:boolean=false)=>{
   material.onBeforeCompile=shader=>{
     shader.uniforms.signs=uniform('insegne')

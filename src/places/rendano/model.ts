@@ -3,6 +3,8 @@ import type { Ground, Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { Kit, frame, offset, paint, type P2, type P3 } from '../kit.ts'
 import { poster } from '../ovest/insegne.ts'
+import { glazing, weather } from '../../materials.ts'
+import { fregi } from './fregi.ts'
 import { monuments } from './monuments.ts'
 
 // u: along the main axis towards the square (azimuth 52°), v: to the right (south-east), heights above the portico floor.
@@ -13,7 +15,7 @@ const STRETCH = 1.235
 const PORTICO_STRETCH = (265.3 + 8 * STRETCH - FLOOR) / 8
 const Y = (h: number) => FLOOR + (h < 0 ? h : Math.min(h, 8) * PORTICO_STRETCH + Math.max(0, h - 8) * STRETCH)
 
-function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
+function theatre(k: Kit, ground: Ground, obstacles: Obstacle[], mobile: boolean) {
   const base = (x: number, z: number) => ground(x, z) - 1.2
   const dense = (r: P2[]) => r.flatMap((a, i) => {
     const b = r[(i + 1) % r.length], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4)
@@ -57,16 +59,25 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   }
   // Rusticated courses and voussoirs around the openings.
   const rustic = (w: Wall, s0: number, s1: number, h0: number, h1: number, openings: { c: number, w: number, top: number }[] = []) => {
-    for (let h = h0 + 0.75; h < h1 - 0.2; h += 0.75) {
+    const pitch = mobile ? .75 : .425
+    for (let row = 1; h0 + row * pitch < h1 - .2; row++) {
+      const h = h0 + row * pitch
+      const course = (left: number, right: number) => {
+        if (right <= left) return
+        panel('joint', w, (left + right) / 2, right - left, h, h + .036, .035)
+        if (mobile || h < 1.4 || (h > 5.2 && openings.length)) return
+        for (let s = left + (row % 2 ? .64 : 1.28); s < right - .18; s += 1.28)
+          panel('joint', w, s, .027, h - pitch + .036, h, .035)
+      }
       let a = s0
-      for (const o of [...openings].sort((p, q) => p.c - q.c)) {
+      for (const o of openings) {
         const r = o.w / 2 + 0.95, dy = h - (o.top - o.w / 2)
         const half = h < o.top - o.w / 2 ? o.w / 2 : dy < r ? Math.sqrt(r * r - dy * dy) : 0
         if (!half) continue
-        if (o.c - half > a) panel('tan', w, (a + o.c - half) / 2, o.c - half - a, h, h + 0.09, 0.05)
+        course(a, o.c - half)
         a = o.c + half
       }
-      if (s1 > a) panel('tan', w, (a + s1) / 2, s1 - a, h, h + 0.09, 0.05)
+      course(a, s1)
     }
     for (const o of openings) {
       const r = o.w / 2, y = o.top - r
@@ -76,7 +87,9 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
           return [x, Y(y + q * Math.sin(a + da)), z]
         }
         const out = normal(w)
-        k.face('tan', [out[0], 0, out[1]], p(r + 0.05, -0.012), p(r + 0.95, -0.008), p(r + 0.95, 0.008), p(r + 0.05, 0.012))
+        k.face('joint', [out[0], 0, out[1]], p(r, -.012), p(r + .95, -.008), p(r + .95, .008), p(r, .012))
+        if (!mobile && i < 8) for (const da of [0, Math.PI / 16])
+          k.face('joint', [out[0], 0, out[1]], p(r + .93, da), p(r + .96, da), p(r + .96, da + Math.PI / 16), p(r + .93, da + Math.PI / 16))
       }
     }
   }
@@ -99,10 +112,39 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   obstacles.push({ ring: lower, top: Y(-0.02), tread: true })
   k.cap('tan', f.rect(-4.8, -1.1, -9.5, 9.5), Y(7.6), [], true)
   box('shade', -7, -4.8, -9.5, 9.5, -0.02, 7.6)
-  for (const s of [-6.1, 0, 6.1]) {
-    panel('cream', front(-4.8), s, 2.4, 0, 4.2, 0.06)
-    panel('glass', front(-4.8), s, 1.6, 0, 3.6, 0.12)
-    panel('glass', front(-4.8), s, 1.8, 4.6, 5.9, 0.12, 0.8)
+  for (const { c: s, w: width, top } of arches) {
+    const w = front(-4.8), h = s === 0 ? 3.55 : 2.65
+    if (!mobile) {
+      // The vault continues behind the arch to the recessed doors.
+      const r = width / 2, spring = top - r
+      const point = (u: number, radius: number, a: number) => f.p3(u, Y(spring + radius * Math.sin(a)), s + radius * Math.cos(a))
+      const [x, z] = normal(front(0))
+      for (let i = 0; i < 16; i++) {
+        const a = i * Math.PI / 16, b = (i + 1) * Math.PI / 16
+        k.face('cream', [0, -1, 0], point(-1.1, r, a), point(-1.1, r, b), point(-4.8, r, b), point(-4.8, r, a))
+        k.face('cream', [x, 0, z], point(-4.51, 1.43, a), point(-4.51, r, a), point(-4.51, r, b), point(-4.51, 1.43, b))
+        if (i % 2 === 1) {
+          for (const [u, end] of [[-.015, -1.14], [-3.88, -4.51]])
+            k.face('joint', [0, -1, 0], point(u, r - .023, b - .018), point(u, r - .023, b), point(end, r - .023, b), point(end, r - .023, b - .018))
+        }
+      }
+      for (const side of [-1, 1]) {
+        const jamb: Wall = (u, d = 0) => f.p2(u, s + side * (r - d))
+        for (let y = 1.7; y < spring; y += .425) panel('joint', jamb, -.55, 1.1, y, y + .032, .015)
+      }
+      panel('cream', w, s, 3.74, 0, 6.86, .02, 1.87)
+      panel('shade', w, s, 2.86, 0, 6.4, .04, 1.43)
+    }
+    panel('cream', w, s, 2.35, 0, h + .54)
+    relief('cream', w, s, 2.65, h + .54, h + .72, .19)
+    panel(s === 0 ? 'glass' : 'door', w, s, 1.6, 0, h, .12)
+    panel(s === 0 ? 'cream' : 'metal', w, s, .09, 0, h, .16)
+    if (s === 0) {
+      panel('door', w, s, 1.8, 4.77, 5.68, .12, .89)
+      panel('tan', w, s, .065, 4.77, 5.66, .16)
+      panel('cream', w, s, 2.24, 4.65, 4.77, .15)
+      for (const y of [.35, 2.24, 2.94]) panel('cream', w, s, 1.6, y, y + .09, .16)
+    }
   }
 
   // Upper floor of the front body and the lower, set back wings.
@@ -113,11 +155,17 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   k.band('cream', body, Y(16.1), Y(16.4), 0.2)
   k.band('cream', body, Y(17.4), Y(17.75), 0.45)
   k.band('cream', body, Y(17.75), Y(18.1), 0.75)
+  if (!mobile) for (let i = -18; i <= 18; i++)
+    box('white', .42, .65, i * .57 - .14, i * .57 + .14, 17.54, 17.76)
   for (const s of [-9.15, -3.05, 3.05, 9.15]) {
     for (const d of [-0.62, 0.62]) {
       relief('white', front(0), s + d, 0.72, 8.55, 9.7, 0.45)
       relief('white', front(0), s + d, 0.55, 9.7, 15.75, 0.28)
       relief('white', front(0), s + d, 0.85, 15.75, 16.1, 0.42)
+      if (!mobile) {
+        relief('cream', front(0), s + d, .71, 15.59, 15.76, .35)
+        relief('cream', front(0), s + d, .69, 9.69, 9.81, .39)
+      }
     }
     panel('salmon', front(0), s, 0.5, 9.8, 15.7)
   }
@@ -126,11 +174,16 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
     panel('cream', front(0), s, 2.55, 9.7, 14.6, 0.1, 1.27)
     panel('glass', front(0), s, 1.95, 9.9, 14.2, 0.15, 0.97)
     for (const d of [-0.33, 0.33]) panel('white', front(0), s + d, 0.1, 9.9, 13.1, 0.2)
+    panel('white', front(0), s, 2, 12.06, 12.2, .21)
     panel('white', front(0), s, 2, 13.05, 13.25, 0.21)
-    for (let i = -3; i <= 3; i++) relief('white', front(0), s + i * 0.3, 0.14, 8.6, 9.5, 0.3)
+    for (let i = -3; i <= 3; i++) {
+      const t = s + i * .3
+      relief('white', front(0), t, .14, 8.6, 9.5, .3)
+      if (!mobile) relief('white', front(0), t, .23, 8.84, 9.11, .33)
+    }
     relief('white', front(0), s, 2.3, 9.5, 9.75, 0.4)
-    for (const d of [-1.3, 1.3]) panel('salmon', front(0), s + d, 1.1, 14.8, 16)
-    panel('tan', front(0), s, 0.9, 14.85, 15.95, 0.12, 0.45)
+    panel('salmon', front(0), s, 2.94, 13.6, 15.64, .03)
+    if (mobile) panel('cream', front(0), s, 1.15, 14.65, 15.75, .12, .52)
   }
   for (const s of [-6.1, 0, 6.1]) {
     for (let i = 1; i < 6; i++) {
@@ -168,9 +221,10 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   }
 
   // Attic balustrades with rosettes.
-  const balustrade = (w: Wall, s0: number, s1: number, h: number) => {
+  const balustrade = (w: Wall, s0: number, s1: number, h: number, rosettes = true) => {
     relief('cream', w, (s0 + s1) / 2, s1 - s0, h, h + 1.25, -0.4)
     relief('white', w, (s0 + s1) / 2, s1 - s0 + 0.1, h + 1.25, h + 1.45, 0.1)
+    if (!rosettes) return
     const n = Math.floor((s1 - s0) / 1.1)
     for (let i = 0; i < n; i++) {
       const s = s0 + (i + 0.5) * (s1 - s0) / n, p = (a: number): P3 => {
@@ -181,7 +235,7 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
       k.face('salmon', [out[0], 0, out[1]], ...Array.from({ length: 8 }, (_, j) => p(j * Math.PI / 4)))
     }
   }
-  balustrade(front(0), -10.6, 10.6, 18.1)
+  balustrade(front(0), -10.6, 10.6, 18.1, mobile)
   for (const v of [-10.6, 10.6]) balustrade(side(v), -20, -0.4, 18.1)
   for (const sign of [-1, 1]) {
     balustrade(front(-7), sign < 0 ? -16.4 : 11, sign < 0 ? -11 : 16.4, 16.45)
@@ -191,15 +245,25 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   const ramp = new THREE.Shape()
   ramp.moveTo(-7.8, 0); ramp.lineTo(7.8, 0); ramp.quadraticCurveTo(5, 0.1, 4.6, 1.3); ramp.lineTo(-4.6, 1.3); ramp.quadraticCurveTo(-5, 0.1, -7.8, 0)
   k.add('cream', new THREE.ExtrudeGeometry(ramp, { depth: 0.35, bevelEnabled: false, curveSegments: 6 }), f.matrix(0.02, Y(19.3), 0))
-  for (const s of [-3.4, 3.4]) panel('salmon', front(0.02), s, 1, 19.5, 20.45, 0.06, 0.5)
+  for (const s of [-3.23, 3.23]) {
+    panel('salmon', front(.02), s, .88, 19.5, 20.26, .06, .44)
+    if (mobile) continue
+    panel('cream', front(.02), s, .68, 19.5, 20.17, .1, .34)
+    for (const sign of [-1, 1]) relief('cream', front(0), s + sign * .76, .16, 18.18, 19.52, .19)
+    relief('cream', front(0), s, 1.83, 19.46, 19.63, .22)
+  }
   const crest = new THREE.Shape()
   crest.moveTo(-5, 0); crest.lineTo(5, 0); crest.quadraticCurveTo(3, 0.15, 2.5, 1.1); crest.quadraticCurveTo(2.2, 2.15, 0, 2.2)
   crest.quadraticCurveTo(-2.2, 2.15, -2.5, 1.1); crest.quadraticCurveTo(-3, 0.15, -5, 0)
   k.add('salmon', new THREE.ExtrudeGeometry(crest, { depth: 0.55, bevelEnabled: false, curveSegments: 6 }), f.matrix(0.08, Y(19.3), 0))
   panel('cream', front(0.08), 0, 1.5, 19.6, 21.15, 0.07, 0.3)
-  panel('bronze', front(0.08), 0, 1.1, 19.75, 20.5, 0.12, 0.4)
-  for (const v of [-0.6, -0.2, 0.2, 0.6]) box('bronze', -0.4, 0, v - 0.13, v + 0.13, 21.3, v * v > 0.2 ? 21.85 : 22.05)
-  box('bronze', -0.45, 0.05, -0.8, 0.8, 21.25, 21.55)
+  panel('metal', front(0.08), 0, 1.1, 19.75, 20.5, 0.12, 0.4)
+  box('metal', -.45, .05, -.74, .74, 21.23, 21.58)
+  for (let i = -2; i <= 2; i++) {
+    const v = i * .38, h = 22.05 - .36 * v * v
+    box('metal', -.35, .02, v - .11, v + .11, 21.44, mobile ? h : h - .11)
+    if (!mobile) box('metal', -.36, .05, v - .065, v + .065, h - .11, h)
+  }
 
   // Tiled roofs behind the attic.
   k.roof('coppi', 'tan', f, [-20, -0.6, -10.2, 10.2], Y(17.6), Y(19.9), { hip1: 7, over: 0 })
@@ -303,19 +367,23 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[]) {
   }
 }
 
-function build(ground: Ground) {
+function build(ground: Ground, _buildings?: unknown, mobile = false) {
   const kit = new Kit(), obstacles: Obstacle[] = []
-  theatre(kit, ground, obstacles)
+  theatre(kit, ground, obstacles, mobile)
   monuments(kit, ground, obstacles)
+  const glass = paint(mobile ? 0x526581 : 0x394251, 'smooth')
+  const finish = (color: number) => weather(paint(color, 'smooth'), 'render')
   const object = kit.build({
-    cream: paint(0xf0e3c8), salmon: paint(0xe58f6a), coppi: paint(0xa7876f, 'tiles'), slate: paint(0x716a62), shade: paint(0xb56f56),
-    tan: paint(0xdcc199), white: paint(0xefebe0), stone: paint(0xaaa79f), steps: paint(0x77756f, 'stone'), glass: paint(0x52606c, 'smooth'),
-    bronze: paint(0x5d7a69, 'smooth'),
+    cream: finish(0xd7c3a6), salmon: finish(0xc86340), coppi: paint(0xa7876f, 'tiles'), slate: paint(0x716a62), shade: finish(0xbc5b37),
+    tan: finish(0xcbb38f), white: finish(0xe1d1b9), stone: paint(0xaaa79f), steps: paint(0x77756f, 'stone'), glass: mobile ? glass : glazing(glass),
+    joint: paint(0x887058, 'smooth'), door: paint(0x34443d, 'smooth'),
+    metal: paint(0x655640, 'smooth'), bronze: paint(0x5d7a69, 'smooth'), marble: paint(0xefebe0),
   })
+  if (!mobile) object.add(fregi(f, Y))
   poster(object, f.p2(.075, 0), [Math.sin(52 * Math.PI / 180), -Math.cos(52 * Math.PI / 180)], Y(16.85), 10.77, .685,
-    'teatro-rendano', null, (g, w, h) => {
+    'teatro-rendano', '#d7c3a6', (g, w, h) => {
       g.fillStyle = '#53473e'
-      g.font = 'bold ' + Math.floor(h * .88) + 'px serif'
+      g.font = Math.floor(h * .93) + 'px serif'
       g.textBaseline = 'middle'
       g.textAlign = 'center'
       g.fillText('TEATRO COMUNALE A. RENDANO', w / 2, h / 2, w * .98)

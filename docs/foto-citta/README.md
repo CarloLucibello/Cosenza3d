@@ -65,6 +65,8 @@ Conta i risultati su **tutti** i fronti ripresi, compresi quelli senza esito. Pe
 
 Va ancora costruita un’anteprima del solo tratto: oggi ogni correzione richiede la [città completa](../blocchi.md), circa 80 secondi su arrakis per la sola versione da computer.
 
+[Prova su cinque zone](cinque-zone.md) con foto del catalogo, critica indipendente e confronto dalle stesse inquadrature.
+
 ## 5. Texture di facciate e pavimenti
 
 - Raddrizza un piano per volta. Muro, fondo della loggia, ringhiera e marciapiede stanno a profondità diverse: insieme si deformano.
