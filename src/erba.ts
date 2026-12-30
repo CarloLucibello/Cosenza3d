@@ -220,6 +220,12 @@ export function grass(scene:THREE.Scene,floor:Ground,blocked:(x:number,z:number)
   function update(camera:THREE.Camera) {
     if (!ready || !map.value) return
     camera.getWorldPosition(eye)
+    // From this high a tuft is a couple of pixels, right under the camera: phones save the work of planting along the whole flight.
+    if (mobile && eye.y-floor(eye.x,eye.z)>30) {
+      mesh.visible=false
+      lastX=Infinity
+      return
+    }
     if (!pending && Math.hypot(eye.x-lastX,eye.z-lastZ)<2) return
     const c0=Math.floor((eye.x-load)/CHUNK), c1=Math.floor((eye.x+load)/CHUNK), d0=Math.floor((eye.z-load)/CHUNK), d1=Math.floor((eye.z+load)/CHUNK)
     const array=buffer.array as Float32Array

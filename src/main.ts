@@ -225,6 +225,7 @@ async function start() {
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
   const airspace=openSolids(solids), flight=new Flight(airspace.floor,[],city)
+  airspace.prepare()
   // The grass arrives with the classes of the ground, without holding up the start.
   const onRoad=roadReader(roadTables)
   // Where a pavement is raised over the ground, and not where the class of the ground says so, nothing grows on it.

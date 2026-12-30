@@ -22,7 +22,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | `npm run build` | Controlla i tipi e genera il sito statico in `dist/`. |
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
 | `npm run check:site` | Collauda le pagine del sito su desktop e touch dopo la build. |
-| `npm test` | Esegue i controlli del mondo, la build e il collaudo desktop e touch emulato con Playwright. Serve Chrome installato, oppure `CHROME_PATH` con il percorso di un eseguibile Chromium. |
+| `npm test` | Esegue i controlli del mondo, la build e il collaudo desktop e touch emulato con Playwright. Serve Chrome installato, oppure `CHROME_PATH` con il percorso di un eseguibile Chromium. Se il contesto grafico si perde controlla lo spazio in `/tmp`, dove Chromium tiene la memoria condivisa, o indica un’altra cartella con `TMPDIR`. |
 
 Su ogni pull request `.github/workflows/controlli.yml` esegue `check:world` e il controllo dei tipi. Se cambiano file del sito prova anche le pagine, con `SENZA_CITTA=1`: la build salta la città e `check:site` non avvia il gioco, che senza GPU richiederebbe troppi minuti. Le bozze e le PR di soli documenti si saltano. Prima di aprire una PR esegui in locale `npm test`, che prova anche il gioco.
 
