@@ -415,6 +415,25 @@ def river_record(river, m):
     return out
 
 
+# Under these bridges the survey mixes deck, walls and streets: the walls of the river go straight on between the two sides.
+WALLS_UNDER_BRIDGES = [(126.5, -141.5, 20, "l"), (128.6, -129.7, 5, "r")]  # Ponte dei Pignatari: centre, reach and bank
+
+
+def straight_walls(record):
+    """Rewrites the walls of a measured river under the bridges from those just outside, in proportion to the distance."""
+    p = np.array(record["p"])
+    arcs = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    for x, z, reach, side in WALLS_UNDER_BRIDGES:
+        inside = np.flatnonzero(np.hypot(p[:, 0] - x, p[:, 1] - z) < reach)
+        if not len(inside):
+            continue
+        a, b = inside[0] - 1, inside[-1] + 1
+        for i in inside:
+            t = (arcs[i] - arcs[a]) / (arcs[b] - arcs[a])
+            record[side][i] = [round(float(u + (v - u) * t), n) for u, v, n in zip(record[side][a], record[side][b], (1, 2))]
+    return record
+
+
 def join_river(pieces):
     """The piece through the confluence with the pieces that continue it at either end, and the indices of all of them."""
     start = next(i for i, r in enumerate(pieces) if any(np.hypot(x - CONFLUENCE[0], z - CONFLUENCE[1]) < .3 for x, z in r["p"]))
@@ -452,7 +471,7 @@ def lidar_rivers(rivers, grids):
         path, used = join_river(pieces)
         consumed |= {id(pieces[i]) for i in used}
         river = dict(name=name, p=[list(p) for p in path], w=pieces[0]["w"])
-        measured[name] = river_record(river, measure_river(river, grids))
+        measured[name] = straight_walls(river_record(river, measure_river(river, grids)))
     level = measured["Crati"]["y"][measured["Crati"]["node"]]
     busento = measured["Busento"]
     for i in (busento["node"] - 1, busento["node"]):
@@ -471,6 +490,7 @@ def lidar_rivers(rivers, grids):
     return [r for r in rivers if id(r) not in consumed] + [measured["Busento"], measured["Crati"]]
 
 
+MEASURED_WIDTHS = {120661967: 7.1}  # OSM says 5.1, the LiDAR at 1 m shows the parapets 6.7 m apart
 MAIN_BRIDGES = {36913600, 120661967, 112628063}  # Ponte Alarico, Ponte dei Pignatari, the railway bridge
 
 
@@ -596,7 +616,8 @@ def lidar_bridges(bridges, grids):
                 for target in (0, -1):
                     if np.hypot(*(axes[i][end] - axes[j][target])) < 15:
                         axes[i][end] = axes[j][target]
-    return [b if P is None else bridge_deck(b, P, grids) for b, P in zip(kept, axes)]
+    measured = [b if P is None else bridge_deck(b, P, grids) for b, P in zip(kept, axes)]
+    return [dict(b, w=MEASURED_WIDTHS.get(b["id"], b["w"])) for b in measured]
 
 
 def lidar_water():
