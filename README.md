@@ -30,7 +30,7 @@ Il gioco legge la posizione una volta per ogni richiesta e la converte sul dispo
 
 Si parte alle 9 di mattina, con il sole che illumina la confluenza e il colle del Castello. Tocca il **sole** in alto a destra o premi **O**, poi sposta il cursore lungo le 24 ore oppure tocca **Alba**, **Giorno**, **Tramonto** o **Notte**. Il sole segue il percorso reale su Cosenza il 22 aprile. Di notte si accendono lampioni, finestre, vetrine, Castello, Duomo e ponte di Calatrava, sotto una luna sempre piena.
 
-![La partenza alle 9, alle 13, alle 16 e alle 18](docs/volo/ora-del-giorno/ore.jpg)
+![La partenza all’alba, alle 11, al tramonto e di notte, e il ponte di Calatrava al tramonto e di notte](docs/volo/ora-del-giorno/alba-notte.jpg)
 
 ### Passeggiata nel centro storico
 

@@ -222,7 +222,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       sun.intensity=4.3*exposure*smoothstep(height,.5,5.5)
     } else {
       sun.color.setRGB(.62,.76,1)
-      sun.intensity=.34*smoothstep(-height,5.5,14)
+      sun.intensity=.48*smoothstep(-height,5.5,14)
     }
     day.sky=above.map(v=>2.2*exposure*v) as typeof blank
     day.ground=below.map(v=>2.2*exposure*v) as typeof blank
