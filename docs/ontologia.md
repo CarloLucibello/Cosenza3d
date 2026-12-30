@@ -1,8 +1,31 @@
 # Identità degli edifici e relazioni nella scena
 
+Il [registro](../dati/edifici.json) assegna un ID persistente a ciascuna identità. Il primo censimento comprende **35 edifici, una struttura, 9 complessi e 6.426 identità provvisorie**. Queste ultime raggruppano le parti per sagoma di origine finché manca una lettura più precisa. Il totale serve a controllare la copertura del registro. Il numero di fabbricati reali resta da verificare.
+
+![Ogni parte di una sagoma ha una sola identità. Il registro la collega a complessi e soggetti fotografici. Le impronte dei modelli e dei gruppi di facciata si confrontano con il Catasto.](volo/ontologia/relazioni.svg)
+
+La freccia tratteggiata indica una sovrapposizione geometrica. Una stessa impronta può intersecare più particelle e una particella può contenere più impronte.
+
+## Dalle sagome agli edifici
+
+Ogni pianta mostra i contorni dell’estratto con lo stesso orientamento della vista di gioco. Il colore indica l’identità nel registro e le sigle riportano la parte finale degli ID di origine.
+
+| Via Isonzo · una sagoma, due edifici | Cimitero · due sagome, un edificio |
+| --- | --- |
+| ![Il condominio rosa a sinistra e l’ex clinica Santoro con il tetto in tegole a destra, nel gioco](volo/ontologia/via-isonzo.jpg) | ![Le due ali dell’edificio a terrazze collegate dal corpo vetrato centrale, nel gioco](volo/ontologia/cimitero.jpg) |
+| ![La parte :1 appartiene alla clinica E000030, le parti da :2 a :4 al condominio E000026](volo/ontologia/via-isonzo.svg) | ![Le sagome con ID terminanti in -0 e -1 appartengono entrambe all’edificio E000006](volo/ontologia/cimitero.svg) |
+
 In via Isonzo la sagoma `76666e360e0a4477-0` comprende sia l’ex clinica Santoro (`E000030`, parte `:1`) sia il condominio con logge crema (`E000026`, parti da `:2` a `:4`). Al cimitero succede il contrario. Le sagome `87656e3bc55f4da7-0` e `87656e3bc55f4da7-1` sono le due ali dello stesso [edificio a terrazze](../src/places/est/cimitero-speciali.ts), `E000006`.
 
-Il [registro](../dati/edifici.json) assegna un ID persistente a ciascuna identità. Il primo censimento comprende **35 edifici, una struttura, 9 complessi e 6.426 identità provvisorie**. Queste ultime raggruppano le parti per sagoma di origine finché manca una lettura più precisa. Il totale serve a controllare la copertura del registro. Il numero di fabbricati reali resta da verificare.
+## Dal modello al Catasto
+
+Il [modello di via Isonzo](places/via-isonzo.md) ridisegna i contorni dell’estratto. La clinica e il condominio si toccano, quindi nel [confronto catastale](catasto/README.md) formano una sola impronta con entrambi gli ID.
+
+![Via Isonzo. I due edifici del modello formano una sola impronta di 768 m². A destra il suo perimetro tratteggiato è sovrapposto alle due campiture catastali di 655 m² complessivi.](volo/ontologia/confronto.svg)
+
+Le due campiture in giallo coprono insieme l’**84,6% dell’impronta** tratteggiata. Il confronto misura le aree in comune. Per attribuire ciascuna campitura a uno dei due edifici servono altri riscontri.
+
+[Cartografia catastale © Agenzia delle Entrate, CC BY 4.0](catasto/README.md#fonti). Contorni estratti dal WMS e semplificati per il disegno.
 
 ## Come leggere la scena
 
@@ -22,7 +45,7 @@ Il [registro](../dati/edifici.json) assegna un ID persistente a ciascuna identit
 
 La [stazione di Vaglio Lise](places/vaglio-lise.md) (`E006464`) comprende il fabbricato viaggiatori, le coperture e strutture dello scalo. Il modello `nord/vaglio-lise` sostituisce anche un oggetto sul piazzale. Una foto delle banchine rimane sul soggetto `vaglio-lise_banchine`. L’atrio ha un legame diretto con il fabbricato viaggiatori (`E000023`). L’ingombro di una pensilina risale al modello. Attribuirlo a un singolo edificio richiede una misura più precisa.
 
-Su un `Palazzo` o su un `Obstacle` di un modello manuale, `edificio` indica a quale identità appartiene quel volume. Il controllo verifica che l’edificio partecipi al modello. In [via Isonzo](places/via-isonzo.md) la clinica e il condominio si toccano. Nel confronto catastale formano una sola impronta con entrambi gli ID. Una particella che copre parte dell’impronta potrebbe riguardare uno solo dei due edifici.
+Su un `Palazzo` o su un `Obstacle` di un modello manuale, `edificio` indica a quale identità appartiene quel volume. Il controllo verifica che l’edificio partecipi al modello. Una particella che copre parte di un’impronta condivisa potrebbe riguardare uno solo degli edifici.
 
 ## Interrogare i dati
 
