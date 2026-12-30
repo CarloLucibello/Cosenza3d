@@ -45,9 +45,15 @@ export const west=cityTile.x-cityTile.width/2, north=cityTile.z-cityTile.depth/2
 export const columns=Math.ceil(cityTile.width/cell), rows=Math.ceil(cityTile.depth/cell)
 
 const roadShader=/* glsl */`
+// Phones skip the wear that a pixel of px metres would smear anyway: it costs more than all the rest of the road.
+#ifdef GROUND_PHONE
+#define SHOWS(size) px<size
+#else
+#define SHOWS(size) true
+#endif
 uniform highp sampler2D streetIndex, streetData;
 float gRoad=0.;
-ivec2 streetAddress(int i) { return ivec2(i%streetStride, i/streetStride); }
+ivec2 streetAddress(int i) { return ivec2(i&(streetStride-1), i>>streetShift); }
 int streetAt(int i) { return int(texelFetch(streetIndex,streetAddress(i),0).r); }
 
 vec4 vergeKind(int pair, int side) {
@@ -267,20 +273,27 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
     color*=1.-.24*gutter-.13*tracks*(.5+broad);
     color=mix(color,vec3(.236,.192,.131)*(1.+grain*.65),gutter*sediment*.7);
     // Stones of the aggregate, 8 to 12 mm, some of them light.
-    vec2 gravel=point*90.;
-    float stone=smoothstep(.46,.3,length(fract(gravel)-.5))*smoothstep(.05,.0,px);
-    float tone=h21(floor(gravel));
-    color*=1.+stone*(tone>.86?.5:tone<.22?-.3:0.);
+    if (SHOWS(.05)) {
+      vec2 gravel=point*90.;
+      float stone=smoothstep(.46,.3,length(fract(gravel)-.5))*smoothstep(.05,.0,px);
+      float tone=h21(floor(gravel));
+      color*=1.+stone*(tone>.86?.5:tone<.22?-.3:0.);
+    }
     // Oil dripped from parked cars along the kerb.
-    color*=1.-.2*smoothstep(.74,.86,n2(vec2(along*2.3,edge*5.)+radius))*band(edge-.5,.5,px+.1)*step(.55,h21(vec2(floor(along/18.),radius)));
+    if (SHOWS(.2)) color*=1.-.2*smoothstep(.74,.86,n2(vec2(along*2.3,edge*5.)+radius))*band(edge-.5,.5,px+.1)*step(.55,h21(vec2(floor(along/18.),radius)));
     // The fine network of cracks of old asphalt, where it is worn.
+    float worn_=smoothstep(.45,.68,n2(point*.045+7.3)+.3*wear);
+    if (SHOWS(.12)) {
     vec2 net=mat2(.94,.34,-.34,.94)*point/1.15+(vec2(n2(point*.9),n2(point*.9+5.))-.5)*.7;
     vec2 cellId=floor(net), within=fract(net);
     float dx=min(within.x,1.-within.x), dy=min(within.y,1.-within.y);
     float lineX=(1.-smoothstep(.0,.009+px*.9,dx))*step(.66,h21(vec2(within.x<.5?cellId.x:cellId.x+1.,cellId.y)+4.1));
     float lineY=(1.-smoothstep(.0,.009+px*.9,dy))*step(.66,h21(vec2(cellId.x,within.y<.5?cellId.y:cellId.y+1.)+9.7));
-    color*=1.-.42*max(lineX,lineY)*smoothstep(.45,.68,n2(point*.045+7.3)+.3*wear)*smoothstep(.3,.55,n2(point*2.1+3.))*(.4+.6*n2(point*.7));
-    if (kind!=road_motorway && kind!=road_roundabout && !junction && crossing>2.1) {
+    color*=1.-.42*max(lineX,lineY)*worn_*smoothstep(.3,.55,n2(point*2.1+3.))*(.4+.6*n2(point*.7));
+    }
+    // From afar the cracks are a tone: what they darken on average.
+    else color*=1.-.12*px*worn_;
+    if (kind!=road_motorway && kind!=road_roundabout && !junction && crossing>2.1 && SHOWS(.5)) {
       // Worn places of the carriageway, in blocks of 31 m along it: a patch, a trench, a crack. Their edges are straight.
       float blockAlong=along+5.;
       vec2 id=vec2(floor(blockAlong/31.),radius);
@@ -317,13 +330,15 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
         color*=1.-sealed*clamp(rim,0.,1.);
       }
       // Cracks along the carriageway, and across it where the ground has moved.
+      if (SHOWS(.08)) {
       float wobble=(n2(vec2(along*.35,radius))-.5)*.5+(n2(vec2(along*2.1,id.x))-.5)*.06;
       float crack=band(across-(place*2.-1.)*spare+wobble,.006,px)*smoothstep(.35,.5,n2(vec2(along*.11,id.x+place*30.)))*smoothstep(.3,.55,n2(vec2(along*.9,id.x)))*(.45+.55*n2(vec2(along*.3,5.)));
       float tick=band(mod(along+h21(id+2.)*40.,23.)-11.5,.006,px)*band(across+.3*(n2(vec2(along*.6,1.))-.5),radius*.7,.1)*step(.5,h21(id+11.));
       color*=1.-.5*max(crack,tick);
+      }
       // Drain grates against the kerb, on one side only.
       float sideOfGrate=h21(id+13.)<.5?-1.:1.;
-      color*=1.-.84*ironwork(vec2(mod(blockAlong,27.)-12.,edge-.52),px)*step(0.,across*sideOfGrate)*kerbed;
+      if (SHOWS(.25)) color*=1.-.84*ironwork(vec2(mod(blockAlong,27.)-12.,edge-.52),px)*step(0.,across*sideOfGrate)*kerbed;
     }
     // Long stretches of other wear: a band of lighter, faded asphalt and a band of darker.
     color*=1.+.22*(n2(vec2(along*.045,across*.17+radius))-.5)*2.;
@@ -388,7 +403,7 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
 `
 
 export const streetShader=roadKinds.map((name,i)=>`const int road_${name} = ${i};`).join('\n')+`
-      const int streetStride=${rowSize};
+      const int streetStride=${rowSize}, streetShift=${Math.log2(rowSize)};
       const ivec2 streetGrid=ivec2(${columns},${rows});
       const vec2 streetOrigin=vec2(${west}.,${north}.);
       const float streetCell=${cell}.;

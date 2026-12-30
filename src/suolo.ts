@@ -87,6 +87,33 @@ vec3 groundCorner(float kind, vec4 d, float a, float b, vec2 p, out float relief
   }
   return c*max(.25,1.+gr*.9);
 }
+#ifdef GROUND_PHONE
+// From a hundred metres on: the four squares around the point, without what is smaller than a pixel. The noise of 1.5 m fades into its mean.
+vec3 groundFar(vec2 p, out float luma, float dist) {
+  vec2 g=(p-groundOrigin)*.5-.5;
+  ivec2 i=ivec2(floor(g));
+  vec2 f=g-vec2(i);
+  vec4 raw=vec4(groundByte(i),groundByte(i+ivec2(1,0)),groundByte(i+ivec2(0,1)),groundByte(i+ivec2(1,1)));
+  vec4 kind=mod(raw,8.), share=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+  float na=n2(p*.16+3.7), nb=dist<450.?mix(n2(p*.65+9.1),.5,smoothstep(250.,450.,dist)):.5;
+  int k=int(kind.x+.5);
+  vec3 color=groundPatches(k,groundAlbedo[k],na,nb);
+  luma=groundLuma[k];
+  if (!all(equal(kind,kind.xxxx))) {
+    color*=share.x;
+    luma*=share.x;
+    for (int m=1;m<4;m++) {
+      k=int(kind[m]+.5);
+      color+=share[m]*groundPatches(k,groundAlbedo[k],na,nb);
+      luma+=share[m]*groundLuma[k];
+    }
+  }
+  gTurf=dot(share,step(128.,raw));
+  gConcrete=dot(share,step(2.5,kind)*(1.-step(3.5,kind)));
+  gAsphalt=dot(share,step(.5,kind)*(1.-step(1.5,kind)));
+  return color;
+}
+#endif
 vec3 groundNear(vec2 p, out float luma, float dist) {
   vec2 g=(p-groundOrigin)*.5-.5;
   ivec2 i=ivec2(floor(g));
@@ -153,6 +180,16 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       shader.uniforms[`overlayMap${i}`]=uniform(photo)
       shader.uniforms[`overlayArea${i}`]={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
       shader.uniforms[`overlayOpacity${i}`]=opacity?uniform(opacity):{value:1}
+      // Phones go from the top layer down, and stop where nothing of what lies below shows.
+      if (mobile) return `if (below>.002 && overlayOpacity${i}>0.) {
+        vec4 r=overlayArea${i};
+        float edge=min(r.z*.5-abs(vGround.x-r.x),r.w*.5-abs(vGround.y-r.y));
+        if (edge>0.) {
+          float share=below*overlayOpacity${i}*smoothstep(0.,30.,edge);
+          above+=share*textureGrad(overlayMap${i},vec2(.5+(vGround.x-r.x)/r.z,.5-(vGround.y-r.y)/r.w),groundX/vec2(r.z,-r.w),groundY/vec2(r.z,-r.w)).rgb;
+          below-=share;
+        }
+      }`
       return `if (overlayOpacity${i}>0.) {
         vec4 r=overlayArea${i};
         float edge=min(r.z*.5-abs(vGround.x-r.x),r.w*.5-abs(vGround.y-r.y));
@@ -161,7 +198,12 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
           diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(overlayMap${i},uv).rgb,overlayOpacity${i}*smoothstep(0.,30.,edge));
         }
       }`
-    }).join('\n')
+    })
+    const layered=mobile && layers.length?`vec3 above=vec3(0.);
+      float below=1.;
+      vec2 groundX=dFdx(vGround), groundY=dFdy(vGround);
+      ${overlays.reverse().join('\n')}
+      diffuseColor.rgb=above+below*diffuseColor.rgb;`:overlays.join('\n')
     shader.fragmentShader = `#define ON_GROUND
       varying vec2 vGround;
       ${layers.map((_,i)=>`uniform sampler2D overlayMap${i}; uniform vec4 overlayArea${i}; uniform float overlayOpacity${i};`).join('\n')}
@@ -172,12 +214,12 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       ${streets?streetShader:''}
       ${streets?squareShader:''}
       ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
-      ${overlays}
+      ${layered}
       {
         float dist=length(vViewPosition);
         float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
         ${streets?`float classLuma;
-        vec3 classed=groundNear(vGround,classLuma,dist);
+        vec3 classed=${mobile?'dist>110.?groundFar(vGround,classLuma,dist):':''}groundNear(vGround,classLuma,dist);
         // The sheet only says how much lighter or darker than the average of its class the ground is.
         classed*=mix(1.,clamp(luma/classLuma,.45,1.6),.8);
         // From the air the sheet itself comes back in part, without its cast: the borders of the classes soften and the woods brighten.
@@ -188,8 +230,10 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         // The 2 m class cells spill over the lip of the roadway onto the bank below.
         vec3 earth=vec3(.132,.115,.077)*clamp(luma/.14,.6,1.4)*(1.+gHeight*.7);
         classed=mix(classed,earth,gAsphalt*smoothstep(.055,.19,faceSteep));
+        ${mobile?'if (gConcrete>0. && faceSteep>.2 && dist<160.)':''} {
         float streak=n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*4.,dot(vGround,faceNormal.xz)*.12))*.65+.35*n2(vec2(dot(vGround,vec2(-faceNormal.z,faceNormal.x))*17.,3.));
         classed*=1.-.42*streak*smoothstep(.2,.35,faceSteep)*gConcrete*(1.-smoothstep(60.,160.,dist));
+        }
         // The large pitches (the flag of the class raster) are saturated green on the sheet: they keep it, with the grain of a lawn.
         float turf=gTurf*smoothstep(1.15,1.45,diffuseColor.g/max(diffuseColor.r,.01));
         vec3 sheet=diffuseColor.rgb*max(.5,1.+gHeight*.5);
@@ -255,14 +299,14 @@ export const flowing=patch('acqua',(material:THREE.MeshPhongMaterial,weirs:[numb
   const tone=(hex:string)=>({value:new THREE.Color(hex)})
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms,{
-      seconds:uniform('secondi'), lips:{value:Array.from({length:64},(_,i)=>new THREE.Vector2(...weirs[i]??[-1,0]))},
+      seconds:uniform('secondi'), lips:{value:Array.from({length:Math.max(1,weirs.length)},(_,i)=>new THREE.Vector2(...weirs[i]??[-1,0]))},
       deep:tone('#424637'), shallow:tone('#958264'), horizon:tone('#deebef'), zenith:tone('#779ac1'), foamColor:tone('#e4ebe5'),
     })
     shader.vertexShader = `varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
       attribute float depth; attribute float lane;
       ` + shader.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n river = uv; vDepth = depth; vLane = lane;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vWater = (modelMatrix*vec4(position,1.)).xyz;')
-    shader.fragmentShader = `uniform float seconds; uniform vec2 lips[64]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
+    shader.fragmentShader = `uniform float seconds; uniform vec2 lips[${Math.max(1,weirs.length)}]; uniform vec3 deep, shallow, horizon, zenith, foamColor;
       varying vec2 river; varying float vDepth; varying vec3 vWater; varying float vLane;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -307,7 +351,7 @@ export const flowing=patch('acqua',(material:THREE.MeshPhongMaterial,weirs:[numb
         diffuseColor.rgb=body;
         // Foam at the weir and thin lines on the shallows.
         float d=-9.;
-        for (int i=0;i<64;i++) if (abs(lips[i].x-vLane)<.5) { float t=lips[i].y-river.y; if (t>-.6 && t<14.) d=t; }
+        for (int i=0;i<${Math.max(1,weirs.length)};i++) if (abs(lips[i].x-vLane)<.5) { float t=lips[i].y-river.y; if (t>-.6 && t<14.) d=t; }
         float streak=n2(vec2(u*5.5,s*.7))*.6+n2(vec2(u*13.,s*1.9))*.4;
         float drop=smoothstep(-.2,.35,d)*(1.-smoothstep(.5,1.2,d));
         float foam=smoothstep(.23,.9,d)*(1.-smoothstep(1.1,5.2,d+(streak-.5)*5.5+h*.6));
