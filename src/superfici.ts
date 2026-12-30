@@ -5,6 +5,9 @@ import { patch } from './ricette.ts'
 export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
   material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute float style; varying float vStyle; varying vec2 vStone;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vStyle=style; vStone=uv;')
+      // Two thousandths nearer to the eye, to win over the ground from afar. A polygon offset would grow with the slope and leave a
+      // step in the depths wherever the ground bends, which the ambient shade draws as a dark line.
+      .replace('#include <project_vertex>','#include <project_vertex>\n gl_Position=projectionMatrix*vec4(.998*mvPosition.xyz,1.);')
     shader.fragmentShader=`varying float vStyle; varying vec2 vStone;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>

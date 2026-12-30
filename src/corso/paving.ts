@@ -80,7 +80,7 @@ export function pavingMesh(position:number[],colors:number[],style:number[],uv:n
   geo.setAttribute('style',new THREE.Float32BufferAttribute(style,1))
   geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))
   geo.computeVertexNormals()
-  const material=paved(new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-6}))
+  const material=paved(new THREE.MeshLambertMaterial({vertexColors:true}))
   const mesh=new THREE.Mesh(geo,material)
   mesh.name='Pavimentazione'
   mesh.receiveShadow=true
