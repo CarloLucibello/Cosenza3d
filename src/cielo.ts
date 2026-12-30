@@ -90,7 +90,16 @@ uniform sampler2D skyGround;
   }
   #endif
   `
-  for (const name of ['lambert','phong'] as const) Object.assign(THREE.ShaderLib[name].uniforms,{skySeen:uniform('cielo-visto'),skyGround:uniform('cielo-suolo'),skyStrength:strength})
+  const shared={skySeen:uniform('cielo-visto'),skyGround:uniform('cielo-suolo'),skyStrength:strength}
+  for (const name of ['lambert','phong'] as const) Object.assign(THREE.ShaderLib[name].uniforms,shared)
+  // Three.js gives every material a copy of these: the file arrives after the programs are compiled, and each copy of a texture would send all
+  // of it to the GPU again. The materials keep the holders themselves.
+  const {clone}=THREE.UniformsUtils
+  THREE.UniformsUtils.clone=<T extends Record<string,THREE.IUniform>>(source:T)=>{
+    if (source.skySeen!==shared.skySeen) return clone(source)
+    const {skySeen:_seen,skyGround:_ground,skyStrength:_strength,...own}=source
+    return Object.assign(clone(own),shared) as unknown as T
+  }
 }
 
 /** The numbers of the two textures. Slow: see src/officina.ts. */

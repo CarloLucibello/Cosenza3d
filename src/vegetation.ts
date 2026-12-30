@@ -525,11 +525,15 @@ export function gridOf(data: Float32Array) {
 export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boolean, branches: THREE.Texture) {
   const {data,cells,boxes}=gridOf(source)
   const n=data.length/STRIDE
+  // On phones the wide shadow map fades out within 600 m.
+  const litRange=mobile?760:Infinity
   const nearRange=mobile?34:60, nearCap=mobile?25:160, lobeRange=200, midRange=mobile?168:480, farRange=mobile?1100:1500
   const nearFade=mobile?6:9, lobeFade=20, midFade=mobile?32:30, farFade=64
   const nearKinds:number[]=mobile?[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive]:[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.poplar,kinds.willow,kinds.shrub]
   const near=new Map(nearKinds.map(k=>[k,instances('near',nearCap,0,branches,mobile,k)]))
-  const sets={ lobe:instances('lobe',mobile?1:4200,0,branches,mobile), mid:instances('mid',n,mobile?-1:1,branches,mobile), far:instances('far',n,mobile?-1:0,branches,mobile) }
+  // An update of a buffer in use makes the drivers of phones copy all of it: room for the woods around a point, not for the whole city.
+  const room=(most:number)=>mobile?Math.min(n,most):n
+  const sets={ lobe:instances('lobe',mobile?1:4200,0,branches,mobile), mid:instances('mid',room(4000),mobile?-1:1,branches,mobile), far:instances('far',room(14000),mobile?-1:0,branches,mobile) }
   const all=[...near.values(),...Object.values(sets)]
   const group=new THREE.Group()
   group.name='Alberi'
@@ -545,6 +549,7 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
   let nextStep=step
   type TreeSet=typeof sets.far
   function put(set:TreeSet,o:number,from=0,to=0) {
+    if (set.count>=set.capacity) return
     const dst=set.count++*INSTANCE, out=set.array
     for (let k=0;k<STRIDE;k++) out[dst+k]=data[o+k]
     out[dst+STRIDE]=from
@@ -596,7 +601,7 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
         const dx=x-cx, dy=y-cy, dz=z-cz, d=Math.sqrt(dx*dx+dy*dy+dz*dz)
         const limit=farRange+350*data[o+6]
         if (d>limit+guard) continue
-        if (!seen) { put(sets.far,o); continue }
+        if (!seen) { if (d<litRange) put(sets.far,o); continue }
         let visible=!out
         if (!inside && visible) {
           const r=Math.max(data[o+4],data[o+5])+3+d*slack+guard
