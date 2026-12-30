@@ -29,7 +29,8 @@ async function prova(nome, opzioni) {
     { ...comune, id: uuid(1), codice: 'C3D-00000001', tipo: 'foto', luogo: 'Via Prova', descrizione: '<b>Dal marciapiede</b>', modo: 'palazzo', edificio: SAGOMA, credito: 'Autrice fittizia', foto: [uuid(10), uuid(11)], creato_il: '2026-12-28T14:03:00Z' },
     { ...comune, id: uuid(2), codice: 'C3D-00000002', tipo: 'errore', luogo: 'Piazza Prova', descrizione: 'Manca un lampione.', modo: null, credito: null, foto: [], creato_il: '2026-12-27T09:00:00Z' },
   ]
-  const servizio = await servizioFinto({ contributi, foto: new Map([[uuid(10), facciata()], [uuid(11), facciata()]]) })
+  contributi.unshift({ ...comune, id: uuid(4), codice: 'C3D-00000004', tipo: 'foto', luogo: 'Via Riservata', modo: 'strada', solo_verifica: true, foto: [uuid(12)], creato_il: '2026-12-29T11:00:00Z' })
+  const servizio = await servizioFinto({ contributi, foto: new Map([[uuid(10), facciata()], [uuid(11), facciata()], [uuid(12), facciata()]]) })
   const inviate = [], app = await avvia({ porta: 0, radice: dir, servizio, leggiSubito: false, lettore: resolve(radice, 'tests/regia-lettore.mjs'), pubblica: async (_, b) => { inviate.push(b); return { url: 'https://example.org/pull/1' } } })
   const contesto = await browser.newContext(opzioni), page = await contesto.newPage(), errori = []
   page.on('pageerror', e => errori.push(e.message))
@@ -54,14 +55,31 @@ async function prova(nome, opzioni) {
     const pianta = page.locator('.pianta'), { width, height } = await pianta.boundingBox(), vicino = { position: { x: width / 2 + 45, y: height / 2 } }
     await page.waitForTimeout(300)
     await (opzioni.hasTouch ? pianta.tap(vicino) : pianta.click(vicino))
-    contributi.push({ ...contributi[1], id: uuid(3), codice: 'C3D-00000003', creato_il: '2026-12-26T09:00:00Z' })
+    contributi.push({ ...contributi[2], id: uuid(3), codice: 'C3D-00000003', creato_il: '2026-12-26T09:00:00Z' })
     await page.evaluate(async () => { await fetch('/api/stato?aggiorna'); document.dispatchEvent(new Event('visibilitychange')) })
-    await page.getByText('2 altri in attesa').waitFor()
+    await page.getByText('3 altri in attesa').waitFor()
     contributi.pop()
     await tocca(bottone('Approva'))
     await page.getByText('Manca un lampione.').waitFor()
     assert.ok(![undefined, SAGOMA].includes(JSON.parse(readFileSync(join(dir, '.cache/regia/stato.json'), 'utf8')).contributi[uuid(1)].edificio))
     await tocca(bottone('Respingi'))
+    const verifiche = page.getByRole('heading', { name: 'Passeggiate di verifica' })
+    await verifiche.waitFor()
+    await page.keyboard.press('a')
+    assert.equal(await page.locator('main img').count(), 0)
+    assert.ok(!servizio.chiamate.some(c => c.path === '/revisione' && c.corpo.id === uuid(12)))
+    if (catture) await page.locator('#avviso').waitFor({ state: 'hidden' })
+    await cattura('verifiche')
+    const mostra = page.getByRole('button', { name: /Mostra 1 foto.*Via Riservata/ })
+    await tocca(mostra)
+    await page.getByText('Solo verifica', { exact: true }).waitFor()
+    await page.waitForFunction(() => document.querySelector('.scena > img').naturalWidth > 0)
+    assert.equal(await pianta.count(), 0)
+    await tocca(bottone('Nascondi le foto di verifica'))
+    await verifiche.waitFor()
+    assert.equal(await page.locator('main img').count(), 0)
+    await tocca(mostra)
+    await tocca(bottone('Approva'))
     await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
 
     await page.locator('[data-conto=muri]:not([hidden])').waitFor()
@@ -125,7 +143,7 @@ async function prova(nome, opzioni) {
     await page.getByRole('link', { name: 'Aprila' }).waitFor()
     assert.equal(inviate[0].muri[0].prospetto.rows.join('').replaceAll('W', ''), 'B')
     assert.equal(Object.keys(inviate[0].vie).length, 9)
-    assert.deepEqual(servizio.chiamate.filter(c => c.path === '/revisione/stato').map(c => c.corpo.stato), ['approvato', 'respinto'])
+    assert.deepEqual(servizio.chiamate.filter(c => c.path === '/revisione/stato').map(c => c.corpo.stato), ['approvato', 'respinto', 'approvato'])
     assert.deepEqual(errori, [])
     console.log('Regia · ' + nome + ' OK')
   } finally {
