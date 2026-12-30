@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 import { buildingLooks, houseKey } from '../../src/palazzi.ts'
-import { lungocrati, riformaSud } from '../../src/places/fronti/prospetti.ts'
+import { frontiCentro } from '../../src/places/fronti/centro.ts'
+import { riformaSud } from '../../src/places/fronti/prospetti.ts'
 import { frontages } from '../../src/walk/shops.ts'
 import { citta } from '../facciate/citta.mjs'
 
@@ -16,7 +17,7 @@ export async function muriGenerici() {
   }
   const rimaste = edifici.filter(b => !sostituite.has(b.id) && !sostituite.has(b.id.split(':')[0]))
   const { edges } = frontages(rimaste, ground)
-  const modelli = { ...lungocrati(ground, false), ...riformaSud(ground, false) }
+  const modelli = { ...frontiCentro(ground, edifici, [], false), ...riformaSud(ground, false) }
   const aspetti = buildingLooks(rimaste)
   const generiche = new Set(rimaste.filter(b => b.profile && !b.ring.some(p => edges.has(p)) &&
     aspetti.get(houseKey(b)).family !== 'capannone').map(b => b.id))

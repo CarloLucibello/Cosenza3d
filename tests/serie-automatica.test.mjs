@@ -93,12 +93,19 @@ test('esclude i controlli in tutto il lotto e segmenta una volta sola per impron
   assert.deepEqual(uniche.map(f => f.sha256), ['y', 'z'])
 })
 
-test('il modello dedicato di Kennedy resta fuori dai prospetti generici', async () => {
+test('esclude i modelli dedicati e lascia disponibili gli altri lati della stessa sagoma', async () => {
   const { muriGenerici } = await import('../scripts/serie/generici.mjs')
   const generico = await muriGenerici()
+  const valdesi = '1e59338205cb419e-0:2'
+  const proposte = {
+    [edificio]: { 5: { floors: 6 } },
+    [valdesi]: { 0: { floors: 2 }, 1: { floors: 3 } },
+    'fcc7662e4a8c46dd-2:3': { 1: { floors: 2 } },
+    '818a24cd35684f8b-0:5': { 3: { floors: 2 } },
+  }
   const attuali = {}
-  assert.equal(aggiungiProspetti(attuali, { [edificio]: { 5: { floors: 6 } } }, generico), 0)
-  assert.deepEqual(attuali, {})
+  assert.equal(aggiungiProspetti(attuali, proposte, generico), 1)
+  assert.deepEqual(attuali, { [valdesi]: { 1: { floors: 3 } } })
 })
 
 test('per muro unisce letture compatibili, scarta i conflitti e conserva le correzioni esistenti', () => {
