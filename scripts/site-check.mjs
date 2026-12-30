@@ -12,7 +12,6 @@ const url = host.resolvedUrls.local[0]
 const browser = await launch()
 const errors = []
 
-const loaded = page => page.waitForFunction(() => document.body.dataset.atlasReady === 'true')
 const noOverflow = async page => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'La pagina entra in larghezza')
 const link = (page, name) => page.getByRole('link', { name, exact: true })
 async function open(options) {
@@ -31,6 +30,8 @@ async function home(page) {
   assert.ok(await page.locator('.hero h1').isVisible())
   assert.ok(!(await page.locator('#view').count()))
   assert.equal(await page.locator('a[href*="tour"]').count(),0)
+  assert.equal(await page.locator('a[href*="contribuisci.html"], a[href*="segnala.html"]').count(), 0)
+  assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/cosenza3d-play/issues')
   assert.ok(requests.every(path => !path.includes('/data/') && !path.includes('/three-') && !path.includes('/gioca-')))
   await noOverflow(page)
 }
@@ -65,100 +66,21 @@ function withExif(jpeg) {
   return Buffer.concat([jpeg.subarray(0, 2), header, app, jpeg.subarray(2)])
 }
 
-async function atlas(page, mobile = false) {
-  await page.getByRole('link', { name: /Dove servono foto/ }).click()
-  await loaded(page)
-  const mapTop = await page.locator('#mappa').evaluate(heading => heading.getBoundingClientRect().top)
-  assert.ok(mapTop >= 0 && mapTop < 60, 'Il link dalla home arriva alla mappa: ' + mapTop)
-  await link(page, 'Contribuisci').first().click()
-  await loaded(page)
-  assert.deepEqual(await page.locator('.site-nav nav a:not([data-account-link])').allTextContents(), ['Gioca', 'Contribuisci'])
-  assert.deepEqual(await page.locator('.contribution-ways a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['#mappa', './fotografa.html', './segnala.html'])
-  assert.ok(await page.locator('#map-sectors').isVisible())
-  assert.equal(await page.locator('#map-sectors button').count(), 124)
-  await noOverflow(page)
-  await page.locator('#missing-only').check()
-  assert.ok((await page.locator('#map-sectors button:disabled').count()) > 0)
-  await page.locator('[data-sector="d1"]').click()
-  assert.equal(await page.locator('#sector-select').inputValue(), 'd1')
-  assert.ok(await page.locator('#map-sectors').isHidden())
-  assert.ok(await page.locator('#block-layer .coverage-0').count())
-  assert.equal(await page.locator('#building-layer path').getAttribute('fill'), '#bcc5bf')
-  const g22 = 'citta-2000_negozi-g22'
-  const marker = page.locator('#map-pins [data-place="' + g22 + '"]')
-  const mapBox = await page.locator('#map-frame').boundingBox(), markerBox = await marker.boundingBox()
-  assert.ok(markerBox.x >= mapBox.x && markerBox.y >= mapBox.y
-    && markerBox.x + markerBox.width <= mapBox.x + mapBox.width
-    && markerBox.y + markerBox.height <= mapBox.y + mapBox.height, 'Il luogo sul bordo del settore resta visibile')
-  await marker.click()
-  assert.match(await page.locator('#place-detail').innerText(), /Isolato a nord-est, G22/)
-  assert.match(await page.locator('#place-detail').innerText(), /Servono frontale e scorcio/)
-  assert.match(await page.locator('#place-detail .view-counts').innerText(), /0\s+Frontale\s+0\s+Scorcio/)
-  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
-  await page.locator('#place-detail summary', { hasText: 'Dall’alto' }).click()
-  assert.ok(await page.locator('#place-detail a.reference-title').first().isVisible())
-  await noOverflow(page)
-  if (mobile) {
-    await page.setViewportSize({ width: 844, height: 390 })
-    await noOverflow(page)
-    await page.setViewportSize({ width: 390, height: 844 })
-    await noOverflow(page)
-  }
-  await page.reload()
-  await loaded(page)
-  assert.match(await page.locator('#place-detail h3').textContent(), /G22/)
-
-  const photo = link(page, 'Fotografa qui →')
-  assert.equal(await photo.getAttribute('href'), './fotografa.html?riferimento=' + g22)
-  await link(page, 'Segnala un errore').click()
-  await page.locator('#download-report:enabled').waitFor()
-  assert.equal(await page.locator('#report-kind').inputValue(), 'ricostruzione')
-  assert.match(await page.locator('#report-place').inputValue(), /G22/)
-  assert.ok(await page.locator('#report-view').isVisible())
-  assert.match(await page.locator('#view-link').getAttribute('href'), /gioca\.html\?view=/)
-  const shoot = new URL(await page.locator('#report-photo').getAttribute('href'), page.url())
-  assert.equal(shoot.pathname, new URL('fotografa.html', url).pathname)
-  assert.equal(shoot.searchParams.get('riferimento'), g22)
-  assert.ok(shoot.searchParams.has('view'))
-  assert.ok(await page.locator('#send-report').isHidden())
-  await noOverflow(page)
-  await page.locator('#report-description').fill('Il prospetto nord è più alto del reale.')
-  const pending = page.waitForEvent('download')
-  await page.getByRole('button', { name: /Scarica segnalazione/ }).click()
-  const downloaded = await pending
-  assert.equal(downloaded.suggestedFilename(), 'cosenza3d-segnalazione.txt')
-  const report = await readFile(await downloaded.path(), 'utf8')
-  assert.match(report, /G22/)
-  assert.match(report, /Riferimento: citta-2000_negozi-g22/)
-  assert.match(report, /https:\/\/carlolucibello\.github\.io\/cosenza3d-play\/\?view=/)
-  assert.match(report, /prospetto nord/)
-  await page.getByRole('button', { name: 'Rimuovi la vista' }).click()
-  assert.ok(await page.locator('#report-view').isHidden())
-  assert.ok(!new URL(page.url()).searchParams.has('view'))
-  assert.ok(!new URL(await page.locator('#report-photo').getAttribute('href'), page.url()).searchParams.has('view'))
-  await page.goBack()
-  await loaded(page)
-  await link(page, 'Fotografa qui →').click()
-  await page.locator('#photo-map[data-ready]').waitFor()
-}
-
-// Photos are sent only from fotografa.html: the old addresses of segnala.html lead there.
 async function legacyAddresses(page) {
   const view = '75.6,242.19,-36.5,-20,58'
   const target = async address => {
-    await page.goto(new URL('contribuisci.html', url).href)
-    await loaded(page)
-    const redirected = page.waitForRequest(request => request.isNavigationRequest() && new URL(request.url()).pathname.endsWith('/fotografa.html'))
+    await page.goto(url)
     await page.goto(new URL(address, url).href)
-    const { pathname, searchParams } = new URL((await redirected).url())
-    assert.equal(pathname, new URL('fotografa.html', url).pathname)
+    await page.waitForURL(uri => uri.pathname.endsWith('/fotografa.html'))
     await page.locator('#photo-map[data-ready]').waitFor()
+    const { searchParams } = new URL(page.url())
     await page.goBack()
-    await loaded(page)
-    assert.equal(new URL(page.url()).pathname, new URL('contribuisci.html', url).pathname, 'Il rimando sostituisce la pagina')
+    await page.waitForURL(url)
     return searchParams
   }
+  assert.equal((await target('contribuisci.html?luogo=quartieri-centro_misasi#map')).get('riferimento'), 'quartieri-centro_misasi')
+  assert.equal((await target('contribuisci.html?settore=d1')).get('riferimento'), 'settore-d1')
+  assert.equal((await target('contribuisci.html?scatto=bilotti-da-sud')).get('scatto'), 'bilotti-da-sud')
   const full = await target('segnala.html?tipo=foto&riferimento=citta-2000_negozi-g22&view=' + view + '&luogo=Altro&piedi')
   assert.deepEqual([...full.keys()].sort(), ['riferimento', 'view'])
   assert.equal(full.get('riferimento'), 'citta-2000_negozi-g22')
@@ -166,54 +88,28 @@ async function legacyAddresses(page) {
   assert.deepEqual([...(await target('segnala.html?rilievo&riferimento=settore-d1')).entries()], [['riferimento', 'settore-d1']])
   assert.equal((await target('segnala.html?rilievo&riferimento=NON%20VALIDO&view=1,2,3')).size, 0)
   assert.equal((await target('segnala.html?tipo=foto&view=99999,0,0,0,0')).size, 0)
-  await page.goto(new URL('segnala.html?tipo=tecnico', url).href)
-  await page.locator('#download-report:enabled').waitFor()
-  assert.equal(await page.locator('#report-kind').inputValue(), 'tecnico')
-  assert.equal(await page.locator('#report-kind option[value=foto]').count(), 0)
-  assert.ok(await page.locator('#report-offline').isVisible())
-  assert.ok(await page.locator('#copy-report').isVisible())
-  await noOverflow(page)
-}
 
-async function shotAtlas(page, mobile = false) {
-  await page.goto(new URL('contribuisci.html', url).href)
-  await loaded(page)
-  const toggle = page.getByRole('checkbox', { name: 'Punti di scatto' })
-  const layer = page.locator('#map-shot-pins')
-  const tile = page.locator('[data-sector="f3"]')
-  assert.ok(await layer.isHidden())
-  await toggle.check()
-  assert.match(await tile.getAttribute('class'), /has-shots/)
-  await tile.click()
-  const marker = layer.locator('[data-shot="bilotti-da-sud"]')
-  assert.equal(await marker.locator('i').evaluate(arrow => arrow.style.rotate), '318deg')
-  await marker.click()
-  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
-  const detail = page.locator('#shot-detail')
-  assert.match(await detail.innerText(), /318° dal nord/)
-  assert.match(await detail.locator('a.reference-title').getAttribute('href'), /commons\.wikimedia\.org/)
-  if (mobile) {
-    await page.setViewportSize({ width: 844, height: 390 })
-    await noOverflow(page)
-    await page.setViewportSize({ width: 390, height: 844 })
-  }
-  await noOverflow(page)
-  await page.reload()
-  await loaded(page)
-  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
-  await page.locator('#sector-select').selectOption('f4')
-  assert.equal(await layer.locator('[data-shot="kennedy-asse"] i').textContent(), '•')
-  await toggle.uncheck()
-  assert.ok(await layer.isHidden())
-  assert.ok(await page.locator('#map-pins').isVisible())
+  const issues = 'https://github.com/CarloLucibello/cosenza3d-play/issues'
+  await page.route(issues, route => route.fulfill({ contentType: 'text/html', body: '<title>Issue pubbliche</title>' }))
+  await page.goto(new URL('segnala.html?tipo=tecnico', url).href)
+  await page.waitForURL(issues)
+
+  await page.goto(url)
+  await page.evaluate(() => sessionStorage.setItem('cosenza3d-bozza', JSON.stringify({ place: 'Via', description: 'Bozza precedente' })))
+  await page.goto(new URL('segnala.html?riprendi', url).href)
+  assert.equal(await page.locator('#report-form').count(), 0)
+  const download = page.waitForEvent('download')
+  await link(page, 'Scarica la tua bozza').click()
+  assert.equal(await readFile(await (await download).path(), 'utf8'), 'Via\n\nBozza precedente')
 }
 
 async function referenceLocation(page) {
-  await page.goto(new URL('contribuisci.html?luogo=quartieri-centro_misasi', url).href)
-  await loaded(page)
-  assert.match(await page.locator('#place-detail .coverage-label').textContent(), /Posizione di zona/)
-  assert.ok(await page.locator('[data-place="quartieri-centro_misasi"]').isVisible())
+  await page.goto(new URL('fotografa.html?riferimento=quartieri-centro_misasi', url).href)
+  await page.locator('#photo-map[data-ready]').waitFor()
+  assert.match(await page.locator('#place-missing').textContent(), /Posizione indicativa/)
   assert.ok(new URL(await link(page, 'Vedi nel gioco ↗').getAttribute('href'), url).searchParams.has('view'))
+  assert.ok(await page.locator('#photo-legend').isVisible())
+  await noOverflow(page)
   await page.goto(new URL('privacy.html', url).href)
   assert.ok(await page.locator('#privacy-offline').isVisible())
   assert.ok(await page.locator('#privacy-online').isHidden())
@@ -288,6 +184,10 @@ async function fullscreenGame(options) {
     await page.waitForURL(/gioca\.html$/)
     await gameReady(page)
     assert.ok(await page.evaluate(() => !document.fullscreenElement))
+    await press(page.locator('#pause'))
+    await press(page.getByRole('button', { name: 'Fotografa qui', exact: true }))
+    await page.waitForURL(uri => uri.pathname.endsWith('/fotografa.html') && uri.searchParams.has('view'))
+    await page.locator('#photo-map[data-ready]').waitFor()
   } finally {
     await context.close()
   }
@@ -423,18 +323,14 @@ async function photoWalk(page, mobile) {
 try {
   const desktop = await open({ viewport: { width: 1440, height: 900 } })
   await home(desktop)
-  await atlas(desktop)
-  await shotAtlas(desktop)
   await referenceLocation(desktop)
   await legacyAddresses(desktop)
   await photoWalk(desktop, false)
   await desktop.close()
-  console.log('Sito desktop OK · home senza WebGL, atlante, punti di scatto, segnalazione di testo, rimandi, orientamento, consensi, GPS e ZIP')
+  console.log('Sito desktop OK · home senza WebGL, fonti, copertura, rimandi a Fotografa e GitHub, GPS e ZIP')
 
   const mobile = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   await home(mobile)
-  await atlas(mobile, true)
-  await shotAtlas(mobile, true)
   await photoWalk(mobile, true)
   await mobile.setViewportSize({ width: 320, height: 568 })
   await noOverflow(mobile)
@@ -446,7 +342,7 @@ try {
       fullscreenGame({ viewport: { width: 1440, height: 900 } }),
       fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
     ])
-    console.log('Gioca OK · schermo intero dal clic e dal tocco, uscita, ritorno al sito e rifiuto del browser')
+    console.log('Gioca OK · schermo intero, ritorno al sito e Fotografa qui da mouse e touch')
   }
   assert.deepEqual(errors, [])
 } finally {

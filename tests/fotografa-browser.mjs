@@ -4,7 +4,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { createServer } from 'vite'
 import { launch } from '../scripts/browser.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
-import { mappaFoto, vieSullaMappa } from '../scripts/atlante-web.mjs'
+import { mappaFoto, vieSullaMappa } from '../scripts/mappa-foto.mjs'
 import { catalogo } from '../scripts/riferimenti.mjs'
 
 const api = 'http://127.0.0.1:4701'
@@ -236,19 +236,20 @@ const settled = page => page.locator('#photo-map').evaluate(canvas => new Promis
   check()
 }))
 
-async function findBuilding(page, from = .15) {
+async function findBuilding(page, from = .15, offsets = [0]) {
   await settled(page)
-  return page.locator('#photo-map').evaluate((canvas, from) => {
+  return page.locator('#photo-map').evaluate((canvas, { from, offsets }) => {
     const r = canvas.getBoundingClientRect(), ctx = canvas.getContext('2d')
     for (let y = canvas.height * from; y < canvas.height * (1 - from); y += 6) {
       for (let x = canvas.width * from; x < canvas.width * (1 - from); x += 6) {
         const pixels = ctx.getImageData(x - 4, y - 4, 9, 9).data
         const at = [r.x + x * r.width / canvas.width, r.y + y * r.height / canvas.height]
-        if (pixels.every((v, i) => v === [194, 204, 199, 255][i % 4]) && document.elementFromPoint(...at) === canvas) return at
+        if (pixels.every((v, i) => v === [194, 204, 199, 255][i % 4])
+          && offsets.every(dy => document.elementFromPoint(at[0], at[1] + dy) === canvas)) return at
       }
     }
     throw new Error('Nessuna sagoma visibile')
-  }, from)
+  }, { from, offsets })
 }
 async function tapBuilding(page, options) {
   const [x, y] = await findBuilding(page)
@@ -421,7 +422,7 @@ async function zoomGestures() {
   try {
     const { context, page } = touch
     await ready(page)
-    const [x, y] = await findBuilding(page, .3)
+    const [x, y] = await findBuilding(page, .3, [-68, 0, 68])
     const before = await pixelsPerMetre(page)
     const cdp = await context.newCDPSession(page)
     // The zoom reached when the first finger rises is the one that must remain.
@@ -437,9 +438,13 @@ async function zoomGestures() {
     assert.equal(after, (await page.evaluate(() => window.risen)).at(-1), 'Alzare le dita non è un tocco')
     assert.deepEqual(await colorAt(page, x, y), plain, 'Il punto fra le dita resta fermo')
     assert.match(await text(page, '#tip'), /Inquadra un palazzo/, 'Un pizzico non sceglie il palazzo')
-    await cdp.send('Input.synthesizePinchGesture', { x, y, scaleFactor: .5, relativePointerDistance: 120, gestureSourceType: 'touch' })
-    await page.waitForTimeout(300)
-    assert.ok(await pixelsPerMetre(page) < after * .8)
+    const [cx, cy] = await findBuilding(page, .3, [-68, 0, 68])
+    const touchPoints = radius => [{ x: cx, y: cy - radius, id: 1 }, { x: cx, y: cy + radius, id: 2 }]
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints(64) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touchPoints(46) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touchPoints(32) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForFunction(limit => parseFloat(document.querySelector('#photo-scale').style.width) / parseFloat(document.querySelector('#photo-scale').textContent) < limit, after * .8)
     assert.match(await text(page, '#tip'), /Inquadra un palazzo/)
     // A tap afterwards still chooses.
     await tapBuilding(page, phone)
@@ -561,6 +566,7 @@ async function requests(options) {
   try {
     await page.route('**/data/mappa-foto.json', route => route.fulfill({ json: { ...atlas, richieste } }))
     await ready(page)
+    assert.ok(await page.locator('#photo-road-key').isVisible())
     const names = page.locator('#street-card button'), scale = () => text(page, '#photo-scale')
     assert.deepEqual(await names.allTextContents(), ['Via Popilia', 'Via Panebianco', 'Viale della Repubblica'])
     const before = await scale()
@@ -572,6 +578,55 @@ async function requests(options) {
     if (process.env.FOTOGRAFA_CATTURE) await page.screenshot({ path: `${process.env.FOTOGRAFA_CATTURE}/richieste-${options.hasTouch ? 'telefono' : 'desktop'}.png` })
     await ready(page, '?riferimento=' + wanted.id)
     assert.ok(await page.locator('#street-card').isHidden())
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+async function coverage(options) {
+  const { context, errors, page } = await open(options)
+  const roof = (id, x) => [id, 'M' + (x - 6) + ',-1738h12v12h-12Z', x - 6, -1738, x + 6, -1726]
+  const buildings = [roof('prima', -775), roof('seconda', -752), roof('parziale', -724), roof('base', -696), roof('vuota', -668)]
+  const place = (id, edifici, manca, more = {}) => ({ id, tipo: 'isolato', nome: id, punto: null, edifici, manca, nota: '', ...more })
+  const punto = [-726, -1760]
+  const places = [
+    place('Isolato documentato', ['prima', 'seconda'], null, { punto }),
+    place('Luogo indicativo', [], 'entrambe', { punto, puntoIndicativo: true, tipo: 'luogo' }),
+    place('Una vista', ['parziale'], 'scorcio'),
+    place('Viste di base', ['base'], null),
+    place('Viste mancanti', ['vuota'], 'entrambe', { fotoApprovate: 2 }),
+  ]
+  try {
+    await page.route('**/data/mappa-foto.json', route => route.fulfill({
+      json: { ...atlas, buildings, places, labels: [], rivers: [], roads: [], richieste: [] },
+    }))
+    await ready(page)
+    await settled(page)
+    assert.ok(await page.locator('#photo-legend').isVisible() && await page.locator('#photo-road-key').isHidden())
+    const at = async (x, z) => {
+      const box = await page.locator('#photo-map').boundingBox(), scale = await pixelsPerMetre(page)
+      return [box.x + box.width / 2 + (x + 726) * scale, box.y + box.height / 2 + (z + 1732) * scale]
+    }
+    const click = async (x, z) => {
+      const [px, py] = await at(x, z)
+      await (options.hasTouch ? page.touchscreen.tap(px, py) : page.mouse.click(px, py))
+    }
+    const expected = [[194, 204, 199, 255], [194, 204, 199, 255], [239, 208, 120, 255], [114, 182, 173, 255], [233, 151, 120, 255]]
+    for (const [i, [, , left, , right]] of buildings.entries()) {
+      assert.deepEqual(await colorAt(page, ...await at((left + right) / 2, -1732)), expected[i])
+    }
+    await click(-775, -1732)
+    await waitText(page, '#place-missing', 'Copertura fotografica da censire')
+    await click(...punto)
+    const coverage = page.getByRole('dialog', { name: 'Copertura fotografica' })
+    await coverage.waitFor()
+    assert.match(await coverage.innerText(), /Isolato documentato.*frontale e uno scorcio.*Luogo indicativo.*Posizione indicativa/s)
+    const close = coverage.getByRole('button', { name: 'Chiudi' })
+    await (options.hasTouch ? close.tap() : close.click())
+    assert.match(await text(page, '#place-missing'), /da censire/)
+    await click(-668, -1732)
+    await waitText(page, '#place-missing', 'Servono una frontale e uno scorcio')
+    assert.deepEqual(await colorAt(page, ...await at(-668, -1732)), expected[4])
+    assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
@@ -735,6 +790,7 @@ try {
   await withoutLocks()
   // The pointer is the only difference between the two, and it matters for the map and the camera.
   for (const options of [desktop, phone]) {
+    await coverage(options)
     await sending(options)
     await gallerySeries(options)
     await requests(options)
@@ -744,7 +800,7 @@ try {
   await legacyDraft(desktop)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · bozza fra schede, GPS, galleria, passeggiata riservata, ripresa dell’invio, zoom della mappa, luogo, conferma e un solo file per scatto')
+  console.log('Foto desktop e touch OK · copertura, bozza fra schede, GPS, galleria, passeggiata riservata, ripresa dell’invio e conferma')
 } finally {
   await browser.close()
   await server.close()

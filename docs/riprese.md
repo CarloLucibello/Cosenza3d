@@ -1,6 +1,6 @@
 # Riprese per la ricostruzione 3D
 
-Usa la [mappa fotografica](../contribuisci.html#mappa) per scegliere il luogo e vedere quali riferimenti esistono. Una foto frontale recente documenta l’aspetto di oggi. Una sequenza di viste sovrapposte permette anche di misurare sporgenze, rientri e scale.
+Usa la mappa di [Fotografa la città](../fotografa.html) per scegliere il luogo e vedere quali riferimenti esistono. Una foto frontale recente documenta l’aspetto di oggi. Una sequenza di viste sovrapposte permette anche di misurare sporgenze, rientri e scale.
 
 ## Sul posto
 
@@ -23,7 +23,7 @@ Con [Fotografa la città](../fotografa.html) puoi partire da un solo scatto, seg
 
 ## Consegnare le foto
 
-- Apri [Fotografa la città](../fotografa.html), oppure scegli un luogo sulla [mappa](../contribuisci.html#mappa) e tocca **Fotografa qui**. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
+- Apri [Fotografa la città](../fotografa.html) dal sito oppure scegli **Pausa → Fotografa qui** dal gioco. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
 - Se il browser non conosce la posizione, scegli il palazzo sulla mappa una volta per serie.
 - Inviando confermi di avere almeno 18 anni e di aver scattato le foto. Il nome per i crediti è quello del profilo. Originali e coordinate GPS restano privati. [Informativa](../privacy.html)
 - Una bozza contiene al massimo 60 foto e 600 MB e resta nel browser per sette giorni. Per riprendere un invio interrotto apri **Riprendi invio** dallo stesso browser.

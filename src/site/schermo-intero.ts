@@ -1,5 +1,4 @@
 // Browsers leave fullscreen whenever the page changes, so links to the game open it inside this document.
-// Not for segnala.html: going back reloads the page, and a report being written would be lost.
 
 let shown = location.pathname
 let left = { height: 0, top: 0 }

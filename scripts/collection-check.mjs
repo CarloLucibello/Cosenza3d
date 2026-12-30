@@ -16,14 +16,7 @@ assert.ok(isLocal(site) && isLocal(mail), 'Il collaudo usa Vite e Mailpit su loo
 const output = '.cache/collection'
 await mkdir(output, { recursive: true })
 
-const matchesFunction = suffix => url => isLocal(url) && url.pathname === '/functions/v1/contributi' + suffix
 const text = (page, selector, expected) => page.locator(selector).filter({ hasText: expected }).waitFor()
-const receipt = async page => {
-  await page.locator('#report-confirmation').waitFor()
-  const code = await page.locator('#report-code').textContent()
-  assert.match(code, /^C3D-[A-F0-9]{8}$/)
-  return code
-}
 
 async function open(browser, options) {
   const page = await browser.newPage(options)
@@ -67,116 +60,23 @@ async function saveProfile(page, name, link = '') {
   await text(page, '#profile-status', 'Profilo salvato.')
 }
 
-async function guest(page) {
-  await page.goto(site.href)
-  await page.locator('[data-account-link]').waitFor()
-  await page.getByRole('link', { name: /Hai trovato qualcosa da correggere/ }).click()
-  await page.locator('#send-report').waitFor()
-  assert.ok(await page.locator('#download-report').isHidden() && await page.locator('#copy-report').isHidden())
-  const notice = page.locator('#report-data-link a')
-  assert.ok(await notice.isVisible())
-  const [privacy] = await Promise.all([page.waitForEvent('popup'), notice.click()])
-  await privacy.locator('#privacy-collaudo').waitFor()
-  await privacy.close()
-  const description = 'Prova locale. Il marciapiede termina prima dell’incrocio.'
-  await page.locator('#report-description').fill(description)
-  const attempts = []
-  let firstCode
-  await page.route(matchesFunction(''), async route => {
-    if (route.request().method() !== 'POST') return route.fallback()
-    assert.equal(route.request().headers().authorization, undefined)
-    attempts.push(route.request().postDataJSON().id)
-    if (attempts.length > 1) return route.fallback()
-    const response = await route.fetch()
-    assert.ok(response.ok(), await response.text())
-    firstCode = (await response.json()).codice
-    await route.abort()
-  })
-  await page.locator('#send-report').click()
-  await page.locator('#report-status[data-error="true"]').waitFor()
-  assert.equal(await page.locator('#report-description').inputValue(), description)
-  await page.locator('#send-report').click()
-  assert.equal(await receipt(page), firstCode)
-  assert.deepEqual(attempts, [attempts[0], attempts[0]])
-  await page.screenshot({ path: output + '/segnalazione-ricevuta.jpg' })
-  console.log('Ospite OK · perdita della risposta, nuovo tentativo con lo stesso codice')
-}
-
-async function collector(page) {
-  await page.goto(new URL('contribuisci.html?luogo=citta-2000_negozi-g22', site).href)
-  await page.getByRole('link', { name: 'Segnala un errore', exact: true }).click()
-  await page.locator('#send-report').waitFor()
-  assert.match(await page.locator('#report-place').inputValue(), /G22/)
-  const view = await page.locator('#view-link').getAttribute('href')
-  const photo = new URL(await page.locator('#report-photo').getAttribute('href'), page.url())
-  assert.equal(photo.pathname, new URL('fotografa.html', site).pathname)
-  assert.equal(photo.searchParams.get('riferimento'), 'citta-2000_negozi-g22')
-  const description = 'Prova locale. Il prospetto nord è più alto del reale.'
-  await page.locator('#report-description').fill(description)
-  const reports = []
-  await page.route(matchesFunction(''), route => {
-    if (route.request().method() === 'POST') reports.push(route.request())
-    return route.fallback()
-  })
-  await page.getByRole('link', { name: 'Accedi', exact: true }).click()
-  await page.locator('#email-form').waitFor()
-  assert.equal(reports.length, 0)
-  await page.reload()
-  await signIn(page)
-  await saveProfile(page, 'Collaboratore di prova', 'https://example.com/')
-  await page.getByRole('link', { name: 'Torna alla scheda' }).click()
-  await text(page, '#report-status', 'Bozza ripristinata')
-  assert.equal(await page.locator('#report-description').inputValue(), description)
-  assert.equal(await page.locator('#view-link').getAttribute('href'), view)
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  await page.locator('#send-report').click()
-  const code = await receipt(page)
-  assert.equal(reports.length, 1)
-  assert.match(reports[0].headers().authorization, /^Bearer /)
-  assert.equal(reports[0].postDataJSON().riferimento, 'citta-2000_negozi-g22')
-  await page.locator('#receipt-account').click()
-  await text(page, '#contribution-list li', code)
-  await text(page, '#contribution-list li', 'Ricevuto')
-  await page.screenshot({ path: output + '/i-miei-contributi.jpg', fullPage: true })
-  console.log('Segnalazione OK · accesso con codice, bozza di testo ripresa dopo l’accesso e storico')
-  return code
-}
-
-async function report(page, description) {
-  await page.goto(new URL('segnala.html?tipo=tecnico', site).href, { waitUntil: 'domcontentloaded' })
-  await page.locator('#report-description').fill(description)
-  await page.locator('#send-report').click()
-}
-
-async function accountLimit(page) {
-  for (let i = 2; i <= 20; i++) {
-    await report(page, `Segnalazione di prova ${i}.`)
-    await receipt(page)
-  }
-  const excess = 'Segnalazione di prova oltre il limite.'
-  await report(page, excess)
-  await text(page, '#report-status[data-error="true"]', 'numero massimo di invii per oggi')
-  assert.equal(await page.locator('#report-description').inputValue(), excess)
-  console.log('Limite OK · 20 schede per account, la proposta in eccesso resta nel modulo')
-}
-
-async function accountIsolation(author, other, reportCode) {
+async function accountIsolation(author, other, seriesCode) {
   const account = new URL('account.html', site).href
+  const rows = '#contribution-list li'
   await other.goto(account)
   const address = await signIn(other)
   await saveProfile(other, 'Secondo account di prova')
   await text(other, '#history-status', 'Qui compariranno i tuoi contributi.')
-  await report(other, 'Prova dal secondo account.')
-  const code = await receipt(other)
-  await other.locator('#receipt-account').click()
-  const rows = '#contribution-list li'
-  await text(other, rows, code)
+  const otherCode = await liveShot(other)
+  await other.goto(account)
+  await text(other, rows, otherCode)
   assert.equal(await other.locator(rows).count(), 1)
   await author.goto(account)
-  await text(author, rows, reportCode)
-  assert.equal(await author.locator(rows).count(), 20)
-  assert.equal(await author.locator(rows).filter({ hasText: code }).count(), 0)
-  console.log('Account OK · storico isolato e limite indipendente per il secondo account')
+  await text(author, rows, seriesCode)
+  assert.equal(await author.locator(rows).count(), 2)
+  assert.equal(await author.locator(rows).filter({ hasText: otherCode }).count(), 0)
+  await author.screenshot({ path: output + '/i-miei-contributi.jpg', fullPage: true })
+  console.log('Account OK · storico delle serie isolato')
   return address
 }
 
@@ -223,6 +123,7 @@ async function liveShot(page) {
     assert.match(row.luogo, /G22/)
   }
   console.log('Scatto dal vivo OK · luogo dall’atlante, un solo file caricato e archiviato')
+  return code
 }
 
 async function seriesFromGallery(page) {
@@ -314,20 +215,19 @@ async function reviewPhoto(author, reviewer, address, { code, image }) {
 
 const browser = await launch()
 try {
-  const desktop = await open(browser, { viewport: { width: 1440, height: 900 } })
-  await guest(desktop)
-  await desktop.close()
   const mobile = await open(browser, { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
-  const code = await collector(mobile)
-  await accountLimit(mobile)
+  await mobile.goto(new URL('privacy.html', site).href)
+  await mobile.locator('#privacy-collaudo').waitFor()
+  const series = await seriesFromGallery(mobile)
+  await liveShot(mobile)
+  await mobile.goto(new URL('account.html', site).href)
+  await saveProfile(mobile, 'Collaboratore di prova', 'https://example.com/')
   const other = await open(browser, { viewport: { width: 1440, height: 900 } })
-  const address = await accountIsolation(mobile, other, code)
+  const address = await accountIsolation(mobile, other, series.code)
+  if (stack) await reviewPhoto(mobile, other, address, series)
   await mobile.getByRole('button', { name: 'Esci', exact: true }).click()
   await mobile.locator('#email-form').waitFor()
   assert.ok(await mobile.locator('#account-history').isHidden())
-  const series = await seriesFromGallery(mobile)
-  await liveShot(mobile)
-  if (stack) await reviewPhoto(mobile, other, address, series)
 } finally {
   await browser.close()
 }

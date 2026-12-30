@@ -47,7 +47,6 @@ jobs:
       - run: npm run build
         working-directory: game
         env:
-          VITE_REPOSITORY_URL: ${{ github.event.repository.private == false && github.event.repository.html_url || '' }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_SUPABASE_PROVIDERS: ${{ vars.VITE_SUPABASE_PROVIDERS }}

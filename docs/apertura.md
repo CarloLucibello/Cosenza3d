@@ -1,6 +1,6 @@
 # Demo fra amici e apertura della raccolta
 
-I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò che manca prima di aprirla a tutti. Il funzionamento dei servizi è descritto in [Raccolta di segnalazioni e foto](raccolta.md). [Attività](https://github.com/CarloLucibello/Cosenza3d/issues/34)
+I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò che manca prima di aprirla a tutti. Il funzionamento dei servizi è descritto in [Raccolta delle foto](raccolta.md). [Attività](https://github.com/CarloLucibello/Cosenza3d/issues/34)
 
 | | Demo | Prima dell’apertura a tutti |
 |---|---|---|

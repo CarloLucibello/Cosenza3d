@@ -7,7 +7,7 @@ import { setPriority } from 'node:os'
 import { extname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ricognizioni from '../../docs/foto-citta/loreto-misasi.json' with { type: 'json' }
-import { mappaFoto } from '../atlante-web.mjs'
+import { mappaFoto } from '../mappa-foto.mjs'
 import { radice as radiceProgetto } from '../facciate/archivio.mjs'
 import { citta, muroDi, quotaTetto } from '../facciate/citta.mjs'
 import { ottica, parete } from '../facciate/geometria.mjs'

@@ -1,30 +1,16 @@
-import type { ReportKind } from './links.ts'
+import { publicSite } from './indirizzo.ts'
+import { gameHref, readView } from './links.ts'
 
-export type Attempt = { id: string; user: string | null; payload: string }
-export type Draft = {
-  query: string
-  kind: ReportKind
-  place: string
-  description: string
-  source: string
-  attempt: Attempt | null
-}
-
-const storageKey = 'cosenza3d-bozza'
-
-export function hasDraft() {
-  try { return sessionStorage.getItem(storageKey) !== null } catch { return false }
-}
-
-export function saveDraft(draft: Draft) {
-  sessionStorage.setItem(storageKey, JSON.stringify(draft))
-}
-
-export function takeDraft(): Draft | null {
+export function readLegacyReport(): string | null {
   try {
-    const saved = sessionStorage.getItem(storageKey)
-    sessionStorage.removeItem(storageKey)
-    return saved ? JSON.parse(saved) : null
+    const saved = JSON.parse(sessionStorage.getItem('cosenza3d-bozza') ?? 'null')
+    if (typeof saved?.description !== 'string' || !saved.description.trim()) return null
+    const place = typeof saved.place === 'string' ? saved.place.trim() : ''
+    const source = typeof saved.source === 'string' ? saved.source.trim() : ''
+    const query = new URLSearchParams(typeof saved.query === 'string' ? saved.query : '')
+    const view = readView(query)
+    return [place, saved.description.trim(), source, view && new URL(gameHref(view, query.has('piedi')), publicSite).href]
+      .filter(Boolean).join('\n\n')
   } catch {
     return null
   }

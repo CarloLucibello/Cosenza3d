@@ -439,7 +439,7 @@ async function locate(page) {
   console.log('Localizzazione OK · chiusura, errori, limite della città e partenza a piedi a Piazza Bilotti')
 }
 
-async function reportView(page) {
+async function photographHere(page) {
   for (const walking of [false, true]) {
     if (walking) {
       await locate(page)
@@ -447,24 +447,22 @@ async function reportView(page) {
     }
     await page.click('#pause')
     const snapshot=await pose(page)
-    await page.getByRole('button',{name:'Segnala qui'}).click()
-    await page.waitForURL(/segnala\.html/)
+    const target=new URL(page.url())
+    await page.getByRole('button',{name:'Fotografa qui'}).click()
+    await page.waitForURL(/fotografa\.html/)
+    await page.locator('#photo-map[data-ready]').waitFor()
     const query=new URL(page.url()).searchParams
-    assert.equal(query.has('piedi'),walking)
     assert.deepEqual(query.get('view').split(',').map(Number),[snapshot.x,snapshot.y,snapshot.z,snapshot.heading,snapshot.pitch])
-    assert.ok(await page.locator('#report-place').inputValue())
-    const photo=new URL(await page.locator('#report-photo').getAttribute('href'),page.url())
-    assert.ok(photo.pathname.endsWith('/fotografa.html'))
-    assert.equal(photo.searchParams.get('view'),query.get('view'))
-    const target=new URL(await page.locator('#view-link').getAttribute('href'),page.url())
+    target.searchParams.set('view',query.get('view'))
     target.searchParams.set('check','1')
+    if (walking) target.searchParams.set('piedi','1')
     await page.goto(target.href)
     await ready(page)
     assert.equal(await page.evaluate(()=>!!window.sim.flight.walker),walking)
     assert.deepEqual(await pose(page),snapshot)
   }
   await page.evaluate(()=>window.sim.visit(0))
-  console.log('Segnalazioni OK · vista e modalità riaperte in volo e a piedi')
+  console.log('Fotografa qui OK · vista conservata in volo e a piedi')
 }
 
 async function mobileResults(page) {
@@ -865,7 +863,7 @@ async function desktop() {
     assert.equal(await westRequests(page),1,'Le visite successive riusano l’ortofoto ovest')
     assert.equal(await page.evaluate(()=>window.sim.renderer.getContext().getError()),0,'L’ortofoto ovest viene caricata sulla GPU')
     await walking(page)
-    await reportView(page)
+    await photographHere(page)
     await updates()
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)

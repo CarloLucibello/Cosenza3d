@@ -1,5 +1,5 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
-import { hasDraft } from './bozza.ts'
+import { readLegacyReport } from './bozza.ts'
 import { drafts, modes, type Mode } from './serie.ts'
 import { gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
 import { captchaEnabled, CaptchaError, createCaptcha } from './captcha.ts'
@@ -146,7 +146,7 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   signOut.hidden = !user
   login.hidden = !!user
   retry.hidden = content.hidden = historyPanel.hidden = byId('photo-counts').hidden = more.hidden = true
-  resume.hidden = photoLogin || !hasDraft()
+  resume.hidden = photoLogin || !readLegacyReport()
   resumePhotos.hidden = !drafts.hasDraft()
   profile = null
   offset = 0

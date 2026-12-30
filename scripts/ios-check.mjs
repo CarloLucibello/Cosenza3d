@@ -42,7 +42,7 @@ try {
     await page.locator('#rotate').waitFor({ state: 'hidden' })
     assert.ok(await page.evaluate(() => !!window.sim.flight.walker))
     await page.locator('#pause').tap()
-    assert.equal(await page.getByRole('button', { name: 'Segnala qui', exact: true }).count(), 0)
+    assert.equal(await page.getByRole('button', { name: 'Fotografa qui', exact: true }).count(), 0)
     assert.deepEqual(failures, [])
     console.log('Pacchetto iOS OK · avvio locale, mappa di Rende, passaggio a piedi e rotazione')
   } finally {
