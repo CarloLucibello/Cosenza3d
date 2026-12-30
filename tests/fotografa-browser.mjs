@@ -119,6 +119,11 @@ async function open(options) {
     if (url.origin === site.origin) return route.continue()
     assert.equal(url.origin, api, 'Il collaudo usa solo servizi fittizi su loopback')
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+    if (url.pathname === '/rest/v1/rpc/catalogo_raccolta') {
+      assert.equal(request.headers().authorization, undefined)
+      assert.deepEqual(request.postDataJSON(), {})
+      return route.fulfill({ status: state.counts === null ? 503 : 200, headers, json: state.counts ?? {} })
+    }
     if (url.pathname === '/rest/v1/profili') {
       if (request.method() === 'POST') state.profile = request.postDataJSON()
       return route.fulfill({ status: 200, headers, json: state.profile ? [state.profile] : [] })
@@ -583,7 +588,7 @@ async function requests(options) {
 }
 
 async function coverage(options) {
-  const { context, errors, page } = await open(options)
+  const { context, errors, page, state } = await open(options)
   const roof = (id, x) => [id, 'M' + (x - 6) + ',-1738h12v12h-12Z', x - 6, -1738, x + 6, -1726]
   const buildings = [roof('prima', -775), roof('seconda', -752), roof('parziale', -724), roof('base', -696), roof('vuota', -668)]
   const place = (id, edifici, manca, more = {}) => ({ id, tipo: 'isolato', nome: id, punto: null, edifici, manca, nota: '', ...more })
@@ -599,6 +604,7 @@ async function coverage(options) {
     await page.route('**/data/mappa-foto.json', route => route.fulfill({
       json: { ...atlas, buildings, places, labels: [], rivers: [], roads: [], richieste: [] },
     }))
+    state.counts = null
     await ready(page)
     await settled(page)
     const legend = page.getByRole('button', { name: 'Come leggere la mappa' })
@@ -631,6 +637,7 @@ async function coverage(options) {
     const guide = page.getByRole('dialog', { name: 'Come leggere la mappa' })
     await (options.hasTouch ? legend.getByText('Da fotografare').tap() : legend.press('Enter'))
     await guide.waitFor()
+    assert.ok(await page.locator('#photo-counts-offline').isVisible())
     assert.deepEqual(await guide.locator('dt').allTextContents(), [
       'Da censire', 'Da fotografare', 'Parziale', 'Viste di base', 'Posizione indicativa', 'Luogo o isolato', 'Via richiesta',
     ])
@@ -652,6 +659,26 @@ async function coverage(options) {
     assert.ok(await guide.isHidden())
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'photo-legend')
     assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
+    state.counts = { 'edificio-prima': { frontale: 1 }, 'edificio-parziale': { scorcio: 2 }, 'edificio-vuota': { dettaglio: 1 } }
+    if (options.hasTouch) await page.setViewportSize(options.viewport)
+    await ready(page)
+    assert.ok(await page.locator('#photo-counts-offline').evaluate(el => el.hidden))
+    await settled(page)
+    for (const [i, colore] of [2, 1, 3, 3, 4].entries()) {
+      const [, , left, , right] = buildings[i]
+      assert.deepEqual(await colorAt(page, ...await at((left + right) / 2, -1732)), expected[colore])
+    }
+    await click(-775, -1732)
+    await waitText(page, '#place-missing', 'Manca uno scorcio')
+    assert.match(await text(page, '#place-approved'), /1 foto approvata dalla raccolta · 1 frontale/)
+    await settled(page)
+    await click(-724, -1732)
+    await waitText(page, '#place-missing', 'Ha già una frontale e uno scorcio')
+    assert.match(await text(page, '#place-approved'), /2 scorci/)
+    await settled(page)
+    await click(-668, -1732)
+    await waitText(page, '#place-approved', '1 foto approvata dalla raccolta · 1 dettaglio')
+    assert.equal(await page.locator('#place-sources a').count(), 0)
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }

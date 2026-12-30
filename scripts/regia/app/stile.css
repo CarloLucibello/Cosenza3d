@@ -11,7 +11,7 @@ body { display: flex; flex-direction: column; background: var(--bg); color: var(
 h1, h2, h3 { font-weight: 750; letter-spacing: -.02em; line-height: 1.2 }
 h1 { font-size: 1.5rem } h2 { font-size: 1.15rem }
 a { color: var(--verde) }
-button, input { font: inherit; color: inherit }
+button, input, select { font: inherit; color: inherit }
 button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s }
 button:hover:not(:disabled) { border-color: #aab5b1 }
 button:disabled { opacity: .45; cursor: default }
@@ -79,7 +79,9 @@ button.spiega:hover { color: var(--ink) }
 .vuoto p { max-width: 46ch; color: var(--muted) }
 .vuoto form { display: grid; gap: 10px; width: min(340px, 86vw); margin-top: 8px }
 .vuoto input { width: 100% }
-input { min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) }
+input, select { min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) }
+.catalogo { display: grid; gap: 6px; min-width: 0; max-width: min(100%, 84vw); text-align: left }
+.catalogo select { min-width: 0; width: 100% }
 .errore { color: var(--rosso) !important }
 
 .muro { cursor: crosshair; touch-action: none; user-select: none }

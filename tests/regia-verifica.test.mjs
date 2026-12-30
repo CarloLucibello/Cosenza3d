@@ -48,7 +48,18 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   assert.deepEqual(archivio.riservate, [...foto.values()].map(buf => createHash('sha256').update(buf).digest('hex')))
   assert.equal(existsSync(join(cache, 'contributi', id)), false)
   assert.equal(await metri(), prima)
-  contributi.push({ ...c, id: '00000000-0000-4000-8000-000000000004', codice: 'C3D-00000004', stato: 'ricevuto', solo_verifica: false })
+  const serie = { ...c, id: '00000000-0000-4000-8000-000000000004', codice: 'C3D-00000004', stato: 'ricevuto', solo_verifica: false, viste: null, usate: 1 }
+  contributi.push(serie)
   await api('stato?aggiorna')
+  assert.equal(await metri(), prima)
+  serie.stato = 'approvato'
+  const [a, b] = serie.foto
+  const { catalogo } = await api('stato?aggiorna')
+  assert.deepEqual(catalogo.map(c => c.viste), [{ [a]: 'incerta', [b]: 'incerta' }])
+  assert.equal(await metri(), prima)
+  assert.equal(serie.soggetto, 'edificio-' + edificio)
+  await api('contributi/' + serie.id, { stato: 'approvato', viste: { [a]: 'frontale', [b]: 'scorcio' } })
   assert.ok(await metri() < prima)
+  await api('contributi/' + serie.id, { stato: 'ricevuto' })
+  assert.equal(await metri(), prima)
 })

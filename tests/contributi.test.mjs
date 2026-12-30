@@ -538,7 +538,7 @@ test('solo i revisori leggono l’elenco dei contributi e ne cambiano lo stato, 
   assert.deepEqual(page.archivio, { byte: 4 * review.length, limite: 50_000_000_000 })
   const [series, idea] = page.contributi
   assert.deepEqual(Object.keys(series).sort(), ['a_piedi', 'codice', 'creato_il', 'credito', 'descrizione', 'edificio', 'fonte', 'foto', 'id',
-    'luogo', 'modo', 'riferimento', 'solo_verifica', 'stato', 'tipo', 'usate', 'vista'])
+    'luogo', 'modo', 'riferimento', 'riservate', 'soggetto', 'solo_verifica', 'stato', 'tipo', 'usate', 'vista', 'viste'])
   assert.deepEqual([series.id, series.stato, series.modo, series.edificio, series.credito, series.foto, series.usate],
     [done.id, 'ricevuto', 'palazzo', '987654321', done.credito, done.foto.map(f => f.id), 1])
   assert.match(series.creato_il, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/)

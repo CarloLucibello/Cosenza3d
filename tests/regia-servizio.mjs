@@ -18,9 +18,23 @@ export async function servizioFinto({ contributi, foto, metadati = () => null })
     if (path === '/auth/v1/otp') return rispondi({})
     if (path === '/auth/v1/verify') return corpo.token === CODICE ? rispondi(sessione) : rispondi({}, 403)
     if (path === '/auth/v1/token') return rispondi(sessione)
+    if (path === '/rest/v1/rpc/catalogo_raccolta') {
+      const conteggi = {}
+      for (const c of contributi) if (c.stato === 'approvato' && c.soggetto && !c.solo_verifica) {
+        const perTipo = conteggi[c.soggetto] ??= {}
+        for (const tipo of Object.values(c.viste)) perTipo[tipo] = (perTipo[tipo] ?? 0) + 1
+      }
+      return rispondi(conteggi)
+    }
     if (req.headers.authorization !== 'Bearer gettone') return rispondi({ errore: 'Accesso richiesto' }, 401)
     if (path === '/revisione/elenco') return rispondi({ contributi: contributi.filter(c => corpo.stati.includes(c.stato)), altri: false, archivio: { byte: 46, limite: 50 } })
     if (path === '/revisione/stato') { const c = contributi.find(c => c.id === corpo.id); c.stato = corpo.stato; return rispondi({ stato: c.stato }) }
+    if (path === '/rest/v1/rpc/approva_catalogo') {
+      const c = contributi.find(c => c.id === corpo.scheda)
+      if (c.stato !== corpo.atteso || (corpo.recupera && (c.stato !== 'approvato' || c.viste))) return rispondi(null)
+      Object.assign(c, { stato: 'approvato', viste: corpo.viste, soggetto: corpo.soggetto })
+      return rispondi({ id: c.id, stato: c.stato })
+    }
     if (path === '/revisione') return rispondi({ url: `http://${req.headers.host}/file/${corpo.id}`, nome: corpo.id + '.jpg', metadati: metadati(corpo.id) })
     rispondi({ errore: 'Percorso sconosciuto' }, 404)
   })

@@ -267,8 +267,47 @@ test('la passeggiata riservata resta privata, fuori da copertura, usi ed email d
   assert.deepEqual(await server('select u.id from utilizzi u join foto f on f.id = u.foto where f.contributo = $1', [reserved.id]), [])
   await server("update contributi set stato = 'approvato' where id = any($1::uuid[])", [ids])
   const [{ copertura }] = await server('select copertura_raccolta() as copertura')
-  assert.equal(copertura[normal.riferimento], normal.foto.length)
+  assert.equal(copertura[normal.riferimento], normal.foto.length - 1)
+  await assert.rejects(as('authenticated', bruno, "select approva_catalogo($1, 'settore-d1', '{}', 'approvato')", [reserved.id]), { code: '22023' })
   await server('delete from contributi where id = any($1::uuid[])', [ids])
+})
+
+test('il catalogo espone solo conteggi per soggetto verificato, aggiornati anche dopo modifiche e revoche', async () => {
+  const c = { ...series(), riferimento: 'dato-non-verificato' }
+  await registerSurvey(c, anna)
+  const soggetto = 'edificio-12345678:2'
+  const viste = Object.fromEntries(c.foto.filter(f => f.ruolo !== 'verifica').map((f, i) => [f.id, i ? 'scorcio' : 'frontale']))
+  const approva = (v = viste, s = soggetto, atteso = 'ricevuto', recupera = false, user = bruno) =>
+    as(user ? 'authenticated' : 'anon', user, 'select approva_catalogo($1,$2,$3,$4,$5) as decisione', [c.id, s, v, atteso, recupera])
+  const pubblico = async () => (await as('anon', null, 'select catalogo_raccolta() as dati'))[0].dati
+  await denied(approva(viste, soggetto, 'ricevuto', false, null))
+  await denied(approva(viste, soggetto, 'ricevuto', false, anna))
+  await denied(as('authenticated', anna, "update foto set vista_catalogo = 'frontale'"))
+  await denied(as('authenticated', anna, "update contributi set soggetto_catalogo = 'settore-d1'"))
+  await assert.rejects(approva(), { code: '22023' })
+  await server("update contributi set stato = 'ricevuto' where id = $1", [c.id])
+  await assert.rejects(approva(), { code: '22023' })
+  await server('update foto set caricata_il = now() where contributo = $1', [c.id])
+  for (const errate of [{}, { ...viste, [c.foto[7].id]: 'alto' }, { ...viste, [randomUUID()]: 'alto' }, { ...viste, [c.foto[0].id]: null }])
+    await assert.rejects(approva(errate), { code: '22023' })
+  await invalid(approva({ ...viste, [c.foto[0].id]: 'altro' }))
+  await invalid(approva(viste, 'https://example.org/privato'))
+  await approva(viste, soggetto, 'ricevuto', true)
+  assert.deepEqual(await pubblico(), {})
+  assert.deepEqual(await approva(), [{ decisione: { id: c.id, stato: 'approvato' } }])
+  assert.deepEqual(await pubblico(), { [soggetto]: { frontale: 1, scorcio: 7 } })
+  const [{ pagina }] = await server("select elenco_revisione($1, array['approvato'], null) as pagina", [bruno])
+  const voce = pagina.contributi.find(p => p.id === c.id)
+  assert.deepEqual([voce.viste, voce.soggetto, voce.riservate], [viste, soggetto, [c.foto[7].id]])
+  await approva({ ...viste, [c.foto[0].id]: 'incerta' }, 'settore-d1', 'approvato')
+  await approva(viste, soggetto, 'approvato', true)
+  assert.deepEqual(await pubblico(), { 'settore-d1': { incerta: 1, scorcio: 7 } })
+  await server("select cambia_stato_revisione($1,$2,'ricevuto')", [bruno, c.id])
+  assert.deepEqual(await approva(viste, soggetto, 'approvato'), [{ decisione: null }])
+  assert.deepEqual(await pubblico(), {})
+  await approva()
+  await server('delete from contributi where id = $1', [c.id])
+  assert.deepEqual(await pubblico(), {})
 })
 
 test('le serie hanno tetti distinti di 60 invii e due gigabyte nelle 24 ore', async () => {

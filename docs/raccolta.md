@@ -139,18 +139,15 @@ Dopo la pubblicazione il job **avvisa** aspetta che l’elenco sia online e chia
 
 ## Aggiornare la copertura dell’atlante
 
-Dopo la revisione, esegui questa richiesta nel **SQL Editor** di Supabase Studio. Copia il valore JSON della cella `conteggi` in un file nella cartella `.cache/`.
+La [Regia](regia.md#classificare-le-viste) salva l’approvazione, il soggetto e le viste nella stessa operazione. **Fotografa la città** e la graduatoria delle vie leggono i conteggi pubblici da `catalogo_raccolta()` e li uniscono al catalogo web. Alla lettura successiva si vedono anche correzioni, revoche e cancellazioni. Non occorre pubblicare di nuovo il sito.
 
-```sql
-select public.copertura_raccolta() as conteggi;
-```
+La chiave è la sagoma scelta in Regia, altrimenti un luogo o un settore riconosciuto nell’atlante. Una serie senza un riferimento riconosciuto resta nel catalogo privato finché si individua il soggetto. Le viste assegnate al solo settore aggiornano il totale della zona. Le posizioni indicative restano da verificare. Ogni foto entra una volta sola. Sono escluse le passeggiate di verifica, le singole foto di verifica e gli invii in attesa o respinti.
 
-```sh
-npm run riferimenti -- --importa-raccolta .cache/copertura-raccolta.json
-git diff -- docs/riferimenti/atlante/raccolta.json
-```
+La risposta pubblica contiene solo chiavi della mappa e conteggi per vista, per esempio `{"settore-d1":{"frontale":2,"incerta":1}}`. La funzione `approva_catalogo` richiede un account revisore e controlla che le viste corrispondano agli scatti archiviati della serie. La classificazione per foto resta privata. Pubblicare le immagini nell’app richiederà un passaggio distinto per l’autorizzazione e per la preparazione delle copie pubbliche. L’approvazione attuale riguarda l’uso in revisione e le opere derivate.
 
-La funzione conta le foto verificate in archivio e approvate da un revisore. Restituisce coppie come `"duomo_facciata": 2`. L’importazione ammette soltanto identificativi pubblici dell’atlante e numeri interi positivi. Conserva in Git il riepilogo `raccolta.json`. La build lo pubblica nelle schede dei luoghi e dei settori in **Fotografa la città**. Il riepilogo non contiene file, URL, profili, contatti, coordinate o metadati degli invii. I colori per frontali e scorci derivano dai riferimenti fotografici pubblici classificati. Ripeti l’esportazione dopo correzioni di stato o cancellazioni.
+Per attivare il catalogo applica [la migrazione](../supabase/migrations/20261230160000_catalogo_foto.sql) prima di aggiornare la Regia e il sito. Alla prima apertura della Regia collegata, gli invii già approvati vengono registrati come `incerta` senza dedurre le viste dall’ordine. La funzione Edge `contributi` già inoltra i nuovi campi dell’elenco di revisione.
+
+Senza servizio la mappa usa le fonti web e gli eventuali vecchi conteggi di `docs/riferimenti/atlante/raccolta.json`. Questi totali non classificati lasciano invariati i colori. Quando la lettura riesce, il riepilogo in linea sostituisce per intero quello statico, anche quando è vuoto.
 
 ## Provare in locale
 

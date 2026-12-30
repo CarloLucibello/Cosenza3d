@@ -1,13 +1,15 @@
 import { cityPosition } from '../geo.ts'
 import type { Coordinates } from './gps.ts'
-import { covers, photoCoverage, refersToOneBuilding, type PhotoCoverage, type Place, type Sector } from './luogo.ts'
+import { photoCoverage, refersToOneBuilding, type PhotoCoverage, type Place, type Sector } from './luogo.ts'
+import { photoCatalogue, type Outline } from './catalogo-foto.ts'
+import { collectionEnabled, readPhotoCounts } from './raccolta.ts'
 
 type Point = { x: number; z: number }
 type Bounds = { left: number; top: number; right: number; bottom: number }
 type Line = { path: string; width: number }
 export type Street = { nome: string; path: string; bounds: [number, number, number, number] }
 type MapData = {
-  buildings: [string, string, number, number, number, number][]
+  buildings: Outline[]
   labels: [string, number, number][]
   roads: Line[]
   rivers: Line[]
@@ -25,23 +27,31 @@ const extent = (shapes: Bounds[]): Bounds => ({
 })
 
 export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string) => void, onInspect: (places: Place[]) => void) {
-  const response = await fetch('./data/mappa-foto.json')
-  if (!response.ok) throw new Error('Mappa non disponibile.')
-  const data: MapData = await response.json()
+  const [data, counts] = await Promise.all([
+    fetch('./data/mappa-foto.json').then(response => {
+      if (!response.ok) throw new Error('Mappa non disponibile.')
+      return response.json() as Promise<MapData>
+    }),
+    readPhotoCounts(),
+  ])
+  const { byBuilding: buildingPlaces, ...atlas } = photoCatalogue(data, counts)
   const buildings = data.buildings.map(([id, path, left, top, right, bottom]) =>
     ({ id, path: new Path2D(path), left, top, right, bottom }))
   const byId = new Map(buildings.map(b => [b.id, b]))
-  const places = new Map(data.places.map(place => [place.id, place]))
+  const places = new Map(atlas.places.map(place => [place.id, place]))
   const shots = new Map(Object.entries(data.scatti ?? {}))
-  const outlines = new Map(data.places.map(place =>
-    [place.id, buildings.filter(b => place.edifici.some(code => covers(code, b.id)))]))
-  const buildingPlaces = new Map<string, Place>()
+  const parts = new Map<string, typeof buildings>()
+  for (const b of buildings) {
+    const root = b.id.split(':')[0]
+    if (!parts.has(root)) parts.set(root, [])
+    parts.get(root)!.push(b)
+  }
+  const outlines = new Map(atlas.places.map(place => [place.id, place.edifici.flatMap(code =>
+    code.includes(':') ? byId.get(code) ?? [] : parts.get(code) ?? [])]))
   const markers = new Map<string, { point: [number, number]; places: Place[] }>()
-  for (const place of data.places) {
+  for (const place of atlas.places) {
     const shapes = outlines.get(place.id)!
-    if (shapes.length && refersToOneBuilding(place)) {
-      for (const b of shapes) buildingPlaces.set(b.id, place)
-    } else {
+    if (!shapes.length || !refersToOneBuilding(place)) {
       let point = place.punto
       if (!point && shapes.length) {
         const { left, top, right, bottom } = extent(shapes)
@@ -336,6 +346,7 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   void document.fonts.ready.then(paint)
   const legend = document.getElementById('photo-legend')!
   const guide = document.querySelector<HTMLDialogElement>('#legend-guide')!
+  document.getElementById('photo-counts-offline')!.hidden = !collectionEnabled || counts !== null
   legend.prepend(...Array.from(guide.querySelectorAll('dt span'), key => key.cloneNode(true)))
   legend.querySelector<HTMLElement>('[data-coverage=via]')!.hidden = !streets.length
   legend.onclick = () => {
@@ -345,7 +356,7 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   legend.hidden = false
   canvas.dataset.ready = 'true'
   return {
-    atlas: { places: data.places, sectors: data.sectors },
+    atlas,
     buildingPlace: (id: string) => buildingPlaces.get(id),
     /** The streets that need photos, from the closest one when the position is known. */
     streets() {
@@ -386,7 +397,7 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       return place
     },
     showSector(key: string) {
-      const sector = data.sectors.find(s => s.key === key)
+      const sector = atlas.sectors.find(s => s.key === key)
       if (!sector) return
       shown = { sector }
       fit({ left: sector.x - sector.width / 2, right: sector.x + sector.width / 2, top: sector.z - sector.depth / 2, bottom: sector.z + sector.depth / 2 }, .9, .2)

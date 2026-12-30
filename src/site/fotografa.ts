@@ -108,7 +108,7 @@ function renderCard(label: string | undefined, hasPhotos: boolean) {
   el('place-note').textContent = lines[2]
   el('place-note').hidden = !lines[2]
   const approved = place?.fotoApprovate ?? areaOnly?.fotoApprovate ?? 0
-  el('place-approved').textContent = approved ? approvedPhotos(approved) : ''
+  el('place-approved').textContent = approved ? approvedPhotos(approved, (place ?? areaOnly)?.visteApprovate) : ''
   el('place-approved').hidden = !approved
   const sources = el('place-sources'), id = place?.id ?? ''
   if (sources.dataset.place !== id) {
@@ -162,7 +162,7 @@ function inspectPlaces(places: Place[]) {
     row.append(name, status)
     if (place.fotoApprovate) {
       const count = document.createElement('small')
-      count.textContent = approvedPhotos(place.fotoApprovate)
+      count.textContent = approvedPhotos(place.fotoApprovate, place.visteApprovate)
       row.append(count)
     }
     if (place.nota) {

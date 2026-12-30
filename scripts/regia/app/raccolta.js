@@ -43,7 +43,7 @@ export function paginaRaccolta(ctx) {
     if (testo && !visibili.length) return elenco.replaceChildren(h('li', {}, 'Nessuna via trovata.'))
     elenco.replaceChildren(...visibili.map(v => h('li', { onpointerenter: () => mappa.evidenzia({ via: v.nome }), onpointerleave: () => mappa.evidenzia({ via: null }) },
       h('label', {}, h('strong', {}, v.nome), h('input', { type: 'checkbox', role: 'switch', checked: v.chiesta, onchange: e => { void cambia(v, e.target.checked); mappa.inquadraVia(v.nome) } }),
-        h('small', {}, v.mancano ? `${conta(v.mancano, 'palazzo', 'palazzi')} senza foto · ${v.metri.toLocaleString('it-IT')} m di facciate` : 'Tutti i palazzi hanno foto')), osservazioni(v, mappa))))
+        h('small', {}, v.mancano ? `${conta(v.mancano, 'palazzo', 'palazzi')} da completare · ${v.metri.toLocaleString('it-IT')} m di facciate` : 'Viste di base complete o facciate già ricostruite')), osservazioni(v, mappa))))
   }
   async function cambia(via, chiesta) {
     const fatto = await prova(() => api('vie', { nome: via.nome, chiesta }))
