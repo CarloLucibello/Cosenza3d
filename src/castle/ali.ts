@@ -13,16 +13,17 @@ export function ali(k: Attrezzi) {
   const { b, box, fbox, flat, prism, walls, cap, solid, railing, ring4, opening, niche, facing, quoin } = k
 
   // ---- west wall of the range: a walk between two parapets, with a door to the courtyard --------------
-  const x0 = 3.35, x1 = 5.1, walk = 9.4, end = 23.3
-  prism('rubble', C.light, rect(x0, x1, court, 30.5), -.6, walk, { key: 'ashlar', color: C.path })
-  prism('rubble', C.light, rect(x0, x0 + .45, court, end), walk - .1, 10.05, { key: 'ashlar', color: C.ash })
-  railing([x1 - .1, -7], [x1 - .1, end], walk, 1, 2.4); railing([x0 + .55, court + .4], [x0 + .55, end], walk, 1.05, 2.4)
+  const x0 = 3.35, x1 = 5.1, walk = 9.15, end = 23.3
+  prism('intonaco', C.light, rect(x0, x1, court, 30.5), -.6, walk, { key: 'cobble', color: C.grey })
+  // The parapet steps down after the north corner, as in photo 57.
+  for (const [a, c, h] of [[court, 3.5, 10.05], [3.5, end, 9.5]]) prism('intonaco', C.light, rect(x0, x0 + .5, a, c), walk - .1, h, { key: 'rubble', color: C.light })
+  railing([x1 - .1, -7], [x1 - .1, end], walk, 1, 2.4); railing([x0 + .6, court + .4], [x0 + .6, end], walk, 1.35, 2.4)
   const O = frame([x0, 0], [-1, 0])
   opening(O, 3.25, .5, 1.6, 3.1, { arch: 2, rim: .22, glass: C.glass })
   for (const y of [1.6, 2.5]) fbox(O, 'plain', C.steel, 2.47, 4.03, y, y + .06, .06, .1)
   fbox(O, 'plain', C.steel, 3.21, 3.29, .5, 2.5, .06, .1)
   for (const [i, r] of [.8, .45].entries()) box('ashlar', C.ash, x0 - r, x0, 0, .22 * (i + 1), 2.2, 4.3)
-  solid(rect(x0, x1, court, 30.5), 10.4)
+  solid(rect(x0, x1, court, 30.5), 10.05)
 
   // ---- east wall: roofless, its crest falls towards the tower -------------------------------------------
   const face = 15.75, thick = 1.5, at = (z: number) => {
@@ -63,7 +64,7 @@ export function ali(k: Attrezzi) {
     railing(p, q, deck + .45, .9, 2.4)
   }
   const nord = frame([0, end], [0, -1]), sud = frame([0, 35.3], [0, 1])
-  opening(nord, 8, 5.05, 1.05, 2, { rim: .22 }); opening(nord, 1.7, 7.6, .8, 1.1, { arch: 1, rim: .15 })
+  opening(nord, 8, 5.05, 1.05, 2, { rim: .22 }); opening(nord, -.1, 6.1, .72, .62, { arch: 1, rim: .15 }); opening(nord, -2.55, 6.6, 1.5, 1.85, { arch: 1, rim: .18 })
   opening(sud, -.5, 4.3, .8, 2.1, { arch: 1, rim: .35, frame: C.ash })
   for (const [x, y] of [[-6, 4.4], [-12.5, 4.7], [-18, 4.2]]) opening(sud, x, y, .45, .8, { rim: .1 })
   quoin(sud, -22, -.3, deck, .8)

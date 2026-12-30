@@ -6,9 +6,9 @@ import { arch, area, at, frame, lerp, tools, type Frame, type UV } from './build
 import type { Riquadro } from './tavola.ts'
 
 export const C = {
-  wall: 0xf4f1ea, light: 0xfffaf2, plaster: 0xd8d1c2, ash: 0xe9e4d6, tower: 0xf3e6c8, dark: 0x2d2924, glass: 0x4b5a66,
-  iron: 0x72756f, steel: 0xa8acaa, grey: 0x9fa09f, gravel: 0x9c978c, grass: 0x7a8c4b, path: 0xc3bcae, lift: 0xe3d6b7,
-  tile: 0xccab93, tileOld: 0xc2a38d, moss: 0x728050, brick: 0xa87a62, gutter: 0x4a3830,
+  wall: 0xf4f1ea, light: 0xfffaf2, plaster: 0xd8d1c2, ash: 0xe9e4d6, tower: 0xf3e6c8, dark: 0x2d2924, glass: 0x4b5a66, vault: 0xa1978a, back: 0x635b50, soffit: 0xb9ad98,
+  iron: 0x72756f, steel: 0xa8acaa, grey: 0x9fa09f, gravel: 0xd6ccb8, grass: 0x8d8f55, path: 0xc3bcae, lift: 0xd6c9a8, curb: 0xd3cabb,
+  tile: 0xdcc3aa, tileOld: 0xd0b49b, moss: 0x728050, brick: 0xa87a62, gutter: 0x4a3830,
 }
 
 /** Opening of a photographed wall: `ring` is cut on the face, `fondo` closes it `depth` metres behind, smaller where the sides are splayed. */
@@ -19,6 +19,11 @@ export function attrezzi(b: Batch, ground: Ground, toWorld: (p: Point) => Point,
   const T = tools(b), { flat, fbox, prism } = T, phone = onPhone(), rng = random(1953)
   const gl = (x: number, z: number) => ground(...toWorld([x, z])) - base
   const solid = (ring: Point[], top: number, tread?: true) => { solids.push({ ring: ring.map(toWorld), top: base + top, ...(tread ? { tread } : {}) }) }
+  /** Strips of ground side by side: x and height at each edge, from z0 to z1. */
+  const strisce = (key: Key, color: number, edges: [number, number][], z0: number, z1: number) => edges.slice(1).forEach(([x, y], i) => {
+    const [u, v] = edges[i]
+    b.face(key, color, [0, 1, 0], [u, v, z0], [x, y, z0], [x, y, z1], [u, v, z1])
+  })
   const lowest = (a: Point, c: Point, n = 10) => Math.min(...Array.from({ length: n + 1 }, (_, i) => gl(...lerp(a, c, i / n))))
   const ring4 = (a: Point, c: Point, thick: number): Point[] => {
     const l = Math.hypot(c[0] - a[0], c[1] - a[1]), n: Point = [-(c[1] - a[1]) / l * thick / 2, (c[0] - a[0]) / l * thick / 2]
@@ -81,12 +86,12 @@ export function attrezzi(b: Batch, ground: Ground, toWorld: (p: Point) => Point,
   }
   const quoin = (F: Frame, u: number, y0: number, y1: number, w = .8, o = .06) => fbox(F, 'ashlar', C.ash, u - w / 2, u + w / 2, y0, y1, 0, o)
   /** Merlons on the front half of a wall: `pitch` apart, `gap` between them, a few worn down. */
-  const merli = (F: Frame, u0: number, u1: number, top: (u: number) => number, h: number, pitch: number, gap: number, o0 = -.5, o1 = 0) => {
+  const merli = (F: Frame, u0: number, u1: number, top: (u: number) => number, h: number, pitch: number, gap: number, o0 = -.5, o1 = 0, key: Key = 'rubble') => {
     for (let u = u0; u + pitch - gap <= u1 + .01; u += pitch) {
       const y = top(u + pitch / 2), worn = rng() < .16 ? .35 + rng() * .3 : rng() * .12
-      fbox(F, 'rubble', C.wall, u + gap / 2, u + pitch - gap / 2, y - .1, y + h - worn, o0, o1)
+      fbox(F, key, C.wall, u + gap / 2, u + pitch - gap / 2, y - .1, y + h - worn, o0, o1)
       const P = (u: number, o: number) => at(F, u, 0, o), [p, q] = [P(u + gap / 2, o0), P(u + pitch - gap / 2, o0)]
-      b.face('rubble', C.wall, [-F.n[0], 0, -F.n[1]], [p[0], y - .1, p[2]], [q[0], y - .1, q[2]], [q[0], y + h - worn, q[2]], [p[0], y + h - worn, p[2]])
+      b.face(key, C.wall, [-F.n[0], 0, -F.n[1]], [p[0], y - .1, p[2]], [q[0], y - .1, q[2]], [q[0], y + h - worn, q[2]], [p[0], y + h - worn, p[2]])
     }
   }
   function bar(a: Vec, c: Vec, t = .035, color = C.iron) {
@@ -116,6 +121,6 @@ export function attrezzi(b: Batch, ground: Ground, toWorld: (p: Point) => Point,
       }
     })
   }
-  return { ...T, b, phone, rng, gl, solid, solids, toWorld, base, lowest, ring4, facing, foto, parete, opening, niche, archRing, quoin, merli, bar, railing, muretto }
+  return { ...T, b, phone, rng, gl, solid, solids, toWorld, base, strisce, lowest, ring4, facing, foto, parete, opening, niche, archRing, quoin, merli, bar, railing, muretto }
 }
 export type Attrezzi = ReturnType<typeof attrezzi>

@@ -8,13 +8,14 @@ import { area, lerp } from './castle/build.ts'
 import { corte } from './castle/corte.ts'
 import { alaNord, arcate, east, north, passaggio, portalBack } from './castle/nord.ts'
 import { piazzale } from './castle/piazzale.ts'
+import { salita } from './castle/salita.ts'
 import { lamps, terraces } from './castle/terraces.ts'
 
 export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   const origin:Point=[-78.62,346.31], yaw=11*rad, base=384 // courtyard floor, LiDAR
   const toWorld=([x,z]:Point):Point=>[origin[0]+x*Math.cos(yaw)+z*Math.sin(yaw),origin[1]-x*Math.sin(yaw)+z*Math.cos(yaw)]
   const b=new Batch(y=>.86+.14*THREE.MathUtils.smoothstep(y,-7,7)), solids:Obstacle[]=[]
-  const k=attrezzi(b,ground,toWorld,base,solids), {gl,solid,walls,rng,railing}=k
+  const k=attrezzi(b,ground,toWorld,base,solids), {gl,solid,walls,rng}=k
   const jitter=(v:number)=>(rng()-.5)*v
 
   // ---- foot of the walls: nearly upright on the ditch to the north, a rubble batter elsewhere ----------
@@ -31,23 +32,25 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
       [portalEast,portalBack],east.point,...ring.slice(east.index)]
   }
   // Edge by edge, where the wall ends and how much its foot leans out: the LiDAR shows 70–76° on the slopes, the photographs an upright wall on the ditch.
-  const piede=(p:Point,q:Point):[number,number]=>{
+  type Piede=[y:number,lean:number,rocks:number]
+  const piede=(p:Point,q:Point):Piede=>{
     const m=lerp(p,q,.5)
-    if (m[1]<east+.5) return m[0]<-1?[-.55,.05]:[-.85,.05]
-    if (Math.hypot(m[0]-18,m[1]-36)<7) return [-1.3,.42]
-    return [-.35,m[1]>35?.2:.3]
+    if (m[1]<east+.5) return [-.85,.05,0]
+    if (m[1]<north+.5) return [-1.5,1.9,1]
+    if (Math.hypot(m[0]-18,m[1]-36)<7) return [-1.3,.42,0]
+    return [-.35,m[1]>35?.2:.3,0]
   }
   const mid:Point[]=[]
   {
     const s=Math.sign(area(plan)), n=plan.length, step=.95, feet=plan.map((p,i)=>piede(p,plan[(i+1)%n]))
     const en=plan.map((p,i):Point=>{const q=plan[(i+1)%n],l=Math.hypot(q[0]-p[0],q[1]-p[1]);return [(q[1]-p[1])/l*s,-(q[0]-p[0])/l*s]})
-    type Column={top:Point,bottom:Point,y:number,floor:number,dir:Point}
+    type Column={top:Point,bottom:Point,y:number,floor:number,dir:Point,rocks:number}
     const columns:Column[]=[]
-    const column=(top:Point,dir:Point,[y,lean]:[number,number])=>{
+    const column=(top:Point,dir:Point,[y,lean,rocks]:Piede)=>{
       let t=.05
       while (t<8 && y-t/lean>gl(top[0]+dir[0]*t,top[1]+dir[1]*t)) t+=.05
       const bottom:Point=[top[0]+dir[0]*t,top[1]+dir[1]*t]
-      columns.push({top,bottom,y,floor:Math.min(gl(...bottom)-.7,y-.3),dir})
+      columns.push({top,bottom,y,floor:Math.min(gl(...bottom)-.7,y-.3),dir,rocks})
     }
     plan.forEach((p,i)=>{
       const q=plan[(i+1)%n], before=plan[(i+n-1)%n], prev=en[(i+n-1)%n], next=en[i], a=feet[(i+n-1)%n], c=feet[i]
@@ -57,16 +60,16 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
         const fan=Math.max(1,Math.ceil(Math.acos(Math.min(1,Math.max(-1,prev[0]*next[0]+prev[1]*next[1])))/(Math.PI/10)))
         for (let j=0;j<=fan;j++) {
           const t=j/fan, d:Point=lerp(prev,next,t), l=Math.hypot(...d)||1
-          column(p,[d[0]/l,d[1]/l],[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t])
+          column(p,[d[0]/l,d[1]/l],[a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t,a[2]+(c[2]-a[2])*t])
         }
       } else { const m=1/Math.max(.5,1+prev[0]*next[0]+prev[1]*next[1]); column(p,[(prev[0]+next[0])*m,(prev[1]+next[1])*m],c) }
       const count=Math.max(1,Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/step))
       for (let j=1;j<count;j++) column(lerp(p,q,j/count),next,c)
     })
     const rows=Math.max(3,Math.ceil(Math.max(...columns.map(c=>c.y-c.floor))/1.8))
-    const grid=columns.map(c=>Array.from({length:rows+1},(_,r)=>{
-      const t=r/rows, edge=r===0||r===rows, p=lerp(c.top,c.bottom,t), push=edge?0:jitter(.2)
-      const tint=new THREE.Color(C.wall).lerp(new THREE.Color(0xc4bdac),t).lerp(new THREE.Color(C.moss),r>=rows-1?rng()*.4:rng()*.06)
+    const grid=columns.map((c,i)=>Array.from({length:rows+1},(_,r)=>{
+      const t=r/rows, edge=r===0||r===rows, p=lerp(c.top,c.bottom,t), push=edge?0:jitter(.2+.45*c.rocks)
+      const tint=new THREE.Color(C.wall).lerp(new THREE.Color(0xc4bdac),t).lerp(new THREE.Color(0x8d8775),columns[i].rocks*.85).lerp(new THREE.Color(C.moss),columns[i].rocks?rng()*.55:r>=rows-1?rng()*.4:rng()*.06)
       return {at:[p[0]+c.dir[0]*push,c.y+(c.floor-c.y)*t+(edge?0:jitter(.22)),p[1]+c.dir[1]*push] as Vec,color:tint.getHex()}
     }))
     grid.forEach((col,i)=>{
@@ -149,11 +152,8 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
       }
     }
   }
-  road([[50.3,61.9],[46.5,55.8],[43.2,50.43],[41.97,48.15],[41.15,44.65],[36.4,-9.6],[33.4,-49.7],[23.7,-65.9],[10,-76.3],[3.6,-86.7],[-.5,-89.4],[-3.6,-89.6],[-6.8,-87.5]],4.9,.95,[-1])
-  // Last stretch, as wide as a square, with a rope on iron posts above the slope: photo 133.
-  road([[-6.8,-87.5],[-4.6,-80],[-3.95,-73],[-4.3,-67.8],[-4.9,-60.2],[-5.3,-55]],9.2,.66,[])
-  const rope=[[.6,-58.6],[1,-63],[1,-68],[.7,-74]] as Point[]
-  rope.slice(1).forEach((q,i)=>railing(rope[i],q,gl(...rope[i]),.95,2.2,gl(...q),[[.55,.018],[.95,.018]],.035,C.steel))
+  road([[50.3,61.9],[46.5,55.8],[43.2,50.43],[41.97,48.15],[41.15,44.65],[36.4,-9.6],[33.4,-49.7],[23.7,-65.9],[10,-76.3],[3.6,-86.7],[-.5,-88.6],[-3.6,-88.4],[-5.6,-85.6]],4.9,.95,[-1])
+  salita(k)
 
   const group=b.flush()
   group.name='Castello normanno-svevo'

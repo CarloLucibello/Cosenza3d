@@ -50,6 +50,11 @@ COLUMNS, ROWS = -(-(X1 - X0) // CELL), -(-(Z1 - Z0) // CELL)
 
 KINDS = ["ignoto", "asfalto", "lastre", "cemento", "ghiaia", "terra", "erba", "incolto"]
 IGNOTO, ASFALTO, LASTRE, CEMENTO, GHIAIA, TERRA, ERBA, INCOLTO = range(8)
+# Ground hidden from the orthophoto or changed since, read on photographs: ditch and forecourt of the Castle, taken for asphalt.
+SOILS = [
+    (GHIAIA, [[-109, 305.4], [-111.1, 294.3], [-98, 291.7], [-97.4, 294.7], [-90.4, 293.4], [-89.1, 290], [-83.4, 288.9], [-81.4, 299], [-88.7, 299.9]]),
+    (TERRA, [[-109.8, 316.7], [-111.9, 305.9], [-88.7, 299.9], [-81.5, 299], [-80.9, 301.9], [-73.1, 301.4], [-71.7, 308.8]]),
+]
 CROWN = 255  # trees, shrubs and shade: the ground is not visible
 
 # Prototypes of the 1 m pixels in the space (3·V, 10·(g−r), 8·(g−b), 8·(r−b), 5·texture), named on crops of the orthophoto.
@@ -390,8 +395,10 @@ def wall_distance(houses):
 
 
 def surveyed(cells):
-    """A square seen in asphalt in the photographs stays so, although OpenStreetMap calls it a square and the rest are in slabs."""
+    """What the photographs show wins: a square in asphalt stays so, although OpenStreetMap calls it a square and the rest are in slabs."""
     ys, xs = np.mgrid[:ROWS, :COLUMNS] * CELL + CELL / 2
+    for kind, ring in SOILS:
+        cells = np.where(contains_xy(Polygon(ring), xs + X0, ys + Z0) & (cells != IGNOTO), kind, cells)
     for row in json.loads((ROOT / "scripts/piazzali-rilievi.json").read_text()):
         if row["kind"] == "asfalto":
             cells = np.where(contains_xy(Polygon(row["ring"], row.get("holes")), xs + X0, ys + Z0) & (cells != IGNOTO), ASFALTO, cells)

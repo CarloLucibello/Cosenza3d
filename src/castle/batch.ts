@@ -6,8 +6,8 @@ import { localPhoto } from '../places/foto.ts'
 import { sullaTavola, type Riquadro } from './tavola.ts'
 
 export type Vec = [number,number,number]
-export type Key = Stone|'roof'|'plain'|'soil'|'rubble'|'foto'
-const repeat:Record<Key,number>={foto:1,rubble:5,ashlar:3.2,banded:5,cobble:3.2,roof:4.8,plain:1,soil:6}
+export type Key = Stone|'roof'|'plain'|'soil'|'rubble'|'intonaco'|'foto'
+const repeat:Record<Key,number|[number,number]>={foto:1,rubble:5,intonaco:[8,3.5],ashlar:3.2,banded:5,cobble:3.2,roof:4.8,plain:1,soil:6}
 const keys=Object.keys(repeat) as Key[]
 const maps=new Map<Stone,THREE.CanvasTexture|null>()
 
@@ -33,15 +33,15 @@ const pietrame=()=>{
     material.color.setRGB(3.5,4.2,5.1)
     return material
   }
-  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map:localPhoto('castello-muro')})
-  material.color.setScalar(1.2)
+  return fotografato('castello-muro',1.35)
+}
+const fotografato=(nome:string,luce:number)=>{
+  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map:localPhoto(nome)})
+  material.color.setScalar(luce)
   return material
 }
-const tavola=()=>{
-  const material=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map:localPhoto('castello')})
-  material.color.setScalar(1.2)
-  return material
-}
+/** The photographs of the court were taken in full sun, those of the north side under clouds. */
+const luce:Record<Riquadro,number>={nord:1,torre:1,rudere:1,corte:.76}
 
 const sub=(a:Vec,b:Vec):Vec=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]]
 const cross=(a:Vec,b:Vec):Vec=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
@@ -58,12 +58,13 @@ export class Batch {
 
   get triangles() { return [...this.pos.values()].reduce((s,p)=>s+p.length/9,0) }
 
-  tri(key:Key,color:number|number[],a:Vec,b:Vec,c:Vec) {
+  tri(key:Key,color:number|number[],a:Vec,b:Vec,c:Vec,gain=1) {
+    if (key==='intonaco' && onPhone()) key='rubble'
     const p=this.pos.get(key)!, q=this.col.get(key)!
     ;[a,b,c].forEach((v,i)=>{
       p.push(...v)
       this.tint.setHex(Array.isArray(color)?color[i]:color)
-      const l=this.light(v[1])
+      const l=this.light(v[1])*gain
       q.push(this.tint.r*l,this.tint.g*l,this.tint.b*l)
     })
   }
@@ -82,7 +83,7 @@ export class Batch {
   /** Triangle of a wall that shows its photograph: `st` are the metres along the wall and the local height of the three corners. */
   foto(nome:Riquadro,out:Vec,p:[Vec,Vec,Vec],st:[[number,number],[number,number],[number,number]]) {
     const flip=dot(cross(sub(p[1],p[0]),sub(p[2],p[0])),out)<0, order=flip?[0,2,1]:[0,1,2]
-    this.tri('foto',0xffffff,p[order[0]],p[order[1]],p[order[2]])
+    this.tri('foto',0xffffff,p[order[0]],p[order[1]],p[order[2]],luce[nome])
     for (const i of order) this.uv.push(...sullaTavola(nome,st[i]))
   }
   /** Any Three.js geometry, already in place. */
@@ -103,7 +104,7 @@ export class Batch {
       const p=this.pos.get(key)!, c=this.col.get(key)!
       if (!p.length) continue
       const n=new Float32Array(p.length), uv=new Float32Array(p.length/3*2)
-      const R=repeat[key]
+      const [R,V]=[repeat[key]].flat(), H=V??R
       for (let i=0;i<p.length;i+=9) {
         const a:Vec=[p[i],p[i+1],p[i+2]], b:Vec=[p[i+3],p[i+4],p[i+5]], d:Vec=[p[i+6],p[i+7],p[i+8]]
         const m=cross(sub(b,a),sub(d,a)), len=Math.hypot(...m)||1
@@ -115,7 +116,7 @@ export class Batch {
           n.set(normal,i+j*3)
           const v:Vec=[p[i+j*3],p[i+j*3+1],p[i+j*3+2]]
           uv[(i/3+j)*2]=dot(v,t)/R
-          uv[(i/3+j)*2+1]=dot(v,s)/R
+          uv[(i/3+j)*2+1]=dot(v,s)/H
         }
       }
       if (key==='foto') uv.set(this.uv)
@@ -124,10 +125,11 @@ export class Batch {
       g.setAttribute('normal',new THREE.BufferAttribute(n,3))
       g.setAttribute('color',new THREE.Float32BufferAttribute(c,3))
       g.setAttribute('uv',new THREE.BufferAttribute(uv,2))
-      const map=key==='roof'||key==='soil'?surface(key):key==='plain'||key==='rubble'||key==='foto'?null:stoneMap(key)
-      const material=key==='rubble'?pietrame():key==='foto'?tavola():new THREE.MeshLambertMaterial({vertexColors:true,map,side:THREE.DoubleSide})
+      const map=key==='roof'||key==='soil'?surface(key):key==='plain'||key==='rubble'||key==='intonaco'||key==='foto'?null:stoneMap(key)
+      const material=key==='rubble'?pietrame():key==='intonaco'?fotografato('castello-intonaco',1.35):key==='foto'?fotografato('castello',1.5):new THREE.MeshLambertMaterial({vertexColors:true,map,side:THREE.DoubleSide})
       if (key==='roof') weather(material,'tiles')
       if (key==='ashlar'||key==='banded') weather(material,'plaster')
+      if (key==='ashlar') material.color.setScalar(1.25)
       if (key==='soil') material.color.setRGB(3.25,4.3,4.65)
       const mesh=new THREE.Mesh(g,material)
       mesh.name='castello-'+key

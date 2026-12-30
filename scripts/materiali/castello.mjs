@@ -1,5 +1,5 @@
 // node scripts/materiali/castello.mjs [cartella per le tavole in PNG]
-// Raddrizza le foto aperte del Castello: public/data/castello.webp (quattro fronti) e public/data/castello-muro.webp (pietrame ripetuto).
+// Raddrizza le foto aperte del Castello: public/data/castello.webp (quattro fronti), castello-muro.webp e castello-intonaco.webp (muri ripetuti).
 // Le copie a 1280 px del catalogo non bastano: usa gli originali di Wikimedia Commons, scaricati una volta in .cache/castello/.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -85,25 +85,25 @@ riquadro(...riquadri.torre, (s, q) => {
   const bordo = -7.75 + .13 * (11 - q), fuori = 1 - gradino(bordo, bordo + .25, s)
   return [[s, q, nord, 1 - fuori], [s + 3.5, q, nord, fuori]]
 })
-// L'albero e la pergola coprono due pezzi di muro.
+// L'albero e la pergola coprono due pezzi di muro: il muro libero fra il portale e la finestra, e quello più in alto.
 riquadro(...riquadri.corte, (s, q) => {
   const chioma = gradino(-5.5, -5.2, s) * (1 - gradino(5.6, 5.9, q)), pergola = (1 - gradino(-17.6, -17.3, s)) * (1 - gradino(1, 1.25, q))
-  return [[s, q, alto, (1 - chioma) * (1 - pergola)], [-5.2 - .72 * (s + 5.2), q, alto, chioma], [s < -19 ? s + 3 : s + 1.5, q + 2.2, alto, pergola]]
+  return [[s, q, alto, (1 - chioma) * (1 - pergola)], [-13.4 + (s + 5.5) % 3.5, q, alto, chioma], [s < -19 ? s + 3 : s + 1.5, q + 2.2, alto, pergola]]
 })
 riquadro(...riquadri.rudere, (s, q) => {
   const cassetta = (1 - gradino(1.95, 2.05, s)) * (1 - gradino(1.95, 2.05, q))
   return [[s, q, fasce, 1 - cassetta], [s + .92, q, fasce, cassetta]]
 })
 
-/** Pietrame del corpo ovest senza salti ai bordi: si toglie la luce larga, poi ogni lato si cuce lungo la linea dove i due lembi si somigliano di più. */
-function pietrame(lato, metri, [s0, y0]) {
-  const o = Math.round(lato * .16), n = lato + o, H = omografiaDaPosa(nord.camera, nord.size, { da: mondo(0, -35.6), a: mondo(-1, -35.6) }), m = new Float32Array(n * n * 3), px = metri / lato
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-    const s = s0 + (i + .5) * px, q = y0 - (j + .5) * px, feritoia = gradino(17.4, 17.7, s) * (1 - gradino(7, 7.3, q))
-    for (const [t, k] of [[s, 1 - feritoia], [s - 2.9, feritoia]]) if (k > 0) {
+/** Un pezzo di muro senza salti ai bordi, `metri` di larghezza e altezza: si toglie la luce larga, poi ogni lato si cuce lungo la linea dove i due lembi si somigliano di più. */
+function ripetuto(f, z, verso, [W, A], metri, [s0, y0], scegli) {
+  const ox = Math.round(W * .16), oy = Math.round(A * .16), w = W + ox, h = A + oy, H = omografiaDaPosa(f.camera, f.size, { da: mondo(0, z), a: mondo(-verso, z) }), m = new Float32Array(w * h * 3), px = metri / W
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+    const s = s0 + (i + .5) * px, q = y0 - (j + .5) * px
+    for (const [t, k] of scegli(s, q)) if (k > 0) {
       const p = applica(H, [t, corte + q]), d = applica(H, [t + px, corte + q])
-      campione(nord, p, Math.hypot(d[0] - p[0], d[1] - p[1]) / 2, rgb)
-      for (let c = 0; c < 3; c++) m[3 * (j * n + i) + c] += k * rgb[c]
+      campione(f, p, Math.hypot(d[0] - p[0], d[1] - p[1]) / 2, rgb)
+      for (let c = 0; c < 3; c++) m[3 * (j * w + i) + c] += k * rgb[c]
     }
   }
   const luce = (a, w, h) => {
@@ -120,10 +120,10 @@ function pietrame(lato, metri, [s0, y0]) {
       return lerp(lerp(blur[b * gw + a], blur[b * gw + a + 1], x - a), lerp(blur[(b + 1) * gw + a], blur[(b + 1) * gw + a + 1], x - a), y - b)
     }
   }
-  const piatta = luce(m, n, n)
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const k = 1 / piatta(i, j); for (let c = 0; c < 3; c++) m[3 * (j * n + i) + c] *= k }
+  const piatta = luce(m, w, h)
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const k = 1 / piatta(i, j); for (let c = 0; c < 3; c++) m[3 * (j * w + i) + c] *= k }
   // Cucitura: `at(t, i)` è il punto a distanza i dal bordo, `t` corre lungo il bordo.
-  const cuci = (lungo, at, lontano) => {
+  const cuci = (lungo, o, at, lontano) => {
     const e = new Float32Array(lungo * o)
     for (let t = 0; t < lungo; t++) for (let i = 0; i < o; i++) {
       let d = 0
@@ -136,10 +136,10 @@ function pietrame(lato, metri, [s0, y0]) {
       if (t) { const vicini = [-1, 0, 1].filter(q => i + q >= 0 && i + q < o); i += vicini.reduce((a, q) => e[(t - 1) * o + i + q] < e[(t - 1) * o + i + a] ? q : a) }
     }
   }
-  cuci(n, (t, i) => 3 * (t * n + i), (t, i) => 3 * (t * n + i + lato))
-  cuci(n, (t, i) => 3 * (i * n + t), (t, i) => 3 * ((i + lato) * n + t))
-  const out = new Float32Array(lato * lato * 4)
-  for (let j = 0; j < lato; j++) for (let i = 0; i < lato; i++) { for (let c = 0; c < 3; c++) out[4 * (j * lato + i) + c] = m[3 * (j * n + i) + c]; out[4 * (j * lato + i) + 3] = 255 }
+  cuci(h, ox, (t, i) => 3 * (t * w + i), (t, i) => 3 * (t * w + i + W))
+  cuci(w, oy, (t, i) => 3 * (i * w + t), (t, i) => 3 * ((i + A) * w + t))
+  const out = new Float32Array(W * A * 4)
+  for (let j = 0; j < A; j++) for (let i = 0; i < W; i++) { for (let c = 0; c < 3; c++) out[4 * (j * W + i) + c] = m[3 * (j * w + i) + c]; out[4 * (j * W + i) + 3] = 255 }
   return out
 }
 
@@ -154,4 +154,7 @@ function salva(nome, dati, w, h, qualita) {
   console.log(nome, w + '×' + h, Math.round(bytes.length / 1000) + ' kB', 'media', media.join(' '))
 }
 salva('castello', tavola, L, A, 86)
-salva('castello-muro', pietrame(1024, 5, [13.35, 9.2]), 1024, 1024, 84)
+// Corpo ovest a nord, con la feritoia coperta dal muro accanto.
+salva('castello-muro', ripetuto(nord, -35.6, 1, [1024, 1024], 5, [13.35, 9.2], (s, q) => { const k = gradino(17.4, 17.7, s) * (1 - gradino(7, 7.3, q)); return [[s, 1 - k], [s - 2.9, k]] }), 1024, 1024, 84)
+// Muro della corte sopra il portale.
+salva('castello-intonaco', ripetuto(alto, -12.9, -1, [1024, 448], 8, [-19.9, 9], s => [[s, 1]]), 1024, 448, 84)

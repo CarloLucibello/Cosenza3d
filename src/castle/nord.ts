@@ -36,13 +36,15 @@ export function alaNord(k: Attrezzi) {
     for (const u of [4.62, 8.52, 12.1]) quoin(N, u, 0, spring, u > 12 ? .5 : 1.1, .03)
     flat(N, 'plain', C.plaster, [[24.6, 8.1], [24.6, 9.05], [14, 12.33], [12.3, 11.5], [12.3, 11.1], [14, 11.4]], .03)
   }
-  fbox(N, 'ashlar', C.ash, .9, 5.35, -.5, .02, 0, .1)
+  fbox(N, 'ashlar', C.ash, .9, 12.9, -.5, .02, 0, .1)
+  // The foot of the wall that the photographs cut off, down to the rocks of the ditch.
+  flat(N, 'intonaco', 0xc9bfad, [[1, -1.8], [24.6, -1.8], [24.6, -.6], [1, -.6]], 0)
 
   // Barrel vaults behind the arches, stone for the depth of the front wall and plaster beyond.
   const stoneEnd = north + .75, steps = 14
   for (const [u, w] of arcate) {
     const x = -u, radius = w / 2
-    for (const [z0, z1, key, color] of [[north, stoneEnd, 'ashlar', 0xe2d9c6], [stoneEnd, portalBack, 'plain', 0xd6cfc0]] as [number, number, Key, number][]) {
+    for (const [z0, z1, key, color] of [[north, stoneEnd, 'ashlar', C.soffit], [stoneEnd, portalBack, 'plain', C.vault]] as [number, number, Key, number][]) {
       for (let j = 0; j < steps; j++) {
         const [a, c] = [Math.PI * j / steps, Math.PI * (j + 1) / steps], p = (t: number, z: number): Vec => [x + Math.cos(t) * radius, spring + Math.sin(t) * radius, z]
         b.face(key, color, [-Math.cos((a + c) / 2), -Math.sin((a + c) / 2), 0], p(a, z0), p(c, z0), p(c, z1), p(a, z1))
@@ -50,16 +52,16 @@ export function alaNord(k: Attrezzi) {
       for (const s of [-1, 1]) b.face(key, color, [-s, 0, 0], [x + s * radius, 0, z0], [x + s * radius, 0, z1], [x + s * radius, spring, z1], [x + s * radius, spring, z0])
     }
     if (phone) for (const s of [-1, 1]) fbox(frame([x + s * radius, north], [-s, 0]), 'ashlar', C.ash, s < 0 ? -.75 : 0, s < 0 ? 0 : .75, spring - .2, spring, 0, .06)
-    flat(N, 'plain', 0xb9b0a0, arch(u, 0, w, spring + radius, false, 12), portalBack - north > 0 ? -(portalBack - north) : 0)
+    flat(N, 'plain', C.back, arch(u, 0, w, spring + radius, false, 12), portalBack - north > 0 ? -(portalBack - north) : 0)
     const z = -34.5
     bar([x, 3.32, z], [x, spring + radius, z], .011)
     for (const [r, y0, y1, color] of [[.15, 3.21, 3.32, C.iron], [.094, 2.94, 2.99, C.iron], [.078, 2.99, 3.21, 0xe8ac62]]) k.box('plain', color, x - r, x + r, y0, y1, z - r, z + r)
     for (const a of [-1, 1]) for (const c of [-1, 1]) bar([x + a * .093, 2.99, z + c * .093], [x + a * .139, 3.21, z + c * .139], .012)
   }
   const [door] = arcate[1], back = north - portalBack
-  flat(N, 'ashlar', 0xb09a83, arch(door, 2.85, 1.88, 1.6), back + .02)
-  fbox(N, 'ashlar', C.ash, door - 1.1, door + 1.1, .02, 2.88, back - .1, back + .07)
-  fbox(N, 'plain', 0xd1c7b1, door - .94, door + .94, .15, 2.66, back + .08, back + .14)
+  flat(N, 'ashlar', 0x7d7060, arch(door, 2.85, 1.88, 1.6), back + .02)
+  fbox(N, 'ashlar', 0x9a8f7e, door - 1.1, door + 1.1, .02, 2.88, back - .1, back + .07)
+  fbox(N, 'plain', 0x8f8474, door - .94, door + .94, .15, 2.66, back + .08, back + .14)
   cap('ashlar', C.path, rect(-12.3, -1, north, portalBack), .02)
   for (const [u, w] of [arcate[0], arcate[2]]) {
     const a: Point = [-u - w / 2, north + .12], c: Point = [-u + w / 2, north + .12]
@@ -69,24 +71,24 @@ export function alaNord(k: Attrezzi) {
 
   // ---- roofs --------------------------------------------------------------------------------------
   const tiles = (color: number, up: Vec, ...p: Vec[]) => b.face('roof', color, up, ...p)
-  const gronda = (a: Vec, c: Vec) => bar([a[0], a[1] - .07, a[2]], [c[0], c[1] - .07, c[2]], .07, C.gutter)
+  const gronda = (a: Vec, c: Vec) => bar([a[0], a[1] - .06, a[2]], [c[0], c[1] - .06, c[2]], .045, C.gutter)
   const ridge = 13.62, ridgeZ = -23.2, eaveN = 10.12, eaveS = 9.92
   tiles(C.tile, [0, 1, -.3], [-12.45, eaveN, north - .35], [-1, eaveN, north - .35], [-1, ridge, ridgeZ], [-12.45, ridge, ridgeZ])
-  tiles(C.tile, [0, 1, .3], [-12.95, eaveS, court + .32], [4.35, eaveS, court + .32], [4.35, ridge, ridgeZ], [-12.95, ridge, ridgeZ])
+  tiles(C.tile, [0, 1, .3], [-13.05, eaveS, court + .32], [4.35, eaveS, court + .32], [4.35, ridge, ridgeZ], [-13.05, ridge, ridgeZ])
   gronda([-12.4, eaveN, north - .37], [-1.05, eaveN, north - .37]); gronda([-13.05, eaveS, court + .34], [3.35, eaveS, court + .34])
   b.face('rubble', C.wall, [1, 0, 0], [4.2, 9.7, court], [4.2, 9.7, ridgeZ], [4.2, ridge - .05, ridgeZ], [4.2, eaveS + .05, court])
   k.box('roof', 0xb59d89, -12.9, 4.3, ridge - .06, ridge + .12, ridgeZ - .16, ridgeZ + .16)
-  // The west block falls to the west. Its ridge runs askew, as the LiDAR shows.
+  // The west block falls to the west. Its ridge runs askew, as the LiDAR shows, and reaches the plastered east side at the courtyard.
   tiles(C.tileOld, [-.3, 1, 0], [-24.85, 8.97, north - .2], [-22.75, 9.86, court + .2], [-13.1, 12.95, court + .2], [-14, 12.38, north - .2])
-  tiles(C.tileOld, [.3, 1, 0], [-14, 12.38, north - .2], [-13.1, 12.95, court + .2], [-12.55, 12.7, court + .2], [-11.95, 11.33, north - .2])
-  b.face('plain', C.plaster, [1, 0, 0], [-12.3, 9.9, north], [-12.75, 9.9, court], [-12.75, 12.75, court], [-12.3, 11.5, north])
+  tiles(C.tileOld, [.3, 1, 0], [-14, 12.38, north - .2], [-13.05, 12.95, court + .2], [-11.95, 11.33, north - .2])
+  b.face('plain', C.plaster, [1, 0, 0], [-12.3, 9.9, north], [-13.05, 9.7, court], [-13.05, 12.9, court], [-12.3, 11.5, north])
   const ovest: Point[] = [[-24.6, north], [-22.5, court]]
   const W = facing(ovest[0], ovest[1], [-12, -24])
   b.face('rubble', C.wall, [W.F.n[0], 0, W.F.n[1]], [ovest[0][0], -1.2, ovest[0][1]], [ovest[1][0], -.6, ovest[1][1]], [ovest[1][0], 9.93, ovest[1][1]], [ovest[0][0], 9.05, ovest[0][1]])
   for (const u of [5, 14.5]) opening(W.F, u, 5.6, .7, 1.7, { rim: .14 })
 
   // ---- block with the two large windows ------------------------------------------------------------
-  const low = 11.05, high = 15.72, top = -24
+  const low = 11.05, high = 15.95, top = -23.4, se = 8.4
   const monofora = (u: number, y: number): Foro => ({ ring: arch(u, y, 1.42, 2.62), fondo: arch(u, y + .06, .92, 2.33), depth: .38, reveal: 'torre', back: 'torre' })
   const bassa = (u: number, y: number): Foro => ({ ring: arch(u, y, 1.24, 1.02, false, 7).map(([s, q]): UV => [s, Math.min(q, y + 1.02)]), depth: .3, reveal: 'torre', back: 'torre' })
   parete(E, 'torre', [[-7.9, -.9], [1, -.9], [1, low], [-7.9, low]], [monofora(-1.6, 2.68), monofora(-5.77, 3.5), bassa(-1.62, .1), bassa(-5.68, .13)])
@@ -102,9 +104,9 @@ export function alaNord(k: Attrezzi) {
   // sides above the roofs around it
   b.face('ashlar', C.ash, [-1, 0, 0], [-1, -1.2, east], [-1, -.6, north + .02], [-1, low + .26, north + .02], [-1, low, east])
   b.face('rubble', C.wall, [-1, 0, 0], [-1, 9.9, north], [-1, 9.9, top], [-1, high, top], [-1, low + .26, north])
-  b.face('rubble', C.wall, [1, 0, 0], [7.9, 10.2, east], [7.9, 10.2, top], [7.9, high, top], [7.9, low, east])
-  b.face('rubble', C.wall, [0, 0, 1], [-1, 9.7, top], [7.9, 9.7, top], [7.9, high, top], [-1, high, top])
-  tiles(C.tile, [0, 1, -.3], [-1.18, low - .12, east - .35], [8.08, low - .12, east - .35], [8.08, high + .04, top + .1], [-1.18, high + .04, top + .1])
+  b.face('rubble', C.wall, [1, 0, 0], [7.9, 10.2, east], [se, 9.7, top], [se, high, top], [7.9, low, east])
+  b.face('rubble', C.wall, [0, 0, 1], [-1, 9.7, top], [se, 9.7, top], [se, high, top], [-1, high, top])
+  tiles(C.tile, [0, 1, -.3], [-1.18, low - .12, east - .35], [8.08, low - .12, east - .35], [se + .18, high + .04, top + .1], [-1.18, high + .04, top + .1])
   gronda([-1.15, low - .12, east - .37], [8.05, low - .12, east - .37])
   bar([-1.12, low - .2, east + .3], [-1.12, .1, east + .3], .055, C.gutter)
 
@@ -130,7 +132,7 @@ export function alaNord(k: Attrezzi) {
   const portico = rect(-12.3, 4.2, north, court), [x0, x1] = passaggio
   solids.push({ ring: portico.map(toWorld), top: base + ridge, overhead: true })
   solid([[-12.3, north], [x0, north], [x0, portalBack], [x1, portalBack], [x1, north], [4.2, north], [4.2, court], [-12.3, court]], 10.4)
-  solid(rect(-1, 7.9, east, top), high)
+  solid([[-1, east], [7.9, east], [se, top], [-1, top]], high)
   solid(ne, terrace + .6)
   solid(sud, 9.8)
 }

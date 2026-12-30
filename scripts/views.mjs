@@ -62,7 +62,7 @@ async function gameView(page, value) {
 async function photoView(page, view) {
   const [width,height]=view.size
   await page.setViewportSize({width,height})
-  await page.evaluate(async ({pose,fov,roll=0})=>{
+  await page.evaluate(async ({pose,fov,roll=0,centro,size})=>{
     const {camera,flight,scene,visit}=window.sim
     if (!camera) throw new Error('Esegui npm run build per aggiornare la modalità di cattura')
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
@@ -72,6 +72,9 @@ async function photoView(page, view) {
     flight.pose=position
     flight.step=()=>{}
     camera.fov=fov
+    // A photograph straightened afterwards has its optical centre away from the middle of the frame.
+    if (centro) camera.setViewOffset(...size,(.5-centro[0])*size[0],(.5-centro[1])*size[1],...size)
+    else camera.clearViewOffset()
     camera.updateProjectionMatrix()
     // Keep vegetation culling in sync with the photographic camera across visits.
     const update=window.sim.beforePhoto ??=scene.onBeforeRender

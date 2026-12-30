@@ -18,22 +18,22 @@ export function parete({ da, a }) {
   return { lunghezza, asse, fuori, punto, coordinate }
 }
 
-/** The camera of the game: Euler angles in the order YXZ, square pixels, optical centre in the middle of the frame. */
-export function ottica({ pose: [x, y, z, azimut, inclinazione], fov, roll = 0 }, [w, h]) {
+/** The camera of the game: Euler angles in the order YXZ, square pixels. `centro` is the optical centre as a fraction of the frame: photographs with their verticals straightened have it away from the middle. */
+export function ottica({ pose: [x, y, z, azimut, inclinazione], fov, roll = 0, centro: [cu, cv] = [.5, .5] }, [w, h]) {
   const [ay, ax, az] = [-azimut, inclinazione, roll].map(v => v * rad)
   const [a, b, c, d, e, f] = [Math.cos(ax), Math.sin(ax), Math.cos(ay), Math.sin(ay), Math.cos(az), Math.sin(az)]
   const right = [c * e + d * f * b, a * f, c * f * b - d * e], up = [d * e * b - c * f, a * e, d * f + c * e * b], back = [a * d, -b, a * c]
   const fuoco = h / 2 / Math.tan(fov * rad / 2), centro = [x, y, z]
   const matrice = v => {
     const depth = -dot(v, back)
-    return [fuoco * dot(v, right) + w / 2 * depth, -fuoco * dot(v, up) + h / 2 * depth, depth]
+    return [fuoco * dot(v, right) + w * cu * depth, -fuoco * dot(v, up) + h * cv * depth, depth]
   }
   const pixel = p => {
     const [u, v, depth] = matrice(sub(p, centro))
     return depth > 0 ? [u / depth, v / depth] : null
   }
   const raggio = ([u, v]) => {
-    const p = (u - w / 2) / fuoco, q = -(v - h / 2) / fuoco
+    const p = (u - w * cu) / fuoco, q = -(v - h * cv) / fuoco
     return [0, 1, 2].map(i => right[i] * p + up[i] * q - back[i])
   }
   return { centro, fuoco, matrice, pixel, raggio }

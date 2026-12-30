@@ -29,22 +29,23 @@ export function corte(k: Attrezzi) {
   for (let i = 0; i < 3; i++) k.box('ashlar', C.ash, -15.65, -13.55, 0, .5 - i * .165, court, court + .4 + .34 * i)
 
   // ---- lawn, raised strip to the west, paving along the east wall ---------------------------------
+  // The ground of the survey rises towards the curb and towards the east wall: the strips stay a little above it.
   const lawn = .1, raised = .62, z0 = -10.1, z1 = 18.4
   const curb: Point[] = [[-14.7, -9.4], [-15.3, 4], [-14.7, z1]]
-  cap('soil', C.grass, [[-14.7, z0], [-1.55, z0], [-1.4, z1], ...[...curb].reverse()], lawn)
+  k.strisce('soil', C.grass, [[-15.4, .5], [-12.5, .3], [-10, .16], [-7.5, lawn], [-1.45, lawn]], z0, z1)
   cap('soil', C.grass, [[-23.6, -9.4], ...curb, [-23.4, z1]], raised)
-  cap('cobble', C.gravel, [[-22.6, court], [3.35, court], [3.35, z0], [-14.7, z0], [-14.7, -9.4], [-23.6, -9.4]], lawn + .02)
-  curb.slice(1).forEach((q, i) => prism('ashlar', C.ash, ring4(curb[i], q, .4), -.2, raised + .03))
-  prism('ashlar', C.ash, ring4([-23.4, -9.4], [-14.6, -9.4], .35), -.2, raised + .03)
-  cap('cobble', 0xc9c0ae, [[-1.55, z0], [.6, z0], [.35, z1], [-1.4, z1]], lawn + .01)
-  cap('ashlar', C.path, [[.6, z0 - 2.6], [2.2, z0 - 2.6], [1.75, z1], [.35, z1]], lawn + .04)
-  cap('soil', C.grass, [[2.2, z0], [3.35, z0], [3.35, z1], [1.75, z1]], lawn)
+  k.strisce('cobble', C.gravel, [[-22.6, .47], [-16, .47], [-13, .32], [-10, .2], [-7, .14], [3.35, .14]], court, z0 + .02)
+  for (const [i, q] of curb.slice(1).entries()) prism('rubble', C.curb, ring4(curb[i], q, .4), -.2, raised + .03)
+  prism('rubble', C.curb, ring4([-23.4, -9.4], [-14.6, -9.4], .35), -.2, raised + .03)
+  k.strisce('cobble', C.gravel, [[-1.5, lawn + .02], [.45, .17]], z0, z1)
+  k.strisce('ashlar', C.path, [[.45, .19], [1.95, .24]], z0 - 2.6, z1)
+  k.strisce('soil', C.grass, [[1.95, .22], [3.4, .34]], z0, z1)
   k.box('plain', 0x5d4d42, -12.1, -4.4, lawn, lawn + .1, -11.9, -10.2)
 
   // ---- the tree by the north-east arch: a dense evergreen crown on a bare trunk ----------------------
   {
-    const [x, z] = toWorld([-2.85, -3.6]), albero = plant(x, base + .05, z, kinds.broadleaf, 72, rng, 1, 26)
-    albero[7] *= .72; albero[8] *= .8; albero[9] *= .7
+    const [x, z] = toWorld([-2.85, -3.6]), albero = plant(x, base + .05, z, kinds.broadleaf, 74, rng, 1, 30)
+    albero[6] = .52; albero[7] *= .95; albero[8] *= 1; albero[9] *= .8
     addPlants([albero])
     solid(rect(-3.05, -2.65, -3.8, -3.4), 3); solids.push({ ring: rect(-4.6, -1.1, -5.4, -1.9).map(toWorld), top: base + 7, overhead: true })
   }
@@ -54,10 +55,10 @@ export function corte(k: Attrezzi) {
     const z = -8.2, F = frame([0, z], [0, 1]), w = 3.4, u = 1.35, spring = 4, top = 6.5
     const sommo: UV[] = [[3.35, 6.6], [2.2, 6.42], [1, 6.55], [-.2, 6.35], [-1.3, 6.5], [-2.2, 6.3]]
     const ring = arch(u, 0, w, spring + w / 2, false, 12)
-    k.slab('rubble', C.wall, F, [[-2.2, -.1], [3.35, -.1], ...sommo], [ring], .7)
+    k.slab('intonaco', C.light, F, [[-2.2, -.1], [3.35, -.1], ...sommo], [ring], .7)
     k.archRing(F, u, 0, w, spring + w / 2, .32)
     fbox(F, 'ashlar', C.ash, -2.05, -.35, 0, 4.7, 0, .1); fbox(F, 'ashlar', C.ash, -2.15, -.3, 4.7, 5, 0, .18); fbox(F, 'ashlar', C.ash, -2.15, -.3, 0, .5, 0, .16)
-    walls('rubble', C.wall, rect(-2.2, -.35, court, z), -.1, top - .1)
+    walls('intonaco', C.light, rect(-2.2, -.35, court, z), -.1, top - .1)
     cap('cobble', C.gravel, rect(-2.2, 3.35, court, z), top - .1)
     const steps = 10, r = w / 2, c = z - .7
     for (let j = 0; j < steps; j++) {
@@ -99,7 +100,13 @@ export function corte(k: Attrezzi) {
     k.slab('rubble', C.wall, T, outline.map(([s, y]): UV => [-s, y]).reverse(), vani.map(f => f.ring.map(([s, y]): UV => [-s, y])), .02)
     cresta.slice(1).forEach(([s, y], i) => {
       const [t, q] = cresta[i]
-      b.face('rubble', 0xcfc8b6, [0, 1, 0], [-t, q, rudere], [-s, y, rudere], [-s, y, rudere + spesso], [-t, q, rudere + spesso])
+      // Broken top: each piece is a ridge of loose stones, higher in the middle and a little off line.
+      const n = Math.max(1, Math.round((s - t) / .55)), m = rudere + spesso / 2
+      for (let j = 0; j < n; j++) {
+        const [u, v] = [t + (s - t) * j / n, t + (s - t) * (j + 1) / n], [a, c] = [q + (y - q) * j / n, q + (y - q) * (j + 1) / n], h = .06 + rng() * .3, P: Vec = [-(u + v) / 2 + (rng() - .5) * .3, (a + c) / 2 + h, m + (rng() - .5) * .4]
+        const ring: Vec[] = [[-u, a, rudere], [-v, c, rudere], [-v, c, rudere + spesso], [-u, a, rudere + spesso]]
+        ring.forEach((p, i) => { const r = ring[(i + 1) % 4]; b.face('rubble', i ? 0xc2baa6 : 0xd6cebc, [0, 1, 0], p, r, P) })
+      }
     })
     for (const [a, c, h] of [[1.05, 12, 6.9], [14.2, 20.7, 5.3]]) solid(rect(-c, -a, rudere, rudere + spesso), h)
     solids.push({ ring: rect(-14.2, -12, rudere, rudere + spesso).map(toWorld), top: base + 5, overhead: true })

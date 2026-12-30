@@ -21,8 +21,8 @@ const metri=v=>v===null?'–':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2).repl
 /** The camera to judge a pair from: the measured one of its photograph if there is one, otherwise that of the manifest, which is an estimate. */
 export function inquadratura(coppia,fronti=frontiMisurati()) {
   const suoi=fronti.filter(f=>f.foto.sha256===coppia.foto.sha256), misurata=suoi[0]?.foto
-  const {pose,fov,roll=0}=misurata?.camera??coppia.camera, size=misurata?.size??coppia.camera.size, k=LATO/Math.max(...size)
-  return {id:coppia.id,misurata:Boolean(misurata),fronti:suoi,scatto:coppia.scatto,camera:{pose,fov,roll,size:size.map(v=>Math.round(v*k))}}
+  const {pose,fov,roll=0,centro}=misurata?.camera??coppia.camera, size=misurata?.size??coppia.camera.size, k=LATO/Math.max(...size)
+  return {id:coppia.id,misurata:Boolean(misurata),fronti:suoi,scatto:coppia.scatto,camera:{pose,fov,roll,...centro&&{centro},size:size.map(v=>Math.round(v*k))}}
 }
 
 const area=([a,b,c,d])=>(c-a)*(d-b), unione=(r,q)=>[Math.min(r[0],q[0]),Math.min(r[1],q[1]),Math.max(r[2],q[2]),Math.max(r[3],q[3])]

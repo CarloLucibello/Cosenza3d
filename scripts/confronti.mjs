@@ -13,11 +13,11 @@ const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').r
 const gioco = 'https://carlolucibello.github.io/cosenza3d-play/gioca.html'
 
 function cameraValida(camera) {
-  const { pose, size, fov, roll = 0 } = camera ?? {}
+  const { pose, size, fov, roll = 0, centro = [.5, .5] } = camera ?? {}
   return Array.isArray(pose) && pose.length === 5 && pose.every(Number.isFinite)
     && contains(city, pose[0], pose[2]) && pose[1] >= 180 && pose[1] <= 550 && Math.abs(pose[4]) <= 90
     && Array.isArray(size) && size.length === 2 && size.every(n => Number.isSafeInteger(n) && n > 0)
-    && Number.isFinite(fov) && fov > 0 && fov < 180 && Number.isFinite(roll)
+    && Number.isFinite(fov) && fov > 0 && fov < 180 && Number.isFinite(roll) && Array.isArray(centro) && centro.length === 2 && centro.every(Number.isFinite)
 }
 
 export function leggiCoppie(zones = catalogo()) {
