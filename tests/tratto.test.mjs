@@ -64,6 +64,17 @@ test('Un tratto si indica con le coordinate, un luogo, una via o una coppia',asy
   assert.deepEqual(daCamera({pose:[0,240,0,90,0],size:[100,100],fov:90},10).map(v=>+v.toFixed(1)),[0,-7.1,10,7.1])
 })
 
+test('Un tratto distingue le identità della stessa sagoma e legge le sostituzioni del modello',async ()=>{
+  const via=await rettangolo('via-isonzo'), clinica=await rettangolo('E000030'), vicino=await rettangolo('E000026')
+  assert.ok(touches(clinica,[[-454,-683]]) && !touches(vicino,[[-454,-683]]))
+  assert.ok(via[0]<vicino[0] && via[2]>clinica[2])
+  assert.ok(touches(await rettangolo('E000001'),[[121,70]]))
+  assert.ok(touches(await rettangolo('E006464'),[[29,-3257]]))
+  assert.ok(touches(await rettangolo('collegamento/planetario'),[[310,-824]]))
+  await assert.rejects(rettangolo('cantieri'),/Più modelli/)
+  await assert.rejects(rettangolo('E999999'),/Edificio assente/)
+})
+
 test('Restano le case vicine e i luoghi interi, le altre passano allo sfondo',()=>{
   const house=(id,x)=>({id,ring:[[x,0],[x+5,0],[x+5,5]],h:9}), none={buildings:[],context:[]}
   const data={buildings:[house('a-0',0),house('b-0:1',90),house('b-0:2',400),house('c-0',600)],link:{...none,buildings:[house('d-0',20),house('e-0',900)],context:[[[],4]]},

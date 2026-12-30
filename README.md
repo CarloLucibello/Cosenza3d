@@ -183,6 +183,8 @@ Per misurare quanto si ripetono i [fronti generati entro 100 m di strada](docs/p
 
 Il [registro degli edifici](docs/ontologia.md) collega le parti della scena a edifici e complessi, alle foto e al [confronto catastale](docs/catasto/README.md). Per controllarlo esegui `node --experimental-strip-types scripts/registro.mjs`. Un ID provvisorio segnala che resta da verificare quali volumi appartengono allo stesso edificio.
 
+Per costruire un’[anteprima del tratto](docs/foto-citta/README.md#anteprima-del-tratto) attorno all’ex clinica Santoro usa `npm run tratto -- E000030`.
+
 ## Stato della demo
 
 L’area esplorabile copre **circa 23,1 km²** e include il centro storico, Corso Mazzini, Piazza Bilotti, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise, Rende da Commenda a Villaggio Europa, Casali e il cimitero. Il rilievo della valle continua oltre il limite di volo. Oltre al Duomo e al Castello, puoi raggiungere San Domenico, San Francesco di Paola, Palazzo Arnone e il Teatro Rendano dalla mappa.
