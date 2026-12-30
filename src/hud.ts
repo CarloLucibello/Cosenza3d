@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { cityPosition, rad } from './geo.ts'
 import { city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
-import { type Flight, type Pose, duration, insideArea, tourPose } from './flight.ts'
+import { departure, type Flight, type Pose, duration, insideArea } from './flight.ts'
 import { controls } from './input.ts'
 import { updateTo } from './aggiornamento.ts'
 import { type chart, corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
@@ -69,7 +69,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   const lesson=tutorial(()=>!!flight.walker,touch)
   const reticle=el('reticle')
   const view=el<HTMLCanvasElement>('map')
-  let labels=true, measuring=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
+  let labels=true, outside=false, measuring=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
   let notice='', noticeUntil=0
   let samples:number[]|null=null
   const sizes=new Map<string,number>()
@@ -96,7 +96,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (dialog.open) dialog.close()
     lastMap=lastUpdate=-Infinity
   }
-  function jump(t:number|Pose=0) {
+  function jump(t:number|Pose=departure) {
     go(t)
     arrive()
   }
@@ -127,9 +127,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     else jump()
   }
   function changeMode() {
-    const p=flight.pose, origin=tourPose(0)
+    const p=flight.pose
     if(flight.walker) jump(p)
-    else if(Math.hypot(p.x-origin.x,p.z-origin.z)<1) walkFrom()
+    else if(Math.hypot(p.x-departure.x,p.z-departure.z)<1) walkFrom()
     else land({...p,pitch:1})
   }
   function endMeasure() {
@@ -137,7 +137,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     flight.elapsed=flight.paused=null
   }
   function measure() {
-    jump()
+    jump(0)
     flight.elapsed=0
     samples=[]
     sizes.clear()
@@ -350,6 +350,12 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (e.code==='KeyF') void fullscreen()
   })
 
+  /** While the drone is seen from outside only the levers and one sentence are on show. */
+  function introduce(active:boolean) {
+    outside=active
+    ui.classList.toggle('outside',active)
+  }
+
   const pin = new THREE.Vector3()
   function update(now:number,dt:number) {
     if (ui.hidden) return
@@ -370,7 +376,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       walking=!!flight.walker
       ui.classList.toggle('measuring',measuring)
       ui.classList.toggle('walking',walking)
-      text('mode',walking?'A piedi':measuring?'In prova':'Volo libero')
+      text('mode',walking?'A piedi':measuring?'In prova':'Drone in volo')
       ui.querySelector('.brand use')!.setAttribute('href',walking?'#i-walk':'#i-drone')
       const button=el('walk'), goal=walking?'Passa in volo':'Passa a piedi'
       button.innerHTML=svg(walking?'drone':'walk')+'<span>'+(walking?'Vola':'A piedi')+'</span>'
@@ -378,14 +384,17 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       button.setAttribute('aria-label',goal)
       text('meter-title',walking?'Percorsi':'Quota')
       el('meter-icon').innerHTML='<use href="#i-'+(walking?'walk':'height')+'"/>'
-      const stick=el('right-stick'), label=walking || measuring?'Guarda intorno':'Quota e rotazione'
+      const stick=el('right-stick'), label=walking || measuring?'Guarda intorno':'Sali, scendi e gira'
       stick.querySelector('span')!.textContent=label
       stick.setAttribute('aria-label','Leva · '+label)
+      stick.querySelector('use')!.setAttribute('href',walking || measuring?'#i-four':'#i-climb')
       el('resume').innerHTML=svg('play')+(walking?'Riprendi la passeggiata':'Riprendi il volo')
       el('route').hidden=!measuring
       lastMap=lastUpdate=-Infinity
     }
-    if (!rotate.open && !dialog.open) lesson.update(dt,!measuring)
+    // Screen readers speak a sentence that changes while it is on show.
+    text('caption',outside?'Stai pilotando un drone sopra Cosenza':'')
+    if (!rotate.open && !dialog.open && !outside) lesson.update(dt,!measuring,flight)
     const p=flight.pose
     if (!walking) {
       const horizonY=(1+Math.tan(p.pitch*rad)*camera.projectionMatrix.elements[5])*50
@@ -439,5 +448,5 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       updateTo(version,address)
     }
   }
-  return { update, input, offerUpdate, say:notify, paused:()=>dialog.open }
+  return { update, input, introduce, offerUpdate, say:notify, paused:()=>dialog.open }
 }
