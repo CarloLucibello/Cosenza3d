@@ -26,6 +26,9 @@ export const hazeShader=/* glsl */`
 /** 0 by day, 1 when lamps and windows are lit, in between at dusk and dawn. Every shader may ask for it by name. */
 export const night=uniform<number>('notte')
 night.value=0
+/** The shares of windows and of shops with the light on. */
+export const awake=uniform<THREE.Vector2>('luci-accese')
+awake.value=new THREE.Vector2()
 /** What is left of the light of a clear sky, 1 by day: for the reflections of the panorama and the colours that no lamp lights. */
 export const skylight=uniform<THREE.Color>('cielo-luce')
 skylight.value=new THREE.Color(1,1,1)

@@ -23,7 +23,7 @@ export function survey() {
   const alberi=existsSync(root+'public/data/alberi.bin')?readTrees(data('alberi.bin')):undefined
   const shrubs=existsSync(root+'public/data/verde-basso.bin')?JSON.parse(gunzipSync(data('verde-basso.bin')).toString()):undefined
   const cameras=JSON.parse(readFileSync(root+'docs/riferimenti/confronti/issue-61.json','utf8')).map(({camera})=>camera)
-  return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,stalls,prospetti,alberi,shrubs,cameras}
+  return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,stalls,prospetti,alberi,shrubs,cameras,lights:json('luci-valle')}
 }
 
 /**

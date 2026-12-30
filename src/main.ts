@@ -15,6 +15,7 @@ import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { leafLevels, leafTexture } from './foglie.ts'
+import { lightStreets, streetLamps } from './luci.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './map.ts'
 import { work } from './officina.ts'
@@ -217,10 +218,13 @@ async function start() {
   const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
   layStreets(roadTables)
   hideSky()
+  lightStreets()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
   const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
   scene.add(...readLights(index))
+  const lamps=streetLamps(scene,renderer,mobile,async ()=>(await worker.read(files.luci)).streams['long:16'])
+  if (query.has('check')) await lamps.ready()
   uniform('verde-rami').value=branches
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
@@ -333,6 +337,7 @@ async function start() {
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
     light(x,z,renderer.shadowMap,now,blocks)
+    lamps.update(camera.position,camera)
     if (now-asked>120) {
       blocks.update(camera.position)
       asked=now

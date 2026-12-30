@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import {surface,weather} from './materials.ts'
+import {distantWindows,surface,weather} from './materials.ts'
 import { center } from './areas.ts'
 
 type Point = [number, number];
@@ -188,9 +188,9 @@ export function addContext(scene: THREE.Object3D, context: Block[], ground: (x: 
     addContextBuilding(batch, ring, height, ground, seeded(i + 1), tolerance, small, colours);
   }
 
-  const material = weather(new THREE.MeshLambertMaterial({ vertexColors: true, map:surface('modern'), side: THREE.DoubleSide }),'plaster')
+  const material = distantWindows(weather(new THREE.MeshLambertMaterial({ vertexColors: true, map:surface('modern'), side: THREE.DoubleSide }),'plaster'))
   // Beyond `far` the windows are lost in the pixels: the walls take their average colour.
-  const bare = weather(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),'plaster')
+  const bare = distantWindows(weather(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }),'plaster'))
   for (const batch of zones.values()) {
     if (!batch.indices.length) continue;
     if (coarseOnly) {

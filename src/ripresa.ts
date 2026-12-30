@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Levels } from './blocchi/flusso.ts'
-import { glowward, haze, hazeShader } from './foschia.ts'
+import { glowward, haze, hazeShader, night } from './foschia.ts'
 
 type Shade=ReturnType<typeof import('./daylight.ts').daylight>['shade']
 
@@ -96,11 +96,16 @@ const finish=/* glsl */`
   uniform sampler2D frame;
   uniform mat4 viewToWorld;
   uniform vec3 sun;
-  uniform float seconds;
+  uniform float seconds, night;
   ${hazeShader}
 
   // Contrast around middle grey, on the luminance so that colours keep their tint, then a shoulder that reaches white only in full sun.
   vec3 expose(vec3 rgb) {
+    if (night>0.) {
+      // In the dark the eye loses the colours and leans to blue.
+      float dim=dot(rgb,vec3(.2126,.7152,.0722));
+      rgb=mix(rgb,dim*vec3(.7,.93,1.55),.5*night*(1.-smoothstep(.012,.09,dim)));
+    }
     vec3 light=max(vec3(0.),rgb-.003);
     float grey=max(dot(light,vec3(.2126,.7152,.0722)),1e-4);
     light*=1.05*pow(grey*1.05/.18,.22);
@@ -200,7 +205,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   }:null
   const quad=pass(finish,ao?{FILTER_AO:1}:{TAPS:24,REFLECTIONS:1},{
     frame:{value:target.texture},mask:{value:ao?.target.texture},
-    viewToWorld:{value:camera.matrixWorld},sun:{value:glowward},seconds:clock,...haze
+    viewToWorld:{value:camera.matrixWorld},sun:{value:glowward},seconds:clock,night,...haze
   })
   const screen=new THREE.Camera()
   // Sees nothing: it only redraws the shadow map, around the same point of view.

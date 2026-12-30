@@ -4,8 +4,9 @@ import { addAnnex } from './duomo/annex.ts'
 import { Builder, materials } from './duomo/build.ts'
 import { addChurch } from './duomo/church.ts'
 import { addFacade } from './duomo/facade.ts'
-import { origin, portalY, toWorld, yaw } from './duomo/plan.ts'
+import { origin, portalY, squareWorld, toWorld, yaw } from './duomo/plan.ts'
 import { addSquare } from './duomo/square.ts'
+import { riflettori } from './lampade.ts'
 
 export function addDuomo(scene: THREE.Scene, ground: Ground): Obstacle[] {
   const base = portalY // landing in front of the portals, LiDAR
@@ -18,6 +19,7 @@ export function addDuomo(scene: THREE.Scene, ground: Ground): Obstacle[] {
   group.position.set(origin[0], base, origin[1])
   group.rotation.y = yaw
   scene.add(group)
+  riflettori([squareWorld(-13, 4), squareWorld(13, 4)], ground, { step: 5, radius: 8, strength: .66 })
   return solids.map(({ ring, top, holes, tread, ...rest }) => ({
     ...rest,
     tread: typeof tread === 'function' ? (x: number, z: number) => base + tread(x, z) : tread,

@@ -3,6 +3,7 @@ import { instances, sectors, type Spot } from './instances.ts'
 import { weather } from './materials.ts'
 import { type Ground, type Network, type Point, type Obstacle, dist, random } from './geo.ts'
 import { deckProfile, deckSurface, type Deck } from './walk/deck.ts'
+import { accendi } from './lampade.ts'
 import { fromBridge, stairLevel, stairs } from './lungofiume.ts'
 
 type Vec = [number, number, number]
@@ -262,6 +263,7 @@ function hangingLamp(batch:Batch, path:Path, yAt:(s:number)=>number, s:number, s
   const curl=Array.from({length:6},(_,i):Point=>[.34+.2*Math.cos(i*1.05),high-1.2+.2*Math.sin(i*1.05)])
   for(let i=1;i<6;i++) beam(batch,p(...curl[i-1]),p(...curl[i]),.03,.035,castIron)
   const at=p(1.38,0), h=y+high-1.5
+  accendi('street',[at[0],h-.7,at[2]])
   turned(batch,at,[[.03,h],[.05,h-.12],[.14,h-.2],[.33,h-.4]],castIron)
   turned(batch,at,[[.3,h-.4],[.15,h-.95]],glass)
   turned(batch,at,[[.17,h-.93],[.08,h-1.03],[0,h-1.12]],castIron)
@@ -271,6 +273,7 @@ function hangingLamp(batch:Batch, path:Path, yAt:(s:number)=>number, s:number, s
 function standingLamp(batch:Batch, path:Path, yAt:(s:number)=>number, s:number, t:number, foot:number) {
   const y=yAt(s)+foot, p=(along:number,h:number)=>position(path,s+along,t,y+h)
   turned(batch,p(0,0),[[.17,y],[.15,y+.1],[.08,y+.2],[.085,y+.55],[.05,y+.68],[.042,y+1.95],[.08,y+2.02],[.03,y+2.1],[.05,y+2.2],[.02,y+2.26]],castIron)
+  accendi('globe',p(0,2.6))
   const arm:Point[]=[[0,2.22],[.13,2.3],[.19,2.46],[.21,2.7]]
   for(const side of [-1,1]) for(let i=1;i<arm.length;i++) beam(batch,p(side*arm[i-1][0],arm[i-1][1]),p(side*arm[i][0],arm[i][1]),.03,.035,castIron)
   turned(batch,p(0,0),[[.19,y+2.64],[.25,y+2.7],[.19,y+2.86],[.07,y+2.93],[.04,y+3],[0,y+3.06]],castIron,8)

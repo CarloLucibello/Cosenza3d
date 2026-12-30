@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Building } from '../../buildings.ts'
+import { accendi } from '../../lampade.ts'
 import { lift, planeHeight, roofBreaks } from '../../roofs.ts'
 import { frame, offset, type P2, type P3 } from '../kit.ts'
 import { dir } from '../nord/chiese.ts'
@@ -133,6 +134,7 @@ export function furniture({ kit, obstacles, ground, mobile }: Draw) {
     const [x, z] = f.p2(u, v), y = ground(x, z)
     kit.add('smooth:3b3d40', new THREE.CylinderGeometry(.06, .09, 4.2, mobile ? 5 : 7), new THREE.Matrix4().makeTranslation(x, y + 2.1, z))
     const lanterns = mobile ? 2 : 4
+    accendi('globe', [x, y + 4.3, z], { radius: 15 })
     for (let i = 0; i < lanterns; i++) {
       const a = i * Math.PI * 2 / lanterns + .4
       kit.add('smooth:e8e4d6', new THREE.BoxGeometry(.26, .36, .26), new THREE.Matrix4().makeTranslation(x + Math.cos(a) * .42, y + 4.3, z + Math.sin(a) * .42))

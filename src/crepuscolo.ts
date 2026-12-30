@@ -22,10 +22,10 @@ export const fullDay=28
 
 // By altitude of the sun, from the middle of the night to full day, which the caller supplies.
 const keys:[number,Hour][]=[
-  [-18,{sky:[.075,.105,.2],ground:[.034,.036,.052],zenith:[.0022,.0042,.013],horizon:[.011,.0145,.028],glow:[.011,.0145,.028],lit:[.017,.019,.029],shade:[.007,.009,.017],
-    near:[.0065,.0095,.021],far:[.016,.019,.033],glare:[0,0,0],dusk:1,mirror:[.013,.016,.031]}],
-  [-12,{sky:[.09,.13,.25],ground:[.042,.045,.067],zenith:[.0035,.0075,.024],horizon:[.015,.021,.044],glow:[.034,.033,.056],lit:[.022,.024,.04],shade:[.009,.012,.024],
-    near:[.009,.014,.033],far:[.021,.027,.052],glare:[.006,.005,.004],dusk:1,mirror:[.02,.026,.052]}],
+  [-18,{sky:[.06,.086,.17],ground:[.034,.033,.044],zenith:[.0025,.0052,.0165],horizon:[.029,.028,.04],glow:[.029,.028,.04],lit:[.022,.02,.026],shade:[.007,.008,.015],
+    near:[.0075,.0095,.02],far:[.028,.027,.039],glare:[0,0,0],dusk:1,mirror:[.013,.016,.031]}],
+  [-12,{sky:[.082,.118,.235],ground:[.042,.043,.062],zenith:[.0035,.0075,.024],horizon:[.024,.026,.046],glow:[.034,.033,.056],lit:[.022,.024,.04],shade:[.009,.012,.024],
+    near:[.009,.013,.029],far:[.026,.028,.048],glare:[.006,.005,.004],dusk:1,mirror:[.02,.026,.052]}],
   [-7,{sky:[.15,.22,.42],ground:[.075,.08,.12],zenith:[.011,.025,.08],horizon:[.044,.062,.14],glow:[.34,.14,.075],lit:[.13,.075,.1],shade:[.026,.035,.075],
     near:[.024,.037,.09],far:[.058,.075,.155],glare:[.2,.07,.0],dusk:1,mirror:[.055,.07,.14]}],
   [-3,{sky:[.38,.44,.72],ground:[.18,.17,.23],zenith:[.036,.07,.19],horizon:[.17,.165,.29],glow:[.85,.31,.09],lit:[.6,.22,.17],shade:[.085,.09,.165],
@@ -45,4 +45,12 @@ export function hourAt(altitude:number,day:Hour):Hour {
   const [[a,from],[b,to]]=[list[after-1],list[after]], t=clamp((altitude-a)/(b-a),0,1)
   const between=(x:number|Rgb,y:number|Rgb)=>typeof x==='number'?x+((y as number)-x)*t:x.map((v,i)=>v+((y as Rgb)[i]-v)*t)
   return Object.fromEntries(Object.entries(from).map(([name,value])=>[name,between(value,to[name as keyof Hour])])) as unknown as Hour
+}
+
+// Hour, share of the windows and share of the shops with the light on.
+const awake:[number,number,number][]=[[0,.17,.22],[1,.08,.18],[2.5,.035,.16],[5,.04,.16],[6.5,.2,.2],[8,.22,.5],[16,.3,.8],[18.5,.4,.92],[20.5,.46,.75],[22,.38,.4],[23,.27,.28],[24,.17,.22]]
+/** How many windows and shops are lit at an hour of the clock, from 0 to 24. Each keeps its own order: those that go out last are always the same. */
+export function awakeAt(hour:number):[windows:number,shops:number] {
+  const after=Math.max(1,awake.findIndex(([h])=>h>=hour)), [[a,...from],[b,...to]]=[awake[after-1],awake[after]], t=clamp((hour-a)/(b-a),0,1)
+  return [from[0]+(to[0]-from[0])*t,from[1]+(to[1]-from[1])*t]
 }

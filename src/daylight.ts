@@ -1,6 +1,6 @@
 import * as THREE from 'three'
-import { fullDay, hourAt, type Hour } from './crepuscolo.ts'
-import { glowward, haze, night, skylight, sunward as direction } from './foschia.ts'
+import { awakeAt, fullDay, hourAt, type Hour } from './crepuscolo.ts'
+import { awake, glowward, haze, night, skylight, sunward as direction } from './foschia.ts'
 import { moonAt, sunAt } from './sun.ts'
 import { uniform } from './ricette.ts'
 
@@ -98,8 +98,8 @@ const evening=/* glsl */`
       sky+=stars*(disc*(.35+.55*seas)*(1.-smoothstep(.0075-edge,.0075+edge,off))+vec3(.55,.68,1.)*(.06*exp(-off*24.)+.016*exp(-off*5.)));
     }
     sky=mix(sky,puff,cloud*.9);
-    // As far as the last mountains the air has the colour that it has on them.
-    vec3 mist=hazeFar+hazeGlare*pow(beam,6.);
+    // Close to the horizon the colour comes near to that of the air in front of the last mountains.
+    vec3 mist=mix(hazeFar+hazeGlare*pow(beam,6.),low,.45);
     return mix(mist,sky,smoothstep(-.012,mix(.105,.05,dusk),d.y));
   }
 `
@@ -222,7 +222,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       sun.intensity=4.3*exposure*smoothstep(height,.5,5.5)
     } else {
       sun.color.setRGB(.62,.76,1)
-      sun.intensity=.5*smoothstep(-height,5.5,14)
+      sun.intensity=.34*smoothstep(-height,5.5,14)
     }
     day.sky=above.map(v=>2.2*exposure*v) as typeof blank
     day.ground=below.map(v=>2.2*exposure*v) as typeof blank
@@ -249,6 +249,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     tone.stars.value=1-smoothstep(height,-13,-5)
     tone.heavens.value.setFromMatrix4(turn.makeRotationAxis(pole,hour*Math.PI/12))
     night.value=1-smoothstep(height,-5,1)
+    awake.value.set(...awakeAt(hour))
     moved=true
   }
   setTime(hour)

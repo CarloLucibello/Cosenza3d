@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 import { paintInsegne, paintPalazzi } from './facciate.ts'
-import { fragmentBody, fragmentDeclarations, reflectedSky, shadowAtOpening, vertexBody, vertexDeclarations } from './prospettoShader.ts'
+import { fragmentBody, fragmentDeclarations, reflectedSky, roomLight, shadowAtOpening, vertexBody, vertexDeclarations } from './prospettoShader.ts'
 import { patch, uniform } from './ricette.ts'
 import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
@@ -285,8 +285,67 @@ function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.panorama=uniform('panorama')
   shader.uniforms.panoramaOffset=uniform('panorama-offset')
   shader.uniforms.skylight=uniform('cielo-luce')
-  shader.fragmentShader=reflectedSky+shader.fragmentShader
+  shader.uniforms.night=uniform('notte')
+  shader.uniforms.awake=uniform('luci-accese')
+  shader.fragmentShader=roomLight+reflectedSky+shader.fragmentShader
 }
+
+// Which window of a wall a point belongs to, from its place in the world: storeys of 3.2 m and bays of 3.3 m.
+const windowPlace=/* glsl */`
+varying vec3 vLit;
+float litHash(vec2 p) { vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+vec2 windowAt() {
+  vec3 out_=normalize(vNormal)*mat3(viewMatrix);
+  return vec2(dot(vLit.xz,normalize(vec2(out_.z,-out_.x)+1e-5))/3.3,vLit.y/3.2);
+}
+`
+function placed(shader:THREE.WebGLProgramParametersWithUniforms,more='') {
+  shader.uniforms.night=uniform('notte')
+  shader.uniforms.awake=uniform('luci-accese')
+  shader.vertexShader='varying vec3 vLit;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLit=(modelMatrix*vec4(transformed,1.)).xyz;')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+roomLight).replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\n'+windowPlace+more)
+}
+
+/** Panes modelled one by one: at night some have the light on, or with `shop` most of them until closing time. */
+export const litPanes=patch('vetri-accesi',(material:THREE.MeshPhongMaterial,shop:boolean)=>{
+  material.onBeforeCompile=shader=>{
+    placed(shader)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if (night>0.) {
+        vec2 at=${shop?'vec2(windowAt().x/2.6,0.)':'windowAt()'}, who=floor(at);
+        float own=litHash(who+${shop?'5.':'11.'}), lit=roomLit(own,${shop?'awake.y':'awake.x'});
+        totalEmissiveRadiance+=lit*${shop?'diffuseColor.rgb*vec3(2.1,1.8,1.4)':'roomTone(litHash(who+41.))*(.34+.3*fract(at.y))'};
+      }`)
+  }
+  material.customProgramCacheKey=()=>'vetri-accesi-'+shop
+})
+
+/** Walls without windows that stand for houses seen from afar: at night they show the lights of the windows, as many as the pixels can tell apart. */
+export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambertMaterial)=>{
+  const before=material.onBeforeCompile, key=material.customProgramCacheKey()
+  material.onBeforeCompile=(shader,renderer)=>{
+    before.call(material,shader,renderer)
+    placed(shader,`
+      vec3 windowLights(vec2 at,float scale) {
+        vec2 who=floor(at/scale);
+        float own=litHash(who+scale), lit=1.-smoothstep(awake.x-.02,awake.x,own);
+        // Many windows in one pixel are never all dark, nor all lit.
+        return roomTone(litHash(who+41.))*mix(lit,awake.x*(.3+1.4*own*own*2.),clamp((scale-1.)/6.,0.,1.));
+      }`)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if (night>0.) {
+        vec3 out_=normalize(vNormal)*mat3(viewMatrix);
+        if (abs(out_.y)<.4) {
+          vec2 at=windowAt(), wide=fwidth(at), f=fract(at);
+          float level=max(0.,log2(1.3*max(wide.x,wide.y))), low=floor(level);
+          vec3 many=mix(windowLights(at,exp2(low)),windowLights(at,exp2(low+1.)),level-low);
+          float pane=mix(step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)*2.6,.42,smoothstep(.12,.45,max(wide.x,wide.y)));
+          totalEmissiveRadiance+=night*many*pane;
+        }
+      }`)
+  }
+  material.customProgramCacheKey=()=>key+'-finestre'
+})
 
 /** The same moving sky as on the generated windows, for individual glass panes. */
 export const glazing=patch('vetrata',(material:THREE.MeshLambertMaterial)=>{
