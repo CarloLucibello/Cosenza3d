@@ -42,10 +42,18 @@ Foto di [Sharon Hahn Darlin](https://commons.wikimedia.org/wiki/File:Cosenza,_Ca
 
 La rotella ingrandisce la foto, trascinandola la sposti, `0` la rimette intera.
 
+### Fronti bassi da verificare
+
+In **Muri**, la Regia disegna a tratteggio le aperture a terra confermate da due foto. Controlla che il contorno tocchi la base, la gronda e i due estremi del muro. Se sposti gli angoli o cambi lato, i tratteggi della misura iniziale spariscono. **Va bene** resta disattivato finché i piani alti sono da determinare. Se la foto mostra un piano in più, puoi indicarlo con **+** dove l’altezza lo consente. Altrimenti salta o scarta la proposta. Il piano terra resta al generatore.
+
+La prova riguarda muri alti fra 2,40 e 9,50 m quando manca una lettura ordinaria. Richiede quote LiDAR, posa sicura, visuale libera e due foto allineate che comprendano il muro intero con un margine dell’1% del lato corto. Le stesse due viste devono confermare almeno due aperture, distanti fra loro almeno 2 m. I centri devono concordare entro 60 cm, con punteggio almeno 0,5 e senza dubbi su tipo, bordi o ostacoli. Almeno una porta, vetrina o serranda deve essere alta almeno 1,60 m e avere la soglia entro 55 cm dalla base.
+
+Per proporre un primo piano servono almeno due aperture alte, ben separate dal piano terra, allineate e compatibili con la gronda. Una finestra isolata lascia il conto in sospeso. Queste proposte richiedono sempre la verifica individuale. Le prove su [cinque lati di Loreto e via Misasi](../tests/serie-bassi.test.mjs) usano le sagome reali e aperture simulate.
+
 ## Che cosa fa da sola
 
 1. **Legge.** Quando approvi un invio scarica le copie di revisione, trova le aperture con SAM 3.1, cerca da dove è stata scattata ogni foto confrontandola con sagome e quote LiDAR, e ricava piani e campate. Un invio di due foto richiede circa mezzo minuto. Le foto del [catalogo](riferimenti/README.md) si leggono quando non ci sono invii.
-2. **Confronta.** Se due foto dello stesso muro concordano, il muro porta l’etichetta **Due foto concordano** e si può approvare insieme agli altri confermati.
+2. **Confronta.** Se il lettore ordinario conferma le file complete e tutte le aperture che finirebbero nel gioco, il muro porta l’etichetta **Due foto concordano** e si può approvare insieme agli altri confermati. Se concordano i piani ma manca il riscontro su qualche apertura, compare **Serie da verificare**.
 3. **Scarta il rumore.** Con una sola foto un muro arriva in coda se ha almeno tre aperture su almeno metà dei piani. Per un invio senza letture buone resta al massimo una proposta, segnata **Lettura incerta**.
 4. **Lascia stare i modelli dedicati.** Un muro già disegnato a mano non entra in coda. La Regia lo dice nella nota dell’invio.
 5. **Ordina le vie.** Conta i metri di facciata senza foto né modello e dà più peso a ciò che è vicino a Corso Mazzini. Le vie scelte compaiono in **Fotografa la città**, sulla mappa e come scorciatoie.

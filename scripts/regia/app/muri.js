@@ -77,11 +77,14 @@ export function paginaMuri(ctx) {
     // One pixel of the screen in pixels of the photo: the corners are as large as a finger at any zoom.
     const largo = innerWidth > STRETTO, px = Math.max((vista[2] - vista[0]) / (largo ? innerWidth - 410 : innerWidth - 20), (vista[3] - vista[1]) / (largo ? innerHeight - 100 : innerWidth * .9))
     const contorno = s('polygon', { class: 'contorno', points: punti(card.angoli) })
-    const aperture = card.aperture.map(a => s('polygon', { class: 'apertura', 'data-tipo': a.tipo, 'data-scelta': attiva && trovaApertura(card, applica(inversa, attiva)) === a, points: punti(QUADRO.map(([i, j]) => P([a.s + (i - .5) * a.larghezza, j ? a.alto : a.basso]))) }, s('title', {}, TIPI[a.tipo])))
+    const terra = card.propostaBassa?.pianoTerra.aperture ?? []
+    const vertici = a => punti(QUADRO.map(([i, j]) => P([a.s + (i - .5) * a.larghezza, j ? a.alto : a.basso])))
+    const indizi = terra.map(a => s('polygon', { class: 'soglia', points: vertici(a) }, s('title', {}, 'Piano terra da verificare')))
+    const aperture = card.aperture.map(a => s('polygon', { class: 'apertura', 'data-tipo': a.tipo, 'data-scelta': attiva && trovaApertura(card, applica(inversa, attiva)) === a, points: vertici(a) }, s('title', {}, TIPI[a.tipo])))
     const angoli = card.angoli.map(([u, v], i) => s('g', { 'data-angolo': i }, s('circle', { class: 'presa', cx: u, cy: v, r: px * 24 }), s('circle', { class: 'angolo', cx: u, cy: v, r: px * 8.5 })))
     const svg = s('svg', { class: 'muro', viewBox: [vista[0], vista[1], vista[2] - vista[0], vista[3] - vista[1]].join(' '), role: 'img', 'aria-label': 'Foto con il contorno del muro e le aperture lette' },
       s('image', { href: `/api/muri/${scheda.id}/foto`, width: w, height: hh, preserveAspectRatio: 'none' }), contorno,
-      ...card.piani.slice(1).map(p => { const [a, b] = [P([0, p.da]), P([lunghezza, p.da])]; return s('line', { class: 'piano', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }) }), ...aperture, ...angoli)
+      ...card.piani.slice(1).map(p => { const [a, b] = [P([0, p.da]), P([lunghezza, p.da])]; return s('line', { class: 'piano', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }) }), ...indizi, ...aperture, ...angoli)
 
     let presa = null
     const pixel = e => { const m = svg.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [p.x, p.y] }
@@ -159,16 +162,18 @@ export function paginaMuri(ctx) {
     const scelta = attiva && trovaApertura(card, applica(proiezione(card).inversa, attiva))
     const piani = n => { attiva = null; cambia({ piani: n }) }
     const strumenti = h('div', { class: 'strumenti' },
-      h('div', { class: 'contatore' }, h('button', { type: 'button', 'aria-label': 'Un piano in meno', disabled: n <= 1, onclick: () => piani(n - 1) }, '−'), h('output', {}, `${n} + terra`), h('button', { type: 'button', 'aria-label': 'Un piano in più', disabled: n >= massimo, onclick: () => piani(n + 1) }, '+')),
+      h('div', { class: 'contatore' }, h('button', { type: 'button', 'aria-label': 'Un piano in meno', disabled: n <= 1, onclick: () => piani(n - 1) }, '−'), h('output', {}, n ? `${n} + terra` : 'Piani da verificare'), h('button', { type: 'button', 'aria-label': 'Un piano in più', disabled: n >= massimo || card.muro.alto - card.muro.basso < 4.9, onclick: () => piani(n + 1) }, '+')),
       scelta && h('div', {}, ...TASTI.map((t, i) => h('button', { type: 'button', title: `Tasto ${i + 1}`, 'aria-pressed': String(scelta.tipo === t), onclick: () => ritocca(attiva, t) }, TIPI[t])), h('button', { type: 'button', class: 'toglie', title: 'Tasto Canc', onclick: () => ritocca(attiva, null) }, 'Togli')),
       storia.length > 0 && h('div', {}, h('button', { type: 'button', onclick: annulla }, 'Annulla ritocco')))
     const approva = h('button', { type: 'button', class: 'primario', disabled: !!problema, onclick: () => decidi('approva') }, 'Va bene')
     const { origine } = scheda
+    const giudizio = scheda.propostaBassa ? 'Fronte basso da verificare' : scheda.serie && scheda.fiducia === 'media' ? 'Serie da verificare' : FIDUCIA[scheda.fiducia]
     ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena' }, foto(), strumenti), h('div', { class: 'lato' },
       h('section', { class: 'scheda' },
         h('h1', {}, scheda.via ?? origine.titolo),
-        h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, FIDUCIA[scheda.fiducia]), h('span', {}, conta(card.aperture.length, 'apertura', 'aperture'))),
-        h('div', { class: 'riquadro' }, h('h3', {}, 'Così nel gioco'), facciata()),
+        h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, giudizio), n > 0 && h('span', {}, conta(card.aperture.length, 'apertura', 'aperture'))),
+        card.propostaBassa && h('p', {}, 'Controlla base e gronda. In tratteggio, ' + conta(card.propostaBassa.pianoTerra.aperture.length, 'apertura', 'aperture') + ' a terra. Nel gioco passano solo i piani alti.'),
+        n > 0 && h('div', { class: 'riquadro' }, h('h3', {}, 'Così nel gioco'), facciata()),
         h('div', { class: 'riquadro' }, h('h3', {}, 'Se il lato è sbagliato, tocca quello giusto'), pianta()),
         problema ? h('p', { class: 'errore' }, problema) : h('p', { class: 'tenue' }, 'Trascina gli angoli gialli sul muro. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.'),
         certi > 1 && h('button', { type: 'button', onclick: sicuri }, `Approva i ${certi} confermati da due foto`),
