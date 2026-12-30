@@ -46,9 +46,7 @@
     "mausoleo-greco": {
       "nome": "Mausoleo Greco (cappella neogotica di Francesco Jerace)",
       "tipo": "isolato",
-      "sagome": [
-        "ef53cdc94e55407a-0"
-      ],
+      "edificio": "E000005",
       "gioco": [
         1010,
         380,
@@ -107,10 +105,7 @@
     "terrazze": {
       "nome": "Edificio a terrazze rivestito di pietra",
       "tipo": "isolato",
-      "sagome": [
-        "87656e3bc55f4da7-0",
-        "87656e3bc55f4da7-1"
-      ],
+      "edificio": "E000006",
       "gioco": [
         868,
         372,

@@ -203,12 +203,7 @@
     "battista": {
       "nome": "Chiesa di San Giovanni Battista",
       "tipo": "luogo",
-      "sagome": [
-        "c5c06c3f9fdf4022-0:1",
-        "c5c06c3f9fdf4022-0:2",
-        "c5c06c3f9fdf4022-0:3",
-        "c5c06c3f9fdf4022-1"
-      ],
+      "edificio": "E000034",
       "punto": [
         -65,
         470

@@ -6,11 +6,7 @@
     "chiesa": {
       "nome": "Chiesa di San Francesco di Paola e fabbricati annessi",
       "tipo": "luogo",
-      "sagome": [
-        "9ad9ec5d3f2445cb-1",
-        "9ad9ec5d3f2445cb-2",
-        "9ad9ec5d3f2445cb-3"
-      ],
+      "complesso": "E006470",
       "gioco": [
         76,
         269,

@@ -6,9 +6,7 @@
   "municipio": {
    "nome": "Municipio di Rende",
    "tipo": "isolato",
-   "sagome": [
-    "07caab6d1e02440c-0"
-   ],
+   "edificio": "E000014",
    "gioco": [
     -1436,
     187,
@@ -25,9 +23,7 @@
   "san-carlo": {
    "nome": "Chiesa di San Carlo Borromeo",
    "tipo": "isolato",
-   "sagome": [
-    "45428579f0aa4a7e-0"
-   ],
+   "edificio": "E000015",
    "gioco": [
     -1455,
     190,

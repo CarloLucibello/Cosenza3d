@@ -4,7 +4,7 @@ import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
 import { creditName, downloadCollection, sendCollection } from './invio-serie.ts'
 import { gameHref, readReference, readView } from './links.ts'
-import { approvedPhotos, missingText, photoCoverage, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
+import { approvedPhotos, missingText, photoCoverage, refersToOneBuilding, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
 import { collectionClient, collectionEnabled, watchSession } from './raccolta.ts'
 import { bytes, consentFor, drafts, maxBytes, maxShots, modes, newConsent, regroup, steps, type Collection, type Fix, type Mode, type Series, type Shot } from './serie.ts'
@@ -578,7 +578,7 @@ function applyAddress() {
   if (ref?.startsWith('settore-')) sector = map!.showSector(ref.slice(8))
   else if (ref) {
     const place = map!.showPlace(ref)
-    const outlines = place ? map!.buildingsOf(place.id) : []
+    const outlines = place && refersToOneBuilding(place) ? map!.buildingsOf(place.id) : []
     draft.hint = place?.id
     if (outlines.length === 1) selection = outlines[0]
   }
