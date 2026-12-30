@@ -142,16 +142,17 @@ vec3 groundNear(vec2 p, out float luma, float dist) {
 /** The ground beyond the sheets: the pixels of its photograph are 3 to 6 m wide, and up close they need some grain of their own. */
 const valleyShader=/* glsl */`
 vec3 valleyGround(vec3 c, vec2 p, float dist) {
-  float woody=1.-smoothstep(.1,.17,dot(c,vec3(.2126,.7152,.0722)));
+  float light=dot(c,vec3(.2126,.7152,.0722)), woody=1.-smoothstep(.1,.17,light);
+  // Asphalt and yards have hardly any colour. The compressed photograph turns some of them purple: they go back to grey.
+  float grown=max(smoothstep(.2,.5,1.-c.b/max(max(c.r,c.g),.01)),smoothstep(1.05,1.3,c.g/max(c.r,.01)));
+  c=mix(light*vec3(1.05,1.02,.89),c,grown);
   float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
   float crowns=(n2(p*.16+1.7)-.5)*.5+(n2(p*.42+8.3)-.5)*.35;
   float close=1.-smoothstep(350.,1500.,dist);
   if (close>0.) {
     // Tufts and bare patches, which break the wide pixels of the photograph.
     float tuft=n2(p*.36+4.1)*.5+n2(p*1.05+2.3)*.3+n2(p*2.9)*.2*(1.-smoothstep(200.,600.,dist))-.5;
-    // Asphalt and yards, which have hardly any colour, stay even.
-    float grown=smoothstep(.1,.4,1.-c.b/max(max(c.r,c.g),.01));
-    c*=1.+(1.-woody)*(.2+.8*grown)*close*tuft*vec3(.8,.62,.88);
+    c*=1.+(1.-woody)*close*tuft*mix(vec3(.18),vec3(.8,.62,.88),grown);
   }
   return c*(1.+woody*crowns*(.45+far)*(.4+far));
 }

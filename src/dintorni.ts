@@ -136,9 +136,10 @@ export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,groun
   const foliage=distantCrowns(new THREE.MeshLambertMaterial())
   const matrix=new THREE.Matrix4(), turn=new THREE.Quaternion(), up=new THREE.Vector3(0,1,0), tint=new THREE.Color(), reach=mobile?800:1500
   const wanted=trees.filter(([x,z])=>inset(city,x,z)>-reach-100 && (!mobile || rand()<.6))
-  // On computers the trees of the city change at the same distances.
-  const [fine,plain]=mobile?[new THREE.IcosahedronGeometry(1,0),new THREE.OctahedronGeometry(1,0)]:[new THREE.IcosahedronGeometry(1,1),new THREE.IcosahedronGeometry(1,0)]
-  const change=mobile?400:480, shapes=[{model:ball(fine),range:change},{model:ball(plain),beyond:change,range:reach}]
+  // Fewer and fewer faces with the distance. On computers the trees of the city change at 480 m too.
+  const steps:[THREE.BufferGeometry,number][]=mobile?[[new THREE.IcosahedronGeometry(1,0),400],[new THREE.OctahedronGeometry(1,0),reach]]
+    :[[new THREE.IcosahedronGeometry(1,1),480],[new THREE.IcosahedronGeometry(1,0),850],[new THREE.OctahedronGeometry(1,0),reach]]
+  const shapes=steps.map(([model,range],i)=>({model:ball(model),range,...i?{beyond:steps[i-1][1]}:{}}))
   for (const list of squares(wanted,mobile?750:500,([x,z])=>[x,z])) {
     const poses=list.map(([x,z,h,r])=>{
       const wide=r*(mobile?1.15:1), foot=h*.16
