@@ -31,8 +31,6 @@ Con le due foto dell’8 marzo 2026 raddrizzate sui muri, la piazza ha ora i suo
 - **Case pesca, corallo e gialla a nord-est**: tre case affiancate, di 2, 3 e 2 piani sopra i negozi. Muri e confini cadono circa 2 m a est della sagoma EUBUCCO, e la casa pesca prosegue almeno 2 m oltre il suo spigolo. Piani e gronde sono misurati sulla foto e tornano con il LiDAR (15, 20 e 14 m).
 - **Casa crema d’angolo e palazzo a balconi curvi a sud-est**: la prima è lunga circa 16 m, con bugne agli spigoli; il numero dei petali del secondo è stimato.
 
-La foto [`kennedy-monumento-2026`](../riferimenti/indice.md) non è stata usata: ha i segni di una schermata di panoramica stradale (croce di navigazione a terra, giunture sfocate) e non ha autore né licenza.
-
 ## LiDAR
 Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,05 m, medio 1,80 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
 
