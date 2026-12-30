@@ -48,6 +48,8 @@ export type Survey={
   shrubs?:LowGrowth[]
   /** Where the photographs of the comparisons were taken from. */
   cameras?:Camera[]
+  /** Preview of a stretch (scripts/tratto.mjs): the houses of the centre to draw. The others still count where the shops are placed. */
+  only?:(b:Building)=>boolean
 }
 
 /** What stops the drone and whoever walks. `ground` has the ramp of via degli Stadi, `floor` also the water, `lattice` is the survey they are made from, `sidewalk` is -Infinity off the sidewalks. */
@@ -67,7 +69,7 @@ export type City={
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],cameras=[],only}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -84,10 +86,10 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
   const bridges=crossings(scene,network.bridges,ground,mobile)
   const landmarks=addLandmarks(scene,ground)
-  const extra=addPlaces(scene,buildings,ground,undefined,mobile)
+  const extra=addPlaces(scene,buildings,ground,undefined,mobile,only)
   const shopEdges=addShops(scene,ground,extra.buildings)
   const fronts=frontiCentro(ground,extra.buildings,extra.obstacles,mobile)
-  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges,fronts)
+  addBuildings(scene,only?extra.buildings.filter(only):extra.buildings,ground,mobile,center,shopEdges,fronts)
   const sidewalk=sidewalks(scene,pavements,ground,mobile,bank).surface
   const outer=buildWest(scene,district,ground,mobile,sidewalk)
   // The sheet of the north reaches into Rende: those houses are drawn with the others of that district.

@@ -63,7 +63,23 @@ Conta i risultati su **tutti** i fronti ripresi, compresi quelli senza esito. Pe
 4. Si confrontano la larghezza del muro con la sagoma e la gronda di un secondo edificio con il LiDAR. Se non tornano, la scheda si ferma. Il controllo va ricostruito dentro il ciclo. Se lo stesso scarto ricorre in più foto, il sospetto passa al modello.
 5. Un secondo agente vede solo foto e catture, con la [traccia per la critica](../realismo.md#critica-indipendente), e decide se il risultato basta.
 
-Va ancora costruita un’anteprima del solo tratto: oggi ogni correzione richiede la [città completa](../blocchi.md), circa 80 secondi su arrakis per la sola versione da computer.
+### Anteprima del tratto
+
+```sh
+npm run tratto -- gaetano-scala                      # coppia, luogo di src/places, via oppure x0,z0,x1,z1
+DIST=.cache/tratto/gaetano-scala npm run confronti -- gaetano-scala gaetano-piazza
+```
+
+Il comando scrive in `.cache/tratto/<nome>/` una build con il solo tratto, che `views.mjs` e `confronti.mjs` usano con `DIST`. Su arrakis servono circa 10 s per una piazza e 14 s per tutto Corso Mazzini, più 3–5 s per la cattura. La prima volta le tavole vanno codificate e ne servono una quindicina in più. `--margine` cambia i 90 m attorno al tratto, `--dist` la cartella, `--telefono` costruisce la versione da telefono al posto di quella da computer.
+
+Restano interi terreno, fiumi, strade, marciapiedi e alberi, quindi le quote dei modelli sono quelle vere. Che cosa manca:
+
+- le case oltre il margine sono blocchi semplici, senza i luoghi modellati a mano. Duomo, Castello e i luoghi senza sagome ci sono sempre;
+- oltre il margine mancano siepi e piazzali;
+- ciò che dal tratto è troppo lontano per vedersi, come arredi e balconi, è tolto: fuori dal tratto la scena è incompleta;
+- un albero può cambiare misura se nella zona mancante c'è un pavimento modellato, perché le misure si estraggono in ordine.
+
+A San Gaetano le catture del tratto e della città completa coincidono pixel per pixel, in piazza Kennedy differiscono nello 0,05% dei pixel. Prima della PR ricattura comunque sulla build completa.
 
 [Prova su cinque zone](cinque-zone.md) con foto del catalogo, critica indipendente e confronto dalle stesse inquadrature.
 

@@ -11,17 +11,20 @@ import { promisify } from 'node:util'
 import { gzip } from 'node:zlib'
 import { createCanvas } from '@napi-rs/canvas'
 import { openSite } from './cantiere.mjs'
+import { code, counts, prune, reuse, reuseLater } from './riuso.mjs'
 import { encodePage, encodeTexture, registerFonts } from './tele.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url))
 
-export async function prepare(mobile) {
+/** `choose` picks the data to build from, `finish` adds to the scene before it is written: see scripts/tratto.mjs. */
+export async function prepare(mobile,{choose,finish}={}) {
   registerFonts()
   const site=await openSite(mobile)
   try {
     const load=async names=>Object.assign({},...await Promise.all(names.map(name=>site.load(`/src/${name}.ts`))))
     const {compact,digest,distant,drawMap,pack,packSolids,skyFile,trim,writeBlocks}=await load(['compact','mappa','blocchi/formato','blocchi/impacchetta','blocchi/lontano','blocchi/scrivi','blocchi/volta'])
-    const {scene,streets,plants,covered,map,solids}=await site.city()
+    const {scene,streets,plants,covered,map,solids}=await site.city(choose && (data=>choose(data,site)))
+    await finish?.(scene,solids,site)
     await distant(scene,mobile)
     trim(scene)
     await compact(scene)
@@ -32,26 +35,29 @@ export async function prepare(mobile) {
     add('strade',pack({},new Map([['long:4',{numbers:Int32Array.from(streets.offsets)}],['float:32',{numbers:streets.segments}]])))
     add('collisioni',packSolids(solids))
     add('coperto',covered)
-    add('cielo',skyFile(solids.ground,solids.structures))
+    add('cielo',skyFile(solids.ground,solids.structures,(parts,make)=>reuse('cielo',[code('src/blocchi/volta.ts','src/cielo.ts'),...parts],make)))
     const tile=createCanvas(1,1)
     drawMap(tile,map)
     add('mappa',encodeTexture(tile,75).bytes,'webp')
-    await Promise.all([...files].filter(([file])=>file.endsWith('.bin')).map(async ([file,bytes])=>files.set(file,await promisify(gzip)(bytes,{level:9}))))
+    const level=9, zlib=`gzip ${level} ${process.versions.zlib}`
+    await Promise.all([...files].filter(([file])=>file.endsWith('.bin')).map(async ([file,bytes])=>
+      files.set(file,await reuseLater('blocchi',[zlib,bytes],()=>promisify(gzip)(bytes,{level})))))
     return {index,files}
   } finally { await site.close() }
 }
 
 const versions={telefono:true,computer:false}
-async function write(out,name) {
-  const start=performance.now(), {index,files}=await prepare(versions[name]), text=JSON.stringify(index)
-  const list=`indice-${createHash('sha256').update(text).digest('hex').slice(0,14)}.json`
+/** Writes one version. `list` fixes the name of its index, which otherwise changes with the content. */
+export async function write(out,name,{list,...options}={}) {
+  const start=performance.now(), {index,files}=await prepare(versions[name],options), text=JSON.stringify(index)
+  list??=`indice-${createHash('sha256').update(text).digest('hex').slice(0,14)}.json`
   files.set(list,text)
   await mkdir(out,{recursive:true})
   for (const [file,bytes] of files) await writeFile(join(out,file),bytes)
   await writeFile(join(out,name+'.nome'),list)
   const MB=list=>(list.reduce((n,b)=>n+b.length,0)/1e6).toFixed(2)+' MB', of=start=>[...files].filter(([f])=>f.startsWith(start)).map(([,b])=>b)
   console.log(`Città · ${name}: ${index.blocks.length} blocchi, ${MB(of('blocco'))}, il primo ${MB([files.get(index.blocks[0].file)])}; ${of('tela').length} tele, ${MB(of('tela'))}; `+
-    `alberi e strade ${MB([...of('piante'),...of('strade')])}; ${index.materials.length} materiali, ${index.gates.length} soglie; ${((performance.now()-start)/1000).toFixed(1)} s`)
+    `alberi e strade ${MB([...of('piante'),...of('strade')])}; ${index.materials.length} materiali, ${index.gates.length} soglie; riusati ${counts().found} file su ${counts().found+counts().made}; ${((performance.now()-start)/1000).toFixed(1)} s`)
 }
 
 // Each version in a process of its own, with a stand-in for the page.
@@ -60,7 +66,7 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 
 /** The files the city depends on: this code, the data, and the modules reached from those that build it. Changing the interface does not touch it. */
 export function sources() {
-  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','scripts/suolo-leggi.mjs',
+  const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','scripts/riuso.mjs','scripts/suolo-leggi.mjs',
     'public/data/suolo.webp','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp',
     'public/data/duomo-conci.webp','public/data/duomo-legno.webp','public/data/rendano-fregi.webp',
     'public/data/bilotti-ceramica.webp','public/data/bilotti-lastre.webp','public/data/bilotti-cubetti.webp',
@@ -92,6 +98,7 @@ export async function city() {
     await rm(draft,{recursive:true,force:true})
     await writeAll(draft)
     await rename(draft,folder)
+    prune()
     // Three versions are enough to go back and forth between branches. Drafts are left by builds that were stopped.
     const old=(await readdir(store)).map(name=>({name,time:statSync(store+name).mtimeMs})).sort((a,b)=>b.time-a.time)
     const drafts=old.filter(({name,time})=>name.includes('-') && time<Date.now()-36e5)

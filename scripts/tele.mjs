@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module'
 import { readFileSync } from 'node:fs'
 import { GlobalFonts, Image, createCanvas } from '@napi-rs/canvas'
+import { code, reuse, reuseLater, version } from './riuso.mjs'
 
 const resolve=createRequire(import.meta.url).resolve
 const faces=[[400,'normal'],[700,'normal'],[400,'italic'],[700,'italic']]
@@ -29,11 +30,30 @@ const opaque=data=>{
   return true
 }
 
+const recipe=version('@napi-rs/canvas')+code('scripts/tele.mjs'), pageRecipe=version('ktx2-encoder')+' '+recipe
+const pageOptions={enableDebug:false,isUASTC:true,generateMipmap:true,isYFlip:true,isSetKTX2SRGBTransferFunc:true}
+
+let encoder
+/** The encoder prints every slice on the console it finds when it starts. */
+async function silentEncoder() {
+  if (encoder) return encoder
+  const {NodeBasisEncoder}=await import('ktx2-encoder'), {log}=console
+  encoder=new NodeBasisEncoder()
+  console.log=()=>{}
+  try { await encoder.init() } finally { console.log=log }
+  return encoder
+}
+
 /** The same atlas at two resolutions. The compressed levels cannot be flipped at upload time. */
 export async function encodePage(texture) {
-  const {encodeToKTX2}=await import('ktx2-encoder')
-  const source=texture.image??new Image()
-  if (!texture.image) source.src=readFileSync(new URL('../public/data/'+texture.name+'.webp',import.meta.url))
+  const file=texture.image?undefined:readFileSync(new URL('../public/data/'+texture.name+'.webp',import.meta.url))
+  const {width,height}=texture.image??{width:0,height:0}
+  return reuseLater('pagine',[pageRecipe,`${width} ${height}`,file??texture.image.data()],()=>makePage(texture.image,file))
+}
+
+async function makePage(image,file) {
+  const source=image??new Image()
+  if (file) source.src=file
   const {width,height}=source
   if (!width || !height || width%4 || height%4) throw new Error('Lati della pagina KTX2 non multipli di quattro')
   const small=createCanvas(width/4,height/4), g=small.getContext('2d')
@@ -42,9 +62,7 @@ export async function encodePage(texture) {
   const canvas=createCanvas(width,height), full=canvas.getContext('2d')
   full.drawImage(source,0,0)
   const pixels=full.getImageData(0,0,width,height)
-  const bytes=await encodeToKTX2(pixels.data,{
-    imageDecoder:()=>pixels,enableDebug:false,isUASTC:true,generateMipmap:true,isYFlip:true,isSetKTX2SRGBTransferFunc:true,
-  })
+  const bytes=await (await silentEncoder()).encode(pixels.data,{...pageOptions,imageDecoder:()=>pixels})
   return {bytes,width,height,preview:encodeTexture(small).bytes}
 }
 
@@ -64,7 +82,12 @@ function damage(canvas,bytes) {
  * The same pixels always give the same bytes.
  */
 export function encodeTexture(texture,quality) {
-  const canvas=texture.image??texture, file=(quality)=>({bytes:canvas.encodeSync('webp',quality),extension:'webp',quality})
+  const canvas=texture.image??texture
+  return reuse('tele',[recipe,`${canvas.width} ${canvas.height} ${quality}`,canvas.data()],()=>makeTexture(canvas,quality))
+}
+
+function makeTexture(canvas,quality) {
+  const file=(quality)=>({bytes:canvas.encodeSync('webp',quality),extension:'webp',quality})
   if (quality!==undefined) return file(quality)
   const exact=file(100)
   if (exact.bytes.length<=small || !opaque(canvas.data())) return exact

@@ -26,7 +26,10 @@ export function survey() {
   return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,stalls,prospetti,alberi,shrubs,cameras}
 }
 
-/** `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer. */
+/**
+ * `load('/src/citta.ts')` gives the exports of a module. The modules keep state: use one site for each version of the city, phone or computer.
+ * `city(choose)` builds it from the data that `choose` leaves (scripts/tratto.mjs).
+ */
 export async function openSite(mobile) {
   globalThis.document??={createElement:()=>createCanvas(300,150)}
   const server=await createServer({root,configFile:false,appType:'custom',logLevel:'error',optimizeDeps:{noDiscovery:true},server:{middlewareMode:true,hmr:false,watch:null,ws:false}})
@@ -34,5 +37,5 @@ export async function openSite(mobile) {
   const {setPhone}=await load('/src/telefono.ts'), {loadSurfaces}=await load('/src/materials.ts')
   setPhone(mobile)
   await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
-  return {load,city:async()=>(await load('/src/citta.ts')).buildCity({...survey(),classes:await readClasses()},mobile),close:()=>server.close()}
+  return {load,city:async(choose=data=>data)=>(await load('/src/citta.ts')).buildCity(await choose({...survey(),classes:await readClasses()}),mobile),close:()=>server.close()}
 }

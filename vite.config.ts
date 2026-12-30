@@ -86,6 +86,8 @@ function blocks(ios:boolean):Plugin {
       if (source!=='\0'+id) return
       // The pull request checks try the pages of the site, not the game.
       if (!ios && process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
+      // scripts/tratto.mjs writes the city on its own, while the page is being built.
+      if (process.env.CITTA) return ['telefono','computer'].map(name=>`export const ${name}=${JSON.stringify(`${process.env.CITTA}-${name}.json`)}`).join('\n')
       const {names}=await (ready=city())
       return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(ios && version==='computer'?'':name)}`).join('\n')
     },

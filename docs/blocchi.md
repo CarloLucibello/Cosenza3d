@@ -17,6 +17,10 @@ La città si costruisce in Node quando si genera il sito. Il gioco scarica blocc
 
 `npm run build` prepara la città, stampa il tempo impiegato per profilo e conserva i risultati in `.cache/citta/`. La build successiva li riusa finché sorgenti e dati coincidono. Lo stesso vale per `npm run dev`, che ricarica la pagina quando cambia un file della città. Per avere solo i file usa `node scripts/citta.mjs <cartella> [telefono|computer]`.
 
+Se una sorgente è cambiata la città si ricostruisce, ma ciò che dipende solo dal proprio ingresso si riprende da `.cache/riuso/`: tavole e pagine codificate, blocchi compressi, cielo fra le case. La chiave è l'impronta di pixel o numeri, codice e versione del codificatore, quindi il risultato è identico byte per byte. Tutti i worktree usano la cartella del checkout principale: ogni file si scrive a parte e si rinomina alla fine. `SENZA_RIUSO=1` ricalcola tutto, `RIUSO=<cartella>` ne usa un'altra. Il 30 dicembre 2026 la versione da computer è passata da 80 a circa 50 secondi.
+
+Per vedere un solo tratto in pochi secondi usa [`npm run tratto`](foto-citta/README.md#anteprima-del-tratto).
+
 Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal contenuto: due versioni del sito non si mescolano nella cache, e un edificio nuovo cambia solo il proprio blocco e il primo.
 
 ## Come si dividono le mesh
