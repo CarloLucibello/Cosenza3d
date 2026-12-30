@@ -112,7 +112,7 @@ export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture) {
       attribute float side;
       uniform float night, lens, pixels;
       varying vec3 wall, tiles;
-      varying float cover, lamp;
+      varying float cover, lamp, halo;
       void main() {
         float own=fract(dot(position.xz,vec2(.0371,.0213))), other=fract(own*7.31), high=.5*abs(side)+4.5;
         vec4 eye=viewMatrix*vec4(position+vec3(0.,.5*high,0.),1.);
@@ -132,17 +132,20 @@ export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture) {
         // Nearer than the ground they stand on, which the depth of the far distance cannot tell apart from them.
         eye.xyz*=.98;
         gl_Position=projectionMatrix*eye;
-        gl_PointSize=max(max(size,pixels),burns*pixels*1.2*clamp(13000./away,1.,2.2));
+        float glow=max(1.2,.75*pixels)*clamp(13000./away,1.,2.2);
+        gl_PointSize=max(max(size,pixels),burns*glow);
         // Smaller than a pixel, a house only tints it.
-        cover=max(min(1.,size*size/(gl_PointSize*gl_PointSize)),burns);
+        cover=min(1.,size*size/(gl_PointSize*gl_PointSize));
+        halo=gl_PointSize/glow;
       }`,
     fragmentShader:`
       uniform float arrived;
       varying vec3 wall, tiles;
-      varying float cover, lamp;
+      varying float cover, lamp, halo;
       void main() {
         vec3 rgb=mix(tiles,wall,smoothstep(.3,.5,gl_PointCoord.y));
-        gl_FragColor=vec4(mix(rgb,vec3(1.,.74,.47)*lamp,min(1.,8.*lamp)),cover*arrived);
+        float light=min(1.,8.*lamp)*smoothstep(1.,.1,2.*halo*length(gl_PointCoord-.5));
+        gl_FragColor=vec4(mix(rgb,vec3(1.,.74,.47)*lamp,light),max(cover,light)*arrived);
         #include <colorspace_fragment>
       }`
   }))
