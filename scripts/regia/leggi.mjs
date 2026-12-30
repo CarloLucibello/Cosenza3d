@@ -30,7 +30,10 @@ function angoliDa(camera, size, muro) {
 function carta(f, { sagoma, lato, muro }, camera, origine, extra) {
   const size = [f.larghezza, f.altezza], angoli = angoliDa(camera, size, muro)
   if (!angoli) return null
-  const base = { id: [sagoma, lato, f.sha256.slice(0, 8)].join('_').replace(/[^\w-]/g, '-'), origine, foto: f.id, file: f.file, sha256: f.sha256, size, sagoma, lato, muro, angoli, scatto: [camera.pose[0], camera.pose[2]].map(v => +v.toFixed(1)) }
+  const { pose, fov, roll, specchiata } = camera
+  const base = { id: [sagoma, lato, f.sha256.slice(0, 8)].join('_').replace(/[^\w-]/g, '-'), origine, foto: f.id, file: f.file,
+    sha256: f.sha256, size, sagoma, lato, muro, angoli, camera: { pose, fov, roll, specchiata },
+    scatto: [pose[0], pose[2]].map(v => +v.toFixed(1)) }
   const { piani, aperture, ...stato } = extra
   const letta = piani ? { ...base, piani, aperture: aperture.filter(a => a.piano).map(({ piano, s, larghezza, basso, alto, tipo }) => ({ piano, s, larghezza, basso, alto, tipo: tipo in TIPI ? tipo : 'W' })) } : rileggi(base, f.proposte.oggetti)
   return { ...letta, ...stato, ...stato.fiducia === 'alta' && (impedimento(letta) || !letta.aperture.length) ? { fiducia: 'media' } : {} }
