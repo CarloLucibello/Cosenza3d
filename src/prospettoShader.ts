@@ -175,8 +175,8 @@ vec3 pane(vec2 q,vec2 lo,vec2 hi,float seed,float shade,out vec3 emit){
   emit=(sky+glint)*clean*(1.-frameCov);
   vec3 inside=room(q,lo,hi,seed);
   if (night>0.) {
-    // Curtains let the light through, and the lamp hangs from the ceiling.
-    float lit=roomLit(h2(seed*3.1,gWho),awake.x);
+    // Curtains let the light through, and the lamp hangs from the ceiling. Thinner than a pixel, a window still dazzles.
+    float lit=roomLit(h2(seed*3.1,gWho),awake.x)*(1.+1.7*smoothstep(.2,1.1,max(gF.x,gF.y)));
     if (lit>0.) emit+=lit*roomTone(h2(gWho,seed*5.3))*(.34+1.5*dot(inside,vec3(.3,.5,.2)))*(.72+.5*(q.y-lo.y)/h)*(1.-frameCov);
   }
   return mix(inside*shade,frame,frameCov);

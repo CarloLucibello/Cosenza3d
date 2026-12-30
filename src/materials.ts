@@ -339,7 +339,7 @@ export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambert
           vec2 at=windowAt(), wide=fwidth(at), f=fract(at);
           float level=max(0.,log2(1.3*max(wide.x,wide.y))), low=floor(level);
           vec3 many=mix(windowLights(at,exp2(low)),windowLights(at,exp2(low+1.)),level-low);
-          float pane=mix(step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)*2.6,.42,smoothstep(.12,.45,max(wide.x,wide.y)));
+          float pane=mix(step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)*.9,.13,smoothstep(.12,.45,max(wide.x,wide.y)));
           totalEmissiveRadiance+=night*many*pane;
         }
       }`)

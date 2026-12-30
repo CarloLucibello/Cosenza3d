@@ -102,7 +102,8 @@ const finish=/* glsl */`
   // Contrast around middle grey, on the luminance so that colours keep their tint, then a shoulder that reaches white only in full sun.
   vec3 expose(vec3 rgb) {
     if (night>0.) {
-      // In the dark the eye loses the colours and leans to blue.
+      // The camera opens up. In the dark the eye loses the colours and leans to blue.
+      rgb*=1.+.28*night;
       float dim=dot(rgb,vec3(.2126,.7152,.0722));
       rgb=mix(rgb,dim*vec3(.7,.93,1.55),.5*night*(1.-smoothstep(.012,.09,dim)));
     }

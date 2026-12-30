@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { makeBatch, quad, type Vec } from '../buildings.ts'
 import { mix, type Ground, type Obstacle, type Point } from '../geo.ts'
-import { accendi } from '../lampade.ts'
+import { accendi, sulPonte } from '../lampade.ts'
 import { threads } from '../superfici.ts'
 import type { Place } from '../places.ts'
 
@@ -74,7 +74,10 @@ function build(ground:Ground) {
   // Spotlights at the foot of the mast light it up to the tip, where the beacon is; a band of light runs in the railings of the deck.
   for (let t=.02;t<=1;t+=.04) accendi('flood',spine(t),{radius:6-2.5*t,strength:1.2})
   accendi('beacon',spine(1.01),{tint:'red',strength:1.5})
-  for (let s=2;s<length;s+=6) for (const t of [-half,half]) accendi('globe',at(s,t,deck(s)+1),{radius:7,strength:.6,tint:'white'})
+  for (let s=2;s<length;s+=6) {
+    for (const t of [-half,half]) accendi('globe',at(s,t,deck(s)+1),{radius:0,strength:.6,tint:'white'})
+    sulPonte(at(s,0,deck(s)),16)
+  }
   const cables:number[]=[]
   for (const side of [-1,1]) {
     const offset=side*.48

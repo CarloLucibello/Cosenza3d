@@ -10,6 +10,8 @@ const lit:Lamp[]=[]
 export function accendi(kind:Lamp['kind'],at:ArrayLike<number>,settings:Partial<Omit<Lamp,'kind'|'at'>>={}) {
   lit.push({kind,at:[at[0],at[1],at[2]],...settings})
 }
+/** The light of the lamps of a bridge on its deck, high over the ground. */
+export const sulPonte=(at:ArrayLike<number>,radius:number)=>accendi('flood',at,{radius,strength:1.6})
 /** Floodlights at the foot of a wall, along a line on the ground. */
 export function riflettori(path:Point[],ground:Ground,{step=8,radius=9,strength=.6}={}) {
   for (let i=1;i<path.length;i++) {

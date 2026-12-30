@@ -47,9 +47,15 @@ uniform float lampsOn;
     if (close>0.) lamp=mix(lamp,textureLod(lampLight,vec2(.5*here.x,here.y),0.).rg,close);
     // Lamps hang at five or six metres: less and less light reaches the upper floors, and none the roofs.
     float street=lamp.r*exp(-max(0.,rise-4.)/6.5)*(1.-max(facing.y,0.)*smoothstep(4.5,7.,rise))*(.86+.14*facing.y);
-    float flood=lamp.g*exp(-max(rise,0.)*(1.-lamp.g)/8.)*(1.-.72*abs(facing.y));
+    // The stronger a floodlight, the higher it reaches. At full strength it is on a bridge: it lights what stands there at any height, and not the ground below.
+    float deck=smoothstep(.85,1.,lamp.g);
+    float flood=lamp.g*exp(-max(rise,0.)*(1.-lamp.g)/8.)*mix(1.-.72*abs(facing.y),.62-.12*facing.y+.33*min(0.,facing.y),deck);
+    #ifdef ON_GROUND
+    flood*=1.-deck;
+    #endif
     float away=smoothstep(${town[2]}.,${town[3]}.,distance(place.xz,vec2(${town[0]}.,${town[1]}.)));
     vec3 tone=mix(${rgb(amber)},${rgb(pale)},away*(.55+.45*sin(place.x/83.+1.7*sin(place.z/143.))*sin(place.z/107.+1.3*sin(place.x/171.))));
+    tone=mix(tone,vec3(1.,.9,.77),deck*away);
     reflectedLight.indirectDiffuse+=(10.5*street+2.8*flood)*lampsOn*tone*BRDF_Lambert(diffuseColor.rgb);
   }
   #endif
@@ -70,7 +76,7 @@ const pools={
       vec2 across=2.*lamp.y*frame.zw*texels;
       gl_PointSize=max(across.x,across.y)+2.;
       vSpread=gl_PointSize/(frame.zw*texels);
-      gl_Position=lamp.x>${lampKinds.indexOf('flood')}.5?vec4(2.,2.,2.,1.):vec4(2.*at-1.,0.,1.);
+      gl_Position=lamp.x>${lampKinds.indexOf('flood')}.5 || lamp.y<.1?vec4(2.,2.,2.,1.):vec4(2.*at-1.,0.,1.);
     }`,
   fragmentShader:`
     varying vec3 vLamp;
