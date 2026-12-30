@@ -141,12 +141,26 @@ const ageing={
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.19,1.29,1.34),.75*joint*detail);`,
   courses:`
     // Brick cladding in bands of 25 cm, each closed by a recessed course. A line thinner than a pixel keeps its average weight.
-    vec3 n=cross(dFdx(vSpot),dFdy(vSpot));
-    vec2 cell=vec2(dot(vSpot.xz,normalize(vec2(n.z,-n.x)+1e-6)),vSpot.y)/.25, pixel=fwidth(cell);
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    vec2 cell=vec2(n.x>n.z?vSpot.z:vSpot.x,vSpot.y)/.25, pixel=fwidth(cell);
     vec2 half_=vec2(.025,.085), joint=1.-smoothstep(half_,half_+pixel,.5-abs(fract(cell)-.5));
     joint=mix(joint*2.*half_/(2.*half_+pixel),2.*half_,smoothstep(.4,.9,pixel));
     float tint=mix(.93+.14*speck(vec2(floor(cell.x*.5),floor(cell.y))),1.,smoothstep(.3,.8,pixel.y));
     diffuseColor.rgb*=tint*(1.-vec3(.40,.43,.45)*joint.y)*(1.-.22*joint.x);`,
+  // Ashlar in courses of 27 cm where the colour is warm; dressed stone and concrete, elsewhere, only weather.
+  conci:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=n.x>n.z?vSpot.z:vSpot.x, wash=patches(vec2(along*.9,vSpot.y*.2))*.6+patches(vSpot.xz*.21+vSpot.y*.3)*.4;
+    if (diffuseColor.r>diffuseColor.b*1.6) {
+      vec2 cell=vec2(along/.56,vSpot.y/.27), pixel=fwidth(cell);
+      cell.x+=.5*mod(floor(cell.y),2.)+.4*speck(vec2(floor(cell.y),3.));
+      vec2 half_=vec2(.02,.045), joint=1.-smoothstep(half_,half_+pixel,.5-abs(fract(cell)-.5));
+      joint=mix(joint*2.*half_/(2.*half_+pixel),2.*half_,smoothstep(.4,.9,pixel));
+      float detail=1.-smoothstep(.35,.9,pixel.y), hue=speck(floor(cell)+9.);
+      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.80,.77,.74),vec3(1.17,1.14,1.08),speck(floor(cell)))*mix(vec3(1.05,.97,.92),vec3(.97,1.02,1.03),hue),detail);
+      diffuseColor.rgb*=1.-.5*max(joint.x,joint.y);
+      diffuseColor.rgb*=.86+.26*wash;
+    } else diffuseColor.rgb*=.72+.5*wash;`,
   plaster:`
     vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=n.x>n.z?vSpot.z:vSpot.x;

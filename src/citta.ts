@@ -4,7 +4,7 @@ import { streetTerrain } from './sedeStradale.ts'
 import { banksAlongRoads } from './scarpate.ts'
 import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, rende, rendeTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
-import { crossings } from './bridges.ts'
+import { crossings, overBridges } from './bridges.ts'
 import { coveredGround, coverCourts, coverPolygons, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { frontiCentro } from './places/fronti/centro.ts'
@@ -84,7 +84,8 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const ground=rampGround(survey)
   const entrances=collectEntrances(ground)
   waterways(scene,water)
-  const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
+  const overhead=overBridges(networks.flatMap(n=>n.bridges),ground)
+  const walls=[...riverbanks(scene,historic.water,ground,mobile,undefined,overhead),...riverbanks(scene,water,ground,mobile,upstream,overhead)]
   const bridges=crossings(scene,network.bridges,ground,mobile)
   const landmarks=addLandmarks(scene,ground)
   const extra=addPlaces(scene,buildings,ground,undefined,mobile,only)

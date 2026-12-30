@@ -389,6 +389,23 @@ test('I ponti Alarico e Pignatari raccordano le sponde e finiscono agli imbocchi
   }
 })
 
+test('Gli oculi e gli archi dei ponti Alarico e Pignatari sono aperti da parte a parte',()=>{
+  const ray=new Raycaster(), group=new Scene()
+  crossings(group,network.bridges.filter(b=>[36913600,120661967].includes(b.id)),ground)
+  group.updateMatrixWorld(true)
+  const crossed=(id,s,y)=>{
+    const {p:[[x,z],[u,v]]}=network.bridges.find(b=>b.id===id), length=Math.hypot(u-x,v-z), dx=(u-x)/length, dz=(v-z)/length
+    ray.set(new Vector3(x+dx*s+dz*30,y,z+dz*s-dx*30),new Vector3(-dz,0,dx))
+    ray.far=60
+    return ray.intersectObject(group,true).length
+  }
+  for (const s of [36.5,69.5]) { assert.equal(crossed(36913600,s,234.3),0,'oculo'); assert.ok(crossed(36913600,s,228)>0,'pila') }
+  for (const s of [20,53,86,112]) { assert.equal(crossed(36913600,s,235),0,'arco'); assert.ok(crossed(36913600,s,237.4)>0,'timpano') }
+  assert.equal(crossed(120661967,31.7,235),0,'arco')
+  assert.equal(crossed(120661967,23.9,236.5),0,'fra le colonne')
+  assert.ok(crossed(120661967,22.75,236.5)>0,'colonna')
+})
+
 test('Acqua, tronchi, lampioni e limiti del centro bloccano il cammino',()=>{
   assert.equal(footway(30.3,-343.6),-Infinity)
   assert.equal(footway(501,0),-Infinity)

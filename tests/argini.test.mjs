@@ -28,3 +28,16 @@ test('Da lontano gli argini seguono gli stessi muri con pochi triangoli, un riqu
     assert.ok(Math.abs(area(rough)/area(full)-1)<.15,'superficie '+area(rough)/area(full))
   })
 })
+
+test('Un muro più alto di un ponte si ferma ai suoi lati e prosegue più basso sotto l’impalcato',()=>{
+  const river=Array.from({length:60},(_,i)=>({x:-88.5+3*i,z:0,y:200,half:7,along:900-3*i,walls:[[8,206],[8,203]]}))
+  const deck=x=>Math.abs(x)<3 ? 205.5 : -Infinity, high=[]
+  for (const over of [undefined,deck]) {
+    const scene=new Scene(), obstacles=riverbanks(scene,[Object.assign(river,{weirs:[]})],()=>200,false,undefined,over)
+    const tall=({geometry:{attributes:{position:p}}})=>Array.from({length:p.count},(_,i)=>i).filter(i=>Math.abs(p.getX(i))<2.9 && p.getY(i)>205).length
+    high.push(scene.children.filter(o=>o.name==='Argini').reduce((n,mesh)=>n+tall(mesh),0))
+    assert.equal(obstacles.some(({ring,top})=>top>205.5 && ring.every(([x])=>Math.abs(x)<2.6)),!over)
+  }
+  assert.ok(high[0]>0)
+  assert.equal(high[1],0)
+})
