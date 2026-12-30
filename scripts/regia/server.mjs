@@ -17,13 +17,14 @@ import { apriDeposito } from './deposito.mjs'
 import { angoliValidi, impedimento, prospettoDi } from './muro.mjs'
 import { FILE, pubblica as pubblicaRamo } from './pubblica.mjs'
 import { apriRaccolta, configurazione, ErroreRaccolta, preparaContributo } from './raccolta.mjs'
+import { sezioniStradali } from './sezioni.mjs'
 import { classifica, indiceVie, lati, vistaDi } from './vie.mjs'
 
 const qui = fileURLToPath(new URL('./', import.meta.url)), LIMITE = 1 << 20, ELENCO_VALIDO = 60_000, VICINI = 60
 const JS = 'text/javascript; charset=utf-8'
 const STATICI = {
   '/': ['app/index.html', 'text/html; charset=utf-8'], '/stile.css': ['app/stile.css', 'text/css; charset=utf-8'], '/icona.svg': ['../../public/drone.svg', 'image/svg+xml'],
-  '/app/app.js': ['app/app.js', JS], '/app/base.js': ['app/base.js', JS], '/app/foto.js': ['app/foto.js', JS], '/app/muri.js': ['app/muri.js', JS], '/app/raccolta.js': ['app/raccolta.js', JS], '/app/mappa.js': ['app/mappa.js', JS],
+  '/app/app.js': ['app/app.js', JS], '/app/base.js': ['app/base.js', JS], '/app/foto.js': ['app/foto.js', JS], '/app/muri.js': ['app/muri.js', JS], '/app/raccolta.js': ['app/raccolta.js', JS], '/app/sezioni.js': ['app/sezioni.js', JS], '/app/mappa.js': ['app/mappa.js', JS],
   '/regia/muro.mjs': ['muro.mjs', JS], '/facciate/geometria.mjs': ['../facciate/geometria.mjs', JS], '/facciate/scheda.mjs': ['../facciate/scheda.mjs', JS],
   '/loreto.svg': ['../../docs/foto-citta/loreto.svg', 'image/svg+xml'], '/misasi.svg': ['../../docs/foto-citta/misasi.svg', 'image/svg+xml'],
   '/manrope.woff2': ['../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2', 'font/woff2'],
@@ -193,12 +194,17 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     for (const [nome, chiesta] of Object.entries({ ...stato.vieInviate, ...stato.vie })) if (chiesta) attuali.add(nome); else attuali.delete(nome)
     return attuali
   }
+  let sezioni
   function vieDaFotografare() {
     const contributi = new Set((elenco ?? []).filter(c => c.edificio).map(c => c.edificio)), letti = new Set(Object.values(stato.muri).filter(m => m.stato !== 'scartato').map(m => m.sagoma))
     const prospetti = dati('prospetti', {}), haFoto = set => id => set.has(id) || set.has(id.split(':')[0]), [a, b, c] = [fotografati, contributi, letti].map(haFoto)
     graduatoria ??= classifica({ vie, edifici, fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || !!(prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors, fotografato: id => a(id) || b(id) || c(id) })
     const chieste = richieste()
-    return graduatoria.map(({ edifici, ...v }) => ({ ...v, chiesta: chieste.has(v.nome), scheda: schede.get(v.nome) }))
+    sezioni ??= sezioniStradali(radice, edifici)
+    return graduatoria.map(({ edifici, ...v }) => {
+      const scheda = schede.get(v.nome)
+      return { ...v, chiesta: chieste.has(v.nome), scheda: scheda && { ...scheda, tratto: sezioni.get(v.nome) } }
+    })
   }
   function bozza() {
     const muri = Object.values(stato.muri).filter(m => m.stato === 'approvato')

@@ -41,6 +41,28 @@ Il segmento va da [**A**](https://www.openstreetmap.org/?mlat=39.30289&mlon=16.2
 - Per confrontare i profili della [#165](https://github.com/CarloLucibello/Cosenza3d/issues/165) inquadra insieme carreggiata, cordolo, marciapiede e base del muro. Aggiungi una vista laterale per distinguere i rientri.
 - Per entrambe le strade usa il modo **Strada**, 1× e 2–3 m fra gli scatti, in entrambe le direzioni di ripresa dei fronti. Concorda una passeggiata separata da destinare alla [verifica](README.md#1-fotografare-le-strade-di-prova) prima di applicare misure al modello.
 
+## Sezioni stradali prima del sopralluogo
+
+In **Prima delle riprese → Sezioni ogni metro** segui la progressiva da A verso B sulle stesse piante della ricognizione. A Loreto si va da via Misasi a via Salvemini, passando per l’imbocco di via Caloprese e via Nitti. In via Misasi si parte da via Simonetta verso via Tancredi. La scuola è a destra, a ovest. Le sezioni sono perpendicolari alla retta A–B. Loreto ha 102 posizioni, da 0 a 100 m più B a 100,67 m. Misasi ne ha 101, da 0 a 100 m.
+
+La Regia taglia i bordi dei marciapiedi e il perimetro esterno delle sagome degli edifici, fino a 30 m per lato. Ricava bordi e larghezza del marciapiede dalla stessa striscia. Per il muro considera il primo ingombro, se presenta una facciata rivolta verso la strada. Le carreggiate del gioco delimitano gli incroci, con 3,2 m di margine per i raccordi dei cordoli. Il disegno lascia vuoti i tratti senza dati sufficienti. Il tratteggio fra marciapiede e muro indica una distanza geometrica e può attraversare un’aiuola, una scalinata o uno spazio privato. [Marciapiedi](../../public/data/marciapiedi.json) · [Sagome](../../public/data/buildings.json) · [Carreggiate](../../public/data/network.json)
+
+### Riscontro in via Misasi
+
+| Da via Simonetta | Fra i cordoli | Marciapiede lato scuola | Dal bordo interno alla facciata | Scarto dell’ultima quota dalla #165 |
+|---:|---:|---:|---:|---:|
+| 20 m | 9,00 m | 2,50 m | 11,96 m | −0,04 m |
+| 50 m | 9,00 m | 2,50 m | 18,09 m | −0,01 m |
+| 80 m | 9,00 m | 2,50 m | 12,06 m | −0,04 m |
+
+Al decimetro le tre sezioni coincidono con la prova precedente. Il rientro della scuola a 50 m è di 6,0–6,1 m rispetto a 20 e 80 m. La Regia trova due cordoli da 8 a 98 m e il muro lato scuola da 8 a 96 m. I tre punti in tabella restano il riferimento da confrontare sul posto, insieme alle viste della scalinata. [Prova della #165](https://github.com/CarloLucibello/Cosenza3d/issues/165)
+
+### Dove il modello lascia dubbi a Loreto
+
+In 42 sezioni il gioco fornisce il cordolo e la larghezza del marciapiede sul lato destro. Il cordolo sinistro e la larghezza fra i cordoli restano da accertare. Fra 71 e 93 m il marciapiede sormonta la sagoma del muro di 4–10 cm, come previsto dal generatore per chiudere la fessura alla base. Entro 15 cm ortogonali al muro, la Regia quota il marciapiede fino al filo della sagoma e indica un arretramento nullo. Oltre quella tolleranza segnala il conflitto. A 80 m la larghezza fino al muro è di 1,2 m. A 10 m, prima dell’incrocio, la striscia a destra è larga 1,5 m e il muro dista 5,3 m dal bordo interno. [Generazione dei marciapiedi](../../scripts/marciapiedi.py)
+
+Le larghezze dei marciapiedi derivano in parte da regole geometriche e i rialzi indicati sono nominali. Per il sopralluogo restano da misurare la posizione effettiva dei bordi, le quote del terreno e delle soglie, il rialzo dei cordoli, i gradini e la larghezza di passaggio libera da ostacoli. Per ora ci sono 0 sezioni verificate sul posto su entrambi i tratti. [Regole geometriche](../marciapiedi.md#come-si-generano)
+
 ## Viste di base del gioco
 
 Catture a 1440 × 900 del [commit di base](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d00789f0ed8d5256941ceb4d07319ef44db), prima delle riprese. Usale per confrontare due build dalla stessa posizione. Le pose pedonali dipendono dalla quota del terreno nel gioco. Le posizioni sono state scelte nella scena per confrontare volumi, fronti e piano stradale.

@@ -106,7 +106,32 @@ async function prova(nome, opzioni) {
       await tocca(page.getByText('Prima delle riprese'))
       await page.waitForFunction(() => document.querySelector('.vie img')?.naturalWidth > 0)
       assert.equal(await page.locator('.vie details p a').count(), numero)
-      if (via === 'MISASI') {
+      const sezione = page.locator('.sezioni'), cursore = sezione.getByRole('slider', { name: 'Metro da A verso B' })
+      const posizione = page.locator('.pianta-sezioni .posizione'), iniziale = await posizione.getAttribute('cx')
+      const misasi = via === 'MISASI'
+      assert.equal(await cursore.getAttribute('aria-valuetext'), (misasi ? '50,0' : '10,0') + ' m da A')
+      await tocca(bottone('Sezione successiva'))
+      assert.equal(await cursore.getAttribute('aria-valuetext'), (misasi ? '51,0' : '11,0') + ' m da A')
+      assert.notEqual(await posizione.getAttribute('cx'), iniziale)
+      await tocca(bottone('Sezione precedente'))
+      assert.match(await sezione.locator('.tra-cordoli').textContent(), misasi ? /9,0 m/ : /—/)
+      if (misasi) {
+        assert.match(await sezione.getByRole('row', { name: /Dal marciapiede al muro/ }).textContent(), /18,1 m/)
+      }
+      await sezione.scrollIntoViewIfNeeded()
+      await cattura(misasi ? 'sezioni-misasi' : 'sezioni-loreto')
+      if (!misasi) {
+        const { width, height } = await cursore.boundingBox(), option = { position: { x: width * .79, y: height / 2 } }
+        await (opzioni.hasTouch ? cursore.tap(option) : cursore.click(option))
+        await sezione.getByText('A filo muro').waitFor()
+        assert.match(await sezione.getByRole('row', { name: /Dal marciapiede al muro/ }).textContent(), /0,0 m/)
+        await cattura('sezioni-loreto-filo-muro')
+      }
+      await cursore.press(misasi ? 'Home' : 'End')
+      assert.match(await cursore.getAttribute('aria-valuetext'), misasi ? /^A · 0,0 m/ : /^B · 100,7 m/)
+      assert.equal(await sezione.getByText('Incrocio o raccordo sulla sezione.').count(), 1)
+      assert.equal(await sezione.locator('.quote table').count(), 0)
+      if (misasi) {
         await page.getByText('Possibili lati 03 e 05.').waitFor()
         await page.locator('.vie details').scrollIntoViewIfNeeded()
         await cattura('misasi')
