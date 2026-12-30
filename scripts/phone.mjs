@@ -128,7 +128,7 @@ export async function measurePhone(browser,url,errors,withTimes=true) {
 }
 
 // Leave room for new places. For small changes compare with the measurements in docs/prova-di-volo.md. Memory is in MB.
-export const limits={calls:450,triangles:1420000,shadowFrameCalls:980,textures:204,geometries:120}
+export const limits={calls:275,triangles:960000,shadowFrameCalls:480,textures:160,geometries:85}
 
 export function checkLimits({centro,corso}) {
   for (const [route,{memoryMB,...load}] of Object.entries({centro,corso})) {

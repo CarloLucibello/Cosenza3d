@@ -1,6 +1,6 @@
 // Usage: DIST=<build> node --experimental-strip-types scripts/pesi.mjs [name=pose ...]
 // What a frame is made of: draw calls and triangles of each layer (material, distance of its threshold) in each pass, and with TEMPO=1 the
-// time of the GPU for each pass, at full size and with a sixteenth of the pixels, to tell the vertices from the pixels.
+// time of the GPU for each pass at two sizes, sixteen times the pixels in the second, to tell the vertices from the pixels.
 // A pose is as in confronta.mjs. Without poses it takes the heaviest points of the two guided flights. PHONE=0 uses the settings of a computer.
 // VOLO=corso|centro samples a whole flight each second instead, and prints for each layer its largest share. JSON=<file> keeps the numbers.
 import { readFile, readdir, writeFile } from 'node:fs/promises'
@@ -47,33 +47,41 @@ function weigh() {
     log=null
     return rows
   }
-  /** Milliseconds of the GPU for each kind of pass, the median of some frames. A pass ends where the render target changes. */
-  async function time(frames=40,shadows=false) {
-    const {renderer}=window.sim, gl=renderer.getContext(), timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
+  /**
+   * Milliseconds of the GPU for each pass of a frame, at a size in pixels for each point of the screen. A pass is drawn four times in a row and the
+   * least of many trials counts: the time of a single one would include the waits for the processor.
+   */
+  async function time(ratio) {
+    const {renderer,camera}=window.sim, gl=renderer.getContext(), timer=gl.getExtension('EXT_disjoint_timer_query_webgl2')
     if (!timer) return null
-    const render=renderer.render, all=[]
-    let index=0, now=[]
-    renderer.render=function (...args) {
-      const query=gl.createQuery(), camera=args[1]
-      gl.beginQuery(timer.TIME_ELAPSED_EXT,query)
-      render.apply(this,args)
-      gl.endQuery(timer.TIME_ELAPSED_EXT)
-      now.push({query,pass:camera===window.sim.camera?'scena':args[0].isScene?'ombre '+(camera.isPerspectiveCamera?index++:''):renderer.getRenderTarget()?'occlusione':'finale'})
-    }
-    for (let i=0;i<frames;i++) {
-      if (shadows) renderer.shadowMap.needsUpdate=true
-      now=[]; index=0
-      await window.misure.frames(1)
-      all.push(now)
-    }
+    const {render}=renderer, own=renderer.getPixelRatio(), {clientWidth:w,clientHeight:h}=renderer.domElement, passes=[], times={}, repeat=4
+    renderer.setPixelRatio(ratio); renderer.setSize(w,h,false)
+    await window.misure.frames(3)
+    renderer.render=function (scene,eye) { passes.push([scene,eye,renderer.getRenderTarget()]); return render.call(this,scene,eye) }
+    await window.misure.frames(1)
     renderer.render=render
-    await window.misure.frames(6)
-    const times={}
-    for (const list of all.slice(4)) for (const {query,pass} of list) {
-      for (let i=0;i<200 && !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE);i++) await window.misure.frames(1)
-      ;(times[pass]??=[]).push(gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6)
+    for (const [i,[scene,eye,target]] of passes.entries()) {
+      const queries=[]
+      for (let k=0;k<14;k++) {
+        await window.misure.frames(1)
+        const query=gl.createQuery()
+        renderer.setRenderTarget(target)
+        gl.beginQuery(timer.TIME_ELAPSED_EXT,query)
+        for (let j=0;j<repeat;j++) render.call(renderer,scene,eye)
+        gl.endQuery(timer.TIME_ELAPSED_EXT)
+        renderer.setRenderTarget(null)
+        gl.flush()
+        queries.push(query)
+      }
+      let least=Infinity
+      for (const query of queries) {
+        for (let wait=0;wait<200 && !gl.getQueryParameter(query,gl.QUERY_RESULT_AVAILABLE);wait++) await window.misure.frames(1)
+        least=Math.min(least,gl.getQueryParameter(query,gl.QUERY_RESULT)/1e6/repeat)
+      }
+      times[eye===camera?'scena':target?'occlusione '+i:'finale']=Math.round(1e4*least)/1e4
     }
-    return Object.fromEntries(Object.entries(times).map(([k,v])=>[k,Math.round(1000*v.sort((a,b)=>a-b)[v.length>>1])/1000]))
+    renderer.setPixelRatio(own); renderer.setSize(w,h,false)
+    return times
   }
   window.pesi={frame,time}
 }
@@ -124,14 +132,8 @@ try {
     kept[name].here=await page.evaluate(()=>window.sim.blocks.state.flatMap((s,b)=>s==='here'?[b]:[]))
     kept[name].gpu=await page.evaluate(()=>window.gpuBytes())
     if (process.env.TEMPO) {
-      kept[name].ms=await page.evaluate(()=>window.pesi.time(40,true))
-      kept[name].small=await page.evaluate(async ()=>{
-        const {renderer}=window.sim, ratio=renderer.getPixelRatio(), {clientWidth:w,clientHeight:h}=renderer.domElement
-        renderer.setPixelRatio(ratio/4); renderer.setSize(w,h,false)
-        const times=await window.pesi.time(40,true)
-        renderer.setPixelRatio(ratio); renderer.setSize(w,h,false)
-        return times
-      })
+      kept[name].ms=await page.evaluate(()=>window.pesi.time(1))
+      kept[name].large=await page.evaluate(()=>window.pesi.time(4))
     }
     if (flight) for (const r of kept[name].rows) {
       const key=r.pass+' | '+r.name, p=peaks.get(key)
@@ -143,7 +145,7 @@ try {
     console.table(Object.fromEntries(add(kept[name].rows,r=>r.pass+' | '+r.name).slice(0,Number(process.env.RIGHE||28))))
     console.log('Geometrie sulla GPU',Math.round(kept[name].gpu.geometries/1e5)/10,'MB, texture',Math.round(kept[name].gpu.textures/1e5)/10,'MB')
     console.table(Object.fromEntries(memory(kept[name].here).slice(0,Number(process.env.RIGHE||28))))
-    if (kept[name].ms) console.table({'ms GPU':kept[name].ms,'con 1/16 dei pixel':kept[name].small})
+    if (kept[name].ms) console.table({'ms GPU, 1 pixel per punto':kept[name].ms,'4 pixel per punto':kept[name].large})
   }
   if (flight) {
     const total=Object.entries(kept).map(([name,{rows}])=>({name,...Object.fromEntries(add(rows,r=>r.pass).flatMap(([p,s])=>[[p+' tri',s.triangles],[p+' ch',s.calls]]))}))

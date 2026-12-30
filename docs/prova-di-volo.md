@@ -313,7 +313,7 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 - **Ortofoto e cielo:** in KTX2 restano compressi anche nella GPU. La stima usa il formato scelto su questo computer, 8 bit per pixel. Con ETC2, il formato previsto sui telefoni, le texture occuperebbero circa 14 MB in meno. Visto da vicino, qualche prato cambia leggermente tinta. Se il telefono non può usarli, il gioco carica le immagini WebP.
 - **Vertici:** normali e colori in 4 byte invece di 12, posizioni in 8 invece di 12 con un errore inferiore al millimetro. I dati lasciano JavaScript appena arrivano sulla GPU.
 - **Texture dipinte:** metà lato su telefono dove il dettaglio era più fine dei pixel dello schermo. Le insegne restano intere.
-- **Risoluzione dinamica:** sul telefono scende a 0,85, 0,7 o 0,6 volte quando i fotogrammi richiedono più di 40 ms, e risale quando c'è margine. Le soglie sono state verificate con tempi simulati.
+- **Risoluzione dinamica:** sul telefono scendeva a 0,85, 0,7 o 0,6 volte quando i fotogrammi richiedono più di 40 ms, e risaliva quando c'era margine. Le soglie sono state verificate con tempi simulati. [Valori attuali](#volo-più-leggero-sul-telefono)
 
 | Oggetto | Da lontano, su telefono | Soglia |
 |---|---|---:|
@@ -752,6 +752,54 @@ Confronto con la v0.0.95 in Chromium con impostazioni da telefono. La memoria de
 | 304 pose libere | 360 → 353 | 794 → 761 | 1.287.034 → 1.243.020 |
 
 Per il telefono i blocchi compressi scendono da 106,15 a 103,66 MB e il file delle collisioni da 1,25 a 1,04 MB. I limiti dei voli di prova scendono a 450 chiamate, 980 con le ombre e 1.420.000 triangoli. [Collaudo](../scripts/phone.mjs)
+
+## Volo più leggero sul telefono
+
+Misure del 30 dicembre 2026 rispetto a `dbff978`, in Chromium con impostazioni da telefono su RTX 5090. Per ripeterle usa `npm run check:flight -- --phone-load`, `scripts/volo-libero.mjs`, `scripts/pesi.mjs` e `scripts/scatti.mjs`. Su computer la città è identica byte per byte e le 85 viste di `scripts/confronta.mjs` coincidono. La verifica su un iPhone resta da fare. [#145](https://github.com/CarloLucibello/Cosenza3d/issues/145)
+
+| Massimi | Centro prima | Centro dopo | Corso prima | Corso dopo | 304 pose libere prima | Dopo | Limite |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 331 | 237 | 295 | 232 | 353 | 260 | 275 |
+| Triangoli | 936.394 | 773.344 | 1.342.634 | 833.059 | 1.243.020 | 774.516 | 960.000 |
+| Chiamate dopo un salto, con tutte le ombre | 753 | 396 | 817 | 410 | 761 | 411 | 480 |
+| Texture, MB stimati | 129 | 122 | 132 | 126 | — | 133 | 160 |
+| Geometrie, MB stimati | 81 | 43 | 116 | 68 | — | 64 | 85 |
+
+I limiti lasciano posto a circa 90.000 triangoli e 20 chiamate. Il primo blocco passa da 2,39 a 1,55 MB, i blocchi di tutta la città da 104 a 117 MB: sono di più e più piccoli. In volo a 35 m/s con rete a 10 Mbit/s il gioco scarica 36 MB invece di 42 e tiene al massimo 67 MB di geometrie invece di 126.
+
+**Come si distribuisce il lavoro fra i fotogrammi**, nei 90 secondi sul Corso con il processore rallentato quattro volte (`scripts/scatti.mjs`):
+
+| Per fotogramma | Mediana | p95 | p99 | Massimo |
+|---|---:|---:|---:|---:|
+| Chiamate, prima | 238 | 282 | 296 | 813 |
+| Chiamate, dopo | 214 | 230 | 243 | 265 |
+| Triangoli, prima | 1.071.365 | 1.327.750 | 1.350.356 | 3.125.599 |
+| Triangoli, dopo | 718.696 | 811.611 | 832.891 | 904.824 |
+| Dati inviati alla GPU, prima | 0 kB | 66 kB | 6,2 MB | 102,5 MB |
+| Dati inviati alla GPU, dopo | 0 kB | 66 kB | 0,3 MB | 1,8 MB |
+| JavaScript, prima | 10,3 ms | 16,5 ms | 35,2 ms | 225 ms |
+| JavaScript, dopo | 10,8 ms | 15,5 ms | 18,4 ms | 86 ms |
+
+I tempi in millisecondi dipendono dal computer e dagli altri lavori in corso, le prime tre misure no.
+
+**Lavoro per pixel.** Tempo minimo della GPU per la sola scena a 3376 × 1560 pixel, dove pesano più i pixel dei vertici (`TEMPO=1` in `scripts/pesi.mjs`):
+
+| Vista | Prima | Dopo |
+|---|---:|---:|
+| Centro, 18 s | 0,63 ms | 0,34 ms |
+| Castello, 75 s | 0,56 ms | 0,35 ms |
+| Corso, 34 s | 0,23 ms | 0,18 ms |
+| Corso, 69 s | 0,31 ms | 0,22 ms |
+| A piedi sul Corso | 0,35 ms | 0,18 ms |
+| A piedi in via degli Stadi | 0,45 ms | 0,31 ms |
+
+- **Dati rispediti alla GPU.** Three.js clona le uniformi di ogni materiale. Le due tabelle della [luce del cielo](../src/cielo.ts) ripartivano intere, 6,2 MB, a ogni nuovo materiale delle dissolvenze: circa tre volte al secondo in volo. Per lo stesso motivo nel gioco, fuori dalle catture, quella luce restava spenta sui materiali già compilati. Ora i materiali condividono le stesse uniformi, anche su computer.
+- **Ombre.** La mappa larga aveva un pixel da un metro e ci entravano ringhiere, davanzali, lampioni e sassi. Ora contano solo nella mappa nitida attorno a chi cammina. La mappa larga nuova si disegna in alcuni fotogrammi accanto a quella in uso. Quattro letture della GPU danno gli stessi pesi delle sedici di prima. [Come funziona](blocchi.md#ombre-sul-telefono)
+- **Rilievi delle aperture.** Si vedevano per settori interi di 250 m, fino a 530.000 triangoli. Ora arrivano in celle da 83 m.
+- **Lontananza.** Oltre 600 m i muri hanno il colore medio di intonaco e finestre, oltre 1200 m le case quasi rettangolari hanno quattro angoli, oltre 450 m i luoghi si riuniscono in pochi disegni.
+- **Suolo.** Valeva da solo due terzi del lavoro per pixel. Si disegna per ultimo, dove le case non lo coprono, e salta l’usura più piccola del pixel.
+- **Safari.** WebGL prende i valori `flat` dall’ultimo vertice, Metal dal primo: senza l’estensione `WEBGL_provoking_vertex` il browser riscrive gli indici di facciate e alberi. Il codice di ANGLE lo conferma, il guadagno su un iPhone resta da misurare.
+- **Nitidezza.** L’occlusione si calcola su un pixel ogni quattro e si distende senza superare i bordi. Il tempo risparmiato va ai contorni, ora levigati, e a più pixel: fino a 1,5 per punto dello schermo invece di 1,35, e 0,96 al gradino più basso invece di 0,81. [Gradino più basso prima e dopo](volo/telefono/scala-minima.jpg) · [Risoluzione piena prima e dopo](volo/telefono/scala-piena.jpg)
 
 ## Prove su telefoni reali
 
