@@ -182,6 +182,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
     if (streets) Object.assign(shader.uniforms,{streetIndex:uniform('strade-indice'),streetData:uniform('strade-dati'),
       groundClasses:uniform('suolo-classi'),groundDetail:uniform('suolo-dettaglio'),valleyMap:uniform('valley')})
     shader.uniforms.laneTable=uniform('strade-lontane')
+    shader.uniforms.laneNight=uniform('notte')
     const overlays=layers.map(({photo,area,opacity},i)=>{
       shader.uniforms[`overlayMap${i}`]=uniform(photo)
       shader.uniforms[`overlayArea${i}`]={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
@@ -235,6 +236,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
         diffuseColor.rgb=distantLanes(diffuseColor.rgb,vGround,dist,rim,${streets?'1.':'0.'});
+        totalEmissiveRadiance+=laneGlow*diffuseColor.rgb;
       }`)
     if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+roadFlat+(mobile?'':groundBump))
   }

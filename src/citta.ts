@@ -29,7 +29,7 @@ import { groundReader } from './classi.ts'
 import type { Lattice } from './riverbed.ts'
 import { streetFurniture } from './arredo-strada.ts'
 import { surroundings, type Surroundings } from './dintorni.ts'
-import { levelLanes, overLanes, type Lane } from './stradeLontane.ts'
+import { levelLanes, lightLanes, overLanes, type Lane } from './stradeLontane.ts'
 import { streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { lowGrowth, type LowGrowth } from './verde-basso.ts'
@@ -164,7 +164,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
     free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && streets.clear(road,[x,z],.25)})
   furniture.push(...posts)
   joinModels(scene,500)
-  return {scene,lamps,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes:beyond?.lanes??[],
+  return {scene,lamps,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes:lightLanes(beyond?.lanes??[],[...(beyond?.houses??[]).map(({parts:[{x,z}]}):Point=>[x,z]),...structures.map(({ring:[at]}):Point=>[at[0],at[1]])]),
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
     map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),

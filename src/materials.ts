@@ -336,8 +336,11 @@ export const litPanes=patch('vetri-accesi',(material:THREE.MeshPhongMaterial,sho
   material.customProgramCacheKey=()=>'vetri-accesi-'+shop
 })
 
-/** Walls without windows that stand for houses seen from afar: at night they show the lights of the windows, as many as the pixels can tell apart. */
-export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambertMaterial)=>{
+/**
+ * Walls that stand for houses seen from afar: at night they show the lights of the windows, as many as the pixels can tell apart.
+ * With `bays` the windows are those that `distantHouses` draws, and light up in their place.
+ */
+export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambertMaterial,bays:boolean=false)=>{
   const before=material.onBeforeCompile, key=material.customProgramCacheKey()
   material.onBeforeCompile=(shader,renderer)=>{
     before.call(material,shader,renderer)
@@ -351,16 +354,17 @@ export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambert
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       if (night>0.) {
         vec3 facing_=normal*mat3(viewMatrix);
-        if (abs(facing_.y)<.4) {
-          vec2 at=windowAt(facing_), wide=fwidth(at), f=fract(at);
+        if (${bays?'vBay.x>-1. && vBay.y>0.':'abs(facing_.y)<.4'}) {
+          vec2 at=${bays?'vBay':'windowAt(facing_)'}, wide=fwidth(at), f=fract(at);
+          ${bays?'at.x+=dot(floor(vColor.rg*211.),vec2(37.,91.));':''}
           float level=max(0.,log2(1.3*max(wide.x,wide.y))), low=floor(level);
           vec3 many=mix(windowLights(at,exp2(low)),windowLights(at,exp2(low+1.)),level-low);
-          float pane=mix(step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)*.9,.13,smoothstep(.12,.45,max(wide.x,wide.y)));
-          totalEmissiveRadiance+=night*many*pane;
+          float pane=mix(${bays?'openPane':'step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)'}*.9,.13,smoothstep(.12,.45,max(wide.x,wide.y)));
+          totalEmissiveRadiance+=night*many*pane${bays?'*(vBay.x>500.?.15:1.)':''};
         }
       }`)
   }
-  material.customProgramCacheKey=()=>key+'-finestre'
+  material.customProgramCacheKey=()=>key+'-finestre'+bays
 })
 
 /** The same moving sky as on the generated windows, for individual glass panes. */
