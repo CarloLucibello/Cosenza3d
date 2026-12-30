@@ -23,14 +23,18 @@ export function paginaRaccolta(ctx) {
   const tela = h('canvas', { 'aria-label': 'Mappa delle vie: tocca una via per chiedere foto' }), elenco = h('ul', { class: 'vie' }), scegli = h('button', { type: 'button', onclick: () => migliori() }), conto = h('p', { class: 'tenue' })
   const cerca = h('input', { type: 'search', placeholder: 'Cerca una via', 'aria-label': 'Cerca una via', oninput: disegna })
   let vie = []
-  ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena chiara' }, tela), h('div', { class: 'lato' }, h('section', { class: 'scheda' }, h('h1', {}, 'Dove servono foto'), conto, scegli, cerca, elenco))))
+  ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena chiara' }, tela), h('div', { class: 'lato' },
+    h('section', { class: 'scheda' }, h('h1', {}, 'Dove servono foto'),
+      h('div', { class: 'con-aiuto' }, conto, ctx.aiuto('Come scelgo le vie?')),
+      h('div', { class: 'riquadro' }, scegli, h('small', { class: 'tenue' }, 'Sostituisce la selezione in tutta la città, anche durante una ricerca.')),
+      cerca, elenco))))
   const mappa = creaMappa(tela, { scegliVia: nome => { const via = vie.find(v => v.nome === nome); if (via) void cambia(via, !via.chiesta).then(() => avvisa(via.chiesta ? `Chiedo foto in ${nome}` : `${nome}: richiesta tolta`)) } })
 
   const utili = () => vie.filter(v => v.mancano).slice(0, MIGLIORI)
   function disegna() {
     const chieste = vie.filter(v => v.chiesta), altre = vie.filter(v => !v.chiesta && v.mancano)
     mappa.evidenzia({ vie: new Set(chieste.map(v => v.nome)) })
-    conto.textContent = chieste.length ? `Il sito chiede foto in ${conta(chieste.length, 'via', 'vie')}.` : 'Il sito non chiede ancora foto in nessuna via.'
+    conto.textContent = chieste.length ? conta(chieste.length, 'via selezionata', 'vie selezionate') : 'Nessuna via selezionata'
     const pronte = utili()
     scegli.textContent = `Scegli le ${MIGLIORI} più utili`
     scegli.disabled = pronte.length === chieste.length && pronte.every(v => v.chiesta)
@@ -54,5 +58,5 @@ export function paginaRaccolta(ctx) {
     await ctx.aggiorna()
   }
   void prova(async () => { vie = await api('vie'); disegna() })
-  return { chiudi: () => mappa.chiudi() }
+  return { chiudi: () => mappa.chiudi(), argomento: () => elenco.querySelector('details[open]') ? 'sezioni' : undefined }
 }

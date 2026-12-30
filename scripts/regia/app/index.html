@@ -9,7 +9,10 @@
 </head>
 <body>
   <header>
-    <a class="marchio" href="#foto"><img src="/icona.svg" alt="" width="26" height="26">Regia</a>
+    <div class="identita">
+      <a class="marchio" href="#foto"><img src="/icona.svg" alt="" width="26" height="26">Regia</a>
+      <button id="aiuto" type="button" aria-haspopup="dialog" aria-keyshortcuts="?" title="Apri la guida della sezione (?)">Aiuto <kbd aria-hidden="true">?</kbd></button>
+    </div>
     <nav aria-label="Sezioni">
       <a href="#foto">Foto<b data-conto="foto" hidden></b></a>
       <a href="#muri">Muri<b data-conto="muri" hidden></b></a>
@@ -22,6 +25,112 @@
   </header>
   <main id="pagina" tabindex="-1"></main>
   <div id="avviso" role="status" hidden><span></span><button type="button" hidden>Annulla</button></div>
+  <dialog id="guida" aria-labelledby="titolo-guida">
+    <form method="dialog">
+      <h2 id="titolo-guida">Guida alla Regia</h2>
+      <button type="submit" autofocus>Chiudi</button>
+    </form>
+    <div class="argomenti" role="group" aria-label="Argomenti della guida">
+      <button type="button" data-guida="foto">Foto</button>
+      <button type="button" data-guida="muri">Muri</button>
+      <button type="button" data-guida="raccolta">Raccolta</button>
+      <button type="button" data-guida="pubblica">Pubblica</button>
+    </div>
+    <div class="istruzioni" tabindex="0" role="region" aria-labelledby="tema-guida"></div>
+  </dialog>
+  <template id="guida-foto">
+    <h3 id="tema-guida">Come valuto un invio?</h3>
+    <p>Sfoglia le miniature e leggi le note. La decisione vale per <strong>tutto l’invio</strong>. Con <strong>Originale</strong> scarichi la foto che stai guardando.</p>
+    <p>Se le foto sono utili, scegli <strong>Approva</strong>. La Regia cerca le facciate e ti propone quelle leggibili in <strong>Muri</strong>. Se le foto sono inutilizzabili o fuori zona, scegli <strong>Respingi</strong>.</p>
+    <details id="guida-mappa">
+      <summary>Come trovo il palazzo?</summary>
+      <ol>
+        <li>Cerca una via, per esempio «via Misasi». Scegli un risultato per vedere il tracciato in giallo.</li>
+        <li>Confronta incroci e palazzi vicini. Trascina la mappa e ingrandisci con <strong>+</strong>, la rotella o due dita. Sul computer puoi allargarla trascinando il divisore.</li>
+        <li>Tocca il palazzo fotografato. Solo la sagoma in verde sarà associata all’invio. Per correggerla, tocca un’altra sagoma o usa <strong>Annulla scelta</strong>. Con <strong>◎</strong> torni alla selezione o alla vista iniziale.</li>
+      </ol>
+      <p>Se hai dubbi, lascia la scelta vuota e approva le foto utili. Se manca la posizione, la scheda torna qui. Per riprendere la lettura, indica il palazzo e scegli <strong>Leggi i muri</strong>.</p>
+    </details>
+    <details id="guida-verifica">
+      <summary>Quando apro le passeggiate di verifica?</summary>
+      <p>Completa le correzioni e salva le viste del gioco prima di scegliere <strong>Mostra</strong>. Confrontale con queste foto. La Regia tiene le serie di verifica fuori dalle misure dei muri anche dopo l’approvazione.</p>
+    </details>
+    <details>
+      <summary>Che cosa succede dopo la decisione?</summary>
+      <p>Chi ha inviato il contributo vede subito il nuovo stato. Per tornare indietro usa <strong>Annulla</strong> nell’avviso. Se l’invio contiene solo testo, la decisione riguarda la segnalazione.</p>
+    </details>
+    <details id="guida-lettura">
+      <summary>Perché il muro non compare?</summary>
+      <p class="errore" hidden></p>
+      <p>Controlla in alto se la lettura è ancora in corso. La Regia salta le facciate già modellate e le foto da cui ricava troppo pochi dettagli.</p>
+      <p>Se leggi <strong>Cannot find package</strong>, manca un pacchetto come <code>@napi-rs/canvas</code>. In un terminale esegui <code>npm ci</code> dalla stessa cartella in cui hai avviato la Regia. La Regia riprova a leggere gli invii approvati.</p>
+    </details>
+    <p class="tasti"><span><kbd>←</kbd> <kbd>→</kbd> Sfoglia</span><span><kbd>A</kbd> Approva</span><span><kbd>R</kbd> Respingi</span></p>
+  </template>
+  <template id="guida-muri">
+    <h3 id="tema-guida">Come controllo una facciata?</h3>
+    <ol>
+      <li><strong>Lato.</strong> Sulla pianta il tratto verde indica il muro e il punto scuro la posizione stimata dello scatto. Tocca il lato giusto se la lettura è sbagliata.</li>
+      <li><strong>Contorno.</strong> Controlla gli angoli gialli alla base e all’attacco del tetto. Sposta solo quelli che riconosci. Fallo prima di correggere le aperture, perché la Regia le ricalcola.</li>
+      <li><strong>Piani e aperture.</strong> Confronta la foto con lo schema. «3 + terra» indica tre piani sopra il piano terra. Correggi il conteggio con <strong>−</strong> e <strong>+</strong>.</li>
+    </ol>
+    <details id="guida-parziale">
+      <summary>Il contorno esce dalla foto. Cosa faccio?</summary>
+      <p>Il giallo delimita il muro intero. Se la facciata continua a destra, lascia fuori dalla foto gli angoli di destra. Portarli sul bordo distribuirebbe le finestre visibili su tutta la larghezza del muro.</p>
+      <p>Correggi solo gli angoli che riconosci, poi ricontrolla le aperture. Se hai spostato un punto per errore, usa <strong>Annulla ritocco</strong>. Misura la larghezza solo se vedi entrambi gli spigoli alla stessa altezza.</p>
+      <p>Con <strong>Va bene</strong> approvi tutto il lato mostrato in <strong>Così nel gioco</strong>. Se mancano finestre nella parte fuori campo, quel tratto può restare cieco. Evita di aggiungerle a intuito.</p>
+      <p>Nel dubbio usa <strong>Salta</strong>. Se è l’ultimo muro, lascialo in sospeso. I ritocchi in corso si perdono se salti o cambi sezione.</p>
+    </details>
+    <details id="guida-aperture">
+      <summary>Come correggo le aperture?</summary>
+      <p>Tocca un’apertura per cambiarne il tipo o scegli <strong>Togli</strong>. Per aggiungerne una, tocca un punto vuoto di un piano alto senza altre aperture selezionate.</p>
+      <ul class="legenda">
+        <li><i class="vano" aria-hidden="true"></i>Verde per finestre e portefinestre.</li>
+        <li><i class="balcone" aria-hidden="true"></i>Blu per balconi, logge e verande.</li>
+        <li><i class="soglia" aria-hidden="true"></i>Tratteggio giallo per gli indizi al piano terra. Il gioco genera quel piano in automatico.</li>
+      </ul>
+      <p>Il balcone sporge, la loggia rientra, la veranda è chiusa da vetri. Usa la rotella per ingrandire la foto e trascinala per spostarti.</p>
+    </details>
+    <details id="guida-misure">
+      <summary>Come verifico larghezza e scala?</summary>
+      <p>È un controllo facoltativo quando dubiti del lato o delle proporzioni. Imposta le tolleranze in base a quanto distingui i bordi nella foto.</p>
+      <p><strong>Larghezza.</strong> Se vedi il lato intero, segna lo spigolo sinistro e quello destro alla stessa altezza. Ripeti almeno un metro sopra o sotto. Se uno spigolo è coperto, lascia la coppia vuota.</p>
+      <p><strong>Scala.</strong> Scegli un altro edificio riconoscibile. Segna due punti distanti dove il tetto incontra il muro, lungo la gronda. La Regia confronta le altezze con il rilievo laser (LiDAR).</p>
+      <p>Usa <strong>Valuta e salva riscontri</strong>. Se la misura è <strong>Incompatibile</strong>, ricontrolla lato e punti prima di riprovare. Una misura <strong>Incerta</strong> consente la revisione a vista.</p>
+    </details>
+    <details id="guida-decisione">
+      <summary>Quando approvo, salto o scarto?</summary>
+      <p><strong>Va bene</strong> salva il muro con i tuoi ritocchi per la pubblicazione. <strong>Salta</strong> passa a un altro muro e lascia questo in coda. I ritocchi in corso si perdono se salti o cambi sezione. <strong>Scarta</strong> elimina la proposta dalla coda.</p>
+      <p>Se vedi solo il piano terra, verifica se esiste un piano superiore prima di usare <strong>+</strong>. Per approvare serve almeno un piano alto.</p>
+      <p>Quando due foto concordano su tutte le aperture puoi approvare più schede insieme. Per conservare le tue correzioni sulla scheda aperta, usa <strong>Va bene</strong>.</p>
+    </details>
+    <details>
+      <summary>Scorciatoie da tastiera</summary>
+      <p class="tasti"><span><kbd>A</kbd> o <kbd>Invio</kbd> Approva</span><span><kbd>S</kbd> Salta</span><span><kbd>X</kbd> Scarta</span><span><kbd>Z</kbd> Annulla ritocco</span><span><kbd>0</kbd> Foto intera</span><span><kbd>1</kbd>–<kbd>5</kbd> Tipo di apertura</span><span><kbd>Canc</kbd> Togli</span><span><kbd>Esc</kbd> Annulla selezione o marcatura</span></p>
+    </details>
+  </template>
+  <template id="guida-raccolta">
+    <h3 id="tema-guida">Dove chiedo nuove foto?</h3>
+    <p>Cerca una via o guarda i metri di facciata ancora da fotografare. La graduatoria dà più peso alle strade vicine a Corso Mazzini.</p>
+    <p>Tocca una via sulla mappa o usa il suo interruttore. Le vie scelte sono in giallo. Toccale di nuovo per toglierle.</p>
+    <p><strong>Scegli le 10 più utili</strong> sostituisce la selezione con le prime dieci di tutta la città, anche durante una ricerca. Puoi poi modificarle una alla volta.</p>
+    <details id="guida-sezioni">
+      <summary>Come leggo le sezioni della strada?</summary>
+      <p>Cerca «Loreto» o «Misasi» e apri <strong>Prima delle riprese</strong> per consultare la pianta e le foto. Le tue scelte sulle vie restano attive.</p>
+      <p>Sposta il cursore. Il segno arancione indica il taglio della strada. Guarda da A verso B per distinguere i lati. Le distanze vengono dal modello e il trattino indica misure mancanti o incerte.</p>
+    </details>
+    <p>Con <strong>Pubblica</strong> puoi ricontrollare il numero di vie modificate. Le richieste appariranno in <strong>Fotografa la città</strong> dopo la pubblicazione.</p>
+  </template>
+  <template id="guida-pubblica">
+    <h3 id="tema-guida">Che cosa cambia nel gioco?</h3>
+    <p><strong>Pubblica</strong> si attiva quando confermi un muro con <strong>Va bene</strong> o cambi le vie da fotografare. Il numero sul pulsante somma i muri approvati e le vie modificate.</p>
+    <p>Le decisioni sugli invii in <strong>Foto</strong> aggiornano subito la raccolta. Le foto ricevute restano private.</p>
+    <ol>
+      <li>Apri <strong>Pubblica</strong> e controlla i conteggi, incluse le email previste. Con <strong>Annulla</strong> torni alla Regia e conservi il lavoro.</li>
+      <li><strong>Apri la pull request</strong> invia la proposta di modifica a GitHub. Segui il link nell’avviso per esaminarla.</li>
+      <li>Quando unisci la proposta, il sito si aggiorna. Dopo la pubblicazione, chi ha contribuito ai muri usati e ha attivato gli avvisi riceve un’email.</li>
+    </ol>
+  </template>
   <dialog id="conferma" aria-labelledby="conferma-titolo">
     <h2 id="conferma-titolo">Pubblica le modifiche</h2>
     <ul></ul>

@@ -157,9 +157,9 @@ export function paginaMuri(ctx) {
       h('option', { value: '' }, 'Scegli un altro edificio'), ...opzioni.map(g => h('option', { value: riferimento(g), selected: gronda && riferimento(g) === riferimento(gronda) }, [g.via, g.sagoma, 'lato ' + g.lato].filter(Boolean).join(' · '))))
     const quote = r => r.quoteOsservateM.map((y, i) => numero(y) + ' / ' + numero(r.quoteLiDARM[i]) + ' m').join(' · ')
     return h('details', { class: 'muro-riscontri', open: pannelloAperto, ontoggle: e => { if (e.currentTarget.isConnected) pannelloAperto = e.currentTarget.open } },
-      h('summary', {}, 'Larghezza e scala'),
+      h('summary', {}, h('span', {}, 'Larghezza e scala'), h('small', { class: 'tenue' }, 'Facoltativo')),
       h('form', { class: 'muro-misure', onsubmit: salvaMisure },
-        h('h3', {}, 'Larghezza del fronte'),
+        h('div', { class: 'con-aiuto' }, h('h3', {}, 'Larghezza del fronte'), ctx.aiuto('Come si misura?', 'misure')),
         h('p', { class: 'tenue' }, 'Segna gli estremi dell’intero lato alla stessa altezza, da sinistra a destra. Ripeti più in alto o più in basso. Se vedi solo una parte, lascia la coppia vuota.'),
         tolleranza('Tolleranza degli estremi (px)', misure.tolleranzaPx, Math.min(...scheda.size) / 10, v => { misure.tolleranzaPx = v }),
         puntiMisura(0, 'la prima coppia', misure.guide[0]), puntiMisura(1, 'la seconda coppia', misure.guide[1]),
@@ -290,20 +290,22 @@ export function paginaMuri(ctx) {
       ...offerte, !mappaGronda && gronda && linea(gronda.muro, { class: 'muro-gronda-mappa' }))
   }
 
+  const fuoriFoto = () => card.angoli.some(([x, y]) => x < 0 || y < 0 || x > scheda.size[0] || y > scheda.size[1])
+
   function disegna() {
     const scrollScheda = document.querySelector('.lato > .scheda')?.scrollTop ?? 0
     const n = card.piani.length - 1, massimo = pianiMassimi(card.muro), attesa = nuovi(), certi = attesa.filter(m => m.inGruppo).length
-    const problema = problemaMisure() ?? impedimento(card)
+    const riscontro = problemaMisure(), problema = riscontro ?? impedimento(card), parziale = fuoriFoto()
     const scelta = attiva && trovaApertura(card, applica(proiezione(card).inversa, attiva))
     const piani = n => { attiva = null; cambia({ piani: n }) }
     const strumenti = h('div', { class: 'strumenti' },
       h('div', { class: 'contatore' }, h('button', { type: 'button', 'aria-label': 'Un piano in meno', disabled: n <= 1, onclick: () => piani(n - 1) }, '−'), h('output', {}, n ? `${n} + terra` : 'Piani da verificare'), h('button', { type: 'button', 'aria-label': 'Un piano in più', disabled: n >= massimo || card.muro.alto - card.muro.basso < 4.9, onclick: () => piani(n + 1) }, '+')),
       scelta && h('div', {}, ...TASTI.map((t, i) => h('button', { type: 'button', title: `Tasto ${i + 1}`, 'aria-pressed': String(scelta.tipo === t), onclick: () => ritocca(attiva, t) }, TIPI[t])), h('button', { type: 'button', class: 'toglie', title: 'Tasto Canc', onclick: () => ritocca(attiva, null) }, 'Togli')),
       storia.length > 0 && h('div', {}, h('button', { type: 'button', onclick: annulla }, 'Annulla ritocco')))
-    const approva = h('button', { type: 'button', class: 'primario', disabled: !!problema || occupato, onclick: () => decidi('approva') }, 'Va bene')
+    const approva = h('button', { type: 'button', class: 'primario', title: 'Salva il muro con i tuoi ritocchi per la pubblicazione (A)', disabled: !!problema || occupato, onclick: () => decidi('approva') }, 'Va bene')
     const gruppo = certi > 1 && h('button', { type: 'button', disabled: modificata || !!marcatura || occupato, onclick: sicuri }, `Approva i ${certi} confermati da due foto`)
     const messaggio = h('p', { class: problema && !modificata && !marcatura ? 'errore' : 'tenue', role: 'status' },
-      problema ?? 'Trascina gli angoli gialli sul muro. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.')
+      problema ?? (parziale ? 'Controlla lo schema dell’intero muro prima di approvarlo. Se hai dubbi, lascialo in coda.' : 'Correggi gli angoli gialli se necessario. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.'))
     const istruzioni = marcatura && h('div', { class: 'muro-segna' },
       h('span', { role: 'status' }, marcatura.tipo === 'gronda' ? 'Tocca il punto ' + (marcatura.pixel.length + 1) + ' sulla gronda' :
         'Tocca lo spigolo ' + (marcatura.pixel.length ? 'destro' : 'sinistro')),
@@ -313,15 +315,20 @@ export function paginaMuri(ctx) {
     ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena' }, foto(), marcatura ? h('div', { class: 'strumenti' }, istruzioni) : strumenti), h('div', { class: 'lato' },
       h('section', { class: 'scheda' },
         h('h1', {}, scheda.via ?? origine.titolo),
-        h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, giudizio), n > 0 && h('span', {}, conta(card.aperture.length, 'apertura', 'aperture'))),
+        h('div', { class: 'con-aiuto' },
+          h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, giudizio), n > 0 && h('span', {}, conta(card.aperture.length, 'apertura', 'aperture'))),
+          scelta ? ctx.aiuto('Quale apertura?', 'aperture') : !parziale && ctx.aiuto('Come controllo il muro?')),
+        parziale && h('div', { class: 'fuori-foto' },
+          h('p', {}, 'Il contorno giallo indica il muro intero. Lascia fuori foto gli angoli che non vedi.'),
+          ctx.aiuto('Come verifico un muro tagliato?', 'parziale')),
         card.propostaBassa && h('p', {}, 'Controlla base e gronda. In tratteggio, ' + conta(card.propostaBassa.pianoTerra.aperture.length, 'apertura', 'aperture') + ' a terra. Nel gioco passano solo i piani alti.'),
         n > 0 && h('div', { class: 'riquadro' }, h('h3', {}, 'Così nel gioco'), facciata()),
         h('div', { class: 'riquadro' }, h('h3', {}, mappaGronda ? 'Tocca il lato della gronda' : 'Se il lato è sbagliato, tocca quello giusto'), pianta()),
         pannelloMisure(approva, gruppo, messaggio),
-        messaggio, gruppo,
+        messaggio, problema && ctx.aiuto('Come procedo?', riscontro ? 'misure' : 'decisione'), gruppo,
         h('p', { class: 'tenue' }, [origine.crediti, attesa.length > 1 && conta(attesa.length - 1, 'altro muro in attesa', 'altri muri in attesa')].filter(Boolean).join(' · '))),
-      h('div', { class: 'azioni' }, h('button', { type: 'button', onclick: () => decidi('scarta') }, 'Scarta'), approva),
-      attesa.length > 1 && h('button', { type: 'button', class: 'testo', onclick: salta }, 'Salta'))))
+      h('div', { class: 'azioni' }, h('button', { type: 'button', title: 'Togli la proposta dalla coda (X)', onclick: () => decidi('scarta') }, 'Scarta'), approva),
+      attesa.length > 1 && h('button', { type: 'button', class: 'testo', title: 'Lascia il muro in coda senza salvare i ritocchi (S)', onclick: salta }, 'Salta'))))
     document.querySelector('.lato > .scheda').scrollTop = scrollScheda
     if (marcatura) {
       tasto = tasti({ Escape: () => { marcatura = null; disegna() }, 0: () => { vista = null; disegna() } })
@@ -334,7 +341,13 @@ export function paginaMuri(ctx) {
   }
   void apri()
   return {
-    tasto: e => { if (!e.target.matches?.('select')) tasto?.(e) },
+    tasto: e => tasto?.(e),
+    argomento() {
+      if (!scheda) return
+      if (marcatura || pannelloAperto) return 'misure'
+      if (attiva) return 'aperture'
+      if (fuoriFoto()) return 'parziale'
+    },
     // The wall on screen stays until it is decided, also while new ones arrive.
     aggiorna() { if (!scheda || !ctx.stato.muri.some(m => m.id === scheda.id && m.stato === 'nuovo') && !occupato) { const n = JSON.stringify([ctx.stato.lettura.attiva, nuovi().length]); if (n !== riguarda) { riguarda = n; void apri() } } },
   }

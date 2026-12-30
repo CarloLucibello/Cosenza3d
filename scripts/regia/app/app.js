@@ -1,16 +1,41 @@
-import { api, avvisa, conta, prova } from './base.js'
+import { api, avvisa, conta, h, prova, tasti } from './base.js'
 import { paginaFoto } from './foto.js'
 import { paginaMuri } from './muri.js'
 import { paginaRaccolta } from './raccolta.js'
 
 const pagine = { foto: paginaFoto, muri: paginaMuri, raccolta: paginaRaccolta }
 const main = document.getElementById('pagina'), pubblica = document.getElementById('pubblica'), lettura = document.getElementById('lettura'), finestra = document.getElementById('conferma')
+const guida = document.getElementById('guida'), istruzioni = guida.querySelector('.istruzioni')
+const argomenti = guida.querySelectorAll('[data-guida]')
 let stato, attuale, nome, timer
+
+function mostraGuida(sezione, dettaglio) {
+  const contenuto = document.getElementById('guida-' + sezione).content
+  for (const b of argomenti) b.setAttribute('aria-pressed', String(b.dataset.guida === sezione))
+  istruzioni.replaceChildren(contenuto.cloneNode(true))
+  const errore = istruzioni.querySelector('#guida-lettura .errore')
+  if (errore && stato?.lettura.errore) {
+    errore.textContent = stato.lettura.errore
+    errore.hidden = false
+  }
+  const domanda = dettaglio && istruzioni.querySelector('#guida-' + dettaglio)
+  if (domanda) {
+    domanda.open = true
+    istruzioni.prepend(domanda)
+  }
+  if (!guida.open) guida.showModal()
+  istruzioni.scrollTop = 0
+}
+const apriGuida = () => mostraGuida(nome ?? 'foto', attuale?.argomento?.())
+document.getElementById('aiuto').onclick = apriGuida
+for (const b of argomenti) b.onclick = () => mostraGuida(b.dataset.guida)
+guida.onclose = () => { if (!guida.open) istruzioni.replaceChildren() }
 
 const contesto = {
   get stato() { return stato },
   mostra: (...figli) => main.replaceChildren(...figli),
   aggiorna: forza => aggiorna(forza),
+  aiuto: (testo, dettaglio) => h('button', { type: 'button', class: 'spiega', 'aria-haspopup': 'dialog', onclick: () => mostraGuida(nome, dettaglio) }, testo),
 }
 
 function testata() {
@@ -20,10 +45,14 @@ function testata() {
   const n = bozza.muri + bozza.vie
   pubblica.disabled = !n
   pubblica.textContent = n ? `Pubblica ${n}` : 'Pubblica'
+  pubblica.title = n ? 'Controlla muri, vie ed email prima di aprire la pull request' : 'Conferma un muro o modifica le vie da fotografare per poter pubblicare'
   lettura.hidden = !l.attiva && !l.errore
   lettura.toggleAttribute('data-errore', !l.attiva && !!l.errore)
-  const testo = l.attiva ? 'Leggo ' + (l.fase || 'le foto') : l.errore
-  lettura.replaceChildren(Object.assign(document.createElement('span'), { textContent: testo ?? '', title: testo ?? '' }))
+  const testo = 'Leggo ' + (l.fase || 'le foto')
+  const contenuto = !l.attiva && l.errore
+    ? h('button', { type: 'button', class: 'spiega', 'aria-haspopup': 'dialog', title: l.errore, onclick: () => mostraGuida('foto', 'lettura') }, 'Errore di lettura')
+    : h('span', { title: testo }, testo)
+  lettura.replaceChildren(contenuto)
 }
 
 async function aggiorna(forza = false) {
@@ -59,6 +88,7 @@ finestra.onclose = () => finestra.returnValue === 'si' && prova(async () => {
 
 addEventListener('hashchange', vai)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) void aggiorna() })
+document.addEventListener('keydown', tasti({ '?': apriGuida }))
 document.addEventListener('keydown', e => attuale?.tasto?.(e))
 await aggiorna()
 if (stato) vai()

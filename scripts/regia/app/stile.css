@@ -22,6 +22,9 @@ button.testo { border-color: transparent; background: none; color: var(--muted);
 .tenue { color: var(--muted); font-size: .9rem }
 
 header { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line) }
+.identita { display: flex; align-items: center; gap: 20px }
+#aiuto { display: flex; align-items: center; gap: 9px; color: var(--verde); padding: 0 12px }
+kbd { display: inline-block; padding: 1px 5px; min-width: 22px; background: var(--bg); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; color: var(--ink); text-align: center; font: 750 .8rem/1.45 Manrope, sans-serif }
 .marchio { display: flex; align-items: center; gap: 10px; color: inherit; font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; text-decoration: none; justify-self: start }
 nav { display: flex; padding: 4px; border-radius: 14px; background: var(--bg) }
 nav a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px; border-radius: 10px; color: var(--muted); font-weight: 700; text-decoration: none }
@@ -31,11 +34,17 @@ nav b { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(
 #lettura { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: .85rem }
 #lettura::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: battito 1.4s infinite }
 #lettura[data-errore]::before { background: var(--rosso); animation: none }
-#lettura span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#lettura button { color: var(--rosso) }
+#lettura > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 @keyframes battito { 50% { opacity: .25 } }
 
 main { flex: 1; min-height: 0; padding: 16px; outline: none }
 .banco { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; height: 100% }
+.banco.foto { grid-template-columns: minmax(0, 1fr) 20px var(--pannello, 36%); column-gap: 0 }
+.divisore { display: grid; place-items: center; cursor: col-resize; touch-action: none; user-select: none; border-radius: 8px }
+.divisore::before { content: ''; width: 5px; height: 58px; border-radius: 5px; background: #aab5b1 }
+.divisore:is(:hover, :focus-visible, :active)::before { background: var(--verde) }
+.banco:has(.divisore:active) { user-select: none; cursor: col-resize }
 .scena { position: relative; min-height: 0; border-radius: var(--raggio); background: var(--scena); overflow: hidden }
 .scena > img, .scena > svg, .scena > canvas { display: block; width: 100%; height: 100% }
 .scena > img { object-fit: contain }
@@ -44,10 +53,14 @@ main { flex: 1; min-height: 0; padding: 16px; outline: none }
 .scheda { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; overflow: auto; padding: 20px; border: 1px solid var(--line); border-radius: var(--raggio); background: var(--card) }
 .scheda > * { flex: none }
 .scheda .descrizione { white-space: pre-wrap; overflow-wrap: anywhere }
+.con-aiuto { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px }
+button.spiega { padding: 3px 0; min-height: 30px; border: 0; color: var(--verde); background: transparent; font-size: .88rem; text-decoration: underline; text-underline-offset: 3px }
+button.spiega:hover { color: var(--ink) }
 .dati { display: flex; flex-wrap: wrap; gap: 6px }
 .dati span { padding: 3px 10px; border-radius: 99px; background: var(--bg); font-size: .82rem; font-weight: 650 }
 .dati .bene { background: var(--verde-chiaro); color: #0a5545 }
 .dati .occhio { background: #fff1cc; color: #694a00 }
+.fuori-foto { padding: 10px 12px 6px; background: #fff6df; border-radius: 12px; font-size: .9rem }
 .azioni { display: grid; grid-template-columns: 1fr 2fr; gap: 10px }
 .azioni button { min-height: 54px; font-size: 1.02rem }
 .collegamenti { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9rem }
@@ -88,6 +101,7 @@ input { min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border
 .muro-segna { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 12px }
 .muro-riscontri { border-top: 1px solid var(--line); padding-top: 12px }
 .muro-riscontri summary { cursor: pointer; font-weight: 750 }
+.muro-riscontri summary small { margin-left: 10px; font-size: .8rem; font-weight: 500 }
 .muro-misure { display: grid; gap: 8px; margin-top: 12px }
 .muro-misure h3:not(:first-child) { margin-top: 8px }
 .muro-misure label { display: grid; gap: 4px; font-size: .88rem; font-weight: 700 }
@@ -112,6 +126,19 @@ input { min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border
 .pianta .occhio { fill: var(--ink) }
 h3 { font-size: .8rem; color: var(--muted); font-weight: 700; letter-spacing: 0 }
 .riquadro { display: grid; gap: 7px }
+.scheda > .mappa-foto { flex: 1 0 auto; display: flex; flex-direction: column; gap: 9px }
+.mappa-foto .quadro { position: relative; flex: 1; min-height: clamp(240px, 30dvh, 360px) }
+.mappa-foto .pianta { position: absolute; inset: 0; height: 100%; cursor: grab }
+.mappa-foto .pianta:active { cursor: grabbing }
+.comandi-mappa { position: relative; display: flex; gap: 5px }
+.comandi-mappa > button { width: 40px; padding: 0; font-size: 1.25rem }
+.cerca-via { flex: 1; min-width: 0 }
+.cerca-via input { width: 100%; min-height: 44px; padding: 0 10px; text-overflow: ellipsis }
+.cerca-via:not(:focus-within) .risultati { display: none }
+.risultati { position: absolute; inset: calc(100% + 4px) 0 auto; z-index: 1; max-height: min(40dvh, 280px); overflow: auto; border-radius: 12px; background: var(--card); padding: 5px; box-shadow: 0 4px 16px #14201e30 }
+.risultati button { text-align: left; width: 100%; padding: 6px 10px; border: 0; border-radius: 8px }
+.risultati button:hover, .risultati button:focus-visible { background: var(--verde-chiaro) }
+.risultati p { padding: 10px }
 
 .vie { display: grid; gap: 2px; padding: 0; list-style: none }
 .vie details { padding: 0 10px 12px; font-size: .9rem }
@@ -164,14 +191,52 @@ dialog::backdrop { background: #101917a6 }
 dialog ul { margin: 14px 0; padding-left: 1.2em } dialog p { color: var(--muted) }
 dialog form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px }
 
+#guida { width: min(540px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); padding: 0; color: var(--ink) }
+#guida[open] { display: flex; flex-direction: column }
+#guida form { flex: none; margin: 0; padding: 16px 22px 10px; align-items: center; justify-content: space-between }
+#guida h2 { font-size: 1.3rem }
+#guida form button { padding: 0 12px; color: var(--verde) }
+.argomenti { display: flex; margin: 0 22px; padding: 4px; background: var(--bg); border-radius: 14px }
+.argomenti button { flex: 1 1 auto; padding: 0 8px; min-height: 40px; font-size: .9rem; color: var(--muted); background: none; border: 0; border-radius: 10px }
+.argomenti button[aria-pressed=true] { background: var(--verde); color: white }
+.istruzioni { padding: 20px 24px 24px; overflow-y: auto; overscroll-behavior: contain; line-height: 1.55; outline-offset: -4px }
+.istruzioni h3 { font-size: 1.08rem; color: var(--ink) }
+.istruzioni :is(ol, p) { margin-top: 10px; color: #40504c }
+.istruzioni strong { color: var(--ink) }
+.istruzioni .errore { overflow-wrap: anywhere }
+.istruzioni ol { padding-left: 1.35em }
+.istruzioni li + li { margin-top: 7px }
+.istruzioni li::marker { font-weight: 800; color: var(--verde) }
+.istruzioni details { border-top: 1px solid var(--line) }
+.istruzioni :not(details) + details { margin-top: 16px }
+.istruzioni details:first-child { border-top: 0; border-bottom: 1px solid var(--line); margin-bottom: 16px }
+.istruzioni details:first-child summary { padding-top: 0; font-size: 1.08rem }
+.istruzioni details[open] { padding-bottom: 14px }
+.istruzioni summary { padding: 11px 0; cursor: pointer; color: var(--verde); font-weight: 750 }
+.istruzioni details > summary + :is(p, ol) { margin-top: 0 }
+.istruzioni .legenda { padding: 0; list-style: none }
+.legenda li { display: flex; align-items: baseline; gap: 10px; font-size: .9rem }
+.legenda i { flex: none; width: 15px; height: 15px; position: relative; top: 2px; border: 2px solid #129575; background: #21d19f38; border-radius: 3px }
+.legenda .balcone { background: #4db4ff3d; border-color: #248dc8 }
+.legenda .soglia { background: #ffcb4030; border: 2px dashed #aa7616 }
+.tasti { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: .88rem }
+
 @media (max-width: 860px) {
   html, body { height: auto } body { min-height: 100dvh }
   header { grid-template-columns: 1fr auto; padding: 10px 12px } nav { grid-row: 2; grid-column: 1 / -1 } nav a { flex: 1; justify-content: center; padding: 0 8px }
-  #lettura span { max-width: 34vw }
+  .identita { gap: 12px } #aiuto kbd { display: none }
+  .fianco { display: contents } #pubblica { grid-row: 1; grid-column: 2; padding: 0 12px }
+  #lettura { grid-row: 3; grid-column: 1 / -1 }
+  #guida form { padding: 10px 14px }
+  .argomenti { margin: 0 10px }
+  .argomenti button { padding: 0 4px; font-size: .82rem }
+  .istruzioni { padding: 16px }
   main { padding: 10px } .banco { display: flex; flex-direction: column; height: auto }
+  .divisore { display: none }
+  .mappa-foto .quadro { min-height: clamp(280px, 50dvh, 480px) }
   .scena { display: flex; flex-direction: column; height: min(60dvh, 105vw) } .scena > svg { flex: 1; min-height: 0 }
   .strumenti { position: static; flex-wrap: nowrap; padding: 8px; overflow-x: auto } .strumenti > * { display: flex; flex: none; box-shadow: none } .strumenti button { white-space: nowrap; min-height: 44px }
   .scheda { overflow: visible } .lato > .azioni { position: sticky; bottom: 10px; z-index: 2 }
-  .lato:has(.muro-riscontri[open]) > .azioni { position: static }
+  .lato:has(.muro-riscontri[open], .mappa-foto) > .azioni { position: static }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

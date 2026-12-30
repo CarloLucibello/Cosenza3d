@@ -165,7 +165,7 @@ Quando servono foto in vie precise la pagina le propone sotto il titolo e le seg
 
 ### Curare la raccolta
 
-Chi cura il progetto usa `npm run regia`: una sola pagina per rivedere le foto ricevute, controllare i muri letti dalle foto, scegliere le vie da fotografare e aprire la pull request. [Guida alla Regia](docs/regia.md)
+Con `npm run regia` puoi rivedere le foto ricevute, controllare i muri letti dalle foto, scegliere le vie da fotografare e aprire la pull request. **Aiuto** o il tasto `?` apre la guida della sezione in uso. In **Foto** puoi allargare la mappa trascinando il divisore, cercare una via e toccare il palazzo fotografato. [Guida alla Regia](docs/regia.md)
 
 ### Confrontare il gioco con le foto
 
