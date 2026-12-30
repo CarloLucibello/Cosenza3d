@@ -55,6 +55,7 @@ export async function write(out,name,{list,...options}={}) {
   await mkdir(out,{recursive:true})
   for (const [file,bytes] of files) await writeFile(join(out,file),bytes)
   await writeFile(join(out,name+'.nome'),list)
+  prune()
   const MB=list=>(list.reduce((n,b)=>n+b.length,0)/1e6).toFixed(2)+' MB', of=start=>[...files].filter(([f])=>f.startsWith(start)).map(([,b])=>b)
   console.log(`Città · ${name}: ${index.blocks.length} blocchi, ${MB(of('blocco'))}, il primo ${MB([files.get(index.blocks[0].file)])}; ${of('tela').length} tele, ${MB(of('tela'))}; `+
     `alberi e strade ${MB([...of('piante'),...of('strade')])}; ${index.materials.length} materiali, ${index.gates.length} soglie; riusati ${counts().found} file su ${counts().found+counts().made}; ${((performance.now()-start)/1000).toFixed(1)} s`)
@@ -98,7 +99,6 @@ export async function city() {
     await rm(draft,{recursive:true,force:true})
     await writeAll(draft)
     await rename(draft,folder)
-    prune()
     // Three versions are enough to go back and forth between branches. Drafts are left by builds that were stopped.
     const old=(await readdir(store)).map(name=>({name,time:statSync(store+name).mtimeMs})).sort((a,b)=>b.time-a.time)
     const drafts=old.filter(({name,time})=>name.includes('-') && time<Date.now()-36e5)
