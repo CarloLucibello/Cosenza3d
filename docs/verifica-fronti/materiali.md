@@ -1,5 +1,7 @@
 # Materiali fotografici per gli isolati
 
+> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../regia.md).
+
 Riunisci in una ricetta JSON i ritagli di una foto pubblica del [catalogo](../riferimenti/README.md). Ogni superficie genera una propria tavola WebP. La foto viene verificata e decodificata una volta per ricetta.
 
 ```sh

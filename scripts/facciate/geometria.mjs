@@ -130,50 +130,11 @@ export function omografia(coppie) {
   return times(H, coppie[0].muro)[2] < 0 ? H.map(v => -v) : H
 }
 
-/** Where the line of sight of a pixel meets the wall: [s, y] and the metres one pixel covers there. */
-export function sulMuro(view, muro, pixel) {
-  const { asse, fuori } = parete(muro), d = view.raggio(pixel), c = sub(view.centro, [muro.da[0], 0, muro.da[1]]), t = -dot(c, fuori) / dot(d, fuori)
-  return t > 0 ? { s: dot(c, asse) + t * dot(d, asse), y: view.centro[1] + t * d[1], metri: t / view.fuoco } : null
-}
-
 /** How far, in pixels, the two ends of an edge are from one vertical (`verso` 's') or level (`verso` 'y') line, at `valore` metres if known. */
 export function scartoRetta(view, muro, { pixel, verso, valore }) {
   const [a, b] = pixel.map(p => sulMuro(view, muro, p))
   if (!a || !b) return [1e4, 1e4]
   return valore === undefined ? [(a[verso] - b[verso]) / (a.metri + b.metri) * 2, 0] : [(a[verso] - valore) / a.metri, (b[verso] - valore) / b.metri]
-}
-
-const LIBERI = ['x', 'y', 'z', 'azimut', 'inclinazione', 'roll', 'fov']
-/** Refines a starting camera on world points at different depths and on the `rette` of a wall: corners, jambs, string courses. `liberi` limits what may change. */
-export function affinaPosa(camera, size, coppie, liberi = LIBERI, rette = [], muro = null) {
-  const all = [...camera.pose, camera.roll ?? 0, camera.fov], indici = liberi.map(k => LIBERI.indexOf(k))
-  if (indici.includes(-1)) throw new Error('Parametri della posa: ' + LIBERI.join(', '))
-  const misure = coppie.length * 2 + rette.reduce((n, r) => n + (r.valore === undefined ? 1 : 2), 0)
-  if (misure < indici.length) throw new Error(`Con questi punti e rette si possono stimare al più ${misure} parametri`)
-  const build = q => {
-    const v = [...all]
-    indici.forEach((k, i) => { v[k] = q[i] })
-    return { pose: v.slice(0, 5), roll: v[5], fov: v[6] }
-  }
-  const q = minimizza(indici.map(k => all[k]), q => {
-    const view = ottica(build(q), size)
-    return [...coppie.flatMap(({ mondo, pixel }) => { const p = view.pixel(mondo); return p ? [p[0] - pixel[0], p[1] - pixel[1]] : [1e4, 1e4] }), ...rette.flatMap(r => scartoRetta(view, muro, r))]
-  }, indici.map(k => k > 2 ? 1e-4 : 1e-3))
-  return build(q)
-}
-
-/**
- * Moves a camera as little as possible so that some wall points fall on the pixels where somebody dragged them. One point turns the camera,
- * more of them move it too: every parameter resists in proportion to how well it is usually known.
- */
-export function adattaPosa(camera, size, muro, maniglie) {
-  const start = [...camera.pose, camera.roll ?? 0, camera.fov], cede = [2.5, .4, 2.5, 25, 18, 1.2, 5], { punto } = parete(muro), px = Math.max(...size) / 1000
-  const build = v => ({ pose: v.slice(0, 5), roll: v[5], fov: Math.max(8, Math.min(120, v[6])) })
-  const q = discesa(start.map(() => 0), d => {
-    const view = ottica(build(start.map((v, i) => v + d[i] * cede[i])), size)
-    return [...maniglie.flatMap(({ muro: p, pixel }) => { const at = view.pixel(punto(p)); return at ? [(at[0] - pixel[0]) / px, (at[1] - pixel[1]) / px] : [1e3, 1e3] }), ...d.map(v => v * .8)]
-  }, start.map(() => 1e-5), 1e9)
-  return build(start.map((v, i) => v + q[i] * cede[i]))
 }
 
 /** A wall read from left to right runs to the right in the photo too, unless the source mirrored it. */
@@ -190,24 +151,3 @@ export function risoluzione(H, [s, y]) {
   return [Math.hypot(a[0], b[0]), Math.hypot(a[1], b[1])]
 }
 
-/** Distance from the wall of a point whose height is known, such as the outer edge of a balcony slab. */
-export function sporgenza(camera, size, muro, pixel, y) {
-  const { centro, raggio } = ottica(camera, size), d = raggio(pixel), t = (y - centro[1]) / d[1]
-  if (!(t > 0)) return null
-  return parete(muro).coordinate([0, 1, 2].map(i => centro[i] + d[i] * t))
-}
-
-/** Straightened view of the wall between two abscissas and two heights, `scala` pixels per metre. Outside the photo it stays transparent. */
-export function raddrizza({ data, width, height }, H, { da, a, basso, alto, scala }) {
-  const w = Math.max(1, Math.round((a - da) * scala)), h = Math.max(1, Math.round((alto - basso) * scala)), out = new Uint8ClampedArray(w * h * 4)
-  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-    const [u, v, d] = times(H, [da + (i + .5) / scala, alto - (j + .5) / scala])
-    if (!(d > 0)) continue
-    const x = u / d - .5, y = v / d - .5, x0 = Math.floor(x), y0 = Math.floor(y)
-    if (!(x0 >= 0 && y0 >= 0 && x0 < width - 1 && y0 < height - 1)) continue
-    const fx = x - x0, fy = y - y0, k = (y0 * width + x0) * 4, o = (j * w + i) * 4
-    for (let c = 0; c < 3; c++) out[o + c] = (data[k + c] * (1 - fx) + data[k + 4 + c] * fx) * (1 - fy) + (data[k + width * 4 + c] * (1 - fx) + data[k + width * 4 + 4 + c] * fx) * fy
-    out[o + 3] = 255
-  }
-  return { data: out, width: w, height: h }
-}

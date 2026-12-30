@@ -1,5 +1,7 @@
 # Quanta città possiamo già leggere dalle foto?
 
+> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../regia.md).
+
 [Guida alla pipeline](README.md) · Catalogo del [30 dicembre 2026](https://github.com/CarloLucibello/Cosenza3d/tree/362fd26c9fe1c6e7e7787fb3dd31e87a692cbecc/docs/riferimenti) · Solo riferimenti pubblici. Ogni prova usa un campione diverso. Nessuna misura entra nel gioco.
 
 ## 1. Copertura nominale
@@ -46,9 +48,9 @@ Abbiamo scelto i controlli dopo aver visto degli errori. Le coppie lontane sono 
 
 ## 3. Che cosa mostrano le viste già disponibili?
 
-Per 73 delle 532 foto abbiamo 76 viste: 7 con [posa misurata](README.md#posa-misurata-o-indicativa), 69 con l’inquadratura usata per confrontare il gioco. Per ognuna cerchiamo gli edifici entro 60 m e 65° dall’asse, con lati esterni lunghi almeno 5 m e alti almeno 2 m. Ogni lato è diviso in 10 × 6 celle. Ne contiamo i centri che cadono nell’immagine, senza altri edifici né un’altra ala dello stesso edificio davanti in pianta, con 6 cm per pixel o meglio su entrambi gli assi. Alberi, ponteggi e tende non sono considerati.
+Per 73 delle 532 foto abbiamo 76 viste: 7 con [posa misurata](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/foto-citta/README.md#posa-misurata-o-indicativa), 69 con l’inquadratura usata per confrontare il gioco. Per ognuna cerchiamo gli edifici entro 60 m e 65° dall’asse, con lati esterni lunghi almeno 5 m e alti almeno 2 m. Ogni lato è diviso in 10 × 6 celle. Ne contiamo i centri che cadono nell’immagine, senza altri edifici né un’altra ala dello stesso edificio davanti in pianta, con 6 cm per pixel o meglio su entrambi gli assi. Alberi, ponteggi e tende non sono considerati.
 
-La lettura delle serie cerca fra i cinque edifici meglio classificati per foto, la [scheda di strada](README.md#scheda-di-strada) fra tutti.
+La lettura delle serie cerca fra i cinque edifici meglio classificati per foto, la [scheda di strada](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/foto-citta/README.md#scheda-di-strada) fra tutti.
 
 | Almeno 12 celle su 60 | Foto | Coppie foto–lato | Lati distinti | In almeno due foto |
 |---|---:|---:|---:|---:|
@@ -91,7 +93,7 @@ Il primo valore è la mediana. Gli stessi dettagli sono serviti a calcolare le p
 
 ### Due foto, tre muri a San Gaetano
 
-| Muro della [scheda](README.md#scheda-di-strada) | Dalla scala | Dalla piazza | In comune | Che cosa fare |
+| Muro della [scheda](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/foto-citta/README.md#scheda-di-strada) | Dalla scala | Dalla piazza | In comune | Che cosa fare |
 |---|---:|---:|---:|---|
 | 05 · Casa a sinistra, prospetto generico, `fcc7662e4a8c46dd-0:1` lato 2 | 31 | 22 | **22** | Misurare la parte destra. Riprendere i primi 10,4 m da sinistra |
 | 06 · Chiesa, modello dedicato, `fcc7662e4a8c46dd-2:3` lato 1 | 60 | 19 | **19** | Correggere le quote del modello, come si vede sotto |
@@ -158,4 +160,4 @@ npm run foto-citta -- --scarica-campione
 uv run --script scripts/serie/prova_coppie.py
 ```
 
-In `.cache/foto-citta/`, `ricognizione.json` riporta settori, viste, lati, celle e il confronto fra le camere, `campione.json` i percorsi locali e `coppie.json` gli esiti per coppia. Per rifare la figura aggiungi al [manifesto dei confronti](../riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto) una coppia con la `camera` misurata e `soloConfronto`. [Inventario](../../scripts/serie/ricognizione.mjs) · [Pose e proiezione](../../scripts/serie/pose.mjs) · [Confronto delle foto](../../scripts/serie/prova_coppie.py). Prova su arrakis con OpenCV 5.1.0, NumPy 2.6.0 e Pillow 13.0.0. Sorgenti e impronte nel [catalogo](../riferimenti/README.md). Il confronto esaustivo dei metadati è limitato a questo campione.
+In `.cache/foto-citta/`, `ricognizione.json` riporta settori, viste, lati, celle e il confronto fra le camere, `campione.json` i percorsi locali e `coppie.json` gli esiti per coppia. Per rifare la figura aggiungi al [manifesto dei confronti](../riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto) una coppia con la `camera` misurata e `soloConfronto`. [Inventario](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/scripts/serie/ricognizione.mjs) · [Pose e proiezione](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/scripts/serie/pose.mjs) · [Confronto delle foto](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/scripts/serie/prova_coppie.py). Prova su arrakis con OpenCV 5.1.0, NumPy 2.6.0 e Pillow 13.0.0. Sorgenti e impronte nel [catalogo](../riferimenti/README.md). Il confronto esaustivo dei metadati è limitato a questo campione.

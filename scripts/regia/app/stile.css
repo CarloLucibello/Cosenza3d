@@ -1,0 +1,126 @@
+@font-face { font-family: Manrope; src: url('/manrope.woff2') format('woff2'); font-weight: 200 800 }
+:root {
+  color-scheme: light;
+  --ink: #14201e; --muted: #5d6b68; --line: #dfe3df; --bg: #f3f5f2; --card: #fff; --verde: #0c6b58; --verde-chiaro: #e0f0ea;
+  --oro: #ffc93c; --rosso: #b23a2f; --scena: #101917; --raggio: 16px;
+}
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html, body { height: 100% }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--ink); font: 500 15px/1.45 Manrope, system-ui, sans-serif }
+h1, h2, h3 { font-weight: 750; letter-spacing: -.02em; line-height: 1.2 }
+h1 { font-size: 1.5rem } h2 { font-size: 1.15rem }
+a { color: var(--verde) }
+button, input { font: inherit; color: inherit }
+button { min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); font-weight: 700; cursor: pointer; transition: background .15s, border-color .15s, opacity .15s }
+button:hover:not(:disabled) { border-color: #aab5b1 }
+button:disabled { opacity: .45; cursor: default }
+button.primario { background: var(--verde); border-color: var(--verde); color: #fff }
+button.primario:hover:not(:disabled) { background: #095545 }
+button.testo { border-color: transparent; background: none; color: var(--muted); padding: 0 8px }
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px }
+.tenue { color: var(--muted); font-size: .9rem }
+
+header { flex: none; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--line) }
+.marchio { display: flex; align-items: center; gap: 10px; color: inherit; font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; text-decoration: none; justify-self: start }
+nav { display: flex; padding: 4px; border-radius: 14px; background: var(--bg) }
+nav a { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 20px; border-radius: 10px; color: var(--muted); font-weight: 700; text-decoration: none }
+nav a[aria-current] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px #14201e26 }
+nav b { min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--oro); color: var(--ink); font-size: .78rem; text-align: center }
+.fianco { display: flex; align-items: center; justify-content: flex-end; gap: 14px; min-width: 0 }
+#lettura { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: .85rem }
+#lettura::before { content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--verde); animation: battito 1.4s infinite }
+#lettura[data-errore]::before { background: var(--rosso); animation: none }
+#lettura span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+@keyframes battito { 50% { opacity: .25 } }
+
+main { flex: 1; min-height: 0; padding: 16px; outline: none }
+.banco { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; height: 100% }
+.scena { position: relative; min-height: 0; border-radius: var(--raggio); background: var(--scena); overflow: hidden }
+.scena > img, .scena > svg, .scena > canvas { display: block; width: 100%; height: 100% }
+.scena > img { object-fit: contain }
+.scena .testo-lungo { display: grid; place-content: center; height: 100%; padding: 8%; color: #f3f5f2; font-size: 1.4rem; line-height: 1.5; white-space: pre-wrap }
+.lato { display: flex; flex-direction: column; gap: 14px; min-height: 0 }
+.scheda { display: flex; flex-direction: column; gap: 14px; flex: 1; min-height: 0; overflow: auto; padding: 20px; border: 1px solid var(--line); border-radius: var(--raggio); background: var(--card) }
+.scheda > * { flex: none }
+.scheda .descrizione { white-space: pre-wrap; overflow-wrap: anywhere }
+.dati { display: flex; flex-wrap: wrap; gap: 6px }
+.dati span { padding: 3px 10px; border-radius: 99px; background: var(--bg); font-size: .82rem; font-weight: 650 }
+.dati .bene { background: var(--verde-chiaro); color: #0a5545 }
+.dati .occhio { background: #fff1cc; color: #694a00 }
+.azioni { display: grid; grid-template-columns: 1fr 2fr; gap: 10px }
+.azioni button { min-height: 54px; font-size: 1.02rem }
+.collegamenti { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: .9rem }
+.passi { position: absolute; inset: auto 0 14px; display: flex; justify-content: center; gap: 8px; pointer-events: none }
+.passi > * { pointer-events: auto }
+.passi button { min-height: 40px; border: 0; background: #ffffffeb }
+.pellicola { display: flex; gap: 6px; max-width: calc(100% - 32px); padding: 6px; border-radius: 12px; background: #101917cc; overflow-x: auto }
+.pellicola button { flex: none; width: 62px; height: 46px; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #26322f }
+.pellicola button[aria-pressed=true] { border-color: var(--oro) }
+.pellicola img { width: 100%; height: 100%; object-fit: cover }
+
+.vuoto { display: grid; place-content: center; justify-items: center; gap: 12px; height: 100%; padding: 24px; text-align: center }
+.vuoto p { max-width: 46ch; color: var(--muted) }
+.vuoto form { display: grid; gap: 10px; width: min(340px, 86vw); margin-top: 8px }
+.vuoto input { width: 100% }
+input { min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card) }
+.errore { color: var(--rosso) !important }
+
+.muro { cursor: crosshair; touch-action: none; user-select: none }
+.muro .contorno { fill: none; stroke: var(--oro); vector-effect: non-scaling-stroke; stroke-width: 3 }
+.muro .campo { fill: transparent }
+.muro .piano { stroke: #ffffffb3; stroke-width: 1.2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; pointer-events: none }
+.muro .apertura { fill: #21d19f38; stroke: #21d19f; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer }
+.muro .apertura[data-tipo=B], .muro .apertura[data-tipo=L], .muro .apertura[data-tipo=V] { fill: #4db4ff3d; stroke: #4db4ff }
+.muro .apertura:hover { fill-opacity: .8 }
+.muro .apertura[data-scelta] { fill: #ffffff66; stroke: #fff; stroke-width: 3 }
+.muro .angolo { fill: var(--oro); stroke: var(--ink); stroke-width: 2; vector-effect: non-scaling-stroke; cursor: grab }
+.muro .angolo:active { cursor: grabbing }
+.muro .presa { fill: transparent; cursor: grab }
+.strumenti { position: absolute; top: 14px; left: 14px; right: 14px; display: flex; flex-wrap: wrap; gap: 8px; pointer-events: none }
+.strumenti > * { pointer-events: auto; border-radius: 12px; background: #fffffff2; box-shadow: 0 2px 10px #0004 }
+.strumenti button { min-height: 40px; border: 0; background: transparent; padding: 0 14px; font-size: .9rem }
+.strumenti [aria-pressed=true] { background: var(--ink); color: #fff }
+.strumenti .toglie { color: var(--rosso) }
+.contatore { display: flex; align-items: center; font-size: .9rem; font-weight: 700 }
+.contatore output { min-width: 5.2em; text-align: center }
+.facciata { width: 100%; max-height: 230px; border-radius: 12px; background: linear-gradient(#cfe3ea, #eef4f2) }
+.pianta { width: 100%; height: 190px; border-radius: 12px; background: #e9edea; cursor: pointer }
+.pianta .casa { fill: #cbd4cf; stroke: #a8b4ae; stroke-width: .3 }
+.pianta .casa.mia { fill: #f6dfa3 }
+.pianta .fronte { stroke: transparent; stroke-width: 5 } .pianta .fronte:hover { stroke: #0c6b5866 }
+.pianta .scelto { stroke: var(--verde); stroke-width: 2.4; pointer-events: none }
+.pianta .occhio { fill: var(--ink) }
+h3 { font-size: .8rem; color: var(--muted); font-weight: 700; letter-spacing: 0 }
+.riquadro { display: grid; gap: 7px }
+
+.vie { display: grid; gap: 2px; padding: 0; list-style: none }
+.vie label { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 12px; padding: 10px; border-radius: 12px; cursor: pointer }
+.vie label:hover { background: var(--bg) }
+.vie small { grid-column: 1; color: var(--muted) }
+.vie strong { font-weight: 700 }
+.vie input { grid-row: 1 / span 2; grid-column: 2; appearance: none; position: relative; width: 46px; min-height: 28px; height: 28px; padding: 0; border: 0; border-radius: 99px; background: #c6cfca; cursor: pointer; transition: background .15s }
+.vie input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: translate .15s }
+.vie input:checked { background: var(--verde) } .vie input:checked::after { translate: 18px 0 }
+.scena.chiara { background: #e4eae6 }
+canvas { touch-action: none; cursor: grab }
+
+#avviso { position: fixed; left: 50%; bottom: 26px; translate: -50% 0; z-index: 5; display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 14px; background: var(--ink); color: #fff; box-shadow: 0 8px 30px #0005 }
+#avviso a { color: var(--oro) }
+#avviso[data-errore] { background: var(--rosso) }
+#avviso button { min-height: 34px; padding: 0 12px; border: 0; background: #ffffff26; color: #fff }
+dialog { margin: auto; width: min(460px, calc(100vw - 32px)); padding: 26px; border: 0; border-radius: 20px; box-shadow: 0 20px 70px #0006 }
+dialog::backdrop { background: #101917a6 }
+dialog ul { margin: 14px 0; padding-left: 1.2em } dialog p { color: var(--muted) }
+dialog form { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px }
+
+@media (max-width: 860px) {
+  html, body { height: auto } body { min-height: 100dvh }
+  header { grid-template-columns: 1fr auto; padding: 10px 12px } nav { grid-row: 2; grid-column: 1 / -1 } nav a { flex: 1; justify-content: center; padding: 0 8px }
+  #lettura span { max-width: 34vw }
+  main { padding: 10px } .banco { display: flex; flex-direction: column; height: auto }
+  .scena { display: flex; flex-direction: column; height: min(60dvh, 105vw) } .scena > svg { flex: 1; min-height: 0 }
+  .strumenti { position: static; flex-wrap: nowrap; padding: 8px; overflow-x: auto } .strumenti > * { display: flex; flex: none; box-shadow: none } .strumenti button { white-space: nowrap; min-height: 44px }
+  .scheda { overflow: visible } .lato > .azioni { position: sticky; bottom: 10px; z-index: 2 }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important } }

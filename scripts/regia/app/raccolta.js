@@ -1,0 +1,38 @@
+import { api, avvisa, conta, h, prova } from './base.js'
+import { creaMappa } from './mappa.js'
+
+const MIGLIORI = 10, IN_ELENCO = 40
+
+export function paginaRaccolta(ctx) {
+  const tela = h('canvas', { 'aria-label': 'Mappa delle vie: tocca una via per chiedere foto' }), elenco = h('ul', { class: 'vie' }), scegli = h('button', { type: 'button', onclick: () => migliori() }), conto = h('p', { class: 'tenue' })
+  let vie = []
+  ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena chiara' }, tela), h('div', { class: 'lato' }, h('section', { class: 'scheda' }, h('h1', {}, 'Dove servono foto'), conto, scegli, elenco))))
+  const mappa = creaMappa(tela, { scegliVia: nome => { const via = vie.find(v => v.nome === nome); if (via) void cambia(via, !via.chiesta).then(() => avvisa(via.chiesta ? `Chiedo foto in ${nome}` : `${nome}: richiesta tolta`)) } })
+
+  const utili = () => vie.filter(v => v.mancano).slice(0, MIGLIORI)
+  function disegna() {
+    const chieste = vie.filter(v => v.chiesta), altre = vie.filter(v => !v.chiesta && v.mancano)
+    mappa.evidenzia({ vie: new Set(chieste.map(v => v.nome)) })
+    conto.textContent = chieste.length ? `Il sito chiede foto in ${conta(chieste.length, 'via', 'vie')}.` : 'Il sito non chiede ancora foto in nessuna via.'
+    const pronte = utili()
+    scegli.textContent = `Scegli le ${MIGLIORI} più utili`
+    scegli.disabled = pronte.length === chieste.length && pronte.every(v => v.chiesta)
+    elenco.replaceChildren(...[...chieste, ...altre].slice(0, Math.max(IN_ELENCO, chieste.length)).map(v => h('li', { onpointerenter: () => mappa.evidenzia({ via: v.nome }), onpointerleave: () => mappa.evidenzia({ via: null }) },
+      h('label', {}, h('strong', {}, v.nome), h('input', { type: 'checkbox', role: 'switch', checked: v.chiesta, onchange: e => { void cambia(v, e.target.checked); mappa.inquadraVia(v.nome) } }),
+        h('small', {}, v.mancano ? `${conta(v.mancano, 'palazzo', 'palazzi')} senza foto · ${v.metri.toLocaleString('it-IT')} m di facciate` : 'Tutti i palazzi hanno foto')))))
+  }
+  async function cambia(via, chiesta) {
+    const fatto = await prova(() => api('vie', { nome: via.nome, chiesta }))
+    if (fatto) via.chiesta = chiesta
+    disegna()
+    await ctx.aggiorna()
+  }
+  async function migliori() {
+    const nomi = utili().map(v => v.nome)
+    if (await prova(() => api('vie', { nomi }))) for (const v of vie) v.chiesta = nomi.includes(v.nome)
+    disegna()
+    await ctx.aggiorna()
+  }
+  void prova(async () => { vie = await api('vie'); disegna() })
+  return { chiudi: () => mappa.chiudi() }
+}

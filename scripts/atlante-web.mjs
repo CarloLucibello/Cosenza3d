@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { city } from '../src/areas.ts'
 import { catalogo, copertura } from './riferimenti.mjs'
 import { griglia, settore } from './settori.mjs'
@@ -29,6 +29,14 @@ function bounds(shapes) {
   return [Math.min(...xs), Math.min(...zs), Math.max(...xs), Math.max(...zs)]
 }
 
+export function vieSullaMappa(nomi) {
+  const vie = new Map(read('vie').map(v => [v.nome, v.tratti]))
+  return nomi.filter(nome => vie.has(nome)).map(nome => {
+    const tratti = vie.get(nome)
+    return { nome, path: tratti.map(t => path(t)).join(''), bounds: bounds(tratti.map(ring => ({ ring }))).map(round) }
+  })
+}
+
 function publicPhoto(p) {
   const { id, fonte, url, immagine, autore, licenza, data, tipoData, direzione, nota, storica } = p
   return { id, fonte, url, immagine, autore, licenza, data, tipoData, direzione, nota, storica: !!storica }
@@ -54,6 +62,8 @@ function manca({ tipo, views, puntoIndicativo }) {
 }
 
 export function mappaFoto() {
+  // Streets where the site asks for photos, chosen in the Regia.
+  const richieste = existsSync(new URL('richieste-foto.json', root)) ? vieSullaMappa(read('richieste-foto').vie) : []
   const { buildings, roads, rivers } = geometry()
   const catalog = catalogo()
   const atlas = catalog.find(z => z.id === 'atlante')
@@ -66,7 +76,7 @@ export function mappaFoto() {
   }))
   const sectors = griglia(entries).map(({ key, x, z, width, depth }) =>
     ({ key, nome: atlas.luoghi[key].nome, x: round(x), z: round(z), width: round(width), depth: round(depth) }))
-  return { buildings: buildings.map(b => [b.id, outline(b), ...bounds([b]).map(round)]), roads, rivers, labels, places, sectors }
+  return { buildings: buildings.map(b => [b.id, outline(b), ...bounds([b]).map(round)]), roads, rivers, labels, places, sectors, richieste }
 }
 
 export function atlanteWeb(snapshot = JSON.parse(readFileSync(coperturaRaccoltaFile, 'utf8'))) {

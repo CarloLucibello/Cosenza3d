@@ -45,14 +45,8 @@ export class RequestError extends Error {
   }
 }
 
-const failures: Record<string, string> = {
-  '/revisione': 'Impossibile aprire la foto. Riprova tra poco.',
-  '/revisione/elenco': 'Impossibile caricare l’elenco. Riprova tra poco.',
-  '/revisione/stato': 'Impossibile cambiare lo stato. Riprova tra poco.',
-}
-
 export async function postContribution<T>(body: object, session: Session | null,
-  route: '' | '/conferma' | `/revisione${'' | '/elenco' | '/stato'}` | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
+  route: '' | '/conferma' | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
   signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { apikey: key!, 'content-type': 'application/json' }
   if (session) headers.authorization = 'Bearer ' + session.access_token
@@ -64,7 +58,7 @@ export async function postContribution<T>(body: object, session: Session | null,
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
-    throw new RequestError(typeof data?.errore === 'string' ? data.errore : failures[route] ?? 'Invio non riuscito. Riprova tra poco.', response.status)
+    throw new RequestError(typeof data?.errore === 'string' ? data.errore : 'Invio non riuscito. Riprova tra poco.', response.status)
   }
   return data
 }

@@ -171,21 +171,21 @@ Da [Fotografa la città](fotografa.html) puoi iniziare senza account. Consenti l
 - **Palazzo** ti guida in quattro viste, da sinistra, di fronte, da destra e vicino al piano terra. **Strada** propone una passeggiata di 100 m. Con un buon segnale GPS il telefono può scattare mentre ti sposti, ogni 2–3 m in Strada e quando ti fermi in Palazzo. Puoi sempre scattare a mano e terminare prima.
 - **Carica dalla galleria** raggruppa le foto per data, ora e luogo. Se manca la posizione, scegli il palazzo una volta per serie, o una volta per tutte. Puoi inviare anche foto di data ignota.
 
-Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La bozza resta nel browser per sette giorni e il sistema riserva una foto ogni otto alla verifica. Se l’invio è disattivato scarichi uno ZIP privato di copie JPEG e metadati. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche) · [Lettura con `npm run serie`](docs/serie.md)
+Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La bozza resta nel browser per sette giorni e il sistema riserva una foto ogni otto alla verifica. Se l’invio è disattivato scarichi uno ZIP privato di copie JPEG e metadati. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche)
 
-Per elaborare insieme le serie estratte, `npm run serie -- .cache/raccolta/` cerca il muro e misura piani e campate su più foto. [La guida](docs/serie.md) spiega come leggere le eccezioni e usare `--applica` per aggiungere i nuovi prospetti agli edifici generici. [Risultati e limiti sui contributi di Corso Mazzini e piazzetta dei Due Leoni](docs/serie-contributi.md)
+Quando servono foto in vie precise la pagina le propone sotto il titolo e le segna sulla mappa.
 
-Per scegliere le prossime riprese, esegui `npm run foto-citta` e apri `.cache/foto-citta/strade.html`. La [scheda di strada](docs/foto-citta/README.md#scheda-di-strada) mostra ogni muro nelle foto del catalogo, quali parti sono già coperte, che cosa riprendere e quale file lo disegna. Funziona anche senza scaricare le immagini.
+### Curare la raccolta
+
+Chi cura il progetto usa `npm run regia`: una sola pagina per rivedere le foto ricevute, controllare i muri letti dalle foto, scegliere le vie da fotografare e aprire la pull request. [Guida alla Regia](docs/regia.md)
 
 ### Confrontare il gioco con le foto
 
-Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 124 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini e affiancarle alle viste del gioco nella galleria locale. Per riprendere la stessa foto dopo una modifica al gioco, usa il [comando per aggiornare le coppie](docs/riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto).
+Nell’[atlante fotografico](docs/riferimenti/atlante/README.md) puoi esplorare tutta l’area di gioco in 124 settori, confrontare i tetti dall’alto e individuare le zone ancora da fotografare a livello della strada. Se cerchi un monumento, una via o un isolato, parti dall’[indice per luogo](docs/riferimenti/indice.md). La [guida al catalogo](docs/riferimenti/README.md) spiega come scaricare le immagini. Per riprendere la stessa foto dopo una modifica al gioco, usa il [comando per aggiornare le coppie](docs/riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto).
 
 Per ricavare una texture da una foto autorizzata, prova la [selezione assistita dei materiali a Piazza Kennedy](docs/volo/materiali-facciate/README.md). Per misurare il lavoro di ricostruzione e confrontare due build senza indicare quale sia la nuova, segui la [procedura di verifica delle facciate](docs/verifica-fronti/README.md).
 
 Per misurare quanto si ripetono i [fronti generati entro 100 m di strada](docs/prospetti.md#ripetizioni-entro-100-m-di-strada) esegui `npm run metro -- facciate`. Per confrontare un cambiamento in tutta la città, usa le [64 viste fisse e il giudizio alla cieca](docs/strati/README.md). Il comando `npm run metro -- esito <cartella>` riunisce i voti dei revisori.
-
-Quando una foto comprende più case, usa `npm run isolati -- controlla docs/verifica-fronti/isolati/bilotti-kennedy.json` per confrontare la larghezza dei muri con le sagome. Puoi [verificare la scala](docs/verifica-fronti/riscontri.md) sulla gronda di un altro edificio. La [guida per isolati](docs/verifica-fronti/isolati/README.md) spiega come separare i corpi, correggere file di aperture e verificare il risultato su un’altra foto.
 
 ## Stato della demo
 

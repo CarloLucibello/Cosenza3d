@@ -2,12 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { muroDi, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
-import { separaControlli } from '../scripts/serie.mjs'
 import { automatizza } from '../scripts/serie/automatica.mjs'
-import { aggiungiProspetti, misuraFile, raggruppaProspetti } from '../scripts/serie/prospetti.mjs'
+import { misuraFile } from '../scripts/serie/prospetti.mjs'
 import { makeBatch } from '../src/buildings.ts'
 import { apartmentBlock, buildingLooks, houseKey } from '../src/palazzi.ts'
-import { leggiProspetti, osservato, unpack } from '../src/prospetto.ts'
+import { leggiProspetti, unpack } from '../src/prospetto.ts'
 
 const edificio = '39b755d80029423a-0:1', manifest = { id: 'serie', edificio }
 const camera = { pose: [-492.76, 237.07, -1224.61, -177.02, 2.14], fov: 36.38, roll: .42, punteggio: 28 }
@@ -57,10 +56,8 @@ test('salta gli scatti isolati e le coppie deboli, riparte dopo una discontinuit
   const chiamate = []
   const { gruppi } = await automatizza(viste, legami, manifest, f => { chiamate.push(f.id); return posa })
   assert.deepEqual(chiamate, ['d'])
-  const { insufficienti, eccezioni, prospetti } = raggruppaProspetti([{ id: 'r', gruppi }])
-  assert.equal(insufficienti.length, 2)
-  assert.equal(eccezioni.length, 0)
-  assert.equal(prospetti[edificio][5].floors, 6)
+  assert.equal(gruppi.filter(g => g.insufficiente).length, 2)
+  assert.equal(gruppi.find(g => g.prospetto).prospetto.floors, 6)
   const ripetuta = await automatizza([foto('a'), foto('b')], [{ ...coppia, spostamentoRelativo: .002 }], manifest, assert.fail)
   assert.ok(ripetuta.gruppi[0].insufficiente)
 })
@@ -83,58 +80,15 @@ test('rifiuta una posa ambigua, un GPS incompatibile o punti concentrati in un a
   assert.ok(lontana.gruppi[0].motivi.includes('Posa lontana dal GPS'))
 })
 
-test('esclude i controlli in tutto il lotto e segmenta una volta sola per impronta', () => {
-  const scatto = (sha256, ruolo = 'rilievo') => ({ sha256, ruolo, esclusaStime: ruolo === 'verifica', avvisi: [] })
-  const a = scatto('x'), b = scatto('y')
-  const uniche = separaControlli([{ foto: [a, b, scatto('z')] }, { foto: [scatto('x', 'verifica'), scatto('y'), scatto('z')] },
-    { foto: [scatto('isolata')] }])
-  assert.equal(a.esclusaStime, true)
-  assert.equal(b.esclusaStime, false)
-  assert.deepEqual(uniche.map(f => f.sha256), ['y', 'z'])
-})
-
 test('esclude i modelli dedicati e lascia disponibili gli altri lati della stessa sagoma', async () => {
-  const { destinazioniMuri, muriGenerici } = await import('../scripts/serie/generici.mjs')
+  const { destinazioniMuri } = await import('../scripts/serie/generici.mjs')
   const destinazione = await destinazioniMuri()
-  const generico = await muriGenerici()
   const valdesi = '1e59338205cb419e-0:2'
   const modello = (await import('../src/places/palazzo-degli-uffici.place.ts')).default
-  const proposte = {
-    [edificio]: { 5: { floors: 6 } },
-    [valdesi]: { 0: { floors: 2 }, 1: { floors: 3 } },
-    'fcc7662e4a8c46dd-2:3': { 1: { floors: 2 } },
-    '818a24cd35684f8b-0:5': { 3: { floors: 2 } },
-  }
-  const attuali = {}
-  assert.equal(aggiungiProspetti(attuali, proposte, generico), 1)
-  assert.deepEqual(attuali, { [valdesi]: { 1: { floors: 3 } } })
   assert.equal(destinazione(modello.replace[0], 0).file, 'src/places/palazzo-degli-uffici.place.ts')
   assert.deepEqual(destinazione(valdesi, 0), { tipo: 'dedicato', file: 'src/places/fronti/valdesi.ts' })
   assert.equal(destinazione(valdesi, 1).tipo, 'generico')
   assert.equal(destinazione('id-inesistente:0', 0).tipo, 'sconosciuto')
-})
-
-test('per muro unisce letture compatibili, scarta i conflitti e conserva le correzioni esistenti', () => {
-  const serie = (id, prospetto) => ({ id, gruppi: [{ gruppo: 'privato', sagoma: 'x:1', lato: 2, prospetto }] })
-  const a = serie('a', { floors: 2, bayWidths: [3, 4], rows: ['WA', 'WW'] })
-  const b = serie('b', { floors: 2, bayWidths: [3.2, 3.8] })
-  const { prospetti } = raggruppaProspetti([a, b])
-  assert.deepEqual(prospetti, raggruppaProspetti([b, a]).prospetti)
-  assert.deepEqual(prospetti['x:1'][2], { floors: 2, bayWidths: [3.1, 3.9], rows: ['WA', 'WW'] })
-  for (const c of [{ floors: 3 }, { floors: 2, bayWidths: [2.8, 4.2] }, { floors: 2, rows: ['WW', 'WW'] }]) {
-    const r = raggruppaProspetti([a, b, serie('c', c)])
-    assert.deepEqual(r.prospetti, {})
-    assert.equal(r.eccezioni.length, 1)
-  }
-  const attuali = { 'x:1': { 1: { wall: '#ccaa99' } } }
-  assert.equal(aggiungiProspetti(attuali, prospetti), 1)
-  assert.equal(aggiungiProspetti(attuali, prospetti), 0)
-  assert.equal(aggiungiProspetti({ x: { 3: { floors: 5 } } }, prospetti), 0)
-  leggiProspetti(attuali)
-  try {
-    assert.equal(osservato('x:1', 1).wall, '#ccaa99')
-    assert.equal(osservato('x:1', 2).floors, 2)
-  } finally { leggiProspetti() }
 })
 
 test('il generatore rispetta piani e ordine delle campate dalla strada con entrambi i versi del contorno', () => {

@@ -43,7 +43,7 @@ La posizione della fotocamera si ricava dagli spigoli dei palazzi, noti dalle sa
 | Ex clinica | gronda, spigolo est, marcapiani e finestre | circa 0,4 m sulle quote del palazzo di fronte | (−461, −657), azimut 20° |
 | Agosto, raddrizzata | 6 spigoli | circa 1 m in orizzontale, quote incerte | (−585, −620), azimut 59° |
 
-Le prime tre pose sono nel [manifesto dei confronti](../riferimenti/confronti/issue-61.json). Per ripeterle: `npm run confronti -- isonzo-ovest isonzo-inps isonzo-clinica`. Per una strada nuova usa lo [strumento per le facciate](../facciate.md), che fa gli stessi conti e conserva le decisioni.
+Le prime tre pose sono nel [manifesto dei confronti](../riferimenti/confronti/issue-61.json). Per ripeterle: `npm run confronti -- isonzo-ovest isonzo-inps isonzo-clinica`. I muri generici letti dalle foto si controllano nella [Regia](../regia.md).
 
 La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carreggiata di 9-9,5 m con sosta sui due lati, marciapiede sud di circa 3 m. Il gioco usa 9,2 m, con l'asse spostato di 1 m verso sud rispetto a OpenStreetMap. Prima la carreggiata era di 5,1 m.
 

@@ -290,43 +290,6 @@ summary { cursor: pointer; font-weight: 750 }
 /* Colori, carattere e logo richiesti da Google: developers.google.com/identity/branding-guidelines */
 .button.google { gap: 12px; border-color: #747775; background: #fff; color: #1f1f1f; font: 500 1rem/1.43 Google Sans, Manrope, sans-serif; transition: box-shadow .15s }
 .button.google:hover:enabled { box-shadow: 0 1px 2px #3c40434d, 0 2px 6px 1px #3c404326 }
-.review-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-bottom: 14px }
-.review-filter { display: inline-flex; border: 1px solid #b9c4c0; border-radius: 8px; overflow: hidden; background: white }
-.review-filter button { min-height: 46px; padding: 8px 18px; border: 0; background: transparent; font-weight: 750; font-size: .92rem }
-.review-filter button + button { border-left: 1px solid #b9c4c0 }
-.review-filter button[aria-pressed="true"] { background: var(--accent); color: white }
-.review-storage { margin-left: auto; font-size: .88rem; color: var(--muted) }
-.review-storage[data-warn="true"] { color: var(--red); font-weight: 750 }
-.review-panel > .site-status { margin-bottom: 14px }
-.review-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); align-items: start; gap: 14px; margin: 0 0 18px; padding: 0; list-style: none }
-.review-card { display: grid; gap: 7px; min-width: 0; padding: 16px; scroll-margin-top: 12px; background: white; border: 1px solid var(--line); border-left: 5px solid #8a9aa0; border-radius: 12px; overflow-wrap: anywhere }
-.review-card[data-open] { grid-column: 1 / -1 }
-.review-card[data-state="in_revisione"] { border-left-color: var(--orange) }
-.review-card[data-state="approvato"] { border-left-color: var(--green) }
-.review-card[data-state="respinto"] { border-left-color: var(--red) }
-.review-head { display: flex; align-items: start; justify-content: space-between; gap: 10px }
-.review-head h3 { font-size: 1.12rem; letter-spacing: -.02em }
-.review-badge { flex: none; padding: 2px 11px; border-radius: 99px; background: #e6ecef; font-size: .78rem; font-weight: 750 }
-.review-card[data-state="in_revisione"] .review-badge { background: #f9f0d8; color: #645028 }
-.review-card[data-state="approvato"] .review-badge { background: #dcefe6; color: #1f5a44 }
-.review-card[data-state="respinto"] .review-badge { background: #f4dedb; color: #8a2f27 }
-.review-meta { font-size: .83rem; color: var(--muted) }
-.review-text { white-space: pre-wrap }
-.review-links { display: flex; flex-wrap: wrap; gap: 0 18px }
-.review-links a { min-height: 40px; font-size: .9rem }
-.review-actions { display: grid; gap: 8px; margin-top: 4px }
-.review-states { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
-.review-actions .button { min-height: 48px; padding-inline: 8px }
-.review-viewer { display: grid; gap: 8px; padding-block: 6px }
-.review-photo { display: grid; place-items: center; min-height: 200px; margin: 0; background: #e9eee8; border-radius: 8px; overflow: hidden }
-.review-photo img { width: 100%; max-height: min(74vh, 760px); object-fit: contain }
-.review-photo img[aria-busy] { opacity: .45 }
-.review-nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px }
-.review-nav .button { min-height: 48px; padding-inline: 8px }
-.review-counter { font-size: .88rem; font-weight: 750; text-align: center }
-.review-tools { display: flex; flex-wrap: wrap; gap: 8px }
-.review-tools .button { flex: 1 1 150px; min-height: 46px }
-.review-card button:disabled { opacity: .55 }
 #login-captcha:empty { display: none }
 .resume-draft { margin-bottom: 14px }
 #report-data { scroll-margin-block: 18px }

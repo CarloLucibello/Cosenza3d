@@ -28,12 +28,9 @@ const historyPanel = byId('account-history')
 const historyStatus = byId('history-status')
 const list = byId('contribution-list')
 const more = byId<HTMLButtonElement>('more-contributions')
-const reviewPage = new URLSearchParams(location.search).has('revisione')
-const photoLogin = !reviewPage && new URLSearchParams(location.search).has('foto')
-const accountPath = reviewPage ? './account.html?revisione' : photoLogin ? './account.html?foto' : './account.html'
+const photoLogin = new URLSearchParams(location.search).has('foto')
+const accountPath = photoLogin ? './account.html?foto' : './account.html'
 const captcha = captchaEnabled ? createCaptcha(byId('login-captcha')) : null
-let review: ((session: Session | null) => void) | null = null
-if (reviewPage) heading.textContent = 'Revisione contributi'
 if (photoLogin) {
   emailForm.querySelector('h2')!.textContent = 'Usa l’email'
 }
@@ -142,23 +139,22 @@ async function loadAccount(client: SupabaseClient, author: string) {
 }
 
 function changeSession(client: SupabaseClient, session: Session | null) {
-  review?.(session)
   const next = session?.user.id ?? null
   if (user === next) return
   user = next
-  if (!reviewPage) heading.textContent = user ? 'I miei contributi' : 'Accedi'
+  heading.textContent = user ? 'I miei contributi' : 'Accedi'
   signOut.hidden = !user
   login.hidden = !!user
   retry.hidden = content.hidden = historyPanel.hidden = byId('photo-counts').hidden = more.hidden = true
-  resume.hidden = reviewPage || photoLogin || !hasDraft()
-  resumePhotos.hidden = reviewPage || !drafts.hasDraft()
+  resume.hidden = photoLogin || !hasDraft()
+  resumePhotos.hidden = !drafts.hasDraft()
   profile = null
   offset = 0
   list.replaceChildren()
   name.value = social.value = ''
   message(status, '')
   message(profileStatus, '')
-  if (!reviewPage && resumePhotos.hidden) {
+  if (resumePhotos.hidden) {
     const owner = user
     void drafts.hasAny(owner ?? undefined).then(exists => {
       if (user === owner) resumePhotos.hidden = !exists
@@ -173,7 +169,7 @@ function changeSession(client: SupabaseClient, session: Session | null) {
     email.value = otp.value = ''
     otpForm.hidden = true
     requestOtp.textContent = 'Invia codice'
-    if (!reviewPage) void loadAccount(client, user)
+    void loadAccount(client, user)
   }
 }
 
@@ -306,7 +302,6 @@ if (collectionEnabled) {
   message(status, 'Caricamento dell’accesso…')
   try {
     const client = await collectionClient()
-    if (reviewPage) review = (await import('./revisione.ts')).bindReview()
     bindLogin(client)
     bindAccount(client)
     await watchSession(session => { changeSession(client, session) })

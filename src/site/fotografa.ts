@@ -37,6 +37,7 @@ let pending = Promise.resolve()
 let mapLoading: Promise<unknown> = Promise.resolve()
 let offer: string | undefined
 let sector: Sector | undefined
+let street: string | undefined
 let receipt: { count: number; codes: string[] } | undefined
 
 function newCollection(): Collection {
@@ -103,6 +104,24 @@ function renderCard(label: string | undefined, hasPhotos: boolean) {
   el('place-note').textContent = lines[2]
   el('place-note').hidden = !lines[2]
 }
+function renderStreets(idle: boolean) {
+  const card = el('street-card'), names = idle && map ? map.streets().slice(0, 3) : []
+  card.hidden = !names.length
+  card.lastElementChild!.replaceChildren(...names.map(name => {
+    const item = document.createElement('button')
+    item.type = 'button'
+    item.textContent = name
+    item.disabled = busy
+    item.setAttribute('aria-pressed', String(name === street))
+    item.onclick = () => {
+      street = name
+      mode = 'strada'
+      map!.showStreet(name)
+      render()
+    }
+    return item
+  }))
+}
 function areaNeeds({ x, z, width, depth }: Sector) {
   const count = map!.atlas.places.filter(p => p.manca && p.punto
     && Math.abs(p.punto[0] - x) < width / 2 && Math.abs(p.punto[1] - z) < depth / 2).length
@@ -146,6 +165,7 @@ function render() {
     : label ? 'Palazzo selezionato. ' + tips[mode] : tips[mode]
   map?.select(locked ? undefined : label, mode === 'palazzo' ? count : 0)
   renderCard(locked ? undefined : label, hasPhotos)
+  renderStreets(!locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
   strip.replaceChildren()
   el('unselect').hidden = !label || frozen || locked
   button('unselect').disabled = busy

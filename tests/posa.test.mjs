@@ -4,7 +4,7 @@ import * as g from '../scripts/facciate/geometria.mjs'
 import { latoInquadrato, muroDi, sagome } from '../scripts/facciate/citta.mjs'
 import { cerca, divario, fiducia } from '../scripts/facciate/posa.mjs'
 import { visibili, spigoli } from '../scripts/facciate/spigoli.mjs'
-import { inquadratura, stimaPiani } from '../scripts/facciate/scheda.mjs'
+import { stimaPiani } from '../scripts/facciate/scheda.mjs'
 
 // A square with five blocks of different heights, seen from a corner.
 const box = (id, x, z, w, d, h) => ({ id, h, ring: [[x, z], [x + w, z], [x + w, z + d], [x, z + d]], roof: [[0, 0, 100 + h]] })
@@ -45,15 +45,6 @@ test('La fiducia guarda dove cadono le aperture, non dove sta la camera', () => 
   assert.equal(fiducia([]).livello, 'nessuna')
 })
 
-test('Trascinare gli angoli del muro sposta la camera del minimo necessario', () => {
-  const at = (camera, p) => g.applica(g.omografiaDaPosa(camera, size, muro), p), [u, v] = at(vera, [0, 113])
-  const una = g.adattaPosa(vera, size, muro, [{ muro: [0, 113], pixel: [u + 40, v - 15] }]), [a, b] = at(una, [0, 113])
-  assert.ok(Math.hypot(a - u - 40, b - v + 15) < 2)
-  assert.ok(Math.hypot(una.pose[0] - vera.pose[0], una.pose[2] - vera.pose[2]) < .3, 'con un punto solo la camera gira')
-  const storta = { pose: [9, 101.7, 11, -18, 4], roll: 0, fov: 49 }, quattro = [[0, 100], [27, 100], [27, 113], [0, 113]].map(p => ({ muro: p, pixel: at(vera, p) }))
-  assert.ok(divario(vera, g.adattaPosa(storta, size, muro, quattro), muro, size) < .1)
-})
-
 test('Il lato fotografato e i suoi piani vengono dalla camera e dalle finestre', () => {
   const casa = sagome(['321255fabaa546f5-0:7'])[0], camera = { pose: [-620, 243, -320, 90, 2], fov: 55, roll: 0 }
   const lato = latoInquadrato([casa.id], camera, [1024, 640])
@@ -64,8 +55,4 @@ test('Il lato fotografato e i suoi piani vengono dalla camera e dalle finestre',
   assert.equal(piani.length, 3)
   assert.deepEqual([piani[0].da, piani[2].a], [100, 113])
   assert.ok(piani.every((p, i) => !i || p.da === piani[i - 1].a))
-  const foto = { size, camera: vera }, visto = inquadratura({ muro, piani }, foto)
-  assert.deepEqual(visto.map(v => v.piano), [0, 1, 2])
-  const [u] = g.applica(g.omografiaDaPosa(vera, size, muro), [visto[0].da, 102])
-  assert.ok(visto[0].da === 0 || u < 15, `il tratto comincia a ${visto[0].da} m`)
 })

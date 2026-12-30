@@ -6,7 +6,7 @@ import { ricerca, stimaCamera } from './camera.mjs'
 import { leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
 import { misuraFile } from './prospetti.mjs'
 
-function priorita({ proposte: { oggetti, cielo }, larghezza: w, altezza: h }) {
+export function priorita({ proposte: { oggetti, cielo }, larghezza: w, altezza: h }) {
   const vani = oggetti.filter(o => ['finestra', 'porta', 'vetrina', 'arco'].includes(o.classe) && o.punteggio >= .4)
   if (vani.length < 4 || !cielo?.y?.length) return 0
   const profilo = cielo.y.filter(y => y > .015 * h).length / cielo.y.length

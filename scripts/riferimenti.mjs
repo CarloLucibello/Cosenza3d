@@ -1,10 +1,8 @@
 import { createHash } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { city, contains } from '../src/areas.ts'
-import { render } from './galleria.mjs'
 import { atlante, griglia, griglie, settore } from './settori.mjs'
 import { coperturaPubblica, coperturaRaccoltaFile } from './copertura-raccolta.mjs'
 
@@ -234,39 +232,10 @@ export async function scarica(zones, selected, folder = cache) {
   if (errors.length) throw new Error('Immagini da verificare\n' + errors.join('\n'))
 }
 
-function galleria(zones) {
-  const photos = new Map()
-  for (const z of zones) {
-    for (const p of z.foto) {
-      const path = photoPath(z, p)
-      if (!existsSync(resolve(cache, path))) continue
-      checkImage(p, readFileSync(resolve(cache, path)))
-      photos.set(p.id, { ...p, path, date: photoDate(p) })
-    }
-  }
-  if (!photos.size) throw new Error('Nessuna copia locale. Esegui npm run riferimenti -- --scarica')
-  if (!existsSync(resolve(root, 'dist/index.html'))) throw new Error('Esegui prima npm run build')
-  const views = []
-  const groups = zones.map(z => {
-    const places = copertura(z).map(l => {
-      const shots = l.shots.filter(p => photos.has(p.id)).map(p => ({ ...photos.get(p.id), kind: p.kind }))
-      if (l.gioco && shots.length) views.push(l.id + '=' + l.gioco)
-      return { ...l, shots, game: l.gioco && gameLink(l) }
-    }).filter(l => l.shots.length)
-    return { id: z.id, name: z.zona, places }
-  }).filter(g => g.places.length)
-  if (views.length) execFileSync(process.execPath, ['scripts/views.mjs', resolve(cache, 'viste'), ...views],
-    { cwd: root, stdio: 'inherit' })
-  const file = resolve(cache, 'index.html')
-  writeFileSync(file, render(groups, photos.size))
-  console.log(photos.size + ' immagini in ' + file)
-}
-
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, selected, extra] = process.argv.slice(2)
   const zones = catalogo()
   if (command === '--scarica' && !extra) await scarica(zones, selected)
-  else if (command === '--galleria' && !selected) galleria(zones)
   else if (command === '--importa-raccolta' && selected && !extra) {
     const coverage = coperturaPubblica(json(selected), zones)
     writeFileSync(coperturaRaccoltaFile, JSON.stringify(coverage, null, 2) + '\n')
@@ -276,5 +245,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(resolve(directory, 'indice.md'), indice(zones))
     writeFileSync(resolve(directory, 'atlante/README.md'), mappa(zones))
     console.log(totale(zones.flatMap(copertura)).replaceAll('**', ''))
-  } else throw new Error('Uso: node scripts/riferimenti.mjs [--scarica [zona|foto|settore] | --galleria | --importa-raccolta file.json]')
+  } else throw new Error('Uso: node scripts/riferimenti.mjs [--scarica [zona|foto|settore] | --importa-raccolta file.json]')
 }

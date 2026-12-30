@@ -4,6 +4,7 @@ import { covers, type Place, type Sector } from './luogo.ts'
 
 type Point = { x: number; z: number }
 type Line = { path: string; width: number }
+export type Street = { nome: string; path: string; bounds: [number, number, number, number] }
 type MapData = {
   buildings: [string, string, number, number, number, number][]
   labels: [string, number, number][]
@@ -11,6 +12,7 @@ type MapData = {
   rivers: Line[]
   places: Place[]
   sectors: Sector[]
+  richieste: Street[]
 }
 const lines = (data: Line[]) => data.map(({ path, width }) => ({ path: new Path2D(path), width }))
 const position = (p: Coordinates) => cityPosition(p.latitude, p.longitude)
@@ -33,6 +35,7 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   // Places without an outline are drawn as dots.
   const dots = wanted.filter(place => place.punto && !outlines.get(place.id)!.length)
   const roads = lines(data.roads), rivers = lines(data.rivers)
+  const streets = data.richieste.map(street => ({ ...street, path: new Path2D(street.path) }))
   const context = canvas.getContext('2d')!
   const test = document.createElement('canvas').getContext('2d')!
   const scaleLabel = document.getElementById('photo-scale')!
@@ -63,6 +66,9 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
         context.stroke(line.path)
       }
     }
+    context.strokeStyle = '#edbe6b'
+    context.lineWidth = Math.max(8, 5 / scale)
+    for (const { path } of streets) context.stroke(path)
     context.lineWidth = .85 / scale
     for (const [group, fill, stroke] of [[plain, '#c2ccc7', '#9bada8'], [needed, '#edbe6b', '#af721f']] as const) {
       context.fillStyle = fill
@@ -274,6 +280,17 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   canvas.dataset.ready = 'true'
   return {
     atlas: { places: data.places, sectors: data.sectors },
+    /** The streets that need photos, from the closest one when the position is known. */
+    streets() {
+      const far = ({ bounds: [x0, z0, x1, z1] }: Street) => here ? Math.hypot(clamp(here.x, x0, x1) - here.x, clamp(here.z, z0, z1) - here.z) : 0
+      return [...data.richieste].sort((a, b) => far(a) - far(b)).map(street => street.nome)
+    },
+    showStreet(nome: string) {
+      const street = data.richieste.find(s => s.nome === nome)
+      if (!street) return
+      const [left, top, right, bottom] = street.bounds
+      fit({ left, top, right, bottom }, .85, .2)
+    },
     centerOf(id: string): Point | undefined {
       const b = byId.get(id)
       return b && { x: (b.left + b.right) / 2, z: (b.top + b.bottom) / 2 }

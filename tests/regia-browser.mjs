@@ -1,0 +1,112 @@
+// The whole work of the maintainer on both layouts: sign in, approve photos, correct a wall, ask for photos, publish.
+import assert from 'node:assert/strict'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join, resolve } from 'node:path'
+import { createCanvas } from '@napi-rs/canvas'
+import { launch } from '../scripts/browser.mjs'
+import { radice } from '../scripts/facciate/archivio.mjs'
+import { avvia } from '../scripts/regia/server.mjs'
+import { lettura, SAGOMA, SIZE } from './regia-lettore.mjs'
+import { CODICE, servizioFinto } from './regia-servizio.mjs'
+
+const uuid = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`, catture = process.env.REGIA_CATTURE
+if (catture) mkdirSync(catture, { recursive: true })
+function facciata() {
+  const c = createCanvas(...SIZE), g = c.getContext('2d'), { base, oggetti } = lettura(), area = (punti, colore) => { g.fillStyle = colore; g.beginPath(); punti.forEach(p => g.lineTo(...p)); g.fill() }
+  g.fillStyle = '#a9c4d6'
+  g.fillRect(0, 0, ...SIZE)
+  area(base.angoli, '#d8c39c')
+  for (const { contorno } of oggetti) area(contorno, '#4c5f66')
+  return c.toBuffer('image/jpeg')
+}
+
+const browser = await launch()
+async function prova(nome, opzioni) {
+  const dir = mkdtempSync(join(tmpdir(), 'regia-')), tocca = l => opzioni.hasTouch ? l.tap() : l.click(), comune = { fonte: null, riferimento: null, edificio: null, vista: null, a_piedi: false, usate: 0, stato: 'ricevuto' }
+  symlinkSync(resolve(radice, 'public'), join(dir, 'public'))
+  const contributi = [
+    { ...comune, id: uuid(1), codice: 'C3D-00000001', tipo: 'foto', luogo: 'Via Prova', descrizione: '<b>Dal marciapiede</b>', modo: 'palazzo', edificio: SAGOMA, credito: 'Autrice fittizia', foto: [uuid(10), uuid(11)], creato_il: '2026-12-28T14:03:00Z' },
+    { ...comune, id: uuid(2), codice: 'C3D-00000002', tipo: 'errore', luogo: 'Piazza Prova', descrizione: 'Manca un lampione.', modo: null, credito: null, foto: [], creato_il: '2026-12-27T09:00:00Z' },
+  ]
+  const servizio = await servizioFinto({ contributi, foto: new Map([[uuid(10), facciata()], [uuid(11), facciata()]]) })
+  const inviate = [], app = await avvia({ porta: 0, radice: dir, servizio, leggiSubito: false, lettore: resolve(radice, 'tests/regia-lettore.mjs'), pubblica: async (_, b) => { inviate.push(b); return { url: 'https://example.org/pull/1' } } })
+  const contesto = await browser.newContext(opzioni), page = await contesto.newPage(), errori = []
+  page.on('pageerror', e => errori.push(e.message))
+  page.on('console', m => m.type() === 'error' && errori.push(m.text()))
+  const cattura = async cosa => { assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), cosa + ': la pagina esce dallo schermo'); if (catture) { await page.waitForTimeout(500); await page.screenshot({ path: `${catture}/${nome}-${cosa}.png` }) } }
+  const bottone = name => page.getByRole('button', { name, exact: true })
+  try {
+    await page.goto(app.indirizzo)
+    await page.getByLabel('Email').fill('collaudo@example.com')
+    await cattura('accesso')
+    await tocca(bottone('Invia il codice'))
+    await page.getByLabel('Codice').fill(CODICE)
+    await tocca(bottone('Collega'))
+
+    await page.getByRole('heading', { name: 'Via Prova' }).waitFor()
+    assert.equal(await page.locator('.descrizione').textContent(), '<b>Dal marciapiede</b>')
+    assert.equal(await page.locator('.pellicola button').count(), 2)
+    await page.waitForFunction(() => document.querySelector('.scena > img').naturalWidth > 0)
+    await page.getByText('pieno al 92%').waitFor()
+    await cattura('foto')
+    // A building touched on the map stays chosen when another contribution arrives.
+    const pianta = page.locator('.pianta'), { width, height } = await pianta.boundingBox(), vicino = { position: { x: width / 2 + 45, y: height / 2 } }
+    await page.waitForTimeout(300)
+    await (opzioni.hasTouch ? pianta.tap(vicino) : pianta.click(vicino))
+    contributi.push({ ...contributi[1], id: uuid(3), codice: 'C3D-00000003', creato_il: '2026-12-26T09:00:00Z' })
+    await page.evaluate(async () => { await fetch('/api/stato?aggiorna'); document.dispatchEvent(new Event('visibilitychange')) })
+    await page.getByText('2 altri in attesa').waitFor()
+    contributi.pop()
+    await tocca(bottone('Approva'))
+    await page.getByText('Manca un lampione.').waitFor()
+    assert.ok(![undefined, SAGOMA].includes(JSON.parse(readFileSync(join(dir, '.cache/regia/stato.json'), 'utf8')).contributi[uuid(1)].edificio))
+    await tocca(bottone('Respingi'))
+    await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
+
+    await page.locator('[data-conto=muri]:not([hidden])').waitFor()
+    await tocca(page.getByRole('link', { name: /Muri/ }))
+    const aperture = page.locator('.muro .apertura')
+    await aperture.first().waitFor()
+    assert.equal(await aperture.count(), 25)
+    await tocca(aperture.nth(12))
+    await tocca(bottone('Balcone'))
+    assert.equal(await page.locator('.apertura[data-tipo=B]').count(), 1)
+    await cattura('muro')
+    const angolo = await page.locator('.angolo').nth(2).boundingBox(), [x, y] = [angolo.x + angolo.width / 2, angolo.y + angolo.height / 2], posto = () => page.locator('.contorno').getAttribute('points'), prima = await posto()
+    await page.mouse.move(x, y)
+    await page.mouse.down()
+    await page.mouse.move(x + 9, y - 7, { steps: 3 })
+    await page.mouse.up()
+    assert.notEqual(await posto(), prima)
+    assert.equal(await page.locator('.apertura[data-tipo=B]').count(), 1, 'il ritocco resta dopo aver spostato un angolo')
+    await tocca(bottone('Annulla ritocco'))
+    assert.equal(await posto(), prima)
+    await tocca(bottone('Va bene'))
+    await page.getByRole('heading', { name: 'Nessun muro da rivedere' }).waitFor()
+
+    await tocca(page.getByRole('link', { name: 'Raccolta' }))
+    await tocca(bottone('Scegli le 10 più utili'))
+    await page.waitForFunction(() => document.querySelectorAll('.vie input:checked').length === 10)
+    await cattura('raccolta')
+    await tocca(page.getByRole('switch').first())
+    await tocca(bottone('Pubblica 10'))
+    await page.getByText('Una email a chi ha inviato le foto').waitFor()
+    await cattura('pubblica')
+    await tocca(bottone('Apri la pull request'))
+    await page.getByRole('link', { name: 'Aprila' }).waitFor()
+    assert.equal(inviate[0].muri[0].prospetto.rows.join('').replaceAll('W', ''), 'B')
+    assert.equal(Object.keys(inviate[0].vie).length, 9)
+    assert.deepEqual(servizio.chiamate.filter(c => c.path === '/revisione/stato').map(c => c.corpo.stato), ['approvato', 'respinto'])
+    assert.deepEqual(errori, [])
+    console.log('Regia · ' + nome + ' OK')
+  } finally {
+    await contesto.close()
+    await app.chiudi()
+    await servizio.chiudi()
+    rmSync(dir, { recursive: true, force: true })
+  }
+}
+try {
+  await Promise.all([prova('desktop', { viewport: { width: 1440, height: 880 } }), prova('telefono', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })])
+} finally { await browser.close() }

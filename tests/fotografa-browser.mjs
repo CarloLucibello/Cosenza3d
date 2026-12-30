@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'vite'
 import { launch } from '../scripts/browser.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
-import { mappaFoto } from '../scripts/atlante-web.mjs'
+import { mappaFoto, vieSullaMappa } from '../scripts/atlante-web.mjs'
 import { catalogo } from '../scripts/riferimenti.mjs'
 
 const api = 'http://127.0.0.1:4701'
@@ -553,6 +553,27 @@ async function sending(options) {
   } finally { await context.close() }
 }
 
+// The streets asked in the Regia: a tap goes there and sets the walk.
+async function requests(options) {
+  const { context, errors, page } = await open(options), richieste = vieSullaMappa(['Via Popilia', 'Via Panebianco', 'Viale della Repubblica', 'Via Riccardo Misasi'])
+  try {
+    await page.route('**/data/mappa-foto.json', route => route.fulfill({ json: { ...atlas, richieste } }))
+    await ready(page)
+    const names = page.locator('#street-card button'), scale = () => text(page, '#photo-scale')
+    assert.deepEqual(await names.allTextContents(), ['Via Popilia', 'Via Panebianco', 'Viale della Repubblica'])
+    const before = await scale()
+    await (options.hasTouch ? names.first().tap() : names.first().click())
+    await waitText(page, '#tip', 'Cammina sul marciapiede opposto')
+    assert.equal(await names.first().getAttribute('aria-pressed'), 'true')
+    assert.notEqual(await scale(), before)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    if (process.env.FOTOGRAFA_CATTURE) await page.screenshot({ path: `${process.env.FOTOGRAFA_CATTURE}/richieste-${options.hasTouch ? 'telefono' : 'desktop'}.png` })
+    await ready(page, '?riferimento=' + wanted.id)
+    assert.ok(await page.locator('#street-card').isHidden())
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
 async function resuming() {
   const { context, errors, page, state } = await open(desktop)
   await context.addInitScript(() => Object.defineProperty(navigator.connection, 'type', { value: 'cellular', configurable: true }))
@@ -647,6 +668,7 @@ try {
   for (const options of [desktop, phone]) {
     await sending(options)
     await gallerySeries(options)
+    await requests(options)
   }
   await resuming()
   await legacyDraft(desktop)

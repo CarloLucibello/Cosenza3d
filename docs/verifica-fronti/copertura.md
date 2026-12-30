@@ -1,5 +1,7 @@
 # Copertura fotografica Bilotti–Kennedy
 
+> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../regia.md).
+
 Ricognizione #95 del tratto da Piazza Bilotti a Piazza Kennedy e delle prime testate a sud. Il [catalogo Bilotti](../riferimenti/bilotti.json), verificato il 28 dicembre 2026, contiene 14 luoghi di tipo `isolato`, una volta esclusi `piazza`, `kennedy` e `corso-asse`. Le associazioni per foto e luogo sono nominali e provengono da `viste`. I punti `x, z` sono in metri locali e indicano il luogo. La posizione della camera, quando il catalogo la fornisce, compare a parte.
 
 ## Copertura nominale

@@ -1,6 +1,6 @@
 import type { Side } from '../corso/types.ts'
 
-// Generato da docs/riferimenti/facciate/riforma-est.json con `npm run facciate -- esporta riforma-est`: correggi la scheda, non questo file.
+// Generato da docs/riferimenti/facciate/riforma-est.json con `scripts/facciate/esporta.mjs`: correggi la scheda, non questo file.
 export const livelli = { street: 239.7, ground: 4.3, heights: [4.5] }
 export const lato: Side = {
   shops: '.FFF.FF.',

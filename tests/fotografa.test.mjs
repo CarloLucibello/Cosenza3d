@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mappaFoto, atlanteWeb } from '../scripts/atlante-web.mjs'
+import { mappaFoto, atlanteWeb, vieSullaMappa } from '../scripts/atlante-web.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
 import { catalogo } from '../scripts/riferimenti.mjs'
 import { quality } from '../src/site/fotocamera.ts'
@@ -91,6 +91,14 @@ test('riferimenti e settori della mappa sono quelli accettati dalla raccolta', (
   assert.ok(atlas.places.length > 200 && atlas.sectors.length === 124)
   for (const { id } of atlas.places) assert.ok(/^[a-z0-9_-]{1,140}$/.test(id) && accepted(id), id)
   for (const { key } of atlas.sectors) assert.ok(accepted('settore-' + key), key)
+})
+
+test('una via richiesta ha tracciato e limiti, un nome sconosciuto si ignora', () => {
+  const vie = vieSullaMappa(['Via Popilia', 'Via Inesistente'])
+  assert.deepEqual(vie.map(v => v.nome), ['Via Popilia'])
+  const [{ path, bounds: [x0, z0, x1, z1] }] = vie
+  assert.match(path, /^M-?[\d.]+,-?[\d.]+L/)
+  assert.ok(x0 < x1 && z1 - z0 > 500)
 })
 
 test('a un luogo manca ciò che l’atlante conta come mancante', () => {
