@@ -2,6 +2,8 @@
 
 La Regia è la pagina di chi cura Cosenza3d: rivede le foto ricevute, controlla i muri letti dalle foto e decide in quali vie chiederne altre. Gira solo sul computer che la avvia. Il gioco cambia quando unisci la pull request che la Regia apre.
 
+Al primo avvio in una nuova copia del progetto, o quando cambiano le dipendenze, esegui `npm ci` nella stessa cartella da cui avvii la Regia.
+
 ```sh
 npm run regia
 ```
@@ -10,15 +12,29 @@ Apri l’indirizzo stampato nel terminale. Contiene una chiave: chi usa lo stess
 
 ## Che cosa fai tu
 
+Premi **Aiuto** o `?` per aprire la guida della sezione in uso. Le domande accanto ai comandi aprono la spiegazione corrispondente. Con **Chiudi** o `Esc` riprendi da dove eri, anche a metà di una misura.
+
 | Sezione | Che cosa vedi | Che cosa decidi |
 |---|---|---|
 | **Foto** | Un invio alla volta, con luogo, note e palazzo indicato | **Approva** o **Respingi**. Se il palazzo è sbagliato tocca quello giusto sulla mappa |
 | **Muri** | Un muro alla volta: contorno e aperture sulla foto, schema di come sarà nel gioco | **Va bene** o **Scarta**. Le correzioni sono facoltative |
 | **Raccolta** | Le vie con più facciate senza foto | **Scegli le 10 più utili**, oppure accendi e spegni le singole vie |
 
-**Pubblica** raccoglie tutto in una pull request. Prima di aprirla elenca che cosa contiene e quante email partiranno. Dopo ogni decisione c’è **Annulla**.
+Le decisioni in **Foto** aggiornano subito lo stato degli invii. Per tornare indietro usa **Annulla** nell’avviso. **Pubblica** raccoglie i muri approvati e le modifiche alle vie in una pull request. Prima di aprirla elenca che cosa contiene e quante email partiranno.
 
 Al primo avvio collega la raccolta con l’email di un [account abilitato](raccolta.md#revisionare-i-contributi) e il codice ricevuto.
+
+### Trovare il palazzo in Foto
+
+Trascina il divisore tra foto e mappa per allargare il pannello. Puoi anche selezionarlo con Tab e usare le frecce ← e →. Il browser ricorda la larghezza scelta. Un doppio clic sul divisore ripristina quella iniziale.
+
+In **Cerca una via** basta scrivere parte del nome, per esempio «via Misasi». Scegli un risultato o premi Invio per il primo. La mappa inquadra la strada in giallo. Trascina per spostarti e usa la rotella, due dita o **+** e **−** per cambiare scala. Tocca la sagoma del palazzo per selezionarlo in verde. **Ricentra la mappa** torna al palazzo scelto o, se manca, alla vista iniziale.
+
+Con **Annulla scelta** ripristini la posizione iniziale dell’invio. Se hai dubbi puoi approvare una foto utile anche senza indicare il palazzo. Se la Regia non riesce a localizzarla, l’invio torna in **Foto**. Per riprendere la lettura, indica il palazzo e scegli **Leggi i muri**.
+
+![La mappa in Foto dopo la ricerca di Piazza Loreto](volo/regia/mappa-foto.png)
+
+Se in alto compare **Errore di lettura**, premilo per vedere il messaggio completo. Se manca un pacchetto come `@napi-rs/canvas`, esegui `npm ci` nella cartella del progetto da cui hai aperto la Regia.
 
 ### Una passeggiata per il confronto
 
@@ -34,6 +50,8 @@ Foto di [Sharon Hahn Darlin](https://commons.wikimedia.org/wiki/File:Cosenza,_Ca
 
 ### Correggere un muro
 
+Seleziona un’apertura e premi **Quale apertura?** per vedere la [legenda dei colori e dei tipi](volo/regia/guida-aperture.png).
+
 - **Il contorno è fuori posto:** trascina gli angoli gialli. Le aperture si rileggono subito e i tuoi ritocchi restano.
 - **Un’apertura è sbagliata:** toccala e scegli il tipo, oppure **Togli**. Se manca, tocca il punto vuoto.
 - **I piani non tornano:** usa − e +. Il conto è dei piani sopra il piano terra.
@@ -41,12 +59,14 @@ Foto di [Sharon Hahn Darlin](https://commons.wikimedia.org/wiki/File:Cosenza,_Ca
 
 | Tasto | Azione |
 |---|---|
-| `A` o `Invio` | Approva |
+| `A` | Approva l’invio o il muro |
+| `Invio` nei muri | Approva il muro quando il cursore è fuori dai comandi |
 | `R` nelle foto, `X` nei muri | Respingi, scarta |
 | `S` | Salta il muro |
 | `Z` | Annulla l’ultimo ritocco |
 | `1`–`5`, `Canc` | Tipo dell’apertura scelta, togli |
 | `←` `→` | Foto precedente e successiva |
+| `Esc` nei muri | Annulla la selezione o la marcatura in corso |
 
 La rotella ingrandisce la foto, trascinandola la sposti, `0` la rimette intera.
 
@@ -80,7 +100,7 @@ Per proporre un primo piano servono almeno due aperture alte, ben separate dal p
 
 ### Preparare una passeggiata
 
-In **Raccolta** cerca una via per nome, anche fuori dalle prime 40. Per [piazza Loreto e via Misasi](foto-citta/loreto-misasi.md), **Prima delle riprese** mostra la pianta del tratto, gli scatti da fare e i riferimenti del catalogo. Puoi aprirli senza cambiare le richieste del sito. La classifica e **Scegli le 10 più utili** considerano sempre tutte le vie. Le note di orientamento restano separate dal conto dei metri di facciata.
+In **Raccolta** cerca una via per nome, anche fuori dalle prime 40. Per [piazza Loreto e via Misasi](foto-citta/loreto-misasi.md), **Prima delle riprese** mostra la pianta del tratto, gli scatti da fare e i riferimenti del catalogo. Puoi aprirli senza cambiare le richieste del sito. **Scegli le 10 più utili** sostituisce la selezione con le prime dieci vie dell’intera città, anche durante una ricerca. Le note di orientamento restano separate dal conto dei metri di facciata.
 
 In **Sezioni ogni metro** sposta il cursore o usa **−** e **+**. Il segno arancione sulla pianta mostra dove passa il taglio. Sinistra e destra si leggono da A verso B. Le quote orizzontali vengono dai bordi e dalle sagome del gioco. Il rialzo del cordolo è quello previsto dal modello. Una quota vuota segnala un bordo incerto, un incrocio o un dato mancante. La scheda indica dove il marciapiede arriva a filo muro o supera il margine del modello. Sotto il disegno trovi cosa misurare sul posto. [Tratti e riscontri](foto-citta/loreto-misasi.md#sezioni-stradali-prima-del-sopralluogo)
 

@@ -6,6 +6,108 @@ const giorno = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', timeStyle
 const link = (testo, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, testo)
 const sicuro = v => URL.canParse(v ?? '') && ['http:', 'https:'].includes(new URL(v).protocol)
 
+function divisore(banco) {
+  const chiave = 'regia-larghezza-foto', minimo = 320, pannello = banco.lastElementChild
+  const barra = h('div', { class: 'divisore', role: 'separator', tabindex: 0, 'aria-orientation': 'vertical',
+    'aria-label': 'Larghezza del pannello', 'aria-valuemin': minimo, title: 'Trascina per ridimensionare. Doppio clic per ripristinare' })
+  banco.classList.add('foto')
+  pannello.before(barra)
+  let preferita, inizio
+  try { preferita = Number(localStorage.getItem(chiave)) } catch {}
+
+  function dimensiona() {
+    if (!barra.offsetWidth) return
+    const massima = banco.clientWidth - barra.offsetWidth - minimo
+    const larghezza = Math.round(Math.max(minimo, Math.min(massima, preferita || banco.clientWidth * .36)))
+    banco.style.setProperty('--pannello', larghezza + 'px')
+    barra.setAttribute('aria-valuemax', massima)
+    barra.setAttribute('aria-valuenow', larghezza)
+    barra.setAttribute('aria-valuetext', larghezza + ' pixel')
+  }
+  function salva() {
+    preferita = pannello.offsetWidth
+    try { localStorage.setItem(chiave, preferita) } catch {}
+  }
+  barra.onpointerdown = e => {
+    if (e.button !== 0 || !e.isPrimary) return
+    barra.setPointerCapture(e.pointerId)
+    inizio = e.clientX + pannello.offsetWidth
+  }
+  barra.onpointermove = e => {
+    if (!barra.hasPointerCapture(e.pointerId)) return
+    preferita = Math.max(minimo, inizio - e.clientX)
+    dimensiona()
+  }
+  barra.onlostpointercapture = salva
+  barra.ondblclick = () => {
+    preferita = null
+    try { localStorage.removeItem(chiave) } catch {}
+    dimensiona()
+  }
+  barra.onkeydown = e => {
+    const larghezza = pannello.offsetWidth
+    const tasti = { ArrowLeft: larghezza + 32, ArrowRight: larghezza - 32, Home: minimo, End: banco.clientWidth }
+    if (!Object.hasOwn(tasti, e.key)) return
+    e.preventDefault()
+    e.stopPropagation()
+    preferita = tasti[e.key]
+    dimensiona()
+    salva()
+  }
+  const osserva = new ResizeObserver(dimensiona)
+  osserva.observe(banco)
+  dimensiona()
+  return osserva
+}
+
+function comandiMappa(mappa) {
+  const cerca = h('input', { type: 'search', placeholder: 'Cerca una via', 'aria-label': 'Cerca una via', autocomplete: 'off', disabled: true })
+  const risultati = h('div', { class: 'risultati', hidden: true })
+  const normalizza = s => s.toLowerCase().normalize('NFD').replace(/\p{Mark}/gu, '').replace(/[’']/g, ' ')
+  let vie
+  mappa.nomi.then(nomi => {
+    vie = nomi.map(nome => ({ nome, testo: normalizza(nome) }))
+    cerca.disabled = !vie.length
+    if (!vie.length) cerca.placeholder = 'Mappa non disponibile'
+  })
+  function vai(nome) {
+    risultati.hidden = true
+    cerca.value = nome ?? ''
+    cerca.blur()
+    mappa.evidenzia({ via: nome })
+    if (nome) mappa.inquadraVia(nome)
+    else mappa.ricentra()
+  }
+  cerca.oninput = () => {
+    const testo = normalizza(cerca.value.trim())
+    mappa.evidenzia({ via: null })
+    risultati.hidden = !testo
+    if (!testo) return
+    const parole = testo.split(/\s+/)
+    const trovate = vie.filter(v => parole.every(p => v.testo.includes(p)))
+    risultati.replaceChildren(...trovate.slice(0, 6).map(({ nome }) => h('button', { type: 'button', onclick: () => vai(nome) }, nome)))
+    if (!trovate.length) risultati.append(h('p', { class: 'tenue', role: 'status' }, 'Nessuna via trovata.'))
+  }
+  cerca.onfocus = () => cerca.select()
+  cerca.onkeydown = e => {
+    if (risultati.hidden) return
+    const primo = risultati.querySelector('button')
+    if (e.key === 'Enter') { e.preventDefault(); primo?.click() }
+    if (e.key === 'ArrowDown') { e.preventDefault(); primo?.focus() }
+  }
+  risultati.onkeydown = e => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); e.target.nextElementSibling?.focus() }
+    if (e.key === 'ArrowUp') { e.preventDefault(); (e.target.previousElementSibling ?? cerca).focus() }
+    if (e.key === 'Escape') { risultati.hidden = true; cerca.focus() }
+  }
+  const comando = (simbolo, titolo, azione) => h('button', { type: 'button', title: titolo, 'aria-label': titolo, onclick: azione }, simbolo)
+  return h('div', { class: 'comandi-mappa' },
+    h('div', { class: 'cerca-via' }, cerca, risultati),
+    comando('−', 'Riduci la mappa', () => mappa.zoom(1 / 1.6)),
+    comando('+', 'Ingrandisci la mappa', () => mappa.zoom(1.6)),
+    comando('◎', 'Ricentra la mappa', () => vai(null)))
+}
+
 function accesso(ctx) {
   const testo = h('p', { role: 'status' }), email = h('input', { type: 'email', name: 'email', autocomplete: 'email', placeholder: 'La tua email', 'aria-label': 'Email', required: true })
   const codice = h('input', { name: 'codice', inputmode: 'numeric', autocomplete: 'one-time-code', placeholder: 'Codice ricevuto', 'aria-label': 'Codice', hidden: true }), invia = h('button', { class: 'primario', type: 'submit' }, 'Invia il codice')
@@ -28,9 +130,14 @@ function accesso(ctx) {
 }
 
 export function paginaFoto(ctx) {
-  let scelto, verificaAperta, mostrata = 0, tasto = null, mappa, firma, occupato = false
-  const scelte = new Map()
+  let scelto, verificaAperta, mostrata = 0, tasto = null, mappa, misura, firma, argomento, occupato = false
+  const scelte = new Map(), attesa = h('p', { class: 'tenue' })
   const coda = () => ctx.stato.contributi
+  function chiudi() {
+    misura?.disconnect()
+    mappa?.chiudi()
+    misura = mappa = tasto = null
+  }
 
   async function valuta(c, stato, edificio) {
     if (occupato) return
@@ -62,18 +169,20 @@ export function paginaFoto(ctx) {
     const { raccolta } = ctx.stato, lista = coda()
     const c = lista.find(c => c.solo_verifica && c.id === verificaAperta)
       ?? lista.find(c => !c.solo_verifica && c.id === scelto) ?? lista.find(c => !c.solo_verifica)
-    const nuova = JSON.stringify([raccolta, c ?? lista, lista.length])
+    // Keep the map and the search in place when another submission arrives.
+    if (c) attesa.textContent = c.codice + (lista.length > 1 ? ` · ${conta(lista.length - 1, 'altro in attesa', 'altri in attesa')}` : '')
+    const nuova = JSON.stringify([raccolta, c ?? lista])
     if (nuova === firma) return
     // While somebody types the code, the page stays as it is.
     if (firma && !raccolta.collegata && JSON.stringify(raccolta) === JSON.stringify(JSON.parse(firma)[0])) return
     firma = nuova
-    mappa?.chiudi()
-    mappa = tasto = null
+    chiudi()
+    argomento = c?.solo_verifica || (!c && lista.length) ? 'verifica' : c?.senzaPosto ? 'mappa' : undefined
     if (!raccolta.disponibile) return ctx.mostra(vuoto('Raccolta non configurata', h('p', {}, 'Accedi a GitHub con «gh auth login» oppure scrivi indirizzo e chiave del servizio in .env.local, poi riapri la Regia.')))
     if (!raccolta.collegata) return ctx.mostra(accesso(ctx))
     if (raccolta.errore && !c) return ctx.mostra(vuoto('Raccolta non raggiungibile', h('p', {}, raccolta.errore), h('button', { type: 'button', onclick: () => ctx.aggiorna(true) }, 'Riprova')))
     if (!c && lista.length) return ctx.mostra(verifiche(lista))
-    if (!c) return ctx.mostra(vuoto('Nessuna foto da rivedere', h('p', {}, 'Le nuove foto compaiono qui da sole.'), h('button', { type: 'button', onclick: () => ctx.aggiorna(true) }, 'Controlla adesso')))
+    if (!c) return ctx.mostra(vuoto('Nessuna foto da rivedere', h('p', {}, 'Le nuove foto compaiono qui da sole. In Muri puoi controllare le facciate già lette.'), h('button', { type: 'button', onclick: () => ctx.aggiorna(true) }, 'Controlla adesso')))
     if (c.id !== scelto) { scelto = c.id; mostrata = 0 }
 
     const scena = h('div', { class: 'scena' }), immagine = h('img', { alt: '' }), pellicola = h('div', { class: 'pellicola' })
@@ -93,11 +202,11 @@ export function paginaFoto(ctx) {
     } else scena.append(h('p', { class: 'testo-lungo' }, c.descrizione ?? 'Segnalazione senza testo.'))
 
     const collegamenti = [c.foto.length && originale, c.vista && link('Nel gioco', GIOCO + 'gioca.html?view=' + c.vista + '&hud=0' + (c.a_piedi ? '&piedi' : '')), sicuro(c.fonte) && link('Fonte', c.fonte)].filter(Boolean)
-    const luogo = h('div', { class: 'riquadro' }), scelta = scelte.get(c.id) ?? { edificio: c.edificio }
+    const luogo = h('div', { class: 'mappa-foto' }), scelta = scelte.get(c.id) ?? { edificio: c.edificio }
     scelte.set(c.id, scelta)
     const approva = h('button', { class: 'primario', type: 'button', onclick: () => valuta(c, 'approvato', scelta.edificio !== c.edificio ? scelta.edificio : undefined) }, c.senzaPosto ? 'Leggi i muri' : 'Approva')
-    approva.disabled = c.senzaPosto && scelta.edificio === c.edificio
-    ctx.mostra(h('div', { class: 'banco' }, scena, h('div', { class: 'lato' },
+    approva.title = c.senzaPosto ? 'Avvia la lettura delle foto per il palazzo scelto' : 'Approva tutto l’invio (A)'
+    const banco = h('div', { class: 'banco' }, scena, h('div', { class: 'lato' },
       h('section', { class: 'scheda' },
         h('h1', {}, c.luogo?.split(' · ' + c.edificio)[0] ?? TIPI[c.tipo] ?? 'Contributo'),
         h('div', { class: 'dati' }, c.solo_verifica && h('span', { class: 'occhio' }, 'Solo verifica'),
@@ -107,16 +216,32 @@ export function paginaFoto(ctx) {
         raccolta.archivio && h('p', { class: 'errore' }, `L’archivio delle foto è pieno al ${raccolta.archivio}%.`),
         collegamenti.length > 0 && h('p', { class: 'collegamenti' }, ...collegamenti),
         c.solo_verifica ? h('button', { type: 'button', onclick: () => { verificaAperta = null; disegna() } }, 'Nascondi le foto di verifica') : c.foto.length > 0 && luogo,
-        h('p', { class: 'tenue' }, c.codice + (lista.length > 1 ? ` · ${conta(lista.length - 1, 'altro in attesa', 'altri in attesa')}` : ''))),
-      h('div', { class: 'azioni' }, h('button', { type: 'button', onclick: () => valuta(c, 'respinto') }, 'Respingi'), approva))))
+        attesa),
+      h('div', { class: 'azioni' }, h('button', { type: 'button', title: 'Respingi tutto l’invio (R)', onclick: () => valuta(c, 'respinto') }, 'Respingi'), approva)))
+    ctx.mostra(banco)
+    misura = divisore(banco)
     if (c.foto.length) mostra(Math.min(mostrata, c.foto.length - 1))
     if (c.foto.length && !c.solo_verifica) {
       const tela = h('canvas', { class: 'pianta', 'aria-label': 'Mappa: tocca il palazzo fotografato' })
-      luogo.append(h('h3', {}, c.edificio ? 'Palazzo indicato. Tocca la mappa per correggerlo' : 'Se conosci il palazzo, toccalo'), tela)
-      const questa = mappa = creaMappa(tela, { punto: c.vista ? [c.vista[0], c.vista[2]] : undefined, edificio: scelta.edificio, scegli: id => { scelta.edificio = id; questa.evidenzia({ edificio: id }); approva.disabled = false } })
+      const titolo = h('h3', {}), consiglio = h('p', { class: 'tenue', role: 'status' })
+      const ripristina = h('button', { type: 'button', class: 'spiega', onclick: () => scegli(c.edificio) }, 'Annulla scelta')
+      const questa = mappa = creaMappa(tela, {
+        punto: c.vista ? [c.vista[0], c.vista[2]] : undefined, edificio: scelta.edificio, scegli,
+      })
+      function scegli(id) {
+        scelta.edificio = id
+        questa.evidenzia({ edificio: id })
+        ripristina.hidden = id === c.edificio
+        approva.disabled = c.senzaPosto && id === c.edificio
+        titolo.textContent = id ? 'Palazzo selezionato in verde' : c.senzaPosto ? 'Quale palazzo vedi nella foto?' : 'Tocca il palazzo se lo riconosci'
+        consiglio.textContent = approva.disabled ? 'Scegli una sagoma per attivare «Leggi i muri».' : id ? 'Tocca un altro palazzo per cambiarlo.' : 'Puoi approvare anche senza indicare il palazzo.'
+      }
+      scegli(scelta.edificio)
+      luogo.append(h('div', { class: 'con-aiuto' }, titolo, ctx.aiuto('Come lo trovo?', 'mappa')),
+        comandiMappa(questa), h('div', { class: 'quadro' }, tela), h('div', { class: 'con-aiuto' }, consiglio, ripristina))
     }
     tasto = tasti({ a: () => approva.click(), r: () => valuta(c, 'respinto'), ...c.foto.length > 1 ? { ArrowLeft: () => mostra(mostrata - 1), ArrowRight: () => mostra(mostrata + 1) } : {} })
   }
   disegna()
-  return { aggiorna: disegna, tasto: e => tasto?.(e), chiudi: () => mappa?.chiudi() }
+  return { aggiorna: disegna, tasto: e => tasto?.(e), argomento: () => argomento, chiudi }
 }

@@ -41,8 +41,8 @@ export const vuoto = (titolo, ...resto) => h('section', { class: 'vuoto' }, h('h
 /** Letters act only when nobody is typing. */
 export function tasti(mappa) {
   return e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, textarea') || document.querySelector('dialog[open]')) return
-    if (e.key === 'Enter' && e.target.matches?.('button, a')) return
+    if (e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input, textarea, select') || document.querySelector('dialog[open]')) return
+    if (e.key === 'Enter' && e.target.matches?.('button, a, summary')) return
     const azione = mappa[e.key.length === 1 ? e.key.toLowerCase() : e.key]
     if (azione) { e.preventDefault(); azione() }
   }
