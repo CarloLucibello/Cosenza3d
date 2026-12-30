@@ -24,28 +24,42 @@ export const landing = 243.86, rise = .1525
 export const edge = (i: number): [Point, Point] => [[-.45 + .11 * i, 2.7 + .39 * i], [2.3 + .285 * i, 2 + .25 * i]]
 export const treads = 16
 
-// Heights every 1.5 m, in steps of 5 cm above 240 m. Under the steps and the planters the ground stays 40 cm below them.
-const west = -9, near = -3, step = 1.5, cols = 15
-const heights = [
+// Heights every 1.5 m, in steps of 5 cm.
+const step = 1.5, margin = 3
+type Quote = { west: number, near: number, rows: number[][] }
+const quote = (west: number, near: number, base: number, rows: string[]): Quote => ({ west, near, rows: rows.map(row => row.match(/../g)!.map(v => base + Number(v) / 20)) })
+/** The square. Under the steps and the planters the ground stays 40 cm below them. */
+const square = quote(-9, -3, 240, [
   '686868686868686868614842322419', '686868686868686867594842332722', '686868686868686868682222222214',
   '686868686868686868682222222214', '686868686868666258532222222216', '686868686259555146413523201918',
   '686868685349444035292324202019', '686868686839342924272623222019', '686868686829243130282625232220',
   '686868682537353432302826242321', '686868686840383634323129262524', '686868686868413937353332302726',
   '686868686868684139373533323027', '686868686868686838363432302927',
-].map(row => Array.from({ length: cols }, (_, i) => 240 + Number(row.slice(2 * i, 2 * i + 2)) / 20))
-const rows = heights.length, margin = 3
+])
+/** The street along the convent, level across: the LiDAR at 1 m, with the first value at the wall carried on beneath the houses. */
+const street = quote(9, -30, 239, [
+  '1515151212121209', '1616161313141407', '1616161415141405', '1616161516151406',
+  '1616161616171606', '1717171718181809', '1919191819191916', '2020202020191912',
+  '2020202121212116', '2222222222232322', '2323232222232322', '2424242323222323',
+  '2525252524242424', '2727272626262626', '2929292727272727', '3030302827292827',
+  '3030302928292929', '3232322929303030', '3333333030313131', '3434343131323233',
+  '3434343232333434', '3434343434343535', '3636363535353636', '3838383636363636',
+])
 
-const inset = (x: number, d: number) => Math.min(x - west, west + step * (cols - 1) - x, d - near, near + step * (rows - 1) - d)
+const inset = ({ west, near, rows }: Quote, x: number, d: number) => Math.min(x - west, west + step * (rows[0].length - 1) - x, d - near, near + step * (rows.length - 1) - d)
 /** Where the ground needs more points than one every 5 m. */
 export const besideChurch = (x: number, z: number) => {
   const [a, d] = churchLocal(x, z)
-  return inset(a, d) > 0 && d > -1
+  return inset(square, a, d) > 0 && d > -1 || inset(street, a, d) > 0 && a > 10.5
 }
 
 export function churchGround(x: number, z: number, terrain: number): number {
-  const [a, d] = churchLocal(x, z), t = Math.min(1, inset(a, d) / margin)
-  if (t <= 0) return terrain
-  const u = (a - west) / step, v = (d - near) / step, i = Math.min(cols - 2, Math.floor(u)), j = Math.min(rows - 2, Math.floor(v)), p = u - i, q = v - j
-  const y = (heights[j][i] * (1 - p) + heights[j][i + 1] * p) * (1 - q) + (heights[j + 1][i] * (1 - p) + heights[j + 1][i + 1] * p) * q
-  return terrain + (y - terrain) * t * t * (3 - 2 * t)
+  const [a, d] = churchLocal(x, z)
+  return [square, street].reduce((ground, q) => {
+    const t = Math.min(1, inset(q, a, d) / margin)
+    if (t <= 0) return ground
+    const u = (a - q.west) / step, v = (d - q.near) / step, i = Math.min(q.rows[0].length - 2, Math.floor(u)), j = Math.min(q.rows.length - 2, Math.floor(v)), p = u - i, w = v - j
+    const y = (q.rows[j][i] * (1 - p) + q.rows[j][i + 1] * p) * (1 - w) + (q.rows[j + 1][i] * (1 - p) + q.rows[j + 1][i + 1] * p) * w
+    return ground + (y - ground) * t * t * (3 - 2 * t)
+  }, terrain)
 }

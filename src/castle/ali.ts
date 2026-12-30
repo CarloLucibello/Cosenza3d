@@ -1,7 +1,7 @@
 import type { Point } from '../geo.ts'
 import { C, type Attrezzi } from './attrezzi.ts'
 import type { Vec } from './batch.ts'
-import { arch, frame, rect } from './build.ts'
+import { arch, area, frame, rect } from './build.ts'
 import { court } from './nord.ts'
 
 export const octagon: Point[] = [[15.7, 30.5], [19.5, 30.9], [22.9, 33.7], [22.8, 38.9], [19.4, 41.5], [15.1, 41.2], [12.7, 39.3], [12.4, 35]]
@@ -30,7 +30,7 @@ export function ali(k: Attrezzi) {
     const i = Math.max(1, cresta.findIndex(([c]) => c >= z)), [a, p] = cresta[i - 1], [c, q] = cresta[i]
     return p + (q - p) * (z - a) / (c - a)
   }
-  k.muretto([[face - thick / 2, -7.2], [face - thick / 2, 30.6]], thick, () => -.6, ([, z]) => at(z), 1.05, .5)
+  k.muretto([[face - thick / 2, -7.2], [face - thick / 2, 30.6]], thick, () => -.6, ([, z]) => at(z), 1.05, .5, C.sun, 'intonaco')
   const F = facing([face, -7.2], [face, 30.6], [8, 5]), s = (z: number) => F.F.d[1] > 0 ? z + 7.2 : 30.6 - z
   for (const [z, y, w, h] of [[13.2, 3.4, 1.7, 3], [6.1, 4.4, 1.5, 2.1], [-1.6, 3.8, 1.5, 2.3], [-5.9, 4.2, 1.3, 2.1], [20.4, 2.4, 1.4, 2.1]]) niche(F.F, s(z), y, w, h)
 
@@ -57,7 +57,7 @@ export function ali(k: Attrezzi) {
   // ---- south wing -----------------------------------------------------------------------------------------
   const south: Point[] = [[-19.6, end], [12.4, end + 7.2], [12.4, 35.3], [-22.4, 35.3], [-22.4, 24.8], [-19.6, 24.8]], deck = 9.5
   south.splice(1, 1, [x0, end], [x0, 30.5], [12.4, 30.5])
-  walls('rubble', C.wall, south, -.6, deck + .45)
+  south.forEach((p, i) => { const q = south[(i + 1) % south.length], lawn = Math.max(p[1], q[1]) < end + .1, s = Math.sign(area(south)), n: Vec = [(q[1] - p[1]) * s, 0, -(q[0] - p[0]) * s]; b.face(lawn ? 'rubble' : 'intonaco', lawn ? C.wall : C.sun, n, [p[0], -.6, p[1]], [q[0], -.6, q[1]], [q[0], deck + .45, q[1]], [p[0], deck + .45, p[1]]) })
   cap('ashlar', C.grey, south, deck)
   for (const [p, q] of [[[-19.6, end + .3], [x0, end + .3]], [[-22.1, 35], [12.4, 35]], [[-22.1, 25], [-22.1, 35]]] as [Point, Point][]) {
     prism('rubble', C.wall, ring4(p, q, .6), deck - .1, deck + .46, { key: 'ashlar', color: C.ash })
@@ -70,10 +70,13 @@ export function ali(k: Attrezzi) {
   quoin(sud, -22, -.3, deck, .8)
   solid([[-22.4, 24.8], [-19.6, 24.8], [-19.6, end], [12.4, end], [12.4, 35.3], [-22.4, 35.3]], 10.3)
 
-  // ---- octagonal tower: plain ashlar, no cornice, the last courses darkened by the rain ---------------------
-  const top = 10.1
-  walls('ashlar', C.tower, octagon, -2, 9.3)
-  walls('ashlar', 0xbfb39a, octagon, 9.3, top)
+  // ---- octagonal tower: ashlar without a cornice. The east and south-east sides, read on photo castello-ottagono, serve the others too ----
+  const top = 9.85
+  octagon.forEach((p, i) => {
+    const q = octagon[(i + 1) % 8], { F, len } = facing(p, q, [17.7, 36]), [nome, wide] = i % 2 ? ['ottagonoSE', 4.28] as const : ['ottagonoE', 5.2] as const, mirror = i % 4 < 2
+    k.foto(F, nome, [[0, -1.6], [len, -1.6], [len, top], [0, top]], [], 0, ['ashlar', C.tower], ([s, y]) => [(mirror ? len - s : s) * wide / len, y])
+  })
+  walls('ashlar', C.tower, octagon, -2.4, -1.6)
   cap('ashlar', C.grey, octagon, top)
   solid(octagon, top + .1)
 }

@@ -30,31 +30,37 @@ export function piazzale(k: Attrezzi) {
   piano([bx0(deckEnd), deck(deckEnd), deckEnd], [bx1(deckEnd), deck(deckEnd), deckEnd], [bx1(boardEnd), deck(boardEnd), boardEnd], [bx0(boardEnd), deck(boardEnd), boardEnd])
   solid(rect(x0, x1, boardEnd, portalBack), .025, true)
 
-  // Landing on a rubble base. On both sides a gentle slope, as far as the photographs show it, then steps down to the forecourt.
-  const landing = deck(deckEnd), l0 = -49.95, w0 = -7.62, w1 = -4.8
+  // Landing on a rubble base. On both sides a gentle slope, as far as the photographs show it. Then steps down to the forecourt,
+  // straight on to the west and turned north to the east, where photo 138 sees none: their place is an estimate.
+  const landing = deck(deckEnd), l0 = -49.95, w0 = -7.62, w1 = -4.62, rise = .18, tread = .3
   box('rubble', C.wall, w0, w1, -5.6, landing, l0, deckEnd, { key: 'ashlar', color: C.path })
   solid(rect(w0, w1, l0, deckEnd), landing, true)
-  for (const [s, fall, run] of [[-1, .16, 4], [1, .22, 2.2]] as const) {
-    const start = s < 0 ? w0 : w1, knee = start + s * run, low = landing - fall * run, foot = gl(knee + s * 3, -49.2), n = Math.max(1, Math.ceil((low - foot) / .17)), tread = .33, end = knee + s * n * tread
-    const [p, q] = s < 0 ? [knee, start] : [start, knee], h = (x: number) => landing - fall * Math.abs(x - start), P = (x: number, z: number): Vec => [x, h(x), z]
+  const ringhiera = (a: Point, c: Point, ya: number, yc: number) => { railing(a, c, ya, 1, 1.3, yc, rails, .022, C.steel); solid(ring4(a, c, .05), Math.max(ya, yc) + 1) }
+  for (const [s, fall, run] of [[-1, .16, 4], [1, .22, 1.9]] as const) {
+    const start = s < 0 ? w0 : w1, knee = start + s * run, low = landing - fall * run, inner = s < 0 ? bx0(deckEnd) : bx1(deckEnd)
+    const [p, q] = s < 0 ? [knee, start] : [start, knee], P = (x: number, z: number): Vec => [x, landing - fall * Math.abs(x - start), z]
     b.face('ashlar', C.path, [0, 1, 0], P(p, l0), P(q, l0), P(q, deckEnd), P(p, deckEnd))
     for (const z of [l0, deckEnd]) b.face('rubble', C.wall, [0, 0, z === l0 ? -1 : 1], [p, -5.6, z], [q, -5.6, z], P(q, z), P(p, z))
     piano(P(p, l0), P(q, l0), P(q, deckEnd), P(p, deckEnd))
+    ringhiera([inner, deckEnd], [knee, deckEnd], landing, low)
+    const turn = s > 0, foot = turn ? gl(knee - .8, l0 - 3) : gl(knee - 3, -49.2), n = Math.max(1, Math.ceil((low - foot) / rise)), side = knee - 1.5
     for (let i = 0; i < n; i++) {
-      const [a, c] = [knee + s * i * tread, knee + s * (i + 1) * tread].sort((u, v) => u - v), y = low - i * .17
-      box('ashlar', C.ash, a, c, foot - 1.4, y, l0, deckEnd)
-      solid(rect(a, c, l0, deckEnd), y, true)
+      const y = low - i * rise, step = turn ? rect(side, knee, l0 - (i + 1) * tread, l0 - i * tread) : rect(knee - (i + 1) * tread, knee - i * tread, l0, deckEnd)
+      prism('ashlar', C.ash, step, foot - 1.4, y)
+      solid(step, y, true)
     }
-    for (const z of [l0, deckEnd]) {
-      const from = z === l0 ? start : s < 0 ? bx0(deckEnd) : bx1(deckEnd)
-      railing([from, z], [knee, z], landing, 1, 1.3, low, rails, .022, C.steel); railing([knee, z], [end, z], low, 1, 1.4, low - n * .17, rails, .022, C.steel)
-      solid(ring4([from, z], [knee, z], .05), landing + 1); solid(ring4([knee, z], [end, z], .05), low + 1)
+    if (turn) {
+      b.face('rubble', C.wall, [1, 0, 0], [knee, -5.6, l0], [knee, -5.6, deckEnd], [knee, low, deckEnd], [knee, low, l0])
+      ringhiera([knee, deckEnd], [knee, l0], low, low); ringhiera([start, l0], [side, l0], landing, landing - fall * (side - start))
+      for (const x of [side, knee]) ringhiera([x, l0], [x, l0 - n * tread], low, low - n * rise)
+    } else {
+      ringhiera([start, l0], [knee, l0], landing, low)
+      for (const z of [l0, deckEnd]) ringhiera([knee, z], [knee - n * tread, z], low, low - n * rise)
     }
   }
-  // Big river stones in front of the landing, with the rail behind their top.
-  prism('rubble', C.wall, rect(w0 - .2, w1 + .2, l0 - .5, l0 - .02), -5.6, -1.32)
-  solid(rect(w0 - .2, w1 + .2, l0 - .5, l0), landing + 1)
-  railing([w0, l0], [w1, l0], landing, 1.12, 1.4, landing, rails, .022, C.steel)
+  prism('rubble', C.wall, rect(w0 - .3, w1, l0 - .5, l0 - .02), -5.6, -1.32)
+  solid(rect(w0 - .3, w1, l0 - .5, l0), landing + 1)
+  railing([w0, l0], [w1, l0], landing, 1.2, 1.4, landing, rails, .022, C.steel)
 
   // ---- north-east tower: battered faces, a plastered parapet -------------------------------------------
   {

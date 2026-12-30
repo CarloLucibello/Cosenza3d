@@ -1,5 +1,5 @@
 // node scripts/materiali/castello.mjs [cartella per le tavole in PNG]
-// Raddrizza le foto aperte del Castello: public/data/castello.webp (quattro fronti), castello-muro.webp e castello-intonaco.webp (muri ripetuti).
+// Raddrizza le foto aperte del Castello: public/data/castello.webp (sei fronti), castello-muro.webp e castello-intonaco.webp (muri ripetuti).
 // Le copie a 1280 px del catalogo non bastano: usa gli originali di Wikimedia Commons, scaricati una volta in .cache/castello/.
 import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -20,6 +20,9 @@ const foto = {
     camera: { pose: [-84.39, 396.15, 371.53, 351.27, -10.68], fov: 38.02, roll: .75 } },
   fasce: { id: 'castello-fasce', file: '6/65/Castello_Normanno-Svevo_Cosenza_36.jpg', sha256: '98b5afb22b10166614d3155635d6d937581af1e587c03a0d74782b209f18267f',
     camera: { pose: [-75.75, 386.02, 357.38, 208.3, 6.76], fov: 54.65, roll: -2.8 } },
+  // L'autore ha raddrizzato le verticali: il centro ottico è sotto il bordo della foto.
+  torre: { id: 'castello-ottagono', file: 'b/b7/Cosenza_-_Castello_Normanno-Svevo_-_2.jpg', sha256: '61ac772eaf55899a9ae9f4f50115a9d9deceeaef0a2f22dc41a1464e718e02f4',
+    camera: { pose: [-13.59, 362.55, 400.04, 306.49, 0], fov: 43.1, roll: 0, centro: [.5108, 1.0386] }, tinta: [.95, 1, 1.1] },
 }
 const { ids } = fotoRiservate()
 mkdirSync(cache, { recursive: true })
@@ -49,9 +52,10 @@ function campione({ size: [W, H], pixel }, [x, y], raggio, out) {
 }
 
 const L = 2048, A = 1024, tavola = new Float32Array(L * A * 4), rgb = [0, 0, 0]
-/** Muro sul piano `z` locale, visto da nord (s = −x) o da sud (s = x), nel riquadro della tavola con due pixel di margine. */
-function riquadro([x, y, w, h], z, verso, [s0, s1, y0, y1], scegli) {
-  const muro = { da: mondo(0, z), a: mondo(-verso, z) }, viste = new Map()
+const aNord = z => ({ da: mondo(0, z), a: mondo(-1, z) }), aSud = z => ({ da: mondo(0, z), a: mondo(1, z) })
+/** Un muro nel riquadro della tavola, con due pixel di margine: `da` e `a` in metri locali, s verso destra per chi lo guarda. */
+function riquadro([x, y, w, h], muro, [s0, s1, y0, y1], scegli) {
+  const viste = new Map()
   const H = f => viste.get(f) ?? viste.set(f, omografiaDaPosa(f.camera, f.size, muro)).get(f)
   for (let j = -2; j < h + 2; j++) for (let i = -2; i < w + 2; i++) {
     const s = lerp(s0, s1, Math.min(1, Math.max(0, (i + .5) / w))), q = lerp(y1, y0, Math.min(1, Math.max(0, (j + .5) / h))), n = 4 * ((y + j) * L + x + i)
@@ -59,20 +63,22 @@ function riquadro([x, y, w, h], z, verso, [s0, s1, y0, y1], scegli) {
     for (const [t, v, f, k] of scegli(s, q)) if (k > 1e-4) {
       const p = applica(H(f), [t, corte + v]), d = applica(H(f), [t + (s1 - s0) / w, corte + v])
       if (!campione(f, p, Math.hypot(d[0] - p[0], d[1] - p[1]) / 2, rgb)) continue
-      for (let c = 0; c < 3; c++) tavola[n + c] += k * rgb[c]
+      for (let c = 0; c < 3; c++) tavola[n + c] += k * rgb[c] * (f.tinta?.[c] ?? 1)
       peso += k
     }
     for (let c = 0; c < 3; c++) tavola[n + c] /= peso || 1
     tavola[n + 3] = 255
   }
 }
-const { nord, alto, fasce } = foto
+const { nord, alto, fasce, torre } = foto
 
 export const riquadri = {
-  nord: [[4, 4, 948, 528], -35.6, 1, [.9, 24.6, -.6, 12.6]],
-  corte: [[960, 4, 1038, 520], -12.9, -1, [-22.6, 3.35, 0, 13]],
-  torre: [[4, 540, 358, 480], -36.63, 1, [-7.9, 1.05, -.9, 11.1]],
-  rudere: [[370, 540, 1182, 438], 18.4, 1, [1.05, 20.75, -.1, 7.2]],
+  nord: [[4, 4, 948, 528], aNord(-35.6), [.9, 24.6, -.6, 12.6]],
+  corte: [[960, 4, 1038, 520], aSud(-12.9), [-22.6, 3.35, 0, 13]],
+  torre: [[4, 540, 358, 480], aNord(-36.63), [-7.9, 1.05, -.9, 11.1]],
+  rudere: [[370, 540, 1182, 438], aNord(18.4), [1.05, 20.75, -.1, 7.2]],
+  ottagonoE: [[1560, 540, 212, 480], { da: mondo(22.8, 38.9), a: mondo(22.9, 33.7) }, [0, 5.2, -1.6, 10.2]],
+  ottagonoSE: [[1780, 540, 174, 480], { da: mondo(19.4, 41.5), a: mondo(22.8, 38.9) }, [0, 4.28, -1.6, 10.2]],
 }
 // La passerella copre il piede del corpo ovest: al suo posto il muro più in alto, ribaltato e spostato di lato dalla feritoia. Oltre il bordo della foto, il muro accanto.
 riquadro(...riquadri.nord, (s, q) => {
@@ -95,9 +101,13 @@ riquadro(...riquadri.rudere, (s, q) => {
   return [[s, q, fasce, 1 - cassetta], [s + .92, q, fasce, cassetta]]
 })
 
+// Lo spigolo est sporge meno della sagoma di 35 cm, e un faretto copre il piede. La foto è di fine pomeriggio: si toglie una parte del rosso del sole.
+riquadro(...riquadri.ottagonoE, (s, q) => { const t = s * 4.83 / 5.2, faro = gradino(4.1, 4.3, t) * (1 - gradino(-.7, -.5, q)), y = Math.min(q, 9.52); return [[t, y, torre, 1 - faro], [t - 1.3, y, torre, faro]] })
+riquadro(...riquadri.ottagonoSE, (s, q) => [[s, Math.min(q, 9.75), torre, 1]])
+
 /** Un pezzo di muro senza salti ai bordi, `metri` di larghezza e altezza: si toglie la luce larga, poi ogni lato si cuce lungo la linea dove i due lembi si somigliano di più. */
-function ripetuto(f, z, verso, [W, A], metri, [s0, y0], scegli) {
-  const ox = Math.round(W * .16), oy = Math.round(A * .16), w = W + ox, h = A + oy, H = omografiaDaPosa(f.camera, f.size, { da: mondo(0, z), a: mondo(-verso, z) }), m = new Float32Array(w * h * 3), px = metri / W
+function ripetuto(f, muro, [W, A], metri, [s0, y0], scegli) {
+  const ox = Math.round(W * .16), oy = Math.round(A * .16), w = W + ox, h = A + oy, H = omografiaDaPosa(f.camera, f.size, muro), m = new Float32Array(w * h * 3), px = metri / W
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
     const s = s0 + (i + .5) * px, q = y0 - (j + .5) * px
     for (const [t, k] of scegli(s, q)) if (k > 0) {
@@ -155,6 +165,6 @@ function salva(nome, dati, w, h, qualita) {
 }
 salva('castello', tavola, L, A, 86)
 // Corpo ovest a nord, con la feritoia coperta dal muro accanto.
-salva('castello-muro', ripetuto(nord, -35.6, 1, [1024, 1024], 5, [13.35, 9.2], (s, q) => { const k = gradino(17.4, 17.7, s) * (1 - gradino(7, 7.3, q)); return [[s, 1 - k], [s - 2.9, k]] }), 1024, 1024, 84)
+salva('castello-muro', ripetuto(nord, aNord(-35.6), [1024, 1024], 5, [13.35, 9.2], (s, q) => { const k = gradino(17.4, 17.7, s) * (1 - gradino(7, 7.3, q)); return [[s, 1 - k], [s - 2.9, k]] }), 1024, 1024, 84)
 // Muro della corte sopra il portale.
-salva('castello-intonaco', ripetuto(alto, -12.9, -1, [1024, 448], 8, [-19.9, 9], s => [[s, 1]]), 1024, 448, 84)
+salva('castello-intonaco', ripetuto(alto, aSud(-12.9), [1024, 448], 8, [-19.9, 9], s => [[s, 1]]), 1024, 448, 84)

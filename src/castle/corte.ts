@@ -29,17 +29,17 @@ export function corte(k: Attrezzi) {
   for (let i = 0; i < 3; i++) k.box('ashlar', C.ash, -15.65, -13.55, 0, .5 - i * .165, court, court + .4 + .34 * i)
 
   // ---- lawn, raised strip to the west, paving along the east wall ---------------------------------
-  // The ground of the survey rises towards the curb and towards the east wall: the strips stay a little above it.
   const lawn = .1, raised = .62, z0 = -10.1, z1 = 18.4
   const curb: Point[] = [[-14.7, -9.4], [-15.3, 4], [-14.7, z1]]
-  k.strisce('soil', C.grass, [[-15.4, .5], [-12.5, .3], [-10, .16], [-7.5, lawn], [-1.45, lawn]], z0, z1)
+  k.strisce('soil', C.grass, [[-15.3, lawn], [-1.45, lawn]], z0, z1)
   cap('soil', C.grass, [[-23.6, -9.4], ...curb, [-23.4, z1]], raised)
-  k.strisce('cobble', C.gravel, [[-22.6, .47], [-16, .47], [-13, .32], [-10, .2], [-7, .14], [3.35, .14]], court, z0 + .02)
+  cap('soil', 0xb3a57c, [...curb, ...curb.map(([x, z]): Point => [x - 1.7, z]).reverse()], raised + .012)
+  k.strisce('cobble', C.gravel, [[-22.6, .47], [-15.6, .47], [-14.7, .13], [3.35, .13]], court, z0 + .02)
   for (const [i, q] of curb.slice(1).entries()) prism('rubble', C.curb, ring4(curb[i], q, .4), -.2, raised + .03)
   prism('rubble', C.curb, ring4([-23.4, -9.4], [-14.6, -9.4], .35), -.2, raised + .03)
-  k.strisce('cobble', C.gravel, [[-1.5, lawn + .02], [.45, .17]], z0, z1)
-  k.strisce('ashlar', C.path, [[.45, .19], [1.95, .24]], z0 - 2.6, z1)
-  k.strisce('soil', C.grass, [[1.95, .22], [3.4, .34]], z0, z1)
+  k.strisce('cobble', C.gravel, [[-1.5, lawn + .02], [.45, .14]], z0, z1)
+  k.strisce('ashlar', C.path, [[.45, .15], [1.95, .16]], z0 - 2.6, z1)
+  k.strisce('soil', C.grass, [[1.95, lawn + .02], [3.4, lawn + .02]], z0, z1)
   k.box('plain', 0x5d4d42, -12.1, -4.4, lawn, lawn + .1, -11.9, -10.2)
 
   // ---- the tree by the north-east arch: a dense evergreen crown on a bare trunk ----------------------
@@ -81,7 +81,7 @@ export function corte(k: Attrezzi) {
     k.archRing(F, u, 0, w, spring + w / 2, .3)
     fbox(F, 'ashlar', C.ash, -.1, 1, 0, 4.85, 0, .1); fbox(F, 'ashlar', C.ash, -.15, 1.08, 4.85, 5.1, 0, .18); fbox(F, 'ashlar', C.ash, -.15, 1.08, 0, .55, 0, .16)
     flat(F, 'plain', 0x5b5145, ring, -.78)
-    walls('rubble', C.wall, rect(-1, 3.35, z, 23.3), -.1, top)
+    walls('rubble', C.wall, rect(-1, 3.35, z + .8, 23.3), -.1, top)
     cap('cobble', C.gravel, rect(-1, 3.35, z, 23.3), top)
     solid(rect(-1, 3.35, z, 23.3), top)
   }
@@ -115,6 +115,9 @@ export function corte(k: Attrezzi) {
     k.muretto([[-22.1, 19.3], [-22, 24.8]], .9, () => -.6, p => 4.3 + .35 * (p[1] - 19), 1.1, .7)
   }
 
+  // Red boxes of the fire hoses.
+  for (const [F, u, y] of [[R, 1.49, 1.17], [S, -3.1, 1.02]] as const) { fbox(F, 'plain', 0xc9c3bb, u - .36, u + .36, y, y + .72, 0, .16); flat(F, 'plain', 0x5e221f, [[u - .31, y + .05], [u + .31, y + .05], [u + .31, y + .67], [u - .31, y + .67]], .165) }
+
   // ---- lift tower -----------------------------------------------------------------------------------
   {
     const [x0, x1, a, c, top] = [-4.68, -2.08, 19.66, 22.3, 12.5], F = frame([0, a], [0, -1])
@@ -126,5 +129,5 @@ export function corte(k: Attrezzi) {
   }
 
   // ---- low wall that closes the courtyard to the west -----------------------------------------------
-  k.muretto([[-23.4, court + .3], [-24, -4], [-23.95, 8], [-23.6, z1]], .9, p => Math.min(gl(...p), 0) - 1.2, p => 1.95 + .25 * Math.sin(p[1] * .9), 1.4, .45)
+  k.muretto([[-23.4, court + .3], [-24, -4], [-23.95, 8], [-23.6, z1]], .9, p => Math.min(gl(...p), 0) - 1.2, ([, z]) => z < 6 ? 4.2 + .6 * Math.min(1, (z + 13) / 14) : Math.max(2.4, 4.8 - .4 * (z - 6)), 1.4, .4)
 }

@@ -68,9 +68,9 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
     })
     const rows=Math.max(3,Math.ceil(Math.max(...columns.map(c=>c.y-c.floor))/1.8))
     const grid=columns.map((c,i)=>Array.from({length:rows+1},(_,r)=>{
-      const t=r/rows, edge=r===0||r===rows, p=lerp(c.top,c.bottom,t), push=edge?0:jitter(.2+.45*c.rocks)
-      const tint=new THREE.Color(C.wall).lerp(new THREE.Color(0xc4bdac),t).lerp(new THREE.Color(0x8d8775),columns[i].rocks*.85).lerp(new THREE.Color(C.moss),columns[i].rocks?rng()*.55:r>=rows-1?rng()*.4:rng()*.06)
-      return {at:[p[0]+c.dir[0]*push,c.y+(c.floor-c.y)*t+(edge?0:jitter(.22)),p[1]+c.dir[1]*push] as Vec,color:tint.getHex()}
+      const t=r/rows, edge=r===0||r===rows, p=lerp(c.top,c.bottom,t), push=edge?0:jitter(.2+.7*c.rocks)
+      const tint=new THREE.Color(C.wall).lerp(new THREE.Color(0xc4bdac),t).lerp(new THREE.Color(0xb9b2a3),columns[i].rocks).lerp(new THREE.Color(0x7f8462),columns[i].rocks?rng()**2*.8:r>=rows-1?rng()*.4:rng()*.06)
+      return {at:[p[0]+c.dir[0]*push,c.y+(c.floor-c.y)*t+(edge?0:jitter(.22+.35*c.rocks)),p[1]+c.dir[1]*push] as Vec,color:tint.getHex()}
     }))
     grid.forEach((col,i)=>{
       const next=grid[(i+1)%grid.length], out:Vec=[columns[i].dir[0],.3,columns[i].dir[1]]
@@ -123,9 +123,9 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
       const centre=outer?1-2*stripe/width:2*stripe/width, half=.44/width
       const p=blend(tip,a,centre-half), q=blend(tip,c,centre-half)
       const r=blend(tip,a,centre+half), s=blend(tip,c,centre+half)
-      b.face('cobble',0xeee7d7,[0,1,0],tip,p,q)
-      b.face('cobble',0x938e82,[0,1,0],p,r,s,q)
-      b.face('cobble',0xeee7d7,[0,1,0],r,a,c,s)
+      b.face('cobble',0xd2cdc2,[0,1,0],tip,p,q)
+      b.face('cobble',0x8f8f8d,[0,1,0],p,r,s,q)
+      b.face('cobble',0xd2cdc2,[0,1,0],r,a,c,s)
     }
     for (const sign of [-1,1]) {
       const edge=row(sign*width/2)
@@ -152,7 +152,7 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
       }
     }
   }
-  road([[50.3,61.9],[46.5,55.8],[43.2,50.43],[41.97,48.15],[41.15,44.65],[36.4,-9.6],[33.4,-49.7],[23.7,-65.9],[10,-76.3],[3.6,-86.7],[-.5,-88.6],[-3.6,-88.4],[-5.6,-85.6]],4.9,.95,[-1])
+  road([[50.3,61.9],[46.5,55.8],[43.2,50.43],[41.97,48.15],[41.15,44.65],[36.4,-9.6],[33.4,-49.7],[23.7,-65.9],[10,-76.3],[3.6,-86.7],[-.5,-88.6],[-3.6,-88.2],[-5.6,-85.9]],4.9,.95,[-1])
   salita(k)
 
   const group=b.flush()

@@ -38,7 +38,7 @@ export function alaNord(k: Attrezzi) {
   }
   fbox(N, 'ashlar', C.ash, .9, 12.9, -.5, .02, 0, .1)
   // The foot of the wall that the photographs cut off, down to the rocks of the ditch.
-  flat(N, 'intonaco', 0xc9bfad, [[1, -1.8], [24.6, -1.8], [24.6, -.6], [1, -.6]], 0)
+  flat(N, 'intonaco', 0xd3d1cd, [[1, -1.8], [24.6, -1.8], [24.6, -.6], [1, -.6]], 0)
 
   // Barrel vaults behind the arches, stone for the depth of the front wall and plaster beyond.
   const stoneEnd = north + .75, steps = 14
@@ -77,7 +77,10 @@ export function alaNord(k: Attrezzi) {
   tiles(C.tile, [0, 1, .3], [-13.05, eaveS, court + .32], [4.35, eaveS, court + .32], [4.35, ridge, ridgeZ], [-13.05, ridge, ridgeZ])
   gronda([-12.4, eaveN, north - .37], [-1.05, eaveN, north - .37]); gronda([-13.05, eaveS, court + .34], [3.35, eaveS, court + .34])
   b.face('rubble', C.wall, [1, 0, 0], [4.2, 9.7, court], [4.2, 9.7, ridgeZ], [4.2, ridge - .05, ridgeZ], [4.2, eaveS + .05, court])
-  k.box('roof', 0xb59d89, -12.9, 4.3, ridge - .06, ridge + .12, ridgeZ - .16, ridgeZ + .16)
+  // The ridge goes on behind the plastered gable, over the lower roof of the west block.
+  tiles(C.tile, [0, 1, .3], [-13.05, 11.74, -17.8], [-13.05, ridge, ridgeZ], [-14.3, ridge, ridgeZ]); tiles(C.tile, [0, 1, -.3], [-12.45, 12, -29.1], [-12.45, ridge, ridgeZ], [-14.3, ridge, ridgeZ])
+  b.face('plain', C.plaster, [-1, 0, 0], [-13.1, 11.5, -17.8], [-14.25, ridge - .04, ridgeZ], [-12.5, 11.5, -29.1])
+  k.box('roof', 0xb59d89, -14.3, 4.3, ridge - .06, ridge + .12, ridgeZ - .16, ridgeZ + .16)
   // The west block falls to the west. Its ridge runs askew, as the LiDAR shows, and reaches the plastered east side at the courtyard.
   tiles(C.tileOld, [-.3, 1, 0], [-24.85, 8.97, north - .2], [-22.75, 9.86, court + .2], [-13.1, 12.95, court + .2], [-14, 12.38, north - .2])
   tiles(C.tileOld, [.3, 1, 0], [-14, 12.38, north - .2], [-13.05, 12.95, court + .2], [-11.95, 11.33, north - .2])
@@ -88,7 +91,7 @@ export function alaNord(k: Attrezzi) {
   for (const u of [5, 14.5]) opening(W.F, u, 5.6, .7, 1.7, { rim: .14 })
 
   // ---- block with the two large windows ------------------------------------------------------------
-  const low = 11.05, high = 15.95, top = -23.4, se = 8.4
+  const low = 11.05, high = 16.15, top = -23.3, se = 8.65
   const monofora = (u: number, y: number): Foro => ({ ring: arch(u, y, 1.42, 2.62), fondo: arch(u, y + .06, .92, 2.33), depth: .38, reveal: 'torre', back: 'torre' })
   const bassa = (u: number, y: number): Foro => ({ ring: arch(u, y, 1.24, 1.02, false, 7).map(([s, q]): UV => [s, Math.min(q, y + 1.02)]), depth: .3, reveal: 'torre', back: 'torre' })
   parete(E, 'torre', [[-7.9, -.9], [1, -.9], [1, low], [-7.9, low]], [monofora(-1.6, 2.68), monofora(-5.77, 3.5), bassa(-1.62, .1), bassa(-5.68, .13)])
@@ -100,7 +103,7 @@ export function alaNord(k: Attrezzi) {
     for (const [u, y] of [[-1.6, 2.68], [-5.77, 3.5]]) k.archRing(E, u, y, 1.42, 2.62, .33)
     quoin(E, .55, 0, 8.9, .8, .03)
   }
-  fbox(E, 'ashlar', C.grey, -7.9, 1.1, -.36, -.02, 0, .09)
+  fbox(E, 'ashlar', 0xc9c5ba, -7.9, 1.1, -.36, -.02, 0, .09)
   // sides above the roofs around it
   b.face('ashlar', C.ash, [-1, 0, 0], [-1, -1.2, east], [-1, -.6, north + .02], [-1, low + .26, north + .02], [-1, low, east])
   b.face('rubble', C.wall, [-1, 0, 0], [-1, 9.9, north], [-1, 9.9, top], [-1, high, top], [-1, low + .26, north])

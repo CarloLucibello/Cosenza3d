@@ -3,12 +3,13 @@ import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { onPhone } from '../telefono.ts'
 import type { Batch, Key, Vec } from './batch.ts'
 import { arch, area, at, frame, lerp, tools, type Frame, type UV } from './build.ts'
+import { addPlants, kinds, plant } from '../vegetation.ts'
 import type { Riquadro } from './tavola.ts'
 
 export const C = {
-  wall: 0xf4f1ea, light: 0xfffaf2, plaster: 0xd8d1c2, ash: 0xe9e4d6, tower: 0xf3e6c8, dark: 0x2d2924, glass: 0x4b5a66, vault: 0xa1978a, back: 0x635b50, soffit: 0xb9ad98,
-  iron: 0x72756f, steel: 0xa8acaa, grey: 0x9fa09f, gravel: 0xd6ccb8, grass: 0x8d8f55, path: 0xc3bcae, lift: 0xd6c9a8, curb: 0xd3cabb,
-  tile: 0xdcc3aa, tileOld: 0xd0b49b, moss: 0x728050, brick: 0xa87a62, gutter: 0x4a3830,
+  wall: 0xf4f1ea, light: 0xfffaf2, sun: 0xfff0dc, plaster: 0xd8d1c2, ash: 0xefece3, tower: 0xf3e6c8, dark: 0x2d2924, glass: 0x4b5a66, vault: 0xa1978a, back: 0x635b50, soffit: 0xb9ad98,
+  iron: 0x72756f, steel: 0xa8acaa, grey: 0x9fa09f, gravel: 0xd6ccb8, grass: 0x818f4f, path: 0xc3bcae, lift: 0xd6c9a8, curb: 0xd3cabb,
+  tile: 0xd3c5b2, tileOld: 0xc9b8a2, moss: 0x728050, brick: 0xa87a62, gutter: 0x4a3830,
 }
 
 /** Opening of a photographed wall: `ring` is cut on the face, `fondo` closes it `depth` metres behind, smaller where the sides are splayed. */
@@ -24,6 +25,8 @@ export function attrezzi(b: Batch, ground: Ground, toWorld: (p: Point) => Point,
     const [u, v] = edges[i]
     b.face(key, color, [0, 1, 0], [u, v, z0], [x, y, z0], [x, y, z1], [u, v, z1])
   })
+  /** Shrubs on the ground: x, z and height in decimetres. */
+  const plants = (list: [number, number, number][]) => addPlants(list.map(([x, z, h]) => { const [u, v] = toWorld([x, z]); return plant(u, base + gl(x, z) - .1, v, kinds.shrub, h, rng) }))
   const lowest = (a: Point, c: Point, n = 10) => Math.min(...Array.from({ length: n + 1 }, (_, i) => gl(...lerp(a, c, i / n))))
   const ring4 = (a: Point, c: Point, thick: number): Point[] => {
     const l = Math.hypot(c[0] - a[0], c[1] - a[1]), n: Point = [-(c[1] - a[1]) / l * thick / 2, (c[0] - a[0]) / l * thick / 2]
@@ -44,9 +47,9 @@ export function attrezzi(b: Batch, ground: Ground, toWorld: (p: Point) => Point,
       put([at(F, ...all[i], o), at(F, ...all[j], o), at(F, ...all[k], o)], [all[i], all[j], all[k]])
   }
   /** Polygon on a wall seen in the sheet. Phones get the plain material instead. */
-  function foto(F: Frame, nome: Riquadro, outline: UV[], holes: UV[][] = [], o = 0, plain: [Key, number] = ['rubble', C.wall]) {
+  function foto(F: Frame, nome: Riquadro, outline: UV[], holes: UV[][] = [], o = 0, plain: [Key, number] = ['rubble', C.wall], map = (st: UV) => st) {
     const out: Vec = [F.n[0], 0, F.n[1]]
-    triangles(F, outline, holes, o, (p, st) => phone ? b.face(plain[0], plain[1], out, ...p) : b.foto(nome, out, p, st))
+    triangles(F, outline, holes, o, (p, st) => phone ? b.face(plain[0], plain[1], out, ...p) : b.foto(nome, out, p, st.map(map) as [UV, UV, UV]))
   }
   /** Wall with its openings: face, sides and back of each one. */
   function parete(F: Frame, nome: Riquadro, outline: UV[], fori: Foro[], plain: [Key, number] = ['rubble', C.wall]) {
@@ -111,16 +114,16 @@ export function attrezzi(b: Batch, ground: Ground, toWorld: (p: Point) => Point,
     for (const [k, r] of bars) bar([a[0], ya + h * k, a[1]], [c[0], yc + h * k, c[1]], r, color)
   }
   /** Rubble wall along a line, with an uneven top that follows `top`, and its collisions. */
-  function muretto(line: Point[], thick: number, foot: (p: Point) => number, top: (p: Point) => number, step = 1.5, rough = .3, color = C.wall) {
+  function muretto(line: Point[], thick: number, foot: (p: Point) => number, top: (p: Point) => number, step = 1.5, rough = .3, color = C.wall, key: Key = 'rubble') {
     line.slice(1).forEach((q, k) => {
       const p = line[k], n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) / step))
       for (let i = 0; i < n; i++) {
         const a = lerp(p, q, i / n), c = lerp(p, q, (i + 1) / n), m = lerp(a, c, .5), y = top(m) + (rng() - .5) * rough
-        prism('rubble', color, ring4(a, c, thick), Math.min(foot(a), foot(c)), y)
+        prism(key, color, ring4(a, c, thick), Math.min(foot(a), foot(c)), y)
         solid(ring4(a, c, thick), y)
       }
     })
   }
-  return { ...T, b, phone, rng, gl, solid, solids, toWorld, base, strisce, lowest, ring4, facing, foto, parete, opening, niche, archRing, quoin, merli, bar, railing, muretto }
+  return { ...T, b, phone, rng, gl, solid, solids, toWorld, base, strisce, plants, lowest, ring4, facing, foto, parete, opening, niche, archRing, quoin, merli, bar, railing, muretto }
 }
 export type Attrezzi = ReturnType<typeof attrezzi>

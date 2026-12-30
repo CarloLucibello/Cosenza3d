@@ -75,8 +75,8 @@ export function ala(k: FacadeKit, f: Face, ground: Ground, obstacles: Obstacle[]
       obstacles.push({ ring: g.footprint(s(v), 2.7, .78), top: 245.62, overhead: true })
     }
   }
-  cornice(g, h, s(0), s(-tall), occhi)
-  for (const v of [.07, 9, 15.32]) g.block('rame', s(v), v > 15 ? 241.4 : v > 1 ? 241.2 : 244.3, .11, v > 15 ? 9.4 : v > 1 ? 11.1 : 8, .15, .03)
+  cornice(g, h, s(0), s(-tall), occhi.map(s))
+  for (const [v, top] of [[.07, 252.3], [9, 252.3], [15.32, 250.8]]) { const y = v < 1 ? 244.3 : ground(...g.at(s(v), .1)) - .1; g.block('rame', s(v), y, .11, top - y, .15, .03) }
   g.block('pietra', s(17.75), 250.62, 4.7, .16, .14)
   g.block('pietra', s(17.75), 250.78, 4.75, .14, .26)
   // The last bay shows the stone of the convent.
