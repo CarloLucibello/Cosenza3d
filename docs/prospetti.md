@@ -36,7 +36,8 @@ Il colore dei muri che nessuna foto mostra viene da un [censimento](../scripts/c
 ```sh
 uv run --script scripts/colori_censimento.py            # frequenze per zona ed epoca, con il numero di osservazioni
 uv run --script scripts/colori_censimento.py --misura   # rilegge i colori dalle foto in .cache/riferimenti/
-uv run --script scripts/colori_generati.py              # riassegna le tinte ai muri stimati
+uv run --script scripts/colori_generati.py              # applica le letture e riassegna le tinte ai muri stimati
+uv run --script scripts/colori_generati.py --letture    # applica soltanto le letture di scripts/colori_muri.json
 uv run --script scripts/colori_generati.py --verifica   # distanza dalle foto tenute da parte
 ```
 
@@ -70,6 +71,12 @@ Il difetto principale era la chiarezza, non la mancanza di colore: i muri avevan
 | ![Via Galluppi prima](volo/tinte/galluppi-alto-prima.jpg) | ![Via Galluppi dopo](volo/tinte/galluppi-alto-dopo.jpg) |
 | ![Città moderna prima](volo/tinte/piedi-corso-1-prima.jpg) | ![Città moderna dopo](volo/tinte/piedi-corso-1-dopo.jpg) |
 | ![Dall’alto prima](volo/tinte/volo-corso-1-prima.jpg) | ![Dall’alto dopo](volo/tinte/volo-corso-1-dopo.jpg) |
+
+Dove una foto mostra bene la casa, il suo colore prende il posto di quello estratto. Sul Crati, a valle del ponte dei Pignatari, il primo palazzo era arancio e nella [foto del 2024](https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Urban_River.jpg) è grigio e consumato; quello accanto è giallo. [Come aggiungere un muro](materiali.md#coperture-e-acque-dei-fiumi)
+
+| Tinta estratta | Tinta letta nella foto |
+|---|---|
+| ![Lungo Crati con le tinte estratte](volo/tinte/crati-prima.jpg) | ![Lungo Crati con le tinte lette](volo/tinte/crati-dopo.jpg) |
 
 Il campo `escluse` del censimento elenca le foto scartate: schermate di panorami stradali e un fotoinserimento.
 

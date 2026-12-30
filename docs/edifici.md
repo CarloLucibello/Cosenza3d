@@ -157,6 +157,6 @@ uv run scripts/buildings.py
 uv run scripts/colori.py
 ```
 
-Dopo le [altre zone](../AGENTS.md#dati-geografici), o dopo una correzione delle schede, esegui `uv run --script scripts/profili.py`. Per riassegnare soltanto le tinte dei muri basta `uv run --script scripts/colori_generati.py`, che non richiede altri dati. Il primo avvio scarica le basi territoriali 2011 della Calabria e le variabili censuarie in `.cache/istat/`, oltre alle tessere AGEA in `.cache/agea/`. Per provare l’assegnazione e il campionamento senza scaricare dati geografici esegui `uv run --script scripts/test_profili.py`.
+Dopo le [altre zone](../AGENTS.md#dati-geografici), o dopo una correzione delle schede, esegui `uv run --script scripts/profili.py`. Per riassegnare soltanto le tinte dei muri basta `uv run --script scripts/colori_generati.py`, che non richiede altri dati; con `--letture` applica solo i colori letti dalle foto in `scripts/colori_muri.json`. Il primo avvio scarica le basi territoriali 2011 della Calabria e le variabili censuarie in `.cache/istat/`, oltre alle tessere AGEA in `.cache/agea/`. Per provare l’assegnazione e il campionamento senza scaricare dati geografici esegui `uv run --script scripts/test_profili.py`.
 
 Per le attribuzioni e i termini dei dati derivati vedi [l'avviso incluso nel gioco](../public/data/README.txt).
