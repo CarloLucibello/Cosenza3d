@@ -5,6 +5,7 @@ const TIPI = { foto: 'Foto', suggerimento: 'Suggerimento', errore: 'Errore', ric
 const giorno = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', timeStyle: 'short' }), GIOCO = 'https://carlolucibello.github.io/cosenza3d-play/'
 const link = (testo, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, testo)
 const sicuro = v => URL.canParse(v ?? '') && ['http:', 'https:'].includes(new URL(v).protocol)
+const VISTE = { incerta: 'Da classificare', frontale: 'Frontale', scorcio: 'Scorcio', dettaglio: 'Dettaglio', alto: 'Dall’alto' }
 
 function divisore(banco) {
   const chiave = 'regia-larghezza-foto', minimo = 320, pannello = banco.lastElementChild
@@ -130,7 +131,7 @@ function accesso(ctx) {
 }
 
 export function paginaFoto(ctx) {
-  let scelto, verificaAperta, mostrata = 0, tasto = null, mappa, misura, firma, argomento, occupato = false
+  let scelto, verificaAperta, inCatalogo, mostrata = 0, tasto = null, mappa, misura, firma, argomento, occupato = false
   const scelte = new Map(), attesa = h('p', { class: 'tenue' })
   const coda = () => ctx.stato.contributi
   function chiudi() {
@@ -144,14 +145,26 @@ export function paginaFoto(ctx) {
     occupato = true
     const prima = c.stato
     await prova(async () => {
-      await api('contributi/' + c.id, { stato, ...edificio ? { edificio } : {} })
+      const viste = stato === 'approvato' && !c.solo_verifica && c.foto.length ? scelte.get(c.id).viste : undefined
+      await api('contributi/' + c.id, { stato, edificio, viste })
+      scelte.delete(c.id)
       if (scelto === c.id) scelto = null
       verificaAperta = null
+      if (inCatalogo) { inCatalogo = null; avvisa('Viste aggiornate nel catalogo.'); return }
       const approvato = c.solo_verifica ? 'Approvata per la sola verifica.' : c.foto.length ? 'Approvato. Leggo i muri dalle foto.' : 'Approvato.'
       avvisa(stato === 'respinto' ? 'Respinto.' : approvato, { annulla: () => prova(async () => { await api('contributi/' + c.id, { stato: prima === 'approvato' ? 'approvato' : 'ricevuto' }); scelto = c.id; await ctx.aggiorna(true) }) })
     })
     occupato = false
     await ctx.aggiorna(stato === 'respinto')
+  }
+
+  function archivio() {
+    if (!ctx.stato.catalogo.length) return
+    return h('label', { class: 'catalogo' }, 'Catalogo dei contributi',
+      h('select', { onchange: e => { inCatalogo = e.target.value; disegna() } },
+        h('option', { value: '' }, 'Rivedi una serie approvata…'),
+        ctx.stato.catalogo.map(c => h('option', { value: c.id, selected: c.id === inCatalogo },
+          [c.luogo, c.codice, Object.values(c.viste).includes('incerta') && 'Da classificare'].filter(Boolean).join(' · ')))))
   }
 
   function verifiche(lista) {
@@ -162,16 +175,18 @@ export function paginaFoto(ctx) {
     })
     return vuoto('Passeggiate di verifica',
       h('p', {}, 'Apri queste foto solo dopo aver finito le correzioni. Anche se le approvi, la Regia le esclude dalle misure dei muri.'),
-      h('div', { class: 'verifiche' }, pulsanti))
+      h('div', { class: 'verifiche' }, pulsanti), archivio())
   }
 
   function disegna() {
     const { raccolta } = ctx.stato, lista = coda()
-    const c = lista.find(c => c.solo_verifica && c.id === verificaAperta)
+    const revisione = ctx.stato.catalogo.find(c => c.id === inCatalogo)
+    if (!revisione) inCatalogo = null
+    const c = revisione ?? lista.find(c => c.solo_verifica && c.id === verificaAperta)
       ?? lista.find(c => !c.solo_verifica && c.id === scelto) ?? lista.find(c => !c.solo_verifica)
     // Keep the map and the search in place when another submission arrives.
-    if (c) attesa.textContent = c.codice + (lista.length > 1 ? ` · ${conta(lista.length - 1, 'altro in attesa', 'altri in attesa')}` : '')
-    const nuova = JSON.stringify([raccolta, c ?? lista])
+    if (c) attesa.textContent = c.codice + (!revisione && lista.length > 1 ? ` · ${conta(lista.length - 1, 'altro in attesa', 'altri in attesa')}` : '')
+    const nuova = JSON.stringify([raccolta, c ?? lista, ctx.stato.catalogo.length])
     if (nuova === firma) return
     // While somebody types the code, the page stays as it is.
     if (firma && !raccolta.collegata && JSON.stringify(raccolta) === JSON.stringify(JSON.parse(firma)[0])) return
@@ -182,10 +197,16 @@ export function paginaFoto(ctx) {
     if (!raccolta.collegata) return ctx.mostra(accesso(ctx))
     if (raccolta.errore && !c) return ctx.mostra(vuoto('Raccolta non raggiungibile', h('p', {}, raccolta.errore), h('button', { type: 'button', onclick: () => ctx.aggiorna(true) }, 'Riprova')))
     if (!c && lista.length) return ctx.mostra(verifiche(lista))
-    if (!c) return ctx.mostra(vuoto('Nessuna foto da rivedere', h('p', {}, 'Le nuove foto compaiono qui da sole. In Muri puoi controllare le facciate già lette.'), h('button', { type: 'button', onclick: () => ctx.aggiorna(true) }, 'Controlla adesso')))
+    if (!c) return ctx.mostra(vuoto('Nessuna foto da rivedere', h('p', {}, 'Le nuove foto compaiono qui da sole. In Muri puoi controllare le facciate già lette.'), h('button', { type: 'button', onclick: () => ctx.aggiorna(true) }, 'Controlla adesso'), archivio()))
     if (c.id !== scelto) { scelto = c.id; mostrata = 0 }
 
     const scena = h('div', { class: 'scena' }), immagine = h('img', { alt: '' }), pellicola = h('div', { class: 'pellicola' })
+    const scelta = scelte.get(c.id) ?? { edificio: c.edificio, viste: { ...c.viste } }
+    scelte.set(c.id, scelta)
+    const vista = h('select', { onchange: e => { scelta.viste[c.foto[mostrata]] = e.target.value } },
+      Object.entries(VISTE).map(([value, testo]) => h('option', { value }, testo)))
+    const tipo = h('label', { class: 'catalogo' }, 'Vista della foto', vista)
+    const riservata = h('p', { class: 'tenue' }, 'Scatto riservato alla verifica, escluso dal catalogo.')
     const mostra = i => {
       mostrata = (i + c.foto.length) % c.foto.length
       immagine.src = `/api/contributi/${c.id}/foto/${c.foto[mostrata]}`
@@ -193,6 +214,10 @@ export function paginaFoto(ctx) {
       ;[...pellicola.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === mostrata)))
       pellicola.children[mostrata]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       originale.href = immagine.src + '/originale'
+      const valore = scelta.viste[c.foto[mostrata]]
+      tipo.hidden = !valore
+      riservata.hidden = !!valore
+      if (valore) vista.value = valore
     }
     const originale = h('a', { download: true }, 'Originale')
     if (c.foto.length) {
@@ -202,10 +227,10 @@ export function paginaFoto(ctx) {
     } else scena.append(h('p', { class: 'testo-lungo' }, c.descrizione ?? 'Segnalazione senza testo.'))
 
     const collegamenti = [c.foto.length && originale, c.vista && link('Nel gioco', GIOCO + 'gioca.html?view=' + c.vista + '&hud=0' + (c.a_piedi ? '&piedi' : '')), sicuro(c.fonte) && link('Fonte', c.fonte)].filter(Boolean)
-    const luogo = h('div', { class: 'mappa-foto' }), scelta = scelte.get(c.id) ?? { edificio: c.edificio }
-    scelte.set(c.id, scelta)
-    const approva = h('button', { class: 'primario', type: 'button', onclick: () => valuta(c, 'approvato', scelta.edificio !== c.edificio ? scelta.edificio : undefined) }, c.senzaPosto ? 'Leggi i muri' : 'Approva')
-    approva.title = c.senzaPosto ? 'Avvia la lettura delle foto per il palazzo scelto' : 'Approva tutto l’invio (A)'
+    const luogo = h('div', { class: 'mappa-foto' })
+    const approva = h('button', { class: 'primario', type: 'button', onclick: () => valuta(c, 'approvato', scelta.edificio !== c.edificio ? scelta.edificio : undefined) }, revisione ? 'Salva viste' : c.senzaPosto ? 'Leggi i muri' : 'Approva')
+    const indietro = h('button', { type: 'button', onclick: () => { scelte.delete(c.id); inCatalogo = null; disegna() } }, 'Indietro')
+    approva.title = revisione ? 'Salva le viste di questa serie (A)' : c.senzaPosto ? 'Avvia la lettura delle foto per il palazzo scelto' : 'Approva tutto l’invio (A)'
     const banco = h('div', { class: 'banco' }, scena, h('div', { class: 'lato' },
       h('section', { class: 'scheda' },
         h('h1', {}, c.luogo?.split(' · ' + c.edificio)[0] ?? TIPI[c.tipo] ?? 'Contributo'),
@@ -215,13 +240,15 @@ export function paginaFoto(ctx) {
         c.nota && h('p', { class: 'errore' }, c.nota),
         raccolta.archivio && h('p', { class: 'errore' }, `L’archivio delle foto è pieno al ${raccolta.archivio}%.`),
         collegamenti.length > 0 && h('p', { class: 'collegamenti' }, ...collegamenti),
-        c.solo_verifica ? h('button', { type: 'button', onclick: () => { verificaAperta = null; disegna() } }, 'Nascondi le foto di verifica') : c.foto.length > 0 && luogo,
-        attesa),
-      h('div', { class: 'azioni' }, h('button', { type: 'button', title: 'Respingi tutto l’invio (R)', onclick: () => valuta(c, 'respinto') }, 'Respingi'), approva)))
+        c.solo_verifica ? h('button', { type: 'button', onclick: () => { verificaAperta = null; disegna() } }, 'Nascondi le foto di verifica') : c.foto.length > 0 && [tipo, riservata, luogo],
+        attesa, !c.solo_verifica && archivio()),
+      h('div', { class: 'azioni' }, revisione ? indietro : h('button', { type: 'button', title: 'Respingi tutto l’invio (R)', onclick: () => valuta(c, 'respinto') }, 'Respingi'), approva)))
     ctx.mostra(banco)
     misura = divisore(banco)
     if (c.foto.length) mostra(Math.min(mostrata, c.foto.length - 1))
-    if (c.foto.length && !c.solo_verifica) {
+    if (revisione && c.soggetto) {
+      luogo.append(h('p', { class: 'tenue' }, 'Soggetto in catalogo · ' + c.soggetto))
+    } else if (c.foto.length && !c.solo_verifica) {
       const tela = h('canvas', { class: 'pianta', 'aria-label': 'Mappa: tocca il palazzo fotografato' })
       const titolo = h('h3', {}), consiglio = h('p', { class: 'tenue', role: 'status' })
       const ripristina = h('button', { type: 'button', class: 'spiega', onclick: () => scegli(c.edificio) }, 'Annulla scelta')
@@ -240,7 +267,7 @@ export function paginaFoto(ctx) {
       luogo.append(h('div', { class: 'con-aiuto' }, titolo, ctx.aiuto('Come lo trovo?', 'mappa')),
         comandiMappa(questa), h('div', { class: 'quadro' }, tela), h('div', { class: 'con-aiuto' }, consiglio, ripristina))
     }
-    tasto = tasti({ a: () => approva.click(), r: () => valuta(c, 'respinto'), ...c.foto.length > 1 ? { ArrowLeft: () => mostra(mostrata - 1), ArrowRight: () => mostra(mostrata + 1) } : {} })
+    tasto = tasti({ a: () => approva.click(), ...revisione ? { Escape: () => indietro.click() } : { r: () => valuta(c, 'respinto') }, ...c.foto.length > 1 ? { ArrowLeft: () => mostra(mostrata - 1), ArrowRight: () => mostra(mostrata + 1) } : {} })
   }
   disegna()
   return { aggiorna: disegna, tasto: e => tasto?.(e), argomento: () => argomento, chiudi }

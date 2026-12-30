@@ -1,4 +1,4 @@
-// Streets with buildings nobody has photographed yet, ranked. Names and lines in public/data/vie.json.
+// Streets with missing views, ranked. Names and lines in public/data/vie.json.
 import { dist } from '../../src/geo.ts'
 import { occupato } from '../facciate/spigoli.mjs'
 
@@ -44,24 +44,23 @@ export function lati({ ring, party }) {
   })
 }
 
-/**
- * How many buildings of each street still need a photo. `fatto(id, lato)` tells the walls that already follow the real ones,
- * `fotografato(id)` the buildings with a photo that waits to be used.
- */
-export function classifica({ vie, edifici, fatto, fotografato }) {
-  const trova = indiceVie(vie), conti = new Map(vie.map(v => [v.nome, { palazzi: new Set(), mancano: new Map(), metri: 0 }]))
+/** Keep actual facade lengths. Only the score discounts a building missing one of its two views. */
+export function classifica({ vie, edifici, fatto, copertura }) {
+  const trova = indiceVie(vie), conti = new Map(vie.map(v => [v.nome, { palazzi: new Set(), mancano: new Set(), metri: 0, peso: 0 }]))
   for (const b of edifici) for (const { lato, lunghezza, centro, normale } of lati(b)) {
     const via = trova(centro, normale)
     if (!via) continue
     const conto = conti.get(via.nome), id = b.id.split(':')[0]
     conto.palazzi.add(id)
-    if (fatto(b.id, lato) || fotografato(b.id)) continue
+    const livello = copertura(b.id)
+    if (fatto(b.id, lato) || livello === 'base') continue
     conto.metri += lunghezza
-    conto.mancano.set(b.id, true)
+    conto.peso += lunghezza * (livello === 'parziale' ? .5 : 1)
+    conto.mancano.add(b.id)
   }
   return vie.map(({ nome, tratti }) => {
-    const { palazzi, mancano, metri } = conti.get(nome), distanza = Math.min(...tratti.flat().map(p => dist(p, CENTRO)))
-    return { nome, palazzi: palazzi.size, mancano: new Set([...mancano.keys()].map(id => id.split(':')[0])).size, edifici: [...mancano.keys()], metri: Math.round(metri), peso: metri * Math.exp(-distanza / RAGGIO) }
+    const { palazzi, mancano, metri, peso } = conti.get(nome), distanza = Math.min(...tratti.flat().map(p => dist(p, CENTRO)))
+    return { nome, palazzi: palazzi.size, mancano: new Set([...mancano].map(id => id.split(':')[0])).size, edifici: [...mancano], metri: Math.round(metri), peso: peso * Math.exp(-distanza / RAGGIO) }
   }).filter(v => v.palazzi).sort((a, b) => b.peso - a.peso || a.nome.localeCompare(b.nome))
 }
 

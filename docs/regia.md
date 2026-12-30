@@ -18,11 +18,19 @@ Premi **Aiuto** o `?` per aprire la guida della sezione in uso. Le domande accan
 |---|---|---|
 | **Foto** | Un invio alla volta, con luogo, note e palazzo indicato | **Approva** o **Respingi**. Se il palazzo è sbagliato tocca quello giusto sulla mappa |
 | **Muri** | Un muro alla volta: contorno e aperture sulla foto, schema di come sarà nel gioco | **Va bene** o **Scarta**. Le correzioni sono facoltative |
-| **Raccolta** | Le vie con più facciate senza foto | **Scegli le 10 più utili**, oppure accendi e spegni le singole vie |
+| **Raccolta** | Le vie con più facciate da documentare | **Scegli le 10 più utili**, oppure accendi e spegni le singole vie |
 
 Le decisioni in **Foto** aggiornano subito lo stato degli invii. Per tornare indietro usa **Annulla** nell’avviso. **Pubblica** raccoglie i muri approvati e le modifiche alle vie in una pull request. Prima di aprirla elenca che cosa contiene e quante email partiranno.
 
 Al primo avvio collega la raccolta con l’email di un [account abilitato](raccolta.md#revisionare-i-contributi) e il codice ricevuto.
+
+### Classificare le viste
+
+Sfoglia le miniature e controlla **Vista della foto** per ogni scatto. In modalità **Palazzo** la Regia propone, nell’ordine, scorcio, frontale, scorcio e dettaglio. Correggi la proposta se l’autore ha seguito un altro percorso. Per gli altri invii parti da **Da classificare**. Scegli **Dall’alto** per una veduta aerea e **Dettaglio** per un particolare. Se la foto non permette di decidere, lascia **Da classificare**.
+
+Con **Approva** registri le viste e il soggetto dell’intera serie. La mappa pubblica rilegge i conteggi all’apertura. Una frontale e uno scorcio possono provenire da fonti diverse. Le altre foto contribuiscono al totale e lasciano aperta la richiesta delle viste mancanti. Una foto di verifica resta fuori dal catalogo.
+
+Per correggere una classificazione, in **Foto** scegli la serie nel **Catalogo dei contributi**, cambia le viste e premi **Salva viste**. La correzione sostituisce la classificazione precedente. Gli invii già approvati prima dell’aggiornamento entrano come **Da classificare** alla prima lettura della Regia collegata. Puoi localizzare una serie senza riferimento dalla mappa.
 
 ### Trovare il palazzo in Foto
 
@@ -97,7 +105,7 @@ Per proporre un primo piano servono almeno due aperture alte, ben separate dal p
 2. **Confronta.** Se il lettore ordinario conferma le file complete e tutte le aperture che finirebbero nel gioco, il muro porta l’etichetta **Due foto concordano** e si può approvare insieme agli altri confermati. Se concordano i piani ma manca il riscontro su qualche apertura, compare **Serie da verificare**.
 3. **Scarta il rumore.** Con una sola foto un muro arriva in coda se ha almeno tre aperture su almeno metà dei piani. Per un invio senza letture buone resta al massimo una proposta, segnata **Lettura incerta**.
 4. **Lascia stare i modelli dedicati.** Un muro già disegnato a mano non entra in coda. La Regia lo dice nella nota dell’invio.
-5. **Ordina le vie.** Conta i metri di facciata senza foto né modello e dà più peso a ciò che è vicino a Corso Mazzini. Le vie scelte compaiono in **Fotografa la città**, sulla mappa e come scorciatoie.
+5. **Ordina le vie.** Conta i metri di facciata da documentare e dà più peso a ciò che è vicino a Corso Mazzini. Se manca una sola delle due viste, i metri contano per metà nel punteggio. La lunghezza mostrata resta quella reale. Sono escluse le facciate già ricostruite o approvate e quelle con le viste di base. Un invio in attesa lascia invariata la graduatoria. Le vie scelte compaiono in **Fotografa la città**, sulla mappa e come scorciatoie.
 
 ### Preparare una passeggiata
 

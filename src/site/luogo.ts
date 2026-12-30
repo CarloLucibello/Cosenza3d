@@ -6,14 +6,15 @@ export type PhotoSource = {
   fonte: string; url: string; autore: string | null; licenza: string | null; data: string | null
   tipoData: string; storica: boolean; kind: 'frontale' | 'scorcio' | 'alto' | 'dettaglio'
 }
+export type Views = Partial<Record<PhotoSource['kind'] | 'incerta', number>>
 export type Place = {
   id: string; nome: string; tipo: 'isolato' | 'luogo'; punto: [number, number] | null
   edifici: string[]; manca: Missing; nota: string; puntoIndicativo?: boolean; fotoApprovate?: number
-  gioco?: View | null; fonti?: PhotoSource[]
+  gioco?: View | null; fonti?: PhotoSource[]; visteApprovate?: Views
 }
 export type Sector = {
   key: string; nome: string; x: number; z: number; width: number; depth: number
-  visteDaTerra?: number; fotoApprovate?: number
+  visteDaTerra?: number; fotoApprovate?: number; visteApprovate?: Views
 }
 export type Atlas = { places: Place[]; sectors: Sector[] }
 type Point = { x: number; z: number }
@@ -26,6 +27,11 @@ export function refersToOneBuilding({ edifici, puntoIndicativo }: Place) {
   return !puntoIndicativo && new Set(edifici.map(code => code.split(':')[0])).size === 1
 }
 
+export function missingViews(type: Place['tipo'], front: boolean, corner: boolean): Missing {
+  if (type === 'luogo') return front || corner ? null : 'entrambe'
+  return front && corner ? null : front ? 'scorcio' : corner ? 'frontale' : 'entrambe'
+}
+
 export function photoCoverage(place?: Place): PhotoCoverage {
   if (!place) return 'ignota'
   if (place.puntoIndicativo) return 'indicativa'
@@ -33,11 +39,17 @@ export function photoCoverage(place?: Place): PhotoCoverage {
   return place.manca ? 'parziale' : 'base'
 }
 
-export const approvedPhotos = (count: number) =>
-  count === 1 ? '1 foto approvata dalla raccolta' : count + ' foto approvate dalla raccolta'
+export function approvedPhotos(count: number, views?: Views) {
+  const total = count === 1 ? '1 foto approvata dalla raccolta' : count + ' foto approvate dalla raccolta'
+  if (!views) return total
+  return [total, views.frontale && views.frontale + (views.frontale === 1 ? ' frontale' : ' frontali'),
+    views.scorcio && views.scorcio + (views.scorcio === 1 ? ' scorcio' : ' scorci'),
+    views.dettaglio && views.dettaglio + (views.dettaglio === 1 ? ' dettaglio' : ' dettagli'),
+    views.alto && views.alto + ' dall’alto', views.incerta && views.incerta + ' da classificare'].filter(Boolean).join(' · ')
+}
 
 export function placeFor(places: Place[], building: string | undefined, hint?: string) {
-  const found = building ? places.filter(place => place.edifici.some(code => covers(code, building))) : []
+  const found = building ? places.filter(place => !place.id.startsWith('edificio-') && place.edifici.some(code => covers(code, building))) : []
   return found.find(place => place.id === hint)
     ?? found.sort((a, b) => a.edifici.length - b.edifici.length || a.id.localeCompare(b.id))[0]
 }

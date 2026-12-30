@@ -126,7 +126,7 @@ A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applic
 
 - **Copie di sicurezza.** Il testo non ne parla e non promette che esistano. Va integrato se attivi il [backup](#2-attivare-il-backup-giornaliero).
 - **Volti e targhe.** Il testo promette che non compaiono nel gioco. L’oscuramento è ancora manuale.
-- **Revoca del consenso.** Il testo promette di togliere le foto dall’archivio e dal gioco. [Procedura di cancellazione](raccolta.md#che-cosa-contiene-il-database)
+- **Revoca del consenso.** Il testo promette di togliere le foto dall’archivio e dal gioco. La gestione dei dati personali resta distinta dalla scelta di [CC0](../privacy.html#cc0) per le nuove foto ordinarie. [Procedura di cancellazione](raccolta.md#che-cosa-contiene-il-database)
 - **Durata.** La pagina dice che foto, originali e segnalazioni si conservano a tempo indeterminato, finché servono al progetto o ne viene chiesta la cancellazione.
 - **Fornitori e trasferimenti.** Ricontrolla le fonti: [Supabase](https://supabase.com/legal/customer-resources/data-processing-addendum), [Cloudflare R2](https://developers.cloudflare.com/r2/reference/data-location/), [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [IP su GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages). L’adesione di Google e GitHub al Data Privacy Framework si verifica nell’[elenco ufficiale](https://www.dataprivacyframework.gov/list). Sul Framework è pendente un ricorso alla Corte di giustizia.
 

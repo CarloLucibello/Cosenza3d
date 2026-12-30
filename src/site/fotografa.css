@@ -83,6 +83,8 @@ span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; back
 .capture-foot a { margin-left: auto }
 #credit { overflow-wrap: anywhere }
 #photo-consent { font-size: .81rem; color: #41565f; line-height: 1.5 }
+#photo-consent a { color: #196151; font-weight: 700; text-decoration: underline }
+#accept-terms { font-size: .9rem; font-weight: 700; min-height: 44px }
 #groups { min-width: 0 }
 .group-nav { min-height: 30px; color: var(--ink); font-size: .91rem }
 .group-nav button { font-size: 1.8rem; background: #edf1ec; border-radius: 8px }

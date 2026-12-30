@@ -17,12 +17,20 @@ export type Collection = {
   id: string
   owner: string | null
   started: number | null
+  consent?: '2026-12-30-serie' | '2026-12-30-verifica'
   groups: Series[]
   credit: string
   wifi: boolean
   // The place the person came for, from the address: it wins when a building belongs to several places.
   hint?: string
 }
+
+export function newConsent(draft: Collection) {
+  return draft.groups.every(group => group.checkOnly) ? '2026-12-30-verifica' : '2026-12-30-serie'
+}
+
+// Drafts frozen before consent was versioned keep their original terms.
+export const consentFor = (draft: Collection) => draft.started ? draft.consent ?? '2026-12-28-serie' : newConsent(draft)
 
 export const drafts = photoDraftStore<Collection>()
 export const maxShots = 60

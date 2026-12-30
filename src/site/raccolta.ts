@@ -1,8 +1,12 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
+import { fetchPhotoCounts } from './catalogo-foto.ts'
 
 const api = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '')
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
 export const collectionEnabled = Boolean(api && key?.startsWith('sb_publishable_'))
+
+export const readPhotoCounts = () => collectionEnabled ? fetchPhotoCounts(api!, key!) : null
+
 const providers = (import.meta.env.VITE_SUPABASE_PROVIDERS ?? '').split(',').map((name: string) => name.trim())
 export const enabledProviders = (['google', 'facebook'] as const).filter(name => providers.includes(name))
 

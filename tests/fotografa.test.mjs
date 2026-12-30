@@ -4,6 +4,7 @@ import { mappaFoto, vieSullaMappa } from '../scripts/mappa-foto.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
 import { catalogo, copertura } from '../scripts/riferimenti.mjs'
 import { quality } from '../src/site/fotocamera.ts'
+import { collectionCounts, photoCatalogue } from '../src/site/catalogo-foto.ts'
 import { missingText, photoCoverage, refersToOneBuilding, whereIs } from '../src/site/luogo.ts'
 import { bytes, cameraAngles, groupGallery, nextShot, regroup, shotMetadata, streetStep } from '../src/site/serie.ts'
 
@@ -121,7 +122,35 @@ test('la mappa distingue le viste del catalogo, la posizione indicativa e la cop
   assert.match(missingText({ tipo: 'isolato', manca: 'scorcio' }), /scorcio/)
 })
 
-test('i conteggi approvati restano distinti dalle viste e le fonti pubbliche conservano i crediti', () => {
+test('il catalogo completa le viste per soggetto senza attribuire la foto ai vicini o raddoppiare i conteggi', () => {
+  const place = (id, edifici, manca = 'entrambe') => ({ id, tipo: 'isolato', punto: [0, 0], edifici, manca, fotoApprovate: 50 })
+  const dati = {
+    buildings: ['a:1', 'a:2', 'b', 'c', 'd'].map(id => [id, '', -1, -1, 1, 1]),
+    sectors: [{ key: 'd1', x: 0, z: 0, width: 10, depth: 10, visteDaTerra: 1, fotoApprovate: 50 }],
+    places: [place('via_a', ['a'], 'scorcio'), place('via_bc', ['b', 'c']), { ...place('via_chiesa', []), tipo: 'luogo' },
+      { ...place('via_incerta', ['d']), puntoIndicativo: true }],
+  }
+  const conteggi = { 'edificio-a:2': { scorcio: 1 }, via_a: { frontale: 2 }, 'edificio-b': { scorcio: 2, dettaglio: 1 },
+    via_chiesa: { scorcio: 1 }, via_incerta: { frontale: 2, scorcio: 1 }, 'settore-d1': { alto: 4, frontale: 1, incerta: 1 },
+    'edificio-inesistente': { scorcio: 1 }, privato: { frontale: 2 } }
+  const { byBuilding, places, sectors: [s] } = photoCatalogue(dati, collectionCounts(conteggi))
+  assert.equal(photoCoverage(byBuilding.get('a:1')), 'base')
+  assert.equal(byBuilding.get('a:2').fotoApprovate, 3)
+  assert.deepEqual(byBuilding.get('a:2').visteApprovate, { scorcio: 1, frontale: 2 })
+  assert.equal(byBuilding.get('b').manca, 'frontale')
+  assert.equal(photoCoverage(byBuilding.get('c')), 'ignota')
+  assert.equal(photoCoverage(byBuilding.get('d')), 'ignota')
+  assert.deepEqual(places.map(photoCoverage), ['base', 'nessuna', 'base', 'indicativa', 'parziale'])
+  assert.equal(whereIs({ places, sectors: [s] }, { building: 'b' }).riferimento, 'via_bc')
+  assert.deepEqual([s.fotoApprovate, s.visteDaTerra], [13, 8])
+  assert.deepEqual([dati.places[0].manca, dati.sectors[0].fotoApprovate], ['scorcio', 50])
+  assert.equal(photoCatalogue(dati, {}).sectors[0].fotoApprovate, 0)
+  assert.equal(photoCatalogue(dati, null).sectors[0].fotoApprovate, 50)
+  for (const bad of [null, [], { via_a: 1 }, { via_a: { gps: 1 } }, { a: { frontale: -1 } }, { a: { incerta: 1.5 } }])
+    assert.equal(collectionCounts(bad), null)
+})
+
+test('i vecchi conteggi senza classificazione restano distinti dalle viste e le fonti pubbliche conservano i crediti', () => {
   const id = 'citta-2000_negozi-g22', snapshot = { [id]: 2, 'settore-d1': 1, 'soggetto-privato': 9 }
   const { places, sectors, scatti } = mappaFoto(snapshot)
   const g22 = places.find(p => p.id === id)
