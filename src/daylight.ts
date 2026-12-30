@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { haze, hazeShader, sunward as direction } from './foschia.ts'
+import { haze, sunward as direction } from './foschia.ts'
 import { sunAt } from './sun.ts'
 import { uniform } from './ricette.ts'
 
@@ -103,7 +103,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   const reach=Math.PI*110/180
   const sky=new THREE.Mesh(new THREE.SphereGeometry(9400,48,31,0,2*Math.PI,0,reach),new THREE.ShaderMaterial({
     side:THREE.BackSide,depthWrite:false,
-    uniforms:{clouds:{value:panorama},offset,sun:{value:direction},...haze},
+    uniforms:{clouds:{value:panorama},offset,sun:{value:direction},hazeFar:haze.hazeFar,hazeGlare:haze.hazeGlare},
     vertexShader:`
       varying vec3 ray;
       varying vec2 coord;
@@ -115,8 +115,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       }`,
     fragmentShader:`
       uniform sampler2D clouds;
-      uniform vec3 sun;
-      ${hazeShader}
+      uniform vec3 sun, hazeFar, hazeGlare;
       varying vec3 ray;
       varying vec2 coord;
       void main(){
@@ -125,7 +124,8 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
         vec3 col=texture2D(clouds,coord).rgb;
         col*=vec3(.85,1.02,1.06);
         col+=vec3(1.,.87,.63)*(.35*pow(beam,26.)+1.4*pow(beam,550.));
-        col=mix(skyline(d,sun),col,smoothstep(-.012,.105,d.y));
+        // The horizon has the colour that the haze gives to the farthest mountains.
+        col=mix(hazeFar+hazeGlare*pow(beam,6.),col,smoothstep(-.012,.105,d.y));
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
       }`

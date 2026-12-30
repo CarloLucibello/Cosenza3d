@@ -15,21 +15,19 @@ export const haze={
 
 /**
  * `veil` lays the air over a point `d` metres away in the direction `dir`. The haze lies in the valley and thins out with height, so
- * a range shows more clearly at its crest than at its foot, and takes more blue than red from what is behind it. `skyline` is what
- * the air alone looks like in the end: the sky takes that colour down on the horizon.
+ * a range shows more clearly at its crest than at its foot, and takes more blue than red from what is behind it. In the end only
+ * hazeFar and the glare are left: the sky takes the same colour down on the horizon.
  */
 export const hazeShader=/* glsl */`
   uniform vec3 hazeNear, hazeFar, hazeGlare;
   uniform float hazeEye;
-  vec3 glare(vec3 dir,vec3 sun) { return hazeGlare*pow(max(0.,dot(dir,sun)),6.); }
-  vec3 skyline(vec3 dir,vec3 sun) { return hazeFar+glare(dir,sun); }
   vec3 veil(vec3 rgb,vec3 dir,float d,vec3 sun) {
     float climb=dir.y*d/1400.;
     float thin=exp(-max(0.,hazeEye-200.)/1400.)*(abs(climb)<.02?1.-.5*climb:(1.-exp(-climb))/climb);
     float km=d*.001;
     // About 33% at 3 km, 65% at 10 km and 90% at 50 km: the line of sight to the far ranges leaves the haze of the valley.
     vec3 clear=exp(-thin*.17*km/(1.+km/22.)*vec3(.82,1.,1.22));
-    vec3 air=mix(hazeNear,hazeFar,1.-exp(-km/25.))+glare(dir,sun);
+    vec3 air=mix(hazeNear,hazeFar,1.-exp(-km/25.))+hazeGlare*pow(max(0.,dot(dir,sun)),6.);
     return mix(air,rgb,clear);
   }
 `

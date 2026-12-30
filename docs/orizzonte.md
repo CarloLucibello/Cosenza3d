@@ -20,7 +20,7 @@ Colore e pendenza sono immagini polari attorno al centro della valle: in larghez
 
 ## Foschia
 
-`veil` in `src/foschia.ts` copre circa il 33% a 3 km, il 65% a 10 km e il 90% a 50 km. Si assottiglia con la quota, quindi una cresta è più nitida del suo piede, e toglie più azzurro che rosso a ciò che sta dietro. All’orizzonte il cielo prende lo stesso colore dell’aria, `skyline`.
+`veil` in `src/foschia.ts` copre circa il 33% a 3 km, il 65% a 10 km e il 90% a 50 km. Si assottiglia con la quota, quindi una cresta è più nitida del suo piede, e toglie più azzurro che rosso a ciò che sta dietro. All’orizzonte il cielo prende lo stesso colore dell’aria.
 
 La curva è regolata su [questa foto dal Castello](https://commons.wikimedia.org/wiki/File:Cosenza_-_View_from_the_castle_-_1.jpg) di Benjamin Smith, 8 marzo 2026, CC BY-SA 4.0. Stessa posa e stessa ora:
 
