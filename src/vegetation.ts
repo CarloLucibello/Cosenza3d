@@ -431,6 +431,8 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
   const caster=new THREE.InstancedBufferGeometry()
   caster.setIndex(geometry.index)
   caster.attributes=geometry.attributes
+  // Within any light, and out of the view of the camera of src/ombre.ts.
+  caster.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e5)
   const defines:Record<string,number>|undefined=lod==='near' ? {NEAR:1,KIND:kind,REF_H:reference[kind][0],REF_W:reference[kind][1]}
     : lod==='far' ? {FAR:1,VFAR:1} : lod==='mid'&&detail<1 ? {FAR:1} : undefined
   const material=new THREE.MeshLambertMaterial()

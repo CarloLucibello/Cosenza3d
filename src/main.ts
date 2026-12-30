@@ -340,7 +340,7 @@ async function start() {
       if (blocks.failures>=12 && !warned) instruments.say(appIos?'I dettagli della città non si caricano · Riapri l’app':'I dettagli della città non arrivano · Controlla la rete o ricarica la pagina',9000)
       warned=blocks.failures>=12
     }
-    if (blocks.stale(now,flight.speed<1)) renderer.shadowMap.needsUpdate=true
+    if (blocks.stale(now,flight.speed<1)) shade.due=true
     if (!first) blocks.pages?.frame()
     seconds.value+=Math.min(.1,dt)
     if (shaded) fadeSky(now)

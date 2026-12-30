@@ -1,8 +1,7 @@
 import * as THREE from 'three'
 import type { Levels } from './blocchi/flusso.ts'
 import { haze, hazeShader, sunward } from './foschia.ts'
-
-type Shade=ReturnType<typeof import('./daylight.ts').daylight>['shade']
+import { shadows, type Shade } from './ombre.ts'
 
 const view=/* glsl */`
   uniform sampler2D depths;
@@ -175,6 +174,10 @@ const finish=/* glsl */`
 export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.PerspectiveCamera,mobile:boolean,clock:{value:number}) {
   const hdr=!mobile && renderer.extensions.has('EXT_color_buffer_float')
   const gl=renderer.getContext() as WebGL2RenderingContext
+  // Safari draws through Metal, which gives flat values to a triangle from its first vertex: with the rule of WebGL, the last one, it would
+  // write the indices of every façade and tree again. Here the three vertices always agree.
+  const flat=gl.getExtension('WEBGL_provoking_vertex')
+  flat?.provokingVertexWEBGL(flat.FIRST_VERTEX_CONVENTION_WEBGL)
   const samples=gl.getInternalformatParameter(gl.RENDERBUFFER,hdr?gl.RGBA16F:gl.SRGB8_ALPHA8,gl.SAMPLES) as Int32Array
   const target=new THREE.WebGLRenderTarget(1,1,{
     type:hdr?THREE.HalfFloatType:THREE.UnsignedByteType,
@@ -203,11 +206,10 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     viewToWorld:{value:camera.matrixWorld},sun:{value:sunward},seconds:clock,...haze
   })
   const screen=new THREE.Camera()
-  // Sees nothing: it only redraws the shadow map, around the same point of view.
-  const blind=new THREE.PerspectiveCamera(1,1,.01,.02)
+  const cast=shadows(renderer,mobile)
   renderer.info.autoReset=false
   /** `rise` is the height of the camera over the ground. */
-  const draw=(scene:THREE.Scene,levels:Levels,{wide,close,follow}:Shade,rise:number)=>{
+  const draw=(scene:THREE.Scene,levels:Levels,shade:Shade,rise:number)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
     ao?.target.setSize(pixel.x,pixel.y)
@@ -216,19 +218,8 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     clip.set(camera.near,camera.far)
     inverseLens.set(1/m[0],1/m[5])
     renderer.info.reset()
+    cast(scene,levels,shade,camera.position,rise)
     renderer.setRenderTarget(target)
-    const all=renderer.shadowMap.needsUpdate
-    blind.position.copy(camera.position)
-    if (all) {
-      wide.needsUpdate=true
-      levels.cast(wide.getFrustum())
-      renderer.render(scene,blind)
-    }
-    if (follow(camera.position,rise,all)) {
-      renderer.shadowMap.needsUpdate=true
-      levels.cast(close.getFrustum(),true)
-      renderer.render(scene,blind)
-    }
     levels.seen(camera.position)
     renderer.render(scene,camera)
     if (ao) {

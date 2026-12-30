@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import { uniformNames, uniformValues } from '../ricette.ts'
 import { firstEqual } from './codice.ts'
 import { packPoses } from './posa.ts'
-import { CASTS, gateKey, layout, materialTypes, LINES, ONLY_SHADOW, pack, RECEIVES, type BlockHeader, type BlockRecord, type Gate, type GeometryRecord, type Index, type MaterialRecord, type MeshRecord, type ProgramRecord, type Reach, type TextureRecord } from './formato.ts'
+import { CASTS, gateKey, layout, materialTypes, LINES, ONLY_SHADOW, pack, RECEIVES, SHARP_ONLY, WIDE_ONLY, type BlockHeader, type BlockRecord, type Gate, type Casting, type GeometryRecord, type Index, type MaterialRecord, type MeshRecord, type ProgramRecord, type Reach, type TextureRecord } from './formato.ts'
 
 type Painted=(texture:THREE.Texture)=>{bytes:Uint8Array,extension:string}
 type Detail=(texture:THREE.Texture)=>Promise<{bytes:Uint8Array,preview:Uint8Array,width:number,height:number}>
@@ -60,7 +60,7 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail
     if (tight!==undefined && !hidden) {
       const {zone,at}=index.gates[tight], [x,z]=zone.length===4?[zone[0],zone[2]]:[(zone[0]+zone[3])/2,(zone[2]+zone[5])/2], s=side(at)
       // Without a version for the distance that casts, the shadow map needs this one wherever it reaches.
-      const needed=mesh.castShadow && far.get(tight)===false
+      const needed=mesh.castShadow && mesh.userData.shadow!=='sharp' && far.get(tight)===false
       key=[at,Math.floor(x/s),Math.floor(z/s),...reach?[reach.ask,reach.drop]:[],needed?'s':''].join(' ')
     }
     if (mesh instanceof THREE.InstancedMesh) {
@@ -112,7 +112,7 @@ export async function writeBlocks(scene:THREE.Scene,paint:Painted,detail?:Detail
       if (Object.hasOwn(mesh,'onBeforeRender')) throw new Error('Funzione che non si può scrivere in un blocco · '+mesh.name)
       if (![...world.min,...world.max].every(Number.isFinite)) throw new Error('Coordinate non valide · '+(mesh.name || JSON.stringify(index.materials[record].recipe)))
       const made:MeshRecord={...(shared===undefined?placed.get(entry)!:{geometry:shared,shared:true as const,index:['',0,0] as MeshRecord['index']}),name:mesh.name||undefined,material:record,matrix:transform(mesh.matrixWorld),gates:entry.gates,
-        flags:(mesh.castShadow?CASTS:0)|(mesh.receiveShadow?RECEIVES:0)|(mesh instanceof THREE.LineSegments?LINES:0)|(entry.hidden?ONLY_SHADOW:0),
+        flags:(mesh.castShadow?CASTS:0)|(mesh.receiveShadow?RECEIVES:0)|(mesh instanceof THREE.LineSegments?LINES:0)|(entry.hidden?ONLY_SHADOW:0)|casting(mesh),
         order:mesh.renderOrder||undefined,box:mesh.castShadow?[...world.min,...world.max].map(v=>round(v,100)):undefined}
       if (mesh instanceof THREE.InstancedMesh) {
         const sphere=mesh.boundingSphere??(mesh.computeBoundingSphere(),mesh.boundingSphere!)
@@ -173,6 +173,7 @@ export function trim(scene:THREE.Scene) {
   }
 }
 
+const casting=(mesh:Drawn)=>{ const only=mesh.userData.shadow as Casting; return mesh.castShadow && only?only==='sharp'?SHARP_ONLY:WIDE_ONLY:0 }
 const tightest=(sides:number[],gates:Gate[])=>sides.filter(s=>s>0).map(s=>s-1).sort((a,b)=>gates[a].at-gates[b].at)[0]
 
 /** A name that changes with the content, so that a cache never mixes two versions. */

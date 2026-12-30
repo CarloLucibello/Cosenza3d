@@ -1,12 +1,15 @@
 import * as THREE from 'three'
-import { gateKey, ONLY_SHADOW, type BlockHeader, type Index, type Reach, type Unpacked } from './formato.ts'
+import { gateKey, ONLY_SHADOW, SHARP_ONLY, WIDE_ONLY, type BlockHeader, type Index, type Reach, type Unpacked } from './formato.ts'
 import { build, type Common, type Read } from './leggi.ts'
 import type { Pages } from './pagine.ts'
 import { Fades } from './sfuma.ts'
 
-/** What decides which meshes are in the scene: those that cast a shadow in the light, those that show from a point. */
-export type Levels={cast:(light:THREE.Frustum,partly?:boolean)=>void, seen:(eye:THREE.Vector3)=>void}
-type Present={mesh:THREE.Mesh|THREE.LineSegments, material:THREE.Material, gates:number[], hidden:boolean, box?:THREE.Box3}
+/**
+ * What decides which meshes are in the scene: those that cast a shadow in the light, `sharp` for the map around the camera, and those that
+ * show from a point. `touched` says whether something that casts only in the sharp map has arrived in its light since it was asked last.
+ */
+export type Levels={cast:(light:THREE.Frustum,sharp?:boolean)=>THREE.Mesh[], touched:(light:THREE.Frustum)=>boolean, seen:(eye:THREE.Vector3)=>void}
+type Present={mesh:THREE.Mesh|THREE.LineSegments, material:THREE.Material, gates:number[], hidden:boolean, box?:THREE.Box3, only:number}
 type State='absent'|'coming'|'here'
 
 const box=(n:number[])=>new THREE.Box3(new THREE.Vector3(n[0],n[1],n[2]),new THREE.Vector3(n[3],n[4],n[5]))
@@ -38,6 +41,7 @@ export class Blocks implements Levels {
   private boxes:(THREE.Box3|null)[]
   private lit=new Set<number>()
   private arrivals=0
+  private small:THREE.Box3[]=[]
   /** The shadow map was drawn before all that the light needs was here. */
   private partial=false
   private drawn=-Infinity
@@ -143,11 +147,12 @@ export class Blocks implements Levels {
     this.present[b]=meshes.map((mesh,i)=>{
       const {gates,flags,box:bounds}=block.header.meshes[i]
       this.scene.add(mesh)
-      return {mesh,material:mesh.material as THREE.Material,gates:gates.map(s=>Math.sign(s)*numbers[Math.abs(s)-1]),hidden:!!(flags&ONLY_SHADOW),box:mesh.castShadow && bounds?box(bounds):undefined}
+      return {mesh,material:mesh.material as THREE.Material,gates:gates.map(s=>Math.sign(s)*numbers[Math.abs(s)-1]),hidden:!!(flags&ONLY_SHADOW),box:mesh.castShadow && bounds?box(bounds):undefined,only:flags&(SHARP_ONLY|WIDE_ONLY)}
     })
     this.state[b]='here'
     this.bytes+=this.index.blocks[b].bytes
-    if (this.present[b].some(p=>p.box)) this.arrivals++
+    if (this.present[b].some(p=>p.box && p.only!==SHARP_ONLY)) this.arrivals++
+    for (const {box,only} of this.present[b]) if (box && only===SHARP_ONLY) this.small.push(box)
   }
 
   private drop(b:number) {
@@ -178,14 +183,25 @@ export class Blocks implements Levels {
     return this.partial || now-this.drawn>(still?500:5000)
   }
 
-  /** Leaves visible what casts into a map. A `partly` drawn one does not settle what is still to arrive. */
-  cast(light:THREE.Frustum,partly=false) {
-    if (!partly) {
+  /** Leaves visible what casts into a map, and lists it. The sharp one does not settle what is still to arrive. */
+  cast(light:THREE.Frustum,sharp=false) {
+    if (!sharp) {
       this.arrivals=0
       this.partial=this.lacking()
       this.drawn=performance.now()
     }
-    for (const list of this.present) for (const {mesh,box} of list) mesh.visible=mesh.castShadow=!!box && light.intersectsBox(box)
+    const casters:THREE.Mesh[]=[], other=sharp?WIDE_ONLY:SHARP_ONLY
+    for (const list of this.present) for (const {mesh,box,only} of list) {
+      mesh.visible=!!box && only!==other && light.intersectsBox(box)
+      if (mesh.visible) casters.push(mesh as THREE.Mesh)
+    }
+    return casters
+  }
+
+  touched(light:THREE.Frustum) {
+    const found=this.small.some(box=>light.intersectsBox(box))
+    this.small.length=0
+    return found
   }
 
   seen(eye:THREE.Vector3,now=performance.now()) {
