@@ -115,16 +115,21 @@ test('La scalinata dei Leoni si sale da entrambi i lati della vasca',()=>{
   }
 })
 
-test('La passerella del Castello porta dal tavolato sotto il portico',()=>{
+test('La passerella del Castello sale dal piazzale fin sotto il portico',()=>{
   const duplicate=network.bridges.filter(b=>b.id===1271724653)
   assert.equal(duplicate.length,1)
   assert.deepEqual(crossings(new Scene(),duplicate,ground),[])
   assert.equal(footbridges(duplicate,ground)(-92.1,309.2),-Infinity)
-  for (const [x,z] of [[-92.1,309.2],[-91.1,314.1]]) assert.ok(Math.abs(footway(x,z)-384.025)<.001)
-  const person=pedestrian()
-  assert.ok(person.land({x:-92.86,z:305.27,heading:169,pitch:0}))
-  for (let i=0;i<60;i++) person.step(.07,{...neutral(),forward:1})
-  assert.ok(person.pose.z>314.1 && person.pose.z<315.5)
+  const {p2}=frame(-78.62,346.31,79)
+  for (const [z,y] of [[-40,383.518],[-48,382.606],[-35,384.025],[-33,384.025]]) assert.ok(Math.abs(footway(...p2(-6.4,z))-y)<.002,`quota a z ${z}: ${footway(...p2(-6.4,z))}`)
+  const person=pedestrian(), [x,z]=p2(-17,-49.2)
+  assert.ok(person.land({x,z,heading:79,pitch:0}))
+  const local=()=>{const [dx,dz]=[person.pose.x+78.62,person.pose.z-346.31], [ax,az]=p2(1,0), [bx,bz]=p2(0,1); return [dx*(ax+78.62)+dz*(az-346.31),dx*(bx+78.62)+dz*(bz-346.31)]}
+  for (let i=0;i<400 && local()[0]<-6.4;i++) person.step(.07,{...neutral(),forward:1})
+  assert.ok(local()[0]>=-6.4,`dal piazzale: fermo a ${local()}`)
+  person.pose.heading=169
+  for (let i=0;i<400 && local()[1]<-33;i++) person.step(.07,{...neutral(),forward:1})
+  assert.ok(local()[1]>=-33 && local()[1]<-32.5,`sulla passerella: fermo a ${local()}`)
   assert.ok(Math.abs(person.pose.y-385.725)<.002)
 })
 

@@ -316,3 +316,17 @@ Foto e tavola derivata distribuite con licenza CC BY-SA 4.0
 https://creativecommons.org/licenses/by-sa/4.0/
 Ritagli raddrizzati dalla posa misurata di ogni foto, con compensazione della luce.
 Tenda, pianta e cartelli tolti dal muro con scripts/materiali/gaetano.mjs.
+
+castello.webp, castello-muro.webp e castello-intonaco.webp — muri del Castello.
+Superchilum, Castello Normanno-Svevo, Cosenza 36, 120 e 138, 1 maggio 2022
+https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_36.jpg
+https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_120.jpg
+https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_138.jpg
+Benjamin Smith, Castello Normanno-Svevo (Cosenza), 8 marzo 2026
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Castello_Normanno-Svevo_-_2.jpg
+Foto e tavole derivate distribuite con licenza CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Fronte nord, corte, ruderi e due facce della torre raddrizzati dalla posa misurata
+di ogni foto, con compensazione della luce e del colore. Muratura e intonaco ripetuti
+su 5 e 8 m, con bordi ricuciti. Passerella, albero e pergola tolti dai muri con
+scripts/materiali/castello.mjs.
