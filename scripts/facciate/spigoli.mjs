@@ -103,5 +103,5 @@ export function visibili({ muri, angoli }, [x, y, z], monti) {
     for (let i = 1; i < list.length; i += 2) if (list[i] > best) best = list[i]
     return best
   })
-  return { pezzi: Float32Array.from(out), profilo, davanti }
+  return { pezzi: Float32Array.from(out), profilo, davanti, vicino }
 }

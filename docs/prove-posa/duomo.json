@@ -1,0 +1,84 @@
+{
+  "gruppi": {
+    "cinque": [
+      "duomo-smith",
+      "duomo-gradini",
+      "duomo-salienti",
+      "duomo-rosone",
+      "cosenza-duomo-esterno-facciata-del-xiii-secolo-01"
+    ],
+    "sei": [
+      "duomo-smith",
+      "duomo-gradini",
+      "duomo-salienti",
+      "duomo-rosone",
+      "cosenza-duomo-esterno-facciata-del-xiii-secolo-01",
+      "facciata-del-duomo-di-cosenza"
+    ],
+    "dettagli": [
+      "duomo-smith",
+      "duomo-gradini",
+      "cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-00",
+      "cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-01",
+      "cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-02-capitelli"
+    ]
+  },
+  "verifica": "duomo-portale",
+  "punti": {
+    "gronda-sinistra": {
+      "uso": "controllo",
+      "xyz": [108.49502, 268.95, 49.51441],
+      "pixel": {
+        "duomo-smith": [325, 118],
+        "duomo-gradini": [356, 136],
+        "duomo-salienti": [318, 123],
+        "duomo-rosone": [277, 73],
+        "cosenza-duomo-esterno-facciata-del-xiii-secolo-01": [467, 134]
+      }
+    },
+    "gronda-destra": {
+      "uso": "controllo",
+      "xyz": [101.2786, 268.95, 59.10207],
+      "pixel": {
+        "duomo-smith": [629, 119],
+        "duomo-gradini": [607, 136],
+        "duomo-salienti": [640, 120],
+        "duomo-rosone": [573, 79],
+        "cosenza-duomo-esterno-facciata-del-xiii-secolo-01": [792, 140]
+      }
+    },
+    "apice-archivolto": {
+      "uso": "controllo",
+      "xyz": [104.59918, 258.35, 54.09175],
+      "pixel": {
+        "duomo-smith": [476, 379],
+        "duomo-gradini": [482, 356],
+        "duomo-salienti": [483, 394],
+        "duomo-rosone": [427, 332],
+        "cosenza-duomo-esterno-facciata-del-xiii-secolo-01": [629, 451]
+      }
+    },
+    "timpano": {
+      "uso": "verifica",
+      "xyz": [104.88681, 271.05, 54.30824],
+      "pixel": {
+        "duomo-smith": [478, 65],
+        "duomo-gradini": [482, 95],
+        "duomo-salienti": [479, 78],
+        "duomo-rosone": [427, 24],
+        "cosenza-duomo-esterno-facciata-del-xiii-secolo-01": [632, 74]
+      }
+    },
+    "soglia": {
+      "uso": "verifica",
+      "xyz": [104.84686, 251.65, 54.27817],
+      "pixel": {
+        "duomo-smith": [477, 550],
+        "duomo-gradini": [481, 512],
+        "duomo-salienti": [481, 627],
+        "duomo-rosone": [424, 517],
+        "cosenza-duomo-esterno-facciata-del-xiii-secolo-01": [628, 656]
+      }
+    }
+  }
+}

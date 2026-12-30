@@ -158,7 +158,7 @@ export function raccogliSagome(partecipanti, vicine) {
   return [...perId.values()].sort((a, b) => b.riscontri.length - a.riscontri.length || (b.punteggio ?? 0) - (a.punteggio ?? 0))
 }
 
-function leggiSerie(manifest, foto, zone, { segmenta = true, isolato, cittaDati = citta(), cache = false, pronte = false, automatico = false }) {
+export function leggiSerie(manifest, foto, zone, { segmenta = true, isolato, cittaDati = citta(), cache = false, pronte = false, automatico = false }) {
   const partecipanti = foto.filter(f => !f.esclusaStime)
   if (!partecipanti.length && !automatico) throw Error('Nessuna immagine di lavoro utilizzabile')
   const piano = isolato ? pianoSerie(isolato, foto, zone) : []
