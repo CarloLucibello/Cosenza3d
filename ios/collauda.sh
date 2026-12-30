@@ -16,6 +16,7 @@ data=$(xcrun simctl get_app_container "$device" "$bundle" data)
 report="$data/Documents/collaudo.txt"
 rm -f "$report"
 xcrun simctl launch "$device" "$bundle" --collaudo
+trap 'xcrun simctl terminate "$device" "$bundle" || true' EXIT
 
 for _ in {1..100}; do
   if [[ -f "$report" ]]; then break; fi
