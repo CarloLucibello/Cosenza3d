@@ -119,6 +119,11 @@ async function open(options) {
     if (url.origin === site.origin) return route.continue()
     assert.equal(url.origin, api, 'Il collaudo usa solo servizi fittizi su loopback')
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+    if (url.pathname === '/rest/v1/rpc/catalogo_raccolta') {
+      assert.equal(request.headers().authorization, undefined)
+      assert.deepEqual(request.postDataJSON(), {})
+      return route.fulfill({ status: state.counts === null ? 503 : 200, headers, json: state.counts ?? {} })
+    }
     if (url.pathname === '/rest/v1/profili') {
       if (request.method() === 'POST') state.profile = request.postDataJSON()
       return route.fulfill({ status: 200, headers, json: state.profile ? [state.profile] : [] })
@@ -499,6 +504,16 @@ async function thanks(page, count, code, checkOnly = false) {
   assert.ok(await card.isVisible() && await page.locator('#send').isHidden(), 'La conferma resta finché non si sceglie')
 }
 
+async function acceptPhotos(page, reserved = false) {
+  const consent = page.locator('#photo-consent p:visible')
+  assert.equal(await consent.getAttribute('data-consent'), reserved ? '2026-12-30-verifica' : '2026-12-30-serie')
+  assert.equal((await consent.innerText()).includes('CC0'), !reserved)
+  const check = page.locator('#accept-photos')
+  assert.ok(!await check.isChecked() && await page.locator('#send').isDisabled())
+  await check.check()
+  assert.ok(await page.locator('#send').isEnabled())
+}
+
 async function sending(options) {
   const { context, errors, page, state } = await open(options)
   await context.addInitScript(fakeCamera)
@@ -513,9 +528,11 @@ async function sending(options) {
     await waitText(page, '#tip', 'Palazzo selezionato')
     await page.locator('#gallery').setInputFiles(await pictures(page, ['', '', '']))
     await waitText(page, '#send', 'Invia 3 foto')
+    await acceptPhotos(page)
     await page.locator('#send').click()
     await thanks(page, 3, 'C3D-TEST0001')
     const [series] = state.manifests
+    assert.equal(series.consenso, '2026-12-30-serie')
     assert.equal(series.riferimento, wanted.id)
     assert.equal(series.luogo, wanted.nome.slice(0, 160))
     assert.ok(series.edificio && !series.luogo.includes(series.edificio))
@@ -538,6 +555,7 @@ async function sending(options) {
     assert.ok(await page.locator('#strip img').first().evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
     await tapBuilding(page, options)
     await waitText(page, '#tip', 'Palazzo selezionato')
+    await acceptPhotos(page)
     await page.locator('#send').click()
     await thanks(page, 2, 'C3D-TEST0002')
     const liveSeries = state.manifests.at(-1)
@@ -552,6 +570,8 @@ async function sending(options) {
     await waitText(page, '#send', 'Invia 1 foto')
     await page.route('**/data/mappa-foto.json', async route => { await new Promise(resolve => setTimeout(resolve, 1500)); await route.continue() })
     await page.reload()
+    await page.locator('#accept-photos:enabled').waitFor()
+    await acceptPhotos(page)
     await page.locator('#send:enabled').click()
     assert.equal(await page.locator('#photo-map[data-ready]').count(), 0)
     await thanks(page, 1, 'C3D-TEST0003')
@@ -583,7 +603,7 @@ async function requests(options) {
 }
 
 async function coverage(options) {
-  const { context, errors, page } = await open(options)
+  const { context, errors, page, state } = await open(options)
   const roof = (id, x) => [id, 'M' + (x - 6) + ',-1738h12v12h-12Z', x - 6, -1738, x + 6, -1726]
   const buildings = [roof('prima', -775), roof('seconda', -752), roof('parziale', -724), roof('base', -696), roof('vuota', -668)]
   const place = (id, edifici, manca, more = {}) => ({ id, tipo: 'isolato', nome: id, punto: null, edifici, manca, nota: '', ...more })
@@ -599,6 +619,7 @@ async function coverage(options) {
     await page.route('**/data/mappa-foto.json', route => route.fulfill({
       json: { ...atlas, buildings, places, labels: [], rivers: [], roads: [], richieste: [] },
     }))
+    state.counts = null
     await ready(page)
     await settled(page)
     const legend = page.getByRole('button', { name: 'Come leggere la mappa' })
@@ -631,6 +652,7 @@ async function coverage(options) {
     const guide = page.getByRole('dialog', { name: 'Come leggere la mappa' })
     await (options.hasTouch ? legend.getByText('Da fotografare').tap() : legend.press('Enter'))
     await guide.waitFor()
+    assert.ok(await page.locator('#photo-counts-offline').isVisible())
     assert.deepEqual(await guide.locator('dt').allTextContents(), [
       'Da censire', 'Da fotografare', 'Parziale', 'Viste di base', 'Posizione indicativa', 'Luogo o isolato', 'Via richiesta',
     ])
@@ -652,6 +674,26 @@ async function coverage(options) {
     assert.ok(await guide.isHidden())
     assert.equal(await page.evaluate(() => document.activeElement?.id), 'photo-legend')
     assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
+    state.counts = { 'edificio-prima': { frontale: 1 }, 'edificio-parziale': { scorcio: 2 }, 'edificio-vuota': { dettaglio: 1 } }
+    if (options.hasTouch) await page.setViewportSize(options.viewport)
+    await ready(page)
+    assert.ok(await page.locator('#photo-counts-offline').evaluate(el => el.hidden))
+    await settled(page)
+    for (const [i, colore] of [2, 1, 3, 3, 4].entries()) {
+      const [, , left, , right] = buildings[i]
+      assert.deepEqual(await colorAt(page, ...await at((left + right) / 2, -1732)), expected[colore])
+    }
+    await click(-775, -1732)
+    await waitText(page, '#place-missing', 'Manca uno scorcio')
+    assert.match(await text(page, '#place-approved'), /1 foto approvata dalla raccolta · 1 frontale/)
+    await settled(page)
+    await click(-724, -1732)
+    await waitText(page, '#place-missing', 'Ha già una frontale e uno scorcio')
+    assert.match(await text(page, '#place-approved'), /2 scorci/)
+    await settled(page)
+    await click(-668, -1732)
+    await waitText(page, '#place-approved', '1 foto approvata dalla raccolta · 1 dettaglio')
+    assert.equal(await page.locator('#place-sources a').count(), 0)
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
@@ -667,6 +709,7 @@ async function resuming() {
     await waitText(page, '#send', 'Invia 3 foto')
     // The Wi-Fi limit holds the transfer back.
     await page.locator('#wifi').check()
+    await acceptPhotos(page)
     await page.locator('#send').click()
     await waitText(page, '#capture-status', 'Collegati al Wi-Fi')
     assert.deepEqual([state.manifests.length, state.uploads.length], [0, 0])
@@ -676,6 +719,8 @@ async function resuming() {
     await page.locator('#send').click()
     await waitText(page, '#capture-status', 'Impossibile contattare')
     await waitText(page, '#send', 'Riprendi invio')
+    assert.ok(await page.locator('#accept-photos').isHidden())
+    assert.equal((await database(page)).drafts[0].draft.consent, '2026-12-30-serie')
     assert.equal(state.uploads.length, 4)
     // Another account sees a private draft and the service is not asked anything.
     const asked = state.manifests.length
@@ -732,6 +777,7 @@ async function reservedWalk(options) {
     assert.ok(await page.locator('#street-check').isHidden())
     await page.reload()
     await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
+    assert.ok(await page.locator('#accept-photos').isHidden())
     const [download] = await Promise.all([page.waitForEvent('download'), click('#send')])
     const files = unzipSync(await readFile(await download.path()))
     const path = Object.keys(files).find(key => key.endsWith('/serie.json'))
@@ -746,6 +792,7 @@ async function reservedWalk(options) {
     await page.reload()
     state.failAt = 1
     await waitText(page, '#send', 'Invia 2 foto')
+    await acceptPhotos(page, true)
     await click('#send')
     await waitText(page, '#capture-status', 'Impossibile contattare')
     await page.reload()
@@ -757,19 +804,20 @@ async function reservedWalk(options) {
     assert.deepEqual(resumed, sent)
     assert.equal(sent.id, saved.id)
     assert.equal(sent.solo_verifica, true)
+    assert.equal(sent.consenso, '2026-12-30-verifica')
     assert.deepEqual(sent.foto.map(f => [f.id, f.ruolo]), saved.foto.map(f => [f.id, f.ruolo]))
     assert.deepEqual(state.uploads.map(u => u.id), saved.foto.map(f => f.id))
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
 
-async function legacyDraft(options) {
+async function legacyDraft(options, started = false) {
   const { context, errors, page, state } = await open(options)
   try {
     await ready(page)
     // A draft as the previous version stored it: a live shot with a re-encoded copy of its own.
     const building = atlas.buildings[0][0]
-    await page.evaluate(async building => {
+    await page.evaluate(async ({ building, started, owner }) => {
       const jpeg = async color => {
         const canvas = document.createElement('canvas')
         canvas.width = 320
@@ -788,7 +836,7 @@ async function legacyDraft(options) {
         original: new File([await jpeg('#668066')], 'scatto.jpg', { type: 'image/jpeg' }), review: await jpeg('#668067'),
         extension: 'jpg', width: 320, height: 240, date: '2026-12-20', direction: null, north: '', gps: null,
       }
-      const draft = { id, owner: null, started: null, credit: '', wifi: false, groups: [{ id: crypto.randomUUID(), mode: 'libera', building, shots: [{ id: shot, fingerprint: 'vecchia' }] }] }
+      const draft = { id, owner: started ? owner : null, started: started ? Date.now() : null, credit: started ? 'Prova' : '', wifi: false, groups: [{ id: crypto.randomUUID(), mode: 'libera', building, shots: [{ id: shot, fingerprint: 'vecchia' }] }] }
       await new Promise(resolve => {
         const tx = db.transaction(['bozze', 'scatti'], 'readwrite')
         tx.objectStore('bozze').put({ expires: Date.now() + 86_400_000, draft }, id)
@@ -796,14 +844,20 @@ async function legacyDraft(options) {
         tx.oncomplete = resolve
       })
       db.close()
-    }, building)
+    }, { building, started, owner })
     await login(page, owner)
-    await ready(page)
-    await waitText(page, '#send', 'Invia 1 foto')
+    if (started) await page.reload()
+    else await ready(page)
+    await waitText(page, '#send', started ? 'Riprendi invio' : 'Invia 1 foto')
+    if (started) {
+      assert.ok(await page.locator('#accept-photos').isHidden())
+      assert.equal(await page.locator('#photo-consent p:visible').getAttribute('data-consent'), '2026-12-28-serie')
+    } else await acceptPhotos(page)
     assert.ok(await page.locator('#strip img').first().evaluate(async img => { await img.decode(); return img.naturalWidth === 320 }))
     await page.locator('#send').click()
     await thanks(page, 1, 'C3D-TEST0001')
     const [series] = state.manifests
+    assert.equal(series.consenso, started ? '2026-12-28-serie' : '2026-12-30-serie')
     assert.ok(series.foto[0].byte_revisione > 0)
     assert.deepEqual(state.uploads.map(u => u.part).sort(), ['originale', 'revisione'])
     assert.deepEqual(errors, [])
@@ -823,6 +877,7 @@ try {
   }
   await resuming()
   await legacyDraft(desktop)
+  await legacyDraft(desktop, true)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
   console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, galleria, passeggiata riservata, ripresa dell’invio e conferma')

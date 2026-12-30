@@ -62,9 +62,14 @@ test('una lettura povera non arriva in coda e una sbagliata non entra nel gioco'
 test('la classifica delle vie conta i palazzi che si affacciano e ignora quelli già a posto', () => {
   const casa = (id, x) => ({ id, ring: [[x, -20], [x + 12, -20], [x + 12, -8], [x, -8]] }), edifici = [casa('a:1', 0), casa('b:1', 14), casa('c:1', 28), casa('lontana', 900)]
   const vie = [{ nome: 'Via Prova', tratti: [[[-10, 0], [60, 0]]] }, { nome: 'Via Vuota', tratti: [[[0, 500], [50, 500]]] }]
-  const [via, ...altre] = classifica({ vie, edifici, fatto: id => id === 'a:1', fotografato: id => id === 'b:1' })
+  const misura = livello => classifica({ vie, edifici, fatto: id => id === 'a:1', copertura: id => id === 'b:1' ? 'base' : livello })
+  const [via, ...altre] = misura('ignota')
   assert.deepEqual(altre, [])
   assert.deepEqual([via.nome, via.palazzi, via.mancano, via.metri], ['Via Prova', 3, 1, 12])
+  const [parziale] = misura('parziale')
+  assert.equal(parziale.metri, via.metri)
+  assert.equal(parziale.peso, via.peso / 2)
+  assert.equal(misura('base')[0].mancano, 0)
 })
 
 test('le decisioni restano dopo una nuova lettura e le foto private solo finché servono', t => {

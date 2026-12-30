@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { city } from '../src/areas.ts'
+import { missingViews } from '../src/site/luogo.ts'
 import { catalogo, copertura } from './riferimenti.mjs'
 import { griglia } from './settori.mjs'
 import { coperturaPubblica, coperturaRaccoltaFile } from './copertura-raccolta.mjs'
@@ -56,8 +57,7 @@ function geometry() {
 // A block needs a front and a corner view, any other place one of the two. A zone-level position proves nothing.
 function manca({ tipo, views, puntoIndicativo }) {
   const [front, corner] = [views.frontale, views.scorcio].map(photos => photos.length > 0 && !puntoIndicativo)
-  if (tipo === 'isolato') return front && corner ? null : front ? 'scorcio' : corner ? 'frontale' : 'entrambe'
-  return front || corner ? null : 'entrambe'
+  return missingViews(tipo, front, corner)
 }
 
 export function mappaFoto(snapshot = JSON.parse(readFileSync(coperturaRaccoltaFile, 'utf8'))) {

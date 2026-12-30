@@ -7,13 +7,14 @@ import { gameHref, readReference, readView } from './links.ts'
 import { approvedPhotos, missingText, photoCoverage, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
 import { collectionClient, collectionEnabled, watchSession } from './raccolta.ts'
-import { bytes, drafts, maxBytes, maxShots, modes, regroup, steps, type Collection, type Fix, type Mode, type Series, type Shot } from './serie.ts'
+import { bytes, consentFor, drafts, maxBytes, maxShots, modes, newConsent, regroup, steps, type Collection, type Fix, type Mode, type Series, type Shot } from './serie.ts'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
 const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
 const reserveStreet = el<HTMLInputElement>('reserve-street')
+const accept = el<HTMLInputElement>('accept-photos')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip'), measure = el<HTMLInputElement>('measure')
 const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
@@ -52,6 +53,7 @@ function failure(error: unknown) {
   message(error instanceof Error ? error.message : 'Operazione non riuscita. Riprova.', true)
 }
 function save(change?: { id: string; photo: PreparedPhoto } | string) {
+  if (change) accept.checked = false
   if (!draft.owner && session) draft.owner = session.user.id
   const snapshot = structuredClone(draft)
   pending = pending.catch(() => {}).then(() => drafts.save(snapshot, change))
@@ -108,7 +110,7 @@ function renderCard(label: string | undefined, hasPhotos: boolean) {
   el('place-note').textContent = lines[2]
   el('place-note').hidden = !lines[2]
   const approved = place?.fotoApprovate ?? areaOnly?.fotoApprovate ?? 0
-  el('place-approved').textContent = approved ? approvedPhotos(approved) : ''
+  el('place-approved').textContent = approved ? approvedPhotos(approved, (place ?? areaOnly)?.visteApprovate) : ''
   el('place-approved').hidden = !approved
   const sources = el('place-sources'), id = place?.id ?? ''
   if (sources.dataset.place !== id) {
@@ -162,7 +164,7 @@ function inspectPlaces(places: Place[]) {
     row.append(name, status)
     if (place.fotoApprovate) {
       const count = document.createElement('small')
-      count.textContent = approvedPhotos(place.fotoApprovate)
+      count.textContent = approvedPhotos(place.fotoApprovate, place.visteApprovate)
       row.append(count)
     }
     if (place.nota) {
@@ -284,12 +286,17 @@ function render() {
   el('wifi-label').hidden = !collectionEnabled || (!connection?.type && !draft.wifi)
   wifi.checked = draft.wifi
   wifi.disabled = busy
-  el('photo-consent').textContent = collectionEnabled ? consent : 'Lo ZIP contiene copie JPEG e un elenco con gli eventuali dati di posizione. Tienilo privato.'
-  send.disabled = busy || !hasPhotos
+  const consent = collectionEnabled ? consentFor(draft) : 'zip'
+  for (const p of document.querySelectorAll<HTMLElement>('[data-consent]')) p.hidden = p.dataset.consent !== consent
+  el('accept-terms').hidden = !collectionEnabled || !session || frozen
+  accept.disabled = busy
+  send.disabled = busy || !hasPhotos || needsConsent()
   send.textContent = !collectionEnabled ? 'Scarica serie in ZIP' : !session ? 'Accedi per inviare'
     : frozen ? 'Riprendi invio' : 'Invia ' + total() + ' foto'
 }
-const consent = el('photo-consent').textContent!
+function needsConsent() {
+  return collectionEnabled && !!session && !draft.started && !accept.checked
+}
 
 function revoke(id: string) {
   if (urls.has(id)) URL.revokeObjectURL(urls.get(id)!)
@@ -301,6 +308,7 @@ async function clear() {
   await drafts.discard(draft.id)
   photos.forEach((_, id) => revoke(id))
   draft = newCollection()
+  accept.checked = false
   index = 0
   mode = 'libera'
   reserveStreet.checked = false
@@ -502,7 +510,7 @@ function thank(count: number, codes: string[], checkOnly: boolean) {
   }))
 }
 async function submit() {
-  if (busy || !group() || !allowed()) return
+  if (busy || !group() || !allowed() || needsConsent()) return
   const missing = draft.groups.findIndex(unlocated)
   if (missing >= 0) {
     showGroup(missing)
@@ -530,8 +538,9 @@ async function submit() {
     if (!draft.started) {
       draft.credit = await creditName(current.user.id, draft.credit, true)
       signedIn()
+      draft.consent = newConsent(draft)
       draft.started = Date.now()
-      try { await save() } catch (error) { draft.started = null; throw error }
+      try { await save() } catch (error) { draft.started = null; delete draft.consent; throw error }
     }
     render()
     message('Preparazione dell’invio…')
@@ -594,6 +603,7 @@ async function start() {
   button('previous').onclick = () => showGroup(index - 1)
   button('next').onclick = () => showGroup(index + 1)
   send.onclick = () => void submit()
+  accept.onchange = render
   wifi.onchange = () => {
     draft.wifi = wifi.checked
     void save().catch(failure)

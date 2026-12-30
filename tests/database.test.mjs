@@ -87,9 +87,14 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
   assert.deepEqual(await server('select autore from contributi where id = $1', [text.id]), [{ autore: null }])
 })
 
-test('il consenso registrato è quello mostrato in Fotografa la città', async () => {
-  const [series] = await server("select testo from testi_consenso where versione = '2026-12-28-serie'")
-  assert.ok(readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8').includes(series.testo))
+test('ciascuna versione del consenso coincide con il testo mostrato in Fotografa la città', async () => {
+  const html = readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8')
+  for (const version of ['2026-12-28-serie', '2026-12-30-serie', '2026-12-30-verifica']) {
+    const [{ testo }] = await server('select testo from testi_consenso where versione = $1', [version])
+    const p = html.split('data-consent="' + version + '" hidden>')[1].split('</p>')[0]
+    assert.equal(p.replace(/<[^>]*>/g, ''), testo)
+    assert.equal(testo.includes('CC0'), version === '2026-12-30-serie')
+  }
 })
 
 test('Studio abilita i revisori e registra l’uso della foto con il credito scelto', async () => {
@@ -232,6 +237,28 @@ test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni 
   await server('delete from contributi where rilievo')
 })
 
+test('il consenso resta quello del primo invio, anche con una pagina precedente o una ripresa', async () => {
+  const nuova = { ...series(1000, 8), consenso: '2026-12-30-serie' }
+  const vecchia = series(1000, 1)
+  const verifica = { ...series(1000, 1), consenso: '2026-12-30-verifica', solo_verifica: true }
+  verifica.foto[0].ruolo = 'verifica'
+  for (const c of [nuova, verifica, vecchia]) {
+    for (const f of c.foto) delete f.byte_revisione
+    const invio = await registerSurvey(c, anna)
+    assert.equal(invio.stato, 'in_attesa')
+    assert.deepEqual(await registerSurvey(c, anna), invio)
+    const consenso = c === vecchia ? nuova.consenso : vecchia.consenso
+    await assert.rejects(registerSurvey({ ...c, consenso }, anna), { code: '22023' })
+    const foto = await server('select consenso, ruolo from foto where contributo = $1 order by ordine', [c.id])
+    assert.deepEqual(foto, c.foto.map(f => ({ consenso: c.consenso, ruolo: f.ruolo })))
+  }
+  await assert.rejects(registerSurvey({ ...nuova, consenso: verifica.consenso }, anna), { code: '22023' })
+  await assert.rejects(registerSurvey({ ...verifica, consenso: nuova.consenso }, anna), { code: '22023' })
+  await invalid(server("update foto set ruolo = 'rilievo' where id = $1", [nuova.foto[7].id]))
+  await invalid(server("update foto set ruolo = 'rilievo' where id = $1", [verifica.foto[0].id]))
+  await server('delete from contributi where rilievo')
+})
+
 test('la passeggiata riservata resta privata, fuori da copertura, usi ed email di pubblicazione', async () => {
   const normal = { ...series(1000, 9), riferimento: 'prova-verifica' }
   const reserved = { ...series(1000, 9), riferimento: normal.riferimento, solo_verifica: true }
@@ -267,8 +294,47 @@ test('la passeggiata riservata resta privata, fuori da copertura, usi ed email d
   assert.deepEqual(await server('select u.id from utilizzi u join foto f on f.id = u.foto where f.contributo = $1', [reserved.id]), [])
   await server("update contributi set stato = 'approvato' where id = any($1::uuid[])", [ids])
   const [{ copertura }] = await server('select copertura_raccolta() as copertura')
-  assert.equal(copertura[normal.riferimento], normal.foto.length)
+  assert.equal(copertura[normal.riferimento], normal.foto.length - 1)
+  await assert.rejects(as('authenticated', bruno, "select approva_catalogo($1, 'settore-d1', '{}', 'approvato')", [reserved.id]), { code: '22023' })
   await server('delete from contributi where id = any($1::uuid[])', [ids])
+})
+
+test('il catalogo espone solo conteggi per soggetto verificato, aggiornati anche dopo modifiche e revoche', async () => {
+  const c = { ...series(), riferimento: 'dato-non-verificato' }
+  await registerSurvey(c, anna)
+  const soggetto = 'edificio-12345678:2'
+  const viste = Object.fromEntries(c.foto.filter(f => f.ruolo !== 'verifica').map((f, i) => [f.id, i ? 'scorcio' : 'frontale']))
+  const approva = (v = viste, s = soggetto, atteso = 'ricevuto', recupera = false, user = bruno) =>
+    as(user ? 'authenticated' : 'anon', user, 'select approva_catalogo($1,$2,$3,$4,$5) as decisione', [c.id, s, v, atteso, recupera])
+  const pubblico = async () => (await as('anon', null, 'select catalogo_raccolta() as dati'))[0].dati
+  await denied(approva(viste, soggetto, 'ricevuto', false, null))
+  await denied(approva(viste, soggetto, 'ricevuto', false, anna))
+  await denied(as('authenticated', anna, "update foto set vista_catalogo = 'frontale'"))
+  await denied(as('authenticated', anna, "update contributi set soggetto_catalogo = 'settore-d1'"))
+  await assert.rejects(approva(), { code: '22023' })
+  await server("update contributi set stato = 'ricevuto' where id = $1", [c.id])
+  await assert.rejects(approva(), { code: '22023' })
+  await server('update foto set caricata_il = now() where contributo = $1', [c.id])
+  for (const errate of [{}, { ...viste, [c.foto[7].id]: 'alto' }, { ...viste, [randomUUID()]: 'alto' }, { ...viste, [c.foto[0].id]: null }])
+    await assert.rejects(approva(errate), { code: '22023' })
+  await invalid(approva({ ...viste, [c.foto[0].id]: 'altro' }))
+  await invalid(approva(viste, 'https://example.org/privato'))
+  await approva(viste, soggetto, 'ricevuto', true)
+  assert.deepEqual(await pubblico(), {})
+  assert.deepEqual(await approva(), [{ decisione: { id: c.id, stato: 'approvato' } }])
+  assert.deepEqual(await pubblico(), { [soggetto]: { frontale: 1, scorcio: 7 } })
+  const [{ pagina }] = await server("select elenco_revisione($1, array['approvato'], null) as pagina", [bruno])
+  const voce = pagina.contributi.find(p => p.id === c.id)
+  assert.deepEqual([voce.viste, voce.soggetto, voce.riservate], [viste, soggetto, [c.foto[7].id]])
+  await approva({ ...viste, [c.foto[0].id]: 'incerta' }, 'settore-d1', 'approvato')
+  await approva(viste, soggetto, 'approvato', true)
+  assert.deepEqual(await pubblico(), { 'settore-d1': { incerta: 1, scorcio: 7 } })
+  await server("select cambia_stato_revisione($1,$2,'ricevuto')", [bruno, c.id])
+  assert.deepEqual(await approva(viste, soggetto, 'approvato'), [{ decisione: null }])
+  assert.deepEqual(await pubblico(), {})
+  await approva()
+  await server('delete from contributi where id = $1', [c.id])
+  assert.deepEqual(await pubblico(), {})
 })
 
 test('le serie hanno tetti distinti di 60 invii e due gigabyte nelle 24 ore', async () => {

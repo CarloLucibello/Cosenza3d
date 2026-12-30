@@ -12,7 +12,9 @@ import { radice as radiceProgetto } from '../facciate/archivio.mjs'
 import { citta, muroDi, quotaTetto } from '../facciate/citta.mjs'
 import { ottica, parete } from '../facciate/geometria.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
-import { catalogo, copertura } from '../riferimenti.mjs'
+import { catalogo } from '../riferimenti.mjs'
+import { fetchPhotoCounts, photoCatalogue } from '../../src/site/catalogo-foto.ts'
+import { photoCoverage } from '../../src/site/luogo.ts'
 import { destinazioniMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
 import { impedimento, prospettoDi } from './muro.mjs'
@@ -59,7 +61,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   const schede = new Map(Object.entries(ricognizioni).map(([nome, { pianta, riprese, foto }]) => [nome, {
     pianta, riprese, riferimenti: Object.entries(foto).filter(([id]) => fonti.has(id)).map(([id, nota]) => ({ id, url: fonti.get(id), ...nota })),
   }]))
-  const fotografati = new Set(zone.filter(z => z.id !== 'atlante').flatMap(copertura).filter(l => l.views.frontale.length || l.views.scorcio.length).flatMap(l => l.sagome))
+  const riferimenti = new Set(zone.flatMap(z => Object.keys(z.luoghi).map(k => z.id === 'atlante' ? 'settore-' + k : z.id + '_' + k)))
   const chiave = deposito.leggiFile('chiave.json') ?? randomBytes(24).toString('base64url')
   deposito.scriviFile('chiave.json', chiave)
   // Kept until now so that a discarded wall could be reopened.
@@ -82,8 +84,8 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     try {
       let lavoro = { tipo, letti: stato.letti, riservate: stato.riservate }
       if (tipo === 'contributo') {
-        const c = { ...elenco?.find(c => c.id === id), ...scheda.edificio ? { edificio: scheda.edificio } : {} }
-        if (!c.foto?.length) throw Error('Contributo non trovato nell’elenco')
+        const c = elenco?.find(c => c.id === id)
+        if (!c?.foto?.length) throw Error('Contributo non trovato nell’elenco')
         fase = `${c.luogo ?? c.codice} · scarico ${c.foto.length} foto`
         const { loadImage } = await import('@napi-rs/canvas')
         const cartella = await preparaContributo(raccolta, deposito, c, async file => { const { width, height } = await loadImage(file); return { larghezza: width, altezza: height } })
@@ -198,11 +200,31 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   }
 
   // ---- Contributions
+  function soggetto(c, edificio) {
+    if (perId.has(edificio)) return 'edificio-' + edificio
+    return riferimenti.has(c.riferimento) ? c.riferimento : null
+  }
+  function visteDi(c) {
+    if (c.solo_verifica) return {}
+    if (c.viste) return c.viste
+    const passi = c.modo === 'palazzo' && c.stato !== 'approvato' ? ['scorcio', 'frontale', 'scorcio', 'dettaglio'] : []
+    return Object.fromEntries(c.foto.flatMap((id, i) => c.riservate?.includes(id) ? [] : [[id, passi[i] ?? 'incerta']]))
+  }
   async function aggiorna(forza) {
     if (!raccolta?.collegata) { elenco = null; return }
     if (elenco && !forza && Date.now() - letto < ELENCO_VALIDO) return
     try {
       const { contributi, archivio } = await raccolta.elenco(['ricevuto', 'in_revisione', 'approvato'])
+      for (const c of contributi) {
+        if (c.soggetto?.startsWith('edificio-')) c.edificio = c.soggetto.slice('edificio-'.length)
+        else c.edificio = stato.contributi[c.id]?.edificio ?? c.edificio
+        if (c.stato === 'approvato' && c.viste === null) {
+          const viste = visteDi(c), chiave = soggetto(c, c.edificio)
+          if (!Object.keys(viste).length) continue
+          const risultato = await raccolta.approvaCatalogo(c, chiave, viste, true)
+          if (risultato.stato === 'approvato') Object.assign(c, { soggetto: chiave, viste })
+        }
+      }
       elenco = Object.assign(contributi, { archivio })
       letto = Date.now()
       errore = null
@@ -211,15 +233,26 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     } catch (e) { errore = e.message; if (e.stato === 401) elenco = null }
   }
   const contributo = id => { const c = elenco?.find(c => c.id === id); if (!c) throw new Errore(404, 'Contributo non trovato: aggiorna la pagina.'); return c }
-  async function valuta(id, { stato: nuovo, edificio }) {
+  async function valuta(id, { stato: nuovo, edificio, viste }) {
     const c = contributo(id)
     if (!['approvato', 'respinto', 'ricevuto'].includes(nuovo)) throw new Errore(400, 'Stato non valido')
     if (edificio !== undefined && c.solo_verifica) throw new Errore(422, 'Le passeggiate di verifica non si usano per leggere i muri.')
     if (edificio !== undefined && !perId.has(edificio)) throw new Errore(422, 'Edificio sconosciuto')
-    if (nuovo !== c.stato) c.stato = (await raccolta.cambiaStato(id, nuovo)).stato
+    const previste = visteDi(c)
+    if (viste !== undefined && (!viste || typeof viste !== 'object' || Array.isArray(viste)
+      || Object.keys(viste).length !== Object.keys(previste).length
+      || Object.entries(viste).some(([id, tipo]) => !Object.hasOwn(previste, id) || !['incerta', 'frontale', 'scorcio', 'dettaglio', 'alto'].includes(tipo))))
+      throw new Errore(422, 'Controlla le viste della serie.')
+    if (nuovo === 'approvato' && Object.keys(previste).length) {
+      const chiave = soggetto(c, edificio ?? c.edificio)
+      const risultato = await raccolta.approvaCatalogo(c, chiave, viste ?? previste)
+      if (risultato.stato !== nuovo) throw new Errore(409, 'Serie cambiata. Aggiorna la pagina.')
+      Object.assign(c, { stato: nuovo, soggetto: chiave, viste: viste ?? previste, edificio: edificio ?? c.edificio })
+    } else if (nuovo !== c.stato) c.stato = (await raccolta.cambiaStato(id, nuovo)).stato
+    graduatoria = null
     const scheda = stato.contributi[id] ??= {}
     if (edificio) Object.assign(scheda, { edificio, letto: false, nota: null, senzaPosto: false })
-    if (nuovo === 'approvato') { if (c.foto.length && !scheda.letto) accoda({ tipo: 'contributo', id }) }
+    if (nuovo === 'approvato') { if (c.foto.length && !c.usate && !scheda.letto) accoda({ tipo: 'contributo', id }) }
     else {
       const i = coda.findIndex(l => l.id === id)
       if (i >= 0) coda.splice(i, 1)
@@ -239,10 +272,18 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     return attuali
   }
   let sezioni
-  function vieDaFotografare() {
-    const contributi = new Set((elenco ?? []).filter(c => c.edificio && !c.solo_verifica).map(c => c.edificio)), letti = new Set(Object.values(stato.muri).filter(m => m.stato !== 'scartato').map(m => m.sagoma))
-    const prospetti = dati('prospetti', {}), haFoto = set => id => set.has(id) || set.has(id.split(':')[0]), [a, b, c] = [fotografati, contributi, letti].map(haFoto)
-    graduatoria ??= classifica({ vie, edifici, fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || !!(prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors, fotografato: id => a(id) || b(id) || c(id) })
+  async function vieDaFotografare() {
+    if (!graduatoria) {
+      const conteggi = servizio ? await fetchPhotoCounts(servizio.url, servizio.chiave) : null
+      const { byBuilding } = photoCatalogue(mappa ??= mappaFoto(), conteggi)
+      const prospetti = dati('prospetti', {})
+      const approvati = new Set(Object.values(stato.muri).filter(m => ['approvato', 'pubblicato'].includes(m.stato)).map(chiaveLato))
+      graduatoria = classifica({ vie, edifici,
+        fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || approvati.has(id + '/' + lato)
+          || !!(prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors,
+        copertura: id => photoCoverage(byBuilding.get(id)),
+      })
+    }
     const chieste = richieste()
     sezioni ??= sezioniStradali(radice, edifici)
     return graduatoria.map(({ edifici, ...v }) => {
@@ -277,9 +318,11 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   async function situazione(forza) {
     await aggiorna(forza)
     const b = bozza(), { byte, limite } = elenco?.archivio ?? {}, spazio = Math.floor(100 * byte / limite)
+    const schede = (elenco ?? []).map(c => ({ ...c, viste: visteDi(c), nota: stato.contributi[c.id]?.nota ?? null, senzaPosto: !!stato.contributi[c.id]?.senzaPosto }))
     return {
       raccolta: { disponibile: !!raccolta, collegata: !!raccolta?.collegata, errore, archivio: spazio > 80 ? spazio : null },
-      contributi: (elenco ?? []).map(c => ({ ...c, edificio: stato.contributi[c.id]?.edificio ?? c.edificio, nota: stato.contributi[c.id]?.nota ?? null, senzaPosto: !!stato.contributi[c.id]?.senzaPosto })).filter(c => c.stato !== 'approvato' || c.senzaPosto),
+      contributi: schede.filter(c => c.stato !== 'approvato' || c.senzaPosto),
+      catalogo: schede.filter(c => c.stato === 'approvato' && !c.senzaPosto && Object.keys(c.viste).length),
       muri: Object.values(stato.muri).map(riassunto),
       lettura: { attiva: !!attivo, fase, coda: coda.length, errore: erroreLettura },
       bozza: { muri: b.muri.length, vie: Object.keys(b.vie).length, avvisi: b.avvisi.length }, ultima: stato.ultima ?? null,
