@@ -1,4 +1,4 @@
-type Group = { id: string; modo: string; edificio?: string; misure?: string; scatti: string[] }
+type Group = { id: string; modo: string; edificio?: string; misure?: string; solo_verifica?: true; scatti: string[] }
 
 export async function zipSeries(
   groups: Group[], read: (id: string, index: number) => Promise<{ photo: { id: string }; blob: Blob }>,
@@ -15,7 +15,8 @@ export async function zipSeries(
     zip.add(file)
     file.push(data, true)
   }
-  for (const { id, modo, edificio, misure, scatti } of groups) {
+  for (const { scatti, ...metadata } of groups) {
+    const { id } = metadata
     const foto = []
     for (const [index, shot] of scatti.entries()) {
       signal?.throwIfAborted()
@@ -24,7 +25,7 @@ export async function zipSeries(
       foto.push({ ...photo, file })
       add(id + '/' + file, new Uint8Array(await blob.arrayBuffer()))
     }
-    add(id + '/serie.json', strToU8(JSON.stringify({ id, modo, edificio, misure, foto }, null, 2)))
+    add(id + '/serie.json', strToU8(JSON.stringify({ ...metadata, foto }, null, 2)))
   }
   signal?.throwIfAborted()
   zip.end()

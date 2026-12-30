@@ -17,10 +17,10 @@ export async function creditName(user: string, proposed: string, create = false)
   return nome
 }
 
-function metadata(group: Series, photos: Map<string, PreparedPhoto>) {
+function metadata(group: Series) {
   return {
     id: group.id, modo: group.mode, edificio: group.building, misure: group.measures || undefined,
-    foto: shotMetadata(group, photos),
+    solo_verifica: group.checkOnly,
   }
 }
 
@@ -30,10 +30,9 @@ export async function sendCollection(
 ) {
   const codes: string[] = []
   for (const [i, group] of draft.groups.entries()) {
-    const data = metadata(group, photos)
     const payload = {
-      ...data, ...where(group), credito: draft.credit, consenso: '2026-12-28-serie',
-      foto: data.foto.map(shot => ({ ...shot, ...preparedPhotoFields(photos.get(shot.id)!) })),
+      ...metadata(group), ...where(group), credito: draft.credit, consenso: '2026-12-28-serie',
+      foto: shotMetadata(group, photos).map(shot => ({ ...shot, ...preparedPhotoFields(photos.get(shot.id)!) })),
     }
     const result = await sendSurvey(payload, photos, session, () => {}, index => {
       progress('Serie ' + (i + 1) + ' di ' + draft.groups.length + ' · Caricamento foto ' + (index + 1) + ' di ' + group.shots.length + '…')
@@ -47,6 +46,6 @@ export async function downloadCollection(groups: Series[], photos: Map<string, P
   const { zipSeries } = await import('./zip-serie.ts')
   const shots = new Map(groups.flatMap(group => shotMetadata(group, photos).map(shot => [shot.id, shot] as const)))
   await zipSeries(groups.map(group => ({
-    id: group.id, modo: group.mode, edificio: group.building, misure: group.measures, scatti: group.shots.map(s => s.id),
+    ...metadata(group), scatti: group.shots.map(s => s.id),
   })), async id => ({ photo: shots.get(id)!, blob: photos.get(id)!.review }))
 }

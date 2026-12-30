@@ -80,14 +80,14 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     const { tipo, id } = attivo, scheda = id && (stato.contributi[id] ??= {})
     erroreLettura = null
     try {
-      let lavoro = { tipo, letti: stato.letti }
+      let lavoro = { tipo, letti: stato.letti, riservate: stato.riservate }
       if (tipo === 'contributo') {
         const c = { ...elenco?.find(c => c.id === id), ...scheda.edificio ? { edificio: scheda.edificio } : {} }
         if (!c.foto?.length) throw Error('Contributo non trovato nell’elenco')
         fase = `${c.luogo ?? c.codice} · scarico ${c.foto.length} foto`
         const { loadImage } = await import('@napi-rs/canvas')
         const cartella = await preparaContributo(raccolta, deposito, c, async file => { const { width, height } = await loadImage(file); return { larghezza: width, altezza: height } })
-        lavoro = { tipo, cartella, riservate: stato.riservate, contributo: { id, codice: c.codice, luogo: c.luogo, riferimento: c.riferimento, edificio: c.edificio } }
+        lavoro = { tipo, cartella, riservate: stato.riservate, contributo: { id, codice: c.codice, luogo: c.luogo, riferimento: c.riferimento, edificio: c.edificio, solo_verifica: c.solo_verifica } }
         scheda.nota = null
       }
       if (chiuso || attivo.fermo) return
@@ -98,7 +98,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
         let finito = false
         figlio.on('message', m => {
           if (m.fase) fase = m.fase
-          if (m.muro && !presente(m.muro.sagoma, m.muro.lato)) deposito.aggiungi({ ...m.muro, via: viaDi(m.muro) })
+          if (m.muro && !lavoro.contributo?.solo_verifica && !presente(m.muro.sagoma, m.muro.lato)) deposito.aggiungi({ ...m.muro, via: viaDi(m.muro) })
           if (m.letta) stato.letti.push(m.letta)
           if (m.riservate) stato.riservate = [...new Set([...stato.riservate, ...m.riservate])]
           if (m.nota) Object.assign(scheda, { nota: m.nota, senzaPosto: !!m.senzaPosto })
@@ -214,6 +214,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   async function valuta(id, { stato: nuovo, edificio }) {
     const c = contributo(id)
     if (!['approvato', 'respinto', 'ricevuto'].includes(nuovo)) throw new Errore(400, 'Stato non valido')
+    if (edificio !== undefined && c.solo_verifica) throw new Errore(422, 'Le passeggiate di verifica non si usano per leggere i muri.')
     if (edificio !== undefined && !perId.has(edificio)) throw new Errore(422, 'Edificio sconosciuto')
     if (nuovo !== c.stato) c.stato = (await raccolta.cambiaStato(id, nuovo)).stato
     const scheda = stato.contributi[id] ??= {}
@@ -239,7 +240,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   }
   let sezioni
   function vieDaFotografare() {
-    const contributi = new Set((elenco ?? []).filter(c => c.edificio).map(c => c.edificio)), letti = new Set(Object.values(stato.muri).filter(m => m.stato !== 'scartato').map(m => m.sagoma))
+    const contributi = new Set((elenco ?? []).filter(c => c.edificio && !c.solo_verifica).map(c => c.edificio)), letti = new Set(Object.values(stato.muri).filter(m => m.stato !== 'scartato').map(m => m.sagoma))
     const prospetti = dati('prospetti', {}), haFoto = set => id => set.has(id) || set.has(id.split(':')[0]), [a, b, c] = [fotografati, contributi, letti].map(haFoto)
     graduatoria ??= classifica({ vie, edifici, fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || !!(prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors, fotografato: id => a(id) || b(id) || c(id) })
     const chieste = richieste()

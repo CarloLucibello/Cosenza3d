@@ -38,6 +38,12 @@ test('una copia conta una volta sola e nessuna copia di una foto di verifica ent
   assert.ok(preparaFoto(dati, path, [], [lavoro[1].sha256]).every(f => f.esclusaStime))
   dati.foto[1].ruolo = 'verifica'
   assert.ok(preparaFoto(dati, path, []).every(f => f.esclusaStime))
+  dati.solo_verifica = true
+  assert.throws(() => preparaFoto(dati, path, []), /ruolo deve essere verifica/)
+  dati.foto[0].ruolo = 'verifica'
+  const riservate = preparaFoto(dati, path, [])
+  assert.ok(riservate.every(f => f.esclusaStime && f.ruolo === 'verifica'))
+  assert.throws(() => verificaManifesto({ ...dati, modo: 'palazzo' }), /solo_verifica/)
 })
 
 test('la direzione viene dalla bussola e filtra le sagome fuori asse', () => {

@@ -58,6 +58,9 @@ main { flex: 1; min-height: 0; padding: 16px; outline: none }
 .pellicola button { flex: none; width: 62px; height: 46px; min-height: 0; padding: 0; border: 2px solid transparent; border-radius: 8px; overflow: hidden; background: #26322f }
 .pellicola button[aria-pressed=true] { border-color: var(--oro) }
 .pellicola img { width: 100%; height: 100%; object-fit: cover }
+.verifiche { display: grid; gap: 8px; overflow: auto; max-height: 48vh; max-width: min(460px, 78vw); padding: 5px }
+.verifiche button { padding: 10px 14px; overflow-wrap: anywhere }
+.verifiche span { display: block; font-weight: 500 }
 
 .vuoto { display: grid; place-content: center; justify-items: center; gap: 12px; height: 100%; padding: 24px; text-align: center }
 .vuoto p { max-width: 46ch; color: var(--muted) }

@@ -232,6 +232,45 @@ test('le serie ammettono scatti incompleti e fissano i metadati e il ruolo ogni 
   await server('delete from contributi where rilievo')
 })
 
+test('la passeggiata riservata resta privata, fuori da copertura, usi ed email di pubblicazione', async () => {
+  const normal = { ...series(1000, 9), riferimento: 'prova-verifica' }
+  const reserved = { ...series(1000, 9), riferimento: normal.riferimento, solo_verifica: true }
+  reserved.foto.forEach(f => { f.ruolo = 'verifica' })
+  const mixed = { ...reserved, foto: [{ ...reserved.foto[0], ruolo: 'rilievo' }, ...reserved.foto.slice(1)] }
+  for (const invalid of [mixed, { ...reserved, modo: 'palazzo' }, { ...reserved, solo_verifica: 'true' },
+    { ...reserved, solo_verifica: null }, { ...reserved, solo_verifica: undefined }, { ...survey(), solo_verifica: true }]) {
+    await assert.rejects(registerSurvey(invalid, anna), { code: '22023' })
+  }
+  const registered = await registerSurvey(reserved, anna)
+  assert.deepEqual(registered.foto.map(f => f.ruolo), Array(9).fill('verifica'))
+  assert.deepEqual(await registerSurvey(reserved, anna), registered)
+  await assert.rejects(registerSurvey(mixed, anna), { code: '22023' })
+  await assert.rejects(registerSurvey({ ...normal, id: reserved.id }, anna), { code: '22023' })
+  await registerSurvey(normal, anna)
+  const ids = [reserved.id, normal.id]
+  await server('update foto set caricata_il = now() where contributo = any($1::uuid[])', [ids])
+  await server("update contributi set stato = 'ricevuto' where id = any($1::uuid[])", [ids])
+  const [{ file }] = await server('select file_da_revisionare($1, $2, false) as file', [bruno, reserved.foto[0].id])
+  assert.equal(file.metadati.serie.solo_verifica, true)
+  assert.equal(file.metadati.foto.ruolo, 'verifica')
+  const listing = 'select elenco_revisione($1, array[\'ricevuto\'], null) as pagina'
+  const [{ pagina }] = await server(listing, [bruno])
+  assert.deepEqual(pagina.contributi.filter(c => ids.includes(c.id)).map(c => [c.id, c.solo_verifica]).sort(),
+    [[normal.id, false], [reserved.id, true]].sort())
+  assert.deepEqual(await server(listing, [anna]), [{ pagina: null }])
+  await denied(as('authenticated', bruno, listing, [bruno]))
+  await denied(as('authenticated', anna, 'update contributi set solo_verifica = false where id = $1', [reserved.id]))
+
+  const [{ usi }] = await server('select registra_usi($1) as usi', [[{ codice: registered.codice, elementi: ['facciata'] }]])
+  assert.deepEqual(usi, { sconosciuti: [registered.codice], avvisi: [] })
+  assert.deepEqual(await server('select stato from contributi where id = $1', [reserved.id]), [{ stato: 'ricevuto' }])
+  assert.deepEqual(await server('select u.id from utilizzi u join foto f on f.id = u.foto where f.contributo = $1', [reserved.id]), [])
+  await server("update contributi set stato = 'approvato' where id = any($1::uuid[])", [ids])
+  const [{ copertura }] = await server('select copertura_raccolta() as copertura')
+  assert.equal(copertura[normal.riferimento], normal.foto.length)
+  await server('delete from contributi where id = any($1::uuid[])', [ids])
+})
+
 test('le serie hanno tetti distinti di 60 invii e due gigabyte nelle 24 ore', async () => {
   for (let i = 0; i < 60; i++) assert.equal((await registerSurvey(series(1000, 1), anna)).stato, 'in_attesa')
   assert.deepEqual(await registerSurvey(series(1000, 1), anna), { errore: 'limite' })

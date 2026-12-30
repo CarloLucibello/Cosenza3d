@@ -171,7 +171,9 @@ Da [Fotografa la città](fotografa.html) puoi iniziare senza account. Consenti l
 - **Palazzo** ti guida in quattro viste, da sinistra, di fronte, da destra e vicino al piano terra. **Strada** propone una passeggiata di 100 m. Con un buon segnale GPS il telefono può scattare mentre ti sposti, ogni 2–3 m in Strada e quando ti fermi in Palazzo. Puoi sempre scattare a mano e terminare prima.
 - **Carica dalla galleria** raggruppa le foto per data, ora e luogo. Se manca la posizione, scegli il palazzo una volta per serie, o una volta per tutte. Puoi inviare anche foto di data ignota.
 
-Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La bozza resta nel browser per sette giorni e il sistema riserva una foto ogni otto alla verifica. Se l’invio è disattivato scarichi uno ZIP privato di copie JPEG e metadati. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche)
+Per una passeggiata di confronto, scegli **Strada** e attiva **Riserva la passeggiata alla verifica** prima di scattare. Tutti gli scatti serviranno solo al confronto con il gioco. Nelle altre serie il sistema riserva una foto ogni otto.
+
+Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La bozza resta nel browser per sette giorni. Se l’invio è disattivato scarichi uno ZIP privato di copie JPEG e metadati. [Schermata su telefono](docs/volo/fotografa.jpg) · [Invio e revisione](docs/raccolta.md#serie-fotografiche)
 
 Quando servono foto in vie precise la pagina le propone sotto il titolo e le segna sulla mappa.
 

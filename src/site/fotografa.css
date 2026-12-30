@@ -38,6 +38,9 @@ body.capture { min-height: 100dvh }
 #modes { padding: 4px; background: #edf1ec; border-radius: 10px; display: flex; margin-top: 5px }
 #modes button { border-radius: 7px; color: var(--muted); font-size: .9rem; font-weight: 750; flex: 1; min-height: 42px; padding: 5px; background: none; border: none }
 #modes [aria-pressed=true] { color: var(--accent); background: white; box-shadow: 0 1px 5px #1e453219 }
+#street-check .check { white-space: normal }
+#street-check .check input { flex: 0 0 17px }
+#street-check-help { font-size: .82rem; color: var(--muted); line-height: 1.4 }
 .capture-actions, #submission { display: grid; gap: 6px }
 #open-camera, #send { width: 100%; min-height: 56px; font-size: 1.08rem; border-radius: 10px }
 #pick-photos { justify-content: center; width: 100%; font-size: .95rem }

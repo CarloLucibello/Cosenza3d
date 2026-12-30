@@ -11,6 +11,7 @@ export type Capture = {
 }
 type Controls = {
   mode: Mode
+  checkOnly: boolean
   count: () => number
   fix: () => Fix | undefined
   wallDistance: (p: Coordinates, direction: number | null) => number | undefined
@@ -63,7 +64,7 @@ function orientationPermissions() {
   void sensor?.requestPermission?.().catch(() => {})
 }
 
-export async function openCamera({ mode, count, fix, wallDistance, save, done }: Controls) {
+export async function openCamera({ mode, checkOnly, count, fix, wallDistance, save, done }: Controls) {
   const dialog = document.querySelector<HTMLDialogElement>('#camera')!
   const video = document.querySelector<HTMLVideoElement>('#finder')!
   const tip = document.getElementById('camera-tip')!
@@ -108,7 +109,7 @@ export async function openCamera({ mode, count, fix, wallDistance, save, done }:
     if (!busy) done()
   }
   function update() {
-    name.textContent = modes[mode] + ' · ' + count() + (mode === 'palazzo' ? ' / 4' : ' foto')
+    name.textContent = modes[mode] + (checkOnly ? ' · Verifica' : '') + ' · ' + count() + (mode === 'palazzo' ? ' / 4' : ' foto')
     views.hidden = mode !== 'palazzo'
     if (!views.hidden) Array.from(views.children).forEach((view, i) => {
       view.className = i < count() ? 'taken' : i === count() ? 'next' : ''

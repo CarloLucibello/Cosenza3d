@@ -13,6 +13,7 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElem
 const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
 const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
+const reserveStreet = el<HTMLInputElement>('reserve-street')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip'), measure = el<HTMLInputElement>('measure')
 const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
@@ -114,6 +115,7 @@ function renderStreets(idle: boolean) {
     item.disabled = busy
     item.setAttribute('aria-pressed', String(name === street))
     item.onclick = () => {
+      if (!mutable()) return
       street = name
       mode = 'strada'
       map!.showStreet(name)
@@ -143,6 +145,8 @@ function render() {
   account.textContent = session ? 'Account' : 'Accedi'
   el('groups').hidden = !hasPhotos
   el('modes').hidden = locked || !!current
+  el('street-check').hidden = locked || !!current || mode !== 'strada'
+  reserveStreet.disabled = !mutable()
   el('capture-actions').hidden = locked || frozen
     || !galleryDraft && (mode === 'palazzo' && count >= 4 || count >= maxShots)
   for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
@@ -152,7 +156,7 @@ function render() {
   }
   camera.disabled = gallery.disabled = !mutable()
   camera.hidden = galleryDraft
-  gallery.hidden = hasPhotos && !galleryDraft
+  gallery.hidden = hasPhotos ? !galleryDraft : mode === 'strada' && reserveStreet.checked
   gallery.querySelector('span')!.textContent = galleryDraft ? 'Aggiungi altre foto' : 'Carica dalla galleria'
   camera.querySelector('span')!.textContent = hasPhotos ? 'Aggiungi uno scatto' : 'Fotografa'
   el('kicker').textContent = hasPhotos ? modes[mode] + ' · ' + total() + ' foto' : 'Cosenza · Raccolta fotografica'
@@ -180,7 +184,7 @@ function render() {
     button('next').disabled = busy || index === totalGroups - 1
     const noDate = current.shots.every(s => !photos.get(s.id)?.date)
     el('group-label').textContent = (totalGroups > 1 ? 'Serie ' + (index + 1) + ' di ' + totalGroups + ' · ' : '')
-      + count + ' foto' + (noDate ? ' · Data ignota' : '')
+      + count + ' foto' + (current.checkOnly ? ' · Riservate alla verifica' : '') + (noDate ? ' · Data ignota' : '')
     current.shots.forEach(({ id }, i) => {
       const photo = photos.get(id)
       if (!photo) return
@@ -226,6 +230,7 @@ async function clear() {
   draft = newCollection()
   index = 0
   mode = 'libera'
+  reserveStreet.checked = false
   selection = offer = undefined
 }
 async function remove(id: string) {
@@ -333,7 +338,10 @@ async function add(file: File, live?: Capture) {
   const previous = draft.groups
   photos.set(shot.id, photo)
   if (live) {
-    const current = group() ?? { id: crypto.randomUUID(), mode, shots: [], building: selection }
+    const current: Series = group() ?? {
+      id: crypto.randomUUID(), mode, shots: [], building: selection,
+      checkOnly: mode === 'strada' && reserveStreet.checked ? true : undefined,
+    }
     draft.groups = [{ ...current, shots: [...current.shots, shot] }]
   } else {
     // Regrouping keeps what was already chosen for the series that survive.
@@ -372,7 +380,7 @@ async function take() {
   }
   try {
     await openCamera({
-      mode, count: total, fix: locationFix, done,
+      mode, checkOnly: group()?.checkOnly ?? (mode === 'strada' && reserveStreet.checked), count: total, fix: locationFix, done,
       wallDistance: (p, angle) => map?.aim(p, angle)?.distance,
       save: live => add(live.file, live),
     })
@@ -383,7 +391,7 @@ async function take() {
 }
 
 async function importPhotos(files: File[]) {
-  if (!mutable() || !files.length || total() && mode !== 'galleria') return
+  if (!mutable() || !files.length || gallery.hidden) return
   busy = true
   const errors: string[] = []
   render()
@@ -407,10 +415,13 @@ function signedIn() {
   if (draft.wifi && connection?.type !== 'wifi') throw new Error('Invio in pausa. Collegati al Wi-Fi oppure togli il limite.')
   return session
 }
-function thank(count: number, codes: string[]) {
+function thank(count: number, codes: string[], checkOnly: boolean) {
   receipt = { count, codes }
   sector = undefined
   el('thanks-title').textContent = 'Grazie! ' + count + (count === 1 ? ' foto ricevuta' : ' foto ricevute')
+  el('thanks-note').textContent = checkOnly
+    ? 'Gli scatti della passeggiata sono riservati al confronto con il gioco. Puoi seguire l’invio in «I miei contributi».'
+    : 'Una persona controlla le foto. Quando entrano nel gioco lo vedi in «I miei contributi».'
   el('thanks-codes').replaceChildren(codes.length === 1 ? 'Codice: ' : 'Codici: ', ...codes.flatMap((code, i) => {
     const item = document.createElement('code')
     item.textContent = code
@@ -456,13 +467,14 @@ async function submit() {
     const count = total()
     const codes = await sendCollection(draft, photos, signedIn, message, where)
     const complete = mode === 'palazzo' && count === 4
+    const checkOnly = draft.groups.every(series => series.checkOnly)
     await clear()
     if (complete) {
       try { localStorage.setItem('cosenza3d-palazzi-' + current.user.id, String(completed() + 1)) } catch {}
     }
     message()
     map?.clearReference()
-    thank(count, codes)
+    thank(count, codes, checkOnly)
   } catch (error) { failure(error) }
   finally {
     busy = false
@@ -502,6 +514,7 @@ async function start() {
   button('again').onclick = again
   camera.onclick = () => void take()
   gallery.onclick = () => input.click()
+  reserveStreet.onchange = render
   input.onchange = () => void importPhotos([...input.files ?? []])
   button('previous').onclick = () => showGroup(index - 1)
   button('next').onclick = () => showGroup(index + 1)
@@ -530,6 +543,7 @@ async function start() {
     b.onclick = () => {
       if (!mutable() || total()) return
       mode = b.dataset.mode as Mode
+      if (mode !== 'strada') reserveStreet.checked = false
       message()
       render()
     }

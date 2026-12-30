@@ -284,6 +284,24 @@ test('il rilievo manuale elimina i campi EXIF vuoti prima della validazione', as
   assert.equal(response.foto.length, 3)
 })
 
+test('il servizio registra una passeggiata riservata e rifiuta ruoli incompatibili', async () => {
+  const start = series => send(series, { user: anna, path: '/rilievo' })
+  const series = { ...withSingleFile(9), modo: 'strada', solo_verifica: true }
+  const reserved = { ...series, foto: series.foto.map(f => ({ ...f, ruolo: 'verifica' })) }
+  for (const invalid of [series, { ...reserved, modo: 'palazzo' }, { ...reserved, solo_verifica: 'true' },
+    { ...series, solo_verifica: null }, { ...reserved, solo_verifica: undefined }, { ...withSurvey(), solo_verifica: true }]) {
+    assert.equal((await start(invalid)).status, 400)
+  }
+  const { status, foto } = await start(reserved)
+  assert.equal(status, 200)
+  assert.deepEqual(foto.map(f => f.ruolo), Array(9).fill('verifica'))
+  assert.deepEqual((await surveyRequest(reserved.id, '/stato')).foto, foto)
+  assert.equal((await start({ ...series, solo_verifica: false })).status, 400)
+  assert.equal((await start(reserved)).status, 200)
+  await archiveShots(reserved)
+  assert.equal((await surveyRequest(reserved.id, '/stato')).stato, 'ricevuto')
+})
+
 test('un rilievo interrotto riparte con gli stessi scatti e viene revisionato e cancellato come gruppo', async () => {
   const survey = withSurvey(), { id } = survey
   const [first, held, last] = survey.foto.map(f => f.id)
@@ -382,7 +400,7 @@ test('la revisione privata restituisce i metadati della serie solo al revisore',
   assert.deepEqual(result.metadati, {
     serie: { id: series.id, luogo: series.luogo, riferimento: null, modo: 'palazzo', edificio: '987654321',
       credito: series.credito, consenso: series.consenso, descrizione: null, misure: null, lacune: null,
-      condizioni: null, codice: registered.codice, scatti: [photo.id] },
+      condizioni: null, codice: registered.codice, solo_verifica: false, scatti: [photo.id] },
     foto: { id: photo.id, ordine: 1, ruolo: 'rilievo', formato: 'heic', byte_originale: original.length,
       byte_revisione: review.length, larghezza: 4096, altezza: 3072, scattata_il: null,
       direzione: null, nord: null, inclinazione: photo.inclinazione, latitudine: 39.2931, longitudine: 16.2562,
@@ -520,7 +538,7 @@ test('solo i revisori leggono l’elenco dei contributi e ne cambiano lo stato, 
   assert.deepEqual(page.archivio, { byte: 4 * review.length, limite: 50_000_000_000 })
   const [series, idea] = page.contributi
   assert.deepEqual(Object.keys(series).sort(), ['a_piedi', 'codice', 'creato_il', 'credito', 'descrizione', 'edificio', 'fonte', 'foto', 'id',
-    'luogo', 'modo', 'riferimento', 'stato', 'tipo', 'usate', 'vista'])
+    'luogo', 'modo', 'riferimento', 'solo_verifica', 'stato', 'tipo', 'usate', 'vista'])
   assert.deepEqual([series.id, series.stato, series.modo, series.edificio, series.credito, series.foto, series.usate],
     [done.id, 'ricevuto', 'palazzo', '987654321', done.credito, done.foto.map(f => f.id), 1])
   assert.match(series.creato_il, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/)

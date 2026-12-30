@@ -20,6 +20,14 @@ Apri l’indirizzo stampato nel terminale. Contiene una chiave: chi usa lo stess
 
 Al primo avvio collega la raccolta con l’email di un [account abilitato](raccolta.md#revisionare-i-contributi) e il codice ricevuto.
 
+### Una passeggiata per il confronto
+
+In **Fotografa → Strada** scegli **Riserva la passeggiata alla verifica** prima del primo scatto. Ripeti la scelta per ogni serie della seconda uscita, anche se cambi lato della via.
+
+In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate di verifica vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
+
+Puoi nascondere le foto o decidere se approvarle o respingerle. L’approvazione registra le impronte delle copie di revisione ed elimina le copie locali. La Regia esclude tutta la serie dalle misure dei muri e dal conteggio dei palazzi fotografati. Riconosce in seguito le copie identiche, ma un ritaglio o una ricompressione possono cambiare l’impronta.
+
 ![Un muro del Lungo Crati letto da una sola foto](volo/regia/muri.jpg)
 
 Foto di [Sharon Hahn Darlin](https://commons.wikimedia.org/wiki/File:Cosenza,_Calabria,_Italia_%F0%9F%87%AE%F0%9F%87%B9_-_Urban_River.jpg), CC BY 2.0, con il contorno e le aperture della Regia.
@@ -86,7 +94,7 @@ In **Sezioni ogni metro** sposta il cursore o usa **−** e **+**. Il segno aran
 
 La pull request nasce in una copia temporanea di `origin/main`, su un ramo `cl/regia-<data>`. Il tuo checkout resta com’è.
 
-Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo dal tuo utente ed esclusa da Git. Le copie di un invio si cancellano quando i suoi muri sono pubblicati, quando lo respingi, o al riavvio se li hai scartati tutti. Le foto ricevute non escono dal computer. Le foto riservate alla verifica, una ogni otto e quelle dei [controlli](verifica-fronti/README.md), non entrano in nessuna misura.
+Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo dal tuo utente ed esclusa da Git. Le copie di un invio si cancellano quando i suoi muri sono pubblicati, quando lo respingi, o al riavvio se li hai scartati tutti. Le foto ricevute non escono dal computer. La Regia esclude dalle misure anche uno scatto ogni otto delle serie ordinarie e le foto dei [controlli](verifica-fronti/README.md).
 
 ## Limiti
 
