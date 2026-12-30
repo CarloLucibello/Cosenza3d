@@ -156,3 +156,5 @@ Una foto chiara richiede circa 15–20 secondi con 14 processori, una incerta 50
 - Il muro è un piano solo: corpi arretrati e risvolti vogliono una scheda a testa.
 - I contorni del modello hanno un errore di alcuni pixel. A un pixel corrispondono circa 7 cm sul fronte della Riforma e 2 cm alla Santoro.
 - Colori, tetto, insegne e ciò che sta davanti al muro si descrivono ancora a mano.
+
+La prova con MoGe confronta la posa con i riferimenti già annotati a Kennedy e alla Riforma. [Risultati e ripetizione](prove-posa/README.md#moge-sulle-facciate)

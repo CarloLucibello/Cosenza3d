@@ -237,12 +237,24 @@ export function distinte(list, metri, quante) {
  * Everything the search needs about one photo. `centro` is a point near the subject, `sagome` the footprints of the subject if known,
  * `ground` the terrain, `raggio` how far the photographer can stand, `altezze` the heights of the camera above the ground to try.
  */
-export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20, azimutBussola, centroGPS = false }) {
+export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sagome = [], muro, raggio = muro ? 95 : 120, passo = muro ? 2.5 : 3, altezze = [1.6], note = [], vani = [], pesoCielo = 50, pesoSoggetto = 10, pesoTrama = 20, azimutBussola, centroGPS = false, stimaMonoculare }) {
   const lato = muro && parete(muro)
   if (muro) centro = [0, 1].map(i => (muro.da[i] + muro.a[i]) / 2)
   const vicini = edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - centro[0], p[1] - centro[1]) < raggio + 5)), target = new Set(sagome), mio = id => id && (target.has(id) || target.has(id.split(':')[0]))
   const modello = spigoli(edifici, ground, centro, raggio + 170, id => mio(id) ? 2 : 1), [w, h] = size, monti = colline(ground, centro, ground(...centro) + 1.6)
-  const lenti = FOCALI.map(fov => ({ fov, ...verticali(segmenti, size, fov) })).filter(l => l.support)
+  const { fov: stimato, profondita } = stimaMonoculare ?? {}
+  const focali = stimato >= 14 && stimato <= 92 && FOCALI.every(fov => Math.abs(fov - stimato) >= 1)
+    ? [...FOCALI, stimato] : FOCALI
+  const lenti = focali.map(fov => ({ fov, ...verticali(segmenti, size, fov) })).filter(l => l.support)
+  // The range only ranks starting points. Refinement and confidence use the city's evidence.
+  const distanza = Number.isFinite(profondita) && profondita > 0
+    ? (davanti, vicino, azimut, inclinazione) => {
+        const n = davanti.length, i = (Math.floor(azimut * n / 360) % n + n) % n
+        if (!mio(davanti[i])) return 0
+        const z = vicino[i] / Math.cos(inclinazione * rad)
+        return 6 * Math.max(0, 1 - Math.abs(Math.log(z / profondita)) / Math.LN2)
+      }
+    : undefined
   const favore = (davanti, camera) => lato ? pesoSoggetto * 4 * (Math.min(.5, inquadrato(camera)) / .5 - 1) : target.size ? pesoSoggetto * (Math.min(.35, soggetto(davanti, target, camera, size)) / .35 - 1) : 0
   const maps = {}, image = lato => maps[lato] ??= mappa(segmenti, size, lato, lato === LATO ? 2.2 : 2.6)
   // Whoever photographs a wall stands in front of it, not grazing it.
@@ -289,13 +301,16 @@ export function prepara({ segmenti, size, orizzonte, edifici, ground, centro, sa
   /** Best camera at one point of the grid, null inside a house or where the subject is out of sight. */
   const griglia = ([x, alt, z]) => {
     if (occupato(vicini, [x, z])) return null
-    const y = ground(x, z) + alt, { pezzi, profilo, davanti } = visibili(modello, [x, y, z], monti), bearing = Math.atan2(centro[0] - x, z - centro[1]) / rad, dist = Math.hypot(x - centro[0], z - centro[1])
+    const y = ground(x, z) + alt, { pezzi, profilo, davanti, vicino } = visibili(modello, [x, y, z], monti), bearing = Math.atan2(centro[0] - x, z - centro[1]) / rad, dist = Math.hypot(x - centro[0], z - centro[1])
     if (target.size && !davanti.some(mio)) return null
     let best = null
     for (const { fov, inclinazione, roll } of lenti) {
       const half = Math.atan(Math.tan(fov * rad / 2) * w / h) / rad, reach = azimutBussola != null ? 40 : centroGPS || dist < 12 ? 180 : half + 4, step = Math.max(1.2, fov / 26)
       for (let t = -reach; t <= reach; t += step) {
-        const camera = { pose: [x, y, z, (azimutBussola ?? bearing) + t, inclinazione], roll, fov }, alto = pesoCielo * cielo(profilo, camera, size, orizzonte) + favore(davanti, camera) + 40 * ritrovate(camera)
+        const azimut = (azimutBussola ?? bearing) + t
+        const camera = { pose: [x, y, z, azimut, inclinazione], roll, fov }
+        const alto = pesoCielo * cielo(profilo, camera, size, orizzonte) + favore(davanti, camera) +
+          40 * ritrovate(camera) + (distanza?.(davanti, vicino, azimut, inclinazione) ?? 0)
         if (best && alto + 30 < best.punteggio) continue
         const total = alto + valuta(pezzi, camera, size, image(LATO))[0]
         if (!best || total > best.punteggio) best = { ...camera, punteggio: total }

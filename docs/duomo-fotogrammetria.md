@@ -18,3 +18,5 @@ La focale stimata migliora la localizzazione della foto. La nuvola sparsa valida
 ## Fonti e limiti
 
 Le viste di Superchilum, M&A e Benjamin Smith sono catalogate con licenza CC BY-SA 4.0, inclusa la foto di verifica di Superchilum. Lo scatto della facciata del 15 febbraio 2023 è di Sailko, con la stessa licenza. La sesta vista di riferimento è la copia locale della fotografia della facciata dal basso. [Catalogo del Duomo](riferimenti/indice.md#duomo_facciata) · [Foto di Sailko](https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_01.jpg) · [Facciata dal basso](https://commons.wikimedia.org/wiki/File:Facciata_del_Duomo_di_Cosenza.JPG)
+
+La prova successiva confronta COLMAP, VGGT, Depth Anything 3 e Pi3-X su tre gruppi di foto e usa lo stesso scatto riservato. [Misure multivista e ripetizione](prove-posa/README.md#pose-multivista-sul-duomo)
