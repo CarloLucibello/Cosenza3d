@@ -65,6 +65,10 @@ varying vec3 vTint;
 varying vec3 vAux;
 varying vec2 vMaskUv;
 ${noise}${tileGlsl}
+#ifdef EIGHT
+// Where the vertex is from the middle of a round crown, in units of its size, which is zero for the others.
+vec3 eightFrom=vec3(0.), eightSize=vec3(0.);
+#endif
 vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   int k=int(s.x+.5);
   float H=s.y, W=s.z, seed=s.w;
@@ -105,6 +109,16 @@ vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   p.xz=d.xz*W*f*lump;
   vert=clamp((yy-lo)/(hi-lo),0.,1.);
   p.y=H*(b+(1.-b)*vert)+n2*amp*(1.-b)*H*.25;
+  #ifdef EIGHT
+  if (k!=2 && k!=4 && k!=7) {
+    // The widest point of the crowns that are flat below is not half way up.
+    float waist=-lo/(hi-lo), tall=H*(1.-b);
+    vec3 middle=vec3(0.,H*b+tall*waist,0.);
+    p=middle+1.2*(p-middle);
+    eightFrom=(p-middle)/vec3(W,tall*(d.y<0.?waist:1.-waist),W);
+    eightSize=vec3(W,tall*(1.-waist),W);
+  }
+  #endif
   return p;
 }
 vec3 treeRotate(vec3 p, float seed) {
@@ -218,11 +232,15 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
       shader.fragmentShader='varying vec4 vTree;\nvarying vec3 vLocal;\n'+noise+shader.fragmentShader
     } else {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>','#include <common>\nattribute vec2 transition;\nflat out vec3 vBand, vCrown;')
+        .replace('#include <common>','#include <common>\nattribute vec2 transition;\nflat out vec3 vBand, vCrown;\n#ifdef EIGHT\nvarying vec3 vFrom, vAlong;\n#endif')
         .replace('#include <beginnormal_vertex>',blendVertex+place+`
           int tk=int(shape.x+.5);
           vec3 objectNormal=treeRotate(normalize(normal+${near?'vec3(0.)':'vec3(0.,part<.5?0.:(tk==2||tk==4?.1:.42),0.)'}),shape.w);`)
-        .replace('#include <begin_vertex>',vertex+'vTree=vec4(tv,shape.w,part,shape.x); vLocal=treeP; vTint=tint;')
+        .replace('#include <begin_vertex>',vertex+`vTree=vec4(tv,shape.w,part,shape.x); vLocal=treeP; vTint=tint;
+          #ifdef EIGHT
+          vFrom=treeRotate(eightFrom,shape.w);
+          vAlong=eightSize.x>0.?(transformed-cameraPosition)/eightSize:vec3(0.,1.,0.);
+          #endif`)
       const tleaf=near ? `
             // Wood, the dark inner volume, and cards of leaves lit from outside, darker inside and below.
             int kd=int(vTree.w+.5);
@@ -258,6 +276,11 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
             if (vTree.z<1.5) {
               float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
               if (seam<.34*smoothstep(.35,.8,rim)) discard;
+              #ifdef EIGHT
+              // Eight faces draw a diamond: what the eye sees farther from the middle than a ball of leaves reaches goes away.
+              float reach=dot(vFrom,normalize(vAlong));
+              if (dot(vFrom,vFrom)-reach*reach>.5+.55*seam) discard;
+              #endif
             }
             ` : `
             // Leaf clusters: light tips, dark gaps, and a frayed outline.
@@ -286,6 +309,9 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
           varying vec4 vTree;
           varying vec3 vLocal;
           varying vec3 vTint;
+          #ifdef EIGHT
+          varying vec3 vFrom, vAlong;
+          #endif
           ${noise}${tileGlsl}${near?barkColor:''}`)
         .replace('#include <color_fragment>',blendFragment+tleaf)
         .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
@@ -434,7 +460,7 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
   // Within any light, and out of the view of the camera of src/ombre.ts.
   caster.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e5)
   const defines:Record<string,number>|undefined=lod==='near' ? {NEAR:1,KIND:kind,REF_H:reference[kind][0],REF_W:reference[kind][1]}
-    : lod==='far' ? {FAR:1,VFAR:1} : lod==='mid'&&detail<1 ? {FAR:1} : undefined
+    : lod==='far' ? {FAR:1,VFAR:1,...detail<0?{EIGHT:1}:{}} : lod==='mid'&&detail<1 ? {FAR:1} : undefined
   const material=new THREE.MeshLambertMaterial()
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide})
   for (const m of [material,depth]) { m.alphaTest=lod==='near'?.5:.31; m.side=THREE.DoubleSide }
