@@ -288,22 +288,6 @@
       "sha256": "3d07f38dd4bd494945040cdbb9e41d032e8208479f463a03d715e40487f1cc8c"
     },
     {
-      "id": "qc-115169",
-      "viste": {
-        "bretella-stadi": "scorcio"
-      },
-      "direzione": "Dalla carreggiata verso la rotatoria e il profilo dello stadio, direzione cardinale non stimabile.",
-      "data": "2019-08-31",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/310077-strade-chiuse-intorno-allo-stadio-marulla-per-cosenza-salernitana/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2022/12/via-degli-stadi-rotonda-stadio-marulla.jpg",
-      "licenza": null,
-      "nota": "Aiola circolare, segnaletica, pali luce e sullo sfondo il margine dello stadio. Utile per la viabilità di accesso.",
-      "sha256": "113d7c2f9eb949739bfabe1e48dec75943d236798447f519ec225061b20bb470"
-    },
-    {
       "id": "qc-300348",
       "viste": {
         "serra-spiga-strada": "scorcio"

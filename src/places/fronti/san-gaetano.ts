@@ -1,144 +1,95 @@
-import type { Building, Facades } from '../../buildings.ts'
-import type { Ground, Obstacle } from '../../geo.ts'
+import type { Facades } from '../../buildings.ts'
+import { random, type Ground } from '../../geo.ts'
 import { facciata, intonaco } from '../facciata.ts'
 import { paint } from '../kit.ts'
 import { fronte } from './storici.ts'
 
-const body = 'fcc7662e4a8c46dd-2:3', wing = 'fcc7662e4a8c46dd-2:5'
-
-export function gaetano(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
+// The two houses that climb to the left of the church and the convent on the right. Heights above the sea and distances from the church, read on the two photographs of 2022.
+// The church and the building on its right are in src/places/san-gaetano.place.ts.
+export function gaetano(ground: Ground, mobile: boolean): Record<string, Facades> {
   const materials = {
-    lime: intonaco(0xf5e7bf, false), trim: intonaco(0xd0bea8), edge: paint(0xefe4d4), wall: intonaco(0xead8b4),
-    stone: paint(0xcebaa4, 'stone'), paving: paint(0x9d958c, 'stone'), base: paint(0xb7aba3, 'stone'),
-    tile: paint(0x875847), wood: paint(0x58372d, 'smooth'), walnut: paint(0x805642, 'smooth'),
-    shadow: paint(0x271f1e, 'smooth'), iron: paint(0x454239, 'smooth'), glass: paint(0x647582, 'smooth'),
-    glassLight: paint(0x64879a, 'smooth'), amber: paint(0xc39556), oxide: paint(0x9d5644), stain: paint(0xad9982),
+    cream: intonaco(0xeee6ca, false), white: intonaco(0xe6e2d8), dado: paint(0xb3ab8a), yellow: paint(0xc9bd84), rim: paint(0xe9e6dc),
+    wood: paint(0x5e3728, 'smooth'), plank: paint(0x4b2b20, 'smooth'), leaf: paint(0x6b5a45, 'smooth'), dark: paint(0x2f2824, 'smooth'), iron: paint(0x3e3c38, 'smooth'), pipe: paint(0x4b3a33, 'smooth'), stone: paint(0xb9b1a2, 'stone'),
+    rough: intonaco(0xc6baa6), glass: paint(0x5b6468, 'smooth'),
   }
-  const front = fronte.bind(null, ground, mobile, 'San Gaetano', materials)
-  const [, left, right] = buildings.find(v => v.id === body)!.ring
-  const threshold = ground((left[0] + right[0]) / 2, (left[1] + right[1]) / 2) + 1.24
   return {
-    [body]: { 1: front('lime', ({ k, a, b }) => {
-      const { width, block, panel, footprint, relief, oval } = facciata(k, a, b, threshold)
-      const fine = facciata(k.details, a, b, threshold)
-      const half = width / 2
-      panel('base', 0, -4.1, width, 5.26, .035)
-      block('trim', 0, 1.12, width, .09, .092)
-      // The stair widens at the square. Each tread meets the slope independently.
-      const steps = 11
-      for (let i = 0; i <= steps; i++) {
-        const d = 1.03 + i * .355, top = threshold - .17 * i
-        const ring = footprint(.085 * i, 4.65 + .24 * i, d, i ? d - .355 : 0)
-        k.prism('paving', ring, (x, z) => Math.min(top - .19, ground(x, z) - .22), top)
-        obstacles.push({ ring, top, tread: true })
-        fine.block('base', .085 * i, -.17 * i - .046, 4.65 + .24 * i, .046, d + .033, d - .012)
-        if (i % 3 === 0) for (const s of [-1, 1]) {
-          const x = .085 * i + s * (2.24 + i * .12)
-          fine.block('iron', x, -.17 * i, .046, .91, d, d - .048)
+    'fcc7662e4a8c46dd-0:1': {
+      // House of the church: dado, two windows on the upper floor, one window and the arched door on the lower one.
+      3: fronte(ground, mobile, 'San Gaetano, casa accanto alla chiesa', materials, 'cream', ({ k, a, b }) => {
+        const f = facciata(k, a, b, 0), n = facciata(k.details, a, b, 0), x = (t: number) => f.width / 2 - t
+        const foot = Math.min(...[1, 5, 8].map(t => ground(...f.at(x(t))))) - .4
+        f.panel('dado', 0, foot, f.width, 244.5 - foot, .02)
+        f.block('yellow', 0, 251.55, f.width, .1, .08)
+        f.block('yellow', 0, 251.72, f.width, .42, .16)
+        for (const [t, y, h] of [[3.1, 248.8, 2.08], [7.5, 248.83, 2.06], [7.5, 245.6, 1.93]]) {
+          f.panel('wood', x(t), y, 1.12, h, .03)
+          for (const s of [-1, 1]) n.panel('leaf', x(t) + s * .27, y + .1, .42, h - .2, .045)
+          n.block('rim', x(t), y - .09, 1.28, .08, .13)
         }
-      }
-      for (const s of [-1, 1]) {
-        const line = (i: number) => fine.at(.085 * i + s * (2.24 + i * .12), 1.01 + i * .355)
-        const rail = facciata(k.details, line(0), line(9), threshold), l = rail.width / 2, drop = 9 * .17
-        rail.relief('iron', [[-l,.88],[l,.88 - drop],[l,.93 - drop],[-l,.93]], .027, -.027)
-        facciata(k.details, line(9), line(0), threshold).relief('iron', [[l,.88],[-l,.88 - drop],[-l,.93 - drop],[l,.93]], .027)
-        block('trim', s * (half - .18), .98, .36, 11.25, .115)
-      }
-
-      // Stone portal, recessed leaves and a small arched mosaic above the lintel.
-      panel('shadow', 0, 0, 2.82, 5.36, .077, 1.41)
-      panel('wood', 0, .026, 2.65, 5.23, .102, 1.325)
-      for (const s of [-1, 1]) {
-        const x = s * .658
-        for (const [y, h] of [[.23,1.3],[1.72,.59],[2.5,1.23]]) {
-          fine.panel('walnut', x, y, 1.07, h, .132)
-          fine.panel('shadow', x, y + .064, .93, h - .13, .154)
-          fine.panel('wood', x, y + .107, .84, h - .214, .18)
+        f.panel('rim', x(3.25), 244.5, 1.42, 2.85, .05, .71)
+        f.panel('dark', x(3.25), 244.6, .84, 2.4, .07, .42)
+        f.panel('wood', x(3.25), 244.6, .84, 1.95, .08)
+        for (const [t, y, l, h] of [[5.55, 243.45, .5, .66], [8.1, 243.32, .7, .8], [.75, 245.75, .8, .66]]) {
+          f.panel('dark', x(t), y, l, h, .03)
+          for (let i = 1; i < 5; i++) n.panel('iron', x(t) - l / 2 + i * l / 5, y, .02, h, .06)
         }
-        block('stone', s * 1.73, -.13, .66, 5.69, .25, .045)
-        for (const offset of [1.49,1.62,1.97]) fine.block('edge', s * offset, .25, .072, 3.68, .333, .23)
-        for (const y of [.14,3.8,4,5.48]) fine.block('trim', s * 1.73, y, .83, .13, .367, .21)
-        fine.oval('trim', s * 1.59, 5.04, .25, .235, .29)
-        fine.panel('stain', s * 2.05, 4.51, .064, 1.16, .04)
-      }
-      fine.block('shadow', 0, .01, .037, 5.2, .19, .1)
-      fine.block('walnut', 0, 3.86, 2.65, .12, .17, .11)
-      for (const [r, w, d] of [[1.41,.13,.32],[1.54,.18,.28],[1.72,.07,.37]]) fine.arch('stone', 0, 3.95, r, w, d, .08, 16)
-      block('stone', 0, 5.52, 4.35, .43, .32)
-      for (let i = -7; i <= 7; i++) fine.block('edge', i * .27, 5.68, .148, .22, .45, .29)
-      block('trim', 0, 5.92, 4.63, .18, .52)
-      fine.block('tile', 0, 6.09, 4.71, .08, .55)
-      for (const [m, w, h, d] of [['stone',2.08,1.97,.1],['shadow',1.8,1.82,.14],['glass',1.69,1.76,.17]] as const)
-        panel(m, 0, 6.14, w, h, d, w / 2)
-      fine.oval('amber', 0, 7.14, .54, .62, .2)
-      fine.oval('oxide', 0, 7.02, .38, .49, .22)
-      fine.oval('glassLight', 0, 6.92, .23, .36, .24)
-
-      block('trim', 0, 8.29, width, .22, .31)
-      fine.block('edge', 0, 8.49, width, .09, .35)
-      for (const [m, r, d] of [['stone',1.78,.09],['trim',1.62,.16],['shadow',1.49,.195],['glass',1.39,.22]] as const)
-        oval(m, 0, 10.44, r, r, d, 40)
-      for (const s of [-1, 1]) {
-        fine.panel('iron', 0, 10.44 + s * .48, 2.58, .022, .25)
-        fine.panel('iron', s * .49, 9.16, .018, 2.56, .26)
-      }
-      const eave = 12.22, peak = 15.43
-      block('trim', 0, eave, width, .17, .22)
-      relief('lime', [[-half,eave],[half,eave],[0,peak]], .06, -.46)
-      for (const s of [-1, 1]) {
-        relief('trim', [[0,peak - .18],[s * half,eave - .12],[s * half,eave + .12],[0,peak + .08]], .22, -.46)
-        panel('trim', s * .51, eave + .18, .94, 1.48, .12, .47)
-        panel('shadow', s * .51, eave + .18, .59, 1.26, .15, .295)
-      }
-      obstacles.push({ ring: footprint(0, width, .22, -.46), top: threshold + peak + .08 })
-      obstacles.push({ ring: footprint(0, .6, .14, .06), top: threshold + peak + 1.04 })
-      fine.block('iron', 0, peak, .065, 1.04, .14, .06)
-      fine.block('iron', 0, peak + .68, .6, .07, .14, .06)
-    }) },
-    [wing]: { 0: front('wall', ({ base, wall, near }) => {
-      const y = threshold - base
-      wall.panel('base', 0, -2.04, wall.width, y + 2.04, .064)
-      wall.block('paving', 0, y - .21, wall.width, .25, 1.07)
-      obstacles.push({ ring: wall.footprint(0, wall.width, 1.07), top: base + y + .04, overhead: true })
-      wall.panel('wood', -1.28, y, 1.3, 2.71, .1, .65)
-      near.arch('stone', -1.28, y + 2.06, .65, .18, .22, .08)
-      for (const x of [-1.28,1.24]) wall.panel('shadow', x, -1.23, 1.23, y + .73, .1)
-      for (const bottom of [y + .64, y + 3.58]) {
-        wall.panel('wood', 1, bottom, 1.39, 1.84, .09)
-        wall.panel('glass', 1, bottom + .11, 1.14, 1.6, .12)
-        for (const s of [-1, 1]) near.panel('walnut', 1 + .82 * s, bottom, .44, 1.84, .16)
-      }
-      for (let i = -16; i <= 16; i++) near.block('iron', i * .175, y, .037, .94, .97, .92)
-      wall.block('iron', 0, y + .93, wall.width, .065, 1, .9)
-    }), 1: front('wall', ({ base, wall, near }) => {
-      const shop = 244.23 - base
-      wall.panel('base', 0, -2, wall.width, shop + 2, .06)
-      wall.block('trim', 0, shop, wall.width, .19, .23)
-      for (const [x, w] of [[-8.76, 2.4], [-5.64, 3.2], [-2.64, 2.48], [.25, 2.44], [3.7, 3.82], [8, 3.81]]) {
-        const y = ground(...wall.at(x)) - base
-        wall.panel('iron', x, y - .12, w, shop - y, .085)
-        wall.panel('glass', x, y - .12, w - .23, shop - y - .76, .11)
-        near.block('iron', x, y - .1, .073, shop - y - .63, .15, .09)
-      }
-      for (const x of [-8.84,-5.22,-1.59,2.1]) {
-        const balcony = x === -5.22 || x === -1.59
-        const y = shop + (balcony ? .45 : 1.15), h = balcony ? 2.69 : 1.93
-        wall.panel('stone', x, y - .14, 1.93, h + .33, .065)
-        wall.panel('wood', x, y, 1.54, h, .088)
-        for (const s of [-1, 1]) near.panel('glass', x + .344 * s, y + .09, .61, h - .18, .111)
-        near.block('stone', x, y - .14, 1.88, .16, balcony ? .78 : .18)
-        if (balcony) {
-          near.block('iron', x, y + .89, 1.85, .061, .76, .69)
-          for (let i = -5; i <= 5; i++) near.block('iron', x + i * .171, y, .037, .9, .74, .69)
-          for (const s of [-1, 1]) near.block('iron', x + .861 * s, y + .89, .04, .06, .74)
+        n.block('rim', x(4.2), 247.42, 8.6, .02, .025)
+      }),
+      // White house: quoins, string courses, French windows with small balconies over the arched entrance. Distances from the drainpipe.
+      2: fronte(ground, mobile, 'San Gaetano, casa bianca', materials, 'white', ({ k, a, b }) => {
+        const f = facciata(k, a, b, 0), n = facciata(k.details, a, b, 0), x = (t: number) => f.width / 2 - t
+        const foot = Math.min(...[1, 4, 8, 12, 16].map(t => ground(...f.at(x(t))))) - .4, quoins = [.45, 3.87, 7.3, 10.7, 14.1]
+        f.block('pipe', x(.02), 242, .11, 10.2, .15, .02)
+        f.block('rim', 0, 251.9, f.width, .35, .2)
+        for (const y of [249.12, 245.38]) f.block('rim', 0, y, f.width, .2, .13)
+        for (const t of quoins) for (let y = 245.75; y < 251.6; y += .29) if (Math.abs(y - 249.1) > .2) n.block('rim', x(t), y, .55, .24, .075, .03)
+        for (const q of quoins) {
+          const t = q + 1.83
+          if (t > f.width - 1) continue
+          for (const [y, h] of [[249.54, 2.06], [246.4, 2.13]]) {
+            f.panel('rim', x(t), y, 1.4, h + .14, .03)
+            f.panel('wood', x(t), y + .05, 1.12, h - .05, .05)
+            for (const s of [-1, 1]) n.panel('leaf', x(t) + s * .27, y + .12, .42, h - .25, .065)
+            n.block('stone', x(t), y - .1, 1.83, .1, .4)
+            for (let j = 0; j < 15; j++) n.block('iron', x(t) - .88 + j * .126, y, .018, .88, .38, .36)
+            n.block('iron', x(t), y + .87, 1.8, .035, .39, .35)
+            for (const s of [-1, 1]) n.block('iron', x(t) + .89 * s, y + .87, .03, .035, .39)
+          }
+          // Only the first entrance shows in the photographs: the others are plain doors of the same width.
+          const first = q === quoins[0], c = first ? 2.05 : t, y = ground(...f.at(x(c))) - .1
+          f.panel('rim', x(c), y, 2.95, 245.06 - y, .04, .62)
+          f.panel(first ? 'dado' : 'wood', x(c), y, 1.98, 244.68 - y, .055, .5)
+          if (first) f.panel('dark', x(c) - .69, y, .6, 244.35 - y, .065)
+          else for (const s of [-1, 1]) for (const [h, top] of [[.15, .95], [1.05, 1.9]]) n.panel('plank', x(c) + s * .47, y + h, .74, top - h, .07)
         }
-        wall.panel('wood', x, shop + 4.12, 1.3, 1.9, .078)
-        near.panel('shadow', x, shop + 4.12, .049, 1.9, .114)
-        near.oval('shadow', x, shop + 6.58, .26, .136, .068, 10)
+      }),
+    },
+    'fcc7662e4a8c46dd-1:17': { 1: fronte(ground, mobile, 'Convento di San Gaetano', materials, 'rough', ({ k, a, b }) => {
+      const f = facciata(k, a, b, 0), n = facciata(k.details, a, b, 0), x = (s: number) => s - f.width / 2
+      const foot = Math.min(...[0, 8, 16, 24, 30].map(s => ground(...f.at(x(s))))) - .4, sash = (s: number, y: number, w: number, h: number) => {
+        f.panel('dark', x(s), y, w, h, .02)
+        n.panel('wood', x(s), y, w - .1, h - .06, .03)
+        for (const q of [-1, 1]) n.panel('glass', x(s) + q * w * .22, y + .42, w * .34, h - .58, .04)
       }
-      for (const x of [-7, .14, 4.18]) near.block('iron', x, shop, .085, 6.91, .158, .07)
-      wall.block('trim', -3.4, shop + 6.92, 14.81, .21, .24)
-      for (const x of [6.8, 9.34]) wall.panel('wood', x, shop + 4.4, 1.17, 1.86, .09)
+      // The photograph ends at 24 m: the last two bays repeat the others.
+      for (const s of [3.6, 6.85, 10.75, 14.7, 18.4, 22.1, 25.8, 29.1]) {
+        sash(s, 251.65, 1.35, 2.45)
+        n.block('stone', x(s), 251.52, 1.6, .12, .16)
+        f.block('stone', x(s), 254.32, 2.1, .1, .14)
+      }
+      for (const s of [3.1, 6.8, 10.5, 14.4, 18.2, 21.8, 25.5, 28.9]) sash(s, 247.4, .85, 1.6)
+      for (const s of [2, 10.4]) {
+        f.panel('dark', x(s), 242.9, 1.75, 3.1, .02, .87)
+        n.panel('glass', x(s) - .15, 243, 1.1, 2.4, .035)
+      }
+      f.block('stone', x(6.1), 244.98, 3.3, .14, .3)
+      f.panel('stone', x(6.1), foot, 2.5, 245 - foot, .05)
+      f.panel('dark', x(6.1), foot, 1.55, 244.2 - foot, .07, .77)
+      f.panel('dark', x(6.3), 245.15, .5, 1.1, .03, .25)
+      for (const s of [11.75, 17.2, 23.9]) n.block('pipe', x(s), s < 12 ? 242.9 : foot, .11, 255.9 - (s < 12 ? 242.9 : foot), .15, .02)
+      f.block('stone', 0, 255.75, f.width, .12, .1)
+      const rand = random(1617)
+      for (let i = 0; i < 34; i++) n.panel('dark', x(.6 + rand() * 24), 242.6 + rand() * 9, .09 + .1 * rand(), .1, .01)
     }) },
   }
 }

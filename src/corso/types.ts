@@ -26,7 +26,7 @@ export type Look = {
   hood?: boolean                            // moulding above the windows
   rail?: 'iron' | 'bars' | 'stone' | 'solid' | 'glass'
   railColor?: string
-  railBase?: { height: number, color: string } // solid parapet under the railing
+  railBase?: { height: number, color: string, ends?: boolean } // solid parapet under the railing, on the short sides only with `ends`
   awning?: string | null                    // shop awnings
   boards?: boolean                          // generic boards over the shop windows, on by default
   bands?: boolean | 'continuous'            // string course at every floor, optionally mitred at the corners
@@ -45,6 +45,8 @@ export type Look = {
   balconyOut?: number                       // projection of the balconies B C Z Y, default 1.05, or .95 with a stone rail
   balconyWidth?: number                     // width of the single balcony B Z, default min(2.5, .88 of the bay)
   loggiaDepth?: number                      // how far the loggias L are set back, default 1.35; a loggia deeper than the volume is not checked
+  brackets?: boolean                        // stone scrolls under the balconies, on the computer only
+  waves?: number                            // shared balconies C swell in petals of this width, m; `railBase` is their solid foot
   sill?: number                             // height of the sill of the windows W and A above the floor, default .95
 }
 
@@ -61,6 +63,10 @@ export type Side = Partial<Look> & {
   bayWidths?: number[]                      // relative widths of the upper-floor bays
   shopWidths?: number[]                     // the same for the ground floor
   storeys?: (Partial<Look> | undefined)[]   // what changes on single floors, from the first floor up; `rustic` here draws the joints of that floor
+  bayWalls?: (string | undefined)[]         // plaster of single bays of the upper floors, where it differs from `wall`
+  shopAwnings?: (string | null)[]           // cloth over each opening of `shops` ('.' left out), null for none; without it a few at random in a shopping street
+  shopAwningsRolled?: boolean               // the cloths are rolled up on their tube against the wall: only the valance hangs
+  trade?: number                            // the shop of this side, by number in `SIGN`, without a turn: the shops after it keep theirs
   openingWidths?: number[]                  // upper-floor opening widths in metres
   shopOpenings?: number[]                   // the same for the ground floor, 0 or missing for the usual width; F has a surround of up to .26 m more on each side
   rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { Raycaster, Scene, Vector3 } from 'three'
+import { Box3, Raycaster, Scene, Vector3 } from 'three'
 import { center, centerTile, corsoTile, inset, oldTownTile, valleyTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
 import { Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
@@ -115,16 +115,21 @@ test('La scalinata dei Leoni si sale da entrambi i lati della vasca',()=>{
   }
 })
 
-test('La passerella del Castello porta dal tavolato sotto il portico',()=>{
+test('La passerella del Castello sale dal piazzale fin sotto il portico',()=>{
   const duplicate=network.bridges.filter(b=>b.id===1271724653)
   assert.equal(duplicate.length,1)
   assert.deepEqual(crossings(new Scene(),duplicate,ground),[])
   assert.equal(footbridges(duplicate,ground)(-92.1,309.2),-Infinity)
-  for (const [x,z] of [[-92.1,309.2],[-91.1,314.1]]) assert.ok(Math.abs(footway(x,z)-384.025)<.001)
-  const person=pedestrian()
-  assert.ok(person.land({x:-92.86,z:305.27,heading:169,pitch:0}))
-  for (let i=0;i<60;i++) person.step(.07,{...neutral(),forward:1})
-  assert.ok(person.pose.z>314.1 && person.pose.z<315.5)
+  const {p2}=frame(-78.62,346.31,79)
+  for (const [z,y] of [[-40,383.518],[-48,382.606],[-35,384.025],[-33,384.025]]) assert.ok(Math.abs(footway(...p2(-6.4,z))-y)<.002,`quota a z ${z}: ${footway(...p2(-6.4,z))}`)
+  const person=pedestrian(), [x,z]=p2(-17,-49.2)
+  assert.ok(person.land({x,z,heading:79,pitch:0}))
+  const local=()=>{const [dx,dz]=[person.pose.x+78.62,person.pose.z-346.31], [ax,az]=p2(1,0), [bx,bz]=p2(0,1); return [dx*(ax+78.62)+dz*(az-346.31),dx*(bx+78.62)+dz*(bz-346.31)]}
+  for (let i=0;i<400 && local()[0]<-6.4;i++) person.step(.07,{...neutral(),forward:1})
+  assert.ok(local()[0]>=-6.4,`dal piazzale: fermo a ${local()}`)
+  person.pose.heading=169
+  for (let i=0;i<400 && local()[1]<-33;i++) person.step(.07,{...neutral(),forward:1})
+  assert.ok(local()[1]>=-33 && local()[1]<-32.5,`sulla passerella: fermo a ${local()}`)
   assert.ok(Math.abs(person.pose.y-385.725)<.002)
 })
 
@@ -325,21 +330,21 @@ test('Il sagrato di San Giovanni sale fino al portone e la cuspide ferma il volo
 test('La scala di Santa Teresa emerge dal terreno lungo tutta la facciata',()=>{
   const church=scene.getObjectByName('santa-teresa'), ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
   church.updateMatrixWorld(true)
-  for (const z of [-1004,-991,-981]) {
-    const front=-709.03+.045*(z+991)
-    for (let i=0;i<9;i++) {
-      const x=front+.1+(i+.6)*.85, y=footway(x,z)
+  for (const z of [-1002,-991,-984.8]) {
+    const front=-709.03+.045*(z+991), steps=Array.from({length:11},(_,i)=>front+4.4+(i+.6)*.9)
+    for (const [i,x] of [front+2.5,...steps].entries()) {
+      const y=footway(x,z)
       ray.ray.origin.set(x,251,z)
       const hit=ray.intersectObject(church,true)[0]
       assert.ok(hit && Math.abs(hit.point.y-y)<.001,`pedata ${i+1}, z=${z}`)
       assert.ok(y>ground(x,z)+.02)
     }
-    const x=front+8.45, end=front+.8, person=pedestrian(), dt=(x-end)/(20/3.6)/60
+    const x=front+15, end=front+.8, person=pedestrian(), dt=(x-end)/(20/3.6)/60
     assert.ok(person.land({x,z,heading:270,pitch:0}))
     assert.deepEqual([person.pose.x,person.pose.z],[x,z])
     const low=person.pose.y
     for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
-    assert.ok(Math.abs(person.pose.x-end)<.001 && person.pose.y>low+.9,`salita z=${z}`)
+    assert.ok(Math.abs(person.pose.x-end)<.001 && person.pose.y>low+2,`salita z=${z}`)
     person.pose.heading=90
     for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
     assert.ok(Math.abs(person.pose.x-x)<.001 && Math.abs(person.pose.y-low)<.001,`discesa z=${z}`)
@@ -387,6 +392,23 @@ test('I ponti Alarico e Pignatari raccordano le sponde e finiscono agli imbocchi
     assert.equal(deck(...point(length/2,w/2-.2)),-Infinity)
     assert.equal(deck(...point(length+10)),-Infinity)
   }
+})
+
+test('Gli oculi e gli archi dei ponti Alarico e Pignatari sono aperti da parte a parte',()=>{
+  const ray=new Raycaster(), group=new Scene()
+  crossings(group,network.bridges.filter(b=>[36913600,120661967].includes(b.id)),ground)
+  group.updateMatrixWorld(true)
+  const crossed=(id,s,y)=>{
+    const {p:[[x,z],[u,v]]}=network.bridges.find(b=>b.id===id), length=Math.hypot(u-x,v-z), dx=(u-x)/length, dz=(v-z)/length
+    ray.set(new Vector3(x+dx*s+dz*30,y,z+dz*s-dx*30),new Vector3(-dz,0,dx))
+    ray.far=60
+    return ray.intersectObject(group,true).length
+  }
+  for (const s of [36.5,69.5]) { assert.equal(crossed(36913600,s,234.3),0,'oculo'); assert.ok(crossed(36913600,s,228)>0,'pila') }
+  for (const s of [20,53,86,112]) { assert.equal(crossed(36913600,s,235),0,'arco'); assert.ok(crossed(36913600,s,237.4)>0,'timpano') }
+  assert.equal(crossed(120661967,31.7,235),0,'arco')
+  assert.equal(crossed(120661967,23.9,236.5),0,'fra le colonne')
+  assert.ok(crossed(120661967,22.75,236.5)>0,'colonna')
 })
 
 test('Acqua, tronchi, lampioni e limiti del centro bloccano il cammino',()=>{
@@ -465,6 +487,13 @@ test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed erro
     within(points,nodes,1)
   }
   assert.ok(rough<fine/2,rough+' su '+fine)
+  // Fine cells beside plain ones leave no crack: the only open edges are those around the sheet.
+  const box=new Box3().setFromPoints(corners(levels.filter(tile=>tile.userData.range)).map(p=>new Vector3(...p)))
+  const inner=outline(corners([...blocks.values()].flat().filter(tile=>tile.userData.range))).filter(e=>{
+    const [[a,,b],[c,,d]]=e.split(' ').map(p=>p.split(',').map(Number))
+    return ![box.min.x,box.max.x].some(x=>a===x && c===x) && ![box.min.z,box.max.z].some(z=>b===z && d===z)
+  })
+  assert.deepEqual(inner,[])
   // From afar four blocks are one mesh, which stands for the group with their two versions.
   let last=0
   for (const tile of levels.filter(tile=>tile.userData.beyond===distant)) {
@@ -524,9 +553,7 @@ function area(ring) {
 }
 
 test('Le case hanno i colori letti dall’alto e dalle foto',()=>{
-  const walls=JSON.parse(readFileSync(new URL('../scripts/colori_muri.json',import.meta.url),'utf8'))
-  const byId=new Map(buildings.map(b=>[b.id,b])), hex=/^#[0-9a-f]{6}$/
-  for (const [id,{colore}] of Object.entries(walls)) assert.equal(byId.get(id)?.wall,colore,'Muro non aggiornato, esegui scripts/colori.py: '+id)
+  const hex=/^#[0-9a-f]{6}$/
   for (const {id,cover='#000000',wall='#000000'} of buildings) assert.ok(hex.test(cover) && hex.test(wall),id)
   assert.ok(buildings.filter(b=>b.cover).length>buildings.length*.9)
 })

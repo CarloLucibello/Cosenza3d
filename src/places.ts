@@ -12,7 +12,7 @@ export interface Place {
 }
 
 export function addPlaces(scene: Object3D, buildings: Building[], ground: Ground,
-  modules=import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' }), mobile=false) {
+  modules=import.meta.glob<Place>('./places/*.place.ts', { eager: true, import: 'default' }), mobile=false, only?: (b: Building) => boolean) {
   const base = (id: string) => id.split(':')[0]
   const ids = new Set(buildings.flatMap(b => [b.id, base(b.id)]))
   const replaced = new Set<string>()
@@ -22,6 +22,10 @@ export function addPlaces(scene: Object3D, buildings: Building[], ground: Ground
     const invalid = place.replace.find(id => !ids.has(id) || replaced.has(id))
     if (invalid) {
       console.warn('Sostituzione non applicata', file, invalid)
+      continue
+    }
+    if (only && place.replace.length && !buildings.some(b => only(b) && (place.replace.includes(b.id) || place.replace.includes(base(b.id))))) {
+      place.replace.forEach(id => replaced.add(id))
       continue
     }
     const model = place.build(ground,buildings,mobile)

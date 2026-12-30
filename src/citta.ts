@@ -4,13 +4,16 @@ import { streetTerrain } from './sedeStradale.ts'
 import { banksAlongRoads } from './scarpate.ts'
 import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, rende, rendeTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
-import { crossings } from './bridges.ts'
+import { crossings, overBridges } from './bridges.ts'
 import { coveredGround, coverCourts, coverPolygons, coverReader, openViews, type Camera } from './coperto.ts'
 import { addBuildings, buildingTop, type Building } from './buildings.ts'
 import { frontiCentro } from './places/fronti/centro.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { buildEast, buildNorth, buildRende } from './district.ts'
 import { near as besideDuomo } from './duomo/piazza.ts'
+import { besideChurch } from './sagrato.ts'
+import { besideCastle } from './castle/terreno.ts'
+import { besideQuay } from './lungofiume.ts'
 import { spatialIndex } from './ostacoli.ts'
 import { landscape, westGround, type Bridge, type Ground, type Network, type Obstacle, type Point, type River } from './geo.ts'
 import { joinModels } from './join.ts'
@@ -48,6 +51,8 @@ export type Survey={
   shrubs?:LowGrowth[]
   /** Where the photographs of the comparisons were taken from. */
   cameras?:Camera[]
+  /** Preview of a stretch (scripts/tratto.mjs): the houses of the centre to draw. The others still count where the shops are placed. */
+  only?:(b:Building)=>boolean
 }
 
 /** What stops the drone and whoever walks. `ground` has the ramp of via degli Stadi, `floor` also the water, `lattice` is the survey they are made from, `sidewalk` is -Infinity off the sidewalks. */
@@ -67,7 +72,7 @@ export type City={
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],cameras=[]}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],cameras=[],only}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -81,13 +86,14 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const ground=rampGround(survey)
   const entrances=collectEntrances(ground)
   waterways(scene,water)
-  const walls=[...riverbanks(scene,historic.water,ground,mobile),...riverbanks(scene,water,ground,mobile,upstream)]
+  const overhead=overBridges(networks.flatMap(n=>n.bridges),ground)
+  const walls=[...riverbanks(scene,historic.water,ground,mobile,undefined,overhead),...riverbanks(scene,water,ground,mobile,upstream,overhead)]
   const bridges=crossings(scene,network.bridges,ground,mobile)
   const landmarks=addLandmarks(scene,ground)
-  const extra=addPlaces(scene,buildings,ground,undefined,mobile)
+  const extra=addPlaces(scene,buildings,ground,undefined,mobile,only)
   const shopEdges=addShops(scene,ground,extra.buildings)
   const fronts=frontiCentro(ground,extra.buildings,extra.obstacles,mobile)
-  addBuildings(scene,extra.buildings,ground,mobile,center,shopEdges,fronts)
+  addBuildings(scene,only?extra.buildings.filter(only):extra.buildings,ground,mobile,center,shopEdges,fronts)
   const sidewalk=sidewalks(scene,pavements,ground,mobile,bank).surface
   const outer=buildWest(scene,district,ground,mobile,sidewalk)
   // The sheet of the north reaches into Rende: those houses are drawn with the others of that district.
@@ -102,7 +108,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const covered=coveredGround(scene,ground,extraPaving), floored=coverReader(covered), open=openViews(cameras,ground)
   await terrain(scene,outer.terrain,[{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
-    {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,true)
+    {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z) || besideChurch(x,z) || besideCastle(x,z) || besideQuay(x,z),mobile,wet,true)
   addPaving(scene,ground)
   const structures:Obstacle[]=[...extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)})),
     ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures,...outskirts.structures]

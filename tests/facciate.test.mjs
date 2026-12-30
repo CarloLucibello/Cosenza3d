@@ -26,6 +26,19 @@ test('La camera delle facciate è quella del gioco', () => {
   }
 })
 
+test('Una foto con le verticali raddrizzate ha il centro ottico fuori dal mezzo, come nelle catture', () => {
+  const centro = [.51, 1.04], shifted = { ...camera, centro }, c = new PerspectiveCamera(camera.fov, size[0] / size[1], .4, 13500), [x, y, z, heading, pitch] = camera.pose
+  c.setViewOffset(...size, (.5 - centro[0]) * size[0], (.5 - centro[1]) * size[1], ...size)
+  c.position.set(x, y, z)
+  c.setRotationFromEuler(new Euler(...[pitch, -heading, camera.roll].map(MathUtils.degToRad), 'YXZ'))
+  c.updateMatrixWorld()
+  const { punto } = g.parete(muro), view = g.ottica(shifted, size), H = g.omografiaDaPosa(shifted, size, muro)
+  for (const p of punti) {
+    const v = new Vector3(...punto(p)).project(c), expected = [(1 + v.x) * size[0] / 2, (1 - v.y) * size[1] / 2]
+    for (const got of [view.pixel(punto(p)), g.applica(H, p)]) got.forEach((n, i) => near(n, expected[i], 1e-6))
+  }
+})
+
 test('L’omografia raddrizza il muro e riconosce una foto specchiata', () => {
   const H = g.omografiaDaPosa(camera, size, muro), coppie = punti.map(p => ({ muro: p, pixel: g.applica(H, p) }))
   const solved = g.omografia(coppie.slice(0, 4)), back = g.inversa(solved)

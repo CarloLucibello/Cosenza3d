@@ -10,13 +10,13 @@ import { LAMPS } from '../src/corso/arredo.ts'
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
   'Corpi bassi interni (est)': [724, 0], 'Palazzo crema con lesene grigie, Corso (est)': [1518.4, 0], 'Corpo orientale di 607a (est)': [788.6, 0],
-  'Annesso basso con terrazza e pergola, sotto la soletta (est)': [323.1, 0], 'Soletta bianca con balconi grigi (BNL)': [371.5, 0],
-  'Palazzo a corte (71ed), Corso (est)': [3678, 0], 'Corpi interni e corte (ovest A)': [1790.2, 0], 'Banca Intesa Sanpaolo (lame bianche)': [508.6, 0],
+  'Palazzo giallo con logge, Corso (est)': [694.6, 0], 'Soletta bianca a gabbie di balconi, Corso (est)': [3678, 0, 'Casa ocra a tre piani, Corso (est)'], 'Corpi interni e corte (ovest A)': [1790.2, 0], 'Banca Intesa Sanpaolo (lame bianche)': [508.6, 0],
   'Palazzo ovest (Corso) B2': [758, 0], 'Corpo alto retrostante (ovest C)': [470.1, 0], 'Corpi interni (ovest C)': [781, 0],
   'Torre olivastra con antenna (ovest)': [615.4, 0], 'Corpo retrostante (3980)': [1333.6, 0], 'Blocco bianco a balconi angolari': [700.6, 0],
   'Corpi retrostanti (e401)': [2244.9, 0], 'Corpi retrostanti (cb2f)': [1827.8, 0], 'Palazzo a nord-ovest (3a7f)': [961.8, 66],
   'Palazzo rosa con balconi rossi': [191.6, 0], 'Palazzo di mattoni con il negozio MANGO': [849.6, 0], 'Case basse a sud del palazzo MANGO': [967.9, 0],
   'Isolato bianco a ovest di Via Marini Serra': [1824, 0], 'Corpo retrostante sud (6eee)': [369.6, 0], 'Palazzo sulla salita (bbe9 B3)': [282.2, 0],
+  'Palazzo giallo con cantonale a bugne (eb5f)': [1153, 146.9, 'Ali sulla corte (eb5f)', 'Corpo alto oltre la corte (eb5f)', 'Corpo a est (eb5f)'],
   '6c28 nord': [1163.3, 0], '6c28 scala nord': [197.3, 0], '6c28 centro': [1426.1, 356],
 }
 const area = r => Math.abs(r.reduce((s, a, i) => { const b = r[(i + 1) % r.length]; return s + a[0] * b[1] - b[0] * a[1] }, 0)) / 2
@@ -24,8 +24,8 @@ const inside = ([x, z], r) => { let hit = false; for (let i = 0, j = r.length - 
 const palazzi = [sud, centro, nord].flatMap(b => b.palazzi)
 
 test('I contorni divisi lungo il LiDAR hanno lati di almeno 1 m, la stessa area di prima e nessuna sovrapposizione', () => {
-  for (const [name, [before, court]] of Object.entries(divided)) {
-    const parts = palazzi.filter(p => p.name === name || p.name.startsWith(name + ' (corpo'))
+  for (const [name, [before, court, ...others]] of Object.entries(divided)) {
+    const parts = palazzi.filter(p => p.name === name || p.name.startsWith(name + ' (corpo') || others.includes(p.name))
     assert.ok(parts.length >= 1, name)
     let total = 0
     for (const p of parts) {

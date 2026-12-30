@@ -250,29 +250,20 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.7 },
   },
-  // visto: webcam 2022 e foto 4 (bordo destro): intonaco bianco, zoccolo grigio-lilla, cornici ocra, persiane marroni, 2 piani sopra uno zoccolo di 5 m, balconi in ferro (sottofondo verde al secondo piano), tetto a padiglione in tegole; sul punto sud-ovest del contorno decc, davanti al palazzo giallo
+  // visto: foto 4 (bordo destro): due piani sopra uno zoccolo di 5 m, cornici, tetto a padiglione in tegole. Occupa tutto l'isolato fra Via Piave e il vicolo: nel LiDAR è un solo tetto, con la gronda a 13 m
   {
     name: 'Palazzo bianco con balconi verdi, angolo Via Piave (est)',
-    ring: [[-314.3, -670.2], [-308.4, -655.3], [-292.5, -661.3], [-298.4, -676.4]],
-    ground: 5.2, floor: 4.06, floors: 2,
+    ring: [[-301.6, -684.3], [-317.5, -678.4], [-314.3, -670.2], [-308.4, -655.3], [-292.5, -661.3], [-298.4, -676.4]],
+    ground: 5.2, floor: 3.9, floors: 2,
     look: { wall: '#ebe8e0', trim: '#cdb27a', base: '#aab0c4', shutters: '#6b4430', rail: 'iron', railColor: '#6a4a2a', bands: true, hood: true },
     sides: {
-      0: { shops: 'SSPSS', rows: ['BBBBB', 'BBBBB'] },
-      1: { shops: 'SSSS', rows: ['BBBB', 'BBBB'] },
+      0: { rear: true },
+      1: { run: 2, shops: 'SSPSSSPS', rows: ['BBBBBBBB', 'BBBBBBBB'] },
+      3: { shops: 'SSSS', rows: ['BBBB', 'BBBB'] },
+      4: { rear: true },
+      5: { rear: true },
     },
     roof: { kind: 'hip', color: '#b9593a', pitch: 0.3, over: 0.8 },
-  },
-  // visto: foto 4 (a destra) e webcam 2022: zoccolo di travertino a fasce (5 m), 3 piani gialli con colonne di balconi a sbalzo e pensiline bianche sul Corso; il fianco sud, su Via Piave, ha grandi finestre, una loggia aperta al secondo piano e la terrazza con ringhiera in alto; l'angolo sud-ovest sta circa 20 m a nord della punta del contorno EUBUCCO (misurato in foto 4, vedi scheda)
-  {
-    name: 'Palazzo giallo con logge, angolo Via Piave (est)',
-    ring: [[-301.6, -684.3], [-317.5, -678.4], [-314.3, -670.2], [-298.4, -676.4]],
-    ground: 5, floor: 3.03, floors: 3,
-    look: { wall: '#e0b04c', trim: '#ece5d2', base: '#c4bba8', rustic: true, shutters: null, blind: '#cdb98a', rail: 'bars', railColor: '#3a3d40', pilasters: '#ece5d2' },
-    sides: {
-      1: { shops: 'SSS', rows: ['BWBWB', 'BWBWB', 'BWBWB'] },
-      2: { shops: 'SSSS', rows: ['WWWW', 'WWLL', 'WWWW'] },
-    },
-    roof: { kind: 'flat', color: '#a8a49a', attic: 0.9 },
   },
   // ipotesi: tetti in tegole e lastrici grigi dietro la soletta
   {
@@ -329,24 +320,44 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.6 },
   },
-  // ipotesi: ortofoto: tetto piano con terrazza e pergola bianca all'angolo sud-ovest del lotto, 11 m di fronte; coerente con l'altezza e il passo dei piani della soletta in foto 4 (muro sud a circa 52 m dalla camera); nascosto dietro il palazzo giallo in foto 4, forse visibile in webcam 2022 (volume bianco basso a destra del muro cieco)
+  // visto: foto 4: travertino a fasce, tre piani gialli, quattro colonne di balconi fra pilastri crema con pensiline bianche. LiDAR: tetto piano a 16,6 m, terrazza a 13 m negli ultimi 4 m verso sud. Stimato: negozi nascosti dalla Cariatide, lato nord
   {
-    name: 'Annesso basso con terrazza e pergola, sotto la soletta (est)',
-    ring: [[-322.9, -693.3], [-318.7, -683.1], [-304.87, -688.26], [-307.54, -694.95], [-300.1, -697.92], [-301.75, -702.04]],
-    ground: 4.5, floor: 3.04, floors: 4,
-    look: { wall: '#e6e4dc', trim: '#c9c6bd', base: '#9a968e', shutters: null, blind: '#bdb7aa', rail: 'bars', railColor: '#c4c4c0' },
+    name: 'Palazzo giallo con logge, Corso (est)',
+    ring: [[-328.2, -706.1], [-320.22, -686.78], [-306.35, -691.96], [-307.54, -694.95], [-300.1, -697.92], [-301.75, -702.04], [-305.34, -700.56], [-310.16, -712.68]],
+    ground: 5.7, floor: 3.35, floors: 3, heights: [3.35, 3.35, 4.05],
+    look: { wall: '#ebb056', trim: '#ece5d2', base: '#c9c0b0', rustic: true, shutters: null, blind: '#7d5f45', rail: 'bars', railColor: '#a3a49c' },
     sides: {
-      0: { shops: 'SSS', rows: ['WWW'] },
-      1: { rear: true },
+      0: {
+        shops: '.S.S.P.S.', shopWidths: [1.9, 3.2, 1.25, 3.2, 1.25, 3.2, 1.25, 3.2, 2.45], shopOpenings: [0, 2.1, 0, 2.1, 0, 1.9, 0, 2.3, 0],
+        rows: ['.B.B.B.B.'], bayWidths: [1.9, 3.2, 1.25, 3.2, 1.25, 3.2, 1.25, 3.2, 2.45], openingWidths: [0, 1.6, 0, 1.6, 0, 1.6, 0, 1.6, 0],
+        balconyWidth: 3.1, balconyOut: 1.2,
+      },
+      1: { blank: true },
       2: { rear: true },
       3: { rear: true },
       4: { rear: true },
       5: { rear: true },
+      6: { rear: true },
+      7: { rear: true },
     },
-    roof: { kind: 'flat', color: '#a8a8a4', attic: 0.9 },
+    roof: { kind: 'flat', color: '#a8a49a', attic: 0.25 },
+  },
+  // visto: foto 4: due piani lisci sotto la terrazza, con la loggia d'angolo al secondo. Stimato: il lato sul vicolo oltre i primi 2 m
+  {
+    name: 'Palazzo giallo con logge, Corso (est) (corpo 2)',
+    ring: [[-320.22, -686.78], [-318.7, -683.1], [-304.87, -688.26], [-306.35, -691.96]],
+    ground: 5.7, floor: 3.35, floors: 2,
+    look: { wall: '#ebb056', trim: '#ece5d2', base: '#c9c0b0', rustic: true, shutters: null, blind: '#7d5f45', rail: 'bars', railColor: '#a3a49c', loggiaColor: '#e3e2da' },
+    sides: {
+      0: { shops: '.S.', shopWidths: [0.4, 2.4, 1.18], rows: ['.D.', '.L.'], bayWidths: [0.3, 2.5, 1.18], loggiaDepth: 1.3 },
+      1: { shops: '.S.W.', rows: ['..WWW', '.LWWW'], bayWidths: [0.35, 5, 3.1, 3.1, 3.2], loggiaDepth: 1.7 },
+      2: { rear: true },
+      3: { blank: true },
+    },
+    roof: { kind: 'flat', color: '#a8a49a', attic: 0.3 },
   },
   {
-    name: 'Annesso basso con terrazza e pergola, sotto la soletta (est) (corpo 2)',
+    name: 'Palazzo giallo con logge, Corso (est) (corpo 3)',
     ring: [[-295.28, -699.84], [-307.54, -694.95], [-304.87, -688.26], [-292.4, -692.9]],
     ground: 5.6, floor: 3, floors: 0,
     look: { wall: '#e6e4dc', trim: '#c9c6bd', base: '#9a968e', shutters: null, blind: '#bdb7aa', rail: 'bars', railColor: '#c4c4c0' },
@@ -359,7 +370,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#a8a8a4', attic: 0.9 },
   },
   {
-    name: 'Annesso basso con terrazza e pergola, sotto la soletta (est) (corpo 3)',
+    name: 'Palazzo giallo con logge, Corso (est) (corpo 4)',
     ring: [[-301.75, -702.04], [-300.1, -697.92], [-295.28, -699.84], [-297, -704]],
     ground: 5.5, floor: 3, floors: 0,
     look: { wall: '#e6e4dc', trim: '#c9c6bd', base: '#9a968e', shutters: null, blind: '#bdb7aa', rail: 'bars', railColor: '#c4c4c0' },
@@ -371,22 +382,8 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'flat', color: '#a8a8a4', attic: 0.9 },
   },
-  // visto: foto 4 e webcam 2022: 6 piani sopra uno zoccolo di negozi, intonaco bianco, balconi in cemento grigio chiaro tra lame bianche (4 campate sui 14 m di fronte che restano sopra l'annesso), grande muro cieco bianco a sud con l'insegna BNL a terra, antenne sul tetto
   {
-    name: 'Soletta bianca con balconi grigi (BNL)',
-    ring: [[-328.2, -706.1], [-322.9, -693.3], [-305.34, -700.56], [-310.16, -712.68]],
-    ground: 3.65, floor: 2.65, floors: 5,
-    look: { wall: '#e6e6e1', trim: '#b5b5b0', base: '#8f8c86', shutters: null, blind: '#bdb7aa', rail: 'bars', railColor: '#c4c4c0', pilasters: '#f0f0ec' },
-    sides: {
-      0: { shops: 'SSPS', rows: ['CCCC', 'CCCC', 'CCCC', 'CCCC', 'CCCC', 'CCCC'] },
-      1: { blank: true },
-      2: { rear: true },
-      3: { rear: true },
-    },
-    roof: { kind: 'flat', color: '#8f8f8b', attic: 0.9 },
-  },
-  {
-    name: 'Soletta bianca con balconi grigi (BNL) (corpo 2)',
+    name: 'Palazzo giallo con logge, Corso (est) (corpo 5)',
     ring: [[-310.16, -712.68], [-305.34, -700.56], [-297, -704], [-301.9, -715.7]],
     ground: 4.8, floor: 2.88, floors: 1,
     look: { wall: '#e6e6e1', trim: '#b5b5b0', base: '#8f8c86', shutters: null, blind: '#bdb7aa', rail: 'bars', railColor: '#c4c4c0', pilasters: '#f0f0ec' },
@@ -398,40 +395,41 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'flat', color: '#8f8f8b', attic: 0.9 },
   },
-  // stimato: foto 2 (a sinistra, in scorcio) e ortofoto: fronte lungo 75 m su zoccolo di travertino, balconi in ferro battuto, grande tetto piano con corte interna; piani e campate stimati
+  // visto: foto 4, foto 2 e foto notturna del luglio 2026: cinque piani sopra i negozi, due gabbie di balconi in cemento con una lama per piano, muro grigio sul Corso, testate cieche. LiDAR: tetto piano a 22 m per 51 m di fronte, gabbie a 3,5-14 e 28-40 m dallo spigolo sud. Stimato: le finestre fra le gabbie nascoste in foto, il lato sud oltre i primi 6 m
   {
-    name: 'Palazzo a corte (71ed), Corso (est)',
+    name: 'Soletta bianca a gabbie di balconi, Corso (est)',
     ring: [[-316.58, -780.34], [-304.21, -747.48], [-307.02, -746.43], [-328.54, -738.32], [-340.91, -771.18], [-352.94, -766.65], [-333.6, -719.5], [-288.1, -736.3], [-305.8, -784.4]],
-    ground: 5, floor: 3.64, floors: 5,
-    look: { wall: '#d8ae72', trim: '#ecdfc4', base: '#c7b393', rustic: true, shutters: null, blind: '#b79a68', rail: 'iron', railColor: '#2f2c2b', bands: true },
+    ground: 5.35, floor: 3.2, floors: 5, heights: [3.2, 3.2, 3.2, 3.2, 4.6],
+    look: { wall: '#dfe0df', trim: '#e9e9e4', base: '#a5a19b', shutters: null, blind: '#c9c6bd', rail: 'bars', railColor: '#c9cac6' },
     sides: {
       0: { rear: true },
       1: { rear: true },
       2: { rear: true },
       3: { rear: true },
-      4: { rear: true },
-      5: { shops: 'SPSSSSSPSSSSSS', rows: ['BWBWBWBWBWBWBW', 'WBWBWBWBWBWBWB', 'BWBWBWBWBWBWBW', 'WBWBWBWBWBWBWB', 'WWWWWWWWWWWWWW'] },
-      6: { rear: true },
+      4: { blank: true },
+      5: { wall: '#a9adb3', loggiaColor: '#b6b9bd', shops: 'SSPSSSSSPSSSSS', rows: ['DDDCCCDLD.CCCD'], bayWidths: [3.8, 3.8, 3.9, 4.1, 4.1, 4.1, 3.7, 3.3, 3, 3, 3.57, 3.57, 3.56, 3.46], balconyOut: 1.15 },
+      6: { shops: '.S.WWWWWWWW', shopWidths: [1.4, 3.6, 7.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5, 4.5], rows: ['.WWWWWWWWWW'], bayWidths: [12.5, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6, 3.6] },
       7: { rear: true },
       8: { rear: true },
     },
-    roof: { kind: 'flat', color: '#7d7d78', attic: 0.7 },
+    roof: { kind: 'flat', color: '#8f8f8b', attic: 0.3 },
   },
+  // visto: foto notturna del luglio 2026 e foto 2 (in scorcio): tre piani ocra con fasce, balconi in ferro ai primi due, testata nord cieca. LiDAR: gronda a 17 m. Stimate le campate
   {
-    name: 'Palazzo a corte (71ed), Corso (est) (corpo 2)',
+    name: 'Casa ocra a tre piani, Corso (est)',
     ring: [[-362.1, -789], [-352.94, -766.65], [-340.91, -771.18], [-349.32, -793.52]],
-    ground: 5, floor: 3.24, floors: 4,
-    look: { wall: '#d8ae72', trim: '#ecdfc4', base: '#c7b393', rustic: true, shutters: null, blind: '#b79a68', rail: 'iron', railColor: '#2f2c2b', bands: true },
+    ground: 5, floor: 3.95, floors: 3,
+    look: { wall: '#cb9d4e', trim: '#d8bb80', base: '#cbb084', shutters: null, blind: '#8a6a48', rail: 'iron', railColor: '#2f2c2b', bands: true, hood: true },
     sides: {
-      0: { shops: 'SSPSSSS', rows: ['WBWBWBW', 'BWBWBWB', 'WBWBWBW', 'BWBWBWB', 'WWWWWWW'] },
+      0: { shops: 'SSPSSS', rows: ['BBBBBB', 'BBBBBB', 'WWWWWW'] },
       1: { rear: true },
       2: { rear: true },
-      3: { rear: true },
+      3: { blank: true },
     },
-    roof: { kind: 'flat', color: '#7d7d78', attic: 0.7 },
+    roof: { kind: 'hip', color: '#b4583a', pitch: 0.22, over: 0.7 },
   },
   {
-    name: 'Palazzo a corte (71ed), Corso (est) (corpo 3)',
+    name: 'Soletta bianca a gabbie di balconi, Corso (est) (corpo 1)',
     ring: [[-315.7, -785.5], [-312.62, -786.84], [-314.8, -792.65], [-337.84, -783.97], [-335.3, -777.7], [-330.4, -779.5], [-329.1, -775.7], [-338.2, -772.49], [-325.73, -739.38], [-307.02, -746.43], [-319.39, -779.28], [-310.98, -782.5], [-314.2, -781.4]],
     ground: 5, floor: 3.09, floors: 1,
     look: { wall: '#d8ae72', trim: '#ecdfc4', base: '#c7b393', rustic: true, shutters: null, blind: '#b79a68', rail: 'iron', railColor: '#2f2c2b', bands: true },
@@ -453,7 +451,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#7d7d78', attic: 0.7 },
   },
   {
-    name: 'Palazzo a corte (71ed), Corso (est) (corpo 4)',
+    name: 'Soletta bianca a gabbie di balconi, Corso (est) (corpo 2)',
     ring: [[-342.72, -795.86], [-340.5, -790.26], [-337.84, -783.97], [-303.61, -796.86], [-307.3, -808.4]],
     ground: 5, floor: 4.12, floors: 3,
     look: { wall: '#d8ae72', trim: '#ecdfc4', base: '#c7b393', rustic: true, shutters: null, blind: '#b79a68', rail: 'iron', railColor: '#2f2c2b', bands: true },
@@ -467,7 +465,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'hip', color: '#7d7d78', pitch: 0.3, over: 0.7 },
   },
   {
-    name: 'Palazzo a corte (71ed), Corso (est) (corpo 5)',
+    name: 'Soletta bianca a gabbie di balconi, Corso (est) (corpo 3)',
     ring: [[-328.54, -738.32], [-325.73, -739.38], [-338.2, -772.49], [-339.6, -772], [-345.7, -788.3], [-340.5, -790.26], [-342.72, -795.86], [-349.32, -793.52]],
     ground: 5, floor: 2.66, floors: 2,
     look: { wall: '#d8ae72', trim: '#ecdfc4', base: '#c7b393', rustic: true, shutters: null, blind: '#b79a68', rail: 'iron', railColor: '#2f2c2b', bands: true },
@@ -483,7 +481,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#7d7d78', attic: 0.7 },
   },
   {
-    name: 'Palazzo a corte (71ed), Corso (est) (corpo 6)',
+    name: 'Soletta bianca a gabbie di balconi, Corso (est) (corpo 4)',
     ring: [[-319.39, -779.28], [-307.02, -746.43], [-304.21, -747.48], [-316.58, -780.34]],
     ground: 5, floor: 3.11, floors: 5,
     look: { wall: '#d8ae72', trim: '#ecdfc4', base: '#c7b393', rustic: true, shutters: null, blind: '#b79a68', rail: 'iron', railColor: '#2f2c2b', bands: true },
@@ -496,7 +494,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#7d7d78', attic: 0.7 },
   },
   {
-    name: 'Palazzo a corte (71ed), Corso (est) (corpo 7)',
+    name: 'Soletta bianca a gabbie di balconi, Corso (est) (corpo 5)',
     ring: [[-314.8, -792.65], [-312.62, -786.84], [-301.9, -791.5], [-303.61, -796.86]],
     ground: 5, floor: 3.9, floors: 2,
     look: { wall: '#d8ae72', trim: '#ecdfc4', base: '#c7b393', rustic: true, shutters: null, blind: '#b79a68', rail: 'iron', railColor: '#2f2c2b', bands: true },

@@ -38,6 +38,7 @@ export type Prospetto={
   top:Cima
   bands:boolean                // string course at every floor
   pilasters:boolean
+  pale:boolean                 // trims and plinth of pale stone instead of the colour of the wall
   sill:0|1|2                   // none, flat stone, projecting stone
   hood:0|1|2                   // none, flat lintel, moulded hood
   dirt:number                  // 0 clean … 7 neglected
@@ -62,6 +63,7 @@ export type Contesto={
   cieco?:boolean               // the wall looks at another wall within 8 m: a blind side may be most of it
   largaStrada?:number          // width of the street in front, metres
   tinta?:number                // shift of the tone shared by the street, -1…1
+  attesa?:boolean              // the street waits for its photographs: nothing about it changes
 }
 
 const clamp=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v))
@@ -135,7 +137,26 @@ function ritmo(c:Contesto,rand:()=>number,bays?:number):Ritmo {
 // ------------------------------------------------------------------------------------------------------------------------------
 // What the openings are
 
+// Counted on the photographs of scripts/colori_censimento.json, in percent. White louvres are held below their 8%: beside a dark window they read as holes.
+const TINTE_OSCURANTI:Record<Prospetto['shutter'],[number,number][]>={
+  persiane:[[1,76],[0,9],[6,7],[4,5],[5,2],[2,1]],
+  tapparelle:[[1,48],[5,10],[3,9],[4,11],[0,6],[2,6],[6,6],[7,4]],
+  nessuna:[[0,1]]
+}
+const PARAPETTI:Record<'B'|'C'|'D',[Balcone,number][]>={
+  B:[['pieno',45],['ferro',35],['barre',18],['vetro',2]],
+  C:[['pieno',76],['ferro',10],['barre',8],['mattoni',4],['vetro',2]],
+  D:[['pieno',70],['vetro',20],['barre',10]]
+}
+
 function balconyKind(c:Contesto,rand:()=>number):{kind:Balcone,depth:number} {
+  const old=balconyShape(c,rand)
+  if (c.attesa || c.era<=10 || c.era===11 && c.continuo) return old
+  // One kind for all the walls of a building. Those of brick have the solid pale parapets that break up their fronts.
+  return {...old,kind:c.famiglia==='mattoni'?'pieno':weighted(random(c.seme^0x2f6b),PARAPETTI[c.era===11?'B':c.era<=14?'C':'D'])}
+}
+
+function balconyShape(c:Contesto,rand:()=>number):{kind:Balcone,depth:number} {
   if (c.era<=9) return {kind:'pietra',depth:.8+rand()*.08}
   if (c.era<=10) return {kind:rand()<.35?'pietra':'ferro',depth:.85+rand()*.15}
   if (c.era<=11) return c.continuo?{kind:'pieno',depth:1.1+rand()*.15}:{kind:weighted(rand,[['barre',3],['ferro',2],['pieno',1]] as const),depth:1+rand()*.15}
@@ -222,12 +243,13 @@ function groundRow(c:Contesto,rand:()=>number,r:Ritmo):string {
 }
 
 /** Shifts the lightness and the hue a little: neighbours of one palette must not be equal. */
-export function varia(hex:string,rand:()=>number,tinta=0) {
+export function varia(hex:string,rand:()=>number,tinta=0,rosso=-1) {
   const n=parseInt(hex.slice(1),16), rgb=[n>>16&255,n>>8&255,n&255].map(v=>v/255)
   const max=Math.max(...rgb), min=Math.min(...rgb), l=(max+min)/2, d=max-min
   let h=0
   if (d) h=max===rgb[0]?((rgb[1]-rgb[2])/d+(rgb[1]<rgb[2]?6:0)):max===rgb[1]?(rgb[2]-rgb[0])/d+2:(rgb[0]-rgb[1])/d+4
-  h=(h/6+(rand()-.5)*.03+tinta*.03+1)%1
+  const own=h/6, moved=own+(rand()-.5)*.03+tinta*.03
+  h=((own<.2?Math.max(moved,Math.min(own,rosso)):moved)+1)%1 // `rosso` is the hue below which a warm plaster would turn mauve
   const s=clamp((l>.5?d/(2-max-min):d/(max+min))*(.85+rand()*.35),0,1), L=clamp(l+(rand()-.5)*.09+tinta*.04,.2,.93)
   const q=L<.5?L*(1+s):L+s-L*s, p=2*L-q
   const f=(t:number)=>{
@@ -244,11 +266,22 @@ function cima(rows:string[]):Cima {
   return last!==rows.at(-2) && [...last].every(l=>l==='W' || l==='N')?'attico':'normale'
 }
 
-const BRICKS=['#8f6c5d','#85695c','#977262','#8c6e5f','#80675b','#9c7867']
+/** Plain trims on a coloured wall: median of those read on the photographs. */
+export const PIETRA='#cbc4b8'
+const BRICKS=['#9f7765','#a07355','#9a6a54','#a58164','#9f7863','#a5836d','#906049','#986b55']
+const BRICKS_ATTESA=['#8f6c5d','#85695c','#977262','#8c6e5f','#80675b','#9c7867']
 /** The colour of the walls of a building, shared by the near walls and by the plain block that stands for them from afar. */
-export function coloreMuro(seme:number,muro:string,brick:boolean,tinta=0) {
-  const rand=random(seme)
-  return brick?varia(BRICKS[Math.floor(rand()*BRICKS.length)],rand,0):varia(muro,rand,tinta)
+export function coloreMuro(seme:number,muro:string,brick:boolean,tinta=0,attesa=false) {
+  const rand=random(seme), bricks=attesa?BRICKS_ATTESA:BRICKS
+  return brick?varia(bricks[Math.floor(rand()*bricks.length)],rand,0):varia(muro,rand,tinta,attesa?-1:.055)
+}
+
+/** Six coloured fronts out of ten before 1960 have trims of pale stone or paint, fewer later; on a pale wall they do not stand out. A strong tint always has them. */
+function guarnizioniChiare(c:Contesto,wall:string,brick:boolean) {
+  const n=parseInt(wall.slice(1),16), rgb=[n>>16&255,n>>8&255,n&255]
+  const spread=Math.max(...rgb)-Math.min(...rgb)
+  if (c.attesa || !brick && spread<44) return false
+  return !brick && spread>=52 || random(c.seme^0x51a7)()<(c.era<=10?.6:c.era<=12?.35:.2)
 }
 
 /** A wall invented from what is known of the building. The same context always gives the same wall. */
@@ -262,12 +295,13 @@ export function inventa(c:Contesto,bays?:number):Prospetto {
   const rows=upperRows(c,rand,r,floors)
   const {kind,depth}=balconyKind(c,rand)
   const old=c.era<=9, early=c.era<=10, modern=c.era>=13
-  const shutter=old?weighted(rand,[['persiane',6],['tapparelle',1]] as const):early?weighted(rand,[['persiane',3],['tapparelle',3]] as const):
+  const shutter=old?weighted(rand,[['persiane',6],['tapparelle',1]] as const):early?weighted(rand,[['persiane',c.attesa?3:1.5],['tapparelle',c.attesa?3:4.5]] as const):
     c.famiglia==='casa'?weighted(rand,[['persiane',3],['tapparelle',2]] as const):modern?weighted(rand,[['tapparelle',6],['nessuna',2]] as const):'tapparelle'
-  const wall=coloreMuro(c.seme,c.muro,brick,c.tinta)
+  const wall=coloreMuro(c.seme,c.muro,brick,c.tinta,c.attesa)
+  const drawn=rand()<.025?2:pick(rand,shutter==='persiane'?[0,0,0,0,1,1,1,4,5,7]:shutter==='tapparelle'?[1,1,3,3,4,4,5,5,6,3,7,4]:[0])
   return {
     side:c.tipo,wall,brick,bayWidths:r.widths,ground,rows,floors,stair:r.stair,
-    shutter,shutterColor:rand()<.025?2:pick(rand,shutter==='persiane'?[0,0,0,0,1,1,1,4,5,7]:shutter==='tapparelle'?[1,1,3,3,4,4,5,5,6,3,7,4]:[0]),frame:old?weighted(rand,[[1,2],[2,3],[0,1]] as const):modern?weighted(rand,[[0,3],[3,3],[1,1]] as const):weighted(rand,[[0,4],[1,2],[2,1],[3,1]] as const),
+    shutter,shutterColor:c.attesa?drawn:weighted(random(c.seme^0x7c15),TINTE_OSCURANTI[shutter]),frame:old?weighted(rand,[[1,2],[2,3],[0,1]] as const):modern?weighted(rand,[[0,3],[3,3],[1,1]] as const):weighted(rand,[[0,4],[1,2],[2,1],[3,1]] as const),
     balcony:kind,depth,
     plinth:old?weighted(rand,[['pietra',6],['fascia',3],['bugnato',c.tipo==='fronte' && random(c.seme)()<.25?2:0]] as const):
       early?weighted(rand,[['pietra',4],['fascia',3],['nessuno',1]] as const):
@@ -275,7 +309,7 @@ export function inventa(c:Contesto,bays?:number):Prospetto {
     plinthHeight:.4+Math.floor(rand()*4)*.2,
     cornice:old?'cornicione':early?weighted(rand,[['cornicione',3],['fascia',3]] as const):c.era<=12?weighted(rand,[['fascia',4],['parapetto',2],['nessuna',1]] as const):weighted(rand,[['parapetto',3],['nessuna',3],['fascia',1]] as const),
     top:cima(rows),
-    bands:brick || c.famiglia==='fasce' || early && rand()<.3,pilasters:c.era<=10 && c.tipo==='fronte' && rand()<.3 || c.famiglia==='casa' && rand()<.15,
+    bands:brick || c.famiglia==='fasce' || early && rand()<.3,pilasters:c.era<=10 && c.tipo==='fronte' && rand()<.3 || c.famiglia==='casa' && rand()<.15,pale:guarnizioniChiare(c,wall,brick),
     sill:old || early?2:c.era<=12?weighted(rand,[[1,3],[0,2],[2,1]] as const):weighted(rand,[[0,4],[1,2]] as const),
     hood:old?weighted(rand,[[2,3],[1,2]] as const):early?weighted(rand,[[1,3],[0,3],[2,1]] as const):weighted(rand,[[0,5],[1,1]] as const),
     dirt:clamp(Math.round((c.era<=9?5:c.era<=12?3:2)+(rand()-.5)*4+(c.tipo==='retro'?1.5:0)),0,7),
@@ -325,7 +359,8 @@ export const balconyCode=(b:Balcone)=>BALCONY.indexOf(b)
 export const plinthCode=(z:Zoccolo)=>PLINTH.indexOf(z)
 export const corniceCode=(c:Cornice)=>CORNICE.indexOf(c)
 const SHUTTER=['nessuna','persiane','tapparelle']
-export const shutterCode=(s:Prospetto['shutter'])=>SHUTTER.indexOf(s)
+/** Code 3 is for louvred shutters with a frame; walls that wait for their photographs keep the plain ones. */
+export const shutterCode=(s:Prospetto['shutter'],attesa=true)=>s==='persiane' && !attesa?3:SHUTTER.indexOf(s)
 export const upperCode=(letter:string)=>Math.max(0,UPPER.indexOf(letter))
 export const groundCode=(letter:string)=>Math.max(0,GROUND.indexOf(letter))
 

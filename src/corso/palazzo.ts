@@ -9,9 +9,10 @@ import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 import { localPhoto } from '../places/foto.ts'
 import { bilottiWall } from './bilotti-ovest.ts'
 import { cladding, kennedyWall, loggia, signboard } from './kennedy.ts'
+import { LETTERS, SIGNS, STOCK, WINDOWS, corners, region, vetrine } from './vetrine.ts'
 
 // `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
-type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy'|'bilotti',Batch>
+type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'clad'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy'|'bilotti'|'vetrine',Batch>
 export type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean, left?:Point, right?:Point }
 export type Opening={ from:number, to:number, low:number, high:number, kind:string, roller?:number, margin?:number }
 
@@ -99,12 +100,18 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
   return result
 }
 
+/** Painted shop windows, signs, awnings and stone ground floors for a shopping street. `lamps` are wall lamps that no awning may cross. */
+export type Street={ signs?:boolean, stone?:boolean, lamps?:number[][] }
+const white=new THREE.Color(1,1,1), cloths=['#cfc0a2','#ded3ba','#5d4030','#cfc0a2','#7a2a2e','#e4dcc8','#35503f']
+
 export class Mason {
-  skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch(),bilotti:makeBatch()}
+  skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),clad:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch(),bilotti:makeBatch(),vetrine:makeBatch()}
   signs=new THREE.Group()
+  shops=new Map<string,number>()
   finish?:THREE.Mesh
   detail:boolean
-  constructor(detail:boolean) { this.detail=detail }
+  street?:Street
+  constructor(detail:boolean,street?:Street) { this.detail=detail; this.street=street }
 
   piece({at}:Front,s:number) { return Math.max(0,Math.min(at.length-2,at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1)) }
   point(f:Front,s:number,y:number,out:number,k?:number,join=false):Vec {
@@ -140,6 +147,39 @@ export class Mason {
       if (foot<1) for (let i=start;i<batch.colors.length;i+=3) if (batch.positions[i+1]<low+.01) for (let j=0;j<3;j++) batch.colors[i+j]*=foot
     })
   }
+  /** A picture of the shopping street, laid from left to right across the front. */
+  picture(f:Front,from:number,to:number,low:number,high:number,out:number,kind:'window'|'sign',index:number,tint=white) {
+    this.pieces(f,from,to,(a,b,k,facing)=>{
+      const uv=corners(region(kind,index),(a-from)/(to-from),(b-from)/(to-from)), p=[this.point(f,a,low,out,k),this.point(f,b,low,out,k),this.point(f,b,high,out,k),this.point(f,a,high,out,k)]
+      tri(this.skin.vetrine,[p[0],p[1],p[2]],tint,facing,[uv[0],uv[1],uv[2]])
+      tri(this.skin.vetrine,[p[0],p[2],p[3]],tint,facing,[uv[0],uv[2],uv[3]])
+    })
+  }
+  /** Awning on arms with a scalloped valance: cloth, underside, sides open. */
+  awning(f:Front,from:number,to:number,y:number,color:THREE.Color,out=1.35,drop=.62) {
+    const {details}=this.skin, hem=.22
+    this.pieces(f,from,to,(a,b,k,facing)=>{
+      const p=this.point(f,a,y,.08,k), q=this.point(f,b,y,.08,k), r=this.point(f,b,y-drop,out,k), t=this.point(f,a,y-drop,out,k)
+      quad(details,p,q,r,t,color,up)
+      const n=this.detail?Math.max(1,Math.round((b-a)/.28)):0
+      if (!n) { quad(details,t,r,[r[0],r[1]-hem,r[2]],[t[0],t[1]-hem,t[2]],shade(color,.9),facing); return }
+      for (let i=0;i<n;i++) {
+        const u=this.point(f,a+(b-a)*i/n,y-drop,out,k), v=this.point(f,a+(b-a)*(i+1)/n,y-drop,out,k), m=[(u[0]+v[0])/2,y-drop-hem,(u[2]+v[2])/2] as Vec, low=(w:Vec):Vec=>[w[0],w[1]-hem*.62,w[2]]
+        quad(details,u,v,low(v),low(u),shade(color,.92),facing)
+        tri(details,[low(u),low(v),m],shade(color,.92),facing)
+      }
+    })
+    if (this.detail) for (const s of [from+.12,to-.12]) {
+      const [x,,z]=this.point(f,s,0,.06), [u,,v]=this.point(f,s,0,out-.04), n=f.normals[this.piece(f,s)]
+      quad(details,[x,y-.75,z],[x,y-.69,z],[u,y-drop-.02,v],[u,y-drop-.08,v],hex('#6d6b66'),[n[1],0,-n[0]])
+    }
+  }
+  /** The same awning rolled up on its tube, with the valance hanging. */
+  rolled(f:Front,from:number,to:number,y:number,color:THREE.Color) {
+    this.slab(f,from,to,y-.16,y,.34,hex('#dcdad3'))
+    this.pieces(f,from,to,(a,b,k,facing)=>quad(this.skin.details,this.point(f,a,y-.5,.33,k),this.point(f,b,y-.5,.33,k),this.point(f,b,y-.14,.33,k),this.point(f,a,y-.14,.33,k),color,facing))
+    for (const s of [from+.12,to-.12]) this.slab(f,s-.04,s+.04,y-.13,y-.03,.22,hex('#6d6b66'))
+  }
   /** Horizontal strip between two distances from the wall. */
   shelf(f:Front,from:number,to:number,y:number,near:number,far:number,color:THREE.Color,facing=up,batch=this.skin.details,join=false) {
     this.pieces(f,from,to,(a,b,k)=>quad(batch,this.point(f,a,y,near,k,join),this.point(f,b,y,near,k,join),this.point(f,b,y,far,k,join),this.point(f,a,y,far,k,join),color,facing))
@@ -158,13 +198,16 @@ export class Mason {
 
   railing(f:Front,from:number,to:number,y:number,out:number,look:Look,ends=true,join=false) {
     const kind=look.rail ?? 'bars', color=hex(look.railColor ?? (kind==='stone'?'#e6dcc8':kind==='solid'?look.wall:kind==='glass'?'#a9c4c9':'#34322f'))
-    const top=y+1, bottom=y+(kind==='solid'?1:look.railBase?.height ?? 0), {details,rails}=this.skin
-    if (bottom>y) {
+    const top=y+1, foot=y+(kind==='solid'?1:look.railBase?.height ?? 0), open=kind!=='solid' && look.railBase?.ends, bottom=open?y:foot, {details,rails}=this.skin
+    if (foot>y) {
       const base=kind==='solid'?color:hex(look.railBase!.color)
-      this.panel(details,f,from,to,y-.05,bottom,out,base,1,join)
-      this.panel(details,f,from,to,y,bottom,out-.1,shade(base,.86),1,join)
-      this.shelf(f,from,to,bottom,out-.1,out,base,up,details,join)
-      if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,y-.05,bottom,0,out,base,sign)
+      if (open) for (const [a,b] of [[from,from+.12],[to-.12,to]]) this.slab(f,a,b,y-.05,foot,out,base,true,join)
+      else {
+        this.panel(details,f,from,to,y-.05,bottom,out,base,1,join)
+        this.panel(details,f,from,to,y,bottom,out-.1,shade(base,.86),1,join)
+        this.shelf(f,from,to,bottom,out-.1,out,base,up,details,join)
+        if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,y-.05,bottom,0,out,base,sign)
+      }
     }
     if (kind==='solid') return
     const row=railRow[kind], v0=(3-row)/4+.012, v1=(4-row)/4-.012
@@ -174,7 +217,7 @@ export class Mason {
       tri(rails,[a,c,d],color,facing,[uv[0],uv[2],uv[3]])
     }
     this.pieces(f,from,to,(a,b,k,facing)=>sheet(this.point(f,a,bottom,out,k,join),this.point(f,b,bottom,out,k,join),b-a,facing))
-    if (ends && out>.3) for (const s of [from,to]) sheet(this.point(f,s,bottom,0),this.point(f,s,bottom,out),out,[f.normals[0][1],0,-f.normals[0][0]])
+    if (ends && out>.3) for (const s of [from,to]) sheet(this.point(f,s,foot,0),this.point(f,s,foot,out),out,[f.normals[0][1],0,-f.normals[0][0]])
     if (this.detail) {
       const thick=kind==='stone'?.16:.05
       this.panel(details,f,from,to,top-(kind==='stone'?.1:.02),top+.03,out+thick/2,color,1,join)
@@ -253,15 +296,28 @@ export class Mason {
       const usual=kind==='S'?Math.min(bay*.84,bay-.5):kind==='O'?Math.max(1,bay-(look.pier ?? .55)):kind==='A'?Math.min(2.6,bay*.7):kind==='Q'?Math.min(2.3,bay*.8):kind==='G' || kind==='H'?Math.min(3,bay*.78):kind==='P'?Math.min(1.7,bay*.6):kind==='F'?Math.min(1.7,bay*.55):Math.min(1.2,bay*.45)
       const measured=f.side.shopOpenings?.[i], wide=measured!==undefined && measured>0 && Number.isFinite(measured)?Math.min(measured,bay-.24):usual
       const from=middle-wide/2, to=middle+wide/2, [x,,z]=this.point(f,middle,0,.8)
-      const foot=Math.max(low+.6,ground(x,z),this.grade(f,from,to,ground)+.04)
+      const foot=this.street?Math.max(ground(x,z),this.grade(f,from,to,ground)+.04):Math.max(low+.6,ground(x,z),this.grade(f,from,to,ground)+.04)
       const head=Math.min(high-(kind==='F'?.85:.55),foot+(kind==='O'?Math.max(4.2,look.front ?? 0):kind==='P'?3:kind==='W'?2.7:kind==='F'?look.portal ?? 2.65:kind==='Q'?(look.front ?? 3.15)+.5:look.front ?? 3.15))-(kind==='A' || kind==='Q'?wide/2*.55:0)
       openings.push({from,to,low:kind==='W'?foot+1:foot,high:head,kind,margin:(bay-wide)/2})
     })
+    // Along a sloping street the lintels stay level, the thresholds follow the paving.
+    if (this.street) for (const kinds of ['SOG','AQ']) { const row=openings.filter(o=>kinds.includes(o.kind)), top=Math.min(high-.55,Math.max(...row.map(o=>o.high))); for (const o of row) o.high=top }
     let s=0
     const rustic=(a:number,b:number,y0:number,y1:number)=>{
       if (look.rustic && this.detail && b-a>.3) for (let y=Math.ceil(y0/.52)*.52;y<y1-.1;y+=.52) if (y>low) this.panel(details,f,a,b,y,y+.035,.012,shade(cladding,.62))
     }
-    const panels=look.brick?this.skin.brick:this.skin.panels
+    // Pale greys and creams are stone, stronger tints are painted plaster.
+    const stone=this.detail && this.street && this.street.stone!==false && !f.yard && look.base && (look.rustic || cladding.getHSL({h:0,s:0,l:0},THREE.SRGBColorSpace).s<.45)
+    const panels=look.brick?this.skin.brick:stone?this.skin.clad:this.skin.panels
+    const plinth=(a:number,b:number)=>{
+      if (!this.street || !this.detail || f.yard || b-a<.05) return
+      const tone=cladding.clone().lerp(hex('#6f6c66'),.55), n=Math.ceil((b-a)/3), h=.36
+      for (let i=0;i<n;i++) this.pieces(f,a+(b-a)*i/n,a+(b-a)*(i+1)/n,(p,q,k,facing)=>{
+        const at=(s:number,up:number,out:number):Vec=>{ const [x,,z]=this.point(f,s,0,.05,k); return this.point(f,s,ground(x,z)+up,out,k) }
+        quad(details,at(p,-.3,.04),at(q,-.3,.04),at(q,h,.04),at(p,h,.04),tone,facing)
+        quad(details,at(p,h,.04),at(q,h,.04),at(q,h+.02,0),at(p,h+.02,0),tone,up)
+      })
+    }
     const shopFinish=(o:Opening)=>{
       const board=signs[Math.floor(rand()*signs.length)], tone=rand()<.6?'#2d2e30':'#c9c7c0'
       const inside=rand()<.35?'#8d8169':panes[Math.floor(rand()*panes.length)]
@@ -271,7 +327,7 @@ export class Mason {
     }
     for (const o of [...openings,null]) {
       const end=o?o.from:f.length
-      if (end-s>.01) { this.panel(panels,f,s,end,bottom,high,0,cladding,.8); rustic(s,end,bottom,high-.3) }
+      if (end-s>.01) { this.panel(panels,f,s,end,bottom,high,0,cladding,.8); rustic(s,end,bottom,high-.3); plinth(s,end) }
       if (!o) break
       s=o.to
       if (o.high-o.low<(o.kind==='W'?.55:1.55)) {
@@ -284,6 +340,7 @@ export class Mason {
       }
       this.panel(panels,f,o.from,o.to,bottom,o.low,0,cladding,.8)
       this.panel(panels,f,o.from,o.to,o.high,high,0,cladding)
+      if (o.kind==='W') plinth(o.from,o.to)
       if (!look.brick) this.pane(f,o)
       if (o.kind==='W') { this.window(f,o,{...look,shutters:null,hood:false},rand,cladding); continue }
       const deep=o.kind==='O'?2.4:this.detail?.38:.05, side=shade(cladding,.8)
@@ -320,10 +377,13 @@ export class Mason {
         continue
       }
       const {board,tone,inside,sign,awning}=shopFinish(o), metal=hex(look.gate?'#2b2422':tone)
+      if (this.street && !f.side.fittings) { this.shop(f,o,look,deep,high,openings,sign); if (o.kind!=='A') continue }
+      else {
       this.panel(details,f,o.from,o.to,o.low,o.high,-deep,metal)
       const leaves=Math.max(1,Math.round((o.to-o.from)/1.25)), w=(o.to-o.from)/leaves
       const lit=hex(f.side.fittings==='kennedy' && o.to<f.length-1?o.from<4?'#958778':'#819197':look.gate?panes[3]:inside)
       for (let i=0;i<leaves;i++) this.panel(glass,f,o.from+i*w+.05,o.from+(i+1)*w-.05,o.low+.14,o.high-.08,-deep+.015,lit)
+      }
       if (o.kind==='A') {
         const middle=(o.from+o.to)/2, r=(o.to-o.from)/2, facing:Vec=[f.normals[0][0],0,f.normals[0][1]]
         const arc=(q:number,t:number,out:number):Vec=>this.point(f,middle+Math.cos(t)*q,o.high+Math.sin(t)*q*.55,out)
@@ -344,6 +404,30 @@ export class Mason {
         })
       }
     }
+  }
+
+  /** Painted window, and above it a sign or an awning. Two or three openings in a row belong to one shop. */
+  shop(f:Front,o:Opening,look:Look,deep:number,high:number,openings:Opening[],sign:boolean) {
+    const {details}=this.skin, street=this.street!, fronts=openings.filter(q=>'ASO'.includes(q.kind)), i=fronts.indexOf(o)
+    const [x0,z0]=f.points[0], own=(k:number)=>{ const r=random(Math.abs(Math.round(x0*13.7+z0*7.3))+k*101); r(); return r }
+    const span=2+Math.floor(own(-1)()*2), shop=Math.floor(i/span), r=own(shop), first=Math.floor(r()*WINDOWS), style=r(), cloth=r()
+    // Neighbouring shops never share a name.
+    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size, name=f.side.trade ?? turn*7%SIGNS
+    if (f.side.trade===undefined) this.shops.set(key,turn)
+    const middle=(o.from+o.to)/2, [mx,,mz]=this.point(f,middle,0,.62)
+    this.panel(details,f,o.from,o.to,o.low,o.high,-deep,hex('#4b4a47'))
+    this.picture(f,o.from+.03,o.to-.03,o.low+.1,o.high-.03,-deep+.02,'window',style>.84?(first+(i%span)*7)%WINDOWS:STOCK[name][i%span%STOCK[name].length],shade(white,.94+.12*own(shop*9+i)()))
+    if (o.kind==='A' || street.signs===false) { if (sign && o.kind!=='A') this.panel(details,f,o.from,o.to,o.high+.02,Math.min(high-.12,o.high+.55),.07,hex(signs[name%signs.length])); return }
+    const bay=openings.indexOf(o), chosen=f.side.shopAwnings?.[bay], free=!street.lamps?.some(([x,z])=>Math.hypot(x-mx,z-mz)<(o.to-o.from)/2+.55)
+    const color=chosen===undefined?(look.awning!==undefined && look.awning!==null && style<.5?look.awning:style<.24?cloths[Math.floor(cloth*cloths.length)]:null):chosen
+    if (color && (free || chosen)) { if (f.side.shopAwningsRolled) this.rolled(f,o.from-.08,o.to+.08,o.high+.1,hex(color)); else this.awning(f,o.from-.08,o.to+.08,o.high+.1,hex(color)); return }
+    const top=Math.min(high-.26,o.high+.56), low=o.high+.08
+    if (style>.84 || top-low<.26 || look.boards===false) return
+    const letters=name>=SIGNS-LETTERS
+    if (letters && i%span) return
+    const wide=Math.min(o.to-o.from,(top-low)*9), a=letters?middle-wide*.46:o.from, b=letters?middle+wide*.46:o.to
+    if (!letters) { this.slab(f,a,b,low,top,.1,hex('#6f6a62')) }
+    this.picture(f,a,b,low+(letters?.05:0),top,letters?.03:.106,'sign',name)
   }
 
   /** Segmental window between two heights, as over the shops of the old houses. */
@@ -415,6 +499,16 @@ export class Mason {
       }
       if (f.length-s>.01) this.panel(walls,f,s,f.length,y0,y1,0,wall)
     }
+    if (f.side.bayWalls && !photo) for (let i=0;i<n;i++) {
+      const own=f.side.bayWalls[i]; if (!own) continue
+      let s=at(i)
+      const color=hex(own)
+      for (const o of [...openings.filter(o=>o.from>=at(i) && o.to<=at(i+1)),null]) {
+        const end=o?o.from:at(i+1)
+        if (end-s>.02) this.panel(this.skin.walls,f,s,end,low,high,.012,color)
+        if (o) { this.panel(this.skin.walls,f,o.from,o.to,low,o.low,.012,color); this.panel(this.skin.walls,f,o.from,o.to,o.high,high,.012,color); s=o.to }
+      }
+    }
     if (joints && this.detail) for (let y=low+.3;y<high-.2;y+=.5) {
       let s=0
       for (const o of [...openings.filter(o=>o.low<y+.04 && o.high+.2>y),null]) {
@@ -463,7 +557,9 @@ export class Mason {
     const balcony=(from:number,to:number)=>{
       const a=Math.max(.02,from), b=Math.min(f.length-.02,to), out=measure(look.balconyOut,look.rail==='stone'?.95:1.05)
       const join=f.normals.length>1 && f.at.slice(1,-1).some(s=>s>a+1e-4 && s<b-1e-4)
+      if (look.waves) { this.waves(f,a,b,low,out,look); return }
       this.slab(f,a,b,low-.14,low+.02,out,slabColor,true,join)
+      if (look.brackets && this.detail) for (const s of b-a>4.4?[a+.3,(a+b)/2,b-.3]:[a+.3,b-.3]) this.bracket(f,s,low-.14,out*.82,slabColor)
       this.railing(f,a,b,low+.02,out-.06,look,true,join)
     }
     for (let i=0;i<n;i++) {
@@ -483,6 +579,28 @@ export class Mason {
   }
 
   /** A dark pane standing out of the shell, for the opening seen from afar: far enough in front of it not to flicker with it. */
+  /** Stone scroll under a balcony. */
+  bracket(f:Front,s:number,top:number,out:number,color:THREE.Color) {
+    const {details}=this.skin, h=.1, side:[number,number][]=[[0,top],[out,top],[out*.94,top-.13],[out*.5,top-.22],[out*.2,top-.46],[0,top-.52]], n=f.normals[this.piece(f,s)]
+    for (const e of [-1,1]) for (let i=1;i<side.length-1;i++) tri(details,[side[0],side[i],side[i+1]].map(([o,y])=>this.point(f,s+e*h,y,o)),shade(color,.9),[-n[1]*-e,0,n[0]*-e])
+    for (let i=1;i<side.length-1;i++) { const [o,y]=side[i], [p,z]=side[i+1]; quad(details,this.point(f,s-h,y,o),this.point(f,s+h,y,o),this.point(f,s+h,z,p),this.point(f,s-h,z,p),shade(color,.82),[n[0],-1.2,n[1]]) }
+  }
+
+  /** Balcony whose edge swells in petals of about `waves` metres: solid foot in the wall colour, iron bars above. */
+  waves(f:Front,from:number,to:number,low:number,out:number,look:Look) {
+    const {details,rails}=this.skin, petals=Math.max(1,Math.round((to-from)/look.waves!)), steps=this.detail?6:3, foot=look.railBase?.height ?? .45, base=hex(look.railBase?.color ?? look.wall), iron=hex(look.railColor ?? '#2c2c2a'), under=hex(look.slabs ?? '#cfc6b2')
+    const edge=Array.from({length:petals*steps+1},(_,i)=>{ const t=i%steps/steps; return { s:from+(to-from)*i/(petals*steps), o:out*.62+out*.5*Math.sin(Math.PI*t) } })
+    for (let i=1;i<edge.length;i++) {
+      const p=edge[i-1], q=edge[i], n=f.normals[this.piece(f,(p.s+q.s)/2)], v=(e:typeof p,y:number,o=e.o)=>this.point(f,e.s,y,o), d=(q.o-p.o)/(q.s-p.s), facing:Vec=[n[0]+n[1]*d,0,n[1]-n[0]*d]
+      quad(details,v(p,low-.12),v(q,low-.12),v(q,low+foot),v(p,low+foot),base,facing)
+      quad(details,v(p,low-.12,0),v(q,low-.12,0),v(q,low-.12),v(p,low-.12),under,down)
+      quad(details,v(p,low+.02,0),v(q,low+.02,0),v(q,low+.02),v(p,low+.02),shade(under,.9),up)
+      const a=v(p,low+foot), b=v(q,low+foot), c=v(q,low+1.02), e=v(p,low+1.02), v0=2/4+.012, v1=3/4-.012
+      tri(rails,[a,b,c],iron,facing,[[p.s,v0],[q.s,v0],[q.s,v1]]); tri(rails,[a,c,e],iron,facing,[[p.s,v0],[q.s,v1],[p.s,v1]])
+    }
+    for (const e of [edge[0],edge.at(-1)!]) { const n=f.normals[this.piece(f,e.s)], sign=e===edge[0]?-1:1; quad(details,this.point(f,e.s,low-.12,0),this.point(f,e.s,low-.12,e.o),this.point(f,e.s,low+foot,e.o),this.point(f,e.s,low+foot,0),base,[-n[1]*-sign,0,n[0]*-sign]) }
+  }
+
   pane(f:Front,o:Opening) {
     this.panel(this.skin.panes,f,o.from,o.to,o.low,o.high,.3,hex('#59626a'))
   }
@@ -737,9 +855,11 @@ function material(name:keyof Skin,aged:boolean) {
   const common={vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}
   const made=name==='walls'?weather(new THREE.MeshLambertMaterial(common),aged?'plaster':'render')
     :name==='brick'?weather(new THREE.MeshLambertMaterial(common),'brick')
+    :name==='clad'?weather(new THREE.MeshLambertMaterial(common),'stone')
     :name==='bilotti'?new THREE.MeshLambertMaterial({...common,map:localPhoto('bilotti-ceramica')})
     :name==='kennedy'?new THREE.MeshLambertMaterial({...common,map:cladding()})
     :name==='roofs'?weather(new THREE.MeshLambertMaterial({...common,map:surface('roof')}),'tiles')
+    :name==='vetrine'?new THREE.MeshPhongMaterial({...common,map:vetrine(),alphaTest:.45,specular:0x3a444b,shininess:60})
     :name==='glass'?new THREE.MeshPhongMaterial({...common,specular:0x8fa6b5,shininess:70})
     :name==='rails'?new THREE.MeshLambertMaterial({...common,map:lattice(),transparent:true,depthWrite:false})
     :new THREE.MeshLambertMaterial(common)
@@ -782,8 +902,8 @@ function lattice() {
 }
 
 /** With `aged` the plaster has the stains and the bare masonry of the old town. */
-export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far=mobile?230:900) {
-  const list=blocks.flatMap(b=>b.palazzi), mason=new Mason(!mobile), obstacles:Obstacle[]=[]
+export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far=mobile?230:900,street?:Street) {
+  const list=blocks.flatMap(b=>b.palazzi), mason=new Mason(!mobile,street), obstacles:Obstacle[]=[]
   for (const p of list) {
     const rand=seed(p.name), others=list.filter(q=>q!==p && !q.from).map(q=>q.ring)
     const level=p.street ?? p.ring.reduce((sum,q)=>sum+ground(...q),0)/p.ring.length
@@ -843,8 +963,8 @@ export function facadeGroup(mason:Mason,mobile:boolean,aged:boolean,far=mobile?2
       place('walls',coarse,{zone,beyond:far},false)
       continue
     }
-    const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='kennedy' || name==='bilotti'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
-    place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids')
+    const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='clad' || name==='kennedy' || name==='bilotti' || name==='vetrine'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
+    place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids' && name!=='vetrine')
   }
   if (mason.finish) {
     mason.finish.userData={zone,range:far}

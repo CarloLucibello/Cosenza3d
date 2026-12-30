@@ -20,7 +20,8 @@ const central:Reach=(x,z)=>contains(center,x,z,60)
 /** Upstream of the centre, with a short overlap. */
 export const upstream:Reach=(x,z)=>contains(eastTile,x,z) && z>-600 && !contains(center,x,z,56)
 
-export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground,mobile=false,within=central) {
+/** `deck` is the height of the bridges: a wall that would cross one stops at its sides and goes on lower, under it. */
+export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground,mobile=false,within=central,deck:Ground=()=>-Infinity) {
   const rand=random(3557)
   const squares=new Map<string,{full:Shell, rough:Shell}>(), obstacles:Obstacle[]=[]
   const plants:Plant[]=[], rocks:THREE.Matrix4[]=[], tint=new THREE.Color()
@@ -34,7 +35,10 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
     positions.push(...a,...b,...c,...a,...c,...d)
     for (let i=0;i<6;i++) colors.push(color.r,color.g,color.b)
   }
-  const quad=(to:Shell,a:Vec,b:Vec,c:Vec,d:Vec,hex:number)=>put(to,a,b,c,d,tint.setHex(hex).multiplyScalar(.93+rand()*.14))
+  const varied=()=>.93+rand()*.14
+  // Pieces added at a bridge do not draw from the sequence that also places rocks and plants.
+  let shade=varied
+  const quad=(to:Shell,a:Vec,b:Vec,c:Vec,d:Vec,hex:number)=>put(to,a,b,c,d,tint.setHex(hex).multiplyScalar(shade()))
   const cap=(rib:Vec[],{full,rough}=square(rib[0]))=>{
     quad(full,rib[0],rib[1],rib[8],rib[9],courses[1])
     quad(full,rib[1],rib[4],rib[5],rib[7],courses[3])
@@ -55,7 +59,7 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
   for (const river of rivers) for (const side of [-1,1]) {
     const busento=river.at(-1)!.along===0
     const insideFork=busento?side===1:side===-1
-    let previous:Vec[]|undefined
+    let previous:Vec[]|undefined, whole:Vec[]|undefined
     for (let i=1;i<river.length-1;i++) {
       const {x,z,half,y,along,walls}=river[i]
       if (!within(x,z)) continue
@@ -76,22 +80,40 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
           point(d-.06,h+.27),point(d-.11,h+.27),point(d+.51,h+.27),
           point(d+.51,h+.11),point(d+.43,h-.44),point(d+3.2,h-.44),point(d+3.2,y-.55)
         ]
-        if (previous) {
-          const to=square(rib[0])
-          for (let j=0;j<courses.length;j++) quad(to.full,previous[j],previous[j+1],rib[j+1],rib[j],courses[j])
-          if (run.length>stride || run.length>1 && (square(run.at(-1)![0])!==to || strays(rib))) flush()
-          run.push(rib)
-          const ring=[previous[0],previous[5],rib[5],rib[0]].map(([x,,z]):Point=>[x,z])
-          obstacles.push({ring,top:Math.max(previous[4][1],rib[4][1])})
-        } else {
-          cap(rib)
-          run=[rib]
+        const build=(rib:Vec[])=>{
+          if (previous) {
+            const to=square(rib[0])
+            for (let j=0;j<courses.length;j++) quad(to.full,previous[j],previous[j+1],rib[j+1],rib[j],courses[j])
+            if (run.length>stride || run.length>1 && (square(run.at(-1)![0])!==to || strays(rib))) flush()
+            run.push(rib)
+            const ring=[previous[0],previous[5],rib[5],rib[0]].map(([x,,z]):Point=>[x,z])
+            obstacles.push({ring,top:Math.max(previous[4][1],rib[4][1])})
+          } else {
+            cap(rib)
+            run=[rib]
+          }
+          previous=rib
         }
-        previous=rib
+        const below=(rib:Vec[])=>{ const [u,h,v]=rib[4], over=deck(u,v); return over>-Infinity && h>over-.8 ? over-1.3 : undefined }
+        const lowered=(rib:Vec[])=>{ const h=below(rib); return h===undefined ? rib : rib.map(([u,y,v]):Vec=>[u,Math.min(y,h),v]) }
+        if (previous && whole) for (let k=1,from=whole;k<=16;k++) {
+          const at=(t:number)=>from.map((p,j):Vec=>[mix(p[0],rib[j][0],t),mix(p[1],rib[j][1],t),mix(p[2],rib[j][2],t)])
+          const [last,next]=[at((k-1)/16),at(k/16)]
+          if ((below(last)===undefined)===(below(next)===undefined)) continue
+          shade=()=>1
+          build(lowered(last))
+          flush()
+          cap(lowered(last))
+          previous=undefined
+          build(lowered(next))
+          shade=varied
+        }
+        build(lowered(rib))
+        whole=rib
       } else if (previous) {
         flush()
         cap(previous)
-        previous=undefined
+        previous=whole=undefined
       }
       if (open || floor(half+2.6)<y-.1) continue
       if (Math.abs(x)<285 && z<180) {

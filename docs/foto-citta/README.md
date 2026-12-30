@@ -43,7 +43,7 @@ Prima di iniziare congela elenco dei fronti, metri visibili, foto di lavoro, fot
 |---|---|---|
 | **Lettore attuale** | La [Regia](../regia.md) | Legge un muro per gruppo di scatti. Restano fuori piano terra, logge e colori |
 | **Mappa metrica locale** | COLMAP, già provato sul [portale del Duomo](../duomo-fotogrammetria.md) | Aggancio a sagome e LiDAR, più muri per foto |
-| **Agente che si corregge** | [Passo 4](#4-lagente-che-si-corregge) | Il ciclo automatico e un’anteprima rapida |
+| **Agente che si corregge** | [Passo 4](#4-lagente-che-si-corregge) | Un comando per misurare le pose: a San Gaetano e al [Castello](../castello.md#foto-e-pose) il calcolo è ancora fatto con script di prova |
 | **Texture dalle serie** | [Passo 5](#5-texture-di-facciate-e-pavimenti), sulla geometria migliore | Raddrizzare fronti interi e piano stradale |
 
 Per la mappa metrica:
@@ -60,12 +60,71 @@ Conta i risultati su **tutti** i fronti ripresi, compresi quelli senza esito. Pe
 1. L’agente riceve sagoma, quote LiDAR, file che disegna il muro e foto del tratto, in copie senza GPS e con volti e targhe coperti.
 2. Scrive o corregge la scheda e cattura il gioco **dalla stessa camera della foto**. Una posa misurata ha lo stesso formato delle [coppie di confronto](../riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto): con `soloConfronto` non sposta gli alberi. Foto e cattura si sovrappongono, quindi uno spostamento si misura in metri. [Esempio a San Gaetano](prova.md#che-cosa-si-vede-con-la-camera-giusta)
 3. Elenca le differenze dalla più grande, corregge e ripete, entro un numero massimo di giri.
-4. Si confrontano la larghezza del muro con la sagoma e la gronda di un secondo edificio con il LiDAR. Se non tornano, la scheda si ferma. Il controllo va ricostruito dentro il ciclo. Se lo stesso scarto ricorre in più foto, il sospetto passa al modello.
+4. Si confrontano la larghezza del muro con la sagoma e la gronda di un secondo edificio con il LiDAR. Se non tornano, la scheda si ferma. Se lo stesso scarto ricorre in più foto, il sospetto passa al modello.
 5. Un secondo agente vede solo foto e catture, con la [traccia per la critica](../realismo.md#critica-indipendente), e decide se il risultato basta.
 
-Va ancora costruita un’anteprima del solo tratto: oggi ogni correzione richiede la [città completa](../blocchi.md), circa 80 secondi su arrakis per la sola versione da computer.
+### Un giro
+
+```sh
+npm run riferimenti -- --scarica chiesa-di-san-gaetano-cosenza-01     # la foto, una volta sola
+npm run ciclo -- gaetano-scala gaetano-piazza --nota "gronda e porta"
+npm run ciclo -- --registro gaetano-scala                             # tempi e scarti dei giri fatti
+```
+
+Il comando costruisce il [tratto](#anteprima-del-tratto), cattura il gioco dalla camera di ogni foto e scrive in `.cache/ciclo/<giro>/` foto, gioco e sovrapposizione affiancati. Un giro su San Gaetano dura circa 20 s. Con `DIST=<build>` cattura una build già pronta. `.cache/ciclo/giri.jsonl` conserva ora, commit, durata di ogni passaggio e scarti, da cui vengono i tempi dei rapporti.
+
+- **Posa misurata.** Se la foto è fra i [casi misurati](../verifica-fronti/isolati/README.md) si usa quella camera al posto dell’inquadratura del manifesto, e per ogni fronte si controllano larghezza e gronda. Un’incompatibilità ferma il fronte: niente quote, il motivo sullo schermo e uscita con codice 2. `--fronti id,id` limita il controllo.
+- **Posa stimata.** Restano le immagini, da giudicare a occhio. Nessuno scarto in metri. Vale anche per il Castello, le cui pose sono misurate ma che non ha una sagoma fra gli edifici: le sue quote stanno in [una prova a parte](../../tests/castello.test.mjs).
+- **Foto con le verticali raddrizzate.** L’asse ottico cade fuori dal centro. Indicalo nella camera come frazione della larghezza e dell’altezza, per esempio `"centro": [0.51, 1.04]`: lo usano catture, ciclo e rettifica.
+- **Quote annotate.** Nel caso misurato, `livelli` elenca per ogni fronte i punti da ritrovare nel modello, con il pixel nella foto originale:
+
+```json
+"livelli": [{ "nome": "Gronda", "punti": [{ "tipo": "cima", "pixel": [487, 424] }, { "tipo": "cima", "pixel": [990, 172] }] }]
+```
+
+| `tipo` | Che cosa cerca nel modello, sulla stessa verticale |
+|---|---|
+| `cima`, `cuspide` | Sommità del muro, punto in cui si incontrano le due falde |
+| `sporge`, `rientra` | Bordo in cui, salendo, la superficie viene più avanti o torna più indietro |
+| `piano` | Sommità di ciò che sta davanti al muro, come un pianerottolo |
+
+Più punti fanno una media, utile per il centro di un rosone o per una linea che in foto pende. Si cerca entro 1,5 m, o entro `finestra`. **Il bordo scelto può essere quello sbagliato**: le righe viola sul gioco mostrano dove è stato letto, quelle gialle la quota della foto. Una quota singola vale circa ±0,5 m, come spiega la [prova](prova.md#come-sono-state-misurate-le-quattro-pose).
+
+### Prima e dopo una strada
+
+```sh
+npm run prima-dopo -- "Corso Giuseppe Mazzini" <catture prima> <catture dopo> --modifiche modifiche.txt
+```
+
+Accetta gli stessi tratti di `npm run tratto` e due cartelle con viste dello stesso nome, da `ciclo`, `confronti` o `views.mjs`. La pagina, in `.cache/prima-dopo/<tratto>/index.html`, affianca foto e catture, elenca le modifiche (`--da <commit>` le prende dai titoli dei commit) e divide i metri di fronte in tre conteggi. Contano i muri di almeno 5 m rivolti a una via entro 25 m. Se il tratto è una via, solo i suoi.
+
+| Conteggio | Condizioni |
+|---|---|
+| **Verificati** | Posa misurata, larghezza e seconda gronda compatibili, e nell’ultimo giro tutte le quote annotate entro 0,5 m. Solo il tratto misurato del muro. Colori e aperture non sono compresi |
+| **Descritti a mano** | Modello scritto a mano o lettura approvata nella Regia, senza una delle condizioni sopra. Comprende le pose stimate e i lati che nessuna foto mostra |
+| **Stimati** | Tutto il resto, disegnato dal generatore |
+
+### Anteprima del tratto
+
+```sh
+npm run tratto -- gaetano-scala                      # coppia, luogo di src/places, via oppure x0,z0,x1,z1
+DIST=.cache/tratto/gaetano-scala npm run confronti -- gaetano-scala gaetano-piazza
+```
+
+Il comando scrive in `.cache/tratto/<nome>/` una build con il solo tratto, che `views.mjs` e `confronti.mjs` usano con `DIST`. Su arrakis servono circa 10 s per una piazza e 14 s per tutto Corso Mazzini, più 3–5 s per la cattura. La prima volta le tavole vanno codificate e ne servono una quindicina in più. `--margine` cambia i 90 m attorno al tratto, `--dist` la cartella, `--telefono` costruisce la versione da telefono al posto di quella da computer.
+
+Restano interi terreno, fiumi, strade, marciapiedi e alberi, quindi le quote dei modelli sono quelle vere. Che cosa manca:
+
+- le case oltre il margine sono blocchi semplici, senza i luoghi modellati a mano. Duomo, Castello e i luoghi senza sagome ci sono sempre;
+- oltre il margine mancano siepi e piazzali;
+- ciò che dal tratto è troppo lontano per vedersi, come arredi e balconi, è tolto: fuori dal tratto la scena è incompleta;
+- un albero può cambiare misura se nella zona mancante c'è un pavimento modellato, perché le misure si estraggono in ordine.
+
+A San Gaetano le catture del tratto e della città completa coincidono pixel per pixel, in piazza Kennedy differiscono nello 0,05% dei pixel. Prima della PR ricattura comunque sulla build completa.
 
 [Prova su cinque zone](cinque-zone.md) con foto del catalogo, critica indipendente e confronto dalle stesse inquadrature.
+
+[Castello, San Gaetano, Corso e ponti rifatti sulle foto](dalla-foto-al-gioco.md) con questi strumenti: giudizio alla cieca, metri contati, tempi e difetti rimasti.
 
 ## 5. Texture di facciate e pavimenti
 

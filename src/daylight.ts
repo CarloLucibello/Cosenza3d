@@ -173,12 +173,16 @@ const view=/* glsl */`
 `
 
 const occlusion=/* glsl */`
+  // Towards the side whose two pixels are in line with this one: the inverse of the depth is straight across a flat surface.
+  // The nearer neighbour alone would take the edge of a slab one centimetre high, seen from low down, for a wall. It decides on
+  // the bars of a window, too thin for two pixels.
   vec3 slope(vec2 uv,vec2 stepUV,vec3 p) {
-    vec3 a=p-pointAt(uv-stepUV), b=pointAt(uv+stepUV)-p;
-    return abs(a.z)<abs(b.z)?a:b;
+    vec4 d=-p.z/vec4(viewDepth(uv-stepUV),viewDepth(uv-2.*stepUV),viewDepth(uv+stepUV),viewDepth(uv+2.*stepUV));
+    vec2 miss=abs(2.*d.xz-d.yw-1.)+.25*abs(d.xz-1.);
+    float side=miss.x<miss.y?-1.:1.;
+    return side*(vec3((2.*(uv+side*stepUV)-1.)*inverseLens,-1.)*-p.z/(side<0.?d.x:d.z)-p);
   }
 
-  // Reconstruct from the nearer neighbour on each axis to keep silhouettes sharp.
   float occlusion(vec2 uv,vec3 p) {
     vec3 dx=slope(uv,vec2(pixel.x,0.),p), dy=slope(uv,vec2(0.,pixel.y),p);
     vec3 n=normalize(cross(dx,dy));

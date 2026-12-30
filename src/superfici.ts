@@ -5,15 +5,22 @@ import { patch } from './ricette.ts'
 export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
   material.onBeforeCompile=shader=>{
     shader.vertexShader='attribute float style; varying float vStyle; varying vec2 vStone;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vStyle=style; vStone=uv;')
+      // Two thousandths nearer to the eye, to win over the ground from afar. A polygon offset would grow with the slope and leave a
+      // step in the depths wherever the ground bends, which the ambient shade draws as a dark line.
+      .replace('#include <project_vertex>','#include <project_vertex>\n gl_Position=projectionMatrix*vec4(.998*mvPosition.xyz,1.);')
     shader.fragmentShader=`varying float vStyle; varying vec2 vStone;
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {
         bool arcs=vStyle>.5 && vStyle<1.5;
-        bool band=vStyle>6.5, seamless=vStyle>5.5 && !band;
-        bool setts=arcs || (vStyle>4.5 && !seamless && !band);
+        bool cord=vStyle>7.5, band=vStyle>6.5 && !cord, seamless=vStyle>5.5 && !band && !cord;
+        // Strips along a path, with x measured from their axis: a middle course between two edges of another stone.
+        float reach=abs(vStone.x)-(vStyle<8.5?.25:vStyle<9.5?.22:.16), blur=fwidth(vStone.x)+.001;
+        bool edging=cord && reach>0.;
+        if (cord) diffuseColor.rgb*=mix(vec3(1.),vStyle<8.5?vec3(.80,.70,.72):vStyle<9.5?vec3(2.45,2.3,1.9):vec3(2.15,2.2,2.1),smoothstep(-blur,blur,reach));
+        bool setts=arcs || (vStyle>4.5 && !seamless && !band && !cord) || (vStyle>9.5 && !edging);
         float worn=step(.2,fract(vStyle+.05));
-        vec2 size=setts?vec2(.1):band?vec2(1000.,.66):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
+        vec2 size=setts?vec2(.1):band||cord?vec2(1000.,vStyle<8.5 && edging?.38:.66):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
         vec2 q=vStone/size, pixel=fwidth(q);
         if (arcs) {
           // Circular courses with radial joints, staggered by half a stone.
@@ -22,8 +29,12 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
           q.x-=(fract(q.y)-.5)*x;
         }
         if (band) q.x=.5;
+        if (cord && !setts) {
+          q.x=min(.5,abs(reach)*1.8);
+          if (edging) q.y+=.37*sign(vStone.x);
+        }
         if (vStyle<2.5) q.x+=.5*mod(floor(q.y),2.);
-        float detail=1.-smoothstep(.32,1.35,max(pixel.x,pixel.y));
+        float detail=1.-smoothstep(.32,1.35,max(cord && !setts?0.:pixel.x,pixel.y));
         vec2 edge=.5-abs(fract(q)-.5);
         float chip=h21(floor(vStone*96.))-.5;
         float gap=min(edge.x,edge.y)+(setts?.045:.009)*chip;

@@ -1,8 +1,9 @@
 import * as THREE from 'three'
 import { instances, sectors, type Spot } from './instances.ts'
 import { weather } from './materials.ts'
-import { type Ground, type Network, type Point, type Obstacle, dist } from './geo.ts'
+import { type Ground, type Network, type Point, type Obstacle, dist, random } from './geo.ts'
 import { deckProfile, deckSurface, type Deck } from './walk/deck.ts'
+import { fromBridge, stairLevel, stairs } from './lungofiume.ts'
 
 type Vec = [number, number, number]
 type Batch = { positions: number[], colors: number[], indices: number[] }
@@ -103,7 +104,16 @@ function position(path: Path, s: number, offset: number, y: number): Vec {
   return [p.x,y,p.z]
 }
 
-function deck(batch: Batch, path: Path, yAt: (s:number)=>number, width: number, color: THREE.Color, thickness=0.68) {
+/** The walking surface, in lanes of different colours: it samples the deck every metre, as whoever walks on it does. */
+function deck(batch: Batch, path: Path, yAt: (s:number)=>number, lanes: [number,number,THREE.Color][]) {
+  const n = Math.ceil(path.length)
+  for (const [a,b,color] of lanes) for (let i=0;i<n;i++) {
+    const s0 = path.length*i/n, s1 = path.length*(i+1)/n
+    quad(batch,[position(path,s0,a,yAt(s0)),position(path,s0,b,yAt(s0)),position(path,s1,b,yAt(s1)),position(path,s1,a,yAt(s1))],color)
+  }
+}
+
+function slab(batch: Batch, path: Path, yAt: (s:number)=>number, width: number, color: THREE.Color, thickness=0.68) {
   const n = Math.ceil(path.length/1)
   for (let i=0;i<n;i++) {
     const s0 = path.length*i/n, s1 = path.length*(i+1)/n
@@ -146,26 +156,26 @@ function roundedPier(batch: Batch, path: Path, s: number, ground: Ground, top: n
   return top
 }
 
-function footprint(path: Path, halfWidth: number) {
-  const count = Math.max(2,Math.ceil(path.length/5))
+function footprint(path: Path, halfWidth: number, from=0) {
+  const span = path.length-from, count = Math.max(2,Math.ceil(span/5))
   const a:Point[] = [], b:Point[] = []
   for (let i=0;i<=count;i++) {
-    const p=path.at(path.length*i/count,-halfWidth); a.push([p.x,p.z])
-    const q=path.at(path.length*i/count,halfWidth); b.push([q.x,q.z])
+    const p=path.at(from+span*i/count,-halfWidth); a.push([p.x,p.z])
+    const q=path.at(from+span*i/count,halfWidth); b.push([q.x,q.z])
   }
   return [...a,...b.reverse()]
 }
 
-function customCollision(path:Path, yAt:(s:number)=>number, footprintWidth:number, extra:number):Obstacle {
+function customCollision(path:Path, yAt:(s:number)=>number, footprintWidth:number, extra:number, from=0):Obstacle {
   let top=-Infinity
   const steps=Math.ceil(path.length/0.5)
-  for(let i=0;i<=steps;i++) top=Math.max(top,yAt(path.length*i/steps))
-  return {ring:footprint(path,footprintWidth/2+0.65),top:top+extra}
+  for(let i=0;i<=steps;i++) top=Math.max(top,yAt(from+(path.length-from)*i/steps))
+  return {ring:footprint(path,footprintWidth/2+0.65,from),top:top+extra}
 }
 
 function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground, measured?:Point[]) {
   const path=line(points), w=Math.max(4.1,width+1.0), yAt=makeDeckY(path,ground,points,w,measured)
-  deck(batch,path,yAt,w,new THREE.Color('#66584b'))
+  slab(batch,path,yAt,w,new THREE.Color('#66584b'))
   const paint=new THREE.Color('#b5b0a6'), rust=new THREE.Color('#7b5442'), bars=[new THREE.Color('#8d7263'),new THREE.Color('#a09283'),new THREE.Color('#774f3e')]
   const sleeper=new THREE.Color('#645142'), rail=new THREE.Color('#3f4444'), stone=new THREE.Color('#aaa69a')
   const half=w/2-0.18, top=path.length
@@ -196,63 +206,233 @@ function railwayBridge(batch:Batch, points:Point[], width:number, ground:Ground,
   return customCollision(path,yAt,w,upper+0.4)
 }
 
-function archedBridge(batch:Batch, points:Point[], width:number, ground:Ground, spans:number, measured?:Point[]) {
-  const path=line(points), yAt=makeDeckY(path,ground,points,width,measured)
-  deck(batch,path,yAt,width,new THREE.Color('#9c988e'))
-  const stone=new THREE.Color('#b9b1a2'), stoneLight=new THREE.Color('#cec4b3'), stoneShade=new THREE.Color('#918a7f')
-  const deckUnder=0.68, halfSide=width*0.48, spring:number[]=[]
-  // The arches spring below the crown by their rise, which grows with the span when the deck stands high above the river.
-  const rise0=Math.min(6.5,Math.max(1,path.length/spans*0.2))
-  for(let i=0;i<=spans;i++) {
-    const s=path.length*i/spans, level=yAt(s)-2.15-rise0
-    if(i===0||i===spans) spring.push(Math.min(level,yAt(s)-0.78))
-    else {
-      const top=roundedPier(batch,path,s,ground,level+0.82,Math.min(3.1,path.length/spans*0.13),width*0.38+0.25,stone,18)
-      spring.push(top-0.82)
+/** A strip that follows the deck: its outer and inner faces, its top and, where it hangs, its underside. */
+function strip(batch:Batch, path:Path, yAt:(s:number)=>number, s0:number, s1:number, t:number, h0:number, h1:number, width:number, color:THREE.Color, step=6, underside=true) {
+  const n=Math.max(1,Math.ceil((s1-s0)/step)), a=t-width/2, b=t+width/2
+  const p=(s:number,t:number,h:number)=>position(path,s,t,yAt(s)+h)
+  for(let i=0;i<n;i++) {
+    const s=s0+(s1-s0)*i/n, e=s0+(s1-s0)*(i+1)/n
+    quad(batch,[p(s,a,h1),p(s,b,h1),p(e,b,h1),p(e,a,h1)],color)
+    for(const t of [a,b]) quad(batch,[p(s,t,h0),p(e,t,h0),p(e,t,h1),p(s,t,h1)],color)
+    if(underside) quad(batch,[p(s,a,h0),p(s,b,h0),p(e,b,h0),p(e,a,h0)],color)
+  }
+}
+
+/** A block between two heights above the deck, or above sea level when `yAt` is zero. */
+function block(batch:Batch, path:Path, yAt:(s:number)=>number, s0:number, s1:number, t:number, h0:number, h1:number, width:number, color:THREE.Color) {
+  strip(batch,path,yAt,s0,s1,t,h0,h1,width,color,Infinity)
+  for(const s of [s0,s1]) quad(batch,[position(path,s,t-width/2,yAt(s)+h0),position(path,s,t+width/2,yAt(s)+h0),position(path,s,t+width/2,yAt(s)+h1),position(path,s,t-width/2,yAt(s)+h1)],color)
+}
+
+/** A flat face of a bridge, t metres from its axis, drawn by distance and height. */
+function face(batch:Batch, path:Path, t:number, ring:Point[], holes:Point[][], color:THREE.Color) {
+  const flat=(r:Point[])=>r.map(p=>new THREE.Vector2(...p)), first=batch.positions.length/3
+  for(const [s,y] of [...ring,...holes.flat()]) vertex(batch,position(path,s,t,y),color)
+  for(const f of THREE.ShapeUtils.triangulateShape(flat(ring),holes.map(flat))) batch.indices.push(...f.map(i=>first+i))
+}
+
+/** An arc from (a, spring) to (b, spring) through the crown, moved outwards by `out`. */
+function arc(a:number, b:number, spring:number, crown:number, out=0, n=16):Point[] {
+  const half=(b-a)/2, rise=crown-spring, r=(half*half+rise*rise)/(2*rise), end=Math.asin(Math.min(1,half/r))*(rise>half?-1:1)+(rise>half?Math.PI:0)
+  return Array.from({length:n+1},(_,i)=>{ const w=-end+2*end*i/n; return [(a+b)/2+(r+out)*Math.sin(w),crown-r+(r+out)*Math.cos(w)] })
+}
+
+/** The surface between two lines drawn on the two sides of the bridge. */
+function vault(batch:Batch, path:Path, line:Point[], t0:number, t1:number, color:THREE.Color) {
+  for(let i=1;i<line.length;i++) {
+    const [[a,ya],[b,yb]]=[line[i-1],line[i]]
+    quad(batch,[position(path,a,t0,ya),position(path,b,t0,yb),position(path,b,t1,yb),position(path,a,t1,ya)],color)
+  }
+}
+
+/** A lathe of `n` sides around a vertical axis, through the given radii and heights. */
+function turned(batch:Batch, [x,,z]:Vec, profile:Point[], color:THREE.Color, n=6) {
+  const rings=profile.map(([r,y])=>Array.from({length:n},(_,i):Vec=>[x+r*Math.cos(2*Math.PI*i/n),y,z+r*Math.sin(2*Math.PI*i/n)]))
+  for(let k=1;k<rings.length;k++) for(let i=0;i<n;i++) quad(batch,[rings[k-1][i],rings[k-1][(i+1)%n],rings[k][(i+1)%n],rings[k][i]],color)
+}
+
+const castIron=new THREE.Color('#3d4644')
+
+/** A slender post `high` metres tall with a lantern hanging from a scrolled bracket on the side of the road, as on the Ponte Alarico. */
+function hangingLamp(batch:Batch, path:Path, yAt:(s:number)=>number, s:number, side:number, t:number, high:number, foot:number) {
+  const y=yAt(s)+foot, p=(out:number,h:number)=>position(path,s,side*(t-out),y+h), glass=new THREE.Color('#aebbb0')
+  turned(batch,p(0,0),[[.2,y],[.16,y+.35],[.09,y+.5],[.08,y+2.6],[.11,y+2.7],[.06,y+2.8],[.045,y+high-.35],[.08,y+high-.28],[.035,y+high-.2],[.05,y+high-.1],[0,y+high]],castIron)
+  const arm:Point[]=[[0,high-1.25],[.25,high-.98],[.6,high-.86],[.95,high-.98],[1.2,high-1.28],[1.38,high-1.5]]
+  for(let i=1;i<arm.length;i++) beam(batch,p(...arm[i-1]),p(...arm[i]),.045,.055,castIron)
+  const curl=Array.from({length:6},(_,i):Point=>[.34+.2*Math.cos(i*1.05),high-1.2+.2*Math.sin(i*1.05)])
+  for(let i=1;i<6;i++) beam(batch,p(...curl[i-1]),p(...curl[i]),.03,.035,castIron)
+  const at=p(1.38,0), h=y+high-1.5
+  turned(batch,at,[[.03,h],[.05,h-.12],[.14,h-.2],[.33,h-.4]],castIron)
+  turned(batch,at,[[.3,h-.4],[.15,h-.95]],glass)
+  turned(batch,at,[[.17,h-.93],[.08,h-1.03],[0,h-1.12]],castIron)
+}
+
+/** The lamp on the parapet of the Ponte dei Pignatari: a turned post and, on two curved arms, a flat lantern. */
+function standingLamp(batch:Batch, path:Path, yAt:(s:number)=>number, s:number, t:number, foot:number) {
+  const y=yAt(s)+foot, p=(along:number,h:number)=>position(path,s+along,t,y+h)
+  turned(batch,p(0,0),[[.17,y],[.15,y+.1],[.08,y+.2],[.085,y+.55],[.05,y+.68],[.042,y+1.95],[.08,y+2.02],[.03,y+2.1],[.05,y+2.2],[.02,y+2.26]],castIron)
+  const arm:Point[]=[[0,2.22],[.13,2.3],[.19,2.46],[.21,2.7]]
+  for(const side of [-1,1]) for(let i=1;i<arm.length;i++) beam(batch,p(side*arm[i-1][0],arm[i-1][1]),p(side*arm[i][0],arm[i][1]),.03,.035,castIron)
+  turned(batch,p(0,0),[[.19,y+2.64],[.25,y+2.7],[.19,y+2.86],[.07,y+2.93],[.04,y+3],[0,y+3.06]],castIron,8)
+  turned(batch,p(0,0),[[0,y+2.62],[.19,y+2.64]],new THREE.Color('#d6d3c6'),8)
+}
+
+/** Slabs in rows across the deck, with staggered joints. The rows follow the measured levels. */
+function slabs(batch:Batch, path:Path, yAt:(s:number)=>number, t0:number, t1:number, raised:number, size:number, color:THREE.Color, end=path.length) {
+  const rand=random(Math.round((t0+20)*100)), rows=Math.round(end/.5), n=Math.max(1,Math.round((t1-t0)/size)), wide=(t1-t0)/n, joint=.008, tint=new THREE.Color()
+  const flat=(s0:number,s1:number,a:number,b:number,h:number,c:THREE.Color)=>quad(batch,[position(path,s0,a,yAt(s0)+h),position(path,s0,b,yAt(s0)+h),position(path,s1,b,yAt(s1)+h),position(path,s1,a,yAt(s1)+h)],c)
+  const under=color.clone().multiplyScalar(.45)
+  for(let s=0;s<Math.ceil(end);s++) flat(s*end/Math.ceil(end),(s+1)*end/Math.ceil(end),t0,t1,raised-.014,under)
+  for(let k=0;k<rows;k++) {
+    const s0=end*k/rows+joint, s1=end*(k+1)/rows-joint, shift=k%2?wide/2:0
+    for(let i=0;i<=n;i++) {
+      const a=Math.max(t0,t0+i*wide-shift+joint), b=Math.min(t1,t0+(i+1)*wide-shift-joint)
+      if(b-a>.05) flat(s0,s1,a,b,raised,tint.copy(color).multiplyScalar(.9+.2*rand()))
     }
   }
+}
 
-  for(let span=0;span<spans;span++) {
-    const s0=path.length*span/spans, s1=path.length*(span+1)/spans
-    const count=Math.ceil((s1-s0)/1.9)
-    const t0=spring[span], t1=spring[span+1]
-    let rise=rise0
-    for(const f of [0.2,0.35,0.5,0.65,0.8]) {
-      const s=s0+(s1-s0)*f, base=t0+(t1-t0)*f, sine=Math.sin(Math.PI*f)
-      rise=Math.min(rise,(yAt(s)-1.15-base)/sine)
-    }
-    rise=Math.max(0.35,rise)
-    const inner=(s:number)=>t0+(t1-t0)*(s-s0)/(s1-s0)+rise*Math.sin(Math.PI*(s-s0)/(s1-s0))
-    const outer=(s:number)=>inner(s)+1.0
-    for(let j=0;j<count;j++) {
-      const a=s0+(s1-s0)*j/count, b=s0+(s1-s0)*(j+1)/count
-      for(const side of [-1,1]) {
-        const t=side*halfSide
-        const i0=position(path,a,t,inner(a)), i1=position(path,b,t,inner(b))
-        const o0=position(path,a,t,outer(a)), o1=position(path,b,t,outer(b))
-        const u0=position(path,a,t,yAt(a)-deckUnder), u1=position(path,b,t,yAt(b)-deckUnder)
-        quad(batch,[i0,i1,o1,o0],j%4===0?stoneLight:stone)
-        if(yAt(a)-deckUnder>outer(a)+0.03 && yAt(b)-deckUnder>outer(b)+0.03) quad(batch,[o0,o1,u1,u0],j%3===0?stoneShade:stone)
-      }
-      const oNear0=position(path,a,-halfSide,outer(a)), oFar0=position(path,a,halfSide,outer(a))
-      const oNear1=position(path,b,-halfSide,outer(b)), oFar1=position(path,b,halfSide,outer(b))
-      const iNear0=position(path,a,-halfSide,inner(a)), iFar0=position(path,a,halfSide,inner(a))
-      const iNear1=position(path,b,-halfSide,inner(b)), iFar1=position(path,b,halfSide,inner(b))
-      quad(batch,[oNear0,oFar0,oFar1,oNear1],stoneLight)
-      quad(batch,[iNear1,iFar1,iFar0,iNear0],stoneShade)
-    }
-  }
+const level=()=>0
 
+/**
+ * Three arches of 28 m with round openings over the piers, and a small one at the western end. Distances from the eastern end and
+ * heights were read on the photographs of 2024 and 2013, with the deck of the LiDAR as reference: see docs/ponti.md.
+ */
+function alarico(batch:Batch, metal:Batch, points:Point[], width:number, ground:Ground, measured?:Point[]):Obstacle[] {
+  const path=line(points), yAt=makeDeckY(path,ground,points,width,measured), end=path.length
+  const stone=new THREE.Color('#c1a682'), grey=new THREE.Color('#a19a8e'), dark=new THREE.Color('#544f47'), old=new THREE.Color('#7f786d')
+  const worn=new THREE.Color('#7f7462'), granite=new THREE.Color('#aaa59a'), iron=new THREE.Color('#71817d'), slabs=new THREE.Color('#8c8a85'), kerb=new THREE.Color('#c2beb3')
+  const o=6.05, low=226.5, spring=229.5, crown=236.5, pitch=32.95, spans=[0,1,2].map(i=>[5.95+i*pitch,34.1+i*pitch]), piers=[36.5,69.5]
+  const small:Point=[107.9,116.3], road=o-1.5
+  deck(batch,path,yAt,[[-o,-road,slabs],[-road,-road+.3,kerb],[-road+.3,road-.3,new THREE.Color('#6d6c69')],[road-.3,road,kerb],[road,o,slabs]])
+
+  const arches=spans.map(([a,b])=>arc(a,b,spring,crown)), minor=arc(...small,232.7,236.9,0,10)
+  const jambs:Point[][]=[[[small[0],low],minor[0]],[minor.at(-1)!,[small[1],low]],[[spans[0][0],low],arches[0][0]],[arches[2].at(-1)!,[spans[2][1],low]]]
+  for(const curve of [...arches,minor]) vault(batch,path,curve,-o,o,dark)
+  for(const jamb of jambs) vault(batch,path,jamb,-o,o,grey)
+  for(const s of [0,end]) quad(batch,[position(path,s,-o,low),position(path,s,o,low),position(path,s,o,yAt(s)),position(path,s,-o,yAt(s))],stone)
+  const circle=(s:number,r:number):Point[]=>Array.from({length:18},(_,i)=>[s+r*Math.cos(i*Math.PI/9),234.3+r*Math.sin(i*Math.PI/9)])
+  for(const s of piers) { const ring=circle(s,1.55); vault(batch,path,[...ring,ring[0]],-o,o,dark) }
+
+  const top=Array.from({length:22},(_,i):Point=>[end*i/21,yAt(end*i/21)-.35])
+  const profile:Point[]=[...top,[end,low],[small[1],low],...minor.slice().reverse(),[small[0],low],[spans[2][1],low],...arches.slice().reverse().flatMap(a=>a.slice().reverse()),[spans[0][0],low],[0,low]]
   for(const side of [-1,1]) {
-    const t=side*(width/2-0.22), railY=(s:number)=>yAt(s)+0.72
-    beam(batch,position(path,0,t,yAt(0)+0.24),position(path,path.length,t,yAt(path.length)+0.24),0.45,0.42,stoneShade)
-    beam(batch,position(path,0,t,railY(0)),position(path,path.length,t,railY(path.length)),0.34,0.32,stoneLight)
-    for(let s=0;s<=path.length;s+=3.8) {
-      const y=yAt(s)
-      beam(batch,position(path,s,t,y+0.32),position(path,s,t,y+0.72),0.3,0.55,stone)
+    face(batch,path,side*o,profile,piers.map(s=>circle(s,1.55)),stone)
+    const proud=side*(o+.07)
+    for(const [i,[a,b]] of spans.entries()) face(batch,path,proud,[...arches[i],...arc(a,b,spring,crown,1.2).reverse()],[],grey)
+    face(batch,path,proud,[...minor,...arc(...small,232.7,236.9,.45,10).reverse()],[],grey)
+    for(const s of piers) face(batch,path,proud,circle(s,1.95),[circle(s,1.55)],grey)
+    strip(batch,path,yAt,0,end,side*(o+.12),-.42,-.05,.5,old)
+    // Parapet of ashlar blocks, joined by a low wall with two tubes, all under a granite coping.
+    const t=side*(o-.02)
+    strip(batch,path,yAt,0,100.8,t,-.05,.52,.36,worn,6,false)
+    strip(batch,path,yAt,0,100.8,t,.52,.62,.44,granite,6,false)
+    for(const [a,b] of [...Array.from({length:15},(_,k)=>[1.1+6.68*k,4.45+6.68*k]),[100.8,end]]) {
+      block(batch,path,yAt,a,b,t,a>100?-.05:.55,1.24,.42,worn)
+      block(batch,path,yAt,a-.04,Math.min(end,b+.04),t,1.24,1.36,.5,granite)
     }
+    for(const h of [.8,1.1]) strip(metal,path,yAt,1.1,100.8,t,h,h+.1,.1,iron,12,false)
+    for(let k=0;k<15;k++) for(const s of [5.56,6.67]) block(metal,path,yAt,s+6.68*k-.03,s+6.68*k+.03,t,.6,1.15,.06,iron)
+    for(const s of [2,36.5,69.5,104]) hangingLamp(metal,path,yAt,s,side,o-.02,8.6,1.36)
   }
-  return customCollision(path,yAt,width,1.35)
+
+  const obstacles=[customCollision(path,yAt,width,1.45)]
+  for(const s of piers) {
+    // Piers with pointed noses, a cornice and half a pyramid leaning on the wall above.
+    const plan=(grow:number):Point[]=>[[s-2.95-grow,-o],[s,-8.9-grow*1.4],[s+2.95+grow,-o],[s+2.95+grow,o],[s,8.9+grow*1.4],[s-2.95-grow,o]]
+    const ring=(grow:number,y:number)=>plan(grow).map(([s,t])=>position(path,s,t,y))
+    const bed=Math.min(...ring(.3,0).map(([x,,z])=>ground(x,z)))-.6
+    const rings=[ring(.3,bed),ring(0,spring-.4),ring(.18,spring-.4),ring(.18,spring)]
+    for(let k=1;k<4;k++) for(let i=0;i<6;i++) quad(batch,[rings[k-1][i],rings[k-1][(i+1)%6],rings[k][(i+1)%6],rings[k][i]],grey)
+    const cap=rings[3], first=batch.positions.length/3
+    for(const p of cap) vertex(batch,p,grey)
+    for(let i=1;i<5;i++) batch.indices.push(first,first+i,first+i+1)
+    for(const [side,i] of [[-1,0],[1,3]]) for(const k of [i,i+1]) {
+      const v=[ring(0,spring)[k],ring(0,spring)[k+1],position(path,s,side*o,230.95)].map(p=>vertex(batch,p,grey))
+      batch.indices.push(...v)
+    }
+    obstacles.push({ring:plan(.3).map(([s,t])=>{ const {x,z}=path.at(s,t); return [x,z] }),top:230.95})
+  }
+  return obstacles
+}
+
+/**
+ * Concrete arch, probably of 1914, with columns on its back, between a span towards the wall of the right bank and one over the street of the
+ * left bank. The posts of the parapet mark a module of 2.25 m, on which everything else falls: see docs/ponti.md.
+ */
+function pignatari(batch:Batch, bollards:THREE.Vector3[], points:Point[], width:number, ground:Ground, measured?:Point[]):Obstacle[] {
+  const path=line(points), yAt=makeDeckY(path,ground,points,width,measured), end=path.length
+  const pale=new THREE.Color('#b8b4aa'), shade=new THREE.Color('#9f9b92'), dark=new THREE.Color('#77746c'), iron=new THREE.Color('#4b4f4e')
+  const module=2.25, first=20.5, at=(i:number)=>first+module*i, start=at(-3), o=width/2+.05, spring=232.25, thick=.72
+  // Dark slabs, and beside them two pavements 12 cm higher behind a pale kerb. Whoever walks is halfway between the two.
+  const road=1.55, kerb=.28, step=.06, lane=new THREE.Color('#6f6e70'), walk=new THREE.Color('#858489'), stone=new THREE.Color('#b9b4a8')
+  slabs(batch,path,yAt,-road,road,-step,.9,lane)
+  for(const side of [-1,1]) {
+    const [a,b]=[road+kerb,o-.1].map(t=>t*side).sort((a,b)=>a-b)
+    slabs(batch,path,yAt,a,b,step,.8,walk)
+    strip(batch,path,yAt,0,end,side*(road+kerb/2),-step-.02,step+.01,kerb,stone,1,false)
+    for(let i=-6;i<26;i++) { const s=at(0)+module/2*(i+.5); if(s>.6 && s<end-.6) bollards.push(new THREE.Vector3(...position(path,s,side*(road+kerb+.12),yAt(s)+step))) }
+  }
+  strip(batch,path,yAt,start,end,0,-.75,-.7,width,dark)
+  // Threshold between the end of the deck and the street, over the step of the ground.
+  const sill=[[end,-o],[end,o],[end+1.8,o],[end+1.8,-o]].map(([s,w]):Vec=>{ const [x,z]=fromBridge(s,w); return [x,s>end?Math.max(ground(x,z)+.02,yAt(end)-.3):yAt(end)-step,z] }) as [Vec,Vec,Vec,Vec]
+  quad(batch,sill,lane)
+
+  const a=at(0)+.78, b=at(10)-.88, crown=yAt(at(5))-1.55, under=arc(a,b,spring,crown), back=arc(a,b,spring,crown,thick)
+  vault(batch,path,under,-o+.05,o-.05,dark)
+  vault(batch,path,back,-o+.05,o-.05,shade)
+  const backAt=(s:number)=>{ const i=Math.max(1,back.findIndex(p=>p[0]>=s)), [p,q]=[back[i-1],back[i]]; return p[1]+(q[1]-p[1])*(s-p[0])/(q[0]-p[0]) }
+  for(const side of [-1,1]) {
+    face(batch,path,side*(o-.05),[...under,...back.slice().reverse()],[],pale)
+    face(batch,path,side*(o-.02),[...arc(a,b,spring,crown,.5),...back.slice().reverse()],[],pale)
+    strip(batch,path,yAt,start,end,side*(o-.2),-1.22,-.3,.4,pale)
+    strip(batch,path,yAt,start,end,side*(o+.05),-.34,.14,.46,pale)
+    for(const i of [1,2,3,8,9]) {
+      const s=at(i), y=(h:number)=>yAt(s)+h
+      block(batch,path,level,s-.24,s+.24,side*(o-.26),backAt(s)-.3,y(-1.2),.44,pale)
+      if(i!==3) block(batch,path,level,s-.31,s+.31,side*(o-.26),y(-1.42),y(-1.2),.56,pale)
+    }
+    for(const s of [at(0)+.15,at(10)+.05]) {
+      const y=yAt(s)-1.2
+      block(batch,path,level,s-.52,s+.52,side*(o-.45),231.9,y,1,pale)
+      for(const [h0,h1,grow] of [[y-.5,y,.12],[y-1.1,y-.95,.07],[230.7,232,.14]]) block(batch,path,level,s-.52-grow,s+.52+grow,side*(o-.45),h0,h1,1+2*grow,pale)
+    }
+    // Parapet: a post every module, a thick handrail and thin bars.
+    const t=side*(o+.02)
+    strip(batch,path,yAt,start,end,t,.86,1.06,.3,pale)
+    for(let i=-3;i<=13;i++) { const w=i%2?.14:.21, s=Math.min(end-w,Math.max(start+w,at(i))); block(batch,path,yAt,s-w,s+w,t,.1,i%2?1.08:1.2,i%2?.34:.44,pale) }
+    for(const h of [.3,.48,.66]) strip(batch,path,yAt,start,end,t,h,h+.04,.05,iron,Infinity,false)
+    for(const i of [0,10]) standingLamp(batch,path,yAt,at(i),t,1.2)
+  }
+  // Shield over the crown.
+  for(const side of [-1,1]) for(const [w,h0,h1,out] of [[.42,-1.75,-.62,.16],[1.5,-1.5,-1.12,.09]]) block(batch,path,yAt,at(5)-w,at(5)+w,side*(o+out/2),h0,h1,out,shade)
+
+  const grey=new THREE.Color('#8b867a')
+  const foot=(s:number)=>Math.min(...[-o,0,o].map(t=>{ const {x,z}=path.at(s,t); return ground(x,z) }))-.6
+  for(const [s0,s1,top] of [[at(0)-.6,at(0)+.95,231.3],[at(10)-.8,at(10)+.75,231.6]]) block(batch,path,level,s0,s1,0,Math.min(foot(s0),foot(s1)),top,2*o+.1,grey)
+  for(const s of [at(0)+.1,at(10)+.05]) block(batch,path,level,s-.18,s+.18,0,231,yAt(s)-.75,2*o-1.6,dark)
+  for(const [s0,s1] of [[start-.5,start+.1],[stairs.near,end]]) block(batch,path,level,s0,s1,0,Math.min(foot(s0),foot(s1)),yAt(s1)-.4,2*o+.1,grey)
+  return [customCollision(path,yAt,width,1.3,start-.5),...stairway(batch)]
+}
+
+/** The stairs from the end of the Ponte dei Pignatari to the street along the river: 29 steps between the houses and a solid parapet. */
+function stairway(batch:Batch):Obstacle[] {
+  const {from,to,top,foot,near,far}=stairs, n=29, tread=(to-from)/n, rise=(top-foot)/n, p=(s:number,w:number,y:number):Vec=>{ const [x,z]=fromBridge(s,w); return [x,y,z] }
+  const stone=new THREE.Color('#8f8b83'), worn=new THREE.Color('#7b776f'), plaster=new THREE.Color('#a39b8c'), cope=new THREE.Color('#b3ab9c')
+  for(let k=0;k<n;k++) {
+    const a=k?from+tread*(k-1):3.5, b=from+tread*k, y=top-rise*k, [c,d]=[far(a)+.1,far(b)+.1]
+    quad(batch,[p(near,a,y),p(c,a,y),p(d,b,y),p(near,b,y)],k%5===2?worn:stone)
+    quad(batch,[p(near,b,y),p(d,b,y),p(d,b,y-rise),p(near,b,y-rise)],worn)
+  }
+  const [i,j]=[near-.12,near+.14], [a,b]=[3.6,to+.1], at=(w:number)=>stairLevel(w)+.95, bends=[a,from,b]
+  for(let k=1;k<3;k++) {
+    const [u,v]=[bends[k-1],bends[k]]
+    for(const s of [i,j]) quad(batch,[p(s,u,foot-.5),p(s,v,foot-.5),p(s,v,at(v)),p(s,u,at(u))],plaster)
+    quad(batch,[p(i-.05,u,at(u)),p(j+.05,u,at(u)),p(j+.05,v,at(v)),p(i-.05,v,at(v))],cope)
+    for(const s of [i-.05,j+.05]) quad(batch,[p(s,u,at(u)-.14),p(s,v,at(v)-.14),p(s,v,at(v)),p(s,u,at(u))],cope)
+  }
+  quad(batch,[p(i,b,foot-.5),p(j,b,foot-.5),p(j,b,at(b)),p(i,b,at(b))],plaster)
+  return [0,1,2].map(k=>{ const [u,v]=[a+(b-a)*k/3,a+(b-a)*(k+1)/3]; return {ring:[[i,u],[j,u],[j,v],[i,v]].map(([s,w]):Point=>[...fromBridge(s,w)]),top:at(u)} })
 }
 
 function bridgePlan(p:Point[],w:number,kind:string,ground:Ground,measured?:Point[]) {
@@ -355,7 +535,7 @@ function legacyBridge(shapes:[THREE.Matrix4,number][], obstacles:Obstacle[], p:P
 export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], ground:Ground, mobile=false):Obstacle[] {
   const shapes:[THREE.Matrix4,number][]=[]
   const obstacles:Obstacle[]=[]
-  const detailed=makeBatch()
+  const detailed=makeBatch(), masonry=makeBatch(), bollards:THREE.Vector3[]=[]
   for(const {p,w,kind,id,name,y} of bridges) {
     if(id===castleFootbridge)continue
     if(p.length<2 || name==='Ponte San Francesco da Paola')continue // modelled in src/corso/calatrava.ts
@@ -366,17 +546,23 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
     } else if(id===36913600) {
       const path=line(p)
       if(path.length<3)continue
-      obstacles.push(archedBridge(detailed,p,w,ground,4,y))
+      obstacles.push(...alarico(masonry,detailed,p,w,ground,y))
     } else if(id===120661967) {
       const path=line(p)
       if(path.length<3)continue
-      obstacles.push(archedBridge(detailed,p,w,ground,2,y))
+      obstacles.push(...pignatari(detailed,bollards,p,w,ground,y))
     } else legacyBridge(shapes,obstacles,p,w,kind,id,ground,y)
   }
-  if(detailed.indices.length) {
-    const mesh=new THREE.Mesh(geometry(detailed),weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),'plaster'))
+  for(const [batch,look] of [[detailed,'plaster'],[masonry,'conci']] as const) if(batch.indices.length) {
+    const mesh=new THREE.Mesh(geometry(batch),weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}),look))
     mesh.castShadow=mesh.receiveShadow=true
     scene.add(mesh)
+  }
+  if(bollards.length) {
+    const steel=new THREE.CylinderGeometry(.05,.05,.92,8,1).translate(0,.46,0)
+    const mesh=instances(scene,'Dissuasori',steel,new THREE.MeshLambertMaterial({color:'#a3a7aa'}),bollards.map(p=>({matrix:new THREE.Matrix4().setPosition(p)})))
+    mesh.castShadow=true
+    Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?120:350})
   }
   if(shapes.length) {
     const box=new THREE.BoxGeometry(), look=new THREE.MeshLambertMaterial()
@@ -406,8 +592,17 @@ export function deckPlans(bridges:Network['bridges'], ground:Ground):Deck[] {
     const start=arch?3:approach(a,0)+.5, end=arch?3:approach(b,length)+.5
     const ya=profile(0), yb=profile(length)
     const ha=ground(...point(-start,0)), hb=ground(...point(length+end,0))
-    return [{axis,w,length,start,end,ya,yb,ha,hb,profile}]
+    const deck={axis,w,length,start,end,ya,yb,ha,hb,profile}
+    return id===120661967 ? [deck,stairDeck()] : [deck]
   })
 }
 
+function stairDeck():Deck {
+  const from=3.1, {to,top,foot,near}=stairs, middle=near+1.5
+  return {axis:[from,to].map((w):Point=>[...fromBridge(middle,w)]),w:3.3,length:to-from,start:1,end:.6,ya:top,yb:foot,ha:top,hb:foot,profile:s=>stairLevel(from+s)}
+}
+
 export const footbridges=(bridges:Network['bridges'], ground:Ground):Ground => deckSurface(deckPlans(bridges,ground))
+
+/** The decks with their parapets, for what must not rise through them. */
+export const overBridges=(bridges:Network['bridges'], ground:Ground):Ground => deckSurface(deckPlans(bridges,ground).map(d=>({...d,w:d.w+1.4})))

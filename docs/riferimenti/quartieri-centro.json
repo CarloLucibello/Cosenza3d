@@ -483,22 +483,6 @@
       "sha256": "063bf7102ee839851dc49b995c1e94536aa59a063c6a7f02aea152ccf42ff491"
     },
     {
-      "id": "qc-227659",
-      "viste": {
-        "galluppi": "scorcio"
-      },
-      "direzione": "Dalla carreggiata verso il restringimento.",
-      "data": "2024-04-12",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/rivoluzione-mobilita-a-cosenza-nuove-modifiche-al-piano-viabilita-tutte-le-vie-interessate/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2024/04/Via-Galluppi.jpg",
-      "licenza": null,
-      "nota": "Sagome delle chiome, linee dei balconi e parcheggi ai bordi.",
-      "sha256": "99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4"
-    },
-    {
       "id": "qc-294639",
       "viste": {
         "santa": "frontale"
@@ -708,22 +692,6 @@
       "storica": true,
       "nota": "Andamento dei percorsi e limiti del cantiere nel 2017.",
       "sha256": "1c27ced6be318b7894adf17faf587710ae60aeddf69ef785fea21e6a293e08de"
-    },
-    {
-      "id": "qc-219587",
-      "viste": {
-        "rivocati": "scorcio"
-      },
-      "direzione": "Lungo l’asse in direzione del pendio.",
-      "data": "2023-12-28",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/cosenza-mostra-fotografica-de-rivo-il-quartiere-rivocati-raccontato-nelle-attivita-commerciali/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2023/12/via-rivocati-cosenza.jpg",
-      "licenza": null,
-      "nota": "Sezione stradale, differenza d’altezza tra i due fronti e balconi.",
-      "sha256": "bd4065ca58317ffbe806e156f986add23991fafca9b7309a4e102aea5e62588c"
     },
     {
       "id": "qc-62177",

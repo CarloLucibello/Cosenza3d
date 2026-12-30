@@ -120,6 +120,21 @@ A Palazzo Valdesi spigoli, arco e portone coincidono. Restano visibili le differ
 
 Le differenze sono calcolate prima di arrotondare. Il LiDAR dà ragione alla foto: gronda a circa 259,1 m, tetto fino a 260,9 m. Nel gioco quella gronda segue un tetto stimato su una striscia profonda 1,4–3,4 m dietro la facciata, dove il bordo del rilievo è sfumato. Fra gronda e colmo della porta la foto misura 9,5 m, il gioco 7,0, e questa differenza non dipende dalla quota della fotocamera. La correzione del modello resta fuori da questa prova.
 
+### La correzione, e che cosa ha corretto la correzione
+
+Il modello è stato rifatto in tre [giri](README.md#un-giro) sulle stesse due foto. Prima di cominciare le pose sono state ricalcolate insieme su 42 dettagli comuni alle due foto, lasciando libera la rotazione del muro: la fotocamera arretra di 2,5 m e si inclina di 2,5°. Le quote in alto cambiano di pochi centimetri, quelle in basso scendono di 0,4–0,9 m. La tabella qui sopra le dava quindi troppo alte.
+
+| Quota sulla chiesa, in metri | Prima posa | Posa attuale | Gioco di partenza | Gioco corretto | Scarto rimasto |
+|---|---:|---:|---:|---:|---:|
+| Colmo del timpano | 261,3–261,4 | 261,4 | 260,6 | 261,35 | −0,06 |
+| Gronda | 258,9 | 258,8–258,9 | 257,4 | 259,0 | +0,06 e +0,20 |
+| Centro del rosone | 255,8 | 255,8 | 255,6 | 255,9 | +0,06 e +0,11 |
+| Cornice del portale | 250,9 | 250,4 | 251,4 | 250,4 | −0,03 e −0,07 |
+| Colmo della porta | 249,3–249,4 | 248,9 | 250,5 | 248,9 | −0,03 e −0,06 |
+| Soglia | 245,1 | 244,2 | 245,2 | 244,2 | −0,04 |
+
+Due quote del primo giro segnalavano errori inesistenti: il timpano a −4 m perché la ricerca si fermava alla bifora, diventata un’apertura vera, e la soglia a −0,35 m perché leggeva il pianerottolo. Era sbagliata la misura, non il modello. Le case a sinistra hanno invece resistito fino al terzo giro: le finestre cadevano a 20–60 px dal loro posto finché i loro spigoli, ritrovati in entrambe le foto, non hanno mostrato che il muro piega e sta fino a 1,5 m più indietro della sagoma.
+
 ### Come sono state misurate le quattro pose
 
 Le foto vengono dalla stessa Canon PowerShot SX620 HS. Le copie del catalogo non hanno più i dati di scatto, la fonte su Commons sì. Dalla focale, 7,8 e 4,5 mm a San Gaetano, 12,0 e 9,9 mm a Valdesi, si ricava il campo visivo. Le due fotocamere di ogni coppia sono calcolate insieme: i dettagli comuni stanno sul piano del muro, gli spigoli su quelli della sagoma, l’occhio a 1,6 m dal terreno, alcune gronde alla quota letta sul LiDAR a 1 m. Il calcolo usa uno script di prova, non nel progetto. Qui restano [pose, guide e gronde di controllo](../verifica-fronti/isolati/gaetano-valdesi.json).
