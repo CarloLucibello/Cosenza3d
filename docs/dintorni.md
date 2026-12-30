@@ -32,3 +32,15 @@ Case e alberi poggiano sul terreno disegnato, non su quello misurato. Il terreno
 ## Alberi
 
 Un classificatore addestrato sugli alberi della città ([metodo](alberi.md)) trova le chiome in tutta la valle. Entro 1500 m dai riquadri ne restano circa 165.000: quelle isolate stanno al centro della macchia trovata, quelle dentro i boschi su una griglia irregolare di 7,5 m. Si vedono entro 1500 m dal computer e, tre su cinque, entro 800 m dal telefono. Più lontano il bosco è nel disegno del suolo.
+
+## Peso
+
+Massimi con le impostazioni da telefono, il 30 dicembre 2026, prima e dopo su `dbff978`.
+
+| | Centro | Corso | Volo libero, 304 pose |
+|---|---:|---:|---:|
+| Chiamate di disegno | 331 → 331 | 295 → 297 | 369 → 370 |
+| Triangoli | 936.394 → 982.378 | 1.342.634 → 1.368.869 | 1.260.785 → 1.303.583 |
+| Geometrie | 81 → 81 MB | 116 → 117 MB | 91 → 91 MB |
+
+Il primo blocco passa da 2,39 a 2,63 MB sul telefono e da 3,01 a 4,34 MB sul computer, il suolo della valle da 0,33 a 1,21 MB e da 0,77 a 4,74 MB. Nella memoria grafica il suolo occupa 3,8 MB sui telefoni con ETC2, prima 1 MB, e 7,7 MB dove si usa BC7, come nel telefono emulato.
