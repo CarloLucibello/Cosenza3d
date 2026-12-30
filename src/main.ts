@@ -163,10 +163,10 @@ async function start() {
   const sheets=photos(renderer,assets,mobile), names=['city','corso','collegamento','nord','est','rende','valley'] as const
   const pictures=Promise.all([...names.map(name=>sheets.load(name)),sheets.load('sky',false)])
   pictures.catch(()=>{})
-  // The mountains do not hold up the start: until they arrive the haze closes the view, as it does behind them.
-  const far=Promise.all([data('data/orizzonte.bin',response=>response.arrayBuffer()),sheets.load('orizzonte'),sheets.load('orizzonte-rilievo')])
-  far.catch(()=>{})
   const folder='citta/', base=new URL(import.meta.env.BASE_URL+folder,location.href).href, worker=reader(base)
+  // The mountains do not hold up the start: until they arrive the haze closes the view, as it does behind them.
+  const far=Promise.all([worker.plain('../data/orizzonte.bin'),sheets.load('orizzonte'),sheets.load('orizzonte-rilievo')])
+  far.catch(()=>{})
   // A file read by the worker counts in the progress bar like the others.
   const counted=async <T>(file:string,read:(file:string)=>Promise<T>)=>{
     assets.itemStart(file)
@@ -355,7 +355,7 @@ async function start() {
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
     haze.hazeEye.value=camera.position.y
-    range?.update(camera,now,query.has('check'),renderer.getPixelRatio())
+    range?.update(camera,now,innerHeight*renderer.getPixelRatio(),query.has('check'))
     light(x,z,renderer.shadowMap,now,blocks)
     if (now-asked>120) {
       blocks.update(camera.position)

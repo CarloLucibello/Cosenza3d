@@ -11,7 +11,7 @@ Il primo avvio scarica circa 60 MB di tasselli e due estratti di OpenStreetMap. 
 
 ## Suolo
 
-`valley.webp` è un disegno. Dell'ortofoto AGEA 2024 usa solo la lettura: quale fra 40 tinte di campo, prato, terra o piazzale prevale in ogni punto, e quale fra 9 tinte di bosco. Prima della lettura si tolgono i tetti, che stanno fino a 8 m dalle sagome, e la luce del sole sui versanti. Le tinte ricevono media e varianza dei colori che la città ha vista dall'alto. Grana e chiome sono inventate, strade, ferrovie, parcheggi e fiumi vengono da OpenStreetMap. Nessun pezzo della fotografia finisce nel gioco.
+`valley.webp` è un disegno. Dell'ortofoto AGEA 2024 usa solo la lettura: quale fra 40 tinte di campo, prato, terra o piazzale prevale in ogni punto, e quale fra 9 tinte di bosco. Prima della lettura si tolgono i tetti, che stanno fino a 8 m dalle sagome, e la luce del sole sui versanti. Le tinte ricevono media e varianza dei colori che la città ha vista dall'alto. Grana e chiome sono inventate, strade, ferrovie, parcheggi e fiumi vengono da OpenStreetMap. Nessun pezzo della fotografia finisce nel gioco. Cave e frane, cioè le macchie molto chiare in pendenza lontane dalle case, prendono il colore della terra asciutta e i gradoni lungo le curve di livello (`quarries`).
 
 | File | Lato di un pixel | Chi lo usa |
 |---|---:|---|

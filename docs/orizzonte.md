@@ -13,14 +13,15 @@ Oltre il terreno della valle un anello di montagne arriva fino a 78 km: la Sila 
 
 Colore e pendenza sono immagini polari attorno al centro della valle: in larghezza l’azimut, in altezza il logaritmo della distanza. Un pixel copre così sempre lo stesso angolo, 0,09° sul computer e 0,18° sul telefono.
 
-- Il colore è la mediana di nove riprese Sentinel-2 per riquadro, senza nuvole. Un guadagno per canale lo porta ai colori di `valley.webp`, misurato sul terreno che si vede in entrambi. Se `valley.webp` cambia, ripeti `--colore`.
+- Il colore è la mediana di nove riprese Sentinel-2 per riquadro, senza nuvole. Media e covarianza dei tre canali diventano quelle di `valley.webp` sul terreno che si vede in entrambi. Un guadagno per canale farebbe tutti i monti dello stesso verde. Se `valley.webp` cambia, ripeti `--colore`.
+- I boschi più verdi di maggio sono faggi e castagni. Sopra i 750–1200 m prendono la tinta dei rami spogli, perché il giorno del gioco è il 22 aprile: è una stima.
+- I fondi dei valloni sono più scuri dei crinali, a qualunque ora, secondo la forma del rilievo. La grana delle chiome è inventata.
 - Lungo il bordo lo shader prende luminosità e tinta dalla texture della valle e le lascia in 3,5 km, senza perdere il dettaglio.
-- Le case fuori dalla valle si dipingono una per una dalle sagome EUBUCCO, profonde quanto la pianta più il suolo che l’altezza nasconde: da lontano si vedono i muri, non i tetti.
-- La pendenza dà la luce secondo il sole dell’ora scelta. Nel colore non c’è ombra.
+- La pendenza dà la luce secondo il sole dell’ora scelta. Lo shader la aumenta di 1,6 volte, perché in un pixel largo decine di metri i due fianchi di un vallone si annullano.
 
-## Luci dei paesi
+## Paesi
 
-`orizzonte.bin` contiene anche 1.600 luci, scelte fra le 31.000 case in vista. Si accendono con l’uniforme `notte` e aggiungono una chiamata di disegno, solo di notte.
+`orizzonte.bin` contiene le 11.000 case in vista più vicine all’area di volo, dalle sagome EUBUCCO, fino a 7,7 km. Ognuna è un quadrato di pochi pixel che guarda la camera, tegole sopra e intonaco sotto, con la luce dell’ora. In 1.700, scelte anche più lontano, di notte si accende una luce con l’uniforme `notte`. È una sola chiamata di disegno. Le altre case sono dipinte nel colore.
 
 ## Foschia
 
@@ -31,8 +32,10 @@ La curva è regolata su [questa foto dal Castello](https://commons.wikimedia.org
 | Punto | Foto (sRGB) | Gioco (sRGB) |
 |---|---|---|
 | Cielo sopra la cresta | 207, 218, 218 | 212, 222, 229 |
-| Cresta della Sila | 158, 186, 200 | 155, 180, 196 |
-| Fianco della Sila | 154, 179, 190 | 152, 178, 193 |
+| Cresta della Sila | 158, 186, 200 | 164, 184, 198 |
+| Fianco della Sila | 154, 179, 190 | 163, 182, 195 |
+
+Il telefono disegna un campione per pixel, e una cresta quasi orizzontale finirebbe a gradini. `besideLand` in `src/ripresa.ts` cerca i due gradini vicini e sfuma il pixel di cielo in mezzo, contro qualunque sagoma. Costa quattro letture ai soli pixel di cielo.
 
 ## Controllo del profilo
 
