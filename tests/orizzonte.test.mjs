@@ -7,7 +7,7 @@ import { horizon, horizonLayer, mountains, openRing } from '../src/orizzonte.ts'
 
 const data=new URL('../public/data/',import.meta.url), read=name=>readFileSync(new URL(name,data))
 const bytes=read('orizzonte.bin'), ring=openRing(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length))
-const {positions:p,index,sectors}=ring, at=i=>[p[3*i],p[3*i+1],p[3*i+2]]
+const {positions:p,index,sides,lamps}=ring, at=i=>[p[3*i],p[3*i+1],p[3*i+2]]
 const valley=new Int16Array(new Uint8Array(read('valley.bin')).buffer), columns=valleyTile.width/30+1
 const [west,east]=[-1,1].map(s=>valleyTile.x+s*valleyTile.width/2), [north,south]=[-1,1].map(s=>valleyTile.z+s*valleyTile.depth/2)
 function ground(x,z) {
@@ -18,16 +18,17 @@ function ground(x,z) {
 test('L’orizzonte sta nel bilancio del telefono',()=>{
   const triangles=index.length/3
   assert.ok(triangles<=12000,String(triangles))
-  assert.equal(sectors.length,4)
-  assert.equal(sectors.reduce((sum,[,count])=>sum+count,0),index.length)
+  assert.equal(sides.length,4)
+  assert.equal(sides.reduce((sum,[,count])=>sum+count,0),index.length)
   assert.ok(index.every(i=>i<p.length/3))
+  assert.ok(lamps.length/3>500 && lamps.length/3<=2000)
   const load=['orizzonte.bin','telefono/orizzonte.ktx2','telefono/orizzonte-rilievo.ktx2'].reduce((sum,name)=>sum+statSync(new URL(name,data)).size,0)
   assert.ok(load<=600000,String(load))
   assert.throws(()=>openRing(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length-6)),/incompleto/)
 })
 
 test('L’anello parte dal bordo della valle, alla stessa quota, con un muro che chiude le fessure',()=>{
-  const sides=[[],[],[],[]], lines=[[0,west],[0,east],[2,north],[2,south]]
+  const edges=[[],[],[],[]], lines=[[0,west],[0,east],[2,north],[2,south]]
   let wall=0
   for (let t=0;t<index.length;t+=3) for (let k=0;k<3;k++) {
     const a=at(index[t+k]), b=at(index[t+(k+1)%3])
@@ -37,7 +38,7 @@ test('L’anello parte dal bordo della valle, alla stessa quota, con un muro che
       if (u===v) return
       const top=[a,b].every(q=>q[1]>ground(q[0],q[2])-1)
       if (!top) { wall++; return }
-      sides[s].push([u,v])
+      edges[s].push([u,v])
       for (let q=.05;q<1;q+=.1) {
         const [x,y,z]=[0,1,2].map(n=>a[n]*(1-q)+b[n]*q)
         assert.ok(Math.abs(y-ground(x,z))<=6.5,`${x}, ${z}: ${y-ground(x,z)}`)
@@ -48,7 +49,7 @@ test('L’anello parte dal bordo della valle, alla stessa quota, con un muro che
   // Every side is covered from corner to corner, without gaps.
   lines.forEach(([axis],s)=>{
     let reached=axis===0?north:west
-    for (const [u,v] of sides[s].sort((a,b)=>a[0]-b[0])) { assert.ok(u<=reached,`lato ${s} a ${reached}`); reached=Math.max(reached,v) }
+    for (const [u,v] of edges[s].sort((a,b)=>a[0]-b[0])) { assert.ok(u<=reached,`lato ${s} a ${reached}`); reached=Math.max(reached,v) }
     assert.equal(reached,axis===0?south:east)
   })
   for (let i=0;i<p.length;i+=3) assert.ok(p[i]<=west || p[i]>=east || p[i+2]<=north || p[i+2]>=south,'vertice dentro la valle')
@@ -116,14 +117,14 @@ test('Fra la valle e il profilo dei monti il cielo non traspare da nessuna fessu
 test('La camera del gioco disegna solo i lati inquadrati, le ombre nessuno',()=>{
   const image={width:2048,height:512}, all=mountains(ring,new THREE.Texture(image),new THREE.Texture(image))
   const camera=new THREE.PerspectiveCamera(59,2,.4,horizon.reach+12000)
-  assert.ok(all.group.children.every(m=>!m.layers.test(camera.layers)))
+  assert.ok(all.group.children.filter(o=>o.isMesh).every(m=>!m.layers.test(camera.layers)))
   camera.layers.enable(horizonLayer)
-  assert.ok(all.group.children.every(m=>m.layers.test(camera.layers)))
+  assert.ok(all.group.children.filter(o=>o.isMesh).every(m=>m.layers.test(camera.layers)))
   const seen=(heading,pitch=0)=>{
     camera.position.set(-900,400,-2000)
     camera.rotation.set(pitch*Math.PI/180,-heading*Math.PI/180,0,'YXZ')
     all.update(camera,0,true)
-    return all.group.children.filter(m=>m.visible).length
+    return all.group.children.filter(m=>m.isMesh && m.visible).length
   }
   for (let heading=0;heading<360;heading+=15) assert.ok(seen(heading)>=1 && seen(heading)<=3,`${heading}: ${seen(heading)}`)
   assert.equal(seen(0,-90),0)

@@ -351,7 +351,7 @@ async function start() {
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
     sky.position.copy(camera.position)
     haze.hazeEye.value=camera.position.y
-    range?.update(camera,now,query.has('check'))
+    range?.update(camera,now,query.has('check'),renderer.getPixelRatio())
     light(x,z,renderer.shadowMap,now,blocks)
     if (now-asked>120) {
       blocks.update(camera.position)

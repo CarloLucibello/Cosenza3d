@@ -461,23 +461,30 @@ def matched(colour: np.ndarray, step: int) -> tuple[np.ndarray, np.ndarray]:
     return np.exp(b[away].mean(0) - power * a[away].mean(0)), power
 
 
+def settlements() -> np.ndarray:
+    """Local x and z of the houses beyond the valley, and the side of a square as large as each."""
+    store = CACHE / "case.npy"
+    if not store.exists():
+        import footprints
+        found = [(shape.centroid.x, shape.centroid.y, math.sqrt(shape.area)) for _, shape in footprints.footprints((-40000, -42000, 40000, 32000))]
+        np.save(store, np.array(found))
+    found = np.load(store)
+    return found[(distance_to_valley(found[:, 0], found[:, 1]) > 0) & (found[:, 2] > 5)]
+
+
 def houses() -> tuple[np.ndarray, np.ndarray]:
     """Share of each texel that a house hides, seen from the city, and its brightness.
 
     From there one sees the walls more than the roofs: a house is as deep as its plan and as the ground its height hides."""
-    import footprints
     rows, cols, across = HEIGHT, WIDTH, 2
-    boxes, tones = [], np.random.default_rng(39)
-    for _, shape in footprints.footprints((-40000, -42000, 40000, 32000)):
-        x, z = shape.centroid.x - HUB[0], shape.centroid.y - HUB[1]
-        r = math.hypot(x, z)
-        if distance_to_valley(np.float64(shape.centroid.x), np.float64(shape.centroid.y)) > 0 and r > INNER and shape.area > 25:
-            wide, deep = math.sqrt(shape.area), math.sqrt(shape.area) + 14
-            u, v = (math.atan2(x, -z) / (2 * math.pi) + .5) * cols * across, (1 - math.log(r / INNER) / math.log(REACH / INNER)) * rows * across
-            du, dv = wide / r / (4 * math.pi) * cols * across, deep / r / (2 * math.log(REACH / INNER)) * rows * across
-            boxes.append((u - du, v - dv, u + du, v + dv, tones.uniform(.7, 1.3)))
+    x, z, wide = settlements().T
+    r = np.hypot(x - HUB[0], z - HUB[1])
+    u = (np.arctan2(x - HUB[0], HUB[1] - z) / (2 * np.pi) + .5) * cols * across
+    v = (1 - np.log(r / INNER) / math.log(REACH / INNER)) * rows * across
+    du, dv = wide / r / (4 * np.pi) * cols * across, (wide + 14) / r / (2 * math.log(REACH / INNER)) * rows * across
+    boxes = np.column_stack([u - du, v - dv, u + du, v + dv, np.random.default_rng(39).uniform(.7, 1.3, len(x))])
     share, tone = np.zeros((rows * across, cols * across), np.float32), np.zeros((rows * across, cols * across), np.float32)
-    fill(np.array(boxes), share, tone)
+    fill(boxes, share, tone)
     print(f"  {len(boxes)} case dipinte")
     share, tone = shrink(share, across), shrink(tone, across)
     return np.minimum(share, 1), tone / np.maximum(share, 1e-6)
@@ -533,7 +540,23 @@ def distance_to_valley(x: np.ndarray, z: np.ndarray) -> np.ndarray:
     return np.hypot(np.maximum(0, np.maximum(VALLEY[0] - x, x - VALLEY[2])), np.maximum(0, np.maximum(VALLEY[1] - z, z - VALLEY[3])))
 
 
-def write_ring(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray) -> None:
+def lamps(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray, mark: np.ndarray, most: int = 1600) -> np.ndarray:
+    """Lights of the villages, for the night: one house in many, among those in sight, on the ground as the mesh draws it."""
+    ground = np.full_like(heights, np.nan)
+    rebuild(heights, points[triangles].astype(np.int64), ground)
+    x, z, _ = settlements().T
+    column, row = np.rint((x - WORLD[0]) / STEP).astype(int), np.rint((z - WORLD[1]) / STEP).astype(int)
+    seen = np.flatnonzero(binary_dilation(mark > 0, iterations=2)[row, column] & np.isfinite(ground[row, column]))
+    # Houses near others stand along lit streets, the lonely ones less often.
+    crowd = np.zeros((heights.shape[0] // 10 + 1, heights.shape[1] // 10 + 1))
+    np.add.at(crowd, (row // 10, column // 10), 1)
+    chance = np.sqrt(crowd[row[seen] // 10, column[seen] // 10])
+    chosen = seen[np.random.default_rng(17).choice(len(seen), min(most, len(seen)), replace=False, p=chance / chance.sum())]
+    print(f"  {len(chosen)} luci fra {len(seen)} case in vista")
+    return np.column_stack([x[chosen], ground[row[chosen], column[chosen]] + 6, z[chosen]])
+
+
+def write_ring(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray, lights: np.ndarray) -> None:
     """`openRing` in src/orizzonte.ts reads it: x and z in tens of metres, y in decimetres, triangles by side of the world."""
     place = np.column_stack([points[:, 0] * STEP + WORLD[0], heights[points[:, 1], points[:, 0]], points[:, 1] * STEP + WORLD[1]])
     # A wall under the border of the valley, facing it.
@@ -553,9 +576,9 @@ def write_ring(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray) -
     middle = (place[triangles[:, 0]] + place[triangles[:, 1]] + place[triangles[:, 2]]) / 3
     side = np.select([middle[:, 2] <= z0, middle[:, 2] >= z1, middle[:, 0] >= x1], [0, 1, 2], 3)
     used, index = np.unique(triangles[np.argsort(side, kind="stable")], return_inverse=True)
-    packed = np.rint(place[used] * (.1, 10, .1)).astype("<i2").ravel()
+    packed = np.rint(np.concatenate([place[used], lights]) * (.1, 10, .1)).astype("<i2").ravel()
     counts = np.bincount(side, minlength=4)
-    body = np.array([len(used), 4, *counts], "<u4").tobytes() + packed.tobytes() + b"\0\0" * (len(packed) % 2)
+    body = np.array([len(used), len(lights), *counts], "<u4").tobytes() + packed.tobytes() + b"\0\0" * (len(packed) % 2)
     (DATA / "orizzonte.bin").write_bytes(body + index.astype("<u2").tobytes())
     print("orizzonte.bin:", len(used), "vertici,", len(triangles), "triangoli, lati", counts, (DATA / "orizzonte.bin").stat().st_size // 1000, "kB")
 
@@ -572,8 +595,9 @@ def write_profile(heights: np.ndarray) -> None:
 def main() -> None:
     if sys.argv[1:] != ["--colore"]:
         heights = surface()
-        points, triangles, _ = mesh(heights, visible(heights))
-        write_ring(heights, points, triangles)
+        mark = visible(heights)
+        points, triangles, _ = mesh(heights, mark)
+        write_ring(heights, points, triangles, lamps(heights, points, triangles, mark))
         write_profile(heights)
         draw_relief()
     draw_colour()
