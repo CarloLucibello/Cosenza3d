@@ -24,7 +24,7 @@ const UMBRELLAS:Umbrella[]=[
   { at:[-462.1,-1098.2], size:[3.9,3.9], azimuth:north }, { at:[-463.2,-1102.2], size:[3.9,3.9], azimuth:north },
   // Piazza Kennedy: ochre cloth on wooden masts.
   { at:[-500.2,-1195.2], size:[5.4,5.8], azimuth:-5, cloth:'#e9d3a2', wood:true }, { at:[-502.8,-1189.2], size:[6.6,4.1], azimuth:-5, cloth:'#e9d3a2', wood:true }, { at:[-502.4,-1185], size:[6.6,4.1], azimuth:-5, cloth:'#e9d3a2', wood:true },
-  { at:[-497.6,-1229.2], size:[4,4.2], azimuth:north }, { at:[-498.7,-1233.6], size:[4,4.2], azimuth:north }
+  { at:[-497.4,-1233.4], size:[4,4.2], azimuth:north, wood:true }, { at:[-498.6,-1237.9], size:[4,4.2], azimuth:north, wood:true }
 ]
 type Style='rattan'|'white'|'wood'|'ochre'
 /** Table and its chairs: [x, z, azimuth, chairs, style]. */
@@ -34,12 +34,12 @@ const TABLES:[number,number,number,number,Style][]=[
   ...[[-413.4,-916.6],[-411.1,-917.2],[-412.9,-913.8],[-410.7,-914.4],[-412,-911.8],[-411.3,-908.2],[-409,-908.8],[-410.6,-905.2],[-408.5,-905.8],[-409.6,-902.9],[-422.8,-956],[-420.6,-956.6],[-422,-952.6],[-419.9,-953.2],[-421,-949],[-418.9,-949.5],[-420,-946]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,4,'rattan']),
   ...[[-447.6,-1035.8],[-444.9,-1033.6],[-448,-1039.2],[-445.6,-1038],[-450.4,-1053.6],[-451.8,-1056],[-451.4,-1058.8],[-452.9,-1061.4],[-452.6,-1064.6],[-454.1,-1065.2],[-456.4,-1079],[-458.2,-1081.8],[-456.6,-1082.6],[-459.2,-1086],[-460.4,-1090.8],[-461.5,-1096.9],[-463.2,-1099.4],[-462.6,-1103.2]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,3,'white']),
   ...[[-497.4,-1197.6],[-499.3,-1196],[-501.6,-1196.8],[-497.8,-1194.2],[-500.8,-1193],[-499.6,-1189.6],[-502.4,-1190],[-505,-1189.4],[-500.2,-1185.6],[-503,-1185.2],[-505.4,-1185.9]].map(([x,z]):[number,number,number,number,Style]=>[x,z,-5,4,'wood']),
-  ...[[-497,-1228.4],[-498.4,-1230.2],[-498,-1233.2],[-499.6,-1234.6]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,3,'rattan'])
+  ...[[-496.6,-1232.6],[-498.2,-1234.2],[-497.6,-1237.2],[-499.6,-1238.8]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,3,'white'])
 ]
 /** White slatted boxes with thujas along the lane of Piazza XI Settembre, and terracotta pots with shrubs: [x, z, azimuth, width]. */
 const BOXES:[number,number,number,number][]=[0,1,2,3].map(i=>[-419.9+i*1.12,-938.9+i*4.15,north,i%2?1.25:1.5])
 const POTS:[number,number,number][]=[[-414.9,-918.2,1.3],[-414.2,-915.4,1.3],[-413.4,-912.4,1.3],[-412.6,-909.4,1.3],[-411.8,-906.2,1.3],[-411,-903,1.3],[-446.9,-1029,.5],[-442.2,-1029.9,.55],[-440.2,-1032.6,.5],[-441.1,-1036.4,.5],
-  [-488.6,-1221.4,.9],[-489.4,-1224.6,.9],[-486.4,-1212.4,.8],[-505.8,-1206,.45],[-505.6,-1202.4,.45],[-440.1,-1026.2,.5]]
+  [-488.6,-1221.4,.9],[-489.4,-1224.6,.9],[-484.7,-1213.4,.9],[-485.2,-1215.2,.9],[-505.8,-1206,.45],[-505.6,-1202.4,.45],[-440.1,-1026.2,.5]]
 /** Rosettes with a curved bench on their edge: azimuth of its middle seen from the centre. */
 const ARCS:[Point,number,number][]=[[[-378.8,-808.3],110,2.95],[[-386.75,-828.4],250,2.95],[[-442,-1020.5],262,2.95],[[-473.42,-1136.4],258,2.95],[BASIN,178,4.6]]
 /** Long benches of pale stone beyond Via Isonzo: 4.2 m, with sides that lean in. */
@@ -98,14 +98,16 @@ export function dehors(ground:Ground,mobile=false) {
   const rect=(at:(u:number,v:number)=>Point,w:number,d:number)=>[at(-w/2,-d/2),at(w/2,-d/2),at(w/2,d/2),at(-w/2,d/2)]
   const circle=([x,z]:Point,r:number)=>Array.from({length:16},(_,i):Point=>[x+Math.sin(i/8*Math.PI)*r,z-Math.cos(i/8*Math.PI)*r])
   const sides=mobile?16:28
+  const green=(x:number,z:number,y:number,kind:number,dm:number,crown:number,tint:string)=>{ const p=plant(x,y,z,kind,dm,rand,1,crown), t=new THREE.Color(tint).multiplyScalar(.88+rand()*.24); p[7]=t.r; p[8]=t.g; p[9]=t.b; plants.push(p) }
 
   // Round planters: courses of golden stone under a wide pale rim, and a clipped bush.
   for (const c of planters) {
     stone.at(place(...c)).add(wall(1.3,1.6,-.1,.44,0,Math.PI*2,sides),STONE).add(wall(1.26,1.68,.44,.56,0,Math.PI*2,sides),RIM).cyl(1.3,1.3,.05,'#4d4a33',[0,.38,0],12)
-    stone.add(bush(1.26,1.02,mobile?1:2,c[0]),'#2c3a23',[0,1.42,0]).cyl(.09,.07,.5,'#4a3d2f',[0,.4,0],5)
+    stone.add(bush(mobile?1.2:1.05,mobile?.95:.8,1,c[0]),mobile?'#46532d':'#313d22',[0,1.36,0]).cyl(.09,.07,.5,'#4a3d2f',[0,.4,0],5)
     const y=ground(...c)
-    for (let i=0;i<(mobile?3:5);i++) {
-      const a=i/(mobile?3:5)*6.283+rand(), leaf=plant(c[0]+Math.cos(a)*.62,y+.46,c[1]+Math.sin(a)*.62,kinds.shrub,17+Math.floor(rand()*3),rand,1,8), t=new THREE.Color('#3c4d2c').multiplyScalar(.85+rand()*.3)
+    const crown=mobile?3:8
+    for (let i=0;i<=crown;i++) {
+      const a=i/crown*6.283+rand()*.3, r=i<crown?.6:0, leaf=plant(c[0]+Math.cos(a)*r,y+(i<crown?.42:.62),c[1]+Math.sin(a)*r,kinds.shrub,i<crown?17+Math.floor(rand()*3):19,rand,1,i<crown?7.6:9), t=new THREE.Color(i%3?'#4a5a2e':'#747a42').multiplyScalar(.85+rand()*.3)
       leaf[7]=t.r; leaf[8]=t.g; leaf[9]=t.b; plants.push(leaf)
     }
     obstacles.push({ ring:circle(c,1.68), top:y+.56 },{ ring:circle(c,1.1), top:y+2.3 })
@@ -133,18 +135,18 @@ export function dehors(ground:Ground,mobile=false) {
   for (const [x,z,azimuth,w] of BOXES) {
     stone.at(place(x,z,azimuth)).box(.62,.72,w,'#dcd6c6',[0,.36,0])
     if (!mobile) for (const y of [.24,.48]) stone.box(.63,.012,w+.01,'#a9a294',[0,y,0])
-    for (const [d,k] of [[-.3,1],[.32,.72]]) stone.add(bush(.33*(.8+.2*k),.86*k,mobile?0:1,x+d,.62),k<1?'#7f9a3c':'#6e8c34',[0,.66+.8*k,d*w])
+    for (const [d,k] of [[-.3,1],[.32,.72]]) green(...local(x,z,azimuth)(0,d*w),ground(x,z)+.66,kinds.cypress,Math.round(15*k),2.6+k,'#74883c')
     obstacles.push({ ring:rect(local(x,z,azimuth),.62,w), top:ground(x,z)+.72 })
   }
   for (const [x,z,w] of POTS) {
     const long=w>1, y=ground(x,z)
     stone.at(place(x,z,north))
-    if (long) stone.box(.42,.42,w,'#8d4c33',[0,.21,0]); else stone.cyl(w*.36,w*.48,.5,w>.7?'#a8573a':w>.52?'#3a3a3a':'#e3e1da',[0,0,0],mobile?6:10)
-    for (const d of long?[-.38,0,.38]:[0]) stone.add(bush(long?.36:w*.72,long?.36:w*.7+.12,mobile?0:1,x+d*9),long?'#5d7a38':'#334a26',[0,long?.68:.62+w*.55,d*w])
+    if (long) stone.box(.42,.42,w,'#8d4c33',[0,.21,0]); else if (w>.8) stone.box(.86,.55,.86,'#b06a4a',[0,.275,0]); else stone.cyl(w*.36,w*.48,.5,w>.52?'#3a3a3a':'#e3e1da',[0,0,0],mobile?6:10)
+    for (const d of long?[-.38,0,.38]:[0]) green(...local(x,z,north)(0,d*w),y+(long?.34:.42),kinds.shrub,long?7:w>.8?14:10,long?3.6:w*6.5,long?'#7d8f4a':'#4d6a35')
     obstacles.push({ ring:rect(local(x,z,north),long?.42:w*.8,long?w:w*.8), top:y+.5 })
   }
 
-  for (const { at:[x,z],size:[w,d],azimuth,mast,height=2.5,cloth='#ece2cb',wood } of UMBRELLAS) {
+  for (const { at:[x,z],size:[w,d],azimuth,mast,height=2.5,cloth='#eed9b8',wood } of UMBRELLAS) {
     const pole=wood?'#8a5a2c':mast?'#26282a':'#d9d5ca', top=height+(mast?.55:.62)
     cloths.at(place(x,z,azimuth))
     const corner=(u:number,v:number,y=height)=>[u*w/2,y,v*d/2], c=[corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1)], ridge=Math.max(0,(d-w)/2), apex=[[0,top,-ridge],[0,top,ridge]]

@@ -55,7 +55,7 @@ export const BENCHES:[number,number,number][]=[
   [-499.9,-1246,344],[-510.4,-1269.4,342],[-516,-1285,342],[-520.1,-1298.5,342],[-554.2,-1354.9,325]
 ]
 // Young purple-leaved trees: crowns on the 2024 orthophoto, trunks on the photograph of the Cariatide.
-export const YOUNG:[number,number][]=[[-311.1,-650.3],[-323.9,-659.6],[-321.3,-678.1],[-334.2,-687.6],[-338.3,-703.3],[-350,-718.4],[-348.7,-729.3],[-360.7,-762.3],[-368.7,-768.7],[-374.7,-785.7],[-373.3,-794.4]]
+export const YOUNG:[number,number][]=[[-311.1,-650.3],[-323.9,-659.6],[-321.3,-678.1],[-334.2,-687.6],[-338.3,-703.3],[-350,-718.4],[-348.7,-729.3],[-360.7,-762.3],[-368.7,-768.7],[-374.7,-785.7]]
 const UMBRELLAS:[number,number][]=[[-265.2,-496.4],[-267,-501.1],[-268.8,-505.8]]
 /** Where the rule for the benches of the pedestrian streets must not add its own. */
 export const SEATS:Point[]=[...BENCHES.map(([x,z]):Point=>[x,z]),...CHAINS.flat().flatMap(({at:[x,z]}):Point[]=>[[x,z],[x+4.6,z-1.2],[x-4.6,z+1.2],[x-1.3,z-4.9],[x+3.4,z-6.1],[x-5.9,z-3.7]])]
@@ -111,8 +111,8 @@ export function arredo(ground:Ground,mobile=false) {
   // Young street trees on stakes, purple-leaved: the game's own broadleaf, tinted dark purple-red.
   for (const [x,z] of YOUNG) {
     const y=ground(x,z)
-    const tree=plant(x,y-.1,z,kinds.broadleaf,44+Math.floor(vr()*8),vr,.62)
-    const c=new THREE.Color('#5a3b47').multiplyScalar(.85+vr()*.3)
+    const tree=plant(x,y-.1,z,kinds.broadleaf,40+Math.floor(vr()*8),vr,.5)
+    const c=new THREE.Color('#7d4a5c').multiplyScalar(.85+vr()*.3)
     tree[7]=c.r; tree[8]=c.g; tree[9]=c.b
     plants.push(tree)
     posts.push({ m:place(x+.12,y,z,0,.03,2.6,.03), color:hex('#4a3c30') })
