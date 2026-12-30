@@ -49,20 +49,24 @@ uv run --script scripts/colori_generati.py --verifica   # distanza dalle foto te
 - oltre 0,05 di croma si conserva il 60% dell’eccesso, perché il sole delle 9 ne aggiunge fino a 0,03;
 - i neutri sono appena caldi e i verdi si fermano a 0,045. Azzurro e viola in foto sono quasi sempre ombra o foschia.
 
+Una tinta scura o satura che regge su una casa pesa troppo su un palazzo intero. Fra 500 e 1400 m² di muro la chiarezza minima sale quindi da 0,62 a 0,75 e la croma massima scende da 0,1 a 0,055. Le soglie sono scelte a occhio sulle viste fisse, non contate.
+
 Due edifici entro 30 m non ricevono la stessa tinta, se la zona ne offre altre. Letture da foto, correzioni per ID, capannoni e tetti restano com’erano. Piazza Loreto e via Misasi (`profile.hold`) conservano le regole precedenti in attesa delle [riprese](foto-citta/loreto-misasi.md).
 
-**Anche i dettagli** seguono il conteggio: persiane marroni in quattro casi su cinque, tapparelle marroni in circa metà, parapetti pieni nel 45% dei balconi 1946–1970 e nel 75% dopo il 1971, cornici chiare su quattro muri colorati su dieci.
+**Anche i dettagli** seguono il conteggio: persiane marroni in quattro casi su cinque e bianche in uno su cinquanta, tapparelle marroni in circa metà, parapetti pieni nel 45% dei balconi 1946–1970 e nel 75% dopo il 1971, cornici chiare su quattro muri colorati su dieci e su tutti quelli molto saturi. Le persiane bianche erano l’8%: viste da lontano sembravano riquadri vuoti. Ogni anta ha ora un telaio più chiaro delle stecche e un’ombra sul muro. Oltre una trentina di metri si distingue il telaio, non la singola stecca. Nei palazzi in mattoni il laterizio riempie le campate, mentre fianchi, pilastri e parapetti pieni sono di intonaco chiaro.
 
 **Verifica.** Un quarto delle foto, scelto prima di leggere i colori, non entra nelle frequenze: 74 palazzi. La distanza è quella di Wasserstein fra le distribuzioni, a parità di zona ed epoca. Per le famiglie di tinte è metà della somma degli scarti fra le quote.
 
 | Distanza dalle foto tenute da parte | Prima | Dopo |
 |---|---|---|
-| Chiarezza dei dati | 0,100 | 0,031 |
-| Croma dei dati | 0,0047 | 0,0035 |
+| Chiarezza dei dati | 0,100 | 0,041 |
+| Croma dei dati | 0,0047 | 0,0056 |
 | Famiglie di tinte nei dati | 0,09 | 0,06 |
 | Chiarezza resa al sole, 61 muri | 0,150 | 0,095 |
 | Croma resa al sole, 61 muri | 0,0078 | 0,0050 |
 | Famiglie di tinte rese al sole, 61 muri | 0,15 | 0,19 |
+
+Il limite sui muri grandi allontana un poco i dati dalle foto: prima di introdurlo la chiarezza distava 0,031 e la croma 0,0036. È una scelta per l’aspetto delle vie. Le tre righe della resa al sole sono precedenti e non sono state rimisurate.
 
 Il difetto principale era la chiarezza, non la mancanza di colore: i muri avevano chiarezza mediana 0,88 contro 0,79 nelle foto. In pieno sole la compressione delle luci di `src/daylight.ts` schiarisce ancora i muri chiari e ne dimezza la croma. L’ultima riga peggiora perché la luce calda del mattino tinge i neutri: nelle foto il bilanciamento della fotocamera la toglie.
 

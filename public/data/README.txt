@@ -13,8 +13,9 @@ Colori dei tetti ricavati dall'ortofoto AGEA 2024, voli del 23 e 29 giugno
 © AGEA, https://geoportale.agea.gov.it/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Colori di alcuni muri letti dalle foto di Pianopera, Sailko, Benjamin Smith,
-Superchilum e M&A (CC BY-SA 4.0), Sharon Hahn Darlin (CC BY 2.0) e Salvatore
-Migliari (CC BY 3.0) su Wikimedia Commons, e da tre foto di QuiCosenza.
+Superchilum e M&A (CC BY-SA 4.0), Sharon Hahn Darlin (CC BY 2.0), Salvatore
+Migliari e ancora Sailko (CC BY 3.0) su Wikimedia Commons, da tre foto di
+QuiCosenza e da una di gianclaudio curia su Flickr.
 Elenco in scripts/colori_muri.json.
 Le tinte degli altri muri sono stime: seguono le frequenze contate sulle foto del
 catalogo in docs/riferimenti/, con metodo in docs/prospetti.md.

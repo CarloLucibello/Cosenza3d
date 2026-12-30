@@ -8,7 +8,7 @@ I tracciati partono dalle geometrie OSM in `public/data/network.json`, corretti 
 |---|---:|---:|---|
 | Ferrovia Cosenza–Catanzaro Lido, ID 112628063 | 90 → 91 m; tag 3,1 m | da 231,5 a 233,1 m, quasi piano; l'asse OSM è spostato di circa 2 m | Impalcato 4,1 m; due travi a traliccio fitto alte circa 2,3 m, rotaie e traverse; due pile in pietra a sezione arrotondata ai terzi della luce. |
 | Ponte Alarico, ID 36913600 | 115 → 126 m; tag 12,5 m | 238,4 m, orizzontale, 13,6 m sopra l'acqua | Tre arcate da 28 m con oculi sopra le pile, un arco minore a ovest, parapetto a blocchi. |
-| Ponte dei Pignatari, ID 120661967 | 47 → 50 m; tag 5,1 m | da 241,7 a 237,5 m | Arco in calcestruzzo da 21 m con colonne sul dorso e due campate piane ai lati. |
+| Ponte dei Pignatari, ID 120661967 | 47 → 50 m; tag 5,1 m, resa 7,1 m | da 241,7 a 237,5 m | Arco in calcestruzzo da 21 m con colonne sul dorso e due campate piane ai lati; carreggiata a lastre fra due marciapiedi; scala verso il lungofiume. |
 
 ## Quote e collisioni
 
@@ -18,11 +18,11 @@ I ponti generici sono diritti fra i due imbocchi. Se il tracciato se ne scosta d
 
 Il piano del ponte segue `y`. Senza `y` il codice ricade sul vecchio profilo dedotto dal terreno, con 0,30 m di margine. Le pile terminano su quote campionate lungo la loro impronta. Il Ponte Alarico e il ponte dei Pignatari hanno forme proprie, descritte sotto.
 
-Le collisioni coprono l'impronta dell'impalcato allargata di 0,65 m per lato. La sommità conservativa è a circa 2,1 m sopra il binario per la travata ferroviaria, 1,45 m sopra l'impalcato di Alarico e 1,3 m sopra quello dei Pignatari. I rostri delle pile di Alarico hanno un ostacolo proprio, che arriva alla cima del cappuccio. Ai Pignatari il volume comincia dal muraglione della riva destra, dove comincia il parapetto. Il volume di collisione è pieno: evita l'attraversamento dei manufatti e non consente di volare sotto l'impalcato.
+Le collisioni coprono l'impronta dell'impalcato allargata di 0,65 m per lato. La sommità conservativa è a circa 2,1 m sopra il binario per la travata ferroviaria, 1,45 m sopra l'impalcato di Alarico e 1,3 m sopra quello dei Pignatari. I rostri delle pile di Alarico hanno un ostacolo proprio, che arriva alla cima del cappuccio. Ai Pignatari il volume comincia dal muraglione della riva destra, dove comincia il parapetto, e quello della scala ha tre tratti che scendono con i gradini. Il volume di collisione è pieno: evita l'attraversamento dei manufatti e non consente di volare sotto l'impalcato.
 
 ## Peso e controllo
 
-I ponti rifiniti sono due mesh colorate: la muratura di Alarico, con i conci disegnati dallo shader (`conci` in `src/materials.ts`), e tutto il resto; gli altri sono un instancing, con i nastri lunghi tagliati ogni 30 m per seguire la quota misurata (il viadotto Mancini è lungo 408 m). Alarico ha 5.108 triangoli e i Pignatari 2.040; prima erano 2.904 e 1.192.
+I ponti rifiniti sono due mesh colorate: la muratura di Alarico, con i conci disegnati dallo shader (`conci` in `src/materials.ts`), e tutto il resto; gli altri sono un instancing, con i nastri lunghi tagliati ogni 30 m per seguire la quota misurata (il viadotto Mancini è lungo 408 m). Alarico ha 7.124 triangoli e i Pignatari 5.324, compresa la scala; in origine erano 2.904 e 1.192. I 62 paletti dei Pignatari sono un instancing da 32 triangoli l’uno, visibile entro 120 m sul telefono e 350 m sul computer.
 
 Il controllo geometrico usa il terreno effettivo di `landscape()` e verifica il campionamento lungo gli impalcati.
 
@@ -38,8 +38,8 @@ Verifica del 30 dicembre 2026. Le foto [`alarico-archi`](riferimenti/indice.md) 
 
 - **Come sono ricavate le misure.** Quindici punti della foto del 2024 (colmi, imposte e oculi delle tre arcate) e la cornice sono stati ricondotti a una sola camera, con il piano della facciata sull’asse del LiDAR e le tre luci uguali. Lo scarto è di 1–2 pixel su 960, fino a 3,5 nell’arcata più lontana. La camera trovata è in X 78,8, Z −372,5, a 1,6 m dal suolo del rilievo, e guarda a 322°. L’altezza da terra è plausibile per una persona e non era imposta.
 - **Che cosa è fissato e non misurato.** Una sola foto non dà la scala. Le due estremità, 6 m fra lo spigolo est e la prima imposta e 100 m fino all’ultima, vengono dalla vista frontale del 2013 e dal profilo del terreno. Un errore di un metro sulle estremità sposta le luci dell’1%.
-- **Misure adottate**, in metri dall’estremità est: arcate 5,95–34,1, 38,9–67,05 e 71,85–100; imposte a 229,5 m, colmi a 236,5 m; ghiere di 1,2 m; oculi di raggio 1,55 a 234,3 m, passanti; arco minore 107,9–116,3. Il parapetto alterna blocchi di 3,35 m, uno ogni 6,68 m, e tratti bassi con due tubi. I lampioni superano l’impalcato di circa 9 m.
-- **Stimati:** sporgenza dei rostri (2,9 m), inclinazione delle pile, larghezza dell’arco minore, forma della lanterna, posizione dei lampioni oltre i primi due.
+- **Misure adottate**, in metri dall’estremità est: arcate 5,95–34,1, 38,9–67,05 e 71,85–100; imposte a 229,5 m, colmi a 236,5 m; ghiere di 1,2 m; oculi di raggio 1,55 a 234,3 m, passanti; arco minore 107,9–116,3. Il parapetto alterna blocchi di 3,35 m, uno ogni 6,68 m, e tratti bassi con due tubi. I lampioni superano l’impalcato di circa 9 m: un palo sottile, una mensola a ricciolo verso la strada e una lanterna appesa.
+- **Stimati:** sporgenza dei rostri (2,9 m), inclinazione delle pile, larghezza dell’arco minore, misure di mensola e lanterna, posizione dei lampioni oltre i primi due.
 
 | Superficie | Foto (OKLCh) | Gioco, ore 10.21 |
 |---|---|---|
@@ -58,13 +58,24 @@ Verifica del 30 dicembre 2026. Sullo scudo al centro dell’arco si legge, a bas
 - **Come sono ricavate le misure.** Tre foto con 42 punti in comune sono state ricondotte alle rispettive camere. I pilastrini del parapetto hanno un passo costante di 2,25 m, e su quel passo cadono anche colonne, pilastri e centro dell’arco. Lo scarto mediano è di 2 pixel su 960. I peggiori sono l’imposta destra vista dal basso, che un lampione copre in parte (26 pixel), e l’ultimo pilastrino (14–20 pixel).
 - **Che cosa è fissato e non misurato.** La scala viene dal LiDAR: il muraglione destro a circa 14 m dall’inizio del tracciato, il muro della riva sinistra a 43 m e la fine del ponte a 49,8 m. La pendenza dell’impalcato, 7,8%, è quella del rilievo.
 - **Misure adottate:** pilastri a 20,6 e 43,1 m, arco fra imposte a 232,25 m, colmo a 237,3 m, spessore 0,72 m; colonne ai passi 1, 2, 3, 8 e 9; al passo 7 l’arco tocca la trave, perché l’impalcato scende.
-- **Stimati:** profondità di pilastri e colonne, basamenti sotto le imposte, lampioni, larghezza dell’impalcato (5,1 m, da OpenStreetMap; la foto del 2020 la fa sembrare maggiore).
+- **Larghezza.** OpenStreetMap indica 5,1 m. Sul LiDAR a 1 m gli assi dei parapetti distano circa 6,7 m, quindi l’impalcato misura 7,1 m. Il valore è in `MEASURED_WIDTHS` di `scripts/streets.py`.
+- **Impalcato.** La foto del 2020 mostra lastre scure, un cordolo chiaro per lato, marciapiedi rialzati e una fila di paletti in metallo. Nel gioco la carreggiata è larga 3,1 m e i marciapiedi sono 12 cm più alti. Chi cammina procede a metà fra i due piani, con uno scarto di 6 cm. I paletti non fermano il passo.
+- **Lampioni.** La stessa foto mostra la lanterna in cima a un palo tornito sopra il pilastrino. La mensola curva è soltanto sul Ponte Alarico.
+- **Stimati:** profondità di pilastri e colonne, basamenti sotto le imposte, passo e altezza dei paletti, misure di lastre e lampioni.
 
 Il muraglione della riva destra attraversava l’impalcato, più alto del piano di cammino. Ora `riverbanks()` lo interrompe ai lati di ogni ponte pedonale o stradale che incontra e lo abbassa sotto l’impalcato.
 
-Mancano la scala che scende dal ponte al lungofiume sulla riva sinistra e la strada pianeggiante ai suoi piedi: nel gioco lì il terreno è una scarpata, perché il rilievo a 2 m non distingue muro e strada.
+**Strada e scala sulla riva sinistra.** Il terreno del gioco ha un nodo ogni 5 m e fra il lungofiume e la via alta formava una scarpata, che chiudeva la campata destra. `src/lungofiume.ts` la corregge: strada in piano a 232,4 m fino al muro sotto la fine del ponte, via alta a 237,2 m e, fra le due, la rampa coperta dalla scala. Le quote vengono dal LiDAR a 1 m, la posizione della scala lungo le case dalla foto `pignatari-alveo`. I 29 gradini e la larghezza, fra 2,2 e 3,2 m, sono stimati. `tests/lungofiume.test.mjs` percorre strada e scala.
 
-[Prima](volo/ponti/pignatari-prima.jpg) e [dopo](volo/ponti/pignatari-dopo.jpg).
+Anche i due muri del Crati sotto l’impalcato erano sbagliati: il rilievo confondeva ponte, muro e strada, e il muro sinistro saliva fino al piano del ponte. `straight_walls` in `scripts/streets.py` li fa proseguire diritti fra i due lati.
+
+Marciapiedi e classi del suolo non sono stati rigenerati. Sotto il ponte resta il bordo a zigzag fra asfalto e pavimentazione, che c’era già.
+
+| Prima | Dopo |
+|---|---|
+| ![Il ponte dall’alveo prima](volo/ponti/pignatari-prima.jpg) | ![Il ponte dall’alveo dopo](volo/ponti/pignatari-dopo.jpg) |
+| ![La campata destra chiusa dalla scarpata](volo/ponti/pignatari-strada-prima.jpg) | ![La strada sotto la campata e la scala](volo/ponti/pignatari-strada-dopo.jpg) |
+| ![L’impalcato chiaro](volo/ponti/pignatari-lastre-prima.jpg) | ![Lastre, marciapiedi e paletti](volo/ponti/pignatari-lastre-dopo.jpg) |
 
 ## Ponte San Francesco di Paola
 
