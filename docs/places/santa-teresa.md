@@ -12,9 +12,9 @@ I colori si leggono sulla foto del 2017, con il sole di fronte come nella vista 
 
 | Superficie | Foto del 2017 | Gioco prima | Gioco adesso |
 |---|---|---|---|
-| Laterizio | .64 · .077 · 64° | .72 · .123 · 65° | .65 · .083 · 61° |
-| Pietra rosata del portale | .72 · .040 · 50° | assente, bianca | .74 · .048 · 55° |
-| Scalinata al sole | .59 · .022 | .61 · .019 | .57 · .027 |
+| Laterizio | .64 · .077 · 64° | .72 · .123 · 65° | .65 · .084 · 61° |
+| Pietra rosata del portale | .72 · .040 · 50° | assente, bianca | .76 · .048 · 53° |
+| Scalinata al sole | .59 · .022 | .61 · .019 | .60 · .029 |
 | Pavimento della piazza, di controllo | .80 · .016 | .83 · .025 | .82 · .024 |
 
 Il laterizio varia da una foto all’altra: nel 2015 è `#a27f5f`, nel 2006 `#a88b6d`. La pietra dei portali è rosata, non bianca, con cornici di porfido scuro. La foto 13 è notturna e serve soltanto per le forme.
