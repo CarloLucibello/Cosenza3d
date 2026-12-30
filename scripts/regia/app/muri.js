@@ -160,7 +160,7 @@ export function paginaMuri(ctx) {
       h('summary', {}, 'Larghezza e scala'),
       h('form', { class: 'muro-misure', onsubmit: salvaMisure },
         h('h3', {}, 'Larghezza del fronte'),
-        h('p', { class: 'tenue' }, 'Segna i due spigoli alla stessa altezza, da sinistra a destra, poi ripeti più in alto o più in basso.'),
+        h('p', { class: 'tenue' }, 'Segna gli estremi dell’intero lato alla stessa altezza, da sinistra a destra. Ripeti più in alto o più in basso. Se vedi solo una parte, lascia la coppia vuota.'),
         tolleranza('Tolleranza degli estremi (px)', misure.tolleranzaPx, Math.min(...scheda.size) / 10, v => { misure.tolleranzaPx = v }),
         puntiMisura(0, 'la prima coppia', misure.guide[0]), puntiMisura(1, 'la seconda coppia', misure.guide[1]),
         h('p', { class: 'tenue' }, 'Larghezza della sagoma ' + numero(parete(card.muro).lunghezza) + ' m'),

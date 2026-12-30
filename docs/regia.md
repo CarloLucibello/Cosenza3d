@@ -44,7 +44,7 @@ La rotella ingrandisce la foto, trascinandola la sposti, `0` la rimette intera.
 
 ### Controllare larghezza e scala
 
-Apri **Larghezza e scala** nella scheda del muro. Con **Segna la prima coppia** tocca il bordo sinistro e quello destro del fronte alla stessa altezza. Ripeti almeno un metro sopra o sotto. Scegli la tolleranza in pixel in base a quanto sono leggibili i bordi. Quando uno spigolo è coperto, lascia la coppia vuota. Durante la marcatura il contorno e le aperture spariscono dalla foto.
+Apri **Larghezza e scala** nella scheda del muro. Con **Segna la prima coppia** tocca il bordo sinistro e quello destro del fronte alla stessa altezza. Ripeti almeno un metro sopra o sotto. Scegli la tolleranza in pixel in base a quanto sono leggibili i bordi. La larghezza riguarda l’intero lato della sagoma selezionato sulla mappa. Se vedi solo una porzione del lato, per esempio una delle campate di Piazza Bilotti, lascia la coppia vuota. Lo stesso vale se uno spigolo è coperto. Durante la marcatura il contorno e le aperture spariscono dalla foto.
 
 Con **Valuta e salva riscontri** la Regia interseca i raggi dei punti segnati con il piano del muro. Mostra la larghezza della sagoma, quella letta per ogni coppia, il suo intervallo dato dalla tolleranza e lo scarto dagli spigoli attesi. Una coppia basta a rilevare un’incompatibilità. Per un esito compatibile ne servono due ben separate. Se le misure fanno sospettare un lato sbagliato, prova un altro lato sulla mappa e rivaluta gli stessi punti. Spostare gli angoli gialli cambia la lettura delle aperture, mentre i riscontri usano la posa originale.
 
