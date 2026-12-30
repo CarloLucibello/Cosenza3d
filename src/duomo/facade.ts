@@ -1,3 +1,4 @@
+import { onPhone } from '../telefono.ts'
 import { Builder, Frame, type V3 } from './build.ts'
 import { front } from './plan.ts'
 
@@ -7,7 +8,7 @@ export const FACADE = { half: 11.65, nave: 6, aisle: 11.75, eave: 17.3, apex: 19
 type P2 = [number, number]
 const warm = (k: number): [number, number, number] => [k * 1.34, k * 1.31, k * 1.26]
 const AGED: [number, number, number] = [.42, .41, .4], GABLE: [number, number, number] = [1.06, 1.05, 1.03]
-const DARK = 0x262120, WOOD = 0x583931, PANEL = 0x80584a, GLASS = 0x8b9aa6, IRON = 0x4a443c, LEAD = 0x1f1512
+const DARK = 0x262120, WOOD = 0x583931, PANEL = 0x80584a, GLASS = 0x9caeb3, IRON = 0x524b40, LEAD = 0x1f1512
 
 /** Two-centred pointed arch from the base up the jambs to the apex and down again. */
 function outline(hw: number, base: number, spring: number, apex: number, n = 6): P2[] {
@@ -21,8 +22,14 @@ function outline(hw: number, base: number, spring: number, apex: number, n = 6):
 }
 
 function band(b: Builder, outer: P2[], inner: P2[], d: number, tint: [number, number, number]) {
-  for (let i = 0; i < outer.length - 1; i++)
-    b.quad('stone', [0, 0, 1], [outer[i][0], outer[i][1], d], [outer[i + 1][0], outer[i + 1][1], d], [inner[i + 1][0], inner[i + 1][1], d], [inner[i][0], inner[i][1], d], tint)
+  let u = 0
+  for (let i = 0; i < outer.length - 1; i++) {
+    const [a, h] = outer[i], [c, k] = outer[i + 1], v = u + Math.hypot(c - a, k - h) / 8
+    // Follow the voussoirs around the curve instead of carrying the horizontal courses through the arch.
+    b.quad('stone', [0, 0, 1], [a, h, d], [c, k, d], [...inner[i + 1], d], [...inner[i], d], tint,
+      i > 0 && i < outer.length - 2 ? [[u, .041], [v, .041], [v, .052], [u, .052]] : undefined)
+    u = v
+  }
 }
 
 function reveal(b: Builder, line: P2[], d0: number, d1: number, centre: P2, inward: boolean, tint: [number, number, number]) {
@@ -37,27 +44,55 @@ interface Layer { hw: number, spring: number, apex: number, depth: number, tint:
 
 function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spring: number, apex: number }, panels: number) {
   const shift = (o: P2[]): P2[] => o.map(([a, y]) => [a + x, y])
-  const outlines = [...layers.map(l => shift(outline(l.hw, 0, l.spring, l.apex))), shift(outline(door.hw, 0, door.spring, door.apex))]
+  const main = x === 0, detail = !onPhone(), photo = main && detail, n = detail ? 14 : 6
+  const outlines = [...layers, door].map(l => shift(outline(l.hw, 0, l.spring, l.apex, n)))
   const centre: P2 = [x, door.spring * .8]
   const depths = [0, ...layers.map(l => l.depth), .04]
   layers.forEach((l, k) => band(b, outlines[k], outlines[k + 1], l.depth, warm(l.tint)))
   outlines.forEach((line, j) => reveal(b, line, depths[j], depths[j + 1], centre, depths[j + 1] < depths[j], warm(j ? .82 : .92)))
+  if (detail) {
+    // Mouldings concentric with the arch, above the capitals.
+    for (const [k, l] of layers.entries()) {
+      const curve = (t: number) => outlines[k].slice(1, -1).map(([a, y], i): P2 => {
+        const [u, v] = outlines[k + 1][i + 1]
+        return [a + t * (u - a), y + t * (v - y)]
+      })
+      const outer = curve(.16), inner = curve(.38)
+      const depth = l.depth + (main ? .056 : .034)
+      band(b, outer, inner, depth, warm(1.32))
+      reveal(b, outer, l.depth, depth, centre, false, warm(.79))
+      reveal(b, inner, l.depth, depth, centre, true, warm(.7))
+    }
+  }
   const hole = outlines[outlines.length - 1]
   b.poly('dark', [0, 0, 1], hole.map(([a, y]): V3 => [a, y, .05]), DARK)
-  const leaf = shift(outline(door.hw * .93, .05, door.spring, door.apex - .12))
-  b.poly('dark', [0, 0, 1], leaf.map(([a, y]): V3 => [a, y, .1]), WOOD)
-  const top = door.spring
+  const top = door.spring, width = door.hw * (main ? 1.94 : 1.86)
+  const leaf = shift(outline(width / 2, .05, top, door.apex - (main ? .055 : .12), n))
+  // Il ritaglio copre otto colonne e sette file, dal basamento alla traversa.
+  const wood = (points: P2[], depth: number, tint: number, upper = false) => b.poly(photo ? 'wood' : 'dark', [0, 0, 1],
+    points.map(([a, y]): V3 => [a, y, depth]), photo ? 0xffffff : tint,
+    photo ? points.map(([a, y]) => [.5 + (a - x) / width, (y - .47) / 2.63 + (upper ? 2 / 7 : 0)]) : undefined)
+  if (photo) {
+    const left = -width / 2, right = width / 2
+    wood([[left, .05], [left, 3.1], [right, 3.1], [right, .05]], .1, WOOD)
+    wood([[left, 3.1], ...leaf.slice(1, -1), [right, 3.1]], .1, WOOD, true)
+  } else wood(leaf, .1, WOOD)
+  if (main) {
+    b.box('dark', [-width / 2, width / 2], [.05, .47], [.1, .123], 0x785344)
+    b.box('stone', [-1.76, 1.76], [0, .13], [.12, .39], warm(1.12))
+    b.box('dark', [-width / 2, width / 2], [.43, .47], [.123, .135], LEAD)
+    b.box('dark', [-width / 2, width / 2], [3.07, 3.17], [.1, .127], WOOD)
+  }
   b.box('dark', [x - .02, x + .02], [.05, top], [.1, .13], LEAD)
-  // Coffered leaves: a raised square in each cell.
-  const step = door.hw * 1.86 / panels, rows = Math.floor((door.apex - .2) / step), rise = door.apex - top
+  const step = width / panels, pitch = main ? 2.63 / 7 : step, rows = Math.floor((door.apex - .2) / pitch), rise = door.apex - top
   const radius = (rise * rise + door.hw * door.hw) / (2 * door.hw), half = (h: number) => h < top ? door.hw : door.hw - radius + Math.sqrt(Math.max(0, radius * radius - (h - top) ** 2))
   for (let i = 0; i < panels; i++) for (let j = 0; j < rows; j++) {
-    const a = x - door.hw * .93 + step * (i + .5), h = .12 + step * (j + .5), w = step * .36
+    const a = x - width / 2 + step * (i + .5), h = (main ? .47 : .12) + pitch * (j + .5), w = step * .36
+    if (h + w >= door.apex - .12) break
     if (Math.abs(a - x) + w > half(h + w) - .08) continue
-    b.box('dark', [a - w, a + w], [h - w, h + w], [.1, .128], PANEL)
-    const inset = w * .78
-    b.poly('dark', [0, 0, 1], [[a - inset, h - inset, .13], [a + inset, h - inset, .13],
-      [a + inset, h + inset, .13], [a - inset, h + inset, .13]], 0x684437)
+    b.box('dark', [a - w, a + w], [h - w, h + w], [.1, .128], main ? WOOD : PANEL)
+    const inset = photo ? w : w * .78
+    wood([[a - inset, h - inset], [a + inset, h - inset], [a + inset, h + inset], [a - inset, h + inset]], .13, 0x684437, h > 3.1)
   }
   for (const u of [x - .18, x + .18]) {
     disc(b, u, 1.24, .05, .14, 'dark', 0x5c4a38, 10)
@@ -65,7 +100,17 @@ function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spri
   // jamb shafts with capitals
   for (const side of [-1, 1]) layers.slice(0, 3).forEach((l, k) => {
     const mid = (layers[k].hw + layers[k + 1].hw) / 2, c = x + side * mid
-    b.box('stone', [c - .1, c + .1], [.15, l.spring - .22], [0, l.depth + .05], warm(1.1))
+    if (main && detail) {
+      const point = (angle: number, h: number): V3 => [c + .11 * Math.sin(angle), h, l.depth + .11 * Math.cos(angle)]
+      for (let i = -4; i < 4; i++) {
+        const a = i * Math.PI / 8, z = (i + 1) * Math.PI / 8
+        b.quad('stone', [Math.sin(a), 0, Math.cos(a)], point(a, .34), point(z, .34),
+          point(z, l.spring - .22), point(a, l.spring - .22), warm(1.26))
+      }
+      b.box('stone', [c - .16, c + .16], [0, .44], [0, l.depth + .15], warm(.97))
+      b.box('stone', [c - .14, c + .14], [1.6, 1.68], [0, l.depth + .14], warm(.86))
+      b.box('stone', [c - .19, c + .19], [l.spring + .08, l.spring + .14], [0, l.depth + .17], warm(1.2))
+    } else b.box('stone', [c - .1, c + .1], [.15, l.spring - .22], [0, l.depth + .05], warm(1.1))
     b.box('stone', [c - .17, c + .17], [l.spring - .22, l.spring + .08], [0, l.depth + .1], warm(1.04))
     b.box('stone', [c - .2, c + .2], [l.spring - .3, l.spring - .2], [0, l.depth + .13], warm(.88))
     // Three folded leaves under the abacus, with a projecting central rib.
@@ -82,7 +127,7 @@ function portal(b: Builder, x: number, layers: Layer[], door: { hw: number, spri
   })
 }
 
-function disc(b: Builder, x: number, y: number, r: number, d: number, kind: 'stone' | 'dark', tint: number | [number, number, number], n = 24) {
+function disc(b: Builder, x: number, y: number, r: number, d: number, kind: 'stone' | 'dark' | 'glass', tint: number | [number, number, number], n = 24) {
   b.poly(kind, [0, 0, 1], Array.from({ length: n }, (_, i): V3 => [x + r * Math.cos(i * 2 * Math.PI / n), y + r * Math.sin(i * 2 * Math.PI / n), d]), tint)
 }
 
@@ -97,7 +142,7 @@ function ring(b: Builder, x: number, y: number, r0: number, r1: number, d: numbe
 
 function mainRose(b: Builder, y: number) {
   const r = 2
-  disc(b, 0, y, r, .06, 'dark', GLASS, 32)
+  disc(b, 0, y, r, .06, onPhone() ? 'dark' : 'glass', GLASS, 48)
   for (const q of [-1.62, -.62, .62, 1.62]) {
     const span = Math.sqrt(r * r - q * q)
     b.box('dark', [q - .024, q + .024], [y - span, y + span], [.06, .09], IRON)
@@ -109,9 +154,9 @@ function mainRose(b: Builder, y: number) {
   ring(b, 0, y, r, r + .2, .1, warm(.62))
   ring(b, 0, y, r + .2, r + .5, .16, warm(1.18))
   ring(b, 0, y, r + .5, r + .6, .13, warm(.7))
-  ring(b, 0, y, r + .6, r + 1.45, .2, warm(1.24))
-  ring(b, 0, y, r + 1.45, r + 1.6, .26, warm(.8))
-  hood(b, y + .42, r + 1.5, r + 1.93, .5)
+  ring(b, 0, y, r + .6, r + 1.02, .2, warm(1.24))
+  ring(b, 0, y, r + 1.02, r + 1.13, .26, warm(.8))
+  hood(b, y + .42, r + 1.12, r + 1.64, .5)
   // The arch rests on two raised panels with a dark coping and a thin shaft beside the rose.
   for (const s of [-1, 1]) {
     const box = (from: number, to: number, y0: number, y1: number, d: number, tint: [number, number, number]) =>
@@ -188,20 +233,21 @@ export function addFacade(b: Builder) {
   const H = F.half, N = F.nave, T = F.thick
 
   // Body in three pieces: the low tier, the sloping aisle ends and the nave gable.
-  b.box('stone', [-H, H], [-2.4, F.cornice], [-T, 0], warm(1), { back: false })
+  const facing = onPhone() ? 'stone' : 'ashlar'
+  b.box(facing, [-H, H], [-2.4, F.cornice], [-T, 0], warm(1), { back: false })
   for (const side of [-1, 1]) {
     const q = (a: number, y: number, d: number): V3 => [side * a, y, d]
-    b.poly('stone', [0, 0, 1], [q(N, F.cornice, 0), q(H, F.cornice, 0), q(H, F.outerEave, 0), q(N, F.aisle, 0)], warm(1))
+    b.poly(facing, [0, 0, 1], [q(N, F.cornice, 0), q(H, F.cornice, 0), q(H, F.outerEave, 0), q(N, F.aisle, 0)], warm(1))
     b.poly('stone', [side, 0, 0], [q(H, F.cornice, -T), q(H, F.cornice, 0), q(H, F.outerEave, 0), q(H, F.outerEave, -T)], warm(.95))
     b.poly('stone', [0, 1, 0], [q(N, F.aisle + .06, 0.15), q(H, F.outerEave + .06, .15), q(H, F.outerEave + .06, -T), q(N, F.aisle + .06, -T)], warm(.8))
     b.poly('stone', [0, 0, 1], [q(N, F.aisle, .3), q(H, F.outerEave, .3), q(H, F.outerEave + .2, .3), q(N, F.aisle + .2, .3)], AGED)
     b.poly('stone', [0, -1, 0], [q(N, F.aisle, 0), q(H, F.outerEave, 0), q(H, F.outerEave, .3), q(N, F.aisle, .3)], AGED)
     b.poly('stone', [0, 1, 0], [q(N, F.aisle + .2, .3), q(H, F.outerEave + .2, .3), q(H, F.outerEave + .2, 0), q(N, F.aisle + .2, 0)], AGED)
   }
-  b.box('stone', [-N, N], [F.cornice, F.aisle], [-T, 0], warm(1), { back: false })
-  b.box('stone', [-N, N], [F.aisle, F.eave], [-T, 0], GABLE, { back: false })
+  b.box(facing, [-N, N], [F.cornice, F.aisle], [-T, 0], warm(1), { back: false })
+  b.box(facing, [-N, N], [F.aisle, F.eave], [-T, 0], GABLE, { back: false })
   const g = (a: number, y: number, d: number): V3 => [a, y, d]
-  b.poly('stone', [0, 0, 1], [g(-N, F.eave, 0), g(N, F.eave, 0), g(0, F.apex, 0)], GABLE)
+  b.poly(facing, [0, 0, 1], [g(-N, F.eave, 0), g(N, F.eave, 0), g(0, F.apex, 0)], GABLE)
   for (const side of [-1, 1]) {
     const e = g(side * N, F.eave, 0), t = g(0, F.apex, 0)
     b.poly('stone', [side, 1, 0], [[e[0] + side * .12, e[1] - .02, .18], [0, F.apex + .22, .18], [0, F.apex + .22, -T], [e[0] + side * .12, e[1] - .02, -T]], warm(.72))
@@ -225,7 +271,7 @@ export function addFacade(b: Builder) {
   b.box('stone', [-H, H], [F.cornice - .08, F.cornice + .08], [0, .34], AGED)
   b.box('stone', [-4.85, 4.85], [6.94, 7.08], [0, .2], AGED)
 
-  mainRose(b, 12.2)
+  mainRose(b, 12.36)
 
   b.poly('photostone', [0, 0, 1], [g(3.6, 15.4, .02), g(5.2, 15.4, .02), g(5.2, 16.95, .02), g(3.6, 16.95, .02)], 0xffffff,
     [[0, 0], [1, 0], [1, 1], [0, 1]])

@@ -1,7 +1,9 @@
 import * as THREE from 'three'
+import { glazing, weather } from '../../materials.ts'
 import type { Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
+import { localPhoto } from '../foto.ts'
 import { bar, column, dir, square } from '../nord/chiese.ts'
 
 // San Carlo Borromeo: a slate dome on a travertine drum, open towards the north where a long roof slopes down,
@@ -76,8 +78,8 @@ export default {
       if (y < 183) arc('window', az - 1.1, az + 1.1, R + .06, y + .8, R + .06, y + 1.7)
     }
     obstacles.push({ ring: circle(R + .3), top: RING })
-    // Courses of narrow travertine slabs: from the square only the horizontal joints show.
-    if (!mobile) for (let y = 182.3; y < BAND - .2; y += .62) arc('joint', 55, 272, R + .02, y, R + .02, y + .03)
+    const floor = ground(...polar(DOOR, 28))
+    arc('iron', 55, 272, R + .035, floor + .3, R + .035, floor + .65)
 
     // West side: grey stone wall with the slanting stained-glass window.
     arc('slate', 272, 320, 21, 'ground', 21, ROOF)
@@ -229,22 +231,25 @@ export default {
       const r = radius(y)
       return at(SLIT + Math.max(-40, Math.min(40, v / Math.max(r, .5) / D)), r + lift, y + lift * .3)
     }
+    const mosaic = ['glass', 'glassLight', 'blue', 'glassGreen', 'glassLight', 'glass', 'blue']
+    const rows = mobile ? 1 : 3, cols = mobile ? 2 : 4
     for (let k = 0; k + 1 < slit.length; k++) {
       const [a, wa] = slit[k], [b, wb] = slit[k + 1], n = out(SLIT, .5)
-      // Two leaded columns whose middle line wanders.
-      const ma = wa * [0, .35, -.25, .2, -.3][k % 5], mb = wb * [0, .35, -.25, .2, -.3][(k + 1) % 5], mid = (a + b) / 2
-      const mm = (wa + wb) / 2 * (k % 2 ? -.55 : .55)
-      const face = (m: number, ...q: P3[]) => kit.face(tint(m), n, ...q)
-      face(k * 3, on(a, -wa, .14), on(a, ma, .14), on(mid, mm, .14))
-      face(k + 1, on(a, ma, .14), on(a, wa, .14), on(mid, mm, .14))
-      face(k * 2 + 3, on(a, wa, .14), on(b, wb, .14), on(mid, mm, .14))
-      face(k + 4, on(b, wb, .14), on(b, mb, .14), on(mid, mm, .14))
-      face(k * 3 + 2, on(b, mb, .14), on(b, -wb, .14), on(mid, mm, .14))
-      face(k + 2, on(b, -wb, .14), on(a, -wa, .14), on(mid, mm, .14))
-      for (const s of [-1, 1]) bar(kit, 'wood', on(a, s * (wa + .12), .2), on(b, s * (wb + .12), .2), .35, .25)
+      const pane = (i: number, j: number, lift = .15) => {
+        const t = i / rows, v = j / cols, w = wa + (wb - wa) * t
+        return on(a + (b - a) * t - .17 * w * (1 - Math.abs(v)), v * w, lift)
+      }
+      for (let i = 0; i < rows; i++) {
+        for (let j = -cols; j < cols; j++) {
+          const m = mosaic[(k + 3 * i + (2 + i) * (j + cols)) % mosaic.length]
+          kit.face(m, n, pane(i, j), pane(i, j + 1), pane(i + 1, j + 1), pane(i + 1, j))
+        }
+        if (!mobile) for (const s of [-1, 1]) bar(kit, 'metal', pane(i, 0, .2), pane(i, s * cols, .2), .055)
+      }
+      for (const s of [-1, 1]) bar(kit, 'iron', on(a, s * (wa + .12), .2), on(b, s * (wb + .12), .2), .27, .25)
       if (!mobile) {
-        bar(kit, 'iron', on(a, -wa, .2), on(a, wa, .2), .1)
-        for (const [h, v] of [[a, -wa], [a, ma], [a, wa], [b, wb], [b, mb], [b, -wb]]) bar(kit, 'metal', on(h, v, .19), on(mid, mm, .19), .045)
+        bar(kit, 'metal', pane(0, 0, .21), pane(rows, 0, .21), .12)
+        bar(kit, 'iron', on(a, -wa, .34), on(a, wa, .34), .08)
       }
     }
     // Seams of the slate covering.
@@ -265,7 +270,7 @@ export default {
     obstacles.push({ ring: square(C, .8), top: APEX + 6 })
 
     // Entrance drum with its glass cone.
-    const V = polar(DOOR, 22), floor = ground(...polar(DOOR, 28))
+    const V = polar(DOOR, 22)
     const lobby = circle(4.6, V, mobile ? 12 : 18)
     kit.walls('stone', lobby, low, 189.1)
     kit.walls('slate', lobby, 189.1, 190.1)
@@ -283,7 +288,7 @@ export default {
       const door = (m: string, v0: number, v1: number, y0: number, y1: number, u: number) =>
         kit.panel(m, f.p2(u, v0), f.p2(u, v1), y0, y1, o, .01)
       door('wood', -2.1, 2.1, floor - .2, floor + 4, 4.63)
-      door('window', -1.9, 1.9, floor, floor + 3.8, 4.66)
+      door('entry', -1.9, 1.9, floor, floor + 3.8, 4.66)
       for (const v of [-1.9, -.95, 0, .95, 1.9]) door('wood', v - .06, v + .06, floor, floor + 3.8, 4.69)
       door('wood', -1.9, 1.9, floor + 2.5, floor + 2.65, 4.69)
     }
@@ -308,16 +313,16 @@ export default {
       block(-.65, .65, ...v(5.2, 5.75), top - .9, top, 'slate')
       obstacles.push({ ring: porch.rect(-.65, .65, ...v(3.7, 5.75)), top })
       const post = porch.p2(1.05, s * 3.35)
-      column(kit, 'stone', post, low(...post), 193.7, .26, mobile ? 6 : 10)
+      column(kit, 'cream', post, low(...post), 193.7, .26, mobile ? 6 : 10)
       obstacles.push({ ring: square(post, .28), top: 193.7 })
     }
     const hang = (u: number, v: number, y: number) => porch.p3(u, y, v)
-    for (const u of [-.45, .45]) bar(kit, 'metal', hang(u, -4.9, 194.75), hang(u, 4.9, 194.75), .16)
-    bar(kit, 'metal', hang(1.05, -3.35, 193.7), hang(1.05, 3.35, 193.7), .2)
+    for (const u of [-.45, .45]) bar(kit, 'iron', hang(u, -4.9, 194.75), hang(u, 4.9, 194.75), .16)
+    bar(kit, 'iron', hang(1.05, -3.35, 193.7), hang(1.05, 3.35, 193.7), .2)
     for (let i = 0; i < 8; i++) {
       const v = -4.6 + i * 1.15
-      bar(kit, 'metal', hang(i % 2 ? .45 : -.45, v, 194.75), hang(i % 2 ? -.45 : .45, v + 1.15, 194.75), .08)
-      if (i % 2) bar(kit, 'metal', hang(.45, v, 194.75), hang(1.05, v * .72, 193.7), .08)
+      bar(kit, 'iron', hang(i % 2 ? .45 : -.45, v, 194.75), hang(i % 2 ? -.45 : .45, v + 1.15, 194.75), .08)
+      if (i % 2) bar(kit, 'iron', hang(.45, v, 194.75), hang(1.05, v * .72, 193.7), .08)
     }
     const canopy: [number, number, number][] = [[.5, 194.5, 3], [-.9, 194.35, 2.95], [-2, 193.45, 2.85], [-3, 192.1, 2.7], [-3.8, 191.35, 2.6], [-4.8, 191.1, 2.55]]
     for (let k = 0; k + 1 < canopy.length; k++) {
@@ -343,13 +348,24 @@ export default {
     }
 
     const object = kit.build({
-      stone: paint(0xbdb5ab, 'smooth'), joint: paint(0xa69e94, 'smooth'), slate: paint(0x666e69, 'smooth'),
+      stone: mobile ? paint(0xcdc6be, 'smooth') : new THREE.MeshLambertMaterial({ map: localPhoto('rende-travertino') }),
+      slate: mobile ? paint(0x646e6d, 'smooth') : new THREE.MeshLambertMaterial({ map: localPhoto('rende-fascia') }),
       cream: paint(0xe9dfc2, 'smooth'), roof: paint(0xbfb8a8, 'smooth'),
-      dome: paint(0x4d494c, 'smooth'), seam: paint(0x66626a, 'smooth'), wood: paint(0x5f3a2e, 'smooth'),
-      glass: paint(0x4f7586, 'smooth'), glassLight: paint(0x8aa6a6, 'smooth'), glassGreen: paint(0x66866f, 'smooth'),
+      dome: weather(paint(0x424858, 'smooth'), 'render'), seam: paint(0x606675, 'smooth'), wood: paint(0x5f3a2e, 'smooth'),
+      entry: mobile ? paint(0x505a61, 'smooth') : glazing(paint(0x505a61, 'smooth')),
+      glass: paint(0x4f7586, 'smooth'), glassLight: paint(0x8aa6a6, 'smooth'), glassGreen: paint(0x66866f, 'smooth'), blue: paint(0x4975aa, 'smooth'),
       window: paint(0x2e3942, 'smooth'), metal: paint(0x8c9093, 'smooth'), iron: paint(0x3d3636, 'smooth'),
       globe: paint(0xf1efe6, 'smooth'),
     })
+    if (!mobile) {
+      // Keep the joints across the full and narrow courses at the top of each pylon.
+      const { position, normal, uv } = (object.getObjectByName('slate') as THREE.Mesh).geometry.attributes
+      for (let i = 0; i < position.count; i++) {
+        if (Math.abs(normal.getY(i)) > .5) continue
+        const x = position.getX(i) - P[0], z = position.getZ(i) - P[1]
+        uv.setX(i, (x * normal.getZ(i) - z * normal.getX(i)) / 4.8)
+      }
+    }
     return { object, obstacles }
   },
 } satisfies Place

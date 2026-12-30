@@ -1,15 +1,16 @@
 import * as THREE from 'three'
+import { localPhoto } from '../places/foto.ts'
 import { random } from '../geo.ts'
-import { surface, tileTint, weather } from '../materials.ts'
-import { freeAfterUpload, side } from '../telefono.ts'
+import { glazing, surface, tileTint, weather } from '../materials.ts'
+import { freeAfterUpload, onPhone, side } from '../telefono.ts'
 import type { Ring } from './plan.ts'
 import { cobbles, drips, slabs } from './selciato.ts'
 
 export type V3 = [number, number, number]
-export type Kind = 'stone' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'dark' | 'slabs' | 'cobbles'
+export type Kind = 'stone' | 'ashlar' | 'glass' | 'wood' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'dark' | 'slabs' | 'cobbles'
 type Tint = number | [number, number, number]
 
-const repeat: Record<Kind, number> = { stone: 8, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, dark: 6, slabs: 6.4, cobbles: 6.4 }
+const repeat: Record<Kind, number> = { stone: 8, ashlar: 2.52, glass: 1, wood: 1, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, dark: 6, slabs: 6.4, cobbles: 6.4 }
 
 /** Planar map between a frame (a across, y up, d outwards) and the local frame (u, y, v). */
 export class Frame {
@@ -202,8 +203,12 @@ export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
   const make = (map: THREE.Texture | null, color = 0xffffff) => new THREE.MeshLambertMaterial({ color, map, vertexColors: true })
   const photo = surface('duomo-stone')
   if (photo) photo.userData.local = true
+  const stone = drips(weather(make(limestone(), 0xfffaf2), 'plaster'))
   return {
-    stone: drips(weather(make(limestone(), 0xfffaf2), 'plaster')),
+    stone,
+    ashlar: onPhone() ? stone : drips(weather(make(localPhoto('duomo-conci')), 'plaster')),
+    glass: glazing(make(null)),
+    wood: onPhone() ? make(null) : make(localPhoto('duomo-legno')),
     photostone: Object.assign(make(photo), { transparent: true, depthWrite: false }),
     roof: weather(make(surface('roof'), tileTint(new THREE.Color(0x937f6e)).getHex()), 'tiles'),
     plaster: weather(make(surface('plaster')), 'plaster'),

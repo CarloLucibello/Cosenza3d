@@ -64,15 +64,15 @@ export function monuments(k: Kit, ground: Ground, obstacles: Obstacle[]) {
     })
     let y = top
     for (const r of [2.3, 1.85, 1.4]) { k.prism('stone', circle(x, z, r), y - 0.05, y + 0.3); y += 0.3 }
-    box('white', f, 0, 0, 1.7, 1.7, y, y + 0.4); box('white', f, 0, 0, 1.35, 1.35, y + 0.4, y + 2.6); box('white', f, 0, 0, 1.6, 1.6, y + 2.6, y + 2.85)
-    box('white', f, 0, 0, 0.9, 0.9, y + 2.85, y + 3.7)
+    box('marble', f, 0, 0, 1.7, 1.7, y, y + 0.4); box('marble', f, 0, 0, 1.35, 1.35, y + 0.4, y + 2.6); box('marble', f, 0, 0, 1.6, 1.6, y + 2.6, y + 2.85)
+    box('marble', f, 0, 0, 0.9, 0.9, y + 2.85, y + 3.7)
     y += 3.7
-    limb('white', f, [0, y, 0], [0, y + 1.45, 0], 0.55, 0.28)
-    limb('white', f, [0, y + 1.3, 0], [0, y + 1.95, 0], 0.3, 0.26)
-    ball('white', f, [0, y + 2.25, 0], 0.26)
-    limb('white', f, [0, y + 1.8, -0.25], [0.35, y + 2.1, -0.6], 0.12)
+    limb('marble', f, [0, y, 0], [0, y + 1.45, 0], 0.55, 0.28)
+    limb('marble', f, [0, y + 1.3, 0], [0, y + 1.95, 0], 0.3, 0.26)
+    ball('marble', f, [0, y + 2.25, 0], 0.26)
+    limb('marble', f, [0, y + 1.8, -0.25], [0.35, y + 2.1, -0.6], 0.12)
     limb('slate', f, [0.35, y + 0.4, -0.6], [0.35, y + 3.3, -0.6], 0.06)
-    limb('white', f, [0.3, y + 3.2, -0.6], [0.05, y + 1.9, -0.75], 0.08, 0.28)
+    limb('marble', f, [0.3, y + 3.2, -0.6], [0.05, y + 1.9, -0.75], 0.08, 0.28)
     obstacles.push({ ring: circle(x, z, 3.6), top: y + 3.35 })
   }
 }

@@ -10,6 +10,12 @@ Da Via Marini Serra a Piazza Bilotti: 51 palazzi nei 14 isolati elencati in `src
 - **2aee**, [angolo nord-est di Piazza Bilotti](bilotti-angolo-nord-est.md): 4 fasce balconiere con parapetti continui allo spigolo, terrazza e attico arretrato.
 - **cd63 nord**, **ecbe**, **6eee sul Corso**, **bbe9 B6**: 4-6 piani, ritmo delle campate stimato da scorci.
 
+## Il fronte ovest di Piazza Bilotti
+
+Nella [vista da sud](piazza-bilotti.md#pietra-e-ceramica) le fasce bianche seguono le colonne dei balconi. Nei parapetti un pannello chiude circa metà della ringhiera e si restringe in alto. Il [modello](../../src/corso/bilotti-ovest.ts) usa la ceramica fotografata sulla scala sud anche per la seconda scala, le fasce sopra i negozi, la fascia sotto la gronda e i parapetti. Questi ultimi hanno una tinta più chiara. I balconi sono larghi circa 2,9 m su una campata di 3,06 m, le finestre arretrano di 25 cm. Sono stime ricavate dalle proporzioni in foto, come la posizione e la taglia dei condizionatori.
+
+Le due scale e i balconi rimangono riconoscibili sul telefono grazie ai colori del muro e delle solette. I pannelli inclinati, il disegno delle ceramiche e i condizionatori compaiono solo da vicino sul computer. I negozi sotto i balconi sono in parte coperti dalla vela. Le fasce rosse sopra le vetrine centrali riprendono quelle visibili nello scatto. La larghezza delle vetrine è approssimata e le scritte restano da verificare.
+
 ## Kennedy–Bilotti: lettura ravvicinata
 
 Le foto di Benjamin Smith dell’8 marzo 2026 ([Kennedy 1 e 2](../riferimenti/indice.md#bilotti_kennedy-mattoni)) documentano il fronte commerciale della torre, le sue cinque campate e le logge arretrate. `src/corso/nord.ts` riproduce le due insegne MANGO sul fronte e i due risvolti agli angoli. La fascia prosegue per circa 3 m sul lato est e occupa la breve testata sul lato opposto. L’insegna ZARA visibile più a sud appartiene a un altro edificio. Nelle facciate più vicine, le finestre hanno imbotti e vetri arretrati: `src/corso/palazzo.ts` applica 17 cm di rientro ai dettagli ravvicinati e usa vetri con riflesso speculare. Per la torre, le logge sono modellate a 1,35 m di profondità.

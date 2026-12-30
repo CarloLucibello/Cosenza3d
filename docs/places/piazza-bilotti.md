@@ -14,8 +14,21 @@ Piazza Carlo Bilotti, ricostruita fra il 2012 e il 2017 sopra un parcheggio inte
 ## Misurato e stimato
 - **LiDAR 2009-2014**: il lotto è libero e quasi piano (237-238 m, in lieve discesa verso nord-est), senza scavi, padiglione, vela né alberi. La piazza del 2016 è quindi un piano sopra quel terreno e non serve correggerlo. Il padiglione, la vela, le sculture e gli arredi sono posteriori al rilievo.
 - Misurato: contorni (ortofoto 10 ottobre 2025, impronte OpenStreetMap e EUBUCCO), quote del terreno.
-- Stimato dalle foto: quote del piano sopra le strade (0,3 m, in realtà circa 1 m a ovest), altezza e forma della vela, dimensioni di padiglione e sculture, posizione del gruppo (circa -605,-1450, ma il centro OSM della piazza è -590,-1420), posizione delle aperture delle scale e dei pali. Il pavimento è un'immagine procedurale, non rilevata.
+- Stimato dalle foto: quote del piano sopra le strade (0,3 m, in realtà circa 1 m a ovest), altezza e forma della vela, dimensioni di padiglione e sculture, posizione del gruppo (circa -605,-1450, ma il centro OSM della piazza è -590,-1420), posizione delle aperture delle scale e dei pali. La posa e le dimensioni delle lastre sono stimate.
 - Le isole Harris sono collocate lungo la fila est precedente: centri circa `(-566.2,-1417)`, `(-564.9,-1407)` e `(-563.7,-1397)` nel sistema locale. Seduta a circa 0,47 m, vasche attorno a 1,4 m per lato e chiome circa 2,2 m: proporzioni stimate sulle foto, non misure pubblicate. I tratti di seduta seguono impronte disgiunte per evitare sovrapposizioni; gli ostacoli di seduta, vasche e alberi hanno ingombri distinti.
+
+## Pietra e ceramica
+
+Dalla [vista da sud di Benjamin Smith dell’8 marzo 2026](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg) provengono otto campioni della pietra grigia in primo piano, un riquadro di cubetti a ventaglio e un tratto del mosaico del vano scala a ovest. La [ricetta](../../scripts/materiali/bilotti.mjs) raddrizza i ritagli, compensa la variazione di luce e assegna una tinta media stimata. I tre file derivati [lastre](../../public/data/bilotti-lastre.webp), [cubetti](../../public/data/bilotti-cubetti.webp) e [ceramica](../../public/data/bilotti-ceramica.webp) mantengono la licenza [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+Sul computer la pietra segue i due assi del lastricato grigio, anche nel passaggio dalla strada alla piazza. Camminando dal Corso si distinguono la guida tattile, quattro chiusini e il passaggio dalle lastre ai cubetti sul lato destro. Le posizioni sono stime dalla posa di confronto. L’andamento dei cubetti si ripete ogni 2,4 m. Le fioriere conservano l’ingombro e le chiome del modello estivo. Nella foto di marzo la vegetazione è più rada. L’area chiara, le fughe fra le lastre e gli smussi sono generati dal gioco. Il [fronte ovest](corso-nord.md#il-fronte-ovest-di-piazza-bilotti) usa la ceramica. Sul telefono si mantengono i colori delle superfici e le fughe senza caricare le immagini.
+
+Per rigenerare i tre file dalla radice del progetto si eseguono questi comandi.
+
+```sh
+npm run riferimenti -- --scarica bilotti-da-sud
+node scripts/materiali/bilotti.mjs
+```
 
 ## Cambiamenti nel 2026
 
@@ -25,7 +38,7 @@ Il 17 dicembre l’amministrazione ha indicato gradinate, vetri e illuminazione 
 
 ## Fonti
 
-Le fotografie servono al confronto visivo. Per le immagini di Commons qui elencate vale la licenza CC BY-SA 4.0.
+Le fotografie servono al confronto visivo e, per la vista da sud, anche alla preparazione dei tre materiali. Per le immagini di Commons qui elencate vale la licenza CC BY-SA 4.0.
 - Benjamin Smith, 8 marzo 2026: [Piazza Carlo Bilotti](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg), [Piazza Kennedy 1](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_1.jpg), [Piazza Kennedy 2](https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg).
 - Vittorio martire, 6 settembre 2017: [Filosofi guerrieri](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri.jpg), [(2)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(2).jpg), [(3)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(3).jpg), [(5)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(5).jpg), [(6)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(6).jpg), [(7)](https://commons.wikimedia.org/wiki/File:Filosofi_guerrieri_(7).jpg).
 - Il Quotidiano del Sud, 24 aprile 2020, foto della Guardia di Finanza, [articolo](https://www.quotidianodelsud.it/calabria/cosenza/cronache/giudiziaria/2020/04/24/sequestrata-piazza-bilotti-a-cosenza-e-larea-parcheggio-sigilli-in-pieno-centro/): solo per l'aspetto della vela.

@@ -9,6 +9,15 @@ const kennedy:Side={
     {blind:'#955733',glass:'#718ba0'},{blind:'#a3753d',glass:'#698eb4'},{blind:'#653f39'}],
 }
 
+const bilotti: Side = {
+  cladding: 'bilotti', wall: '#d69c90', base: '#4d7775', trim: undefined, slabs: '#dbd8cb',
+  blind: '#cabb9c', glass: '#284951', head: 2.76, reveal: .25, balconyWidth: 2.9,
+}
+const scalaBilotti: Side = {
+  ...bilotti, cladding: 'scala-bilotti', wall: '#649a91', trim: '#d7c6a9',
+  storeys: [undefined, undefined, undefined, undefined, { wall: '#d69c90' }],
+}
+
 // Zona nord: Corso Mazzini da Via Macallè a Piazza Bilotti. Fonti e misure in docs/places/corso-nord.md.
 // Documentati in foto: torre MANGO (nord, est), 6c28, 6d8f (nord), bbe9 B1 (ovest, curva), bbe9 B6, cd63 nord, ecbe, 6eee sul Corso.
 // Facciate senza foto: altezze dalle sagome, colori e ritmo stimati. I lati posteriori sono muri pieni (`blank`) per contenere i triangoli.
@@ -622,7 +631,7 @@ const block: Block = {
     look: { wall: '#f0c2ac', trim: '#b5cdbb', base: '#8fb09d', shutters: null, blind: '#e0d6bc', rail: 'bars', railColor: '#2f302f' },
     sides: {
       0: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
-      1: { shops: 'SGSSGSSSGSS', rows: ['BWBWBWBWBWB', 'BWBWBWBWBWB', 'BWBWBWBWBWB', 'BWBWBWBWBWB', 'BWBWBWBWBWB'] },
+      1: { ...bilotti, shops: 'SGSSGSSSGSS', rows: ['BWBWBWBWBWB', 'BWBWBWBWBWB', 'BWBWBWBWBWB', 'BWBWBWBWBWB', 'BWBWBWBWBWB'] },
       2: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       3: { rear: true },
       4: { rear: true },
@@ -702,7 +711,7 @@ const block: Block = {
     ground: 4.6, floor: 3.84, floors: 5, bay: 6.0,
     look: { wall: '#7dbfa8', trim: '#d9e6dc', base: '#8fb09d', shutters: null, blind: '#e0d6bc', rail: 'bars', railColor: '#2f302f' },
     sides: {
-      0: { shops: 'GS', rows: ['WW', 'WW', 'WW', 'WW', 'LL'] },
+      0: { ...scalaBilotti, shops: 'GS', rows: ['WW', 'WW', 'WW', 'WW', 'LL'] },
       1: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       2: { rear: true },
       3: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
@@ -728,7 +737,7 @@ const block: Block = {
     ground: 4.6, floor: 3.83, floors: 5, bay: 6.0,
     look: { wall: '#f0c2ac', trim: '#b5cdbb', base: '#8fb09d', shutters: null, blind: '#e0d6bc', rail: 'bars', railColor: '#2f302f' },
     sides: {
-      0: { shops: 'SGSSSGSSGSPSS', rows: ['BWBWBWBWBWBWB', 'BWBWBWBWBWBWB', 'BWBWBWBWBWBWB', 'BWBWBWBWBWBWB', 'BWBWBWBWBWBWB'] },
+      0: { ...bilotti, front: 2.86, shopWidths: [2.4,2.4,3.8,3.8,3.8,2.3,3.5,2.45,3.4,3.4,2.25,3,3], airConditioners: [[2,8],[6,10],[0,2,4,8,10],[2,4,8],[4,6,8]], shops: 'SGSSSGSSGSPSS', rows: ['BWBWBWBWBWBWB', 'BWBWBWBWBWBWB', 'BWBWBWBWBWBWB', 'BWBWBWBWBWBWB', 'BWBWBWBWBWBWB'] },
       1: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       2: { rear: true },
       3: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
@@ -783,7 +792,7 @@ const block: Block = {
     ground: 4.6, floor: 3.79, floors: 5, bay: 6.0,
     look: { wall: '#7dbfa8', trim: '#d9e6dc', base: '#8fb09d', shutters: null, blind: '#e0d6bc', rail: 'bars', railColor: '#2f302f' },
     sides: {
-      0: { shops: 'SS', rows: ['WW', 'WW', 'WW', 'WW', 'LL'] },
+      0: { ...scalaBilotti, shops: 'SS', rollers: ['29','92','01','97'], rows: ['WW', 'WW', 'WW', 'WW', 'LL'] },
       1: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       2: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       3: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
@@ -798,7 +807,7 @@ const block: Block = {
     sides: {
       0: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       1: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
-      2: { shops: 'GSS', rows: ['BWB', 'BWB', 'BWB', 'BWB', 'LLL'] },
+      2: { ...bilotti, airConditioners: [[],[2],[],[]], shops: 'GSS', rows: ['BWB', 'BWB', 'BWB', 'BWB', 'LLL'] },
       3: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       4: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },
       5: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined },

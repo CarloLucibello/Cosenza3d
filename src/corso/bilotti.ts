@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../geo.ts'
+import { localPhoto } from '../places/foto.ts'
 import { weather } from '../materials.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import { flagstones } from '../suolo.ts'
@@ -66,8 +67,9 @@ export function fence(k: Kit, path: P2[], y: (x: number, z: number) => number, h
     const at = (r: P2, h: number, s = 0): P3 => [r[0] + o[0] * s, h, r[1] + o[1] * s]
     k.quad('glass', at(p, yp + 0.2), at(q, yq + 0.2), at(q, yq + height), at(p, yp + height))
     k.quad('white', at(p, yp), at(q, yq), at(q, yq + 0.22, 0), at(p, yp + 0.22, 0))
-    for (const s of [-1, 1]) k.quad('steel', at(p, yp + height, s), at(q, yq + height, s), at(q, yq + height + 0.05, s), at(p, yp + height + 0.05, s))
-    k.quad('steel', at(p, yp + height + 0.05, -1), at(q, yq + height + 0.05, -1), at(q, yq + height + 0.05, 1), at(p, yp + height + 0.05, 1))
+    for (const s of [-1, 1]) k.quad('alloy', at(p, yp + height, s), at(q, yq + height, s), at(q, yq + height + 0.05, s), at(p, yp + height + 0.05, s))
+    k.quad('alloy', at(p, yp + .2, -1), at(p, yp + .2, 1), at(p, yp + height, 1), at(p, yp + height, -1))
+    k.quad('alloy', at(p, yp + height + 0.05, -1), at(q, yq + height + 0.05, -1), at(q, yq + height + 0.05, 1), at(p, yp + height + 0.05, 1))
   }
 }
 /** Collision strips matching the fence's straight, segmented glass panels. */
@@ -105,9 +107,11 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   const perimeter = dense(deck, 3)
   k.walls('wall', perimeter, low, edge)
   k.walls('white', perimeter, edge, h)
+  const cobbleEdge: P2[] = [[-568, -1377.6], [-570.94, -1382.25], [-569.8, -1385.83]]
+  const cobbles: P2[] = [...cobbleEdge, [-568, -1385.83], [-555.8, -1389.4], [-554, -1377.6], [-566, -1378.12]]
   // The grey approach from Corso Mazzini continues past the row of concrete planters.
   sheet(k, 'apron', [deck[7], deck[8], deck[9], [-586.3, -1385.9], [-568, -1385.9], [-555.6, -1389.6]],
-    h)
+    h, mobile ? [] : [cobbles])
   // Paving: the ring under the figures and long bands that cross the square.
   const ring = (r0: number, r1: number) => Array.from({ length: 48 }, (_, i) => {
     const a = i / 48 * Math.PI * 2, b = (i + 1) / 48 * Math.PI * 2
@@ -187,6 +191,25 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   stripe([-574.9, -1361.7], [-569, -1380.9], .25)
   stripe([-569, -1380.9], [-560.5, -1387.4], .25)
   stripe([-572.3, -1371.8], [-575.1, -1385.6], .25)
+  if (!mobile) {
+    sheet(k, 'cobbles', cobbles, h)
+    for (let i = 1; i < cobbleEdge.length; i++) strip(k, 'wall', cobbleEdge[i-1], cobbleEdge[i], .19, h, .016)
+    // Guida tattile e chiusini della vista da sud, fra le fasce e le fioriere.
+    const rib = (m: string, offset: number, width: number, lift: number) =>
+      strip(k, m, [-573 + offset, -1377.5], [-571.3 + offset, -1385.7], width, h, lift)
+    rib('wall', 0, .4, .012)
+    for (let i = 0; i < 6; i++) rib('white', .063 * (i - 2.5), .025, .017)
+    for (const [x, z, side] of [[-570.67, -1380.7, .54], [-573.38, -1380.37, .82], [-574.75, -1380.6, .48], [-569.69, -1382.65, .42]]) {
+      const square = (m: string, d: number, y: number) =>
+        strip(k, m, [x, z - d / 2], [x, z + d / 2], d, h, y)
+      square('wall', side + .06, .012)
+      square('steel', side, .018)
+      for (let i = 0; i < 10; i++) {
+        const a = x + (i - 4.5) * side / 11
+        strip(k, 'soil', [a, z - .43 * side], [a, z + .43 * side], .023, h, .023)
+      }
+    }
+  }
   // Glass fences: along the west street and east of the sail on the south edge.
   fence(k, [[-612.5, -1464.5], [-606.4, -1392]], h)
   obstacles.push(...fenceObstacles([[-612.5, -1464.5], [-606.4, -1392]], h))
@@ -196,7 +219,7 @@ export function square(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   // Stair openings with glass parapets, dark inside.
   for (const [x0, x1, z0, z1] of [[-584, -580.5, -1441, -1433], [-577.5, -574.5, -1394, -1386]]) {
     const r: P2[] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]]
-    sheet(k, 'steel', r, (x, z) => h(x, z) + 0.02)
+    sheet(k, 'stair', r, (x, z) => h(x, z) + 0.02)
     fence(k, [...r, r[0]], h, 1.0)
     obstacles.push({ ring: r, top: h(x0, z0) + 1.1 })
   }
@@ -213,16 +236,29 @@ function clipX(r: P2[], x0: number, x1: number): P2[] {
   return cut(cut(r, p => p[0] >= x0, xAt(x0)), p => p[0] <= x1, xAt(x1))
 }
 
-export function materials() {
+const axis: P2 = [.1, Math.sqrt(.99)]
+
+export function stoneUV(mesh: THREE.Mesh) {
+  const p = mesh.geometry.getAttribute('position'), uv = mesh.geometry.getAttribute('uv')
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i) - centre[0], z = p.getZ(i) - centre[1]
+    uv.setXY(i, (x * axis[0] + z * axis[1]) / 4.8, (z * axis[0] - x * axis[1]) / 2.4)
+  }
+}
+
+export function materials(mobile = false) {
   const glass = (color: number, opacity: number) => new THREE.MeshPhongMaterial({ color, specular: 0xaec3c6, shininess: 80, transparent: true, opacity, side: THREE.DoubleSide, depthWrite: false })
   const flat = (c: number) => { const m = paint(c, 'smooth'); m.side = THREE.DoubleSide; return m }
-  const pave = (color: number) => flagstones(paint(color, 'smooth'), centre, [0.1, Math.sqrt(0.99)])
-  const band = pave(0xb9a18f), slate = pave(0x666969)
-  for (const m of [band, slate]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4 }
+  const pave = (color: number) => flagstones(paint(color, 'smooth'), centre, axis)
+  const band = pave(0xb9a18f), slate = pave(mobile ? 0x666969 : 0xffffff)
+  const cobbles = paint(0xffffff, 'smooth')
+  if (!mobile) cobbles.map = localPhoto('bilotti-cubetti')
+  if (!mobile) slate.map = localPhoto('bilotti-lastre')
+  for (const m of [band, slate, cobbles]) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4 }
   const white = paint(0xf1efe9, 'smooth')
   white.polygonOffset = true; white.polygonOffsetFactor = -4; white.polygonOffsetUnits = -6
   return {
-    paving: pave(0xcbbba7), band, wall: paint(0xcfcac1, 'stone'), white, glass: glass(0xb4cfcb, 0.42), glass2: glass(0x5f9487, 0.62),
+    alloy: flat(0x9ca5a5), stair: flat(0x667074), cobbles, paving: pave(0xbaad9c), band, wall: paint(0xcfcac1, 'stone'), white, glass: glass(0xb4cfcb, 0.42), glass2: glass(0x5f9487, 0.62),
     steel: flat(0x232426), corten: flat(0x8a4a2a), seat: flat(0xca8b6a), 'seat-joint': flat(0x754b3b), soil: flat(0x514333), apron: slate, planter: weather(paint(0x606468, 'smooth'), 'render'), green: flat(0x547b3b),
   } as Record<string, THREE.Material>
 }
