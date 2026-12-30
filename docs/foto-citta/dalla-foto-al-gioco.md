@@ -53,12 +53,12 @@ Dal primo all’ultimo commit sono passate circa tre ore e mezza, il 30 dicembre
 
 | Scena da telefono | Prima | Dopo | Limite |
 |---|---:|---:|---:|
-| Triangoli, centro | 921.058 | 936.138 | 1.420.000 |
-| Triangoli, Corso | 1.301.623 | 1.335.568 | 1.420.000 |
-| Geometrie, Corso | 114 MB | 115 MB | 120 MB |
+| Triangoli, centro | 921.058 | 936.394 | 1.420.000 |
+| Triangoli, Corso | 1.301.623 | 1.342.634 | 1.420.000 |
+| Geometrie, Corso | 114 MB | 116 MB | 120 MB |
 | Texture, Corso | 129 MB | 132 MB | 204 MB |
 
-La somma dei file in `dist/` passa da 272,0 a 279,6 MB. L’ombra ambientale ora legge otto profondità per pixel invece di quattro, per non segnare le giunte del lastricato. Sulla RTX 5090 il fotogramma resta a circa 2,1 ms, su un telefono reale il costo non è misurato.
+La colonna «dopo» comprende gli edifici aggiunti dalla #176, che da soli valgono circa 7.000 triangoli e 1 MB sul Corso. Senza di essi la somma dei file in `dist/` passa da 272,0 a 279,6 MB. L’ombra ambientale ora legge otto profondità per pixel invece di quattro, per non segnare le giunte del lastricato. Sulla RTX 5090 il fotogramma resta a circa 2,1 ms, su un telefono reale il costo non è misurato.
 
 ## Che cosa resta
 
