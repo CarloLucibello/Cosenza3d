@@ -92,7 +92,7 @@ Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, do
 
 Suolo, facciate generate, arredo e alberi sono [strati su tutta la città](docs/strati/README.md): correggi la regola o il dato, non il singolo punto. Gli alberi si rileggono dall'ortofoto con `uv run --script scripts/alberi.py`, che scrive `public/data/alberi.bin`. [Alberi](docs/alberi.md)
 
-I nomi e i tracciati delle vie, usati dalla Regia e da **Fotografa la città**, sono in `public/data/vie.json`: si rigenerano con `uv run --script scripts/vie.py`. Le correzioni ai nomi di OpenStreetMap vanno in `scripts/vie_correzioni.json`. Dopo averle cambiate, `uv run --script scripts/stradario.py` rifà il confronto con lo stradario ufficiale e l’elenco delle [vie da verificare sulle targhe](docs/vie-da-verificare.md).
+I nomi e i tracciati delle vie, usati dalla Regia e da **Fotografa la città**, sono in `public/data/vie.json`: si rigenerano con `uv run --script scripts/vie.py`. Le correzioni ai nomi di OpenStreetMap vanno in `scripts/vie_correzioni.json`, le vie che lì mancano o sono senza nome in `scripts/vie_aggiunte.json`: gli ID delle strade senza nome, anche solo per la parte fra due punti, o i tracciati disegnati sull’ortofoto. Dopo averli cambiati, `uv run --script scripts/stradario.py` rifà il confronto con lo stradario ufficiale e l’elenco delle [vie da verificare sulle targhe](docs/vie-da-verificare.md), con i nomi ufficiali ancora senza una via.
 
 Le file di stalli sono descritte in `public/data/stalli.json` e disegnate sul terreno. [Stalli](docs/stalli.md)
 

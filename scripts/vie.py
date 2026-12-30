@@ -8,8 +8,8 @@ from collections import defaultdict
 import json
 
 import shapely
-from shapely.geometry import LineString
-from shapely.ops import linemerge
+from shapely.geometry import LineString, Point
+from shapely.ops import linemerge, substring
 
 from streets import DATA, ROOT, download, project
 
@@ -23,6 +23,37 @@ CITY = shapely.union_all([shapely.box(*b) for b in (
     (-3120, -2760, 500, 500), (-2000, -4300, 500, -2760), (-2400, -6700, 100, -4300), (500, -1100, 1400, 500))])
 # Names to change, by the name in OpenStreetMap. "targa" as the reason: read on the street sign, no longer in doubt.
 CORRECTIONS = json.loads((ROOT / "scripts/vie_correzioni.json").read_text())
+# Streets of the official register without a name in OpenStreetMap, by name. "osm": ids of its unnamed ways, whole or
+# [id, from, to] for the part between two points. "tratti": lines traced on the orthophoto. Points are local metres.
+ADDITIONS = json.loads((ROOT / "scripts/vie_aggiunte.json").read_text())
+
+
+def trace(way):
+    points = [project.transform(p["lon"], p["lat"]) for p in way["geometry"]]
+    return LineString([(e - 608550, 4349660 - n) for e, n in points])
+
+
+def additions():
+    """The lines of each added street."""
+    wanted = {name: [w if isinstance(w, list) else [w] for w in a.get("osm", [])] for name, a in ADDITIONS.items()}
+    ids = sorted({i for ways in wanted.values() for i, *_ in ways})
+    ways = {w["id"]: w for w in download("vie-aggiunte.json", f"[out:json];way(id:{','.join(map(str, ids))});out geom;")}
+    if gone := [i for i in ids if i not in ways]:
+        raise SystemExit(f"Strade assenti da .cache/osm/vie-aggiunte.json: {gone}. Cancella il file e riprova: "
+                         "se mancano ancora, OpenStreetMap le ha tolte e vanno cambiate in scripts/vie_aggiunte.json.")
+    for i in ids:
+        if name := ways[i]["tags"].get("name"):
+            print(f"la strada {i} ora ha un nome in OpenStreetMap ({name}): toglila da scripts/vie_aggiunte.json")
+    for name, parts in wanted.items():
+        lines = [LineString(t) for t in ADDITIONS[name].get("tratti", [])]
+        for i, *ends in parts:
+            line = trace(ways[i])
+            if ends:
+                if max(line.distance(Point(e)) for e in ends) > 5:
+                    raise SystemExit(f"{name}: la strada {i} non passa più dai punti {ends}")
+                line = substring(line, *sorted(line.project(Point(e)) for e in ends))
+            lines.append(line)
+        yield name, lines
 
 
 def main():
@@ -36,11 +67,13 @@ def main():
         for part in way.get("members", [way]):
             if part.get("role") == "inner" or "geometry" not in part:
                 continue
-            points = [project.transform(p["lon"], p["lat"]) for p in part["geometry"]]
-            line = LineString([(e - 608550, 4349660 - n) for e, n in points]).intersection(CITY)
-            streets[name] += [g for g in getattr(line, "geoms", [line]) if g.length > 1]
+            streets[name].append(trace(part))
+    for name, lines in additions():
+        streets[name] += lines
     out = []
     for name, lines in sorted(streets.items()):
+        inside = [line.intersection(CITY) for line in lines]
+        lines = [g for line in inside for g in getattr(line, "geoms", [line]) if g.length > 1]
         if not lines:
             continue
         merged = linemerge(lines).simplify(1)
