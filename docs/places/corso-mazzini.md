@@ -37,7 +37,7 @@ Il tratto più percorso è stato riletto il 28 e 29 dicembre 2026 su otto foto c
 
 **Facciate.** I fronti hanno piani terra di pietra a lastre con lo zoccolo, vetrine dipinte (24 disegni), insegne di fantasia (16) e tende. Le soglie seguono il selciato e gli architravi restano in piano. Nelle foto del 2026 il fronte est di Piazza Kennedy è circa 2 m più indietro della sagoma EUBUCCO: con quello scarto i piedi dei muri cadono a terra e i confini fra le case coincidono con quelli del rilievo. Le tre case a nord seguono la foto, la casa crema e il palazzo a balconi curvi stanno ancora sulla sagoma.
 
-**Peso.** Con le impostazioni da telefono il volo sul Corso passa da 1.302.057 a 1.336.106 triangoli (limite 1.420.000) e da 114 a 115 MB di geometrie (limite 120). Sul telefono rosette e statue hanno metà dei lati, la pietra dei piani terra è una tinta unita e sedie e tavoli compaiono entro 55–70 m.
+**Peso.** Con le impostazioni da telefono il volo sul Corso passa da 1.301.623 a 1.335.568 triangoli (limite 1.420.000) e da 114 a 115 MB di geometrie (limite 120). Sul telefono rosette e statue hanno metà dei lati, la pietra dei piani terra è una tinta unita e sedie e tavoli compaiono entro 55–70 m.
 
 Altre viste prima e dopo: [San Giorgio](../volo/corso-kennedy/giorgio.jpg) · [Piazza XI Settembre](../volo/corso-kennedy/piazza-xi.jpg) · [Via Isonzo](../volo/corso-kennedy/via-isonzo.jpg) · [Piazza Kennedy da nord](../volo/corso-kennedy/kennedy-nord.jpg)
 

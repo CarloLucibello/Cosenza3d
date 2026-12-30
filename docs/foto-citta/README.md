@@ -124,6 +124,8 @@ A San Gaetano le catture del tratto e della città completa coincidono pixel per
 
 [Prova su cinque zone](cinque-zone.md) con foto del catalogo, critica indipendente e confronto dalle stesse inquadrature.
 
+[Castello, San Gaetano, Corso e ponti rifatti sulle foto](dalla-foto-al-gioco.md) con questi strumenti: giudizio alla cieca, metri contati, tempi e difetti rimasti.
+
 ## 5. Texture di facciate e pavimenti
 
 - Raddrizza un piano per volta. Muro, fondo della loggia, ringhiera e marciapiede stanno a profondità diverse: insieme si deformano.
