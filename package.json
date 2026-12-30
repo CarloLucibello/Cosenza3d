@@ -18,6 +18,7 @@
     "metro": "node --experimental-strip-types scripts/metro.mjs",
     "isolati": "node --experimental-strip-types scripts/isolati.mjs",
     "serie": "node --experimental-strip-types scripts/serie.mjs",
+    "foto-citta": "node --experimental-strip-types scripts/serie/ricognizione.mjs",
     "test": "npm run check:world && npm run build && npm run check:site && npm run check:flight",
     "check:world": "node --experimental-strip-types --test tests/*.test.mjs",
     "check:flight": "node scripts/flight-check.mjs",

@@ -13,6 +13,8 @@ dir=docs/verifica-fronti/isolati
 npm run isolati -- controlla "$dir/bilotti-kennedy.json"
 ```
 
+Le camere confermate in questi manifesti sono anche le pose misurate della [scheda di strada](../../foto-citta/README.md#posa-misurata-o-indicativa). [`gaetano-valdesi.json`](gaetano-valdesi.json) ne contiene quattro, tre con una gronda di controllo, senza letture delle aperture.
+
 Leggi separatamente il metodo usato per il tratto e i due [riscontri sulla posa](../riscontri.md). **Edificio** confronta la larghezza del tratto e gli estremi in foto. **Scala** confronta la quota di una gronda di un altro edificio con il tetto da LiDAR. Se la posa sposta più file insieme, correggi prima la camera.
 
 Per la revisione servono le foto di lavoro. Per produrre le proposte serve anche [uv con SAM 3.1](../../facciate.md). La prima esecuzione può scaricare circa 1,6 GB di pesi.

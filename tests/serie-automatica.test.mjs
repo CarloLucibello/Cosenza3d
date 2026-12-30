@@ -93,12 +93,25 @@ test('esclude i controlli in tutto il lotto e segmenta una volta sola per impron
   assert.deepEqual(uniche.map(f => f.sha256), ['y', 'z'])
 })
 
-test('il modello dedicato di Kennedy resta fuori dai prospetti generici', async () => {
-  const { muriGenerici } = await import('../scripts/serie/generici.mjs')
+test('esclude i modelli dedicati e lascia disponibili gli altri lati della stessa sagoma', async () => {
+  const { destinazioniMuri, muriGenerici } = await import('../scripts/serie/generici.mjs')
+  const destinazione = await destinazioniMuri()
   const generico = await muriGenerici()
+  const valdesi = '1e59338205cb419e-0:2'
+  const modello = (await import('../src/places/palazzo-degli-uffici.place.ts')).default
+  const proposte = {
+    [edificio]: { 5: { floors: 6 } },
+    [valdesi]: { 0: { floors: 2 }, 1: { floors: 3 } },
+    'fcc7662e4a8c46dd-2:3': { 1: { floors: 2 } },
+    '818a24cd35684f8b-0:5': { 3: { floors: 2 } },
+  }
   const attuali = {}
-  assert.equal(aggiungiProspetti(attuali, { [edificio]: { 5: { floors: 6 } } }, generico), 0)
-  assert.deepEqual(attuali, {})
+  assert.equal(aggiungiProspetti(attuali, proposte, generico), 1)
+  assert.deepEqual(attuali, { [valdesi]: { 1: { floors: 3 } } })
+  assert.equal(destinazione(modello.replace[0], 0).file, 'src/places/palazzo-degli-uffici.place.ts')
+  assert.deepEqual(destinazione(valdesi, 0), { tipo: 'dedicato', file: 'src/places/fronti/valdesi.ts' })
+  assert.equal(destinazione(valdesi, 1).tipo, 'generico')
+  assert.equal(destinazione('id-inesistente:0', 0).tipo, 'sconosciuto')
 })
 
 test('per muro unisce letture compatibili, scarta i conflitti e conserva le correzioni esistenti', () => {
