@@ -98,7 +98,23 @@ async function prova(nome, opzioni) {
     await page.getByRole('heading', { name: 'Nessun muro da rivedere' }).waitFor()
 
     await tocca(page.getByRole('link', { name: 'Raccolta' }))
+    const cerca = page.getByLabel('Cerca una via')
+    await page.getByRole('switch').first().waitFor()
+    const primaDelleNote = await page.locator('#pubblica').textContent()
+    for (const [via, numero] of [['Loreto', 3], ['MISASI', 1]]) {
+      await cerca.fill(via)
+      await tocca(page.getByText('Prima delle riprese'))
+      await page.waitForFunction(() => document.querySelector('.vie img')?.naturalWidth > 0)
+      assert.equal(await page.locator('.vie details p a').count(), numero)
+      if (via === 'MISASI') {
+        await page.getByText('Possibili lati 03 e 05.').waitFor()
+        await page.locator('.vie details').scrollIntoViewIfNeeded()
+        await cattura('misasi')
+      }
+    }
+    assert.equal(await page.locator('#pubblica').textContent(), primaDelleNote)
     await tocca(bottone('Scegli le 10 più utili'))
+    await cerca.fill('')
     await page.waitForFunction(() => document.querySelectorAll('.vie input:checked').length === 10)
     await cattura('raccolta')
     await tocca(page.getByRole('switch').first())

@@ -595,38 +595,6 @@
       "sha256": "48d312ba18847da62516ce2c9f2619db108b11848c465bf1259d7a3eed52c152"
     },
     {
-      "id": "qc-299230",
-      "viste": {
-        "misasi": "scorcio"
-      },
-      "direzione": "Lungo la carreggiata tra le file di veicoli.",
-      "data": "2026-07-27",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/viabilita-a-cosenza-divieto-di-fermata-vie/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/07/Via-Misasi-traffico.jpg",
-      "licenza": null,
-      "nota": "Filari, piani bassi in ombra e altezze dei fabbricati.",
-      "sha256": "2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5"
-    },
-    {
-      "id": "qc-287582",
-      "viste": {
-        "misasi": "scorcio"
-      },
-      "direzione": "Dalla carreggiata al centro del viale.",
-      "data": "2026-03-24",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/cosenza-il-comune-introduce-le-zone-30-limite/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/03/Cosenza-Via-Misasi.jpg",
-      "licenza": null,
-      "nota": "Distanza fra i marciapiedi e masse verdi che nascondono i prospetti.",
-      "sha256": "0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2"
-    },
-    {
       "id": "qc-189492",
       "viste": {
         "misasi": "scorcio"

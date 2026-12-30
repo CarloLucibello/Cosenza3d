@@ -1,0 +1,30 @@
+{
+  "Piazza Loreto": {
+    "pianta": "loreto",
+    "riprese": "Sul lato sud collega le estremità del 03 con scatti sovrapposti. Per 04, 05 e 08 cerca due viste intere, dalla base alla gronda. Riprendi 08 da sud.",
+    "foto": {
+      "loreto-chiesa-2025": {
+        "nota": "Dalla piazza verso est-nord-est, di fronte alla chiesa. Si leggono il portale, il mosaico e gli archi dei portici. Il fianco meridionale resta fuori inquadratura."
+      },
+      "qc-294720": {
+        "nota": "Dalla fascia della fontana occidentale probabilmente verso i palazzi a ovest della piazza. L’insegna SwipeUp al civico 33 è il riscontro più leggibile. Vasca utile come riferimento di arredo, fronti ai margini e in parte coperti. Nessun lato del tratto riconosciuto."
+      },
+      "qc-270694": {
+        "nota": "Scorcio verso la chiesa dal lato occidentale della piazza. Il campanile tra gli alberi e la chiesa a destra orientano lo sguardo. Il palazzo a sinistra chiude la piazza a nord, fuori dal tratto. La folla e le chiome coprono piano terra e pavimentazione."
+      }
+    }
+  },
+  "Via Riccardo Misasi": {
+    "pianta": "misasi",
+    "riprese": "Fra via Simonetta e via Tancredi riprendi la scalinata della scuola dal cordolo all’ingresso e il raccordo fra 03 e 05. Dal lato della scuola cerca due viste intere di 04 e 06 fra gli alberi.",
+    "foto": {
+      "qc-189492": {
+        "nota": "Da via Misasi verso sud, con la scuola sul lato ovest a destra. Si riconoscono la scalinata e l’ala sud. Verifica sul posto dove si dividono i due lati di quest’ala.",
+        "lati": {
+          "03": "a8195a151d28480c-0:6/3",
+          "05": "a8195a151d28480c-0:6/2"
+        }
+      }
+    }
+  }
+}
