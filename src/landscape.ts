@@ -23,7 +23,7 @@ type Level={ size:number, error:number, sink:number, from:number, bank:number }
  * Phones: the ground of the wide shadow map, never drawn. It lies `under` metres lower, so that a coarse surface hardly rises over the true one,
  * by less than the bias of the light, or it would shade it.
  */
-const shade:Level={ size:block, error:2, sink:2, from:Infinity, bank:Infinity }, under=1.75, rise=.25
+const shade:Level={ size:tile, error:2, sink:2, from:Infinity, bank:Infinity }, under=1.75, rise=.25
 
 /** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
@@ -34,7 +34,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   const levels:Level[]=mobile
     ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity},{size:2*tile,error:7,sink:6,from:2000,bank:Infinity}]
     : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
-  for (const size of [tile,block,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
+  for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size
   const [west,north]=[Math.min(...sheets.map(({area:a})=>a.x-a.width/2)),Math.min(...sheets.map(({area:a})=>a.z-a.depth/2))]
   // Squares start from the corner of the last sheet, so that few of them lie across two sheets.
@@ -331,7 +331,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           for (let c=0;c<size;c++) {
             const i=base+c, j=r*size+c
             mine[j]=Number(col+c<n-1 && row+r<rows-1 && owner[i]===sheet+1)
-            keep[j]=Number(!mine[j] || banks[i])
+            keep[j]=Number(!mine[j] || banks[i] && from!==Infinity)
           }
         }
         coarsen[size](heights,keep,up,down,(a,b,c)=>{ triangles.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
@@ -383,7 +383,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     if (mobile) {
       const plots=new Map<string,[key:number,col:number,row:number]>()
       for (const {key,col,row} of squares[0].values()) {
-        const [c,r]=[col,row].map(v=>Math.floor(v/block)*block)
+        const [c,r]=[col,row].map(v=>Math.floor(v/shade.size)*shade.size)
         plots.set([c,r,key%8].join(),[key,c,r])
       }
       for (const [key,col,row] of plots.values()) {

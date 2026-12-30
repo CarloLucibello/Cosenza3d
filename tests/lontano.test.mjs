@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { BoxGeometry, BufferAttribute, BufferGeometry, Mesh, MeshLambertMaterial, Scene, SphereGeometry, Texture, Vector3, Triangle } from 'three'
+import { Box3, BoxGeometry, BufferAttribute, BufferGeometry, Mesh, MeshLambertMaterial, Scene, SphereGeometry, Texture, Vector3, Triangle } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { bake, models, pixels, settings, simplify, slack } from '../src/blocchi/lontano.ts'
+import { bake, distant, models, pixels, settings, simplify, slack } from '../src/blocchi/lontano.ts'
 
 const mobile=settings(true)
 
@@ -123,4 +123,18 @@ test('Le soglie seguono il pixel: un telefono vede 500 pixel, un computer 1000',
   assert.equal(pixels(true)*2,pixels(false))
   // From the distance of the full version the error is under a pixel, on phones and on computers.
   for (const m of [true,false]) assert.ok(settings(m).error*slack<=settings(m).reach/pixels(m)+1e-9)
+})
+
+test('Sul telefono la mappa larga delle ombre prende i muri lontani e lascia a quella nitida ciò che si vede solo da vicino',async()=>{
+  const build=()=>{
+    const scene=new Scene(), zone=new Box3(new Vector3(-20,-20,-20),new Vector3(20,20,20))
+    const add=(name,cast,data)=>{ const mesh=new Mesh(new BoxGeometry(12,9,10),new MeshLambertMaterial()); Object.assign(mesh,{name,castShadow:cast,userData:data}); scene.add(mesh); return mesh }
+    return {scene,railing:add('Ringhiere',true,{zone,range:180}),near:add('walls',true,{zone,range:230}),far:add('walls',false,{zone,beyond:230}),roof:add('Tetti',true,{zone,range:1200})}
+  }
+  const phone=build(), computer=build()
+  await distant(phone.scene,true)
+  await distant(computer.scene,false)
+  const casting=({castShadow,userData})=>[castShadow,userData.shadow]
+  assert.deepEqual([phone.railing,phone.near,phone.far,phone.roof].map(casting),[[true,'sharp'],[true,'sharp'],[true,'wide'],[true,undefined]])
+  assert.deepEqual([computer.railing,computer.near,computer.far,computer.roof].map(casting),[[true,undefined],[true,undefined],[false,undefined],[true,undefined]])
 })

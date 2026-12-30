@@ -14,6 +14,7 @@ export type Shade={
  */
 export function compareInHardware() {
   const chunks=THREE.ShaderChunk, plain='uniform sampler2D directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];'
+  if (chunks.shadowmap_pars_fragment.includes('comparedShadow')) return
   if (!chunks.shadowmap_pars_fragment.includes(plain)) throw new Error('Ombre · versione di Three.js diversa da quella attesa')
   chunks.shadowmap_pars_fragment=chunks.shadowmap_pars_fragment.replace(plain,`uniform sampler2DShadow directionalShadowMap[ NUM_DIR_LIGHT_SHADOWS ];
     float comparedShadow(sampler2DShadow map,vec2 size,float intensity,float bias,float radius,vec4 coord) {
@@ -27,7 +28,8 @@ export function compareInHardware() {
         +a.x*b.y*texture(map,vec3(taps.xw,at.z))+b.x*b.y*texture(map,vec3(taps.zw,at.z));
       return mix(1.,lit/9.,intensity);
     }`)
-  chunks.lights_fragment_begin=chunks.lights_fragment_begin.replaceAll('getShadow( directionalShadowMap[','comparedShadow( directionalShadowMap[')
+  // The lights go on calling the function of Three.js.
+  chunks.shadowmap_pars_fragment+='\n#define getShadow comparedShadow\n'
 }
 
 /** The only colour written goes unread: one byte, and sixteen bits of depth, steps of three centimetres in the wide map. */

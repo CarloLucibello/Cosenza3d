@@ -630,7 +630,7 @@ function drawn(geometry) {
 }
 
 test('Ogni blocco di case è una sola mesh, con le gronde a parte; oltre la soglia lo sostituiscono blocchi semplici',()=>{
-  for (const [mobile,afar,reach] of [[true,1200,300],[false,2600,700]]) {
+  for (const [mobile,afar,reach] of [[true,1200,220],[false,2600,700]]) {
     const city=new Scene()
     addBuildings(city,extra.buildings,ground,mobile)
     const shown=city.children.filter(mesh=>['Facciate','Tetti','Terrazze'].includes(mesh.name))
