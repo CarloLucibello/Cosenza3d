@@ -53,7 +53,7 @@ La veduta di Smith dell’8 marzo 2026 mostra un greto in parte esposto. Nel gio
 
 ## Resa durante il volo
 
-La posizione del sole è calcolata per Cosenza in `src/sun.ts` dall’ora scelta con il cursore, dalle 8 alle 18 del 22 aprile. La partenza è alle 9: il sole a est (azimut 101°, altezza 32°) illumina il colle e le facciate viste dalla confluenza, che a mezzogiorno restano in controluce. Il cielo ruota perché il punto più luminoso del panorama abbia lo stesso azimut del sole. La sua altezza nel panorama resta di 48°.
+La posizione del sole è calcolata per Cosenza in `src/sun.ts` dall’ora scelta con il cursore, sulle 24 ore del 22 aprile. Le misure qui sotto sono alle 9: il sole a est (azimut 101°, altezza 32°) illumina il colle e le facciate viste dalla confluenza, che a mezzogiorno restano in controluce. Il cielo ruota perché il punto più luminoso del panorama abbia lo stesso azimut del sole. La sua altezza nel panorama resta di 48°.
 
 Con il sole basso la luce attraversa più aria e diventa più calda e più debole. L’esposizione compensa in parte, come farebbe una fotocamera. L’intensità del sole, la luce diffusa e la compensazione sono state scelte a occhio confrontando le facciate in ombra con le foto di Piazza Kennedy, del Duomo e di Ponte Alarico. La densità della foschia resta una stima visiva.
 

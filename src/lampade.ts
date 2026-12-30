@@ -142,17 +142,22 @@ const iron=new THREE.Color(0x4a4e4e), shell=new THREE.Color(0x5b5f61), under=new
  * calls of a frame. Returns the lamps that found one.
  */
 function raise(scene:THREE.Object3D,supports:Support[],mobile:boolean) {
-  const hosts:{mesh:THREE.Mesh,zone:THREE.Box3,own:Support[]}[]=[], standing=new Set<ArrayLike<number>>(), p=new THREE.Vector3()
-  scene.traverse(o=>{ if (o.name==='Rilievi delle aperture' && o instanceof THREE.Mesh) hosts.push({mesh:o,zone:o.userData.zone as THREE.Box3,own:[]}) })
+  const hosts:{mesh:THREE.Mesh,zone:THREE.Box3,ball:THREE.Sphere,own:Support[]}[]=[], standing=new Set<ArrayLike<number>>(), p=new THREE.Vector3()
+  scene.traverse(o=>{
+    if (o.name!=='Rilievi delle aperture' || !(o instanceof THREE.Mesh)) return
+    o.geometry.computeBoundingSphere()
+    hosts.push({mesh:o,zone:o.userData.zone as THREE.Box3,ball:o.geometry.boundingSphere!,own:[]})
+  })
   for (const s of supports) {
     p.set(...s.foot)
     let best:typeof hosts[number]|undefined, away=30
-    for (const host of hosts) { const d=host.zone.distanceToPoint(p); if (d<away) { best=host; away=d } }
+    // Inside the sphere that decides whether the mesh is in view, or a post would bring all of it back.
+    for (const host of hosts) { const d=host.zone.distanceToPoint(p); if (d<away && host.ball.distanceToPoint(p)<-1.5) { best=host; away=d } }
     if (!best) continue
     best.own.push(s)
     standing.add(s.head)
   }
-  for (const {mesh,own} of hosts) if (own.length) mesh.geometry=mergeGeometries([mesh.geometry,shape(own,mobile)])!
+  for (const {mesh,own,ball} of hosts) if (own.length) mesh.geometry=Object.assign(mergeGeometries([mesh.geometry,shape(own,mobile)])!,{boundingSphere:ball.clone()})
   return standing
 }
 

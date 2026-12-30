@@ -40,7 +40,8 @@ test('Fra un’ora e l’altra la luce non salta e di giorno resta quella piena'
 
 test('Ora e giorno si leggono dall’indirizzo e i valori errati non contano',()=>{
   const read=query=>readTime(new URLSearchParams(query))
-  assert.deepEqual(read(''),{hour:9,day:'2026-04-22'})
+  assert.deepEqual(read(''),{hour:17.75,day:'2026-04-22'})
+  assert.deepEqual(read('check=1'),{hour:9,day:'2026-04-22'})
   assert.deepEqual(read('ora=17:30&giorno=2026-03-08'),{hour:17.5,day:'2026-03-08'})
   assert.equal(read('ora=22').hour,22)
   assert.equal(read('ora=31').hour,24)

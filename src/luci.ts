@@ -34,7 +34,7 @@ uniform float lampsOn;
   if (lampsOn>0.) {
     vec3 facing=normal*mat3(viewMatrix), place=cameraPosition-vViewPosition*mat3(viewMatrix);
     #ifdef ON_GROUND
-    float rise=0.;
+    float rise=5.*smoothstep(.93,.6,facing.y);
     #else
     float rise=place.y-${skyGrid.base}.-texture2D(skyGround,((place.xz-vec2(${west}.,${north}.))/${skyGrid.step*skyGrid.coarse}.+.5)/vec2(${wide}.,${tall}.)).r;
     #endif
@@ -56,7 +56,9 @@ uniform float lampsOn;
     float away=smoothstep(${town[2]}.,${town[3]}.,distance(place.xz,vec2(${town[0]}.,${town[1]}.)));
     vec3 tone=mix(${rgb(amber)},${rgb(pale)},away*(.55+.45*sin(place.x/83.+1.7*sin(place.z/143.))*sin(place.z/107.+1.3*sin(place.x/171.))));
     tone=mix(tone,vec3(1.,.9,.77),deck*away);
-    reflectedLight.indirectDiffuse+=(10.5*street+2.8*flood)*lampsOn*tone*BRDF_Lambert(diffuseColor.rgb);
+    // These lamps hold little green: leaves and grass turn to olive and straw under them.
+    vec3 own=diffuseColor.rgb, seen=mix(own,dot(own,vec3(.2126,.7152,.0722))*vec3(1.22,1.,.62),clamp(2.2*(1.-max(own.r,own.b)/max(own.g,.001)),0.,.85));
+    reflectedLight.indirectDiffuse+=(10.5*street+2.8*flood)*lampsOn*tone*BRDF_Lambert(seen);
   }
   #endif
   `

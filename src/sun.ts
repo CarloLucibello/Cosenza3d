@@ -1,7 +1,10 @@
 import { clamp, rad } from './geo.ts'
 
-/** Local time in hours, over the whole day, in steps of five minutes. */
-export const daytime={from:0,to:24,step:1/12,start:9}
+/**
+ * Local time in hours, over the whole day, in steps of five minutes. The game starts with the low sun of a quarter to six. With ?check, as in
+ * every script, it is nine in the morning unless ?ora says otherwise: captures and measures stay comparable with those of the past.
+ */
+export const daytime={from:0,to:24,step:1/12,start:17.75,check:9}
 const date='2026-04-22', latitude=39.292*rad, longitude=16.26
 
 const rome=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'})
@@ -16,7 +19,7 @@ export function readTime(query:URLSearchParams) {
   const [,h,m='0']=query.get('ora')?.match(/^(\d{1,2})(?::([0-5]\d))?$/)??[]
   const day=query.get('giorno')??''
   return {
-    hour:h===undefined?daytime.start:clamp(Number(h)+Number(m)/60,daytime.from,daytime.to),
+    hour:h===undefined?query.has('check')?daytime.check:daytime.start:clamp(Number(h)+Number(m)/60,daytime.from,daytime.to),
     day:/^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(Date.parse(day))?day:date
   }
 }
