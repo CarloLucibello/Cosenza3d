@@ -6,7 +6,7 @@ Da Via Paul Harris a Via Cesare Marini, con i palazzi dei due lati, il Palazzo d
 - `src/corso/centro.ts`: 15 isolati EUBUCCO (il Palazzo degli Uffici è a parte) divisi in 51 palazzi, con campate contate sulle foto. Il generatore `palazzo.ts` produce facciate, tetti e collisioni. Il contorno `f712dc43bff7409f-0`, 33 m² in mezzo al Corso, è escluso dai dati perché nelle foto del 2026 non c'è.
 - `src/corso/centro-dettagli.ts`: tre abbaini aperti sul tetto del palazzo rosso e bianco (H&M), le luci ad arco di Palazzo Rizzo, i balconi curvi di cemento sull'angolo giallo di Via Arabia, i balconi a cuneo del blocco bianco, i cartelli blu e rossi (H&M, CEPU) e la fascia blu di assicurazioni, con un nome di fantasia.
 - `src/corso/uffici.ts`: il palazzo del 1936 con l'ala sul Corso più bassa (tetto a 254,4 m contro 258,5 m delle altre tre, dal LiDAR), pilastri a tutta altezza, tre porte di metallo scuro con griglia 2 x 5 e dieci gradini; corte con la torre semicircolare della scala; tetti piani con parapetto.
-- `src/corso/undici-settembre.ts`: i 20 alberi OSM in tini ocra, con la vegetazione del gioco, 10 panche, gli ombrelloni, i tavoli e le fioriere con i cipressini lungo Palazzo Rizzo, due ombrelloni davanti a 5a41 e tre all'angolo sud-ovest, due edicole.
+- `src/corso/undici-settembre.ts`: i 20 alberi OSM in tini ocra, con la vegetazione del gioco, 10 panche ad arco di pietra chiara attorno ai tronchi (posizioni da OSM, forma dalla foto con la neve del 2016), gli ombrelloni, i tavoli e le fioriere con i cipressini lungo Palazzo Rizzo, due ombrelloni davanti a 5a41 e tre all'angolo sud-ovest, due edicole.
 - Sculture e pavimentazione sono nella [scheda del MAB](mab.md).
 
 ## Palazzo Rizzo e i fronti rivisti il 29 dicembre 2026
@@ -17,9 +17,11 @@ Sulla foto di Piazza XI Settembre del 21 ottobre 2022, raddrizzata sul fronte (l
 
 La foto diurna `xi-settembre-alberi` ([23 aprile 2024](../riferimenti/indice.md)) mostra i due angoli. La posa viene da quattro spigoli e tre gronde del LiDAR.
 
-- **A ovest, 1f53.** È una casa terracotta di tre piani (letta `#e67c4b` sulla piazza e `#d68a6d` sul Corso) sopra un piano terra di pietra chiara a fasce, con aperture rettangolari e un solo portone ad arco sulla piazza. Segue una casa gialla stretta, di cinque piani con il terra, con due colonne di balconi a parapetto pieno. Prima erano un solo palazzo beige con gli archi.
+- **A ovest, 1f53.** È una casa terracotta di tre piani (letta `#e67c4b` sulla piazza e `#d68a6d` sul Corso) sopra un piano terra di pietra chiara a fasce, con aperture rettangolari e un solo portone ad arco sulla piazza. Segue una casa gialla stretta, di cinque piani con il terra, con due colonne di balconi stretti: parapetto pieno basso sui fianchi, ringhiera sul fronte e sopra. Prima erano un solo palazzo beige con gli archi.
 - **A est, 181d.** Palazzina salmone (`#bd9170`–`#cd9874`) con due nastri di finestre. Lo spigolo di metallo grigio che si vede in foto manca nel modello.
 - **A est, 7271.** Nella foto non si vede. Cinque campate, due file di balconi e il terzo piano arretrato vengono da `corso-luigino`, senza data, e le due altezze dal LiDAR. La tinta salmone-arancio è stimata, della stessa famiglia della palazzina accanto: indicata dalla verifica.
+
+L’**arancio con logge** ha sul fianco nord una finestra al primo piano e sotto un’apertura con la tenda arrotolata, a 2,9 m dallo spigolo, come in `corso-verso-kennedy`. Il resto del fianco è coperto e stimato. Anche la tenda rossa dell’ocra con le balaustre è arrotolata: i due lampioni che l’attraversavano non ci sono in `corso-smith-sud`, che mostra i globi a circa 15 e 27 m.
 
 Il **palazzo giallo con cantonale a bugne** (eb5f) aveva un piano di troppo. Ora ha tre piani sopra i negozi, gronda a 14 m da terra e colmo a 16, come nel LiDAR (gronda a quota 243,6–244,3, colmo 246,0). Dietro, attorno alla corte, il rilievo dà due ali con la gronda a 17–18 m, un corpo a 21 m e uno a 18: prima avevano la stessa altezza del fronte. Dalla strada sporgono sopra il tetto. Le loro finestre e le tinte sono stimate.
 

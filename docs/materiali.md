@@ -90,6 +90,14 @@ Ogni materiale può usare al massimo 16 texture, il limite di molti telefoni e p
 
 La grana delle [strade](places/strade.md) deriva da [Asphalt 02 di Rob Tuytel](https://polyhaven.com/a/asphalt_02). La scena usa due scale della stessa trama, con un lato di 768 pixel su desktop e 384 su telefono. La segnaletica viene disegnata in metri sul terreno.
 
+### Linee scure sui lastricati
+
+L’occlusione ambientale di `src/daylight.ts` ricava la direzione delle superfici dalla profondità dei pixel vicini. Prendeva per muri i dislivelli di un centimetro fra lastre e gli scalini di profondità lungo le pieghe del terreno, e disegnava linee nere tratteggiate. Ora su ogni asse sceglie il lato in cui tre pixel stanno sullo stesso piano. Costa otto letture della profondità per pixel, prima quattro, e nessun triangolo.
+
+I lastricati di `src/superfici.ts` stanno sopra il terreno grazie a uno spostamento verso la camera di due millesimi della distanza. Non rimettere `polygonOffset`: dipende dalla pendenza e riporta gli scalini.
+
+I corsi di pietra e di mattoni di `src/materials.ts` seguono la normale del vertice. Le derivate nello shader, lontano dall’origine, oscillavano di metri e trasformavano le lastre in una grana da cemento.
+
 ## Rigenerare le texture
 
 I WebP necessari al gioco sono già in `public/data/`. Per rigenerarli esegui questi comandi dalla radice dopo `npm ci`. Serve lo stesso browser usato per il [collaudo](prova-di-volo.md). La compressione WebP può variare con la versione del browser.

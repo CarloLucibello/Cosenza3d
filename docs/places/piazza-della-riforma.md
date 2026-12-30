@@ -1,6 +1,6 @@
 # Piazza della Riforma
 
-Rilievo e modello · 28 dicembre 2026. La piazza è attorno a `(−620, −317)` in coordinate locali. Le sagome vengono da `buildings` in [collegamento.json](../../public/data/collegamento.json). Per orientarsi, l’est è +X e il sud è +Z. [Catalogo fotografico](../riferimenti/indice.md#quartieri-centro_riforma) · [Ortofoto del 10 ottobre 2025, settore F6](../riferimenti/atlante/README.md#f6)
+Rilievo e modello · 28 dicembre 2026, pavimento attorno al chiosco 30 dicembre 2026. La piazza è attorno a `(−620, −317)` in coordinate locali. Le sagome vengono da `buildings` in [collegamento.json](../../public/data/collegamento.json). Per orientarsi, l’est è +X e il sud è +Z. [Catalogo fotografico](../riferimenti/indice.md#quartieri-centro_riforma) · [Ortofoto del 10 ottobre 2025, settore F6](../riferimenti/atlante/README.md#f6)
 
 ## Nel gioco
 
@@ -10,7 +10,7 @@ Sul lato sud la [casa in pietra e la veranda](../volo/tre-fronti/README.md#piazz
 | --- | --- | --- |
 | **Casa bassa a est**, due livelli | Tetto e gronda dal LiDAR. La scheda conserva le dieci aperture già documentate nel 2018. Le misure che avevano un secondo riscontro sulla schermata rimossa attendono una nuova verifica. | Sporgenza dei balconi (0,6 m, ± 0,2), fianchi nord e sud, misure della tenda |
 | **Chiosco**, un piano con terrazza | Sagome EUBUCCO e quota LiDAR a 245,7 m. Serrande, gronda di tegole e parapetto traforato dalla vista dall’alto | Larghezza delle serrande, altezza del parapetto |
-| **Pavimento e aiuole** | Contorni dall’ortofoto di ottobre 2025. Fasce dalla foto del 2018, raddrizzata sul piano del suolo. Colori sbiaditi da verificare su un nuovo scatto | Le fasce a ovest di X −610, il cordolo a sud, in ombra nell’ortofoto, e le isole fra le corsie |
+| **Pavimento e aiuole** | A est di X −620 contorni dall’ortofoto di ottobre 2025 e fasce dalla foto del 2018, raddrizzata sul piano del suolo. A ovest, attorno al chiosco, cordoli e onde dalla foto dall’alto di novembre 2025 (`riforma-chiosco`), raddrizzata con la posa qui sotto. Colori sbiaditi come in quella foto | Le fasce fra X −620 e −610 e la posizione delle isole fra le corsie, circa 2,5 m più a ovest del vero per lasciare libere le corsie di OpenStreetMap |
 | **Gradoni e aiuola attorno all’albero** | I due gradoni si vedono in `qc-282778`. I contorni sono stime da verificare | Altezze (17 cm per gradone) e chiusura verso il chiosco |
 | **Albero dietro il chiosco** | Posizione e altezza dal LiDAR, chioma dalle foto | Specie |
 
@@ -20,9 +20,11 @@ A sinistra la piazza prima della modifica, a destra dopo, dalla stessa posa e al
 
 ![Fronte est dal bordo della piazza](../volo/riforma/fronte.jpg)
 ![Fronte est dalla terrazza del chiosco](../volo/riforma/est.jpg)
-![Chiosco dall’alto](../volo/riforma/chiosco.jpg)
+![Chiosco dall’alto, dalla posa della foto di novembre 2025](../volo/riforma/chiosco.jpg)
 
-Mancano lampioni, panchine, vasi, cavi, insegne leggibili, le mostre ad arco dei portali e il resto della fila sud. Il suolo segue il terreno campionato ogni 5 m: guardando la piazza radente, lungo le pieghe resta una linea scura sottile dell’occlusione ambientale. Vengono in gran parte dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti gradoni, cordoli, gronda e parapetto del chiosco, chioma dell’albero, colori di tetto, intonaci e fasce.
+**Le onde attorno al chiosco.** Ogni curva di `onde` in `piazza.ts` è il confine fra due colori e va da un cordolo all’altro o finisce sotto il chiosco: le tinte vicine condividono il bordo e non si sovrappongono. Sulla foto la stessa onda terracotta larga 2,3 m si ritrova nell’ortofoto AGEA 2024, che ha dato il controllo indipendente. In quella posa il fronte del chiosco cade 1–1,5 m a sud-ovest della sagoma EUBUCCO. Può essere un errore della sagoma o uno spostamento dell’ortofoto: il modello segue ancora la sagoma.
+
+Mancano lampioni, panchine, vasi, cavi, insegne leggibili, le mostre ad arco dei portali e il resto della fila sud. Le linee scure lungo le pieghe del suolo non ci sono più: [da che cosa venivano](../materiali.md#linee-scure-sui-lastricati). Le mancanze vengono in gran parte dalla critica di un agente che non aveva visto il lavoro. Dalla stessa lista sono già corretti gradoni, cordoli, gronda e parapetto del chiosco, chioma dell’albero, colori di tetto, intonaci e fasce.
 
 ## Foto
 
@@ -56,7 +58,7 @@ Le stazioni sono stime. Gli scarti sono misurati sui punti usati per l’allinea
 
 | Coppia | Posizione X, Y, Z in m | Azimut, inclinazione, rollio | FOV verticale e immagine | Controlli |
 | --- | --- | --- | --- | --- |
-| `riforma-chiosco-alto` | −657,64, 254,43, −299,21 | 53,39°, −13,47°, 0,54° | 48,15° · 970 × 600 | Quota al piede e al parapetto presso i bordi nord e sud-est del chiosco. Scarti di 4–11 px. |
+| `riforma-chiosco-alto` | −686,95, 257,56, −286,53 | 62,02°, −9,46°, −1,33° | 26,31° · 970 × 600 | Cordoli, isole e onda dall’ortofoto AGEA 2024, chiosco, due finestre del fronte est e due spigoli delle case a nord. Scarti di 1–12 px sui cordoli, 15–16 px su un angolo del chiosco e su uno dell’isola. La camera cade a filo del palazzo a ovest della piazza, come deve. La posa precedente era 30 m più avanti, sopra la strada. |
 | `riforma-est-2018` | −622,82, 247,87, −320,10 | 101,83°, −10,03°, 0,39° | 36° · 900 × 541 | Quattro spigoli del fronte e marcapiano. Scarti di 2–4 px. La focale è scelta perché la camera cada sulla terrazza del chiosco. |
 
 Per ripetere le viste dopo una build usa `npm run confronti -- riforma-chiosco-alto riforma-est-2018`. [Manifesto dei confronti](../riferimenti/confronti/issue-61.json)

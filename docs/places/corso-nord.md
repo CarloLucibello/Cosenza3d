@@ -37,6 +37,8 @@ La statua era troppo grande: 2,6 m di figura su uno zoccolo di 0,75 m. La *Guida
 
 Con il disco come riferimento la camera della foto sta a (−492,7, −1224,7), 2,7 m più vicina di quanto stimato prima, con fov 38,3° e azimut 182,8°. A quella distanza la figura è alta 2,1 m, con la lancia 2,3 come nella guida, e lo zoccolo misura 0,60 × 1,3 × 0,9 m. Al variare della focale lo zoccolo resta fra 0,58 e 0,62 m. **Misurati:** altezza, posizione e lato lungo dello zoccolo. **Stimati:** il lato corto (0,9–1,0 m) e il retro della figura.
 
+Il volto è un ovale liscio senza lineamenti sotto l’elmo con la cresta, come nella foto. La veste di Andromaca ha pieghe in diagonale e il bronzo è bruno (`#6a5f54`), con le creste più chiare e gli incavi più scuri: la tinta varia nei vertici, senza texture.
+
 ## LiDAR
 Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,05 m, medio 1,80 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
 
