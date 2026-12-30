@@ -30,7 +30,9 @@ ENCODER = CACHE / "basisu_st.wasm"
 SHA256 = "bc5b376989524f585cea72ba12fec524c250780d1622d679c93f1aeb7cd60c16"
 Image.MAX_IMAGE_PIXELS = None
 
-GROUND = ("city", "corso", "collegamento", "ovest", "nord", "est", "rende", "valley")
+GROUND = ("city", "corso", "collegamento", "ovest", "nord", "est", "rende", "valley", "orizzonte", "orizzonte-rilievo")
+# Not colours: two numbers, which the format keeps apart as colour and transparency.
+NORMALS = ("orizzonte-rilievo",)
 # ETC1S quality 80, effort 6: about 1 MB more to download than the old WebP files. Quality 100 adds
 # 6% of size for 0.3 dB; UASTC is 4 to 5 times larger at the same quality.
 QUALITY, EFFORT = "80", "6"
@@ -79,7 +81,8 @@ def encode(name: str) -> str:
     with tempfile.TemporaryDirectory() as folder:
         image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save(Path(folder) / "in.png")
         # mip_clamp: the ground must not blend its opposite edges, nor the sky its zenith with its horizon
-        basisu(folder, "/work/in.png", "-ktx2", "-etc1s", "-srgb", "-mipmap", "-mip_clamp",
+        kind = ("-linear", "-separate_rg_to_color_alpha") if name in NORMALS else ("-srgb",)
+        basisu(folder, "/work/in.png", "-ktx2", "-etc1s", *kind, "-mipmap", "-mip_clamp",
                "-quality", QUALITY, "-effort", EFFORT, "-output_file", "/work/out.ktx2")
         target = DATA / "telefono" / f"{name}.ktx2"
         target.write_bytes((Path(folder) / "out.ktx2").read_bytes())

@@ -8,16 +8,28 @@ export const sunward=new THREE.Vector3()
 export const haze={
   hazeNear:{value:new THREE.Color(.21,.335,.47)},
   hazeFar:{value:new THREE.Color(.54,.66,.76)},
-  hazeGlare:{value:new THREE.Color(.4,.26,.12)}
+  hazeGlare:{value:new THREE.Color(.4,.26,.12)},
+  /** Height of the eye, which the game keeps up to date. */
+  hazeEye:{value:300}
 }
 
-/** `veil` lays the air over a point `d` metres away in the direction `dir`. */
+/**
+ * `veil` lays the air over a point `d` metres away in the direction `dir`. The haze lies in the valley and thins out with height, so
+ * a range shows more clearly at its crest than at its foot, and takes more blue than red from what is behind it. `skyline` is what
+ * the air alone looks like in the end: the sky takes that colour down on the horizon.
+ */
 export const hazeShader=/* glsl */`
   uniform vec3 hazeNear, hazeFar, hazeGlare;
+  uniform float hazeEye;
+  vec3 glare(vec3 dir,vec3 sun) { return hazeGlare*pow(max(0.,dot(dir,sun)),6.); }
+  vec3 skyline(vec3 dir,vec3 sun) { return hazeFar+glare(dir,sun); }
   vec3 veil(vec3 rgb,vec3 dir,float d,vec3 sun) {
-    float mist=1.-exp(-d*(.000125+.000000062*d));
-    vec3 air=mix(hazeNear,hazeFar,smoothstep(1300.,5900.,d))+hazeGlare*pow(max(0.,dot(dir,sun)),6.);
-    return mix(rgb,air,mist);
+    float climb=dir.y*d/1400.;
+    float thin=exp(-max(0.,hazeEye-200.)/1400.)*(abs(climb)<.02?1.-.5*climb:(1.-exp(-climb))/climb);
+    float km=d*.001;
+    vec3 clear=exp(-thin*.16*pow(km,.78)*vec3(.8,1.,1.3));
+    vec3 air=mix(hazeNear,hazeFar,1.-exp(-km/16.))+glare(dir,sun);
+    return mix(air,rgb,clear);
   }
 `
 
