@@ -75,7 +75,7 @@ Sulle sette foto con posa misurata possiamo confrontare le due fotocamere.
 | Clinica Santoro | 0 | 3 · 3 · 3 | 125 · 125 · 125 |
 | **Totale** | | **15 · 19 · 15** | **564 · 829 · 503** |
 
-**In queste foto il muro è sempre quello giusto, la parte visibile no.** Le inquadrature del gioco indicano 15 muri, tutti presenti. Ne saltano quattro e trovano 503 delle 829 celle visibili. A Kennedy e alla Santoro la posa misurata parte dalla posizione del gioco, quindi lo zero non è una conferma. Sono esclusi i muri su cui le guide smentiscono la posa.
+**In queste foto il muro è sempre quello giusto, la parte visibile solo in tre su sette.** Le inquadrature del gioco indicano 15 muri, tutti presenti. Ne saltano quattro e trovano 503 delle 829 celle visibili. A Kennedy e alla Santoro la posa misurata parte dalla posizione del gioco, quindi lo zero non è una conferma. Sono esclusi i muri su cui le guide smentiscono la posa.
 
 Lo spostamento si vede ancora meglio proiettando sul muro lo stesso dettaglio, come lo spigolo di una finestra, da due foto diverse.
 
@@ -116,7 +116,7 @@ A Palazzo Valdesi spigoli, arco e portone coincidono. Restano visibili le differ
 | Colmo della porta | 249,4 | 249,3 | 250,5 | +1,1 |
 | Soglia, in parte coperta dalle piante | 245,1 | – | 245,2 | +0,1 |
 
-Il LiDAR dà ragione alla foto: gronda a circa 259,1 m, tetto fino a 260,9 m. Nel gioco quella gronda segue un tetto stimato su una striscia profonda 1,4–3,4 m dietro la facciata, dove il bordo del rilievo è sfumato. Fra gronda e colmo della porta la foto misura 9,5 m, il gioco 7,0, e questa differenza non dipende dalla quota della fotocamera. La correzione del modello resta fuori da questa prova.
+Le differenze sono calcolate prima di arrotondare. Il LiDAR dà ragione alla foto: gronda a circa 259,1 m, tetto fino a 260,9 m. Nel gioco quella gronda segue un tetto stimato su una striscia profonda 1,4–3,4 m dietro la facciata, dove il bordo del rilievo è sfumato. Fra gronda e colmo della porta la foto misura 9,5 m, il gioco 7,0, e questa differenza non dipende dalla quota della fotocamera. La correzione del modello resta fuori da questa prova.
 
 ### Come sono state misurate le quattro pose
 
