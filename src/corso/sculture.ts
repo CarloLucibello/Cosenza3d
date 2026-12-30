@@ -32,7 +32,7 @@ export const WORKS:Work[]=[
   { id:'raphael-sorelle', x:-468, z:-1134.4, heading:160, height:0.98, width:0.68, depth:0.57, color:'#a9a39a', plinth:{ kind:'block', size:[1,0.5,0.85], color:'#b9b5ac' } },
   { id:'raphael-maternita', x:-482, z:-1157.5, heading:90, height:1.35, width:0.6, depth:0.68, color:'#9b9890', plinth:{ kind:'block', size:[0.85,0.45,0.8], color:'#a9a59c' } },
   { id:'rotella-lupo', x:-497, z:-1180, heading:270, height:1.13, width:0.18, depth:0.88, color:'#2f4a36', plinth:{ kind:'slab', size:[1.1,0.08,0.5], color:'#28372c' } },
-  { id:'dechirico-ettore', x:-496.8, z:-1213.4, heading:12, height:2.3, width:1.24, depth:0.94, scale:.81, color:'#4b5154', plate:[-.85,.77], plinth:{ kind:'block', size:[1.28,0.59,1], color:'#8e8c85' } },
+  { id:'dechirico-ettore', x:-496.8, z:-1213.4, heading:12, height:2.3, width:1.24, depth:0.94, scale:.81, color:'#6a5f54', plate:[-.85,.77], plinth:{ kind:'block', size:[1.28,0.59,1], color:'#8e8c85' } },
   { id:'sosno-sette-cuori', x:-508.4, z:-1245.4, heading:170, height:2, width:1.27, depth:0.15, color:'#f3f1ec', plinth:{ kind:'block', size:[1.4,0.88,0.75], color:'#8f8a80' } },
   { id:'consagra-ferro-rosso', x:-515.1, z:-1272.7, heading:160, height:1.3, width:1.13, depth:0.01, color:'#a3261c', plinth:{ kind:'block', size:[1.2,0.7,0.5], color:'#8e8c88' } },
   { id:'sosno-guerrieri-1', x:-519.2, z:-1284, heading:160, height:2.5, width:1.08, depth:0.05, color:'#9c2b1e', plinth:{ kind:'block', size:[1.3,0.4,0.5], color:'#a9a7a2' } },

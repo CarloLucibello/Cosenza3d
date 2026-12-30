@@ -14,7 +14,7 @@ export type Work={
 export class Parts {
   private list:THREE.BufferGeometry[]=[]
   private world:THREE.Matrix4
-  /** Fewer facets, for phones. */
+  /** Fewer facets, for phones. A geometry may carry a `shade` for each vertex, which multiplies its colour. */
   coarse=false
   constructor(world=new THREE.Matrix4()) { this.world=world }
   /** Moves the following parts to another work. */
@@ -23,10 +23,11 @@ export class Parts {
     const g=geometry.index?geometry.toNonIndexed():geometry.clone()
     const m=new THREE.Matrix4().compose(new THREE.Vector3(...at),new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotate,'YXZ')),new THREE.Vector3(...scale))
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(this.world,m))
+    const shade=g.getAttribute('shade')
     for (const k of Object.keys(g.attributes)) if (k!=='position' && k!=='normal') g.deleteAttribute(k)
     if (!g.getAttribute('normal')) g.computeVertexNormals()
     const c=new THREE.Color(color), n=g.getAttribute('position').count, rgb=new Float32Array(n*3)
-    for (let i=0;i<n;i++) rgb.set([c.r,c.g,c.b],i*3)
+    for (let i=0;i<n;i++) { const s=shade?shade.getX(i):1; rgb.set([c.r*s,c.g*s,c.b*s],i*3) }
     g.setAttribute('color',new THREE.BufferAttribute(rgb,3))
     this.list.push(g)
     return this

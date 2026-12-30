@@ -36,26 +36,63 @@ export function accoccolata(p:Parts,w:Work,y:number) {
   p.add(limb(p,up([[.2,.7,-.33,.075],[.24,.6,-.12,.06],[.13,.71,.1,.045],[-.12,.7,.2,.04]]),7),c)
 }
 
-/** Giorgio de Chirico: Andromache in a long robe, seen from the back, holds Hector, who stands astride with helmet and spear. */
-export function ettore(p:Parts,w:Work,y0:number) {
-  const c=w.color, d=tone(c,.78), y=y0+.1, up=(k:Knot[]):Knot[]=>k.map(([x,h,z,r])=>[x,h+y,z,r])
-  p.box(1.5,.1,1.15,'#25272a',[0,y0+.05,0])
-  p.add(limb(p,up([[.17,.03,.2,.34],[.12,.3,.2,.28],[.07,.7,.19,.245],[.02,1.15,.18,.245],[0,1.45,.16,.2],[0,1.72,.14,.235],[-.01,1.86,.12,.2],[-.02,1.95,.1,.09]]),12,3,.82),c)
-  p.add(limb(p,up([[-.03,1.94,.06,.07],[-.05,2.05,.02,.13],[-.05,2.12,0,.09]]),9),tone(c,1.08))
-  // Folds of the robe, winding down from the left hip.
-  for (const [a,h,b,k] of [[-.2,1.2,.27,.75],[-.21,.98,.3,.5],[-.2,.72,.33,.25],[-.17,.45,.36,.1]]) p.add(limb(p,up([[a,h,.24,.02],[(a+b)/2,(h+k)/2,.41,.026],[b,k,.36,.02]]),5),tone(c,1.12))
-  p.add(limb(p,up([[.22,1.84,.1,.075],[.34,1.68,-.02,.062],[.26,1.86,-.18,.05],[.12,1.98,-.2,.045]]),7),c)
-  p.add(limb(p,up([[-.22,1.82,.1,.075],[-.33,1.68,-.04,.062],[-.26,1.9,-.18,.05]]),7),c)
-  // Hector behind her.
-  p.add(limb(p,up([[0,1.15,-.24,.2],[0,1.4,-.26,.19],[0,1.72,-.28,.25],[0,1.98,-.27,.19],[0,2.12,-.24,.08]]),10,3,.75),d)
-  p.add(limb(p,up([[0,2.14,-.2,.1],[0,2.27,-.19,.145],[0,2.4,-.21,.12],[0,2.46,-.22,.04]]),10),c).box(.13,.2,.06,'#1b1c1e',[0,2.24+y,-.06])
-  p.add(limb(p,up([[-.05,2.42,-.14,.035],[.0,2.52,-.2,.05],[.05,2.5,-.32,.05],[.07,2.36,-.42,.04]]),6,3,.6),d)
-  p.add(limb(p,up([[-.24,2,-.25,.1],[-.42,1.86,-.16,.075],[-.55,1.82,-.05,.06],[-.66,2,.06,.05],[-.71,2.12,.12,.055]]),7),c)
-  p.add(limb(p,up([[-.3,1.95,-.2,.1],[-.36,1.6,-.16,.11],[-.38,1.3,-.14,.1],[-.33,1.12,-.12,.05]]),7),d)
-  for (const [hip,knee,ankle,toe] of [[-.2,-.28,-.44,-.62],[.22,.4,.58,.76]]) {
-    p.add(limb(p,up([[hip,1.18,-.24,.13],[(hip+knee)/2,.88,-.2,.115],[knee,.58,-.16,.08],[(knee+ankle)/2,.36,-.17,.078],[ankle,.09,-.2,.045]]),8),c).add(limb(p,up([[ankle,.05,-.24,.045],[(ankle+toe)/2,.045,-.14,.05],[toe,.03,-.04,.032]]),6,2),c)
+/** Patina of bronze: polished where the sky falls on it, dark below, streaked by the rain. */
+function patina(g:THREE.BufferGeometry,fold?:(i:number)=>number) {
+  const at=g.getAttribute('position'), n=g.getAttribute('normal')
+  return g.setAttribute('shade',new THREE.Float32BufferAttribute(Array.from({length:at.count},(_,i)=>{
+    const [x,y,z]=[at.getX(i),at.getY(i),at.getZ(i)], rain=Math.sin(23*x+3*Math.sin(5*y))*Math.sin(19*z+2.1*y)
+    return Math.max(.22,(.92+.5*n.getY(i)+.16*rain)*(fold?1+fold(i):1))
+  }),1))
+}
+
+/** Andromache's robe up to her bare back. Folds go down from her left hip to the right of the hem, which trails on the ground. */
+function robe(p:Parts,y:number) {
+  const knots=[[.2,0,.19,.325],[.17,.1,.2,.285],[.14,.4,.2,.26],[.08,.8,.19,.24],[.03,1.12,.18,.225],[0,1.38,.165,.185],[0,1.6,.15,.205],[-.005,1.76,.14,.235],[-.01,1.88,.12,.19],[-.02,1.96,.1,.09]]
+  const curve=new THREE.CatmullRomCurve3(knots.map(([x,h,z])=>new THREE.Vector3(x,h,z))), radii=new THREE.CatmullRomCurve3(knots.map(([, ,,r])=>new THREE.Vector3(r,0,0)))
+  const rows=p.coarse?20:44, sides=p.coarse?14:32, pos:number[]=[], folds:number[]=[], index:number[]=[], soft=(a:number,b:number,v:number)=>THREE.MathUtils.smoothstep(v,a,b)
+  for (let i=0;i<=rows;i++) for (let k=0;k<=sides;k++) {
+    const t=i/rows, c=curve.getPoint(t), r=radii.getPoint(t).x, a=k/sides*2*Math.PI, h=c.y
+    const cloth=1-soft(1.3,1.42,h), wave=Math.sin(6*a+19*h+1.5*Math.sin(2*a+5*h)+.9*Math.sin(3*a-4*h)), fine=Math.sin(11*a+29*h+1.3)
+    // Sharp ridges between broad hollows.
+    const long=cloth*(1-.55*soft(.7,1.25,h))*(1.7*Math.pow(.5+.5*wave,3)-.55+.3*fine), sash=soft(1.12,1.2,h)*(1-soft(1.4,1.5,h))*Math.sin(52*h+3*Math.sin(a+.6))
+    const spine=soft(1.5,1.62,h)*Math.exp(-((a-Math.PI)**2)/.03), f=.07*long+.03*sash-.045*spine
+    pos.push(c.x-Math.sin(a)*r*(1+f),h+y,c.z-Math.cos(a)*r*.82*(1+f)); folds.push(.85*long+.35*sash-.35*spine)
+    if (i<rows && k<sides) { const q=i*(sides+1)+k; index.push(q,q+sides+1,q+1,q+1,q+sides+1,q+sides+2) }
   }
-  p.add(limb(p,up([[-.4,0,.3,.017],[-.6,1.4,.2,.017],[-.77,2.66,.1,.015]]),5,1),'#2b2d30').add(limb(p,up([[-.77,2.6,.1,.012],[-.775,2.66,.1,.06],[-.79,2.84,.09,.006]]),5,1,.3),'#2b2d30')
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.setIndex(index); g.computeVertexNormals()
+  // The seam runs in front of Hector, where nobody sees it.
+  return patina(g,i=>folds[i])
+}
+
+/** Giorgio de Chirico: Andromache in a long robe, seen from the back, holds Hector, who stands astride with helmet and spear. His face is a smooth egg. */
+export function ettore(p:Parts,w:Work,y0:number) {
+  const c=w.color, d=tone(c,.72), y=y0+.1, up=(k:Knot[]):Knot[]=>k.map(([x,h,z,r])=>[x,h+y,z,r])
+  const body=(k:Knot[],sides:number,steps=3,flat=1)=>patina(limb(p,up(k),sides,steps,flat))
+  p.box(1.5,.1,1.15,'#2d2b29',[0,y0+.05,0])
+  p.add(robe(p,y),c)
+  // Her bowed head, with the hair in thick locks.
+  p.add(body([[-.03,1.9,.07,.075],[-.05,2,.03,.128],[-.05,2.07,.01,.085]],9),c)
+  for (let i=-2;i<=2;i++) p.add(body([[-.05+i*.018,2.1,-.03,.03],[-.05+i*.052,2.04,.12-Math.abs(i)*.018,.036],[-.04+i*.03,1.93,.15-Math.abs(i)*.01,.026]],6,2),tone(c,i%2?1.06:.9))
+  p.add(body([[.2,1.85,.1,.085],[.34,1.68,-.02,.066],[.26,1.86,-.18,.052],[.12,1.98,-.2,.045]],8),c)
+  p.add(body([[-.2,1.83,.1,.085],[-.33,1.66,-.04,.066],[-.26,1.9,-.18,.052]],8),c)
+  // Hector behind her, in a cuirass with a fringed skirt.
+  p.add(body([[0,1.15,-.24,.2],[0,1.4,-.26,.19],[0,1.72,-.28,.25],[0,1.98,-.27,.19],[0,2.12,-.24,.08]],10,3,.75),d)
+  for (let i=0;i<7;i++) { const a=(-100+i*33)*Math.PI/180, x=Math.sin(a), z=-Math.cos(a); p.add(body([[x*.21,1.36,-.24+z*.17,.055],[x*.25,1.2,-.24+z*.2,.062],[x*.27,1.02,-.23+z*.21,.035]],6,2),i%2?d:tone(c,.88)) }
+  const egg=new THREE.SphereGeometry(1,p.coarse?10:18,p.coarse?8:14), v=egg.getAttribute('position')
+  for (let i=0;i<v.count;i++) { const t=v.getY(i), k=t<0?1-.3*t*t:1; v.setXYZ(i,v.getX(i)*.118*k,t*.19,v.getZ(i)*.13*k) }
+  egg.computeVertexNormals()
+  p.add(patina(egg),tone(c,.8),[0,2.32+y,-.17],[.12,0,0])
+  // Helmet: a cap whose rim crosses the forehead, the tail of the crest hanging behind.
+  const cap=new THREE.SphereGeometry(1,p.coarse?10:18,p.coarse?6:9,0,Math.PI*2,0,Math.PI*.54).scale(.134,.175,.155)
+  p.add(patina(cap),d,[0,2.35+y,-.19],[-.3,0,0]).add(new THREE.TorusGeometry(.131,.009,5,p.coarse?10:20).rotateX(Math.PI/2).scale(1,1,1.14),tone(c,1.2),[0,2.345+y,-.188],[-.3,0,0])
+  p.add(body([[0,2.47,-.06,.02],[-.04,2.57,-.13,.045],[.0,2.61,-.23,.062],[.05,2.53,-.36,.06],[.05,2.33,-.43,.03]],8,3,.7),tone(c,.9))
+  p.add(body([[-.24,2,-.25,.1],[-.42,1.86,-.16,.078],[-.55,1.82,-.05,.06],[-.66,2,.06,.05],[-.71,2.12,.12,.055]],8),c)
+  p.add(body([[-.24,2.02,-.24,.09],[-.29,1.9,-.2,.105],[-.31,1.6,-.18,.1],[-.33,1.36,-.16,.1],[-.31,1.1,-.14,.075]],7),d)
+  for (const [hip,knee,ankle,toe] of [[-.2,-.28,-.44,-.62],[.22,.4,.58,.76]]) {
+    p.add(body([[hip,1.18,-.24,.13],[(hip+knee)/2,.88,-.2,.115],[knee,.58,-.16,.08],[(knee+ankle)/2,.36,-.17,.078],[ankle,.09,-.2,.045]],9),c).add(body([[ankle,.05,-.24,.045],[(ankle+toe)/2,.045,-.14,.05],[toe,.03,-.04,.032]],6,2),c)
+  }
+  const head=new THREE.Shape([[0,.2],[.03,.1],[.095,.015],[.085,0],[.02,.03],[.017,-.04],[-.017,-.04],[-.02,.03],[-.085,0],[-.095,.015],[-.03,.1]].map(([a,b])=>new THREE.Vector2(a,b)))
+  p.add(limb(p,up([[-.4,0,.3,.017],[-.6,1.4,.2,.017],[-.77,2.66,.1,.015]]),5,1),'#35302b').slab(head,.03,'#443c34',[-.773,2.64+y,.1],[0,0,.1])
 }
 
 /** Salvador Dalí: Saint George on a rearing horse over the coils of the dragon. The horse faces -X. */
