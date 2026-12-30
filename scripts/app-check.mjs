@@ -2,8 +2,11 @@ import assert from 'node:assert/strict'
 import { preview } from 'vite'
 import { launch } from './browser.mjs'
 
+// Tries in Chromium the package of a phone app: node scripts/app-check.mjs ios|android
+const mode = process.argv[2]
+assert.ok(['ios', 'android'].includes(mode), 'Indica ios o android')
 const server = await preview({
-  mode: 'ios',
+  mode,
   preview: { host: '127.0.0.1', port: 4193, strictPort: false, open: false },
 })
 const url = new URL('?check=1', server.resolvedUrls.local[0])
@@ -43,8 +46,21 @@ try {
     assert.ok(await page.evaluate(() => !!window.sim.flight.walker))
     await page.locator('#pause').tap()
     assert.equal(await page.getByRole('button', { name: 'Segnala qui', exact: true }).count(), 0)
+    await page.locator('#resume').tap()
+
+    const back = () => page.evaluate(() => window.indietro())
+    const panel = page.locator('#panel')
+    await page.locator('#sun').tap()
+    assert.ok(await back())
+    assert.ok(await page.locator('#daytime').isHidden())
+    await page.locator('#mini').tap()
+    assert.ok(await back())
+    assert.ok(await panel.isHidden())
+    assert.ok(await back())
+    assert.ok(await panel.getByText('in pausa').isVisible())
+    assert.equal(await back(), false)
     assert.deepEqual(failures, [])
-    console.log('Pacchetto iOS OK · avvio locale, mappa di Rende, passaggio a piedi e rotazione')
+    console.log(`Pacchetto ${mode} OK · avvio locale, mappa di Rende, passaggio a piedi, rotazione e gesto Indietro`)
   } finally {
     await browser.close()
   }

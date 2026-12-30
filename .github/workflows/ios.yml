@@ -4,7 +4,7 @@ on:
   push:
     paths:
       - 'ios/**'
-      - 'scripts/ios-check.mjs'
+      - 'scripts/app-check.mjs'
       - 'vite.config.ts'
       - '.github/workflows/ios.yml'
   workflow_dispatch:

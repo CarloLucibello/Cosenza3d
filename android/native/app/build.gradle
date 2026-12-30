@@ -1,0 +1,52 @@
+apply plugin: 'com.android.application'
+
+def keystore = System.getenv('COSENZA3D_KEYSTORE')
+
+android {
+    namespace = 'io.github.carlolucibello.cosenza3d'
+    compileSdk = rootProject.ext.compileSdkVersion
+
+    defaultConfig {
+        applicationId = 'io.github.carlolucibello.cosenza3d'
+        minSdk = rootProject.ext.minSdkVersion
+        targetSdk = rootProject.ext.targetSdkVersion
+        versionCode = 1
+        versionName = '1.0'
+        testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+    }
+
+    androidResources {
+        // City blocks and textures are already compressed.
+        noCompress += ['bin', 'webp', 'ktx2']
+    }
+
+    signingConfigs {
+        if (keystore) {
+            release {
+                storeFile = file(keystore)
+                storePassword = System.getenv('COSENZA3D_KEYSTORE_PASSWORD')
+                keyAlias = System.getenv('COSENZA3D_KEY_ALIAS') ?: 'cosenza3d'
+                keyPassword = System.getenv('COSENZA3D_KEY_PASSWORD') ?: storePassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Shrinking the code would save little next to the city, and the release would differ from the tested build.
+            minifyEnabled = false
+            if (keystore) signingConfig = signingConfigs.release
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.activity:activity:${rootProject.ext.androidxActivityVersion}"
+    implementation "androidx.appcompat:appcompat:${rootProject.ext.androidxAppCompatVersion}"
+    implementation "androidx.core:core-splashscreen:${rootProject.ext.androidxCoreSplashScreenVersion}"
+    implementation project(':capacitor-android')
+    androidTestImplementation "androidx.test.ext:junit:${rootProject.ext.androidxJunitVersion}"
+    androidTestImplementation "androidx.test:runner:${rootProject.ext.androidxTestVersion}"
+}
+
+apply from: 'capacitor.build.gradle'
