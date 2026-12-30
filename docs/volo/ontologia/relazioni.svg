@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1344" height="452" viewBox="0 0 1344 452"
+     font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#192f3e">
+  <title>Relazioni fra le parti della scena, il registro e le fonti</title>
+  <desc>Ogni sagoma comprende una o più parti. Ogni parte ha una sola identità. Un complesso può riunire più identità. Una foto mostra un soggetto che può indicare un’identità. Un modello manuale può sostituire parti e generare ostacoli. Le impronte di modelli e gruppi di facciata si confrontano con la cartografia catastale.</desc>
+  <defs>
+    <marker id="punta" markerWidth="5" markerHeight="5" refX="4.6" refY="2.5" orient="auto">
+      <path d="M0 0 5 2.5 0 5Z" fill="#526977"/>
+    </marker>
+  </defs>
+  <rect width="1344" height="452" fill="#f3f5f4"/>
+  <g stroke-width="2">
+    <g fill="#e1edf7" stroke="#81abc6">
+      <rect x="22" y="24" width="220" height="88" rx="12"/>
+      <rect x="382" y="24" width="220" height="88" rx="12"/>
+    </g>
+    <rect x="742" y="24" width="220" height="88" rx="12" fill="#08675e" stroke="#08675e"/>
+    <rect x="1102" y="24" width="220" height="88" rx="12" fill="#ddf0eb" stroke="#72b4a6"/>
+    <g fill="#f9e7da" stroke="#d8a386">
+      <rect x="22" y="182" width="220" height="88" rx="12"/>
+      <rect x="382" y="182" width="220" height="88" rx="12"/>
+      <rect x="22" y="340" width="220" height="88" rx="12"/>
+    </g>
+    <g fill="#ede7f7" stroke="#ae9fc9">
+      <rect x="742" y="182" width="220" height="88" rx="12"/>
+      <rect x="1102" y="182" width="220" height="88" rx="12"/>
+    </g>
+    <g fill="#fff" stroke="#99acb5">
+      <rect x="382" y="340" width="220" height="88" rx="12"/>
+      <rect x="742" y="340" width="580" height="88" rx="12"/>
+    </g>
+  </g>
+  <g font-size="29" font-weight="bold">
+    <text x="132" y="78">Sagoma</text>
+    <text x="492" y="78">Parte</text>
+    <text x="852" y="78" fill="#fff">Identità</text>
+    <text x="1212" y="78">Complesso</text>
+    <text x="132" y="236">Ostacolo</text>
+    <text x="492" y="219">Modello<tspan x="492" dy="32">manuale</tspan></text>
+    <text x="852" y="236">Soggetto</text>
+    <text x="1212" y="236">Foto</text>
+    <text x="132" y="377">Gruppo di<tspan x="132" dy="32">facciata</tspan></text>
+    <text x="492" y="394">Impronta</text>
+    <text x="1032" y="394">Campiture e particelle catastali</text>
+  </g>
+  <g fill="none" stroke="#526977" stroke-width="3.5" marker-end="url(#punta)">
+    <path d="M243 77H378"/>
+    <path d="M603 77H738"/>
+    <path d="M1101 77H966"/>
+    <path d="M492 181V116"/>
+    <path d="M852 181V116"/>
+    <path d="M381 235H246"/>
+    <path d="M1101 235H966"/>
+    <path d="M492 271V336"/>
+    <path d="M243 393H378"/>
+    <path d="M603 393H738" stroke-dasharray="9 6"/>
+  </g>
+  <g fill="#364f60" font-size="22">
+    <text x="312" y="60">comprende</text>
+    <text x="672" y="60">ha una sola</text>
+    <text x="1032" y="60">raggruppa</text>
+    <text x="312" y="218">genera</text>
+    <text x="1032" y="218">mostra</text>
+    <text x="312" y="376">forma</text>
+    <text x="672" y="376">interseca</text>
+    <g text-anchor="start">
+      <text x="509" y="155">può sostituire</text>
+      <text x="869" y="155">può indicare</text>
+      <text x="509" y="313">può formare</text>
+    </g>
+  </g>
+</svg>

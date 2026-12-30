@@ -6,11 +6,7 @@
     "chiesa": {
       "nome": "Chiesa e convento di San Francesco d’Assisi",
       "tipo": "luogo",
-      "sagome": [
-        "73eb9917fa60403b-0",
-        "73eb9917fa60403b-2",
-        "73eb9917fa60403b-3"
-      ],
+      "complesso": "E006469",
       "gioco": [
         -24.5,
         280,

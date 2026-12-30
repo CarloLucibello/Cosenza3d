@@ -74,7 +74,8 @@ export function mappaFoto(snapshot = JSON.parse(readFileSync(coperturaRaccoltaFi
     .map(p => [p.nome.split(',')[0], ...p.punto])
   const places = entries.filter(p => p.punto || p.sagome.length).map(p => ({
     id: p.id, nome: p.nome, tipo: p.tipo, punto: p.punto ?? null, puntoIndicativo: !!p.puntoIndicativo,
-    edifici: p.sagome, manca: manca(p), nota: p.sopralluogo, fotoApprovate: coverage[p.id] ?? 0,
+    edificio: p.edificio, complesso: p.complesso, sagome: p.sagome,
+    manca: manca(p), nota: p.sopralluogo, fotoApprovate: coverage[p.id] ?? 0,
     gioco: p.gioco, fonti: p.shots.map(publicSource),
   }))
   const sectors = griglia(entries).map(({ key, x, z, width, depth, ground, places }) => ({

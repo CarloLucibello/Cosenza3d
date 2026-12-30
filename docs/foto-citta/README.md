@@ -109,7 +109,10 @@ Accetta gli stessi tratti di `npm run tratto` e due cartelle con viste dello ste
 ```sh
 npm run tratto -- gaetano-scala                      # coppia, luogo di src/places, via oppure x0,z0,x1,z1
 DIST=.cache/tratto/gaetano-scala npm run confronti -- gaetano-scala gaetano-piazza
+npm run tratto -- E000030                           # ex clinica Santoro
 ```
+
+Il comando accetta anche gli [ID di edifici e complessi](../ontologia.md). Il rettangolo segue le parti registrate o l’ingombro di un modello dedicato. Per un modello che copre più case usa il nome del file, ad esempio `via-isonzo`. Se il nome si ripete indica anche la zona, come in `rende/cantieri`.
 
 Il comando scrive in `.cache/tratto/<nome>/` una build con il solo tratto, che `views.mjs` e `confronti.mjs` usano con `DIST`. Su arrakis servono circa 10 s per una piazza e 14 s per tutto Corso Mazzini, più 3–5 s per la cattura. La prima volta le tavole vanno codificate e ne servono una quindicina in più. `--margine` cambia i 90 m attorno al tratto, `--dist` la cartella, `--telefono` costruisce la versione da telefono al posto di quella da computer.
 

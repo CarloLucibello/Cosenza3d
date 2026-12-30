@@ -1,10 +1,10 @@
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import type { Ground, Obstacle } from '../../geo.ts'
 import { lift, planeHeight, roofBreaks, roofTriangles, type Plane } from '../../roofs.ts'
 import type { Kit, P2, P3 } from '../kit.ts'
 
 /** Rear wings and courtyard buildings: outlines and roof planes measured on the LiDAR, with the walls and tiles of the palace. */
-export function rear(k: Kit, ground: Ground, parts: Building[], obstacles: Obstacle[]) {
+export function rear(k: Kit, ground: Ground, parts: BuildingPart[], obstacles: Obstacle[]) {
   for (const b of parts) {
     if (!b.roof) continue
     const [[x0, z0]] = b.ring

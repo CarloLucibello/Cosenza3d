@@ -58,6 +58,9 @@ export function tourPose(seconds:number,route:Route='centro'):Pose {
   return {x:get(1),y:get(2),z:get(3),heading:get(4),pitch:get(5)}
 }
 
+/** Where the game starts: the Crati and the Busento join in the middle, the old town climbs to the castle and the way ahead is free. */
+export const departure:Pose={x:-35,y:325,z:-465,heading:155,pitch:-13}
+
 /** Allowed interval along one axis (0 east, 1 south) around `at`, for a given position on the other. Parts that touch make one interval. */
 function reach(area:Area,axis:0|1,other:number,at:number) {
   const spans=(area.parts ?? [area]).map(({x,z,width,depth})=>[[x,width/2],[z,depth/2]])
@@ -84,7 +87,7 @@ const restingPitch=(height:number)=>-Math.atan(height/333)/rad
 export type Airspace = { area:Area, floor:Ground, obstacle:Ground, footway?:Ground }
 
 export class Flight {
-  pose = tourPose(0)
+  pose:Pose = {...departure}
   speed = 0
   elapsed: number | null = null
   /** Second at which the guided flight was interrupted by hand. */
@@ -109,7 +112,7 @@ export class Flight {
   get floor() { return this.airspace.floor }
   get obstacle() { return this.airspace.obstacle }
 
-  reset(start:number|Pose=0,route:Route='centro') {
+  reset(start:number|Pose=departure,route:Route='centro') {
     this.walker=null
     this.route=route
     this.pose=typeof start==='number'?tourPose(start,route):{...start}

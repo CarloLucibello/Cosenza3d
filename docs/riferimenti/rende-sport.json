@@ -6,10 +6,7 @@
   "stadio-lorenzon": {
    "nome": "Stadio Marco Lorenzon",
    "tipo": "isolato",
-   "sagome": [
-    "e78b3a7fed0548b6-0",
-    "a007e1aa199d4a5e-0"
-   ],
+   "complesso": "E006471",
    "gioco": [
     -1690,
     265,
@@ -26,9 +23,7 @@
   "palapirossigeno": {
    "nome": "PalaPirossigeno",
    "tipo": "isolato",
-   "sagome": [
-    "dfffe16c92374c9e-0"
-   ],
+   "edificio": "E000016",
    "gioco": [
     -1935,
     228,

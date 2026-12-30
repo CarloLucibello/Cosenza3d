@@ -6,9 +6,7 @@
     "palasport": {
       "nome": "Palasport di Casali",
       "tipo": "isolato",
-      "sagome": [
-        "98c2a0dab43a46c7-0"
-      ],
+      "edificio": "E000012",
       "gioco": [
         835,
         300,

@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../geo.ts'
-import type { Building } from '../buildings.ts'
+import type { BuildingPart } from '../buildings.ts'
 import type { Place } from '../places.ts'
 import { lift, planeHeight, roofBreaks, roofTriangles, type Plane } from '../roofs.ts'
 import { weather } from '../materials.ts'
@@ -162,7 +162,7 @@ function facade(k: Kit, f: Frame, y: number, summit: number) {
   }
 }
 
-function build(ground: Ground, buildings: Building[]) {
+function build(ground: Ground, buildings: BuildingPart[]) {
   const k = new Kit(), obstacles: Obstacle[] = []
   const replacement = buildings.filter(b => ids.includes(b.id.split(':')[0]))
   for (const b of replacement) {

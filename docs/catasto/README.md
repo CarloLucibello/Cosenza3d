@@ -88,7 +88,9 @@ uv run --script scripts/catasto.py --lidar --progetto /percorso/al/checkout-prec
 
 `--progetto` esegue il codice del checkout locale indicato, con le sue dipendenze installate. Usare un checkout fidato. Con `--rosso 100` o `--rosso 180` si ripetono le prove di sensibilità. Con `--fabbricati file.geojson` si può usare direttamente uno strato vettoriale completo di fabbricati al posto del WMS. Serve una FeatureCollection WGS84, longitudine prima della latitudine, con geometrie Polygon o MultiPolygon e `id` univoco su ogni Feature. Fuori dalla copertura del file le assenze non sarebbero interpretabili.
 
-Accanto alla mappa vengono scritti tre CSV.
+Nel gioco con il [registro degli edifici](../ontologia.md), la mappa permette anche di cercare il nome o l’ID di un edificio o di un complesso. Prova `E000003` per via Monte Grappa e `E000030` per l’ex clinica Santoro. Il pannello distingue le identità riconosciute nelle impronte da quelle note solo per il modello nel suo insieme. Gli ID persistenti restano validi anche se cambia la numerazione dei casi rispetto all’edizione pubblicata qui.
+
+Il file locale `edifici.json` collega ciascuna impronta del gioco alle parti o al modello di origine, al caso, alle frazioni per particella e alle sovrapposizioni dirette. Quando l’impronta racchiude più edifici, le superfici misurate valgono per l’insieme. Per le revisioni precedenti al registro questo file contiene `null` e restano disponibili la mappa e i tre CSV.
 
 - `casi.csv` è il registro completo, incluso il bordo. Le barre verticali separano sagome diverse. Gli spazi separano le parti di una stessa sagoma generica. I codici C e F sono locali al confronto. Il simbolo @ indica il nome di un modello.
 - `sagome.csv` contiene ogni impronta e, per quelle confrontate, le frazioni per particella. Le sagome piccole hanno il caso vuoto.

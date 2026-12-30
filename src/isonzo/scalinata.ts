@@ -13,6 +13,7 @@ const palazzi: Palazzo[] = [
   // visto: foto della scalinata, 4 piani sopra il piano rialzato in pietra; tre campate sul lato corto, balconi con ringhiera in ferro sull'ultima a est; tetto piano (LiDAR 258,9 m)
   // stimato: i 26 m su via Sabotino (8 campate, balconi a campate alterne come sul fronte della scalinata)
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 7)',
     ring: [[-672.4, -624.86], [-669.19, -613.85], [-661.5, -600.41], [-653.59, -603.27], [-661.07, -628.6]],
     street: 241.4, ground: 3.5, floor: 3.41, floors: 4,
@@ -28,6 +29,7 @@ const palazzi: Palazzo[] = [
   // visto: fronte di 26,8 m sulla scalinata, 8 campate di finestre con tapparelle rosso bruno, balconi sull'ultima campata a est; zoccolo in pietra fino a 248,2 m; gronda a 265 m dal LiDAR, un piano più in alto del corpo vicino perché segue la salita
   // stimato: ultimo piano, coperto dall'albero, lato ovest verso la piazzetta in cima, retro a nord
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 8)',
     ring: [[-669.19, -613.85], [-668.41, -611.19], [-686.96, -604.59], [-686.68, -591.31], [-661.5, -600.41]],
     street: 242.8, ground: 5.4, floor: 3.36, floors: 5,
@@ -43,6 +45,7 @@ const palazzi: Palazzo[] = [
   },
   // stimato: le parti 1-6 lungo via Sabotino, da LiDAR e sagome; fronte est a finestre, ritmo di 3,3 m
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 6)',
     ring: [[-678.85, -646.95], [-672.4, -624.86], [-661.07, -628.6], [-667.58, -650.67]],
     ground: 3.1, floor: 3.1, floors: 5,
@@ -51,6 +54,7 @@ const palazzi: Palazzo[] = [
     roof: { kind: 'flat', color: grey, attic: 0.6 },
   },
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 5)',
     ring: [[-682.23, -658.54], [-678.85, -646.95], [-667.58, -650.67], [-671.0, -662.24]],
     ground: 3.3, floor: 3.0, floors: 2,
@@ -59,6 +63,7 @@ const palazzi: Palazzo[] = [
     roof: { kind: 'flat', color: grey, attic: 0.5 },
   },
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 1)',
     ring: [[-671.0, -662.24], [-675.52, -677.56], [-684.44, -672.46], [-677.39, -660.14]],
     ground: 3.5, floor: 3.5, floors: 4,
@@ -67,6 +72,7 @@ const palazzi: Palazzo[] = [
     roof: { kind: 'hip', color: grey, pitch: 0.12, over: 0.8 },
   },
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 2)',
     ring: [[-675.52, -677.56], [-676.41, -680.58], [-679.92, -679.53], [-683.3, -682.42], [-685.63, -681.8], [-687.58, -685.14], [-690.75, -683.49], [-684.44, -672.46]],
     ground: 3.4, floor: 3.3, floors: 4,
@@ -75,6 +81,7 @@ const palazzi: Palazzo[] = [
     roof: { kind: 'hip', color: grey, pitch: 0.1, over: 0.7 },
   },
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 3)',
     ring: [[-690.75, -683.49], [-707.63, -674.7], [-702.68, -665.77], [-686.05, -675.28]],
     ground: 3.2, floor: 3.0, floors: 4,
@@ -83,6 +90,7 @@ const palazzi: Palazzo[] = [
     roof: { kind: 'hip', color: grey, pitch: 0.12, over: 0.7 },
   },
   {
+    edificio: 'E000033',
     name: 'Palazzo giallo, scalinata (parte 4)',
     ring: [[-702.68, -665.77], [-701.93, -664.41], [-690.29, -670.9], [-688.8, -668.87], [-685.11, -668.39], [-682.23, -658.54], [-677.39, -660.14], [-686.05, -675.28]],
     ground: 3.4, floor: 3.34, floors: 4,

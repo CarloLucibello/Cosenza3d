@@ -6,9 +6,7 @@
     "palazzo": {
       "nome": "Palazzo Arnone, Galleria Nazionale di Cosenza",
       "tipo": "luogo",
-      "sagome": [
-        "45d2860920194665-0"
-      ],
+      "edificio": "E000020",
       "gioco": [
         226,
         288,

@@ -123,6 +123,46 @@ const spreadOcclusion=/* glsl */`
   }
 `
 
+/**
+ * Phones draw one sample per pixel: against the sky every ridge and roof would end in steps. A pixel of sky beside one takes the share
+ * that the edge would cover if it ran straight from one step to the next. Only the sky pays, four readings, and more along the edge itself.
+ */
+const outline=/* glsl */`
+  const float strides[10]=float[10](1.,2.,3.,4.,6.,8.,11.,15.,20.,26.);
+  bool open(vec2 uv) { return texture2D(depths,uv).r>=1.; }
+
+  // Which way the edge leaves this row at one of its ends, and how far that is: 1 where it comes to cover this pixel, 0 where it draws back.
+  vec2 stepAt(vec2 uv,vec2 across,vec2 along) {
+    for(int i=0;i<10;i++) {
+      vec2 at=uv+strides[i]*along;
+      if(!open(at)) return vec2(1.,strides[i]-.5);
+      if(open(at+across)) return vec2(0.,strides[i]-.5);
+    }
+    return vec2(.5,26.);
+  }
+
+  float cover(vec2 uv,vec2 across,vec2 along) {
+    vec2 a=stepAt(uv,across,-along), b=stepAt(uv,across,along);
+    float t=a.y/(a.y+b.y);
+    // Between two steps of the same kind the edge rises, or falls, to the middle and comes back.
+    if(a.x==b.x) return mix(a.x,.5,1.-abs(2.*t-1.));
+    return mix(a.x,b.x,t);
+  }
+
+  vec3 besideLand(vec3 sky,vec2 uv) {
+    vec2 x=vec2(pixel.x,0.), y=vec2(0.,pixel.y), side=vec2(0.);
+    float most=0.;
+    if(!open(uv-y)) { most=cover(uv,-y,x); side=-y; }
+    if(!open(uv+y)) { float c=cover(uv,y,x); if(c>most) { most=c; side=y; } }
+    if(!open(uv-x)) { float c=cover(uv,-x,y); if(c>most) { most=c; side=-x; } }
+    if(!open(uv+x)) { float c=cover(uv,x,y); if(c>most) { most=c; side=x; } }
+    if(most<=0.) return sky;
+    vec3 p=pointAt(uv+side);
+    float d=length(p);
+    return mix(sky,veil(texture2D(frame,uv+side).rgb,mat3(viewToWorld)*(p/d),d,sun),most);
+  }
+`
+
 const finish=/* glsl */`
   ${view}
   #ifdef FILTER_AO
@@ -206,6 +246,10 @@ const finish=/* glsl */`
     }
     return original;
   }
+
+  #ifdef OUTLINE
+    ${outline}
+  #endif
 
   void main() {
     vec2 uv=gl_FragCoord.xy*pixel;

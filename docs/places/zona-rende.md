@@ -18,12 +18,12 @@ La zona va da X −2400 a 100 m e da Z −6700 a −4300 m, 6 km². Continua la 
 
 `scripts/rende.py` scrive `rende.json`, `rende.webp` e `rende.bin`. Il foglio va da X −2700 a 350 m e da Z −7060 a −4060 m, almeno 240 m oltre il limite di volo. Quello della zona nord arriva a Z −4660: dove i due si sovrappongono le case restano in `nord.json`, ma `src/district.ts` disegna con Rende quelle a nord di Z −4300. Lo script toglie anche dagli sfondi delle altre zone gli edifici che ora hanno una casa sul foglio.
 
-Per questa zona la valle di sfondo arriva a Z −10500, cioè 4,5 km più a nord di prima. Terreno e immagine si rifanno da soli con `--valle`.
+Per questa zona la valle di sfondo arriva a Z −10500, cioè 4,5 km più a nord di prima. Il terreno si rifà da solo con `--valle`, il suolo con [`dintorni.py`](../dintorni.md).
 
 ```sh
 uv run --script scripts/lidar.py
 uv run --script scripts/terrain.py --valle
-uv run --script scripts/streets.py --valle
+uv run --script scripts/dintorni.py
 uv run --script scripts/rende.py
 uv run --script scripts/profili.py
 uv run --script scripts/marciapiedi.py
@@ -31,7 +31,7 @@ uv run --script scripts/alberi.py
 uv run --script scripts/suolo-classi.py
 uv run --script scripts/suolo-classi.py --piazzali
 uv run --script scripts/verde-basso.py
-uv run --script scripts/ortofoto-telefono.py rende valley
+uv run --script scripts/ortofoto-telefono.py rende
 ```
 
 Alberi e classi del suolo si possono rifare insieme, dopo i marciapiedi. Il verde basso viene per ultimo.

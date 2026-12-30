@@ -1,11 +1,11 @@
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import type { Obstacle, Point } from '../../geo.ts'
 import { planeHeight, roofTriangles, type Plane } from '../../roofs.ts'
 import type { Kit, P3 } from '../kit.ts'
 
 // A modelled footprint with the roof planes that scripts/ovest.py measured on the LiDAR, one set for each part.
 export type Part = { ring: Point[], holes?: Point[][], roof: Plane[] }
-export type Surveyed = Building & { parts?: Part[] }
+export type Surveyed = BuildingPart & { parts?: Part[] }
 
 const inside = (ring: Point[], x: number, z: number) => ring.reduce((on, [ax, az], i) => {
   const [bx, bz] = ring[(i + 1) % ring.length]

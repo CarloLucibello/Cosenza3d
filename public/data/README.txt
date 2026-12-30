@@ -52,7 +52,7 @@ https://agenziaentrate.gov.it/portale/schede/fabbricatiterreni/consultazione-car
 https://agenziaentrate.gov.it/portale/download-massivo-cartografia-catastale
 https://creativecommons.org/licenses/by/4.0/
 
-network.json, city.webp, corso.webp e valley.webp
+network.json, city.webp e corso.webp
 © OpenStreetMap contributors, estratti Overpass del 26 dicembre 2026.
 Strade riproiettate con larghezze stimate. Livello dei fiumi, briglie, muri
 di sponda e quote dei ponti misurati sul LiDAR. Alberi: posizione, altezza e
@@ -75,6 +75,14 @@ Agenzia delle Entrate e Istat. Elenco in scripts/vie_correzioni.json.
 Dallo stesso stradario vengono i nomi di 100 strade che in OpenStreetMap
 non hanno nome o non sono disegnate. I tracciati sono di OpenStreetMap o
 disegnati sull'ortofoto AGEA. Elenco in scripts/vie_aggiunte.json.
+https://www.anncsu.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+civici.json
+Numeri civici nell'area esplorabile, circa 20.000, dall'indirizzario ANNCSU
+del 1° dicembre 2026, Agenzia delle Entrate e Istat. Punti riproiettati e
+arrotondati al metro, uno per posizione, con i nomi delle vie di vie.json.
+Preparati con scripts/civici.py.
 https://www.anncsu.gov.it/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 
@@ -143,7 +151,7 @@ endian, 611×601 campioni a 5 m. Preparazione con scripts/rende.py, dopo
 scripts/nord.py e scripts/est.py.
 
 telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.ktx2,
-rende.ktx2, valley.ktx2 e sky.ktx2
+rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,
 caricate sui telefoni, con le stesse fonti e licenze. Sono KTX2 con Basis Universal ETC1S,
 mipmap e trasferimento sRGB: il telefono li trascodifica in un worker in ETC2 o ASTC e li
@@ -207,6 +215,22 @@ A ovest, 577×361 campioni a 5 m, centro UTM 33N E 606570, N 4351880.
 A ovest il terreno è adattato alle gradinate dello stadio, al Campo Scuola e
 alle torri, dove il rilievo mostra uno scavo di cantiere.
 
+orizzonte.bin, orizzonte.webp e orizzonte-rilievo.webp
+Le montagne attorno alla valle, fino a 78 km. orizzonte.bin contiene la maglia
+di triangoli e le case dei paesi più vicini, orizzonte-rilievo.webp la pendenza
+del terreno, orizzonte.webp il colore, con le altre case dipinte. Le immagini sono polari
+attorno al centro della valle. In telefono/ le versioni KTX2 a metà del lato.
+Quote da TINITALY 1.1, INGV, CC BY 4.0, citato sopra: maglia semplificata,
+curvatura della Terra e rifrazione dell'aria aggiunte.
+Colori dalle riprese Sentinel-2 L2A di maggio e inizio giugno, 2022–2026:
+mediana delle scene senza nuvole, con media e covarianza dei colori di
+valley.webp e tinta stimata per i boschi ancora spogli. Contiene dati Copernicus Sentinel modificati, 2022–2026, uso
+libero con attribuzione secondo le condizioni di Copernicus.
+https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice
+Copia usata: https://registry.opendata.aws/sentinel-2-l2a-cogs/
+Case da EUBUCCO v0.2, Calabria ITF6, ODbL 1.0.
+Preparazione con scripts/orizzonte.py, vedi docs/orizzonte.md.
+
 Materiali fotografici di Poly Haven
 Tutti gli originali sono CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
 Le versioni WebP sono preparate con scripts/textures.mjs.
@@ -251,6 +275,18 @@ suolo-dettaglio.webp — quattro mappe grigie di 512 px, che si ripetono ogni me
 prato, erba secca e terra, ghiaia, asfalto e cemento. Derivate dai colori di
 ambientCG, licenza CC0, https://ambientcg.com : Grass004, Ground037, Gravel005 e
 Asphalt031, livellate e ricampionate con scripts/suolo-dettagli.py.
+
+valley.webp, telefono/valley.ktx2, computer/valley.ktx2 e dintorni.bin
+Suolo, case e alberi fra i riquadri della città e il bordo della valle.
+Colori del suolo, chiome e tinte dei tetti letti sull'ortofoto AGEA 2024, voli del
+23 e 29 giugno 2024, © AGEA, https://geoportale.agea.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Il suolo è un disegno in 49 tinte e non contiene immagini dell'ortofoto.
+Sagome delle case da EUBUCCO v0.2, Calabria ITF6, e da OpenStreetMap, ridotte a
+rettangoli. Altezze dal LiDAR MASE dove arriva, altrove dai piani di OpenStreetMap
+o stimate. Strade, ferrovie, fiumi e parcheggi © OpenStreetMap contributors, ODbL 1.0,
+estratti Overpass del 30 dicembre 2026. Metodo in docs/dintorni.md,
+preparazione con scripts/dintorni.py.
 
 alberi.bin
 Posizione, raggio e specie di circa 61.000 alberi letti sull'ortofoto AGEA 2024 (voli del 23 e 29 giugno 2024)

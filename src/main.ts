@@ -12,16 +12,19 @@ import { coverReader } from './coperto.ts'
 import { daylight } from './daylight.ts'
 import { leaving, newVersion, updateTo } from './aggiornamento.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
+import { haze } from './foschia.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { leafLevels, leafTexture } from './foglie.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './map.ts'
 import { work } from './officina.ts'
+import { horizon, horizonLayer, mountains, openRing } from './orizzonte.ts'
 import { uniform } from './ricette.ts'
 import { photograph } from './ripresa.ts'
 import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
+import { layLanes, type LaneHeader } from './stradeLontane.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
 import { rotationHelp } from './rotazione.ts'
@@ -30,6 +33,7 @@ import { classReader, grass, packedClasses, roadReader } from './erba.ts'
 import { vegetation } from './vegetation.ts'
 import { walkAt, walkStops } from './walk/route.ts'
 // The changes to the shaders that the materials of the city ask for by name.
+import './dintorniShader.ts'
 import './duomo/selciato.ts'
 import './suolo.ts'
 import './superfici.ts'
@@ -80,6 +84,20 @@ function picture(name:string,halve=false) {
 /** For a worker, which has no page to complete it. */
 const pictureUrl=(name:string)=>new URL(import.meta.env.BASE_URL+'data/'+name+'.webp',location.href).href
 
+/** The drone from outside, for who opens the game for the first time and starts from the usual place. */
+async function introduce(scene:THREE.Scene) {
+  const chosen=['check','view','t','piedi','luogo','tour','corso','hud'].some(name=>query.has(name)), key='cosenza3d-introduzione'
+  if (!query.has('introduzione')) {
+    if (chosen) return
+    try {
+      if (localStorage.getItem(key)) return
+      localStorage.setItem(key,'1')
+    } catch {}
+  }
+  const {introduction}=await import('./introduzione.ts')
+  return introduction(scene,matchMedia('(prefers-reduced-motion: reduce)').matches)
+}
+
 async function start() {
   // During the loading the page can still be replaced. Later it is the player who chooses.
   async function lookForUpdate() {
@@ -92,6 +110,7 @@ async function start() {
   void lookForUpdate()
   const touch=appIos || matchMedia('(any-pointer:coarse)').matches || navigator.maxTouchPoints>0 || /Mobi|Android/i.test(navigator.userAgent)
   const mobile=touch || innerWidth<700
+  el('loading-hint').hidden=query.has('piedi')
   setPhone(mobile)
   const rotate=el<HTMLDialogElement>('rotate')
   const loading=el('loading'), status=el('loading-status')
@@ -128,7 +147,9 @@ async function start() {
   renderer.shadowMap.autoUpdate=false
   renderer.shadowMap.type=THREE.PCFSoftShadowMap
   const scene=new THREE.Scene()
-  const camera=new THREE.PerspectiveCamera(59,1,.4,13500)
+  // The precision of the depth depends on the near plane alone: the far one lies beyond the last mountains.
+  const camera=new THREE.PerspectiveCamera(59,1,.4,horizon.reach+12000)
+  camera.layers.enable(horizonLayer)
   // Phones lower the resolution when they cannot keep up, but not under ?check, which must be repeatable: ?dinamica asks for it,
   // ?scala=0.7 fixes a scale.
   const forced=query.has('scala')?clamp(Number(query.get('scala')) || 1,.3,1):undefined
@@ -158,6 +179,9 @@ async function start() {
   const pictures=Promise.all([...names.map(name=>sheets.load(name)),sheets.load('sky',false)])
   pictures.catch(()=>{})
   const folder='citta/', base=new URL(import.meta.env.BASE_URL+folder,location.href).href, worker=reader(base)
+  // The mountains do not hold up the start: until they arrive the haze closes the view, as it does behind them.
+  const far=Promise.all([worker.plain('../data/orizzonte.bin'),sheets.load('orizzonte'),sheets.load('orizzonte-rilievo')])
+  far.catch(()=>{})
   // A file read by the worker counts in the progress bar like the others.
   const counted=async <T>(file:string,read:(file:string)=>Promise<T>)=>{
     assets.itemStart(file)
@@ -175,16 +199,17 @@ async function start() {
   const [branches,textures,solids,plants,streets]=await Promise.all([
     counted('branches.webp',()=>work('foglie',leafLevels,pictureUrl('branches'),mobile)).then(leafTexture),
     readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
-    counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
+    counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,file=>worker.read<LaneHeader>(file)),
   ])
   await stage(downloadShare,'Preparazione del terreno…')
   // What vegetation() and daylight() set too late: textures are not uploaded again when these change.
   const loaded=await pictures, panorama=loaded.pop()!
-  sheets.dispose()
+  void far.catch(()=>{}).then(sheets.dispose)
   const maps=new Map<string,THREE.Texture>(names.map((name,i)=>[name,loaded[i]]))
   for (const [name,map] of maps) {
     map.colorSpace=THREE.SRGBColorSpace
-    map.anisotropy=4
+    // The valley is only seen at a grazing angle.
+    map.anisotropy=name==='valley' && !mobile?16:4
     uniform(name).value=map
   }
   panorama.colorSpace=THREE.SRGBColorSpace
@@ -216,11 +241,23 @@ async function start() {
   }
   const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
   layStreets(roadTables)
+  layLanes(streets.header.lanes,streets.streams['long:8'])
   hideSky()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
   const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
   scene.add(...readLights(index))
+  let range:ReturnType<typeof mountains>|undefined
+  const surrounded=far.then(async ([file,land,relief])=>{
+    land.colorSpace=THREE.SRGBColorSpace
+    land.wrapS=relief.wrapS=THREE.RepeatWrapping
+    land.anisotropy=relief.anisotropy=mobile?4:16
+    const all=mountains(openRing(file),land,relief)
+    await upload(renderer,[land,relief])
+    await draw.compile(all.samples,scene)
+    scene.add(all.group)
+    range=all
+  }).catch(error=>console.warn('Orizzonte non disponibile',error))
   uniform('verde-rami').value=branches
   vegetation(scene,plants.streams['float:40'] as Float32Array,mobile,branches)
   await stage(60,'Preparazione degli edifici…')
@@ -242,7 +279,8 @@ async function start() {
   // Not worth waiting for, except where captures must be repeatable.
   let shaded=false
   const shadeSky=()=>worker.plain(files.cielo).then(file=>work('cielo',skyTexels,file)).then(showSky).then(()=>{ shaded=true },error=>console.warn(error))
-  if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown }
+  if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown; await surrounded }
+  const opening=await introduce(scene)
   const compiled=draw.compile(samples(index,materials),scene)
   function go(start:number|Pose,route:Route='centro') {
     flight.reset(start,route)
@@ -251,7 +289,7 @@ async function start() {
   }
   const instruments=hud(flight,camera,chart(tile),go,hour,setTime)
   const view=query.get('view')?.split(',').map(Number)
-  const at=Number(query.get('t'))
+  const at=query.has('t')?Number(query.get('t')):NaN
   const place=query.get('luogo')
   const destination=place==='piazza-bilotti'?corsoVisits.find(v=>v.name==='Piazza Bilotti'):[...westVisits,...northVisits,...eastVisits,...rendeVisits].find(v=>v.id===place)
   const route=query.has('corso')?'corso':'centro'
@@ -301,7 +339,8 @@ async function start() {
     last=0
     if (!document.hidden) void lookForUpdate()
   })
-  let lastWalker=flight.walker, asked=-Infinity, warned=false
+  let lastWalker=flight.walker, asked=-Infinity, warned=false, outside=!!opening
+  instruments.introduce(outside)
   renderer.setAnimationLoop(now=>{
     const dt=last?(now-last)*.001:0
     last=now
@@ -316,7 +355,7 @@ async function start() {
       }
     }
     if (dt>0) flight.step(flight.elapsed===null?Math.min(dt,.1):dt,instruments.input.read())
-    const nearPlane=flight.walker ? .12 : .4
+    const nearPlane=flight.walker || outside ? .12 : .4
     if(camera.near!==nearPlane) {
       camera.near=nearPlane
       camera.updateProjectionMatrix()
@@ -332,7 +371,14 @@ async function start() {
     camera.position.set(x,ease?y+(camera.position.y-y)*Math.exp(-dt*17):y,z)
     lastWalker=flight.walker
     camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ')
+    if (outside && opening) {
+      if (flight.walker) opening.end()
+      outside=!flight.walker && opening.step(dt,camera,flight.pose)
+      if (!outside) instruments.introduce(false)
+    }
     sky.position.copy(camera.position)
+    haze.hazeEye.value=camera.position.y
+    range?.update(camera,now,innerHeight*renderer.getPixelRatio(),query.has('check'))
     light(x,z,renderer.shadowMap,now,blocks)
     if (now-asked>120) {
       blocks.update(camera.position)

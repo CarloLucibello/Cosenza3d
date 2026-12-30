@@ -6,9 +6,7 @@
     "inps": {
       "nome": "Ex INPS",
       "tipo": "isolato",
-      "sagome": [
-        "7daecc8e2add4f3b-0"
-      ],
+      "edificio": "E000024",
       "gioco": [
         -495.4,
         237,
@@ -25,9 +23,7 @@
     "salmone": {
       "nome": "Casa salmone, civico 65",
       "tipo": "isolato",
-      "sagome": [
-        "d5270f40399944c0-0"
-      ],
+      "edificio": "E000025",
       "gioco": [
         -470,
         236,
@@ -44,11 +40,7 @@
     "moderno-nord": {
       "nome": "Condominio con logge crema",
       "tipo": "isolato",
-      "sagome": [
-        "76666e360e0a4477-0:2",
-        "76666e360e0a4477-0:3",
-        "76666e360e0a4477-0:4"
-      ],
+      "edificio": "E000026",
       "gioco": [
         -470,
         236,
@@ -65,9 +57,7 @@
     "chiara": {
       "nome": "Casa chiara accanto al palazzo bugnato",
       "tipo": "isolato",
-      "sagome": [
-        "0005883556a644ab-0"
-      ],
+      "edificio": "E000027",
       "gioco": [
         -487,
         236,
@@ -84,9 +74,7 @@
     "bugnato": {
       "nome": "Palazzo bugnato di fronte all’ex INPS",
       "tipo": "isolato",
-      "sagome": [
-        "8cc150a584484aee-0"
-      ],
+      "edificio": "E000028",
       "gioco": [
         -506,
         236,
@@ -122,9 +110,7 @@
     "arancio": {
       "nome": "Palazzo arancio a corte",
       "tipo": "isolato",
-      "sagome": [
-        "42a45bd4a9d547e8-0"
-      ],
+      "edificio": "E000029",
       "gioco": [
         -560,
         238.5,
@@ -141,9 +127,7 @@
     "clinica": {
       "nome": "Ex clinica Santoro, civico 38, angolo con via Monte Santo",
       "tipo": "isolato",
-      "sagome": [
-        "76666e360e0a4477-0:1"
-      ],
+      "edificio": "E000030",
       "gioco": [
         -461.1,
         235.9,
@@ -160,9 +144,7 @@
     "monte-santo-est": {
       "nome": "Casa d’angolo a est di via Monte Santo",
       "tipo": "isolato",
-      "sagome": [
-        "932e837f3d2b4010-0"
-      ],
+      "edificio": "E000031",
       "gioco": [
         -447,
         236,
@@ -179,9 +161,7 @@
     "corte-grappa": {
       "nome": "Edificio a corte fra via Sabotino e via Monte Grappa",
       "tipo": "isolato",
-      "sagome": [
-        "7d9e8ba0d74340e3-0"
-      ],
+      "edificio": "E000032",
       "gioco": [
         -617,
         241,
@@ -217,9 +197,7 @@
     "ocra": {
       "nome": "Palazzo ocra lungo la scalinata",
       "tipo": "isolato",
-      "sagome": [
-        "a875a742f1114fb6-0"
-      ],
+      "edificio": "E000033",
       "gioco": [
         -642,
         243,

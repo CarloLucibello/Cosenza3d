@@ -109,7 +109,7 @@
     "planetario": {
       "nome": "Planetario Giovan Battista Amico",
       "tipo": "luogo",
-      "sagome": [],
+      "edificio": "E000017",
       "punto": [
         302,
         -834

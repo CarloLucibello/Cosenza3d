@@ -6,6 +6,7 @@ import { createCanvas } from '@napi-rs/canvas'
 import { Texture } from 'three'
 import { createServer } from 'vite'
 import { readTrees } from './alberi-dati.mjs'
+import { readSurroundings } from './dintorni-dati.mjs'
 import { readClasses } from './suolo-leggi.mjs'
 
 const root=fileURLToPath(new URL('..',import.meta.url)), data=name=>readFileSync(root+'public/data/'+name)
@@ -22,8 +23,9 @@ export function survey() {
   const prospetti=existsSync(root+'public/data/prospetti.json')?json('prospetti'):undefined
   const alberi=existsSync(root+'public/data/alberi.bin')?readTrees(data('alberi.bin')):undefined
   const shrubs=existsSync(root+'public/data/verde-basso.bin')?JSON.parse(gunzipSync(data('verde-basso.bin')).toString()):undefined
+  const beyond=readSurroundings(data('dintorni.bin'))
   const cameras=JSON.parse(readFileSync(root+'docs/riferimenti/confronti/issue-61.json','utf8')).map(({camera})=>camera)
-  return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,stalls,prospetti,alberi,shrubs,cameras}
+  return {heights,buildings,network,link,district,uptown,hillside,suburb,pavements,paving,stalls,prospetti,alberi,shrubs,beyond,cameras}
 }
 
 /**
@@ -37,5 +39,12 @@ export async function openSite(mobile) {
   const {setPhone}=await load('/src/telefono.ts'), {loadSurfaces}=await load('/src/materials.ts')
   setPhone(mobile)
   await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
-  return {load,city:async(choose=data=>data)=>(await load('/src/citta.ts')).buildCity(await choose({...survey(),classes:await readClasses()}),mobile),close:()=>server.close()}
+  async function city(choose=data=>data) {
+    const data=survey()
+    const {identifica}=await load('/src/edifici.ts')
+    const registro=JSON.parse(readFileSync(root+'dati/edifici.json','utf8'))
+    const edifici=identifica(registro,data)
+    return (await load('/src/citta.ts')).buildCity(await choose({...data,edifici,classes:await readClasses()}),mobile)
+  }
+  return {load,city,close:()=>server.close()}
 }

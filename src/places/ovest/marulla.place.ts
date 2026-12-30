@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { up, type Building } from '../../buildings.ts'
+import { up, type BuildingPart } from '../../buildings.ts'
 import { mix, random, type Ground, type Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { Kit, frame, paint, type Frame, type P2, type P3 } from '../kit.ts'
@@ -189,9 +189,9 @@ function lights(kit:Kit,f:Frame,y:number,ground:Ground,obstacles:Obstacle[]) {
   }
 }
 
-function build(ground:Ground,buildings:Building[],mobile=false) {
+function build(ground:Ground,buildings:BuildingPart[],mobile=false) {
   const f=frame(cx,cz,-12), y=ground(cx,cz), kit=new Kit(), obstacles:Obstacle[]=[], seats=seating()
-  const site=buildings.find(b=>b.id===id)! as Building & { stands:Terraces }
+  const site=buildings.find(b=>b.id===id)! as BuildingPart & { stands:Terraces }
   trackAndDitch(kit,f,y,ground,obstacles)
   fieldLines(kit,f,y)
   goals(kit,f,y,obstacles)

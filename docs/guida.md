@@ -1,0 +1,76 @@
+# Guida al gioco
+
+[Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Comandi principali](../README.md#comandi)
+
+## In volo
+
+Si parte sopra la confluenza del Crati e del Busento, con il centro storico e il Castello davanti. La prima volta vedi il drone da fuori per tre secondi, poi entri nella sua camera. Puoi muoverti subito: qualsiasi comando accorcia la scena. Chi ha chiesto al sistema meno animazioni vede una sola inquadratura ferma.
+
+Una scheda ricorda i comandi e si chiude da sola quando li hai provati. **Avvia il tutorial** compare per 12 secondi, poi lo ritrovi in **Comandi**.
+
+- Il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
+- Sul telefono la vista si inclina verso i tetti quando sali e torna verso l’orizzonte quando scendi. Trascina un dito sul paesaggio per correggerla: la correzione resta. Per tenerla ferma aggiungi `?inclina=0` all’indirizzo.
+- La leva destra spinta quasi di lato gira soltanto, spinta quasi in verticale cambia solo la quota.
+- **L** mostra o nasconde le etichette dei luoghi, **F** attiva lo schermo intero, **?** apre i comandi.
+
+## A piedi
+
+**A piedi** o **T** ti porta al punto libero più vicino. Dalla partenza scendi sul lungofiume. Cammini a 20 km/h e corri a 30. **Vola** fa ripartire il drone da dove sei.
+
+La linea verde sulla minimappa segue la passeggiata di **823 m** dalla confluenza al Teatro Rendano: lungo il Busento, poi Corso Telesio e Piazza Duomo, fino a Piazza XV Marzo. Puoi attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Rendano. Altrove la camminata è libera.
+
+[Lungofiume](volo/piedi-busento.jpg) · [Botteghe di Corso Telesio](volo/piedi-telesio.jpg) · [Piazza Duomo](volo/piedi-duomo.jpg) · [Arrivo al Rendano](volo/piedi-rendano.jpg)
+
+## Mappa
+
+Apri la mappa con **M** o toccando la minimappa. Scegli un quartiere e se andare in volo o a piedi, poi tocca un luogo o un altro punto. In volo il drone ti ci porta davanti, a piedi parti dal punto libero più vicino.
+
+Sotto l’elenco dei luoghi leggi l’indirizzo e le coordinate GPS (WGS 84) di dove sei. Per un altro punto tieni premuta la mappa. Tocca una delle due righe per copiarla. Al computer la minimappa mostra la via più vicina.
+
+I numeri civici vengono dall’indirizzario ufficiale ANNCSU. Il gioco cerca un civico entro 45 m sulla via più vicina, poi un altro entro 25 m. Se non c’è, scrive solo la via.
+
+Se sei a Cosenza, **Localizzami a piedi** ti fa partire da dove sei, o da un punto libero entro 45 m. Il gioco legge la posizione una volta per ogni richiesta e la converte sul dispositivo. Serve HTTPS o `localhost`. [Esempio](volo/localizzami-bilotti.jpg)
+
+Dove andare: [Corso Mazzini](volo/corso-mazzini.jpg) · [Piazza Duomo](volo/piazza.jpg) · [Castello](volo/corte.jpg) · [Città 2000](volo/citta-2000.jpg) · [via degli Stadi](volo/via-degli-stadi.jpg) · [stadio Marulla](volo/marulla.jpg) · [Vaglio Lise](volo/vaglio-lise.jpg) · [Rende](volo/rende.jpg) · [cimitero](volo/cimitero.jpg)
+
+## Ora del giorno
+
+Tocca il sole o premi **O**, poi sposta il cursore. Il sole segue il percorso reale su Cosenza il 22 aprile. [La confluenza a quattro ore diverse](volo/ora-del-giorno/ore.jpg)
+
+## Sul telefono
+
+Il gioco si carica anche in verticale, ma si gioca in orizzontale. Se giri il telefono si ferma e riprende dallo stesso punto. Se lo schermo non gira, attiva la rotazione automatica: il gioco indica dove trovarla.
+
+- Da **Gioca** nella home, o al primo tocco se apri l’indirizzo del gioco, passi **a schermo intero** nei browser che lo permettono. L’icona con i quattro angoli lo attiva e lo disattiva.
+- Su iPhone apri il gioco in Safari e scegli **Condividi → Aggiungi alla schermata Home**. Attiva **Apri come app web** se compare, poi avvialo dalla sua icona. [Guida Apple](https://support.apple.com/it-it/guide/iphone/iphea86e5236/ios)
+- La **versione** in uso è in **Pausa**. All’avvio il gioco carica da solo quella più recente. Se ne esce una mentre giochi, **Aggiorna** lo riapre dallo stesso punto.
+- **Pausa → Prova prestazioni** misura la fluidità in un volo di 90 secondi. Con **Copia risultati** puoi incollarla nella [raccolta delle prove](https://github.com/CarloLucibello/Cosenza3d/issues/20). Il gioco non invia questi dati.
+
+## Partire da un punto scelto
+
+Aggiungi i parametri all’indirizzo di `gioca.html`.
+
+| Parametro | Effetto |
+|---|---|
+| `?luogo=marulla` | Parte da un luogo: `piazza-bilotti`, `citta-2000`, `via-degli-stadi`, `marulla`, `campo-scuola`, `torre-alta`, `parco-green`, `piscina`, `vaglio-lise`, `via-mascagni`, `municipio-rende`, `palapirossigeno`, `lorenzon`, `cimitero`, `palasport`, `stazione-casali` |
+| `?piedi` | Parte a piedi dalla confluenza. Con `=telesio`, `=duomo` o `=rendano` da un altro punto della passeggiata, con `&luogo=…` da un luogo |
+| `?corso&piedi` | Parte a piedi da Piazza dei Bruzi |
+| `?ora=17:30` | Sceglie l’ora. Con `&giorno=2026-03-08` il sole è quello di un’altra data |
+| `?introduzione` | Mostra di nuovo il drone da fuori |
+
+## Fotografare la città
+
+[Fotografa la città](https://carlolucibello.github.io/cosenza3d-play/fotografa.html) raccoglie foto per ricostruire palazzi e strade. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
+
+- **Libera** parte con uno scatto.
+- **Palazzo** ti guida in quattro viste: da sinistra, di fronte, da destra e vicino al piano terra.
+- **Strada** propone una passeggiata di 100 m. Con un buon segnale GPS il telefono scatta mentre ti sposti.
+- **Carica dalla galleria** raggruppa le foto per data, ora e luogo.
+
+Evita volti, targhe e interni privati, e agli attraversamenti abbassa il telefono. Tocca la legenda sotto la mappa per sapere che cosa significano i colori. La bozza resta nel browser per sette giorni.
+
+In **I miei contributi** segui la revisione delle serie inviate. Le nuove foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). Una foto ogni otto, o tutta la passeggiata se scegli **Riserva la passeggiata alla verifica**, serve solo al confronto con il gioco e resta privata. [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
+
+## Che cosa è reale
+
+Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](rilievo.md). Le [facciate generate](places/facciate-per-epoca.md) seguono epoca, uso e numero di piani, che per la singola casa possono essere imprecisi. Le strade seguono il rilievo, i [marciapiedi](marciapiedi.md) OpenStreetMap o una regola. Alcune botteghe di Corso Telesio sono ricostruite dalle foto, le altre e gli arredi sono indicativi. Gli interni sono chiusi, e le strade sono senza auto né persone. [Luce e materiali](materiali.md)

@@ -1,5 +1,7 @@
 # Edifici
 
+Il [registro degli edifici](ontologia.md) distingue l’edificio dalla sagoma di origine e dalle parti in cui viene tagliata. Spiega come seguirne l’identità quando cambia un tetto, una facciata o un modello.
+
 Il [confronto con il Catasto](catasto/README.md) verifica le sagome in pianta nei due sensi. Include le differenze per via e particella, i casi riletti sull'ortofoto e le istruzioni per esplorarli sulla mappa locale.
 
 ## Dalle sagome alle case misurate
@@ -45,7 +47,7 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 
 `scripts/ovest.py`, `scripts/collegamento.py`, `scripts/nord.py`, `scripts/est.py` e `scripts/rende.py` usano le stesse funzioni per la zona ovest, per la fascia intermedia, per la [zona nord](places/zona-nord.md), per la [zona est](places/zona-est.md) e per [Rende](places/zona-rende.md). A ovest, se nessun taglio singolo migliora il tetto, lo script prova due tagli paralleli insieme: servono per un corpo basso fra due torri.
 
-`context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. La scena mostra quelli con centro entro circa 3,2 km.
+`context.json` contiene le altezze degli edifici intorno, semplificati con tolleranza 1 m. Serve agli script che disegnano il suolo e le strade. Le case che si vedono oltre i riquadri della città sono in `dintorni.bin`. [Oltre il limite](dintorni.md#case)
 
 ## Schede degli edifici
 

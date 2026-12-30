@@ -4,7 +4,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 import { Box3, Raycaster, Scene, Vector3 } from 'three'
 import { center, centerTile, corsoTile, inset, oldTownTile, valleyTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
-import { Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
+import { departure, Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
 import { spatialIndex } from '../src/ostacoli.ts'
 import { addBuildings, buildingTop } from '../src/buildings.ts'
 import { addLandmarks } from '../src/landmarks.ts'
@@ -36,6 +36,14 @@ for (const name of readdirSync(new URL('../src/places/',import.meta.url))) {
   if (name.endsWith('.place.ts')) modules[name]=(await import('../src/places/'+name)).default
 }
 const extra=addPlaces(scene,buildings,ground,modules)
+test('Via Isonzo distingue i due edifici compresi nella stessa sagoma di origine',()=>{
+  const {ostacoli}=extra.modelli.find(m=>m.id==='via-isonzo')
+  const clinica=ostacoli.filter(o=>o.edificio==='E000030')
+  const logge=ostacoli.filter(o=>o.edificio==='E000026')
+  assert.equal(clinica.length,1)
+  assert.equal(logge.length,2)
+  for (const o of [...clinica,...logge]) assert.deepEqual(o.origine,{tipo:'modello',modello:'via-isonzo'})
+})
 const solids=extra.buildings.map(b=>({...b,top:buildingTop(b,ground)}))
 const monuments=addLandmarks(scene,ground)
 const bridges=crossings(scene,network.bridges,ground)
@@ -732,6 +740,16 @@ test('Il volo lungo il Corso passa fra i palazzi senza toccarli',t=>{
   }
   t.diagnostic('Margine minimo '+clearance.toFixed(2)+' m a '+when+' s')
   assert.ok(clearance>=3)
+})
+
+test('Dalla partenza si vola avanti per dieci secondi, anche veloci, senza ostacoli',()=>{
+  flight.reset()
+  assert.deepEqual(flight.pose,departure)
+  for (let i=0;i<200;i++) {
+    flight.step(.05,{...neutral(),forward:1,boost:true})
+    assert.equal(flight.warning,'')
+  }
+  assert.ok(Math.hypot(flight.pose.x-departure.x,flight.pose.z-departure.z)>330)
 })
 
 test('Una parete stretta arresta il drone accelerato, poi è possibile sorvolarla',()=>{

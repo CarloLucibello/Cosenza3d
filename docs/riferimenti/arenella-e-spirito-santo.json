@@ -23,10 +23,7 @@
     "gaetano": {
       "nome": "Chiesa di San Gaetano",
       "tipo": "luogo",
-      "sagome": [
-        "fcc7662e4a8c46dd-2:3",
-        "fcc7662e4a8c46dd-2:5"
-      ],
+      "edificio": "E000004",
       "punto": [
         202,
         -134

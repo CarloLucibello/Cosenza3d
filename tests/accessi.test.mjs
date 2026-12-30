@@ -7,7 +7,7 @@ import { coveredGround, coverReader } from '../src/coperto.ts'
 import { usaStrade } from '../src/prospetto.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 
-const door={at:[0,0],normal:[1,0],width:2.2,level:100.08,id:'base',type:'P'}
+const door={at:[0,0],normal:[1,0],width:2.2,level:100.08,id:'base',edificio:'E000001',lato:2,campata:1,type:'P'}
 const ground=x=>100-.4*x
 const sidewalk=x=>x<5.2?-Infinity:ground(x)+.12
 const wall={ring:[[-2,-4],[0,-4],[0,4],[-2,4]],top:105}
@@ -39,6 +39,10 @@ test('Pedate contigue anche in salita, nessuna scala se la scarpata è troppo ri
 test('La scala finisce sul marciapiede e si cammina sulle stesse quote della mesh',()=>{
   const {scene,solids,walk,paved}=build()
   const steps=solids.filter(o=>o.tread)
+  for (const o of solids) {
+    assert.equal(o.edificio,door.edificio)
+    assert.deepEqual(o.origine,{tipo:'accesso',parte:'base',lato:2,campata:1})
+  }
   assert.ok(steps.length>4)
   assert.ok(paved(2,0))
   const positions=scene.children[0].geometry.attributes.position
@@ -57,11 +61,11 @@ test('La scala finisce sul marciapiede e si cammina sulle stesse quote della mes
 })
 
 test('Le campate vicine hanno un solo accesso e conservano la quota delle proprie soglie',()=>{
-  const shop={...door,at:[0,2.2],type:'S',level:100.21}
+  const shop={...door,at:[0,2.2],type:'S',campata:2,level:100.21}
   const {walk,solids}=build([door,shop])
   assert.equal(walk(.55,0),door.level+.045)
   assert.equal(walk(.55,2.2),shop.level+.045)
-  assert.equal(solids.filter(s=>s.tread && s.ring[0][0]===0).length,2)
+  assert.deepEqual(solids.filter(s=>s.tread && s.ring[0][0]===0).map(s=>s.origine.campata),[1,2])
   assert.equal(walk(3,2.2),ground(3))
 })
 
