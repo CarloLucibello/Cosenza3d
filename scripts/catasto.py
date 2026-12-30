@@ -194,7 +194,47 @@ def write_csv(path, rows, columns=None):
         writer.writerows(rows)
 
 
-def report(project, out, city, game_items, map_items, parcels, lidar):
+def annotate(graph, rows, inventory, direct):
+    """Conserva i legami sull'impronta misurata, anche per i modelli di molti edifici."""
+    if graph is None:
+        return
+    shapes = graph["impronte"]
+    cases = {r["caso"]: r for r in rows}
+    assigned = defaultdict(set)
+
+    def connect(field, code, key, case):
+        graph[field][code].setdefault("impronte", []).append(key)
+        if case and code not in cases[case][field]:
+            cases[case][field].append(code)
+
+    for r in rows:
+        r.update(edifici=[], modelli=[])
+    for item in inventory:
+        if item["fonte"] != "gioco":
+            continue
+        key, case = item["id"], item["caso"]
+        shape = shapes[key]
+        shape.update(caso=case or None, m2=item["m2"], legami=[],
+                     particelle={k: round(float(v), 4) for k, v in item["particelle"]})
+        if "modello" in shape:
+            model = shape["modello"]
+            connect("modelli", model, key, case)
+            if case:
+                assigned[model].update(shape["edifici"])
+        else:
+            shape["edifici"] = sorted({graph["parti"][p]["edificio"] for p in shape["parti"]})
+        for code in shape["edifici"]:
+            connect("edifici", code, key, case)
+    for link in direct:
+        shapes[link["gioco"]]["legami"].append(dict(mappa=link["mappa"], comuni_m2=link["comuni_m2"]))
+
+    # La ricerca per ID mostra l'intero modello solo dove manca un'attribuzione precisa.
+    buildings = {k: {p: v for p, v in e.items() if p in ("nome", "tipo", "complessi")} for k, e in graph["edifici"].items()}
+    models = {k: dict(nome=m["nome"], senzaImpronta=sorted(set(m["edifici"]) - assigned[k])) for k, m in graph["modelli"].items()}
+    return dict(edifici=buildings, modelli=models)
+
+
+def report(project, out, city, game_items, map_items, parcels, lidar, graph=None):
     gk, g, small_g = layer(city, game_items)
     fk, f, small_f = layer(city, map_items)
     parcels_g, parcels_f = register(g, parcels), register(f, parcels)
@@ -212,8 +252,7 @@ def report(project, out, city, game_items, map_items, parcels, lidar):
         for source, indices, ids, polys, hits in (("gioco", a, gk, g, parcels_g), ("mappa", b, fk, f, parcels_f)):
             for i in indices:
                 codes.update(k for k, _ in hits[i])
-                inventory.append(dict(caso=key, fonte=source, id=ids[i], m2=round(polys[i].area, 2),
-                                      particelle=" ".join(f"{k}={v:.3f}" for k, v in hits[i])))
+                inventory.append(dict(caso=key, fonte=source, id=ids[i], m2=round(polys[i].area, 2), particelle=hits[i]))
         row = dict(caso=key, via=street, priorita=int(priority(r, parts)), **r,
                    particelle=" ".join(sorted(codes)), gioco=" | ".join(gk[i] for i in a),
                    mappa=" | ".join(fk[i] for i in b))
@@ -222,14 +261,17 @@ def report(project, out, city, game_items, map_items, parcels, lidar):
                       for ring in sh.get_rings(poly)] for p in parts])
     for source, small in (("gioco", small_g), ("mappa", small_f)):
         for k, p in small:
-            inventory.append(dict(caso="", fonte=source, id=k, m2=round(p.area, 2), particelle=""))
+            inventory.append(dict(caso="", fonte=source, id=k, m2=round(p.area, 2), particelle=[]))
     out.mkdir(exist_ok=True, parents=True)
     write_csv(out / "casi.csv", rows)
-    write_csv(out / "sagome.csv", inventory)
+    write_csv(out / "sagome.csv", [dict(item, particelle=" ".join(f"{k}={v:.3f}" for k, v in item["particelle"]))
+                                   for item in inventory])
     direct = [dict(gioco=gk[i], mappa=fk[j], comuni_m2=round(area, 2)) for i, j, area in zip(*pairs)]
     write_csv(out / "legami.csv", direct, ["gioco", "mappa", "comuni_m2"])
+    index = annotate(graph, rows, inventory, direct)
+    (out / "edifici.json").write_text(json.dumps(graph, ensure_ascii=False, separators=(",", ":")) + "\n")
     template = (src.ROOT / "scripts/catasto.html").read_text()
-    data = json.dumps([rows, view, list(src.photos(out))], separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
+    data = json.dumps([rows, view, list(src.photos(out)), index], separators=(",", ":"), ensure_ascii=False).replace("<", "\\u003c")
     (out / "index.html").write_text(template.replace("/*DATI*/", data))
     print(f"{out}: {len(g)} gioco, {len(f)} mappa. Sotto {MIN_AREA} m²: {len(small_g)}, {len(small_f)}")
     print("Casi interni", Counter(r["tipo"] for r in rows if not r["bordo"]))
@@ -247,10 +289,10 @@ def main():
     if not 1 <= args.rosso <= 236:
         parser.error("La soglia del rosso deve essere fra 1 e 236")
     print("Estraggo le sagome del gioco e dei fabbricati", flush=True)
-    city, game = src.game(args.progetto)
+    city, game, graph = src.game(args.progetto)
     refs = src.vector(args.fabbricati) if args.fabbricati else src.buildings(city, args.rosso)
     print("Incrocio le particelle e confronto le geometrie", flush=True)
-    report(args.progetto, args.output, city, game, refs, src.parcels(city), args.lidar)
+    report(args.progetto, args.output, city, game, refs, src.parcels(city), args.lidar, graph)
 
 
 if __name__ == "__main__":

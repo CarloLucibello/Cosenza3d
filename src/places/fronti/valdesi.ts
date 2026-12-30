@@ -1,4 +1,4 @@
-import type { Building, Facades } from '../../buildings.ts'
+import type { BuildingPart, Facades } from '../../buildings.ts'
 import { random, type Ground, type Obstacle } from '../../geo.ts'
 import { addPlants, kinds, plant } from '../../vegetation.ts'
 import { facciata, intonaco } from '../facciata.ts'
@@ -7,7 +7,7 @@ import { fronte } from './storici.ts'
 
 const south = '1e59338205cb419e-0:1', north = '1e59338205cb419e-0:2'
 
-export function valdesi(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
+export function valdesi(ground: Ground, buildings: BuildingPart[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
   const materials = {
     yellow: intonaco(0xead8ac), cream: intonaco(0xe4d6be), stone: paint(0xb9ac9c, 'stone'),
     rim: paint(0xf2e5ce), ochre: paint(0xb09572), rose: paint(0xb88470), shadow: paint(0x56493e),

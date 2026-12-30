@@ -6,9 +6,7 @@
     "fabbricato": {
       "nome": "Stazione di Vaglio Lise, fabbricato viaggiatori",
       "tipo": "isolato",
-      "sagome": [
-        "d0dc2aafc71a4bbc-0"
-      ],
+      "edificio": "E000023",
       "gioco": [
         -118,
         248,

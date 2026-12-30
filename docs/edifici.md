@@ -1,5 +1,7 @@
 # Edifici
 
+Il [registro degli edifici](ontologia.md) distingue l’edificio dalla sagoma di origine e dalle parti in cui viene tagliata. Spiega come seguirne l’identità quando cambia un tetto, una facciata o un modello.
+
 Il [confronto con il Catasto](catasto/README.md) verifica le sagome in pianta nei due sensi. Include le differenze per via e particella, i casi riletti sull'ortofoto e le istruzioni per esplorarli sulla mappa locale.
 
 ## Dalle sagome alle case misurate

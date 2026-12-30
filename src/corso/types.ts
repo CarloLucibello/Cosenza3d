@@ -1,4 +1,5 @@
 import type { Point } from '../geo.ts'
+import type { IdEdificio } from '../edifici.ts'
 
 /**
  * One string per row of openings, one letter per bay, read from left to right looking at the wall from the street.
@@ -80,6 +81,7 @@ export type Side = Partial<Look> & {
 
 export type Palazzo = {
   name: string
+  edificio?: IdEdificio
   ring: Point[]                             // street level outline, local metres [x, z]
   holes?: Point[][]                         // courtyards, drawn with plain windows only
   ground: number                            // ground floor height, m

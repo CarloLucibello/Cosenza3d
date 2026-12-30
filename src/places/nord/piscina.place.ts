@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import type { Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { lift, roofBreaks, roofTriangles, type Plane } from '../../roofs.ts'
@@ -9,7 +9,7 @@ import { sign } from '../ovest/insegne.ts'
 const hall = '35acd292443145b3-0', stand = '8bb51f6011504d00-0', changing = '403236fe50c34903-0', hut = '0cc00300dbf74ff5-0'
 // Parts of the indoor pool under the white roof; the others are dark annexes.
 const white = new Set([1, 2, 3, 4, 12, 13, 14, 15, 16, 17, 18, 19, 20])
-const part = (b: Building) => Number(b.id.split(':')[1] ?? 0)
+const part = (b: BuildingPart) => Number(b.id.split(':')[1] ?? 0)
 
 // Outdoor pool as mapped in OpenStreetMap, 25 by 50 m: u runs north along its axis, v east.
 const f = frame(-1264.2, -3483.5, -9.1)
@@ -43,7 +43,7 @@ const place: Place = {
       kit.add(m, g)
     }
     /** A part of a building with the roof planes measured by the LiDAR. Returns its exterior sides. */
-    const shell = (b: Building, wall: string, cover: string, siblings: Building[]) => {
+    const shell = (b: BuildingPart, wall: string, cover: string, siblings: BuildingPart[]) => {
       const [x0, z0] = b.ring[0]
       const planes = b.roof!.map(([a, c, d]): Plane => [a, c, d - a * x0 - c * z0])
       const at = (x: number, z: number) => lift(planes, [x, z])

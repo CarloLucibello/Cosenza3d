@@ -15,6 +15,7 @@ const bugnato: Side['storeys'] = [{ wall: '#d8a882', rustic: true }]
 const palazzi: Block['palazzi'] = [
   // stimato: nessuna foto; due volumi con tetti a falde nel LiDAR
   {
+    edificio: 'E000031',
     name: 'Casa a est di via Monte Santo, corpo alto',
     ring: [[-413.6, -689.5], [-397.6, -695.5], [-405.9, -717.8], [-421.9, -711.8]],
     ground: 4.7, floor: 4.3, floors: 3,
@@ -28,6 +29,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto: fianco su via Monte Santo a destra della clinica, due campate con paraste chiare, balconi all'ultimo piano, cornice e coppi; il resto segue lo stesso ritmo
   {
+    edificio: 'E000031',
     name: 'Casa d’angolo con via Monte Santo, lato est',
     ring: [[-413.6, -689.5], [-434, -681.9], [-442, -704.1], [-421.9, -711.8]],
     holes: [[[-419.7, -697.7], [-426.4, -695.3], [-427.6, -698.9], [-421, -701.5]]],
@@ -42,6 +44,7 @@ const palazzi: Block['palazzi'] = [
   },
   // probabile: logge crema, muri rosa, pilastri in laterizio e serrande della foto dei negozi chiusi, civico non leggibile; passo dei piani dalle solette accanto alla clinica; balconi d'angolo e muri grigi in alto dalla foto di agosto
   {
+    edificio: 'E000026',
     name: 'Condominio con logge crema',
     ring: [[-463, -670.8], [-476.1, -666.2], [-483.1, -685.2], [-470.1, -689.9]],
     ground: 4.3, floor: 3.72, floors: 6,
@@ -55,6 +58,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#b0a79b', attic: .9 },
   },
   {
+    edificio: 'E000026',
     name: 'Condominio con logge crema, corpo posteriore',
     ring: [[-470.1, -689.9], [-483.1, -685.2], [-484.4, -689], [-471.7, -693.8]],
     ground: 4.4, floor: 3.1, floors: 4,
@@ -64,6 +68,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto: travertino a terra, intonaco crema, logge sovrapposte coperte da un tetto rialzato, una finestra a sinistra e due a destra, ingresso arretrato e negozio con tenda blu; misure in docs/riferimenti/facciate/santoro.json. Fianco su via Monte Santo visto solo dall'alto: muro chiaro, cinque file di finestre, nessun balcone
   {
+    edificio: 'E000030',
     name: 'Ex clinica Santoro',
     ring: [[-445.8, -678.1], [-463.3, -671.6], [-470.1, -689.9], [-471.1, -692.4], [-465.4, -695.4], [-453.4, -699.6]],
     street: 233.4, ground: 6, floor: 3.97, floors: 3,
@@ -80,6 +85,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto solo di scorcio ad agosto: muri chiari, cornici bianche; piani dal LiDAR, campate stimate
   {
+    edificio: 'E000027',
     name: 'Casa chiara fra il condominio e il palazzo bugnato',
     ring: [[-482.6, -665.6], [-494.8, -661.1], [-501.7, -679.8], [-489.4, -684.5]],
     ground: 4.3, floor: 3.35, floors: 3,
@@ -94,6 +100,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto: tre livelli su zoccolo, bugnato color pesca al piano rialzato, crema sopra, persiane verdi, sei campate B-W-B | B-W-B
   {
+    edificio: 'E000028',
     name: 'Palazzo bugnato di fronte all’ex INPS',
     ring: [[-500.1, -658.7], [-530.2, -647.7], [-538.5, -673.3], [-509.1, -683.9]],
     holes: [[[-523.6, -671.4], [-518.7, -673.3], [-515, -662.8], [-519.8, -661]]],
@@ -152,6 +159,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto solo da lontano a maggio: intonaco beige, gronda sottile, metà est liscia, fianco est cieco; balconi verso via Sabotino probabili; volumi e quote dal LiDAR, campate stimate
   {
+    edificio: 'E000032',
     name: 'Edificio a corte all’angolo con via Monte Grappa',
     ring: [[-609.5, -619.7], [-640.6, -608.9], [-646.7, -627.7], [-638.7, -630.5], [-641.7, -639.8], [-647.3, -657.3], [-623.9, -664.8]],
     holes: [[[-625, -629.2], [-631, -648.7], [-639.6, -646], [-633.8, -626.5]]],
@@ -169,6 +177,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#8f7c68', attic: .35, equipment: false },
   },
   {
+    edificio: 'E000032',
     name: 'Edificio a corte, piano arretrato',
     ring: [[-617.4, -623.8], [-634.8, -617.7], [-637.3, -625.2], [-625, -629.4], [-631.2, -649], [-632.9, -653.7], [-627, -655.6]],
     from: 17.8, ground: 0, floor: 2.9, floors: 1,
@@ -177,6 +186,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#a3a8a8', attic: .25, equipment: false },
   },
   {
+    edificio: 'E000032',
     name: 'Edificio a corte, ala nord-ovest',
     ring: [[-641.7, -639.8], [-648.9, -637.5], [-654.5, -655], [-647.3, -657.3]],
     street: 239.6, ground: 5.2, floor: 3.15, floors: 4,
@@ -185,6 +195,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'flat', color: '#918471', attic: .3, equipment: false },
   },
   {
+    edificio: 'E000032',
     name: 'Annesso basso su via Monte Grappa',
     ring: [[-613.4, -632.8], [-619.5, -652.7], [-614.6, -654.2], [-608.6, -634.4]],
     street: 238.8, ground: 4.3, floor: 3.2, floors: 1,

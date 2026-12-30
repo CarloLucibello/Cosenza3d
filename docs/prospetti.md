@@ -141,7 +141,7 @@ I vetri riprendono il panorama del cielo già in memoria con la rotazione dell'o
 
 ## Ripetizioni entro 100 m di strada
 
-`npm run metro -- facciate` costruisce la città su computer e registra le campate che entrano effettivamente nei blocchi, con le correzioni per pendenza. Confronta i fronti di sagome diverse, escludendo le parti di uno stesso edificio. Salva in `.cache/metro/facciate.json` gli identificativi delle coppie ripetute, i lati, le proiezioni sulla strada e la distanza.
+`npm run metro -- facciate` costruisce la città su computer e registra le campate che entrano effettivamente nei blocchi, con le correzioni per pendenza. Confronta i fronti di [identità diverse](ontologia.md), anche quando condividono la sagoma di origine. Esclude le parti di uno stesso edificio. Salva in `.cache/metro/facciate.json` gli ID degli edifici e delle parti delle coppie ripetute, i lati, le proiezioni sulla strada e la distanza.
 
 - Si proietta il centro di ogni fronte verso la strada più vicina fra quelle larghe almeno 3,5 m. Si cerca da 2 m davanti al muro. Il bordo deve trovarsi entro 16 m dal muro e l’asse entro 60° dalla normale uscente.
 - Si seguono le polilinee stradali nelle due direzioni, anche attraverso incroci con un vertice comune. Contano le coppie a distanza al massimo 100 m lungo la rete, anche su lati opposti della strada. Un muro può comparire in più coppie.

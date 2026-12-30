@@ -1,11 +1,13 @@
 import * as THREE from 'three'
 import { cityPosition, rad } from './geo.ts'
 import { city, contains, corso, east, north, oldTown, rende, west, type Area } from './areas.ts'
-import { type Flight, type Pose, duration, insideArea, tourPose } from './flight.ts'
+import { departure, type Flight, type Pose, duration, insideArea } from './flight.ts'
 import { controls } from './input.ts'
 import { updateTo } from './aggiornamento.ts'
 import { type chart, corsoVisits, eastVisits, locationName, northVisits, rendeVisits, stops, visits, westVisits } from './map.ts'
 import { walkAt, walkStops } from './walk/route.ts'
+import { gpsLabel } from './coordinate.ts'
+import { type AddressBook, openAddresses } from './indirizzi.ts'
 import { devicePosition } from './site/gps.ts'
 import { photoHref, poseView } from './site/links.ts'
 import { publicSite } from './site/indirizzo.ts'
@@ -18,6 +20,8 @@ const appIos=import.meta.env.MODE==='ios'
 const svg=(name:string)=>'<svg><use href="#i-'+name+'"/></svg>'
 const noLanding='Nessun punto libero qui vicino'
 const elapsedTime=(s:number)=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0')
+/** Milliseconds after which a press on the map reads the point instead of going there. */
+const reading=400
 function text(id:string,value:string) {
   const at=el(id)
   if (at.textContent!==value) at.textContent=value
@@ -53,7 +57,7 @@ const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per 
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
   <p>Circa 23,1 km² da esplorare in volo e a piedi, da Rende a Casali e a via degli Stadi. Terreno, altezze e tetti derivano da un rilievo laser del 2009–2014. Colori e finestre di molte case sono verosimili. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi sono indicativi.</p>
-  <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>.</p>
+  <p>Strade, corsi d’acqua e luoghi © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>. Edifici <a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria. Ritagli ed elaborazioni distribuiti con licenza <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a>. Numeri civici <a href="https://www.anncsu.gov.it/">ANNCSU</a>, Agenzia delle Entrate e Istat · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p>Rilievo laser a 1 m del <a href="https://sim.mase.gov.it/pst">Ministero dell’Ambiente e della Sicurezza Energetica</a>, Piano Straordinario di Telerilevamento, riproiettato e ricampionato · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Per i monti intorno, Tarquini S., I. Isola, M. Favalli, A. Battistini, G. Dotta (2023). <a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY, a digital elevation model of Italy with a 10 meters cell size (Version 1.1)</a>. INGV · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. I loro colori contengono dati Copernicus <a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2</a> modificati, 2022–2026.</p>
   <p>Colori dei tetti, alberi, suolo e stalli ricavati dall’<a href="https://geoportale.agea.gov.it/">ortofoto AGEA 2024</a>, © AGEA · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="${appIos?publicSite+'crediti.html':'./crediti.html'}">Fonti e crediti completi</a> · Three.js · Manrope · IBM Plex Mono</p>
@@ -69,9 +73,17 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   const lesson=tutorial(()=>!!flight.walker,touch)
   const reticle=el('reticle')
   const view=el<HTMLCanvasElement>('map')
-  let labels=true, measuring=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
+  let labels=true, outside=false, measuring=false, walking=false, lastUpdate=-Infinity, lastMap=-Infinity
   let notice='', noticeUntil=0
   let samples:number[]|null=null
+  let book:AddressBook|undefined, asked=false
+  // The small map shows an address only where it has room for it: see src/style.css.
+  const roomy=matchMedia('(min-width:981px) and (pointer:fine)')
+  async function addresses() {
+    asked=true
+    try { book=await openAddresses() } catch { asked=false }
+    return book
+  }
   const sizes=new Map<string,number>()
   const screen=el<HTMLCanvasElement>('view')
   const marks=[...stops,...westVisits,...northVisits,...eastVisits,...rendeVisits,...corsoVisits.map(v=>({...v,lift:20}))].map((stop,i)=>{
@@ -96,7 +108,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (dialog.open) dialog.close()
     lastMap=lastUpdate=-Infinity
   }
-  function jump(t:number|Pose=0) {
+  function jump(t:number|Pose=departure) {
     go(t)
     arrive()
   }
@@ -127,9 +139,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     else jump()
   }
   function changeMode() {
-    const p=flight.pose, origin=tourPose(0)
+    const p=flight.pose
     if(flight.walker) jump(p)
-    else if(Math.hypot(p.x-origin.x,p.z-origin.z)<1) walkFrom()
+    else if(Math.hypot(p.x-departure.x,p.z-departure.z)<1) walkFrom()
     else land({...p,pitch:1})
   }
   function endMeasure() {
@@ -137,7 +149,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     flight.elapsed=flight.paused=null
   }
   function measure() {
-    jump()
+    jump(0)
     flight.elapsed=0
     samples=[]
     sizes.clear()
@@ -231,7 +243,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         '<div id="areas"><button>Tutta Cosenza</button><button>Centro storico</button><button>Corso Mazzini</button><button>Città 2000 e via degli Stadi</button><button>Torre Alta e Vaglio Lise</button><button>Casali e cimitero</button><button>Rende</button></div>'+
         '<canvas id="atlas" aria-label="Mappa di Cosenza e Rende"></canvas><div id="destinations">'+
         '<div id="travel"><button>'+svg('drone')+'In volo</button><button>'+svg('walk')+'A piedi</button></div>'+
-        '<div id="locations" aria-live="polite"></div></div>'
+        '<div id="locations" aria-live="polite"></div>'+
+        '<div id="point" role="group" aria-label="Indirizzo e coordinate"><small></small><button title="Copia l’indirizzo"><b></b>'+svg('copy')+'</button><button title="Copia le coordinate GPS"><b></b>'+svg('copy')+'</button></div></div>'+
+        '<i id="spot" hidden></i>'
       const buttons=body.querySelectorAll<HTMLButtonElement>('#areas button')
       const travel=body.querySelectorAll<HTMLButtonElement>('#travel button')
       const atlas=el<HTMLCanvasElement>('atlas'), list=el('locations')
@@ -263,7 +277,52 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         const message=offset?'Punto libero a '+offset+' m':locationName(flight.pose,true)
         notify(message+' · Precisione ±'+Math.ceil(coords.accuracy)+' m',3500)
       }
+      const [door,gps]=body.querySelectorAll<HTMLButtonElement>('#point button'), title=body.querySelector('#point small')!, spot=el('spot')
+      let point={x:flight.pose.x,z:flight.pose.z}
+      /** Address and coordinates of a point of the map, or of the player without one. */
+      function describe(at?:{x:number,z:number}) {
+        point=at??{x:flight.pose.x,z:flight.pose.z}
+        title.textContent=at?'Punto sulla mappa':'Sei qui · tieni premuta la mappa per un altro punto'
+        door.querySelector('b')!.textContent=book?book(point.x,point.z)??'Nessuna via vicina':'Ricerca della via…'
+        door.disabled=!book?.(point.x,point.z)
+        gps.querySelector('b')!.textContent=gpsLabel(point.x,point.z)
+        spot.hidden=!at
+      }
+      void addresses().then(found=>{
+        if (!door.isConnected) return
+        if (found) describe(spot.hidden?undefined:point)
+        else door.querySelector('b')!.textContent='Indirizzo non disponibile'
+      })
+      for (const button of [door,gps]) button.onclick=async()=>{
+        const text=button.querySelector('b')!, value=text.textContent!
+        try {
+          await navigator.clipboard.writeText(value)
+          text.textContent='Copiato'
+        } catch { text.textContent='Copia non disponibile' }
+        setTimeout(()=>{ if (/^Copia/.test(text.textContent!)) text.textContent=value },1300)
+      }
+      // The mouse reads the map as it moves, a finger while it stays down. A long press keeps the point, a short one goes there.
+      let pressed=0, kept=false
+      function read(e:PointerEvent) {
+        const at=map.pick(atlas,selected,pedestrian,e)
+        if (!contains(city,at.x,at.z)) { describe(); return }
+        describe(at)
+        const box=body.getBoundingClientRect()
+        spot.style.left=e.clientX-box.x+'px'
+        spot.style.top=e.clientY-box.y+'px'
+      }
+      atlas.onpointerdown=e=>{
+        pressed=e.timeStamp
+        kept=false
+        if (e.pointerType!=='mouse') atlas.setPointerCapture(e.pointerId)
+        read(e)
+      }
+      atlas.onpointermove=e=>{ if (e.buttons || e.pointerType==='mouse' && !kept) read(e) }
+      atlas.onpointerleave=e=>{ if (e.pointerType==='mouse' && !kept) describe() }
+      atlas.oncontextmenu=e=>e.preventDefault()
       function display(area:Area) {
+        kept=false
+        describe()
         request++
         locate.disabled=false
         status.textContent=''
@@ -292,6 +351,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         for (const {pose,name} of districtVisits) depart('goto',name,()=>jump(pose))
       }
       atlas.onclick=e=>{
+        kept=e.timeStamp-pressed>reading
+        if (kept) return
         const {x,z,name}=map.pick(atlas,selected,pedestrian,e)
         request++
         locate.disabled=false
@@ -350,7 +411,18 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (e.code==='KeyF') void fullscreen()
   })
 
+  /** While the drone is seen from outside only the levers and one sentence are on show. */
+  function introduce(active:boolean) {
+    outside=active
+    ui.classList.toggle('outside',active)
+  }
+
   const pin = new THREE.Vector3()
+  // What the labels must not run under: the small map and the card of the first commands.
+  const panels=[el('mini'),el('coaching')]
+  let taken:DOMRect[]=[]
+  const measured=new ResizeObserver(()=>{ taken=panels.map(panel=>panel.getBoundingClientRect()).filter(r=>r.height>0) })
+  for (const node of [ui,...panels]) measured.observe(node)
   function update(now:number,dt:number) {
     if (ui.hidden) return
     if (samples && flight.detour.turned) endMeasure()
@@ -370,7 +442,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       walking=!!flight.walker
       ui.classList.toggle('measuring',measuring)
       ui.classList.toggle('walking',walking)
-      text('mode',walking?'A piedi':measuring?'In prova':'Volo libero')
+      text('mode',walking?'A piedi':measuring?'In prova':'Drone in volo')
       ui.querySelector('.brand use')!.setAttribute('href',walking?'#i-walk':'#i-drone')
       const button=el('walk'), goal=walking?'Passa in volo':'Passa a piedi'
       button.innerHTML=svg(walking?'drone':'walk')+'<span>'+(walking?'Vola':'A piedi')+'</span>'
@@ -378,14 +450,17 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       button.setAttribute('aria-label',goal)
       text('meter-title',walking?'Percorsi':'Quota')
       el('meter-icon').innerHTML='<use href="#i-'+(walking?'walk':'height')+'"/>'
-      const stick=el('right-stick'), label=walking || measuring?'Guarda intorno':'Quota e rotazione'
+      const stick=el('right-stick'), label=walking || measuring?'Guarda intorno':'Sali, scendi e gira'
       stick.querySelector('span')!.textContent=label
       stick.setAttribute('aria-label','Leva · '+label)
+      stick.querySelector('use')!.setAttribute('href',walking || measuring?'#i-four':'#i-climb')
       el('resume').innerHTML=svg('play')+(walking?'Riprendi la passeggiata':'Riprendi il volo')
       el('route').hidden=!measuring
       lastMap=lastUpdate=-Infinity
     }
-    if (!rotate.open && !dialog.open) lesson.update(dt,!measuring)
+    // Screen readers speak a sentence that changes while it is on show.
+    text('caption',outside?'Stai pilotando un drone sopra Cosenza':'')
+    if (!rotate.open && !dialog.open && !outside) lesson.update(dt,!measuring,flight)
     const p=flight.pose
     if (!walking) {
       const horizonY=(1+Math.tan(p.pitch*rad)*camera.projectionMatrix.elements[5])*50
@@ -400,8 +475,9 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
         pin.copy(target).project(camera)
         const x=(pin.x+1)*innerWidth/2, y=(1-pin.y)*innerHeight/2
         const d=camera.position.distanceTo(target), w=width*(innerWidth<740?.44:.51)
-        button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:125) ||
+        button.hidden=pin.z>=1 || pin.z<=-1 || x<w+8 || x>innerWidth-w-8 || y<(innerWidth<620?180:142) ||
           y>innerHeight-(river?140:100) || d<(river?45:109) || d>1500 || (measuring && y<210 && Math.abs(x-innerWidth/2)<165+w) ||
+          taken.some(r=>x-w<r.right+8 && x+w>r.left-8 && y>r.top && y-66<r.bottom) ||
           shown.some(([a,b,c])=> Math.abs(x-a)<c+w+10 && Math.abs(y-b)<47)
         if (button.hidden) continue
         shown.push([x,y,w])
@@ -424,6 +500,10 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     if (now-lastMap<95) return
     lastMap=now
     text('location',locationName(p,walking))
+    if (roomy.matches) {
+      if (!asked) void addresses()
+      text('address',book?.(p.x,p.z)??'')
+    }
     map.draw(view,p,undefined,walking)
   }
   /** The new version opens where the player is now. */
@@ -433,11 +513,11 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     button.hidden=false
     button.onclick=()=>{
       const address=new URL(location.href), {searchParams}=address
-      for (const start of ['t','tour','corso','luogo','piedi']) searchParams.delete(start)
+      for (const start of ['t','tour','corso','luogo','piedi','introduzione']) searchParams.delete(start)
       searchParams.set('view',poseView(flight.pose).join(','))
       if (flight.walker) searchParams.set('piedi','1')
       updateTo(version,address)
     }
   }
-  return { update, input, offerUpdate, say:notify, paused:()=>dialog.open }
+  return { update, input, introduce, offerUpdate, say:notify, paused:()=>dialog.open }
 }

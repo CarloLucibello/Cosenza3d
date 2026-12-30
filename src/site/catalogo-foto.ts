@@ -47,7 +47,7 @@ export function photoCatalogue(atlas: Atlas & { buildings: Outline[] }, counts: 
   const areas = new Map(sectors.map(s => ['settore-' + s.key, s]))
   const shapes = new Map(atlas.buildings.map(b => [b[0], b]))
   const single = new Map<string, Place>()
-  for (const p of places) if (refersToOneBuilding(p)) for (const code of p.edifici) single.set(code, p)
+  for (const p of places) if (refersToOneBuilding(p)) for (const code of p.sagome) single.set(code, p)
   const byBuilding = new Map<string, Place>()
   for (const id of shapes.keys()) {
     const place = single.get(id) ?? single.get(id.split(':')[0])
@@ -65,7 +65,7 @@ export function photoCatalogue(atlas: Atlas & { buildings: Outline[] }, counts: 
       place = byBuilding.get(id)
       if (!place) {
         // A shot of one building never documents the rest of its block.
-        place = { id: key, nome: 'Edificio selezionato', tipo: 'isolato', edifici: [id], punto: point, manca: 'entrambe', nota: '' }
+        place = { id: key, nome: 'Edificio selezionato', tipo: 'isolato', sagome: [id], punto: point, manca: 'entrambe', nota: '' }
         byBuilding.set(id, place)
         places.push(place)
       }

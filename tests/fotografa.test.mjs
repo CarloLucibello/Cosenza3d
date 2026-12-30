@@ -116,18 +116,18 @@ test('la mappa distingue le viste del catalogo, la posizione indicativa e la cop
     levels.add(coverage)
   }
   assert.deepEqual([...levels].sort(), ['base', 'ignota', 'indicativa', 'nessuna', 'parziale'])
-  assert.ok(refersToOneBuilding({ edifici: ['p:1', 'p:2'] }))
-  assert.ok(!refersToOneBuilding({ edifici: ['p:1', 'q'] }))
-  assert.ok(!refersToOneBuilding({ edifici: ['p'], puntoIndicativo: true }))
+  assert.ok(refersToOneBuilding({ edificio: 'E000001', sagome: ['p:1', 'q'] }))
+  assert.ok(!refersToOneBuilding({ sagome: ['p:1', 'p:2'] }))
+  assert.ok(!refersToOneBuilding({ edificio: 'E000001', sagome: ['p'], puntoIndicativo: true }))
   assert.match(missingText({ tipo: 'isolato', manca: 'scorcio' }), /scorcio/)
 })
 
 test('il catalogo completa le viste per soggetto senza attribuire la foto ai vicini o raddoppiare i conteggi', () => {
-  const place = (id, edifici, manca = 'entrambe') => ({ id, tipo: 'isolato', punto: [0, 0], edifici, manca, fotoApprovate: 50 })
+  const place = (id, sagome, manca = 'entrambe') => ({ id, tipo: 'isolato', punto: [0, 0], sagome, manca, fotoApprovate: 50 })
   const dati = {
     buildings: ['a:1', 'a:2', 'b', 'c', 'd'].map(id => [id, '', -1, -1, 1, 1]),
     sectors: [{ key: 'd1', x: 0, z: 0, width: 10, depth: 10, visteDaTerra: 1, fotoApprovate: 50 }],
-    places: [place('via_a', ['a'], 'scorcio'), place('via_bc', ['b', 'c']), { ...place('via_chiesa', []), tipo: 'luogo' },
+    places: [{ ...place('via_a', ['a'], 'scorcio'), edificio: 'E000001' }, place('via_bc', ['b', 'c']), { ...place('via_chiesa', []), tipo: 'luogo' },
       { ...place('via_incerta', ['d']), puntoIndicativo: true }],
   }
   const conteggi = { 'edificio-a:2': { scorcio: 1 }, via_a: { frontale: 2 }, 'edificio-b': { scorcio: 2, dettaglio: 1 },
@@ -169,7 +169,7 @@ test('i vecchi conteggi senza classificazione restano distinti dalle viste e le 
 })
 
 test('la serie ha il luogo che contiene l’edificio, altrimenti il settore, e il testo non nomina l’edificio', () => {
-  const place = (id, edifici, punto = null) => ({ id, nome: 'Luogo ' + id, tipo: 'isolato', punto, edifici, manca: null, nota: '' })
+  const place = (id, sagome, punto = null) => ({ id, nome: 'Luogo ' + id, tipo: 'isolato', punto, sagome, manca: null, nota: '' })
   const places = [place('grande', ['x1', 'x2', 'x3']), place('piccolo', ['x1']), place('indirizzo', ['x1:2', 'x4']), place('senza', [], [100, 100])]
   const sectors = [{ key: 'f5', nome: 'F5 · Via Roma', x: 0, z: 0, width: 400, depth: 400 }]
   const atlante = { places, sectors }
@@ -181,8 +181,8 @@ test('la serie ha il luogo che contiene l’edificio, altrimenti il settore, e i
   assert.deepEqual(whereIs(atlante, { point: { x: 150, z: 100 }, hint: 'senza' }), { riferimento: 'settore-f5', luogo: 'Via Roma' })
   assert.deepEqual(whereIs(atlante, { point: { x: 900, z: 0 } }), { riferimento: undefined, luogo: 'Cosenza' })
   assert.equal(whereIs({ places: [place('lungo', ['x1'])].map(p => ({ ...p, nome: 'N'.repeat(200) })), sectors }, { building: 'x1' }).luogo.length, 160)
-  for (const p of atlas.places.filter(p => p.edifici.length)) {
-    const found = whereIs(atlas, { building: p.edifici[0], hint: p.id })
+  for (const p of atlas.places.filter(p => p.sagome.length)) {
+    const found = whereIs(atlas, { building: p.sagome[0], hint: p.id })
     assert.equal(found.riferimento, p.id)
     assert.equal(found.luogo, p.nome.slice(0, 160))
     assert.ok(accepted(found.riferimento))

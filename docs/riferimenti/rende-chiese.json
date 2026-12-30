@@ -14,7 +14,7 @@
     "san-giovanni": {
       "nome": "Chiesa di San Giovanni Battista, Commenda",
       "tipo": "isolato",
-      "sagome": ["3ab8acd0a6014889-0"],
+      "edificio": "E000013",
       "gioco": [-1178, 228, -5098, 287, -24],
       "sopralluogo": "Riprendere i fianchi, il retro e il sagrato.",
       "punto": [-1240, -5117]

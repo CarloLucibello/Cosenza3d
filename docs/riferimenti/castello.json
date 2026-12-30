@@ -6,7 +6,7 @@
     "castello": {
       "nome": "Ingresso e cinta del Castello",
       "tipo": "luogo",
-      "sagome": [],
+      "complesso": "E000002",
       "punto": [
         -79,
         346
@@ -23,7 +23,7 @@
     "corte": {
       "nome": "Corte e sala delle armi",
       "tipo": "luogo",
-      "sagome": [],
+      "complesso": "E000002",
       "punto": [
         -78,
         345
@@ -40,7 +40,7 @@
     "torre": {
       "nome": "Torre ottagonale e pendio",
       "tipo": "luogo",
-      "sagome": [],
+      "complesso": "E000002",
       "punto": [
         -45,
         370
@@ -57,7 +57,7 @@
     "terrazza": {
       "nome": "Terrazza e cammino di ronda",
       "tipo": "luogo",
-      "sagome": [],
+      "complesso": "E000002",
       "punto": [
         -42,
         345

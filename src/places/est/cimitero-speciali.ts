@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import { frame, type P2, type P3 } from '../kit.ts'
 import { dir } from '../nord/chiese.ts'
 import { hex, shade, type Draw } from './cimitero-comune.ts'
@@ -47,7 +47,7 @@ export function church({ kit, obstacles, ground }: Draw) {
  * Domed chapel (1024, -358): an octagonal drum of pale plaster and a grey metal dome, 16.6 m above the ground at its
  * centre in the LiDAR. The aerial view shows the dome with a lantern; the drum has no other detail known.
  */
-export function dome(b: Building, { kit, obstacles, ground }: Draw) {
+export function dome(b: BuildingPart, { kit, obstacles, ground }: Draw) {
   const c: P2 = [b.ring.reduce((s, p) => s + p[0], 0) / b.ring.length, b.ring.reduce((s, p) => s + p[1], 0) / b.ring.length]
   const g = ground(...c), apothem = 5.4, R = apothem / Math.cos(Math.PI / 8), drum = g + 11, top = g + 16.6
   const corner = (i: number, r = R): P2 => polar(c, 22.5 + 45 * i, r)
@@ -70,11 +70,11 @@ export function dome(b: Building, { kit, obstacles, ground }: Draw) {
     }
   }
   kit.add('smooth:3b3733', new THREE.CylinderGeometry(.05, .08, 1.6, 5), new THREE.Matrix4().makeTranslation(c[0], top + .6, c[1]))
-  obstacles.push({ ring, top: top + .3 })
+  obstacles.push({ ring, top: top + .3, edificio: b.edificio })
 }
 
 /** Neo-Gothic family chapel of cream stucco (Greco mausoleum, photo of the façade): door in a pointed arch with a black iron gate. */
-export function mausoleum(b: Building, { kit, obstacles, ground }: Draw, rand: () => number) {
+export function mausoleum(b: BuildingPart, { kit, obstacles, ground }: Draw, rand: () => number) {
   const ring = b.ring as P2[]
   const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length
   // The facade looks to the south-west, towards the path between the cypresses (estimated).
@@ -92,7 +92,7 @@ export function mausoleum(b: Building, { kit, obstacles, ground }: Draw, rand: (
   kit.panel('gate:1d1d1f', front(-1.05), front(1.05), g + .9, g + 5.1, out, .1, 1.3)
   for (const v of [-1.5, 1.5]) kit.add('plaster:efe6d1', new THREE.CylinderGeometry(.14, .14, 3.6, 7), new THREE.Matrix4().makeTranslation(...f.p3(4.12, g + 2.7, v)))
   kit.add('smooth:495a6e', new THREE.CircleGeometry(.75, 14), new THREE.Matrix4().multiplyMatrices(f.matrix(4.07, g + 6.7, 0), new THREE.Matrix4().makeRotationY(Math.PI)))
-  obstacles.push({ ring: body, top: g + H + .3 })
+  obstacles.push({ ring: body, top: g + H + .3, edificio: b.edificio })
 }
 
 /** Outlines of the stone building at the south-western end of the ridge. */
@@ -112,7 +112,7 @@ export function terraces({ kit, obstacles, ground, mobile }: Draw) {
       kit.walls(clad, ring, (a, b) => Math.min(ground(a, b), level) - 1.5, level)
       kit.cap(roof, ring, level - .35); kit.walls(clad, f.rect(start + .3, end - .3, .3 - half, half - .3), level - .4, level, true)
       kit.cap(clad, ring, level, [f.rect(start + .3, end - .3, .3 - half, half - .3)])
-      obstacles.push({ ring, top: level })
+      obstacles.push({ ring, top: level, edificio: 'E000006' })
       const sill = Math.max(level - storey + .7, ground(...f.p2(end + .3, 0)) + .4)
       if (level - .6 - sill < 1.2) return
       for (const v of mobile ? [-half / 2, half / 2] : [-half * .68, -half * .24, half * .24, half * .68]) {
@@ -127,5 +127,5 @@ export function terraces({ kit, obstacles, ground, mobile }: Draw) {
   for (const s of [-1, 1]) kit.face(metal, [0, 1, 0], f.p3(-.5, top - .9, s * W), f.p3(17.5, top - .9, s * W), f.p3(17.5, peak, s * W * .45), f.p3(-.5, peak, s * W * .45))
   kit.cap(metal, f.rect(-.5, 17.5, -W * .45, W * .45), peak)
   for (const u of [0, 17]) kit.face(glass, [...dir(f, u ? 1 : -1, 0)].flatMap((d, i) => i ? [0, d] : [d]) as P3, f.p3(u, top - 1, -W), f.p3(u, top - 1, W), f.p3(u, peak - .05, W * .45), f.p3(u, peak - .05, -W * .45))
-  obstacles.push({ ring, top: peak })
+  obstacles.push({ ring, top: peak, edificio: 'E000006' })
 }

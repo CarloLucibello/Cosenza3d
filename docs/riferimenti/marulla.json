@@ -6,9 +6,7 @@
     "stadio": {
       "nome": "Stadio San Vito-Gigi Marulla",
       "tipo": "luogo",
-      "sagome": [
-        "3492258727714c79-0"
-      ],
+      "edificio": "E000011",
       "gioco": [
         -2448,
         247,

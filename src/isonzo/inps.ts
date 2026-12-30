@@ -19,6 +19,7 @@ const middle: Side = {
   rollers: ['4911389', '3929883', '2060913', '5030409'],
 }
 const inps: Palazzo = {
+  edificio: 'E000024',
   name: 'Ex INPS', ring, holes,
   ground: 4.6, floor: 4.1, floors: 4, heights: [3.75, 4, 3.5, 5.15],
   look: { wall: mattone, brick: true, trim: '#a59b88', base: travertino, shutters: null, blind: '#c87653', rail: 'bars', railColor: '#2e2d2c', railBase: { height: .7, color: '#b7ac97' } },
@@ -46,6 +47,7 @@ const lite: Palazzo = {
 
 // stimato: volume basso fra il fianco est e la casa salmone, con serranda; larghezza dal vuoto fra le sagome, profondità a occhio
 const annesso: Palazzo = {
+  edificio: 'E000024',
   name: 'Annesso ex INPS',
   ring: [[-489.39, -647.69], [-484.1, -649.4], [-482.11, -643.74], [-487.44, -642.02]],
   ground: 3.4, floor: 3, floors: 0,

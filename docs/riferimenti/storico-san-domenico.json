@@ -6,12 +6,7 @@
     "chiesa": {
       "nome": "Chiesa di San Domenico",
       "tipo": "luogo",
-      "sagome": [
-        "25dc88463fea4fdc-3",
-        "25dc88463fea4fdc-1",
-        "25dc88463fea4fdc-2",
-        "25dc88463fea4fdc-4"
-      ],
+      "edificio": "E000022",
       "gioco": [
         -135,
         265,

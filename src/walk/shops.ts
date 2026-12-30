@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { outline, type Building } from '../buildings.ts'
+import { outline, type BuildingPart } from '../buildings.ts'
 import { dist, rad, type Ground, type Point } from '../geo.ts'
 import { frame, type Frame } from '../places/kit.ts'
 import { nearestWalk, telesio, walkAt } from './route.ts'
@@ -143,8 +143,8 @@ function frontageAtlas({ k, w: cellW, h: cellH, perRow, height }: ReturnType<typ
   return texture
 }
 
-export function frontages(buildings: Building[], ground: Ground) {
-  type Candidate = { building: Building, a: Point, normal: Point, x: number, z: number, distance: number, along: number, right: boolean }
+export function frontages(buildings: BuildingPart[], ground: Ground) {
+  type Candidate = { building: BuildingPart, a: Point, normal: Point, x: number, z: number, distance: number, along: number, right: boolean }
   const start = nearestWalk(...telesio[0]).along, end = nearestWalk(...telesio.at(-1)!).along
   const candidates: Candidate[] = []
   for (const building of buildings) {
@@ -162,7 +162,7 @@ export function frontages(buildings: Building[], ground: Ground) {
       }
     }
   }
-  const fronts: Frontage[] = [], edges = new Set<Point>(), used = new Set<Building>()
+  const fronts: Frontage[] = [], edges = new Set<Point>(), used = new Set<BuildingPart>()
   for (let s = start+5; s < end-4; s += 9.5) {
     const options = candidates.filter(c => !used.has(c.building) && Math.abs(c.along-s)<7.5)
     const pick = options.sort((a,b) => a.distance-b.distance)[0]
@@ -175,7 +175,7 @@ export function frontages(buildings: Building[], ground: Ground) {
   return {fronts,edges}
 }
 
-export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building[]) {
+export function addShops(scene: THREE.Scene, ground: Ground, buildings: BuildingPart[]) {
   const {fronts,edges} = frontages(buildings,ground)
   if (!fronts.length) return edges
   const atlas = atlasLayout()

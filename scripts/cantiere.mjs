@@ -39,5 +39,12 @@ export async function openSite(mobile) {
   const {setPhone}=await load('/src/telefono.ts'), {loadSurfaces}=await load('/src/materials.ts')
   setPhone(mobile)
   await loadSurfaces(async name=>Object.assign(new Texture(),{name}))
-  return {load,city:async(choose=data=>data)=>(await load('/src/citta.ts')).buildCity(await choose({...survey(),classes:await readClasses()}),mobile),close:()=>server.close()}
+  async function city(choose=data=>data) {
+    const data=survey()
+    const {identifica}=await load('/src/edifici.ts')
+    const registro=JSON.parse(readFileSync(root+'dati/edifici.json','utf8'))
+    const edifici=identifica(registro,data)
+    return (await load('/src/citta.ts')).buildCity(await choose({...data,edifici,classes:await readClasses()}),mobile)
+  }
+  return {load,city,close:()=>server.close()}
 }

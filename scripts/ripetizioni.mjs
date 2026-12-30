@@ -31,6 +31,7 @@ export function confronta(roads,fronts,limit=100) {
     return nodes.get(key)
   }
   for (const [i,{road,segment,at}] of fronts.entries()) {
+    if (!fronts[i].edificio) throw new Error('Fronte senza edificio: '+fronts[i].id)
     const key=[road,segment].join(), n=node(at)
     if (!cuts.has(key)) cuts.set(key,[])
     cuts.get(key).push(n)
@@ -64,7 +65,7 @@ export function confronta(roads,fronts,limit=100) {
     }
     for (const [n,d] of best) for (const j of n.indices) {
       const b=fronts[j]
-      if (j<=i || a.id.split(':')[0]===b.id.split(':')[0]) continue
+      if (j<=i || a.edificio===b.edificio) continue
       pairs++
       if (a.aperture!==b.aperture) continue
       similar++
@@ -81,7 +82,7 @@ export async function misura() {
   const {osservaFronti}=await site.load('/src/palazzi.ts')
   const built=[]
   try {
-    osservaFronti((id,index,wall,bays)=>built.push({id,index,wall,...disegno(bays)}))
+    osservaFronti((id,index,wall,bays,edificio)=>built.push({id,index,wall,edificio,...disegno(bays)}))
     const {map:{roads}}=await site.city()
     usaStrade(roads)
     const fronts=[]
@@ -91,7 +92,7 @@ export async function misura() {
     }
     if (!fronts.length) throw new Error('Nessun fronte sulla rete stradale')
     const {pairs,similar,repeats}=confronta(roads,fronts)
-    const summary={fronti:built.length,suStrada:fronts.length,edifici:new Set(fronts.map(f=>f.id.split(':')[0])).size,
+    const summary={fronti:built.length,suStrada:fronts.length,edifici:new Set(fronts.map(f=>f.edificio)).size,
       coppie:pairs,stesseAperture:similar,ancheStessoRitmo:repeats.length}
     await mkdir('.cache/metro',{recursive:true})
     await writeFile('.cache/metro/facciate.json',JSON.stringify({...summary,ripetizioni:repeats},null,2)+'\n')

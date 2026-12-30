@@ -1,4 +1,4 @@
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import type { Point } from '../../geo.ts'
 import { lift, planeHeight, roofBreaks, roofTriangles, type Plane } from '../../roofs.ts'
 import { offset, type P2, type P3 } from '../kit.ts'
@@ -10,7 +10,7 @@ export type Shape = {
   eave: number, planes: Plane[], faces: ReturnType<typeof roofTriangles>, flat: boolean, bottom: number, top: number
 }
 
-export function shapeOf(b: Building, ground: Draw['ground']): Shape {
+export function shapeOf(b: BuildingPart, ground: Draw['ground']): Shape {
   const holes = b.holes ?? [], levels = b.ring.map(([x, z]) => ground(x, z)), bottom = Math.min(...levels) - 1.2
   if (b.roof) {
     const [[x0, z0]] = b.ring, eave = Math.min(...b.ring.map(([x, z]) => lift(b.roof!, [x - x0, z - z0])))
@@ -33,7 +33,7 @@ const cornices = [0xe0b88f, 0x8ea08c, 0xc4a27e, 0xb3a99a, 0xe6e0d2]
 
 export type Class = 'edicola' | 'colombario' | 'edificio'
 
-export function classOf(b: Building): Class {
+export function classOf(b: BuildingPart): Class {
   const l = longest(b.ring)
   const area = Math.abs(b.ring.reduce((s, a, i) => { const c = b.ring[(i + 1) % b.ring.length]; return s + a[0] * c[1] - c[0] * a[1] }, 0)) / 2
   if (area < 75 && l.length < 12 && b.h <= 9) return 'edicola'
@@ -71,7 +71,7 @@ export type Context = { rings: P2[][], draw: Draw }
  * One part of a house of the data, drawn as a cemetery building: plain walls, no windows of houses.
  * Small chapels get a dark door, long blocks a wall of niches, big ones a gallery of them on each floor.
  */
-export function drawPart(ctx: Context, b: Building, shape = shapeOf(b, ctx.draw.ground), look = {} as { wall?: number, roof?: string }) {
+export function drawPart(ctx: Context, b: BuildingPart, shape = shapeOf(b, ctx.draw.ground), look = {} as { wall?: number, roof?: string }) {
   const { kit, ground, obstacles, mobile } = ctx.draw
   const cls = classOf(b), rand = rng(b.id), tint = rng(base(b.id))
   const wall = look.wall ?? choose(tint, plasters)
@@ -139,11 +139,11 @@ export function drawPart(ctx: Context, b: Building, shape = shapeOf(b, ctx.draw.
 
   if (cls === 'edificio') galleries(ctx, b, shape)
 
-  obstacles.push({ ring: b.ring as P2[], holes: b.holes as P2[][] | undefined, top: shape.top + parapet + .3 })
+  obstacles.push({ ring: b.ring as P2[], holes: b.holes as P2[][] | undefined, top: shape.top + parapet + .3, edificio: b.edificio })
 }
 
 /** A dark door in a pale frame, 1 m wide, standing on the ground at the foot of the side. */
-function door(ctx: Context, b: Building, i: number, shape: Shape, arched: boolean, large: boolean) {
+function door(ctx: Context, b: BuildingPart, i: number, shape: Shape, arched: boolean, large: boolean) {
   const { kit, ground } = ctx.draw, ring = b.ring as P2[], n = ring.length
   const a = ring[i], c = ring[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]), o = outward(ring, i)
   const m = side(a, c, .5), y0 = ground(m[0] + o[0] * .3, m[1] + o[1] * .3) + .02
@@ -169,7 +169,7 @@ function door(ctx: Context, b: Building, i: number, shape: Shape, arched: boolea
 }
 
 /** A small iron cross on the apex of a gable end. */
-function cross(ctx: Context, b: Building, i: number, shape: Shape) {
+function cross(ctx: Context, b: BuildingPart, i: number, shape: Shape) {
   const ring = b.ring as P2[], n = ring.length, a = ring[i], c = ring[(i + 1) % n], o = outward(ring, i)
   const cuts = roofBreaks(a, c, shape.planes), l = Math.hypot(c[0] - a[0], c[1] - a[1])
   if (cuts.length < 3) return
@@ -181,7 +181,7 @@ function cross(ctx: Context, b: Building, i: number, shape: Shape) {
 }
 
 /** Galleries of niches, one for each floor, on the free long sides of a large building. */
-function galleries(ctx: Context, b: Building, shape: Shape) {
+function galleries(ctx: Context, b: BuildingPart, shape: Shape) {
   const { kit, ground } = ctx.draw, ring = b.ring as P2[], n = ring.length
   ring.forEach((a, i) => {
     const c = ring[(i + 1) % n], l = Math.hypot(c[0] - a[0], c[1] - a[1]), o = outward(ring, i)
