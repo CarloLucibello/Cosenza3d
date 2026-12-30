@@ -25,7 +25,7 @@ export type Building = {
   look?: number
   y?: number
   modern?: true
-  flat?: true
+  flat?: boolean
   // Colours read on photographs and on the orthophoto by scripts/colori.py. `sheet` is a pitched roof without tiles.
   wall?: string
   cover?: string
@@ -83,7 +83,8 @@ export function shapeOf(b:Building,ground:Ground):Shape {
   }
   const rand=seeded(b.id+':roof'), area=Math.abs(signedArea(b.ring)), h=THREE.MathUtils.clamp(b.h,3.2,42)
   const pick=rand(), attached=(b.party?.length??0)>1
-  const kind:RoofKind=b.flat?'flat':b.modern && pick<.47?'flat':area<62 || pick>.84?'mono':(attached?pick<.3:pick<.62)?'hip':'gable'
+  const kind:RoofKind=b.flat!==undefined ? b.flat?'flat':'hip'
+    : b.modern && pick<.47?'flat':area<62 || pick>.84?'mono':(attached?pick<.3:pick<.62)?'hip':'gable'
   const {planes,rise}=roofPlanes(b.ring,kind,b.y===undefined?.27+rand()*.11:.31,rand)
   const levels=b.ring.map(([x,z])=>ground(x,z))
   // On a slope the uphill side must still show a wall.

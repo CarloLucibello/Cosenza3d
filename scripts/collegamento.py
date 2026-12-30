@@ -91,6 +91,7 @@ def building_items():
                 jobs.append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
             elif poly.intersects(CONTEXT_AREA) and not poly.intersects(DRAWN):
                 distant.append((poly, h))
+    jobs.extend(building_data.additions(overrides, TILE, DETAILS))
     context = []
     for ring, h in json.loads((DATA / "context.json").read_text()) + west["context"]:
         if len(ring) > 2 and not Polygon(ring).envelope.intersects(DRAWN):

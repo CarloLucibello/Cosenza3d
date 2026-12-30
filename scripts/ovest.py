@@ -234,6 +234,7 @@ def housing(areas, roads):
                 (models if ident in named else jobs).append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
             elif not LINK.intersects(poly):
                 outside.append((poly, h))
+    jobs.extend(buildings.additions(overrides, DETAIL))
     roofs.PAIRS = True
     selected = buildings.assemble(jobs, RASTER, set())
     roofs.PAIRS = False

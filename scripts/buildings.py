@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import map_coordinates
 from shapely import STRtree, contains_xy, get_coordinates
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import split, unary_union
 
 import lidar
@@ -172,7 +172,19 @@ def connected(parts):
     return [names.setdefault(find(i), len(names)) for i in range(len(parts))]
 
 
-def measured(poly):
+def roof_blocks(poly, cuts):
+    """Keep steps confirmed on aerial photographs out of the automatic split and rejoin."""
+    blocks = [poly]
+    for path in cuts:
+        line = LineString(path)
+        pieces = [piece for block in blocks for piece in split(block, line).geoms]
+        if len(pieces) == len(blocks) or any(p.area < 3 for p in pieces):
+            raise ValueError(f"Taglio senza effetto o con frammenti sotto i 3 m²: {path}")
+        blocks = pieces
+    return blocks
+
+
+def measured(poly, cuts=()):
     """Parts of a footprint with the roof planes, relative to the first corner of each ring.
 
     Empty if the LiDAR shows no building, None if it does not reach this place.
@@ -180,7 +192,7 @@ def measured(poly):
     surface, _ = HEIGHTS(*get_coordinates(poly.segmentize(4)).T)
     if np.isfinite(surface).mean() < .8:
         return None
-    parts = [p for p in roofs.houses(poly, HEIGHTS) if p[3] > roofs.OPEN]
+    parts = [p for block in roof_blocks(poly, cuts) for p in roofs.houses(block, HEIGHTS) if p[3] > roofs.OPEN]
     result = []
     for (part, planes, error, _), look in zip(parts, connected(parts)):
         origin = np.round(part.exterior.coords[0], 2)
@@ -196,12 +208,14 @@ def measured(poly):
     return result
 
 
-def measure(polygons, bounds):
+def measure(polygons, bounds, cuts=None):
     """`measured` for many footprints inside a rectangle covered by the LiDAR."""
     global HEIGHTS
     HEIGHTS = Heights(bounds)
     with get_context("fork").Pool() as pool:  # the workers share the heights
-        return pool.map(measured, polygons, chunksize=1)
+        if cuts is None:
+            return pool.map(measured, polygons, chunksize=1)
+        return pool.starmap(measured, zip(polygons, cuts, strict=True), chunksize=1)
 
 
 def overall(polygons, estimates, bounds):
@@ -238,7 +252,8 @@ def modelled(*folders):
 def assemble(jobs, bounds, kept, terrain=None):
     """Items of the data files from (id, polygon, estimated height, source, override)."""
     selected, shapes, wrong, parts = [], [], [], {}
-    for (ident, poly, h, source, edit), found in zip(jobs, measure([job[1] for job in jobs], bounds)):
+    roofs_by_job = measure([job[1] for job in jobs], bounds, [job[4].get("cuts", ()) for job in jobs])
+    for (ident, poly, h, source, edit), found in zip(jobs, roofs_by_job):
         if edit.get("add") and edit.get("new"):
             found = []  # what the LiDAR shows here was replaced
         if found:
@@ -248,8 +263,13 @@ def assemble(jobs, bounds, kept, terrain=None):
             continue
         else:
             if "h" in edit:
-                h, source = float(edit["h"]), f"manual:visual (original {source}, {h:.1f} m)"
-            found = [(poly, {"h": round(h, 1)})] if terrain is None else list(estimated(ident, poly, h, edit, terrain))
+                h, source = float(edit["h"]), edit.get("source", f"manual:visual (original {source}, {h:.1f} m)")
+            if edit.get("add"):
+                found = [(poly, {"h": h})]
+            elif terrain is None:
+                found = [(poly, {"h": round(h, 1)})]
+            else:
+                found = list(estimated(ident, poly, h, edit, terrain))
         parts.setdefault(ident, []).extend((*part, source, edit, modern(poly)) for part in found)
     for ident, group in parts.items():
         for number, (poly, extra, source, edit, new) in enumerate(group):
@@ -262,8 +282,8 @@ def assemble(jobs, bounds, kept, terrain=None):
                 item["look"] = 0
             if new:
                 item["modern"] = True
-            if edit.get("flat"):
-                item["flat"] = True
+            if "flat" in edit:
+                item["flat"] = edit["flat"]
             selected.append(item)
             shapes.append(poly)
 
@@ -287,6 +307,16 @@ def estimate(height, floors):
     return float(height) if height is not None else (float(floors) * 3.0 if floors else 6.0)
 
 
+def additions(overrides, window, taken=None):
+    """Assign missing footprints to the first detailed sheet they intersect."""
+    for ident, edit in overrides.items():
+        if not edit.get("add") or edit.get("exclude"):
+            continue
+        poly = Polygon(edit["ring"])
+        if window.intersects(poly) and (taken is None or not poly.intersects(taken)):
+            yield ident, poly, estimate(edit.get("h"), None), "outline from the 2025 aerial view", edit
+
+
 def main():
     overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
     terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(GRID[3], GRID[2])
@@ -301,6 +331,7 @@ def main():
                      for _, poly in rings(geom)]
         else:
             distant += [(ring, poly, h) for ring, poly in rings(geom, simplify=1.0, integer=True)]
+    jobs.extend(additions(overrides, WINDOW))
     selected = assemble(jobs, RASTER, modelled(), terrain)
     outlines, polygons, estimates = zip(*distant)
     context = [[ring, round(h)] for ring, h in zip(outlines, overall(polygons, estimates, SURROUNDINGS)) if h]
