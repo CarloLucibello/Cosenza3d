@@ -541,9 +541,7 @@ function area(ring) {
 }
 
 test('Le case hanno i colori letti dall’alto e dalle foto',()=>{
-  const walls=JSON.parse(readFileSync(new URL('../scripts/colori_muri.json',import.meta.url),'utf8'))
-  const byId=new Map(buildings.map(b=>[b.id,b])), hex=/^#[0-9a-f]{6}$/
-  for (const [id,{colore}] of Object.entries(walls)) assert.equal(byId.get(id)?.wall,colore,'Muro non aggiornato, esegui scripts/colori.py: '+id)
+  const hex=/^#[0-9a-f]{6}$/
   for (const {id,cover='#000000',wall='#000000'} of buildings) assert.ok(hex.test(cover) && hex.test(wall),id)
   assert.ok(buildings.filter(b=>b.cover).length>buildings.length*.9)
 })

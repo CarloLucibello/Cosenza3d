@@ -6,6 +6,7 @@
 
 profili.py calls it at the end. On its own it repaints the six sets of buildings without the EUBUCCO data:
 uv run --script scripts/colori_generati.py
+uv run --script scripts/colori_generati.py --letture             only the walls read on photographs, scripts/colori_muri.json
 uv run --script scripts/colori_generati.py --verifica [folder]   distance from the photos held out, for these or older data
 """
 
@@ -24,6 +25,7 @@ from colori_spazio import CLASSI, classe, da_lch, esadecimale, lch, oklab
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "public/data"
+MURI = ROOT / "scripts/colori_muri.json"
 FILES = ("buildings", "ovest", "collegamento", "nord", "est", "rende")
 ZONE = dict(ovest="ovest", collegamento="moderna", nord="nord", est="est", rende="nord")
 # These streets wait for their photographs: until then nothing about them changes (docs/foto-citta/loreto-misasi.md).
@@ -38,6 +40,28 @@ def zona(nome, b, centro):
     if nome != "buildings":
         return ZONE[nome]
     return "storico" if not b.get("modern") and abs(centro.x) < 500 and abs(centro.y) < 500 else "moderna"
+
+
+def edifici(files):
+    return [b for data in files.values() for b in (data if isinstance(data, list) else data["buildings"])]
+
+
+def letture(files):
+    """Copies the colours read on photographs to their walls. The parts of a façade share them, as in colori.py."""
+    muri, parti = json.loads(MURI.read_text()), defaultdict(list)
+    for b in edifici(files):
+        parti[b["id"].split(":")[0], b.get("look", b["id"])].append(b)
+    for facciata in parti.values():
+        lette = [b["id"] for b in facciata if b["id"] in muri]
+        for b in facciata if lette else ():
+            letta = muri.get(b["id"])
+            b["wall"] = (letta or muri[lette[-1]])["colore"]
+            if "profile" in b:
+                b["profile"]["wall"] = b["wall"]
+                b["profile"]["origin"]["wall"] = "dedotto" if not letta else "stimato" if letta["luce"] == "ombra" else "misurato"
+    mancanti = set(muri) - {b["id"] for b in edifici(files)}
+    if mancanti:
+        raise ValueError(f"Sagome senza dati: {sorted(mancanti)}")
 
 
 def tinte(files, correzioni):
@@ -121,7 +145,9 @@ def main():
     if "--verifica" in sys.argv:
         return verifica(Path((sys.argv + [DATA])[sys.argv.index("--verifica") + 1]))
     files = {nome: json.loads((DATA / f"{nome}.json").read_text()) for nome in FILES}
-    tinte(files, json.loads((ROOT / "scripts/profili_correzioni.json").read_text()))
+    letture(files)
+    if "--letture" not in sys.argv:
+        tinte(files, json.loads((ROOT / "scripts/profili_correzioni.json").read_text()))
     for nome, data in files.items():
         (DATA / f"{nome}.json").write_text(json.dumps(data, separators=(",", ":"), ensure_ascii=False) + "\n")
 

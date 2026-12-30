@@ -19,7 +19,7 @@ from shapely.geometry import Polygon
 
 from censimento import sections
 from colori import WALLS, covers
-from colori_generati import tinte
+from colori_generati import letture, tinte
 from footprints import PARQUET
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -235,6 +235,7 @@ def generate(houses, colours, edits):
 
 def main():
     files = {name: json.loads((DATA / f"{name}.json").read_text()) for name in FILES}
+    letture(files)
     houses = [b for f in files.values() for b in (f if isinstance(f, list) else f["buildings"])]
     edits = json.loads((ROOT / "scripts/profili_correzioni.json").read_text())
     generate(houses, covers(houses), edits)

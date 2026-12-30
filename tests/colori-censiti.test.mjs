@@ -29,6 +29,22 @@ test('Il censimento conta ogni palazzo una volta e lascia fuori le foto escluse 
   for (const p of palazzi) { assert.equal(tenuti.get(p.foto)??!!p.verifica,!!p.verifica,p.foto); tenuti.set(p.foto,!!p.verifica) }
 })
 
+test('Ogni muro letto da una foto ha quel colore, in tutte le parti della facciata',()=>{
+  const facciate=new Map()
+  for (const b of parts) facciate.set(houseKey(b),[...facciate.get(houseKey(b))??[],b])
+  const viste=new Set()
+  for (const b of parts) if (letture[b.id]) {
+    viste.add(b.id)
+    const {colore,foto,lettura,luce,certezza}=letture[b.id]
+    for (const c of [colore,lettura]) assert.match(c,/^#[0-9a-f]{6}$/,b.id)
+    assert.ok(['sole','ombra','diffusa'].includes(luce) && ['alta','media','bassa'].includes(certezza) && !(foto in escluse),b.id)
+    assert.equal(b.wall,colore,'Muro non aggiornato, esegui scripts/colori_generati.py --letture: '+b.id)
+    for (const c of facciate.get(houseKey(b))) assert.equal(c.profile.wall,letture[c.id]?.colore??c.wall,c.id)
+    assert.ok(!b.profile.hold,b.id)
+  }
+  assert.deepEqual(Object.keys(letture).filter(id=>!viste.has(id)),[])
+})
+
 test('Le tinte stimate restano entro la saturazione delle foto, quelle lette non cambiano',()=>{
   const viste=palazzi.map(p=>croma(p.muro)).sort((a,b)=>a-b), limite=viste[Math.floor(.95*viste.length)]
   for (const b of parts) {
