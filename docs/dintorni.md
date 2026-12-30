@@ -35,7 +35,7 @@ Un pixel di `valley.webp` è largo quanto mezza carreggiata, quindi le strade di
 
 Sono le sagome di EUBUCCO fuori dai riquadri, più circa 570 che ha solo OpenStreetMap. Ogni sagoma diventa da uno a tre rettangoli, ciascuno con la sua altezza. Mancano quelle attraversate da una strada, che sono errori di una delle due mappe. L'altezza viene dal LiDAR dove arriva (da X −4280 a 3600 e da Z −5660 a 3340), poi dai piani di OpenStreetMap. Altrove è sorteggiata fra quelle delle case misurate che somigliano per area, forma e vicini: è verosimile per il quartiere, non per la singola casa. Il colore del tetto è letto sull'ortofoto per l'85% delle case. Forma delle falde, tinta dei muri, finestre e lati ciechi sono inventati, e metà delle ali non misurate è più bassa del corpo principale.
 
-I computer disegnano tutte le case intere da qualsiasi distanza. I telefoni tengono in memoria volumi semplici e, vicino al limite, ricevono le case intere entro 900 m. Il materiale è uno solo, `distantHouses` in [`src/dintorniShader.ts`](../src/dintorniShader.ts): finestre, balconi e capannoni si cambiano lì.
+I computer disegnano tutte le case intere da qualsiasi distanza. I telefoni tengono in memoria volumi semplici, senza i muri che nessun punto della città può vedere, e vicino al limite ricevono le case intere entro 900 m. Oltre 2200 m una casa sotto i 500 m² è un fronte rivolto alla città con una striscia di tetto (`front` in `src/dintorni.ts`). Il materiale è uno solo, `distantHouses` in [`src/dintorniShader.ts`](../src/dintorniShader.ts): finestre, balconi e capannoni si cambiano lì.
 
 Case e alberi poggiano sul terreno disegnato, non su quello misurato. Il terreno lontano dei telefoni è più grossolano e altrimenti le case resterebbero sospese.
 
@@ -45,7 +45,7 @@ Un classificatore addestrato sugli alberi della città ([metodo](alberi.md)) tro
 
 ## Peso
 
-Massimi con le impostazioni da telefono, il 30 dicembre 2026, prima (`dbff978`) e dopo, [montagne](orizzonte.md) comprese.
+Massimi con le impostazioni da telefono, il 30 dicembre 2026, prima (`dbff978`) e dopo, [montagne](orizzonte.md) comprese. Il giorno dopo la scena da telefono è stata alleggerita tutta insieme: [misure aggiornate](prova-di-volo.md#volo-più-leggero-sul-telefono).
 
 | | Centro | Corso | Volo libero, 304 pose |
 |---|---:|---:|---:|

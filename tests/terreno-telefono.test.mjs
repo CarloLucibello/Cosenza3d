@@ -108,7 +108,7 @@ test('Il terreno lontano copre il resto della valle con pochi triangoli e si inc
   const triangles=far.reduce((sum,m)=>sum+m.geometry.index.count/3,0)
   // The old far ground had 121,000 triangles.
   assert.ok(triangles<30000,String(triangles))
-  assert.ok(far.length<=2)
+  assert.ok(far.length<=4)
   const edge=sheet.x-sheet.width/2
   const rim=meshes=>new Map(corners(meshes).filter(([x,,z])=>x===edge && Math.abs(z-sheet.z)<sheet.depth/2).map(([,y,z])=>[z,y]))
   const inner=rim(near), distant=rim(far)

@@ -56,8 +56,8 @@ La mappa larga copre 1,5 km con pixel da un metro, quella nitida 80 m attorno a 
 Un blocco contiene numeri, non funzioni. Per questo:
 
 - Cambia uno shader solo con `patch()` di `src/ricette.ts`, che gli dà un nome. Il materiale annota nome e argomenti, e il gioco ripete la modifica. Le modifiche stanno in moduli che il gioco può caricare senza i costruttori: `src/materials.ts`, `src/superfici.ts`, `src/suolo.ts` e `src/duomo/selciato.ts`.
-- I valori condivisi fra shader, come il tempo dell'acqua o le ortofoto, passano da `uniform(nome)`, assegnati in `onBeforeCompile`. Three.js clona invece le uniformi aggiunte a `ShaderLib`: un valore che cambia resterebbe fermo e una texture ripartirebbe intera per ogni materiale. `src/cielo.ts` mostra come evitarlo.
-- Sul telefono il suolo si disegna per ultimo e le campate appena prima (`cheapFirst` in `src/ripresa.ts`), perché costano di più per pixel. Ciò che sta alla stessa quota del suolo deve essere sollevato o tirato verso l'occhio, come le pavimentazioni.
+- I valori condivisi fra shader, come il tempo dell'acqua o le ortofoto, passano da `uniform(nome)`, assegnati in `onBeforeCompile`. Three.js clona invece le uniformi aggiunte a `ShaderLib`: un valore che cambia resterebbe fermo e una texture ripartirebbe intera per ogni materiale. `shareWithLit()` di `src/cielo.ts` li condivide.
+- Sul telefono il suolo si disegna dopo il resto della città e le campate appena prima (`cheapFirst` in `src/ripresa.ts`), perché costano di più per pixel. Seguono le montagne e il cielo, che resta sul piano più lontano. Ciò che sta alla stessa quota del suolo deve essere sollevato o tirato verso l'occhio, come le pavimentazioni.
 - Nello shader del suolo `SHOWS(metri)` salta sul telefono i dettagli più piccoli del pixel. Usalo per ogni nuovo segno di usura.
 - Non usare `onBeforeRender` nelle mesh della città.
 - Le luci puntiformi stanno nell'indice e restano sempre accese. Ognuna pesa su tutti i pixel della scena: usane poche.
