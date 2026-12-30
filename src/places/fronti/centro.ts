@@ -10,7 +10,7 @@ export function modelliCentro(ground: Ground, buildings: Building[], obstacles: 
   return {
     'prospetti.ts': lungocrati(ground, mobile),
     'parrasio.ts': parrasio(ground, mobile),
-    'san-gaetano.ts': gaetano(ground, buildings, obstacles, mobile),
+    'san-gaetano.ts': gaetano(ground, mobile),
     'valdesi.ts': valdesi(ground, buildings, obstacles, mobile),
     'vergini.ts': vergini(ground, buildings, obstacles, mobile),
   }

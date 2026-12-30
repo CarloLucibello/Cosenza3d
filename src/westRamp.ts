@@ -1,5 +1,6 @@
 import { mix, smooth } from './numeri.ts'
 import type { Ground } from './geo.ts'
+import { churchGround } from './sagrato.ts'
 
 export const x0=-1353.9, z0=-2248.4, angle=106, length=110
 const rad=Math.PI/180
@@ -20,10 +21,11 @@ const axes=(x:number,z:number)=>[(x-x0)*sin-(z-z0)*cos,(x-x0)*cos+(z-z0)*sin]
 const within=(t:number,low:number,high:number,fade:number)=>smooth(Math.min(1,Math.max(0,Math.min(t-low,high-t)/fade)))
 
 // The 5 m survey spreads the trench and the wall over the side roads: here they get their level sections back.
+// The other place with its own levels is the square of San Gaetano.
 export function rampGround(ground:Ground):Ground {
   return (x,z)=>{
     const [u,v]=axes(x,z)
-    if (u<-8 || u>124 || v<-17 || v>22) return ground(x,z)
+    if (u<-8 || u>124 || v<-17 || v>22) return churchGround(x,z,ground(x,z))
     const level=ground(x,z)
     if (v<wall) return mix(level,along(sides,u),within(u,-8,124,8)*within(v,-17,wall+4,4))
     return mix(level,along(terrace,u),within(u,-8,wallEnd+6,6)*within(v,wall-5,22,5))

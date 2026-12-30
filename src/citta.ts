@@ -11,6 +11,7 @@ import { frontiCentro } from './places/fronti/centro.ts'
 import { buildLink, type LinkDistrict } from './collegamento.ts'
 import { buildEast, buildNorth, buildRende } from './district.ts'
 import { near as besideDuomo } from './duomo/piazza.ts'
+import { besideChurch } from './sagrato.ts'
 import { spatialIndex } from './ostacoli.ts'
 import { landscape, westGround, type Bridge, type Ground, type Network, type Obstacle, type Point, type River } from './geo.ts'
 import { joinModels } from './join.ts'
@@ -104,7 +105,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const covered=coveredGround(scene,ground,extraPaving), floored=coverReader(covered), open=openViews(cameras,ground)
   await terrain(scene,outer.terrain,[{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
-    {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z),mobile,wet,true)
+    {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z) || besideChurch(x,z),mobile,wet,true)
   addPaving(scene,ground)
   const structures:Obstacle[]=[...extra.buildings.map(b=>({ring:b.ring,holes:b.holes,top:buildingTop(b,ground)})),
     ...landmarks,...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures,...outskirts.structures]

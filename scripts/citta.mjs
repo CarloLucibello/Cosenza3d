@@ -69,15 +69,14 @@ const writeAll=out=>Promise.all(Object.keys(versions).map(name=>new Promise((res
 export function sources() {
   const found=new Set(['package-lock.json','scripts/citta.mjs','scripts/cantiere.mjs','scripts/tele.mjs','scripts/riuso.mjs','scripts/suolo-leggi.mjs',
     'public/data/suolo.webp','public/data/duomo-stone.webp','public/data/kennedy.webp','public/data/seta.webp',
-    'public/data/duomo-conci.webp','public/data/duomo-legno.webp','public/data/rendano-fregi.webp',
-    'public/data/bilotti-ceramica.webp','public/data/bilotti-lastre.webp','public/data/bilotti-cubetti.webp',
-    'public/data/rende-municipio.webp','public/data/rende-travertino.webp','public/data/rende-fascia.webp',
     'docs/riferimenti/confronti/issue-61.json'])
   const folder=path=>readdirSync(root+path,{withFileTypes:true}).flatMap(e=>e.isDirectory()?folder(path+'/'+e.name):[path+'/'+e.name])
   const visit=path=>{
     if (found.has(path)) return
     found.add(path)
-    for (const [,name] of readFileSync(root+path,'utf8').matchAll(/from '(\.[^']+\.ts)'/g)) visit(join(dirname(path),name))
+    const text=readFileSync(root+path,'utf8')
+    for (const [,name] of text.matchAll(/from '(\.[^']+\.ts)'/g)) visit(join(dirname(path),name))
+    for (const [,name] of text.matchAll(/localPhoto\('([^']+)'\)/g)) found.add('public/data/'+name+'.webp')
   }
   // The places come from import.meta.glob, which leaves no import to follow.
   for (const path of ['src/citta.ts','src/compact.ts','src/mappa.ts','src/blocchi/impacchetta.ts','src/blocchi/lontano.ts','src/blocchi/scrivi.ts','src/blocchi/volta.ts',...folder('src/places')]) visit(path)

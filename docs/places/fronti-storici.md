@@ -1,14 +1,30 @@
 # San Gaetano, Santa Maria delle Vergini e Palazzo Valdesi
 
-I tre fronti sono in `src/places/fronti/`. Su ciascun lato di una sagoma EUBUCCO, `fronte` chiude il muro fino alle falde esistenti. Se il prospetto scavalca una divisione fra due sagome, finestre e cornici seguono un solo asse. Il parapetto prende il posto dello sporto generico sul lato interessato. Le quote del suolo vengono dal terreno del gioco. Le dimensioni delle aperture, le sporgenze e i colori sono stime dalle foto.
+I fronti sono in `src/places/fronti/`. Su ciascun lato di una sagoma EUBUCCO, `fronte` chiude il muro fino alle falde esistenti. Se il prospetto scavalca una divisione fra due sagome, finestre e cornici seguono un solo asse. Il parapetto prende il posto dello sporto generico sul lato interessato. Le quote del suolo vengono dal terreno del gioco. Le dimensioni delle aperture, le sporgenze e i colori sono stime dalle foto.
 
 ## San Gaetano
 
-La [scheda del Catalogo generale dei Beni Culturali](https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1800006677CS) colloca la chiesa in Piazza Tommaso Ortale. La scala sul pendio e la terrazza a destra permettono di riconoscere il lato 1 di `fcc7662e4a8c46dd-2:3` e i lati 0 e 1 di `:5`. Il fronte della chiesa misura 11,52 m in pianta. Fra le due estremità il terreno scende da 245,70 a 242,52 m.
+La [scheda del Catalogo generale dei Beni Culturali](https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1800006677CS) colloca la chiesa in Piazza Tommaso Ortale. Chiesa, ala con la terrazza e botteghe sono un modello proprio, `src/places/san-gaetano.place.ts`, che sostituisce `fcc7662e4a8c46dd-2:1`, `:2`, `:3` e `:5`. Le due case a sinistra e il convento a destra restano sagome del centro, con i fronti in `src/places/fronti/san-gaetano.ts`.
 
-La soglia è 1,24 m sopra il terreno al centro del muro. Dal pianerottolo scendono undici gradini larghi a ventaglio, con pedata di 35,5 cm e alzata di 17 cm. Ogni gradino ha il proprio piano di appoggio. L’apertura del portale è di 2,82 × 5,36 m, la cornice esterna dell’oculo ha un raggio di 1,78 m. Sull’ala laterale la terrazza riprende la quota della soglia.
+Le misure vengono da due foto di Superchilum del 1º maggio 2022 ([01 e 02](../riferimenti/indice.md#arenella-e-spirito-santo_gaetano), CC BY-SA 4.0) con [posa misurata](../foto-citta/prova.md#che-cosa-si-vede-con-la-camera-giusta) e dal LiDAR a 1 m. Un punto riconosciuto in entrambe le foto si ritrova nello spazio con un errore fra 1 e 9 cm, sulla porta della casa accanto fino a 22.
 
-Le [foto di San Gaetano](../riferimenti/indice.md#arenella-e-spirito-santo_gaetano) di Superchilum e Lupo silano 1914 (2022, CC BY-SA 4.0) precedono i lavori in piazza. Quelle del 2013 di Salvatore Migliari (CC BY 3.0) aiutano a leggere l’attacco della scala. I colori delle finiture dopo i lavori restano da verificare. L’immagine sopra il portale è accennata con campiture di colore. Cupola e campanile laterale restano da rilevare.
+| Elemento | Quota, in metri | Fonte |
+|---|---:|---|
+| Colmo del timpano | 261,4 | due foto e LiDAR |
+| Gronda | 258,9 | due foto e LiDAR |
+| Centro del rosone | 255,8 | due foto |
+| Cornice del portale | 250,4 | due foto |
+| Colmo della porta | 248,9 | due foto |
+| Soglia e terrazza | 244,2 e 244,3 | due foto |
+| Pianerottolo | 243,86 | due foto |
+
+- **Scala.** Sedici gradini sotto il pianerottolo, a ventaglio, con alzata di 15,25 cm. La pianta a sinistra ha un’incertezza di circa 50 cm. Il terreno della città ha un punto ogni 5 m e copriva metà dei gradini: attorno alla scala lo sostituisce la tabella di `src/sagrato.ts`, letta sul LiDAR.
+- **Case a sinistra.** Il muro piega di circa 10° al pluviale fra le due case e lì resta 1,5 m dietro la sagoma EUBUCCO. La casa accanto alla chiesa è misurata per intero. Di quella bianca le foto mostrano solo le prime due campate su cinque: le altre le ripetono.
+- **Convento.** Le ultime due campate su otto ripetono le altre, perché la foto finisce a 24 m.
+- **Texture.** Portale, porta, mosaico, muri scrostati e cartello vengono dalle foto 01, 02 e 04, raddrizzate con `scripts/materiali/gaetano.mjs`. Il telefono usa solo le tinte medie.
+- **Piazza.** Nel 2022 è in asfalto fino ai muri: `piazza-san-gaetano` in `scripts/piazzali-rilievi.json`.
+
+Lato della navata, cupola e campanile a vela si vedono solo dalla piazza: posizione e altezza sono misurate, la profondità è stimata. Le foto precedono i lavori in piazza e i colori di oggi restano da verificare.
 
 ## Santa Maria delle Vergini
 
@@ -28,4 +44,4 @@ Le due finestre laterali misurano circa 2,29 × 2,13 m, incluse le persiane aper
 
 ## Verifica
 
-Le pose `gaetano-*`, `vergini-*` e `valdesi-*` sono in [confronti/issue-61.json](../riferimenti/confronti/issue-61.json). Per ogni posa il file indica la fotografia e cosa confrontare. Le immagini del catalogo restano riferimenti esterni. `tests/fronti-storici.test.mjs` confronta le falde con quelle della città generata e verifica i gradini e le collisioni sui due profili.
+Le pose `gaetano-*`, `vergini-*` e `valdesi-*` sono in [confronti/issue-61.json](../riferimenti/confronti/issue-61.json). Per ogni posa il file indica la fotografia e cosa confrontare. Le immagini del catalogo restano riferimenti esterni. `tests/fronti-storici.test.mjs` confronta le falde con quelle della città generata e verifica la scala di San Gaetano, il terreno sotto i gradini e le collisioni sui due profili.

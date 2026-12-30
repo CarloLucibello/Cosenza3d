@@ -304,3 +304,13 @@ Foto e tavola derivata distribuite con licenza CC BY 2.0
 https://creativecommons.org/licenses/by/2.0/
 Cinque campioni ritagliati, rettificati e ricomposti dopo la compensazione
 della luce e del colore con scripts/seta.mjs.
+
+gaetano.webp — portale, porta, mosaico, muri scrostati e cartello di San Gaetano.
+Superchilum, Chiesa di San Gaetano, Cosenza 01, 02 e 04, 1 maggio 2022
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_01.jpg
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_02.jpg
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_04.jpg
+Foto e tavola derivata distribuite con licenza CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Ritagli raddrizzati dalla posa misurata di ogni foto, con compensazione della luce.
+Tenda, pianta e cartelli tolti dal muro con scripts/materiali/gaetano.mjs.
