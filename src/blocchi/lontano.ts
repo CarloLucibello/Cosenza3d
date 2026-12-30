@@ -1,5 +1,8 @@
 import { MeshoptSimplifier } from 'meshoptimizer'
 import * as THREE from 'three'
+import { horizon, type Box } from '../context.ts'
+import { signedArea } from '../buildings.ts'
+import { mean, plainTile, weather } from '../materials.ts'
 import type { Casting } from './formato.ts'
 
 /**
@@ -35,8 +38,8 @@ function interpolable(m:THREE.Mesh) {
   return Object.values(g.attributes).every(a=>a instanceof THREE.BufferAttribute && a.array instanceof Float32Array)
 }
 
-/** Meshes of the scene that no distance conditions: models of places, paving, doors… */
-function free(scene:THREE.Scene) {
+/** Meshes of `scene`, or of a district that shows as a whole, that no distance conditions: models of places, paving, doors… */
+function free(scene:THREE.Object3D) {
   const found:Part[]=[]
   scene.updateMatrixWorld(true)
   const visit=(o:THREE.Object3D)=>{
@@ -105,6 +108,18 @@ function weld({attributes,index}:Soup):Soup {
   return {attributes:out,index:index.map(i=>to[i])}
 }
 
+/** The triangles `index` of a soup, with the vertices they use. */
+function only({attributes}:Soup,index:number[]):Soup {
+  const to=new Map<number,number>(), used:number[]=[]
+  for (const i of index) if (!to.has(i)) to.set(i,used.push(i)-1)
+  const out:Soup['attributes']={}
+  for (const [name,{size,array}] of Object.entries(attributes)) {
+    out[name]={size,array:new Float32Array(used.length*size)}
+    used.forEach((i,j)=>out[name].array.set(array.subarray(i*size,i*size+size),j*size))
+  }
+  return {attributes:out,index:Uint32Array.from(index,i=>to.get(i)!)}
+}
+
 /** How much an attribute counts against the position when two vertices are joined: normals and colours of a house are worth about a metre. */
 const weights:Record<string,number>={normal:.5,color:.6,uv:.4,style:2}
 
@@ -137,27 +152,93 @@ const geometryOf=({attributes,index}:Soup)=>{
   return g
 }
 
+// Mean of the photographs that repeat over a wall, in linear light: the build knows them only by name.
+const pictures:Record<string,[number,number,number]>={masonry:[.126,.095,.06],'duomo-stone':[.352,.359,.375],soil:[.279,.228,.132]}
+const means=new WeakMap<THREE.Texture,THREE.Color|null>()
+function meanOf(map:THREE.Texture) {
+  if (means.has(map)) return means.get(map)
+  let found:THREE.Color|null=null
+  const canvas=map.image as {width:number,height:number,getContext?:(kind:'2d')=>{getImageData(x:number,y:number,w:number,h:number):{data:ArrayLike<number>}}}|null
+  // A picture that does not repeat is a drawing of its own: a façade, a sign.
+  if (map.name in pictures) found=new THREE.Color(...pictures[map.name])
+  else if (map.wrapS===THREE.RepeatWrapping && canvas?.getContext) {
+    const {data}=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height), one=new THREE.Color(), n=data.length/4
+    found=new THREE.Color(0,0,0)
+    for (let i=0;i<data.length;i+=4) found.add(one.setRGB(data[i]/255,data[i+1]/255,data[i+2]/255,THREE.SRGBColorSpace))
+    found.multiplyScalar(1/n)
+  }
+  means.set(map,found)
+  return found
+}
+
+/**
+ * Phones: what is left of a surface from some 400 m, its mean colour, with the large stains of a wall or without. One draw then takes all
+ * the models of a square, whatever they are made of. Undefined for what must keep its look.
+ */
+function plainLook(mesh:THREE.Mesh):{look:'muri'|'lisci',tint:THREE.Color}|undefined {
+  const m=mesh.material as THREE.MeshLambertMaterial, recipe=(m.userData?.recipe??[]) as [string,string][], [name,kind]=recipe[0]??[]
+  if (!(m instanceof THREE.MeshLambertMaterial) || m.transparent || m.alphaTest || m.polygonOffset || recipe.length>1 || m.emissive.getHex()) return
+  const tint=m.color.clone()
+  if (name==='intemperie' && kind==='tiles') return {look:'muri',tint:tint.multiply(plainTile)}
+  const share=name==='intemperie'?mean[kind as keyof typeof mean]:name==='lastroni'?1:name===undefined?1:undefined, photo=m.map?meanOf(m.map):white
+  if (share===undefined || !photo) return
+  return {look:name?'muri':'lisci',tint:tint.multiply(photo).multiplyScalar(share)}
+}
+// Only the faces turned away from the sun enter the shadow map: flat roofs would shade themselves in stripes.
+const white=new THREE.Color(1,1,1), plain=()=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide})
+const looks={muri:weather(plain(),'remote'),lisci:plain()}
+function plainly(mesh:THREE.Mesh,stained=false) {
+  const {look,tint}=plainLook(mesh)!, {position,normal,color}=mesh.geometry.attributes, n=position.count, own=(mesh.material as THREE.MeshLambertMaterial).vertexColors && color
+  const colors=new Float32Array(3*n), rgb=tint.toArray()
+  for (let i=0;i<n;i++) for (let k=0;k<3;k++) colors[3*i+k]=rgb[k]*(own?color.array[3*i+k]:1)
+  const geometry=new THREE.BufferGeometry().setIndex(mesh.geometry.index)
+  geometry.setAttribute('position',position)
+  geometry.setAttribute('normal',normal)
+  geometry.setAttribute('color',new THREE.BufferAttribute(colors,3))
+  const made=new THREE.Mesh(geometry,looks[stained?'muri':look])
+  made.matrixWorld.copy(mesh.matrixWorld)
+  return Object.assign(made,{castShadow:mesh.castShadow,receiveShadow:mesh.receiveShadow,name:'Luoghi'})
+}
+
 /**
  * Meshes that show up close and the version for the distance of each square of `far` metres: from `reach` metres on, the versions of
- * a square are drawn instead of the full ones, which are in blocks of their own. The shadow map takes the version for the distance: its
+ * a square are drawn instead of the full ones, which are in blocks of their own. Squares under `few` triangles change sooner. The shadow map takes the version for the distance: its
  * error is under the pixel of the map.
  */
-export async function models(scene:THREE.Scene,{error,reach}:Distance) {
+export async function models(scene:THREE.Object3D,distance:Distance,few=0) {
+  const {mobile}=distance
   const squares=new Map<string,Part[]>()
   for (const part of free(scene)) {
     const c=part.box.getCenter(new THREE.Vector3()), key=Math.floor(c.x/far)+' '+Math.floor(c.z/far)
     if (!squares.has(key)) squares.set(key,[])
     squares.get(key)!.push(part)
   }
+  const count=(parts:Part[])=>parts.reduce((n,{mesh})=>n+triangles(mesh.geometry),0)
+  // A handful of small models costs more in draws than in triangles: they become one sooner, and in larger squares.
+  const sparse=new Set<Part[]>()
+  if (few) for (const [key,parts] of [...squares]) if (count(parts)<few) {
+    const large=key.split(' ').map(v=>Math.floor(Number(v)/3)).join(' ')+' larghi'
+    squares.delete(key)
+    squares.set(large,[...squares.get(large)??[],...parts])
+    sparse.add(squares.get(large)!)
+  }
   const made:THREE.Mesh[]=[]
   for (const [,parts] of [...squares].sort(([a],[b])=>a<b?-1:1)) {
+    const {error,reach}=sparse.has(parts)?{error:.2,reach:180}:distance
     const zone=new THREE.Box3()
     for (const {box} of parts) zone.union(box)
     const looks=new Map<string,Part[]>()
-    for (const part of parts) { const key=sameLook(part.mesh); if (!looks.has(key)) looks.set(key,[]); looks.get(key)!.push(part) }
+    const walls=new Map<THREE.Mesh,THREE.Mesh>()
+    if (mobile) {
+      const flat=parts.map(p=>p.mesh).filter(mesh=>plainLook(mesh)), smooth=flat.filter(mesh=>plainLook(mesh)!.look==='lisci')
+      // A few smooth pieces among the walls take their stains: one draw less.
+      const one=smooth.length<flat.length && smooth.reduce((n,mesh)=>n+triangles(mesh.geometry),0)<1500
+      for (const mesh of flat) walls.set(mesh,plainly(mesh,one))
+    }
+    for (const part of parts) { const key=sameLook(walls.get(part.mesh)??part.mesh); if (!looks.has(key)) looks.set(key,[]); looks.get(key)!.push(part) }
     // In order of appearance: the keys hold the identifiers of textures, which change from one run to the next.
     for (const group of looks.values()) {
-      const [{mesh:first}]=group, soup=await simplify(bake(group.map(p=>p.mesh)),error)
+      const seen=group.map(({mesh})=>walls.get(mesh)??mesh), [first]=seen, soup=await simplify(bake(seen),error)
       for (const {mesh} of group) Object.assign(mesh.userData,{range:reach,zone})
       if (!soup.index.length) continue
       const distant=new THREE.Mesh(geometryOf(soup),first.material)
@@ -185,7 +266,7 @@ function lightShadows(scene:THREE.Scene) {
       if (o.castShadow && (own<=small || within<=group)) {
         o.userData.shadow='sharp'
         closer.push({name:o.name,at:own,zone})
-      } else if (!o.castShadow && beyond!==undefined) farther.push({mesh:o,at:beyond,zone})
+      } else if (!o.castShadow && beyond!==undefined && !(o instanceof THREE.InstancedMesh)) farther.push({mesh:o,at:beyond,zone})
     }
     for (const child of o.children) visit(child,Math.min(within,own))
   }
@@ -196,8 +277,105 @@ function lightShadows(scene:THREE.Scene) {
   }
 }
 
+/**
+ * Phones: beyond `at` metres the versions for the distance of a square of `side` become one mesh, simplified again. The single ones
+ * then leave the first block, which stays in memory, for blocks of their own.
+ */
+/** What stands in the scene on its own, or in groups that only keep the parts of a model together. */
+function loose(scene:THREE.Object3D):THREE.Object3D[] {
+  const still=new THREE.Matrix4()
+  return scene.children.flatMap(o=>o instanceof THREE.Group && o.userData.range===undefined && o.userData.beyond===undefined && o.matrixWorld.equals(still)?loose(o):[o])
+}
+
+type Horizon={from:number, to:number, at:number, side:number, error:number, houses?:number}
+const horizons:Horizon[]=[{from:0,to:1000,at:900,side:1500,error:1},{from:700,to:1450,at:1500,side:2000,error:2,houses:0},
+  {from:1500,to:2000,at:3300,side:4000,error:4,houses:180}]
+/** `houses` is the least area in square metres of the blocks that stand for houses, which have levels of their own. */
+async function gather(scene:THREE.Scene,{from,to,at,side,error,houses}:Horizon) {
+  const groups=new Map<string,THREE.Mesh[]>(), centre=new THREE.Vector3()
+  for (const o of loose(scene)) {
+    const {range,beyond,zone}=o.userData as Condition&{zone?:THREE.Box3}
+    if (!(o instanceof THREE.Mesh) || o instanceof THREE.InstancedMesh || !(zone instanceof THREE.Box3) || range!==undefined || beyond===undefined || beyond<from || beyond>=to) continue
+    const attributes=Object.values((o.geometry as THREE.BufferGeometry).attributes)
+    // The ground has levels of its own.
+    if ((o.userData.boxes!==undefined)!==(houses!==undefined) || !attributes.every(a=>a instanceof THREE.BufferAttribute && a.array instanceof Float32Array) || o.material.userData.recipe?.some(([name]:[string])=>name==='terreno')) continue
+    zone.getCenter(centre)
+    const boxes=o.userData.boxes!==undefined, look=boxes?'case':plainLook(o)?.look??o.name+sameLook(o)
+    const key=[Math.floor(centre.x/side),Math.floor(centre.z/side),look].join('|')
+    if (!groups.has(key)) groups.set(key,[])
+    groups.get(key)!.push(o)
+  }
+  for (const meshes of groups.values()) {
+    const [first]=meshes, zone=new THREE.Box3(), group=new THREE.Group(), boxes=meshes.flatMap(mesh=>mesh.userData.boxes as Box[]|undefined??[])
+    if (meshes.length<2 && !boxes.length) continue
+    for (const mesh of meshes) zone.union(mesh.userData.zone)
+    const seen=boxes.filter(({ring})=>Math.abs(signedArea(ring))>=(houses??0)), walls=!boxes.length?plainLook(first)?.look:undefined
+    const far=boxes.length?horizon(seen,.75):await merged(walls?meshes.map(mesh=>plainly(mesh)):meshes,error)
+    group.userData={zone,range:at}
+    group.add(...meshes)
+    scene.add(group)
+    if (!far.index!.count) continue
+    const mesh=new THREE.Mesh(far,walls?looks[walls]:first.material)
+    Object.assign(mesh,{name:first.name,receiveShadow:first.receiveShadow,renderOrder:first.renderOrder})
+    mesh.userData={beyond:at,zone,...seen.length?{boxes:seen}:{}}
+    scene.add(mesh)
+  }
+}
+async function merged(meshes:THREE.Mesh[],error:number) {
+  const soup=bake(meshes)
+  return geometryOf(interpolable(meshes[0]) && soup.attributes.normal?await simplify(soup,error):soup)
+}
+
+/**
+ * Phones: a long row of balconies is one mesh, near as a whole as soon as one end is. In cells of `side` metres, those farther than `near`
+ * metres show a simplified version.
+ */
+const rows:Record<string,{side:number,near:number,error:number}>={details:{side:500/3,near:70,error:.12}}
+async function thin(scene:THREE.Scene) {
+  const found:THREE.Mesh[]=[]
+  scene.traverse(o=>{ if (o instanceof THREE.Mesh && o.name in rows && o.userData.range<=460 && o.userData.beyond===undefined && triangles(o.geometry)>4000 && interpolable(o)) found.push(o) })
+  for (const mesh of found) {
+    // The cells are cut in the coordinates of the world.
+    if (!mesh.parent!.matrixWorld.equals(new THREE.Matrix4())) continue
+    const {side,near,error}=rows[mesh.name], whole=bake([mesh]), {position}=whole.attributes, cells=new Map<string,number[]>()
+    for (let i=0;i<whole.index.length;i+=3) {
+      const [x,z]=[0,2].map(k=>[0,1,2].reduce((sum,j)=>sum+position.array[3*whole.index[i+j]+k],0)/3), key=Math.floor(x/side)+' '+Math.floor(z/side)
+      if (!cells.has(key)) cells.set(key,[])
+      cells.get(key)!.push(whole.index[i],whole.index[i+1],whole.index[i+2])
+    }
+    const {zone=new THREE.Box3().setFromBufferAttribute(new THREE.BufferAttribute(position.array,3)),range,shadow}=mesh.userData, group=new THREE.Group()
+    group.userData={zone,range}
+    const put=(soup:Soup,data:object,castShadow:boolean)=>{
+      const part=new THREE.Mesh(geometryOf(soup),mesh.material)
+      Object.assign(part,{name:mesh.name,castShadow,receiveShadow:mesh.receiveShadow,renderOrder:mesh.renderOrder,userData:data})
+      group.add(part)
+    }
+    for (const index of cells.values()) {
+      const cell=only(whole,index), box=new THREE.Box3(), at=new THREE.Vector3()
+      for (const i of cell.index) box.expandByPoint(at.fromArray(cell.attributes.position.array,3*i))
+      put(cell,{zone:box,range:near,...shadow?{shadow}:{}},mesh.castShadow)
+      const rough=await simplify(cell,error)
+      if (rough.index.length) put(rough,{zone:box,beyond:near},false)
+    }
+    mesh.parent!.add(group)
+    mesh.removeFromParent()
+  }
+}
+
 /** Called when the scene is complete, before `trim` and `compact`. */
 export async function distant(scene:THREE.Scene,mobile:boolean) {
   await models(scene,settings(mobile))
-  if (mobile) lightShadows(scene)
+  if (!mobile) return
+  for (const district of scene.children) if (district instanceof THREE.Group && district.userData.range>settings(mobile).reach) await models(district,{...settings(mobile),error:.75},3000)
+  // What stands in many copies and has no threshold, brackets and globes of lamps for the most part: to where it is a pixel and a half wide.
+  scene.updateMatrixWorld(true)
+  for (const mesh of loose(scene)) {
+    if (!(mesh instanceof THREE.InstancedMesh) || mesh.name==='Ponti' || mesh.userData.range!==undefined || mesh.userData.beyond!==undefined) continue
+    if (!mesh.geometry.boundingSphere) mesh.geometry.computeBoundingSphere()
+    mesh.computeBoundingBox()
+    mesh.userData={zone:mesh.boundingBox!.clone().applyMatrix4(mesh.matrixWorld),range:Math.min(600,Math.max(150,330*mesh.geometry.boundingSphere!.radius))}
+  }
+  lightShadows(scene)
+  await thin(scene)
+  for (const level of horizons) await gather(scene,level)
 }

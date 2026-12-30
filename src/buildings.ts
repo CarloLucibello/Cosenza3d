@@ -6,7 +6,7 @@ import { center, east, north, rende, west } from './areas.ts'
 import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, type Profile } from './palazzi.ts'
 import { panelUV, parapet, railing, solidPanel } from './parapetti.ts'
 import { addContext, type Block } from './context.ts'
-import { usaEdifici, type Balcone } from './prospetto.ts'
+import { usaEdifici, type Balcone, apertura, letteraAl, unpack } from './prospetto.ts'
 import { facadeDetails, type Front } from './segni.ts'
 import { distanzaRilievi, rilievi } from './rilievi.ts'
 
@@ -464,7 +464,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     }
   }
 
-  const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render')=>
+  const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render'|'remote')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
   const facade=cellAtlas(material(surface('palazzi'),'render'),!district), front=prospetti(mobile), perforated=prospetti(mobile,true)
   surface('insegne')
@@ -488,9 +488,11 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     parent.add(mesh)
   }
   // The relief of `fixtures` shows only within `close`, the plain boxes within `tall`, the eaves within `reach`.
-  const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
+  const reach=mobile?220:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
   const cells=[500,250,250/3]
   const near=distanzaRilievi(mobile), sectorsAt=near+(mobile?12:15)
+  const bare=600, remote=material(null,'remote')
+  remote.shadowSide=THREE.BackSide
   const reliefReach=mobile?{ask:50,drop:80}:{ask:100,drop:230}
   /**
    * Phones: the relief costs a hundred times the flat bays, so it comes in cells of 83 m. The walls around stay flat, in the largest squares
@@ -583,7 +585,12 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       const gate=district?{}:{zone,range:afar}
       // One draw for the whole block from afar, and the same walls for the shadow map at every distance.
       const whole=geometry(bays), name=`prospetti ${area.x} ${key}`
-      add('Prospetti',whole,front,{...gate,...detailed?{zone,beyond:sectorsAt}:{},...detailed && mobile?{block:name}:{}})
+      if (mobile) {
+        // On phones the bare walls take the wide shadow map at every distance, and the view from `bare` metres on.
+        add('Muri',geometry([bareWalls(bays)]),remote,{...gate,zone,beyond:bare,shadow:'wide'})
+        add('Prospetti',whole,front,{zone,range:bare,shadow:'sharp',...detailed?{beyond:sectorsAt,block:name}:{}})
+      }
+      else add('Prospetti',whole,front,{...gate,...detailed?{zone,beyond:sectorsAt}:{}})
       if (detailed) {
         const group=new THREE.Group()
         group.userData={zone,range:sectorsAt}
@@ -609,6 +616,43 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     if (!district && !zone.isEmpty()) addContext(scene,standIns.get(key)!,ground,area,{zone,beyond:afar},mobile,true)
   }
   facadeDetails(scene,notes,mobile,ground)
+}
+
+const pane=new THREE.Color(.1,.1,.105)
+/** Phones: the walls of the bays from where a window is under a pixel, one quad for each straight stretch, with the mean of wall and openings. */
+export function bareWalls(flat:Bays[]) {
+  const out=makeBatch()
+  type Stretch={from:number[], to:number[], low:number, high:number, color:THREE.Color, length:number, flip:boolean}
+  let open:Stretch|undefined
+  const near=(p:number[],q:number[])=>Math.hypot(p[0]-q[0],p[1]-q[1])<.02
+  const close=()=>{
+    if (!open) return
+    const {from:[ax,az],to:[bx,bz],low,high,color,length,flip}=open, c=color.multiplyScalar(1/length), side=flip?1:-1
+    quad(out,[ax,low,az],[bx,low,bz],[bx,high,bz],[ax,high,az],c,[side*(bz-az),0,side*(ax-bx)])
+    open=undefined
+  }
+  for (const {positions:p,uv,colors,bay} of flat) for (let v=0;v<p.length/3;v+=6) {
+    const foot=uv[2*v+3]===uv[2*v+1]?v+1:v+2, code=unpack(bay.slice(4*v,4*v+4)), {width,storey,floors,column,top,ground,groundHeight}=code
+    const from=[p[3*v],p[3*v+2]], to=[p[3*foot],p[3*foot+2]], ys=[0,1,2,3,4,5].map(k=>p[3*(v+k)+1]), low=Math.min(...ys), high=Math.max(...ys)
+    let dark='SAGHFX'.includes(ground)?.6*width*Math.min(2.6,groundHeight):ground==='.'?0:2.6
+    for (let j=0;j<floors;j++) { const a=apertura(letteraAl(column,top,code.exceptions,j),width,storey,j===0); if (a) dark+=a.width*(a.high-a.low) }
+    const length=Math.hypot(to[0]-from[0],to[1]-from[1]), color=new THREE.Color(colors[3*v],colors[3*v+1],colors[3*v+2]).lerp(pane,Math.min(.6,dark/Math.max(1,length*(high-low)))).multiplyScalar(length)
+    if (open) {
+      const {from:a,to:b}=open, l=Math.hypot(b[0]-a[0],b[1]-a[1]), straight=Math.abs((b[0]-a[0])*(to[1]-from[1])-(b[1]-a[1])*(to[0]-from[0]))<.03*l*length
+      if (straight && open.flip===code.flip && Math.abs(open.high-high)<.3 && (near(b,from) || near(a,to))) {
+        if (near(b,from)) open.to=to
+        else open.from=from
+        open.low=Math.min(open.low,low)
+        open.color.add(color)
+        open.length+=length
+        continue
+      }
+      close()
+    }
+    open={from,to,low,high,color,length,flip:code.flip}
+  }
+  close()
+  return out
 }
 
 type Bays=Sector['prospetti']

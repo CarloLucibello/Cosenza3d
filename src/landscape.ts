@@ -20,10 +20,10 @@ export type Sheet={ photo:string, area:Area, over?:Overlay[] }
  */
 type Level={ size:number, error:number, sink:number, from:number, bank:number }
 /**
- * Phones: the ground of the wide shadow map, never drawn. It hardly rises over the true one, by less than the bias of the light, or it would
- * shade it, and it may sink by two texels.
+ * Phones: the ground of the wide shadow map, never drawn. It lies `under` metres lower, so that a coarse surface hardly rises over the true one,
+ * by less than the bias of the light, or it would shade it.
  */
-const shade:Level={ size:block, error:2, sink:2, from:Infinity, bank:Infinity }, rise=.25
+const shade:Level={ size:block, error:2, sink:2, from:Infinity, bank:Infinity }, under=1.75, rise=.25
 
 /** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
@@ -32,7 +32,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   // and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
   // shading of the full one up to 800 m, where it would show as dark outlines. The desktop keeps blocks and tiles.
   const levels:Level[]=mobile
-    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity}]
+    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity},{size:2*tile,error:7,sink:6,from:2000,bank:Infinity}]
     : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
   for (const size of [tile,block,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size
@@ -322,7 +322,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
             // The other stretches of river have no bank cells, but the ground must not rise over their water: the bed is 1.2 m deep.
             up[j]=near && damp[calmRow+((col+c)>>2)] && wet!(xs[col+c],zs[z])?Math.min(bound,.7):bound
             down[j]=Math.min(bound,sink)
-            if (from===Infinity) { up[j]=rise; down[j]=sink }
+            if (from===Infinity) { up[j]=under+rise; down[j]=sink }
           }
         }
         // The cells of other sheets are left empty, and those of the river banks all stay.
@@ -390,6 +390,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         const indices=simplified(key,col,row,shade)
         if (!indices.length) continue
         const mesh=add(key,indices,scene)
+        mesh.position.y=-under
         mesh.castShadow=true
         mesh.receiveShadow=false
         mesh.userData={beyond:Infinity,shadow:'wide'}

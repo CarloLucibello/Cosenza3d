@@ -58,6 +58,12 @@ const spots=`
   }
 `
 const ageing={
+  // Phones, beyond some 400 m: of all the surfaces only the large stains are left.
+  remote:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    vec2 wall=n.y>max(n.x,n.z)?vSpot.xz:vec2(n.x>n.z?vSpot.z:vSpot.x,vSpot.y);
+    float worn=patches(wall*vec2(.48,.16))*.5+patches(wall*vec2(.095,.12)+17.)*.5;
+    diffuseColor.rgb*=mix(vec3(.79,.76,.72),vec3(1.15,1.14,1.11),worn);`,
   hedge:`
     vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
     vec2 p=vSpot.xz+vSpot.y*vec2(.73,.65);
@@ -178,6 +184,9 @@ const ageing={
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.93,.86,.77)*block,bare*(1.-smoothstep(.25,.8,fwidth(course.y))));
     #endif`,
 }
+
+/** The mean that each surface gives to its colour, over that of `remote`: what a wall seen from afar must be multiplied by to look the same. */
+export const mean:Partial<Record<keyof typeof ageing,number>>={plaster:1,render:1.02,bank:.95,stone:1,brick:1.02,conci:.97,courses:.88}
 
 // What the shader of the tiles makes of white on average.
 export const plainTile=new THREE.Color(.5,.37,.28)
