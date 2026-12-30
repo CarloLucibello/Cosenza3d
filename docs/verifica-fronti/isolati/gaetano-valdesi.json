@@ -1,0 +1,71 @@
+{
+  "id": "gaetano-valdesi",
+  "controllo": [],
+  "foto": [
+    {
+      "id": "chiesa-di-san-gaetano-cosenza-01",
+      "sha256": "5addbf2dadf2e5c646741a6a7583d5e7199138e0df46a62d8f655b088c2a5224",
+      "size": [1280, 1707],
+      "camera": { "pose": [174.47, 242.66, -136.04, 92.46, 16.39], "fov": 43.58, "roll": 4.18 }
+    },
+    {
+      "id": "chiesa-di-san-gaetano-cosenza-02",
+      "sha256": "29dab9fc91c6e19e9e6fc6003880bd972ceab092dd1701921fa20b3e8f896059",
+      "size": [1280, 960],
+      "camera": { "pose": [174.54, 242.8, -130.41, 98.35, 17.01], "fov": 54.82, "roll": -1.24 }
+    },
+    {
+      "id": "palazzo-valdesi-cosenza-01",
+      "sha256": "02ded5d528b1db2525f10703339a8bfb7a7c46095397b1085403c13bd0553eb2",
+      "size": [1280, 960],
+      "camera": { "pose": [-120.5, 234.32, -197.32, 242.1, 6.55], "fov": 22.03, "roll": 0.38 }
+    },
+    {
+      "id": "palazzo-valdesi-cosenza-02",
+      "sha256": "29ff85e93426a947e38a2947f8652ed9d83bed07e2cc2918b507e0892ebcb380",
+      "size": [1280, 1707],
+      "camera": { "pose": [-121.91, 234.01, -188.32, 248.86, 10.82], "fov": 34.84, "roll": -0.47 }
+    }
+  ],
+  "fronti": [
+    {
+      "id": "gaetano-chiesa-scala",
+      "nome": "San Gaetano · chiesa dalla scala",
+      "sagoma": "fcc7662e4a8c46dd-2:3",
+      "lato": 1,
+      "foto": "chiesa-di-san-gaetano-cosenza-01",
+      "tolleranzaPx": 30,
+      "guide": [[254.2, [447, 697], [985, 507]], [252.4, [432, 821], [980, 630]]]
+    },
+    {
+      "id": "gaetano-chiesa-piazza",
+      "nome": "San Gaetano · chiesa dalla piazza",
+      "sagoma": "fcc7662e4a8c46dd-2:3",
+      "lato": 1,
+      "foto": "chiesa-di-san-gaetano-cosenza-02",
+      "tolleranzaPx": 15,
+      "guide": [[254.2, [300, 424], [474, 326]], [252.4, [295, 480], [474, 380]]],
+      "scala": { "sagoma": "fcc7662e4a8c46dd-1:17", "lato": 1, "pixel": [[1060, 385], [1270, 454]], "tolleranzaM": 1, "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa" }
+    },
+    {
+      "id": "valdesi-lungofiume",
+      "nome": "Palazzo Valdesi · dal lungofiume",
+      "sagoma": "1e59338205cb419e-0:2",
+      "lato": 0,
+      "foto": "palazzo-valdesi-cosenza-01",
+      "tolleranzaPx": 15,
+      "guide": [[245.9, [427, 219], [914, 212]], [243.75, [427, 317], [911, 310]]],
+      "scala": { "sagoma": "33b96d90cbf641c1-0:2", "lato": 0, "pixel": [[0, 370], [200, 467.5]], "tolleranzaM": 0.5, "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa" }
+    },
+    {
+      "id": "valdesi-piazza",
+      "nome": "Palazzo Valdesi · dalla piazza",
+      "sagoma": "1e59338205cb419e-0:2",
+      "lato": 0,
+      "foto": "palazzo-valdesi-cosenza-02",
+      "tolleranzaPx": 18,
+      "guide": [[245.9, [483, 686], [1077, 682]], [243.75, [483, 806], [1069, 802]]],
+      "scala": { "sagoma": "33b96d90cbf641c1-0:2", "lato": 0, "pixel": [[0, 962], [73, 1018]], "tolleranzaM": 0.5, "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa" }
+    }
+  ]
+}

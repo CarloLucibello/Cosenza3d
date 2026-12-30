@@ -19,19 +19,22 @@ select,button{display:block;color:inherit;background:white;font:inherit;font-siz
 select{margin-top:5px}
 :focus-visible{outline:3px solid #ab4900;outline-offset:3px}
 main{display:grid;grid-template-columns:1.15fr 1fr;gap:18px}
+#riprese{grid-column:1/-1}
 section{min-width:0;background:#fff;border:1px solid #d5dad6;border-radius:14px;padding:clamp(16px,2.4vw,26px)}
 section>*+*,#dettaglio>*+*,footer{margin-top:16px}
 #plano{width:100%;display:block;aspect-ratio:1.45;border-radius:8px;background:#f2f1e9}
-polygon{fill:#dadfdc;stroke:#b4c0bf;stroke-width:1;vector-effect:non-scaling-stroke}
+#plano polygon{fill:#dadfdc;stroke:#b4c0bf;stroke-width:1;vector-effect:non-scaling-stroke}
 line{stroke:#72818a;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
 line[data-i]{cursor:pointer}
 line.conFoto{stroke:#007773}
+line.indicativo{stroke:#a07b1c}
 line.selezionato{stroke:#bc430b;stroke-width:7}
 line.asse{stroke:#364454;stroke-width:2;stroke-dasharray:6 5}
 text{fill:#213841;font-weight:700;text-anchor:middle;paint-order:stroke;stroke:#fff;stroke-width:.4}
 nav{gap:6px}
 button{min-width:44px;font-variant-numeric:tabular-nums}
 button.conFoto{background:#e2f5ef;color:#075c59;border-color:#50958b}
+button.indicativo{background:#faf2dc;color:#6b500b;border-color:#c9a94f}
 button[aria-pressed=true]{background:#ab3e0e;border-color:#ab3e0e;color:#fff}
 .legenda{column-gap:18px;row-gap:4px;font-size:13px}
 .legenda span:before{content:"";display:inline-block;width:11px;height:11px;background:var(--col);margin-right:6px;border-radius:2px}
@@ -45,10 +48,16 @@ button[aria-pressed=true]{background:#ab3e0e;border-color:#ab3e0e;color:#fff}
 code,a{overflow-wrap:anywhere}
 code{font-size:13px}
 a{color:#006863}
-#fonti{font-size:14px}
-#fonti a{display:flex;align-items:center;gap:12px;margin-top:12px}
-#fonti .griglia{flex:0 0 84px;gap:1px}
-#fonti .griglia i{border-radius:0;aspect-ratio:1.55}
+#fonti{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;align-items:start}
+figure{margin:0;font-size:14px}
+figure svg{display:block;width:100%;border-radius:8px}
+figure polygon{fill:none;stroke:#fff;stroke-opacity:.55;stroke-width:1;vector-effect:non-scaling-stroke}
+figure .una{fill:#85c9bf;fill-opacity:.35}
+figure .due{fill:#006863;fill-opacity:.45}
+figure .bordo{stroke:#ff6a1f;stroke-opacity:1;stroke-width:3}
+figure .indicativa .bordo{stroke-dasharray:9 7}
+figcaption{margin-top:8px}
+figcaption>*{display:block}
 #estremi{display:block}
 details{margin-top:16px;padding:14px 18px;background:white;border-radius:10px}
 summary{cursor:pointer;font-weight:600}
@@ -67,7 +76,7 @@ summary{cursor:pointer;font-weight:600}
     <div class="riga"><h2 id="luogo"></h2><small>Nord ↑</small></div>
     <p id="totale" class="nota"></p>
     <svg id="plano" aria-label="Tratto da A a B e lati degli edifici. Seleziona un lato dai pulsanti sotto la pianta."></svg>
-    <div class="legenda"><span style="--col:#bc430b">Selezionato</span><span style="--col:#007773">Con viste</span><span style="--col:#72818a">Senza viste</span></div>
+    <div class="legenda"><span style="--col:#bc430b">Selezionato</span><span style="--col:#007773">Posa misurata</span><span style="--col:#a07b1c">Posa indicativa</span><span style="--col:#72818a">Senza viste</span></div>
     <p class="nota">Scegli un fronte sulla pianta o in ordine da A a B.</p>
     <nav id="elenco" aria-label="Fronti del tratto"></nav>
     <small id="estremi"></small>
@@ -81,8 +90,12 @@ summary{cursor:pointer;font-weight:600}
       <div class="legenda"><span style="--col:#006863">Più foto</span><span style="--col:#85c9bf">Una foto</span><span style="--col:#e6e9e9">Nessuna</span></div>
       <div id="compito"><strong>Prossima ripresa</strong><p id="ripresa"></p></div>
       <div><b id="tipo"></b><br><code id="file"></code></div>
-      <div id="fonti"></div>
     </div>
+  </section>
+  <section id="riprese">
+    <h2>Il muro nelle foto</h2>
+    <p class="nota">Il bordo arancione deve seguire gli spigoli e la gronda del muro selezionato.</p>
+    <div id="fonti"></div>
   </section>
 </main>
 <details id="vicini">
@@ -90,7 +103,7 @@ summary{cursor:pointer;font-weight:600}
   <p class="nota">Foto del catalogo associate a una sagoma o a un soggetto vicino, da controllare prima di organizzare altre riprese. Non contribuiscono alle griglie di questo tratto.</p>
   <ul id="altre"></ul>
 </details>
-<footer class="nota">Proiezione indicativa dalle inquadrature del gioco, da verificare sulle foto. La griglia mostra il muro intero visto dalla strada. Le celle vuote possono dipendere anche da foto senza posa o fuori soglia. Nessuna misura viene applicata.</footer>
+<footer class="nota">La griglia mostra il muro intero visto dalla strada e conta solo le foto con posa misurata. Alberi, auto e tende non sono considerati: controlla sempre la foto. Nessuna misura viene applicata al gioco.</footer>
 <script type="application/json" id="dati"><!-- dati --></script>
 <script>
 const el = id => document.getElementById(id)
@@ -100,12 +113,13 @@ const numero = i => String(i + 1).padStart(2, '0')
 const mappa = el('plano')
 let lati, scelta
 
-function disegna(tag, attributi) {
+function disegna(tag, attributi, padre = mappa) {
   const elemento = document.createElementNS(mappa.namespaceURI, tag)
   for (const [k,v] of Object.entries(attributi)) elemento.setAttribute(k, v)
-  mappa.append(elemento)
+  padre.append(elemento)
   return elemento
 }
+const stato = l => l.foto.length ? 'conFoto' : l.indicative.length ? 'indicativo' : ''
 
 function pianta({ da, a, sagome }) {
   mappa.replaceChildren()
@@ -119,7 +133,7 @@ function pianta({ da, a, sagome }) {
   const linea = ([x1, y1], [x2, y2], classe) => disegna('line', { x1, y1, x2, y2, class: classe })
   linea(da, a, 'asse')
   for (const [i, l] of lati.entries()) {
-    const lineaMuro = linea(l.da, l.a, l.foto.length ? 'conFoto' : '')
+    const lineaMuro = linea(l.da, l.a, stato(l))
     lineaMuro.dataset.i = i
     lineaMuro.onclick = () => mostra(i)
   }
@@ -136,22 +150,58 @@ function griglia(nodo, celle) {
   }
 }
 
-function collegamento(id, vista) {
-  const fonte = fonti[id], link = document.createElement('a')
-  link.href = fonte.url
+function collegamento(id) {
+  const { url, autore, licenza, data, tipoData } = fonti[id], link = document.createElement('a')
+  link.href = url
   link.target = '_blank'
   link.rel = 'noreferrer'
-  if (vista) {
-    const mini = document.createElement('span'), celle = Array(60).fill(0)
-    mini.className = 'griglia'
-    mini.setAttribute('aria-hidden', 'true')
-    for (const [i,j] of vista.celle) celle[6*i+j] = 2
-    griglia(mini, celle)
-    link.append(mini)
-  }
-  const nome = vista ? vista.id + ' · ' + vista.celle.length + ' celle' : id
-  link.append([nome, fonte.autore, fonte.data && fonte.tipoData + ' ' + fonte.data].filter(Boolean).join(' · '))
+  link.append([id, autore, licenza, data && tipoData + ' ' + data].filter(Boolean).join(' · '))
   return link
+}
+
+// Il muro ripassato sulla foto: se il bordo cade altrove, la posa è da correggere.
+function sovrapponi(svg, { size: [w, h], H, lunghezza, basso, alto, celle, misurata }, conteggi, file) {
+  svg.setAttribute('viewBox', [0, 0, w, h].join(' '))
+  svg.style.maxWidth = 640 * w / h + 'px'
+  disegna('image', { href: file, width: w, height: h, preserveAspectRatio: 'none' }, svg)
+  const gruppo = disegna('g', { class: misurata ? '' : 'indicativa' }, svg)
+  const pixel = (i, j) => {
+    const x = i * lunghezza / 10, y = basso + j * (alto - basso) / 6
+    const [u, v, d] = [0, 3, 6].map(r => H[r] * x + H[r+1] * y + H[r+2])
+    return d > 0 ? [u / d, v / d] : null
+  }
+  const riquadro = (i, j, n, m, classe) => {
+    const punti = [[i, j], [i+n, j], [i+n, j+m], [i, j+m]].map(p => pixel(...p))
+    if (punti.every(Boolean)) disegna('polygon', { points: punti.join(' '), class: classe }, gruppo)
+  }
+  for (const [i, j] of celle) riquadro(i, j, 1, 1, conteggi[6*i+j] >= 2 ? 'due' : misurata ? 'una' : '')
+  riquadro(0, 0, 10, 6, 'bordo')
+}
+
+function figura(id, vista, conteggi) {
+  const riga = document.createElement('figure'), didascalia = document.createElement('figcaption'), testo = document.createElement('span')
+  const { file } = fonti[id]
+  if (file) {
+    const svg = document.createElementNS(mappa.namespaceURI, 'svg')
+    svg.setAttribute('role', 'img')
+    svg.setAttribute('aria-label', 'Il muro selezionato sulla foto ' + id)
+    sovrapponi(svg, vista, conteggi, file)
+    riga.append(svg)
+  } else {
+    const mini = document.createElement('div'), celle = Array(60).fill(0), comando = document.createElement('code')
+    mini.className = 'griglia'
+    for (const [i, j] of vista.celle) celle[6*i+j] = 1
+    griglia(mini, celle)
+    comando.textContent = 'npm run riferimenti -- --scarica ' + id
+    didascalia.append('Per vedere la foto con il muro disegnato scaricala e ripeti il comando.', comando)
+    riga.append(mini)
+  }
+  testo.textContent = vista.misurata
+    ? 'Posa misurata · ' + vista.celle.length + ' celle su 60'
+    : 'Posa indicativa' + (vista.id === id ? '' : ' (' + vista.id + ')') + ' · il muro può cadere spostato di metri'
+  didascalia.append(testo, collegamento(id))
+  riga.append(didascalia)
+  return riga
 }
 
 function mostra(i) {
@@ -160,28 +210,28 @@ function mostra(i) {
   for (const pulsante of el('elenco').children) pulsante.setAttribute('aria-pressed', Number(pulsante.dataset.i) === i)
   for (const lato of mappa.querySelectorAll('[data-i]')) lato.classList.toggle('selezionato', Number(lato.dataset.i) === i)
   el('dettaglio').hidden = !muro
+  el('riprese').hidden = !muro || !stato(muro)
   el('fronte').textContent = muro ? 'Fronte ' + numero(i) + ' · ' + metri(muro.larghezzaM) : 'Nessun lato candidato su questo tratto'
   if (!muro) return
-  const { id, lato, celle, foto, coperte, comuni, ripresa, destinazione } = muro
+  const { id, lato, celle, foto, indicative, viste, coperte, comuni, ripresa, destinazione } = muro
   el('riferimento').textContent = 'Sagoma ' + id + ' · lato ' + lato
-  el('numeri').textContent = foto.length + ' foto · ' + coperte + ' celle su 60 · ' + comuni + ' in comune'
+  el('numeri').textContent = foto.length + (foto.length === 1 ? ' foto misurata · ' : ' foto misurate · ') + coperte + ' celle su 60 · ' + comuni + ' in comune'
   el('celle').setAttribute('aria-label', el('numeri').textContent)
   griglia(el('celle'), celle)
   el('ripresa').textContent = ripresa
   el('tipo').textContent = ({ generico: 'Prospetto generico', dedicato: 'Modello dedicato', negozi: 'Fronte commerciale' })[destinazione.tipo] ?? 'Da verificare · ' + destinazione.tipo
   el('file').textContent = destinazione.file ?? ''
-  el('fonti').textContent = foto.length ? 'Fonti del catalogo' : 'Nessuna vista associata a questa soglia.'
-  for (const id of foto) el('fonti').append(collegamento(id, muro.viste[id]))
+  el('fonti').replaceChildren(...[...foto, ...indicative].map(id => figura(id, viste[id], celle)))
 }
 
 function aggiorna(mantieni) {
   const t = schede[el('tratto').selectedIndex]
   lati = t.soglie[el('soglia').value]
-  const conViste = lati.filter(l => l.foto.length).length
+  const conta = s => lati.filter(l => stato(l) === s).length
   el('luogo').textContent = t.nome + ' · ' + metri(t.lunghezzaM)
-  el('totale').textContent = lati.length + ' lati candidati · ' + conViste + ' con viste · ' + (lati.length - conViste) + ' senza viste'
+  el('totale').textContent = lati.length + (lati.length === 1 ? ' lato candidato · ' : ' lati candidati · ') + conta('conFoto') + ' con posa misurata · ' + conta('indicativo') + ' con posa indicativa · ' + conta('') + ' senza viste'
   el('estremi').textContent = 'A (' + t.da.join(', ') + ') → B (' + t.a.join(', ') + ') · metri locali'
-  const associate = new Set(lati.flatMap(l => l.foto))
+  const associate = new Set(lati.flatMap(l => Object.keys(l.viste)))
   const altre = t.vicini.filter(v => !associate.has(v.foto))
   el('vicini').hidden = !altre.length
   el('quante').textContent = 'Altri riferimenti da controllare · ' + altre.length
@@ -197,12 +247,12 @@ function aggiorna(mantieni) {
     const b = document.createElement('button')
     b.dataset.i = i
     b.textContent = numero(i)
-    b.setAttribute('aria-label', 'Fronte ' + numero(i) + ', ' + l.foto.length + ' foto')
-    if (l.foto.length) b.className = 'conFoto'
+    b.setAttribute('aria-label', 'Fronte ' + numero(i) + ', ' + l.foto.length + ' foto misurate, ' + l.indicative.length + ' indicative')
+    b.className = stato(l)
     b.onclick = () => mostra(i)
     el('elenco').append(b)
   }
-  mostra(mantieni ? scelta : Math.max(0, lati.findIndex(l => l.foto.length)))
+  mostra(mantieni ? scelta : Math.max(0, lati.findIndex(stato)))
 }
 
 for (const t of schede) el('tratto').add(new Option(t.nome))

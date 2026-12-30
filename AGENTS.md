@@ -17,6 +17,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | `npm run facciate` | Ricava le aperture di un muro dalle foto, le fa correggere e le esporta per il generatore. [Guida](docs/facciate.md) |
 | `npm run metro` | Cattura le viste fisse su cui si giudicano gli strati e prepara la prova alla cieca. [Guida](docs/strati/README.md) |
 | `npm run isolati` | Controlla più tratti nella stessa foto e prepara le schede in cache. [Guida](docs/verifica-fronti/isolati/README.md) |
+| `npm run foto-citta` | Mostra quali parti di una strada sono già nelle foto, che cosa riprendere e quale file disegna ogni muro. [Guida](docs/foto-citta/README.md) |
 | `npm run build` | Controlla i tipi e genera il sito statico in `dist/`. |
 | `npm run preview` | Serve via HTTP il contenuto di `dist/`. |
 | `npm run check:site` | Collauda le pagine del sito su desktop e touch dopo la build. |

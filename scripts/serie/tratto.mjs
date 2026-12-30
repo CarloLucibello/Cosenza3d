@@ -1,17 +1,9 @@
 import { parete } from '../facciate/geometria.mjs'
+import { occupato } from '../facciate/spigoli.mjs'
 import { dist as distanza } from '../../src/geo.ts'
 
 const prodotto = (a, b) => a[0] * b[0] + a[1] * b[1]
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0]
-
-function interno(p, ring) {
-  let dentro = false
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const [x, z] = ring[i], [u, v] = ring[j]
-    if ((z > p[1]) !== (v > p[1]) && p[0] < (u - x) * (p[1] - z) / (v - z) + x) dentro = !dentro
-  }
-  return dentro
-}
 
 function proiezione(p, { da, a }) {
   const delta = [a[0] - da[0], a[1] - da[1]], lunghezza2 = prodotto(delta, delta)
@@ -33,7 +25,8 @@ export function riferimentiVicini(tratto, lati, lavoro) {
   return vicini
 }
 
-function attraversa(da, a, ring) {
+/** Il segmento passa dentro la sagoma, in pianta. */
+export function attraversa(da, a, ring) {
   const d = [a[0] - da[0], a[1] - da[1]], ts = [0, 1], eps = 1e-10
   for (let i = 0; i < ring.length; i++) {
     const p = ring[i], q = ring[(i + 1) % ring.length], e = [q[0] - p[0], q[1] - p[1]], denom = cross(d, e)
@@ -45,7 +38,7 @@ function attraversa(da, a, ring) {
   for (let i = 1; i < ts.length; i++) {
     if (ts[i] - ts[i - 1] < eps) continue
     const t = (ts[i] + ts[i - 1]) / 2
-    if (interno([da[0] + d[0] * t, da[1] + d[1] * t], ring)) return true
+    if (occupato([{ ring }], [da[0] + d[0] * t, da[1] + d[1] * t])) return true
   }
   return false
 }

@@ -1,6 +1,6 @@
 # Quanta città possiamo già leggere dalle foto?
 
-[Proposta per la pipeline](README.md) · Catalogo del [30 dicembre 2026](https://github.com/CarloLucibello/Cosenza3d/tree/362fd26c9fe1c6e7e7787fb3dd31e87a692cbecc/docs/riferimenti) · Solo riferimenti pubblici. I due esperimenti usano campioni diversi. Nessuna misura entra nel gioco.
+[Guida alla pipeline](README.md) · Catalogo del [30 dicembre 2026](https://github.com/CarloLucibello/Cosenza3d/tree/362fd26c9fe1c6e7e7787fb3dd31e87a692cbecc/docs/riferimenti) · Solo riferimenti pubblici. Ogni prova usa un campione diverso. Nessuna misura entra nel gioco.
 
 ## 1. Copertura nominale
 
@@ -44,41 +44,118 @@ Le 59 coppie confermate con lo stesso soggetto riguardano 53 immagini distinte. 
 
 Abbiamo scelto i controlli dopo aver visto degli errori. Le coppie lontane sono un controllo imperfetto e le soglie vanno provate su altre strade. Un piano comune può essere un’insegna, la chiesa sullo sfondo o una superficie diversa da quella che interessa. Questi risultati non misurano precisione, profondità, scala né velocità di aggiornamento.
 
-## 3. Dove cadono le viste già disponibili nel gioco?
+## 3. Che cosa mostrano le viste già disponibili?
 
-Per 73 delle 532 foto abbiamo 76 inquadrature di confronto. Usiamo la posa e la risoluzione **del gioco** come approssimazione. Per ogni inquadratura [cerchiamo](../../scripts/serie/analisi.mjs) gli edifici entro 60 m e 65° dall’asse, con lati esterni lunghi almeno 5 m e alti almeno 2 m. Su una griglia 10 × 6 contiamo i centri che cadono nell’immagine, con lo stesso edificio in primo piano nel settore angolare orizzontale e una risoluzione di 6 cm/px o migliore su entrambi gli assi. La stima può sbagliare lato e trascura ostacoli come alberi, ponteggi e tende.
+Per 73 delle 532 foto abbiamo 76 viste: 7 con [posa misurata](README.md#posa-misurata-o-indicativa), 69 con l’inquadratura usata per confrontare il gioco. Per ognuna cerchiamo gli edifici entro 60 m e 65° dall’asse, con lati esterni lunghi almeno 5 m e alti almeno 2 m. Ogni lato è diviso in 10 × 6 celle. Ne contiamo i centri che cadono nell’immagine, senza altri edifici né un’altra ala dello stesso edificio davanti in pianta, con 6 cm per pixel o meglio su entrambi gli assi. Alberi, ponteggi e tende non sono considerati.
 
-La prima prova della [#156](https://github.com/CarloLucibello/Cosenza3d/issues/156) limitava la ricerca ai cinque edifici meglio classificati per foto, come nella lettura delle serie. Questi sono i risultati ripetibili in `risultati.primiCinque`.
+La lettura delle serie cerca fra i cinque edifici meglio classificati per foto, la [scheda di strada](README.md#scheda-di-strada) fra tutti.
 
-| Minimo 12 punti su 60 | Foto | Coppie foto–lato | Lati distinti | In almeno due foto |
+| Almeno 12 celle su 60 | Foto | Coppie foto–lato | Lati distinti | In almeno due foto |
 |---|---:|---:|---:|---:|
-| Tutte le ipotesi | 45 | 92 | 75 | 15 |
-| Su sagome non indicate dai tag frontali o di scorcio della foto | 21 | 38 | 32 | 6 |
-| Ammessi dal filtro generico, tutti fuori da quei tag | 10 | 13 | 12 | **1** |
+| Tutti i lati, primi cinque edifici | 45 | 95 | 77 | 16 |
+| Tutti i lati, tutti gli edifici | 45 | 100 | 81 | 17 |
+| Su sagome non indicate dai tag della foto, primi cinque | 21 | 39 | 33 | 6 |
+| Su sagome non indicate dai tag della foto, tutti | 22 | 43 | 36 | 7 |
+| Ammessi dal filtro generico, in entrambi i casi | 10 | 13 | 12 | **1** |
 
-Una coppia foto–lato conta una volta anche se esistono più inquadrature. Alzando il minimo a 24 punti restano 56 lati, di cui 22 fuori dai tag e 7 generici. **Nessuno dei sette** ricorre in due foto. I lati sono quelli delle sagome, che non coincidono sempre con i prospetti architettonici.
+Una coppia foto–lato conta una volta anche con più viste. Con almeno 24 celle restano 64 lati, di cui 10 in almeno due foto. I generici sono 7 e **nessuno** ricorre in due foto. I lati sono quelli delle sagome, che non coincidono sempre con i prospetti architettonici.
 
-La [scheda di strada](README.md#scheda-di-strada) considera **tutti** gli edifici nel cono di ricerca. Alla soglia di 12 celle le associazioni passano da 92 a 96, i lati da 75 a 78 e quelli ripetuti da 15 a 16. Con 24 celle rimangono 57 lati, di cui 11 ripetuti. Il numero di lati generici resta invariato a entrambe le soglie. Il campo `ordine` indica la posizione dell’edificio nella graduatoria di quella vista.
+### Quanto sbagliano le inquadrature del gioco?
 
-### Due foto, due decisioni a San Gaetano
+Sulle sette foto con posa misurata possiamo confrontare le due fotocamere.
 
-Le viste `gaetano-scala` e `gaetano-piazza` si allineano con 75 e 55 corrispondenze nei due sensi sull’immagine intera. Le celle previste su ciascun muro raccontano una storia diversa.
+| Foto | Distanza fra le due | Muri: gioco · misura · comuni | Celle: gioco · misura · comuni |
+|---|---:|---:|---:|
+| San Gaetano, dalla scala | 16,6 m | 2 · 3 · 2 | 74 · 133 · 74 |
+| San Gaetano, dalla piazza | 7,2 m | 4 · 4 · 4 | 161 · 141 · 106 |
+| Palazzo Valdesi, dalla piazza | 21,3 m | 1 · 1 · 1 | 60 · 60 · 60 |
+| Palazzo Valdesi, dal lungofiume | 22,1 m | 1 · 1 · 1 | 60 · 60 · 60 |
+| Piazza Bilotti, da sud | 16,2 m | 2 · 3 · 2 | 54 · 161 · 54 |
+| Torre di Piazza Kennedy | 0 | 2 · 4 · 2 | 30 · 149 · 24 |
+| Clinica Santoro | 0 | 3 · 3 · 3 | 125 · 125 · 125 |
+| **Totale** | | **15 · 19 · 15** | **564 · 829 · 503** |
 
-| Superficie | Celle in comune | Decisione proposta |
-|---|---:|---|
-| Chiesa, `fcc7662e4a8c46dd-2:3` lato 1 | 58 / 60 | Verificare il modello dedicato prima di proporre ritocchi |
-| Palazzo a fianco, `fcc7662e4a8c46dd-0:1` lato 2 | 3 / 60 | Chiedere una frontale del palazzo con lo spigolo e l’attacco a terra |
+**In queste foto il muro è sempre quello giusto, la parte visibile no.** Le inquadrature del gioco indicano 15 muri, tutti presenti. Ne saltano quattro e trovano 503 delle 829 celle visibili. A Kennedy e alla Santoro la posa misurata parte dalla posizione del gioco, quindi lo zero non è una conferma. Sono esclusi i muri su cui le guide smentiscono la posa.
 
-Per il palazzo uno scatto copre 15 celle, l’altro 25. Delle 37 celle complessive le tre in comune sono tutte sulla stessa verticale. Questo non basta a confermare le larghezze. Entrambi gli scatti sono del 2022, [prima dei lavori](../places/fronti-storici.md#san-gaetano). Serve una verifica attuale delle finiture.
+Lo spostamento si vede ancora meglio proiettando sul muro lo stesso dettaglio, come lo spigolo di una finestra, da due foto diverse.
+
+| Muro | Dettagli | Distanza con le camere del gioco | Con le pose misurate |
+|---|---:|---:|---:|
+| San Gaetano, casa a sinistra | 11 | 10,9 m, fino a 14,2 | 5 cm, fino a 13 |
+| San Gaetano, chiesa | 7 | 11,5 m, fino a 14,2 | 9 cm, fino a 18 |
+| San Gaetano, casa a destra | 10 | 7,2 m, fino a 8,8 | 5 cm, fino a 9 |
+| Palazzo Valdesi, metà sinistra | 8 | 5,5 m, fino a 7,3 | 2 cm, fino a 3 |
+| Palazzo Valdesi, metà destra | 8 | 3,9 m, fino a 4,9 | 1 cm, fino a 2 |
+
+Il primo valore è la mediana. Gli stessi dettagli sono serviti a calcolare le pose: provano che le due foto sono coerenti fra loro, non che la posa sia [giusta](#come-sono-state-misurate-le-quattro-pose). Un [test](../../tests/foto-pose.test.mjs) ripete il controllo sui tre muri senza guide nel manifesto.
+
+### Due foto, tre muri a San Gaetano
+
+| Muro della [scheda](README.md#scheda-di-strada) | Dalla scala | Dalla piazza | In comune | Che cosa fare |
+|---|---:|---:|---:|---|
+| 05 · Casa a sinistra, prospetto generico, `fcc7662e4a8c46dd-0:1` lato 2 | 31 | 22 | **22** | Misurare la parte destra. Riprendere i primi 10,4 m da sinistra |
+| 06 · Chiesa, modello dedicato, `fcc7662e4a8c46dd-2:3` lato 1 | 60 | 19 | **19** | Correggere le quote del modello, come si vede sotto |
+| 07 · Casa a destra, modello dedicato, `fcc7662e4a8c46dd-2:5` lato 0 | 42 | 60 | **42** | Controllare finiture e aperture attuali |
+
+Con le inquadrature del gioco le celle comuni risultano 3 sulla casa a sinistra e 58 sulla chiesa. Il consiglio si rovescia: la casa sembra da rifotografare e la chiesa già pronta. Entrambi gli scatti sono del 2022, [prima dei lavori](../places/fronti-storici.md#san-gaetano), quindi le finiture vanno verificate.
+
+### Che cosa si vede con la camera giusta
+
+![Foto, gioco dalla stessa fotocamera e sovrapposizione. In alto San Gaetano, in basso Palazzo Valdesi.](../volo/camera-misurata.jpg)
+
+A sinistra le foto di Superchilum, [San Gaetano](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_01.jpg) e [Palazzo Valdesi](https://commons.wikimedia.org/wiki/File:Palazzo_Valdesi,_Cosenza_02.jpg), al centro il gioco dalla stessa fotocamera, a destra le due immagini sovrapposte. Originali e immagine derivata [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+A Palazzo Valdesi spigoli, arco e portone coincidono. Restano visibili le differenze vere: tetto, larghezza delle finestre, aiuola. A San Gaetano coincidono spigoli, rosone e soglia, ma nel gioco la gronda è **1,5 m troppo bassa** e la porta **1,1 m troppo alta**.
+
+| Quota sulla chiesa, in metri | Dalla scala | Dalla piazza | Nel gioco | Differenza |
+|---|---:|---:|---:|---:|
+| Colmo del timpano | 261,3 | 261,4 | 260,6 | −0,7 |
+| Gronda, media dei due spigoli | 258,9 | 258,9 | 257,4 | −1,5 |
+| Centro del rosone | 255,8 | 255,8 | 255,6 | −0,1 |
+| Cornice del portale | 250,9 | 250,9 | 251,4 | +0,5 |
+| Colmo della porta | 249,4 | 249,3 | 250,5 | +1,1 |
+| Soglia, in parte coperta dalle piante | 245,1 | – | 245,2 | +0,1 |
+
+Il LiDAR dà ragione alla foto: gronda a circa 259,1 m, tetto fino a 260,9 m. Nel gioco quella gronda segue un tetto stimato su una striscia profonda 1,4–3,4 m dietro la facciata, dove il bordo del rilievo è sfumato. Fra gronda e colmo della porta la foto misura 9,5 m, il gioco 7,0, e questa differenza non dipende dalla quota della fotocamera. La correzione del modello resta fuori da questa prova.
+
+### Come sono state misurate le quattro pose
+
+Le foto vengono dalla stessa Canon PowerShot SX620 HS. Le copie del catalogo non hanno più i dati di scatto, la fonte su Commons sì. Dalla focale, 7,8 e 4,5 mm a San Gaetano, 12,0 e 9,9 mm a Valdesi, si ricava il campo visivo. Le due fotocamere di ogni coppia sono calcolate insieme: i dettagli comuni stanno sul piano del muro, gli spigoli su quelli della sagoma, l’occhio a 1,6 m dal terreno, alcune gronde alla quota letta sul LiDAR a 1 m. Il calcolo usa uno script di prova, non nel progetto. Qui restano [pose, guide e gronde di controllo](../verifica-fronti/isolati/gaetano-valdesi.json).
+
+**Le guide da sole non bastano.** Un primo calcolo prendeva le gronde dal tetto del gioco invece che dal rilievo, per la chiesa 257,4 m invece di 259,1. Gli estremi dei muri tornavano entro 25 px e lo stesso dettaglio cadeva entro 17 cm nelle due foto, eppure tutte le quote della chiesa erano sbagliate di 1–2 m. L’errore si vede solo sulla gronda di un edificio che il calcolo non ha usato.
+
+| Gronda esclusa dal calcolo | Primo calcolo | Pose attuali | Ammesso |
+|---|---:|---:|---:|
+| Convento, da San Gaetano dalla piazza | 1,58 m | 0,78 m | 1 m |
+| Casa bassa, da Valdesi dal lungofiume | 0,77 m | 0,35 m | 0,5 m |
+| Casa bassa, da Valdesi dalla piazza | Raggi fuori dal muro | 0,38 m | 0,5 m |
+
+È lo scarto massimo dal profilo LiDAR del tetto, come lo riporta `npm run isolati -- controlla`. Le tolleranze, più larghe dove si guarda più dal basso, sono state scelte conoscendo gli scarti. Per la foto dalla scala il controllo manca: la casa a sinistra è troppo vicina per rivelare un errore di inclinazione.
+
+**Quanto valgono.** Le guide tornano con scarti massimi fra 8 e 29 px su immagini di 1.280 × 960 e 1.280 × 1.707. Sulla chiesa le linee orizzontali pendono di 0,7–1 m da uno spigolo all’altro, probabilmente perché il muro vero è ruotato di 2–3° rispetto alla sagoma. Lasciando ruotare i muri fino a 4° le linee tornano orizzontali, la fotocamera arretra di 2,5 m e le quote al centro della facciata cambiano al massimo di 0,4 m. Una singola quota vale quindi circa ±0,5 m.
+
+### Quanto aiuta la focale
+
+La ricerca automatica della fotocamera prova otto campi visivi e poi li ritocca. L’abbiamo ripetuta sulle stesse foto, indicando il muro, prima così e poi con il campo visivo ricavato dalla focale. La seconda prova usa una copia modificata, non ancora nel progetto.
+
+| Foto | Focale ignota | Focale nota |
+|---|---:|---:|
+| San Gaetano, dalla scala | 16,6 m, «probabile» | 2,3 m, «incerta» |
+| San Gaetano, dalla piazza | 4,3 m, «sicura» | 3,5 m, «incerta» |
+| Palazzo Valdesi, dal lungofiume | 118 m, «incerta» | 1,9 m, «incerta» |
+| Palazzo Valdesi, dalla piazza | Foto specchiata, «incerta» | 2,3 m, «incerta» |
+
+Il valore è l’errore mediano su dieci punti del muro, rispetto alla posa misurata. Con la focale tutte e quattro le foto partono abbastanza vicine da correggere gli angoli a mano, e nessuna è pronta da sola. È una sola prova per foto, in due luoghi. Delle 538 viste frontali o di scorcio del catalogo 265 vengono da Commons: 220 conservano la focale e per 206 si può ricavare il campo visivo.
 
 ## Ripetere
 
-Dalla radice del worktree, con le dipendenze del progetto installate, il primo comando usa solo metadati e geometria. Il secondo verifica il campione e scarica le sole foto mancanti. Se sono già presenti, si può saltare. Il terzo ricontrolla tutte le impronte prima dell’allineamento.
+Dalla radice del progetto, con le dipendenze installate, i primi due comandi usano solo metadati e geometria. Il terzo verifica il campione e scarica le sole foto mancanti. Il quarto ricontrolla tutte le impronte prima dell’allineamento.
 
 ```sh
 npm run foto-citta
+npm run isolati -- controlla docs/verifica-fronti/isolati/gaetano-valdesi.json
 npm run foto-citta -- --scarica-campione
 uv run --script scripts/serie/prova_coppie.py
 ```
 
-In `.cache/foto-citta/`, `ricognizione.json` riporta settori, confronti, lati e celle, `campione.json` i percorsi locali e `coppie.json` gli esiti per coppia. [Inventario e proiezione](../../scripts/serie/ricognizione.mjs) · [Confronto delle foto](../../scripts/serie/prova_coppie.py). Prova su arrakis con OpenCV 5.1.0, NumPy 2.6.0 e Pillow 13.0.0. Sorgenti e impronte nel [catalogo](../riferimenti/README.md). Il confronto esaustivo dei metadati è limitato a questo campione.
+In `.cache/foto-citta/`, `ricognizione.json` riporta settori, viste, lati, celle e il confronto fra le camere, `campione.json` i percorsi locali e `coppie.json` gli esiti per coppia. Per rifare la figura aggiungi al [manifesto dei confronti](../riferimenti/README.md#ripetere-le-inquadrature-di-un-confronto) una coppia con la `camera` misurata e `soloConfronto`. [Inventario](../../scripts/serie/ricognizione.mjs) · [Pose e proiezione](../../scripts/serie/pose.mjs) · [Confronto delle foto](../../scripts/serie/prova_coppie.py). Prova su arrakis con OpenCV 5.1.0, NumPy 2.6.0 e Pillow 13.0.0. Sorgenti e impronte nel [catalogo](../riferimenti/README.md). Il confronto esaustivo dei metadati è limitato a questo campione.

@@ -9,8 +9,10 @@ function intervalli(colonne, larghezza) {
   return gruppi.map(([da, a]) => metri(da) + '–' + metri(a) + ' m').join(' e ') + ' dal bordo sinistro'
 }
 
-function suggerimento(larghezzaM, viste, celle, comuni) {
-  if (!viste) return 'Serve una frontale attuale che includa l’intero muro e l’attacco a terra.'
+function suggerimento(larghezzaM, viste, indicative, celle, comuni) {
+  if (!viste) return indicative
+    ? 'Prima di tornare sul posto apri le foto qui sotto. Se mostrano bene il muro, misurane la posa.'
+    : 'Serve una frontale attuale che includa l’intero muro e l’attacco a terra.'
   const colonne = Array.from({ length: 10 }, (_, i) => celle.slice(6 * i, 6 * i + 6))
   const scoperte = colonne.flatMap((col, i) => col.every(n => n === 0) ? [i] : [])
   const pocheInComune = viste >= 2 && colonne.filter(col => col.some(n => n > 1)).length <= 2
@@ -26,29 +28,32 @@ function suggerimento(larghezzaM, viste, celle, comuni) {
   return 'Controlla sul posto se finiture e aperture corrispondono ancora alle foto.'
 }
 
-// Una foto può avere più inquadrature di confronto. Per ciascun muro ne teniamo una sola.
+/**
+ * Le celle di un muro contano solo le foto con posa misurata, una vista per foto.
+ * Una posa indicativa dice quale muro compare: per la parte bisogna guardare la foto.
+ */
 export function coperturaLati(lati, confronti, soglia = 12) {
   const perLato = new Map()
-  for (const { id, foto, muri } of confronti) {
+  for (const { id, foto, size, muri } of confronti) {
     for (const muro of muri) {
       if (muro.celle.length < soglia) continue
       const chiave = muro.id + '/' + muro.lato
       if (!perLato.has(chiave)) perLato.set(chiave, new Map())
       const migliori = perLato.get(chiave)
       const precedente = migliori.get(foto)
-      if (!precedente || muro.celle.length > precedente.celle.length ||
-          (muro.celle.length === precedente.celle.length && id < precedente.id))
-        migliori.set(foto, { id, celle: muro.celle })
+      const { celle, misurata = false, H, basso, alto, lunghezza } = muro
+      if (!precedente || celle.length > precedente.celle.length || (celle.length === precedente.celle.length && id < precedente.id))
+        migliori.set(foto, { id, misurata, size, H, basso, alto, lunghezza, celle })
     }
   }
   return lati.map(lato => {
     const migliori = perLato.get(lato.id + '/' + lato.lato) ?? new Map()
-    const foto = [...migliori.keys()].sort()
+    const [foto, indicative] = [true, false].map(misurata => [...migliori.keys()].filter(id => migliori.get(id).misurata === misurata).sort())
     const celle = Array(60).fill(0)
-    for (const vista of migliori.values()) for (const [i, j] of vista.celle) celle[6 * i + j]++
+    for (const id of foto) for (const [i, j] of migliori.get(id).celle) celle[6 * i + j]++
     const coperte = celle.filter(n => n > 0).length
     const comuni = celle.filter(n => n >= 2).length
-    return { ...lato, foto, viste: Object.fromEntries(migliori), celle, coperte, comuni,
-      ripresa: suggerimento(lato.larghezzaM, foto.length, celle, comuni) }
+    return { ...lato, foto, indicative, viste: Object.fromEntries(migliori), celle, coperte, comuni,
+      ripresa: suggerimento(lato.larghezzaM, foto.length, indicative.length, celle, comuni) }
   })
 }
