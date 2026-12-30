@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { muroDi, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
+import { cartaSerie } from '../scripts/regia/leggi.mjs'
 import { automatizza } from '../scripts/serie/automatica.mjs'
 import { misuraFile } from '../scripts/serie/prospetti.mjs'
 import { makeBatch } from '../src/buildings.ts'
@@ -42,6 +43,11 @@ test('sceglie la seconda posa senza guide e misura solo le finestre confermate s
   assert.deepEqual(g.prospetto.rows, Array(6).fill('WWWWW'))
   assert.ok(g.prospetto.bayWidths.every(w => Math.abs(w - lunghezza / 5) <= .01))
   assert.ok(r.aperture.every(a => a.foto.length === 2 && !a.foto.includes('c')))
+  assert.equal(cartaSerie(viste[1], r, g, {}).fiducia, 'alta')
+  const parziale = { ...r, aperture: r.aperture.map((a, i) => i ? a : { ...a, foto: ['b'], dubbi: ['una sola vista'], scartoCentriM: null }) }
+  const misura = misuraFile(parziale, 'b')
+  assert.equal(misura.prospetto.floors, 6)
+  assert.equal(cartaSerie(viste[1], parziale, { ...g, ...misura }, {}).fiducia, 'media')
   const deboli = r.aperture.map(a => ({ ...a, punteggio: .45 }))
   assert.equal(misuraFile({ ...r, aperture: deboli }, 'b').prospetto, undefined)
   r.aperture[0].tipo = 'B'

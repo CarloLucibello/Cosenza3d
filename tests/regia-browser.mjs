@@ -65,6 +65,18 @@ async function prova(nome, opzioni) {
     await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
 
     await page.locator('[data-conto=muri]:not([hidden])').waitFor()
+    await page.route('**/api/muri/muro-*', async route => {
+      const risposta = await route.fetch(), m = await risposta.json()
+      const terra = m.aperture.slice(0, 2).map(a => ({ ...a, basso: m.muro.basso, alto: m.muro.basso + 2.2 }))
+      await route.fulfill({ json: { ...m, fiducia: 'media', piani: m.piani.slice(0, 1), aperture: [], propostaBassa: { pianoTerra: { aperture: terra } } } })
+    }, { times: 1 })
+    await tocca(page.getByRole('link', { name: /Muri/ }))
+    await page.getByText('Fronte basso da verificare').waitFor()
+    assert.equal(await page.locator('.muro .soglia').count(), 2)
+    assert.ok(await bottone('Va bene').isDisabled())
+    await cattura('fronte-basso')
+    await tocca(page.getByRole('link', { name: /Foto/ }))
+    await page.getByRole('heading', { name: 'Nessuna foto da rivedere' }).waitFor()
     await tocca(page.getByRole('link', { name: /Muri/ }))
     const aperture = page.locator('.muro .apertura')
     await aperture.first().waitFor()

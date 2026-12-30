@@ -70,6 +70,7 @@ input { min-height: 46px; padding: 0 14px; border: 1px solid var(--line); border
 .muro .contorno { fill: none; stroke: var(--oro); vector-effect: non-scaling-stroke; stroke-width: 3 }
 .muro .campo { fill: transparent }
 .muro .piano { stroke: #ffffffb3; stroke-width: 1.2; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; pointer-events: none }
+.muro .soglia { fill: #ffcb4030; stroke: #ffcb40; stroke-width: 2; stroke-dasharray: 6 3; vector-effect: non-scaling-stroke; pointer-events: none }
 .muro .apertura { fill: #21d19f38; stroke: #21d19f; stroke-width: 2; vector-effect: non-scaling-stroke; cursor: pointer }
 .muro .apertura[data-tipo=B], .muro .apertura[data-tipo=L], .muro .apertura[data-tipo=V] { fill: #4db4ff3d; stroke: #4db4ff }
 .muro .apertura:hover { fill-opacity: .8 }

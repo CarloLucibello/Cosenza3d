@@ -36,6 +36,26 @@ function carta(f, { sagoma, lato, muro }, camera, origine, extra) {
   return { ...letta, ...stato, ...stato.fiducia === 'alta' && (impedimento(letta) || !letta.aperture.length) ? { fiducia: 'media' } : {} }
 }
 
+/** Keep the ground row as evidence. Only a confirmed upper row belongs in the editable drawing. */
+export function cartaSerie(f, fronte, gruppo, origine) {
+  const { camera, propostaBassa, motivi, prospetto } = gruppo
+  const piani = propostaBassa ? fronte.piani.slice(0, propostaBassa.pianiAlti ? 2 : 1) : fronte.piani
+  const aperture = propostaBassa ? propostaBassa.primoPiano?.aperture ?? [] : fronte.aperture
+  // A floor count can be reliable even when the editor would also publish single-view openings.
+  const alte = aperture.filter(a => a.piano)
+  const confermate = !propostaBassa && prospetto?.rows && alte.length === gruppo.centriConcordi && alte.every(a => a.tipo in TIPI && !a.dubbi.length)
+  return carta(f, fronte, camera, origine, { piani, aperture, propostaBassa, motivi, serie: true, fiducia: confermate ? 'alta' : 'media' })
+}
+
+export function daRivedere(carte) {
+  const grado = m => m.fiducia === 'alta' ? 0 : m.propostaBassa?.pianiAlti ? 1 : m.propostaBassa ? 2 : m.fiducia === 'media' ? 3 : 4
+  const uniche = Map.groupBy(carte.filter(Boolean).sort((a, b) => grado(a) - grado(b)), m => m.sagoma + '/' + m.lato)
+  const migliori = [...uniche.values()].map(([m]) => m)
+  const buone = migliori.filter(m => m.fiducia === 'alta' || m.propostaBassa || leggibile(m))
+  // Even a poor reading can be corrected by hand on one photo of a contribution.
+  return buone.length ? buone : migliori.slice(0, 1).map(m => ({ ...m, fiducia: 'bassa' }))
+}
+
 /** One photo on its own: the camera from its lines and skyline, then the walls it sees best. */
 async function singola(f, dati, origine, generico) {
   const posa = await stimaCamera(f, dati), [camera] = posa.candidate
@@ -93,13 +113,12 @@ async function leggiContributo({ contributo, cartella, riservate }) {
   const carte = [], coperti = new Set()
   let dedicati = 0, senzaPosto = false
   if (viste.length > 1) {
-    const { gruppi, fronti, isolato } = await leggiSerie(manifest, foto, cartella, testo => fase(`${origine.titolo} · ${testo}`))
+    const { gruppi, fronti } = await leggiSerie(manifest, foto, cartella, testo => fase(`${origine.titolo} · ${testo}`))
     for (const r of fronti) {
-      const gruppo = r.id.slice('auto-'.length) - 1, g = gruppi.find(g => g.sagoma === r.sagoma && g.lato === r.lato), f = viste.find(f => f.id === r.riferimento)
-      coperti.add(gruppo)
+      const f = viste.find(f => f.id === r.riferimento)
+      coperti.add(f.allineamento.gruppo)
       if (!generico(r.sagoma, r.lato)) { dedicati++; continue }
-      const { camera } = isolato.foto.find(p => p.sha256 === f.sha256)
-      carte.push(carta(f, r, camera, origine, { piani: r.piani, aperture: r.aperture, fiducia: g?.prospetto ? 'alta' : 'media', motivi: g?.motivi ?? [] }))
+      carte.push(cartaSerie(f, r, gruppi.find(g => g.riferimento === r.riferimento), origine))
     }
   } else {
     segmenta([viste[0].file])
@@ -116,15 +135,13 @@ async function leggiContributo({ contributo, cartella, riservate }) {
     dedicati += muri.dedicati ?? 0
     carte.push(...muri)
   }
-  const ordine = ['alta', 'media', 'bassa'], uniche = Map.groupBy(carte.filter(Boolean).sort((a, b) => ordine.indexOf(a.fiducia) - ordine.indexOf(b.fiducia)), m => m.sagoma + '/' + m.lato)
-  // Somebody took these photos on purpose: without a good reading the best one is still worth four corners set by hand.
-  const migliori = [...uniche.values()].map(([m]) => m), buone = migliori.filter(m => m.fiducia === 'alta' || leggibile(m))
-  for (const m of buone.length ? buone : migliori.slice(0, 1).map(m => ({ ...m, fiducia: 'bassa' }))) invia({ muro: m })
-  if (!uniche.size && senzaPosto) invia({ nota: 'Le foto non dicono dove sono state scattate. Indica il palazzo sulla mappa.', senzaPosto })
-  else if (!uniche.size) invia({ nota: dedicati ? 'Il palazzo ha già un modello dedicato: le foto restano in archivio per migliorarlo.' : 'Nessun muro leggibile in queste foto.' })
+  const proposte = daRivedere(carte)
+  for (const muro of proposte) invia({ muro })
+  if (!proposte.length && senzaPosto) invia({ nota: 'Le foto non dicono dove sono state scattate. Indica il palazzo sulla mappa.', senzaPosto })
+  else if (!proposte.length) invia({ nota: dedicati ? 'Il palazzo ha già un modello dedicato: le foto restano in archivio per migliorarlo.' : 'Nessun muro leggibile in queste foto.' })
 }
 
-process.once('message', async lavoro => {
+if (process.send) process.once('message', async lavoro => {
   try {
     if (lavoro.tipo === 'catalogo') await leggiCatalogo(lavoro)
     else if (existsSync(resolve(lavoro.cartella, 'serie.json'))) await leggiContributo(lavoro)

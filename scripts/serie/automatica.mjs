@@ -5,16 +5,28 @@ import { spigoli, visibili } from '../facciate/spigoli.mjs'
 import { ricerca, stimaCamera } from './camera.mjs'
 import { leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
 import { misuraFile } from './prospetti.mjs'
+import { misuraBasso, muroBasso, visteIntere } from './bassi.mjs'
 
-export function priorita({ proposte: { oggetti, cielo }, larghezza: w, altezza: h }) {
+const minimoOrdinario = 4
+
+function punteggio({ proposte: { oggetti, cielo }, larghezza: w, altezza: h }) {
   const vani = oggetti.filter(o => ['finestra', 'porta', 'vetrina', 'arco'].includes(o.classe) && o.punteggio >= .4)
-  if (vani.length < 4 || !cielo?.y?.length) return 0
+  const leggibili = vani.length >= minimoOrdinario ? vani : [
+    ...vani, ...oggetti.filter(o => o.classe === 'serranda' && o.punteggio >= .4),
+  ]
+  if (leggibili.length < 2 || !cielo?.y?.length) return { peso: 0, vani: vani.length }
   const profilo = cielo.y.filter(y => y > .015 * h).length / cielo.y.length
-  const superficie = vani.reduce((sum, { riquadro: [a, b, c, d] }) => {
+  const superficie = leggibili.reduce((sum, { riquadro: [a, b, c, d] }) => {
     const r2 = ((a + c) / w - 1) ** 2 + ((b + d) / h - 1) ** 2
     return sum + Math.min(.025, (c - a) * (d - b) / (w * h)) * Math.exp(-3 * r2)
   }, 0)
-  return superficie * (.2 + profilo)
+  return { peso: superficie * (.2 + profilo), vani: vani.length }
+}
+
+// A single shot keeps the same ranking as before. Only a pair can use the lower threshold.
+export function priorita(foto) {
+  const { peso, vani } = punteggio(foto)
+  return vani >= minimoOrdinario ? peso : 0
 }
 
 const affidabile = c => c?.accettata && c.erroreMedianoPx <= 2 && c.spostamentoRelativo >= .01 &&
@@ -76,13 +88,14 @@ function controlla(base, dati, posa, lato) {
   return { motivi, H, poligono }
 }
 
-function prova(scatti, coppie, base, dati, posa) {
+function prova(scatti, coppie, base, dati, posa, vani) {
   const { livello, margine, prove } = posa
   const tentativo = { riferimento: base.id, livello, margine, prove }
   const [camera] = posa.candidate
   const lato = camera && latoInquadrato(dati.sagome, camera, dati.size)
   if (!lato) return { ...tentativo, motivi: ['Nessun lato riconosciuto'] }
   const { muro, sagoma } = lato
+  if (vani < minimoOrdinario && !muroBasso(muro)) return { ...tentativo, motivi: ['Aperture leggibili insufficienti'] }
   if (!(muro.alto - muro.basso > 1)) return { ...tentativo, motivi: ['Quote del muro non valide'] }
   const { motivi, H, poligono } = controlla(base, dati, posa, lato)
   const esito = { ...tentativo, sagoma, lato: lato.lato, motivi }
@@ -101,9 +114,24 @@ function prova(scatti, coppie, base, dati, posa) {
   const piano = [{ base, muro, fronte, esito: { metodo: 'posa automatica', foto, poligono, controlli } }]
   const [lettura] = leggiFronti(piano, viste)
   const { prospetto, motivi: dubbi, ...misure } = misuraFile(lettura, base.id)
+  const ordinario = vani >= minimoOrdinario ? prospetto : undefined
+  if (!motivi.length && !ordinario && muroBasso(muro)) {
+    const intere = visteIntere(base, viste, poligono)
+    if (!intere.includes(base) || intere.length < 2) motivi.push('Servono due viste intere del fronte basso')
+    else {
+      const letturaBassa = intere.length === viste.length ? lettura : leggiFronti(piano, intere)[0]
+      const basso = misuraBasso(letturaBassa, base.id, intere)
+      if (basso) return { ...esito, riscontri, centriConcordi: basso.centri,
+        motivi: ['Controllare base, gronda e fasce di aperture del fronte basso'],
+        propostaBassa: basso.proposta, foto, fronte, lettura: letturaBassa }
+      motivi.push('Servono due aperture concordi sul piano terra, di cui una con soglia presso la base')
+    }
+  }
   motivi.push(...dubbi)
-  return { ...esito, riscontri, ...misure, ...(!motivi.length && { prospetto }), foto, fronte, lettura }
+  return { ...esito, riscontri, ...misure, ...(!motivi.length && ordinario && { prospetto: ordinario }), foto, fronte, lettura }
 }
+
+const valore = r => r.prospetto ? 3 : r.propostaBassa?.pianiAlti ? 2 : r.propostaBassa ? 1 : 0
 
 export async function automatizza(partecipanti, coppie, manifest, cerca = stimaCamera) {
   const gruppi = [], fronti = [], isolato = { id: 'serie-' + manifest.id.toLowerCase(), foto: [], fronti: [] }
@@ -114,18 +142,19 @@ export async function automatizza(partecipanti, coppie, manifest, cerca = stimaC
       gruppi.push({ gruppo, insufficiente: true, motivi: ['Manca una seconda vista con un allineamento affidabile'] })
       continue
     }
-    const basi = scatti.map((f, i) => ({ f, peso: affidabile(legami[i - 1]) || affidabile(legami[i]) ? priorita(f) : 0 }))
+    const basi = scatti.map((f, i) => ({ f, ...(affidabile(legami[i - 1]) || affidabile(legami[i]) ? punteggio(f) : { peso: 0 }) }))
       .filter(b => b.peso > 0 && (manifest.edificio || b.f.candidati.length))
-      .sort((a, b) => b.peso - a.peso).slice(0, 2)
+      .sort((a, b) => Number(b.vani >= minimoOrdinario) - Number(a.vani >= minimoOrdinario) || b.peso - a.peso).slice(0, 2)
     const tentativi = []
     let scelta
-    for (const { f } of basi) {
+    for (const { f, vani } of basi) {
       const dati = ricerca(f, manifest.edificio)
       if (!dati) continue
       const posa = await cerca(f, dati)
-      const r = prova(scatti, legami, f, dati, posa)
+      const r = prova(scatti, legami, f, dati, posa, vani)
       tentativi.push({ foto: f.id, livello: r.livello, motivi: r.motivi })
-      if (!scelta || r.prospetto || (r.centriConcordi ?? -1) > (scelta.centriConcordi ?? -1)) scelta = r
+      if (!scelta || valore(r) > valore(scelta) ||
+          (valore(r) === valore(scelta) && (r.centriConcordi ?? -1) > (scelta.centriConcordi ?? -1))) scelta = r
       if (r.prospetto) break
     }
     if (!scelta) {
@@ -137,10 +166,7 @@ export async function automatizza(partecipanti, coppie, manifest, cerca = stimaC
     if (lettura) {
       isolato.foto.push(foto)
       isolato.fronti.push(fronte)
-      const p = dati.prospetto
-      const esito = p ? ['Piani sopra il piano terra ' + p.floors, p.bayWidths && 'campate ' + p.bayWidths.length,
-        'centri confermati ' + dati.centriConcordi].filter(Boolean).join(' · ') : dati.motivi.join(' · ')
-      fronti.push({ ...lettura, motivo: esito })
+      fronti.push(lettura)
     }
   }
   return { gruppi, fronti, isolato }

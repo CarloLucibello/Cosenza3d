@@ -92,7 +92,9 @@ export const trovaApertura = (card, [s, y]) => card.aperture.find(a => Math.abs(
 export function componi(card, { angoli = card.angoli, piani, lato, ritocchi = [] }, oggetti) {
   let out = { ...card, ...lato, angoli }
   if (!angoliValidi(angoli)) throw Error('Angoli non validi')
-  if (piani || lato || angoli !== card.angoli) out = rileggi(out, oggetti, piani ? pianiUguali(out.muro, piani) : undefined)
+  if (lato || angoli !== card.angoli) delete out.propostaBassa
+  const soloTerra = !lato && !piani && card.propostaBassa && !card.propostaBassa.pianiAlti
+  if (!soloTerra && (piani || lato || angoli !== card.angoli)) out = rileggi(out, oggetti, piani ? pianiUguali(out.muro, piani) : undefined)
   for (const { pixel, tipo } of ritocchi) {
     const m = applica(proiezione(out).inversa, pixel), trovata = trovaApertura(out, m)
     if (tipo === null) out = { ...out, aperture: out.aperture.filter(a => a !== trovata) }
@@ -117,6 +119,7 @@ export function impedimento(card) {
   const { muro, angoli, piani, aperture } = card
   if (!angoliValidi(angoli)) return 'Gli angoli del muro si incrociano.'
   const n = piani?.length - 1
+  if (n === 0) return 'Piani alti da determinare. Il solo piano terra non si può pubblicare.'
   if (!(n >= 1 && n <= pianiMassimi(muro) && n <= 15)) return 'Numero di piani non plausibile per l’altezza del muro.'
   if (!Array.isArray(aperture) || aperture.some(a => !(a.piano >= 1 && a.piano <= n) || !(a.tipo in TIPI) || ![a.s, a.larghezza, a.basso, a.alto].every(Number.isFinite))) return 'Apertura non valida.'
   return campate(aperture, parete(muro).lunghezza).some(b => b.larghezza < .9) ? 'Due aperture sono troppo vicine.' : null
