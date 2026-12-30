@@ -26,7 +26,7 @@ export type Look = {
   hood?: boolean                            // moulding above the windows
   rail?: 'iron' | 'bars' | 'stone' | 'solid' | 'glass'
   railColor?: string
-  railBase?: { height: number, color: string } // solid parapet under the railing
+  railBase?: { height: number, color: string, ends?: boolean } // solid parapet under the railing, on the short sides only with `ends`
   awning?: string | null                    // shop awnings
   boards?: boolean                          // generic boards over the shop windows, on by default
   bands?: boolean | 'continuous'            // string course at every floor, optionally mitred at the corners
@@ -66,6 +66,7 @@ export type Side = Partial<Look> & {
   bayWalls?: (string | undefined)[]         // plaster of single bays of the upper floors, where it differs from `wall`
   shopAwnings?: (string | null)[]           // cloth over each opening of `shops` ('.' left out), null for none; without it a few at random in a shopping street
   shopAwningsRolled?: boolean               // the cloths are rolled up on their tube against the wall: only the valance hangs
+  trade?: number                            // the shop of this side, by number in `SIGN`, without a turn: the shops after it keep theirs
   openingWidths?: number[]                  // upper-floor opening widths in metres
   shopOpenings?: number[]                   // the same for the ground floor, 0 or missing for the usual width; F has a surround of up to .26 m more on each side
   rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)

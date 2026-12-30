@@ -198,13 +198,16 @@ export class Mason {
 
   railing(f:Front,from:number,to:number,y:number,out:number,look:Look,ends=true,join=false) {
     const kind=look.rail ?? 'bars', color=hex(look.railColor ?? (kind==='stone'?'#e6dcc8':kind==='solid'?look.wall:kind==='glass'?'#a9c4c9':'#34322f'))
-    const top=y+1, bottom=y+(kind==='solid'?1:look.railBase?.height ?? 0), {details,rails}=this.skin
-    if (bottom>y) {
+    const top=y+1, foot=y+(kind==='solid'?1:look.railBase?.height ?? 0), open=kind!=='solid' && look.railBase?.ends, bottom=open?y:foot, {details,rails}=this.skin
+    if (foot>y) {
       const base=kind==='solid'?color:hex(look.railBase!.color)
-      this.panel(details,f,from,to,y-.05,bottom,out,base,1,join)
-      this.panel(details,f,from,to,y,bottom,out-.1,shade(base,.86),1,join)
-      this.shelf(f,from,to,bottom,out-.1,out,base,up,details,join)
-      if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,y-.05,bottom,0,out,base,sign)
+      if (open) for (const [a,b] of [[from,from+.12],[to-.12,to]]) this.slab(f,a,b,y-.05,foot,out,base,true,join)
+      else {
+        this.panel(details,f,from,to,y-.05,bottom,out,base,1,join)
+        this.panel(details,f,from,to,y,bottom,out-.1,shade(base,.86),1,join)
+        this.shelf(f,from,to,bottom,out-.1,out,base,up,details,join)
+        if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,y-.05,bottom,0,out,base,sign)
+      }
     }
     if (kind==='solid') return
     const row=railRow[kind], v0=(3-row)/4+.012, v1=(4-row)/4-.012
@@ -214,7 +217,7 @@ export class Mason {
       tri(rails,[a,c,d],color,facing,[uv[0],uv[2],uv[3]])
     }
     this.pieces(f,from,to,(a,b,k,facing)=>sheet(this.point(f,a,bottom,out,k,join),this.point(f,b,bottom,out,k,join),b-a,facing))
-    if (ends && out>.3) for (const s of [from,to]) sheet(this.point(f,s,bottom,0),this.point(f,s,bottom,out),out,[f.normals[0][1],0,-f.normals[0][0]])
+    if (ends && out>.3) for (const s of [from,to]) sheet(this.point(f,s,foot,0),this.point(f,s,foot,out),out,[f.normals[0][1],0,-f.normals[0][0]])
     if (this.detail) {
       const thick=kind==='stone'?.16:.05
       this.panel(details,f,from,to,top-(kind==='stone'?.1:.02),top+.03,out+thick/2,color,1,join)
@@ -409,8 +412,8 @@ export class Mason {
     const [x0,z0]=f.points[0], own=(k:number)=>{ const r=random(Math.abs(Math.round(x0*13.7+z0*7.3))+k*101); r(); return r }
     const span=2+Math.floor(own(-1)()*2), shop=Math.floor(i/span), r=own(shop), first=Math.floor(r()*WINDOWS), style=r(), cloth=r()
     // Neighbouring shops never share a name.
-    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size, name=turn*7%SIGNS
-    this.shops.set(key,turn)
+    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size, name=f.side.trade ?? turn*7%SIGNS
+    if (f.side.trade===undefined) this.shops.set(key,turn)
     const middle=(o.from+o.to)/2, [mx,,mz]=this.point(f,middle,0,.62)
     this.panel(details,f,o.from,o.to,o.low,o.high,-deep,hex('#4b4a47'))
     this.picture(f,o.from+.03,o.to-.03,o.low+.1,o.high-.03,-deep+.02,'window',style>.84?(first+(i%span)*7)%WINDOWS:STOCK[name][i%span%STOCK[name].length],shade(white,.94+.12*own(shop*9+i)()))

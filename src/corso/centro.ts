@@ -213,7 +213,7 @@ const block: Block = {
       look: { wall: '#e09a40', trim: '#ddd6c8', base: '#d18e3c', rustic: false, quoins: '#ddd6c8', shutters: '#3f2a22', hood: false, rail: 'bars', railColor: '#26231f', awning: '#8a6a4a', bands: false },
       sides: { 0: { rows: ['BBBBBBBB', 'LCWBBWCL', 'WWWWWWWW'], shops: 'SSSPSSSS', shopAwnings: [null, null, null, null, null, null, null, '#5d4030'], loggiaDepth: 1.2 }, 
         // Foto `corso-verso-kennedy`: una finestra e sotto un'apertura con la tenda arrotolata a 2,9 m dallo spigolo; il resto del fianco, coperto, è stimato.
-        1: { rows: ['.W.W.', '..W..'], bayWidths: [1.9, 2.1, 4.3, 4.3, 4.3], openingWidths: [0, 1.3, 1.2, 1.2, 0], sill: 1.2, head: 2.62, shops: '.S.P.', shopWidths: [1.9, 2.1, 4.3, 4.3, 4.3], shopAwnings: ['#5d4030', null], shopAwningsRolled: true }, 2: { rear: true }, 3: { rear: true } },
+        1: { rows: ['.W.W.', '..W..'], bayWidths: [1.9, 2.1, 4.3, 4.3, 4.3], openingWidths: [0, 1.3, 1.2, 1.2, 0], sill: 1.2, head: 2.62, shops: '.S.P.', shopWidths: [1.9, 2.1, 4.3, 4.3, 4.3], shopAwnings: ['#5d4030', null], shopAwningsRolled: true, trade: 11 }, 2: { rear: true }, 3: { rear: true } },
       roof: { kind: 'hip', color: '#6b4a3a', pitch: 0.45, over: 1.3 },
     },
     // ---- e4011849c6b64e00-0
@@ -555,7 +555,7 @@ const block: Block = {
       name: 'Casa gialla stretta (1f53)',
       ring: [[-438.33, -979.6], [-441.57, -990.34], [-442.4, -993.08], [-444.93, -995.2], [-454.5, -983.78], [-450.02, -984.34], [-447.5, -976.83]],
       ground: 4, floor: 3.78, floors: 4, bay: 3.6,
-      look: { wall: '#d3ab5c', trim: '#e4d8ba', base: '#cfc3a8', shutters: null, hood: false, rail: 'bars', railColor: '#5f605c', railBase: { height: .52, color: '#d5cdba' }, balconyOut: .85, balconyWidth: 1.9, awning: null, blind: '#cfc6b2' },
+      look: { wall: '#d3ab5c', trim: '#e4d8ba', base: '#cfc3a8', shutters: null, hood: false, rail: 'bars', railColor: '#5f605c', railBase: { height: .52, color: '#d5cdba', ends: true }, balconyOut: .85, balconyWidth: 1.9, awning: null, blind: '#cfc6b2' },
       sides: { 0: { run: 3, rows: ['.BWBW'], bayWidths: [.7, 4.8, 5, 4, 2.9], shops: '.SPSS' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { blank: true } },
       roof: { kind: 'hip', color: '#b4684c', pitch: 0.2, over: 0.8 },
     },
