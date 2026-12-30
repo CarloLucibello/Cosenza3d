@@ -513,7 +513,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     button.hidden=false
     button.onclick=()=>{
       const address=new URL(location.href), {searchParams}=address
-      for (const start of ['t','tour','corso','luogo','piedi']) searchParams.delete(start)
+      for (const start of ['t','tour','corso','luogo','piedi','introduzione']) searchParams.delete(start)
       searchParams.set('view',poseView(flight.pose).join(','))
       if (flight.walker) searchParams.set('piedi','1')
       updateTo(version,address)
