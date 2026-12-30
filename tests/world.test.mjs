@@ -530,6 +530,35 @@ test('Le case hanno i colori letti dall’alto e dalle foto',()=>{
   assert.ok(buildings.filter(b=>b.cover).length>buildings.length*.9)
 })
 
+test('Tetti e collisioni seguono i salti di quota e lasciano libere le rientranze',()=>{
+  const edits=JSON.parse(readFileSync(new URL('../scripts/building_overrides.json',import.meta.url)))
+  const link=JSON.parse(raw('collegamento.json')).buildings
+  const houses=[...extra.buildings,...link].filter(b=>edits[b.id.split(':')[0]]?.cuts || b.id==='collegamento-sprovieri')
+  const city=new Scene()
+  addBuildings(city,houses,ground)
+  const roofs=city.children.filter(m=>['Tetti','Terrazze'].includes(m.name))
+  const obstacle=spatialIndex(houses.map(b=>({...b,top:buildingTop(b,ground)})))
+  const roof=(x,z)=>new Raycaster(new Vector3(x,400,z),new Vector3(0,-1,0)).intersectObjects(roofs)[0]?.point.y
+  for (const [street,high,low,step] of [
+    ['Reggio Calabria',[1,-781],[-18,-779],16],
+    ['Tripoli',[-470,-150],[-452,-147],6],
+    ['Triglio',[275,-275],[291,-263],6],
+    ['Lupia ovest',[-80,-1986],[-77,-1995],14],
+    ['Pellegrini',[-545,-3116],[-531,-3103],21],
+    ['Bandiera',[-566,-2150],[-556,-2141],14],
+  ]) {
+    for (const top of [roof,obstacle]) assert.ok(top(...high)-top(...low)>step && Number.isFinite(top(...low)),street)
+  }
+  for (const p of [[40,-1983],[31,-1529]]) {
+    assert.equal(roof(...p),undefined)
+    assert.equal(obstacle(...p),-Infinity)
+  }
+  for (const p of [[55,-1981],[47,-1530],[28,-1515]]) {
+    const y=roof(...p)
+    assert.ok(y>ground(...p)+15 && obstacle(...p)>=y,p.join(','))
+  }
+})
+
 test('I tetti coprono la sagoma lasciando aperti anche i cortili',t=>{
   const city=new Scene()
   addBuildings(city,extra.buildings,ground)

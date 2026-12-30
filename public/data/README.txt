@@ -77,7 +77,13 @@ contributors, estratto Overpass del 26 dicembre 2026 alle 21:49 UTC. Gli
 edifici già dettagliati o sostituiti dai modelli sono esclusi. Reti e alberi
 sono ritagliati per non ripetere i tile già coperti. Il contesto unisce i
 contesti esistenti con nuove sagome esterne al tile. Case, tetti e alberi dal
-LiDAR. collegamento.webp è una resa derivata da vettori e rilievo;
+LiDAR. In via Fratelli Sprovieri la sagoma e l’altezza di 35 m di
+collegamento-sprovieri vengono da © OpenStreetMap contributors, way 1040642403,
+estratto Overpass del 30 dicembre 2026, ODbL 1.0. Altezza senza riscontro LiDAR.
+Per otto sagome di buildings.json e collegamento.json i tagli tra corpi
+di altezze diverse seguono il LiDAR e le ortofoto AGEA 2024, con verifica
+sulle viste del 2025 del catalogo. Metodo e fonti in docs/edifici.md.
+collegamento.webp è una resa derivata da vettori e rilievo;
 collegamento.bin contiene quote assolute in decimetri, int16 little endian,
 835×775 campioni a 5 m. Preparazione con scripts/collegamento.py, usando le
 tavole LiDAR e il parquet EUBUCCO presenti nella cache locale.

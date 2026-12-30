@@ -7,7 +7,7 @@
 uv run --script scripts/heights.py [folder]                      table of all the places
 uv run --script scripts/heights.py [folder] x0,z0,x1,z1 out.png  LiDAR, game and difference in one rectangle
 
-`ovest`, `nord`, `est` and `rende` stand for the folders written by `scripts/heights.mjs` with the same name.
+`collegamento`, `ovest`, `nord`, `est` and `rende` stand for the folders written by `scripts/heights.mjs` with the same name.
 """
 
 import json
@@ -20,7 +20,7 @@ from scipy.ndimage import binary_erosion
 
 import lidar
 
-folder = Path(f".cache/lidar/gioco-{sys.argv[1]}" if sys.argv[1:] and sys.argv[1] in ("ovest", "nord", "est", "rende")
+folder = Path(f".cache/lidar/gioco-{sys.argv[1]}" if sys.argv[1:] and sys.argv[1] in ("collegamento", "ovest", "nord", "est", "rende")
               else sys.argv[1] if len(sys.argv) > 1 else ".cache/lidar/gioco")
 index = json.loads((folder / "indice.json").read_text())
 west, north, cols, rows = (index[k] for k in ("west", "north", "cols", "rows"))
@@ -33,7 +33,7 @@ ground = read("suolo")
 
 def row(name, model):
     inside = np.isfinite(model) & (model > ground + 1.5)
-    core = binary_erosion(inside, iterations=1)
+    core = binary_erosion(inside, iterations=1) & np.isfinite(surface) & np.isfinite(bare)
     if core.sum() < 10:
         return
     error = (model - surface)[core]

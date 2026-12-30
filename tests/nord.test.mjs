@@ -59,9 +59,9 @@ test('Gli edifici della zona nord non ripetono quelli delle altre zone',()=>{
     assert.ok(!ring.every(p=>inset(northTile,...p)>1 || inset(linkTile,...p)>1),String(ring[0]))
 })
 
-test('Gli edifici cambiati dopo il LiDAR seguono le correzioni a mano',()=>{
+test('Gli edifici aggiunti a nord e nella fascia intermedia seguono le correzioni a mano',()=>{
   const overrides=JSON.parse(readFileSync(new URL('../scripts/building_overrides.json',import.meta.url)))
-  const parts=id=>uptown.buildings.filter(b=>b.id.split(':')[0]===id)
+  const parts=id=>buildings.filter(b=>b.id.split(':')[0]===id)
   const added=Object.entries(overrides).filter(([,edit])=>edit.add && !edit.ring.every(p=>contains(rendeTile,...p) && !contains(northTile,...p)))
   assert.ok(added.length>10)
   for (const [id,{h}] of added) {

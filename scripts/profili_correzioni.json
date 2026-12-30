@@ -1,4 +1,15 @@
 {
+  "3c3759faaa6949c2-0": {
+    "cover": "#888881",
+    "sheet": true,
+    "origin": {"cover": "stimato", "sheet": "dedotto"},
+    "note": "Traversa Antonio Bandiera. La copertura grigia segue entrambe le ali su AGEA 2024 e nel settore F2 del 2025. Colore intermedio fra quelli letti sui due lati."
+  },
+  "3b7f381ba4af471b-0": {
+    "sheet": true,
+    "origin": {"sheet": "dedotto"},
+    "note": "Via Lupia, edificio a est. Sulla vista AGEA 2024 e a cavallo dei settori G2 e H2 del 2025 il bordo est è un terrazzo chiaro."
+  },
   "nord-capannone": {
     "use": "industrial",
     "floors": 1,

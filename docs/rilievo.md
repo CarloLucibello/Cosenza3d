@@ -31,7 +31,7 @@ Sotto le case il laser tocca terra di rado e il `dtm` ha punte spurie. `scripts/
 
 ![Prima a sinistra e dopo a destra. Dall'alto: la vista dal Ponte Alarico, il colle del Castello, il Castello, il centro storico](volo/lidar.jpg)
 
-Scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri. "Prima" è la versione pubblicata il 26 dicembre 2026.
+Confronto storico dello scarto medio fra la superficie del gioco e l'ultimo ritorno del LiDAR, in metri. "Prima" è la versione pubblicata il 26 dicembre 2026.
 
 | | Prima | Dopo |
 |---|---:|---:|
@@ -85,7 +85,31 @@ uv run --script scripts/heights.py
 uv run --script scripts/heights.py .cache/lidar/gioco -20,-150,230,100 .cache/confronto.png
 ```
 
-Il primo comando misura dall'alto la geometria del gioco. Il secondo stampa, per ogni luogo, lo scarto dal LiDAR. Il terzo disegna un riquadro (ovest, nord, est, sud) con rilievo, gioco e differenza. Usalo dopo ogni modifica a quote o volumi. Con `ovest`, `nord`, `est` o `rende` i primi due comandi misurano la zona con quel nome.
+Il primo comando misura dall'alto la geometria del gioco. Il secondo stampa, per ogni luogo, lo scarto dal LiDAR. Il terzo disegna un riquadro (ovest, nord, est, sud) con rilievo, gioco e differenza. Usalo dopo ogni modifica a quote o volumi. Con `collegamento`, `ovest`, `nord`, `est` o `rende` i primi due comandi misurano la zona con quel nome.
+
+La misura usa la vista ravvicinata. Includere anche i blocchi semplificati per la distanza copriva i tetti bassi. Con lo stesso metodo, prima e dopo le [otto correzioni](edifici.md#volumi-a-confronto), lo scarto medio assoluto delle case generate passa da 0,81 a 0,79 m nel centro e sul Corso, da 0,65 a 0,61 m nella fascia intermedia e da 0,73 a 0,71 m a nord. Il centro include i balconi. Nelle altre zone si escludono i dettagli e si misurano a parte le costruzioni successive al rilievo.
+
+### Volume per sagoma
+
+Per conservare la misura di partenza, prima di cambiare i dati esegui ad esempio
+
+```sh
+node --experimental-strip-types scripts/heights.mjs .cache/prima-collegamento collegamento
+```
+
+Dopo la modifica ripeti la misura sulla stessa zona ed esporta il confronto in CSV.
+
+```sh
+node --experimental-strip-types scripts/heights.mjs collegamento
+uv run --script scripts/heights.py collegamento
+uv run --script scripts/volumi.py .cache/lidar/gioco-collegamento --prima .cache/prima-collegamento > .cache/volumi.csv
+```
+
+Senza `--prima` si misura la sola versione corrente. Per il centro ometti il nome della zona e usa `.cache/lidar/gioco`. Per traversa Luigi Pellegrini usa `nord`, che include anche la parte di `collegamento.json` disegnata in quel quartiere.
+
+[`volumi.py`](../scripts/volumi.py) raggruppa le parti dello stesso ID e somma su celle da 1 m² le altezze positive fra falde e suolo del gioco, escludendo balconi, gronde e comignoli. Sul rilievo usa la differenza fra `last` e `dtm`. Con due versioni considera gli ID comuni sull’unione delle due impronte. Una cella liberata da un edificio vale zero nel gioco. Il confronto richiede un tetto ricavato dal LiDAR, una sagoma intera nel rettangolo di misura e la copertura del rilievo su tutte le celle.
+
+Per verificare tagli, falde e cortili su esempi sintetici senza scaricare il rilievo, esegui `uv run --script scripts/test_volumi.py`.
 
 ## Licenze e attribuzione
 

@@ -2,7 +2,7 @@
 
 ## Dalle sagome alle case misurate
 
-[EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce le sagome di Cosenza e dei comuni vicini, spesso un intero isolato in un pezzo solo. Altezze, tetti e cortili vengono dal [LiDAR](rilievo.md). Nel centro e sul Corso lo scarto medio delle case generate è 0,88 m includendo i balconi. Con le vecchie altezze stimate era 6,76 m.
+[EUBUCCO v0.2](https://docs.eubucco.com/latest/license/) fornisce le sagome di Cosenza e dei comuni vicini, spesso un intero isolato in un pezzo solo. Dove il [LiDAR](rilievo.md) vede gli edifici, ne ricaviamo altezze, tetti e cortili. Nel centro e sul Corso lo scarto medio assoluto delle case generate è 0,79 m includendo i balconi.
 
 `scripts/buildings.py` lavora così, con le funzioni di `scripts/roofs.py`:
 
@@ -12,7 +12,7 @@
 4. Toglie le parti più basse di 2,2 m: sono cortili e giardini.
 5. Dà la stessa facciata alle parti i cui tetti si toccano senza gradino.
 
-**Sono misurati** volumi, altezze, pendenze e cortili. I colori dei tetti sono letti sull'ortofoto, quelli dei muri sulle foto dove la casa si riconosce. [Come](materiali.md#coperture-e-acque-dei-fiumi) **Restano verosimili** gli altri colori, il numero dei piani e la posizione delle finestre. I confini fra due case con lo stesso tetto non si possono vedere dall'alto.
+I [volumi](#volumi-a-confronto) sono stime ricavate dalle quote del tetto e del terreno. I colori dei tetti sono letti sull'ortofoto, quelli dei muri sulle foto dove la casa si riconosce. [Come](materiali.md#coperture-e-acque-dei-fiumi) **Restano verosimili** gli altri colori, il numero dei piani e la posizione delle finestre. I confini fra due case con lo stesso tetto non si possono vedere dall'alto.
 
 Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi con una vista aerea del 2025 ha trovato alberi, parcheggi, cortili e il monumento di Piazza XV Marzo. Lo script ne esclude 68. Conserva quelle sostituite da un modello e cinque edifici costruiti dopo i voli. In periferia vale il contrario: le sagome grandi che mancano sono quasi sempre edifici nuovi. Nella fascia intermedia le 96 più grandi sono state guardate una per una e 47 sono segnate con `new`. A ovest restano quelle sopra i 100 m² fuori da strade, campi e parcheggi.
 
@@ -21,9 +21,10 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `exclude` | Lascia spazio al Duomo, al Castello e agli annessi. |
 | `new` | Conserva un edificio costruito dopo il LiDAR. L'altezza va indicata in `h`, in metri. Con `flat` il tetto è piano. |
 | `single` | Dà a tutte le parti della sagoma la stessa facciata. |
+| `cuts` | Linee di separazione tra corpi a quote diverse, in metri locali `[x, z]`. Ogni linea attraversa la sagoma o chiude un anello. Lo script misura i tetti di ciascuna parte separatamente e rifiuta tagli senza effetto o con frammenti sotto i 3 m². |
 | `shift` | Solo a ovest: sposta la sagoma di `[x, z]` metri, dove il tetto del LiDAR sta altrove. |
 | `ring` | Solo a ovest, a nord, a est e a Rende: sostituisce la sagoma con un contorno tracciato sul LiDAR o sull'ortofoto, in coordinate locali. |
-| `add` | Solo a nord, a est e a Rende: aggiunge un edificio che EUBUCCO non ha, con il contorno in `ring`. Con `new` l'altezza è quella in `h`, altrimenti viene dal LiDAR. |
+| `add` | Nella fascia intermedia, a nord, a est e a Rende aggiunge un edificio assente da EUBUCCO con il contorno in `ring`. Con `new` usa l'altezza `h` e la relativa `source`, altrimenti misura il tetto sul LiDAR. |
 
 | Campo in `buildings.json` | Significato |
 |---|---|
@@ -46,7 +47,7 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 
 ## Schede degli edifici
 
-[`profili.py`](../scripts/profili.py) lavora insieme sui sei estratti della città. Le 18.246 parti corrispondono a 6.408 sagome in 673 sezioni di dieci comuni. L’ID senza suffisso conta una volta sola. Le suddivisioni del LiDAR e i confini fra i file non moltiplicano gli edifici da assegnare alle epoche. I modelli disegnati a mano continuano a sostituire le rispettive sagome nel gioco.
+[`profili.py`](../scripts/profili.py) lavora insieme sui sei estratti della città. Le 18.260 parti corrispondono a 6.409 sagome in 673 sezioni di dieci comuni. L’ID senza suffisso conta una volta sola. Le suddivisioni del LiDAR e i confini fra i file non moltiplicano gli edifici da assegnare alle epoche. I modelli disegnati a mano continuano a sostituire le rispettive sagome nel gioco.
 
 | Campo di `profile` | Come si ottiene |
 |---|---|
@@ -80,6 +81,31 @@ Per confrontare le classi si considera solo il corpo più esteso di ciascuna sag
 L’ortofoto Vantor del 10 ottobre 2025, confrontata con le sagome EUBUCCO e i rilievi del Politecnico di Milano, mostra le piazze di Santa Lucia e San Tommaso già sostanzialmente libere dopo i crolli. La sovrapposizione degli edifici del gioco con le due piazze tracciate in OpenStreetMap misura circa 3,8 m² a Santa Lucia e 21,6 m² a San Tommaso. I bordi richiedono un allineamento più preciso prima di poter correggere una sagoma. [Piazza Santa Lucia](https://www.openstreetmap.org/way/330204633) · [Piazza San Tommaso](https://www.openstreetmap.org/way/330204795) · [Rilievo del Politecnico di Milano](<https://craft.dastu.polimi.it/rails/active_storage/blobs/redirect/eyJfcmFpbHMiOnsiZGF0YSI6ODgwLCJwdXIiOiJibG9iX2lkIn19--4d21ff17de1f0398a1c558ebc7517c60e7ffd702/2025.09.19_report%20laboratorio%20ricerca%20azione.pdf?locale=it#page=40>)
 
 La sagoma `c540924c0aab4932-0` dell’ex Hotel Jolly ha un’altezza di 25,1 m nel modello derivato dal LiDAR. La foto del 31 luglio 2025 documenta le demolizioni dei piani superiori, del solaio e della parete verso Piazza dei Valdesi. Il gioco riproduce le tre pareti conservate, con l’apertura sul lato occidentale e le collisioni sui tratti visibili. I muri seguono la sagoma e hanno un’altezza stimata di 4,2 m. Il Comune ha indicato il 24 agosto 2026 come data di ripresa dei lavori e la primavera 2027 come termine previsto. L’articolo del settembre 2026 mostra una tavola di progetto. Per verificare la configurazione successiva a quella fotografata nel luglio 2025 serve una nuova ripresa del cantiere. [Foto del 31 luglio 2025](https://ildispaccio.it/calabria/cosenza/2025/08/02/cosenza-sindacati-lavori-ancora-in-corso-al-museo-alarico/) · [Ripresa dei lavori](https://www.cosenzachannel.it/societa/ex-hotel-jolly-cosenza-lavori-mac-2027-f40m0zo4)
+
+### Volumi a confronto
+
+Su 4.841 sagome generiche interamente nell’area esplorabile, 4.632 hanno tetti ricavati dal LiDAR. Per queste la mediana dello scarto assoluto di volume è il 5,2%. Dopo le otto correzioni qui sotto le sagome oltre il 20% scendono da 166 a 158, di cui 112 sotto i 100 m². La verifica esclude i luoghi modellati a mano, gli edifici sul confine e lo sfondo.
+
+Per questi otto casi il dislivello fra i tetti si riconosce anche sulle ortofoto AGEA 2024 e sulle [viste del 2025](riferimenti/confronti/issue-61.json). Le linee di taglio sono stimate in pianta. Le quote vengono dal rilievo. Lo scarto è positivo dove il gioco supera il volume ricavato dal LiDAR. Prima e dopo usiamo la stessa superficie, compresi gli spazi liberati. L’ultima colonna misura lo scarto medio assoluto di quota all’interno, esclusa una cella di bordo.
+
+| Via di riferimento | ID della sagoma | Prima | Dopo | Quota prima → dopo |
+|---|---|---:|---:|---:|
+| Reggio Calabria | `86a5ee0e243f4095-0` | +36,64% | +0,33% | 6,22 → 1,72 m |
+| Lungo Busento Tripoli | `8b8ed61c53e04f19-0` | +25,64% | +4,14% | 2,42 → 0,89 m |
+| Triglio | `0dc89512dfa54ba9-0` | +28,14% | −0,61% | 2,85 → 0,51 m |
+| Lupia, est | `3b7f381ba4af471b-0` | +80,07% | −2,96% | 7,95 → 2,33 m |
+| Lupia, ovest | `6feb64cf9b3b4038-0` | −27,16% | −4,45% | 4,06 → 1,35 m |
+| Fratelli Sprovieri | `67ebe9857924496a-0` | +35,03% | +3,58% | 5,89 → 2,04 m |
+| Traversa Antonio Bandiera | `3c3759faaa6949c2-0` | +22,25% | +10,15% | 3,15 → 1,71 m |
+| Traversa Luigi Pellegrini | `bd52c9b622ef4ab6-0` | +22,42% | −1,60% | 5,72 → 2,49 m |
+
+Il palazzo a sud della casa a L di via Fratelli Sprovieri è un’aggiunta separata. Il settore G3 del 2025 ne conferma la presenza. Il contorno e l’altezza di 35 m provengono da [OpenStreetMap](https://www.openstreetmap.org/way/1040642403). Manca una misura LiDAR dell’altezza, perciò la tabella lo esclude.
+
+Il [confronto con il rilievo](rilievo.md#controllare-il-gioco-con-il-rilievo) verifica la ricostruzione dalla stessa fonte che la genera. Ai bordi il laser può mescolare suolo e tetto. I vuoti sotto i portici e i lavori successivi ai voli del 2009–2014 richiedono altre verifiche. Dopo la build si possono rivedere le otto inquadrature dall’alto con
+
+```sh
+npm run confronti -- tetti-reggio tetti-tripoli tetti-triglio tetti-lupia-est tetti-lupia-ovest tetti-sprovieri tetti-bandiera tetti-pellegrini
+```
 
 ## Coperture e facciate
 
