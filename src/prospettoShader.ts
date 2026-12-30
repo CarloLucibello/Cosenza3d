@@ -76,10 +76,12 @@ ${list('garagePalette',garages)}
 vec2 gF, gDx, gDy;
 vec3 gV, gVw, gNw, gTw;
 float gSunDirN, gPlinthH;
-vec3 gCol, gEmit, gWall, gSkyHi, gSkyLo, gSunDir, gSunCol, gFrame, gShutter;
+vec3 gCol, gEmit, gWall, gStone, gSkyHi, gSkyLo, gSunDir, gSunCol, gFrame, gShutter;
 float gW, gSt, gSeed, gDepth, gSize, gSill, gHood, gDirt, gGd;
 int gShutterKind, gFamily;
-bool gFlip, gRealPane;
+bool gFlip, gRealPane, gPale;
+// Sills, hoods, courses and cornices take the colour of the wall, or that of pale stone on a coloured one.
+vec3 fascia(vec3 own) { return gPale?gStone:own; }
 float gWx, gWy, gSunOn, gSunT;
 
 float h2(float a,float b){ return speck(vec2(a,b)); }
@@ -266,17 +268,17 @@ void upperOpening(vec2 p,int kind,float j,float top){
     if (gFamily==2 && gHood>.5 && kind!=8) {
       float casing=rect(p,lo-vec2(.11,.1),hi+vec2(.11,.12));
       paint(gWall*.62,max(rect(p,lo-vec2(.118,.108),hi+vec2(.118,.128))-casing,0.)*.8);
-      paint(gWall*vec3(1.1,1.08,1.03)+.04,casing);
+      paint(fascia(gWall*vec3(1.1,1.08,1.03)+.04),casing);
     }
     if (gSill>.5) {
       float out_=gSill>1.5?.1:.06;
-      paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,vec2(lo.x-out_,lo.y-.06),vec2(hi.x+out_,lo.y)));
+      paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),rect(p,vec2(lo.x-out_,lo.y-.06),vec2(hi.x+out_,lo.y)));
       paint(gWall*.62,rect(p,vec2(lo.x-out_,lo.y-.1),vec2(hi.x+out_,lo.y-.06)));
       gCol*=1.-.28*gSunOn*rect(p,vec2(lo.x-out_,lo.y-.4),vec2(hi.x+out_,lo.y-.1))*smoothstep(lo.y-.4,lo.y-.1,p.y);
     }
     if (gHood>.5) {
       float over=gHood>1.5?.12:.08;
-      paint(gWall*vec3(1.08,1.07,1.03)+.03,rect(p,vec2(lo.x-over,hi.y),vec2(hi.x+over,hi.y+(gHood>1.5?.2:.12))));
+      paint(fascia(gWall*vec3(1.08,1.07,1.03)+.03),rect(p,vec2(lo.x-over,hi.y),vec2(hi.x+over,hi.y+(gHood>1.5?.2:.12))));
       paint(gWall*.6,rect(p,vec2(lo.x-over,hi.y-.03),vec2(hi.x+over,hi.y)));
     }
     if (sill>.5) {
@@ -525,7 +527,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     float dw=clamp(gW*.5,1.25,1.7), dh=min(2.55,gd-.35);
     vec2 dlo=vec2(gW*.5-dw*.5,.0), dhi=vec2(gW*.5+dw*.5,dh);
     vec2 left=dlo-vec2(.2,0.), right=dhi+vec2(.2,.22);
-    paint(gWall*vec3(1.1,1.09,1.05)+.04,kind==3u?arch(p,left,right):rect(p,left,right));
+    paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),kind==3u?arch(p,left,right):rect(p,left,right));
     vec3 leaf=doorPalette[int(h2(seed,51.)*4.)];
     float o=kind==3u?arch(p,dlo,dhi):rect(p,dlo,dhi);
     vec2 q=p-recessShift(.2,.12);
@@ -575,7 +577,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
   } else if (kind==11u || kind==7u) {
     // Open entrance hall.
     vec2 elo=vec2(gW*.5-.85,.08), ehi=vec2(gW*.5+.85,min(2.7,gd-.35));
-    paint(gWall*vec3(1.08,1.07,1.03)+.03,rect(p,elo-vec2(.18,0.),ehi+vec2(.18,.2)));
+    paint(fascia(gWall*vec3(1.08,1.07,1.03)+.03),rect(p,elo-vec2(.18,0.),ehi+vec2(.18,.2)));
     float a=rect(p,elo,ehi);
     if (a>.003) {
       vec2 size=ehi-elo;
@@ -592,11 +594,11 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     recess(p,wlo,whi,.2,seed,0.,vec3(0.));
     float inside=rect(p,wlo,whi);
     grille(p-wlo,whi-wlo,.11,inside);
-    paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,vec2(wlo.x-.08,wlo.y-.06),vec2(whi.x+.08,wlo.y)));
+    paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),rect(p,vec2(wlo.x-.08,wlo.y-.06),vec2(whi.x+.08,wlo.y)));
   } else if (kind==9u) {
     // Portal with two glass doors.
     vec2 plo=vec2(.35,.08), phi=vec2(gW-.35,min(2.7,gd-.4));
-    paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(p,plo-vec2(.15,0.),phi+vec2(.15,.2)));
+    paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),rect(p,plo-vec2(.15,0.),phi+vec2(.15,.2)));
     float a=rect(p,plo,phi);
     shopWindow(p,plo,phi,seed,word,a,true);
     paint(gWall*.59,rect(p,vec2(plo.x-.09,0.),vec2(phi.x+.09,plo.y)));
@@ -621,7 +623,8 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
     float gh=float((d.x>>17u)&127u)/16.;
     uint groundKind=d.y&15u, upperKind=(d.y>>4u)&15u, topKind=(d.y>>8u)&15u;
     gSeed=float((d.y>>12u)&255u)+1.;
-    uint material=(d.y>>22u)&3u;
+    uint material=(d.y>>22u)&1u;
+    gPale=((d.y>>23u)&1u)==1u;
     gPlinthH=float((d.y>>20u)&3u)*.2+.4;
     float word=float(d.z&15u);
     gShutterKind=int((d.z>>4u)&3u);
@@ -705,6 +708,7 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
       float block=mix(.8,1.02,speck(floor(course)))*(1.-.16*smoothstep(.4,.48,max(edge.x,edge.y)));
       gCol=mix(gCol,gCol*vec3(.93,.86,.77)*block,bare*(1.-smoothstep(.25,.8,fwidth(course.y))));
     }
+    gStone=vec3(.6,.555,.48)*clamp(dot(gCol,vec3(.3,.5,.2))/max(.02,dot(gWall,vec3(.3,.5,.2))),.7,1.1);
     gWall=gCol;
 
     float topH=float(floors)*gSt;
@@ -724,11 +728,11 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
         }
         if (pilasters) {
           float strip=rect(p,vec2(-1.,-1.),vec2(.2,gSt+1.))+rect(p,vec2(gW-.2,-1.),vec2(gW+1.,gSt+1.));
-          paint(gWall*vec3(1.07,1.06,1.03)+.02,strip);
+          paint(fascia(gWall*vec3(1.07,1.06,1.03)+.02),strip);
           paint(gWall*.7,(cov(p.x,.2,.23,gF.x)+cov(p.x,gW-.23,gW-.2,gF.x))*.6);
         }
         if (bands && k>0.) {
-          paint(gWall*vec3(1.08,1.07,1.04)+.03,rect(p,vec2(-1.,-.1),vec2(gW+1.,.12)));
+          paint(fascia(gWall*vec3(1.08,1.07,1.04)+.03),rect(p,vec2(-1.,-.1),vec2(gW+1.,.12)));
           paint(gWall*.7,rect(p,vec2(-1.,-.2),vec2(gW+1.,-.1)));
         }
         upperOpening(p,int(kind),float(j),j==0?1.:0.);
@@ -740,13 +744,13 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
       }
       // Cornice.
       if (cornice==2u) {
-        paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(w,vec2(-1.,topH-.5),vec2(gW+1.,topH+.5)));
+        paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),rect(w,vec2(-1.,topH-.5),vec2(gW+1.,topH+.5)));
         paint(gWall*.5,rect(w,vec2(-1.,topH-.63),vec2(gW+1.,topH-.5)));
       } else if (cornice==1u) {
-        paint(gWall*vec3(1.08,1.07,1.04)+.03,rect(w,vec2(-1.,topH-.4),vec2(gW+1.,topH+.5)));
+        paint(fascia(gWall*vec3(1.08,1.07,1.04)+.03),rect(w,vec2(-1.,topH-.4),vec2(gW+1.,topH+.5)));
         paint(gWall*.65,rect(w,vec2(-1.,topH-.46),vec2(gW+1.,topH-.4)));
       } else if (cornice==3u) {
-        paint(gWall*vec3(1.1,1.09,1.05)+.04,rect(w,vec2(-1.,topH-.14),vec2(gW+1.,topH+.5)));
+        paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),rect(w,vec2(-1.,topH-.14),vec2(gW+1.,topH+.5)));
         paint(gWall*.6,rect(w,vec2(-1.,topH-.22),vec2(gW+1.,topH-.14)));
       }
       if (w.y>topH-1.1) gCol*=1.-.12*gDirt*patches(vec2(w.x*5.,gSeed))*smoothstep(topH-1.1,topH-.55,w.y);
@@ -758,7 +762,7 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
       float ph=plinth==3u?gGd:plinth==0u?0.:gPlinthH;
       if (plinth>0u && hh<ph) {
         float below=cov(hh,-3.,ph,gF.y);
-        if (plinth==2u) paint(gWall*.84,below);
+        if (plinth==2u) paint(gPale?gStone*.9:gWall*.84,below);
         else {
           float course=plinth==3u?.46:ph/max(1.,floor(ph/.5));
           float row=floor(max(hh,0.)/course);
@@ -768,7 +772,7 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
           vec2 f=vec2(fract(u)*(plinth==3u?.9:.8),fract(max(hh,0.)/course)*course);
           float edge=min(min(f.x,(plinth==3u?.9:.8)-f.x),min(f.y,course-f.y));
           float joint=1.-smoothstep(seam,seam+max(max(gF.x,gF.y),.002),edge);
-          vec3 stone=gWall*(plinth==3u?.95:.88)*(.94+.1*speck(vec2(slab,row+gSeed*0.)));
+          vec3 stone=(gPale && plinth!=3u?gStone*.86:gWall*(plinth==3u?.95:.88))*(.94+.1*speck(vec2(slab,row+gSeed*0.)));
           stone*=1.-.3*joint*(1.-smoothstep(.05,.3,max(gF.x,gF.y)));
           paint(stone,below);
           paint(gWall*1.08,cov(hh,ph-.03,ph,gF.y)*step(float(plinth),1.5)*.8);

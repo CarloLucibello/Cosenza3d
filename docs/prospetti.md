@@ -14,6 +14,7 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 |---|---|
 | `side` | `fronte`, `fianco` o `retro` |
 | `wall`, `brick` | colore dell'intonaco, o del mattone; `brick` disegna i corsi |
+| `pale` | cornici, davanzali e zoccolo di pietra o intonaco chiaro su un muro colorato |
 | `bayWidths` | larghezze delle campate in metri, da sinistra a destra guardando il muro da fuori; la somma è la lunghezza del muro |
 | `ground` | una lettera per campata, piano terra |
 | `rows` | una stringa per piano alto, dal primo in su, una lettera per campata |
@@ -27,6 +28,50 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 Le lettere sono quelle di `Row` in `src/corso/types.ts`. Piani alti: `W` finestra, `D` portafinestra con ringhiera a filo, `B` portafinestra con balcone proprio, `C` balcone continuo con le `C` vicine, `L` loggia, `S` nastro di vetro, `A` finestra ad arco, `.` muro cieco, `-` cieco dietro un balcone condiviso. Aggiunte: `N` finestrella del vano scale, `V` veranda chiusa. Piano terra: `S` vetrina, `P` portone, `Q` portone ad arco, `A` vetrina ad arco, `G` serranda, `H` serranda con lunetta, `O` portico, `W` finestra con grata, `F` portale, `.` muro cieco. Aggiunte: `R` autorimessa, `E` androne aperto, `X` negozio chiuso.
 
 Le lettere di una colonna restano uguali ai vari piani, come nei palazzi veri. Lo shader riceve per ogni campata la lettera della colonna, quella dell'ultimo piano e due bit per ognuno dei sette piani sotto, che dicono se quel piano fa eccezione: la stessa, la variante (`B` diventa `D`), cieca, finestra. Una lettura da foto con piani diversi fra loro viene ridotta così.
+
+## Tinte contate sulle foto
+
+Il colore dei muri che nessuna foto mostra viene da un [censimento](../scripts/colori_censimento.json): 287 palazzi riconoscibili in 120 foto del catalogo, ognuno contato una volta. Ogni riga ha foto, zona, epoca stimata dall’aspetto, luce, certezza, tinta del muro e, dove si vedono, basamento, cornici, balconi, persiane o tapparelle, piano terra e stato dell’intonaco. I palazzi descritti a mano sono una seconda fonte, usata solo per la chiarezza.
+
+```sh
+uv run --script scripts/colori_censimento.py            # frequenze per zona ed epoca, con il numero di osservazioni
+uv run --script scripts/colori_censimento.py --misura   # rilegge i colori dalle foto in .cache/riferimenti/
+uv run --script scripts/colori_generati.py              # riassegna le tinte ai muri stimati
+uv run --script scripts/colori_generati.py --verifica   # distanza dalle foto tenute da parte
+```
+
+**Lettura.** Attorno al punto scelto a mano si cerca la zona di muro più liscia e se ne prende la mediana. Le superfici neutre della stessa foto correggono solo l’asse caldo-freddo della luce, in parte. La tinta è attendibile a circa ±10°, la chiarezza solo a ±0,06 in OKLab perché dipende dall’esposizione. Per questo si avvicina a quella dei palazzi descritti a mano.
+
+**Dalle foto al muro.** Ogni edificio pesca una tinta osservata nella sua zona ed epoca. Otto osservazioni equivalenti arrivano dalle zone e dalle epoche vicine, così le caselle con poche foto somigliano alle altre invece di essere inventate. La zona est ha solo 9 palazzi, quella nord quasi soltanto l’epoca 1971–2000. Tre regole tengono la città entro la saturazione delle foto:
+
+- una tinta vista su meno di cinque palazzi si smorza finché altri quattro le somigliano;
+- oltre 0,05 di croma si conserva il 60% dell’eccesso, perché il sole delle 9 ne aggiunge fino a 0,03;
+- i neutri sono appena caldi e i verdi si fermano a 0,045. Azzurro e viola in foto sono quasi sempre ombra o foschia.
+
+Due edifici entro 30 m non ricevono la stessa tinta, se la zona ne offre altre. Letture da foto, correzioni per ID, capannoni e tetti restano com’erano. Piazza Loreto e via Misasi (`profile.hold`) conservano le regole precedenti in attesa delle [riprese](foto-citta/loreto-misasi.md).
+
+**Anche i dettagli** seguono il conteggio: persiane marroni in quattro casi su cinque, tapparelle marroni in circa metà, parapetti pieni nel 45% dei balconi 1946–1970 e nel 75% dopo il 1971, cornici chiare su quattro muri colorati su dieci.
+
+**Verifica.** Un quarto delle foto, scelto prima di leggere i colori, non entra nelle frequenze: 74 palazzi. La distanza è quella di Wasserstein fra le distribuzioni, a parità di zona ed epoca. Per le famiglie di tinte è metà della somma degli scarti fra le quote.
+
+| Distanza dalle foto tenute da parte | Prima | Dopo |
+|---|---|---|
+| Chiarezza dei dati | 0,100 | 0,031 |
+| Croma dei dati | 0,0047 | 0,0035 |
+| Famiglie di tinte nei dati | 0,09 | 0,06 |
+| Chiarezza resa al sole, 61 muri | 0,150 | 0,095 |
+| Croma resa al sole, 61 muri | 0,0078 | 0,0050 |
+| Famiglie di tinte rese al sole, 61 muri | 0,15 | 0,19 |
+
+Il difetto principale era la chiarezza, non la mancanza di colore: i muri avevano chiarezza mediana 0,88 contro 0,79 nelle foto. In pieno sole la compressione delle luci di `src/daylight.ts` schiarisce ancora i muri chiari e ne dimezza la croma. L’ultima riga peggiora perché la luce calda del mattino tinge i neutri: nelle foto il bilanciamento della fotocamera la toglie.
+
+| Prima | Dopo |
+|---|---|
+| ![Via Galluppi prima](volo/tinte/galluppi-alto-prima.jpg) | ![Via Galluppi dopo](volo/tinte/galluppi-alto-dopo.jpg) |
+| ![Città moderna prima](volo/tinte/piedi-corso-1-prima.jpg) | ![Città moderna dopo](volo/tinte/piedi-corso-1-dopo.jpg) |
+| ![Dall’alto prima](volo/tinte/volo-corso-1-prima.jpg) | ![Dall’alto dopo](volo/tinte/volo-corso-1-dopo.jpg) |
+
+Il campo `escluse` del censimento elenca le foto scartate: schermate di panorami stradali e un fotoinserimento.
 
 ## Cosa può correggere una foto
 
@@ -61,7 +106,7 @@ Il gioco legge il file quando costruisce la città (`scripts/cantiere.mjs`, `leg
 | Vetrine e portoni | Cavità fra 18 e 22 cm per vetrine e porte, 17 cm per le autorimesse |
 | Loggia | 1,35 m dal filo della facciata al telaio di fondo |
 
-Le stime seguono gli scorci delle finestre e delle serrande in [via Galluppi](riferimenti/quartieri-centro.json) (`qc-230500` e `qc-227659`, pubblicate nel 2024). Per le soglie in pietra, le logge e le pareti degli androni si usano le foto [di via Isonzo](riferimenti/via-isonzo.json) (`isonzo-alimentari-2026`, `isonzo-clinica-santoro-2026` e `isonzo-corte-androne-2026`, pubblicate il 3 maggio 2026). I [portoni in pendenza](accessi.md#riferimenti-e-stime) usano le fasce orizzontali definite dal terreno della scena. Le nuove misure sono stime di tipo costruttivo, valide per i muri generici. Le letture fotografiche regolano i campi del prospetto già disponibili.
+Le stime seguono gli scorci delle finestre e delle serrande in [via Galluppi](riferimenti/quartieri-centro.json) (`qc-230500`, pubblicata nel 2024). Per le soglie in pietra, le logge e le pareti degli androni si usano le foto [di via Isonzo](riferimenti/via-isonzo.json) (`isonzo-alimentari-2026`, `isonzo-clinica-santoro-2026` e `isonzo-corte-androne-2026`, pubblicate il 3 maggio 2026). I [portoni in pendenza](accessi.md#riferimenti-e-stime) usano le fasce orizzontali definite dal terreno della scena. Le nuove misure sono stime di tipo costruttivo, valide per i muri generici. Le letture fotografiche regolano i campi del prospetto già disponibili.
 
 Il passaggio al rilievo inizia a 65 m dal settore da 250 m sul telefono e a 115 m sul computer. A 80 e 130 m dal blocco da 1 km le campate si dividono nei settori più piccoli. Quando arrivano pareti forate e imbotti, i [passaggi graduali dei blocchi](blocchi.md#passaggi-di-dettaglio) li fanno comparire insieme. Durante l’attesa si vede il prospetto calcolato dallo shader. Le ombre della città usano la mesh da 1 km e il materiale legge l’ombra esterna all’imbocco della cavità. [Costo sul telefono](prova-di-volo.md#facciate-in-rilievo)
 
@@ -69,13 +114,13 @@ Il passaggio al rilievo inizia a 65 m dal settore da 250 m sul telefono e a 115 
 
 Guardando una vetrina di scorcio si vedono la parete laterale, il fondo, il soffitto o il pavimento. Lo shader segue il raggio di vista dal vetro fino alla prima superficie del vano. Le merci sugli scaffali, i banconi e gli oblò delle lavanderie restano solidali con quella superficie. La porta vetrata arriva alla soglia e il pannello alto 36 cm copre solo la parte fissa. Anche il telefono calcola la prospettiva. Si riusano le campate e le insegne esistenti, senza aggiungere texture o geometria.
 
-Le [foto di via Isonzo](riferimenti/via-isonzo.json) pubblicate il 3 maggio 2026 mostrano guide e lamelle, portoni tra le serrande, soglie e telai metallici (`isonzo-fronte-negozi-chiusi-2026`, `isonzo-alimentari-2026`). La [vista di via Galluppi](riferimenti/quartieri-centro.json) pubblicata il 12 aprile 2024 (`qc-227659`) e lo [scorcio di via XXIV Maggio](riferimenti/traverse-del-corso.json) del 25 ottobre 2009 (`maggio-serrande`) servono a confrontare le proporzioni lungo la strada. Gli esercizi e gli arredi interni sono di fantasia. Si stimano soglia di 7 cm, telaio di 5,8 cm, rientro di 22 cm per i vetri, 20 cm per i portoni e 17 cm per i garage. La profondità del vano varia fra 2,8 e 4,4 m. Gli ingressi restano chiusi e le collisioni delle case rimangono quelle delle sagome.
+Le [foto di via Isonzo](riferimenti/via-isonzo.json) pubblicate il 3 maggio 2026 mostrano guide e lamelle, portoni tra le serrande, soglie e telai metallici (`isonzo-fronte-negozi-chiusi-2026`, `isonzo-alimentari-2026`). Lo [scorcio di via XXIV Maggio](riferimenti/traverse-del-corso.json) del 25 ottobre 2009 (`maggio-serrande`) serve a confrontare le proporzioni lungo la strada. Gli esercizi e gli arredi interni sono di fantasia. Si stimano soglia di 7 cm, telaio di 5,8 cm, rientro di 22 cm per i vetri, 20 cm per i portoni e 17 cm per i garage. La profondità del vano varia fra 2,8 e 4,4 m. Gli ingressi restano chiusi e le collisioni delle case rimangono quelle delle sagome.
 
 I quattro numeri interi di una campata occupano fino a 24 bit ciascuno. Passano al frammento senza interpolazione. Sommando 0,5 prima della conversione a intero si perdeva il bit meno significativo per i valori dispari da 8.388.609 in su. Potevano cambiare l’insegna o la lettera di un’apertura. Ora la conversione è diretta.
 
 ## Balconi, vetri e androni
 
-I piccoli aggetti in pietra con ringhiere scure di [via Isonzo](riferimenti/via-isonzo.json) (`isonzo-vista-strada-edifici-2026`) e il ritmo di frontalini chiari e corrimani in [via Galluppi e via Misasi](riferimenti/quartieri-centro.json) (`qc-230500`, `qc-227659`, `misasi-traffico-2018`) guidano le proporzioni. Le due foto di via Galluppi sono del 2024, quella di via Misasi del 2018. Servono per le [famiglie di facciate](places/facciate-per-epoca.md). Misure, disegno dei ferri e materiali sono stime, possono differire da quelli sul posto.
+I piccoli aggetti in pietra con ringhiere scure di [via Isonzo](riferimenti/via-isonzo.json) (`isonzo-vista-strada-edifici-2026`) e il ritmo di frontalini chiari e corrimani in [via Galluppi e via Misasi](riferimenti/quartieri-centro.json) (`qc-230500`, `misasi-traffico-2018`) guidano le proporzioni. La foto di via Galluppi è del 2024, quella di via Misasi del 2018. Servono per le [famiglie di facciate](places/facciate-per-epoca.md). Misure, disegno dei ferri e materiali sono stime, possono differire da quelli sul posto.
 
 La [maschera dei parapetti](../src/parapetti.ts) vale anche per le ombre. Tre disegni di ferro si distinguono per passo delle aste, anelli e traversi. I parapetti in cemento e in mattoni hanno una copertina, uno spazio sotto il corrimano e colature lungo i giunti. Il vetro lascia intravedere il balcone. Il modulo si ripete un numero intero di volte su ogni lato, così agli estremi rimane un montante. Sui palazzi si stimano 19 cm per la soletta, 1,02 m per la protezione, circa 13–20 cm fra le aste e corsi di 6,5 cm per il laterizio.
 

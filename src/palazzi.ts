@@ -3,7 +3,7 @@ import { box, down, mitre, outline, overhang, railPanel, quad, ridges, signedAre
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
-import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, ingresso, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
+import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, ingresso, letteraAl, osservato, pack, PIETRA, plinthCode, shutterCode, tintaStrada,
   type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
 import type { Front } from './segni.ts'
 
@@ -34,6 +34,7 @@ export type Profile={
   wall:string
   cover:string
   sheet:boolean
+  hold?:boolean // waits for its photographs: keeps the rules of before the census
   origin:Record<'section'|'era'|'use'|'floors'|'wall'|'cover'|'sheet','misurato'|'dedotto'|'stimato'>
 }
 type Family='mattoni'|'intonaco'|'fasce'|'nastro'|'tapparelle'|'casa'|'capannone'
@@ -41,6 +42,7 @@ type Ledge={ every:number, wide:number, depth:number, solid:boolean }
 type Look={
   family:Family, row:number, bay:number, floors:number
   paint:THREE.Color, wall:THREE.Color, deck:THREE.Color
+  declared:string, tint:number // colour on the card and tone of the street, before the variation of the building
   slab:THREE.Color, ledge:Ledge|null
   ground:'shops'|'garage'|'homes'
 }
@@ -74,8 +76,10 @@ export function buildingLooks(data:Building[]) {
   for (const [key,{area,main:b}] of groups) {
     const {era=11,use='residential',floors=Math.max(1,Math.round(b.h/3.2))}=b.profile??{}
     const family=facade(era,use,floors,area)
-    const wall=new THREE.Color(b.profile?.wall??b.wall??'#e7deca')
-    const brick=family==='mattoni'
+    const declared='#'+new THREE.Color(b.profile?.wall??b.wall??'#e7deca').getHexString(), tint=tintaStrada(b.ring)
+    const brick=family==='mattoni', hold=b.profile?.hold
+    // Gables, party walls and parapets take the same plaster or brick as the bays.
+    const wall=new THREE.Color(hold?declared:coloreMuro(hash(b.id.split(':')[0]),declared,brick,tint))
     const continuous=brick || era>=13 && area>350 || era===11 && floors>=5 && area>250
     const ledge=use!=='residential' || floors<2?null:
       continuous?{every:1,wide:1,depth:1.25,solid:era>=12}:
@@ -85,7 +89,7 @@ export function buildingLooks(data:Building[]) {
     const ground=use==='commercial' || use==='residential' && floors>=4 && era<=12 && area>=220?'shops':
       use==='industrial' || use==='agricultural' || use==='residential' && era>=13 && floors>=3?'garage':'homes'
     looks.set(key,{
-      family,row:rows[family],floors,wall,ledge,ground,
+      family,row:rows[family],floors,wall,declared,tint,ledge,ground,
       paint:brick?wall.clone().multiplyScalar(1.15):wall,
       bay:family==='capannone'?5:family==='nastro'?3.8:era<=10?3.15:3.45,
       slab:era<=10?wall.clone().lerp(white,.42):white,
@@ -95,13 +99,13 @@ export function buildingLooks(data:Building[]) {
   return looks
 }
 
-const plainWall=new THREE.Color(1.1,1.11,1.1)
+export const plainWall=new THREE.Color(1.1,1.11,1.1)
 export function blockColours(data:Building[]) {
   const looks=buildingLooks(data)
   return (b:Building)=>{
     const look=looks.get(houseKey(b))
     if (!look) return
-    const wall=new THREE.Color(coloreMuro(hash(b.id.split(':')[0]),'#'+look.wall.getHexString(),look.family==='mattoni',tintaStrada(b.ring))).multiply(plainWall)
+    const wall=new THREE.Color(coloreMuro(hash(b.id.split(':')[0]),look.declared,look.family==='mattoni',b.profile?.hold?tintaStrada(b.ring):look.tint,b.profile?.hold)).multiply(plainWall)
     return {wall,roof:new THREE.Color(b.profile?.cover??b.cover??look.deck)}
   }
 }
@@ -210,8 +214,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         const storey=upper?THREE.MathUtils.clamp((top-hidden)/inferred,2.65,3.8):THREE.MathUtils.clamp(height/(inferred+1),2.65,3.8)
         const profile=b.profile
         const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i].tipo,cieco:kinds[i].vicolo,era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
-          piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:'#'+look.wall.getHexString(),area:Math.abs(signedArea(b.ring)),
-          pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:tintaStrada(b.ring)}
+          piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:look.declared,area:Math.abs(signedArea(b.ring)),
+          pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:profile?.hold?tintaStrada(b.ring):look.tint,attesa:profile?.hold}
         const prospetto=completa(observed,context)
         // Measurements run left to right from the street. The ring may run the other way.
         const reverse=observed && turn>0
@@ -268,7 +272,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const record:Campata={
             width:widths[k],storey,floors:Math.min(15,floors),groundHeight:upper?0:Math.min(7.9,split-foot),
             ground,column:entry.column,top:entry.top,seed:hash(b.id+'|'+i+'|'+k)&255,sign:Math.max(0,word),plinthHeight:prospetto.plinthHeight,
-            material:prospetto.brick?1:0,shutter:shutterCode(prospetto.shutter),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
+            material:(prospetto.brick?1:0)+(prospetto.pale?2:0),shutter:shutterCode(prospetto.shutter),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
             balcony:balconyCode(prospetto.balcony),size:hash(b.id+i+'s'+k)%4,sill:prospetto.sill,hood:prospetto.hood,plinth:plinthCode(prospetto.plinth),
             cornice:corniceCode(prospetto.cornice),exceptions:entry.exceptions,pilasters:prospetto.pilasters,
             family:capannone?1:look.family==='casa' || (b.profile?.era??11)<=9?2:0,dirt:prospetto.dirt,flip:turn>0,
@@ -288,7 +292,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i].tipo,era:profile?.era??11,use:profile?.use??'residential',
           bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
         if (!mobile && parapet && prospetto.cornice!=='nessuna') {
-          const stone=prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)
+          const stone=prospetto.pale?new THREE.Color(PIETRA):prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)
           const dark=stone.clone().multiplyScalar(.6)
           const at=(t:number,y:number,d:number):Vec=>{
             const [x,z]=spot(t)
@@ -303,7 +307,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
               quad(sector.reliefs,at(t,y0,0),at(t,y0,d),at(t,y1,d),at(t,y1,0),color,[s*normal[1]*turn*-1,0,s*normal[0]*turn])
           }
           const big=prospetto.cornice==='cornicione'
-          slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big?stone:wall.clone().lerp(white,.2))
+          slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big || prospetto.pale?stone:wall.clone().lerp(white,.2))
         }
         entries.forEach((entry,k)=>{
           const {foot,floors,split,base}=stepped[bayBand[k]], w=widths[k], mid=(edges[k]+edges[k+1])/2

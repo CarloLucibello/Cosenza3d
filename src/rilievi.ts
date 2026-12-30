@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Batch, Vec } from './buildings.ts'
 import type { Point } from './geo.ts'
-import { FRAME_COLORS, unpack } from './prospetto.ts'
+import { FRAME_COLORS, PIETRA, unpack } from './prospetto.ts'
 import { aperture, type Apertura } from './prospettoAperture.ts'
 
 export const distanzaRilievi=(mobile:boolean)=>mobile?65:115
@@ -64,7 +64,7 @@ function quads(x0:number,x1:number,y0:number,y1:number,d=0):Vertex[] {
 function model(b:Bay,wall:Surface,trim:Surface) {
   const m=unpack(b.code), {width,bottom,top,code}=b, {flip}=m
   const jamb={...b,color:b.color.clone().multiplyScalar(.78)}
-  const stone={...b,color:b.color.clone().multiplyScalar(1.05).addScalar(.035)}
+  const stone={...b,color:m.material&2?new THREE.Color(PIETRA):b.color.clone().multiplyScalar(1.05).addScalar(.035)}
   const rect=(x0:number,x1:number,y0:number,y1:number)=>{
     if (y1>y0+.001) wall.face(b,quads(x0,x1,y0,y1),flip,code)
   }

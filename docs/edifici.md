@@ -56,6 +56,7 @@ Il LiDAR non mostra un edificio in 78 sagome. Una verifica sulle 30 più grandi 
 | `era` | Numero da 8 a 16 che identifica la [classe di costruzione E8–E16](places/facciate-per-epoca.md) del censimento 2011. |
 | `floors` | Piani fuori terra del corpo principale di ogni gruppo `look`, compreso il piano terra. |
 | `wall`, `cover` | Tinte sRGB in esadecimale dell’intonaco e della copertura. Il muro è comune alle parti dello stesso prospetto salvo letture fotografiche specifiche. Ogni parte conserva il proprio tetto. |
+| `hold` | Presente sugli edifici di Piazza Loreto e via Misasi, che aspettano le riprese e conservano tinte e dettagli precedenti |
 | `sheet` | Indizio di lamiera, guaina o pavimentazione ricavato dal colore. Le terrazze piane sono sempre prive di coppi. |
 | `origin` | Per ciascun campo, `misurato` indica una lettura diretta o un dato riportato dalla fonte, `dedotto` un calcolo da misure o conteggi, `stimato` una scelta orientativa. |
 
@@ -134,7 +135,7 @@ Il LiDAR dà le altezze di 14 aggiunte. Per dieci con falde misurabili lo scarto
 
 ## Coperture e facciate
 
-Le [famiglie di facciate](places/facciate-per-epoca.md) dipendono da epoca, uso, piani e dimensione del corpo. La tavolozza varia per epoca. I colori disponibili dalle foto hanno precedenza. Le case tradizionali del centro e le botteghe di Corso Telesio mantengono le aperture e gli ornamenti propri. Le piccole variazioni riguardano soprattutto avvolgibili, tende e accessori.
+Le [famiglie di facciate](places/facciate-per-epoca.md) dipendono da epoca, uso, piani e dimensione del corpo. Le tinte sono quelle [contate sulle foto](prospetti.md#tinte-contate-sulle-foto) per zona ed epoca. I colori letti sul singolo palazzo hanno precedenza. Le case tradizionali del centro e le botteghe di Corso Telesio mantengono le aperture e gli ornamenti propri. Le piccole variazioni riguardano soprattutto avvolgibili, tende e accessori.
 
 `src/roofs.ts` descrive ogni tetto come il minimo di pochi piani inclinati: due per la capanna, quattro per il padiglione, uno per la falda unica. Se una casa non ha `roof`, le falde sono inventate con pendenze fra 15 e 20 gradi. L'impronta viene triangolata, cortili compresi, e tagliata lungo colmi e displuvi. I muri salgono fino alla falda, quindi anche i timpani sono chiusi. Le gronde sporgono 42 cm sui lati liberi.
 
@@ -156,6 +157,6 @@ uv run scripts/buildings.py
 uv run scripts/colori.py
 ```
 
-Dopo le [altre zone](../AGENTS.md#dati-geografici), o dopo una correzione delle schede, esegui `uv run --script scripts/profili.py`. Il primo avvio scarica le basi territoriali 2011 della Calabria e le variabili censuarie in `.cache/istat/`, oltre alle tessere AGEA in `.cache/agea/`. Per provare l’assegnazione e il campionamento senza scaricare dati geografici esegui `uv run --script scripts/test_profili.py`.
+Dopo le [altre zone](../AGENTS.md#dati-geografici), o dopo una correzione delle schede, esegui `uv run --script scripts/profili.py`. Per riassegnare soltanto le tinte dei muri basta `uv run --script scripts/colori_generati.py`, che non richiede altri dati. Il primo avvio scarica le basi territoriali 2011 della Calabria e le variabili censuarie in `.cache/istat/`, oltre alle tessere AGEA in `.cache/agea/`. Per provare l’assegnazione e il campionamento senza scaricare dati geografici esegui `uv run --script scripts/test_profili.py`.
 
 Per le attribuzioni e i termini dei dati derivati vedi [l'avviso incluso nel gioco](../public/data/README.txt).

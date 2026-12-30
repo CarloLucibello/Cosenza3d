@@ -14,6 +14,8 @@ Colori dei tetti ricavati dall'ortofoto AGEA 2024, voli del 23 e 29 giugno
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 Colori di alcuni muri letti dalle foto di Pianopera, Sailko e Benjamin Smith
 su Wikimedia Commons, CC BY-SA 4.0. Elenco in scripts/colori_muri.json.
+Le tinte degli altri muri sono stime: seguono le frequenze contate sulle foto del
+catalogo in docs/riferimenti/, con metodo in docs/prospetti.md.
 
 Identificazione di due facciate nel centro storico
 Piazza Valdesi, Agenzia del Demanio, fascicolo CSD0003, pagina 2.

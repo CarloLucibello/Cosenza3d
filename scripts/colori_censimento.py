@@ -106,12 +106,32 @@ def misura(p, foto):
                 p[campo] = esadecimale(c)
 
 
-def regolare(colore):
-    """The lightness read on a photo depends on its exposure: shrink it towards the buildings described by hand."""
-    L, C, H = lch(colore)
-    if C < .03 and 130 < H < 340:
-        C *= .5  # blue of the shade on a neutral wall
-    return min(.91, max(.62, .805 + .7 * (L - .77))), C, H
+def regolare(L, C, H):
+    """From the tint read on a photo to the one to paint."""
+    if 200 < H < 345:
+        C *= .4  # blue and violet are mostly the sky in the shade and the haze
+    elif C < .03 and 130 < H:
+        C *= .5
+    elif 100 < H < 200:
+        C = min(C, .045)  # few walls are green, and the plants around them add to it
+    if C < .015:
+        C, H = max(C, .008), 80  # the hue of a neutral plaster cannot be read, and in the shade the sky would turn it violet
+    # The lightness of a photo depends on its exposure: shrink it towards the buildings described by hand.
+    # The morning sun of the game adds chroma to the strong tints, up to .03: photos remain the upper limit.
+    return min(.91, max(.62, .805 + .7 * (L - .77))), min(C, .05 + .6 * (C - .05)), H
+
+
+def sostenute(palazzi, simili=4, raggio=.02):
+    """Chroma falls until enough buildings share the tint: one seen once must not become that of a hundred houses."""
+    tinte = np.array([lch(p["muro"]) for p in palazzi])
+    h = np.radians(tinte[:, 2])
+    piano = tinte[:, 1:2] * np.stack([np.cos(h), np.sin(h)], 1)
+    for i, q in enumerate(piano):
+        k = 1
+        while k > .1 and np.sum(np.linalg.norm(np.delete(piano, i, 0) - q * k, axis=1) < raggio) < simili:
+            k *= .95
+        tinte[i, 1] *= k
+    return tinte
 
 
 def gruppo(era):
@@ -121,17 +141,16 @@ def gruppo(era):
 def tavolozza(palazzi, zona, epoca, mattone=False):
     """Colours seen in a zone and period with their weights. Eight observations of the neighbours fill the thin cells."""
     own, near = [], []
-    for p in palazzi:
-        if p.get("verifica") or bool(p.get("mattone")) != mattone:
-            continue
+    palazzi = [p for p in palazzi if not p.get("verifica") and bool(p.get("mattone")) == mattone]
+    for p, tinta in zip(palazzi, sostenute(palazzi)):
         q = {"alta": 1, "media": .8, "bassa": .4}[p["certezza"]]
         step = abs("ABCD".index(p["epoca"]) - "ABCD".index(epoca))
         if p["zona"] == zona and not step:
-            own.append((p, q))
+            own.append((tinta, q))
         else:
-            near.append((p, q * (1 if p["zona"] == zona else .5 if p["zona"] in VICINI[zona] else .15) * (1, .25, .06, .02)[step]))
+            near.append((tinta, q * (1 if p["zona"] == zona else .5 if p["zona"] in VICINI[zona] else .15) * (1, .25, .06, .02)[step]))
     total = sum(w for _, w in near)
-    return [(regolare(p["muro"]), w) for p, w in own] + [(regolare(p["muro"]), 8 * w / total) for p, w in near]
+    return [(regolare(*t), w) for t, w in own] + [(regolare(*t), 8 * w / total) for t, w in near]
 
 
 def main():
