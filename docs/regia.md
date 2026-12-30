@@ -52,7 +52,8 @@ Foto di [Sharon Hahn Darlin](https://commons.wikimedia.org/wiki/File:Cosenza,_Ca
 
 Seleziona un’apertura e premi **Quale apertura?** per vedere la [legenda dei colori e dei tipi](volo/regia/guida-aperture.png).
 
-- **Il contorno è fuori posto:** trascina gli angoli gialli. Le aperture si rileggono subito e i tuoi ritocchi restano.
+- **Il contorno è fuori posto.** Sistema prima gli angoli gialli che riconosci, poi le aperture. Dopo ogni spostamento la Regia rilegge le aperture e riapplica i ritocchi agli stessi punti della foto. Se cambiano i piani o i bordi del muro, controlla di nuovo il risultato. **Annulla ritocco** ripristina la situazione precedente.
+- **[Il muro continua fuori dalla foto](volo/regia/guida-parziale.png).** Lascia gli angoli fuori campo nella posizione stimata. Portarli sul bordo della foto altererebbe la distribuzione delle finestre. Se manca uno spigolo laterale, lascia vuota la misura della larghezza. **Va bene** approva l’intero lato in **Così nel gioco**, comprese le parti che potrebbero restare senza finestre. Se hai dubbi, usa **Salta** o lascia in sospeso l’ultimo muro. Saltando o cambiando sezione perdi i ritocchi in corso.
 - **Un’apertura è sbagliata:** toccala e scegli il tipo, oppure **Togli**. Se manca, tocca il punto vuoto.
 - **I piani non tornano:** usa − e +. Il conto è dei piani sopra il piano terra.
 - **È un altro lato:** toccalo sulla mappa piccola.

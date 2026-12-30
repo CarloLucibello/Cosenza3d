@@ -290,10 +290,12 @@ export function paginaMuri(ctx) {
       ...offerte, !mappaGronda && gronda && linea(gronda.muro, { class: 'muro-gronda-mappa' }))
   }
 
+  const fuoriFoto = () => card.angoli.some(([x, y]) => x < 0 || y < 0 || x > scheda.size[0] || y > scheda.size[1])
+
   function disegna() {
     const scrollScheda = document.querySelector('.lato > .scheda')?.scrollTop ?? 0
     const n = card.piani.length - 1, massimo = pianiMassimi(card.muro), attesa = nuovi(), certi = attesa.filter(m => m.inGruppo).length
-    const riscontro = problemaMisure(), problema = riscontro ?? impedimento(card)
+    const riscontro = problemaMisure(), problema = riscontro ?? impedimento(card), parziale = fuoriFoto()
     const scelta = attiva && trovaApertura(card, applica(proiezione(card).inversa, attiva))
     const piani = n => { attiva = null; cambia({ piani: n }) }
     const strumenti = h('div', { class: 'strumenti' },
@@ -303,7 +305,7 @@ export function paginaMuri(ctx) {
     const approva = h('button', { type: 'button', class: 'primario', title: 'Salva il muro con i tuoi ritocchi per la pubblicazione (A)', disabled: !!problema || occupato, onclick: () => decidi('approva') }, 'Va bene')
     const gruppo = certi > 1 && h('button', { type: 'button', disabled: modificata || !!marcatura || occupato, onclick: sicuri }, `Approva i ${certi} confermati da due foto`)
     const messaggio = h('p', { class: problema && !modificata && !marcatura ? 'errore' : 'tenue', role: 'status' },
-      problema ?? 'Trascina gli angoli gialli sul muro. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.')
+      problema ?? (parziale ? 'Controlla lo schema dell’intero muro prima di approvarlo. Se hai dubbi, lascialo in coda.' : 'Correggi gli angoli gialli se necessario. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.'))
     const istruzioni = marcatura && h('div', { class: 'muro-segna' },
       h('span', { role: 'status' }, marcatura.tipo === 'gronda' ? 'Tocca il punto ' + (marcatura.pixel.length + 1) + ' sulla gronda' :
         'Tocca lo spigolo ' + (marcatura.pixel.length ? 'destro' : 'sinistro')),
@@ -315,7 +317,10 @@ export function paginaMuri(ctx) {
         h('h1', {}, scheda.via ?? origine.titolo),
         h('div', { class: 'con-aiuto' },
           h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, giudizio), n > 0 && h('span', {}, conta(card.aperture.length, 'apertura', 'aperture'))),
-          scelta ? ctx.aiuto('Quale apertura?', 'aperture') : ctx.aiuto('Come controllo il muro?')),
+          scelta ? ctx.aiuto('Quale apertura?', 'aperture') : !parziale && ctx.aiuto('Come controllo il muro?')),
+        parziale && h('div', { class: 'fuori-foto' },
+          h('p', {}, 'Il contorno giallo indica il muro intero. Lascia fuori foto gli angoli che non vedi.'),
+          ctx.aiuto('Come verifico un muro tagliato?', 'parziale')),
         card.propostaBassa && h('p', {}, 'Controlla base e gronda. In tratteggio, ' + conta(card.propostaBassa.pianoTerra.aperture.length, 'apertura', 'aperture') + ' a terra. Nel gioco passano solo i piani alti.'),
         n > 0 && h('div', { class: 'riquadro' }, h('h3', {}, 'Così nel gioco'), facciata()),
         h('div', { class: 'riquadro' }, h('h3', {}, mappaGronda ? 'Tocca il lato della gronda' : 'Se il lato è sbagliato, tocca quello giusto'), pianta()),
@@ -337,7 +342,12 @@ export function paginaMuri(ctx) {
   void apri()
   return {
     tasto: e => tasto?.(e),
-    argomento: () => scheda && (marcatura || pannelloAperto) ? 'misure' : attiva ? 'aperture' : undefined,
+    argomento() {
+      if (!scheda) return
+      if (marcatura || pannelloAperto) return 'misure'
+      if (attiva) return 'aperture'
+      if (fuoriFoto()) return 'parziale'
+    },
     // The wall on screen stays until it is decided, also while new ones arrive.
     aggiorna() { if (!scheda || !ctx.stato.muri.some(m => m.id === scheda.id && m.stato === 'nuovo') && !occupato) { const n = JSON.stringify([ctx.stato.lettura.attiva, nuovi().length]); if (n !== riguarda) { riguarda = n; void apri() } } },
   }
