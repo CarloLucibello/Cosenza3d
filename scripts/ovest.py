@@ -43,6 +43,8 @@ STADIUM = "3492258727714c79-0"
 PITCH = (-2430.62, -2243.5, -12)  # centre and azimuth of the pitch, as in src/places/ovest/marulla.place.ts
 OVAL = 42.2  # half the length of the straights of the ring of the stands
 LOWER = 2.0  # metres by which the ground is lowered under the rows of the stands
+SOUTH_CURVE = slice(37, 61)  # sectors of the ring where a wall follows the walkway behind the last row
+WALKWAY = 5  # its width in metres
 STANDS = {}
 CAMPO = (-2600, -2114)  # centre of the athletics field, as in src/places/ovest/campo-scuola.place.ts
 TOWERS = box(-2495, -2040, -2380, -1895)  # the pit of the foundations when the LiDAR flew
@@ -88,14 +90,21 @@ def frame_axes(x, z):
     return dx*np.sin(a) - dz*np.cos(a), dx*np.cos(a) + dz*np.sin(a)
 
 
-def terraces(surface, x0, z0):
+def along(grid, corner, t, radii):
+    """Values of a 1 m grid at the points of the ring `t` (columns) and at the distances `radii` from it."""
+    u, v = oval(t, radii)
+    a = np.radians(PITCH[2])
+    x, z = PITCH[0] + np.sin(a)*u + np.cos(a)*v, PITCH[1] - np.cos(a)*u + np.sin(a)*v
+    return ndimage.map_coordinates(grid, [z - corner[1], x - corner[0]], order=1, mode="nearest")
+
+
+def terraces(surface, bare, corner):
     """For each of the 128 sectors of the ring: radius and height of the foot and of the top of the stands, smoothed."""
     radii = np.arange(40, 115, .5)
     t = np.arange(128)[:, None]
-    u, v = oval(t, radii[None])
-    a = np.radians(PITCH[2])
-    x, z = PITCH[0] + np.sin(a)*u + np.cos(a)*v, PITCH[1] - np.cos(a)*u + np.sin(a)*v
-    height = ndimage.map_coordinates(surface, [z - z0, x - x0], order=1, mode="nearest")
+    height = along(surface, corner, t, radii[None])
+    # To the south the wall around the stadium, 5–7 m behind the last row, is not the top: the bare ground leaves it out.
+    height[SOUTH_CURVE] = along(bare, corner, t[SOUTH_CURVE], radii[None])
     height = ndimage.median_filter(height, size=(1, 3), mode="nearest")
     level = np.median(height[:, :20])
     foot, top = np.zeros(128), np.zeros(128)
@@ -116,8 +125,8 @@ def terraces(surface, x0, z0):
 def stands(ground, corner):
     """The terraces of the stadium are concrete on fill, not ground for the ministry: there, follow the surface.
 
-    The covered stands, 11 and 21 m above the pitch, stay out: the models draw them. Under the rows that the
-    model builds on the terraces the ground is a little lower.
+    The covered stands, 11 and 21 m above the pitch, stay out: the models draw them. Under the rows and the walkway
+    that the model builds the ground is a little lower.
     """
     x0, z0 = corner
     bounds = (x0, z0, x0 + ground.shape[1] - 1, z0 + ground.shape[0] - 1)
@@ -129,13 +138,21 @@ def stands(ground, corner):
     canopy = (surface - raw > 6) & (abs(u) < 70) & (abs(v) > 64) & (abs(v) < 110)
     canopy = ndimage.binary_dilation(canopy, iterations=2)
     ground[zone] = np.where(canopy, raw, surface)[zone]
-    STANDS.update(terraces(ground, x0, z0))
+    STANDS.update(terraces(ground, raw, corner))
     t, r = ring_position(u, v)
     ring_t = np.arange(-1, 130)
-    foot = np.interp(t, ring_t, np.take(STANDS["r0"], ring_t % 128))
-    top = np.interp(t, ring_t, np.take(STANDS["r1"], ring_t % 128))
-    inside = np.minimum(r - foot + 2, top - r + 1)
-    ground -= LOWER*np.clip(inside/3, 0, 1)
+    around = lambda values: np.interp(t, ring_t, np.take(values, ring_t % 128))
+    foot, top = around(STANDS["r0"]), around(STANDS["r1"])
+    # Behind the last row the yard keeps its own level, which at the north is 11 m below. The nodes under the rows stay
+    # below both: one node between the two heights would raise a mound against the outer wall.
+    behind = along(raw, corner, np.arange(128)[:, None], STANDS["r1"][:, None] + np.arange(2, 8.5, .5))
+    yard = around(ndimage.median_filter(np.median(behind, axis=1), size=3, mode="wrap"))
+    ground[zone & (r > top)] = raw[zone & (r > top)]
+    depth = LOWER*np.clip((r - foot + 2)/3, 0, 1)*np.clip((top - r + 2)/6, .3, 1)
+    under = (r > foot - 2) & (r <= top)
+    ground[under] = np.minimum(ground - depth, yard)[under]
+    walkway = (r > top) & (r < top + WALKWAY) & (t > SOUTH_CURVE.start) & (t < SOUTH_CURVE.stop - 1)
+    ground[walkway] -= .3
 
 
 def foundations(ground, corner):
