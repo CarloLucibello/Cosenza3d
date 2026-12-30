@@ -115,7 +115,7 @@ function inVista(da, a, camera, azimut, raggio, cono, precisioneM) {
 
 export function candidatiEdificio(posizione, direzione, edifici, options = {}) {
   if (!posizione) return []
-  const { raggio = 60, cono = 65, muroDi = null } = options
+  const { raggio = 60, cono = 65, muroDi = null, limite = 5 } = options
   const { x, z } = posizione, camera = [x, 0, z], azimut = direzione ? direzione.gradi * rad : null
   const prima = (a, b) => b.punteggio - a.punteggio
   const candidati = []
@@ -141,7 +141,7 @@ export function candidatiEdificio(posizione, direzione, edifici, options = {}) {
       candidati.push({ building, distanza, scarto, punteggio, lati })
     }
   }
-  return candidati.sort(prima).slice(0, 5).map(({ building, distanza, scarto, punteggio, lati }) => ({
+  return candidati.sort(prima).slice(0, limite).map(({ building, distanza, scarto, punteggio, lati }) => ({
     id: building.id,
     distanzaM: +distanza.toFixed(1),
     scartoDirezioneGradi: scarto === null ? null : +(scarto / rad).toFixed(1),

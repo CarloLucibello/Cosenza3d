@@ -1,15 +1,36 @@
 # Dalle fotografie a una strada riconoscibile
 
-**Proposta per Cosenza3d.** Lavorare per tratti di strada di circa 100 m, conservare le osservazioni per porzione di superficie e consegnare insieme le modifiche della zona. Ogni foto può correggere più edifici, marciapiedi e arredi. Ogni nuovo scatto si confronta con tutto quello che sappiamo già di quel punto.
+Il [piano della #156](https://github.com/CarloLucibello/Cosenza3d/issues/156) propone di lavorare per tratti di circa 100 m, conservare le osservazioni per porzione di superficie e consegnare insieme le modifiche della zona. La prima scheda di strada usa i riferimenti pubblici. La fusione con i contributi e l’aggiornamento del modello sono i passaggi successivi.
 
-Esempio concreto. A [San Gaetano](prova.md#due-foto-due-decisioni-a-san-gaetano) la stessa coppia di foto copre in comune 58 celle su 60 della chiesa e appena 3 su 60 del palazzo vicino, secondo una proiezione indicativa. Una scheda di lavoro dovrebbe mostrare la chiesa da verificare, lasciare in sospeso le larghezze delle finestre del palazzo e suggerire una frontale con lo spigolo in comune. Oggi [il lettore](../serie.md) sceglie un muro principale per gruppo di foto.
+## Scheda di strada
+
+Esegui `npm run foto-citta` e apri **`.cache/foto-citta/strade.html`** nel browser. Il comando usa le sagome e i metadati in locale, senza scaricare foto, accedere alla raccolta privata o cambiare i dati del gioco. I link alle fonti richiedono la rete. [Metodo e risultati della ricognizione](prova.md)
+
+![Pianta e sovrapposizione delle viste del palazzo vicino a San Gaetano](../volo/copertura-strada.png)
+
+1. Scegli il tratto e seleziona un lato sulla pianta o con i pulsanti ordinati da A a B. Il numero del pulsante vale solo per questa scheda. Per ritrovare il muro usa ID della parte e indice del lato.
+2. Controlla le celle comuni a più scatti e le griglie delle singole viste. Alza il minimo da 12 a 24 celle su 60 per escludere le viste più parziali. Due inquadrature della stessa foto contano una volta. Si conserva quella con più celle sul lato, a parità la prima per ID del confronto.
+3. Apri **Altri riferimenti da controllare** prima di programmare una passeggiata. Sono foto legate a una delle sagome o a un soggetto entro 50 m dal segmento, anche con posizione indicativa. Restano fuori dai conteggi finché manca una proiezione sufficiente. A Piazza Loreto e in via Misasi il campione iniziale offre tre riferimenti da esaminare per tratto.
+4. Verifica sulla foto le parti scoperte e la destinazione della modifica. Un prospetto generico può ricevere nuovi campi in `public/data/prospetti.json` secondo le [regole delle serie](../serie.md). Un lato dedicato rimanda al modulo che lo disegna. La griglia da sola non autorizza nessuna misura.
+
+Per un altro tratto indica i due estremi in metri locali, prima X verso est e poi Z verso sud. Per esempio, per 100 m su via Misasi usa
+
+```sh
+npm run foto-citta -- --tratto -775.4,-1474.1 -776.3,-1374.1
+```
+
+Il comando riscrive `strade.html` e `strade.json` nella cache. Senza argomenti ripristina i quattro esempi. Scegli un segmento rettilineo lungo la strada. Per una curva ripeti il comando su più tratti. Gli estremi descrivono l’asse da studiare e non costituiscono indicazioni di cammino.
+
+**Come leggere i limiti.** Il [censimento](../../scripts/serie/tratto.mjs) valuta i lati esterni lunghi almeno 5 m e alti almeno 2 m. Basta che uno degli undici punti equidistanti del lato si proietti all’interno del segmento, entro 25 m, rivolto verso la strada e senza altre sagome sul percorso in pianta. La pianta può includere una porzione minima di un muro lungo e trascurare i passaggi sopra gli ostacoli bassi. Non comprende modelli privi di sagoma di riferimento. La griglia è riferita al lato intero, da sinistra a destra guardando la parete. In `strade.json`, per ogni soglia, `celle[6*i+j]` conta gli scatti nella colonna `i` e nella riga `j` partendo da zero in basso a sinistra.
+
+A [San Gaetano](prova.md#due-foto-due-decisioni-a-san-gaetano) la stessa coppia di foto copre in comune 58 celle su 60 della chiesa e appena 3 su 60 del palazzo vicino, secondo la proiezione indicativa. La scheda suggerisce di verificare le finiture della chiesa e riprendere il palazzo con lo spigolo e l’attacco a terra. Oggi [il lettore](../serie.md) sceglie un muro principale per gruppo di foto.
 
 **Che cosa esiste già.** L’app raccoglie serie, il catalogo conserva le fonti, il lettore propone prospetti, il generatore completa i campi ignoti e il gioco carica blocchi. La [ricognizione ripetibile](prova.md) qui allegata misura i limiti dell’archivio. I passaggi sotto sono una proposta di sviluppo.
 
 ## Le tre priorità
 
 1. **Orientare una foto una volta e sfruttarla tutta.** Fra 532 frontali e scorci di lavoro solo 43 hanno un punto di scatto documentato. Le serie nuove possono servire da riferimento per ritrovare le foto web dello stesso isolato. Conoscere la posizione dell’edificio aiuta a cercare la fotografia giusta, ma non dà la posa.
-2. **Rendere aggiornabili anche i luoghi già curati.** Nelle 73 foto con viste di confronto solo uno dei 15 lati candidati che ricorrono in due immagini è ammesso dal filtro per i palazzi generici. Occorre sapere chi disegna ogni superficie e come proporre una correzione a quel modello.
+2. **Rendere aggiornabili anche i luoghi già curati.** Nelle 73 foto con viste di confronto solo uno dei 16 lati candidati che ricorrono in almeno due immagini è ammesso dal filtro per i palazzi generici. Occorre sapere chi disegna ogni superficie e come proporre una correzione a quel modello.
 3. **Misurare la strada intera.** Nella diagnosi iniziale della [#92](https://github.com/CarloLucibello/Cosenza3d/issues/92) il suolo occupava il 41% dell’immagine media su 900 viste a piedi. In 24 confronti con foto il suolo compariva al primo posto fra i difetti 9 volte. Sono dati precedenti ai miglioramenti successivi. Per decidere il prossimo intervento ripeterei la misura includendo soglie, vetrine, alberi e attacchi a terra.
 
 ## 1. Sapere che cosa manca prima di chiedere altre foto

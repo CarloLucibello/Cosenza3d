@@ -6,12 +6,16 @@ import { gaetano } from './san-gaetano.ts'
 import { valdesi } from './valdesi.ts'
 import { vergini } from './vergini.ts'
 
-export function frontiCentro(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
+export function modelliCentro(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Record<string, Facades>> {
   return {
-    ...lungocrati(ground, mobile),
-    ...parrasio(ground, mobile),
-    ...gaetano(ground, buildings, obstacles, mobile),
-    ...valdesi(ground, buildings, obstacles, mobile),
-    ...vergini(ground, buildings, obstacles, mobile),
+    'prospetti.ts': lungocrati(ground, mobile),
+    'parrasio.ts': parrasio(ground, mobile),
+    'san-gaetano.ts': gaetano(ground, buildings, obstacles, mobile),
+    'valdesi.ts': valdesi(ground, buildings, obstacles, mobile),
+    'vergini.ts': vergini(ground, buildings, obstacles, mobile),
   }
+}
+
+export function frontiCentro(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
+  return Object.assign({}, ...Object.values(modelliCentro(ground, buildings, obstacles, mobile)))
 }

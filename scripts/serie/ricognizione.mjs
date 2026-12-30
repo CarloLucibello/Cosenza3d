@@ -1,5 +1,6 @@
 // Ricognizione offline del catalogo pubblico. Le proiezioni sono ipotesi da controllare.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { leggiCoppie } from '../confronti.mjs'
 import { percorsoFoto, radice } from '../facciate/archivio.mjs'
 import { citta, muroDi, sagome } from '../facciate/citta.mjs'
@@ -9,7 +10,8 @@ import { fotoRiservate } from '../isolati/riservate.mjs'
 import { catalogo, copertura, scarica } from '../riferimenti.mjs'
 import { griglia } from '../settori.mjs'
 import { candidatiEdificio } from './analisi.mjs'
-import { muriGenerici } from './generici.mjs'
+import { destinazioniMuri } from './generici.mjs'
+import { schedaStrada, scegliTratti } from './strada.mjs'
 
 const dir = new URL('../../.cache/foto-citta/', import.meta.url)
 const zone = catalogo()
@@ -64,7 +66,8 @@ function proietta({ id, foto, camera }, generico) {
   const vista = ottica(camera, size)
   const citate = lavoro.get(foto.id).flatMap(({ l }) => l.sagome)
   const muri = []
-  for (const { id, lati } of candidatiEdificio({ x, z }, { gradi: azimut }, edifici, { muroDi })) {
+  const candidati = candidatiEdificio({ x, z }, { gradi: azimut }, edifici, { muroDi, limite: Infinity })
+  for (const [indice, { id, lati }] of candidati.entries()) {
     for (const { lato, da, a, quotaBassaM: basso, quotaGrondaM: alto, larghezzaM } of lati) {
       if (larghezzaM < 5 || alto - basso < 2) continue
       const { punto, lunghezza } = parete({ da, a })
@@ -79,7 +82,7 @@ function proietta({ id, foto, camera }, generico) {
         celle.push([i, j])
       }
       const associato = citate.some(s => s === id || id.startsWith(s + ':'))
-      if (celle.length >= 12) muri.push({ id, lato, associato, generico: generico(id, lato), celle })
+      if (celle.length >= 12) muri.push({ id, lato, ordine: indice + 1, associato, generico: generico(id, lato), celle })
     }
   }
   return { id, foto: foto.id, muri }
@@ -100,16 +103,43 @@ function riepilogo(pose, soglia) {
   }
 }
 
-mkdirSync(dir, { recursive: true })
-const [opzione, ...altre] = process.argv.slice(2)
-if (!opzione) {
-  const generico = await muriGenerici()
+async function ricognizione(tratti) {
+  const destinazione = await destinazioniMuri()
+  const generico = (id, lato) => destinazione(id, lato).tipo === 'generico'
   const { conteggi, settori } = inventario(generico)
-  const pose = leggiCoppie(zone).filter(c => lavoro.has(c.foto.id)).map(c => proietta(c, generico))
+  const coppie = leggiCoppie(zone).filter(c => lavoro.has(c.foto.id))
+  const pose = coppie.map(c => proietta(c, generico))
+  const primi = pose.map(c => ({ ...c, muri: c.muri.filter(m => m.ordine <= 5) }))
   const risultati = { ...conteggi, pose: pose.length, fotoConPosa: distinti(pose.map(p => p.foto)),
+    primiCinque: { minimo12: riepilogo(primi, 12), minimo24: riepilogo(primi, 24) },
     minimo12: riepilogo(pose, 12), minimo24: riepilogo(pose, 24) }
-  console.log(risultati)
+  console.dir(risultati, { depth: null })
   salva('ricognizione.json', { risultati, settori, confronti: pose })
-} else if (['--campione', '--scarica-campione'].includes(opzione) && !altre.length) {
-  await campione(opzione === '--scarica-campione')
-} else throw Error('Uso: node --experimental-strip-types scripts/serie/ricognizione.mjs [--campione | --scarica-campione]')
+
+  const schede = tratti.map(t => schedaStrada(t, pose, destinazione, lavoro))
+  const usate = new Set(schede.flatMap(s => [...s.soglie[12].flatMap(l => l.foto), ...s.vicini.map(v => v.foto)]))
+  const fonti = Object.fromEntries([...usate].map(id => {
+    const { url, autore, data, tipoData } = lavoro.get(id)[0].p
+    return [id, { url, autore, data, tipoData }]
+  }))
+  const dati = { schede, fonti }
+  salva('strade.json', dati)
+  const pagina = new URL('strade.html', dir)
+  const modello = readFileSync(new URL('./strade.html', import.meta.url), 'utf8')
+  writeFileSync(pagina, modello.replace('<!-- dati -->', () => JSON.stringify(dati).replaceAll('<', '\\u003c')))
+  console.table(schede.map(({ nome, soglie }) => ({
+    tratto: nome, lati: soglie[12].length, conViste: soglie[12].filter(l => l.foto.length).length,
+  })))
+  console.log('Apri', fileURLToPath(pagina))
+}
+
+try {
+  mkdirSync(dir, { recursive: true })
+  const args = process.argv.slice(2)
+  if (args.length === 1 && ['--campione', '--scarica-campione'].includes(args[0])) {
+    await campione(args[0] === '--scarica-campione')
+  } else await ricognizione(scegliTratti(args))
+} catch (errore) {
+  console.error(errore.message)
+  process.exitCode = 1
+}

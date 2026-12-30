@@ -60,6 +60,13 @@ test('la direzione viene dalla bussola e filtra le sagome fuori asse', () => {
   assert.ok(senzaBussola.every(s => s.scartoDirezioneGradi === null))
   assert.deepEqual(candidatiDaEdificio('fronte', shapes).map(s => s.id), ['fronte', 'retro'])
   assert.deepEqual(candidatiDaEdificio('missing', shapes), [])
+  const lungoLaVia = Array.from({ length: 7 }, (_, i) => ({
+    id: 'muro-' + i, ring: shapes[0].ring.map(([x, z]) => [x + 4*i, z]),
+  }))
+  const prima = candidatiEdificio({ x: 0, z: 0 }, null, lungoLaVia)
+  const tutti = candidatiEdificio({ x: 0, z: 0 }, null, lungoLaVia, { limite: Infinity })
+  assert.equal(tutti.length, 7)
+  assert.deepEqual(prima, tutti.slice(0, 5))
 })
 
 test('privilegia i muri in asse per distanza e considera anche gli estremi nel cono', () => {

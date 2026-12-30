@@ -46,7 +46,9 @@ Abbiamo scelto i controlli dopo aver visto degli errori. Le coppie lontane sono 
 
 ## 3. Dove cadono le viste già disponibili nel gioco?
 
-Per 73 delle 532 foto abbiamo 76 inquadrature di confronto. Usiamo la posa e la risoluzione **del gioco** come approssimazione. Per ogni inquadratura [cerchiamo](../../scripts/serie/analisi.mjs) al massimo cinque edifici entro 60 m e 65° dall’asse, con lati esterni lunghi almeno 5 m e alti almeno 2 m. Su una griglia 10 × 6 contiamo i centri che cadono nell’immagine, con lo stesso edificio in primo piano nel settore angolare orizzontale e una risoluzione di 6 cm/px o migliore su entrambi gli assi. La stima può sbagliare lato e trascura ostacoli come alberi, ponteggi e tende.
+Per 73 delle 532 foto abbiamo 76 inquadrature di confronto. Usiamo la posa e la risoluzione **del gioco** come approssimazione. Per ogni inquadratura [cerchiamo](../../scripts/serie/analisi.mjs) gli edifici entro 60 m e 65° dall’asse, con lati esterni lunghi almeno 5 m e alti almeno 2 m. Su una griglia 10 × 6 contiamo i centri che cadono nell’immagine, con lo stesso edificio in primo piano nel settore angolare orizzontale e una risoluzione di 6 cm/px o migliore su entrambi gli assi. La stima può sbagliare lato e trascura ostacoli come alberi, ponteggi e tende.
+
+La prima prova della [#156](https://github.com/CarloLucibello/Cosenza3d/issues/156) limitava la ricerca ai cinque edifici meglio classificati per foto, come nella lettura delle serie. Questi sono i risultati ripetibili in `risultati.primiCinque`.
 
 | Minimo 12 punti su 60 | Foto | Coppie foto–lato | Lati distinti | In almeno due foto |
 |---|---:|---:|---:|---:|
@@ -55,6 +57,8 @@ Per 73 delle 532 foto abbiamo 76 inquadrature di confronto. Usiamo la posa e la 
 | Ammessi dal filtro generico, tutti fuori da quei tag | 10 | 13 | 12 | **1** |
 
 Una coppia foto–lato conta una volta anche se esistono più inquadrature. Alzando il minimo a 24 punti restano 56 lati, di cui 22 fuori dai tag e 7 generici. **Nessuno dei sette** ricorre in due foto. I lati sono quelli delle sagome, che non coincidono sempre con i prospetti architettonici.
+
+La [scheda di strada](README.md#scheda-di-strada) considera **tutti** gli edifici nel cono di ricerca. Alla soglia di 12 celle le associazioni passano da 92 a 96, i lati da 75 a 78 e quelli ripetuti da 15 a 16. Con 24 celle rimangono 57 lati, di cui 11 ripetuti. Il numero di lati generici resta invariato a entrambe le soglie. Il campo `ordine` indica la posizione dell’edificio nella graduatoria di quella vista.
 
 ### Due foto, due decisioni a San Gaetano
 
@@ -72,8 +76,8 @@ Per il palazzo uno scatto copre 15 celle, l’altro 25. Delle 37 celle complessi
 Dalla radice del worktree, con le dipendenze del progetto installate, il primo comando usa solo metadati e geometria. Il secondo verifica il campione e scarica le sole foto mancanti. Se sono già presenti, si può saltare. Il terzo ricontrolla tutte le impronte prima dell’allineamento.
 
 ```sh
-node --experimental-strip-types scripts/serie/ricognizione.mjs
-node --experimental-strip-types scripts/serie/ricognizione.mjs --scarica-campione
+npm run foto-citta
+npm run foto-citta -- --scarica-campione
 uv run --script scripts/serie/prova_coppie.py
 ```
 

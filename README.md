@@ -175,7 +175,7 @@ Per inviare accedi con un codice email o, dove attivo, con Google o Facebook. La
 
 Per elaborare insieme le serie estratte, `npm run serie -- .cache/raccolta/` cerca il muro e misura piani e campate su più foto. [La guida](docs/serie.md) spiega come leggere le eccezioni e usare `--applica` per aggiungere i nuovi prospetti agli edifici generici. [Risultati e limiti sui contributi di Corso Mazzini e piazzetta dei Due Leoni](docs/serie-contributi.md)
 
-La [proposta per ricostruire una strada da più raccolte](docs/foto-citta/README.md) descrive come unire foto del catalogo e contributi, con una [prova ripetibile sulla copertura del catalogo](docs/foto-citta/prova.md).
+Per scegliere le prossime riprese, esegui `npm run foto-citta` e apri `.cache/foto-citta/strade.html`. La [scheda di strada](docs/foto-citta/README.md#scheda-di-strada) mostra quali porzioni di ogni muro potrebbero comparire nelle foto del catalogo e dove servono altri scatti. Funziona anche senza scaricare le immagini.
 
 ### Confrontare il gioco con le foto
 
