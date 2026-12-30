@@ -19,6 +19,8 @@ Ogni palazzo è descritto come dati: contorno, altezza dei piani, colori e una r
 
 ## Da Via Isonzo a Piazza Kennedy
 
+![Prima a sinistra e dopo a destra: Piazza Kennedy dal Corso, a piedi, alle 9](../volo/corso-kennedy/kennedy.jpg)
+
 Il tratto più percorso è stato riletto il 28 e 29 dicembre 2026 su otto foto con licenza aperta. Per sei di esse la posizione della camera è stata ricavata da punti riconoscibili a terra e sui muri: così il pavimento si raddrizza sul piano del suolo e si misura in metri. Dove nessuna foto copre il suolo vale l'ortofoto AGEA del giugno 2024, e il resto è continuità dichiarata qui sotto.
 
 | Da → a (z) | Foto e data | Materiale e disegno | Passo e misure | Tinta in luce | Certezza |
@@ -35,9 +37,13 @@ Il tratto più percorso è stato riletto il 28 e 29 dicembre 2026 su otto foto c
 
 **Facciate.** I fronti hanno piani terra di pietra a lastre con lo zoccolo, vetrine dipinte (24 disegni), insegne di fantasia (16) e tende. Le soglie seguono il selciato e gli architravi restano in piano. Nelle foto del 2026 il fronte est di Piazza Kennedy è circa 2 m più indietro della sagoma EUBUCCO: con quello scarto i piedi dei muri cadono a terra e i confini fra le case coincidono con quelli del rilievo. Le tre case a nord seguono la foto, la casa crema e il palazzo a balconi curvi stanno ancora sulla sagoma.
 
+**Peso.** Con le impostazioni da telefono il volo sul Corso passa da 1.302.057 a 1.335.217 triangoli (limite 1.420.000) e da 114 a 115 MB di geometrie (limite 120). Sul telefono rosette e statue hanno metà dei lati, la pietra dei piani terra è una tinta unita e sedie e tavoli compaiono entro 55–70 m.
+
+Altre viste prima e dopo: [San Giorgio](../volo/corso-kennedy/giorgio.jpg) · [Piazza XI Settembre](../volo/corso-kennedy/piazza-xi.jpg) · [Via Isonzo](../volo/corso-kennedy/via-isonzo.jpg) · [Piazza Kennedy da nord](../volo/corso-kennedy/kennedy-nord.jpg)
+
 **Stimato.** La trama delle pietre (corsi di 52 cm), i nomi sulle insegne e la merce, la disposizione dei negozi dove la folla li copre, il numero dei petali dei balconi curvi, le facciate fra z −1050 e −1160.
 
-Le coppie [`corso-accoccolata`, `corso-san-giorgio`, `corso-verso-sud` e `corso-cariatide`](confronti.md) ripetono le inquadrature del 2026. Le pose di `piazza-kennedy`, `kennedy-corso` e `piazza-xi` sono state corrette: erano spostate di 22–36 m.
+Le coppie [`corso-accoccolata`, `corso-san-giorgio`, `corso-verso-sud` e `corso-cariatide`](../riferimenti/confronti/issue-61.json) ripetono le inquadrature del 2026. Le pose di `piazza-kennedy`, `kennedy-corso` e `piazza-xi` sono state corrette: erano spostate di 22–36 m.
 
 ## Quote e LiDAR
 
