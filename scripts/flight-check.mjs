@@ -32,17 +32,48 @@ const westRequests=page=>page.evaluate(()=>performance.getEntriesByType('resourc
 const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
-// Taps the large map at a point of the city, given in metres. `district` is the area on show, as in src/areas.ts.
-async function tapMap(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
-  const at=await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
+// A point of the large map, given in metres. `district` is the area on show, as in src/areas.ts.
+async function mapPixel(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
+  return await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
     const r=canvas.getBoundingClientRect(), scale=Math.min(canvas.width/(district.width+120),canvas.height/(district.depth+120))
     const shown=Math.min(r.width/canvas.width,r.height/canvas.height)*scale
     return [r.x+r.width/2+(x-district.x)*shown,r.y+r.height/2+(z-district.z)*shown]
   },{x,z,district})
-  await page.mouse.click(...at)
+}
+const tapMap=async (page,...point)=>page.mouse.click(...await mapPixel(page,...point))
+
+// Address and coordinates of the player, and of the point under a long press.
+async function mapPoint(page,hold=async (x,y)=>{
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await sleep(500)
+  await page.mouse.up()
+}) {
+  const corso={x:-375,z:-975,width:750,depth:1050}, words=()=>page.locator('#point b').allTextContents()
+  await page.click('#mini')
+  await page.locator('#areas button').filter({hasText:'Corso Mazzini'}).click()
+  await page.waitForFunction(()=>!/Ricerca|Nessuna/.test(document.querySelector('#point b').textContent))
+  const here=await words(), at=await mapPixel(page,-542,-1356,corso)
+  await hold(...at)
+  assert.ok(await page.locator('#panel').isVisible(),'Leggere un punto non fa partire il volo')
+  const [address,gps]=await words()
+  assert.match(address,/^(Corso|Via|Viale|Piazza) .+ \d+/)
+  const [lat,lon]=gps.split(', ').map(Number)
+  assert.ok(Math.hypot((lat-39.30180)*111e3,(lon-16.25264)*86e3)<4,gps)
+  assert.ok(await page.locator('#spot').isVisible())
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{async writeText(text){window.copied=text}}}))
+  for (const [i,value] of [address,gps].entries()) {
+    await page.locator('#point button').nth(i).click()
+    assert.match((await words())[i],/^(Copiato|Via|Corso|Viale|Piazza|\d)/)
+    assert.equal(await page.evaluate(()=>window.copied),value)
+  }
+  await page.keyboard.press('Escape')
+  await page.locator('#panel').waitFor({state:'hidden'})
+  console.log('Punto della mappa OK · '+here.join(' · ')+' · '+address)
 }
 
 async function largeMap(page) {
+  await mapPoint(page)
   const start=await pose(page), closed=()=>page.locator('#panel').waitFor({state:'hidden'})
   await page.click('#mini')
   assert.equal(await page.locator('#locations').getByText(/guidat[ao]/i).count(),0)
@@ -70,8 +101,8 @@ async function largeMap(page) {
   await tapMap(page,77,48,oldTown)
   await closed()
   await page.waitForFunction(()=>window.sim.flight.walker && document.querySelector('#location').textContent==='Piazza Duomo')
-  await page.getByRole('heading',{name:'Primi comandi a piedi'}).waitFor()
-  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','S','A','D'])
+  await page.getByRole('heading',{name:'Ora sei a piedi'}).waitFor()
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D'])
   await page.click('#tip-close')
   await page.click('#mini')
   assert.equal(await page.locator('#locations').getByText(/guidat[ao]/i).count(),0)
@@ -87,10 +118,10 @@ async function largeMap(page) {
 }
 
 async function firstFlight(page) {
-  const tip=page.getByRole('heading',{name:'Primi comandi in volo'}), shortcut=page.locator('#tutorial-start')
+  const tip=page.getByRole('heading',{name:'Sei ai comandi del drone'}), shortcut=page.locator('#tutorial-start')
   const start=await pose(page)
   await tip.waitFor()
-  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','S','A','D','E','Q'])
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D','E','Q'])
   await shortcut.waitFor()
   await shortcut.waitFor({state:'hidden',timeout:20000})
   assert.ok(await tip.isVisible(),'Il promemoria resta dopo la scomparsa del pulsante')
@@ -109,6 +140,46 @@ async function firstFlight(page) {
   assert.ok(await page.locator('#control-tip').isHidden())
   await page.keyboard.press('r')
   console.log('Primi comandi OK · tastiera, durata del pulsante, tutorial dal menu e prova in volo libero')
+}
+
+// The drone from outside, the first time only. Any command goes straight into its camera and is obeyed.
+async function introduction() {
+  const context=await browser.newContext({viewport:{width:1440,height:900}})
+  const page=await open('&introduzione',context), outside=()=>page.locator('#hud.outside')
+  await ready(page)
+  await outside().waitFor()
+  await page.getByRole('status').filter({hasText:'Stai pilotando un drone sopra Cosenza'}).waitFor()
+  const drone=()=>page.evaluate(()=>!!window.sim.scene.getObjectByName('Drone')), start=await pose(page)
+  assert.ok(await drone())
+  await page.keyboard.down('w')
+  await outside().waitFor({state:'detached',timeout:1500})
+  assert.ok(!await drone() && (await pose(page)).z>start.z+1,'Il comando che salta la scena muove già il drone')
+  await page.keyboard.up('w')
+  const game=new URL('gioca.html',page.url()).href
+  for (const first of [true,false]) {
+    await page.goto(game)
+    await ready(page)
+    assert.equal(await outside().count(),Number(first),'Chi torna non rivede l’introduzione')
+    if (first) await outside().waitFor({state:'detached',timeout:20000})
+  }
+  await page.goto(game+'?luogo=marulla')
+  await ready(page)
+  assert.equal(await outside().count(),0)
+  await context.close()
+  console.log('Introduzione OK · drone da fuori, comandi subito attivi, una volta sola')
+}
+
+async function practice() {
+  const page=await open('',await browser.newContext({viewport:{width:1440,height:900}})), card=page.locator('#control-tip')
+  await ready(page)
+  await card.waitFor()
+  await page.keyboard.down('w')
+  await sleep(2600)
+  assert.ok(await card.isVisible(),'La scheda aspetta anche il secondo comando')
+  await page.keyboard.down('ArrowRight')
+  await card.waitFor({state:'hidden',timeout:5000})
+  await page.context().close()
+  console.log('Scheda dei comandi OK · si chiude da sola dopo la prova')
 }
 
 async function controls(page) {
@@ -396,10 +467,10 @@ async function walking(page) {
   await page.keyboard.press('r')
   const direct=await open('&piedi=telesio&tour')
   await ready(direct)
-  await direct.getByRole('heading',{name:'Primi comandi a piedi'}).waitFor()
+  await direct.getByRole('heading',{name:'Ora sei a piedi'}).waitFor()
   assert.deepEqual(await direct.evaluate(()=>[window.sim.flight.guided,window.sim.flight.walker.distance]),[false,0])
   await direct.keyboard.press('t')
-  await direct.getByRole('heading',{name:'Primi comandi in volo'}).waitFor()
+  await direct.getByRole('heading',{name:'Sei ai comandi del drone'}).waitFor()
   await direct.reload()
   await ready(direct)
   assert.ok(await direct.locator('#control-tip').isHidden(),'Il browser ricorda i promemoria già visti dopo il ricaricamento')
@@ -647,8 +718,8 @@ async function mobile(phone) {
   await page.setViewportSize({width:844,height:390})
   await page.waitForFunction(()=>!document.querySelector('#rotate').open)
   await page.evaluate(()=>document.fonts.ready)
-  await page.getByRole('heading',{name:'Primi comandi in volo'}).waitFor()
-  assert.match(await page.locator('#tip-body').innerText(),/leva destra di lato per girare, in alto per salire/)
+  await page.getByRole('heading',{name:'Sei ai comandi del drone'}).waitFor()
+  assert.match(await page.locator('#tip-body').innerText(),/Leva destra per salire, scendere e girare/)
   await shot(page,'orizzontale')
   const full=page.getByRole('button',{name:'Schermo intero',exact:true})
   await full.waitFor()
@@ -701,6 +772,13 @@ async function mobile(phone) {
   await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
   await page.tap('#mini')
   await shot(page,'mappa-mobile')
+  await page.keyboard.press('Escape')
+  await mapPoint(page,async (x,y)=>{
+    await touch('touchStart',[{x,y,id:8}])
+    await sleep(500)
+    await touch('touchEnd',[])
+  })
+  await page.tap('#mini')
   await tapMap(page,-1325,-3507)
   assert.equal((await pose(page)).x,-1215,'Sulla mappa si tocca anche la piscina')
   await page.tap('#mini')
@@ -746,8 +824,8 @@ async function mobile(phone) {
   await page.tap('#close')
   await page.tap('#walk')
   await page.waitForFunction(()=>!!window.sim.flight.walker)
-  await page.getByRole('heading',{name:'Primi comandi a piedi'}).waitFor()
-  assert.match(await page.locator('#tip-body').innerText(),/leva destra per guardarti intorno/)
+  await page.getByRole('heading',{name:'Ora sei a piedi'}).waitFor()
+  assert.match(await page.locator('#tip-body').innerText(),/Leva destra per guardarti intorno/)
   assert.deepEqual(await unreachable(),[],'Il promemoria lascia accessibili i comandi touch')
   const here=await pose(page), [left,right]=await sticks()
   await touch('touchStart',[{...left,id:4}])
@@ -880,6 +958,8 @@ async function desktop() {
     assert.equal(await page.evaluate(()=>window.sim.renderer.getContext().getError()),0,'L’ortofoto ovest viene caricata sulla GPU')
     await walking(page)
     await photographHere(page)
+    await introduction()
+    await practice()
     await updates()
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)

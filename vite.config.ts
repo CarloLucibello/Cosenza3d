@@ -133,7 +133,7 @@ function iosPackage():Plugin {
     writeBundle({dir}) {
       renameSync(dir+'/gioca.html',dir+'/index.html')
       mkdirSync(dir+'/data',{recursive:true})
-      for (const file of readdirSync('public/data').filter(file=>file.endsWith('.webp') || file==='README.txt'))
+      for (const file of readdirSync('public/data').filter(file=>file.endsWith('.webp') || ['README.txt','vie.json','civici.json'].includes(file)))
         cpSync('public/data/'+file,dir+'/data/'+file)
       cpSync('public/data/telefono',dir+'/data/telefono',{recursive:true})
       cpSync('public/drone.svg',dir+'/drone.svg')

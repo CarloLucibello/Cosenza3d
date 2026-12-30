@@ -83,6 +83,14 @@ disegnati sull'ortofoto AGEA. Elenco in scripts/vie_aggiunte.json.
 https://www.anncsu.gov.it/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 
+civici.json
+Numeri civici nell'area esplorabile, circa 20.000, dall'indirizzario ANNCSU
+del 1° dicembre 2026, Agenzia delle Entrate e Istat. Punti riproiettati e
+arrotondati al metro, uno per posizione, con i nomi delle vie di vie.json.
+Preparati con scripts/civici.py.
+https://www.anncsu.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
 ovest.json e ovest.webp
 EUBUCCO v0.2, Calabria ITF6, e © OpenStreetMap contributors, estratto
 Overpass del 26 dicembre 2026. Case, altezze, tetti e alberi dal LiDAR,
@@ -211,6 +219,22 @@ decimetri, int16 little endian. Griglie 349×499 a 5 m e 401×551 a 30 m.
 A ovest, 577×361 campioni a 5 m, centro UTM 33N E 606570, N 4351880.
 A ovest il terreno è adattato alle gradinate dello stadio, al Campo Scuola e
 alle torri, dove il rilievo mostra uno scavo di cantiere.
+
+orizzonte.bin, orizzonte.webp e orizzonte-rilievo.webp
+Le montagne attorno alla valle, fino a 78 km. orizzonte.bin contiene la maglia
+di triangoli, orizzonte-rilievo.webp la pendenza del terreno, orizzonte.webp il
+colore, con le case dei paesi dipinte una per una. Le immagini sono polari
+attorno al centro della valle. In telefono/ le versioni KTX2 a metà del lato.
+Quote da TINITALY 1.1, INGV, CC BY 4.0, citato sopra: maglia semplificata,
+curvatura della Terra e rifrazione dell'aria aggiunte.
+Colori dalle riprese Sentinel-2 L2A di maggio e inizio giugno, 2022–2026:
+mediana delle scene senza nuvole, con guadagno per canale verso i colori di
+valley.webp. Contiene dati Copernicus Sentinel modificati, 2022–2026, uso
+libero con attribuzione secondo le condizioni di Copernicus.
+https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice
+Copia usata: https://registry.opendata.aws/sentinel-2-l2a-cogs/
+Case da EUBUCCO v0.2, Calabria ITF6, ODbL 1.0.
+Preparazione con scripts/orizzonte.py, vedi docs/orizzonte.md.
 
 Materiali fotografici di Poly Haven
 Tutti gli originali sono CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/

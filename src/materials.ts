@@ -294,9 +294,9 @@ function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
 const windowPlace=/* glsl */`
 varying vec3 vLit;
 float litHash(vec2 p) { vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
-vec2 windowAt() {
-  vec3 out_=normalize(vNormal)*mat3(viewMatrix);
-  return vec2(dot(vLit.xz,normalize(vec2(out_.z,-out_.x)+1e-5))/3.3,vLit.y/3.2);
+vec2 windowAt(vec3 facing) {
+  // By the axis that the wall is closer to: along the wall itself the place would tremble with its normal.
+  return vec2((abs(facing.x)>abs(facing.z)?vLit.z:vLit.x)/2.9,vLit.y/3.2);
 }
 `
 function placed(shader:THREE.WebGLProgramParametersWithUniforms,more='') {
@@ -350,9 +350,9 @@ export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambert
       }`)
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       if (night>0.) {
-        vec3 out_=normalize(vNormal)*mat3(viewMatrix);
-        if (abs(out_.y)<.4) {
-          vec2 at=windowAt(), wide=fwidth(at), f=fract(at);
+        vec3 facing_=normal*mat3(viewMatrix);
+        if (abs(facing_.y)<.4) {
+          vec2 at=windowAt(facing_), wide=fwidth(at), f=fract(at);
           float level=max(0.,log2(1.3*max(wide.x,wide.y))), low=floor(level);
           vec3 many=mix(windowLights(at,exp2(low)),windowLights(at,exp2(low+1.)),level-low);
           float pane=mix(step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)*.9,.13,smoothstep(.12,.45,max(wide.x,wide.y)));

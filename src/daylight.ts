@@ -54,7 +54,7 @@ function aim(light:THREE.DirectionalLight,centre:THREE.Vector3,width:number,heig
  * the light from below. `beam` is the cosine of the angle from the sun, which may have set.
  */
 const evening=/* glsl */`
-  uniform vec3 zenith, horizon, glow, cloudLit, cloudShade, hazeGlare, moon;
+  uniform vec3 zenith, horizon, glow, cloudLit, cloudShade, moon;
   uniform float dusk, stars;
   uniform mat3 heavens;
 
@@ -177,7 +177,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       }`,
     fragmentShader:`
       uniform sampler2D clouds;
-      uniform vec3 sun, hazeFar;
+      uniform vec3 sun, hazeFar, hazeGlare;
       varying vec3 ray;
       varying vec2 coord;
       ${evening}
@@ -187,7 +187,8 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
         vec3 photo=texture2D(clouds,coord).rgb, col=photo;
         col*=vec3(.85,1.02,1.06);
         col+=vec3(1.,.87,.63)*(.35*pow(beam,26.)+1.4*pow(beam,550.));
-        col=mix(hazeFar,col,smoothstep(-.012,.105,d.y));
+        // The horizon has the colour that the haze gives to the farthest mountains.
+        col=mix(hazeFar+hazeGlare*pow(beam,6.),col,smoothstep(-.012,.105,d.y));
         if (dusk>0.) col=mix(col,twilight(d,photo,beam),dusk);
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
