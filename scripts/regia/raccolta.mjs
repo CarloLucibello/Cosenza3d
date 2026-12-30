@@ -103,7 +103,9 @@ export async function preparaContributo(raccolta, deposito, contributo, misura) 
     serie ??= metadati?.serie
     foto.push({ ruolo: 'rilievo', ...await misura(file), ...Object.fromEntries(DATI.filter(k => dati[k] != null).map(k => [k, dati[k]])), id, file: id + '.jpg' })
   }
+  const solo_verifica = contributo.solo_verifica === true || serie?.solo_verifica === true ? true : undefined
+  if (solo_verifica) for (const scatto of foto) scatto.ruolo = 'verifica'
   const cartella = deposito.cartellaDi(contributo.id)
-  writeFileSync(resolve(cartella, 'serie.json'), JSON.stringify({ id: contributo.id, modo: contributo.modo ?? 'libera', ...contributo.edificio ? { edificio: contributo.edificio } : {}, ...serie?.misure ? { misure: serie.misure } : {}, foto }), { mode: 0o600 })
+  writeFileSync(resolve(cartella, 'serie.json'), JSON.stringify({ id: contributo.id, modo: contributo.modo ?? serie?.modo ?? 'libera', solo_verifica, ...contributo.edificio ? { edificio: contributo.edificio } : {}, ...serie?.misure ? { misure: serie.misure } : {}, foto }), { mode: 0o600 })
   return cartella
 }

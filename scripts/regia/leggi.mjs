@@ -73,8 +73,9 @@ async function scatto(id, file, sha256) {
 }
 
 /** Catalogue photos that show a generated wall and whose place is known: elsewhere the search finds a camera, but often of another building. */
-async function leggiCatalogo({ letti }) {
+async function leggiCatalogo({ letti, riservate: impronte = [] }) {
   const zone = catalogo(), generico = await muriGenerici(), riservate = fotoRiservate(radice, zone.flatMap(z => z.foto)), fatte = new Set(letti), lavori = new Map()
+  for (const sha of impronte) riservate.digests.add(sha)
   for (const zona of zone.filter(z => z.id !== 'atlante')) for (const luogo of copertura(zona)) for (const p of [...luogo.views.frontale, ...luogo.views.scorcio]) {
     if (fatte.has(p.id) || lavori.has(p.id) || riservate.ids.has(p.id) || riservate.digests.has(p.sha256)) continue
     const parti = sagome(luogo.sagome).filter(b => b.ring.some((_, i) => generico(b.id, i)))
@@ -104,11 +105,12 @@ async function leggiCatalogo({ letti }) {
 }
 
 async function leggiContributo({ contributo, cartella, riservate }) {
-  const zone = catalogo(), generico = await muriGenerici(), path = resolve(cartella, 'serie.json'), manifest = JSON.parse(readFileSync(path, 'utf8'))
+  const zone = catalogo(), path = resolve(cartella, 'serie.json'), manifest = JSON.parse(readFileSync(path, 'utf8'))
   if (contributo.edificio) manifest.edificio = contributo.edificio
   const foto = preparaFoto(manifest, path, zone, riservate), viste = foto.filter(f => !f.esclusaStime), origine = { tipo: 'contributo', contributo: contributo.id, codice: contributo.codice, titolo: contributo.luogo ?? contributo.codice }
   invia({ riservate: foto.filter(f => f.ruolo === 'verifica').map(f => f.sha256) })
   if (!viste.length) return invia({ nota: 'Tutte le foto sono riservate alla verifica.' })
+  const generico = await muriGenerici()
   fase(`${origine.titolo} · confronto ${viste.length} foto`)
   const carte = [], coperti = new Set()
   let dedicati = 0, senzaPosto = false

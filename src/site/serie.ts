@@ -8,6 +8,7 @@ export type Shot = { id: string; fingerprint: string; accuracy?: number; pitch?:
 export type Series = {
   id: string
   mode: Mode
+  checkOnly?: true
   building?: string
   shots: Shot[]
   measures?: string
@@ -27,7 +28,7 @@ export const drafts = photoDraftStore<Collection>()
 export const maxShots = 60
 export const maxBytes = 600_000_000
 export const steps = ['Parti dall’angolo sinistro', 'Spostati di fronte', 'Vai all’angolo destro', 'Avvicinati al piano terra']
-export const role = (index: number) => (index + 1) % 8 ? 'rilievo' : 'verifica'
+const role = (index: number, checkOnly?: true) => checkOnly || (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
 export const bytes = (photo: PreparedPhoto) => photo.original.size + (single(photo) ? 0 : photo.review.size)
 export const distance = (a: Coordinates, b: Coordinates) =>
   111_195 * Math.hypot(a.latitude - b.latitude, (a.longitude - b.longitude) * Math.cos((a.latitude + b.latitude) * Math.PI / 360))
@@ -75,7 +76,7 @@ export function shotMetadata(series: Series, photos: Map<string, PreparedPhoto>)
     const p = photos.get(id)
     if (!p) throw new Error('Foto mancante nella bozza. Aggiungila di nuovo.')
     return {
-      id, ruolo: role(index), larghezza: p.width, altezza: p.height,
+      id, ruolo: role(index, series.checkOnly), larghezza: p.width, altezza: p.height,
       scattata_il: p.date || undefined, istante: p.instant, direzione: p.direction ?? undefined,
       nord: p.direction === null ? undefined : p.north || undefined, inclinazione: pitch,
       latitudine: p.gps?.latitude, longitudine: p.gps?.longitude, gps_precisione: p.gps ? accuracy : undefined,

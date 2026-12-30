@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { strFromU8, unzipSync } from 'fflate'
 import { createServer } from 'vite'
 import { launch } from '../scripts/browser.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
@@ -480,12 +482,12 @@ const accepted = id => Object.keys(coperturaPubblica({ [id]: 1 }, catalog)).leng
 const wanted = atlas.places.find(p => p.manca === 'entrambe' && p.edifici.length === 1
   && atlas.buildings.filter(b => covers(p.edifici[0], b[0])).length === 1)
 
-async function thanks(page, count, code) {
+async function thanks(page, count, code, checkOnly = false) {
   const card = page.locator('#thanks')
   await card.waitFor()
   assert.equal(await text(page, '#thanks-title'), 'Grazie! ' + count + (count === 1 ? ' foto ricevuta' : ' foto ricevute'))
   assert.match(await text(page, '#thanks-codes'), new RegExp(code))
-  assert.match(await text(page, '#thanks'), /Una persona controlla le foto.*«I miei contributi»/s)
+  assert.match(await text(page, '#thanks-note'), checkOnly ? /riservati al confronto con il gioco/ : /Una persona controlla le foto.*«I miei contributi»/s)
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'thanks')
   assert.equal(await page.getByRole('link', { name: 'I miei contributi' }).getAttribute('href'), './account.html')
   await page.waitForTimeout(700)
@@ -614,6 +616,73 @@ async function resuming() {
   } finally { await context.close() }
 }
 
+async function reservedWalk(options) {
+  const { context, errors, page, state } = await open(options)
+  await context.addInitScript(fakeCamera)
+  const click = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
+  const collectionModule = '**/src/site/raccolta.ts*'
+  await page.route(collectionModule, async route => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace('const collectionEnabled = Boolean', 'const collectionEnabled = false && Boolean')
+    await route.fulfill({ response, body })
+  })
+  try {
+    await ready(page, '?riferimento=' + wanted.id)
+    await waitText(page, '#tip', 'Palazzo selezionato')
+    assert.ok(await page.locator('#street-check').isHidden())
+    await click('[data-mode=strada]')
+    const reserve = page.getByRole('checkbox', { name: 'Riserva la passeggiata alla verifica' })
+    assert.equal(await reserve.isChecked(), false)
+    await click('#reserve-street')
+    assert.ok(await reserve.isChecked())
+    assert.ok(await page.locator('#pick-photos').isHidden())
+    if (process.env.FOTOGRAFA_CATTURE) await page.screenshot({ path: `${process.env.FOTOGRAFA_CATTURE}/verifica-${options.hasTouch ? 'telefono' : 'desktop'}.png` })
+
+    await click('#open-camera')
+    await page.locator('#shutter:enabled').waitFor()
+    await waitText(page, '#camera-mode', 'Strada · Verifica · 0 foto')
+    for (const i of [1, 2]) {
+      await page.evaluate(i => window.newFrame(i), i)
+      await page.waitForTimeout(250)
+      await click('#shutter')
+      await waitText(page, '#camera-mode', 'Strada · Verifica · ' + i + ' foto')
+    }
+    await click('#stop-camera')
+    await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
+    assert.ok(await page.locator('#street-check').isHidden())
+    await page.reload()
+    await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
+    const [download] = await Promise.all([page.waitForEvent('download'), click('#send')])
+    const files = unzipSync(await readFile(await download.path()))
+    const path = Object.keys(files).find(key => key.endsWith('/serie.json'))
+    const saved = JSON.parse(strFromU8(files[path]))
+    assert.equal(saved.modo, 'strada')
+    assert.equal(saved.solo_verifica, true)
+    assert.deepEqual(saved.foto.map(f => f.ruolo), ['verifica', 'verifica'])
+    assert.ok(saved.foto.every(f => files[saved.id + '/' + f.file].length > 0))
+
+    await page.unroute(collectionModule)
+    await login(page, owner)
+    await page.reload()
+    state.failAt = 1
+    await waitText(page, '#send', 'Invia 2 foto')
+    await click('#send')
+    await waitText(page, '#capture-status', 'Impossibile contattare')
+    await page.reload()
+    await waitText(page, '#send', 'Riprendi invio')
+    assert.ok(await page.locator('#street-check').isHidden())
+    await click('#send')
+    await thanks(page, 2, 'C3D-TEST0001', true)
+    const [sent, resumed] = state.manifests
+    assert.deepEqual(resumed, sent)
+    assert.equal(sent.id, saved.id)
+    assert.equal(sent.solo_verifica, true)
+    assert.deepEqual(sent.foto.map(f => [f.id, f.ruolo]), saved.foto.map(f => [f.id, f.ruolo]))
+    assert.deepEqual(state.uploads.map(u => u.id), saved.foto.map(f => f.id))
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
 async function legacyDraft(options) {
   const { context, errors, page, state } = await open(options)
   try {
@@ -669,12 +738,13 @@ try {
     await sending(options)
     await gallerySeries(options)
     await requests(options)
+    await reservedWalk(options)
   }
   await resuming()
   await legacyDraft(desktop)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · bozza fra schede, GPS, serie dalla galleria, ripresa dell’invio, zoom della mappa, luogo, conferma e un solo file per scatto')
+  console.log('Foto desktop e touch OK · bozza fra schede, GPS, galleria, passeggiata riservata, ripresa dell’invio, zoom della mappa, luogo, conferma e un solo file per scatto')
 } finally {
   await browser.close()
   await server.close()

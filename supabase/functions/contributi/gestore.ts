@@ -106,6 +106,8 @@ const surveySent = ({ codice, stato, foto }: Survey) => ({ codice, stato, foto }
 
 async function survey(id: string, data: Record<string, unknown>, action: string, context: Context) {
   if (!context.user) return refuse(401, 'Accedi per inviare un rilievo.')
+  const checkOnly = data.solo_verifica
+  data = clean(data)
   if (action === 'registra') {
     const rawShots = data.foto
     const shots = Array.isArray(rawShots) ? rawShots.map(shot => isObject(shot) ? clean(shot) : shot) : rawShots
@@ -113,10 +115,11 @@ async function survey(id: string, data: Record<string, unknown>, action: string,
     const validRoles = !serie && Array.isArray(shots) && shots.some(shot => isObject(shot) && shot.ruolo === 'rilievo') &&
       shots.some(shot => isObject(shot) && shot.ruolo === 'verifica')
     if (!Array.isArray(shots) || shots.length < (serie ? 1 : 2) || shots.length > 60 ||
+      (checkOnly !== undefined && (!serie || typeof checkOnly !== 'boolean' || checkOnly && data.modo !== 'strada')) ||
       (serie && (!modes.includes(data.modo as string) || data.edificio !== undefined &&
         (typeof data.edificio !== 'string' || data.edificio.trim().length < 1 || data.edificio.trim().length > 80))) ||
       (!serie && data.consenso !== '2026-12-28-rilievi') ||
-      shots.some((shot, index) => !isObject(shot) || !validShot(shot, index, serie)) || (!serie && !validRoles)) {
+      shots.some((shot, index) => !isObject(shot) || !validShot(shot, serie, shotRole(index, serie, checkOnly === true))) || (!serie && !validRoles)) {
       return refuse(400, 'La serie contiene dati non validi.')
     }
     const result = await context.rpc('registra_rilievo', { dati: { ...data, foto: shots }, autore: context.user }) as Survey | { errore: string } | null
@@ -223,13 +226,16 @@ const dateOnly = /^\d{4}-\d{2}-\d{2}$/
 const between = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
 const integerBetween = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isInteger(value) && between(value, min, max)
 
-function validShot(shot: Record<string, unknown>, index: number, serie: boolean) {
-  const expectedRole = serie && (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
+function shotRole(index: number, serie: boolean, checkOnly: boolean) {
+  if (serie) return checkOnly || (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
+}
+
+function validShot(shot: Record<string, unknown>, serie: boolean, expectedRole?: string) {
   if (typeof shot.id !== 'string' || !uuid.test(shot.id) || !formats.includes(shot.formato as string) ||
     !integerBetween(shot.byte_originale, 1, 30_000_000) ||
     !(shot.byte_revisione === undefined ? serie && shot.formato === 'jpg' : integerBetween(shot.byte_revisione, 1, 30_000_000)) ||
     !integerBetween(shot.larghezza, 1, 4096) || !integerBetween(shot.altezza, 1, 4096) ||
-    (serie ? shot.ruolo !== expectedRole : !['rilievo', 'verifica'].includes(shot.ruolo as string))) return false
+    (expectedRole ? shot.ruolo !== expectedRole : !['rilievo', 'verifica'].includes(shot.ruolo as string))) return false
   if (shot.scattata_il !== undefined && (typeof shot.scattata_il !== 'string' || !dateOnly.test(shot.scattata_il) ||
     Number.isNaN(Date.parse(shot.scattata_il + 'T00:00:00Z')))) return false
   if (shot.istante !== undefined && (typeof shot.istante !== 'string' || !isoInstant.test(shot.istante) || Number.isNaN(Date.parse(shot.istante)))) return false
@@ -268,7 +274,7 @@ export async function handle(request: Request, context: Context) {
       return refuse(400, reviewing && !action ? 'Inserisci l’ID della foto da Supabase Studio.' : 'La scheda contiene dati non validi.')
     }
     if (reviewing) return action === 'stato' ? await reviewState(id, data.stato, context) : await review(id, data.versione, context)
-    if (surveying) return await survey(id, clean(data), surveying[1] ?? 'registra', context)
+    if (surveying) return await survey(id, data, surveying[1] ?? 'registra', context)
     return path.endsWith('/conferma') ? await confirm(id, context) : await register(clean(data), context)
   } catch (error) {
     const code = (error as { code?: unknown }).code

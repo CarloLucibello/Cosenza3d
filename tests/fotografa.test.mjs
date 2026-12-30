@@ -50,6 +50,7 @@ test('ogni ottava foto è riservata dopo il riordino, con precisione e inclinazi
   const photos = new Map(shots.map(s => [s.id, photo('10:00:00', gps)]))
   const output = shotMetadata({ mode: 'strada', shots }, photos)
   assert.deepEqual(output.filter(s => s.ruolo === 'verifica').map(s => s.id), ['7', '15'])
+  assert.ok(shotMetadata({ mode: 'strada', checkOnly: true, shots }, photos).every(s => s.ruolo === 'verifica'))
   assert.equal(output[0].gps_origine, 'attuale')
   assert.equal(output[0].gps_precisione, 3)
   assert.equal(output[0].inclinazione, 10)

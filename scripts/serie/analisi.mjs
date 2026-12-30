@@ -12,6 +12,9 @@ export function verificaManifesto(manifest) {
   if (!['libera', 'strada', 'palazzo', 'galleria', 'rilievo'].includes(manifest?.modo)) {
     errori.push('modo non valido')
   }
+  if (manifest?.solo_verifica !== undefined && (typeof manifest.solo_verifica !== 'boolean' || manifest.solo_verifica && manifest.modo !== 'strada')) {
+    errori.push('solo_verifica è ammesso per una serie Strada')
+  }
   if (manifest?.edificio !== undefined && typeof manifest.edificio !== 'string') {
     errori.push('edificio deve essere una stringa')
   }
@@ -29,6 +32,7 @@ export function verificaManifesto(manifest) {
     }
     ids.add(foto.id)
     if (!['rilievo', 'verifica'].includes(foto.ruolo)) errori.push(`${nome}.ruolo non valido`)
+    if (manifest.solo_verifica && foto.ruolo !== 'verifica') errori.push(`${nome}.ruolo deve essere verifica`)
     if (![foto.larghezza, foto.altezza].every(x => Number.isInteger(x) && x > 0)) {
       errori.push(`${nome}: dimensioni non valide`)
     }
