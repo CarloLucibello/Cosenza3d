@@ -137,6 +137,11 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       }`
   }))
   sky.renderOrder=-5
+  if (mobile) {
+    // The last of the opaque things, where nothing covers it: on the far plane, which only an empty pixel shares.
+    sky.renderOrder=2
+    sky.material.vertexShader=sky.material.vertexShader.replace('vec4(position,1.);','vec4(position,1.);\n        gl_Position.z=gl_Position.w;')
+  }
   sky.frustumCulled=false
   scene.add(sky)
 

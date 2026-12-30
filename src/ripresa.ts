@@ -124,42 +124,48 @@ const spreadOcclusion=/* glsl */`
 `
 
 /**
- * Phones draw one sample per pixel: against the sky every ridge and roof would end in steps. A pixel of sky beside one takes the share
- * that the edge would cover if it ran straight from one step to the next. Only the sky pays, four readings, and more along the edge itself.
+ * Phones: a ridge far away is almost level, and its steps are tens of pixels long. Both rows along it look for the two ends of their step, and
+ * a pixel takes the share of the other side that a straight edge from one end to the other would give it.
  */
-const outline=/* glsl */`
+const ridges=/* glsl */`
   const float strides[10]=float[10](1.,2.,3.,4.,6.,8.,11.,15.,20.,26.);
-  bool open(vec2 uv) { return texture2D(depths,uv).r>=1.; }
+  // The inverse of the distance, up to a factor.
+  float nearness(vec2 uv) { return 1.-texture2D(depths,uv).r*(1.-clip.x/clip.y); }
 
-  // Which way the edge leaves this row at one of its ends, and how far that is: 1 where it comes to cover this pixel, 0 where it draws back.
-  vec2 stepAt(vec2 uv,vec2 across,vec2 along) {
+  // Half a pixel towards the other side, or away from it, at the end of the step, and how far that is.
+  vec2 stepAt(vec2 uv,vec2 across,vec2 along,float middle,float jump) {
     for(int i=0;i<10;i++) {
       vec2 at=uv+strides[i]*along;
-      if(!open(at)) return vec2(1.,strides[i]-.5);
-      if(open(at+across)) return vec2(0.,strides[i]-.5);
+      float own=nearness(at), other=nearness(at+across);
+      if((other-own)*jump<.5*jump*jump) return vec2((own-middle)*jump>0.?.5:-.5,strides[i]-.5);
     }
-    return vec2(.5,26.);
+    return vec2(0.,26.);
   }
-
-  float cover(vec2 uv,vec2 across,vec2 along) {
-    vec2 a=stepAt(uv,across,-along), b=stepAt(uv,across,along);
+  float cover(vec2 uv,vec2 across,vec2 along,float here,float there) {
+    vec2 a=stepAt(uv,across,-along,.5*(here+there),there-here), b=stepAt(uv,across,along,.5*(here+there),there-here);
     float t=a.y/(a.y+b.y);
-    // Between two steps of the same kind the edge rises, or falls, to the middle and comes back.
-    if(a.x==b.x) return mix(a.x,.5,1.-abs(2.*t-1.));
-    return mix(a.x,b.x,t);
+    // Between two ends of the same kind the edge comes back to the middle.
+    return a.x==b.x?a.x*abs(2.*t-1.):mix(a.x,b.x,t);
   }
-
-  vec3 besideLand(vec3 sky,vec2 uv) {
+  vec3 alongRidge(vec2 uv,vec3 own,vec3 dir,float stretch) {
     vec2 x=vec2(pixel.x,0.), y=vec2(0.,pixel.y), side=vec2(0.);
-    float most=0.;
-    if(!open(uv-y)) { most=cover(uv,-y,x); side=-y; }
-    if(!open(uv+y)) { float c=cover(uv,y,x); if(c>most) { most=c; side=y; } }
-    if(!open(uv-x)) { float c=cover(uv,-x,y); if(c>most) { most=c; side=-x; } }
-    if(!open(uv+x)) { float c=cover(uv,x,y); if(c>most) { most=c; side=x; } }
-    if(most<=0.) return sky;
-    vec3 p=pointAt(uv+side);
-    float d=length(p);
-    return mix(sky,veil(texture2D(frame,uv+side).rgb,mat3(viewToWorld)*(p/d),d,sun),most);
+    float here=nearness(uv), most=0.;
+    vec4 around=vec4(nearness(uv-x),nearness(uv+x),nearness(uv-y),nearness(uv+y));
+    vec2 bend=vec2(around.x+around.y,around.z+around.w)-2.*here;
+    // The second term is the precision of the depth.
+    float least=4.*inverseLens.y*pixel.y*here+2e-7;
+    if(abs(bend.x)>least) {
+      bool after=(around.y>around.x)==(bend.x>0.);
+      side=after?x:-x;
+      most=cover(uv,side,y,here,after?around.y:around.x);
+    }
+    if(abs(bend.y)>least) {
+      bool after=(around.w>around.z)==(bend.y>0.);
+      vec2 other=after?y:-y;
+      float share=cover(uv,other,x,here,after?around.w:around.z);
+      if(share>most) { most=share; side=other; }
+    }
+    return most>0.?mix(own,through(uv+side,dir,stretch),most):own;
   }
 `
 
@@ -203,10 +209,12 @@ const finish=/* glsl */`
     float d=viewDepth(at)*stretch;
     return d<clip.y?veil(rgb*gShade,dir,d,sun):rgb;
   }
+  ${ridges}
   vec3 smoothEdges(vec2 uv,vec3 own,vec3 p,vec3 dir) {
     float z=-p.z, stretch=length(p)/z;
     vec4 w=z/vec4(viewDepth(uv-pixel),viewDepth(uv+pixel),viewDepth(uv+vec2(1.,-1.)*pixel),viewDepth(uv+vec2(-1.,1.)*pixel));
     if (max(abs(w.x+w.y-2.),abs(w.z+w.w-2.))<4.*inverseLens.y*pixel.y) return own;
+    if (z>2500.*max(1.,max(max(w.x,w.y),max(w.z,w.w)))) return alongRidge(uv,own,dir,stretch);
     vec4 l=vec4(brightness(through(uv+vec2(-1.,-1.)*pixel,dir,stretch)),brightness(through(uv+vec2(1.,-1.)*pixel,dir,stretch)),
       brightness(through(uv+vec2(-1.,1.)*pixel,dir,stretch)),brightness(through(uv+pixel,dir,stretch)));
     float m=brightness(own), low=min(m,min(min(l.x,l.y),min(l.z,l.w))), high=max(m,max(max(l.x,l.y),max(l.z,l.w)));
@@ -246,10 +254,6 @@ const finish=/* glsl */`
     }
     return original;
   }
-
-  #ifdef OUTLINE
-    ${outline}
-  #endif
 
   void main() {
     vec2 uv=gl_FragCoord.xy*pixel;

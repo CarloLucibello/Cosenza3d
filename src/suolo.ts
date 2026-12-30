@@ -168,18 +168,25 @@ vec3 groundNear(vec2 p, out float luma, float dist) {
 `
 
 /** The ground beyond the sheets: the pixels of its photograph are 3 to 6 m wide, and up close they need some grain of their own. */
-const valleyShader=/* glsl */`
+const valleyShader=(mobile:boolean)=>/* glsl */`
 vec3 valleyGround(vec3 c, vec2 p, float dist) {
   float light=dot(c,vec3(.2126,.7152,.0722)), woody=1.-smoothstep(.1,.17,light);
   // Asphalt and yards have hardly any colour. The compressed photograph turns some of them purple: they go back to grey.
   float grown=max(smoothstep(.2,.5,1.-c.b/max(max(c.r,c.g),.01)),smoothstep(1.05,1.3,c.g/max(c.r,.01)));
   c=mix(light*vec3(1.05,1.02,.89),c,grown);
   float far=smoothstep(120.,900.,dist)*(1.-smoothstep(3000.,7000.,dist));
-  float crowns=(n2(p*.16+1.7)-.5)*.5+(n2(p*.42+8.3)-.5)*.35;
+  ${mobile?`// What is smaller than a pixel would only sparkle: each noise fades into its mean.
+  float crowns=0.;
+  if (woody>0. && dist<2600.) crowns=(n2(p*.16+1.7)-.5)*.5*(1.-smoothstep(1300.,2600.,dist))+(dist<1000.?(n2(p*.42+8.3)-.5)*.35*(1.-smoothstep(500.,1000.,dist)):0.);`
+  :'float crowns=(n2(p*.16+1.7)-.5)*.5+(n2(p*.42+8.3)-.5)*.35;'}
   float close=1.-smoothstep(350.,1500.,dist);
   if (close>0.) {
     // Tufts and bare patches, which break the wide pixels of the photograph.
-    float tuft=n2(p*.36+4.1)*.5+n2(p*1.05+2.3)*.3+n2(p*2.9)*.2*(1.-smoothstep(200.,600.,dist))-.5;
+    ${mobile?`float tuft=-.1*smoothstep(200.,600.,dist);
+    if (dist<1100.) tuft+=(n2(p*.36+4.1)-.5)*.5*(1.-smoothstep(600.,1100.,dist));
+    if (dist<420.) tuft+=(n2(p*1.05+2.3)-.5)*.3*(1.-smoothstep(200.,420.,dist));
+    if (dist<160.) tuft+=(n2(p*2.9)-.5)*.2*(1.-smoothstep(80.,160.,dist));`
+    :'float tuft=n2(p*.36+4.1)*.5+n2(p*1.05+2.3)*.3+n2(p*2.9)*.2*(1.-smoothstep(200.,600.,dist))-.5;'}
     c*=1.+(1.-woody)*close*tuft*mix(vec3(.18),vec3(.8,.62,.88),grown);
   }
   return c*(1.+woody*crowns*(.45+far)*(.4+far));
@@ -243,7 +250,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       float h21(vec2 p){ vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
-      ${valleyShader}
+      ${valleyShader(!!mobile)}
       ${rimDistance}
       ${laneShader}
       ${streets?rimShader:''}

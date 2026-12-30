@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
-import { type Area, contains, valleyTile } from './areas.ts'
+import { type Area, contains, slice, valleyTile } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
 import { named } from './materials.ts'
@@ -295,8 +295,13 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           coarsen[tile](heights,keep,up,down,(a,b,c)=>indices.push(node(a),node(b),node(c)),borders)
           for (let j=0;j<keep.length;j++) if (keep[j] && drawn(col0+j%tile,row0+Math.floor(j/tile))) plain(at(col0+j%tile,row0+Math.floor(j/tile)),indices)
         }
-        if (indices.length) add(0,indices,scene)
+        if (indices.length && !mobile) add(0,indices,scene)
         for (const i of indices) whole.push(i)
+      }
+      if (mobile) {
+        const parts:number[][]=[], middle=(k:number,axis:number)=>[0,1,2].reduce((sum,q)=>sum+points[3*whole[k+q]+axis],0)/3
+        for (let k=0;k<whole.length;k+=3) (parts[slice(middle(k,0),middle(k,2))]??=[]).push(whole[k],whole[k+1],whole[k+2])
+        for (const part of parts) if (part) add(0,part,scene)
       }
       distant=drawnGround(points,whole,ground)
       continue

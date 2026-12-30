@@ -19,6 +19,9 @@ export const settings=(mobile:boolean):Distance=>{ const error=mobile?.5:.3; ret
 const far=500
 const big=2500
 
+/** Corners of the triangles from which a version for the distance deserves one more. */
+const heavy=3*8000
+
 type Part={mesh:THREE.Mesh, box:THREE.Box3}
 type Condition={range?:number,beyond?:number}
 
@@ -239,7 +242,7 @@ export async function models(scene:THREE.Object3D,distance:Distance,few=0,except
     for (const part of parts) { const key=sameLook(walls.get(part.mesh)??part.mesh); if (!looks.has(key)) looks.set(key,[]); looks.get(key)!.push(part) }
     // In order of appearance: the keys hold the identifiers of textures, which change from one run to the next.
     for (const group of looks.values()) {
-      const seen=group.map(({mesh})=>walls.get(mesh)??mesh), [first]=seen, soup=await simplify(bake(seen),error)
+      const seen=group.map(({mesh})=>walls.get(mesh)??mesh), [first]=seen, whole=bake(seen), soup=await simplify(whole,error)
       for (const {mesh} of group) Object.assign(mesh.userData,{range:reach,zone})
       if (!soup.index.length) continue
       const distant=new THREE.Mesh(geometryOf(soup),first.material)
@@ -251,6 +254,14 @@ export async function models(scene:THREE.Object3D,distance:Distance,few=0,except
         for (const {mesh} of group) if (mobile) mesh.userData.shadow='sharp'; else mesh.castShadow=false
       }
       made.push(distant)
+      // What is still heavy, the steps of a stadium for one, soon changes again.
+      const rough=mobile && soup.index.length>heavy?await simplify(whole,2*error):soup
+      if (rough.index.length<.6*soup.index.length) {
+        const at=1.4*reach, farther=new THREE.Mesh(geometryOf(rough),first.material)
+        Object.assign(farther,{name:first.name,receiveShadow:first.receiveShadow,renderOrder:first.renderOrder,userData:{beyond:at,zone}})
+        distant.userData.range=at
+        made.push(farther)
+      }
     }
   }
   for (const mesh of made) scene.add(mesh)
@@ -290,7 +301,7 @@ function loose(scene:THREE.Object3D):THREE.Object3D[] {
 
 type Horizon={from:number, to:number, at:number, side:number, error:number, houses?:number}
 const horizons:Horizon[]=[{from:200,to:420,at:600,side:1500,error:.7},{from:0,to:1000,at:900,side:1500,error:1},{from:700,to:1450,at:1500,side:2000,error:2,houses:0},
-  {from:1500,to:2000,at:3300,side:4000,error:4,houses:180}]
+  {from:0,to:1000,at:2200,side:4500,error:2},{from:1500,to:2000,at:3300,side:4000,error:4,houses:180}]
 /**
  * Phones: beyond `at` metres the versions for the distance of a square of `side` become one mesh, simplified again. The single ones
  * then leave the first block, which stays in memory, for blocks of their own. `houses` is the least area in square metres of the
@@ -312,10 +323,11 @@ async function gather(scene:THREE.Scene,{from,to,at,side,error,houses}:Horizon) 
   }
   for (const meshes of groups.values()) {
     const [first]=meshes, zone=new THREE.Box3(), group=new THREE.Group(), boxes=meshes.flatMap(mesh=>mesh.userData.boxes as Box[]|undefined??[])
-    if (meshes.length<2 && !boxes.length) continue
+    if (meshes.length<2 && !boxes.length && triangles(first.geometry)<heavy/3) continue
     for (const mesh of meshes) zone.union(mesh.userData.zone)
     const seen=boxes.filter(({ring})=>Math.abs(signedArea(ring))>=(houses??0)), walls=!boxes.length?plainLook(first)?.look:undefined
     const far=boxes.length?horizon(seen,.75):await merged(walls?meshes.map(mesh=>plainly(mesh)):meshes,error)
+    if (meshes.length<2 && !boxes.length && far.index!.count>.75*3*triangles(first.geometry)) continue
     group.userData={zone,range:at}
     group.add(...meshes)
     scene.add(group)
