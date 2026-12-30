@@ -233,8 +233,23 @@ async function fullscreenGame(options) {
     const press = target => options.hasTouch ? target.tap() : target.click()
     await page.goto(url)
     await page.evaluate(() => scrollTo(0, 60))
-    await press(page.locator('.hero').getByRole('link', { name: /Gioca/ }))
-    await page.waitForFunction(isFull)
+    const index = Promise.withResolvers()
+    await page.route('**/citta/indice-*.json', async route => {
+      await index.promise
+      await route.continue()
+    }, { times: 1 })
+    try {
+      await press(page.locator('.hero').getByRole('link', { name: /Gioca/ }))
+      await page.waitForFunction(isFull)
+      const version = page.locator('#loading-version')
+      await version.waitFor()
+      assert.ok(await version.evaluate(label => {
+        const { top, bottom } = label.getBoundingClientRect()
+        const title = document.querySelector('#loading strong').getBoundingClientRect()
+        const status = document.querySelector('#loading-status').getBoundingClientRect()
+        return title.bottom <= top && bottom <= status.top
+      }), 'La versione a schermo intero è tra il titolo e lo stato del caricamento')
+    } finally { index.resolve() }
     await gameReady(page)
     assert.ok(await page.evaluate(isFull), 'Il gioco parte a schermo intero')
     assert.equal(new URL(page.url()).pathname, '/cosenza3d-play/gioca.html')

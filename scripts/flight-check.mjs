@@ -757,7 +757,7 @@ async function mobile(phone) {
     const r=e.getBoundingClientRect()
     return r.top>=0 && r.bottom<=innerHeight && r.left>=0 && r.right<=innerWidth
   })),'L’invito a ruotare il telefono si legge per intero')
-  assert.match(await page.locator('#rotate').innerText(),/^Cosenza3d\n[^]*\nVersione (?:\d+\.\d+\.\d+|di sviluppo)$/)
+  assert.match(await page.locator('#rotate').innerText(),/^Cosenza3d\nVersione (?:\d+\.\d+\.\d+|di sviluppo)\nRuota il telefono\n/)
   assert.ok(await page.locator('#rotate').evaluate(d=>{
     const boxes=[...d.children].filter(e=>!e.hidden).map(e=>e.getBoundingClientRect())
     return boxes.every((r,i)=>!i || r.top>=boxes[i-1].bottom)

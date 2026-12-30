@@ -99,7 +99,10 @@
     </dialog>
     <div id="loading">
       <svg aria-hidden="true"><use href="#i-drone"/></svg>
-      <strong>Cosenza3d</strong>
+      <div id="loading-brand">
+        <strong>Cosenza3d</strong>
+        <span id="loading-version">Versione %VITE_VERSION%</span>
+      </div>
       <div id="loading-status">
         <span id="loading-phase" role="status">Caricamento dei dati…</span>
         <div id="loading-meter">
@@ -109,10 +112,12 @@
         <button id="loading-retry" class="primary" hidden>Riprova</button>
       </div>
       <a id="loading-home" href="./index.html?sito" hidden>Torna al sito</a>
-      <span id="loading-version">Versione %VITE_VERSION%</span>
     </div>
     <dialog id="rotate" aria-labelledby="turn-title" aria-describedby="turn-hint turn-lock">
-      <div id="turn-name"><svg aria-hidden="true"><use href="#i-drone"/></svg><strong>Cosenza3d</strong></div>
+      <div id="turn-brand">
+        <div id="turn-name"><svg aria-hidden="true"><use href="#i-drone"/></svg><strong>Cosenza3d</strong></div>
+        <span id="turn-version">Versione %VITE_VERSION%</span>
+      </div>
       <svg viewBox="0 0 84 84" aria-hidden="true">
         <path d="M12 40a31 31 0 0 1 54-19l5 6m-15-1 16 2-1-16M72 44A31 31 0 0 1 18 63l-5-6m15 1-16-2 1 16" stroke-width="3"/>
         <g transform="rotate(-32,42,42)" stroke-width="3"><rect x="20" y="30" width="44" height="24" rx="4"/><path d="M58 40v4"/></g>
@@ -121,7 +126,6 @@
       <p id="turn-hint">Per esplorare Cosenza, tieni il telefono in orizzontale.</p>
       <p id="turn-lock"></p>
       <a id="turn-home" href="./index.html?sito">Torna al sito</a>
-      <span id="turn-version">Versione %VITE_VERSION%</span>
     </dialog>
     <noscript>Attiva JavaScript per esplorare Cosenza.</noscript>
     <script type="module" src="/src/main.ts"></script>
