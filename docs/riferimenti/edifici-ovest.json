@@ -46,9 +46,7 @@
     "san-giuseppe": {
       "nome": "Chiesa di San Giuseppe Sposo di Maria",
       "tipo": "isolato",
-      "sagome": [
-        "c85888f7949d4eaa-0"
-      ],
+      "edificio": "E000009",
       "gioco": [
         -1532,
         283,
@@ -65,9 +63,7 @@
     "san-giovanni-battista": {
       "nome": "Chiesa di San Giovanni Battista",
       "tipo": "isolato",
-      "sagome": [
-        "04ecac1a4ca140d4-0"
-      ],
+      "edificio": "E000010",
       "gioco": [
         -1170,
         285,

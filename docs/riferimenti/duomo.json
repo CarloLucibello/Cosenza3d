@@ -6,7 +6,7 @@
     "facciata": {
       "nome": "Cattedrale di Santa Maria Assunta",
       "tipo": "luogo",
-      "sagome": [],
+      "edificio": "E000001",
       "punto": [
         130,
         71
@@ -23,7 +23,7 @@
     "abside": {
       "nome": "Abside e tiburio",
       "tipo": "luogo",
-      "sagome": [],
+      "edificio": "E000001",
       "punto": [
         160,
         89

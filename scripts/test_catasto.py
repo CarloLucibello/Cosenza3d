@@ -46,6 +46,26 @@ class Corrispondenze(unittest.TestCase):
         self.assertEqual(r["bordo"], 1)
         self.assertFalse(catasto.priority(r, [left]))
 
+    def test_buildings_and_models(self):
+        graph = dict(edifici={"E1": {}, "E2": {}, "E3": {}},
+                     parti={"a": {"edificio": "E1"}, "b": {"edificio": "E1"}},
+                     modelli={"stazione": {"nome": "Stazione", "edifici": ["E2", "E3"]}},
+                     impronte={"a b": {"parti": ["a", "b"]}, "@S#1": {"modello": "stazione", "edifici": ["E3"]}})
+        rows = [dict(caso="C1"), dict(caso="C2")]
+        inventory = [dict(caso="C1", fonte="gioco", id=k, m2=30, particelle=[("P", .8)]) for k in graph["impronte"]]
+        links = [dict(gioco="a b", mappa="F1", comuni_m2=12), dict(gioco="a b", mappa="F2", comuni_m2=15)]
+        index = catasto.annotate(graph, rows, inventory, links)
+        self.assertEqual(rows[0]["edifici"], ["E1", "E3"])
+        self.assertEqual(rows[0]["modelli"], ["stazione"])
+        self.assertEqual(rows[1]["edifici"], [])
+        self.assertEqual(index["modelli"]["stazione"]["senzaImpronta"], ["E2"])
+        self.assertEqual(graph["edifici"]["E3"]["impronte"], ["@S#1"])
+        self.assertEqual(graph["edifici"]["E1"]["impronte"], ["a b"])
+        self.assertNotIn("impronte", graph["edifici"]["E2"])
+        self.assertEqual(graph["impronte"]["a b"]["particelle"], {"P": .8})
+        self.assertEqual([link["mappa"] for link in graph["impronte"]["a b"]["legami"]], ["F1", "F2"])
+        self.assertEqual(graph["impronte"]["@S#1"]["legami"], [])
+
     def test_weak_overlap_and_ties(self):
         p = box(0, 0, 10, 10)
         r, = self.cases([p], [translate(p, 14)])

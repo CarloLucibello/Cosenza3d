@@ -489,8 +489,8 @@ async function withoutLocks() {
 
 const covers = (code, id) => code.includes(':') ? code === id : id.split(':')[0] === code
 const accepted = id => Object.keys(coperturaPubblica({ [id]: 1 }, catalog)).length === 1
-const wanted = atlas.places.find(p => p.manca === 'entrambe' && p.edifici.length === 1
-  && atlas.buildings.filter(b => covers(p.edifici[0], b[0])).length === 1)
+const wanted = atlas.places.find(p => p.edificio && p.manca === 'entrambe' && p.sagome.length === 1
+  && atlas.buildings.filter(b => covers(p.sagome[0], b[0])).length === 1)
 
 async function thanks(page, count, code, checkOnly = false) {
   const card = page.locator('#thanks')
@@ -520,6 +520,11 @@ async function sending(options) {
   try {
     await ready(page)
     await login(page, owner)
+    // A block drawn as a single outline still has its own card.
+    const block = atlas.places.find(p => p.id === 'citta-2000_negozi-g22')
+    await ready(page, '?riferimento=' + block.id)
+    await waitText(page, '#place-name', block.nome)
+    assert.doesNotMatch(await text(page, '#tip'), /Palazzo selezionato/)
     // From the atlas with a place: the card, the building already chosen, then the series carries the place.
     await ready(page, '?riferimento=' + wanted.id)
     await waitText(page, '#place-name', wanted.nome)
@@ -553,6 +558,7 @@ async function sending(options) {
     assert.equal(live.shots.length, 2)
     assert.ok(live.shots.every(s => s.original > 0 && s.review === null))
     assert.ok(await page.locator('#strip img').first().evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
+    await page.locator('#zoom-out').click({ clickCount: 2 })
     await tapBuilding(page, options)
     await waitText(page, '#tip', 'Palazzo selezionato')
     await acceptPhotos(page)
@@ -606,14 +612,14 @@ async function coverage(options) {
   const { context, errors, page, state } = await open(options)
   const roof = (id, x) => [id, 'M' + (x - 6) + ',-1738h12v12h-12Z', x - 6, -1738, x + 6, -1726]
   const buildings = [roof('prima', -775), roof('seconda', -752), roof('parziale', -724), roof('base', -696), roof('vuota', -668)]
-  const place = (id, edifici, manca, more = {}) => ({ id, tipo: 'isolato', nome: id, punto: null, edifici, manca, nota: '', ...more })
+  const place = (id, sagome, manca, more = {}) => ({ id, tipo: 'isolato', nome: id, punto: null, sagome, manca, nota: '', ...more })
   const punto = [-726, -1760]
   const places = [
     place('Isolato documentato', ['prima', 'seconda'], null, { punto }),
     place('Luogo indicativo', [], 'entrambe', { punto, puntoIndicativo: true, tipo: 'luogo' }),
-    place('Una vista', ['parziale'], 'scorcio'),
-    place('Viste di base', ['base'], null),
-    place('Viste mancanti', ['vuota'], 'entrambe', { fotoApprovate: 2 }),
+    place('Una vista', ['parziale'], 'scorcio', { edificio: 'E000001' }),
+    place('Viste di base', ['base'], null, { edificio: 'E000002' }),
+    place('Viste mancanti', ['vuota'], 'entrambe', { edificio: 'E000003', fotoApprovate: 2 }),
   ]
   try {
     await page.route('**/data/mappa-foto.json', route => route.fulfill({

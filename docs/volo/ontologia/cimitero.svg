@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800"
+     font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#192f3e">
+  <title>Cimitero di Cosenza · due sagome, un edificio</title>
+  <desc>Le sagome 87656e3bc55f4da7-0 e 87656e3bc55f4da7-1 descrivono le due ali dell’edificio a terrazze.</desc>
+  <rect width="1100" height="800" fill="#f3f5f4"/>
+  <g transform="translate(550 294) scale(20) rotate(14) translate(-912 263)" stroke="#fff" stroke-width=".25" stroke-linejoin="round">
+    <g fill="#087568" id="E000006">
+      <polygon id="87656e3bc55f4da7-0" points="891.77,-270.21 907.39,-272.31 910.72,-247.83 895.1,-245.73"/>
+      <polygon id="87656e3bc55f4da7-1" points="935.48,-256.23 920,-250.75 917.26,-258.44 915.06,-257.66 911.64,-267.24 908.13,-266 905.24,-274.1 911.78,-276.41 912.39,-274.68 927.05,-279.87"/>
+    </g>
+  </g>
+  <g font-size="54" font-weight="bold" fill="#fff">
+    <text x="320" y="335">…-0</text>
+    <text x="768" y="310">…-1</text>
+  </g>
+  <g font-size="34" font-weight="bold">
+    <text x="1021" y="62">N</text>
+    <path d="M0 -43 21 29 0 15 -21 29Z" transform="translate(1009 122) rotate(14)"/>
+    <text x="79" y="541">5 m</text>
+    <path d="M29 553v17h100v-17" stroke="#192f3e" stroke-width="6" fill="none"/>
+  </g>
+  <path fill="#fff" d="M0 616H1100V800H0Z"/>
+  <path d="M0 616H1100" stroke="#d6e0e0" stroke-width="3"/>
+  <text x="550" y="694" fill="#087568" font-family="monospace" font-size="51" font-weight="bold">E000006</text>
+  <text x="550" y="756" font-size="43">Edificio a terrazze</text>
+</svg>

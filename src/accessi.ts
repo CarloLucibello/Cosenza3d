@@ -234,6 +234,8 @@ function buildStep(out:Batch,{normal:[nx,nz]}:Entrance,ring:Point[],top:number,b
   if (outward) side(d,c,riser,[nx,0,nz])
 }
 
+const origine=({id,lato,campata}:Entrance):Obstacle['origine']=>({tipo:'accesso',parte:id,lato,campata})
+
 function handrails(out:Batch,obstacles:Obstacle[],door:Entrance,half:number,steps:Step[],mobile:boolean) {
   const landing=steps[0],last=steps.at(-1)!
   if (half<.75 || Math.abs(last.top-landing.top)<1.65) return
@@ -257,7 +259,7 @@ function handrails(out:Batch,obstacles:Obstacle[],door:Entrance,half:number,step
       if (i) {
         const from=first+(end-first)*(i-1)/bays
         const ring=[corner(from,s-.025),corner(from,s+.025),corner(t,s+.025),corner(t,s-.025)]
-        obstacles.push({ring,top:Math.max(y(from),y(t))})
+        obstacles.push({ring,top:Math.max(y(from),y(t)),edificio:door.edificio,origine:origine(door)})
       }
     }
     for (const h of mobile?[0]:[0,-.4]) {
@@ -304,7 +306,7 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
         const point=approach(entry),ring=[point(from,-span),point(from,span),point(to,span),point(to,-span)]
         const bottom=Math.min(...ring.map(p=>ground(...p)),top-.2)-.18
         buildStep(out,entry,ring,top,bottom,from>0 && last.top>landing.top,from===0 || to===last.to || last.top<landing.top)
-        obstacles.push({ring,top,tread:true})
+        obstacles.push({ring,top,tread:true,edificio:entry.edificio,origine:origine(entry)})
       }
       if (row.length===1 || landing.to>.9) handrails(out,obstacles,door,half,steps,mobile)
       break

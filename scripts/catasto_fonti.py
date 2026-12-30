@@ -36,18 +36,31 @@ def game(project):
         # Tieni le pensiline, senza collegarle tra loro con i portali dei cavi ferroviari.
         if b.get("overhead") and poly.buffer(-.5).is_empty:
             continue
-        groups[b["id"], b.get("model", False)].append((poly, b.get("part")))
+        groups[b["id"], b.get("model", False), b.get("modello")].append((poly, b.get("part") or b.get("edificio")))
     houses = []
-    for (name, model), items in groups.items():
+    graph = data.get("relazioni")
+    if graph is not None:
+        graph["impronte"] = {}
+    for (name, model, model_id), items in groups.items():
         polys = [p for p, _ in items]
         parts = sh.get_parts(sh.union_all(polys, grid_size=.01))
+        if model:
+            identified = [(sh.set_precision(g, .01), code) for g, code in items if code]
         for i, p in enumerate(parts):
             if model:
                 key = f"@{name}#{i+1}"
+                ids = sorted({code for g, code in identified if g.intersection(p).area > 0})
+                origin = dict(modello=model_id, edifici=ids)
             else:
-                key = " ".join(k for g, k in items if g.intersection(p).area > 0)
+                members = [k for g, k in items if g.intersection(p).area > 0]
+                key = " ".join(members)
+                origin = dict(parti=members)
+            if graph is not None:
+                if key in graph["impronte"]:
+                    raise ValueError(f"Impronta del gioco ambigua: {key}")
+                graph["impronte"][key] = origin
             houses.append((key, p))
-    return city, houses
+    return city, houses, graph
 
 
 def download(url, path):

@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { city, contains } from '../src/areas.ts'
+import { indicizza, sagoma } from '../src/edifici.ts'
+import { partiCitta, registro } from './registro.mjs'
 import { atlante, griglia, griglie, settore } from './settori.mjs'
 import { coperturaPubblica, coperturaRaccoltaFile } from './copertura-raccolta.mjs'
 
@@ -42,13 +44,20 @@ const date = value => typeof value === 'string' && /^\d{4}(-\d\d(-\d\d)?)?$/.tes
 const link = value => label(value) && !/[<>\s]/.test(value) && URL.canParse(value) && new URL(value).protocol === 'https:'
 const inAtlas = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite) && !!settore(point)
 
-export function catalogo() {
+export function catalogo(indice = indicizza(registro(), partiCitta())) {
   const zones = readdirSync(directory).filter(name => name.endsWith('.json')).sort()
     .map(name => ({ ...json(resolve(directory, name)), id: name.slice(0, -5) }))
   zones.push(atlante(json(resolve(directory, 'atlante/settori.json'))))
-  const data = name => json(resolve(root, 'public/data', name + '.json'))
-  const buildings = [...data('buildings'), ...['ovest', 'collegamento', 'nord', 'est', 'rende'].flatMap(name => data(name).buildings)]
-  const ids = new Set(buildings.flatMap(b => [b.id, b.id.split(':')[0]]))
+  for (const zone of zones) for (const luogo of Object.values(zone.luoghi)) {
+    if (!('edificio' in luogo || 'complesso' in luogo)) continue
+    const id = luogo.edificio ?? luogo.complesso
+    const e = indice.edifici.get(id)
+    if (!e || e.tipo === 'provvisorio' || (e.tipo === 'complesso') !== ('complesso' in luogo) ||
+        ('edificio' in luogo && 'complesso' in luogo) || 'sagome' in luogo || luogo.puntoIndicativo)
+      throw new Error('Riferimento di edificio non valido: ' + zone.id + ' / ' + id)
+    luogo.sagome = e.componenti ? e.componenti.flatMap(c => indice.edifici.get(c).parti) : e.parti
+  }
+  const ids = new Set([...indice.perParte.keys()].flatMap(id => [id, sagoma(id)]))
   verifica(zones, ids)
   return zones
 }
@@ -155,8 +164,8 @@ export function indice(catalog) {
     lines.push('| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |', '|---|---|---|---|---|---|')
     for (const l of places) {
       const target = l.gioco ? '[' + l.nome + '](' + gameLink(l) + ')' : l.nome
-      const codes = l.sagome.map(s => s.slice(0, 4)).join(', ')
-      const subject = target + (l.tipo === 'isolato' ? ' (' + codes + ')' : ' · luogo')
+      const codes = l.edificio ?? l.complesso ?? l.sagome.map(s => s.slice(0, 4)).join(', ')
+      const subject = target + (l.tipo === 'isolato' || l.edificio || l.complesso ? ' (' + codes + ')' : ' · luogo')
       const cell = settore(l.punto)
       const area = cell ? ' · [' + cell.toUpperCase() + '](atlante/README.md#' + cell + ')' + (l.puntoIndicativo ? ' indicativo' : '') : ''
       const columns = kinds.map(k => l.views[k].map(p => '[' + numbers.get(p) + '][' + p.id + ']').join(', ') || '—')

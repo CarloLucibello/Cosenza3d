@@ -1,4 +1,4 @@
-import type { Building, Facades } from '../../buildings.ts'
+import type { BuildingPart, Facades } from '../../buildings.ts'
 import type { Ground, Obstacle } from '../../geo.ts'
 import { parrasio } from './parrasio.ts'
 import { lungocrati } from './prospetti.ts'
@@ -6,7 +6,7 @@ import { gaetano } from './san-gaetano.ts'
 import { valdesi } from './valdesi.ts'
 import { vergini } from './vergini.ts'
 
-export function modelliCentro(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Record<string, Facades>> {
+export function modelliCentro(ground: Ground, buildings: BuildingPart[], obstacles: Obstacle[], mobile: boolean): Record<string, Record<string, Facades>> {
   return {
     'prospetti.ts': lungocrati(ground, mobile),
     'parrasio.ts': parrasio(ground, mobile),
@@ -16,6 +16,6 @@ export function modelliCentro(ground: Ground, buildings: Building[], obstacles: 
   }
 }
 
-export function frontiCentro(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
+export function frontiCentro(ground: Ground, buildings: BuildingPart[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
   return Object.assign({}, ...Object.values(modelliCentro(ground, buildings, obstacles, mobile)))
 }

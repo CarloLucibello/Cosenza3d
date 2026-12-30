@@ -1,4 +1,4 @@
-import { shapeOf, type Building } from '../buildings.ts'
+import { shapeOf, type BuildingPart } from '../buildings.ts'
 import type { Ground, Obstacle } from '../geo.ts'
 import type { Place } from '../places.ts'
 import { lift, planeHeight, roofBreaks } from '../roofs.ts'
@@ -7,7 +7,7 @@ import { offset, paint, type P2, type P3 } from './kit.ts'
 
 const body = 'c5c06c3f9fdf4022-0', tower = 'c5c06c3f9fdf4022-1'
 
-function build(ground: Ground, buildings: Building[], mobile = false) {
+function build(ground: Ground, buildings: BuildingPart[], mobile = false) {
   const k = new FacadeKit(mobile), obstacles: Obstacle[] = []
   const part = (id: string) => buildings.find(b => b.id === id)!
   const nave = part(body + ':1'), rear = part(body + ':2'), aisle = part(body + ':3')

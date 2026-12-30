@@ -55,9 +55,9 @@ test('Il disegno segue il verso visto dalla strada e le eccezioni dei piani visi
 
 test('I 100 m seguono gli archi anche alla svolta, escludono scorciatoie e parti dello stesso edificio',()=>{
   const roads=[[[[0,0],[60,0]],6],[[[60,60],[60,0]],7],[[[0,0],[60,60]],2]]
-  const front=(id,road,at,ritmo='30')=>({id,road,segment:0,at,aperture:'PW',ritmo})
-  const a=front('a:1',0,[5,0]), b=front('b',1,[60,45]), c=front('c',1,[60,46])
-  const same=front('a:2',0,[4,0]), other=front('d',0,[3,0],'32')
+  const front=(id,edificio,road,at,ritmo='30')=>({id,edificio,road,segment:0,at,aperture:'PW',ritmo})
+  const a=front('a:1','E000001',0,[5,0]), b=front('a:2','E000002',1,[60,45]), c=front('c','E000003',1,[60,46])
+  const same=front('d','E000001',0,[4,0]), other=front('e','E000004',0,[3,0],'32')
   const result=confronta(roads,[a,b,c,same,other])
   assert.equal(result.pairs,4)
   assert.equal(result.similar,4)

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="800" viewBox="0 0 1100 800"
+     font-family="Arial, Helvetica, sans-serif" text-anchor="middle" fill="#192f3e">
+  <title>Via Isonzo · una sagoma, quattro parti, due edifici</title>
+  <desc>Le parti da :2 a :4 della sagoma 76666e360e0a4477-0 appartengono al condominio a sinistra. La parte :1 appartiene all’ex clinica Santoro a destra.</desc>
+  <rect width="1100" height="800" fill="#f3f5f4"/>
+  <g transform="translate(550 310) scale(20) rotate(20) translate(465 683)" stroke="#fff" stroke-width=".25" stroke-linejoin="round">
+    <g fill="#b4492f" id="E000026">
+      <polygon id="76666e360e0a4477-0:2" points="-470.17,-691.24 -470.58,-691.1 -471.66,-693.84 -484.44,-688.99 -483.08,-685.24 -469.75,-690.06"/>
+      <polygon id="76666e360e0a4477-0:3" points="-483.08,-685.24 -476.14,-666.19 -468.94,-668.69 -475.87,-687.85"/>
+      <polygon id="76666e360e0a4477-0:4" points="-468.94,-668.69 -463,-670.76 -464.31,-674.89 -464.26,-674.9 -469.75,-690.06 -475.87,-687.85"/>
+    </g>
+    <g fill="#116292" id="E000030">
+      <polygon id="76666e360e0a4477-0:1" points="-464.26,-674.9 -458.31,-677.28 -456.97,-673.92 -445.78,-678.1 -453.36,-699.57 -465.41,-695.39 -464.69,-693.2 -470.17,-691.24"/>
+    </g>
+  </g>
+  <g font-size="54" font-weight="bold" fill="#fff">
+    <text x="365" y="121">:2</text>
+    <text x="302" y="366">:3</text>
+    <text x="443" y="366">:4</text>
+    <text x="695" y="325">:1</text>
+  </g>
+  <g font-size="34" font-weight="bold">
+    <text x="1021" y="62">N</text>
+    <path d="M0 -43 21 29 0 15 -21 29Z" transform="translate(1004 122) rotate(20)"/>
+    <text x="97" y="541">5 m</text>
+    <path d="M47 553v17h100v-17" stroke="#192f3e" stroke-width="6" fill="none"/>
+  </g>
+  <path fill="#fff" d="M0 616H1100V800H0Z"/>
+  <path d="M0 616H1100M550 650V766" stroke="#d6e0e0" stroke-width="3"/>
+  <g font-size="51" font-weight="bold" font-family="monospace">
+    <text x="275" y="694" fill="#b4492f">E000026</text>
+    <text x="825" y="694" fill="#116292">E000030</text>
+  </g>
+  <g font-size="43">
+    <text x="275" y="756">Condominio</text>
+    <text x="825" y="756">Ex clinica Santoro</text>
+  </g>
+</svg>

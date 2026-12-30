@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import { Kit, frame, paint, type P2 } from '../kit.ts'
 import { rear } from './rear.ts'
 
@@ -29,7 +29,7 @@ const wallU = (v: number, sign: 1 | -1): W => (s, d = 0) => f.p2(s, v + sign * d
 const wallV = (u: number, sign: 1 | -1): W => (s, d = 0) => f.p2(u + sign * d, s)
 const normal = (w: W): P2 => { const a = w(0), b = w(0, 1); return [b[0] - a[0], b[1] - a[1]] }
 
-function palace(k: Kit, ground: Ground, buildings: Building[], obstacles: Obstacle[]) {
+function palace(k: Kit, ground: Ground, buildings: BuildingPart[], obstacles: Obstacle[]) {
   const base = (x: number, z: number) => ground(x, z) - 1.2
   const shape = (u: number, y: number, v: number) => {
     const o = f.p2(0, 0), a = f.p2(1, 0), b = f.p2(0, 1), p = f.p2(u, v)
@@ -165,7 +165,7 @@ function palace(k: Kit, ground: Ground, buildings: Building[], obstacles: Obstac
   rear(k, ground, buildings.filter(b => b.id.startsWith('45d2860920194665-0:') && REAR.includes(+b.id.split(':')[1])), obstacles)
 }
 
-function build(ground: Ground, buildings: Building[]) {
+function build(ground: Ground, buildings: BuildingPart[]) {
   const kit = new Kit(), obstacles: Obstacle[] = []
   palace(kit, ground, buildings, obstacles)
   const object = kit.build({

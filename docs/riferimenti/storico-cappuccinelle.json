@@ -6,10 +6,7 @@
     "chiesa": {
       "nome": "Monastero delle Cappuccinelle e chiesa di Santa Croce",
       "tipo": "luogo",
-      "sagome": [
-        "73a4df1d34af4aa9-0",
-        "1a12edde3ea84c88-0"
-      ],
+      "complesso": "E006468",
       "gioco": [
         -144,
         362,
