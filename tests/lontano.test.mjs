@@ -63,11 +63,15 @@ test('Ogni mesh da vicino ha la sua versione per la distanza, e una sola delle d
     assert.equal(mesh.userData.range,mobile.reach)
     const twins=made.filter(m=>m.userData.zone===mesh.userData.zone && m.userData.beyond===mesh.userData.range && m.castShadow===cast[i])
     assert.equal(twins.length,1,'Una sola versione per la distanza')
-    // The shadow map takes the version for the distance only.
-    assert.equal(mesh.castShadow,false)
+    // The shadow map takes the version for the distance only; on phones the full one casts in the sharp map.
+    assert.equal(mesh.castShadow,cast[i])
     assert.equal(twins[0].castShadow,cast[i])
+    if (cast[i]) assert.deepEqual([mesh.userData.shadow,twins[0].userData.shadow],['sharp','wide'])
   })
-  assert.equal(children(scene).filter(m=>m.castShadow).length,2)
+  const plain=new Scene(), one=house(0,0)
+  plain.add(one)
+  const [far]=await models(plain,settings(false))
+  assert.deepEqual([one.castShadow,far.castShadow,far.userData.shadow],[false,true,undefined])
   // The zone holds every full mesh of its square.
   for (const mesh of near) {
     mesh.geometry.computeBoundingBox()

@@ -245,7 +245,11 @@ export async function models(scene:THREE.Object3D,distance:Distance,few=0,except
       const distant=new THREE.Mesh(geometryOf(soup),first.material)
       Object.assign(distant,{name:first.name,castShadow:first.castShadow,receiveShadow:first.receiveShadow,renderOrder:first.renderOrder})
       distant.userData={beyond:reach,zone}
-      if (first.castShadow) for (const {mesh} of group) mesh.castShadow=false
+      // On phones the sharp map, around whoever walks, still takes the full ones: the simplified have lost what is under a metre.
+      if (first.castShadow) {
+        if (mobile) distant.userData.shadow='wide'
+        for (const {mesh} of group) if (mobile) mesh.userData.shadow='sharp'; else mesh.castShadow=false
+      }
       made.push(distant)
     }
   }

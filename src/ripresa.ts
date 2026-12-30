@@ -155,17 +155,26 @@ const finish=/* glsl */`
   // Phones draw one sample for each pixel: blend along the outlines (after FXAA by T. Lottes), where the distance jumps. What is painted on a wall
   // stays sharp: the inverse of the distance is straight across a flat surface.
   float brightness(vec3 rgb) { return sqrt(dot(rgb,vec3(.299,.587,.114))); }
-  vec3 smoothEdges(vec2 uv,vec3 own,float z) {
+  // Another point through its own air: a dark hill far away is pale, and would draw a dark line on the sky beside it.
+  // It is in the same shade as the pixel at hand.
+  vec3 gShade=vec3(1.);
+  vec3 through(vec2 at,vec3 dir,float stretch) {
+    vec3 rgb=texture2D(frame,at).rgb;
+    float d=viewDepth(at)*stretch;
+    return d<clip.y?veil(rgb*gShade,dir,d,sun):rgb;
+  }
+  vec3 smoothEdges(vec2 uv,vec3 own,vec3 p,vec3 dir) {
+    float z=-p.z, stretch=length(p)/z;
     vec4 w=z/vec4(viewDepth(uv-pixel),viewDepth(uv+pixel),viewDepth(uv+vec2(1.,-1.)*pixel),viewDepth(uv+vec2(-1.,1.)*pixel));
     if (max(abs(w.x+w.y-2.),abs(w.z+w.w-2.))<4.*inverseLens.y*pixel.y) return own;
-    vec4 l=vec4(brightness(texture2D(frame,uv+vec2(-1.,-1.)*pixel).rgb),brightness(texture2D(frame,uv+vec2(1.,-1.)*pixel).rgb),
-      brightness(texture2D(frame,uv+vec2(-1.,1.)*pixel).rgb),brightness(texture2D(frame,uv+pixel).rgb));
+    vec4 l=vec4(brightness(through(uv+vec2(-1.,-1.)*pixel,dir,stretch)),brightness(through(uv+vec2(1.,-1.)*pixel,dir,stretch)),
+      brightness(through(uv+vec2(-1.,1.)*pixel,dir,stretch)),brightness(through(uv+pixel,dir,stretch)));
     float m=brightness(own), low=min(m,min(min(l.x,l.y),min(l.z,l.w))), high=max(m,max(max(l.x,l.y),max(l.z,l.w)));
     if (high-low<max(.05,.14*high)) return own;
     vec2 along=vec2(l.z+l.w-l.x-l.y,l.x+l.z-l.y-l.w);
     along=clamp(along/(min(abs(along.x),abs(along.y))+max(.03*(l.x+l.y+l.z+l.w),.008)),-6.,6.)*pixel;
-    vec3 near=.5*(texture2D(frame,uv-along/6.).rgb+texture2D(frame,uv+along/6.).rgb);
-    vec3 wide=.5*near+.25*(texture2D(frame,uv-.5*along).rgb+texture2D(frame,uv+.5*along).rgb);
+    vec3 near=.5*(through(uv-along/6.,dir,stretch)+through(uv+along/6.,dir,stretch));
+    vec3 wide=.5*near+.25*(through(uv-.5*along,dir,stretch)+through(uv+.5*along,dir,stretch));
     float b=brightness(wide);
     return b<low || b>high?near:wide;
   }
@@ -203,9 +212,6 @@ const finish=/* glsl */`
     vec4 sampleColor=texture2D(frame,uv);
     vec3 rgb=sampleColor.rgb;
     vec3 p=pointAt(uv);
-    #ifdef FILTER_AO
-      rgb=smoothEdges(uv,rgb,-p.z);
-    #endif
     float d=length(p);
     vec3 dir=mat3(viewToWorld)*normalize(p);
     #ifdef REFLECTIONS
@@ -219,9 +225,13 @@ const finish=/* glsl */`
     #endif
     if(d<1200.) {
       float ao=occlusion(uv,p);
-      rgb*=mix(vec3(ao,ao,ao*.95+.05),vec3(1.),smoothstep(600.,1200.,d));
+      gShade=mix(vec3(ao,ao,ao*.95+.05),vec3(1.),smoothstep(600.,1200.,d));
+      rgb*=gShade;
     }
     if(d<clip.y) rgb=veil(rgb,dir,d,sun);
+    #ifdef FILTER_AO
+      rgb=smoothEdges(uv,rgb,p,dir);
+    #endif
     rgb=mix(vec3(dot(rgb,vec3(.2126,.7152,.0722))),rgb,1.);
     rgb*=1.08-.21*dot(uv-.5,uv-.5);
     gl_FragColor=vec4(expose(rgb),1.);
