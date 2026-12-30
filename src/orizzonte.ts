@@ -71,7 +71,8 @@ export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture) {
         .replace('#include <normal_fragment_begin>',`
           vec4 lean=textureGrad(relief,at,atDx,atDy);
           vec2 slope=2.*vec2(lean.r,RELIEF_SOUTH)-1.;
-          vec3 normal=normalize(mat3(viewMatrix)*vec3(slope.x,sqrt(max(.05,1.-dot(slope,slope))),slope.y));`)
+          // Steeper than they are: the two sides of a ravine cancel out over a texel, and the haze takes most of what is left.
+          vec3 normal=normalize(mat3(viewMatrix)*vec3(1.6*slope.x,sqrt(max(.05,1.-dot(slope,slope))),1.6*slope.y));`)
         // The share of the sky seen between the houses says nothing out here.
         .replace('#include <aomap_fragment>','')
     }

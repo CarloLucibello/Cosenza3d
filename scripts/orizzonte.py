@@ -390,7 +390,8 @@ def picture(half: int, step: int) -> np.ndarray:
 
 WIDTH, HEIGHT = 4096, 1024
 WOOD = np.array([.05, .09, .031])  # the woods of valley.webp
-HOUSE = np.array([.5, .42, .34])  # walls in the light and some of the roof
+HOUSE = np.array([.33, .235, .165])  # tiles, and plaster in the light
+LUMA = np.array([.2126, .7152, .0722])
 
 
 def polar(width: int, height: int, across: int = 2):
@@ -446,19 +447,30 @@ def encoded(light: np.ndarray) -> np.ndarray:
     return np.rint(255 * np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)).astype(np.uint8)
 
 
-def matched(colour: np.ndarray, step: int) -> tuple[np.ndarray, np.ndarray]:
-    """Gain and exponent of each channel that take the satellite's colours to those of valley.webp, over the ground both show."""
+def tuned(colour: np.ndarray, step: int):
+    """The map, in logarithms, that gives the satellite's colours the mean and the covariance of those of valley.webp over the ground both
+    show: as (mean of one, matrix, mean of the other). A gain for each channel would leave all the hills of one green."""
     ours = linear(np.asarray(Image.open(DATA / "valley.webp").convert("RGB").resize((400, 550), Image.Resampling.BOX)))
     half = colour.shape[0] * step / 2
     x, z = np.meshgrid(np.arange(400) * 30 + VALLEY[0] + 15, np.arange(550) * 30 + VALLEY[1] + 15)
     at = np.stack([(z - HUB[1] + half) / step - .5, (x - HUB[0] + half) / step - .5])
     theirs = np.stack([map_coordinates(gaussian_filter(colour[..., c], 15 / step), at, order=1) for c in range(3)], -1)
-    # Squares of 600 m outside the town, where the two disagree less about what stands where.
-    block = lambda a: a[:540].reshape(27, 20, 20, 20, 3).mean((1, 3)).reshape(-1, 3)
-    a, b, away = np.log(block(theirs)), np.log(block(ours)), distance(x, z)[:540].reshape(27, 20, 20, 20).mean((1, 3)).ravel() > 600
-    # The spread of the two, not a regression, which would flatten the colours.
-    power = np.clip(b[away].std(0) / a[away].std(0), .6, 1)
-    return np.exp(b[away].mean(0) - power * a[away].mean(0)), power
+    # Outside the town, and without roofs and water.
+    use = (distance(x, z) > 600) & (theirs.max(-1) < .22) & (theirs.min(-1) > .004)
+    a, b = np.log(theirs[use]), np.log(ours[use])
+    root = lambda m, p: (lambda v, w: w * v ** p @ w.T)(*np.linalg.eigh(m))
+    half, back = root(np.cov(a.T), .5), root(np.cov(a.T), -.5)
+    return a.mean(0), back @ root(half @ np.cov(b.T) @ half, .5) @ back, b.mean(0)
+
+
+def hollows() -> list[tuple[int, np.ndarray]]:
+    """How much darker the bottom of a ravine is than its rim, whatever the sun: less of the sky reaches it, and the wood is thicker."""
+    layers = []
+    for half, step in PICTURES:
+        heights = tinitaly(half, step)
+        fine, wide = ((heights - gaussian_filter(heights, metres / step)) / fall for metres, fall in ((70, 16), (260, 60)))
+        layers.append((step, np.exp(.2 * np.clip(fine, -1.6, 1) + .26 * np.clip(wide, -1.6, 1))[..., None]))
+    return layers
 
 
 def settlements() -> np.ndarray:
@@ -504,20 +516,24 @@ def fill(boxes, share, tone):
 
 def draw_colour() -> None:
     layers = [(step, picture(half, step)) for half, step in PICTURES]
-    gain, power = matched(layers[0][1], layers[0][0])
-    print("  verso i colori della valle: guadagno", gain.round(2), "esponente", power.round(2))
-    image = unwrap(layers, WIDTH, HEIGHT)
-    image = gain * np.maximum(image, 1e-4) ** power
-    # The beeches of May come out of the correction for the slopes greener than any wood of the valley: they take the tint of those.
-    bright = image @ (.2126, .7152, .0722)
-    lush = np.clip((image[..., 1] / np.maximum(image[..., 0], 1e-4) - 1.8) / 1.4, 0, .85)
-    image += lush[..., None] * (bright[..., None] * WOOD / (WOOD @ (.2126, .7152, .0722)) - image)
-    # At 10 m the villages are red smears: under them the colour of the gardens around, over it the houses one by one.
+    mean, matrix, target = tuned(layers[0][1], layers[0][0])
+    print("  verso i colori della valle:", np.exp(mean).round(3), "->", np.exp(target).round(3))
+    raw = np.maximum(unwrap(layers, WIDTH, HEIGHT), .004)
+    # Quarries, dry fields and roofs keep to the brightness of the pale ground of the valley.
+    raw *= (np.minimum(1, (.13 / raw.max(-1)) ** .6))[..., None]
+    image = np.exp((np.log(raw) - mean) @ matrix.T + target)
+    bright = image @ LUMA
+    # The beeches of May come out of the correction for the slopes greener than any wood of the valley.
+    lush = np.clip((image[..., 1] / image[..., 0] - 1.75) / 1.2, 0, .6)
+    image += lush[..., None] * (bright[..., None] * WOOD / (WOOD @ LUMA) - image)
+    # Water is as dark as the woods here: it has no green to keep.
+    image[..., 2] = np.minimum(image[..., 2], .75 * image[..., 1])
+    image *= unwrap(hollows(), WIDTH, HEIGHT, nodes=True)
+    # Crowns and hedges, a texel or two wide: the satellite blurs them.
+    rng, woody = np.random.default_rng(5), 1 - np.clip((bright - .07) / .07, 0, 1)
+    grain = sum(g / g.std() for g in (gaussian_filter(rng.standard_normal(bright.shape), sigma) for sigma in ((.5, .7), (1.2, 1.7)))) / 2 ** .5
+    image *= np.exp(grain * (.07 + .11 * woody))[..., None]
     share, tone = houses()
-    town = np.clip(gaussian_filter(share, 2.5) * 5, 0, 1)
-    free = 1 - town + 1e-3
-    around = np.stack([gaussian_filter(image[..., c] * free, 12) / gaussian_filter(free, 12) for c in range(3)], -1)
-    image += (.85 * town)[..., None] * (around - image)
     image += share[..., None] * (HOUSE * tone[..., None] - image)
     out = Image.fromarray(encoded(image))
     out.save(DATA / "orizzonte.webp", quality=78, method=6)
