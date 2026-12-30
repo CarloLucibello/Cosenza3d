@@ -112,6 +112,21 @@ const ageing={
       float block=.88+.26*speck(floor(course))-.25*smoothstep(.43,.50,max(seam.x,seam.y));
       diffuseColor.rgb*=mix(block,1.,smoothstep(.15,.55,fwidth(course.y)));
     }`,
+  // Slabs of travertine or limestone on ground floors: courses of .52 m with staggered joints, veins along the bed, rain streaks.
+  stone:`
+    vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=dot(vSpot.xz,normalize(vec2(n.z,-n.x)));
+    vec2 course=vec2(along/.94,vSpot.y/.52);
+    course.x+=.5*mod(floor(course.y),2.)+.3*speck(vec2(floor(course.y),3.));
+    vec2 cell=fract(course), edge=min(cell,1.-cell)*vec2(.94,.52);
+    float pixel=max(fwidth(along),fwidth(vSpot.y));
+    float detail=1.-smoothstep(.06,.26,pixel);
+    float own=speck(floor(course)), vein=patches(vec2(along*1.3+own*31.,vSpot.y*11.+own*17.));
+    float joint=(1.-smoothstep(.004,.008+pixel,min(edge.x,edge.y)))*min(1.,.022/max(pixel,.001));
+    float streak=patches(vec2(along*2.3,vSpot.y*.22))*.6+patches(vec2(along*.37,vSpot.y*.3)+9.)*.4;
+    diffuseColor.rgb*=mix(vec3(.86,.85,.83),vec3(1.06),smoothstep(.2,.75,streak));
+    diffuseColor.rgb*=1.+detail*((own-.5)*.2+(vein-.5)*.13);
+    diffuseColor.rgb*=1.-.45*joint;`,
   brick:`
     vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=dot(vSpot.xz,normalize(vec2(n.z,-n.x)));

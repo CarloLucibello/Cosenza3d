@@ -272,29 +272,30 @@ const block: Block = {
     roof: { kind: 'flat', color: '#9a9a94', attic: 0.9 },
   },
   {
-    // Three houses side by side on the photograph of 8 March 2026: peach with arched windows, coral with corner balconies, low and yellow.
+    // Three houses side by side on the photograph of 8 March 2026: peach with arched windows, coral, low and yellow. Their feet and party
+    // walls fall into place 2 m east of the surveyed fronts. The front of the peach house goes on past its surveyed corner.
     name: 'Casa pesca a nord di Piazza Kennedy',
-    ring: [[-482.1, -1261.9], [-476.7, -1241.1], [-493.5, -1241.3], [-498, -1257.6]],
-    ground: 4.5, heights: [4, 3.9, 2.6], floor: 3.5, floors: 3, bay: 4,
-    look: { wall: '#d9b48c', trim: '#c9a27c', slabs: '#c4b397', base: '#dfdcd2', shutters: '#6d3f42', rail: 'iron', railColor: '#2a2927', brackets: true, balconyOut: .95, awning: '#e4e0d6', front: 3.3 },
-    sides: { 0: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined }, 1: { blank: true }, 2: { shops: 'SSSS', rows: ['ZAZA', 'ZAZA', 'WWWW'] }, 3: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined } },
+    ring: [[-482.1, -1261.9], [-479.1, -1250.2], [-493, -1247], [-496.7, -1260.2]],
+    ground: 5, floor: 4.15, floors: 2, bay: 3.4,
+    look: { wall: '#d9b48c', trim: '#c9a27c', slabs: '#c4b397', base: '#dfdcd2', shutters: '#6d3f42', rail: 'iron', railColor: '#2a2927', brackets: true, balconyOut: .95, awning: '#e4e0d6', front: 3.6 },
+    sides: { 0: { rear: true }, 1: { blank: true }, 2: { shops: 'SSSS', rows: ['ZAZA'], shopAwnings: [null, null, '#e4e0d6', '#e4e0d6'] }, 3: { bay: 4.8, rows: ['WWW'], shops: '.W.', hood: false } },
     roof: { kind: 'hip', color: '#a4513a', pitch: 0.2, over: 0.6 },
   },
   {
     name: 'Casa corallo a nord di Piazza Kennedy',
-    ring: [[-476.7, -1241.1], [-470.4, -1243.1], [-467.6, -1232.5], [-490.6, -1230.9], [-493.5, -1241.3]],
-    ground: 4, heights: [3.4, 3.3, 3.2], floor: 3.3, floors: 3, bay: 3.6,
-    look: { wall: '#cf9271', trim: undefined, slabs: '#cfc3b0', base: '#8f8d88', shutters: '#33513f', rail: 'iron', railBase: { height: .42, color: '#d3c8b6' }, railColor: '#33342f', balconyOut: .95, awning: '#2f7358', front: 3.1 },
-    sides: { 0: { blank: true }, 1: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined }, 2: { blank: true }, 3: { shops: 'SSS', rows: ['CCC'], storeys: [{ balconyOut: 1.05 }] } },
+    ring: [[-479.1, -1250.2], [-476.7, -1241.1], [-475.5, -1241.5], [-474.6, -1238.4], [-489.5, -1234.3], [-493, -1247]],
+    ground: 3.9, heights: [4.1, 4.3, 4.2], floor: 4.2, floors: 3, bay: 4.4,
+    look: { wall: '#cf9271', trim: undefined, slabs: '#cfc3b0', base: '#8f8d88', shutters: '#33513f', rail: 'iron', railBase: { height: .42, color: '#d3c8b6' }, railColor: '#33342f', balconyOut: .95, balconyWidth: 3.6, awning: '#2f7358', front: 3.2 },
+    sides: { 0: { rear: true }, 1: { blank: true }, 2: { blank: true }, 3: { blank: true }, 4: { shops: 'SSSS', rows: ['BWB'] }, 5: { blank: true } },
     roof: { kind: 'hip', color: '#9a5a44', pitch: 0.2, over: 0.7 },
   },
   {
     name: 'Casa gialla a nord di Piazza Kennedy',
-    ring: [[-470.4, -1243.1], [-474.7, -1258.8], [-465.7, -1261.4], [-458.2, -1230], [-488.1, -1221.8], [-490.6, -1230.9], [-467.6, -1232.5]],
-    ground: 3.9, heights: [3.2, 2.9], floor: 3.2, floors: 2, bay: 3.2,
-    look: { wall: '#dcc58c', trim: '#ece2c2', base: '#d8b565', shutters: '#4a4a40', rail: 'iron', railColor: '#2f2e2c', awning: '#2f7358', front: 3 },
-    sides: { 0: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined }, 1: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined }, 2: { rear: true, bay: 16.0, shutters: null, hood: false, trim: undefined }, 3: { shops: 'WSW.W.', rows: ['WWWWWW'] }, 4: { shops: 'SSS', rows: ['CBC'] } },
-    roof: { kind: 'hip', color: '#6b4a3a', pitch: 0.25, over: 1 },
+    ring: [[-470.4, -1243.1], [-474.7, -1258.8], [-465.7, -1261.4], [-458.2, -1230], [-487, -1222.1], [-489.5, -1234.3], [-474.6, -1238.4], [-475.5, -1241.5]],
+    ground: 4.6, heights: [4.1, 4.2], floor: 4.2, floors: 2, bay: 3.2,
+    look: { wall: '#dcc58c', trim: '#ece2c2', base: '#d8b565', shutters: '#4a4a40', rail: 'iron', railColor: '#2f2e2c', awning: '#2f7358', front: 3.2 },
+    sides: { 0: { rear: true }, 1: { rear: true }, 2: { rear: true }, 3: { bay: 3.6, shops: 'WSW.W.W.', rows: ['WWWWWWWW'] }, 4: { shops: 'SSSS', rows: ['CBC', 'WBC'] }, 5: { blank: true }, 6: { blank: true }, 7: { rear: true } },
+    roof: { kind: 'hip', color: '#6b4a3a', pitch: 0.12, over: 1 },
   },
   {
     // Cream corner with rusticated edges on the square, 16 m long as two photographs of 8 March 2026 agree.
@@ -557,7 +558,7 @@ const block: Block = {
     roof: { kind: 'flat', color: '#8e8d88', attic: 0.9 },
   },
   {
-    name: 'Palazzo ocra Agos e Città del Sole',
+    name: 'Palazzo ocra a nord di Piazza Kennedy',
     ring: [[-499, -1262.7], [-506.5, -1285.5], [-479.3, -1296.1], [-469.5, -1271.4]],
     holes: [[[-485.8, -1285.8], [-494.3, -1282.6], [-492.5, -1277.6], [-483.8, -1280.5]]],
     ground: 4.5, floor: 4.23, floors: 5, bay: 6.0,

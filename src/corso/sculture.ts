@@ -21,7 +21,7 @@ export const WORKS:Work[]=[
   { id:'rotella-rinascita', x:-424.9, z:-921.4, heading:250, height:2.1, width:1.09, depth:1.2, color:'#5a4a38', plinth:{ kind:'block', size:[1.6,1.1,0.9], color:'#d8d3c6' } },
   { id:'dechirico-metafisico', x:-428.7, z:-925.4, heading:160, height:3.2, width:0.86, depth:1.04, color:'#4a3f34', plinth:{ kind:'block', size:[1.1,0.7,1.2], color:'#c9c5ba' } },
   { id:'greco-bagnante', x:-436.2, z:-1002.6, heading:130, height:2.27, width:0.55, depth:0.65, color:'#4e4337', plinth:{ kind:'slab', size:[1.6,0.14,1.2], color:'#ebe9e2' } },
-  { id:'greco-accoccolata', x:-439.6, z:-1015, heading:298.6, height:1.04, width:.5, depth:1, color:'#6c9a8c', plate:null, plinth:{ kind:'block', size:[1.23,0.98,1.55], color:'#d9dbd8' } },
+  { id:'greco-accoccolata', x:-439.6, z:-1015, heading:298.6, height:1.04, width:.5, depth:1, color:'#92bcae', plate:null, plinth:{ kind:'block', size:[1.23,0.98,1.55], color:'#d9dbd8' } },
   { id:'consagra-paracarro-grigio', x:-449.5, z:-997.8, heading:90, height:2.34, width:0.58, depth:0.5, color:'#5d5f63', plinth:{ kind:'tower', size:[0.7,1.15,0.6], color:'#e3e6e3' } },
   { id:'consagra-paracarro-rosa', x:-449.5, z:-1001.6, heading:90, height:2.34, width:0.58, depth:0.5, color:'#b98f86', plinth:{ kind:'tower', size:[0.7,1.15,0.6], color:'#e3e6e3' } },
   { id:'consagra-paracarro-giallo', x:-449.5, z:-1005.4, heading:90, height:2.34, width:0.58, depth:0.5, color:'#b99a6c', plinth:{ kind:'tower', size:[0.7,1.15,0.6], color:'#e3e6e3' } },

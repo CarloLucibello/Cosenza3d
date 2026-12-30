@@ -107,7 +107,7 @@ export function dehors(ground:Ground,mobile=false) {
     const y=ground(...c)
     const crown=mobile?3:8
     for (let i=0;i<=crown;i++) {
-      const a=i/crown*6.283+rand()*.3, r=i<crown?.6:0, leaf=plant(c[0]+Math.cos(a)*r,y+(i<crown?.42:.62),c[1]+Math.sin(a)*r,kinds.shrub,i<crown?17+Math.floor(rand()*3):19,rand,1,i<crown?7.6:9), t=new THREE.Color(i%3?'#4a5a2e':'#747a42').multiplyScalar(.85+rand()*.3)
+      const a=i/crown*6.283+rand()*.3, r=i<crown?.6:0, leaf=plant(c[0]+Math.cos(a)*r,y+(i<crown?.42:.62),c[1]+Math.sin(a)*r,kinds.shrub,i<crown?17+Math.floor(rand()*3):19,rand,1,i<crown?7.6:9), t=new THREE.Color(i%3?'#746d59':'#96896a').multiplyScalar(.85+rand()*.3)
       leaf[7]=t.r; leaf[8]=t.g; leaf[9]=t.b; plants.push(leaf)
     }
     obstacles.push({ ring:circle(c,1.68), top:y+.56 },{ ring:circle(c,1.1), top:y+2.3 })
@@ -116,7 +116,7 @@ export function dehors(ground:Ground,mobile=false) {
   {
     const y=ground(...BASIN)
     stone.at(place(...BASIN)).add(wall(2.55,2.98,-.1,.5,0,Math.PI*2,sides+8),STONE).add(wall(2.5,3.08,.5,.64,0,Math.PI*2,sides+8),RIM).cyl(2.55,2.55,.05,'#5f6a3c',[0,.4,0],16)
-    plants.push(plant(BASIN[0]-.4,y+.42,BASIN[1]+.3,kinds.broadleaf,24,rand,.5))
+    green(BASIN[0]-.4,BASIN[1]+.3,y+.42,kinds.broadleaf,22,8,'#7a7358')
     obstacles.push({ ring:circle(BASIN,3.08), top:y+.64 })
   }
   for (const [c,middle,r] of ARCS) {
@@ -135,14 +135,14 @@ export function dehors(ground:Ground,mobile=false) {
   for (const [x,z,azimuth,w] of BOXES) {
     stone.at(place(x,z,azimuth)).box(.62,.72,w,'#dcd6c6',[0,.36,0])
     if (!mobile) for (const y of [.24,.48]) stone.box(.63,.012,w+.01,'#a9a294',[0,y,0])
-    for (const [d,k] of [[-.3,1],[.32,.72]]) green(...local(x,z,azimuth)(0,d*w),ground(x,z)+.66,kinds.cypress,Math.round(15*k),2.6+k,'#74883c')
+    for (const [d,k] of [[-.3,1],[.32,.72]]) green(...local(x,z,azimuth)(0,d*w),ground(x,z)+.66,kinds.cypress,Math.round(15*k),2.6+k,'#7f7236')
     obstacles.push({ ring:rect(local(x,z,azimuth),.62,w), top:ground(x,z)+.72 })
   }
   for (const [x,z,w] of POTS) {
     const long=w>1, y=ground(x,z)
     stone.at(place(x,z,north))
     if (long) stone.box(.42,.42,w,'#8d4c33',[0,.21,0]); else if (w>.8) stone.box(.86,.55,.86,'#b06a4a',[0,.275,0]); else stone.cyl(w*.36,w*.48,.5,w>.52?'#3a3a3a':'#e3e1da',[0,0,0],mobile?6:10)
-    for (const d of long?[-.38,0,.38]:[0]) green(...local(x,z,north)(0,d*w),y+(long?.34:.42),kinds.shrub,long?7:w>.8?14:10,long?3.6:w*6.5,long?'#7d8f4a':'#4d6a35')
+    for (const d of long?[-.38,0,.38]:[0]) green(...local(x,z,north)(0,d*w),y+(long?.34:.42),kinds.shrub,long?7:w>.8?14:10,long?3.6:w*6.5,long?'#8a8158':'#6f6a4c')
     obstacles.push({ ring:rect(local(x,z,north),long?.42:w*.8,long?w:w*.8), top:y+.5 })
   }
 

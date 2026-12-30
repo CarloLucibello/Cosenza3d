@@ -12,7 +12,7 @@ import { cladding, kennedyWall, loggia, signboard } from './kennedy.ts'
 import { LETTERS, SIGNS, WINDOWS, corners, region, vetrine } from './vetrine.ts'
 
 // `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
-type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy'|'bilotti'|'vetrine',Batch>
+type Skin=Record<'walls'|'panels'|'shell'|'panes'|'brick'|'clad'|'details'|'glass'|'roofs'|'rails'|'voids'|'kennedy'|'bilotti'|'vetrine',Batch>
 export type Front={ points:Point[], normals:Point[], at:number[], length:number, side:Side, look:Look, plain:boolean, yard:boolean, left?:Point, right?:Point }
 export type Opening={ from:number, to:number, low:number, high:number, kind:string, roller?:number, margin?:number }
 
@@ -100,12 +100,12 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
   return result
 }
 
-/** Painted shop windows, signs and awnings for a shopping street. `lamps` are wall lamps that no awning may cross. */
-export type Street={ signs?:boolean, lamps?:number[][] }
+/** Painted shop windows, signs, awnings and stone ground floors for a shopping street. `lamps` are wall lamps that no awning may cross. */
+export type Street={ signs?:boolean, stone?:boolean, lamps?:number[][] }
 const white=new THREE.Color(1,1,1), cloths=['#cfc0a2','#ded3ba','#5d4030','#cfc0a2','#7a2a2e','#e4dcc8','#35503f']
 
 export class Mason {
-  skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch(),bilotti:makeBatch(),vetrine:makeBatch()}
+  skin:Skin={walls:makeBatch(),panels:makeBatch(),shell:makeBatch(),panes:makeBatch(),brick:makeBatch(),clad:makeBatch(),details:makeBatch(),glass:makeBatch(),roofs:makeBatch(),rails:makeBatch(),voids:makeBatch(),kennedy:makeBatch(),bilotti:makeBatch(),vetrine:makeBatch()}
   signs=new THREE.Group()
   finish?:THREE.Mesh
   detail:boolean
@@ -296,7 +296,18 @@ export class Mason {
     const rustic=(a:number,b:number,y0:number,y1:number)=>{
       if (look.rustic && this.detail && b-a>.3) for (let y=Math.ceil(y0/.52)*.52;y<y1-.1;y+=.52) if (y>low) this.panel(details,f,a,b,y,y+.035,.012,shade(cladding,.62))
     }
-    const panels=look.brick?this.skin.brick:this.skin.panels
+    // Pale greys and creams are stone, stronger tints are painted plaster.
+    const stone=this.detail && this.street && this.street.stone!==false && !f.yard && look.base && (look.rustic || cladding.getHSL({h:0,s:0,l:0},THREE.SRGBColorSpace).s<.45)
+    const panels=look.brick?this.skin.brick:stone?this.skin.clad:this.skin.panels
+    const plinth=(a:number,b:number)=>{
+      if (!this.street || !this.detail || f.yard || b-a<.05) return
+      const tone=cladding.clone().lerp(hex('#6f6c66'),.55), n=Math.ceil((b-a)/3), h=.36
+      for (let i=0;i<n;i++) this.pieces(f,a+(b-a)*i/n,a+(b-a)*(i+1)/n,(p,q,k,facing)=>{
+        const at=(s:number,up:number,out:number):Vec=>{ const [x,,z]=this.point(f,s,0,.05,k); return this.point(f,s,ground(x,z)+up,out,k) }
+        quad(details,at(p,-.3,.04),at(q,-.3,.04),at(q,h,.04),at(p,h,.04),tone,facing)
+        quad(details,at(p,h,.04),at(q,h,.04),at(q,h+.02,0),at(p,h+.02,0),tone,up)
+      })
+    }
     const shopFinish=(o:Opening)=>{
       const board=signs[Math.floor(rand()*signs.length)], tone=rand()<.6?'#2d2e30':'#c9c7c0'
       const inside=rand()<.35?'#8d8169':panes[Math.floor(rand()*panes.length)]
@@ -306,7 +317,7 @@ export class Mason {
     }
     for (const o of [...openings,null]) {
       const end=o?o.from:f.length
-      if (end-s>.01) { this.panel(panels,f,s,end,bottom,high,0,cladding,.8); rustic(s,end,bottom,high-.3) }
+      if (end-s>.01) { this.panel(panels,f,s,end,bottom,high,0,cladding,.8); rustic(s,end,bottom,high-.3); plinth(s,end) }
       if (!o) break
       s=o.to
       if (o.high-o.low<(o.kind==='W'?.55:1.55)) {
@@ -319,6 +330,7 @@ export class Mason {
       }
       this.panel(panels,f,o.from,o.to,bottom,o.low,0,cladding,.8)
       this.panel(panels,f,o.from,o.to,o.high,high,0,cladding)
+      if (o.kind==='W') plinth(o.from,o.to)
       if (!look.brick) this.pane(f,o)
       if (o.kind==='W') { this.window(f,o,{...look,shutters:null,hood:false},rand,cladding); continue }
       const deep=o.kind==='O'?2.4:this.detail?.38:.05, side=shade(cladding,.8)
@@ -830,6 +842,7 @@ function material(name:keyof Skin,aged:boolean) {
   const common={vertexColors:true,side:THREE.DoubleSide,shadowSide:THREE.BackSide}
   const made=name==='walls'?weather(new THREE.MeshLambertMaterial(common),aged?'plaster':'render')
     :name==='brick'?weather(new THREE.MeshLambertMaterial(common),'brick')
+    :name==='clad'?weather(new THREE.MeshLambertMaterial(common),'stone')
     :name==='bilotti'?new THREE.MeshLambertMaterial({...common,map:localPhoto('bilotti-ceramica')})
     :name==='kennedy'?new THREE.MeshLambertMaterial({...common,map:cladding()})
     :name==='roofs'?weather(new THREE.MeshLambertMaterial({...common,map:surface('roof')}),'tiles')
@@ -937,7 +950,7 @@ export function facadeGroup(mason:Mason,mobile:boolean,aged:boolean,far=mobile?2
       place('walls',coarse,{zone,beyond:far},false)
       continue
     }
-    const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='kennedy' || name==='bilotti' || name==='vetrine'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
+    const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='clad' || name==='kennedy' || name==='bilotti' || name==='vetrine'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
     place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids' && name!=='vetrine')
   }
   if (mason.finish) {
