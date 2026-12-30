@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Capacitor looks for this name. -->
+    <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/sfondo</item>
+    </style>
+
+    <style name="AppTheme.Avvio" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/sfondo</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/drone</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

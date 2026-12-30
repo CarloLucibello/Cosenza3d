@@ -60,7 +60,7 @@ npm run preview -- --host 0.0.0.0
 | Misurare dalle foto | [Pose e confronti](docs/foto-citta/README.md#misurare-una-posa) · [Scarti al suolo](docs/foto-citta/README.md#misurare-uno-scarto-al-suolo) |
 | Conoscere i luoghi | [Centro storico](docs/places/centro-storico.md) · [Corso Mazzini](docs/places/corso-mazzini.md) · [Città 2000 e via degli Stadi](docs/places/via-stadi.md) · [Zona nord](docs/places/zona-nord.md) · [Zona est](docs/places/zona-est.md) · [Rende](docs/places/zona-rende.md) |
 | Misurare la fluidità | [Rapporto di volo](docs/prova-di-volo.md) |
-| Preparare l’app per iPhone | [Guida iOS](ios/README.md) |
+| Preparare le app per telefono | [Guida iOS](ios/README.md) · [Guida Android](android/README.md) |
 
 Per un problema di gioco usa **Pausa → Segnala un problema**. Per proporre un’idea o una modifica al codice apri una [issue su GitHub](https://github.com/CarloLucibello/Cosenza3d/issues).
 

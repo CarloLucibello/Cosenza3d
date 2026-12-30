@@ -76,7 +76,7 @@ function basis(): Plugin {
 }
 
 // The city, built in Node and written as blocks. During development it is prepared again after every change.
-function blocks(ios:boolean):Plugin {
+function blocks(app:boolean):Plugin {
   const id='virtual:citta'
   let ready:ReturnType<typeof city>|undefined
   return {
@@ -85,17 +85,17 @@ function blocks(ios:boolean):Plugin {
     async load(source) {
       if (source!=='\0'+id) return
       // The pull request checks try the pages of the site, not the game.
-      if (!ios && process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
+      if (!app && process.env.SENZA_CITTA) return 'export const telefono="",computer=""'
       // scripts/tratto.mjs writes the city on its own, while the page is being built.
       if (process.env.CITTA) return ['telefono','computer'].map(name=>`export const ${name}=${JSON.stringify(`${process.env.CITTA}-${name}.json`)}`).join('\n')
       const {names}=await (ready=city())
-      return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(ios && version==='computer'?'':name)}`).join('\n')
+      return Object.entries(names).map(([version,name])=>`export const ${version}=${JSON.stringify(app && version==='computer'?'':name)}`).join('\n')
     },
     // Not as assets of the build, which would list two thousand files.
     async writeBundle({dir}) {
       if (!ready) return
       const {folder,names}=await ready
-      if (!ios) {
+      if (!app) {
         cpSync(folder,dir+'/citta',{recursive:true,filter:path=>!path.endsWith('.nome')})
         return
       }
@@ -123,9 +123,10 @@ function blocks(ios:boolean):Plugin {
   }
 }
 
-function iosPackage():Plugin {
+// The phone apps open the game at once and carry only what a phone reads.
+function appPackage(mode:string):Plugin {
   return {
-    name:'pacchetto-ios',
+    name:'pacchetto-app',
     transformIndexHtml:{
       order:'pre',
       handler:html=>html.replace(/^.*<link rel="manifest".*\n/m,''),
@@ -138,12 +139,13 @@ function iosPackage():Plugin {
       cpSync('public/data/telefono',dir+'/data/telefono',{recursive:true})
       cpSync('public/drone.svg',dir+'/drone.svg')
       cpSync('LICENSE',dir+'/LICENSE')
+      if (mode==='android') cpSync('android/aggiorna.html',dir+'/aggiorna.html')
     },
   }
 }
 
 export default defineConfig(({ mode }) => {
-  const ios = mode === 'ios'
+  const app = mode === 'ios' || mode === 'android'
   const env = loadEnv(mode, process.cwd())
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
   if (key && !key.startsWith('sb_publishable_')) {
@@ -165,17 +167,17 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_COMMIT': JSON.stringify(commit || ''),
       'import.meta.env.VITE_VERSION': JSON.stringify(version),
     },
-    plugins: ios ? [basis(), blocks(true), iosPackage()] :
+    plugins: app ? [basis(), blocks(true), appPackage(mode)] :
       [atlas('data/mappa-foto.json', mappaFoto), basis(), blocks(false), linkPreview(), versionFile(version)],
-    server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**'] } },
+    server: { watch: { ignored: ['**/.cache/**', '**/.venv/**', '**/docs/**', '**/android/**', '**/ios/**'] } },
     worker: { format: 'es' },
     build: {
       target: 'es2022',
-      outDir: ios ? '.cache/ios-web' : 'dist',
-      copyPublicDir: !ios,
+      outDir: app ? `.cache/${mode}-web` : 'dist',
+      copyPublicDir: !app,
       chunkSizeWarningLimit: 750,
       rollupOptions: {
-        input: ios ? ['gioca.html'] : ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html', 'crediti.html'],
+        input: app ? ['gioca.html'] : ['index.html', 'gioca.html', 'contribuisci.html', 'fotografa.html', 'segnala.html', 'account.html', 'privacy.html', 'crediti.html'],
         output: { manualChunks: { three: ['three'] } },
       },
     },

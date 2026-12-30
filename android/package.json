@@ -1,0 +1,14 @@
+{
+  "name": "cosenza3d-android",
+  "private": true,
+  "scripts": {
+    "sync": "CAP_TELEMETRY_DISABLED=1 cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
