@@ -17,6 +17,7 @@ import { streetDetails } from '../src/streets.ts'
 import { corsoVisits, visits } from '../src/map.ts'
 import { front, toWorld } from '../src/duomo/plan.ts'
 import { frame } from '../src/places/kit.ts'
+import planetario from '../src/places/collegamento/planetario.place.ts'
 import { addRiverside } from '../src/walk/riverside.ts'
 import { promenade, walkAt, walkLength } from '../src/walk/route.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
@@ -533,7 +534,8 @@ test('Le case hanno i colori letti dall’alto e dalle foto',()=>{
 test('Tetti e collisioni seguono i salti di quota e lasciano libere le rientranze',()=>{
   const edits=JSON.parse(readFileSync(new URL('../scripts/building_overrides.json',import.meta.url)))
   const link=JSON.parse(raw('collegamento.json')).buildings
-  const houses=[...extra.buildings,...link].filter(b=>edits[b.id.split(':')[0]]?.cuts || b.id==='collegamento-sprovieri')
+  const north=JSON.parse(raw('nord.json')).buildings
+  const houses=[...extra.buildings,...link,...north].filter(b=>edits[b.id.split(':')[0]]?.cuts || b.id==='collegamento-sprovieri')
   const city=new Scene()
   addBuildings(city,houses,ground)
   const roofs=city.children.filter(m=>['Tetti','Terrazze'].includes(m.name))
@@ -546,16 +548,39 @@ test('Tetti e collisioni seguono i salti di quota e lasciano libere le rientranz
     ['Lupia ovest',[-80,-1986],[-77,-1995],14],
     ['Pellegrini',[-545,-3116],[-531,-3103],21],
     ['Bandiera',[-566,-2150],[-556,-2141],14],
+    ['Bandiera, isolato ovest',[-612,-2137],[-613,-2128],18],
+    ['Cadore',[-753,-542],[-740,-542],18],
+    ['Scopelliti ovest',[-521,-3174],[-506,-3179],23],
+    ['Scopelliti est',[-493,-3189],[-506,-3179],23],
+    ['Corso d’Italia',[-561,-2034],[-549,-2035],16],
   ]) {
     for (const top of [roof,obstacle]) assert.ok(top(...high)-top(...low)>step && Number.isFinite(top(...low)),street)
   }
-  for (const p of [[40,-1983],[31,-1529]]) {
+  for (const p of [[40,-1983],[31,-1529],[-512,-964]]) {
     assert.equal(roof(...p),undefined)
     assert.equal(obstacle(...p),-Infinity)
   }
-  for (const p of [[55,-1981],[47,-1530],[28,-1515]]) {
+  for (const p of [[55,-1981],[47,-1530],[28,-1515],[-518,-973]]) {
     const y=roof(...p)
     assert.ok(y>ground(...p)+15 && obstacle(...p)>=y,p.join(','))
+  }
+})
+
+test('La rampa del Planetario resta tra le ali e le pensiline lasciano libero il marciapiede',()=>{
+  const {obstacles,object}=planetario.build(ground,JSON.parse(raw('collegamento.json')).buildings)
+  const f=frame(308.06,-825.9,111.7), top=spatialIndex(obstacles,0)
+  const y=(u,v)=>new Raycaster(new Vector3(f.p2(u,v)[0],400,f.p2(u,v)[1]),new Vector3(0,-1,0))
+    .intersectObject(object)[0]?.point.y
+  for (const v of [-10,10]) {
+    assert.ok(y(-7,v)>y(-7,0)+15)
+    assert.ok(Math.abs(y(-7,v)-top(...f.p2(-7,v)))<.01)
+  }
+  assert.ok(y(-7,0)>y(-45,0))
+  assert.ok(top(...f.p2(-7,0))<y(-7,0)+1)
+  const canopies=modules['ferrovie-calabria.place.ts'].build(ground,buildings).obstacles
+  for (const x of [-67,-55]) {
+    assert.equal(spatialIndex(canopies.filter(b=>!b.overhead),0)(x,-590),-Infinity)
+    assert.ok(spatialIndex(canopies,0)(x,-590)>ground(x,-590)+4)
   }
 })
 

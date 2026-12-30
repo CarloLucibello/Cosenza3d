@@ -81,16 +81,17 @@ for (const name of readdirSync(new URL('../src/'+folder,import.meta.url))) {
 }
 const [places,extra]=layer(scene=>addPlaces(scene,buildings,base,modules))
 const objects=[...places.children]
-// In the districts the buildings that the LiDAR does not show (built later) are listed apart.
-const seen=b=>!zone || b.source==='LiDAR'
+// Keep later construction and estimated heights separate, including in the centre.
+const seen=b=>b.source==='LiDAR'
 const district=zone==='collegamento' ? city : areas[zone]
 const [houses]=layer(scene=>addBuildings(scene,extra.buildings.filter(seen),base,false,district))
-const footprints=extra.buildings.filter(b=>b.source==='LiDAR' && b.roof && Math.abs(signedArea(b.ring))>=3)
+const footprints=extra.buildings.filter(b=>seen(b) && b.roof && Math.abs(signedArea(b.ring))>=3)
   .map(({id,ring,holes,roof})=>({id,ring,holes,roof}))
 writeFileSync(join(out,'sagome.json'),JSON.stringify(footprints))
-if (zone) {
-  const [later]=layer(scene=>addBuildings(scene,extra.buildings.filter(b=>!seen(b)),base,false,district))
-  later.name='Case senza LiDAR (costruite dopo il rilievo)'
+const estimates=extra.buildings.filter(b=>!seen(b))
+if (estimates.length) {
+  const [later]=layer(scene=>addBuildings(scene,estimates,base,false,district))
+  later.name='Case senza LiDAR (altezza stimata o da altra fonte)'
   objects.push(later)
 }
 const [bridges]=layer(scene=>{

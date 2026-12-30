@@ -59,17 +59,25 @@ test('Gli edifici della zona nord non ripetono quelli delle altre zone',()=>{
     assert.ok(!ring.every(p=>inset(northTile,...p)>1 || inset(linkTile,...p)>1),String(ring[0]))
 })
 
-test('Gli edifici aggiunti a nord e nella fascia intermedia seguono le correzioni a mano',()=>{
+test('Gli edifici aggiunti dal centro alla zona nord seguono le correzioni a mano',()=>{
   const overrides=JSON.parse(readFileSync(new URL('../scripts/building_overrides.json',import.meta.url)))
-  const parts=id=>buildings.filter(b=>b.id.split(':')[0]===id)
+  const all=Map.groupBy([...json('buildings'),...district.buildings,...buildings],b=>b.id.split(':')[0])
+  const parts=id=>all.get(id)??[]
   const added=Object.entries(overrides).filter(([,edit])=>edit.add && !edit.ring.every(p=>contains(rendeTile,...p) && !contains(northTile,...p)))
   assert.ok(added.length>10)
-  for (const [id,{h}] of added) {
+  for (const [id,{h,ring,flat}] of added) {
     assert.ok(parts(id).length,id)
     if (h) assert.ok(parts(id).every(b=>b.h===h),id)
     else assert.ok(parts(id).every(b=>b.source==='LiDAR'),id)
+    if (flat!==undefined) {
+      assert.equal(parts(id).length,1,id)
+      assert.deepEqual(parts(id)[0].ring,ring,id)
+      assert.equal(parts(id)[0].flat,flat,id)
+    }
   }
   for (const id of ['e2183112ffa84261-0','dd7e6e31e58f44b0-0']) assert.ok(overrides[id].exclude && !parts(id).length,id)
+  for (const [id,h] of [['osm-1149379210',28],['osm-787268864',20],['osm-1276130249',5],['palermo-ovest',5]])
+    assert.ok(parts(id).some(b=>b.roof && b.h>=h),id)
 })
 
 test('Ogni luogo a nord sostituisce le sue sagome e ha geometria e collisioni valide',()=>{

@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 from scipy.ndimage import map_coordinates
 from shapely import STRtree, contains_xy, get_coordinates
-from shapely.geometry import LineString, Point, box
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import split, unary_union
 
 import lidar
@@ -264,7 +264,12 @@ def assemble(jobs, bounds, kept, terrain=None):
         else:
             if "h" in edit:
                 h, source = float(edit["h"]), edit.get("source", f"manual:visual (original {source}, {h:.1f} m)")
-            found = [(poly, {"h": round(h, 1)})] if terrain is None else list(estimated(ident, poly, h, edit, terrain))
+            if edit.get("add"):
+                found = [(poly, {"h": h})]
+            elif terrain is None:
+                found = [(poly, {"h": round(h, 1)})]
+            else:
+                found = list(estimated(ident, poly, h, edit, terrain))
         parts.setdefault(ident, []).extend((*part, source, edit, modern(poly)) for part in found)
     for ident, group in parts.items():
         for number, (poly, extra, source, edit, new) in enumerate(group):
@@ -277,8 +282,8 @@ def assemble(jobs, bounds, kept, terrain=None):
                 item["look"] = 0
             if new:
                 item["modern"] = True
-            if edit.get("flat"):
-                item["flat"] = True
+            if "flat" in edit:
+                item["flat"] = edit["flat"]
             selected.append(item)
             shapes.append(poly)
 
@@ -302,6 +307,16 @@ def estimate(height, floors):
     return float(height) if height is not None else (float(floors) * 3.0 if floors else 6.0)
 
 
+def additions(overrides, window, taken=None):
+    """Assign missing footprints to the first detailed sheet they intersect."""
+    for ident, edit in overrides.items():
+        if not edit.get("add") or edit.get("exclude"):
+            continue
+        poly = Polygon(edit["ring"])
+        if window.intersects(poly) and (taken is None or not poly.intersects(taken)):
+            yield ident, poly, estimate(edit.get("h"), None), "outline from the 2025 aerial view", edit
+
+
 def main():
     overrides = json.loads(OVERRIDES.read_text()) if OVERRIDES.exists() else {}
     terrain = np.fromfile(BUILDINGS_OUT.with_name("terrain.bin"), dtype="<i2").reshape(GRID[3], GRID[2])
@@ -316,6 +331,7 @@ def main():
                      for _, poly in rings(geom)]
         else:
             distant += [(ring, poly, h) for ring, poly in rings(geom, simplify=1.0, integer=True)]
+    jobs.extend(additions(overrides, WINDOW))
     selected = assemble(jobs, RASTER, modelled(), terrain)
     outlines, polygons, estimates = zip(*distant)
     context = [[ring, round(h)] for ring, h in zip(outlines, overall(polygons, estimates, SURROUNDINGS)) if h]

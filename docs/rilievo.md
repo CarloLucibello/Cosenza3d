@@ -87,7 +87,9 @@ uv run --script scripts/heights.py .cache/lidar/gioco -20,-150,230,100 .cache/co
 
 Il primo comando misura dall'alto la geometria del gioco. Il secondo stampa, per ogni luogo, lo scarto dal LiDAR. Il terzo disegna un riquadro (ovest, nord, est, sud) con rilievo, gioco e differenza. Usalo dopo ogni modifica a quote o volumi. Con `collegamento`, `ovest`, `nord`, `est` o `rende` i primi due comandi misurano la zona con quel nome.
 
-La misura usa la vista ravvicinata. Includere anche i blocchi semplificati per la distanza copriva i tetti bassi. Con lo stesso metodo, prima e dopo le [otto correzioni](edifici.md#volumi-a-confronto), lo scarto medio assoluto delle case generate passa da 0,81 a 0,79 m nel centro e sul Corso, da 0,65 a 0,61 m nella fascia intermedia e da 0,73 a 0,71 m a nord. Il centro include i balconi. Nelle altre zone si escludono i dettagli e si misurano a parte le costruzioni successive al rilievo.
+La misura usa la vista ravvicinata. Includere anche i blocchi semplificati per la distanza copriva i tetti bassi. In tutte le zone le case con altezza stimata o da altra fonte sono ora misurate a parte. Prima il centro le comprendeva, quindi la nuova media del centro ha un campione diverso.
+
+Dopo le [correzioni dei volumi](edifici.md#volumi-a-confronto), lo scarto medio assoluto di quota delle case generate con fonte `LiDAR` è 0,76 m nel centro e sul Corso, 0,61 m nella fascia intermedia, 0,62 m a ovest, 0,71 m a nord e 0,62 m a Rende. Il centro include i balconi. Nelle altre zone si escludono i dettagli.
 
 ### Volume per sagoma
 

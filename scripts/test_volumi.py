@@ -19,6 +19,18 @@ import volumi
 
 
 class Volumes(unittest.TestCase):
+    def test_additions(self):
+        first, next_sheet = box(0, 0, 10, 10), box(8, 0, 18, 10)
+        edit = dict(add=True, new=True, h=19.95, flat=False, ring=[[7, 1], [11, 1], [11, 9], [7, 9]])
+        changes = {"house": edit, "gone": dict(edit, exclude=True)}
+        jobs = list(buildings.additions(changes, first))
+        self.assertEqual(list(buildings.additions(changes, next_sheet, first)), [])
+        with patch.object(buildings, "measure", return_value=[[(box(7, 1, 9, 2), {"h": 3.})]]):
+            house, = buildings.assemble(jobs, first.bounds, set(), np.zeros((2, 2)))
+        self.assertEqual(house["id"], "house")
+        for field in ("h", "flat", "ring"):
+            self.assertEqual(house[field], edit[field])
+
     def test_splits(self):
         footprint = box(0, 0, 10, 10)
         cuts = [[[-1, 4], [11, 4]], [[2, 6], [4, 6], [4, 8], [2, 8], [2, 6]]]
