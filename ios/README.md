@@ -30,10 +30,32 @@ bash ios/collauda.sh .cache/ios-build/Build/Products/Debug-iphonesimulator/App.a
 
 Con `npm run check:ios-web` si può provare il pacchetto anche in Chromium dopo `npm run build:ios`. Il controllo carica la scena dalle risorse locali e prova la mappa, il passaggio a piedi e la rotazione.
 
+## Prima build su TestFlight
+
+1. In [Identifiers](https://developer.apple.com/account/resources/identifiers/list) registra un App ID esplicito con Bundle ID `io.github.carlolucibello.cosenza3d`. In [App Store Connect](https://appstoreconnect.apple.com/apps) crea **Cosenza3d** per iOS, in italiano, con quel Bundle ID e SKU `cosenza3d-ios`.
+2. In [Utenti e accessi → Integrazioni](https://appstoreconnect.apple.com/access/integrations/api) attiva l’accesso all’API se richiesto. Crea una **chiave di team** per Cosenza3d. Il ruolo Admin consente la [firma gestita da Apple](https://developer.apple.com/videos/play/wwdc2021/10204/). Scarica il file `.p8` dalla pagina della chiave. [Gestione delle chiavi](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-api/)
+3. In [Settings → Environments → testflight](https://github.com/CarloLucibello/Cosenza3d/settings/environments) aggiungi queste credenziali. Il file `.p8` va nel secret dell’ambiente, fuori dal repository.
+
+   | Tipo | Nome | Valore |
+   |---|---|---|
+   | Variabile | `APPLE_TEAM_ID` | Team ID in [Apple Developer → Membership](https://developer.apple.com/account/) |
+   | Variabile | `APPLE_ASC_KEY_ID` | Key ID nella pagina della chiave |
+   | Variabile | `APPLE_ASC_ISSUER_ID` | Issuer ID in App Store Connect |
+   | Secret | `APPLE_ASC_KEY_P8` | Contenuto del file `AuthKey_….p8` |
+
+4. Da arrakis avvia il job di caricamento.
+
+   ```sh
+   gh workflow run ios.yml --ref main -f carica_testflight=true
+   ```
+
+Il job archivia il gioco e consegna ad Apple la build con firma automatica. Quando Apple finisce l’elaborazione, la build compare in **TestFlight**. Da lì scegli il gruppo di prova e i tester. Le beta esterne possono richiedere la revisione TestFlight. [Guida TestFlight](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/)
+
+La build include le API di sistema usate dal gioco, tra cui HTTPS in WebKit. Il valore `ITSAppUsesNonExemptEncryption` è impostato su `false`. [Documentazione Apple](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)
+
 ## Prima di pubblicare
 
-- Registrare `io.github.carlolucibello.cosenza3d` e configurare firma e provisioning del team Apple.
-- Caricare una build firmata su TestFlight. Su un iPhone fisico, provare le due leve insieme, volo e passeggiata, avvio senza rete, recupero dopo il blocco schermo e fluidità per dieci minuti.
+- Su un iPhone fisico con la beta, provare le due leve insieme, volo e passeggiata, avvio senza rete, recupero dopo il blocco schermo e fluidità per dieci minuti.
 - Preparare la scheda italiana con icona, screenshot dell’app, descrizione, supporto e classificazione per età. Confermare le risposte App Privacy della build firmata e la dichiarazione DSA per l’Italia. L’informativa dell’app è su [Privacy](../privacy.html#app-ios).
 - Inviare in revisione e inserire il collegamento all’App Store nella home pubblica dopo l’approvazione.
 

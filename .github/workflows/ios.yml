@@ -8,16 +8,25 @@ on:
       - 'vite.config.ts'
       - '.github/workflows/ios.yml'
   workflow_dispatch:
+    inputs:
+      carica_testflight:
+        description: Firma e carica la build su App Store Connect
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: cosenza3d-ios-${{ github.ref }}
-  cancel-in-progress: true
+  group: cosenza3d-ios-${{ inputs.carica_testflight && 'testflight' || github.ref }}
+  cancel-in-progress: ${{ !inputs.carica_testflight }}
+
+env:
+  VITE_VERSION: '1.0'
 
 jobs:
   gioco:
+    if: ${{ !inputs.carica_testflight || github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 12
     defaults:
@@ -52,6 +61,7 @@ jobs:
           retention-days: 7
 
   simulatore:
+    if: ${{ !inputs.carica_testflight }}
     needs: gioco
     runs-on: xcode-27
     timeout-minutes: 12
@@ -74,19 +84,16 @@ jobs:
         run: |
           xcodebuild -project ios/native/App/App.xcodeproj -scheme App \
             -configuration Debug -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
-      - name: Compila la configurazione Release per iPhone senza firma
-        run: |
-          xcodebuild -project ios/native/App/App.xcodeproj -scheme App \
-            -configuration Release -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
+            -derivedDataPath "$RUNNER_TEMP/ios-build" MARKETING_VERSION="$VITE_VERSION" CODE_SIGNING_ALLOWED=NO build
+      - name: Crea l’archivio Release per iPhone senza firma
+        run: bash ios/archivia.sh "$RUNNER_TEMP/Cosenza3d.xcarchive"
       - name: Impacchetta le build
         run: |
           cd "$RUNNER_TEMP/ios-build/Build/Products/Debug-iphonesimulator"
           zip -q -0 -y -r "$RUNNER_TEMP/Cosenza3d-simulatore.zip" App.app
           cd "$RUNNER_TEMP"
           mkdir -p "$RUNNER_TEMP/Payload"
-          cp -R "$RUNNER_TEMP/ios-build/Build/Products/Release-iphoneos/App.app" "$RUNNER_TEMP/Payload/App.app"
+          cp -R "$RUNNER_TEMP/Cosenza3d.xcarchive/Products/Applications/App.app" "$RUNNER_TEMP/Payload/App.app"
           zip -q -0 -y -r "$RUNNER_TEMP/Cosenza3d-non-firmata.ipa" Payload
       - uses: actions/upload-artifact@v6
         with:
@@ -109,3 +116,36 @@ jobs:
           name: collaudo-iphone
           path: ${{ runner.temp }}/ios-collaudo
           retention-days: 14
+
+  testflight:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.carica_testflight && github.ref == 'refs/heads/main' }}
+    needs: gioco
+    environment: testflight
+    runs-on: xcode-27
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ios/package-lock.json
+      - uses: actions/download-artifact@v7
+        with:
+          name: gioco-ios
+          path: ${{ runner.temp }}
+      - run: mkdir -p .cache && tar -C .cache -xf "$RUNNER_TEMP/ios-web.tar"
+      - run: npm --prefix ios ci && npm --prefix ios run sync
+      - name: Crea l’archivio per iPhone
+        run: bash ios/archivia.sh "$RUNNER_TEMP/Cosenza3d.xcarchive"
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+      - name: Firma e carica su App Store Connect
+        run: bash ios/carica-testflight.sh "$RUNNER_TEMP/Cosenza3d.xcarchive"
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          APPLE_ASC_KEY_ID: ${{ vars.APPLE_ASC_KEY_ID }}
+          APPLE_ASC_ISSUER_ID: ${{ vars.APPLE_ASC_ISSUER_ID }}
+          APPLE_ASC_KEY_P8: ${{ secrets.APPLE_ASC_KEY_P8 }}
