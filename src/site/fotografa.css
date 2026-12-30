@@ -30,12 +30,20 @@ body.capture {
 [data-coverage=parziale] { --coverage-color: var(--foto-parziale) }
 [data-coverage=base] { --coverage-color: var(--foto-base) }
 [data-coverage=indicativa] { --coverage-color: var(--foto-indicativa) }
-#photo-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 9px 16px; list-style: none; background: #f7f8f3; border-top: 1px solid var(--line); font-size: .76rem; font-weight: 750 }
-#photo-legend li { display: flex; align-items: center; gap: 6px }
-#photo-legend i { flex: 0 0 12px; height: 12px; border-radius: 3px; background: var(--coverage-color); border: 1px solid #58665f }
-#photo-legend [data-coverage=indicativa] i { border-style: dashed; border-radius: 50% }
-#photo-place-key i { background: white; border-radius: 50% }
-#photo-road-key i { height: 0; border: 0; border-top: 3px dashed var(--foto-via); border-radius: 0 }
+#photo-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 9px 16px; text-align: left; background: #f7f8f3; border: 0; border-top: 1px solid var(--line); font-size: .76rem; font-weight: 750 }
+#photo-legend:focus-visible { outline-offset: -4px }
+#legend-action { margin-left: auto; color: var(--accent); text-decoration: underline; text-underline-offset: .2em }
+span[data-coverage] { display: flex; align-items: center; gap: 7px }
+span[data-coverage]::before { content: ''; width: 12px; height: 12px; box-sizing: border-box; border-radius: 3px; background: var(--coverage-color); border: 1px solid #58665f }
+span[data-coverage=indicativa]::before { border-style: dashed; border-radius: 50% }
+span[data-coverage=luogo]::before { background: white; border-radius: 50% }
+span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; background: linear-gradient(90deg, var(--foto-via) 40%, transparent 40% 60%, var(--foto-via) 60%) }
+#legend-guide { width: min(460px, 94vw); max-height: 90dvh; padding: 0 18px 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--ink); font-size: .9rem; line-height: 1.4; overscroll-behavior: contain }
+#legend-guide form { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; background: white; border-bottom: 1px solid var(--line); padding-block: 4px; margin-bottom: 12px }
+#legend-guide h2 { font-size: 1.18rem }
+#legend-guide dl { margin: 0 }
+#legend-guide dt { margin: 12px 0 2px; font-weight: 800 }
+#legend-guide dd { margin: 0 0 0 19px; color: #40545c }
 #photo-scale { position: absolute; left: 16px; bottom: 16px; font: 500 .71rem var(--mono); border: solid var(--ink); border-width: 0 2px 2px; padding: 2px; white-space: nowrap; text-align: center; background: #ffffffdb }
 .capture-panel { background: white; padding: clamp(22px, 3vw, 46px); display: grid; align-content: center; min-width: 0 }
 .capture-controls { min-width: 0; display: grid; gap: 15px }

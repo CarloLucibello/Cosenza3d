@@ -334,8 +334,15 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   new ResizeObserver(resize).observe(canvas)
   resize()
   void document.fonts.ready.then(paint)
-  document.getElementById('photo-legend')!.hidden = false
-  document.getElementById('photo-road-key')!.hidden = !streets.length
+  const legend = document.getElementById('photo-legend')!
+  const guide = document.querySelector<HTMLDialogElement>('#legend-guide')!
+  legend.prepend(...Array.from(guide.querySelectorAll('dt span'), key => key.cloneNode(true)))
+  legend.querySelector<HTMLElement>('[data-coverage=via]')!.hidden = !streets.length
+  legend.onclick = () => {
+    guide.showModal()
+    guide.scrollTop = 0
+  }
+  legend.hidden = false
   canvas.dataset.ready = 'true'
   return {
     atlas: { places: data.places, sectors: data.sectors },

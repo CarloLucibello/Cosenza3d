@@ -31,15 +31,9 @@
         <span id="photo-scale"></span>
         <small><a href="./crediti.html" target="_blank" rel="noopener">EUBUCCO · © OpenStreetMap</a></small>
       </div>
-      <ul id="photo-legend" aria-label="Legenda della copertura" hidden>
-        <li data-coverage="ignota"><i aria-hidden="true"></i>Da censire</li>
-        <li data-coverage="nessuna"><i aria-hidden="true"></i>Da fotografare</li>
-        <li data-coverage="parziale"><i aria-hidden="true"></i>Parziale</li>
-        <li data-coverage="base"><i aria-hidden="true"></i>Viste di base</li>
-        <li data-coverage="indicativa"><i aria-hidden="true"></i>Posizione indicativa</li>
-        <li id="photo-place-key"><i aria-hidden="true"></i>Luogo o isolato</li>
-        <li id="photo-road-key" hidden><i aria-hidden="true"></i>Via richiesta</li>
-      </ul>
+      <button id="photo-legend" type="button" aria-haspopup="dialog" aria-controls="legend-guide" aria-labelledby="legend-action" hidden>
+        <span id="legend-action">Come leggere la mappa</span>
+      </button>
     </section>
     <section class="capture-panel" aria-labelledby="capture-title">
       <div class="capture-controls" id="controls">
@@ -97,6 +91,29 @@
       </div>
     </section>
   </main>
+  <dialog id="legend-guide" aria-labelledby="legend-title">
+    <form method="dialog">
+      <h2 id="legend-title">Come leggere la mappa</h2>
+      <button class="text-link" autofocus>Chiudi</button>
+    </form>
+    <p>I colori indicano le foto da terra in catalogo. Tocca una sagoma per scegliere l’edificio.</p>
+    <dl>
+      <dt><span data-coverage="ignota">Da censire</span></dt>
+      <dd>Non sappiamo ancora se le foto della zona mostrano anche questo edificio.</dd>
+      <dt><span data-coverage="nessuna">Da fotografare</span></dt>
+      <dd>Mancano le foto da terra. Scatta di fronte o di scorcio, cioè da un lato.</dd>
+      <dt><span data-coverage="parziale">Parziale</span></dt>
+      <dd>Dell’isolato abbiamo solo una delle due viste. La scheda indica quale manca.</dd>
+      <dt><span data-coverage="base">Viste di base</span></dt>
+      <dd>Per un luogo c’è almeno una foto da terra. Per un isolato ci sono una frontale e uno scorcio.</dd>
+      <dt><span data-coverage="indicativa">Posizione indicativa</span></dt>
+      <dd>Il cerchio tratteggiato indica un punto approssimativo. Una foto aiuta a confermarlo.</dd>
+      <dt><span data-coverage="luogo">Luogo o isolato</span></dt>
+      <dd>Tocca il pallino per vedere cosa manca. Il numero indica quante schede ci sono in quel punto.</dd>
+      <dt><span data-coverage="via">Via richiesta</span></dt>
+      <dd>Il tratteggio arancione indica una priorità. Sono utili anche le foto delle altre vie.</dd>
+    </dl>
+  </dialog>
   <dialog id="map-coverage" aria-labelledby="map-coverage-title">
     <h2 id="map-coverage-title">Copertura fotografica</h2>
     <div id="coverage-places"></div>

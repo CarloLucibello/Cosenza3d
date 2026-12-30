@@ -566,7 +566,7 @@ async function requests(options) {
   try {
     await page.route('**/data/mappa-foto.json', route => route.fulfill({ json: { ...atlas, richieste } }))
     await ready(page)
-    assert.ok(await page.locator('#photo-road-key').isVisible())
+    assert.ok(await page.locator('#photo-legend [data-coverage=via]').isVisible())
     const names = page.locator('#street-card button'), scale = () => text(page, '#photo-scale')
     assert.deepEqual(await names.allTextContents(), ['Via Popilia', 'Via Panebianco', 'Viale della Repubblica'])
     const before = await scale()
@@ -601,7 +601,8 @@ async function coverage(options) {
     }))
     await ready(page)
     await settled(page)
-    assert.ok(await page.locator('#photo-legend').isVisible() && await page.locator('#photo-road-key').isHidden())
+    const legend = page.getByRole('button', { name: 'Come leggere la mappa' })
+    assert.ok(await legend.isVisible() && await legend.locator('[data-coverage=via]').isHidden())
     const at = async (x, z) => {
       const box = await page.locator('#photo-map').boundingBox(), scale = await pixelsPerMetre(page)
       return [box.x + box.width / 2 + (x + 726) * scale, box.y + box.height / 2 + (z + 1732) * scale]
@@ -626,6 +627,30 @@ async function coverage(options) {
     await click(-668, -1732)
     await waitText(page, '#place-missing', 'Servono una frontale e uno scorcio')
     assert.deepEqual(await colorAt(page, ...await at(-668, -1732)), expected[4])
+    assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
+    const guide = page.getByRole('dialog', { name: 'Come leggere la mappa' })
+    await (options.hasTouch ? legend.getByText('Da fotografare').tap() : legend.press('Enter'))
+    await guide.waitFor()
+    assert.deepEqual(await guide.locator('dt').allTextContents(), [
+      'Da censire', 'Da fotografare', 'Parziale', 'Viste di base', 'Posizione indicativa', 'Luogo o isolato', 'Via richiesta',
+    ])
+    const descriptions = await guide.locator('dd').allTextContents()
+    assert.equal(descriptions.length, 7)
+    assert.ok(descriptions.every(s => s.trim()))
+    assert.match(descriptions[6], /priorità.*altre vie/)
+    if (options.hasTouch) {
+      await page.setViewportSize({ width: 320, height: 568 })
+      assert.ok(await guide.evaluate(el => {
+        el.scrollTop = el.scrollHeight
+        return el.scrollTop > 0 && el.scrollWidth === el.clientWidth
+      }))
+      await guide.getByRole('button', { name: 'Chiudi' }).tap()
+      await legend.tap()
+      assert.equal(await guide.evaluate(el => el.scrollTop), 0)
+    }
+    await page.keyboard.press('Escape')
+    assert.ok(await guide.isHidden())
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'photo-legend')
     assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
     assert.deepEqual(errors, [])
   } finally { await context.close() }
@@ -800,7 +825,7 @@ try {
   await legacyDraft(desktop)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · copertura, bozza fra schede, GPS, galleria, passeggiata riservata, ripresa dell’invio e conferma')
+  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, galleria, passeggiata riservata, ripresa dell’invio e conferma')
 } finally {
   await browser.close()
   await server.close()
