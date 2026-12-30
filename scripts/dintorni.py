@@ -290,6 +290,27 @@ def drawn_crowns(wood):
     return light
 
 
+def quarries(bright, away, color):
+    """Quarries and landslips: large stretches of pale bare ground away from the houses. A single grey tone would look like a cloud lying on
+    the slope: they take the colour of dry earth, and the steps of the benches along the contour lines."""
+    pale = ndi.gaussian_filter(bright, 1) > .4
+    labels, count = ndi.label(ndi.binary_opening(pale & (away > 12), iterations=1))
+    square, every = (WIDTH / FULL[0]) ** 2, np.arange(1, count + 1)
+    # A pale stretch on the flat is a dry field or a yard.
+    steep = ndi.mean(1 - ndi.gaussian_filter(normals(FULL)[1], 6), labels, every)
+    chosen = every[(ndi.sum_labels(np.ones_like(bright), labels, every) * square > 3500) & (steep > .012)]
+    found = ndi.binary_fill_holes(np.isin(labels, chosen))
+    print(f"cave e frane: {len(chosen)}, {found.sum() * square / 1e4:.0f} ettari", flush=True)
+    share = ndi.gaussian_filter(ndi.binary_dilation(found, iterations=2).astype(np.float32), .8)[..., None]
+    heights = resized(np.fromfile(DATA / "valley.bin", "<i2").reshape(DEPTH // 30 + 1, WIDTH // 30 + 1) / 10, FULL)
+    rng = np.random.default_rng(23)
+    wobble, dust = (resized(rng.standard_normal((round(FULL[1] / k), round(FULL[0] / k))), FULL) for k in (9, 3))
+    bench = (heights + 1.1 * wobble) / 7
+    bench = np.abs(bench - np.floor(bench) - .5) * 2
+    tone = np.clip(bright, .2, .45) ** .7 * .64 * (1 + .16 * smooth(bench, .5, 1) - .3 * smooth(1 - bench, .72, 1) + .09 * dust + .06 * wobble)
+    return color + share * (tone[..., None] * np.array([1.24, 1, .63], np.float32) - color)
+
+
 def ground():
     scale = FULL[0] / WIDTH
     photo = kept("foto", photograph)
@@ -353,6 +374,7 @@ def ground():
     # From here on the picture is drawn again: the photograph only says which tone each place takes.
     color = painted(field, 1 - wood, 40, 1.3)
     color *= 1 + grain(FULL[::-1])[..., None] * np.array([.1, .085, .075], np.float32)
+    color = quarries(luma(small(light)) * (1 - wood), resized(away, FULL, Image.Resampling.BOX), color)
     color += (painted(leaf, wood, 9, 4) * drawn_crowns(wood)[..., None] - color) * wood[..., None]
     # Less light reaches the ground at the foot of a house.
     color *= (1 - .3 * np.exp(-np.maximum(resized(away, FULL, Image.Resampling.BOX) - 1, 0) / 3.5) * (1 - wood))[..., None]
