@@ -35,9 +35,13 @@ test('Ogni muro letto da una foto ha quel colore, in tutte le parti della faccia
   const viste=new Set()
   for (const b of parts) if (letture[b.id]) {
     viste.add(b.id)
-    const {colore,foto,lettura,luce,certezza}=letture[b.id]
-    for (const c of [colore,lettura]) assert.match(c,/^#[0-9a-f]{6}$/,b.id)
-    assert.ok(['sole','ombra','diffusa'].includes(luce) && ['alta','media','bassa'].includes(certezza) && !(foto in escluse),b.id)
+    const {colore,foto,lettura,luce,certezza,nota}=letture[b.id]
+    assert.match(colore,/^#[0-9a-f]{6}$/,b.id)
+    if (nota) assert.ok(nota==='indicata dalla verifica' && certezza==='bassa' && !foto && !lettura && !luce,b.id)
+    else {
+      assert.match(lettura,/^#[0-9a-f]{6}$/,b.id)
+      assert.ok(['sole','ombra','diffusa'].includes(luce) && ['alta','media','bassa'].includes(certezza) && !(foto in escluse),b.id)
+    }
     assert.equal(b.wall,colore,'Muro non aggiornato, esegui scripts/colori_generati.py --letture: '+b.id)
     for (const c of facciate.get(houseKey(b))) assert.equal(c.profile.wall,letture[c.id]?.colore??c.wall,c.id)
     assert.ok(!b.profile.hold,b.id)

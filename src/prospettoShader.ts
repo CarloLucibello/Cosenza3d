@@ -216,6 +216,26 @@ float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blin
 void leaves(vec2 p,vec2 lo,vec2 hi,float state){
   float lw=(hi.x-lo.x)*.5;
   vec3 c=gShutter;
+  if (gShutterKind==3) {
+    // One leaf at a time, from the hinge at the window: a frame with a middle rail around a darker bank of slats, and its shadow on the wall.
+    bool shut=state<.1;
+    for (int n=0;n<2;n++) {
+      float side=n==0?-1.:1.;
+      vec2 a=n==0?lo:vec2(hi.x,lo.y), b=n==0?vec2(lo.x,hi.y):hi;
+      bool closed=shut || state<.22 && n==1;
+      if (closed) { if (n==0) b.x=lo.x+lw-.008; else a.x=lo.x+lw+.008; }
+      else { if (n==0) { a.x-=lw+.03; b.x-=.02; } else { a.x+=.02; b.x+=lw+.03; } }
+      if (!closed) gCol*=1.-.42*rect(p,a+vec2(.035,-.06),b+vec2(.035,-.02))*(1.-rect(p,a,b));
+      float leaf=rect(p,a,b), rail=(a.y+b.y)*.5;
+      vec3 wood=c*(.94+.12*h2(gSeed+side,floor(p.y)));
+      paint(wood*(closed?.86:1.),leaf);
+      float bank=rect(p,a+vec2(.055,.07),b-vec2(.055,.07))*(1.-cov(p.y,rail-.04,rail+.04,gF.y));
+      paint(slatted(wood,p.y,.058,gF.y)*(closed?.62:.74),bank);
+      float rim=leaf-rect(p,a+vec2(.014),b-vec2(.014));
+      paint(wood*.5,rim*.6);
+    }
+    return;
+  }
   if (state<.1) {
     paint(slatted(c,p.y,.046,gF.y)*.92,rect(p,lo-vec2(.02),hi+vec2(.02)));
   } else {
@@ -290,11 +310,12 @@ void upperOpening(vec2 p,int kind,float j,float top){
   float centre=gWx+cx-p.x;
   float state=mix(h2(seed,9.),h2(floor(centre/7.)*1.7,j*3.1+7.),.7);
   float blind=0., leaf=1.;
+  bool louvred=gShutterKind==1 || gShutterKind==3;
   if (shutterOK>.5) {
     if (gShutterKind==2) blind=state<.17?1.:state<.5?.15+.55*h2(seed,10.):0.;
-    else if (gShutterKind==1) leaf=state<.17?.05:state<.5?.15:1.;
+    else if (louvred) leaf=state<.17?.05:state<.5?.15:1.;
   }
-  if (gShutterKind==1 && shutterOK>.5 && leaf<.1) { leaves(p,lo,hi,leaf); return; }
+  if (louvred && shutterOK>.5 && leaf<.1) { leaves(p,lo,hi,leaf); return; }
   if (kind==7) {
     float a=arch(p,lo,hi);
     if (a>.003) {
@@ -303,7 +324,7 @@ void upperOpening(vec2 p,int kind,float j,float top){
       paint(c,a); gEmit+=e*a;
     }
   } else recess(p,lo,hi,depth,seed,blind,gShutter);
-  if (shutterOK>.5 && gShutterKind==1) leaves(p,lo,hi,leaf);
+  if (shutterOK>.5 && louvred) leaves(p,lo,hi,leaf);
 }
 
 // Iron bars one hand apart, lit on one side, with a rail at a third and at two thirds of the height.
@@ -772,7 +793,7 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
           vec2 f=vec2(fract(u)*(plinth==3u?.9:.8),fract(max(hh,0.)/course)*course);
           float edge=min(min(f.x,(plinth==3u?.9:.8)-f.x),min(f.y,course-f.y));
           float joint=1.-smoothstep(seam,seam+max(max(gF.x,gF.y),.002),edge);
-          vec3 stone=(gPale && plinth!=3u?gStone*.86:gWall*(plinth==3u?.95:.88))*(.94+.1*speck(vec2(slab,row+gSeed*0.)));
+          vec3 stone=(gPale?gStone*(plinth==3u?.94:.86):gWall*(plinth==3u?.95:.88))*(.94+.1*speck(vec2(slab,row+gSeed*0.)));
           stone*=1.-.3*joint*(1.-smoothstep(.05,.3,max(gF.x,gF.y)));
           paint(stone,below);
           paint(gWall*1.08,cov(hh,ph-.03,ph,gF.y)*step(float(plinth),1.5)*.8);

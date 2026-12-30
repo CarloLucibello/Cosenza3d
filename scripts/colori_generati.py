@@ -58,10 +58,16 @@ def letture(files):
             b["wall"] = (letta or muri[lette[-1]])["colore"]
             if "profile" in b:
                 b["profile"]["wall"] = b["wall"]
-                b["profile"]["origin"]["wall"] = "dedotto" if not letta else "stimato" if letta["luce"] == "ombra" else "misurato"
+                b["profile"]["origin"]["wall"] = "dedotto" if not letta else "misurato" if letta.get("luce") in ("sole", "diffusa") else "stimato"
     mancanti = set(muri) - {b["id"] for b in edifici(files)}
     if mancanti:
         raise ValueError(f"Sagome senza dati: {sorted(mancanti)}")
+
+
+def contenuta(L, C, muro):
+    """Dark greys and strong tints were read on small fronts: on a wall of `muro` square metres they would weigh far more than in the photos."""
+    t = min(1, max(0, (muro - 500) / 900))
+    return max(L, .62 + .13 * t), min(C, .1 - .045 * t)
 
 
 def tinte(files, correzioni):
@@ -94,8 +100,10 @@ def tinte(files, correzioni):
         if libera:
             z, e = zona(nome, main, centro), gruppo(main["profile"]["era"])
             colori, soglie = carte[z, e]
+            muro = sum(p.length * b["h"] for _, b, p in parti)
             for giro in range(5):
                 L, C, H = colori[min(len(colori) - 1, int(np.searchsorted(soglie, dado(f"{chiave}|{look}|{giro}"))))]
+                L, C = contenuta(L, C, muro)
                 lab = oklab(da_lch(L, C, H))
                 if all(np.linalg.norm(lab - q) > .03 for q in vicini):
                     break

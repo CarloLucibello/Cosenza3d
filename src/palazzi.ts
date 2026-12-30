@@ -75,12 +75,15 @@ export function buildingLooks(data:Building[]) {
   const looks=new Map<string,Look>()
   for (const [key,{area,main:b}] of groups) {
     const {era=11,use='residential',floors=Math.max(1,Math.round(b.h/3.2))}=b.profile??{}
-    const family=facade(era,use,floors,area)
-    const declared='#'+new THREE.Color(b.profile?.wall??b.wall??'#e7deca').getHexString(), tint=tintaStrada(b.ring)
-    const brick=family==='mattoni', hold=b.profile?.hold
-    // Gables, party walls and parapets take the same plaster or brick as the bays.
-    const wall=new THREE.Color(hold?declared:coloreMuro(hash(b.id.split(':')[0]),declared,brick,tint))
-    const continuous=brick || era>=13 && area>350 || era===11 && floors>=5 && area>250
+    const built=facade(era,use,floors,area)
+    // A plaster read on a photograph is not brick.
+    const family=b.wall && built==='mattoni'?'fasce':built
+    const tint=tintaStrada(b.ring), brick=family==='mattoni', hold=b.profile?.hold, card=new THREE.Color(b.profile?.wall??b.wall??'#e7deca')
+    // Brick is only on the bays: the sides, gables, piers and parapets around it are of pale plaster.
+    if (brick && !hold) card.lerp(white,.45)
+    const declared='#'+card.getHexString()
+    const wall=new THREE.Color(hold?declared:coloreMuro(hash(b.id.split(':')[0]),declared,false,tint))
+    const continuous=built==='mattoni' || era>=13 && area>350 || era===11 && floors>=5 && area>250
     const ledge=use!=='residential' || floors<2?null:
       continuous?{every:1,wide:1,depth:1.25,solid:era>=12}:
       family==='casa'?{every:4,wide:1,depth:.8,solid:false}:
@@ -272,7 +275,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const record:Campata={
             width:widths[k],storey,floors:Math.min(15,floors),groundHeight:upper?0:Math.min(7.9,split-foot),
             ground,column:entry.column,top:entry.top,seed:hash(b.id+'|'+i+'|'+k)&255,sign:Math.max(0,word),plinthHeight:prospetto.plinthHeight,
-            material:(prospetto.brick?1:0)+(prospetto.pale?2:0),shutter:shutterCode(prospetto.shutter),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
+            material:(prospetto.brick?1:0)+(prospetto.pale?2:0),shutter:shutterCode(prospetto.shutter,!!profile?.hold),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
             balcony:balconyCode(prospetto.balcony),size:hash(b.id+i+'s'+k)%4,sill:prospetto.sill,hood:prospetto.hood,plinth:plinthCode(prospetto.plinth),
             cornice:corniceCode(prospetto.cornice),exceptions:entry.exceptions,pilasters:prospetto.pilasters,
             family:capannone?1:look.family==='casa' || (b.profile?.era??11)<=9?2:0,dirt:prospetto.dirt,flip:turn>0,

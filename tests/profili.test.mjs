@@ -38,7 +38,7 @@ test('Ogni sagoma ha una scheda, anche oltre il confine e quando il LiDAR la div
         assert.match(p[k],/^#[a-f0-9]{6}$/,id)
         if (b[k] && !(k in edit)) {
           assert.equal(p[k],b[k],id)
-          const source=k==='cover'?'misurato':!walls[id]?'dedotto':walls[id].luce==='ombra'?'stimato':'misurato'
+          const source=k==='cover'?'misurato':!walls[id]?'dedotto':['sole','diffusa'].includes(walls[id].luce)?'misurato':'stimato'
           assert.equal(p.origin[k],source,id)
         }
       }
