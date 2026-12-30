@@ -61,9 +61,10 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   const [left,top]=[snap(west,last.x-last.width/2),snap(north,last.z-last.depth/2)]
   const [east,south]=[Math.max(...sheets.map(({area:a})=>a.x+a.width/2)),Math.max(...sheets.map(({area:a})=>a.z+a.depth/2))]
   const edgesX=sheets.flatMap(({area:a})=>[a.x-a.width/2,a.x+a.width/2]), edgesZ=sheets.flatMap(({area:a})=>[a.z-a.depth/2,a.z+a.depth/2])
-  // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
+  // The far grid is finer around the detailed sheets, so that their edges meet without gaps. On computers it is so for a kilometre, where
+  // the large roads need it.
   function wide(low:number,high:number,edges:number[],middleOfAll:number,size:number) {
-    const middle=(low+high)/2, from=Math.floor(Math.min(low-120,middle-1500)/60)*60, to=Math.ceil(Math.max(high+120,middle+1500)/60)*60
+    const middle=(low+high)/2, rim=mobile?120:1200, from=Math.floor(Math.min(low-rim,middle-1500)/60)*60, to=Math.ceil(Math.max(high+rim,middle+1500)/60)*60
     const values:number[]=[]
     for (let x=middleOfAll-size/2;x<=middleOfAll+size/2;x+=x<from || x>=to?60:30) values.push(x)
     // It has a line along every edge, also where an edge falls between two of its steps.

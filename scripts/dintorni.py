@@ -50,7 +50,8 @@ ROOT = Path(__file__).resolve().parents[1]
 DATA, CACHE = ROOT / "public/data", ROOT / ".cache/dintorni"
 ORIGIN_E, ORIGIN_N = 608550, 4349660
 VALLEY = (-6000, -10500, 6000, 6000)  # `valleyTile` in src/areas.ts
-SHEETS = shapely.union_all([box(-3420, -3120, 750, 750), box(-2300, -4660, 750, -2560), box(420, -1380, 1680, 720), box(-2700, -7060, 350, -4060)])
+SHEET_BOUNDS = ((-3420, -3120, 750, 750), (-2300, -4660, 750, -2560), (420, -1380, 1680, 720), (-2700, -7060, 350, -4060))
+SHEETS = shapely.union_all([box(*bounds) for bounds in SHEET_BOUNDS])
 WIDTH, DEPTH = VALLEY[2] - VALLEY[0], VALLEY[3] - VALLEY[1]
 AGEA = ("https://geoportale.agea.gov.it/image/rest/services/AgEA/Ortofoto_AgEA_2024/ImageServer/WMTS/tile/1.0.0/"
         "AgEA_Ortofoto_AgEA_2024/default/default028mm/{z}/{row}/{col}")
@@ -173,8 +174,13 @@ CLASSES = {"west": -3420, "north": -7060}  # `classGrid` in src/classi.ts, 2 m
 ALBEDO = np.array([[.2, .2, .2], [.15, .15, .145], [.25, .235, .205], [.2, .195, .18], [.27, .245, .2], [.25, .18, .115], [.09, .12, .04], [.2, .17, .085]], np.float32)
 SHEET_LUMA = np.array([.22, .26, .33, .28, .2, .25, .2, .235], np.float32)
 CROWN = np.array([.066, .106, .036], np.float32)  # mean of the trees of src/vegetation.ts seen from afar
-WIDTHS = dict(motorway=10.5, trunk=11, primary=9, secondary=8, tertiary=7.2, unclassified=5.5, residential=5.5, living_street=4.5, service=4, pedestrian=4, track=2.8,
-              motorway_link=7, trunk_link=7, primary_link=7, secondary_link=7, tertiary_link=7, road=5, rail=3.8, narrow_gauge=3.1)
+# Metres, as in scripts/streets.py and scripts/zone.py: a road has the same width on both sides of the edge of the sheets.
+WIDTHS = dict(motorway=11, trunk=11, primary=9, secondary=8, tertiary=7.6, residential=5.1, living_street=4.5, service=3.7, unclassified=5, road=5, pedestrian=4,
+              motorway_link=5, trunk_link=5, primary_link=5, secondary_link=5, tertiary_link=5, rail=3.8, narrow_gauge=3.1)
+# src/stradeLontane.ts draws the railways and the roads wider than WIDE metres in the whole valley, the others up to LANES metres from the sheets, and
+# both up to INNER metres inside their edge: `wide`, `laneReach` and `inner`.
+WIDE, LANES, INNER = 6.5, 1500, 400
+PLAIN, LINED, SINGLE, MOTORWAY, RAIL = range(5)  # `laneKinds`
 
 
 def openstreetmap(name, kinds):
@@ -198,6 +204,40 @@ def openstreetmap(name, kinds):
 
 def download_roads():
     return openstreetmap("dintorni", ("highway", "waterway", "landuse", "natural", "leisure", "railway", "amenity=parking", "place=square"))
+
+
+def rim(x, z):
+    """Metres from the outer edge of the sheets, positive inside, along the axes as in the shader of the ground."""
+    return np.maximum.reduce([np.minimum(np.minimum(x - w, e - x), np.minimum(z - n, s - z)) for w, n, e, s in (g for g in SHEET_BOUNDS)])
+
+
+def lanes():
+    """Roads and railways of the valley as (kind, width, points)."""
+    found = []
+    for tags, path in download_roads():
+        kind = tags.get("highway") or tags.get("railway")
+        if kind not in WIDTHS or tags.get("area") == "yes" or tags.get("service") in ("parking_aisle", "drive-through") or tags.get("covered") == "yes":
+            continue
+        width = 11 if tags.get("ref") == "SS107" else WIDTHS[kind]
+        try:
+            width = min(18, max(3, float(tags["width"].strip(" m"))))
+        except (KeyError, ValueError):
+            pass
+        single = tags.get("oneway") == "yes" or tags.get("lanes") == "1" or tags.get("junction") == "roundabout"
+        style = RAIL if "railway" in tags else MOTORWAY if kind == "motorway" else PLAIN if width < WIDE else SINGLE if single else LINED
+        found.append((style, width, path, tags.get("bridge", "no") != "no"))
+    return found
+
+
+def near_lanes():
+    """The parts that the shader draws. The bridges of the city have a deck of their own."""
+    grown = lambda by: shapely.union_all([box(w - by, n - by, e + by, s + by) for w, n, e, s in SHEET_BOUNDS])
+    inside, parts = grown(-INNER), []
+    for style, width, path, bridge in lanes():
+        shape = shapely.LineString(path).simplify(.3).intersection(box(*VALLEY) if width >= WIDE or style == RAIL else grown(LANES))
+        shape = shape.difference(SHEETS) if bridge else shape if style == RAIL else shape.difference(inside)
+        parts += [(style, width, np.array(line.coords)) for line in getattr(shape, "geoms", [shape]) if line.geom_type == "LineString" and line.length > 1]
+    return parts
 
 
 def outlines(around=VALLEY):
@@ -323,6 +363,13 @@ def ground():
     grey, chroma = luma(light), light[..., 0] / (light[..., 2] + .02)
     roof = (away < 9) & ((away < 2) | (grey > .42) | (chroma > 1.5) & (grey > .12) | (grey < .035) & (away < 6))
     roof &= (np.asarray(kept("chiome", crowns)).repeat(2, 0).repeat(2, 1) < 100) | (away < 1)
+    # Nor do the roads stay, wider and softer than the true ones: the shader or the last step below draw them again.
+    traced = Image.new("L", (WIDTH, DEPTH))
+    draw = ImageDraw.Draw(traced)
+    for style, width, path, _ in lanes():
+        margin = 9 if style in (MOTORWAY, RAIL) else 7 if width > 6.5 else 5
+        draw.line([(x - VALLEY[0], z - VALLEY[1]) for x, z in path], fill=255, width=round(width + margin), joint="curve")
+    roof |= np.asarray(traced) > 0
     open_ = (~roof).astype(np.float32)
     layers = [light[..., k] * open_ for k in range(3)] + [open_]
     total = mass = 0
@@ -352,6 +399,8 @@ def ground():
     leaf = np.log(CROWN) + (base - middle) @ (.45 * np.full((3, 3), 1 / 3, np.float32) + .35 * np.eye(3, dtype=np.float32))
     # From here on the picture is drawn again: the photograph only says which tone each place takes.
     color = painted(field, 1 - wood, 40, 1.3)
+    # The meadows of the city are never this green.
+    color[..., 1] = np.minimum(color[..., 1], 1.28 * color[..., 0] + .012)
     color *= 1 + grain(FULL[::-1])[..., None] * np.array([.1, .085, .075], np.float32)
     color += (painted(leaf, wood, 9, 4) * drawn_crowns(wood)[..., None] - color) * wood[..., None]
     # Less light reaches the ground at the foot of a house.
@@ -374,17 +423,20 @@ def ground():
         if tags.get("waterway") in ("river", "stream", "canal"):
             width = {"Crati": 15, "Campagnano": 8}.get(tags.get("name"), 7 if tags["waterway"] == "river" else 3.5)
             draw.line(at(path), fill=(88, 106, 104, 215 if width > 5 else 150), width=max(2, round(width * scale * 2)), joint="curve")
-    roads = [(WIDTHS[kind], kind, tags, path) for tags, path in ways for kind in [tags.get("highway") or tags.get("railway")]
-             if kind in WIDTHS and not (tags.get("area") == "yes")]
-    for edge in (True, False):
-        for width, kind, tags, path in sorted(roads, key=lambda r: r[0]):
-            if edge and width < 5:
-                continue
-            # Light verges set the asphalt off from yards and fields, as on the sheets of the city. The compressed files keep five bits of each
-            # colour: greys that fall between two steps turn purple.
-            tint = (173, 165, 140, 170) if edge else (123, 107, 90, 220) if "railway" in tags else (173, 165, 132, 130) if kind == "track" else \
-                (99, 99, 90, 250) if width >= 7 else (107, 107, 99, 240)
-            draw.line(at(path), fill=tint, width=max(2, round((width + (4.5 if edge else 0)) * scale * 2)), joint="curve")
+    for tags, path in ways:
+        if tags.get("highway") == "track":
+            draw.line(at(path), fill=(173, 165, 132, 130), width=max(2, round(2.8 * scale * 2)), joint="curve")
+    # Near the city the shader draws the roads. The compressed files keep five bits of each colour: greys between two steps turn purple.
+    beyond = Image.new("RGBA", over.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(beyond)
+    for style, width, path, _ in lanes():
+        if width >= WIDE or style == RAIL:
+            continue
+        draw.line(at(path), fill=(107, 107, 99, 235), width=max(2, round(width * scale * 2)), joint="curve")
+    xs, zs = (VALLEY[0] + (np.arange(over.size[0]) + .5) / scale / 2, VALLEY[1] + (np.arange(over.size[1]) + .5) / scale / 2)
+    share = smooth(-rim(xs[None, :], zs[:, None]), LANES - 100, LANES)
+    beyond.putalpha(Image.fromarray(np.round(np.asarray(beyond.getchannel("A")) * share).astype(np.uint8)))
+    over.alpha_composite(beyond)
     over = np.asarray(over.convert("RGBa").resize(FULL, Image.Resampling.BOX).convert("RGBA"))
     alpha = over[..., 3:].astype(np.float32) / 255
     return encoded(color + (linear(over[..., :3]) - color) * alpha)
@@ -437,7 +489,7 @@ def rectangles(poly):
     angle = np.angle((np.hypot(*sides.T) ** 2 * np.exp(4j * angles)).sum()) / 4
     local = shapely.transform(poly, lambda p: turned(p, angle))
     x0, z0, x1, z1 = local.bounds
-    if (x1 - x0) * (z1 - z0) * .86 < poly.area:
+    if (x1 - x0) * (z1 - z0) * .89 < poly.area:
         # The same area as the outline.
         k = math.sqrt(poly.area / ((x1 - x0) * (z1 - z0)))
         found = [((x0 + x1) / 2, (z0 + z1) / 2, (x1 - x0) * k, (z1 - z0) * k)]
@@ -453,7 +505,7 @@ def rectangles(poly):
                 break
             top, left, bottom, right = place
             added = free[top:bottom, left:right].sum()
-            if found and added < max(.09 * mask.sum(), 16 / step ** 2):
+            if found and added < max(.08 * mask.sum(), 14 / step ** 2):
                 break
             if min(bottom - top, right - left) * step >= 2.5 or not found:
                 found.append((x0 + (left + right) / 2 * step, z0 + (top + bottom) / 2 * step, (right - left) * step, (bottom - top) * step))
@@ -519,7 +571,9 @@ def measured_heights(shapes, guesses, told):
 
 
 def houses():
-    """Rows of rectangles: house, x, z, width, depth, direction, height, roof kind (0 flat, 1 hipped, 2 gabled), red, green, blue of the roof."""
+    """Rows of rectangles: house, x, z, width, depth, direction, height of the eaves, roof kind (0 flat, 1 hipped, 2 gabled), red, green, blue of the
+    roof."""
+    import buildings
     everything = outlines()
     dropped = {ident for ident, edit in json.loads((ROOT / "scripts/building_overrides.json").read_text()).items() if edit.get("exclude")}
     everything = [e for e in everything if e[0] not in dropped]
@@ -558,16 +612,40 @@ def houses():
     print(f"tetti: {sum(c is not None for c in colours.values())} colori letti su {len(chosen)}", flush=True)
     rng = np.random.default_rng(21)
     tiles, others = ([c[0] for c in colours.values() if c and c[1] == flag] for flag in (False, True))
+    # The outlines that a road runs through are mistakes of one map or the other.
+    street = shapely.union_all([shapely.LineString(path).buffer(width / 2) for style, width, path, _ in lanes() if style != RAIL and width >= 5])
+    shapely.prepare(street)
     rows = []
     for k in chosen:
         poly, h = shapes[k], float(np.clip(heights[k], 3, 45))
+        if street.intersects(poly) and street.intersection(poly).area > .3 * poly.area:
+            continue
         colour, plain = colours[k] or ((others, True) if rng.random() < (.75 if poly.area > 450 else .3) else (tiles, False))
         if isinstance(colour, list):
             colour = colour[rng.integers(len(colour))]
         kind = 0 if plain or poly.area > 900 or h > 17 else 1 if rng.random() < .6 else 2
-        for x, z, w, d, angle in rectangles(poly):
-            rows.append((k, x, z, w, d, angle % math.pi, h, kind, *(int(colour[n:n + 2], 16) for n in (1, 3, 5))))
+        for part, (x, z, w, d, angle) in enumerate(rectangles(poly)):
+            # Where nothing was measured half of the wings are a storey or two lower than the body of the house.
+            own = h if not part or rng.random() < .45 else max(2.9, h - 3.1 * rng.integers(1, 3))
+            rows.append((k, x, z, w, d, angle % math.pi, own, kind, *(int(colour[n:n + 2], 16) for n in (1, 3, 5))))
     rows = np.array(rows, np.float32)
+    # The survey tells the wings apart. Its height is that of the middle of the roof: the eaves of a pitched one are lower.
+    c, s = np.cos(rows[:, 5:6]) / 2, np.sin(rows[:, 5:6]) / 2
+    across = np.array([[-1, -1], [1, -1], [1, 1], [-1, 1]])
+    corners = np.stack([rows[:, 1:2] + c * across[:, 0] * rows[:, 3:4] - s * across[:, 1] * rows[:, 4:5],
+                        rows[:, 2:3] + s * across[:, 0] * rows[:, 3:4] + c * across[:, 1] * rows[:, 4:5]], -1)
+    blocks = shapely.polygons(corners)
+    known = np.flatnonzero(shapely.within(blocks, box(*LIDAR).buffer(-10)))
+    found = buildings.overall([blocks[n] for n in known], [np.nan] * len(known), LIDAR)
+    seen = np.ones(len(rows), bool)
+    for n, h in zip(known, found):
+        if h is None:
+            seen[n] = not n or rows[n - 1, 0] != rows[n, 0]  # the body of the house stays
+        elif np.isfinite(h):
+            rows[n, 6] = np.clip(h, 2.6, 45)
+    rows = rows[seen]
+    pitched = (rows[:, 7] > 0) & (rows[:, 4] <= 16)
+    rows[:, 6] = np.maximum(2.6, rows[:, 6] - np.where(pitched, .55 * np.minimum(3.4, rows[:, 4] / 2 * .33), 0))
     print(f"case: {len(chosen)} sagome, {len(rows)} rettangoli", flush=True)
     return rows
 
@@ -585,11 +663,13 @@ def trees():
     draw = ImageDraw.Draw(houses)
     for _, _, g in outlines():
         draw.polygon([(x - VALLEY[0], z - VALLEY[1]) for x, z in g.exterior.coords], fill=255)
-    for tags, path in download_roads():
-        width = WIDTHS.get(tags.get("highway") or tags.get("railway"), 0)
-        if width >= 4:
-            draw.line([(x - VALLEY[0], z - VALLEY[1]) for x, z in path], fill=255, width=round(width))
-    mask &= np.asarray(houses) == 0
+    clear = np.asarray(houses) == 0
+    houses = ndi.distance_transform_edt(clear).astype(np.float32)
+    traced = Image.new("L", (WIDTH, DEPTH))
+    draw = ImageDraw.Draw(traced)
+    for style, width, path, _ in lanes():
+        draw.line([(x - VALLEY[0], z - VALLEY[1]) for x, z in path], fill=255, width=round(width + (2 if style == RAIL else 0)) + 4, joint="curve")
+    mask &= clear & (np.asarray(traced) == 0)
     sheets = rasterize([SHEETS], mask.shape, transform=Affine(1, 0, VALLEY[0], 0, 1, VALLEY[1])).astype(bool)
     beyond = ndi.distance_transform_edt(~sheets).astype(np.float32)
     mask &= (beyond > 0) & (beyond < REACH)
@@ -608,6 +688,14 @@ def trees():
     wood = np.arange(len(places)) >= len(alone)
     radius = np.where(wood, rng.uniform(3.6, 5.6, len(places)), np.clip(at(deep, places) * 1.12, 1.6, 6))
     height = np.where(wood, rng.uniform(8.5, 14.5, len(places)), np.clip(2.6 + 1.75 * radius + rng.uniform(-1, 1.6, len(places)), 3, 14))
+    # No branch reaches over the two metres beside a road, nor into a wall: a crown shrinks a little to fit, or the tree goes.
+    ways = [(shapely.LineString(path), width / 2 + (1 if style == RAIL else 0) + 2) for style, width, path, _ in lanes()]
+    spots = shapely.points(places + np.array(VALLEY[:2]))
+    tree, way = shapely.STRtree([line for line, _ in ways]).query(spots, predicate="dwithin", distance=20)
+    room = at(houses, places) - .3
+    np.minimum.at(room, tree, shapely.distance(spots[tree], np.array([line for line, _ in ways])[way]) - np.array([half for _, half in ways])[way] - .5)
+    kept_ = room > .62 * radius
+    places, wood, height, radius = places[kept_], wood[kept_], height[kept_], np.minimum(radius, room)[kept_]
     # Small pale crowns in the open are olives.
     photo = linear(kept("foto", photograph)[places[:, 1].astype(int).clip(0, DEPTH - 1), places[:, 0].astype(int).clip(0, WIDTH - 1)])
     olive = ~wood & (radius < 3.4) & (luma(photo) > .055)
@@ -619,7 +707,8 @@ def trees():
 
 
 def write_things():
-    """dintorni.bin: "DIN1", how many rectangles and trees, then a column after the other. Read by scripts/dintorni-dati.mjs."""
+    """dintorni.bin: "DIN2", how many rectangles, trees, roads and points of the roads, then a column after the other. Read by
+    scripts/dintorni-dati.mjs."""
     rows, plants = np.asarray(kept("case", houses)), np.asarray(kept("alberi", trees))
     # Neighbours in the file are neighbours on the ground, which makes the differences small.
     first = np.flatnonzero(np.r_[True, np.diff(rows[:, 0]) != 0])
@@ -632,8 +721,12 @@ def write_things():
     columns = [steps(rows[:, 1], .25), steps(rows[:, 2], .5), whole(rows[:, 3], .1, "<u2"), whole(rows[:, 4], .1, "<u2"), whole(rows[:, 5], math.pi / 1024, "<u2"),
                whole(rows[:, 6], .25, np.uint8), (rows[:, 7].astype(np.uint8) + 128 * start).astype(np.uint8).tobytes(), rows[:, 8:].T.astype(np.uint8).tobytes(),
                steps(plants[:, 0], .25), steps(plants[:, 1], .5), whole(plants[:, 2], .1, np.uint8), whole(plants[:, 3], .05, np.uint8), plants[:, 4].astype(np.uint8).tobytes()]
-    (DATA / "dintorni.bin").write_bytes(gzip.compress(b"DIN1" + struct.pack("<II", len(rows), len(plants)) + b"".join(columns), 9, mtime=0))
-    print(f"dintorni.bin: {(DATA / 'dintorni.bin').stat().st_size // 1000} kB, {len(rows)} rettangoli, {len(plants)} alberi", flush=True)
+    roads = sorted(near_lanes(), key=lambda lane: (lane[2][0, 0] // 500, lane[2][0, 1]))
+    points = np.concatenate([path for *_, path in roads])
+    columns += [np.array([r[0] for r in roads], np.uint8).tobytes(), whole(np.array([r[1] for r in roads]), .1, np.uint8), np.array([len(r[2]) for r in roads], "<u2").tobytes(),
+                steps(points[:, 0], .26), steps(points[:, 1] + 2250, .26)]  # 16 bits hold the whole depth of the valley, 16.5 km
+    (DATA / "dintorni.bin").write_bytes(gzip.compress(b"DIN2" + struct.pack("<IIII", len(rows), len(plants), len(roads), len(points)) + b"".join(columns), 9, mtime=0))
+    print(f"dintorni.bin: {(DATA / 'dintorni.bin').stat().st_size // 1000} kB, {len(rows)} rettangoli, {len(plants)} alberi, {len(roads)} strade di {len(points)} punti", flush=True)
 
 
 STEPS = {"foto": ["foto"], "chiome": ["chiome"], "suolo": ["suolo"], "case": ["case"], "alberi": ["alberi"]}

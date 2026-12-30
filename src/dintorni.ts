@@ -2,12 +2,14 @@ import * as THREE from 'three'
 import { city, inset, valleyTile } from './areas.ts'
 import { distantCrowns, distantHouses, shed, windowed } from './dintorniShader.ts'
 import { type Ground, random } from './geo.ts'
+import type { Lane } from './stradeLontane.ts'
 
-type Block={ x:number, z:number, width:number, depth:number, angle:number }
+/** `height` is that of the eaves over the ground. */
+type Block={ x:number, z:number, width:number, depth:number, angle:number, height:number }
 /** A house as one to three rectangles. `roof` is 0 when flat, 1 hipped, 2 gabled; `colour` has the sRGB bytes of the roof. */
-export type House={ parts:Block[], height:number, roof:number, colour:[number,number,number] }
+export type House={ parts:Block[], roof:number, colour:[number,number,number] }
 /** What scripts/dintorni.py found between the sheets of the city and the edge of the valley. A tree is [x, z, height, crown radius, kind]. */
-export type Surroundings={ houses:House[], trees:number[][] }
+export type Surroundings={ houses:House[], trees:number[][], lanes?:Lane[] }
 
 // Drawn from the walls that src/palazzi.ts gives to the houses of the city.
 const plaster=['#efdac5','#b8977e','#ebebe1','#d4d0ca','#afa579','#d1bca5','#dddcd6','#c9c5ae','#e8e6dd','#f5d9b2','#dbd3bd','#c2b38d','#c79a80','#b6b4ac','#b8b5af',
@@ -18,30 +20,31 @@ const leaves:Record<number,THREE.Color[]>={
   3:['#76825f','#7f8a66','#6c7a58','#868f6e'].map(c=>new THREE.Color(c)),
   4:['#76893f','#6d8238','#819547'].map(c=>new THREE.Color(c)),
 }
-const storey=3.2, bay=3.4, slope=.33
+const storey=3.2, slope=.33
 
 type Batch={ position:number[], color:number[], uv:number[], index:number[] }
 const batch=():Batch=>({position:[],color:[],uv:[],index:[]})
 
 /** Adds a house to `out`. `plain` leaves out the slopes of the roof and the windows, whose average darkens the walls. */
-function build(out:Batch,{parts,height,roof,colour}:House,ground:Ground,wall:THREE.Color,plain:boolean) {
+function build(out:Batch,{parts,roof,colour}:House,ground:Ground,wall:THREE.Color,plain:boolean) {
   const cover=new THREE.Color().setRGB(colour[0]/255,colour[1]/255,colour[2]/255,THREE.SRGBColorSpace)
-  const face=plain?wall.clone().multiplyScalar(windowed):wall, hall=height<12 && parts[0].width*parts[0].depth>650
+  const face=plain?wall.clone().multiplyScalar(windowed):wall, hall=parts[0].height<12 && parts[0].width*parts[0].depth>650
   const corners=parts.map(({x,z,width,depth,angle})=>{
     const c=Math.cos(angle), s=Math.sin(angle)
     return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j]):[number,number]=>[x+c*i*width/2-s*j*depth/2,z+s*i*width/2+c*j*depth/2])
   })
   const feet=corners.map(ring=>ring.map(p=>ground(...p))), all=feet.flat()
-  // The wings of a house share their eaves.
-  const eaves=all.reduce((sum,y)=>sum+y,0)/all.length+height
+  const level=all.reduce((sum,y)=>sum+y,0)/all.length
+  // Always the same for a house: how wide its bays are, and which of its walls are blind.
+  const own=random(Math.round(4*parts[0].x)*31+Math.round(4*parts[0].z)), bay=2.9+1.3*own()
   const vertex=(x:number,y:number,z:number,tone:THREE.Color,u:number,v:number)=>{
     out.position.push(x,y,z)
     out.color.push(tone.r,tone.g,tone.b)
     if (!plain) out.uv.push(u,v)
     return out.position.length/3-1
   }
-  parts.forEach(({x,z,width,depth,angle},k)=>{
-    const ring=corners[k], low=Math.min(...feet[k])-1.2, storeys=hall?1:Math.max(1,Math.round(height/storey)), below=(eaves-height-low)/height*storeys
+  parts.forEach(({x,z,width,depth,angle,height},k)=>{
+    const eaves=level+height, ring=corners[k], low=Math.min(...feet[k])-1.2, storeys=hall?1:Math.max(1,Math.round(height/storey)), below=(level-low)/height*storeys
     // Whole bays on every wall keep the windows centred.
     let along=hall?shed:0
     const wide=[width,depth,width,depth].map(w=>Math.max(1,Math.round(w/(hall?7:bay))))
@@ -53,22 +56,23 @@ function build(out:Batch,{parts,height,roof,colour}:House,ground:Ground,wall:THR
       along+=wide[i%4]
     }
     for (let i=0;i<4;i++) {
-      const j=plain?(i+1)%4:i+1
-      out.index.push(foot[i],head[i],foot[j],foot[j],head[i],head[j])
+      const j=plain?(i+1)%4:i+1, blind=!plain && !hall && own()<(i%2 && depth<14?.42:storeys<3?.08:0)
+      const [a,b,c,d]=blind?[i,j].flatMap(n=>{ const [px,pz]=ring[n%4]; return [vertex(px,low,pz,face,-9,-below),vertex(px,eaves,pz,face,-9,storeys)] }):[foot[i],head[i],foot[j],head[j]]
+      out.index.push(a,b,c,c,b,d)
     }
-    const top=ring.map(([px,pz])=>vertex(px,eaves,pz,cover,-9,0))
+    const top=ring.map(([px,pz])=>vertex(px,eaves,pz,cover,-30,0))
     if (plain || !roof || depth>16) {
       out.index.push(top[0],top[2],top[1],top[0],top[3],top[2])
       return
     }
     const rise=Math.min(3.4,depth/2*slope), half=roof===1?Math.max(.05,(width-depth)/2):width/2, c=Math.cos(angle), s=Math.sin(angle)
-    const [a,b]=[-half,half].map(t=>vertex(x+c*t,eaves+rise,z+s*t,cover,-9,0))
+    const [a,b]=[-half,half].map(t=>vertex(x+c*t,eaves+rise,z+s*t,cover,-30,0))
     out.index.push(top[0],b,top[1],top[0],a,b,top[2],a,top[3],top[2],b,a)
     // The ends are slopes of a hipped roof, or the top of the wall under a gable.
     if (roof===1) out.index.push(top[1],b,top[2],top[3],a,top[0])
     else {
-      const [p,q]=[a,b].map((_,i)=>{ const t=i?half:-half; return vertex(x+c*t,eaves+rise,z+s*t,wall,-9,0) })
-      const gable=[0,1,2,3].map(i=>vertex(ring[i][0],eaves,ring[i][1],wall,-9,0))
+      const [p,q]=[a,b].map((_,i)=>{ const t=i?half:-half; return vertex(x+c*t,eaves+rise,z+s*t,wall,-9,storeys) })
+      const gable=[0,1,2,3].map(i=>vertex(ring[i][0],eaves,ring[i][1],wall,-9,storeys))
       out.index.push(gable[1],q,gable[2],gable[3],p,gable[0])
     }
   })
@@ -130,7 +134,7 @@ export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,groun
       far.userData={beyond:reach,zone}
       scene.add(near,far)
     }
-    for (const list of squares(whole(painted.filter(p=>!close(p)),75),4000,place)) scene.add(draw(list,true))
+    for (const list of squares(whole(painted.filter(p=>!close(p)),80),4000,place)) scene.add(draw(list,true))
   }
 
   const foliage=distantCrowns(new THREE.MeshLambertMaterial())

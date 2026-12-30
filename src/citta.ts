@@ -28,6 +28,7 @@ import { groundReader } from './classi.ts'
 import type { Lattice } from './riverbed.ts'
 import { streetFurniture } from './arredo-strada.ts'
 import { surroundings, type Surroundings } from './dintorni.ts'
+import { levelLanes, overLanes, type Lane } from './stradeLontane.ts'
 import { streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { lowGrowth, type LowGrowth } from './verde-basso.ts'
@@ -69,6 +70,7 @@ export type City={
   /** See `coverReader`. */
   covered:Uint8Array
   streets:ReturnType<typeof roadSurface>['tables']
+  lanes:Lane[]
   solids:Solids
   map:{roads:Network['roads'], rivers:River[], trees:Network['trees'], outlines:Point[][]}
 }
@@ -78,11 +80,12 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
-  const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est,heights.rende)
+  const historic=landscape(heights.terrain,levelLanes(heights.valley,beyond?.lanes??[]),network.rivers,heights.collegamento,heights.nord,heights.est,heights.rende)
   const districts=[network,link.network,district.network,uptown.network,hillside.network,suburb.network]
   const surveyed=districts.flatMap(n=>n.trees)
   // The trees of 2024 stop at the edge of the explorable area: the hills around it keep those of the survey.
-  const trees=alberi ? [...alberi,...surveyed.filter(([x,z])=>!contains(city,x,z))] : surveyed
+  const onLane=overLanes(beyond?.lanes??[])
+  const trees=alberi ? [...alberi,...surveyed.filter(([x,z,,crown=20])=>!contains(city,x,z) && !onLane(x,z,Math.min(6,crown/10)))] : surveyed
   const {ground:survey,water,floor:waterFloor,bank,wet,survey:lattice,roads,rivers}=
     streetTerrain(westGround(heights.ovest,historic.ground),districts,pavements.styles)
   const ground=rampGround(survey)
@@ -148,7 +151,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   coverPolygons(covered,green.patches,green.contains)
   structures.push(...green.hedges)
   joinModels(scene,500)
-  return {scene,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,
+  return {scene,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes:beyond?.lanes??[],
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
     map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),

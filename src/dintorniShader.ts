@@ -25,8 +25,8 @@ export const windowed=.8
 export const shed=1000
 
 /**
- * The houses beyond the city, all of them: the only material they have. `uv` counts bays along the walls and storeys from the ground; roofs have
- * u = -9. Without `windows` the walls are plain, and the vertices already have their average colour.
+ * The houses beyond the city, all of them: the only material they have. `uv` counts bays along the walls and storeys from the ground; blind walls have
+ * u = -9 and roofs u = -30. Without `windows` the walls are plain, and the vertices already have their average colour.
  */
 export const distantHouses=patch('case-lontane',(material:THREE.MeshLambertMaterial,windows:boolean)=>{
   material.customProgramCacheKey=()=>'case-lontane-'+windows
@@ -35,26 +35,31 @@ export const distantHouses=patch('case-lontane',(material:THREE.MeshLambertMater
       '#include <begin_vertex>\n vPlace=(modelMatrix*vec4(position,1.)).xyz;'+(windows?'\n vBay=uv;':''))
     shader.fragmentShader='varying vec3 vPlace;\n'+(windows?'varying vec2 vBay;\n':'')+noise+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       diffuseColor.rgb*=.84+.32*dNoise(vPlace.xz*.23+vPlace.y*.31);
-      ${windows?`if (vBay.x>-1.) {
-        bool hall=vBay.x>${shed/2}.;
-        vec2 bay=floor(vBay), cell=fract(vBay), pixel=fwidth(vBay)+.001;
-        vec2 house=floor(vColor.rg*211.);
-        float own=dHash(bay+house), column=dHash(vec2(bay.x,house.x+house.y*3.));
-        vec3 wall=diffuseColor.rgb, seen=wall;
-        // Windows, some of them behind shutters; doors and garages on the ground floor.
-        vec2 low=hall?vec2(.06,.66):vec2(.32,bay.y<1.?.03:.32), high=hall?vec2(.94,.84):vec2(.68,.8);
-        vec2 inside=smoothstep(low-pixel*.5,low+pixel*.5,cell)*(1.-smoothstep(high-pixel*.5,high+pixel*.5,cell));
-        float open=inside.x*inside.y*step(hall?0.:.12,own)*step(0.,vBay.y);
-        vec3 shutter=mix(wall*.42,mix(vec3(.13,.085,.05),vec3(.07,.12,.08),step(.5,column)),step(.4,dHash(house)));
-        vec3 pane=own>.55?shutter:vec3(.075,.085,.095)+.1*own;
-        seen=mix(seen,pane,open);
-        // A balcony on some columns of the taller houses: the parapet, and its shade on the wall below.
-        float balcony=step(.52,column)*step(1.,bay.y)*(hall?0.:1.)*smoothstep(.08-pixel.x*.5,.08+pixel.x*.5,cell.x)*(1.-smoothstep(.92-pixel.x*.5,.92+pixel.x*.5,cell.x));
-        float parapet=1.-smoothstep(.3-pixel.y*.5,.3+pixel.y*.5,cell.y), shade=smoothstep(.72-pixel.y*.5,.78+pixel.y*.5,cell.y);
-        seen=mix(seen,wall*1.05,balcony*parapet);
-        seen*=1.-.42*balcony*shade;
-        diffuseColor.rgb=mix(seen,wall*${windowed},smoothstep(.4,.95,max(pixel.x,pixel.y)));
-        diffuseColor.rgb*=.8+.2*smoothstep(-.1,.9,vBay.y);
+      ${windows?`if (vBay.x>-20.) {
+        vec3 wall=diffuseColor.rgb;
+        if (vBay.x>-1.) {
+          bool hall=vBay.x>${shed/2}.;
+          vec2 bay=floor(vBay), cell=fract(vBay), pixel=fwidth(vBay)+.001;
+          vec2 house=floor(vColor.rg*211.);
+          float own=dHash(bay+house), column=dHash(vec2(bay.x,house.x+house.y*3.)), style=dHash(house+7.), plain=dHash(house+19.);
+          vec3 seen=wall;
+          // Windows, some of them behind shutters; doors and garages on the ground floor. The staircase or the kitchen leaves a column without.
+          float half_=mix(.13,.2,style);
+          vec2 low=hall?vec2(.06,.66):vec2(.5-half_,bay.y<1.?.03:mix(.36,.27,plain)), high=hall?vec2(.94,.84):vec2(.5+half_,bay.y<1.?.7:.8);
+          vec2 inside=smoothstep(low-pixel*.5,low+pixel*.5,cell)*(1.-smoothstep(high-pixel*.5,high+pixel*.5,cell));
+          float open=inside.x*inside.y*step(hall?0.:.1,own)*step(hall?0.:.14,column)*step(0.,vBay.y);
+          vec3 shutter=mix(wall*.42,mix(vec3(.13,.085,.05),vec3(.07,.12,.08),step(.5,style)),step(.4,plain));
+          vec3 pane=own>.55?shutter:vec3(.075,.085,.095)+.1*own;
+          seen=mix(seen,pane,open);
+          // A balcony on some columns of some of the taller houses: the parapet, and its shade on the wall below.
+          float balcony=step(.55,column)*step(.38,plain)*step(1.,bay.y)*(hall?0.:1.)*smoothstep(.08-pixel.x*.5,.08+pixel.x*.5,cell.x)*(1.-smoothstep(.92-pixel.x*.5,.92+pixel.x*.5,cell.x));
+          float parapet=1.-smoothstep(.3-pixel.y*.5,.3+pixel.y*.5,cell.y), shade=smoothstep(.72-pixel.y*.5,.78+pixel.y*.5,cell.y);
+          seen=mix(seen,wall*1.05,balcony*parapet);
+          seen*=1.-.42*balcony*shade;
+          diffuseColor.rgb=mix(seen,wall*${windowed},smoothstep(.4,.95,max(pixel.x,pixel.y)));
+        }
+        // Down the slope the house stands on a base of concrete.
+        diffuseColor.rgb=mix(vec3(.2,.19,.17),diffuseColor.rgb*(.82+.18*smoothstep(0.,.9,vBay.y)),smoothstep(-.03,.03,vBay.y));
       }`:''}`)
   }
 })

@@ -24,6 +24,7 @@ import { uniform } from './ricette.ts'
 import { photograph } from './ripresa.ts'
 import { resolution } from './risoluzione.ts'
 import { layStreets } from './roadShader.ts'
+import { layLanes, type LaneHeader } from './stradeLontane.ts'
 import { readTime } from './sun.ts'
 import { setPhone } from './telefono.ts'
 import { rotationHelp } from './rotazione.ts'
@@ -183,7 +184,7 @@ async function start() {
   const [branches,textures,solids,plants,streets]=await Promise.all([
     counted('branches.webp',()=>work('foglie',leafLevels,pictureUrl('branches'),mobile)).then(leafTexture),
     readTextures(index.textures,picture,name=>loadTexture(base+name,assets)),
-    counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,worker.read),
+    counted(files.collisioni,worker.plain),counted(files.piante,worker.read),counted(files.strade,file=>worker.read<LaneHeader>(file)),
   ])
   await stage(downloadShare,'Preparazione del terreno…')
   // What vegetation() and daylight() set too late: textures are not uploaded again when these change.
@@ -225,6 +226,7 @@ async function start() {
   }
   const roadTables={offsets:Float32Array.from(streets.streams['long:4']),segments:streets.streams['float:32'] as Float32Array<ArrayBuffer>}
   layStreets(roadTables)
+  layLanes(streets.header.lanes,streets.streams['long:8'])
   hideSky()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)

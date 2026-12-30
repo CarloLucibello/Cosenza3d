@@ -4,6 +4,7 @@ import { squareNormal, squareShader } from './duomo/selciato.ts'
 import { classGrid } from './classi.ts'
 import { patch, uniform } from './ricette.ts'
 import { streetShader } from './roadShader.ts'
+import { laneShader } from './stradeLontane.ts'
 
 /** A photograph blended on top of a sheet. The map, and the opacity when it has a name, are shared values that can change during the game. */
 export type Overlay={ photo:string, area:Area, opacity?:string }
@@ -158,11 +159,12 @@ vec3 valleyGround(vec3 c, vec2 p, float dist) {
 }
 `
 const rectangles=cityTile.parts!.map(({x,z,width,depth})=>`min(${width/2}.-abs(p.x-(${x}.)),${depth/2}.-abs(p.y-(${z}.)))`)
-/** Along the outer edge of the sheets the ground turns into that of the valley. */
+/** Metres from the outer edge of the sheets, negative beyond it. */
+const rimDistance=`float rimOf(vec2 p) { return ${rectangles.reduce((a,b)=>`max(${a},${b})`)}; }\n`
+/** Along the outer edge of the sheets the ground turns into that of the valley: the ground only, the roads cross it as they are. */
 const rimShader=/* glsl */`
 uniform sampler2D valleyMap;
-vec3 towardsValley(vec3 c, vec2 p, float dist) {
-  float rim=${rectangles.reduce((a,b)=>`max(${a},${b})`)};
+vec3 towardsValley(vec3 c, vec2 p, float dist, float rim) {
   if (rim>170.) return c;
   vec3 v=valleyGround(texture2D(valleyMap,vec2(.5+(p.x-(${valleyTile.x}.))/${valleyTile.width}.,.5-(p.y-(${valleyTile.z}.))/${valleyTile.depth}.)).rgb,p,dist);
   return mix(v,c,smoothstep(0.,130.,rim-40.*n2(p*.021)));
@@ -179,6 +181,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       .replace('#include <begin_vertex>','#include <begin_vertex>\n vGround = (modelMatrix*vec4(position,1.)).xz;')
     if (streets) Object.assign(shader.uniforms,{streetIndex:uniform('strade-indice'),streetData:uniform('strade-dati'),
       groundClasses:uniform('suolo-classi'),groundDetail:uniform('suolo-dettaglio'),valleyMap:uniform('valley')})
+    shader.uniforms.laneTable=uniform('strade-lontane')
     const overlays=layers.map(({photo,area,opacity},i)=>{
       shader.uniforms[`overlayMap${i}`]=uniform(photo)
       shader.uniforms[`overlayArea${i}`]={value:new THREE.Vector4(area.x,area.z,area.width,area.depth)}
@@ -199,6 +202,8 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       float n2(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
         return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
       ${valleyShader}
+      ${rimDistance}
+      ${laneShader}
       ${streets?rimShader:''}
       ${streets?(mobile?'#define GROUND_PHONE\n':'')+classShader:''}
       ${streets?streetShader:''}
@@ -207,7 +212,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       ${overlays}
       {
         float dist=length(vViewPosition);
-        float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+        float luma=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)), rim=rimOf(vGround);
         ${streets?`float classLuma;
         vec3 classed=groundNear(vGround,classLuma,dist);
         // The sheet only says how much lighter or darker than the average of its class the ground is.
@@ -225,11 +230,11 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         // The large pitches (the flag of the class raster) are saturated green on the sheet: they keep it, with the grain of a lawn.
         float turf=gTurf*smoothstep(1.15,1.45,diffuseColor.g/max(diffuseColor.r,.01));
         vec3 sheet=diffuseColor.rgb*max(.5,1.+gHeight*.5);
-        diffuseColor.rgb=mix(classed,sheet,turf);`:'diffuseColor.rgb=valleyGround(diffuseColor.rgb,vGround,dist);'}
+        diffuseColor.rgb=towardsValley(mix(classed,sheet,turf),vGround,dist,rim);`:`diffuseColor.rgb=valleyGround(diffuseColor.rgb,vGround,dist);`}
         ${streets?`diffuseColor.rgb=streets(diffuseColor.rgb,vGround,dist,faceSteep,luma);
         vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
-        diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);
-        diffuseColor.rgb=towardsValley(diffuseColor.rgb,vGround,dist);`:''}
+        diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
+        diffuseColor.rgb=distantLanes(diffuseColor.rgb,vGround,dist,rim,${streets?'1.':'0.'});
       }`)
     if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+roadFlat+(mobile?'':groundBump))
   }
