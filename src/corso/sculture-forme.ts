@@ -6,6 +6,7 @@ export type V3=[number,number,number]
 export type Work={
   id:string, x:number, z:number, heading:number, height:number, width:number, depth:number, color:string,
   plinth:{ kind:string, size:V3, color:string }
+  scale?:number // from the figure as drawn to the size in the guide
   plate?:[number,number]|null // where the panel with the title stands, in the frame of the work
 }
 
@@ -226,6 +227,7 @@ export function work(p:Parts,w:Work,ground:(x:number,z:number)=>number) {
   if (kind!=='wall-slab' && w.plate!==null) { const [u,v]=w.plate ?? [pw/2+.5,pd/2+.25]; p.cyl(.025,.025,1.25,'#1e3b2f',[u,0,v],5).box(.4,.26,.03,'#26453a',[u,1.3,v],[-.5,0,0]) }
   const f=forms[key(w.id)]
   if (!f) throw new Error('Forma mancante: '+w.id)
-  f(p,w,y)
+  if (w.scale) f(p.at(new THREE.Matrix4().makeRotationY(Math.PI-w.heading*Math.PI/180).scale(new THREE.Vector3(w.scale,w.scale,w.scale)).setPosition(w.x,y0+y,w.z)),w,0)
+  else f(p,w,y)
   return { top:y0+y+w.height, base:y0+ph+.1, wide:Math.max(pw,pd)>Math.max(w.width,w.depth)+.4, size:[w.width,w.depth] as [number,number], plinth:[pw,pd] as [number,number] }
 }

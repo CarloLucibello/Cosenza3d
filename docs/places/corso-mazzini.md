@@ -47,7 +47,7 @@ Le coppie [`corso-accoccolata`, `corso-san-giorgio`, `corso-verso-sud` e `corso-
 
 ## Quote e LiDAR
 
-Gronda, tipo di tetto e corpi interni dei palazzi seguono la superficie a 1 m del Ministero dell'Ambiente (voli 2009, 2011 e 2014). Le foto contano i piani, il LiDAR dà la quota: `ground` e `floor` sono scelti perché la gronda coincida, e il numero di piani cambia solo dove l'altezza di piano sarebbe sotto 2,8 m o sopra 4,6 m e non c'è una foto. Dove un contorno copriva corpi di altezza diversa o un cortile aperto, è stato diviso lungo il rilievo con lati diritti, paralleli o perpendicolari al lato lungo, senza lati sotto 1 m e senza fessure fra un corpo e l'altro (nomi con «corpo 2», «corpo 3»; `tests/corso-contorni.test.mjs` controlla lati, area e sovrapposizioni). Scarto del gioco dal LiDAR, mediana e medio in metri: sud +0,06 e 1,74, centro +0,11 e 1,81, nord +0,05 e 1,80, Piazza dei Bruzi +0,04 e 1,86.
+Gronda, tipo di tetto e corpi interni dei palazzi seguono la superficie a 1 m del Ministero dell'Ambiente (voli 2009, 2011 e 2014). Le foto contano i piani, il LiDAR dà la quota: `ground` e `floor` sono scelti perché la gronda coincida, e il numero di piani cambia solo dove l'altezza di piano sarebbe sotto 2,8 m o sopra 4,6 m e non c'è una foto. Dove un contorno copriva corpi di altezza diversa o un cortile aperto, è stato diviso lungo il rilievo con lati diritti, paralleli o perpendicolari al lato lungo, senza lati sotto 1 m e senza fessure fra un corpo e l'altro (nomi con «corpo 2», «corpo 3»; `tests/corso-contorni.test.mjs` controlla lati, area e sovrapposizioni). Scarto del gioco dal LiDAR, mediana e medio in metri: sud −0,02 e 1,72, centro +0,10 e 1,74, nord +0,05 e 1,80, Piazza dei Bruzi +0,04 e 1,86.
 
 Il LiDAR mostra la città prima del 2014: dove le foto del 2017-2026 contano più piani (soletta BNL, torre olivastra, palazzo arancio di Tosti e KIKO, palazzo a portico di Piazza dei Bruzi) il gioco segue il rilievo e il dubbio resta aperto. Piazza Bilotti, il suo padiglione e la vela non c'erano: il terreno è libero e pianeggiante, la piazza rialzata del 2016 è un piano sopra di esso.
 
@@ -69,5 +69,5 @@ Il LiDAR mostra la città prima del 2014: dove le foto del 2017-2026 contano pi�
 
 - Le altezze dei piani. Gronda e tetti sono quelli del LiDAR (vedi sotto), il numero di piani viene dalle foto e l'altezza di piano è il resto.
 - I fronti senza foto e i lati sulle strade laterali. Hanno finestre generiche.
-- La posizione di molte sculture, con uno scarto di alcuni metri. Per la [Spirale di Pomodoro](spirale.md) il riferimento è la fascia chiara vicino a Viale Trieste. Per il [Bifrontale di Consagra](consagra.md) sono gli ombrelloni accanto alla vela di Piazza Bilotti.
+- La posizione di molte sculture, con uno scarto di alcuni metri. Le [figure più grandi](mab.md#figure-e-piedistalli-30-dicembre-2026) sono alla misura della guida. Per la [Spirale di Pomodoro](spirale.md) il riferimento è la fascia chiara vicino a Viale Trieste. Per il [Bifrontale di Consagra](consagra.md) sono gli ombrelloni accanto alla vela di Piazza Bilotti.
 - Gli edifici oltre il primo fronte, generati dalle sagome.

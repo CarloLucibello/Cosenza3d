@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
-import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
+import { type Ground, type Obstacle, type Point } from '../geo.ts'
+import { alberelli } from './alberelli.ts'
 import { dehors } from './dehors.ts'
 import { CHAINS } from './pavimento-nord.ts'
 
@@ -51,11 +51,9 @@ export const LAMPS:[number,number,number][]=[
 export const BENCHES:[number,number,number][]=[
   [-260.1,-514,339],[-269,-520.5,339],[-266.6,-530.8,339],[-275.5,-537.5,339],[-292.8,-577.8,338],[-289.3,-585.5,338],
   [-299.0,-593.5,338],[-297.7,-606.3,338],[-305.3,-609.2,338],[-303.8,-621.6,338],[-311.5,-624.6,338],[-310.0,-637.0,338],
-  [-326.4,-670.6,338],[-332.9,-687.2,338],[-446,-1043.4,345],[-450,-1052,345],[-467.6,-1121.6,344],[-475.4,-1149.8,344],[-482.2,-1158.7,344],
+  [-329,-668.6,338],[-336.7,-688.6,338],[-446,-1043.4,345],[-450,-1052,345],[-467.6,-1121.6,344],[-475.4,-1149.8,344],[-482.2,-1158.7,344],
   [-499.9,-1246,344],[-516,-1285,342],[-520.1,-1298.5,342],[-554.2,-1354.9,325]
 ]
-// Young purple-leaved trees: crowns on the 2024 orthophoto, trunks on the photograph of the Cariatide.
-export const YOUNG:[number,number][]=[[-311.1,-650.3],[-323.9,-659.6],[-321.3,-678.1],[-334.2,-687.6],[-338.3,-703.3],[-350,-718.4],[-348.7,-729.3],[-360.7,-762.3],[-368.7,-768.7],[-374.7,-785.7]]
 const UMBRELLAS:[number,number][]=[[-265.2,-496.4],[-267,-501.1],[-268.8,-505.8]]
 /** Where the rule for the benches of the pedestrian streets must not add its own. */
 export const SEATS:Point[]=[[-506.4,-1241.5],...BENCHES.map(([x,z]):Point=>[x,z]),...CHAINS.flat().flatMap(({at:[x,z]}):Point[]=>[[x,z],[x+4.6,z-1.2],[x-4.6,z+1.2],[x-1.3,z-4.9],[x+3.4,z-6.1],[x-5.9,z-3.7]])]
@@ -90,11 +88,11 @@ const p=new THREE.Vector3(), q=new THREE.Quaternion(), s=new THREE.Vector3(), up
 const place=(x:number,y:number,z:number,angle=0,sx=1,sy=sx,sz=sx)=>new THREE.Matrix4().compose(p.set(x,y,z),q.setFromAxisAngle(up,angle),s.set(sx,sy,sz))
 
 export function arredo(ground:Ground,mobile=false) {
-  const group=new THREE.Group(), obstacles:Obstacle[]=[], vr=random(7121)
+  const group=new THREE.Group(), obstacles:Obstacle[]=[]
   const lambert=(extra:THREE.MeshLambertMaterialParameters={})=>new THREE.MeshLambertMaterial({ color:0xffffff, ...extra })
   const box=new THREE.BoxGeometry(1,1,1).translate(0,.5,0)
   const cylinder=new THREE.CylinderGeometry(1,1,1,8).translate(0,.5,0)
-  const solids:{ m:THREE.Matrix4, color:THREE.Color }[]=[], posts:{ m:THREE.Matrix4, color:THREE.Color }[]=[], plants:Plant[]=[]
+  const solids:{ m:THREE.Matrix4, color:THREE.Color }[]=[], posts:{ m:THREE.Matrix4, color:THREE.Color }[]=[]
 
   // Wall lamps: opal globe, 0.50 m, on a black bracket that leaves the wall below it and curls up under the glass, 3.2 m above the street.
   const globes:{ m:THREE.Matrix4 }[]=[], brackets:{ m:THREE.Matrix4 }[]=[]
@@ -108,15 +106,7 @@ export function arredo(ground:Ground,mobile=false) {
   // Benches of pale travertine, 2.0 x 0.45 x 0.5 m.
   for (const [x,z,h] of BENCHES) solids.push({ m:place(x,ground(x,z),z,Math.PI/2-h*Math.PI/180,2,.45,.5), color:hex('#d6ccb5') })
 
-  // Young street trees on stakes, purple-leaved: the game's own broadleaf, tinted dark purple-red.
-  for (const [x,z] of YOUNG) {
-    const y=ground(x,z)
-    const tree=plant(x,y-.1,z,kinds.broadleaf,40+Math.floor(vr()*8),vr,.5)
-    const c=new THREE.Color('#7d4a5c').multiplyScalar(.85+vr()*.3)
-    tree[7]=c.r; tree[8]=c.g; tree[9]=c.b
-    plants.push(tree)
-    posts.push({ m:place(x+.12,y,z,0,.03,2.6,.03), color:hex('#4a3c30') })
-  }
+  group.add(...alberelli(ground,mobile))
 
   // Café umbrellas, ivory squares of 4 m on a black pole.
   const canopies:{ m:THREE.Matrix4, color:THREE.Color }[]=[]
@@ -137,7 +127,6 @@ export function arredo(ground:Ground,mobile=false) {
 
   group.add(instances('Arredo, volumi',box,lambert(),solids))
   group.add(instances('Arredo, pali e tronchi',cylinder,lambert(),posts))
-  addPlants(plants)
   group.add(instances('Bracci dei lampioni',bracket(mobile),lambert({ color:0x26282a }),brackets))
   group.add(instances('Lampade a globo',new THREE.SphereGeometry(1,mobile?7:12,mobile?5:8),lambert({ color:0xf5f0e2, emissive:0x4a4638 }),globes))
   group.add(instances('Ombrelloni',new THREE.ConeGeometry(1,1,4,1).translate(0,.5,0),lambert({ side:THREE.DoubleSide }),canopies))

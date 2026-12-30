@@ -31,6 +31,12 @@ Con le due foto dell’8 marzo 2026 raddrizzate sui muri, la piazza ha ora i suo
 - **Case pesca, corallo e gialla a nord-est**: tre case affiancate, di 2, 3 e 2 piani sopra i negozi. Muri e confini cadono circa 2 m a est della sagoma EUBUCCO, e la casa pesca prosegue almeno 2 m oltre il suo spigolo. Piani e gronde sono misurati sulla foto e tornano con il LiDAR (15, 20 e 14 m).
 - **Casa crema d’angolo e palazzo a balconi curvi a sud-est**: la prima è lunga circa 16 m, con bugne agli spigoli; il numero dei petali del secondo è stimato.
 
+## Ettore e Andromaca
+
+La statua era troppo grande: 2,6 m di figura su uno zoccolo di 0,75 m. La *Guida* di Le Pera dà 230 × 124 × 94 cm. Nella foto `kennedy-torre` lo zoccolo è 0,28 della figura senza lancia e 0,26 con la lancia. L’ortofoto del 2024 mostra la statua al centro del disco chiaro (raggio 3,42 m) e uno zoccolo di circa 1,3 m.
+
+Con il disco come riferimento la camera della foto sta a (−492,7, −1224,7), 2,7 m più vicina di quanto stimato prima, con fov 38,3° e azimut 182,8°. A quella distanza la figura è alta 2,1 m, con la lancia 2,3 come nella guida, e lo zoccolo misura 0,60 × 1,3 × 0,9 m. Al variare della focale lo zoccolo resta fra 0,58 e 0,62 m. **Misurati:** altezza, posizione e lato lungo dello zoccolo. **Stimati:** il lato corto (0,9–1,0 m) e il retro della figura.
+
 ## LiDAR
 Gronda e tetto di ogni palazzo vengono dal LiDAR 2009-2014: gli edifici sono 3-4 m più alti di quanto stimato dalle sagome. Il cortile aperto del palazzo della Farmacia e quelli del blocco 6c28 sono ritagliati dal rilievo. Scarto del gioco: mediana +0,05 m, medio 1,80 m. Il giardino pensile (`giardino-pensile`) ha mediana +0,28 m e medio 2,56 m: nel LiDAR ci sono le chiome sul tetto.
 

@@ -74,20 +74,50 @@ export function dettagli(ground: Ground, mobile = false) {
     box(k, 'grey', w, 0, w.length, 0, .14, 0, .5)
   }
 
-  // Palazzo giallo: white canopies over the balconies of the top floor.
+  // Palazzo giallo: cream piers between the columns of balconies, white canopies over the top ones.
   {
-    const p = find('Palazzo giallo'), w = front(p, ground), rows = p.sides![Number(Object.entries(p.sides!).find(([, s]) => !s.blank && !s.rear)![0])].rows!
-    const bay = w.length / rows[0].length, e = top(p)
-    ;[...rows[0]].forEach((c, i) => { if (c === 'B') box(k, 'white', w, (i + .5) * bay - Math.min(1.4, bay * .56), (i + .5) * bay + Math.min(1.4, bay * .56), 0, 1.6, e - .3, e) })
+    const p = find('giallo con logge, Corso'), w = wall(p, 0, ground), e = top(p)
+    const middles = bays(w, p.sides![0].rows![0], p.sides![0].bayWidths).filter(b => b.kind === 'B').map(b => b.middle)
+    for (const s of [...middles.map(c => c - 2.22), middles.at(-1)! + 2.22]) box(k, 'cream', w, s - .62, s + .62, 0, .42, p.ground, e - .1)
+    for (const c of middles) box(k, 'white', w, c - 1.75, c + 1.75, 0, 1.5, e - .1, e + .12)
+    // Door to the terrace and flue, on the blind wall above it.
+    const south = wall(p, 1, ground), foot = p.ground + 2 * p.floor + .3, length = e + 1.9 - foot
+    panel(k, 'white', south, [[2.1, foot], [3.7, foot], [3.7, foot + 2.4], [2.1, foot + 2.4]], .03)
+    panel(k, 'door', south, [[2.2, foot], [3.6, foot], [3.6, foot + 2.3], [2.2, foot + 2.3]], .05)
+    k.add('flue', new THREE.CylinderGeometry(.11, .11, length, mobile ? 6 : 10), new THREE.Matrix4().makeTranslation(...south.at(.65, .2, foot + length / 2)))
   }
 
-  // Soletta bianca: tall tapered white blades between the bays, green BNL sign on the blind south wall.
+  // Its terrace over the corner loggia: white frame of the loggia, floor slab, zigzag railing.
   {
-    const p = find('Soletta'), w = front(p, ground), bays = 4, e = top(p)
-    for (let i = 0; i <= bays; i++) blade(k, 'white', w, i * w.length / bays, .2, [[0, p.ground], [1.2, p.ground], [.25, e], [0, e]])
-    const south = front(p, ground, true), near = south.at(0, 0, 0)[0] < south.at(south.length, 0, 0)[0] ? 0 : south.length
-    const s0 = near === 0 ? .8 : south.length - 4.2
-    panel(k, 'green', south, [[s0, 3.4], [s0 + 3.4, 3.4], [s0 + 3.4, 4.4], [s0, 4.4]], .05)
+    const p = find('giallo con logge, Corso (est) (corpo 2)'), corso = wall(p, 0, ground), lane = wall(p, 1, ground), e = top(p), y = e + .3
+    box(k, 'white', lane, -.02, .33, 0, .06, p.ground + p.floor, e)
+    box(k, 'white', lane, -.1, lane.length, -.05, .12, e - .12, y)
+    box(k, 'white', corso, 0, corso.length + .1, -.05, .1, e - .02, y)
+    for (const [w, end] of [[corso, corso.length], [lane, 6.2]] as [Wall, number][]) {
+      for (const h of [.08, .98]) box(k, 'rails', w, 0, end, -.03, .02, y + h, y + h + .04)
+      const n = Math.round(end / (mobile ? .8 : .3)), d = end / n
+      for (let i = 0; i < n; i++) {
+        const [a, b] = i % 2 ? [y + .1, y + .98] : [y + .98, y + .1]
+        k.face('rails', [w.n[0], 0, w.n[1]], w.at(i * d, 0, a), w.at(i * d + .05, 0, a), w.at((i + 1) * d + .05, 0, b), w.at((i + 1) * d, 0, b))
+      }
+    }
+  }
+
+  // Soletta bianca: two cages of concrete in front of the balconies, a sail-shaped blade per floor at both ends.
+  {
+    const p = find('Soletta bianca'), w = wall(p, 5, ground), e = top(p), widths = p.sides![5].bayWidths!
+    const edges = widths.reduce((t, x) => [...t, t.at(-1)! + x * w.length / 50.96], [0])
+    for (const [first, last] of [[3, 6], [10, 13]]) {
+      for (const i of [first, last]) for (let f = 0; f < p.floors; f++) {
+        const y = p.ground + f * p.floor
+        blade(k, 'concrete', w, edges[i], .28, [[.25, y - .16], [1.32, y - .16], [1.32, y + p.floor - .16], [.8, y + p.floor - .16], [.25, y + 1.05]])
+      }
+      for (let i = first + 1; i < last; i++) box(k, 'concrete', w, edges[i] - .17, edges[i] + .17, 1.02, 1.32, p.ground - .16, e)
+      box(k, 'concrete', w, edges[first] - .14, edges[last] + .14, 0, 1.36, e - .16, e + .12)
+    }
+    // The shop on the corner: a green board on the blind flank.
+    const south = wall(p, 6, ground)
+    panel(k, 'green', south, [[1.4, 3.35], [5, 3.35], [5, 3.95], [1.4, 3.95]], .09)
   }
 
   // Casa di mattoni: sandy masonry on the flank, an exposed brick patch near the corner.
@@ -116,7 +146,7 @@ export function dettagli(ground: Ground, mobile = false) {
 
   // Palazzo bianco d'angolo: green undersides of the balconies of the second floor.
   {
-    const p = find('Palazzo bianco'), w = front(p, ground), n = p.sides![Number(Object.keys(p.sides!)[0])].rows![0].length
+    const p = find('Palazzo bianco'), w = wall({ ...p, ring: [p.ring[1], p.ring[3], p.ring[4], p.ring[0]] }, 0, ground), n = p.sides![1].rows![0].length
     const bay = w.length / n, y = p.ground + p.floor - .145, half = Math.min(1.25, bay * .44)
     for (let i = 0; i < n; i++) {
       const c = (i + .5) * bay
@@ -198,6 +228,11 @@ export function dettagli(ground: Ground, mobile = false) {
     pluviali: paint(0x4a3a34, 'smooth'),
     zoccolo: paint(0xb3a998, 'smooth'),
     white: paint(0xf2f3ef, 'smooth'),
+    cream: paint(0xe9e1cb),
+    concrete: paint(0xdcdad2),
+    rails: paint(0xc3c4bf, 'smooth'),
+    door: paint(0x4d4a45, 'smooth'),
+    flue: paint(0xaeb4b8, 'smooth'),
     grey: paint(0x8d9194, 'smooth'),
     brick: paint(0xb4714f),
     glass: paint(0xa9bcc1, 'smooth'),

@@ -140,33 +140,70 @@ const block: Block = {
       roof: { kind: 'hip', color: '#a5614b', pitch: 0.12, over: 0.55 },
     },
     // ---- 181df4ce7988456d-0
+    // Foto `xi-settembre-alberi`, 23 aprile 2024: due nastri di finestre fra fasce salmone, spigolo di metallo grigio. LiDAR: tetto a 12 m.
+    // Stimato: il fronte sul Corso, che in foto è di taglio.
     {
-      name: 'Edificio basso (181d)',
+      name: 'Palazzina salmone a nastri di finestre (181d)',
       ring: [[-418.46, -963.34], [-415.36, -953.46], [-413.62, -953.92], [-392.08, -959.68], [-394.89, -969.77]],
-      ground: 4.5, floor: 3.64, floors: 2, bay: 3.4,
-      look: { wall: '#d8ccb4', trim: '#e8dfca', base: '#cfc3a8', rustic: false, shutters: null, blind: '#d6d0c0', rail: 'iron', railColor: '#26231f', awning: null },
-      sides: { 0: { rows: ['WWW', 'WWW', 'WWW'], shops: 'SPS' }, 1: { rear: true }, 2: { rear: true }, 3: { rear: true } },
-      roof: { kind: 'gable', color: '#c9ccd0', pitch: 0.2, over: 0.5 },
+      ground: 4.1, floor: 3.65, floors: 2,
+      look: { wall: '#dba079', trim: '#d9c3a8', base: '#77797a', shutters: null, glass: '#4d5a60', frames: '#33383b', sill: 1, head: 2.25, reveal: .3, awning: null },
+      sides: { 0: { rows: ['WWW'], openingWidths: [3.2, 3.2, 3.2], shops: 'SPS' }, 1: { run: 2, rows: ['WWWWWW'], openingWidths: [3.55, 3.55, 3.55, 3.55, 3.55, 3.55], shops: 'SS....' }, 3: { rear: true }, 4: { rear: true } },
+      roof: { kind: 'flat', color: '#b9bcbf', attic: .6 },
     },
     // ---- 7271d4e853ea428d-0
+    // Foto `corso-luigino` (senza data, prima del MAB): due file di balconi su cinque campate, terzo piano solo a nord dietro un terrazzo; il LiDAR conferma le due altezze.
+    // Salmone-arancio indicato dalla verifica; il valore è quello letto sulla palazzina accanto (181d). Stimati i negozi e gli altri lati.
     {
-      name: 'Palazzo giallo con cortile (7271)',
+      name: 'Palazzo salmone con cortile (7271)',
       ring: [[-427.13, -993.33], [-420.3, -968.38], [-384.26, -978.37], [-391.36, -1003.23]],
       holes: [[[-401.77, -990.13], [-399.95, -984.29], [-410.92, -981.36], [-412.78, -987.34]]],
-      ground: 4.8, floor: 2.82, floors: 4, bay: 4.4,
-      look: { wall: '#dcc28a', trim: '#ebe0c8', base: '#cfc3a8', rustic: false, shutters: null, hood: false, rail: 'iron', railColor: '#26231f', awning: null, bands: true, blind: '#cfc6b2' },
-      sides: { 0: { rows: ['BBBBBBB', 'BBBBBBB', 'WWWWWWW', 'WWWWWWW'], shops: 'SSSPSSS' }, 2: { rear: true } },
-      roof: { kind: 'hip', color: '#b4684c', pitch: 0.12, over: 0.8 },
+      ground: 4.5, floor: 4.05, floors: 2, bay: 4.4,
+      look: { wall: '#dfa27c', trim: '#ebe0c8', base: '#d5cab2', rustic: true, shutters: null, hood: true, rail: 'iron', railColor: '#26231f', awning: null, bands: true, blind: '#8d6f58' },
+      sides: { 0: { rows: ['BBBBB'], shops: 'SSPSS', brackets: true }, 1: { rows: ['WWWWWWWW'], shops: 'S..WWWWW' }, 2: { rear: true } },
+      roof: { kind: 'hip', color: '#b4684c', pitch: 0.25, over: 0.8 },
+    },
+    {
+      name: 'Terzo piano arretrato del palazzo salmone (7271)',
+      ring: [[-427.13, -993.33], [-423.34, -979.47], [-417.55, -981.05], [-414.52, -969.98], [-384.26, -978.37], [-391.36, -1003.23]],
+      holes: [[[-401.77, -990.13], [-399.95, -984.29], [-410.92, -981.36], [-412.78, -987.34]]],
+      from: 12.6, ground: 0, floor: 3.3, floors: 1, bay: 4.4,
+      look: { wall: '#dfa27c', trim: '#ebe0c8', shutters: null, rail: 'iron', railColor: '#26231f', blind: '#8d6f58' },
+      sides: { 0: { rows: ['CCC'], balconyOut: .85 }, 1: { rear: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true } },
+      roof: { kind: 'hip', color: '#b4684c', pitch: 0.12, over: 0.7 },
     },
     // ---- eb5ff36ed9524ef4-0
     {
       name: 'Palazzo giallo con cantonale a bugne (eb5f)',
-      ring: [[-435.02, -1023.3], [-428.45, -998.77], [-384.06, -1011.27], [-388.39, -1028.64], [-384.94, -1029.71], [-386.58, -1034.9]],
-      holes: [[[-403.89, -1021.65], [-401.71, -1013.07], [-405.0, -1012.11], [-405.6, -1014.25], [-421.01, -1009.74], [-423.0, -1017.06]]],
-      ground: 4.8, floor: 3.14, floors: 4, bay: 4.6,
+      ring: [[-435.02, -1023.3], [-428.45, -998.77], [-415.23, -1002.49], [-417.41, -1010.79], [-421.01, -1009.74], [-423, -1017.06], [-419.29, -1017.95], [-421.55, -1026.52]],
+      ground: 4.8, floor: 3.05, floors: 3, bay: 4.6,
       look: { wall: '#dbb452', trim: '#d9d2c0', brackets: true, base: '#d3b25a', rustic: false, quoins: '#d9d2c0', shutters: null, blind: '#8a6a3a', hood: false, rail: 'iron', railColor: '#26231f', awning: null, bands: false },
-      sides: { 0: { rows: ['BBBBBB', 'BBBBBB', 'WWWWWW', 'WWWWWW'], shops: 'SSSPSS' }, 2: { rear: true }, 3: { rear: true } },
-      roof: { kind: 'hip', color: '#b4684c', pitch: 0.3, over: 0.8 },
+      sides: { 0: { rows: ['BBBBBB', 'BBBBBB', 'WWWWWW'], shops: 'SSSPSS' }, 2: { blank: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { blank: true } },
+      roof: { kind: 'hip', color: '#b4684c', pitch: 0.25, over: 0.8 },
+    },
+    // Dal LiDAR: attorno alla corte due ali a 17-18 m, oltre la corte un corpo a 21 m e uno a 18. Nessuna foto: finestre e tinte stimate.
+    {
+      name: 'Ali sulla corte (eb5f)',
+      ring: [[-403.53, -1030.84], [-421.55, -1026.52], [-419.29, -1017.95], [-403.89, -1021.65], [-401.71, -1013.07], [-405, -1012.11], [-405.6, -1014.25], [-417.41, -1010.79], [-415.23, -1002.49], [-397.39, -1007.51]],
+      ground: 4.6, floor: 3.2, floors: 4, bay: 4.6,
+      look: { wall: '#d9bb8d' },
+      sides: { 1: { blank: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { blank: true }, 9: { blank: true } },
+      roof: { kind: 'hip', color: '#b4684c', pitch: 0.25, over: 0.5 },
+    },
+    {
+      name: 'Corpo alto oltre la corte (eb5f)',
+      ring: [[-397.39, -1007.51], [-388.73, -1009.95], [-394.77, -1032.93], [-403.53, -1030.84]],
+      ground: 4.6, floor: 3.2, floors: 5, bay: 4.4,
+      look: { wall: '#d9bb8d' },
+      sides: { 1: { blank: true }, 3: { blank: true } },
+      roof: { kind: 'hip', color: '#b4684c', pitch: 0.12, over: 0.5 },
+    },
+    {
+      name: 'Corpo a est (eb5f)',
+      ring: [[-388.73, -1009.95], [-384.06, -1011.27], [-388.39, -1028.64], [-384.94, -1029.71], [-386.58, -1034.9], [-394.77, -1032.93]],
+      ground: 4.6, floor: 3.3, floors: 4, bay: 4.6,
+      look: { wall: '#c6c2b0' },
+      sides: { 1: { rear: true }, 2: { rear: true }, 3: { rear: true }, 5: { blank: true } },
+      roof: { kind: 'flat', color: '#9a9a98' },
     },
     // ---- 4d5271d1fc8c4a06-0
     {
@@ -496,20 +533,36 @@ const block: Block = {
       roof: { kind: 'hip', color: '#b4684c', pitch: 0.12, over: 0.7 },
     },
     // ---- 1f5373ebe2514dfd-0
+    // Foto `xi-settembre-alberi`, 23 aprile 2024: terracotta sopra un piano terra di pietra chiara a fasce, aperture rettangolari e un solo portone ad arco sulla piazza.
+    // Campate misurate sul fronte del Corso e in parte su quello della piazza, dove gli alberi coprono i piani alti (stimati). LiDAR: gronda a 17,7 m.
     {
-      name: 'Palazzo con piano terra in pietra ad archi (Vodafone, TIM)',
-      ring: [[-433.41, -963.33], [-441.57, -990.34], [-442.4, -993.08], [-444.93, -995.2], [-454.5, -983.78], [-450.02, -984.34], [-446.46, -973.75], [-451.95, -972.11], [-455.29, -982.83], [-459.06, -978.34], [-460.5, -980.57], [-461.77, -982.6], [-459.71, -977.99], [-460.72, -977.66], [-458.39, -969.95], [-457.58, -970.26], [-455.61, -964.99], [-456.76, -964.53], [-454.47, -956.97]],
-      ground: 5, floor: 3.22, floors: 4, bay: 3.6,
-      look: { wall: '#d8c59c', trim: '#e8ddc0', base: '#9b988f', rustic: true, shutters: null, hood: false, rail: 'iron', railColor: '#26231f', awning: null, bands: true, blind: '#cfc6b2' },
-      sides: { 0: { run: 3, rows: ['BBBBBBBBB', 'BBBBBBBBB', 'WWWWWWWWW', 'WWWWWWWWW'], shops: 'AAGAAPAAG' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { rear: true }, 8: { rear: true }, 9: { rear: true }, 10: { rear: true }, 11: { rear: true }, 12: { rear: true }, 13: { rear: true }, 15: { rear: true }, 16: { rear: true }, 17: { rear: true }, 18: { rear: true } },
+      name: 'Palazzo terracotta sulla piazza (1f53)',
+      ring: [[-433.41, -963.33], [-438.33, -979.6], [-447.5, -976.83], [-446.46, -973.75], [-451.95, -972.11], [-455.29, -982.83], [-459.06, -978.34], [-460.5, -980.57], [-461.77, -982.6], [-459.71, -977.99], [-460.72, -977.66], [-458.39, -969.95], [-457.58, -970.26], [-455.61, -964.99], [-456.76, -964.53], [-454.7, -956.3]],
+      ground: 4.6, floor: 4.28, floors: 3, heights: [3.8, 3.95, 5.1], bay: 4.4,
+      look: { wall: '#de8258', trim: '#eaddc3', base: '#dccfb3', rustic: true, front: 3.4, shutters: '#5a5b5f', hood: true, sill: .6, head: 3.15, rail: 'iron', railColor: '#26231f', awning: null, bands: true, brackets: true },
+      sides: {
+        0: { rows: ['BWWW', 'BWWB', 'WWWW'], bayWidths: [4.2, 4, 4, 4.8], shops: 'SSSS' },
+        1: { blank: true },
+        ...Object.fromEntries(Array.from({ length: 13 }, (_, i) => [i + 2, { rear: true }])),
+        15: { rows: ['.WBWB.', '.WWWB.', '.WWWW.'], bayWidths: [2.2, 4.6, 4.6, 4.6, 4.6, 1.7], shops: '.SQSS.' },
+      },
+      roof: { kind: 'hip', color: '#b4684c', pitch: 0.2, over: 1 },
+    },
+    // Stessa foto: cinque piani gialli, due colonne di balconi con parapetto pieno. LiDAR: gronda a 19,1 m.
+    {
+      name: 'Casa gialla stretta con balconi pieni (1f53)',
+      ring: [[-438.33, -979.6], [-441.57, -990.34], [-442.4, -993.08], [-444.93, -995.2], [-454.5, -983.78], [-450.02, -984.34], [-447.5, -976.83]],
+      ground: 4, floor: 3.78, floors: 4, bay: 3.6,
+      look: { wall: '#d3ab5c', trim: '#e4d8ba', base: '#cfc3a8', shutters: null, hood: false, rail: 'solid', railColor: '#dcd6c6', awning: null, blind: '#cfc6b2' },
+      sides: { 0: { run: 3, rows: ['.BWBW'], bayWidths: [.7, 4.8, 5, 4, 2.9], shops: '.SPSS' }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { blank: true } },
       roof: { kind: 'hip', color: '#b4684c', pitch: 0.2, over: 0.8 },
     },
     {
       name: 'Corpi retrostanti (1f53)',
-      ring: [[-487.19, -969.05], [-479.91, -947.98], [-433.41, -963.33], [-454.47, -956.97], [-456.76, -964.53], [-461.78, -962.54], [-463.57, -967.98], [-458.39, -969.95], [-460.72, -977.66]],
+      ring: [[-487.19, -969.05], [-479.91, -947.98], [-454.7, -956.3], [-456.76, -964.53], [-461.78, -962.54], [-463.57, -967.98], [-458.39, -969.95], [-460.72, -977.66]],
       ground: 4.6, floor: 3.75, floors: 4, bay: 5.0,
       look: { wall: '#cdb79a' },
-      sides: { 0: { rear: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { rear: true }, 8: { rear: true } },
+      sides: { 0: { rear: true }, 2: { rear: true }, 3: { rear: true }, 4: { rear: true }, 5: { rear: true }, 6: { rear: true }, 7: { rear: true } },
       roof: { kind: 'hip', color: '#9b5a4a', pitch: 0.12, over: 0.7 },
     },
     {

@@ -1,4 +1,6 @@
 import type { Ground } from '../geo.ts'
+import * as THREE from 'three'
+import { poster } from '../places/ovest/insegne.ts'
 import { Kit, frame, paint, type P2, type P3 } from '../places/kit.ts'
 import { lift, roofPlanes } from '../roofs.ts'
 import block from './centro.ts'
@@ -138,9 +140,9 @@ function wedges(k: Kit, ground: Ground) {
   }
 }
 
-/** Coloured signs seen in the photos: H&M blades, the blue CEPU board, the blue band of the insurance office. */
+/** Coloured signs seen in the photos: H&M blades, the blue CEPU board. */
 function signs(k: Kit, ground: Ground) {
-  const red = named('Palazzo rosso e bianco'), orange = named('Palazzo arancio (AXA)')
+  const red = named('Palazzo rosso e bianco')
   const level = mean(red, ground), len = (p: Palazzo) => Math.hypot(p.ring[1][0] - p.ring[0][0], p.ring[1][1] - p.ring[0][1])
   const side = (p: Palazzo): P2 => [-(p.ring[1][1] - p.ring[0][1]) / len(p), (p.ring[1][0] - p.ring[0][0]) / len(p)]
   const board = (p: Palazzo, m: string, s0: number, s1: number, y0: number, y1: number, lift: number) =>
@@ -152,9 +154,28 @@ function signs(k: Kit, ground: Ground) {
   board(red, 'red', len(red) - 0.5, len(red) - 0.1, level + 3.2, level + 4.0, 0.2)
   // CEPU on the second floor, above the second window.
   board(red, 'blue', door - 0.75, door + 0.75, level + red.ground + red.floor + 2.65, level + red.ground + red.floor + 3.5, 0.1)
-  // Blue band of the insurance office on the balconies of the first floor.
-  const l2 = len(orange)
-  board(orange, 'blue', l2 * 0.12, l2 * 0.62, mean(orange, ground) + orange.ground + 0.15, mean(orange, ground) + orange.ground + 0.8, 1.12)
+}
+
+/** Blue band of an insurance office across two balconies of the first floor of the orange palazzo, with an invented name. */
+function band(group: THREE.Group, ground: Ground, mobile: boolean) {
+  const p = named('Palazzo arancio (AXA)'), a = p.ring[0], b = p.ring[1], l = Math.hypot(b[0] - a[0], b[1] - a[1])
+  const out: P2 = [-(b[1] - a[1]) / l, (b[0] - a[0]) / l], floor = mean(p, ground) + p.ground, middle = 8.3, long = 6.3, high = .72
+  const write = (g: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, width: number) => {
+    g.font = `bold ${Math.floor(size)}px sans-serif`
+    g.fillText(text, x, y, width)
+  }
+  const board = (s: number, y: number, w: number, h: number, lift: number, key: string, pixels: number, draw: Parameters<typeof poster>[8]) =>
+    poster(group, point(p, 0, s, lift), out, y, w, h, key, '#1f438c', (g, W, H) => {
+      g.fillStyle = '#eef1f6'; g.textAlign = 'center'; g.textBaseline = 'middle'
+      draw(g, W, H)
+    }, pixels)
+  board(middle, floor + .72, long, high, 1.16, 'fascia-assicurazioni', mobile ? 512 : 1000, (g, W, H) => {
+    for (const x of [.23, .77]) write(g, 'ASSICURAZIONI & RISPARMIO', W * x, H * .66, H * .4, W * .38)
+  })
+  board(middle, floor + .8, .95, 1, 1.2, 'fascia-marchio', mobile ? 96 : 192, (g, W, H) => {
+    write(g, 'GELSO', W / 2, H * .7, H * .32, W * .88)
+    g.beginPath(); g.arc(W / 2, H * .32, H * .15, 0, 7); g.fill()
+  })
 }
 
 export function details(ground: Ground, mobile = false) {
@@ -164,7 +185,9 @@ export function details(ground: Ground, mobile = false) {
   corner(k, ground)
   wedges(k, ground)
   signs(k, ground)
-  return k.build({
+  const group = k.build({
     stone: paint(0xe3dcc8), dark: paint(0x2c3136, 'smooth'), frame: paint(0x3a2c25, 'smooth'), shutter: paint(0x2a2522, 'smooth'), grey: paint(0x5d646a, 'roof'), red: paint(0xc7242b, 'smooth'), blue: paint(0x234f9b, 'smooth'),
   })
+  band(group, ground, mobile)
+  return group
 }
