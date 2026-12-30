@@ -1,13 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, statSync } from 'node:fs'
+import { gunzipSync } from 'node:zlib'
 import * as THREE from 'three'
 import { valleyTile } from '../src/areas.ts'
 import { horizon, horizonLayer, mountains, openRing } from '../src/orizzonte.ts'
 
 const data=new URL('../public/data/',import.meta.url), read=name=>readFileSync(new URL(name,data))
-const bytes=read('orizzonte.bin'), ring=openRing(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length))
-const {positions:p,index,sides,lamps}=ring, at=i=>[p[3*i],p[3*i+1],p[3*i+2]]
+const bytes=gunzipSync(read('orizzonte.bin')), ring=openRing(bytes)
+const {positions:p,index,sides,houses}=ring, at=i=>[p[3*i],p[3*i+1],p[3*i+2]]
 const valley=new Int16Array(new Uint8Array(read('valley.bin')).buffer), columns=valleyTile.width/30+1
 const [west,east]=[-1,1].map(s=>valleyTile.x+s*valleyTile.width/2), [north,south]=[-1,1].map(s=>valleyTile.z+s*valleyTile.depth/2)
 function ground(x,z) {
@@ -21,10 +22,11 @@ test('L’orizzonte sta nel bilancio del telefono',()=>{
   assert.equal(sides.length,4)
   assert.equal(sides.reduce((sum,[,count])=>sum+count,0),index.length)
   assert.ok(index.every(i=>i<p.length/3))
-  assert.ok(lamps.length/3>500 && lamps.length/3<=2000)
+  assert.ok(houses.length/4>5000 && houses.length/4<=13000)
+  for (let i=0;i<houses.length;i+=4) assert.ok(Math.abs(houses[i+3])>=6 && Math.abs(houses[i+3])<=40 && houses[i+1]>0)
   const load=['orizzonte.bin','telefono/orizzonte.ktx2','telefono/orizzonte-rilievo.ktx2'].reduce((sum,name)=>sum+statSync(new URL(name,data)).size,0)
   assert.ok(load<=600000,String(load))
-  assert.throws(()=>openRing(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length-6)),/incompleto/)
+  assert.throws(()=>openRing(bytes.subarray(0,-6)),/incompleto/)
 })
 
 test('L’anello parte dal bordo della valle, alla stessa quota, con un muro che chiude le fessure',()=>{
@@ -123,7 +125,7 @@ test('La camera del gioco disegna solo i lati inquadrati, le ombre nessuno',()=>
   const seen=(heading,pitch=0)=>{
     camera.position.set(-900,400,-2000)
     camera.rotation.set(pitch*Math.PI/180,-heading*Math.PI/180,0,'YXZ')
-    all.update(camera,0,true)
+    all.update(camera,0,900,true)
     return all.group.children.filter(m=>m.isMesh && m.visible).length
   }
   for (let heading=0;heading<360;heading+=15) assert.ok(seen(heading)>=1 && seen(heading)<=3,`${heading}: ${seen(heading)}`)

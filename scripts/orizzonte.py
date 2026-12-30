@@ -16,6 +16,7 @@ of the valley: a texel is as wide as it looks from there. docs/orizzonte.md desc
 
 from __future__ import annotations
 
+import gzip
 import json
 import math
 import ssl
@@ -390,6 +391,7 @@ def picture(half: int, step: int) -> np.ndarray:
 
 WIDTH, HEIGHT = 4096, 1024
 WOOD = np.array([.05, .09, .031])  # the woods of valley.webp
+BEECH = np.array([.088, .083, .05])  # branches and buds
 HOUSE = np.array([.33, .235, .165])  # tiles, and plaster in the light
 LUMA = np.array([.2126, .7152, .0722])
 
@@ -523,9 +525,11 @@ def draw_colour() -> None:
     raw *= (np.minimum(1, (.13 / raw.max(-1)) ** .6))[..., None]
     image = np.exp((np.log(raw) - mean) @ matrix.T + target)
     bright = image @ LUMA
-    # The beeches of May come out of the correction for the slopes greener than any wood of the valley.
-    lush = np.clip((image[..., 1] / image[..., 0] - 1.75) / 1.2, 0, .6)
-    image += lush[..., None] * (bright[..., None] * WOOD / (WOOD @ LUMA) - image)
+    # The greenest woods of May are beech and chestnut. On 22 April, the day of the game, the higher ones have not put out their leaves.
+    lush = np.clip((image[..., 1] / image[..., 0] - 1.6) / .9, 0, .8)
+    bare = np.clip((unwrap([(step, tinitaly(half, step)[..., None]) for half, step in PICTURES], WIDTH, HEIGHT, nodes=True) - 750) / 450, 0, 1)
+    tint = WOOD + bare * (BEECH - WOOD)
+    image += lush[..., None] * (bright[..., None] * tint / (tint @ LUMA)[..., None] - image)
     # Water is as dark as the woods here: it has no green to keep.
     image[..., 2] = np.minimum(image[..., 2], .75 * image[..., 1])
     image *= unwrap(hollows(), WIDTH, HEIGHT, nodes=True)
@@ -533,8 +537,14 @@ def draw_colour() -> None:
     rng, woody = np.random.default_rng(5), 1 - np.clip((bright - .07) / .07, 0, 1)
     grain = sum(g / g.std() for g in (gaussian_filter(rng.standard_normal(bright.shape), sigma) for sigma in ((.5, .7), (1.2, 1.7)))) / 2 ** .5
     image *= np.exp(grain * (.07 + .11 * woody))[..., None]
+    # At 10 m the villages are smears of roofs: under them the colour of the gardens around, over it the houses one by one, which show
+    # through behind those that src/orizzonte.ts draws.
     share, tone = houses()
-    image += share[..., None] * (HOUSE * tone[..., None] - image)
+    town = np.clip(gaussian_filter(share, 2) * 5, 0, .8)
+    free = 1 - town + 1e-3
+    around = np.stack([gaussian_filter(image[..., c] * free, 9) / gaussian_filter(free, 9) for c in range(3)], -1)
+    image += town[..., None] * (around - image)
+    image += (.8 * share)[..., None] * (HOUSE * tone[..., None] - image)
     out = Image.fromarray(encoded(image))
     out.save(DATA / "orizzonte.webp", quality=78, method=6)
     print("orizzonte.webp:", out.size, (DATA / "orizzonte.webp").stat().st_size // 1000, "kB")
@@ -556,24 +566,31 @@ def distance_to_valley(x: np.ndarray, z: np.ndarray) -> np.ndarray:
     return np.hypot(np.maximum(0, np.maximum(VALLEY[0] - x, x - VALLEY[2])), np.maximum(0, np.maximum(VALLEY[1] - z, z - VALLEY[3])))
 
 
-def lamps(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray, mark: np.ndarray, most: int = 1600) -> np.ndarray:
-    """Lights of the villages, for the night: one house in many, among those in sight, on the ground as the mesh draws it."""
+def villages(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray, mark: np.ndarray, most: int = 11000, lit: int = 1700) -> np.ndarray:
+    """The houses in sight nearest to the flight area, on the ground as the mesh draws it, as x, y, z and side. One in many has a light for
+    the night, also among those too far to be seen by day: its side is negative."""
     ground = np.full_like(heights, np.nan)
     rebuild(heights, points[triangles].astype(np.int64), ground)
-    x, z, _ = settlements().T
+    x, z, side = settlements().T
     column, row = np.rint((x - WORLD[0]) / STEP).astype(int), np.rint((z - WORLD[1]) / STEP).astype(int)
     seen = np.flatnonzero(binary_dilation(mark > 0, iterations=2)[row, column] & np.isfinite(ground[row, column]))
     # Houses near others stand along lit streets, the lonely ones less often.
     crowd = np.zeros((heights.shape[0] // 10 + 1, heights.shape[1] // 10 + 1))
     np.add.at(crowd, (row // 10, column // 10), 1)
     chance = np.sqrt(crowd[row[seen] // 10, column[seen] // 10])
-    chosen = seen[np.random.default_rng(17).choice(len(seen), min(most, len(seen)), replace=False, p=chance / chance.sum())]
-    print(f"  {len(chosen)} luci fra {len(seen)} case in vista")
-    return np.column_stack([x[chosen], ground[row[chosen], column[chosen]] + 6, z[chosen]])
+    lights = np.random.default_rng(17).choice(len(seen), lit, replace=False, p=chance / chance.sum())
+    kept, away = np.zeros(len(seen), bool), distance(x[seen], z[seen])
+    kept[np.argsort(away)[:most]] = True
+    print(f"  {most} case fino a {away[kept].max() / 1000:.1f} km, {lit} luci, fra {len(seen)} case in vista")
+    kept[lights] = True
+    side = np.clip(side[seen], 6, 40)
+    side[lights] *= -1
+    one = seen[kept]
+    return np.column_stack([x[one], ground[row[one], column[one]], z[one], side[kept]])
 
 
-def write_ring(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray, lights: np.ndarray) -> None:
-    """`openRing` in src/orizzonte.ts reads it: x and z in tens of metres, y in decimetres, triangles by side of the world."""
+def write_ring(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray, homes: np.ndarray) -> None:
+    """`openRing` in src/orizzonte.ts reads it."""
     place = np.column_stack([points[:, 0] * STEP + WORLD[0], heights[points[:, 1], points[:, 0]], points[:, 1] * STEP + WORLD[1]])
     # A wall under the border of the valley, facing it.
     x0, z0, x1, z1 = VALLEY
@@ -592,10 +609,10 @@ def write_ring(heights: np.ndarray, points: np.ndarray, triangles: np.ndarray, l
     middle = (place[triangles[:, 0]] + place[triangles[:, 1]] + place[triangles[:, 2]]) / 3
     side = np.select([middle[:, 2] <= z0, middle[:, 2] >= z1, middle[:, 0] >= x1], [0, 1, 2], 3)
     used, index = np.unique(triangles[np.argsort(side, kind="stable")], return_inverse=True)
-    packed = np.rint(np.concatenate([place[used], lights]) * (.1, 10, .1)).astype("<i2").ravel()
     counts = np.bincount(side, minlength=4)
-    body = np.array([len(used), len(lights), *counts], "<u4").tobytes() + packed.tobytes() + b"\0\0" * (len(packed) % 2)
-    (DATA / "orizzonte.bin").write_bytes(body + index.astype("<u2").tobytes())
+    packed = np.concatenate([np.rint(place[used] * (.1, 10, .1)).ravel(), np.rint(homes * (1 / 3, 10, 1 / 3, 10)).ravel()]).astype("<i2")
+    body = np.array([len(used), len(homes), *counts], "<u4").tobytes() + packed.tobytes() + b"\0\0" * (len(packed) % 2)
+    (DATA / "orizzonte.bin").write_bytes(gzip.compress(body + index.astype("<u2").tobytes(), 9, mtime=0))
     print("orizzonte.bin:", len(used), "vertici,", len(triangles), "triangoli, lati", counts, (DATA / "orizzonte.bin").stat().st_size // 1000, "kB")
 
 
@@ -613,7 +630,7 @@ def main() -> None:
         heights = surface()
         mark = visible(heights)
         points, triangles, _ = mesh(heights, mark)
-        write_ring(heights, points, triangles, lamps(heights, points, triangles, mark))
+        write_ring(heights, points, triangles, villages(heights, points, triangles, mark))
         write_profile(heights)
         draw_relief()
     draw_colour()

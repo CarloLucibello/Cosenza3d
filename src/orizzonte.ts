@@ -9,17 +9,25 @@ export const horizon={x:valleyTile.x, z:valleyTile.z, inner:5900, reach:78000}
 /** Only the camera of the player sees it: the passes that draw the shadow maps skip this layer. */
 export const horizonLayer=1
 
-/** `lamps` are the lights of the villages. */
-export type Ring={ positions:Float32Array, index:Uint16Array, sides:[start:number,count:number][], lamps:Float32Array }
+/** `houses` are x, y, z and side of those of the villages: negative where a light burns at night. */
+export type Ring={ positions:Float32Array, index:Uint16Array, sides:[start:number,count:number][], houses:Float32Array }
 
-/** Header of 32-bit words: vertices, lamps, then the triangles of each side. After it x and z in tens of metres, y in decimetres, and the corners. */
-export function openRing(file:ArrayBuffer):Ring {
-  const [vertices,lamps,...triangles]=new Uint32Array(file,0,6), numbers=3*(vertices+lamps), start=24+2*(numbers+(numbers&1))
-  const places=Float32Array.from(new Int16Array(file,24,numbers),(v,i)=>i%3===1?v/10:v*10), sides:Ring['sides']=[]
+/**
+ * Header of 32-bit words: vertices, houses, then the triangles of each side. After it the vertices, x and z in tens of metres and y in
+ * decimetres, the houses, in steps of three metres and in decimetres, and the corners of the triangles.
+ */
+export function openRing(file:Uint8Array):Ring {
+  const {buffer,byteOffset}=file.byteOffset%4?file.slice():file
+  const [vertices,count,...triangles]=new Uint32Array(buffer,byteOffset,6), numbers=3*vertices+4*count, start=24+2*(numbers+(numbers&1))
+  const packed=new Int16Array(buffer,byteOffset+24,numbers), sides:Ring['sides']=[]
   let from=0
-  for (const count of triangles) { sides.push([from,3*count]); from+=3*count }
+  for (const n of triangles) { sides.push([from,3*n]); from+=3*n }
   if (file.byteLength!==start+2*from) throw new Error('Orizzonte incompleto')
-  return {positions:places.slice(0,3*vertices),lamps:places.slice(3*vertices),index:new Uint16Array(file,start,from),sides}
+  return {
+    positions:Float32Array.from(packed.subarray(0,3*vertices),(v,i)=>i%3===1?v/10:v*10),
+    houses:Float32Array.from(packed.subarray(3*vertices),(v,i)=>i%2?v/10:v*3),
+    index:new Uint16Array(buffer,byteOffset+start,from),sides
+  }
 }
 
 const {x,z,inner,reach}=horizon, half=[valleyTile.width/2,valleyTile.depth/2]
@@ -92,36 +100,62 @@ export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture) {
     group.add(mesh)
     return {mesh,box}
   })
-  const points=new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(ring.lamps,3)), pixels={value:1}
-  const lights=new THREE.Points(points,new THREE.ShaderMaterial({
-    transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{night,pixels},
+  // A house of a village is a few pixels wide: a square that always faces the eye, tiles above and plaster below. At night some are lamps.
+  const homes=new THREE.BufferGeometry(), lens={value:1}, pixels={value:1}
+  homes.setAttribute('position',new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(ring.houses,4),3,0))
+  homes.setAttribute('side',new THREE.InterleavedBufferAttribute((homes.attributes.position as THREE.InterleavedBufferAttribute).data,1,3))
+  const villages=new THREE.Points(homes,new THREE.ShaderMaterial({
+    transparent:true,lights:true,uniforms:{...THREE.UniformsUtils.clone(THREE.UniformsLib.lights),night,lens,pixels,arrived},
     vertexShader:`
-      uniform float night, pixels;
-      varying vec3 shine;
+      #include <common>
+      #include <lights_pars_begin>
+      attribute float side;
+      uniform float night, lens, pixels;
+      varying vec3 wall, tiles;
+      varying float cover, lamp;
       void main() {
-        vec4 eye=modelViewMatrix*vec4(position,1.);
-        float away=length(eye.xyz), own=fract(dot(position.xz,vec2(.0371,.0213)));
-        shine=mix(vec3(1.,.62,.28),vec3(1.,.86,.66),own)*(.45+.9*own*own)*night*clamp(9000./away,.3,1.);
+        float own=fract(dot(position.xz,vec2(.0371,.0213))), other=fract(own*7.31), high=.5*abs(side)+4.5;
+        vec4 eye=viewMatrix*vec4(position+vec3(0.,.5*high,0.),1.);
+        float away=length(eye.xyz), size=lens*high/away, burns=side<0.?night:0.;
+        vec3 up=mat3(viewMatrix)*vec3(0.,1.,0.), seen=-eye.xyz/away, sun=vec3(0.), top=vec3(0.), sky=vec3(0.);
+        #if NUM_DIR_LIGHTS > 0
+          sun=directionalLights[0].color*max(0.,.2+.8*dot(seen,directionalLights[0].direction));
+          top=directionalLights[0].color*max(0.,dot(up,directionalLights[0].direction));
+        #endif
+        #if NUM_HEMI_LIGHTS > 0
+          sky=getHemisphereLightIrradiance(hemisphereLights[0],up);
+        #endif
+        wall=mix(vec3(.4,.31,.2),vec3(.47,.43,.37),other)*(.75+.4*own)*(sun+.7*sky)*RECIPROCAL_PI;
+        tiles=mix(vec3(.24,.115,.07),vec3(.27,.19,.13),own)*(top+sky)*RECIPROCAL_PI;
+        // A light of its own, the same from every side.
+        lamp=burns*(.45+.9*own*own)*clamp(9000./away,.3,1.);
         // Nearer than the ground they stand on, which the depth of the far distance cannot tell apart from them.
         eye.xyz*=.98;
         gl_Position=projectionMatrix*eye;
-        gl_PointSize=pixels*clamp(13000./away,1.,2.2);
+        gl_PointSize=max(max(size,pixels),burns*pixels*1.2*clamp(13000./away,1.,2.2));
+        // Smaller than a pixel, a house only tints it.
+        cover=max(min(1.,size*size/(gl_PointSize*gl_PointSize)),burns);
       }`,
     fragmentShader:`
-      varying vec3 shine;
+      uniform float arrived;
+      varying vec3 wall, tiles;
+      varying float cover, lamp;
       void main() {
-        gl_FragColor=vec4(shine*smoothstep(1.,.1,2.*length(gl_PointCoord-.5)),1.);
+        vec3 rgb=mix(tiles,wall,smoothstep(.3,.5,gl_PointCoord.y));
+        gl_FragColor=vec4(mix(rgb,vec3(1.,.74,.47)*lamp,min(1.,8.*lamp)),cover*arrived);
         #include <colorspace_fragment>
       }`
   }))
-  lights.name='Luci dei paesi'
-  lights.frustumCulled=false
-  lights.layers.set(horizonLayer)
-  group.add(lights)
+  villages.name='Paesi'
+  villages.frustumCulled=false
+  villages.layers.set(horizonLayer)
+  group.add(villages)
   let since:number|undefined
-  function update(camera:THREE.PerspectiveCamera,now:number,atOnce=false,pixelRatio=1) {
-    pixels.value=Math.max(1,1.2*pixelRatio)
-    lights.visible=night.value>.01
+  /** `height` is that of the picture, in pixels. */
+  function update(camera:THREE.PerspectiveCamera,now:number,height:number,atOnce=false) {
+    lens.value=.5*height*camera.projectionMatrix.elements[5]
+    // No smaller than a pixel of a screen of 540 lines.
+    pixels.value=Math.max(1,height/540)
     since??=atOnce?-Infinity:now
     if (arrived.value<1) {
       arrived.value=Math.min(1,(now-since)/700)
@@ -133,6 +167,6 @@ export function mountains(ring:Ring,land:THREE.Texture,relief:THREE.Texture) {
   }
   // Both programs are compiled before the group enters the scene.
   const samples=new THREE.Group()
-  samples.add(new THREE.Mesh(sides[0].mesh.geometry,steady),new THREE.Mesh(sides[0].mesh.geometry,fading),new THREE.Points(points,lights.material))
+  samples.add(new THREE.Mesh(sides[0].mesh.geometry,steady),new THREE.Mesh(sides[0].mesh.geometry,fading),new THREE.Points(homes,villages.material))
   return {group,samples,update}
 }
