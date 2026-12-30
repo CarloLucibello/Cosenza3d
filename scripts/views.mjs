@@ -115,6 +115,8 @@ export async function captureViews(out, views, { photographic=false }={}) {
         const measure=value==='prestazioni', shadows=!photographic && value.startsWith('ombre:')
         const query='?check=1'+(measure?'&dinamica':'&hud=0')+(photographic?timeQuery(value.scatto):timeQuery())
         if (playing!==query) {
+          // A page opened in the narrow window left by a portrait photograph would load the phone version.
+          if (photographic) await page.setViewportSize({width:1440,height:900})
           await page.goto(base+(photographic?'gioca.html':'')+query)
           await page.waitForFunction(()=>document.body.dataset.ready==='true')
           // Fix the wind before the first visit renders the shadows.
