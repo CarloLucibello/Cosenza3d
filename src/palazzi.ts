@@ -80,7 +80,7 @@ export function buildingLooks(data:Building[]) {
     const family=b.wall && built==='mattoni'?'fasce':built
     const tint=tintaStrada(b.ring), brick=family==='mattoni', hold=b.profile?.hold, card=new THREE.Color(b.profile?.wall??b.wall??'#e7deca')
     // Brick is only on the bays: the sides, gables, piers and parapets around it are of pale plaster.
-    if (brick && !hold) card.lerp(white,.45)
+    if (brick && !hold) card.lerp(white,.7)
     const declared='#'+card.getHexString()
     const wall=new THREE.Color(hold?declared:coloreMuro(hash(b.id.split(':')[0]),declared,false,tint))
     const continuous=built==='mattoni' || era>=13 && area>350 || era===11 && floors>=5 && area>250
