@@ -24,6 +24,8 @@ Il [fascicolo CSD0003 dell’Agenzia del Demanio, pagina 2](https://www.agenziad
 
 Nelle [due viste del palazzo](../riferimenti/indice.md#quartieri-centro_valdesi) di Superchilum (2022, CC BY-SA 4.0) si distinguono i riquadri ciechi al piano terra, le persiane, il balcone centrale e la finestra ad arco fra due coppie di lesene. Il corpo centrale arriva a 14,75 m, compresa la copertina, e il balcone sporge di 1,34 m. Le due siepi basse seguono il bordo della piccola aiuola. Posizione e ingombro degli arbusti sono stime. Lo stemma e le modanature sono schematici. La veduta di Salvatore Migliari (2004, CC BY 3.0) serve per l’orientamento della piazza.
 
+Le due finestre laterali misurano circa 2,29 × 2,13 m, incluse le persiane aperte. Le dimensioni derivano dal confronto del gioco con le due foto a posa misurata. [Misure e catture prima e dopo](../foto-citta/valdesi.md)
+
 ## Verifica
 
 Le pose `gaetano-*`, `vergini-*` e `valdesi-*` sono in [confronti/issue-61.json](../riferimenti/confronti/issue-61.json). Per ogni posa il file indica la fotografia e cosa confrontare. Le immagini del catalogo restano riferimenti esterni. `tests/fronti-storici.test.mjs` confronta le falde con quelle della città generata e verifica i gradini e le collisioni sui due profili.
