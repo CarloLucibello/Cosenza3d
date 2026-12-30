@@ -18,7 +18,7 @@ Le misure vengono da due foto di Superchilum del 1º maggio 2022 ([01 e 02](../r
 | Soglia e terrazza | 244,2 e 244,3 | due foto |
 | Pianerottolo | 243,86 | due foto |
 
-- **Scala.** Sedici gradini sotto il pianerottolo, a ventaglio, con alzata di 15,25 cm. La pianta a sinistra ha un’incertezza di circa 50 cm. Il terreno della città ha un punto ogni 5 m e copriva metà dei gradini: attorno alla scala lo sostituisce la tabella di `src/sagrato.ts`, letta sul LiDAR.
+- **Scala.** Sedici gradini sotto il pianerottolo, a ventaglio, con alzata di 15,25 cm. La pianta a sinistra ha un’incertezza di circa 50 cm. Il terreno della città ha un punto ogni 5 m e copriva metà dei gradini: attorno alla scala lo sostituisce la tabella di `src/sagrato.ts`, letta sul LiDAR. Una seconda tabella livella la strada lungo il convento fin sotto i muri, dove l’asfalto si gonfiava di 45 cm.
 - **Case a sinistra.** Il muro piega di circa 10° al pluviale fra le due case e lì resta 1,5 m dietro la sagoma EUBUCCO. La casa accanto alla chiesa è misurata per intero. Di quella bianca le foto mostrano solo le prime due campate su cinque: le altre le ripetono.
 - **Convento.** Le ultime due campate su otto ripetono le altre, perché la foto finisce a 24 m.
 - **Texture.** Portale, porta, mosaico, muri scrostati e cartello vengono dalle foto 01, 02 e 04, raddrizzate con `scripts/materiali/gaetano.mjs`. Il telefono usa solo le tinte medie.
