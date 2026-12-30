@@ -110,7 +110,7 @@ Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo
 | `scripts/regia/server.mjs` | Serve la pagina su `127.0.0.1`, controlla ogni richiesta e mette in fila le letture |
 | `scripts/regia/leggi.mjs` | Legge le foto in un processo a parte, a bassa priorità |
 | `scripts/regia/muro.mjs` | Dai quattro angoli al prospetto. Lo usano sia il server sia la pagina |
-| `scripts/regia/vie.mjs` | Classifica le vie di `public/data/vie.json`, che `uv run --script scripts/vie.py` ricava da OpenStreetMap |
+| `scripts/regia/vie.mjs` | Classifica le vie di `public/data/vie.json`, che `uv run --script scripts/vie.py` ricava da OpenStreetMap. I nomi incerti sono fra le [vie da verificare](vie-da-verificare.md) |
 | `scripts/regia/raccolta.mjs`, `deposito.mjs`, `pubblica.mjs` | Servizio della raccolta, stato locale, pull request |
 | `scripts/regia/app/` | La pagina, senza librerie |
 | `scripts/facciate/`, `scripts/serie/` | Segmentazione, ricerca della fotocamera, confronto fra viste |
