@@ -12,7 +12,7 @@ try {
   try {
     const page = await browser.newPage({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true })
     const failures = []
-    await page.route('**/*', route => {
+    await page.context().route('**/*', route => {
       if (new URL(route.request().url()).origin === url.origin) return route.continue()
       failures.push(route.request().url())
       return route.abort()
@@ -29,7 +29,7 @@ try {
     await page.locator('#atlas').waitFor()
     assert.ok(await page.locator('#locate').isHidden())
     await page.getByRole('button', { name: 'Rende', exact: true }).tap()
-    await page.getByRole('button', { name: /Via Mascagni/ }).tap()
+    await page.getByRole('button', { name: /Via Pietro Mascagni/ }).tap()
     await page.locator('#panel').waitFor({ state: 'hidden' })
     await page.waitForFunction(() => document.querySelector('#location').textContent.includes('Mascagni'))
 

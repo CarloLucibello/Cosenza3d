@@ -11,17 +11,31 @@ public struct CapacitorView: UIViewControllerRepresentable {
 }
 
 private final class GameViewController: CAPBridgeViewController {
+    #if DEBUG
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+        guard ProcessInfo.processInfo.arguments.contains("--collaudo") else { return }
+        let script = WKUserScript(source: """
+          const logError = console.error;
+          console.error = (...parts) => {
+            window.erroreCollaudo = parts.map(String).join(' ');
+            logError.apply(console, parts);
+          };
+          window.addEventListener('error', event => {
+            window.erroreCollaudo = event.message;
+          });
+          """, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        webView?.configuration.userContentController.addUserScript(script)
+    }
+
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("--collaudo"), !testing {
             testing = true
             Task { await checkGame() }
         }
-        #endif
     }
 
-    #if DEBUG
     private var testing = false
 
     private func checkGame() async {
@@ -31,6 +45,9 @@ private final class GameViewController: CAPBridgeViewController {
             do {
                 if let result = try await webView?.evaluateJavaScript("""
                     (() => {
+                      if (window.erroreCollaudo && document.querySelector('#loading-retry')?.hidden === false) {
+                        return 'Errore · ' + window.erroreCollaudo;
+                      }
                       if (document.body?.dataset.ready !== 'true' || document.querySelector('#rotate').open) {
                         return document.querySelector('#loading-phase')?.textContent ?? document.readyState;
                       }
@@ -43,7 +60,7 @@ private final class GameViewController: CAPBridgeViewController {
                     })()
                     """) as? String {
                     state = result
-                    if state == "OK" { break }
+                    if state == "OK" || state.hasPrefix("Errore · ") { break }
                 }
             } catch {
                 state = error.localizedDescription
