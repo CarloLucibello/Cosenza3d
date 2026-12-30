@@ -42,6 +42,18 @@ Foto di [Sharon Hahn Darlin](https://commons.wikimedia.org/wiki/File:Cosenza,_Ca
 
 La rotella ingrandisce la foto, trascinandola la sposti, `0` la rimette intera.
 
+### Controllare larghezza e scala
+
+Apri **Larghezza e scala** nella scheda del muro. Con **Segna la prima coppia** tocca il bordo sinistro e quello destro del fronte alla stessa altezza. Ripeti almeno un metro sopra o sotto. Scegli la tolleranza in pixel in base a quanto sono leggibili i bordi. Quando uno spigolo è coperto, lascia la coppia vuota. Durante la marcatura il contorno e le aperture spariscono dalla foto.
+
+Con **Valuta e salva riscontri** la Regia interseca i raggi dei punti segnati con il piano del muro. Mostra la larghezza della sagoma, quella letta per ogni coppia, il suo intervallo dato dalla tolleranza e lo scarto dagli spigoli attesi. Una coppia basta a rilevare un’incompatibilità. Per un esito compatibile ne servono due ben separate. Se le misure fanno sospettare un lato sbagliato, prova un altro lato sulla mappa e rivaluta gli stessi punti. Spostare gli angoli gialli cambia la lettura delle aperture, mentre i riscontri usano la posa originale.
+
+Per la scala usa **Lato di riscontro LiDAR** o **Scegli la gronda sulla mappa**. Cerca un altro edificio e indica come lo hai riconosciuto, per esempio da uno spigolo oltre una traversa. Segna due punti ben distanti all’attacco della gronda al muro. Fissa la tolleranza in metri in base alla leggibilità dei punti e alla precisione del rilievo prima di salvare. La scheda mostra la quota ricavata da ciascun punto accanto alla quota del profilo LiDAR. Un raggio che manca il lato o una gronda coperta lascia la scala incerta.
+
+La posa automatica legge anche il cielo. Se le quote automatiche rientrano nella tolleranza, per confermare la scala serve anche una posa documentata che abbia escluso quella gronda. Oggi la Regia riconosce le pose della Santoro e di tre foto di San Gaetano e Palazzo Valdesi, legate all’impronta delle immagini di lavoro e al lato di riscontro già controllato. Le altre foto possono mostrare uno scarto incompatibile, oppure un accordo ancora incerto. [Misure e fonti dei casi di lavoro](verifica-fronti/riscontri.md#misure-sui-tre-casi-di-lavoro)
+
+Le misure salvate restano nella scheda locale. Un’incompatibilità blocca sia **Va bene** sia l’approvazione in gruppo. Se hai toccato il punto sbagliato, risegna la coppia e salva il nuovo riscontro. Un riscontro incerto o assente consente la revisione consueta, anche per le schede precedenti prive di posa.
+
 ### Fronti bassi da verificare
 
 In **Muri**, la Regia disegna a tratteggio le aperture a terra confermate da due foto. Controlla che il contorno tocchi la base, la gronda e i due estremi del muro. Se sposti gli angoli o cambi lato, i tratteggi della misura iniziale spariscono. **Va bene** resta disattivato finché i piani alti sono da determinare. Se la foto mostra un piano in più, puoi indicarlo con **+** dove l’altezza lo consente. Altrimenti salta o scarta la proposta. Il piano terra resta al generatore.

@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path'
 import { createCanvas } from '@napi-rs/canvas'
 import { launch } from '../scripts/browser.mjs'
 import { radice } from '../scripts/facciate/archivio.mjs'
+import { ottica, parete } from '../scripts/facciate/geometria.mjs'
 import { avvia } from '../scripts/regia/server.mjs'
 import { lettura, SAGOMA, SIZE } from './regia-lettore.mjs'
 import { CODICE, servizioFinto } from './regia-servizio.mjs'
@@ -81,6 +82,37 @@ async function prova(nome, opzioni) {
     const aperture = page.locator('.muro .apertura')
     await aperture.first().waitFor()
     assert.equal(await aperture.count(), 25)
+    await tocca(page.getByText('Larghezza e scala', { exact: true }))
+    const segna = async p => {
+      const { x, y, bersaglio } = await page.locator('.muro').evaluate((e, [u, v]) => {
+        const punto = new DOMPoint(u, v).matrixTransform(e.getScreenCTM())
+        return { x: punto.x, y: punto.y, bersaglio: !!document.elementFromPoint(punto.x, punto.y)?.closest('.muro') }
+      }, p)
+      assert.ok(bersaglio, `Punto della foto raggiungibile da ${nome}: ${x}, ${y}`)
+      await (opzioni.hasTouch ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+    }
+    await tocca(bottone('Segna la prima coppia'))
+    assert.equal(await aperture.count(), 0)
+    await segna([360, 405])
+    await page.getByText('Tocca lo spigolo destro', { exact: true }).waitFor({ timeout: 3000 })
+    await segna([640, 405])
+    await bottone('Risegna la prima coppia').waitFor({ timeout: 3000 })
+    assert.ok(await bottone('Va bene').isDisabled())
+    assert.ok(await bottone('Valuta e salva riscontri').isEnabled(), JSON.stringify(errori))
+    await tocca(bottone('Valuta e salva riscontri'))
+    await page.locator('.muro-esito').getByText('Incompatibile').waitFor()
+    assert.ok(await bottone('Va bene').isDisabled())
+    await page.locator('.muro-esito').getByText('Incompatibile').scrollIntoViewIfNeeded()
+    await cattura('riscontri-incompatibili')
+    const { base } = lettura(), { punto, lunghezza } = parete(base.muro), { pixel } = ottica(base.camera, SIZE)
+    for (const [b, quota] of [['Risegna la prima coppia', 7], ['Segna la seconda coppia', 13]]) {
+      await tocca(bottone(b))
+      for (const s of [0, lunghezza]) await segna(pixel(punto([s, base.muro.basso + quota])))
+    }
+    await tocca(bottone('Valuta e salva riscontri'))
+    await page.locator('.muro-esito').getByText('Compatibile', { exact: true }).waitFor()
+    assert.ok(await bottone('Va bene').isEnabled())
+    await tocca(page.getByText('Larghezza e scala', { exact: true }))
     await tocca(aperture.nth(12))
     await tocca(bottone('Balcone'))
     assert.equal(await page.locator('.apertura[data-tipo=B]').count(), 1)

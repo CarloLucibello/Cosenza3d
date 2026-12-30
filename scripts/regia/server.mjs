@@ -9,12 +9,15 @@ import { fileURLToPath } from 'node:url'
 import ricognizioni from '../../docs/foto-citta/loreto-misasi.json' with { type: 'json' }
 import { mappaFoto } from '../atlante-web.mjs'
 import { radice as radiceProgetto } from '../facciate/archivio.mjs'
-import { citta, muroDi } from '../facciate/citta.mjs'
+import { citta, muroDi, quotaTetto } from '../facciate/citta.mjs'
+import { ottica, parete } from '../facciate/geometria.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
 import { catalogo, copertura } from '../riferimenti.mjs'
 import { destinazioniMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
-import { angoliValidi, impedimento, prospettoDi } from './muro.mjs'
+import { impedimento, prospettoDi } from './muro.mjs'
+import { posaDocumentata } from './pose-documentate.mjs'
+import { cameraValida, haGronda, impedimentoRiscontri, osservazioniValide, riscontriDi } from './riscontri.mjs'
 import { FILE, pubblica as pubblicaRamo } from './pubblica.mjs'
 import { apriRaccolta, configurazione, ErroreRaccolta, preparaContributo } from './raccolta.mjs'
 import { classifica, indiceVie, lati, vistaDi } from './vie.mjs'
@@ -127,22 +130,62 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     return (trovaVia(centro, l?.normale) ?? trovaVia(centro))?.nome ?? null
   }
   const muro = id => { const m = Object.hasOwn(stato.muri, id) && stato.muri[id]; if (!m) throw new Errore(404, 'Muro sconosciuto'); return m }
-  const riassunto = ({ id, stato, via, fiducia, origine }) => ({ id, stato, via, fiducia, titolo: origine.titolo, origine: origine.tipo })
+  const riscontri = m => riscontriDi(m, id => perId.get(id), posaDocumentata(m))
+  const chiaveLato = ({ sagoma, lato }) => sagoma + '/' + lato
+  const approvabileInGruppo = m => m.stato === 'nuovo' && m.fiducia === 'alta' &&
+    (!m.misure || ((!m.latoMisure || m.latoMisure === chiaveLato(m)) && !impedimentoRiscontri(riscontri(m))))
+  const riassunto = m => {
+    const { id, stato, via, fiducia, origine } = m
+    return { id, stato, via, fiducia, titolo: origine.titolo, origine: origine.tipo, inGruppo: approvabileInGruppo(m) }
+  }
+  function grondeVisibili(vicini, { camera, size }) {
+    if (!cameraValida(camera)) return []
+    const view = ottica(camera, size)
+    return vicini.flatMap(b => b.ring.flatMap((_, lato) => {
+      if (!haGronda(b, lato)) return []
+      const muro = muroDi(b, lato), { lunghezza, punto, coordinate } = parete(muro)
+      if (coordinate(view.centro).out <= 0 || lunghezza < 1) return []
+      const inFoto = [0, .25, .5, .75, 1].some(t => {
+        const [x, , z] = punto([t * lunghezza, 0]), p = view.pixel([x, quotaTetto(b, [x, z]), z])
+        return p && p.every((v, i) => v >= 0 && v < size[i])
+      })
+      return inFoto ? [{ sagoma: b.id, lato, muro, via: viaDi({ sagoma: b.id, lato, muro }) }] : []
+    })).sort((a, b) => (a.via ?? '').localeCompare(b.via ?? '') || a.sagoma.localeCompare(b.sagoma) || a.lato - b.lato)
+  }
+  function scegliMuro(sagoma, lato) {
+    const b = perId.get(sagoma)
+    if (!Number.isInteger(lato) || !b?.ring[lato] || destinazione(sagoma, lato).tipo !== 'generico')
+      throw new Errore(422, 'Questo lato non è disponibile per un muro generico.')
+    return muroDi(b, lato)
+  }
   const oggetti = m => { const file = resolve(radice, '.cache/facciate/proposte', m.sha256.slice(0, 16) + '-cd353890.json'); return existsSync(file) ? json(file).oggetti : [] }
   function dettaglio(id) {
     const m = muro(id), centro = [0, 1].map(i => (m.muro.da[i] + m.muro.a[i]) / 2)
     const vicini = edifici.filter(b => b.ring.some(p => Math.hypot(p[0] - centro[0], p[1] - centro[1]) < VICINI))
     const { file, ...pubblico } = m
-    return { ...pubblico, oggetti: oggetti(m).filter(o => ['finestra', 'porta', 'balcone', 'arco'].includes(o.classe)), sagome: vicini.map(b => ({ id: b.id, ring: b.ring })),
+    return { ...pubblico, riscontri: riscontri(m), gronde: grondeVisibili(vicini, m), oggetti: oggetti(m).filter(o => ['finestra', 'porta', 'balcone', 'arco'].includes(o.classe)), sagome: vicini.map(b => ({ id: b.id, ring: b.ring })),
       lati: vicini.flatMap(b => lati(b).filter(l => destinazione(b.id, l.lato).tipo === 'generico').map(l => ({ sagoma: b.id, lato: l.lato, muro: muroDi(b, l.lato) }))).filter(l => l.muro.alto - l.muro.basso > 3) }
   }
   function decidi(id, { azione, ...modifiche }) {
     const m = muro(id)
     if (m.stato === 'pubblicato') throw new Errore(409, 'Questo muro è già in una pull request.')
+    if (azione === 'salva-riscontri') {
+      if (m.stato !== 'nuovo') throw new Errore(409, 'Riapri il muro per cambiare i riscontri.')
+      const { sagoma = m.sagoma, lato = m.lato, misure } = modifiche
+      if (!cameraValida(m.camera)) throw new Errore(422, 'Manca la posa della lettura.')
+      if (!osservazioniValide(misure, m.size)) throw new Errore(422, 'Controlla punti e tolleranze dei riscontri.')
+      const { guide, gronda, tolleranzaPx } = misure
+      const osservate = { guide, tolleranzaPx, gronda: gronda && { sagoma: gronda.sagoma, lato: gronda.lato, pixel: gronda.pixel, tolleranzaM: gronda.tolleranzaM, fonte: gronda.fonte.trim() } }
+      const risultato = riscontri({ ...m, sagoma, lato, muro: scegliMuro(sagoma, lato), misure: osservate })
+      m.misure = osservate
+      m.latoMisure = chiaveLato({ sagoma, lato })
+      deposito.salva()
+      return { misure: osservate, riscontri: risultato }
+    }
     if (azione === 'approva') {
-      const { sagoma = m.sagoma, lato = m.lato, angoli = m.angoli, piani = m.piani, aperture = m.aperture } = modifiche, b = perId.get(sagoma)
-      if (!b?.ring[lato] || destinazione(sagoma, lato).tipo !== 'generico') throw new Errore(422, 'Questo muro ha già un modello dedicato.')
-      const next = { ...m, sagoma, lato, muro: muroDi(b, lato), angoli, piani, aperture }, problema = impedimento(next)
+      const { sagoma = m.sagoma, lato = m.lato, angoli = m.angoli, piani = m.piani, aperture = m.aperture } = modifiche
+      const next = { ...m, sagoma, lato, muro: scegliMuro(sagoma, lato), angoli, piani, aperture }
+      const problema = impedimentoRiscontri(riscontri(next)) ?? impedimento(next)
       if (problema) throw new Errore(422, problema)
       if (Object.values(stato.muri).some(o => o !== m && o.sagoma === sagoma && o.lato === lato && o.stato === 'approvato')) throw new Errore(409, 'Hai già approvato questo muro da un’altra foto.')
       Object.assign(m, next, { stato: 'approvato', prospetto: prospettoDi(next), via: viaDi(next) })
@@ -261,7 +304,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     ['POST', /^\/api\/muri\/([\w-]+)$/, ([id], corpo) => decidi(id, corpo)],
     ['POST', /^\/api\/muri$/, (_, { azione }) => {
       if (azione !== 'conferma-sicuri') throw new Errore(400, 'Azione sconosciuta')
-      return Object.values(stato.muri).filter(m => m.stato === 'nuovo' && m.fiducia === 'alta').flatMap(m => { try { return [decidi(m.id, { azione: 'approva' })] } catch { return [] } })
+      return Object.values(stato.muri).filter(approvabileInGruppo).flatMap(m => { try { return [decidi(m.id, { azione: 'approva' })] } catch { return [] } })
     }],
     ['POST', new RegExp(`^/api/contributi/(${UUID})$`), ([id], corpo) => valuta(id, corpo)],
     ['POST', /^\/api\/accesso$/, async (_, { email, codice }) => {

@@ -4,10 +4,14 @@ import { api, avvisa, conta, h, prova, s, tasti, vuoto } from './base.js'
 
 const TASTI = Object.keys(TIPI), QUADRO = [[0, 0], [1, 0], [1, 1], [0, 1]], STRETTO = 860
 const FIDUCIA = { alta: 'Due foto concordano', media: 'Una sola foto', bassa: 'Lettura incerta' }
+const STATO_MISURA = { incerto: 'Incerta', incompatibile: 'Incompatibile', compatibile: 'Compatibile' }
+const numero = (n, decimali = 2) => n.toLocaleString('it-IT', { minimumFractionDigits: decimali, maximumFractionDigits: decimali })
+const riferimento = ({ sagoma, lato }) => sagoma + '/' + lato
 const punti = list => list.map(p => p.map(v => Math.round(v * 10) / 10).join()).join(' ')
 
 export function paginaMuri(ctx) {
   let scheda, card, scelte, storia = [], attiva = null, vista, riguarda, tasto, occupato = false
+  let misure, esiti, misuratoPer, modificata, pannelloAperto, marcatura, mappaGronda
   const saltati = new Set()
   const nuovi = () => ctx.stato.muri.filter(m => m.stato === 'nuovo').sort((a, b) => saltati.has(a.id) - saltati.has(b.id) || (b.fiducia === 'alta') - (a.fiducia === 'alta') || (a.via ?? '~').localeCompare(b.via ?? '~'))
 
@@ -25,6 +29,11 @@ export function paginaMuri(ctx) {
     if (!nuova) return
     scheda = nuova
     scelte = { ritocchi: [] }
+    misure = scheda.misure ?? { guide: [null, null], tolleranzaPx: Math.max(3, Math.round(Math.max(...scheda.size) / 200)), gronda: null }
+    esiti = scheda.riscontri
+    misuratoPer = riferimento(scheda)
+    modificata = pannelloAperto = mappaGronda = false
+    marcatura = null
     card = componi(scheda, scelte, scheda.oggetti)
     vista = null
     disegna()
@@ -46,7 +55,7 @@ export function paginaMuri(ctx) {
   const ritocca = (pixel, tipo) => { attiva = tipo ? pixel : null; cambia({ ritocchi: [...scelte.ritocchi, { pixel, tipo }] }) }
 
   async function decidi(azione) {
-    if (occupato || !scheda) return
+    if (occupato || !scheda || azione === 'approva' && problemaMisure()) return
     occupato = true
     const { id } = scheda
     const fatto = await prova(() => api('muri/' + id, { azione, ...azione === 'approva' ? { sagoma: card.sagoma, lato: card.lato, angoli: card.angoli, piani: card.piani, aperture: card.aperture } : {} }))
@@ -58,10 +67,121 @@ export function paginaMuri(ctx) {
   }
   const salta = () => { saltati.delete(scheda.id); saltati.add(scheda.id); void apri(nuovi().find(m => m.id !== scheda.id && !saltati.has(m.id))?.id ?? [...saltati].find(id => id !== scheda.id && nuovi().some(m => m.id === id))) }
   async function sicuri() {
+    if (occupato || modificata || marcatura) return
     const fatti = await prova(() => api('muri', { azione: 'conferma-sicuri' }))
     await ctx.aggiorna()
     if (fatti) avvisa(conta(fatti.length, 'muro approvato.', 'muri approvati.'), { annulla: () => prova(async () => { for (const { id } of fatti) await api('muri/' + id, { azione: 'riapri' }); await ctx.aggiorna(); await apri() }) })
     await apri()
+  }
+
+  const misurePresenti = () => misure.guide.some(Boolean) || !!misure.gronda
+  const gronde = () => scheda.gronde.filter(g => g.sagoma.split(':')[0] !== card.sagoma.split(':')[0])
+  function scegliGronda(scelta) {
+    misure.gronda = scelta ? { sagoma: scelta.sagoma, lato: scelta.lato, pixel: [], fonte: '', tolleranzaM: .5 } : null
+    modificata = true
+    mappaGronda = false
+    disegna()
+    document.querySelector('.muro-riscontri').scrollIntoView({ block: 'nearest' })
+  }
+  function problemaMisure() {
+    if (marcatura) return 'Completa o annulla la marcatura sulla foto.'
+    if (modificata || misurePresenti() && misuratoPer !== riferimento(card)) return 'Valuta e salva i riscontri del lato scelto.'
+    return Object.values(esiti).find(m => m.stato === 'incompatibile')?.motivo ?? null
+  }
+
+  function avviaMarcatura(tipo) {
+    attiva = null
+    marcatura = { tipo, pixel: [] }
+    disegna()
+    if (innerWidth <= STRETTO) document.querySelector('.muro').scrollIntoView({ block: 'center' })
+  }
+
+  function segna(p) {
+    if (!p.every((v, i) => v >= 0 && v < scheda.size[i])) return
+    marcatura.pixel.push(p.map(v => Math.floor(v * 10) / 10))
+    if (marcatura.pixel.length === 2) {
+      const { tipo, pixel } = marcatura
+      if (tipo === 'gronda') misure.gronda.pixel = pixel
+      else misure.guide[tipo] = pixel
+      modificata = true
+      marcatura = null
+    }
+    disegna()
+  }
+
+  async function salvaMisure(evento) {
+    evento.preventDefault()
+    if (occupato || marcatura) return
+    occupato = true
+    disegna()
+    const { id } = scheda, { sagoma, lato } = card
+    const esito = await prova(() => api('muri/' + id, { azione: 'salva-riscontri', sagoma, lato, misure }))
+    if (esito) {
+      esiti = esito.riscontri
+      misure = esito.misure
+      misuratoPer = riferimento({ sagoma, lato })
+      modificata = false
+      await ctx.aggiorna()
+    }
+    occupato = false
+    disegna()
+  }
+
+  function pannelloMisure(approva, gruppo, messaggio) {
+    if (!scheda.camera) return h('p', { class: 'tenue' }, 'Riscontri geometrici incerti. La scheda non conserva la posa della lettura.')
+    const { larghezza, scala } = esiti
+    const validoPerLato = !modificata && (misuratoPer === riferimento(card) || !misurePresenti())
+    const cambiaMisura = () => {
+      modificata = true
+      approva.disabled = true
+      if (gruppo) gruppo.disabled = true
+      messaggio.textContent = problemaMisure()
+      messaggio.className = 'tenue'
+      for (const e of document.querySelectorAll('.muro-esito')) e.hidden = true
+    }
+    const esito = (r, ...dati) => h('div', { class: 'muro-esito', hidden: !validoPerLato }, h('p', { class: r.stato === 'incompatibile' ? 'errore' : 'tenue' }, h('strong', {}, STATO_MISURA[r.stato]), r.motivo && ' · ' + r.motivo), ...dati)
+    const puntiMisura = (tipo, titolo, pixel) => h('div', { class: 'muro-coppia' },
+      h('button', { type: 'button', disabled: occupato, onclick: () => avviaMarcatura(tipo) }, (pixel?.length ? 'Risegna ' : 'Segna ') + titolo),
+      pixel?.length && h('button', { type: 'button', class: 'testo', 'aria-label': 'Togli ' + titolo, disabled: occupato, onclick: () => {
+        if (tipo === 'gronda') misure.gronda.pixel = []
+        else misure.guide[tipo] = null
+        modificata = true
+        disegna()
+      } }, 'Togli'))
+    const gronda = misure.gronda
+    const campo = (etichetta, attrs) => h('label', {}, etichetta, h('input', attrs))
+    const tolleranza = (label, valore, max, cambia) => campo(label, { type: 'number', min: .1, max, step: 'any', required: true,
+      value: String(valore), oninput: e => { cambia(e.target.valueAsNumber); cambiaMisura() } })
+    const opzioni = gronde()
+    const scegli = h('select', { disabled: occupato, onchange: e => scegliGronda(opzioni.find(g => riferimento(g) === e.target.value)) },
+      h('option', { value: '' }, 'Scegli un altro edificio'), ...opzioni.map(g => h('option', { value: riferimento(g), selected: gronda && riferimento(g) === riferimento(gronda) }, [g.via, g.sagoma, 'lato ' + g.lato].filter(Boolean).join(' · '))))
+    const quote = r => r.quoteOsservateM.map((y, i) => numero(y) + ' / ' + numero(r.quoteLiDARM[i]) + ' m').join(' · ')
+    return h('details', { class: 'muro-riscontri', open: pannelloAperto, ontoggle: e => { if (e.currentTarget.isConnected) pannelloAperto = e.currentTarget.open } },
+      h('summary', {}, 'Larghezza e scala'),
+      h('form', { class: 'muro-misure', onsubmit: salvaMisure },
+        h('h3', {}, 'Larghezza del fronte'),
+        h('p', { class: 'tenue' }, 'Segna i due spigoli alla stessa altezza, da sinistra a destra, poi ripeti più in alto o più in basso.'),
+        tolleranza('Tolleranza degli estremi (px)', misure.tolleranzaPx, Math.min(...scheda.size) / 10, v => { misure.tolleranzaPx = v }),
+        puntiMisura(0, 'la prima coppia', misure.guide[0]), puntiMisura(1, 'la seconda coppia', misure.guide[1]),
+        h('p', { class: 'tenue' }, 'Larghezza della sagoma ' + numero(parete(card.muro).lunghezza) + ' m'),
+        esito(larghezza, ...larghezza.misure.map((m, i) => m && h('p', {}, 'Coppia ' + (i + 1) + ' · ' + numero(m.larghezzaM) + ' m',
+          m.intervalloM && ' (' + m.intervalloM.map(v => numero(v)).join('–') + ' m)', Number.isFinite(m.scartoPx) && ' · scarto ' + numero(m.scartoPx, 1) + ' px'))),
+        h('h3', {}, 'Scala e gronda'),
+        h('p', { class: 'tenue' }, 'Cerca sulla mappa un altro edificio e scegli il lato. Segna due punti all’attacco della gronda al muro.'),
+        h('label', {}, 'Lato di riscontro LiDAR', scegli),
+        opzioni.length > 0 && h('button', { type: 'button', disabled: occupato || !!marcatura, onclick: () => {
+          mappaGronda = !mappaGronda
+          disegna()
+          document.querySelector('.pianta').scrollIntoView({ block: 'nearest' })
+        } }, mappaGronda ? 'Annulla scelta sulla mappa' : 'Scegli la gronda sulla mappa'),
+        gronda && campo('Come hai riconosciuto il lato', { type: 'text', value: gronda.fonte, maxLength: 240,
+          oninput: e => { gronda.fonte = e.target.value; cambiaMisura() } }),
+        gronda && tolleranza('Tolleranza delle quote (m)', gronda.tolleranzaM, 5, v => { gronda.tolleranzaM = v }),
+        gronda && puntiMisura('gronda', 'la gronda', gronda.pixel),
+        esito(scala, scala.quoteOsservateM && h('p', {}, 'Quote dalla foto / LiDAR in ciascun punto · ' + quote(scala)),
+          scala.indipendente && h('p', {}, 'Posa documentata / LiDAR · ' + quote(scala.indipendente)),
+          scala.fontePosa && h('p', { class: 'tenue' }, scala.fontePosa)),
+        h('button', { type: 'submit', disabled: occupato || !!marcatura }, 'Valuta e salva riscontri')))
   }
 
   // The frame holds the photo and the corners of the wall outside it, up to half a photo away.
@@ -82,9 +202,16 @@ export function paginaMuri(ctx) {
     const indizi = terra.map(a => s('polygon', { class: 'soglia', points: vertici(a) }, s('title', {}, 'Piano terra da verificare')))
     const aperture = card.aperture.map(a => s('polygon', { class: 'apertura', 'data-tipo': a.tipo, 'data-scelta': attiva && trovaApertura(card, applica(inversa, attiva)) === a, points: vertici(a) }, s('title', {}, TIPI[a.tipo])))
     const angoli = card.angoli.map(([u, v], i) => s('g', { 'data-angolo': i }, s('circle', { class: 'presa', cx: u, cy: v, r: px * 24 }), s('circle', { class: 'angolo', cx: u, cy: v, r: px * 8.5 })))
+    const segni = pannelloAperto || marcatura ? [...misure.guide, misure.gronda?.pixel].flatMap((g, i) => {
+      const corrente = marcatura?.tipo === (i === 2 ? 'gronda' : i) ? marcatura.pixel : g
+      return corrente?.map(([u, v]) => s('circle', { class: 'riscontro', 'data-gronda': i === 2 ? '' : undefined, cx: u, cy: v, r: px * 6 })) ?? []
+    }) : []
+    const sovrapposizioni = marcatura ? [] : [contorno, ...card.piani.slice(1).map(p => {
+      const [a, b] = [P([0, p.da]), P([lunghezza, p.da])]
+      return s('line', { class: 'piano', x1: a[0], y1: a[1], x2: b[0], y2: b[1] })
+    }), ...indizi, ...aperture, ...angoli]
     const svg = s('svg', { class: 'muro', viewBox: [vista[0], vista[1], vista[2] - vista[0], vista[3] - vista[1]].join(' '), role: 'img', 'aria-label': 'Foto con il contorno del muro e le aperture lette' },
-      s('image', { href: `/api/muri/${scheda.id}/foto`, width: w, height: hh, preserveAspectRatio: 'none' }), contorno,
-      ...card.piani.slice(1).map(p => { const [a, b] = [P([0, p.da]), P([lunghezza, p.da])]; return s('line', { class: 'piano', x1: a[0], y1: a[1], x2: b[0], y2: b[1] }) }), ...indizi, ...aperture, ...angoli)
+      s('image', { href: `/api/muri/${scheda.id}/foto`, width: w, height: hh, preserveAspectRatio: 'none' }), ...sovrapposizioni, ...segni)
 
     let presa = null
     const pixel = e => { const m = svg.getScreenCTM().inverse(), p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m); return [p.x, p.y] }
@@ -115,7 +242,9 @@ export function paginaMuri(ctx) {
       if (!p) return
       if (p.angolo !== null) { if (p.mosso) cambia({ angoli: p.angoli.map(q => q.map(v => Math.round(v * 10) / 10)) }); return }
       if (p.mosso) return
-      const dove = pixel(e), m = applica(inversa, dove), trovata = trovaApertura(card, m)
+      const dove = pixel(e)
+      if (marcatura) return segna(dove)
+      const m = applica(inversa, dove), trovata = trovaApertura(card, m)
       if (trovata) { attiva = attiva && trovaApertura(card, applica(inversa, attiva)) === trovata ? null : dove; disegna() }
       else if (attiva) { attiva = null; disegna() }
       else if (m[0] > 0 && m[0] < lunghezza && m[1] >= card.piani[1]?.da && m[1] < card.muro.alto) ritocca(dove, undefined)
@@ -151,35 +280,53 @@ export function paginaMuri(ctx) {
 
   function pianta() {
     const { da, a } = card.muro, [x, z] = [(da[0] + a[0]) / 2, (da[1] + a[1]) / 2], r = Math.max(26, Math.hypot(a[0] - da[0], a[1] - da[1]) * .9), linea = (m, props) => s('line', { x1: m.da[0], y1: m.da[1], x2: m.a[0], y2: m.a[1], ...props })
-    return s('svg', { class: 'pianta', viewBox: `${x - r * 1.7} ${z - r} ${r * 3.4} ${r * 2}`, preserveAspectRatio: 'xMidYMid slice', role: 'img', 'aria-label': 'Mappa: tocca il lato fotografato' },
+    const gronda = misure.gronda && scheda.gronde.find(g => riferimento(g) === riferimento(misure.gronda))
+    const offerte = mappaGronda ? gronde().map(g => linea(g.muro, { class: 'fronte offre-gronda', onclick: () => scegliGronda(g) })) :
+      scheda.lati.map(l => linea(l.muro, { class: 'fronte', onclick: () => { attiva = null; cambia({ lato: l }) } }))
+    const raggi = mappaGronda ? Math.max(r, 65) : r
+    return s('svg', { class: 'pianta', viewBox: `${x - raggi * 1.7} ${z - raggi} ${raggi * 3.4} ${raggi * 2}`, preserveAspectRatio: 'xMidYMid slice', role: 'img', 'aria-label': mappaGronda ? 'Mappa dei lati di riscontro LiDAR' : 'Mappa dei lati fotografati' },
       ...scheda.sagome.map(b => s('polygon', { class: 'casa' + (b.id === card.sagoma ? ' mia' : ''), points: punti(b.ring) })), linea(card.muro, { class: 'scelto' }),
       scheda.scatto && s('circle', { class: 'occhio', cx: scheda.scatto[0], cy: scheda.scatto[1], r: r * .035 }),
-      ...scheda.lati.map(l => linea(l.muro, { class: 'fronte', onclick: () => { attiva = null; cambia({ lato: l }) } })))
+      ...offerte, !mappaGronda && gronda && linea(gronda.muro, { class: 'muro-gronda-mappa' }))
   }
 
   function disegna() {
-    const n = card.piani.length - 1, massimo = pianiMassimi(card.muro), attesa = nuovi(), certi = attesa.filter(m => m.fiducia === 'alta').length, problema = impedimento(card)
+    const scrollScheda = document.querySelector('.lato > .scheda')?.scrollTop ?? 0
+    const n = card.piani.length - 1, massimo = pianiMassimi(card.muro), attesa = nuovi(), certi = attesa.filter(m => m.inGruppo).length
+    const problema = problemaMisure() ?? impedimento(card)
     const scelta = attiva && trovaApertura(card, applica(proiezione(card).inversa, attiva))
     const piani = n => { attiva = null; cambia({ piani: n }) }
     const strumenti = h('div', { class: 'strumenti' },
       h('div', { class: 'contatore' }, h('button', { type: 'button', 'aria-label': 'Un piano in meno', disabled: n <= 1, onclick: () => piani(n - 1) }, '−'), h('output', {}, n ? `${n} + terra` : 'Piani da verificare'), h('button', { type: 'button', 'aria-label': 'Un piano in più', disabled: n >= massimo || card.muro.alto - card.muro.basso < 4.9, onclick: () => piani(n + 1) }, '+')),
       scelta && h('div', {}, ...TASTI.map((t, i) => h('button', { type: 'button', title: `Tasto ${i + 1}`, 'aria-pressed': String(scelta.tipo === t), onclick: () => ritocca(attiva, t) }, TIPI[t])), h('button', { type: 'button', class: 'toglie', title: 'Tasto Canc', onclick: () => ritocca(attiva, null) }, 'Togli')),
       storia.length > 0 && h('div', {}, h('button', { type: 'button', onclick: annulla }, 'Annulla ritocco')))
-    const approva = h('button', { type: 'button', class: 'primario', disabled: !!problema, onclick: () => decidi('approva') }, 'Va bene')
+    const approva = h('button', { type: 'button', class: 'primario', disabled: !!problema || occupato, onclick: () => decidi('approva') }, 'Va bene')
+    const gruppo = certi > 1 && h('button', { type: 'button', disabled: modificata || !!marcatura || occupato, onclick: sicuri }, `Approva i ${certi} confermati da due foto`)
+    const messaggio = h('p', { class: problema && !modificata && !marcatura ? 'errore' : 'tenue', role: 'status' },
+      problema ?? 'Trascina gli angoli gialli sul muro. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.')
+    const istruzioni = marcatura && h('div', { class: 'muro-segna' },
+      h('span', { role: 'status' }, marcatura.tipo === 'gronda' ? 'Tocca il punto ' + (marcatura.pixel.length + 1) + ' sulla gronda' :
+        'Tocca lo spigolo ' + (marcatura.pixel.length ? 'destro' : 'sinistro')),
+      h('button', { type: 'button', onclick: () => { marcatura = null; disegna() } }, 'Annulla marcatura'))
     const { origine } = scheda
     const giudizio = scheda.propostaBassa ? 'Fronte basso da verificare' : scheda.serie && scheda.fiducia === 'media' ? 'Serie da verificare' : FIDUCIA[scheda.fiducia]
-    ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena' }, foto(), strumenti), h('div', { class: 'lato' },
+    ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena' }, foto(), marcatura ? h('div', { class: 'strumenti' }, istruzioni) : strumenti), h('div', { class: 'lato' },
       h('section', { class: 'scheda' },
         h('h1', {}, scheda.via ?? origine.titolo),
         h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, giudizio), n > 0 && h('span', {}, conta(card.aperture.length, 'apertura', 'aperture'))),
         card.propostaBassa && h('p', {}, 'Controlla base e gronda. In tratteggio, ' + conta(card.propostaBassa.pianoTerra.aperture.length, 'apertura', 'aperture') + ' a terra. Nel gioco passano solo i piani alti.'),
         n > 0 && h('div', { class: 'riquadro' }, h('h3', {}, 'Così nel gioco'), facciata()),
-        h('div', { class: 'riquadro' }, h('h3', {}, 'Se il lato è sbagliato, tocca quello giusto'), pianta()),
-        problema ? h('p', { class: 'errore' }, problema) : h('p', { class: 'tenue' }, 'Trascina gli angoli gialli sul muro. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.'),
-        certi > 1 && h('button', { type: 'button', onclick: sicuri }, `Approva i ${certi} confermati da due foto`),
+        h('div', { class: 'riquadro' }, h('h3', {}, mappaGronda ? 'Tocca il lato della gronda' : 'Se il lato è sbagliato, tocca quello giusto'), pianta()),
+        pannelloMisure(approva, gruppo, messaggio),
+        messaggio, gruppo,
         h('p', { class: 'tenue' }, [origine.crediti, attesa.length > 1 && conta(attesa.length - 1, 'altro muro in attesa', 'altri muri in attesa')].filter(Boolean).join(' · '))),
       h('div', { class: 'azioni' }, h('button', { type: 'button', onclick: () => decidi('scarta') }, 'Scarta'), approva),
       attesa.length > 1 && h('button', { type: 'button', class: 'testo', onclick: salta }, 'Salta'))))
+    document.querySelector('.lato > .scheda').scrollTop = scrollScheda
+    if (marcatura) {
+      tasto = tasti({ Escape: () => { marcatura = null; disegna() }, 0: () => { vista = null; disegna() } })
+      return
+    }
     tasto = tasti({
       a: () => approva.click(), Enter: () => approva.click(), x: () => decidi('scarta'), ...attesa.length > 1 ? { s: salta } : {}, z: annulla, Escape: () => { attiva = null; disegna() }, 0: () => { vista = null; disegna() },
       ...scelta ? { Delete: () => ritocca(attiva, null), Backspace: () => ritocca(attiva, null), ...Object.fromEntries(TASTI.map((t, i) => [i + 1, () => ritocca(attiva, t)])) } : {},
@@ -187,7 +334,7 @@ export function paginaMuri(ctx) {
   }
   void apri()
   return {
-    tasto: e => tasto?.(e),
+    tasto: e => { if (!e.target.matches?.('select')) tasto?.(e) },
     // The wall on screen stays until it is decided, also while new ones arrive.
     aggiorna() { if (!scheda || !ctx.stato.muri.some(m => m.id === scheda.id && m.stato === 'nuovo') && !occupato) { const n = JSON.stringify([ctx.stato.lettura.attiva, nuovi().length]); if (n !== riguarda) { riguarda = n; void apri() } } },
   }

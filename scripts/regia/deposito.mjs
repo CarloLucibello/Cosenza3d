@@ -30,6 +30,8 @@ export function apriDeposito(radice) {
     aggiungi(muro) {
       const prima = stato.muri[muro.id], stesso = Object.values(stato.muri).find(m => m.id !== muro.id && m.sagoma === muro.sagoma && m.lato === muro.lato && ['approvato', 'pubblicato'].includes(m.stato))
       if (prima?.stato && prima.stato !== 'nuovo' || stesso) return false
+      // The marked pixels are evidence against this reading's camera.
+      if (prima?.misure?.guide.some(Boolean) || prima?.misure?.gronda) return false
       stato.muri[muro.id] = { ...muro, stato: 'nuovo' }
       return true
     },

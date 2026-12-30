@@ -1,6 +1,6 @@
 # Controllare edificio e scala prima delle aperture
 
-> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../regia.md).
+> Per una scheda in coda usa [Larghezza e scala in Regia](../regia.md#controllare-larghezza-e-scala). Le prove qui sotto documentano i riscontri storici della #108. I comandi e le pagine citati appartengono al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0).
 
 Usa i pixel originali e una posa stimata sulla foto di lavoro. Indica il lato EUBUCCO e, se necessario, il tratto in metri fra due giunti visibili. Per confermare la larghezza, segna i due estremi a due quote assolute ben distinte. Una sola coppia può rivelare uno scarto, ma lascia incerta una corrispondenza plausibile. Segnala gli estremi nascosti con `coperture`. Il rapporto conserva le misure e decide sulla base delle guide leggibili.
 
