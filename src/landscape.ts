@@ -85,8 +85,20 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       }
       out.push(a,b,c)
     }
-    // Plain cells beside a split one take its nodes along the common side, or the sky shows through in dots.
-    const seams:[number,number[]][]=[]
+    // The sides of a split cell: the neighbour across, the two corners and the nodes between them.
+    const sides=(i:number)=>{
+      const first=split.get(i)!, m=parts+1
+      return [[i-n,i,i+1,first+1,first+2],[i-1,i,i+n,first+m,first+2*m],[i+1,i+1,i+n+1,first+m+parts,first+2*m+parts],[i+n,i+n,i+n+1,first+parts*m+1,first+parts*m+2]]
+    }
+    // Plain ground beside a split cell takes its nodes along the common side, or the sky shows through in dots.
+    const stitch=(triangles:number[],seams:Map<number,number[]>,out:number[])=>{
+      const seam=(a:number,b:number)=>seams.get(2*Math.min(a,b)+Number(Math.abs(a-b)===n))
+      for (let k=0;k<triangles.length;k+=3) {
+        const [a,b,c]=[triangles[k],triangles[k+1],triangles[k+2]]
+        emit(a,b,c,[seam(a,b),seam(b,c),seam(c,a)].filter(s=>s!==undefined),out)
+      }
+    }
+    const seams=new Map<number,number[]>(), stitched:[number,number[]][]=[]
     const beside=(i:number)=>split.has(i-n) || split.has(i-1) || split.has(i+1) || split.has(i+n)
     const place=(i:number,x:number,y:number,z:number)=>{
       points[3*i]=x
@@ -117,7 +129,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       if ((sheet>=0)!==close) continue
       const key=(Math.floor(row/span)*n+Math.floor(col/span))*8+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
-      if (!split.has(i) && beside(i)) seams.push([i,sectors.get(key)!])
+      if (!split.has(i) && beside(i)) stitched.push([i,sectors.get(key)!])
       else cell(i,sectors.get(key)!)
       owner[i]=close?key%8+1:1
       const first=split.get(i)
@@ -131,16 +143,12 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         place(j,px,alongX?ground(x,pz)*(1-a)+ground(x+5,pz)*a:alongZ?ground(px,z)*(1-b)+ground(px,z+5)*b:ground(px,pz),pz)
       }
     }
-    for (const [i,out] of seams) {
-      const m=parts+1, chains:number[][]=[]
-      const side=(neighbour:number,p:number,q:number,a:number,b:number)=>{ const first=split.get(neighbour); if (first!==undefined && owner[neighbour]) chains.push([p,q,first+a,first+b]) }
-      side(i-n,i,i+1,parts*m+1,parts*m+2)
-      side(i-1,i,i+n,m+parts,2*m+parts)
-      side(i+1,i+1,i+n+1,m,2*m)
-      side(i+n,i+n,i+n+1,1,2)
-      emit(i,i+n,i+1,chains,out)
-      emit(i+1,i+n,i+n+1,chains,out)
+    const sew=(i:number,seams:Map<number,number[]>,drawn:(i:number)=>boolean)=>{
+      if (owner[i]) for (const [across,p,q,...line] of sides(i)) if (!split.has(across) && drawn(across)) seams.set(2*p+Number(q-p===n),[p,q,...line])
     }
+    const sewn=(i:number,seams:Map<number,number[]>,out:number[])=>{ const cells:number[]=[]; plain(i,cells); stitch(cells,seams,out) }
+    for (const i of split.keys()) sew(i,seams,()=>true)
+    for (const [i,out] of stitched) sewn(i,seams,out)
     // How far a bank cell, drawn in full, lies from the same cell drawn plain. A cell drawn plain has corners of its
     // own, after the nodes of the full one, which shade as the inside of the cell does.
     const off=new Map<number,number>()
@@ -323,12 +331,17 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         coarsen[size](heights,keep,up,down,(a,b,c)=>{ triangles.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
         networks.set(name,{triangles,keep,mine})
       }
-      const {triangles,keep,mine}=networks.get(name)!, indices=triangles.slice()
+      const {triangles,keep,mine}=networks.get(name)!, indices:number[]=[], seams=new Map<number,number[]>()
       const here=(i:number)=>{ const c=i%n-col, r=Math.floor(i/n)-row; return c>=0 && c<size && r>=0 && r<size && owner[i]===sheet+1 }
+      for (let r=Math.max(0,row-1);r<=Math.min(rows-2,row+size);r++) for (let c=Math.max(0,col-1);c<=Math.min(n-2,col+size);c++) {
+        const i=r*n+c
+        if (split.has(i) && (!here(i) || bank<Infinity || off.get(i)!>bank)) sew(i,seams,here)
+      }
+      stitch(triangles,seams,indices)
       for (let j=0;j<keep.length;j++) {
         if (!keep[j] || !mine[j]) continue
         const i=at(j), first=split.get(i), m=parts+1
-        if (first===undefined) plain(i,indices)
+        if (first===undefined) sewn(i,seams,indices)
         else if (off.get(i)!>bank) cell(i,indices)
         else if (bank<Infinity) {
           // The plain cell with corners of its own, and the nodes of the full cell along its sides.

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { Raycaster, Scene, Vector3 } from 'three'
+import { Box3, Raycaster, Scene, Vector3 } from 'three'
 import { center, centerTile, corsoTile, inset, oldTownTile, valleyTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
 import { Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
@@ -487,6 +487,13 @@ test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed erro
     within(points,nodes,1)
   }
   assert.ok(rough<fine/2,rough+' su '+fine)
+  // Fine cells beside plain ones leave no crack: the only open edges are those around the sheet.
+  const box=new Box3().setFromPoints(corners(levels.filter(tile=>tile.userData.range)).map(p=>new Vector3(...p)))
+  const inner=outline(corners([...blocks.values()].flat().filter(tile=>tile.userData.range))).filter(e=>{
+    const [[a,,b],[c,,d]]=e.split(' ').map(p=>p.split(',').map(Number))
+    return ![box.min.x,box.max.x].some(x=>a===x && c===x) && ![box.min.z,box.max.z].some(z=>b===z && d===z)
+  })
+  assert.deepEqual(inner,[])
   // From afar four blocks are one mesh, which stands for the group with their two versions.
   let last=0
   for (const tile of levels.filter(tile=>tile.userData.beyond===distant)) {
