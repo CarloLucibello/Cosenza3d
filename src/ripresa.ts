@@ -54,41 +54,79 @@ const occlusion=/* glsl */`
   }
 `
 
+// Phones: one pixel in four, the even ones, with its distance beside the shade: a square root, finer close by.
+const farthest='1200.'
 const shadowMask=/* glsl */`
   ${view}
   ${occlusion}
   void main() {
-    vec2 uv=gl_FragCoord.xy*pixel;
+    vec2 uv=(2.*floor(gl_FragCoord.xy)+.5)*pixel;
     vec3 p=pointAt(uv);
-    float ao=length(p)<1200.?occlusion(uv,p):1.;
-    gl_FragColor=vec4(ao,0.,0.,1.);
+    float d=sqrt(min(1.,-p.z/${farthest}))*255., whole=floor(d);
+    gl_FragColor=vec4(length(p)<${farthest}?occlusion(uv,p):1.,whole/255.,d-whole,1.);
   }
 `
 
-const filteredOcclusion=/* glsl */`
+const readMask=/* glsl */`
   uniform sampler2D mask;
-
-  // On a slope the two depth changes cancel. Shorten the filter at a discontinuity.
-  vec2 reach(vec2 uv,vec2 axis,float depth,float metres) {
-    vec2 dz=vec2(viewDepth(uv-axis),viewDepth(uv+axis))-depth;
-    vec2 gap=min(abs(dz),vec2(abs(dz.x+dz.y)));
-    return .6*(1.-smoothstep(.25*metres,1.25*metres,gap));
+  float distanceIn(vec3 t) {
+    float root=(t.g*255.+t.b)/255.;
+    return root*root*${farthest};
   }
-
-  // Four bilinear reads cover the 3x3 neighbourhood without blurring the colour.
+  // How much a sample counts: a step in the distance larger than the slope explains keeps the shade on its side.
+  float alike(float z,float expected,float metres) {
+    float gap=(z-expected)/(2.5*metres+.006*expected);
+    return exp(-gap*gap);
+  }
+`
+// The noise has all its values in a square of three pixels.
+const spreadMask=/* glsl */`
+  ${view}
+  ${readMask}
+  void main() {
+    ivec2 centre=ivec2(gl_FragCoord.xy), last=textureSize(mask,0)-1;
+    vec3 own=texelFetch(mask,centre,0).rgb;
+    float z=distanceIn(own), metres=2.*z*inverseLens.y*pixel.y;
+    vec2 before=vec2(distanceIn(texelFetch(mask,max(centre-ivec2(1,0),0),0).rgb),distanceIn(texelFetch(mask,max(centre-ivec2(0,1),0),0).rgb));
+    vec2 after=vec2(distanceIn(texelFetch(mask,min(centre+ivec2(1,0),last),0).rgb),distanceIn(texelFetch(mask,min(centre+ivec2(0,1),last),0).rgb));
+    // Of the two sides, the slope of the gentler.
+    vec2 slope=mix(after-z,z-before,step(abs(z-before),abs(after-z)));
+    float sum=0., weight=0.;
+    for (int k=0;k<9;k++) {
+      ivec2 away=ivec2(k%3-1,k/3-1);
+      vec3 t=texelFetch(mask,clamp(centre+away,ivec2(0),last),0).rgb;
+      float w=alike(distanceIn(t),z+dot(slope,vec2(away)),2.*metres)+1e-4;
+      sum+=w*t.r;
+      weight+=w;
+    }
+    gl_FragColor=vec4(sum/weight,own.gb,1.);
+  }
+`
+const spreadOcclusion=/* glsl */`
+  ${readMask}
+  // Between the four samples around, those on the same surface.
   float occlusion(vec2 uv,vec3 p) {
-    float metres=metresPerPixel(p);
-    vec2 u=reach(uv,vec2(pixel.x,0.),-p.z,metres)*pixel.x;
-    vec2 v=reach(uv,vec2(0.,pixel.y),-p.z,metres)*pixel.y;
-    return .25*(texture2D(mask,uv+vec2(-u.x,-v.x)).r+texture2D(mask,uv+vec2(u.y,-v.x)).r
-               +texture2D(mask,uv+vec2(-u.x, v.y)).r+texture2D(mask,uv+vec2(u.y, v.y)).r);
+    vec2 at=.5*floor(gl_FragCoord.xy), low=floor(at-.01), f=at-low;
+    ivec2 last=textureSize(mask,0)-1;
+    float metres=metresPerPixel(p), sum=0., weight=0.;
+    vec2 slope=-vec2(dFdx(p.z),dFdy(p.z));
+    slope=clamp(slope,-8.*metres,8.*metres);
+    for (int k=0;k<4;k++) {
+      vec2 corner=vec2(k&1,k>>1);
+      vec3 t=texelFetch(mask,clamp(ivec2(low+corner),ivec2(0),last),0).rgb;
+      vec2 share=mix(1.-f,f,corner)+.08;
+      float w=share.x*share.y*(alike(distanceIn(t),-p.z+dot(slope,2.*(low+corner-at)),metres)+1e-4);
+      sum+=w*t.r;
+      weight+=w;
+    }
+    return sum/weight;
   }
 `
 
 const finish=/* glsl */`
   ${view}
   #ifdef FILTER_AO
-    ${filteredOcclusion}
+    ${spreadOcclusion}
   #else
     ${occlusion}
   #endif
@@ -197,12 +235,16 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     mesh.frustumCulled=false
     return mesh
   }
+  const half=()=>new THREE.WebGLRenderTarget(1,1,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false})
   const ao=mobile?{
-    target:new THREE.WebGLRenderTarget(1,1,{format:THREE.RedFormat,depthBuffer:false}),
-    quad:pass(shadowMask,{TAPS:6})
+    target:half(),
+    quad:pass(shadowMask,{TAPS:6}),
+    smooth:half(),
+    blur:pass(spreadMask,{},{mask:{value:null}})
   }:null
+  if (ao) (ao.blur.material as THREE.ShaderMaterial).uniforms.mask.value=ao.target.texture
   const quad=pass(finish,ao?{FILTER_AO:1}:{TAPS:24,REFLECTIONS:1},{
-    frame:{value:target.texture},mask:{value:ao?.target.texture},
+    frame:{value:target.texture},mask:{value:ao?.smooth.texture},
     viewToWorld:{value:camera.matrixWorld},sun:{value:sunward},seconds:clock,...haze
   })
   const screen=new THREE.Camera()
@@ -212,7 +254,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   const draw=(scene:THREE.Scene,levels:Levels,shade:Shade,rise:number)=>{
     renderer.getDrawingBufferSize(pixel)
     target.setSize(pixel.x,pixel.y)
-    ao?.target.setSize(pixel.x,pixel.y)
+    for (const map of ao?[ao.target,ao.smooth]:[]) map.setSize(Math.ceil(pixel.x/2),Math.ceil(pixel.y/2))
     pixel.set(1/pixel.x,1/pixel.y)
     const m=camera.projectionMatrix.elements
     clip.set(camera.near,camera.far)
@@ -225,6 +267,8 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     if (ao) {
       renderer.setRenderTarget(ao.target)
       renderer.render(ao.quad,screen)
+      renderer.setRenderTarget(ao.smooth)
+      renderer.render(ao.blur,screen)
     }
     renderer.setRenderTarget(null)
     renderer.render(quad,screen)
@@ -235,7 +279,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
     const ready=[renderer.compileAsync(models,camera,scene),renderer.compileAsync(scene,camera)]
     if (ao) {
       renderer.setRenderTarget(ao.target)
-      ready.push(renderer.compileAsync(ao.quad,screen))
+      ready.push(renderer.compileAsync(ao.quad,screen),renderer.compileAsync(ao.blur,screen))
     }
     renderer.setRenderTarget(null)
     await Promise.all([...ready,renderer.compileAsync(quad,screen)])
