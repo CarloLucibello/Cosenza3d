@@ -197,6 +197,8 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
         if (dusk>0.) col=mix(col,twilight(d,photo,beam),dusk);
         gl_FragColor=vec4(col,1.);
         #include <colorspace_fragment>
+        ${mobile?`// Phones draw in eight bits: a dark sky would show the steps.
+        if (dusk>0.) gl_FragColor.rgb+=(fract(52.983*fract(dot(gl_FragCoord.yx+31.,vec2(.0671106,.0058372))))-.5)/255.;`:''}
       }`
   }))
   sky.renderOrder=-5
@@ -228,7 +230,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       sun.intensity=4.3*exposure*smoothstep(height,.5,5.5)
     } else {
       sun.color.setRGB(.5,.7,1)
-      sun.intensity=.38*smoothstep(-height,5.5,14)
+      sun.intensity=.32*smoothstep(-height,5.5,14)
     }
     day.sky=above.map(v=>2.2*exposure*v) as typeof blank
     day.ground=below.map(v=>2.2*exposure*v) as typeof blank

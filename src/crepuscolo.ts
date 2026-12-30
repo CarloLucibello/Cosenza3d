@@ -25,7 +25,7 @@ export const fullDay=28
 // By altitude of the sun, from the middle of the night to full day, which the caller supplies.
 const keys:[number,Hour][]=[
   [-18,{sky:[.115,.185,.43],ground:[.082,.11,.21],zenith:[.0055,.012,.07],horizon:[.029,.032,.074],glow:[.029,.032,.074],rose:[.013,.018,.075],lit:[.04,.052,.105],shade:[.0125,.017,.058],
-    near:[.008,.0125,.039],far:[.029,.03,.072],glare:[0,0,0],dusk:1,mirror:[.045,.075,.18]}],
+    near:[.007,.011,.034],far:[.029,.03,.072],glare:[0,0,0],dusk:1,mirror:[.045,.075,.18]}],
   [-12,{sky:[.14,.225,.51],ground:[.092,.12,.23],zenith:[.0065,.0145,.08],horizon:[.034,.036,.08],glow:[.05,.04,.075],rose:[.02,.024,.085],lit:[.038,.046,.095],shade:[.014,.018,.063],
     near:[.011,.017,.052],far:[.03,.034,.082],glare:[.012,.006,.0],dusk:1,mirror:[.052,.086,.2]}],
   [-7,{sky:[.18,.27,.56],ground:[.1,.115,.2],zenith:[.015,.043,.165],horizon:[.045,.072,.19],glow:[.46,.14,.04],rose:[.105,.06,.165],lit:[.2,.08,.1],shade:[.026,.036,.105],
