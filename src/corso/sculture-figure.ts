@@ -77,7 +77,7 @@ export function ettore(p:Parts,w:Work,y0:number) {
   p.add(body([[-.2,1.83,.1,.085],[-.33,1.66,-.04,.066],[-.26,1.9,-.18,.052]],8),c)
   // Hector behind her, in a cuirass with a fringed skirt.
   p.add(body([[0,1.15,-.24,.2],[0,1.4,-.26,.19],[0,1.72,-.28,.25],[0,1.98,-.27,.19],[0,2.12,-.24,.08]],10,3,.75),d)
-  for (let i=0;i<7;i++) { const a=(-100+i*33)*Math.PI/180, x=Math.sin(a), z=-Math.cos(a); p.add(body([[x*.21,1.36,-.24+z*.17,.055],[x*.25,1.2,-.24+z*.2,.062],[x*.27,1.02,-.23+z*.21,.035]],6,2),i%2?d:tone(c,.88)) }
+  for (let i=0;i<9;i++) { const a=(-124+i*31)*Math.PI/180, x=Math.sin(a), z=-Math.cos(a); p.add(body([[x*.2,1.42,-.25+z*.15,.06],[x*.27,1.2,-.24+z*.21,.08],[x*.31,.97,-.23+z*.25,.045]],6,2),i%2?d:tone(c,.88)) }
   const egg=new THREE.SphereGeometry(1,p.coarse?10:18,p.coarse?8:14), v=egg.getAttribute('position')
   for (let i=0;i<v.count;i++) { const t=v.getY(i), k=t<0?1-.3*t*t:1; v.setXYZ(i,v.getX(i)*.118*k,t*.19,v.getZ(i)*.13*k) }
   egg.computeVertexNormals()
@@ -89,7 +89,7 @@ export function ettore(p:Parts,w:Work,y0:number) {
   p.add(body([[-.24,2,-.25,.1],[-.42,1.86,-.16,.078],[-.55,1.82,-.05,.06],[-.66,2,.06,.05],[-.71,2.12,.12,.055]],8),c)
   p.add(body([[-.24,2.02,-.24,.09],[-.29,1.9,-.2,.105],[-.31,1.6,-.18,.1],[-.33,1.36,-.16,.1],[-.31,1.1,-.14,.075]],7),d)
   for (const [hip,knee,ankle,toe] of [[-.2,-.28,-.44,-.62],[.22,.4,.58,.76]]) {
-    p.add(body([[hip,1.18,-.24,.13],[(hip+knee)/2,.88,-.2,.115],[knee,.58,-.16,.08],[(knee+ankle)/2,.36,-.17,.078],[ankle,.09,-.2,.045]],9),c).add(body([[ankle,.05,-.24,.045],[(ankle+toe)/2,.045,-.14,.05],[toe,.03,-.04,.032]],6,2),c)
+    p.add(body([[hip*.6,1.3,-.25,.11],[hip*.95,1.1,-.24,.135],[(hip+knee)/2,.88,-.2,.115],[knee,.58,-.16,.08],[(knee+ankle)/2,.36,-.17,.078],[ankle,.09,-.2,.045]],9),c).add(body([[ankle,.05,-.24,.045],[(ankle+toe)/2,.045,-.14,.05],[toe,.03,-.04,.032]],6,2),c)
   }
   const head=new THREE.Shape([[0,.2],[.03,.1],[.095,.015],[.085,0],[.02,.03],[.017,-.04],[-.017,-.04],[-.02,.03],[-.085,0],[-.095,.015],[-.03,.1]].map(([a,b])=>new THREE.Vector2(a,b)))
   p.add(limb(p,up([[-.4,0,.3,.017],[-.6,1.4,.2,.017],[-.77,2.66,.1,.015]]),5,1),'#35302b').slab(head,.03,'#443c34',[-.773,2.64+y,.1],[0,0,.1])
