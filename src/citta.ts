@@ -149,7 +149,7 @@ export async function buildCity({heights,buildings,network,link,district,uptown,
   },mobile)
   coverPolygons(covered,green.patches,green.contains)
   structures.push(...green.hedges)
-  const lamps=lampList({scene,roads,kinds:streets.kinds,ground,solid,houses:structures,area:city,around:lights})
+  const lamps=lampList({scene,roads,kinds:streets.kinds,ground,solid,houses:structures,area:city,onFoot:walkway,around:lights})
   joinModels(scene,500)
   return {scene,lamps,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,

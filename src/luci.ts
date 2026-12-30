@@ -50,7 +50,7 @@ uniform float lampsOn;
     float flood=lamp.g*exp(-max(rise,0.)*(1.-lamp.g)/8.)*(1.-.72*abs(facing.y));
     float away=smoothstep(${town[2]}.,${town[3]}.,distance(place.xz,vec2(${town[0]}.,${town[1]}.)));
     vec3 tone=mix(${rgb(amber)},${rgb(pale)},away*(.55+.45*sin(place.x/83.+1.7*sin(place.z/143.))*sin(place.z/107.+1.3*sin(place.x/171.))));
-    reflectedLight.indirectDiffuse+=(9.*street+2.8*flood)*lampsOn*tone*BRDF_Lambert(diffuseColor.rgb);
+    reflectedLight.indirectDiffuse+=(10.5*street+2.8*flood)*lampsOn*tone*BRDF_Lambert(diffuseColor.rgb);
   }
   #endif
   `
@@ -79,12 +79,12 @@ const pools={
       vec2 away=(gl_PointCoord-.5)*vSpread;
       float r2=dot(away,away), left=max(0.,1.-r2/(vLamp.y*vLamp.y));
       bool flood=vLamp.x>${lampKinds.indexOf('flood')-1}.5;
-      gl_FragColor=vec4(flood?vec2(0.,left*vLamp.z):vec2(left*left*vLamp.z/(1.+r2/22.),0.),0.,1.);
+      gl_FragColor=vec4(flood?vec2(0.,left*vLamp.z):vec2(left*left*vLamp.z/(1.+r2/(.034*vLamp.y*vLamp.y)),0.),0.,1.);
     }`
 }
 
 // Metres across the glow of each kind, its strength, and how bright it stays once smaller than a pixel.
-const glow=[[1.25,1],[1.05,.95],[.62,.8],[0,0],[1,.6],[2.4,1.3]]
+const glow=[[1.05,1],[.95,.95],[.62,.75],[0,0],[1,.6],[2.4,1.3]]
 const sparks={
   vertexShader:`
     attribute vec3 lamp, tone;
@@ -112,8 +112,8 @@ const sparks={
     void main() {
       float r=2.*length(gl_PointCoord-.5);
       if (r>1.) discard;
-      float core=1.-smoothstep(mix(.1,.2,vFar),mix(.42,1.,vFar),r), halo=(1.-r)*(1.-r);
-      gl_FragColor=vec4((mix(vTone.rgb,vec3(1.,.93,.8),.5*core*(1.-.6*vFar))*(1.6*core+.42*halo))*vTone.a*lit,1.);
+      float core=1.-smoothstep(mix(.07,.2,vFar),mix(.27,1.,vFar),r), halo=pow(1.-r,2.6);
+      gl_FragColor=vec4((mix(vTone.rgb,vec3(1.,.93,.8),.5*core*(1.-.6*vFar))*(1.6*core+.6*halo))*vTone.a*lit,1.);
       #include <colorspace_fragment>
     }`
 }

@@ -33,12 +33,14 @@ type Town={
   scene:THREE.Object3D, roads:Network['roads'], kinds:Map<Network['roads'][number],RoadKind>, ground:Ground, solid:Ground
   /** The buildings, whose light needs a street lamp nearby. */
   houses:Obstacle[], area:Area
+  /** Squares and streets closed to traffic: lit, though no road crosses them. */
+  onFoot:(x:number,z:number)=>boolean
   /** Pairs of x and z outside `area`. */
   around?:number[]
 }
 
 /** Every light of the night, in the words of four numbers that `openLamps` reads. */
-export function lampList({scene,roads,kinds,ground,solid,houses,area,around=[]}:Town) {
+export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,around=[]}:Town) {
   const lamps=lit.splice(0), m=new THREE.Matrix4(), p=new THREE.Vector3()
   scene.updateMatrixWorld(true)
   scene.traverse(o=>{
@@ -63,9 +65,10 @@ export function lampList({scene,roads,kinds,ground,solid,houses,area,around=[]}:
   for (const {kind,at} of lamps) if (kind!=='flood') occupy(at[0],at[2])
 
   for (const road of roads) {
-    const rule=usual[kinds.get(road)!]
-    if (!rule || road[1]<2.4 && kinds.get(road)!=='steps') continue
-    const [step,height,radius]=rule, [path,width]=road, [[x0,z0]]=path
+    const [path,width]=road, [[x0,z0]]=path, [xm,zm]=path[path.length>>1], kind=kinds.get(road)!
+    const rule=onFoot(x0,z0) && onFoot(xm,zm)?[23,5.6,17]:usual[kind]
+    if (!rule || width<2.4 && kind!=='steps') continue
+    const [step,height,radius]=rule
     const rng=random(9157+Math.round(x0*10)*7919+Math.round(z0*10)*104729)
     let next=step*(.2+.5*rng()), side=rng()<.5?1:-1
     for (let i=1;i<path.length;i++) {
