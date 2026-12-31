@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { strFromU8, unzipSync } from 'fflate'
 import { createServer } from 'vite'
 import { launch } from '../scripts/browser.mjs'
+import { fakeCamera, frame, shoot } from './fotocamera-browser.mjs'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
 import { mappaFoto, vieSullaMappa } from '../scripts/mappa-foto.mjs'
 import { catalogo } from '../scripts/riferimenti.mjs'
@@ -161,27 +162,6 @@ async function open(options) {
   return { context, errors, state, page: await context.newPage() }
 }
 
-// A camera that shows a canvas, so that each shot can be told apart by the draft.
-const fakeCamera = () => {
-  const canvas = document.createElement('canvas')
-  canvas.width = 480
-  canvas.height = 320
-  const ctx = canvas.getContext('2d')
-  ctx.fillStyle = '#dbcb94'
-  ctx.fillRect(0, 0, 480, 320)
-  ctx.fillStyle = '#284950'
-  for (let x = 20; x < 450; x += 50) ctx.fillRect(x, 100, 25, 100)
-  window.newFrame = i => {
-    ctx.fillStyle = 'rgb(' + i * 40 + ',65,90)'
-    ctx.fillRect(0, 0, 110, 110)
-  }
-  navigator.mediaDevices.getUserMedia = async () => {
-    const stream = canvas.captureStream(10)
-    requestAnimationFrame(() => ctx.fillRect(0, 0, 2, 2))
-    return stream
-  }
-}
-
 // The first reading is an error, as after a timeout; positions follow unless the permission is refused.
 const fakeGps = () => {
   const state = window.__gps = { watches: 0, cleared: 0, fixes: 0, code: 3 }
@@ -210,15 +190,6 @@ const fakeGps = () => {
       },
     },
   })
-}
-
-async function shoot(page, i) {
-  await page.locator('#open-camera').click()
-  await page.locator('#shutter:enabled').waitFor()
-  await page.evaluate(i => window.newFrame(i), i)
-  await page.waitForTimeout(250)
-  await page.locator('#shutter').click()
-  await page.locator('#camera:not([open])').waitFor({ state: 'attached' })
 }
 
 async function ready(page, query = '') {
@@ -420,13 +391,24 @@ async function gpsErrors(options) {
     await page.locator('#shutter:enabled').waitFor()
     await page.waitForFunction(() => window.__gps.fixes > 0)
     assert.equal(await status(), '')
-    await page.evaluate(() => window.newFrame(1))
-    await page.waitForTimeout(250)
+    await frame(page, 1)
     await page.locator('#shutter').click()
-    await page.locator('#strip img').waitFor()
-    assert.ok(await page.locator('#camera').isHidden())
-    assert.equal(await page.evaluate(() => __gps.cleared), 1)
+    await waitText(page, '#camera-count', '1 foto in bozza')
     assert.deepEqual((await database(page)).shots.map(s => s.located), [true])
+    assert.equal(await page.evaluate(() => __gps.cleared), 0)
+    await page.locator('#shutter').click()
+    await waitText(page, '#camera-tip', 'Foto già presente')
+    assert.equal(await text(page, '#camera-count'), '1 foto in bozza')
+    // Close before the JPEG is ready. The last shot still belongs to the draft.
+    await frame(page, 2)
+    await page.evaluate(() => {
+      document.querySelector('#shutter').click()
+      document.querySelector('#stop-camera').click()
+    })
+    await page.locator('#strip img').nth(1).waitFor()
+    assert.ok(await page.locator('#camera').isHidden())
+    assert.deepEqual(await page.evaluate(() => [__gps.watches, __gps.cleared]), [1, 1])
+    assert.deepEqual((await database(page)).shots.map(s => s.located), [true, true])
     assert.equal(await status(), '')
     await page.locator('#discard').click()
     await page.locator('button[value=discard]').click()
@@ -598,7 +580,7 @@ async function sending(options) {
 
     // Live shots are one file: not re-encoded, not stored twice, and the copy for review is not sent.
     state.uploads.length = 0
-    for (const i of [1, 2]) await shoot(page, i)
+    await shoot(page, 2)
     await waitText(page, '#group-label', '2 foto')
     const live = await database(page)
     assert.equal(live.shots.length, 2)
@@ -653,7 +635,7 @@ async function requests(options) {
     assert.notEqual(await scale(), before)
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     if (process.env.FOTOGRAFA_CATTURE) await page.screenshot({ path: `${process.env.FOTOGRAFA_CATTURE}/richieste-${options.hasTouch ? 'telefono' : 'desktop'}.png` })
-    await shoot(page, 1)
+    await shoot(page)
     await waitText(page, '#kicker', 'Fotocamera · 1 foto')
     assert.equal((await database(page)).drafts[0].draft.groups[0].mode, 'libera')
     assert.deepEqual(errors, [])
@@ -812,7 +794,7 @@ async function legacyReservedWalk(options) {
   try {
     await ready(page, '?riferimento=' + wanted.id)
     await page.locator('#unselect').waitFor()
-    await shoot(page, 1)
+    await shoot(page)
     await page.locator('#strip img').first().waitFor()
     assert.equal((await database(page)).drafts[0].draft.groups[0].mode, 'libera')
     await page.evaluate(async () => {
@@ -825,11 +807,13 @@ async function legacyReservedWalk(options) {
     await waitText(page, '#group-label', '1 foto · Riservate alla verifica')
     assert.ok(await page.locator('#pick-photos').isHidden())
 
-    await page.evaluate(() => window.newFrame(2))
     await click('#open-camera')
     await page.locator('#shutter:enabled').waitFor()
-    await waitText(page, '#camera-count', 'Verifica privata · Foto 2')
+    await waitText(page, '#camera-count', 'Verifica privata · 1 foto in bozza')
+    await frame(page, 2)
     await click('#shutter')
+    await waitText(page, '#camera-count', 'Verifica privata · 2 foto in bozza')
+    await click('#stop-camera')
     await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
     await page.reload()
     await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
@@ -939,7 +923,7 @@ try {
   await legacyDraft(desktop, true)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, galleria, bozze riservate già salvate, ripresa dell’invio e conferma')
+  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, bozze riservate già salvate, ripresa dell’invio e conferma')
 } finally {
   await browser.close()
   await server.close()

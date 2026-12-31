@@ -5,6 +5,7 @@ import { resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { promisify } from 'node:util'
 import { launch } from './browser.mjs'
+import { fakeCamera, shoot } from '../tests/fotocamera-browser.mjs'
 import { apriRaccolta } from './regia/raccolta.mjs'
 
 const isLocal = url => ['http:', 'https:'].includes(url.protocol)
@@ -67,7 +68,7 @@ async function accountIsolation(author, other, seriesCode) {
   const address = await signIn(other)
   await saveProfile(other, 'Secondo account di prova')
   await text(other, '#history-status', 'Qui compariranno i tuoi contributi.')
-  const otherCode = await liveShot(other)
+  const otherCode = await liveShots(other)
   await other.goto(account)
   await text(other, rows, otherCode)
   assert.equal(await other.locator(rows).count(), 1)
@@ -94,36 +95,31 @@ async function photosReceived(page, count) {
   return code
 }
 
-// A live shot travels and is stored as one file.
-async function liveShot(page) {
-  await page.goto(new URL('fotografa.html?riferimento=citta-2000_negozi-g22', site).href)
-  await text(page, '#place-name', 'G22')
-  await page.evaluate(() => {
-    const canvas = document.createElement('canvas')
-    canvas.width = 640
-    canvas.height = 480
-    const context = canvas.getContext('2d')
-    let x = 0
-    setInterval(() => { context.fillStyle = `hsl(${x += 40} 40% 50%)`; for (let i = 0; i < 640; i += 40) context.fillRect(i, 0, 20, 480) }, 60)
-    navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(15)
-  })
+// Each live shot travels and is stored as one file.
+async function liveShots(page, count = 1) {
+  await page.goto(new URL('fotografa.html?riferimento=marulla_stadio', site).href)
+  await text(page, '#place-name', 'Marulla')
+  await page.locator('#unselect').waitFor()
+  await page.evaluate(fakeCamera)
   const uploads = []
   const record = request => { if (request.method() === 'PUT') uploads.push(new URL(request.url()).pathname.split('/').at(-1)) }
   page.on('request', record)
-  await page.locator('#open-camera').click()
-  await page.locator('#shutter:enabled').click()
+  await shoot(page, count)
   await page.locator('#accept-photos').check()
-  await page.getByRole('button', { name: 'Invia 1 foto' }).click()
-  const code = await photosReceived(page, 1)
+  await page.getByRole('button', { name: 'Invia ' + count + ' foto' }).click()
+  const code = await photosReceived(page, count)
   page.off('request', record)
-  assert.deepEqual(uploads, ['originale'])
+  assert.deepEqual(uploads, Array(count).fill('originale'))
   if (stack) {
-    const [row] = await studio(`select c.riferimento, c.luogo, c.stato, f.byte_revisione, f.chiave_originale = f.chiave_revisione as unico
+    const rows = await studio(`select c.riferimento, c.luogo, c.stato, f.byte_revisione, f.chiave_originale = f.chiave_revisione as unico
       from public.foto f join public.contributi c on f.contributo = c.id where c.codice = '${code}'`)
-    assert.deepEqual({ ...row, luogo: undefined }, { riferimento: 'citta-2000_negozi-g22', luogo: undefined, stato: 'ricevuto', byte_revisione: null, unico: true })
-    assert.match(row.luogo, /G22/)
+    assert.equal(rows.length, count)
+    for (const { luogo, ...row } of rows) {
+      assert.deepEqual(row, { riferimento: 'marulla_stadio', stato: 'ricevuto', byte_revisione: null, unico: true })
+      assert.match(luogo, /Marulla/)
+    }
   }
-  console.log('Scatto dal vivo OK · luogo dall’atlante, un solo file caricato e archiviato')
+  console.log(count + ' foto dal vivo OK · luogo dall’atlante, un solo file caricato e archiviato per scatto')
   return code
 }
 
@@ -221,7 +217,7 @@ try {
   await mobile.goto(new URL('privacy.html', site).href)
   await mobile.locator('#privacy-collaudo').waitFor()
   const series = await seriesFromGallery(mobile)
-  await liveShot(mobile)
+  await liveShots(mobile, 2)
   await mobile.goto(new URL('account.html', site).href)
   await saveProfile(mobile, 'Collaboratore di prova', 'https://example.com/')
   const other = await open(browser, { viewport: { width: 1440, height: 900 } })
