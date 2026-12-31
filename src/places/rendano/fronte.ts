@@ -14,7 +14,7 @@ const LISTA = 268.3, FILARE = .4485
 
 /** Courses of smooth ashlar with sunk joints: they bend towards the crown of each arch and become its voussoirs. */
 function bugnato(k: Kit, f: Face, x0: number, x1: number, mobile: boolean, archi: number[] = [], vuoti: [number, number, number, number][] = [], d = 0) {
-  const r = luce, yc = CHIAVE - r, h = .036, lift = d + .006
+  const r = luce, yc = CHIAVE - r, h = .042, lift = d + .006
   const tratti = (y: number, bordo: (i: number) => number): [number, number][] => {
     const tagli = archi.map((c): [number, number] => [c - bordo(c), c + bordo(c)]).filter(([a, b]) => b > a)
     for (const [a, b, lo, hi] of vuoti) if (y > lo && y < hi) tagli.push([a, b])
@@ -149,7 +149,7 @@ export function fronte(k: Kit, f: Frame, ground: Ground, obstacles: Obstacle[], 
     if (near) {
       cornice(k, fondo, 'cornice', [[x - w / 2, PORTICO], [x - w / 2, PORTICO + h], [x + w / 2, PORTICO + h], [x + w / 2, PORTICO]], [[0, d + .02], [0, d + .1], [.12, d + .1], [.14, d + .13], [.3, d + .13], [.36, d + .17], [.4, d + .17], [.42, d + .05]])
       modanatura(k, 'cornice', [fondo.at(x - w / 2 - .46, d), fondo.at(x + w / 2 + .46, d)], [[.05, PORTICO + h + .42], [.13, PORTICO + h + .5], [.22, PORTICO + h + .68], [.27, PORTICO + h + .78], [.27, PORTICO + h + .86], [.05, PORTICO + h + .9]])
-    } else fondo.block('cornice', x, PORTICO + h + .5, w + 1.2, .34, d + .24, .5)
+    } else fondo.block('cornice', x, PORTICO + h + .5, w + 1.2, .34, d + .24, d)
     porta(k, fondo, x, PORTICO, w, h, d + .07, mobile)
     if (!centro) continue
     const y = PORTICO + 5.1
@@ -159,8 +159,8 @@ export function fronte(k: Kit, f: Frame, ground: Ground, obstacles: Obstacle[], 
   }
 
   // String course, first floor and entablature run around the wings at the same heights.
-  const marcapiano: P2[] = [[0, FASCIA], [.08, FASCIA + .03], [.1, FASCIA + .15], [.2, FASCIA + .24], [.22, FASCIA + .46], [.4, FASCIA + .58], [.45, FASCIA + .7], [.45, FASCIA + .77], [-.24, PRIMO + .04]]
-  modanatura(k, 'cornice', basso, mobile ? [[0, FASCIA], [.2, FASCIA + .25], [.45, FASCIA + .6], [.45, FASCIA + .77], [-.24, PRIMO + .04]] : marcapiano)
+  const marcapiano: P2[] = [[0, FASCIA], [.07, FASCIA], [.08, FASCIA + .03], [.1, FASCIA + .15], [.2, FASCIA + .24], [.22, FASCIA + .46], [.4, FASCIA + .58], [.45, FASCIA + .7], [.45, FASCIA + .77], [-.24, PRIMO + .04]]
+  modanatura(k, 'cornice', basso, mobile ? [[0, FASCIA], [.07, FASCIA], [.2, FASCIA + .25], [.45, FASCIA + .6], [.45, FASCIA + .77], [-.24, PRIMO + .04]] : marcapiano)
   for (let i = 1; i < alto.length; i++) {
     k.wall('pietra', alto[i - 1], alto[i], PRIMO, GRONDA, -1)
     if (i === 2 || i === 6 || i === 1 || i === 7) k.wall('pietra', basso[i - 1], basso[i], base, PRIMO, -1)
@@ -269,7 +269,7 @@ function muroFinestra(k: Kit, f: Face, x: number, yc: number, r: number, mobile:
 /** Window of a wing: moulded frame on two consoles, cornice and a broken scroll with a palmette. */
 function finestraNobile(k: Kit, f: Face, x: number, mobile: boolean, q: number) {
   const w = 1.22 * q, y0 = 277.72, h = 2.78, y1 = y0 + h
-  infisso(k, f, x, y0, w, h, .03, 2, 0)
+  infisso(k, f, x, y0, w, h, .012, 2, 0)
   if (mobile) {
     f.block('cornice', x, y1 + .1, w + .9, .75, .1)
     for (const s of [-1, 1]) f.block('cornice', x + s * (w / 2 + .2), y0, .36, h + .1, .08)
@@ -277,7 +277,7 @@ function finestraNobile(k: Kit, f: Face, x: number, mobile: boolean, q: number) 
     f.relief('cornice', [[x - .75 * q, 281.57], [x + .75 * q, 281.57], [x + .3, 281.95], [x, 282.4], [x - .3, 281.95]], .12, 0)
     return
   }
-  cornice(k, f, 'cornice', [[x - w / 2, y0], [x - w / 2, y1], [x + w / 2, y1], [x + w / 2, y0]], [[0, .02], [0, .08], [.18, .08], [.2, .12], [.36, .12], [.38, .02]])
+  cornice(k, f, 'cornice', [[x - w / 2, y0], [x - w / 2, y1], [x + w / 2, y1], [x + w / 2, y0]], [[0, .012], [0, .09], [.18, .09], [.2, .12], [.36, .12], [.38, .02]])
   f.panel('cornice', x, y1 + .36, w + .8, .5, .06)
   for (const s of [-1, 1]) {
     f.relief('cornice', [[x + s * (w / 2 + .38), 280.25], [x + s * (w / 2 + .56), 280.25], [x + s * (w / 2 + .6), 281.3], [x + s * (w / 2 + .38), 281.3]], .16, 0)
@@ -305,25 +305,29 @@ function coronamento(k: Kit, f: Frame, attico: P2[], mobile: boolean) {
   for (const s of [-1, 1]) {
     const via: P2[] = [[8.05, ATTICO - .1], [7.2, ATTICO - .09], [6.4, ATTICO - .02], [5.6, ATTICO + .16], [4.8, ATTICO + .4], [4, ATTICO + .66]].map(([x, y]) => [s * x, y]), ord = s > 0 ? [...via].reverse() : via
     lastra('pietra', [[ord[0][0], y0], [ord.at(-1)![0], y0], ...[...ord].reverse()], 0)
-    fr.relief('rosso', [[ord[0][0], y0 + .02], [ord.at(-1)![0], y0 + .02], ...[...ord].reverse().map(([x, y]): P2 => [x, y - .16])], .01)
     cornice(k, fr, 'cornice', ord, [[-.16, 0], [-.14, .05], [-.04, .05], [0, .09], [.07, .09], [.09, -.42]])
     fr.panel('pietra', s * 6, y0, 4.1, .1, .05)
     for (const [x, y, r] of [[7.64, 287.38, .33], [6.74, 287.38, .35], [5.72, 287.42, .42], [4.6, 287.5, .5]]) {
       if (mobile) { fr.oval('pietra', s * x, y, r, r, .03, 8); fr.oval('rosso', s * x, y, r * .4, r * .4, .04, 6) }
       else rosone(k, fr, s * x, y, r)
     }
+    if (!mobile) for (const [x, y, h] of [[8, 287.38, .2], [7.18, 287.39, .24], [6.26, 287.41, .26], [5.17, 287.46, .3], [4.12, 287.5, .3]]) for (const q of [-1, 1]) {
+      // Three-sided openings where two circles meet.
+      const base = y + q * (h + .1)
+      fr.relief('rosso', [[s * x - h * .62, base], [s * x + h * .62, base], [s * x, y + q * .06]], .012)
+    }
     // End piers, each with its own cap, and the panel that carries the volute.
     for (const [x, w] of [[9.7, 1.12], [8.55, 1.02]]) {
-      fr.block('pietra', s * x, y0 - .02, w, ATTICO - y0, .06, .42)
+      fr.block('pietra', s * x, y0 - .02, w, ATTICO - y0, .06, -.42)
       modanatura(k, 'cornice', [fr.at(s * x - w / 2, -.42), fr.at(s * x - w / 2, .06), fr.at(s * x + w / 2, .06), fr.at(s * x + w / 2, -.42)], [[0, ATTICO - .12], [.06, ATTICO - .06], [.06, ATTICO + .04], [-.1, ATTICO + .05]])
-      k.cap('cornice', fr.footprint(s * x, w, .06, .42), ATTICO + .05)
+      k.cap('cornice', fr.footprint(s * x, w, .06, -.42), ATTICO + .05)
     }
-    fr.block('pietra', s * 3.05, y0 - .02, 2, 288.8 - y0, .08, .42)
-    fr.panel('rosso', s * 3, 287.2, 1.44, 1.16, .09)
+    fr.block('pietra', s * 3.05, y0 - .02, 2, 288.8 - y0, .08, -.42)
+    fr.panel('rosso', s * 3, 287.22, 1.42, 1.12, .09)
     if (mobile) { fr.oval('pietra', s * 3, 287.78, .68, .5, .1, 10); fr.oval('rosso', s * 3, 287.78, .3, .2, .11, 6) }
     else rosone(k, fr, s * 3, 287.78, .68, .5, .1, 8)
     modanatura(k, 'cornice', [fr.at(s * 3.05 - 1, -.42), fr.at(s * 3.05 - 1, .08), fr.at(s * 3.05 + 1, .08), fr.at(s * 3.05 + 1, -.42)], [[0, 288.66], [.05, 288.72], [.08, 288.8], [.08, 288.86], [-.1, 288.88]])
-    k.cap('cornice', fr.footprint(s * 3.05, 2, .08, .42), 288.88)
+    k.cap('cornice', fr.footprint(s * 3.05, 2, .08, -.42), 288.88)
     const voluta: P2[] = [[3.75, 288.88], [3.4, 288.93], [3, 289.12], [2.68, 289.38], [2.36, 289.52], [2.08, 289.45], [1.95, 289.2], [2, 288.88]].map(([x, y]) => [s * x, y])
     lastra('cornice', s > 0 ? voluta : [...voluta].reverse(), .02, -.32)
     if (!mobile) {
@@ -344,11 +348,11 @@ function coronamento(k: Kit, f: Frame, attico: P2[], mobile: boolean) {
     fr.relief('infisso', scudo, .17)
     fr.relief('verde', [[-.54, 288.75], [-.54, 288.25], [-.4, 287.97], [0, 287.8], [.4, 287.97], [.54, 288.25], [.54, 288.75], [.3, 288.9], [0, 289.1], [-.3, 288.9]], .18)
   }
-  const corona1 = fr.at(0, -.05), torri = mobile ? 6 : 14
-  k.add('metallo', cilindro(.6, .72, .42, torri), traslata(corona1, 290.38))
+  const corona1 = fr.at(0, -.05), torri = mobile ? 6 : 18
+  k.add('metallo', cilindro(.68, .6, .34, torri), traslata(corona1, 290.36)); k.add('metallo', cilindro(.72, .72, .06, torri), traslata(corona1, 290.54))
   for (let i = 0; i < 9; i++) {
     const a = i * 2 * Math.PI / 9, [x, z] = [corona1[0] + .66 * Math.sin(a), corona1[1] + .66 * Math.cos(a)]
-    if (!mobile || i % 2) k.add('metallo', cilindro(.05, .09, .32, 5), traslata([x, z], 290.76))
+    if (!mobile || i % 2) { k.add('metallo', cilindro(.035, .05, .26, 5), traslata([x, z], 290.68)); if (!mobile) k.add('metallo', cilindro(.075, .06, .09, 6), traslata([x, z], 290.84)) }
   }
 
   // Straight parapets of flanks and wings.
@@ -358,13 +362,12 @@ function coronamento(k: Kit, f: Frame, attico: P2[], mobile: boolean) {
     f1.panel('pietra', 0, y0, w, ATTICO - .1 - y0, 0); retro.panel('pietra', 0, y0, w, ATTICO - .1 - y0, 0)
     modanatura(k, 'cornice', [attico[i - 1], attico[i]], [[0, ATTICO - .2], [.05, ATTICO - .15], [.07, ATTICO - .06], [-.42, ATTICO - .05]])
     const ala = i === 2 || i === 6, capo = ala ? (i === 2 ? -1 : 1) : 0, da = -w / 2 + (capo < 0 ? 1.2 : .3), a = w / 2 - (capo > 0 ? 1.2 : .3), c = Math.max(1, Math.round((a - da) / .9)), passo = (a - da) / c
-    f1.panel('rosso', (da + a) / 2, y0 + .06, a - da, .82, .008)
-    if (ala) f1.block('pietra', capo * (w / 2 - .5), y0 - .02, 1, ATTICO + .08 - y0, .06, .4)
+    if (ala) f1.block('pietra', capo * (w / 2 - .5), y0 - .02, 1, ATTICO + .08 - y0, .06, -.4)
     for (let q = 0; q < c; q++) {
       const x = da + (q + .5) * passo
       if (mobile) f1.oval('pietra', x, y0 + .47, .41, .41, .03, 8)
-      else if (i > 1 && i < attico.length - 1) rosone(k, f1, x, y0 + .47, .38)
-      else f1.oval('pietra', x, y0 + .47, .38, .38, .03, 12)
+      else rosone(k, f1, x, y0 + .47, .38)
+      if (!mobile && q) for (const t of [-1, 1]) f1.relief('rosso', [[x - passo / 2 - .15, y0 + .47 + t * .36], [x - passo / 2 + .15, y0 + .47 + t * .36], [x - passo / 2, y0 + .47 + t * .08]], .01)
     }
   }
 }
@@ -372,7 +375,8 @@ function coronamento(k: Kit, f: Frame, attico: P2[], mobile: boolean) {
 /** Pierced rosette: an outer ring and a clover of bent bars, in front of the red ground. */
 function rosone(k: Kit, f: Face, x: number, y: number, rx: number, ry = rx, d = .02, petali = 4) {
   const giro = (q: number, n: number): P2[] => Array.from({ length: n }, (_, i): P2 => [x + rx * q * Math.cos(2 * Math.PI * i / n), y + ry * q * Math.sin(2 * Math.PI * i / n)])
-  const w = .14 * Math.min(rx, ry)
+  const w = .17 * Math.min(rx, ry)
+  f.relief('rosso', giro(.88, 20), d - .006)
   cornice(k, f, 'cornice', giro(.92, 20).reverse(), [[-1.3 * w, d], [-1.1 * w, d + .05], [.5 * w, d + .05], [.7 * w, d]], true)
   const n = petali * 8, trifoglio: P2[] = Array.from({ length: n }, (_, i): P2 => {
     const a = 2 * Math.PI * (i + .5) / n, q = .5 + .2 * Math.cos(petali * a), t = a - .3 / petali * 4 * .5 * Math.sin(2 * petali * a) * .5
@@ -406,7 +410,7 @@ function terrazze(k: Kit, f: Frame, ground: Ground, obstacles: Obstacle[], mobil
   const base = (x: number, z: number) => ground(x, z) - 1.2, p = (u: number, v: number) => f.p2(u, v)
   for (const s of [-1, 1]) {
     // Low wall and ramp. The heights follow the photographs, the far end is the ground of the survey.
-    const profilo: [number, number][] = s > 0 ? [[10.75, 267.2], [16.4, 267.1], [22.5, 266.92], [27, 266.6], [31, 265.9]] : [[10.75, 267.05], [15.5, 266.88], [19.1, 266.33], [22.75, 265.77]]
+    const profilo: [number, number][] = s > 0 ? [[10.75, 267.2], [16.4, 267.1], [22.5, 266.92], [26, 266.6], [28.8, 266.2]] : [[10.75, 267.05], [15.5, 266.88], [19.1, 266.33], [22.75, 265.77]]
     for (let i = 1; i < profilo.length; i++) {
       const [v0, y0] = profilo[i - 1], [v1, y1] = profilo[i], a = p(-.3, s * v0), b = p(-.3, s * v1), c = p(-.62, s * v1), d = p(-.62, s * v0), top = (q: P2, y: number): P3 => [q[0], y, q[1]]
       const lato = (m: string, q: P2, r: P2, yq: number, yr: number, out: P2) => k.face(m, [out[0], 0, out[1]], [q[0], base(...q), q[1]], [r[0], base(...r), r[1]], top(r, yr), top(q, yq))
@@ -416,10 +420,10 @@ function terrazze(k: Kit, f: Frame, ground: Ground, obstacles: Obstacle[], mobil
       k.face('pavimento', [0, 1, 0], top(a, y0 + .002), top(b, y1 + .002), top(c, y1 + .002), top(d, y0 + .002))
       obstacles.push({ ring: [a, b, c, d], top: Math.max(y0, y1) })
     }
-    const fine = s > 0 ? 34 : 27.5, alto = (v: number) => { let i = 1; while (i < profilo.length - 1 && profilo[i][0] < v) i++; const [a, b] = [profilo[i - 1], profilo[i]]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]) }
-    const stazioni = s > 0 ? [10.6, 13.5, 16.4, 20, 23.5, 27, 30.5, fine] : [10.6, 13.5, 16.4, 19, 21.5, 24.5, fine]
+    const fine = s > 0 ? 29.5 : 27.5, alto = (v: number) => { let i = 1; while (i < profilo.length - 1 && profilo[i][0] < v) i++; const [a, b] = [profilo[i - 1], profilo[i]]; return a[1] + (b[1] - a[1]) * (v - a[0]) / (b[0] - a[0]) }
+    const stazioni = s > 0 ? [10.6, 13.5, 16.4, 20, 23.5, 26.5, fine] : [10.6, 13.5, 16.4, 19, 21.5, 24.5, fine]
     const quota = (u: number, v: number): P3 => {
-      const [x, z] = p(u, s * v), suolo = ground(x, z), cala = Math.min(1, Math.max(0, (v - (s > 0 ? 25 : 16)) / (fine - (s > 0 ? 25 : 16)))), davanti = alto(Math.min(v, profilo.at(-1)![0])) - .04
+      const [x, z] = p(u, s * v), suolo = ground(x, z), cala = Math.min(1, Math.max(0, (v - (s > 0 ? 23 : 16)) / (fine - (s > 0 ? 23 : 16)))), davanti = alto(Math.min(v, profilo.at(-1)![0])) - .04
       const piena = davanti + (Math.max(267.35, suolo) - davanti) * Math.min(1, (-.62 - u) / 5)
       return [x, (suolo + .03) * cala + Math.max(suolo + .03, piena) * (1 - cala), z]
     }
@@ -457,8 +461,8 @@ function terrazze(k: Kit, f: Frame, ground: Ground, obstacles: Obstacle[], mobil
     }
     // Balustrade between short piers.
     const alzo = fascia + .07, h = .66, n = Math.max(1, Math.round(w / 2.5)), passo = w / n
-    for (let i = 0; i <= n; i++) f1.block('terrazza', Math.min(w / 2 - .17, Math.max(-w / 2 + .17, -w / 2 + i * passo)), alzo, .34, h, -.02, .34)
-    f1.block('terrazza', 0, alzo + h, w, .13, .04, .4)
+    for (let i = 0; i <= n; i++) f1.block('terrazza', Math.min(w / 2 - .17, Math.max(-w / 2 + .17, -w / 2 + i * passo)), alzo, .34, h, -.02, -.34)
+    f1.block('terrazza', 0, alzo + h, w, .13, .04, -.4)
     for (let i = 0; i < n; i++) balaustri(k, f1, 'terrazza', -w / 2 + i * passo + .2, -w / 2 + (i + 1) * passo - .2, alzo, h, -.18, .22, mobile)
     if (!mobile) for (const q of vasi) {
       const at = f1.at(x(q), -.18)

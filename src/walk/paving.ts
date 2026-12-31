@@ -142,13 +142,7 @@ export function addPaving(scene:THREE.Scene,ground:Ground) {
   // The terrain draws the street across Piazza Duomo, between these two points.
   const inside=telesio.map(p=>within(p,outline)), [enter,leave]=[inside.indexOf(true),inside.lastIndexOf(true)]
   pave([...telesio.slice(0,enter),[66.7,10.2]],2.95,.024,true)
-  pave([[111.4,77.2],...telesio.slice(leave+1),[284.8,315]],2.95,.024,true)
-  const ring:Point[]=Array.from({length:33},(_,i)=>{
-    const a=2*Math.PI*i/32
-    return [280.7+10.2*Math.cos(a),325.1+10.2*Math.sin(a)]
-  })
-  pave(ring,1.9,.038)
-  pave([[272.7,331.4],[263.1,339.4]],3.8,.021)
+  pave([[111.4,77.2],...telesio.slice(leave+1,-1),[275.4,277.1]],2.95,.024,true)
   const geometry=new THREE.BufferGeometry()
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))

@@ -1,0 +1,331 @@
+{
+  "id": "rendano",
+  "controllo": [],
+  "foto": [
+    {
+      "id": "rendano-teatro-rendano-cosenza-03-jpg",
+      "sha256": "a9c59652c10b144ad8a0ee04c392de49b7e0e8e51fc3955df4dd5f03a33d1ef5",
+      "size": [960, 720],
+      "posa": { "fov": 54.74 },
+      "camera": { "pose": [278.39, 266.32, 328.13, 231.57, 21.78], "fov": 54.74, "roll": -0.03 }
+    },
+    {
+      "id": "rendano-teatro-rendano-cosenza-01-jpg",
+      "sha256": "e37e555ecbf3466eb7aa620c01e1bf2372c03de80f86a1242361b657d83f8352",
+      "size": [960, 720],
+      "posa": { "fov": 29.9 },
+      "camera": { "pose": [286.37, 263.46, 288.17, 209.17, 14.69], "fov": 29.9, "roll": 1.64 }
+    },
+    {
+      "id": "rendano-teatro-rendano-cosenza-02-jpg",
+      "sha256": "4dd2dd2cc0c0a3632c43836f9bb5c29339b9fca00113b7f344fc007e841f623a",
+      "size": [960, 720],
+      "posa": { "fov": 42.7 },
+      "camera": { "pose": [296.1, 264.87, 313.88, 232.6, 14], "fov": 42.7, "roll": -0.51 }
+    },
+    {
+      "id": "piazza-xvi-marzo-cosenza-01",
+      "sha256": "4c43a70231ba9a3656e8b318999b09b5e0f4cf2b05624592a8d9d6850ae99c85",
+      "size": [1280, 960],
+      "posa": { "fov": 54.74 },
+      "camera": { "pose": [283.16, 264.04, 290.11, 182.3, 11.26], "fov": 54.74, "roll": 2.57 }
+    },
+    {
+      "id": "cosenza-teatro-rendano-e-monumento-a-telesio-2",
+      "sha256": "669861fc6597121680a6b01b3db64b52af63ca85d4bd662e63b2d1901b4ad298",
+      "size": [1280, 1927],
+      "posa": { "fov": 45.7 },
+      "camera": { "pose": [299.27, 264.83, 310.4, 230.65, 8.12], "fov": 45.7, "roll": -1.29 }
+    },
+    {
+      "id": "rendano-ali",
+      "sha256": "c68ef40d82f5cc89b955879652883cc8fff562bf191902e32cd5a3c849438b19",
+      "size": [1280, 850],
+      "posa": { "fov": 47.4 },
+      "camera": { "pose": [294.81, 265.2, 308.42, 232.98, 9.72], "fov": 47.4, "roll": -0.25 }
+    }
+  ],
+  "muri": {
+    "biblio": { "da": [232.57, 325.15], "a": [222.72, 312.55] },
+    "fronte": { "da": [267.03, 349.75], "a": [253.97, 333.05] },
+    "alaSE": { "da": [265.08, 358.63], "a": [261.51, 354.06] },
+    "alaNO": { "da": [248.46, 337.36], "a": [244.89, 332.79] }
+  },
+  "punti": [
+    {
+      "nome": "fascia sx",
+      "muro": "fronte",
+      "s": "inizio",
+      "y": "fascia",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [199, 341.8],
+        "rendano-teatro-rendano-cosenza-01-jpg": [201, 436.5],
+        "rendano-teatro-rendano-cosenza-02-jpg": [263.7, 362.2],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [190.7, 797.7],
+        "rendano-ali": [315.2, 375.4]
+      }
+    },
+    {
+      "nome": "fascia dx",
+      "muro": "fronte",
+      "s": "fine",
+      "y": "fascia",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [804.5, 339.8],
+        "rendano-teatro-rendano-cosenza-01-jpg": [634.2, 407],
+        "rendano-teatro-rendano-cosenza-02-jpg": [685.4, 359.7],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [1141.4, 769.1],
+        "piazza-xvi-marzo-cosenza-01": [1196.5, 445.9],
+        "rendano-ali": [736.3, 374.3]
+      }
+    },
+    {
+      "nome": "arco 1",
+      "muro": "fronte",
+      "s": "a1",
+      "y": "chiave",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [316.2, 384],
+        "rendano-teatro-rendano-cosenza-01-jpg": [282.9, 463.4],
+        "rendano-teatro-rendano-cosenza-02-jpg": [353.3, 394.2],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [391.7, 859.2],
+        "piazza-xvi-marzo-cosenza-01": [907.5, 508.3]
+      }
+    },
+    {
+      "nome": "arco 2",
+      "muro": "fronte",
+      "s": "a2",
+      "y": "chiave",
+      "pixel": { "rendano-teatro-rendano-cosenza-03-jpg": [501.1, 382.1], "rendano-teatro-rendano-cosenza-01-jpg": [398.7, 458.2], "piazza-xvi-marzo-cosenza-01": [1000.6, 497.3], "rendano-ali": [523.5, 404] }
+    },
+    {
+      "nome": "arco 3",
+      "muro": "fronte",
+      "s": "a3",
+      "y": "chiave",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [681, 382.1],
+        "rendano-teatro-rendano-cosenza-01-jpg": [527.4, 451.8],
+        "rendano-teatro-rendano-cosenza-02-jpg": [599, 391.7],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [940.3, 844.5],
+        "piazza-xvi-marzo-cosenza-01": [1110.6, 483.4],
+        "rendano-ali": [647.3, 404]
+      }
+    },
+    {
+      "nome": "lunetta 1",
+      "muro": "fronte",
+      "s": "f1",
+      "y": "lunetta",
+      "out": -0.2,
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [339.8, 204.8],
+        "rendano-teatro-rendano-cosenza-01-jpg": [296.3, 311],
+        "rendano-teatro-rendano-cosenza-02-jpg": [357.1, 256.6],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [391.7, 543.7],
+        "piazza-xvi-marzo-cosenza-01": [906.6, 393.1],
+        "rendano-ali": [407.6, 261.2]
+      }
+    },
+    {
+      "nome": "lunetta 2",
+      "muro": "fronte",
+      "s": "f2",
+      "y": "lunetta",
+      "out": -0.2,
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [499.8, 203.5],
+        "rendano-teatro-rendano-cosenza-01-jpg": [410.9, 299.5],
+        "rendano-teatro-rendano-cosenza-02-jpg": [474.2, 256],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [658.7, 533.3],
+        "piazza-xvi-marzo-cosenza-01": [996.3, 373.9],
+        "rendano-ali": [528, 261.2]
+      }
+    },
+    {
+      "nome": "lunetta 3",
+      "muro": "fronte",
+      "s": "f3",
+      "y": "lunetta",
+      "out": -0.2,
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [657.9, 203.5],
+        "rendano-teatro-rendano-cosenza-01-jpg": [533.8, 286.7],
+        "rendano-teatro-rendano-cosenza-02-jpg": [591.4, 254.1],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [927.3, 522.9],
+        "piazza-xvi-marzo-cosenza-01": [1102.4, 349.9],
+        "rendano-ali": [646.7, 261.8]
+      }
+    },
+    {
+      "nome": "ala SE",
+      "muro": "alaSE",
+      "s": "inizio",
+      "y": "fasciaAli",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [126.1, 400.6],
+        "rendano-teatro-rendano-cosenza-02-jpg": [190.1, 393],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [20.8, 857.5],
+        "rendano-ali": [249.1, 398.4]
+      }
+    },
+    {
+      "nome": "ala NO",
+      "muro": "alaNO",
+      "s": "fine",
+      "y": "fasciaAli",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [874.9, 399.4],
+        "rendano-teatro-rendano-cosenza-02-jpg": [757.8, 389.8],
+        "rendano-teatro-rendano-cosenza-01-jpg": [801.3, 436.5],
+        "rendano-ali": [824.8, 400.6]
+      }
+    },
+    { "nome": "ala NO interno", "muro": "alaNO", "s": "inizio", "y": "fasciaAli", "uso": "verifica", "pixel": { "rendano-teatro-rendano-cosenza-01-jpg": [671.4, 435.8] } },
+    {
+      "nome": "stipite 1",
+      "muro": "fronte",
+      "s": "j1",
+      "y": "piano",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [243.8, 632.3],
+        "rendano-teatro-rendano-cosenza-02-jpg": [316.8, 556.8],
+        "rendano-teatro-rendano-cosenza-01-jpg": [238.1, 636.8],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [309.4, 1221.5],
+        "piazza-xvi-marzo-cosenza-01": [881.1, 637.9]
+      }
+    },
+    {
+      "nome": "stipite 2",
+      "muro": "fronte",
+      "s": "j2",
+      "y": "piano",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [359, 632.3],
+        "rendano-teatro-rendano-cosenza-02-jpg": [385.9, 556.8],
+        "rendano-teatro-rendano-cosenza-01-jpg": [307.8, 636.8],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [471.5, 1218],
+        "piazza-xvi-marzo-cosenza-01": [933.4, 637.9]
+      }
+    },
+    {
+      "nome": "stipite 3",
+      "muro": "fronte",
+      "s": "j3",
+      "y": "piano",
+      "pixel": { "rendano-teatro-rendano-cosenza-03-jpg": [444.8, 632.3], "rendano-teatro-rendano-cosenza-01-jpg": [355.8, 638.1], "piazza-xvi-marzo-cosenza-01": [973.8, 637], "rendano-ali": [489.4, 564.7] }
+    },
+    {
+      "nome": "stipite 4",
+      "muro": "fronte",
+      "s": "j4",
+      "y": "piano",
+      "pixel": { "rendano-teatro-rendano-cosenza-03-jpg": [560.6, 631.7], "rendano-teatro-rendano-cosenza-01-jpg": [428.2, 638.7], "piazza-xvi-marzo-cosenza-01": [1032.3, 636.5], "rendano-ali": [557.7, 564.7] }
+    },
+    {
+      "nome": "stipite 5",
+      "muro": "fronte",
+      "s": "j5",
+      "y": "piano",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [647, 631.7],
+        "rendano-teatro-rendano-cosenza-02-jpg": [564.5, 555.5],
+        "rendano-teatro-rendano-cosenza-01-jpg": [485.8, 639.4],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [872.7, 1208.5],
+        "piazza-xvi-marzo-cosenza-01": [1077.4, 636],
+        "rendano-ali": [611.4, 564.7]
+      }
+    },
+    {
+      "nome": "stipite 6",
+      "muro": "fronte",
+      "s": "j6",
+      "y": "piano",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [764.8, 632.3],
+        "rendano-teatro-rendano-cosenza-02-jpg": [637.4, 554.9],
+        "rendano-teatro-rendano-cosenza-01-jpg": [565.8, 638.1],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [1034.8, 1202.4],
+        "piazza-xvi-marzo-cosenza-01": [1151.4, 635.5],
+        "rendano-ali": [682.6, 565.3]
+      }
+    },
+    {
+      "nome": "mascherone 1",
+      "muro": "fronte",
+      "uso": "verifica",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [342.4, 167.7],
+        "rendano-teatro-rendano-cosenza-01-jpg": [297, 279],
+        "rendano-teatro-rendano-cosenza-02-jpg": [357.1, 227.2],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [391.7, 472.7],
+        "piazza-xvi-marzo-cosenza-01": [902.7, 369.1],
+        "rendano-ali": [411.5, 233.8]
+      }
+    },
+    {
+      "nome": "mascherone 2",
+      "muro": "fronte",
+      "uso": "verifica",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [499.2, 169],
+        "rendano-teatro-rendano-cosenza-01-jpg": [410.9, 266.9],
+        "rendano-teatro-rendano-cosenza-02-jpg": [473.6, 227.2],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [658.7, 469.2],
+        "piazza-xvi-marzo-cosenza-01": [992, 348.5],
+        "rendano-ali": [529.7, 233.8]
+      }
+    },
+    {
+      "nome": "mascherone 3",
+      "muro": "fronte",
+      "uso": "verifica",
+      "pixel": {
+        "rendano-teatro-rendano-cosenza-03-jpg": [654.7, 164.5],
+        "rendano-teatro-rendano-cosenza-01-jpg": [533.1, 251.5],
+        "rendano-teatro-rendano-cosenza-02-jpg": [588.2, 225.3],
+        "cosenza-teatro-rendano-e-monumento-a-telesio-2": [928.2, 455.3],
+        "piazza-xvi-marzo-cosenza-01": [1094.7, 323.5],
+        "rendano-ali": [646.2, 234.3]
+      }
+    },
+    { "nome": "gronda della biblioteca, 275,70 m dal LiDAR", "muro": "biblio", "y": 275.7, "uso": "verifica", "pixel": { "rendano-ali": [1133, 424] } }
+  ],
+  "fronti": [
+    {
+      "id": "rendano-ala-nord",
+      "nome": "Teatro Rendano · ala nord",
+      "sagoma": "ab7965ad4c674ad8-1:8",
+      "lato": 2,
+      "foto": "rendano-teatro-rendano-cosenza-01-jpg",
+      "tolleranzaPx": 15,
+      "guide": [
+        [
+          284.36,
+          [668.2, 266.9],
+          [799.4, 258.6]
+        ],
+        [
+          276.01,
+          [671.4, 435.8],
+          [801.3, 436.5]
+        ]
+      ],
+      "livelli": [
+        {
+          "nome": "Sommità del parapetto",
+          "punti": [
+            { "tipo": "cima", "pixel": [725.8, 185] }
+          ]
+        },
+        {
+          "nome": "Marcapiano",
+          "punti": [
+            { "tipo": "sporge", "pixel": [736, 437.1], "finestra": 0.6 }
+          ]
+        }
+      ]
+    }
+  ]
+}

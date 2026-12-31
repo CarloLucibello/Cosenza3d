@@ -99,26 +99,29 @@ function theatre(k: Kit, ground: Ground, obstacles: Obstacle[], mobile: boolean)
 function build(ground: Ground, _buildings?: unknown, mobile = false) {
   const kit = new Kit(), obstacles: Obstacle[] = []
   theatre(kit, ground, obstacles, mobile)
-  monuments(kit, ground, obstacles)
+  const figure = monuments(kit, f, ground, obstacles, mobile)
   const glass = paint(mobile ? 0x526581 : 0x394251, 'smooth')
   const finish = (color: number) => weather(paint(color, 'smooth'), 'render'), smooth = (color: number) => paint(color, 'smooth')
   const object = kit.build({
     // Repainted between 2023 and 2026: tints from the photographs of March 2026, against the white of the frames.
-    pietra: finish(0xd3c5ab), lesena: finish(0xd6c9b0), cornice: finish(0xd8ccb4), giunto: smooth(0x8b7c65), intonaco: finish(0xd9cfbc),
-    rosso: finish(0xb8593f), muretto: finish(0xb25a43), rosaTerrazza: finish(0xb45e47), terrazza: finish(0xcfc2a9),
+    pietra: finish(0xdbd0b8), lesena: finish(0xddd3bc), cornice: finish(0xdfd5bf), giunto: smooth(0x8a7e6b), intonaco: finish(0xdcd4c4),
+    rosso: finish(0xc46b52), muretto: finish(0xbd6e5c), rosaTerrazza: finish(0xc27461), terrazza: finish(0xd5cab5),
     tan: finish(0xcbb38f), white: finish(0xe1d1b9), coppi: paint(0xa7876f, 'tiles'), slate: paint(0x716a62),
-    stone: paint(0x9c9a93), pavimento: paint(0xb7aa96), gradini: paint(0x6b6860), alzata: smooth(0x97928a), selciato: paint(0x8f8d88),
+    granito: weather(smooth(0x8f8f87), 'render'), pietraChiara: paint(0xb3aea2), marmo: weather(smooth(0xd9d6cc), 'render'), marmoVecchio: weather(smooth(0xb5b0a4), 'render'),
+    pavimento: paint(0xb7aa96), gradini: paint(0x6b6860), alzata: smooth(0x97928a), selciato: finish(0x85827b),
     glass: mobile ? glass : glazing(glass), vetro: mobile ? glass : glazing(smooth(0x46566b)), infisso: smooth(0xe4e6e6),
     porta: smooth(0x2d3431), portaChiara: smooth(0x424b46), buio: smooth(0x1d1f1e), metallo: smooth(0x2f3634), verde: smooth(0x2f7f58), coccio: smooth(0x9d5a40),
-    bronze: smooth(0x5d7a69), marble: paint(0xefebe0),
+    bronzo: smooth(0x4c5f55), bronzoScuro: smooth(0x333c37), scritta: smooth(0x5d5c56), ferro: smooth(0x2b2f2f), ghisa: smooth(0x2c3738), lume: smooth(0xc9cdc6), ciotola: smooth(0x403f3d), agave: smooth(0x5f7a5c),
   })
+  object.add(...figure.children)
   if (!mobile) object.add(fregi(f))
   poster(object, f.p2(.1, 0), [Math.sin(52 * Math.PI / 180), -Math.cos(52 * Math.PI / 180)], 285.19, 9.7, .52, 'teatro-rendano', null, (g, w, h) => {
-    g.fillStyle = '#6c6a52'
-    g.font = Math.floor(h * .96) + 'px sans-serif'
+    const testo = 'TEATRO COMUNALE A.RENDANO'
+    g.fillStyle = '#7a785e'
+    g.font = Math.floor(h * .94) + 'px sans-serif'
     g.textBaseline = 'middle'
-    g.textAlign = 'center'
-    g.fillText('TEATRO COMUNALE A.RENDANO', w / 2, h * .54, w * .97)
+    g.scale(w * .97 / g.measureText(testo).width, 1)
+    g.fillText(testo, 0, h * .54)
   }, mobile ? 512 : 1000)
   return { object, obstacles }
 }
