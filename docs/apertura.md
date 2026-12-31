@@ -152,4 +152,6 @@ Per spegnerla esegui `gh variable delete VITE_SUPABASE_URL -R CarloLucibello/cos
 
 Ogni sei ore il workflow **Controlla la raccolta** di `cosenza3d-play`, dove le Actions sono gratuite, interroga il database e la funzione e riprova gli avvisi non partiti. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. I log sono pubblici e dicono solo se i servizi rispondono: per il motivo esegui `node scripts/raccolta/controlla.mjs` in locale con le stesse variabili. Finché la raccolta è spenta non fa nulla.
 
+Anche questo workflow parte da un timer su arrakis, `cosenza3d-raccolta.timer`, perché [GitHub non fa scattare l’orario](../AGENTS.md#pubblicazione). Con arrakis spento il controllo non gira e l’email non arriva.
+
 Nei repository pubblici, come `cosenza3d-play` e questo se lo diventa, GitHub disattiva i workflow programmati dopo 60 giorni senza attività. Si riattivano dalla scheda **Actions**.
