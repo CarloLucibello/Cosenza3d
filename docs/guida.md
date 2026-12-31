@@ -68,9 +68,11 @@ Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è s
 
 ## Fotografare la città
 
-[Fotografa la città](https://www.cosenza3d.it/fotografa.html) raccoglie foto per rendere più realistico il modello 3D di Cosenza. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
+Le tue foto di palazzi, strade e piazze ci aiutano a ricostruire Cosenza in 3D. In volo o a piedi, scegli **Invia foto** in alto a sinistra oppure **Pausa → Fotografa qui**. Si apre [Fotografa la città](https://www.cosenza3d.it/fotografa.html) con la mappa centrata sul punto in cui sei nel gioco. Anche dall’app per iPhone le foto si inviano sul sito.
 
-Tocca **Fotografa** e scatta. Basta una foto. Per un’altra angolazione scegli **Aggiungi uno scatto**. Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo.
+Con **Torna al gioco** in alto riprendi il volo o la passeggiata dalla stessa inquadratura. Ritrovi anche l’ora, le etichette e i metri percorsi a piedi. Puoi tornare prima di inviare le foto o dopo la conferma.
+
+Tocca **Fotografa** e scatta. Basta una foto. Per un’altra angolazione scegli **Aggiungi uno scatto**. Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
 
 Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di lato. Per una via o una piazza scatta da più punti e includi uno stesso edificio in due foto consecutive. Evita volti, targhe e interni privati.
 

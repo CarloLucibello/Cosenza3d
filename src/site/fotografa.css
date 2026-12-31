@@ -7,8 +7,11 @@ body.capture {
   --foto-indicativa: #fffdf8;
   --foto-via: #b25410;
 }
-.capture .site-nav { width: calc(100% - 44px); min-height: 60px }
+.capture .site-nav { width: calc(100% - 44px); min-height: 60px; padding-inline: env(safe-area-inset-left) env(safe-area-inset-right) }
 .capture .site-nav nav { gap: 20px }
+.capture .site-header:has(#photo-game.return) { position: sticky; top: 0; z-index: 1 }
+#photo-game.return { color: var(--gold); gap: 7px }
+#photo-game.return::before { content: ''; width: 7px; height: 7px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg) }
 .capture main { display: grid; grid-template-columns: minmax(0, 1fr) clamp(375px, 34%, 510px) }
 .capture svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round }
 .capture button:disabled { opacity: .48 }
@@ -128,6 +131,9 @@ dialog::backdrop { background: #081c2ab3 }
   #locate { top: 12px; left: 12px; min-height: 42px }
   #open-camera, #send { min-height: 50px }
   .capture-foot { font-size: .75rem }
+}
+@media (max-width: 430px) {
+  .capture .site-nav:has(#photo-game.return) .brand span { display: none }
 }
 @media (max-width: 345px) {
   .capture .site-nav nav { gap: 8px }

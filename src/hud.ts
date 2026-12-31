@@ -9,7 +9,8 @@ import { walkAt, walkStops } from './walk/route.ts'
 import { gpsLabel } from './coordinate.ts'
 import { type AddressBook, openAddresses } from './indirizzi.ts'
 import { devicePosition } from './site/gps.ts'
-import { photoHref, poseView } from './site/links.ts'
+import { poseView } from './site/links.ts'
+import { currentGame, forgetAppStart, gameQuery, openPhotos } from './partita.ts'
 import { publicSite } from './site/indirizzo.ts'
 import { clockTime, daytime, hourOf, moments, phaseAt } from './sun.ts'
 import { showResults } from './prestazioni.ts'
@@ -50,7 +51,8 @@ const table = [
   ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Pausa','P']
 ]
 const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa per percorrere Corso Telesio fino al Rendano. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
-  (appIos?'':'<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per fotografare il luogo, scegli <b>Pausa → Fotografa qui</b>.</p>')
+  (appIos?'':'<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta.</p>')+
+  '<p>Con <b>Invia foto</b> apri il sito sul punto in cui sei. Le tue foto di palazzi e strade ci aiutano a ricostruire la città. Scegli <b>Torna al gioco</b> per riprendere da qui.</p>'
 const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bordo, acceleri. Con la destra ruoti e, in volo, sali e scendi.</p>'+
   '<p>In volo la vista si inclina verso il basso quando sali e si rialza quando scendi. Trascina un dito sul paesaggio per correggerla. A piedi inclini lo sguardo con la leva destra.</p>'+
   walkHelp+'<p>Apri la mappa e tocca un luogo, o un punto qualsiasi, per andarci. Con la casa torni alla confluenza. Con il sole in alto scegli l’ora: alba, tramonto e notte sono a un tocco.</p>'
@@ -162,6 +164,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     el('pins').setAttribute('aria-pressed',String(labels))
     el('marks').hidden=!labels
   }
+  if (gameQuery.get('etichette')==='0') togglePins()
   const slider=el<HTMLInputElement>('hour'), hours=el('daytime')
   Object.assign(slider,{min:daytime.from,max:daytime.to,step:daytime.step,value:startHour})
   const times=moments(day), choices=times.map(({name,hour})=>{
@@ -242,6 +245,23 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     showFullscreen()
     noticeUntil=0
   })
+  const here=()=>currentGame(flight,Number(slider.value),labels)
+  let inPhotos=false
+  function contribute() {
+    cancelAnimationFrame(gliding)
+    inPhotos=true
+    if (!dialog.open) open('pause')
+    openPhotos(here())
+  }
+  function backFromPhotos() {
+    if (!inPhotos || (appIos && document.hidden)) return
+    inPhotos=false
+    if (appIos) forgetAppStart()
+    dialog.close()
+  }
+  if (appIos) document.addEventListener('visibilitychange',backFromPhotos)
+  else window.addEventListener('pageshow',backFromPhotos)
+  el('contribute').onclick=contribute
   function open(page:Page) {
     input.clear()
     const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:(touch.matches?'Tocca':'Clicca')+' dove vuoi andare',info:'Fonti e crediti',results:'Prestazioni in volo',report:'Segnala un problema'}
@@ -261,10 +281,8 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       actions.appendChild(b)
     }
     if (page==='pause') {
-      if (!appIos) {
-        action('camera','Fotografa qui',()=>location.assign(photoHref({view:poseView(flight.pose)})))
-        action('report','Segnala un problema',()=>open('report'))
-      }
+      action('camera','Fotografa qui',contribute,appIos?'Sito ↗':'')
+      if (!appIos) action('report','Segnala un problema',()=>open('report'))
       action('home','Torna alla partenza',home,'R')
       action('map','Mappa e punti di partenza',()=>open('map'),'M')
       action('keys','Comandi',()=>open('help'),'?')
@@ -434,6 +452,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   dialog.oncancel=e=>{ if (close.disabled) e.preventDefault() }
   dialog.onclose=()=>{
     if (dialog.open) return
+    if (inPhotos) backFromPhotos()
     if (dialog.classList.contains('report')) el('content').replaceChildren()
     const focused=document.activeElement as HTMLElement|null
     focused?.blur()
@@ -558,13 +577,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
     const button=el('update')
     button.textContent='Nuova versione '+version+' · Aggiorna'
     button.hidden=false
-    button.onclick=()=>{
-      const address=new URL(location.href), {searchParams}=address
-      for (const start of ['t','tour','corso','luogo','piedi','introduzione']) searchParams.delete(start)
-      searchParams.set('view',poseView(flight.pose).join(','))
-      if (flight.walker) searchParams.set('piedi','1')
-      updateTo(version,address)
-    }
+    button.onclick=()=>updateTo(version,here())
   }
   return { update, input, introduce, offerUpdate, say:notify, paused:()=>dialog.open }
 }
