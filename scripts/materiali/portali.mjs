@@ -6,13 +6,18 @@ import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { applica, omografia } from '../facciate/geometria.mjs'
 import { fotoRiservate } from './isolati.mjs'
 
-const root = new URL('../../', import.meta.url), LATO = 1024, MARGINE = 4
+const root = new URL('../../', import.meta.url), LATO = 2048, ALTO = 2048, MARGINE = 4
 // Spigoli in pixel della foto catalogata: alto a sinistra, alto a destra, basso a destra, basso a sinistra. `guadagno` pareggia la luce.
 const pezzi = [
   { id: 'paola-porta', foto: 'chiesa-di-san-francesco-di-paola-cosenza-05', in: [4, 4, 248, 504], spigoli: [[464.8, 757.9], [859.6, 752.6], [890, 1526], [438, 1526]], guadagno: [1.15, 1.13, 1.12] },
   { id: 'paola-lunetta', foto: 'chiesa-di-san-francesco-di-paola-cosenza-05', in: [4, 516, 248, 120], spigoli: [[474, 498], [846, 494], [851.3, 638.5], [468.9, 644.4]], guadagno: [1.08, 1.08, 1.08] },
   { id: 'duomo-capitelli', foto: 'cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-02-capitelli', in: [260, 516, 448, 364], spigoli: [[681.4, 578.2], [1125.6, 578.2], [1125.6, 880.9], [681.4, 880.9]], guadagno: [1, 1.04, 1.02] },
   { id: 'duomo-acanto', foto: 'cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-02-capitelli', in: [716, 516, 96, 152], spigoli: [[123, 4], [244, 4], [246, 203], [126, 203]], guadagno: [1, 1.04, 1.02] },
+  { id: 'vergini-porta', foto: 'vergini-facciata', in: [512, 4, 340, 500], spigoli: [[459.4, 1057.2], [832.3, 1056.7], [851.5, 1758.3], [444.4, 1757.7]], guadagno: [2, 1.9, 1.85] },
+  { id: 'vergini-portale', foto: 'vergini-facciata', in: [1028, 4, 780, 1000], spigoli: [[246.9, 633.6], [1042.2, 631.1], [1110.3, 1805.6], [185.8, 1804]], guadagno: [.95, .94, .92] },
+  { id: 'vergini-ovoli', foto: 'vergini-fronte-cancello', in: [1816, 4, 44, 461], spigoli: [[1054.8, 467.2], [1083.6, 467.1], [1081.3, 780.2], [1052.7, 780]], guadagno: [1.15, 1.13, 1.1] },
+  { id: 'vergini-foglie', foto: 'vergini-fronte-cancello', in: [1868, 4, 44, 461], spigoli: [[1116.5, 466.9], [1144.4, 466.8], [1142, 780.7], [1114.2, 780.5]], guadagno: [1.25, 1.23, 1.2] },
+  { id: 'vergini-catalano', foto: 'vergini-portale-catalano', in: [4, 1028, 650, 880], spigoli: [[244.2, 144.8], [1051.2, 145], [1051.3, 1253.1], [226.2, 1241.2]], guadagno: [1.12, 1.12, 1.12] },
 ]
 
 const catalogo = readdirSync(new URL('docs/riferimenti/', root)).filter(f => f.endsWith('.json')).flatMap(f => (JSON.parse(readFileSync(new URL('docs/riferimenti/' + f, root), 'utf8')).foto ?? []).map(foto => ({ ...foto, zona: f.slice(0, -5) })))
@@ -28,7 +33,7 @@ async function apri(id) {
   return vista
 }
 
-const tavola = createCanvas(LATO, LATO), g = tavola.getContext('2d'), tela = g.createImageData(LATO, LATO)
+const tavola = createCanvas(LATO, ALTO), g = tavola.getContext('2d'), tela = g.createImageData(LATO, ALTO)
 for (let i = 0; i < tela.data.length; i += 4) tela.data.set([128, 118, 104, 255], i)
 for (const { foto, in: [x, y, w, h], spigoli, guadagno } of pezzi) {
   const { w: W, h: H, data } = await apri(foto), piana = omografia([[0, 0], [w, 0], [w, h], [0, h]].map((muro, i) => ({ muro, pixel: spigoli[i] })))

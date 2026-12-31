@@ -341,6 +341,11 @@ https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_%28Cose
 Nella stessa tavola, capitelli e fascia d'acanto dei portali del Duomo.
 Sailko, 15 febbraio 2023. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg
+Nella stessa tavola, portale barocco e battenti, fasce del portale romanico e portale catalano di Santa Maria delle Vergini.
+Sailko, 15 febbraio 2023. CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_01.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_del_cortile_della_chiesa_01.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_in_stile_catalano_01.jpg
 Raddrizzati e pareggiati con scripts/materiali/portali.mjs.
 
 bilotti-lastre.webp, bilotti-cubetti.webp e bilotti-ceramica.webp — Piazza Carlo Bilotti.
