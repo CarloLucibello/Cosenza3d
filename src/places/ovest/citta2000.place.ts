@@ -14,7 +14,7 @@ const blocks: Block[] = [
     id: 'd55791979e084427-0', floors: 7, primary: 0xe0c7a6, secondary: 0xa06047, shop: true,
   },
   {
-    id: '43b8c3926c5849eb-0', floors: 7, primary: 0xe5ddd0, secondary: 0xd19278, shop: true,
+    id: '43b8c3926c5849eb-0', floors: 7, primary: 0xe4e2de, secondary: 0x9c938c, shop: true,
   },
   {
     id: '15b40722f63d4939-0', floors: 3, primary: 0xe6dfd1, secondary: 0xd6a184,
@@ -259,7 +259,7 @@ function build(ground: Ground, buildings: BuildingPart[], mobile: boolean) {
     awning: paint(0x4c9eb1, 'smooth'),
   }
   for (const [i, block] of blocks.entries()) {
-    materials[`wall${i}`] = paint(block.primary)
+    materials[`wall${i}`] = block.id === G22 ? paint(block.primary, 'smooth') : paint(block.primary)
     materials[`trim${i}`] = paint(block.secondary, 'smooth')
     materials[`shutter${i}`] = paint([0x777e7f,0x939087,0x737a73,0xa69b8a,0x828684][i], 'smooth')
   }

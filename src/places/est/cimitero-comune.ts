@@ -59,7 +59,7 @@ function loculi(color: number) {
 }
 
 let lattice: THREE.Texture | null | undefined
-/** Diamonds of wrought iron, 10 by 10 in the 4.8 m of a repeat: a gate is a panel cut by the alpha test. */
+/** Diamonds of wrought iron, 16 cm wide: ten by ten to a texture that repeats three times in the 4.8 m of `Kit`. A gate is a panel cut by the alpha test. */
 function latticeTexture() {
   if (lattice !== undefined) return lattice
   if (typeof document === 'undefined') return lattice = null
@@ -74,6 +74,7 @@ function latticeTexture() {
   }
   lattice = new THREE.CanvasTexture(canvas)
   lattice.wrapS = lattice.wrapT = THREE.RepeatWrapping
+  lattice.repeat.set(3, 3)
   lattice.colorSpace = THREE.SRGBColorSpace
   lattice.anisotropy = 4
   return lattice
@@ -82,7 +83,7 @@ function latticeTexture() {
 /** Gates cut out of a lattice. Without a canvas (in Node) they are solid. */
 function gate(color: number) {
   const map = latticeTexture()
-  return map ? new THREE.MeshLambertMaterial({ color, map, alphaTest: .5, side: THREE.DoubleSide }) : paint(color, 'smooth')
+  return map ? new THREE.MeshLambertMaterial({ color, map, alphaTest: .34, side: THREE.DoubleSide }) : paint(color, 'smooth')
 }
 
 /** Deterministic numbers in [0, 1) from a name. */

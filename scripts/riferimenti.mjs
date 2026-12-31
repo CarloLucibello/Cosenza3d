@@ -20,6 +20,8 @@ const streetView = new Set([
   // Via Galluppi e piazza Kennedy: targhe o volti sfocati e resa da panorama stradale.
   '99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4',
   '0134e6e9d2fe917a4e9668c26b9310fa432605d9a8db0126923b32dca1272723',
+  // Corso Umberto I: targhe sfocate e resa da panorama stradale.
+  '3c1313a332473789a808155ff855a31792a073acd3ff0c6d0af96897e7f3b8f7',
   // Croce di navigazione sul selciato di piazza Kennedy.
   '4dc659e895c9a24aad9783806b2f9bc8b8db4346159a006309bd2210007c5ff9',
   // Filigrana di Google nel cielo.

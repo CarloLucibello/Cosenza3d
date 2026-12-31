@@ -13,7 +13,7 @@ const palette={
   siepe:0x526540, arbusti:0x58683f, ripa:0x737b44, bordura:0x829176
 }
 
-const leaves=patch('verde-basso',(material:THREE.MeshLambertMaterial,reed:boolean,shoots=false)=>{
+export const leaves=patch('verde-basso',(material:THREE.MeshLambertMaterial,reed:boolean,shoots=false)=>{
   const [u,v,s,t]=tileRect((reed?tiles.reed:tiles.laurel)[0])
   material.onBeforeCompile=shader=>{
     shader.uniforms.greenLeaves=uniform('verde-rami')

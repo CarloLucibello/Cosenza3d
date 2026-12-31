@@ -73,28 +73,6 @@ export function dome(b: BuildingPart, { kit, obstacles, ground }: Draw) {
   obstacles.push({ ring, top: top + .3, edificio: b.edificio })
 }
 
-/** Neo-Gothic family chapel of cream stucco (Greco mausoleum, photo of the façade): door in a pointed arch with a black iron gate. */
-export function mausoleum(b: BuildingPart, { kit, obstacles, ground }: Draw, rand: () => number) {
-  const ring = b.ring as P2[]
-  const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length, cz = ring.reduce((s, p) => s + p[1], 0) / ring.length
-  // The facade looks to the south-west, towards the path between the cypresses (estimated).
-  const az = 235, f = frame(cx, cz, az), g = ground(cx, cz), H = 8.4
-  const body = f.rect(-4, 4, -3.2, 3.2)
-  const cream = 'plaster:' + hex(shade(0xe9dfc8, .97 + rand() * .04))
-  kit.walls(cream, body, (x, z) => ground(x, z) - 1, g + H); kit.cap('plaster:d8d0bd', body, g + H)
-  const lip = f.rect(-4.25, 4.25, -3.45, 3.45)
-  kit.walls('plaster:eee6d2', lip, g + H - .5, g + H + .25); kit.cap('plaster:eee6d2', lip, g + H + .25, [body])
-  const out = dir(f, 1, 0), front = (v: number): P2 => f.p2(4, v)
-  // Plinth, pointed portal, gate, rose window.
-  const plinth = f.rect(-4.1, 4.1, -3.3, 3.3)
-  kit.walls('plaster:bdb9a8', plinth, g - 1, g + .9)
-  kit.panel('plaster:efe6d1', front(-1.45), front(1.45), g + .9, g + 5.6, out, .06, 1.6)
-  kit.panel('gate:1d1d1f', front(-1.05), front(1.05), g + .9, g + 5.1, out, .1, 1.3)
-  for (const v of [-1.5, 1.5]) kit.add('plaster:efe6d1', new THREE.CylinderGeometry(.14, .14, 3.6, 7), new THREE.Matrix4().makeTranslation(...f.p3(4.12, g + 2.7, v)))
-  kit.add('smooth:495a6e', new THREE.CircleGeometry(.75, 14), new THREE.Matrix4().multiplyMatrices(f.matrix(4.07, g + 6.7, 0), new THREE.Matrix4().makeRotationY(Math.PI)))
-  obstacles.push({ ring: body, top: g + H + .3, edificio: b.edificio })
-}
-
 /** Outlines of the stone building at the south-western end of the ridge. */
 export const stone = ['87656e3bc55f4da7-0', '87656e3bc55f4da7-1']
 

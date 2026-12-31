@@ -14,8 +14,8 @@ const place: Place = {
     const kit = new Kit(), obstacles: Obstacle[] = []
     const g = ground(cx, cz)
     const materials = {
-      salmon: paint(0xdc806c), concrete: paint(0xbdb8ae), roof: paint(0x4f403a),
-      glass: mobile ? paint(0x34495c, 'smooth') : new THREE.MeshPhongMaterial({ color: 0x2c4256, specular: 0x8fa6bd, shininess: 60 }),
+      salmon: paint(0xd07f6e, 'smooth'), concrete: paint(0xbdb0a2, 'smooth'), roof: paint(0x54433d, 'smooth'),
+      glass: mobile ? paint(0x4c667e, 'smooth') : new THREE.MeshPhongMaterial({ color: 0x48637b, specular: 0x8fa6bd, shininess: 60 }),
       frame: paint(0x2b2f36, 'smooth'), white: paint(0xd9d6cc, 'smooth')
     }
     const polar = (azimuth: number, r: number): P2 => [cx + r * Math.sin(azimuth * Math.PI / 180), cz - r * Math.cos(azimuth * Math.PI / 180)]

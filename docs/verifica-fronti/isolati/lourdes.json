@@ -1,0 +1,123 @@
+{
+  "id": "lourdes",
+  "controllo": [],
+  "foto": [
+    {
+      "id": "lourdes-ingresso",
+      "sha256": "00e14b4e32a47ca7a7fc1bdacd1914f2693752ac9125a1a9719bef6ddd348ae6",
+      "size": [
+        450,
+        340
+      ],
+      "posa": {},
+      "camera": {
+        "pose": [
+          -1175.83,
+          205.39,
+          -3929.95,
+          50.64,
+          7.22
+        ],
+        "fov": 45.24,
+        "roll": -0.47
+      }
+    }
+  ],
+  "muri": {
+    "ovest": {
+      "da": [
+        -1157.33,
+        -3945.62
+      ],
+      "a": [
+        -1154.99,
+        -3976.25
+      ]
+    },
+    "sud": {
+      "da": [
+        -1157.33,
+        -3945.62
+      ],
+      "a": [
+        -1125.54,
+        -3941.94
+      ]
+    }
+  },
+  "punti": [
+    {
+      "nome": "spigolo della copertura",
+      "muro": "ovest",
+      "s": "inizio",
+      "y": 213.95,
+      "pixel": {
+        "lourdes-ingresso": [
+          218.5,
+          81.5
+        ]
+      }
+    },
+    {
+      "nome": "spigolo, piede del pilastro",
+      "muro": "ovest",
+      "s": "inizio",
+      "y": 203.5,
+      "pixel": {
+        "lourdes-ingresso": [
+          219,
+          254.5
+        ]
+      }
+    },
+    {
+      "nome": "ovest, gronda in fondo",
+      "muro": "ovest",
+      "s": "fine",
+      "y": 213.9,
+      "pixel": {
+        "lourdes-ingresso": [
+          24.5,
+          148.5
+        ]
+      }
+    },
+    {
+      "nome": "ovest, piede in fondo",
+      "muro": "ovest",
+      "s": "fine",
+      "y": 204.15,
+      "pixel": {
+        "lourdes-ingresso": [
+          21.5,
+          234
+        ]
+      }
+    },
+    {
+      "nome": "sud, gronda in fondo",
+      "muro": "sud",
+      "s": "fine",
+      "y": 213.9,
+      "pixel": {
+        "lourdes-ingresso": [
+          421,
+          144.5
+        ]
+      }
+    },
+    {
+      "nome": "sud, piede in fondo",
+      "muro": "sud",
+      "s": "fine",
+      "y": 203.5,
+      "pixel": {
+        "lourdes-ingresso": [
+          426,
+          238
+        ]
+      }
+    }
+  ],
+  "fronti": []
+}
