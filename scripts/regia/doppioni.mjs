@@ -3,10 +3,10 @@ import { confrontoVisivo, improntaVisiva, indiceVisivo, suggerisciConfronti } fr
 
 const VERSIONE = 1
 
-function tipo(a, b) {
+function tipo(a, b, riservata) {
   if (a.sha256 === b.sha256) return 'copia'
   const scarto = a.istante == null || b.istante == null ? null : Math.abs(a.istante - b.istante)
-  return confrontoVisivo(a.indice, b.indice, { vicine: scarto != null && scarto <= 2000, tempiDiversi: scarto != null && scarto > 0 })
+  return confrontoVisivo(a.indice, b.indice, { riservata, vicine: scarto != null && scarto <= 2000, tempiDiversi: scarto != null && scarto > 0 })
 }
 
 /** Only approved contributions reach this point. Raw captures and comparison results stay in the Regia cache. */
@@ -18,22 +18,25 @@ export async function filtraInvio(foto, manifest, file) {
   const nuove = []
   for (const [i, f] of foto.entries()) {
     const vecchia = archivio.scatti[f.sha256], istante = Date.parse(manifest.foto[i].istante)
-    const impronta = vecchia?.impronta ?? await improntaVisiva(f.file)
-    nuove.push({ f, sha256: f.sha256, impronta, indice: indiceVisivo(impronta), istante: Number.isFinite(istante) ? istante : null })
+    const copia = vecchia?.copia && f.ruolo !== 'verifica'
+    const impronta = copia ? null : vecchia?.impronta ?? await improntaVisiva(f.file)
+    const n = { f, sha256: f.sha256, impronta, indice: indiceVisivo(impronta), istante: Number.isFinite(istante) ? istante : null }
+    nuove.push(n)
+    if (f.riservata && !copia) riservate.push(n)
   }
-  for (const n of nuove) if (n.f.riservata) riservate.push(n)
   const possibili = suggerisciConfronti(nuove, storiche.filter(f => f.riservata || f.contributo !== manifest.id))
   const esempi = [], conti = { copie: 0, raffiche: 0, riservate: 0, precedenti: 0 }
 
   // Decode the sparse fingerprints only if the comparison needs them.
-  const relazione = (a, b) => {
+  const relazione = (a, b, riservata = false) => {
     b.indice ??= indiceVisivo(b.impronta)
-    return tipo(a, b)
+    return tipo(a, b, riservata)
   }
   for (const [i, n] of nuove.entries()) {
     const { f, sha256, impronta, istante } = n, prima = archivio.scatti[sha256]
-    const riservata = f.riservata || prima?.riservata || riservate.some(r => relazione(n, r))
-      || possibili[i].some(r => r.riservata && relazione(n, r))
+    const riferimento = riservate.includes(n) || prima?.riservata && !prima.copia
+    const riservata = riferimento || prima?.riservata || riservate.some(r => relazione(n, r, true))
+      || possibili[i].some(r => r.riservata && relazione(n, r, true))
     if (riservata) {
       f.esclusaStime = true
       if (f.ruolo !== 'verifica') conti.riservate++
@@ -48,8 +51,9 @@ export async function filtraInvio(foto, manifest, file) {
         if ((prima && prima.contributo !== manifest.id) || possibili[i].some(r => !r.riservata && relazione(n, r))) conti.precedenti++
       }
     }
-    archivio.scatti[sha256] = riservata ? { riservata, impronta }
-      : { impronta, istante: prima?.istante ?? istante, contributo: prima?.contributo ?? manifest.id }
+    // A copy may show more than the reserved view. Its exact digest cannot widen that view.
+    if (riservata) archivio.scatti[sha256] = riferimento ? { riservata: true, impronta } : { riservata: true, copia: true }
+    else archivio.scatti[sha256] = { impronta, istante: prima?.istante ?? istante, contributo: prima?.contributo ?? manifest.id }
   }
   writeFileSync(file + '.parte', JSON.stringify(archivio), { mode: 0o600 })
   renameSync(file + '.parte', file)

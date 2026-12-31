@@ -62,11 +62,22 @@ Prima di misurare i muri, la coda cerca anche ricompressioni e ritagli delle fot
 
 Nella stessa lettura la prima copia utile rappresenta lo scatto. Due immagini quasi sovrapposte, riprese entro due secondi, possono essere una raffica e fornire una sola conferma. Due viste da angoli diversi restano utili. La nota dell’invio riporta le immagini escluse e segnala le somiglianze con altri invii. La stessa foto in un altro invio può ancora servire per localizzare un muro, per esempio se il secondo invio indica il palazzo. Le classificazioni delle viste nel catalogo continuano a descrivere le singole foto caricate.
 
-Il confronto usa piccoli gruppi di segni in punti distribuiti nella foto, come spigoli e incroci tra linee. Cerca i punti corrispondenti e controlla che tornino dopo uno spostamento e un cambio di scala. Un ritaglio utile al confronto occupa almeno il 45% della foto più grande e deve stare quasi tutto entro i suoi bordi. Rotazioni, specchiature, ritagli stretti e immagini con pochi dettagli possono sfuggire. La raffica richiede l’orario di entrambi gli scatti. Due inquadrature quasi identiche senza orario possono apparire come copie.
+Il confronto usa piccoli gruppi di segni in punti distribuiti nella foto, come spigoli e incroci tra linee. Cerca i punti corrispondenti e controlla che tornino dopo uno spostamento e un cambio di scala. Dalle foto di lavoro riconosce ritagli che conservano almeno il 45% dell’immagine più grande. La raffica richiede l’orario di entrambi gli scatti. Due inquadrature quasi identiche senza orario possono apparire come copie.
 
-Le impronte delle nuove letture stanno in `.cache/regia/impronte-foto.json`, con gli stessi permessi dello stato locale. Per le foto di verifica il file conserva l’impronta binaria e il suo formato, senza file immagine, luogo, autore né ora di scatto. Gli invii letti prima dell’aggiornamento contribuiscono con le sole impronte esatte di verifica già registrate.
+Per le foto di verifica la Regia cerca anche ritagli che conservano dal 25% dell’immagine in su. Prima di escludere una foto controlla che quasi tutta l’immagine più piccola sia contenuta nella più grande e che i segni coincidano in almeno tre quadranti della parte comune, con uno scarto mediano entro 1,4 pixel sulla griglia di lavoro. Un ritaglio che supera questi controlli resta fuori dalle misure anche se riporta un altro orario. I ritagli più piccoli, le immagini molto compresse o con pochi dettagli, le rotazioni e le specchiature possono sfuggire.
 
-La [prova ripetibile](../tests/regia-doppioni.test.mjs) usa sette viste di lavoro. Riconosce 7 ridimensionamenti ricompressi su 7 e 18 ritagli moderati su 21. I 7 ritagli che lasciano circa il 37% dell’immagine non passano il controllo. Fra 21 coppie di viste diverse non ci sono corrispondenze. Un [secondo test](../tests/regia-verifica.test.mjs) invia il ritaglio di una foto riservata dopo la cancellazione della copia locale e controlla che non produca muri.
+Le impronte delle nuove letture stanno in `.cache/regia/impronte-foto.json`, con gli stessi permessi dello stato locale. Per le foto di verifica il file conserva l’impronta binaria e il suo formato, senza file immagine, luogo, autore né ora di scatto. Per una copia riconosciuta registra solo il digest esatto, così una versione che mostra più della foto riservata non può estendere la parte riservata alle immagini vicine. Le impronte binarie già registrate restano utilizzabili. Gli invii letti prima dell’introduzione delle impronte visive contribuiscono con le sole impronte esatte di verifica già registrate.
+
+| Campione | Ritagli | Soglie precedenti | Verifica con orario discordante |
+|---|---|---:|---:|
+| 7 tavole di lavoro | Area conservata dal 53% al 62% | 18/21 | 21/21 |
+| 7 tavole di lavoro | Area conservata dal 27% al 37% | 0/21 | 19/21 |
+| 20 foto di lavoro del catalogo | Area conservata dal 53% al 62% | 59/60 | 60/60 |
+| 20 foto di lavoro del catalogo | Area conservata dal 27% al 37% | 0/60 | 57/60 |
+
+Tutte le 27 immagini ridimensionate e ricompresse sono riconosciute. I 27 ritagli che conservano il 16% restano fuori dal riconoscimento. Gli accorpamenti fra scatti distinti sono 0 su 190 coppie di foto e 0 su 2.660 coppie di un ritaglio e un’altra foto, comprese inquadrature vicine di Palazzo Valdesi, San Gaetano e del Rendano. La prova integrata della Regia invia un ritaglio al 37% in JPEG di qualità 64 e largo 640 px, dopo la cancellazione della copia locale. Il primo allineamento ha uno scarto mediano di 1,64 px. Il ricalcolo su tutti i punti concordi lo fa rientrare nella soglia e il ritaglio resta fuori dalle misure. [Test delle impronte](../tests/regia-doppioni.test.mjs) · [Test della coda](../tests/regia-verifica.test.mjs)
+
+Per ripetere la misura sulle foto reali, scarica i venti ID elencati nel test con `npm run riferimenti -- --scarica <id>`, poi esegui `REGIA_FOTO_LAVORO=1 node --experimental-strip-types --test tests/regia-doppioni.test.mjs`.
 
 ![Un muro del Lungo Crati letto da una sola foto](volo/regia/muri.jpg)
 

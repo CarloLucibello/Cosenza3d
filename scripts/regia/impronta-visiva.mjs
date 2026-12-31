@@ -144,18 +144,19 @@ function abbinamenti(a, b) {
 
 const cella = ([x, y]) => Math.floor(y / 16) * 32 + Math.floor(x / 16)
 
-function allinea(punti, a, b) {
-  let migliore = [], sovrapposizione = 0, contenuta = 0
+function allinea(punti, a, b, riservata) {
+  const scalaMin = riservata ? .42 : .55, scalaMax = riservata ? 2.4 : 1.82, areaMin = riservata ? .25 : .45
+  let migliore = null
   for (const [i, p] of punti.slice(0, 40).entries()) for (const q of punti.slice(i + 1, 45)) {
     const x = q.a[0] - p.a[0], y = q.a[1] - p.a[1], r = x * x + y * y
     if (r < 60 ** 2) continue
     const s = ((q.b[0] - p.b[0]) * x + (q.b[1] - p.b[1]) * y) / r
-    if (s < .55 || s > 1.82) continue
+    if (s < scalaMin || s > scalaMax) continue
     const dx = p.b[0] - s * p.a[0], dy = p.b[1] - s * p.a[1]
     const x0 = Math.max(dx, 0), x1 = Math.min(a.w * s + dx, b.w), y0 = Math.max(dy, 0), y1 = Math.min(a.h * s + dy, b.h)
     const areaA = a.w * a.h * s * s, areaB = b.w * b.h
     const areaComune = (x1 - x0) * (y1 - y0), comune = areaComune / Math.max(areaA, areaB)
-    if (x1 <= x0 || y1 <= y0 || comune < .45) continue
+    if (x1 <= x0 || y1 <= y0 || comune < areaMin) continue
     const celle = new Map()
     for (const p of punti) {
       const [x, y] = p.b
@@ -164,26 +165,48 @@ function allinea(punti, a, b) {
       if (!celle.has(k)) celle.set(k, p)
     }
     const inlier = [...celle.values()]
-    if (inlier.length < MIN_PUNTI || inlier.length <= migliore.length) continue
+    if (inlier.length < MIN_PUNTI || inlier.length <= (migliore?.inlier.length ?? 0)) continue
     const xs = inlier.map(p => p.b[0]), ys = inlier.map(p => p.b[1])
     if (Math.max(...xs) - Math.min(...xs) >= .56 * (x1 - x0) && Math.max(...ys) - Math.min(...ys) >= .56 * (y1 - y0)) {
-      migliore = inlier
-      sovrapposizione = comune
-      contenuta = areaComune / Math.min(areaA, areaB)
+      migliore = { inlier, sovrapposizione: comune, contenuta: areaComune / Math.min(areaA, areaB), x0, x1, y0, y1, dx, dy, s }
     }
   }
-  return { inlier: migliore, sovrapposizione, contenuta }
+  return migliore
 }
 
-export function confrontoVisivo(a, b, { vicine = false, tempiDiversi = false } = {}) {
+function ritaglioConcorde(punti, { inlier, x0, x1, y0, y1, dx, dy, s }) {
+  const proietta = ([x, y]) => [s * x + dx, s * y + dy]
+  const dentro = ([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1
+  // In a crop, features outside the overlap have no counterpart.
+  const comuni = punti.filter(p => dentro(p.b) && dentro(proietta(p.a)))
+  const celle = new Set(comuni.map(p => cella(p.b)))
+  if (inlier.length < .54 * celle.size) return false
+  const quadranti = [0, 0, 0, 0]
+  for (const { b: [x, y] } of inlier) quadranti[Number(x > (x0 + x1) / 2) + 2 * Number(y > (y0 + y1) / 2)]++
+  if (quadranti.filter(n => n >= 3).length < 3) return false
+
+  // Refine the transform proposed by two points on all the geometrically consistent matches.
+  const centro = chiave => [0, 1].map(i => inlier.reduce((somma, p) => somma + p[chiave][i], 0) / inlier.length)
+  const [ax, ay] = centro('a'), [bx, by] = centro('b')
+  const centrati = inlier.map(({ a: [x, y], b: [u, v] }) => [x - ax, y - ay, u - bx, v - by])
+  const prodotto = centrati.reduce((somma, [x, y, u, v]) => somma + x * u + y * v, 0)
+  const quadrati = centrati.reduce((somma, [x, y]) => somma + x * x + y * y, 0)
+  const scala = prodotto / quadrati
+  const scarti = centrati.map(([x, y, u, v]) => Math.hypot(scala * x - u, scala * y - v) / Math.max(1, scala)).sort((a, b) => a - b)
+  return scarti[Math.floor(scarti.length / 2)] <= 1.4
+}
+
+export function confrontoVisivo(a, b, { vicine = false, tempiDiversi = false, riservata = false } = {}) {
   if (!a || !b) return null
   const punti = abbinamenti(a, b)
   if (punti.length < MIN_PUNTI) return null
-  const { inlier, sovrapposizione, contenuta } = allinea(punti, a, b)
-  if (inlier.length < MIN_PUNTI) return null
+  const allineamento = allinea(punti, a, b, riservata)
+  if (!allineamento) return null
+  const { inlier, sovrapposizione, contenuta, s } = allineamento
   const mediana = inlier[Math.floor(inlier.length / 2)].d
   const quota = inlier.length / new Set(punti.map(p => cella(p.b))).size
-  if (!tempiDiversi && contenuta >= .94 && mediana <= 11 && quota >= .58) return 'copia'
+  if (!tempiDiversi && s >= .55 && s <= 1.82 && sovrapposizione >= .45 && contenuta >= .94 && mediana <= 11 && quota >= .58) return 'copia'
+  if (riservata && contenuta >= .97 && mediana <= 12 && ritaglioConcorde(punti, allineamento)) return 'copia'
   if (vicine && sovrapposizione >= .94 && mediana <= 13 && quota >= .52) return 'raffica'
   return null
 }
