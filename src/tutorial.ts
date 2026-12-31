@@ -4,7 +4,7 @@ type Mode='volo'|'piedi'
 
 const keys=(names:string)=>[...names].map(k=>'<kbd>'+k+'</kbd>').join('')
 const move='<p><span class="keys cross">'+keys('WASD')+'</span>Muoviti</p>'
-const climb='<p><span class="keys pair">'+keys('EQ')+'</span>Sali e scendi</p>'
+const arrows='<span class="keys cross">'+keys('↑←↓→')+'</span>'
 const look='<p><span class="keys"><svg aria-hidden="true"><use href="#i-mouse"/></svg></span>Trascina per guardare</p>'
 const touchLook='Trascina un dito sul paesaggio per guardarti intorno.'
 const steps=[
@@ -15,12 +15,13 @@ const steps=[
   },
   {
     title:'Guardati intorno',
-    mouse:'Tieni premuto il tasto sinistro del mouse e trascina sulla scena. Puoi usare anche le frecce della tastiera.',
+    mouse:'Gira con <kbd>←</kbd> e <kbd>→</kbd>. Per inclinare la vista, trascina sulla scena o usa la rotella.',
+    walking:'Usa <kbd>←</kbd> e <kbd>→</kbd> per girare, <kbd>↑</kbd> e <kbd>↓</kbd> per guardare in alto e in basso. Puoi anche trascinare sulla scena.',
     touch:touchLook,
   },
   {
     title:'Sali e scendi',
-    mouse:'Tieni premuto <kbd>E</kbd> per prendere quota, poi <kbd>Q</kbd> per scendere.',
+    mouse:'Tieni premuto <kbd>↑</kbd> per prendere quota, poi <kbd>↓</kbd> per scendere. Puoi salire o scendere anche mentre giri.',
     touch:'Spingi la leva destra in alto per prendere quota, poi in basso per scendere. Di lato, la stessa leva fa girare il drone.',
   },
 ]
@@ -49,13 +50,13 @@ export function tutorial(walking:()=>boolean,touch:MediaQueryList) {
     if (step!==null) {
       const lesson=steps[step]
       title.textContent=(step+1)+'/'+count()+' · '+lesson.title
-      body.innerHTML='<p>'+(touch.matches?lesson.touch:lesson.mouse)+'</p>'
+      body.innerHTML='<p>'+(touch.matches?lesson.touch:mode==='piedi' && lesson.walking?lesson.walking:lesson.mouse)+'</p>'
       next.textContent=step===count()-1?'Fine':'Avanti'
     } else if (overview) {
       title.textContent=mode==='piedi'?'Ora sei a piedi':'Sei ai comandi del drone'
       body.innerHTML=touch.matches?
         '<p><b>Leva sinistra</b> per muoverti.</p><p><b>Leva destra</b> per '+(mode==='piedi'?'guardarti intorno':'salire, scendere e girare')+'.</p>':
-        move+(mode==='piedi'?'':climb)+look
+        move+'<p>'+arrows+(mode==='piedi'?'Guardati intorno':'Sali, scendi e gira')+'</p>'+look
     }
   }
   function enter() {

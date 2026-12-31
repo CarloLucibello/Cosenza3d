@@ -45,8 +45,8 @@ function compass(heading:number) {
 }
 
 const table = [
-  ['Avanti e indietro','W S'],['Spostamento laterale','A D'],['Sali e scendi in volo','E Q'],
-  ['Gira e inclina la vista','← → ↑ ↓'],['Accelera o corri','Maiusc'],['Ritorna al punto di partenza','R'],
+  ['Avanti e indietro','W S'],['Spostamento laterale','A D'],['Sali e scendi in volo','↑ ↓'],
+  ['Gira','← →'],['Guarda in alto e in basso a piedi','↑ ↓'],['Accelera o corri','Maiusc'],['Ritorna al punto di partenza','R'],
   ['Passa a piedi o in volo','T'],['Mappa e punti di partenza','M'],['Etichette in volo','L'],['Cambia l’ora del giorno','O ← →'],['Pausa','P']
 ]
 const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea verde sulla mappa per percorrere Corso Telesio fino al Rendano. Con <b>Vola</b> riparti dal punto in cui sei.</p>'+
@@ -54,7 +54,7 @@ const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea ve
 const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bordo, acceleri. Con la destra ruoti e, in volo, sali e scendi.</p>'+
   '<p>In volo la vista si inclina verso il basso quando sali e si rialza quando scendi. Trascina un dito sul paesaggio per correggerla. A piedi inclini lo sguardo con la leva destra.</p>'+
   walkHelp+'<p>Apri la mappa e tocca un luogo, o un punto qualsiasi, per andarci. Con la casa torni alla confluenza. Con il sole in alto scegli l’ora: alba, tramonto e notte sono a un tocco.</p>'
-const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p><p>Apri la mappa e fai clic su un luogo, o su un punto qualsiasi, per andarci.</p>'+walkHelp+
+const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera. In volo la vista segue la quota quando usi le frecce. Puoi salire e scendere anche con <kbd>E</kbd> e <kbd>Q</kbd>.</p><p>Apri la mappa e fai clic su un luogo, o su un punto qualsiasi, per andarci.</p>'+walkHelp+
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
   <p>Circa 23,1 km² da esplorare in volo e a piedi, da Rende a Casali e a via degli Stadi. Terreno, altezze e tetti derivano da un rilievo laser del 2009–2014. Colori e finestre di molte case sono verosimili. Alcune botteghe di Corso Telesio sono ricostruite dalle foto. Altre botteghe e gli arredi sono indicativi.</p>
@@ -202,7 +202,7 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   }
   showHour()
   slider.oninput=()=>{ cancelAnimationFrame(gliding); showHour(); setTime(Number(slider.value)) }
-  // The arrow keys go back to the camera once the pointer lets go.
+  // The arrow keys go back to the game once the pointer lets go.
   slider.onpointerup=()=>slider.blur()
   function toggleHours(show=hours.hidden) {
     hours.hidden=!show

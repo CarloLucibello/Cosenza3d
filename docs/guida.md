@@ -9,13 +9,15 @@ Si parte sopra la confluenza del Crati e del Busento, con il centro storico e il
 Una scheda ricorda i comandi e si chiude da sola quando li hai provati. **Avvia il tutorial** compare per 12 secondi, poi lo ritrovi in **Comandi**.
 
 - Il mirino indica la direzione in cui il drone avanza a quota costante. Scompare quando quella direzione esce dall’inquadratura.
-- Sul telefono la vista si inclina verso i tetti quando sali e torna verso l’orizzonte quando scendi. Trascina un dito sul paesaggio per correggerla: la correzione resta. Per tenerla ferma aggiungi `?inclina=0` all’indirizzo.
+- La vista si inclina verso i tetti quando sali e torna verso l’orizzonte quando scendi con **↑ ↓** o con la leva destra. Per correggerla, trascina sul paesaggio o usa la rotella del mouse. Per disattivare l’inclinazione automatica aggiungi `?inclina=0` all’indirizzo.
 - La leva destra spinta quasi di lato gira soltanto, spinta quasi in verticale cambia solo la quota.
 - **L** mostra o nasconde le etichette dei luoghi, **F** attiva lo schermo intero, **?** apre i comandi.
 
 ## A piedi
 
 **A piedi** o **T** ti porta al punto libero più vicino. Dalla partenza scendi sul lungofiume. Cammini a 20 km/h e corri a 30. **Vola** fa ripartire il drone da dove sei.
+
+Al computer, **W A S D** ti spostano come la leva sinistra. Le frecce corrispondono alla leva destra. **← →** girano lo sguardo e **↑ ↓** lo alzano e lo abbassano.
 
 La linea verde sulla minimappa segue la passeggiata di **823 m** dalla confluenza al Teatro Rendano: lungo il Busento, poi Corso Telesio e Piazza Duomo, fino a Piazza XV Marzo. Puoi attraversare i ponti Alarico e dei Pignatari e salire le scalinate del Duomo e del Rendano. Altrove la camminata è libera.
 
