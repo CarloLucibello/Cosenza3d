@@ -16,8 +16,8 @@ type Around={
 export type Gradino={low:[Point,Point],high:[Point,Point],top:number,foot:number}
 
 const pace=.1, rise=.165, reach=2.6
-/** The highest flank of a step, and the longest stretch of ground between two steps of one stair. */
-const flank=.6, landing=3.2
+/** The highest flank of a step, the most the ground may tilt across 1.4 m of lane, and the longest stretch of ground between two steps of one stair. */
+const flank=.6, tilt=.8, landing=3.2
 const nosing=new THREE.Color('#a49e92'), tread=new THREE.Color('#857d6f'), riser=new THREE.Color('#79736a')
 
 /** The runs of a profile that climb without a real descent in between, as pairs of indices from the foot to the top. */
@@ -53,11 +53,12 @@ export function gradini([path,width]:Road,{ground,solid,taken}:Around):Gradino[]
     }
     return held
   }
-  // A lane that meets another cover, or a house, is cut there.
+  const tilted=(i:number)=>{ const [x,z]=at(i),[nx,nz]=across(i); return Math.abs(ground(x+.7*nx,z+.7*nz)-ground(x-.7*nx,z-.7*nz))>tilt }
+  // A lane that meets another cover, a house or the side of a bank is cut there.
   const pieces:[number,number][]=[]
   let start=-1
   for (let i=0;i<=points.length;i++) {
-    const free=i<points.length && contains(city,...points[i]) && !taken(...points[i]) && solid(...points[i])===-Infinity
+    const free=i<points.length && contains(city,...points[i]) && !taken(...points[i]) && solid(...points[i])===-Infinity && !tilted(i)
     if (free && start<0) start=i
     if (!free && start>=0) { if (i-start>8) pieces.push([start,i-1]); start=-1 }
   }

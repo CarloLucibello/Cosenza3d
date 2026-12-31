@@ -5,7 +5,7 @@ import type { Ring } from './plan.ts'
 
 // The east end: volumes and roofs from the 1 m LiDAR, openings from six photographs. See docs/places/duomo-testata.md.
 // Heights above the landing of the portals (251.65 m). u is negative towards Corso Telesio, v grows towards the apse.
-const PIETRA: [number, number, number] = [1.22, 1.27, 1.36], CONCI = 0xd8cdb6, RAME = 0x755a42, MATTONE = 0xa3705a, BUIO = 0x2b2623, LEGNO = 0x4c3527, FERRO = 0x2f2c29, INTONACO = 0xd9b184, CHIARO = 0xe6cba4
+const PIETRA: [number, number, number] = [1.22, 1.27, 1.36], CONCI = 0xd8cdb6, RAME = 0x755a42, MATTONE = 0xa3705a, BUIO = 0x2b2623, LEGNO = 0x4c3527, FERRO = 0x2f2c29, INTONACO = 0xd4b18f, CHIARO = 0xe6cba4
 const CALCARE: [number, number, number] = [1.06, 1.22, 1.45]
 type Wall = { at: [number, number], t: [number, number], n: [number, number] }
 /** A wall from `a` to `b`, left to right seen from outside; `along` is measured from its middle. */
@@ -91,13 +91,13 @@ export function testata(b: Builder, g: G, phone: boolean): Solid[] {
   for (const [i, w] of facce.entries()) {
     const l = w.l, principale = i % 2 === 0, lato = l / 2
     lastra('wall', w, [[-lato, T.base], [lato, T.base], [lato, T.gronda], [-lato, T.gronda]], 0, INTONACO)
-    blocco('wall', w, -lato - .05, lato + .05, T.zoccolo - .2, T.zoccolo, .1, 0xb58d64)
-    lastra('wall', w, [[-lato, 23.42], [lato, 23.42], [lato, 23.52], [-lato, 23.52]], .03, 0xc49c70)
+    blocco('wall', w, -lato - .05, lato + .05, T.zoccolo - .2, T.zoccolo, .1, 0xb28e6d)
+    lastra('wall', w, [[-lato, 23.42], [lato, 23.42], [lato, 23.52], [-lato, 23.52]], .03, 0xc09c7a)
     if (principale) {
       const campo = 3.13, passo = 1.41, r = .47
       // The field is set back: pale edges at its head and sides stand for the thickness of the wall.
       lastra('wall', w, [[-campo, T.fascia], [campo, T.fascia], [campo, 23.3], [-campo, 23.3]], .012, CHIARO)
-      lastra('wall', w, [[-campo + .05, T.fascia], [campo - .05, T.fascia], [campo - .05, 23.2], [-campo + .05, 23.2]], .02, 0xd3a878)
+      lastra('wall', w, [[-campo + .05, T.fascia], [campo - .05, T.fascia], [campo - .05, 23.2], [-campo + .05, 23.2]], .02, 0xcfa883)
       for (let k = 0; k < 4; k++) {
         const s = (k - 1.5) * passo, m = near ? 7 : 3
         // Pointed arches: two arcs struck beyond the middle.

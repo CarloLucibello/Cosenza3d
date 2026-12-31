@@ -1,0 +1,386 @@
+[
+ {
+  "id": "vergini-catalano",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "01"
+ },
+ {
+  "id": "duomo-tetti",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "02"
+ },
+ {
+  "id": "paola-ante",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "03"
+ },
+ {
+  "id": "paola-facciata",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "04"
+ },
+ {
+  "id": "battista-salita",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "05"
+ },
+ {
+  "id": "ris-xv",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "06"
+ },
+ {
+  "id": "pignatari-alveo",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "07"
+ },
+ {
+  "id": "duomo-portale",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "08"
+ },
+ {
+  "id": "santa-teresa",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "09"
+ },
+ {
+  "id": "palasport-casali",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "10"
+ },
+ {
+  "id": "ris-rendano",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "11"
+ },
+ {
+  "id": "citta-2000-g22",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "12"
+ },
+ {
+  "id": "duomo-capitelli",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "13"
+ },
+ {
+  "id": "xv-monumento",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "14"
+ },
+ {
+  "id": "lourdes",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "15"
+ },
+ {
+  "id": "palazzetto-nord",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "16"
+ },
+ {
+  "id": "valentini-majorana",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "17"
+ },
+ {
+  "id": "vergini-cancello",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "18"
+ },
+ {
+  "id": "xv-piazza",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "19"
+ },
+ {
+  "id": "salvatore-portale",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "20"
+ },
+ {
+  "id": "ris-rotatoria",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "21"
+ },
+ {
+  "id": "casali-stazione",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "22"
+ },
+ {
+  "id": "assisi-ordine",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "23"
+ },
+ {
+  "id": "domenico-facciata",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "24"
+ },
+ {
+  "id": "agenzia-entrate",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "25"
+ },
+ {
+  "id": "domenico-ante",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "26"
+ },
+ {
+  "id": "ris-paola",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "27"
+ },
+ {
+  "id": "domenico-rosone",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "28"
+ },
+ {
+  "id": "vergini-ante",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "29"
+ },
+ {
+  "id": "battista-campanile",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "30"
+ },
+ {
+  "id": "rendano-scorcio",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "31"
+ },
+ {
+  "id": "vergini-strada",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "32"
+ },
+ {
+  "id": "telesio-salumeria",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "33"
+ },
+ {
+  "id": "duomo-absidi",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "34"
+ },
+ {
+  "id": "mausoleo-greco",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "35"
+ },
+ {
+  "id": "cimitero-colle",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "36"
+ },
+ {
+  "id": "vergini-atrio",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "37"
+ },
+ {
+  "id": "salvatore-vicolo",
+  "A": "dopo",
+  "B": "dopo",
+  "caso": "38"
+ },
+ {
+  "id": "battista-sagrato",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "39"
+ },
+ {
+  "id": "paola-campanile",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "40"
+ },
+ {
+  "id": "galluppi-alto",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "41"
+ },
+ {
+  "id": "citta-2000-ovest",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "42"
+ },
+ {
+  "id": "salvatore-vicolo",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "43"
+ },
+ {
+  "id": "ris-lunetta",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "44"
+ },
+ {
+  "id": "bilotti-angolo",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "45"
+ },
+ {
+  "id": "bruzi-fronte",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "46"
+ },
+ {
+  "id": "ris-assisi",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "47"
+ },
+ {
+  "id": "ris-absidi",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "48"
+ },
+ {
+  "id": "rendano-fronte",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "49"
+ },
+ {
+  "id": "casali-pensilina",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "50"
+ },
+ {
+  "id": "citta-2000",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "51"
+ },
+ {
+  "id": "bruzi-municipio",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "52"
+ },
+ {
+  "id": "casali-magazzino",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "53"
+ },
+ {
+  "id": "piazza-bruzi",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "54"
+ },
+ {
+  "id": "salvatore-facciata",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "55"
+ },
+ {
+  "id": "san-giuseppe",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "56"
+ },
+ {
+  "id": "assisi-facciata",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "57"
+ },
+ {
+  "id": "domenico-convento",
+  "A": "prima",
+  "B": "prima",
+  "caso": "58"
+ },
+ {
+  "id": "ponte-alarico",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "59"
+ },
+ {
+  "id": "cimitero-ingresso",
+  "A": "prima",
+  "B": "dopo",
+  "caso": "60"
+ },
+ {
+  "id": "duomo-testata",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "61"
+ },
+ {
+  "id": "domenico-convento",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "62"
+ },
+ {
+  "id": "lourdes",
+  "A": "prima",
+  "B": "prima",
+  "caso": "63"
+ },
+ {
+  "id": "duomo-ante",
+  "A": "dopo",
+  "B": "prima",
+  "caso": "64"
+ }
+]

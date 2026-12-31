@@ -1,0 +1,903 @@
+[
+ {
+  "caso": "01",
+  "A": 4,
+  "B": 5,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "suolo",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "vetri"
+  ],
+  "nota": "A: la vetrina a destra è una lastra grigia vuota e l'asfalto sfuma nel nulla. B: il lastricato scuro finisce con un taglio diagonale netto sull'asfalto. Preferisco B per finestra con inferriata, balconi e corrimano in fondo."
+ },
+ {
+  "caso": "02",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "A: cespugli come sagome nere piatte a sinistra. B: stessi cespugli e chiome chiare con punte che si staccano a destra. Cambia solo la forma degli alberi."
+ },
+ {
+  "caso": "03",
+  "A": 6,
+  "B": 4,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "vegetazione",
+   "suolo"
+  ],
+  "difettiB": [
+   "suolo",
+   "aperture",
+   "vegetazione"
+  ],
+  "nota": "A: lo zoccolo grigio in primo piano è vuoto e ha una giunta seghettata. B: l'asfalto sfuma nel prato senza bordo e la porta in primo piano è una lastra piatta. Preferisco A per i ciottoli, coerenti con un vicolo del centro."
+ },
+ {
+  "caso": "04",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A e B: sotto il viadotto le strisce grigie d'asfalto sfumano nel prato, gli alberi sono palle isolate. Le facciate a sinistra cambiano appena."
+ },
+ {
+  "caso": "05",
+  "A": 5,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "arredo",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: il casolare in pietra ha poche bucature banali e il muro a sinistra è quasi cieco. B: la scala a sinistra scende senza parapetto fino in mezzo alla strada. Preferisco B per portoni ad arco e accessi alla quota giusta."
+ },
+ {
+  "caso": "06",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "volumi"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "aperture"
+  ],
+  "nota": "A: chiazze d'asfalto sfocate fra le corsie e muro altissimo e piatto dietro. B: uguale, con una fila di finestrelle tutte uguali al piano terra. Differenze che non contano."
+ },
+ {
+  "caso": "07",
+  "A": 6,
+  "B": 5,
+  "preferita": "A",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: marciapiedi assenti, l'asfalto sfuma nella ghiaia. B: in alto a destra ci sono rami incrociati staccati dall'albero, sospesi nel cielo. Preferisco A per la chioma intera."
+ },
+ {
+  "caso": "08",
+  "A": 4,
+  "B": 5,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "arredo",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "arredo",
+   "vegetazione"
+  ],
+  "nota": "A: il vialetto al centro è una striscia di righe chiare che finisce a punta sull'asfalto. B: la pavimentazione si interrompe ancora a semicerchio, ma gradini e lastre si leggono. Preferisco B."
+ },
+ {
+  "caso": "09",
+  "A": 3,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "volumi",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "volumi"
+  ],
+  "nota": "A: grandi lastre chiare stirate su una scarpata ripidissima, come piastrelle da interno. B: i ciottoli salgono anch'essi sulla scarpata con una piega al centro. Preferisco B, il materiale è credibile."
+ },
+ {
+  "caso": "10",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "vegetazione",
+   "luce"
+  ],
+  "difettiB": [
+   "facciate",
+   "vegetazione",
+   "luce"
+  ],
+  "nota": "A e B: dall'alto le facciate vicine sono griglie regolari e il parco è un blocco di palle verdi. In B il palazzo chiaro a sinistra è un po' più rumoroso, differenza minima."
+ },
+ {
+  "caso": "11",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "arredo"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "arredo"
+  ],
+  "nota": "A e B: la curva d'asfalto ha il bordo liquido senza cordolo né segnaletica e i cespugli scuri sono sagome. Cambiano solo le chiome."
+ },
+ {
+  "caso": "12",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "A e B: prati lisci e scuri e bosco di chiome a cupola tutte simili. Nessuna differenza che conti."
+ },
+ {
+  "caso": "13",
+  "A": 4,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "suolo",
+   "vetri"
+  ],
+  "difettiB": [
+   "suolo",
+   "vetri",
+   "arredo"
+  ],
+  "nota": "A: la vetrina al centro è una lastra grigia vuota e l'asfalto taglia il lastricato come un tappeto. B: i ciottoli finiscono con uno spigolo netto e le merci sono scatolette pastello. Preferisco B per portone ad arco, scala con corrimano e vetrina arredata."
+ },
+ {
+  "caso": "14",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A e B: l'albero davanti alla casa si sfalda in foglie rade contro il muro e l'edificio è una scatola spoglia. Cambia solo la forma degli alberi."
+ },
+ {
+  "caso": "15",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A: ciuffo di foglie con raggi neri sospeso in alto a destra. B: ramo in primo piano con foglie enormi e raggi neri. Strada e palazzo sono uguali."
+ },
+ {
+  "caso": "16",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "Mi sembrano la stessa immagine: chiome a cupola ripetute e prati scuri e lisci in entrambe."
+ },
+ {
+  "caso": "17",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "luce"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "luce"
+  ],
+  "nota": "A e B: asfalto scuro senza segnaletica né marciapiede a sinistra e parete rosa quasi cieca a destra. A ha botteghe più leggibili, B balconi continui più ripetitivi ma plausibili."
+ },
+ {
+  "caso": "18",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "luce"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "luce"
+  ],
+  "nota": "A e B: a sinistra l'asfalto risale la scarpata sfumando nell'erba, senza cordolo. Cambiano solo gli alberi."
+ },
+ {
+  "caso": "19",
+  "A": 7,
+  "B": 6,
+  "preferita": "A",
+  "difettiA": [
+   "suolo",
+   "vetri",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "nota": "A: a destra oltre il marciapiede c'è un piano grigio indistinto. B: stesso piano, e il palazzo a destra è liscio senza balconi. Preferisco A per botteghe e balconi più continui lungo la via."
+ },
+ {
+  "caso": "20",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "A e B: alberi come cuscini appoggiati sul prato, con chiome che non toccano terra, e campi lisci. Nessuna differenza che conti."
+ },
+ {
+  "caso": "21",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A e B: chiome a cupola e prati scuri. La casa a destra ha balconi irregolari in A e tutti uguali in B, ma è un dettaglio."
+ },
+ {
+  "caso": "22",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "nota": "A e B: i cortili fra i capannoni sono un grigio sfocato senza percorsi e il campo verde è una tinta piatta. Differenze minime."
+ },
+ {
+  "caso": "23",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "nota": "A e B: carreggiata e piazzale si fondono in un grigio senza cordoli. A ha facciate più povere, B a sinistra finestre strette e altissime."
+ },
+ {
+  "caso": "24",
+  "A": 4,
+  "B": 5,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "volumi",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "volumi",
+   "aperture"
+  ],
+  "nota": "A: l'asfalto sale ripidissimo e finisce con un arco netto sui ciottoli. B: ciottoli sformati sulla stessa scarpata e casa senza porta. Preferisco B, il materiale è continuo."
+ },
+ {
+  "caso": "25",
+  "A": 5,
+  "B": 4,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "arredo"
+  ],
+  "difettiB": [
+   "aperture",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A: la serranda marrone in primo piano è una lastra liscia che occupa mezza vista. B: stessa serranda, e il palazzo grigio ha finestroni altissimi senza parapetto. Preferisco A per le logge."
+ },
+ {
+  "caso": "26",
+  "A": 7,
+  "B": 7,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A e B: foglie grandi e frastagliate in primo piano a sinistra. A ha i negozi al piede del palazzo in mattoni, B un piano terra chiuso ma finestre meglio proporzionate: si equivalgono."
+ },
+ {
+  "caso": "27",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "A e B: in basso a destra le chiome vicine si sfaldano in macchie di foglie e il versante a sinistra è un prato liscio e scuro. Nessuna differenza che conti."
+ },
+ {
+  "caso": "28",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "aperture",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A: vetrina grigia vuota nel palazzo in mattoni a sinistra. B: foglie enormi pendenti sull'albero al centro. In entrambe la carreggiata a sinistra si perde senza cordolo e l'albero sta in mezzo alla strada."
+ },
+ {
+  "caso": "29",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "volumi",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "volumi",
+   "vegetazione"
+  ],
+  "nota": "A e B: la linea bianca a destra fa uno spigolo secco e il capannone al centro è cieco. Differenze solo nelle chiome."
+ },
+ {
+  "caso": "30",
+  "A": 3,
+  "B": 3,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "arredo",
+   "facciate"
+  ],
+  "difettiB": [
+   "arredo",
+   "volumi",
+   "suolo"
+  ],
+  "nota": "A: fasce di lastre stirate che si incontrano ad angolo al centro, illeggibili come scala. B: gradini veri, ma sospesi sul lastricato, e in cima blocchi di pietra piantati di traverso che chiudono il passaggio. Due difetti gravi che si equivalgono."
+ },
+ {
+  "caso": "31",
+  "A": 7,
+  "B": 7,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "Mi sembrano la stessa immagine: foglie grandi in primo piano e vetrine piatte sotto il palazzo in mattoni."
+ },
+ {
+  "caso": "32",
+  "A": 4,
+  "B": 4,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "aperture",
+   "suolo"
+  ],
+  "difettiB": [
+   "facciate",
+   "aperture",
+   "suolo"
+  ],
+  "nota": "A: il portone ad arco a sinistra è una lastra quasi nera. B: la porta grigia ha una maniglia piatta appiccicata. Il muro a destra, uguale nelle due, ha conci sfocati e uno zoccolo tagliato di sbieco."
+ },
+ {
+  "caso": "33",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "Mi sembrano la stessa immagine: chiome come cuscini sospesi sul prato e campi lisci."
+ },
+ {
+  "caso": "34",
+  "A": 7,
+  "B": 7,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "facciate",
+   "suolo",
+   "vegetazione"
+  ],
+  "nota": "A e B: tetti e case del centro storico tutti dello stesso beige e spiazzi grigi sfocati a sinistra. Le aperture cambiano ma da qui non pesano."
+ },
+ {
+  "caso": "35",
+  "A": 6,
+  "B": 5,
+  "preferita": "A",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "nota": "A: strada senza cordolo che sfuma nell'erba e scala larga quanto una persona. B: stessa strada, e porta e vetrina a sinistra stanno sotto il ciglio erboso senza alcun accesso. Preferisco A per la scala con corrimano che arriva alla porta."
+ },
+ {
+  "caso": "36",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A: la linea bianca a destra procede a spezzate e lo slargo è un grigio sfocato. B: uguale, con un ciuffo di foglie che buca il muretto in basso a sinistra. B ha in più un portone credibile sulla casa: si compensano."
+ },
+ {
+  "caso": "37",
+  "A": 7,
+  "B": 6,
+  "preferita": "A",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "vetri"
+  ],
+  "difettiB": [
+   "volumi",
+   "arredo",
+   "suolo"
+  ],
+  "nota": "A: asfalto e marciapiede hanno lo stesso materiale scuro. B: i balconi del palazzo beige in fondo finiscono a punta come lame e la pianta sul balcone è un poliedro verde. Preferisco A, più pulita."
+ },
+ {
+  "caso": "38",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A e B: la strada si allarga in un piazzale grigio senza bordi e i lampioni stanno sull'asfalto. Nessuna differenza che conti."
+ },
+ {
+  "caso": "39",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "A e B: chiome a cuscino allineate sul versante a sinistra, staccate dal terreno. Cambiano solo tinte e forme."
+ },
+ {
+  "caso": "40",
+  "A": 5,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "luce"
+  ],
+  "nota": "A: a destra pezzi di ramo spezzati restano sospesi dentro la chioma, sopra un tronco mozzo. B: strisce di foglie stirate in alto. Preferisco B perché i rami arrivano alle foglie."
+ },
+ {
+  "caso": "41",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "volumi"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "volumi"
+  ],
+  "nota": "A: il palazzo sui pilotis ha un reticolo di pannelli confuso. B: il suolo della piazza è una tinta grigia piatta, senza pavimentazione. B ha facciate più pulite, A un selciato: si compensano."
+ },
+ {
+  "caso": "42",
+  "A": 7,
+  "B": 6,
+  "preferita": "A",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "vetri"
+  ],
+  "difettiB": [
+   "facciate",
+   "vegetazione",
+   "suolo"
+  ],
+  "nota": "A: il tronco chiaro in primo piano è liscio come plastica. B: il muro rosa a destra è quasi tutto cieco al piano terra. Preferisco A per la fila di botteghe e i balconi, più da via del centro."
+ },
+ {
+  "caso": "43",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A e B: le banchine sfumano nell'erba e il lampione sta sull'asfalto. La casa bianca ha aperture diverse ma ugualmente plausibili."
+ },
+ {
+  "caso": "44",
+  "A": 7,
+  "B": 7,
+  "preferita": "pari",
+  "difettiA": [
+   "altro",
+   "vegetazione",
+   "facciate"
+  ],
+  "difettiB": [
+   "altro",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A e B: l'acqua del fiume in primo piano è fatta di grosse onde beige che sembrano sabbia. Il resto della veduta è credibile in entrambe."
+ },
+ {
+  "caso": "45",
+  "A": 4,
+  "B": 5,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "volumi"
+  ],
+  "difettiB": [
+   "facciate",
+   "suolo",
+   "aperture"
+  ],
+  "nota": "A e B: il muro giallo a destra è cieco, con macchie ingrandite, e cade nella carreggiata interrompendo il marciapiede. Preferisco B di poco: la palazzina in fondo ha portone e balconi, benché a sinistra ci sia un vano grigio vuoto."
+ },
+ {
+  "caso": "46",
+  "A": 4,
+  "B": 5,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "altro"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "altro"
+  ],
+  "nota": "A: a sinistra fasce chiare e scure stirate sul pendio, come strisce pedonali che finiscono nell'erba. B: lastre in scala, ma che curvano e si sfumano allo stesso modo. Preferisco B per il disegno leggibile."
+ },
+ {
+  "caso": "47",
+  "A": 6,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A: a destra l'asfalto si scioglie nella terra senza cordolo, e il palazzo rosa in fondo ha solo finestre uguali. B: stesso bordo di strada. Preferisco B per i balconi e il portone verde in asse sul palazzo rosa."
+ },
+ {
+  "caso": "48",
+  "A": 6,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "aperture",
+   "vetri"
+  ],
+  "difettiB": [
+   "suolo",
+   "aperture",
+   "facciate"
+  ],
+  "nota": "A: i negozi a sinistra stanno in cima a un pendio d'asfalto senza accesso. B: la vetrina a destra è una lastra grigia vuota e il pendio resta. Preferisco B per la scala con corrimano che porta ai negozi."
+ },
+ {
+  "caso": "49",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "vetri",
+   "suolo"
+  ],
+  "difettiB": [
+   "aperture",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A: la lavanderia a sinistra ha lavatrici piatte e i palazzi in fondo sono muri sporchi. B: grande garage in primo piano e balconi continui che nascondono le finestre. Si equivalgono."
+ },
+ {
+  "caso": "50",
+  "A": 2,
+  "B": 5,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "volumi",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "volumi",
+   "arredo"
+  ],
+  "nota": "A: la scala è un rombo di righe dipinte adagiato sul pendio, con una punta in basso e un nodo in alto. B: gradini veri ma senza corrimano, sospesi a destra sulla terra e chiusi in cima da blocchi. Preferisco nettamente B."
+ },
+ {
+  "caso": "51",
+  "A": 7,
+  "B": 7,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A e B: i lotti attorno alle case sono chiazze grigie e marroni senza recinzioni né giardini. Nessuna differenza che conti."
+ },
+ {
+  "caso": "52",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "arredo"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "arredo"
+  ],
+  "nota": "A: lo spartitraffico è una lingua d'asfalto con cordolo e niente dentro. B: uguale, con il palazzo a sinistra fasciato da balconi tutti identici. A è più spoglia, B più pesante: si equivalgono."
+ },
+ {
+  "caso": "53",
+  "A": 5,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "aperture",
+   "facciate"
+  ],
+  "difettiB": [
+   "suolo",
+   "aperture",
+   "arredo"
+  ],
+  "nota": "A: asfalto liscio in un vicolo storico, che sfuma in erba dipinta a destra. B: a destra una finestra a nastro stretta e lunga, fuori luogo nel centro, e ciottoli stirati sul pendio. Preferisco B per ciottoli, portoni ad arco e lanterne."
+ }
+]
