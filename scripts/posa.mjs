@@ -1,4 +1,4 @@
-// Usage: npm run posa -- <case> [--scrivi] | --muri=x,z[,radius] | --ritaglio <photo>[,x,y,width,height] | --proietta <pair>
+// Usage: npm run posa -- <case> [--scrivi | --ritrova <photo> [--da <photo>,...]] | --muri=x,z[,radius] | --ritaglio <photo>[,x,y,width,height] | --proietta <pair>
 // Measures where the photographs of a case were taken from, out of points marked by hand on walls of the city. Guide: docs/foto-citta/README.md
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -11,6 +11,7 @@ import { citta, muroDi, quotaTetto } from './facciate/citta.mjs'
 import { ottica, parete } from './facciate/geometria.mjs'
 import { testo } from './facciate/scheda.mjs'
 import { calcola } from './posa/calcolo.mjs'
+import { cerca, impostaRicerca, stimaCamera } from './posa/ritrova.mjs'
 
 const cartella = join(radice, 'docs/verifica-fronti/isolati'), manifesto = join(radice, 'docs/riferimenti/confronti/issue-61.json')
 const uscita = join(radice, '.cache/posa')
@@ -42,7 +43,7 @@ export function sciogli(caso) {
 }
 
 /** What stops a camera from being used, in words. */
-export function giudizio(r, foto) {
+export function giudizio(r, foto, { verificheRichieste = true } = {}) {
   const mie = r.letture.flatMap(l => l.scatti.filter(s => s.foto === foto.id).map(s => ({ ...s, uso: l.uso, scartoM: l.nota.s || l.nota.y || l.scatti.length > 1 || !l.muro ? l.scartoM : null }))), calcolo = mie.filter(m => m.uso === 'calcolo' && m.scartoPx !== null)
   const medio = Math.sqrt(calcolo.reduce((s, m) => s + m.scartoPx ** 2, 0) / calcolo.length), verifiche = mie.filter(m => m.uso === 'verifica' && m.scartoM !== null), sigma = r.sigma[r.camere.findIndex((_, i) => r.ordine[i] === foto.id)]
   const incerta = Math.hypot(sigma.x, sigma.z), motivi = []
@@ -50,8 +51,9 @@ export function giudizio(r, foto) {
   if (medio > 8) motivi.push(`scarto medio ${medio.toFixed(1)} px`)
   if (incerta > 1) motivi.push(`posizione incerta di ${incerta.toFixed(1)} m`)
   if (r.ambigue.some(a => a.foto === foto.id)) motivi.push('un’altra posizione spiega quasi altrettanto bene i punti')
-  if (!verifiche.length) motivi.push('nessun punto di verifica')
-  else if (Math.max(...verifiche.map(v => v.scartoM)) > .5) motivi.push(`un punto di verifica cade a ${n2(Math.max(...verifiche.map(v => v.scartoM)))} m dal suo posto`)
+  const massimo = Math.max(0, ...verifiche.map(v => v.scartoM))
+  if (verificheRichieste && !verifiche.length) motivi.push('nessun punto di verifica')
+  else if (massimo > .5) motivi.push(`un punto di verifica cade a ${n2(massimo)} m dal suo posto`)
   return { medio, incerta, motivi }
 }
 
@@ -144,14 +146,55 @@ function muriVicini(arg) {
 /** One pair per line, as the manifest is written. */
 export const riga = v => Array.isArray(v) ? '[' + v.map(riga).join(', ') + ']' : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, w]) => `${JSON.stringify(k)}: ${riga(w)}`).join(', ') + '}' : JSON.stringify(v)
 
+async function ritrova(caso, id, da) {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(caso.id)) throw new Error('ID del caso non valido')
+  const impostazioni = impostaRicerca(caso, id, da), r = cerca(impostazioni)
+  const { camera, risultato, usati, motivo } = stimaCamera(r, sciogli(caso))
+  const stima = risultato && giudizio(risultato, r.destinazione, { verificheRichieste: false })
+  const rapporto = { ...r, camera: stima?.motivi.length === 0 ? arrotonda(camera) : null, usati,
+    scartoMedioPx1280: stima?.medio ?? null, incertezzaM: stima?.incerta ?? null,
+    motivi: ['rivedere a mano i punti ritrovati e misurare la gronda di verifica', ...(motivo ? [motivo] : stima.motivi)] }
+  const base = join(uscita, `${caso.id}-${id}-ritrova`)
+  await mkdir(uscita, { recursive: true })
+  await writeFile(base + '.json', JSON.stringify(rapporto, null, 2) + '\n')
+  const validi = r.punti.filter(p => p.pixel)
+  console.log(`${id} · ${validi.length}/${r.punti.length} punti ritrovati · ${validi.filter(p => p.scartoPx1280 !== null).length} con più riscontri`)
+  for (const { foto, abbinamenti } of r.confronti) console.log(`  ${foto} · ${abbinamenti} abbinamenti`)
+  for (const { foto, motivo } of r.ignorate) console.log(`  ${foto} · ${motivo}`)
+  if (stima) console.log(`  scarto medio ${n2(stima.medio)} px su 1280 · posizione ± ${n2(stima.incerta)} m`)
+  if (rapporto.camera) console.log(`  posa proposta ${rapporto.camera.pose.join(', ')} · campo ${rapporto.camera.fov}°`)
+  console.log(`  DA RIVEDERE · ${rapporto.motivi.join(' · ')}\n  ${base}.json`)
+  if (validi.length) {
+    const image = await loadImage(readFileSync(percorsoFoto(id, impostazioni.zone)))
+    const [w, h] = r.destinazione.size, k = Math.min(1, 1600 / Math.max(w, h))
+    if (image.width !== w || image.height !== h) throw new Error(`${id}: la foto orientata non misura ${w}×${h} px`)
+    const canvas = createCanvas(Math.round(w * k), Math.round(h * k)), ctx = canvas.getContext('2d')
+    ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+    ctx.font = 'bold 15px sans-serif'; ctx.shadowColor = 'black'; ctx.shadowBlur = 4; ctx.lineWidth = 2
+    for (const { nome, pixel, scartoPx1280 } of validi) {
+      const [x, y] = pixel.map(v => v * k)
+      ctx.strokeStyle = ctx.fillStyle = scartoPx1280 === null ? '#ffe600' : '#35c4ff'
+      ctx.beginPath(); ctx.arc(x, y, 4, 0, 7); ctx.stroke(); ctx.fillText(nome, x + 7, y - 6)
+    }
+    await writeFile(base + '.jpg', canvas.toBuffer('image/jpeg', 88))
+    console.log(`  ${base}.jpg`)
+  }
+  if (!rapporto.camera) process.exitCode = 2
+}
+
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { proietta: { type: 'string' }, scrivi: { type: 'boolean' }, muri: { type: 'string' }, ritaglio: { type: 'string' } } })
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { proietta: { type: 'string' }, scrivi: { type: 'boolean' }, muri: { type: 'string' }, ritaglio: { type: 'string' }, ritrova: { type: 'string' }, da: { type: 'string' } } })
+  const ricerca = values.ritrova !== undefined
+  if (values.da !== undefined && !ricerca) throw new Error('--da richiede --ritrova')
+  if (ricerca && (values.scrivi || values.proietta || values.muri || values.ritaglio)) throw new Error('--ritrova produce soltanto una proposta da rivedere')
   if (values.muri) return muriVicini(values.muri)
   if (values.ritaglio) return ritaglio(values.ritaglio)
   if (values.proietta) return proietta(values.proietta)
   const [nome] = positionals, file = [nome, join(cartella, nome + '.json')].find(f => f && existsSync(f) && f.endsWith('.json'))
   if (!file) throw new Error('Indica un caso di docs/verifica-fronti/isolati/ o il percorso del suo JSON')
-  const caso = JSON.parse(readFileSync(file, 'utf8')), r = risolviCaso(caso)
+  const caso = JSON.parse(readFileSync(file, 'utf8'))
+  if (ricerca) return ritrova(caso, values.ritrova, values.da)
+  const r = risolviCaso(caso)
   await mkdir(uscita, { recursive: true })
   console.log(`${caso.id} · ${r.libertà} misure in più delle incognite`)
   for (const [m, g] of Object.entries(r.gira)) console.log(`Muro ${m} ruotato di ${n2(g)}° rispetto alla sagoma`)
