@@ -60,6 +60,20 @@ const strength=uniform<number>('cielo-forza')
 strength.value=0
 let since:number|undefined
 
+const shared:Record<string,THREE.IUniform>={}
+/** Adds to every lit material values that change during the game. Three.js gives each material a copy of its own values, which would stay behind. */
+export function shareWithLit(values:Record<string,THREE.IUniform>) {
+  if (!Object.keys(shared).length) {
+    const {clone}=THREE.UniformsUtils
+    THREE.UniformsUtils.clone=<T extends Record<string,THREE.IUniform>>(source:T)=>{
+      const own=Object.entries(source), copies=clone(Object.fromEntries(own.filter(([name])=>!(name in shared))))
+      return {...copies,...Object.fromEntries(own.filter(([name])=>name in shared))} as T
+    }
+  }
+  Object.assign(shared,values)
+  for (const name of ['lambert','phong'] as const) Object.assign(THREE.ShaderLib[name].uniforms,values)
+}
+
 /** Dims the light of the sky, in every lit material, where walls hide it, once `showSky` has the file. Call it before the materials are made. */
 export function hideSky() {
   uniform('cielo-visto').value=uniform('cielo-suolo').value=texture(new Uint8Array(4),1,1,THREE.RGBAFormat,THREE.UnsignedByteType)
@@ -90,7 +104,7 @@ uniform sampler2D skyGround;
   }
   #endif
   `
-  for (const name of ['lambert','phong'] as const) Object.assign(THREE.ShaderLib[name].uniforms,{skySeen:uniform('cielo-visto'),skyGround:uniform('cielo-suolo'),skyStrength:strength})
+  shareWithLit({skySeen:uniform('cielo-visto'),skyGround:uniform('cielo-suolo'),skyStrength:strength})
 }
 
 /** The numbers of the two textures. Slow: see src/officina.ts. */

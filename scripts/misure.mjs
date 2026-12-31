@@ -42,13 +42,19 @@ export function tools() {
     for (const u of found) Object.defineProperty(u,'value',{configurable:true,get:()=>12.5,set(){}})
     return found.size
   }
+  // A lost context leaves the last picture on the page, or an empty one: a capture or a count taken then would look like a result.
+  function alive() {
+    if (window.sim.renderer.getContext().isContextLost()) throw new Error('Contesto grafico perso: la misura non vale')
+  }
   async function settle() {
     const {sim}=window
+    alive()
     await idle()
     await frames(8)
     if (await sim.waitForWest?.()) while ((sim.westOpacity?.()??1)<1) await frames(2)
     const frozen=freeze()
     await frames(2)
+    alive()
     return frozen
   }
   // Read the canvas in this same animation frame. A later screenshot misses one-frame glitches.
@@ -118,7 +124,7 @@ export function tools() {
     const {flight}=window.sim, roof=flight.obstacle(x,z)
     return {floor:flight.floor(x,z),roof:Number.isFinite(roof)?roof:null}
   }
-  window.misure={frames,idle,freeze,settle,redrawShadows,pixels,changedPixels,shadowChanges,go,measure,ground}
+  window.misure={frames,idle,freeze,alive,settle,redrawShadows,pixels,changedPixels,shadowChanges,go,measure,ground}
 }
 
 /**

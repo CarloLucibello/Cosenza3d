@@ -31,7 +31,9 @@ Telefono e computer hanno due versioni diverse. I nomi dei file dipendono dal co
 - Ogni **soglia** dell'indice è una distanza da una zona. Più vicino si vede la versione completa, ma solo quando tutti i suoi blocchi sono arrivati. Prima resta quella lontana.
 - Le geometrie ripetute in tutta la città, come le auto, stanno una volta sola nel primo blocco.
 - I blocchi con oggetti che fanno ombra, e la cui versione lontana non ne fa, restano in memoria finché la luce li raggiunge.
-- `userData.reach` può assegnare alle mesh del blocco un anticipo `ask` e una distanza di rilascio `drop`, in metri oltre la soglia di visibilità. I [rilievi dei prospetti](prospetti.md#rilievo-da-vicino) usano 45 e 110 m sul telefono, 100 e 230 m sul computer.
+- `userData.reach` può assegnare alle mesh del blocco un anticipo `ask` e una distanza di rilascio `drop`, in metri oltre la soglia di visibilità. I [rilievi dei prospetti](prospetti.md#rilievo-da-vicino) usano 50 e 80 m sul telefono, 100 e 230 m sul computer. `userData.square` rimpicciolisce il quadrato del blocco, `userData.block` dà un nome comune alle mesh che pescano dagli stessi vertici e vanno scaricate insieme.
+
+Sul telefono `distant()` in [lontano.ts](../src/blocchi/lontano.ts) aggiunge altri passaggi. Da lontano ogni modello prende il colore medio della propria superficie, così quelli di un quadrato diventano un solo disegno. A 600, 900, 1500 e 3300 m le versioni lontane si riuniscono in quadrati sempre più grandi: le singole escono dal primo blocco e si caricano solo vicino. Le file di balconi si dividono in celle con una versione semplice oltre 70 m.
 
 All'avvio il gioco aspetta il primo blocco e ciò che si vede entro 120 m. Il resto arriva durante il volo, dal più vicino al più lontano. Se un blocco non arriva resta la versione lontana: il gioco lo richiede dopo 15 secondi, poi a intervalli più lunghi, e avvisa chi gioca se le richieste continuano a fallire. Senza il primo blocco il gioco non parte e propone di riprovare.
 
@@ -43,12 +45,20 @@ Le due versioni condividono la stessa soglia. Il modello con `range` prende i pi
 
 Durante il passaggio [sfuma.ts](../src/blocchi/sfuma.ts) riusa copie dei materiali con le stesse texture e un intervallo di pixel per ciascuna. Le varianti si compilano all'avvio insieme agli altri shader. Fuori dalla fascia torna il materiale originale. [Misure e confronto dei fotogrammi](prova-di-volo.md#continuità-in-volo)
 
+## Ombre sul telefono
+
+La mappa larga copre 1,5 km con pixel da un metro, quella nitida 80 m attorno a chi sta sotto i 9 m di quota. `userData.shadow` dice in quale delle due entra una mesh: `'sharp'` solo nella nitida, `'wide'` solo nella larga, niente in entrambe. La build lo assegna da sola: ciò che si vede entro 600 m va nella nitida, e al suo posto la larga prende la versione lontana. Un blocco resta in memoria finché la luce lo raggiunge soltanto se serve alla mappa larga. Le mesh con `solid: true` fanno eccezione, perché contengono muri veri anche se si vedono solo da vicino. Il terreno ha una versione apposta, abbassata di 1,75 m, che non si vede mai.
+
+[ombre.ts](../src/ombre.ts) disegna le mappe su un palco a parte, con la sola luce interessata. Dopo un salto la mappa larga si rifà subito. In volo si prepara a gruppi di al massimo 32 mesh per fotogramma, accanto a quella in uso, e le due si scambiano alla fine: finché `shade.busy` è vero la luce non si sposta. Le mappe del telefono sono texture di profondità a 16 bit, confrontate dalla GPU. Per provare un cambiamento usa `ombre:` in `scripts/views.mjs` e `scripts/continuita-check.mjs`.
+
 ## Materiali e shader
 
 Un blocco contiene numeri, non funzioni. Per questo:
 
 - Cambia uno shader solo con `patch()` di `src/ricette.ts`, che gli dà un nome. Il materiale annota nome e argomenti, e il gioco ripete la modifica. Le modifiche stanno in moduli che il gioco può caricare senza i costruttori: `src/materials.ts`, `src/superfici.ts`, `src/suolo.ts` e `src/duomo/selciato.ts`.
-- I valori condivisi fra shader, come il tempo dell'acqua o le ortofoto, passano da `uniform(nome)`.
+- I valori condivisi fra shader, come il tempo dell'acqua o le ortofoto, passano da `uniform(nome)`, assegnati in `onBeforeCompile`. Three.js clona invece le uniformi aggiunte a `ShaderLib`: un valore che cambia resterebbe fermo e una texture ripartirebbe intera per ogni materiale. `shareWithLit()` di `src/cielo.ts` li condivide.
+- Sul telefono il suolo si disegna dopo il resto della città e le campate appena prima (`cheapFirst` in `src/ripresa.ts`), perché costano di più per pixel. Seguono le montagne e il cielo, che resta sul piano più lontano. Ciò che sta alla stessa quota del suolo deve essere sollevato o tirato verso l'occhio, come le pavimentazioni.
+- Nello shader del suolo `SHOWS(metri)` salta sul telefono i dettagli più piccoli del pixel. Usalo per ogni nuovo segno di usura.
 - Non usare `onBeforeRender` nelle mesh della città.
 - Le luci puntiformi stanno nell'indice e restano sempre accese. Ognuna pesa su tutti i pixel della scena: usane poche.
 

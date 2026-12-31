@@ -570,7 +570,18 @@ export function crossings(scene:THREE.Object3D, bridges:Network['bridges'], grou
     // Railings, lamp posts and road markings, too thin to be seen from afar.
     const thin=({matrix}:Spot)=>new THREE.Vector3().setFromMatrixScale(matrix).toArray().sort((a,b)=>a-b)[1]<.2
     const structure=spots.filter(s=>!thin(s))
-    if (structure.length) instances(scene,'Ponti',box,look,structure).castShadow=true
+    if (!mobile && structure.length) instances(scene,'Ponti',box,look,structure).castShadow=true
+    if (mobile) {
+      // Decks and large piers always, in one draw. The rest is lost in the pixel from afar.
+      const massive=({matrix}:Spot)=>{ const [length,width]=new THREE.Vector3().setFromMatrixScale(matrix).toArray().sort((a,b)=>b-a); return width>1.5 && length>5 }
+      const large=structure.filter(massive)
+      if (large.length) instances(scene,'Ponti',box,look,large).castShadow=true
+      for (const group of sectors(structure.filter(s=>!massive(s)))) {
+        const mesh=instances(scene,'Ponti',box,look,group)
+        mesh.castShadow=true
+        Object.assign(mesh.userData,{zone:mesh.boundingBox,range:450})
+      }
+    }
     for (const group of sectors(spots.filter(thin))) {
       const mesh=instances(scene,'Ringhiere dei ponti',box,look,group)
       mesh.castShadow=true

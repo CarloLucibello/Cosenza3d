@@ -170,11 +170,15 @@ export function riverbanks(scene:THREE.Scene,rivers:WaterPoint[][],ground:Ground
   addPlants(plants)
   const rock=new THREE.IcosahedronGeometry(1), stone=new THREE.MeshLambertMaterial({flatShading:true})
   const spots=rocks.map((matrix):Spot=>({matrix,paint:stones[Math.floor(rand()*stones.length)]}))
-  for (const group of sectors(spots)) {
-    const mesh=instances(scene,'Sassi',rock,stone,group)
+  // On phones a rock farther than 90 m is a few pixels wide: eight faces are enough.
+  const lump=new THREE.OctahedronGeometry(1.08), close=90
+  for (const group of sectors(spots,mobile?125:undefined)) {
+    const mesh=instances(scene,'Sassi',rock,stone,group), zone=mesh.boundingBox
     mesh.castShadow=true
     // From here on a rock covers about one pixel.
-    Object.assign(mesh.userData,{zone:mesh.boundingBox,range:mobile?400:1100})
+    if (!mobile) { Object.assign(mesh.userData,{zone,range:1100}); continue }
+    Object.assign(mesh.userData,{zone,range:close})
+    instances(scene,'Sassi',lump,stone,group).userData={zone,beyond:close,range:400}
   }
   return obstacles
 }

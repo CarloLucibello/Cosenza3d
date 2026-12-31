@@ -16,7 +16,8 @@ import type { Channel, Ground, Point } from '../geo.ts'
  * drone, 1.3 m around; `footway` the height at which a walker stands, or -Infinity where they cannot. The tables, in the order of the file:
  * the outlines of what stops whom, then the holes of their courts, the nodes of the treads, the trunks, the sidewalks and the decks.
  */
-export type Opened={floor:Ground, obstacle:Ground, footway:Ground, ground:Ground}
+/** `prepare` reads what only whoever walks needs. Without it the first question would, in the middle of a flight. */
+export type Opened={floor:Ground, obstacle:Ground, footway:Ground, ground:Ground, prepare:()=>void}
 
 export const version=1
 /** Tables of obstacles in the order of the file, and what each stops: 1 the drone, 2 whoever walks, 4 whoever climbs steps, 8 the banks. */
@@ -303,6 +304,7 @@ function obstacles(meta:Meta,sections:Uint8Array[][]) {
   // The nodes of the treads are read when somebody first walks.
   let rasters:(Raster|undefined)[]|undefined
   const read=()=>{
+    if (rasters) return rasters
     const found:(Raster|undefined)[]=new Array(total), bytes=sections[tables.length+1][0], escape=new Cursor(sections[tables.length+1][1])
     let at=0
     for (let o=0;o<total;o++) {
@@ -346,10 +348,10 @@ function obstacles(meta:Meta,sections:Uint8Array[][]) {
     return hit
   }
   /** The highest top among the obstacles of the kinds in `mask` that hold the point or come closer to it than `margin`; for steps, the height of the treads. */
-  return (x:number,z:number,mask:number,margin:number,steps=false)=>{
+  const highest=(x:number,z:number,mask:number,margin:number,steps=false)=>{
     const u=Math.floor((x-gx)/side), v=Math.floor((z-gz)/side)
     if (u<0 || v<0 || u>=cols || v>=rows) return -Infinity
-    const grids=steps ? rasters ?? read() : undefined
+    const grids=steps ? read() : undefined
     let top=-Infinity
     for (let k=begin[v*cols+u];k<begin[v*cols+u+1];k++) {
       const i=list[k]
@@ -359,6 +361,7 @@ function obstacles(meta:Meta,sections:Uint8Array[][]) {
     }
     return top
   }
+  return {highest,read}
 }
 
 /** Trunks of the trees: positions in decimetres, and the centimetres by which a few depart from them; heights in half metres, which the width of the trunk follows within a centimetre. */
@@ -480,10 +483,10 @@ export function openSolids(bytes:Uint8Array):Opened {
   if (meta.version!==version) throw new Error('Collisioni scritte in un altro formato: '+meta.version)
   const parts=sections.map(split), part=(name:typeof layout[number])=>parts[layout.indexOf(name)]
   const {ground,floor,lattice}=openSurvey(meta,[part('terrain'),part('riverbed'),part('water')])
-  const highest=obstacles(meta,[...tables.map(part),part('holes'),part('rasters')])
+  const {highest,read}=obstacles(meta,[...tables.map(part),part('holes'),part('rasters')])
   const walking=once(()=>({trunk:trunks(meta,part('trunks')),sidewalk:pavements(meta,lattice.heights,part('pavements')),deck:deckSurface(decks(part('decks')))}))
   const inside=(x:number,z:number)=>meta.area.some(([px,pz,w,d])=>Math.min(w/2-Math.abs(x-px),d/2-Math.abs(z-pz))>=0)
-  return {ground,floor,obstacle:(x,z)=>highest(x,z,1,1.3),
+  return {ground,floor,prepare:()=>{ walking(); read() },obstacle:(x,z)=>highest(x,z,1,1.3),
     footway:footway({inside,blocked:(x,z)=>highest(x,z,2,.45),deck:(x,z)=>walking().deck(x,z),floor,ground,banks:(x,z)=>highest(x,z,8,.35),
       trunk:(x,z)=>walking().trunk(x,z),steps:(x,z)=>highest(x,z,4,treadMargin,true),sidewalk:(x,z)=>walking().sidewalk(x,z)})}
 }

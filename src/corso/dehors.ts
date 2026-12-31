@@ -186,7 +186,7 @@ export function dehors(ground:Ground,mobile=false) {
   }
   const material=small(), reach=mobile?70:200
   for (const [style,{chair,table}] of Object.entries(spots)) {
-    populate(group,'Sedie dei dehors, '+style,models[style as Style].chair,material,chair,mobile?55:160)
+    populate(group,'Sedie dei dehors, '+style,models[style as Style].chair,material,chair,mobile?55:160,mobile?250/3:undefined)
     populate(group,'Tavoli dei dehors, '+style,models[style as Style].table,material,table,reach)
   }
   addPlants(plants)

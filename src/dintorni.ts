@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { city, inset, valleyTile } from './areas.ts'
+import { city, inset, slice, valleyTile } from './areas.ts'
 import { distantCrowns, distantHouses, shed, windowed } from './dintorniShader.ts'
 import { type Ground, random } from './geo.ts'
 import type { Lane } from './stradeLontane.ts'
@@ -25,6 +25,10 @@ const storey=3.2, slope=.33
 type Batch={ position:number[], color:number[], uv:number[], index:number[] }
 const batch=():Batch=>({position:[],color:[],uv:[],index:[]})
 
+const ends=city.parts!.flatMap(({x,z,width,depth})=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j]):[number,number]=>[x+i*width/2,z+j*depth/2]))
+/** The drone never leaves the city: a wall that looks away from all of it is never seen. `out` is the way the wall at `x`, `z` looks. */
+const faces=(x:number,z:number,out:[number,number])=>ends.some(([ex,ez])=>(ex-x)*out[0]+(ez-z)*out[1]>0)
+
 /** Adds a house to `out`. `plain` leaves out the slopes of the roof and the windows, whose average darkens the walls. */
 function build(out:Batch,{parts,roof,colour}:House,ground:Ground,wall:THREE.Color,plain:boolean) {
   const cover=new THREE.Color().setRGB(colour[0]/255,colour[1]/255,colour[2]/255,THREE.SRGBColorSpace)
@@ -48,14 +52,18 @@ function build(out:Batch,{parts,roof,colour}:House,ground:Ground,wall:THREE.Colo
     // Whole bays on every wall keep the windows centred.
     let along=hall?shed:0
     const wide=[width,depth,width,depth].map(w=>Math.max(1,Math.round(w/(hall?7:bay))))
-    const foot:number[]=[], head:number[]=[]
+    const foot:number[]=[], head:number[]=[], shown=[0,1,2,3].map(i=>{
+      const px=(ring[i][0]+ring[(i+1)%4][0])/2, pz=(ring[i][1]+ring[(i+1)%4][1])/2
+      return !plain || faces(px,pz,[px-x,pz-z])
+    })
     for (let i=0;i<(plain?4:5);i++) {
       const [px,pz]=ring[i%4]
+      if (plain && !shown[i] && !shown[(i+3)%4]) { foot.push(-1); head.push(-1); continue }
       foot.push(vertex(px,low,pz,face,along,-below))
       head.push(vertex(px,eaves,pz,face,along,storeys))
       along+=wide[i%4]
     }
-    for (let i=0;i<4;i++) {
+    for (let i=0;i<4;i++) if (shown[i]) {
       const j=plain?(i+1)%4:i+1, blind=!plain && !hall && own()<(i%2 && depth<14?.42:storeys<3?.08:0)
       const [a,b,c,d]=blind?[i,j].flatMap(n=>{ const [px,pz]=ring[n%4]; return [vertex(px,low,pz,face,-9,-below),vertex(px,eaves,pz,face,-9,storeys)] }):[foot[i],head[i],foot[j],head[j]]
       out.index.push(a,b,c,c,b,d)
@@ -76,6 +84,20 @@ function build(out:Batch,{parts,roof,colour}:House,ground:Ground,wall:THREE.Colo
       out.index.push(gable[1],q,gable[2],gable[3],p,gable[0])
     }
   })
+}
+
+/** From some 2.5 km a house is two pixels wide: one front that looks at the city, with a strip of roof above it, takes the place of the block. */
+function front(out:Batch,{parts:[p],roof,colour}:House,ground:Ground,wall:THREE.Color) {
+  const away=Math.hypot(city.x-p.x,city.z-p.z), dx=(city.x-p.x)/away, dz=(city.z-p.z)/away, c=Math.cos(p.angle), s=Math.sin(p.angle)
+  const across=Math.abs(dx*c+dz*s), along=Math.abs(dz*c-dx*s), half=(p.width*along+p.depth*across)/2, deep=(p.width*across+p.depth*along)/2
+  const x=p.x+dx*deep, z=p.z+dz*deep, ends=[-half,half].map((t):[number,number]=>[x-dz*t,z+dx*t]), feet=ends.map(e=>ground(...e))
+  const eaves=(feet[0]+feet[1])/2+p.height, low=Math.min(...feet)-1.2, ridge=eaves+.2*deep+(roof?Math.min(3.4,p.depth/2*slope)*.6:0)
+  const cover=new THREE.Color().setRGB(colour[0]/255,colour[1]/255,colour[2]/255,THREE.SRGBColorSpace), face=wall.clone().multiplyScalar(windowed), first=out.position.length/3
+  for (const [y,tone] of [[low,face],[eaves,face],[eaves,cover],[ridge,cover]] as [number,THREE.Color][]) for (const [ex,ez] of ends) {
+    out.position.push(ex,y,ez)
+    out.color.push(tone.r,tone.g,tone.b)
+  }
+  for (const k of [first,first+4]) out.index.push(k,k+2,k+1,k+1,k+2,k+3)
 }
 
 function geometry({position,color,uv,index}:Batch) {
@@ -118,23 +140,34 @@ export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,groun
     const area=footprint(p.house), [main]=[...p.house.parts].sort((a,b)=>b.width*b.depth-a.width*a.depth), k=Math.min(1.2,Math.sqrt(area/(main.width*main.depth)))
     return area<least?[]:[{...p,house:{...p.house,parts:[{...main,width:main.width*k,depth:main.depth*k}]}}]
   })
-  const draw=(list:Painted[],plain:boolean)=>{
+  const draw=(list:Painted[],plain:boolean,small?:(p:Painted)=>boolean)=>{
     const out=batch()
-    for (const {house,wall} of list) build(out,house,ground,wall,plain)
+    for (const p of list) if (small?.(p)) front(out,p.house,ground,p.wall); else build(out,p.house,ground,p.wall,plain)
     const mesh=new THREE.Mesh(geometry(out),plain?bare:full)
     mesh.name='Case oltre il limite'
     return mesh
   }
   if (!mobile) for (const list of squares(painted,4000,place)) scene.add(draw(list,false))
   else {
-    const reach=900, close=(p:Painted)=>inset(city,...place(p))>-reach-300
-    for (const list of squares(painted.filter(close),2000,place)) {
-      const near=draw(list,false), far=draw(whole(list,45),true), zone=near.geometry.boundingBox!
-      near.userData={range:reach,zone}
-      far.userData={beyond:reach,zone}
-      scene.add(near,far)
+    const reach=900, faint=2200, close=(p:Painted)=>inset(city,...place(p))>-reach-300, modest=(p:Painted)=>footprint(p.house)<500
+    for (const large of squares(painted.filter(close),4500,place)) {
+      const group=new THREE.Group(), around=new THREE.Box3()
+      for (const list of squares(large,2000,place)) {
+        const near=draw(list,false), far=draw(whole(list,45),true), zone=near.geometry.boundingBox!
+        near.userData={range:reach,zone}
+        far.userData={beyond:reach,zone}
+        around.union(zone)
+        scene.add(near)
+        group.add(far)
+      }
+      group.userData={range:faint,zone:around}
+      const fronts=draw(whole(large,60),true,modest)
+      fronts.userData={beyond:faint,zone:around}
+      scene.add(group,fronts)
     }
-    for (const list of squares(whole(painted.filter(p=>!close(p)),80),4000,place)) scene.add(draw(list,true))
+    const rest:Painted[][]=[]
+    for (const p of whole(painted.filter(p=>!close(p)),80)) (rest[slice(...place(p))]??=[]).push(p)
+    for (const list of rest) if (list) scene.add(draw(list,true,p=>modest(p) && inset(city,...place(p))<-faint))
   }
 
   const foliage=distantCrowns(new THREE.MeshLambertMaterial())

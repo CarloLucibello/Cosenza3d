@@ -125,10 +125,11 @@ test('le ombre usano una sola copia e il fotogramma ripristina le due chiome in 
   const i=offset.getZ(0)===-1250?0:1
   assert.ok(transition.getX(i)<1250 && transition.getY(i)>1250)
   draw(0,true)
-  assert.deepEqual(counts(),[0,0,3])
+  // The wide map fades out within 600 m: the farthest plant is left out.
+  assert.deepEqual(counts(),[0,0,2])
   assert.notEqual(far.mesh.geometry,view)
   assert.equal(far.mesh.geometry.attributes.offset.data,offset.data)
-  assert.equal(far.mesh.geometry.instanceCount,3)
+  assert.equal(far.mesh.geometry.instanceCount,2)
   const light=new DirectionalLight(0)
   light.castShadow=light.shadow.needsUpdate=true
   light.shadow.camera.far=400

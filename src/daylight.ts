@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { haze, sunward as direction } from './foschia.ts'
 import { sunAt } from './sun.ts'
+import { compareInHardware, type Shade } from './ombre.ts'
 import { uniform } from './ricette.ts'
 
 // Extinction of red, green and blue for one more atmosphere along the ray, and the path at 45°.
@@ -60,6 +61,7 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
   // Only its shadow counts: the light itself is black.
   const close=new THREE.DirectionalLight(0)
   sharpen()
+  if (mobile) compareInHardware()
   sun.shadow.autoUpdate=close.shadow.autoUpdate=false
   close.castShadow=true
   close.shadow.mapSize.setScalar(mobile?1024:2048)
@@ -80,17 +82,21 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     return close.shadow.needsUpdate=true
   }
 
+  const shade:Shade={wide:sun.shadow,close:close.shadow,follow,due:false,busy:false}
   const pause=mobile?350:120, lit=new THREE.Vector3(Infinity,276,0)
   let moved=false, drawn=-Infinity
   function light(x:number,z:number,shadows:THREE.WebGLShadowMap,now:number,blocks?:{shine(light:THREE.Frustum):void}) {
-    if (Math.hypot(x-lit.x,z-lit.z)<step*wideHalf && !(moved && now-drawn>pause)) return
+    const away=Math.hypot(x-lit.x,z-lit.z)
+    if (away<step*wideHalf && !(moved && now-drawn>pause) || shade.busy && !shadows.needsUpdate) return
     lit.set(x,276,z)
     moved=false; drawn=now
     // At low sun the ground is foreshortened. Leave room for the relief above and below the centre.
     const height=wideHalf*direction.y+260*Math.hypot(direction.x,direction.z)
     aim(sun,lit,wideHalf,height,1100)
     blocks?.shine(sun.shadow.getFrustum())
-    shadows.needsUpdate=true
+    // After a jump the map in use holds nothing of what is here.
+    if (away>wideHalf/2) shadows.needsUpdate=true
+    else shade.due=true
   }
 
   // The HDR panorama's sun is at u = .59509. SphereGeometry runs from west to east.
@@ -131,6 +137,11 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
       }`
   }))
   sky.renderOrder=-5
+  if (mobile) {
+    // The last of the opaque things, where nothing covers it: on the far plane, which only an empty pixel shares.
+    sky.renderOrder=2
+    sky.material.vertexShader=sky.material.vertexShader.replace('vec4(position,1.);','vec4(position,1.);\n        gl_Position.z=gl_Position.w;')
+  }
   sky.frustumCulled=false
   scene.add(sky)
 
@@ -148,5 +159,5 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     moved=true
   }
   setTime(hour)
-  return {sky,light,setTime,shade:{wide:sun.shadow,close:close.shadow,follow}}
+  return {sky,light,setTime,shade}
 }

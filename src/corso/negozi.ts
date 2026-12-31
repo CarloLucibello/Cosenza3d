@@ -172,6 +172,6 @@ export function negozi(ground: Ground, mobile = false): { object: THREE.Group, o
   const tables = tavoli(ground, mobile)
   group.add(object, tables.object)
   // From afar only the walls behind them count.
-  group.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 160 : 500 })
+  group.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 100 : 500 })
   return { object: group, obstacles: [...obstacles, ...tables.obstacles] }
 }

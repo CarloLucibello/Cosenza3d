@@ -313,7 +313,7 @@ Sono raggiunti gli obiettivi di 300 chiamate, 800.000 triangoli e 250 MB. In vol
 - **Ortofoto e cielo:** in KTX2 restano compressi anche nella GPU. La stima usa il formato scelto su questo computer, 8 bit per pixel. Con ETC2, il formato previsto sui telefoni, le texture occuperebbero circa 14 MB in meno. Visto da vicino, qualche prato cambia leggermente tinta. Se il telefono non può usarli, il gioco carica le immagini WebP.
 - **Vertici:** normali e colori in 4 byte invece di 12, posizioni in 8 invece di 12 con un errore inferiore al millimetro. I dati lasciano JavaScript appena arrivano sulla GPU.
 - **Texture dipinte:** metà lato su telefono dove il dettaglio era più fine dei pixel dello schermo. Le insegne restano intere.
-- **Risoluzione dinamica:** sul telefono scende a 0,85, 0,7 o 0,6 volte quando i fotogrammi richiedono più di 40 ms, e risale quando c'è margine. Le soglie sono state verificate con tempi simulati.
+- **Risoluzione dinamica:** sul telefono scendeva a 0,85, 0,7 o 0,6 volte quando i fotogrammi richiedono più di 40 ms, e risaliva quando c'era margine. Le soglie sono state verificate con tempi simulati. [Valori attuali](#volo-più-leggero-sul-telefono)
 
 | Oggetto | Da lontano, su telefono | Soglia |
 |---|---|---:|
@@ -752,6 +752,61 @@ Confronto con la v0.0.95 in Chromium con impostazioni da telefono. La memoria de
 | 304 pose libere | 360 → 353 | 794 → 761 | 1.287.034 → 1.243.020 |
 
 Per il telefono i blocchi compressi scendono da 106,15 a 103,66 MB e il file delle collisioni da 1,25 a 1,04 MB. I limiti dei voli di prova scendono a 450 chiamate, 980 con le ombre e 1.420.000 triangoli. [Collaudo](../scripts/phone.mjs)
+
+## Volo più leggero sul telefono
+
+Misure del 31 dicembre 2026 rispetto alla [#182](https://github.com/CarloLucibello/Cosenza3d/pull/182) (`c78f944`), montagne e case [oltre il limite](dintorni.md) comprese, in Chromium con impostazioni da telefono su RTX 5090. Misure e catture si fermano se il contesto grafico si perde: succede quando la cartella temporanea ha esaurito lo spazio, e si risolve con un altro `TMPDIR` dal percorso corto. Per ripeterle usa `npm run check:flight -- --phone-load`, `scripts/volo-libero.mjs`, `scripts/pesi.mjs` e `scripts/scatti.mjs`. La verifica su un iPhone resta da fare. [#145](https://github.com/CarloLucibello/Cosenza3d/issues/145)
+
+| Massimi | Centro prima | Centro dopo | Corso prima | Corso dopo | 304 pose libere prima | Dopo | Limite |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Chiamate di disegno | 335 | 245 | 300 | 240 | 374 | 258 | 265 |
+| Triangoli | 974.172 | 831.820 | 1.376.204 | 857.096 | 1.310.933 | 789.488 | 900.000 |
+| Chiamate dopo un salto, con tutte le ombre | 748 | 390 | 818 | 419 | 783 | 410 | 450 |
+| Texture, MB stimati | 138 | 130 | 141 | 142 | 141 | 142 | 160 |
+| Geometrie, MB stimati | 80 | 44 | 117 | 68 | 91 | 62 | 80 |
+
+I limiti lasciano 43.000 triangoli sul Corso, 20 chiamate sui voli guidati e 7 nella peggiore posa libera. Il primo blocco passa da 2,63 a 1,64 MB, l'indice compresso da 268 a 439 kB, i blocchi di tutta la città da 106 a 119 MB: sono di più e più piccoli. In volo a 35 m/s con rete a 10 Mbit/s il gioco scarica 36 MB invece di 42 e tiene al massimo 66 MB di geometrie invece di 127.
+
+Su computer la città è identica byte per byte. Nelle 85 viste di `scripts/confronta.mjs` cambia soltanto l'ombra delle chiome, per la correzione della luce del cielo descritta sotto: al massimo lo 0,55% dei riquadri di una vista. Con quella sola correzione applicata alla #182 le viste coincidono.
+
+**Come si distribuisce il lavoro fra i fotogrammi**, nei 90 secondi sul Corso con il processore rallentato quattro volte (`scripts/scatti.mjs`):
+
+| Per fotogramma | Mediana | p95 | p99 | Massimo |
+|---|---:|---:|---:|---:|
+| Chiamate, prima | 242 | 287 | 301 | 816 |
+| Chiamate, dopo | 223 | 238 | 250 | 271 |
+| Triangoli, prima | 1.112.283 | 1.361.312 | 1.383.918 | 3.175.024 |
+| Triangoli, dopo | 751.565 | 838.705 | 856.543 | 916.069 |
+| Dati inviati alla GPU, prima | 0 kB | 66 kB | 6,2 MB | 102,5 MB |
+| Dati inviati alla GPU, dopo | 0 kB | 66 kB | 0,3 MB | 1,8 MB |
+| JavaScript, prima | 3,7 ms | 5,9 ms | 11,5 ms | 71 ms |
+| JavaScript, dopo | 3,5 ms | 5,6 ms | 7,6 ms | 16 ms |
+
+L'intervallo più lungo fra due fotogrammi passa da 67 a 17 ms. I tempi vengono da due prove in ordine opposto, a computer libero: media, e il peggiore dei due massimi. Con altri lavori in corso la mediana di JavaScript è arrivata al triplo: per confrontare due build alternale. Le prime tre misure non cambiano da una prova all'altra.
+
+**Lavoro per pixel.** Tempo minimo della GPU per la sola scena a 3376 × 1560 pixel, dove pesano più i pixel dei vertici (`TEMPO=1` in `scripts/pesi.mjs`):
+
+| Vista | Prima | Dopo |
+|---|---:|---:|
+| Centro, 18 s | 0,66 ms | 0,35 ms |
+| Castello, 75 s | 0,60 ms | 0,37 ms |
+| Corso, 34 s | 0,25 ms | 0,18 ms |
+| Corso, 69 s | 0,32 ms | 0,22 ms |
+| A piedi sul Corso | 0,32 ms | 0,15 ms |
+| Da metà città verso nord | 0,48 ms | 0,29 ms |
+| Dal limite a est verso la Sila | 0,20 ms | 0,17 ms |
+
+- **Dati rispediti alla GPU.** Three.js clona le uniformi di ogni materiale. Le due tabelle della [luce del cielo](../src/cielo.ts) ripartivano intere, 6,2 MB, a ogni nuovo materiale delle dissolvenze: circa tre volte al secondo in volo. Per lo stesso motivo nel gioco, fuori dalle catture, quella luce restava spenta sui materiali già compilati. Ora i materiali condividono le stesse uniformi, anche su computer.
+- **Ombre.** La mappa larga aveva un pixel da un metro e ci entravano ringhiere, davanzali, lampioni e sassi. Ora contano solo nella mappa nitida attorno a chi cammina. La mappa larga nuova si disegna in alcuni fotogrammi accanto a quella in uso. Quattro letture della GPU danno gli stessi pesi delle sedici di prima. [Come funziona](blocchi.md#ombre-sul-telefono)
+- **Scatti a metà volo.** L'erba si piantava sotto il drone a ogni quota, e la prima volta faceva preparare tronchi, marciapiedi e scale in un solo fotogramma. Ora quei dati si leggono durante il caricamento, e sul telefono l'erba cresce solo sotto i 30 m.
+- **Rilievi delle aperture.** Si vedevano per settori interi di 250 m, fino a 530.000 triangoli. Ora arrivano in celle da 83 m.
+- **Lontananza.** Oltre 600 m i muri hanno il colore medio di intonaco e finestre, oltre 1200 m le case quasi rettangolari hanno quattro angoli, oltre 450 m i luoghi si riuniscono in pochi disegni.
+- **Oltre il limite.** Suolo e case dell'anello si dividono in quattro quarti, non in quadrati. Le case non hanno i muri che guardano lontano dalla città, perché nessuno li vede. Oltre 2200 m quelle sotto i 500 m² diventano un fronte rivolto alla città con una striscia di tetto: due pixel. La grana del suolo più piccola del pixel sfuma nella sua media.
+- **Cielo.** Si disegna dopo tutto il resto, solo dove non c'è altro.
+- **Chiome lontane.** Otto facce disegnavano un rombo. Ora sono più grandi di un quinto e lo shader toglie ciò che esce da una palla di foglie.
+- **Suolo.** Valeva da solo due terzi del lavoro per pixel. Si disegna per ultimo, dove le case non lo coprono, e salta l’usura più piccola del pixel. Oltre 110 m spariscono anche i giunti da 50 cm fra le lastre, che da lontano sfarfallavano.
+- **Safari.** WebGL prende i valori `flat` dall’ultimo vertice, Metal dal primo: senza l’estensione `WEBGL_provoking_vertex` il browser riscrive gli indici di facciate e alberi. Il codice di ANGLE lo conferma, il guadagno su un iPhone resta da misurare.
+- **Nitidezza.** L’occlusione si calcola su un pixel ogni quattro e si distende senza superare i bordi. Il tempo risparmiato va ai contorni, ora levigati, anche quelli dei [crinali lontani](orizzonte.md#foschia), e a più pixel: fino a 1,5 per punto dello schermo invece di 1,35, e 0,96 al gradino più basso invece di 0,81. [Risoluzione minima prima e dopo](volo/telefono/scala-minima.jpg) · [Risoluzione piena prima e dopo](volo/telefono/scala-piena.jpg)
 
 ## Prove su telefoni reali
 
