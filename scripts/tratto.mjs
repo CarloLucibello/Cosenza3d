@@ -110,7 +110,9 @@ export function sceglitratto(rect,margin=margine) {
     }
     const only=b=>kept.has(b.id), cut=district=>({...district,buildings:district.buildings.filter(only),context:[]})
     far.push(...all.flat().filter(b=>!only(b)))
-    const context=['link','district','uptown','hillside','suburb'].flatMap(k=>data[k].context??[])
+    // The blocks around a district also cover houses that its neighbour draws in full.
+    const centres=all.flat().filter(only).map(b=>{ const [x0,z0,x1,z1]=boundsOf(b.ring); return [[(x0+x1)/2,(z0+z1)/2]] })
+    const context=['link','district','uptown','hillside','suburb'].flatMap(k=>data[k].context??[]).filter(([ring])=>!centres.some(c=>touches(boundsOf(ring),c)))
     return {data:{...data,only,beyond:undefined,link:cut(data.link),district:cut(data.district),uptown:cut(data.uptown),hillside:cut(data.hillside),suburb:cut(data.suburb),
       paving:data.paving.filter(p=>near(p.ring)),shrubs:data.shrubs?.filter(p=>near(p.ring))},far,context,known}
   }
