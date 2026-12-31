@@ -55,6 +55,40 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
   }
 })
 
+/** Backlit lettering, shop windows and light strips. */
+export const backlit=patch('retroilluminato',(material:THREE.MeshLambertMaterial)=>{
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.lightBox=uniform('notte')
+    shader.fragmentShader='uniform float lightBox;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+      #include <emissivemap_fragment>
+      totalEmissiveRadiance+=lightBox*diffuseColor.rgb*(.55+1.35*max(diffuseColor.g,diffuseColor.r));`)
+  }
+})
+
+/** Red light under the canopy, confined to its furniture and paving. The city light map carries only street and flood light. */
+export const redGlow=patch('luminarie',(material:THREE.Material,centre:number[])=>{
+  const previous=material.onBeforeCompile, key=material.customProgramCacheKey()
+  material.onBeforeCompile=(shader,renderer)=>{
+    previous.call(material,shader,renderer)
+    shader.uniforms.redNight=uniform('notte')
+    shader.vertexShader='varying vec2 vUnderLights;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vUnderLights=(modelMatrix*vec4(position,1.)).xz-vec2('+centre.join(',')+');')
+    shader.fragmentShader='uniform float redNight; varying vec2 vUnderLights;\n'+shader.fragmentShader.replace('#include <lights_fragment_end>',`
+      #include <lights_fragment_end>
+      float pool=1.-smoothstep(.4,5.8,length(vUnderLights));
+      vec3 surface=normal*mat3(viewMatrix);
+      float angle=.22+.78*max(0.,surface.y);
+      reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(1.72,.012,.019)*pool*angle*redNight;
+      #ifdef PHONG
+        vec3 viewDirWorld=normalize(vViewPosition*mat3(viewMatrix));
+        vec3 toBulbs=normalize(vec3(-vUnderLights.x,1.44,-vUnderLights.y));
+        float shine=pow(max(0.,dot(reflect(-viewDirWorld,surface),toBulbs)),12.);
+        reflectedLight.indirectSpecular+=vec3(.75,.16,.13)*shine*pool*redNight;
+      #endif`)
+  }
+  material.customProgramCacheKey=()=>key+'-luminarie-'+centre
+})
+
 /** Cobbles in rings around a point. */
 export const radial=patch('ciottoli-ad-anello',(material:THREE.MeshLambertMaterial,cx:number,cz:number)=>{
   material.onBeforeCompile=shader=>{

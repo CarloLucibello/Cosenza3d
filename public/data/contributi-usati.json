@@ -5,5 +5,19 @@
     "novita": "rifare il palazzo crema all’angolo con Viale Trieste, il disegno del pavimento, le vetrine e i tavoli del pub su Corso Mazzini",
     "vista": [-301.6, 233, -578.8, 84.7, -6],
     "a_piedi": true
+  },
+  {
+    "codice": "C3D-15467C16",
+    "elementi": ["via-isonzo"],
+    "novita": "ricostruire i tavolini e la vetrina del Foor Nada in cima alla scalinata dei Due Leoni e accendere le lampadine rosse della piazzetta",
+    "vista": [-689.42, 251.62, -581.83, 137, -5],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-0E06E8B8",
+    "elementi": ["corso-sud", "corso-arredo"],
+    "novita": "ridisegnare i balconi e gli ingressi della casa rosa su Corso Mazzini, la facciata del Bulldog e le vetrine accanto",
+    "vista": [-291.2, 233, -587.7, 299, 11],
+    "a_piedi": true
   }
 ]

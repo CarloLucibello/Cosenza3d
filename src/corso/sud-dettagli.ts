@@ -2,7 +2,7 @@ import * as THREE from 'three'
 import type { Ground } from '../geo.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import sud from './sud.ts'
-import type { Palazzo } from './types.ts'
+import type { Palazzo, Side } from './types.ts'
 
 // What the facade generator cannot draw: fins, canopies, blades, patches of brick, a mast. Heights are above the street level of each palazzo.
 export type Wall = { length: number, d: P2, n: P2, level: number, at: (s: number, out: number, y: number) => P3 }
@@ -53,6 +53,13 @@ function bays(w: Wall, row: string, widths = [...row].map(() => 1)) {
   return [...row].map((kind, i) => { const a = s; s += widths[i] * w.length / total; return { kind, middle: (a + s) / 2 } })
 }
 
+export function shopBays(w: Wall, side: Side) {
+  return bays(w, side.shops!, side.shopWidths).map(({ kind, middle }, i) => {
+    const half = side.shopOpenings![i] / 2
+    return { kind, middle, left: middle - half, right: middle + half }
+  }).filter(b => b.kind !== '.')
+}
+
 /** Flat panel on a wall. */
 export function panel(k: Kit, m: string, w: Wall, pts: [number, number][], out = .04) {
   k.face(m, [w.n[0], 0, w.n[1]], ...pts.map(([s, y]) => w.at(s, out, y)))
@@ -60,6 +67,44 @@ export function panel(k: Kit, m: string, w: Wall, pts: [number, number][], out =
 
 export function dettagli(ground: Ground, mobile = false) {
   const k = new Kit()
+
+  // The plinth follows the piers, including the blind wall beside the single shutter.
+  const yellow = find('Casa gialla'), pink = find('Casa rosa')
+  for (const [p, i, pipes] of [[yellow, 0, [5.4, 10.55, 18.94, 23.8]], [pink, 0, [6.25, 14.8, 23.4, 32]], [pink, 3, [5.03]]] as const) {
+    const w = wall(p, i, ground), plinth = p === pink ? .84 : 1.45
+    let s = 0
+    for (const { left, right } of shopBays(w, p.sides![i])) {
+      box(k, 'fregi', w, s, left, 0, .065, -.3, plinth)
+      s = right
+    }
+    box(k, 'fregi', w, s, w.length, 0, .065, -.3, plinth)
+    if (p === pink) {
+      for (const a of [0, w.length - .49]) box(k, 'cream', w, a, a + .49, 0, .075, plinth, top(p) - .3)
+      for (const a of pipes) box(k, 'cream', w, a - .16, a + .16, 0, .055, p.ground, top(p) - .3)
+      for (let j = 0; j < p.floors; j++) {
+        const y = p.ground + p.floor * j
+        box(k, 'cream', w, 0, w.length, 0, .09, y - .29, y + .09)
+      }
+      const side = p.sides![i]
+      if (!mobile) for (const { kind, middle } of bays(w, side.rows![1], side.bayWidths)) {
+        if (kind !== 'B') continue
+        for (const dx of [-.94, -.32, .32, .94]) for (let j = 1; j < p.floors; j++) {
+          const y = p.ground + j * p.floor - .135
+          blade(k, 'pluviali', w, middle + dx, .045, [[.05, y - .23], [.05, y - .18], [.54, y], [.54, y - .045]])
+        }
+      }
+    } else {
+      if (!mobile) for (let a = .12; a < w.length - .1; a += .25) box(k, 'cream', w, a, a + .09, .12, .29, top(p) - .22, top(p) - .105)
+      for (let j = 0, y = p.ground; y > plinth + .25; j++, y -= .42) {
+        const width = j % 2 ? .62 : .4
+        for (const a of [0, w.length - width]) box(k, 'cream', w, a, a + width, 0, .08, y - .4, y - .02)
+      }
+    }
+    for (const a of pipes) {
+      const e = top(p)
+      k.add('pluviali', new THREE.CylinderGeometry(.055, .055, e, mobile ? 5 : 8).translate(...w.at(a, .16, e / 2)))
+    }
+  }
 
   // Banca Intesa Sanpaolo: two floors of glass behind white fins every 1.5 m, grey band above the shopfronts, dark plinth.
   {

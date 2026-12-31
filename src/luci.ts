@@ -152,6 +152,8 @@ const sparks={
       vec4 seen=modelViewMatrix*vec4(position,1.);
       float d=length(seen.xyz);
       vec2 own=glow[int(lamp.x+.5)];
+      // Small red bulbs on strings, with no pool of their own.
+      if (lamp.x==${lampKinds.indexOf('globe')}. && lamp.y==0. && tone.g<.1) own.x=.18;
       float size=2.6*own.x*focal/d, drawn=max(size,smallest);
       vFar=1.-min(1.,.35*size/smallest);
       vTone=vec4(tone,own.y*lamp.z*pow(size/drawn,.3));

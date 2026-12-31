@@ -107,9 +107,17 @@ Le pose sono stimate a vista. Anche le misure degli arredi sono indicative. Il p
 
 La luce rossa altera i colori delle foto. Le tinte diurne sono stimate e la stufa è spenta. I [vetri e le insegne](../../src/isonzo/vetrine.ts) sono disegnati nel gioco. Gli interni sono piatti e le scritte che non si leggono sono omesse. Nello scatto tenuto da parte per la verifica si ritrovano la porta fra i due vasi e lo zerbino. La prospettiva e i riflessi sul vetro restano approssimativi.
 
+Nel contributo `C3D-15467C16` si vedono i fili di lampadine rosse del Foor Nada, le luci dietro il bancone e l’ingresso del Flora. Nel gioco le 36 lampadine seguono i cavi e si accendono al calare del sole. Il riflesso sullo smalto dei tavolini e sulle lastre sotto l’ombrellone è stimato. L’ottavo scatto resta riservato alla verifica.
+
 Le tre coppie mostrano il gioco prima (a sinistra) e dopo (a destra), guardando prima il locale, poi la scala e infine l’aiuola.
 
 ![Piazzetta dei Due Leoni prima e dopo, dalle stesse inquadrature](../volo/via-isonzo/piazzetta.jpg)
+
+La stessa piazzetta alle 21, vista da sotto l’ombrellone.
+
+| Prima | Dopo |
+|---|---|
+| ![La vetrina e i tavolini al buio](../volo/via-isonzo/luci-prima.jpg) | ![Le lampadine sul filo, il bancone e il riflesso rosso sulle lastre](../volo/via-isonzo/luci-dopo.jpg) |
 
 ## Costo
 
