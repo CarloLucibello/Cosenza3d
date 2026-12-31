@@ -150,6 +150,8 @@ test('la Regia risponde solo a chi ha la chiave, dalla propria pagina', async t 
   await dati('/api/muri/' + muroId, { corpo: { azione: 'approva' } })
   await dati('/api/vie', { corpo: { nomi: ['Via Popilia'] } })
   const vie = await dati('/api/vie')
+  assert.equal((await chiedi('/api/scatti?via=via-ignota')).status, 404)
+  assert.ok(vie.every(v => !v.fronti))
   assert.equal(vie.find(v => v.nome === 'Via Popilia').chiesta, true)
   const schede = vie.filter(v => v.scheda)
   assert.deepEqual(schede.map(v => v.nome).sort(), ['Piazza Loreto', 'Via Riccardo Misasi'])

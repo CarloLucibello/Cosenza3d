@@ -46,12 +46,13 @@ export function lati({ ring, party }) {
 
 /** Keep actual facade lengths. Only the score discounts a building missing one of its two views. */
 export function classifica({ vie, edifici, fatto, copertura }) {
-  const trova = indiceVie(vie), conti = new Map(vie.map(v => [v.nome, { palazzi: new Set(), mancano: new Set(), metri: 0, peso: 0 }]))
+  const trova = indiceVie(vie), conti = new Map(vie.map(v => [v.nome, { palazzi: new Set(), mancano: new Set(), fronti: [], metri: 0, peso: 0 }]))
   for (const b of edifici) for (const { lato, lunghezza, centro, normale } of lati(b)) {
     const via = trova(centro, normale)
     if (!via) continue
     const conto = conti.get(via.nome), id = b.id.split(':')[0]
     conto.palazzi.add(id)
+    conto.fronti.push(b.id + '/' + lato)
     const livello = copertura(b.id)
     if (fatto(b.id, lato) || livello === 'base') continue
     conto.metri += lunghezza
@@ -59,8 +60,8 @@ export function classifica({ vie, edifici, fatto, copertura }) {
     conto.mancano.add(b.id)
   }
   return vie.map(({ nome, tratti }) => {
-    const { palazzi, mancano, metri, peso } = conti.get(nome), distanza = Math.min(...tratti.flat().map(p => dist(p, CENTRO)))
-    return { nome, palazzi: palazzi.size, mancano: new Set([...mancano].map(id => id.split(':')[0])).size, edifici: [...mancano], metri: Math.round(metri), peso: peso * Math.exp(-distanza / RAGGIO) }
+    const { palazzi, mancano, fronti, metri, peso } = conti.get(nome), distanza = Math.min(...tratti.flat().map(p => dist(p, CENTRO)))
+    return { nome, palazzi: palazzi.size, mancano: new Set([...mancano].map(id => id.split(':')[0])).size, edifici: [...mancano], fronti, metri: Math.round(metri), peso: peso * Math.exp(-distanza / RAGGIO) }
   }).filter(v => v.palazzi).sort((a, b) => b.peso - a.peso || a.nome.localeCompare(b.nome))
 }
 

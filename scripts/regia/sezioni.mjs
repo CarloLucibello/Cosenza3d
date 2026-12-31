@@ -34,12 +34,17 @@ function interferisce(metro, da, a, { p, q, meta }, margine = 0) {
   return Math.min(distanza(t, p, q), distanza(u, p, q), distanza(p, t, u), distanza(q, t, u)) < meta + margine - EPS
 }
 
-function bordi(flat, proietta) {
+export function campioniMarciapiede(flat) {
   const cm = [0, 0, 0, 0, 0], campioni = []
   for (let i = 0; i < flat.length; i += 5) {
     const [x, z, bx, bz, h] = cm.map((v, j) => (cm[j] = v + flat[i + j]) / 100)
-    campioni.push({ k: proietta([x, z]), b: proietta([bx, bz]), h })
+    campioni.push({ k: [x, z], b: [bx, bz], h })
   }
+  return campioni
+}
+
+function bordi(flat, proietta) {
+  const campioni = campioniMarciapiede(flat).map(({ k, b, h }) => ({ k: proietta(k), b: proietta(b), h }))
   const primo = campioni[0], ultimo = campioni.at(-1), chiusura = c => ({ p: c.k, q: c.b, tipo: 'fine' })
   if (!primo) return []
   return [chiusura(primo), ...campioni.slice(1).flatMap((q, i) => {

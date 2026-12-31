@@ -41,6 +41,23 @@ Il segmento va da [**A**](https://www.openstreetmap.org/?mlat=39.30289&mlon=16.2
 - Per confrontare i profili della [#165](https://github.com/CarloLucibello/Cosenza3d/issues/165) inquadra insieme carreggiata, cordolo, marciapiede e base del muro. Aggiungi una vista laterale per distinguere i rientri.
 - Per entrambe le strade scatta a 1× ogni 2–3 m in entrambe le direzioni. Concorda una seconda passeggiata e conserva i suoi scatti sul dispositivo per il [confronto finale](README.md#1-fotografare-le-strade-di-prova).
 
+## Da dove scattare
+
+Apri **Prima delle riprese → Dove scattare** in [Regia](../regia.md#preparare-una-passeggiata). Il modello suggerisce due punti per 12 lati su 14. In 9 casi entrerebbero per intero in entrambe le foto anche la base, la gronda e i due spigoli. Per ora le foto con posa misurata coprono **zero lati** in entrambi i tratti.
+
+| Tratto | Due viste intere nel modello | Inquadrature parziali | Da cercare sul posto |
+|---|---|---|---|
+| Piazza Loreto | 01, 02, 05 e 08 | 03 e 07 richiedono anche scatti intermedi | 04 e 06 restano senza proposta dai marciapiedi del modello |
+| Via Misasi | 01, 02, 03, 05 e 06 | Su 04 il secondo scatto riprende 54 celle su 60 del primo | Verifica che i tronchi lascino liberi gli estremi |
+
+Per esempio, il lato 03 a Loreto è lungo 48,8 m. La prima vista copre 41 celle, la seconda ne aggiunge 18 e ne riprende 12 della prima. Resta fuori una cella e nessuna delle due foto comprende tutti gli spigoli. [Secondo scatto simulato sul telefono](../volo/regia/scatti-loreto.png)
+
+La [simulazione](../../scripts/regia/scatti.mjs) prova il centro dei marciapiedi larghi almeno 1 m, a 4–35 m dal piano del muro. Il telefono è a 1,60 m sul marciapiede, in orizzontale o verticale, a 1× con fotogramma 4∶3 da 1600 × 1200 px e campo verticale di 55° in orizzontale. I marciapiedi sono in parte stimati e possono mancare nelle aree pedonali. Il calcolo considera gli edifici che coprono la visuale. Restano da controllare alberi, recinzioni, auto e accessibilità.
+
+Ogni muro è diviso in 10 colonne e 6 righe. Come per le [serie](../../scripts/serie/viste.mjs), contano i centri in campo a risoluzione di 6 cm per pixel o migliore, con almeno 12 celle visibili. Per lo scatto proposto si lasciano 12 px di margine. Dalle pose misurate si usano solo foto di lavoro con impronta corrispondente e gronda indipendente compatibile, anche se la larghezza resta incerta. Questo dice quali parti entrano in campo, senza certificarne le misure.
+
+La Regia cerca prima la superficie nuova sul lato scelto. A parità di superficie privilegia un secondo angolo sulle parti già viste, poi una vista intera, frontale e vicina. Due punti contano come distinti se distano almeno 3 m e, visti dal centro del muro, sono separati da almeno 8°. Il secondo scatto tiene conto delle celle che avrebbe aggiunto il primo.
+
 ## Sezioni stradali prima del sopralluogo
 
 In **Prima delle riprese → Sezioni ogni metro** segui la progressiva da A verso B sulle stesse piante della ricognizione. A Loreto si va da via Misasi a via Salvemini, passando per l’imbocco di via Caloprese e via Nitti. In via Misasi si parte da via Simonetta verso via Tancredi. La scuola è a destra, a ovest. Le sezioni sono perpendicolari alla retta A–B. Loreto ha 102 posizioni, da 0 a 100 m più B a 100,67 m. Misasi ne ha 101, da 0 a 100 m.

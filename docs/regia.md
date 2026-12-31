@@ -109,6 +109,12 @@ Per proporre un primo piano servono almeno due aperture alte, ben separate dal p
 
 In **Raccolta** cerca una via per nome, anche fuori dalle prime 40. Per [piazza Loreto e via Misasi](foto-citta/loreto-misasi.md), **Prima delle riprese** mostra la pianta del tratto, gli scatti da fare e i riferimenti del catalogo. Puoi aprirli senza cambiare le richieste del sito. **Scegli le 10 più utili** sostituisce la selezione con le prime dieci vie dell’intera città, anche durante una ricerca. Le note di orientamento restano separate dal conto dei metri di facciata.
 
+Apri **Dove scattare** accanto alla via. A Loreto e in via Misasi lo trovi in **Prima delle riprese**, con gli stessi numeri delle piante. La Regia parte dal lato su cui un solo scatto aggiungerebbe più superficie. Puoi cambiare lato dal menu. Il punto giallo indica da dove provare, il muro verde dove guardare. Verifica sul posto che il passaggio sia praticabile e la vista libera.
+
+La griglia mostra il muro dalla base alla gronda. In verde vedi le parti già in campo nelle foto con posa misurata, in giallo quelle che guadagneresti. Con **Simula il secondo scatto** le parti aggiunte dal primo diventano blu. I puntini bianchi indicano dove avresti un secondo angolo. La simulazione lascia invariati i metri verificati, la graduatoria e le richieste sul sito. [Risultati e limiti sui 14 lati](foto-citta/loreto-misasi.md#da-dove-scattare)
+
+![Via Isonzo, ex clinica Santoro. La foto di lavoro inquadra 50 celle. Lo scatto proposto ne aggiungerebbe 10.](volo/regia/scatti-isonzo.png)
+
 In **Sezioni ogni metro** sposta il cursore o usa **−** e **+**. Il segno arancione sulla pianta mostra dove passa il taglio. Sinistra e destra si leggono da A verso B. Le quote orizzontali vengono dai bordi e dalle sagome del gioco. Il rialzo del cordolo è quello previsto dal modello. Una quota vuota segnala un bordo incerto, un incrocio o un dato mancante. La scheda indica dove il marciapiede arriva a filo muro o supera il margine del modello. Sotto il disegno trovi cosa misurare sul posto. [Tratti e riscontri](foto-citta/loreto-misasi.md#sezioni-stradali-prima-del-sopralluogo)
 
 ## Dove finiscono le decisioni
