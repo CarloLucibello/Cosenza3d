@@ -29,16 +29,29 @@ export function concordanza(confronti, size) {
   })
 }
 
-export function impostaRicerca(caso, id, da, zone = catalogo()) {
+function fotoDiLavoro(zone, controlli) {
   const foto = zone.flatMap(z => z.foto), catalogate = new Map(foto.map(f => [f.id, f]))
   const riservate = fotoRiservate(radice, foto)
-  const protette = new Set([...riservate.ids, ...(caso.controllo ?? [])].map(f => scatto(f)))
+  const protette = new Set([...riservate.ids, ...controlli].map(f => scatto(f)))
+  const protetta = ({ id, sha256 }) => protette.has(scatto(id)) || riservate.digests.has(sha256)
   const verifica = (id, sha256) => {
     const f = catalogate.get(id)
     if (!f || sha256 !== undefined && f.sha256 !== sha256) throw new Error('Foto o impronta fuori catalogo: ' + id)
-    if (protette.has(scatto(id)) || riservate.digests.has(f.sha256)) throw new Error('Foto riservata al controllo: ' + id)
+    if (protetta(f)) throw new Error('Foto riservata al controllo: ' + id)
     return f
   }
+  return { catalogate, protetta, verifica }
+}
+
+const misurata = f => f?.camera?.pose?.length === 5 && f.camera.pose.every(Number.isFinite) && f.camera.fov > 0 && f.camera.fov < 180 && f.sha256
+const puntiDiLavoro = (caso, id) => (caso.punti ?? []).filter(p => p.uso !== 'verifica' && p.pixel[id]).map(p => ({ nome: p.nome, pixel: p.pixel[id] }))
+const zoneDiVerifica = (caso, id) => [
+  ...(caso.punti ?? []).filter(p => p.uso === 'verifica' && p.pixel[id]).map(p => [p.pixel[id], p.pixel[id]]),
+  ...(caso.fronti ?? []).filter(f => f.foto === id && f.scala?.pixel?.length === 2).map(f => f.scala.pixel),
+]
+
+export function impostaRicerca(caso, id, da, zone = catalogo()) {
+  const { verifica } = fotoDiLavoro(zone, caso.controllo ?? [])
   const destinazione = verifica(id), nota = caso.foto.find(f => f.id === id)
   if (nota && nota.sha256 !== destinazione.sha256) throw new Error('Impronta del caso diversa dal catalogo: ' + id)
   if (nota?.specchiata) throw new Error('Foto specchiata: ' + id)
@@ -50,35 +63,84 @@ export function impostaRicerca(caso, id, da, zone = catalogo()) {
       ignorate.push({ foto: nome, motivo: 'stesso scatto' })
       continue
     }
-    if (!(f?.camera?.pose?.length === 5 && f.camera.pose.every(Number.isFinite) && f.camera.fov > 0 && f.camera.fov < 180 && f.sha256))
-      throw new Error('Serve una camera misurata nel caso per ' + nome)
+    if (!misurata(f)) throw new Error('Serve una camera misurata nel caso per ' + nome)
     if (f.specchiata) throw new Error('Foto specchiata: ' + nome)
-    const visibili = (caso.punti ?? []).filter(p => p.pixel[nome])
-    const punti = visibili.filter(p => p.uso !== 'verifica').map(p => ({ nome: p.nome, pixel: p.pixel[nome] }))
+    const punti = puntiDiLavoro(caso, nome)
     if (!punti.length) {
       ignorate.push({ foto: nome, motivo: 'nessun punto di calcolo' })
       continue
     }
-    const esclusi = [
-      ...visibili.filter(p => p.uso === 'verifica').map(p => [p.pixel[nome], p.pixel[nome]]),
-      ...(caso.fronti ?? []).filter(fronte => fronte.foto === nome && fronte.scala?.pixel?.length === 2).map(fronte => fronte.scala.pixel),
-    ]
     viste.add(scatto(nome))
     impronte.add(fonte.sha256)
-    riferimenti.push({ id: nome, sha256: fonte.sha256, size: f.size, punti, esclusi })
+    riferimenti.push({ id: nome, sha256: fonte.sha256, size: f.size, punti, esclusi: zoneDiVerifica(caso, nome) })
   }
   if (!riferimenti.length) throw new Error('Servono altre foto di lavoro con camera e punti misurati nello stesso caso')
   return { destinazione: { id, sha256: destinazione.sha256, ...nota?.size && { size: nota.size } }, riferimenti, ignorate, zone }
 }
 
-export function cerca({ destinazione, riferimenti, ignorate, zone }) {
-  const locale = foto => ({ ...foto, file: percorsoFoto(foto.id, zone) })
-  const dati = { destinazione: locale(destinazione), riferimenti: riferimenti.map(locale) }
+export function impostaRicercaCatalogo(casi, id, zone = catalogo()) {
+  const { catalogate, protetta, verifica } = fotoDiLavoro(zone, casi.flatMap(c => c.controllo ?? []))
+  const { sha256 } = verifica(id), gruppo = scatto(id)
+  const riferimenti = [], ignorate = []
+  for (const caso of casi) for (const f of caso.foto ?? []) {
+    if (f.id === id || !misurata(f) || f.specchiata) continue
+    const fonte = catalogate.get(f.id)
+    if (!fonte || fonte.sha256 !== f.sha256 || protetta(fonte)) continue
+    if (scatto(f.id) === gruppo || f.sha256 === sha256) {
+      ignorate.push({ foto: f.id, caso: caso.id, motivo: 'stesso scatto' })
+      continue
+    }
+    const punti = puntiDiLavoro(caso, f.id)
+    if (!punti.length) continue
+    const esclusi = casi.flatMap(c => zoneDiVerifica(c, f.id))
+    riferimenti.push({ caso: caso.id, id: f.id, sha256: f.sha256, size: f.size, punti, esclusi })
+  }
+  return { destinazione: { id, sha256 }, riferimenti, ignorate, zone, automatico: true }
+}
+
+export function scegliCaso(confronti, size) {
+  const perCaso = Map.groupBy(confronti, c => c.caso)
+  const candidati = [...perCaso].map(([caso, esiti]) => {
+    const punti = concordanza(esiti, size), validi = punti.filter(p => p.pixel)
+    const distanzaMinima = 24 * scalaDi(size)
+    const compatibile = validi.some((a, i) => validi.slice(i + 1).some(b => distanza(a.pixel, b.pixel) >= distanzaMinima))
+    const riferimenti = esiti.map(({ foto, abbinamenti, punti, motivo }) => ({ foto, abbinamenti, ritrovati: punti.filter(p => p.pixel).length, motivo }))
+    return { caso, punti, validi: validi.length, compatibile, riferimenti }
+  }).sort((a, b) => b.validi - a.validi || a.caso.localeCompare(b.caso))
+  const compatibili = candidati.filter(c => c.compatibile)
+  const scelto = compatibili.length === 1 ? compatibili[0] : null
+  const motivo = compatibili.length > 1 ? 'più casi compatibili: ' + compatibili.map(c => c.caso).join(', ')
+    : compatibili.length === 0 ? 'nessun caso con due dettagli distinti riconosciuti' : undefined
+  const casi = candidati.map(({ punti, ...resto }) => resto)
+  return { caso: scelto?.caso ?? null, punti: scelto?.punti ?? [], casi, motivo }
+}
+
+export function cerca({ destinazione, riferimenti, ignorate, zone, automatico }) {
+  const file = percorsoFoto(destinazione.id, zone), fonti = [], viste = new Set(), copie = new Map()
+  ignorate = [...ignorate]
+  for (const r of riferimenti) {
+    const chiave = `${r.caso}/${scatto(r.id)}`, impronta = `${r.caso}/${r.sha256}`
+    if (automatico && (viste.has(chiave) || viste.has(impronta))) {
+      ignorate.push({ foto: r.id, caso: r.caso, motivo: 'stesso scatto' })
+      continue
+    }
+    if (!copie.has(r.id)) copie.set(r.id, percorsoFoto(r.id, zone, { facoltativa: automatico }))
+    if (!copie.get(r.id)) {
+      ignorate.push({ foto: r.id, caso: r.caso, motivo: 'manca una copia locale conforme al catalogo' })
+      continue
+    }
+    viste.add(chiave)
+    viste.add(impronta)
+    fonti.push({ ...r, file: copie.get(r.id) })
+  }
+  if (!fonti.length) return { destinazione, riferimenti: [], ignorate, confronti: [], caso: null, casi: [], punti: [], motivo: 'nessuna foto di riferimento disponibile in cache' }
+  const dati = { destinazione: { ...destinazione, file }, riferimenti: fonti }
   const input = JSON.stringify(dati)
   const { size, confronti } = JSON.parse(execFileSync('uv', ['run', '--script', join(radice, 'scripts/posa-ritrova.py')],
     { cwd: radice, input, encoding: 'utf8', stdio: ['pipe', 'pipe', 'inherit'], maxBuffer: 8 << 20 }))
-  return { destinazione: { ...destinazione, size }, riferimenti: riferimenti.map(({ id, sha256, size }) => ({ id, sha256, size })), ignorate,
-    confronti: confronti.map(({ foto, abbinamenti }) => ({ foto, abbinamenti })), punti: concordanza(confronti, size) }
+  const scelta = automatico ? scegliCaso(confronti, size) : { punti: concordanza(confronti, size) }
+  return { destinazione: { ...destinazione, size }, riferimenti: fonti.map(({ id, sha256, size, caso }) => ({ id, sha256, size, caso })), ignorate,
+    confronti: confronti.filter(c => !automatico || c.caso === scelta.caso).map(({ foto, abbinamenti }) => ({ foto, abbinamenti })), ...scelta }
 }
 
 export function stimaCamera(ricerca, { foto, punti, muri, suolo }) {

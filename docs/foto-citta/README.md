@@ -157,16 +157,21 @@ Il comando trova da dove sono state scattate una o più foto dello stesso posto 
 
 #### Ritrovare i punti su un’altra foto
 
-Con `uv` installato e le foto già scaricate in cache, parti da un caso con camere misurate e punti segnati. La foto da cercare deve essere nel catalogo e mostrare almeno parte dello stesso luogo. Può essere assente dal caso. Se è già nel caso, la ricerca ignora la sua camera e i suoi punti e usa solo le dimensioni e gli eventuali dati ottici già forniti in `posa`.
+Con `uv` installato e le foto già scaricate in cache, puoi cercare i riferimenti per una foto del catalogo anche senza sapere quale caso li contiene. Se conosci il caso, indicalo per limitare il confronto.
 
 ```sh
+npm run posa -- --ritrova rendano-ali
 npm run posa -- rendano --ritrova rendano-ali
 npm run posa -- rendano --ritrova rendano-ali --da rendano-teatro-rendano-cosenza-03-jpg
 ```
 
-`--da` accetta uno o più ID di riferimento separati da virgola. Senza questa opzione il comando usa tutte le altre foto del caso che hanno una camera e punti di calcolo. Tiene fuori le foto riservate, comprese le copie note, e in ogni riferimento esclude i punti `uso: "verifica"` e le zone intorno a questi punti e alle gronde di `scala`.
+Senza un caso, il comando confronta la foto con le copie locali degli scatti con camera e punti di calcolo registrati negli [isolati](../verifica-fronti/isolati/README.md). Legge l’immagine senza consultare la posizione, la camera, la focale o i punti eventualmente già registrati per quella foto. Salta le copie locali mancanti o con impronta diversa dal catalogo e le elenca nel rapporto.
+
+Con un caso, `--da` accetta uno o più ID di riferimento separati da virgola. Senza questa opzione il comando usa tutte le altre foto del caso che hanno una camera e punti di calcolo. Della foto da ritrovare può usare le dimensioni e i dati ottici forniti in `posa`. In entrambe le ricerche restano fuori le foto riservate, le copie note della foto da ritrovare, i punti `uso: "verifica"` e le zone intorno a questi punti e alle gronde di `scala`.
 
 Intorno a ogni dettaglio segnato il comando confronta le foto con SIFT e cerca una trasformazione locale sostenuta da almeno dieci abbinamenti. Controlla che il dettaglio stesso sia riconoscibile anche nella foto nuova. Quando più foto propongono lo stesso punto, rifiuta il risultato se le proposte distano più di 8 px su 1.280. La tavola in `.cache/posa/` mostra in azzurro i punti che tornano su più foto e in giallo quelli da una sola foto. Il JSON riporta riferimenti, pixel, scarti e motivi dei rifiuti.
+
+Nella ricerca senza caso servono due punti riconosciuti ad almeno 24 px l’uno dall’altro su 1.280, all’interno dello stesso caso. Se più casi soddisfano la soglia, il rapporto elenca i casi compatibili e la ricerca si ferma. Se nessuno la soddisfa, il rapporto conserva il conteggio dei riscontri per caso. In entrambi i casi il comando esce con codice 2.
 
 Con abbastanza punti distribuiti sui muri, il comando prova a stimare la camera. Se la stima è incerta, conserva i punti e gli scarti, lascia vuota la camera nel rapporto ed esce con codice 2. Ogni posa resta da rivedere. Controlla tutti i dettagli proposti, misura la gronda tenuta da parte e aggiungi i pixel confermati al caso prima di usare la misura ordinaria. `--ritrova` scrive solo nella cache e non accetta `--scrivi`.
 
@@ -197,6 +202,20 @@ mkdir -p .cache/posa
 jq --arg foto "$foto" '.id = "rendano-prova-ritrova" | del(.foto[] | select(.id == $foto) | .camera) | del(.punti[].pixel[$foto])' "$caso" > .cache/posa/rendano-prova-ritrova.json
 npm run posa -- .cache/posa/rendano-prova-ritrova.json --ritrova "$foto"
 ```
+
+##### Prova senza indicare il caso
+
+Abbiamo ripetuto il confronto sulle stesse dieci foto di lavoro, chiedendo al comando di trovare il caso a partire da ogni sola immagine. In cache c’erano 21 riferimenti misurati di sei casi. Per ciascuna delle dieci foto la ricerca ha usato gli altri 20 riferimenti. Ha ritrovato il caso giusto per cinque foto in tre luoghi, senza associazioni sbagliate. Le 24 proposte sono le stesse della prova con il caso noto, con 22 punti entro 8 px dalle annotazioni usate solo per il confronto.
+
+| Gruppo | Caso ritrovato | Camera proposta |
+|---|---:|---:|
+| Rendano | 2/2 | 0/2 |
+| San Francesco di Paola | 1/2 | 0/2 |
+| Piazza dei Bruzi | 2/2 | 0/2 |
+| Stazione di Casali, Cimitero, Palazzetto | 0/4 | 0/4 |
+| San Gaetano, Clinica Santoro, San Francesco d’Assisi e Le Vergini, senza riferimenti con camera e punti | 0/4 | 0/4 |
+
+Le due foto del Rendano si fermano con incertezze di 2,5 m e 4,5 m. Le altre foto ritrovate hanno troppo pochi punti per la camera oppure incertezze ancora più alte. Con i pacchetti già in cache, il tempo mediano è stato di 4,4 s per foto. La prova misura il ritrovamento delle foto e dei punti. La precisione delle pose senza dati ottici resta da migliorare.
 
 ### Prima e dopo una strada
 

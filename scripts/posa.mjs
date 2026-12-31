@@ -1,6 +1,6 @@
-// Usage: npm run posa -- <case> [--scrivi | --ritrova <photo> [--da <photo>,...]] | --muri=x,z[,radius] | --ritaglio <photo>[,x,y,width,height] | --proietta <pair>
+// Usage: npm run posa -- [<case>] --ritrova <photo> [--da <photo>,...] | <case> [--scrivi] | --muri=x,z[,radius] | --ritaglio <photo>[,x,y,width,height] | --proietta <pair>
 // Measures where the photographs of a case were taken from, out of points marked by hand on walls of the city. Guide: docs/foto-citta/README.md
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -11,7 +11,7 @@ import { citta, muroDi, quotaTetto } from './facciate/citta.mjs'
 import { ottica, parete } from './facciate/geometria.mjs'
 import { testo } from './facciate/scheda.mjs'
 import { calcola } from './posa/calcolo.mjs'
-import { cerca, impostaRicerca, stimaCamera } from './posa/ritrova.mjs'
+import { cerca, impostaRicerca, impostaRicercaCatalogo, stimaCamera } from './posa/ritrova.mjs'
 
 const cartella = join(radice, 'docs/verifica-fronti/isolati'), manifesto = join(radice, 'docs/riferimenti/confronti/issue-61.json')
 const uscita = join(radice, '.cache/posa')
@@ -147,23 +147,31 @@ function muriVicini(arg) {
 export const riga = v => Array.isArray(v) ? '[' + v.map(riga).join(', ') + ']' : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, w]) => `${JSON.stringify(k)}: ${riga(w)}`).join(', ') + '}' : JSON.stringify(v)
 
 async function ritrova(caso, id, da) {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(caso.id)) throw new Error('ID del caso non valido')
-  const impostazioni = impostaRicerca(caso, id, da), r = cerca(impostazioni)
-  const { camera, risultato, usati, motivo } = stimaCamera(r, sciogli(caso))
+  if (caso && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(caso.id)) throw new Error('ID del caso non valido')
+  const casi = caso ? [] : readdirSync(cartella).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(join(cartella, f), 'utf8')))
+  const impostazioni = caso ? impostaRicerca(caso, id, da) : impostaRicercaCatalogo(casi, id)
+  const r = cerca(impostazioni), trovato = casi.find(c => c.id === r.caso)
+  const fonte = caso ?? (trovato && { ...trovato, foto: trovato.foto.filter(f => f.id !== id) })
+  const { camera, risultato, usati, motivo } = fonte ? stimaCamera(r, sciogli(fonte)) : { usati: [], motivo: r.motivo }
   const stima = risultato && giudizio(risultato, r.destinazione, { verificheRichieste: false })
   const rapporto = { ...r, camera: stima?.motivi.length === 0 ? arrotonda(camera) : null, usati,
     scartoMedioPx1280: stima?.medio ?? null, incertezzaM: stima?.incerta ?? null,
-    motivi: ['rivedere a mano i punti ritrovati e misurare la gronda di verifica', ...(motivo ? [motivo] : stima.motivi)] }
-  const base = join(uscita, `${caso.id}-${id}-ritrova`)
+    motivi: [...fonte ? ['rivedere a mano i punti ritrovati e misurare la gronda di verifica'] : [], ...(motivo ? [motivo] : stima.motivi)] }
+  const base = join(uscita, `${caso ? caso.id + '-' : ''}${id}-ritrova`)
   await mkdir(uscita, { recursive: true })
   await writeFile(base + '.json', JSON.stringify(rapporto, null, 2) + '\n')
   const validi = r.punti.filter(p => p.pixel)
-  console.log(`${id} · ${validi.length}/${r.punti.length} punti ritrovati · ${validi.filter(p => p.scartoPx1280 !== null).length} con più riscontri`)
+  if (r.casi) {
+    const assenti = r.ignorate.filter(f => f.motivo === 'manca una copia locale conforme al catalogo').length
+    console.log(`${id} · ${r.riferimenti.length} riferimenti confrontati in ${r.casi.length} casi${assenti ? ` · ${assenti} copie locali mancanti` : ''}`)
+    if (r.caso) console.log(`  Caso ritrovato: ${r.caso}`)
+  }
+  if (fonte) console.log(`${id} · ${validi.length}/${r.punti.length} punti ritrovati · ${validi.filter(p => p.scartoPx1280 !== null).length} con più riscontri`)
   for (const { foto, abbinamenti } of r.confronti) console.log(`  ${foto} · ${abbinamenti} abbinamenti`)
-  for (const { foto, motivo } of r.ignorate) console.log(`  ${foto} · ${motivo}`)
+  if (caso) for (const { foto, motivo } of r.ignorate) console.log(`  ${foto} · ${motivo}`)
   if (stima) console.log(`  scarto medio ${n2(stima.medio)} px su 1280 · posizione ± ${n2(stima.incerta)} m`)
   if (rapporto.camera) console.log(`  posa proposta ${rapporto.camera.pose.join(', ')} · campo ${rapporto.camera.fov}°`)
-  console.log(`  DA RIVEDERE · ${rapporto.motivi.join(' · ')}\n  ${base}.json`)
+  console.log(`  ${fonte ? 'DA RIVEDERE' : 'RICERCA FERMA'} · ${rapporto.motivi.join(' · ')}\n  ${base}.json`)
   if (validi.length) {
     const image = await loadImage(readFileSync(percorsoFoto(id, impostazioni.zone)))
     const [w, h] = r.destinazione.size, k = Math.min(1, 1600 / Math.max(w, h))
@@ -190,7 +198,12 @@ async function main() {
   if (values.muri) return muriVicini(values.muri)
   if (values.ritaglio) return ritaglio(values.ritaglio)
   if (values.proietta) return proietta(values.proietta)
-  const [nome] = positionals, file = [nome, join(cartella, nome + '.json')].find(f => f && existsSync(f) && f.endsWith('.json'))
+  const [nome] = positionals
+  if (ricerca && !nome) {
+    if (values.da !== undefined) throw new Error('--da richiede un caso di riferimento')
+    return ritrova(null, values.ritrova)
+  }
+  const file = [nome, join(cartella, nome + '.json')].find(f => f && existsSync(f) && f.endsWith('.json'))
   if (!file) throw new Error('Indica un caso di docs/verifica-fronti/isolati/ o il percorso del suo JSON')
   const caso = JSON.parse(readFileSync(file, 'utf8'))
   if (ricerca) return ritrova(caso, values.ritrova, values.da)

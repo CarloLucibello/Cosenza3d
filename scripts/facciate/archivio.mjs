@@ -60,14 +60,20 @@ export const leggi = (id, zone) => {
 const scrivi = (path, text) => { writeFileSync(path + '.parte', text); renameSync(path + '.parte', path) }
 
 /** The local copy of a photograph, only if it is the one the catalogue describes. */
-export function percorsoFoto(id, zone = catalogo(), { misura = false } = {}) {
+export function percorsoFoto(id, zone = catalogo(), { misura = false, facoltativa = false } = {}) {
   const zona = zone.find(z => z.foto.some(p => p.id === id)), { sha256 } = zona?.foto.find(p => p.id === id) ?? {}
   if (!sha256) throw new Error('Foto fuori catalogo: ' + id)
   if (!misura) verificaFotoDiLavoro([{ id, sha256 }], zone)
   const dir = resolve(radice, '.cache/riferimenti', zona.id), file = existsSync(dir) && readdirSync(dir).find(f => f.replace(/\.[^.]+$/, '') === id)
-  if (!file) throw new Error(`Scarica prima la foto con npm run riferimenti -- --scarica ${id}`)
+  if (!file) {
+    if (facoltativa) return null
+    throw new Error(`Scarica prima la foto con npm run riferimenti -- --scarica ${id}`)
+  }
   const path = resolve(dir, file)
-  if (createHash('sha256').update(readFileSync(path)).digest('hex') !== sha256) throw new Error('La copia locale non corrisponde al catalogo: ' + id)
+  if (createHash('sha256').update(readFileSync(path)).digest('hex') !== sha256) {
+    if (facoltativa) return null
+    throw new Error('La copia locale non corrisponde al catalogo: ' + id)
+  }
   return path
 }
 
