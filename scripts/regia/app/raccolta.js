@@ -1,11 +1,12 @@
 import { api, avvisa, conta, h, prova } from './base.js'
 import { creaMappa } from './mappa.js'
+import { preparaRiprese } from './scatti.js'
 import { pannelloSezioni, piantaSezioni } from './sezioni.js'
 
 const MIGLIORI = 10, IN_ELENCO = 40
 
 function osservazioni({ nome, scheda }, mappa) {
-  if (!scheda) return
+  if (!scheda) return preparaRiprese(nome)
   const link = (href, testo) => h('a', { href, target: '_blank', rel: 'noreferrer' }, testo)
   const pianta = link('/' + scheda.pianta + '.svg', h('img', { src: '/' + scheda.pianta + '.svg', alt: 'Lati del tratto di ' + nome + ' da fotografare' }))
   const { quadro, segna } = scheda.tratto ? piantaSezioni(scheda.pianta, pianta) : { quadro: pianta }
@@ -13,6 +14,7 @@ function osservazioni({ nome, scheda }, mappa) {
     h('p', {}, scheda.riprese),
     quadro,
     h('small', {}, 'Strade © ', link('https://www.openstreetmap.org/copyright', 'OpenStreetMap contributors'), ' · Sagome EUBUCCO'),
+    preparaRiprese(nome),
     scheda.tratto && pannelloSezioni(scheda.pianta, scheda.tratto, segna),
     h('h3', {}, 'Riferimenti da verificare'),
     ...scheda.riferimenti.map(({ id, url, nota, lati }) => h('p', {}, link(url, id), ' · ', nota,

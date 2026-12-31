@@ -12,7 +12,7 @@ import { radice as radiceProgetto } from '../facciate/archivio.mjs'
 import { citta, muroDi, quotaTetto } from '../facciate/citta.mjs'
 import { ottica, parete } from '../facciate/geometria.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
-import { catalogo } from '../riferimenti.mjs'
+import { catalogo, scatto } from '../riferimenti.mjs'
 import { fetchPhotoCounts, photoCatalogue } from '../../src/site/catalogo-foto.ts'
 import { photoCoverage } from '../../src/site/luogo.ts'
 import { destinazioniMuri } from '../serie/generici.mjs'
@@ -22,6 +22,7 @@ import { posaDocumentata } from './pose-documentate.mjs'
 import { cameraValida, haGronda, impedimentoRiscontri, osservazioniValide, riscontriDi } from './riscontri.mjs'
 import { FILE, pubblica as pubblicaRamo } from './pubblica.mjs'
 import { apriRaccolta, configurazione, ErroreRaccolta, preparaContributo } from './raccolta.mjs'
+import { preparaScatti } from './scatti.mjs'
 import { sezioniStradali } from './sezioni.mjs'
 import { classifica, indiceVie, lati, vistaDi } from './vie.mjs'
 
@@ -30,6 +31,7 @@ const JS = 'text/javascript; charset=utf-8'
 const STATICI = {
   '/': ['app/index.html', 'text/html; charset=utf-8'], '/stile.css': ['app/stile.css', 'text/css; charset=utf-8'], '/icona.svg': ['../../public/drone.svg', 'image/svg+xml'],
   '/app/app.js': ['app/app.js', JS], '/app/base.js': ['app/base.js', JS], '/app/foto.js': ['app/foto.js', JS], '/app/muri.js': ['app/muri.js', JS], '/app/raccolta.js': ['app/raccolta.js', JS], '/app/sezioni.js': ['app/sezioni.js', JS], '/app/mappa.js': ['app/mappa.js', JS],
+  '/app/scatti.js': ['app/scatti.js', JS],
   '/regia/muro.mjs': ['muro.mjs', JS], '/facciate/geometria.mjs': ['../facciate/geometria.mjs', JS], '/facciate/scheda.mjs': ['../facciate/scheda.mjs', JS],
   '/loreto.svg': ['../../docs/foto-citta/loreto.svg', 'image/svg+xml'], '/misasi.svg': ['../../docs/foto-citta/misasi.svg', 'image/svg+xml'],
   '/manrope.woff2': ['../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2', 'font/woff2'],
@@ -286,10 +288,24 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     }
     const chieste = richieste()
     sezioni ??= sezioniStradali(radice, edifici)
-    return graduatoria.map(({ edifici, ...v }) => {
+    return graduatoria.map(({ edifici, fronti, ...v }) => {
       const scheda = schede.get(v.nome)
       return { ...v, chiesta: chieste.has(v.nome), scheda: scheda && { ...scheda, tratto: sezioni.get(v.nome) } }
     })
+  }
+  let pianifica, escluse
+  async function scatti(nome) {
+    if (!graduatoria) await vieDaFotografare()
+    const via = graduatoria.find(v => v.nome === nome)
+    if (!via) throw new Errore(404, 'Via sconosciuta')
+    if (!pianifica || escluse !== stato.riservate) {
+      escluse = stato.riservate
+      const protette = new Set(foto.filter(f => riservate.ids.has(f.id) || riservate.digests.has(f.sha256) || escluse.includes(f.sha256)).map(f => scatto(f.id)))
+      const lavoro = new Map(foto.filter(f => fonti.has(f.id) && !protette.has(scatto(f.id))).map(f => [f.id, f.sha256]))
+      pianifica = preparaScatti({ edifici, ground }, json(resolve(radice, 'public/data/marciapiedi.json')).strips, lavoro)
+    }
+    const pianta = ricognizioni[nome]?.lati
+    return pianifica(pianta ? Object.values(pianta) : via.fronti)
   }
   function bozza() {
     const muri = Object.values(stato.muri).filter(m => m.stato === 'approvato')
@@ -342,6 +358,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     ['GET', /^\/api\/stato$/, (_, __, url) => situazione(url.searchParams.has('aggiorna'))],
     ['GET', /^\/api\/mappa$/, () => { const { buildings, roads, rivers, labels } = mappa ??= mappaFoto(); return { buildings, roads, rivers, labels, vie } }],
     ['GET', /^\/api\/vie$/, () => vieDaFotografare()],
+    ['GET', /^\/api\/scatti$/, (_, __, url) => scatti(url.searchParams.get('via'))],
     // One street, or with `nomi` all the requested ones.
     ['POST', /^\/api\/vie$/, (_, { nome, chiesta, nomi }) => {
       const cambi = Array.isArray(nomi) ? new Map([...[...richieste()].map(v => [v, false]), ...nomi.map(v => [v, true])]) : new Map([[nome, chiesta]])

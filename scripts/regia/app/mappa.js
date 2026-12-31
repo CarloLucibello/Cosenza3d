@@ -53,6 +53,27 @@ function nomiVie(vie, limiti, scala, scelta) {
   return nomi.sort((a, b) => (b.nome === scelta) - (a.nome === scelta) || b.lunghezza - a.lunghezza)
 }
 
+function disegnaScatto(ctx, { da, a, vista }, scala) {
+  const lungo = t => da.map((v, i) => v + t * (a[i] - v))
+  const linea = (p, q, colore, spessore) => {
+    ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q)
+    ctx.lineWidth = spessore / scala; ctx.strokeStyle = colore; ctx.stroke()
+  }
+  if (vista) {
+    ctx.fillStyle = '#008eae38'
+    for (const i of new Set(vista.celle.map(k => Math.floor(k / 6)))) {
+      ctx.beginPath(); ctx.moveTo(...vista.da); ctx.lineTo(...lungo(i / 10)); ctx.lineTo(...lungo((i + 1) / 10)); ctx.fill()
+    }
+    ctx.setLineDash([5 / scala, 4 / scala])
+    linea(vista.da, vista.mira, '#006479', 2)
+    ctx.setLineDash([])
+    ctx.beginPath(); ctx.arc(...vista.da, 8 / scala, 0, 2 * Math.PI)
+    ctx.fillStyle = '#ffc93c'; ctx.fill(); ctx.lineWidth = 2.5 / scala; ctx.strokeStyle = '#14201e'; ctx.stroke()
+  }
+  linea(da, a, '#fff', 9)
+  linea(da, a, '#0c6b58', 5)
+}
+
 /** A map to drag and zoom. `scegli(id)` picks a building, `scegliVia(nome)` a street. */
 export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
   const ctx = tela.getContext('2d'), acceso = { edificio, vie: new Set(), via: null }, dita = new Map()
@@ -84,6 +105,13 @@ export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
       ctx.strokeStyle = scegliVia ? '#0c6b58' : '#ffc93c'
       ctx.lineWidth = scegliVia ? Math.max(6, 5 / scala) : 6 / scala
       ctx.stroke(mappa.vie.get(acceso.via).path)
+    }
+    const scatto = acceso.scatto
+    if (scatto) {
+      disegnaScatto(ctx, scatto, scala)
+      for (const [x, z] of [scatto.da, scatto.a, scatto.vista?.da].filter(Boolean)) {
+        scritte.push({ x: (x - x0) * scala, y: (z - z0) * scala, dx: 12, dy: 12 })
+      }
     }
     ctx.setTransform(d, 0, 0, d, 0, 0)
     if (punto) {
@@ -156,7 +184,7 @@ export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
     if (scegliVia) {
       const [via, d] = [...mappa.vie.values()].map(v => [v, distanza(p, v.tratti)]).reduce((a, b) => b[1] < a[1] ? b : a)
       if (d < Math.max(12, 14 / scala)) scegliVia(via.nome)
-    } else {
+    } else if (scegli) {
       const b = mappa.edifici.find(b => p[0] >= b.box[0] && p[0] <= b.box[2] && p[1] >= b.box[1] && p[1] <= b.box[3] && (ctx.setTransform(1, 0, 0, 1, 0, 0), ctx.isPointInPath(b.path, ...p, 'evenodd')))
       if (b) scegli?.(b.id)
     }
@@ -177,6 +205,11 @@ export function creaMappa(tela, { punto, edificio, scegli, scegliVia }) {
   }, () => [])
   return {
     evidenzia(nuovo) { Object.assign(acceso, nuovo); ridisegna() },
+    inquadraScatto({ da, a }, vista) {
+      acceso.scatto = { da, a, vista }
+      const punti = [da, a, vista?.da].filter(Boolean), x = punti.map(p => p[0]), z = punti.map(p => p[1])
+      inquadra([Math.min(...x), Math.min(...z), Math.max(...x), Math.max(...z)], 6)
+    },
     inquadraVia(nome) {
       const v = mappa?.vie.get(nome)
       const contesto = Math.min(tela.clientWidth, tela.clientHeight) / 220

@@ -22,29 +22,38 @@ export function attraversa(da, a, ring) {
   return false
 }
 
+/** Centri delle celle in campo, fino a 6 cm per pixel in entrambe le direzioni. */
+export function grigliaMuro(camera, muro, libera, bordo = 0) {
+  const { size } = camera, { punto, lunghezza } = parete(muro)
+  const vista = ottica(camera, size), H = omografiaDaPosa(camera, size, muro), celle = []
+  for (let i = 0; i < 10; i++) {
+    const s = (i + .5) * lunghezza / 10
+    if (!libera(i, s, punto)) continue
+    for (let j = 0; j < 6; j++) {
+      const uv = [s, muro.basso + (j + .5) * (muro.alto - muro.basso) / 6]
+      const q = vista.pixel(punto(uv))
+      if (q && q.every((n, k) => n >= bordo && n < size[k] - bordo) && Math.max(...risoluzione(H, uv)) <= .06) celle.push([i, j])
+    }
+  }
+  return { lunghezza, H, celle }
+}
+
 /** Le parti di ogni muro che una camera vede da vicino, su una griglia di 10 colonne e 6 righe. */
 export function muriVisti(camera, { edifici, ground, muroDi }) {
-  const { pose, size } = camera, [x, , z, azimut] = pose
+  const { pose } = camera, [x, , z, azimut] = pose
   const { davanti } = visibili(spigoli(edifici, ground, [x, z]), pose)
-  const vista = ottica(camera, size)
   const contorni = new Map(edifici.map(b => [b.id, b.ring]))
   const candidati = candidatiEdificio({ x, z }, { gradi: azimut }, edifici, { muroDi, limite: Infinity })
   return candidati.flatMap(({ id, lati }, indice) => lati.flatMap(({ lato, da, a, quotaBassaM: basso, quotaGrondaM: alto, larghezzaM }) => {
     if (larghezzaM < 5 || alto - basso < 2) return []
-    const { punto, lunghezza } = parete({ da, a })
-    const H = omografiaDaPosa(camera, size, { da, a })
-    const celle = []
-    for (let i = 0; i < 10; i++) for (let j = 0; j < 6; j++) {
-      const uv = [(i + .5) * lunghezza / 10, basso + (j + .5) * (alto - basso) / 6]
-      const p = punto(uv), q = vista.pixel(p)
-      if (!q || !q.every((n, k) => n >= 0 && n < size[k])) continue
-      const k = Math.floor(Math.atan2(p[0] - x, z - p[2]) * davanti.length / (2 * Math.PI))
-      if (davanti[(k + davanti.length) % davanti.length] !== id || Math.max(...risoluzione(H, uv)) > .06) continue
+    const griglia = grigliaMuro(camera, { da, a, basso, alto }, (_, s, punto) => {
+      const [px, , pz] = punto([s, 0])
+      const k = Math.floor(Math.atan2(px - x, z - pz) * davanti.length / (2 * Math.PI))
+      if (davanti[(k + davanti.length) % davanti.length] !== id) return false
       // Un'altra ala dello stesso edificio può coprire il muro.
-      const [u, , w] = punto(uv, .001)
-      if (attraversa([x, z], [u, w], contorni.get(id))) continue
-      celle.push([i, j])
-    }
-    return celle.length >= 12 ? [{ id, lato, ordine: indice + 1, basso, alto, lunghezza, H, celle }] : []
+      const [u, , w] = punto([s, 0], .001)
+      return !attraversa([x, z], [u, w], contorni.get(id))
+    })
+    return griglia.celle.length >= 12 ? [{ id, lato, ordine: indice + 1, basso, alto, ...griglia }] : []
   }))
 }
