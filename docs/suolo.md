@@ -56,7 +56,9 @@ Nelle foto le strade del centro storico sono di pietra. Nel gioco erano d’asfa
 | `cubetti` | Via Antonio Serra, via e salita del Liceo | Blocchetti di basalto in file trasversali |
 | `ciottoli` | Via Giostra Vecchia, via San Giovanni Battista, i bordi di Corso Telesio | Ciottoli di fiume |
 
-Sono 2,1 km letti dalle foto e 2,5 km stimati: gli altri vicoli fra Busento, Crati e corso Vittorio Emanuele hanno i ciottoli, perché tutte le foto di quella zona mostrano pietra. Le vie che OpenStreetMap indica d’asfalto restano d’asfalto. La pezzatura dei cubetti (20 × 12 cm), la larghezza delle guide (62 cm) e la loro distanza sono stimate dalla larghezza della strada. I ciottoli sono quelli di [Piazza Duomo](places/piazza-duomo.md). La pietra arriva fino ai muri dove il suolo accanto è pavimentato, e l’erba cresce fra i sassi dove non passano le auto.
+Sono 2,1 km letti dalle foto e 2,8 km stimati, scalinate comprese: gli altri vicoli fra Busento, Crati e corso Vittorio Emanuele hanno i ciottoli, perché tutte le foto di quella zona mostrano pietra. Le vie che OpenStreetMap indica d’asfalto restano d’asfalto. La pezzatura dei cubetti (20 × 12 cm), la larghezza delle guide (62 cm) e la loro distanza sono stimate dalla larghezza della strada. I ciottoli sono quelli di [Piazza Duomo](places/piazza-duomo.md). La pietra arriva fino ai muri dove il suolo accanto è pavimentato, e l’erba cresce fra i sassi dove non passano le auto.
+
+Lungo le strade in pietra i pali grigi moderni lasciano il posto a [lanterne in ferro](auto-e-arredo.md), a braccio sui muri vicini o su palo di ghisa, come in `telesio-balconi` e `cosenza-ex-chiesa-di-santa-chiara-00`. Posizione, passo e altezza sono stimati. Sulla salita al Castello restano i pali alti della foto `castello-ottagono`.
 
 Su Corso Telesio le due fasce laterali sono di basalto scuro, come in `telesio-balconi` (8 marzo 2026) e `telesio-uscita-piazza`.
 

@@ -117,7 +117,7 @@ export function roadSurface(roads:Road[],{styles,crossings,surfaces=[]}:Markings
     return true
   }
   // Offsets and record indices share one table. Negative entries are paving, drawn before road markings.
-  return {clear,kinds,addParking,get tables() {
+  return {clear,kinds,stone:new Set([...stone.keys()].map(i=>roads[i])),addParking,get tables() {
     const table=(n:number,channels=1)=>new Float32Array(rowSize*Math.max(1,Math.ceil(n/(rowSize*channels)))*channels)
     const firstPaving=Math.ceil((data.length+margins.length)/4), pavingData:number[]=[], courts:number[][]=[]
     for (const piece of paving) {

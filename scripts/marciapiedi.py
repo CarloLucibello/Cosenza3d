@@ -265,12 +265,12 @@ def surfaces(roads, styles):
     for road in roads:
         name, line = road["tags"].get("name"), LineString(road["p"])
         read_ = survey["vie"].get(name) or survey["vie"].get(str(road["way"]))
-        if styles[road["index"]] == "steps" or road["tags"].get("bridge", "no") != "no":
+        if road["tags"].get("bridge", "no") != "no":
             continue
         if read_:
             out[road["index"]] = read_["fondo"]
             metres["letti", read_["fondo"]] += line.length
-        elif name not in guess["escluse"] and road["tags"].get("surface") != "asphalt" and styles[road["index"]] in ("street", "service", "base") \
+        elif name not in guess["escluse"] and road["tags"].get("surface") != "asphalt" and styles[road["index"]] in ("street", "service", "steps", "base") \
                 and road["kind"] != "cycleway" and line.intersection(town).length > .7 * line.length:
             out[road["index"]] = guess["fondo"]
             metres["stimati", guess["fondo"]] += line.length

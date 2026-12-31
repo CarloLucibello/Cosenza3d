@@ -166,7 +166,9 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   structures.push(...green.hedges)
   const homes:Point[]=[...(beyond?.houses??[]).map(({parts:[{x,z}]}):Point=>[x,z]),...structures.map(({ring:[at]}):Point=>[at[0],at[1]])]
   const lanes=lightLanes(beyond?.lanes??[],homes)
-  const {words:lamps,obstacles:posts,span}=lampList({scene,roads,kinds:streets.kinds,ground,solid,houses:structures,area:city,onFoot:walkway,mobile,around:lights,lanes,
+  // The road up to the castle has tall grey poles instead: castello-ottagono, 2026.
+  const lanterns=new Set([...streets.stone].filter(([path])=>!path.every(([x,z])=>x<35 && z>280)))
+  const {words:lamps,obstacles:posts,span}=lampList({scene,roads,kinds:streets.kinds,old:lanterns,ground,solid,houses:structures,area:city,onFoot:walkway,mobile,around:lights,lanes,
     free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && streets.clear(road,[x,z],.25)})
   furniture.push(...posts)
   joinModels(scene,500)
