@@ -1,0 +1,174 @@
+{
+ "id": "duomo-portale",
+ "controllo": [],
+ "foto": [
+  {
+   "id": "duomo-portale",
+   "sha256": "79d0caa99ef7bf03dfd167071fc14c0cc168d635618c413330bf1f64e3e3e396",
+   "size": [
+    960,
+    1280
+   ],
+   "posa": {
+    "fov": 69.4,
+    "occhio": 1.6
+   }
+  }
+ ],
+ "muri": {
+  "facciata": {
+   "da": [
+    111.89274705611953,
+    45.000217159622295
+   ],
+   "a": [
+    97.88086527965058,
+    63.616263170584375
+   ]
+  }
+ },
+ "punti": [
+  {
+   "nome": "imposta, estremo a nord",
+   "muro": "facciata",
+   "s": 8.7,
+   "y": 255.2,
+   "out": 0.14,
+   "pixel": {
+    "duomo-portale": [
+     124,
+     658
+    ]
+   }
+  },
+  {
+   "nome": "imposta, estremo a sud",
+   "muro": "facciata",
+   "s": 14.6,
+   "y": 255.2,
+   "out": 0.14,
+   "pixel": {
+    "duomo-portale": [
+     880,
+     660
+    ]
+   }
+  },
+  {
+   "nome": "arco, vertice",
+   "muro": "facciata",
+   "s": 11.65,
+   "y": 258.39,
+   "out": 0.13,
+   "pixel": {
+    "duomo-portale": [
+     505,
+     333
+    ]
+   }
+  },
+  {
+   "nome": "porta, vertice",
+   "muro": "facciata",
+   "s": 11.65,
+   "y": 257.03,
+   "out": -0.6,
+   "uso": "verifica",
+   "pixel": {
+    "duomo-portale": [
+     503,
+     490
+    ]
+   }
+  },
+  {
+   "nome": "fascia sull’arco, filo basso",
+   "muro": "facciata",
+   "y": 258.59000000000003,
+   "out": 0.2,
+   "pixel": {
+    "duomo-portale": [
+     500,
+     309
+    ]
+   }
+  },
+  {
+   "nome": "cornice, filo alto",
+   "muro": "facciata",
+   "y": 260.93,
+   "out": 0.34,
+   "pixel": {
+    "duomo-portale": [
+     500,
+     129
+    ]
+   }
+  },
+  {
+   "nome": "anello, filo alto",
+   "muro": "facciata",
+   "y": 253.64000000000001,
+   "out": 0.1,
+   "pixel": {
+    "duomo-portale": [
+     60,
+     866
+    ]
+   }
+  },
+  {
+   "nome": "soglia",
+   "muro": "facciata",
+   "y": 251.98000000000002,
+   "out": 0.12,
+   "uso": "verifica",
+   "pixel": {
+    "duomo-portale": [
+     500,
+     1140
+    ]
+   }
+  },
+  {
+   "nome": "porta, piede a nord",
+   "muro": "facciata",
+   "s": 10.1,
+   "y": 251.98,
+   "out": -0.8,
+   "pixel": {
+    "duomo-portale": [
+     277,
+     1138
+    ]
+   }
+  },
+  {
+   "nome": "porta, piede a sud",
+   "muro": "facciata",
+   "s": 13.2,
+   "y": 251.98,
+   "out": -0.8,
+   "pixel": {
+    "duomo-portale": [
+     722,
+     1143
+    ]
+   }
+  },
+  {
+   "nome": "sagrato",
+   "muro": "facciata",
+   "y": 251.65,
+   "out": 0.5,
+   "uso": "verifica",
+   "pixel": {
+    "duomo-portale": [
+     500,
+     1242
+    ]
+   }
+  }
+ ],
+ "fronti": []
+}

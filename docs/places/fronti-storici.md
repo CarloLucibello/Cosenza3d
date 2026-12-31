@@ -28,11 +28,15 @@ Lato della navata, cupola e campanile a vela si vedono solo dalla piazza: posizi
 
 ## Santa Maria delle Vergini
 
-In via Gaetano Argento il portale catalano tamponato appartiene al convento. Il lato 3 di `818a24cd35684f8b-0:5` corre per 22,62 m lungo una salita di circa 2 m. La soglia murata è a circa 286 m di quota. Le finestre seguono due fasce orizzontali e le aperture alla base seguono la strada.
+Il codice è in `src/places/fronti/vergini/`: `convento.ts`, `cancello.ts`, `chiesa.ts`. I tre fronti sono muri con aperture vere; sul computer gli intagli sono le fotografie di Sailko (2023, CC BY 3.0) stese su rilievi che ne seguono il contorno, dal telefono restano le sole masse in pietra.
 
-La chiesa è arretrata fra le parti `:8` e `:11`. Dalla strada si guarda attraverso l’inferriata verso il sagrato e la porta a due battenti. Il cancello ha una luce di 3,16 m, con imposta dell’arco a 4,32 m e sommità del muro a 7,74 m. Nel gioco resta chiuso. La vista `vergini-atrio` parte già dietro il cancello. L’apertura della chiesa misura 2,84 × 4,92 m. Gli intagli delle ante e le volute in pietra sono semplificati.
+**Convento.** Il lato 3 di `818a24cd35684f8b-0:5` corre per 22,62 m lungo una salita di circa 2 m. La camera dalla strada e quella davanti al portale catalano sono misurate insieme ([caso](../verifica-fronti/isolati/vergini-convento.json)): 5,8 e 1,6 px di scarto medio su 1280, ±0,3 e ±0,2 m. Nella prima i due punti di controllo cadono a 0,02 e 0,16 m dal loro posto; la seconda non ne ha. Quote assolute: fascia alta a 293,8 m, fascia bassa a 290,2 m a sinistra del portale e 290,4 m a destra, luce del portale larga 2,6 m con vertice a 290,75 m, quattro finestre sulla fascia alta. Le quote delle fasce vengono dalla foto del cancello, che ha la scala stimata qui sotto. Le due foto mettono gli stessi spigoli a distanze fra 0,1 e 0,4 m. Sotto la fascia alta il muro è in conci, sopra è intonaco grezzo. La panca di pietra sale a gradini con la strada.
 
-Le [foto della chiesa e del convento](../riferimenti/indice.md#vicoli-e-piazze_vergini) di Sailko (2023) mostrano il portale interno, la ghiera e il fronte sulla via. Le foto di Salvatore Migliari (2012) documentano la tamponatura e l’inferriata. Entrambe le serie sono CC BY 3.0.
+**Portale sulla strada.** Asse a 3,18 m dallo spigolo del convento, luce di 2,7 m, imposta a 292,4 m, vertice a 295,0 m. La foto da sola non fissa la scala: è un compromesso fra il segnale stradale accanto e il tetto dietro il muro, a 295,4 m nel LiDAR. La conferma è l'altezza dell'occhio, 1,8 m sulla strada. Errore probabile 5% sulle misure. Fasce a ovoli e a foglie, punte a piramide, lunetta cieca, cancello con sportello. Nel gioco resta chiuso; il passaggio coperto dietro il muro è ricavato dal LiDAR.
+
+**Chiesa.** La facciata, larga 9,58 m fra le parti `:8` e `:11`, è misurata fra i due spigoli del sagrato e il colmo del LiDAR a 301 m. Porta di 2,9 × 4,9 m a due ante intagliate, portale alto 7,3 m, finestra di 1,86 × 3,2 m. La camera raddrizzata non è una posa: resta indicativa nelle coppie `vergini-atrio` e `vergini-ante`. Le profondità dei rilievi sono stimate. Il vescovo dipinto sopra la porta è la foto stessa.
+
+Le [foto della chiesa e del convento](../riferimenti/indice.md#vicoli-e-piazze_vergini) di Salvatore Migliari (2012, CC BY 3.0) documentano la tamponatura e l’inferriata. Mancano i cartelli, la targa, i cavi e la maschera sullo spigolo; lo stemma del convento non ha l'iscrizione.
 
 ## Palazzo Valdesi
 

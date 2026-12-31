@@ -23,7 +23,9 @@ function centro(mobile) {
 
 test('I dettagli del Duomo e del Rendano si caricano solo su computer', () => {
   const desktop = centro(false), phone = centro(true)
-  assert.deepEqual(desktop.obstacles, phone.obstacles)
+  // A sloping tread is a function: compare the heights it gives at its corners.
+  const alti = list => list.map(o => ({ ...o, tread: typeof o.tread === 'function' ? o.ring.map(p => o.tread(...p)) : o.tread }))
+  assert.deepEqual(alti(desktop.obstacles), alti(phone.obstacles))
   for (const name of ['duomo-conci', 'duomo-legno', 'rendano-fregi']) {
     assert.equal(phone.pages.has(name), false)
     const { position, uv } = desktop.pages.get(name)
@@ -37,5 +39,6 @@ test('I dettagli del Duomo e del Rendano si caricano solo su computer', () => {
     assert.equal(tile(i), tile(i + 2))
     tiles.add(tile(i))
   }
-  assert.deepEqual(tiles, new Set([0, 1, 2, 3]))
+  // The arms and the tablets over the windows; the rosettes are now modelled.
+  assert.deepEqual(tiles, new Set([2, 3]))
 })

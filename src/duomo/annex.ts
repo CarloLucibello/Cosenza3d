@@ -9,14 +9,14 @@ import { annexLocal, clip, type Ring } from './plan.ts'
 const PLASTER = [0xf3e2c4, 0xe3cfb6, 0xe5c58e, 0xf0dfc9, 0xdba482, 0xe8d3bb, 0xdcc9ad, 0xe9d9c0]
 const BAY = 3.4
 
-interface House { ring: Ring, kind: RoofKind, seed: number, ridge: number }
+interface House { ring: Ring, kind: RoofKind, seed: number, ridge: number, tint?: number }
 
 /** Plaster block with a pitched roof over any ring, built like the ordinary houses around it. */
-function house(b: Builder, g: G, base: number, { ring, kind, seed, ridge }: House): Solid {
+function house(b: Builder, g: G, base: number, { ring, kind, seed, ridge, tint: own }: House): Solid {
   const rand = random(seed)
   const ys = ring.map(p => g(...p)), low = Math.min(...ys)
   const { planes, rise } = roofPlanes(ring, kind, .3, rand), eave = ridge - base - rise
-  const wall = new THREE.Color(PLASTER[Math.floor(rand() * PLASTER.length)]).multiplyScalar(.94 + rand() * .12)
+  const wall = new THREE.Color([own ?? PLASTER[Math.floor(rand() * PLASTER.length)]][0]).multiplyScalar(.94 + rand() * .12)
   const tint: [number, number, number] = [wall.r, wall.g, wall.b]
   const bottom = low - 1, row = 1 - Math.floor(rand() * 8) / 8, side = Math.floor(rand() * 8) / 8
   const s = THREE.ShapeUtils.isClockWise(ring.map(p => new THREE.Vector2(...p))) ? -1 : 1
@@ -84,8 +84,9 @@ export function addAnnex(b: Builder, g: G, base: number): Solid[] {
     { ring: clip(A, 27.8, 45, 1, 24), kind: 'gable', seed: 11, ridge: 263.6 },
     { ring: clip(A, 27.8, 45, 24, 50), kind: 'gable', seed: 12, ridge: 264.0 },
     { ring: clip(A, 15.5, 27.9, 13, 22.3), kind: 'hip', seed: 13, ridge: 258.4 },
-    { ring: clip(A, 7, 27, 34.2, 49), kind: 'gable', seed: 14, ridge: 262.3 },
-    { ring: clip(A, 0, 20, 49, 66.5), kind: 'gable', seed: 15, ridge: 259.7 },
+    { ring: clip(A, 12, 27, 34.2, 49), kind: 'gable', seed: 14, ridge: 262.3 },
+    { ring: clip(A, 0, 20, 46.5, 62.8), kind: 'gable', seed: 15, ridge: 258.5, tint: 0xd29365 },
+    { ring: clip(A, 0, 20, 62.8, 66.5), kind: 'gable', seed: 15, ridge: 259.8 },
     { ring: clip(A, 0, 20, 66.5, 80), kind: 'hip', seed: 16, ridge: 261.6 },
     { ring: [[13.6, -2.2], [28.3, -2.2], [27.78, 14.02], [15.63, 13.44], [15.63, 9.3], [13.5, 9.3]], kind: 'hip', seed: 17, ridge: 265.6 },
   ]

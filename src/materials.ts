@@ -165,6 +165,19 @@ const ageing={
       diffuseColor.rgb*=1.-.5*max(joint.x,joint.y);
       diffuseColor.rgb*=.86+.26*wash;
     } else diffuseColor.rgb*=.72+.5*wash;`,
+  // Courses of travertine cut thin and laid close: faint joints, veins along the bed, grey where the rain runs.
+  travertino:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=n.x>n.z?vSpot.z:vSpot.x, pixel=max(fwidth(along),fwidth(vSpot.y));
+    vec2 cell=vec2(along/.72,vSpot.y/.265);
+    cell.x+=.5*mod(floor(cell.y),2.)+.6*speck(vec2(floor(cell.y),3.));
+    vec2 edge=min(fract(cell),1.-fract(cell))*vec2(.72,.265);
+    float detail=1.-smoothstep(.05,.2,pixel), own=speck(floor(cell)), vein=patches(vec2(along*1.6+own*31.,vSpot.y*17.+own*9.));
+    float joint=(1.-smoothstep(.003,.009+pixel,min(edge.x*1.6,edge.y)))*min(1.,.02/max(pixel,.001));
+    float wash=patches(vec2(along*1.1,vSpot.y*.18))*.6+patches(vec2(along*.3,vSpot.y*.25)+9.)*.4;
+    diffuseColor.rgb*=mix(vec3(.86,.87,.88),vec3(1.07,1.05,1.03),smoothstep(.2,.75,wash));
+    diffuseColor.rgb*=1.+detail*((own-.5)*vec3(.09,.085,.07)+(vein-.5)*.15);
+    diffuseColor.rgb*=1.-.2*joint;`,
   plaster:`
     vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=n.x>n.z?vSpot.z:vSpot.x;
@@ -186,7 +199,7 @@ const ageing={
 }
 
 /** The mean that each surface gives to its colour, over that of `remote`: what a wall seen from afar must be multiplied by to look the same. */
-export const mean:Partial<Record<keyof typeof ageing,number>>={plaster:1,render:1.02,bank:.95,stone:1,brick:1.02,conci:.97,courses:.88}
+export const mean:Partial<Record<keyof typeof ageing,number>>={plaster:1,render:1.02,bank:.95,stone:1,brick:1.02,conci:.97,travertino:.96,courses:.88}
 
 // What the shader of the tiles makes of white on average.
 export const plainTile=new THREE.Color(.5,.37,.28)

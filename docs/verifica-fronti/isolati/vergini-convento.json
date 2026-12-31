@@ -1,0 +1,284 @@
+{
+ "id": "vergini-convento",
+ "controllo": [],
+ "foto": [
+  {
+   "id": "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01",
+   "sha256": "4415576d6c93e34c77e854e4d125c0e69efcb6b74c67a485cb2a604b7d0825bb",
+   "size": [
+    1280,
+    2186
+   ],
+   "posa": {
+    "occhio": 1.6,
+    "fov": 57.3,
+    "centro": true
+   }
+  },
+  {
+   "id": "vergini-portale-catalano",
+   "sha256": "cf6e4770d8311bbd2e07e7a5b7073f921671ef436907f4129aff2244d017dea4",
+   "size": [
+    1280,
+    1372
+   ],
+   "posa": {
+    "centro": true,
+    "occhio": 1.6,
+    "fov": 60
+   }
+  }
+ ],
+ "muri": {
+  "convento": {
+   "da": [
+    121.86,
+    245.28
+   ],
+   "a": [
+    120.98,
+    267.88
+   ]
+  }
+ },
+ "punti": [
+  {
+   "nome": "spigolo basso, alto",
+   "muro": "convento",
+   "s": "inizio",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     262,
+     480
+    ]
+   }
+  },
+  {
+   "nome": "spigolo basso, giù",
+   "muro": "convento",
+   "s": "inizio",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     232,
+     1500
+    ]
+   }
+  },
+  {
+   "nome": "spigolo del cancello, alto",
+   "muro": "convento",
+   "s": "fine",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     1010,
+     1200
+    ]
+   }
+  },
+  {
+   "nome": "spigolo del cancello, giù",
+   "muro": "convento",
+   "s": "fine",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     1008,
+     1650
+    ]
+   }
+  },
+  {
+   "nome": "fascia alta 1",
+   "muro": "convento",
+   "y": 293.8,
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     440,
+     500
+    ]
+   }
+  },
+  {
+   "nome": "fascia alta 2",
+   "muro": "convento",
+   "y": 293.8,
+   "uso": "verifica",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     900,
+     1130
+    ]
+   }
+  },
+  {
+   "nome": "fascia alta, fine",
+   "muro": "convento",
+   "s": "fine",
+   "y": 293.8,
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     1012,
+     1308
+    ]
+   }
+  },
+  {
+   "nome": "fascia bassa, inizio",
+   "muro": "convento",
+   "s": "inizio",
+   "y": "bassa",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     255,
+     948
+    ]
+   }
+  },
+  {
+   "nome": "fascia bassa, colonna",
+   "muro": "convento",
+   "s": "colonnaN",
+   "y": "bassa",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     700,
+     1290
+    ],
+    "vergini-portale-catalano": [
+     215,
+     640
+    ]
+   }
+  },
+  {
+   "nome": "fascia bassa destra",
+   "muro": "convento",
+   "s": "fine",
+   "y": 290.4,
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     1010,
+     1512
+    ]
+   }
+  },
+  {
+   "nome": "fascia bassa destra, colonna",
+   "muro": "convento",
+   "s": "colonnaS",
+   "y": 290.4,
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     872,
+     1403
+    ],
+    "vergini-portale-catalano": [
+     1075,
+     610
+    ]
+   }
+  },
+  {
+   "nome": "portale, colonnina nord",
+   "muro": "convento",
+   "s": "porN",
+   "y": "capN",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     720,
+     1470
+    ],
+    "vergini-portale-catalano": [
+     285,
+     870
+    ]
+   }
+  },
+  {
+   "nome": "portale, colonnina sud",
+   "muro": "convento",
+   "s": "porS",
+   "y": "capN",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     855,
+     1545
+    ],
+    "vergini-portale-catalano": [
+     985,
+     880
+    ]
+   }
+  },
+  {
+   "nome": "portale, vertice",
+   "muro": "convento",
+   "y": "ver",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     790,
+     1205
+    ],
+    "vergini-portale-catalano": [
+     640,
+     405
+    ]
+   }
+  },
+  {
+   "nome": "strada 1",
+   "muro": "convento",
+   "y": "suolo",
+   "uso": "verifica",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     700,
+     1835
+    ]
+   }
+  },
+  {
+   "nome": "strada 2",
+   "muro": "convento",
+   "y": "suolo",
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     1000,
+     1720
+    ]
+   }
+  },
+  {
+   "nome": "fascia alta, colonna nord",
+   "muro": "convento",
+   "s": "colonnaN",
+   "y": 293.8,
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     708,
+     880
+    ],
+    "vergini-portale-catalano": [
+     222,
+     100
+    ]
+   }
+  },
+  {
+   "nome": "fascia alta, colonna sud",
+   "muro": "convento",
+   "s": "colonnaS",
+   "y": 293.8,
+   "pixel": {
+    "cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01": [
+     870,
+     1090
+    ],
+    "vergini-portale-catalano": [
+     1070,
+     100
+    ]
+   }
+  }
+ ],
+ "fronti": []
+}
