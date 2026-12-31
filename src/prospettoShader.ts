@@ -45,11 +45,22 @@ export const shadowAtOpening=/* glsl */`
 export const reflectedSky=/* glsl */`
 uniform sampler2D panorama;
 uniform float panoramaOffset;
+uniform vec3 skylight;
 vec3 clouds(vec3 ray) {
   float azimuth=atan(ray.z,ray.x);
   vec2 uv=vec2(panoramaOffset-.5+azimuth*.15915494,asin(clamp(ray.y,0.,1.))*.63661977);
-  return textureLod(panorama,uv,1.5).rgb*vec3(.85,1.02,1.06);
+  return textureLod(panorama,uv,1.5).rgb*vec3(.85,1.02,1.06)*skylight;
 }
+`
+
+// The light of the rooms at night. `own` is the order in which a window goes out, the same every night.
+export const roomLight=/* glsl */`
+uniform float night;
+uniform vec2 awake;
+vec3 roomTone(float a) {
+  return a<.09?vec3(.5,.68,1.)*.6:mix(vec3(1.,.5,.17),vec3(1.,.76,.47),fract(a*7.7))*(.45+.75*fract(a*13.1));
+}
+float roomLit(float own,float share) { return night*(1.-smoothstep(share-.015,share,own)); }
 `
 
 export const fragmentDeclarations=(relief:boolean)=>/* glsl */`
@@ -82,7 +93,7 @@ int gShutterKind, gFamily;
 bool gFlip, gRealPane, gPale;
 // Sills, hoods, courses and cornices take the colour of the wall, or that of pale stone on a coloured one.
 vec3 fascia(vec3 own) { return gPale?gStone:own; }
-float gWx, gWy, gSunOn, gSunT;
+float gWx, gWy, gSunOn, gSunT, gWho;
 
 float h2(float a,float b){ return speck(vec2(a,b)); }
 float cov(float x,float a,float b,float f){
@@ -162,7 +173,13 @@ vec3 pane(vec2 q,vec2 lo,vec2 hi,float seed,float shade,out vec3 emit){
   vec3 sky=reflection(seed+step(mid,q.x)*step(.85,w),glint);
   float clean=.72+.68*h2(seed,33.);
   emit=(sky+glint)*clean*(1.-frameCov);
-  return mix(room(q,lo,hi,seed)*shade,frame,frameCov);
+  vec3 inside=room(q,lo,hi,seed);
+  if (night>0.) {
+    // Curtains let the light through, and the lamp hangs from the ceiling. Thinner than a pixel, a window still dazzles.
+    float lit=roomLit(h2(seed*3.1,gWho),awake.x)*(1.+1.7*smoothstep(.2,1.1,max(gF.x,gF.y)));
+    if (lit>0.) emit+=lit*roomTone(h2(gWho,seed*5.3))*(.34+1.5*dot(inside,vec3(.3,.5,.2)))*(.72+.5*(q.y-lo.y)/h)*(1.-frameCov);
+  }
+  return mix(inside*shade,frame,frameCov);
 }
 
 // A recessed opening in the wall: the reveals, the window deep inside, a roller blind in between. The sun shades the glass under the
@@ -370,6 +387,7 @@ void shopSign(vec2 p,float top,float bottom,float word,float seed){
   c*=1.-.3*gDirt*patches(vec2(p.x*9.+seed,p.y*.7))*smoothstep(0.,.8,1.-u.y+.3);
   c*=.8+.2*smoothstep(0.,.12,u.y)*smoothstep(0.,.05,u.x)*smoothstep(0.,.05,1.-u.x);
   paint(c,a);
+  if (night>0.) gEmit+=c*a*1.1*roomLit(h2(seed,48.)*1.6,awake.y);
   paint(gWall*.5,rect(p,vec2(x0-.03,y0-.04),vec2(x1+.03,y0))*.8);
 }
 
@@ -452,7 +470,7 @@ void shopWindow(vec2 p,vec2 lo,vec2 hi,float seed,float word,float opening,bool 
   vec3 metal=shopFrame(seed);
   paint(gWall*(q.y<0.?1.08:q.y>size.y?.24:.48),opening);
   if (inside<.003) return;
-  vec3 roomLight=groundRoom(clamp(q,vec2(0.),size),size,seed,word,portal);
+  vec3 indoors=groundRoom(clamp(q,vec2(0.),size),size,seed,word,portal);
   if (h2(seed,47.)<.5) q.x=size.x-q.x;
   float door=portal?size.x*.5:min(1.,size.x*.64);
   float lower=portal?.14:mix(.14,.36,step(door,q.x));
@@ -470,7 +488,8 @@ void shopWindow(vec2 p,vec2 lo,vec2 hi,float seed,float word,float opening,bool 
   float shine=.55+1.1*smoothstep(.18,.84,q.y/size.y);
   // Dust catches the reflection at the foot of the glass.
   shine+=.35*(1.-smoothstep(lower,lower+.18,q.y))*patches(q*17.);
-  gEmit+=opening*inside*((roomLight*(.42+.58*fres)+sky*shine+glint)*glass+pull*.32);
+  if (night>0.) indoors*=mix(1.,.05,night)+(portal?1.7*roomLit(h2(seed,49.),.6):4.6*roomLit(h2(seed,49.),awake.y))*mix(vec3(1.,.8,.56),vec3(1.,.93,.86),h2(seed,50.));
+  gEmit+=opening*inside*((indoors*(.42+.58*fres)+sky*shine+glint)*glass+pull*.32);
 }
 
 float graffiti(vec2 p,float seed){
@@ -604,6 +623,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
       vec2 size=ehi-elo;
       vec3 hall=groundRoom(clamp(p-elo,vec2(0.),size),size,seed,word,true);
       paint(hall,a);
+      if (night>0.) hall*=mix(1.,.05,night)+2.6*roomLit(h2(seed,49.),.6)*vec3(1.,.8,.55);
       gEmit+=hall*.61*a;
     }
     paint(gWall*.59,rect(p,vec2(elo.x-.09,0.),vec2(ehi.x+.09,elo.y)));
@@ -663,6 +683,7 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
     gDirt=float((d.w>>17u)&7u)/7.;
     bool flip=((d.w>>20u)&1u)==1u;
     gFlip=flip;
+    gWho=float(d.z&4095u)*.37+float(d.w&255u);
     bool first=((d.w>>21u)&1u)==1u, last=((d.w>>22u)&1u)==1u, bands=((d.w>>23u)&1u)==1u;
     gFamily=int(family);
     gDepth=family==2u?.34:family==1u?.12:.24;

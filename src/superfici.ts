@@ -1,5 +1,5 @@
 import type * as THREE from 'three'
-import { patch } from './ricette.ts'
+import { patch, uniform } from './ricette.ts'
 
 /** The stones of the Corso: `style` picks their size, `uv` are metres along the courses. */
 export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
@@ -78,7 +78,10 @@ export const radial=patch('ciottoli-ad-anello',(material:THREE.MeshLambertMateri
 /** Lines stay one pixel wide, so the cables of a bridge must fade with the distance from its `centre`, or the fan becomes a solid sheet. */
 export const threads=patch('stralli',(material:THREE.LineBasicMaterial,centre:number[])=>{
   material.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.uniforms.night=uniform('notte')
+    shader.fragmentShader='uniform float night;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      // Unlit lines: by night they take the violet of their own spotlights.
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.17,.125,.5),night);
       diffuseColor.a*=min(.6,75./distance(cameraPosition,vec3(${centre.map(v=>v.toFixed(2))})));`)
   }
   // The centre is written in the program.

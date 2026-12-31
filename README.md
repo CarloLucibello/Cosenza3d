@@ -4,6 +4,8 @@ Pilota un drone sopra Cosenza, oppure scendi a terra e cammina per le sue strade
 
 **[Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html)** · [Sito](https://carlolucibello.github.io/cosenza3d-play/) · [Fotografa la città](https://carlolucibello.github.io/cosenza3d-play/fotografa.html)
 
+![Il drone parte sopra la confluenza del Crati e del Busento e vola verso il centro storico](docs/volo/volo.gif)
+
 La città copre circa 23,1 km²: centro storico, Corso Mazzini, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise, Casali e Rende. Terreno, altezze e tetti vengono da un rilievo laser, strade e nomi da OpenStreetMap, i palazzi più noti dalle foto. Le facciate di molte case sono verosimili, non misurate.
 
 ## Comandi

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, prospetti, surface, tileTint, weather } from './materials.ts'
+import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, prospetti, surface, tileTint, weather, distantWindows } from './materials.ts'
 import { dist, random, type Ground, type Obstacle, type Point } from './geo.ts'
 import { sagoma, type IdEdificio } from './edifici.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
@@ -497,7 +497,7 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
   const reach=mobile?220:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
   const cells=[500,250,250/3]
   const near=distanzaRilievi(mobile), sectorsAt=near+(mobile?12:15)
-  const bare=600, remote=material(null,'remote')
+  const bare=600, remote=distantWindows(material(null,'remote'))
   remote.shadowSide=THREE.BackSide
   const reliefReach=mobile?{ask:50,drop:80}:{ask:100,drop:230}
   /**

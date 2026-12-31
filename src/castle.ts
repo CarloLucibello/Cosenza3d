@@ -1,10 +1,11 @@
 import * as THREE from 'three'
 import { type Ground, type Obstacle, type Point, rad } from './geo.ts'
+import { accendi, riflettori } from './lampade.ts'
 import { treadTriangle } from './places/kit.ts'
 import { ali, octagon } from './castle/ali.ts'
 import { attrezzi, C } from './castle/attrezzi.ts'
 import { Batch, type Vec } from './castle/batch.ts'
-import { area, lerp } from './castle/build.ts'
+import { area, lerp, offset } from './castle/build.ts'
 import { corte } from './castle/corte.ts'
 import { alaNord, arcate, east, north, passaggio, portalBack } from './castle/nord.ts'
 import { piazzale } from './castle/piazzale.ts'
@@ -85,7 +86,11 @@ export function addCastle(scene: THREE.Scene,ground: Ground):Obstacle[] {
   ali(k)
   piazzale(k)
   terraces(b,gl,solid,toWorld,base)
-  lamps(b,gl,solid)
+  for (const [x,y,z] of lamps(b,gl,solid)) {
+    const [wx,wz]=toWorld([x,z])
+    accendi('globe',[wx,base+y,wz],{radius:14})
+  }
+  riflettori(offset(plan,2.6).map(toWorld),ground,{step:8,radius:10,strength:.62})
 
   // ---- approach road: cobbles with two dark stripes, low rubble walls, as in the photographs --------------
   function road(line:Point[],width:number,stripe:number,walled:(-1|1)[],wallSkip:(p:Point)=>boolean=()=>false) {

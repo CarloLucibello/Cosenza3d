@@ -35,7 +35,7 @@ Dove andare: [Corso Mazzini](volo/corso-mazzini.jpg) · [Piazza Duomo](volo/piaz
 
 ## Ora del giorno
 
-Tocca il sole o premi **O**, poi sposta il cursore. Il sole segue il percorso reale su Cosenza il 22 aprile. [La confluenza a quattro ore diverse](volo/ora-del-giorno/ore.jpg)
+Si parte alle 18:30, con il sole basso. Tocca il sole o premi **O**, poi sposta il cursore lungo le 24 ore oppure tocca **Alba**, **Giorno**, **Tramonto** o **Notte**. Il sole segue il percorso reale su Cosenza il 22 aprile. Di notte si accendono lampioni, finestre, vetrine, Castello, Duomo e ponte di Calatrava, sotto una luna sempre piena. [Alba, giorno, tramonto e notte](volo/ora-del-giorno/alba-notte.jpg)
 
 ## Sul telefono
 

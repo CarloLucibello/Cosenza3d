@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { glazing, weather } from '../../materials.ts'
 import type { Obstacle } from '../../geo.ts'
+import { accendi } from '../../lampade.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
 import { localPhoto } from '../foto.ts'
@@ -338,6 +339,7 @@ export default {
     for (const [az, r] of [[186, 36], [205, 33], [224, 34], [243, 33], [262, 35], [281, 33], [136, 33], [112, 30]] as P2[]) {
       const p = polar(az, r), g = ground(...p)
       const lamp = frame(...p, az), q = (v: number, y: number) => lamp.p3(0, y, v)
+      accendi('globe', [p[0], g + 4.2, p[1]], { radius: 15 })
       column(kit, 'iron', p, g - .3, g + 5.4, .07, 5)
       bar(kit, 'iron', q(-.6, g + 4.55), q(.6, g + 4.55), .06)
       if (!mobile) for (const s of [-1, 1]) bar(kit, 'iron', q(0, g + 5.4), q(s * .6, g + 4.55), .03)

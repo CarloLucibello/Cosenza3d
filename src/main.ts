@@ -16,6 +16,8 @@ import { haze } from './foschia.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { leafLevels, leafTexture } from './foglie.ts'
+import { lightStreets, streetLamps } from './luci.ts'
+import type { Span } from './lampada.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './map.ts'
 import { work } from './officina.ts'
@@ -244,10 +246,16 @@ async function start() {
   layStreets(roadTables)
   layLanes(streets.header.lanes,streets.streams['long:8'])
   hideSky()
+  lightStreets()
   const materials=readMaterials(index,textures,name=>maps.get(name)!,index.textures)
   const {hour,day}=readTime(query)
   const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
   scene.add(...readLights(index))
+  const lamps=streetLamps(scene,renderer,mobile,async ()=>{
+    const {header:{span},streams}=await worker.read<{span?:Span}>(files.luci)
+    return {words:streams['long:16'],span}
+  })
+  if (query.has('check')) await lamps.ready()
   let range:ReturnType<typeof mountains>|undefined
   const surrounded=far.then(async ([file,land,relief])=>{
     land.colorSpace=THREE.SRGBColorSpace
@@ -300,7 +308,7 @@ async function start() {
       return captureFrame(canvas)
     } catch { return null }
   }
-  const instruments=hud(flight,camera,chart(tile),go,hour,setTime,captureView)
+  const instruments=hud(flight,camera,chart(tile),go,hour,setTime,captureView,day)
   const view=query.get('view')?.split(',').map(Number)
   const at=query.has('t')?Number(query.get('t')):NaN
   const place=query.get('luogo')
@@ -393,6 +401,7 @@ async function start() {
     haze.hazeEye.value=camera.position.y
     range?.update(camera,now,innerHeight*renderer.getPixelRatio(),query.has('check'))
     light(x,z,renderer.shadowMap,now,blocks)
+    lamps.update(camera.position,camera)
     if (now-asked>120) {
       blocks.update(camera.position)
       asked=now

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { skylight } from './foschia.ts'
 
 /** Three times the real size: the camera can then come close without a nearer clipping plane. */
 export const scale=3
@@ -68,6 +69,8 @@ export function quadcopter() {
   }
   const veil=new THREE.Mesh(paint(new THREE.RingGeometry(.012,.13,72,12).rotateX(-Math.PI/2),'#eef3f6',blade),
     new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false,side:THREE.DoubleSide,forceSinglePass:true}))
+  // Unlit, it would shine at night.
+  veil.material.color=skylight.value
   for (const rotor of rotors) rotor.add(veil.clone())
   drone.scale.setScalar(scale)
   return Object.assign(drone,{
