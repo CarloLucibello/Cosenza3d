@@ -116,7 +116,8 @@ async function leggiContributo({ contributo, cartella, riservate, impronte }) {
   const doppioni = notaDoppioni(await filtraInvio(foto, manifest, impronte)), viste = foto.filter(f => !f.esclusaStime)
   const origine = { tipo: 'contributo', contributo: contributo.id, codice: contributo.codice, titolo: contributo.luogo ?? contributo.codice }
   const nota = (messaggio, senzaPosto = false) => invia({ nota: [messaggio, doppioni].filter(Boolean).join(' '), senzaPosto })
-  invia({ riservate: foto.filter(f => f.riservata).map(f => f.sha256), utili: Object.fromEntries(viste.map(f => [f.id, f.sha256])) })
+  const verifiche = manifest.solo_verifica ? foto.filter(f => f.giaLetta === false).map(f => f.id) : undefined
+  invia({ riservate: foto.filter(f => f.riservata).map(f => f.sha256), utili: Object.fromEntries(viste.map(f => [f.id, f.sha256])), verifiche })
   if (!viste.length) return nota('Tutte le foto sono riservate alla verifica.')
   const generico = await muriGenerici()
   fase(`${origine.titolo} · confronto ${viste.length} foto`)

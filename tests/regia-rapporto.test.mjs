@@ -13,11 +13,12 @@ const elenco = [
 ]
 const archiviati = () => ({
   uscita: { letto: true, utili: { uno: 'a', due: 'b', tre: 'c', ottava: 'd' } },
-  controllo: { letto: true }, 'in-coda': { letto: true },
+  controllo: { letto: true, verifiche: ['quattro'] }, 'in-coda': { letto: true, verifiche: ['cinque'] },
 })
 const originale = {
   id: 'lettura', foto: 'uno', fotoLavoro: ['uno', 'due'], sagoma: '543f4a9de3ed4555-0:4', lato: 2,
   origine: { tipo: 'contributo', contributo: 'uscita' }, fiducia: 'alta', serie: true,
+  muro: { alto: 4 },
   piani: [{}, {}, {}], aperture: [{ tipo: 'W' }, { tipo: 'B' }], angoli: [[100, 90]], file: '/privato/foto.jpg',
 }
 const chiave = originale.sagoma + '/2'
@@ -62,7 +63,7 @@ test('il rapporto distingue i lati in pianta, quelli ripresi, le proposte e i ri
 })
 
 test('il primo tentativo non si sostituisce scegliendo una lettura migliore', () => {
-  for (const modifica of [{ lato: 1 }, { piani: [] }, { angoli: [[110, 93]] }, { aperture: [] }]) {
+  for (const modifica of [{ lato: 1 }, { muro: { alto: 4.1 } }, { piani: [] }, { angoli: [[110, 93]] }, { aperture: [] }]) {
     const stato = dati()
     aggiungi(stato)
     const m = stato.muri.lettura, nuovo = { ...m, ...modifica }
@@ -98,6 +99,10 @@ test('nessun credito senza lavoro e conferma indipendenti, anche dopo il ritiro 
     { corrette: null, leggibili: null }, { corrette: 0, leggibili: 0 }, { corrette: 3, leggibili: 3 },
   ]) assert.ok(registraEsito(stato, elenco, { ...esito, ...extra }))
   assert.equal(registraEsito(stato, elenco, esito), undefined)
+  stato.contributi.controllo.verifiche = []
+  assert.equal(rapporto(stato, elenco).totale.primo, 0)
+  assert.ok(registraEsito(stato, elenco, esito))
+  stato.contributi.controllo.verifiche.push('quattro')
   for (const fonte of ['uscita', 'controllo']) {
     const r = rapporto(stato, elenco.filter(c => c.id !== fonte))
     assert.equal(r.totale.primo, 0)
@@ -122,4 +127,8 @@ test('una nuova verifica dopo il ritiro conserva la prima lettura del solo piano
   assert.equal(risultato.totale.primo, 1)
   assert.equal(risultato.righe[0].prima.terra, 2)
   assert.equal(risultato.righe[0].prima.piani, 0)
+  const m = stato.muri.lettura
+  registraDecisione(stato, m, { ...m, letturaBassa: undefined }, 1000)
+  assert.equal(rapporto(stato, nuovo).totale.primo, 0)
+  assert.ok(registraEsito(stato, nuovo, { ...esito, verifica: 'cinque' }))
 })

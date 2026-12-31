@@ -167,6 +167,7 @@ async function prova(nome, opzioni) {
     const mostra = page.getByRole('button', { name: /Mostra 1 foto.*Via Riservata/ })
     await tocca(mostra)
     await page.getByText('Solo verifica', { exact: true }).waitFor()
+    await page.getByText('C3D-00000004 · foto 1', { exact: true }).waitFor()
     assert.equal(await vista.count(), 0)
     await page.waitForFunction(() => document.querySelector('.scena > img').naturalWidth > 0)
     assert.equal(await pianta.count(), 0)

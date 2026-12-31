@@ -95,6 +95,15 @@ test('una copia di verifica già eliminata resta esclusa e le raffiche contano u
   const nuovaAdige = aggiungi('adige-ancora', riduci(adige, ritaglio))
   assert.deepEqual(await filtraInvio([nuovaAdige], { id: 'terza-serie', foto: [{}] }, file), { copie: 0, raffiche: 0, riservate: 0, precedenti: 1 })
   assert.equal(nuovaAdige.esclusaStime, false)
+
+  const verifica = [aggiungi('verifica-vergini', riduci(vergini, stretto), 'verifica'),
+    aggiungi('verifica-adige', riduci(adige, piena), 'verifica'), aggiungi('verifica-gaetano', riduci(gaetano, piena), 'verifica')]
+  assert.ok(foto.every(f => f.sha256 !== verifica[0].sha256))
+  await filtraInvio(verifica, { id: 'uscita-di-controllo', foto: [{}, {}, {}] }, file)
+  assert.deepEqual(verifica.map(f => f.giaLetta), [true, true, false])
+  const ripetuta = aggiungi('verifica-adige-bis', riduci(adige, piena), 'verifica')
+  await filtraInvio([ripetuta], { id: 'altra-verifica', foto: [{}] }, file)
+  assert.equal(ripetuta.giaLetta, true)
 })
 
 test('una copia più ampia esclude i reinvii identici senza allargare la vista riservata', async t => {

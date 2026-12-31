@@ -207,10 +207,12 @@ export function paginaFoto(ctx) {
       Object.entries(VISTE).map(([value, testo]) => h('option', { value }, testo)))
     const tipo = h('label', { class: 'catalogo' }, 'Vista della foto', vista)
     const riservata = h('p', { class: 'tenue' }, 'Scatto riservato alla verifica, escluso dal catalogo.')
+    const numeroFoto = h('strong', {})
     const mostra = i => {
       mostrata = (i + c.foto.length) % c.foto.length
       immagine.src = `/api/contributi/${c.id}/foto/${c.foto[mostrata]}`
       immagine.alt = `Foto ${mostrata + 1} di ${c.foto.length}`
+      numeroFoto.textContent = c.codice + ' · foto ' + (mostrata + 1)
       ;[...pellicola.children].forEach((b, k) => b.setAttribute('aria-pressed', String(k === mostrata)))
       pellicola.children[mostrata]?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
       originale.href = immagine.src + '/originale'
@@ -245,7 +247,10 @@ export function paginaFoto(ctx) {
         c.nota && h('p', { class: 'errore' }, c.nota),
         raccolta.archivio && h('p', { class: 'errore' }, `L’archivio delle foto è pieno al ${raccolta.archivio}%.`),
         collegamenti.length > 0 && h('p', { class: 'collegamenti' }, ...collegamenti),
-        c.solo_verifica ? h('button', { type: 'button', onclick: () => { verificaAperta = null; disegna() } }, 'Nascondi le foto di verifica') : c.foto.length > 0 && [tipo, riservata, luogo],
+        c.solo_verifica ? [
+          numeroFoto, h('p', { class: 'tenue' }, 'Prima di approvare annota codice, numero della foto, esito e misure per ogni lato. Dopo l’approvazione le anteprime spariscono.'),
+          h('button', { type: 'button', onclick: () => { verificaAperta = null; disegna() } }, 'Nascondi le foto di verifica'),
+        ] : c.foto.length > 0 && [tipo, riservata, luogo],
         attesa, !c.solo_verifica && archivio()),
       h('div', { class: 'azioni' }, revisione ? indietro : h('button', { type: 'button', title: 'Respingi tutto l’invio (R)', onclick: () => valuta(c, 'respinto') }, 'Respingi'), approva)))
     ctx.mostra(banco)

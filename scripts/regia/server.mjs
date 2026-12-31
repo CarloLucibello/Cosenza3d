@@ -110,6 +110,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
           if (m.letta) stato.letti.push(m.letta)
           if (m.riservate) stato.riservate = [...new Set([...stato.riservate, ...m.riservate])]
           if (m.utili && scheda) scheda.utili = m.utili
+          if (m.verifiche && scheda) scheda.verifiche = m.verifiche
           if (m.nota) Object.assign(scheda, { nota: m.nota, senzaPosto: !!m.senzaPosto })
           if (m.muro || m.letta || m.riservate || m.nota) { graduatoria = null; deposito.salva() }
           if (m.fine) finito = true

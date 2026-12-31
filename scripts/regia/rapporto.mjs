@@ -28,7 +28,7 @@ export function registraDecisione(stato, m, prossima, tempoMs) {
   for (const r of Object.values(stato.prova ?? {})) {
     if (r.prima?.id !== m.id) continue
     if (Number.isFinite(tempoMs) && tempoMs > 0) r.tempoMs = (r.tempoMs ?? 0) + tempoMs
-    if (!prossima || ['sagoma', 'lato', 'angoli', 'piani', 'aperture'].some(k => !isDeepStrictEqual(m[k], prossima[k])))
+    if (!prossima || ['sagoma', 'lato', 'muro', 'angoli', 'piani', 'aperture', 'letturaBassa'].some(k => !isDeepStrictEqual(m[k], prossima[k])))
       r.ritoccata = true
     if (r.ritoccata) delete r.giudizio
   }
@@ -41,8 +41,9 @@ function fonti(stato, elenco) {
     if (c.stato !== 'approvato' || !scheda?.letto) continue
     for (const [i, id] of c.foto.entries()) {
       const foto = { id, codice: c.codice, numero: i + 1 }
-      if (c.solo_verifica) verifica.push(foto)
-      else if (!c.riservate?.includes(id) && scheda.utili?.[id] && !riservate.has(scheda.utili[id])) lavoro.push(foto)
+      if (c.solo_verifica) {
+        if (scheda.verifiche?.includes(id)) verifica.push(foto)
+      } else if (!c.riservate?.includes(id) && scheda.utili?.[id] && !riservate.has(scheda.utili[id])) lavoro.push(foto)
     }
   }
   return { lavoro, verifica }
