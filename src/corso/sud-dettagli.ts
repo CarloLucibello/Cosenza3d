@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import type { Ground } from '../geo.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import sud from './sud.ts'
+import { rise } from './palazzo.ts'
 import type { Palazzo, Side } from './types.ts'
 
 // What the facade generator cannot draw: fins, canopies, blades, patches of brick, a mast. Heights are above the street level of each palazzo.
@@ -24,7 +25,7 @@ const front = (p: Palazzo, ground: Ground, blank = false) => {
   const [i] = Object.entries(p.sides ?? {}).find(([, s]) => !!(s.blank || s.rear) === blank)!
   return wall(p, Number(i), ground)
 }
-const top = (p: Palazzo) => p.ground + p.floors * p.floor
+export const top = (p: Palazzo) => p.ground + rise(p)
 
 /** Box set against a wall: along s0..s1, out o0..o1, height y0..y1. */
 export function box(k: Kit, m: string, w: Wall, s0: number, s1: number, o0: number, o1: number, y0: number, y1: number) {
@@ -47,17 +48,18 @@ export function blade(k: Kit, m: string, w: Wall, s: number, t: number, profile:
 }
 
 /** Middle of every bay of a row, with its letter. */
-function bays(w: Wall, row: string, widths = [...row].map(() => 1)) {
+function bays(w: Wall, row: string, widths = [...row].map(() => 1), length = w.length) {
   const total = widths.reduce((t, x) => t + x, 0)
   let s = 0
-  return [...row].map((kind, i) => { const a = s; s += widths[i] * w.length / total; return { kind, middle: (a + s) / 2 } })
+  return [...row].map((kind, i) => { const a = s; s += widths[i] * length / total; return { kind, middle: (a + s) / 2 } })
 }
 
-export function shopBays(w: Wall, side: Side) {
-  return bays(w, side.shops!, side.shopWidths).map(({ kind, middle }, i) => {
-    const half = side.shopOpenings![i] / 2
-    return { kind, middle, left: middle - half, right: middle + half }
-  }).filter(b => b.kind !== '.')
+export function shopBays(w: Wall, side: Side, length = w.length) {
+  return bays(w, side.shops!, side.shopWidths, length).flatMap(({ kind, middle }, i) => {
+    const width = side.shopOpenings?.[i]
+    if (kind === '.' || !width) return []
+    return [{ kind, middle, left: middle - width / 2, right: middle + width / 2 }]
+  })
 }
 
 /** Flat panel on a wall. */
@@ -106,22 +108,24 @@ export function dettagli(ground: Ground, mobile = false) {
     }
   }
 
-  // Banca Intesa Sanpaolo: two floors of glass behind white fins every 1.5 m, grey band above the shopfronts, dark plinth.
-  {
-    const p = find('Banca Intesa'), w = front(p, ground), bays = 16
-    const y0 = p.ground + .15, y1 = p.ground + 2 * p.floor
-    panel(k, 'glass', w, [[0, y0], [w.length, y0], [w.length, y1], [0, y1]], .07)
-    for (let i = 0; i <= bays; i++) {
-      const s = i * w.length / bays
-      blade(k, 'white', w, s, .12, [[0, y0], [.4, y0], [.4, y1], [0, y1]])
+  // The two volumes have slightly different ground levels but share one ribbon of glass.
+  const bank = find('Banca Intesa'), corner = find('Banca Intesa Sanpaolo (lame bianche) (corpo 2)')
+  const sill = bank.ground + .32 + wall(bank, 1, ground).level
+  for (const [p, i, bays] of [[bank, 1, 12], [corner, 2, 4], [corner, 3, 5]] as const) {
+    const w = wall(p, i, ground), y0 = sill - w.level, y1 = y0 + 3.9
+    panel(k, 'glass', w, [[0, y0], [w.length, y0], [w.length, y1], [0, y1]], .12)
+    for (let j = i === 2 ? 1 : 0; j <= bays; j++) {
+      const s = j * w.length / bays
+      blade(k, 'white', w, s, .16, [[0, y0], [.58, y0], [.58, y1], [0, y1]])
     }
-    box(k, 'grey', w, 0, w.length, 0, .45, p.ground - .7, p.ground + .15)
-    box(k, 'grey', w, 0, w.length, 0, .14, 0, .5)
+    for (const y of [y0 + .28, y1 - .9]) box(k, 'rails', w, 0, w.length, .12, .18, y, y + .09)
+    for (const y of [y0, y1]) box(k, 'white', w, 0, w.length, 0, .62, y - .12, y + .04)
+    box(k, 'grey', w, 0, w.length, 0, .45, y0 - 1.18, y0 - .41)
   }
 
   // Palazzo giallo: cream piers between the columns of balconies, white canopies over the top ones.
   {
-    const p = find('giallo con logge, Corso'), w = wall(p, 0, ground), e = top(p)
+    const p = find('giallo con logge, Corso'), w = wall(p, 0, ground), e = p.ground + p.floors * p.floor
     const middles = bays(w, p.sides![0].rows![0], p.sides![0].bayWidths).filter(b => b.kind === 'B').map(b => b.middle)
     for (const s of [...middles.map(c => c - 2.22), middles.at(-1)! + 2.22]) box(k, 'cream', w, s - .62, s + .62, 0, .42, p.ground, e - .1)
     for (const c of middles) box(k, 'white', w, c - 1.75, c + 1.75, 0, 1.5, e - .1, e + .12)
@@ -150,19 +154,18 @@ export function dettagli(ground: Ground, mobile = false) {
 
   // Soletta bianca: two cages of concrete in front of the balconies, a sail-shaped blade per floor at both ends.
   {
-    const p = find('Soletta bianca'), w = wall(p, 5, ground), e = top(p), widths = p.sides![5].bayWidths!
-    const edges = widths.reduce((t, x) => [...t, t.at(-1)! + x * w.length / 50.96], [0])
-    for (const [first, last] of [[3, 6], [10, 13]]) {
+    const p = find('Soletta bianca'), e = top(p)
+    for (const [side, first, last] of [[5, 3, 6], [5, 10, 13], [6, 2, 4], [6, 7, 9]]) {
+      const w = wall(p, side, ground), widths = p.sides![side].bayWidths!
+      const total = widths.reduce((a, b) => a + b)
+      const edges = widths.reduce((t, x) => [...t, t.at(-1)! + x * w.length / total], [0])
       for (const i of [first, last]) for (let f = 0; f < p.floors; f++) {
         const y = p.ground + f * p.floor
-        blade(k, 'concrete', w, edges[i], .28, [[.25, y - .16], [1.32, y - .16], [1.32, y + p.floor - .16], [.8, y + p.floor - .16], [.25, y + 1.05]])
+        blade(k, 'concrete', w, edges[i], .2, [[.25, y - .16], [1.32, y - .16], [1.32, y + p.floor - .16], [.8, y + p.floor - .16], [.25, y + 1.05]])
       }
-      for (let i = first + 1; i < last; i++) box(k, 'concrete', w, edges[i] - .17, edges[i] + .17, 1.02, 1.32, p.ground - .16, e)
+      for (let i = first + 1; i < last; i++) box(k, 'concrete', w, edges[i] - .12, edges[i] + .12, 1.02, 1.32, p.ground - .16, e)
       box(k, 'concrete', w, edges[first] - .14, edges[last] + .14, 0, 1.36, e - .16, e + .12)
     }
-    // The shop on the corner: a green board on the blind flank.
-    const south = wall(p, 6, ground)
-    panel(k, 'green', south, [[1.4, 3.35], [5, 3.35], [5, 3.95], [1.4, 3.95]], .09)
   }
 
   // Casa di mattoni: sandy masonry on the flank, an exposed brick patch near the corner.
@@ -186,16 +189,6 @@ export function dettagli(ground: Ground, mobile = false) {
     for (let i = 0; i < 3; i++) {
       const a = i * 2.094, du = Math.cos(a) * .55, dv = Math.sin(a) * .55
       box(k, 'white', w, s + du - .28, s + du + .28, out + dv - .09, out + dv + .09, e + 3.6, e + 6.4)
-    }
-  }
-
-  // Palazzo bianco d'angolo: green undersides of the balconies of the second floor.
-  {
-    const p = find('Palazzo bianco'), w = wall({ ...p, ring: [p.ring[1], p.ring[3], p.ring[4], p.ring[0]] }, 0, ground), n = p.sides![1].rows![0].length
-    const bay = w.length / n, y = p.ground + p.floor - .145, half = Math.min(1.25, bay * .44)
-    for (let i = 0; i < n; i++) {
-      const c = (i + .5) * bay
-      k.face('green', [0, -1, 0], w.at(c - half, .02, y), w.at(c + half, .02, y), w.at(c + half, 1.03, y), w.at(c - half, 1.03, y))
     }
   }
 
@@ -274,13 +267,12 @@ export function dettagli(ground: Ground, mobile = false) {
     zoccolo: paint(0xb3a998, 'smooth'),
     white: paint(0xf2f3ef, 'smooth'),
     cream: paint(0xe9e1cb),
-    concrete: paint(0xdcdad2),
+    concrete: paint(0xf3f4f5, 'smooth'),
     rails: paint(0xc3c4bf, 'smooth'),
     door: paint(0x4d4a45, 'smooth'),
     flue: paint(0xaeb4b8, 'smooth'),
     grey: paint(0x8d9194, 'smooth'),
     brick: paint(0xb4714f),
-    glass: paint(0xa9bcc1, 'smooth'),
-    green: paint(0x2f7a55, 'smooth'),
+    glass: paint(0x73a6bd, 'smooth'),
   })
 }

@@ -35,7 +35,9 @@ Se sei a Cosenza, **Localizzami a piedi** ti fa partire da dove sei, o da un pun
 
 Dove andare: [Corso Mazzini](volo/corso-mazzini.jpg) · [Piazza Duomo](volo/piazza.jpg) · [Castello](volo/corte.jpg) · [Città 2000](volo/citta-2000.jpg) · [via degli Stadi](volo/via-degli-stadi.jpg) · [stadio Marulla](volo/marulla.jpg) · [Vaglio Lise](volo/vaglio-lise.jpg) · [Rende](volo/rende.jpg) · [cimitero](volo/cimitero.jpg)
 
-Per una passeggiata serale su **Corso Mazzini**, cerca la casa rosa dai balconi in ferro e la tenda del Bulldog vicino a Viale Trieste. Da **via Isonzo** sali la scalinata dei Due Leoni fino ai tavolini del Foor Nada. Dopo il tramonto si accendono i fili di lampadine rosse.
+Per una passeggiata serale su **Corso Mazzini**, cerca la casa rosa dai balconi in ferro e la tenda del Bulldog vicino a Viale Trieste. Prosegui verso nord oltre via Piave. All’altezza di via Livenza guarda la fascia di vetro azzurro della banca. Poco più avanti, ai lati di [via Isonzo](volo/corso-isonzo-dopo.jpg), trovi il portone ad arco fra le vetrine e la casa chiara con le persiane scure. Superata la libreria, cerca la lunetta in ferro del [civico 104](volo/corso-104-dopo.jpg). Di fronte, sopra i tavolini di Le Plaisir, due balconi girano l’angolo con via Adige.
+
+Da **via Isonzo** sali la scalinata dei Due Leoni fino ai tavolini del Foor Nada. Dopo il tramonto si accendono i fili di lampadine rosse.
 
 ## Ora del giorno
 

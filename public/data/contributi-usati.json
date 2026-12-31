@@ -19,5 +19,19 @@
     "novita": "ridisegnare i balconi e gli ingressi della casa rosa su Corso Mazzini, la facciata del Bulldog e le vetrine accanto",
     "vista": [-291.2, 233, -587.7, 299, 11],
     "a_piedi": true
+  },
+  {
+    "codice": "C3D-FD1F71F3",
+    "elementi": ["corso-sud", "corso-arredo"],
+    "novita": "ricostruire il portone del 104 e le vetrine di Corso Mazzini, i balconi sopra Le Plaisir e i tavolini sui due lati del Corso",
+    "vista": [-368.87, 232.8, -775.27, 68, 10],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-8B803D54",
+    "elementi": ["corso-sud", "corso-arredo"],
+    "novita": "ridisegnare le case ai due angoli di via Isonzo, le vetrine di Corso Mazzini fino a via Piave e la fascia di vetro della banca all’angolo con via Livenza",
+    "vista": [-339, 232.9, -702, 227, 14],
+    "a_piedi": true
   }
 ]

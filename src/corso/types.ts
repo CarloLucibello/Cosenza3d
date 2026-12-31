@@ -26,7 +26,7 @@ export type Look = {
   paneRows?: number                         // panes stacked over the full height of each leaf
   blind?: string                            // colour of the roller blinds
   hood?: boolean                            // moulding above the windows
-  rail?: 'iron' | 'bars' | 'stone' | 'solid' | 'glass'
+  rail?: 'iron' | 'bars' | 'horizontal' | 'stone' | 'solid' | 'glass'
   railColor?: string
   railBase?: { height: number, color: string, ends?: boolean } // solid parapet under the railing, on the short sides only with `ends`
   awning?: string | null                    // shop awnings
@@ -69,6 +69,7 @@ export type Side = Partial<Look> & {
   shopAwnings?: (string | null)[]           // cloth over each opening of `shops` ('.' left out), null for none; without it a few at random in a shopping street
   shopAwningsRolled?: boolean               // the cloths are rolled up on their tube against the wall: only the valance hangs
   trade?: number                            // the shop of this side, by number in `SIGN`, without a turn: the shops after it keep theirs
+  skipShops?: number                        // generic shops replaced by hand, to keep the displays farther down the street
   openingWidths?: number[]                  // upper-floor opening widths in metres
   shopOpenings?: number[]                   // the same for the ground floor, 0 or missing for the usual width; F has a surround of up to .26 m more on each side
   rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed), 5–9 close hinged shutters

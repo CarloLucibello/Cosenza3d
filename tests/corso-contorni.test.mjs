@@ -6,7 +6,7 @@ import centro from '../src/corso/centro.ts'
 import nord from '../src/corso/nord.ts'
 import { palazzi as model } from '../src/corso/palazzo.ts'
 import { LAMPS } from '../src/corso/arredo.ts'
-import { find, wall } from '../src/corso/sud-dettagli.ts'
+import { find, top, wall } from '../src/corso/sud-dettagli.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
@@ -45,14 +45,23 @@ test('I contorni divisi lungo il LiDAR hanno lati di almeno 1 m, la stessa area 
   }
 })
 
-test('Fra il Bulldog e la casa rosa le lampade lasciano libere vetrine, portoni e serrande', () => {
+test('Sul Corso le lampade lasciano libere vetrine, portoni e serrande', () => {
   const ground = () => 231.45, yellow = find('Casa gialla'), pink = find('Casa rosa')
-  const { object } = model([{ replace: [], palazzi: [yellow, pink] }], ground, false, false, undefined, { signs: false })
+  const ochre = find('Casa ocra'), corner = find('Casa rosa ad angolo')
+  const south = find('Casa di mattoni'), north = find('Casa verde chiaro'), white = find('Palazzo bianco con balconi')
+  const slab = find('Soletta bianca'), gold = find('Palazzo giallo con logge')
+  const palazzi = [yellow, pink, ochre, corner, south, north, white, slab, gold]
+  const { object } = model([{ replace: [], palazzi }], ground, false, false, undefined, { signs: false })
   object.updateMatrixWorld(true)
-  for (const [body, side, count, windows, eave] of [[yellow, 0, 4, 6, 14.3], [pink, 0, 7, 8, 16.21], [pink, 3, 2, 2, 16.21]]) {
+  for (const [body, side, count, windows, eave, first = side] of [
+    [yellow, 0, 4, 6, 14.3], [pink, 0, 7, 8, 16.21], [pink, 3, 2, 2, 16.21],
+    [ochre, 0, 4, 5, 16.85], [corner, 0, 2, 6, 13.99],
+    [south, 1, 4, 5, 14.5], [north, 1, 4, 5, 12.9], [white, 1, 2, 8, 13], [white, 2, 3, 8, 13, 1],
+    [slab, 5, 3, 12, 22.75], [gold, 0, 3, 4, 16.45],
+  ]) {
     const w = wall(body, side, ground), [x0, , z0] = w.at(0, 0, 0), [nx, nz] = w.n
-    assert.ok(Math.abs(body.ground + body.floors * body.floor - eave) < .001)
-    assert.equal(body.sides[side].rows[0].replaceAll('.', '').length, windows)
+    assert.ok(Math.abs(top(body) - eave) < .001)
+    assert.equal(body.sides[first].rows[0].replace(/[.-]/g, '').length, windows)
     const lamps = LAMPS.filter(([x, z]) => {
       const s = (x - x0) * w.d[0] + (z - z0) * w.d[1]
       return s > 0 && s < w.length && Math.abs((x - x0) * nx + (z - z0) * nz) < .1
@@ -62,6 +71,23 @@ test('Fra il Bulldog e la casa rosa le lampade lasciano libere vetrine, portoni 
       const ray = new Raycaster(new Vector3(x + nx, w.level + 2.45, z + nz), new Vector3(-nx, 0, -nz))
       const hit = ray.intersectObject(object, true)[0]
       assert.ok(hit && Math.abs(hit.distance - 1) < .08, [x, z].join(', '))
+    }
+  }
+})
+
+test('I due balconi sopra la pasticceria girano in via Adige senza interruzioni', () => {
+  const body = find('Casa rosa ad angolo'), ground = () => 0
+  const w = wall(body, 0, ground), side = wall(body, 1, ground)
+  assert.equal(body.floors, 2)
+  for (const mobile of [false, true]) {
+    const { object } = model([{ replace: [], palazzi: [body] }], ground, mobile)
+    object.updateMatrixWorld(true)
+    for (const y of [body.ground, body.ground + body.floor]) {
+      for (const [face, s] of [[w, w.length - 2], [w, w.length + .45], [side, 2]]) {
+        const ray = new Raycaster(new Vector3(...face.at(s, .45, y + .3)), new Vector3(0, -1, 0))
+        const hit = ray.intersectObject(object, true)[0]
+        assert.ok(hit && Math.abs(hit.point.y - y - .02) < .001)
+      }
     }
   }
 })

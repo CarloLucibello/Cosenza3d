@@ -1,7 +1,11 @@
+import * as THREE from 'three'
+import { joinModels } from '../join.ts'
 import type { Place } from '../places.ts'
 import { palazzi } from '../corso/palazzo.ts'
 import { dettagli } from '../corso/sud-dettagli.ts'
 import { negozi } from '../corso/negozi.ts'
+import { adige } from '../corso/adige.ts'
+import { conforti } from '../corso/conforti.ts'
 import sud from '../corso/sud.ts'
 
 export default {
@@ -12,6 +16,12 @@ export default {
     const model = palazzi([sud], ground, mobile, false, undefined, { signs: false, firstShop: 4 })
     const shops = negozi(ground, mobile)
     model.object.add(dettagli(ground, mobile), shops.object)
+    for (const storefronts of [adige(ground, mobile), conforti(ground, mobile)]) {
+      const block = new THREE.Group().add(storefronts)
+      joinModels(block)
+      block.traverse(o => { if (o instanceof THREE.Mesh) o.userData.range = mobile ? 100 : 400 })
+      model.object.add(block)
+    }
     model.obstacles.push(...shops.obstacles)
     return model
   },
