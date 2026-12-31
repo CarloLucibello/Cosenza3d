@@ -1,0 +1,336 @@
+{
+  "id": "san-francesco-paola",
+  "controllo": [],
+  "foto": [
+    {
+      "id": "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg",
+      "sha256": "6f3357bdef65821130923d53f58aa2b261ee91f7ce1920b2275b19b030a83e58",
+      "size": [960, 720],
+      "posa": { "centro": true, "occhio": null },
+      "camera": { "pose": [-4.68, 234.31, -263.86, 52.1, -2], "fov": 19.45, "roll": -1.01, "centro": [0.5, 1.327] }
+    },
+    {
+      "id": "chiesa-di-san-francesco-di-paola-cosenza-01",
+      "sha256": "5ea08a5b25f5819e77869c56f844e5165a20e8a06535dc43f7b9527ee521a617",
+      "size": [1280, 960],
+      "posa": { "fov": 13.36, "occhio": null },
+      "camera": { "pose": [-104.82, 239.28, -227.9, 62.45, 4.91], "fov": 13.36, "roll": -0.7 }
+    },
+    {
+      "id": "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg",
+      "sha256": "be0816f2d1bc43e403ae4d106d104919c45fb69a40fc8517f5473ec9a62e1c4b",
+      "size": [960, 1487],
+      "posa": { "centro": true },
+      "camera": { "pose": [111.88, 248.6, -295.29, 317.23, -2.71], "fov": 57.9, "roll": -0.28, "centro": [0.5, 0.747] }
+    },
+    {
+      "id": "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg",
+      "sha256": "4a1ddf2c0293c1073878a6d8a2b58bc98591e637918dee170c1019b2dc3859f6",
+      "size": [960, 1245],
+      "posa": { "fov": 63.9 },
+      "camera": { "pose": [81.52, 245.94, -288.71, 16.08, 23.07], "fov": 63.9, "roll": -1.08 }
+    },
+    {
+      "id": "chiesa-di-san-francesco-di-paola-cosenza-05",
+      "sha256": "15639c2a927a364f87d2f7c597087b8b1e8648c1e1053b398952533ff4b0246f",
+      "size": [1280, 1707],
+      "posa": { "fov": 69.2 },
+      "camera": { "pose": [92.77, 246.91, -308.71, 357.6, 14.09], "fov": 69.2, "roll": -0.01 }
+    }
+  ],
+  "muri": {
+    "torreS": { "da": [80.3, -316.1], "a": [85.4, -316.2] },
+    "torreO": { "da": [80, -322.5], "a": [80.3, -316.1] },
+    "salvatore": { "da": [104, -316.1], "a": [108, -316.1] },
+    "naveO": { "da": [84.17, -351.2], "a": [85.86, -321] },
+    "blocco": { "da": [83.4, -367.3], "a": [84.12, -351.2] },
+    "cappella": { "da": [77.6, -343.6], "a": [79.35, -322.4] },
+    "fronte": { "da": [85.4, -316.2], "a": [99.4, -316.4] }
+  },
+  "punti": [
+    {
+      "nome": "corda, spigolo",
+      "muro": "torreS",
+      "s": "inizio",
+      "y": "corda",
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [706, 500],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [798, 570],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [146.5, 905.6],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [137.5, 795]
+      }
+    },
+    {
+      "nome": "corda, a nord",
+      "muro": "torreO",
+      "s": "inizio",
+      "y": "corda",
+      "pixel": { "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [588, 512], "chiesa-di-san-francesco-di-paola-cosenza-01": [668, 578] }
+    },
+    {
+      "nome": "corda, a est",
+      "muro": "torreS",
+      "s": "fine",
+      "y": "corda",
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [757, 508],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [826, 576],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [350, 803.3]
+      }
+    },
+    {
+      "nome": "finestra della torre",
+      "muro": "torreS",
+      "s": "ft",
+      "y": "ft",
+      "out": -0.3,
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [731, 398],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [811, 476],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [200.8, 720.4],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [260.8, 634.2]
+      }
+    },
+    {
+      "nome": "nicchia della torre",
+      "muro": "torreS",
+      "s": "nt",
+      "y": "nt",
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [732, 533],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [811, 603],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [201.6, 965.6],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [247.5, 861.7]
+      }
+    },
+    {
+      "nome": "finestra ovest",
+      "muro": "torreO",
+      "y": "ft",
+      "out": -0.3,
+      "uso": "verifica",
+      "pixel": { "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [647, 398], "chiesa-di-san-francesco-di-paola-cosenza-01": [732, 475] }
+    },
+    {
+      "nome": "charitas",
+      "muro": "fronte",
+      "s": "ch",
+      "y": "ch",
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [827, 352],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [884, 416],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [475.6, 436.5],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [564.2, 542.5]
+      }
+    },
+    {
+      "nome": "vetrata a",
+      "muro": "fronte",
+      "s": "v0",
+      "y": "v1",
+      "out": -0.3,
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [814, 386],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [873.5, 447],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [457.5, 552.5],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [534.2, 599.2]
+      }
+    },
+    {
+      "nome": "vetrata b",
+      "muro": "fronte",
+      "s": "v2",
+      "y": "v1",
+      "out": -0.3,
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [826.5, 392],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [882.5, 450.5],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [520.1, 535.3],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [588.3, 605]
+      }
+    },
+    {
+      "nome": "vetrata c",
+      "muro": "fronte",
+      "s": "v0",
+      "y": "v3",
+      "out": -0.3,
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [814, 459],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [873.5, 519],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [457.5, 724.5],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [537.5, 709.2]
+      }
+    },
+    {
+      "nome": "vetrata d",
+      "muro": "fronte",
+      "s": "v2",
+      "y": "v3",
+      "out": -0.3,
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [826.5, 465],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [882.5, 522],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [520.1, 716.3],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [593.3, 713.3]
+      }
+    },
+    {
+      "nome": "spigolo destro, capitelli",
+      "muro": "fronte",
+      "s": "fine",
+      "y": "cap2",
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [887, 350],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [934, 398],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [765.3, 230.8],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [746.7, 534.2]
+      }
+    },
+    {
+      "nome": "spigolo sinistro, capitelli",
+      "muro": "fronte",
+      "s": "inizio",
+      "y": "cap2",
+      "pixel": {
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [260.8, 469.4],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [360.8, 480.8],
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [763, 295]
+      }
+    },
+    {
+      "nome": "spigolo destro, abachi",
+      "muro": "fronte",
+      "s": "fine",
+      "y": "ab1",
+      "pixel": {
+        "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [887, 547],
+        "chiesa-di-san-francesco-di-paola-cosenza-01": [936, 588],
+        "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [770.2, 854.6],
+        "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [786.7, 833.3]
+      }
+    },
+    {
+      "nome": "soglia",
+      "muro": "fronte",
+      "y": 244.85,
+      "pixel": { "francesco-paola-cosenza-san-francesco-di-paola-esterno-facciata-01-jpg": [472.3, 1222.4], "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [587.5, 1090] }
+    },
+    {
+      "nome": "porta a",
+      "muro": "fronte",
+      "s": "d0",
+      "y": "d1",
+      "out": -0.4,
+      "pixel": { "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [540, 907.5], "chiesa-di-san-francesco-di-paola-cosenza-05": [464.8, 757.9] }
+    },
+    {
+      "nome": "porta b",
+      "muro": "fronte",
+      "s": "d2",
+      "y": "d1",
+      "out": -0.4,
+      "pixel": { "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [626.7, 913.3], "chiesa-di-san-francesco-di-paola-cosenza-05": [859.6, 752.6] }
+    },
+    {
+      "nome": "porta c",
+      "muro": "fronte",
+      "s": "d0",
+      "y": 244.85,
+      "out": -0.4,
+      "pixel": { "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [549.2, 1088.3], "chiesa-di-san-francesco-di-paola-cosenza-05": [438, 1526] }
+    },
+    { "nome": "porta d", "muro": "fronte", "s": "d2", "y": 244.85, "out": -0.4, "pixel": { "chiesa-di-san-francesco-di-paola-cosenza-05": [890, 1526] } },
+    { "nome": "abaco a", "muro": "fronte", "y": "ab1", "out": 0.42, "pixel": { "chiesa-di-san-francesco-di-paola-cosenza-05": [421.6, 377] } },
+    { "nome": "abaco b", "muro": "fronte", "y": "ab1", "out": 0.42, "pixel": { "chiesa-di-san-francesco-di-paola-cosenza-05": [895, 368] } },
+    {
+      "nome": "gronda della navata, nord",
+      "muro": "naveO",
+      "s": "inizio",
+      "y": 262.5,
+      "out": 0.35,
+      "pixel": { "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [219, 404], "chiesa-di-san-francesco-di-paola-cosenza-01": [240, 415] }
+    },
+    {
+      "nome": "gronda della navata",
+      "muro": "naveO",
+      "y": 262.5,
+      "out": 0.35,
+      "uso": "verifica",
+      "pixel": { "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [420, 366.5], "chiesa-di-san-francesco-di-paola-cosenza-01": [450, 404] }
+    },
+    {
+      "nome": "gronda del blocco nord",
+      "muro": "blocco",
+      "y": 260.4,
+      "out": 0.4,
+      "uso": "verifica",
+      "pixel": { "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [100, 464.5], "chiesa-di-san-francesco-di-paola-cosenza-01": [100, 465] }
+    },
+    {
+      "nome": "cappella, a nord",
+      "muro": "cappella",
+      "s": "cn",
+      "y": "cc",
+      "out": 0.4,
+      "pixel": { "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [250, 547], "chiesa-di-san-francesco-di-paola-cosenza-01": [303, 585] }
+    },
+    {
+      "nome": "cappella, a sud",
+      "muro": "cappella",
+      "s": "cs",
+      "y": "cc",
+      "out": 0.4,
+      "pixel": { "francesco-paola-cosenza-chiesa-di-san-francesco-di-paola-jpg": [494, 518], "chiesa-di-san-francesco-di-paola-cosenza-01": [576, 574] }
+    },
+    { "nome": "gronda del Santissimo Salvatore", "muro": "salvatore", "y": 259.9, "uso": "verifica", "pixel": { "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg": [884, 627] } }
+  ],
+  "fronti": [
+    {
+      "id": "paola-facciata",
+      "nome": "San Francesco di Paola · facciata",
+      "sagoma": "9ad9ec5d3f2445cb-2:1",
+      "lato": 0,
+      "foto": "francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg",
+      "tolleranzaPx": 20,
+      "guide": [
+        [
+          262.6,
+          [373.3, 483.3],
+          [746.7, 534.2]
+        ],
+        [
+          252,
+          [365, 813.3],
+          [786.7, 833.3]
+        ]
+      ],
+      "livelli": [
+        {
+          "nome": "Sommità del parapetto",
+          "punti": [
+            { "tipo": "cima", "pixel": [576.7, 438.3] }
+          ]
+        },
+        {
+          "nome": "Marcapiano",
+          "punti": [
+            { "tipo": "sporge", "pixel": [443.3, 812.5], "finestra": 0.6 }
+          ]
+        },
+        {
+          "nome": "Testa della vetrata",
+          "punti": [
+            { "tipo": "sporge", "pixel": [560.8, 601.7], "finestra": 0.6 }
+          ]
+        },
+        {
+          "nome": "Testa della porta",
+          "punti": [
+            { "tipo": "sporge", "pixel": [585, 910], "finestra": 0.6 }
+          ]
+        }
+      ]
+    }
+  ]
+}
