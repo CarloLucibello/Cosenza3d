@@ -1,6 +1,6 @@
 # Complesso di San Domenico
 
-Modulo `san-domenico`: chiesa, cupola, campanile, blocco absidale, chiostro e palazzo a nord-ovest. Ingresso `src/places/san-domenico.place.ts`, modello in `src/places/san-domenico/model.ts`.
+Modulo `san-domenico`: chiesa, cupola, campanile, blocco absidale, chiostro e palazzo a nord-ovest. Ingresso `src/places/san-domenico.place.ts`, modello in `src/places/san-domenico/model.ts`, facciata, portico e rosone in `facciata.ts`.
 
 ## Fonti
 
@@ -23,8 +23,10 @@ Modulo `san-domenico`: chiesa, cupola, campanile, blocco absidale, chiostro e pa
 Non ho trovato misure documentate.
 
 - Misurate sull'ortofoto (±1–2 m): asse della chiesa (azimut 75°), navata larga circa 13 m, centro della cupola circa (−57, −313), ali del chiostro di 11–13 m.
-- Nel modello la luce del portale misura 3,1 m e il rosone ha un diametro di circa 6 m. Entrambe le dimensioni sono stimate dalle foto.
-- Stimate dalle foto (±2–3 m), sopra il suolo della facciata: gronda della navata 14 m, colmo 17,3 m (il LiDAR dà gronda 16,6 m e colmo 21,1 m, usati nel modello), tamburo ottagonale largo 10,8 m, croce della cupola circa 35,5 m, cuspide del campanile circa 24 m, facciata alta circa 18 m, rosone di 6,5 m.
+- **Facciata, dal LiDAR a 1 m.** Il muro alto sta 3,7 m dietro il filo della sagoma, non sul filo: davanti ci sono il portico, con il colmo a 238,5 m, e le due cappelle laterali, coperte fra 235,6 e 237 m. Colmo della navata a 250,5 m, gronda a 247,8 m. Prima il muro alto era sul filo, il colmo 0,9 m più su e la gronda 1 m più giù.
+- **Facciata, stimate** sulla foto di M&A del 1º maggio 2022 con la focale dichiarata (27 mm equivalenti) e il LiDAR. La camera ricavata sbaglia il colmo di circa 0,9 m, quindi le larghezze hanno un errore del 5% circa: bocca del portico larga 4,5 m con imposta a 4,6 m e vertice a 7,45 m, cappelle fino a 5,45 m, rosone di 6,2 m di diametro con il centro a 11,7 m. Il portale interno, dalla foto di Smith con la focale dichiarata, ha una luce di 3 × 6,4 m e una ghiera esterna di 5,3 m: il portico è quindi più largo della sua bocca.
+- Profondità di rosone, rulli e battenti stimate. Sul computer rosone, portale interno e battenti sono le due foto di Smith dell'8 marzo 2026 stese sul rilievo. I piedi dei piedritti, coperti dai cavalletti nella foto, ripetono i conci due metri più in alto.
+- Stimate dalle foto (±2–3 m), sopra il suolo della facciata: gronda della navata 14 m, colmo 17,3 m tamburo ottagonale largo 10,8 m, croce della cupola circa 35,5 m, cuspide del campanile circa 24 m.
 - Dal LiDAR: gronde del convento (13,2 m sul cortile) e del palazzo (10,8 m). Nel chiostro il LiDAR vede le chiome degli alberi, 4 m più in alto del suolo del modello: non sono scarti da correggere.
 
 ## Sagome
@@ -38,7 +40,7 @@ La parte sud della `-3` è occupata dal corpo in pietra con frontone e dalle cap
 - Niente alberi (nelle foto cipressi e cedri coprono buona parte del lato fiume) né muro d'argine.
 - Il numero e la posizione delle finestre del convento, del palazzo e dei prospetti nascosti sono convenzionali.
 - Il palazzo a nord-ovest è semplificato; le falde seguono rettangoli interni alla sagoma, con il resto coperto in piano.
-- Nella vista di Benjamin Smith dell’8 marzo 2026 si leggono tre fasce per anta, ognuna con due pannelli verticali e un traverso. La posa `domenico-ante` mostra la ripartizione nel gioco. Intagli e colonnine del rosone sono semplificati. Le arcate del chiostro sono dipinte come aperture scure.
+- Dal telefono rosone e battenti restano semplici. Le macchie d'intonaco grigio sulla facciata sono indicative. Mancano panche, dissuasori, targhe e il selciato di ciottoli davanti al portico. Le arcate del chiostro sono dipinte come aperture scure.
 - Provato nel gioco (build di produzione, Chrome su MacBook Pro M1): modulo caricato, edifici sostituiti, test di volo e di tocco emulato superati. Nessuna prova su telefono.
 - Sovrapposizione di circa 10 m² con la `-0` (ingombri di collisione e coperture delle cappelle).
 

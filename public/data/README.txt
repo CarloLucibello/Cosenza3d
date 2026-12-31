@@ -349,6 +349,10 @@ https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515
 Nella stessa tavola, trabeazione in arenaria e cornice della finestra di San Francesco d'Assisi.
 Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_01.jpg
+Nella stessa tavola, rosone, portale interno e battenti di San Domenico.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_07.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Domenico_-_06.jpg
 Raddrizzati e pareggiati con scripts/materiali/portali.mjs.
 
 bilotti-lastre.webp, bilotti-cubetti.webp e bilotti-ceramica.webp — Piazza Carlo Bilotti.

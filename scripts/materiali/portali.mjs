@@ -20,6 +20,8 @@ const pezzi = [
   { id: 'vergini-catalano', foto: 'vergini-portale-catalano', in: [4, 1028, 650, 880], spigoli: [[244.2, 144.8], [1051.2, 145], [1051.3, 1253.1], [226.2, 1241.2]], guadagno: [1.12, 1.12, 1.12] },
   { id: 'assisi-fregio', foto: 'francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg', in: [664, 1028, 1376, 364], spigoli: [[79.6, 801.5], [871.2, 903.9], [871.1, 1099.2], [80.4, 1040.6]], guadagno: [1.2, 1.2, 1.2] },
   { id: 'assisi-finestra', foto: 'francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg', in: [664, 1400, 264, 450], spigoli: [[441.1, 561.1], [588.7, 590.9], [588.9, 848], [441.4, 828.1]], guadagno: [1.12, 1.12, 1.12] },
+  { id: 'domenico-rosone', foto: 'san-domenico-cosenza-chiesa-di-san-domenico-07-jpg', in: [936, 1400, 640, 640], spigoli: [[50, 25], [930, 25], [930, 905], [50, 905]], guadagno: [1.05, 1.07, 1.12] },
+  { id: 'domenico-portale', foto: 'cosenza-chiesa-di-san-domenico-06', in: [1584, 1400, 460, 636], spigoli: [[1, 24], [1273, 24], [1273, 1772], [1, 1772]], guadagno: [1, 1, 1.02] },
 ]
 
 const catalogo = readdirSync(new URL('docs/riferimenti/', root)).filter(f => f.endsWith('.json')).flatMap(f => (JSON.parse(readFileSync(new URL('docs/riferimenti/' + f, root), 'utf8')).foto ?? []).map(foto => ({ ...foto, zona: f.slice(0, -5) })))
