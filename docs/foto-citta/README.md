@@ -131,6 +131,49 @@ Il comando trova da dove sono state scattate una o più foto dello stesso posto 
 - **Se le sagome non tornano fra loro la posa non esce.** In `corso-verso-kennedy`, con quattro muri dei due lati del Corso, lo scarto medio non scende sotto 7–16 px e la verifica cade a 1–2 m: le sagome vicine sono spostate l’una rispetto all’altra, come già visto a piazza Kennedy. Lì i metri restano «descritti a mano».
 - La posa è utilizzabile con almeno tre misure in più delle incognite, scarto medio sotto 8 px su 1.280, posizione entro 1 m e punti di verifica entro 0,5 m. Altrimenti il comando dice che cosa rivedere ed esce con codice 2.
 
+#### Ritrovare i punti su un’altra foto
+
+Con `uv` installato e le foto già scaricate in cache, parti da un caso con camere misurate e punti segnati. La foto da cercare deve essere nel catalogo e mostrare almeno parte dello stesso luogo. Può essere assente dal caso. Se è già nel caso, la ricerca ignora la sua camera e i suoi punti e usa solo le dimensioni e gli eventuali dati ottici già forniti in `posa`.
+
+```sh
+npm run posa -- rendano --ritrova rendano-ali
+npm run posa -- rendano --ritrova rendano-ali --da rendano-teatro-rendano-cosenza-03-jpg
+```
+
+`--da` accetta uno o più ID di riferimento separati da virgola. Senza questa opzione il comando usa tutte le altre foto del caso che hanno una camera e punti di calcolo. Tiene fuori le foto riservate, comprese le copie note, e in ogni riferimento esclude i punti `uso: "verifica"` e le zone intorno a questi punti e alle gronde di `scala`.
+
+Intorno a ogni dettaglio segnato il comando confronta le foto con SIFT e cerca una trasformazione locale sostenuta da almeno dieci abbinamenti. Controlla che il dettaglio stesso sia riconoscibile anche nella foto nuova. Quando più foto propongono lo stesso punto, rifiuta il risultato se le proposte distano più di 8 px su 1.280. La tavola in `.cache/posa/` mostra in azzurro i punti che tornano su più foto e in giallo quelli da una sola foto. Il JSON riporta riferimenti, pixel, scarti e motivi dei rifiuti.
+
+Con abbastanza punti distribuiti sui muri, il comando prova a stimare la camera. Se la stima è incerta, conserva i punti e gli scarti, lascia vuota la camera nel rapporto ed esce con codice 2. Ogni posa resta da rivedere. Controlla tutti i dettagli proposti, misura la gronda tenuta da parte e aggiungi i pixel confermati al caso prima di usare la misura ordinaria. `--ritrova` scrive solo nella cache e non accetta `--scrivi`.
+
+##### Prova su foto di lavoro
+
+Abbiamo tolto la camera e tutti i pixel di destinazione da dieci foto di lavoro già annotate in sei luoghi. Abbiamo confrontato i punti proposti con i pixel tolti, a lato lungo di 1.280 px. Il primo conteggio indica quanti nomi nei riferimenti ricevono una proposta. Alcuni dettagli possono essere fuori campo nella foto nuova.
+
+| Foto da ritrovare | Proposte | Entro 8 px | Scarto mediano | Posa proposta |
+|---|---:|---:|---:|---|
+| Rendano, `rendano-teatro-rendano-cosenza-02-jpg` | 6/16 | 4/6 | 6,1 px | A 2,29 m dalla lettura a mano |
+| Rendano, `rendano-ali` | 5/16 | 5/5 | 2,5 px | A 1,28 m dalla lettura a mano |
+| San Francesco di Paola, `chiesa-di-san-francesco-di-paola-cosenza-01` | 5/23 | 5/5 | 4,6 px | Posizione incerta di 8,3 m |
+| San Francesco di Paola, `francesco-paola-cosenza-calabria-italia-archivio-di-stato-di-cosenza-jpg` | 0/23 | — | — | — |
+| Piazza dei Bruzi, `piazza-bruzi-2024-a` | 5/31 | 5/5 | 1,8 px | Posizione incerta di 19,3 m |
+| Piazza dei Bruzi, `comune-bruzi-panoramio` | 3/32 | 3/3 | 3,3 px | Pochi punti |
+| Stazione di Casali, `casali-facciata-2014` e `casali-pensilina-2023` | 0/29 | — | — | — |
+| Cimitero, `cimitero-manifesto-2025` | 0/14 | — | — | — |
+| Palazzetto, `palazzetto-basamento` | 0/9 | — | — | — |
+
+In tutto 22 delle 24 proposte cadono entro 8 px. Le due camere proposte usano il campo visivo indicato nel caso. Togliendo anche quel dato, nessuna delle due posizioni rientra nella soglia di incertezza di 1 m. La foto del Cimitero confrontata anche con il caso della stazione di Casali non dà corrispondenze utili. I risultati misurano il recupero dei punti, con foto già usate per costruire i casi. La verifica sul posto resta da fare.
+
+Per ripetere una prova, dopo aver scaricato gli scatti del caso:
+
+```sh
+caso=docs/verifica-fronti/isolati/rendano.json
+foto=rendano-ali
+mkdir -p .cache/posa
+jq --arg foto "$foto" '.id = "rendano-prova-ritrova" | del(.foto[] | select(.id == $foto) | .camera) | del(.punti[].pixel[$foto])' "$caso" > .cache/posa/rendano-prova-ritrova.json
+npm run posa -- .cache/posa/rendano-prova-ritrova.json --ritrova "$foto"
+```
+
 ### Prima e dopo una strada
 
 ```sh

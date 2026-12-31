@@ -17,6 +17,7 @@ Usa Node.js 22.13 o successivo. Dalla radice del progetto, installa le dipendenz
 | `npm run regia` | Apre la pagina di chi cura il gioco: foto ricevute, muri letti dalle foto, vie da fotografare, pubblicazione. [Guida](docs/regia.md) |
 | `npm run ciclo -- <coppie> --nota "…"` | Costruisce solo il tratto delle foto indicate, affianca foto e gioco dalla stessa camera e misura gli scarti. [Guida](docs/foto-citta/README.md#un-giro) |
 | `npm run posa -- <caso>` | Trova da dove è stata scattata una foto a partire da punti segnati sui muri. [Guida](docs/foto-citta/README.md#misurare-una-posa) |
+| `npm run posa -- <caso> --ritrova <foto>` | Cerca punti e propone una posa confrontando la foto con gli scatti già misurati. [Guida](docs/foto-citta/README.md#ritrovare-i-punti-su-unaltra-foto) |
 | `npm run tratto -- <coppia, luogo, via o x0,z0,x1,z1>` | Costruisce in pochi secondi un’anteprima del solo tratto. [Che cosa manca](docs/foto-citta/README.md#anteprima-del-tratto) |
 | `npm run prima-dopo -- <tratto> <prima> <dopo>` | Affianca le catture di una strada e conta i metri verificati, descritti a mano e stimati. [Guida](docs/foto-citta/README.md#prima-e-dopo-una-strada) |
 | `npm run metro` | Cattura le viste fisse su cui si giudicano gli strati e prepara la prova alla cieca. [Guida](docs/strati/README.md) |
