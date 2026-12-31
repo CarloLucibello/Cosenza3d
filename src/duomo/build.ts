@@ -7,10 +7,10 @@ import type { Ring } from './plan.ts'
 import { cobbles, drips, slabs } from './selciato.ts'
 
 export type V3 = [number, number, number]
-export type Kind = 'stone' | 'ashlar' | 'glass' | 'wood' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'dark' | 'slabs' | 'cobbles'
+export type Kind = 'stone' | 'ashlar' | 'glass' | 'wood' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'pietrame' | 'dark' | 'slabs' | 'cobbles'
 type Tint = number | [number, number, number]
 
-const repeat: Record<Kind, number> = { stone: 8, ashlar: 2.52, glass: 1, wood: 1, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, dark: 6, slabs: 6.4, cobbles: 6.4 }
+const repeat: Record<Kind, number> = { stone: 8, ashlar: 2.52, glass: 1, wood: 1, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, pietrame: 8.4, dark: 6, slabs: 6.4, cobbles: 6.4 }
 
 /** Planar map between a frame (a across, y up, d outwards) and the local frame (u, y, v). */
 export class Frame {
@@ -213,6 +213,7 @@ export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
     roof: weather(make(surface('roof'), tileTint(new THREE.Color(0x937f6e)).getHex()), 'tiles'),
     plaster: weather(make(surface('plaster')), 'plaster'),
     wall: weather(make(null), 'plaster'),
+    pietrame: onPhone() ? stone : weather(make(localPhoto('duomo-pietrame')), 'plaster'),
     dark: make(null),
     slabs: slabs(),
     cobbles: cobbles(),
