@@ -247,7 +247,7 @@ export function testata(b: Builder, g: G, phone: boolean): Solid[] {
 
   return [
     { ring: pianta(T.m + .5, T.taglio), top: T.vertice }, { ring: [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], top: COLMO },
-    { ring: [[-13.95, Z1], ...mezzo(2.65, 6), [-8.6, Z1]], top: 12.4 }, { ring: coro.map(([u, v]) => [u * 1.03, v]), top: 20.4 }, { ring: torre, top: 19.5 }, { ring: moncone, top: 11.2 },
+    { ring: [[-13.95, Z1], ...mezzo(2.65, 6), [-8.6, Z1]], top: 12.4 }, { ring: coro.map(([u, v]) => [u * 1.03, v]), top: 20.4 }, { ring: liste(8, 0, 2 * Math.PI).slice(0, -1).map((a): [number, number] => [TU + 1.35 * Math.cos(a), TV + 1.35 * Math.sin(a)]), top: 19.5 }, { ring: moncone, top: 11.2 },
     { ring: [[S0 - .1, B], [S1, B], [S1, F + .1], [S0 - .1, F + .1]], top: AP }, { ring: [[S0 - 1.4, B - .8], [S0, B - .8], [S0, B + 2.1], [S0 - 1.4, B + 2.1]], top: 5.8 },
     { ring: [[G0, V - .7], [G1, V - .7], [G1, V + .1], [G0, V + .1]], top: TOP + .2 }, { ring: retro, top: 14.9 }, { ring: [[G1, V - .8], [G2, V - .8], [G2, V + .1], [G1, V + .1]], top: 14.4 },
     { ring: nord, top: 12.9 },
