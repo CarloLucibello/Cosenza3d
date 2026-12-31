@@ -327,6 +327,7 @@ async function photoLogin(options) {
   try {
     const view = '-578,245,-1405,30,-5'
     await ready(page, options.hasTouch ? '#ios=1&view=' + view : '?view=' + view + '&piedi=1&ora=21:30')
+    const photos = page.url()
     const back = page.getByRole('link', { name: 'Torna al gioco' })
     const href = await back.getAttribute('href')
     if (options.hasTouch) assert.equal(href, 'cosenza3d://gioco')
@@ -340,8 +341,10 @@ async function photoLogin(options) {
     await tapBuilding(page, options)
     await page.locator('#send').click()
     await page.waitForURL(new URL('account.html?foto', site).href)
+    await page.locator('#account-login').waitFor()
     await login(page, owner)
-    await page.reload()
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForURL(photos)
     await waitText(page, '#send', 'Invia 1 foto')
     await acceptPhotos(page)
     await page.locator('#send').click()
