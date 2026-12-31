@@ -1,6 +1,6 @@
 import type { Builder, Kind, V3 } from './build.ts'
 import type { G, Solid } from './church.ts'
-import { hipRoof, panel } from './church.ts'
+import { panel } from './church.ts'
 import type { Ring } from './plan.ts'
 
 // The east end: volumes and roofs from the 1 m LiDAR, openings from six photographs. See docs/places/duomo-testata.md.
@@ -223,9 +223,11 @@ export function testata(b: Builder, g: G, phone: boolean): Solid[] {
   b.poly('stone', [0, 1, 0], su, [.8, .76, .68])
 
   // The great wall beside it, all that is left of a taller building, with its coping of tiles.
-  const G0 = -.83, G1 = 9.87, G2 = 10.96, V = 44.85, TOP = 15.1, grande = muro([G0, V], [G1, V]), q = (u: number) => u - (G0 + G1) / 2, retro: Ring = [[G0, 35.4], [G1, 35.4], [G1, V - .7], [G0, V - .7]]
+  const G0 = -.83, G1 = 9.87, G2 = 10.96, V = 44.85, TOP = 15.1, grande = muro([G0, V], [G1, V]), q = (u: number) => u - (G0 + G1) / 2, retro: Ring = [[G0, 35.4], [2.9, 35.4], [2.9, 29.6], [G1, 29.6], [G1, V - .7], [G0, V - .7]], CR = 4.5, tetto = (u: number) => 14.85 - (u < CR ? .26 : .38) * Math.abs(u - CR)
   b.walls(sasso, [[G0, V - .7], [G1, V - .7], [G1, V], [G0, V]], ground, () => TOP, scuro); b.walls(sasso, [[G1, V - .7], [G2, V - .7], [G2, V - .05], [G1, V - .05]], ground, () => 14.25, scuro)
-  b.walls(sasso, retro, ground, () => 13.9, scuro); falda([G0, 13.9, 35.2], [G1 + .3, 13.9, 35.2], [G1 + .3, 14.7, V - .6], [G0, 14.7, V - .6])
+  b.walls(sasso, retro, ground, u => tetto(u), scuro); b.poly(sasso, [0, 0, -1], [[2.9, tetto(2.9), 29.6], [G1, tetto(G1), 29.6], [CR, tetto(CR), 29.6]], scuro)
+  b.poly(sasso, [0, 0, -1], [[G0, tetto(G0), 35.4], [2.9, tetto(G0), 35.4], [2.9, tetto(2.9), 35.4]], scuro)
+  for (const [u0, u1, v0] of [[G0 - .2, 2.9, 35.2], [2.9, CR, 29.4], [CR, G1 + .3, 29.4]]) falda([u0, tetto(u0) + .04, v0], [u1, tetto(u1) + .04, v0], [u1, tetto(u1) + .04, V - .6], [u0, tetto(u0) + .04, V - .6])
   for (const [a, c, y] of [[G0 - .05, G1 + .1, TOP], [G1 + .1, G2 + .1, 14.25]]) { for (const d of [[V + .22, V - .35], [V - .95, V - .35]]) falda([a, y, d[0]], [c, y, d[0]], [c, y + .2, d[1]], [a, y + .2, d[1]]); gronda([a, y - .08, V + .22], [c, y - .08, V + .22]) }
   // Repairs in brick, lintels and beam holes, as they stand in the photograph.
   const rosso: [number, number, number, number][] = [[-.8, .9, 12.9, 13.4], [-.6, .5, 13.9, 14.2], [.3, 2.4, 13.15, 13.4], [1.1, 2.5, 14.15, 14.3], [3.9, 4.7, 12.7, 12.95], [5.6, 7.4, 14.5, 14.65], [9.1, 9.85, 14.4, 14.9], [8.9, 9.8, 12.1, 13.6], [6.4, 7.2, 11.7, 12.2], [5.1, 5.5, 11.9, 12.2], [-.75, -.1, 10, 11.6], [.9, 1.5, 10.2, 11.3]]
@@ -240,15 +242,15 @@ export function testata(b: Builder, g: G, phone: boolean): Solid[] {
   blocco(sasso, grande, q(G1) - .55, q(G1) + .05, ground(G1, V + .3), 7.2, .45, scuro)
 
   // Rooms north of the choir, under lower roofs.
-  const nord: Ring = [[3, 22], [12.85, 21.78], [11.77, 33.95], [10.2, 33.9], [10, 35.4], [3, 35.4]]
-  b.walls('stone', nord, ground, () => 11.6, [.86, .8, .7]); hipRoof(b, [3, 12.6, 21.9, 35.6], 11.6, 2.9, .4, tegole)
+  const nord: Ring = [[2.9, 22], [12.85, 21.78], [12.1, 29.6], [2.9, 29.6]], piove = (u: number) => 12.9 - .29 * (u - 2.9)
+  b.walls('stone', nord, ground, piove, [.86, .8, .7]); falda([2.9, piove(2.9), 21.8], [13.1, piove(13.1), 21.6], [12.4, piove(12.4), 29.9], [2.9, piove(2.9), 29.9])
 
   return [
     { ring: pianta(T.m + .5, T.taglio), top: T.vertice }, { ring: [[X0, Z0], [X1, Z0], [X1, Z1], [X0, Z1]], top: COLMO },
     { ring: [[-13.95, Z1], ...mezzo(2.65, 6), [-8.6, Z1]], top: 12.4 }, { ring: coro.map(([u, v]) => [u * 1.03, v]), top: 20.4 }, { ring: torre, top: 19.5 }, { ring: moncone, top: 11.2 },
     { ring: [[S0 - .1, B], [S1, B], [S1, F + .1], [S0 - .1, F + .1]], top: AP }, { ring: [[S0 - 1.4, B - .8], [S0, B - .8], [S0, B + 2.1], [S0 - 1.4, B + 2.1]], top: 5.8 },
-    { ring: [[G0, 35.4], [G1, 35.4], [G1, V + .1], [G0, V + .1]], top: TOP + .2 }, { ring: [[G1, V - .8], [G2, V - .8], [G2, V + .1], [G1, V + .1]], top: 14.4 },
-    { ring: nord, top: 14.5 },
+    { ring: [[G0, V - .7], [G1, V - .7], [G1, V + .1], [G0, V + .1]], top: TOP + .2 }, { ring: retro, top: 14.9 }, { ring: [[G1, V - .8], [G2, V - .8], [G2, V + .1], [G1, V + .1]], top: 14.4 },
+    { ring: nord, top: 12.9 },
   ]
 }
 

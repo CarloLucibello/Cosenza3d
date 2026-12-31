@@ -8,8 +8,13 @@ const LATO = 1024
 export const riquadri = {
   'paola-porta': [4, 4, 248, 504],
   'paola-lunetta': [4, 516, 248, 120],
+  'duomo-capitelli': [260, 516, 448, 364],
+  'duomo-acanto': [716, 516, 96, 152],
 } as const
 export type Riquadro = keyof typeof riquadri
+
+/** A point of a piece, from its top left corner (0, 0) to the bottom right one (1, 1), on the board. */
+export const sulla = (nome: Riquadro, u: number, v: number): [number, number] => { const [x, y, w, h] = riquadri[nome]; return [(x + u * w) / LATO, 1 - (y + v * h) / LATO] }
 
 /** Straightened photographs laid on a wall, for computers only. Every place has one mesh, whatever the number of pieces. */
 export class Foto {

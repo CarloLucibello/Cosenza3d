@@ -7,10 +7,10 @@ import type { Ring } from './plan.ts'
 import { cobbles, drips, slabs } from './selciato.ts'
 
 export type V3 = [number, number, number]
-export type Kind = 'stone' | 'ashlar' | 'glass' | 'wood' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'pietrame' | 'dark' | 'slabs' | 'cobbles'
+export type Kind = 'stone' | 'ashlar' | 'glass' | 'wood' | 'photostone' | 'roof' | 'plaster' | 'wall' | 'pietrame' | 'scolpito' | 'dark' | 'slabs' | 'cobbles'
 type Tint = number | [number, number, number]
 
-const repeat: Record<Kind, number> = { stone: 8, ashlar: 2.52, glass: 1, wood: 1, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, pietrame: 8.4, dark: 6, slabs: 6.4, cobbles: 6.4 }
+const repeat: Record<Kind, number> = { stone: 8, ashlar: 2.52, glass: 1, wood: 1, photostone: 1.6, roof: 4.8, plaster: 6, wall: 6, pietrame: 8.4, scolpito: 1, dark: 6, slabs: 6.4, cobbles: 6.4 }
 
 /** Planar map between a frame (a across, y up, d outwards) and the local frame (u, y, v). */
 export class Frame {
@@ -62,6 +62,20 @@ export class Builder {
     const b = this.bucket(kind), c = rgb(tint)
     for (let i = 1; i < p.length - 1; i++) for (const j of [0, i, i + 1]) {
       b.p.push(...p[j]); b.n.push(...nn); b.c.push(...c); b.uv.push(...maps[j])
+    }
+  }
+
+  /** Curved skin over a grid of points, with smooth normals turned towards `hint` on the whole. */
+  pelle(kind: Kind, hint: V3, grid: V3[][], tint: Tint, uv: (i: number, j: number) => [number, number]) {
+    const f = this.frame, P = grid.map(r => r.map(q => f ? f.p(q) : q)), h = f ? f.d(hint) : hint, c = rgb(tint), b = this.bucket(kind), I = P.length - 1, J = P[0].length - 1
+    const less = (a: V3, q: V3): V3 => [a[0] - q[0], a[1] - q[1], a[2] - q[2]], N = P.map((r, i) => r.map((_, j): V3 => {
+      const s = less(P[Math.min(I, i + 1)][j], P[Math.max(0, i - 1)][j]), t = less(P[i][Math.min(J, j + 1)], P[i][Math.max(0, j - 1)])
+      const n: V3 = [s[1] * t[2] - s[2] * t[1], s[2] * t[0] - s[0] * t[2], s[0] * t[1] - s[1] * t[0]], l = Math.hypot(...n) || 1
+      return [n[0] / l, n[1] / l, n[2] / l]
+    }))
+    const verso = N.flat().reduce((s, n) => s + n[0] * h[0] + n[1] * h[1] + n[2] * h[2], 0) < 0 ? -1 : 1
+    for (let i = 0; i < I; i++) for (let j = 0; j < J; j++) for (const t of [[[0, 0], [1, 0], [1, 1]], [[0, 0], [1, 1], [0, 1]]]) for (const [a, e] of verso > 0 ? t : [t[0], t[2], t[1]]) {
+      b.p.push(...P[i + a][j + e]); b.n.push(...N[i + a][j + e].map(v => v * verso)); b.c.push(...c); b.uv.push(...uv(i + a, j + e))
     }
   }
 
@@ -214,6 +228,7 @@ export function materials(): Record<Kind, THREE.MeshLambertMaterial> {
     plaster: weather(make(surface('plaster')), 'plaster'),
     wall: weather(make(null), 'plaster'),
     pietrame: onPhone() ? stone : weather(make(localPhoto('duomo-pietrame')), 'plaster'),
+    scolpito: onPhone() ? stone : make(localPhoto('portali')),
     dark: make(null),
     slabs: slabs(),
     cobbles: cobbles(),

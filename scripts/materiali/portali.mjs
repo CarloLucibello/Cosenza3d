@@ -11,6 +11,8 @@ const root = new URL('../../', import.meta.url), LATO = 1024, MARGINE = 4
 const pezzi = [
   { id: 'paola-porta', foto: 'chiesa-di-san-francesco-di-paola-cosenza-05', in: [4, 4, 248, 504], spigoli: [[464.8, 757.9], [859.6, 752.6], [890, 1526], [438, 1526]], guadagno: [1.15, 1.13, 1.12] },
   { id: 'paola-lunetta', foto: 'chiesa-di-san-francesco-di-paola-cosenza-05', in: [4, 516, 248, 120], spigoli: [[474, 498], [846, 494], [851.3, 638.5], [468.9, 644.4]], guadagno: [1.08, 1.08, 1.08] },
+  { id: 'duomo-capitelli', foto: 'cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-02-capitelli', in: [260, 516, 448, 364], spigoli: [[681.4, 578.2], [1125.6, 578.2], [1125.6, 880.9], [681.4, 880.9]], guadagno: [1, 1.04, 1.02] },
+  { id: 'duomo-acanto', foto: 'cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-02-capitelli', in: [716, 516, 96, 152], spigoli: [[123, 4], [244, 4], [246, 203], [126, 203]], guadagno: [1, 1.04, 1.02] },
 ]
 
 const catalogo = readdirSync(new URL('docs/riferimenti/', root)).filter(f => f.endsWith('.json')).flatMap(f => (JSON.parse(readFileSync(new URL('docs/riferimenti/' + f, root), 'utf8')).foto ?? []).map(foto => ({ ...foto, zona: f.slice(0, -5) })))
