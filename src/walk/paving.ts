@@ -17,7 +17,8 @@ function stonework() {
   canvas.height=2*width
   const g=canvas.getContext('2d')!
   g.scale(width/1024,width/1024)
-  g.fillStyle='#565049'
+  // Dark basalt, as in telesio-balconi (8 March 2026) and telesio-uscita-piazza.
+  g.fillStyle='#403e3b'
   g.fillRect(0,0,1024,2048)
   for(const start of [0,1024-slabWidth]) {
     let y=0
@@ -28,12 +29,12 @@ function stonework() {
         const left=Math.max(x,start), right=Math.min(x+w,start+slabWidth)
         x+=w
         if(right-left<6) continue
-        const shade=Math.round(164+rand()*26)
-        g.fillStyle='rgb('+shade+','+(shade-5)+','+(shade-13)+')'
+        const shade=Math.round(92+rand()*22)
+        g.fillStyle='rgb('+shade+','+(shade+1)+','+(shade+1)+')'
         g.beginPath()
         g.roundRect(left+1,y+1,right-left-2,bottom-y-2,1.3+rand()*1.8)
         g.fill()
-        g.fillStyle='#fff4dc52'
+        g.fillStyle='#fff4dc22'
         g.fillRect(left+3,y+1,right-left-6,1+rand())
         for(let j=0;j<7;j++) {
           g.fillStyle=rand()<.5?'#30282020':'#f9ebce16'
@@ -44,7 +45,7 @@ function stonework() {
     }
   }
   for(const x of [slabWidth,1024-slabWidth-25]) for(let y=0;y<2048;y+=128) {
-    g.fillStyle=rand()<.5?'#9b938a':'#918b82'
+    g.fillStyle=rand()<.5?'#7b7872':'#73706b'
     g.fillRect(x+1,y+1,23,126)
   }
 
@@ -141,13 +142,7 @@ export function addPaving(scene:THREE.Scene,ground:Ground) {
   // The terrain draws the street across Piazza Duomo, between these two points.
   const inside=telesio.map(p=>within(p,outline)), [enter,leave]=[inside.indexOf(true),inside.lastIndexOf(true)]
   pave([...telesio.slice(0,enter),[66.7,10.2]],2.95,.024,true)
-  pave([[111.4,77.2],...telesio.slice(leave+1),[284.8,315]],2.95,.024,true)
-  const ring:Point[]=Array.from({length:33},(_,i)=>{
-    const a=2*Math.PI*i/32
-    return [280.7+10.2*Math.cos(a),325.1+10.2*Math.sin(a)]
-  })
-  pave(ring,1.9,.038)
-  pave([[272.7,331.4],[263.1,339.4]],3.8,.021)
+  pave([[111.4,77.2],...telesio.slice(leave+1,-1),[275.4,277.1]],2.95,.024,true)
   const geometry=new THREE.BufferGeometry()
   geometry.setAttribute('position',new THREE.Float32BufferAttribute(positions,3))
   geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2))

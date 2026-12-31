@@ -1,0 +1,1090 @@
+[
+ {
+  "caso": "01",
+  "A": 7.5,
+  "B": 2.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "luce",
+   "suolo"
+  ],
+  "difettiB": [
+   "aperture",
+   "arredo",
+   "facciate"
+  ],
+  "nota": "A: muro a conci troppo regolari e spenti attorno al portale, mancano intonaco rosato e scrostature. B: un palo taglia il portale, archivolto senza rilievi e finestre inesistenti ai lati. In A portale, stemma e buche pontaie corrispondono."
+ },
+ {
+  "caso": "02",
+  "A": 5,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "volumi",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "volumi",
+   "aperture",
+   "vegetazione"
+  ],
+  "nota": "A: torre del Duomo color arancio, nella foto è pietra beige. B: arcate della torre troppo alte e larghe, senza colonnine. In entrambe il tetto grande in primo piano e le case dietro non corrispondono. B ha la tinta giusta della torre."
+ },
+ {
+  "caso": "03",
+  "A": 8,
+  "B": 2.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "luce",
+   "suolo"
+  ],
+  "difettiB": [
+   "facciate",
+   "aperture",
+   "altro"
+  ],
+  "nota": "A: pietra liscia e uniforme, senza venature né macchie. B: lunetta ridotta a sagome colorate e pannelli della porta schematici. A riprende trabeazione, lunetta e portone."
+ },
+ {
+  "caso": "04",
+  "A": 3.5,
+  "B": 8.5,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "arredo",
+   "aperture"
+  ],
+  "difettiB": [
+   "facciate",
+   "arredo",
+   "suolo"
+  ],
+  "nota": "A: lampione moderno davanti alla chiesa, campanile a blocchi con aperture piatte. B: pietra un po’ troppo gialla e pulita, manca il lampione storico. In B campanile, nicchie e trabeazione corrispondono."
+ },
+ {
+  "caso": "05",
+  "A": 6,
+  "B": 5.5,
+  "preferita": "A",
+  "difettiA": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "nota": "A: macchia di muschio con bordo netto davanti ai gradini. B: a destra una rampa di lastre bianche che nella foto è acciottolato con muro in pietra. Chiesa uguale; il selciato scuro di A è più vicino alla foto."
+ },
+ {
+  "caso": "06",
+  "A": 3.5,
+  "B": 5.5,
+  "preferita": "B",
+  "difettiA": [
+   "suolo",
+   "altro",
+   "facciate"
+  ],
+  "difettiB": [
+   "facciate",
+   "suolo",
+   "volumi"
+  ],
+  "nota": "A: lastroni chiari al posto dell’acciottolato e statua fatta di solidi elementari. B: il palazzo di fondo ha sei file di aperture e balconi al posto delle cinque campate della foto, e l’acciottolato si interrompe a metà piazza. B ha fasce, statua e lampioni giusti."
+ },
+ {
+  "caso": "07",
+  "A": 4.5,
+  "B": 4.5,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "vegetazione",
+   "suolo"
+  ],
+  "difettiB": [
+   "facciate",
+   "suolo",
+   "vegetazione"
+  ],
+  "nota": "A: facciate pulite e portefinestre senza carattere rispetto alle case scrostate della foto, tronco del salice come una lastra scura. B: stesso difetto delle facciate e una scala isolata sul piazzale in basso a destra. Argine sinistro troppo alto in entrambe."
+ },
+ {
+  "caso": "08",
+  "A": 6,
+  "B": 8,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "facciate",
+   "luce"
+  ],
+  "difettiB": [
+   "luce",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A: arco quasi a tutto sesto, portone troppo largo e archivolti lisci. B: pietra più scura e uniforme della foto. B ha l’arco acuto, i fregi scolpiti e i capitelli."
+ },
+ {
+  "caso": "09",
+  "A": 6.5,
+  "B": 6.5,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "arredo",
+   "suolo"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "arredo",
+   "suolo"
+  ],
+  "nota": "A e B: un albero copre la porta laterale sinistra, che nella foto è libera, e mancano i lampioni a braccia. Cambia solo la forma della chioma."
+ },
+ {
+  "caso": "10",
+  "A": 4,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "arredo",
+   "suolo"
+  ],
+  "difettiB": [
+   "suolo",
+   "luce",
+   "vegetazione"
+  ],
+  "nota": "A: ingresso ridotto a un vano nero con una tavola sospesa, manca il corrimano. B: piazzale troppo pulito, nella foto è invaso da erbacce. B ha corrimano rosso, grata e finestrelle ai lati."
+ },
+ {
+  "caso": "11",
+  "A": 7.5,
+  "B": 4.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "volumi",
+   "suolo"
+  ],
+  "difettiB": [
+   "aperture",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: rosso un po’ troppo aranciato e muretto lungo troppo liscio. B: porte e arco di sinistra come rettangoli azzurri ciechi, lastre moderne al posto dell’acciottolato. A ha timpani, lampioni, vasi e muretto."
+ },
+ {
+  "caso": "12",
+  "A": 6.5,
+  "B": 4.5,
+  "preferita": "A",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "auto"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A: siepe squadrata come un blocco. B: mancano siepe e aiuola bianca a sinistra, piante come palline e palazzo chiazzato. A riprende aiuole e lampione doppio."
+ },
+ {
+  "caso": "13",
+  "A": 1.5,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "altro",
+   "facciate",
+   "aperture"
+  ],
+  "difettiB": [
+   "facciate",
+   "luce",
+   "altro"
+  ],
+  "nota": "A: capitelli come due punte di diamante. B: abachi e cornici lisci e verdastri sopra capitelli scolpiti, stacco di materiale evidente. Solo B è riconoscibile."
+ },
+ {
+  "caso": "14",
+  "A": 8,
+  "B": 3.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "arredo"
+  ],
+  "difettiB": [
+   "altro",
+   "suolo",
+   "arredo"
+  ],
+  "nota": "A: rosso troppo carico rispetto al rosa della foto. B: statua come un manichino con la testa a sfera e pavimento di lastre chiare. A ha statua, acciottolato e lampioni."
+ },
+ {
+  "caso": "15",
+  "A": 7.5,
+  "B": 5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "vegetazione",
+   "suolo"
+  ],
+  "difettiB": [
+   "facciate",
+   "aperture",
+   "arredo"
+  ],
+  "nota": "A: cemento beige senza alcuna macchia. B: vetrate a griglia regolare senza i montanti inclinati e cemento troppo chiazzato, manca l’ulivo. A ha vetrate, pensilina e ulivo."
+ },
+ {
+  "caso": "16",
+  "A": 2.5,
+  "B": 6.5,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "volumi",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "arredo"
+  ],
+  "nota": "A: dietro il palazzetto un edificio giallo a finestrelle al posto della facciata di vetro con griglia bianca. B: alberi tondi al posto della fila di conifere e campo senza pista né porte. B ha il palazzo giusto."
+ },
+ {
+  "caso": "17",
+  "A": 5,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: due alberi a foglia larga al posto di palma e cipressi, facciata macchiata che nella foto è pulita. B: palma con foglie come lame larghe, cipressi con la base sfilacciata. In B torre, porticato rientrante e aiuola corrispondono."
+ },
+ {
+  "caso": "18",
+  "A": 7.5,
+  "B": 2.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "arredo",
+   "aperture"
+  ],
+  "difettiB": [
+   "aperture",
+   "facciate",
+   "volumi"
+  ],
+  "nota": "A: muro del convento grigio e uniforme invece dell’intonaco rosato, porticina murata senza arco. B: portale tagliato e senza trabeazione, finestre cieche marmorizzate a sinistra. A riprende bugne, cancello e portale interno."
+ },
+ {
+  "caso": "19",
+  "A": 6.5,
+  "B": 4,
+  "preferita": "A",
+  "difettiA": [
+   "suolo",
+   "vegetazione",
+   "luce"
+  ],
+  "difettiB": [
+   "suolo",
+   "altro",
+   "vegetazione"
+  ],
+  "nota": "A: l’acciottolato sfuma in un piano grigio liscio a metà piazza. B: lastroni chiari con una corsia di ciottoli inesistente e statua con la testa a sfera. A ha pavimento, lampioni e statua giusti."
+ },
+ {
+  "caso": "20",
+  "A": 5.5,
+  "B": 5.5,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "luce",
+   "arredo"
+  ],
+  "difettiB": [
+   "facciate",
+   "luce",
+   "arredo"
+  ],
+  "nota": "A e B: angeli dei pennacchi ridotti a cubetti in fila, pietra scura e palo nero a destra. Non vedo differenze."
+ },
+ {
+  "caso": "21",
+  "A": 5,
+  "B": 6.5,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "arredo",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: palazzo in alto a sinistra annerito e chiazzato, nella foto è bianco; manca l’aiuola a sinistra. B: siepe come un blocco e albero scuro sulla strada. B ha aiuola, lampione a tre braccia e cordolo a conci."
+ },
+ {
+  "caso": "22",
+  "A": 7,
+  "B": 3.5,
+  "preferita": "A",
+  "difettiA": [
+   "suolo",
+   "arredo",
+   "facciate"
+  ],
+  "difettiB": [
+   "arredo",
+   "facciate",
+   "altro"
+  ],
+  "nota": "A: binari con massicciata quasi bianca e scritta della stazione troppo piccola. B: palo in primo piano come una trave davanti all’ultima finestra, scritta tagliata a metà e muro verdastro. A ha colonne in ghisa, condizionatore, bacheche e intonaco scrostato."
+ },
+ {
+  "caso": "23",
+  "A": 4.5,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "facciate",
+   "altro"
+  ],
+  "difettiB": [
+   "volumi",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: portone largo quasi il doppio, statue come birilli e fasce arancio. B: un grande balcone sporge in alto a sinistra dove nella foto c’è un muro di pietra. In B lesene ioniche, nicchie e trabeazione corrispondono."
+ },
+ {
+  "caso": "24",
+  "A": 7.5,
+  "B": 4.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "volumi",
+   "suolo"
+  ],
+  "difettiB": [
+   "volumi",
+   "facciate",
+   "aperture"
+  ],
+  "nota": "A: case ai lati più povere della foto, senza cantonali né balconi a sinistra. B: timpano troppo alto e appuntito, rosone semplificato e facciata senza l’intonaco arancio. A ha rosone, portico e colori giusti."
+ },
+ {
+  "caso": "25",
+  "A": 6.5,
+  "B": 2.5,
+  "preferita": "A",
+  "difettiA": [
+   "vegetazione",
+   "volumi",
+   "luce"
+  ],
+  "difettiB": [
+   "facciate",
+   "volumi",
+   "vegetazione"
+  ],
+  "nota": "A: torre a destra anonima e beige, nella foto è bianca con balconi e corona gialla. B: edificio giallo a nastri di finestrelle al posto della vetrata blu con griglia bianca. A ha il palazzo di vetro e la torre rosata."
+ },
+ {
+  "caso": "26",
+  "A": 1,
+  "B": 8,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "altro",
+   "luce"
+  ],
+  "difettiB": [
+   "luce",
+   "suolo",
+   "arredo"
+  ],
+  "nota": "A: la camera è a ridosso di una porta con fregi a farfalla ripetuti, del portale non si vede nulla. B: arco e porta in ombra grigia e pavimento uniforme. Solo B mostra il portale della foto."
+ },
+ {
+  "caso": "27",
+  "A": 4,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "arredo"
+  ],
+  "difettiB": [
+   "facciate",
+   "suolo",
+   "arredo"
+  ],
+  "nota": "A: chiesa a blocchi con nicchie cieche, terreno deformato in basso a sinistra e lampione moderno davanti alla facciata. B: a destra una casa rosa con pizzeria al posto del palazzo crema con bugne bianche. In B la chiesa è fedele."
+ },
+ {
+  "caso": "28",
+  "A": 8.5,
+  "B": 3,
+  "preferita": "A",
+  "difettiA": [
+   "luce",
+   "facciate",
+   "altro"
+  ],
+  "difettiB": [
+   "altro",
+   "facciate",
+   "luce"
+  ],
+  "nota": "A: muro marrone scuro al posto dell’intonaco giallo screpolato. B: rosone poligonale con ottagoni e raggi piatti, senza cordone. A riprende trafori e cordone."
+ },
+ {
+  "caso": "29",
+  "A": 8.5,
+  "B": 2.5,
+  "preferita": "A",
+  "difettiA": [
+   "luce",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "aperture",
+   "facciate",
+   "altro"
+  ],
+  "nota": "A: molto più scuro della foto, legno arancio. B: pannelli con farfalle ripetute e arco a spigoli tagliati. A è quasi la porta vera."
+ },
+ {
+  "caso": "30",
+  "A": 6,
+  "B": 5,
+  "preferita": "A",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "arredo"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A: prato e ulivi della foto ridotti a un albero, lanterna in primo piano. B: toppe di lastre chiare su un piazzale grigio dove nella foto c’è erba. Chiesa uguale; l’acciottolato di A è più credibile."
+ },
+ {
+  "caso": "31",
+  "A": 4.5,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "aperture",
+   "arredo"
+  ],
+  "difettiB": [
+   "facciate",
+   "suolo",
+   "vegetazione"
+  ],
+  "nota": "A: finestre troppo alte, cerchi rossi sul coronamento, porte azzurre cieche. B: rosso scuro invece del rosa, scritta sgranata e piazza liscia. B ha timpani, lampioni, vasi e fregio giusti."
+ },
+ {
+  "caso": "32",
+  "A": 7.5,
+  "B": 3.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "luce",
+   "volumi"
+  ],
+  "difettiB": [
+   "suolo",
+   "volumi",
+   "aperture"
+  ],
+  "nota": "A: conci uniformi senza intonaco né umidità, casa di destra troppo chiara. B: asfalto al posto di ciottoli e corsie di pietra, balconi enormi a destra e finestre murate. A ha portale, finestre e selciato giusti."
+ },
+ {
+  "caso": "33",
+  "A": 6,
+  "B": 2.5,
+  "preferita": "A",
+  "difettiA": [
+   "vetri",
+   "luce",
+   "altro"
+  ],
+  "difettiB": [
+   "aperture",
+   "facciate",
+   "vetri"
+  ],
+  "nota": "A: vetrine con gli stessi barattoli ripetuti e sopraluci come cartoncini chiari. B: negozio ridotto a una cornice bassa sul muro, porta senza sopraluce e insegna diversa. A ha insegna in tre parti, sopraluci e bancone."
+ },
+ {
+  "caso": "34",
+  "A": 7.5,
+  "B": 1.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "arredo"
+  ],
+  "difettiB": [
+   "volumi",
+   "facciate",
+   "aperture"
+  ],
+  "nota": "A: pietrame dell’abside troppo grosso e uniforme, fessura cieca a metà muro. B: volumi rotti, con falde del tetto sospese nel vuoto e muri senza finestre. In A abside, torre e finestre corrispondono."
+ },
+ {
+  "caso": "35",
+  "A": 7,
+  "B": 0.5,
+  "preferita": "A",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "difettiB": [
+   "facciate",
+   "aperture",
+   "volumi"
+  ],
+  "nota": "A: cipresso di sinistra come un tubo nero con ciuffi, prato al posto del lastricato. B: un cubo cieco al posto della cappella gotica. A ha portale, rosone e fregi."
+ },
+ {
+  "caso": "36",
+  "A": 4,
+  "B": 4.5,
+  "preferita": "B",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: vicino al cimitero alberi ad anello, bucati al centro; collina brulla. B: alberi come poliedri sulla collina, che nella foto è verde e fitta di ulivi. Quasi uguali, in B le chiome accanto agli edifici sono piene."
+ },
+ {
+  "caso": "37",
+  "A": 8,
+  "B": 3,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "luce",
+   "suolo"
+  ],
+  "difettiB": [
+   "facciate",
+   "aperture",
+   "altro"
+  ],
+  "nota": "A: intonaco grigio senza colature e portale in ombra. B: portale di dischi e tubi, ovale della Madonna vuoto e finestra troppo grande. A ha il portale scolpito della foto."
+ },
+ {
+  "caso": "38",
+  "A": 5.5,
+  "B": 5.5,
+  "preferita": "pari",
+  "difettiA": [
+   "arredo",
+   "facciate",
+   "aperture"
+  ],
+  "difettiB": [
+   "arredo",
+   "facciate",
+   "aperture"
+  ],
+  "nota": "A e B: un lampione moderno davanti al portale e a destra una tabaccheria con serranda al posto del palazzo crema con bugne bianche. Non vedo differenze utili."
+ },
+ {
+  "caso": "39",
+  "A": 6,
+  "B": 5.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "vegetazione",
+   "altro"
+  ],
+  "difettiB": [
+   "suolo",
+   "facciate",
+   "vegetazione"
+  ],
+  "nota": "A: conchiglia del portale piatta, intonaco troppo chiaro e macchiato. B: a destra una rampa di lastre bianche dove nella foto c’è acciottolato scuro con muretto. Per il resto sono uguali."
+ },
+ {
+  "caso": "40",
+  "A": 4,
+  "B": 7.5,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "aperture"
+  ],
+  "difettiB": [
+   "facciate",
+   "volumi",
+   "vegetazione"
+  ],
+  "nota": "A: fianco inventato a file di finestre, campanile a blocchi e terreno spigoloso davanti alla chiesa. B: fianco giusto ma lesene e intonaci più puliti, mancano gli arbusti sul muro. B ha cupola, cappella laterale e casa rossa."
+ },
+ {
+  "caso": "41",
+  "A": 5,
+  "B": 3.5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "vegetazione",
+   "arredo"
+  ],
+  "difettiB": [
+   "aperture",
+   "facciate",
+   "vegetazione"
+  ],
+  "nota": "A: palazzo grigio di sinistra senza rientranze né piano terra leggibile, manca la fila di alberi. B: a sinistra due facciate con sole finestre scure, dove nella foto tutti i fronti hanno balconi. In A i balconi su entrambi i lati danno il carattere della via."
+ },
+ {
+  "caso": "42",
+  "A": 5,
+  "B": 6.5,
+  "preferita": "B",
+  "difettiA": [
+   "vegetazione",
+   "arredo",
+   "volumi"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "arredo",
+   "facciate"
+  ],
+  "nota": "A: piante dell’aiuola come solidi gialli e verdi in primo piano. B: siepe a destra come un muro di foglie squadrato, palo in primo piano. In B ghiaia, piante a ciuffo e cordolo a conci sono credibili."
+ },
+ {
+  "caso": "43",
+  "A": 6,
+  "B": 4,
+  "preferita": "A",
+  "difettiA": [
+   "arredo",
+   "facciate",
+   "luce"
+  ],
+  "difettiB": [
+   "volumi",
+   "aperture",
+   "facciate"
+  ],
+  "nota": "A: lampione moderno davanti al portale e tabaccheria al posto del palazzo crema. B: un balcone enorme copre l’angolo in alto a destra e il portone a sinistra è un vano nero. A ha la chiesa accanto e il portone giusti."
+ },
+ {
+  "caso": "44",
+  "A": 2.5,
+  "B": 7.5,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "facciate",
+   "volumi"
+  ],
+  "difettiB": [
+   "facciate",
+   "luce",
+   "suolo"
+  ],
+  "nota": "A: cancello fuori asse, portale tagliato e senza trabeazione. B: modanature esterne troppo scure e fibrose, bugne basse. B ha l’intero portale con cancello e porta sul fondo."
+ },
+ {
+  "caso": "45",
+  "A": 5,
+  "B": 4.5,
+  "preferita": "A",
+  "difettiA": [
+   "volumi",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "volumi",
+   "facciate",
+   "suolo"
+  ],
+  "nota": "A: il palazzo giallo al centro è largo il doppio, con spigoli vivi invece degli angoli curvi. B: stesso palazzo, e dietro fasce continue di parapetti dove la foto mostra balconi singoli. A è più vicina per il palazzo di fondo."
+ },
+ {
+  "caso": "46",
+  "A": 4.5,
+  "B": 8,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "aperture",
+   "suolo"
+  ],
+  "difettiB": [
+   "arredo",
+   "suolo",
+   "vetri"
+  ],
+  "nota": "A: rombi troppo grandi e irregolari, manca il balcone centrale con lo stemma, otto finestre invece di dieci. B: piazza vuota e lastre uniformi, vetri tutti blu scuro. B ha passo dei rombi, stemma e finestre giusti."
+ },
+ {
+  "caso": "47",
+  "A": 4.5,
+  "B": 7.5,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "facciate",
+   "suolo"
+  ],
+  "difettiB": [
+   "facciate",
+   "suolo",
+   "luce"
+  ],
+  "nota": "A: portone doppio del vero, statue come birilli e fasce marroni. B: basi delle lesene di destra troppo alte, lastroni al posto del selciato. B ha timpano, capitelli e trabeazione corrispondenti."
+ },
+ {
+  "caso": "48",
+  "A": 1.5,
+  "B": 7,
+  "preferita": "B",
+  "difettiA": [
+   "volumi",
+   "facciate",
+   "aperture"
+  ],
+  "difettiB": [
+   "facciate",
+   "arredo",
+   "suolo"
+  ],
+  "nota": "A: abside aperta con una falda sospesa nel cielo e muri ciechi. B: pietrame troppo grosso e uniforme, moncone di muro in basso a destra. B ha abside, absidiola, torre e finestre al posto giusto."
+ },
+ {
+  "caso": "49",
+  "A": 8,
+  "B": 5,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "aperture",
+   "arredo",
+   "facciate"
+  ],
+  "nota": "A: rosso più scuro del rosa della foto e scritta troppo spessa. B: porta centrale a vetri azzurri, archi laterali ciechi e finestre troppo alte, mancano lampioni e vasi. A ha proporzioni e arredi giusti."
+ },
+ {
+  "caso": "50",
+  "A": 3,
+  "B": 7.5,
+  "preferita": "B",
+  "difettiA": [
+   "arredo",
+   "suolo",
+   "volumi"
+  ],
+  "difettiB": [
+   "suolo",
+   "vegetazione",
+   "luce"
+  ],
+  "nota": "A: pensilina come una lastra scura su pali quadrati e binari posati sul cemento. B: massicciata a grandi scaglie bianche e pavimento troppo pulito. B ha colonne in ghisa, portale dei segnali e lampioni della foto."
+ },
+ {
+  "caso": "51",
+  "A": 5,
+  "B": 6.5,
+  "preferita": "B",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "arredo"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: piante come palline e palazzo a sinistra annerito, che nella foto è bianco. B: chioma scura che copre la strada a destra e piazzale vuoto. B ha ghiaia, cordolo a conci e lampione a tre braccia."
+ },
+ {
+  "caso": "52",
+  "A": 3.5,
+  "B": 8,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "altro",
+   "aperture"
+  ],
+  "difettiB": [
+   "altro",
+   "arredo",
+   "suolo"
+  ],
+  "nota": "A: scultura a cupola verde gigante, rombi troppo grandi e balcone con stemma assente. B: scultura troppo piccola e quasi trasparente per le chiazze. B ha facciata, fianco e zoccolo giusti."
+ },
+ {
+  "caso": "53",
+  "A": 4.5,
+  "B": 6,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "suolo",
+   "volumi"
+  ],
+  "difettiB": [
+   "suolo",
+   "volumi",
+   "vegetazione"
+  ],
+  "nota": "A: magazzino come un cartoncino bianco con aperture marroni cieche, binari sul cemento. B: una piattaforma di cemento davanti al magazzino e strisce chiare sull’asfalto che nella foto sono erba. B ha tetto con travi, colature e massicciata."
+ },
+ {
+  "caso": "54",
+  "A": 7,
+  "B": 3,
+  "preferita": "A",
+  "difettiA": [
+   "altro",
+   "suolo",
+   "facciate"
+  ],
+  "difettiB": [
+   "altro",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: bronzo con macchie sfocate e crepe disegnate come cordoncini. B: calotta verde liscia tagliata dal bordo, vasca piena d’acqua azzurra e lastre rosate. A ha scultura, municipio e portico riconoscibili."
+ },
+ {
+  "caso": "55",
+  "A": 6,
+  "B": 5,
+  "preferita": "A",
+  "difettiA": [
+   "arredo",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "arredo",
+   "aperture",
+   "facciate"
+  ],
+  "nota": "A: lampione moderno davanti al portale, fascia alta rosa troppo netta. B: stesso lampione e a sinistra un vano nero senza portone. La chiesa è uguale, A ha accanto cornice e portone giusti."
+ },
+ {
+  "caso": "56",
+  "A": 4.5,
+  "B": 7.5,
+  "preferita": "B",
+  "difettiA": [
+   "facciate",
+   "aperture",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "vetri",
+   "vegetazione",
+   "facciate"
+  ],
+  "nota": "A: pilastri arancioni chiazzati al posto dei mattoni e pannelli laterali macchiati. B: vetrata con due sagome da birillo, mancano oleandri e alberi. B ha mattoni, gradinata, vasi e pannelli bianchi."
+ },
+ {
+  "caso": "57",
+  "A": 4,
+  "B": 8,
+  "preferita": "B",
+  "difettiA": [
+   "aperture",
+   "facciate",
+   "altro"
+  ],
+  "difettiB": [
+   "suolo",
+   "luce",
+   "facciate"
+  ],
+  "nota": "A: portone doppio del vero con uno spiraglio di luce sopra l’arco, statue come birilli. B: lastroni al posto del selciato e intonaco un po’ spento. B ha capitelli ionici, nicchie e trabeazione giusti."
+ },
+ {
+  "caso": "58",
+  "A": 4,
+  "B": 4,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A e B: un albero a foglia larga copre la chiesa dove la foto ha conifere, argine inclinato e capannone rosa in primo piano. Non vedo differenze."
+ },
+ {
+  "caso": "59",
+  "A": 6,
+  "B": 6,
+  "preferita": "pari",
+  "difettiA": [
+   "vegetazione",
+   "facciate",
+   "volumi"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "facciate",
+   "volumi"
+  ],
+  "nota": "A e B: una fila di alberi scuri nasconde la spalla destra del ponte, impalcato ondulato e case del centro troppo larghe e uniformi. Differenze minime nelle finestre."
+ },
+ {
+  "caso": "60",
+  "A": 3.5,
+  "B": 7.5,
+  "preferita": "B",
+  "difettiA": [
+   "volumi",
+   "arredo",
+   "facciate"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "aperture",
+   "luce"
+  ],
+  "nota": "A: portico chiuso da muri bianchi macchiati, coni verdi e lampioni a cubi. B: siepe più alta che nella foto, copre i cancelli. B ha portico aperto, lampione a lanterne e cancelli a losanghe."
+ },
+ {
+  "caso": "61",
+  "A": 8,
+  "B": 3,
+  "preferita": "A",
+  "difettiA": [
+   "facciate",
+   "volumi",
+   "suolo"
+  ],
+  "difettiB": [
+   "volumi",
+   "facciate",
+   "aperture"
+  ],
+  "nota": "A: arco di mattoni piatto e rosso, casa in primo piano a destra che copre il muro. B: un solo blocco cieco di conci regolari con tetto a padiglione e timpano sospeso. A ha torre, muratura e finestre della foto."
+ },
+ {
+  "caso": "62",
+  "A": 4.5,
+  "B": 4,
+  "preferita": "A",
+  "difettiA": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "difettiB": [
+   "vegetazione",
+   "suolo",
+   "facciate"
+  ],
+  "nota": "A: l’albero in primo piano copre il campanile, ma lascia vedere abside e cupola. B: la chioma larga copre anche la base della cupola. In entrambe mancano le conifere; per il resto sono uguali."
+ },
+ {
+  "caso": "63",
+  "A": 5,
+  "B": 5,
+  "preferita": "pari",
+  "difettiA": [
+   "facciate",
+   "aperture",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "facciate",
+   "aperture",
+   "vegetazione"
+  ],
+  "nota": "A e B: vetrate a griglia regolare senza montanti inclinati, sperone triangolare staccato e nessun ulivo. Non vedo differenze."
+ },
+ {
+  "caso": "64",
+  "A": 7.5,
+  "B": 5.5,
+  "preferita": "A",
+  "difettiA": [
+   "luce",
+   "facciate",
+   "vegetazione"
+  ],
+  "difettiB": [
+   "aperture",
+   "facciate",
+   "luce"
+  ],
+  "nota": "A: pietra grigia e spenta rispetto al rosa caldo della foto, mancano i vasi. B: portone troppo largo con giunto nero al centro, archivolti lisci e capitelli appena accennati. A ha fregi, capitelli e colonnine."
+ }
+]

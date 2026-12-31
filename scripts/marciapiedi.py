@@ -8,6 +8,7 @@ import gzip
 import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -256,6 +257,27 @@ def street_kind(road):
     return "service" if kind == "service" else "street"
 
 
+def surfaces(roads, styles):
+    """What the streets that are not asphalt are made of: [index, surface], from scripts/fondi_rilievi.json."""
+    survey = read(ROOT / "scripts/fondi_rilievi.json")
+    guess, metres, out = survey["stimate"], Counter(), {}
+    town = Polygon(guess["contorno"])
+    for road in roads:
+        name, line = road["tags"].get("name"), LineString(road["p"])
+        read_ = survey["vie"].get(name) or survey["vie"].get(str(road["way"]))
+        if road["tags"].get("bridge", "no") != "no":
+            continue
+        if read_:
+            out[road["index"]] = read_["fondo"]
+            metres["letti", read_["fondo"]] += line.length
+        elif name not in guess["escluse"] and road["tags"].get("surface") != "asphalt" and styles[road["index"]] in ("street", "service", "steps", "base") \
+                and road["kind"] != "cycleway" and line.intersection(town).length > .7 * line.length:
+            out[road["index"]] = guess["fondo"]
+            metres["stimati", guess["fondo"]] += line.length
+    print("Fondi in pietra: " + ", ".join(f"{kind} {how} {m:.0f} m" for (how, kind), m in metres.items()))
+    return sorted(map(list, out.items()))
+
+
 def road_markings(roads, ways, paths):
     nodes = [n for name in CROSSINGS for n in read(CACHE / f"{name}.json")["elements"]]
     marked = {}
@@ -438,6 +460,10 @@ def main():
     ways = osm_elements()
     roads, network, districts, paths = load_roads(ways)
     styles, zebras = road_markings(roads, ways, paths)
+    stone = surfaces(roads, styles)
+    if "--fondi" in sys.argv:
+        OUT.write_text(json.dumps(read(OUT) | {"surfaces": stone}, separators=(",", ":")) + "\n")
+        return
     ground = terrain(styles)
     houses = read(DATA / "buildings.json") + [b for d in districts for b in d["buildings"]]
     shapes = [shapely.make_valid(Polygon(b["ring"], b.get("holes"))) for b in houses]
@@ -631,7 +657,7 @@ def main():
                 stats["tag"] += float(part[by_tag].sum())
                 stats["rule"] += float(part[~by_tag].sum())
 
-    text = json.dumps({"strips": strips, "styles": styles, "crossings": zebras}, separators=(",", ":")) + "\n"
+    text = json.dumps({"strips": strips, "styles": styles, "crossings": zebras, "surfaces": stone}, separators=(",", ":")) + "\n"
     tmp = OUT.with_suffix(".tmp")
     tmp.write_text(text)
     check(carriage, solid, stats, text)

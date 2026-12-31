@@ -1,8 +1,10 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
 import { riflettori } from '../../lampade.ts'
-import { facciata, intaglio } from '../facciata.ts'
-import { Kit, frame, offset, paint, type Frame, type P2, type P3 } from '../kit.ts'
+import { FacadeKit, intonaco } from '../facciata.ts'
+import { frame, offset, paint, type Frame, type Kit, type P2, type P3 } from '../kit.ts'
+import { Foto } from '../portali.ts'
+import { MURO, fronte } from './facciata.ts'
 
 // Church frame: u from the west facade towards the apse, v to the south.
 const ORIGIN: P2 = [-88.2, -305.7]
@@ -50,37 +52,11 @@ function oculus(k: Kit, w: Wall, s: number, y: number, r: number) {
   circle(k, 'dark', w, s, y, r, 0.11)
 }
 
-/** Closed gabled slab across the facade, between u0 and u1. */
-function gable(k: Kit, m: string, u0: number, u1: number, v0: number, v1: number, bottom: number, eave: number, apex: number) {
-  const profile: [number, number][] = [[v0, bottom], [v1, bottom], [v1, eave], [(v0 + v1) / 2, apex], [v0, eave]]
-  const at = (u: number) => profile.map(([v, y]) => f.p3(u, y, v))
-  const a = at(u0), b = at(u1), west = f.p3(-1, 0, 0), zero = f.p3(0, 0, 0)
-  const out: P3 = [west[0] - zero[0], 0, west[2] - zero[2]]
-  k.face(m, out, ...a)
-  k.face(m, [-out[0], 0, -out[2]], ...b)
-  const c = f.p3((u0 + u1) / 2, (bottom + eave) / 2, (v0 + v1) / 2)
-  a.forEach((p, i) => {
-    const j = (i + 1) % a.length
-    const mid: P3 = [(p[0] + a[j][0]) / 2 - c[0], (p[1] + a[j][1]) / 2 - c[1], (p[2] + a[j][2]) / 2 - c[2]]
-    k.face(m, mid, p, a[j], b[j], b[i])
-  })
-}
-
-/** Pointed arch outline around x = 0, from y0 up to the apex. */
-function pointed(path: THREE.Path, half: number, y0: number, spring: number) {
-  const r = half * 1.5, n = 8, apex = Math.acos((r - half) / r)
-  path.moveTo(-half, y0)
-  path.lineTo(half, y0)
-  for (let i = 0; i <= n; i++) path.lineTo(half - r + r * Math.cos(apex * i / n), spring + r * Math.sin(apex * i / n))
-  for (let i = n - 1; i >= 0; i--) path.lineTo(r - half - r * Math.cos(apex * i / n), spring + r * Math.sin(apex * i / n))
-  return path
-}
-
 export default {
   name: 'san-domenico',
   replace: ['25dc88463fea4fdc-3', '25dc88463fea4fdc-1', '25dc88463fea4fdc-2', '25dc88463fea4fdc-4'],
-  build(ground: Ground) {
-    const k = new Kit()
+  build(ground: Ground, _: unknown, mobile = false) {
+    const k = new FacadeKit(mobile), foto = mobile ? null : new Foto()
     const foot = (x: number, z: number) => ground(x, z) - 1.5
     const y0 = ground(...f.p2(-2, 0))
     const obstacles: Obstacle[] = []
@@ -88,81 +64,18 @@ export default {
     const block = (m: string, r: Rect, eave: number) => k.prism(m, f.rect(...r), foot, eave, 'tiles')
 
     // --- Nave ---
-    const c = -0.4, eave = y0 + 16.6, ridge = y0 + 21.1
-    k.walls('church', f.rect(0.3, 26.5, -7, 6.2), foot, eave)
-    k.roof('tiles', 'church', f, [0.7, 26.5, -7, 6.2], eave, ridge)
-    k.band('trim', f.rect(0.3, 26.5, -7, 6.2), eave - 0.75, eave - 0.35, 0.18)
+    const c = -0.4, eave = y0 + 17.6, ridge = y0 + 20.35
+    k.walls('church', f.rect(MURO + .95, 26.5, -7, 6.2), foot, eave)
+    k.roof('tiles', 'church', f, [MURO + .95, 26.5, -7, 6.2], eave, ridge, { over: .3 })
+    k.band('trim', f.rect(MURO + .95, 26.5, -7, 6.2), eave - 0.75, eave - 0.35, 0.18)
     for (const [v, s] of [[6.2, 1], [-7, -1]]) {
       const side = wall(f, [0, v], [26.5, v], [0, s])
       for (const u of [9.5, 15.7, 21.9]) win(k, side, u, eave - 5.2, 1.9, 3.1)
     }
 
     // --- Facade ---
-    gable(k, 'church', -0.05, 0.75, -7.05, 6.25, y0 - 1.5, eave + 0.5, ridge + 0.65)
-    for (const s of [-1, 1]) {
-      const a: P3 = f.p3(-0.2, eave + 0.5, c + s * 6.75), b: P3 = f.p3(-0.2, ridge + 0.65, c)
-      const d: P3 = f.p3(0.9, ridge + 0.65, c), e: P3 = f.p3(0.9, eave + 0.5, c + s * 6.75)
-      const lift = (p: P3): P3 => [p[0], p[1] + 0.12, p[2]]
-      k.face('trim', [0, 1, 0], lift(a), lift(b), lift(d), lift(e))
-    }
-    const front = wall(f, [0, -7], [0, 6.2], [-1, 0]), mid = c + 7
+    fronte(k, f, foto, foot, obstacles, eave, ridge)
     riflettori([f.p2(-3, -7), f.p2(-3, 6.2)], ground, { step: 5, radius: 7 })
-    k.add('trim', new THREE.BoxGeometry(0.12, 1.1, 0.12), f.matrix(0.3, ridge + 1.3, c))
-    k.add('trim', new THREE.BoxGeometry(0.6, 0.12, 0.12), f.matrix(0.3, ridge + 1.5, c))
-
-    const arch = (m: string, half: number, spring: number, inner: number, innerSpring: number, depth: number, u: number) => {
-      const shape = pointed(new THREE.Shape(), half, 0, spring) as THREE.Shape
-      if (inner) shape.holes.push(pointed(new THREE.Path(), inner, 0.02, innerSpring))
-      k.add(m, new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: false }), f.matrix(u, y0 - 0.05, c))
-    }
-    arch('trim', 3.1, 4.9, 2.5, 4.8, 0.65, -0.02)
-    arch('church', 2.5, 4.8, 2.0, 4.6, 0.4, -0.02)
-    arch('trim', 2.0, 4.6, 1.55, 4.3, 0.25, -0.02)
-    arch('oak', 1.55, 4.3, 0, 0, 0.1, -0.02)
-    const gate = facciata(k, f.p2(0, c - 1.55), f.p2(0, c + 1.55), y0)
-    for (const y of [4.57, 4.94, 5.31, 5.68, 6.05]) {
-      const half = Math.sqrt(2.325 ** 2 - (y - 4.25) ** 2) - .775
-      gate.panel('shadow', 0, y, 2 * half, .021, .128)
-    }
-    gate.block('shadow', 0, 4.17, 3.02, .087, .199, .13)
-    for (const s of [-1, 1]) {
-      const x = s * .736
-      gate.panel('shadow', x, .08, 1.425, 4.04, .16)
-      gate.panel('oak', x, .14, 1.32, 3.92, .18)
-      for (let i = 0; i < 3; i++) {
-        const y = .21 + i * 1.28
-        for (const dx of [-.3, .3]) intaglio(gate, x + dx, y + .42, .566, .782, .2, ['wood', 'shadow', 'oak'])
-        intaglio(gate, x, y, 1.17, .36, .2, ['wood', 'shadow', 'oak'])
-      }
-      for (const r of [1.71, 1.91, 2.12]) {
-        gate.block('trim', s * r, .02, .093, 4.46, .52, .23)
-        gate.block('church', s * r, 4.43, .185, .19, .56, .26)
-      }
-    }
-
-    const rose = y0 + 11.7
-    circle(k, 'dark', front, mid, rose, 2.45, 0.1)
-    for (const [r, tube, seg] of [[3.0, 0.27, 32], [2.5, 0.17, 32], [0.55, 0.14, 12]])
-      k.add('trim', new THREE.TorusGeometry(r, tube, 6, seg), f.matrix(-0.3, rose, c))
-    for (let i = 0; i < 16; i++) {
-      const a = i * Math.PI / 8
-      const spoke = new THREE.BoxGeometry(1.9, 0.09, 0.09).translate(1.5, 0, 0).rotateZ(a)
-      k.add('trim', spoke, f.matrix(-0.25, rose, c))
-      k.add('trim', new THREE.TorusGeometry(0.4, 0.07, 4, 8).translate(Math.cos(a) * 2.1, Math.sin(a) * 2.1, 0), f.matrix(-0.25, rose, c))
-    }
-
-    // Renaissance side chapels flanking the portal.
-    for (const [v0, v1] of [[-6.95, c - 3.25], [c + 3.25, 6.15]]) {
-      k.walls('church', f.rect(-1.15, 0.1, v0, v1), foot, y0 + 6)
-      k.face('tiles', [0, 1, 0], f.p3(-1.45, y0 + 6, v0), f.p3(-1.45, y0 + 6, v1), f.p3(0, y0 + 6.9, v1), f.p3(0, y0 + 6.9, v0))
-      for (const v of [v0, v1]) k.face('church', f.p3(0, 0, v === v0 ? -1 : 1).map((n, i) => n - f.p3(0, 0, 0)[i]) as P3, f.p3(-1.15, y0 + 6, v), f.p3(0, y0 + 6, v), f.p3(0, y0 + 6.72, v))
-      k.band('trim', f.rect(-1.15, -0.05, v0 + 0.02, v1 - 0.02), y0 + 4.5, y0 + 4.75, 0.12)
-      const w = wall(f, [-1.15, v0], [-1.15, v1], [-1, 0])
-      for (const t of [0.28, 0.72]) oculus(k, w, w.len * t, y0 + 3.2, 0.25)
-      const p = (t: number, y: number): P3 => { const [x, z] = lerp(w, t); return [x + w.out[0] * 0.08, y, z + w.out[1] * 0.08] }
-      k.face('trim', [w.out[0], 0, w.out[1]], p(0.08, y0 + 4.75), p(0.92, y0 + 4.75), p(0.5, y0 + 5.85))
-    }
-    solid(f.rect(-1.6, 26.5, -7.4, 6.6), ridge + 2)
 
     // --- Low chapels along the south flank ---
     block('church', [6.6, 24, 6.2, 12.55], y0 + 4.6)
@@ -361,11 +274,14 @@ export default {
     solid(offset(PALACE, 0.4), palace + 3.1, [WELL])
 
     const object = k.build({
+      alta: intonaco(0xdcb48a), grigia: intonaco(0xc4b8a6), ocra: intonaco(0xc4a17e), calce: intonaco(0xe9e6da, false), pietra: paint(0xd8c9ae, 'stone'), scura: paint(0x9a8d7b, 'stone'),
+      coppi: paint(0x8d7460, 'tiles'), ferro: paint(0x3b332d, 'smooth'), vetro: paint(0x23262a, 'smooth'), intagli: paint(0x4a2a1c, 'smooth'), pavimento: paint(0xcbbfa9, 'smooth'),
       church: paint(0xe3c8a6), white: paint(0xf0e0c0),
       stone: paint(0xe0cba8, 'stone'), brick: paint(0xd9a484, 'stone'),
       tiles: paint(0x97826e, 'tiles'), copper: paint(0x869d91),
       trim: paint(0xefe1c6), dark: paint(0x4a443f, 'smooth'), wood: paint(0xad7550, 'smooth'), oak: paint(0x89543c, 'smooth'), shadow: paint(0x4e2f26, 'smooth'), lead: paint(0xb4b0a4, 'roof'),
     })
+    if (foto) object.add(foto.mesh())
     return { object, obstacles }
   },
 }

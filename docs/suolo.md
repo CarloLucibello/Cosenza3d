@@ -46,6 +46,43 @@ L'asfalto ha inerti di 8–12 mm, rete di fessure fine nelle zone consumate, fes
 
 `src/marciapiedi.ts` assegna a ogni via un tono e un pavimento (cemento, pietra in lastre da 50 cm, cemento vecchio, asfalto). Lo sporco si raccoglie lungo il cordolo. Sulla [ciclabile di viale Mancini](riferimenti/mancini.json) i ciuffi lasciano libera anche la fascia laterale di 1,60 m già disegnata accanto al rosso. Il bordo e la segnaletica seguono `mancini-ciclabile` e `mancini-cordolo`. L’usura sulle tracce delle ruote e sulla vernice è stimata.
 
+### Strade in pietra
+
+Nelle foto le strade del centro storico sono di pietra. Nel gioco erano d’asfalto, tranne Corso Telesio, che aveva lastre chiare. Il fondo di ogni via sta in [`fondi_rilievi.json`](../scripts/fondi_rilievi.json), con le foto da cui è letto. Le collisioni e gli arredi non cambiano.
+
+| Fondo | Dove si legge | Come è fatto |
+|---|---|---|
+| `fasce` | Via del Castello, via Gaetano Argento e largo delle Vergini, via Archi di Ciaccio, via Spirito Santo | Ciottoli di fiume con due guide di basalto per le ruote |
+| `cubetti` | Via Antonio Serra, via e salita del Liceo | Blocchetti di basalto in file trasversali |
+| `ciottoli` | Via Giostra Vecchia, via San Giovanni Battista, i bordi di Corso Telesio | Ciottoli di fiume |
+
+Sono 2,1 km letti dalle foto e 2,8 km stimati, scalinate comprese: gli altri vicoli fra Busento, Crati e corso Vittorio Emanuele hanno i ciottoli, perché tutte le foto di quella zona mostrano pietra. Le vie che OpenStreetMap indica d’asfalto restano d’asfalto. La pezzatura dei cubetti (20 × 12 cm), la larghezza delle guide (62 cm) e la loro distanza sono stimate dalla larghezza della strada. I ciottoli sono quelli di [Piazza Duomo](places/piazza-duomo.md). La pietra arriva fino ai muri dove il suolo accanto è pavimentato, e l’erba cresce fra i sassi dove non passano le auto.
+
+Lungo le strade in pietra i pali grigi moderni lasciano il posto a [lanterne in ferro](auto-e-arredo.md), a braccio sui muri vicini o su palo di ghisa, come in `telesio-balconi` e `cosenza-ex-chiesa-di-santa-chiara-00`. Posizione, passo e altezza sono stimati. Sulla salita al Castello restano i pali alti della foto `castello-ottagono`.
+
+Su Corso Telesio le due fasce laterali sono di basalto scuro, come in `telesio-balconi` (8 marzo 2026) e `telesio-uscita-piazza`.
+
+![Foto, prima e dopo: Corso Telesio, le Vergini, via del Castello, via Antonio Serra](volo/strade-del-centro/vicoli.jpg)
+
+Le viste del gioco non hanno la camera delle foto: mostrano lo stesso fondo, non lo stesso punto.
+
+Dopo aver cambiato il file dei fondi:
+
+```sh
+uv run --script scripts/marciapiedi.py --fondi   # riscrive soltanto `surfaces` in marciapiedi.json
+```
+
+### Scalinate
+
+Le 123 vie a gradini di OpenStreetMap, 2,2 km in tutto, erano righe dipinte su un piano inclinato. Ora [`src/scalinate.ts`](../src/scalinate.ts) costruisce i gradini lungo l’asse della via.
+
+- L’alzata è di circa 16,5 cm e la pedata segue la pendenza del terreno, fino a 2,2 m nei gradoni. Dove il terreno è quasi piano, sulla carreggiata che la via incontra e nelle salite sotto il metro restano le lastre.
+- La scala arriva ai muri entro 2,6 m, altrimenti è larga quanto la via, 2 m se OpenStreetMap non lo dice. Si stringe dove il terreno di lato è più basso di 60 cm. Si interrompe dove il terreno pende di traverso più di circa il 57%, come sul ciglio di una scarpata.
+- Si sale a piedi: ogni gradino è una pedata come quelle degli [accessi](accessi.md), alta al massimo 36 cm. Dove c’è già una scala modellata, un marciapiede o la passeggiata guidata i gradini si interrompono.
+- Forma e quote sono stimate dal terreno. Mancano corrimano, pianerottoli e i ciottoli delle pedate che si vedono in `vicoli-gradonata` e negli Archi di Sambiasi.
+
+![Tre scalinate prima e dopo](volo/strade-del-centro/scalinate.jpg)
+
 ## Pendenze e scarpate
 
 Su una strada stretta la maglia LiDAR da 5 m può comprendere un tratto di carreggiata e parte della scarpata. [Il generatore](../src/sedeStradale.ts) corregge i nodi prima di costruire la città. Suolo visibile, case, [accessi](accessi.md), [marciapiedi](marciapiedi.md) e collisioni usano così le stesse quote. I file delle quote originali rimangono invariati.
@@ -84,7 +121,7 @@ Agli incroci si arrotonda l'angolo interno fra due direzioni diverse. Per filtra
 
 ### Superfici continue
 
-[`piazzali.json`](../public/data/piazzali.json) descrive 199 superfici da 195 contorni, circa 35 ettari in tutta la città. Molti sono parcheggi a raso. Nel file stanno il contorno, le eventuali aiuole, il materiale e la direzione delle file. Gli ID con prefisso `osm:` rimandano alle aree di OpenStreetMap.
+[`piazzali.json`](../public/data/piazzali.json) descrive 200 superfici da 196 contorni, circa 35 ettari in tutta la città. Molti sono parcheggi a raso. Nel file stanno il contorno, le eventuali aiuole, il materiale e la direzione delle file. Gli ID con prefisso `osm:` rimandano alle aree di OpenStreetMap.
 
 Il generatore verifica il suolo esposto sull’ortofoto AGEA 2024. Le misure di tetti, carreggiate, marciapiedi e ombre sono escluse dal riconoscimento del materiale. I tag espliciti distinguono asfalto, cemento, lastre, masselli e cubetti. Dove il tag è generico o assente si sceglie fra asfalto e cemento se la superficie minerale prevale. I parcheggi sotterranei, le coperture, le scarpate ripide e le aree verdi mappate restano fuori. Le aiuole più estese si ricavano anche dalla lettura dell’erba e degli arbusti. Contorni e finiture dedotti dall’ortofoto hanno un’incertezza dell’ordine del metro.
 
@@ -97,7 +134,7 @@ Il generatore verifica il suolo esposto sull’ortofoto AGEA 2024. Le misure di 
 
 I contorni passano nelle tabelle già usate per le strade. Lo shader legge i bordi che attraversano la fila di celle da 16 m in vista e disegna il materiale sul terreno, con la stessa quota calpestabile. Sull’asfalto conserva parte della grana del fondo. Al di sopra si raccordano le strade, i marciapiedi, le scale e le righe degli stalli. La medesima lettura dei contorni entra nei campioni dei bordi stradali e nella maschera che esclude l’erba. La posizione degli alberi dipende dalle chiome rilevate sull’ortofoto.
 
-Per rigenerare il file, esegui `uv run --script scripts/suolo-classi.py --piazzali` con gli estratti `collegamento`, `cosenza`, `ovest-esteso`, `nord`, `est` e `rende` in `.cache/osm/`. Il comando legge il suolo dagli stessi tasselli di `suolo.webp`. Le sette aggiunte lette da foto e ortofoto si modificano in [`scripts/piazzali-rilievi.json`](../scripts/piazzali-rilievi.json). Quelle in asfalto cambiano anche le classi di `suolo.webp`, che altrimenti mostra le lastre delle piazze di OpenStreetMap. Il suolo del fossato e del piazzale del Castello, letto dalle foto, è nell’elenco `SOILS` dello script. Dopo una modifica a queste due fonti basta `uv run --script scripts/suolo-classi.py --rilievi`, circa 15 s senza ortofoto.
+Per rigenerare il file, esegui `uv run --script scripts/suolo-classi.py --piazzali` con gli estratti `collegamento`, `cosenza`, `ovest-esteso`, `nord`, `est` e `rende` in `.cache/osm/`. Il comando legge il suolo dagli stessi tasselli di `suolo.webp`. Le otto aggiunte lette da foto e ortofoto si modificano in [`scripts/piazzali-rilievi.json`](../scripts/piazzali-rilievi.json). Quelle in asfalto cambiano anche le classi di `suolo.webp`, che altrimenti mostra le lastre delle piazze di OpenStreetMap. Il suolo del fossato e del piazzale del Castello, letto dalle foto, è nell’elenco `SOILS` dello script. Dopo una modifica a queste due fonti basta `uv run --script scripts/suolo-classi.py --rilievi`, circa 15 s senza ortofoto.
 
 ### Pavimenti misurati dalle foto
 
@@ -118,6 +155,7 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 - I bordi sfaldati e le fasce sono nel piano: sui pendii forti seguono i triangoli da 5 m del terreno.
 - Il campo sportivo e il verde saturo si riconoscono solo dove OpenStreetMap ha un `leisure=pitch` di oltre 400 m².
 - Piazza Duomo, Corso Mazzini e Corso Telesio mantengono i propri selciati sopra il suolo.
+- Il disegno delle guide di basalto segue l’asse della via: agli incroci si interrompe invece di raccordarsi.
 
 ## Misure
 

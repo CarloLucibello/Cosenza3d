@@ -5,7 +5,7 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 ## Da dove viene un muro
 
 1. `classificaMuri` guarda la rete stradale e gli altri edifici. Un muro è un **fronte** se dà su una strada entro 16 m, oppure se è lungo (14 m o più) e dà su una strada entro 60 m o su 20 m di spazio aperto. Se nessun muro ha una strada davanti, il più lungo è il fronte. Gli altri sono **retri** se sono lunghi o opposti a un fronte, **fianchi** se sono corti. Un muro che guarda un altro muro entro 8 m può avere molte campate cieche. I cortili sono retri.
-2. `completa(osservato, contesto)` produce il `Prospetto`: prima ciò che la foto ha letto, poi il resto inventato con lo stesso seme, che dipende dall'edificio e dal lato. Lo stesso contesto dà sempre lo stesso muro.
+2. `completa(osservato, contesto)` produce il `Prospetto`: prima ciò che la foto ha letto, poi il resto inventato con lo stesso seme, che dipende dall'edificio e dal lato. Lo stesso contesto dà sempre lo stesso muro. I fronti delle case pescano campate, balconi e piano terra dalle [facciate contate sulle foto](#campate-balconi-e-piani-terra-contati-sulle-foto). Fianchi, retri, capannoni e uffici seguono regole scritte a mano, perché le foto mostrano il lato della strada.
 3. `apartmentBlock` (`src/palazzi.ts`) ne fa una fila di campate, con la scheda di quattro numeri in `bay`. Lo shader disegna materiali, serrande, insegne, zoccolo, cornice, riflessi e sporco in metri di muro. [Da vicino](#rilievo-da-vicino) le campate hanno pareti forate, imbotti e infissi in geometria. Anche i balconi seguono le lettere della descrizione.
 
 ## Il formato
@@ -25,7 +25,7 @@ Ogni muro dei palazzi generici, in tutta la città, ha una descrizione in dati: 
 | `plinth`, `plinthHeight` | `nessuno`, `pietra` (lastre sottili), `fascia`, `bugnato` (tutto il piano terra) |
 | `cornice`, `top`, `bands`, `pilasters`, `sill`, `hood`, `dirt` | cornice, ultimo piano, fasce marcapiano, lesene, davanzali, architravi e sporco da 0 a 7 |
 
-Le lettere sono quelle di `Row` in `src/corso/types.ts`. Piani alti: `W` finestra, `D` portafinestra con ringhiera a filo, `B` portafinestra con balcone proprio, `C` balcone continuo con le `C` vicine, `L` loggia, `S` nastro di vetro, `A` finestra ad arco, `.` muro cieco, `-` cieco dietro un balcone condiviso. Aggiunte: `N` finestrella del vano scale, `V` veranda chiusa. Piano terra: `S` vetrina, `P` portone, `Q` portone ad arco, `A` vetrina ad arco, `G` serranda, `H` serranda con lunetta, `O` portico, `W` finestra con grata, `F` portale, `.` muro cieco. Aggiunte: `R` autorimessa, `E` androne aperto, `X` negozio chiuso.
+Le lettere sono quelle di `Row` in `src/corso/types.ts`. Piani alti: `W` finestra, `D` portafinestra con ringhiera a filo, `B` portafinestra con balcone proprio, `C` balcone continuo con le `C` vicine, `L` loggia, `S` nastro di vetro, `A` finestra ad arco, `.` muro cieco, `-` cieco dietro un balcone condiviso. Aggiunte: `N` finestrella del vano scale, `V` veranda chiusa, `l` la loggia come viene costruita, con parapetto e muro di fondo (`L` nelle descrizioni). Piano terra: `S` vetrina, `P` portone, `Q` portone ad arco, `A` vetrina ad arco, `G` serranda, `H` serranda con lunetta, `O` portico, `W` finestra con grata, `F` portale, `.` muro cieco. Aggiunte: `R` autorimessa, `E` androne aperto, `X` negozio chiuso.
 
 Le lettere di una colonna restano uguali ai vari piani, come nei palazzi veri. Lo shader riceve per ogni campata la lettera della colonna, quella dell'ultimo piano e due bit per ognuno dei sette piani sotto, che dicono se quel piano fa eccezione: la stessa, la variante (`B` diventa `D`), cieca, finestra. Una lettura da foto con piani diversi fra loro viene ridotta così.
 
@@ -83,6 +83,78 @@ Dove una foto mostra bene la casa, il suo colore prende il posto di quello estra
 | ![Lungo Crati con le tinte estratte](volo/tinte/crati-prima.jpg) | ![Lungo Crati con le tinte lette](volo/tinte/crati-dopo.jpg) |
 
 Il campo `escluse` del censimento elenca le foto scartate: schermate di panorami stradali e un fotoinserimento.
+
+## Campate, balconi e piani terra contati sulle foto
+
+Lo stesso [censimento](../scripts/colori_censimento.json) dice come sono fatte le facciate: per ogni palazzo la fila di aperture di un piano tipico (`alzato`), quella dell’ultimo piano se è diversa, il piano terra, il numero di piani e, dove la foto è abbastanza frontale, la larghezza di una campata e l’altezza del piano terra. Sono leggibili 244 file e 155 piani terra su 287 palazzi. La seconda fonte sono 140 fronti di 92 palazzi già descritti a mano fra Corso Mazzini, via Isonzo, piazza della Riforma e piazza Duomo (`descritti`), con la lunghezza in metri.
+
+```sh
+node --experimental-strip-types scripts/frequenze.mjs              # frequenze per zona ed epoca
+node --experimental-strip-types scripts/frequenze.mjs --esporta    # scrive src/osservati.ts, da cui pesca il generatore
+npm run metro -- facciate                                          # salva i muri generati in .cache/metro/muri.json
+node --experimental-strip-types scripts/frequenze.mjs --verifica   # distanza dalle foto tenute da parte
+node --experimental-strip-types scripts/frequenze.mjs --prova      # palazzi già descritti, nascosti e inventati di nuovo
+```
+
+| Epoca | Palazzi | Campate con balcone | Logge | Finestre | Cieche | Fronti con piano terra | Negozi | Ingressi | Finestre |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Fino al 1945 | 117 | 65% | 0 | 30% | 3% | 92 | 53% | 14% | 24% |
+| 1946–1970 | 84 | 56% | 5% | 35% | 2% | 63 | 73% | 8% | 17% |
+| 1971–2000 | 27 | 46% | 14% | 26% | 7% | 12 | 55% | 4% | 37% |
+| Dopo | 8 | 11% | 43% | 37% | 6% | 3 | 44% | 13% | 31% |
+
+Media dei fronti principali, senza le foto tenute da parte e senza uffici, scuole e chiese. Il resto sono finestrelle, portefinestre a filo, portici e tratti ciechi. Nel centro storico i negozi sono il 35% delle aperture a terra. Una campata è larga in media quanto è alto un piano, in tutte le epoche. Il piano terra è più alto degli altri del 20–29%. Sui fronti fotografati non ci sono autorimesse.
+
+**Lettura.** Quattro lettori, agenti che non vedevano le annotazioni del censimento, si sono divisi le 120 foto e hanno contato sui ritagli ingranditi. Undici palazzi riletti a parte danno lo stesso numero di campate in cinque casi e una di differenza in sei, con uno scarto medio di 0,11 sulla quota di balconi. I balconi annotati insieme alle tinte concordano in 212 palazzi su 239. Molte differenze sono logge e ringhiere a filo. Angoli e proporzioni sono stimati a occhio: la larghezza delle campate si usa solo entro 50° dalla perpendicolare e il suo scostamento dalla media si riduce del 40%.
+
+**Dalle foto al muro.** Un fronte pesca un’osservazione della sua zona ed epoca, con otto equivalenti dalle caselle vicine come per le tinte. Contano di più i palazzi con un numero di piani simile e le file abbastanza lunghe. I palazzi descritti a mano valgono metà, perché molti compaiono anche nelle foto. La fila osservata si accorcia, si ripete o si specchia sulle campate del muro.
+
+- **Fronte principale e secondari.** Nei palazzi descritti i fronti sulle vie laterali hanno meno balconi (37% contro 50% prima del 1945, 31% contro 52% dopo) e meno negozi. Il fronte principale è quello più lungo, o sulla strada più larga, e ha sempre un ingresso. Prima ogni fronte ne aveva uno.
+- **Negozi per via.** Fra due palazzi descritti della stessa epoca la quota di negozi differisce di 0,19 entro 150 m e di 0,47 oltre 400 m. Sette volte su dieci un edificio segue quindi la sua via. Le foto ritraggono soprattutto strade commerciali: sulle strade sotto i 6,4 m e per i fronti a più di 8 m dal ciglio il peso dei negozi si riduce. **Questi fattori sono una stima.** Nel centro storico due archi su tre diventano porte di bottega chiuse e le vetrine non superano 4 m.
+- **Altezza dei piani.** Il piano terra osservato è lo stesso su tutti i muri di un edificio, così le solette si incontrano agli angoli.
+- **Tratti ciechi.** Mai due campate cieche accanto, al massimo una su cinque.
+
+Le letture da foto hanno sempre la precedenza. Piazza Loreto e via Misasi conservano le regole precedenti: i loro 229 volumi, costruiti da soli, hanno gli stessi triangoli di prima su computer e telefono.
+
+**Verifica.** Il confronto usa gli stessi 74 palazzi tenuti da parte per i colori, scelti prima di leggere: 57 file, 38 piani terra e 37 larghezze di edifici residenziali. Ognuna si confronta con i fronti principali generati su strada della sua zona ed epoca, con al più un piano di differenza.
+
+| Distanza dalle foto tenute da parte | Foto | Prima | Dopo | Distanza prima | Distanza dopo |
+|---|---:|---:|---:|---:|---:|
+| Larghezza delle campate, in piani | 1,06 | 0,93 | 1,03 | 0,140 | 0,090 |
+| Tipi di campata | | | | 0,174 | 0,059 |
+| Quota di campate con balcone | 51% | 40% | 53% | 0,143 | 0,022 |
+| Fronti senza balconi né logge | 23% | 24% | 25% | 0,011 | 0,027 |
+| Tipi di apertura a terra | | | | 0,299 | 0,302 |
+| Gli stessi, su strade da 6,4 m in su | | | | 0,302 | 0,209 |
+| Quota di negozi | 44% | 25% | 26% | 0,184 | 0,182 |
+| Altezza del piano terra, in piani | 1,19 | 0,99 | 1,06 | 0,205 | 0,131 |
+
+**Il piano terra non si avvicina alle foto nell’insieme**, solo sulle strade larghe: senza ridurre i negozi nelle vie minori la distanza scenderebbe a circa 0,26, ma quasi metà dei fronti su strade residenziali diventerebbe commerciale. L’altezza del piano terra resta sotto quella osservata dove il volume è basso. I conteggi di prova sono stati consultati più volte durante il lavoro, quindi non sono una verifica alla cieca.
+
+**Prova sui vicini.** Per la [#158](https://github.com/CarloLucibello/Cosenza3d/issues/158) cinque palazzi già descritti, scelti prima di vedere i risultati, sono stati nascosti e inventati di nuovo in quattro varianti. A è il generatore di prima, B pesca dai palazzi descritti più vicini della stessa epoca (il peso scende a un terzo in 150 m), F dalle frequenze per zona ed epoca.
+
+| Scarto medio dal vero | Campate | Quota di balconi | Piano terra |
+|---|---:|---:|---:|
+| Cinque palazzi, A | 0,17 | 0,39 | 0,23 |
+| Cinque palazzi, B | 0,13 | 0,35 | 0,37 |
+| Cinque palazzi, F | 0,16 | 0,41 | 0,37 |
+| Tutti i 91 descritti, A | 0,29 | 0,37 | 0,48 |
+| Tutti i 91 descritti, B | 0,17 | 0,38 | 0,36 |
+| Tutti i 91 descritti, F | 0,17 | 0,42 | 0,45 |
+
+**Sui cinque palazzi i vicini non vincono**: si avvicinano un poco su campate e balconi, ma sbagliano di più il piano terra in tutti e cinque i casi. Per questo il peso dei vicini non è nel gioco. Estesa a tutti i descritti la prova dà ragione a B su campate e piano terra, non sui balconi: due palazzi della stessa epoca entro 150 m hanno quote di balconi diverse quanto due lontani. Va ripetuta quando ci saranno altre strade descritte.
+
+**Nemmeno F vince la prova sui cinque.** Lo scarto dal singolo palazzo premia chi disegna sempre la facciata media. Togliendo metà della differenza fra due varianti, sui 91 palazzi F scende a 0,11, 0,21 e 0,25 contro 0,29, 0,29 e 0,40 di A. Le frequenze sono nel gioco perché la città nel suo insieme somiglia di più alle foto, non perché indovinano la facciata di un singolo edificio.
+
+| Prima | Dopo |
+|---|---|
+| ![Corso Telesio prima](volo/campate/telesio-prima.jpg) | ![Corso Telesio dopo](volo/campate/telesio-dopo.jpg) |
+| ![Via Panebianco prima](volo/campate/panebianco-prima.jpg) | ![Via Panebianco dopo](volo/campate/panebianco-dopo.jpg) |
+| ![Zona ovest prima](volo/campate/ovest-4-prima.jpg) | ![Zona ovest dopo](volo/campate/ovest-4-dopo.jpg) |
+
+**Difetti corretti insieme.** Le logge hanno un parapetto, un muro di fondo e una portafinestra: prima il fondo era tutto vetro. Le case vecchie hanno portoni di legno pieno, con vetro e ferro solo nella lunetta. Sui fronti fra 4 e 7,5 m, e sul telefono in tutte le case basse, le portefinestre si aprivano nel vuoto: ora hanno il balcone, sul telefono solo le case su strada. Un balcone a meno di 2,1 m dal suolo diventa una ringhiera a filo. Le insegne delle vetrine ad arco non sono più tutte uguali.
+
+**Limiti.** Le zone est e nord hanno 3 e 13 file, l’epoca dopo il 2000 otto palazzi: lì i fronti somigliano alle caselle vicine. Le finestre davanti a un balcone condiviso diventano portefinestre e due balconi accostati si uniscono. Sul posto, una via laterale fotografata di rado può essere diversa da ciò che si vede qui.
 
 ## Cosa può correggere una foto
 
@@ -149,11 +221,13 @@ I vetri riprendono il panorama del cielo già in memoria con la rotazione dell'o
 
 Su un fronte di una o due campate, `ingresso` confronta il disegno con quelli già costruiti entro 100 m di strada. Se trova una ripetizione, conserva l’asse dell’ingresso e cerca una variante compatibile con l’epoca e la larghezza della campata. Rispetta le letture da foto, le pareti cieche e le soglie in pendenza. Se le varianti sono esaurite conserva il portone iniziale.
 
+Se un fronte di una sola campata non ha un ingresso si varia la sua unica apertura.
+
 Il primo fronte mantiene il disegno originale. Riordinare le sagome può quindi spostare la variante da un edificio all’altro. Il computer e il telefono visitano i fronti nello stesso ordine. A ogni nuova costruzione della città `usaStrade` svuota il registro degli ingressi.
 
 I riferimenti sono gli archi di [Piazza Duomo](riferimenti/duomo.json) (`piazza-duomo-balconi`, 2022), il portone fra le finestre con grata in [via degli Stadi](riferimenti/quartieri-ovest.json) (`qc-218404`, pubblicata nel 2023) e gli ingressi di [via Isonzo](riferimenti/via-isonzo.json) (`isonzo-fronte-negozi-chiusi-2026` e `isonzo-corte-androne-2026`). Le dimensioni sono stimate. Nelle classi E8–E10 si alternano portoni ad arco e rettangolari. Per il portale vetrato a due ante si stimano 35 cm di muro per lato e una luce fra 1,70 e 3,40 m, per l’androne una luce di 1,70 m in una campata di almeno 2,50 m. Gli ingressi non sono attraversabili.
 
-Su 20.418 fronti generati, 12.533 risultano su strada e appartengono a 3.450 sagome. Cambia l’ingresso di 18 fronti. Su 97.881 coppie, quelle con le stesse lettere scendono da 493 a **459**, quelle con le stesse lettere e larghezze da 23 a **4**. Le quattro coppie rimaste hanno solo finestre. La pendenza o l’altezza utile escludono un ingresso. In tre coppie manca anche il piano superiore. **L’obiettivo di zero ripetizioni resta aperto.**
+Con le [facciate contate sulle foto](#campate-balconi-e-piani-terra-contati-sulle-foto), su 25.129 fronti generati 14.937 risultano su strada e appartengono a 4.230 edifici. Su 109.333 coppie, quelle con le stesse lettere scendono da 610 a **484**, quelle con le stesse lettere e larghezze da 3 a **zero**.
 
 Il conteggio esclude le facciate fatte a mano e non verifica se alberi, altri edifici o arredi nascondono un muro. Le vie senza vertici condivisi restano separate anche dove si incrociano in pianta.
 

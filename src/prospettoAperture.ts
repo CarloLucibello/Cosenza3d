@@ -64,7 +64,7 @@ export function aperture(m:Campata) {
       case 'D': case 'B': case 'C':
         width=clamp(w*.36*sizing,.82,1.3); low=.02; head=2.26
         break
-      case 'L':
+      case 'L': case 'l':
         width=w*.7; low=.05; head=2.5; depth=1.35
         break
       case 'S':
@@ -82,14 +82,14 @@ export function aperture(m:Campata) {
       default: continue
     }
     if (!j && 'WDBC'.includes(kind)) head=Math.min(head,st-.68)
-    if (m.family===2 && !'SVL'.includes(kind)) {
+    if (m.family===2 && !'SVLl'.includes(kind)) {
       const n=Math.fround(Math.fround(s*Math.fround(1.37))+Math.fround(j*Math.fround(11.1)))
       cx+=(h2(n,5)-.5)*.34*clamp((w-width)/.6,0,1)
       const dy=low>=.3?(h2(n,6)-.5)*.2:0
       low+=dy; head+=dy
     }
     const sill=m.sill && 'WAN'.includes(kind)?m.sill>1?.1:.06:0
-    add(cx-width/2,cx+width/2,base+low,base+head,depth,kind==='A'?width*.5:0,true,sill)
+    add(cx-width/2,cx+width/2,base+low,base+head,depth,kind==='A'?width*.5:0,kind!=='l',sill)
   }
   return apertures
 }

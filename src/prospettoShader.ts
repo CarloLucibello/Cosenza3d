@@ -5,7 +5,7 @@ import { shopArchRise } from './prospettoAperture.ts'
 // The shader of the generated façades. Each bay carries `uv` = (metres from its left edge, metres above the
 // ceiling of the ground floor) and four flat numbers, `bay`, packed by `pack` in src/prospetto.ts. Paint and glass are drawn here, in the
 // metres of the wall: openings with reveals that follow the view, shutters, shopfronts, plinth, cornice, glass and dirt.
-// Letter codes: UPPER '.WDBCLSANV-' and GROUND '.SPQAGHOWFREX' of src/prospetto.ts.
+// Letter codes: UPPER '.WDBCLSANV-l' and GROUND '.SPQAGHOWFREX' of src/prospetto.ts.
 
 const lin=(hex:string)=>{
   const {r,g,b}=new THREE.Color(hex)
@@ -16,6 +16,7 @@ const list=(name:string,colors:string[])=>`const vec3 ${name}[${colors.length}]=
 const shutters=['#4d5b48','#5d4a3b','#6a403a','#b9b6ae','#8c8a84','#d6d3ca','#a89c8a','#3d4247']
 const rollers=['#8c8a84','#6e7377','#c9c5bb','#5e5147','#4a5b4f','#a39a8c','#d3b979','#3f4347']
 const doors=['#4a3426','#33363a','#5a4a3a','#6d7378']
+const oldDoors=['#5b3f2a','#46543f','#7b6349','#4b3a30']
 const garages=['#d8d6d0','#8d9094','#6d4d36','#3f5545','#b9b3a6','#7b7e80']
 
 export const vertexDeclarations=(relief:boolean)=>/* glsl */`
@@ -83,6 +84,7 @@ ${list('shutterPalette',shutters)}
 ${list('framePalette',FRAME_COLORS)}
 ${list('rollerPalette',rollers)}
 ${list('doorPalette',doors)}
+${list('oldDoorPalette',oldDoors)}
 ${list('garagePalette',garages)}
 vec2 gF, gDx, gDy;
 vec3 gV, gVw, gNw, gTw;
@@ -182,9 +184,28 @@ vec3 pane(vec2 q,vec2 lo,vec2 hi,float seed,float shade,out vec3 emit){
   return mix(inside*shade,frame,frameCov);
 }
 
+// The back of a loggia: plaster in the shade, a french window and, where there is room, a window beside it.
+vec3 loggia(vec2 q,vec2 lo,vec2 hi,float seed,float shade,out vec3 emit){
+  float w=hi.x-lo.x, door=min(1.25,w*.62), wide=step(2.5,w), side=step(.5,h2(seed,12.));
+  float x0=wide>.5?mix(lo.x+.3,hi.x-.3-door,side):(lo.x+hi.x-door)*.5;
+  vec3 c=gWall*(.62+.2*smoothstep(0.,.5,min(q.x-lo.x,hi.x-q.x)))*mix(.8,1.,smoothstep(lo.y,hi.y,q.y))*shade, e;
+  vec2 a=vec2(x0,lo.y), b=vec2(x0+door,lo.y+2.18);
+  float on=rect(q,a,b);
+  c=mix(c,pane(q,a,b,seed,shade,e),on);
+  emit=e*on;
+  if (wide>.5) {
+    float free=w-door-.6, ww=min(1.15,free-.3), x1=side>.5?lo.x+.3:hi.x-.3-ww;
+    a=vec2(x1,lo.y+.93); b=vec2(x1+ww,lo.y+2.18);
+    on=rect(q,a,b)*step(.4,ww);
+    c=mix(c,pane(q,a,b,seed+3.7,shade,e),on);
+    emit+=e*on;
+  }
+  return c;
+}
+
 // A recessed opening in the wall: the reveals, the window deep inside, a roller blind in between. The sun shades the glass under the
 // lintel and beside the jamb that it comes from. Returns how much of the pixel the outer edge covers.
-float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blindColor){
+float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blindColor,bool walled){
   float outer=rect(p,lo,hi);
   paint(gWall*.5,max(rect(p,lo-vec2(.012),hi+vec2(.012))-outer,0.)*.8);
   if (outer<.003) return 0.;
@@ -207,7 +228,7 @@ float recess(vec2 p,vec2 lo,vec2 hi,float depth,float seed,float blind,vec3 blin
     shade*=1.-.7*step(.001,shTop)*smoothstep(hi.y-shTop-.04,hi.y-shTop+.04,q.y);
     shade*=gSunT>0.?1.-.7*step(.001,shSide)*smoothstep(hi.x-shSide-.04,hi.x-shSide+.04,q.x):1.-.7*step(.001,shSide)*(1.-smoothstep(lo.x+shSide-.04,lo.x+shSide+.04,q.x));
     vec3 e;
-    vec3 c=pane(q,lo,hi,seed,shade,e);
+    vec3 c=walled?loggia(q,lo,hi,seed,shade,e):pane(q,lo,hi,seed,shade,e);
     seen=mix(seen,c,inside);
     emit=e*inside;
   }
@@ -283,7 +304,7 @@ void upperOpening(vec2 p,int kind,float j,float top){
     ww=gW-.2; sill=.95; head=2.15; shutterOK=0.;
   } else if (kind==9) {
     ww=gW*.84; sill=.12; head=2.3; shutterOK=0.; depth=.05;
-  } else if (kind==5) {
+  } else if (kind==5 || kind==11) {
     ww=gW*.7; sill=.05; head=2.5; depth=1.35; shutterOK=0.;
   } else if (kind==7) {
     ww=clamp(gW*.34,.8,1.1); sill=.62; head=2.5;
@@ -294,14 +315,14 @@ void upperOpening(vec2 p,int kind,float j,float top){
     head=sill+(tall<.3?1.5:tall<.7?1.32:1.2);
   }
   if (top>.5 && kind<5) head=min(head,gSt-.68);
-  if (gFamily==2 && kind!=6 && kind!=9 && kind!=5) {
+  if (gFamily==2 && kind!=6 && kind!=9 && kind!=5 && kind!=11) {
     // Old houses: no window sits exactly on the axis or at the height of its neighbour.
     cx+=(h2(seed,5.)-.5)*.34*clamp((gW-ww)/.6,0.,1.);
     float dy=(h2(seed,6.)-.5)*.2*step(.3,sill);
     sill+=dy; head+=dy;
   }
   vec2 lo=vec2(cx-ww*.5,sill), hi=vec2(cx+ww*.5,head);
-  if (kind!=6 && kind!=9 && kind!=5) {
+  if (kind!=6 && kind!=9 && kind!=5 && kind!=11) {
     if (gFamily==2 && gHood>.5 && kind!=8) {
       float casing=rect(p,lo-vec2(.11,.1),hi+vec2(.11,.12));
       paint(gWall*.62,max(rect(p,lo-vec2(.118,.108),hi+vec2(.118,.128))-casing,0.)*.8);
@@ -340,7 +361,7 @@ void upperOpening(vec2 p,int kind,float j,float top){
       vec3 e; vec3 c=pane(q,lo,hi,seed,1.,e);
       paint(c,a); gEmit+=e*a;
     }
-  } else recess(p,lo,hi,depth,seed,blind,gShutter);
+  } else recess(p,lo,hi,depth,seed,blind,gShutter,kind==11);
   if (shutterOK>.5 && louvred) leaves(p,lo,hi,leaf);
 }
 
@@ -568,7 +589,10 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     vec2 dlo=vec2(gW*.5-dw*.5,.0), dhi=vec2(gW*.5+dw*.5,dh);
     vec2 left=dlo-vec2(.2,0.), right=dhi+vec2(.2,.22);
     paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),kind==3u?arch(p,left,right):rect(p,left,right));
-    vec3 leaf=doorPalette[int(h2(seed,51.)*4.)];
+    // Old houses have leaves of solid wood, weathered at the foot, with glass and iron only in the fanlight.
+    bool wooden=gFamily==2 && gShutterKind==3;
+    int tone=int(h2(seed,51.)*4.);
+    vec3 leaf=wooden?oldDoorPalette[tone]*(.86+.2*patches(vec2(p.x*23.,p.y*1.7)+seed))*(1.-.25*(1.-smoothstep(0.,.5,p.y))):doorPalette[tone];
     float o=kind==3u?arch(p,dlo,dhi):rect(p,dlo,dhi);
     vec2 q=p-recessShift(.2,.12);
     paint(gWall*(q.y>dh?.24:.48),o);
@@ -579,7 +603,12 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     float field=cov(dx,.076,dw*.5-.09,gF.x)*cov(q.y,.18,.76,gF.y);
     paint(leaf*.48,panel*field);
     paint(leaf*.83,panel*cov(dx,.095,dw*.5-.11,gF.x)*cov(q.y,.21,.735,gF.y));
-    float glass=panel*rect(q,dlo+vec2(.105,.91),dhi-vec2(.105,.1));
+    if (wooden) {
+      float upper=cov(q.y,.93,1.86,gF.y);
+      paint(leaf*.5,panel*cov(dx,.076,dw*.5-.09,gF.x)*upper);
+      paint(leaf*.86,panel*cov(dx,.095,dw*.5-.11,gF.x)*cov(q.y,.955,1.835,gF.y));
+    }
+    float glass=panel*rect(q,dlo+vec2(.105,wooden?2.08:.91),dhi-vec2(.105,.1));
     if (kind==3u) glass*=arch(q,dlo+vec2(.105,0.),dhi-.105);
     float transom=cov(q.y,2.,2.08,gF.y);
     glass*=1.-transom;
@@ -589,9 +618,9 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     grille(q-dlo,dhi-dlo,.12,glass);
     paint(leaf*.36,panel*cov(dx,-.01,.012,gF.x)*step(q.y,2.08));
     float handle=panel*cov(q.x-gW*.5,.051,.08,gF.x)*cov(q.y,.84,1.24,gF.y);
-    paint(vec3(.6,.44,.22),handle);
+    paint(wooden?vec3(.09,.08,.07):vec3(.6,.44,.22),handle);
     paint(gWall*.6,rect(p,vec2(dlo.x-.09,0.),vec2(dhi.x+.09,.07)));
-    intercom(p,dlo.x,dhi.x,seed);
+    if (!wooden || h2(seed,55.)<.4) intercom(p,dlo.x,dhi.x,seed);
   } else if (kind==10u) {
     // Garage door.
     float gw=min(gW-.24,clamp(gW-.6,2.2,3.1));
@@ -632,7 +661,7 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     // High window with a grate, over the plinth.
     float ww=clamp(gW*.34,.7,1.1);
     vec2 wlo=vec2(gW*.5-ww*.5,1.15), whi=vec2(gW*.5+ww*.5,2.25);
-    recess(p,wlo,whi,.2,seed,0.,vec3(0.));
+    recess(p,wlo,whi,.2,seed,0.,vec3(0.),false);
     float inside=rect(p,wlo,whi);
     grille(p-wlo,whi-wlo,.11,inside);
     paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),rect(p,vec2(wlo.x-.08,wlo.y-.06),vec2(whi.x+.08,wlo.y)));
@@ -766,7 +795,7 @@ export const fragmentBody=(phone:boolean,relief:boolean)=>/* glsl */`
           uint e=(d.w>>(2u*uint(j-1)))&3u;
           if (e==2u) kind=0u;
           else if (e==3u) kind=1u;
-          else if (e==1u) kind=(kind==3u||kind==4u)?2u:kind==2u?1u:kind==1u?2u:kind==5u?1u:kind;
+          else if (e==1u) kind=(kind==3u||kind==4u)?2u:kind==2u?1u:kind==1u?2u:kind==5u||kind==11u?1u:kind;
         }
         if (pilasters) {
           float strip=rect(p,vec2(-1.,-1.),vec2(.2,gSt+1.))+rect(p,vec2(gW-.2,-1.),vec2(gW+1.,gSt+1.));

@@ -15,6 +15,7 @@
     "riferimenti": "node --experimental-strip-types scripts/riferimenti.mjs",
     "confronti": "node --experimental-strip-types scripts/confronti.mjs",
     "tratto": "node --experimental-strip-types --no-warnings scripts/tratto.mjs",
+    "posa": "node --experimental-strip-types --no-warnings scripts/posa.mjs",
     "ciclo": "node --experimental-strip-types --no-warnings scripts/ciclo.mjs",
     "prima-dopo": "node --experimental-strip-types --no-warnings scripts/prima-dopo.mjs",
     "metro": "node --experimental-strip-types scripts/metro.mjs",

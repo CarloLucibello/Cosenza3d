@@ -326,9 +326,34 @@ duomo-conci.webp e duomo-legno.webp — Portale del Duomo.
 Sailko, 15 febbraio 2023. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_01.jpg
 
+duomo-pietrame.webp — muro alto dietro il Duomo, verso Corso Telesio.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_01.jpg
+Tasselli della foto ricomposti in una tavola che si ripete, con scripts/materiali/pietrame.mjs.
+
 rendano-fregi.webp — Teatro Alfonso Rendano.
 Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 https://commons.wikimedia.org/wiki/File:Cosenza_-_Teatro_Comunale.jpg
+
+portali.webp — porta e lunetta di San Francesco di Paola.
+Superchilum, 1 maggio 2022. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_05.jpg
+Nella stessa tavola, capitelli e fascia d'acanto dei portali del Duomo.
+Sailko, 15 febbraio 2023. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg
+Nella stessa tavola, portale barocco e battenti, fasce del portale romanico e portale catalano di Santa Maria delle Vergini.
+Sailko, 15 febbraio 2023. CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_01.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_del_cortile_della_chiesa_01.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_in_stile_catalano_01.jpg
+Nella stessa tavola, trabeazione in arenaria e cornice della finestra di San Francesco d'Assisi.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_01.jpg
+Nella stessa tavola, rosone, portale interno e battenti di San Domenico.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_07.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Domenico_-_06.jpg
+Raddrizzati e pareggiati con scripts/materiali/portali.mjs.
 
 bilotti-lastre.webp, bilotti-cubetti.webp e bilotti-ceramica.webp — Piazza Carlo Bilotti.
 Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/

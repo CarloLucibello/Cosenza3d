@@ -5,22 +5,22 @@ La stazione delle Ferrovie della Calabria a scartamento ridotto (950 mm) sulla v
 | Parte | Fonte dell'aspetto |
 |---|---|
 | Fabbricato viaggiatori | Pianta dalla sagoma EUBUCCO `20988f`. Gronda a 8 m e colmo a 10,7 m dal [LiDAR del 2011](../rilievo.md), tetto a padiglione con colmo corto. Lato binari da una foto del 2014 e da una del 2013 |
-| Pensilina sul lato binari | Quattro colonne sottili e lamiera, dalle foto del 2014 e del 2023 |
-| Banchine e binari | Linee `narrow_gauge` di OpenStreetMap (vie 184298907, 184298908, 184298910, 184298911 e 1005586108), le stesse da cui è dipinta la texture del terreno. Banchine dalle vie 184299820 e 184299826 |
+| Pensilina sul lato binari | Cinque colonne di ghisa con fasce e mensole curve ogni 4,30 m, lamiera su travetti, dalle foto del 2014 e del 2023 |
+| Banchine e binari | Linee `narrow_gauge` di OpenStreetMap (vie 184298907, 184298908, 184298910, 184298911 e 1005586108), spostate di circa 2 m dove il LiDAR vede la massicciata. Ghiaia sotto i binari, banchine in lastre con la fascia gialla |
 | Magazzino merci | Sagoma `f4da89` e falde dal LiDAR. Timpano, oculo, finestra e mensole delle tettoie da una foto del 2017 |
 | Portale dei segnali, pali bianchi, panche, fascia gialla | Foto del 2013, 2014 e 2023 |
 | Passaggio a livello di via Monsignor Selis | Posizione da OpenStreetMap. Attrezzatura stimata, senza foto |
 
 ## Che cosa è misurato e che cosa è stimato
 
-**Misurato.** Pianta e altezze del fabbricato e del magazzino, quota del suolo, tracciato di binari e banchine. Il piano del fabbricato e l'altezza di gronda corrispondono al LiDAR entro pochi decimetri.
+**Misurato.** Facciata e pensilina sulle [pose](../verifica-fronti/isolati/casali-stazione.json) delle foto del 2014 (1,9 px, ±0,77 m) e del 2023 (1,1 px, ±0,10 m). Banchina a quota 252,08 m. Magazzino largo 7,6 m, non 9,4. La posa della foto del 2017 non è utilizzabile (±4,9 m). Pianta e altezze del fabbricato e del magazzino, quota del suolo, tracciato di binari e banchine. Il piano del fabbricato e l'altezza di gronda corrispondono al LiDAR entro pochi decimetri.
 
 **Dalle foto.** Il lato binari del fabbricato ha quattro campate: ognuna con una finestra al primo piano e una porta sotto la pensilina. Intonaco giallo chiaro, zoccolo grigio, cornici chiare, avvolgibili e porte marrone scuro. La scritta COSENZA CASALI è sulla fascia fra i piani, due panche e una bacheca stanno sotto la pensilina. Sulle banchine ci sono pali bianchi con testa lunga e una fascia gialla sul bordo. Il portale dei segnali, con due fanali rossi, è all'estremità verso Cosenza. Del magazzino si vede una sola testata, quella verso sud-est.
 
 **Stimato.**
 - Lato su via Casali e testate del fabbricato: in nessuna foto. Ripetono il ritmo delle finestre del lato binari, con due porte e due finestre al piano terra sul lato strada.
-- Profondità della pensilina (1,7 m), passo delle colonne, altezza delle banchine (0,5 m sul suolo), distanza fra i pali, posizione del portale, forma delle mensole e del comignolo.
-- Larghezza delle banchine. OpenStreetMap mette il binario più vicino a 3 m dal muro del fabbricato: la banchina davanti resta di 1,5–2 m, anche se la foto del 2013 la mostra stretta. Quella centrale è di 2,5 m. Ho tenuto i binari dove li ha OpenStreetMap, perché la texture del terreno li disegna lì.
+- Distanza fra i pali fuori dalle foto, posizione del portale, forma del comignolo.
+- La texture del terreno disegna ancora i binari dove li ha OpenStreetMap: la ghiaia li copre quasi ovunque, non agli scambi.
 - Profilo della massicciata, traverse ogni metro (ogni due sul telefono), rotaie alte 13 cm. Gli scambi non sono modellati: dove due binari si uniscono le strisce si sovrappongono.
 - Barriere, croci di Sant'Andrea e fanali del passaggio a livello. Le barriere sono sollevate, così non chiudono la strada.
 - Colori: intonaco da una foto in piena luce del 2013. Le altre foto sono ritoccate o riprese di sera.
@@ -35,7 +35,7 @@ Il passaggio a livello è quello citato da una notizia di CosenzApp su un pullma
 
 ## Da verificare sul posto
 
-Il lato su via Casali, il piano terra dei fianchi, la sezione e il colore delle colonne, la larghezza vera delle banchine, il numero e la posizione dei binari davanti al fabbricato, gli scambi, i segnali, tutto il passaggio a livello e le porte del magazzino.
+Il lato su via Casali, il piano terra dei fianchi, il numero e la posizione dei binari davanti al fabbricato, gli scambi, i segnali, tutto il passaggio a livello e le porte del magazzino.
 
 ## Limiti nel gioco
 

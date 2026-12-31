@@ -53,7 +53,7 @@ export type Look = {
 }
 
 export type Side = Partial<Look> & {
-  cladding?: 'kennedy' | 'bilotti' | 'scala-bilotti'
+  cladding?: 'kennedy' | 'bilotti' | 'scala-bilotti' | 'porfido'
   airConditioners?: number[][]              // bays with an outdoor unit, indexed from zero on each floor
   fittings?: 'kennedy'                      // projecting loggia edges, handrails and sign
   shops?: Row
@@ -85,6 +85,7 @@ export type Palazzo = {
   edificio?: IdEdificio
   ring: Point[]                             // street level outline, local metres [x, z]
   holes?: Point[][]                         // courtyards, drawn with plain windows only
+  core?: Point[]                            // walls at street level where the rest stands over a portico of `porfido` sides, which people walk through
   ground: number                            // ground floor height, m
   floor: number                             // height of each upper floor, m
   floors: number                            // number of upper floors

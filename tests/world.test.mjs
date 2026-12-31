@@ -279,18 +279,20 @@ test('A Sant’Agostino i piedi seguono il piazzale in pendenza e i sette gradin
   }
 })
 
-test('Le nove pedate del Rendano sono visibili e percorribili fino alle tre arcate',()=>{
+test('I gradini del Rendano sono visibili e percorribili fino alle tre arcate',()=>{
   const f=frame(260.5,341.4,52), theatre=scene.getObjectByName('rendano')
   const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
   theatre.updateMatrixWorld(true)
+  // Eight risers up to the landing, then four between the piers.
+  const pedate=[[.5,266.5],...Array.from({length:7},(_,i)=>[1.15+(i+.5)*.29,266.5-(i+1)*.15]),...[1,2,3].map(i=>[-.12-(i-.5)*.28,266.5+i*.15]),[-2.8,267.1]]
   for (const v of [-6.1,0,6.1]) {
-    for (let i=0;i<9;i++) {
-      const [x,z]=f.p2((i+.5)*.42,v), height=footway(x,z)
+    for (const [u,y] of pedate) {
+      const [x,z]=f.p2(u,v), height=footway(x,z)
       ray.ray.origin.set(x,269,z)
       const hit=ray.intersectObject(theatre,true)[0]
-      assert.ok(hit && Math.abs(hit.point.y-height)<.001,`pedata ${i+1}, v=${v}`)
-      assert.ok(height>ground(x,z)+.02,`pedata coperta ${i+1}, v=${v}`)
-      if(i) assert.ok(Math.abs(footway(...f.p2((i-.5)*.42,v))-height-.225)<.001)
+      assert.ok(hit && Math.abs(hit.point.y-height)<.001,`pedata a ${u} m, v=${v}`)
+      assert.ok(Math.abs(height-y)<.001,`quota a ${u} m: ${height}`)
+      assert.ok(height>ground(x,z)+.02,`pedata coperta a ${u} m, v=${v}`)
     }
     const [x,z]=f.p2(6.5,v), [u,w]=f.p2(-2.8,v), person=pedestrian()
     assert.ok(person.land({x,z,heading:232,pitch:0}))
@@ -308,6 +310,15 @@ test('Le nove pedate del Rendano sono visibili e percorribili fino alle tre arca
   for(const v of [-10.1,10.1]) assert.equal(footway(...f.p2(2,v)),-Infinity)
   for(const v of [-9.15,-3.05,3.05,9.15]) assert.equal(footway(...f.p2(-.5,v)),-Infinity)
   assert.equal(footway(...f.p2(-5,0)),-Infinity)
+  // The ramps behind the low walls are open at their far end and reach the doors of the wings and of the terraces.
+  for(const [da,a] of [[[3,-30],[-5.6,-13]],[[3,-30],[-8,-17.8]],[[2,32],[-5.6,13]]]) {
+    const passi=60, quote=Array.from({length:passi+1},(_,i)=>{
+      const t=i/passi, gira=t<.3?[da[0]+(-4-da[0])*t/.3,da[1]]:[-4+(a[0]+4)*(t-.3)/.7,da[1]+(a[1]-da[1])*(t-.3)/.7]
+      return footway(...f.p2(...gira))
+    })
+    assert.ok(quote.every(Number.isFinite),`rampa verso ${a}`)
+    assert.ok(quote.every((y,i)=>!i || Math.abs(y-quote[i-1])<.4),`scalino sulla rampa verso ${a}`)
+  }
 })
 
 test('Il sagrato di San Giovanni sale fino al portone e la cuspide ferma il volo',()=>{

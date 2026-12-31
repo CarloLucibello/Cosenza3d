@@ -18,6 +18,9 @@ const wood = new THREE.Color('#4b3326')
 const timber = new THREE.Color('#8a5a36')
 const dark = new THREE.Color('#252725')
 const roller = new THREE.Color('#77736b')
+// The photograph of the salumeria is in black and white: only light and dark are read there, the hues are guesses.
+const marble = new THREE.Color('#a4957f'), walnut = new THREE.Color('#6a5040'), board = new THREE.Color('#574739'), slat = new THREE.Color('#86705a'), carved = new THREE.Color('#7c624b')
+const room = new THREE.Color('#5a4c3e'), lit = new THREE.Color('#c9bb9c'), counter = new THREE.Color('#9d9485')
 const awnings = [new THREE.Color('#a44f3d'), new THREE.Color('#58715a'), new THREE.Color('#c0a05c')]
 
 // Eight signs at full size on top, then the four window displays, at half size on phones where nobody reads their goods.
@@ -50,9 +53,21 @@ function frontageAtlas({ k, w: cellW, h: cellH, perRow, height }: ReturnType<typ
     ctx.textBaseline = 'middle'
     ctx.fillStyle = '#f0e2c3'
     ctx.fillText(word, x + 256, y + 33, 470)
+    // Three slabs of veined stone in a dark frame, as in telesio-salumeria. The letters there are a script: italics stand in for it.
     if (word === 'ANTICA SALUMERIA') {
-      ctx.font = 'bold 13px Georgia, serif'
-      ctx.fillText('DAL 1950 · TELESIO', x + 256, y + 54, 470)
+      ctx.fillStyle = '#2f231b'
+      ctx.fillRect(x, y, 512, 64)
+      for (const [left, width, text, size] of [[6, 92, 'dal 1950', 19], [106, 300, 'Antica Salumeria', 38], [414, 92, 'Telesio', 24]] as const) {
+        ctx.fillStyle = '#a3937f'
+        ctx.fillRect(x + left, y + 5, width, 54)
+        for (let v = 0; v < width / 5; v++) {
+          ctx.fillStyle = v * 7 % 3 ? 'rgba(92,72,54,.22)' : 'rgba(240,228,208,.2)'
+          ctx.fillRect(x + left + v * 41 % (width - 30), y + 7 + v * 17 % 50, 12 + v * 13 % 18, 1.5)
+        }
+        ctx.font = `italic ${size}px Georgia, serif`
+        ctx.fillStyle = '#f3ead6'
+        ctx.fillText(text, x + left + width / 2, y + 34, width - 10)
+      }
     }
   })
 
@@ -230,21 +245,40 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
     const shelf=atlas.display([3,0,2,1,1,2,3,1][word])
     const left=display-.8, rightEdge=display+.8
     if (isSalumeria) {
-      panel(-1.48,1.48,.24,2.08,.14,stone,.16)
-      panel(-1.39,1.39,.31,2.02,.16,wood,.04)
-      for (const [a,b] of [[-1.28,-.83],[.83,1.28]]) {
-        panel(a,b,.39,1.94,.18,dark,.08)
-        for (let h=.49;h<1.92;h+=.12) panel(a+.025,b-.025,h,h+.025,.22,roller,.01)
+      // Metres read on the frontal photograph, with the door 2.15 m high: a frame of carved wood stands out from the wall, the door is set back in it.
+      const low=Math.min(ground(...f.p2(0,-1.8)),ground(...f.p2(0,1.8)))-y-.05
+      for (const s of [-1,1]) {
+        const at=(a:number,b:number):[number,number]=>s<0?[-b,-a]:[a,b]
+        panel(...at(1.2,1.86),low,.32,.26,marble,.26)
+        panel(...at(1.2,1.86),.32,2.96,.24,walnut,.24)
+        panel(...at(1.27,1.79),.38,1.8,.255,board,.02)
+        panel(...at(1.27,1.79),1.87,2.9,.25,wood,.01)
+        for (let h=1.9;h<2.88;h+=.052) panel(...at(1.28,1.78),h,h+.03,.27,slat,.02)
+        for (const x of [1.2,1.8]) panel(...at(x,x+.055),.32,2.96,.285,carved,.05)
+        // Beside the open door a glazed leaf, with the goods on its shelves, over a wooden panel.
+        panel(...at(.46,1.2),low,2.92,.1,walnut,.1)
+        panel(...at(.56,.99),.5,2.07,.11,shelf)
+        panel(...at(.56,.99),2.22,2.77,.11,lit)
+        panel(...at(.56,.99),.16,.4,.115,board,.02)
+        for (const [h,k] of [[.5,2.07],[2.22,2.77]]) pane(p,...at(.56,.99),h,k,.13)
       }
-      panel(-.77,.77,.39,1.94,.18,wood,.08)
-      panel(-.66,-.28,.48,1.88,.20,shelf)
-      panel(-.23,.23,.39,1.94,.21,wood,.05)
-      panel(.28,.66,.48,1.88,.20,shelf)
-      pane(p,-.64,-.30,.50,1.86,.225)
-      pane(p,.30,.64,.50,1.86,.225)
-      pane(p,-.20,.20,1.43,1.86,.225)
-      for (const x of [-.77,-.25,.25,.77]) panel(x-.025,x+.025,.37,1.96,.24,timber,.025)
-      panel(-.77,.77,1.91,1.98,.24,timber,.025)
+      panel(-.46,.46,low,2.15,.02,room)
+      panel(-.46,.46,1.2,2.15,.03,lit)
+      // The arch at the back of the room, the bottles under it and the counter.
+      for (let k=0;k<8;k++) {
+        const [a,b]=[k,k+1].map(j=>Math.PI*j/8), rim=(t:number,r:number)=>p(-.2-r*Math.cos(t),1.4+r*Math.sin(t),.04)
+        quad(rim(a,0),rim(b,0),rim(b,.34),rim(a,.34),room)
+      }
+      panel(-.46,.46,.62,1.4,.045,atlas.display(2))
+      panel(-.46,-.1,low,.98,.06,counter,.02)
+      panel(-.46,.46,2.15,2.92,.1,walnut,.1)
+      panel(-.36,.36,2.22,2.77,.11,lit)
+      pane(p,-.36,.36,2.22,2.77,.13)
+      panel(-1.2,1.2,2.8,2.96,.24,walnut,.24)
+      panel(-1.88,1.88,2.96,3.05,.31,carved,.31)
+      panel(-1.88,1.88,3.05,3.52,.25,walnut,.25)
+      panel(-1.8,1.8,3.07,3.49,.26,atlas.sign(words.indexOf('ANTICA SALUMERIA')))
+      panel(-1.9,1.9,3.52,3.6,.33,carved,.33)
     } else {
       const bottom=Math.min(ground(...f.p2(0,door-.5)),ground(...f.p2(0,door+.5)))-y-.06
       panel(door-.53,door+.53,bottom,2.54,.13,stone,.15)
@@ -270,8 +304,8 @@ export function addShops(scene: THREE.Scene, ground: Ground, buildings: Building
       quad(p(-1.35,2.14,.12),p(1.35,2.14,.12),p(1.35,1.98,.8),p(-1.35,1.98,.8),dark)
       for (const x of [-1.22,1.22]) panel(x-.035,x+.035,1.73,2.12,.3,timber,.04)
     }
-    if (signText) {
-      const signLeft=isSalumeria?-1.4:left-.11, signRight=isSalumeria?1.4:rightEdge+.11
+    if (signText && !isSalumeria) {
+      const signLeft=left-.11, signRight=rightEdge+.11
       panel(signLeft,signRight,2.22,2.68,.17,dark,.19)
       panel(signLeft+.03,signRight-.03,2.25,2.65,.18,atlas.sign(words.indexOf(signText)))
     }

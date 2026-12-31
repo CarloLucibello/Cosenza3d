@@ -28,7 +28,7 @@ Il nord è in alto. Ogni numero apre un settore e conta le **foto frontali e di 
 | 2 | [1](#a2) | [15](#b2) | [0](#c2) | [7](#d2) | [2](#e2) | [2](#f2) | [1](#g2) | [1](#h2) |
 | 3 | [0](#a3) | [0](#b3) | [6](#c3) | [2](#d3) | [2](#e3) | [14](#f3) | [1](#g3) | [1](#h3) |
 | 4 | [0](#a4) | [0](#b4) | [0](#c4) | [0](#d4) | [0](#e4) | [23](#f4) | [0](#g4) | [13](#h4) |
-| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [11](#f5) | [18](#g5) | [3](#h5) |
+| 5 | [0](#a5) | [0](#b5) | [0](#c5) | [0](#d5) | [3](#e5) | [11](#f5) | [17](#g5) | [3](#h5) |
 | 6 | [0](#a6) | [0](#b6) | [0](#c6) | [2](#d6) | [0](#e6) | [8](#f6) | [38](#g6) | [39](#h6) |
 | 7 | [0](#a7) | [0](#b7) | [0](#c7) | [0](#d7) | [0](#e7) | [2](#f7) | [38](#g7) | [66](#h7) |
 
@@ -431,7 +431,7 @@ Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34
 
 Volumi commerciali, parcheggi e impianti ferroviari lungo il fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
-[Corso Mazzini, asse pedonale](../indice.md#corso-mazzini-sud_corso) · [Palazzo rosso e bianco, Corso Mazzini](../indice.md#corso-mazzini-sud_edificio) · [Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Sculture del MAB sul Corso](../indice.md#corso-mazzini-sud_mab) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa) · [Città moderna vista dal centro storico](../indice.md#rive-e-fondovalle_panorama) · [Corso Umberto I davanti a Palazzo dei Bruzi](../indice.md#strade_municipio) · [Piazza Giacomo Mancini](../indice.md#traverse-del-corso_mancini) · [Caffè letterario nell’ex stazione](../indice.md#traverse-del-corso_caffe)
+[Corso Mazzini, asse pedonale](../indice.md#corso-mazzini-sud_corso) · [Palazzo rosso e bianco, Corso Mazzini](../indice.md#corso-mazzini-sud_edificio) · [Fontana di Giugno e scultura](../indice.md#corso-mazzini-sud_fontana) · [Sculture del MAB sul Corso](../indice.md#corso-mazzini-sud_mab) · [Piazza dei Bruzi](../indice.md#corso-mazzini-sud_piazza-bruzi) · [Palazzo storico della Banca d’Italia](../indice.md#corso-mazzini-sud_banca) · [Corso Mazzini a sud di Piazza XI Settembre](../indice.md#corso-tratti_sud) · [Corso Mazzini nel tratto centrale](../indice.md#corso-tratti_centrale) · [Corso Mazzini a nord dei Bruzi](../indice.md#corso-tratti_bruzi) · [Stazione di Cosenza Centro](../indice.md#mancini_stazione) · [Ponte Europa](../indice.md#ponti_europa) · [Città moderna vista dal centro storico](../indice.md#rive-e-fondovalle_panorama) · [Piazza Giacomo Mancini](../indice.md#traverse-del-corso_mancini) · [Caffè letterario nell’ex stazione](../indice.md#traverse-del-corso_caffe)
 
 <a id="h5"></a>
 

@@ -6,10 +6,10 @@ Otto edifici fuori serie fra via Panebianco, Serra Spiga e Castrolibero. Volumi 
 
 | Edificio | Fonte dell'aspetto | Da verificare sul posto |
 |---|---|---|
-| [Istituto Valentini-Majorana](../../src/places/ovest/valentini-majorana.place.ts) | Foto del Comune di Castrolibero e della scuola: fasce rosse, pilastri in cemento, torretta vetrata, palestra con volta verde | Prospetti nord, testate, ala est, porte |
+| [Istituto Valentini-Majorana](../../src/places/ovest/valentini-majorana.place.ts) | Fronte dell'ala ovest misurato sulla [posa](../verifica-fronti/isolati/valentini-majorana.json) della foto del Comune (1,2 px, ±0,66 m): sei campate con i cassoni in alto, fasce rosse a tre quote, due campate aperte su due piani, scala, torretta vetrata sospesa. Tetti e terrazze dal LiDAR | Prospetti nord, testate, ala est, fondo del pianterreno, prima riga dell'insegna |
 | [Istituto Agrario Tommasi](../../src/places/ovest/istituto-agrario.place.ts) | Foto della scuola: convitto con iscrizione e bandiere, corpo grigio delle aule. Serre dalla vista aerea | Quale prospetto porta l'iscrizione, numero delle finestre |
 | [Scuola primaria Scipione Valentini](../../src/places/ovest/scipione-valentini.place.ts) | Solo LiDAR e vista aerea: cinque padiglioni a due falde scure | Tutti i prospetti |
-| [San Giuseppe](../../src/places/ovest/san-giuseppe.place.ts) | Foto di Parola di Vita e servizio di CAM Tele 3 del 2009: lame bianche, pilastri in mattoni, pannelli nervati | Fianco nord, retro, disegno della vetrata |
+| [San Giuseppe](../../src/places/ovest/san-giuseppe.place.ts) | Facciata misurata sulla [posa](../verifica-fronti/isolati/san-giuseppe.json) della foto di Parola di Vita (1,3 px, ±0,19 m, focale supposta): lame bianche larghe 7,03 m, pilastri di mattoni a vista, vetrata, atrio, pannelli nervati. Per il resto il servizio di CAM Tele 3 del 2009 | Fianco nord, retro, disegno della vetrata |
 | [San Giovanni Battista](../../src/places/ovest/san-giovanni-battista.place.ts) | Video da drone del 2025: falde piegate rosa e grigie, croce alta 32 m, capriate bianche | Pareti nord e ovest, controventi |
 | [Esso](../../src/places/ovest/distributore-esso.place.ts), [IP](../../src/places/ovest/distributore-ip.place.ts) e [Tamoil](../../src/places/ovest/distributore-tamoil.place.ts) | Marchi da OpenStreetMap, pensiline da LiDAR e vista aerea. Per l'Esso c'è [una foto](../riferimenti/indice.md#quartieri-ovest) del 2015 | Colonnine, pilastri, insegne |
 

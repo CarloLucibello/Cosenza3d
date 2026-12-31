@@ -50,13 +50,13 @@ Nel Dispaccio si vedono anche mattonelle scure rigate con cordolo di cemento, la
 
 ## Valori adottati
 
-I colori vengono da piccoli ritagli delle foto diurne. Nel cordolo i campioni vanno da `#8b8a86` a `#b4a390`, nel pavimento da `#7a7672` a `#a89c8d`, fino al rosa `#d0b6a1` di Via Quattromani. Esposizione e bilanciamento del bianco di ogni foto non sono controllati. Il gioco usa la parte chiara dei due intervalli: con i valori medi (`#8f8c85` e `#9c9285`) in ombra il cordolo si confonde con l'asfalto.
+I colori vengono da piccoli ritagli delle foto diurne. Nel cordolo i campioni vanno da `#8b8a86` a `#b4a390`, nel pavimento da `#7a7672` a `#a89c8d`, fino al rosa `#d0b6a1` di Via Quattromani. Esposizione e bilanciamento del bianco di ogni foto non sono controllati. Il pavimento usa la parte chiara dell’intervallo, il cordolo un valore intermedio: con quello medio (`#8f8c85`) in ombra si confonde con l’asfalto. Prima era più chiaro del pavimento (`#b2aca1`). Nella stessa foto, al sole, il cordolo ha invece da 0,6 a 0,8 volte la luminosità del pavimento (`maggio-serrande`, `qc-309847`, `qc-188663`), e nel gioco ora circa 0,9.
 
 | Grandezza | Valore | Fiducia |
 |---|---|---|
 | Altezza del cordolo | 14 cm (nelle foto 10-15) | media |
 | Larghezza del cordolo, compresa in quella totale | 25 cm, blocchi lunghi 1 m | media-bassa |
-| Colore del cordolo | `#b2aca1` | media-bassa |
+| Colore del cordolo | `#9c9890` | media-bassa |
 | Colore del pavimento | `#a89d8e` | media-bassa |
 | Formato del pavimento | mattonelle 25 × 25 cm con fughe sottili | bassa |
 | Larghezza, strade principali | 2,5 m (2-3,5) | media-bassa |
@@ -89,7 +89,7 @@ Ogni striscia di `strips` è un elenco di interi in centimetri, cinque per campi
 uv run --script scripts/marciapiedi.py
 ```
 
-Rigenera il file dopo ogni modifica a strade, edifici, terreno o fiumi. Servono meno di 50 secondi e Node. Lo script usa gli estratti OpenStreetMap in `.cache/osm/`, preparati da `streets.py`, `ovest.py`, `collegamento.py`, `nord.py`, `est.py` e `rende.py`.
+Rigenera il file dopo ogni modifica a strade, edifici, terreno o fiumi. Con `--fondi` aggiorna soltanto le [strade in pietra](suolo.md#strade-in-pietra). Servono meno di 50 secondi e Node. Lo script usa gli estratti OpenStreetMap in `.cache/osm/`, preparati da `streets.py`, `ovest.py`, `collegamento.py`, `nord.py`, `est.py` e `rende.py`.
 
 Al primo avvio lo script scarica anche `attraversamenti-citta.json` e `attraversamenti-rende.json`. Le posizioni delle [strisce pedonali](places/strade.md) servono sia per disegnare la segnaletica sia per ribassare il cordolo sui due lati.
 

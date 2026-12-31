@@ -1,12 +1,26 @@
-// These working photos have a pose fitted without the listed reference eaves.
-import santoro from '../../docs/verifica-fronti/isolati/santoro-riscontro.json' with { type: 'json' }
-import gaetanoValdesi from '../../docs/verifica-fronti/isolati/gaetano-valdesi.json' with { type: 'json' }
+// Working photos whose pose was fitted without the reference eaves of their fronts.
+import { readdirSync, readFileSync } from 'node:fs'
 
-const pose = [santoro, gaetanoValdesi].flatMap(caso => caso.fronti.flatMap(({ foto, scala }) => {
-  if (!scala) return []
-  const { sha256, size, camera } = caso.foto.find(f => f.id === foto)
-  return [{ sha256, size, camera, sagoma: scala.sagoma, lato: scala.lato, fonte: caso.id + ' · ' + foto }]
-}))
+const cartella = new URL('../../docs/verifica-fronti/isolati/', import.meta.url)
+// Fitted before `npm run posa` existed: their files do not hold the points.
+const senzaPunti = ['santoro-riscontro', 'gaetano-valdesi']
+
+/** Whether the eaves took part in the calculation: then they confirm nothing. */
+const usata = (caso, { sagoma, lato }) => caso.punti.some(p => {
+  const muro = caso.muri?.[p.muro]
+  return p.uso !== 'verifica' && muro?.sagoma === sagoma && muro.lato === lato && p.y !== undefined && p.y !== null
+})
+
+const pose = readdirSync(cartella).filter(f => f.endsWith('.json')).flatMap(file => {
+  const caso = JSON.parse(readFileSync(new URL(file, cartella), 'utf8'))
+  if (!caso.punti && !senzaPunti.includes(caso.id)) return []
+  return caso.fronti.flatMap(({ foto, scala }) => {
+    const scatto = caso.foto.find(f => f.id === foto)
+    if (!scala || !scatto?.camera || caso.punti && usata(caso, scala)) return []
+    const { sha256, size, camera } = scatto
+    return [{ sha256, size, camera, sagoma: scala.sagoma, lato: scala.lato, fonte: caso.id + ' · ' + foto }]
+  })
+})
 
 export function posaDocumentata({ sha256, size, misure }) {
   const gronda = misure?.gronda

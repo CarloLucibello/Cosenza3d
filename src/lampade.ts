@@ -38,10 +38,14 @@ const usual:Partial<Record<RoadKind,[step:number,height:number,radius:number]>>=
 type Road=Network['roads'][number]
 type Vec=[number,number,number]
 /** A bracket on a wall, or with `post` a post on the ground, and the lamp at the end of its arm. */
-type Support={foot:Vec,head:Vec,post:boolean}
+type Support={foot:Vec,head:Vec,post:boolean,old:boolean}
+/** The same for the lanterns of the old town: on brackets of wrought iron, or on cast-iron posts (telesio-balconi, cosenza-ex-chiesa-di-santa-chiara-00). */
+const lantern=[24,4.1,14] as const
 
 type Town={
   scene:THREE.Object3D, roads:Road[], kinds:Map<Road,RoadKind>, ground:Ground, solid:Ground
+  /** The stone streets of the old town, with lanterns of their own. */
+  old?:Set<Road>
   /** The buildings, whose light needs a street lamp nearby. */
   houses:Obstacle[], area:Area
   /** Squares and streets closed to traffic: lit, though no road crosses them. */
@@ -54,7 +58,7 @@ type Town={
 }
 
 /** Every light of the night, in the words of four numbers that `openLamp` reads, and what stops whoever walks. Adds the posts to the scene. */
-export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,free,mobile,around=[],lanes=[]}:Town) {
+export function lampList({scene,roads,kinds,old=new Set,ground,solid,houses,area,onFoot,free,mobile,around=[],lanes=[]}:Town) {
   const lamps=lit.splice(0), m=new THREE.Matrix4(), p=new THREE.Vector3()
   scene.updateMatrixWorld(true)
   scene.traverse(o=>{
@@ -80,13 +84,13 @@ export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,free
 
   /** Beside a point of the axis, on the side that (nx, nz) looks to: on the wall where one is near, else on a post past the edge. */
   function support(road:Road,cx:number,cz:number,nx:number,nz:number,height:number):Support|undefined {
-    const half=road[1]/2, edge=half+.45, at=(v:number):Point=>[cx+nx*v,cz+nz*v], y=ground(cx,cz)
+    const half=road[1]/2, edge=half+.45, antique=old.has(road), at=(v:number):Point=>[cx+nx*v,cz+nz*v], y=ground(cx,cz)
     for (let v=Math.min(half,.8);v<half+2.8;v+=.1) {
       const [x,z]=at(v), top=solid(x,z)
       if (top===-Infinity) continue
       if (top>y+height+.5) {
-        const [hx,hz]=at(v-Math.min(1.05,.5*v))
-        return {foot:[x,y+height+.25,z],head:[hx,y+height,hz],post:false}
+        const [hx,hz]=at(v-(antique?.72:Math.min(1.05,.5*v)))
+        return {foot:[x,y+height+.25,z],head:[hx,y+height,hz],post:false,old:antique}
       }
       // A fence, a parapet or a low house: the post stands in front of it, if there is room.
       if (v<edge+.2) return
@@ -94,15 +98,15 @@ export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,free
     }
     const [x,z]=at(edge), level=ground(x,z)
     if (!free(road,x,z) || Math.abs(level-y)>1.4 || solid(x,z)>-Infinity) return
-    const [hx,hz]=at(edge-1.15)
-    return {foot:[x,level,z],head:[hx,Math.max(level,y)+height,hz],post:true}
+    const [hx,hz]=at(edge-(antique?.001:1.15))
+    return {foot:[x,level,z],head:[hx,Math.max(level,y)+height,hz],post:true,old:antique}
   }
 
   const supports:Support[]=[]
   for (const road of roads) {
     const [path,width]=road, [[x0,z0]]=path, [xm,zm]=path[path.length>>1], kind=kinds.get(road)!
-    const rule=onFoot(x0,z0) && onFoot(xm,zm)?[23,5.6,17]:usual[kind]
-    if (!rule || width<2.4 && kind!=='steps') continue
+    const rule=old.has(road)?lantern:onFoot(x0,z0) && onFoot(xm,zm)?[23,5.6,17]:usual[kind]
+    if (!rule || width<2.4 && kind!=='steps' && !old.has(road)) continue
     const [step,height,radius]=rule
     const rng=random(9157+Math.round(x0*10)*7919+Math.round(z0*10)*104729)
     let next=step*(.2+.5*rng()), side=rng()<.5?1:-1
@@ -179,6 +183,7 @@ function bank(lamp:Lamp,ground:Ground):Lamp['bank'] {
   return best
 }
 
+const wrought=new THREE.Color(0x26292a), pane=new THREE.Color(0xe0cfa0)
 const iron=new THREE.Color(0x4a4e4e), shell=new THREE.Color(0x5b5f61), under=new THREE.Color(0xe2dfcc)
 
 /**
@@ -212,9 +217,34 @@ function shape(supports:Support[],mobile:boolean) {
     for (const v of corners) { position.push(v.x,v.y,v.z); color.push(c.r,c.g,c.b) }
     index.push(n,n+1,n+2,n,n+2,n+3)
   }
-  for (const {foot,head,post} of supports) {
+  for (const {foot,head,post,old} of supports) {
     const base=new THREE.Vector3(...foot), lamp=new THREE.Vector3(...head), out=lamp.clone().sub(base).setY(0).normalize(), side=out.clone().cross(up)
     const at=(from:THREE.Vector3,o:number,y:number,s:number)=>from.clone().addScaledVector(out,o).addScaledVector(up,y).addScaledVector(side,s)
+    if (old) {
+      // Square sections, from `low` to `high` around a point: the lantern, its roof and the shaft of the post.
+      const prism=(from:THREE.Vector3,low:number,r0:number,high:number,r1:number,c:THREE.Color)=>{
+        const ring=(y:number,r:number)=>[[-r,-r],[r,-r],[r,r],[-r,r]].map(([o,s])=>at(from,o,y,s)), a=ring(low,r0), b=ring(high,r1)
+        for (let i=0;i<4;i++) face([a[i],b[i],b[(i+1)%4],a[(i+1)%4]],c)
+        return {a,b}
+      }
+      const {a}=prism(lamp,-.24,.1,.16,.155,pane)
+      face([a[3],a[2],a[1],a[0]],wrought)
+      prism(lamp,.16,.2,.31,.03,wrought)
+      if (!mobile) for (const [o,s] of [[-1,-1],[1,-1],[1,1],[-1,1]]) prism(at(lamp,o*.128,0,s*.128),-.24,.014,.16,.014,wrought)
+      if (post) {
+        const shaft=base.clone(), tall=lamp.y-.24-base.y
+        prism(shaft,-.3,.15,.5,.12,wrought)
+        prism(shaft,.5,.075,tall,.035,wrought)
+        prism(shaft,tall-.06,.12,tall,.12,wrought)
+      } else {
+        for (const [y,s] of [[.022,0],[0,.022]]) {
+          face([at(base,0,-y,-s),at(lamp,.02,.38-y,-s),at(lamp,.02,.38+y,s),at(base,0,y,s)],wrought)
+          face([at(base,0,-.5-y,-s),at(lamp,-.18,.33-y,-s),at(lamp,-.18,.33+y,s),at(base,0,-.5+y,s)],wrought)
+        }
+        prism(lamp,.3,.012,.4,.012,wrought)
+      }
+      continue
+    }
     const top=post?base.clone().setY(lamp.y+.14):base
     if (post) {
       const n=mobile?4:7, ring=(from:THREE.Vector3,y:number,r:number)=>Array.from({length:n},(_,i)=>at(from,r*Math.cos(2*Math.PI*i/n),y,r*Math.sin(2*Math.PI*i/n)))

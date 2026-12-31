@@ -11,6 +11,10 @@ const replace = [
   '0f17dc572696418e-0',
 ]
 
+// The portico palazzo: four windows between two pilasters, 7.68 m apart, small ones beside the pilasters in the attic.
+const bays = '.DWWD.', attic = '.W..W.', period = [.19, 1.69, 1.94, 1.95, 1.72, .19], openings = [0, 1.33, 1.42, 1.44, 1.36, 0]
+const lived = [{ blind: '#c9994f' }, { blind: '#b98679' }, { blind: '#c79a55' }, { sill: .18, head: 1.02, blind: '#4d5a58' }]
+
 const palazzi: Block['palazzi'] = [
     // foto Piazza_dei_Bruzi_..._Italia.jpg (2024): 3 piani sopra il terreno, 6 campate, cantonale bugnato a sud
     {
@@ -105,17 +109,21 @@ const palazzi: Block['palazzi'] = [
       },
       roof: { kind: 'gable', color: '#b3664a', pitch: 0.2, over: 0.4 },
     },
-    // foto Piazza_dei_Bruzi_..._2024 (sinistra): portico con pilastri in granito scuro, 5 piani con fasce turchesi e rosa mattone
+    // Misurato sulle foto del 2009 e del 2024: campate, piani, fasce e pilastri del fronte ovest. Il fronte nord è estrapolato dallo stesso ritmo.
     {
       name: 'Palazzo a portico, lato est di Piazza dei Bruzi',
       ring: [[-183.39, -406.57], [-196.04, -442.89], [-176.48, -449.64], [-164.16, -413.4], [-166.85, -412.5]],
-      ground: 6.1, floor: 2.8, floors: 4,
-      look: { wall: '#c9a590', trim: '#a8cdc5', base: '#2b2c2f', pier: 1.3, shutters: null, blind: '#d9b65a', rail: 'glass', railColor: '#a9cbc6', bands: true },
+      core: [[-179.61, -407.93], [-190.95, -440.41], [-175.2, -445.86], [-164.16, -413.4], [-166.85, -412.5]],
+      ground: 5.55, floor: 3.41, floors: 4, heights: [3.41, 3.41, 3.41, 1.4],
+      look: { wall: '#d6cab2', base: '#3b3c44', shutters: null, blind: '#c79a55', rail: 'glass', railColor: '#8fb3a8', sill: .82, head: 2.62, frames: '#5b4a3f', reveal: .22 },
       sides: {
-        0: { shops: 'OOOOO', rows: ['DDDDDDDDDDDD'] },
-        1: { shops: 'OOO', rows: ['DDDDDD'] },
+        0: { cladding: 'porfido', shops: 'OOOOOOOOOO', bayWidths: Array(5).fill(period).flat(), openingWidths: Array(5).fill(openings).flat(),
+          rows: [bays.repeat(5), bays.repeat(5), bays.repeat(5), attic.repeat(5)], storeys: lived,
+          rollers: ['095720' + '049970' + '009990' + '098700' + '094790', '072990' + '004600' + '093990' + '090990' + '099390', '099990' + '090990' + '099990' + '079990' + '099960'] },
+        1: { cladding: 'porfido', shops: 'OOOOO', bayWidths: Array(3).fill(period).flat(), openingWidths: Array(3).fill(openings).flat(),
+          rows: [bays.repeat(3), bays.repeat(3), bays.repeat(3), attic.repeat(3)], storeys: lived },
       },
-      roof: { kind: 'hip', color: '#6a6d72', pitch: 0.2, over: 0.5 },
+      roof: { kind: 'hip', color: '#6a6d72', pitch: 0.12, over: 0.65 },
     },
     // ipotesi: stretto edificio crema visto a sinistra della torre beige nella foto 2024
     {
@@ -123,8 +131,12 @@ const palazzi: Block['palazzi'] = [
       ring: [[-166.85, -412.5], [-160.43, -392.41], [-173.72, -387.84], [-180.99, -407.42], [-183.39, -406.57]],
       ground: 4.5, floor: 3.57, floors: 3,
       bay: 4.0,
-      look: { wall: '#d5ccb0', trim: '#efe9d8', shutters: null, blind: '#d8c89a', rail: 'bars', railColor: '#4a4540' },
-      roof: { kind: 'hip', color: '#b0603f', pitch: 0.12, over: 0.6 },
+      // Finestre strette e senza cornice a gruppi di tre, contate nelle foto del 2009 e del 2024 sui primi 11 m.
+      look: { wall: '#dccfae', trim: undefined, slabs: '#e6e0d0', base: '#8b8377', shutters: null, blind: '#c9c3b2', frames: '#d8d2c2', sill: .75, head: 2.55 },
+      sides: {
+        2: { shops: 'GSSG', rows: ['WWWWWWWWWWW'], openingWidths: Array(11).fill(.98) },
+      },
+      roof: { kind: 'hip', color: '#b0603f', pitch: 0.12, over: 0.35 },
     },
     // foto 2024: facciata ovest lunga con finestre a nastro e un vano scala in rilievo, bar al piano terra
     {
@@ -132,9 +144,11 @@ const palazzi: Block['palazzi'] = [
       ring: [[-160.43, -392.41], [-157.6, -393.51], [-141.71, -347.05], [-155.62, -341.5], [-156.35, -343.69], [-161.44, -341.62], [-177.3, -386.82], [-173.72, -387.84]],
       ground: 4.5, floor: 2.94, floors: 5,
       bay: 4.0,
-      look: { wall: '#cbbd9f', trim: '#e2d9c3', shutters: null, blind: '#cfc4a8', rail: 'bars', railColor: '#4a4540' },
+      look: { wall: '#d9ceb0', trim: undefined, slabs: '#cfc8b8', base: '#cbbfa6', shutters: null, blind: '#cfc4a8', frames: '#6a5a49', sill: .85, head: 2.4 },
       sides: {
-        5: { shops: 'SSSPSSSSGSSS', rows: ['WWWWWWWWWWWWWW'] },
+        5: { shops: 'SSSPSSSSGSSS', rows: ['WWWWWWWWWWWWWWWWWWWWWW'], openingWidths: Array(22).fill(.95), airConditioners: [[1, 4, 6, 9, 11, 13, 16, 19], [0, 3, 5, 6, 8, 10, 12, 15, 18, 20], [1, 2, 4, 7, 9, 10, 12, 14, 17, 21], [0, 2, 3, 6, 8, 11, 13, 16, 18]] },
+        // Testata cieca di intonaco bruno, visibile fra i due palazzi nella foto del 2024.
+        6: { blank: true, wall: '#8f806a' },
       },
       roof: { kind: 'flat', color: '#a8a399', attic: 0.6 },
     },

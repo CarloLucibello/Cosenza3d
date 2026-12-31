@@ -39,8 +39,9 @@ export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
 export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'parapets'|'reliefs',Batch>&{
-  x:number, z:number, prospetti:Batch&{bay:number[]}, fronts?:THREE.Object3D[], notes?:Front[]
+  x:number, z:number, prospetti:Batch&{bay:number[]}, fronts?:THREE.Object3D[], notes?:Front[], panels?:Panel[]
 }
+type Panel={corners:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness:number,hold:boolean}
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -157,7 +158,26 @@ export function outline(ring:Point[],hole:boolean,party:number[]) {
   })
 }
 
-export function railPanel(sector:Sector,[a,b,c,d]:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness=0) {
+export function railPanel(sector:Sector,corners:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness=0,hold=false) {
+  if (sector.panels) sector.panels.push({corners,slab,facing,kind,thickness,hold})
+  else drawPanel(sector,{corners,slab,facing,kind,thickness,hold})
+}
+
+// Phones: solid and open parapets are two draws for each sector. The few of one sort take the most common look of the other.
+function settlePanels(sector:Sector) {
+  const panels=sector.panels
+  if (!panels) return
+  const solid=panels.filter(p=>solidPanel(p.kind)), open=panels.filter(p=>!solidPanel(p.kind)), [few,many]=solid.length<open.length?[solid,open]:[open,solid]
+  if (few.length<=24 && many.length && !few.some(p=>p.hold)) {
+    const counts=new Map<Balcone,number>()
+    for (const {kind} of many) counts.set(kind,(counts.get(kind)??0)+1)
+    const kind=[...counts].sort((a,b)=>b[1]-a[1])[0][0]
+    for (const p of few) p.kind=kind
+  }
+  for (const p of panels) drawPanel(sector,p)
+}
+
+function drawPanel(sector:Sector,{corners:[a,b,c,d],slab,facing,kind,thickness}:Panel) {
   const solid=solidPanel(kind), out=solid?sector.parapets:sector.rails
   if (!solid && thickness) {
     const top=(p:Vec):Vec=>[p[0],p[1]+thickness,p[2]]
@@ -231,7 +251,7 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
     const rand=seeded(b.id), tint=b.look!==undefined?seeded(sagoma(b.id)+':'+b.look):b.y===undefined?rand:seeded(sagoma(b.id)), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),parapets:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes})
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),parapets:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes,...mobile && {panels:[]}})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     const profile=b.profile
@@ -481,6 +501,7 @@ export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Gro
   // The roofs and plain walls of a 1 km block give way to simple buildings at `afar`. Bays have a closer switch of their own.
   const blocks=new Map<number,Sector[]>()
   for (const sector of zones.values()) {
+    settlePanels(sector)
     const key=Math.floor(sector.x/side)+32*Math.floor(sector.z/side)
     if (!blocks.has(key)) blocks.set(key,[])
     blocks.get(key)!.push(sector)

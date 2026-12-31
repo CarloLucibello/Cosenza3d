@@ -13,14 +13,14 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
       `+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {
         bool arcs=vStyle>.5 && vStyle<1.5;
-        bool cord=vStyle>7.5, band=vStyle>6.5 && !cord, seamless=vStyle>5.5 && !band && !cord;
+        bool gravel=vStyle>11.5, plates=vStyle>10.5 && !gravel, cord=vStyle>7.5 && vStyle<10.5, band=vStyle>6.5 && vStyle<7.5, seamless=vStyle>5.5 && vStyle<6.5 || gravel;
         // Strips along a path, with x measured from their axis: a middle course between two edges of another stone.
         float reach=abs(vStone.x)-(vStyle<8.5?.25:vStyle<9.5?.22:.16), blur=fwidth(vStone.x)+.001;
         bool edging=cord && reach>0.;
         if (cord) diffuseColor.rgb*=mix(vec3(1.),vStyle<8.5?vec3(.80,.70,.72):vStyle<9.5?vec3(2.45,2.3,1.9):vec3(2.15,2.2,2.1),smoothstep(-blur,blur,reach));
-        bool setts=arcs || (vStyle>4.5 && !seamless && !band && !cord) || (vStyle>9.5 && !edging);
+        bool setts=arcs || (vStyle>4.5 && vStyle<5.5) || (cord && vStyle>9.5 && !edging);
         float worn=step(.2,fract(vStyle+.05));
-        vec2 size=setts?vec2(.1):band||cord?vec2(1000.,vStyle<8.5 && edging?.38:.66):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
+        vec2 size=plates?vec2(.95,1.3):setts?vec2(.1):band||cord?vec2(1000.,vStyle<8.5 && edging?.38:.66):vStyle>3.5?vec2(1./3.):vStyle>2.5?vec2(.3,.6):vec2(.55,.27);
         vec2 q=vStone/size, pixel=fwidth(q);
         if (arcs) {
           // Circular courses with radial joints, staggered by half a stone.
@@ -38,7 +38,7 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
         vec2 edge=.5-abs(fract(q)-.5);
         float chip=h21(floor(vStone*96.))-.5;
         float gap=min(edge.x,edge.y)+(setts?.045:.009)*chip;
-        float joint=1.-smoothstep(.0,setts?mix(.10,.17,worn):.027,gap);
+        float joint=1.-smoothstep(.0,setts?mix(.10,.17,worn):plates?.012:.027,gap);
         float shade=h21(floor(q))-.5, hue=h21(floor(q)+71.)-.5;
         vec3 stone=vec3(shade*(setts?.52:.29))+hue*vec3(.21,.015,-.09);
         if (!setts && (vStyle>2.5 || vStyle<.5)) stone*=.38;
@@ -46,8 +46,19 @@ export const paved=patch('lastricato',(material:THREE.MeshLambertMaterial)=>{
         // Worn setts: rounded stones, and gaps that are pale with mortar in some patches and dark with moss in others.
         float mortar=smoothstep(.3,.7,.5+.5*sin(1.7*vStone.x+2.*sin(1.1*vStone.y)));
         if (setts) stone+=worn*(.12*smoothstep(.05,.4,gap)-.07);
-        vec3 seam=setts?mix(vec3(.32),mix(vec3(-.44,-.34,-.5),vec3(.16),mortar),worn):vec3(-.33);
+        vec3 seam=setts?mix(vec3(.32),mix(vec3(-.44,-.34,-.5),vec3(.16),mortar),worn):plates?vec3(.24):vec3(-.33);
+        if (plates) stone+=.16*(h21(floor(vStone*3.))-.5)*h21(floor(q)+13.)+.1*sin(vStone.x*1.3+sin(vStone.y*.9))*sin(vStone.y*1.1);
         if (seamless) { stone=vec3(.55*chip*(1.-smoothstep(.004,.03,max(fwidth(vStone.x),fwidth(vStone.y))))); joint=0.; }
+        if (gravel) {
+          // Broken stones of four to six centimetres: the nearest of the centres scattered around, and the dark between two of them.
+          vec2 p=vStone/.055, cell=floor(p); float first=9., second=9., own=0.;
+          for (int i=-1;i<2;i++) for (int j=-1;j<2;j++) {
+            vec2 c=cell+vec2(float(i),float(j)), d=c+.15+.7*vec2(h21(c),h21(c+37.))-p; float l=dot(d,d);
+            if (l<first) { second=first; first=l; own=h21(c+11.); } else second=min(second,l);
+          }
+          float near=1.-smoothstep(.3,1.3,max(fwidth(p.x),fwidth(p.y)));
+          detail=1.; stone=vec3(near*(.62*(own-.5)-.5*(1.-smoothstep(.02,.34,sqrt(second)-sqrt(first))))+.14*sin(vStone.x*.9+sin(vStone.y*1.7))*sin(vStone.y*1.3))+(own-.5)*near*vec3(.1,0.,-.08);
+        }
         if (vStyle>2.5 && vStyle<3.5)
           stone+=.09*cos(vStone.x*125.664)*(1.-smoothstep(.03,.16,pixel.x));
         diffuseColor.rgb*=1.+detail*(stone+chip*.09+joint*seam);

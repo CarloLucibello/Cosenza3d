@@ -9,6 +9,7 @@ import type { Block, Look, Palazzo, Row, Side } from './types.ts'
 import { localPhoto } from '../places/foto.ts'
 import { bilottiWall } from './bilotti-ovest.ts'
 import { cladding, kennedyWall, loggia, signboard } from './kennedy.ts'
+import { porfidoArcade, porfidoPiers, porfidoWall } from './porfido.ts'
 import { LETTERS, SIGNS, STOCK, WINDOWS, corners, region, vetrine } from './vetrine.ts'
 
 // `panels` are the walls around the openings, which only the nearer half of the range draws; `shell` and `panes` are what stands for them from afar.
@@ -491,6 +492,7 @@ export class Mason {
     const openings=bays.filter(o=>!blocked(o))
     if (photo) kennedyWall(this,f,openings,low,high,floor)
     if (this.detail && (f.side.cladding==='bilotti' || f.side.cladding==='scala-bilotti')) bilottiWall(this,f,openings,low,high,floor)
+    if (f.side.cladding==='porfido') porfidoWall(this,f,openings,low,high,floor)
     // The wall is cut at the heights where an opening starts or ends: one piece across each strip free of openings, one between
     // every pair of openings in the others. A house with eight windows of one size takes eleven pieces and not twenty-five.
     const levels=[...new Set([low,high,...openings.flatMap(o=>[o.low,o.high])])].sort((a,b)=>a-b)
@@ -688,7 +690,8 @@ export class Mason {
     const band=(low:number,high:number,out:number)=>this.slab(f,0,f.length,low,high,out,trim,false,look.bands==='continuous')
     if (p.ground>0) {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
-      this.arcade(f,row,p.street===undefined && !side.fittings?level:level-.6,first,ground,look,rand,cladding,foot)
+      if (side.cladding==='porfido') porfidoArcade(this,f,level,first,ground,f.length>30?'left':'right')
+      else this.arcade(f,row,p.street===undefined && !side.fittings?level:level-.6,first,ground,look,rand,cladding,foot)
       const fasciaStart=Math.max(0,side.fascia?.start??0), fasciaWidth=f.length-fasciaStart
       if (side.fascia && f.normals.length===1 && fasciaWidth>=.2) {
         const {labels,color,background}=side.fascia, y=first-.6, height=.76
@@ -918,7 +921,10 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far
     for (const f of sides) mason.front(f,p,level,eave,ground,rand,foot)
     const top=mason.roof(p,sides,eave,rand)
     const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(top,.04) : Math.max(top+.9,p.roof.kind==='flat'?2.8:0)
-    obstacles.push({ring:p.ring,holes:p.holes,top:eave+height,edificio:p.edificio})
+    if (p.core) {
+      obstacles.push({ring:p.core,top:eave+height,edificio:p.edificio},{ring:p.ring,top:eave+height,edificio:p.edificio,overhead:true})
+      for (const f of sides) if (f.side.cladding==='porfido') obstacles.push(...porfidoPiers(f.points,level+p.ground))
+    } else obstacles.push({ring:p.ring,holes:p.holes,top:eave+height,edificio:p.edificio})
   }
   return {object:facadeGroup(mason,mobile,aged,far),obstacles}
 }

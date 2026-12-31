@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { catalogo, copertura, indice, mappa, scarica, verifica } from '../scripts/riferimenti.mjs'
+import { catalogo, copertura, indice, mappa, scarica, scatto, verifica } from '../scripts/riferimenti.mjs'
 import { griglia, settore } from '../scripts/settori.mjs'
 import { aggiorna, leggiCoppie, markdown, seleziona } from '../scripts/confronti.mjs'
 
@@ -154,4 +154,15 @@ test('lo scaricamento verifica il contenuto e preserva le copie locali', async t
   writeFileSync(file, 'diversa')
   await assert.rejects(download, /contenuto diverso/)
   assert.equal(readFileSync(file, 'utf8'), 'diversa')
+})
+
+test('Lo stesso scatto sotto due nomi conta una volta',()=>{
+  const note=new Set(catalogo().flatMap(z=>z.foto.map(f=>f.id)))
+  const doppioni=JSON.parse(readFileSync(new URL('../docs/riferimenti/confronti/doppioni.json',import.meta.url),'utf8'))
+  assert.ok(doppioni.length && doppioni.every(d=>d.foto.length===2 && d.foto.every(id=>note.has(id)) && ['stesso scatto','raffica'].includes(d.tipo)))
+  assert.equal(scatto('qc-61486'),scatto('piazza-valdesi-panoramio-salvatore-migliari'))
+  assert.notEqual(scatto('cimitero-2022-03'),scatto('cimitero-2022-04'))
+  const zona=foto=>({id:'z',luoghi:{a:{tipo:'isolato'}},foto})
+  assert.equal(copertura(zona([{id:'qc-61486',viste:{a:'frontale'}},{id:'piazza-valdesi-panoramio-salvatore-migliari',viste:{a:'scorcio'}}]))[0].completo,false)
+  assert.equal(copertura(zona([{id:'qc-61486',viste:{a:'frontale'}},{id:'altra',viste:{a:'scorcio'}}]))[0].completo,true)
 })

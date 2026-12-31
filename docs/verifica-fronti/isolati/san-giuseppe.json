@@ -1,0 +1,24 @@
+{
+  "id": "san-giuseppe",
+  "controllo": [],
+  "foto": [
+    {
+      "id": "san-giuseppe-fronte",
+      "sha256": "8c26f110c67678d3e66984cb92953fc52a84af17c7fd70c89c41e7dc3c2099b3",
+      "size": [1600, 1200],
+      "posa": { "fov": 53.1 },
+      "camera": { "pose": [-1536.45, 281.2, -2092.74, 274.33, 17.78], "fov": 53.1, "roll": -0.09 }
+    }
+  ],
+  "muri": { "fronte": { "da": [-1551.86, -2088.81], "a": [-1549.6, -2095.55] }, "pannello": { "sagoma": "c85888f7949d4eaa-0", "lato": 5 } },
+  "punti": [
+    { "nome": "cappello, sinistra", "muro": "fronte", "s": "inizio", "y": "cap", "pixel": { "san-giuseppe-fronte": [463, 113] } },
+    { "nome": "cappello, destra", "muro": "fronte", "s": "r", "y": "cap", "pixel": { "san-giuseppe-fronte": [925, 29] } },
+    { "nome": "lama destra, piede", "muro": "fronte", "s": "r", "y": "ripiano", "pixel": { "san-giuseppe-fronte": [964, 1003] } },
+    { "nome": "pannello di destra, cima", "muro": "pannello", "s": "fine", "y": 289.70000000000005, "pixel": { "san-giuseppe-fronte": [1284, 466] } },
+    { "nome": "pannello di destra, piede", "muro": "pannello", "s": "fine", "y": "terra", "pixel": { "san-giuseppe-fronte": [1358, 1006] } },
+    { "nome": "pannello di destra, cima vicino alla lama", "muro": "pannello", "y": 289.70000000000005, "pixel": { "san-giuseppe-fronte": [960, 383] } },
+    { "nome": "pannello di sinistra, cima", "mondo": [-1560.84, 289.70000000000005, -2087.18], "pixel": { "san-giuseppe-fronte": [413, 553] }, "uso": "verifica" }
+  ],
+  "fronti": []
+}

@@ -1,0 +1,21 @@
+{
+  "nota": "Di che cosa sono fatte le strade che non sono di asfalto. In «vie» il fondo letto nelle foto del catalogo, per nome della via o ID OpenStreetMap. «stimate» vale per le altre vie dentro il contorno: tutte le foto di quei vicoli mostrano pietra, ma non ogni vicolo ha una foto. Si applica con `uv run --script scripts/marciapiedi.py --fondi`.",
+  "vie": {
+    "Corso Bernardino Telesio": { "fondo": "ciottoli", "foto": ["telesio-balconi", "fotoamatori-vicolo-con-motociclo-nel-centro-storico"] },
+    "Via del Castello": { "fondo": "fasce", "foto": ["castello-salita", "castello-normanno-svevo-cosenza-136", "castello-ottagono"] },
+    "Via Archi di Ciaccio": { "fondo": "fasce", "foto": ["ciaccio-rovescio", "ciaccio-case"] },
+    "Via Gaetano Argento": { "fondo": "fasce", "foto": ["cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01"] },
+    "Largo delle Vergini": { "fondo": "fasce", "foto": ["cosenza-santa-maria-delle-vergini-1515-1516-ca-convento-esterno-01"] },
+    "Via Spirito Santo": { "fondo": "fasce", "foto": ["spirito-pavimento"] },
+    "Via Antonio Serra": { "fondo": "cubetti", "foto": ["via-antonio-serra-cosenza-01", "via-antonio-serra-cosenza-02"] },
+    "Via del Liceo": { "fondo": "cubetti", "foto": ["cosenza-ex-chiesa-di-santa-chiara-00", "cosenza-ex-chiesa-di-santa-chiara-01"] },
+    "Salita Liceo": { "fondo": "cubetti", "foto": ["cosenza-ex-chiesa-di-santa-chiara-00"] },
+    "Via Giostra Vecchia": { "fondo": "ciottoli", "foto": ["cosenza-via-giostra-vecchia-12-portale-in-stile-catalano-01"] },
+    "Via San Giovanni Battista": { "fondo": "ciottoli", "foto": ["chiesa-di-san-giovanni-battista-cosenza-03", "chiesa-di-san-giovanni-battista-cosenza-01"] }
+  },
+  "stimate": {
+    "fondo": "ciottoli",
+    "escluse": ["Piazza Duomo", "Piazza Santa Lucia"],
+    "contorno": [[-62, -205], [35, -205], [78, -150], [112, -60], [128, 0], [150, 22], [200, 45], [285, 78], [345, 150], [345, 205], [268, 235], [262, 300], [205, 345], [125, 330], [100, 290], [60, 270], [22, 190], [0, 110], [-22, 30], [-40, -20], [-48, -70], [-62, -130]]
+  }
+}

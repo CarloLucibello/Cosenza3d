@@ -18,6 +18,9 @@ type Survey=ReturnType<typeof collectEntrances>
 type Surface={
   ground:Ground,sidewalk:Ground,structures:Obstacle[],barriers:Obstacle[],furniture:Obstacle[],plants:Plant[],mobile:boolean,covered:Uint8Array
   groundKind?:(x:number,z:number)=>GroundKind,wet?:(x:number,z:number)=>boolean
+  /** The stepped lanes, drawn with the steps of the doors: they give way to those. */
+  lanes?:(taken:Ground,sector:(x:number,z:number)=>Batch)=>Obstacle[]
+  paths?:Obstacle[] // receives the paved paths, to keep clear of what is placed later
 }
 type Step={from:number,to:number,top:number}
 type Arrivo={to:number,tipo:'marciapiede'|'strada'}
@@ -283,6 +286,11 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
   const trees=trunkIndex(city,plants)
   const blocked=(x:number,z:number)=>paved(x,z) || trees(x,z) || occupied(x,z)>-Infinity
   const sectors=new Map<number,Batch>(), obstacles:Obstacle[]=[]
+  const sector=(x:number,z:number)=>{
+    const key=Math.floor(x/250)+32*Math.floor(z/250)
+    if (!sectors.has(key)) sectors.set(key,makeBatch())
+    return sectors.get(key)!
+  }
   const ramps:Ramp[]=[]
   const paths:{ramp:Ramp,path:Path,out:Batch}[]=[]
   for (const row of rows(survey.entries)) {
@@ -296,9 +304,7 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
       const [landing]=steps,last=steps.at(-1)!
       const ramp:Ramp={door,row,steps}
       ramps.push(ramp)
-      const key=Math.floor(x/250)+32*Math.floor(z/250)
-      if (!sectors.has(key)) sectors.set(key,makeBatch())
-      const out=sectors.get(key)!
+      const out=sector(x,z)
       const path=pathBeside(at,last,half,surface,blocked)
       if (path) paths.push({ramp,path,out})
       coverCourts(covered,parts.map(({entry,step,span})=>({origin:entry.at,axis:entry.normal,rects:[[step.from,step.to,-span,span]]})))
@@ -320,7 +326,9 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
     ramp.path=path
     buildPath(out,at,path,ground)
     coverCourts(covered,[{origin:ramp.door.at,axis:ramp.door.normal,rects:[[path.from,path.from+length,-path.half,path.half]]}])
+    surface.paths?.push({ring:[at(path.from,-path.half),at(path.from,path.half),at(path.ends[2].to,path.half),at(path.ends[0].to,-path.half)],top:Infinity})
   }
+  const stepped=surface.lanes?.(stepsAt,sector) ?? []
   const material=weather(new THREE.MeshLambertMaterial({vertexColors:true}),'plaster')
   for (const out of sectors.values()) {
     const geo=geometry([out]),mesh=new THREE.Mesh(geo,material)
@@ -331,5 +339,5 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
     scene.add(mesh)
   }
   observe?.(survey,ramps,obstacles)
-  return obstacles
+  return [...obstacles,...stepped]
 }
