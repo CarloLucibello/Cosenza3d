@@ -4,6 +4,7 @@ import { api, avvisa, conta, h, prova, s, tasti, vuoto } from './base.js'
 
 const TASTI = Object.keys(TIPI), QUADRO = [[0, 0], [1, 0], [1, 1], [0, 1]], STRETTO = 860
 const FIDUCIA = { alta: 'Due foto concordano', media: 'Una sola foto', bassa: 'Lettura incerta' }
+const TERRA = { P: 'Porta', S: 'Vetrina', W: 'Finestra', G: 'Serranda' }
 const STATO_MISURA = { incerto: 'Incerta', incompatibile: 'Incompatibile', compatibile: 'Compatibile' }
 const numero = (n, decimali = 2) => n.toLocaleString('it-IT', { minimumFractionDigits: decimali, maximumFractionDigits: decimali })
 const riferimento = ({ sagoma, lato }) => sagoma + '/' + lato
@@ -197,9 +198,9 @@ export function paginaMuri(ctx) {
     // One pixel of the screen in pixels of the photo: the corners are as large as a finger at any zoom.
     const largo = innerWidth > STRETTO, px = Math.max((vista[2] - vista[0]) / (largo ? innerWidth - 410 : innerWidth - 20), (vista[3] - vista[1]) / (largo ? innerHeight - 100 : innerWidth * .9))
     const contorno = s('polygon', { class: 'contorno', points: punti(card.angoli) })
-    const terra = card.propostaBassa?.pianoTerra.aperture ?? []
+    const terra = (card.letturaBassa ?? card.propostaBassa)?.pianoTerra.aperture ?? []
     const vertici = a => punti(QUADRO.map(([i, j]) => P([a.s + (i - .5) * a.larghezza, j ? a.alto : a.basso])))
-    const indizi = terra.map(a => s('polygon', { class: 'soglia', points: vertici(a) }, s('title', {}, 'Piano terra da verificare')))
+    const indizi = terra.map(a => s('polygon', { class: 'soglia', points: vertici(a) }, s('title', {}, TERRA[a.tipo] ?? 'Piano terra da verificare')))
     const aperture = card.aperture.map(a => s('polygon', { class: 'apertura', 'data-tipo': a.tipo, 'data-scelta': attiva && trovaApertura(card, applica(inversa, attiva)) === a, points: vertici(a) }, s('title', {}, TIPI[a.tipo])))
     const angoli = card.angoli.map(([u, v], i) => s('g', { 'data-angolo': i }, s('circle', { class: 'presa', cx: u, cy: v, r: px * 24 }), s('circle', { class: 'angolo', cx: u, cy: v, r: px * 8.5 })))
     const segni = pannelloAperto || marcatura ? [...misure.guide, misure.gronda?.pixel].flatMap((g, i) => {
@@ -261,14 +262,21 @@ export function paginaMuri(ctx) {
   }
 
   function facciata() {
-    const { lunghezza } = parete(card.muro), alto = card.muro.alto - card.muro.basso, bays = campate(card.aperture, lunghezza), Y = y => card.muro.alto - y
-    const forma = [s('rect', { x: 0, y: 0, width: lunghezza, height: alto, fill: '#eadfc8' }), s('rect', { x: 0, y: Y(card.piani[1]?.da ?? card.muro.basso), width: lunghezza, height: (card.piani[1]?.da ?? card.muro.basso) - card.muro.basso, fill: '#cfc4ad' })]
+    const { lunghezza } = parete(card.muro), alto = card.muro.alto - card.muro.basso, Y = y => card.muro.alto - y
+    const letta = card.letturaBassa?.prospetto, solaio = card.piani[0].a
+    const bays = letta ? letta.bayWidths.map((larghezza, i) => ({ larghezza, terra: letta.ground[i], sopra: letta.rows[0]?.[i] })) : campate(card.aperture, lunghezza)
+    const forma = [s('rect', { x: 0, y: 0, width: lunghezza, height: alto, fill: '#eadfc8' }), s('rect', { x: 0, y: Y(solaio), width: lunghezza, height: solaio - card.muro.basso, fill: '#cfc4ad' })]
     let x = 0
-    for (const { larghezza, colonna } of bays) {
+    for (const { larghezza, colonna, terra, sopra } of bays) {
       const m = x + larghezza / 2
       x += larghezza
+      if (terra) {
+        const w = Math.min(larghezza * .75, terra === 'P' || terra === 'W' ? 1.4 : 3.2)
+        const h = Math.min(2.6, solaio - card.muro.basso - .25)
+        forma.push(s('rect', { x: m - w / 2, y: alto - h, width: w, height: h - (terra === 'W' ? .9 : 0), fill: terra === 'G' ? '#887e6b' : terra === 'S' ? '#729399' : '#4d6a70' }, s('title', {}, TERRA[terra])))
+      }
       card.piani.slice(1).forEach((p, i) => {
-        const tipo = colonna?.list.find(a => a.piano === i + 1)?.tipo, h = p.a - p.da
+        const tipo = sopra ?? colonna?.list.find(a => a.piano === i + 1)?.tipo, h = p.a - p.da
         if (!tipo) return
         const porta = tipo !== 'W', w = tipo === 'L' || tipo === 'V' ? Math.min(larghezza * .8, 3) : Math.min(1.2, larghezza * .6), su = Y(p.da + h * .8)
         forma.push(s('rect', { x: m - w / 2, y: su, width: w, height: h * (porta ? .74 : .5), fill: tipo === 'L' ? '#6b6558' : tipo === 'V' ? '#9fc3cf' : '#4d6a70' }))
@@ -299,30 +307,35 @@ export function paginaMuri(ctx) {
     const scelta = attiva && trovaApertura(card, applica(proiezione(card).inversa, attiva))
     const piani = n => { attiva = null; cambia({ piani: n }) }
     const strumenti = h('div', { class: 'strumenti' },
-      h('div', { class: 'contatore' }, h('button', { type: 'button', 'aria-label': 'Un piano in meno', disabled: n <= 1, onclick: () => piani(n - 1) }, '−'), h('output', {}, n ? `${n} + terra` : 'Piani da verificare'), h('button', { type: 'button', 'aria-label': 'Un piano in più', disabled: n >= massimo || card.muro.alto - card.muro.basso < 4.9, onclick: () => piani(n + 1) }, '+')),
+      h('div', { class: 'contatore' }, h('button', { type: 'button', 'aria-label': 'Un piano in meno', disabled: n <= 1, onclick: () => piani(n - 1) }, '−'), h('output', {}, n ? `${n} + terra` : card.letturaBassa ? 'Solo piano terra' : 'Piani da verificare'), h('button', { type: 'button', 'aria-label': 'Un piano in più', disabled: n >= massimo, onclick: () => piani(n + 1) }, '+')),
       scelta && h('div', {}, ...TASTI.map((t, i) => h('button', { type: 'button', title: `Tasto ${i + 1}`, 'aria-pressed': String(scelta.tipo === t), onclick: () => ritocca(attiva, t) }, TIPI[t])), h('button', { type: 'button', class: 'toglie', title: 'Tasto Canc', onclick: () => ritocca(attiva, null) }, 'Togli')),
       storia.length > 0 && h('div', {}, h('button', { type: 'button', onclick: annulla }, 'Annulla ritocco')))
     const approva = h('button', { type: 'button', class: 'primario', title: 'Salva il muro con i tuoi ritocchi per la pubblicazione (A)', disabled: !!problema || occupato, onclick: () => decidi('approva') }, 'Va bene')
     const gruppo = certi > 1 && h('button', { type: 'button', disabled: modificata || !!marcatura || occupato, onclick: sicuri }, `Approva i ${certi} confermati da due foto`)
     const messaggio = h('p', { class: problema && !modificata && !marcatura ? 'errore' : 'tenue', role: 'status' },
-      problema ?? (parziale ? 'Controlla lo schema dell’intero muro prima di approvarlo. Se hai dubbi, lascialo in coda.' : 'Correggi gli angoli gialli se necessario. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.'))
+      problema ?? (card.letturaBassa ? 'Controlla base, gronda e aperture. Se il piano terra è sbagliato, salta o scarta il muro.' :
+        parziale ? 'Controlla lo schema dell’intero muro prima di approvarlo. Se hai dubbi, lascialo in coda.' : 'Correggi gli angoli gialli se necessario. Tocca un’apertura per cambiarla, un punto vuoto per aggiungerla.'))
     const istruzioni = marcatura && h('div', { class: 'muro-segna' },
       h('span', { role: 'status' }, marcatura.tipo === 'gronda' ? 'Tocca il punto ' + (marcatura.pixel.length + 1) + ' sulla gronda' :
         'Tocca lo spigolo ' + (marcatura.pixel.length ? 'destro' : 'sinistro')),
       h('button', { type: 'button', onclick: () => { marcatura = null; disegna() } }, 'Annulla marcatura'))
     const { origine } = scheda
-    const giudizio = scheda.propostaBassa ? 'Fronte basso da verificare' : scheda.serie && scheda.fiducia === 'media' ? 'Serie da verificare' : FIDUCIA[scheda.fiducia]
+    const giudizio = card.letturaBassa ? 'Due pose concordano' : scheda.propostaBassa ? 'Fronte basso da verificare' : scheda.serie && scheda.fiducia === 'media' ? 'Serie da verificare' : FIDUCIA[scheda.fiducia]
+    const aTerra = card.letturaBassa?.prospetto.ground
     ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena' }, foto(), marcatura ? h('div', { class: 'strumenti' }, istruzioni) : strumenti), h('div', { class: 'lato' },
       h('section', { class: 'scheda' },
         h('h1', {}, scheda.via ?? origine.titolo),
         h('div', { class: 'con-aiuto' },
-          h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, giudizio), n > 0 && h('span', {}, conta(card.aperture.length, 'apertura', 'aperture'))),
+          h('div', { class: 'dati' }, h('span', { class: scheda.fiducia === 'alta' ? 'bene' : 'occhio' }, giudizio), (n > 0 || aTerra) && h('span', {}, conta(card.aperture.length + (aTerra?.length ?? 0), 'apertura', 'aperture'))),
           scelta ? ctx.aiuto('Quale apertura?', 'aperture') : !parziale && ctx.aiuto('Come controllo il muro?')),
         parziale && h('div', { class: 'fuori-foto' },
           h('p', {}, 'Il contorno giallo indica il muro intero. Lascia fuori foto gli angoli che non vedi.'),
           ctx.aiuto('Come verifico un muro tagliato?', 'parziale')),
         card.propostaBassa && h('p', {}, 'Controlla base e gronda. In tratteggio, ' + conta(card.propostaBassa.pianoTerra.aperture.length, 'apertura', 'aperture') + ' a terra. Nel gioco passano solo i piani alti.'),
-        n > 0 && h('div', { class: 'riquadro' }, h('h3', {}, 'Così nel gioco'), facciata()),
+        aTerra && h('p', {}, h('strong', {}, 'Piano terra in tratteggio'), ' · ' + [...aTerra].map(t => TERRA[t]).join(' · ')),
+        scheda.letturaBassa && !aTerra && h('p', {}, n ? 'Dopo un ritocco il gioco torna a generare il piano terra.' :
+          'Il ritocco ha cambiato il muro. Annullalo per rivedere il piano terra oppure scarta la lettura.'),
+        (n > 0 || aTerra) && h('div', { class: 'riquadro' }, h('h3', {}, 'Così nel gioco'), facciata()),
         h('div', { class: 'riquadro' }, h('h3', {}, mappaGronda ? 'Tocca il lato della gronda' : 'Se il lato è sbagliato, tocca quello giusto'), pianta()),
         pannelloMisure(approva, gruppo, messaggio),
         messaggio, problema && ctx.aiuto('Come procedo?', riscontro ? 'misure' : 'decisione'), gruppo,

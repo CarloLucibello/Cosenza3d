@@ -68,7 +68,7 @@ async function main() {
   const vie=nome.includes(',')?[]:strade(nome), via=vie.length===1?vie[0].nome:undefined
   const wide=via?[rect[0]-25,rect[1]-25,rect[2]+25,rect[3]+25]:rect
   const conto=contaMetri(wide,{edifici,via,vie:JSON.parse(readFileSync(join(radice,'public/data/vie.json'),'utf8')),destinazione:await destinazioniMuri(),
-    letto:(id,lato)=>Boolean((prospetti[id]??prospetti[id.split(':')[0]])?.[lato]?.floors),verificati:tratti(fronti,giri,muro)})
+    letto:(id,lato)=>(prospetti[id]??prospetti[id.split(':')[0]])?.[lato]?.floors!=null,verificati:tratti(fronti,giri,muro)})
   const qui=new Set(fronti.filter(f=>{ const {da,a}=muro(f), x=(da[0]+a[0])/2, z=(da[1]+a[1])/2; return x>=rect[0] && x<=rect[2] && z>=rect[1] && z<=rect[3] }).map(f=>f.id))
   const misure=[...new Map(giri.flatMap(g=>g.fronti.map(f=>({...f,giro:`${g.giro}, commit ${g.commit}${g.modificato?' con modifiche':''}`}))).filter(f=>qui.has(f.id)).map(f=>[f.id,f])).values()]
   writeFileSync(join(out,'index.html'),pagina({titolo:values.titolo??nome,rect,via,viste,sole,modifiche,conto,misure}))

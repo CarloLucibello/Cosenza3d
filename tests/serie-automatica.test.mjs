@@ -98,11 +98,11 @@ test('esclude i modelli dedicati e lascia disponibili gli altri lati della stess
 })
 
 test('il generatore rispetta piani e ordine delle campate dalla strada con entrambi i versi del contorno', () => {
-  const dati = { floors: 3, bayWidths: [3, 4, 5], rows: Array(3).fill('WDA') }
-  leggiProspetti({ casa: { 0: dati } })
   try {
-    for (const segno of [-1, 1]) {
-      const b = { id: 'casa', ring: [[0, 0], [12, 0], [12, segno * 8], [0, segno * 8]], h: 16, source: 'LiDAR' }
+    for (const floors of [0, 3]) for (const segno of [-1, 1]) {
+      const dati = { floors, bayWidths: [3, 4, 5], ground: 'PSG', rows: Array(floors).fill('WDA') }
+      leggiProspetti({ casa: { 0: dati } })
+      const b = { id: 'casa', ring: [[0, 0], [12, 0], [12, segno * 8], [0, segno * 8]], h: floors ? 16 : 4.5, source: 'LiDAR' }
       const sector = Object.fromEntries('walls roofs eaves details fixtures terraces rails parapets prospetti reliefs'.split(' ').map(k => [k, makeBatch()]))
       sector.prospetti.bay = []
       const shape = { bottom: 0, eave: b.h, planes: [[0, 0, 0]], faces: [], kind: 'flat' }
@@ -110,8 +110,9 @@ test('il generatore rispetta piani e ordine delle campate dalla strada con entra
       const lettura = [0, 24, 48].map(i => unpack(sector.prospetti.bay.slice(i, i + 4)))
       if (segno > 0) lettura.reverse()
       assert.deepEqual(lettura.map(t => t.width), [3, 4, 5])
-      assert.deepEqual(lettura.map(t => t.floors), [3, 3, 3])
-      assert.equal(lettura.map(t => t.top).join(''), 'WDA')
+      assert.deepEqual(lettura.map(t => t.floors), [floors, floors, floors])
+      assert.equal(lettura.map(t => t.ground).join(''), 'PSG')
+      if (floors) assert.equal(lettura.map(t => t.top).join(''), 'WDA')
     }
   } finally { leggiProspetti() }
 })

@@ -5,7 +5,7 @@ import { spigoli, visibili } from '../facciate/spigoli.mjs'
 import { ricerca, stimaCamera } from './camera.mjs'
 import { leggiFronti, nomeFoto, versoRiferimento } from './fronti.mjs'
 import { misuraFile } from './prospetti.mjs'
-import { misuraBasso, muroBasso, visteIntere } from './bassi.mjs'
+import { confermaBasso, misuraBasso, muroBasso, visteIntere } from './bassi.mjs'
 
 const minimoOrdinario = 4
 
@@ -153,6 +153,10 @@ export async function automatizza(partecipanti, coppie, manifest, cerca = stimaC
       const posa = await cerca(f, dati)
       const r = prova(scatti, legami, f, dati, posa, vani)
       tentativi.push({ foto: f.id, livello: r.livello, motivi: r.motivi })
+      if (scelta?.propostaBassa && r.propostaBassa) {
+        const completa = confermaBasso(scelta, r, scatti)
+        if (completa) { scelta = completa; break }
+      }
       if (!scelta || valore(r) > valore(scelta) ||
           (valore(r) === valore(scelta) && (r.centriConcordi ?? -1) > (scelta.centriConcordi ?? -1))) scelta = r
       if (r.prospetto) break

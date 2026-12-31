@@ -1,8 +1,15 @@
+import { dist, rad } from '../../src/geo.ts'
 import { omografiaDaPosa, ottica, parete, risoluzione } from '../facciate/geometria.mjs'
 import { occupato, spigoli, visibili } from '../facciate/spigoli.mjs'
 import { candidatiEdificio } from './analisi.mjs'
 
 const cross = (a, b) => a[0] * b[1] - a[1] * b[0]
+
+export function distinta(a, b, centro) {
+  if (dist(a, b) < 3) return false
+  const prodotto = (a[0] - centro[0]) * (b[0] - centro[0]) + (a[1] - centro[1]) * (b[1] - centro[1])
+  return prodotto < Math.cos(8 * rad) * dist(a, centro) * dist(b, centro)
+}
 
 /** Il segmento passa dentro la sagoma, in pianta. */
 export function attraversa(da, a, ring) {

@@ -33,11 +33,12 @@ export function unisciUsati(attuali, avvisi) {
 }
 
 const plurale = (n, uno, molti) => n === 1 ? uno : `${n} ${molti}`
+const piani = n => n === 0 ? 'solo piano terra' : plurale(n, 'un piano', 'piani') + ' sopra il piano terra'
 export function descrivi({ muri, vie, avvisi }) {
   const chieste = Object.keys(vie).filter(v => vie[v]), tolte = Object.keys(vie).filter(v => !vie[v]), perVia = Map.groupBy(muri, m => m.via ?? 'Altre vie')
   const titolo = [muri.length && `Aggiorna ${plurale(muri.length, 'una facciata', 'facciate')} dalle foto`, chieste.length && `${muri.length ? 'c' : 'C'}hiedi foto in ${plurale(chieste.length, 'una via', 'vie')}`].filter(Boolean).join(' e ') || 'Aggiorna le richieste di foto'
   const righe = [
-    ...muri.length ? ['**Facciate**', ...[...perVia].map(([via, list]) => `- ${via}: ${list.map(m => `\`${m.sagoma}/${m.lato}\`, ${plurale(m.prospetto.floors, 'un piano', 'piani')} sopra il piano terra`).join('; ')}`), ''] : [],
+    ...muri.length ? ['**Facciate**', ...[...perVia].map(([via, list]) => `- ${via}: ${list.map(m => `\`${m.sagoma}/${m.lato}\`, ${piani(m.prospetto.floors)}`).join('; ')}`), ''] : [],
     ...chieste.length ? [`**Foto richieste** in ${chieste.join(', ')}.`, ''] : [],
     ...tolte.length ? [`**Richieste chiuse** per ${tolte.join(', ')}.`, ''] : [],
     ...avvisi.length ? [`Dopo la pubblicazione ${plurale(avvisi.length, 'chi ha inviato le foto riceve una email', 'persone ricevono una email')}: ${avvisi.map(a => a.codice).join(', ')}.`, ''] : [],

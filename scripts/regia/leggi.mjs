@@ -40,22 +40,23 @@ function carta(f, { sagoma, lato, muro }, camera, origine, extra) {
   return { ...letta, ...stato, ...stato.fiducia === 'alta' && (impedimento(letta) || !letta.aperture.length) ? { fiducia: 'media' } : {} }
 }
 
-/** Keep the ground row as evidence. Only a confirmed upper row belongs in the editable drawing. */
+/** The ground row belongs to the two poses. Only upper floors can be retouched. */
 export function cartaSerie(f, fronte, gruppo, origine) {
   const { camera, propostaBassa, motivi, prospetto } = gruppo
+  const letturaBassa = gruppo.letturaBassa && { ...gruppo.letturaBassa, prospetto }
   const piani = propostaBassa ? fronte.piani.slice(0, propostaBassa.pianiAlti ? 2 : 1) : fronte.piani
   const aperture = propostaBassa ? propostaBassa.primoPiano?.aperture ?? [] : fronte.aperture
   // A floor count can be reliable even when the editor would also publish single-view openings.
   const alte = aperture.filter(a => a.piano)
-  const confermate = !propostaBassa && prospetto?.rows && alte.length === gruppo.centriConcordi && alte.every(a => a.tipo in TIPI && !a.dubbi.length)
-  return carta(f, fronte, camera, origine, { piani, aperture, propostaBassa, motivi, serie: true, fiducia: confermate ? 'alta' : 'media' })
+  const confermate = !letturaBassa && !propostaBassa && prospetto?.rows && alte.length === gruppo.centriConcordi && alte.every(a => a.tipo in TIPI && !a.dubbi.length)
+  return carta(f, fronte, camera, origine, { piani, aperture, propostaBassa, letturaBassa, motivi, serie: true, fiducia: confermate ? 'alta' : 'media' })
 }
 
 export function daRivedere(carte) {
-  const grado = m => m.fiducia === 'alta' ? 0 : m.propostaBassa?.pianiAlti ? 1 : m.propostaBassa ? 2 : m.fiducia === 'media' ? 3 : 4
+  const grado = m => m.fiducia === 'alta' ? 0 : m.letturaBassa ? 1 : m.propostaBassa?.pianiAlti ? 2 : m.propostaBassa ? 3 : m.fiducia === 'media' ? 4 : 5
   const uniche = Map.groupBy(carte.filter(Boolean).sort((a, b) => grado(a) - grado(b)), m => m.sagoma + '/' + m.lato)
   const migliori = [...uniche.values()].map(([m]) => m)
-  const buone = migliori.filter(m => m.fiducia === 'alta' || m.propostaBassa || leggibile(m))
+  const buone = migliori.filter(m => m.fiducia === 'alta' || m.letturaBassa || m.propostaBassa || leggibile(m))
   // Even a poor reading can be corrected by hand on one photo of a contribution.
   return buone.length ? buone : migliori.slice(0, 1).map(m => ({ ...m, fiducia: 'bassa' }))
 }

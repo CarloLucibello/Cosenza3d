@@ -19,7 +19,7 @@ import { verificationHref } from '../../src/site/links.ts'
 import { photoCoverage } from '../../src/site/luogo.ts'
 import { destinazioniMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
-import { impedimento, prospettoDi } from './muro.mjs'
+import { conservaLettura, impedimento, prospettoDi } from './muro.mjs'
 import { posaDocumentata } from './pose-documentate.mjs'
 import { cameraValida, haGronda, impedimentoRiscontri, osservazioniValide, riscontriDi } from './riscontri.mjs'
 import { FILE, pubblica as pubblicaRamo } from './pubblica.mjs'
@@ -131,7 +131,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   }
 
   // ---- Walls
-  const presente = (sagoma, lato) => { const p = dati('prospetti', {}); return !!(p[sagoma]?.[lato]?.floors ?? p[sagoma.split(':')[0]]?.[lato]?.floors) }
+  const presente = (sagoma, lato, p = dati('prospetti', {})) => (p[sagoma] ?? p[sagoma.split(':')[0]])?.[lato]?.floors != null
   function viaDi({ sagoma, lato, muro }) {
     const b = perId.get(sagoma), l = b && lati(b).find(l => l.lato === lato), centro = [(muro.da[0] + muro.a[0]) / 2, (muro.da[1] + muro.a[1]) / 2]
     return (trovaVia(centro, l?.normale) ?? trovaVia(centro))?.nome ?? null
@@ -139,7 +139,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
   const muro = id => { const m = Object.hasOwn(stato.muri, id) && stato.muri[id]; if (!m) throw new Errore(404, 'Muro sconosciuto'); return m }
   const riscontri = m => riscontriDi(m, id => perId.get(id), posaDocumentata(m))
   const chiaveLato = ({ sagoma, lato }) => sagoma + '/' + lato
-  const approvabileInGruppo = m => m.stato === 'nuovo' && m.fiducia === 'alta' &&
+  const approvabileInGruppo = m => m.stato === 'nuovo' && m.fiducia === 'alta' && !m.letturaBassa && !m.propostaBassa &&
     (!m.misure || ((!m.latoMisure || m.latoMisure === chiaveLato(m)) && !impedimentoRiscontri(riscontri(m))))
   const riassunto = m => {
     const { id, stato, via, fiducia, origine } = m
@@ -192,6 +192,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     if (azione === 'approva') {
       const { sagoma = m.sagoma, lato = m.lato, angoli = m.angoli, piani = m.piani, aperture = m.aperture } = modifiche
       const next = { ...m, sagoma, lato, muro: scegliMuro(sagoma, lato), angoli, piani, aperture }
+      conservaLettura(m, next)
       const problema = impedimentoRiscontri(riscontri(next)) ?? impedimento(next)
       if (problema) throw new Errore(422, problema)
       if (Object.values(stato.muri).some(o => o !== m && o.sagoma === sagoma && o.lato === lato && o.stato === 'approvato')) throw new Errore(409, 'Hai già approvato questo muro da un’altra foto.')
@@ -284,7 +285,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
       const approvati = new Set(Object.values(stato.muri).filter(m => ['approvato', 'pubblicato'].includes(m.stato)).map(chiaveLato))
       graduatoria = classifica({ vie, edifici,
         fatto: (id, lato) => destinazione(id, lato).tipo === 'dedicato' || approvati.has(id + '/' + lato)
-          || !!(prospetti[id] ?? prospetti[id.split(':')[0]])?.[lato]?.floors,
+          || presente(id, lato, prospetti),
         copertura: id => photoCoverage(byBuilding.get(id)),
       })
     }

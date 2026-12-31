@@ -4,7 +4,7 @@ import { frontiMisurati, riscontri } from '../ciclo/misure.mjs'
 import { muroDi } from '../facciate/citta.mjs'
 import { ottica, parete } from '../facciate/geometria.mjs'
 import { occupato } from '../facciate/spigoli.mjs'
-import { attraversa, grigliaMuro, muriVisti } from '../serie/viste.mjs'
+import { attraversa, distinta, grigliaMuro, muriVisti } from '../serie/viste.mjs'
 import { campioniMarciapiede } from './sezioni.mjs'
 
 const celleDi = celle => celle.map(([i, j]) => 6 * i + j)
@@ -78,12 +78,6 @@ function angoliInCampo(camera, punto, lunghezza, basso, alto) {
   const { pixel } = ottica(camera, camera.size)
   return [0, lunghezza].every(u => [basso, alto].every(v =>
     pixel(punto([u, v]))?.every((n, k) => n >= 12 && n < camera.size[k] - 12)))
-}
-
-function distinta(a, b, centro) {
-  if (dist(a, b) < 3) return false
-  const prodotto = (a[0] - centro[0]) * (b[0] - centro[0]) + (a[1] - centro[1]) * (b[1] - centro[1])
-  return prodotto < Math.cos(8 * rad) * dist(a, centro) * dist(b, centro)
 }
 
 /** A parità di superficie nuova cerca un secondo angolo sulle celle già in campo. */
