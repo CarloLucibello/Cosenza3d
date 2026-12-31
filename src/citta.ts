@@ -151,7 +151,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
   structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,
     lanes:(steps,sector)=>scalinate(roads,streets.kinds,{ground,solid,
-      taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || sidewalk(x,z)>-Infinity || !!wet(x,z)},sector)}))
+      taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || sidewalk(x,z)>-Infinity || !!wet(x,z) || nearestWalk(x,z).distance<2.6},sector)}))
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&
     occupied(x,z)===-Infinity && sidewalk(x,z)===-Infinity && nearestWalk(x,z).distance>3},mobile))
