@@ -74,9 +74,9 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   await api('contributi/' + serie.id, { stato: 'ricevuto' })
   assert.equal(await metri(), prima)
 
-  const w = quadro.width * .81, h = quadro.height * .76, f = '00000000-0000-4000-8000-000000000006'
+  const w = quadro.width * .60, h = quadro.height * .62, f = '00000000-0000-4000-8000-000000000006'
   const ritagliata = createCanvas(640, Math.round(640 * h / w))
-  ritagliata.getContext('2d').drawImage(quadro, quadro.width * .1, quadro.height * .09, w, h, 0, 0, ritagliata.width, ritagliata.height)
+  ritagliata.getContext('2d').drawImage(quadro, quadro.width * .1, quadro.height * .2, w, h, 0, 0, ritagliata.width, ritagliata.height)
   const copia = ritagliata.toBuffer('image/jpeg', 64)
   foto.set(f, copia)
   const invio = { ...serie, id: '00000000-0000-4000-8000-000000000005', codice: 'C3D-00000005', stato: 'ricevuto', viste: null, foto: [f], usate: 0 }
