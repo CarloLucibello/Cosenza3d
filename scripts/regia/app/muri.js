@@ -14,6 +14,13 @@ export function paginaMuri(ctx) {
   let scheda, card, scelte, storia = [], attiva = null, vista, riguarda, tasto, occupato = false
   let misure, esiti, misuratoPer, modificata, pannelloAperto, marcatura, mappaGronda
   const saltati = new Set()
+  let inizio, tempoMs
+  function cronometra() {
+    const ora = performance.now()
+    if (inizio != null) tempoMs += ora - inizio
+    inizio = document.hidden ? null : ora
+  }
+  document.addEventListener('visibilitychange', cronometra)
   const nuovi = () => ctx.stato.muri.filter(m => m.stato === 'nuovo').sort((a, b) => saltati.has(a.id) - saltati.has(b.id) || (b.fiducia === 'alta') - (a.fiducia === 'alta') || (a.via ?? '~').localeCompare(b.via ?? '~'))
 
   async function apri(id) {
@@ -29,6 +36,8 @@ export function paginaMuri(ctx) {
     const nuova = await prova(() => api('muri/' + id))
     if (!nuova) return
     scheda = nuova
+    tempoMs = 0
+    inizio = document.hidden ? null : performance.now()
     scelte = { ritocchi: [] }
     misure = scheda.misure ?? { guide: [null, null], tolleranzaPx: Math.max(3, Math.round(Math.max(...scheda.size) / 200)), gronda: null }
     esiti = scheda.riscontri
@@ -59,7 +68,8 @@ export function paginaMuri(ctx) {
     if (occupato || !scheda || azione === 'approva' && problemaMisure()) return
     occupato = true
     const { id } = scheda
-    const fatto = await prova(() => api('muri/' + id, { azione, ...azione === 'approva' ? { sagoma: card.sagoma, lato: card.lato, angoli: card.angoli, piani: card.piani, aperture: card.aperture } : {} }))
+    cronometra()
+    const fatto = await prova(() => api('muri/' + id, { azione, tempoMs, ...azione === 'approva' ? { sagoma: card.sagoma, lato: card.lato, angoli: card.angoli, piani: card.piani, aperture: card.aperture } : {} }))
     occupato = false
     if (!fatto) return
     await ctx.aggiorna()
@@ -354,6 +364,7 @@ export function paginaMuri(ctx) {
   }
   void apri()
   return {
+    chiudi: () => document.removeEventListener('visibilitychange', cronometra),
     tasto: e => tasto?.(e),
     argomento() {
       if (!scheda) return

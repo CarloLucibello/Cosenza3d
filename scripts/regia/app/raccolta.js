@@ -1,5 +1,6 @@
 import { api, avvisa, conta, h, prova } from './base.js'
 import { creaMappa } from './mappa.js'
+import { apriRapporto } from './rapporto.js'
 import { preparaRiprese } from './scatti.js'
 import { pannelloSezioni, piantaSezioni } from './sezioni.js'
 
@@ -28,6 +29,7 @@ export function paginaRaccolta(ctx) {
   ctx.mostra(h('div', { class: 'banco' }, h('div', { class: 'scena chiara' }, tela), h('div', { class: 'lato' },
     h('section', { class: 'scheda' }, h('h1', {}, 'Dove servono foto'),
       h('div', { class: 'con-aiuto' }, conto, ctx.aiuto('Come scelgo le vie?')),
+      h('button', { type: 'button', 'aria-haspopup': 'dialog', onclick: () => prova(apriRapporto) }, 'Rapporto su Loreto e Misasi'),
       h('div', { class: 'riquadro' }, scegli, h('small', { class: 'tenue' }, 'Sostituisce la selezione in tutta la città, anche durante una ricerca.')),
       cerca, elenco))))
   const mappa = creaMappa(tela, { scegliVia: nome => { const via = vie.find(v => v.nome === nome); if (via) void cambia(via, !via.chiesta).then(() => avvisa(via.chiesta ? `Chiedo foto in ${nome}` : `${nome}: richiesta tolta`)) } })

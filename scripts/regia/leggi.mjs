@@ -117,7 +117,8 @@ async function leggiContributo({ contributo, cartella, riservate, impronte }) {
   const doppioni = notaDoppioni(await filtraInvio(foto, manifest, impronte)), viste = foto.filter(f => !f.esclusaStime)
   const origine = { tipo: 'contributo', contributo: contributo.id, codice: contributo.codice, titolo: contributo.luogo ?? contributo.codice }
   const nota = (messaggio, senzaPosto = false) => invia({ nota: [messaggio, doppioni].filter(Boolean).join(' '), senzaPosto })
-  invia({ riservate: foto.filter(f => f.riservata).map(f => f.sha256) })
+  const verifiche = manifest.solo_verifica ? foto.filter(f => f.giaLetta === false).map(f => f.id) : undefined
+  invia({ riservate: foto.filter(f => f.riservata).map(f => f.sha256), utili: Object.fromEntries(viste.map(f => [f.id, f.sha256])), verifiche })
   if (!viste.length) return nota('Tutte le foto sono riservate alla verifica.')
   const generico = await muriGenerici()
   fase(`${origine.titolo} · confronto ${viste.length} foto`)
@@ -129,7 +130,8 @@ async function leggiContributo({ contributo, cartella, riservate, impronte }) {
       const f = viste.find(f => f.id === r.riferimento)
       coperti.add(f.allineamento.gruppo)
       if (!generico(r.sagoma, r.lato)) { dedicati++; continue }
-      carte.push(cartaSerie(f, r, gruppi.find(g => g.riferimento === r.riferimento), origine))
+      const carta = cartaSerie(f, r, gruppi.find(g => g.riferimento === r.riferimento), origine)
+      if (carta) carte.push({ ...carta, fotoLavoro: [...new Set(r.aperture.flatMap(a => a.foto))] })
     }
   } else {
     segmenta([viste[0].file])

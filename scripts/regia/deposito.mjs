@@ -1,6 +1,7 @@
 // What the app remembers, in .cache/regia/: walls, decisions, private copies of the contributed photos. Never in Git.
 import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { primaLettura } from './rapporto.mjs'
 
 const leggi = file => existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -32,6 +33,7 @@ export function apriDeposito(radice) {
       if (prima?.stato && prima.stato !== 'nuovo' || stesso) return false
       // The marked pixels are evidence against this reading's camera.
       if (prima?.misure?.guide.some(Boolean) || prima?.misure?.gronda) return false
+      primaLettura(stato, muro)
       stato.muri[muro.id] = { ...muro, stato: 'nuovo' }
       return true
     },

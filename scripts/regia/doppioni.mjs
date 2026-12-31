@@ -40,6 +40,8 @@ export async function filtraInvio(foto, manifest, file) {
     if (riservata) {
       f.esclusaStime = true
       if (f.ruolo !== 'verifica') conti.riservate++
+      else f.giaLetta = !!(prima?.contributo || prima?.giaLetta) ||
+        possibili[i].some(r => (!r.riservata || r.giaLetta) && relazione(n, r, true))
       f.riservata = true
     } else {
       const tipo = esempi.values().map(r => relazione(n, r)).find(Boolean)
@@ -52,8 +54,11 @@ export async function filtraInvio(foto, manifest, file) {
       }
     }
     // A copy may show more than the reserved view. Its exact digest cannot widen that view.
-    if (riservata) archivio.scatti[sha256] = riferimento ? { riservata: true, impronta } : { riservata: true, copia: true }
-    else archivio.scatti[sha256] = { impronta, istante: prima?.istante ?? istante, contributo: prima?.contributo ?? manifest.id }
+    if (riservata) {
+      const voce = riferimento ? { riservata: true, impronta } : { riservata: true, copia: true }
+      if (prima?.contributo || prima?.giaLetta) voce.giaLetta = true
+      archivio.scatti[sha256] = voce
+    } else archivio.scatti[sha256] = { impronta, istante: prima?.istante ?? istante, contributo: prima?.contributo ?? manifest.id }
   }
   writeFileSync(file + '.parte', JSON.stringify(archivio), { mode: 0o600 })
   renameSync(file + '.parte', file)
