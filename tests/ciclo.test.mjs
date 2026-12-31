@@ -52,7 +52,7 @@ test('Un pixel torna sul punto del muro da cui viene',()=>{
 
 test('Le quote annotate a San Gaetano sono quelle di docs/foto-citta/prova.md',()=>{
   const attese={'Colmo del timpano':261.4,Gronda:258.85,'Centro del rosone':255.8,'Cornice del portale':250.4,'Colmo della porta':248.9,Soglia:244.2}
-  const fronti=frontiMisurati().filter(f=>f.livelli)
+  const fronti=frontiMisurati().filter(f=>f.livelli && f.id.startsWith('gaetano-'))
   assert.equal(fronti.length,2)
   for (const f of fronti) for (const {nome,foto,gioco} of quoteDi(f)) { vicino(foto,attese[nome],.2); assert.equal(gioco,null) }
 })

@@ -20,6 +20,10 @@ L’ortofoto del 10 ottobre 2025 conferma l’anello, la corsia in trincea, le d
 
 Le viste oblique del 2024 permettono di riprodurre le due tabelle sul portale della rampa e le vetrate divise da montanti, con una soglia bassa, sul fronte G22 verso la rotatoria. I colori della segnaletica sono leggibili; le destinazioni, le larghezze dei vetri e l’altezza della soglia restano da misurare da terra. Il programma del 17 novembre 2025 conferma la localizzazione della cappella Mollo presso G22. La fotografia mostra il fronte della cappella con l’edificio alle spalle. Per verificare l’intero fronte stradale dopo il 2024 serve ancora una vista continua dalla rotatoria verso il sottopasso. [Vista verso la rampa](https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok3.jpg) · [Accesso al parcheggio](https://quicosenza.it/news/wp-content/uploads/2024/11/Rotatoria-di-Citta-2000-ok5.jpg) · [Programma del 17 novembre 2025](https://www.infosibari.it/attachments/article/6374/De%20Cardona%20Day%20Programma.pdf#page=2)
 
+## Gli arredi della rotatoria
+
+Ghiaia bianca e rosa, cordoli a lastre, ciuffi scuri e gialli, lampione a tre bracci e siepi seguono le due viste dall'alto del 16 novembre. Le foto sono state scattate dalla cima del condominio ovest: i cerchi dell'anello danno la posizione, ma con uno scarto di circa 7 px la posa della vista su G22 non basta per misurare. L'aiuola e la siepe alta accanto alla casa a nord hanno quindi circa 2 m di incertezza. `apertura-rotatoria` è riservata al controllo e non è stata usata.
+
 ## I condomini
 
 Nel [primo tratto in salita](../volo/tre-fronti/README.md#città-2000) del condominio ovest, due foto del 2024 guidano le vetrine, le tende e le prime due file di balconi. I livelli superiori ripetono lo stesso ritmo per stima.
@@ -31,7 +35,7 @@ I modelli di [Città 2000](../../src/places/ovest/citta2000.place.ts) usano le s
 | ID EUBUCCO | Colmo sul suolo | Piani | Elementi riconoscibili |
 |---|---:|---:|---|
 | `d55791979e084427-0` | 25,7 m | 7 | Condominio a ovest, vetrine e tende azzurre |
-| `43b8c3926c5849eb-0` | 27,6 m | 7 | Isolato a nord-est, falde sulle ali e negozio G22 |
+| `43b8c3926c5849eb-0` | 27,6 m | 7 | Isolato a nord-est bianco e grigio, falde sulle ali e negozio G22 |
 | `15b40722f63d4939-0` | 12,4 m | 3 | Corpo lineare con balconi e fasce marcapiano |
 | `3a037557a04d4dbd-0` | 26,7 m | 7 | Isolato residenziale a più corpi |
 | `42e5a7e5e7b64fcc-0` | 29,8 m | 8 | Blocco residenziale articolato |

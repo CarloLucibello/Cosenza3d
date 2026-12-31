@@ -2295,7 +2295,6 @@ Isolati con frontale e scorcio **0 su 2** · Con una sola vista **2** · Senza n
 
 | Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |
 |---|---|---|---|---|---|
-| <a id="strade_municipio"></a>[Corso Umberto I davanti a Palazzo dei Bruzi](https://www.cosenza3d.it/?view=-262,239,-443,73,-13&hud=0) · luogo · [G5](atlante/README.md#g5) | — | — | — | — | Confrontare la fascia di sosta, il bordo dell’asfalto e il passo dei dissuasori davanti al Municipio. |
 | <a id="strade_xxiv-maggio"></a>[Via XXIV Maggio](https://www.cosenza3d.it/?view=-313,244,-995,342,-20&hud=0) · luogo · [G4](atlante/README.md#g4) indicativo | — | — | — | — | Riconoscere il tratto del cantiere e controllare il bordo della sosta a lavori finiti. |
 | <a id="strade_magna"></a>[Viale Magna Grecia, tratto a carreggiate separate](https://www.cosenza3d.it/?view=-1981,247,-2565,240,-22&hud=0) · luogo · [C1](atlante/README.md#c1) indicativo | — | [2][magna-grecia-spartitraffico] | — | — | Individuare il tratto esatto della foto. Controllare numero di corsie e interruzioni dello spartitraffico verso lo stadio. |
 | <a id="strade_viale-principe"></a>Viale Francesco Principe · luogo | — | — | — | — | Riprendere il viale in entrambe le direzioni, includendo sezione stradale, marciapiedi, alberature e lampioni. |

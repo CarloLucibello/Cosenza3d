@@ -4,7 +4,7 @@ Palazzetto circolare di cemento nel rione Casali, abbandonato da oltre dieci ann
 
 | Luogo | Fonte dell'aspetto | Da verificare sul posto |
 |---|---|---|
-| [Palasport di Casali](../../src/places/est/palasport.place.ts) | Tamburo di 18 campate, profilo, copertura e scale dal LiDAR. Basamento grigio, fascia rosa, pannelli bruni inclinati, vetrata, costoloni, pensiline e recinzione dalle foto | Numero di campate, lati nord ed est, canne in cemento, posizione delle porte del piano terra |
+| [Palasport di Casali](../../src/places/est/palasport.place.ts) | Tamburo di 20 campate, profilo, copertura e scale dal LiDAR. Basamento grigio, fascia rosa, pannelli bruni inclinati, vetrata, costoloni, pensiline e recinzione dalle foto | Lati nord ed est, canne in cemento, posizione delle porte del piano terra |
 
 OpenStreetMap lo chiama «Palasport Casali» (`leisure=sports_centre`). La Gazzetta del Sud scrive «Palazzetto dello sport di Casali» e lo conta fra i tre impianti uguali costruiti dal Comune, con quelli di via Popilia e di Donnici ([2021](https://cosenza.gazzettadelsud.it/foto/cronaca/2021/06/10/a-casali-il-palazzetto-della-vergogna-17d7a207-ef9f-4963-af58-7300f7e3f6ca/), [2023](https://cosenza.gazzettadelsud.it/articoli/cronaca/2023/08/22/cosenza-palasport-di-casali-ancora-chiuso-e-finanziamenti-mai-utilizzati-c387e9f0-3f9a-4a5d-8a87-418370e2a1e5/)). Il Comune ha approvato nel febbraio 2025 un progetto di recupero da 3,8 milioni ([quicosenza](https://www.quicosenza.it/news/area-urbana/nel-degrado-da-oltre-10-anni-il-palazzetto-dello-sport-di-cosenza-casali-tornera-a-splendere-via-libera-ai-lavori)). A luglio 2026 i lavori non risultavano iniziati ([Gazzetta del Sud](https://cosenza.gazzettadelsud.it/articoli/politica/2026/07/26/cosenza-il-palazzetto-dello-sport-di-casali-divide-il-centrosinistra-bruzio-66b83e91-2248-410b-81fa-28c1800e2c46/)). Il gioco mostra lo stato di abbandono, non il progetto.
 
@@ -23,13 +23,14 @@ Il tamburo ha lo stesso profilo del [PalaFerraro](zona-nord-sport.md) di via Pop
 - Due ingrossamenti sulla fascia, a 79° e a 316°, sono le canne in cemento delle foto. Non salgono oltre la copertura: il LiDAR non vede nulla più alto di 0,3 m sopra il bordo.
 - Una linea sottile, alta 0,5–0,9 m, segue il bordo sud e ovest del terrazzo a 33–37 m dal centro. È la recinzione di sbarre rosse delle foto, e il modello la segue da 155° a 278°.
 
-**Dalle foto.** Il basamento grigio con griglie a tre luci, la fascia rosa fra pilastri a un terzo di campata, il cornicione, i pannelli bruni inclinati con tre giunti, la vetrata a cinque campi per due file, la fascia grigia e i costoloni di spigolo. Le scale hanno muri pieni, il portale ha una serranda a rete sotto la pensilina. Le proporzioni delle campate (circa 8,5 m di corda) vengono dalla foto «prima» del Comune e dal profilo del PalaFerraro, che ha lo stesso progetto.
+**Dalle foto.** Il basamento grigio con griglie a tre luci, la fascia rosa fra pilastri a un terzo di campata, il cornicione, i pannelli bruni inclinati con tre giunti, la vetrata a cinque campi per due file, la fascia grigia e i costoloni di spigolo. Le scale hanno muri pieni, corrimano rosso al centro e pedate a lastre staccate. Sulle loro campate la parete rosa sale fino alla pensilina, a 5,75 m, con due finestre piccole in alto e due in basso.
+
+**Venti campate.** Il progetto è simile a quello del PalaFerraro, che ne ha 18, ma qui sono 20. La foto «prima» mostra ogni scala al centro di una campata e due campate intere fra le due scale di una coppia, che il LiDAR vede a 50–52° l'una dall'altra: tre passi di 18° fanno 54°. Con questo numero anche le due canne, a 79° e 314°, cadono sugli spigoli. La posa della stessa foto, provata con 16, 18, 20, 22 e 24 campate, ha lo scarto minore da 20 in su, ma di poco, e con 20 dà le quote più vicine al LiDAR.
 
 **Dalla vista aerea del 2025.** La copertura è scura, olivastra, con chiazze rugginose sul quarto sud-ovest e lungo il bordo ovest. Le chiazze del modello sono rettangoli di un quarto di campata che ne ricalcano la posizione, non il disegno.
 
 **Stimato.**
-- Il numero di 18 campate. Il LiDAR non lo risolve. Le tre ragioni sono il progetto uguale a quello del PalaFerraro, le proporzioni di campata e vetrata nella foto «prima» e l'asse delle scale (51° fra le due coppie: una coppia sta sul centro di una campata, l'altra su uno spigolo). Con 14 campate le scale starebbero tutte sul centro, ma le proporzioni della foto non tornano. Resta da contare sul posto.
-- L'altezza del basamento (2,4 m grigio, 1,8 m rosa) e quella del cornicione, dalle proporzioni delle foto. Il LiDAR non distingue un muro di 3 m da uno di 4,5 m.
+- L'altezza del basamento (2,4 m grigio, 1,8 m rosa) e quella del cornicione, dalle proporzioni delle foto. La [posa](../verifica-fronti/isolati/palasport-casali.json) della foto della scala non è utilizzabile (8,9 px, ±5,7 m). La scala fotografata è quella di sud-est se il tramonto è a sinistra: è l'unica con il piazzale piano davanti. Il LiDAR non distingue un muro di 3 m da uno di 4,5 m.
 - Finestre e porte del piano terra. Le foto mostrano griglie a tre luci e porte rosse a due ante, ma non su quali campate: le due porte del modello (a sud e a nord) sono in posizione inventata. Le finestre sono una per scomparto su ogni campata.
 - Le scale hanno venti alzate da 17,5 cm e pedate da 33 cm, e la porta sta 3,5 m sopra il piazzale. Le porte sono scure e chiuse: non si entra.
 - Larghezza delle canne (0,9 m) e posizione esatta di quella a nord-ovest, a 3° dallo spigolo.
@@ -45,6 +46,6 @@ Il tamburo ha lo stesso profilo del [PalaFerraro](zona-nord-sport.md) di via Pop
 
 ## Limiti nel gioco
 
-A piedi si sale su tutte e quattro le scale fino alle porte. I muri laterali e il tamburo bloccano, e così la recinzione. Sotto le pensiline il drone non passa. Il modello conta circa 4.250 triangoli sul computer e 2.520 sul telefono, con sette materiali, che si disegnano insieme quando cambia solo il colore.
+A piedi si sale su tutte e quattro le scale fino alle porte. I muri laterali e il tamburo bloccano, e così la recinzione. Sotto le pensiline il drone non passa. I materiali si disegnano insieme quando cambia solo il colore.
 
 [Zona nord, sport](zona-nord-sport.md) · [Edifici](../edifici.md)

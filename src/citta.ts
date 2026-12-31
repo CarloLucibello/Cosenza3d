@@ -131,12 +131,12 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const modelli=collegaModelli(edifici,[...landmarks,...[extra,outer,between,upper,slope,outskirts].flatMap(d=>d.modelli)],!!only)
   const barriers=[...bridges,...walls,...outer.bridges,...between.bridges,...upper.bridges,...slope.bridges,...outskirts.bridges]
   const obstacle=spatialIndex([...structures,...barriers])
-  const candidates=trees.filter(([x,z,,crown=20])=>!floored(x,z) && !open(x,z,11,3.5+crown/12,crown/14))
-  // Filter new pavement in forest(), after each candidate has drawn its seed.
+  // Trees that would hide a compared view. forest() drops them after each tree has drawn its seed, or a new camera would change the trees of the whole city.
+  const hiding=new Set(trees.filter(([x,z,,crown=20])=>open(x,z,11,3.5+crown/12,crown/14)).map(([x,z])=>x+','+z))
   for (const cover of extraPaving) cover()
   coverCourts(covered)
   const replaceable=new Set<Plant>()
-  const plants=forest(candidates,ground,mobile,obstacle,(x,z)=>floored(x,z) || (!alberi && paved(x,z)!==undefined),replaceable)
+  const plants=forest(trees,ground,mobile,obstacle,(x,z)=>floored(x,z) || hiding.has(x+','+z) || (!alberi && paved(x,z)!==undefined),replaceable)
   // The roads of the centre reach x = 860, in the eastern district.
   const lined:[Network,Area][]=[[network,center],[link.network,city],[district.network,west],[uptown.network,north],[suburb.network,rende],
     [{...hillside.network,roads:[...network.roads,...hillside.network.roads]},east]]

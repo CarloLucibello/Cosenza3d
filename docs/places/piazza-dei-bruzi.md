@@ -4,10 +4,11 @@ Sorgenti: `src/corso/bruzi.ts` (16 palazzi dal generatore `palazzo.ts`), `src/co
 Zona da Viale Trieste (z -550) al municipio (z -350), x da -370 a -140. Triangoli (build desktop): palazzi 71.900, municipio 2.700, ex Banca 3.500, piazza e giardino 3.900.
 
 ## Che cosa è modellato
+- **Palazzo a portico** (`2099`, lato est della piazza): rivestimento `porfido` (`src/corso/porfido.ts`), pilastri ogni 3,84 m, campate di 7,68 m, piani di 3,41 m, parapetti verdi.
 - **Lato ovest del Corso** (470b): cinque edifici, dal palazzo giallo sulla piazza al palazzo d'angolo con Viale Trieste. **Blocco del Carmine** (7558): palazzo d'angolo di tre piani, ex convento con corte (comando Carabinieri) e chiesa con la facciata a frontone. **Lato est della piazza** (2099): palazzo a portico, edificio basso, torre beige. A ovest: 2b85, d02c (due edifici), 712c con la corte, 0f17.
-- **Municipio** (`47a3687fe92647d1-1`): fronte nord di 29,4 m con portico di pilastri neri, lastre romboidali, due ordini di finestre (il secondo in nicchia fra pilastri neri), cornicione e pali sul tetto; lato est e ala ovest in lastre romboidali con finestre a griglia; ala lunga 86 m che sporge 34 m davanti al fronte.
+- **Municipio** (`47a3687fe92647d1-1`): fronte nord di 29,4 m con portico a otto pilastri, lastre romboidali di 0,684 × 0,90 m, sette finestre strette ai lati del balcone con lo stemma liscio, loggia da 4,80 a 24,56 m dal lato est, cornicione e pali sul tetto; lato est a lastre con un riquadro liscio alto tre piani e zoccolo di granito; ala lunga 86 m che sporge 34 m davanti al fronte.
 - **Ex Banca d'Italia** (`1f22a3fbf11e4ff2-0`): corpo di 38 x 36 m e padiglione nord con balcone, attico, scritta e acroteri; pilastri grigio-lilla su intonaco giallo, zoccolo bugnato, finestre con grate.
-- **Piazza**: pavimento della piazza (lastre grigie) e dell'ultimo tratto del Corso (sampietrini con fasce di travertino e dischi), **Elmo dei Bruzi** nella vasca, giardino XX Settembre con sentiero in sampietrini, panchine, un cedro e cinque palme.
+- **Piazza**: pavimento della piazza (lastre grigie) e dell'ultimo tratto del Corso (sampietrini con fasce di travertino e dischi), **Elmo dei Bruzi** (`src/corso/elmo.ts`: tesa, fessura del naso, occhi, giunti e patina) nella vasca bassa con il bordo di granito nero, giardino XX Settembre con sentiero in sampietrini, panchine, un cedro e cinque palme.
 
 ## Confronti
 `elmo.jpg` (come la foto del 22 aprile 2024 con l'elmo), `corso.jpg` (come la foto 1, verso nord), `volo.jpg` (guida lungo il Corso, `corso:2`).
@@ -30,10 +31,10 @@ Le foto sono riferimenti visivi, non sono nel repository. Pagine Commons: `https
 Testi: [scheda 3313 del Censimento delle architetture contemporanee](https://censimentoarchitetturecontemporanee.cultura.gov.it/scheda-opera?id=3313) (municipio, 1950-56, quattro livelli, lastre romboidali, portico in granito scuro); [Comune di Cosenza](https://www.comune.cosenza.it/it/novita/page/inaugurazione-di-piazza-dei-bruzi) (piazza); guida alle sculture del MAB, ott 2023. Ortofoto del 10 ott 2025 ed EUBUCCO v0.2 per i contorni.
 
 ## Misurato e stimato
-- **Misurato**: contorni (EUBUCCO) e suddivisione dei blocchi dall'ortofoto; altezza del volume nord del municipio, 20,4 m (il LiDAR dà 20-21 m); posizione della fotocamera della foto 2024 (-203,-447), confermata dalle prospettive (asse a circa 172°, orizzonte a 12,6° sotto il centro).
+- **Misurato**: contorni (EUBUCCO) e suddivisione dei blocchi dall'ortofoto; altezza del volume nord del municipio, 20,4 m (il LiDAR dà 20-21 m); fronte nord del municipio, elmo e palazzo a portico dalle [pose](../verifica-fronti/isolati/piazza-bruzi.json) delle foto del 2024 (scarto 2,0 px, ±0,35 m), del 2007 e del 2009. La larghezza del municipio torna in tutte e tre, la gronda in due (+0,29 e +0,31 m).
 - **Dalle foto, contati**: piani e campate del palazzo giallo (3 piani, 6 campate), del palazzo d'angolo (3 piani, 9 campate), della facciata del Carmine; 8 assi di finestre nel fronte del municipio.
 - **LiDAR 2009-2014**: gronda e tetto dei 16 palazzi (scarto del gioco: mediana +0,04 m, medio 1,86 m), le due coperture basse del municipio (242,5 e 238,8 m) dentro il prisma di 20 m (mediana -0,27 m, medio 1,53 m) e la gronda dell'ex Banca d'Italia a 10,8 m con la copertura bassa della corte (mediana +0,04 m, medio 1,90 m).
-- **Stimato**: i piani di ogni palazzo (le altezze di piano sono il resto fra gronda e zoccolo), la posizione dell'elmo (-203,-441, circa 4 m di incertezza), le dimensioni di elmo e vasca (3,2 m e 4,2 x 15,5 m), la pianta della chiesa (10,5 x 24 m, 4 m), i palazzi senza foto e i lati non visti del municipio.
+- **Stimato**: i piani di ogni palazzo (le altezze di piano sono il resto fra gronda e zoccolo), il lato dell'elmo rivolto a ovest, che nessuna foto del catalogo mostra da vicino, la pianta della chiesa (10,5 x 24 m, 4 m), i palazzi senza foto e i lati non visti del municipio.
 
 ## Differenze note
 - La sagoma EUBUCCO `f529fdd37ec54e71-0` (31 m², circa -221,-464) è esclusa: nell'ortofoto è un furgone sul bordo della strada.

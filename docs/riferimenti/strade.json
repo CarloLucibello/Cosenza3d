@@ -3,23 +3,6 @@
   "scheda": "strade",
   "verifica": "2026-12-29",
   "luoghi": {
-    "municipio": {
-      "nome": "Corso Umberto I davanti a Palazzo dei Bruzi",
-      "tipo": "luogo",
-      "sagome": [],
-      "punto": [
-        -230,
-        -454
-      ],
-      "gioco": [
-        -262,
-        239,
-        -443,
-        73,
-        -13
-      ],
-      "sopralluogo": "Confrontare la fascia di sosta, il bordo dell’asfalto e il passo dei dissuasori davanti al Municipio."
-    },
     "xxiv-maggio": {
       "nome": "Via XXIV Maggio",
       "tipo": "luogo",

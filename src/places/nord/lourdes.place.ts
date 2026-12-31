@@ -1,3 +1,4 @@
+import * as THREE from 'three'
 import type { Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { flagstones } from '../../suolo.ts'
@@ -190,15 +191,21 @@ export default {
     obstacles.push({ ring: cheek, top: FLOOR })
 
     // Square in front of the steps: three greys in diagonal order, in fields of 1.69 x 1.31 m read on the straightened photograph.
-    const du = 1.31, dv = 1.69, tones = ['pale', 'slate', 'mid']
+    const du = 1.31, dv = 1.69, tones = [0x8b9094, 0x5a6067, 0x727679].map(c => new THREE.Color(c)), corners: number[] = [], tints: number[] = []
     for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) {
       const u = 26.96 + i * du, v = -11.4 + j * dv
       const q = ([[u, v], [u + du, v], [u + du, v + dv], [u, v + dv]] as P2[]).map(([a, b]): P3 => {
         const [x, z] = f.p2(a, b)
         return [x, ground(x, z) + .06, z]
       })
-      kit.face(tones[(i + 2 * j + 1) % 3], [0, 1, 0], ...q)
+      const tone = tones[(i + 2 * j + 1) % 3], turn = (q[1][0] - q[0][0]) * (q[2][2] - q[0][2]) - (q[1][2] - q[0][2]) * (q[2][0] - q[0][0]) > 0
+      for (const k of turn ? [0, 2, 1, 0, 3, 2] : [0, 1, 2, 0, 2, 3]) { corners.push(...q[k]); tints.push(tone.r, tone.g, tone.b) }
     }
+    // One material for the three greys.
+    const square3 = new THREE.BufferGeometry()
+    square3.setAttribute('position', new THREE.Float32BufferAttribute(corners, 3)); square3.setAttribute('color', new THREE.Float32BufferAttribute(tints, 3)); square3.computeVertexNormals()
+    const floor = new THREE.Mesh(square3, flagstones(new THREE.MeshLambertMaterial({ vertexColors: true }), f.p2(26.96, -11.4), dir(f, 1, 0)))
+    floor.receiveShadow = true
 
     // Two concrete planters beside the steps and the olive tree by the glass, placed on the photograph.
     const tufts: P2[] = []
@@ -212,16 +219,16 @@ export default {
     let seed = 5
     const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
     addPlants(tufts.map(([x, z]) => plant(x, ground(x, z) + .5, z, kinds.shrub, 8, rand, .9)))
-    addPlants([plant(-1160.4, ground(-1160.4, -3953.9), -3953.9, kinds.olive, 63, rand, 1, 27)])
+    if (!mobile) addPlants([plant(-1160.4, ground(-1160.4, -3953.9), -3953.9, kinds.olive, 63, rand, 1, 27)])
 
-    const smooth = (c: number) => paint(c, 'smooth'), slabs = (c: number) => flagstones(smooth(c), f.p2(26.96, -11.4), dir(f, 1, 0))
+    const smooth = (c: number) => paint(c, 'smooth')
     const object = kit.build({
       concrete: smooth(0xb9b3a6), bare: smooth(0xc6c8c8), white: smooth(0xd8d6d4), pillar: smooth(0xb4ac9f), joint: smooth(0x918c81), plinth: smooth(0x8d96a6),
       beam: smooth(0x98a09f), edge: smooth(0x5c5550), soffit: smooth(0xa5a393), wood: smooth(0x604438), slat: smooth(0x452e26), rust: smooth(0x6b463b),
       frame: smooth(0x5b615d), dark: smooth(0x30373b), door: smooth(0x5d636b), glass: smooth(0x1b2123), pane: smooth(0xc2ccb9), film: smooth(0x8f9883), lead: smooth(0x7d8088),
       roof: smooth(0x7d838a), panel: smooth(0x35425a), tread: smooth(0x7b7977), riser: smooth(0x5f5c5a), soil: smooth(0x6b5c45),
-      pale: slabs(0x8b9094), mid: slabs(0x727679), slate: slabs(0x5a6067),
     })
+    object.add(floor)
     return { object, obstacles }
   },
 } satisfies Place

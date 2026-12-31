@@ -326,6 +326,8 @@ function build(ground: Ground, mobile: boolean) {
     const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647
     const trees: [number, number, number, number, number][] = [[36.9, 19.4, kinds.cypress, 50, 9], [45.4, 19.8, kinds.cypress, 48, 9], [-7.3, 8.9, kinds.cypress, 50, 17], [17.1, 4.1, kinds.olive, 42, 22]]
     for (const [u, v, kind, height, crown] of trees) {
+      // Phones draw every kind of near tree with a call of its own: the olive stays the tree of the data.
+      if (mobile && kind === kinds.olive) continue
       const [x, z] = west.p2(u, v), y = ground(x, z)
       obstacles.push({ ring: [[x - .8, z - .8], [x + .8, z - .8], [x + .8, z + .8], [x - .8, z + .8]], top: y + .04, tread: true })
       addPlants([plant(x, v < 5 ? LANDING - .1 : y, z, kind, height, rand, 1, crown)])

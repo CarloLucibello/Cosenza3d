@@ -145,13 +145,19 @@ function build(ground:Ground,_:unknown,mobile:boolean) {
     } else kit.prism('red',gate.rect(i,i+1,-.12,.12),level-.18,level+1.02)
     if (i%3===0) kit.prism('stone',gate.rect(i-.16,i+.16,-.16,.16),level-.16,level+2.2)
   }
+  // Phones do without the grain of the gravel, which would cost them a draw call.
+  if (mobile) for (const {ring,lift=0,level=ground,color} of gravel) {
+    const m=color==='#d5a493'?'pink':'pale', v=ring.map(p=>new THREE.Vector2(...p))
+    for (const t of THREE.ShapeUtils.triangulateShape(v,[])) kit.face(m,up,...t.map((i):P3=>[ring[i][0],level(...ring[i])+lift+.01,ring[i][1]]))
+  }
   const object=kit.build({
     green:paint(0x457850,'smooth'),red:paint(0xbb573e),
-    paving:radial(paint(0x97948a,'smooth'),cx,cz),stone:paint(0xdcd8ce,'smooth'),joint:paint(0x8f8b80,'smooth'),white:paint(0xf4f3e8,'smooth'),
+    paving:radial(paint(0x97948a,'smooth'),cx,cz),stone:paint(0xdcd8ce,'smooth'),joint:paint(0x8f8b80,'smooth'),white:paint(0xf4f3e8,'smooth'),pale:paint(0xd4d2cc,'smooth'),pink:paint(0xcf9f8e,'smooth'),
     dark:paint(0x3f4b38,'smooth'),straw:paint(0x9a9b4c,'smooth'),blue:paint(0x1558ae,'smooth'),
     metal:paint(0x353942,'smooth'),yellow:paint(0xeda91a,'smooth')
   })
-  object.add(pavement(gravel,ground),cespugli(bushes,mobile))
+  object.add(cespugli(bushes,mobile))
+  if (!mobile) object.add(pavement(gravel,ground))
   return {object,obstacles}
 }
 
