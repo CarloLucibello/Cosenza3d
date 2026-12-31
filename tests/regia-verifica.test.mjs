@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { setTimeout as pausa } from 'node:timers/promises'
-import { createCanvas } from '@napi-rs/canvas'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { radice } from '../scripts/facciate/archivio.mjs'
+import { preparaContributo } from '../scripts/regia/raccolta.mjs'
 import { avvia } from '../scripts/regia/server.mjs'
 import { CODICE, servizioFinto } from './regia-servizio.mjs'
 
@@ -14,7 +15,13 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   const dir = mkdtempSync(join(tmpdir(), 'regia-verifica-'))
   symlinkSync(join(radice, 'public'), join(dir, 'public'))
   const id = '00000000-0000-4000-8000-000000000001', edificio = '43f0bf907fff4ed6-0', luogo = 'Via Riccardo Misasi'
-  const foto = new Map([2, 3].map(n => ['00000000-0000-4000-8000-00000000000' + n, createCanvas(32 * n, 48).toBuffer('image/jpeg')]))
+  const quadro = await loadImage(join(radice, 'docs/volo/campagna-gaetano-scala.jpg'))
+  const originale = createCanvas(quadro.width, quadro.height)
+  originale.getContext('2d').drawImage(quadro, 0, 0)
+  const foto = new Map([
+    ['00000000-0000-4000-8000-000000000002', originale.toBuffer('image/jpeg', 92)],
+    ['00000000-0000-4000-8000-000000000003', createCanvas(96, 48).toBuffer('image/jpeg')],
+  ])
   const c = { id, codice: 'C3D-00000001', tipo: 'foto', stato: 'ricevuto', luogo, edificio, modo: 'strada', solo_verifica: true, foto: [...foto.keys()], usate: 0, creato_il: '2026-12-28T10:00:00Z' }
   const contributi = [c]
   // The second preview has no metadata. The series must still stay out of the measurements.
@@ -35,14 +42,18 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   assert.ok((await api('stato')).contributi[0].solo_verifica)
   await api('contributi/' + id, { stato: 'approvato', edificio }, 422)
   await api('contributi/' + id, { stato: 'approvato' })
-  let stato
-  for (let i = 0; i < 200; i++) {
-    stato = await api('stato')
-    if (!stato.lettura.attiva) break
-    await pausa(50)
+  const lettura = async () => {
+    for (let i = 0; i < 200; i++) {
+      const stato = await api('stato')
+      if (!stato.lettura.attiva) {
+        assert.equal(stato.lettura.errore, null)
+        return stato
+      }
+      await pausa(50)
+    }
+    assert.fail('Lettura ancora in corso')
   }
-  assert.equal(stato.lettura.attiva, false)
-  assert.equal(stato.lettura.errore, null)
+  const stato = await lettura()
   assert.deepEqual([stato.contributi.length, stato.muri.length, stato.bozza.avvisi], [0, 0, 0])
   const cache = join(dir, '.cache/regia'), archivio = JSON.parse(readFileSync(join(cache, 'stato.json'), 'utf8'))
   assert.deepEqual(archivio.riservate, [...foto.values()].map(buf => createHash('sha256').update(buf).digest('hex')))
@@ -62,4 +73,29 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   assert.ok(await metri() < prima)
   await api('contributi/' + serie.id, { stato: 'ricevuto' })
   assert.equal(await metri(), prima)
+
+  const w = quadro.width * .81, h = quadro.height * .76, f = '00000000-0000-4000-8000-000000000006'
+  const ritagliata = createCanvas(640, Math.round(640 * h / w))
+  ritagliata.getContext('2d').drawImage(quadro, quadro.width * .1, quadro.height * .09, w, h, 0, 0, ritagliata.width, ritagliata.height)
+  const copia = ritagliata.toBuffer('image/jpeg', 64)
+  foto.set(f, copia)
+  const invio = { ...serie, id: '00000000-0000-4000-8000-000000000005', codice: 'C3D-00000005', stato: 'ricevuto', viste: null, foto: [f], usate: 0 }
+  contributi.push(invio)
+  await api('stato?aggiorna')
+  await api('contributi/' + invio.id, { stato: 'approvato' })
+  const dopo = await lettura()
+  assert.match(dopo.catalogo.find(c => c.id === invio.id).nota, /foto simile a una vista di verifica/)
+  assert.equal(dopo.muri.length, 0)
+  assert.equal(existsSync(join(cache, 'contributi', invio.id)), false)
+  assert.ok(JSON.parse(readFileSync(join(cache, 'stato.json'), 'utf8')).riservate.includes(createHash('sha256').update(copia).digest('hex')))
+})
+
+test('la lista delle foto riservate vale anche quando mancano i metadati della copia', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'regia-ruoli-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  const raccolta = { anteprima: async (_, id) => ({ file: id + '.jpg', metadati: null }) }
+  const contributo = { id: 'mista', foto: ['lavoro', 'controllo'], riservate: ['controllo'] }
+  await preparaContributo(raccolta, { cartellaDi: () => dir }, contributo, () => ({ larghezza: 640, altezza: 480 }))
+  const { foto } = JSON.parse(readFileSync(join(dir, 'serie.json'), 'utf8'))
+  assert.deepEqual(foto.map(f => f.ruolo), ['rilievo', 'verifica'])
 })

@@ -12,6 +12,7 @@ import { ricerca, stimaCamera } from '../serie/camera.mjs'
 import { muriGenerici } from '../serie/generici.mjs'
 import { candidatiFoto, leggiMaschere, leggiSerie, preparaFoto, segmenta } from '../serie/lettura.mjs'
 import { muriVisti } from '../serie/viste.mjs'
+import { filtraInvio, notaDoppioni } from './doppioni.mjs'
 import { angoliMuro, angoliValidi, impedimento, leggibile, rileggi, TIPI } from './muro.mjs'
 
 const CELLE = 24, MURI_PER_FOTO = 2, FOTO_SINGOLE = 6, RAGGIO_SCATTO = 25
@@ -107,12 +108,16 @@ async function leggiCatalogo({ letti, riservate: impronte = [] }) {
   }
 }
 
-async function leggiContributo({ contributo, cartella, riservate }) {
+async function leggiContributo({ contributo, cartella, riservate, impronte }) {
   const zone = catalogo(), path = resolve(cartella, 'serie.json'), manifest = JSON.parse(readFileSync(path, 'utf8'))
   if (contributo.edificio) manifest.edificio = contributo.edificio
-  const foto = preparaFoto(manifest, path, zone, riservate), viste = foto.filter(f => !f.esclusaStime), origine = { tipo: 'contributo', contributo: contributo.id, codice: contributo.codice, titolo: contributo.luogo ?? contributo.codice }
-  invia({ riservate: foto.filter(f => f.ruolo === 'verifica').map(f => f.sha256) })
-  if (!viste.length) return invia({ nota: 'Tutte le foto sono riservate alla verifica.' })
+  const foto = preparaFoto(manifest, path, zone, riservate)
+  fase(`${contributo.luogo ?? contributo.codice} · cerco copie e raffiche`)
+  const doppioni = notaDoppioni(await filtraInvio(foto, manifest, impronte)), viste = foto.filter(f => !f.esclusaStime)
+  const origine = { tipo: 'contributo', contributo: contributo.id, codice: contributo.codice, titolo: contributo.luogo ?? contributo.codice }
+  const nota = (messaggio, senzaPosto = false) => invia({ nota: [messaggio, doppioni].filter(Boolean).join(' '), senzaPosto })
+  invia({ riservate: foto.filter(f => f.riservata).map(f => f.sha256) })
+  if (!viste.length) return nota('Tutte le foto sono riservate alla verifica.')
   const generico = await muriGenerici()
   fase(`${origine.titolo} · confronto ${viste.length} foto`)
   const carte = [], coperti = new Set()
@@ -142,8 +147,9 @@ async function leggiContributo({ contributo, cartella, riservate }) {
   }
   const proposte = daRivedere(carte)
   for (const muro of proposte) invia({ muro })
-  if (!proposte.length && senzaPosto) invia({ nota: 'Le foto non dicono dove sono state scattate. Indica il palazzo sulla mappa.', senzaPosto })
-  else if (!proposte.length) invia({ nota: dedicati ? 'Il palazzo ha già un modello dedicato: le foto restano in archivio per migliorarlo.' : 'Nessun muro leggibile in queste foto.' })
+  if (!proposte.length && senzaPosto) nota('Le foto non dicono dove sono state scattate. Indica il palazzo sulla mappa.', true)
+  else if (!proposte.length) nota(dedicati ? 'Il palazzo ha già un modello dedicato: le foto restano in archivio per migliorarlo.' : 'Nessun muro leggibile in queste foto.')
+  else if (doppioni) nota()
 }
 
 if (process.send) process.once('message', async lavoro => {

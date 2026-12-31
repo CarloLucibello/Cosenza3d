@@ -65,7 +65,8 @@ export function preparaFoto(manifest, manifestPath, zone, digests = []) {
   for (const f of [...catalogate, ...foto])
     if (f.esclusaStime || riservate.ids.has(f.id) || riservate.ids.has(nomeFoto(f))) riservate.digests.add(f.sha256)
   for (const f of foto) {
-    if (riservate.digests.has(f.sha256) || viste.has(f.sha256)) f.esclusaStime = true
+    f.riservata = riservate.digests.has(f.sha256)
+    if (f.riservata || viste.has(f.sha256)) f.esclusaStime = true
     viste.add(f.sha256)
   }
   return foto

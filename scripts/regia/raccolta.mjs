@@ -95,7 +95,7 @@ export function apriRaccolta(config, deposito) {
   }
 }
 
-const DATI = ['ruolo', 'larghezza', 'altezza', 'scattata_il', 'istante', 'direzione', 'nord', 'inclinazione', 'latitudine', 'longitudine', 'gps_precisione']
+const DATI = ['larghezza', 'altezza', 'scattata_il', 'istante', 'direzione', 'nord', 'inclinazione', 'latitudine', 'longitudine', 'gps_precisione']
 /** The photos of a contribution with the file that describes them for the reader. */
 export async function preparaContributo(raccolta, deposito, contributo, misura) {
   const foto = []
@@ -104,7 +104,8 @@ export async function preparaContributo(raccolta, deposito, contributo, misura) 
     const { file, metadati } = await raccolta.anteprima(contributo.id, id), dati = metadati?.foto ?? {}
     if (metadati && (metadati.serie.id !== contributo.id || dati.id !== id || dati.ordine !== i + 1)) throw new ErroreRaccolta('La sequenza delle foto è cambiata. Aggiorna l’elenco.')
     serie ??= metadati?.serie
-    foto.push({ ruolo: 'rilievo', ...await misura(file), ...Object.fromEntries(DATI.filter(k => dati[k] != null).map(k => [k, dati[k]])), id, file: id + '.jpg' })
+    const ruolo = contributo.riservate?.includes(id) ? 'verifica' : dati.ruolo ?? 'rilievo'
+    foto.push({ ruolo, ...await misura(file), ...Object.fromEntries(DATI.filter(k => dati[k] != null).map(k => [k, dati[k]])), id, file: id + '.jpg' })
   }
   const solo_verifica = contributo.solo_verifica === true || serie?.solo_verifica === true ? true : undefined
   if (solo_verifica) for (const scatto of foto) scatto.ruolo = 'verifica'

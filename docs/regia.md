@@ -48,7 +48,19 @@ Se in alto compare **Errore di lettura**, premilo per vedere il messaggio comple
 
 In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate riservate con la versione precedente del sito vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
 
-Puoi nascondere le foto o decidere se approvarle o respingerle. L’approvazione registra le impronte delle copie di revisione ed elimina le copie locali. La Regia esclude tutta la serie dalle misure dei muri e dal conteggio dei palazzi fotografati. Riconosce in seguito le copie identiche, ma un ritaglio o una ricompressione possono cambiare l’impronta.
+Puoi nascondere le foto o decidere se approvarle o respingerle. L’approvazione registra le impronte delle copie di revisione ed elimina le copie locali. La Regia esclude tutta la serie dalle misure dei muri e dal conteggio dei palazzi fotografati.
+
+Prima di misurare i muri, la coda cerca anche ricompressioni e ritagli delle foto riservate già registrate. Lo fa anche per gli scatti di verifica dentro una serie ordinaria. Un riscontro esclude la copia dalle misure. Se una vista di controllo è già servita come foto di lavoro, usa un altro scatto per giudicare la correzione.
+
+### Copie e raffiche nella lettura
+
+Nella stessa lettura la prima copia utile rappresenta lo scatto. Due immagini quasi sovrapposte, riprese entro due secondi, possono essere una raffica e fornire una sola conferma. Due viste da angoli diversi restano utili. La nota dell’invio riporta le immagini escluse e segnala le somiglianze con altri invii. La stessa foto in un altro invio può ancora servire per localizzare un muro, per esempio se il secondo invio indica il palazzo. Le classificazioni delle viste nel catalogo continuano a descrivere le singole foto caricate.
+
+Il confronto usa piccoli gruppi di segni in punti distribuiti nella foto, come spigoli e incroci tra linee. Cerca i punti corrispondenti e controlla che tornino dopo uno spostamento e un cambio di scala. Un ritaglio utile al confronto occupa almeno il 45% della foto più grande e deve stare quasi tutto entro i suoi bordi. Rotazioni, specchiature, ritagli stretti e immagini con pochi dettagli possono sfuggire. La raffica richiede l’orario di entrambi gli scatti. Due inquadrature quasi identiche senza orario possono apparire come copie.
+
+Le impronte delle nuove letture stanno in `.cache/regia/impronte-foto.json`, con gli stessi permessi dello stato locale. Per le foto di verifica il file conserva l’impronta binaria e il suo formato, senza file immagine, luogo, autore né ora di scatto. Gli invii letti prima dell’aggiornamento contribuiscono con le sole impronte esatte di verifica già registrate.
+
+La [prova ripetibile](../tests/regia-doppioni.test.mjs) usa sette viste di lavoro. Riconosce 7 ridimensionamenti ricompressi su 7 e 18 ritagli moderati su 21. I 7 ritagli che lasciano circa il 37% dell’immagine non passano il controllo. Fra 21 coppie di viste diverse non ci sono corrispondenze. Un [secondo test](../tests/regia-verifica.test.mjs) invia il ritaglio di una foto riservata dopo la cancellazione della copia locale e controlla che non produca muri.
 
 ![Un muro del Lungo Crati letto da una sola foto](volo/regia/muri.jpg)
 
@@ -136,6 +148,7 @@ Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo
 |---|---|
 | `scripts/regia/server.mjs` | Serve la pagina su `127.0.0.1`, controlla ogni richiesta e mette in fila le letture |
 | `scripts/regia/leggi.mjs` | Legge le foto in un processo a parte, a bassa priorità |
+| `scripts/regia/doppioni.mjs`, `impronta-visiva.mjs` | Cerca copie e raffiche prima di misurare i muri |
 | `scripts/regia/muro.mjs` | Dai quattro angoli al prospetto. Lo usano sia il server sia la pagina |
 | `scripts/regia/vie.mjs` | Classifica le vie di `public/data/vie.json`, che `uv run --script scripts/vie.py` ricava da OpenStreetMap e dallo stradario ufficiale. I nomi incerti sono fra le [vie da verificare](vie-da-verificare.md) |
 | `scripts/regia/raccolta.mjs`, `deposito.mjs`, `pubblica.mjs` | Servizio della raccolta, stato locale, pull request |
