@@ -114,6 +114,30 @@ A via Isonzo, `isonzo-clinica --sezioni=-447.04,-699.23,-424.32,-633.02` mette i
 
 A Loreto il modello fornisce il cordolo destro ai metri 10 e 80, con marciapiede largo rispettivamente 1,50 e 1,22 m. Il cordolo sinistro resta incerto. In via Misasi, ai metri 20, 50 e 80, si proiettano i due cordoli della carreggiata di 9 m e il marciapiede largo 2,50 m sul lato della scuola. Per entrambi i tratti servono ancora foto con posa misurata. La prova aggiunge zero metri verificati. [Tratti e riprese da fare](loreto-misasi.md#cosa-riprendere)
 
+#### Misurare uno scarto al suolo
+
+```sh
+npm run riferimenti -- --scarica chiesa-di-san-gaetano-cosenza-02
+npm run ciclo -- gaetano-piazza --misure-suolo docs/foto-citta/gaetano-misure-suolo.json
+```
+
+Il [file delle annotazioni](gaetano-misure-suolo.json) indica l’asse, la tolleranza in metri scelta prima della lettura, la data e il metodo. Per ogni foto di lavoro lega il margine di posa in pixel all’impronta del catalogo. Per ogni punto annota la progressiva di `sezioni.json`, il lato guardando da A verso B, il bordo (`carreggiata`, `cordolo`, `marciapiede` o `muro`), il pixel originale, il margine del clic e il riferimento che lo rende riconoscibile. Per `muro` indica anche sagoma e lato. Un campo `rischio` può descrivere un dubbio sul punto, per esempio un giunto coperto in parte.
+
+Sulla tavola il cerchio bianco marca il pixel letto, collegato al punto proiettato dal modello. `riscontri-suolo.json` conserva le annotazioni, l’autore, la fonte e la data della foto, la posa, i pixel di scarto, la stima in metri e il suo intervallo. Restano senza misura i punti fuori campo, coperti dalle sagome o privi del bordo atteso, e le foto senza una posa misurata utilizzabile.
+
+Lo scarto in pianta assume la quota del bordo del modello. Il programma interseca il raggio del pixel con quel piano orizzontale, poi ripete il calcolo ai quattro angoli del quadrato dato dalla somma dei margini di clic e di posa. L’incertezza in metri è la distanza massima di quegli angoli dal punto letto. L’intervallo dello scarto si allarga di questa distanza in entrambe le direzioni, con minimo zero. In prossimità dell’orizzonte l’intersezione può mancare e resta il solo scarto in pixel. Il risultato dipende dalla quota assunta e dal margine scelto per la posa. Per una separazione fra errore di quota ed errore in pianta servono altre viste o un rilievo.
+
+Un intervallo interamente entro la tolleranza dà `compatibile`. Oltre la tolleranza dà `incompatibile`. Un intervallo che comprende valori sui due lati della soglia, una scala incerta o un punto a rischio chiedono un controllo e danno `incerto`. Questi riscontri restano nel giro di lavoro e la verifica sul posto si conta a parte. Nel test con fotocamera a 1,5 m, campo verticale di 60° e margine totale di 8 px, il margine in pianta passa da 0,07 m a 3 m dal cordolo a 0,69 m a 10 m.
+
+**Lettura a San Gaetano.** I punti P7 e P8 seguono l’attacco del muro al suolo accanto allo stipite della bottega, nelle colonne delle progressive 7 m e 8 m. La foto è la stessa del confronto sopra. In questa prova la tolleranza è 0,30 m e il margine totale è 19 px, con 4 px per il clic e 15 px come margine di posa assunto dalla tolleranza usata sulla larghezza del fronte. La vista radente dilata in pianta anche questi piccoli scarti.
+
+| Punto | Scarto in foto | Stima in pianta | Intervallo in pianta | Esito |
+|---|---:|---:|---:|---|
+| P7 | 4,37 px | 1,13 m | 0–7,57 m | Incerto |
+| P8 | 4,37 px | 1,05 m | 0–7,10 m | Incerto |
+
+I due punti appartengono allo stesso muro e alla stessa foto. Servono un’inquadratura più vicina e un riferimento che colleghi la progressiva al punto sul posto. Nessun nuovo metro verificato.
+
 ### Misurare una posa
 
 ```sh

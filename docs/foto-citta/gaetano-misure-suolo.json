@@ -1,0 +1,37 @@
+{
+  "asse": "196.8,-112,176,-132.6",
+  "tolleranzaM": 0.3,
+  "rilevazione": {
+    "data": "2026-12-31",
+    "metodo": "annotazione manuale su foto"
+  },
+  "foto": [
+    {
+      "id": "chiesa-di-san-gaetano-cosenza-02",
+      "sha256": "29dab9fc91c6e19e9e6fc6003880bd972ceab092dd1701921fa20b3e8f896059",
+      "marginePosaPx": 15,
+      "punti": [
+        {
+          "id": "P7",
+          "metro": 7,
+          "lato": "destra",
+          "tipo": "muro",
+          "muro": { "id": "fcc7662e4a8c46dd-2:5", "lato": 1 },
+          "pixel": [854, 811],
+          "marginePx": 4,
+          "riferimento": "Attacco al suolo dello zoccolo giallo, a destra della bottega con infisso scuro e prima del dissuasore."
+        },
+        {
+          "id": "P8",
+          "metro": 8,
+          "lato": "destra",
+          "tipo": "muro",
+          "muro": { "id": "fcc7662e4a8c46dd-2:5", "lato": 1 },
+          "pixel": [831, 814],
+          "marginePx": 4,
+          "riferimento": "Piede della fascia di pietra sotto lo stipite scuro, a destra della transenna."
+        }
+      ]
+    }
+  ]
+}
