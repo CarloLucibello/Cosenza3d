@@ -205,7 +205,7 @@ export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,gr
       if ((z<FURNISHED[0] || z>FURNISHED[1]) && walkway(x,z) && free(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>10) && SEATS.every(p=>dist(p,[x,z])>5)) add('bench',x,z,-side*.94,-side*.34)
     }
   }
-  for (const [cx,cz,r] of [[-222,-428,28],[-586,-1418,34]]) for (let k=0;k<7;k++) {
+  for (const [cx,cz,r] of [[-586,-1418,34]]) for (let k=0;k<7;k++) {
     const a=2*Math.PI*(k+.5)/7, x=cx+r*Math.cos(a), z=cz+r*Math.sin(a)
     if (free(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>6)) add('bench',x,z,-Math.cos(a),-Math.sin(a))
   }

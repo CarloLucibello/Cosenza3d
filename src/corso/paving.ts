@@ -4,8 +4,8 @@ import { paved } from '../superfici.ts'
 
 // `band` is a row of single slabs, with joints across it only. `worn` stones differ less from one another and have older joints.
 // `seamless` is concrete with exposed gravel, or asphalt: grain and no joints.
-// The last three are strips drawn along a path (see `cord`): slabs between purple courses, purple slabs between cream rows, setts between pale rows.
-export const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6,band:7,cordon:8,triple:9,double:10}
+// `plates` are large slabs in a square grid with pale joints. The three before them are strips drawn along a path (see `cord`): slabs between purple courses, purple slabs between cream rows, setts between pale rows.
+export const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6,band:7,cordon:8,triple:9,double:10,plates:11}
 /** `origin` is where the first corner falls on the pattern, for strips made of several pieces. */
 export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number, worn?:boolean, origin?:Point }
 

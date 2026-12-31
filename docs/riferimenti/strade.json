@@ -80,22 +80,6 @@
   },
   "foto": [
     {
-      "id": "umberto-palazzo-bruzi",
-      "viste": {
-        "municipio": "scorcio"
-      },
-      "direzione": "Lungo il corso verso est, con il portico del Municipio a destra.",
-      "data": "2026-09-21",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "Calabria News 24",
-      "url": "https://www.calabrianews24.com/news/67852209670/cosenza-problemi-corso-umberto",
-      "immagine": "https://slyvi-tstorage.fra1.cdn.digitaloceanspaces.com/l227451748552_tml2901973907201_217014621397_1789976220386483.webp",
-      "licenza": null,
-      "nota": "La fascia di sosta a sinistra conserva elementi di pietra scura. Sul lato destro una fila di pali bassi separa l’asfalto dalla piazza.",
-      "sha256": "3c1313a332473789a808155ff855a31792a073acd3ff0c6d0af96897e7f3b8f7"
-    },
-    {
       "id": "xxiv-maggio-fresatura",
       "viste": {
         "xxiv-maggio": "scorcio"

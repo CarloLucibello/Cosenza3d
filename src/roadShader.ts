@@ -343,10 +343,10 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
     // Long stretches of other wear: a band of lighter, faded asphalt and a band of darker.
     color*=1.+.22*(n2(vec2(along*.045,across*.17+radius))-.5)*2.;
     if (bruzi) {
-      float joint=across+.92+wear*1.36+.36*(n2(point*3.)-.5);
+      float joint=across+.92+wear*.3+.09*(n2(point*3.)-.5)+.05*(n2(point*11.)-.5);
       vec3 stone=vec3(.119,.114,.11)*slabs(uv,vec2(.14,.11),px)*(1.+wear*.67+grain*.16);
       color=mix(stone,color*vec3(1.33,1.27,1.15),smoothstep(-.12-px,.06+px,joint));
-      color*=1.+band(joint-.31,.32,px+.06)*(.41+.35*wear);
+      color*=1.+band(joint-.16,.14,px+.05)*(.16+.3*wear);
     }
     float paint=zebra;
     if (!bruzi && !junction && cap<.33*radius && crossing>2.1 && roundabout>18. && (kind==road_avenue || kind==road_single || kind==road_umberto ||
