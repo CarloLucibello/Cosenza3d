@@ -9,6 +9,7 @@ import { citta, quotaTetto } from '../facciate/citta.mjs'
 import { ottica } from '../facciate/geometria.mjs'
 import { calcolaSezioni, datiSezioni, tratti } from '../regia/sezioni.mjs'
 import { attraversa } from '../serie/viste.mjs'
+import { valutaMisureSuolo } from './riscontri-suolo.mjs'
 
 const trattiNoti = new Map(Object.entries(tratti).map(([nome, { da, a }]) => [nome.toLowerCase(), { nome, da, a }]))
 const erroreTratto = 'Indica Piazza Loreto, Via Riccardo Misasi o xA,zA,xB,zB lungo l’asse della strada, in metri locali.'
@@ -100,9 +101,9 @@ export function sezioniInFoto(tratto, camera, size, terreno, visibile = () => tr
       const u = x - uz * scarto, v = z + ux * scarto, y = terreno(u, v) + rialzo
       return { mondo: [u, y, v], coord: matrice([u - centro[0], y - centro[1], v - centro[2]]) }
     }
-    const segno = (tipo, { mondo, coord: p }) => {
+    const segno = (tipo, lato, { mondo, coord: p }, muro) => {
       const inCampo = p[2] >= .01 && p[0] >= 0 && p[0] <= size[0] * p[2] && p[1] >= 0 && p[1] <= size[1] * p[2]
-      if (inCampo && visibile(mondo)) segni.push({ tipo, pixel: pixel(p) })
+      if (inCampo && visibile(mondo)) segni.push({ tipo, lato, mondo, pixel: pixel(p), ...muro && { muro } })
     }
     const unisci = (tipo, p, q) => {
       const xy = taglia(p.coord, q.coord, size)
@@ -110,21 +111,21 @@ export function sezioniInFoto(tratto, camera, size, terreno, visibile = () => tr
         segmenti.push({ tipo, pixel: xy })
       }
     }
-    for (const lato of [sinistra, destra]) {
+    for (const [nome, lato] of Object.entries({ sinistra, destra })) {
       if (!lato) continue
       const rialzo = (lato.rialzoCm ?? 0) / 100
       if (lato.cordolo !== undefined) {
         const base = punto(lato.cordolo), sommo = punto(lato.cordolo, rialzo)
-        segno('carreggiata', base)
-        segno('cordolo', sommo)
+        segno('carreggiata', nome, base)
+        segno('cordolo', nome, sommo)
         if (rialzo > 0) unisci('cordolo', base, sommo)
         if (lato.marciapiede !== undefined) {
           const interno = punto(lato.interno, rialzo)
-          segno('marciapiede', interno)
+          segno('marciapiede', nome, interno)
           unisci('marciapiede', sommo, interno)
         }
       }
-      if (lato.muro) segno('muro', punto(lato.muro.scarto, lato.filoMuro ? rialzo : 0))
+      if (lato.muro) segno('muro', nome, punto(lato.muro.scarto, lato.filoMuro ? rialzo : 0), lato.muro)
     }
     if (carreggiata !== undefined) unisci('carreggiata', punto(sinistra.cordolo), punto(destra.cordolo))
     return { metro, segni, segmenti }
@@ -132,13 +133,19 @@ export function sezioniInFoto(tratto, camera, size, terreno, visibile = () => tr
 }
 
 /** Una tavola a parte mantiene leggibili le misure verticali già presenti nel giro. */
-export async function tavolaSezioni({ id, camera, fronti }, sorgente, out, tratto, ground) {
+export async function tavolaSezioni({ id, camera, fronti }, sorgente, out, tratto, ground, { scheda, scala, tolleranzaM } = {}) {
   const sorgenteMisurata = fronti[0].foto.size, foto = await loadImage(await readFile(sorgente))
-  if (sorgenteMisurata.some((v, i) => v !== [foto.width, foto.height][i])) return { motivo: 'Dimensioni diverse dalla foto della posa.' }
+  const size = [foto.width, foto.height]
+  if (sorgenteMisurata.some((v, i) => v !== size[i])) {
+    const motivo = 'Dimensioni diverse dalla foto della posa.'
+    return { motivo, ...scheda && { misure: valutaMisureSuolo(scheda, fronti[0], [], { scala, motivo }) } }
+  }
   const k = Math.min(1, 960 / Math.max(foto.width, foto.height)), w = Math.round(foto.width * k), h = Math.round(foto.height * k)
+  const nellaTavola = ([x, y]) => [x * w / foto.width, y * h / foto.height]
   const visibile = visibileDallaCamera(tratto, camera, ground, citta().edifici)
-  const sezioni = sezioniInFoto(tratto, camera, [w, h], ground, visibile)
-  if (!sezioni.length) return { motivo: 'Le sezioni mancano, sono fuori campo o restano dietro le sagome.' }
+  const sezioni = sezioniInFoto(tratto, camera, size, ground, visibile)
+  const misure = scheda && valutaMisureSuolo(scheda, fronti[0], sezioni, { scala, tolleranzaM })
+  if (!sezioni.length) return { motivo: 'Le sezioni mancano, sono fuori campo o restano dietro le sagome.', ...misure && { misure } }
 
   const banda = 35, gap = 8, offset = w + gap, canvas = createCanvas(offset + w, h + 2 * banda), ctx = canvas.getContext('2d')
   ctx.fillStyle = '#171a20'
@@ -149,7 +156,8 @@ export async function tavolaSezioni({ id, camera, fronti }, sorgente, out, tratt
   ctx.font = 'bold 16px sans-serif'
   ctx.textBaseline = 'middle'
   ctx.fillText('Foto · ' + id, 9, banda / 2, w - 18)
-  ctx.fillText('Sezioni del modello · ' + tratto.nome, offset + 9, banda / 2, w - 18)
+  const titolo = 'Sezioni del modello · ' + tratto.nome + (scheda ? ' · Cerchi bianchi sulle annotazioni' : '')
+  ctx.fillText(titolo, offset + 9, banda / 2, w - 18)
   for (const [i, { colore, nome }] of Object.values(colori).entries()) {
     const x = 9 + i * canvas.width / 4
     ctx.fillStyle = colore
@@ -165,8 +173,8 @@ export async function tavolaSezioni({ id, camera, fronti }, sorgente, out, tratt
   ctx.clip()
   for (const { segmenti } of sezioni) for (const { tipo, pixel: [p, q] } of segmenti) {
     ctx.beginPath()
-    ctx.moveTo(...p)
-    ctx.lineTo(...q)
+    ctx.moveTo(...nellaTavola(p))
+    ctx.lineTo(...nellaTavola(q))
     ctx.strokeStyle = '#191922'
     ctx.lineWidth = 3
     ctx.stroke()
@@ -176,7 +184,8 @@ export async function tavolaSezioni({ id, camera, fronti }, sorgente, out, tratt
   }
   const etichette = []
   for (const { metro, segni } of sezioni) {
-    for (const { tipo, pixel: [x, y] } of segni) {
+    for (const { tipo, pixel } of segni) {
+      const [x, y] = nellaTavola(pixel)
       ctx.beginPath()
       ctx.arc(x, y, 2.8, 0, 2 * Math.PI)
       ctx.strokeStyle = '#191922'
@@ -186,8 +195,9 @@ export async function tavolaSezioni({ id, camera, fronti }, sorgente, out, tratt
       ctx.fill()
     }
     const primo = segni.find(s => s.tipo === 'carreggiata') ?? segni[0]
-    if (primo && metro % 5 === 0 && !etichette.some(([x, y]) => Math.abs(primo.pixel[0] - x) < 52 && Math.abs(primo.pixel[1] - y) < 18)) {
-      const [x, y] = primo.pixel, testo = `${metro} m`
+    if (!primo || metro % 5 !== 0) continue
+    const [x, y] = nellaTavola(primo.pixel), testo = `${metro} m`
+    if (!etichette.some(([u, v]) => Math.abs(x - u) < 52 && Math.abs(y - v) < 18)) {
       etichette.push([x, y])
       ctx.fillStyle = '#fff'
       ctx.strokeStyle = '#191922'
@@ -197,8 +207,35 @@ export async function tavolaSezioni({ id, camera, fronti }, sorgente, out, tratt
       ctx.fillText(testo, x + 5, y - 10)
     }
   }
+  const etichetteMisure = []
+  for (const punto of misure?.punti ?? []) {
+    if (!punto.proiettato) continue
+    const [x, y] = nellaTavola(punto.pixel)
+    ctx.beginPath()
+    ctx.moveTo(...nellaTavola(punto.proiettato))
+    ctx.lineTo(x, y)
+    ctx.moveTo(x + 4, y)
+    ctx.arc(x, y, 4, 0, 2 * Math.PI)
+    ctx.strokeStyle = '#191922'
+    ctx.lineWidth = 3.5
+    ctx.stroke()
+    ctx.strokeStyle = '#fff'
+    ctx.lineWidth = 1.5
+    ctx.stroke()
+    ctx.font = 'bold 15px sans-serif'
+    const larghezza = Math.min(110, ctx.measureText(punto.id).width), u = Math.min(w - larghezza - 3, x + 7)
+    const v = [13, 30, 47, -15].map(dy => y + dy).find(v => v >= 8 && v <= h - 8 &&
+      !etichetteMisure.some(e => Math.abs(e.v - v) < 16 && u < e.u + e.larghezza + 3 && e.u < u + larghezza + 3))
+    if (v === undefined) continue
+    etichetteMisure.push({ u, v, larghezza })
+    ctx.fillStyle = '#fff'
+    ctx.strokeStyle = '#191922'
+    ctx.lineWidth = 3
+    ctx.strokeText(punto.id, u, v, 110)
+    ctx.fillText(punto.id, u, v, 110)
+  }
   ctx.restore()
   const tavola = `${id}-sezioni.jpg`
   await writeFile(join(out, tavola), canvas.toBuffer('image/jpeg', 92))
-  return { tavola, inCampo: sezioni.map(s => s.metro) }
+  return { tavola, inCampo: sezioni.map(s => s.metro), ...misure && { misure } }
 }
