@@ -2,7 +2,7 @@ import { api, avvisa, conta, h, prova, tasti, vuoto } from './base.js'
 import { creaMappa } from './mappa.js'
 
 const TIPI = { foto: 'Foto', suggerimento: 'Suggerimento', errore: 'Errore', ricostruzione: 'Ricostruzione', tecnico: 'Problema di gioco' }, MODI = { libera: 'Libera', palazzo: 'Palazzo', strada: 'Strada', galleria: 'Dalla galleria', rilievo: 'Rilievo' }
-const giorno = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', timeStyle: 'short' }), GIOCO = 'https://carlolucibello.github.io/cosenza3d-play/'
+const giorno = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', timeStyle: 'short' }), GIOCO = 'https://www.cosenza3d.it/'
 const link = (testo, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, testo)
 const sicuro = v => URL.canParse(v ?? '') && ['http:', 'https:'].includes(new URL(v).protocol)
 const VISTE = { incerta: 'Da classificare', frontale: 'Frontale', scorcio: 'Scorcio', dettaglio: 'Dettaglio', alto: 'Dall’alto' }

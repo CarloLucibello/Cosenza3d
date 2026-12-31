@@ -10,7 +10,7 @@ const manifest = new URL('../docs/riferimenti/confronti/issue-61.json', import.m
 const inizio = '<!-- confronti:inizio -->', fine = '<!-- confronti:fine -->'
 const label = value => typeof value === 'string' && value.trim() && !/[|\r\n]/.test(value)
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;')
-const gioco = 'https://carlolucibello.github.io/cosenza3d-play/gioca.html'
+const gioco = 'https://www.cosenza3d.it/gioca.html'
 
 function cameraValida(camera) {
   const { pose, size, fov, roll = 0, centro = [.5, .5] } = camera ?? {}

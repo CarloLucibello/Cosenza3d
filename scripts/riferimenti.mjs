@@ -143,7 +143,7 @@ function totale(places) {
   return 'Isolati con frontale e scorcio **' + complete + ' su ' + blocks.length + '** · Con una sola vista **' + partial + '** · Senza nessuna delle due **' + (blocks.length - complete - partial) + '**'
 }
 
-const gameLink = place => 'https://carlolucibello.github.io/cosenza3d-play/?view=' + place.gioco + '&hud=0'
+const gameLink = place => 'https://www.cosenza3d.it/?view=' + place.gioco + '&hud=0'
 const photoDate = p => p.data ? p.data + ' (' + p.tipoData + ')' : 'Data ignota'
 
 export function indice(catalog) {

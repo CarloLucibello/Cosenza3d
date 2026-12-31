@@ -47,7 +47,7 @@ I riquadri Esri World Imagery si sovrappongono ai bordi: di pochi metri in citt�
 
 ## A1 · Via Cavour
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4351950.14%2C605886.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2894,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4351950.14%2C605886.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4351950.14%2C605886.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2894,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4351950.14%2C605886.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Case a schiera disposte a ventaglio e fascia verde lungo il torrente. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -57,7 +57,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## B1 · Magna Grecia nord
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4351950.14%2C606338.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2441,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4351950.14%2C606338.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4351950.14%2C606338.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2441,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4351950.14%2C606338.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Curva del viale, terreni a nord e limite superiore della pista di atletica. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -67,7 +67,7 @@ Curva del viale, terreni a nord e limite superiore della pista di atletica. Riso
 
 ## C1 · Centro sportivo Real Cosenza
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4351950.14%2C606791.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1989,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4351950.14%2C606791.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4351950.14%2C606791.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1989,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4351950.14%2C606791.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Campi rettangolari, parcheggi e curva della strada sotto la scarpata. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -77,7 +77,7 @@ Campi rettangolari, parcheggi e curva della strada sotto la scarpata. Risoluzion
 
 ## D1 · A2 e limite nord di Città 2000
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4351950.14%2C607243.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1536,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4351950.14%2C607243.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4351950.14%2C607243.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1536,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4351950.14%2C607243.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Carreggiate parallele sul margine occidentale e palazzi isolati tra gli alberi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -87,7 +87,7 @@ Carreggiate parallele sul margine occidentale e palazzi isolati tra gli alberi. 
 
 ## E1 · Panebianco nord
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4351950.14%2C607696.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1084,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4351950.14%2C607696.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4351950.14%2C607696.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1084,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4351950.14%2C607696.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Piazze asfaltate, isolati lunghi e differenze fra tetti piani e rossi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -97,7 +97,7 @@ Piazze asfaltate, isolati lunghi e differenze fra tetti piani e rossi. Risoluzio
 
 ## F1 · Tribunale e viale Mancini nord
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4351950.14%2C608148.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-631,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4351950.14%2C608148.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4351950.14%2C608148.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-631,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4351950.14%2C608148.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Filari dello spartitraffico, palazzi in linea e asse obliquo del viale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -107,7 +107,7 @@ Filari dello spartitraffico, palazzi in linea e asse obliquo del viale. Risoluzi
 
 ## G1 · Scorza e via Popilia nord
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4351950.14%2C608601.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-179,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4351950.14%2C608601.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4351950.14%2C608601.25%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-179,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4351950.14%2C608601.25%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Plessi scolastici, spazi sportivi e blocchi residenziali lungo la diagonale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -117,7 +117,7 @@ Plessi scolastici, spazi sportivi e blocchi residenziali lungo la diagonale. Ris
 
 ## H1 · SS 107 e ferrovia a nord
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4351950.14%2C609053.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=274,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4351950.14%2C609053.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4351950.14%2C609053.75%2C4352424.14&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=274,550,-2527,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4352187.14&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4351950.14%2C609053.75%2C4352424.14&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Fasci di binari, attraversamento obliquo del fiume e grandi capannoni. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -127,7 +127,7 @@ Fasci di binari, attraversamento obliquo del fiume e grandi capannoni. Risoluzio
 
 ## A2 · Campo Scuola e via Cilea
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4351484.43%2C605886.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2894,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4351484.43%2C605886.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4351484.43%2C605886.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2894,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4351484.43%2C605886.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Anello di atletica, campi vicini e pista curva a est del viale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -137,7 +137,7 @@ Anello di atletica, campi vicini e pista curva a est del viale. Risoluzione 0.34
 
 ## B2 · Marulla e Quattro Torri
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4351484.43%2C606338.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2441,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4351484.43%2C606338.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4351484.43%2C606338.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2441,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4351484.43%2C606338.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Ovale dello stadio, campi accessori, parcheggi e corti dei complessi a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -147,7 +147,7 @@ Ovale dello stadio, campi accessori, parcheggi e corti dei complessi a sud. Riso
 
 ## C2 · Via degli Stadi e piazza Caulonia
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4351484.43%2C606791.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1989,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4351484.43%2C606791.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4351484.43%2C606791.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1989,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4351484.43%2C606791.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Coperture allungate e bordo alberato fra fabbricati e autostrada. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -157,7 +157,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## D2 · Città 2000
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4351484.43%2C607243.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1536,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4351484.43%2C607243.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4351484.43%2C607243.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1536,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4351484.43%2C607243.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Rotatoria, corpi sfalsati delle residenze, corti e scarpate. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -167,7 +167,7 @@ Rotatoria, corpi sfalsati delle residenze, corti e scarpate. Risoluzione 0.34 m,
 
 ## E2 · Piazza Europa e Panebianco
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4351484.43%2C607696.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1084,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4351484.43%2C607696.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4351484.43%2C607696.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1084,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4351484.43%2C607696.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Convergenza degli assi stradali, isolati triangolari e quinte di palazzi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -177,7 +177,7 @@ Convergenza degli assi stradali, isolati triangolari e quinte di palazzi. Risolu
 
 ## F2 · Via Aldo Moro
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4351484.43%2C608148.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-631,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4351484.43%2C608148.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4351484.43%2C608148.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-631,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4351484.43%2C608148.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Spazio aperto tra le corti e asse alberato sul margine est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -187,7 +187,7 @@ Spazio aperto tra le corti e asse alberato sul margine est. Risoluzione 0.34 m, 
 
 ## G2 · Popilia e Istituto Monaco
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4351484.43%2C608601.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-179,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4351484.43%2C608601.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4351484.43%2C608601.25%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-179,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4351484.43%2C608601.25%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Tetti piani dei plessi e maglia di isolati bassi ai lati della strada. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -197,7 +197,7 @@ Tetti piani dei plessi e maglia di isolati bassi ai lati della strada. Risoluzio
 
 ## H2 · Ferrovia e Crati nord
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4351484.43%2C609053.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=274,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4351484.43%2C609053.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4351484.43%2C609053.75%2C4351958.43&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=274,550,-2061,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4351721.43&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4351484.43%2C609053.75%2C4351958.43&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Tracciati affiancati dei binari e del corso d’acqua lungo le aree produttive. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -207,7 +207,7 @@ Tracciati affiancati dei binari e del corso d’acqua lungo le aree produttive. 
 
 ## A3 · Campagnano e via Metaponto
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4351018.71%2C605886.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2894,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4351018.71%2C605886.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4351018.71%2C605886.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2894,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4351018.71%2C605886.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Lotti produttivi a ridosso del torrente e limite del versante boscoso. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -217,7 +217,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## B3 · Versante a sud del Marulla
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4351018.71%2C606338.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2441,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4351018.71%2C606338.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4351018.71%2C606338.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2441,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4351018.71%2C606338.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Edifici separati sui due lati della macchia alberata e strade tortuose. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -227,7 +227,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## C3 · Via Berlinguer
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4351018.71%2C606791.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1989,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4351018.71%2C606791.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4351018.71%2C606791.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1989,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4351018.71%2C606791.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Gruppi di edifici sui ripiani del pendio, piste e accessi separati. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -237,7 +237,7 @@ Gruppi di edifici sui ripiani del pendio, piste e accessi separati. Risoluzione 
 
 ## D3 · Svincolo di Cosenza
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4351018.71%2C607243.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1536,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4351018.71%2C607243.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4351018.71%2C607243.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1536,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4351018.71%2C607243.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Raccordo stradale, piazzali lunghi e direttrice lungo il bosco. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -247,7 +247,7 @@ Raccordo stradale, piazzali lunghi e direttrice lungo il bosco. Risoluzione 0.34
 
 ## E3 · San Giovanni Battista e De Rada
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4351018.71%2C607696.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1084,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4351018.71%2C607696.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4351018.71%2C607696.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1084,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4351018.71%2C607696.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Fronte di palazzi verso il verde, corpi scolastici e corti interne. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -257,7 +257,7 @@ Fronte di palazzi verso il verde, corpi scolastici e corti interne. Risoluzione 
 
 ## F3 · Loreto e autostazione
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4351018.71%2C608148.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-631,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4351018.71%2C608148.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4351018.71%2C608148.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-631,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4351018.71%2C608148.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Piazzali, tettoie e corpi allungati a nord di Piazza Bilotti. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -267,7 +267,7 @@ Piazzali, tettoie e corpi allungati a nord di Piazza Bilotti. Risoluzione 0.34 m
 
 ## G3 · Viale Mancini e via Popilia
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4351018.71%2C608601.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-179,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4351018.71%2C608601.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4351018.71%2C608601.25%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-179,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4351018.71%2C608601.25%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Asse del viale, edifici isolati e campi aperti verso est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -277,7 +277,7 @@ Asse del viale, edifici isolati e campi aperti verso est. Risoluzione 0.34 m, ac
 
 ## H3 · Sant’Antonio dell’Orto
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4351018.71%2C609053.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=274,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4351018.71%2C609053.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4351018.71%2C609053.75%2C4351492.71&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=274,550,-1596,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4351255.71&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4351018.71%2C609053.75%2C4351492.71&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Curva della viabilità di fondovalle e margini del Crati tra i lotti. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -287,7 +287,7 @@ Curva della viabilità di fondovalle e margini del Crati tra i lotti. Risoluzion
 
 ## A4 · Via Europa
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4350553.00%2C605886.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2894,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4350553.00%2C605886.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4350553.00%2C605886.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2894,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4350553.00%2C605886.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Strada che risale il bordo del bosco e prime abitazioni nell’angolo sud-est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -297,7 +297,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## B4 · Coltivi a sud del Campagnano
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4350553.00%2C606338.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2441,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4350553.00%2C606338.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4350553.00%2C606338.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2441,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4350553.00%2C606338.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Edificio isolato, radure e filari sui cambi di pendenza. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -307,7 +307,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## C4 · Rampa dell’A2
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4350553.00%2C606791.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1989,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4350553.00%2C606791.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4350553.00%2C606791.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1989,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4350553.00%2C606791.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Forma dell’anello dello svincolo, carreggiate sovrapposte e bordi delle scarpate. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -317,7 +317,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## D4 · Via Sambiase
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4350553.00%2C607243.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1536,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4350553.00%2C607243.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4350553.00%2C607243.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1536,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4350553.00%2C607243.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Passaggio dai campi alle schiere di case sul tornante. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -327,7 +327,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## E4 · Galluppi e via Cattaneo
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4350553.00%2C607696.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1084,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4350553.00%2C607696.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4350553.00%2C607696.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1084,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4350553.00%2C607696.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Isolati regolari a est e ville arretrate sul versante occidentale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -337,7 +337,7 @@ Isolati regolari a est e ville arretrate sul versante occidentale. Risoluzione 0
 
 ## F4 · Corso Mazzini e Santa Teresa
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4350553.00%2C608148.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-631,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4350553.00%2C608148.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4350553.00%2C608148.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-631,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4350553.00%2C608148.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Trama degli isolati, sequenza di slarghi e cortili alle spalle del Corso. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -347,7 +347,7 @@ Trama degli isolati, sequenza di slarghi e cortili alle spalle del Corso. Risolu
 
 ## G4 · Parco del Benessere
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4350553.00%2C608601.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-179,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4350553.00%2C608601.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4350553.00%2C608601.25%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-179,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4350553.00%2C608601.25%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Percorsi nel verde, grandi fabbricati e innesto occidentale del ponte strallato. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -357,7 +357,7 @@ Percorsi nel verde, grandi fabbricati e innesto occidentale del ponte strallato.
 
 ## H4 · Ponte di Calatrava e Gergeri
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4350553.00%2C609053.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=274,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4350553.00%2C609053.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4350553.00%2C609053.75%2C4351027.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=274,550,-1130,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4350790.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4350553.00%2C609053.75%2C4351027.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Attraversamento di ferrovia e fiume, svincoli e accessi alla sponda orientale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -367,7 +367,7 @@ Attraversamento di ferrovia e fiume, svincoli e accessi alla sponda orientale. R
 
 ## A5 · Uliveti a ovest di Muoio
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4350087.29%2C605886.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2894,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4350087.29%2C605886.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4350087.29%2C605886.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2894,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4350087.29%2C605886.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 File di alberi nelle radure, margini del bosco e poche case isolate. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -377,7 +377,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## B5 · Muoio Grande
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4350087.29%2C606338.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2441,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4350087.29%2C606338.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4350087.29%2C606338.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2441,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4350087.29%2C606338.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Case lungo il crinale coltivato, terrazzamenti e passaggi tra gli alberi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -387,7 +387,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## C5 · A2 verso Muoio
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4350087.29%2C606791.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1989,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4350087.29%2C606791.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4350087.29%2C606791.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1989,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4350087.29%2C606791.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Carreggiate sul lato orientale, campi aperti e limite del bosco. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -397,7 +397,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## D5 · Collina sopra Mariano Santo
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4350087.29%2C607243.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1536,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4350087.29%2C607243.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4350087.29%2C607243.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1536,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4350087.29%2C607243.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Filari e terrazzamenti in alto, prima curva abitata a valle. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -407,7 +407,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## E5 · Annunziata e viale della Repubblica
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4350087.29%2C607696.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1084,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4350087.29%2C607696.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4350087.29%2C607696.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1084,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4350087.29%2C607696.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Grandi coperture dei padiglioni e variazioni di allineamento tra collina e città. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -417,7 +417,7 @@ Grandi coperture dei padiglioni e variazioni di allineamento tra collina e citt�
 
 ## F5 · Piazza Cappello e via Piave
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4350087.29%2C608148.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-631,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4350087.29%2C608148.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4350087.29%2C608148.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-631,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4350087.29%2C608148.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -427,7 +427,7 @@ Incroci obliqui e successione delle corti fra i tetti in coppi. Risoluzione 0.34
 
 ## G5 · Piazza Mancini e stazione Centro
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4350087.29%2C608601.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-179,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4350087.29%2C608601.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4350087.29%2C608601.25%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-179,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4350087.29%2C608601.25%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Volumi commerciali, parcheggi e impianti ferroviari lungo il fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -437,7 +437,7 @@ Volumi commerciali, parcheggi e impianti ferroviari lungo il fiume. Risoluzione 
 
 ## H5 · Lungo Crati Gergeri
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4350087.29%2C609053.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=274,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4350087.29%2C609053.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4350087.29%2C609053.75%2C4350561.29&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=274,550,-664,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4350324.29&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4350087.29%2C609053.75%2C4350561.29&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Strada parallela all’argine, orti, binari e curva del fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -447,7 +447,7 @@ Strada parallela all’argine, orti, binari e curva del fiume. Risoluzione 0.34 
 
 ## A6 · Via dell’Accoglienza
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4349621.57%2C605886.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2894,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4349621.57%2C605886.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4349621.57%2C605886.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2894,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4349621.57%2C605886.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Tornante nel bosco, case sul bordo sud e terrazzamenti. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -457,7 +457,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## B6 · Rosario ovest
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4349621.57%2C606338.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2441,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4349621.57%2C606338.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4349621.57%2C606338.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2441,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4349621.57%2C606338.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Frazionamento dei tetti, vicoli irregolari e verde tra le abitazioni. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -467,7 +467,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## C6 · Rosario est
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4349621.57%2C606791.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1989,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4349621.57%2C606791.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4349621.57%2C606791.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1989,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4349621.57%2C606791.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Margine delle case verso i campi e percorsi rurali tra gli ulivi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -477,7 +477,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## D6 · Mariano Santo
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4349621.57%2C607243.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1536,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4349621.57%2C607243.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4349621.57%2C607243.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1536,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4349621.57%2C607243.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Padiglioni addossati al pendio, accessi e tracciato della provinciale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -487,7 +487,7 @@ Padiglioni addossati al pendio, accessi e tracciato della provinciale. Risoluzio
 
 ## E6 · Busento a monte
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4349621.57%2C607696.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1084,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4349621.57%2C607696.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4349621.57%2C607696.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1084,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4349621.57%2C607696.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Ansa sul fondo della valle e fronte dei fabbricati lungo la strada. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -497,7 +497,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## F6 · Piazza Riforma e Rivocati
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4349621.57%2C608148.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-631,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4349621.57%2C608148.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4349621.57%2C608148.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-631,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4349621.57%2C608148.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Isolati a cuneo, corti della scuola e margine sul Busento. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -507,7 +507,7 @@ Isolati a cuneo, corti della scuola e margine sul Busento. Risoluzione 0.34 m, a
 
 ## G6 · Confluenza e San Domenico
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4349621.57%2C608601.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-179,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4349621.57%2C608601.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4349621.57%2C608601.25%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-179,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4349621.57%2C608601.25%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Incrocio dei fiumi, ponti e diverso orientamento delle due maglie urbane. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -517,7 +517,7 @@ Incrocio dei fiumi, ponti e diverso orientamento delle due maglie urbane. Risolu
 
 ## H6 · Centro storico e Palazzo Arnone
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4349621.57%2C609053.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=274,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4349621.57%2C609053.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4349621.57%2C609053.75%2C4350095.57&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=274,550,-199,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4349858.57&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4349621.57%2C609053.75%2C4350095.57&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Andamento del Crati, successione degli attraversamenti e fronti addossati alla collina. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -527,7 +527,7 @@ Andamento del Crati, successione degli attraversamenti e fronti addossati alla c
 
 ## A7 · Campi al margine sud-ovest
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4349155.86%2C605886.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2894,550,267,0,-90&hud=0) · [Airbus DS, 2025-02-23](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4349155.86%2C605886.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605426.25%2C4349155.86%2C605886.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2894,550,267,0,-90&hud=0) · [Airbus DS, 2025-02-23](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=605656.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605426.25%2C4349155.86%2C605886.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Viottoli chiari tra i campi e piccolo nucleo di edifici isolati. Risoluzione 0.3 m, accuratezza dichiarata 5 m.
 
@@ -537,7 +537,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## B7 · Vallone a sud di Rosario
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4349155.86%2C606338.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2441,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4349155.86%2C606338.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=605878.75%2C4349155.86%2C606338.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2441,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606108.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=605878.75%2C4349155.86%2C606338.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Bosco fitto, curve della strada e margine dell’abitato sulla sommità. Risoluzione 0.31 m, accuratezza dichiarata 8.47 m.
 
@@ -547,7 +547,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## C7 · Statale di Potame
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4349155.86%2C606791.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1989,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4349155.86%2C606791.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606331.25%2C4349155.86%2C606791.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1989,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606561.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606331.25%2C4349155.86%2C606791.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Tornanti, passaggi tra le radure e piazzali a ridosso delle case. Risoluzione 0.31 m, accuratezza dichiarata 8.47 m.
 
@@ -557,7 +557,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## D7 · Viadotto dell’A2
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4349155.86%2C607243.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1536,550,267,0,-90&hud=0) · [Airbus DS, 2025-02-23](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4349155.86%2C607243.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606783.75%2C4349155.86%2C607243.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1536,550,267,0,-90&hud=0) · [Airbus DS, 2025-02-23](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607013.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606783.75%2C4349155.86%2C607243.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Doppia carreggiata sopra il fondovalle e impianti ai lati dell’alveo. Risoluzione 0.3 m, accuratezza dichiarata 5 m.
 
@@ -567,7 +567,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## E7 · Valle del Busento
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4349155.86%2C607696.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1084,550,267,0,-90&hud=0) · [Airbus DS, 2025-02-23](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4349155.86%2C607696.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607236.25%2C4349155.86%2C607696.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1084,550,267,0,-90&hud=0) · [Airbus DS, 2025-02-23](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607466.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607236.25%2C4349155.86%2C607696.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Gruppi di capannoni, incroci e edifici ai piedi del versante in ombra. Risoluzione 0.3 m, accuratezza dichiarata 5 m.
 
@@ -577,7 +577,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## F7 · Versante della statale 241
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4349155.86%2C608148.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-631,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4349155.86%2C608148.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607688.75%2C4349155.86%2C608148.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-631,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607918.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607688.75%2C4349155.86%2C608148.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Curva della strada, area alberata e tracciati regolari sul pendio a sud. Risoluzione 0.31 m, accuratezza dichiarata 8.47 m.
 
@@ -587,7 +587,7 @@ Curva della strada, area alberata e tracciati regolari sul pendio a sud. Risoluz
 
 ## G7 · Colle Pancrazio
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4349155.86%2C608601.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-179,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4349155.86%2C608601.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608141.25%2C4349155.86%2C608601.25%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-179,550,267,0,-90&hud=0) · [Vantor, 2024-07-16](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608371.25%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608141.25%2C4349155.86%2C608601.25%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Perimetro del Castello, sistemazioni esterne e strada ai piedi del colle. Risoluzione 0.31 m, accuratezza dichiarata 8.47 m.
 
@@ -597,7 +597,7 @@ Perimetro del Castello, sistemazioni esterne e strada ai piedi del colle. Risolu
 
 ## H7 · Duomo e Piazza XV Marzo
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4349155.86%2C609053.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=274,550,267,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4349155.86%2C609053.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608593.75%2C4349155.86%2C609053.75%2C4349629.86&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=274,550,267,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608823.75%2C4349392.86&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608593.75%2C4349155.86%2C609053.75%2C4349629.86&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Piazza del teatro, tetti delle chiese, vicoli e raccordo con il fiume. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -607,7 +607,7 @@ Piazza del teatro, tetti delle chiese, vicoli e raccordo con il fiume. Risoluzio
 
 ## I1 · Sant’Agostino
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4353530.50%2C606988.33%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1792,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4353530.50%2C606988.33%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4353530.50%2C606988.33%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1792,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4353530.50%2C606988.33%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Ville con giardini e piscine, l’A2 scavalcata dal ponte di via Genova e i piazzali del Metropolis a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -617,7 +617,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## J1 · Metropolis e via Kennedy
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4353530.50%2C607405.00%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1375,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4353530.50%2C607405.00%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4353530.50%2C607405.00%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1375,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4353530.50%2C607405.00%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Centro commerciale con torri tonde, piazza lastricata con aiuola verde sagomata e palazzi lungo via Kennedy. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -627,7 +627,7 @@ Centro commerciale con torri tonde, piazza lastricata con aiuola verde sagomata 
 
 ## K1 · Campi di via Tevere
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4353530.50%2C607821.67%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-958,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4353530.50%2C607821.67%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4353530.50%2C607821.67%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-958,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4353530.50%2C607821.67%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Campi da gioco affiancati, palazzi bianchi tra gli alberi e laghetto con camminamento a serpentina a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -637,7 +637,7 @@ Campi da gioco affiancati, palazzi bianchi tra gli alberi e laghetto con cammina
 
 ## L1 · Via Caduti di Razzà
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4353530.50%2C608238.33%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-542,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4353530.50%2C608238.33%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4353530.50%2C608238.33%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-542,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4353530.50%2C608238.33%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Lunghi isolati a corte dai tetti rossi, stretti fra il torrente Campagnano e il raccordo della SS 107. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -647,7 +647,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## M1 · Binari a nord di Vaglio Lise
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4353530.50%2C608655.00%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-125,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4353530.50%2C608655.00%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4353530.50%2C608655.00%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-125,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4353530.50%2C608655.00%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Ferrovia in diagonale che si apre in un fascio di binari, bosco fitto lungo il Crati e capannone chiaro a sud-ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -657,7 +657,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## N1 · Depositi sulla riva destra
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4353530.50%2C609071.67%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=292,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4353530.50%2C609071.67%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4353530.50%2C609071.67%2C4354004.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=292,550,-4107,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4353767.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4353530.50%2C609071.67%2C4354004.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Capannoni e piazzali di materiali a ovest, rotatoria sulla provinciale e villette sui tornanti della collina. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -667,7 +667,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## I2 · Via Botticelli e via Bari
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4353145.50%2C606988.33%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1792,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4353145.50%2C606988.33%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4353145.50%2C606988.33%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1792,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4353145.50%2C606988.33%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Ville con giardini e palazzine lungo via Botticelli, incrocio obliquo con via Bari e A2 sul lato est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -677,7 +677,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## J2 · Viadotto di via Torino
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4353145.50%2C607405.00%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1375,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4353145.50%2C607405.00%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4353145.50%2C607405.00%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1375,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4353145.50%2C607405.00%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Viadotto obliquo verso il Campagnano, grande tetto verde con padiglione bianco e campi in terra rossa a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -687,7 +687,7 @@ Viadotto obliquo verso il Campagnano, grande tetto verde con padiglione bianco e
 
 ## K2 · Parco Nicholas Green
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4353145.50%2C607821.67%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-958,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4353145.50%2C607821.67%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4353145.50%2C607821.67%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-958,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4353145.50%2C607821.67%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Ponte sul Campagnano con rotatoria, parco alberato a est, laghetto a ovest e palazzi paralleli a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -697,7 +697,7 @@ Ponte sul Campagnano con rotatoria, parco alberato a est, laghetto a ovest e pal
 
 ## L2 · Palazzetto dello sport
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4353145.50%2C608238.33%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-542,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4353145.50%2C608238.33%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4353145.50%2C608238.33%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-542,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4353145.50%2C608238.33%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Copertura tonda del palazzetto, campi da calcio e tennis, pista ovale e rotatoria nell’angolo nord-ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -707,7 +707,7 @@ Copertura tonda del palazzetto, campi da calcio e tennis, pista ovale e rotatori
 
 ## M2 · Motorizzazione e scalo ferroviario
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4353145.50%2C608655.00%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-125,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4353145.50%2C608655.00%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4353145.50%2C608655.00%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-125,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4353145.50%2C608655.00%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Piazzale delle prove di guida con i segni a terra, ampio fascio di binari e bosco del Crati a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -717,7 +717,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## N2 · Uliveti sopra il Crati
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4353145.50%2C609071.67%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=292,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4353145.50%2C609071.67%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4353145.50%2C609071.67%2C4353619.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=292,550,-3722,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4353382.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4353145.50%2C609071.67%2C4353619.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Strada lungo il fiume, pendio coperto di uliveti e gruppo di case accanto alla strada in salita a nord. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -727,7 +727,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## I3 · Corso Firenze
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4352760.50%2C606988.33%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1792,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4352760.50%2C606988.33%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4352760.50%2C606988.33%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1792,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4352760.50%2C606988.33%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Grande uliveto a filari regolari a sud-ovest, ville fitte a nord e palazzine in cantiere vicino all’A2. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -737,7 +737,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## J3 · Piscina comunale
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4352760.50%2C607405.00%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1375,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4352760.50%2C607405.00%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4352760.50%2C607405.00%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1375,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4352760.50%2C607405.00%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Vasca scoperta dall’acqua verde, copertura bianca poligonale, anelli del raccordo e A2 sul margine ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -747,7 +747,7 @@ Vasca scoperta dall’acqua verde, copertura bianca poligonale, anelli del racco
 
 ## K3 · Torre Alta
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4352760.50%2C607821.67%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-958,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4352760.50%2C607821.67%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4352760.50%2C607821.67%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-958,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4352760.50%2C607821.67%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Viale Cosmai fra i condomini, chiesa dalla copertura curva, campo sportivo rosso e tetti della caserma a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -757,7 +757,7 @@ Viale Cosmai fra i condomini, chiesa dalla copertura curva, campo sportivo rosso
 
 ## L3 · Casa circondariale Cosmai
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4352760.50%2C608238.33%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-542,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4352760.50%2C608238.33%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4352760.50%2C608238.33%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-542,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4352760.50%2C608238.33%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Muro di cinta poligonale, edificio a mandorla con giardino interno, campo da calcio e viale Mancini a ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -767,7 +767,7 @@ Muro di cinta poligonale, edificio a mandorla con giardino interno, campo da cal
 
 ## M3 · Stazione di Vaglio Lise
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4352760.50%2C608655.00%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-125,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4352760.50%2C608655.00%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4352760.50%2C608655.00%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-125,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4352760.50%2C608655.00%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Rampa circolare davanti alla stazione, palazzi bianchi ricurvi a ovest e corpi allungati della Provincia a nord. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -777,7 +777,7 @@ Rampa circolare davanti alla stazione, palazzi bianchi ricurvi a ovest e corpi a
 
 ## N3 · Crati dietro la stazione
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4352760.50%2C609071.67%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=292,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4352760.50%2C609071.67%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4352760.50%2C609071.67%2C4353234.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=292,550,-3337,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4352997.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4352760.50%2C609071.67%2C4353234.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Pensiline dei binari a ovest, fascia di bosco lungo il fiume e strada ai piedi di un pendio con terreno nudo. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -787,7 +787,7 @@ Pensiline dei binari a ovest, fascia di bosco lungo il fiume e strada ai piedi d
 
 ## I4 · Prati di viale Magna Grecia
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4352375.50%2C606988.33%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1792,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4352375.50%2C606988.33%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606528.33%2C4352375.50%2C606988.33%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1792,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606758.33%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606528.33%2C4352375.50%2C606988.33%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Prati recintati e uliveto, alberi lungo il Campagnano e tre piazzole circolari rosate accanto al viale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -797,7 +797,7 @@ Prati recintati e uliveto, alberi lungo il Campagnano e tre piazzole circolari r
 
 ## J4 · RAI e viale Marconi
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4352375.50%2C607405.00%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1375,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4352375.50%2C607405.00%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606945.00%2C4352375.50%2C607405.00%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1375,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607175.00%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606945.00%2C4352375.50%2C607405.00%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Sede recintata della RAI, vigneto a sud, curva dell’A2 a ovest e condomini oltre il viale. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -807,7 +807,7 @@ Sede recintata della RAI, vigneto a sud, curva dell’A2 a ovest e condomini olt
 
 ## K4 · Caserma dei Bersaglieri
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4352375.50%2C607821.67%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-958,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4352375.50%2C607821.67%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607361.67%2C4352375.50%2C607821.67%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-958,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607591.67%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607361.67%2C4352375.50%2C607821.67%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Sei padiglioni a U dai tetti rossi attorno al piazzale, fra via Panebianco e viale Cosmai. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -817,7 +817,7 @@ Sei padiglioni a U dai tetti rossi attorno al piazzale, fra via Panebianco e via
 
 ## L4 · Piazza Corigliano
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4352375.50%2C608238.33%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-542,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4352375.50%2C608238.33%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607778.33%2C4352375.50%2C608238.33%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-542,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608008.33%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607778.33%2C4352375.50%2C608238.33%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Grande isolato a U dai tetti rossi, spartitraffico alberato di viale Mancini e plesso scolastico chiaro a sud-ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -827,7 +827,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## M4 · Case ad arco di via Popilia
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4352375.50%2C608655.00%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-125,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4352375.50%2C608655.00%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608195.00%2C4352375.50%2C608655.00%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-125,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608425.00%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608195.00%2C4352375.50%2C608655.00%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Lunghi palazzi bianchi ricurvi, schiere di case basse, deposito degli autobus e coperture con pannelli solari a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -837,7 +837,7 @@ Lunghi palazzi bianchi ricurvi, schiere di case basse, deposito degli autobus e 
 
 ## N4 · River Village
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4352375.50%2C609071.67%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=292,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4352375.50%2C609071.67%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608611.67%2C4352375.50%2C609071.67%2C4352849.50&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=292,550,-2952,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608841.67%2C4352612.50&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608611.67%2C4352375.50%2C609071.67%2C4352849.50&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Coperture e parcheggi commerciali sulla riva destra, bosco del Crati e grande sterro chiaro nello scalo ferroviario. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -847,7 +847,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## O1 · Tornante della SS107
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4350323.00%2C609505.00%2C4350797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=725,550,-900,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4350560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4350323.00%2C609505.00%2C4350797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4350323.00%2C609505.00%2C4350797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=725,550,-900,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4350560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4350323.00%2C609505.00%2C4350797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Curva della statale fra gli uliveti, bosco fitto a nord e ombra di una nuvola sul margine ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -857,7 +857,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## P1 · Colle a nord della SS107
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4350323.00%2C609955.00%2C4350797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=1175,550,-900,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4350560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4350323.00%2C609955.00%2C4350797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4350323.00%2C609955.00%2C4350797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=1175,550,-900,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4350560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4350323.00%2C609955.00%2C4350797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Casolari, prati e uliveti fra i boschi a nord della statale. Una piccola nube chiara copre l’angolo nord-est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -867,7 +867,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## O2 · Pendici ovest del cimitero
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4349923.00%2C609505.00%2C4350397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=725,550,-500,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4350160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4349923.00%2C609505.00%2C4350397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4349923.00%2C609505.00%2C4350397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=725,550,-500,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4350160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4349923.00%2C609505.00%2C4350397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Statale lungo il margine ovest, case sparse fra bosco e ulivi, file chiare di tombe nell’angolo sud-est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -877,7 +877,7 @@ Statale lungo il margine ovest, case sparse fra bosco e ulivi, file chiare di to
 
 ## P2 · Ingresso del cimitero
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4349923.00%2C609955.00%2C4350397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=1175,550,-500,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4350160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4349923.00%2C609955.00%2C4350397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4349923.00%2C609955.00%2C4350397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=1175,550,-500,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4350160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4349923.00%2C609955.00%2C4350397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Viadotto della statale, parcheggio alberato, emiciclo di cappelle dai tetti rossi e filari di cipressi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -887,7 +887,7 @@ Viadotto della statale, parcheggio alberato, emiciclo di cappelle dai tetti ross
 
 ## O3 · Parco Fratelli Bandiera
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4349523.00%2C609505.00%2C4349997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=725,550,-100,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4349760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4349523.00%2C609505.00%2C4349997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4349523.00%2C609505.00%2C4349997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=725,550,-100,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4349760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4349523.00%2C609505.00%2C4349997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Strada a tornanti fra ulivi e prati, bosco lungo il vallone, parco sopra i tetti di Casali e corte quadrata a sud-ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -897,7 +897,7 @@ Strada a tornanti fra ulivi e prati, bosco lungo il vallone, parco sopra i tetti
 
 ## P3 · Via Vallone di Rovito
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4349523.00%2C609955.00%2C4349997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=1175,550,-100,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4349760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4349523.00%2C609955.00%2C4349997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4349523.00%2C609955.00%2C4349997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=1175,550,-100,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4349760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4349523.00%2C609955.00%2C4349997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Bosco del vallone fra due crinali, case lungo la strada di cresta e uliveti regolari sotto il cimitero. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -907,7 +907,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## O4 · Casali e stazione
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4349123.00%2C609505.00%2C4349597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=725,550,300,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4349360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4349123.00%2C609505.00%2C4349597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609045.00%2C4349123.00%2C609505.00%2C4349597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=725,550,300,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609275.00%2C4349360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609045.00%2C4349123.00%2C609505.00%2C4349597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Binari e fabbricato della stazione, palasport circolare, piazzale con capannoni e passerella sul Crati. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -917,7 +917,7 @@ Binari e fabbricato della stazione, palasport circolare, piazzale con capannoni 
 
 ## P4 · Via Monsignor Selis
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4349123.00%2C609955.00%2C4349597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=1175,550,300,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4349360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4349123.00%2C609955.00%2C4349597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=609495.00%2C4349123.00%2C609955.00%2C4349597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=1175,550,300,0,-90&hud=0) · [Vantor, 2025-10-09](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=609725.00%2C4349360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=609495.00%2C4349123.00%2C609955.00%2C4349597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Strada fra orti e bosco, case in fila lungo il pendio, versante spoglio a est e parcheggio sul margine sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -927,7 +927,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## Q1 · PalaPirossigeno e SS 107
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4355923.00%2C606588.33%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2192,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4355923.00%2C606588.33%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4355923.00%2C606588.33%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2192,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4355923.00%2C606588.33%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Autostrada e statale con rampa ad anello, capannoni bianchi, palazzetto e campi da calcio. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -937,7 +937,7 @@ Autostrada e statale con rampa ad anello, capannoni bianchi, palazzetto e campi 
 
 ## R1 · Villaggio Europa
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4355923.00%2C607005.00%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1775,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4355923.00%2C607005.00%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4355923.00%2C607005.00%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1775,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4355923.00%2C607005.00%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Lunghi palazzi bianchi ricurvi fra prati e vialetti, campetti al centro e rotatorie a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -947,7 +947,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## S1 · Municipio e piazza San Carlo
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4355923.00%2C607421.67%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1358,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4355923.00%2C607421.67%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4355923.00%2C607421.67%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1358,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4355923.00%2C607421.67%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Chiesa circolare, edificio ad anello con pannelli solari, isolati di palazzi e prati a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -957,7 +957,7 @@ Chiesa circolare, edificio ad anello con pannelli solari, isolati di palazzi e p
 
 ## T1 · Ferrovia sul Surdo
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4355923.00%2C607838.33%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-942,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4355923.00%2C607838.33%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4355923.00%2C607838.33%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-942,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4355923.00%2C607838.33%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Binari in diagonale con un ponte, prati e boschi lungo il torrente e case a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -967,7 +967,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## U1 · Via Santa Rosa
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4355923.00%2C608255.00%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-525,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4355923.00%2C608255.00%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4355923.00%2C608255.00%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-525,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4355923.00%2C608255.00%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Gruppi di case lungo la strada e lunghe strisce di campi, una arata, verso sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -977,7 +977,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## V1 · Pista di via Sant’Umile
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4355923.00%2C608671.67%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-108,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4355923.00%2C608671.67%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4355923.00%2C608671.67%2C4356397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-108,550,-6500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4356160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4355923.00%2C608671.67%2C4356397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Tracciato tortuoso di terra battuta a nord-est, bosco fitto, prati e distributore lungo la strada. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -987,7 +987,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## Q2 · Aree di servizio dell’A2
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4355523.00%2C606588.33%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2192,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4355523.00%2C606588.33%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4355523.00%2C606588.33%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2192,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4355523.00%2C606588.33%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Due aree di sosta ai lati dell’autostrada, statale parallela a ovest e palazzine a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -997,7 +997,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## R2 · Via Atene
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4355523.00%2C607005.00%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1775,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4355523.00%2C607005.00%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4355523.00%2C607005.00%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1775,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4355523.00%2C607005.00%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Palazzi in curva dai tetti rossi, edificio a semicerchio con pannelli solari e villette a ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1007,7 +1007,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## S2 · Via Rossini
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4355523.00%2C607421.67%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1358,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4355523.00%2C607421.67%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4355523.00%2C607421.67%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1358,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4355523.00%2C607421.67%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Palazzi chiari attorno alle corti, grande prato alberato a est e supermercato a sud-est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1017,7 +1017,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## T2 · Prati di viale Principe
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4355523.00%2C607838.33%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-942,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4355523.00%2C607838.33%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4355523.00%2C607838.33%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-942,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4355523.00%2C607838.33%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Viale con due rotatorie a ovest, ampi prati, un piccolo rudere e la ferrovia obliqua. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1027,7 +1027,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## U2 · Campi di via Santa Rosa
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4355523.00%2C608255.00%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-525,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4355523.00%2C608255.00%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4355523.00%2C608255.00%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-525,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4355523.00%2C608255.00%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Prati divisi da siepi e filari, case raccolte a ovest e strada sul margine est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1037,7 +1037,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## V2 · Crati e prati di Sant’Umile
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4355523.00%2C608671.67%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-108,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4355523.00%2C608671.67%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4355523.00%2C608671.67%2C4355997.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-108,550,-6100,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4355760.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4355523.00%2C608671.67%2C4355997.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Fiume dall’acqua marrone fra gli alberi, grande prato e piazzale con cumuli di inerti a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1047,7 +1047,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## Q3 · Cantiere di via Londra
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4355123.00%2C606588.33%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2192,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4355123.00%2C606588.33%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4355123.00%2C606588.33%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2192,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4355123.00%2C606588.33%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Campi fra statale e autostrada, grandi sterri a est e palazzine bianche a sud-ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1057,7 +1057,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## R3 · Via Mosca
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4355123.00%2C607005.00%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1775,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4355123.00%2C607005.00%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4355123.00%2C607005.00%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1775,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4355123.00%2C607005.00%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Giostre e carovane di un luna park a est, case in linea e un cantiere a ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1067,7 +1067,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## S3 · Surdo e area del CNR
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4355123.00%2C607421.67%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1358,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4355123.00%2C607421.67%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4355123.00%2C607421.67%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1358,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4355123.00%2C607421.67%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Fascia alberata del torrente fra palazzi a corte, vasca circolare e parcheggi a sud-est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1077,7 +1077,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## T3 · Via Fratelli Salerno
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4355123.00%2C607838.33%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-942,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4355123.00%2C607838.33%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4355123.00%2C607838.33%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-942,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4355123.00%2C607838.33%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Grandi edifici con parcheggi accanto al viale, prato con ulivi a nord e case a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1087,7 +1087,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## U3 · Via Sant’Umile e ferrovia
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4355123.00%2C608255.00%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-525,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4355123.00%2C608255.00%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4355123.00%2C608255.00%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-525,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4355123.00%2C608255.00%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Binari e strada si incrociano accanto a un impianto elettrico, un recinto sterrato e filari. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1097,7 +1097,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## V3 · Anse del Crati
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4355123.00%2C608671.67%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-108,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4355123.00%2C608671.67%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4355123.00%2C608671.67%2C4355597.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-108,550,-5700,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4355360.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4355123.00%2C608671.67%2C4355597.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Il fiume serpeggia nel bosco fitto, con la curva di una pista sterrata a sud-est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1107,7 +1107,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## Q4 · Viale dei Giardini
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4354723.00%2C606588.33%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2192,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4354723.00%2C606588.33%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4354723.00%2C606588.33%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2192,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4354723.00%2C606588.33%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Palazzine bianche sfalsate, bosco lungo il torrente e autostrada che scavalca una strada alberata. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1117,7 +1117,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## R4 · Chiappetta Sport Village
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4354723.00%2C607005.00%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1775,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4354723.00%2C607005.00%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4354723.00%2C607005.00%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1775,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4354723.00%2C607005.00%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Parco lungo il torrente, campi da tennis, capannone a sei volte bianche e palazzine isolate. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1127,7 +1127,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## S4 · Via Don Minzoni
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4354723.00%2C607421.67%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1358,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4354723.00%2C607421.67%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4354723.00%2C607421.67%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1358,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4354723.00%2C607421.67%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Quattro palazzine gemelle dai tetti rossi, un grande capannone bruno e una gru di cantiere. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1137,7 +1137,7 @@ Quattro palazzine gemelle dai tetti rossi, un grande capannone bruno e una gru d
 
 ## T4 · Rotatorie di viale Principe
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4354723.00%2C607838.33%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-942,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4354723.00%2C607838.33%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4354723.00%2C607838.33%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-942,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4354723.00%2C607838.33%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Due rotatorie sul viale, campetti a ovest, prati a est e un deposito di materiali chiari. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1147,7 +1147,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## U4 · Piazzale di via Santa Chiara
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4354723.00%2C608255.00%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-525,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4354723.00%2C608255.00%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4354723.00%2C608255.00%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-525,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4354723.00%2C608255.00%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Ampio spiazzo sterrato e recintato, case lungo la strada, ferrovia in curva e bosco a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1157,7 +1157,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## V4 · La Duchessa Ricevimenti
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4354723.00%2C608671.67%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-108,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4354723.00%2C608671.67%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4354723.00%2C608671.67%2C4355197.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-108,550,-5300,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4354960.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4354723.00%2C608671.67%2C4355197.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Pista ovale sterrata, campi a filari, il Crati a ovest e un complesso con parcheggio a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1167,7 +1167,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## Q5 · Via Carlo Carrà
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4354323.00%2C606588.33%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2192,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4354323.00%2C606588.33%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4354323.00%2C606588.33%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2192,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4354323.00%2C606588.33%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Tetti in coppi e ville bianche lungo la via e le traverse, bosco fitto a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1177,7 +1177,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## R5 · Stadio Marco Lorenzon
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4354323.00%2C607005.00%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1775,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4354323.00%2C607005.00%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4354323.00%2C607005.00%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1775,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4354323.00%2C607005.00%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Due campi da calcio affiancati, autostrada a ovest, rotatoria a sud e isolati regolari a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1187,7 +1187,7 @@ Due campi da calcio affiancati, autostrada a ovest, rotatoria a sud e isolati re
 
 ## S5 · Sant’Antonio di Padova
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4354323.00%2C607421.67%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1358,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4354323.00%2C607421.67%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4354323.00%2C607421.67%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1358,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4354323.00%2C607421.67%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Isolati a corte, chiesa dal tetto verde a spioventi, parcheggi e piazza lastricata a sud. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1197,7 +1197,7 @@ Isolati a corte, chiesa dal tetto verde a spioventi, parcheggi e piazza lastrica
 
 ## T5 · Istituto tecnico Cosentino
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4354323.00%2C607838.33%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-942,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4354323.00%2C607838.33%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4354323.00%2C607838.33%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-942,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4354323.00%2C607838.33%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Lungo edificio scolastico obliquo con campetto, viale alberato al centro, case e campi a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1207,7 +1207,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## U5 · Case di via Santa Chiara
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4354323.00%2C608255.00%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-525,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4354323.00%2C608255.00%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4354323.00%2C608255.00%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-525,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4354323.00%2C608255.00%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Gruppi di case fra strada e ferrovia, campo arato a sud-ovest e bosco fitto a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1217,7 +1217,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## V5 · Provinciale Riva Destra Crati
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4354323.00%2C608671.67%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-108,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4354323.00%2C608671.67%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4354323.00%2C608671.67%2C4354797.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-108,550,-4900,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4354560.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4354323.00%2C608671.67%2C4354797.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Cumuli di sabbia e ghiaia fra capannoni, il fiume a ovest e la strada a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1227,7 +1227,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## Q6 · Via Benvenuto Cellini
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4353923.00%2C606588.33%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-2192,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4353923.00%2C606588.33%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606128.33%2C4353923.00%2C606588.33%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-2192,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606358.33%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606128.33%2C4353923.00%2C606588.33%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Bosco fitto al centro, case a schiera a sud-ovest e ville con piscine a sud-est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1237,7 +1237,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## R6 · Scuola elementare Stancati
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4353923.00%2C607005.00%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1775,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4353923.00%2C607005.00%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606545.00%2C4353923.00%2C607005.00%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1775,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=606775.00%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606545.00%2C4353923.00%2C607005.00%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Autostrada in diagonale, grandi coperture chiare e corpi curvi a est, ville e bosco a ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1247,7 +1247,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## S6 · Piazza della Libertà
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4353923.00%2C607421.67%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-1358,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4353923.00%2C607421.67%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=606961.67%2C4353923.00%2C607421.67%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-1358,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607191.67%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=606961.67%2C4353923.00%2C607421.67%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Strada curva a nord, palazzi fra viali alberati e centro commerciale con aiuola verde a sud-ovest. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1257,7 +1257,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## T6 · Ipercoop e viale Principe
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4353923.00%2C607838.33%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-942,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4353923.00%2C607838.33%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607378.33%2C4353923.00%2C607838.33%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-942,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=607608.33%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607378.33%2C4353923.00%2C607838.33%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Supermercato con pannelli solari e parcheggio, rotatoria sotto un cavalcavia, cantiere e vasche verdi. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1267,7 +1267,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## U6 · Parco acquatico Santa Chiara
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4353923.00%2C608255.00%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-525,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4353923.00%2C608255.00%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=607795.00%2C4353923.00%2C608255.00%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-525,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608025.00%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=607795.00%2C4353923.00%2C608255.00%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Grande vasca circolare verde, torrente alberato in diagonale, ferrovia e capannoni con mezzi in sosta. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
@@ -1277,7 +1277,7 @@ Nessun soggetto localizzato in questo settore.
 
 ## V6 · Eco centro di Vaglio Lise
 
-[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4353923.00%2C608671.67%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://carlolucibello.github.io/cosenza3d-play/?view=-108,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4353923.00%2C608671.67%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
+[Foto dall’alto](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=608211.67%2C4353923.00%2C608671.67%2C4354397.00&bboxSR=32633&imageSR=32633&size=1380%2C1422&format=jpg&f=image&transparent=false>) · [Gioco](https://www.cosenza3d.it/?view=-108,550,-4500,0,-90&hud=0) · [Vantor, 2025-10-10](<https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/identify?geometry=608441.67%2C4354160.00&geometryType=esriGeometryPoint&sr=32633&layers=all&tolerance=1&mapExtent=608211.67%2C4353923.00%2C608671.67%2C4354397.00&imageDisplay=1380%2C1422%2C96&returnGeometry=false&f=json>) · [↑ Griglia](#atlante-fotografico-di-cosenza)
 
 Il Crati nel bosco, lungo capannone presso i binari a ovest e coperture con pannelli a est. Risoluzione 0.34 m, accuratezza dichiarata 8.47 m.
 
