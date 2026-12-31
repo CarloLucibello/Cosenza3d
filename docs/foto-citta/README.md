@@ -94,7 +94,8 @@ Più punti fanno una media, utile per il centro di un rosone o per una linea che
 
 ```sh
 npm run posa -- --ritaglio chiesa-di-san-gaetano-cosenza-02,250,150,300,450   # un pezzo di foto con i pixel ai bordi
-npm run posa -- --muri 172,-120,20                                            # i muri attorno a un punto: sagoma, lato, metri, quote
+npm run posa -- --muri=172,-120,20                                            # i muri attorno a un punto: sagoma, lato, metri, quote
+npm run posa -- --proietta corso-accoccolata                                  # le sagome visibili sopra la foto di una coppia, con i loro ID
 npm run posa -- gaetano-prova                                                 # calcola e disegna, senza scrivere
 npm run posa -- gaetano-prova --scrivi                                        # salva le camere nel caso e nelle coppie di confronto
 ```
@@ -116,7 +117,7 @@ Il comando trova da dove sono state scattate una o più foto dello stesso posto 
 
 | Campo | Valori |
 |---|---|
-| `foto[].posa` | `fov` se la focale è nota, verticale in gradi. `occhio`, 1,6 m dal suolo se non indicato, `null` se ignoto. `centro: true` per le verticali raddrizzate |
+| `foto[].posa` | `fov` se la focale è nota, verticale in gradi. `occhio`, 1,6 m dal suolo se non indicato, `null` se ignoto. `centro: true` per le verticali raddrizzate al computer |
 | `muri` | `sagoma` e `lato`, oppure `da` e `a`. `gira` è di quanti gradi la sagoma può essere ruotata rispetto al muro vero |
 | `s`, metri da sinistra | Numero, `inizio`, `fine`, un nome comune a più punti sulla stessa verticale, o niente |
 | `y`, quota assoluta | Numero, `suolo`, `tetto` (il profilo LiDAR), un nome comune a più punti della stessa linea orizzontale, o niente |
@@ -127,6 +128,7 @@ Il comando trova da dove sono state scattate una o più foto dello stesso posto 
 - **Un punto senza `s` e senza `y`** visto da una sola foto non aiuta la posa, ma alla fine se ne legge la misura. Visto da due foto lega le due camere.
 - **Servono punti a profondità diverse.** Con un solo muro la distanza e la focale si confondono, e il comando avverte se un’altra posizione spiega quasi altrettanto bene la foto.
 - **Tieni fuori dal calcolo la gronda di un secondo edificio.** A San Gaetano le sole guide sul muro danno 4 px di scarto e sembrano perfette: la gronda del convento, tenuta fuori, cade a 2 m dal suo posto.
+- **Se le sagome non tornano fra loro la posa non esce.** In `corso-verso-kennedy`, con quattro muri dei due lati del Corso, lo scarto medio non scende sotto 7–16 px e la verifica cade a 1–2 m: le sagome vicine sono spostate l’una rispetto all’altra, come già visto a piazza Kennedy. Lì i metri restano «descritti a mano».
 - La posa è utilizzabile con almeno tre misure in più delle incognite, scarto medio sotto 8 px su 1.280, posizione entro 1 m e punti di verifica entro 0,5 m. Altrimenti il comando dice che cosa rivedere ed esce con codice 2.
 
 ### Prima e dopo una strada

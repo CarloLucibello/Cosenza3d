@@ -1,4 +1,4 @@
-// Usage: npm run posa -- <case> [--scrivi] | --muri x,z[,radius] | --ritaglio <photo>[,x,y,width,height]
+// Usage: npm run posa -- <case> [--scrivi] | --muri=x,z[,radius] | --ritaglio <photo>[,x,y,width,height] | --proietta <pair>
 // Measures where the photographs of a case were taken from, out of points marked by hand on walls of the city. Guide: docs/foto-citta/README.md
 import { existsSync, readFileSync } from 'node:fs'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -100,6 +100,36 @@ async function ritaglio(arg) {
   console.log(`${image.width}×${image.height}\n${file}`)
 }
 
+const dentro = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const [a, b] = ring[i], [d, e] = ring[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c } return c }
+
+/** The outlines of the walls of the city over a photograph, from the camera its pair has now: which footprint and side is which. */
+async function proietta(id) {
+  const coppia = JSON.parse(readFileSync(manifesto, 'utf8')).find(c => c.id === id)
+  if (!coppia) throw new Error('Coppia sconosciuta: ' + id)
+  const image = await loadImage(readFileSync(percorsoFoto(coppia.foto))), k = 1600 / Math.max(image.width, image.height), canvas = createCanvas(Math.round(image.width * k), Math.round(image.height * k)), ctx = canvas.getContext('2d')
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height)
+  const { edifici, ground } = citta(), { pose } = coppia.camera, view = ottica(coppia.camera, [canvas.width, canvas.height]), righe = []
+  ctx.font = 'bold 13px sans-serif'; ctx.lineWidth = 1.5; ctx.shadowColor = 'black'; ctx.shadowBlur = 3
+  for (const b of edifici) b.ring.forEach((p, i) => {
+    if (Math.hypot(p[0] - pose[0], p[1] - pose[2]) > 160 || b.party?.includes(i)) return
+    const muro = muroDi(b, i), piano = parete(muro), su = s => { const [x, , z] = piano.punto([s, 0]); return b.roof ? quotaTetto(b, [x, z]) : ground(x, z) + b.h }, giu = s => { const [x, , z] = piano.punto([s, 0]); return ground(x, z) }
+    if (piano.lunghezza < 2.5 || piano.coordinate(pose).out < .3) return
+    const poly = [[0, giu(0)], [0, su(0)], [piano.lunghezza, su(piano.lunghezza)], [piano.lunghezza, giu(piano.lunghezza)]].map(q => view.pixel(piano.punto(q)))
+    if (poly.includes(null) || !poly.some(([u, v]) => u > 0 && u < canvas.width && v > 0 && v < canvas.height) || Math.abs(poly[0][0] - poly[3][0]) < 14) return
+    // Only what the camera sees: the middle of the wall, near its top, with nothing before it.
+    const [mx, , mz] = piano.punto([piano.lunghezza / 2, 0], .3), visto = su(piano.lunghezza / 2) - 1
+    if (edifici.some(o => { if (o === b || Math.hypot(o.ring[0][0] - pose[0], o.ring[0][1] - pose[2]) > 220) return false; let vicino = false; for (let t = .02; t < .98 && !vicino; t += .02) { const [x, z] = [pose[0] + t * (mx - pose[0]), pose[2] + t * (mz - pose[2])]; vicino = dentro(o.ring, x, z) && (o.roof ? quotaTetto(o, [x, z]) : ground(x, z) + o.h) > pose[1] + t * (visto - pose[1]) } return vicino })) return
+    const n = righe.push({ n: righe.length, sagoma: b.id, lato: i, metri: +piano.lunghezza.toFixed(2), suolo: muro.basso, tetto: muro.alto, rilievo: b.source ?? '–', distanza: Math.round(Math.hypot((muro.da[0] + muro.a[0]) / 2 - pose[0], (muro.da[1] + muro.a[1]) / 2 - pose[2])) }) - 1
+    ctx.strokeStyle = ctx.fillStyle = `hsl(${n * 67 % 360} 100% 65%)`
+    ctx.beginPath(); poly.forEach((q, j) => j ? ctx.lineTo(...q) : ctx.moveTo(...q)); ctx.closePath(); ctx.stroke()
+    ctx.fillText(String(n), (poly[0][0] + poly[2][0]) / 2 - 6, Math.max(14, Math.min(canvas.height - 6, (poly[1][1] + poly[2][1]) / 2 + 16)))
+  })
+  await mkdir(uscita, { recursive: true })
+  const file = join(uscita, `proiezione-${id}.jpg`)
+  await writeFile(file, canvas.toBuffer('image/jpeg', 90))
+  console.table(righe); console.log(file)
+}
+
 function muriVicini(arg) {
   const [x, z, r = 25] = arg.split(',').map(Number), righe = []
   for (const b of citta().edifici) b.ring.forEach((p, i) => {
@@ -115,9 +145,10 @@ function muriVicini(arg) {
 export const riga = v => Array.isArray(v) ? '[' + v.map(riga).join(', ') + ']' : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, w]) => `${JSON.stringify(k)}: ${riga(w)}`).join(', ') + '}' : JSON.stringify(v)
 
 async function main() {
-  const { values, positionals } = parseArgs({ allowPositionals: true, options: { scrivi: { type: 'boolean' }, muri: { type: 'string' }, ritaglio: { type: 'string' } } })
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { proietta: { type: 'string' }, scrivi: { type: 'boolean' }, muri: { type: 'string' }, ritaglio: { type: 'string' } } })
   if (values.muri) return muriVicini(values.muri)
   if (values.ritaglio) return ritaglio(values.ritaglio)
+  if (values.proietta) return proietta(values.proietta)
   const [nome] = positionals, file = [nome, join(cartella, nome + '.json')].find(f => f && existsSync(f) && f.endsWith('.json'))
   if (!file) throw new Error('Indica un caso di docs/verifica-fronti/isolati/ o il percorso del suo JSON')
   const caso = JSON.parse(readFileSync(file, 'utf8')), r = risolviCaso(caso)

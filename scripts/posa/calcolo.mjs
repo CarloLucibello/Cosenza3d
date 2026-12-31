@@ -43,14 +43,14 @@ const LONTANO = 400
 function modello({ foto, muri, punti, suolo }) {
   const { nomi, chiave } = incognite(punti), girano = Object.keys(muri).filter(m => muri[m].gira)
   const usati = punti.filter(p => p.uso !== 'verifica')
-  const campi = f => ['x', 'y', 'z', 'azimut', 'inclinazione', 'roll', ...f.fov ? [] : ['fov'], ...f.centro ? ['cu', 'cv'] : []]
+  const campi = f => ['x', 'y', 'z', 'azimut', 'inclinazione', 'roll', ...f.fov ? [] : ['fov'], ...f.centro ? ['cv'] : []]
   const inizio = []
   let n = 0
   for (const f of foto) { inizio.push(n); n += campi(f).length }
   const base = n
   const camera = (q, i) => {
     const f = foto[i], k = inizio[i], libera = !f.fov, c = k + 6 + (libera ? 1 : 0)
-    return { pose: q.slice(k, k + 5), roll: q[k + 5], fov: libera ? Math.max(5, Math.min(130, q[k + 6])) : f.fov, ...f.centro && { centro: [q[c], q[c + 1]] } }
+    return { pose: q.slice(k, k + 5), roll: q[k + 5], fov: libera ? Math.max(5, Math.min(130, q[k + 6])) : f.fov, ...f.centro && { centro: [.5, q[c]] } }
   }
   const pareti = q => Object.fromEntries(Object.entries(muri).map(([m, muro]) => {
     const g = girano.indexOf(m)
@@ -68,9 +68,10 @@ function modello({ foto, muri, punti, suolo }) {
         out.push(...u ? [(u[0] - pixel[0]) / scala, (u[1] - pixel[1]) / scala] : [LONTANO, LONTANO])
       }
       const occhio = f.occhio === null ? 0 : (c.pose[1] - suolo(c.pose[0], c.pose[2]) - (f.occhio ?? 1.6)) / .25
-      out.push(occhio, c.roll / 3)
+      // Straightened verticals mean an image plane that stands upright.
+      out.push(occhio, c.roll / (f.centro ? 1 : 3))
+      if (f.centro) out.push(c.pose[4], 0)
       out.push(f.fov ? 0 : (c.fov - 52) / 25, f.centro ? (c.centro[1] - .5) / .5 : 0)
-      if (f.centro) out.push((c.centro[0] - .5) / .05, 0)
     })
     for (let g = 0; g < girano.length; g++) out.push(q[base + nomi.length + g] / muri[girano[g]].gira, 0)
     return out
@@ -79,7 +80,7 @@ function modello({ foto, muri, punti, suolo }) {
 }
 
 const costo = r => r.reduce((s, v) => { const a = Math.abs(v); return s + (a < 3 ? v * v : 6 * a - 9) }, 0)
-const passi = ({ foto, m }) => [...foto.flatMap(f => m.campi(f).map(c => c === 'cu' || c === 'cv' ? 1e-5 : 1e-3)), ...m.nomi.map(() => 1e-3), ...m.girano.map(() => 1e-3)]
+const passi = ({ foto, m }) => [...foto.flatMap(f => m.campi(f).map(c => c === 'cv' ? 1e-5 : 1e-3)), ...m.nomi.map(() => 1e-3), ...m.girano.map(() => 1e-3)]
 
 /** Cameras to start from: all around the wall with most points, looking at it, besides the one already known. */
 function partenze(f, { muri, punti, suolo }) {
@@ -101,7 +102,7 @@ function partenze(f, { muri, punti, suolo }) {
   return list
 }
 
-const vettore = (f, c, campi) => campi(f).map(k => ({ x: c.pose[0], y: c.pose[1], z: c.pose[2], azimut: c.pose[3], inclinazione: c.pose[4], roll: c.roll ?? 0, fov: c.fov, cu: c.centro?.[0] ?? .5, cv: c.centro?.[1] ?? .5 })[k])
+const vettore = (f, c, campi) => campi(f).map(k => ({ x: c.pose[0], y: c.pose[1], z: c.pose[2], azimut: c.pose[3], inclinazione: c.pose[4], roll: c.roll ?? 0, fov: c.fov, cv: c.centro?.[1] ?? .5 })[k])
 const normale = a => ((a % 360) + 360) % 360
 const lontane = (a, b) => Math.hypot(a.pose[0] - b.pose[0], a.pose[2] - b.pose[2])
 
@@ -114,7 +115,7 @@ function covarianza(q, residui, h) {
 
 /**
  * `foto`: id, size, and what is known of the camera: `fov` if the focal length is, `occhio` for the height above the ground (null if unknown),
- * `centro: true` when the verticals were straightened, `camera` to start from. `muri`: da, a and, if the footprint may be turned, `gira` in degrees.
+ * `centro: true` when the verticals were straightened, which moves the optical centre up or down, `camera` to start from. `muri`: da, a and, if the footprint may be turned, `gira` in degrees.
  */
 export function calcola({ foto, muri = {}, punti, suolo }) {
   for (const f of foto) {
