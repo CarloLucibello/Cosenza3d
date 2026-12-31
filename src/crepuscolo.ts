@@ -23,32 +23,59 @@ export type Hour={
 export const fullDay=28
 
 // By altitude of the sun, from the middle of the night to full day, which the caller supplies.
-const keys:[number,Hour][]=[
-  [-18,{sky:[.115,.185,.43],ground:[.082,.11,.21],zenith:[.0055,.012,.07],horizon:[.029,.032,.074],glow:[.029,.032,.074],rose:[.013,.018,.075],lit:[.04,.052,.105],shade:[.0125,.017,.058],
-    near:[.007,.011,.034],far:[.029,.03,.072],glare:[0,0,0],dusk:1,mirror:[.045,.075,.18]}],
-  [-12,{sky:[.14,.225,.51],ground:[.092,.12,.23],zenith:[.0065,.0145,.08],horizon:[.034,.036,.08],glow:[.05,.04,.075],rose:[.02,.024,.085],lit:[.038,.046,.095],shade:[.014,.018,.063],
-    near:[.011,.017,.052],far:[.03,.034,.082],glare:[.012,.006,.0],dusk:1,mirror:[.052,.086,.2]}],
-  [-7,{sky:[.18,.27,.56],ground:[.1,.115,.2],zenith:[.015,.043,.165],horizon:[.045,.072,.19],glow:[.46,.14,.04],rose:[.105,.06,.165],lit:[.2,.08,.1],shade:[.026,.036,.105],
-    near:[.02,.034,.09],far:[.05,.068,.155],glare:[.17,.055,.0],dusk:1,mirror:[.06,.085,.19]}],
-  [-3,{sky:[.38,.41,.74],ground:[.23,.18,.24],zenith:[.032,.085,.265],horizon:[.13,.145,.31],glow:[.84,.2,.03],rose:[.33,.115,.16],lit:[.8,.18,.09],shade:[.085,.085,.19],
-    near:[.05,.068,.15],far:[.125,.13,.24],glare:[.36,.11,.0],dusk:1,mirror:[.16,.17,.3]}],
-  [1,{sky:[.95,.79,1.08],ground:[.6,.38,.34],zenith:[.055,.125,.33],horizon:[.28,.25,.4],glow:[1.2,.28,.032],rose:[.62,.22,.135],lit:[1.25,.32,.1],shade:[.22,.165,.26],
-    near:[.1,.115,.2],far:[.27,.235,.32],glare:[.5,.17,.0],dusk:1,mirror:[.4,.33,.4]}],
-  [6,{sky:[1.55,1.24,1.42],ground:[1.2,.74,.5],zenith:[.095,.2,.47],horizon:[.42,.38,.48],glow:[1.32,.36,.055],rose:[.72,.35,.2],lit:[1.35,.5,.21],shade:[.4,.31,.39],
-    near:[.165,.19,.28],far:[.43,.37,.41],glare:[.62,.19,.0],dusk:1,mirror:[.74,.6,.56]}],
-  [13,{sky:[1.62,1.56,1.78],ground:[1.32,.95,.64],zenith:[.125,.27,.6],horizon:[.5,.52,.58],glow:[1.3,.5,.16],rose:[.66,.43,.35],lit:[1.25,.72,.42],shade:[.5,.48,.55],
-    near:[.2,.275,.39],far:[.53,.53,.56],glare:[.64,.27,.04],dusk:1,mirror:[.9,.83,.78]}],
-  [19,{sky:[1.6,1.7,2],ground:[1.29,1.02,.74],zenith:[.14,.31,.66],horizon:[.55,.6,.68],glow:[1.15,.7,.36],rose:[.55,.5,.5],lit:[1.05,.8,.6],shade:[.58,.58,.63],
-    near:[.208,.31,.435],far:[.54,.6,.665],glare:[.52,.29,.09],dusk:.95,mirror:[.96,.93,.9]}]
+const dark:[number,Hour][]=[
+  [-18,{sky:[.18,.285,.64],ground:[.13,.17,.32],zenith:[.0055,.012,.07],horizon:[.029,.032,.074],glow:[.029,.032,.074],rose:[.013,.018,.075],lit:[.04,.052,.105],shade:[.0125,.017,.058],
+    near:[.008,.013,.036],far:[.029,.031,.072],glare:[0,0,0],dusk:1,mirror:[.06,.1,.235]}],
+  [-12,{sky:[.215,.335,.73],ground:[.145,.185,.34],zenith:[.0065,.0145,.08],horizon:[.034,.037,.08],glow:[.05,.04,.075],rose:[.02,.024,.085],lit:[.038,.046,.095],shade:[.014,.018,.063],
+    near:[.012,.019,.054],far:[.031,.036,.082],glare:[.012,.006,.0],dusk:1,mirror:[.066,.11,.25]}]
+]
+const risen:[number,Hour]=[19,{sky:[1.6,1.7,2],ground:[1.29,1.02,.74],zenith:[.14,.31,.66],horizon:[.55,.6,.68],glow:[1.15,.7,.36],rose:[.55,.5,.5],lit:[1.05,.8,.6],shade:[.58,.58,.63],
+  near:[.208,.31,.435],far:[.54,.6,.665],glare:[.52,.29,.09],dusk:.95,mirror:[.96,.93,.9]}]
+// In the evening the air is warm and full of dust. A light with less green than red and blue turns walls and asphalt to mauve.
+const evening:[number,Hour][]=[...dark,
+  [-7,{sky:[.34,.46,.84],ground:[.2,.205,.3],zenith:[.015,.043,.165],horizon:[.05,.072,.175],glow:[.46,.15,.04],rose:[.12,.075,.14],lit:[.2,.085,.09],shade:[.028,.037,.1],
+    near:[.021,.036,.09],far:[.052,.07,.15],glare:[.17,.06,.0],dusk:1,mirror:[.07,.1,.21]}],
+  [-3,{sky:[.76,.8,1.16],ground:[.45,.38,.37],zenith:[.032,.085,.265],horizon:[.16,.165,.27],glow:[.84,.22,.03],rose:[.38,.16,.115],lit:[.8,.21,.08],shade:[.1,.092,.165],
+    near:[.056,.072,.14],far:[.15,.15,.23],glare:[.36,.12,.0],dusk:1,mirror:[.18,.19,.29]}],
+  [1,{sky:[1.2,1.14,1.2],ground:[.78,.56,.42],zenith:[.06,.135,.33],horizon:[.35,.32,.35],glow:[1.2,.32,.035],rose:[.72,.36,.15],lit:[1.3,.42,.12],shade:[.25,.205,.24],
+    near:[.115,.122,.18],far:[.33,.285,.3],glare:[.5,.19,.0],dusk:1,mirror:[.42,.37,.38]}],
+  [6,{sky:[1.5,1.39,1.36],ground:[1.22,.82,.52],zenith:[.097,.222,.46],horizon:[.5,.5,.5],glow:[1.32,.42,.06],rose:[.86,.54,.24],lit:[1.4,.6,.23],shade:[.44,.375,.37],
+    near:[.19,.2,.25],far:[.49,.455,.43],glare:[.62,.22,.0],dusk:1,mirror:[.77,.69,.63]}],
+  [13,{sky:[1.62,1.57,1.66],ground:[1.34,.98,.66],zenith:[.12,.285,.6],horizon:[.5,.56,.6],glow:[1.3,.57,.17],rose:[.78,.53,.31],lit:[1.3,.77,.42],shade:[.53,.5,.52],
+    near:[.205,.285,.38],far:[.53,.55,.56],glare:[.64,.28,.04],dusk:1,mirror:[.92,.86,.79]}],
+  risen
+]
+// The air of the dawn is cold and clean, with mist down in the valley.
+const morning:[number,Hour][]=[...dark,
+  [-7,{sky:[.31,.49,.92],ground:[.185,.21,.31],zenith:[.015,.05,.175],horizon:[.05,.09,.2],glow:[.4,.21,.1],rose:[.1,.11,.2],lit:[.18,.125,.13],shade:[.027,.042,.105],
+    near:[.021,.039,.095],far:[.053,.08,.165],glare:[.13,.06,.01],dusk:1,mirror:[.066,.11,.23]}],
+  [-3,{sky:[.68,.88,1.36],ground:[.42,.42,.46],zenith:[.035,.115,.3],horizon:[.15,.225,.37],glow:[.8,.38,.15],rose:[.32,.26,.27],lit:[.72,.4,.26],shade:[.09,.125,.2],
+    near:[.055,.086,.165],far:[.14,.19,.29],glare:[.3,.15,.04],dusk:1,mirror:[.165,.21,.33]}],
+  [1,{sky:[1.05,1.24,1.62],ground:[.74,.65,.57],zenith:[.06,.175,.41],horizon:[.3,.41,.55],glow:[1.12,.63,.3],rose:[.66,.48,.38],lit:[1.12,.66,.43],shade:[.24,.29,.38],
+    near:[.11,.165,.26],far:[.3,.375,.47],glare:[.4,.24,.08],dusk:1,mirror:[.42,.48,.59]}],
+  [6,{sky:[1.32,1.49,1.8],ground:[1.14,.96,.78],zenith:[.1,.255,.55],horizon:[.45,.57,.69],glow:[1.18,.74,.4],rose:[.78,.6,.47],lit:[1.12,.77,.55],shade:[.44,.49,.58],
+    near:[.17,.245,.36],far:[.45,.525,.61],glare:[.46,.28,.11],dusk:1,mirror:[.76,.81,.9]}],
+  [13,{sky:[1.48,1.64,1.96],ground:[1.27,1.03,.81],zenith:[.125,.295,.63],horizon:[.51,.6,.71],glow:[1.13,.79,.48],rose:[.66,.59,.54],lit:[1.1,.82,.62],shade:[.54,.56,.63],
+    near:[.195,.285,.41],far:[.52,.585,.665],glare:[.48,.29,.11],dusk:1,mirror:[.9,.91,.94]}],
+  risen
 ]
 
-/** Colours for an altitude of the sun in degrees, under `day`, the values that hold from `fullDay` upwards. */
-export function hourAt(altitude:number,day:Hour):Hour {
+const between=(from:Hour,to:Hour,t:number)=>Object.fromEntries(Object.entries(from).map(([name,x])=>{
+  const y=to[name as keyof Hour]
+  return [name,typeof x==='number'?x+((y as number)-x)*t:x.map((v,i)=>v+((y as Rgb)[i]-v)*t)]
+})) as unknown as Hour
+
+/** 1 in the morning, 0 in the afternoon. In winter the sun is low at noon too, and one light gives way to the other. */
+export const dawnAt=(hour:number)=>clamp((14-hour)/4,0,1)
+
+/** Colours for an altitude of the sun in degrees, under `day`, the values that hold from `fullDay` upwards. `dawn` says which end of the day it is. */
+export function hourAt(altitude:number,day:Hour,dawn=0):Hour {
   if (altitude>=fullDay) return day
-  const list:[number,Hour][]=[...keys,[fullDay,day]], after=Math.max(1,list.findIndex(([a])=>a>altitude))
-  const [[a,from],[b,to]]=[list[after-1],list[after]], t=clamp((altitude-a)/(b-a),0,1)
-  const between=(x:number|Rgb,y:number|Rgb)=>typeof x==='number'?x+((y as number)-x)*t:x.map((v,i)=>v+((y as Rgb)[i]-v)*t)
-  return Object.fromEntries(Object.entries(from).map(([name,value])=>[name,between(value,to[name as keyof Hour])])) as unknown as Hour
+  const along=(keys:[number,Hour][])=>{
+    const list:[number,Hour][]=[...keys,[fullDay,day]], after=Math.max(1,list.findIndex(([a])=>a>altitude)), [[a,from],[b,to]]=[list[after-1],list[after]]
+    return between(from,to,clamp((altitude-a)/(b-a),0,1))
+  }
+  return dawn===0?along(evening):dawn===1?along(morning):between(along(evening),along(morning),dawn)
 }
 
 // Hour, share of the windows and share of the shops with the light on.

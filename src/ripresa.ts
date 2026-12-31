@@ -188,7 +188,7 @@ const finish=/* glsl */`
       // The camera opens up. In the dark the eye loses the colours and leans to blue.
       rgb*=1.+.28*night;
       float dim=dot(rgb,vec3(.2126,.7152,.0722));
-      rgb=mix(rgb,dim*vec3(.5,.9,2.1),.7*night*(1.-smoothstep(.012,.1,dim)));
+      rgb=mix(rgb,dim*vec3(.56,.98,1.7),.62*night*(1.-smoothstep(.012,.1,dim)));
     }
     vec3 light=max(vec3(0.),rgb-mix(.003,.0008,night));
     float grey=max(dot(light,vec3(.2126,.7152,.0722)),1e-4);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { fullDay, hourAt } from '../src/crepuscolo.ts'
+import { dawnAt, fullDay, hourAt } from '../src/crepuscolo.ts'
 import { clockTime, hourOf, moonAt, readTime, sunAt } from '../src/sun.ts'
 
 const degrees=({altitude,bearing})=>[altitude,bearing].map(a=>a*180/Math.PI)
@@ -30,7 +30,7 @@ test('Fra un’ora e l’altra la luce non salta e di giorno resta quella piena'
   const full={...hourAt(12,{}),dusk:0,mirror:[1,1,1]}
   assert.equal(hourAt(fullDay,full),full)
   for (let h=0;h<24;h+=1/12) {
-    const [a,b]=[h,h+1/12].map(hour=>hourAt(degrees(sunAt(hour))[0],full))
+    const [a,b]=[h,h+1/12].map(hour=>hourAt(degrees(sunAt(hour))[0],full,dawnAt(hour)))
     for (const [name,value] of Object.entries(a)) [value].flat().forEach((v,i)=>{
       const change=Math.abs(v-[b[name]].flat()[i])
       assert.ok(change<.16,`${name} alle ${clockTime(h)}: ${change}`)

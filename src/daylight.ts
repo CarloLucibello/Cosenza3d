@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { awakeAt, fullDay, hourAt, type Hour } from './crepuscolo.ts'
+import { awakeAt, dawnAt, fullDay, hourAt, type Hour } from './crepuscolo.ts'
 import { awake, glowward, haze, night, skylight, sunward as direction } from './foschia.ts'
 import { moonAt, sunAt } from './sun.ts'
 import { compareInHardware, type Shade } from './ombre.ts'
@@ -76,7 +76,14 @@ const evening=/* glsl */`
     return bright*(1.-smoothstep(.3*size,size,length(off)))*min(1.,.004/(size*size));
   }
 
-  float puffs(vec3 photo) { return smoothstep(.72,.93,photo.r/max(photo.b,.02)); }
+  // The colours of the photograph come in blocks, which strong lights would show: they are read from a blur of it, and the outline from its light.
+  // Not from its smaller levels, which on the phone have larger blocks.
+  float puffs(vec2 at) {
+    vec2 a=vec2(5.2,2.1)/vec2(4096.,1024.), b=vec2(-2.1,5.2)/vec2(4096.,1024.);
+    vec3 blur=.25*(texture2D(clouds,at+a).rgb+texture2D(clouds,at-a).rgb+texture2D(clouds,at+b).rgb+texture2D(clouds,at-b).rgb);
+    float fine=texture2D(clouds,at).g/max(blur.g,.02)-1.;
+    return smoothstep(.72,.95,blur.r/max(blur.b,.02)+.7*fine);
+  }
 
   vec3 twilight(vec3 d,vec3 photo,float beam) {
     float up=max(d.y,0.), toward=clamp(.5+.5*dot(normalize(d.xz+1e-5),normalize(sun.xz+1e-5)),0.,1.);
@@ -85,16 +92,16 @@ const evening=/* glsl */`
     // By night the lamps of the city warm the air over it.
     vec3 low=mix(horizon,glow,side)+vec3(.022,.013,.003)*stars;
     vec3 sky=mix(mix(zenith,horizon,exp(-up*mix(4.6,8.5,stars))),glow*fire+rose*flush+zenith*(1.-fire-flush),side)+vec3(.022,.013,.003)*stars*exp(-up*13.);
-    float cloud=puffs(photo)*smoothstep(.0,.16,d.y), bright=smoothstep(.55,1.,photo.g);
+    float mask=puffs(coord), cloud=mask*smoothstep(.0,.16,d.y), bright=smoothstep(.55,1.,photo.g);
     // Lit from below while the sun is there: brightest where two degrees lower there is no cloud. At night the moon silvers them.
-    float belly=1.-.75*puffs(texture2D(clouds,coord-vec2(0.,.022)).rgb);
+    float belly=1.-.75*puffs(coord-vec2(0.,.022));
     vec3 puff=mix(cloudShade,cloudLit,mix((.1+.9*pow(toward,1.8))*mix(belly,1.-.4*bright,.25),(.25+.75*pow(1.-toward,2.))*bright,stars));
     // The sun turns to a disc that the eye can bear as it goes down.
     float gap=acos(min(beam,1.)), down=1.-smoothstep(.03,.25,sun.y);
     sky+=glow*(.22*pow(beam,60.)+.8*pow(beam,900.))*smoothstep(-.04,.02,sun.y);
     sky+=mix(vec3(2.6,2.2,1.5),vec3(2.2,1.15,.38),down)*(1.-smoothstep(.0085,.0085+max(.0015,1.5*fwidth(gap)),gap));
     if (stars>0. && d.y>.0) {
-      sky+=vec3(.8,.9,1.)*(starry(heavens*d)*stars*smoothstep(.02,.3,d.y)*2.2);
+      sky+=vec3(.8,.9,1.)*(1.-smoothstep(.02,.25,mask))*(starry(heavens*d)*stars*smoothstep(.02,.3,d.y)*2.2);
       // The moon, a little larger than the real one, with its seas.
       float off=acos(clamp(dot(d,moon),-1.,1.));
       vec3 disc=vec3(1.,.95,.84);
@@ -232,20 +239,23 @@ export function daylight(scene:THREE.Scene,mobile:boolean,panorama:THREE.Texture
     direction.copy(height>-4?glowward:tone.moon.value)
 
     // A camera would open up as the light falls, up to a point.
+    const dawn=dawnAt(hour), clean=dawn*(1-smoothstep(height,8,25))
     const exposure=(.714/Math.sin(Math.max(altitude,5/deg)))**.3
     if (height>-4) {
       // Low sun crosses more air: it is dimmer and warmer. Near the horizon the ray bends along with the air, and then the mountains hide it.
       const thickness=height>fullDay?1/Math.sin(altitude):1/(Math.sin(Math.max(0,altitude))+.50572*(Math.max(0,height)+6.07995)**-1.6364)
-      const path=thickness-reference
+      // The air of the morning takes less.
+      const path=(thickness-reference)*(1-.38*clean)
       sun.color.setRGB(...extinction.map((k,i)=>warm[i]*Math.exp(-k*path)) as [number,number,number])
-      sun.intensity=4.3*exposure*smoothstep(height,.5,5.5)
+      sun.intensity=4.3*exposure*smoothstep(height,.5,5.5)*(1-.3*clean)
     } else {
       sun.color.setRGB(.5,.7,1)
       sun.intensity=.32*smoothstep(-height,5.5,14)
     }
     day.sky=above.map(v=>2.2*exposure*v) as typeof blank
     day.ground=below.map(v=>2.2*exposure*v) as typeof blank
-    const now=hourAt(height,day)
+    const now=hourAt(height,day,dawn)
+    haze.hazeMist.value=.62*dawn*smoothstep(height,-9,-2)*(1-smoothstep(height,8,20))
     if (height>=fullDay) {
       air.color.setRGB(...above)
       air.groundColor.setRGB(...below)
