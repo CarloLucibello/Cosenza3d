@@ -10,6 +10,8 @@ export const mediana = list => { const v = [...list].sort((a, b) => a - b), n = 
 const lettere = piano => piano ? TIPI.piani : TIPI.terra
 export const vicina = (a, b) => a.piano === b.piano && Math.abs(a.s - b.s) < Math.max(.6, Math.min(a.larghezza ?? 1.2, b.larghezza ?? 1.2) / 2)
 export const ordina = list => list.sort((a, b) => a.piano - b.piano || a.s - b.s)
+// At centimetre precision, allow 2.60 m for the ground floor and 2.30 m above it.
+export const spazioPrimoPiano = ({ alto, basso }) => round(alto - basso) >= 4.9
 
 /** Wall → pixels of the original file, with the distances of the control points in pixels and in metres on the wall. */
 export function allineamento(scheda, foto) {

@@ -1,6 +1,6 @@
 // A wall seen in a photo: its four corners in pixels and its openings in metres. Pure functions, also for the page.
 import { applica, parete } from '../facciate/geometria.mjs'
-import { allineamento, candidati, colonne, mediana, ordina, stimaPiani } from '../facciate/scheda.mjs'
+import { allineamento, candidati, colonne, mediana, ordina, spazioPrimoPiano, stimaPiani } from '../facciate/scheda.mjs'
 
 export const TIPI = { W: 'Finestra', D: 'Portafinestra', B: 'Balcone', L: 'Loggia', V: 'Veranda' }
 const NOMI = ['terra', 'primo', 'secondo', 'terzo', 'quarto', 'quinto', 'sesto', 'settimo', 'ottavo', 'nono']
@@ -45,7 +45,7 @@ export function pianiUguali(muro, n) {
     nome: NOMI[i] ?? i + '°', da: round(i ? muro.basso + terra + (i - 1) * passo : muro.basso), a: round(i < n ? muro.basso + terra + i * passo : muro.alto),
   }))
 }
-export const pianiMassimi = muro => Math.max(1, Math.floor((muro.alto - muro.basso - 2.6) / 2.4))
+export const pianiMassimi = muro => spazioPrimoPiano(muro) ? Math.max(1, Math.floor((muro.alto - muro.basso - 2.6) / 2.4)) : 0
 
 /** One more opening at a point of the wall, as large as the others of its floor. */
 export function aggiungi(card, [s, y]) {
@@ -85,6 +85,13 @@ export function campate(aperture, lunghezza) {
 
 export const trovaApertura = (card, [s, y]) => card.aperture.find(a => Math.abs(s - a.s) < a.larghezza / 2 + .2 && y > a.basso - .2 && y < a.alto + .2)
 
+/** Never transplant a measured ground row to a different wall or a new set of bays. */
+export function conservaLettura(card, out) {
+  if (card.letturaBassa && ['sagoma', 'lato', 'muro', 'angoli', 'piani', 'aperture'].some(k => JSON.stringify(card[k]) !== JSON.stringify(out[k])))
+    out.letturaBassa = undefined
+  return out
+}
+
 /**
  * The card after the choices of whoever checks it: `angoli`, `piani` as a number, `lato` as { sagoma, lato, muro } and `ritocchi`,
  * points of the photo with the type an opening has there, null to remove it. The reading is made again only when the wall changes.
@@ -93,7 +100,7 @@ export function componi(card, { angoli = card.angoli, piani, lato, ritocchi = []
   let out = { ...card, ...lato, angoli }
   if (!angoliValidi(angoli)) throw Error('Angoli non validi')
   if (lato || angoli !== card.angoli) delete out.propostaBassa
-  const soloTerra = !lato && !piani && card.propostaBassa && !card.propostaBassa.pianiAlti
+  const soloTerra = !lato && !piani && (card.propostaBassa || card.letturaBassa) && card.piani.length === 1
   if (!soloTerra && (piani || lato || angoli !== card.angoli)) out = rileggi(out, oggetti, piani ? pianiUguali(out.muro, piani) : undefined)
   for (const { pixel, tipo } of ritocchi) {
     const m = applica(proiezione(out).inversa, pixel), trovata = trovaApertura(out, m)
@@ -101,11 +108,12 @@ export function componi(card, { angoli = card.angoli, piani, lato, ritocchi = []
     else if (!trovata) out = aggiungi(out, m)
     if (tipo) { const quale = trovata ?? trovaApertura(out, m); out = { ...out, aperture: out.aperture.map(a => a === quale ? { ...a, tipo } : a) } }
   }
-  return out
+  return conservaLettura(card, out)
 }
 
 /** What the game needs, in the format of public/data/prospetti.json. */
-export function prospettoDi({ muro, piani, aperture }) {
+export function prospettoDi({ muro, piani, aperture, letturaBassa }) {
+  if (letturaBassa) return letturaBassa.prospetto
   const floors = piani.length - 1, bays = campate(aperture, parete(muro).lunghezza)
   if (!aperture.length) return { floors }
   return {
@@ -119,7 +127,8 @@ export function impedimento(card) {
   const { muro, angoli, piani, aperture } = card
   if (!angoliValidi(angoli)) return 'Gli angoli del muro si incrociano.'
   const n = piani?.length - 1
-  if (n === 0) return 'Piani alti da determinare. Il solo piano terra non si può pubblicare.'
+  if (n === 0) return card.letturaBassa?.prospetto.floors === 0 && !spazioPrimoPiano(muro) && aperture?.length === 0 ?
+    null : 'Piani alti da determinare. Per il solo piano terra serve una lettura completa da due pose.'
   if (!(n >= 1 && n <= pianiMassimi(muro) && n <= 15)) return 'Numero di piani non plausibile per l’altezza del muro.'
   if (!Array.isArray(aperture) || aperture.some(a => !(a.piano >= 1 && a.piano <= n) || !(a.tipo in TIPI) || ![a.s, a.larghezza, a.basso, a.alto].every(Number.isFinite))) return 'Apertura non valida.'
   return campate(aperture, parete(muro).lunghezza).some(b => b.larghezza < .9) ? 'Due aperture sono troppo vicine.' : null

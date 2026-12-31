@@ -10,6 +10,7 @@ import { radice } from '../scripts/facciate/archivio.mjs'
 import { muroDi, quotaTetto, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
 import { avvia } from '../scripts/regia/server.mjs'
+import { provaPianoTerra } from './regia-bassi-browser.mjs'
 import { lettura, SAGOMA, SIZE } from './regia-lettore.mjs'
 import { CODICE, servizioFinto } from './regia-servizio.mjs'
 
@@ -399,5 +400,6 @@ async function prova(nome, opzioni) {
   }
 }
 try {
+  await provaPianoTerra(browser, catture)
   await Promise.all([prova('desktop', { viewport: { width: 1440, height: 880 } }), prova('telefono', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })])
 } finally { await browser.close() }

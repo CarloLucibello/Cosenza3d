@@ -120,11 +120,20 @@ Le misure salvate restano nella scheda locale. Un’incompatibilità blocca sia 
 
 ### Fronti bassi da verificare
 
-In **Muri**, la Regia disegna a tratteggio le aperture a terra confermate da due foto. Controlla che il contorno tocchi la base, la gronda e i due estremi del muro. Se sposti gli angoli o cambi lato, i tratteggi della misura iniziale spariscono. **Va bene** resta disattivato finché i piani alti sono da determinare. Se la foto mostra un piano in più, puoi indicarlo con **+** dove l’altezza lo consente. Altrimenti salta o scarta la proposta. Il piano terra resta al generatore.
+In **Muri** controlla che il contorno tocchi la base, la gronda e i due estremi del muro. Confronta le aperture a terra tratteggiate con la foto, da sinistra a destra. Ogni fronte basso richiede una decisione individuale.
+
+- **Due pose concordano.** Lo schema comprende anche il piano terra. Con **Va bene** salvi tutte le campate, anche quando il contatore dice **Solo piano terra**. Se il tratteggio o i tipi di apertura sono sbagliati, salta o scarta la lettura. Un ritocco annulla la misura a terra. Se c’è un primo piano puoi ancora correggerlo e approvarlo lasciando il piano terra al generatore. Per ripristinare la misura usa **Annulla ritocco**.
+- **Fronte basso da verificare.** Il tratteggio serve solo a orientarti. Puoi confermare o correggere i piani alti, il piano terra resta al generatore. **Va bene** resta disattivato finché il numero di piani è incerto. Se vedi un piano in più, usa **+** dove l’altezza lo consente.
+
+![Simulazione con una porta e una vetrina sul lato 04 di Loreto](volo/regia/lettura-bassa.png)
 
 La prova riguarda muri alti fra 2,40 e 9,50 m quando manca una lettura ordinaria. Richiede quote LiDAR, posa sicura, visuale libera e due foto allineate che comprendano il muro intero con un margine dell’1% del lato corto. Le stesse due viste devono confermare almeno due aperture, distanti fra loro almeno 2 m. I centri devono concordare entro 60 cm, con punteggio almeno 0,5 e senza dubbi su tipo, bordi o ostacoli. Almeno una porta, vetrina o serranda deve essere alta almeno 1,60 m e avere la soglia entro 55 cm dalla base.
 
-Per proporre un primo piano servono almeno due aperture alte, ben separate dal piano terra, allineate e compatibili con la gronda. Una finestra isolata lascia il conto in sospeso. Queste proposte richiedono sempre la verifica individuale. Le prove su [cinque lati di Loreto e via Misasi](../tests/serie-bassi.test.mjs) usano le sagome reali e aperture simulate.
+Per proporre un primo piano servono almeno due aperture alte, ben separate dal piano terra, allineate e compatibili con la gronda. Una finestra isolata lascia il conto in sospeso. La Regia ammette **Solo piano terra** esclusivamente sotto 4,90 m, la somma delle altezze minime usate per riconoscere il piano terra (2,60 m) e un primo piano (2,30 m). Con un muro più alto e nessuna finestra in alto il conto resta incerto.
+
+Per una lettura completa la Regia stima separatamente le pose di due scatti distinti, ad almeno 3 m fra loro e con un angolo di oltre 8° rispetto al centro del muro. Sono gli stessi requisiti della mappa **Dove scattare**. Entrambe devono individuare lo stesso lato libero da ostacoli. Riportando gli angoli del muro da una foto all’altra, in entrambi i sensi, lo scarto deve rientrare nella tolleranza della posa (0,5% del lato lungo arrotondato al pixel, almeno 3 pixel). Ogni campata deve avere la stessa apertura nelle due viste, per ciascun piano. La posizione, la larghezza e le quote devono concordare entro 30 cm, metà del margine per associare le aperture nelle proposte parziali.
+
+**Prova simulata.** Sui [cinque lati di Loreto e via Misasi](../tests/serie-bassi.test.mjs), con scatti distanti 3,20 m la Regia ricava senza ritocchi solo il piano terra per Loreto 04 e 05 e anche il primo per Loreto 08, Misasi 04 e 06. Con i punti di scatto più vicini della prova precedente tutti e cinque restano proposte parziali. Sagome e quote LiDAR sono reali. Pose, allineamenti e aperture sono simulati. Per misurare la riuscita sul posto occorre confrontare le letture iniziali con foto di verifica tenute da parte, registrando separatamente i ritocchi e l’approvazione.
 
 ## Che cosa fa da sola
 
@@ -162,7 +171,7 @@ Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo
 
 - **Una sola foto può ingannare.** Il programma può riconoscere il palazzo sbagliato e dichiararsi sicuro, soprattutto se il soggetto non è fra le sagome. Per questo legge solo foto legate a un palazzo o a un punto di scatto e ti mostra sempre il contorno. Guarda che gli angoli cadano sugli spigoli veri.
 - **Il catalogo web offre poco alla lettura.** Mostra quasi solo edifici con un modello dedicato. Nella prova del 30 dicembre 2026, 53 foto erano legate a un luogo noto. Hanno dato 16 muri, 3 dei quali leggibili. I muri nuovi verranno soprattutto dagli invii.
-- **Si leggono i piani alti.** Piano terra, colori, profondità di balconi e logge restano al generatore. Il tipo si corregge a mano.
+- **Il piano terra resta al generatore** salvo le letture complete dei [fronti bassi](#fronti-bassi-da-verificare). Correggi a mano il tipo di apertura ai piani alti. Colori e profondità di balconi e logge restano al generatore.
 - **Le foto senza posizione** si fermano finché non indichi il palazzo. Le trovi nella sezione **Foto**.
 
 ## Come è fatta
