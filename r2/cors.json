@@ -2,7 +2,7 @@
   "rules": [
     {
       "allowed": {
-        "origins": ["https://carlolucibello.github.io", "http://localhost:5173"],
+        "origins": ["https://www.cosenza3d.it", "https://cosenza3d.it", "https://carlolucibello.github.io", "http://localhost:5173"],
         "methods": ["GET", "PUT"],
         "headers": ["content-type"]
       },
