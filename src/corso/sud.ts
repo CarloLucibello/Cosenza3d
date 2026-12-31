@@ -544,14 +544,18 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'flat', color: '#7d7d78', attic: 0.7 },
   },
-  // ipotesi: come sopra
+  // C3D-78B7D206, foto 1–2. Il lato corto su via Piave ha balconi sopra le serrande.
   {
     name: 'Palazzo ovest (Corso) A3',
     ring: [[-345.6, -625.5], [-363.4, -618.7], [-355.7, -596.2], [-348.6, -599.0], [-337.8, -602.7]],
     ground: 4.6, floor: 3.67, floors: 2,
     look: { wall: '#d2c6ae', trim: '#ece4d2', base: '#c0b49c', shutters: '#5b4a3a', rail: 'iron', railColor: '#33302d' },
     sides: {
-      0: { rear: true },
+      0: {
+        wall: '#e1d7bc', base: '#cabca7', shutters: '#595751', railColor: '#393639', bands: true,
+        shops: 'SSGQ', shopOpenings: [2.28, 2.45, 2.62, 1.65], front: 2.92, boards: false, trade: 8,
+        rows: ['BWBB', 'WBBW'], rollers: ['0990', '9009'], head: 2.66, balconyOut: .7, brackets: true,
+      },
       1: { rear: true },
       2: { rear: true },
       3: { rear: true },
@@ -615,13 +619,17 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'flat', color: '#7c7f7e', attic: 0.5 },
   },
+  // C3D-78B7D206, foto 2. Due piani sul tratto basso prima del palazzo con balaustre.
   {
     name: 'Corpi interni e corte (ovest A) (corpo 2)',
     ring: [[-363.4, -618.7], [-388.78, -609.06], [-384.11, -596.27], [-358.88, -605.49]],
     ground: 4.5, floor: 3.23, floors: 2,
-    look: { wall: '#d6c8aa', trim: '#e8dfc9' },
+    look: { wall: '#dbceb4', trim: '#eee3cc', shutters: '#524839', rail: 'iron', brackets: true },
     sides: {
-      0: { rear: true },
+      0: {
+        shops: 'GQSSPS', shopOpenings: [2.4, 1.86, 2.26, 2.35, 1.55, 2.18], front: 3.16, boards: false, trade: 6,
+        rows: ['BBWBBW', 'BWWBWB'], rollers: ['009090', '099909'], balconyOut: .78, bands: 'continuous',
+      },
       1: { rear: true },
       2: { rear: true },
       3: { rear: true },
@@ -641,15 +649,21 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'flat', color: '#7c7f7e', attic: 0.5 },
   },
+  // C3D-434BA73C, foto 1–2. Quattro campate, tre piani sopra le botteghe.
   {
-    name: 'Corpi interni e corte (ovest A) (corpo 4)',
+    name: 'Palazzo con balaustre in via Piave',
     ring: [[-396.96, -590.64], [-383.95, -595.84], [-388.78, -609.06], [-401.87, -604.08]],
-    ground: 4.5, floor: 3.28, floors: 5,
-    look: { wall: '#d6c8aa', trim: '#e8dfc9' },
+    ground: 5.18, floor: 5.24, floors: 3,
+    look: { wall: '#d4c4a8', trim: '#c5baa4', base: '#b7ac97', shutters: '#616c60', shutterPanels: true, rail: 'stone', railColor: '#d4cbb8', bands: true },
     sides: {
       0: { rear: true },
-      1: { rear: true },
-      2: { rear: true },
+      1: { blank: true, wall: '#827a72' },
+      2: {
+        shops: 'PGSS', shopOpenings: [1.71, 2.22, 1.85, 2.03], front: 3.32, gate: '#486154', boards: false, trade: 11,
+        rows: ['BBBB', 'BBBB', 'WBBB'], bayWidths: [3.3, 3.62, 3.51, 3.58], openingWidths: [1.48, 1.47, 1.31, 1.26],
+        rollers: ['9909', '9090', '0099'], head: 3.16, pilasters: '#c5b49b', hood: true, balconyWidth: 2.74, balconyOut: .73,
+        storeys: [undefined, undefined, { balconyOut: .57 }],
+      },
       3: { rear: true },
     },
     roof: { kind: 'flat', color: '#7c7f7e', attic: 0.5 },
@@ -689,7 +703,7 @@ const palazzi: Block['palazzi'] = [
     sides: {
       0: { rear: true },
       1: { rear: true },
-      2: { rear: true },
+      2: { shops: 'S', shopOpenings: [2.77], rows: ['W'], front: 3.33, shutters: '#616056', boards: false, trade: 6 },
       3: { rear: true },
     },
     roof: { kind: 'flat', color: '#7c7f7e', attic: 0.5 },
@@ -753,17 +767,22 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.3, over: 0.5 },
   },
-  // ipotesi: ortofoto: tetti a padiglione in tegole
+  // C3D-78B7D206, foto 3–4. Ingresso ad arco accanto a Piave 46, balconi su tre mensole.
   {
     name: 'Palazzo ovest (Corso) B2',
     ring: [[-368.22, -632.04], [-376.55, -654.24], [-389.6, -649.3], [-381.3, -627]],
     ground: 4.6, floor: 3.91, floors: 2,
-    look: { wall: '#d9c9a4', trim: '#ece4cf' },
+    look: { wall: '#cabe9e', trim: '#e6d9bb', base: '#bfb6a2' },
     sides: {
       0: { rear: true },
       1: { rear: true },
       2: { rear: true },
-      3: { rear: true },
+      3: {
+        shops: 'SSQS', shopWidths: [3.34, 3.55, 3.91, 3.22], shopOpenings: [2.37, 2.49, 1.86, 2.16], front: 3.35, boards: false, trade: 12,
+        rows: ['BBBB'], bayWidths: [3.34, 3.55, 3.91, 3.22], openingWidths: [1.14, 1.23, 1.26, 1.29],
+        rollers: ['0000', '0000'], head: 2.68, frames: '#b7ac98', shutters: null, blind: '#8a7b65',
+        rail: 'iron', railColor: '#51504d', bands: 'continuous', balconyWidth: 2.35, balconyOut: .73,
+      },
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.7 },
   },
@@ -778,7 +797,12 @@ const palazzi: Block['palazzi'] = [
       2: { rear: true },
       3: { rear: true },
       4: { rear: true },
-      5: { rear: true },
+      5: {
+        wall: '#cfb3a8', base: '#b7afa2', trim: '#d7c8bb', blind: '#8c8176', shutters: null, bands: true,
+        shops: 'SSSS', shopOpenings: [2.93, 2.93, 2.93, 2.93], front: 3.45, boards: false, trade: 12,
+        rows: ['SSSSSS', 'CCWW', 'CCWW', 'WBBW'], head: 2.96, rail: 'horizontal', railColor: '#625653', balconyOut: .85,
+        storeys: [{}, { brick: true, wall: '#b99b91' }, { brick: true, wall: '#b99b91' }],
+      },
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.3, over: 0.7 },
   },
@@ -802,9 +826,15 @@ const palazzi: Block['palazzi'] = [
     ground: 4.6, floor: 3.56, floors: 2,
     look: { wall: '#d6b99a', trim: '#eadfc9' },
     sides: {
-      0: { rear: true },
-      1: { rear: true },
-      2: { rear: true },
+      0: { shops: 'GQG.PWP', rows: ['W.WW.WW'], bands: true, shutters: '#585a53', gate: '#766448', front: 2.99 },
+      1: {
+        shops: 'SSQSS', shopOpenings: [2.9, 2.33, 1.71, 2.5, 2.66], boards: false, trade: 4, front: 3.13,
+        rows: ['BBWBW'], shutters: '#4d504a', head: 2.72, balconyOut: .83, brackets: true, railColor: '#40342c',
+      },
+      2: {
+        shops: 'SSSQSSPS', boards: false, trade: 10, front: 3.16, rows: ['BBBBWBBB', 'BBBWBBBB'],
+        shutters: '#59554c', wall: '#d7c4a6', base: '#c9baa5', rail: 'iron', bands: true, brackets: true, balconyOut: .75,
+      },
       3: { rear: true },
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.12, over: 0.7 },
@@ -923,12 +953,19 @@ const palazzi: Block['palazzi'] = [
   {
     name: 'Corpi occidentali (ovest C)',
     ring: [[-408.9, -676.7], [-429.5, -669.0], [-420.4, -643.9], [-399.3, -652.0], [-401.6, -658.0], [-403.8, -657.0], [-404.8, -659.7], [-405.8, -659.3], [-407.2, -662.9], [-404.0, -664.0]],
-    ground: 4.8, floor: 3.03, floors: 4,
-    look: { wall: '#d4bc98', trim: '#e8dcc4' },
+    ground: 4.95, floor: 3.99, floors: 3,
+    look: { wall: '#e4dac7', trim: '#e1ddd1', base: '#cfc2a5', shutters: '#5e6057', shutterPanels: true, rail: 'iron', brackets: true, bands: true },
     sides: {
-      0: { rear: true },
-      1: { rear: true },
-      2: { rear: true },
+      0: {
+        shops: 'SSPSG', boards: false, trade: 4, front: 3.6,
+        rows: ['BBBBB'], head: 2.85, balconyOut: .75, rollers: ['90990', '90090', '00090'],
+      },
+      1: {
+        shops: 'SSQSSW', shopWidths: [5.55, 4.4, 4.3, 4.1, 4.15, 4.2], shopOpenings: [2.64, 2.42, 1.8, 2.52, 2.46, 1.24],
+        rows: ['BBBBBW'], bayWidths: [5.55, 4.4, 4.3, 4.1, 4.15, 4.2], head: 2.88, balconyOut: .75, balconyWidth: 2.28,
+        front: 3.55, boards: false, trade: 4, rustic: true, rollers: ['990990', '909900', '090900'],
+      },
+      2: { shops: 'WSQWP', rows: ['WWWBW'], boards: false, trade: 10, front: 2.96 },
       3: { rear: true },
       4: { rear: true },
       5: { rear: true },

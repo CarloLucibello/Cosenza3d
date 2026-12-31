@@ -37,7 +37,7 @@ Dove andare: [Corso Mazzini](volo/corso-mazzini.jpg) · [Piazza Duomo](volo/piaz
 
 Per una passeggiata serale su **Corso Mazzini**, cerca la casa rosa dai balconi in ferro e la tenda del Bulldog vicino a Viale Trieste. Prosegui verso nord oltre via Piave. All’altezza di via Livenza guarda la fascia di vetro azzurro della banca. Poco più avanti, ai lati di [via Isonzo](volo/corso-isonzo-dopo.jpg), trovi il portone ad arco fra le vetrine e la casa chiara con le persiane scure. Superata la libreria, cerca la lunetta in ferro del [civico 104](volo/corso-104-dopo.jpg). Di fronte, sopra i tavolini di Le Plaisir, due balconi girano l’angolo con via Adige.
 
-Da **via Isonzo** sali la scalinata dei Due Leoni fino ai tavolini del Foor Nada. Dopo il tramonto si accendono i fili di lampadine rosse.
+Da **via Piave** cammina verso via Monte Santo. Prima dell’incrocio cerca le balaustre in pietra sul lato sud e il [portone ad arco accanto al civico 46](volo/piave-portone-dopo.jpg) sul lato nord. Da **via Isonzo** sali la scalinata dei Due Leoni fino ai tavolini del Foor Nada. Dopo il tramonto si accendono i fili di lampadine rosse.
 
 ## Ora del giorno
 

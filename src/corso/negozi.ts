@@ -146,12 +146,12 @@ const blueShop: Draw = (g, w, h) => {
 export const clothes = ['#2b2c33', '#6b6a70', '#c9c4ba', '#7a2f33', '#39455a', '#b79f7d']
 const reds = ['#b3262b', '#d9d2c4', '#8c1f25', '#3a3c44', '#c8463f', '#6d6f76'], gifts = ['#b3262b', '#2f5d3c', '#d6b45e', '#e6ddcb', '#8c1f25']
 
-export function vetrine(group: THREE.Group, ground: Ground, mobile: boolean) {
+export function vetrine(group: THREE.Group, ground: Ground, mobile: boolean, pixels = mobile ? 128 : 256) {
   const glass = mobile ? -.02 : -.33
   /** Picture on a front, from s0 to s1 and from y0 to y1 metres over the street. */
   const picture = (w: Wall, key: string, s0: number, s1: number, y0: number, y1: number, out: number, draw: Draw, back: string | null = '#30343a', lit = false) => {
     const [x, y, z] = w.at((s0 + s1) / 2, out, (y0 + y1) / 2)
-    return poster(group, [x, z], w.n, y, s1 - s0, y1 - y0, 'corso-sud ' + key, back, draw, mobile ? 128 : 256, lit)
+    return poster(group, [x, z], w.n, y, s1 - s0, y1 - y0, 'corso-sud ' + key, back, draw, pixels, lit)
   }
   const threshold = (w: Wall, s: number) => { const [x, , z] = w.at(s, .3, 0); return Math.max(0, ground(x, z) - w.level + .04) + .02 }
   const window = (w: Wall, key: string, middle: number, width: number, top: number, look: Window, low = threshold(w, middle)) =>
