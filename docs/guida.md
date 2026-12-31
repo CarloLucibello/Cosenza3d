@@ -74,7 +74,9 @@ Le tue foto di palazzi, strade e piazze ci aiutano a ricostruire Cosenza in 3D. 
 
 Con **Torna al gioco** in alto riprendi il volo o la passeggiata dalla stessa inquadratura. Ritrovi anche l’ora, le etichette e i metri percorsi a piedi. Puoi tornare prima di inviare le foto o dopo la conferma.
 
-Tocca **Fotografa** e scatta. Basta una foto. Per un’altra angolazione scegli **Aggiungi uno scatto**. Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
+Tocca **Fotografa** e premi il pulsante bianco per ogni scatto. Basta una foto, ma puoi farne altre senza chiudere la fotocamera. Il contatore e la miniatura si aggiornano a ogni foto salvata. Con **Fine** rivedi le foto e puoi togliere quelle da scartare. Con **Scatta ancora** continui la stessa serie.
+
+Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
 
 Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di lato. Per una via o una piazza scatta da più punti e includi uno stesso edificio in due foto consecutive. Evita volti, targhe e interni privati.
 

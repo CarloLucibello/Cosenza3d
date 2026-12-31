@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { unzipSync, strFromU8 } from 'fflate'
 import { launch, launchProfile } from './browser.mjs'
+import { fakeCamera, frame } from '../tests/fotocamera-browser.mjs'
 
 const host = await preview({
   base: '/',
@@ -220,68 +221,53 @@ async function photoWalk(page, mobile) {
   assert.match(tips, /palazzo.*portone al\stetto/)
   assert.match(tips, /vie e piazze.*da più punti/)
   assert.equal(await page.locator('#photo-account').isVisible(), false)
-  const image = await page.evaluate(() => {
-    // Chromium can send an empty hardware reading while the test is driving the compass.
-    for (const type of ['deviceorientation', 'deviceorientationabsolute']) {
-      window.addEventListener(type, event => { if (event.isTrusted) event.stopImmediatePropagation() })
-    }
-    const canvas = document.createElement('canvas')
-    canvas.width = 480
-    canvas.height = 320
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#dbcb94'
-    ctx.fillRect(0, 0, 480, 320)
-    ctx.fillStyle = '#284950'
-    for (let x = 20; x < 450; x += 50) ctx.fillRect(x, 100, 25, 100)
-    navigator.mediaDevices.getUserMedia = async () => {
-      const stream = canvas.captureStream(10)
-      window.fakeCamera = stream
-      window.newFrame = i => {
-        ctx.fillStyle = 'rgb(' + i * 40 + ',65,90)'
-        ctx.fillRect(0, 0, 110, 110)
-      }
-      requestAnimationFrame(() => ctx.fillRect(0, 0, 2, 2))
-      return stream
-    }
-    return canvas.toDataURL('image/jpeg').split(',')[1]
-  })
+  const image = await page.evaluate(fakeCamera, true)
   await page.locator('#open-camera').click()
   await page.locator('#shutter:enabled').waitFor()
   await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
     { absolute: true, alpha: 90, beta: 100, gamma: 0 })))
   await page.locator('#shutter').click()
+  await page.locator('#camera-count', { hasText: '1 foto in bozza' }).waitFor()
+  await page.keyboard.press('Escape')
   await page.locator('#strip img').waitFor()
   assert.equal(await page.evaluate(() => window.fakeCamera.active), false)
   await page.locator('#discard').click()
   await page.locator('button[value=discard]').click()
   await page.locator('#pick-photos:enabled').waitFor()
   await page.evaluate(() => {
-    window.watching = false
     navigator.geolocation.watchPosition = success => {
-      window.watching = true
-      success({ timestamp: Date.now(), coords: { latitude: 39.30224, longitude: 16.25223, accuracy: 3 } })
+      window.fix = accuracy => success({ timestamp: Date.now(), coords: { latitude: 39.30224, longitude: 16.25223, accuracy } })
       return 42
     }
-    navigator.geolocation.clearWatch = () => { window.watching = false }
+    navigator.geolocation.clearWatch = () => { window.fix = null }
   })
+  await page.locator('#open-camera').click()
+  await page.locator('#shutter:enabled').waitFor()
   for (const [i, alpha, beta] of [[1, 90, 100], [2, 120, 80]]) {
-    await page.evaluate(i => window.newFrame(i), i)
-    await page.locator('#open-camera').click()
-    await page.locator('#shutter:enabled').waitFor()
-    await page.evaluate(({ alpha, beta }) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
-      { absolute: true, alpha, beta, gamma: 0 })), { alpha, beta })
-    await page.locator('#shutter').click()
-    await page.locator('#strip img').nth(i - 1).waitFor()
-    assert.equal(await page.locator('#strip img').count(), i)
-    assert.ok(await page.locator('#camera').isHidden())
-    assert.equal(await page.evaluate(() => window.watching || window.fakeCamera.active), false)
+    if (mobile && i === 2) await page.setViewportSize({ width: 844, height: 390 })
+    await frame(page, i)
+    await page.evaluate(({ i, alpha, beta }) => {
+      window.fix(i + 2)
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { absolute: true, alpha, beta, gamma: 0 }))
+    }, { i, alpha, beta })
+    if (mobile) await page.locator('#shutter').tap()
+    else await page.keyboard.press('Space')
+    await page.locator('#camera-count', { hasText: i + ' foto in bozza' }).waitFor()
+    assert.ok(await page.evaluate(() => window.fakeCamera.active && !!window.fix))
+    assert.ok(await page.locator('#camera-preview').evaluate(async img => { await img.decode(); return img.naturalWidth === 320 }))
   }
+  await page.getByRole('button', { name: 'Fine', exact: true }).click()
+  await page.locator('#strip img').nth(1).waitFor()
+  assert.equal(await page.locator('#strip img').count(), 2)
+  assert.ok(await page.locator('#camera').isHidden())
+  assert.equal(await page.evaluate(() => !!window.fix || window.fakeCamera.active), false)
+  if (mobile) await page.setViewportSize({ width: 390, height: 844 })
   const download = page.waitForEvent('download')
   await page.locator('#send').click()
   const archive = unzipSync(await readFile(await (await download).path()))
   const manifest = JSON.parse(strFromU8(archive[Object.keys(archive).find(file => file.endsWith('serie.json'))]))
   assert.equal(manifest.modo, 'libera')
-  assert.deepEqual(manifest.foto.map(f => [f.direzione, f.inclinazione, f.gps_precisione]), [[270, 10, 3], [240, -10, 3]])
+  assert.deepEqual(manifest.foto.map(f => [f.direzione, f.inclinazione, f.gps_precisione]), [[270, 10, 3], [240, -10, 4]])
   assert.ok(manifest.foto.every(f => f.istante && f.gps_origine === 'attuale'))
   for (const shot of manifest.foto) {
     const file = archive[manifest.id + '/' + shot.file]

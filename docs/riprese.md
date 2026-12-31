@@ -4,7 +4,7 @@ Usa la mappa di [Fotografa la città](../fotografa.html) per scegliere il luogo 
 
 ## Sul posto
 
-Con **Fotografa** fai una foto alla volta. Per continuare la serie scegli **Aggiungi uno scatto**. Fotografa dal marciapiede e abbassa il telefono agli attraversamenti.
+Apri **Fotografa** e premi il pulsante bianco a ogni nuova inquadratura. La fotocamera resta aperta e salva le foto nella stessa bozza. Tocca **Fine** per rivederle e **Scatta ancora** per continuare la serie. Fotografa dal marciapiede e abbassa il telefono agli attraversamenti.
 
 1. Fotografa prima tutto il fronte con luce diffusa. Includi base e tetto. Riprendi da entrambe le estremità per mostrare fianchi, rientri e sottobalconi.
 2. Usa la stessa ottica (1× sul telefono), senza zoom digitale e con esposizione stabile. Cammina lungo la facciata, facendo piccoli passi. Se nell’inquadratura entrano 5 m di muro, spostati di circa 1–1,25 m fra due foto. Mira al 75–80% di sovrapposizione sia nella serie generale sia nelle riprese ravvicinate.

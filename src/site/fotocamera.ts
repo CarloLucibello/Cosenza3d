@@ -1,4 +1,4 @@
-import { cameraAngles, type Fix } from './serie.ts'
+import { cameraAngles, maxShots, type Fix } from './serie.ts'
 
 export type Capture = {
   file: File
@@ -6,7 +6,13 @@ export type Capture = {
   pitch?: number
   direction: number | null
   fix?: Fix
-  warning?: string
+}
+
+type CameraSession = {
+  fix: () => Fix | undefined
+  stopGps: () => void
+  draft: () => { count: number; preview?: string; checkOnly?: boolean }
+  save: (shot: Capture) => Promise<void>
 }
 
 export function quality(luma: Uint8Array, width: number) {
@@ -49,30 +55,40 @@ function still(video: HTMLVideoElement) {
   }, 'image/jpeg', .94))
 }
 
-function orientationPermissions() {
+async function cameraStream() {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Fotocamera non disponibile. Apri il sito in HTTPS o usa la galleria.')
   const sensor = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> }
   void sensor?.requestPermission?.().catch(() => {})
+  return navigator.mediaDevices.getUserMedia({
+    video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false,
+  }).catch(() => { throw new Error('Non posso aprire la fotocamera. Controlla i permessi o usa la galleria.') })
 }
 
-export async function openCamera(count: number, checkOnly: boolean, fix: () => Fix | undefined): Promise<Capture | undefined> {
+export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
   const dialog = document.querySelector<HTMLDialogElement>('#camera')!
   const video = document.querySelector<HTMLVideoElement>('#finder')!
   const shutter = document.querySelector<HTMLButtonElement>('#shutter')!
-  document.getElementById('camera-count')!.textContent = (checkOnly ? 'Verifica privata · ' : '') + 'Foto ' + (count + 1)
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Fotocamera non disponibile. Apri il sito in HTTPS o usa la galleria.')
-  orientationPermissions()
-  const stream = await navigator.mediaDevices.getUserMedia({
-    video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false,
-  }).catch(() => { throw new Error('Non posso aprire la fotocamera. Controlla i permessi o usa la galleria.') })
-  const track = stream.getVideoTracks()[0]
-  const zoom = (track.getCapabilities?.() as { zoom?: { min: number; max: number } })?.zoom
-  if (zoom && zoom.min <= 1 && zoom.max >= 1) {
-    await track.applyConstraints({ advanced: [{ zoom: 1 } as MediaTrackConstraintSet] }).catch(() => {})
-  }
-  let angles: { pitch?: number; direction: number | null } = { direction: null }
-  let absolute = false
+  const stop = document.getElementById('stop-camera')!
+  const counter = document.getElementById('camera-count')!
+  const preview = document.querySelector<HTMLImageElement>('#camera-preview')!
+  const tip = document.getElementById('camera-tip')!
+  const advice = tip.textContent
   const sensors = new AbortController()
   const { signal } = sensors
+  let stream: MediaStream | undefined
+  let angles: { pitch?: number; direction: number | null } = { direction: null }
+  let absolute = false
+  let saving: Promise<void> | undefined
+  let notice: string | undefined
+
+  function showDraft() {
+    const { count, checkOnly, preview: url } = draft()
+    counter.textContent = (checkOnly ? 'Verifica privata · ' : '') + count + ' foto in bozza'
+    preview.hidden = !url
+    if (url) preview.src = url
+    stop.textContent = count ? 'Fine' : 'Annulla'
+    return count
+  }
 
   function orient(event: Event) {
     const e = event as DeviceOrientationEvent & { webkitCompassHeading?: number }
@@ -82,35 +98,69 @@ export async function openCamera(count: number, checkOnly: boolean, fix: () => F
     angles = cameraAngles(e.alpha, e.beta, e.gamma, absolute, compass !== undefined && compass >= 0 ? compass : undefined)
   }
 
+  async function shoot(finish: () => void) {
+    shutter.disabled = true
+    stop.textContent = 'Fine'
+    tip.textContent = 'Salvataggio…'
+    try {
+      const { pitch, direction } = angles
+      const warning = sample(video) || (pitch !== undefined && Math.abs(pitch) > 60 ? 'Controlla l’inquadratura.' : undefined)
+      await save({ instant: new Date().toISOString(), fix: fix(), pitch, direction, file: await still(video) })
+      notice = warning
+    } catch (error) {
+      notice = error instanceof Error ? error.message : 'Scatto non riuscito. Riprova.'
+    }
+    if (signal.aborted) return
+    if (showDraft() >= maxShots) {
+      notice = 'Limite di ' + maxShots + ' foto per bozza raggiunto.'
+      return finish()
+    }
+    tip.textContent = notice || advice
+    shutter.disabled = false
+    shutter.focus()
+  }
+
   try {
-    const taken = await new Promise<boolean>((resolve, reject) => {
-      const cancel = () => resolve(false)
+    stream = await cameraStream()
+    const track = stream.getVideoTracks()[0]
+    const zoom = (track.getCapabilities?.() as { zoom?: { min: number; max: number } })?.zoom
+    if (zoom && zoom.min <= 1 && zoom.max >= 1) {
+      await track.applyConstraints({ advanced: [{ zoom: 1 } as MediaTrackConstraintSet] }).catch(() => {})
+    }
+    if (document.hidden || track.readyState === 'ended') return
+    video.srcObject = stream
+    await new Promise<void>((resolve, reject) => {
+      const finish = () => resolve()
       window.addEventListener('deviceorientation', orient, { signal })
       window.addEventListener('deviceorientationabsolute', orient, { signal })
-      window.addEventListener('pagehide', cancel, { signal })
-      document.addEventListener('visibilitychange', () => { if (document.hidden) cancel() }, { signal })
-      track.onended = cancel
-      dialog.oncancel = cancel
-      document.getElementById('stop-camera')!.onclick = cancel
+      window.addEventListener('pagehide', finish, { signal })
+      document.addEventListener('visibilitychange', () => { if (document.hidden) finish() }, { signal })
+      track.addEventListener('ended', finish, { signal })
+      dialog.addEventListener('cancel', finish, { signal })
+      stop.addEventListener('click', finish, { signal })
+      shutter.addEventListener('click', () => {
+        if (!shutter.disabled) saving = shoot(finish)
+      }, { signal })
+      showDraft()
       shutter.disabled = true
-      shutter.onclick = () => resolve(true)
       dialog.showModal()
-      video.srcObject = stream
       video.play().then(() => {
-        if (document.hidden) return cancel()
+        if (document.hidden) return finish()
         if (signal.aborted) return
         shutter.disabled = false
         shutter.focus()
       }, () => reject(new Error('Video non disponibile. Riprova o usa la galleria.')))
     })
-    if (!taken) return
-    const { pitch, direction } = angles
-    const warning = sample(video) || (pitch !== undefined && Math.abs(pitch) > 60 ? 'Controlla l’inquadratura.' : undefined)
-    return { instant: new Date().toISOString(), fix: fix(), pitch, direction, warning, file: await still(video) }
   } finally {
     sensors.abort()
-    stream.getTracks().forEach(track => track.stop())
+    stream?.getTracks().forEach(track => track.stop())
+    stopGps()
     video.srcObject = null
     dialog.close()
+    preview.removeAttribute('src')
+    tip.textContent = advice
   }
+  // Fine can arrive between drawing the frame and committing it to the draft.
+  await saving
+  return notice
 }

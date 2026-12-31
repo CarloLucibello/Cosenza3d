@@ -210,6 +210,13 @@ function areaNeeds({ x, z, width, depth, visteDaTerra }: Sector) {
   return views + missing
 }
 
+function thumbnail(id: string) {
+  const photo = photos.get(id)
+  if (!photo) return
+  if (!urls.has(id)) urls.set(id, URL.createObjectURL(photo.preview ?? photo.review))
+  return urls.get(id)!
+}
+
 function render() {
   const current = group()
   const locked = !allowed(), frozen = !!draft.started
@@ -232,7 +239,7 @@ function render() {
   camera.hidden = galleryDraft
   gallery.hidden = hasPhotos && !galleryDraft
   gallery.querySelector('span')!.textContent = galleryDraft ? 'Aggiungi altre foto' : 'Carica dalla galleria'
-  camera.querySelector('span')!.textContent = hasPhotos ? 'Aggiungi uno scatto' : 'Fotografa'
+  camera.querySelector('span')!.textContent = hasPhotos ? 'Scatta ancora' : 'Fotografa'
   el('kicker').textContent = hasPhotos ? (galleryDraft ? 'Galleria' : 'Fotocamera') + ' · ' + photoCount + ' foto' : 'Cosenza · Raccolta fotografica'
   el('capture-title').textContent = locked ? 'Bozza privata' : missing ? 'Dove hai scattato?'
     : hasPhotos ? 'Le tue foto' : 'Fotografa la città'
@@ -257,14 +264,13 @@ function render() {
     el('group-label').textContent = (totalGroups > 1 ? 'Serie ' + (index + 1) + ' di ' + totalGroups + ' · ' : '')
       + count + ' foto' + (current.checkOnly ? ' · Riservate alla verifica' : '') + (noDate ? ' · Data ignota' : '')
     current.shots.forEach(({ id }, i) => {
-      const photo = photos.get(id)
-      if (!photo) return
-      if (!urls.has(id)) urls.set(id, URL.createObjectURL(photo.preview ?? photo.review))
+      const url = thumbnail(id)
+      if (!url) return
       const item = document.createElement('button')
       item.disabled = busy || frozen
       item.setAttribute('aria-label', frozen ? 'Foto ' + (i + 1) : 'Rimuovi foto ' + (i + 1))
       const image = new Image()
-      image.src = urls.get(id)!
+      image.src = url
       image.alt = ''
       const cross = document.createElement('span')
       cross.textContent = '×'
@@ -410,7 +416,7 @@ async function add(file: File, live?: Capture) {
     photo.north = ''
   }
   const shot: Shot = { id: crypto.randomUUID(), fingerprint, pitch: live?.pitch, accuracy: live?.fix?.accuracy }
-  const previous = draft.groups
+  const previous = draft.groups, previousSave = pending
   photos.set(shot.id, photo)
   if (live) {
     const current: Series = group() ?? {
@@ -433,9 +439,16 @@ async function add(file: File, live?: Capture) {
     await save({ id: shot.id, photo })
   } catch {
     draft.groups = previous
+    pending = previousSave
     photos.delete(shot.id)
     throw new Error('Bozza non salvata. Controlla l’account e lo spazio disponibile.')
   }
+}
+
+function cameraDraft() {
+  const current = group()
+  const last = current?.shots.at(-1)
+  return { count: total(), checkOnly: current?.checkOnly, preview: last && thumbnail(last.id) }
 }
 
 async function take() {
@@ -445,10 +458,8 @@ async function take() {
   render()
   try {
     locate(!selection && !group())
-    const live = await openCamera(total(), group()?.checkOnly === true, locationFix).finally(stopGps)
-    if (!live) return
-    await add(live.file, live)
-    if (live.warning) message(live.warning, true)
+    const notice = await openCamera({ fix: locationFix, stopGps, draft: cameraDraft, save: live => add(live.file, live) })
+    if (notice) message(notice, true)
   } catch (error) { failure(error) }
   finally {
     busy = false
