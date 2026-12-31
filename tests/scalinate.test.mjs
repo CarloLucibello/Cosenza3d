@@ -22,6 +22,12 @@ test('Una rampa regolare diventa una scala regolare, da muro a muro dove i muri 
   }
 })
 
+test('Un gradino non sporge dove il terreno cade di lato e non resta isolato sul piano',()=>{
+  const bank={...libero,ground:(x,z)=>100-.3*z-(x>.6?2:0)}
+  for (const {low,high} of gradini([[[0,0],[0,-10]],2],bank)) assert.ok([...low,...high].every(([x])=>x<.8))
+  assert.deepEqual(gradini([[[0,0],[0,-30]],2],{...libero,ground:(x,z)=>100-.03*z}),[])
+})
+
 test('Nel centro storico ogni gradino si sale a piedi e poggia sul terreno',()=>{
   const {styles}=json('marciapiedi')
   let count=0

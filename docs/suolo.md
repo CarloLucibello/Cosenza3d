@@ -76,8 +76,8 @@ uv run --script scripts/marciapiedi.py --fondi   # riscrive soltanto `surfaces` 
 
 Le 123 vie a gradini di OpenStreetMap, 2,2 km in tutto, erano righe dipinte su un piano inclinato. Ora [`src/scalinate.ts`](../src/scalinate.ts) costruisce i gradini lungo l’asse della via.
 
-- L’alzata è di circa 16,5 cm e la pedata segue la pendenza del terreno, fino a 2,2 m nei gradoni. Dove il terreno è quasi piano restano le lastre.
-- La scala arriva ai muri entro 2,6 m, altrimenti è larga quanto la via, 2 m se OpenStreetMap non lo dice.
+- L’alzata è di circa 16,5 cm e la pedata segue la pendenza del terreno, fino a 2,2 m nei gradoni. Dove il terreno è quasi piano, sulla carreggiata che la via incontra e nelle salite sotto il metro restano le lastre.
+- La scala arriva ai muri entro 2,6 m, altrimenti è larga quanto la via, 2 m se OpenStreetMap non lo dice. Si stringe dove il terreno di lato è più basso di 60 cm.
 - Si sale a piedi: ogni gradino è una pedata come quelle degli [accessi](accessi.md), alta al massimo 36 cm. Dove c’è già una scala modellata, un marciapiede o la passeggiata guidata i gradini si interrompono.
 - Forma e quote sono stimate dal terreno. Mancano corrimano, pianerottoli e i ciottoli delle pedate che si vedono in `vicoli-gradonata` e negli Archi di Sambiasi.
 
