@@ -38,5 +38,5 @@ for voce in database/raccolta-*.dump eliminate/*; do
   if [[ $giorno =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && $giorno < $limite ]]; then rm -rf -- "$voce"; fi
 done
 
-gh variable set RACCOLTA_ULTIMO_BACKUP --repo CarloLucibello/Cosenza3d --body "$(date -u +%FT%TZ)"
+gh variable set RACCOLTA_ULTIMO_BACKUP --repo CarloLucibello/cosenza3d-play --body "$(date -u +%FT%TZ)"
 echo "Copia completata: $(find foto -type f | wc -l) file di foto, $(du -sh . | cut -f1) in tutto."

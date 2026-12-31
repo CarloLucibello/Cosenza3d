@@ -132,7 +132,7 @@ A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applic
 
 ## 5. Accendere e spegnere la raccolta
 
-Carica prima l’informativa, perché senza la build si ferma. La chiave pubblicabile è in **Project Settings → API Keys**. Indirizzo e chiave vanno in entrambi i repository: in quello pubblico per la build, qui per la Regia e per **Controlla la raccolta**.
+Carica prima l’informativa, perché senza la build si ferma. La chiave pubblicabile è in **Project Settings → API Keys**. Indirizzo e chiave vanno in entrambi i repository: in quello pubblico per la build e per **Controlla la raccolta**, qui per la Regia.
 
 ```sh
 gh variable set -f docs/informativa.env -R CarloLucibello/cosenza3d-play
@@ -141,7 +141,7 @@ for repo in CarloLucibello/cosenza3d-play CarloLucibello/Cosenza3d; do
   gh variable set VITE_SUPABASE_PUBLISHABLE_KEY -R $repo --body 'sb_publishable_…'
 done
 gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play -f forza=true
-gh workflow run controlla-raccolta.yml --ref main
+gh workflow run controlla-raccolta.yml -R CarloLucibello/cosenza3d-play
 ```
 
 Prima di invitare qualcuno prova l’accesso con un indirizzo Gmail e uno di un altro servizio, controllando lo spam. Poi segui il [collaudo sui telefoni](raccolta.md#collaudo-su-android-iphone-e-servizi-online).
@@ -150,6 +150,6 @@ Per spegnerla esegui `gh variable delete VITE_SUPABASE_URL -R CarloLucibello/cos
 
 ## 6. Controllo automatico
 
-Ogni sei ore **Controlla la raccolta** interroga il database e la funzione. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. Finché la raccolta è spenta non fa nulla.
+Ogni sei ore il workflow **Controlla la raccolta** di `cosenza3d-play`, dove le Actions sono gratuite, interroga il database e la funzione e riprova gli avvisi non partiti. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. I log sono pubblici e dicono solo se i servizi rispondono: per il motivo esegui `node scripts/raccolta/controlla.mjs` in locale con le stesse variabili. Finché la raccolta è spenta non fa nulla.
 
 Nei repository pubblici, come `cosenza3d-play` e questo se lo diventa, GitHub disattiva i workflow programmati dopo 60 giorni senza attività. Si riattivano dalla scheda **Actions**.
