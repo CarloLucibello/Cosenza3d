@@ -9,7 +9,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 | Accesso | Codice via email, poi [Google e Facebook](#google-e-facebook) | Anche la verifica del marchio su Google |
 | Iscrizioni | Aperte | Aperte, con il [controllo anti-bot](#controllo-anti-bot) alla richiesta del codice |
 | Informativa | [Bozza](informativa.env) da confermare | Testo riletto da una persona esperta |
-| Backup | Facoltativo, ogni notte su un computer sempre acceso | Attivo, su un disco cifrato |
+| Backup | Copia giornaliera del database | Protezione anche dei file delle foto |
 | Traffico | GitHub Pages ha un limite indicativo di [100 GB al mese](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), circa 5.600 avvii da telefono o 3.400 da computer | Decidere se serve un altro servizio |
 
 ## 1. Preparare l’accesso
@@ -62,57 +62,63 @@ Senza un controllo, un programma può chiedere codici a ripetizione e consumare 
 
 ## 2. Attivare il backup giornaliero
 
-[copia-giornaliera.sh](../scripts/raccolta/copia-giornaliera.sh) salva il database, poi allinea la copia di `originali/` e `revisione/`. Prima di attivarlo aggiungi all’informativa dove stanno le copie e per quanto vi restano i dati cancellati. Se il computer appartiene a un ente, verifica di poterlo usare. Le istruzioni sono per Ubuntu, con il repository in `~/Git/Cosenza3d` e `gh` già autenticato.
+[La copia giornaliera](../scripts/raccolta/copia-giornaliera.sh) può salvare il database da solo o includere anche i file privati su R2. Indica prima nell’[informativa](#4-confermare-linformativa) dove conservi le copie e per quanto tempo. Se il computer appartiene a un ente, verifica di poterlo usare. Per la prova qui sotto servono Ubuntu, il repository in `~/Git/Cosenza3d`, `gh` autenticato e un client PostgreSQL almeno della versione del server.
 
-1. Installa gli strumenti con `sudo apt install postgresql-client rclone`.
-2. In Cloudflare crea un token R2 separato, con permesso **Object Read only** limitato a `cosenza3d-foto`.
-3. In `~/.pg_service.conf` descrivi la connessione. Host e utente sono in **Connect → Session pooler** su Supabase. Scrivi la password in `~/.pgpass`, nella forma `host:5432:postgres:utente:password`.
+### Solo database
 
-   ```ini
-   [cosenza-raccolta]
-   host=<host del pooler>
-   port=5432
-   user=postgres.<codice-progetto>
-   dbname=postgres
-   sslmode=require
+1. Installa `postgresql-client` e `gnupg`. Con la CLI Supabase 3.8.0 già autenticata puoi usare il codice del progetto. La CLI prepara la connessione temporanea per [pg_dump](https://supabase.com/docs/reference/cli/introduction#supabase-db-dump). Lo script legge solo i cinque parametri di connessione dal risultato di `--dry-run` e si ferma se il formato cambia. Evita il log dei comandi con `set -x`.
+2. Genera una volta la chiave per GnuPG. Conservala anche in un gestore di segreti separato dal computer. Il file `backup.cred` è legato all’utente e alla macchina. Da solo non basta per recuperare i dati dopo la perdita del disco.
+
+   ```sh
+   umask 077
+   mkdir -p ~/.config/cosenza3d
+   chiave=~/.config/cosenza3d/backup.cred
+   test -e "$chiave" || head -c 36 /dev/urandom | base64 | systemd-creds encrypt --user --name=cosenza3d-backup - "$chiave"
    ```
 
-4. Crea `~/.config/cosenza3d/backup.env`. Scegli una cartella fuori dal repository.
+3. In `~/.config/cosenza3d/backup.env` usa percorsi assoluti. Tieni copie e chiave fuori dal repository.
 
    ```sh
    BACKUP_CARTELLA=/home/<utente>/backup/cosenza3d
-   PGSERVICE=cosenza-raccolta
-   R2_ENDPOINT=https://<account-id>.eu.r2.cloudflarestorage.com
-   R2_BUCKET=cosenza3d-foto
-   R2_ACCESS_KEY_ID=<token di sola lettura>
-   R2_SECRET_ACCESS_KEY=<segreto>
+   BACKUP_FOTO=0
+   BACKUP_SUPABASE_REF=<codice-progetto>
+   BACKUP_CHIAVE=/home/<utente>/.config/cosenza3d/backup.cred
    ```
 
-5. Proteggi i file, attiva la copia delle 4:30 ed eseguine subito una.
+   Puoi sostituire `BACKUP_SUPABASE_REF` con `PGSERVICE=cosenza-raccolta`. Descrivi il servizio in `~/.pg_service.conf` con host e utente del **Session pooler** di Supabase, `port=5432`, `dbname=postgres` e `sslmode=require`. Inserisci la password in `~/.pgpass` con permessi 600. Su un volume cifrato puoi omettere `BACKUP_CHIAVE` per tenere il formato `.dump` leggibile direttamente da `pg_restore`.
 
-   ```sh
-   chmod 600 ~/.pgpass ~/.config/cosenza3d/backup.env
-   mkdir -p ~/.config/systemd/user
-   cp scripts/raccolta/cosenza3d-backup.* ~/.config/systemd/user/
-   systemctl --user daemon-reload
-   systemctl --user enable --now cosenza3d-backup.timer
-   systemctl --user start cosenza3d-backup.service
-   journalctl --user -u cosenza3d-backup.service -n 20
-   ```
+### Aggiungere i file delle foto
 
-   Se il servizio deve partire anche senza una sessione aperta, esegui una volta `loginctl enable-linger`.
+Installa `rclone`, prepara un volume cifrato e crea un token R2 **Object Read only** limitato a `cosenza3d-foto`. Aggiorna l’informativa anche per le foto. Sostituisci `BACKUP_FOTO=0` con queste righe.
 
-| Cartella | Contenuto |
-|---|---|
-| `database/` | Un dump per ogni copia |
-| `foto/` | Le foto presenti nel bucket |
-| `eliminate/<data>/` | Le foto tolte dal bucket dopo la copia precedente |
+```sh
+BACKUP_FOTO=1
+R2_ENDPOINT=https://<account-id>.eu.r2.cloudflarestorage.com
+R2_BUCKET=cosenza3d-foto
+R2_ACCESS_KEY_ID=<token di sola lettura>
+R2_SECRET_ACCESS_KEY=<segreto>
+```
 
-Dump e foto eliminate restano 30 giorni. La pulizia avviene solo dopo una copia riuscita. Se dal bucket mancano più di 100 file per cartella la copia si ferma, perché può essere un errore. Se la cancellazione è voluta, ripeti la copia con `BACKUP_MAX_ELIMINAZIONI` più alto.
+Senza `BACKUP_FOTO` resta attiva la copia completa, come per le installazioni precedenti. Se manca una credenziale R2 la copia completa fallisce. Con `BACKUP_FOTO=0` le cartelle `foto/` ed `eliminate/` già esistenti restano intatte, anche durante la pulizia. La cifratura con GnuPG riguarda solo il database.
 
-I file sono leggibili solo dal tuo utente, ma senza un disco cifrato chi ha accesso fisico al computer può leggerli.
+### Avvio e controllo
 
-Per il database segui [Backup e ripristino](raccolta.md#backup-e-ripristino). Per riportare le foto in un bucket nuovo configura in rclone un remoto `nuovo` con un token di scrittura, poi esegui `rclone copy <cartella>/foto nuovo:<bucket>`.
+```sh
+chmod 600 ~/.config/cosenza3d/backup.env
+mkdir -p ~/.config/systemd/user
+cp scripts/raccolta/cosenza3d-backup.* ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user start cosenza3d-backup.service
+journalctl --user -u cosenza3d-backup.service -n 20
+gh variable get RACCOLTA_ULTIMO_BACKUP -R CarloLucibello/cosenza3d-play
+systemctl --user enable --now cosenza3d-backup.timer
+```
+
+Il timer parte alle 4:30 locali e recupera un giro saltato a computer spento. Per eseguirlo anche senza una sessione aperta usa `loginctl enable-linger`. Per fermarlo usa `systemctl --user disable --now cosenza3d-backup.timer`.
+
+Ogni dump in `database/` passa per `pg_restore`, che ne legge tutto il contenuto dopo l’eventuale decifratura. Con R2 si sincronizzano poi `foto/originali/` e `foto/revisione/`, spostando i file rimossi dal bucket in `eliminate/<data>/`. Se mancano più di 100 file per cartella il giro si ferma. Se la cancellazione è voluta, riprova con `BACKUP_MAX_ELIMINAZIONI` più alto.
+
+Dopo una copia riuscita si eliminano i dump automatici più vecchi di 30 giorni. Per le copie complete la stessa scadenza vale anche per le cartelle in `eliminate/`. Su GitHub si registra solo la data UTC in `RACCOLTA_ULTIMO_BACKUP` per il [controllo automatico](#6-controllo-automatico). La data da sola non indica se sono incluse le foto. Per provare il [ripristino](raccolta.md#backup-e-ripristino) usa un database vuoto di prova. Per le foto configura in rclone un remoto `nuovo` con un token di scrittura ed esegui `rclone copy <cartella>/foto nuovo:<bucket>`.
 
 ## 3. Aggiornare i servizi online
 
@@ -124,7 +130,7 @@ A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applic
 
 [informativa.env](informativa.env) contiene i quattro testi richiesti dalla build. È una bozza: il titolare deve confermare che descriva ciò che avviene davvero.
 
-- **Copie di sicurezza.** Il testo non ne parla e non promette che esistano. Va integrato se attivi il [backup](#2-attivare-il-backup-giornaliero).
+- **Copie di sicurezza.** La bozza descrive la [copia cifrata del solo database](#2-attivare-il-backup-giornaliero). Adattala se includi le foto, se cambia la conservazione o se la copia viene disattivata.
 - **Volti e targhe.** Il testo promette che non compaiono nel gioco. L’oscuramento è ancora manuale.
 - **Revoca del consenso.** Il testo promette di togliere le foto dall’archivio e dal gioco. La gestione dei dati personali resta distinta dalla scelta di [CC0](../privacy.html#cc0) per le nuove foto ordinarie. [Procedura di cancellazione](raccolta.md#che-cosa-contiene-il-database)
 - **Durata.** La pagina dice che foto, originali e segnalazioni si conservano a tempo indeterminato, finché servono al progetto o ne viene chiesta la cancellazione.
@@ -149,6 +155,8 @@ Prima di invitare qualcuno prova l’accesso con un indirizzo Gmail e uno di un 
 Per spegnerla esegui `gh variable delete VITE_SUPABASE_URL -R CarloLucibello/cosenza3d-play`, lo stesso senza `-R` per questo repository, e ripubblica. Il sito torna alla scheda scaricabile e i dati restano in archivio.
 
 ## 6. Controllo automatico
+
+Con la raccolta attiva, `scripts/raccolta/controlla.mjs` segnala errore anche se `RACCOLTA_ULTIMO_BACKUP` manca o contiene una data illeggibile o futura. Controlla il servizio su arrakis e ripeti il backup prima di rilanciare il controllo.
 
 Ogni sei ore il workflow **Controlla la raccolta** di `cosenza3d-play`, dove le Actions sono gratuite, interroga il database e la funzione e riprova gli avvisi non partiti. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. I log sono pubblici e dicono solo se i servizi rispondono: per il motivo esegui `node scripts/raccolta/controlla.mjs` in locale con le stesse variabili. Finché la raccolta è spenta non fa nulla.
 

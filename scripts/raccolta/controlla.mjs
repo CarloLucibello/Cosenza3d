@@ -33,16 +33,21 @@ async function answers(name, path, expected) {
 
 function backupIsRecent() {
   if (!backup) {
-    console.log('::warning::Backup: nessuna copia registrata.')
-    return true
+    console.log('::error::Backup: nessuna copia registrata.')
+    return false
   }
-  const hours = (Date.now() - Date.parse(backup)) / 3_600_000
-  if (hours <= maxHours) {
-    console.log(`Backup: ${Math.round(hours)} ore fa`)
-    return true
+  const date = new Date(backup)
+  const hours = (Date.now() - date.getTime()) / 3_600_000
+  if (!Number.isFinite(hours) || hours < 0 || date.toISOString() !== backup.replace(/(T\d\d:\d\d:\d\d)Z$/, '$1.000Z')) {
+    console.log('::error::Backup: data non valida o futura.')
+    return false
   }
-  console.log(`::error::Backup: l’ultima copia riuscita è del ${backup}.`)
-  return false
+  if (hours > maxHours) {
+    console.log(`::error::Backup: l’ultima copia riuscita è del ${backup}.`)
+    return false
+  }
+  console.log(`Backup: ${Math.round(hours)} ore fa`)
+  return true
 }
 
 const results = [

@@ -276,7 +276,21 @@ PGSERVICE=cosenza-ripristino pg_restore --exit-on-error --single-transaction \
   --data-only --no-owner --no-acl --dbname=postgres /percorso/backup/raccolta-AAAA-MM-GG.dump
 ```
 
-Controlla profili, schede, conteggi, identità e revisori. Nell’ambiente recuperato riconfigura SMTP e OAuth, collega la copia del bucket e prova un nuovo accesso e la lettura di una foto. Chi aveva una sessione deve accedere di nuovo. Abbiamo verificato il ripristino del database su un secondo stack locale con account, foto e utilizzi fittizi. [Guida Supabase al ripristino](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+Per una copia cifrata `.dump.gpg` usa invece Bash sul computer del backup. Verifica prima l’intero file e poi passa il dump a `pg_restore`. Su un altro computer sostituisci il corpo della funzione con `gpg --decrypt "$file"` e inserisci la chiave conservata separatamente alla richiesta di GnuPG.
+
+```bash
+set -eo pipefail
+file=/percorso/backup/database/raccolta-AAAA-MM-GG-043000.dump.gpg
+decifra() {
+  gpg --batch --pinentry-mode loopback --no-symkey-cache --passphrase-fd 3 --decrypt "$file" \
+    3< <(systemd-creds decrypt --user --name=cosenza3d-backup ~/.config/cosenza3d/backup.cred -)
+}
+decifra | pg_restore --exit-on-error --file=/dev/null
+decifra | PGSERVICE=cosenza-ripristino pg_restore --exit-on-error --single-transaction \
+  --data-only --no-owner --no-acl --dbname=postgres
+```
+
+Riapplica le cancellazioni prima di riattivare il servizio. Controlla profili, schede, conteggi, identità e revisori. Nell’ambiente recuperato riconfigura SMTP e OAuth, collega la copia del bucket e prova un nuovo accesso e la lettura di una foto. Chi aveva una sessione deve accedere di nuovo. Abbiamo verificato il ripristino del database su un secondo stack locale con account, foto e utilizzi fittizi. [Guida Supabase al ripristino](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
 
 ## Attivare la raccolta sul sito pubblico
 
