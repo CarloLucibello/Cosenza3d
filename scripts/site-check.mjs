@@ -197,7 +197,10 @@ async function photoWalk(page, mobile) {
   await page.context().clearPermissions()
   await page.goto(new URL('fotografa.html', url).href)
   await page.locator('#photo-map[data-ready]').waitFor()
-  assert.equal(await page.locator('[aria-pressed=true]').textContent(), 'Libera')
+  assert.equal(await page.getByRole('group', { name: 'Modo di scatto' }).count(), 0)
+  const tips = await page.locator('#photo-tips').innerText()
+  assert.match(tips, /palazzo.*portone al\stetto/)
+  assert.match(tips, /vie e piazze.*da più punti/)
   assert.equal(await page.locator('#photo-account').isVisible(), false)
   const image = await page.evaluate(() => {
     // Chromium can send an empty hardware reading while the test is driving the compass.
@@ -235,39 +238,31 @@ async function photoWalk(page, mobile) {
   await page.locator('button[value=discard]').click()
   await page.locator('#pick-photos:enabled').waitFor()
   await page.evaluate(() => {
+    window.watching = false
     navigator.geolocation.watchPosition = success => {
-      const timestamp = Date.now()
-      window.setPoint = (i, speed) => success({
-        timestamp: timestamp - 3000 + 3000 * i,
-        coords: { latitude: 39.30224 + .000027 * i, longitude: 16.25223, accuracy: 3, speed },
-      })
-      window.setPoint(0, 0)
+      window.watching = true
+      success({ timestamp: Date.now(), coords: { latitude: 39.30224, longitude: 16.25223, accuracy: 3 } })
       return 42
     }
-    navigator.geolocation.clearWatch = () => { window.setPoint = null }
+    navigator.geolocation.clearWatch = () => { window.watching = false }
   })
-  await page.locator('[data-mode=palazzo]').click()
-  await page.locator('#open-camera').click()
-  await page.locator('#shutter:enabled').waitFor()
-  await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
-    { absolute: true, alpha: 90, beta: 100, gamma: 0 })))
-  await page.locator('#shutter').click()
-  await page.locator('#camera-mode', { hasText: '1 / 4' }).waitFor()
-  await page.evaluate(() => {
-    window.newFrame(1)
-    window.setPoint(1, 0)
-    window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
-      { absolute: true, alpha: 120, beta: 80, gamma: 0 }))
-  })
-  await page.locator('#camera-mode', { hasText: '2 / 4' }).waitFor({ timeout: 6000 })
-  assert.equal(await page.locator('#angles .taken').count(), 2)
-  await page.locator('#stop-camera').click()
-  assert.equal(await page.evaluate(() => window.setPoint), null)
-  const guided = page.waitForEvent('download')
+  for (const [i, alpha, beta] of [[1, 90, 100], [2, 120, 80]]) {
+    await page.evaluate(i => window.newFrame(i), i)
+    await page.locator('#open-camera').click()
+    await page.locator('#shutter:enabled').waitFor()
+    await page.evaluate(({ alpha, beta }) => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
+      { absolute: true, alpha, beta, gamma: 0 })), { alpha, beta })
+    await page.locator('#shutter').click()
+    await page.locator('#strip img').nth(i - 1).waitFor()
+    assert.equal(await page.locator('#strip img').count(), i)
+    assert.ok(await page.locator('#camera').isHidden())
+    assert.equal(await page.evaluate(() => window.watching || window.fakeCamera.active), false)
+  }
+  const download = page.waitForEvent('download')
   await page.locator('#send').click()
-  const archive = unzipSync(await readFile(await (await guided).path()))
+  const archive = unzipSync(await readFile(await (await download).path()))
   const manifest = JSON.parse(strFromU8(archive[Object.keys(archive).find(file => file.endsWith('serie.json'))]))
-  assert.equal(manifest.modo, 'palazzo')
+  assert.equal(manifest.modo, 'libera')
   assert.deepEqual(manifest.foto.map(f => [f.direzione, f.inclinazione, f.gps_precisione]), [[270, 10, 3], [240, -10, 3]])
   assert.ok(manifest.foto.every(f => f.istante && f.gps_origine === 'attuale'))
   for (const shot of manifest.foto) {
@@ -282,7 +277,7 @@ async function photoWalk(page, mobile) {
   await page.locator('#gallery').setInputFiles([one, { ...one, name: 'copia.jpg' }, { ...one, name: 'due.jpg', buffer: withExif(jpeg) }])
   await page.locator('#capture-status', { hasText: 'già presente' }).waitFor()
   assert.match(await page.locator('#group-label').textContent(), /Serie 2 di 2/)
-  assert.match(await page.locator('#capture-title').textContent(), /Quale palazzo/)
+  assert.equal(await page.locator('#capture-title').textContent(), 'Dove hai scattato?')
   await page.reload()
   await page.locator('#photo-map[data-ready]').waitFor()
   await page.locator('#next').click()
