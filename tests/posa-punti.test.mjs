@@ -56,3 +56,10 @@ test('Una sagoma ruotata rispetto al muro vero si ritrova solo se lo si chiede',
 test('Con troppi pochi vincoli il calcolo si ferma', () => {
   assert.throws(() => calcola({ foto: foto(), muri, punti: spigoli.slice(4, 6), suolo }), /pochi punti/)
 })
+
+test('Con le verticali raddrizzate si trova di quanto è spostato il centro ottico', () => {
+  const vera = { pose: [2, 101.6, 26, 14, 0], roll: 0, fov: 40, centro: [.5, .68] }, vedi = (muro, s, y) => ({ una: ottica(vera, size).pixel(parete(muri[muro]).punto([s, y])) })
+  const punti = [['fronte', 0, 100], ['fronte', 18, 100], ['fronte', 0, 112], ['fronte', 18, 112], ['fianco', 14, 100], ['casa', 12, 100], ['casa', 12, 107]].filter(([m]) => m !== 'fianco').map(([muro, s, y], i) => ({ nome: 'p' + i, muro, s, y, pixel: vedi(muro, s, y) }))
+  const [c] = calcola({ foto: [{ id: 'una', size, fov: 40, centro: true }], muri, punti, suolo }).camere
+  assert.ok(distanza(c, vera) < .3 && Math.abs(c.centro[1] - .68) < .02 && Math.abs(c.pose[4]) < .5, JSON.stringify(c))
+})

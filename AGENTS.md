@@ -107,7 +107,7 @@ I numeri civici della mappa sono in `public/data/civici.json`, con i nomi di `vi
 
 Le file di stalli sono descritte in `public/data/stalli.json` e disegnate sul terreno. [Stalli](docs/stalli.md)
 
-Dopo una modifica a strade, edifici, terreno o fiumi rigenera i marciapiedi con `uv run --script scripts/marciapiedi.py`. [Marciapiedi](docs/marciapiedi.md)
+Dopo una modifica a strade, edifici, terreno o fiumi rigenera i marciapiedi con `uv run --script scripts/marciapiedi.py`. Il fondo delle strade in pietra sta in `scripts/fondi_rilievi.json`: dopo averlo cambiato basta `--fondi`. [Marciapiedi](docs/marciapiedi.md) · [Strade in pietra](docs/suolo.md#strade-in-pietra)
 
 Dopo i marciapiedi, o quando cambiano strade, case o fiumi, rigenera le classi del suolo con `uv run --script scripts/suolo-classi.py`, e le mappe di dettaglio con `uv run --script scripts/suolo-dettagli.py`. [Suolo](docs/suolo.md)
 

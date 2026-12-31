@@ -40,6 +40,7 @@ float gHeight=0.;
 float gTurf=0.;
 float gConcrete=0.;
 float gAsphalt=0.;
+float gPaved=0.;
 float groundByte(ivec2 c) {
   c=clamp(c,ivec2(0),groundCells-1);
   // The picture runs from north to south, the texture from south to north.
@@ -112,6 +113,7 @@ vec3 groundFar(vec2 p, out float luma, float dist) {
   gTurf=dot(share,step(128.,raw));
   gConcrete=dot(share,step(2.5,kind)*(1.-step(3.5,kind)));
   gAsphalt=dot(share,step(.5,kind)*(1.-step(1.5,kind)));
+  gPaved=dot(share,1.-step(3.5,kind));
   return color;
 }
 #endif
@@ -157,6 +159,7 @@ vec3 groundNear(vec2 p, out float luma, float dist) {
   gTurf=dot(share,flag);
   gConcrete=dot(share,step(2.5,kind)*(1.-step(3.5,kind)));
   gAsphalt=dot(share,step(.5,kind)*(1.-step(1.5,kind)));
+  gPaved=dot(share,1.-step(3.5,kind));
   // Where a wall meets the ground: a strip of earth and weeds along its foot.
   float away=mix(mix(wall.x,wall.y,f.x),mix(wall.z,wall.w,f.x),f.y);
   float foot=(1.-smoothstep(.12,.62,away+(nb-.5)*.55))*smoothstep(-.4,.05,away)*(1.-smoothstep(40.,80.,dist));
@@ -256,8 +259,8 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
       ${laneShader}
       ${streets?rimShader:''}
       ${streets?(mobile?'#define GROUND_PHONE\n':'')+classShader:''}
-      ${streets?streetShader:''}
       ${streets?squareShader:''}
+      ${streets?streetShader:''}
       ` + shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
       ${layered}
       {
@@ -288,7 +291,7 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
         diffuseColor.rgb=distantLanes(diffuseColor.rgb,vGround,dist,rim,${streets?'1.':'0.'});
       }`)
-    if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+roadFlat+(mobile?'':groundBump))
+    if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+roadFlat+squareNormal+(mobile?'':groundBump))
   }
 })
 

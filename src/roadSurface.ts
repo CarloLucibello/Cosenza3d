@@ -8,7 +8,7 @@ export type StallRow={x:number,z:number,dx:number,dz:number,length:number,half:n
 
 type Road=Network['roads'][number]
 export type RoadKind=typeof roadKinds[number]
-export type Markings={styles:RoadKind[],crossings:[index:number,distance:number][]}
+export type Markings={styles:RoadKind[],crossings:[index:number,distance:number][],surfaces?:[index:number,surface:RoadKind][]}
 type Roadside={surface?: (x:number,z:number)=>GroundKind,sidewalk:Ground}
 
 const record=8
@@ -43,10 +43,11 @@ export function* roadSpans([path]:Road,marks:number[]=[]) {
 
 // A cell lists all intersecting segments, including the verges. Distances are
 // evaluated on the terrain itself so the markings stay flush even on a steep bend.
-export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:Roadside,paving:Paving[]=[]) {
+export function roadSurface(roads:Road[],{styles,crossings,surfaces=[]}:Markings,roadside?:Roadside,paving:Paving[]=[]) {
   if (roads.length!==styles.length || styles.some(kind=>!roadKinds.includes(kind)))
     throw new Error('Dati stradali incompleti')
-  const kinds=new Map<Road,RoadKind>()
+  // What a street is made of changes how it is drawn, not what stands along it: `kinds` keeps the style.
+  const kinds=new Map<Road,RoadKind>(), stone=new Map(surfaces)
   const marks:number[][]=[]
   for (const [i,s] of crossings) (marks[i]??=[]).push(s)
   const cells:number[][]=new Array(columns*rows)
@@ -71,8 +72,8 @@ export function roadSurface(roads:Road[],{styles,crossings}:Markings,roadside?:R
     }
   }
   for (const [i,road] of roads.entries()) {
-    const kind=styles[i]
-    kinds.set(road,kind)
+    kinds.set(road,styles[i])
+    const kind=stone.get(i) ?? styles[i]
     if (kind==='base') continue
     const half=kind==='mancini'?1.35:road[1]/2
     const spans=[...roadSpans(road,marks[i])]
