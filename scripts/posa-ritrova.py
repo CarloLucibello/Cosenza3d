@@ -127,12 +127,20 @@ def main():
     _, _, size, scala, dettagli = destinazione
     esiti = []
     for foto in dati["riferimenti"]:
-        riferimento = leggi(foto, sift)
+        esito = {"foto": foto["id"], "caso": foto.get("caso"), "abbinamenti": 0, "punti": []}
+        esiti.append(esito)
+        try:
+            riferimento = leggi(foto, sift)
+        except (OSError, ValueError) as errore:
+            if "caso" not in foto:
+                raise
+            esito["motivo"] = str(errore)
+            continue
         p, q = abbina(riferimento, destinazione)
         immagini = riferimento[4], dettagli
         punti = [{"nome": pto["nome"], "origine": pto["pixel"],
                   **ritrova(p, q, np.asarray(pto["pixel"]) * riferimento[3], size, scala, immagini)} for pto in foto["punti"]]
-        esiti.append({"foto": foto["id"], "abbinamenti": len(p), "punti": punti})
+        esito.update(abbinamenti=len(p), punti=punti)
     print(json.dumps({"size": size, "confronti": esiti}, allow_nan=False))
 
 
