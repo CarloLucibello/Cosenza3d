@@ -1,5 +1,4 @@
-import { cameraAngles, distance, maxShots, modes, nextShot, steps, streetStep, type Fix, type Mode } from './serie.ts'
-import type { Coordinates } from './gps.ts'
+import { cameraAngles, type Fix } from './serie.ts'
 
 export type Capture = {
   file: File
@@ -8,15 +7,6 @@ export type Capture = {
   direction: number | null
   fix?: Fix
   warning?: string
-}
-type Controls = {
-  mode: Mode
-  checkOnly: boolean
-  count: () => number
-  fix: () => Fix | undefined
-  wallDistance: (p: Coordinates, direction: number | null) => number | undefined
-  save: (shot: Capture) => Promise<void>
-  done: () => void
 }
 
 export function quality(luma: Uint8Array, width: number) {
@@ -64,14 +54,11 @@ function orientationPermissions() {
   void sensor?.requestPermission?.().catch(() => {})
 }
 
-export async function openCamera({ mode, checkOnly, count, fix, wallDistance, save, done }: Controls) {
+export async function openCamera(count: number, checkOnly: boolean, fix: () => Fix | undefined): Promise<Capture | undefined> {
   const dialog = document.querySelector<HTMLDialogElement>('#camera')!
   const video = document.querySelector<HTMLVideoElement>('#finder')!
-  const tip = document.getElementById('camera-tip')!
   const shutter = document.querySelector<HTMLButtonElement>('#shutter')!
-  const progress = document.querySelector<HTMLProgressElement>('#camera-progress')!
-  const views = document.getElementById('angles')!
-  const name = document.getElementById('camera-mode')!
+  document.getElementById('camera-count')!.textContent = (checkOnly ? 'Verifica privata · ' : '') + 'Foto ' + (count + 1)
   if (!navigator.mediaDevices?.getUserMedia) throw new Error('Fotocamera non disponibile. Apri il sito in HTTPS o usa la galleria.')
   orientationPermissions()
   const stream = await navigator.mediaDevices.getUserMedia({
@@ -84,13 +71,8 @@ export async function openCamera({ mode, checkOnly, count, fix, wallDistance, sa
   }
   let angles: { pitch?: number; direction: number | null } = { direction: null }
   let absolute = false
-  let last: Fix | undefined
-  let lastDirection: number | null = null
-  let started = 0, walked = 0, target = 2.5
-  let busy = false, autoPaused = false, interval = 0
-  const limit = mode === 'palazzo' ? 4 : maxShots
-  const stop = document.getElementById('stop-camera')!
   const sensors = new AbortController()
+  const { signal } = sensors
 
   function orient(event: Event) {
     const e = event as DeviceOrientationEvent & { webkitCompassHeading?: number }
@@ -99,100 +81,36 @@ export async function openCamera({ mode, checkOnly, count, fix, wallDistance, sa
     absolute = e.absolute
     angles = cameraAngles(e.alpha, e.beta, e.gamma, absolute, compass !== undefined && compass >= 0 ? compass : undefined)
   }
-  function finish() {
-    if (!dialog.open) return
+
+  try {
+    const taken = await new Promise<boolean>((resolve, reject) => {
+      const cancel = () => resolve(false)
+      window.addEventListener('deviceorientation', orient, { signal })
+      window.addEventListener('deviceorientationabsolute', orient, { signal })
+      window.addEventListener('pagehide', cancel, { signal })
+      document.addEventListener('visibilitychange', () => { if (document.hidden) cancel() }, { signal })
+      track.onended = cancel
+      dialog.oncancel = cancel
+      document.getElementById('stop-camera')!.onclick = cancel
+      shutter.disabled = true
+      shutter.onclick = () => resolve(true)
+      dialog.showModal()
+      video.srcObject = stream
+      video.play().then(() => {
+        if (document.hidden) return cancel()
+        if (signal.aborted) return
+        shutter.disabled = false
+        shutter.focus()
+      }, () => reject(new Error('Video non disponibile. Riprova o usa la galleria.')))
+    })
+    if (!taken) return
+    const { pitch, direction } = angles
+    const warning = sample(video) || (pitch !== undefined && Math.abs(pitch) > 60 ? 'Controlla l’inquadratura.' : undefined)
+    return { instant: new Date().toISOString(), fix: fix(), pitch, direction, warning, file: await still(video) }
+  } finally {
     sensors.abort()
-    clearInterval(interval)
     stream.getTracks().forEach(track => track.stop())
     video.srcObject = null
     dialog.close()
-    if (!busy) done()
-  }
-  function update() {
-    name.textContent = modes[mode] + (checkOnly ? ' · Verifica' : '') + ' · ' + count() + (mode === 'palazzo' ? ' / 4' : ' foto')
-    views.hidden = mode !== 'palazzo'
-    if (!views.hidden) Array.from(views.children).forEach((view, i) => {
-      view.className = i < count() ? 'taken' : i === count() ? 'next' : ''
-    })
-    progress.hidden = mode !== 'strada' && mode !== 'rilievo'
-    progress.max = mode === 'strada' ? 100 : limit
-    progress.value = mode === 'strada' ? walked : count()
-    if (mode === 'palazzo') tip.textContent = (steps[count()] ?? 'Palazzo completo') + (count() ? ' e fermati.' : ' e scatta.')
-    if (mode === 'libera') tip.textContent = count() === 1 ? 'Ora dall’altro angolo?' : 'Fai entrare il tetto. Evita volti e targhe.'
-    if (mode === 'rilievo') tip.textContent = 'Spostati di poco e tieni in vista lo stesso dettaglio.'
-    if (mode === 'strada') tip.textContent = !started ? 'Scatta dal marciapiede opposto per iniziare.'
-      : 'Circa ' + Math.round(walked) + ' m · Agli attraversamenti fermati e abbassa il telefono.'
-  }
-  async function capture() {
-    if (busy || !dialog.open || !video.videoWidth || count() >= limit) return
-    const current = fix()
-    if (mode === 'strada' && current?.speed != null && current.speed > 2) {
-      tip.textContent = 'Più lento. Fermati prima di riprendere.'
-      return
-    }
-    const now = Date.now()
-    const { pitch, direction } = angles
-    busy = shutter.disabled = true
-    try {
-      const warning = sample(video) || (pitch !== undefined && Math.abs(pitch) > 60 ? 'Controlla che il palazzo sia nell’inquadratura.' : undefined)
-      await save({ file: await still(video), instant: new Date(now).toISOString(), fix: current, pitch, direction, warning })
-      if (last && current && current.accuracy <= 8 && distance(last, current) <= 8) walked += distance(last, current)
-      if (current) target = streetStep(wallDistance(current, direction))
-      last = current
-      lastDirection = direction
-      started = now
-      autoPaused = !!warning
-      update()
-      if (warning) tip.textContent = warning
-    } catch (error) {
-      autoPaused = true
-      tip.textContent = (error as Error).message
-    } finally {
-      busy = shutter.disabled = false
-      if (!dialog.open) done()
-      else if (count() >= limit || walked >= 100 || mode === 'libera') finish()
-    }
-  }
-  function guide() {
-    if (busy || autoPaused || !started || document.hidden) return
-    const current = fix()
-    if (mode === 'rilievo') {
-      const wall = current && last && current.accuracy <= 5 && last.accuracy <= 5 && wallDistance(current, angles.direction)
-      if (wall && last && current) tip.textContent = 'Sovrapposizione stimata · ' + Math.max(0, Math.round(100 * (1 - distance(last, current) / (wall * 1.36)))) + '%'
-      else update()
-      return
-    }
-    const action = nextShot(mode, last ?? null, current, Date.now() - started, target)
-    if (action === 'capture' && mode === 'palazzo' && count() < 3 && lastDirection !== null && angles.direction !== null
-      && Math.abs((angles.direction - lastDirection + 540) % 360 - 180) < 10) {
-      tip.textContent = 'Cambia angolo tenendo il palazzo al centro.'
-      return
-    }
-    if (action === 'fast') tip.textContent = 'Più lento. La ripresa automatica è in pausa.'
-    else if (action === 'capture') void capture()
-    else if (action === 'manual') tip.textContent = (mode === 'palazzo' ? steps[count()] + '. ' : '') + 'GPS impreciso, scatta a mano.'
-    else update()
-  }
-  window.addEventListener('deviceorientation', orient, { signal: sensors.signal })
-  window.addEventListener('deviceorientationabsolute', orient, { signal: sensors.signal })
-  window.addEventListener('pagehide', finish, { signal: sensors.signal })
-  document.addEventListener('visibilitychange', () => { if (document.hidden) finish() }, { signal: sensors.signal })
-  track.onended = finish
-  stop.onclick = finish
-  dialog.oncancel = event => { event.preventDefault(); finish() }
-  shutter.onclick = () => { void capture() }
-  dialog.showModal()
-  video.srcObject = stream
-  update()
-  shutter.disabled = true
-  try {
-    await video.play()
-    if (!dialog.open || document.hidden) { finish(); return }
-    shutter.disabled = false
-    shutter.focus()
-    if (mode !== 'libera') interval = window.setInterval(guide, 600)
-  } catch {
-    finish()
-    throw new Error('Video non disponibile. Riprova o usa la galleria.')
   }
 }

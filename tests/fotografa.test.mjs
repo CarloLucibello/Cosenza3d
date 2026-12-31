@@ -6,7 +6,7 @@ import { catalogo, copertura } from '../scripts/riferimenti.mjs'
 import { quality } from '../src/site/fotocamera.ts'
 import { collectionCounts, photoCatalogue } from '../src/site/catalogo-foto.ts'
 import { missingText, photoCoverage, refersToOneBuilding, whereIs } from '../src/site/luogo.ts'
-import { bytes, cameraAngles, groupGallery, nextShot, regroup, shotMetadata, streetStep } from '../src/site/serie.ts'
+import { bytes, cameraAngles, groupGallery, regroup, shotMetadata } from '../src/site/serie.ts'
 
 const gps = { latitude: 39.30224, longitude: 16.25223 }
 const near = { ...gps, latitude: gps.latitude + .000027 }
@@ -49,7 +49,7 @@ test('un file solo vale una volta nel limite del volume', () => {
 test('ogni ottava foto è riservata dopo il riordino, con precisione e inclinazione dello scatto', () => {
   const shots = Array.from({ length: 17 }, (_, i) => ({ ...shot(String(i)), accuracy: 3, pitch: 10 }))
   const photos = new Map(shots.map(s => [s.id, photo('10:00:00', gps)]))
-  const output = shotMetadata({ mode: 'strada', shots }, photos)
+  const output = shotMetadata({ mode: 'libera', shots }, photos)
   assert.deepEqual(output.filter(s => s.ruolo === 'verifica').map(s => s.id), ['7', '15'])
   assert.ok(shotMetadata({ mode: 'strada', checkOnly: true, shots }, photos).every(s => s.ruolo === 'verifica'))
   assert.equal(output[0].gps_origine, 'attuale')
@@ -66,20 +66,7 @@ test('il sensore relativo non inventa il nord e la fotocamera posteriore disting
   assert.equal(cameraAngles(0, 0, 0, true).direction, null)
 })
 
-test('la guida tiene conto del passo, del tempo, della sosta e di un GPS poco preciso', () => {
-  const last = { ...gps, accuracy: 4, speed: 1, timestamp: 7000 }
-  const fix = { ...near, accuracy: 4, speed: 1, timestamp: 10000 }
-  assert.equal(nextShot('strada', last, { ...fix, timestamp: 7000 }, 3000, 2.5), 'wait')
-  assert.equal(nextShot('strada', last, { ...fix, timestamp: 7800 }, 9000, 2.5), 'fast')
-  assert.equal(nextShot('strada', last, { ...fix, speed: 0 }, 3000, 2.5), 'wait')
-  assert.equal(nextShot('strada', last, fix, 1000, 2.5), 'wait')
-  assert.equal(nextShot('strada', last, fix, 3000, 2.5), 'capture')
-  assert.equal(nextShot('strada', last, { ...fix, speed: 3 }, 3000, 2.5), 'fast')
-  assert.equal(nextShot('strada', last, { ...fix, accuracy: 25 }, 3000, 2.5), 'manual')
-  assert.equal(nextShot('palazzo', last, fix, 3000, 2.5), 'wait')
-  assert.equal(nextShot('palazzo', last, { ...fix, speed: 0 }, 3000, 2.5), 'capture')
-  assert.equal(nextShot('libera', last, fix, 3000, 2.5), 'manual')
-  assert.deepEqual([streetStep(4), streetStep(8), streetStep(18)], [2, 2.72, 3])
+test('la fotocamera avvisa se lo scatto è scuro o ha pochi dettagli', () => {
   assert.match(quality(new Uint8Array(64), 8), /scura/)
   assert.match(quality(new Uint8Array(64).fill(100), 8), /dettagli/)
   assert.equal(quality(Uint8Array.from({ length: 64 }, (_, i) => i % 2 * 255), 8), undefined)

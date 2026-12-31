@@ -4,7 +4,7 @@ import { photoDraftStore } from './bozza-foto.ts'
 
 export const modes = { libera: 'Libera', palazzo: 'Palazzo', strada: 'Strada', rilievo: 'Rilievo', galleria: 'Galleria' }
 export type Mode = keyof typeof modes
-export type Shot = { id: string; fingerprint: string; accuracy?: number; pitch?: number; warning?: string }
+export type Shot = { id: string; fingerprint: string; accuracy?: number; pitch?: number }
 export type Series = {
   id: string
   mode: Mode
@@ -35,10 +35,9 @@ export const consentFor = (draft: Collection) => draft.started ? draft.consent ?
 export const drafts = photoDraftStore<Collection>()
 export const maxShots = 60
 export const maxBytes = 600_000_000
-export const steps = ['Parti dall’angolo sinistro', 'Spostati di fronte', 'Vai all’angolo destro', 'Avvicinati al piano terra']
 const role = (index: number, checkOnly?: true) => checkOnly || (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
 export const bytes = (photo: PreparedPhoto) => photo.original.size + (single(photo) ? 0 : photo.review.size)
-export const distance = (a: Coordinates, b: Coordinates) =>
+const distance = (a: Coordinates, b: Coordinates) =>
   111_195 * Math.hypot(a.latitude - b.latitude, (a.longitude - b.longitude) * Math.cos((a.latitude + b.latitude) * Math.PI / 360))
 
 export function groupGallery(shots: Shot[], photos: Map<string, PreparedPhoto>) {
@@ -104,21 +103,4 @@ export function cameraAngles(alpha: number | null, beta: number | null, gamma: n
   return { pitch, direction: angle === null ? null : Math.round((angle + 720) * 10) % 3600 / 10 }
 }
 
-export function streetStep(wallDistance?: number) {
-  return wallDistance === undefined ? 2.5 : Math.min(3, Math.max(2, wallDistance * .34))
-}
-
-export type Fix = Coordinates & { accuracy: number; speed: number | null; timestamp: number }
-export function nextShot(mode: Mode, last: Fix | null, fix: Fix | undefined, elapsed: number, step: number) {
-  if (mode !== 'strada' && mode !== 'palazzo') return 'manual'
-  if (fix && fix.speed !== null && fix.speed > 2) return 'fast'
-  if (!last || !fix || last.accuracy > 8 || fix.accuracy > 8) return 'manual'
-  if (elapsed < 1500 || fix.timestamp <= last.timestamp) return 'wait'
-  const metres = distance(last, fix)
-  if (metres / ((fix.timestamp - last.timestamp) / 1000) > 2) return 'fast'
-  if (mode === 'palazzo') {
-    if (fix.speed === null) return 'manual'
-    if (fix.speed > .4) return 'wait'
-  } else if (fix.speed !== null && fix.speed < .35) return 'wait'
-  return metres >= step ? 'capture' : 'wait'
-}
+export type Fix = Coordinates & { accuracy: number; timestamp: number }
