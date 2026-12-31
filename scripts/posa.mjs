@@ -1,0 +1,157 @@
+// Usage: npm run posa -- <case> [--scrivi] | --muri x,z[,radius] | --ritaglio <photo>[,x,y,width,height]
+// Measures where the photographs of a case were taken from, out of points marked by hand on walls of the city. Guide: docs/foto-citta/README.md
+import { existsSync, readFileSync } from 'node:fs'
+import { mkdir, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { parseArgs } from 'node:util'
+import { createCanvas, loadImage } from '@napi-rs/canvas'
+import { percorsoFoto, radice } from './facciate/archivio.mjs'
+import { citta, muroDi, quotaTetto } from './facciate/citta.mjs'
+import { ottica, parete } from './facciate/geometria.mjs'
+import { testo } from './facciate/scheda.mjs'
+import { calcola } from './posa/calcolo.mjs'
+
+const cartella = join(radice, 'docs/verifica-fronti/isolati'), manifesto = join(radice, 'docs/riferimenti/confronti/issue-61.json')
+const uscita = join(radice, '.cache/posa')
+const n2 = v => v === null || v === undefined || !Number.isFinite(v) ? '–' : v.toFixed(2)
+
+let perId
+const edificio = id => {
+  const b = (perId ??= new Map(citta().edifici.map(b => [b.id, b]))).get(id)
+  if (!b) throw new Error('Sagoma sconosciuta: ' + id)
+  return b
+}
+
+/** Names become numbers: the ends of a side of a footprint, its roof line, the ground. */
+export function sciogli(caso) {
+  const { ground } = citta(), muri = {}, lati = {}
+  for (const [nome, m] of Object.entries(caso.muri ?? {})) {
+    if (m.sagoma) { const b = edificio(m.sagoma), { da, a } = muroDi(b, m.lato); lati[nome] = b; muri[nome] = { da, a, gira: m.gira } } else muri[nome] = m
+  }
+  const punti = caso.punti.map(p => {
+    if (p.mondo) return p
+    if (!muri[p.muro]) throw new Error(`Punto «${p.nome}»: muro ${p.muro} assente`)
+    const piano = parete(muri[p.muro]), s = p.s === 'inizio' ? 0 : p.s === 'fine' ? piano.lunghezza : p.s
+    if (p.y !== 'suolo' && p.y !== 'tetto') return { ...p, s }
+    const b = lati[p.muro], out = p.y === 'suolo' ? (p.out ?? 0) + .3 : 0
+    if (p.y === 'tetto' && !(b?.roof && b.source === 'LiDAR')) throw new Error(`Punto «${p.nome}»: la sagoma non ha un tetto dal rilievo`)
+    return { ...p, s, y: s => { const [x, , z] = piano.punto([s, 0], out); return p.y === 'suolo' ? ground(x, z) : quotaTetto(b, [x, z]) } }
+  })
+  return { muri, punti, suolo: ground, foto: caso.foto.map(f => ({ id: f.id, size: f.size, camera: f.camera, ...f.posa })) }
+}
+
+/** What stops a camera from being used, in words. */
+export function giudizio(r, foto) {
+  const mie = r.letture.flatMap(l => l.scatti.filter(s => s.foto === foto.id).map(s => ({ ...s, uso: l.uso, scartoM: l.nota.s || l.nota.y || l.scatti.length > 1 || !l.muro ? l.scartoM : null }))), calcolo = mie.filter(m => m.uso === 'calcolo' && m.scartoPx !== null)
+  const medio = Math.sqrt(calcolo.reduce((s, m) => s + m.scartoPx ** 2, 0) / calcolo.length), verifiche = mie.filter(m => m.uso === 'verifica' && m.scartoM !== null), sigma = r.sigma[r.camere.findIndex((_, i) => r.ordine[i] === foto.id)]
+  const incerta = Math.hypot(sigma.x, sigma.z), motivi = []
+  if (r.libertà < 3) motivi.push('i punti bastano appena a trovare la camera, aggiungine altri')
+  if (medio > 8) motivi.push(`scarto medio ${medio.toFixed(1)} px`)
+  if (incerta > 1) motivi.push(`posizione incerta di ${incerta.toFixed(1)} m`)
+  if (r.ambigue.some(a => a.foto === foto.id)) motivi.push('un’altra posizione spiega quasi altrettanto bene i punti')
+  if (!verifiche.length) motivi.push('nessun punto di verifica')
+  else if (Math.max(...verifiche.map(v => v.scartoM)) > .5) motivi.push(`un punto di verifica cade a ${n2(Math.max(...verifiche.map(v => v.scartoM)))} m dal suo posto`)
+  return { medio, incerta, motivi }
+}
+
+export const risolviCaso = caso => { const dati = sciogli(caso); return { ...calcola(dati), ordine: caso.foto.map(f => f.id), dati } }
+
+const arrotonda = ({ pose, fov, roll, centro }) => ({ pose: pose.map(v => +v.toFixed(2)), fov: +fov.toFixed(2), roll: +roll.toFixed(2), ...centro && { centro: centro.map(v => +v.toFixed(3)) } })
+
+async function tavola(foto, camera, r, caso) {
+  const image = await loadImage(readFileSync(percorsoFoto(foto.id))), [w, h] = foto.size, k = 1600 / Math.max(w, h), canvas = createCanvas(Math.round(w * k), Math.round(h * k)), ctx = canvas.getContext('2d'), view = ottica(camera, foto.size)
+  if (image.width !== w || image.height !== h) throw new Error(`${foto.id}: la foto misura ${image.width}×${image.height}, il caso dice ${w}×${h}`)
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height); ctx.lineWidth = 2; ctx.font = 'bold 15px sans-serif'; ctx.shadowColor = 'black'; ctx.shadowBlur = 3
+  const at = p => p?.map(v => v * k)
+  const usati = new Set(r.letture.filter(l => l.scatti.some(s => s.foto === foto.id)).map(l => l.muro))
+  for (const [nome, muro] of Object.entries(r.dati.muri)) if (usati.has(nome)) {
+    const piano = parete(muro), { ground } = citta(), b = caso.muri[nome].sagoma && edificio(caso.muri[nome].sagoma)
+    const angoli = [0, piano.lunghezza].map(s => { const [x, , z] = piano.punto([s, 0]); return [[s, ground(x, z)], [s, b?.roof ? quotaTetto(b, [x, z]) : ground(x, z) + 10]] })
+    const poly = [angoli[0][0], angoli[0][1], angoli[1][1], angoli[1][0]].map(p => at(view.pixel(piano.punto(p))))
+    if (poly.includes(null) || poly.includes(undefined)) continue
+    ctx.strokeStyle = '#35c4ff'; ctx.beginPath(); poly.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.closePath(); ctx.stroke()
+  }
+  for (const p of r.dati.punti) {
+    const l = r.letture.find(l => l.nome === p.nome), q = at(p.pixel[foto.id])
+    if (!q) continue
+    const m = p.mondo ?? (l.s === null || l.y === null ? null : parete(r.dati.muri[p.muro]).punto([l.s, l.y], p.out ?? 0)), v = m && at(view.pixel(m))
+    ctx.strokeStyle = ctx.fillStyle = p.uso === 'verifica' ? '#7dff6a' : '#ffe600'
+    ctx.beginPath(); ctx.moveTo(q[0] - 9, q[1]); ctx.lineTo(q[0] + 9, q[1]); ctx.moveTo(q[0], q[1] - 9); ctx.lineTo(q[0], q[1] + 9); ctx.stroke(); ctx.fillText(p.nome, q[0] + 9, q[1] - 6)
+    if (v) { ctx.strokeStyle = '#ff3df2'; ctx.beginPath(); ctx.arc(v[0], v[1], 6, 0, 7); ctx.stroke() }
+  }
+  const file = join(uscita, `${caso.id}-${foto.id}.jpg`)
+  await writeFile(file, canvas.toBuffer('image/jpeg', 88))
+  return file
+}
+
+/** A piece of the photograph, enlarged, with the pixels of the original file along its sides: points are read here. */
+async function ritaglio(arg) {
+  const [id, ...n] = arg.split(','), image = await loadImage(readFileSync(percorsoFoto(id))), [x, y, w, h] = n.length === 4 ? n.map(Number) : [0, 0, image.width, image.height]
+  const k = Math.min(1500 / w, 1500 / h), M = 46, canvas = createCanvas(Math.round(w * k) + M, Math.round(h * k) + M), ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#16181c'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.drawImage(image, x, y, w, h, M, M, w * k, h * k)
+  const step = [5, 10, 20, 50, 100, 200, 500, 1000].find(s => s * k >= 70) ?? 2000
+  ctx.font = '13px sans-serif'; ctx.fillStyle = 'white'; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1
+  for (let u = Math.ceil(x / step) * step; u <= x + w; u += step) { const p = M + (u - x) * k; ctx.fillText(u, p - 12, 30); ctx.beginPath(); ctx.moveTo(p, M - 6); ctx.lineTo(p, canvas.height); ctx.stroke() }
+  for (let v = Math.ceil(y / step) * step; v <= y + h; v += step) { const p = M + (v - y) * k; ctx.fillText(v, 4, p + 4); ctx.beginPath(); ctx.moveTo(M - 6, p); ctx.lineTo(canvas.width, p); ctx.stroke() }
+  await mkdir(uscita, { recursive: true })
+  const file = join(uscita, `ritaglio-${id}${n.length ? '-' + n.join('-') : ''}.png`)
+  await writeFile(file, canvas.toBuffer('image/png'))
+  console.log(`${image.width}×${image.height}\n${file}`)
+}
+
+function muriVicini(arg) {
+  const [x, z, r = 25] = arg.split(',').map(Number), righe = []
+  for (const b of citta().edifici) b.ring.forEach((p, i) => {
+    const q = b.ring[(i + 1) % b.ring.length], t = Math.max(0, Math.min(1, ((x - p[0]) * (q[0] - p[0]) + (z - p[1]) * (q[1] - p[1])) / (Math.hypot(q[0] - p[0], q[1] - p[1]) ** 2 || 1))), d = Math.hypot(p[0] + t * (q[0] - p[0]) - x, p[1] + t * (q[1] - p[1]) - z)
+    if (d > r || b.party?.includes(i)) return
+    const m = muroDi(b, i)
+    righe.push({ sagoma: b.id, lato: i, distanza: +d.toFixed(1), da: m.da.map(v => v.toFixed(1)).join(', '), a: m.a.map(v => v.toFixed(1)).join(', '), metri: +parete(m).lunghezza.toFixed(2), suolo: m.basso, tetto: m.alto, rilievo: b.source ?? '–' })
+  })
+  console.table(righe.sort((a, b) => a.distanza - b.distanza))
+}
+
+/** One pair per line, as the manifest is written. */
+export const riga = v => Array.isArray(v) ? '[' + v.map(riga).join(', ') + ']' : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, w]) => `${JSON.stringify(k)}: ${riga(w)}`).join(', ') + '}' : JSON.stringify(v)
+
+async function main() {
+  const { values, positionals } = parseArgs({ allowPositionals: true, options: { scrivi: { type: 'boolean' }, muri: { type: 'string' }, ritaglio: { type: 'string' } } })
+  if (values.muri) return muriVicini(values.muri)
+  if (values.ritaglio) return ritaglio(values.ritaglio)
+  const [nome] = positionals, file = [nome, join(cartella, nome + '.json')].find(f => f && existsSync(f) && f.endsWith('.json'))
+  if (!file) throw new Error('Indica un caso di docs/verifica-fronti/isolati/ o il percorso del suo JSON')
+  const caso = JSON.parse(readFileSync(file, 'utf8')), r = risolviCaso(caso)
+  await mkdir(uscita, { recursive: true })
+  console.log(`${caso.id} · ${r.libertà} misure in più delle incognite`)
+  for (const [m, g] of Object.entries(r.gira)) console.log(`Muro ${m} ruotato di ${n2(g)}° rispetto alla sagoma`)
+  let ferme = 0
+  for (const [i, foto] of caso.foto.entries()) {
+    const c = arrotonda(r.camere[i]), g = giudizio(r, foto), s = r.sigma[i]
+    console.log(`\n${foto.id}\n  posa ${c.pose.join(', ')} · campo ${c.fov}°${foto.posa?.fov ? ' (noto)' : ` ± ${n2(s.fov)}`} · rollio ${c.roll}°${c.centro ? ` · centro ${c.centro.join(', ')}` : ''}`)
+    console.log(`  scarto medio ${g.medio.toFixed(1)} px su 1280, posizione ± ${n2(g.incerta)} m, quota ± ${n2(s.y)} m${g.motivi.length ? '\n  DA RIVEDERE · ' + g.motivi.join('; ') : ' · utilizzabile'}`)
+    console.log('  ' + await tavola(foto, r.camere[i], r, caso))
+    if (g.motivi.length) ferme++
+    if (values.scrivi) foto.camera = c
+  }
+  console.log('\nDettagli, in metri dall’estremo sinistro del muro e di quota assoluta. Con l’asterisco i valori dati in partenza.')
+  console.table(r.letture.map(l => ({ nome: l.nome, muro: l.muro ?? 'nel mondo', uso: l.uso, s: n2(l.s) + (l.nota.s ? '*' : ''), y: n2(l.y) + (l.nota.y ? '*' : ''), 'scarto m': n2(l.scartoM), px: l.scatti.map(s => s.scartoPx === null ? '–' : s.scartoPx.toFixed(1)).join(' / '), foto: l.scatti.length })))
+  if (values.scrivi) {
+    await writeFile(file, testo(caso) + '\n')
+    const righe = readFileSync(manifesto, 'utf8').split('\n'), cambiate = []
+    for (const [i, line] of righe.entries()) {
+      if (!line.startsWith('  {')) continue
+      const c = JSON.parse(line.replace(/,$/, '')), foto = caso.foto.find(f => f.id === c.foto)
+      if (!foto) continue
+      if (Math.abs(c.camera.size[0] / c.camera.size[1] / (foto.size[0] / foto.size[1]) - 1) > .02) { console.log(`Coppia ${c.id}: è un ritaglio di altre proporzioni, la sua camera non cambia`); continue }
+      const { centro: _, ...resto } = c.camera
+      c.camera = { ...resto, ...foto.camera }
+      righe[i] = '  ' + riga(c) + (line.endsWith(',') ? ',' : '')
+      cambiate.push(c.id)
+    }
+    if (cambiate.length) await writeFile(manifesto, righe.join('\n'))
+    console.log(`Camere scritte in ${file}${cambiate.length ? ` e nelle coppie ${cambiate.join(', ')}` : ''}`)
+  }
+  if (ferme) process.exitCode = 2
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()

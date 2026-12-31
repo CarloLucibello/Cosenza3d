@@ -43,7 +43,7 @@ Prima di iniziare congela elenco dei fronti, metri visibili, foto di lavoro, fot
 |---|---|---|
 | **Lettore attuale** | La [Regia](../regia.md) | Legge un muro per gruppo di scatti. Restano fuori piano terra, logge e colori |
 | **Mappa metrica locale** | COLMAP, già provato sul [portale del Duomo](../duomo-fotogrammetria.md) | Aggancio a sagome e LiDAR, più muri per foto |
-| **Agente che si corregge** | [Passo 4](#4-lagente-che-si-corregge) | Un comando per misurare le pose: a San Gaetano e al [Castello](../castello.md#foto-e-pose) il calcolo è ancora fatto con script di prova |
+| **Agente che si corregge** | [Passo 4](#4-lagente-che-si-corregge) | Trovare i punti sulla foto senza segnarli a mano. La posa si calcola con [un comando](#misurare-una-posa) |
 | **Texture dalle serie** | [Passo 5](#5-texture-di-facciate-e-pavimenti), sulla geometria migliore | Raddrizzare fronti interi e piano stradale |
 
 Per la mappa metrica:
@@ -89,6 +89,45 @@ Il comando costruisce il [tratto](#anteprima-del-tratto), cattura il gioco dalla
 | `piano` | Sommità di ciò che sta davanti al muro, come un pianerottolo |
 
 Più punti fanno una media, utile per il centro di un rosone o per una linea che in foto pende. Si cerca entro 1,5 m, o entro `finestra`. **Il bordo scelto può essere quello sbagliato**: le righe viola sul gioco mostrano dove è stato letto, quelle gialle la quota della foto. Una quota singola vale circa ±0,5 m, come spiega la [prova](prova.md#come-sono-state-misurate-le-quattro-pose).
+
+### Misurare una posa
+
+```sh
+npm run posa -- --ritaglio chiesa-di-san-gaetano-cosenza-02,250,150,300,450   # un pezzo di foto con i pixel ai bordi
+npm run posa -- --muri 172,-120,20                                            # i muri attorno a un punto: sagoma, lato, metri, quote
+npm run posa -- gaetano-prova                                                 # calcola e disegna, senza scrivere
+npm run posa -- gaetano-prova --scrivi                                        # salva le camere nel caso e nelle coppie di confronto
+```
+
+Il comando trova da dove sono state scattate una o più foto dello stesso posto a partire da punti segnati a mano, **anche senza una posizione di partenza**. Il caso è un JSON in [`docs/verifica-fronti/isolati/`](../verifica-fronti/isolati/README.md), lo stesso che elenca i fronti da controllare:
+
+```json
+{
+  "id": "gaetano-prova", "controllo": [],
+  "foto": [{ "id": "chiesa-di-san-gaetano-cosenza-02", "sha256": "29dab9fc…", "size": [1280, 960], "posa": { "fov": 54.74 } }],
+  "muri": { "chiesa": { "sagoma": "fcc7662e4a8c46dd-2:3", "lato": 1 }, "convento": { "sagoma": "fcc7662e4a8c46dd-1:17", "lato": 1 } },
+  "punti": [
+    { "nome": "gronda a sinistra", "muro": "chiesa", "s": "inizio", "y": "gronda", "pixel": { "chiesa-di-san-gaetano-cosenza-02": [311, 299] } },
+    { "nome": "gronda del convento", "muro": "convento", "y": "tetto", "uso": "verifica", "pixel": { "chiesa-di-san-gaetano-cosenza-02": [1060, 385] } }
+  ],
+  "fronti": []
+}
+```
+
+| Campo | Valori |
+|---|---|
+| `foto[].posa` | `fov` se la focale è nota, verticale in gradi. `occhio`, 1,6 m dal suolo se non indicato, `null` se ignoto. `centro: true` per le verticali raddrizzate |
+| `muri` | `sagoma` e `lato`, oppure `da` e `a`. `gira` è di quanti gradi la sagoma può essere ruotata rispetto al muro vero |
+| `s`, metri da sinistra | Numero, `inizio`, `fine`, un nome comune a più punti sulla stessa verticale, o niente |
+| `y`, quota assoluta | Numero, `suolo`, `tetto` (il profilo LiDAR), un nome comune a più punti della stessa linea orizzontale, o niente |
+| `out` | Metri davanti al muro, per gradini e balconi |
+| `mondo` | `[x, y, z]` al posto di muro, `s` e `y` |
+| `uso: "verifica"` | Il punto non entra nel calcolo e dice se la posa regge |
+
+- **Un punto senza `s` e senza `y`** visto da una sola foto non aiuta la posa, ma alla fine se ne legge la misura. Visto da due foto lega le due camere.
+- **Servono punti a profondità diverse.** Con un solo muro la distanza e la focale si confondono, e il comando avverte se un’altra posizione spiega quasi altrettanto bene la foto.
+- **Tieni fuori dal calcolo la gronda di un secondo edificio.** A San Gaetano le sole guide sul muro danno 4 px di scarto e sembrano perfette: la gronda del convento, tenuta fuori, cade a 2 m dal suo posto.
+- La posa è utilizzabile con almeno tre misure in più delle incognite, scarto medio sotto 8 px su 1.280, posizione entro 1 m e punti di verifica entro 0,5 m. Altrimenti il comando dice che cosa rivedere ed esce con codice 2.
 
 ### Prima e dopo una strada
 

@@ -53,7 +53,7 @@ export function inversa([a, b, c, d, e, f, g, h, i]) {
 }
 export const applica = (H, p) => { const [x, y, w] = times(H, p); return [x / w, y / w] }
 
-function risolvi(A, b) {
+export function risolvi(A, b) {
   const n = b.length, m = A.map((row, i) => [...row, b[i]])
   for (let i = 0; i < n; i++) {
     let k = i
@@ -76,7 +76,7 @@ function minimizza(start, residui, passi, soglia = 3) {
   const keep = far.map(d => d < limit), left = keep.filter(Boolean).length
   return left === far.length || left < start.length + 2 ? p : discesa(p, q => residui(q).map((v, k) => keep[k] ? v : 0), passi, soglia)
 }
-function discesa(start, residui, passi, soglia) {
+export function discesa(start, residui, passi, soglia) {
   let p = [...start], damping = 1e-3
   const costo = r => r.reduce((s, v) => { const a = Math.abs(v); return s + (a < soglia ? v * v : 2 * soglia * a - soglia * soglia) }, 0)
   let r = residui(p), best = costo(r)
