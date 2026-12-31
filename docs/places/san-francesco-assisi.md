@@ -19,7 +19,7 @@ Modulo `san-francesco-assisi`: chiesa a tre navate con facciata neoclassica, bra
 
 ## Misure
 
-La facciata è **misurata** su due foto insieme (Benjamin Smith, 8 marzo 2026, e Sailko, 15 febbraio 2023): 4,2 e 6,5 px di scarto medio su 1280 con 15 punti, vertice del timpano a 294,45 m dal LiDAR. Il campo della prima foto resta incerto e con lui la sua posizione (± 2,8 m); quote e larghezze sul muro cambiano di meno di 0,2 m fra le soluzioni provate. Tutto il resto è **stimato** dalle foto, con un errore di 2–3 m.
+La facciata è **misurata** su due foto insieme (Benjamin Smith, 8 marzo 2026, e Sailko, 15 febbraio 2023): 4,2 e 6,5 px di scarto medio su 1280 con 15 punti, vertice del timpano a 294,45 m dal LiDAR. Il campo della prima foto resta incerto e con lui la sua posizione (± 2,8 m); quote e larghezze sul muro cambiano di meno di 0,2 m fra le soluzioni provate. L'altezza è però appesa a due soli punti, il colmo del LiDAR e il suolo sotto la prima lesena: tolto il secondo, il calcolo lo mette a 1,1 m dal suo posto. ([caso](../verifica-fronti/isolati/san-francesco-assisi.json)) Tutto il resto è **stimato** dalle foto, con un errore di 2–3 m.
 
 - Sulle sagome: facciata larga 18,3 m, chiesa lunga 35 m, braccio nord-est di circa 13 × 15 m, campanile di 7,3 × 6,3 m.
 - Facciata, in metri sopra 275: asse a v = 2,05, sulla navata; corpo alto largo 11,9 m; capitelli bassi a 6,4, cornice annerita a 8,1, base dell'ordine alto a 9,1, capitelli ionici a 14,9, punte del timpano a 16,9 e vertice a 19,45. Porta di 2,3 × 4,4 m, finestra di 1,46 × 2,96 m, nicchie larghe 1,04 m con statue alte 1,55 m. Navate laterali fino a v = −9,1 e 12,45, con copertina da 9,7 a 8 m. Prima l'asse era a v = 0, la porta larga 4,4 m e la cornice bassa mezzo metro più giù.

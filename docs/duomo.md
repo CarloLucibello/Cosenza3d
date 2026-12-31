@@ -49,7 +49,7 @@ Le altezze degli edifici derivano dal LiDAR a 1 m.
 
 Il LiDAR ha risoluzione limitata per la croce e il colmo sottile. Sulla testata (864 punti a 1 m, v da 8 a 46 m) lo scarto mediano è −0,06 m e quello assoluto medio 1,28 m, contro −0,26 e 1,61 m della versione precedente; il 67% dei punti sta entro 1 m, contro il 50%.
 
-La camera della foto dalla testata è ricavata da undici punti del LiDAR, con scarto medio di circa 10 px su 1280: il fotografo stava sulla terrazza a 260 m a est, e il palazzo accanto lascia poco margine. È una stima, non una posa misurata, e lo stesso vale per la foto dal Corso (20 px). Per la foto ravvicinata del portale maggiore `npm run posa` dà 8 px, ±0,22 m; quote e larghezze note vengono però dall'altra foto, quindi non è una verifica indipendente.
+La camera della foto dalla testata è ricavata da undici punti del LiDAR, con scarto medio di circa 10 px su 1280: il fotografo stava sulla terrazza a 260 m a est, e il palazzo accanto lascia poco margine. È una stima, non una posa misurata, e lo stesso vale per la foto dal Corso (20 px). Per la foto ravvicinata del portale maggiore `npm run posa` dà 8 px, ±0,22 m ([caso](verifica-fronti/isolati/duomo-portale.json)); quote e larghezze note vengono però dall'altra foto, quindi non è una verifica indipendente.
 
 Stimati: il fianco nord-est delle stanze dietro il coro, che nessuna foto mostra, il disegno interno del rosone del transetto, lo sperone della sacrestia e le tinte in ombra. Mancano il cancello del cortile fra coro e sacrestia, le impalcature di legno e la lapide si vede senza testo.
 
