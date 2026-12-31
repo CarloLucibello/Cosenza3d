@@ -9,7 +9,7 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 | Tabella | Contenuto |
 |---|---|
 | `profili` | Nome o pseudonimo e link per i crediti. L’indirizzo email resta nell’area riservata di Supabase Auth. |
-| `contributi` | Segnalazioni e proposte, con codice di conferma, luogo, vista nel gioco, stato e nota interna. Nei rilievi include misure, lacune e condizioni d’uso. |
+| `contributi` | Segnalazioni e proposte, con codice di conferma, luogo, vista nel gioco, stato e nota interna. Gli invii dal menu di pausa includono la cattura. Nei rilievi include misure, lacune e condizioni d’uso. |
 | `foto` | Dati dello scatto, crediti, consenso e percorsi dei file in R2. Nei rilievi indica anche ordine e ruolo. Negli scatti dal vivo `byte_revisione` è vuoto: il file è uno solo e fa anche da copia per la revisione. |
 | `testi_consenso` | Le versioni del testo accettato con l’invio. |
 | `utilizzi` | Dove ogni foto è usata nel gioco. |
@@ -39,6 +39,12 @@ Per un rilievo applica la procedura all’intero gruppo. Cerca tutte le righe in
 
 La funzione sposta le foto da `in-arrivo/` alle altre due cartelle dopo averle verificate. Le regole sono in [r2/cors.json](../r2/cors.json) e [r2/scadenze.json](../r2/scadenze.json).
 
+## Segnalazioni dal gioco
+
+Dal menu **Pausa → Segnala un problema** il giocatore può inviare senza account il testo, il punto di osservazione e la cattura. `POST /functions/v1/contributi/segnalazione` registra la scheda e il JPEG fino a 240 kB nella stessa transazione e restituisce il codice di conferma. Si applicano i limiti degli ospiti. Un nuovo tentativo con lo stesso ID restituisce il codice già assegnato. Se il gioco non riesce a catturare la scena, invia il testo e il punto di osservazione con il percorso di solo testo.
+
+La Regia mostra la cattura accanto al testo e al link **Nel gioco**. Solo i revisori possono leggerla con `POST /functions/v1/contributi/revisione/cattura`. Per cancellarla basta cancellare la scheda. Prima di pubblicare il sito applica `20261230210000_segnalazioni_gioco.sql` e distribuisci la funzione `contributi`.
+
 ## Invii del vecchio modulo
 
 Il codice è in [supabase/functions/contributi](../supabase/functions/contributi). Il browser sceglie l’identificativo della scheda, così può ripetere un invio interrotto senza creare doppioni.
@@ -52,7 +58,7 @@ Le foto richiedono un account. I limiti nelle 24 ore sono 20 schede per account,
 
 Degli ospiti si conserva un’impronta con chiave della rete di provenienza. Ogni ora il database elimina le impronte più vecchie di un giorno e le schede singole rimaste `in_attesa` da più di due.
 
-Le bozze di testo del vecchio modulo restano nella scheda del browser fino alla chiusura. Da **I miei contributi**, **Recupera la vecchia bozza di testo** permette di scaricarla. Per nuove correzioni e idee si usano le [issue pubbliche](https://github.com/CarloLucibello/cosenza3d-play/issues). Le bozze delle foto si conservano in IndexedDB per sette giorni.
+Le bozze di testo del vecchio modulo restano nella scheda del browser fino alla chiusura. Da **I miei contributi**, **Recupera la vecchia bozza di testo** permette di scaricarla. Le bozze delle foto si conservano in IndexedDB per sette giorni.
 
 La scheda di una serie conserva luogo, modo, riferimento dell’atlante, eventuale ID EUBUCCO, misura e consenso. Ogni foto conserva il credito che aveva l’autore al momento dell’invio, anche se poi cambia il profilo.
 

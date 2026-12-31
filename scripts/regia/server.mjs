@@ -381,6 +381,12 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     if (req.method === 'GET' && Object.hasOwn(STATICI, pathname)) { const [file, tipo] = STATICI[pathname]; return rispondi(res, 200, tipo, readFileSync(resolve(qui, file))) }
     const foto = /^\/api\/muri\/([\w-]+)\/foto$/.exec(pathname)
     if (req.method === 'GET' && foto) return immagine(res, muro(foto[1]).file)
+    const cattura = new RegExp(`^/api/contributi/(${UUID})/cattura$`).exec(pathname)
+    if (req.method === 'GET' && cattura) {
+      const id = cattura[1]
+      if (!contributo(id).cattura) throw new Errore(404, 'Cattura non trovata')
+      return rispondi(res, 200, 'image/jpeg', await raccolta.cattura(id))
+    }
     const scatto = new RegExp(`^/api/contributi/(${UUID})/foto/(${UUID})(/originale)?$`).exec(pathname)
     if (req.method === 'GET' && scatto) {
       const [, id, fotoId, intera] = scatto
