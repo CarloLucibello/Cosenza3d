@@ -1,4 +1,4 @@
-// Usage: npm run ciclo -- <coppia ...> [--nota text] [--fronti id,id] [--manifesto file.json --foto folder] | --registro
+// Usage: npm run ciclo -- <coppia ...> [--nota text] [--fronti id,id] [--sezioni=tratto] [--manifesto file.json --foto folder] | --registro
 // One round of correction: builds the stretch, captures the game from the camera of each photograph, sets photo, game and overlay side by side and
 // measures what the photograph allows. With DIST=<build> nothing is built. Guide: docs/foto-citta/README.md
 import { execFileSync } from 'node:child_process'
@@ -11,6 +11,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { percorsoFoto, radice } from './facciate/archivio.mjs'
 import { ottica, parete } from './facciate/geometria.mjs'
 import { frontiMisurati, muro, quoteDi, riscontri } from './ciclo/misure.mjs'
+import { asseSezioni, preparaSezioni, tavolaSezioni, terrenoDellaBuild } from './ciclo/sezioni.mjs'
 import { leggiCoppie, seleziona } from './confronti.mjs'
 import { daCamera, tratto } from './tratto.mjs'
 
@@ -109,13 +110,15 @@ function racconta(esiti,prima) {
   }
 }
 
-export async function giro(coppie,{nota,soloFronti,fotoDi=c=>percorsoFoto(c.foto.id),dist=process.env.DIST}={}) {
+export async function giro(coppie,{nota,soloFronti,sezioni:asse,fotoDi=c=>percorsoFoto(c.foto.id),dist=process.env.DIST}={}) {
   const start=now(), inizio=new Date().toISOString(), giri=leggiRegistro(), numero=(giri.at(-1)?.giro??0)+1
   const misurati=frontiMisurati(), viste=coppie.map(c=>inquadratura(c,misurati))
   // A missing photograph stops the round before the build.
   const foto=new Map(coppie.map(c=>[c.id,fotoDi(c)]))
   const out=join(casa,String(numero).padStart(3,'0')), secondiPer={tratto:0,catture:0,tavole:0}, fronti=[]
   await mkdir(out,{recursive:true})
+  const sezioni=asse && viste.some(v=>v.misurata) ? preparaSezioni(asse) : null
+  if (sezioni) await writeFile(join(out,'sezioni.json'),JSON.stringify(sezioni,null,2)+'\n')
   const { captureViews }=await import('./views.mjs')
   for (const {rect,viste:qui} of dist?[{viste}]:raggruppa(viste)) {
     let t=now()
@@ -126,22 +129,33 @@ export async function giro(coppie,{nota,soloFronti,fotoDi=c=>percorsoFoto(c.foto
     await captureViews(out,qui.map(({id,camera,scatto})=>[id+'-gioco',{...camera,scatto}]),{photographic:true})
     secondiPer.catture+=secondi(t); t=now()
     const file=join(build,'tratto.json'), {quote={}}=existsSync(file)?JSON.parse(readFileSync(file)):{}
+    let ground
     for (const vista of qui) {
       const esiti=vista.fronti.filter(f=>!soloFronti || soloFronti.includes(f.id)).map(f=>esitoFronte(f,quote[f.id]))
       fronti.push(...esiti.map(e=>({...e,coppia:vista.id})))
       await tavola(vista,esiti,foto.get(vista.id),out)
+      if (asse) {
+        const riscontriVista=sezioni && vista.fronti.map(riscontri)
+        if (!vista.misurata) vista.sezioni={motivo:'La sovrapposizione delle sezioni richiede una posa misurata.'}
+        else if (riscontriVista.some(r=>r.ferma)) vista.sezioni={motivo:'I riscontri della posa contengono un’incompatibilità.'}
+        else {
+          ground??=await terrenoDellaBuild(build)
+          vista.sezioni=await tavolaSezioni(vista,foto.get(vista.id),out,sezioni,ground)
+          vista.sezioni.scala=riscontriVista.some(r=>r.gronda.stato==='compatibile')?'compatibile':'incerta'
+        }
+      }
     }
     secondiPer.tavole+=secondi(t)
   }
   const voce={giro:numero,inizio,commit:git('rev-parse','--short','HEAD'),modificato:git('status','--porcelain','--untracked-files=no')!=='',nota,dist:dist??null,
-    secondi:{...Object.fromEntries(Object.entries(secondiPer).map(([k,v])=>[k,+v.toFixed(1)])),totale:secondi(start)},viste:viste.map(({id,misurata})=>({id,misurata})),fronti}
+    secondi:{...Object.fromEntries(Object.entries(secondiPer).map(([k,v])=>[k,+v.toFixed(1)])),totale:secondi(start)},viste:viste.map(({id,misurata,sezioni})=>({id,misurata,...sezioni && {sezioni}})),fronti}
   await appendFile(registro,JSON.stringify(voce)+'\n')
   const prima=new Map(giri.flatMap(g=>g.fronti).map(f=>[f.id,f.quote]))
   return {...voce,out,prima}
 }
 
 async function main() {
-  const {values,positionals}=parseArgs({allowPositionals:true,options:{nota:{type:'string'},fronti:{type:'string'},manifesto:{type:'string'},foto:{type:'string'},registro:{type:'boolean'}}})
+  const {values,positionals}=parseArgs({allowPositionals:true,options:{nota:{type:'string'},fronti:{type:'string'},sezioni:{type:'string'},manifesto:{type:'string'},foto:{type:'string'},registro:{type:'boolean'}}})
   if (values.registro) return console.log(riepilogo(leggiRegistro().filter(g=>!positionals.length || g.viste.some(v=>positionals.includes(v.id)))))
   let coppie, fotoDi
   if (values.manifesto) {
@@ -153,11 +167,13 @@ async function main() {
     if (!positionals.length) throw new Error('Indica le coppie da confrontare. Elenco: npm run confronti -- --elenco')
     coppie=leggiCoppie()
   }
-  const g=await giro(seleziona(coppie,positionals),{nota:values.nota,soloFronti:values.fronti?.split(','),fotoDi})
+  const g=await giro(seleziona(coppie,positionals),{nota:values.nota,soloFronti:values.fronti?.split(','),sezioni:values.sezioni===undefined?undefined:asseSezioni(values.sezioni),fotoDi})
   console.log(`\nGiro ${g.giro}: tratto ${g.secondi.tratto} s, catture ${g.secondi.catture} s, tavole ${g.secondi.tavole} s, in tutto ${g.secondi.totale} s`)
   for (const v of g.viste) {
     console.log(`${v.id} · ${v.misurata?'posa misurata':'posa stimata: si giudica a occhio, senza misure'}\n  ${join(g.out,v.id+'.jpg')}`)
     racconta(g.fronti.filter(f=>f.coppia===v.id),g.prima)
+    if (v.sezioni?.motivo) console.log(`  Sezioni · ${v.sezioni.motivo}`)
+    else if (v.sezioni) console.log(`  Sezioni · ${v.sezioni.inCampo.length} in campo, scala ${v.sezioni.scala}\n  ${join(g.out,v.sezioni.tavola)}`)
   }
   if (g.dist && !g.fronti.some(f=>f.quote.some(q=>q.gioco!==null)) && g.fronti.some(f=>f.quote.length)) console.log('Quote del gioco non misurate: servono le quote di npm run tratto, DIST è una build completa.')
   if (g.fronti.some(f=>f.ferma)) process.exitCode=2

@@ -4,7 +4,9 @@ import * as THREE from 'three'
 import { esitoFronte, inquadratura, raggruppa, riepilogo } from '../scripts/ciclo.mjs'
 import { SCARTO, contaMetri, tratti } from '../scripts/ciclo/metri.mjs'
 import { frontiMisurati, muro, quotaModello, quoteDi, riscontri, sulMuro, triangoli } from '../scripts/ciclo/misure.mjs'
+import { asseSezioni, preparaSezioni, sezioniInFoto, visibileDallaCamera } from '../scripts/ciclo/sezioni.mjs'
 import { leggiCoppie } from '../scripts/confronti.mjs'
+import { citta } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
 import { accoppia, pagina } from '../scripts/prima-dopo.mjs'
 
@@ -79,6 +81,45 @@ test('La posa misurata prevale su quella stimata del manifesto e le viste vicine
   assert.equal(per['castello-portico'].misurata,false)
   assert.deepEqual(per['castello-portico'].fronti,[])
   assert.deepEqual(raggruppa(viste).map(g=>g.viste.map(v=>v.id)),[['castello-portico'],['gaetano-scala','gaetano-piazza']])
+})
+
+test('La sezione in foto taglia la carreggiata alla cornice e lascia vuoto un bordo interno incerto',()=>{
+  const tratto={da:[0,0],a:[1,0],sezioni:[{metro:0,carreggiata:4,
+    sinistra:{cordolo:-2,rialzoCm:15,interno:-3,conflitto:true},destra:{cordolo:2,rialzoCm:15}},
+  {metro:1,motivo:'Incrocio o raccordo sulla sezione.'}]}
+  const [{metro,segni,segmenti}]=sezioniInFoto(tratto,{pose:[0,100.5,0,0,0],fov:60},[960,640],()=>100)
+  assert.equal(metro,0)
+  assert.deepEqual(segni.map(s=>s.tipo),['carreggiata','cordolo'])
+  assert.ok(segni[1].pixel[1]<segni[0].pixel[1])
+  const strada=segmenti.find(s=>s.tipo==='carreggiata')
+  assert.deepEqual(strada.pixel[0],segni[0].pixel)
+  vicino(strada.pixel[1][1],640,1e-8)
+  assert.ok(!segmenti.some(s=>s.tipo==='marciapiede'))
+})
+
+test('Le sezioni del rilievo di Loreto e Misasi si proiettano senza completare i lati mancanti',()=>{
+  const {ground}=citta(), size=[1500,1200]
+  for (const [nome,progressive] of [['Piazza Loreto',[10,80]],['Via Riccardo Misasi',[20,50,80]]]) {
+    const tratto=preparaSezioni(asseSezioni(nome)), {da,a}=tratto, lunghezza=Math.hypot(a[0]-da[0],a[1]-da[1])
+    for (const metro of progressive) {
+      const [x,z]=da.map((v,i)=>v+(a[i]-v)*metro/lunghezza), pose=[x,ground(x,z)+60,z,0,-82]
+      const proiezione=sezioniInFoto(tratto,{pose,fov:55,centro:[.51,.49]},size,ground).find(s=>s.metro===metro)
+      assert.equal(proiezione.segni.filter(s=>s.tipo==='carreggiata').length,nome==='Piazza Loreto'?1:2)
+      assert.ok(proiezione.segni.some(s=>s.tipo==='muro'))
+      assert.ok(proiezione.segmenti.some(s=>s.tipo==='marciapiede'))
+    }
+  }
+  assert.throws(()=>asseSezioni('-10,,-9,-9'),/Indica Piazza Loreto/)
+  assert.throws(()=>asseSezioni('-10,-10,-10,-10'),/Indica Piazza Loreto/)
+})
+
+test('La facciata davanti alla camera nasconde i punti dietro di sé, compresi quelli del suo retro',()=>{
+  const tratto={da:[0,-2],a:[0,-18],limite:30}, camera={pose:[0,101,0,0,0]}
+  const edificio={ring:[[-2,-5],[2,-5],[2,-14],[-2,-14]],h:10}, visibile=visibileDallaCamera(tratto,camera,()=>100,[edificio])
+  assert.ok(visibile([0,100,-5.01]),'il segno sul piede della facciata visibile resta')
+  assert.ok(!visibile([0,100,-14]),'il retro della stessa sagoma resta coperto')
+  assert.ok(!visibile([0,100,-18]),'la strada dietro la sagoma resta coperta')
+  assert.ok(visibile([14,100,-18]),'la strada accanto alla sagoma resta in campo')
 })
 
 const giro=(quote,altro={})=>({giro:1,inizio:'2026-12-30T10:00:00.000Z',secondi:{totale:20.3},viste:[{id:'gaetano-piazza'}],

@@ -90,6 +90,30 @@ Il comando costruisce il [tratto](#anteprima-del-tratto), cattura il gioco dalla
 
 Più punti fanno una media, utile per il centro di un rosone o per una linea che in foto pende. Si cerca entro 1,5 m, o entro `finestra`. **Il bordo scelto può essere quello sbagliato**: le righe viola sul gioco mostrano dove è stato letto, quelle gialle la quota della foto. Una quota singola vale circa ±0,5 m, come spiega la [prova](prova.md#come-sono-state-misurate-le-quattro-pose).
 
+#### Controllare le sezioni della strada
+
+```sh
+npm run riferimenti -- --scarica chiesa-di-san-gaetano-cosenza-01
+npm run riferimenti -- --scarica chiesa-di-san-gaetano-cosenza-02
+npm run ciclo -- gaetano-piazza gaetano-scala --sezioni=196.8,-112,176,-132.6
+```
+
+Con `--sezioni` indica due punti lungo l’asse della strada, `xA,zA,xB,zB` in metri locali, da A verso B. Per i tratti già preparati in Regia puoi passare `--sezioni="Piazza Loreto"` o `--sezioni="Via Riccardo Misasi"`. Usa le stesse coordinate in tutte le foto dello stesso tratto. Dove l’asse curva, dividi la via in tratti dritti.
+
+Le tavole `*-sezioni.jpg` affiancano la foto alla stessa immagine con i punti del modello proiettati ogni metro. Azzurro al piede del cordolo lato strada, giallo alla sommità, arancio al bordo interno del marciapiede e rosa al piede delle sagome. `sezioni.json` conserva le progressive, le larghezze e i punti mancanti anche fuori campo. La quota di appoggio viene dal terreno della build. Il rialzo è quello nominale della striscia di marciapiede. I bordi speciali modellati a mano, come gradini e soglie, si controllano sulla cattura del gioco. Con `DIST` usa una build degli stessi dati delle sezioni.
+
+La tavola richiede una foto con posa misurata e si ferma se larghezza o scala risultano incompatibili. Il giro segnala se il riscontro indipendente sulla scala è ancora incerto. La proiezione lascia fuori le sezioni senza dati e scarta i punti ripresi da terra dietro le sagome. Auto, vegetazione, gradini e altri ostacoli nella foto vanno giudicati a vista. Il numero di sezioni in campo serve a orientarsi. La verifica richiede un bordo riconoscibile e una seconda ripresa utile.
+
+**Prova presso San Gaetano.** Sull’asse di via Giuseppe Marini Serra ci sono 31 sezioni in 29,27 m e solo la base dei muri è inquadrata. Dalla piazza compaiono 19 progressive. Davanti alle botteghe i punti seguono l’attacco al suolo, con una parte coperta dall’auto. Verso la scalinata la proiezione del piede della sagoma cade sui gradini in entrambe le foto: l’accesso va giudicato separatamente. Dalla scala entrano 8 progressive e il riscontro indipendente della scala è incerto. Il tratto dietro la chiesa, fra `230.4,-141.2` e `240.6,-134.8`, resta coperto dalle sagome.
+
+![La vista dalla piazza e le basi dei muri proiettate in rosa sotto le botteghe e lungo la scalinata](../volo/gaetano-piazza-sezioni.jpg)
+
+Foto di Superchilum del 1º maggio 2022. Originale e tavola con sovrapposizione distribuiti con licenza CC BY-SA 4.0. [Foto di San Gaetano su Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_02.jpg) · [Licenza](https://creativecommons.org/licenses/by-sa/4.0/)
+
+A via Isonzo, `isonzo-clinica --sezioni=-447.04,-699.23,-424.32,-633.02` mette in campo il cordolo, parte del marciapiede e la base di alcune sagome. I segni si addensano nell’ultimo lembo dello scatto. Parcheggio e inquadratura alta impediscono di leggere la sezione completa anche con la scala compatibile. [Foto della clinica Santoro](../riferimenti/via-isonzo.json)
+
+A Loreto il modello fornisce il cordolo destro ai metri 10 e 80, con marciapiede largo rispettivamente 1,50 e 1,22 m. Il cordolo sinistro resta incerto. In via Misasi, ai metri 20, 50 e 80, si proiettano i due cordoli della carreggiata di 9 m e il marciapiede largo 2,50 m sul lato della scuola. Per entrambi i tratti servono ancora foto con posa misurata. La prova aggiunge zero metri verificati. [Tratti e riprese da fare](loreto-misasi.md#cosa-riprendere)
+
 ### Misurare una posa
 
 ```sh
