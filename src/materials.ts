@@ -346,7 +346,7 @@ export const litPanes=patch('vetri-accesi',(material:THREE.MeshPhongMaterial,sho
 })
 
 /**
- * Walls that stand for houses seen from afar: at night they show the lights of the windows, as many as the pixels can tell apart.
+ * Walls that stand for houses seen from afar: at night windows as sharp as the screen can draw them, then single dots over a faint, even glow.
  * With `bays` the windows are those that `distantHouses` draws, and light up in their place.
  */
 export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambertMaterial,bays:boolean=false)=>{
@@ -354,22 +354,31 @@ export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambert
   material.onBeforeCompile=(shader,renderer)=>{
     before.call(material,shader,renderer)
     placed(shader,`
-      vec3 windowLights(vec2 at,float scale) {
-        vec2 who=floor(at/scale);
-        float own=litHash(who+scale), lit=1.-smoothstep(awake.x-.02,awake.x,own);
-        // Many windows in one pixel are never all dark, nor all lit.
-        return roomTone(litHash(who+41.))*mix(lit,awake.x*(.3+1.4*own*own*2.),clamp((scale-1.)/6.,0.,1.));
+      vec3 distantTone(vec2 who) {
+        float a=litHash(who+41.);
+        return a<.03?vec3(.5,.6,.72)*.6:roomTone(.09+.91*a);
+      }
+      // One lit window at most in a square of so many bays a side, about a pixel wide.
+      vec3 windowDot(vec2 at,vec2 wide,float side) {
+        vec2 who=floor(at/side);
+        float own=litHash(who+side);
+        vec2 off=(at-side*(who+.25+.5*vec2(litHash(who+7.),litHash(who+13.))))/wide;
+        return distantTone(who+side)*(1.-smoothstep(awake.x*1.15-.02,awake.x*1.15,own))*exp(-1.4*dot(off,off));
       }`)
     shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
       if (night>0.) {
         vec3 facing_=normal*mat3(viewMatrix);
-        if (${bays?'vBay.x>-1. && vBay.y>0.':'abs(facing_.y)<.4'}) {
-          vec2 at=${bays?'vBay':'windowAt(facing_)'}, wide=fwidth(at), f=fract(at);
+        if (${bays?'vBay.x>-1. && vBay.y>0. && vBay.x<500.':'abs(facing_.y)<.4'}) {
+          vec2 at=${bays?'vBay':'windowAt(facing_)'}, wide=max(fwidth(at),vec2(.001)), f=fract(at);
           ${bays?'at.x+=dot(floor(vColor.rg*211.),vec2(37.,91.));':''}
-          float level=max(0.,log2(1.3*max(wide.x,wide.y))), low=floor(level);
-          vec3 many=mix(windowLights(at,exp2(low)),windowLights(at,exp2(low+1.)),level-low);
-          float pane=mix(${bays?'openPane':'step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)'}*.9,.13,smoothstep(.12,.45,max(wide.x,wide.y)));
-          totalEmissiveRadiance+=night*many*pane${bays?'*(vBay.x>500.?.15:1.)':''};
+          float px=max(wide.x,wide.y), afar=smoothstep(.2,.5,px);
+          vec3 seen=vec3(1.,.66,.34)*(.05*awake.x*afar);
+          if (afar<1.) seen+=distantTone(floor(at))*((1.-afar)*(1.-smoothstep(awake.x-.02,awake.x,litHash(floor(at)+1.)))*.9*${bays?'openPane':'step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)'});
+          if (afar>0.) {
+            float level=max(1.,log2(5.*px)), low=floor(level);
+            seen+=mix(windowDot(at,wide,exp2(low)),windowDot(at,wide,exp2(low+1.)),level-low)*(.7*afar*min(1.,1.6/sqrt(px+1.)));
+          }
+          totalEmissiveRadiance+=night*seen;
         }
       }`)
   }
