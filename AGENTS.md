@@ -85,13 +85,15 @@ uv run --script scripts/streets.py
 
 Per rigenerare la zona ovest usa `uv run --script scripts/ovest.py`. Dopo gli estratti di dettaglio, usa `uv run --script scripts/collegamento.py` per aggiornare la fascia intermedia e il contesto comune. [Rilievo e foto della zona ovest](docs/places/via-stadi.md)
 
-La zona nord, oltre Z −3120, e la zona est, oltre X 750, si rigenerano con `uv run --script scripts/nord.py` e `uv run --script scripts/est.py`. Rende, oltre Z −4660, viene per ultima con `uv run --script scripts/rende.py`, che toglie anche le sue case dagli sfondi delle altre zone. Il codice comune è in `scripts/zone.py`. Dopo una modifica al terreno o alle ortofoto della valle, `scripts/terrain.py --valle` e `scripts/streets.py --valle` ne rifanno soltanto lo sfondo. [Zona nord](docs/places/zona-nord.md) · [Zona est](docs/places/zona-est.md) · [Rende](docs/places/zona-rende.md)
+La zona nord, oltre Z −3120, e la zona est, oltre X 750, si rigenerano con `uv run --script scripts/nord.py` e `uv run --script scripts/est.py`. Rende, oltre Z −4660, viene per ultima con `uv run --script scripts/rende.py`, che toglie anche le sue case dagli sfondi delle altre zone. Il codice comune è in `scripts/zone.py`. Dopo una modifica al terreno della valle, `scripts/terrain.py --valle` ne rifà la griglia. Suolo, case e alberi fra i riquadri della città e il bordo della valle si rifanno con `uv run --script scripts/dintorni.py`. [Oltre il limite](docs/dintorni.md) [Zona nord](docs/places/zona-nord.md) · [Zona est](docs/places/zona-est.md) · [Rende](docs/places/zona-rende.md)
 
 Dopo aver rigenerato gli edifici di una o più zone o i colori del centro, esegui `uv run --script scripts/profili.py` sui sei estratti insieme. Le [correzioni per ID](docs/edifici.md#schede-degli-edifici) vanno in `scripts/profili_correzioni.json`.
 
 Quando cambiano le parti, verifica il [registro degli edifici](docs/ontologia.md) con `node --experimental-strip-types scripts/registro.mjs`. Conserva gli ID degli edifici riconoscibili e usa `--aggiungi` per le nuove sagome. Nei modelli manuali puoi indicare `edificio` su un `Palazzo` o su un `Obstacle` quando la corrispondenza è documentata.
 
-Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest`, `nord`, `est`, `rende` e `valley.webp`) o il cielo (`sky.webp`), rigenera le versioni KTX2 per i telefoni in `public/data/telefono/` con `uv run --script scripts/ortofoto-telefono.py`. Al primo avvio lo script scarica il codificatore in `.cache/basisu/`.
+Le montagne oltre la valle, fino a 78 km, si rigenerano con `uv run --script scripts/orizzonte.py`, dopo una modifica al bordo di `valley.bin`. Se cambia solo `valley.webp` basta `--colore`. [Orizzonte](docs/orizzonte.md)
+
+Quando cambiano le ortofoto (`city`, `corso`, `collegamento`, `ovest`, `nord`, `est` e `rende`), le immagini dell’orizzonte (`orizzonte` e `orizzonte-rilievo`) o il cielo (`sky.webp`), rigenera le versioni KTX2 per i telefoni in `public/data/telefono/` con `uv run --script scripts/ortofoto-telefono.py`. Al primo avvio lo script scarica il codificatore in `.cache/basisu/`.
 
 Il suolo di Piazza Duomo si rigenera con `uv run --script scripts/piazza.py`, dopo una modifica ai contorni della piazza o dei gradini.
 

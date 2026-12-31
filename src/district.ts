@@ -27,7 +27,7 @@ export function standIn(scene:Scene,district:Group,area:Area,houses:BuildingPart
  * A district at the edge of the city. From afar it costs as much as the plain blocks of the background, which take its place.
  * The data of `near`, the link district, reach inside it: those houses are drawn here, in the same style.
  */
-function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildings,context,network}:LinkDistrict,near:BuildingPart[],ground:Ground,mobile:boolean,reach:number) {
+function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildings,network}:LinkDistrict,near:BuildingPart[],ground:Ground,mobile:boolean,reach:number) {
   const district=new Group()
   const extra=addPlaces(district,[...near,...buildings],ground,places,mobile)
   const inside=(b:BuildingPart)=>contains(area,...b.ring[0])
@@ -36,7 +36,6 @@ function buildDistrict(scene:Scene,area:Area,places:Record<string,Place>,{buildi
   const bridges=crossings(district,network.bridges,ground,mobile)
   joinModels(district)
   standIn(scene,district,area,all,ground,reach,mobile)
-  addContext(scene,context,ground,area,undefined,mobile)
   const solids=houses.map(b=>buildingObstacle(b,ground))
   return {structures:[...solids,...extra.obstacles],modelli:extra.modelli,bridges,near:near.filter(b=>kept.has(b) && !inside(b))}
 }

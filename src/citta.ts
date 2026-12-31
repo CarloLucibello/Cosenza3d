@@ -27,6 +27,8 @@ import { pavingReader, type Paving } from './piazzali.ts'
 import { groundReader } from './classi.ts'
 import type { Lattice } from './riverbed.ts'
 import { streetFurniture } from './arredo-strada.ts'
+import { surroundings, type Surroundings } from './dintorni.ts'
+import { levelLanes, overLanes, type Lane } from './stradeLontane.ts'
 import { streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { lowGrowth, type LowGrowth } from './verde-basso.ts'
@@ -51,6 +53,7 @@ export type Survey={
   /** The trees read on the orthophoto of 2024 (scripts/alberi.py): they take the place of those of the networks. */
   alberi?:Network['trees']
   shrubs?:LowGrowth[]
+  beyond?:Surroundings
   /** Where the photographs of the comparisons were taken from. */
   cameras?:Camera[]
   /** Preview of a stretch (scripts/tratto.mjs): the houses of the centre to draw. The others still count where the shops are placed. */
@@ -71,20 +74,22 @@ export type City={
   /** See `coverReader`. */
   covered:Uint8Array
   streets:ReturnType<typeof roadSurface>['tables']
+  lanes:Lane[]
   solids:Solids
   map:{roads:Network['roads'], rivers:River[], trees:Network['trees'], outlines:Point[][]}
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({edifici,heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],cameras=[],only}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({edifici,heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],beyond,cameras=[],only}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
-  const historic=landscape(heights.terrain,heights.valley,network.rivers,heights.collegamento,heights.nord,heights.est,heights.rende)
+  const historic=landscape(heights.terrain,levelLanes(heights.valley,beyond?.lanes??[]),network.rivers,heights.collegamento,heights.nord,heights.est,heights.rende)
   const districts=[network,link.network,district.network,uptown.network,hillside.network,suburb.network]
   const surveyed=districts.flatMap(n=>n.trees)
   // The trees of 2024 stop at the edge of the explorable area: the hills around it keep those of the survey.
-  const trees=alberi ? [...alberi,...surveyed.filter(([x,z])=>!contains(city,x,z))] : surveyed
+  const onLane=overLanes(beyond?.lanes??[])
+  const trees=alberi ? [...alberi,...surveyed.filter(([x,z,,crown=20])=>!contains(city,x,z) && !onLane(x,z,Math.min(6,crown/10)))] : surveyed
   const {ground:survey,water,floor:waterFloor,bank,wet,survey:lattice,roads,rivers}=
     streetTerrain(westGround(heights.ovest,historic.ground),districts,pavements.styles)
   const ground=rampGround(survey)
@@ -110,9 +115,10 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const streets=roadSurface(roads,pavements,{surface,sidewalk},paving)
   const extraPaving:(()=>void)[]=[]
   const covered=coveredGround(scene,ground,extraPaving), floored=coverReader(covered), open=openViews(cameras,ground)
-  await terrain(scene,outer.terrain,[{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
+  const distant=await terrain(scene,outer.terrain,[{photo:'rende',area:rendeTile},{photo:'nord',area:northTile,over:[{photo:'rende',area:rendeTile}]},{photo:'est',area:eastTile},{photo:'collegamento',area:linkTile,over:[
     {photo:'nord',area:northTile},{photo:'est',area:eastTile},{photo:'city',area:oldTownTile},{photo:'corso',area:corsoTile},
     {photo:'ovest',area:westTile,opacity:'ovest-opacita'}]}],'valley',(x,z)=>bank(x,z) || besideWall(x,z) || besideDuomo(x,z) || besideChurch(x,z) || besideCastle(x,z) || besideQuay(x,z),mobile,wet,true)
+  if (beyond) surroundings(scene,beyond,distant,mobile)
   addPaving(scene,ground)
   const structures:Obstacle[]=[...extra.buildings.map(b=>buildingObstacle(b,ground)),
     ...landmarks.flatMap(m=>m.ostacoli),...extra.obstacles,...outer.structures,...between.structures,...upper.structures,...slope.structures,...outskirts.structures]
@@ -150,7 +156,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   coverPolygons(covered,green.patches,green.contains)
   structures.push(...green.hedges)
   joinModels(scene,500)
-  return {scene,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,
+  return {scene,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes:beyond?.lanes??[],
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
     map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),

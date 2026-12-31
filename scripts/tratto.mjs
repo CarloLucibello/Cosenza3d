@@ -111,7 +111,7 @@ export function sceglitratto(rect,margin=margine) {
     const only=b=>kept.has(b.id), cut=district=>({...district,buildings:district.buildings.filter(only),context:[]})
     far.push(...all.flat().filter(b=>!only(b)))
     const context=['link','district','uptown','hillside','suburb'].flatMap(k=>data[k].context??[])
-    return {data:{...data,only,link:cut(data.link),district:cut(data.district),uptown:cut(data.uptown),hillside:cut(data.hillside),suburb:cut(data.suburb),
+    return {data:{...data,only,beyond:undefined,link:cut(data.link),district:cut(data.district),uptown:cut(data.uptown),hillside:cut(data.hillside),suburb:cut(data.suburb),
       paving:data.paving.filter(p=>near(p.ring)),shrubs:data.shrubs?.filter(p=>near(p.ring))},far,context,known}
   }
   return choose

@@ -24,13 +24,13 @@ function ktx2(name) {
 }
 
 const roundUp4=side=>Math.ceil(side/4)*4
-const expected={...Object.fromEntries(['city','corso','collegamento','ovest','nord','est','rende','valley'].map(name=>
-  [name,webpSize(name).map(side=>roundUp4(Math.ceil(side/2)))])),sky:webpSize('sky')}
+const expected={...Object.fromEntries(['city','corso','collegamento','ovest','nord','est','rende'].map(name=>
+  [name,webpSize(name).map(side=>roundUp4(Math.ceil(side/2)))])),valley:webpSize('valley'),sky:webpSize('sky')}
 
 test('Le texture per telefono sono ETC1S con mipmap, sRGB e senza alfa',()=>{
   for (const [name,size] of Object.entries(expected)) {
     const k=ktx2(name)
-    assert.deepEqual([k.width,k.height],size,name+': metà del lato, multiplo di 4 (sky intero): rigenera con scripts/ortofoto-telefono.py')
+    assert.deepEqual([k.width,k.height],size,name+': metà del lato, multiplo di 4 (valley e sky interi): rigenera con scripts/ortofoto-telefono.py')
     assert.equal(k.vkFormat,0,name+': formato Basis Universal')
     assert.equal(k.colorModel,163,name+': ETC1S')
     assert.equal(k.supercompression,1,name+': BasisLZ')
@@ -44,6 +44,6 @@ test('Le texture per telefono sono ETC1S con mipmap, sRGB e senza alfa',()=>{
 
 test('Le texture per telefono stanno entro il budget di scaricamento',()=>{
   const total=Object.keys(expected).reduce((sum,name)=>sum+data('telefono/'+name+'.ktx2').length,0)
-  // The phone WebP files and sky.webp weighed 3.2 MB, before Rende.
-  assert.ok(total<4.85e6,`File KTX2 per telefono: ${(total/1e6).toFixed(2)} MB`)
+  // The phone WebP files and sky.webp weighed 3.2 MB, before Rende. The valley with its real fields and roads took 0.9 MB more.
+  assert.ok(total<5.75e6,`File KTX2 per telefono: ${(total/1e6).toFixed(2)} MB`)
 })
