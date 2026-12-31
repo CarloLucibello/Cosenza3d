@@ -18,11 +18,12 @@ export type Look = {
   brick?: boolean                           // exposed brickwork
   trim?: string                             // frames, string courses and cornice
   slabs?: string                            // balconies, eaves, string courses and the surround of F, where they differ from `trim`
-  base?: string                             // ground floor cladding, default a lighter wall colour
+  base?: string | null                      // ground floor cladding, null for uninterrupted plaster, default a lighter wall colour
   rustic?: boolean                          // horizontal joints on the ground floor
   quoins?: string                           // colour of the corner blocks
   shutters?: string | null                  // side shutters, null for roller blinds
   shutterPanels?: boolean                   // framed leaves when closed
+  paneRows?: number                         // panes stacked over the full height of each leaf
   blind?: string                            // colour of the roller blinds
   hood?: boolean                            // moulding above the windows
   rail?: 'iron' | 'bars' | 'stone' | 'solid' | 'glass'
@@ -70,7 +71,7 @@ export type Side = Partial<Look> & {
   trade?: number                            // the shop of this side, by number in `SIGN`, without a turn: the shops after it keep theirs
   openingWidths?: number[]                  // upper-floor opening widths in metres
   shopOpenings?: number[]                   // the same for the ground floor, 0 or missing for the usual width; F has a surround of up to .26 m more on each side
-  rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed)
+  rollers?: Row[]                           // from the first floor up, 0 (open) to 9 (closed), 5–9 close hinged shutters
   fascia?: { labels: string[], color: string, background: string, start?: number } // start in metres from the left of the front
   // Awnings over the pavement: s in metres from the left of the front, `high` at the wall and `low` at the outer edge in metres above the street
   // level (`street`, else the mean ground of the ring), `out` the projection. Open at the sides, thin posts down to the ground (`posts` evenly spaced,

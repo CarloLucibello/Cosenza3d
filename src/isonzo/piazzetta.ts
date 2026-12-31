@@ -2,7 +2,9 @@ import * as THREE from 'three'
 import { oval, pavement, type Slab } from '../corso/paving.ts'
 import { random, type Ground, type Obstacle, type Point } from '../geo.ts'
 import { joinModels } from '../join.ts'
+import { accendi } from '../lampade.ts'
 import { Kit, paint, type Frame, type P3 } from '../places/kit.ts'
+import { backlit, redGlow } from '../superfici.ts'
 import { addPlants, kinds, plant } from '../vegetation.ts'
 import { vetrine } from './vetrine.ts'
 
@@ -16,7 +18,7 @@ function lastricato(f: Frame, y: number, ground: Ground, end: number) {
   const tile = (ring: Point[], color: string, kind: Slab['kind'] = 'tile') => {
     slabs.push({ ring: world(ring), color, kind, worn: true, lift: 0 })
   }
-  const sand = '#ac9b86', clay = '#956e61', grey = '#877a72'
+  const sand = '#a08d7e', clay = '#997d70', grey = '#877a72'
   tile(rect(0, 0, 4, 2), '#a28f79', 'inlay')
   tile(rect(4, 0, 7, 2), sand)
   tile(rect(0, 2, 1, 8), grey)
@@ -38,7 +40,9 @@ function lastricato(f: Frame, y: number, ground: Ground, end: number) {
   const edge = new Kit()
   edge.walls('stone', ring, y - 1, height)
   const object = new THREE.Group()
-  object.add(pavement(slabs, height), edge.build({ stone: paint(0x95887c) }))
+  const floor = pavement(slabs, height)
+  redGlow(floor.material, f.p2(-canopyZ, canopyX))
+  object.add(floor, edge.build({ stone: paint(0x95887c) }))
   const tread = { ring, top: y + rise, tread: height }
   return { object, tread }
 }
@@ -235,8 +239,9 @@ function arredo({ k, box, rod, block, cylinder, mobile }: Elementi) {
   block(rect(.04, .38, .44, 1.3), .535)
 }
 
+const canopyX = 3.46, canopyZ = 6.84
 function ombrellone({ k, box, rod, cylinder, block, mobile }: Elementi) {
-  const cx = 3.46, cz = 6.84, radius = 2.45
+  const cx = canopyX, cz = canopyZ, radius = 2.45
   const shade = rect(cx - radius, cz - radius, 2 * radius, 2 * radius)
   cylinder('ferro', cx, cz, 0, 2.95, .045)
   box('bordo', cx, cz, .55, .55, 0, .085)
@@ -290,7 +295,14 @@ function verde({ k, block }: Elementi, f: Frame, level: number) {
   for (const x of [13.35, 17.68]) for (const dx of [-.64, 0, .64]) shrub(x + dx, .58, .52, .42, .34)
 }
 
-function luminarie({ k, rod, box, cylinder, block, mobile }: Elementi) {
+function luminarie({ k, rod, box, cylinder, block, mobile }: Elementi, f: Frame, level: number) {
+  const at = (x: number, y: number, z: number) => f.p3(-z, level + y, x)
+  for (const x of [2.48, 5.12]) accendi('flood', at(x, 2.3, 1.65), { radius: 5, strength: .8 })
+  for (const x of [14.2, 16.8]) accendi('globe', at(x, 2.7, .83), { radius: 11, strength: .92, tint: 'white' })
+  for (const x of [11, 17.8]) for (const sign of [-1, 1]) {
+    accendi('globe', at(x + sign * 1.24, 3.32, 13.68), { radius: 9, strength: .65 })
+  }
+  accendi('globe', at(6.72, 2.24, .52), { radius: 6, strength: .4 })
   function lamps(a: P3, b: P3, count: number) {
     let last = a
     for (let i = 1; i <= count; i++) {
@@ -301,6 +313,7 @@ function luminarie({ k, rod, box, cylinder, block, mobile }: Elementi) {
       if (i < count) {
         box('ferro', x, z, .042, .042, y - .06, y)
         k.add('rosso', new THREE.IcosahedronGeometry(.049, mobile ? 0 : 1).translate(x, y - .085, z))
+        accendi('globe', at(x, y - .085, z), { tint: 'red', radius: 0 })
       }
       last = next
     }
@@ -326,19 +339,19 @@ export function piazzetta(f: Frame, level: number, ground: Ground, end: number, 
   arredo(parts)
   ombrellone(parts)
   verde(parts, f, level)
-  luminarie(parts)
+  luminarie(parts, f, level)
   vetrine(signs, mobile)
   const smooth = (color: number) => paint(color, 'smooth')
   const enamel = (color: number) => new THREE.MeshPhongMaterial({ color, specular: 0x585350, shininess: 38 })
   model.add(signs, parts.k.build({
     intonaco: smooth(0x773834), cornice: paint(0x975e53), base: paint(0x9d8374), soglia: paint(0xb4a591),
     tappeto: smooth(0x722c29), tela: smooth(0x692a32), tenda: smooth(0x833039), stoffa: smooth(0x242126),
-    smalto: enamel(0x973343), gambe: smooth(0x6d2532), acciaio: enamel(0xb0a79b), ferro: smooth(0x343235),
+    smalto: redGlow(enamel(0x973343), f.p2(-canopyZ, canopyX)), gambe: smooth(0x6d2532), acciaio: enamel(0xb0a79b), ferro: smooth(0x343235),
     antracite: smooth(0x423e37), smerigliato: enamel(0x96948a),
     cristallo: new THREE.MeshPhongMaterial({ color: 0xa2bbce, specular: 0xffffff, transparent: true, opacity: .14, depthWrite: false }),
     bordo: smooth(0x595654), vaso: smooth(0x3e3a34), verde: smooth(0x657445), costa: smooth(0x96a366),
     ghiaia: smooth(0xc8beac), avorio: smooth(0xe4dbbf),
-    luce: smooth(0xf5ebd7), rosso: smooth(0xe14538), cavo: smooth(0x343031), legno: smooth(0x795b46),
+    luce: smooth(0xf5ebd7), rosso: backlit(new THREE.MeshLambertMaterial({ color: 0xef2725 })), cavo: smooth(0x343031), legno: smooth(0x795b46),
     gomma: smooth(0x191719), terra: paint(0x584938), pietra: paint(0xb8ab94),
   }))
   joinModels(model)

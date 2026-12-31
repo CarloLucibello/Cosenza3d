@@ -22,34 +22,52 @@ const cream: Look = {
   rail: 'iron', railColor: '#2b2a2c', boards: false, head: 2.95, balconyWidth: 3.1, balconyOut: 1, shutterPanels: true,
 }
 const creamStoreys: Side['storeys'] = [undefined, undefined, { head: 2.65 }]
+const pinkBays = [1.95, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 4.3, 1.11]
+const pink: Partial<Side> = {
+  head: 2.9, sill: .12, frames: '#f2eee2', shutters: '#e5ddd1', storeys: [{ shutters: null, paneRows: 1 }],
+  balconyWidth: 2.6, balconyOut: .62, boards: false, front: 3.05, gate: '#67544d',
+}
 
 const palazzi: Block['palazzi'] = [
-  // visto: NOVEMBRE_2019: 2 piani sopra il terreno, 3 campate sul lato corto, persiane marroni, cantonale a bugnato chiaro, insegna Bulldog a terra
+  // C3D-0E06E8B8, foto 3–6 sul Corso. Lati corti da NOVEMBRE_2019.
   {
     name: 'Casa gialla (Bulldog), isola sud',
     ring: [[-296.6, -561.8], [-307.1, -589.1], [-316.2, -585.6], [-306.0, -558.6]],
-    ground: 5.5, floor: 4.4, floors: 2, street: 231.45,
-    look: { wall: '#dcae42', trim: '#efe6d0', base: '#d9b050', quoins: '#efe6d0', shutters: '#4a3328', rail: 'iron', railColor: '#2d2b2c' },
+    ground: 4.7, floor: 4.8, floors: 2, street: 231.45,
+    look: { wall: '#c2a371', trim: '#efe6d0', base: '#c6a878', quoins: '#efe6d0', shutters: '#402f2b', rail: 'iron', railColor: '#2d2b2c' },
     sides: {
-      // tenda nera del Bulldog, insegne e vetrine in negozi.ts
-      0: { shops: 'SSPSSSSS', rows: ['WWWWWWWW', 'WWWWWWWW'], boards: false, canopy: [{ from: 21.6, to: 25.6, high: 3.3, low: 2.6, out: 1.8, color: '#4a484c', posts: 0 }] },
+      0: {
+        rows: ['WWWWWW.'], bayWidths: [6.25, 4.05, 5.1, 4, 4.15, 4.65, 1.05],
+        base: null, sill: .65, head: 3.35, frames: '#ede9df', paneRows: 3, shutterPanels: true, rollers: ['9000090', '0000990'],
+        shops: 'SSGSSS.', shopWidths: [6.2, 4.1, 5.25, 3.7, 4.05, 5.1, .85],
+        shopOpenings: [2.4, 2.4, 2.1, 3, 3.15, 2.65, 0], boards: false, front: 3.05,
+        canopy: [{ from: 19.46, to: 23.09, high: 3.08, low: 2.62, out: 1.5, color: '#403f45', posts: 0 }],
+      },
       1: { shops: 'SPS', rows: ['WWW', 'WWW'] },
       2: { shops: 'SSSSPSSS', rows: ['WWWWWWWW', 'WWWWWWWW'] },
       3: { shops: 'SPS', rows: ['WWW', 'WWW'] },
     },
     roof: { kind: 'hip', color: '#b4583a', pitch: 0.45, over: 0.9 },
   },
-  // visto: NOVEMBRE_2019 e ottobre/dicembre 2019: intonaco rosa corallo con fasce e cantonali chiari, 3 piani sopra il terreno, balconcini a ogni finestra sul lato est (12 campate), terrazzino sul tetto; campate sul lato ovest stimate
+  // C3D-0E06E8B8, foto 1–2. Campate sul retro stimate.
   {
     name: 'Casa rosa a balconi, isola nord',
     ring: [[-310.8, -598.6], [-324.4, -633.5], [-333.9, -629.5], [-319.9, -594.8]],
     ground: 4.6, floor: 3.87, floors: 3,
-    look: { wall: '#d4705d', trim: '#efe5d3', base: '#d9a08a', quoins: '#efe5d3', shutters: '#efe5d3', rail: 'iron', railColor: '#3a393d', bands: true },
+    look: { wall: '#d87f70', trim: '#efe5d3', base: '#d77f70', shutters: '#efe5d3', rail: 'iron', railColor: '#302c2c', bands: 'continuous' },
     sides: {
-      0: { shops: 'SSSSSPSSSSSS', rows: ['WWWWWWWWWWWW', 'BBBBBBBBBBBB', 'BBBBBBBBBBBB'] },
+      0: {
+        ...pink, rows: ['.WWWWWWWW.', '.BBBBBBBB.'], bayWidths: pinkBays,
+        rollers: ['0000000000', '0000000000', '0000000000'],
+        shops: '.GGAAQSSS.', shopWidths: pinkBays, shopOpenings: [0, 2.4, 2.12, 2.3, 2.3, 2.25, 3, 2.6, 2.9, 0],
+        canopy: [{ from: 32.6, to: 35.7, high: 3.55, low: 3.12, out: 1.1, color: '#584a43', posts: 0 }],
+      },
       1: { shops: 'SS', rows: ['WW', 'WW', 'WW'] },
       2: { shops: 'SSSSSPSSSSSS', rows: ['WWWWWWWWWWWW', 'BBBBBBBBBBBB', 'BBBBBBBBBBBB'] },
-      3: { shops: 'SS', rows: ['WW', 'BB', 'BB'] },
+      3: {
+        ...pink, rows: ['.WW.', '.BB.'], bayWidths: [2.25, 2.85, 2.85, 1.91],
+        rollers: ['0000', '0000', '0000'], shops: '.G', shopWidths: [4.1, 5.76], shopOpenings: [0, 2.45],
+      },
     },
     roof: { kind: 'hip', color: '#80645a', pitch: 0.45, over: 0.7 },
   },

@@ -8,6 +8,8 @@ import nord from '../src/isonzo/nord.ts'
 import { piazzetta } from '../src/isonzo/piazzetta.ts'
 import scala from '../src/isonzo/scalinata.ts'
 import sud from '../src/isonzo/sud.ts'
+import { openLamp, tints } from '../src/lampada.ts'
+import { lampList } from '../src/lampade.ts'
 import { frame } from '../src/places/kit.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
 
@@ -61,6 +63,11 @@ test('In cima ai Leoni si cammina sulle lastre fra i tavoli e sotto l’ombrello
   assert.equal(foot(2.42, 4.93), -Infinity, 'tavolino')
   assert.equal(foot(3.46, 6.84), -Infinity, 'palo')
   const floor = object.getObjectByName('Pavimentazione')
+  const { words } = lampList({ scene: object, roads: [], houses: [], ground })
+  const bulbs = Array.from({ length: words.length / 4 }, (_, i) => openLamp(words, i)).filter(l => tints[l.tint] === 'red')
+  assert.equal(bulbs.length, 36)
+  assert.ok(bulbs.every(l => l.y >= 252 && l.y < 253.3 && !l.radius))
+  assert.ok(bulbs.some(l => l.x === 1 && l.z === 5.1), 'filo sul bordo dell’ombrellone')
   for (const [x, z] of [[4.5, 6], [1.55, 12.85], [2.4, 11], [16, 3]]) {
     const ray = new Raycaster(new Vector3(x, 254, z), new Vector3(0, -1, 0))
     assert.ok(Math.abs(ray.intersectObject(floor)[0].point.y - foot(x, z)) < .001, `quota a ${x}, ${z}`)

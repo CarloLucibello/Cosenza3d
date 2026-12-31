@@ -178,12 +178,10 @@ export function vetrine(group: Group, mobile: boolean) {
     g.strokeStyle = '#ece0cf'
     g.lineWidth = Math.max(1, h * .018)
     g.strokeRect(w * .035, h * .055, w * .93, h * .89)
-    g.beginPath()
-    g.moveTo(w * .15, h * .34)
-    g.bezierCurveTo(w * .35, -h * .1, w * .48, h * .96, w * .85, h * .58)
-    g.moveTo(w * .15, h * .73)
-    g.lineTo(w * .85, h * .73)
-    g.stroke()
+    g.fillStyle = '#fff6e2'
+    g.font = 'bold ' + Math.floor(h * .48) + 'px serif'
+    g.textAlign = 'center'
+    g.fillText('FLORA', w / 2, h * .68, w * .82)
   }, 128, '#8e3233')
   for (const x of [11, 17.8]) for (const dx of [-.4, .4]) {
     poster(group, [x + dx, 13.648], [0, -1], 1.89, .74, 2.34, 'Due Leoni vetrata', '#28262b', riflesso, mobile ? 32 : 64)

@@ -5,6 +5,9 @@ import { random, type Ground } from '../geo.ts'
 // Purple-leaved street trees, bare in the photographs of March 2026: the game keeps the open branches and a few dark leaves all year.
 /** Whips tied to a stake, with the ragged grass of the pit. */
 export const YOUNG:[number,number][]=[[-311.1,-650.3],[-324.9,-659.8],[-324.2,-675],[-334.9,-687.6],[-330.9,-690]]
+export const BARE:[number,number][]=[
+  [-302.81,-603.92],[-301.23,-595.75],[-297.42,-590.41],[-297.41,-587.02],[-294.83,-583.87],[-293.24,-580.51],[-291.9,-573],
+]
 /** Trees of 8-9 m, crown 5 m: the round crowns of the 2024 orthophoto, moved to the foot of the trunk. Third value: scale. */
 export const GROWN:[number,number,number][]=[[-336.8,-703.7,1.02],[-348.5,-718.8,.95],[-347.4,-729.7,.7],[-359.2,-762.7,.93],[-367.2,-769.1,1],[-373.5,-785.9,1.05],[-371.2,-794.8,1]]
 
@@ -48,20 +51,26 @@ class Bush {
   }
 }
 
-function whip(bush:Bush,rand:()=>number,foot:THREE.Vector3,ground:Ground,mobile:boolean) {
+function whip(bush:Bush,rand:()=>number,foot:THREE.Vector3,ground:Ground,mobile:boolean,bare=false) {
   const lean=vec((rand()-.5)*.2,3.7+rand()*.7,(rand()-.5)*.2), top=foot.clone().add(lean), tips=[top]
   bush.rod(foot,top,.034,.009,mobile?4:6)
-  bush.rod(foot.clone().add(vec(.12,0,.05)),foot.clone().add(vec(.1,2.5,.04)),.022,.02,mobile?4:6,'#b98a45')
+  if (!bare) bush.rod(foot.clone().add(vec(.12,0,.05)),foot.clone().add(vec(.1,2.5,.04)),.022,.02,mobile?4:6,'#b98a45')
   for (let i=0,n=mobile?5:8;i<n;i++) {
     const t=.5+.42*(i+.5)/n, a=i*2.4+rand(), l=(1.15-t*.75)*(.8+rand()*.5), start=foot.clone().addScaledVector(lean,t)
     const end=start.clone().add(vec(Math.cos(a)*l*.55,l*.85,Math.sin(a)*l*.55))
     bush.rod(start,end,.011,.004,3)
+    if (bare) for (let j=0;j<(mobile?2:5);j++) {
+      const fork=start.clone().lerp(end,.26+.12*j), dir=a+1.6*(j%2?1:-1)
+      const twig=fork.clone().add(vec(.25*Math.cos(dir),.14+rand()*.28,.25*Math.sin(dir)))
+      bush.rod(fork,twig,.006,.002,3)
+      bush.leaves(twig,1,.028,.03)
+    }
     tips.push(start.clone().lerp(end,.55),end)
   }
-  for (const tip of tips) bush.leaves(tip,mobile?2:4,mobile?.09:.055,.42)
+  if (!bare) for (const tip of tips) bush.leaves(tip,mobile?2:4,mobile?.09:.055,.42)
   for (let i=0,n=mobile?16:60;i<n;i++) {
     const a=rand()*6.283, r=.1+.5*Math.sqrt(rand()), x=foot.x+Math.cos(a)*r, z=foot.z+Math.sin(a)*r
-    bush.blade(vec(x,ground(x,z)+.04,z),(mobile?.2:.13)*(.7+rand()*.6))
+    bush.blade(vec(x,ground(x,z)+.04,z),(bare?.055:mobile?.2:.13)*(.7+rand()*.6))
   }
 }
 
@@ -94,6 +103,7 @@ function tree(mobile:boolean) {
 export function alberelli(ground:Ground,mobile:boolean) {
   const rand=random(4127), material=new THREE.MeshLambertMaterial({ vertexColors:true, side:THREE.DoubleSide }), bush=new Bush(rand)
   for (const [x,z] of YOUNG) whip(bush,rand,vec(x,ground(x,z)-.05,z),ground,mobile)
+  for (const [x,z] of BARE) whip(bush,rand,vec(x,ground(x,z)-.05,z),ground,mobile,true)
   const whips=new THREE.Mesh(bush.geometry(),material), grown=new THREE.InstancedMesh(tree(mobile),material,GROWN.length)
   GROWN.forEach(([x,z,s],i)=>grown.setMatrixAt(i,new THREE.Matrix4().compose(vec(x,ground(x,z),z),new THREE.Quaternion().setFromAxisAngle(UP,i*1.9),vec(s,s,s))))
   whips.name='Alberelli del Corso'; grown.name='Alberi spogli del Corso'

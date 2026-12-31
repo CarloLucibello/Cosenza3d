@@ -35,6 +35,8 @@ Se sei a Cosenza, **Localizzami a piedi** ti fa partire da dove sei, o da un pun
 
 Dove andare: [Corso Mazzini](volo/corso-mazzini.jpg) · [Piazza Duomo](volo/piazza.jpg) · [Castello](volo/corte.jpg) · [Città 2000](volo/citta-2000.jpg) · [via degli Stadi](volo/via-degli-stadi.jpg) · [stadio Marulla](volo/marulla.jpg) · [Vaglio Lise](volo/vaglio-lise.jpg) · [Rende](volo/rende.jpg) · [cimitero](volo/cimitero.jpg)
 
+Per una passeggiata serale su **Corso Mazzini**, cerca la casa rosa dai balconi in ferro e la tenda del Bulldog vicino a Viale Trieste. Da **via Isonzo** sali la scalinata dei Due Leoni fino ai tavolini del Foor Nada. Dopo il tramonto si accendono i fili di lampadine rosse.
+
 ## Ora del giorno
 
 Si parte alle 18:30, con il sole basso. Tocca il sole o premi **O**, poi sposta il cursore lungo le 24 ore oppure tocca **Alba**, **Giorno**, **Tramonto** o **Notte**. Il sole segue il percorso reale su Cosenza il 22 aprile. Di notte si accendono lampioni, finestre, vetrine, Castello, Duomo e ponte di Calatrava, sotto una luna sempre piena. [Alba, giorno, tramonto e notte](volo/ora-del-giorno/alba-notte.jpg)
