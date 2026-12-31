@@ -388,7 +388,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
       quad(fixtures,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
       if (!mobile) quad(fixtures,at(inner[0],-.19),at(edge[0],-.19),at(edge[1],-.19),at(inner[1],-.19),look.slab.clone().multiplyScalar(.62),down)
       const panel=(a:Point,b:Point,outward:Vec)=>railPanel(sector,
-        [at(a,-.19),at(b,-.19),at(b,1.02),at(a,1.02)],look.slab,outward,kind,.19)
+        [at(a,-.19),at(b,-.19),at(b,1.02),at(a,1.02)],look.slab,outward,kind,.19,hold)
       panel(edge[0],edge[1],facing)
       if (!left) panel(inner[0],edge[0],back)
       if (!right) panel(inner[1],edge[1],along)
