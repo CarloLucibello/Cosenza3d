@@ -296,6 +296,38 @@ async function prova(nome, opzioni) {
     const cerca = page.getByLabel('Cerca una via')
     await page.getByRole('switch').first().waitFor()
     const primaDelleNote = await page.locator('#pubblica').textContent()
+    const titoloRapporto = 'Rapporto su Loreto e Misasi'
+    const rapporto = page.getByRole('dialog', { name: titoloRapporto })
+    await tocca(bottone(titoloRapporto))
+    await rapporto.getByText('0 / 14').waitFor()
+    assert.ok(await rapporto.getByText('—').first().isVisible())
+    assert.equal(await rapporto.locator('.rapporto-elenco button').count(), 14)
+    await tocca(rapporto.getByRole('button', { name: /Piazza Loreto 04/ }))
+    await rapporto.getByLabel('Aggiungi foto di lavoro').selectOption(uuid(10))
+    const controllo = rapporto.getByLabel('Seconda passeggiata')
+    assert.equal(await controllo.locator('option').count(), 2)
+    await controllo.selectOption(uuid(12))
+    assert.ok(await rapporto.getByLabel('Esito').locator('option[value=primo]').evaluate(e => e.disabled))
+    await rapporto.getByLabel('Esito').selectOption('insufficiente')
+    await rapporto.getByLabel('Revisione (min)').fill('1.5')
+    await tocca(bottone('Salva lato'))
+    await rapporto.getByText('Lato salvato.').waitFor()
+    await rapporto.getByText('1 / 14').waitFor()
+    await rapporto.getByText('1,5 min').waitFor()
+    assert.equal(await rapporto.locator('img').count(), 0)
+    await tocca(rapporto.getByText('Chiudi'))
+    await tocca(bottone(titoloRapporto))
+    await tocca(rapporto.getByRole('button', { name: /Piazza Loreto 04 · Dati insufficienti/ }))
+    assert.equal(await controllo.inputValue(), uuid(12))
+    if (opzioni.hasTouch) {
+      for (const viewport of [{ width: 844, height: 390 }, { width: 320, height: 640 }, opzioni.viewport]) {
+        await page.setViewportSize(viewport)
+        assert.ok(await rapporto.evaluate(e => e.scrollWidth === e.clientWidth))
+      }
+    }
+    await rapporto.evaluate(e => { e.scrollTop = 0 })
+    await cattura('rapporto')
+    await tocca(rapporto.getByText('Chiudi'))
     for (const [via, numero] of [['Loreto', 3], ['MISASI', 1]]) {
       await cerca.fill(via)
       await tocca(page.getByText('Prima delle riprese'))

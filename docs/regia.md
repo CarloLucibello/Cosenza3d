@@ -146,6 +146,23 @@ La griglia mostra il muro dalla base alla gronda. In verde vedi le parti già in
 
 In **Sezioni ogni metro** sposta il cursore o usa **−** e **+**. Il segno arancione sulla pianta mostra dove passa il taglio. Sinistra e destra si leggono da A verso B. Le quote orizzontali vengono dai bordi e dalle sagome del gioco. Il rialzo del cordolo è quello previsto dal modello. Una quota vuota segnala un bordo incerto, un incrocio o un dato mancante. La scheda indica dove il marciapiede arriva a filo muro o supera il margine del modello. Sotto il disegno trovi cosa misurare sul posto. [Tratti e riscontri](foto-citta/loreto-misasi.md#sezioni-stradali-prima-del-sopralluogo)
 
+### Rapporto su Loreto e Misasi
+
+Collega la raccolta in **Foto**, poi apri **Raccolta → Rapporto su Loreto e Misasi**. Le due [piante](foto-citta/loreto-misasi.md) fissano prima dell’esperimento gli otto lati di Loreto e i sei di via Misasi.
+
+1. **Dopo la prima uscita**, approva gli invii e aspetta che finisca la lettura. Il rapporto registra la prima proposta per ciascun lato, prima dei ritocchi in **Muri**. Conserva sagoma, lato, foto di riferimento, ID degli scatti di lavoro, numero di piani e aperture. La misura inizia con questa versione della Regia.
+2. **Completa il conto dei lati ripresi.** Se la lettura ha mancato un lato, selezionalo e aggiungi le foto di lavoro indicando codice dell’invio e numero dello scatto. Segna anche i casi errati o con dati insufficienti. Usa **Salva lato**. Ogni lato ripreso conta una volta, anche con più proposte o foto.
+3. **Controlla i minuti di revisione.** Per una decisione singola su un muro la Regia misura quanto tempo la scheda è rimasta in primo piano dall’apertura fino al clic su **Va bene** o **Scarta**. Correggi il valore se hai fatto una pausa o hai lavorato anche altrove. Per i lati saltati o approvati in gruppo inserisci il tempo a mano. Il riepilogo indica quanti tempi sono disponibili. Un trattino indica un dato mancante.
+4. **Dopo aver fissato le correzioni e salvato le viste**, apri e approva in **Foto** la [seconda passeggiata](#una-passeggiata-per-il-confronto). Annota il codice e il numero della foto usata per ciascun lato. Nel rapporto scegli lo scatto e registra il risultato del confronto. Se li hai misurati, indica anche gli scarti massimi agli spigoli in pixel e alla gronda in metri, e quante aperture su quelle leggibili sono corrette.
+
+La percentuale è la quota di **corretti al primo tentativo su tutti i lati ripresi**, inclusi quelli in attesa di giudizio. Per contare un successo serve una lettura completa da più viste approvata sul lato originale senza ritocchi. Sullo scatto della seconda passeggiata conferma il palazzo e indica quante aperture riconosci. Deve essercene almeno una leggibile e tutte quelle leggibili devono essere corrette. Le proposte parziali e le ricostruzioni corrette a mano restano fuori dal numeratore. Se lo scatto riservato non è più disponibile l’esito viene sospeso. Puoi riportare il lato in attesa o scegliere un altro scatto per ripetere il confronto.
+
+Il rapporto usa solo le serie approvate. Per il lavoro sono disponibili gli scatti ammessi dal filtro della lettura. Per la verifica sono disponibili le serie interamente riservate. Le foto restano in **Foto**, senza anteprime nel rapporto. Il registro è locale in `.cache/regia/stato.json`. Non modifica i metri verificati, le richieste di foto o la pubblicazione.
+
+**Esempio con dati fittizi.** Dei nove lati ripresi, quattro sono corretti al primo tentativo. Un lato ha dati insufficienti e un altro resta da verificare. Entrambi contano nel totale.
+
+![Rapporto di esempio con dati fittizi per i due tratti. A destra il giudizio sul primo lato di Loreto.](volo/regia/rapporto.png)
+
 ## Dove finiscono le decisioni
 
 | File | Contenuto |
@@ -175,6 +192,7 @@ Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo
 | `scripts/regia/muro.mjs` | Dai quattro angoli al prospetto. Lo usano sia il server sia la pagina |
 | `scripts/regia/vie.mjs` | Classifica le vie di `public/data/vie.json`, che `uv run --script scripts/vie.py` ricava da OpenStreetMap e dallo stradario ufficiale. I nomi incerti sono fra le [vie da verificare](vie-da-verificare.md) |
 | `scripts/regia/raccolta.mjs`, `deposito.mjs`, `pubblica.mjs` | Servizio della raccolta, stato locale, pull request |
+| `scripts/regia/rapporto.mjs` | Prima lettura, tempi, esiti e conteggi dei due tratti di prova |
 | `scripts/regia/app/` | La pagina, senza librerie |
 | `scripts/facciate/`, `scripts/serie/` | Segmentazione, ricerca della fotocamera, confronto fra viste |
 

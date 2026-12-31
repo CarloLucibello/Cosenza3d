@@ -37,9 +37,11 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   }
   const metri = async () => (await api('vie')).find(v => v.nome === luogo).metri
   const prima = await metri(), email = 'collaudo@example.com'
+  await api('rapporto', undefined, 409)
   await api('accesso', { email })
   await api('accesso', { email, codice: CODICE })
   assert.ok((await api('stato')).contributi[0].solo_verifica)
+  assert.deepEqual((await api('rapporto')).foto.verifica, [])
   await api('contributi/' + id, { stato: 'approvato', edificio }, 422)
   await api('contributi/' + id, { stato: 'approvato' })
   const lettura = async () => {
@@ -54,6 +56,10 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
     assert.fail('Lettura ancora in corso')
   }
   const stato = await lettura()
+  const rapporto = await api('rapporto')
+  assert.deepEqual(rapporto.foto.verifica.map(f => f.id), c.foto)
+  assert.equal(rapporto.totale.ripresi, 0)
+  await api('rapporto', { chiave: rapporto.righe[0].chiave, lavoro: c.foto, esito: 'errato' }, 422)
   assert.deepEqual([stato.contributi.length, stato.muri.length, stato.bozza.avvisi], [0, 0, 0])
   const cache = join(dir, '.cache/regia'), archivio = JSON.parse(readFileSync(join(cache, 'stato.json'), 'utf8'))
   assert.deepEqual(archivio.riservate, [...foto.values()].map(buf => createHash('sha256').update(buf).digest('hex')))
@@ -84,6 +90,7 @@ test('una passeggiata di verifica approvata lascia solo le impronte e non copre 
   await api('stato?aggiorna')
   await api('contributi/' + invio.id, { stato: 'approvato' })
   const dopo = await lettura()
+  assert.deepEqual((await api('rapporto')).foto.lavoro, [])
   assert.match(dopo.catalogo.find(c => c.id === invio.id).nota, /foto simile a una vista di verifica/)
   assert.equal(dopo.muri.length, 0)
   assert.equal(existsSync(join(cache, 'contributi', invio.id)), false)

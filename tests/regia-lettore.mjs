@@ -21,8 +21,10 @@ export function lettura() {
 
 if (process.send) process.once('message', ({ tipo, contributo, cartella }) => {
   if (tipo === 'contributo') {
-    const { base, oggetti } = lettura(), [{ id }] = JSON.parse(readFileSync(resolve(cartella, 'serie.json'), 'utf8')).foto, file = resolve(cartella, id + '.jpg')
+    const { base, oggetti } = lettura(), foto = JSON.parse(readFileSync(resolve(cartella, 'serie.json'), 'utf8')).foto
+    const [{ id }] = foto, file = resolve(cartella, id + '.jpg')
     const sha256 = createHash('sha256').update(readFileSync(file)).digest('hex'), proposte = resolve('.cache/facciate/proposte')
+    process.send({ utili: { [id]: sha256 } })
     mkdirSync(proposte, { recursive: true })
     writeFileSync(resolve(proposte, sha256.slice(0, 16) + '-cd353890.json'), JSON.stringify({ oggetti }))
     process.send({ muro: { ...rileggi({ ...base, id: 'muro-' + contributo.codice, file, sha256, origine: { tipo: 'contributo', contributo: contributo.id, codice: contributo.codice, titolo: contributo.luogo } }, oggetti), fiducia: 'alta', motivi: [] } })

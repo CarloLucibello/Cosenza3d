@@ -21,6 +21,7 @@ import { destinazioniMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
 import { impedimento, prospettoDi } from './muro.mjs'
 import { posaDocumentata } from './pose-documentate.mjs'
+import { rapporto, registraDecisione, registraEsito } from './rapporto.mjs'
 import { cameraValida, haGronda, impedimentoRiscontri, osservazioniValide, riscontriDi } from './riscontri.mjs'
 import { FILE, pubblica as pubblicaRamo } from './pubblica.mjs'
 import { apriRaccolta, configurazione, ErroreRaccolta, preparaContributo } from './raccolta.mjs'
@@ -34,6 +35,7 @@ const STATICI = {
   '/': ['app/index.html', 'text/html; charset=utf-8'], '/stile.css': ['app/stile.css', 'text/css; charset=utf-8'], '/icona.svg': ['../../public/drone.svg', 'image/svg+xml'],
   '/app/app.js': ['app/app.js', JS], '/app/base.js': ['app/base.js', JS], '/app/foto.js': ['app/foto.js', JS], '/app/muri.js': ['app/muri.js', JS], '/app/raccolta.js': ['app/raccolta.js', JS], '/app/sezioni.js': ['app/sezioni.js', JS], '/app/mappa.js': ['app/mappa.js', JS],
   '/app/scatti.js': ['app/scatti.js', JS],
+  '/app/rapporto.js': ['app/rapporto.js', JS],
   '/regia/muro.mjs': ['muro.mjs', JS], '/facciate/geometria.mjs': ['../facciate/geometria.mjs', JS], '/facciate/scheda.mjs': ['../facciate/scheda.mjs', JS],
   '/loreto.svg': ['../../docs/foto-citta/loreto.svg', 'image/svg+xml'], '/misasi.svg': ['../../docs/foto-citta/misasi.svg', 'image/svg+xml'],
   '/manrope.woff2': ['../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2', 'font/woff2'],
@@ -107,6 +109,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
           if (m.muro && !lavoro.contributo?.solo_verifica && !presente(m.muro.sagoma, m.muro.lato)) deposito.aggiungi({ ...m.muro, via: viaDi(m.muro) })
           if (m.letta) stato.letti.push(m.letta)
           if (m.riservate) stato.riservate = [...new Set([...stato.riservate, ...m.riservate])]
+          if (m.utili && scheda) scheda.utili = m.utili
           if (m.nota) Object.assign(scheda, { nota: m.nota, senzaPosto: !!m.senzaPosto })
           if (m.muro || m.letta || m.riservate || m.nota) { graduatoria = null; deposito.salva() }
           if (m.fine) finito = true
@@ -195,9 +198,12 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
       const problema = impedimentoRiscontri(riscontri(next)) ?? impedimento(next)
       if (problema) throw new Errore(422, problema)
       if (Object.values(stato.muri).some(o => o !== m && o.sagoma === sagoma && o.lato === lato && o.stato === 'approvato')) throw new Errore(409, 'Hai già approvato questo muro da un’altra foto.')
+      registraDecisione(stato, m, next, modifiche.tempoMs)
       Object.assign(m, next, { stato: 'approvato', prospetto: prospettoDi(next), via: viaDi(next) })
-    } else if (azione === 'scarta' || azione === 'riapri') m.stato = azione === 'scarta' ? 'scartato' : 'nuovo'
-    else throw new Errore(400, 'Azione sconosciuta')
+    } else if (azione === 'scarta' || azione === 'riapri') {
+      if (azione === 'scarta') registraDecisione(stato, m, null, modifiche.tempoMs)
+      m.stato = azione === 'scarta' ? 'scartato' : 'nuovo'
+    } else throw new Errore(400, 'Azione sconosciuta')
     graduatoria = null
     deposito.salva()
     return riassunto(m)
@@ -349,6 +355,17 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     }
   }
 
+  async function provaStrada(dati) {
+    await aggiorna(true)
+    if (!elenco || errore) throw new Errore(409, errore ?? 'Collega la raccolta in Foto per leggere il rapporto.')
+    if (dati !== undefined) {
+      const problema = registraEsito(stato, elenco, dati)
+      if (problema) throw new Errore(422, problema)
+      deposito.salva()
+    }
+    return rapporto(stato, elenco)
+  }
+
   // ---- HTTP
   let host = []
   const rispondi = (res, codice, tipo, corpo, extra = {}) => {
@@ -362,6 +379,8 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
     ['GET', /^\/api\/stato$/, (_, __, url) => situazione(url.searchParams.has('aggiorna'))],
     ['GET', /^\/api\/mappa$/, () => { const { buildings, roads, rivers, labels } = mappa ??= mappaFoto(); return { buildings, roads, rivers, labels, vie } }],
     ['GET', /^\/api\/vie$/, () => vieDaFotografare()],
+    ['GET', /^\/api\/rapporto$/, () => provaStrada()],
+    ['POST', /^\/api\/rapporto$/, (_, dati) => provaStrada(dati)],
     ['GET', /^\/api\/scatti$/, (_, __, url) => scatti(url.searchParams.get('via'))],
     // One street, or with `nomi` all the requested ones.
     ['POST', /^\/api\/vie$/, (_, { nome, chiesta, nomi }) => {
