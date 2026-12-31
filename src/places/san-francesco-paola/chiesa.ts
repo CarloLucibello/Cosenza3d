@@ -367,7 +367,7 @@ export function corinzio(k: Kit, f: Face, x: number, y: number, w: number, near:
 function lungofiume(k: Kit, ground: Ground, obstacles: Obstacle[], mobile: boolean) {
   const punti: P3[] = [[67.2, 242.55, -331], [70.2, 242.95, -326], [71.3, 243.2, -320], [73, 243.4, -316], [73.3, 243.6, -311], [73.4, 243.75, -306], [74.6, 243.95, -302.5], [76.9, 244.05, -299], [77.3, 244.1, -294.5], [78, 244.05, -290], [79.3, 244, -285]]
   const base = (x: number, z: number) => ground(x, z) - 1.2
-  const ciglio = punti.flatMap((p, i): P3[] => { const q = punti[i + 1]; return q ? Array.from({ length: mobile ? 2 : 4 }, (_, j) => p.map((v, c) => v + (q[c] - v) * j / (mobile ? 2 : 4)) as P3) : [p] })
+  const ciglio = punti.flatMap((p, i): P3[] => { const q = punti[i + 1]; return q ? Array.from({ length: 3 }, (_, j) => p.map((v, c) => v + (q[c] - v) * j / 3) as P3) : [p] })
   // The level strip ends where the terrain catches up with it.
   const fine = ciglio.map(([x, y, z]): P3 => { let u = x + .6; while (u < 85 && ground(u, z) < y - .12) u += .4; return [u, ground(u, z) + .015, z] })
   for (let i = 1; i < ciglio.length; i++) {
