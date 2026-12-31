@@ -18,6 +18,7 @@ type Survey=ReturnType<typeof collectEntrances>
 type Surface={
   ground:Ground,sidewalk:Ground,structures:Obstacle[],barriers:Obstacle[],furniture:Obstacle[],plants:Plant[],mobile:boolean,covered:Uint8Array
   groundKind?:(x:number,z:number)=>GroundKind,wet?:(x:number,z:number)=>boolean
+  paths?:Obstacle[] // receives the paved paths, to keep clear of what is placed later
 }
 type Step={from:number,to:number,top:number}
 type Arrivo={to:number,tipo:'marciapiede'|'strada'}
@@ -320,6 +321,7 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
     ramp.path=path
     buildPath(out,at,path,ground)
     coverCourts(covered,[{origin:ramp.door.at,axis:ramp.door.normal,rects:[[path.from,path.from+length,-path.half,path.half]]}])
+    surface.paths?.push({ring:[at(path.from,-path.half),at(path.from,path.half),at(path.ends[2].to,path.half),at(path.ends[0].to,-path.half)],top:Infinity})
   }
   const material=weather(new THREE.MeshLambertMaterial({vertexColors:true}),'plaster')
   for (const out of sectors.values()) {

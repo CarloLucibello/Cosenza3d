@@ -192,8 +192,9 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
     const weight=(i:number)=>info[i].length+(streets[i]?100+3*streets[i].larghezza:0)
     const streets=sides.map((side,i)=>kinds[i].tipo==='fronte'?stradaDavanti(side):undefined)
     const main=kinds.reduce((best,k,i)=>k.tipo==='fronte' && (best<0 || weight(i)>weight(best))?i:best,-1)
+    // On phones houses have balconies only on the street.
     const shortest=hold?look.family==='casa'?5:look.family==='mattoni'?5.5:7.5:4
-    const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(hold && mobile && look.family==='casa') && s.open && s.length>=shortest && b.h>=(!hold || look.family==='casa'?5.5:8))
+    const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(mobile && look.family==='casa' && (hold || !streets[i])) && s.open && s.length>=shortest && b.h>=(!hold || look.family==='casa'?5.5:8))
     const plans:Piano[]=[]
     const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
     sides.forEach((side:Wall,i)=>{
