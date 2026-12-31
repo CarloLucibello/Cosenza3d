@@ -56,7 +56,7 @@ npm run preview -- --host 0.0.0.0
 | Mandare foto | [Come fotografare](docs/riprese.md) · [Che cosa succede alle foto](docs/raccolta.md) |
 | Modificare il gioco | [Istruzioni di lavoro](AGENTS.md) · [Città a blocchi](docs/blocchi.md) · [Realismo](docs/realismo.md) |
 | Curare foto e muri | [Regia](docs/regia.md) · [Catalogo fotografico](docs/riferimenti/README.md) · [Atlante](docs/riferimenti/atlante/README.md) · [Registro degli edifici](docs/ontologia.md) |
-| Misurare dalle foto | [Pose e confronti](docs/foto-citta/README.md#misurare-una-posa) |
+| Misurare dalle foto | [Pose e confronti](docs/foto-citta/README.md#misurare-una-posa) · [Scarti al suolo](docs/foto-citta/README.md#misurare-uno-scarto-al-suolo) |
 | Conoscere i luoghi | [Centro storico](docs/places/centro-storico.md) · [Corso Mazzini](docs/places/corso-mazzini.md) · [Città 2000 e via degli Stadi](docs/places/via-stadi.md) · [Zona nord](docs/places/zona-nord.md) · [Zona est](docs/places/zona-est.md) · [Rende](docs/places/zona-rende.md) |
 | Misurare la fluidità | [Rapporto di volo](docs/prova-di-volo.md) |
 | Preparare l’app per iPhone | [Guida iOS](ios/README.md) |

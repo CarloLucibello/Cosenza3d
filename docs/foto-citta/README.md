@@ -106,7 +106,9 @@ La tavola richiede una foto con posa misurata e si ferma se larghezza o scala ri
 
 **Prova presso San Gaetano.** Sull’asse di via Giuseppe Marini Serra ci sono 31 sezioni in 29,27 m e solo la base dei muri è inquadrata. Dalla piazza compaiono 19 progressive. Davanti alle botteghe i punti seguono l’attacco al suolo, con una parte coperta dall’auto. Verso la scalinata la proiezione del piede della sagoma cade sui gradini in entrambe le foto: l’accesso va giudicato separatamente. Dalla scala entrano 8 progressive e il riscontro indipendente della scala è incerto. Il tratto dietro la chiesa, fra `230.4,-141.2` e `240.6,-134.8`, resta coperto dalle sagome.
 
-![La vista dalla piazza e le basi dei muri proiettate in rosa sotto le botteghe e lungo la scalinata](../volo/gaetano-piazza-sezioni.jpg)
+![Basi dei muri proiettate in rosa sotto le botteghe e lungo la scalinata. I due cerchi bianchi indicano P7 e P8 letti sulla foto.](../volo/gaetano-piazza-sezioni.jpg)
+
+La tavola mostra anche i due punti [annotati sulla foto](#misurare-uno-scarto-al-suolo) con `--misure-suolo`.
 
 Foto di Superchilum del 1º maggio 2022. Originale e tavola con sovrapposizione distribuiti con licenza CC BY-SA 4.0. [Foto di San Gaetano su Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_02.jpg) · [Licenza](https://creativecommons.org/licenses/by-sa/4.0/)
 
