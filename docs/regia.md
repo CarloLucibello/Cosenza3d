@@ -46,7 +46,7 @@ Se in alto compare **Errore di lettura**, premilo per vedere il messaggio comple
 
 ### Una passeggiata per il confronto
 
-In **Fotografa → Uso delle foto** scegli **Riserva la passeggiata alla verifica** prima del primo scatto. Ripeti la scelta per ogni serie della seconda uscita, anche se cambi lato della via.
+In **Fotografa la città** seleziona **Riserva la passeggiata alla verifica privata** prima del primo scatto. Ripeti la scelta per ogni serie della seconda uscita, anche se cambi lato della via.
 
 In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate di verifica vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
 

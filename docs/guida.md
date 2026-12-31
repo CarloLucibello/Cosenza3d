@@ -64,7 +64,7 @@ Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è s
 
 ## Fotografare la città
 
-[Fotografa la città](https://www.cosenza3d.it/fotografa.html) raccoglie foto per ricostruire palazzi e strade. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
+[Fotografa la città](https://www.cosenza3d.it/fotografa.html) raccoglie foto per rendere più realistico il modello 3D di Cosenza. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
 
 Tocca **Fotografa** e scatta. Basta una foto. Per un’altra angolazione scegli **Aggiungi uno scatto**. Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo.
 
@@ -72,7 +72,7 @@ Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di
 
 Tocca la legenda per capire i colori della mappa. Se manca la posizione, tocca la sagoma di un palazzo visibile nelle foto. La bozza resta nel browser per sette giorni. In **I miei contributi** segui la revisione delle serie inviate.
 
-Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). Ogni ottava foto resta privata per il confronto con il gioco. Per riservare l’intera serie apri **Uso delle foto** prima del primo scatto. [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
+Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). Per tenere privata l’intera serie seleziona **Riserva la passeggiata alla verifica privata** prima del primo scatto. [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
 
 ## Che cosa è reale
 

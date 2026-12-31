@@ -101,12 +101,15 @@ test('un account si elimina solo dopo aver tolto le sue foto', async () => {
   assert.deepEqual(await server('select autore from contributi where id = $1', [text.id]), [{ autore: null }])
 })
 
-test('ciascuna versione del consenso coincide con il testo mostrato in Fotografa la città', async () => {
+test('ciascuna versione del consenso coincide con il testo della pagina e dell’informativa collegata', async () => {
   const html = readFileSync(new URL('../fotografa.html', import.meta.url), 'utf8')
+  const privacy = readFileSync(new URL('../privacy.html', import.meta.url), 'utf8')
+  const reserved = privacy.split('id="scatti-riservati">')[1].split('</span>')[0]
   for (const version of ['2026-12-28-serie', '2026-12-30-serie', '2026-12-30-verifica']) {
     const [{ testo }] = await server('select testo from testi_consenso where versione = $1', [version])
     const p = html.split('data-consent="' + version + '" hidden>')[1].split('</p>')[0]
-    assert.equal(p.replace(/<[^>]*>/g, ''), testo)
+    const terms = p.replace(/<a href="\.\/privacy\.html#scatti-riservati"[^>]*>[^<]+<\/a>/, reserved)
+    assert.equal(terms.replace(/<[^>]*>/g, ''), testo)
     assert.equal(testo.includes('CC0'), version === '2026-12-30-serie')
   }
 })

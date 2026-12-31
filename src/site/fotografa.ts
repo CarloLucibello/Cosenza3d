@@ -13,7 +13,7 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElem
 const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
 const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
-const photoUse = el<HTMLDetailsElement>('photo-use'), reserveStreet = el<HTMLInputElement>('reserve-street')
+const reserveStreet = el<HTMLInputElement>('reserve-street')
 const accept = el<HTMLInputElement>('accept-photos')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip')
@@ -208,9 +208,7 @@ function render() {
   account.hidden = !collectionEnabled
   account.textContent = session ? 'Account' : 'Accedi'
   el('groups').hidden = !hasPhotos
-  photoUse.hidden = locked || !!current || !!receipt
-  photoUse.querySelector('summary')!.textContent = reserveStreet.checked ? 'Solo verifica privata' : 'Uso delle foto'
-  el('ordinary-use').hidden = !collectionEnabled || reserveStreet.checked
+  el('reserve-option').hidden = locked || !!current || !!receipt
   reserveStreet.disabled = !mutable()
   el('capture-actions').hidden = locked || frozen || photoCount >= maxShots
   camera.disabled = gallery.disabled = !mutable()
@@ -291,7 +289,6 @@ async function clear() {
   draft = newCollection()
   accept.checked = false
   index = 0
-  photoUse.open = false
   reserveStreet.checked = false
   selection = offer = undefined
 }
