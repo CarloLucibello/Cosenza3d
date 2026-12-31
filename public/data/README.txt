@@ -332,7 +332,7 @@ https://commons.wikimedia.org/wiki/File:Cosenza_-_Teatro_Comunale.jpg
 
 portali.webp — porta e lunetta di San Francesco di Paola.
 Superchilum, 1 maggio 2022. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
-https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_(Cosenza)_05.jpg
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_05.jpg
 Raddrizzate e pareggiate con scripts/materiali/portali.mjs.
 
 bilotti-lastre.webp, bilotti-cubetti.webp e bilotti-ceramica.webp — Piazza Carlo Bilotti.
