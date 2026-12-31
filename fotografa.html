@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172731">
-  <meta name="description" content="Scatta o scegli le foto di un palazzo o di una strada di Cosenza e inviale per aiutare a ricostruire la città in 3D.">
+  <meta name="description" content="Invia le tue foto di palazzi e strade per rendere più realistico il modello 3D di Cosenza.">
   <link rel="icon" href="./drone.svg">
   <title>Fotografa la città — Cosenza3d</title>
   <link rel="stylesheet" href="/src/site/style.css">
@@ -40,6 +40,7 @@
         <p id="kicker" class="eyebrow">Cosenza · Raccolta fotografica</p>
         <h1 id="capture-title">Fotografa la città</h1>
         <div id="photo-tips">
+          <p>Invia le tue foto per rendere più realistico il modello 3D di Cosenza.</p>
           <p>Inquadra <strong>il palazzo</strong> dal portone al&nbsp;tetto. Scatta di fronte e poi da un lato.</p>
           <p>Riprendi <strong>vie e piazze</strong> da più punti, con un edificio in comune tra le foto.</p>
         </div>
@@ -71,7 +72,7 @@
         </div>
         <div id="submission" hidden>
           <div id="photo-consent">
-            <p data-consent="2026-12-30-serie" hidden>Ho almeno 18 anni e ho scattato queste foto. Ogni ottavo scatto di ciascuna serie resta riservato alla verifica privata. Per le altre foto autorizzo l’analisi e la pubblicazione, anche nell’app. Con <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it" target="_blank" rel="noopener noreferrer">CC0 1.0</a> rinuncio irrevocabilmente ai miei diritti d’autore nei limiti di legge. Chiunque può usare, modificare e ridistribuire queste foto, anche a fini commerciali, senza pagarmi né citarmi.</p>
+            <p data-consent="2026-12-30-serie" hidden>Ho almeno 18 anni e ho scattato queste foto. <a href="./privacy.html#scatti-riservati" target="_blank" rel="noopener noreferrer">Alcuni scatti restano riservati alla verifica privata.</a> Per le altre foto autorizzo l’analisi e la pubblicazione, anche nell’app. Con <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it" target="_blank" rel="noopener noreferrer">CC0 1.0</a> rinuncio irrevocabilmente ai miei diritti d’autore nei limiti di legge. Chiunque può usare, modificare e ridistribuire queste foto, anche a fini commerciali, senza pagarmi né citarmi.</p>
             <p data-consent="2026-12-30-verifica" hidden>Ho almeno 18 anni e ho scattato queste foto. Autorizzo Cosenza3d a conservare e usare l’intera passeggiata solo per il confronto privato con il gioco.</p>
             <p data-consent="2026-12-28-serie" hidden>Inviando confermo di avere almeno 18 anni, di aver scattato queste foto e di autorizzarne la revisione privata, le misure e la pubblicazione di modelli e texture derivati per Cosenza3d.</p>
             <p data-consent="zip" hidden>Lo ZIP contiene copie JPEG e un elenco con gli eventuali dati di posizione. Tienilo privato.</p>
@@ -87,12 +88,6 @@
           <div class="actions"><button type="button" id="again" class="button primary">Fotografa ancora</button><a class="button secondary" href="./account.html">I miei contributi</a></div>
         </section>
         <div class="capture-foot">
-          <details id="photo-use" hidden>
-            <summary>Uso delle foto</summary>
-            <p id="ordinary-use">Quando invii una serie, ogni ottava foto resta privata per il confronto con il gioco. Le altre sono condivise con CC0.</p>
-            <label class="check"><input type="checkbox" id="reserve-street" autocomplete="off" aria-describedby="reserve-help"> Riserva la passeggiata alla verifica</label>
-            <p id="reserve-help">Con questa scelta tutte le foto della serie restano private e servono solo al confronto con il gioco.</p>
-          </details>
           <button type="button" id="discard" class="text-link" hidden>Scarta</button>
           <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy ↗</a>
         </div>

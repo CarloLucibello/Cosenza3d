@@ -46,9 +46,7 @@ Se in alto compare **Errore di lettura**, premilo per vedere il messaggio comple
 
 ### Una passeggiata per il confronto
 
-In **Fotografa → Uso delle foto** scegli **Riserva la passeggiata alla verifica** prima del primo scatto. Ripeti la scelta per ogni serie della seconda uscita, anche se cambi lato della via.
-
-In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate di verifica vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
+In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate riservate con la versione precedente del sito vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
 
 Puoi nascondere le foto o decidere se approvarle o respingerle. L’approvazione registra le impronte delle copie di revisione ed elimina le copie locali. La Regia esclude tutta la serie dalle misure dei muri e dal conteggio dei palazzi fotografati. Riconosce in seguito le copie identiche, ma un ritaglio o una ricompressione possono cambiare l’impronta.
 
