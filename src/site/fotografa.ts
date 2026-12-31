@@ -13,7 +13,6 @@ const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElem
 const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
 const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
-const reserveStreet = el<HTMLInputElement>('reserve-street')
 const accept = el<HTMLInputElement>('accept-photos')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip')
@@ -208,12 +207,10 @@ function render() {
   account.hidden = !collectionEnabled
   account.textContent = session ? 'Account' : 'Accedi'
   el('groups').hidden = !hasPhotos
-  el('reserve-option').hidden = locked || !!current || !!receipt
-  reserveStreet.disabled = !mutable()
   el('capture-actions').hidden = locked || frozen || photoCount >= maxShots
   camera.disabled = gallery.disabled = !mutable()
   camera.hidden = galleryDraft
-  gallery.hidden = hasPhotos ? !galleryDraft : reserveStreet.checked
+  gallery.hidden = hasPhotos && !galleryDraft
   gallery.querySelector('span')!.textContent = galleryDraft ? 'Aggiungi altre foto' : 'Carica dalla galleria'
   camera.querySelector('span')!.textContent = hasPhotos ? 'Aggiungi uno scatto' : 'Fotografa'
   el('kicker').textContent = hasPhotos ? (galleryDraft ? 'Galleria' : 'Fotocamera') + ' · ' + photoCount + ' foto' : 'Cosenza · Raccolta fotografica'
@@ -289,7 +286,6 @@ async function clear() {
   draft = newCollection()
   accept.checked = false
   index = 0
-  reserveStreet.checked = false
   selection = offer = undefined
 }
 async function remove(id: string) {
@@ -398,9 +394,7 @@ async function add(file: File, live?: Capture) {
   photos.set(shot.id, photo)
   if (live) {
     const current: Series = group() ?? {
-      id: crypto.randomUUID(), shots: [], building: selection,
-      // The collection API and ZIP format identify private walks by both fields.
-      mode: reserveStreet.checked ? 'strada' : 'libera', checkOnly: reserveStreet.checked || undefined,
+      id: crypto.randomUUID(), mode: 'libera', shots: [], building: selection,
     }
     draft.groups = [{ ...current, shots: [...current.shots, shot] }]
   } else {
@@ -431,7 +425,7 @@ async function take() {
   render()
   try {
     locate(!selection && !group())
-    const live = await openCamera(total(), group()?.checkOnly ?? reserveStreet.checked, locationFix).finally(stopGps)
+    const live = await openCamera(total(), group()?.checkOnly === true, locationFix).finally(stopGps)
     if (!live) return
     await add(live.file, live)
     if (live.warning) message(live.warning, true)
@@ -566,7 +560,6 @@ async function start() {
   button('again').onclick = again
   camera.onclick = () => void take()
   gallery.onclick = () => input.click()
-  reserveStreet.onchange = render
   input.onchange = () => void importPhotos([...input.files ?? []])
   button('previous').onclick = () => showGroup(index - 1)
   button('next').onclick = () => showGroup(index + 1)

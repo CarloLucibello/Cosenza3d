@@ -21,7 +21,7 @@ Per [piazza Loreto e via Misasi](loreto-misasi.md) ci sono due piante numerate, 
 
 - In strada bastano 2–3 m fra uno scatto e l’altro. Nei vicoli serve un passo più corto, per tenere il [75–80% di sovrapposizione](../riprese.md#sul-posto).
 - Lascia lo zoom a 1×: con la stessa ottica per tutta la serie c’è un’incognita in meno.
-- Per la passeggiata di verifica seleziona **Riserva la passeggiata alla verifica privata** prima del primo scatto. La serie resta fuori dalle misure, anche quando si riprende la bozza.
+- Conserva sul dispositivo gli scatti della passeggiata di verifica e usali solo per il confronto finale.
 
 ## 2. Finire una strada
 

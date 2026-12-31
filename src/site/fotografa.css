@@ -79,8 +79,6 @@ span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; back
 #pick-photos { justify-content: center; width: 100%; font-size: .95rem }
 .capture-foot, .send-settings, .group-nav { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 3px 12px; font-size: .8rem; color: var(--muted) }
 .capture-foot a { margin-left: auto }
-#reserve-option { white-space: normal; font-size: inherit }
-#reserve-option input { flex: 0 0 17px }
 #credit { overflow-wrap: anywhere }
 #photo-consent { font-size: .81rem; color: #41565f; line-height: 1.5 }
 #photo-consent a { color: #196151; font-weight: 700; text-decoration: underline }

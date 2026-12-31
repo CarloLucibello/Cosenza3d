@@ -540,6 +540,7 @@ async function sending(options) {
     await waitText(page, '#place-name', wanted.nome)
     assert.equal(await page.locator('[data-mode]').count(), 0)
     assert.equal(await page.getByText('Uso delle foto', { exact: true }).count(), 0)
+    assert.equal(await page.getByRole('checkbox', { name: /riserva la passeggiata/i }).count(), 0)
     assert.match(await text(page, '#photo-tips'), /rendere più realistico il modello 3D di Cosenza/)
     assert.match(await text(page, '#place-missing'), /frontale e uno scorcio/)
     assert.equal(await text(page, '#place-note'), wanted.nota)
@@ -766,7 +767,7 @@ async function resuming() {
   } finally { await context.close() }
 }
 
-async function reservedWalk(options) {
+async function legacyReservedWalk(options) {
   const { context, errors, page, state } = await open(options)
   await context.addInitScript(fakeCamera)
   const click = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
@@ -779,25 +780,25 @@ async function reservedWalk(options) {
   try {
     await ready(page, '?riferimento=' + wanted.id)
     await page.locator('#unselect').waitFor()
-    const reserve = page.getByRole('checkbox', { name: 'Riserva la passeggiata alla verifica privata' })
-    assert.equal(await reserve.isChecked(), false)
-    await click('#reserve-street')
-    assert.ok(await reserve.isChecked())
+    await shoot(page, 1)
+    await page.locator('#strip img').first().waitFor()
+    assert.equal((await database(page)).drafts[0].draft.groups[0].mode, 'libera')
+    await page.evaluate(async () => {
+      const { drafts } = await import('/src/site/serie.ts')
+      const { draft } = await drafts.read()
+      Object.assign(draft.groups[0], { mode: 'strada', checkOnly: true })
+      await drafts.save(draft)
+    })
+    await page.reload()
+    await waitText(page, '#group-label', '1 foto · Riservate alla verifica')
     assert.ok(await page.locator('#pick-photos').isHidden())
-    if (process.env.FOTOGRAFA_CATTURE) await page.screenshot({ path: `${process.env.FOTOGRAFA_CATTURE}/verifica-${options.hasTouch ? 'telefono' : 'desktop'}.png` })
 
-    for (const i of [1, 2]) {
-      await click('#open-camera')
-      await page.locator('#shutter:enabled').waitFor()
-      await waitText(page, '#camera-count', 'Verifica privata · Foto ' + i)
-      await page.evaluate(i => window.newFrame(i), i)
-      await page.waitForTimeout(250)
-      await click('#shutter')
-      await page.locator('#strip img').nth(i - 1).waitFor()
-      assert.ok(await page.locator('#camera').isHidden())
-    }
+    await page.evaluate(() => window.newFrame(2))
+    await click('#open-camera')
+    await page.locator('#shutter:enabled').waitFor()
+    await waitText(page, '#camera-count', 'Verifica privata · Foto 2')
+    await click('#shutter')
     await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
-    assert.ok(await page.locator('#reserve-street').isHidden())
     await page.reload()
     await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
     assert.ok(await page.locator('#accept-photos').isHidden())
@@ -820,7 +821,6 @@ async function reservedWalk(options) {
     await waitText(page, '#capture-status', 'Impossibile contattare')
     await page.reload()
     await waitText(page, '#send', 'Riprendi invio')
-    assert.ok(await page.locator('#reserve-street').isHidden())
     await click('#send')
     await thanks(page, 2, 'C3D-TEST0001', true)
     const [sent, resumed] = state.manifests
@@ -899,14 +899,14 @@ try {
     await sending(options)
     await gallerySeries(options)
     await requests(options)
-    await reservedWalk(options)
+    await legacyReservedWalk(options)
   }
   await resuming()
   await legacyDraft(desktop)
   await legacyDraft(desktop, true)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, galleria, passeggiata riservata, ripresa dell’invio e conferma')
+  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, galleria, bozze riservate già salvate, ripresa dell’invio e conferma')
 } finally {
   await browser.close()
   await server.close()

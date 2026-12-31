@@ -72,7 +72,7 @@ Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di
 
 Tocca la legenda per capire i colori della mappa. Se manca la posizione, tocca la sagoma di un palazzo visibile nelle foto. La bozza resta nel browser per sette giorni. In **I miei contributi** segui la revisione delle serie inviate.
 
-Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). Per tenere privata l’intera serie seleziona **Riserva la passeggiata alla verifica privata** prima del primo scatto. [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
+Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
 
 ## Che cosa è reale
 
