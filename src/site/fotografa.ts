@@ -3,7 +3,7 @@ import { cityPosition } from '../geo.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
 import { creditName, downloadCollection, sendCollection } from './invio-serie.ts'
-import { gameHref, readReference, readView, rememberPhotos } from './links.ts'
+import { gameHref, readReference, readView, rememberPhotos, verificationHref } from './links.ts'
 import { approvedPhotos, missingText, photoCoverage, refersToOneBuilding, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
 import { collectionClient, collectionEnabled, watchSession } from './raccolta.ts'
@@ -21,6 +21,7 @@ const fragment = new URLSearchParams(location.hash.slice(1))
 const fromApp = fragment.get('ios') === '1'
 const address = fromApp ? fragment : new URLSearchParams(location.search)
 const view = readView(address)
+const invitation = address.get('verifica')?.slice(0, 140)
 
 if (view) {
   const game = el<HTMLAnchorElement>('photo-game')
@@ -42,7 +43,7 @@ let index = 0, busy = true, locating = false, asked = false
 let map: Awaited<ReturnType<typeof photoMap>> | undefined
 let session: Session | null = null
 let photos = new Map<string, PreparedPhoto>()
-let draft = newCollection()
+let draft = newCollection(invitation)
 let gps: Fix | undefined, watch: number | undefined
 let pending = Promise.resolve()
 let mapLoading: Promise<unknown> = Promise.resolve()
@@ -51,8 +52,8 @@ let sector: Sector | undefined
 let street: string | undefined
 let receipt: { count: number; codes: string[] } | undefined
 
-function newCollection(): Collection {
-  return { id: crypto.randomUUID?.() ?? '', owner: null, started: null, groups: [], credit: '', wifi: false }
+function newCollection(walk?: string): Collection {
+  return { id: crypto.randomUUID?.() ?? '', owner: null, started: null, groups: [], credit: '', wifi: false, walk }
 }
 function message(text = '', error = false) {
   el('capture-status').textContent = text
@@ -221,6 +222,7 @@ function render() {
   const current = group()
   const locked = !allowed(), frozen = !!draft.started
   const hasPhotos = !!current && !locked
+  const invited = draft.walk !== undefined
   const galleryDraft = hasPhotos && current.mode === 'galleria'
   const count = current?.shots.length ?? 0
   const missing = hasPhotos && unlocated(current)
@@ -231,26 +233,29 @@ function render() {
   el('thanks').hidden = !receipt
   account.hidden = !collectionEnabled
   account.textContent = session ? 'Account' : 'Accedi'
-  account.href = view && !session ? './account.html?foto' : './account.html'
-  account.onclick = view && !session ? rememberPhotos : null
+  account.href = (view || invited) && !session ? './account.html?foto' : './account.html'
+  account.onclick = (view || invited) && !session ? rememberPhotos : null
   el('groups').hidden = !hasPhotos
   el('capture-actions').hidden = locked || frozen || photoCount >= maxShots
   camera.disabled = gallery.disabled = !mutable()
   camera.hidden = galleryDraft
-  gallery.hidden = hasPhotos && !galleryDraft
+  gallery.hidden = invited || (hasPhotos && !galleryDraft)
   gallery.querySelector('span')!.textContent = galleryDraft ? 'Aggiungi altre foto' : 'Carica dalla galleria'
-  camera.querySelector('span')!.textContent = hasPhotos ? 'Scatta ancora' : 'Fotografa'
-  el('kicker').textContent = hasPhotos ? (galleryDraft ? 'Galleria' : 'Fotocamera') + ' · ' + photoCount + ' foto' : 'Cosenza · Raccolta fotografica'
+  camera.querySelector('span')!.textContent = hasPhotos ? 'Scatta ancora' : invited ? 'Fotografa per la verifica' : 'Fotografa'
+  el('kicker').textContent = invited ? 'Cosenza · Verifica privata'
+    : hasPhotos ? (galleryDraft ? 'Galleria' : 'Fotocamera') + ' · ' + photoCount + ' foto' : 'Cosenza · Raccolta fotografica'
   el('capture-title').textContent = locked ? 'Bozza privata' : missing ? 'Dove hai scattato?'
-    : hasPhotos ? 'Le tue foto' : 'Fotografa la città'
-  el('photo-tips').hidden = locked || hasPhotos
+    : hasPhotos ? 'Le tue foto' : invited ? 'Seconda passeggiata' : 'Fotografa la città'
+  el('photo-tips').hidden = locked || hasPhotos || invited
+  el('walk-tips').hidden = locked || hasPhotos || !invited
+  el('again').textContent = invited ? 'Altra serie di verifica' : 'Fotografa ancora'
   el('tip').textContent = locked ? 'Accedi con lo stesso account per riprendere la bozza.'
     : !hasPhotos ? ''
     : missing ? 'Tocca sulla mappa un palazzo che si vede nelle foto.'
     : label ? 'Palazzo selezionato sulla mappa.' : 'Controlla la zona. Tocca la sagoma per indicare il palazzo.'
   map?.select(locked ? undefined : label)
   renderCard(locked ? undefined : label, hasPhotos)
-  renderStreets(!locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
+  renderStreets(!invited && !locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
   strip.replaceChildren()
   el('unselect').hidden = !label || frozen || locked
   button('unselect').disabled = busy
@@ -309,7 +314,7 @@ async function clear() {
   await pending.catch(() => {})
   await drafts.discard(draft.id)
   photos.forEach((_, id) => revoke(id))
-  draft = newCollection()
+  draft = newCollection(draft.walk)
   accept.checked = false
   index = 0
   selection = offer = undefined
@@ -335,23 +340,32 @@ async function remove(id: string) {
   } finally { busy = false; render() }
 }
 
-function choose(id?: string) {
+async function choose(id?: string) {
   if (!mutable()) return
   const current = group()
   message()
-  if (!current) selection = id
-  else {
-    const asking = !!id && unlocated(current)
-    current.building = id
-    void save().catch(failure)
-    const next = asking ? nextUnlocated() : -1
-    if (next >= 0) {
-      offer = id
-      showGroup(next)
-      return
-    }
+  if (!current) {
+    selection = id
+    render()
+    return
   }
+  const asking = !!id && unlocated(current)
+  const previous = current.building, previousSave = pending
+  // Show the confirmation only after a reload can recover the choice.
+  busy = true
   render()
+  current.building = id
+  try { await save() }
+  catch (error) {
+    current.building = previous
+    pending = previousSave
+    failure(error)
+  } finally { busy = false }
+  const next = asking && current.building ? nextUnlocated() : -1
+  if (next >= 0) {
+    offer = id
+    showGroup(next)
+  } else render()
 }
 function sameBuilding() {
   if (!offer || !mutable()) return
@@ -420,7 +434,8 @@ async function add(file: File, live?: Capture) {
   photos.set(shot.id, photo)
   if (live) {
     const current: Series = group() ?? {
-      id: crypto.randomUUID(), mode: 'libera', shots: [], building: selection,
+      id: crypto.randomUUID(), shots: [], building: selection,
+      ...(draft.walk === undefined ? { mode: 'libera' } : { mode: 'strada', checkOnly: true }),
     }
     draft.groups = [{ ...current, shots: [...current.shots, shot] }]
   } else {
@@ -448,7 +463,7 @@ async function add(file: File, live?: Capture) {
 function cameraDraft() {
   const current = group()
   const last = current?.shots.at(-1)
-  return { count: total(), checkOnly: current?.checkOnly, preview: last && thumbnail(last.id) }
+  return { count: total(), checkOnly: current?.checkOnly || draft.walk !== undefined, preview: last && thumbnail(last.id) }
 }
 
 async function take() {
@@ -561,11 +576,18 @@ async function submit() {
 
 function again() {
   receipt = undefined
+  if (map && draft.walk !== undefined) applyAddress()
   render()
   camera.focus()
 }
 
 function applyAddress() {
+  if (draft.walk !== undefined) {
+    const point = map!.centerOf(draft.walk)
+    if (point) map!.showPoint(point.x, point.z)
+    else message('Palazzo di partenza non trovato. Sceglilo sulla mappa. Le foto restano riservate alla verifica.')
+    return true
+  }
   const shot = readReference(address, 'scatto')
   if (shot && map!.showShot(shot)) return true
   const ref = readReference(address)
@@ -624,17 +646,21 @@ async function start() {
       } else session = current
     })
   }
-  const saved = await drafts.read(session?.user.id)
+  const resume = invitation === undefined && address.has('riprendi')
+  const saved = await drafts.read(session?.user.id, d => resume || d.walk === invitation)
   if (saved) {
     draft = saved.draft
     photos = saved.photos
+    if (resume && allowed() && draft.walk !== undefined) {
+      history.replaceState(null, '', verificationHref(draft.walk))
+    }
     if (session && !draft.owner) await save()
   }
   if (session && allowed() && !draft.started) {
     draft.credit = await creditName(session.user.id, draft.credit).catch(() => '')
   }
   const place = readReference(address)
-  if (!group() && place && !place.startsWith('settore-')) draft.hint = place
+  if (draft.walk === undefined && !group() && place && !place.startsWith('settore-')) draft.hint = place
   const opening = photoMap(el<HTMLCanvasElement>('photo-map'), choose, inspectPlaces).then(loaded => { map = loaded })
   mapLoading = opening.catch(() => {})
   busy = false

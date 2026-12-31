@@ -4,6 +4,7 @@ import { strFromU8, unzipSync } from 'fflate'
 import { createServer } from 'vite'
 import { launch } from '../scripts/browser.mjs'
 import { fakeCamera, frame, shoot } from './fotocamera-browser.mjs'
+import { verificationHref } from '../src/site/links.ts'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
 import { mappaFoto, vieSullaMappa } from '../scripts/mappa-foto.mjs'
 import { catalogo } from '../scripts/riferimenti.mjs'
@@ -129,6 +130,8 @@ async function open(options) {
       if (request.method() === 'POST') state.profile = request.postDataJSON()
       return route.fulfill({ status: 200, headers, json: state.profile ? [state.profile] : [] })
     }
+    if (url.pathname === '/rest/v1/contributi' && request.method() === 'GET') return route.fulfill({ headers, json: [] })
+    if (url.pathname === '/rest/v1/foto' && request.method() === 'HEAD') return route.fulfill({ headers: { ...headers, 'content-range': '*/0' } })
     if (request.method() === 'PUT') {
       const [id, part] = url.pathname.split('/').slice(-2)
       state.uploads.push({ id, part, bytes: request.postDataBuffer().length })
@@ -781,6 +784,73 @@ async function resuming() {
   } finally { await context.close() }
 }
 
+async function invitedWalk(options) {
+  const { context, errors, page, state } = await open(options)
+  await context.addInitScript(fakeCamera)
+  const click = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
+  const start = 'ef387dd1db3e48cd-0:2'
+  const invite = new URL(verificationHref(start), site)
+  try {
+    await ready(page)
+    await page.locator('#gallery').setInputFiles(await pictures(page, ['']))
+    await waitText(page, '#kicker', 'Galleria · 1 foto')
+    const [{ draft: regular }] = (await database(page)).drafts
+    await ready(page, invite.search)
+    await waitText(page, '#capture-title', 'Seconda passeggiata')
+    assert.ok(await page.locator('#pick-photos').isHidden())
+    assert.ok(await page.locator('#photo-tips').isHidden())
+    assert.ok(await page.locator('#unselect').isHidden())
+    assert.equal(await page.locator('#strip img').count(), 0)
+    assert.ok(await page.locator('#capture-status').isHidden())
+    await click('#open-camera')
+    await page.locator('#shutter:enabled').waitFor()
+    await waitText(page, '#camera-count', 'Verifica privata · 0 foto')
+    await frame(page, 1)
+    await click('#shutter')
+    await waitText(page, '#camera-count', 'Verifica privata · 1 foto')
+    await click('#stop-camera')
+    await waitText(page, '#group-label', '1 foto · Riservate alla verifica')
+    await waitText(page, '#capture-title', 'Dove hai scattato?')
+    await tapBuilding(page, options)
+    await waitText(page, '#tip', 'Palazzo selezionato')
+    await ready(page, '?verifica=palazzo-sconosciuto')
+    await waitText(page, '#capture-status', 'Le foto restano riservate')
+    assert.equal(await page.locator('#strip img').count(), 0)
+    await ready(page)
+    await waitText(page, '#kicker', 'Galleria · 1 foto')
+    await ready(page, invite.search)
+    await waitText(page, '#group-label', '1 foto · Riservate alla verifica')
+    await waitText(page, '#tip', 'Palazzo selezionato')
+    await click('#send')
+    await page.waitForURL(new URL('account.html?foto', site).href)
+    await page.locator('#account-login').waitFor()
+    await login(page, owner)
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForURL(invite.href)
+    await waitText(page, '#send', 'Invia 1 foto')
+    await acceptPhotos(page, true)
+    state.failAt = 1
+    await click('#send')
+    await waitText(page, '#capture-status', 'Impossibile contattare')
+    await click('#photo-account')
+    await click('#resume-photos')
+    await page.waitForURL(invite.href)
+    await waitText(page, '#send', 'Riprendi invio')
+    await click('#send')
+    await thanks(page, 1, 'C3D-TEST0001', true)
+    const [sent, resumed] = state.manifests
+    assert.deepEqual(resumed, sent)
+    assert.equal(sent.solo_verifica, true)
+    assert.equal(sent.consenso, '2026-12-30-verifica')
+    assert.equal(sent.modo, 'strada')
+    assert.deepEqual(sent.foto.map(f => f.ruolo), ['verifica'])
+    assert.deepEqual((await database(page)).drafts.map(row => row.draft), [regular])
+    await click('#again')
+    await waitText(page, '#open-camera', 'Fotografa per la verifica')
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
 async function legacyReservedWalk(options) {
   const { context, errors, page, state } = await open(options)
   await context.addInitScript(fakeCamera)
@@ -916,6 +986,7 @@ try {
     await sending(options)
     await gallerySeries(options)
     await requests(options)
+    await invitedWalk(options)
     await legacyReservedWalk(options)
   }
   await resuming()
@@ -923,7 +994,7 @@ try {
   await legacyDraft(desktop, true)
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, bozze riservate già salvate, ripresa dell’invio e conferma')
+  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, seconda passeggiata, vecchie bozze riservate, ripresa dell’invio e conferma')
 } finally {
   await browser.close()
   await server.close()

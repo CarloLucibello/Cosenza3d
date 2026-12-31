@@ -14,6 +14,8 @@ import { ottica, parete } from '../facciate/geometria.mjs'
 import { fotoRiservate } from '../facciate/riservate.mjs'
 import { catalogo, scatto } from '../riferimenti.mjs'
 import { fetchPhotoCounts, photoCatalogue } from '../../src/site/catalogo-foto.ts'
+import { publicSite } from '../../src/site/indirizzo.ts'
+import { verificationHref } from '../../src/site/links.ts'
 import { photoCoverage } from '../../src/site/luogo.ts'
 import { destinazioniMuri } from '../serie/generici.mjs'
 import { apriDeposito } from './deposito.mjs'
@@ -305,7 +307,9 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
       pianifica = preparaScatti({ edifici, ground }, json(resolve(radice, 'public/data/marciapiedi.json')).strips, lavoro)
     }
     const pianta = ricognizioni[nome]?.lati
-    return pianifica(pianta ? Object.values(pianta) : via.fronti)
+    return pianifica(pianta ? Object.values(pianta) : via.fronti).map(m => ({
+      ...m, verifica: new URL(verificationHref(m.chiave.split('/')[0]), publicSite).href,
+    }))
   }
   function bozza() {
     const muri = Object.values(stato.muri).filter(m => m.stato === 'approvato')

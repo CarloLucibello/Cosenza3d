@@ -30,18 +30,30 @@ function apri(nome, muri) {
   const dettagli = h('div', { class: 'proposta', 'aria-live': 'polite' })
   const altra = h('button', { type: 'button', class: 'primario' })
   const didascalia = h('p')
+  const invito = h('a', { target: '_blank', rel: 'noreferrer' }, 'Seconda passeggiata')
+  const esito = h('p', { role: 'status' })
+  const copia = h('button', { type: 'button', onclick: async () => {
+    const url = invito.href
+    try {
+      await navigator.clipboard.writeText(url)
+      if (url === invito.href) esito.textContent = 'Link copiato.'
+    } catch { esito.textContent = 'Copia il link «Seconda passeggiata» dal menu del browser.' }
+  } }, 'Copia link')
   const pannello = h('dialog', { class: 'scatti', 'aria-label': 'Dove scattare' },
     h('form', { method: 'dialog' }, h('h2', {}, nome), h('button', {}, 'Chiudi')),
     h('div', { class: 'piano-scatti' },
       h('div', { class: 'mappa-scatti' }, tela, didascalia),
       h('div', { class: 'lato-scatti' }, scelta, dettagli, altra)),
-    h('p', { class: 'tenue' }, 'Simulazione a 1×. Verifica sul posto il marciapiede e la visuale. Alberi, auto e recinzioni possono coprire il muro.'))
+    h('p', { class: 'tenue' }, 'Simulazione a 1×. Verifica sul posto il marciapiede e la visuale. Alberi, auto e recinzioni possono coprire il muro.'),
+    h('div', { class: 'invito' }, h('p', {}, invito, ' · Tutte le foto restano riservate al confronto con il gioco.'), copia), esito)
   document.body.append(pannello)
   pannello.showModal()
   const mappa = creaMappa(tela, {})
   pannello.onclose = () => { mappa.chiudi(); pannello.remove() }
   function mostra(passo) {
     const muro = muri[scelta.selectedIndex], v = muro.scatti[passo]
+    invito.href = muro.verifica
+    esito.textContent = ''
     mappa.inquadraScatto(muro, v)
     didascalia.textContent = v ? 'Punto di scatto in giallo, muro in verde.' : 'Il muro è segnato in verde.'
     altra.hidden = muro.scatti.length < 2

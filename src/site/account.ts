@@ -11,7 +11,7 @@ const status = byId('account-status')
 const signOut = byId<HTMLButtonElement>('sign-out')
 const retry = byId<HTMLButtonElement>('retry-account')
 const resume = byId('resume-draft')
-const resumePhotos = byId('resume-photos')
+const resumePhotos = byId<HTMLAnchorElement>('resume-photos')
 const login = byId('account-login')
 const emailForm = byId<HTMLFormElement>('email-form')
 const email = byId<HTMLInputElement>('login-email')
@@ -34,7 +34,7 @@ const captcha = captchaEnabled ? createCaptcha(byId('login-captcha')) : null
 if (photoLogin) {
   emailForm.querySelector('h2')!.textContent = 'Usa l’email'
   for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="./fotografa.html"]')) link.href = afterPhotoLogin()
-}
+} else resumePhotos.href = './fotografa.html?riprendi'
 
 type Contribution = {
   codice: string; tipo: ReportKind; stato: keyof typeof statuses; luogo: string | null;

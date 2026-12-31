@@ -84,6 +84,8 @@ Tocca la legenda per capire i colori della mappa. Se manca la posizione, tocca l
 
 Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
 
+Se hai ricevuto il link [Seconda passeggiata](riprese.md#seconda-passeggiata), controlla che appaia **Verifica privata**. Tutte le foto scattate da quel link restano private e servono solo a confrontare il gioco con la strada.
+
 ## Che cosa è reale
 
 Terreno, fiumi, ponti, altezze, tetti e alberi derivano da un [rilievo laser del 2009–2014](rilievo.md). Le [facciate generate](places/facciate-per-epoca.md) seguono epoca, uso e numero di piani, che per la singola casa possono essere imprecisi. Le strade seguono il rilievo, i [marciapiedi](marciapiedi.md) OpenStreetMap o una regola. Alcune botteghe di Corso Telesio sono ricostruite dalle foto, le altre e gli arredi sono indicativi. Gli interni sono chiusi, e le strade sono senza auto né persone. [Luce e materiali](materiali.md)

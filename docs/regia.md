@@ -46,7 +46,13 @@ Se in alto compare **Errore di lettura**, premilo per vedere il messaggio comple
 
 ### Una passeggiata per il confronto
 
-In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate riservate con la versione precedente del sito vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
+Ripercorri la via in un altro momento, da punti diversi dalla prima uscita. In **Raccolta → Dove scattare** scegli il palazzo da cui partire e premi **Copia link** accanto a **Seconda passeggiata**. Il link funziona anche sui lati senza una posizione di scatto suggerita. Contiene solo l’ID pubblico della sagoma e non dà accesso alla Regia né alle foto.
+
+Apri il link sul telefono e controlla che appaia **Verifica privata** prima di scattare. Tutta la serie servirà al confronto. Per riprendere la stessa bozza riapri lo stesso link nello stesso browser. Per una serie separata sullo stesso palazzo invia prima quella in corso. [Come scattare](riprese.md#seconda-passeggiata)
+
+[Dove copiare il link a Loreto](volo/regia/seconda-passeggiata.png) · [La stessa zona sul telefono](volo/regia/loreto-verifica.jpg)
+
+In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate di verifica vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
 
 Puoi nascondere le foto o decidere se approvarle o respingerle. L’approvazione registra le impronte delle copie di revisione ed elimina le copie locali. La Regia esclude tutta la serie dalle misure dei muri e dal conteggio dei palazzi fotografati.
 
