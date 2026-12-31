@@ -346,6 +346,9 @@ Sailko, 15 febbraio 2023. CC BY 3.0, https://creativecommons.org/licenses/by/3.0
 https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_01.jpg
 https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_del_cortile_della_chiesa_01.jpg
 https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_in_stile_catalano_01.jpg
+Nella stessa tavola, trabeazione in arenaria e cornice della finestra di San Francesco d'Assisi.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_01.jpg
 Raddrizzati e pareggiati con scripts/materiali/portali.mjs.
 
 bilotti-lastre.webp, bilotti-cubetti.webp e bilotti-ceramica.webp — Piazza Carlo Bilotti.

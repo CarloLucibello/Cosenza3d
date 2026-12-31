@@ -15,6 +15,8 @@ export const riquadri = {
   'vergini-ovoli': [1816, 4, 44, 461],
   'vergini-foglie': [1868, 4, 44, 461],
   'vergini-catalano': [4, 1028, 650, 880],
+  'assisi-fregio': [664, 1028, 1376, 364],
+  'assisi-finestra': [664, 1400, 264, 450],
 } as const
 export type Riquadro = keyof typeof riquadri
 
