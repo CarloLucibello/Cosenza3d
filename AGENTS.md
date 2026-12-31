@@ -28,8 +28,6 @@ Su ogni pull request `.github/workflows/controlli.yml` esegue `check:world` e il
 
 Dopo una build puoi ripetere il collaudo nel browser con `npm run check:flight`. Aggiungi `-- --benchmark` per la misura di 90 secondi o `-- --soak` per quella di 10 minuti. Con `--corso` la misura segue Corso Mazzini. Con `--phone` misura chiamate di disegno, triangoli, memoria GPU stimata e avvio con le impostazioni da telefono. Con `--phone-load` salta i tempi di avvio, che richiedono un computer senza altri carichi. Aggiungi `?dinamica` all'indirizzo per attivare la risoluzione dinamica anche nel collaudo, o `?scala=0.7` per fissarla. `node scripts/risoluzione-check.mjs` la prova con tempi simulati. Il collaudo si ferma se la scena da telefono supera i limiti in `scripts/phone.mjs`: abbassali quando la scena si alleggerisce, alzali solo per scelta. I risultati e le catture finiscono in `.cache/flight/`. [Rapporto di volo](docs/prova-di-volo.md)
 
-Ogni pubblicazione su `cosenza3d-play` riceve una versione da `.github/workflows/publish.yml`: `0.0.N` è il commit N di quel repository, con l’etichetta `v0.0.N`. La versione arriva alla build in `VITE_VERSION`, senza il quale il gioco mostra «Versione di sviluppo». `src/aggiornamento.ts` la confronta con `versione.json` del sito per superare i dieci minuti di cache di GitHub Pages. Il workflow riusa la città già costruita se non cambia nessuno dei file elencati da `sources()` in `scripts/citta.mjs`: per non ricostruirla a ogni ritocco, tieni comandi e interfaccia fuori dai moduli che la città importa.
-
 Per catturare viste scelte dopo una build usa `node scripts/views.mjs <cartella> "nome=x,y,z,azimut,inclinazione"` oppure `"nome=secondi"` per un punto del volo guidato. Per il volo lungo il Corso usa `"nome=corso:secondi"`. Senza viste cattura tutto il percorso del centro storico. Con `ORA=17:30` e `GIORNO=2026-03-08` scegli la posizione del sole, altrimenti sono le 9 del 22 aprile, come sempre con `?check`: chi gioca parte invece alle 18:30. Con `PHONE=1` usa le impostazioni da telefono e con `DIST=<cartella>` un'altra build, per esempio quella precedente.
 
 Per una pagina del sito usa `"nome=pagina:index.html"` oppure `"nome=pagina:fotografa.html?riferimento=settore-d1"`. Con `PHONE=portrait` catturi la pagina in verticale.
@@ -123,6 +121,24 @@ Chi cura il gioco rivede foto e muri e sceglie le vie da fotografare soltanto da
 Quando una modifica usa un contributo arrivato dal sito, aggiungilo a `public/data/contributi-usati.json` e carica il confronto privato: dopo la pubblicazione chi l’ha inviato riceve una email. [Avvisare chi ha contribuito](docs/raccolta.md#avvisare-chi-ha-contribuito)
 
 Lo schema del database è in `supabase/migrations/`, le regole del bucket fotografico in `r2/`. Per cambiare lo schema aggiungi una migrazione, con `GRANT` e regole di accesso esplicite per ogni nuova tabella, e verificala in `tests/database.test.mjs`. Non inserire credenziali nel repository. [Database e archivio fotografico](docs/raccolta.md) · [Demo, backup e apertura](docs/apertura.md)
+
+## Pubblicazione
+
+Il gioco si pubblica dal repository pubblico `cosenza3d-play`, dove le Actions sono gratuite: qui non c’è un workflow di pubblicazione. Circa ogni 15 minuti il suo [`pubblica.yml`](https://github.com/CarloLucibello/cosenza3d-play/blob/main/.github/workflows/pubblica.yml) confronta `main` con l’ultima pubblicazione, lo scarica con una chiave di deploy in sola lettura, lo costruisce, lo pubblica su GitHub Pages e avvisa chi ha contribuito. Il [README di quel repository](https://github.com/CarloLucibello/cosenza3d-play#readme) elenca il secret e le variabili che servono. Il workflow usa `npm ci`, `scripts/citta.mjs --impronta`, `npm run build`, `LICENSE` e `scripts/raccolta/avvisa.mjs`: se uno cambia nome o modo d’uso, va aggiornato anche lì.
+
+`0.0.N` è il commit N di `cosenza3d-play`, un commit vuoto con l’etichetta `v0.0.N`. La versione arriva alla build in `VITE_VERSION`, senza il quale il gioco mostra «Versione di sviluppo». `src/aggiornamento.ts` la confronta con `versione.json` del sito per superare i dieci minuti di cache di GitHub Pages. Il workflow riusa la città già costruita se non cambia nessuno dei file elencati da `sources()` in `scripts/citta.mjs`: per non ricostruirla a ogni ritocco, tieni comandi e interfaccia fuori dai moduli che la città importa.
+
+Per pubblicare subito, senza aspettare il giro programmato, esegui il primo comando. Il secondo ripubblica anche se `main` non è cambiato, per esempio dopo aver modificato una variabile, e ritenta un commit che non si è costruito.
+
+```sh
+gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play
+gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play -f forza=true
+```
+
+I log del workflow sono pubblici e dicono solo quale passo è fallito. Un commit che non si costruisce riceve in `cosenza3d-play` l’etichetta `fallito-<commit>` e non viene ritentato. Per indagare riproduci il passo in un clone pulito di quel commit:
+
+- **`npm ci`, impronta della città o `npm run build`:** esegui `npm ci`, `node scripts/citta.mjs --impronta` e `npm run build` con Node 24, la versione del workflow. Per la build servono anche le variabili `VITE_*` di `cosenza3d-play` (`gh variable list -R CarloLucibello/cosenza3d-play`), nell’ambiente o in `.env.local`.
+- **Avvisi:** esegui `node scripts/raccolta/avvisa.mjs` con `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`. Spedisce solo le email non ancora partite e stampa i codici con un problema.
 
 ## Pull request
 

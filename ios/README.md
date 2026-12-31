@@ -17,7 +17,7 @@ Vite scrive in `.cache/ios-web`. La sincronizzazione copia il pacchetto nel prog
 
 ## Collaudare senza account Apple
 
-GitHub Actions esegue **Cosenza3d per iPhone** sui push che toccano il progetto iOS o la sua build. Per ricollaudare una nuova versione del gioco da GitHub, avvia la stessa azione manualmente. Il job macOS compila con Xcode 27 senza firma, avvia il gioco nel simulatore, apre la mappa e compila la configurazione Release per iPhone. Gli artefatti contengono la cattura, l’esito e, quando il collaudo passa, l’app per il simulatore e l’IPA senza firma.
+L’azione **Cosenza3d per iPhone** di GitHub parte solo a mano, perché è la più costosa: avviala quando cambiano il progetto iOS o la sua build, o per ricollaudare una nuova versione del gioco, con `gh workflow run ios.yml --ref <ramo>`. Il job macOS compila con Xcode 27 senza firma, avvia il gioco nel simulatore, apre la mappa e compila la configurazione Release per iPhone. Gli artefatti contengono la cattura, l’esito e, quando il collaudo passa, l’app per il simulatore e l’IPA senza firma.
 
 La stessa prova gira da terminale su un Mac con Xcode 27.
 

@@ -30,11 +30,11 @@ Il sito mostra solo i pulsanti elencati in `VITE_SUPABASE_PROVIDERS`: aggiungi u
 2. **Google.** In [Google Auth Platform](https://console.cloud.google.com/auth/overview) crea un progetto con pubblico **External** e i soli ambiti `openid`, `email` e `profile`. Crea un client **Web application** con origine `https://carlolucibello.github.io` e indirizzo di ritorno `https://<codice-progetto>.supabase.co/auth/v1/callback`, poi pubblica l’app. Con questi ambiti [non serve un elenco di utenti di prova](https://support.google.com/cloud/answer/15549945). Finché il marchio non è verificato, Google mostra l’indirizzo di Supabase al posto di «Cosenza3d».
 3. **Facebook.** In [Meta for Developers](https://developers.facebook.com/apps) crea un’app con il caso d’uso **Authenticate and request data from users with Facebook Login** e aggiungi il permesso `email`. Indica lo stesso indirizzo di ritorno in **Valid OAuth Redirect URIs**. Per pubblicarla usa come informativa `privacy.html`, come istruzioni per la cancellazione `privacy.html#cancellazione` e come icona [icona-1024.png](icona-1024.png). Prima della pubblicazione entra solo chi ha un ruolo nell’app. Per gli altri `email` e `public_profile` devono avere l’accesso avanzato, e [Meta può chiedere una verifica](https://developers.facebook.com/docs/graph-api/overview/access-levels/).
 4. In Supabase, in **Sign In / Providers**, attiva ciascun servizio con ID e segreto.
-5. Imposta i servizi attivi e ripubblica.
+5. Imposta i servizi attivi e ripubblica. Le variabili della build stanno nel repository pubblico, che [pubblica il sito](../AGENTS.md#pubblicazione).
 
    ```sh
-   gh variable set VITE_SUPABASE_PROVIDERS --body 'google,facebook'
-   gh workflow run publish.yml --ref main
+   gh variable set VITE_SUPABASE_PROVIDERS -R CarloLucibello/cosenza3d-play --body 'google,facebook'
+   gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play -f forza=true
    ```
 
 ### Controllo anti-bot
@@ -45,15 +45,15 @@ Senza un controllo, un programma può chiedere codici a ripetizione e consumare 
 2. Imposta la site key e ripubblica.
 
    ```sh
-   gh variable set VITE_TURNSTILE_SITE_KEY --body '<site key>'
-   gh workflow run publish.yml --ref main
+   gh variable set VITE_TURNSTILE_SITE_KEY -R CarloLucibello/cosenza3d-play --body '<site key>'
+   gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play -f forza=true
    ```
 
    A pubblicazione finita apri `account.html`, scrivi un indirizzo nel modulo email e controlla che il sito carichi lo script da `challenges.cloudflare.com`.
 3. Solo adesso, in Supabase, apri **Project Settings → Authentication → Bot and Abuse Protection**. Attiva **Enable CAPTCHA protection**, scegli **Cloudflare Turnstile**, incolla la secret key e salva. [Guida Supabase](https://supabase.com/docs/guides/auth/auth-captcha)
 4. Prova la richiesta del codice con un indirizzo nuovo e l’accesso con Google.
 
-**Perché questo ordine.** Dopo il passaggio 3 Supabase rifiuta ogni richiesta di codice senza token. Se il sito pubblicato non lo invia ancora, nessuno entra con l’email finché non lo pubblichi. Per spegnere il controllo fai il contrario: prima disattivalo in Supabase, poi esegui `gh variable delete VITE_TURNSTILE_SITE_KEY` e ripubblica.
+**Perché questo ordine.** Dopo il passaggio 3 Supabase rifiuta ogni richiesta di codice senza token. Se il sito pubblicato non lo invia ancora, nessuno entra con l’email finché non lo pubblichi. Per spegnere il controllo fai il contrario: prima disattivalo in Supabase, poi esegui `gh variable delete VITE_TURNSTILE_SITE_KEY -R CarloLucibello/cosenza3d-play` e ripubblica.
 
 - **Dove serve il token.** Solo nella richiesta del codice. Inserire il codice, entrare con Google o Facebook e rinnovare la sessione non lo richiedono, secondo il [codice di Supabase Auth](https://github.com/supabase/auth/blob/master/internal/api/api.go). Il sito chiede un token nuovo a ogni codice, perché vale una volta sola e per cinque minuti.
 - **Se lo script non si carica**, per un blocco dei contenuti o perché Cloudflare non risponde, chi usa l’email legge un avviso e può entrare con Google o Facebook.
@@ -132,22 +132,24 @@ A ogni modifica successiva, dal ramo `main` aggiornato fai una copia, poi applic
 
 ## 5. Accendere e spegnere la raccolta
 
-Carica prima l’informativa, perché senza la build si ferma. La chiave pubblicabile è in **Project Settings → API Keys**.
+Carica prima l’informativa, perché senza la build si ferma. La chiave pubblicabile è in **Project Settings → API Keys**. Indirizzo e chiave vanno in entrambi i repository: in quello pubblico per la build, qui per la Regia e per **Controlla la raccolta**.
 
 ```sh
-gh variable set -f docs/informativa.env
-gh variable set VITE_SUPABASE_URL --body 'https://<codice-progetto>.supabase.co'
-gh variable set VITE_SUPABASE_PUBLISHABLE_KEY --body 'sb_publishable_…'
-gh workflow run publish.yml --ref main
+gh variable set -f docs/informativa.env -R CarloLucibello/cosenza3d-play
+for repo in CarloLucibello/cosenza3d-play CarloLucibello/Cosenza3d; do
+  gh variable set VITE_SUPABASE_URL -R $repo --body 'https://<codice-progetto>.supabase.co'
+  gh variable set VITE_SUPABASE_PUBLISHABLE_KEY -R $repo --body 'sb_publishable_…'
+done
+gh workflow run pubblica.yml -R CarloLucibello/cosenza3d-play -f forza=true
 gh workflow run controlla-raccolta.yml --ref main
 ```
 
 Prima di invitare qualcuno prova l’accesso con un indirizzo Gmail e uno di un altro servizio, controllando lo spam. Poi segui il [collaudo sui telefoni](raccolta.md#collaudo-su-android-iphone-e-servizi-online).
 
-Per spegnerla esegui `gh variable delete VITE_SUPABASE_URL` e ripubblica. Il sito torna alla scheda scaricabile e i dati restano in archivio.
+Per spegnerla esegui `gh variable delete VITE_SUPABASE_URL -R CarloLucibello/cosenza3d-play`, lo stesso senza `-R` per questo repository, e ripubblica. Il sito torna alla scheda scaricabile e i dati restano in archivio.
 
 ## 6. Controllo automatico
 
 Ogni sei ore **Controlla la raccolta** interroga il database e la funzione. Serve anche a evitare la [sospensione per inattività](https://supabase.com/docs/guides/platform/free-project-pausing), che scatta quando in una settimana le richieste al database sono troppo poche. Il controllo fallisce se un servizio non risponde o se l’ultima copia riuscita ha più di 48 ore, anche perché il computer è spento. In quel caso GitHub manda un’email. Finché la raccolta è spenta non fa nulla.
 
-Se il repository diventa pubblico, GitHub disattiva i controlli programmati dopo 60 giorni senza attività. Si riattivano dalla scheda **Actions**.
+Nei repository pubblici, come `cosenza3d-play` e questo se lo diventa, GitHub disattiva i workflow programmati dopo 60 giorni senza attività. Si riattivano dalla scheda **Actions**.

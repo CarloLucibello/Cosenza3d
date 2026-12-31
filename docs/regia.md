@@ -144,7 +144,7 @@ Decisioni, sessione e copie delle foto stanno in `.cache/regia/`, leggibile solo
 | `scripts/regia/app/` | La pagina, senza librerie |
 | `scripts/facciate/`, `scripts/serie/` | Segmentazione, ricerca della fotocamera, confronto fra viste |
 
-Indirizzo e chiave pubblica del servizio vengono da `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` nell’ambiente o in `.env.local`, altrimenti dalle variabili del repository GitHub. `tests/regia.test.mjs` e `tests/regia-browser.mjs` provano tutto il percorso con un servizio finto.
+Indirizzo e chiave pubblica del servizio vengono da `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` nell’ambiente o in `.env.local`, altrimenti dalle variabili del repository GitHub del codice. `tests/regia.test.mjs` e `tests/regia-browser.mjs` provano tutto il percorso con un servizio finto.
 
 Le [schede dei fronti misurati a mano](riferimenti/facciate/) restano nel repository. Dopo averne corretta una, `node --experimental-strip-types scripts/facciate/esporta.mjs` riscrive il file di gioco che ne deriva.
 
