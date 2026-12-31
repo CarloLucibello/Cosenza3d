@@ -1,6 +1,6 @@
 # Guida al gioco
 
-[Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html) · [Comandi principali](../README.md#comandi)
+[Gioca](https://www.cosenza3d.it/gioca.html) · [Comandi principali](../README.md#comandi)
 
 ## In volo
 
@@ -64,7 +64,7 @@ Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è s
 
 ## Fotografare la città
 
-[Fotografa la città](https://carlolucibello.github.io/cosenza3d-play/fotografa.html) raccoglie foto per ricostruire palazzi e strade. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
+[Fotografa la città](https://www.cosenza3d.it/fotografa.html) raccoglie foto per ricostruire palazzi e strade. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
 
 Tocca **Fotografa** e scatta. Basta una foto. Per un’altra angolazione scegli **Aggiungi uno scatto**. Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo.
 

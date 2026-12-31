@@ -4,7 +4,7 @@ I passaggi per accendere la raccolta con una piccola cerchia di persone e ciò c
 
 | | Demo | Prima dell’apertura a tutti |
 |---|---|---|
-| Indirizzo | `https://carlolucibello.github.io/cosenza3d-play/` | Un dominio proprio, da scegliere prima di configurare il resto. Chi ha già un account dovrà accedere di nuovo e perderà le bozze non inviate. |
+| Indirizzo | `https://www.cosenza3d.it/` | Dal 31 dicembre 2026. Il vecchio indirizzo rimanda qui. Chi aveva già un account deve accedere di nuovo e perde le bozze non inviate. |
 | Email di accesso e avvisi | `cosenza3d@gmail.com`, tramite Gmail | Un servizio di invio con il dominio verificato |
 | Accesso | Codice via email, poi [Google e Facebook](#google-e-facebook) | Anche la verifica del marchio su Google |
 | Iscrizioni | Aperte | Aperte, con il [controllo anti-bot](#controllo-anti-bot) alla richiesta del codice |
@@ -26,8 +26,8 @@ Con le iscrizioni aperte chiunque trovi il sito può registrarsi e caricare foto
 
 Il sito mostra solo i pulsanti elencati in `VITE_SUPABASE_PROVIDERS`: aggiungi un servizio dopo aver salvato le sue credenziali in Supabase. Chi usa la stessa email con più metodi [entra nello stesso account](https://supabase.com/docs/guides/auth/auth-identity-linking).
 
-1. In Supabase, in **URL Configuration**, imposta come **Site URL** `https://carlolucibello.github.io/cosenza3d-play/` e aggiungi ai **Redirect URLs** gli indirizzi `account.html` e `account.html?foto` sotto quel percorso.
-2. **Google.** In [Google Auth Platform](https://console.cloud.google.com/auth/overview) crea un progetto con pubblico **External** e i soli ambiti `openid`, `email` e `profile`. Crea un client **Web application** con origine `https://carlolucibello.github.io` e indirizzo di ritorno `https://<codice-progetto>.supabase.co/auth/v1/callback`, poi pubblica l’app. Con questi ambiti [non serve un elenco di utenti di prova](https://support.google.com/cloud/answer/15549945). Finché il marchio non è verificato, Google mostra l’indirizzo di Supabase al posto di «Cosenza3d».
+1. In Supabase, in **URL Configuration**, imposta come **Site URL** `https://www.cosenza3d.it/` e aggiungi ai **Redirect URLs** gli indirizzi `account.html` e `account.html?foto` sotto quel percorso.
+2. **Google.** In [Google Auth Platform](https://console.cloud.google.com/auth/overview) crea un progetto con pubblico **External** e i soli ambiti `openid`, `email` e `profile`. Crea un client **Web application** con origine `https://www.cosenza3d.it` e indirizzo di ritorno `https://<codice-progetto>.supabase.co/auth/v1/callback`, poi pubblica l’app. Con questi ambiti [non serve un elenco di utenti di prova](https://support.google.com/cloud/answer/15549945). Finché il marchio non è verificato, Google mostra l’indirizzo di Supabase al posto di «Cosenza3d».
 3. **Facebook.** In [Meta for Developers](https://developers.facebook.com/apps) crea un’app con il caso d’uso **Authenticate and request data from users with Facebook Login** e aggiungi il permesso `email`. Indica lo stesso indirizzo di ritorno in **Valid OAuth Redirect URIs**. Per pubblicarla usa come informativa `privacy.html`, come istruzioni per la cancellazione `privacy.html#cancellazione` e come icona [icona-1024.png](icona-1024.png). Prima della pubblicazione entra solo chi ha un ruolo nell’app. Per gli altri `email` e `public_profile` devono avere l’accesso avanzato, e [Meta può chiedere una verifica](https://developers.facebook.com/docs/graph-api/overview/access-levels/).
 4. In Supabase, in **Sign In / Providers**, attiva ciascun servizio con ID e segreto.
 5. Imposta i servizi attivi e ripubblica. Le variabili della build stanno nel repository pubblico, che [pubblica il sito](../AGENTS.md#pubblicazione).
@@ -41,7 +41,7 @@ Il sito mostra solo i pulsanti elencati in `VITE_SUPABASE_PROVIDERS`: aggiungi u
 
 Senza un controllo, un programma può chiedere codici a ripetizione e consumare le 30 email all’ora. [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/) è gratuito e quasi sempre invisibile. Il sito lo carica solo quando qualcuno usa il modulo email, e solo se esiste `VITE_TURNSTILE_SITE_KEY`. Senza la variabile non cambia nulla e il sito non contatta Cloudflare. Esegui i passaggi **in quest’ordine**.
 
-1. In Cloudflare, nella pagina **Turnstile**, scegli **Add widget**. Indica un nome, per esempio `Cosenza3d`, come hostname `carlolucibello.github.io` e la modalità **Managed**. Copia la **site key**, che è pubblica, e la **secret key**, che resta fuori da Git, issue e chat.
+1. In Cloudflare, nella pagina **Turnstile**, scegli **Add widget**. Indica un nome, per esempio `Cosenza3d`, come hostname `www.cosenza3d.it` e la modalità **Managed**. Copia la **site key**, che è pubblica, e la **secret key**, che resta fuori da Git, issue e chat.
 2. Imposta la site key e ripubblica.
 
    ```sh

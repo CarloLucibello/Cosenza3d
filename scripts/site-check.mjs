@@ -5,7 +5,7 @@ import { unzipSync, strFromU8 } from 'fflate'
 import { launch, launchProfile } from './browser.mjs'
 
 const host = await preview({
-  base: '/cosenza3d-play/',
+  base: '/',
   preview: { host: '127.0.0.1', port: 4192, strictPort: false, open: false },
 })
 const url = host.resolvedUrls.local[0]
@@ -148,7 +148,7 @@ async function fullscreenGame(options) {
     } finally { index.resolve() }
     await gameReady(page)
     assert.ok(await page.evaluate(isFull), 'Il gioco parte a schermo intero')
-    assert.equal(new URL(page.url()).pathname, '/cosenza3d-play/gioca.html')
+    assert.equal(new URL(page.url()).pathname, '/gioca.html')
     assert.equal(await page.title(), 'Cosenza3d')
     assert.equal(await page.locator('.site-header').count(), 0)
     assert.equal(await page.locator('link[rel=stylesheet]').count(), 1, 'Restano solo gli stili del gioco')

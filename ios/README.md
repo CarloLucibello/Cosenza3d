@@ -46,5 +46,5 @@ La build iOS porta con sé una versione coerente di codice e città. Le nuove ve
 | Nome | Cosenza3d |
 | Sottotitolo | Cosenza in volo e a piedi |
 | Descrizione | Sorvola i tetti di Cosenza o scendi a passeggiare per le sue strade. Parti dalla confluenza del Crati e del Busento, esplora il centro storico e Corso Mazzini o scegli sulla mappa una destinazione fino a Rende. Impara i comandi con il tutorial e cambia l’ora del giorno per vedere la città con un’altra luce. Si gioca in orizzontale, anche senza connessione. |
-| Supporto e privacy | https://carlolucibello.github.io/cosenza3d-play/privacy.html#app-ios |
+| Supporto e privacy | https://www.cosenza3d.it/privacy.html#app-ios |
 | Note per la revisione | L’app si apre in orizzontale. Il gioco e i dati della città sono inclusi nella build. Per il tutorial toccare Avvia il tutorial o aprire Comandi. Toccare la minimappa per cambiare luogo e A piedi per scendere a terra. Tutti i luoghi si possono visitare da qualsiasi posizione. |

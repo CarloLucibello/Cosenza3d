@@ -2,7 +2,7 @@
 
 Pilota un drone sopra Cosenza, oppure scendi a terra e cammina per le sue strade. Il gioco gira nel browser, su computer e telefono, senza installare nulla.
 
-**[Gioca](https://carlolucibello.github.io/cosenza3d-play/gioca.html)** · [Sito](https://carlolucibello.github.io/cosenza3d-play/) · [Fotografa la città](https://carlolucibello.github.io/cosenza3d-play/fotografa.html)
+**[Gioca](https://www.cosenza3d.it/gioca.html)** · [Sito](https://www.cosenza3d.it/) · [Fotografa la città](https://www.cosenza3d.it/fotografa.html)
 
 ![Il drone parte sopra la confluenza del Crati e del Busento e vola verso il centro storico](docs/volo/volo.gif)
 
