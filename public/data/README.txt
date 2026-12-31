@@ -33,6 +33,12 @@ https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/180000
 Le fotografie usate per i confronti, con autori e licenze, sono elencate
 in docs/riferimenti/indice.md. I modelli sono costruiti a mano.
 
+Corso Mazzini, angolo con via Adige
+Facciate, insegne e dehors ricostruiti dalle foto private del 31 dicembre 2026.
+Il nome di Vanity Pizza, visibile solo in parte, è stato verificato nell’elenco
+dei locali convenzionati per i buoni pasto pubblicato dalla FAILP.
+https://failp.it/wp-content/uploads/2026/06/Buoni-Pasto-domande-frequenti-sul-servizio.pdf
+
 Schede degli edifici in buildings.json, collegamento.json, ovest.json,
 nord.json ed est.json
 © ISTAT, 15° Censimento generale della popolazione e delle abitazioni,

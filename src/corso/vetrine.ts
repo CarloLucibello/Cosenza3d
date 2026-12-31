@@ -69,7 +69,7 @@ function rail(g:G,colors:string[],r:()=>number,y:number) {
   for (let x=20;x<226;x+=11+r()*9) { const h=62+r()*46, w=9+r()*5; g.fillStyle=colors[Math.floor(r()*colors.length)]; g.beginPath(); g.moveTo(x,y+2); g.lineTo(x+w,y+9); g.lineTo(x+w*.9,y+h); g.lineTo(x-w*.4,y+h); g.lineTo(x-w*.5,y+9); g.fill() }
 }
 
-function paintShop(g:G,shop:Shop,seed:number) {
+export function paintShop(g:G,shop:Shop,seed:number) {
   const r=random(911+seed*37), { goods=[] }=shop, sky=g.createLinearGradient(0,0,0,256)
   sky.addColorStop(0,shop.back[0]); sky.addColorStop(1,shop.back[1]); g.fillStyle=sky; g.fillRect(0,0,256,256)
   // Floor and back corner of the shop.

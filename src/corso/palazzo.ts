@@ -37,7 +37,7 @@ const windowColors=(rand:()=>number)=>({
   pane:panes[Math.floor(rand()*panes.length)],
 })
 const railRow={iron:0,bars:1,stone:2,glass:3} as const
-const rise=(p:Palazzo)=>p.heights?.reduce((sum,h)=>sum+h,0) ?? p.floors*p.floor
+export const rise=(p:Palazzo)=>p.heights?.reduce((sum,h)=>sum+h,0) ?? p.floors*p.floor
 const cuts=(length:number,n:number,widths?:number[])=>{
   if (widths?.length!==n) return Array.from({length:n+1},(_,i)=>length*i/n)
   const total=widths.reduce((sum,w)=>sum+w,0), at=[0]
@@ -112,7 +112,8 @@ export class Mason {
   finish?:THREE.Mesh
   detail:boolean
   street?:Street
-  constructor(detail:boolean,street?:Street) { this.detail=detail; this.street=street }
+  shopOffset:number
+  constructor(detail:boolean,street?:Street) { this.detail=detail; this.street=street; this.shopOffset=street?.firstShop ?? 0 }
 
   piece({at}:Front,s:number) { return Math.max(0,Math.min(at.length-2,at.findIndex((v,i)=>i>0 && v>=s-1e-6)-1)) }
   point(f:Front,s:number,y:number,out:number,k?:number,join=false):Vec {
@@ -211,6 +212,25 @@ export class Mason {
       }
     }
     if (kind==='solid') return
+    if (kind==='horizontal') {
+      const bars=Math.ceil((top-bottom)/.23)
+      for (let i=0;i<bars;i++) {
+        const h=top-i*(top-bottom)/bars
+        this.panel(details,f,from,to,h-.042,h,out,color,1,join)
+        if (ends) for (const [s,sign] of [[from,-1],[to,1]]) this.cheek(f,s,h-.042,h,0,out,color,sign)
+      }
+      this.pieces(f,from,to,(a,b,k,facing)=>{
+        // At a corner, space the uprights along the outer edge of the slab.
+        const p=this.point(f,a,bottom,out,k,join), q=this.point(f,b,bottom,out,k,join)
+        const dx=q[0]-p[0], dz=q[2]-p[2], length=Math.hypot(dx,dz), count=Math.ceil(length/1.35)
+        const at=(d:number,y:number):Vec=>[p[0]+dx*d/length,y,p[2]+dz*d/length]
+        for (let i=0;i<=count;i++) {
+          const s=length*i/count, l=Math.max(0,s-.025), r=Math.min(length,s+.025)
+          quad(details,at(l,bottom),at(r,bottom),at(r,top),at(l,top),color,facing)
+        }
+      })
+      return
+    }
     const row=railRow[kind], v0=(3-row)/4+.012, v1=(4-row)/4-.012
     const sheet=(a:Vec,b:Vec,length:number,facing:Vec)=>{
       const c:Vec=[b[0],top,b[2]], d:Vec=[a[0],top,a[2]], uv:Point[]=[[0,v0],[length,v0],[length,v1],[0,v1]]
@@ -418,7 +438,7 @@ export class Mason {
     const [x0,z0]=f.points[0], own=(k:number)=>{ const r=random(Math.abs(Math.round(x0*13.7+z0*7.3))+k*101); r(); return r }
     const span=2+Math.floor(own(-1)()*2), shop=Math.floor(i/span), r=own(shop), first=Math.floor(r()*WINDOWS), style=r(), cloth=r()
     // Neighbouring shops never share a name.
-    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size+(street.firstShop ?? 0), name=f.side.trade ?? turn*7%SIGNS
+    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size+this.shopOffset, name=f.side.trade ?? turn*7%SIGNS
     if (f.side.trade===undefined) this.shops.set(key,turn)
     const middle=(o.from+o.to)/2, [mx,,mz]=this.point(f,middle,0,.62)
     this.panel(details,f,o.from,o.to,o.low,o.high,-deep,hex('#4b4a47'))
@@ -692,6 +712,7 @@ export class Mason {
       const row=side.shops ?? (f.yard?'W'.repeat(n):null) ?? Array.from({length:n},(_,i)=>i===n>>1?'P':'WSG.W'[Math.floor(rand()*5)]).join('')
       if (side.cladding==='porfido') porfidoArcade(this,f,level,first,ground,f.length>30?'left':'right')
       else this.arcade(f,row,p.street===undefined && !side.fittings?level:level-.6,first,ground,look,rand,cladding,foot)
+      this.shopOffset+=side.skipShops ?? 0
       const fasciaStart=Math.max(0,side.fascia?.start??0), fasciaWidth=f.length-fasciaStart
       if (side.fascia && f.normals.length===1 && fasciaWidth>=.2) {
         const {labels,color,background}=side.fascia, y=first-.6, height=.76

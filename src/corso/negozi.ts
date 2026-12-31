@@ -5,10 +5,11 @@ import { Kit, paint } from '../places/kit.ts'
 import { poster } from '../places/ovest/insegne.ts'
 import { blade, box, find, panel, shopBays, wall, type Wall } from './sud-dettagli.ts'
 import { tavoli } from './tavoli.ts'
+import { paintShop } from './vetrine.ts'
 
 // Shop fronts between Viale Trieste and Via Piave, from the photographs of 28 and 31 December 2026.
 // Christmas lights, the red carpet and the faces and logos on the posters are left out.
-type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void
+export type Draw = (g: CanvasRenderingContext2D, w: number, h: number) => void
 type Window = { back: [string, string], goods: string[], shelves: number, rail?: boolean, frame: string, leaves: number[], transom?: number, seed: number, display?: Draw, lit?: boolean }
 
 /** A lit shop behind its glass: clothes on a rail, folded or boxed goods on shelves, a pale reflection, then the metal frame. `leaves` and `transom` are fractions of the opening. */
@@ -51,7 +52,12 @@ const shop = ({ back, goods, shelves, rail, frame, leaves, transom, seed, displa
   for (const y of [0, ...(transom ? [transom] : []), 1]) g.fillRect(0, Math.min(h - bar, Math.max(0, y * h - bar / 2)), w, bar)
 }
 
-const lettering = (text: string, color: string, font: string): Draw => (g, w, h) => {
+export const display = (style: Parameters<typeof paintShop>[1], seed: number): Draw => (g, w, h) => {
+  g.scale(w / 256, h / 256)
+  paintShop(g, style, seed)
+}
+
+export const lettering = (text: string, color: string, font: string): Draw => (g, w, h) => {
   g.fillStyle = color
   g.font = font.replace('#', String(Math.floor(h * .74)))
   g.textAlign = 'center'
@@ -78,7 +84,7 @@ const diamonds: Draw = (g, w, h) => {
   }
 }
 
-const board = (lines: string[], color: string): Draw => (g, w, h) => {
+export const board = (lines: string[], color: string): Draw => (g, w, h) => {
   const step = h / lines.length
   for (const line of lines) {
     lettering(line, color, 'bold #px sans-serif')(g, w, step)
@@ -137,12 +143,10 @@ const blueShop: Draw = (g, w, h) => {
   }
 }
 
-const clothes = ['#2b2c33', '#6b6a70', '#c9c4ba', '#7a2f33', '#39455a', '#b79f7d'], reds = ['#b3262b', '#d9d2c4', '#8c1f25', '#3a3c44', '#c8463f', '#6d6f76'], gifts = ['#b3262b', '#2f5d3c', '#d6b45e', '#e6ddcb', '#8c1f25']
+export const clothes = ['#2b2c33', '#6b6a70', '#c9c4ba', '#7a2f33', '#39455a', '#b79f7d']
+const reds = ['#b3262b', '#d9d2c4', '#8c1f25', '#3a3c44', '#c8463f', '#6d6f76'], gifts = ['#b3262b', '#2f5d3c', '#d6b45e', '#e6ddcb', '#8c1f25']
 
-export function negozi(ground: Ground, mobile = false): { object: THREE.Group, obstacles: Obstacle[] } {
-  const k = new Kit(), group = new THREE.Group(), obstacles: Obstacle[] = []
-  const north = wall(find('lesene grigie, Corso (est) (corpo 1)'), 0, ground), south = wall(find('lesene grigie, Corso (est) (corpo 2)'), 0, ground)
-  const yellow = find('Casa gialla'), west = wall(yellow, 0, ground)
+export function vetrine(group: THREE.Group, ground: Ground, mobile: boolean) {
   const glass = mobile ? -.02 : -.33
   /** Picture on a front, from s0 to s1 and from y0 to y1 metres over the street. */
   const picture = (w: Wall, key: string, s0: number, s1: number, y0: number, y1: number, out: number, draw: Draw, back: string | null = '#30343a', lit = false) => {
@@ -152,6 +156,14 @@ export function negozi(ground: Ground, mobile = false): { object: THREE.Group, o
   const threshold = (w: Wall, s: number) => { const [x, , z] = w.at(s, .3, 0); return Math.max(0, ground(x, z) - w.level + .04) + .02 }
   const window = (w: Wall, key: string, middle: number, width: number, top: number, look: Window, low = threshold(w, middle)) =>
     picture(w, key, middle - width / 2, middle + width / 2, low, top, glass, shop(look), '#30343a', look.lit)
+  return { picture, window, threshold, glass }
+}
+
+export function negozi(ground: Ground, mobile = false): { object: THREE.Group, obstacles: Obstacle[] } {
+  const k = new Kit(), group = new THREE.Group(), obstacles: Obstacle[] = []
+  const north = wall(find('lesene grigie, Corso (est) (corpo 1)'), 0, ground), south = wall(find('lesene grigie, Corso (est) (corpo 2)'), 0, ground)
+  const yellow = find('Casa gialla'), west = wall(yellow, 0, ground)
+  const { picture, window, threshold, glass } = vetrine(group, ground, mobile)
 
   // Caruso: two windows and a dark glass door between them.
   const pale: [string, string] = ['#eef3ea', '#c3c9bd']

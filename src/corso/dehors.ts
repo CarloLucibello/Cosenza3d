@@ -7,10 +7,10 @@ import { BASIN, CHAINS } from './pavimento-nord.ts'
 import { Parts } from './sculture-forme.ts'
 
 /**
- * Planters, curved benches, umbrellas and tables from Via Isonzo to Piazza Kennedy. Places from the 2024 AGEA orthophoto, moved back by
+ * Planters, curved benches, umbrellas and tables from Via Adige to Piazza Kennedy. Places from the 2024 AGEA orthophoto, moved back by
  * the lean of what stands 3 m high; shapes from the photographs of 2022 and 2026.
  */
-type Umbrella={ at:Point, size:[number,number], azimuth:number, mast?:number, height?:number, cloth?:string, wood?:boolean }
+type Umbrella={ at:Point, size:[number,number], azimuth:number, mast?:number, height?:number, cloth?:string, wood?:boolean, metal?:boolean }
 const north=-14.8
 const UMBRELLAS:Umbrella[]=[
   { at:[-389.1,-836.7], size:[3.4,6], azimuth:-19 }, { at:[-398.8,-864.9], size:[4.6,5], azimuth:-15.5 }, { at:[-397.4,-859.6], size:[4.6,5], azimuth:-15.5 },
@@ -26,9 +26,12 @@ const UMBRELLAS:Umbrella[]=[
   { at:[-462.1,-1098.2], size:[3.9,3.9], azimuth:north }, { at:[-463.2,-1102.2], size:[3.9,3.9], azimuth:north },
   // Piazza Kennedy: ochre cloth on wooden masts.
   { at:[-500.2,-1195.2], size:[5.4,5.8], azimuth:-5, cloth:'#e9d3a2', wood:true }, { at:[-502.8,-1189.2], size:[6.6,4.1], azimuth:-5, cloth:'#e9d3a2', wood:true }, { at:[-502.4,-1185], size:[6.6,4.1], azimuth:-5, cloth:'#e9d3a2', wood:true },
-  { at:[-497.4,-1233.4], size:[4,4.2], azimuth:north, wood:true }, { at:[-498.6,-1237.9], size:[4,4.2], azimuth:north, wood:true }
+  { at:[-497.4,-1233.4], size:[4,4.2], azimuth:north, wood:true }, { at:[-498.6,-1237.9], size:[4,4.2], azimuth:north, wood:true },
+  { at:[-366,-787.25], size:[3.8,3.8], azimuth:-22.3, mast:-1, metal:true, height:2.35, cloth:'#e6e5df' },
+  { at:[-372.22,-771.2], size:[3.6,4.5], azimuth:-18.95, mast:1, metal:true, height:2.12, cloth:'#e8e4de' },
+  { at:[-373.84,-775.87], size:[3.6,4.5], azimuth:-18.95, mast:1, metal:true, height:2.12, cloth:'#e8e4de' }
 ]
-type Style='rattan'|'white'|'wood'|'ochre'
+type Style='rattan'|'white'|'wood'|'ochre'|'caffe'
 /** Table and its chairs: [x, z, azimuth, chairs, style]. */
 const TABLES:[number,number,number,number,Style][]=[
   ...[[-402.5,-886.6],[-403.1,-888.7],[-404.7,-887.1],[-419.6,-889.4],[-421.4,-888.8],[-426.2,-887.1],[-428,-886.5],[-432.8,-884.8],[-434.6,-884.1]].map(([x,z]):[number,number,number,number,Style]=>[x,z,-18,2,'rattan']),
@@ -37,7 +40,9 @@ const TABLES:[number,number,number,number,Style][]=[
   ...[[-413.4,-916.6],[-411.1,-917.2],[-412.9,-913.8],[-410.7,-914.4],[-412,-911.8],[-411.3,-908.2],[-409,-908.8],[-410.6,-905.2],[-408.5,-905.8],[-409.6,-902.9],[-422.8,-956],[-420.6,-956.6],[-422,-952.6],[-419.9,-953.2],[-421,-949],[-418.9,-949.5],[-420,-946]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,4,'rattan']),
   ...[[-447.6,-1035.8],[-444.9,-1033.6],[-448,-1039.2],[-445.6,-1038],[-450.4,-1053.6],[-451.8,-1056],[-451.4,-1058.8],[-452.9,-1061.4],[-452.6,-1064.6],[-454.1,-1065.2],[-456.4,-1079],[-458.2,-1081.8],[-456.6,-1082.6],[-459.2,-1086],[-460.4,-1090.8],[-461.5,-1096.9],[-463.2,-1099.4],[-462.6,-1103.2]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,3,'white']),
   ...[[-497.4,-1197.6],[-499.3,-1196],[-501.6,-1196.8],[-497.8,-1194.2],[-500.8,-1193],[-499.6,-1189.6],[-502.4,-1190],[-505,-1189.4],[-500.2,-1185.6],[-503,-1185.2],[-505.4,-1185.9]].map(([x,z]):[number,number,number,number,Style]=>[x,z,-5,4,'wood']),
-  ...[[-496.6,-1232.6],[-498.2,-1234.2],[-497.6,-1237.2],[-499.6,-1238.8]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,3,'white'])
+  ...[[-496.6,-1232.6],[-498.2,-1234.2],[-497.6,-1237.2],[-499.6,-1238.8]].map(([x,z]):[number,number,number,number,Style]=>[x,z,north,3,'white']),
+  ...[[-364.31,-786.47],[-363.51,-784.53],[-362.71,-782.59],[-365.88,-785.83],[-365.08,-783.89],[-364.29,-781.94],[-361.92,-780.65],[-361.13,-778.7],[-362.71,-778.06]].map(([x,z]):[number,number,number,number,Style]=>[x,z,-22.3,2,'caffe']),
+  ...[[-372.18,-770.12],[-372.89,-772.2],[-373.61,-774.28],[-374.32,-776.36],[-375.03,-778.44],[-375.75,-780.53],[-370.59,-767.97],[-369.91,-765.98]].map(([x,z]):[number,number,number,number,Style]=>[x,z,-18.95,2,'caffe'])
 ]
 /** White slatted boxes with thujas along the lane of Piazza XI Settembre, and terracotta pots with shrubs: [x, z, azimuth, width]. */
 const BOXES:[number,number,number,number][]=[0,1,2,3].map(i=>[-419.9+i*1.12,-938.9+i*4.15,north,i%2?1.25:1.5])
@@ -89,6 +94,7 @@ function furniture(mobile:boolean) {
     ?[block(.86,.03,.86,top,[0,.75,0]),piece(new THREE.CylinderGeometry(.6,.56,.34,4,1,true).rotateY(Math.PI/4),top,[0,.58,0]),piece(new THREE.CylinderGeometry(.53,.47,.44,4,1,true).rotateY(Math.PI/4),0x3a2a22,[0,.22,0])]
     :[block(.78,.035,.78,top,[0,.74,0]),tube(.04,.04,.02,.73,5,leg),block(.46,.03,.46,leg,[0,.015,0])])
   return {
+    caffe:{ chair:chairs(0x47413c,0x2d2927), table:tables(0x887563,0x302a29) },
     rattan:{ chair:chairs(0x8a7f70,0xb9b2a4), table:tables(0xcfc9ba,0x8d8677) }, white:{ chair:chairs(0xe2e2dd,0xd4d4cf), table:tables(0xe4e2da,0xa9a8a2) },
     wood:{ chair:chairs(0xb98a42,0xa97a38), table:tables(0xc9a567,0x8a6a38) }, ochre:{ chair:chairs(0x6b6254,0x5b5348), table:tables(0xc58a22,0x3a2a22,true) }
   }
@@ -149,21 +155,25 @@ export function dehors(ground:Ground,mobile=false) {
     obstacles.push({ ring:rect(local(x,z,north),long?.42:w*.8,long?w:w*.8), top:y+.5 })
   }
 
-  for (const { at:[x,z],size:[w,d],azimuth,mast,height=2.5,cloth='#eed9b8',wood } of UMBRELLAS) {
-    const pole=wood?'#8a5a2c':mast?'#26282a':'#d9d5ca', top=height+(mast?.55:.62)
+  for (const { at:[x,z],size:[w,d],azimuth,mast,height=2.5,cloth='#eed9b8',wood,metal } of UMBRELLAS) {
+    const pole=metal?'#8d877f':wood?'#8a5a2c':mast?'#26282a':'#d9d5ca', top=height+(mast?.55:.62)
     cloths.at(place(x,z,azimuth))
     const corner=(u:number,v:number,y=height)=>[u*w/2,y,v*d/2], c=[corner(-1,-1),corner(1,-1),corner(1,1),corner(-1,1)], ridge=Math.max(0,(d-w)/2), apex=[[0,top,-ridge],[0,top,ridge]]
     const pos:number[]=[], flat=[[c[0],c[1],apex[0]],[c[2],c[3],apex[1]]]
     for (const [p,q,r] of flat) pos.push(...p,...r,...q)
     for (const [p,q,r,s] of [[c[1],c[2],apex[1],apex[0]],[c[3],c[0],apex[0],apex[1]]]) { pos.push(...p,...r,...q); if (ridge) pos.push(...p,...s,...r) }
-    for (let i=0;i<4;i++) { const p=c[i], q=c[(i+1)%4], drop=(v:number[])=>[v[0],v[1]-.17,v[2]]; pos.push(...p,...q,...drop(q),...p,...drop(q),...drop(p)) }
+    for (let i=0;i<4;i++) { const p=c[i], q=c[(i+1)%4], drop=(v:number[])=>[v[0],v[1]-(metal?.06:.17),v[2]]; pos.push(...p,...q,...drop(q),...p,...drop(q),...drop(p)) }
     const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); g.computeVertexNormals()
     cloths.add(g,cloth)
     if (mast) {
-      const s=mast*(w/2+.12)
-      cloths.box(.11,height+.75,.11,pole,[s,(height+.75)/2,0]).box(.62,.08,.62,'#4b4a47',[s,.04,0])
-      const run=Math.abs(s), tilt=Math.atan2(top-height-.6,run)
-      cloths.box(run,.07,.07,pole,[s/2,(top+height+.68)/2,0],[0,0,-Math.sign(s)*tilt])
+      const s=mast*(w/2+.12), wide=metal?.062:.11, crown=height+(metal?.9:.75)
+      cloths.box(wide,crown,wide,pole,[s,crown/2,0]).box(.62,.08,.62,'#4b4a47',[s,.04,0])
+      const run=Math.abs(s), tilt=Math.atan2(top-height-(metal?.85:.6),run)
+      cloths.box(run,.07,.07,pole,[s/2,(top+height+(metal?.85:.68))/2,0],[0,0,-Math.sign(s)*tilt])
+      if (metal) {
+        const base=local(x,z,azimuth)(s,0)
+        obstacles.push({ring:rect(local(...base,azimuth),wide,wide),top:ground(x,z)+crown})
+      }
     } else {
       cloths.cyl(wood?.09:.05,wood?.08:.045,top-.05,pole,[0,0,0],mobile?5:8)
       if (!mobile) for (const [u,v] of [[1,1],[1,-1],[-1,1],[-1,-1]]) {
@@ -172,6 +182,12 @@ export function dehors(ground:Ground,mobile=false) {
       }
     }
   }
+
+  const folded:Point=[-363.51,-780.32]
+  cloths.at(place(...folded)).cyl(.045,.045,4.21,'#86827f',[0,0,0])
+    .cyl(.32,.18,1.21,'#e0e0df',[0,.93,0]).cyl(.23,.08,2.07,'#eeece9',[0,2.14,0])
+    .cyl(.19,.19,.09,'#adaaac',[0,2.08,0])
+  obstacles.push({ ring:circle(folded,.17), top:ground(...folded)+4.21 })
 
   const models=furniture(mobile), spots:Record<string,{ chair:Spot[], table:Spot[] }>={}
   for (const [x,z,azimuth,n,style] of TABLES) {
