@@ -6,7 +6,7 @@ import { writeFile } from 'node:fs/promises'
 import { preview } from 'vite'
 import { launch } from './browser.mjs'
 
-const startTime='17:45' // `daytime.start` in src/sun.ts: ?check alone keeps the hour of the comparisons
+const startTime='18:30' // `daytime.start` in src/sun.ts: ?check alone keeps the hour of the comparisons
 const out=process.argv[2] ?? 'docs/volo/volo.gif', limit=4e6
 const width=640, height=360, fps=10, colours=96
 // The film goes from `opening` to `seconds` after the first frame. Then the keys that go down or up.

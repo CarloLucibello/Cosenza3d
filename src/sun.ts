@@ -1,10 +1,10 @@
 import { clamp, rad } from './geo.ts'
 
 /**
- * Local time in hours, over the whole day, in steps of five minutes. The game starts with the low sun of a quarter to six. With ?check, as in
+ * Local time in hours, over the whole day, in steps of five minutes. The game starts at half past six in the evening, with the low sun. With ?check, as in
  * every script, it is nine in the morning unless ?ora says otherwise: captures and measures stay comparable with those of the past.
  */
-export const daytime={from:0,to:24,step:1/12,start:17.75,check:9}
+export const daytime={from:0,to:24,step:1/12,start:18.5,check:9}
 const date='2026-04-22', latitude=39.292*rad, longitude=16.26
 
 const rome=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Rome',hour:'2-digit',hourCycle:'h23'})
