@@ -47,8 +47,10 @@ test('Le vie hanno una luce ogni trenta metri circa, su un palo oltre il bordo o
   assert.ok(obstacles.length>=wide.length)
   assert.ok((reliefs.geometry.index.count-before)/3<=24*own.length,'Al più 24 triangoli per lampione sul telefono')
   assert.ok(reliefs.geometry.boundingSphere.center.equals(center) && reliefs.geometry.boundingSphere.radius===radius,'La mesh che li ospita entra in vista come prima')
+  accendi('hung',[1900,205,1900])
   const alone=lampList({...town,scene:new THREE.Scene(),around:[]}), light=words(alone.words)
-  assert.ok(light.length>=own.length && light.every(l=>l.kind==='bare') && !alone.obstacles.length,'Senza una mesh vicina non resta un palo, ma la luce sì, e quelle dei modelli si prendono una volta sola')
+  assert.deepEqual(light.filter(l=>l.kind!=='bare').map(l=>[l.kind,l.x]),[['hung',1900]],'Una lampada modellata resta com’è')
+  assert.ok(light.length>own.length && !alone.obstacles.length,'Senza una mesh vicina non resta un palo, ma la luce sì, e quelle dei modelli si prendono una volta sola')
 })
 
 test('La luce di un lampione si ferma dove comincia il pendio',()=>{

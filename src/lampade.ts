@@ -126,7 +126,8 @@ export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,free
   }
   const standing=raise(scene,supports,mobile)
   // Phones have fewer reliefs to hold the posts, and the same light.
-  for (const lamp of lamps) if (lamp.kind==='hung' && !standing.has(lamp.at)) lamp.kind='bare'
+  const placed=new Set(supports.map(s=>s.head))
+  for (const lamp of lamps) if (placed.has(lamp.at) && !standing.has(lamp.at)) lamp.kind='bare'
 
   for (const {kind,width,path} of lanes) if (kind%1===lamplit) {
     let next=lampGap/2, side=1
