@@ -6,6 +6,7 @@ import { writeFile } from 'node:fs/promises'
 import { preview } from 'vite'
 import { launch } from './browser.mjs'
 
+const startTime='17:45' // `daytime.start` in src/sun.ts: ?check alone keeps the hour of the comparisons
 const out=process.argv[2] ?? 'docs/volo/volo.gif', limit=4e6
 const width=640, height=360, fps=10, colours=96
 // The film goes from `opening` to `seconds` after the first frame. Then the keys that go down or up.
@@ -26,7 +27,7 @@ async function film() {
         for (const callback of waiting.splice(0)) callback(clock)
       }
     })
-    await page.goto(host.resolvedUrls.local[0]+'gioca.html?check=1&introduzione')
+    await page.goto(host.resolvedUrls.local[0]+'gioca.html?check=1&introduzione&ora='+startTime)
     await page.waitForFunction(()=>document.body.dataset.ready==='true')
     await page.addStyleTag({content:'*{transition:none!important}#coaching{display:none!important}'})
     await page.evaluate(()=>document.fonts.ready)
