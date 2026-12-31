@@ -153,11 +153,17 @@ export function calcolaSezioni({ da, a }, { strips, strade, edifici }) {
   }) }
 }
 
-export function sezioniStradali(radice, edifici) {
+export function datiSezioni(radice, edifici) {
   const dati = nome => JSON.parse(readFileSync(resolve(radice, 'public/data', nome + '.json'), 'utf8'))
-  const { strips, styles } = dati('marciapiedi'), { roads } = dati('network')
-  const strade = roads.filter((_, indice) => motorRoad(styles[indice]))
+  const { strips, styles } = dati('marciapiedi')
+  // Stesso ordine di streetTerrain: gli stili seguono l'indice della strada.
+  const roads = [...dati('network').roads, ...['collegamento', 'ovest', 'nord', 'est', 'rende'].flatMap(nome => dati(nome).network.roads)]
+  return { strips, strade: roads.filter((_, indice) => motorRoad(styles[indice])), edifici }
+}
+
+export function sezioniStradali(radice, edifici) {
+  const dati = datiSezioni(radice, edifici)
   return new Map(Object.entries(tratti).map(([nome, { da, a, ...orientamento }]) => [nome, {
-    ...orientamento, ...calcolaSezioni({ da, a }, { strips, strade, edifici }),
+    ...orientamento, ...calcolaSezioni({ da, a }, dati),
   }]))
 }
