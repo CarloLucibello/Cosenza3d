@@ -7,7 +7,7 @@ import type { Markings } from './roadSurface.ts'
 export type Sidewalks=Markings & {strips:number[][]}
 
 const tileSize=.25
-const tileColor=[168,157,142], jointColor='#857c70', kerbColor=[178,172,161]
+const tileColor=[168,157,142], jointColor='#857c70', kerbColor=[156,152,144]
 
 const kerbWidth=.25, depth=.25
 // The texture spans `period` metres both ways: the kerb stone in the first `band`, the tiles above it.
@@ -23,7 +23,7 @@ type Section={k:Point, c:Point, b:Point, y:[number,number,number], h:number}
  * texture of the tiles, and the length of the tiles is a multiple of its first coordinate.
  */
 const kinds:{tint:[number,number,number], stretch:number, weight:number}[]=[
-  {tint:[1,1,1],stretch:1,weight:.38},{tint:[1.12,1.03,.86],stretch:.5,weight:.2},
+  {tint:[1,1,1],stretch:1,weight:.38},{tint:[1.08,1.02,.92],stretch:.5,weight:.2},
   {tint:[.78,.77,.73],stretch:1,weight:.27},{tint:[.4,.41,.43],stretch:7,weight:.15}]
 function kindOf(x:number,z:number) {
   const rand=random(Math.round(x*3)*7919+Math.round(z*3)*104729+17)

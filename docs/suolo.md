@@ -46,6 +46,30 @@ L'asfalto ha inerti di 8–12 mm, rete di fessure fine nelle zone consumate, fes
 
 `src/marciapiedi.ts` assegna a ogni via un tono e un pavimento (cemento, pietra in lastre da 50 cm, cemento vecchio, asfalto). Lo sporco si raccoglie lungo il cordolo. Sulla [ciclabile di viale Mancini](riferimenti/mancini.json) i ciuffi lasciano libera anche la fascia laterale di 1,60 m già disegnata accanto al rosso. Il bordo e la segnaletica seguono `mancini-ciclabile` e `mancini-cordolo`. L’usura sulle tracce delle ruote e sulla vernice è stimata.
 
+### Strade in pietra
+
+Nelle foto le strade del centro storico sono di pietra. Nel gioco erano d’asfalto, tranne Corso Telesio, che aveva lastre chiare. Il fondo di ogni via sta in [`fondi_rilievi.json`](../scripts/fondi_rilievi.json), con le foto da cui è letto. Le collisioni e gli arredi non cambiano.
+
+| Fondo | Dove si legge | Come è fatto |
+|---|---|---|
+| `fasce` | Via del Castello, via Gaetano Argento e largo delle Vergini, via Archi di Ciaccio, via Spirito Santo | Ciottoli di fiume con due guide di basalto per le ruote |
+| `cubetti` | Via Antonio Serra, via e salita del Liceo | Blocchetti di basalto in file trasversali |
+| `ciottoli` | Via Giostra Vecchia, via San Giovanni Battista, i bordi di Corso Telesio | Ciottoli di fiume |
+
+Sono 2,1 km letti dalle foto e 2,5 km stimati: gli altri vicoli fra Busento, Crati e corso Vittorio Emanuele hanno i ciottoli, perché tutte le foto di quella zona mostrano pietra. Le vie che OpenStreetMap indica d’asfalto restano d’asfalto. La pezzatura dei cubetti (20 × 12 cm), la larghezza delle guide (62 cm) e la loro distanza sono stimate dalla larghezza della strada. I ciottoli sono quelli di [Piazza Duomo](places/piazza-duomo.md). La pietra arriva fino ai muri dove il suolo accanto è pavimentato, e l’erba cresce fra i sassi dove non passano le auto.
+
+Su Corso Telesio le due fasce laterali sono di basalto scuro, come in `telesio-balconi` (8 marzo 2026) e `telesio-uscita-piazza`.
+
+![Foto, prima e dopo: Corso Telesio, le Vergini, via del Castello, via Antonio Serra](volo/strade-del-centro/vicoli.jpg)
+
+Le viste del gioco non hanno la camera delle foto: mostrano lo stesso fondo, non lo stesso punto.
+
+Dopo aver cambiato il file dei fondi:
+
+```sh
+uv run --script scripts/marciapiedi.py --fondi   # riscrive soltanto `surfaces` in marciapiedi.json
+```
+
 ## Pendenze e scarpate
 
 Su una strada stretta la maglia LiDAR da 5 m può comprendere un tratto di carreggiata e parte della scarpata. [Il generatore](../src/sedeStradale.ts) corregge i nodi prima di costruire la città. Suolo visibile, case, [accessi](accessi.md), [marciapiedi](marciapiedi.md) e collisioni usano così le stesse quote. I file delle quote originali rimangono invariati.
@@ -118,6 +142,8 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 - I bordi sfaldati e le fasce sono nel piano: sui pendii forti seguono i triangoli da 5 m del terreno.
 - Il campo sportivo e il verde saturo si riconoscono solo dove OpenStreetMap ha un `leisure=pitch` di oltre 400 m².
 - Piazza Duomo, Corso Mazzini e Corso Telesio mantengono i propri selciati sopra il suolo.
+- Le scalinate senza un modello sono ancora disegnate sul piano inclinato, senza gradini.
+- Il disegno delle guide di basalto segue l’asse della via: agli incroci si interrompe invece di raccordarsi.
 
 ## Misure
 
