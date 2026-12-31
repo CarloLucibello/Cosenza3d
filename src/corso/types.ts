@@ -1,5 +1,6 @@
 import type { Point } from '../geo.ts'
 import type { IdEdificio } from '../edifici.ts'
+import type { Plane } from '../roofs.ts'
 
 /**
  * One string per row of openings, one letter per bay, read from left to right looking at the wall from the street.
@@ -99,7 +100,16 @@ export type Palazzo = {
   // court = ridge halfway between the outline and a courtyard with as many corners
   // pitch = rise over run (0.3), over = eaves overhang in metres (0.6), under .05 no eaves and no cornice, attic = parapet height of a flat roof (0.95),
   // joined = side of the ring where the ridge runs on into the next volume, without a slope
-  roof: { kind: 'hip' | 'gable' | 'court' | 'flat', color?: string, pitch?: number, over?: number, attic?: number, joined?: number, equipment?: boolean } // rooftop heads and equipment, enabled by default
+  roof: {
+    kind: 'hip' | 'gable' | 'court' | 'flat'
+    color?: string
+    pitch?: number
+    over?: number
+    attic?: number
+    joined?: number
+    planes?: Plane[] // LiDAR planes, in absolute height relative to ring[0] as in buildings.json
+    equipment?: boolean
+  }
 }
 
 /** `replace` lists the EUBUCCO ids that the buildings stand for, whole blocks only. */

@@ -783,13 +783,19 @@ export class Mason {
     const bright=Math.max(c.r,c.g,c.b), metal=bright-Math.min(c.r,c.g,c.b)<.2*bright
     const slope=(points:Vec[],flat:Point[],plane:Plane)=>metal?tri(this.skin.walls,points,shade(c,.9),up):tri(roofs,points,cover,up,flat.map(q=>tileUV(q,plane)))
     if (kind==='court') return this.court(p.ring,holes[0],eave,pitch,over,slope,trim)
-    const {planes,rise}=roofPlanes(p.ring,kind,pitch,()=>.7)
+    const [x0,z0]=p.ring[0]
+    const measured=p.roof.planes?.map(([a,b,c]):Plane=>[a,b,c-a*x0-b*z0-eave])
+    const form=measured ? {planes:measured,rise:0} : roofPlanes(p.ring,kind,pitch,()=>.7), {planes}=form
     if (p.roof.joined!==undefined) {
       const [a,b]=[p.ring[p.roof.joined],p.ring[(p.roof.joined+1)%p.ring.length]], heights=planes.map(q=>planeHeight(q,[(a[0]+b[0])/2,(a[1]+b[1])/2]))
       planes.splice(heights.indexOf(Math.min(...heights)),1)
     }
-    for (const {plane,triangle} of roofTriangles(p.ring,holes,planes))
-      slope(triangle.map((q):Vec=>[q[0],eave+planeHeight(plane,q),q[1]]),triangle,plane)
+    let highest=form.rise
+    for (const {plane,triangle} of roofTriangles(p.ring,holes,planes)) {
+      const heights=triangle.map(q=>planeHeight(plane,q))
+      if (measured) highest=Math.max(highest,...heights)
+      slope(triangle.map(([x,z],i):Vec=>[x,eave+heights[i],z]),triangle,plane)
+    }
     for (const [ring,hole] of [[p.ring,false],...holes.map(h=>[h,true])] as [Point[],boolean][]) {
       const walls=outline(ring,hole,[])
       walls.forEach(({a,b,normal},i)=>{
@@ -818,6 +824,7 @@ export class Mason {
         }
       })
     }
+    if (p.roof.equipment===false) return highest
     const [x,z]=p.ring.reduce(([a,b],q)=>[a+q[0]/p.ring.length,b+q[1]/p.ring.length],[0,0])
     for (let i=0;i<2;i++) {
       const q=p.ring[Math.floor(rand()*p.ring.length)], t=.35+rand()*.3, at:Point=[x+(q[0]-x)*t,z+(q[1]-z)*t]
@@ -826,7 +833,7 @@ export class Mason {
       box(details,[at[0],y-.4,at[1]],[.8,1.7,.55],rand()*3,hex('#c4b8a5'))
       box(details,[at[0],y+1.3,at[1]],[1,.12,.75],0,shade(trim,.7))
     }
-    return rise
+    return highest
   }
 
   /** Two slopes around a courtyard, meeting on a ridge halfway. */
@@ -941,7 +948,7 @@ export function palazzi(blocks:Block[],ground:Ground,mobile=false,aged=false,far
     const sides=[...fronts(p,p.ring,false,p.from?[]:others),...(p.holes ?? []).flatMap(h=>fronts(p,h,true,[]))]
     for (const f of sides) mason.front(f,p,level,eave,ground,rand,foot)
     const top=mason.roof(p,sides,eave,rand)
-    const height=p.roof.kind==='flat' && p.roof.equipment===false ? Math.max(top,.04) : Math.max(top+.9,p.roof.kind==='flat'?2.8:0)
+    const height=p.roof.equipment===false ? Math.max(top,.04) : Math.max(top+.9,p.roof.kind==='flat'?2.8:0)
     if (p.core) {
       obstacles.push({ring:p.core,top:eave+height,edificio:p.edificio},{ring:p.ring,top:eave+height,edificio:p.edificio,overhead:true})
       for (const f of sides) if (f.side.cladding==='porfido') obstacles.push(...porfidoPiers(f.points,level+p.ground))

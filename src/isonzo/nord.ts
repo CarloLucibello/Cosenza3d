@@ -27,17 +27,17 @@ const palazzi: Block['palazzi'] = [
     },
     roof: { kind: 'hip', color: '#a8705a', pitch: .17, over: .7 },
   },
-  // visto: fianco su via Monte Santo a destra della clinica, due campate con paraste chiare, balconi all'ultimo piano, cornice e coppi; il resto segue lo stesso ritmo
+  // C3D-434BA73C, foto 12–14. Paraste chiare e due file di balconi su via Monte Santo e via Isonzo.
   {
     edificio: 'E000031',
     name: 'Casa d’angolo con via Monte Santo, lato est',
     ring: [[-413.6, -689.5], [-434, -681.9], [-442, -704.1], [-421.9, -711.8]],
     holes: [[[-419.7, -697.7], [-426.4, -695.3], [-427.6, -698.9], [-421, -701.5]]],
     ground: 4.9, floor: 4.25, floors: 2, heights: [3.8, 4.7],
-    look: { wall: '#d6a273', trim: '#e6d8b8', base: '#d2a67c', shutters: null, frames: '#3b322c', rail: 'iron', railColor: '#35302c', hood: true, pilasters: '#e6d8b8' },
+    look: { wall: '#d4c0a8', trim: '#e8e3d5', base: '#cabaa2', shutters: '#574941', frames: '#59483e', rail: 'iron', railColor: '#393b39', hood: true, bands: true, pilasters: '#e4e0d1' },
     sides: {
-      0: { shops: 'SSPSS', rows: ['WWWWW', 'BBBBB'] },
-      1: { shops: 'SWPWS', rows: ['WWWWW', 'BBBBB'] },
+      0: { shops: 'SSPSS', rows: ['BBBBB'], rollers: ['09900', '09090'], head: 2.76, railColor: '#4a4640', brackets: true, balconyOut: .72 },
+      1: { shops: 'SSPSS', rows: ['BBBBB'], rollers: ['00099', '00900'], head: 2.76, brackets: true, balconyOut: .69 },
       2: { shops: 'GWPWG', rows: ['WWWWW'] },
     },
     roof: { kind: 'court', color: '#b0644a', pitch: .48, over: .5 },

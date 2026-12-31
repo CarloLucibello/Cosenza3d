@@ -33,5 +33,19 @@
     "novita": "ridisegnare le case ai due angoli di via Isonzo, le vetrine di Corso Mazzini fino a via Piave e la fascia di vetro della banca all’angolo con via Livenza",
     "vista": [-339, 232.9, -702, 227, 14],
     "a_piedi": true
+  },
+  {
+    "codice": "C3D-434BA73C",
+    "elementi": ["corso-sud", "monte-santo-piave", "via-isonzo"],
+    "novita": "ricostruire il palazzo con le balaustre di via Piave, i balconi di via Monte Santo e il caffè all’angolo con via Isonzo",
+    "vista": [-374.05, 233.8, -627.7, 225, 12],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-78B7D206",
+    "elementi": ["corso-sud"],
+    "novita": "ricostruire il portone, le vetrine e i balconi di via Piave vicino al civico 46 e accendere le lampade a globo",
+    "vista": [-368.1, 233.7, -621.8, 313, 10],
+    "a_piedi": true
   }
 ]

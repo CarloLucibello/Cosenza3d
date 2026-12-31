@@ -7,11 +7,12 @@ import nord from '../src/corso/nord.ts'
 import { palazzi as model } from '../src/corso/palazzo.ts'
 import { LAMPS } from '../src/corso/arredo.ts'
 import { find, top, wall } from '../src/corso/sud-dettagli.ts'
+import { monteSantoPiave } from '../src/places/monte-santo-piave.place.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
   'Corpi bassi interni (est)': [724, 0], 'Palazzo crema con lesene grigie, Corso (est)': [1518.4, 0], 'Corpo orientale di 607a (est)': [788.6, 0],
-  'Palazzo giallo con logge, Corso (est)': [694.6, 0], 'Soletta bianca a gabbie di balconi, Corso (est)': [3678, 0, 'Casa ocra a tre piani, Corso (est)'], 'Corpi interni e corte (ovest A)': [1790.2, 0], 'Banca Intesa Sanpaolo (lame bianche)': [508.6, 0],
+  'Palazzo giallo con logge, Corso (est)': [694.6, 0], 'Soletta bianca a gabbie di balconi, Corso (est)': [3678, 0, 'Casa ocra a tre piani, Corso (est)'], 'Corpi interni e corte (ovest A)': [1790.2, 0, 'Palazzo con balaustre in via Piave'], 'Banca Intesa Sanpaolo (lame bianche)': [508.6, 0],
   'Palazzo ovest (Corso) B2': [758, 0], 'Corpo alto retrostante (ovest C)': [470.1, 0], 'Corpi interni (ovest C)': [781, 0],
   'Torre olivastra con antenna (ovest)': [615.4, 0], 'Corpo retrostante (3980)': [1333.6, 0], 'Blocco bianco a balconi angolari': [700.6, 0],
   'Corpi retrostanti (e401)': [2244.9, 0], 'Corpi retrostanti (cb2f)': [1827.8, 0], 'Palazzo a nord-ovest (3a7f)': [961.8, 66],
@@ -114,6 +115,22 @@ test('Via Piave conserva la gronda, con due piani sugli archi e le lampade sui p
       z + n.z*.04 + sign*.04*(b[1]-a[1])/width), new Vector3(0, -1, 0))
     const hit = ray.intersectObject(object, true)[0]
     assert.ok(hit && Math.abs(hit.point.y - body.ground) < .001)
+  }
+})
+
+test('Il condominio di via Monte Santo mantiene le falde del rilievo', () => {
+  const body = monteSantoPiave.palazzi[1]
+  const { object, obstacles } = model([{ replace: [], palazzi: [body] }], () => 233)
+  object.updateMatrixWorld(true)
+  const near = object.children.filter(mesh => mesh.userData.beyond === undefined)
+  const [x0, z0] = body.ring[0]
+  assert.deepEqual(obstacles[0].ring, body.ring)
+  for (const [x, z] of [[-426.7, -619.3], [-429.8, -624.6]]) {
+    const height = Math.min(...body.roof.planes.map(([a, b, c]) => a * (x - x0) + b * (z - z0) + c))
+    const ray = new Raycaster(new Vector3(x, 270, z), new Vector3(0, -1, 0))
+    const roof = ray.intersectObjects(near, true)[0]
+    assert.ok(roof && Math.abs(roof.point.y - height) < .001)
+    assert.ok(obstacles[0].top >= height)
   }
 })
 

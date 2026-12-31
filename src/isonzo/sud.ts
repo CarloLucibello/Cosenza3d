@@ -13,17 +13,21 @@ const arancio: Look = { wall: '#d58a55', trim: '#cf7f4b', base: '#c57848', shutt
 const cotto = '#ad7a60'
 
 const palazzi: Block['palazzi'] = [
-  // stimato: nessuna foto del fronte; altezza dal LiDAR, piani da 3 m
+  // C3D-434BA73C, foto 15. Fasce chiare, mattoni nei parapetti, balconi alternati.
   {
     name: 'Condominio d’angolo con via Monte Santo',
     ring: [[-440.8, -665.5], [-458.9, -658.8], [-453.6, -644.6], [-435.5, -651.4]],
-    ground: 4.2, floor: 3, floors: 7,
-    look: { wall: '#cfc6b4', trim: '#e2dccf', base: '#9d9384', shutters: null, blind: '#a8977c', rail: 'bars', railColor: '#5c5650' },
+    ground: 4.2, floor: 3.5, floors: 6,
+    look: { wall: '#e0ded9', trim: '#d4d1c9', base: '#a2604a', shutters: null, blind: '#806451', rail: 'bars', railColor: '#53443e' },
     sides: {
       0: { shops: 'SSPSS', rows: ['WCCCW'] },
       1: { rows: ['WCCW'] },
       2: { rear: true },
-      3: { shops: 'SSPS', rows: ['WCCW'] },
+      3: {
+        shops: 'SSPS', rows: ['SSSSS', 'WBWBB', 'WWBWB', 'WBWBB', 'WWBWB', 'BWBWW'],
+        head: 2.57, bands: 'continuous', balconyOut: .81, balconyWidth: 1.86,
+        storeys: [undefined, { railBase: { height: .58, color: '#b5a299', ends: true } }],
+      },
     },
     roof: { kind: 'flat', color: '#b0aa9c', attic: .9 },
   },

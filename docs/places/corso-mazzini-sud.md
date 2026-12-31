@@ -59,6 +59,8 @@ Per stimare le inquadrature ho fatto coincidere i punti in comune fra foto succe
 
 ## Fra via Isonzo e via Piave
 
+Le foto delle traverse e i confronti degli angoli con via Monte Santo sono nella [scheda di via Piave](via-piave.md).
+
 Dell’invio `C3D-8B803D54` ho usato i ventuno scatti del 31 dicembre disponibili per la ricostruzione. Tre scatti restano riservati alla verifica. I punti comuni tra foto adiacenti permettono di stimare le direzioni di ripresa. Le viste del primo gruppo partono da circa `(-342, 232.8, -705.3)` e quelle all’altezza della banca da circa `(-329, 232.8, -680)`.
 
 **Via Isonzo.** Le foto 4–7, 9–11 e 14 correggono il conteggio della vista da lontano. Nella casa ocra a sud della traversa ci sono cinque campate e due file di balconi. Il portone ad arco sta fra due vetrine scure e le due di Eddicott. Nella casa chiara di fronte i balconi si alternano alle finestre con persiane scure sopra Cento50. Le gronde restano a 14,50 e 12,90 m.
