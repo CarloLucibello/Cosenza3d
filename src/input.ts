@@ -1,5 +1,6 @@
 import { type Flight, neutral } from './flight.ts'
 import { boosted, lever } from './leve.ts'
+import { clamp } from './numeri.ts'
 
 export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>boolean) {
   const keys=new Set<string>()
@@ -30,7 +31,8 @@ export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>bo
   function move(l:Lever,e:PointerEvent) {
     const rect=l.ring.getBoundingClientRect(), travel=rect.width/2
     const x=(e.clientX-rect.x)/travel-1, y=(e.clientY-rect.y)/travel-1, distance=Math.hypot(x,y)
-    Object.assign(l,lever(x,y,l===right))
+    l.x=x
+    l.y=y
     // The knob stays inside the ring, even with the thumb beyond it.
     const shown=rect.width*.3/Math.max(1,distance)
     l.knob.style.transform='translate('+x*shown+'px,'+y*shown+'px)'
@@ -84,14 +86,17 @@ export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>bo
     if (blocked()) return neutral()
     // On foot and during the performance test the right lever looks around.
     const looking=!!flight.walker || flight.guided
+    const move=lever(left.x+has('KeyD')-has('KeyA'),left.y+has('KeyS')-has('KeyW'))
+    const aim=lever(right.x+has('ArrowRight')-has('ArrowLeft'),right.y+has('ArrowDown')-has('ArrowUp'),true)
+    const altitude=looking?0:-aim.y
     return {
-      forward:has('KeyW')-has('KeyS')-left.y,
-      right:has('KeyD')-has('KeyA')+left.x,
-      climb:flight.walker?0:has('KeyE','Space')-has('KeyQ','KeyC')-(looking?0:right.y),
-      turn:has('ArrowRight')-has('ArrowLeft')+right.x,
-      tilt:has('ArrowUp')-has('ArrowDown')-(looking?right.y:0),
+      forward:-move.y,
+      right:move.x,
+      climb:flight.walker?0:clamp(has('KeyE','Space')-has('KeyQ','KeyC')+altitude,-1,1),
+      turn:aim.x,
+      tilt:looking?-aim.y:0,
       boost:left.boost || !!has('ShiftLeft','ShiftRight'),
-      lean:autoLean && right.y!==0,
+      lean:autoLean && altitude!==0,
       hold:!!drag
     }
   } }

@@ -13,9 +13,9 @@ La città copre circa 23,1 km²: centro storico, Corso Mazzini, Città 2000, via
 | Azione | Computer | Telefono, in orizzontale |
 |---|---|---|
 | Muoversi | W A S D | Leva sinistra |
-| Salire e scendere | E Q | Leva destra, in alto e in basso |
+| Salire e scendere in volo | ↑ ↓ (anche E Q) | Leva destra, in alto e in basso |
 | Girare | ← → o trascina il mouse | Leva destra, di lato |
-| Guardare in su e in giù | ↑ ↓, rotella o trascina il mouse | Trascina il paesaggio |
+| Guardare in su e in giù | Rotella o trascina il mouse. A piedi anche ↑ ↓ | Trascina il paesaggio. A piedi anche leva destra |
 | Accelerare o correre | Maiusc | Leva sinistra oltre il bordo |
 | Scendere a piedi o tornare in volo | T | Pedone o drone |
 | Aprire la mappa | M | Tocca la minimappa |

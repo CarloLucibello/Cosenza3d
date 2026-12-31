@@ -102,7 +102,7 @@ async function largeMap(page) {
   await closed()
   await page.waitForFunction(()=>window.sim.flight.walker && document.querySelector('#location').textContent==='Piazza Duomo')
   await page.getByRole('heading',{name:'Ora sei a piedi'}).waitFor()
-  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D'])
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D','↑','←','↓','→'])
   await page.click('#tip-close')
   await page.click('#mini')
   assert.equal(await page.locator('#locations').getByText(/guidat[ao]/i).count(),0)
@@ -121,7 +121,7 @@ async function firstFlight(page) {
   const tip=page.getByRole('heading',{name:'Sei ai comandi del drone'}), shortcut=page.locator('#tutorial-start')
   const start=await pose(page)
   await tip.waitFor()
-  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D','E','Q'])
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D','↑','←','↓','→'])
   await shortcut.waitFor()
   await shortcut.waitFor({state:'hidden',timeout:20000})
   assert.ok(await tip.isVisible(),'Il promemoria resta dopo la scomparsa del pulsante')
@@ -136,6 +136,7 @@ async function firstFlight(page) {
     await page.click('#tutorial-next')
     await page.getByRole('heading',{name}).waitFor()
   }
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['↑','↓'])
   await page.getByRole('button',{name:'Fine',exact:true}).click()
   assert.ok(await page.locator('#control-tip').isHidden())
   await page.keyboard.press('r')
@@ -188,6 +189,24 @@ async function controls(page) {
   await page.waitForFunction(z=>window.sim.flight.pose.z>z+2,start.z)
   await page.keyboard.up('w')
   await page.waitForFunction(()=>window.sim.flight.speed<.05)
+  await page.keyboard.down('ArrowUp')
+  await page.keyboard.down('ArrowRight')
+  await page.waitForFunction(p=>{
+    const q=window.sim.flight.pose
+    return q.y>p.y+1 && q.heading>p.heading+2 && q.pitch<p.pitch
+  },start)
+  await page.keyboard.up('ArrowUp')
+  await page.keyboard.up('ArrowRight')
+  await page.waitForFunction(()=>window.sim.flight.speed<.05)
+  const raised=await pose(page)
+  await page.keyboard.down('ArrowDown')
+  await page.waitForFunction(p=>{
+    const q=window.sim.flight.pose
+    return q.y<p.y-1 && q.pitch>p.pitch
+  },raised)
+  await page.keyboard.up('ArrowDown')
+  assert.equal((await pose(page)).heading,raised.heading)
+  await page.keyboard.press('r')
   await page.keyboard.down('e')
   await page.waitForFunction(y=>window.sim.flight.pose.y>y+1,start.y)
   await page.keyboard.up('e')
@@ -428,6 +447,20 @@ async function walking(page) {
   await sleep(120)
   await page.keyboard.up('e')
   assert.deepEqual(await pose(page),start)
+  await page.keyboard.down('ArrowUp')
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForFunction(p=>{
+    const q=window.sim.flight.pose
+    return q.pitch>p.pitch+2 && q.heading<p.heading-2
+  },start)
+  await page.keyboard.up('ArrowUp')
+  await page.keyboard.up('ArrowLeft')
+  const looked=await pose(page)
+  assert.deepEqual([looked.x,looked.y,looked.z],[start.x,start.y,start.z])
+  await page.keyboard.down('ArrowDown')
+  await page.waitForFunction(pitch=>window.sim.flight.pose.pitch<pitch-2,looked.pitch)
+  await page.keyboard.up('ArrowDown')
+  await page.keyboard.press('r')
   await page.keyboard.down('w')
   await page.waitForFunction(()=>document.querySelector('#speed').textContent==='20')
   await page.keyboard.down('Shift')
