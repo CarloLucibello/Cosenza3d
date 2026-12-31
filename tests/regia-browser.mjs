@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { createCanvas } from '@napi-rs/canvas'
 import { launch } from '../scripts/browser.mjs'
+import { publicSite } from '../src/site/indirizzo.ts'
 import { radice } from '../scripts/facciate/archivio.mjs'
 import { muroDi, quotaTetto, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
@@ -307,6 +308,9 @@ async function prova(nome, opzioni) {
       const scatti = page.getByRole('dialog', { name: 'Dove scattare' })
       const muro = scatti.getByLabel('Lato da fotografare')
       await scatti.waitFor()
+      const invito = scatti.getByRole('link', { name: 'Seconda passeggiata' })
+      const indirizzoVerifica = async () => new URL(await invito.getAttribute('href'))
+      assert.equal((await indirizzoVerifica()).searchParams.get('verifica'), (await muro.inputValue()).split('/')[0])
       assert.equal(await muro.locator('option').count(), misasi ? 6 : 8)
       assert.equal(await scatti.locator('.celle-scatti rect').count(), 60)
       assert.equal(await scatti.locator('rect.misurata').count(), 0)
@@ -318,6 +322,15 @@ async function prova(nome, opzioni) {
       assert.ok(await scatti.evaluate(e => e.scrollWidth === e.clientWidth))
       await cattura(misasi ? 'scatti-misasi' : 'scatti-loreto')
       await muro.selectOption(misasi ? 'c4f40c3dcc0348d8-0:8/5' : 'ef387dd1db3e48cd-0:2/1')
+      const url = await indirizzoVerifica()
+      assert.equal(url.origin + url.pathname, publicSite + 'fotografa.html')
+      assert.deepEqual([...url.searchParams], [['verifica', (await muro.inputValue()).split('/')[0]]])
+      await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { writeText: async url => { window.invito = url } },
+      }))
+      await tocca(bottone('Copia link'))
+      await scatti.getByText('Link copiato.').waitFor()
+      assert.equal(await page.evaluate(() => window.invito), url.href)
       assert.equal(await scatti.locator('rect.prima').count(), 0)
       assert.equal(await scatti.locator('.gps').count(), misasi ? 1 : 0)
       await tocca(scatti.getByText('Chiudi'))

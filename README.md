@@ -26,7 +26,7 @@ La città copre circa 23,1 km²: centro storico, Corso Mazzini, Città 2000, via
 
 Sulla mappa tocca un luogo per andarci. Tieni premuto un punto per leggerne indirizzo e coordinate GPS, e toccali per copiarli.
 
-Con **Invia foto → Fotografa** puoi scattare più foto di seguito. Tocca **Fine** per rivederle prima dell’invio.
+Con **Invia foto → Fotografa** puoi scattare più foto di seguito. Tocca **Fine** per rivederle prima dell’invio. Se hai ricevuto il link [Seconda passeggiata](docs/riprese.md#seconda-passeggiata), tutte le foto di quella serie restano riservate al confronto con il gioco.
 
 Passeggiate, schermo intero, partenze da un indirizzo e altri comandi sono nella [guida al gioco](docs/guida.md).
 

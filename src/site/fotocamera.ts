@@ -55,13 +55,13 @@ function still(video: HTMLVideoElement) {
   }, 'image/jpeg', .94))
 }
 
-async function cameraStream() {
-  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Fotocamera non disponibile. Apri il sito in HTTPS o usa la galleria.')
+async function cameraStream(alternative: string) {
+  if (!navigator.mediaDevices?.getUserMedia) throw new Error('Fotocamera non disponibile. Apri il sito in HTTPS' + alternative)
   const sensor = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> }
   void sensor?.requestPermission?.().catch(() => {})
   return navigator.mediaDevices.getUserMedia({
     video: { facingMode: { ideal: 'environment' }, width: { ideal: 2560 }, height: { ideal: 1440 } }, audio: false,
-  }).catch(() => { throw new Error('Non posso aprire la fotocamera. Controlla i permessi o usa la galleria.') })
+  }).catch(() => { throw new Error('Non posso aprire la fotocamera. Controlla i permessi' + alternative) })
 }
 
 export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
@@ -121,7 +121,8 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
   }
 
   try {
-    stream = await cameraStream()
+    const alternative = draft().checkOnly ? '.' : ' o usa la galleria.'
+    stream = await cameraStream(alternative)
     const track = stream.getVideoTracks()[0]
     const zoom = (track.getCapabilities?.() as { zoom?: { min: number; max: number } })?.zoom
     if (zoom && zoom.min <= 1 && zoom.max >= 1) {
@@ -149,7 +150,7 @@ export async function openCamera({ fix, stopGps, draft, save }: CameraSession) {
         if (signal.aborted) return
         shutter.disabled = false
         shutter.focus()
-      }, () => reject(new Error('Video non disponibile. Riprova o usa la galleria.')))
+      }, () => reject(new Error('Video non disponibile. Riprova' + alternative)))
     })
   } finally {
     sensors.abort()

@@ -21,6 +21,8 @@ export type Collection = {
   groups: Series[]
   credit: string
   wifi: boolean
+  // The invitation only centers the map and keeps this draft separate from other walks.
+  walk?: string
   // The place the person came for, from the address: it wins when a building belongs to several places.
   hint?: string
 }

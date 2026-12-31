@@ -61,6 +61,10 @@ export function photoHref({ reference, view, shot }: { reference?: string | null
   return href('fotografa.html', params)
 }
 
+export function verificationHref(building: string) {
+  return href('fotografa.html', new URLSearchParams({ verifica: building }))
+}
+
 // Keep the game out of the sign-in provider's redirect URL.
 const photoLogin = 'cosenza3d-accesso-foto'
 

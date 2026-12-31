@@ -29,3 +29,11 @@ Apri **Fotografa** e premi il pulsante bianco a ogni nuova inquadratura. La foto
 - Una bozza contiene al massimo 60 foto e 600 MB e resta nel browser per sette giorni. Per riprendere un invio interrotto apri **Riprendi invio** dallo stesso browser.
 
 Per un rilievo esistente, prima di riutilizzare i dati verifica perimetro, data, riferimento planimetrico e altimetrico, precisione dei punti di controllo e permessi per la pubblicazione dei prodotti derivati. Le piste per Cosenza sono raccolte nell’[attività sui rilievi](https://github.com/CarloLucibello/Cosenza3d/issues/95).
+
+## Seconda passeggiata
+
+Se hai ricevuto il link **Seconda passeggiata**, torna sulla strada in un altro momento. Apri il link e controlla che compaia **Verifica privata**. Se manca questa scritta, aggiorna la pagina e aspetta che compaia prima di scattare.
+
+Tocca **Fotografa per la verifica**. Usa la fotocamera e cambia punto rispetto alla prima uscita. Inquadra entrambi gli spigoli e la gronda, poi il tratto dal cordolo agli ingressi. Il punto sulla mappa indica da dove iniziare. Se manca il GPS scegli il palazzo che si vede nella foto.
+
+L’intera serie resta privata. Puoi riaprirla con lo stesso link nello stesso browser. Dopo l’invio scegli **Altra serie di verifica** per il lato opposto. Per contribuire alla ricostruzione torna alla pagina [Fotografa la città](../fotografa.html) dal sito.

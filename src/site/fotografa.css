@@ -53,7 +53,7 @@ span[data-coverage=via]::before { height: 3px; border: 0; border-radius: 0; back
 .capture-controls > * { min-width: 0 }
 .capture .eyebrow { color: #296653 }
 .capture h1 { font-size: clamp(1.9rem, 3vw, 2.45rem); letter-spacing: -.05em }
-#photo-tips, #tip { color: #40545c; font-size: 1rem; line-height: 1.45 }
+#photo-tips, #tip, #walk-tips { color: #40545c; font-size: 1rem; line-height: 1.45 }
 #photo-tips { display: grid; gap: 8px }
 #photo-tips p { text-wrap: balance }
 #photo-tips strong { color: var(--ink) }
@@ -132,7 +132,7 @@ dialog::backdrop { background: #081c2ab3 }
   .capture-controls { gap: 10px }
   .capture h1 { font-size: 1.78rem }
   .capture .eyebrow { font-size: .67rem }
-  #photo-tips, #tip { font-size: .91rem }
+  #photo-tips, #tip, #walk-tips { font-size: .91rem }
   #locate { top: 12px; left: 12px; min-height: 42px }
   #open-camera, #send { min-height: 50px }
   .capture-foot { font-size: .75rem }
@@ -157,7 +157,7 @@ dialog::backdrop { background: #081c2ab3 }
   .capture-controls { gap: 6px }
   .capture h1 { font-size: 1.5rem }
   .capture .eyebrow { display: none }
-  #photo-tips, #tip { font-size: .9rem }
+  #photo-tips, #tip, #walk-tips { font-size: .9rem }
   .camera-bottom { inset: 0; display: flex; justify-content: flex-end; padding: 0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left)); background: linear-gradient(90deg, transparent 70%, #10191eb3) }
   #camera-tip { align-self: flex-end; margin-bottom: max(12px,env(safe-area-inset-bottom)); margin-right: auto }
   .camera-actions { flex: 0 0 92px; grid-template: 1fr 70px 1fr / 1fr; height: min(100%, 360px); align-self: center }
