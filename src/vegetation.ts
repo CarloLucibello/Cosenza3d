@@ -214,7 +214,7 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
     const uv = near ? 'vMaskUv=foliageUv;' : 'vMaskUv=tileUv(shape.x,aux.x,foliageUv);'
     const vertex='vec3 transformed=treeRotate(treeP,shape.w)+offset;'+uv+'vAux=aux;'
     shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\n'+common)
-    shader.fragmentShader='uniform sampler2D foliageMask;\nuniform vec3 skylight;\nvarying vec2 vMaskUv;\nvarying vec3 vAux;\n'+shader.fragmentShader
+    shader.fragmentShader='#define LEAVES\nuniform sampler2D foliageMask;\nuniform vec3 skylight;\nvarying vec2 vMaskUv;\nvarying vec3 vAux;\n'+shader.fragmentShader
       .replace('#include <alphamap_fragment>',`
         if (vTree.z>1.5) {
           vec4 leaf=texture2D(foliageMask,vMaskUv);

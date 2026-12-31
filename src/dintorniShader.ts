@@ -81,7 +81,7 @@ export const distantCrowns=patch('chiome-lontane',(material:THREE.MeshLambertMat
         vCrown=transformed*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vSeed.y=position.y*.5+.5;`)
     shader.uniforms.skylight=uniform('cielo-luce')
-    shader.fragmentShader='uniform vec3 skylight;\nvarying vec3 vCrown;\nvarying vec2 vSeed;\n'+noise3+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.fragmentShader='#define LEAVES\nuniform vec3 skylight;\nvarying vec3 vCrown;\nvarying vec2 vSeed;\n'+noise3+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {
         float vert=clamp(vSeed.y,0.,1.), seam=dNoise3(vCrown*1.35+vSeed.x*7.), c=mix(dNoise3(vCrown*.48+vSeed.x*3.),seam,.42);
         diffuseColor.rgb*=mix(.5,1.08,pow(vert,.65))*(.48+1.14*c)*(.74+.52*seam)*1.24
