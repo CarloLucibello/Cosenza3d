@@ -145,10 +145,10 @@ Nella PR che usa il contributo:
      --file <confronto.jpg> --content-type image/jpeg --jurisdiction eu --remote
    ```
 
-Dopo la pubblicazione il job **avvisa** aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
+Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENTS.md#pubblicazione) aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
 
 - **Una sola email per contributo**, anche se in seguito viene usato altrove. Non riceve nulla chi ha disattivato gli avvisi nel profilo o ha scritto da ospite.
-- **Se manca il confronto o l’invio non riesce** il job fallisce e **Controlla la raccolta** riprova ogni sei ore.
+- **Se manca il confronto o l’invio non riesce** il job fallisce e **Controlla la raccolta** riprova ogni sei ore. I log del job sono pubblici e non riportano i codici: per vederli esegui `node scripts/raccolta/avvisa.mjs` in locale, con `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - **Se il collegamento cade dopo l’invio del testo** la riga in `avvisi` resta `in_invio` e non riparte, perché l’email potrebbe essere arrivata. Controlla la posta inviata. Per ripetere l’invio cancella la riga.
 
 ## Aggiornare la copertura dell’atlante
@@ -290,7 +290,7 @@ Vite richiede queste informazioni e un indirizzo API HTTPS per una raccolta onli
 1. In Supabase Auth configura un servizio SMTP per le email di accesso. Copia il [modello del codice](../supabase/templates/codice.html) in **Confirm sign up** e **Magic link** e prova entrambi gli invii. Il modulo accetta codici numerici da 6 a 10 cifre. [SMTP personalizzato](https://supabase.com/docs/guides/auth/auth-smtp) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
 2. Crea un client OAuth web con Google e un’app con Facebook Login. Nei due servizi registra `https://<codice-progetto>.supabase.co/auth/v1/callback`. In **Authentication → Providers** attiva ciascun provider con il suo ID e segreto. In **URL Configuration** aggiungi gli indirizzi HTTPS completi di `account.html` e `account.html?foto` del sito e dell’ambiente di prova. [Procedura per Google e Facebook](apertura.md#google-e-facebook) Usa `VITE_SUPABASE_PROVIDERS=google,facebook` quando entrambi sono attivi. [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook)
 3. Esegui il collaudo con un’origine HTTPS di prova e abilita quella origine nel CORS del bucket di prova. Applica le [migrazioni e la funzione](#servizi-online) nell’ambiente usato per il collaudo.
-4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di GitHub. Esegui **Pubblica Cosenza3d** da `main`.
+4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di `cosenza3d-play`, poi [ripubblica](../AGENTS.md#pubblicazione). Indirizzo e chiave vanno anche nelle variabili di questo repository, per la Regia e per **Controlla la raccolta**.
 
 ### Collaudo su Android, iPhone e servizi online
 
