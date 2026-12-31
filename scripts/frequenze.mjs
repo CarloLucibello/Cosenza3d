@@ -38,7 +38,7 @@ export function osservazioni({palazzi,descritti},escludi=()=>false,peso=()=>1) {
   for (const d of descritti) {
     if (d.riservato || escludi(d)) continue
     // In some models a letter out of two is the pier between two openings, not a blind bay.
-    const pieni=[...d.alzato].filter(l=>!'.-'.includes(l)).length, pilastri=pieni<=.6*d.alzato.length
+    const pieni=[...d.alzato].filter(l=>!'.-'.includes(l)).length, pilastri=pieni<=.6*d.alzato.length && !d.alzato.includes('..') && d.lunghezza/pieni<=5
     if (pieni<2) continue
     const fila=r=>r && (pilastri?r.replace(/[.-]/g,''):lettere(r))
     const primo=principali.get(d.nome)===d

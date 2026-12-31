@@ -125,7 +125,9 @@ export function terreno(luogo:Luogo,widths:number[],stair:number,strada:Strada,p
   const letters=[...distendi(seen,n,muro)].map((l,i)=>
     NEGOZI.includes(l) && widths[i]<2.4 || l==='F' && widths[i]<2.4 || l==='E' && widths[i]<2.5?'W':
     // Two arches out of three in the old town are the closed doors of cellars and workshops.
-    l==='A' && luogo.zona==='storico' && muro()<.65?'Q':l)
+    l==='A' && luogo.zona==='storico' && muro()<.65?'Q':
+    // Its shops are doors in the wall: no glass four metres wide.
+    luogo.zona==='storico' && NEGOZI.includes(l) && widths[i]>4?muro()<.5?'Q':'W':l)
   if (principale && !letters.some(l=>INGRESSI.includes(l)) && (n>1 || !NEGOZI.includes(letters[0]))) {
     const at=stair>=0?stair:Math.min(n-1,Math.max(0,Math.round((n-1)/2+(muro()-.5)*2)))
     letters[at]=luogo.epoca==='A' && muro()<.3?'Q':'P'

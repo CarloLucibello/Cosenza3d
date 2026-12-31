@@ -406,12 +406,18 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
         }
         return Math.max(...levels)
       }
+      // On a slope people would walk into a balcony lower than this: its french window keeps a rail on the wall.
+      const clear=ledged[i] && !hold?edges.slice(1).map((t,k)=>groundAt([edges[k],t])+2.1):[]
       for (let j=0;j<p.floors;j++) {
         const y=top-(j+1)*storey
-        const spans:Point[]=[]
+        const spans:Point[]=[], low=new Set<number>()
         for (let k=0;k<bays;k++) {
           const letter=letterOf(k,j), [t0,t1]=[edges[k],edges[k+1]]
           if (!ledged[i]) break
+          if ('BC'.includes(letter) && y<clear[k]) {
+            low.add(k)
+            continue
+          }
           if (letter==='B') {
             const half=Math.min(2.6,.86*(t1-t0)*length)/2/length, mid=(t0+t1)/2
             spans.push([mid-half,mid+half])
@@ -419,6 +425,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
             let end=k
             for (let m=k+1;m<bays;m++) {
               const next=letterOf(m,j)
+              if (next==='C' && y<clear[m]) break
               if (next==='C') end=m
               else if (next!=='-' && next!=='N') break
             }
@@ -429,7 +436,7 @@ export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shap
         // French windows and loggias with a rail flush to the wall. On the computer also those too narrow for a balcony.
         for (let k=0;k<bays;k++) {
           const letter=letterOf(k,j), loggia=letter==='l'
-          if (hold?letter!=='D' || mobile:!loggia && (mobile || letter!=='D' && (ledged[i] || !'BC'.includes(letter)))) continue
+          if (hold?letter!=='D' || mobile:!loggia && (mobile || letter!=='D' && (ledged[i] && !low.has(k) || !'BC'.includes(letter)))) continue
           const hole=apertura(letter,(edges[k+1]-edges[k])*length,storey,j===0)!, mid=(edges[k]+edges[k+1])/2, half=hole.width/2/length
           if (y<bands.reduce((high,{left,right,split})=>mid<right && mid>left?Math.max(high,split):high,groundAt([mid,mid])+.2)-.001) continue
           const flush=(t:number,h:number):Vec=>{

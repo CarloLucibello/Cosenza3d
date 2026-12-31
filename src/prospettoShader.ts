@@ -16,6 +16,7 @@ const list=(name:string,colors:string[])=>`const vec3 ${name}[${colors.length}]=
 const shutters=['#4d5b48','#5d4a3b','#6a403a','#b9b6ae','#8c8a84','#d6d3ca','#a89c8a','#3d4247']
 const rollers=['#8c8a84','#6e7377','#c9c5bb','#5e5147','#4a5b4f','#a39a8c','#d3b979','#3f4347']
 const doors=['#4a3426','#33363a','#5a4a3a','#6d7378']
+const oldDoors=['#5b3f2a','#46543f','#7b6349','#4b3a30']
 const garages=['#d8d6d0','#8d9094','#6d4d36','#3f5545','#b9b3a6','#7b7e80']
 
 export const vertexDeclarations=(relief:boolean)=>/* glsl */`
@@ -83,6 +84,7 @@ ${list('shutterPalette',shutters)}
 ${list('framePalette',FRAME_COLORS)}
 ${list('rollerPalette',rollers)}
 ${list('doorPalette',doors)}
+${list('oldDoorPalette',oldDoors)}
 ${list('garagePalette',garages)}
 vec2 gF, gDx, gDy;
 vec3 gV, gVw, gNw, gTw;
@@ -587,7 +589,10 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     vec2 dlo=vec2(gW*.5-dw*.5,.0), dhi=vec2(gW*.5+dw*.5,dh);
     vec2 left=dlo-vec2(.2,0.), right=dhi+vec2(.2,.22);
     paint(fascia(gWall*vec3(1.1,1.09,1.05)+.04),kind==3u?arch(p,left,right):rect(p,left,right));
-    vec3 leaf=doorPalette[int(h2(seed,51.)*4.)];
+    // Old houses have leaves of solid wood, weathered at the foot, with glass and iron only in the fanlight.
+    bool wooden=gFamily==2 && gShutterKind==3;
+    int tone=int(h2(seed,51.)*4.);
+    vec3 leaf=wooden?oldDoorPalette[tone]*(.86+.2*patches(vec2(p.x*23.,p.y*1.7)+seed))*(1.-.25*(1.-smoothstep(0.,.5,p.y))):doorPalette[tone];
     float o=kind==3u?arch(p,dlo,dhi):rect(p,dlo,dhi);
     vec2 q=p-recessShift(.2,.12);
     paint(gWall*(q.y>dh?.24:.48),o);
@@ -598,7 +603,12 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     float field=cov(dx,.076,dw*.5-.09,gF.x)*cov(q.y,.18,.76,gF.y);
     paint(leaf*.48,panel*field);
     paint(leaf*.83,panel*cov(dx,.095,dw*.5-.11,gF.x)*cov(q.y,.21,.735,gF.y));
-    float glass=panel*rect(q,dlo+vec2(.105,.91),dhi-vec2(.105,.1));
+    if (wooden) {
+      float upper=cov(q.y,.93,1.86,gF.y);
+      paint(leaf*.5,panel*cov(dx,.076,dw*.5-.09,gF.x)*upper);
+      paint(leaf*.86,panel*cov(dx,.095,dw*.5-.11,gF.x)*cov(q.y,.955,1.835,gF.y));
+    }
+    float glass=panel*rect(q,dlo+vec2(.105,wooden?2.08:.91),dhi-vec2(.105,.1));
     if (kind==3u) glass*=arch(q,dlo+vec2(.105,0.),dhi-.105);
     float transom=cov(q.y,2.,2.08,gF.y);
     glass*=1.-transom;
@@ -608,9 +618,9 @@ void groundFloor(vec2 p,uint kind,float word,float seed){
     grille(q-dlo,dhi-dlo,.12,glass);
     paint(leaf*.36,panel*cov(dx,-.01,.012,gF.x)*step(q.y,2.08));
     float handle=panel*cov(q.x-gW*.5,.051,.08,gF.x)*cov(q.y,.84,1.24,gF.y);
-    paint(vec3(.6,.44,.22),handle);
+    paint(wooden?vec3(.09,.08,.07):vec3(.6,.44,.22),handle);
     paint(gWall*.6,rect(p,vec2(dlo.x-.09,0.),vec2(dhi.x+.09,.07)));
-    intercom(p,dlo.x,dhi.x,seed);
+    if (!wooden || h2(seed,55.)<.4) intercom(p,dlo.x,dhi.x,seed);
   } else if (kind==10u) {
     // Garage door.
     float gw=min(gW-.24,clamp(gW-.6,2.2,3.1));

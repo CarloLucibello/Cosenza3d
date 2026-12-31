@@ -324,7 +324,8 @@ export function inventa(c:Contesto,bays?:number):Prospetto {
   if (contato(c)) ({r,ground,rows}=fronte(c,floors,bays))
   const {kind,depth}=balconyKind(c,rand)
   const old=c.era<=9, early=c.era<=10, modern=c.era>=13
-  const shutter=old?weighted(rand,[['persiane',6],['tapparelle',1]] as const):early?weighted(rand,[['persiane',c.attesa?3:1.5],['tapparelle',c.attesa?3:4.5]] as const):
+  // On the photographs 113 old houses have louvred shutters and 5 roller blinds.
+  const shutter=old?weighted(rand,[['persiane',c.attesa?6:23],['tapparelle',1]] as const):early?weighted(rand,[['persiane',c.attesa?3:1.5],['tapparelle',c.attesa?3:4.5]] as const):
     c.famiglia==='casa'?weighted(rand,[['persiane',3],['tapparelle',2]] as const):modern?weighted(rand,[['tapparelle',6],['nessuna',2]] as const):'tapparelle'
   const wall=coloreMuro(c.seme,c.muro,brick,c.tinta,c.attesa)
   const drawn=rand()<.025?2:pick(rand,shutter==='persiane'?[0,0,0,0,1,1,1,4,5,7]:shutter==='tapparelle'?[1,1,3,3,4,4,5,5,6,3,7,4]:[0])
