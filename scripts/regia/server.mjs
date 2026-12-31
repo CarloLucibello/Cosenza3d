@@ -89,7 +89,7 @@ export async function avvia({ porta = 4390, radice = radiceProgetto, servizio = 
         fase = `${c.luogo ?? c.codice} · scarico ${c.foto.length} foto`
         const { loadImage } = await import('@napi-rs/canvas')
         const cartella = await preparaContributo(raccolta, deposito, c, async file => { const { width, height } = await loadImage(file); return { larghezza: width, altezza: height } })
-        lavoro = { tipo, cartella, riservate: stato.riservate, contributo: { id, codice: c.codice, luogo: c.luogo, riferimento: c.riferimento, edificio: c.edificio, solo_verifica: c.solo_verifica } }
+        lavoro = { tipo, cartella, impronte: resolve(radice, '.cache/regia/impronte-foto.json'), riservate: stato.riservate, contributo: { id, codice: c.codice, luogo: c.luogo, riferimento: c.riferimento, edificio: c.edificio, solo_verifica: c.solo_verifica } }
         scheda.nota = null
       }
       if (chiuso || attivo.fermo) return
