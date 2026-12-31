@@ -149,9 +149,11 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const poleSite=(x:number,z:number)=>!tree(x,z,true) && (!surface || !['asfalto','cemento','lastre'].includes(surface(x,z)))
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid,mobile,poleSite,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
-  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,
+  const paths:Obstacle[]=[]
+  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,paths,
     lanes:(steps,sector)=>scalinate(roads,streets.kinds,{ground,solid,
       taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || sidewalk(x,z)>-Infinity || !!wet(x,z) || nearestWalk(x,z).distance<2.6},sector)}))
+  const onPath=spatialIndex(paths,.6)
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&
     occupied(x,z)===-Infinity && sidewalk(x,z)===-Infinity && nearestWalk(x,z).distance>3},mobile))
@@ -169,7 +171,7 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   // The road up to the castle has tall grey poles instead: castello-ottagono, 2026.
   const lanterns=new Set([...streets.stone].filter(([path])=>!path.every(([x,z])=>x<35 && z>280)))
   const {words:lamps,obstacles:posts,span}=lampList({scene,roads,kinds:streets.kinds,old:lanterns,ground,solid,houses:structures,area:city,onFoot:walkway,mobile,around:lights,lanes,
-    free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && streets.clear(road,[x,z],.25)})
+    free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && onPath(x,z)===-Infinity && streets.clear(road,[x,z],.25)})
   furniture.push(...posts)
   joinModels(scene,500)
   return {scene,lamps,span,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes,

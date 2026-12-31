@@ -88,7 +88,7 @@ test('Le grandi porte dei capannoni si appoggiano alla strada su ogni fascia',()
 })
 
 test('Un balcone in meno sul pendio lascia al loro posto i volumi del terrazzo',()=>{
-  const b={...building(138,5,'residential'),source:'OSM'}
+  const b={...building(138,5,'residential'),id:'b',source:'OSM'}
   const sample=rise=>{
     const scene=new Scene()
     addBuildings(scene,[b],x=>120+(x>=4 && x<=14?rise:0),false)

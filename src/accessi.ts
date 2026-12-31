@@ -20,6 +20,7 @@ type Surface={
   groundKind?:(x:number,z:number)=>GroundKind,wet?:(x:number,z:number)=>boolean
   /** The stepped lanes, drawn with the steps of the doors: they give way to those. */
   lanes?:(taken:Ground,sector:(x:number,z:number)=>Batch)=>Obstacle[]
+  paths?:Obstacle[] // receives the paved paths, to keep clear of what is placed later
 }
 type Step={from:number,to:number,top:number}
 type Arrivo={to:number,tipo:'marciapiede'|'strada'}
@@ -325,6 +326,7 @@ export function addAccesses(scene:THREE.Scene,survey:Survey,surface:Surface):Obs
     ramp.path=path
     buildPath(out,at,path,ground)
     coverCourts(covered,[{origin:ramp.door.at,axis:ramp.door.normal,rects:[[path.from,path.from+length,-path.half,path.half]]}])
+    surface.paths?.push({ring:[at(path.from,-path.half),at(path.from,path.half),at(path.ends[2].to,path.half),at(path.ends[0].to,-path.half)],top:Infinity})
   }
   const stepped=surface.lanes?.(stepsAt,sector) ?? []
   const material=weather(new THREE.MeshLambertMaterial({vertexColors:true}),'plaster')

@@ -1,3 +1,4 @@
+import { alzato, epoca, terreno, type Alzato, type Strada, type Zona } from './alzati.ts'
 import { dist, random, type Point } from './geo.ts'
 
 /**
@@ -5,11 +6,11 @@ import { dist, random, type Point } from './geo.ts'
  * `Row` in src/corso/types.ts where they mean the same; the ones added here are listed below.
  * Upper floors: W window, D french window with a flush railing, B french window with its own balcony, C the same on a balcony
  * shared with the neighbouring Cs, L recessed loggia, S strip of glass, A arched window, . blank wall, - blank wall behind a
- * shared balcony; added: N small window of the stairwell, V glazed veranda.
+ * shared balcony; added: N small window of the stairwell, V glazed veranda, l the loggia as built, with a parapet and a wall at the back (L is all glass).
  * Ground floor: S shop window, P main door, Q arched main door, A arched shop window, G lowered shutter, H lowered shutter
  * under a lunette, O open portico, W window, F portal, . blank wall; added: R garage door, E open entrance hall, X closed shop.
  */
-export const UPPER='.WDBCLSANV-', GROUND='.SPQAGHOWFREX'
+export const UPPER='.WDBCLSANV-l', GROUND='.SPQAGHOWFREX'
 export type Lato='fronte'|'fianco'|'retro'
 export type Famiglia='mattoni'|'intonaco'|'fasce'|'nastro'|'tapparelle'|'casa'|'capannone'
 export type Uso='residential'|'commercial'|'industrial'|'agricultural'|'public'|'other'
@@ -64,6 +65,10 @@ export type Contesto={
   largaStrada?:number          // width of the street in front, metres
   tinta?:number                // shift of the tone shared by the street, -1…1
   attesa?:boolean              // the street waits for its photographs: nothing about it changes
+  zona?:Zona                   // of the census of the photographs; without it the front follows the rules written by hand
+  interpiano?:number           // height of the upper floors, metres
+  strada?:Strada               // the road in front, if the wall is on the street
+  principale?:boolean          // the front with the entrance
 }
 
 const clamp=(v:number,lo:number,hi:number)=>Math.min(hi,Math.max(lo,v))
@@ -99,6 +104,11 @@ function bayWidth(c:Contesto) {
   return Math.min(5.8,base*(c.tipo==='fianco'?1.28:c.tipo==='retro'?1.05:1))
 }
 
+type Stile='libero'|'alternato'|'regolare'|'simmetrico'
+const stile=(c:Contesto,rand:()=>number):Stile=>c.era<=9?weighted(rand,[['libero',5],['alternato',2],['regolare',1],['simmetrico',2]] as const):weighted(rand,[['regolare',3],['alternato',3],['simmetrico',2],['libero',2]] as const)
+const scarto=(c:Contesto,rand:()=>number,style:Stile,i:number,n:number)=>style==='regolare'?.97+rand()*.06:style==='alternato'?(i%2?.9:1.1)*(.97+rand()*.06):
+  style==='simmetrico'?(1+.16*Math.cos(Math.PI*(i+.5)/n*2))*(.98+rand()*.04):c.era<=9?.74+rand()*.52:.82+rand()*.36
+
 function ritmo(c:Contesto,rand:()=>number,bays?:number):Ritmo {
   const L=c.lunghezza
   if (bays) {
@@ -112,12 +122,8 @@ function ritmo(c:Contesto,rand:()=>number,bays?:number):Ritmo {
   const stairs=c.tipo!=='fianco' && c.piani>=2 && c.famiglia!=='casa' && c.famiglia!=='capannone' && c.uso==='residential' && L>=avg*2+stairW
   const count=stairs?Math.max(1,Math.round(L/(avg*5.2))):0
   const flats=Math.max(stairs?count+1:1,Math.round((L-count*stairW)/avg))
-  const style=c.era<=9?weighted(rand,[['libero',5],['alternato',2],['regolare',1],['simmetrico',2]] as const):weighted(rand,[['regolare',3],['alternato',3],['simmetrico',2],['libero',2]] as const)
-  const flatWidths=Array.from({length:flats},(_,i)=>{
-    const jitter=style==='regolare'?.97+rand()*.06:style==='alternato'?(i%2?.9:1.1)*(.97+rand()*.06):
-      style==='simmetrico'?(1+.16*Math.cos(Math.PI*(i+.5)/flats*2))*(.98+rand()*.04):c.era<=9?.74+rand()*.52:.82+rand()*.36
-    return jitter
-  })
+  const style=stile(c,rand)
+  const flatWidths=Array.from({length:flats},(_,i)=>scarto(c,rand,style,i,flats))
   const share=flatWidths.reduce((a,b)=>a+b,0), scale=(L-count*stairW)/share
   const widths=flatWidths.map(w=>w*scale)
   // Stairs between groups of flats, nearest to even spacing.
@@ -242,6 +248,27 @@ function groundRow(c:Contesto,rand:()=>number,r:Ritmo):string {
   return letters.join('')
 }
 
+/** Fronts of houses as counted on the photographs. The other walls follow the rules above: the photographs show the street side. */
+const contato=(c:Contesto)=>!!c.zona && !c.attesa && c.tipo==='fronte' && c.uso==='residential' && c.famiglia!=='capannone'
+
+/** The upper floors of an observed row. Where they differed on the photograph some floors have windows in place of the balconies. */
+function piani({fila,ultimo,ripete}:Alzato,floors:number,rand:()=>number) {
+  const balconies=Array.from({length:floors},()=>ripete!=='no' || rand()<.5)
+  if (!balconies.some(Boolean)) balconies[Math.floor(rand()*floors)]=true
+  return Array.from({length:floors},(_,f)=>f && f===floors-1 && ultimo?ultimo:
+    [...fila].map(l=>'BC'.includes(l) && !balconies[f]?'W':l==='B' && ripete==='quasi' && f && rand()<.05?'D':l).join(''))
+}
+
+function fronte(c:Contesto,floors:number,bays?:number) {
+  const edificio=random(c.seme^0x6d2b), muro=random(hash(c.id+'|'+c.lato+'|alzato')^c.seme)
+  const luogo={zona:c.zona!,epoca:epoca(c.era),piani:floors,secondo:!c.principale}
+  const seen=alzato(luogo,c.lunghezza,c.interpiano??3.1,edificio,muro,bays), {fila}=seen, n=fila.length
+  const style=stile(c,muro), widths=[...fila].map((l,i)=>scarto(c,muro,style,i,n)*(l==='N'?.62:1)), total=widths.reduce((a,b)=>a+b,0)
+  const r:Ritmo={widths:widths.map(w=>w*c.lunghezza/total),stair:fila.indexOf('N')}
+  const ground=c.strada?terreno(luogo,r.widths,r.stair,c.strada,!!c.principale,edificio,muro):groundRow(c,muro,r)
+  return {r,ground,rows:piani(seen,floors,muro)}
+}
+
 /** Shifts the lightness and the hue a little: neighbours of one palette must not be equal. */
 export function varia(hex:string,rand:()=>number,tinta=0,rosso=-1) {
   const n=parseInt(hex.slice(1),16), rgb=[n>>16&255,n>>8&255,n&255].map(v=>v/255)
@@ -290,12 +317,15 @@ export function inventa(c:Contesto,bays?:number):Prospetto {
   // Brick is the front and sometimes the rear; the sides are plain plaster.
   const brick=c.famiglia==='mattoni' && (c.tipo==='fronte' || c.tipo==='retro' && random(c.seme)()<.5)
   const floors=Math.max(0,Math.round(c.piani))
-  const r=ritmo(c,rand,bays)
-  const ground=groundRow(c,rand,r)
-  const rows=upperRows(c,rand,r,floors)
+  let r=ritmo(c,rand,bays)
+  let ground=groundRow(c,rand,r)
+  let rows=upperRows(c,rand,r,floors)
+  // Drawn apart, so that materials and trims do not change with the bays.
+  if (contato(c)) ({r,ground,rows}=fronte(c,floors,bays))
   const {kind,depth}=balconyKind(c,rand)
   const old=c.era<=9, early=c.era<=10, modern=c.era>=13
-  const shutter=old?weighted(rand,[['persiane',6],['tapparelle',1]] as const):early?weighted(rand,[['persiane',c.attesa?3:1.5],['tapparelle',c.attesa?3:4.5]] as const):
+  // On the photographs 113 old houses have louvred shutters and 5 roller blinds.
+  const shutter=old?weighted(rand,[['persiane',c.attesa?6:23],['tapparelle',1]] as const):early?weighted(rand,[['persiane',c.attesa?3:1.5],['tapparelle',c.attesa?3:4.5]] as const):
     c.famiglia==='casa'?weighted(rand,[['persiane',3],['tapparelle',2]] as const):modern?weighted(rand,[['tapparelle',6],['nessuna',2]] as const):'tapparelle'
   const wall=coloreMuro(c.seme,c.muro,brick,c.tinta,c.attesa)
   const drawn=rand()<.025?2:pick(rand,shutter==='persiane'?[0,0,0,0,1,1,1,4,5,7]:shutter==='tapparelle'?[1,1,3,3,4,4,5,5,6,3,7,4]:[0])
@@ -397,7 +427,7 @@ export function letteraAl(column:string,top:string,exceptions:number[],j:number)
   const e=exceptions[j-1]??0
   if (e===2) return '.'
   if (e===3) return 'W'
-  if (e===1) return column==='B' || column==='C'?'D':column==='D'?'W':column==='W'?'D':column==='L'?'W':column
+  if (e===1) return column==='B' || column==='C'?'D':column==='D'?'W':column==='W'?'D':column==='L' || column==='l'?'W':column
   return column
 }
 
@@ -414,7 +444,7 @@ export function apertura(letter:string,width:number,storey:number,top=false) {
     case 'N': return {width:.62,low:storey*.5-.1,high:storey*.5+.86}
     case 'S': return {width:width-.2,low:.95,high:2.15}
     case 'V': return {width:width*.84,low:.12,high:2.3}
-    case 'L': return {width:width*.7,low:.05,high:2.5}
+    case 'L': case 'l': return {width:width*.7,low:.05,high:2.5}
     default: return null
   }
 }
@@ -513,16 +543,15 @@ function nearby(a:Affaccio,b:Affaccio) {
 
 type Colonna=Pick<Campata,'width'|'ground'|'column'|'top'|'exceptions'|'floors'>
 
-/** On a repeated short frontage vary the entrance in its own bay. Keep the first design and every photographic reading. */
-export function ingresso(c:Contesto,{a,b,normal:[nx,nz]}:Pick<LatoInfo,'a'|'b'|'normal'>,bays:Colonna[],flip:boolean) {
-  if (c.tipo!=='fronte' || c.cieco || bays.length>2) return
-  const door=bays.findIndex(b=>'PQFE'.includes(b.ground))
-  if (door<0) return
-  const x=(a[0]+b[0])/2, z=(a[1]+b[1])/2
-  const street=stradaVicina([x+2*nx,z+2*nz])
+/** On a repeated short frontage vary the entrance in its own bay, or the only opening. Keep the first design and every photographic reading. */
+export function ingresso(c:Contesto,side:Pick<LatoInfo,'a'|'b'|'normal'>,bays:Colonna[],flip:boolean,soglia=true) {
+  const counted=!!c.zona && !c.attesa
+  if (c.tipo!=='fronte' || (c.cieco || !soglia) && !(counted && bays.length===1) || bays.length>2) return
+  const entrance=bays.findIndex(b=>'PQFE'.includes(b.ground)), alone=entrance<0 && counted && bays.length===1 && 'WSG'.includes(bays[0].ground)
+  const door=alone?0:entrance
+  if (door<0 || !alone && !soglia) return
+  const street=stradaDavanti(side)?.street
   if (!street) return
-  const [u,v]=street.at, d=Math.hypot(u-x,v-z)
-  if (d-street.width/2>16 || (u-x)*nx+(v-z)*nz<d*.5) return
   const owner=c.id.split(':')[0], columns=bays.map(({ground,column,top,exceptions,floors,width},k)=>{
     const saved=exceptions.slice(0,7)
     const above=Array.from({length:floors},(_,j)=>letteraAl(column,top,saved,j)).join('')
@@ -536,7 +565,8 @@ export function ingresso(c:Contesto,{a,b,normal:[nx,nz]}:Pick<LatoInfo,'a'|'b'|'
     const traditional=c.era<=10?'PQ':'P'
     const glass=width>=2.4 && width<=4.1?'F':''
     const hall=width>=2.5?'E':''
-    choice=[...traditional+glass+hall].find(free)??ground
+    // Without a threshold only a blank wall can replace the window.
+    choice=[...alone?!soglia || c.cieco?'.':ground==='W'?(width>=2.6?'PR.':'P.'):'SGX':traditional+glass+hall].find(free)??ground
   }
   const seen=entrances.get(pattern+choice)??[]
   seen.push({owner,street})
@@ -592,6 +622,15 @@ export function sguardoLibero(from:Point,normal:Point,own:string,reach=60) {
 }
 
 export type LatoInfo={a:Point,b:Point,normal:Point,length:number,exposed:boolean}
+
+/** The road that a wall stands on: within 16 m of its middle and 60° of its normal. */
+export function stradaDavanti({a,b,normal:[nx,nz]}:Pick<LatoInfo,'a'|'b'|'normal'>) {
+  const x=(a[0]+b[0])/2, z=(a[1]+b[1])/2
+  const street=stradaVicina([x+2*nx,z+2*nz])
+  if (!street) return
+  const [u,v]=street.at, d=Math.hypot(u-x,v-z), distanza=d-street.width/2
+  if (distanza<=16 && (u-x)*nx+(v-z)*nz>=d*.5) return {street,distanza,larghezza:street.width,dado:random(hash('negozi'+street.road))()}
+}
 
 // Distance to the nearest road that a wall looks at, from three points along it.
 function sguardo({a,b,normal,length}:LatoInfo) {

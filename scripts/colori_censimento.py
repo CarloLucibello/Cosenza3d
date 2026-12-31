@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy>=2", "pillow>=11"]
 # ///
-"""Census of the wall colours in the catalogue photos: prints the frequencies, or reads the points again.
+"""Census of the wall colours in the catalogue photos: prints the frequencies, or reads the points again. Bays and ground floors are counted by frequenze.mjs.
 
 uv run --script scripts/colori_censimento.py            frequencies from scripts/colori_censimento.json
 uv run --script scripts/colori_censimento.py --misura   reads the colours again from .cache/riferimenti/
@@ -166,9 +166,10 @@ def main():
             if nome != p["foto"]:
                 nome, aperta = p["foto"], Foto(path)
             misura(p, aperta)
-        righe = ",\n".join("  " + json.dumps(p, ensure_ascii=False) for p in palazzi)
-        testa = json.dumps({k: v for k, v in data.items() if k != "palazzi"}, ensure_ascii=False, indent=1)
-        CENSIMENTO.write_text(testa[:-2] + ',\n "palazzi": [\n' + righe + "\n ]\n}\n")
+        liste = ("palazzi", "descritti")
+        testa = json.dumps({k: v for k, v in data.items() if k not in liste}, ensure_ascii=False, indent=1)
+        righe = {k: ",\n".join("  " + json.dumps(p, ensure_ascii=False) for p in data[k]) for k in liste}
+        CENSIMENTO.write_text(testa[:-2] + "".join(f',\n "{k}": [\n{righe[k]}\n ]' for k in liste) + "\n}\n")
     celle = defaultdict(Counter)
     for p in palazzi:
         celle[p["zona"], p["epoca"]][bool(p.get("verifica"))] += 1
