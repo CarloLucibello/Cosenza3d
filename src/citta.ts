@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { addAccesses, collectEntrances } from './accessi.ts'
 import { streetTerrain } from './sedeStradale.ts'
+import { scalinate } from './scalinate.ts'
 import { banksAlongRoads } from './scarpate.ts'
 import { type Area, center, city, contains, corsoTile, east, eastTile, linkTile, north, northTile, oldTownTile, rende, rendeTile, west, westTile } from './areas.ts'
 import { riverbanks, upstream } from './banks.ts'
@@ -148,7 +149,9 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   const poleSite=(x:number,z:number)=>!tree(x,z,true) && (!surface || !['asfalto','cemento','lastre'].includes(surface(x,z)))
   furniture.push(...streetFurniture(scene,{roads,streets,crossings:pavements.crossings,ground,sidewalk,solid,mobile,poleSite,
     free:(x,z)=>nearestWalk(x,z).distance>2.6,walkway,town:(x,z)=>contains(center,x,z)}))
-  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet}))
+  structures.push(...addAccesses(scene,entrances,{ground,sidewalk,structures,barriers,furniture,plants,mobile,covered,groundKind:surface,wet,
+    lanes:(steps,sector)=>scalinate(roads,streets.kinds,{ground,solid,
+      taken:(x,z)=>floored(x,z) || steps(x,z)>-Infinity || sidewalk(x,z)>-Infinity || !!wet(x,z)},sector)}))
   const occupied=spatialIndex([...structures,...barriers,...furniture],.8)
   barriers.push(...banksAlongRoads(scene,roads,{ground,streets,free:(x,z)=>!wet(x,z) && !floored(x,z) && !tree(x,z) &&
     occupied(x,z)===-Infinity && sidewalk(x,z)===-Infinity && nearestWalk(x,z).distance>3},mobile))

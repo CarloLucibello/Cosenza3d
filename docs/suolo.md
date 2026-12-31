@@ -70,6 +70,17 @@ Dopo aver cambiato il file dei fondi:
 uv run --script scripts/marciapiedi.py --fondi   # riscrive soltanto `surfaces` in marciapiedi.json
 ```
 
+### Scalinate
+
+Le 123 vie a gradini di OpenStreetMap, 2,2 km in tutto, erano righe dipinte su un piano inclinato. Ora [`src/scalinate.ts`](../src/scalinate.ts) costruisce i gradini lungo l’asse della via.
+
+- L’alzata è di circa 16,5 cm e la pedata segue la pendenza del terreno, fino a 2,2 m nei gradoni. Dove il terreno è quasi piano restano le lastre.
+- La scala arriva ai muri entro 2,6 m, altrimenti è larga quanto la via, 2 m se OpenStreetMap non lo dice.
+- Si sale a piedi: ogni gradino è una pedata come quelle degli [accessi](accessi.md), alta al massimo 36 cm. Dove c’è già una scala modellata o un marciapiede i gradini si interrompono.
+- Forma e quote sono stimate dal terreno. Mancano corrimano, pianerottoli e i ciottoli delle pedate che si vedono in `vicoli-gradonata` e negli Archi di Sambiasi.
+
+![Tre scalinate prima e dopo](volo/strade-del-centro/scalinate.jpg)
+
 ## Pendenze e scarpate
 
 Su una strada stretta la maglia LiDAR da 5 m può comprendere un tratto di carreggiata e parte della scarpata. [Il generatore](../src/sedeStradale.ts) corregge i nodi prima di costruire la città. Suolo visibile, case, [accessi](accessi.md), [marciapiedi](marciapiedi.md) e collisioni usano così le stesse quote. I file delle quote originali rimangono invariati.
@@ -142,7 +153,6 @@ Per conservare la distribuzione degli alberi, `src/citta.ts` forma l’elenco de
 - I bordi sfaldati e le fasce sono nel piano: sui pendii forti seguono i triangoli da 5 m del terreno.
 - Il campo sportivo e il verde saturo si riconoscono solo dove OpenStreetMap ha un `leisure=pitch` di oltre 400 m².
 - Piazza Duomo, Corso Mazzini e Corso Telesio mantengono i propri selciati sopra il suolo.
-- Le scalinate senza un modello sono ancora disegnate sul piano inclinato, senza gradini.
 - Il disegno delle guide di basalto segue l’asse della via: agli incroci si interrompe invece di raccordarsi.
 
 ## Misure

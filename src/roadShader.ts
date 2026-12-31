@@ -290,7 +290,8 @@ vec3 streets(vec3 ground, vec2 point, float range, float steep, float luma) {
   } else if (walk) {
     color=kind==road_steps?vec3(.235,.222,.2):vec3(.37,.35,.313);
     if (kind==road_steps) {
-      color*=slabs(uv,vec2(.36,2.),px)*(1.-.36*band(mod(along,.36)-.06,.044,px));
+      // The steps themselves are models, src/scalinate.ts.
+      color*=slabs(uv,vec2(.5,.38),px);
     } else color*=slabs(uv,vec2(.46,.64),px);
     color*=1.+grain*.14+wear*.21;
   } else {
