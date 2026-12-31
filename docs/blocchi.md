@@ -10,7 +10,7 @@ La città si costruisce in Node quando si genera il sito. Il gioco scarica blocc
 | Versioni lontane | `src/blocchi/lontano.ts` | Semplifica i modelli per le viste da lontano. |
 | Scrittura | `src/blocchi/scrivi.ts` | Divide le mesh in blocchi e scrive l'indice con materiali, texture e soglie. |
 | Collisioni | `src/blocchi/impacchetta.ts` | Scrive ostacoli, suolo e percorsi a piedi in un file unico. |
-| Luci della notte | `src/lampade.ts` | Raccoglie i lampioni dei modelli, ne stima altri lungo le vie abitate e aggiunge le luci dei paesi attorno. |
+| Luci della notte | `src/lampade.ts` | Raccoglie i lampioni dei modelli, ne stima altri lungo le vie abitate e lungo le strade oltre il limite di volo, e aggiunge le luci dei paesi attorno. |
 | Texture dipinte e mappa | `scripts/tele.mjs`, `src/mappa.ts` | Dipinge intonaci, insegne e mappa con caratteri inclusi nel progetto. |
 | Lettura | `src/blocchi/lettore.ts` | Scarica e decodifica i file in un worker. |
 | Flusso | `src/blocchi/flusso.ts` | Sceglie quali blocchi chiedere, mostrare e liberare. |
@@ -61,7 +61,7 @@ Un blocco contiene numeri, non funzioni. Per questo:
 - Sul telefono il suolo si disegna dopo il resto della città e le campate appena prima (`cheapFirst` in `src/ripresa.ts`), perché costano di più per pixel. Seguono le montagne e il cielo, che resta sul piano più lontano. Ciò che sta alla stessa quota del suolo deve essere sollevato o tirato verso l'occhio, come le pavimentazioni.
 - Nello shader del suolo `SHOWS(metri)` salta sul telefono i dettagli più piccoli del pixel. Usalo per ogni nuovo segno di usura.
 - Non usare `onBeforeRender` nelle mesh della città.
-- Le luci puntiformi stanno nell'indice e restano sempre accese. Ognuna pesa su tutti i pixel della scena: usane poche. Quelle della notte, circa 13.000, passano invece da `accendi()` di `src/lampade.ts` e stanno nel file `luci`, che il gioco scarica quando fa buio (67 kB).
+- Le luci puntiformi stanno nell'indice e restano sempre accese. Ognuna pesa su tutti i pixel della scena: usane poche. Quelle della notte, circa 21.000, passano invece da `accendi()` di `src/lampade.ts` e stanno nel file `luci`, che il gioco scarica quando fa buio (117 kB).
 
 La build si ferma se trova uno shader modificato senza ricetta, un tipo di materiale o di oggetto che il gioco non sa leggere, una funzione su una mesh o coordinate non valide.
 

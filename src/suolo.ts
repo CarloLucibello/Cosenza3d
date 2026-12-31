@@ -287,7 +287,6 @@ export const paintGround=patch('terreno',(material:THREE.MeshLambertMaterial,are
         vec4 square=squareGround(vGround,clamp(.55*max(length(dFdx(vGround)),length(dFdy(vGround))),.001,.7));
         diffuseColor.rgb=mix(diffuseColor.rgb,square.rgb,square.a);`:''}
         diffuseColor.rgb=distantLanes(diffuseColor.rgb,vGround,dist,rim,${streets?'1.':'0.'});
-        totalEmissiveRadiance+=laneGlow*diffuseColor.rgb;
       }`)
     if (streets) shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\n'+squareNormal+roadFlat+(mobile?'':groundBump))
   }

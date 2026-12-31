@@ -81,7 +81,7 @@ export const threads=patch('stralli',(material:THREE.LineBasicMaterial,centre:nu
     shader.uniforms.night=uniform('notte')
     shader.fragmentShader='uniform float night;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       // Unlit lines: by night they take the violet of their own spotlights.
-      diffuseColor.rgb*=mix(vec3(1.),vec3(.3,.22,.95),night);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.17,.125,.5),night);
       diffuseColor.a*=min(.6,75./distance(cameraPosition,vec3(${centre.map(v=>v.toFixed(2))})));`)
   }
   // The centre is written in the program.

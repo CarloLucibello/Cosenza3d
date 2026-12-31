@@ -10,7 +10,8 @@ export type Lane={ kind:number, width:number, path:Point[] }
 
 /** Added to the kind of a stretch with lamps along it: too little to change how it is drawn. */
 export const lamplit=.25
-const lampGap=34
+/** Metres from one of those lamps to the next. */
+export const lampGap=34
 
 /** Cuts the roads where houses begin and end: beside those stand the lamps. `houses` are x and z. */
 export function lightLanes(lanes:Lane[],houses:Point[]):Lane[] {
@@ -188,9 +189,10 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
     float here=info.y>${wide/2}?1.:around, cover=here*laneStrip(d,info.y,px), depth=info.y-d;
     gravel=max(gravel,here*laneStrip(d,info.y+${verge},px));
     if (laneNight>0. && fract(info.z)>.1) {
-      float post=(fract((info.w+u)/${lampGap}.)-.5)*${lampGap}., r2=post*post+d*d, left=max(0.,1.-r2/289.);
-      float pool=mix(left*left/(1.+r2/42.),.26,smoothstep(5.,20.,length(gx)+length(gy)));
-      lamps=max(lamps,here*pool*(1.-smoothstep(info.y-1.,info.y+3.,d)));
+      // The same pools as the lamps of the roads in src/luci.ts, which gives way to these outside its map.
+      float post=(fract((info.w+u)/${lampGap}.)-.5)*${lampGap}., r2=post*post+d*d, left=max(0.,1.-r2/529.);
+      float pool=mix(left*left/(1.+r2/85.),.46,smoothstep(1.5,8.,length(gx)+length(gy)));
+      lamps=max(lamps,here*pool*(1.-smoothstep(info.y-.5,info.y+3.,d)));
     }
     if (depth>deepest) {
       other=max(other,asphalt);
@@ -210,7 +212,7 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
   float grit=1.+.2*(n2(p*.13)-.5)+.14*(n2(p*.55)-.5);
   vec3 bedding=mix(vec3(.2,.19,.172)*grit,vec3(.13,.118,.105),bed*.6);
   ground=mix(ground,mix(bedding,vec3(.34,.33,.32),track*.8),stones*.95);
-  laneGlow=1.7*lamps*roads*laneNight*vec3(1.,.74,.46);
+  laneGlow=1.1*lamps*roads*laneNight*vec3(1.,.74,.46);
   ground=mix(ground,vec3(.205,.182,.138)*grit,gravel*.5*roads);
   vec3 surface=mix(vec3(tone*1.01,tone,tone*.97)*grit,vec3(.72,.71,.67),paint*(1.-smoothstep(.1,.6,other)));
   return mix(ground,surface,asphalt*roads);

@@ -17,6 +17,7 @@ import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
 import { leafLevels, leafTexture } from './foglie.ts'
 import { lightStreets, streetLamps } from './luci.ts'
+import type { Span } from './lampada.ts'
 import { loadTexture, nextTask, photos, upload } from './loading.ts'
 import { chart, corsoVisits, eastVisits, northVisits, rendeVisits, westVisits } from './map.ts'
 import { work } from './officina.ts'
@@ -249,7 +250,10 @@ async function start() {
   const {hour,day}=readTime(query)
   const {sky,light,setTime,shade}=daylight(scene,mobile,panorama,hour,day)
   scene.add(...readLights(index))
-  const lamps=streetLamps(scene,renderer,mobile,async ()=>(await worker.read(files.luci)).streams['long:16'])
+  const lamps=streetLamps(scene,renderer,mobile,async ()=>{
+    const {header:{span},streams}=await worker.read<{span?:Span}>(files.luci)
+    return {words:streams['long:16'],span}
+  })
   if (query.has('check')) await lamps.ready()
   let range:ReturnType<typeof mountains>|undefined
   const surrounded=far.then(async ([file,land,relief])=>{

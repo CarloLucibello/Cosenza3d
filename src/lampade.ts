@@ -3,14 +3,18 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Area } from './areas.ts'
 import { contains } from './areas.ts'
 import { random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
-import { packLamp, type Lamp } from './lampada.ts'
+import { packLamp, reach, type Lamp, type Span } from './lampada.ts'
 import type { RoadKind } from './roadSurface.ts'
+import { lampGap, lamplit, type Lane } from './stradeLontane.ts'
 
 /** The lamps of the models, as they are built. `lampList` takes them away. */
 const lit:Lamp[]=[]
 export function accendi(kind:Lamp['kind'],at:ArrayLike<number>,settings:Partial<Omit<Lamp,'kind'|'at'>>={}) {
   lit.push({kind,at:[at[0],at[1],at[2]],...settings})
 }
+let span:Span|undefined
+/** The bridge that src/luci.ts lights by formula. */
+export const campata=(bridge:Span)=>{ span=bridge }
 /** The light of the lamps of a bridge on its deck, high over the ground. */
 export const sulPonte=(at:ArrayLike<number>,radius:number)=>accendi('flood',at,{radius,strength:1.6})
 /** Floodlights at the foot of a wall, along a line on the ground. */
@@ -45,12 +49,12 @@ type Town={
   /** Whether a post may stand at a point beside a road: not in a tree, in the water, on a bench or on the carriageway of another road. */
   free:(road:Road,x:number,z:number)=>boolean
   mobile:boolean
-  /** Pairs of x and z outside `area`. */
-  around?:number[]
+  /** Lights of the houses outside `area`, pairs of x and z, and the roads there, cut by `lightLanes`. */
+  around?:number[], lanes?:Lane[]
 }
 
 /** Every light of the night, in the words of four numbers that `openLamp` reads, and what stops whoever walks. Adds the posts to the scene. */
-export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,free,mobile,around=[]}:Town) {
+export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,free,mobile,around=[],lanes=[]}:Town) {
   const lamps=lit.splice(0), m=new THREE.Matrix4(), p=new THREE.Vector3()
   scene.updateMatrixWorld(true)
   scene.traverse(o=>{
@@ -121,18 +125,57 @@ export function lampList({scene,roads,kinds,ground,solid,houses,area,onFoot,free
     }
   }
   const standing=raise(scene,supports,mobile)
-  for (let i=lamps.length-1;i>=0;i--) if (lamps[i].kind==='hung' && !standing.has(lamps[i].at) && supports.some(s=>s.head===lamps[i].at)) lamps.splice(i,1)
+  // Phones have fewer reliefs to hold the posts, and the same light.
+  for (const lamp of lamps) if (lamp.kind==='hung' && !standing.has(lamp.at)) lamp.kind='bare'
+
+  for (const {kind,width,path} of lanes) if (kind%1===lamplit) {
+    let next=lampGap/2, side=1
+    for (let i=1;i<path.length;i++) {
+      const [a,b]=[path[i-1],path[i]], length=Math.hypot(b[0]-a[0],b[1]-a[1]), [dx,dz]=[(b[0]-a[0])/length,(b[1]-a[1])/length]
+      for (;next<length;next+=lampGap,side=-side) {
+        const off=side*Math.max(0,width/2-.8), x=a[0]+dx*next-dz*off, z=a[1]+dz*next+dx*off, y=ground(x,z)
+        if (contains(area,x,z) || !Number.isFinite(y) || !apart(x,z,16)) continue
+        // Whole metres, for the size of the file.
+        lamps.push({kind:'road',at:[Math.round(x),Math.round(y+7),Math.round(z)],strength:.42})
+        occupy(x,z)
+      }
+      next-=length
+    }
+  }
+  for (const lamp of lamps) lamp.bank??=bank(lamp,ground)
 
   for (let i=0;i<around.length;i+=2) {
     const [x,z]=[around[i],around[i+1]], y=ground(x,z)
-    if (Number.isFinite(y)) lamps.push({kind:'far',at:[x,y+5,z],strength:.5+((x*7+z*13)%16+16)%16/16})
+    if (Number.isFinite(y) && apart(x,z,20)) lamps.push({kind:'far',at:[x,y+5,z],strength:.5+((x*7+z*13)%16+16)%16/16})
   }
   // Neighbours in the file are neighbours in the city: the differences are small.
   const place=({kind,at:[x,,z]}:Lamp)=>(kind==='far'?1e6:0)+Math.floor((z+11000)/120)*200+(Math.floor((z+11000)/120)%2?-1:1)*Math.floor((x+7000)/70)
   const words=Int32Array.from(lamps.sort((a,b)=>place(a)-place(b)).flatMap(packLamp))
   const obstacles=supports.filter(s=>s.post && standing.has(s.head)).map(({foot:[x,,z],head}):Obstacle=>
     ({ring:[[x-.09,z-.09],[x+.09,z-.09],[x+.09,z+.09],[x-.09,z+.09]],top:head[1]+.2}))
-  return {words,obstacles}
+  const bridge=span
+  span=undefined
+  return {words,obstacles,span:bridge}
+}
+
+/** Where the ground beside a lamp climbs: light that falls from six metres does not. */
+function bank(lamp:Lamp,ground:Ground):Lamp['bank'] {
+  const {kind,at:[x,,z]}=lamp, far=Math.min(30,reach(lamp)), turns=16, rise=3
+  if (kind==='flood' || far<4) return
+  const level=ground(x,z), clear=Array.from({length:turns},(_,i)=>{
+    const a=2*Math.PI*i/turns
+    for (let d=2;d<far;d+=1.5) if (ground(x+d*Math.cos(a),z+d*Math.sin(a))>level+rise) return d
+    return far
+  })
+  if (clear.every(d=>d===far)) return
+  // The straight edge that leaves out the slope and as little as possible of the rest.
+  let best:Lamp['bank'], most=-Infinity
+  for (let turn=0;turn<turns;turn++) {
+    const across=clear.map((_,i)=>Math.cos(2*Math.PI*(i-turn)/turns))
+    const edge=Math.min(...clear.map((d,i)=>d<far && across[i]>.3?d*across[i]:far)), missed=clear.filter((d,i)=>d<far && across[i]<=.3).reduce((s,d)=>s+far-d,0)
+    if (edge<far && edge-missed/4>most) { best=[turn,edge]; most=edge-missed/4 }
+  }
+  return best
 }
 
 const iron=new THREE.Color(0x4a4e4e), shell=new THREE.Color(0x5b5f61), under=new THREE.Color(0xe2dfcc)

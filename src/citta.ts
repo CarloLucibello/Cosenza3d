@@ -16,6 +16,7 @@ import { besideCastle } from './castle/terreno.ts'
 import { besideQuay } from './lungofiume.ts'
 import { spatialIndex } from './ostacoli.ts'
 import { lampList } from './lampade.ts'
+import type { Span } from './lampada.ts'
 import { landscape, westGround, type Bridge, type Ground, type Network, type Obstacle, type Point, type River } from './geo.ts'
 import { joinModels } from './join.ts'
 import { landmarkModels } from './landmarks.ts'
@@ -75,7 +76,7 @@ export type City={
   scene:THREE.Scene
   plants:Plant[]
   /** See `openLamp`. */
-  lamps:Int32Array
+  lamps:Int32Array, span?:Span
   /** See `coverReader`. */
   covered:Uint8Array
   streets:ReturnType<typeof roadSurface>['tables']
@@ -160,11 +161,13 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   },mobile)
   coverPolygons(covered,green.patches,green.contains)
   structures.push(...green.hedges)
-  const {words:lamps,obstacles:posts}=lampList({scene,roads,kinds:streets.kinds,ground,solid,houses:structures,area:city,onFoot:walkway,mobile,around:lights,
+  const homes:Point[]=[...(beyond?.houses??[]).map(({parts:[{x,z}]}):Point=>[x,z]),...structures.map(({ring:[at]}):Point=>[at[0],at[1]])]
+  const lanes=lightLanes(beyond?.lanes??[],homes)
+  const {words:lamps,obstacles:posts,span}=lampList({scene,roads,kinds:streets.kinds,ground,solid,houses:structures,area:city,onFoot:walkway,mobile,around:lights,lanes,
     free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && streets.clear(road,[x,z],.25)})
   furniture.push(...posts)
   joinModels(scene,500)
-  return {scene,lamps,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes:lightLanes(beyond?.lanes??[],[...(beyond?.houses??[]).map(({parts:[{x,z}]}):Point=>[x,z]),...structures.map(({ring:[at]}):Point=>[at[0],at[1]])]),
+  return {scene,lamps,span,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
     map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),
