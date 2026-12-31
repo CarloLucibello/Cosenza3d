@@ -62,7 +62,7 @@ test('chi contribuisce legge le proprie schede e non quelle altrui, le note inte
   await denied(as('authenticated', anna, `insert into contributi (tipo, luogo) values ('foto', 'Piazza Duomo')`))
 })
 
-test('un ospite può lasciare solo testo e una foto appartiene a chi ha inviato la scheda', async () => {
+test('una foto della raccolta appartiene a chi ha inviato la scheda', async () => {
   const guest = await contribution(null)
   await assert.rejects(photo(guest.id, null), { code: '23502' })
   await assert.rejects(photo(guest.id, anna), { code: '23503' })
@@ -74,6 +74,20 @@ test('un ospite può lasciare solo testo e una foto appartiene a chi ha inviato 
   await invalid(photo(id, anna, { nord: 'T' }))
   await invalid(photo(id, anna, { byte_originale: 30_000_001 }))
   await invalid(server(`insert into contributi (tipo) values ('tecnico')`))
+})
+
+test('la cattura si registra insieme a una segnalazione e si legge solo in revisione', async () => {
+  const { id } = await contribution(null)
+  const jpeg = Buffer.from([255, 216, 255, 217]).toString('base64')
+  const report = { id: randomUUID(), descrizione: 'Manca il muro', luogo: 'Piazza Duomo', vista: [80, 250, 22, 90, -12], a_piedi: false }
+  const register = (data, image = jpeg) => server('select registra_segnalazione($1, $2, $3)', [data, image, 'rete'])
+  await invalid(register(report, 'YWJjZA=='))
+  assert.deepEqual(await server('select id from contributi where id = $1', [report.id]), [])
+  assert.deepEqual(await register({ ...report, id }), [{ registra_segnalazione: null }])
+  await denied(as('anon', null, 'select registra_segnalazione($1, $2, $3)', [report, jpeg, 'rete']))
+  await register(report)
+  await denied(as('authenticated', anna, 'select cattura from contributi where id = $1', [report.id]))
+  await denied(as('authenticated', anna, 'select cattura_da_revisionare($1, $2)', [anna, report.id]))
 })
 
 test('un account si elimina solo dopo aver tolto le sue foto', async () => {

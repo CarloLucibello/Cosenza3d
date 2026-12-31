@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { city, inset, slice, valleyTile } from './areas.ts'
 import { distantCrowns, distantHouses, shed, windowed } from './dintorniShader.ts'
+import { distantWindows } from './materials.ts'
 import { type Ground, random } from './geo.ts'
 import type { Lane } from './stradeLontane.ts'
 
@@ -133,7 +134,7 @@ export function surroundings(scene:THREE.Scene,{houses,trees}:Surroundings,groun
   const rand=random(9127), painted=houses.map(house=>({house,wall:plaster[Math.floor(rand()*plaster.length)].clone().multiplyScalar(.82+rand()*.14)}))
   type Painted=typeof painted[number]
   const place=({house:{parts:[p]}}:Painted):[number,number]=>[p.x,p.z]
-  const material=(windows:boolean)=>distantHouses(new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),windows)
+  const material=(windows:boolean)=>distantWindows(distantHouses(new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}),windows),windows)
   const full=material(true), bare=mobile?material(false):full
   // From afar a house is a single block of the same area, or nothing at all.
   const whole=(list:Painted[],least:number)=>list.flatMap(p=>{

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { makeBatch, quad, type Vec } from '../buildings.ts'
 import { mix, type Ground, type Obstacle, type Point } from '../geo.ts'
+import { accendi, campata } from '../lampade.ts'
 import { threads } from '../superfici.ts'
 import type { Place } from '../places.ts'
 
@@ -70,6 +71,11 @@ function build(ground:Ground) {
     const [x,,z]=at(s,0,0)
     beam([at(s,0,ground(x,z)-2),at(s,0,deck(s)-1.9)],[w*.7,w],[t,t],pale)
   }
+  // Spotlights at the foot of the mast, a band of light in the railings of the deck, and what of it falls on the river.
+  campata({west,along,length,half,ends:[ends[0]+.35,ends[1]+.35],crown:8,foot:mast.foot,height:mast.height})
+  accendi('beacon',spine(1.01),{tint:'red'})
+  for (let s=2;s<length;s+=6) for (const t of [-half,half]) accendi('globe',at(s,t,deck(s)+1),{radius:0,strength:.6,tint:'white'})
+  for (let s=20;s<length-10;s+=18) { const [x,,z]=at(s,0,0); accendi('flood',[x,ground(x,z),z],{radius:30,strength:.2}) }
   const cables:number[]=[]
   for (const side of [-1,1]) {
     const offset=side*.48

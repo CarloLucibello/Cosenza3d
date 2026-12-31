@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { squareWorld } from '../../duomo/plan.ts'
 import { brink, parapet } from '../../duomo/piazza.ts'
 import { random, type Ground, type Obstacle } from '../../geo.ts'
+import { accendi } from '../../lampade.ts'
 import { Kit, frame, paint, type P2, type P3 } from '../kit.ts'
 import { poster } from '../ovest/insegne.ts'
 import block from './case.ts'
@@ -135,6 +136,7 @@ export function furnish(ground: Ground, mobile: boolean) {
   k.add('vetro', new THREE.CylinderGeometry(.19, .11, .42, 6), new THREE.Matrix4().setPosition(lamp[0], y + 3.8, lamp[1]))
   k.add('ferro', new THREE.ConeGeometry(.24, .22, 6), new THREE.Matrix4().setPosition(lamp[0], y + 4.12, lamp[1]))
   square(lamp, .16, y + 4.2)
+  accendi('globe', [lamp[0], y + 3.8, lamp[1]], { radius: 22, strength: 1 })
 
   const object = k.build({
     legno: paint(0x37271e, 'smooth'), zinco: paint(0x6d6f70, 'smooth'), terra: paint(0x4a3d2f, 'smooth'), agave: paint(0x55705c, 'smooth'),

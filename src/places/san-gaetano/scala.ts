@@ -1,4 +1,5 @@
 import { random, type Ground, type Obstacle } from '../../geo.ts'
+import { accendi } from '../../lampade.ts'
 import { edge, landing, leftWall, rise, treads } from '../../sagrato.ts'
 import { addPlants, kinds, plant } from '../../vegetation.ts'
 import { facciata, type FacadeKit } from '../facciata.ts'
@@ -74,6 +75,7 @@ export function scala(k: FacadeKit, f: Face, ground: Ground, obstacles: Obstacle
 
   // Cast-iron lamp and the green sign of the church, on the last planters.
   const lampione = f.at(6.55, 5.35)
+  accendi('globe', [lampione[0], 245.1, lampione[1]])
   tornito(k, 'ghisa', lampione, 242.06, [[.2, 0], [.2, .1], [.15, .14], [.15, .7], [.19, .76], [.12, .84], [.06, .95], [.05, 1.6], [.075, 1.64], [.045, 1.7], [.04, 2.75], [.09, 2.8], [.05, 2.86]], 8)
   tornito(k, 'vetroLampione', lampione, 244.92, [[.13, 0], [.22, .38]], 6)
   tornito(k, 'ghisa', lampione, 245.3, [[.26, 0], [.25, .04], [.12, .17], [.05, .2], [.03, .32], [0, .36]], 6)

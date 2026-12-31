@@ -119,6 +119,31 @@ test('ogni rete invia cinque segnalazioni al giorno e ogni account venti', async
   assert.equal((await send(text())).status, 200)
 })
 
+test('un ospite invia una cattura e un revisore la apre dalla scheda', async t => {
+  const jpeg = review.toString('base64'), path = '/segnalazione'
+  const report = text({ luogo: 'Piazza Duomo', vista: [75.6, 242.19, -36.5, 180, 0], a_piedi: true, jpeg })
+  for (const extra of [{ descrizione: ' ' }, { jpeg: jpeg.repeat(4500) }, { vista: [1, 2, 3] }]) {
+    assert.equal((await send({ ...report, ...extra }, { path })).status, 400)
+  }
+  for (let i = 0; i < 4; i++) assert.equal((await send(text())).status, 200)
+  const first = await send(report, { path })
+  assert.deepEqual([first.status, first.stato], [200, 'ricevuto'])
+  assert.match(first.codice, /^C3D-/)
+  assert.deepEqual(await send(report, { path }), first)
+  assert.deepEqual(await send(report, { path, sender: 'altra rete' }), first)
+  assert.equal((await send({ ...report, id: randomUUID() }, { path })).status, 429)
+  assert.deepEqual(await data.server('select autore, tipo from contributi where id = $1', [report.id]), [{ autore: null, tipo: 'tecnico' }])
+  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
+  t.after(() => data.db.query('delete from revisori where utente = $1', [bruno]))
+  const list = await send({}, { user: bruno, path: '/revisione/elenco' })
+  const row = list.contributi.find(c => c.id === report.id)
+  assert.deepEqual([row.cattura, row.foto, row.vista, row.a_piedi, row.descrizione], [true, [], report.vista, true, report.descrizione.trim()])
+  const capture = user => send({ id: report.id }, { user, path: '/revisione/cattura' })
+  assert.equal((await capture(null)).status, 401)
+  assert.equal((await capture(anna)).status, 403)
+  assert.deepEqual(await capture(bruno), { status: 200, jpeg })
+})
+
 test('una foto passa dal caricamento firmato all’archivio privato anche dopo un URL scaduto', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
   const report = withPhoto()
@@ -538,10 +563,10 @@ test('solo i revisori leggono l’elenco dei contributi e ne cambiano lo stato, 
   assert.equal(page.altri, false)
   assert.deepEqual(page.archivio, { byte: 4 * review.length, limite: 50_000_000_000 })
   const [series, idea] = page.contributi
-  assert.deepEqual(Object.keys(series).sort(), ['a_piedi', 'codice', 'creato_il', 'credito', 'descrizione', 'edificio', 'fonte', 'foto', 'id',
+  assert.deepEqual(Object.keys(series).sort(), ['a_piedi', 'cattura', 'codice', 'creato_il', 'credito', 'descrizione', 'edificio', 'fonte', 'foto', 'id',
     'luogo', 'modo', 'riferimento', 'riservate', 'soggetto', 'solo_verifica', 'stato', 'tipo', 'usate', 'vista', 'viste'])
-  assert.deepEqual([series.id, series.stato, series.modo, series.edificio, series.credito, series.foto, series.usate],
-    [done.id, 'ricevuto', 'palazzo', '987654321', done.credito, done.foto.map(f => f.id), 1])
+  assert.deepEqual([series.id, series.stato, series.modo, series.edificio, series.credito, series.foto, series.usate, series.cattura],
+    [done.id, 'ricevuto', 'palazzo', '987654321', done.credito, done.foto.map(f => f.id), 1, false])
   assert.match(series.creato_il, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/)
   assert.deepEqual([idea.tipo, idea.fonte, idea.foto, idea.usate, idea.credito], ['suggerimento', 'https://example.org/idea', [], 0, null])
   for (const secret of [anna, 'riservata', 'autore', 'nota_interna', 'email']) assert.equal(JSON.stringify(page).includes(secret), false, secret)

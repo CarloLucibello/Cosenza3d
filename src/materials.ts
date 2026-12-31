@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 import { paintInsegne, paintPalazzi } from './facciate.ts'
-import { fragmentBody, fragmentDeclarations, reflectedSky, shadowAtOpening, vertexBody, vertexDeclarations } from './prospettoShader.ts'
+import { fragmentBody, fragmentDeclarations, reflectedSky, roomLight, shadowAtOpening, vertexBody, vertexDeclarations } from './prospettoShader.ts'
 import { patch, uniform } from './ricette.ts'
 import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
@@ -293,8 +293,97 @@ const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=
 function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.panorama=uniform('panorama')
   shader.uniforms.panoramaOffset=uniform('panorama-offset')
-  shader.fragmentShader=reflectedSky+shader.fragmentShader
+  shader.uniforms.skylight=uniform('cielo-luce')
+  shader.uniforms.night=uniform('notte')
+  shader.uniforms.awake=uniform('luci-accese')
+  shader.fragmentShader=roomLight+reflectedSky+shader.fragmentShader
 }
+
+// Which window of a wall a point belongs to, from its place in the world: storeys of 3.2 m and bays of 3.3 m.
+const windowPlace=/* glsl */`
+varying vec3 vLit;
+float litHash(vec2 p) { vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+vec2 windowAt(vec3 facing) {
+  // By the axis that the wall is closer to: along the wall itself the place would tremble with its normal.
+  return vec2((abs(facing.x)>abs(facing.z)?vLit.z:vLit.x)/2.9,vLit.y/3.2);
+}
+`
+function placed(shader:THREE.WebGLProgramParametersWithUniforms,more='') {
+  shader.uniforms.night=uniform('notte')
+  shader.uniforms.awake=uniform('luci-accese')
+  shader.vertexShader='varying vec3 vLit;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLit=(modelMatrix*vec4(transformed,1.)).xyz;')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+roomLight).replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\n'+windowPlace+more)
+}
+
+/**
+ * For panes modelled one by one, triangle by triangle: which window goes out before which, in the byte that the colour of a vertex leaves free.
+ * The panes of a window follow one another within a metre, those of a shop within a few.
+ */
+export function litOrder(positions:ArrayLike<number>,colors:THREE.BufferAttribute,shop:boolean) {
+  const fourth=new Uint8Array(positions.length/3), next=random(Math.round(10*positions[0])*7919+Math.round(10*positions[2]))
+  const last=new THREE.Vector3(Infinity), here=new THREE.Vector3(), v=new THREE.Vector3()
+  let own=0
+  for (let i=0;i<fourth.length;i+=3) {
+    here.setScalar(0)
+    for (let k=0;k<3;k++) here.addScaledVector(v.fromArray(positions as number[],3*(i+k)),1/3)
+    if (!(here.distanceTo(last)<(shop?5.5:1.3))) own=255*next()
+    last.copy(here)
+    fourth.fill(own,i,i+3)
+  }
+  return Object.assign(colors,{fourth})
+}
+
+/** Panes modelled one by one: at night some have the light on, or with `shop` most of them until closing time. */
+export const litPanes=patch('vetri-accesi',(material:THREE.MeshPhongMaterial,shop:boolean)=>{
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.night=uniform('notte')
+    shader.uniforms.awake=uniform('luci-accese')
+    shader.vertexShader='attribute float lit; varying float vLit;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLit=lit;')
+    shader.fragmentShader='varying float vLit;\n'+shader.fragmentShader.replace('#include <common>','#include <common>\n'+roomLight).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if (night>0.) totalEmissiveRadiance+=roomLit(vLit,${shop?'awake.y)*diffuseColor.rgb*vec3(2.1,1.8,1.4)':'awake.x)*roomTone(fract(vLit*37.3))*.55'};`)
+  }
+  material.customProgramCacheKey=()=>'vetri-accesi-'+shop
+})
+
+/**
+ * Walls that stand for houses seen from afar: at night windows as sharp as the screen can draw them, then single dots over a faint, even glow.
+ * With `bays` the windows are those that `distantHouses` draws, and light up in their place.
+ */
+export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambertMaterial,bays:boolean=false)=>{
+  const before=material.onBeforeCompile, key=material.customProgramCacheKey()
+  material.onBeforeCompile=(shader,renderer)=>{
+    before.call(material,shader,renderer)
+    placed(shader,`
+      vec3 distantTone(vec2 who) {
+        float a=litHash(who+41.);
+        return a<.03?vec3(.5,.6,.72)*.6:roomTone(.09+.91*a);
+      }
+      // One lit window at most in a square of so many bays a side, about a pixel wide.
+      vec3 windowDot(vec2 at,vec2 wide,float side) {
+        vec2 who=floor(at/side);
+        float own=litHash(who+side);
+        vec2 off=(at-side*(who+.25+.5*vec2(litHash(who+7.),litHash(who+13.))))/wide;
+        return distantTone(who+side)*(1.-smoothstep(awake.x*1.15-.02,awake.x*1.15,own))*exp(-1.4*dot(off,off));
+      }`)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if (night>0.) {
+        vec3 facing_=normal*mat3(viewMatrix);
+        if (${bays?'vBay.x>-1. && vBay.y>0. && vBay.x<500.':'abs(facing_.y)<.4'}) {
+          vec2 at=${bays?'vBay':'windowAt(facing_)'}, wide=max(fwidth(at),vec2(.001)), f=fract(at);
+          ${bays?'at.x+=dot(floor(vColor.rg*211.),vec2(37.,91.));':''}
+          float px=max(wide.x,wide.y), afar=smoothstep(.2,.5,px);
+          vec3 seen=vec3(1.,.66,.34)*(.05*awake.x*afar);
+          if (afar<1.) seen+=distantTone(floor(at))*((1.-afar)*(1.-smoothstep(awake.x-.02,awake.x,litHash(floor(at)+1.)))*.9*${bays?'openPane':'step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)'});
+          if (afar>0.) {
+            float level=max(1.,log2(5.*px)), low=floor(level);
+            seen+=mix(windowDot(at,wide,exp2(low)),windowDot(at,wide,exp2(low+1.)),level-low)*(.7*afar*min(1.,1.6/sqrt(px+1.)));
+          }
+          totalEmissiveRadiance+=night*seen;
+        }
+      }`)
+  }
+  material.customProgramCacheKey=()=>key+'-finestre'+bays
+})
 
 /** The same moving sky as on the generated windows, for individual glass panes. */
 export const glazing=patch('vetrata',(material:THREE.MeshLambertMaterial)=>{

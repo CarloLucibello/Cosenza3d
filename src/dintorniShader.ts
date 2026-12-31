@@ -1,5 +1,5 @@
 import type * as THREE from 'three'
-import { patch } from './ricette.ts'
+import { patch, uniform } from './ricette.ts'
 
 const noise=/* glsl */`
 float dHash(vec2 p) { vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
@@ -33,7 +33,7 @@ export const distantHouses=patch('case-lontane',(material:THREE.MeshLambertMater
   material.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 vPlace;\n'+(windows?'varying vec2 vBay;\n':'')+shader.vertexShader.replace('#include <begin_vertex>',
       '#include <begin_vertex>\n vPlace=(modelMatrix*vec4(position,1.)).xyz;'+(windows?'\n vBay=uv;':''))
-    shader.fragmentShader='varying vec3 vPlace;\n'+(windows?'varying vec2 vBay;\n':'')+noise+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.fragmentShader='varying vec3 vPlace;\n'+(windows?'varying vec2 vBay;\nfloat openPane=0.;\n':'')+noise+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       diffuseColor.rgb*=.84+.32*dNoise(vPlace.xz*.23+vPlace.y*.31);
       ${windows?`if (vBay.x>-20.) {
         vec3 wall=diffuseColor.rgb;
@@ -48,6 +48,8 @@ export const distantHouses=patch('case-lontane',(material:THREE.MeshLambertMater
           vec2 low=hall?vec2(.06,.66):vec2(.5-half_,bay.y<1.?.03:mix(.36,.27,plain)), high=hall?vec2(.94,.84):vec2(.5+half_,bay.y<1.?.7:.8);
           vec2 inside=smoothstep(low-pixel*.5,low+pixel*.5,cell)*(1.-smoothstep(high-pixel*.5,high+pixel*.5,cell));
           float open=inside.x*inside.y*step(hall?0.:.1,own)*step(hall?0.:.14,column)*step(0.,vBay.y);
+          // Where a light may be on at night: not in a shed, nor behind a closed shutter.
+          openPane=hall || own>.55?0.:open;
           vec3 shutter=mix(wall*.42,mix(vec3(.13,.085,.05),vec3(.07,.12,.08),step(.5,style)),step(.4,plain));
           vec3 pane=own>.55?shutter:vec3(.075,.085,.095)+.1*own;
           seen=mix(seen,pane,open);
@@ -78,7 +80,8 @@ export const distantCrowns=patch('chiome-lontane',(material:THREE.MeshLambertMat
         vec3 transformed=position*vec3(lump,(position.y<0.?.62:.9)*(.6+.4*lump),lump);
         vCrown=transformed*vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));
         vSeed.y=position.y*.5+.5;`)
-    shader.fragmentShader='varying vec3 vCrown;\nvarying vec2 vSeed;\n'+noise3+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+    shader.uniforms.skylight=uniform('cielo-luce')
+    shader.fragmentShader='#define LEAVES\nuniform vec3 skylight;\nvarying vec3 vCrown;\nvarying vec2 vSeed;\n'+noise3+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       {
         float vert=clamp(vSeed.y,0.,1.), seam=dNoise3(vCrown*1.35+vSeed.x*7.), c=mix(dNoise3(vCrown*.48+vSeed.x*3.),seam,.42);
         diffuseColor.rgb*=mix(.5,1.08,pow(vert,.65))*(.48+1.14*c)*(.74+.52*seam)*1.24
@@ -92,7 +95,7 @@ export const distantCrowns=patch('chiome-lontane',(material:THREE.MeshLambertMat
           // Leaves let the sun through, as in src/vegetation.ts.
           vec3 sun=directionalLights[0].direction;
           float through=pow(clamp(-dot(normalize(vViewPosition),sun),0.,1.),2.2), away=smoothstep(-.1,.7,-dot(normal,sun));
-          outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.12*through+.04*away)*vec3(1.,.98,.78)+diffuseColor.rgb*vec3(.06,.08,.04);
+          outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.12*through+.04*away)*vec3(1.,.98,.78)+diffuseColor.rgb*vec3(.06,.08,.04)*skylight;
         }
         #endif
         #include <opaque_fragment>`)

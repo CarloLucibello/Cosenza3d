@@ -141,7 +141,7 @@ async function seriesFromGallery(page) {
   await page.goto(new URL('fotografa.html', site).href)
   await page.locator('#photo-map[data-ready]').waitFor()
   await page.locator('#gallery').setInputFiles({ name: 'prova.png', mimeType: 'image/png', buffer: image })
-  await text(page, '#capture-title', 'Quale palazzo')
+  await text(page, '#capture-title', 'Dove hai scattato?')
   const box = await page.locator('#photo-map').boundingBox()
   await page.touchscreen.tap(box.x + box.width / 2 + 74, box.y + box.height / 2 - 29)
   await text(page, '#tip', 'Palazzo selezionato')

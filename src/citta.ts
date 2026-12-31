@@ -15,6 +15,8 @@ import { besideChurch } from './sagrato.ts'
 import { besideCastle } from './castle/terreno.ts'
 import { besideQuay } from './lungofiume.ts'
 import { spatialIndex } from './ostacoli.ts'
+import { lampList } from './lampade.ts'
+import type { Span } from './lampada.ts'
 import { landscape, westGround, type Bridge, type Ground, type Network, type Obstacle, type Point, type River } from './geo.ts'
 import { joinModels } from './join.ts'
 import { landmarkModels } from './landmarks.ts'
@@ -28,7 +30,7 @@ import { groundReader } from './classi.ts'
 import type { Lattice } from './riverbed.ts'
 import { streetFurniture } from './arredo-strada.ts'
 import { surroundings, type Surroundings } from './dintorni.ts'
-import { levelLanes, overLanes, type Lane } from './stradeLontane.ts'
+import { levelLanes, lightLanes, overLanes, type Lane } from './stradeLontane.ts'
 import { streetDetails, walkway } from './streets.ts'
 import { forest, trunks, type Plant } from './vegetation.ts'
 import { lowGrowth, type LowGrowth } from './verde-basso.ts'
@@ -53,6 +55,8 @@ export type Survey={
   /** The trees read on the orthophoto of 2024 (scripts/alberi.py): they take the place of those of the networks. */
   alberi?:Network['trees']
   shrubs?:LowGrowth[]
+  /** Lights of the villages around: pairs of x and z. */
+  lights?:number[]
   beyond?:Surroundings
   /** Where the photographs of the comparisons were taken from. */
   cameras?:Camera[]
@@ -71,6 +75,8 @@ export type City={
   /** The meshes of the city. Their materials know the photographs only by name. */
   scene:THREE.Scene
   plants:Plant[]
+  /** See `openLamp`. */
+  lamps:Int32Array, span?:Span
   /** See `coverReader`. */
   covered:Uint8Array
   streets:ReturnType<typeof roadSurface>['tables']
@@ -80,7 +86,7 @@ export type City={
 }
 
 /** Builds the whole city from the data. It runs when the site is built, not in the game. */
-export async function buildCity({edifici,heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],beyond,cameras=[],only}:Survey,mobile:boolean):Promise<City> {
+export async function buildCity({edifici,heights,buildings,network,link,district,uptown,hillside,suburb,pavements,prospetti,classes,paving=[],stalls=[],alberi,shrubs=[],lights=[],beyond,cameras=[],only}:Survey,mobile:boolean):Promise<City> {
   const scene=new THREE.Scene(), networks=[network,district.network,link.network,uptown.network,hillside.network,suburb.network]
   leggiProspetti(prospetti)
   usaStrade(networks.flatMap(n=>n.roads))
@@ -155,8 +161,13 @@ export async function buildCity({edifici,heights,buildings,network,link,district
   },mobile)
   coverPolygons(covered,green.patches,green.contains)
   structures.push(...green.hedges)
+  const homes:Point[]=[...(beyond?.houses??[]).map(({parts:[{x,z}]}):Point=>[x,z]),...structures.map(({ring:[at]}):Point=>[at[0],at[1]])]
+  const lanes=lightLanes(beyond?.lanes??[],homes)
+  const {words:lamps,obstacles:posts,span}=lampList({scene,roads,kinds:streets.kinds,ground,solid,houses:structures,area:city,onFoot:walkway,mobile,around:lights,lanes,
+    free:(road,x,z)=>nearestWalk(x,z).distance>2.6 && !tree(x,z,true) && !wet(x,z) && built(x,z)===-Infinity && streets.clear(road,[x,z],.25)})
+  furniture.push(...posts)
   joinModels(scene,500)
-  return {scene,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes:beyond?.lanes??[],
+  return {scene,lamps,span,edifici,modelli,plants:plants.filter(p=>!replaceable.has(p) || !green.contains(p[0],p[2])),covered,streets:streets.tables,lanes,
     solids:{ground:outer.floor,floor:(x,z)=>Math.max(outer.floor(x,z),waterFloor(x,z)),lattice,sidewalk,structures,barriers,furniture,
       bridges:districts.flatMap(n=>n.bridges),trunks:stems},
     map:{roads,rivers,trees,outlines:[...[buildings,link.buildings,district.buildings,uptown.buildings,hillside.buildings,suburb.buildings].flatMap(list=>list.map(b=>b.ring)),

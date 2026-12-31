@@ -50,7 +50,7 @@ export class RequestError extends Error {
 }
 
 export async function postContribution<T>(body: object, session: Session | null,
-  route: '' | '/conferma' | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
+  route: '' | '/conferma' | '/segnalazione' | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
   signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { apikey: key!, 'content-type': 'application/json' }
   if (session) headers.authorization = 'Bearer ' + session.access_token

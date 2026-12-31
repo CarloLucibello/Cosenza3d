@@ -5,7 +5,7 @@ import { InstancedMesh, Scene, Vector3 } from 'three'
 import { readSurroundings } from '../scripts/dintorni-dati.mjs'
 import { cityTile, contains, valleyTile } from '../src/areas.ts'
 import { surroundings } from '../src/dintorni.ts'
-import { laneKinds, laneTable, levelLanes, overLanes } from '../src/stradeLontane.ts'
+import { laneKinds, laneTable, lamplit, levelLanes, lightLanes, overLanes } from '../src/stradeLontane.ts'
 
 const data=readSurroundings(readFileSync(new URL('../public/data/dintorni.bin',import.meta.url)))
 const slope=(x,z)=>300+.21*x-.13*z
@@ -72,6 +72,15 @@ test('la tabella delle strade ritrova ogni tratto dalla sua cella', () => {
   const cell=Math.floor((-1150+6000)/40)+300*Math.floor((960+10500)/40), found=[]
   for (let j=table[cell];j<table[cell+1];j++) found.push([...table.subarray(4*table[j]+4,4*table[j]+7)])
   assert.deepEqual(found.map(([,half,kind])=>[Math.round(20*half)/10,kind]).sort(),[[11,3],[3.8,4]])
+})
+
+test('i lampioni oltre il limite stanno solo dove ci sono case', () => {
+  const road={kind:1,width:8,path:[[0,0],[1000,0],[1000,400]]}, rail={kind:4,width:4,path:[[0,20],[1000,20]]}
+  const cut=lightLanes([road,rail],[[480,20],[500,-15],[530,20]]), length=path=>path.slice(1).reduce((s,[x,z],i)=>s+Math.hypot(x-path[i][0],z-path[i][1]),0)
+  assert.deepEqual(cut.map(({kind})=>kind),[1,1+lamplit,1,4])
+  assert.equal(Math.round(cut.slice(0,3).reduce((s,{path})=>s+length(path),0)),1400)
+  cut.slice(1,3).forEach(({path},i)=>assert.deepEqual(path[0],cut[i].path.at(-1)))
+  assert.ok(length(cut[1].path)>90 && length(cut[1].path)<300)
 })
 
 test('sotto le strade larghe il terreno lontano segue un profilo dolce, quello della città resta', () => {

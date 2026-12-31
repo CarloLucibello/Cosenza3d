@@ -8,6 +8,34 @@ import { uniform } from './ricette.ts'
 export const laneKinds=['plain','lined','single','motorway','rail'] as const
 export type Lane={ kind:number, width:number, path:Point[] }
 
+/** Added to the kind of a stretch with lamps along it: too little to change how it is drawn. */
+export const lamplit=.25
+/** Metres from one of those lamps to the next. */
+export const lampGap=34
+
+/** Cuts the roads where houses begin and end: beside those stand the lamps. `houses` are x and z. */
+export function lightLanes(lanes:Lane[],houses:Point[]):Lane[] {
+  const side=45, count=new Map<number,number>(), key=(x:number,z:number)=>Math.floor(x/side)+8192*Math.floor(z/side)
+  for (const [x,z] of houses) for (const i of [-1,0,1]) for (const j of [-1,0,1]) count.set(key(x+i*side,z+j*side),(count.get(key(x+i*side,z+j*side))??0)+1)
+  const lived=([x,z]:Point)=>(count.get(key(x,z))??0)>1
+  return lanes.flatMap(lane=>{
+    if (['motorway','rail'].includes(laneKinds[lane.kind])) return [lane]
+    const found:Lane[]=[]
+    let last:boolean|undefined
+    lane.path.slice(1).forEach((b,i)=>{
+      const a=lane.path[i], n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/(2*side))), at=(t:number):Point=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]
+      for (let k=0;k<n;k++) {
+        const lit=lived(at((k+.5)/n))
+        if (lit!==last) found.push({...lane,kind:lane.kind+(lit?lamplit:0),path:[at(k/n)]})
+        last=lit
+        if (k<n-1 && lived(at((k+1.5)/n))!==lit) found.at(-1)!.path.push(at((k+1)/n))
+      }
+      found.at(-1)!.path.push(b)
+    })
+    return found
+  })
+}
+
 /** Railways and roads wider than `wide` metres are drawn up to the edge of the valley, the others within so many metres of the sheets: beyond, they are painted in valley.webp. */
 export const laneReach=1500, wide=6.5
 /** Metres inside the edge of the sheets over which these roads take the place of the detailed ones, for whoever is far from both. */
@@ -124,6 +152,9 @@ export function overLanes(lanes:Lane[]) {
  */
 export const laneShader=/* glsl */`
 uniform highp sampler2D laneTable;
+uniform float laneNight;
+/** What the lamps along the roads add at night, to be multiplied by the colour of the ground. */
+vec3 laneGlow=vec3(0.);
 vec4 laneTexel(int i) { return texelFetch(laneTable,ivec2(i%${rowSize},i/${rowSize}),0); }
 int laneAt(int i) { return int(laneTexel(i/4)[i%4]); }
 float laneStrip(float x, float halfWidth, float px) {
@@ -137,7 +168,7 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
   if (first==last) return ground;
   float around=1.-smoothstep(${laneReach-100}.,${laneReach}.,-rim);
   float roads=mix(1.,smoothstep(250.,350.,range),sheet)*(1.-smoothstep(${inner[0]}.,${inner[1]}.,rim));
-  float asphalt=0., gravel=0., other=0., deepest=-1e3, paint=0., tone=.17, stones=0., track=0., bed=0.;
+  float asphalt=0., gravel=0., other=0., deepest=-1e3, paint=0., tone=.17, stones=0., track=0., bed=0., lamps=0.;
   for (int j=first;j<last;j++) {
     int at=laneAt(j);
     vec4 line=laneTexel(at), info=laneTexel(at+1);
@@ -157,6 +188,12 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
     if (roads<=0.) continue;
     float here=info.y>${wide/2}?1.:around, cover=here*laneStrip(d,info.y,px), depth=info.y-d;
     gravel=max(gravel,here*laneStrip(d,info.y+${verge},px));
+    if (laneNight>0. && fract(info.z)>.1) {
+      // The same pools as the lamps of the roads in src/luci.ts, which gives way to these outside its map.
+      float post=(fract((info.w+u)/${lampGap}.)-.5)*${lampGap}., r2=post*post+d*d, left=max(0.,1.-r2/529.);
+      float pool=mix(left*left/(1.+r2/85.),.46,smoothstep(1.5,8.,length(gx)+length(gy)));
+      lamps=max(lamps,here*pool*(1.-smoothstep(info.y-.5,info.y+3.,d)));
+    }
     if (depth>deepest) {
       other=max(other,asphalt);
       deepest=depth;
@@ -175,6 +212,7 @@ vec3 distantLanes(vec3 ground, vec2 p, float range, float rim, float sheet) {
   float grit=1.+.2*(n2(p*.13)-.5)+.14*(n2(p*.55)-.5);
   vec3 bedding=mix(vec3(.2,.19,.172)*grit,vec3(.13,.118,.105),bed*.6);
   ground=mix(ground,mix(bedding,vec3(.34,.33,.32),track*.8),stones*.95);
+  laneGlow=1.1*lamps*roads*laneNight*vec3(1.,.74,.46);
   ground=mix(ground,vec3(.205,.182,.138)*grit,gravel*.5*roads);
   vec3 surface=mix(vec3(tone*1.01,tone,tone*.97)*grit,vec3(.72,.71,.67),paint*(1.-smoothstep(.1,.6,other)));
   return mix(ground,surface,asphalt*roads);

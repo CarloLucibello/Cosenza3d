@@ -207,13 +207,14 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
   material.onBeforeCompile = shader => {
     shader.uniforms.foliageMask={value:branches}
     shader.uniforms.seconds=uniform<number>('secondi')
+    shader.uniforms.skylight=uniform('cielo-luce')
     const place = near ? 'float tv; vec3 treeP=nearLocal(tv);' : 'float tv; vec3 treeP=treeLocal(position,part,shape,tv);'
     // The shadow of a crown is lighter than the crown: holes, and a shell that stays inside the leaves.
     const shrink = depth && !near ? 'if (part>.5 && part<1.5) treeP.xz*=.88;' : ''
     const uv = near ? 'vMaskUv=foliageUv;' : 'vMaskUv=tileUv(shape.x,aux.x,foliageUv);'
     const vertex='vec3 transformed=treeRotate(treeP,shape.w)+offset;'+uv+'vAux=aux;'
     shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\n'+common)
-    shader.fragmentShader='uniform sampler2D foliageMask;\nvarying vec2 vMaskUv;\nvarying vec3 vAux;\n'+shader.fragmentShader
+    shader.fragmentShader='#define LEAVES\nuniform sampler2D foliageMask;\nuniform vec3 skylight;\nvarying vec2 vMaskUv;\nvarying vec3 vAux;\n'+shader.fragmentShader
       .replace('#include <alphamap_fragment>',`
         if (vTree.z>1.5) {
           vec4 leaf=texture2D(foliageMask,vMaskUv);
@@ -331,8 +332,8 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
             ${near ? `float inside=.35+.65*clamp(vAux.x,0.,1.);
             outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.2*through+.07*away)*inside*vec3(1.,.98,.78);
             // Shaded foliage is about a fifth of the lit one, and greenish.
-            outgoingLight+=diffuseColor.rgb*vec3(.12,.16,.07);` : `outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.12*through+.04*away)*vec3(1.,.98,.78);
-            outgoingLight+=diffuseColor.rgb*vec3(.06,.08,.04);`}
+            outgoingLight+=diffuseColor.rgb*vec3(.12,.16,.07)*skylight;` : `outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.12*through+.04*away)*vec3(1.,.98,.78);
+            outgoingLight+=diffuseColor.rgb*vec3(.06,.08,.04)*skylight;`}
           }
           #endif
           #include <opaque_fragment>`)

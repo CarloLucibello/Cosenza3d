@@ -26,7 +26,7 @@ Al primo avvio collega la raccolta con l’email di un [account abilitato](racco
 
 ### Classificare le viste
 
-Sfoglia le miniature e controlla **Vista della foto** per ogni scatto. In modalità **Palazzo** la Regia propone, nell’ordine, scorcio, frontale, scorcio e dettaglio. Correggi la proposta se l’autore ha seguito un altro percorso. Per gli altri invii parti da **Da classificare**. Scegli **Dall’alto** per una veduta aerea e **Dettaglio** per un particolare. Se la foto non permette di decidere, lascia **Da classificare**.
+Sfoglia le miniature e controlla **Vista della foto** per ogni scatto. Le nuove foto partono da **Da classificare**. Scegli **Dall’alto** per una veduta aerea e **Dettaglio** per un particolare. Se la foto non permette di decidere, lascia **Da classificare**. Per le vecchie serie **Palazzo** la Regia propone, nell’ordine, scorcio, frontale, scorcio e dettaglio. Correggi la proposta se l’autore ha seguito un altro percorso.
 
 Con **Approva** registri le viste e il soggetto dell’intera serie. La mappa pubblica rilegge i conteggi all’apertura. Una frontale e uno scorcio possono provenire da fonti diverse. Le altre foto contribuiscono al totale e lasciano aperta la richiesta delle viste mancanti. Una foto di verifica resta fuori dal catalogo.
 
@@ -46,7 +46,7 @@ Se in alto compare **Errore di lettura**, premilo per vedere il messaggio comple
 
 ### Una passeggiata per il confronto
 
-In **Fotografa → Strada** scegli **Riserva la passeggiata alla verifica** prima del primo scatto. Ripeti la scelta per ogni serie della seconda uscita, anche se cambi lato della via.
+In **Fotografa → Uso delle foto** scegli **Riserva la passeggiata alla verifica** prima del primo scatto. Ripeti la scelta per ogni serie della seconda uscita, anche se cambi lato della via.
 
 In **Foto** la Regia mostra prima gli invii ordinari. Per le passeggiate di verifica vedi solo luogo, data, codice e numero di foto. Completa le correzioni, salva le viste del gioco e solo allora scegli **Mostra** per quella serie. Se usi il confronto per correggere ancora il gioco, serviranno foto nuove per giudicare la correzione.
 

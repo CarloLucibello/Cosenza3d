@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { random, type Ground, type Obstacle } from '../geo.ts'
+import { accendi } from '../lampade.ts'
 import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
 import { Kit, offset, type P2, type P3 } from '../places/kit.ts'
 import { centre, dense, sheet, strip, type Plane } from './bilotti.ts'
@@ -170,6 +171,7 @@ export function arredo(k: Kit, ground: Ground, h: Plane, obstacles: Obstacle[], 
   for (const [x, z, hh] of [[-556.8, -1386, 10], [-559.4, -1410, 10], [-565.2, -1433, 9], [-609, -1405, 9], [-610, -1440, 9]]) {
     k.walls('steel', [[x - 0.14, z - 0.14], [x + 0.14, z - 0.14], [x + 0.14, z + 0.14], [x - 0.14, z + 0.14]], h(x, z), h(x, z) + hh)
     k.walls('steel', [[x - 0.5, z - 0.14], [x + 0.5, z - 0.14], [x + 0.5, z + 0.14], [x - 0.5, z + 0.14]], h(x, z) + hh, h(x, z) + hh + 0.3)
+    accendi('street', [x, h(x, z) + hh, z], { radius: 40, tint: 'white' })
     obstacles.push({ ring: [[x - 0.2, z - 0.2], [x + 0.2, z - 0.2], [x + 0.2, z + 0.2], [x - 0.2, z + 0.2]], top: h(x, z) + hh + 0.4 })
   }
 

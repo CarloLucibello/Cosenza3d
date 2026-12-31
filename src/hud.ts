@@ -11,8 +11,9 @@ import { type AddressBook, openAddresses } from './indirizzi.ts'
 import { devicePosition } from './site/gps.ts'
 import { photoHref, poseView } from './site/links.ts'
 import { publicSite } from './site/indirizzo.ts'
-import { clockTime, daytime } from './sun.ts'
+import { clockTime, daytime, hourOf, moments, phaseAt } from './sun.ts'
 import { showResults } from './prestazioni.ts'
+import { showReport } from './segnalazione.ts'
 import { tutorial } from './tutorial.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
@@ -52,7 +53,7 @@ const walkHelp='<p>Scegli <b>A piedi</b> per scendere a terra. Segui la linea ve
   (appIos?'':'<p>Se sei a Cosenza, apri la mappa e scegli <b>Localizzami a piedi</b> per partire da dove sei. Il gioco legge la posizione una sola volta. Per fotografare il luogo, scegli <b>Pausa → Fotografa qui</b>.</p>')
 const touchHelp = '<p>Con la leva sinistra ti muovi e, spingendola oltre il bordo, acceleri. Con la destra ruoti e, in volo, sali e scendi.</p>'+
   '<p>In volo la vista si inclina verso il basso quando sali e si rialza quando scendi. Trascina un dito sul paesaggio per correggerla. A piedi inclini lo sguardo con la leva destra.</p>'+
-  walkHelp+'<p>Apri la mappa e tocca un luogo, o un punto qualsiasi, per andarci. Con la casa torni alla confluenza. Con il sole in alto scegli l’ora del giorno.</p>'
+  walkHelp+'<p>Apri la mappa e tocca un luogo, o un punto qualsiasi, per andarci. Con la casa torni alla confluenza. Con il sole in alto scegli l’ora: alba, tramonto e notte sono a un tocco.</p>'
 const help = '<p>Trascina sulla scena per guardarti intorno. Usa la rotella per inclinare la camera.</p><p>Apri la mappa e fai clic su un luogo, o su un punto qualsiasi, per andarci.</p>'+walkHelp+
   table.map(([label,keys])=>'<div class="line"><span>'+label+'</span><span>'+keys.split(' ').map(k=>'<kbd>'+k+'</kbd>').join('')+'</span></div>').join('')
 const credits=`
@@ -62,12 +63,13 @@ const credits=`
   <p>Colori dei tetti, alberi, suolo e stalli ricavati dall’<a href="https://geoportale.agea.gov.it/">ortofoto AGEA 2024</a>, © AGEA · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="${appIos?publicSite+'crediti.html':'./crediti.html'}">Fonti e crediti completi</a> · Three.js · Manrope · IBM Plex Mono</p>
   ${appIos?`<p><a href="${publicSite}privacy.html#app-ios">Privacy dell’app</a></p>`:''}`
-type Page='pause'|'help'|'map'|'info'|'results'
+type Page='pause'|'help'|'map'|'info'|'results'|'report'
 
 export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose)=>void,
-  startHour:number,setTime:(hour:number)=>void) {
+  startHour:number,setTime:(hour:number)=>void,capture:()=>string|null,day?:string) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
+  const close=el<HTMLButtonElement>('close')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
   const touch=matchMedia('(pointer:coarse)')
   const lesson=tutorial(()=>!!flight.walker,touch)
@@ -162,13 +164,44 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   }
   const slider=el<HTMLInputElement>('hour'), hours=el('daytime')
   Object.assign(slider,{min:daytime.from,max:daytime.to,step:daytime.step,value:startHour})
+  const times=moments(day), choices=times.map(({name,hour})=>{
+    const button=document.createElement('button')
+    button.type='button'
+    button.textContent=name
+    button.onclick=()=>glide(hour)
+    return button
+  })
+  el('moments').append(...choices)
+  // The strip under the clock: night, dawn, day, sunset, night.
+  const shades:[string,number,boolean][]=[['#131f40',-12,true],['#6d5a86',-4,true],['#f2a25c',1,true],['#8fc4e8',14,true],['#8fc4e8',14,false],['#f28d4b',1,false],['#7a4f7d',-4,false],['#131f40',-12,false]]
+  el('phases').style.background=`linear-gradient(90deg,${shades.map(([shade,height,morning])=>`${shade} ${(hourOf(height,morning,day)/.24).toFixed(1)}%`)})`
   function showHour() {
-    const value=clockTime(Number(slider.value))
+    const hour=Number(slider.value), value=clockTime(hour), phase=phaseAt(hour,day)
     text('clock',value)
-    slider.setAttribute('aria-valuetext',value)
+    slider.setAttribute('aria-valuetext',value+', '+phase.toLowerCase())
+    choices.forEach((button,i)=>button.setAttribute('aria-pressed',String(times[i].name===phase)))
+    const icon=phase==='Notte'?'#i-moon':'#i-sun', use=el('sun').querySelector('use')!
+    if (use.getAttribute('href')!==icon) use.setAttribute('href',icon)
+  }
+  function changeHour(hour:number) {
+    slider.value=String(hour)
+    showHour()
+    setTime(Number(slider.value))
+  }
+  let gliding=0
+  /** The hours run past on the way to the one that was asked for. */
+  function glide(to:number) {
+    cancelAnimationFrame(gliding)
+    const from=Number(slider.value), start=performance.now(), length=matchMedia('(prefers-reduced-motion:reduce)').matches?0:500+140*Math.abs(to-from)
+    const step=(now:number)=>{
+      const t=length?Math.min(1,Math.max(0,now-start)/length):1
+      changeHour(from+(to-from)*t*t*(3-2*t))
+      if (t<1) gliding=requestAnimationFrame(step)
+    }
+    gliding=requestAnimationFrame(step)
   }
   showHour()
-  slider.oninput=()=>{ showHour(); setTime(Number(slider.value)) }
+  slider.oninput=()=>{ cancelAnimationFrame(gliding); showHour(); setTime(Number(slider.value)) }
   // The arrow keys go back to the camera once the pointer lets go.
   slider.onpointerup=()=>slider.blur()
   function toggleHours(show=hours.hidden) {
@@ -211,12 +244,13 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   })
   function open(page:Page) {
     input.clear()
-    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:(touch.matches?'Tocca':'Clicca')+' dove vuoi andare',info:'Fonti e crediti',results:'Prestazioni in volo'}
+    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:(touch.matches?'Tocca':'Clicca')+' dove vuoi andare',info:'Fonti e crediti',results:'Prestazioni in volo',report:'Segnala un problema'}
     text('title',heading[page])
     const body=el('content')
     el('version').hidden=page!=='pause'
     dialog.classList.toggle('atlas',page==='map')
     dialog.classList.toggle('results',page==='results')
+    dialog.classList.toggle('report',page==='report')
     body.replaceChildren()
     let actions=body
     const action=(icon:string,label:string,cb:()=>void,meta='')=>{
@@ -227,7 +261,10 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       actions.appendChild(b)
     }
     if (page==='pause') {
-      if (!appIos) action('camera','Fotografa qui',()=>location.assign(photoHref({view:poseView(flight.pose)})))
+      if (!appIos) {
+        action('camera','Fotografa qui',()=>location.assign(photoHref({view:poseView(flight.pose)})))
+        action('report','Segnala un problema',()=>open('report'))
+      }
       action('home','Torna alla partenza',home,'R')
       action('map','Mappa e punti di partenza',()=>open('map'),'M')
       action('keys','Comandi',()=>open('help'),'?')
@@ -235,6 +272,10 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       action('info','Fonti e crediti',()=>open('info'))
       if (appIos) action('info','Apri il sito',()=>window.open(publicSite,'_blank','noopener'))
       else action('info','Torna al sito',()=>location.assign('./index.html?sito'))
+    } else if (page==='report') {
+      const pose=flight.pose, walking=!!flight.walker
+      showReport(body,{vista:poseView(pose),a_piedi:walking,luogo:locationName(pose,walking)},capture(),sending=>{ close.disabled=sending })
+      close.focus({preventScroll:true})
     } else if (page==='results' && samples?.length) {
       showResults(body,samples,sizes,duration)
       action('speed','Ripeti la prova',measure)
@@ -388,16 +429,22 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   el('stop-test').onclick=()=>{ input.clear(); endMeasure() }
   el('walk').onclick=changeMode
   el('home').onclick=home
-  el('close').onclick=el('resume').onclick=()=>dialog.close()
-  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-  dialog.onclose=()=>(document.activeElement as HTMLElement)?.blur()
+  close.onclick=el('resume').onclick=()=>dialog.close()
+  dialog.onclick=e=>{ if (e.target===dialog && !dialog.classList.contains('report')) dialog.close() }
+  dialog.oncancel=e=>{ if (close.disabled) e.preventDefault() }
+  dialog.onclose=()=>{
+    if (dialog.open) return
+    if (dialog.classList.contains('report')) el('content').replaceChildren()
+    const focused=document.activeElement as HTMLElement|null
+    focused?.blur()
+  }
   document.addEventListener('pointerup',e=>{
     if ((e.target as Element).closest('button')) (document.activeElement as HTMLElement)?.blur()
   })
   window.addEventListener('keydown',e=>{
     if (rotate.open || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
     if (dialog.open) {
-      if (e.code==='KeyP' || e.code==='KeyM' || e.key==='?') dialog.close()
+      if (!dialog.classList.contains('report') && (e.code==='KeyP' || e.code==='KeyM' || e.key==='?')) dialog.close()
       return
     }
     if (e.code==='Escape' && !hours.hidden) { e.preventDefault(); toggleHours(false); return }

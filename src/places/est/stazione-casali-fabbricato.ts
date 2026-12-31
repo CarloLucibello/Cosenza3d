@@ -1,4 +1,5 @@
 import type { Ground } from '../../geo.ts'
+import { accendi } from '../../lampade.ts'
 import { frame, offset, type P2, type P3 } from '../kit.ts'
 import { lines } from './stazione-casali-binari.ts'
 import { azimuth, door, half, hall, lerp, local, panel, post, rise, side, slab, smooth, up, window, type Site } from './stazione-casali-comune.ts'
@@ -125,6 +126,7 @@ export function platforms(s: Site) {
     const p = f.p2(u, islandLine(u)), y = ground(...p) + rise
     post(s, 'white', p, .2, y - .1, y + 7.2)
     head(p, y + 7.2)
+    accendi('street', [p[0], y + 7.1, p[1]])
   }
 }
 

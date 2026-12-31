@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import type { Levels } from './blocchi/flusso.ts'
-import { haze, hazeShader, sunward } from './foschia.ts'
+import { glowward, haze, hazeShader, night } from './foschia.ts'
 import { shadows, type Shade } from './ombre.ts'
 
 const view=/* glsl */`
@@ -179,14 +179,20 @@ const finish=/* glsl */`
   uniform sampler2D frame;
   uniform mat4 viewToWorld;
   uniform vec3 sun;
-  uniform float seconds;
+  uniform float seconds, night;
   ${hazeShader}
 
   // Contrast around middle grey, on the luminance so that colours keep their tint, then a shoulder that reaches white only in full sun.
   vec3 expose(vec3 rgb) {
-    vec3 light=max(vec3(0.),rgb-.003);
+    if (night>0.) {
+      // The camera opens up. In the dark the eye loses the colours and leans to blue.
+      rgb*=1.+.28*night;
+      float dim=dot(rgb,vec3(.2126,.7152,.0722));
+      rgb=mix(rgb,dim*vec3(.56,.98,1.7),.62*night*(1.-smoothstep(.012,.1,dim)));
+    }
+    vec3 light=max(vec3(0.),rgb-mix(.003,.0008,night));
     float grey=max(dot(light,vec3(.2126,.7152,.0722)),1e-4);
-    light*=1.05*pow(grey*1.05/.18,.22);
+    light*=1.05*pow(grey*1.05/.18,mix(.22,.14,night));
     vec3 shoulder=max(light-.6,0.);
     return min(light,vec3(.6))+.4*shoulder/(shoulder+.5);
   }
@@ -333,7 +339,7 @@ export function photograph(renderer:THREE.WebGLRenderer,camera:THREE.Perspective
   if (ao) (ao.blur.material as THREE.ShaderMaterial).uniforms.mask.value=ao.target.texture
   const quad=pass(finish,ao?{FILTER_AO:1}:{TAPS:24,REFLECTIONS:1},{
     frame:{value:target.texture},mask:{value:ao?.smooth.texture},
-    viewToWorld:{value:camera.matrixWorld},sun:{value:sunward},seconds:clock,...haze
+    viewToWorld:{value:camera.matrixWorld},sun:{value:glowward},seconds:clock,night,...haze
   })
   const screen=new THREE.Camera()
   const cast=shadows(renderer,mobile)

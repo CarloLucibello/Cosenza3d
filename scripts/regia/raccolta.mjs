@@ -79,6 +79,7 @@ export function apriRaccolta(config, deposito) {
     approvaCatalogo: async ({ id, stato }, soggetto, viste, recupera = false) =>
       chiama('/rest/v1/rpc/approva_catalogo', { scheda: id, atteso: stato, soggetto, viste, recupera }, await token()),
     originale: foto => scarica(foto, 'originale'),
+    cattura: async id => Buffer.from((await contributi('/revisione/cattura', { id })).jpeg, 'base64'),
     /** The review copy of a photo, kept locally with the data of its shot. */
     async anteprima(contributo, foto) {
       const cartella = deposito.cartellaDi(contributo), file = resolve(cartella, foto + '.jpg'), scheda = resolve(cartella, foto + '.json')

@@ -56,6 +56,7 @@ export function terraces(b: Batch, ground: Ground, solid: Solid, toWorld: (p: Po
 
 /** Loop arms and pendant shades on the uphill side of the cobbled approach. */
 export function lamps(b: Batch, ground: Ground, solid: Solid) {
+  const lights: Vec[] = []
   for (const z of [50, 33, 16, -1, -18]) {
     const x = 41.4 + (z - 47.5) * 5 / 57.1 - 4.65, y = ground(x, z)
     const pole = 0xd5d4cb, shade = 0x606460
@@ -65,5 +66,7 @@ export function lamps(b: Batch, ground: Ground, solid: Solid) {
     b.mesh('plain', shade, new THREE.CylinderGeometry(.09, .24, .21, 8).translate(x + .73, y + 3.94, z))
     b.mesh('plain', 0xe9e9d8, new THREE.SphereGeometry(.18, 8, 4).scale(1, .6, 1).translate(x + .73, y + 3.83, z))
     solid(rect(x - .1, x + .1, z - .1, z + .1), y + 5.78)
+    lights.push([x + .73, y + 3.8, z])
   }
+  return lights
 }

@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { Ground, Obstacle } from '../../geo.ts'
+import { riflettori } from '../../lampade.ts'
 import { facciata, intaglio } from '../facciata.ts'
 import { Kit, frame, offset, paint, type Frame, type P2, type P3 } from '../kit.ts'
 
@@ -105,6 +106,7 @@ export default {
       k.face('trim', [0, 1, 0], lift(a), lift(b), lift(d), lift(e))
     }
     const front = wall(f, [0, -7], [0, 6.2], [-1, 0]), mid = c + 7
+    riflettori([f.p2(-3, -7), f.p2(-3, 6.2)], ground, { step: 5, radius: 7 })
     k.add('trim', new THREE.BoxGeometry(0.12, 1.1, 0.12), f.matrix(0.3, ridge + 1.3, c))
     k.add('trim', new THREE.BoxGeometry(0.6, 0.12, 0.12), f.matrix(0.3, ridge + 1.5, c))
 

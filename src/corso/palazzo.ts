@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { box, down, makeBatch, outline, quad, signedArea, tileUV, tri, up, type Batch, type Vec } from '../buildings.ts'
 import { dist, random, type Ground, type Obstacle, type Point } from '../geo.ts'
-import { surface, weather } from '../materials.ts'
+import { litOrder, litPanes, surface, weather } from '../materials.ts'
 import { poster } from '../places/ovest/insegne.ts'
 import { freeAfterUpload } from '../telefono.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane } from '../roofs.ts'
@@ -859,8 +859,8 @@ function material(name:keyof Skin,aged:boolean) {
     :name==='bilotti'?new THREE.MeshLambertMaterial({...common,map:localPhoto('bilotti-ceramica')})
     :name==='kennedy'?new THREE.MeshLambertMaterial({...common,map:cladding()})
     :name==='roofs'?weather(new THREE.MeshLambertMaterial({...common,map:surface('roof')}),'tiles')
-    :name==='vetrine'?new THREE.MeshPhongMaterial({...common,map:vetrine(),alphaTest:.45,specular:0x3a444b,shininess:60})
-    :name==='glass'?new THREE.MeshPhongMaterial({...common,specular:0x8fa6b5,shininess:70})
+    :name==='vetrine'?litPanes(new THREE.MeshPhongMaterial({...common,map:vetrine(),alphaTest:.45,specular:0x3a444b,shininess:60}),true)
+    :name==='glass'?litPanes(new THREE.MeshPhongMaterial({...common,specular:0x8fa6b5,shininess:70}),false)
     :name==='rails'?new THREE.MeshLambertMaterial({...common,map:lattice(),transparent:true,depthWrite:false})
     :new THREE.MeshLambertMaterial(common)
   materials.set(key,made)
@@ -964,7 +964,9 @@ export function facadeGroup(mason:Mason,mobile:boolean,aged:boolean,far=mobile?2
       continue
     }
     const data=name==='rails'?{zone,range:mobile?150:520}:name==='details' || name==='glass' || name==='clad' || name==='kennedy' || name==='bilotti' || name==='vetrine'?{zone,range:far}:name==='voids'?{zone,beyond:far}:{}
-    place(name,build([batch]),data,name!=='rails' && name!=='glass' && name!=='voids' && name!=='vetrine')
+    const geo=build([batch])
+    if (name==='glass' || name==='vetrine') litOrder(batch.positions,geo.getAttribute('color') as THREE.BufferAttribute,name==='vetrine')
+    place(name,geo,data,name!=='rails' && name!=='glass' && name!=='voids' && name!=='vetrine')
   }
   if (mason.finish) {
     mason.finish.userData={zone,range:far}
