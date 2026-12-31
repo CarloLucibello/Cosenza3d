@@ -20,6 +20,7 @@ La città copre circa 23,1 km²: centro storico, Corso Mazzini, Città 2000, via
 | Scendere a piedi o tornare in volo | T | Pedone o drone |
 | Aprire la mappa | M | Tocca la minimappa |
 | Cambiare l’ora | O, poi ← → | Sole in alto a destra |
+| Contribuire con fotografie | Invia foto | Invia foto |
 | Tornare alla partenza | R | Casa |
 | Pausa | P | Pausa in alto a destra |
 

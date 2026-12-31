@@ -184,10 +184,27 @@ async function fullscreenGame(options) {
     await page.waitForURL(/gioca\.html$/)
     await gameReady(page)
     assert.ok(await page.evaluate(() => !document.fullscreenElement))
-    await press(page.locator('#pause'))
-    await press(page.getByRole('button', { name: 'Fotografa qui', exact: true }))
+    if (options.hasTouch) {
+      await press(page.locator('#walk'))
+      await press(page.getByRole('button', { name: 'Invia foto', exact: true }))
+    } else {
+      await press(page.locator('#pause'))
+      await press(page.getByRole('button', { name: 'Fotografa qui', exact: true }))
+    }
     await page.waitForURL(uri => uri.pathname.endsWith('/fotografa.html') && uri.searchParams.has('view'))
     await page.locator('#photo-map[data-ready]').waitFor()
+    if (options.hasTouch) await page.setViewportSize({ width: 390, height: 844 })
+    await noOverflow(page)
+    if (options.hasTouch) await press(link(page, 'Torna al gioco'))
+    else await page.goBack()
+    await gameReady(page)
+    if (options.hasTouch) {
+      await page.locator('#rotate[open]').waitFor()
+      await page.setViewportSize(options.viewport)
+      await page.locator('#rotate').waitFor({ state: 'hidden' })
+      await page.locator('#hud.walking').waitFor()
+    }
+    assert.ok(await page.locator('#panel').isHidden())
   } finally {
     await context.close()
   }
@@ -197,6 +214,7 @@ async function photoWalk(page, mobile) {
   await page.context().clearPermissions()
   await page.goto(new URL('fotografa.html', url).href)
   await page.locator('#photo-map[data-ready]').waitFor()
+  assert.equal(await link(page, 'Gioca').getAttribute('href'), './gioca.html')
   assert.equal(await page.getByRole('group', { name: 'Modo di scatto' }).count(), 0)
   const tips = await page.locator('#photo-tips').innerText()
   assert.match(tips, /palazzo.*portone al\stetto/)

@@ -560,29 +560,45 @@ async function locate(page) {
 }
 
 async function photographHere(page) {
+  await page.evaluate(()=>window.sim.visit(37))
+  await page.evaluate(()=>{
+    const flight=window.sim.flight, {x,z}=flight.pose
+    flight.pose.y=Math.max(flight.floor(x,z)+2.5,flight.obstacle(x,z)+1.5)
+  })
+  await page.keyboard.press('l')
+  const hour=await page.locator('#clock').textContent()
   for (const walking of [false, true]) {
     if (walking) {
       await locate(page)
       await page.evaluate(()=>{ window.sim.flight.pose.pitch=54; window.sim.flight.pose.heading=-37 })
+      await page.keyboard.down('w')
+      await page.waitForFunction(()=>window.sim.flight.walker.distance>1)
+      await page.keyboard.up('w')
+      await page.click('#pause')
     }
-    await page.click('#pause')
     const snapshot=await pose(page)
-    const target=new URL(page.url())
-    await page.getByRole('button',{name:'Fotografa qui'}).click()
+    const distance=await page.evaluate(()=>window.sim.flight.walker?.distance)
+    await page.getByRole('button',{name:walking?'Fotografa qui':'Invia foto',exact:true}).click()
     await page.waitForURL(/fotografa\.html/)
     await page.locator('#photo-map[data-ready]').waitFor()
     const query=new URL(page.url()).searchParams
     assert.deepEqual(query.get('view').split(',').map(Number),[snapshot.x,snapshot.y,snapshot.z,snapshot.heading,snapshot.pitch])
-    target.searchParams.set('view',query.get('view'))
-    target.searchParams.set('check','1')
-    if (walking) target.searchParams.set('piedi','1')
-    await page.goto(target.href)
+    assert.equal(query.has('piedi'),walking)
+    assert.equal(query.get('ora'),hour)
+    if (walking) await page.reload()
+    await page.getByRole('link',{name:'Torna al gioco'}).click()
+    await page.waitForURL(/gioca\.html/)
     await ready(page)
     assert.equal(await page.evaluate(()=>!!window.sim.flight.walker),walking)
     assert.deepEqual(await pose(page),snapshot)
+    assert.equal(await page.evaluate(()=>window.sim.flight.walker?.distance),distance)
+    assert.equal(await page.locator('#clock').textContent(),hour)
+    assert.equal(await page.locator('#pins').getAttribute('aria-pressed'),'false')
+    assert.ok(await page.locator('#panel').isHidden())
   }
   await page.evaluate(()=>window.sim.visit(0))
-  console.log('Fotografa qui OK · vista conservata in volo e a piedi')
+  await page.keyboard.press('l')
+  console.log('Invia foto OK · ritorno in volo e a piedi con vista, ora, etichette e distanza')
 }
 
 async function mobileResults(page) {
@@ -833,7 +849,7 @@ async function mobile(phone) {
   assert.ok((await pose(page)).x<-2600)
   await page.tap('#home')
   await shot(page,'compatto')
-  const unreachable=()=>page.locator(':is(.stick,#walk,#home,#pause,#mini,#pins,#sun,#full,#tip-close,#tutorial-start):visible').evaluateAll(nodes=>nodes.filter(el=>{
+  const unreachable=()=>page.locator(':is(.stick,#walk,#home,#pause,#mini,#pins,#sun,#full,#contribute,#tip-close,#tutorial-start):visible').evaluateAll(nodes=>nodes.filter(el=>{
     const r=el.getBoundingClientRect()
     return r.left<0 || r.right>innerWidth || r.top<0 || r.bottom>innerHeight ||
       !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))

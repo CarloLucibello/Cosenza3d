@@ -322,6 +322,38 @@ async function draftsAcrossTabs(options) {
   } finally { await context.close() }
 }
 
+async function photoLogin(options) {
+  const { context, errors, page } = await open(options)
+  try {
+    const view = '-578,245,-1405,30,-5'
+    await ready(page, options.hasTouch ? '#ios=1&view=' + view : '?view=' + view + '&piedi=1&ora=21:30')
+    const photos = page.url()
+    const back = page.getByRole('link', { name: 'Torna al gioco' })
+    const href = await back.getAttribute('href')
+    if (options.hasTouch) assert.equal(href, 'cosenza3d://gioco')
+    else {
+      const target = new URL(href, site)
+      assert.equal(target.pathname, '/gioca.html')
+      assert.deepEqual(Object.fromEntries(target.searchParams), { view, piedi: '1', ora: '21:30' })
+    }
+    await page.locator('#gallery').setInputFiles(await pictures(page, ['']))
+    await waitText(page, '#capture-title', 'Dove hai scattato?')
+    await tapBuilding(page, options)
+    await page.locator('#send').click()
+    await page.waitForURL(new URL('account.html?foto', site).href)
+    await page.locator('#account-login').waitFor()
+    await login(page, owner)
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForURL(photos)
+    await waitText(page, '#send', 'Invia 1 foto')
+    await acceptPhotos(page)
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0001')
+    assert.equal(await back.getAttribute('href'), href)
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
 async function gallerySeries(options) {
   const { context, errors, page } = await open(options)
   const tap = () => tapBuilding(page, options)
@@ -896,6 +928,7 @@ try {
   // The pointer is the only difference between the two, and it matters for the map and the camera.
   for (const options of [desktop, phone]) {
     await coverage(options)
+    await photoLogin(options)
     await sending(options)
     await gallerySeries(options)
     await requests(options)

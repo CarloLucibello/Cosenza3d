@@ -112,12 +112,16 @@ export class Flight {
   get floor() { return this.airspace.floor }
   get obstacle() { return this.airspace.obstacle }
 
-  reset(start:number|Pose=departure,route:Route='centro') {
+  private minimumAltitude(x:number,z:number) {
+    return Math.max(this.floor(x,z)+2.5,this.obstacle(x,z)+1.5)
+  }
+
+  reset(start:number|Pose=departure,route:Route='centro',extraHeight=.5) {
     this.walker=null
     this.route=route
     this.pose=typeof start==='number'?tourPose(start,route):{...start}
     const p=this.pose
-    p.y=Math.max(p.y, this.floor(p.x,p.z)+3, this.obstacle(p.x,p.z)+2)
+    p.y=Math.max(p.y,this.minimumAltitude(p.x,p.z)+extraHeight)
     this.stop()
   }
 
@@ -169,7 +173,7 @@ export class Flight {
     for (let t=0;t<seconds;t+=.05) {
       const p=tourPose(at+t,route), left=1-smooth(t/seconds)
       const x=p.x+left*(here.x-there.x), y=p.y+left*(here.y-there.y), z=p.z+left*(here.z-there.z)
-      if (y<Math.max(this.floor(x,z)+2.5,this.obstacle(x,z)+1.5)-.001) return
+      if (y<this.minimumAltitude(x,z)-.001) return
     }
     this.detour.ease(here,there)
     this.detour.glide(here,there,seconds)
@@ -244,7 +248,7 @@ export class Flight {
       }
       if (pass(p.x,z)) p.z=z
       else { this.vz=0; this.warning='Ostacolo · Prendi quota' }
-      const min=Math.max(this.floor(p.x,p.z)+2.5,this.obstacle(p.x,p.z)+1.5)
+      const min=this.minimumAltitude(p.x,p.z)
       const y=p.y+this.vy*h, from=Math.max(p.y,min)
       p.y=clamp(y,min,550)
       if (this.lean) this.follow(from,p.y)
