@@ -58,18 +58,21 @@ Aggiungi i parametri all’indirizzo di `gioca.html`.
 | `?ora=17:30` | Sceglie l’ora. Con `&giorno=2026-03-08` il sole è quello di un’altra data |
 | `?introduzione` | Mostra di nuovo il drone da fuori |
 
+## Segnalare un problema
+
+Nel gioco sul sito, apri **Pausa → Segnala un problema**, scrivi che cosa è successo e premi **Invia segnalazione**. Il gioco allega la cattura della visuale corrente e mostra un codice di conferma. Puoi inviare senza account. [Informativa](../privacy.html)
+
 ## Fotografare la città
 
 [Fotografa la città](https://carlolucibello.github.io/cosenza3d-play/fotografa.html) raccoglie foto per ricostruire palazzi e strade. **Pausa → Fotografa qui** apre la pagina sul punto in cui sei. Puoi iniziare senza account. Per inviare accedi con un codice email o, dove attivo, con Google o Facebook.
 
-- **Libera** parte con uno scatto.
-- **Palazzo** ti guida in quattro viste: da sinistra, di fronte, da destra e vicino al piano terra.
-- **Strada** propone una passeggiata di 100 m. Con un buon segnale GPS il telefono scatta mentre ti sposti.
-- **Carica dalla galleria** raggruppa le foto per data, ora e luogo.
+Tocca **Fotografa** e scatta. Basta una foto. Per un’altra angolazione scegli **Aggiungi uno scatto**. Se hai già le foto, **Carica dalla galleria** le raggruppa per data, ora e luogo.
 
-Evita volti, targhe e interni privati, e agli attraversamenti abbassa il telefono. Tocca la legenda sotto la mappa per sapere che cosa significano i colori. La bozza resta nel browser per sette giorni.
+Per un palazzo riprendi la facciata intera, dal portone al tetto, di fronte e di lato. Per una via o una piazza scatta da più punti e includi uno stesso edificio in due foto consecutive. Evita volti, targhe e interni privati.
 
-In **I miei contributi** segui la revisione delle serie inviate. Le nuove foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). Una foto ogni otto, o tutta la passeggiata se scegli **Riserva la passeggiata alla verifica**, serve solo al confronto con il gioco e resta privata. [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
+Tocca la legenda per capire i colori della mappa. Se manca la posizione, tocca la sagoma di un palazzo visibile nelle foto. La bozza resta nel browser per sette giorni. In **I miei contributi** segui la revisione delle serie inviate.
+
+Le foto ordinarie sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/deed.it). Ogni ottava foto resta privata per il confronto con il gioco. Per riservare l’intera serie apri **Uso delle foto** prima del primo scatto. [Come riprendere](riprese.md) · [Invio e revisione](raccolta.md#serie-fotografiche)
 
 ## Che cosa è reale
 

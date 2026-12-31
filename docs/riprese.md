@@ -4,12 +4,12 @@ Usa la mappa di [Fotografa la città](../fotografa.html) per scegliere il luogo 
 
 ## Sul posto
 
-Con [Fotografa la città](../fotografa.html) puoi partire da un solo scatto, seguire i suggerimenti per un palazzo o riprendere una strada. Il sistema tiene da parte uno scatto ogni otto per la verifica del modello. Fotografa dal marciapiede e abbassa il telefono agli attraversamenti.
+Con **Fotografa** fai una foto alla volta. Per continuare la serie scegli **Aggiungi uno scatto**. Il sistema tiene da parte uno scatto ogni otto per la verifica del modello. Fotografa dal marciapiede e abbassa il telefono agli attraversamenti.
 
 1. Fotografa prima tutto il fronte con luce diffusa. Includi base e tetto. Riprendi da entrambe le estremità per mostrare fianchi, rientri e sottobalconi.
 2. Usa la stessa ottica (1× sul telefono), senza zoom digitale e con esposizione stabile. Cammina lungo la facciata, facendo piccoli passi. Se nell’inquadratura entrano 5 m di muro, spostati di circa 1–1,25 m fra due foto. Mira al 75–80% di sovrapposizione sia nella serie generale sia nelle riprese ravvicinate.
 3. Per un portone, un portico o una scala, riprendi prima il contesto, poi i particolari da più angoli. Mantieni elementi comuni fra le viste larghe e le viste vicine per poterle allineare. Se un veicolo o un albero copre un punto, cerca un’inquadratura alternativa.
-4. Se puoi, misura una lunghezza riconoscibile, con estremi visibili, unità e metodo. Per esempio, «distanza fra i due stipiti interni all’altezza della soglia, 2,42 m con metro a nastro». Scrivila nel campo della misura, quando c’è. Segna a parte le stime.
+4. Per una via o una piazza parti da una vista d’insieme, poi cambia punto di ripresa. Includi un edificio della foto precedente per collegare le viste.
 5. Scatta alcune viste complete in più da posizioni diverse. Evita volti, targhe e interni privati. Dalla galleria scegli gli originali, non le copie ricevute da WhatsApp.
 
 ## Prime riprese a Cosenza
@@ -24,7 +24,7 @@ Con [Fotografa la città](../fotografa.html) puoi partire da un solo scatto, seg
 ## Consegnare le foto
 
 - Apri [Fotografa la città](../fotografa.html) dal sito oppure scegli **Pausa → Fotografa qui** dal gioco. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
-- Se il browser non conosce la posizione, scegli il palazzo sulla mappa una volta per serie.
+- Se il browser non conosce la posizione, scegli sulla mappa un palazzo visibile nella serie.
 - Inviando confermi di avere almeno 18 anni e di aver scattato le foto. Il nome per i crediti è quello del profilo. Originali e coordinate GPS restano privati. [Informativa](../privacy.html)
 - Una bozza contiene al massimo 60 foto e 600 MB e resta nel browser per sette giorni. Per riprendere un invio interrotto apri **Riprendi invio** dallo stesso browser.
 

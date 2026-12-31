@@ -13,6 +13,7 @@ import { photoHref, poseView } from './site/links.ts'
 import { publicSite } from './site/indirizzo.ts'
 import { clockTime, daytime, hourOf, moments, phaseAt } from './sun.ts'
 import { showResults } from './prestazioni.ts'
+import { showReport } from './segnalazione.ts'
 import { tutorial } from './tutorial.ts'
 
 export const el=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
@@ -62,12 +63,13 @@ const credits=`
   <p>Colori dei tetti, alberi, suolo e stalli ricavati dall’<a href="https://geoportale.agea.gov.it/">ortofoto AGEA 2024</a>, © AGEA · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
   <p><a href="${appIos?publicSite+'crediti.html':'./crediti.html'}">Fonti e crediti completi</a> · Three.js · Manrope · IBM Plex Mono</p>
   ${appIos?`<p><a href="${publicSite}privacy.html#app-ios">Privacy dell’app</a></p>`:''}`
-type Page='pause'|'help'|'map'|'info'|'results'
+type Page='pause'|'help'|'map'|'info'|'results'|'report'
 
 export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof chart>,go:(start:number|Pose)=>void,
-  startHour:number,setTime:(hour:number)=>void,day?:string) {
+  startHour:number,setTime:(hour:number)=>void,capture:()=>string|null,day?:string) {
   const dialog=el<HTMLDialogElement>('panel'), ui=el('hud')
   const rotate=el<HTMLDialogElement>('rotate')
+  const close=el<HTMLButtonElement>('close')
   const input=controls(el('view'),flight,()=>dialog.open || rotate.open)
   const touch=matchMedia('(pointer:coarse)')
   const lesson=tutorial(()=>!!flight.walker,touch)
@@ -242,12 +244,13 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   })
   function open(page:Page) {
     input.clear()
-    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:(touch.matches?'Tocca':'Clicca')+' dove vuoi andare',info:'Fonti e crediti',results:'Prestazioni in volo'}
+    const heading={pause:flight.walker?'Passeggiata in pausa':'Volo in pausa',help:'Comandi',map:(touch.matches?'Tocca':'Clicca')+' dove vuoi andare',info:'Fonti e crediti',results:'Prestazioni in volo',report:'Segnala un problema'}
     text('title',heading[page])
     const body=el('content')
     el('version').hidden=page!=='pause'
     dialog.classList.toggle('atlas',page==='map')
     dialog.classList.toggle('results',page==='results')
+    dialog.classList.toggle('report',page==='report')
     body.replaceChildren()
     let actions=body
     const action=(icon:string,label:string,cb:()=>void,meta='')=>{
@@ -258,7 +261,10 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       actions.appendChild(b)
     }
     if (page==='pause') {
-      if (!appIos) action('camera','Fotografa qui',()=>location.assign(photoHref({view:poseView(flight.pose)})))
+      if (!appIos) {
+        action('camera','Fotografa qui',()=>location.assign(photoHref({view:poseView(flight.pose)})))
+        action('report','Segnala un problema',()=>open('report'))
+      }
       action('home','Torna alla partenza',home,'R')
       action('map','Mappa e punti di partenza',()=>open('map'),'M')
       action('keys','Comandi',()=>open('help'),'?')
@@ -266,6 +272,10 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
       action('info','Fonti e crediti',()=>open('info'))
       if (appIos) action('info','Apri il sito',()=>window.open(publicSite,'_blank','noopener'))
       else action('info','Torna al sito',()=>location.assign('./index.html?sito'))
+    } else if (page==='report') {
+      const pose=flight.pose, walking=!!flight.walker
+      showReport(body,{vista:poseView(pose),a_piedi:walking,luogo:locationName(pose,walking)},capture(),sending=>{ close.disabled=sending })
+      close.focus({preventScroll:true})
     } else if (page==='results' && samples?.length) {
       showResults(body,samples,sizes,duration)
       action('speed','Ripeti la prova',measure)
@@ -419,16 +429,22 @@ export function hud(flight:Flight,camera:THREE.Camera,map:ReturnType<typeof char
   el('stop-test').onclick=()=>{ input.clear(); endMeasure() }
   el('walk').onclick=changeMode
   el('home').onclick=home
-  el('close').onclick=el('resume').onclick=()=>dialog.close()
-  dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
-  dialog.onclose=()=>(document.activeElement as HTMLElement)?.blur()
+  close.onclick=el('resume').onclick=()=>dialog.close()
+  dialog.onclick=e=>{ if (e.target===dialog && !dialog.classList.contains('report')) dialog.close() }
+  dialog.oncancel=e=>{ if (close.disabled) e.preventDefault() }
+  dialog.onclose=()=>{
+    if (dialog.open) return
+    if (dialog.classList.contains('report')) el('content').replaceChildren()
+    const focused=document.activeElement as HTMLElement|null
+    focused?.blur()
+  }
   document.addEventListener('pointerup',e=>{
     if ((e.target as Element).closest('button')) (document.activeElement as HTMLElement)?.blur()
   })
   window.addEventListener('keydown',e=>{
     if (rotate.open || e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
     if (dialog.open) {
-      if (e.code==='KeyP' || e.code==='KeyM' || e.key==='?') dialog.close()
+      if (!dialog.classList.contains('report') && (e.code==='KeyP' || e.code==='KeyM' || e.key==='?')) dialog.close()
       return
     }
     if (e.code==='Escape' && !hours.hidden) { e.preventDefault(); toggleHours(false); return }

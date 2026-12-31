@@ -36,6 +36,7 @@
       <symbol id="i-climb" viewBox="0 0 100 100"><path d="m43 15 7-7 7 7M43 85l7 7 7-7M8 42v6h6m-5.5 0a7 7 0 1 1 1 8M92 42v6h-6m5.5 0a7 7 0 1 0-1 8"/></symbol>
       <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M4.5 16A1.5 1.5 0 0 1 4 15V5.5A1.5 1.5 0 0 1 5.5 4H15a1.5 1.5 0 0 1 1 .5"/></symbol>
       <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7h4l2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+      <symbol id="i-report" viewBox="0 0 24 24"><path d="M4 20V4m0 1c5-5 10 5 16 0v10c-6 5-11-5-16 0"/></symbol>
     </svg>
     <canvas id="view" aria-label="Vista di Cosenza in prima persona"></canvas>
     <div id="hud" hidden>
@@ -103,6 +104,24 @@
         <button id="resume" class="primary"><svg><use href="#i-play"/></svg>Riprendi il volo</button>
       </div>
     </dialog>
+    <template id="report-template">
+      <form class="report-form">
+        <div>
+          <figure hidden>
+            <figcaption>Visuale allegata</figcaption>
+            <img alt="Cattura della visuale nel gioco">
+          </figure>
+          <p id="report-preview-status" hidden>La segnalazione include il punto di osservazione. La cattura non è disponibile.</p>
+        </div>
+        <div class="report-text">
+          <label for="report-description">Descrivi il problema</label>
+          <textarea id="report-description" rows="3" maxlength="4000" required></textarea>
+          <p>La segnalazione è visibile a chi cura il gioco. <a href="./privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+          <button type="submit" class="primary">Invia segnalazione</button>
+          <p id="report-status" role="status"></p>
+        </div>
+      </form>
+    </template>
     <div id="loading">
       <svg aria-hidden="true"><use href="#i-drone"/></svg>
       <div id="loading-brand">

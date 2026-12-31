@@ -12,16 +12,16 @@ Foto ricevute, muri letti e vie da fotografare si gestiscono dalla [Regia](../re
 
 Per [piazza Loreto e via Misasi](loreto-misasi.md) ci sono due piante numerate, sei foto esaminate e otto viste di partenza del gioco. Nella Regia, cerca la via in **Raccolta** e apri **Prima delle riprese**. Le note indicano dove guardare. Per misurare un fronte servono ancora riprese sul posto.
 
-| Che cosa manca | Modo dell’app | Che cosa si ottiene |
+| Che cosa manca | Come fotografare | Che cosa si ottiene |
 |---|---|---|
-| Un tratto senza foto | **Strada**, su un lato e poi sull’altro, con angoli riconoscibili alle estremità | Punti comuni fra scatti vicini e copertura continua |
-| Parte di un edificio | **Palazzo**, fronte, due scorci e piano terra | Estremi del muro, profondità dei balconi, attacco al suolo |
-| Un dubbio preciso | **Libera**, per esempio «i due negozi fra questi portoni, di giorno» | Conferma recente di un particolare |
-| Un portale, una scalinata | **Rilievo**, 20–60 scatti attorno | Una forma da ricostruire a parte |
+| Un tratto senza foto | Riprendi un lato e poi l’altro, con angoli riconoscibili alle estremità | Punti comuni fra scatti vicini e copertura continua |
+| Parte di un edificio | Riprendi il fronte, due scorci e il piano terra | Estremi del muro, profondità dei balconi, attacco al suolo |
+| Un dubbio preciso | Inquadra il particolare, per esempio i due negozi fra due portoni, di giorno | Conferma recente di un particolare |
+| Un portale, una scalinata | Fai 20–60 scatti da vicino, spostandoti intorno al soggetto | Una forma da ricostruire a parte |
 
 - In strada bastano 2–3 m fra uno scatto e l’altro. Nei vicoli serve un passo più corto, per tenere il [75–80% di sovrapposizione](../riprese.md#sul-posto).
 - Lascia lo zoom a 1×: con la stessa ottica per tutta la serie c’è un’incognita in meno.
-- Per la passeggiata di verifica seleziona **Strada** e attiva **Riserva la passeggiata alla verifica** prima del primo scatto. La serie resta fuori dalle misure, anche quando si riprende la bozza.
+- Per la passeggiata di verifica apri **Uso delle foto** e attiva **Riserva la passeggiata alla verifica** prima del primo scatto. La serie resta fuori dalle misure, anche quando si riprende la bozza.
 
 ## 2. Finire una strada
 

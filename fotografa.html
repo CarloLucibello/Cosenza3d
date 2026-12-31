@@ -39,7 +39,11 @@
       <div class="capture-controls" id="controls">
         <p id="kicker" class="eyebrow">Cosenza · Raccolta fotografica</p>
         <h1 id="capture-title">Fotografa la città</h1>
-        <p id="tip">Inquadra un palazzo, dal portone al tetto.</p>
+        <div id="photo-tips">
+          <p>Inquadra <strong>il palazzo</strong> dal portone al&nbsp;tetto. Scatta di fronte e poi da un lato.</p>
+          <p>Riprendi <strong>vie e piazze</strong> da più punti, con un edificio in comune tra le foto.</p>
+        </div>
+        <p id="tip"></p>
         <div id="place-card" hidden><strong id="place-name"></strong><span id="place-missing"></span><small id="place-approved"></small><small id="place-note"></small><div id="place-sources" hidden></div></div>
         <div id="street-card" hidden><strong>Servono foto in queste vie</strong><div></div></div>
         <p id="capture-status" role="status"></p>
@@ -52,19 +56,8 @@
           </div>
           <div id="strip" aria-label="Foto in ordine di scatto"></div>
           <button type="button" id="same" class="button secondary" hidden>Stesso palazzo per tutte</button>
-          <label id="measure-label" hidden>Misura facoltativa<input id="measure" maxlength="160" placeholder="Es. portale largo 2,40 m"></label>
         </div>
         <button type="button" id="unselect" class="text-link" hidden>Cambia palazzo</button>
-        <div id="modes" role="group" aria-label="Modo di scatto">
-          <button type="button" data-mode="libera" aria-pressed="true">Libera</button>
-          <button type="button" data-mode="palazzo" aria-pressed="false">Palazzo</button>
-          <button type="button" data-mode="strada" aria-pressed="false">Strada</button>
-          <button type="button" data-mode="rilievo" aria-pressed="false" hidden>Rilievo</button>
-        </div>
-        <div id="street-check" hidden>
-          <label class="check"><input type="checkbox" id="reserve-street" aria-describedby="street-check-help"> Riserva la passeggiata alla verifica</label>
-          <p id="street-check-help">Tutti gli scatti serviranno solo per confrontare il gioco con la strada reale. Scegli prima di scattare.</p>
-        </div>
         <div class="capture-actions" id="capture-actions">
           <button id="open-camera" class="button primary" type="button" disabled>
             <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -93,7 +86,16 @@
           <p id="thanks-note"></p>
           <div class="actions"><button type="button" id="again" class="button primary">Fotografa ancora</button><a class="button secondary" href="./account.html">I miei contributi</a></div>
         </section>
-        <div class="capture-foot"><button type="button" id="discard" class="text-link" hidden>Scarta</button><a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy ↗</a></div>
+        <div class="capture-foot">
+          <details id="photo-use" hidden>
+            <summary>Uso delle foto</summary>
+            <p id="ordinary-use">Quando invii una serie, ogni ottava foto resta privata per il confronto con il gioco. Le altre sono condivise con CC0.</p>
+            <label class="check"><input type="checkbox" id="reserve-street" autocomplete="off" aria-describedby="reserve-help"> Riserva la passeggiata alla verifica</label>
+            <p id="reserve-help">Con questa scelta tutte le foto della serie restano private e servono solo al confronto con il gioco.</p>
+          </details>
+          <button type="button" id="discard" class="text-link" hidden>Scarta</button>
+          <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy ↗</a>
+        </div>
       </div>
     </section>
   </main>
@@ -128,11 +130,9 @@
   </dialog>
   <dialog id="camera" aria-label="Fotocamera">
     <video id="finder" playsinline muted autoplay></video>
-    <div class="camera-head"><span id="camera-mode"></span><button type="button" id="stop-camera">Fine</button></div>
+    <div class="camera-head"><span id="camera-count"></span><button type="button" id="stop-camera">Annulla</button></div>
     <div class="camera-bottom">
-      <div id="angles" aria-hidden="true" hidden><span>↖</span><span>↑</span><span>↗</span><span>↓</span></div>
-      <p id="camera-tip" role="status"></p>
-      <progress id="camera-progress" hidden></progress>
+      <p id="camera-tip">Tieni il telefono dritto. Evita volti, targhe e interni privati.</p>
       <button id="shutter" type="button" aria-label="Scatta"></button>
     </div>
   </dialog>

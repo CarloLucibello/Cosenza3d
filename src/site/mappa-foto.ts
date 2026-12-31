@@ -83,7 +83,6 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   let scale = 2, width = 0, height = 0
   let selected: string | undefined
   let here: Point | null = null
-  let progress: number | undefined
   let shown: { place?: Place; sector?: Sector; point?: Point } = {}
   const markerRadius = (count: number) => (scale < .5 ? 4 : 7) + (count > 1 ? 2 : 0)
 
@@ -141,16 +140,6 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       context.lineWidth = 2.8 / scale
       context.strokeStyle = '#135b51'
       context.stroke(target.path)
-      if (progress !== undefined) {
-        const x = (target.left + target.right) / 2, z = (target.top + target.bottom) / 2
-        for (let i = 0; i < 4; i++) {
-          context.beginPath()
-          context.arc(x, z, 15 / scale, (i - 1) * Math.PI / 2 + .09, i * Math.PI / 2 - .09)
-          context.strokeStyle = i < progress ? '#ffcb39' : '#fff'
-          context.lineWidth = 4 / scale
-          context.stroke()
-        }
-      }
     }
     context.restore()
     const screen = ([x, z]: [number, number]) => [(x - left) * scale, (z - top) * scale]
@@ -413,9 +402,8 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       shown = {}
       paint()
     },
-    select(id: string | undefined, count?: number) {
+    select(id: string | undefined) {
       selected = id
-      progress = count
       paint()
     },
     aim(gps: Coordinates | null, bearing: number | null) {
@@ -424,7 +412,7 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       const angle = bearing * Math.PI / 180
       for (let d = 2; d <= 55; d++) {
         const b = hit(point.x + d * Math.sin(angle), point.z - d * Math.cos(angle))
-        if (b) return { id: b.id, distance: d }
+        if (b) return b.id
       }
     },
   }

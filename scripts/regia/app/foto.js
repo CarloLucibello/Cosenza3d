@@ -1,7 +1,7 @@
 import { api, avvisa, conta, h, prova, tasti, vuoto } from './base.js'
 import { creaMappa } from './mappa.js'
 
-const TIPI = { foto: 'Foto', suggerimento: 'Suggerimento', errore: 'Errore', ricostruzione: 'Ricostruzione' }, MODI = { libera: 'Libera', palazzo: 'Palazzo', strada: 'Strada', galleria: 'Dalla galleria', rilievo: 'Rilievo' }
+const TIPI = { foto: 'Foto', suggerimento: 'Suggerimento', errore: 'Errore', ricostruzione: 'Ricostruzione', tecnico: 'Problema di gioco' }, MODI = { libera: 'Libera', palazzo: 'Palazzo', strada: 'Strada', galleria: 'Dalla galleria', rilievo: 'Rilievo' }
 const giorno = new Intl.DateTimeFormat('it-IT', { dateStyle: 'medium', timeStyle: 'short' }), GIOCO = 'https://carlolucibello.github.io/cosenza3d-play/'
 const link = (testo, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, testo)
 const sicuro = v => URL.canParse(v ?? '') && ['http:', 'https:'].includes(new URL(v).protocol)
@@ -224,6 +224,11 @@ export function paginaFoto(ctx) {
       pellicola.append(...c.foto.map((id, i) => h('button', { type: 'button', 'aria-label': 'Foto ' + (i + 1), onclick: () => mostra(i) }, h('img', { src: `/api/contributi/${c.id}/foto/${id}`, alt: '', loading: 'lazy' }))))
       immagine.onerror = () => avvisa('Foto non disponibile. Riprova tra poco.', { errore: true })
       scena.append(immagine, ...c.foto.length > 1 ? [h('div', { class: 'passi' }, pellicola)] : [])
+    } else if (c.cattura) {
+      immagine.alt = 'Cattura della visuale segnalata'
+      immagine.onerror = () => avvisa('Cattura non disponibile. Riprova tra poco.', { errore: true })
+      immagine.src = `/api/contributi/${c.id}/cattura`
+      scena.append(immagine)
     } else scena.append(h('p', { class: 'testo-lungo' }, c.descrizione ?? 'Segnalazione senza testo.'))
 
     const collegamenti = [c.foto.length && originale, c.vista && link('Nel gioco', GIOCO + 'gioca.html?view=' + c.vista + '&hud=0' + (c.a_piedi ? '&piedi' : '')), sicuro(c.fonte) && link('Fonte', c.fonte)].filter(Boolean)
@@ -236,7 +241,7 @@ export function paginaFoto(ctx) {
         h('h1', {}, c.luogo?.split(' · ' + c.edificio)[0] ?? TIPI[c.tipo] ?? 'Contributo'),
         h('div', { class: 'dati' }, c.solo_verifica && h('span', { class: 'occhio' }, 'Solo verifica'),
           ...[c.modo ? MODI[c.modo] : TIPI[c.tipo], c.foto.length && conta(c.foto.length, 'foto', 'foto'), giorno.format(new Date(c.creato_il)), c.credito].filter(Boolean).map(t => h('span', {}, t))),
-        c.foto.length > 0 && c.descrizione && h('p', { class: 'descrizione' }, c.descrizione),
+        (c.foto.length > 0 || c.cattura) && c.descrizione && h('p', { class: 'descrizione' }, c.descrizione),
         c.nota && h('p', { class: 'errore' }, c.nota),
         raccolta.archivio && h('p', { class: 'errore' }, `L’archivio delle foto è pieno al ${raccolta.archivio}%.`),
         collegamenti.length > 0 && h('p', { class: 'collegamenti' }, ...collegamenti),
