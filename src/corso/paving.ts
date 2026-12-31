@@ -4,10 +4,10 @@ import { paved } from '../superfici.ts'
 
 // `band` is a row of single slabs, with joints across it only. `worn` stones differ less from one another and have older joints.
 // `seamless` is concrete with exposed gravel, or asphalt: grain and no joints.
-// `plates` are large slabs in a square grid with pale joints. The three before them are strips drawn along a path (see `cord`): slabs between purple courses, purple slabs between cream rows, setts between pale rows.
-export const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6,band:7,cordon:8,triple:9,double:10,plates:11}
-/** `origin` is where the first corner falls on the pattern, for strips made of several pieces. */
-export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number, worn?:boolean, origin?:Point }
+// `plates` are large slabs in a square grid with pale joints, `gravel` is railway ballast. The three before them are strips drawn along a path (see `cord`): slabs between purple courses, purple slabs between cream rows, setts between pale rows.
+export const styles={plain:0,setts:1,slabs:2,grooves:3,tile:4,inlay:5,seamless:6,band:7,cordon:8,triple:9,double:10,plates:11,gravel:12}
+/** `origin` is where the first corner falls on the pattern, for strips made of several pieces. `level` takes the place of the ground under a raised floor. */
+export type Slab={ ring:Point[], holes?:Point[][], color:string, kind?:keyof typeof styles, lift?:number, worn?:boolean, origin?:Point, level?:Ground }
 
 const cross=(o:Point,a:Point,b:Point)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0])
 
@@ -30,14 +30,14 @@ function course(x:number,z:number):Point {
 /** Cuts flat shapes along the triangles of the terrain, so that they lie on it exactly. */
 export function pavement(slabs:Slab[],ground:Ground) {
   const position:number[]=[], colors:number[]=[], style:number[]=[], uv:number[]=[], tint=new THREE.Color(), {step}=grid
-  for (const {ring,holes=[],color,kind='slabs',lift=.035,worn=false,origin=[0,0]} of slabs) {
+  for (const {ring,holes=[],color,kind='slabs',lift=.035,worn=false,origin=[0,0],level=ground} of slabs) {
     tint.set(color)
     const [[x0,z0],[x1,z1]]=ring, length=Math.hypot(x1-x0,z1-z0)
     const dx=(x1-x0)/length, dz=(z1-z0)/length
     const points=[...ring,...holes.flat()], vectors=(r:Point[])=>r.map(p=>new THREE.Vector2(...p))
     const emit=(piece:Point[])=>{
       for (let k=1;k<piece.length-1;k++) for (const p of [piece[0],piece[k+1],piece[k]]) {
-        position.push(p[0],ground(...p)+lift,p[1])
+        position.push(p[0],level(...p)+lift,p[1])
         colors.push(tint.r,tint.g,tint.b)
         style.push(styles[kind]+(worn?.25:0))
         if (styles[kind]>2 && kind!=='seamless') {

@@ -1,0 +1,59 @@
+{
+  "id": "casali-stazione",
+  "controllo": ["casali-sera-getty"],
+  "foto": [
+    {
+      "id": "casali-facciata-2014",
+      "sha256": "0f5892835ca48efa711854c123a246a01db1cc3894adc4c2aa2a298fd3918f31",
+      "size": [900, 600],
+      "posa": { "centro": true },
+      "camera": { "pose": [624.99, 253.32, 165.62, 59.27, -0.3], "fov": 42.18, "roll": 0.25, "centro": [0.5, 0.702] }
+    },
+    {
+      "id": "casali-pensilina-2023",
+      "sha256": "97aecbe78750220fd49c21b12436825121ad285ffe3086750c78c0981456a2ef",
+      "size": [1024, 684],
+      "posa": {  },
+      "camera": { "pose": [648.46, 253.75, 163.84, 282.3, 2.13], "fov": 50.76, "roll": 1.02 }
+    },
+    {
+      "id": "casali-magazzino-2017",
+      "sha256": "a493f5d8225a44490fb50728ccbe659cf4013d5b2e28ffd4df398dee354611d3",
+      "size": [1024, 683],
+      "posa": { "occhio": 1.55 },
+      "camera": { "pose": [780.25, 254.17, 220.46, 278.67, 4.41], "fov": 32.43, "roll": 0.57 }
+    }
+  ],
+  "muri": { "binari": { "da": [637.39, 152.84], "a": [652.01, 163.5] }, "testata": { "da": [644.93, 142.5], "a": [637.39, 152.84] }, "casa": { "sagoma": "cce23bc735eb4758-0:6", "lato": 2 } },
+  "punti": [
+    { "nome": "gronda a sinistra", "muro": "binari", "s": "inizio", "y": 260.2, "pixel": { "casali-facciata-2014": [242, 104] } },
+    { "nome": "gronda a destra", "muro": "binari", "s": "fine", "y": 260.2, "pixel": { "casali-facciata-2014": [835, 199] } },
+    { "nome": "piede a sinistra", "muro": "binari", "s": "inizio", "y": "pav", "pixel": { "casali-facciata-2014": [238, 476] } },
+    { "nome": "piede a destra", "muro": "binari", "s": "fine", "y": "pav", "pixel": { "casali-facciata-2014": [833, 461] } },
+    { "nome": "gronda in fondo alla testata", "muro": "testata", "s": "t1", "y": 260.2, "pixel": { "casali-facciata-2014": [189, 228] } },
+    { "nome": "piede in fondo alla testata", "muro": "testata", "s": "t1", "y": "pav", "pixel": { "casali-facciata-2014": [193, 452] } },
+    { "nome": "finestra 1, sopra", "muro": "binari", "s": "f1", "y": "ft", "pixel": { "casali-facciata-2014": [346, 159] } },
+    { "nome": "finestra 1, sotto", "muro": "binari", "s": "f1", "y": "fb", "pixel": { "casali-facciata-2014": [346, 249] } },
+    { "nome": "finestra 2, sopra", "muro": "binari", "s": "f2", "y": "ft", "pixel": { "casali-facciata-2014": [501, 177] } },
+    { "nome": "finestra 2, sotto", "muro": "binari", "s": "f2", "y": "fb", "pixel": { "casali-facciata-2014": [501, 263] } },
+    { "nome": "finestra 3, sopra", "muro": "binari", "s": "f3", "y": "ft", "pixel": { "casali-facciata-2014": [635, 196] } },
+    { "nome": "finestra 3, sotto", "muro": "binari", "s": "f3", "y": "fb", "pixel": { "casali-facciata-2014": [635, 276] } },
+    { "nome": "finestra 4, sopra", "muro": "binari", "s": "f4", "y": "ft", "pixel": { "casali-facciata-2014": [748, 212] } },
+    { "nome": "finestra 4, sotto", "muro": "binari", "s": "f4", "y": "fb", "pixel": { "casali-facciata-2014": [748, 287] } },
+    { "nome": "gronda della casa oltre la strada", "muro": "casa", "y": "tetto", "uso": "verifica", "pixel": { "casali-facciata-2014": [130, 249] } },
+    { "nome": "parete a sinistra", "mondo": [732.24, 258.98, 203.54], "pixel": { "casali-magazzino-2017": [733, 322] } },
+    { "nome": "parete a destra", "mondo": [735.59, 258.9, 196.55], "pixel": { "casali-magazzino-2017": [921, 321] } },
+    { "nome": "colmo", "mondo": [734.13, 260.86, 200.29], "pixel": { "casali-magazzino-2017": [823, 267] } },
+    { "nome": "gronda a sinistra", "mondo": [730.85, 257.6, 207.14], "pixel": { "casali-magazzino-2017": [655, 354] } },
+    { "nome": "gronda a destra", "mondo": [737.16, 257.88, 193.98], "pixel": { "casali-magazzino-2017": [1009, 344] } },
+    { "nome": "spigolo in basso a destra", "mondo": [735.59, 253.4, 196.55], "uso": "verifica", "pixel": { "casali-magazzino-2017": [921, 452] } },
+    { "nome": "torre del Castello, cima", "mondo": [-54.2, 393.6, 378.2], "pixel": { "casali-magazzino-2017": [104.5, 225] } },
+    { "nome": "colonna vicina, collare", "mondo": [646.03, 254.3, 163.1], "pixel": { "casali-pensilina-2023": [573, 215] } },
+    { "nome": "seconda colonna, collare", "mondo": [642.56, 254.3, 160.57], "pixel": { "casali-pensilina-2023": [727, 312] } },
+    { "nome": "seconda colonna, piede", "mondo": [642.56, 252.08, 160.57], "pixel": { "casali-pensilina-2023": [727, 561] } },
+    { "nome": "colonna vicina, cima del fascio", "mondo": [646.03, 254.8, 163.1], "pixel": { "casali-pensilina-2023": [575, 76] } },
+    { "nome": "seconda colonna, cima del fascio", "mondo": [642.56, 254.8, 160.57], "pixel": { "casali-pensilina-2023": [730, 256] } },
+    { "nome": "palo sulla banchina centrale", "mondo": [639.4, 252.08, 164.58], "uso": "verifica", "pixel": { "casali-pensilina-2023": [295, 505] } }
+  ],
+  "fronti": []
+}
