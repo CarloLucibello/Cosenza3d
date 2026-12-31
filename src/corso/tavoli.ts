@@ -204,7 +204,7 @@ export function tavoli(ground: Ground, mobile = false) {
       for (const s of [-1, 1]) k.rod(g.at(q, s * (foot - .02), bar), g.at(q - e * .27, s * (foot - .05), top - thick), .005, green)
     }
   }
-  for (const [i, [t, s]] of [[7.6, -.1], [8.95, -.05], [7.5, -1.85], [8.8, -1.85], [10.15, -1.85], [11.7, -1.55], [11.75, .45], [13.3, .45], [13.3, -1.1]].entries()) {
+  for (const [i, [t, s]] of [[5.6, .3], [7.05, .3], [8.5, .3], [9.95, .3], [11.4, .3], [5.65, -1.5], [7.15, -1.5], [9.2, -1.5], [10.7, -1.5]].entries()) {
     const f = spot(t, s)
     trestle(f, 0, .25, .77, table)
     for (const e of [-1, 1]) trestle(f, e * .4, .125, .47, benches[(i + (e > 0 ? 1 : 0)) % 2])
@@ -212,7 +212,7 @@ export function tavoli(ground: Ground, mobile = false) {
   }
 
   // High table: a steel frame around a dark wooden top.
-  const high = spot(3.98, -4.4), [A, B, rim] = [.38, .33, .035], corners = (i: number, y: number) => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([p, q]) => high.at(p * (A - i), q * (B - i), y))
+  const high = spot(5.5, -3.72), [A, B, rim] = [.38, .33, .035], corners = (i: number, y: number) => ([[-1, -1], [1, -1], [1, 1], [-1, 1]] as const).map(([p, q]) => high.at(p * (A - i), q * (B - i), y))
   k.solid(corners(0, 1.012), corners(0, 1.052), steel, 'bottom')
   const outer = corners(0, 1.052), inner = corners(rim, 1.052), core = high.at(0, 0, 1)
   for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; k.quad([outer[i], outer[j], inner[j], inner[i]], [at(steel, 0, 0), at(steel, 1, 0), at(steel, 1, .1), at(steel, 0, .1)], core) }
@@ -250,13 +250,13 @@ export function tavoli(ground: Ground, mobile = false) {
     limb(new THREE.CatmullRomCurve3(path).getPoints(m), i => { const v = Math.abs(2 * i / m - 1); return [.052 - .031 * smooth(.12, .62, v), .011 + .005 * smooth(.4, 1, v)] })
     block(f, .2, .2, .77)
   }
-  stool(spot(3.84, -3.74, [-.66, .75]))
-  stool(spot(4.62, -3.72, [.55, .83]))
-  stool(spot(3.45, -4.32, [-1, 0]))
-  stool(spot(4.95, -4.42, [1, .15]))
+  stool(spot(5.36, -3.06, [-.66, .75]))
+  stool(spot(6.14, -3.04, [.55, .83]))
+  stool(spot(4.89, -3.64, [-1, 0]))
+  stool(spot(6.47, -3.74, [1, .15]))
 
   // Menu board leaning on its easel.
-  const menu = spot(5.8, -.5, [.9, -.4]), lean = (a: number, b: number, y: number) => menu.at(a - .14 * y, b, y)
+  const menu = spot(4.42, .65, [.9, -.4]), lean = (a: number, b: number, y: number) => menu.at(a - .14 * y, b, y)
   const panel = (a: number, b: number, y0: number, y1: number, r: Rect, thick: number) => k.solid(
     [lean(a, -b, y0), lean(a, b, y0), lean(a - thick, b, y0), lean(a - thick, -b, y0)], [lean(a, -b, y1), lean(a, b, y1), lean(a - thick, b, y1), lean(a - thick, -b, y1)], r)
   panel(.1, .33, .06, 1.16, edge, .028)

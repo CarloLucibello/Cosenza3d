@@ -6,6 +6,7 @@ import centro from '../src/corso/centro.ts'
 import nord from '../src/corso/nord.ts'
 import { palazzi as model } from '../src/corso/palazzo.ts'
 import { LAMPS } from '../src/corso/arredo.ts'
+import { find, wall } from '../src/corso/sud-dettagli.ts'
 
 // Original area of the outlines that were divided along the LiDAR, and the open courtyards that were cut out of them, m².
 const divided = {
@@ -41,6 +42,27 @@ test('I contorni divisi lungo il LiDAR hanno lati di almeno 1 m, la stessa area 
     for (let x = Math.min(...xs) + .25; x < Math.max(...xs); x += .5) for (let z = Math.min(...zs) + .25; z < Math.max(...zs); z += .5)
       if (parts.filter(p => inside([x, z], p.ring) && !(p.holes ?? []).some(h => inside([x, z], h))).length > 1) twice++
     assert.ok(twice * .25 <= 1, `${name}: ${twice * .25} m² coperti due volte`)
+  }
+})
+
+test('Fra il Bulldog e la casa rosa le lampade lasciano libere vetrine, portoni e serrande', () => {
+  const ground = () => 231.45, yellow = find('Casa gialla'), pink = find('Casa rosa')
+  const { object } = model([{ replace: [], palazzi: [yellow, pink] }], ground, false, false, undefined, { signs: false })
+  object.updateMatrixWorld(true)
+  for (const [body, side, count, windows, eave] of [[yellow, 0, 4, 6, 14.3], [pink, 0, 7, 8, 16.21], [pink, 3, 2, 2, 16.21]]) {
+    const w = wall(body, side, ground), [x0, , z0] = w.at(0, 0, 0), [nx, nz] = w.n
+    assert.ok(Math.abs(body.ground + body.floors * body.floor - eave) < .001)
+    assert.equal(body.sides[side].rows[0].replaceAll('.', '').length, windows)
+    const lamps = LAMPS.filter(([x, z]) => {
+      const s = (x - x0) * w.d[0] + (z - z0) * w.d[1]
+      return s > 0 && s < w.length && Math.abs((x - x0) * nx + (z - z0) * nz) < .1
+    })
+    assert.equal(lamps.length, count)
+    for (const [x, z] of lamps) {
+      const ray = new Raycaster(new Vector3(x + nx, w.level + 2.45, z + nz), new Vector3(-nx, 0, -nz))
+      const hit = ray.intersectObject(object, true)[0]
+      assert.ok(hit && Math.abs(hit.distance - 1) < .08, [x, z].join(', '))
+    }
   }
 })
 

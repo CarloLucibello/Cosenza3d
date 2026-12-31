@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { type Ground, type Obstacle, type Point } from '../geo.ts'
-import { alberelli } from './alberelli.ts'
+import { alberelli, BARE } from './alberelli.ts'
 import { dehors } from './dehors.ts'
 import { CHAINS } from './pavimento-nord.ts'
 
@@ -21,8 +21,10 @@ export const LAMPS:[number,number,number][]=[
   [-397.6,-836.8,74],[-395.8,-830.2,74],[-392.3,-818.6,73],[-390.2,-812.1,73],[-388.1,-805.6,70],
   [-385.8,-799.2,73],[-383.7,-792.7,73],[-362.7,-730.6,69],[-360.3,-724.3,69],[-357.9,-717.9,69],
   [-355.8,-711.6,110],[-345.3,-688.3,69],[-343,-682,69],[-340.6,-675.6,69],[-335.9,-662.8,70],
-  [-333.6,-656.4,70],[-331.2,-650.1,70],[-316.4,-596.6,156],[-315.5,-584.4,250],[-310.6,-587.5,339],
-  [-306,-585.8,68],[-303.5,-579.5,68],[-300.9,-573.2,69],[-298.4,-566.9,69],[-272.8,-570.3,227],
+  [-333.6,-656.4,70],[-331.2,-650.1,70],[-324.05,-632.66,69],[-322.36,-628.33,69],[-320.72,-624.1,69],
+  [-319.19,-620.19,69],[-317.59,-616.08,69],[-314.63,-608.48,69],[-311.38,-600.15,69],
+  [-311.71,-598.2,157],[-318.49,-595.37,157],[-315.5,-584.4,250],[-310.6,-587.5,339],
+  [-306.92,-588.69,69],[-303.44,-579.63,69],[-300.49,-571.98,69],[-296.89,-562.6,69],[-272.8,-570.3,227],
   [-275.32,-576.18,248],[-277.61,-581.78,248],[-281,-590.06,248],[-283.46,-596.08,248],[-285.81,-601.81,248],
   [-287.98,-607.19,248],[-289.77,-611.59,248],[-288.1,-618.8,337],[-281.9,-621.6,337],[-279.6,-625.7,244],
   [-284.6,-626.4,158],[-291,-623.9,158],[-295.62,-626.62,248],[-298.74,-634.22,248],[-300.3,-638.02,248],
@@ -48,9 +50,9 @@ export const LAMPS:[number,number,number][]=[
   [-465.4,-1216.8,345],[-458.8,-1218.6,345],[-452.3,-1220.4,345],[-314.8,-658.7,159],[-315.9,-663.6,339],
   [-312.1,-660.3,69]
 ]
-export const BENCHES:[number,number,number][]=[
-  [-260.1,-514,339],[-269,-520.5,339],[-266.6,-530.8,339],[-275.5,-537.5,339],[-292.8,-577.8,338],[-289.3,-585.5,338],
-  [-299.0,-593.5,338],[-297.7,-606.3,338],[-305.3,-609.2,338],[-303.8,-621.6,338],[-311.5,-624.6,338],[-310.0,-637.0,338],
+export const BENCHES:[number,number,number,3?][]=[
+  [-260.1,-514,339],[-269,-520.5,339],[-266.6,-530.8,339],[-275.5,-537.5,339],[-292.8,-577.8,338,3],[-289.3,-585.5,338,3],
+  [-299.0,-593.5,338,3],[-297.7,-606.3,338,3],[-305.3,-609.2,338,3],[-303.8,-621.6,338,3],[-311.5,-624.6,338,3],[-310.0,-637.0,338,3],
   [-329,-668.6,338],[-336.7,-688.6,338],[-516,-1285,342],[-520.1,-1298.5,342],[-554.2,-1354.9,325]
 ]
 const UMBRELLAS:[number,number][]=[[-265.2,-496.4],[-267,-501.1],[-268.8,-505.8]]
@@ -104,10 +106,26 @@ export function arredo(ground:Ground,mobile=false) {
     brackets.push({ m:place(x,y,z,a) })
   })
 
-  // Benches of pale travertine, 2.0 x 0.45 x 0.5 m.
-  for (const [x,z,h] of BENCHES) solids.push({ m:place(x,ground(x,z),z,Math.PI/2-h*Math.PI/180,2,.45,.5), color:hex('#d6ccb5') })
+  // The long benches have a single cap over three blocks of travertine.
+  for (const [x,z,h,length=2] of BENCHES) {
+    const a=Math.PI/2-h*Math.PI/180, y=ground(x,z)
+    if (length===2) {
+      solids.push({ m:place(x,y,z,a,length,.45,.5), color:hex('#d6ccb5') })
+      continue
+    }
+    solids.push({ m:place(x,y+.4,z,a,length,.085,.56), color:hex('#ded6c6') })
+    for (const t of [-1,0,1]) {
+      const u=x+t*Math.cos(a), v=z-t*Math.sin(a)
+      solids.push({ m:place(u,y+.05,v,a,.99,.35,.46), color:hex('#c3b6a4') })
+      solids.push({ m:place(u,y,v,a,.9,.05,.38), color:hex('#968879') })
+    }
+    const at=(u:number,v:number):Point=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)]
+    const r=length/2
+    obstacles.push({ring:[at(-r,-.28),at(r,-.28),at(r,.28),at(-r,.28)],top:y+.485})
+  }
 
   group.add(...alberelli(ground,mobile))
+  for (const [x,z] of BARE) obstacles.push({ring:[[x-.05,z-.05],[x+.05,z-.05],[x+.05,z+.05],[x-.05,z+.05]],top:ground(x,z)+3.7})
 
   // Café umbrellas, ivory squares of 4 m on a black pole.
   const canopies:{ m:THREE.Matrix4, color:THREE.Color }[]=[]

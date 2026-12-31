@@ -102,7 +102,7 @@ function fronts(p:Palazzo,ring:Point[],hole:boolean,others:Point[][]):Front[] {
 }
 
 /** Painted shop windows, signs, awnings and stone ground floors for a shopping street. `lamps` are wall lamps that no awning may cross. */
-export type Street={ signs?:boolean, stone?:boolean, lamps?:number[][] }
+export type Street={ signs?:boolean, stone?:boolean, lamps?:number[][], firstShop?:number }
 const white=new THREE.Color(1,1,1), cloths=['#cfc0a2','#ded3ba','#5d4030','#cfc0a2','#7a2a2e','#e4dcc8','#35503f']
 
 export class Mason {
@@ -228,7 +228,7 @@ export class Mason {
 
   window(f:Front,o:Opening,look:Look,rand:()=>number,wall:THREE.Color) {
     const {details,glass}=this.skin, trim=hex(look.trim ?? '#e9e2d4'), depth=this.detail?measure(look.reveal,.17):.03
-    const {from,to,low,high,kind}=o, w=to-from, french=low<o.high-2.05 && kind!=='S'
+    const {from,to,low,high,kind}=o, w=to-from, french=low<o.high-2.05 && kind!=='S' && !look.paneRows
     if (this.detail) {
       const side=shade(wall,.9)
       this.cheek(f,from,low,high,-depth,0,side,1); this.cheek(f,to,low,high,-depth,0,side,-1)
@@ -238,6 +238,10 @@ export class Mason {
     this.panel(details,f,from,to,low,high,-depth,frame)
     const leaves=kind==='S'?Math.max(2,Math.round(w/1.1)):f.side.fittings && this.detail?3:w>.95?2:1
     for (let i=0;i<leaves;i++) this.panel(glass,f,from+w*i/leaves+.05,from+w*(i+1)/leaves-.05,low+(french?(look.frames?.72:.12):.06),high-.06,-depth+.012,pane)
+    if (this.detail && look.paneRows) for (let i=1;i<look.paneRows;i++) {
+      const y=low+(high-low)*i/look.paneRows
+      this.panel(details,f,from,to,y-.018,y+.018,-depth+.02,frame)
+    }
     const arched=kind==='A' || kind==='Z' || kind==='Y'
     if (arched) {
       const middle=(from+to)/2, r=w/2, y=high
@@ -251,7 +255,8 @@ export class Mason {
     }
     if (look.shutters && kind!=='S') {
       const color=hex(look.shutters), half=w*.52
-      if (rand()<.3 && !arched) {
+      const closed=rand()<.3
+      if ((o.roller===undefined?closed:o.roller>=.5) && !arched) {
         this.panel(details,f,from-.02,to+.02,low+.02,high,.03,color)
         if (this.detail && look.shutterPanels) {
           const mid=(from+to)/2, bar=low+(high-low)*.47
@@ -413,7 +418,7 @@ export class Mason {
     const [x0,z0]=f.points[0], own=(k:number)=>{ const r=random(Math.abs(Math.round(x0*13.7+z0*7.3))+k*101); r(); return r }
     const span=2+Math.floor(own(-1)()*2), shop=Math.floor(i/span), r=own(shop), first=Math.floor(r()*WINDOWS), style=r(), cloth=r()
     // Neighbouring shops never share a name.
-    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size, name=f.side.trade ?? turn*7%SIGNS
+    const key=x0+','+z0+':'+shop, turn=this.shops.get(key) ?? this.shops.size+(street.firstShop ?? 0), name=f.side.trade ?? turn*7%SIGNS
     if (f.side.trade===undefined) this.shops.set(key,turn)
     const middle=(o.from+o.to)/2, [mx,,mz]=this.point(f,middle,0,.62)
     this.panel(details,f,o.from,o.to,o.low,o.high,-deep,hex('#4b4a47'))
@@ -662,7 +667,7 @@ export class Mason {
       return
     }
     const n=Math.max(1,Math.round(f.length/(side.bay ?? (f.yard?5.4:p.bay ?? 3.4))))
-    const trim=hex(look.slabs ?? look.trim ?? '#e9e2d4'), cladding=look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
+    const trim=hex(look.slabs ?? look.trim ?? '#e9e2d4'), cladding=look.base===null?wall:look.base?hex(look.base):wall.clone().lerp(hex('#efe7d8'),.35)
     // Seen from afar, a solid wall with dark panes stands for the panels around the openings. Brick keeps a dark shell behind them.
     // Neighbouring floors with the same finish share one piece.
     const far:{low:number,high:number,wall?:THREE.Color,base?:boolean}[]=[]
@@ -706,7 +711,7 @@ export class Mason {
           })
         })
       }
-      band(first-.2,first,.1)
+      if (look.base!==null) band(first-.2,first,.1)
     }
     this.canopy(f,level,ground)
     const pattern=['BW','WB','CC','WWB','B'][Math.floor(rand()*5)]

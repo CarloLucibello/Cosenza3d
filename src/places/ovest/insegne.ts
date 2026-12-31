@@ -2,10 +2,11 @@ import * as THREE from 'three'
 import { contains, east, north, west } from '../../areas.ts'
 import type { P2 } from '../kit.ts'
 import { freeAfterUpload, onPhone } from '../../telefono.ts'
+import { backlit } from '../../superfici.ts'
 
 // All the lettering of the district is painted on one board: signs that share its material are joined in one draw call.
 type Rect=[x:number,y:number,w:number,h:number]
-type Board={ g:CanvasRenderingContext2D, map:THREE.CanvasTexture, material:THREE.MeshLambertMaterial, free:Rect[] }
+type Board={ g:CanvasRenderingContext2D, map:THREE.CanvasTexture, material:THREE.MeshLambertMaterial, lit?:THREE.MeshLambertMaterial, free:Rect[] }
 type Slot={ board:Board, x:number, y:number }
 const side=1024, margin=4, slots=new Map<string,Slot>(), boards=new Map<number,Board[]>()
 
@@ -40,7 +41,7 @@ function reserve(atlas:Board[],w:number,h:number):Slot {
 
 /** Plane facing `out`, painted by `draw` in a space `pixels` wide. Equal keys share the picture. Without `back` it is cut out. */
 export function poster(group:THREE.Group,p:P2,out:P2,y:number,width:number,height:number,key:string,back:string|null,
-  draw:(g:CanvasRenderingContext2D,w:number,h:number)=>void,pixels=width>4?512:192) {
+  draw:(g:CanvasRenderingContext2D,w:number,h:number)=>void,pixels=width>4?512:192,lit=false) {
   if (typeof document==='undefined') return
   const district=onPhone()?-1:[west,north,east].findIndex(area=>contains(area,...p))
   const h=Math.round(pixels*height/width), name=[district,key,pixels,h].join('|')
@@ -64,11 +65,13 @@ export function poster(group:THREE.Group,p:P2,out:P2,y:number,width:number,heigh
   }
   const plane=new THREE.PlaneGeometry(width,height), uv=plane.getAttribute('uv')
   for (let i=0;i<uv.count;i++) uv.setXY(i,(slot.x+uv.getX(i)*pixels)/side,1-(slot.y+(1-uv.getY(i))*h)/side)
-  const mesh=new THREE.Mesh(plane,slot.board.material)
+  const {board}=slot
+  const mesh=new THREE.Mesh(plane,lit?(board.lit??=backlit(board.material.clone())):board.material)
   mesh.rotation.y=Math.atan2(...out)
   mesh.position.set(p[0],y,p[1])
   mesh.receiveShadow=true
   group.add(mesh)
+  return mesh
 }
 
 export function sign(group:THREE.Group,p:P2,out:P2,y:number,width:number,height:number,text:string,color:string) {
