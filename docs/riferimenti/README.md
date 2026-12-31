@@ -70,6 +70,8 @@ Un isolato è un’unità da confrontare sul posto. Corrisponde a una sagoma EUB
 
 Una **frontale** permette di leggere un prospetto quasi di fronte, anche se ne mostra solo una parte. Uno **scorcio** mostra il fianco, l’angolo o la successione dei fronti. Per entrare nel conteggio delle coppie servono due immagini distinte. Una vista dall’**alto** documenta tetti e corti. Un **dettaglio** isola pochi elementi. Una coppia permette un primo confronto, ma possono ancora mancare intere ali, i piani bassi o una conferma recente.
 
+Lo stesso scatto pubblicato due volte, ritagliato o ricompresso, vale una volta sola e non conferma sé stesso. Le copie sono in [`doppioni.json`](confronti/doppioni.json), insieme alle raffiche riprese dallo stesso punto: sette coppie e dodici su 1.067 foto. Dopo aver aggiunto foto, con le copie in cache, rifai il confronto con `uv run --script scripts/facciate/doppioni.py`, un paio di minuti. Riconosce le copie dal contenuto, non quelle ruotate o specchiate.
+
 Una foto può documentare più luoghi, anche con ruoli diversi. L’indice la numera una volta sola per zona. Le foto marcate come storiche rimangono nella tabella delle fonti, fuori dai conteggi di copertura. Per il [modello del Corso](../places/corso-mazzini.md#fonti) valgono solo fotografie documentabili dal 2015 in avanti.
 
 ## Aggiungere una zona o una foto

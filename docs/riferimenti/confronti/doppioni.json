@@ -1,0 +1,21 @@
+[
+  {"foto": ["chiesa-del-santissimo-salvatore-cosenza-04", "cosenza-chiesa-ss-salvatore-chiesa-greca-rito-bizantino-comunita"], "tipo": "raffica", "correlazione": 0.962, "comune": 0.18},
+  {"foto": ["chiesa-di-san-domenico-cosenza-78", "san-domenico-cosenza-san-domenico-dal-fiume-jpg"], "tipo": "raffica", "correlazione": 0.956, "comune": 0.29},
+  {"foto": ["cimitero-2022-03", "cimitero-2022-04"], "tipo": "raffica", "correlazione": 0.974, "comune": 1.0},
+  {"foto": ["cosenza-chiesa-del-carmine-esterno", "cosenza-chiesa-del-carmine-esterno-2"], "tipo": "raffica", "correlazione": 0.961, "comune": 0.65},
+  {"foto": ["cosenza-duomo-2", "duomo-quota"], "tipo": "raffica", "correlazione": 0.973, "comune": 0.96},
+  {"foto": ["cosenza-duomo-2", "duomo-rosone"], "tipo": "raffica", "correlazione": 0.942, "comune": 0.71},
+  {"foto": ["cosenza-veduta-da-corso-vittorio-emanuele-ii-04-ponte", "ponti-dal-colle"], "tipo": "raffica", "correlazione": 0.967, "comune": 0.42},
+  {"foto": ["duomo-di-cosenza-09", "duomo-gradini"], "tipo": "raffica", "correlazione": 0.976, "comune": 0.64},
+  {"foto": ["fotoamatori-ponte-di-calatrava-illuminato", "fotoamatori-ponte-di-calatrava-illuminato-di-notte"], "tipo": "raffica", "correlazione": 0.933, "comune": 0.75},
+  {"foto": ["qc-276350", "qc-276351"], "tipo": "raffica", "correlazione": 0.975, "comune": 0.28},
+  {"foto": ["qc-290724", "qc-290725"], "tipo": "raffica", "correlazione": 0.959, "comune": 0.36},
+  {"foto": ["via-antonio-serra-cosenza-01", "via-antonio-serra-cosenza-02"], "tipo": "raffica", "correlazione": 0.944, "comune": 0.74},
+  {"foto": ["castello-in-controluce", "ricognizione-spuntidiviaggio-castello-sul-colle"], "tipo": "stesso scatto", "correlazione": 0.995, "comune": 1.0},
+  {"foto": ["chiesa-di-san-domenico-cosenza-76", "san-domenico-cosenza-san-domenico-76-jpg"], "tipo": "stesso scatto", "correlazione": 1.0, "comune": 1.0},
+  {"foto": ["cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-00", "cosenza-duomo-esterno-facciata-del-xiii-secolo-portale-01"], "tipo": "stesso scatto", "correlazione": 0.998, "comune": 1.0},
+  {"foto": ["ortofoto-kennedy", "ortofoto-piazza-bilotti-kennedy"], "tipo": "stesso scatto", "correlazione": 0.999, "comune": 0.33},
+  {"foto": ["ortofoto-quattro-torri", "ortofoto-stadio"], "tipo": "stesso scatto", "correlazione": 0.998, "comune": 0.15},
+  {"foto": ["palazzo-della-cassa-di-risparmio-cosenza-01", "palazzo-della-cassa-di-risparmio-cosenza-04"], "tipo": "stesso scatto", "correlazione": 0.993, "comune": 0.75},
+  {"foto": ["piazza-valdesi-panoramio-salvatore-migliari", "qc-61486"], "tipo": "stesso scatto", "correlazione": 1.0, "comune": 1.0}
+]

@@ -126,12 +126,16 @@ export function verifica(zones, buildings) {
   }
 }
 
+/** The same shot under several names, found by scripts/facciate/doppioni.py: it counts once. */
+const doppioni = json(resolve(directory, 'confronti/doppioni.json')).filter(d => d.tipo === 'stesso scatto')
+export const scatto = (id, list = doppioni) => { const [primo] = list.find(d => d.foto.includes(id))?.foto ?? [id]; return primo }
+
 export function copertura(zone) {
   return Object.entries(zone.luoghi).map(([key, place]) => {
     const photos = zone.foto.filter(p => Object.hasOwn(p.viste, key))
     const views = Object.fromEntries(kinds.map(kind => [kind, photos.filter(p => !p.storica && p.viste[key] === kind)]))
     const shots = photos.map(p => ({ ...p, kind: p.viste[key] }))
-    const completo = views.frontale.length > 0 && views.scorcio.length > 0
+    const completo = views.frontale.some(f => views.scorcio.some(s => (scatto(f.id) ?? f) !== (scatto(s.id) ?? s)))
     return { ...place, key, id: zone.id + '_' + key, shots, views, completo }
   })
 }
