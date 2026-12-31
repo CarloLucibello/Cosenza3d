@@ -3,7 +3,7 @@ import { cityPosition } from '../geo.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
 import { creditName, downloadCollection, sendCollection } from './invio-serie.ts'
-import { gameHref, readReference, readView } from './links.ts'
+import { gameHref, readReference, readView, rememberPhotos } from './links.ts'
 import { approvedPhotos, missingText, photoCoverage, refersToOneBuilding, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
 import { collectionClient, collectionEnabled, watchSession } from './raccolta.ts'
@@ -17,7 +17,25 @@ const accept = el<HTMLInputElement>('accept-photos')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
 const strip = el('strip')
 const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
-const address = new URLSearchParams(location.search)
+const fragment = new URLSearchParams(location.hash.slice(1))
+const fromApp = fragment.get('ios') === '1'
+const address = fromApp ? fragment : new URLSearchParams(location.search)
+const view = readView(address)
+
+if (view) {
+  const game = el<HTMLAnchorElement>('photo-game')
+  game.href = fromApp ? 'cosenza3d://gioco' : gameHref(view, address.has('piedi'), address)
+  game.textContent = 'Torna al gioco'
+  game.classList.add('return')
+  if (!fromApp && document.referrer === game.href && history.length > 1) {
+    game.onclick = event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      history.back()
+    }
+  }
+}
+
 const urls = new Map<string, string>()
 let selection: string | undefined
 let index = 0, busy = true, locating = false, asked = false
@@ -206,6 +224,8 @@ function render() {
   el('thanks').hidden = !receipt
   account.hidden = !collectionEnabled
   account.textContent = session ? 'Account' : 'Accedi'
+  account.href = view && !session ? './account.html?foto' : './account.html'
+  account.onclick = view && !session ? rememberPhotos : null
   el('groups').hidden = !hasPhotos
   el('capture-actions').hidden = locked || frozen || photoCount >= maxShots
   camera.disabled = gallery.disabled = !mutable()
@@ -496,6 +516,7 @@ async function submit() {
     }
     if (!session) {
       await save()
+      rememberPhotos()
       location.assign('./account.html?foto')
       return
     }
@@ -536,7 +557,7 @@ function again() {
 function applyAddress() {
   const shot = readReference(address, 'scatto')
   if (shot && map!.showShot(shot)) return true
-  const ref = readReference(address), view = readView(address)
+  const ref = readReference(address)
   if (ref?.startsWith('settore-')) sector = map!.showSector(ref.slice(8))
   else if (ref) {
     const place = map!.showPlace(ref)

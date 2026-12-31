@@ -12,6 +12,7 @@ import { coverReader } from './coperto.ts'
 import { daylight } from './daylight.ts'
 import { leaving, newVersion, updateTo } from './aggiornamento.ts'
 import { duration, Flight, insideArea, type Pose, type Route } from './flight.ts'
+import { forgetAppStart, gameQuery as query } from './partita.ts'
 import { haze } from './foschia.ts'
 import { clamp, rad } from './geo.ts'
 import { el, hud } from './hud.ts'
@@ -42,7 +43,6 @@ import './suolo.ts'
 import './superfici.ts'
 import './verde-basso.ts'
 
-const query=new URLSearchParams(location.search)
 const appIos=import.meta.env.MODE==='ios'
 // Reloaded after starting from the site, the game still shares its history with that page: see site/schermo-intero.ts.
 const address=location.pathname
@@ -291,8 +291,8 @@ async function start() {
   if (query.has('check')) { await shadeSky(); fadeSky(0,true); await grown; await surrounded }
   const opening=await introduce(scene)
   const compiled=draw.compile(samples(index,materials),scene)
-  function go(start:number|Pose,route:Route='centro') {
-    flight.reset(start,route)
+  function go(start:number|Pose,route:Route='centro',extraHeight?:number) {
+    flight.reset(start,route,extraHeight)
     renderer.shadowMap.needsUpdate=true
     last=0
   }
@@ -321,8 +321,13 @@ async function start() {
   } else if (view?.length===5 && view.every(Number.isFinite)) {
     const [x,y,z,heading,pitch]=view
     const [px,pz]=insideArea(city,x,z)
-    go({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)})
-    if(onFoot && flight.land()) flight.pose.pitch=clamp(pitch,-88,75)
+    // A saved flight can be half a metre lower than a fresh takeoff.
+    go({x:px,y:clamp(y,180,550),z:pz,heading,pitch:clamp(pitch,-90,90)},route,0)
+    if(onFoot && flight.land()) {
+      flight.pose.pitch=clamp(pitch,-88,75)
+      const metres=Number(query.get('metri'))
+      if (flight.walker && Number.isFinite(metres) && metres>0) flight.walker.distance=metres
+    }
   } else if (destination) {
     go(destination.pose)
     if(onFoot) flight.land(destination.walk)
@@ -424,6 +429,7 @@ async function start() {
       }
       el('hud').hidden=query.get('hud')==='0'
       document.body.dataset.ready='true'
+      if (appIos) forgetAppStart()
       performance.mark('flight-ready')
       play()
       if (!shaded) void shadeSky()

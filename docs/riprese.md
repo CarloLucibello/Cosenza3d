@@ -23,7 +23,7 @@ Con **Fotografa** fai una foto alla volta. Per continuare la serie scegli **Aggi
 
 ## Consegnare le foto
 
-- Apri [Fotografa la città](../fotografa.html) dal sito oppure scegli **Pausa → Fotografa qui** dal gioco. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
+- Apri [Fotografa la città](../fotografa.html) dal sito oppure scegli **Invia foto** dal gioco. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
 - Se il browser non conosce la posizione, scegli sulla mappa un palazzo visibile nella serie.
 - Inviando confermi di avere almeno 18 anni e di aver scattato le foto. Il nome per i crediti è quello del profilo. Originali e coordinate GPS restano privati. [Informativa](../privacy.html)
 - Una bozza contiene al massimo 60 foto e 600 MB e resta nel browser per sette giorni. Per riprendere un invio interrotto apri **Riprendi invio** dallo stesso browser.

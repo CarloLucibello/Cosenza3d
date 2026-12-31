@@ -1,10 +1,11 @@
 import { type Flight, neutral } from './flight.ts'
+import { gameQuery } from './partita.ts'
 import { boosted, lever } from './leve.ts'
 import { clamp } from './numeri.ts'
 
 export function controls(canvas:HTMLCanvasElement, flight:Flight, blocked:()=>boolean) {
   const keys=new Set<string>()
-  const autoLean=new URLSearchParams(location.search).get('inclina')!=='0'
+  const autoLean=gameQuery.get('inclina')!=='0'
   const codes='KeyW KeyS KeyA KeyD KeyQ KeyE ArrowLeft ArrowRight ArrowUp ArrowDown ShiftLeft ShiftRight Space KeyC'.split(' ')
   let drag:{id:number,x:number,y:number}|undefined
   window.addEventListener('keydown',e=>{

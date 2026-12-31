@@ -36,19 +36,21 @@ export function readView(query: URLSearchParams): View | null {
   return contains(city, view[0], view[2], .01) && Math.abs(view[4]) <= 90 ? view : null
 }
 
-function viewParams(view?: View | null, walking = false) {
+export function gameHref(view?: View | null, walking = false, settings?: URLSearchParams) {
   const params = new URLSearchParams()
   if (view) params.set('view', view.join(','))
   if (walking) params.set('piedi', '1')
-  return params
+  if (view && settings) {
+    for (const key of ['ora', 'giorno', 'inclina', 'etichette', 'metri', 'check', 'scala', 'dinamica']) {
+      const value = settings.get(key)
+      if (value !== null) params.set(key, value)
+    }
+  }
+  return href('gioca.html', params)
 }
 
 function href(page: string, query: URLSearchParams) {
   return './' + page + (query.size ? '?' + query.toString() : '')
-}
-
-export function gameHref(view?: View | null, walking = false) {
-  return href('gioca.html', viewParams(view, walking))
 }
 
 export function photoHref({ reference, view, shot }: { reference?: string | null, view?: View | null, shot?: string | null } = {}) {
@@ -57,6 +59,19 @@ export function photoHref({ reference, view, shot }: { reference?: string | null
   if (view) params.set('view', view.join(','))
   if (shot) params.set('scatto', shot)
   return href('fotografa.html', params)
+}
+
+// Keep the game out of the sign-in provider's redirect URL.
+const photoLogin = 'cosenza3d-accesso-foto'
+
+export function rememberPhotos() {
+  try { sessionStorage.setItem(photoLogin, location.search + location.hash) } catch {}
+}
+
+export function afterPhotoLogin() {
+  let suffix = ''
+  try { suffix = sessionStorage.getItem(photoLogin) ?? '' } catch {}
+  return photoHref() + (/^[?#]/.test(suffix) ? suffix : '')
 }
 
 export function legacyAtlasHref(search: string) {

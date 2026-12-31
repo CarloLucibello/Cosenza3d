@@ -1,7 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 import { readLegacyReport } from './bozza.ts'
 import { drafts, modes, type Mode } from './serie.ts'
-import { gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
+import { afterPhotoLogin, gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
 import { captchaEnabled, CaptchaError, createCaptcha } from './captcha.ts'
 import { collectionClient, collectionEnabled, enabledProviders, placeName, readProfile, statuses, watchSession, type Profile } from './raccolta.ts'
 
@@ -33,6 +33,7 @@ const accountPath = photoLogin ? './account.html?foto' : './account.html'
 const captcha = captchaEnabled ? createCaptcha(byId('login-captcha')) : null
 if (photoLogin) {
   emailForm.querySelector('h2')!.textContent = 'Usa l’email'
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="./fotografa.html"]')) link.href = afterPhotoLogin()
 }
 
 type Contribution = {
@@ -162,7 +163,7 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   }
   if (user) {
     if (photoLogin) {
-      location.replace('./fotografa.html')
+      location.replace(afterPhotoLogin())
       return
     }
     captcha?.stop()
