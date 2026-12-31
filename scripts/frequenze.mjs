@@ -13,6 +13,15 @@ export const censimento=()=>JSON.parse(readFileSync(root+'scripts/colori_censime
 // The generator has no window behind a shared balcony and merges the balconies that touch.
 const lettere=fila=>fila?.replaceAll('w','C').replaceAll('|','')
 
+// In some models a letter out of two is the pier between two openings, not a blind bay: here a bay is an opening. Undefined for a front of one bay.
+function campate(d) {
+  const pieni=[...d.alzato].filter(l=>!'.-'.includes(l)).length
+  if (pieni<2) return
+  const pilastri=pieni<=.6*d.alzato.length && !d.alzato.includes('..') && d.lunghezza/pieni<=5
+  const fila=r=>r && (pilastri?r.replace(/[.-]/g,''):lettere(r)) || undefined
+  return {fila:fila(d.alzato),ultimo:fila(d.ultimo),terra:fila(d.piano_terra),passo:pilastri?+(d.passo*d.alzato.length/pieni).toFixed(2):d.passo}
+}
+
 /** One record per building seen on the photos, one per front described by hand. `escludi` hides buildings by id or name. Offices, schools and churches are left out. */
 export function osservazioni({palazzi,descritti},escludi=()=>false,peso=()=>1) {
   const doppi=new Set(descritti.flatMap(d=>d.foto??[])), out=[]
@@ -37,13 +46,11 @@ export function osservazioni({palazzi,descritti},escludi=()=>false,peso=()=>1) {
   }
   for (const d of descritti) {
     if (d.riservato || escludi(d)) continue
-    // In some models a letter out of two is the pier between two openings, not a blind bay.
-    const pieni=[...d.alzato].filter(l=>!'.-'.includes(l)).length, pilastri=pieni<=.6*d.alzato.length && !d.alzato.includes('..') && d.lunghezza/pieni<=5
-    if (pieni<2) continue
-    const fila=r=>r && (pilastri?r.replace(/[.-]/g,''):lettere(r))
+    const c=campate(d)
+    if (!c) continue
     const primo=principali.get(d.nome)===d
-    out.push({zona:d.zona,epoca:d.epoca,peso:+(peso(d)*(primo?.5:.5/(d.fronti-1))).toPrecision(3),...!primo && {lato:'secondo'},piani:d.piani,passo:pilastri?+(d.passo*d.alzato.length/pieni).toFixed(2):d.passo,
-      fila:fila(d.alzato),...fila(d.ultimo) && {ultimo:fila(d.ultimo)},ripete:d.ripete,...fila(d.piano_terra) && {terra:fila(d.piano_terra)},alta:d.terra_alta})
+    out.push({zona:d.zona,epoca:d.epoca,peso:+(peso(d)*(primo?.5:.5/(d.fronti-1))).toPrecision(3),...!primo && {lato:'secondo'},piani:d.piani,passo:c.passo,
+      fila:c.fila,...c.ultimo && {ultimo:c.ultimo},ripete:d.ripete,...c.terra && {terra:c.terra},alta:d.terra_alta})
   }
   return out
 }
@@ -145,20 +152,20 @@ const CINQUE=['Palazzo grigio di Piazza Duomo','Palazzo arancio (AXA)','Palazzo 
 async function prova() {
   const {buildingLooks,houseKey}=await import('../src/palazzi.ts'), {completa,hash}=await import('../src/prospetto.ts'), {usaOsservati,zonaDi}=await import('../src/alzati.ts')
   const c=censimento()
-  const tutti=[...new Set(c.descritti.map(d=>d.nome))]
+  const tutti=[...new Set(c.descritti.filter(campate).map(d=>d.nome))]
   const era={A:9,B:11,C:12,D:15}, quota=(righe,l)=>{ const all=righe.join(''); return [...all].filter(x=>l.includes(x)).length/all.length }
   const lontano=(a,b,f)=>quote(a,f).reduce((s,v,i)=>s+Math.abs(v-quote(b,f)[i]),0)/2
   // Mean gap of the variants from the real front, and the same less half the mean gap between two variants: a fair score for a generator that must
   // vary, as the first is lowest for one that always draws the average façade.
   const scarti=(nome,varianti=4)=>{
-    const lati=c.descritti.filter(d=>d.nome===nome), foto=new Set(lati.flatMap(d=>[d.foto,...(d.riservato??'').split(', ')]).filter(Boolean))
+    const lati=c.descritti.filter(d=>d.nome===nome && campate(d)), foto=new Set(lati.flatMap(d=>[d.foto,...(d.riservato??'').split(', ')]).filter(Boolean))
     const nascosto=o=>o.nome===nome || foto.has(o.id), {centro:[x,z],zona,epoca}=lati[0]
     const vicino=d=>Math.exp(-Math.hypot(d.centro[0]-x,d.centro[1]-z)/150)*(d.epoca===epoca?1:.05)
     const versioni={A:undefined,B:osservazioni({palazzi:[],descritti:c.descritti},nascosto,vicino).map(o=>({...o,zona,epoca})),F:osservazioni(c,nascosto)}
     const largo=Math.max(...lati.map(l=>l.lunghezza)), fondo=Math.max(12,Math.min(...lati.map(l=>l.lunghezza)))
     const somma=Object.fromEntries(Object.keys(versioni).map(v=>[v,[0,0,0,0,0,0]]))
     for (const d of lati) {
-      const vere=Array.from({length:d.piani},(_,f)=>f===d.piani-1 && d.ultimo?d.ultimo:d.alzato), n=d.alzato.length
+      const {fila,ultimo,terra,passo}=campate(d), vere=Array.from({length:d.piani},(_,f)=>f===d.piani-1 && ultimo?ultimo:fila), n=fila.length
       for (const [v,osservati] of Object.entries(versioni)) {
         usaOsservati(osservati)
         const fatte=Array.from({length:varianti},(_,k)=>{
@@ -166,10 +173,10 @@ async function prova() {
           const profile={era:era[d.epoca],use:'residential',floors:d.piani+1,wall:'#e2ded9',cover:'#927c6a',sheet:false,origin:{}}
           const b={id:'prova-'+nome+k,ring:[[0,0],[largo,0],[largo,fondo],[0,fondo]],h:3.2*(d.piani+1.2),source:'',profile}, look=buildingLooks([b]).get(houseKey(b))
           return completa(undefined,{id:b.id,lato:d.lato,tipo:'fronte',era:profile.era,uso:'residential',famiglia:look.family,piani:d.piani,lunghezza:d.lunghezza,seme:hash(b.id),muro:'#e2ded9',area:largo*fondo,
-            pianoTerra:look.ground,continuo:look.ledge?.every===1,balconi:!!look.ledge,zona:d.zona,interpiano:d.lunghezza/n/d.passo,strada:{distanza:3,larghezza:7,dado:k/varianti+.5/varianti},principale:d.lunghezza===largo,attesa:v==='A'})
+            pianoTerra:look.ground,continuo:look.ledge?.every===1,balconi:!!look.ledge,zona:d.zona,interpiano:d.lunghezza/n/passo,strada:{distanza:3,larghezza:7,dado:k/varianti+.5/varianti},principale:d.lunghezza===largo,attesa:v==='A'})
         })
-        const metri=[(p,q)=>Math.abs(p.bayWidths.length-q.bayWidths.length)/n,(p,q)=>Math.abs(quota(p.rows,'BC-')-quota(q.rows,'BC-')),(p,q)=>d.piano_terra?lontano(p.ground,q.ground,TERRA):0]
-        const vero={bayWidths:{length:n},rows:vere,ground:d.piano_terra}
+        const metri=[(p,q)=>Math.abs(p.bayWidths.length-q.bayWidths.length)/n,(p,q)=>Math.abs(quota(p.rows,'BC-')-quota(q.rows,'BC-')),(p,q)=>terra?lontano(p.ground,q.ground,TERRA):0]
+        const vero={bayWidths:{length:n},rows:vere,ground:terra}
         metri.forEach((m,k)=>{
           const gap=fatte.reduce((s,p)=>s+m(p,vero),0)/varianti
           const fra=fatte.reduce((s,p,i)=>s+fatte.slice(i+1).reduce((t,q)=>t+m(p,q),0),0)/(varianti*(varianti-1)/2)

@@ -42,6 +42,8 @@ La prova segue l’asse delle 200 scale da 50 cm davanti alla porta fino a 35 cm
 
 Le geometrie sommano 31.992 triangoli su computer e 31.342 su telefono nell’intera città e sono visibili rispettivamente entro 150 e 85 m dai settori. Le collisioni occupano circa 11 kB in più su computer e 10 kB su telefono rispetto alla stessa città senza raccordi.
 
+Con i piani terra [contati sulle foto](prospetti.md#campate-balconi-e-piani-terra-contati-sulle-foto) le scale diventano 216 per 386 aperture. Con le regole precedenti la stessa città ne ha 213 per 327. Nessuna è interrotta e il salto massimo è di 25 cm su computer e telefono. I lampioni stanno ad almeno 60 cm dai vialetti lastricati.
+
 La misura sulle scale segue la direzione del portone. Restano da verificare le scale parallele alle facciate e le soglie su terreni troppo ripidi o con ostacoli.
 
 ## Dalla soglia al marciapiede
