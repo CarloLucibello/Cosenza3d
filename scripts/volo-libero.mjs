@@ -1,6 +1,7 @@
 // Usage: DIST=<build> node scripts/volo-libero.mjs [output.json]
-// Load of the scene with the settings of a phone on a grid of free poses over the playable area: draw calls, triangles and estimated
-// geometry and texture memory (bytes requested from WebGL, as in phone.mjs). STEP=1100 is the distance between the points of the grid in metres.
+// Load of the scene with the settings of a phone, or with DESKTOP=1 of a computer, on a grid of free poses over the playable area: draw calls,
+// triangles and estimated geometry and texture memory (bytes requested from WebGL, as in phone.mjs). STEP=1100 is the distance between the
+// points of the grid in metres.
 // The poses are the points of a regular grid inside `city` at three heights, each looking in eight directions. A height lower than 25 m above
 // the ground is raised to it; one under the roof of a building (flight.obstacle) is left out. Prints the worst 10 in the form of views.mjs.
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -8,9 +9,11 @@ import { dirname } from 'node:path'
 import { city, inset } from '../src/areas.ts'
 import { launch } from './browser.mjs'
 import { go, ground, openGame, serve } from './misure.mjs'
-import { limits } from './phone.mjs'
+import { computerLimits, limits as phoneLimits } from './phone.mjs'
 
-const dist=process.env.DIST||'dist', step=Number(process.env.STEP||1100), out=process.argv[2]||'.cache/misure/volo-libero.json'
+const dist=process.env.DIST||'dist', step=Number(process.env.STEP||1100), desktop=!!process.env.DESKTOP
+const profile=desktop?'computer':'telefono', limits=desktop?computerLimits:phoneLimits
+const out=process.argv[2]||'.cache/misure/volo-libero'+(desktop?'-computer':'')+'.json'
 const heights=[[260,-8],[360,-15],[480,-24]], headings=[0,45,90,135,180,225,270,315]
 const MB=bytes=>Math.round(bytes/1e6)
 
@@ -21,7 +24,7 @@ for (let x=city.x-city.width/2+step/2;x<city.x+city.width/2;x+=step) {
 const host=await serve(dist), browser=await launch()
 const errors=[]
 try {
-  const {page,context}=await openGame(browser,host.url,{phoneMode:true,errors})
+  const {page,context}=await openGame(browser,host.url,{phoneMode:!desktop,errors})
   const views=[]
   let skipped=0
   const started=Date.now()
@@ -53,16 +56,16 @@ try {
     maxMemoryMB:{textures:MB(Math.max(...views.map(v=>v.textures??0))),geometries:MB(Math.max(...views.map(v=>v.geometries??0)))},
     limits}
   await mkdir(dirname(out),{recursive:true})
-  await writeFile(out,JSON.stringify({dist,step,heights,headings,summary,worst:worst.map(pose),views,errors:[...new Set(errors)]},null,1)+'\n')
-  console.log(`${views.length} viste (${skipped} saltate: sotto il tetto di un edificio) su ${points.length} punti, ${summary.seconds} s · ${dist}`)
+  await writeFile(out,JSON.stringify({dist,profile,step,heights,headings,summary,worst:worst.map(pose),views,errors:[...new Set(errors)]},null,1)+'\n')
+  console.log(`${views.length} viste (${skipped} saltate: sotto il tetto di un edificio) su ${points.length} punti, ${summary.seconds} s · ${profile} · ${dist}`)
   console.log('Massimi · chiamate',summary.maxCalls.value,'('+summary.maxCalls.pose+')','con le ombre',summary.maxPeakCalls.value,
     '· triangoli',summary.maxTriangles.value,'('+summary.maxTriangles.pose+')')
   console.log('Memoria stimata (MB) dopo tutte le viste · texture',summary.memoryMB.textures,'geometrie',summary.memoryMB.geometries,
     '· massimo in una vista',summary.maxMemoryMB.textures,summary.maxMemoryMB.geometries)
-  console.log('Limiti di phone.mjs',limits)
+  console.log('Limiti di phone.mjs per il '+profile,limits)
   console.log('Le 10 peggiori (chiamate/limite o triangoli/limite):')
   worst.forEach((v,i)=>console.log(` peggiore-${i+1}=${pose(v)}   chiamate ${v.calls}  triangoli ${v.triangles}`))
-  console.log('Catturale con: PHONE=1 DIST='+dist+' node scripts/views.mjs <cartella>',worst.map((v,i)=>`"peggiore-${i+1}=${pose(v)}"`).join(' '))
+  console.log('Catturale con:'+(desktop?'':' PHONE=1')+' DIST='+dist+' node scripts/views.mjs <cartella>',worst.map((v,i)=>`"peggiore-${i+1}=${pose(v)}"`).join(' '))
   if (errors.length) console.log('Errori della pagina:',[...new Set(errors)].slice(0,5))
 } finally {
   await browser.close()

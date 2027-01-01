@@ -808,6 +808,24 @@ L'intervallo più lungo fra due fotogrammi passa da 67 a 17 ms. I tempi vengono 
 - **Safari.** WebGL prende i valori `flat` dall’ultimo vertice, Metal dal primo: senza l’estensione `WEBGL_provoking_vertex` il browser riscrive gli indici di facciate e alberi. Il codice di ANGLE lo conferma, il guadagno su un iPhone resta da misurare.
 - **Nitidezza.** L’occlusione si calcola su un pixel ogni quattro e si distende senza superare i bordi. Il tempo risparmiato va ai contorni, ora levigati, anche quelli dei [crinali lontani](orizzonte.md#foschia), e a più pixel: fino a 1,5 per punto dello schermo invece di 1,35, e 0,96 al gradino più basso invece di 0,81. [Risoluzione minima prima e dopo](volo/telefono/scala-minima.jpg) · [Risoluzione piena prima e dopo](volo/telefono/scala-piena.jpg)
 
+## Limiti per computer
+
+Massimi del 1° gennaio 2027 su `e3e909a`, con viewport di 1440 × 900 a densità 1, in Chromium 156 su Linux con RTX 5090. I voli guidati si misurano con `npm run check:flight -- --computer-load`, le pose libere con `DESKTOP=1 node scripts/volo-libero.mjs`. Il collaudo completo si ferma se uno dei due voli supera i limiti per computer di [phone.mjs](../scripts/phone.mjs), come per il telefono.
+
+| Impostazioni da computer | Centro | Corso | 304 pose libere | Limite |
+|---|---:|---:|---:|---:|
+| Chiamate di disegno | 559 | 620 | 558 | 650 |
+| Triangoli | 2.730.837 | 3.115.601 | 2.872.779 | 3.300.000 |
+| Chiamate con il ridisegno delle ombre | 1.083 | 1.347 | 1.196 | 1.420 |
+| Texture, MB stimati | 783 | 839 | 839 | 920 |
+| Geometrie, MB stimati | 145 | 216 | 198 | 240 |
+
+I limiti stanno circa il 5% sopra il più alto dei due voli per chiamate, anche con le ombre, e triangoli, e circa il 10% per la memoria. Tutte le pose libere li rispettano. La memoria è quella richiesta a WebGL: le pose libere riportano il massimo in una vista.
+
+Su computer la scena continua a riempirsi dopo un salto. L'erba si pianta a piccoli gruppi e in circa 20 delle 91 pose del volo in centro era incompleta dopo i cinque fotogrammi di attesa del telefono: il picco di triangoli cambiava fra le prove, da 2.704.833 a 2.712.061. La misura aspetta quindi l'erba, le [pagine di dettaglio](#pagine-di-dettaglio-su-computer) e l'ortofoto ovest. Così tre ripetizioni sulla stessa build danno valori identici in tutte le grandezze.
+
+Nel collaudo completo i voli da telefono e da computer corrono insieme: da 23 a 26 s, contro i 13 del solo telefono. Sono misure di carico su una sola scheda grafica: non dicono nulla sulla fluidità di un portatile.
+
 ## Prove su telefoni reali
 
 Il 27 dicembre 2026 un Pixel 10a in orizzontale ha completato il volo sul centro storico dal menu **Pausa → Prova prestazioni**. La versione di Chrome non è stata annotata.
@@ -820,7 +838,7 @@ Il volo supera l’obiettivo di 30 FPS mediani su Android. La risoluzione di ren
 
 ## Ripetizione
 
-Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono. In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
+Esegui `npm test`, poi `npm run check:flight -- --benchmark` per la misura di 90 secondi oppure `npm run check:flight -- --soak` per dieci minuti. Aggiungi `--corso` per misurare il volo lungo Corso Mazzini. Usa `--phone` per la misura con le impostazioni da telefono e `--computer-load` per il solo carico con quelle [da computer](#limiti-per-computer). In `.cache/flight/` trovi i file JSON delle misure e le immagini dei controlli. La metrica p95 indica il tempo entro cui si è concluso il 95% degli intervalli tra fotogrammi.
 
 Su telefono apri **Pausa → Prova prestazioni**. Tieni il telefono in orizzontale e lascia terminare il volo senza toccare le leve. Con **Copia risultati** puoi incollare il riepilogo nella [issue #20](https://github.com/CarloLucibello/Cosenza3d/issues/20). Se il browser omette il modello o la versione, aggiungili a mano. Per una cattura basta il pannello del gioco.
 
