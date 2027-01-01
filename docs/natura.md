@@ -22,7 +22,7 @@ Il centro (`streets.py`) e la fascia fra centro e ovest (`collegamento.py`) usan
 - **Singole piante.** Massimi locali della chioma sfocata di 1 m, con una finestra che cresce con l'altezza (1,5 m sotto 4 m, 3,8 m sopra 16 m). Ogni massimo ha il suo bacino (segmentazione a bacini): il raggio è quello di un cerchio con la stessa area, fra 1 m e 0,8 volte l'altezza, al massimo 11 m. Nei boschi chiusi le chiome vicine si toccano e la volta coincide con quella misurata. Sono circa 9.500 piante nel centro (prima 18.810) e 12.000 nella fascia intermedia, dove restano le più grandi e i gruppi.
 - **Specie stimata, posizione misurata.** Il LiDAR non dice la specie. Il tipo si sceglie dalla forma e dal luogo: cipressi (raggio/altezza sotto 0,16, alti e isolati) e pioppi (stessa forma vicino all'acqua); salici vicino all'acqua, larghi e di 5-16 m; ulivi (chiome basse e tonde all'aperto, a macchie, più probabili sulle terrazze e nei frutteti OSM); pini larghi e alti nei giardini e vicino alle case; arbusti sotto 3,3 m; il resto è latifoglia. I riscontri sulle foto sono solo a vista.
 - **Suolo.** Dove c'era il bosco inventato dalla pendenza ora c'è la copertura vera: la chioma è verde scuro, tinta secondo la specie e più chiara dove la chioma è più alta; arbusti e siepi (0,6-2 m) danno la macchia; gli uliveti tingono il prato attorno agli ulivi. Terrazze, ripe e fossi vengono dalla pendenza a 1 m del `dtm`, molto più ricca della griglia a 5 m: righe scure e terra dove il gradino è netto. Prati, erba secca, terra e campi delle piane restano dei campi procedurali del metodo precedente. Strade, piazze, case e fiumi sono disegnati come prima.
-- **Bordo.** Il suolo misurato sfuma in 120 m verso il metodo precedente solo dove oltre il riquadro c'è la valle (lati est e sud del centro); nella fascia intermedia sfuma nei colori di `valley.webp`. Dove i riquadri si sovrappongono resta la sfumatura di 30 m dello shader. `valley.webp` non cambia nel metodo.
+- **Bordo.** Il suolo misurato sfuma in 120 m verso il metodo precedente solo dove oltre il riquadro c'è la valle (lati est e sud del centro); nella fascia intermedia sfuma nei colori di `valley.webp`. Dove i riquadri si sovrappongono resta la sfumatura di 30 m dello shader. `valley.webp` segue un [metodo suo](dintorni.md#suolo).
 - **Passeggiata e viali.** Gli alberi entro 1,4 m (più il tronco) dal tracciato di `src/walk/route.ts` si tolgono. I due viali di Corso Mazzini, tracciati sulla vista aerea del 2025, sostituiscono gli alberi giovani visti dal LiDAR.
 - **Fuori dalla copertura LiDAR** restano il bosco, l'uliveto e il giardino procedurali (`plant()`): oggi nessun riquadro ne ha bisogno.
 - **Rive.** Il volo sul centro è del 18 marzo 2009, prima delle foglie, e lungo l'acqua mostra poche piante. Le foto del 2023 mostrano salici, pioppi e arbusti folti. `waterside()` in `streets.py` ne aggiunge circa 330 fra l'acqua e i muri, a posizioni stimate, lontano da strade, case e piante misurate. Canne e cespugli bassi si aggiungono a runtime da `src/banks.ts`.
@@ -31,14 +31,14 @@ Il poligono OSM `landuse=residential` copre da solo 1,2 km² dei 2,25 km² della
 
 Fra le differenze dal rilievo c'è il secondo viale di Corso Mazzini, presente nelle viste del 2025.
 
-Si rigenera in quest'ordine (il secondo legge `valley.webp` del primo):
+Si rigenera in quest'ordine:
 
 ```sh
 uv run --script scripts/streets.py
 uv run -q --script scripts/collegamento.py
 ```
 
-`streets.py` scrive anche `.cache/city-preview.png`, `.cache/corso-preview.png` e `.cache/valley-preview.png` per un controllo rapido. `canopy.trees(rettangolo, area_esclusa, massimo)` dà le piante misurate di un rettangolo qualsiasi, per esempio la zona ovest.
+`streets.py` scrive anche `.cache/city-preview.png` e `.cache/corso-preview.png` per un controllo rapido. `canopy.trees(rettangolo, area_esclusa, massimo)` dà le piante misurate di un rettangolo qualsiasi, per esempio la zona ovest.
 
 ## Strade e bordi
 

@@ -119,6 +119,31 @@ test('ogni rete invia cinque segnalazioni al giorno e ogni account venti', async
   assert.equal((await send(text())).status, 200)
 })
 
+test('un ospite invia una cattura e un revisore la apre dalla scheda', async t => {
+  const jpeg = review.toString('base64'), path = '/segnalazione'
+  const report = text({ luogo: 'Piazza Duomo', vista: [75.6, 242.19, -36.5, 180, 0], a_piedi: true, jpeg })
+  for (const extra of [{ descrizione: ' ' }, { jpeg: jpeg.repeat(4500) }, { vista: [1, 2, 3] }]) {
+    assert.equal((await send({ ...report, ...extra }, { path })).status, 400)
+  }
+  for (let i = 0; i < 4; i++) assert.equal((await send(text())).status, 200)
+  const first = await send(report, { path })
+  assert.deepEqual([first.status, first.stato], [200, 'ricevuto'])
+  assert.match(first.codice, /^C3D-/)
+  assert.deepEqual(await send(report, { path }), first)
+  assert.deepEqual(await send(report, { path, sender: 'altra rete' }), first)
+  assert.equal((await send({ ...report, id: randomUUID() }, { path })).status, 429)
+  assert.deepEqual(await data.server('select autore, tipo from contributi where id = $1', [report.id]), [{ autore: null, tipo: 'tecnico' }])
+  await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
+  t.after(() => data.db.query('delete from revisori where utente = $1', [bruno]))
+  const list = await send({}, { user: bruno, path: '/revisione/elenco' })
+  const row = list.contributi.find(c => c.id === report.id)
+  assert.deepEqual([row.cattura, row.foto, row.vista, row.a_piedi, row.descrizione], [true, [], report.vista, true, report.descrizione.trim()])
+  const capture = user => send({ id: report.id }, { user, path: '/revisione/cattura' })
+  assert.equal((await capture(null)).status, 401)
+  assert.equal((await capture(anna)).status, 403)
+  assert.deepEqual(await capture(bruno), { status: 200, jpeg })
+})
+
 test('una foto passa dal caricamento firmato all’archivio privato anche dopo un URL scaduto', async t => {
   t.mock.timers.enable({ apis: ['Date'], now: Date.now() })
   const report = withPhoto()
@@ -284,6 +309,25 @@ test('il rilievo manuale elimina i campi EXIF vuoti prima della validazione', as
   assert.equal(response.foto.length, 3)
 })
 
+test('il servizio registra una passeggiata riservata e rifiuta ruoli incompatibili', async () => {
+  const start = series => send(series, { user: anna, path: '/rilievo' })
+  const series = { ...withSingleFile(9), consenso: '2026-12-30-verifica', modo: 'strada', solo_verifica: true }
+  const reserved = { ...series, foto: series.foto.map(f => ({ ...f, ruolo: 'verifica' })) }
+  for (const invalid of [series, { ...reserved, consenso: '2026-12-30-serie' }, { ...reserved, consenso: '2027-01-01-serie' },
+    { ...withSingleFile(1), consenso: '2026-12-30-verifica' }, { ...reserved, modo: 'palazzo' }, { ...reserved, solo_verifica: 'true' },
+    { ...series, solo_verifica: null }, { ...reserved, solo_verifica: undefined }, { ...withSurvey(), solo_verifica: true }]) {
+    assert.equal((await start(invalid)).status, 400)
+  }
+  const { status, foto } = await start(reserved)
+  assert.equal(status, 200)
+  assert.deepEqual(foto.map(f => f.ruolo), Array(9).fill('verifica'))
+  assert.deepEqual((await surveyRequest(reserved.id, '/stato')).foto, foto)
+  assert.equal((await start({ ...series, solo_verifica: false })).status, 400)
+  assert.equal((await start(reserved)).status, 200)
+  await archiveShots(reserved)
+  assert.equal((await surveyRequest(reserved.id, '/stato')).stato, 'ricevuto')
+})
+
 test('un rilievo interrotto riparte con gli stessi scatti e viene revisionato e cancellato come gruppo', async () => {
   const survey = withSurvey(), { id } = survey
   const [first, held, last] = survey.foto.map(f => f.id)
@@ -368,7 +412,7 @@ test('un rilievo interrotto riparte con gli stessi scatti e viene revisionato e 
 })
 
 test('la revisione privata restituisce i metadati della serie solo al revisore', async () => {
-  const series = withSeries(), photo = series.foto[0]
+  const series = { ...withSeries(), consenso: '2027-01-01-serie' }, photo = series.foto[0]
   await data.db.query('insert into revisori (utente) values ($1) on conflict do nothing', [bruno])
   const registered = await send(series, { user: anna, path: '/rilievo' })
   const { caricamenti } = await surveyRequest(series.id, '/carica', anna, photo.id)
@@ -382,7 +426,7 @@ test('la revisione privata restituisce i metadati della serie solo al revisore',
   assert.deepEqual(result.metadati, {
     serie: { id: series.id, luogo: series.luogo, riferimento: null, modo: 'palazzo', edificio: '987654321',
       credito: series.credito, consenso: series.consenso, descrizione: null, misure: null, lacune: null,
-      condizioni: null, codice: registered.codice, scatti: [photo.id] },
+      condizioni: null, codice: registered.codice, solo_verifica: false, scatti: [photo.id] },
     foto: { id: photo.id, ordine: 1, ruolo: 'rilievo', formato: 'heic', byte_originale: original.length,
       byte_revisione: review.length, larghezza: 4096, altezza: 3072, scattata_il: null,
       direzione: null, nord: null, inclinazione: photo.inclinazione, latitudine: 39.2931, longitudine: 16.2562,
@@ -519,10 +563,10 @@ test('solo i revisori leggono l’elenco dei contributi e ne cambiano lo stato, 
   assert.equal(page.altri, false)
   assert.deepEqual(page.archivio, { byte: 4 * review.length, limite: 50_000_000_000 })
   const [series, idea] = page.contributi
-  assert.deepEqual(Object.keys(series).sort(), ['a_piedi', 'codice', 'creato_il', 'credito', 'descrizione', 'edificio', 'fonte', 'foto', 'id',
-    'luogo', 'modo', 'riferimento', 'stato', 'tipo', 'usate', 'vista'])
-  assert.deepEqual([series.id, series.stato, series.modo, series.edificio, series.credito, series.foto, series.usate],
-    [done.id, 'ricevuto', 'palazzo', '987654321', done.credito, done.foto.map(f => f.id), 1])
+  assert.deepEqual(Object.keys(series).sort(), ['a_piedi', 'cattura', 'codice', 'creato_il', 'credito', 'descrizione', 'edificio', 'fonte', 'foto', 'id',
+    'luogo', 'modo', 'riferimento', 'riservate', 'soggetto', 'solo_verifica', 'stato', 'tipo', 'usate', 'vista', 'viste'])
+  assert.deepEqual([series.id, series.stato, series.modo, series.edificio, series.credito, series.foto, series.usate, series.cattura],
+    [done.id, 'ricevuto', 'palazzo', '987654321', done.credito, done.foto.map(f => f.id), 1, false])
   assert.match(series.creato_il, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/)
   assert.deepEqual([idea.tipo, idea.fonte, idea.foto, idea.usate, idea.credito], ['suggerimento', 'https://example.org/idea', [], 0, null])
   for (const secret of [anna, 'riservata', 'autore', 'nota_interna', 'email']) assert.equal(JSON.stringify(page).includes(secret), false, secret)

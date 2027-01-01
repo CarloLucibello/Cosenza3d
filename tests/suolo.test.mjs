@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { Scene } from 'three'
 import { classGrid, groundKinds, groundReader, wallDistance } from '../src/classi.ts'
@@ -136,9 +136,10 @@ test('Il raster ha le dimensioni di classGrid e lascia "ignoto" fuori', () => {
   assert.equal(kindAt(classGrid.west-10,classGrid.north-10),'ignoto')
 })
 
-test('Sui pendii oltre 25° non ci sono asfalto, lastre o cemento se non sotto strade e muri di sostegno', () => {
+test('Sui pendii oltre 25° non ci sono asfalto, lastre o cemento se non sotto strade e muri di sostegno', t => {
   // The ground of the game over `city`, every metre, as scripts/suolo.mjs writes it.
-  const file=mkdtempSync(tmpdir()+'/suolo-')+'/quote.f32'
+  const folder=mkdtempSync(tmpdir()+'/suolo-'), file=folder+'/quote.f32'
+  t.after(()=>rmSync(folder,{recursive:true,force:true}))
   const {left,north,cols,rows}=JSON.parse(execFileSync('node',['--experimental-strip-types',new URL('../scripts/suolo.mjs',import.meta.url).pathname,file]).toString().trim().split('\n').at(-1))
   const bytes=readFileSync(file), heights=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/4)
   let steep=0, paved=0

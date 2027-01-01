@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { legacyPhotoHref, photoHref, readReference, reportHref } from '../src/site/links.ts'
-import { hasDraft, saveDraft, takeDraft } from '../src/site/bozza.ts'
+import { legacyAtlasHref, legacyPhotoHref, photoHref, readReference } from '../src/site/links.ts'
+import { readLegacyReport } from '../src/site/bozza.ts'
 
 const view = [75.6, 242.19, -36.5, -20, 58]
 
@@ -12,7 +12,13 @@ test('Fotografa si apre sul luogo e sulla vista, con percorsi relativi', () => {
   assert.equal(target.pathname, '/cosenza/fotografa.html')
   assert.equal(target.searchParams.get('riferimento'), 'settore-d1')
   assert.equal(target.searchParams.get('view'), view.join(','))
-  assert.equal(new URL(reportHref({ name: 'G22', reference: 'g22' }), target).searchParams.get('tipo'), 'ricostruzione')
+})
+
+test('i vecchi link ad atlante, settore e punto di scatto atterrano sulla mappa di Fotografa', () => {
+  assert.equal(legacyAtlasHref('?luogo=duomo_facciata&settore=c4'), './fotografa.html?riferimento=duomo_facciata')
+  assert.equal(legacyAtlasHref('?settore=f3&scatto=bilotti-da-sud'), './fotografa.html?riferimento=settore-f3&scatto=bilotti-da-sud')
+  assert.equal(legacyAtlasHref('?luogo=NON%20VALIDO&settore=d1'), './fotografa.html?riferimento=settore-d1')
+  assert.equal(legacyAtlasHref('?scatto=https%3A%2F%2Fexample.org&settore=ignoto'), './fotografa.html')
 })
 
 test('gli indirizzi di Segnala per le foto rimandano a Fotografa e tengono solo riferimento e vista validi', () => {
@@ -26,20 +32,18 @@ test('gli indirizzi di Segnala per le foto rimandano a Fotografa e tengono solo 
   assert.equal(readReference(new URLSearchParams({ riferimento: 'a'.repeat(141) })), null)
 })
 
-test('la bozza di testo vive nella sessione e si ritira una volta sola', () => {
+test('la bozza di testo del vecchio modulo resta scaricabile dalla sessione', () => {
   const store = new Map()
-  globalThis.sessionStorage = {
-    getItem: key => store.get(key) ?? null, setItem: (key, value) => store.set(key, String(value)), removeItem: key => store.delete(key),
+  globalThis.sessionStorage = { getItem: key => store.get(key) ?? null }
+  try {
+    assert.equal(readLegacyReport(), null)
+    const draft = { query: 'tipo=tecnico', place: 'Via', description: 'Testo', source: 'https://example.org/' }
+    store.set('cosenza3d-bozza', JSON.stringify(draft))
+    assert.equal(readLegacyReport(), 'Via\n\nTesto\n\nhttps://example.org/')
+    assert.ok(store.has('cosenza3d-bozza'))
+    store.set('cosenza3d-bozza', 'non json')
+    assert.equal(readLegacyReport(), null)
+  } finally {
+    delete globalThis.sessionStorage
   }
-  assert.equal(hasDraft(), false)
-  const draft = { query: 'tipo=tecnico', kind: 'tecnico', place: 'Via', description: 'Testo', source: '', attempt: { id: 'x', user: null, payload: '{}' } }
-  saveDraft(draft)
-  assert.equal(hasDraft(), true)
-  assert.deepEqual(takeDraft(), draft)
-  assert.equal(hasDraft(), false)
-  assert.equal(takeDraft(), null)
-  store.set('cosenza3d-bozza', 'non json')
-  assert.equal(takeDraft(), null)
-  assert.equal(hasDraft(), false)
-  delete globalThis.sessionStorage
 })

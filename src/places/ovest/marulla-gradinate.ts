@@ -7,6 +7,9 @@ import { oval } from './pista.ts'
 // Foot and crest of the stands, from the 2009 LiDAR (scripts/ovest.py).
 export type Terraces = { r0:number[], h0:number[], r1:number[], h1:number[] }
 
+/** Sectors of the ring with a level walkway between the last row of the south curve and the wall around the stadium. */
+export const southWalkway=[35,61] as const
+
 const blue=[84,130,165], coral=[210,122,126], green=[68,164,143], ivory=[237,234,222]
 const palettes=[
   [blue,blue,coral,blue,coral,blue],
@@ -95,14 +98,16 @@ const profile=(width:number[],rise:number[])=>{
 const weights=(across:number,under:number)=>Array.from({length:rows},(_,k)=>k===walkway?across:k===gallery?under:1)
 const straight=profile(weights(2.4,1),weights(.16,1))
 const curved=profile(weights(1.9,1.9),weights(.2,3.8))
+// To the south low walls part three equal tiers, with no gallery under the upper one.
+const south=profile(weights(1.6,1.6),weights(2.2,2.2))
 
 export function terraces(kit:Kit,f:Frame,ground:Ground,data:Terraces,seats:Seating,obstacles:Obstacle[]) {
   const {r0,h0,r1,h1}=data, size=r0.length, centre=f.p2(0,0), along=new Array<number>(rows).fill(0)
   const shape=Array.from({length:size},(_,t)=>{
-    const turn=Math.min(t%64-32,64-t%64), w=THREE.MathUtils.clamp(turn/3,0,1)
+    const turn=Math.min(t%64-32,64-t%64), w=THREE.MathUtils.clamp(turn/3,0,1), curve=t<64?south:curved
     return {
-      radii:straight.run.map((x,k)=>mix(r0[t],r1[t],mix(x,curved.run[k],w))),
-      levels:straight.rise.map((x,k)=>mix(h0[t],h1[t],mix(x,curved.rise[k],w))+.12)
+      radii:straight.run.map((x,k)=>mix(r0[t],r1[t],mix(x,curve.run[k],w))),
+      levels:straight.rise.map((x,k)=>mix(h0[t],h1[t],mix(x,curve.rise[k],w))+.12)
     }
   })
   const foot=(t:number,k:number)=>oval(f,shape[t%size].radii[k],t)
@@ -120,7 +125,7 @@ export function terraces(kit:Kit,f:Frame,ground:Ground,data:Terraces,seats:Seati
       kit.face('concrete',up,a,b,c,d)
       const landing=k===gallery && onCurve
       if (landing && north && t%3===1 && !aisle(t)) galleryWall(kit,[e,g,b,a],facing)
-      else kit.face(landing?'fascia':k===0?'foot':'concrete',facing,e,g,b,a)
+      else kit.face(landing || onCurve && !north && k===walkway?'fascia':k===0?'foot':'concrete',facing,e,g,b,a)
       const start=along[k], length=Math.hypot(b[0]-a[0],b[2]-a[2])
       along[k]+=length
       if (k===walkway || landing || k>=gallery && (t>=33 && t<=35 || t>=60 && t<=63)) continue
@@ -130,10 +135,10 @@ export function terraces(kit:Kit,f:Frame,ground:Ground,data:Terraces,seats:Seati
     }
     const a=foot(t,rows), b=foot(next,rows), top=Math.max(y(t,rows),y(next,rows))
     const outward:[number,number]=[a[0]-centre[0],a[1]-centre[1]]
-    const outside:P3=[outward[0],0,outward[1]]
-    kit.face(t>=34 && t<63?'sandWall':'rear',outside,p(t,rows,ground(...a)-.35),p(next,rows,ground(...b)-.35),
+    const outside:P3=[outward[0],0,outward[1]], open=t>=southWalkway[0] && t<southWalkway[1]
+    if (!open) kit.face(t>=34 && t<63?'sandWall':'rear',outside,p(t,rows,ground(...a)-.35),p(next,rows,ground(...b)-.35),
       p(next,rows,y(next,rows)),p(t,rows,y(t,rows)))
-    if (onCurve) {
+    if (onCurve && !open) {
       const front=foot(t,rows-1), end=foot(next,rows-1)
       const low=Math.min(y(t,rows),y(next,rows))-.12
       kit.prism(t<64?'sandWall':'rear',[a,b,end,front],low,top+.75,'fascia')

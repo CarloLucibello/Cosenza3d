@@ -65,6 +65,10 @@ varying vec3 vTint;
 varying vec3 vAux;
 varying vec2 vMaskUv;
 ${noise}${tileGlsl}
+#ifdef EIGHT
+// Where the vertex is from the middle of a round crown, in units of its size, which is zero for the others.
+vec3 eightFrom=vec3(0.), eightSize=vec3(0.);
+#endif
 vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   int k=int(s.x+.5);
   float H=s.y, W=s.z, seed=s.w;
@@ -105,6 +109,16 @@ vec3 treeLocal(vec3 d, float part, vec4 s, out float vert) {
   p.xz=d.xz*W*f*lump;
   vert=clamp((yy-lo)/(hi-lo),0.,1.);
   p.y=H*(b+(1.-b)*vert)+n2*amp*(1.-b)*H*.25;
+  #ifdef EIGHT
+  if (k!=2 && k!=4 && k!=7) {
+    // The widest point of the crowns that are flat below is not half way up.
+    float waist=-lo/(hi-lo), tall=H*(1.-b);
+    vec3 middle=vec3(0.,H*b+tall*waist,0.);
+    p=middle+1.2*(p-middle);
+    eightFrom=(p-middle)/vec3(W,tall*(d.y<0.?waist:1.-waist),W);
+    eightSize=vec3(W,tall*(1.-waist),W);
+  }
+  #endif
   return p;
 }
 vec3 treeRotate(vec3 p, float seed) {
@@ -193,13 +207,14 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
   material.onBeforeCompile = shader => {
     shader.uniforms.foliageMask={value:branches}
     shader.uniforms.seconds=uniform<number>('secondi')
+    shader.uniforms.skylight=uniform('cielo-luce')
     const place = near ? 'float tv; vec3 treeP=nearLocal(tv);' : 'float tv; vec3 treeP=treeLocal(position,part,shape,tv);'
     // The shadow of a crown is lighter than the crown: holes, and a shell that stays inside the leaves.
     const shrink = depth && !near ? 'if (part>.5 && part<1.5) treeP.xz*=.88;' : ''
     const uv = near ? 'vMaskUv=foliageUv;' : 'vMaskUv=tileUv(shape.x,aux.x,foliageUv);'
     const vertex='vec3 transformed=treeRotate(treeP,shape.w)+offset;'+uv+'vAux=aux;'
     shader.vertexShader = shader.vertexShader.replace('#include <common>','#include <common>\n'+common)
-    shader.fragmentShader='uniform sampler2D foliageMask;\nvarying vec2 vMaskUv;\nvarying vec3 vAux;\n'+shader.fragmentShader
+    shader.fragmentShader='#define LEAVES\nuniform sampler2D foliageMask;\nuniform vec3 skylight;\nvarying vec2 vMaskUv;\nvarying vec3 vAux;\n'+shader.fragmentShader
       .replace('#include <alphamap_fragment>',`
         if (vTree.z>1.5) {
           vec4 leaf=texture2D(foliageMask,vMaskUv);
@@ -218,11 +233,15 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
       shader.fragmentShader='varying vec4 vTree;\nvarying vec3 vLocal;\n'+noise+shader.fragmentShader
     } else {
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>','#include <common>\nattribute vec2 transition;\nflat out vec3 vBand, vCrown;')
+        .replace('#include <common>','#include <common>\nattribute vec2 transition;\nflat out vec3 vBand, vCrown;\n#ifdef EIGHT\nvarying vec3 vFrom, vAlong;\n#endif')
         .replace('#include <beginnormal_vertex>',blendVertex+place+`
           int tk=int(shape.x+.5);
           vec3 objectNormal=treeRotate(normalize(normal+${near?'vec3(0.)':'vec3(0.,part<.5?0.:(tk==2||tk==4?.1:.42),0.)'}),shape.w);`)
-        .replace('#include <begin_vertex>',vertex+'vTree=vec4(tv,shape.w,part,shape.x); vLocal=treeP; vTint=tint;')
+        .replace('#include <begin_vertex>',vertex+`vTree=vec4(tv,shape.w,part,shape.x); vLocal=treeP; vTint=tint;
+          #ifdef EIGHT
+          vFrom=treeRotate(eightFrom,shape.w);
+          vAlong=eightSize.x>0.?(transformed-cameraPosition)/eightSize:vec3(0.,1.,0.);
+          #endif`)
       const tleaf=near ? `
             // Wood, the dark inner volume, and cards of leaves lit from outside, darker inside and below.
             int kd=int(vTree.w+.5);
@@ -258,6 +277,11 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
             if (vTree.z<1.5) {
               float rim=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));
               if (seam<.34*smoothstep(.35,.8,rim)) discard;
+              #ifdef EIGHT
+              // Eight faces draw a diamond: what the eye sees farther from the middle than a ball of leaves reaches goes away.
+              float reach=dot(vFrom,normalize(vAlong));
+              if (dot(vFrom,vFrom)-reach*reach>.5+.55*seam) discard;
+              #endif
             }
             ` : `
             // Leaf clusters: light tips, dark gaps, and a frayed outline.
@@ -286,6 +310,9 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
           varying vec4 vTree;
           varying vec3 vLocal;
           varying vec3 vTint;
+          #ifdef EIGHT
+          varying vec3 vFrom, vAlong;
+          #endif
           ${noise}${tileGlsl}${near?barkColor:''}`)
         .replace('#include <color_fragment>',blendFragment+tleaf)
         .replace('#include <normal_fragment_begin>',`#include <normal_fragment_begin>
@@ -305,8 +332,8 @@ function shaders(material: THREE.Material, depth: boolean, level: Lod, branches:
             ${near ? `float inside=.35+.65*clamp(vAux.x,0.,1.);
             outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.2*through+.07*away)*inside*vec3(1.,.98,.78);
             // Shaded foliage is about a fifth of the lit one, and greenish.
-            outgoingLight+=diffuseColor.rgb*vec3(.12,.16,.07);` : `outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.12*through+.04*away)*vec3(1.,.98,.78);
-            outgoingLight+=diffuseColor.rgb*vec3(.06,.08,.04);`}
+            outgoingLight+=diffuseColor.rgb*vec3(.12,.16,.07)*skylight;` : `outgoingLight+=diffuseColor.rgb*directionalLights[0].color*(.12*through+.04*away)*vec3(1.,.98,.78);
+            outgoingLight+=diffuseColor.rgb*vec3(.06,.08,.04)*skylight;`}
           }
           #endif
           #include <opaque_fragment>`)
@@ -431,8 +458,10 @@ function instances(lod: Lod, capacity: number, detail: number, branches:THREE.Te
   const caster=new THREE.InstancedBufferGeometry()
   caster.setIndex(geometry.index)
   caster.attributes=geometry.attributes
+  // Within any light, and out of the view of the camera of src/ombre.ts.
+  caster.boundingSphere=new THREE.Sphere(new THREE.Vector3(),1e5)
   const defines:Record<string,number>|undefined=lod==='near' ? {NEAR:1,KIND:kind,REF_H:reference[kind][0],REF_W:reference[kind][1]}
-    : lod==='far' ? {FAR:1,VFAR:1} : lod==='mid'&&detail<1 ? {FAR:1} : undefined
+    : lod==='far' ? {FAR:1,VFAR:1,...detail<0?{EIGHT:1}:{}} : lod==='mid'&&detail<1 ? {FAR:1} : undefined
   const material=new THREE.MeshLambertMaterial()
   const depth=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,side:THREE.DoubleSide})
   for (const m of [material,depth]) { m.alphaTest=lod==='near'?.5:.31; m.side=THREE.DoubleSide }
@@ -523,11 +552,15 @@ export function gridOf(data: Float32Array) {
 export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boolean, branches: THREE.Texture) {
   const {data,cells,boxes}=gridOf(source)
   const n=data.length/STRIDE
+  // On phones the wide shadow map fades out within 600 m.
+  const litRange=mobile?760:Infinity
   const nearRange=mobile?34:60, nearCap=mobile?25:160, lobeRange=200, midRange=mobile?168:480, farRange=mobile?1100:1500
   const nearFade=mobile?6:9, lobeFade=20, midFade=mobile?32:30, farFade=64
   const nearKinds:number[]=mobile?[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive]:[kinds.broadleaf,kinds.pine,kinds.cypress,kinds.olive,kinds.poplar,kinds.willow,kinds.shrub]
   const near=new Map(nearKinds.map(k=>[k,instances('near',nearCap,0,branches,mobile,k)]))
-  const sets={ lobe:instances('lobe',mobile?1:4200,0,branches,mobile), mid:instances('mid',n,mobile?-1:1,branches,mobile), far:instances('far',n,mobile?-1:0,branches,mobile) }
+  // An update of a buffer in use makes the drivers of phones copy all of it: room for the woods around a point, not for the whole city.
+  const room=(most:number)=>mobile?Math.min(n,most):n
+  const sets={ lobe:instances('lobe',mobile?1:4200,0,branches,mobile), mid:instances('mid',room(4000),mobile?-1:1,branches,mobile), far:instances('far',room(14000),mobile?-1:0,branches,mobile) }
   const all=[...near.values(),...Object.values(sets)]
   const group=new THREE.Group()
   group.name='Alberi'
@@ -543,6 +576,7 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
   let nextStep=step
   type TreeSet=typeof sets.far
   function put(set:TreeSet,o:number,from=0,to=0) {
+    if (set.count>=set.capacity) return
     const dst=set.count++*INSTANCE, out=set.array
     for (let k=0;k<STRIDE;k++) out[dst+k]=data[o+k]
     out[dst+STRIDE]=from
@@ -594,7 +628,7 @@ export function vegetation(scene: THREE.Scene, source: Float32Array, mobile: boo
         const dx=x-cx, dy=y-cy, dz=z-cz, d=Math.sqrt(dx*dx+dy*dy+dz*dz)
         const limit=farRange+350*data[o+6]
         if (d>limit+guard) continue
-        if (!seen) { put(sets.far,o); continue }
+        if (!seen) { if (d<litRange) put(sets.far,o); continue }
         let visible=!out
         if (!inside && visible) {
           const r=Math.max(data[o+4],data[o+5])+3+d*slack+guard

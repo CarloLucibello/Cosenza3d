@@ -1,8 +1,5 @@
-import { applica, inversa, prodotto } from '../facciate/geometria.mjs'
-import { allineamentoRegolare, applicaModificheFile } from '../facciate/file.mjs'
-import { mediana, ordina, vicina } from '../facciate/scheda.mjs'
-import { pianifica } from '../isolati.mjs'
-import { prepara, riscontro } from '../isolati/tratto.mjs'
+import { applica, inversa, parete, prodotto } from '../facciate/geometria.mjs'
+import { allineamento, candidati, mediana, ordina, stimaPiani, vicina } from '../facciate/scheda.mjs'
 
 export function riferisci(oggetto, allineamento, scalaBase) {
   const { scala, trasformazione } = allineamento
@@ -66,22 +63,6 @@ export function concordanze(letture) {
 
 export const nomeFoto = f => /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(f.id) ? f.id : 'foto-' + f.sha256
 
-export function pianoSerie(isolato, foto, zone) {
-  const pubbliche = new Set(zone.flatMap(z => z.foto.map(f => f.id)))
-  const locali = foto.map(f => ({ id: nomeFoto(f), sha256: f.sha256 })).filter(f => !pubbliche.has(f.id))
-  const piano = pianifica(isolato, [...zone, { foto: locali }])
-  const basi = new Map()
-  for (const { id, sha256, size } of isolato.foto) {
-    const base = foto.find(f => f.sha256 === sha256 && !f.esclusaStime)
-    if (!base) continue
-    if (size[0] !== base.larghezza || size[1] !== base.altezza) throw Error('Dimensione diversa dalla serie: ' + id)
-    basi.set(id, base)
-  }
-  const tratti = piano.filter(p => basi.has(p.fronte.foto)).map(p => ({ ...p, base: basi.get(p.fronte.foto) }))
-  if (!tratti.length) throw Error('Nessuna foto di lavoro della serie corrisponde ai fronti dell’isolato')
-  return tratti
-}
-
 export function versoRiferimento(base, f) {
   const H = prodotto(inversa(base.allineamento.relativa), f.allineamento.relativa)
   if (Math.abs(H[8]) < 1e-10) return null
@@ -101,37 +82,22 @@ function proiettaViste(base, viste) {
   })
 }
 
+/** Openings of one photo on a wall, with the floors read there or those of the first view. */
+function leggiVista({ sagoma }, muro, foto, { modello, oggetti }, piani) {
+  const { inversa: back } = allineamento({ muro }, foto), { lunghezza } = parete(muro)
+  const locali = oggetti.filter(({ riquadro: [a, b, c, d] }) => {
+    const [x, y] = [(a + c) / 2, (b + d) / 2], [s, q] = applica(back, [x, y])
+    return x >= 0 && y >= 0 && x <= foto.size[0] && y <= foto.size[1] && s >= 0 && s < lunghezza && q >= muro.basso && q <= muro.alto
+  })
+  const scheda = { sagome: [sagoma], muro, piani: piani ?? stimaPiani({ muro }, foto, locali) }
+  return { piani: scheda.piani, aperture: candidati(scheda, { ...foto, proposte: modello }, locali).filter(a => a.s >= 0 && a.s < lunghezza) }
+}
+
 export function leggiFronti(piano, viste) {
-  const perBase = new Map()
-  return piano.map(({ fronte, muro, esito, base }) => {
-    const { id, lato, sagoma } = fronte
-    const { foto, ...stato } = esito
-    const dati = { id, lato, sagoma, muro, riferimento: base.id, ...stato }
-    if (!foto) return dati
-    if (!perBase.has(base)) perBase.set(base, proiettaViste(base, viste))
-    const proposte = perBase.get(base)
-    const prima = prepara(fronte, muro, esito, proposte[0])
+  return piano.map(({ fronte, muro, esito: { foto }, base }) => {
+    const [prima, ...altre] = proiettaViste(base, viste), { piani, aperture } = leggiVista(fronte, muro, foto, prima)
     // Use the same floors for every view. Each set of detections stays independent until matching.
-    const comune = { ...prima.scheda, aperture: [] }
-    const letture = proposte.map((p, i) => ({
-      id: p.id, aperture: (i ? prepara(fronte, muro, esito, p, comune) : prima).scheda.aperture,
-    }))
-    const aperture = concordanze(letture)
-    const scheda = { ...comune, aperture }
-    const unione = riscontro(scheda, foto, fronte)
-    const concordi = aperture.filter(a => a.foto.length > 1 && !a.dubbi.includes('balcone senza finestra'))
-    const file = allineamentoRegolare(scheda)
-    let anteprima
-    if (file) {
-      const { passo, piani, modifiche } = file
-      const proposta = applicaModificheFile(scheda, modifiche)
-      anteprima = { passo, piani, spostate: modifiche.size, aperture: proposta.aperture, ...riscontro(proposta, foto, fronte) }
-    }
-    return {
-      ...dati, piani: comune.piani, aperture, centri: unione.centri,
-      aperturePrima: prima.scheda.aperture, centriPrima: prima.centri, verificaPrima: prima.verifica,
-      verificaUnione: unione.verifica, verificaConcordi: riscontro({ ...comune, aperture: concordi }, foto, fronte).verifica,
-      anteprima,
-    }
+    const letture = [{ id: prima.id, aperture }, ...altre.map(v => ({ id: v.id, aperture: leggiVista(fronte, muro, foto, v, piani).aperture }))]
+    return { id: fronte.id, sagoma: fronte.sagoma, lato: fronte.lato, muro, riferimento: base.id, piani, aperture: concordanze(letture) }
   })
 }

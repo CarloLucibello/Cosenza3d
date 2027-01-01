@@ -2,45 +2,60 @@ import type { Session } from '@supabase/supabase-js'
 import { cityPosition } from '../geo.ts'
 import { preparePhoto, type PreparedPhoto } from './foto.ts'
 import { openCamera, type Capture } from './fotocamera.ts'
-import { creditName, downloadCollection, sendCollection } from './invio-serie.ts'
-import { readReference, readView } from './links.ts'
-import { missingText, placeFor, sectorName, whereIs, type Sector } from './luogo.ts'
+import { acceptedTerms, acceptTerms, creditName, downloadCollection, sendCollection } from './invio-serie.ts'
+import { gameHref, readReference, readView, rememberPhotos, verificationHref } from './links.ts'
+import { approvedPhotos, missingText, photoCoverage, refersToOneBuilding, sectorName, whereIs, type Place, type Sector } from './luogo.ts'
 import { photoMap } from './mappa-foto.ts'
 import { collectionClient, collectionEnabled, watchSession } from './raccolta.ts'
-import { bytes, drafts, maxBytes, maxShots, modes, regroup, steps, type Collection, type Fix, type Mode, type Series, type Shot } from './serie.ts'
+import { bytes, consentFor, drafts, maxBytes, maxShots, newConsent, regroup, type Collection, type Fix, type Series, type Shot } from './serie.ts'
 
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T
 const button = (id: string) => el<HTMLButtonElement>(id)
 const camera = button('open-camera'), gallery = button('pick-photos'), send = button('send')
+const sending = el('sending'), sent = el<HTMLProgressElement>('sent')
 const input = el<HTMLInputElement>('gallery'), wifi = el<HTMLInputElement>('wifi')
+const accept = el<HTMLInputElement>('accept-photos'), terms = el<HTMLDetailsElement>('photo-consent')
 const account = el<HTMLAnchorElement>('photo-account'), credit = el<HTMLAnchorElement>('credit')
-const strip = el('strip'), measure = el<HTMLInputElement>('measure')
+const strip = el('strip')
 const connection = (navigator as Navigator & { connection?: EventTarget & { type?: string } }).connection
-const address = new URLSearchParams(location.search)
-const urls = new Map<string, string>()
-const tips = {
-  libera: 'Inquadra un palazzo, dal portone al tetto.',
-  palazzo: 'Quattro viste in un minuto. Parti dall’angolo sinistro.',
-  strada: 'Cammina sul marciapiede opposto. Fermati agli attraversamenti.',
-  rilievo: 'Gira intorno a un dettaglio con 20–60 scatti sovrapposti.',
-  galleria: 'Le foto vicine per luogo e ora formano una serie.',
+const fragment = new URLSearchParams(location.hash.slice(1))
+const fromApp = fragment.get('ios') === '1'
+const address = fromApp ? fragment : new URLSearchParams(location.search)
+const view = readView(address)
+const invitation = address.get('verifica')?.slice(0, 140)
+
+if (view) {
+  const game = el<HTMLAnchorElement>('photo-game')
+  game.href = fromApp ? 'cosenza3d://gioco' : gameHref(view, address.has('piedi'), address)
+  game.textContent = 'Torna al gioco'
+  game.classList.add('return')
+  if (!fromApp && document.referrer === game.href && history.length > 1) {
+    game.onclick = event => {
+      if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      history.back()
+    }
+  }
 }
-let mode: Mode = 'libera'
+
+const urls = new Map<string, string>()
 let selection: string | undefined
 let index = 0, busy = true, locating = false, asked = false
 let map: Awaited<ReturnType<typeof photoMap>> | undefined
 let session: Session | null = null
+let accepted = new Set<string>()
 let photos = new Map<string, PreparedPhoto>()
-let draft = newCollection()
+let draft = newCollection(invitation)
 let gps: Fix | undefined, watch: number | undefined
 let pending = Promise.resolve()
 let mapLoading: Promise<unknown> = Promise.resolve()
 let offer: string | undefined
 let sector: Sector | undefined
+let street: string | undefined
 let receipt: { count: number; codes: string[] } | undefined
 
-function newCollection(): Collection {
-  return { id: crypto.randomUUID?.() ?? '', owner: null, started: null, groups: [], credit: '', wifi: false }
+function newCollection(walk?: string): Collection {
+  return { id: crypto.randomUUID?.() ?? '', owner: null, started: null, groups: [], credit: '', wifi: false, walk }
 }
 function message(text = '', error = false) {
   el('capture-status').textContent = text
@@ -75,9 +90,6 @@ function nextUnlocated() {
   return -1
 }
 function total() { return draft.groups.reduce((n, series) => n + series.shots.length, 0) }
-function completed() {
-  try { return Number(localStorage.getItem('cosenza3d-palazzi-' + session?.user.id)) || 0 } catch { return 0 }
-}
 function where(series: Series) {
   if (!map) return { luogo: 'Cosenza' }
   const point = (series.building && map.centerOf(series.building)) || reference(series)?.point
@@ -92,84 +104,179 @@ function showGroup(i: number) {
 }
 
 function renderCard(label: string | undefined, hasPhotos: boolean) {
-  const place = map && (label ? placeFor(map.atlas.places, label, draft.hint) : map.atlas.places.find(p => p.id === draft.hint))
+  const place = map && (label ? map.buildingPlace(label) : map.atlas.places.find(p => p.id === draft.hint))
   const areaOnly = !place && !label && !hasPhotos ? sector : undefined
   const lines: [string, string, string] | undefined = place ? [place.nome, missingText(place), place.nota]
+    : label && map ? ['Edificio selezionato', 'Copertura fotografica da censire.', '']
     : areaOnly ? [sectorName(areaOnly), areaNeeds(areaOnly), ''] : undefined
-  el('place-card').hidden = !lines || receipt !== undefined || (hasPhotos && !label)
+  const card = el('place-card')
+  card.hidden = !lines || receipt !== undefined || (hasPhotos && !label)
   if (!lines) return
+  card.dataset.coverage = photoCoverage(place)
   el('place-name').textContent = lines[0]
   el('place-missing').textContent = lines[1]
   el('place-note').textContent = lines[2]
   el('place-note').hidden = !lines[2]
+  const approved = place?.fotoApprovate ?? areaOnly?.fotoApprovate ?? 0
+  el('place-approved').textContent = approved ? approvedPhotos(approved, (place ?? areaOnly)?.visteApprovate) : ''
+  el('place-approved').hidden = !approved
+  const sources = el('place-sources'), id = place?.id ?? ''
+  if (sources.dataset.place !== id) {
+    sources.dataset.place = id
+    sources.replaceChildren(...(place ? placeSources(place) : []))
+    sources.hidden = !sources.childElementCount
+  }
 }
-function areaNeeds({ x, z, width, depth }: Sector) {
-  const count = map!.atlas.places.filter(p => p.manca && p.punto
+
+function placeSources(place: Place): HTMLElement[] {
+  const items: HTMLElement[] = []
+  if (place.gioco) {
+    const game = document.createElement('a')
+    game.className = 'text-link'
+    game.href = gameHref(place.gioco)
+    game.target = '_blank'
+    game.rel = 'noopener'
+    game.textContent = 'Vedi nel gioco ↗'
+    items.push(game)
+  }
+  if (!place.fonti?.length) return items
+  const details = document.createElement('details'), summary = document.createElement('summary')
+  summary.textContent = 'Fonti fotografiche'
+  const list = document.createElement('ul')
+  const kinds = { frontale: 'Frontale', scorcio: 'Scorcio', alto: 'Dall’alto', dettaglio: 'Dettaglio' }
+  const dates: Record<string, string> = { scatto: 'Scatto', caricamento: 'Caricamento', pubblicazione: 'Pubblicazione', intervento: 'Intervento' }
+  for (const source of place.fonti) {
+    const item = document.createElement('li'), link = document.createElement('a'), credit = document.createElement('small')
+    link.href = source.url
+    link.target = '_blank'
+    link.rel = 'noopener noreferrer'
+    link.textContent = kinds[source.kind] + ' · ' + source.fonte + ' ↗'
+    credit.textContent = [source.autore ?? 'Autore ignoto', source.licenza ?? 'Licenza da verificare',
+      source.data && (dates[source.tipoData] ?? '') + ' ' + source.data, source.storica && 'Foto storica'].filter(Boolean).join(' · ')
+    item.append(link, credit)
+    list.append(item)
+  }
+  details.append(summary, list)
+  items.push(details)
+  return items
+}
+
+function inspectPlaces(places: Place[]) {
+  const rows = places.sort((a, b) => a.nome.localeCompare(b.nome, 'it')).map(place => {
+    const row = document.createElement('article')
+    row.dataset.coverage = photoCoverage(place)
+    const name = document.createElement('strong')
+    name.textContent = place.nome
+    const status = document.createElement('p')
+    status.textContent = missingText(place)
+    row.append(name, status)
+    if (place.fotoApprovate) {
+      const count = document.createElement('small')
+      count.textContent = approvedPhotos(place.fotoApprovate, place.visteApprovate)
+      row.append(count)
+    }
+    if (place.nota) {
+      const note = document.createElement('small')
+      note.textContent = place.nota
+      row.append(note)
+    }
+    row.append(...placeSources(place))
+    return row
+  })
+  el('coverage-places').replaceChildren(...rows)
+  el<HTMLDialogElement>('map-coverage').showModal()
+}
+function renderStreets(idle: boolean) {
+  const card = el('street-card'), names = idle && map ? map.streets().slice(0, 3) : []
+  card.hidden = !names.length
+  card.lastElementChild!.replaceChildren(...names.map(name => {
+    const item = document.createElement('button')
+    item.type = 'button'
+    item.textContent = name
+    item.disabled = busy
+    item.setAttribute('aria-pressed', String(name === street))
+    item.onclick = () => {
+      if (!mutable()) return
+      street = name
+      map!.showStreet(name)
+      render()
+    }
+    return item
+  }))
+}
+function areaNeeds({ x, z, width, depth, visteDaTerra }: Sector) {
+  const count = map!.atlas.places.filter(p => p.manca && !p.puntoIndicativo && p.punto
     && Math.abs(p.punto[0] - x) < width / 2 && Math.abs(p.punto[1] - z) < depth / 2).length
-  return count ? count + (count === 1 ? ' luogo ha' : ' luoghi hanno') + ' bisogno di foto.' : 'Tocca un palazzo per sceglierlo.'
+  const views = visteDaTerra === undefined ? '' : visteDaTerra + (visteDaTerra === 1 ? ' riferimento da terra. ' : ' riferimenti da terra. ')
+  const missing = count ? count + (count === 1 ? ' luogo da documentare.' : ' luoghi da documentare.') : 'Tocca un palazzo per sceglierlo.'
+  return views + missing
+}
+
+function thumbnail(id: string) {
+  const photo = photos.get(id)
+  if (!photo) return
+  if (!urls.has(id)) urls.set(id, URL.createObjectURL(photo.preview ?? photo.review))
+  return urls.get(id)!
 }
 
 function render() {
   const current = group()
   const locked = !allowed(), frozen = !!draft.started
   const hasPhotos = !!current && !locked
-  const galleryDraft = hasPhotos && mode === 'galleria'
+  const invited = draft.walk !== undefined
+  const galleryDraft = hasPhotos && current.mode === 'galleria'
   const count = current?.shots.length ?? 0
   const missing = hasPhotos && unlocated(current)
   const label = current ? current.building : selection
   const totalGroups = draft.groups.length
+  const photoCount = total()
   el('controls').dataset.state = receipt ? 'thanks' : ''
   el('thanks').hidden = !receipt
   account.hidden = !collectionEnabled
   account.textContent = session ? 'Account' : 'Accedi'
+  account.href = (view || invited) && !session ? './account.html?foto' : './account.html'
+  account.onclick = (view || invited) && !session ? rememberPhotos : null
   el('groups').hidden = !hasPhotos
-  el('modes').hidden = locked || !!current
-  el('capture-actions').hidden = locked || frozen
-    || !galleryDraft && (mode === 'palazzo' && count >= 4 || count >= maxShots)
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
-    b.setAttribute('aria-pressed', String(mode === b.dataset.mode))
-    b.disabled = busy
-    if (b.dataset.mode === 'rilievo') b.hidden = completed() < 3
-  }
+  el('capture-actions').hidden = locked || frozen || photoCount >= maxShots
   camera.disabled = gallery.disabled = !mutable()
   camera.hidden = galleryDraft
-  gallery.hidden = hasPhotos && !galleryDraft
+  gallery.hidden = invited || (hasPhotos && !galleryDraft)
   gallery.querySelector('span')!.textContent = galleryDraft ? 'Aggiungi altre foto' : 'Carica dalla galleria'
-  camera.querySelector('span')!.textContent = hasPhotos ? 'Aggiungi uno scatto' : 'Fotografa'
-  el('kicker').textContent = hasPhotos ? modes[mode] + ' · ' + total() + ' foto' : 'Cosenza · Raccolta fotografica'
-  el('capture-title').textContent = locked ? 'Bozza privata' : missing ? 'Quale palazzo è?'
-    : hasPhotos ? (mode === 'palazzo' && count === 4 ? 'Quattro viste pronte' : 'Le tue foto') : 'Fotografa la città'
+  camera.querySelector('span')!.textContent = hasPhotos ? 'Scatta ancora' : invited ? 'Fotografa per la verifica' : 'Fotografa'
+  el('kicker').textContent = invited ? 'Cosenza · Verifica privata'
+    : hasPhotos ? (galleryDraft ? 'Galleria' : 'Fotocamera') + ' · ' + photoCount + ' foto' : 'Cosenza · Raccolta fotografica'
+  el('capture-title').textContent = locked ? 'Bozza privata' : missing ? 'Dove hai scattato?'
+    : hasPhotos ? 'Le tue foto' : invited ? 'Seconda passeggiata' : 'Fotografa la città'
+  el('photo-tips').hidden = locked || hasPhotos || invited
+  el('walk-tips').hidden = locked || hasPhotos || !invited
+  el('again').textContent = invited ? 'Altra serie di verifica' : 'Fotografa ancora'
   el('tip').textContent = locked ? 'Accedi con lo stesso account per riprendere la bozza.'
-    : missing ? 'Toccalo sulla mappa per tutta la serie.'
-    : hasPhotos ? (mode === 'palazzo' && count < 4 ? steps[count] + '. Puoi anche finire qui.'
-      : mode === 'libera' && count === 1 ? 'Ora dall’altro angolo?' : label ? 'Palazzo selezionato sulla mappa.' : 'Controlla la zona. Tocca la sagoma per indicare il palazzo.')
-    : label ? 'Palazzo selezionato. ' + tips[mode] : tips[mode]
-  map?.select(locked ? undefined : label, mode === 'palazzo' ? count : 0)
+    : !hasPhotos ? ''
+    : missing ? 'Tocca sulla mappa un palazzo che si vede nelle foto.'
+    : label ? 'Palazzo selezionato sulla mappa.' : 'Controlla la zona. Tocca la sagoma per indicare il palazzo.'
+  map?.select(locked ? undefined : label)
   renderCard(locked ? undefined : label, hasPhotos)
+  renderStreets(!invited && !locked && !hasPhotos && !label && !receipt && el('place-card').hidden)
   strip.replaceChildren()
   el('unselect').hidden = !label || frozen || locked
   button('unselect').disabled = busy
   button('same').hidden = !(missing && offer && !frozen)
   button('same').disabled = busy
-  el('measure-label').hidden = mode !== 'rilievo'
   if (hasPhotos) {
-    measure.value = current.measures ?? ''
-    measure.disabled = frozen || busy
     button('previous').hidden = button('next').hidden = totalGroups < 2
     button('previous').disabled = busy || !index
     button('next').disabled = busy || index === totalGroups - 1
     const noDate = current.shots.every(s => !photos.get(s.id)?.date)
     el('group-label').textContent = (totalGroups > 1 ? 'Serie ' + (index + 1) + ' di ' + totalGroups + ' · ' : '')
-      + count + ' foto' + (noDate ? ' · Data ignota' : '')
+      + count + ' foto' + (current.checkOnly ? ' · Riservate alla verifica' : '') + (noDate ? ' · Data ignota' : '')
     current.shots.forEach(({ id }, i) => {
-      const photo = photos.get(id)
-      if (!photo) return
-      if (!urls.has(id)) urls.set(id, URL.createObjectURL(photo.preview ?? photo.review))
+      const url = thumbnail(id)
+      if (!url) return
       const item = document.createElement('button')
       item.disabled = busy || frozen
       item.setAttribute('aria-label', frozen ? 'Foto ' + (i + 1) : 'Rimuovi foto ' + (i + 1))
       const image = new Image()
-      image.src = urls.get(id)!
+      image.src = url
       image.alt = ''
       const cross = document.createElement('span')
       cross.textContent = '×'
@@ -187,12 +294,24 @@ function render() {
   el('wifi-label').hidden = !collectionEnabled || (!connection?.type && !draft.wifi)
   wifi.checked = draft.wifi
   wifi.disabled = busy
-  el('photo-consent').textContent = collectionEnabled ? consent : 'Lo ZIP contiene copie JPEG e un elenco con gli eventuali dati di posizione. Tienilo privato.'
-  send.disabled = busy || !hasPhotos
+  const consent = collectionEnabled ? consentFor(draft) : 'zip'
+  for (const p of document.querySelectorAll<HTMLElement>('[data-consent]')) p.hidden = p.dataset.consent !== consent
+  const known = accepted.has(consent), shown = consent + ' ' + known
+  if (terms.dataset.shown !== shown) {
+    terms.dataset.shown = shown
+    terms.open = !known
+    terms.querySelector('summary')!.hidden = !known
+    accept.checked = false
+  }
+  el('accept-terms').hidden = !collectionEnabled || !session || frozen || known
+  accept.disabled = busy
+  send.disabled = busy || !hasPhotos || needsConsent()
   send.textContent = !collectionEnabled ? 'Scarica serie in ZIP' : !session ? 'Accedi per inviare'
-    : frozen ? 'Riprendi invio' : 'Invia ' + total() + ' foto'
+    : frozen ? 'Riprendi invio' : 'Invia ' + photoCount + ' foto'
 }
-const consent = el('photo-consent').textContent!
+function needsConsent() {
+  return collectionEnabled && !!session && !draft.started && !accept.checked && !accepted.has(newConsent(draft))
+}
 
 function revoke(id: string) {
   if (urls.has(id)) URL.revokeObjectURL(urls.get(id)!)
@@ -203,9 +322,9 @@ async function clear() {
   await pending.catch(() => {})
   await drafts.discard(draft.id)
   photos.forEach((_, id) => revoke(id))
-  draft = newCollection()
+  draft = newCollection(draft.walk)
+  accept.checked = false
   index = 0
-  mode = 'libera'
   selection = offer = undefined
 }
 async function remove(id: string) {
@@ -229,23 +348,32 @@ async function remove(id: string) {
   } finally { busy = false; render() }
 }
 
-function choose(id?: string) {
+async function choose(id?: string) {
   if (!mutable()) return
   const current = group()
   message()
-  if (!current) selection = id
-  else {
-    const asking = !!id && unlocated(current)
-    current.building = id
-    void save().catch(failure)
-    const next = asking ? nextUnlocated() : -1
-    if (next >= 0) {
-      offer = id
-      showGroup(next)
-      return
-    }
+  if (!current) {
+    selection = id
+    render()
+    return
   }
+  const asking = !!id && unlocated(current)
+  const previous = current.building, previousSave = pending
+  // Show the confirmation only after a reload can recover the choice.
+  busy = true
   render()
+  current.building = id
+  try { await save() }
+  catch (error) {
+    current.building = previous
+    pending = previousSave
+    failure(error)
+  } finally { busy = false }
+  const next = asking && current.building ? nextUnlocated() : -1
+  if (next >= 0) {
+    offer = id
+    showGroup(next)
+  } else render()
 }
 function sameBuilding() {
   if (!offer || !mutable()) return
@@ -273,8 +401,8 @@ function locate(follow: boolean, ask = false) {
     return
   }
   watch = navigator.geolocation.watchPosition(p => {
-    const { latitude, longitude, accuracy, speed } = p.coords
-    gps = { latitude, longitude, accuracy, speed, timestamp: p.timestamp }
+    const { latitude, longitude, accuracy } = p.coords
+    gps = { latitude, longitude, accuracy, timestamp: p.timestamp }
     const inside = map?.locate(gps, locating)
     if (locating) message(inside ? '' : 'Sei fuori dall’area della città. Scegli il palazzo sulla mappa.')
     locating = asked = false
@@ -309,11 +437,14 @@ async function add(file: File, live?: Capture) {
     photo.direction = live.direction
     photo.north = ''
   }
-  const shot: Shot = { id: crypto.randomUUID(), fingerprint, pitch: live?.pitch, accuracy: live?.fix?.accuracy, warning: live?.warning }
-  const previous = draft.groups
+  const shot: Shot = { id: crypto.randomUUID(), fingerprint, pitch: live?.pitch, accuracy: live?.fix?.accuracy }
+  const previous = draft.groups, previousSave = pending
   photos.set(shot.id, photo)
   if (live) {
-    const current = group() ?? { id: crypto.randomUUID(), mode, shots: [], building: selection }
+    const current: Series = group() ?? {
+      id: crypto.randomUUID(), shots: [], building: selection,
+      ...(draft.walk === undefined ? { mode: 'libera' } : { mode: 'strada', checkOnly: true }),
+    }
     draft.groups = [{ ...current, shots: [...current.shots, shot] }]
   } else {
     // Regrouping keeps what was already chosen for the series that survive.
@@ -324,48 +455,66 @@ async function add(file: File, live?: Capture) {
   for (const series of draft.groups) {
     if (series.mode === 'strada' || series.building) continue
     const first = reference(series)
-    if (first) series.building = map?.aim(first.gps, first.direction)?.id
+    if (first) series.building = map?.aim(first.gps, first.direction)
   }
   try {
     if (!allowed()) throw new Error()
     await save({ id: shot.id, photo })
   } catch {
     draft.groups = previous
+    pending = previousSave
     photos.delete(shot.id)
     throw new Error('Bozza non salvata. Controlla l’account e lo spazio disponibile.')
   }
 }
 
+function cameraDraft() {
+  const current = group()
+  const last = current?.shots.at(-1)
+  return { count: total(), checkOnly: current?.checkOnly || draft.walk !== undefined, preview: last && thumbnail(last.id) }
+}
+
 async function take() {
-  if (!mutable()) return
+  if (!mutable() || camera.hidden || total() >= maxShots) return
   busy = true
+  message()
   render()
-  locate(!selection && !group())
-  let active = true
-  function done() {
-    if (!active) return
-    active = busy = false
-    stopGps()
-    showGroup(0)
-    const warning = group()?.shots.at(-1)?.warning
-    if (warning) message(warning, true)
-  }
   try {
-    await openCamera({
-      mode, count: total, fix: locationFix, done,
-      wallDistance: (p, angle) => map?.aim(p, angle)?.distance,
-      save: live => add(live.file, live),
-    })
-  } catch (error) {
-    done()
-    failure(error)
+    locate(!selection && !group())
+    const notice = await openCamera({ fix: locationFix, stopGps, draft: cameraDraft, save: live => add(live.file, live) })
+    if (notice) message(notice, true)
+  } catch (error) { failure(error) }
+  finally {
+    busy = false
+    render()
+    const current = group()
+    if (current) map?.focus(reference(current)?.gps)
+  }
+}
+
+function keepScreenOn() {
+  let request: Promise<WakeLockSentinel | undefined> | undefined
+  function release() {
+    void request?.then(lock => lock?.release()).catch(() => {})
+    request = undefined
+  }
+  function update() {
+    if (document.hidden) release()
+    else request ??= navigator.wakeLock?.request('screen').catch(() => undefined)
+  }
+  document.addEventListener('visibilitychange', update)
+  update()
+  return () => {
+    document.removeEventListener('visibilitychange', update)
+    release()
   }
 }
 
 async function importPhotos(files: File[]) {
-  if (!mutable() || !files.length || total() && mode !== 'galleria') return
+  if (!mutable() || !files.length || gallery.hidden) return
   busy = true
   const errors: string[] = []
+  const release = keepScreenOn()
   render()
   try {
     for (const [i, file] of files.entries()) {
@@ -374,7 +523,7 @@ async function importPhotos(files: File[]) {
       try { await add(file) } catch (error) { errors.push((error as Error).message) }
     }
   } finally {
-    mode = group()?.mode ?? 'libera'
+    release()
     busy = false
     input.value = ''
     showGroup(Math.max(0, draft.groups.findIndex(unlocated)))
@@ -387,10 +536,13 @@ function signedIn() {
   if (draft.wifi && connection?.type !== 'wifi') throw new Error('Invio in pausa. Collegati al Wi-Fi oppure togli il limite.')
   return session
 }
-function thank(count: number, codes: string[]) {
+function thank(count: number, codes: string[], checkOnly: boolean) {
   receipt = { count, codes }
   sector = undefined
   el('thanks-title').textContent = 'Grazie! ' + count + (count === 1 ? ' foto ricevuta' : ' foto ricevute')
+  el('thanks-note').textContent = checkOnly
+    ? 'Gli scatti della passeggiata sono riservati al confronto con il gioco. Puoi seguire l’invio in «I miei contributi».'
+    : 'Una persona controlla le foto. Quando entrano nel gioco lo vedi in «I miei contributi».'
   el('thanks-codes').replaceChildren(codes.length === 1 ? 'Codice: ' : 'Codici: ', ...codes.flatMap((code, i) => {
     const item = document.createElement('code')
     item.textContent = code
@@ -398,16 +550,17 @@ function thank(count: number, codes: string[]) {
   }))
 }
 async function submit() {
-  if (busy || !group() || !allowed()) return
+  if (busy || !group() || !allowed() || needsConsent()) return
   const missing = draft.groups.findIndex(unlocated)
   if (missing >= 0) {
     showGroup(missing)
     el('photo-map').focus()
-    message('Scegli il palazzo per la serie ' + (missing + 1) + '.')
+    message('Indica un palazzo visibile nella serie ' + (missing + 1) + '.')
     return
   }
   busy = true
   render()
+  let release: (() => void) | undefined
   try {
     await pending
     if (!collectionEnabled) {
@@ -418,33 +571,47 @@ async function submit() {
     }
     if (!session) {
       await save()
+      rememberPhotos()
       location.assign('./account.html?foto')
       return
     }
     draft.owner = session.user.id
     const current = signedIn()
+    release = keepScreenOn()
+    message()
+    send.hidden = true
+    sending.hidden = false
+    const count = total()
+    sent.max = count
+    sent.removeAttribute('value')
+    const label = sending.querySelector('label')!
+    label.textContent = 'Preparazione dell’invio…'
     if (!draft.started) {
       draft.credit = await creditName(current.user.id, draft.credit, true)
       signedIn()
+      draft.consent = newConsent(draft)
       draft.started = Date.now()
-      try { await save() } catch (error) { draft.started = null; throw error }
+      try { await save() } catch (error) { draft.started = null; delete draft.consent; throw error }
+      // If this fails the upload goes on, and the next one asks again.
+      if (!accepted.has(draft.consent) && await acceptTerms(draft.consent)) accepted.add(draft.consent)
     }
     render()
-    message('Preparazione dell’invio…')
     // The place of each series comes from the map, which may still be loading after the login.
     await Promise.race([mapLoading, new Promise(resolve => setTimeout(resolve, 20_000))])
-    const count = total()
-    const codes = await sendCollection(draft, photos, signedIn, message, where)
-    const complete = mode === 'palazzo' && count === 4
+    const codes = await sendCollection(draft, photos, signedIn, confirmed => {
+      sent.value = confirmed
+      label.textContent = 'Invio in corso · ' + confirmed + ' di ' + count + ' foto'
+    }, where)
+    const checkOnly = draft.groups.every(series => series.checkOnly)
     await clear()
-    if (complete) {
-      try { localStorage.setItem('cosenza3d-palazzi-' + current.user.id, String(completed() + 1)) } catch {}
-    }
     message()
     map?.clearReference()
-    thank(count, codes)
+    thank(count, codes, checkOnly)
   } catch (error) { failure(error) }
   finally {
+    release?.()
+    sending.hidden = true
+    send.hidden = false
     busy = false
     render()
     if (receipt) el('thanks').focus()
@@ -453,16 +620,25 @@ async function submit() {
 
 function again() {
   receipt = undefined
+  if (map && draft.walk !== undefined) applyAddress()
   render()
   camera.focus()
 }
 
 function applyAddress() {
-  const ref = readReference(address), view = readView(address)
+  if (draft.walk !== undefined) {
+    const point = map!.centerOf(draft.walk)
+    if (point) map!.showPoint(point.x, point.z)
+    else message('Palazzo di partenza non trovato. Sceglilo sulla mappa. Le foto restano riservate alla verifica.')
+    return true
+  }
+  const shot = readReference(address, 'scatto')
+  if (shot && map!.showShot(shot)) return true
+  const ref = readReference(address)
   if (ref?.startsWith('settore-')) sector = map!.showSector(ref.slice(8))
   else if (ref) {
     const place = map!.showPlace(ref)
-    const outlines = place ? map!.buildingsOf(place.id) : []
+    const outlines = place && refersToOneBuilding(place) ? map!.buildingsOf(place.id) : []
     draft.hint = place?.id
     if (outlines.length === 1) selection = outlines[0]
   }
@@ -486,16 +662,10 @@ async function start() {
   button('previous').onclick = () => showGroup(index - 1)
   button('next').onclick = () => showGroup(index + 1)
   send.onclick = () => void submit()
+  accept.onchange = render
   wifi.onchange = () => {
     draft.wifi = wifi.checked
     void save().catch(failure)
-  }
-  measure.onchange = () => {
-    const series = group()
-    if (series && mutable()) {
-      series.measures = measure.value.trim()
-      void save().catch(failure)
-    }
   }
   const question = el<HTMLDialogElement>('confirm-discard')
   button('discard').onclick = () => { question.returnValue = ''; question.showModal() }
@@ -505,14 +675,6 @@ async function start() {
     try { await clear(); message('Bozza rimossa dal dispositivo.') }
     catch (error) { failure(error) }
     finally { busy = false; render() }
-  }
-  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-mode]')) {
-    b.onclick = () => {
-      if (!mutable() || total()) return
-      mode = b.dataset.mode as Mode
-      message()
-      render()
-    }
   }
   window.addEventListener('pagehide', stopGps)
   if (collectionEnabled) {
@@ -528,19 +690,27 @@ async function start() {
       } else session = current
     })
   }
-  const saved = await drafts.read(session?.user.id)
+  const resume = invitation === undefined && address.has('riprendi')
+  const saved = await drafts.read(session?.user.id, d => resume || d.walk === invitation)
   if (saved) {
     draft = saved.draft
     photos = saved.photos
-    mode = group()?.mode ?? 'libera'
+    if (resume && allowed() && draft.walk !== undefined) {
+      history.replaceState(null, '', verificationHref(draft.walk))
+    }
     if (session && !draft.owner) await save()
   }
-  if (session && allowed() && !draft.started) {
-    draft.credit = await creditName(session.user.id, draft.credit).catch(() => '')
+  if (session) {
+    const user = session.user.id, fresh = allowed() && !draft.started
+    const [versions, name] = await Promise.all([
+      acceptedTerms(user).catch(() => []), fresh ? creditName(user, draft.credit).catch(() => '') : draft.credit,
+    ])
+    accepted = new Set(versions)
+    draft.credit = name
   }
   const place = readReference(address)
-  if (!group() && place && !place.startsWith('settore-')) draft.hint = place
-  const opening = photoMap(el<HTMLCanvasElement>('photo-map'), choose).then(loaded => { map = loaded })
+  if (draft.walk === undefined && !group() && place && !place.startsWith('settore-')) draft.hint = place
+  const opening = photoMap(el<HTMLCanvasElement>('photo-map'), choose, inspectPlaces).then(loaded => { map = loaded })
   mapLoading = opening.catch(() => {})
   busy = false
   render()

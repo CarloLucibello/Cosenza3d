@@ -25,13 +25,7 @@
     "torri": {
       "nome": "Complesso delle Quattro Torri",
       "tipo": "isolato",
-      "sagome": [
-        "032dca908af54f0f-0",
-        "2b1d5dccab654bbc-0",
-        "2ebb478d5ec44272-0",
-        "5d9d2484214041d6-0",
-        "81b30bd5cf7a4402-1"
-      ],
+      "complesso": "E006466",
       "gioco": [
         -2449,
         268,

@@ -1,4 +1,4 @@
-Cosenza3d · Centro storico, Corso Mazzini, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise e Casali · 27 dicembre 2026
+Cosenza3d · Centro storico, Corso Mazzini, Città 2000, via degli Stadi, Torre Alta, Vaglio Lise, Casali e Rende · 30 dicembre 2026
 
 Coordinate locali in metri, EPSG:32633. X = E − 608550, Z = 4349660 − N.
 I file seguenti sono disponibili direttamente accanto a questo avviso.
@@ -12,8 +12,18 @@ Colori dei tetti ricavati dall'ortofoto AGEA 2024, voli del 23 e 29 giugno
 2024: mediana dentro ogni sagoma, con correzione della tinta.
 © AGEA, https://geoportale.agea.gov.it/
 CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
-Colori di alcuni muri letti dalle foto di Pianopera, Sailko e Benjamin Smith
-su Wikimedia Commons, CC BY-SA 4.0. Elenco in scripts/colori_muri.json.
+Colori di alcuni muri letti dalle foto di Pianopera, Sailko, Benjamin Smith,
+Superchilum e M&A (CC BY-SA 4.0), Sharon Hahn Darlin (CC BY 2.0), Salvatore
+Migliari e ancora Sailko (CC BY 3.0) su Wikimedia Commons, da tre foto di
+QuiCosenza e da una di gianclaudio curia su Flickr.
+Elenco in scripts/colori_muri.json.
+Le tinte degli altri muri sono stime: seguono le frequenze contate sulle foto del
+catalogo in docs/riferimenti/, con metodo in docs/prospetti.md.
+
+luci-valle.json
+Posizione delle luci notturne dei paesi attorno alla città: il baricentro di
+tre case su dieci di EUBUCCO v0.2, Calabria ITF6, fuori dall'area di gioco.
+https://docs.eubucco.com/latest/license/
 
 Identificazione di due facciate nel centro storico
 Piazza Valdesi, Agenzia del Demanio, fascicolo CSD0003, pagina 2.
@@ -22,6 +32,12 @@ Piazza Tommaso Ortale, Catalogo generale dei Beni Culturali, scheda di San Gaeta
 https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1800006677CS
 Le fotografie usate per i confronti, con autori e licenze, sono elencate
 in docs/riferimenti/indice.md. I modelli sono costruiti a mano.
+
+Corso Mazzini, angolo con via Adige
+Facciate, insegne e dehors ricostruiti dalle foto private del 31 dicembre 2026.
+Il nome di Vanity Pizza, visibile solo in parte, è stato verificato nell’elenco
+dei locali convenzionati per i buoni pasto pubblicato dalla FAILP.
+https://failp.it/wp-content/uploads/2026/06/Buoni-Pasto-domande-frequenti-sul-servizio.pdf
 
 Schede degli edifici in buildings.json, collegamento.json, ovest.json,
 nord.json ed est.json
@@ -38,7 +54,16 @@ Allineamento locale, esclusione dei bordi e filtro delle ombre.
 Epoca e aspetto di ogni singola casa sono ricostruzioni del progetto.
 Metodo e correzioni in docs/edifici.md e scripts/profili_correzioni.json.
 
-network.json, city.webp, corso.webp e valley.webp
+Controllo delle sagome in pianta
+Cartografia catastale © Agenzia delle Entrate, CC BY 4.0.
+Campiture dei fabbricati ricavate dal WMS del 30 dicembre 2026 e particelle
+GML del 22 settembre 2026 riproiettate per il confronto in docs/catasto/.
+I dati catastali servono solo alla verifica esterna al gioco.
+https://agenziaentrate.gov.it/portale/schede/fabbricatiterreni/consultazione-cartografia-catastale/servizio-consultazione-cartografia
+https://agenziaentrate.gov.it/portale/download-massivo-cartografia-catastale
+https://creativecommons.org/licenses/by/4.0/
+
+network.json, city.webp e corso.webp
 © OpenStreetMap contributors, estratti Overpass del 26 dicembre 2026.
 Strade riproiettate con larghezze stimate. Livello dei fiumi, briglie, muri
 di sponda e quote dei ponti misurati sul LiDAR. Alberi: posizione, altezza e
@@ -49,6 +74,28 @@ e di Corso Telesio allo spazio fra gli edifici, agli alberi e alle pendenze.
 Alcune botteghe e insegne di Corso Telesio sono ricostruite dalle foto.
 Gli arredi e le altre botteghe sono indicativi. Fonti in docs/places/corso-telesio.md.
 https://www.openstreetmap.org/copyright
+
+vie.json e richieste-foto.json
+© OpenStreetMap contributors, estratto Overpass del 30 dicembre 2026.
+Nomi e tracciati delle strade, riproiettati e semplificati con
+scripts/vie.py. La seconda lista, facoltativa, indica le vie in cui il
+sito chiede foto. ODbL 1.0.
+https://www.openstreetmap.org/copyright
+Alcuni nomi sono corretti sullo stradario ANNCSU del 1° dicembre 2026,
+Agenzia delle Entrate e Istat. Elenco in scripts/vie_correzioni.json.
+Dallo stesso stradario vengono i nomi di 100 strade che in OpenStreetMap
+non hanno nome o non sono disegnate. I tracciati sono di OpenStreetMap o
+disegnati sull'ortofoto AGEA. Elenco in scripts/vie_aggiunte.json.
+https://www.anncsu.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+
+civici.json
+Numeri civici nell'area esplorabile, circa 20.000, dall'indirizzario ANNCSU
+del 1° dicembre 2026, Agenzia delle Entrate e Istat. Punti riproiettati e
+arrotondati al metro, uno per posizione, con i nomi delle vie di vie.json.
+Preparati con scripts/civici.py.
+https://www.anncsu.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
 
 ovest.json e ovest.webp
 EUBUCCO v0.2, Calabria ITF6, e © OpenStreetMap contributors, estratto
@@ -66,10 +113,25 @@ contributors, estratto Overpass del 26 dicembre 2026 alle 21:49 UTC. Gli
 edifici già dettagliati o sostituiti dai modelli sono esclusi. Reti e alberi
 sono ritagliati per non ripetere i tile già coperti. Il contesto unisce i
 contesti esistenti con nuove sagome esterne al tile. Case, tetti e alberi dal
-LiDAR. collegamento.webp è una resa derivata da vettori e rilievo;
+LiDAR. In via Fratelli Sprovieri la sagoma e l’altezza di 35 m di
+collegamento-sprovieri vengono da © OpenStreetMap contributors, way 1040642403,
+estratto Overpass del 30 dicembre 2026, ODbL 1.0. Altezza senza riscontro LiDAR.
+collegamento.webp è una resa derivata da vettori e rilievo;
 collegamento.bin contiene quote assolute in decimetri, int16 little endian,
 835×775 campioni a 5 m. Preparazione con scripts/collegamento.py, usando le
 tavole LiDAR e il parquet EUBUCCO presenti nella cache locale.
+
+Correzioni degli edifici nel centro, a ovest, nella fascia intermedia, a nord e a Rende
+Per tredici sagome i tagli fra corpi di altezze diverse seguono il LiDAR
+e le viste aeree del catalogo. Le sagome osm- con il numero della way
+vengono da © OpenStreetMap contributors, estratto Overpass del 30 dicembre
+2026, ODbL 1.0. Contorni riproiettati, semplificati e ritagliati contro le
+case conservate. Il capannone palermo-ovest segue il rilievo. Dove manca
+il dato laser le altezze sono stimate, salvo le misure di fonte indicata.
+Planetario Giovan Battista Amico, altezza di 19,95 m e riferimenti per il
+modello realizzato a mano dal progetto dello Studio Monestiroli.
+https://monestiroli.it/071-2/
+Metodo, fonti ed eccezioni in docs/edifici.md.
 
 nord.json, nord.webp e nord.bin
 Zona nord, tile X −2300…750 m, Z −4660…−2560 m, con edifici e reti a nord di
@@ -100,7 +162,7 @@ endian, 611×601 campioni a 5 m. Preparazione con scripts/rende.py, dopo
 scripts/nord.py e scripts/est.py.
 
 telefono/city.ktx2, corso.ktx2, collegamento.ktx2, ovest.ktx2, nord.ktx2, est.ktx2,
-rende.ktx2, valley.ktx2 e sky.ktx2
+rende.ktx2 e sky.ktx2
 Le stesse immagini a metà del lato (sky.webp a lato intero), capovolte in verticale,
 caricate sui telefoni, con le stesse fonti e licenze. Sono KTX2 con Basis Universal ETC1S,
 mipmap e trasferimento sRGB: il telefono li trascodifica in un worker in ETC2 o ASTC e li
@@ -134,10 +196,13 @@ citta/ (generata alla build del sito)
 La città divisa in blocchi: geometrie, collisioni, texture dipinte e mappa, ricavate dai
 file .json e .bin di questa cartella, con le stesse fonti e licenze. Il gioco legge i
 blocchi. I file di partenza restano pubblicati perché chi lo desidera possa riusarli.
+Il modello della città creato dal progetto ha licenza CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Chi lo usa deve citare Cosenza3d di Carlo Lucibello. Dettagli in crediti.html, alla
+voce «Usare il modello».
 Preparazione con scripts/citta.mjs, vedi docs/blocchi.md. Le scritte usano i caratteri
 Gelasio, Arimo e Tinos, SIL Open Font License 1.1.
 
-atlante-web.json (generato alla build del sito)
+mappa-foto.json (generato alla build del sito)
 Sagome degli edifici e tracciati di strade e fiumi dagli stessi dati
 EUBUCCO e OpenStreetMap, ODbL 1.0. Posizioni dei soggetti, conteggi,
 riferimenti, fonti e licenze delle fotografie dal catalogo in
@@ -163,6 +228,22 @@ decimetri, int16 little endian. Griglie 349×499 a 5 m e 401×551 a 30 m.
 A ovest, 577×361 campioni a 5 m, centro UTM 33N E 606570, N 4351880.
 A ovest il terreno è adattato alle gradinate dello stadio, al Campo Scuola e
 alle torri, dove il rilievo mostra uno scavo di cantiere.
+
+orizzonte.bin, orizzonte.webp e orizzonte-rilievo.webp
+Le montagne attorno alla valle, fino a 78 km. orizzonte.bin contiene la maglia
+di triangoli e le case dei paesi più vicini, orizzonte-rilievo.webp la pendenza
+del terreno, orizzonte.webp il colore, con le altre case dipinte. Le immagini sono polari
+attorno al centro della valle. In telefono/ le versioni KTX2 a metà del lato.
+Quote da TINITALY 1.1, INGV, CC BY 4.0, citato sopra: maglia semplificata,
+curvatura della Terra e rifrazione dell'aria aggiunte.
+Colori dalle riprese Sentinel-2 L2A di maggio e inizio giugno, 2022–2026:
+mediana delle scene senza nuvole, con media e covarianza dei colori di
+valley.webp e tinta stimata per i boschi ancora spogli. Contiene dati Copernicus Sentinel modificati, 2022–2026, uso
+libero con attribuzione secondo le condizioni di Copernicus.
+https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice
+Copia usata: https://registry.opendata.aws/sentinel-2-l2a-cogs/
+Case da EUBUCCO v0.2, Calabria ITF6, ODbL 1.0.
+Preparazione con scripts/orizzonte.py, vedi docs/orizzonte.md.
 
 Materiali fotografici di Poly Haven
 Tutti gli originali sono CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
@@ -209,6 +290,18 @@ prato, erba secca e terra, ghiaia, asfalto e cemento. Derivate dai colori di
 ambientCG, licenza CC0, https://ambientcg.com : Grass004, Ground037, Gravel005 e
 Asphalt031, livellate e ricampionate con scripts/suolo-dettagli.py.
 
+valley.webp, telefono/valley.ktx2, computer/valley.ktx2 e dintorni.bin
+Suolo, case e alberi fra i riquadri della città e il bordo della valle.
+Colori del suolo, chiome e tinte dei tetti letti sull'ortofoto AGEA 2024, voli del
+23 e 29 giugno 2024, © AGEA, https://geoportale.agea.gov.it/
+CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Il suolo è un disegno in 49 tinte e non contiene immagini dell'ortofoto.
+Sagome delle case da EUBUCCO v0.2, Calabria ITF6, e da OpenStreetMap, ridotte a
+rettangoli. Altezze dal LiDAR MASE dove arriva, altrove dai piani di OpenStreetMap
+o stimate. Strade, ferrovie, fiumi e parcheggi © OpenStreetMap contributors, ODbL 1.0,
+estratti Overpass del 30 dicembre 2026. Metodo in docs/dintorni.md,
+preparazione con scripts/dintorni.py.
+
 alberi.bin
 Posizione, raggio e specie di circa 61.000 alberi letti sull'ortofoto AGEA 2024 (voli del 23 e 29 giugno 2024)
 con SAM 3.1 e il prompt «tree». L'altezza viene dal LiDAR MASE dove la chioma c'è ancora (31%), altrimenti è stimata.
@@ -233,6 +326,56 @@ CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
 Ritaglio e rettifica prospettica di un campo di facciata di circa 1,6 × 1,55 m;
 ricampionato a 256 × 248 px e sfumato sui bordi. Usato soltanto sul timpano.
 
+Campioni delle facciate e dei pavimenti da Wikimedia Commons.
+Ritaglio, rettifica, compensazione di luce e colore e ricampionamento.
+Le tavole derivate seguono le licenze delle fotografie di origine.
+Maschere e parametri in scripts/materiali/centro.mjs, bilotti.mjs e rende.mjs.
+
+duomo-conci.webp e duomo-legno.webp — Portale del Duomo.
+Sailko, 15 febbraio 2023. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_01.jpg
+
+duomo-pietrame.webp — muro alto dietro il Duomo, verso Corso Telesio.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_01.jpg
+Tasselli della foto ricomposti in una tavola che si ripete, con scripts/materiali/pietrame.mjs.
+
+rendano-fregi.webp — Teatro Alfonso Rendano.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Teatro_Comunale.jpg
+
+portali.webp — porta e lunetta di San Francesco di Paola.
+Superchilum, 1 maggio 2022. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_05.jpg
+Nella stessa tavola, capitelli e fascia d'acanto dei portali del Duomo.
+Sailko, 15 febbraio 2023. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg
+Nella stessa tavola, portale barocco e battenti, fasce del portale romanico e portale catalano di Santa Maria delle Vergini.
+Sailko, 15 febbraio 2023. CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_01.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_del_cortile_della_chiesa_01.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_in_stile_catalano_01.jpg
+Nella stessa tavola, trabeazione in arenaria e cornice della finestra di San Francesco d'Assisi.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_01.jpg
+Nella stessa tavola, rosone, portale interno e battenti di San Domenico.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_07.jpg
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Domenico_-_06.jpg
+Raddrizzati e pareggiati con scripts/materiali/portali.mjs.
+
+bilotti-lastre.webp, bilotti-cubetti.webp e bilotti-ceramica.webp — Piazza Carlo Bilotti.
+Benjamin Smith, 8 marzo 2026. CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg
+
+rende-municipio.webp — Municipio di Rende.
+Salvatore Migliari, 25 settembre 2011. CC BY 3.0, https://creativecommons.org/licenses/by/3.0/
+https://commons.wikimedia.org/wiki/File:Municipio_-_panoramio_%284%29.jpg
+
+rende-travertino.webp e rende-fascia.webp — San Carlo Borromeo a Rende.
+Fernando Santopaolo, foto caricata il 16 aprile 2016. Dominio pubblico
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Carlo_Borromeo_%28Rende%29.jpg
+
 kennedy.webp — laterizi, pannelli, architravi e bordi delle logge di Piazza Kennedy.
 Benjamin Smith, Cosenza - Piazza Kennedy - 2.jpg, 8 marzo 2026
 https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg
@@ -248,3 +391,27 @@ Foto e tavola derivata distribuite con licenza CC BY 2.0
 https://creativecommons.org/licenses/by/2.0/
 Cinque campioni ritagliati, rettificati e ricomposti dopo la compensazione
 della luce e del colore con scripts/seta.mjs.
+
+gaetano.webp — portale, porta, mosaico, muri scrostati e cartello di San Gaetano.
+Superchilum, Chiesa di San Gaetano, Cosenza 01, 02 e 04, 1 maggio 2022
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_01.jpg
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_02.jpg
+https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_04.jpg
+Foto e tavola derivata distribuite con licenza CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Ritagli raddrizzati dalla posa misurata di ogni foto, con compensazione della luce.
+Tenda, pianta e cartelli tolti dal muro con scripts/materiali/gaetano.mjs.
+
+castello.webp, castello-muro.webp e castello-intonaco.webp — muri del Castello.
+Superchilum, Castello Normanno-Svevo, Cosenza 36, 120 e 138, 1 maggio 2022
+https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_36.jpg
+https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_120.jpg
+https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_138.jpg
+Benjamin Smith, Castello Normanno-Svevo (Cosenza), 8 marzo 2026
+https://commons.wikimedia.org/wiki/File:Cosenza_-_Castello_Normanno-Svevo_-_2.jpg
+Foto e tavole derivate distribuite con licenza CC BY-SA 4.0
+https://creativecommons.org/licenses/by-sa/4.0/
+Fronte nord, corte, ruderi e due facce della torre raddrizzati dalla posa misurata
+di ogni foto, con compensazione della luce e del colore. Muratura e intonaco ripetuti
+su 5 e 8 m, con bordi ricuciti. Passerella, albero e pergola tolti dai muri con
+scripts/materiali/castello.mjs.

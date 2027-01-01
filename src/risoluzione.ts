@@ -1,7 +1,8 @@
 // Dynamic resolution for phones. It sees only the intervals between frames, in ms, and answers with a render scale.
 // Pure: no DOM and no clock, so Node can test it with made-up frame times.
 
-export const steps=[1,.85,.7,.6]
+/** Even the lowest keeps about one pixel for each point of the screen: under that the outlines of the houses crumble. */
+export const steps=[1,.85,.72,.64]
 
 export type Settings={
   steps:number[]

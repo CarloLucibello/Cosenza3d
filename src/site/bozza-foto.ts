@@ -107,10 +107,10 @@ export function photoDraftStore<D extends Draft>() {
     return resumable(rows, owner).some(row => !busy.has(lockName(row.draft.id)))
   }
 
-  async function read(owner?: string) {
+  async function read(owner?: string, matches: (draft: D) => boolean = () => true) {
     // The forms removed from the site would otherwise leave their photos in the browser for ever.
     for (const name of ['cosenza3d', 'cosenza3d-rilievi']) indexedDB.deleteDatabase(name)
-    const rows = await all()
+    const rows = (await all()).filter(row => matches(row.draft))
     const id = draftId()
     // The draft of this tab comes first and, with another owner, stays locked.
     const own = rows.find(row => row.draft.id === id)

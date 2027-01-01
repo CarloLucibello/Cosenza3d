@@ -1,0 +1,292 @@
+{
+  "id": "palazzetto-nord",
+  "controllo": [],
+  "foto": [
+    {
+      "id": "palazzetto-basamento",
+      "sha256": "dd0dcfda401388330a88279e9915b0e811a9392e59ea479f8c1bc1d1382677bd",
+      "size": [
+        2592,
+        1944
+      ],
+      "posa": {
+        "fov": 15.4
+      },
+      "camera": {
+        "pose": [
+          -671.81,
+          198.99,
+          -3401.12,
+          55.82,
+          3.77
+        ],
+        "fov": 15.4,
+        "roll": -0.82
+      }
+    },
+    {
+      "id": "palazzetto-ovest",
+      "sha256": "3c0c767c15ad7d4df897ad3e6fb5105aef4192da49f56311b562c9cee35720dd",
+      "size": [
+        2592,
+        1944
+      ],
+      "posa": {
+        "fov": 7.8
+      },
+      "camera": {
+        "pose": [
+          -817.72,
+          218.36,
+          -3547.23,
+          81.79,
+          -3.16
+        ],
+        "fov": 7.8,
+        "roll": -0.48
+      }
+    }
+  ],
+  "muri": {
+    "vetri-ovest": {
+      "da": [
+        -420.98,
+        -3640.82
+      ],
+      "a": [
+        -406.2,
+        -3572.19
+      ]
+    },
+    "vetri-sud": {
+      "da": [
+        -391.31,
+        -3563.23
+      ],
+      "a": [
+        -357.13,
+        -3570.75
+      ]
+    },
+    "griglia": {
+      "da": [
+        -421.86,
+        -3640.63
+      ],
+      "a": [
+        -406.65,
+        -3570.05
+      ]
+    }
+  },
+  "punti": [
+    {
+      "nome": "vetri ovest, spigolo nord in cima",
+      "muro": "vetri-ovest",
+      "s": "inizio",
+      "y": 219.9,
+      "pixel": {
+        "palazzetto-basamento": [
+          95,
+          1021
+        ],
+        "palazzetto-ovest": [
+          24,
+          136
+        ]
+      }
+    },
+    {
+      "nome": "vetri ovest, cima verso la torre",
+      "muro": "vetri-ovest",
+      "s": "vt",
+      "y": 219.9,
+      "pixel": {
+        "palazzetto-basamento": [
+          1525,
+          962
+        ]
+      }
+    },
+    {
+      "nome": "vetri sud, spigolo est in cima",
+      "muro": "vetri-sud",
+      "s": "fine",
+      "y": 219.9,
+      "pixel": {
+        "palazzetto-basamento": [
+          2032,
+          1015
+        ]
+      }
+    },
+    {
+      "nome": "torre, vertice del tetto",
+      "mondo": [
+        -397.14,
+        225.6,
+        -3568.81
+      ],
+      "pixel": {
+        "palazzetto-basamento": [
+          1640,
+          847
+        ]
+      }
+    },
+    {
+      "nome": "griglia, angolo alto a nord",
+      "muro": "griglia",
+      "s": "g0",
+      "y": "griglia",
+      "pixel": {
+        "palazzetto-basamento": [
+          175,
+          1117
+        ],
+        "palazzetto-ovest": [
+          207,
+          302
+        ]
+      }
+    },
+    {
+      "nome": "griglia, cima verso la torre",
+      "muro": "griglia",
+      "s": "g1",
+      "y": "griglia",
+      "pixel": {
+        "palazzetto-basamento": [
+          1563,
+          1066
+        ]
+      }
+    },
+    {
+      "nome": "griglia, prima traversa a nord",
+      "muro": "griglia",
+      "s": "g0",
+      "y": "traversa",
+      "pixel": {
+        "palazzetto-basamento": [
+          175,
+          1190
+        ],
+        "palazzetto-ovest": [
+          207,
+          422
+        ]
+      }
+    },
+    {
+      "nome": "griglia, pilastro 3 in cima",
+      "muro": "griglia",
+      "s": "p3",
+      "y": "griglia",
+      "pixel": {
+        "palazzetto-basamento": [
+          416,
+          1108.3
+        ],
+        "palazzetto-ovest": [
+          660,
+          298.8
+        ]
+      }
+    },
+    {
+      "nome": "griglia, pilastro 7 in cima",
+      "muro": "griglia",
+      "s": "p7",
+      "y": "griglia",
+      "pixel": {
+        "palazzetto-basamento": [
+          743,
+          1096.5
+        ],
+        "palazzetto-ovest": [
+          1251,
+          296.0
+        ]
+      }
+    },
+    {
+      "nome": "griglia, pilastro 8 in cima",
+      "muro": "griglia",
+      "s": "p8",
+      "y": "griglia",
+      "pixel": {
+        "palazzetto-basamento": [
+          830,
+          1092.9
+        ],
+        "palazzetto-ovest": [
+          1409,
+          293.5
+        ]
+      }
+    },
+    {
+      "nome": "griglia, pilastro 12 in cima",
+      "muro": "griglia",
+      "s": "p12",
+      "y": "griglia",
+      "pixel": {
+        "palazzetto-basamento": [
+          1183,
+          1078.9
+        ],
+        "palazzetto-ovest": [
+          2011,
+          285.2
+        ]
+      }
+    },
+    {
+      "nome": "griglia, pilastro 15 in cima",
+      "muro": "griglia",
+      "s": "p15",
+      "y": "griglia",
+      "pixel": {
+        "palazzetto-basamento": [
+          1452,
+          1069.4
+        ],
+        "palazzetto-ovest": [
+          2458,
+          279.0
+        ]
+      }
+    },
+    {
+      "nome": "palazzetto, bordo del tetto a nord",
+      "mondo": [
+        -516.5548495660735,
+        208.1,
+        -3603.436384108877
+      ],
+      "pixel": {
+        "palazzetto-ovest": [
+          706,
+          672
+        ]
+      }
+    },
+    {
+      "nome": "palazzetto, colmo",
+      "mondo": [
+        -513.5,
+        209.2,
+        -3581.7
+      ],
+      "pixel": {
+        "palazzetto-ovest": [
+          1726,
+          598
+        ]
+      },
+      "uso": "verifica"
+    }
+  ],
+  "fronti": []
+}

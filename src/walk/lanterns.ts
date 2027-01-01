@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { accendi } from '../lampade.ts'
 import { Kit, paint } from '../places/kit.ts'
 import { freeAfterUpload } from '../telefono.ts'
 import { nearestWalk } from './route.ts'
@@ -59,6 +60,7 @@ export function addLanterns(scene:THREE.Scene,fronts:Frontage[]) {
     bar(.72,3.92,0,.04,.16,.04)
     const glass=new THREE.BoxGeometry(.265,.38,.265)
     kit.add('glass',glass,f.matrix(-.72,y+3.55,0))
+    accendi('globe',f.matrix(-.72,y+3.55,0).elements.slice(12))
     for(const v of [-.134,.134]) for(const u of [-.134,.134]) bar(.72+u,3.55,v,.03,.4,.03)
     bar(.72,3.34,0,.32,.05,.32)
     bar(.72,3.75,0,.4,.04,.4)

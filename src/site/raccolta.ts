@@ -1,8 +1,12 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
+import { fetchPhotoCounts } from './catalogo-foto.ts'
 
 const api = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/+$/, '')
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim()
 export const collectionEnabled = Boolean(api && key?.startsWith('sb_publishable_'))
+
+export const readPhotoCounts = () => collectionEnabled ? fetchPhotoCounts(api!, key!) : null
+
 const providers = (import.meta.env.VITE_SUPABASE_PROVIDERS ?? '').split(',').map((name: string) => name.trim())
 export const enabledProviders = (['google', 'facebook'] as const).filter(name => providers.includes(name))
 
@@ -45,14 +49,8 @@ export class RequestError extends Error {
   }
 }
 
-const failures: Record<string, string> = {
-  '/revisione': 'Impossibile aprire la foto. Riprova tra poco.',
-  '/revisione/elenco': 'Impossibile caricare l’elenco. Riprova tra poco.',
-  '/revisione/stato': 'Impossibile cambiare lo stato. Riprova tra poco.',
-}
-
 export async function postContribution<T>(body: object, session: Session | null,
-  route: '' | '/conferma' | `/revisione${'' | '/elenco' | '/stato'}` | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
+  route: '' | '/conferma' | '/segnalazione' | '/rilievo' | `/rilievo/${'stato' | 'carica' | 'conferma'}` = '',
   signal?: AbortSignal): Promise<T> {
   const headers: Record<string, string> = { apikey: key!, 'content-type': 'application/json' }
   if (session) headers.authorization = 'Bearer ' + session.access_token
@@ -60,11 +58,11 @@ export async function postContribution<T>(body: object, session: Session | null,
   const response = await fetch(api + '/functions/v1/contributi' + route, {
     method: 'POST', headers, body: JSON.stringify(body), signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
   }).catch(() => {
-    throw new Error('Impossibile contattare il servizio di raccolta. Riprova tra poco.')
+    throw new RequestError('Impossibile contattare il servizio di raccolta. Riprova tra poco.', 0)
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
-    throw new RequestError(typeof data?.errore === 'string' ? data.errore : failures[route] ?? 'Invio non riuscito. Riprova tra poco.', response.status)
+    throw new RequestError(typeof data?.errore === 'string' ? data.errore : 'Invio non riuscito. Riprova tra poco.', response.status)
   }
   return data
 }

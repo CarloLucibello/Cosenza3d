@@ -1,18 +1,20 @@
 import * as THREE from 'three'
-import { box, down, mitre, outline, overhang, railPanel, quad, ridges, signedArea, tileUV, tri, up, type Batch, type Building, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
+import { box, down, mitre, outline, overhang, railPanel, quad, ridges, signedArea, tileUV, tri, up, type Batch, type BuildingPart, type Facades, type Sector, type Shape, type Vec, type Wall } from './buildings.ts'
 import { entranceUv, tileTint } from './materials.ts'
 import { random, type Ground, type Point } from './geo.ts'
 import { lift, planeHeight, roofBreaks } from './roofs.ts'
-import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, ingresso, letteraAl, osservato, pack, plinthCode, shutterCode, tintaStrada,
-  type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
+import { apertura, balconyCode, classificaMuri, coloreMuro, colonne, completa, corniceCode, hash, ingresso, letteraAl, osservato, pack, PIETRA, plinthCode, shutterCode, tintaStrada,
+  stradaDavanti, type Balcone, type Campata, type Contesto, type Prospetto } from './prospetto.ts'
+import { altezzaTerra, epoca, zonaDi } from './alzati.ts'
 import type { Front } from './segni.ts'
+import { gruppoFacciata, sagoma, type IdEdificio } from './edifici.ts'
 
 // Only the street survey (scripts/ripetizioni.mjs) collects the bays as built, including changes on slopes.
-type Observer=(id:string,index:number,side:Wall,bays:Campata[])=>void
+type Observer=(id:string,index:number,side:Wall,bays:Campata[],edificio?:IdEdificio)=>void
 let observe:Observer|undefined
 export function osservaFronti(fn?:Observer) { observe=fn }
 
-export type Entrance={id:string,type:string,at:Point,normal:Point,width:number,level:number}
+export type Entrance={id:string,edificio?:IdEdificio,lato:number,campata:number,type:string,at:Point,normal:Point,width:number,level:number}
 const surveys=new WeakMap<Ground,{entries:Entrance[],cliffs:number}>()
 export function collectEntrances(ground:Ground) {
   const survey={entries:[] as Entrance[],cliffs:0,finish:()=>surveys.delete(ground)}
@@ -34,13 +36,17 @@ export type Profile={
   wall:string
   cover:string
   sheet:boolean
+  hold?:boolean // waits for its photographs: keeps the rules of before the census
   origin:Record<'section'|'era'|'use'|'floors'|'wall'|'cover'|'sheet','misurato'|'dedotto'|'stimato'>
 }
+// What the balconies of a wall need of it and of the walls around the corner.
+type Piano={top:number,storey:number,edges:number[],prospetto:Prospetto,letterOf:(bay:number,j:number)=>string,facing:Vec,bands:{left:number,right:number,split:number}[],front:Front}
 type Family='mattoni'|'intonaco'|'fasce'|'nastro'|'tapparelle'|'casa'|'capannone'
 type Ledge={ every:number, wide:number, depth:number, solid:boolean }
 type Look={
   family:Family, row:number, bay:number, floors:number
   paint:THREE.Color, wall:THREE.Color, deck:THREE.Color
+  declared:string, tint:number // colour on the card and tone of the street, before the variation of the building
   slab:THREE.Color, ledge:Ledge|null
   ground:'shops'|'garage'|'homes'
 }
@@ -49,7 +55,7 @@ const white=new THREE.Color('#e7e3d9')
 const tank=['#d9d8d2','#8fa0ab','#b9b6ae'].map(c=>new THREE.Color(c))
 const canvas=['#668270','#d2b686','#b17862','#e1d7bc'].map(c=>new THREE.Color(c))
 const rows:Record<Family,number>={mattoni:0,intonaco:1,fasce:2,nastro:3,tapparelle:4,casa:5,capannone:6}
-export const houseKey=(b:Building)=>b.id.split(':')[0]+':'+(b.look??'')
+export const houseKey=gruppoFacciata
 
 function facade(era:number,use:Profile['use'],floors:number,area:number):Family {
   if (use==='industrial' || use==='agricultural' || use==='other' && floors<=2 && area>400) return 'capannone'
@@ -61,8 +67,8 @@ function facade(era:number,use:Profile['use'],floors:number,area:number):Family 
   return area>=300?'fasce':'intonaco'
 }
 
-export function buildingLooks(data:Building[]) {
-  const groups=new Map<string,{area:number,main:Building,size:number}>()
+export function buildingLooks(data:BuildingPart[]) {
+  const groups=new Map<string,{area:number,main:BuildingPart,size:number}>()
   for (const b of data) {
     const key=houseKey(b), size=Math.abs(signedArea(b.ring))-(b.holes??[]).reduce((a,h)=>a+Math.abs(signedArea(h)),0)
     const group=groups.get(key)??{area:0,main:b,size:0}
@@ -73,10 +79,15 @@ export function buildingLooks(data:Building[]) {
   const looks=new Map<string,Look>()
   for (const [key,{area,main:b}] of groups) {
     const {era=11,use='residential',floors=Math.max(1,Math.round(b.h/3.2))}=b.profile??{}
-    const family=facade(era,use,floors,area)
-    const wall=new THREE.Color(b.profile?.wall??b.wall??'#e7deca')
-    const brick=family==='mattoni'
-    const continuous=brick || era>=13 && area>350 || era===11 && floors>=5 && area>250
+    const built=facade(era,use,floors,area)
+    // A plaster read on a photograph is not brick.
+    const family=b.wall && built==='mattoni'?'fasce':built
+    const tint=tintaStrada(b.ring), brick=family==='mattoni', hold=b.profile?.hold, card=new THREE.Color(b.profile?.wall??b.wall??'#e7deca')
+    // Brick is only on the bays: the sides, gables, piers and parapets around it are of pale plaster.
+    if (brick && !hold) card.lerp(white,.7)
+    const declared='#'+card.getHexString()
+    const wall=new THREE.Color(hold?declared:coloreMuro(hash(sagoma(b.id)),declared,false,tint))
+    const continuous=built==='mattoni' || era>=13 && area>350 || era===11 && floors>=5 && area>250
     const ledge=use!=='residential' || floors<2?null:
       continuous?{every:1,wide:1,depth:1.25,solid:era>=12}:
       family==='casa'?{every:4,wide:1,depth:.8,solid:false}:
@@ -85,7 +96,7 @@ export function buildingLooks(data:Building[]) {
     const ground=use==='commercial' || use==='residential' && floors>=4 && era<=12 && area>=220?'shops':
       use==='industrial' || use==='agricultural' || use==='residential' && era>=13 && floors>=3?'garage':'homes'
     looks.set(key,{
-      family,row:rows[family],floors,wall,ledge,ground,
+      family,row:rows[family],floors,wall,declared,tint,ledge,ground,
       paint:brick?wall.clone().multiplyScalar(1.15):wall,
       bay:family==='capannone'?5:family==='nastro'?3.8:era<=10?3.15:3.45,
       slab:era<=10?wall.clone().lerp(white,.42):white,
@@ -95,13 +106,13 @@ export function buildingLooks(data:Building[]) {
   return looks
 }
 
-const plainWall=new THREE.Color(1.1,1.11,1.1)
-export function blockColours(data:Building[]) {
+export const plainWall=new THREE.Color(1.1,1.11,1.1)
+export function blockColours(data:BuildingPart[]) {
   const looks=buildingLooks(data)
-  return (b:Building)=>{
+  return (b:BuildingPart)=>{
     const look=looks.get(houseKey(b))
     if (!look) return
-    const wall=new THREE.Color(coloreMuro(hash(b.id.split(':')[0]),'#'+look.wall.getHexString(),look.family==='mattoni',tintaStrada(b.ring))).multiply(plainWall)
+    const wall=new THREE.Color(coloreMuro(hash(sagoma(b.id)),look.declared,look.family==='mattoni',b.profile?.hold?tintaStrada(b.ring):look.tint,b.profile?.hold)).multiply(plainWall)
     return {wall,roof:new THREE.Color(b.profile?.cover??b.cover??look.deck)}
   }
 }
@@ -138,7 +149,7 @@ function streetBands(edges:number[],length:number,groundAt:(t:number)=>number) {
 }
 
 
-export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean,fronts?:Facades) {
+export function apartmentBlock(sector:Sector,b:BuildingPart,look:Look,shape:Shape,mobile:boolean,ground:Ground,district:boolean,fronts?:Facades) {
   const {walls,roofs,eaves,details,fixtures}=sector
   const {bottom,eave,kind,planes,faces}=shape, holes=b.holes??[]
   const {paint,wall}=look, parapet=kind==='flat'?.85:0
@@ -147,7 +158,12 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
   const cover=tile?tileTint(colour):colour
   const ridge=colour.clone().multiplyScalar(tile?.82:1.12)
   const rand=random(Math.round(b.ring[0][0]*97+b.ring[0][1]*13))
+  const cloths=b.profile?.hold?rand:random(Math.round(b.ring[0][0]*89+b.ring[0][1]*17))
   const continuous=look.ledge && (look.ledge.every===1 || mobile && look.ledge.wide>1)
+  const era=b.profile?.era??11, hold=b.profile?.hold, seme=hash(sagoma(b.id))
+  const zona=zonaDi(b.ring.reduce(([u,v],[x,z]):Point=>[u+x/b.ring.length,v+z/b.ring.length],[0,0]),b.modern)
+  // Houses and shops on the street have a taller ground floor, as on the photographs.
+  const tall=hold || look.family==='capannone' || (b.profile?.use??'residential')!=='residential'?1:altezzaTerra({zona,epoca:epoca(era),piani:look.floors-1},seme)
 
   for (const {plane,triangle} of faces) {
     const points=triangle.map((p):Vec=>[p[0],eave+planeHeight(plane,p),p[1]])
@@ -172,7 +188,14 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       return {length,spot,cuts,tops,low,next,hidden,upper,joined,open}
     })
     const kinds=classificaMuri(sides.map(({a,b:c,normal},i)=>({a,b:c,normal,length:info[i].length,exposed:info[i].open})),hole,b.id)
-    const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(mobile && look.family==='casa') && s.open && s.length>=(look.family==='casa'?5:look.family==='mattoni'?5.5:7.5) && b.h>=(look.family==='casa'?5.5:8))
+    // The main front, with the entrance: on the street, the longer and the wider the street the better.
+    const weight=(i:number)=>info[i].length+(streets[i]?100+3*streets[i].larghezza:0)
+    const streets=sides.map((side,i)=>kinds[i].tipo==='fronte'?stradaDavanti(side):undefined)
+    const main=kinds.reduce((best,k,i)=>k.tipo==='fronte' && (best<0 || weight(i)>weight(best))?i:best,-1)
+    // On phones houses have balconies only on the street.
+    const shortest=hold?look.family==='casa'?5:look.family==='mattoni'?5.5:7.5:4
+    const ledged=info.map((s,i)=>!!look.ledge && (hole || !fronts?.[i]) && !(mobile && look.family==='casa' && (hold || !streets[i])) && s.open && s.length>=shortest && b.h>=(!hold || look.family==='casa'?5.5:8))
+    const plans:Piano[]=[]
     const turn=(Math.sign(signedArea(ring)) || 1)*(hole?-1:1)
     sides.forEach((side:Wall,i)=>{
       const {normal,shared}=side, {length,spot,cuts,tops,low,next,hidden,upper,joined}=info[i]
@@ -207,11 +230,11 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         const observed=hole?undefined:osservato(b.id,i)
         const count=observed?.floors??observed?.rows?.length
         const inferred=upper?Math.max(1,Math.round((top-hidden)/3.1)):capannone?0:Math.max(0,Math.min(count??look.floors-1,Math.floor((height-2.6)/2.65)))
-        const storey=upper?THREE.MathUtils.clamp((top-hidden)/inferred,2.65,3.8):THREE.MathUtils.clamp(height/(inferred+1),2.65,3.8)
+        const storey=upper?THREE.MathUtils.clamp((top-hidden)/inferred,2.65,3.8):THREE.MathUtils.clamp(height/(inferred+(count===undefined?tall:1)),2.65,3.8)
         const profile=b.profile
-        const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i].tipo,cieco:kinds[i].vicolo,era:profile?.era??11,uso:profile?.use??'residential',famiglia:look.family,
-          piani:inferred,lunghezza:length,seme:hash(b.id.split(':')[0]),muro:'#'+look.wall.getHexString(),area:Math.abs(signedArea(b.ring)),
-          pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:tintaStrada(b.ring)}
+        const context:Contesto={id:b.id,lato:hole?1000+i:i,tipo:upper?'fianco':kinds[i].tipo,cieco:kinds[i].vicolo,era,uso:profile?.use??'residential',famiglia:look.family,
+          zona,interpiano:storey,strada:streets[i],principale:i===main,piani:inferred,lunghezza:length,seme,muro:look.declared,area:Math.abs(signedArea(b.ring)),
+          pianoTerra:look.ground,continuo:!!look.ledge && look.ledge.every===1,balconi:!!look.ledge,tinta:profile?.hold?tintaStrada(b.ring):look.tint,attesa:profile?.hold}
         const prospetto=completa(observed,context)
         // Measurements run left to right from the street. The ring may run the other way.
         const reverse=observed && turn>0
@@ -221,7 +244,8 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         edges[bays]=1
         if (parapet) plain(top,low,wall)
         const {bands,high,bayBand}=streetBands(edges,length,streetAt)
-        const entries=colonne(prospetto)
+        const entries=colonne(prospetto), built=(l:string)=>l==='L' && !hold?'l':l
+        for (const entry of entries) Object.assign(entry,{column:built(entry.column),top:built(entry.top)})
         if (reverse) entries.reverse()
         const paint=new THREE.Color(prospetto.wall)
         if (prospetto.brick) paint.multiplyScalar(1.15)
@@ -246,9 +270,12 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             if (doors) doors.cliffs++
           }
         })
-        if (!hole && !capannone && bays<=2 && prospetto.side==='fronte' && stepped.every(s=>s.enough)) {
+        // Where a door has no threshold there is a window: decided before looking for repetitions.
+        if (!hold && !upper && !capannone) entries.forEach((entry,k)=>{ if (!stepped[bayBand[k]].enough && entry.ground!=='.') entry.ground='W' })
+        const level=stepped.every(s=>s.enough)
+        if (!hole && !capannone && bays<=2 && prospetto.side==='fronte' && (level || !hold)) {
           const visible=entries.map((e,k)=>({...e,width:widths[k],floors:stepped[bayBand[k]].floors}))
-          const change=ingresso(context,side,visible,turn>0)
+          const change=ingresso(context,side,visible,turn>0,level)
           if (change) entries[change.door].ground=change.choice
         }
         const letterOf=(bay:number,j:number)=>entries[bay]?letteraAl(entries[bay].column,entries[bay].top,entries[bay].exceptions,j):'.'
@@ -262,13 +289,13 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           if (upper) ground='.'
           else if (capannone) ground=top-foot<2.6 || !possible?'.':ground==='R' || ground==='W' || ground==='.'?ground:'W'
           else if (!possible || !enough) ground='WW.'.includes(ground)?ground:'W'
-          if (!upper && ground==='S' || ground==='G' || ground==='H' || ground==='X') {
+          if (!upper && ground==='S' || ground==='G' || ground==='H' || ground==='X' || ground==='A' && !hold) {
             word=(word+1+Math.floor(signs()*7))%16
           }
           const record:Campata={
             width:widths[k],storey,floors:Math.min(15,floors),groundHeight:upper?0:Math.min(7.9,split-foot),
             ground,column:entry.column,top:entry.top,seed:hash(b.id+'|'+i+'|'+k)&255,sign:Math.max(0,word),plinthHeight:prospetto.plinthHeight,
-            material:prospetto.brick?1:0,shutter:shutterCode(prospetto.shutter),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
+            material:(prospetto.brick?1:0)+(prospetto.pale?2:0),shutter:shutterCode(prospetto.shutter,!!profile?.hold),shutterColor:prospetto.shutterColor,frame:prospetto.frame,
             balcony:balconyCode(prospetto.balcony),size:hash(b.id+i+'s'+k)%4,sill:prospetto.sill,hood:prospetto.hood,plinth:plinthCode(prospetto.plinth),
             cornice:corniceCode(prospetto.cornice),exceptions:entry.exceptions,pilasters:prospetto.pilasters,
             family:capannone?1:look.family==='casa' || (b.profile?.era??11)<=9?2:0,dirt:prospetto.dirt,flip:turn>0,
@@ -279,16 +306,16 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
           const [t0,t1]=[edges[k],edges[k+1]], w=widths[k], v0=base-split, v1=top-split
           // Use the same height as the shader, rounded to sixteenths of a metre.
           if (doors && 'SPQAGHXFOE'.includes(ground))
-            doors.entries.push({id:b.id,type:ground,at:spot((t0+t1)/2),normal,width:w,level:split-((code[0]>>17)&127)/16})
+            doors.entries.push({id:b.id,edificio:b.edificio,lato:i,campata:k,type:ground,at:spot((t0+t1)/2),normal,width:w,level:split-((code[0]>>17)&127)/16})
           const corners=[point(t0,base),point(t1,base),point(t1,top),point(t0,top)]
           const uv:Point[]=[[0,v0],[w,v0],[w,v1],[0,v1]]
           for (const t of [[0,1,2],[0,2,3]]) tri(sector.prospetti,t.map(n=>corners[n]),paint,facing,t.map(n=>uv[n]),code)
         })
-        if (survey?.length===bays) observe?.(b.id,i,side,survey)
+        if (survey?.length===bays) observe?.(b.id,i,side,survey,b.edificio)
         const front:Front={id:b.id,a:side.a,b:side.b,normal,length,side:upper?'fianco':kinds[i].tipo,era:profile?.era??11,use:profile?.use??'residential',
           bays,floors:inferred,storey,top,foot:high,ground:look.ground,balconies:[],openings:[]}
         if (!mobile && parapet && prospetto.cornice!=='nessuna') {
-          const stone=prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)
+          const stone=prospetto.pale?new THREE.Color(PIETRA):prospetto.brick?paint.clone().lerp(look.slab,.6):wall.clone().lerp(white,.3)
           const dark=stone.clone().multiplyScalar(.6)
           const at=(t:number,y:number,d:number):Vec=>{
             const [x,z]=spot(t)
@@ -303,7 +330,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
               quad(sector.reliefs,at(t,y0,0),at(t,y0,d),at(t,y1,d),at(t,y1,0),color,[s*normal[1]*turn*-1,0,s*normal[0]*turn])
           }
           const big=prospetto.cornice==='cornicione'
-          slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big?stone:wall.clone().lerp(white,.2))
+          slab(0,1,low-(big?.4:.09),low+.04,big?.2:.07,big || prospetto.pale?stone:wall.clone().lerp(white,.2))
         }
         entries.forEach((entry,k)=>{
           const {foot,floors,split,base}=stepped[bayBand[k]], w=widths[k], mid=(edges[k]+edges[k+1])/2
@@ -323,7 +350,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             }
           }
         })
-        if (ledged[i] && !upper && !capannone) balconies(i,top,storey,edges,prospetto,letterOf,facing,stepped,bayBand,front)
+        if (!upper && !capannone && (ledged[i] || !hold)) plans[i]={top,storey,edges,prospetto,letterOf,facing,bands:stepped,front}
         sector.notes?.push(front)
       }
       const exposed=!shared || next!=null && low>next+.6
@@ -336,12 +363,23 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         else quad(fixtures,points[0],points[1],points[2],points[3],cover,up)
       },(p,q,r,s,soffit)=>{ if (!mobile && !soffit) quad(fixtures,p,q,r,s,trim,facing) })
     })
+    plans.forEach((plan,i)=>balconies(i,plan))
 
     // One balcony of side `i` from l to r, fractions of its length; at the ends of the side it turns the corner.
-    function ledge(i:number,l:number,r:number,y:number,depth:number,facing:Vec,kind:Balcone) {
+    function ledge(i:number,l:number,r:number,j:number,y:number,depth:number,facing:Vec,kind:Balcone) {
       const side=sides[i], {a,b:c,normal}=side, {spot,length}=info[i]
       const n=sides.length, before=(i+n-1)%n, after=(i+1)%n
-      const left=continuous && l===0 && ledged[before], right=continuous && r===1 && ledged[after]
+      // Around a corner a shared balcony goes on only where the next wall has one at the same height.
+      const goesOn=(k:number,last:boolean)=>{
+        if (hold) return continuous && ledged[k]
+        const next=ledged[k]?plans[k]:undefined
+        return !!next && next.letterOf(last?next.edges.length-2:0,j)==='C' && Math.abs(next.top-(j+1)*next.storey-y)<.2
+      }
+      const left=l===0 && goesOn(before,true), right=r===1 && goesOn(after,false)
+      if (!hold) {
+        if (l===0 && !left) l=.3/length
+        if (r===1 && !right) r=1-.3/length
+      }
       const out=([x,z]:Point,d:number):Point=>[x+normal[0]*d,z+normal[1]*d]
       const inner=[left?a:spot(l),right?c:spot(r)]
       const edge=[left?mitre(a,side,sides[before],true,depth):out(inner[0],depth),
@@ -351,15 +389,14 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
       quad(fixtures,at(inner[0],0),at(inner[1],0),at(edge[1],0),at(edge[0],0),look.slab,up)
       if (!mobile) quad(fixtures,at(inner[0],-.19),at(edge[0],-.19),at(edge[1],-.19),at(inner[1],-.19),look.slab.clone().multiplyScalar(.62),down)
       const panel=(a:Point,b:Point,outward:Vec)=>railPanel(sector,
-        [at(a,-.19),at(b,-.19),at(b,1.02),at(a,1.02)],look.slab,outward,kind,.19)
+        [at(a,-.19),at(b,-.19),at(b,1.02),at(a,1.02)],look.slab,outward,kind,.19,hold)
       panel(edge[0],edge[1],facing)
       if (!left) panel(inner[0],edge[0],back)
       if (!right) panel(inner[1],edge[1],along)
     }
 
     // The balconies that the rows of letters ask for, wherever the ground leaves room for them.
-    function balconies(i:number,top:number,storey:number,edges:number[],p:Prospetto,letterOf:(bay:number,j:number)=>string,facing:Vec,
-      bands:{left:number,right:number,split:number}[],bayBand:number[],front:Front) {
+    function balconies(i:number,{top,storey,edges,prospetto:p,letterOf,facing,bands,front}:Piano) {
       const {depth,balcony}=p, {spot,length}=info[i]
       const bays=edges.length-1
       const groundAt=([left,right]:Point)=>{
@@ -370,11 +407,18 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
         }
         return Math.max(...levels)
       }
+      // On a slope people would walk into a balcony lower than this: its french window keeps a rail on the wall.
+      const clear=ledged[i] && !hold?edges.slice(1).map((t,k)=>groundAt([edges[k],t])+2.1):[]
       for (let j=0;j<p.floors;j++) {
         const y=top-(j+1)*storey
-        const spans:Point[]=[]
+        const spans:Point[]=[], low=new Set<number>()
         for (let k=0;k<bays;k++) {
           const letter=letterOf(k,j), [t0,t1]=[edges[k],edges[k+1]]
+          if (!ledged[i]) break
+          if ('BC'.includes(letter) && y<clear[k]) {
+            low.add(k)
+            continue
+          }
           if (letter==='B') {
             const half=Math.min(2.6,.86*(t1-t0)*length)/2/length, mid=(t0+t1)/2
             spans.push([mid-half,mid+half])
@@ -382,6 +426,7 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             let end=k
             for (let m=k+1;m<bays;m++) {
               const next=letterOf(m,j)
+              if (next==='C' && y<clear[m]) break
               if (next==='C') end=m
               else if (next!=='-' && next!=='N') break
             }
@@ -389,25 +434,26 @@ export function apartmentBlock(sector:Sector,b:Building,look:Look,shape:Shape,mo
             k=end
           }
         }
-        // French windows with a rail flush to the wall.
-        if (!mobile) for (let k=0;k<bays;k++) {
-          if (letterOf(k,j)!=='D') continue
-          const hole=apertura('D',(edges[k+1]-edges[k])*length,storey,j===0)!, mid=(edges[k]+edges[k+1])/2, half=hole.width/2/length
+        // French windows and loggias with a rail flush to the wall. On the computer also those too narrow for a balcony.
+        for (let k=0;k<bays;k++) {
+          const letter=letterOf(k,j), loggia=letter==='l'
+          if (hold?letter!=='D' || mobile:!loggia && (mobile || letter!=='D' && (ledged[i] && !low.has(k) || !'BC'.includes(letter)))) continue
+          const hole=apertura(letter,(edges[k+1]-edges[k])*length,storey,j===0)!, mid=(edges[k]+edges[k+1])/2, half=hole.width/2/length
           if (y<bands.reduce((high,{left,right,split})=>mid<right && mid>left?Math.max(high,split):high,groundAt([mid,mid])+.2)-.001) continue
           const flush=(t:number,h:number):Vec=>{
             const [x,z]=spot(t)
             return [x+facing[0]*.07,y+.02+h,z+facing[2]*.07]
           }
-          railPanel(sector,[flush(mid-half,0),flush(mid+half,0),flush(mid+half,.98),flush(mid-half,.98)],look.slab,facing,'ferro')
+          railPanel(sector,[flush(mid-half,0),flush(mid+half,0),flush(mid+half,.98),flush(mid-half,.98)],look.slab,facing,loggia?balcony:'ferro')
         }
         // Houses have only a few.
-        if (look.family==='casa' && j>0 && j<p.floors-1) continue
+        if (hold && look.family==='casa' && j>0 && j<p.floors-1) continue
         for (const [s,[l,r]] of spans.entries()) {
           // A balcony omitted on a slope must not move the tanks and stair heads on the roof.
-          const fabric=!mobile && rand()<=.085?canvas[Math.floor(rand()*canvas.length)]:undefined
+          const fabric=!mobile && cloths()<=.085?canvas[Math.floor(cloths()*canvas.length)]:undefined
           const grade=bands.reduce((high,{left,right,split})=>l<right && r>left?Math.max(high,split):high,groundAt([l,r])+.2)
           if (y<grade-.001) continue
-          ledge(i,l,r,y,depth,facing,balcony)
+          ledge(i,l,r,j,y,depth,facing,balcony)
           front.balconies.push({from:l,to:r,y,depth})
           if (!fabric) continue
           const bay=r-l, start=l+.05/length, end=Math.min(r-.05/length,start+1.6/length)

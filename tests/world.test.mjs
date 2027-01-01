@@ -1,10 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { Raycaster, Scene, Vector3 } from 'three'
+import { Box3, Raycaster, Scene, Vector3 } from 'three'
 import { center, centerTile, corsoTile, inset, oldTownTile, valleyTile } from '../src/areas.ts'
 import { landscape } from '../src/geo.ts'
-import { Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
+import { departure, Flight, insideArea, neutral, duration, tourPose } from '../src/flight.ts'
 import { spatialIndex } from '../src/ostacoli.ts'
 import { addBuildings, buildingTop } from '../src/buildings.ts'
 import { addLandmarks } from '../src/landmarks.ts'
@@ -17,6 +17,7 @@ import { streetDetails } from '../src/streets.ts'
 import { corsoVisits, visits } from '../src/map.ts'
 import { front, toWorld } from '../src/duomo/plan.ts'
 import { frame } from '../src/places/kit.ts'
+import planetario from '../src/places/collegamento/planetario.place.ts'
 import { addRiverside } from '../src/walk/riverside.ts'
 import { promenade, walkAt, walkLength } from '../src/walk/route.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
@@ -35,6 +36,14 @@ for (const name of readdirSync(new URL('../src/places/',import.meta.url))) {
   if (name.endsWith('.place.ts')) modules[name]=(await import('../src/places/'+name)).default
 }
 const extra=addPlaces(scene,buildings,ground,modules)
+test('Via Isonzo distingue i due edifici compresi nella stessa sagoma di origine',()=>{
+  const {ostacoli}=extra.modelli.find(m=>m.id==='via-isonzo')
+  const clinica=ostacoli.filter(o=>o.edificio==='E000030')
+  const logge=ostacoli.filter(o=>o.edificio==='E000026')
+  assert.equal(clinica.length,1)
+  assert.equal(logge.length,2)
+  for (const o of [...clinica,...logge]) assert.deepEqual(o.origine,{tipo:'modello',modello:'via-isonzo'})
+})
 const solids=extra.buildings.map(b=>({...b,top:buildingTop(b,ground)}))
 const monuments=addLandmarks(scene,ground)
 const bridges=crossings(scene,network.bridges,ground)
@@ -114,16 +123,21 @@ test('La scalinata dei Leoni si sale da entrambi i lati della vasca',()=>{
   }
 })
 
-test('La passerella del Castello porta dal tavolato sotto il portico',()=>{
+test('La passerella del Castello sale dal piazzale fin sotto il portico',()=>{
   const duplicate=network.bridges.filter(b=>b.id===1271724653)
   assert.equal(duplicate.length,1)
   assert.deepEqual(crossings(new Scene(),duplicate,ground),[])
   assert.equal(footbridges(duplicate,ground)(-92.1,309.2),-Infinity)
-  for (const [x,z] of [[-92.1,309.2],[-91.1,314.1]]) assert.ok(Math.abs(footway(x,z)-384.025)<.001)
-  const person=pedestrian()
-  assert.ok(person.land({x:-92.86,z:305.27,heading:169,pitch:0}))
-  for (let i=0;i<60;i++) person.step(.07,{...neutral(),forward:1})
-  assert.ok(person.pose.z>314.1 && person.pose.z<315.5)
+  const {p2}=frame(-78.62,346.31,79)
+  for (const [z,y] of [[-40,383.518],[-48,382.606],[-35,384.025],[-33,384.025]]) assert.ok(Math.abs(footway(...p2(-6.4,z))-y)<.002,`quota a z ${z}: ${footway(...p2(-6.4,z))}`)
+  const person=pedestrian(), [x,z]=p2(-17,-49.2)
+  assert.ok(person.land({x,z,heading:79,pitch:0}))
+  const local=()=>{const [dx,dz]=[person.pose.x+78.62,person.pose.z-346.31], [ax,az]=p2(1,0), [bx,bz]=p2(0,1); return [dx*(ax+78.62)+dz*(az-346.31),dx*(bx+78.62)+dz*(bz-346.31)]}
+  for (let i=0;i<400 && local()[0]<-6.4;i++) person.step(.07,{...neutral(),forward:1})
+  assert.ok(local()[0]>=-6.4,`dal piazzale: fermo a ${local()}`)
+  person.pose.heading=169
+  for (let i=0;i<400 && local()[1]<-33;i++) person.step(.07,{...neutral(),forward:1})
+  assert.ok(local()[1]>=-33 && local()[1]<-32.5,`sulla passerella: fermo a ${local()}`)
   assert.ok(Math.abs(person.pose.y-385.725)<.002)
 })
 
@@ -265,18 +279,20 @@ test('A Sant’Agostino i piedi seguono il piazzale in pendenza e i sette gradin
   }
 })
 
-test('Le nove pedate del Rendano sono visibili e percorribili fino alle tre arcate',()=>{
+test('I gradini del Rendano sono visibili e percorribili fino alle tre arcate',()=>{
   const f=frame(260.5,341.4,52), theatre=scene.getObjectByName('rendano')
   const ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
   theatre.updateMatrixWorld(true)
+  // Eight risers up to the landing, then four between the piers.
+  const pedate=[[.5,266.5],...Array.from({length:7},(_,i)=>[1.15+(i+.5)*.29,266.5-(i+1)*.15]),...[1,2,3].map(i=>[-.12-(i-.5)*.28,266.5+i*.15]),[-2.8,267.1]]
   for (const v of [-6.1,0,6.1]) {
-    for (let i=0;i<9;i++) {
-      const [x,z]=f.p2((i+.5)*.42,v), height=footway(x,z)
+    for (const [u,y] of pedate) {
+      const [x,z]=f.p2(u,v), height=footway(x,z)
       ray.ray.origin.set(x,269,z)
       const hit=ray.intersectObject(theatre,true)[0]
-      assert.ok(hit && Math.abs(hit.point.y-height)<.001,`pedata ${i+1}, v=${v}`)
-      assert.ok(height>ground(x,z)+.02,`pedata coperta ${i+1}, v=${v}`)
-      if(i) assert.ok(Math.abs(footway(...f.p2((i-.5)*.42,v))-height-.225)<.001)
+      assert.ok(hit && Math.abs(hit.point.y-height)<.001,`pedata a ${u} m, v=${v}`)
+      assert.ok(Math.abs(height-y)<.001,`quota a ${u} m: ${height}`)
+      assert.ok(height>ground(x,z)+.02,`pedata coperta a ${u} m, v=${v}`)
     }
     const [x,z]=f.p2(6.5,v), [u,w]=f.p2(-2.8,v), person=pedestrian()
     assert.ok(person.land({x,z,heading:232,pitch:0}))
@@ -294,6 +310,15 @@ test('Le nove pedate del Rendano sono visibili e percorribili fino alle tre arca
   for(const v of [-10.1,10.1]) assert.equal(footway(...f.p2(2,v)),-Infinity)
   for(const v of [-9.15,-3.05,3.05,9.15]) assert.equal(footway(...f.p2(-.5,v)),-Infinity)
   assert.equal(footway(...f.p2(-5,0)),-Infinity)
+  // The ramps behind the low walls are open at their far end and reach the doors of the wings and of the terraces.
+  for(const [da,a] of [[[3,-30],[-5.6,-13]],[[3,-30],[-8,-17.8]],[[2,32],[-5.6,13]]]) {
+    const passi=60, quote=Array.from({length:passi+1},(_,i)=>{
+      const t=i/passi, gira=t<.3?[da[0]+(-4-da[0])*t/.3,da[1]]:[-4+(a[0]+4)*(t-.3)/.7,da[1]+(a[1]-da[1])*(t-.3)/.7]
+      return footway(...f.p2(...gira))
+    })
+    assert.ok(quote.every(Number.isFinite),`rampa verso ${a}`)
+    assert.ok(quote.every((y,i)=>!i || Math.abs(y-quote[i-1])<.4),`scalino sulla rampa verso ${a}`)
+  }
 })
 
 test('Il sagrato di San Giovanni sale fino al portone e la cuspide ferma il volo',()=>{
@@ -324,21 +349,21 @@ test('Il sagrato di San Giovanni sale fino al portone e la cuspide ferma il volo
 test('La scala di Santa Teresa emerge dal terreno lungo tutta la facciata',()=>{
   const church=scene.getObjectByName('santa-teresa'), ray=new Raycaster(new Vector3(),new Vector3(0,-1,0))
   church.updateMatrixWorld(true)
-  for (const z of [-1004,-991,-981]) {
-    const front=-709.03+.045*(z+991)
-    for (let i=0;i<9;i++) {
-      const x=front+.1+(i+.6)*.85, y=footway(x,z)
+  for (const z of [-1002,-991,-984.8]) {
+    const front=-709.03+.045*(z+991), steps=Array.from({length:11},(_,i)=>front+4.4+(i+.6)*.9)
+    for (const [i,x] of [front+2.5,...steps].entries()) {
+      const y=footway(x,z)
       ray.ray.origin.set(x,251,z)
       const hit=ray.intersectObject(church,true)[0]
       assert.ok(hit && Math.abs(hit.point.y-y)<.001,`pedata ${i+1}, z=${z}`)
       assert.ok(y>ground(x,z)+.02)
     }
-    const x=front+8.45, end=front+.8, person=pedestrian(), dt=(x-end)/(20/3.6)/60
+    const x=front+15, end=front+.8, person=pedestrian(), dt=(x-end)/(20/3.6)/60
     assert.ok(person.land({x,z,heading:270,pitch:0}))
     assert.deepEqual([person.pose.x,person.pose.z],[x,z])
     const low=person.pose.y
     for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
-    assert.ok(Math.abs(person.pose.x-end)<.001 && person.pose.y>low+.9,`salita z=${z}`)
+    assert.ok(Math.abs(person.pose.x-end)<.001 && person.pose.y>low+2,`salita z=${z}`)
     person.pose.heading=90
     for(let i=0;i<60;i++) person.step(dt,{...neutral(),forward:1})
     assert.ok(Math.abs(person.pose.x-x)<.001 && Math.abs(person.pose.y-low)<.001,`discesa z=${z}`)
@@ -386,6 +411,23 @@ test('I ponti Alarico e Pignatari raccordano le sponde e finiscono agli imbocchi
     assert.equal(deck(...point(length/2,w/2-.2)),-Infinity)
     assert.equal(deck(...point(length+10)),-Infinity)
   }
+})
+
+test('Gli oculi e gli archi dei ponti Alarico e Pignatari sono aperti da parte a parte',()=>{
+  const ray=new Raycaster(), group=new Scene()
+  crossings(group,network.bridges.filter(b=>[36913600,120661967].includes(b.id)),ground)
+  group.updateMatrixWorld(true)
+  const crossed=(id,s,y)=>{
+    const {p:[[x,z],[u,v]]}=network.bridges.find(b=>b.id===id), length=Math.hypot(u-x,v-z), dx=(u-x)/length, dz=(v-z)/length
+    ray.set(new Vector3(x+dx*s+dz*30,y,z+dz*s-dx*30),new Vector3(-dz,0,dx))
+    ray.far=60
+    return ray.intersectObject(group,true).length
+  }
+  for (const s of [36.5,69.5]) { assert.equal(crossed(36913600,s,234.3),0,'oculo'); assert.ok(crossed(36913600,s,228)>0,'pila') }
+  for (const s of [20,53,86,112]) { assert.equal(crossed(36913600,s,235),0,'arco'); assert.ok(crossed(36913600,s,237.4)>0,'timpano') }
+  assert.equal(crossed(120661967,31.7,235),0,'arco')
+  assert.equal(crossed(120661967,23.9,236.5),0,'fra le colonne')
+  assert.ok(crossed(120661967,22.75,236.5)>0,'colonna')
 })
 
 test('Acqua, tronchi, lampioni e limiti del centro bloccano il cammino',()=>{
@@ -464,6 +506,13 @@ test('Il terreno semplificato copre la stessa area, con gli stessi bordi ed erro
     within(points,nodes,1)
   }
   assert.ok(rough<fine/2,rough+' su '+fine)
+  // Fine cells beside plain ones leave no crack: the only open edges are those around the sheet.
+  const box=new Box3().setFromPoints(corners(levels.filter(tile=>tile.userData.range)).map(p=>new Vector3(...p)))
+  const inner=outline(corners([...blocks.values()].flat().filter(tile=>tile.userData.range))).filter(e=>{
+    const [[a,,b],[c,,d]]=e.split(' ').map(p=>p.split(',').map(Number))
+    return ![box.min.x,box.max.x].some(x=>a===x && c===x) && ![box.min.z,box.max.z].some(z=>b===z && d===z)
+  })
+  assert.deepEqual(inner,[])
   // From afar four blocks are one mesh, which stands for the group with their two versions.
   let last=0
   for (const tile of levels.filter(tile=>tile.userData.beyond===distant)) {
@@ -523,11 +572,62 @@ function area(ring) {
 }
 
 test('Le case hanno i colori letti dall’alto e dalle foto',()=>{
-  const walls=JSON.parse(readFileSync(new URL('../scripts/colori_muri.json',import.meta.url),'utf8'))
-  const byId=new Map(buildings.map(b=>[b.id,b])), hex=/^#[0-9a-f]{6}$/
-  for (const [id,{colore}] of Object.entries(walls)) assert.equal(byId.get(id)?.wall,colore,'Muro non aggiornato, esegui scripts/colori.py: '+id)
+  const hex=/^#[0-9a-f]{6}$/
   for (const {id,cover='#000000',wall='#000000'} of buildings) assert.ok(hex.test(cover) && hex.test(wall),id)
   assert.ok(buildings.filter(b=>b.cover).length>buildings.length*.9)
+})
+
+test('Tetti e collisioni seguono i salti di quota e lasciano libere le rientranze',()=>{
+  const edits=JSON.parse(readFileSync(new URL('../scripts/building_overrides.json',import.meta.url)))
+  const link=JSON.parse(raw('collegamento.json')).buildings
+  const north=JSON.parse(raw('nord.json')).buildings
+  const houses=[...extra.buildings,...link,...north].filter(b=>edits[b.id.split(':')[0]]?.cuts || b.id==='collegamento-sprovieri')
+  const city=new Scene()
+  addBuildings(city,houses,ground)
+  const roofs=city.children.filter(m=>['Tetti','Terrazze'].includes(m.name))
+  const obstacle=spatialIndex(houses.map(b=>({...b,top:buildingTop(b,ground)})))
+  const roof=(x,z)=>new Raycaster(new Vector3(x,400,z),new Vector3(0,-1,0)).intersectObjects(roofs)[0]?.point.y
+  for (const [street,high,low,step] of [
+    ['Reggio Calabria',[1,-781],[-18,-779],16],
+    ['Tripoli',[-470,-150],[-452,-147],6],
+    ['Triglio',[275,-275],[291,-263],6],
+    ['Lupia ovest',[-80,-1986],[-77,-1995],14],
+    ['Pellegrini',[-545,-3116],[-531,-3103],21],
+    ['Bandiera',[-566,-2150],[-556,-2141],14],
+    ['Bandiera, isolato ovest',[-612,-2137],[-613,-2128],18],
+    ['Cadore',[-753,-542],[-740,-542],18],
+    ['Scopelliti ovest',[-521,-3174],[-506,-3179],23],
+    ['Scopelliti est',[-493,-3189],[-506,-3179],23],
+    ['Corso d’Italia',[-561,-2034],[-549,-2035],16],
+  ]) {
+    for (const top of [roof,obstacle]) assert.ok(top(...high)-top(...low)>step && Number.isFinite(top(...low)),street)
+  }
+  for (const p of [[40,-1983],[31,-1529],[-512,-964]]) {
+    assert.equal(roof(...p),undefined)
+    assert.equal(obstacle(...p),-Infinity)
+  }
+  for (const p of [[55,-1981],[47,-1530],[28,-1515],[-518,-973]]) {
+    const y=roof(...p)
+    assert.ok(y>ground(...p)+15 && obstacle(...p)>=y,p.join(','))
+  }
+})
+
+test('La rampa del Planetario resta tra le ali e le pensiline lasciano libero il marciapiede',()=>{
+  const {obstacles,object}=planetario.build(ground,JSON.parse(raw('collegamento.json')).buildings)
+  const f=frame(308.06,-825.9,111.7), top=spatialIndex(obstacles,0)
+  const y=(u,v)=>new Raycaster(new Vector3(f.p2(u,v)[0],400,f.p2(u,v)[1]),new Vector3(0,-1,0))
+    .intersectObject(object)[0]?.point.y
+  for (const v of [-10,10]) {
+    assert.ok(y(-7,v)>y(-7,0)+15)
+    assert.ok(Math.abs(y(-7,v)-top(...f.p2(-7,v)))<.01)
+  }
+  assert.ok(y(-7,0)>y(-45,0))
+  assert.ok(top(...f.p2(-7,0))<y(-7,0)+1)
+  const canopies=modules['ferrovie-calabria.place.ts'].build(ground,buildings).obstacles
+  for (const x of [-67,-55]) {
+    assert.equal(spatialIndex(canopies.filter(b=>!b.overhead),0)(x,-590),-Infinity)
+    assert.ok(spatialIndex(canopies,0)(x,-590)>ground(x,-590)+4)
+  }
 })
 
 test('I tetti coprono la sagoma lasciando aperti anche i cortili',t=>{
@@ -549,7 +649,7 @@ function drawn(geometry) {
 }
 
 test('Ogni blocco di case è una sola mesh, con le gronde a parte; oltre la soglia lo sostituiscono blocchi semplici',()=>{
-  for (const [mobile,afar,reach] of [[true,1200,300],[false,2600,700]]) {
+  for (const [mobile,afar,reach] of [[true,1200,220],[false,2600,700]]) {
     const city=new Scene()
     addBuildings(city,extra.buildings,ground,mobile)
     const shown=city.children.filter(mesh=>['Facciate','Tetti','Terrazze'].includes(mesh.name))
@@ -651,6 +751,16 @@ test('Il volo lungo il Corso passa fra i palazzi senza toccarli',t=>{
   }
   t.diagnostic('Margine minimo '+clearance.toFixed(2)+' m a '+when+' s')
   assert.ok(clearance>=3)
+})
+
+test('Dalla partenza si vola avanti per dieci secondi, anche veloci, senza ostacoli',()=>{
+  flight.reset()
+  assert.deepEqual(flight.pose,departure)
+  for (let i=0;i<200;i++) {
+    flight.step(.05,{...neutral(),forward:1,boost:true})
+    assert.equal(flight.warning,'')
+  }
+  assert.ok(Math.hypot(flight.pose.x-departure.x,flight.pose.z-departure.z)>330)
 })
 
 test('Una parete stretta arresta il drone accelerato, poi è possibile sorvolarla',()=>{

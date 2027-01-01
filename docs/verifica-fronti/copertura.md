@@ -1,5 +1,7 @@
 # Copertura fotografica Bilotti–Kennedy
 
+> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../regia.md).
+
 Ricognizione #95 del tratto da Piazza Bilotti a Piazza Kennedy e delle prime testate a sud. Il [catalogo Bilotti](../riferimenti/bilotti.json), verificato il 28 dicembre 2026, contiene 14 luoghi di tipo `isolato`, una volta esclusi `piazza`, `kennedy` e `corso-asse`. Le associazioni per foto e luogo sono nominali e provengono da `viste`. I punti `x, z` sono in metri locali e indicano il luogo. La posizione della camera, quando il catalogo la fornisce, compare a parte.
 
 ## Copertura nominale
@@ -19,13 +21,11 @@ Usare come **lavoro** `bilotti-da-sud`, `kennedy-asse` e `kennedy-torre`. L’ul
 | Foto da tenere riservate | Impiego possibile e limite |
 | --- | --- |
 | `bilotti-dalla-vela` | Controllo candidato per il blocco ovest, l’angolo nord-est e la curva. La scena è anteriore alla pubblicazione, con piazza in una configurazione storica. Verificare che il singolo corpo e le campate di confronto coincidano. |
-| `kennedy-assi-2026` | Controllo primario per il fronte nord della torre e la base commerciale, dopo aver accertato l’indipendenza rispetto alle due foto di lavoro. |
-| `kennedy-monumento-2026` | Riserva per la torre. La testata e la vicinanza delle date nel catalogo richiedono un controllo di eventuali scatti della stessa sequenza di `kennedy-assi-2026`. |
 | `kennedy-sera` | Controllo candidato dei balconi sul lato est o del fianco della torre, per sola geometria. La luce artificiale modifica i colori. |
 | `farmacia-angolo` | Controllo candidato delle fasce sopra la Farmacia. La folla nasconde il basamento. |
 | `bilotti-inaugurazione` | Esclusa dal lavoro assieme a `farmacia-angolo` per la comune provenienza dall’articolo sull’inaugurazione. Usare solo come riserva di contesto. |
 
-I sei ID hanno digest distinti nel catalogo. Il revisore verifica per ogni coppia la continuità del fronte e la provenienza delle immagini, inclusi ritagli o fotogrammi contigui. Il censimento usa i soli metadati. I file riservati restano al revisore fino alla conclusione della prova, separati da misure, posa, correzioni e richieste di segmentazione. La presenza di più candidati per una foto ampia serve a orientare la scelta del tratto e lascia da verificare ogni assegnazione.
+I quattro ID hanno digest distinti nel catalogo. Il revisore verifica per ogni coppia la continuità del fronte e la provenienza delle immagini, inclusi ritagli o fotogrammi contigui. Il censimento usa i soli metadati. I file riservati restano al revisore fino alla conclusione della prova, separati da misure, posa, correzioni e richieste di segmentazione. La presenza di più candidati per una foto ampia serve a orientare la scelta del tratto e lascia da verificare ogni assegnazione.
 
 ## Censimento per isolato
 
@@ -39,7 +39,7 @@ I sei ID hanno digest distinti nel catalogo. Il revisore verifica per ogni coppi
 | `farmacia`, `−576, −1333` | **3**. `filosofi-vela` e `filosofi-farmacia` F della stessa serie del 2017, con figure e vela davanti. Si legge il coronamento arretrato. Ortofoto Bilotti A. | `farmacia-angolo` S con folla sul basamento. Chiedere due viste attuali, dal lato della vela e verso l’angolo, con negozi, campate superiori e attico nello stesso quadro. |
 | `angolo-sud-ovest`, `−639, −1346` | **1**. `bilotti-neve` S legge fasce ai lati della vela, sotto neve. L’ortofoto Bilotti A indica le falde. | Da acquisire. Chiedere fronte nord per intero e risvolto a est oltre la vela, con inquadratura pulita al piede. |
 | `kennedy-ovest`, verso la Farmacia, `−543, −1281` | **1**. `kennedy-asse` S, sequenza di negozi e balconi vista di sbieco fra lampioni. Ortofoto Bilotti A. | Da acquisire. Chiedere frontali della salita, rientri delle traverse e controcampo da nord con estremi del blocco. |
-| `kennedy-mattoni`, torre e case basse, `−497, −1129` | **6**. `kennedy-torre` e `kennedy-asse` F mostrano il fronte nord, il piano terra e l’alternanza logge e finestre. `kennedy-cariatide` S storico per l’angolo, ortofoto Bilotti e Kennedy A. L’attribuzione delle unità basse resta aperta. | `kennedy-assi-2026` F, `kennedy-monumento-2026` F di scorta, `kennedy-sera` S per il fianco. Chiedere il giro dell’angolo verso sud, con ingressi bassi, collegamento alla torre e vista del retro. |
+| `kennedy-mattoni`, torre e case basse, `−497, −1129` | **6**. `kennedy-torre` e `kennedy-asse` F mostrano il fronte nord, il piano terra e l’alternanza logge e finestre. `kennedy-cariatide` S storico per l’angolo, ortofoto Bilotti e Kennedy A. L’attribuzione delle unità basse resta aperta. | `kennedy-sera` S per il fianco. Chiedere il giro dell’angolo verso sud, con ingressi bassi, collegamento alla torre e vista del retro. |
 | `kennedy-giallo`, case a ovest, `−528, −1209` | **3**. `kennedy-torre` e `kennedy-asse` S della stessa serie. `kennedy-verso-bilotti-2025` S dalla direzione opposta con Cosenza Store, Urban e Lovable sul lato ovest. `kennedy-risalita` D storico, ortofoto Kennedy A. Da associare gli stacchi a corpi e sagome. | Da acquisire. Dal margine est fotografare la sequenza giallo, rosa e bianco con gli stacchi, poi gli arretramenti a sud e nei cortili. |
 | `marini`, isolato bianco verso via Marini Serra, `−551, −1137` | **0**. Ortofoto Kennedy A, utile per isolato bianco, falde e ali. | Da acquisire. Chiedere prospetto nord dalla strada, due ali della corte e ingresso comune come punto di raccordo. |
 | `kennedy-est`, palazzo ocra e corti, `−457, −1193` | **3**. `kennedy-torre` S, `kennedy-cariatide` S storico, `kennedy-asse` e `kennedy-risalita` D, ortofoto Kennedy A. I balconi laterali e i cortili indicano più corpi. | `kennedy-sera` S con luce artificiale. Chiedere frontali in sequenza nord–sud e retro delle corti per distinguere palazzo ocra e ali. |
@@ -87,8 +87,6 @@ Le date di pubblicazione o caricamento restano distinte dallo scatto. La posizio
 | `corso-verso-kennedy` | 08.03.2026, scatto, Benjamin Smith, Wikimedia Commons | CC BY-SA 4.0 | Dall’Accoccolata, `−436, −998`, 337,5°. |
 | `kennedy-risalita` | 15.08.2013, scatto storico, Salvatore Migliari, Wikimedia Commons | CC BY 3.0 | Da sud verso la salita, lungo l’asse pedonale. |
 | `ortofoto-kennedy` | 10.10.2025, ripresa, Vantor, Esri World Imagery | ND | Zenitale con nord in alto. Piazzale, cortili orientali e primi isolati del Corso. |
-| `kennedy-assi-2026` | 18.04.2026, caricamento, QuiCosenza | ND | Da piazza Kennedy verso la torre in mattoni. |
-| `kennedy-monumento-2026` | 20.04.2026, pubblicazione, QuiCosenza | ND | Dalla scultura davanti al lato destro della torre. |
 | `kennedy-verso-bilotti-2025` | 30.12.2025, pubblicazione, Cosenza Tomorrow | ND | In quota sul lato est presso Kennedy, verso Bilotti. |
 | `corso-sorelle-loizzo-2023` | 06.02.2023, pubblicazione, CosenzaChannel | ND | Presso via Ettore Loizzo, con vetrina rosa verso Kennedy. |
 

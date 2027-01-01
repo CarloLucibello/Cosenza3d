@@ -1,4 +1,4 @@
-import type { Building, Facades } from '../../buildings.ts'
+import type { BuildingPart, Facades } from '../../buildings.ts'
 import { random, type Ground, type Obstacle } from '../../geo.ts'
 import { addPlants, kinds, plant } from '../../vegetation.ts'
 import { facciata, intonaco } from '../facciata.ts'
@@ -7,12 +7,12 @@ import { fronte } from './storici.ts'
 
 const south = '1e59338205cb419e-0:1', north = '1e59338205cb419e-0:2'
 
-export function valdesi(ground: Ground, buildings: Building[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
+export function valdesi(ground: Ground, buildings: BuildingPart[], obstacles: Obstacle[], mobile: boolean): Record<string, Facades> {
   const materials = {
     yellow: intonaco(0xead8ac), cream: intonaco(0xe4d6be), stone: paint(0xb9ac9c, 'stone'),
     rim: paint(0xf2e5ce), ochre: paint(0xb09572), rose: paint(0xb88470), shadow: paint(0x56493e),
     wood: paint(0x654130, 'smooth'), walnut: paint(0x805038, 'smooth'), glass: paint(0x46525b, 'smooth'),
-    sky: paint(0x758087, 'smooth'), iron: paint(0x3e4141, 'smooth'), dirt: paint(0x988976),
+    sky: paint(0x758087, 'smooth'), iron: paint(0x3e4141, 'smooth'),
   }
   const front = fronte.bind(null, ground, mobile, 'Palazzo Valdesi', materials, 'yellow')
   return {
@@ -46,18 +46,26 @@ export function valdesi(ground: Ground, buildings: Building[], obstacles: Obstac
         }
         panel('cream', x, 1.39, 2.95, 4.34, .05)
         panel('yellow', x, 1.5, 2.68, 4.11, .08)
-        block('rim', x, 6.8, 3.27, 4.71, .12)
-        panel('cream', x, 6.95, 3.04, 4.4, .14)
-        panel('wood', x, 7.22, 1.83, 3.43, .16)
+        const window = .04 + s * 4.79
+        block('rim', window, 7.27, 2.4, .11, .26)
+        panel('wood', window, 7.36, 1.19, 2.13, .16)
         for (const side of [-1, 1]) {
-          panel(side === s ? 'glass' : 'sky', x + .42 * side, 7.34, .71, 3.17, .18)
-          const shutter = x + side * 1.24
-          panel('wood', shutter, 7.22, .65, 3.43, .2)
-          for (let i = 0; i < 24; i++) fine.panel('walnut', shutter, 7.31 + .136 * i, .53, .102, .226)
-          fine.panel('dirt', x + side * 1.13, 6.63, .075, .36, .145)
+          panel('glass', window + side * .28, 7.45, .49, 1.93, .18)
+          const shutter = window + side * .87
+          panel('wood', shutter, 7.36, .55, 2.13, .2)
+          for (let i = 0; i < 22; i++) fine.panel('walnut', shutter, 7.45 + .089 * i, .43, .061, .226)
         }
-        fine.block('rim', x, 10.86, 2.9, .18, .32)
-        fine.block('stone', x, 7.07, 3.1, .14, .3)
+        panel('cream', window, 9.49, 1.54, .71, .12)
+        panel('ochre', window, 9.62, 1.13, .25, .14)
+        fine.block('rim', window, 10.12, 1.68, .15, .24)
+        block('rim', window, 10.32, 2.29, .15, .32)
+        block('cream', window, 6.77, 1.18, .52, .12)
+        fine.block('rim', window, 6.74, 1.29, .08, .22)
+        fine.block('rim', window, 7.23, 1.29, .09, .24)
+        for (let i = -2; i <= 2; i++) {
+          fine.block('stone', window + i * .2, 6.83, .079, .40, .18, .12)
+          for (const y of [6.84, 7.16]) fine.block('rim', window + i * .2, y, .125, .07, .19, .12)
+        }
         for (let i = 0; i < 9; i++) fine.block('rim', s * (3.41 + i * .435), 11.83, .21, .22, .32)
         panel('iron', x, -.39, 1.43, .72, .16)
         for (let i = -4; i <= 4; i++) fine.panel('stone', x + i * .15, -.39, .03, .72, .18)
@@ -105,7 +113,7 @@ export function valdesi(ground: Ground, buildings: Building[], obstacles: Obstac
           for (const side of [-1,1]) fine.oval('cream', s * x + side * .17, 10.37, .127, .136, .662, 10)
         }
         for (let i = 0; i < 4; i++) fine.block('stone', s * (1.44 + i * .18), 4.74 + .28 * i, .47, .29, .58, .36)
-        for (const y of [6.43,11.02]) fine.block('rim', s * 4.94, y, 2.64, .1, .34)
+        fine.block('rim', s * 4.94, 6.43, 2.64, .1, .34)
       }
       fine.oval('stone', 0, 12.02, .46, .52, .645)
       fine.oval('cream', 0, 12.04, .344, .41, .67)

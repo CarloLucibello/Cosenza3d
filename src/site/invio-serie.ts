@@ -2,7 +2,7 @@ import type { Session } from '@supabase/supabase-js'
 import type { PreparedPhoto } from './foto.ts'
 import { preparedPhotoFields, sendSurvey } from './invio.ts'
 import { collectionClient, readProfile } from './raccolta.ts'
-import { shotMetadata, type Collection, type Series } from './serie.ts'
+import { consentFor, shotMetadata, type Collection, type Series } from './serie.ts'
 
 export async function creditName(user: string, proposed: string, create = false) {
   const client = await collectionClient()
@@ -17,28 +17,39 @@ export async function creditName(user: string, proposed: string, create = false)
   return nome
 }
 
-function metadata(group: Series, photos: Map<string, PreparedPhoto>) {
+export async function acceptedTerms(user: string): Promise<string[]> {
+  const client = await collectionClient()
+  const { data } = await client.from('accettazioni').select('versione').eq('utente', user)
+  return data?.map(row => row.versione) ?? []
+}
+
+export async function acceptTerms(versione: string) {
+  const client = await collectionClient()
+  const { error } = await client.from('accettazioni').insert({ versione })
+  return !error || error.code === '23505'
+}
+
+function metadata(group: Series) {
   return {
     id: group.id, modo: group.mode, edificio: group.building, misure: group.measures || undefined,
-    foto: shotMetadata(group, photos),
+    solo_verifica: group.checkOnly,
   }
 }
 
 export async function sendCollection(
   draft: Collection, photos: Map<string, PreparedPhoto>, session: () => Session,
-  progress: (text: string) => void, where: (series: Series) => { riferimento?: string; luogo: string },
+  progress: (confirmed: number) => void, where: (series: Series) => { riferimento?: string; luogo: string },
 ) {
   const codes: string[] = []
-  for (const [i, group] of draft.groups.entries()) {
-    const data = metadata(group, photos)
+  let previous = 0
+  for (const group of draft.groups) {
     const payload = {
-      ...data, ...where(group), credito: draft.credit, consenso: '2026-12-28-serie',
-      foto: data.foto.map(shot => ({ ...shot, ...preparedPhotoFields(photos.get(shot.id)!) })),
+      ...metadata(group), ...where(group), credito: draft.credit, consenso: consentFor(draft),
+      foto: shotMetadata(group, photos).map(shot => ({ ...shot, ...preparedPhotoFields(photos.get(shot.id)!) })),
     }
-    const result = await sendSurvey(payload, photos, session, () => {}, index => {
-      progress('Serie ' + (i + 1) + ' di ' + draft.groups.length + ' · Caricamento foto ' + (index + 1) + ' di ' + group.shots.length + '…')
-    })
+    const result = await sendSurvey(payload, photos, session, count => progress(previous + count))
     codes.push(result.codice)
+    previous += group.shots.length
   }
   return codes
 }
@@ -47,6 +58,6 @@ export async function downloadCollection(groups: Series[], photos: Map<string, P
   const { zipSeries } = await import('./zip-serie.ts')
   const shots = new Map(groups.flatMap(group => shotMetadata(group, photos).map(shot => [shot.id, shot] as const)))
   await zipSeries(groups.map(group => ({
-    id: group.id, modo: group.mode, edificio: group.building, misure: group.measures, scatti: group.shots.map(s => s.id),
+    ...metadata(group), scatti: group.shots.map(s => s.id),
   })), async id => ({ photo: shots.get(id)!, blob: photos.get(id)!.review }))
 }

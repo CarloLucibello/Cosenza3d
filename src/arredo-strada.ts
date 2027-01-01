@@ -1,8 +1,8 @@
-import { BENCHES } from './corso/arredo.ts'
+import { FURNISHED, SEATS } from './corso/arredo.ts'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { dist, random, type Ground, type Network, type Obstacle, type Point } from './geo.ts'
-import { instances, sectors, type Spot } from './instances.ts'
+import { instances, sector, sectors, type Spot } from './instances.ts'
 import { roadSpans, type roadSurface } from './roadSurface.ts'
 
 /** A piece of a model: a geometry in one colour, turned and then moved. */
@@ -24,18 +24,18 @@ export const model=(parts:THREE.BufferGeometry[])=>mergeGeometries(parts)!
 /** The material of the small things of the streets and the façades: the colour is in the vertices, and in the instance. */
 export const small=()=>new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide})
 
-/** The square of 250 m that holds a point, from the ground to the sky: every small thing in it is shown from the same distance, and the writer counts one gate. */
-export const squareOf=(x:number,z:number)=>{
-  const x0=Math.floor(x/250)*250, z0=Math.floor(z/250)*250
-  return new THREE.Box3(new THREE.Vector3(x0,-100,z0),new THREE.Vector3(x0+250,700,z0+250))
+/** The square that holds a point, from the ground to the sky: every small thing in it is shown from the same distance, and the writer counts one gate. */
+export const squareOf=(x:number,z:number,side=sector)=>{
+  const x0=Math.floor(x/side)*side, z0=Math.floor(z/side)*side
+  return new THREE.Box3(new THREE.Vector3(x0,-100,z0),new THREE.Vector3(x0+side,700,z0+side))
 }
 export const reach=(mobile:boolean)=>mobile?45:90
 
-/** One mesh in every square of 250 m. */
-export function populate(scene:THREE.Object3D,name:string,geometry:THREE.BufferGeometry,material:THREE.Material,spots:Spot[],range:number) {
-  for (const group of sectors(spots)) {
+/** One mesh in every square of `side` metres. */
+export function populate(scene:THREE.Object3D,name:string,geometry:THREE.BufferGeometry,material:THREE.Material,spots:Spot[],range:number,side=sector) {
+  for (const group of sectors(spots,side)) {
     const mesh=instances(scene,name,geometry,material,group), m=group[0].matrix.elements
-    mesh.userData.zone=squareOf(m[12],m[14])
+    mesh.userData.zone=squareOf(m[12],m[14],side)
     mesh.userData.range=range
   }
 }
@@ -202,10 +202,10 @@ export function streetFurniture(scene:THREE.Object3D,{roads,streets,crossings,gr
   for (let z=-500;z>-1350;z-=42+8*rng()) {
     for (const side of [-1,1]) {
       const x=corso(z)+side*(7+4*rng())
-      if (walkway(x,z) && free(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>10) && BENCHES.every(([a,b])=>dist([a,b],[x,z])>5)) add('bench',x,z,-side*.94,-side*.34)
+      if ((z<FURNISHED[0] || z>FURNISHED[1]) && walkway(x,z) && free(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>10) && SEATS.every(p=>dist(p,[x,z])>5)) add('bench',x,z,-side*.94,-side*.34)
     }
   }
-  for (const [cx,cz,r] of [[-222,-428,28],[-586,-1418,34]]) for (let k=0;k<7;k++) {
+  for (const [cx,cz,r] of [[-586,-1418,34]]) for (let k=0;k<7;k++) {
     const a=2*Math.PI*(k+.5)/7, x=cx+r*Math.cos(a), z=cz+r*Math.sin(a)
     if (free(x,z) && solid(x,z)===-Infinity && taken.every(p=>dist(p,[x,z])>6)) add('bench',x,z,-Math.cos(a),-Math.sin(a))
   }

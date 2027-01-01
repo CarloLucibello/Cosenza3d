@@ -1,15 +1,15 @@
 # Riprese per la ricostruzione 3D
 
-Usa la [mappa fotografica](../contribuisci.html#mappa) per scegliere il luogo e vedere quali riferimenti esistono. Una foto frontale recente documenta l’aspetto di oggi. Una sequenza di viste sovrapposte permette anche di misurare sporgenze, rientri e scale.
+Usa la mappa di [Fotografa la città](../fotografa.html) per scegliere il luogo e vedere quali riferimenti esistono. Una foto frontale recente documenta l’aspetto di oggi. Una sequenza di viste sovrapposte permette anche di misurare sporgenze, rientri e scale.
 
 ## Sul posto
 
-Con [Fotografa la città](../fotografa.html) puoi partire da un solo scatto, seguire i suggerimenti per un palazzo o riprendere una strada. Il sistema tiene da parte uno scatto ogni otto per la verifica del modello. Fotografa dal marciapiede e abbassa il telefono agli attraversamenti.
+Apri **Fotografa** e premi il pulsante bianco a ogni nuova inquadratura. La fotocamera resta aperta e salva le foto nella stessa bozza. Tocca **Fine** per rivederle e **Scatta ancora** per continuare la serie. Fotografa dal marciapiede e abbassa il telefono agli attraversamenti.
 
 1. Fotografa prima tutto il fronte con luce diffusa. Includi base e tetto. Riprendi da entrambe le estremità per mostrare fianchi, rientri e sottobalconi.
 2. Usa la stessa ottica (1× sul telefono), senza zoom digitale e con esposizione stabile. Cammina lungo la facciata, facendo piccoli passi. Se nell’inquadratura entrano 5 m di muro, spostati di circa 1–1,25 m fra due foto. Mira al 75–80% di sovrapposizione sia nella serie generale sia nelle riprese ravvicinate.
 3. Per un portone, un portico o una scala, riprendi prima il contesto, poi i particolari da più angoli. Mantieni elementi comuni fra le viste larghe e le viste vicine per poterle allineare. Se un veicolo o un albero copre un punto, cerca un’inquadratura alternativa.
-4. Se puoi, misura una lunghezza riconoscibile, con estremi visibili, unità e metodo. Per esempio, «distanza fra i due stipiti interni all’altezza della soglia, 2,42 m con metro a nastro». Scrivila nel campo della misura, quando c’è. Segna a parte le stime.
+4. Per una via o una piazza parti da una vista d’insieme, poi cambia punto di ripresa. Includi un edificio della foto precedente per collegare le viste.
 5. Scatta alcune viste complete in più da posizioni diverse. Evita volti, targhe e interni privati. Dalla galleria scegli gli originali, non le copie ricevute da WhatsApp.
 
 ## Prime riprese a Cosenza
@@ -23,9 +23,17 @@ Con [Fotografa la città](../fotografa.html) puoi partire da un solo scatto, seg
 
 ## Consegnare le foto
 
-- Apri [Fotografa la città](../fotografa.html), oppure scegli un luogo sulla [mappa](../contribuisci.html#mappa) e tocca **Fotografa qui**. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
-- Se il browser non conosce la posizione, scegli il palazzo sulla mappa una volta per serie.
+- Apri [Fotografa la città](../fotografa.html) dal sito oppure scegli **Invia foto** dal gioco. Scatta con la fotocamera o scegli più foto dalla galleria, che le ordina per ora di scatto.
+- Se il browser non conosce la posizione, scegli sulla mappa un palazzo visibile nella serie.
 - Inviando confermi di avere almeno 18 anni e di aver scattato le foto. Il nome per i crediti è quello del profilo. Originali e coordinate GPS restano privati. [Informativa](../privacy.html)
 - Una bozza contiene al massimo 60 foto e 600 MB e resta nel browser per sette giorni. Per riprendere un invio interrotto apri **Riprendi invio** dallo stesso browser.
 
 Per un rilievo esistente, prima di riutilizzare i dati verifica perimetro, data, riferimento planimetrico e altimetrico, precisione dei punti di controllo e permessi per la pubblicazione dei prodotti derivati. Le piste per Cosenza sono raccolte nell’[attività sui rilievi](https://github.com/CarloLucibello/Cosenza3d/issues/95).
+
+## Seconda passeggiata
+
+Se hai ricevuto il link **Seconda passeggiata**, torna sulla strada in un altro momento. Apri il link e controlla che compaia **Verifica privata**. Se manca questa scritta, aggiorna la pagina e aspetta che compaia prima di scattare.
+
+Tocca **Fotografa per la verifica**. Usa la fotocamera e cambia punto rispetto alla prima uscita. Inquadra entrambi gli spigoli e la gronda, poi il tratto dal cordolo agli ingressi. Il punto sulla mappa indica da dove iniziare. Se manca il GPS scegli il palazzo che si vede nella foto.
+
+L’intera serie resta privata. Puoi riaprirla con lo stesso link nello stesso browser. Dopo l’invio scegli **Altra serie di verifica** per il lato opposto. Per contribuire alla ricostruzione torna alla pagina [Fotografa la città](../fotografa.html) dal sito.

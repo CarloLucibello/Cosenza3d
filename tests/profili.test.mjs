@@ -38,7 +38,7 @@ test('Ogni sagoma ha una scheda, anche oltre il confine e quando il LiDAR la div
         assert.match(p[k],/^#[a-f0-9]{6}$/,id)
         if (b[k] && !(k in edit)) {
           assert.equal(p[k],b[k],id)
-          const source=k==='cover'?'misurato':!walls[id]?'dedotto':walls[id].luce==='ombra'?'stimato':'misurato'
+          const source=k==='cover'?'misurato':!walls[id]?'dedotto':['sole','diffusa'].includes(walls[id].luce)?'misurato':'stimato'
           assert.equal(p.origin[k],source,id)
         }
       }
@@ -60,7 +60,10 @@ test('La facciata segue la scheda anche cambiando ID. Il tetto segue la singola 
   const profile={era:10,use:'residential',floors:6,wall:'#ede5d8',cover:'#a18060',sheet:false}
   const block={id:'a:1',ring:[[0,0],[24,0],[24,18],[0,18]],look:1,h:20,profile}
   const look=b=>buildingLooks([b]).get(houseKey(b))
-  assert.deepEqual(look(block),look({...block,id:'b'}))
+  // The tint varies a little with the ID, the shape does not.
+  const shape=({wall,paint,slab,...rest})=>rest
+  assert.deepEqual(shape(look(block)),shape(look({...block,id:'b'})))
+  assert.deepEqual(look(block),look({...block,id:'a:7'}))
   const variant=change=>look({...block,profile:{...profile,...change}})
   assert.equal(look(block).family,'tapparelle')
   assert.equal(variant({era:12}).family,'mattoni')

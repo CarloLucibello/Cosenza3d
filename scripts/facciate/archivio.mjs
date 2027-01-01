@@ -5,9 +5,9 @@ import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { catalogo } from '../riferimenti.mjs'
-import { fotoRiservate } from '../isolati/riservate.mjs'
+import { fotoRiservate } from './riservate.mjs'
 import { parete } from './geometria.mjs'
-import { STATI, candidati, fondi, modulo, ordina, testo } from './scheda.mjs'
+import { STATI, modulo } from './scheda.mjs'
 
 export const radice = fileURLToPath(new URL('../../', import.meta.url))
 const cartella = resolve(radice, 'docs/riferimenti/facciate')
@@ -58,41 +58,23 @@ export const leggi = (id, zone) => {
   return verifica(JSON.parse(readFileSync(resolve(cartella, id + '.json'), 'utf8')), zone)
 }
 const scrivi = (path, text) => { writeFileSync(path + '.parte', text); renameSync(path + '.parte', path) }
-export const salva = scheda => scrivi(resolve(cartella, verifica(scheda).id + '.json'), testo({ ...scheda, aperture: ordina([...scheda.aperture ?? []]) }) + '\n')
 
 /** The local copy of a photograph, only if it is the one the catalogue describes. */
-export function percorsoFoto(id, zone = catalogo(), { misura = false } = {}) {
+export function percorsoFoto(id, zone = catalogo(), { misura = false, facoltativa = false } = {}) {
   const zona = zone.find(z => z.foto.some(p => p.id === id)), { sha256 } = zona?.foto.find(p => p.id === id) ?? {}
   if (!sha256) throw new Error('Foto fuori catalogo: ' + id)
   if (!misura) verificaFotoDiLavoro([{ id, sha256 }], zone)
   const dir = resolve(radice, '.cache/riferimenti', zona.id), file = existsSync(dir) && readdirSync(dir).find(f => f.replace(/\.[^.]+$/, '') === id)
-  if (!file) throw new Error(`Scarica prima la foto con npm run riferimenti -- --scarica ${id}`)
+  if (!file) {
+    if (facoltativa) return null
+    throw new Error(`Scarica prima la foto con npm run riferimenti -- --scarica ${id}`)
+  }
   const path = resolve(dir, file)
-  if (createHash('sha256').update(readFileSync(path)).digest('hex') !== sha256) throw new Error('La copia locale non corrisponde al catalogo: ' + id)
+  if (createHash('sha256').update(readFileSync(path)).digest('hex') !== sha256) {
+    if (facoltativa) return null
+    throw new Error('La copia locale non corrisponde al catalogo: ' + id)
+  }
   return path
-}
-
-/** Straight edges of a photo, for the search of its camera. */
-export function segmenti(foto, zone) {
-  const path = percorsoFoto(foto.id, zone), file = resolve(radice, '.cache/facciate/segmenti', foto.sha256.slice(0, 16) + '.json')
-  execFileSync('uv', ['run', '--script', resolve(radice, 'scripts/facciate/segmenti.py'), path], { cwd: radice, stdio: ['ignore', 'ignore', 'inherit'] })
-  return JSON.parse(readFileSync(file, 'utf8')).segmenti
-}
-
-/** Proposals of the model, run only on photos it has not seen yet. */
-export function proposte(foto, zone) {
-  const path = percorsoFoto(foto.id, zone), dir = resolve(radice, '.cache/facciate/proposte')
-  execFileSync('uv', ['run', '--script', resolve(radice, 'scripts/facciate/proposte.py'), path], { cwd: radice, stdio: ['ignore', 'inherit', 'inherit'] })
-  const file = readdirSync(dir).filter(f => f.startsWith(foto.sha256.slice(0, 16) + '-') && f.endsWith('.json')).sort().at(-1)
-  return JSON.parse(readFileSync(resolve(dir, file), 'utf8'))
-}
-
-export function proponi(scheda, id, zone) {
-  const foto = scheda.foto.find(f => f.id === id)
-  if (!foto) throw new Error(`La scheda ${scheda.id} non usa la foto ${id}`)
-  const { oggetti, modello } = proposte(foto, zone), result = fondi(scheda, foto, candidati(scheda, foto, oggetti))
-  result.scheda.foto = scheda.foto.map(f => f.id === id ? { ...f, proposte: `${modello.id}@${modello.revisione.slice(0, 8)}` } : f)
-  return result
 }
 
 export function esportaFile(scheda, controlla = false) {

@@ -84,19 +84,19 @@ export function paintStone(kind:Stone):HTMLCanvasElement|null {
       }
     }
   } else {
-    g.fillStyle='#8a8272'
+    g.fillStyle='#958d7d'
     g.fillRect(0,0,size,size)
-    const cell=27
+    const cell=17
     for (let r=0;r<size/cell+1;r++) for (let c=0;c<size/cell+1;c++) {
-      const x=(c+(r%2)*.5)*cell+(rand()-.5)*6, y=r*cell+(rand()-.5)*6
-      const rx=10+rand()*4, ry=8+rand()*4, a=rand()*3
-      const color=tone(pick(['#bcb5a6','#aaa294','#cdc5b4','#968f82','#c3b9a5','#a39b8b','#d3cab8']),.9+rand()*.2)
+      const x=(c+(r%2)*.5)*cell+(rand()-.5)*4, y=r*cell+(rand()-.5)*4
+      const rx=6.6+rand()*2, ry=5.6+rand()*2, a=rand()*3
+      const color=tone(pick(['#bdb6a7','#b2aa9a','#c5beae','#a8a092','#bfb7a5','#b0a897','#c9c1b0']),.93+rand()*.14)
       wrapped(x-rx,y-rx,2*rx,2*rx,(dx,dy)=>{
         g.fillStyle=color
         g.beginPath(); g.ellipse(x+dx,y+dy,rx,ry,a,0,7); g.fill()
-        g.strokeStyle='rgba(255,248,230,.22)'
-        g.lineWidth=1.3
-        g.beginPath(); g.ellipse(x+dx,y+dy-.8,rx-1.2,ry-1.2,a,3.4,5.6); g.stroke()
+        g.strokeStyle='rgba(255,248,230,.16)'
+        g.lineWidth=1
+        g.beginPath(); g.ellipse(x+dx,y+dy-.6,rx-1,ry-1,a,3.4,5.6); g.stroke()
       })
     }
   }

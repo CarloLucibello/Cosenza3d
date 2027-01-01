@@ -1,5 +1,5 @@
-// The record of a wall: photographs, alignment, openings and the decisions of whoever checked them. Pure functions, also for the review page.
-import { affinaPosa, applica, inversa, omografia, omografiaDaPosa, ottica, parete, scartoRetta, specchiata } from './geometria.mjs'
+// The record of a wall: photographs, alignment, openings and the decisions of whoever checked them. Pure functions, also for the page of the Regia.
+import { applica, inversa, omografia, omografiaDaPosa, ottica, parete, scartoRetta, specchiata } from './geometria.mjs'
 
 export const TIPI = { terra: 'SPQAGHOWF', piani: 'WDBCLSAZY' }
 export const STATI = ['proposta', 'osservato', 'stimato']
@@ -10,6 +10,8 @@ export const mediana = list => { const v = [...list].sort((a, b) => a - b), n = 
 const lettere = piano => piano ? TIPI.piani : TIPI.terra
 export const vicina = (a, b) => a.piano === b.piano && Math.abs(a.s - b.s) < Math.max(.6, Math.min(a.larghezza ?? 1.2, b.larghezza ?? 1.2) / 2)
 export const ordina = list => list.sort((a, b) => a.piano - b.piano || a.s - b.s)
+// At centimetre precision, allow 2.60 m for the ground floor and 2.30 m above it.
+export const spazioPrimoPiano = ({ alto, basso }) => round(alto - basso) >= 4.9
 
 /** Wall → pixels of the original file, with the distances of the control points in pixels and in metres on the wall. */
 export function allineamento(scheda, foto) {
@@ -32,27 +34,9 @@ export function allineamento(scheda, foto) {
   return { H, inversa: back, scarti, specchiata: specchiata(H, centro) !== false, coordinate, punto }
 }
 
-/** Solves the camera of a photo from its control points. The solution goes into the record: exports do not depend on the solver. */
-export function risolviCamera(scheda, foto, liberi) {
-  const { size, punti = [], rette = [], camera, specchiata: flip } = foto, { punto } = parete(scheda.muro)
-  const dritto = ([u, v]) => flip ? [size[0] - u, v] : [u, v], usati = list => list.filter(p => p.uso !== 'verifica')
-  const coppie = usati(punti).map(p => ({ mondo: p.mondo ?? punto(p.muro, p.fuori ?? 0), pixel: dritto(p.pixel) }))
-  const { pose, fov, roll } = affinaPosa(camera, size, coppie, liberi, usati(rette).map(r => ({ ...r, pixel: r.pixel.map(dritto) })), scheda.muro)
-  return { pose: pose.map(v => round(v, 2)), fov: round(fov, 2), roll: round(roll, 2) }
-}
-
 export function pianoDi(scheda, basso, alto) {
   const cover = scheda.piani.map(p => Math.min(alto, p.a) - Math.max(basso, p.da)), best = cover.indexOf(Math.max(...cover))
   return cover[best] > 0 ? best : null
-}
-
-/** The stretch of every floor inside the frame. Whether something stands in front of it is left to whoever reviews. */
-export function inquadratura(scheda, foto) {
-  const { H } = allineamento(scheda, foto), { lunghezza } = parete(scheda.muro), [w, h] = foto.size
-  return scheda.piani.flatMap(({ da, a }, piano) => {
-    const dentro = Array.from({ length: 101 }, (_, i) => i / 100 * lunghezza).filter(s => [.25, .75].every(f => { const [u, v] = applica(H, [s, da + (a - da) * f]); return u > 0 && v > 0 && u < w && v < h }))
-    return dentro.length > 5 ? [{ piano, da: round(dentro[0]), a: round(dentro.at(-1)) }] : []
-  })
 }
 
 /** Floors of a wall from the rows of windows seen on it: a level just below each row, the last floor up to the eaves. */
@@ -116,24 +100,6 @@ export function candidati(scheda, foto, oggetti) {
   return ordina(result.map(({ piano, s, larghezza, y0, y1, tipo, punteggio, dubbi }) => ({
     piano, s: round(s), larghezza: round(larghezza), basso: round(y0), alto: round(y1), tipo, stato: 'proposta', foto: [foto.id], punteggio: round(punteggio), ...dubbi.length ? { dubbi } : {},
   })))
-}
-
-/** Adds new proposals without touching what somebody already decided, and tells whether the whole row slid: then the camera is wrong, not the openings. */
-export function fondi(scheda, foto, nuove) {
-  const { aperture = [], scartate = [] } = scheda, decise = aperture.filter(a => a.stato !== 'proposta')
-  const altre = aperture.filter(a => a.stato === 'proposta' && !a.foto.includes(foto.id)), scarti = [], aggiunte = []
-  for (const n of nuove) {
-    const nota = decise.filter(a => vicina(a, n)).sort((a, b) => Math.abs(a.s - n.s) - Math.abs(b.s - n.s))[0]
-    if (nota) { scarti.push(n.s - nota.s); continue }
-    if (scartate.some(a => vicina(a, n)) || altre.some(a => vicina(a, n))) continue
-    aggiunte.push(n)
-  }
-  const slittamento = mediana(scarti), sparsi = mediana(scarti.map(v => Math.abs(v - slittamento)))
-  return {
-    scheda: { ...scheda, aperture: ordina([...decise, ...altre, ...aggiunte]) },
-    aggiunte: aggiunte.length, confermate: scarti.length,
-    slittamento: scarti.length > 2 && Math.abs(slittamento) > .25 && sparsi < Math.abs(slittamento) / 2 ? round(slittamento) : 0,
-  }
 }
 
 /** Openings of different floors that stand on one vertical line. */
@@ -236,6 +202,6 @@ const ts = v => Array.isArray(v) ? '[' + v.map(ts).join(', ') + ']' : typeof v =
 export function modulo(scheda) {
   const { livelli, lato } = esporta(scheda), depth = scheda.uscita.split('/').length - 2
   const lines = Object.entries(lato).map(([k, v]) => `  ${k}: ${ts(v)},`)
-  return `import type { Side } from '${'../'.repeat(depth) || './'}corso/types.ts'\n\n// Generato da docs/riferimenti/facciate/${scheda.id}.json con \`npm run facciate -- esporta ${scheda.id}\`: correggi la scheda, non questo file.\n`
+  return `import type { Side } from '${'../'.repeat(depth) || './'}corso/types.ts'\n\n// Generato da docs/riferimenti/facciate/${scheda.id}.json con \`scripts/facciate/esporta.mjs\`: correggi la scheda, non questo file.\n`
     + `export const livelli = { ${Object.entries(livelli).map(([k, v]) => `${k}: ${ts(v)}`).join(', ')} }\nexport const lato: Side = {\n${lines.join('\n')}\n}\n`
 }

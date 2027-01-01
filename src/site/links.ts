@@ -1,6 +1,5 @@
 import type { Pose } from '../flight.ts'
 import { city, contains } from '../areas.ts'
-import { publicSite } from './indirizzo.ts'
 
 export type View = [number, number, number, number, number]
 export type ReportKind = 'ricostruzione' | 'tecnico' | 'suggerimento' | 'foto'
@@ -14,7 +13,7 @@ export function webLink(value: string, limit: number) {
     const url = new URL(value)
     if (['https:', 'http:'].includes(url.protocol) && url.href.length <= limit) return url.href
   } catch {
-    // The form prompts for a web address.
+    // The profile asks for a web address.
   }
   return null
 }
@@ -23,8 +22,8 @@ export function poseView(pose: Pose): View {
   return [pose.x, pose.y, pose.z, pose.heading, pose.pitch]
 }
 
-export function readReference(query: URLSearchParams) {
-  const reference = query.get('riferimento')
+export function readReference(query: URLSearchParams, key = 'riferimento') {
+  const reference = query.get(key)
   return reference && /^[a-z0-9_-]{1,140}$/.test(reference) ? reference : null
 }
 
@@ -37,36 +36,54 @@ export function readView(query: URLSearchParams): View | null {
   return contains(city, view[0], view[2], .01) && Math.abs(view[4]) <= 90 ? view : null
 }
 
-function viewParams(view?: View | null, walking = false) {
+export function gameHref(view?: View | null, walking = false, settings?: URLSearchParams) {
   const params = new URLSearchParams()
   if (view) params.set('view', view.join(','))
   if (walking) params.set('piedi', '1')
-  return params
+  if (view && settings) {
+    for (const key of ['ora', 'giorno', 'inclina', 'etichette', 'metri', 'check', 'scala', 'dinamica']) {
+      const value = settings.get(key)
+      if (value !== null) params.set(key, value)
+    }
+  }
+  return href('gioca.html', params)
 }
 
 function href(page: string, query: URLSearchParams) {
   return './' + page + (query.size ? '?' + query.toString() : '')
 }
 
-export function gameHref(view?: View | null, walking = false) {
-  return href('gioca.html', viewParams(view, walking))
-}
-
-export function reportHref({ name, reference, view, walking, kind = 'ricostruzione' }: {
-  name?: string, reference?: string, view?: View | null, walking?: boolean, kind?: ReportKind
-}) {
-  const params = viewParams(view, walking)
-  params.set('tipo', kind)
-  if (name) params.set('luogo', name)
-  if (reference) params.set('riferimento', reference)
-  return href('segnala.html', params)
-}
-
-export function photoHref({ reference, view }: { reference?: string | null, view?: View | null } = {}) {
+export function photoHref({ reference, view, shot }: { reference?: string | null, view?: View | null, shot?: string | null } = {}) {
   const params = new URLSearchParams()
   if (reference) params.set('riferimento', reference)
   if (view) params.set('view', view.join(','))
+  if (shot) params.set('scatto', shot)
   return href('fotografa.html', params)
+}
+
+export function verificationHref(building: string) {
+  return href('fotografa.html', new URLSearchParams({ verifica: building }))
+}
+
+// Keep the game out of the sign-in provider's redirect URL.
+const photoLogin = 'cosenza3d-accesso-foto'
+
+export function rememberPhotos() {
+  try { sessionStorage.setItem(photoLogin, location.search + location.hash) } catch {}
+}
+
+export function afterPhotoLogin() {
+  let suffix = ''
+  try { suffix = sessionStorage.getItem(photoLogin) ?? '' } catch {}
+  return photoHref() + (/^[?#]/.test(suffix) ? suffix : '')
+}
+
+export function legacyAtlasHref(search: string) {
+  const query = new URLSearchParams(search)
+  const sector = query.get('settore')
+  const sectorReference = sector && /^[a-z]\d{1,2}$/.test(sector) ? 'settore-' + sector : null
+  const reference = readReference(query) ?? readReference(query, 'luogo') ?? sectorReference
+  return photoHref({ reference, view: readView(query), shot: readReference(query, 'scatto') })
 }
 
 // Photos used to be sent from segnala.html: old addresses keep only the place and the view.
@@ -74,8 +91,4 @@ export function legacyPhotoHref(search: string) {
   const query = new URLSearchParams(search)
   if (query.get('tipo') !== 'foto' && !query.has('rilievo')) return null
   return photoHref({ reference: readReference(query), view: readView(query) })
-}
-
-export function publicViewHref(view: View, walking = false) {
-  return publicSite + '?' + viewParams(view, walking).toString()
 }

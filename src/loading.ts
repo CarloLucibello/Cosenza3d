@@ -80,6 +80,9 @@ export interface Photos {
   dispose():void
 }
 
+/** Too large to keep uncompressed in the memory of any GPU: computers read data/computer/<name>.ktx2 too. */
+const large=new Set(['valley'])
+
 /**
  * Orthophotos and sky. Desktops read data/<name>.webp. Phones read data/telefono/<name>.ktx2, transcoded
  * in a worker to a format the GPU keeps compressed, and fall back to the WebP file at half the side
@@ -89,7 +92,7 @@ export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager
   const base=import.meta.env.BASE_URL+'data/'
   let compressed=phone?transcoder(renderer,manager):undefined
   async function ktx2(name:string,support:NonNullable<Awaited<typeof compressed>>) {
-    const url=base+'telefono/'+name+'.ktx2'
+    const url=base+(phone?'telefono/':'computer/')+name+'.ktx2'
     manager.itemStart(url)
     let buffer:ArrayBuffer
     try {
@@ -101,7 +104,8 @@ export function photos(renderer:THREE.WebGLRenderer,manager:THREE.LoadingManager
   }
   return {
     async load(name,halve=true) {
-      const support=await compressed
+      if (large.has(name)) compressed??=transcoder(renderer,manager,1)
+      const support=phone || large.has(name)?await compressed:undefined
       if (support) {
         try { return await ktx2(name,support) } catch (error) {
           console.warn('Uso l’immagine WebP al posto della texture compressa · '+name+' · '+(error instanceof Error?error.message:error))

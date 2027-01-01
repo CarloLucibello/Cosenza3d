@@ -1,10 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { Scene } from 'three'
 import { center, city, east, north, rende, west } from '../src/areas.ts'
-import { cell, columns, marginStep, north as roadNorth, roadKindBits, west as roadWest } from '../src/roadShader.ts'
+import { cell, columns, marginStep, north as roadNorth, roadKindBits, roadKinds, west as roadWest } from '../src/roadShader.ts'
 import { roadSpans, roadSurface } from '../src/roadSurface.ts'
 import { streetDetails } from '../src/streets.ts'
+import { catalogo } from '../scripts/riferimenti.mjs'
 import { network, link, district, uptown, hillside, suburb, json, ground } from './citta.mjs'
 
 const networks=[network,link.network,district.network,uptown.network,hillside.network,suburb.network]
@@ -101,4 +103,19 @@ test('Le strisce pedonali restano libere dai lampioni',()=>{
         assert.ok(Math.abs(v*p.dx-u*p.dz)>p.half+.11,`Lampione a ${x}, ${z} sul passaggio ${p.x}, ${p.z}`)
     }
   }
+})
+
+test('Il fondo in pietra cambia il disegno della strada, non ciò che le sta attorno',()=>{
+  const road=[[[-1000,-500],[-990,-500]],5], tipo=surfaces=>roadSurface([road],{styles:['street'],crossings:[],surfaces})
+  const kind=({tables:{segments}})=>roadKinds[segments[6]&31]
+  assert.equal(kind(tipo()),'street')
+  assert.equal(kind(tipo([[0,'fasce']])),'fasce')
+  assert.equal(tipo([[0,'fasce']]).kinds.get(road),'street')
+})
+
+test('Ogni fondo letto indica foto del catalogo e nel file delle strade ci sono solo fondi in pietra',()=>{
+  const {vie,stimate}=JSON.parse(readFileSync('scripts/fondi_rilievi.json','utf8')), foto=new Set(catalogo().flatMap(z=>z.foto.map(f=>f.id))), pietra=['fasce','cubetti','ciottoli','lastre']
+  for (const [via,{fondo,foto:ids}] of Object.entries(vie)) assert.ok(pietra.includes(fondo) && ids.length && ids.every(id=>foto.has(id)),via)
+  assert.ok(pietra.includes(stimate.fondo))
+  assert.ok(data.surfaces.length>50 && data.surfaces.every(([i,fondo])=>i<roads.length && pietra.includes(fondo)))
 })

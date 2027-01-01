@@ -44,12 +44,13 @@ const meet=(one,other)=>{
 const sheet={x:0,z:-300,width:900,depth:900}
 const scene=new Scene()
 await terrain(scene,ground,[{photo:'city',area:sheet}],'valley',bank,true)
-const all=meshesOf(scene), full=all.filter(m=>m.userData.range===200), coarse=all.filter(m=>m.userData.beyond!==undefined)
+const shaded=meshesOf(scene).filter(m=>m.userData.beyond===Infinity)
+const all=meshesOf(scene).filter(m=>!shaded.includes(m)), full=all.filter(m=>m.userData.range===200), coarse=all.filter(m=>m.userData.beyond!==undefined)
 const far=all.filter(m=>!m.userData.zone)
 
-test('Su telefono il terreno vicino ha quattro versioni, con gli stessi bordi',()=>{
-  assert.deepEqual([...new Set(coarse.map(m=>m.userData.beyond))].sort((a,b)=>a-b),[200,450,800])
-  assert.ok(full.every(m=>m.castShadow) && coarse.every(m=>!m.castShadow))
+test('Su telefono il terreno vicino ha sei versioni, con gli stessi bordi',()=>{
+  assert.deepEqual([...new Set(coarse.map(m=>m.userData.beyond))].sort((a,b)=>a-b),[200,330,450,800,2000])
+  assert.ok(full.every(m=>m.castShadow && m.userData.shadow==='sharp') && coarse.every(m=>!m.castShadow))
   const settori=Map.groupBy(full,m=>m.userData.zone), medi=coarse.filter(m=>m.userData.beyond===200)
   assert.equal(medi.length,settori.size)
   // A sector and its coarse version have the same nodes along their sides: they can stand side by side at any level.
@@ -65,14 +66,14 @@ test('Su telefono il terreno vicino ha quattro versioni, con gli stessi bordi',(
   const lattice=new Map(corners(full).filter(([x,,z])=>x%5===0 && z%5===0).map(([x,y,z])=>[x+','+z,y]))
   const groups=[]
   scene.traverse(o=>{ if (o.isGroup) groups.push(o) })
-  for (const tile of coarse.filter(m=>m.userData.beyond>=450)) {
+  for (const tile of coarse.filter(m=>m.userData.beyond>=330)) {
     const group=groups.find(o=>o.userData.zone===tile.userData.zone && o.userData.range===tile.userData.beyond)
     const sectors=full.filter(m=>{ for (let o=m.parent;o;o=o.parent) if (o===group) return true })
     assert.ok(sectors.length>0)
     assert.ok(meet(outline(corners([tile]),tile.userData.zone),outline(corners(sectors),tile.userData.zone)))
   }
   // Their surface lies within the error of the full one: 1 m for the sectors, 4.5 m for the tiles.
-  for (const [limit,meshes] of [[1,medi],[4.5,coarse.filter(m=>m.userData.beyond>=450)]]) {
+  for (const [limit,meshes] of [[1,medi],[2.2,coarse.filter(m=>m.userData.beyond===330)],[4.5,coarse.filter(m=>m.userData.beyond===450 || m.userData.beyond===800)],[7,coarse.filter(m=>m.userData.beyond===2000)]]) {
     const points=corners(meshes)
     for (let i=0;i<points.length;i+=3) {
       const [a,b,c]=points.slice(i,i+3), area=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2])
@@ -86,13 +87,28 @@ test('Su telefono il terreno vicino ha quattro versioni, con gli stessi bordi',(
   }
 })
 
+test('Il terreno della mappa larga delle ombre ha pochi triangoli e non fa ombra su quello che si vede',()=>{
+  assert.ok(shaded.length && shaded.every(m=>m.castShadow && m.userData.shadow==='wide'))
+  const points=shaded.flatMap(mesh=>corners([mesh]).map(([x,y,z])=>[x,y+mesh.position.y,z]))
+  assert.ok(points.length<corners(full).length/12,points.length/3+' triangoli')
+  const lattice=new Map(corners(full).map(([x,y,z])=>[x+','+z,y]))
+  let checked=0
+  for (const [x,y,z] of points) {
+    const ground=lattice.get(x+','+z)
+    if (ground===undefined) continue
+    checked++
+    assert.ok(y<ground+.251 && y>ground-4,x+', '+z+': '+(y-ground))
+  }
+  assert.ok(checked>100)
+})
+
 test('Il terreno lontano copre il resto della valle con pochi triangoli e si incontra con il foglio al bordo',()=>{
   const near=all.filter(m=>m.userData.range===200)
   assert.ok(Math.abs(projectedArea(corners([...far,...near]))-valleyTile.width*valleyTile.depth)<1)
   const triangles=far.reduce((sum,m)=>sum+m.geometry.index.count/3,0)
   // The old far ground had 121,000 triangles.
   assert.ok(triangles<30000,String(triangles))
-  assert.ok(far.length<=2)
+  assert.ok(far.length<=4)
   const edge=sheet.x-sheet.width/2
   const rim=meshes=>new Map(corners(meshes).filter(([x,,z])=>x===edge && Math.abs(z-sheet.z)<sheet.depth/2).map(([,y,z])=>[z,y]))
   const inner=rim(near), distant=rim(far)

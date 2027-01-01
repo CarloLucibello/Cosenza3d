@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { sign } from './insegne.ts'
-import type { Building } from '../../buildings.ts'
+import type { BuildingPart } from '../../buildings.ts'
 import { dist, type Ground, type Obstacle } from '../../geo.ts'
+import { lift, roofBreaks } from '../../roofs.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
 import { measuredRoof, type Surveyed } from './tetti.ts'
@@ -14,7 +15,7 @@ const blocks: Block[] = [
     id: 'd55791979e084427-0', floors: 7, primary: 0xe0c7a6, secondary: 0xa06047, shop: true,
   },
   {
-    id: '43b8c3926c5849eb-0', floors: 7, primary: 0xe5ddd0, secondary: 0xd19278, shop: true,
+    id: '43b8c3926c5849eb-0', floors: 7, primary: 0xe4e2de, secondary: 0x9c938c, shop: true,
   },
   {
     id: '15b40722f63d4939-0', floors: 3, primary: 0xe6dfd1, secondary: 0xd6a184,
@@ -39,7 +40,7 @@ const segmentDistance = (point: P2, a: P2, b: P2) => {
   return Math.hypot(point[0] - a[0] - dx * t, point[1] - a[1] - dz * t)
 }
 
-function build(ground: Ground, buildings: Building[], mobile: boolean) {
+function build(ground: Ground, buildings: BuildingPart[], mobile: boolean) {
   const kit = new Kit(), details = new THREE.Group(), obstacles: Obstacle[] = []
   for (const [i, block] of blocks.entries()) {
     const source = buildings.find(building => building.id === block.id)!
@@ -53,18 +54,28 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
     const storey = (roof - y - 3.42) / (floors - 1)
     const wall = `wall${i}`, trim = `trim${i}`, glass = 'glass', concrete = 'concrete'
     const corner = block.id === 'd55791979e084427-0' && !!survey
+    // On the courtyard side the upper floors stop at the two low roofs of the annex.
+    const upper: P2[] = corner
+      ? [...ring.slice(0, 15), [-1419.39, -2255.95], [-1429.85, -2262.93], ...ring.slice(17)]
+      : ring
     const ccw = signedArea(ring) > 0
     if (survey) {
       const base = (x:number,z:number) => ground(x,z)-1.7
-      const dense = survey.dense()
-      dense.forEach((a, i) => {
-        const b = dense[(i+1)%dense.length]
-        const aboveShop = corner && segmentDistance(a,ring[1],ring[2]) < .01 && segmentDistance(b,ring[1],ring[2]) < .01
-        kit.wall(wall, a, b, aboveShop ? roof-.3 : base, (x, z) => survey.at(x,z)-.05, ccw ? 1 : -1)
-      })
+      // Neighbouring parts can meet at different heights, even along the same edge.
+      for (const part of survey.parts) for (const contour of [part.ring, ...part.holes]) {
+        const facing = Math.sign(signedArea(contour)) * (contour === part.ring ? 1 : -1)
+        const height = (x: number, z: number) => lift(part.planes, [x, z])
+        contour.forEach((a, i) => {
+          const b = contour[(i+1)%contour.length]
+          const aboveShop = corner && segmentDistance(a,ring[1],ring[2]) < .01 && segmentDistance(b,ring[1],ring[2]) < .01
+          const cuts = roofBreaks(a, b, part.planes).map((t): P2 => [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t])
+          for (let j = 1; j < cuts.length; j++)
+            kit.wall(wall, cuts[j-1], cuts[j], aboveShop ? roof-.3 : base, height, facing)
+        })
+      }
       if (corner) details.add(salita(ring[2],ring[1],ground,roof-.3,floors,mobile))
       survey.faces(kit, 'roof', 'tile')
-      kit.band(concrete, ring, roof - 0.3, roof + 0.05, 0.2)
+      kit.band(concrete, upper, roof - 0.3, roof + 0.05, 0.2)
     } else {
       kit.walls(wall, ring, (x, z) => ground(x, z) - 1.7, roof - 0.35)
       kit.cap('roof', ring, roof - 0.15, source.holes)
@@ -73,14 +84,14 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
       kit.walls(concrete,ring,roof-.15,roof+.78,true)
       kit.band(concrete,ring,roof+.67,roof+.79,.22)
     }
-    ring.forEach((a, edge) => {
+    const facades = (outline: P2[], first: number, end: number) => outline.forEach((a, edge) => {
       if (corner && edge === 1) return
-      const b = ring[(edge + 1) % ring.length]
+      const b = outline[(edge + 1) % outline.length]
       const dx = b[0] - a[0], dz = b[1] - a[1], length = Math.hypot(dx, dz)
       if (length < 5) return
       const out: P2 = ccw ? [dz / length, -dx / length] : [-dz / length, dx / length]
       const units = Math.max(1, Math.floor(length / 4.1))
-      for (let floor = 0; floor < floors; floor++) {
+      for (let floor = first; floor < end; floor++) {
         const base = ground((a[0]+b[0])/2,(a[1]+b[1])/2) - y
         const bottom = floor === 0 ? base + (block.shop ? .06 : .55) : 3.42 + (floor - 1) * storey
         const top = floor === 0 && block.shop ? Math.min(3.08,bottom+3.05) : bottom + 1.88
@@ -141,8 +152,10 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
         kit.panel(trim, a, b, y + 3.01 + floor * storey, y + 3.15 + floor * storey, out, 0.1)
       }
       // Vertical corner pilasters and a projecting cornice give the continuous blocks a readable frame.
-      kit.panel(trim, a, [a[0] + dx * Math.min(0.11, 0.7 / length), a[1] + dz * Math.min(0.11, 0.7 / length)], y + 0.5, roof - 0.35, out, 0.12)
+      if (end === floors) kit.panel(trim, a, [a[0] + dx * Math.min(0.11, 0.7 / length), a[1] + dz * Math.min(0.11, 0.7 / length)], y + 0.5, roof - 0.35, out, 0.12)
     })
+    facades(ring, 0, corner ? 1 : floors)
+    if (corner) facades(upper, 1, floors)
 
     if (block.shop) {
       const frontage = ring.map((a, i) => {
@@ -259,7 +272,7 @@ function build(ground: Ground, buildings: Building[], mobile: boolean) {
     awning: paint(0x4c9eb1, 'smooth'),
   }
   for (const [i, block] of blocks.entries()) {
-    materials[`wall${i}`] = paint(block.primary)
+    materials[`wall${i}`] = block.id === G22 ? paint(block.primary, 'smooth') : paint(block.primary)
     materials[`trim${i}`] = paint(block.secondary, 'smooth')
     materials[`shutter${i}`] = paint([0x777e7f,0x939087,0x737a73,0xa69b8a,0x828684][i], 'smooth')
   }

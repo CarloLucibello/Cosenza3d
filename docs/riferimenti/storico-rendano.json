@@ -6,9 +6,7 @@
     "teatro": {
       "nome": "Teatro Comunale Alfonso Rendano",
       "tipo": "luogo",
-      "sagome": [
-        "ab7965ad4c674ad8-1"
-      ],
+      "edificio": "E000021",
       "gioco": [
         295,
         285,

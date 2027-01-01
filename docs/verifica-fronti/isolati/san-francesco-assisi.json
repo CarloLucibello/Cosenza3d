@@ -1,0 +1,335 @@
+{
+ "id": "san-francesco-assisi",
+ "controllo": [],
+ "foto": [
+  {
+   "id": "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg",
+   "sha256": "d05e06b64fdc66c7acb136fc513bc75c775db5b3d227e299bb6518ab04196605",
+   "size": [
+    960,
+    1655
+   ],
+   "posa": {
+    "centro": true,
+    "occhio": 1.6,
+    "camera": {
+     "pose": [
+      -22,
+      276.6,
+      -6,
+      312,
+      0
+     ],
+     "fov": 60,
+     "roll": 0,
+     "centro": [
+      0.5,
+      0.75
+     ]
+    }
+   }
+  },
+  {
+   "id": "cosenza-san-francesco-esterno-facciata-01",
+   "sha256": "6c1b47abcb24ee80367db01bf105f67f5bce8316a2cd4cd783aa87a719eb2de7",
+   "size": [
+    1280,
+    1014
+   ],
+   "posa": {
+    "centro": true,
+    "occhio": 1.6,
+    "fov": 53.1,
+    "camera": {
+     "pose": [
+      -10,
+      277.4,
+      10,
+      308,
+      0
+     ],
+     "fov": 53,
+     "roll": 0,
+     "centro": [
+      0.5,
+      0.65
+     ]
+    }
+   }
+  }
+ ],
+ "muri": {
+  "facciata": {
+   "da": [
+    -43.75430122765623,
+    -8.572370020283794
+   ],
+   "a": [
+    -28.992683909409486,
+    -26.040385195158066
+   ]
+  }
+ },
+ "punti": [
+  {
+   "nome": "timpano, vertice",
+   "muro": "facciata",
+   "s": 11.370000000000001,
+   "y": 294.45,
+   "out": 0.45,
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     540,
+     115
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     720,
+     153
+    ]
+   }
+  },
+  {
+   "nome": "timpano, punta nord",
+   "muro": "facciata",
+   "y": "g",
+   "out": 0.45,
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     42,
+     165
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     497,
+     197
+    ]
+   }
+  },
+  {
+   "nome": "timpano, punta sud",
+   "muro": "facciata",
+   "y": "g",
+   "out": 0.45,
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     928,
+     410
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     903,
+     280
+    ]
+   }
+  },
+  {
+   "nome": "cornice, nord",
+   "muro": "facciata",
+   "y": "l",
+   "out": 0.5,
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     42,
+     885
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     485,
+     550
+    ]
+   }
+  },
+  {
+   "nome": "cornice, sud",
+   "muro": "facciata",
+   "y": "l",
+   "out": 0.5,
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     923,
+     970
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     910,
+     577
+    ]
+   }
+  },
+  {
+   "nome": "lesena 1, alto",
+   "muro": "facciata",
+   "s": "p1",
+   "y": "imp",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     88,
+     1012
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     502,
+     622
+    ]
+   }
+  },
+  {
+   "nome": "lesena 1, basso",
+   "muro": "facciata",
+   "s": "p1",
+   "y": "b",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     88,
+     1455
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     503,
+     862
+    ]
+   }
+  },
+  {
+   "nome": "lesena 4, alto",
+   "muro": "facciata",
+   "s": "p4",
+   "y": "imp",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     870,
+     1085
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     887,
+     637
+    ]
+   }
+  },
+  {
+   "nome": "lesena 4, basso",
+   "muro": "facciata",
+   "s": "p4",
+   "y": "b",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     868,
+     1436
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     887,
+     849
+    ]
+   }
+  },
+  {
+   "nome": "lesena 2",
+   "muro": "facciata",
+   "s": "p2",
+   "y": "imp",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     333,
+     1035
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     617,
+     627
+    ]
+   }
+  },
+  {
+   "nome": "lesena 3",
+   "muro": "facciata",
+   "s": "p3",
+   "y": "imp",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     690,
+     1066
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     793,
+     633
+    ]
+   }
+  },
+  {
+   "nome": "capitello 1",
+   "muro": "facciata",
+   "s": "p1",
+   "y": "cap",
+   "out": 0.1,
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     84,
+     350
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     503,
+     288
+    ]
+   }
+  },
+  {
+   "nome": "capitello 4",
+   "muro": "facciata",
+   "s": "p4",
+   "y": "cap",
+   "out": 0.1,
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     872,
+     522
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     886,
+     342
+    ]
+   }
+  },
+  {
+   "nome": "sagrato nord",
+   "muro": "facciata",
+   "s": "p1",
+   "y": "suolo",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     88,
+     1500
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     503,
+     885
+    ]
+   }
+  },
+  {
+   "nome": "porta, nord",
+   "muro": "facciata",
+   "s": "dN",
+   "y": "b2",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     437,
+     1262
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     667,
+     738
+    ]
+   }
+  },
+  {
+   "nome": "porta, sud",
+   "muro": "facciata",
+   "s": "dS",
+   "y": "b2",
+   "pixel": {
+    "francesco-assisi-cosenza-chiesa-di-san-francesco-d-assisi-01-jpg": [
+     588,
+     1268
+    ],
+    "cosenza-san-francesco-esterno-facciata-01": [
+     740,
+     738
+    ]
+   }
+  }
+ ],
+ "fronti": []
+}

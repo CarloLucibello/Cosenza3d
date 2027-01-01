@@ -1,6 +1,6 @@
 {
   "name": "Cosenza3d",
-  "id": "/cosenza3d-play/",
+  "id": "/",
   "start_url": "./gioca.html",
   "scope": "./",
   "display": "fullscreen",

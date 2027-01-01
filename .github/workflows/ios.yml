@@ -1,12 +1,7 @@
 name: Cosenza3d per iPhone
 
+# Only by hand: the macOS runner is the most expensive one.
 on:
-  push:
-    paths:
-      - 'ios/**'
-      - 'scripts/ios-check.mjs'
-      - 'vite.config.ts'
-      - '.github/workflows/ios.yml'
   workflow_dispatch:
     inputs:
       carica_testflight:

@@ -13,22 +13,27 @@ const arancio: Look = { wall: '#d58a55', trim: '#cf7f4b', base: '#c57848', shutt
 const cotto = '#ad7a60'
 
 const palazzi: Block['palazzi'] = [
-  // stimato: nessuna foto del fronte; altezza dal LiDAR, piani da 3 m
+  // C3D-434BA73C, foto 15. Fasce chiare, mattoni nei parapetti, balconi alternati.
   {
     name: 'Condominio d’angolo con via Monte Santo',
     ring: [[-440.8, -665.5], [-458.9, -658.8], [-453.6, -644.6], [-435.5, -651.4]],
-    ground: 4.2, floor: 3, floors: 7,
-    look: { wall: '#cfc6b4', trim: '#e2dccf', base: '#9d9384', shutters: null, blind: '#a8977c', rail: 'bars', railColor: '#5c5650' },
+    ground: 4.2, floor: 3.5, floors: 6,
+    look: { wall: '#e0ded9', trim: '#d4d1c9', base: '#a2604a', shutters: null, blind: '#806451', rail: 'bars', railColor: '#53443e' },
     sides: {
       0: { shops: 'SSPSS', rows: ['WCCCW'] },
       1: { rows: ['WCCW'] },
       2: { rear: true },
-      3: { shops: 'SSPS', rows: ['WCCW'] },
+      3: {
+        shops: 'SSPS', rows: ['SSSSS', 'WBWBB', 'WWBWB', 'WBWBB', 'WWBWB', 'BWBWW'],
+        head: 2.57, bands: 'continuous', balconyOut: .81, balconyWidth: 1.86,
+        storeys: [undefined, { railBase: { height: .58, color: '#b5a299', ends: true } }],
+      },
     },
     roof: { kind: 'flat', color: '#b0aa9c', attic: .9 },
   },
   // visto al piano terra: bugnato salmone, cornici grigio chiaro, zoccolo ruvido, due vetrine e un ingresso accanto all'ex INPS; piani alti stimati
   {
+    edificio: 'E000025',
     name: 'Casa salmone accanto all’ex INPS',
     ring: [[-463.1, -656.8], [-484.1, -649.4], [-481.4, -641.7], [-460.4, -649.1]],
     ground: 5, floor: 4.1, floors: 2,
@@ -41,6 +46,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'hip', color: cotto, pitch: .36, over: .7 },
   },
   {
+    edificio: 'E000025',
     name: 'Casa salmone, ala ovest',
     ring: [[-468.1, -646.4], [-481.4, -641.7], [-474.2, -621.8], [-467.2, -624.3], [-472.6, -640], [-465.9, -641.9]],
     ground: 5, floor: 4.05, floors: 2,
@@ -49,6 +55,7 @@ const palazzi: Block['palazzi'] = [
     roof: { kind: 'hip', color: cotto, pitch: .1, over: .4 },
   },
   {
+    edificio: 'E000025',
     name: 'Casa salmone, ala est',
     ring: [[-460.4, -649.1], [-468.1, -646.4], [-460.7, -626.9], [-453.4, -629.7]],
     ground: 5, floor: 4.05, floors: 2,
@@ -58,6 +65,7 @@ const palazzi: Block['palazzi'] = [
   },
   // visto: tre livelli arancio, fasce dello stesso colore, scuri bruni, balconi singoli su mensole, gronda larga; metà ovest del fronte e prima campata su via Monte San Michele; il resto ripete il ritmo
   {
+    edificio: 'E000029',
     name: 'Palazzo arancio a corte',
     ring: [[-546.9, -627], [-586.5, -612.1], [-564, -556.2], [-525.5, -571]],
     holes: [[[-554.1, -611.3], [-570.1, -605], [-557.6, -572.5], [-541.5, -578.8]]],

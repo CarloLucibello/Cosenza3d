@@ -1,6 +1,5 @@
 import { resolve, dirname } from 'node:path'
 import { parete } from '../facciate/geometria.mjs'
-import { mediana } from '../facciate/scheda.mjs'
 
 const rad = Math.PI / 180
 
@@ -12,6 +11,9 @@ export function verificaManifesto(manifest) {
   }
   if (!['libera', 'strada', 'palazzo', 'galleria', 'rilievo'].includes(manifest?.modo)) {
     errori.push('modo non valido')
+  }
+  if (manifest?.solo_verifica !== undefined && (typeof manifest.solo_verifica !== 'boolean' || manifest.solo_verifica && manifest.modo !== 'strada')) {
+    errori.push('solo_verifica è ammesso per una serie Strada')
   }
   if (manifest?.edificio !== undefined && typeof manifest.edificio !== 'string') {
     errori.push('edificio deve essere una stringa')
@@ -30,6 +32,7 @@ export function verificaManifesto(manifest) {
     }
     ids.add(foto.id)
     if (!['rilievo', 'verifica'].includes(foto.ruolo)) errori.push(`${nome}.ruolo non valido`)
+    if (manifest.solo_verifica && foto.ruolo !== 'verifica') errori.push(`${nome}.ruolo deve essere verifica`)
     if (![foto.larghezza, foto.altezza].every(x => Number.isInteger(x) && x > 0)) {
       errori.push(`${nome}: dimensioni non valide`)
     }
@@ -115,7 +118,7 @@ function inVista(da, a, camera, azimut, raggio, cono, precisioneM) {
 
 export function candidatiEdificio(posizione, direzione, edifici, options = {}) {
   if (!posizione) return []
-  const { raggio = 60, cono = 65, muroDi = null } = options
+  const { raggio = 60, cono = 65, muroDi = null, limite = 5 } = options
   const { x, z } = posizione, camera = [x, 0, z], azimut = direzione ? direzione.gradi * rad : null
   const prima = (a, b) => b.punteggio - a.punteggio
   const candidati = []
@@ -141,141 +144,12 @@ export function candidatiEdificio(posizione, direzione, edifici, options = {}) {
       candidati.push({ building, distanza, scarto, punteggio, lati })
     }
   }
-  return candidati.sort(prima).slice(0, 5).map(({ building, distanza, scarto, punteggio, lati }) => ({
+  return candidati.sort(prima).slice(0, limite).map(({ building, distanza, scarto, punteggio, lati }) => ({
     id: building.id,
     distanzaM: +distanza.toFixed(1),
     scartoDirezioneGradi: scarto === null ? null : +(scarto / rad).toFixed(1),
     punteggio: +punteggio.toFixed(3),
     lati: muroDi ? lati.map(v => v.muro) : [],
-  }))
-}
-
-export function candidatiDaEdificio(id, edifici, raggio = 45, muroDi = null) {
-  const parti = edifici.filter(b => b.id === id || b.id.startsWith(id + ':'))
-  if (!parti.length) return []
-  const centro = ({ ring }) => [
-    ring.reduce((sum, p) => sum + p[0], 0) / ring.length,
-    ring.reduce((sum, p) => sum + p[1], 0) / ring.length,
-  ]
-  const candidati = parti.map(building => ({ building, distance: 0 }))
-  if (parti.length < 8) {
-    const centri = parti.map(centro)
-    const vicini = edifici.filter(b => !parti.includes(b)).map(building => {
-      const [x, z] = centro(building)
-      const distance = Math.min(...centri.map(([u, v]) => Math.hypot(x - u, z - v)))
-      return { building, distance }
-    }).filter(({ distance }) => distance <= raggio)
-      .sort((a, b) => a.distance - b.distance)
-    candidati.push(...vicini.slice(0, 8 - parti.length))
-  }
-  return candidati.map(({ building, distance }) => ({
-    id: building.id,
-    distanzaCentroM: +distance.toFixed(1),
-    fiducia: 'bassa',
-    lati: muroDi ? building.ring.map((_, i) => esterno(building, i) && descriviLato(building, i, muroDi)).filter(Boolean) : [],
-  }))
-}
-
-const area = ([x0, y0, x1, y1]) => Math.max(0, x1 - x0) * Math.max(0, y1 - y0)
-
-export function proiettaRiquadro(box, H, scale) {
-  if (!H) return null
-  const corners = [[box[0], box[1]], [box[2], box[1]], [box[2], box[3]], [box[0], box[3]]]
-  const points = corners.map(([x, y]) => {
-    const u = x * scale
-    const v = y * scale
-    const den = H[6] * u + H[7] * v + H[8]
-    return den > 1e-8
-      ? [(H[0] * u + H[1] * v + H[2]) / den, (H[3] * u + H[4] * v + H[5]) / den]
-      : null
-  })
-  if (points.some(point => !point)) return null
-  return [
-    Math.min(...points.map(point => point[0])),
-    Math.min(...points.map(point => point[1])),
-    Math.max(...points.map(point => point[0])),
-    Math.max(...points.map(point => point[1])),
-  ].map(value => +value.toFixed(1))
-}
-
-function iou(a, b) {
-  const intersection = Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0]))
-    * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]))
-  const union = area(a) + area(b) - intersection
-  return union ? intersection / union : 0
-}
-
-export function fondiMaschere(perFoto, soglia = .25) {
-  const items = perFoto.flatMap(({ id, letture = [] }) => letture
-    .filter(item => item.boxComune)
-    .map(item => ({ foto: id, ...item })))
-  const groups = []
-  for (const item of items) {
-    let best, overlap = 0
-    for (const group of groups) {
-      if (group.classe !== item.classe || group.viste.some(view => view.foto === item.foto)) continue
-      const score = iou(group.boxComune, item.boxComune)
-      if (score > overlap) {
-        best = group
-        overlap = score
-      }
-    }
-    if (best && overlap >= soglia) {
-      const group = best
-      group.viste.push(item)
-      group.confidenza = +((group.confidenza * (group.viste.length - 1) + item.confidenza)
-        / group.viste.length).toFixed(2)
-    } else {
-      groups.push({
-        classe: item.classe,
-        boxComune: item.boxComune,
-        confidenza: item.confidenza,
-        viste: [item],
-        dubbi: [],
-      })
-    }
-  }
-  for (const group of groups) {
-    const colors = group.viste.map(view => view.colore).filter(color => color?.rgbMediano)
-    group.colore = colors.length ? {
-      rgbMediano: [0, 1, 2].map(channel => Math.round(
-        mediana(colors.map(color => color.rgbMediano[channel])),
-      )),
-      viste: colors.length,
-      descrizione: 'colore dell’oggetto mascherato, non attribuito all’intonaco',
-    } : null
-    if (group.viste.length === 1) group.dubbi.push('osservata in una sola vista')
-  }
-  for (let i = 0; i < groups.length; i++) {
-    for (let j = i + 1; j < groups.length; j++) {
-      const a = groups[i]
-      const b = groups[j]
-      if (a.classe === b.classe || iou(a.boxComune, b.boxComune) < soglia) continue
-      a.dubbi.push(`possibile disaccordo con ${b.classe}`)
-      b.dubbi.push(`possibile disaccordo con ${a.classe}`)
-    }
-  }
-  return groups
-}
-
-export function righeFinestre(gruppi) {
-  const windows = gruppi.filter(group => group.classe === 'finestra' && group.boxComune)
-  const centers = windows.map(group => (group.boxComune[1] + group.boxComune[3]) / 2)
-    .sort((a, b) => a - b)
-  const rows = []
-  for (const y of centers) {
-    const last = rows.at(-1)
-    if (last && Math.abs(last.y - y) <= 18) {
-      last.y = (last.y * last.n + y) / (last.n + 1)
-      last.n++
-    } else {
-      rows.push({ y, n: 1 })
-    }
-  }
-  return rows.filter(row => row.n >= 2).map(row => ({
-    centroPx: +row.y.toFixed(1),
-    finestre: row.n,
-    fiducia: 'indicativa',
   }))
 }
 

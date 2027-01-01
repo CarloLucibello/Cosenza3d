@@ -37,5 +37,19 @@
     "axis": [0,1],
     "ring": [[105.2,-317],[105.2,-310.9],[95.4,-309.8],[94.8,-316.3],[99.4,-316.3],[99.4,-317]],
     "fonti": ["chiesa-del-santissimo-salvatore-cosenza-01", "cosenza-chiesa-ss-salvatore-chiesa-greca-rito-bizantino-comunita"]
+  },
+  {
+    "id": "piazza-san-gaetano",
+    "kind": "asfalto",
+    "axis": [0.97332,0.22944],
+    "ring": [[156.23,-145.72],[171.99,-131.2],[183.25,-119.75],[210.08,-136.17],[206.7,-137.9],[198.3,-141.5],[182.01,-145.4],[159.9,-149.1]],
+    "fonti": ["chiesa-di-san-gaetano-cosenza-01", "chiesa-di-san-gaetano-cosenza-02"]
+  },
+  {
+    "id": "piazza-xv-marzo",
+    "kind": "quindici-marzo",
+    "axis": [0.78801,-0.61566],
+    "ring": [[231.44,318.17],[240.18,329.36],[252.94,333.35],[266.48,350.68],[276.33,363.29],[286.16,364.5],[298.77,354.65],[308.26,344.06],[316.65,334.33],[297.43,302.9],[286.3,284.44],[278.48,279.13],[270.07,283.8],[268.75,289.91],[252.18,301.84],[245.35,305.77]],
+    "fonti": ["rendano-teatro-rendano-cosenza-02-jpg", "cosenza-teatro-rendano-e-monumento-a-telesio-2", "rendano-ali", "piazza-xvi-marzo-cosenza-01"]
   }
 ]

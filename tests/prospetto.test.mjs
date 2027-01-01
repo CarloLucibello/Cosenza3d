@@ -100,7 +100,7 @@ test('Fronte sulla strada, retro opposto, fianco fra i due; i cortili sono retri
 
 test('Le lettere hanno i numeri che lo shader si aspetta',()=>{
   // The shader of src/prospettoShader.ts compares these codes: change both together.
-  const upper={'.':0,W:1,D:2,B:3,C:4,L:5,S:6,A:7,N:8,V:9,'-':10}, ground={'.':0,S:1,P:2,Q:3,A:4,G:5,H:6,O:7,W:8,F:9,R:10,E:11,X:12}
+  const upper={'.':0,W:1,D:2,B:3,C:4,L:5,S:6,A:7,N:8,V:9,'-':10,l:11}, ground={'.':0,S:1,P:2,Q:3,A:4,G:5,H:6,O:7,W:8,F:9,R:10,E:11,X:12}
   for (const [letter,code] of Object.entries(upper)) assert.equal(upperCode(letter),code,letter)
   for (const [letter,code] of Object.entries(ground)) assert.equal(groundCode(letter),code,letter)
 })

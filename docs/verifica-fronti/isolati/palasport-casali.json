@@ -1,0 +1,170 @@
+{
+  "id": "palasport-casali",
+  "controllo": [],
+  "foto": [
+    {
+      "id": "palasport-scala-2023",
+      "sha256": "b6c088a047d8487021ab485d0352e0c7812b03dcbc333b76e346f09923b0474d",
+      "size": [
+        970,
+        485
+      ],
+      "posa": {},
+      "camera": {
+        "pose": [
+          909.3,
+          262.44,
+          200.75,
+          302.06,
+          1.29
+        ],
+        "fov": 27.46,
+        "roll": -0.64
+      }
+    }
+  ],
+  "muri": {
+    "scala": {
+      "da": [
+        890.78,
+        190.42
+      ],
+      "a": [
+        896.78,
+        185.65
+      ]
+    },
+    "sinistra": {
+      "da": [
+        883.6,
+        193.11
+      ],
+      "a": [
+        890.78,
+        190.42
+      ]
+    },
+    "sinistra-2": {
+      "da": [
+        875.95,
+        193.44
+      ],
+      "a": [
+        883.6,
+        193.11
+      ]
+    }
+  },
+  "punti": [
+    {
+      "nome": "cornicione, costolone a sinistra della scala",
+      "muro": "sinistra",
+      "s": "fine",
+      "y": 265.45,
+      "pixel": {
+        "palasport-scala-2023": [
+          430,
+          132
+        ]
+      }
+    },
+    {
+      "nome": "cornicione, secondo costolone",
+      "muro": "sinistra",
+      "s": "inizio",
+      "y": 265.45,
+      "pixel": {
+        "palasport-scala-2023": [
+          212,
+          164
+        ]
+      }
+    },
+    {
+      "nome": "cornicione, terzo costolone",
+      "muro": "sinistra-2",
+      "s": "inizio",
+      "y": 265.45,
+      "pixel": {
+        "palasport-scala-2023": [
+          125,
+          178
+        ]
+      }
+    },
+    {
+      "nome": "cornicione, costolone a destra",
+      "muro": "scala",
+      "s": "fine",
+      "y": 265.45,
+      "pixel": {
+        "palasport-scala-2023": [
+          818,
+          97
+        ]
+      }
+    },
+    {
+      "nome": "erba, costolone a sinistra della scala",
+      "muro": "sinistra",
+      "s": "fine",
+      "y": "erba",
+      "pixel": {
+        "palasport-scala-2023": [
+          433,
+          293
+        ]
+      }
+    },
+    {
+      "nome": "erba, secondo costolone",
+      "muro": "sinistra",
+      "s": "inizio",
+      "y": "erba",
+      "pixel": {
+        "palasport-scala-2023": [
+          210,
+          284
+        ]
+      }
+    },
+    {
+      "nome": "erba, terzo costolone",
+      "muro": "sinistra-2",
+      "s": "inizio",
+      "y": "erba",
+      "pixel": {
+        "palasport-scala-2023": [
+          126,
+          284
+        ]
+      }
+    },
+    {
+      "nome": "erba, costolone a destra",
+      "muro": "scala",
+      "s": "fine",
+      "y": "erba",
+      "pixel": {
+        "palasport-scala-2023": [
+          808,
+          287
+        ]
+      }
+    },
+    {
+      "nome": "soglia, sinistra",
+      "muro": "scala",
+      "s": "sg",
+      "y": 264.5,
+      "pixel": {
+        "palasport-scala-2023": [
+          548,
+          165
+        ]
+      },
+      "uso": "verifica"
+    }
+  ],
+  "fronti": []
+}

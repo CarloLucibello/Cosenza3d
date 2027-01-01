@@ -1,6 +1,6 @@
 # Municipio di Rende e piazza San Carlo Borromeo
 
-Il municipio e la chiesa di San Carlo Borromeo, affiancati fra via Rossini e Villaggio Europa. Piante e quote vengono dal [LiDAR del 2009](../rilievo.md), la disposizione dei tetti dalla vista aerea del 10 ottobre 2025, fronti e materiali dalle foto su Wikimedia Commons (2009–2017). Le immagini sono raccolte nel [catalogo](../riferimenti/rende-municipio.json) e non sono usate come texture.
+Il municipio e la chiesa di San Carlo Borromeo, affiancati fra via Rossini e Villaggio Europa. Piante e quote vengono dal [LiDAR del 2009](../rilievo.md), la disposizione dei tetti dalla vista aerea del 10 ottobre 2025, fronti e materiali dalle foto su Wikimedia Commons (2009–2017). Il [catalogo](../riferimenti/rende-municipio.json) riporta fonti e date. Mancano foto recenti per confermare lo stato dei rivestimenti.
 
 | Luogo | Fonte dell'aspetto | Da verificare sul posto |
 |---|---|---|
@@ -16,8 +16,24 @@ Il municipio e la chiesa di San Carlo Borromeo, affiancati fra via Rossini e Vil
 
 **Piazza e viale.** Il viale d'ingresso in cubetti, largo circa 5 m, e i vialetti che lo incrociano seguono la vista aerea del 2025. Mancano i cordoli, le aiuole fiorite, i paletti luminosi e i tutori degli alberi. Il resto del suolo, gli alberi e le auto vengono dagli strati comuni. La pavimentazione grigioverde con le aiuole curve non è modellata. I lampioni sono in posizione stimata.
 
+## Materiali e dettagli dei due ingressi
+
+Sul computer i rivestimenti derivano da due foto. Lo [script](../../scripts/materiali/rende.mjs) controlla l’impronta delle immagini, rettifica i campioni e corregge le variazioni di luce. Ciascuna texture di 256 × 256 pixel copre 4,8 m di lato. Sul telefono si usano i colori medi.
+
+- Dal [fronte del municipio](https://commons.wikimedia.org/wiki/File:Municipio_-_panoramio_(4).jpg) di Salvatore Migliari, 25 settembre 2011, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), provengono quattro campioni del rivestimento scuro. Si stimano circa 60 cm per lastra contando i giunti sul fronte di 12 m. La stessa foto mostra le otto file di vetri, i due riquadri più scuri, lo stemma e la griglia del cancello. Lo stemma è semplificato.
+- Dal [fronte di San Carlo](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Carlo_Borromeo_(Rende).jpg) di Fernando Santopaolo, caricato il 16 aprile 2016, dominio pubblico, vengono sei file di lastre di travertino a destra del portico e cinque campioni della fascia grigioverde sovrastante. L’altezza stimata di una fila di travertino è 80 cm. Il bordo scuro alla base, il montante centrale della vetrata della cupola e i traversi a V seguono la foto. La distribuzione dei colori dei vetri è approssimata.
+
+Per rigenerare i rivestimenti dalla radice del progetto si usano questi comandi.
+
+```sh
+npm run riferimenti -- --scarica rende-municipio
+node scripts/materiali/rende.mjs
+```
+
+Il [controllo delle lastre](../../tests/rende.test.mjs) confronta le coordinate della texture nei vertici comuni ai triangoli della stessa faccia, con tolleranza di mezzo pixel. Al portale e sulla cima dei piloni si usano coordinate locali per evitare che gli arrotondamenti delle normali spostino i giunti.
+
 ## Limiti nel gioco
 
-Sotto il portico e nel portale del municipio si cammina, il drone non passa. Il cortile del municipio è chiuso dal blocco d'ingresso. Oltre la distanza dei dettagli i due edifici diventano blocchi semplici, come gli altri luoghi di Rende.
+Sotto il portico e nel portale del municipio si cammina, il drone non passa. Il cortile del municipio è chiuso dal blocco d'ingresso. Nella foto si vede attraverso il cancello, ma la vista non basta per ricostruire il passaggio interno. Nel gioco dietro la grata c’è un vetro. Sulla cupola di San Carlo la grana e la tinta dell’ardesia sono stimate. Oltre la distanza dei dettagli i due edifici diventano blocchi semplici, come gli altri luoghi di Rende.
 
 [Edifici](../edifici.md) · [Rilievo](../rilievo.md)

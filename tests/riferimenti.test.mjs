@@ -4,9 +4,8 @@ import { createHash } from 'node:crypto'
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { catalogo, copertura, indice, mappa, scarica, verifica } from '../scripts/riferimenti.mjs'
+import { catalogo, copertura, indice, mappa, scarica, scatto, verifica } from '../scripts/riferimenti.mjs'
 import { griglia, settore } from '../scripts/settori.mjs'
-import { render } from '../scripts/galleria.mjs'
 import { aggiorna, leggiCoppie, markdown, seleziona } from '../scripts/confronti.mjs'
 
 test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', () => {
@@ -20,9 +19,9 @@ test('il catalogo usa sagome del gioco e genera indice e atlante pubblicati', ()
   }
 })
 
-test('le schermate Street View non sono nel catalogo né nei confronti attivi', () => {
+test('le immagini escluse per Street View non sono nel catalogo né nei confronti attivi', () => {
   const vietate = new Set([
-    'qc-286057',
+    'qc-286057', 'qc-299230', 'qc-287582', 'qc-227659', 'kennedy-assi-2026', 'qc-219587', 'qc-115169', 'kennedy-monumento-2026',
     'torri-negozi', 'torri-incrocio', 'torri-viale', 'torri-logge', 'torri-retro', 'torri-podio', 'torri-cantiere',
     'ricognizione-torri-stadi-01-orig', 'ricognizione-torri-stadi-02-orig',
   ])
@@ -82,19 +81,6 @@ test('la griglia copre i bordi della città e conta le foto una volta per settor
   assert.equal(cells.flatMap(c => c.places).length, 4)
 })
 
-test('una galleria parziale collega fra loro solo i luoghi e i settori scaricati', () => {
-  const shots = [{ ...photo, kind: 'frontale', path: 'a.jpg', date: '2024' }]
-  const house = { ...place, punto: [100, 100], id: 'corso_casa', shots }
-  const block = { ...house, id: 'atlante_h7', key: 'h7', nome: 'H7', shots: [{ ...shots[0], kind: 'alto' }] }
-  const subjects = { id: 'corso', name: 'Corso', places: [house] }
-  const atlas = { id: 'atlante', name: 'Atlante', places: [block] }
-  assert.doesNotMatch(render([subjects], 1), /#atlante_/)
-  const html = render([subjects, atlas], 2)
-  assert.match(html, /href="#atlante_h7"/)
-  assert.match(html, /Nel settore<\/h3><a href="#corso_casa"/)
-  assert.doesNotMatch(html, /#atlante_a1/)
-})
-
 test('una foto può mostrare due isolati, le viste storiche e dall’alto non completano la coppia', () => {
   const zone = {
     luoghi: { a: {}, b: {} },
@@ -128,7 +114,16 @@ test('controlli su date, riferimenti, duplicati e percorsi', () => {
   assert.throws(() => check({ foto: [{ ...photo, data: '2025-02-29' }] }), /data/)
   assert.throws(() => check({ foto: [{ ...photo, viste: { ignoto: 'alto' } }] }), /ignoto/)
   assert.throws(() => check({ foto: [photo, { ...photo, id: 'copia', immagine: 'https://example.org/2.jpg' }] }), /sha256/)
-  assert.throws(() => check({ foto: [{ ...photo, sha256: '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214' }] }), /Street View/)
+  for (const sha256 of [
+    '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214',
+    '99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4',
+    '0134e6e9d2fe917a4e9668c26b9310fa432605d9a8db0126923b32dca1272723',
+    'bd4065ca58317ffbe806e156f986add23991fafca9b7309a4e102aea5e62588c',
+    '113d7c2f9eb949739bfabe1e48dec75943d236798447f519ec225061b20bb470',
+    '4dc659e895c9a24aad9783806b2f9bc8b8db4346159a006309bd2210007c5ff9',
+    '2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5',
+    '0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2',
+  ]) assert.throws(() => check({ foto: [{ ...photo, sha256 }] }), /Street View/)
   assert.throws(() => check({ foto: [{ ...photo, id: '../altro' }] }), /altro/)
   assert.throws(() => check({ luoghi: { casa: { ...place, sagome: ['assente'] } } }), /sagoma/)
   const part = { ...place, sagome: [shape + ':1'] }
@@ -159,4 +154,15 @@ test('lo scaricamento verifica il contenuto e preserva le copie locali', async t
   writeFileSync(file, 'diversa')
   await assert.rejects(download, /contenuto diverso/)
   assert.equal(readFileSync(file, 'utf8'), 'diversa')
+})
+
+test('Lo stesso scatto sotto due nomi conta una volta',()=>{
+  const note=new Set(catalogo().flatMap(z=>z.foto.map(f=>f.id)))
+  const doppioni=JSON.parse(readFileSync(new URL('../docs/riferimenti/confronti/doppioni.json',import.meta.url),'utf8'))
+  assert.ok(doppioni.length && doppioni.every(d=>d.foto.length===2 && d.foto.every(id=>note.has(id)) && ['stesso scatto','raffica'].includes(d.tipo)))
+  assert.equal(scatto('qc-61486'),scatto('piazza-valdesi-panoramio-salvatore-migliari'))
+  assert.notEqual(scatto('cimitero-2022-03'),scatto('cimitero-2022-04'))
+  const zona=foto=>({id:'z',luoghi:{a:{tipo:'isolato'}},foto})
+  assert.equal(copertura(zona([{id:'qc-61486',viste:{a:'frontale'}},{id:'piazza-valdesi-panoramio-salvatore-migliari',viste:{a:'scorcio'}}]))[0].completo,false)
+  assert.equal(copertura(zona([{id:'qc-61486',viste:{a:'frontale'}},{id:'altra',viste:{a:'scorcio'}}]))[0].completo,true)
 })

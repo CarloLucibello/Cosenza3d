@@ -1,6 +1,6 @@
 // Usage: node scripts/views.mjs <output folder> [name=x,y,z,heading,pitch | name=seconds | name=corso:seconds | name=piedi:metres | name=walk:x,z,heading,pitch ...]
 // With PHONE=1 the page has the size and the settings of a phone. PHONE=portrait captures the site vertically.
-// Use name=pagina:contribuisci.html?settore=d1 for site pages, or name=pagina:gioca.html for the game with the HUD.
+// Use name=pagina:fotografa.html?riferimento=settore-d1 for site pages, or name=pagina:gioca.html for the game with the HUD.
 // Prefix a game pose with ombre: to capture the exact frame that redraws the shadow maps.
 // name=prestazioni captures the results after a full 90-second flight.
 // ORA=17:30 sets the time of day and GIORNO=2026-03-08 the date.
@@ -26,8 +26,7 @@ async function siteView(page, base, value, path) {
       entry=>entry.name.includes('/citta/mappa-') && performance.now()-entry.responseEnd>200,
     ))
   }
-  if (target.pathname.endsWith('/contribuisci.html')) await page.waitForFunction(()=>document.body.dataset.atlasReady==='true')
-  if (target.pathname.endsWith('/fotografa.html')) await page.locator('#photo-map[data-ready]').waitFor()
+  if (new URL(page.url()).pathname.endsWith('/fotografa.html')) await page.locator('#photo-map[data-ready]').waitFor()
   await page.evaluate(async ()=>{
     await document.fonts.ready
     const images=[...document.images].filter(img=>img.hasAttribute('src'))
@@ -63,7 +62,7 @@ async function gameView(page, value) {
 async function photoView(page, view) {
   const [width,height]=view.size
   await page.setViewportSize({width,height})
-  await page.evaluate(async ({pose,fov,roll=0})=>{
+  await page.evaluate(async ({pose,fov,roll=0,centro,size})=>{
     const {camera,flight,scene,visit}=window.sim
     if (!camera) throw new Error('Esegui npm run build per aggiornare la modalità di cattura')
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))
@@ -73,6 +72,9 @@ async function photoView(page, view) {
     flight.pose=position
     flight.step=()=>{}
     camera.fov=fov
+    // A photograph straightened afterwards has its optical centre away from the middle of the frame.
+    if (centro) camera.setViewOffset(...size,(.5-centro[0])*size[0],(.5-centro[1])*size[1],...size)
+    else camera.clearViewOffset()
     camera.updateProjectionMatrix()
     // Keep vegetation culling in sync with the photographic camera across visits.
     const update=window.sim.beforePhoto ??=scene.onBeforeRender
@@ -116,6 +118,8 @@ export async function captureViews(out, views, { photographic=false }={}) {
         const measure=value==='prestazioni', shadows=!photographic && value.startsWith('ombre:')
         const query='?check=1'+(measure?'&dinamica':'&hud=0')+(photographic?timeQuery(value.scatto):timeQuery())
         if (playing!==query) {
+          // A page opened in the narrow window left by a portrait photograph would load the phone version.
+          if (photographic) await page.setViewportSize({width:1440,height:900})
           await page.goto(base+(photographic?'gioca.html':'')+query)
           await page.waitForFunction(()=>document.body.dataset.ready==='true')
           // Fix the wind before the first visit renders the shadows.

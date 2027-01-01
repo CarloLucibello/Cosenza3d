@@ -31,3 +31,4 @@ else
 fi
 cat "$out/risultato.txt"
 test "$(cat "$out/risultato.txt")" = OK
+xcrun simctl openurl "$device" 'cosenza3d://gioco'

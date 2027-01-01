@@ -1,7 +1,9 @@
 import * as THREE from 'three'
+import { glazing } from '../../materials.ts'
 import type { Obstacle } from '../../geo.ts'
 import type { Place } from '../../places.ts'
 import { frame, Kit, paint, type P2, type P3 } from '../kit.ts'
+import { localPhoto } from '../foto.ts'
 import { bar, column, dir, square } from '../nord/chiese.ts'
 
 // Town hall of Rende: a horseshoe of offices round a court, closed to the south by a dark tiled block between
@@ -57,26 +59,31 @@ export default {
     // Glass curtain: a pane narrow above and widening over the portal.
     {
       const g = FRONT - .04
-      kit.face('glass', out(0, 1), at(AXIS - 2.45, g, G + 3.6), at(AXIS + 2.45, g, G + 3.6), at(AXIS + 1.8, g, G + 6.9), at(AXIS - 1.8, g, G + 6.9))
-      kit.face('glass', out(0, 1), at(AXIS - 1.8, g, G + 6.9), at(AXIS + 1.8, g, G + 6.9), at(AXIS + 1.8, g, TOP), at(AXIS - 1.8, g, TOP))
+      kit.face('mirror', out(0, 1), at(AXIS - 2.45, g, G + 3.6), at(AXIS + 2.45, g, G + 3.6), at(AXIS + 1.8, g, G + 6.9), at(AXIS - 1.8, g, G + 6.9))
+      kit.face('mirror', out(0, 1), at(AXIS - 1.8, g, G + 6.9), at(AXIS + 1.8, g, G + 6.9), at(AXIS + 1.8, g, TOP), at(AXIS - 1.8, g, TOP))
       const half = (y: number) => y >= G + 6.9 ? 1.8 : 2.45 - .65 * (y - G - 3.6) / 3.3
-      for (let k = 0; k <= 7; k++) {
-        const y = G + 3.6 + k * (TOP - G - 3.6) / 7
-        bar(kit, 'frame', at(AXIS - half(y), FRONT, y), at(AXIS + half(y), FRONT, y), .11)
+      const levels = [0, .08, .22, .365, .51, .65, .79, .915, 1].map(t => G + 3.6 + t * (TOP - G - 3.6))
+      for (const y of levels) {
+        bar(kit, 'frame', at(AXIS - half(y), FRONT, y), at(AXIS + half(y), FRONT, y), .047)
       }
-      for (const v of [-1.8, -.6, .6, 1.8]) bar(kit, 'frame', at(AXIS + v, FRONT, G + 6.9), at(AXIS + v, FRONT, TOP), .11)
-      if (!mobile) for (const v of [-1, -.33, .33, 1]) bar(kit, 'frame', at(AXIS + v * 2.45, FRONT, G + 3.6), at(AXIS + v * 1.8, FRONT, G + 6.9), .11)
-      // The two darker panes of the pictures.
-      const row = (TOP - G - 3.6) / 7
-      for (const k of [2, 5]) pane('window', [AXIS - .54, FRONT], [AXIS + .54, FRONT], [0, 1], G + 3.66 + k * row, G + 3.54 + (k + 1) * row, .02)
+      for (const v of [-1.8, -.6, .6, 1.8]) bar(kit, 'frame', at(AXIS + v, FRONT, G + 3.6), at(AXIS + v, FRONT, TOP), .047)
+      for (const s of [-1, 1]) bar(kit, 'frame', at(AXIS + s * 2.45, FRONT, G + 3.6), at(AXIS + s * 1.8, FRONT, G + 6.9), .047)
+      for (const k of [2, 5]) pane('glass', [AXIS - .565, FRONT], [AXIS + .565, FRONT], [0, 1], levels[k] + .035, levels[k + 1] - .035, .01)
     }
     // Entrance behind the splayed opening: dark glazing and the iron gate.
     {
       const inner = FRONT - 2.3
-      wall('window', [AXIS - 3, inner], [AXIS + 3, inner], [0, 1], G - .5, G + 3.6)
+      wall('gate', [AXIS - 3, inner], [AXIS + 3, inner], [0, 1], G - .5, G + 3.6)
       kit.face('dark', [0, -1, 0], at(AXIS - 2.45, FRONT, G + 3.6), at(AXIS + 2.45, FRONT, G + 3.6), at(AXIS + 2.45, inner, G + 3.6), at(AXIS - 2.45, inner, G + 3.6))
-      for (let v = -2.4; v <= 2.41; v += mobile ? 1.2 : .48) bar(kit, 'metal', at(AXIS + v, inner + .3, G - .3), at(AXIS + v, inner + .3, G + 3.55), .06)
-      for (const h of [1.2, 2.5]) bar(kit, 'metal', at(AXIS - 2.7, inner + .3, G + h), at(AXIS + 2.7, inner + .3, G + h), .08)
+      for (let i = -3; i <= 3; i++) {
+        const x = AXIS + i * .85
+        pane('metal', [x - .04, inner], [x + .04, inner], [0, 1], G - .3, G + 3.55, .3)
+      }
+      for (const h of [.42, 2.35, 3.3]) bar(kit, 'metal', at(AXIS - 2.7, inner + .3, G + h), at(AXIS + 2.7, inner + .3, G + h), .08)
+      if (!mobile) for (let i = 1; i < 28; i++) {
+        const h = G + i * .125
+        pane('metal', [AXIS - 2.55, inner], [AXIS + 2.55, inner], [0, 1], h, h + .028, .26)
+      }
     }
     kit.cap('roof', rect(L, Rr, BACK, FRONT), TOP - .25)
     for (const [u0, u1, v0, v1] of [[L, AXIS - 1.8, FRONT - .25, FRONT], [AXIS + 1.8, Rr, FRONT - .25, FRONT], [AXIS - 1.8, AXIS + 1.8, FRONT - .25, FRONT],
@@ -99,16 +106,6 @@ export default {
       box('dark', ...u(9.6, 10), BACK, SIDE - .6, G - 1, FLANK - .2)
       solid(rect(...u(6, 10), BACK, SIDE), FLANK)
     }
-    // Joints of the square tiles on the front.
-    if (!mobile) {
-      const joints = (u0: number, u1: number, v: number, top: number) => {
-        for (let y = G + 1.2; y < top - .3; y += 1.2) pane('joint', [u0, v], [u1, v], [0, 1], y, y + .03, .012)
-        for (let u = u0 + 1.2; u < u1 - .3; u += 1.2) pane('joint', [u, v], [u + .03, v], [0, 1], Math.max(G + 3.6, G), top - .05, .012)
-      }
-      joints(L, AXIS - 3.1, FRONT, TOP); joints(AXIS + 3.1, Rr, FRONT, TOP)
-      joints(AXIS - 8.9, AXIS - 6, SIDE, FLANK); joints(AXIS + 6, AXIS + 8.9, SIDE, FLANK)
-    }
-
     // Name and coat of arms on the right of the glass.
     {
       const glyphs: Record<string, number[][]> = {
@@ -118,21 +115,32 @@ export default {
       }
       let u = -2.95
       for (const letter of 'MUNICIPIO') {
-        const w = letter === 'I' ? .1 : .27
+        const w = letter === 'I' ? .1 : .255
         for (const [a, b, c, d] of glyphs[letter]) {
-          bar(kit, 'white', at(u + a * w, FRONT + .08, G + 10.85 + b * .46), at(u + c * w, FRONT + .08, G + 10.85 + d * .46), .065)
+          bar(kit, 'white', at(u + a * w, FRONT + .08, G + 10.9 + b * .35), at(u + c * w, FRONT + .08, G + 10.9 + d * .35), .058)
         }
-        u += w + .09
+        u += w + .11
       }
       const disc = (m: string, r: number, v: number) => {
         for (let i = 0; i < 16; i++) {
-          const p = (k: number) => at(.3 + r * Math.cos(k * Math.PI / 8), v, G + 10.55 + r * 1.1 * Math.sin(k * Math.PI / 8))
+          const p = (k: number) => at(.3 + r * Math.cos(k * Math.PI / 8), v, G + 10.55 + r * 1.25 * Math.sin(k * Math.PI / 8))
           kit.face(m, out(0, 1), at(.3, v, G + 10.55), p(i), p(i + 1))
         }
       }
-      disc('white', .55, FRONT + .05); disc('metal', .46, FRONT + .07)
-      pane('white', [.08, FRONT + .08], [.52, FRONT + .08], [0, 1], G + 10.25, G + 10.8, .01)
-      pane('white', [.14, FRONT + .08], [.46, FRONT + .08], [0, 1], G + 10.88, G + 10.98, .01)
+      disc('white', .51, FRONT + .05); disc('metal', .48, FRONT + .07)
+      const outline: P2[] = [[0, -.4], [.2, -.43], [.17, -.27], [.27, -.16], [.31, .06], [.25, .16], [.14, .16], [.1, .26], [0, .26]]
+      for (const s of [-1, 1]) {
+        const edge = (i: number, k: number) => at(.3 + outline[i][0] * s * k, FRONT + .1, G + 10.55 + outline[i][1] * k)
+        for (let i = 1; i < outline.length; i++) kit.face('white', out(0, 1), edge(i - 1, .95), edge(i, .95), edge(i, 1.05), edge(i - 1, 1.05))
+      }
+      const stripe = (u: number, w: number, y: number, h: number) =>
+        pane('white', [.3 + u - w / 2, FRONT], [.3 + u + w / 2, FRONT], [0, 1], G + 10.55 + y, G + 10.55 + y + h, .1)
+      stripe(0, .32, .305, .065)
+      for (const u of [-.18, -.09, 0, .09, .18]) stripe(u, .05, .37, .075)
+      stripe(0, .2, -.22, .04)
+      for (const u of [-.065, .065]) stripe(u, .06, -.18, .1)
+      stripe(0, .19, -.08, .045)
+      for (const u of [-.075, 0, .075]) stripe(u, .045, -.035, u ? .1 : .16)
     }
 
     // Skylight pyramid and plant on the central roof.
@@ -253,12 +261,27 @@ export default {
     }
 
     const object = kit.build({
-      dark: paint(0x8a8b85, 'smooth'), light: paint(0xc8cac6, 'smooth'), court: paint(0xe2d8c4, 'smooth'), roof: paint(0xbab4a7, 'smooth'),
-      joint: paint(0x74756f, 'smooth'), seam: paint(0xaaaca8, 'smooth'), frame: paint(0xe4e6e3, 'smooth'), metal: paint(0x55595d, 'smooth'),
+      dark: mobile ? paint(0x8f908b, 'smooth') : new THREE.MeshLambertMaterial({ map: localPhoto('rende-municipio') }),
+      light: paint(0xc8cac6, 'smooth'), court: paint(0xe2d8c4, 'smooth'), roof: paint(0xbab4a7, 'smooth'),
+      mirror: mobile ? paint(0xb6c4ca, 'smooth') : glazing(paint(0xa6b2b7, 'smooth')),
+      gate: mobile ? paint(0x89918c, 'smooth') : glazing(paint(0xa4aaa0, 'smooth')),
+      seam: paint(0xaaaca8, 'smooth'), frame: paint(0xe4e6e3, 'smooth'), metal: paint(0x55595d, 'smooth'),
       glass: mobile ? paint(0x6d8595, 'smooth') : new THREE.MeshPhongMaterial({ color: 0x607989, specular: 0xb4c8d8, shininess: 60 }),
       window: paint(0x2d363f, 'smooth'), solar: paint(0x2c3342, 'smooth'), red: paint(0x9d5a46, 'smooth'),
       white: paint(0xf2f2ee, 'smooth'), green: paint(0x2f8a4c, 'smooth'), stripe: paint(0xb5262d, 'smooth'), blue: paint(0x2b4a96, 'smooth'),
     })
+    if (!mobile) {
+      // Start at the corner. At 6 km from the origin, rounding each triangle's normal shifts the joints.
+      const { position, normal, uv } = (object.getObjectByName('dark') as THREE.Mesh).geometry.attributes
+      const origin = f.p2(L, FRONT), along = dir(f, 1, 0), across = dir(f, 0, 1)
+      for (let i = 0; i < position.count; i++) {
+        const x = position.getX(i) - origin[0], z = position.getZ(i) - origin[1]
+        const u = x * along[0] + z * along[1], v = x * across[0] + z * across[1]
+        const end = Math.abs(normal.getX(i) * along[0] + normal.getZ(i) * along[1]) > .5
+        const height = Math.abs(normal.getY(i)) > .5 ? v : position.getY(i) - TOP
+        uv.setXY(i, (end ? v : u) / 4.8 + 1 / 16, height / 4.8 + 1 / 16)
+      }
+    }
     return { object, obstacles }
   },
 } satisfies Place

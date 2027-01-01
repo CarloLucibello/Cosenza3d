@@ -58,6 +58,9 @@ export function tourPose(seconds:number,route:Route='centro'):Pose {
   return {x:get(1),y:get(2),z:get(3),heading:get(4),pitch:get(5)}
 }
 
+/** Where the game starts: the Crati and the Busento join in the middle, the old town climbs to the castle and the way ahead is free. */
+export const departure:Pose={x:-35,y:325,z:-465,heading:155,pitch:-13}
+
 /** Allowed interval along one axis (0 east, 1 south) around `at`, for a given position on the other. Parts that touch make one interval. */
 function reach(area:Area,axis:0|1,other:number,at:number) {
   const spans=(area.parts ?? [area]).map(({x,z,width,depth})=>[[x,width/2],[z,depth/2]])
@@ -84,7 +87,7 @@ const restingPitch=(height:number)=>-Math.atan(height/333)/rad
 export type Airspace = { area:Area, floor:Ground, obstacle:Ground, footway?:Ground }
 
 export class Flight {
-  pose = tourPose(0)
+  pose:Pose = {...departure}
   speed = 0
   elapsed: number | null = null
   /** Second at which the guided flight was interrupted by hand. */
@@ -109,12 +112,16 @@ export class Flight {
   get floor() { return this.airspace.floor }
   get obstacle() { return this.airspace.obstacle }
 
-  reset(start:number|Pose=0,route:Route='centro') {
+  private minimumAltitude(x:number,z:number) {
+    return Math.max(this.floor(x,z)+2.5,this.obstacle(x,z)+1.5)
+  }
+
+  reset(start:number|Pose=departure,route:Route='centro',extraHeight=.5) {
     this.walker=null
     this.route=route
     this.pose=typeof start==='number'?tourPose(start,route):{...start}
     const p=this.pose
-    p.y=Math.max(p.y, this.floor(p.x,p.z)+3, this.obstacle(p.x,p.z)+2)
+    p.y=Math.max(p.y,this.minimumAltitude(p.x,p.z)+extraHeight)
     this.stop()
   }
 
@@ -166,7 +173,7 @@ export class Flight {
     for (let t=0;t<seconds;t+=.05) {
       const p=tourPose(at+t,route), left=1-smooth(t/seconds)
       const x=p.x+left*(here.x-there.x), y=p.y+left*(here.y-there.y), z=p.z+left*(here.z-there.z)
-      if (y<Math.max(this.floor(x,z)+2.5,this.obstacle(x,z)+1.5)-.001) return
+      if (y<this.minimumAltitude(x,z)-.001) return
     }
     this.detour.ease(here,there)
     this.detour.glide(here,there,seconds)
@@ -241,7 +248,7 @@ export class Flight {
       }
       if (pass(p.x,z)) p.z=z
       else { this.vz=0; this.warning='Ostacolo · Prendi quota' }
-      const min=Math.max(this.floor(p.x,p.z)+2.5,this.obstacle(p.x,p.z)+1.5)
+      const min=this.minimumAltitude(p.x,p.z)
       const y=p.y+this.vy*h, from=Math.max(p.y,min)
       p.y=clamp(y,min,550)
       if (this.lean) this.follow(from,p.y)

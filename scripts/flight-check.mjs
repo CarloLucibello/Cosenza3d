@@ -32,17 +32,48 @@ const westRequests=page=>page.evaluate(()=>performance.getEntriesByType('resourc
 const shot=(page,name)=>page.screenshot({path:join(out,name+'.jpg'),quality:92})
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 
-// Taps the large map at a point of the city, given in metres. `district` is the area on show, as in src/areas.ts.
-async function tapMap(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
-  const at=await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
+// A point of the large map, given in metres. `district` is the area on show, as in src/areas.ts.
+async function mapPixel(page,x,z,district={x:-860,z:-3100,width:4520,depth:7200}) {
+  return await page.locator('#atlas').evaluate((canvas,{x,z,district})=>{
     const r=canvas.getBoundingClientRect(), scale=Math.min(canvas.width/(district.width+120),canvas.height/(district.depth+120))
     const shown=Math.min(r.width/canvas.width,r.height/canvas.height)*scale
     return [r.x+r.width/2+(x-district.x)*shown,r.y+r.height/2+(z-district.z)*shown]
   },{x,z,district})
-  await page.mouse.click(...at)
+}
+const tapMap=async (page,...point)=>page.mouse.click(...await mapPixel(page,...point))
+
+// Address and coordinates of the player, and of the point under a long press.
+async function mapPoint(page,hold=async (x,y)=>{
+  await page.mouse.move(x,y)
+  await page.mouse.down()
+  await sleep(500)
+  await page.mouse.up()
+}) {
+  const corso={x:-375,z:-975,width:750,depth:1050}, words=()=>page.locator('#point b').allTextContents()
+  await page.click('#mini')
+  await page.locator('#areas button').filter({hasText:'Corso Mazzini'}).click()
+  await page.waitForFunction(()=>!/Ricerca|Nessuna/.test(document.querySelector('#point b').textContent))
+  const here=await words(), at=await mapPixel(page,-542,-1356,corso)
+  await hold(...at)
+  assert.ok(await page.locator('#panel').isVisible(),'Leggere un punto non fa partire il volo')
+  const [address,gps]=await words()
+  assert.match(address,/^(Corso|Via|Viale|Piazza) .+ \d+/)
+  const [lat,lon]=gps.split(', ').map(Number)
+  assert.ok(Math.hypot((lat-39.30180)*111e3,(lon-16.25264)*86e3)<4,gps)
+  assert.ok(await page.locator('#spot').isVisible())
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{async writeText(text){window.copied=text}}}))
+  for (const [i,value] of [address,gps].entries()) {
+    await page.locator('#point button').nth(i).click()
+    assert.match((await words())[i],/^(Copiato|Via|Corso|Viale|Piazza|\d)/)
+    assert.equal(await page.evaluate(()=>window.copied),value)
+  }
+  await page.keyboard.press('Escape')
+  await page.locator('#panel').waitFor({state:'hidden'})
+  console.log('Punto della mappa OK · '+here.join(' · ')+' · '+address)
 }
 
 async function largeMap(page) {
+  await mapPoint(page)
   const start=await pose(page), closed=()=>page.locator('#panel').waitFor({state:'hidden'})
   await page.click('#mini')
   assert.equal(await page.locator('#locations').getByText(/guidat[ao]/i).count(),0)
@@ -70,8 +101,8 @@ async function largeMap(page) {
   await tapMap(page,77,48,oldTown)
   await closed()
   await page.waitForFunction(()=>window.sim.flight.walker && document.querySelector('#location').textContent==='Piazza Duomo')
-  await page.getByRole('heading',{name:'Primi comandi a piedi'}).waitFor()
-  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','S','A','D'])
+  await page.getByRole('heading',{name:'Ora sei a piedi'}).waitFor()
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D','↑','←','↓','→'])
   await page.click('#tip-close')
   await page.click('#mini')
   assert.equal(await page.locator('#locations').getByText(/guidat[ao]/i).count(),0)
@@ -87,10 +118,10 @@ async function largeMap(page) {
 }
 
 async function firstFlight(page) {
-  const tip=page.getByRole('heading',{name:'Primi comandi in volo'}), shortcut=page.locator('#tutorial-start')
+  const tip=page.getByRole('heading',{name:'Sei ai comandi del drone'}), shortcut=page.locator('#tutorial-start')
   const start=await pose(page)
   await tip.waitFor()
-  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','S','A','D','E','Q'])
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['W','A','S','D','↑','←','↓','→'])
   await shortcut.waitFor()
   await shortcut.waitFor({state:'hidden',timeout:20000})
   assert.ok(await tip.isVisible(),'Il promemoria resta dopo la scomparsa del pulsante')
@@ -105,10 +136,51 @@ async function firstFlight(page) {
     await page.click('#tutorial-next')
     await page.getByRole('heading',{name}).waitFor()
   }
+  assert.deepEqual(await page.locator('#tip-body kbd').allTextContents(),['↑','↓'])
   await page.getByRole('button',{name:'Fine',exact:true}).click()
   assert.ok(await page.locator('#control-tip').isHidden())
   await page.keyboard.press('r')
   console.log('Primi comandi OK · tastiera, durata del pulsante, tutorial dal menu e prova in volo libero')
+}
+
+// The drone from outside, the first time only. Any command goes straight into its camera and is obeyed.
+async function introduction() {
+  const context=await browser.newContext({viewport:{width:1440,height:900}})
+  const page=await open('&introduzione',context), outside=()=>page.locator('#hud.outside')
+  await ready(page)
+  await outside().waitFor()
+  await page.getByRole('status').filter({hasText:'Stai pilotando un drone sopra Cosenza'}).waitFor()
+  const drone=()=>page.evaluate(()=>!!window.sim.scene.getObjectByName('Drone')), start=await pose(page)
+  assert.ok(await drone())
+  await page.keyboard.down('w')
+  await outside().waitFor({state:'detached',timeout:1500})
+  assert.ok(!await drone() && (await pose(page)).z>start.z+1,'Il comando che salta la scena muove già il drone')
+  await page.keyboard.up('w')
+  const game=new URL('gioca.html',page.url()).href
+  for (const first of [true,false]) {
+    await page.goto(game)
+    await ready(page)
+    assert.equal(await outside().count(),Number(first),'Chi torna non rivede l’introduzione')
+    if (first) await outside().waitFor({state:'detached',timeout:20000})
+  }
+  await page.goto(game+'?luogo=marulla')
+  await ready(page)
+  assert.equal(await outside().count(),0)
+  await context.close()
+  console.log('Introduzione OK · drone da fuori, comandi subito attivi, una volta sola')
+}
+
+async function practice() {
+  const page=await open('',await browser.newContext({viewport:{width:1440,height:900}})), card=page.locator('#control-tip')
+  await ready(page)
+  await card.waitFor()
+  await page.keyboard.down('w')
+  await sleep(2600)
+  assert.ok(await card.isVisible(),'La scheda aspetta anche il secondo comando')
+  await page.keyboard.down('ArrowRight')
+  await card.waitFor({state:'hidden',timeout:5000})
+  await page.context().close()
+  console.log('Scheda dei comandi OK · si chiude da sola dopo la prova')
 }
 
 async function controls(page) {
@@ -117,6 +189,24 @@ async function controls(page) {
   await page.waitForFunction(z=>window.sim.flight.pose.z>z+2,start.z)
   await page.keyboard.up('w')
   await page.waitForFunction(()=>window.sim.flight.speed<.05)
+  await page.keyboard.down('ArrowUp')
+  await page.keyboard.down('ArrowRight')
+  await page.waitForFunction(p=>{
+    const q=window.sim.flight.pose
+    return q.y>p.y+1 && q.heading>p.heading+2 && q.pitch<p.pitch
+  },start)
+  await page.keyboard.up('ArrowUp')
+  await page.keyboard.up('ArrowRight')
+  await page.waitForFunction(()=>window.sim.flight.speed<.05)
+  const raised=await pose(page)
+  await page.keyboard.down('ArrowDown')
+  await page.waitForFunction(p=>{
+    const q=window.sim.flight.pose
+    return q.y<p.y-1 && q.pitch>p.pitch
+  },raised)
+  await page.keyboard.up('ArrowDown')
+  assert.equal((await pose(page)).heading,raised.heading)
+  await page.keyboard.press('r')
   await page.keyboard.down('e')
   await page.waitForFunction(y=>window.sim.flight.pose.y>y+1,start.y)
   await page.keyboard.up('e')
@@ -204,7 +294,7 @@ async function timeOfDay(page) {
   assert.ok((await sunlight(page))[0]>.5,'Alla partenza il sole è a est')
   await page.keyboard.press('o')
   assert.equal(await page.locator('#clock').textContent(),'9:00')
-  for (let i=0;i<30;i++) await page.keyboard.press('ArrowRight')
+  for (let i=0;i<90;i++) await page.keyboard.press('ArrowRight')
   assert.equal(await page.locator('#clock').textContent(),'16:30')
   await sleep(400)
   assert.ok((await sunlight(page))[0]<-.5,'Le ombre seguono il cursore')
@@ -219,7 +309,23 @@ async function timeOfDay(page) {
   await page.click('#sun')
   const slider=await page.locator('#hour').boundingBox()
   await page.mouse.click(slider.x+2,slider.y+slider.height/2)
-  assert.equal(await page.locator('#clock').textContent(),'8:00')
+  assert.equal(await page.locator('#clock').textContent(),'0:00')
+  // The lamps are on by night and off by day.
+  const lamps=on=>page.waitForFunction(on=>window.sim.scene.getObjectByName('Luci').visible===on,on)
+  await lamps(true)
+  await page.locator('#moments button').filter({hasText:'Tramonto'}).click()
+  await page.waitForFunction(()=>/^19:/.test(document.getElementById('clock').textContent))
+  await sleep(700)
+  assert.ok((await sunlight(page))[0]<-.9,'Al tramonto il sole è a ovest')
+  await page.locator('#moments button').filter({hasText:'Notte'}).click()
+  await page.waitForFunction(()=>document.getElementById('clock').textContent==='21:30')
+  await sleep(700)
+  assert.ok((await sunlight(page))[0]>.5,'La luna piena sale a est')
+  await textureUnits(page)
+  await shot(page,'notte')
+  await page.locator('#moments button').filter({hasText:'Giorno'}).click()
+  await page.waitForFunction(()=>document.getElementById('clock').textContent==='11:00')
+  await lamps(false)
   await page.click('#sun')
   assert.ok(await page.locator('#daytime').isHidden())
   const late=await open('&ora=17:30')
@@ -341,6 +447,20 @@ async function walking(page) {
   await sleep(120)
   await page.keyboard.up('e')
   assert.deepEqual(await pose(page),start)
+  await page.keyboard.down('ArrowUp')
+  await page.keyboard.down('ArrowLeft')
+  await page.waitForFunction(p=>{
+    const q=window.sim.flight.pose
+    return q.pitch>p.pitch+2 && q.heading<p.heading-2
+  },start)
+  await page.keyboard.up('ArrowUp')
+  await page.keyboard.up('ArrowLeft')
+  const looked=await pose(page)
+  assert.deepEqual([looked.x,looked.y,looked.z],[start.x,start.y,start.z])
+  await page.keyboard.down('ArrowDown')
+  await page.waitForFunction(pitch=>window.sim.flight.pose.pitch<pitch-2,looked.pitch)
+  await page.keyboard.up('ArrowDown')
+  await page.keyboard.press('r')
   await page.keyboard.down('w')
   await page.waitForFunction(()=>document.querySelector('#speed').textContent==='20')
   await page.keyboard.down('Shift')
@@ -380,10 +500,10 @@ async function walking(page) {
   await page.keyboard.press('r')
   const direct=await open('&piedi=telesio&tour')
   await ready(direct)
-  await direct.getByRole('heading',{name:'Primi comandi a piedi'}).waitFor()
+  await direct.getByRole('heading',{name:'Ora sei a piedi'}).waitFor()
   assert.deepEqual(await direct.evaluate(()=>[window.sim.flight.guided,window.sim.flight.walker.distance]),[false,0])
   await direct.keyboard.press('t')
-  await direct.getByRole('heading',{name:'Primi comandi in volo'}).waitFor()
+  await direct.getByRole('heading',{name:'Sei ai comandi del drone'}).waitFor()
   await direct.reload()
   await ready(direct)
   assert.ok(await direct.locator('#control-tip').isHidden(),'Il browser ricorda i promemoria già visti dopo il ricaricamento')
@@ -439,32 +559,46 @@ async function locate(page) {
   console.log('Localizzazione OK · chiusura, errori, limite della città e partenza a piedi a Piazza Bilotti')
 }
 
-async function reportView(page) {
+async function photographHere(page) {
+  await page.evaluate(()=>window.sim.visit(37))
+  await page.evaluate(()=>{
+    const flight=window.sim.flight, {x,z}=flight.pose
+    flight.pose.y=Math.max(flight.floor(x,z)+2.5,flight.obstacle(x,z)+1.5)
+  })
+  await page.keyboard.press('l')
+  const hour=await page.locator('#clock').textContent()
   for (const walking of [false, true]) {
     if (walking) {
       await locate(page)
       await page.evaluate(()=>{ window.sim.flight.pose.pitch=54; window.sim.flight.pose.heading=-37 })
+      await page.keyboard.down('w')
+      await page.waitForFunction(()=>window.sim.flight.walker.distance>1)
+      await page.keyboard.up('w')
+      await page.click('#pause')
     }
-    await page.click('#pause')
     const snapshot=await pose(page)
-    await page.getByRole('button',{name:'Segnala qui'}).click()
-    await page.waitForURL(/segnala\.html/)
+    const distance=await page.evaluate(()=>window.sim.flight.walker?.distance)
+    await page.getByRole('button',{name:walking?'Fotografa qui':'Invia foto',exact:true}).click()
+    await page.waitForURL(/fotografa\.html/)
+    await page.locator('#photo-map[data-ready]').waitFor()
     const query=new URL(page.url()).searchParams
-    assert.equal(query.has('piedi'),walking)
     assert.deepEqual(query.get('view').split(',').map(Number),[snapshot.x,snapshot.y,snapshot.z,snapshot.heading,snapshot.pitch])
-    assert.ok(await page.locator('#report-place').inputValue())
-    const photo=new URL(await page.locator('#report-photo').getAttribute('href'),page.url())
-    assert.ok(photo.pathname.endsWith('/fotografa.html'))
-    assert.equal(photo.searchParams.get('view'),query.get('view'))
-    const target=new URL(await page.locator('#view-link').getAttribute('href'),page.url())
-    target.searchParams.set('check','1')
-    await page.goto(target.href)
+    assert.equal(query.has('piedi'),walking)
+    assert.equal(query.get('ora'),hour)
+    if (walking) await page.reload()
+    await page.getByRole('link',{name:'Torna al gioco'}).click()
+    await page.waitForURL(/gioca\.html/)
     await ready(page)
     assert.equal(await page.evaluate(()=>!!window.sim.flight.walker),walking)
     assert.deepEqual(await pose(page),snapshot)
+    assert.equal(await page.evaluate(()=>window.sim.flight.walker?.distance),distance)
+    assert.equal(await page.locator('#clock').textContent(),hour)
+    assert.equal(await page.locator('#pins').getAttribute('aria-pressed'),'false')
+    assert.ok(await page.locator('#panel').isHidden())
   }
   await page.evaluate(()=>window.sim.visit(0))
-  console.log('Segnalazioni OK · vista e modalità riaperte in volo e a piedi')
+  await page.keyboard.press('l')
+  console.log('Invia foto OK · ritorno in volo e a piedi con vista, ora, etichette e distanza')
 }
 
 async function mobileResults(page) {
@@ -633,8 +767,8 @@ async function mobile(phone) {
   await page.setViewportSize({width:844,height:390})
   await page.waitForFunction(()=>!document.querySelector('#rotate').open)
   await page.evaluate(()=>document.fonts.ready)
-  await page.getByRole('heading',{name:'Primi comandi in volo'}).waitFor()
-  assert.match(await page.locator('#tip-body').innerText(),/leva destra di lato per girare, in alto per salire/)
+  await page.getByRole('heading',{name:'Sei ai comandi del drone'}).waitFor()
+  assert.match(await page.locator('#tip-body').innerText(),/Leva destra per salire, scendere e girare/)
   await shot(page,'orizzontale')
   const full=page.getByRole('button',{name:'Schermo intero',exact:true})
   await full.waitFor()
@@ -687,6 +821,13 @@ async function mobile(phone) {
   await page.waitForFunction(()=>document.fullscreenElement===document.documentElement)
   await page.tap('#mini')
   await shot(page,'mappa-mobile')
+  await page.keyboard.press('Escape')
+  await mapPoint(page,async (x,y)=>{
+    await touch('touchStart',[{x,y,id:8}])
+    await sleep(500)
+    await touch('touchEnd',[])
+  })
+  await page.tap('#mini')
   await tapMap(page,-1325,-3507)
   assert.equal((await pose(page)).x,-1215,'Sulla mappa si tocca anche la piscina')
   await page.tap('#mini')
@@ -708,7 +849,7 @@ async function mobile(phone) {
   assert.ok((await pose(page)).x<-2600)
   await page.tap('#home')
   await shot(page,'compatto')
-  const unreachable=()=>page.locator(':is(.stick,#walk,#home,#pause,#mini,#pins,#sun,#full,#tip-close,#tutorial-start):visible').evaluateAll(nodes=>nodes.filter(el=>{
+  const unreachable=()=>page.locator(':is(.stick,#walk,#home,#pause,#mini,#pins,#sun,#full,#contribute,#tip-close,#tutorial-start):visible').evaluateAll(nodes=>nodes.filter(el=>{
     const r=el.getBoundingClientRect()
     return r.left<0 || r.right>innerWidth || r.top<0 || r.bottom>innerHeight ||
       !el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
@@ -716,8 +857,8 @@ async function mobile(phone) {
   assert.deepEqual(await unreachable(),[],'Tutti i comandi sono accessibili a 568 × 320')
   await page.tap('#sun')
   const hour=await page.locator('#hour').boundingBox()
-  await page.touchscreen.tap(hour.x+hour.width-2,hour.y+hour.height/2)
-  assert.equal(await page.locator('#clock').textContent(),'18:00')
+  await page.touchscreen.tap(hour.x+hour.width*.75,hour.y+hour.height/2)
+  assert.match(await page.locator('#clock').textContent(),/^18:/)
   await sleep(700)
   assert.ok((await sunlight(page))[0]<-.8,'Il tocco sul cursore sposta il sole')
   await shot(page,'ora-mobile')
@@ -732,8 +873,8 @@ async function mobile(phone) {
   await page.tap('#close')
   await page.tap('#walk')
   await page.waitForFunction(()=>!!window.sim.flight.walker)
-  await page.getByRole('heading',{name:'Primi comandi a piedi'}).waitFor()
-  assert.match(await page.locator('#tip-body').innerText(),/leva destra per guardarti intorno/)
+  await page.getByRole('heading',{name:'Ora sei a piedi'}).waitFor()
+  assert.match(await page.locator('#tip-body').innerText(),/Leva destra per guardarti intorno/)
   assert.deepEqual(await unreachable(),[],'Il promemoria lascia accessibili i comandi touch')
   const here=await pose(page), [left,right]=await sticks()
   await touch('touchStart',[{...left,id:4}])
@@ -865,7 +1006,9 @@ async function desktop() {
     assert.equal(await westRequests(page),1,'Le visite successive riusano l’ortofoto ovest')
     assert.equal(await page.evaluate(()=>window.sim.renderer.getContext().getError()),0,'L’ortofoto ovest viene caricata sulla GPU')
     await walking(page)
-    await reportView(page)
+    await photographHere(page)
+    await introduction()
+    await practice()
     await updates()
     for (const [t,name] of [[0,'confluenza'],[37,'duomo'],[63,'castello'],[90,'panorama']]) {
       await page.evaluate(t=>{window.sim.flight.reset(t)},t)

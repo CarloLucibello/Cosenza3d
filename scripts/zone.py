@@ -61,8 +61,7 @@ def houses(zone, areas, roads):
     listed = {frozenset(map(tuple, ring)) for name, centre in zone.listed
               for ring, _ in json.loads((DATA / f"{name}.json").read_text())["context"] if near(ring, centre)}
     jobs, distant = [], []
-    added = [(ident, edit.get("h"), None, "added", Polygon(edit["ring"])) for ident, edit in overrides.items() if edit.get("add")]
-    for ident, height, floors, source, geom in [*records(around.bounds), *(a for a in added if a[-1].intersects(tile))]:
+    for ident, height, floors, source, geom in records(around.bounds):
         edit = overrides.get(ident, {})
         if "ring" in edit:
             geom = Polygon(edit["ring"])
@@ -72,14 +71,14 @@ def houses(zone, areas, roads):
         for poly in link.rings(geom):
             if poly.intersects(tile):
                 # Large outlines that the LiDAR does not show are mostly newer than its flights.
-                if poly.area > 100 and ident not in kept and not edit.get("add") and not unlikely(poly, areas, roads):
+                if poly.area > 100 and ident not in kept and not unlikely(poly, areas, roads):
                     edit = {"new": True, **edit}
-                jobs.append((ident, poly, h, "outline from the 2025 aerial view" if edit.get("add")
-                             else f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
+                jobs.append((ident, poly, h, f"EUBUCCO v0.2:{source or 'height missing; fallback'}", edit))
             elif shapely.within(poly, VALLEY) and not poly.intersects(link.DRAWN):
                 ring = building_data.local_points(poly.simplify(1.0).exterior.coords[:-1], integer=True)
                 if near(ring, zone.center) and not any(near(ring, c) for c in zone.backgrounds) and frozenset(map(tuple, ring)) not in listed:
                     distant.append((poly, h, ring))
+    jobs.extend(building_data.additions(overrides, tile, zone.taken))
     heights = building_data.overall([d[0] for d in distant], [d[1] for d in distant], around.bounds)
     context = [[ring, round(h)] for (_, _, ring), h in zip(distant, heights) if h]
     x0, z0, x1, z1 = new_ground(zone).bounds

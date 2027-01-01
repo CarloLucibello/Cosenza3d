@@ -1,16 +1,21 @@
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { accoccolata, ettore, sanGiorgio } from './sculture-figure.ts'
 
 export type V3=[number,number,number]
 export type Work={
   id:string, x:number, z:number, heading:number, height:number, width:number, depth:number, color:string,
   plinth:{ kind:string, size:V3, color:string }
+  scale?:number // from the figure as drawn to the size in the guide
+  plate?:[number,number]|null // where the panel with the title stands, in the frame of the work
 }
 
 /** Collects geometry in the local frame of one work (+Y up, +Z towards the front), colours it and moves it into the world. */
 export class Parts {
   private list:THREE.BufferGeometry[]=[]
   private world:THREE.Matrix4
+  /** Fewer facets, for phones. A geometry may carry a `shade` for each vertex, which multiplies its colour. */
+  coarse=false
   constructor(world=new THREE.Matrix4()) { this.world=world }
   /** Moves the following parts to another work. */
   at(world:THREE.Matrix4) { this.world=world; return this }
@@ -18,10 +23,11 @@ export class Parts {
     const g=geometry.index?geometry.toNonIndexed():geometry.clone()
     const m=new THREE.Matrix4().compose(new THREE.Vector3(...at),new THREE.Quaternion().setFromEuler(new THREE.Euler(...rotate,'YXZ')),new THREE.Vector3(...scale))
     g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(this.world,m))
+    const shade=g.getAttribute('shade')
     for (const k of Object.keys(g.attributes)) if (k!=='position' && k!=='normal') g.deleteAttribute(k)
     if (!g.getAttribute('normal')) g.computeVertexNormals()
     const c=new THREE.Color(color), n=g.getAttribute('position').count, rgb=new Float32Array(n*3)
-    for (let i=0;i<n;i++) rgb.set([c.r,c.g,c.b],i*3)
+    for (let i=0;i<n;i++) { const s=shade?shade.getX(i):1; rgb.set([c.r*s,c.g*s,c.b*s],i*3) }
     g.setAttribute('color',new THREE.BufferAttribute(rgb,3))
     this.list.push(g)
     return this
@@ -140,23 +146,7 @@ const forms:Record<string,Form>={
     hole(s,[[-.3,.08],[.3,.08],[.3,.2],[-.3,.2]])
     p.slab(s,.05,w.color,[0,y,0])
   },
-  dali:(p,w,y)=>{
-    const c=w.color, black='#3f4a3c', q=y+.26
-    // the horse faces -X: the front of the work looks along +Z at its flank
-    p.box(1.6,.26,1,'#3b2e22',[0,y+.13,0]).box(1.64,.03,1.04,'#4d3d2e',[0,y+.275,0])
-    for (let i=0;i<11;i++) { const a=i/11*5.6+.3; p.ball(.17-.006*i,black,[Math.cos(a)*(.52-.025*i),q+.12+.025*i,Math.sin(a)*(.34-.02*i)],[1.15,.9,1.15]) }
-    p.ball(.15,black,[-.62,q+.14,.22],[1.7,.8,1]).ball(.06,black,[-.8,q+.13,.28])
-    p.ball(1,c,[.18,q+.78,0],[.4,.26,.2],[0,0,-.75]).ball(1,c,[-.12,q+1.0,0],[.27,.23,.2],[0,0,-.9])
-    p.cyl(.14,.09,.5,c,[-.28,q+1.05,0],8,[0,0,.5]).ball(1,c,[-.5,q+1.58,0],[.22,.09,.08],[0,0,.55])
-    for (const dz of [-.04,.04]) p.cyl(.02,0,.1,c,[-.4+dz*0,q+1.66,dz*2.5],5)
-    for (const dz of [-.1,.1]) {
-      p.cyl(.06,.045,.36,c,[-.3,q+1.0,dz],6,[0,0,1.25]).cyl(.045,.04,.3,c,[-.62,q+1.1,dz],6,[0,0,2.5]).ball(.05,black,[-.81,q+.9,dz],[1,.8,1])
-      p.cyl(.07,.05,.5,c,[.38+dz*.5,q+.2,dz*1.5],6,[0,0,-.15])
-    }
-    p.box(.08,.8,.05,dark(c,.8),[.14,q+1.28,-.14],[0,0,-.12]).box(.06,.5,.04,dark(c,.8),[.24,q+1.2,-.14],[0,0,-.3]).box(.06,.4,.04,dark(c,.8),[.04,q+1.3,-.15],[0,0,.1])
-    p.ball(1,'#7a5c3e',[.14,q+1.28,0],[.13,.22,.1],[0,0,-.2]).ball(.1,'#7a5c3e',[.12,q+1.6,0],[1,1.05,1]).box(.07,.28,.07,'#7a5c3e',[.0,q+1.22,.1],[.3,0,.6]).box(.07,.35,.07,'#7a5c3e',[.18,q+1.02,.12],[.8,0,-.2])
-    p.cyl(.014,.014,1.45,'#2b2724',[-.34,q-.02,.14],5,[0,0,-.24])
-  },
+  dali:sanGiorgio,
   dechirico:(p,w,y)=>{
     const c=w.color, d=dark(c,.8)
     if (w.id==='dechirico-archeologi') {
@@ -166,14 +156,7 @@ const forms:Record<string,Form>={
       p.add(new THREE.ExtrudeGeometry(poly([[-.4,0],[.4,0],[0,.3]]),{ depth:.5, bevelEnabled:false }).translate(0,0,-.25),c,[0,y+1.5,0])
       p.add(new THREE.CylinderGeometry(.24,.34,.95,8).translate(0,.475,0),c,[0,y+1.85,0]).box(.62,.12,.45,c,[0,y+2.5,0]).add(new THREE.CylinderGeometry(.12,.16,.3,8).translate(0,.15,0),c,[0,y+2.55,0]).ball(.17,c,[0,y+3.0,0],[.85,1.35,.85])
       p.box(.12,.6,.12,c,[.35,y+2.2,0],[0,0,-.15])
-    } else { // Ettore e Andromaca: she in a long ribbed robe in front, he in the back with a crested helmet, spear on the left
-      const yy=y+.1, robe=[[.38,0],[.35,.3],[.3,.8],[.24,1.25],[.2,1.55],[.17,1.7]].map(([r,h])=>new THREE.Vector2(r,h))
-      p.box(1.5,.1,1.1,'#222225',[0,y+.05,0])
-      p.add(new THREE.LatheGeometry(robe,10),c,[-.12,yy,.12],[0,0,0],[1,1,.78]).ball(.16,dark(c,1.05),[-.12,yy+1.9,.12],[.9,1.15,.95]).box(.42,.18,.2,c,[-.12,yy+1.65,.12]).box(.12,.5,.1,dark(c,.9),[.08,yy+1.5,.05],[0,0,.5])
-      p.cyl(.07,.055,1.0,d,[.26,yy,-.14],6,[0,0,-.05]).cyl(.06,.05,.9,d,[.1,yy,-.22],6).box(.2,.06,.4,d,[.34,yy+.03,-.05]).add(new THREE.CylinderGeometry(.19,.24,.85,8).translate(0,.425,0),d,[.2,yy+.95,-.2])
-      p.box(.4,.3,.22,d,[.1,yy+1.6,-.2]).ball(.14,d,[.0,yy+2.12,-.12],[.95,1.15,.95]).cyl(.15,.12,.1,c,[0,yy+2.2,-.12],8).box(.04,.3,.2,c,[0,yy+2.38,-.12],[0,0,.15])
-      p.box(.5,.08,.1,d,[-.22,yy+1.75,.0],[0,.2,.4]).cyl(.016,.016,2.55,'#2b2724',[-.58,yy,.1],5).cyl(.07,0,.2,'#2b2724',[-.58,yy+2.55,.1],5).box(.22,.02,.02,'#2b2724',[-.58,yy+2.5,.1])
-    }
+    } else ettore(p,w,y)
   },
   rotella:(p,w,y)=>{
     const c=w.color
@@ -185,10 +168,7 @@ const forms:Record<string,Form>={
     const c=w.color
     if (w.id==='greco-bagnante') {
       p.ball(.5,'#47392e',[0,y+.07,0],[1.2,.14,1]).cyl(.07,.05,1.1,c,[-.1,y+.08,0],6).cyl(.07,.05,1.0,c,[.12,y+.1,-.04],6,[.1,0,-.15]).ball(.2,c,[.0,y+1.2,0],[1,1.3,.7]).box(.3,.5,.18,c,[0,y+1.55,0]).ball(.1,c,[.02,y+2.05,0],[.9,1.2,.9]).box(.05,.5,.05,c,[-.2,y+1.6,0],[0,0,.4])
-    } else { // crouching nude: back, knees drawn up, arms around the shins, head turned on the arms
-      p.ball(.3,c,[0,y+.33,-.1],[1,1.1,.9]).ball(.14,c,[-.16,y+.55,.22]).ball(.14,c,[.16,y+.55,.22]).cyl(.07,.05,.5,c,[-.14,y+.04,.42],6,[.2,0,0]).cyl(.07,.05,.5,c,[.14,y+.04,.42],6,[.2,0,0])
-      p.box(.46,.12,.12,c,[0,y+.6,.28]).box(.3,.34,.24,c,[0,y+.6,.0],[.3,0,0]).ball(.1,c,[.05,y+.82,.18],[.9,1.15,.9]).box(.5,.07,.34,dark(c,.8),[0,y+.035,.3])
-    }
+    } else accoccolata(p,w,y)
   },
   paracarro:(p,w,y)=>{
     const c=w.color
@@ -245,9 +225,10 @@ export function work(p:Parts,w:Work,ground:(x:number,z:number)=>number) {
     p.box(pw,ph+.1,pd,kind==='glass-box'?'#bcd6cc':c,[0,(ph+.1)/2,0]); y=ph+.1
     if (kind==='glass-box') p.box(pw+.02,.04,pd+.02,'#d8ece4',[0,ph+.1,0])
   } else { p.box(pw,ph,pd,c,[0,.9+ph/2,-.05]); y=.9 }
-  if (kind!=='wall-slab') p.cyl(.025,.025,1.25,'#1e3b2f',[pw/2+.5,0,pd/2+.25],5).box(.4,.26,.03,'#26453a',[pw/2+.5,1.3,pd/2+.25],[-.5,0,0])
+  if (kind!=='wall-slab' && w.plate!==null) { const [u,v]=w.plate ?? [pw/2+.5,pd/2+.25]; p.cyl(.025,.025,1.25,'#1e3b2f',[u,0,v],5).box(.4,.26,.03,'#26453a',[u,1.3,v],[-.5,0,0]) }
   const f=forms[key(w.id)]
   if (!f) throw new Error('Forma mancante: '+w.id)
-  f(p,w,y)
+  if (w.scale) f(p.at(new THREE.Matrix4().makeRotationY(Math.PI-w.heading*Math.PI/180).scale(new THREE.Vector3(w.scale,w.scale,w.scale)).setPosition(w.x,y0+y,w.z)),w,0)
+  else f(p,w,y)
   return { top:y0+y+w.height, base:y0+ph+.1, wide:Math.max(pw,pd)>Math.max(w.width,w.depth)+.4, size:[w.width,w.depth] as [number,number], plinth:[pw,pd] as [number,number] }
 }

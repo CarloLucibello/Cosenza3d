@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { type Channel, type Ground, bedAt } from './geo.ts'
-import { type Area, contains, valleyTile } from './areas.ts'
+import { type Area, contains, slice, valleyTile } from './areas.ts'
 import { nextTask } from './loading.ts'
 import { coarsener } from './terrainDetail.ts'
 import { named } from './materials.ts'
@@ -19,15 +19,44 @@ export type Sheet={ photo:string, area:Area, over?:Overlay[] }
  * A cell of the river banks is drawn in full only where its true surface lies more than `bank` metres off the plain cell.
  */
 type Level={ size:number, error:number, sink:number, from:number, bank:number }
+/**
+ * Phones: the ground of the wide shadow map, never drawn. It lies `under` metres lower, so that a coarse surface hardly rises over the true one,
+ * by less than the bias of the light, or it would shade it.
+ */
+const shade:Level={ size:tile, error:2, sink:2, from:Infinity, bank:Infinity }, under=1.75, rise=.25
 
-/** Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. */
+/** The height of the surface that `triangles` (nodes of `points`) draw, or `ground` where there are none. */
+function drawnGround(points:Float32Array,triangles:number[],ground:Ground):Ground {
+  const cell=60, found=new Map<number,number[]>(), key=(i:number,j:number)=>(i+500)*1000+j+500
+  for (let k=0;k<triangles.length;k+=3) {
+    const xs=[0,1,2].map(q=>points[3*triangles[k+q]]/cell), zs=[0,1,2].map(q=>points[3*triangles[k+q]+2]/cell)
+    for (let i=Math.floor(Math.min(...xs));i<=Math.max(...xs);i++) for (let j=Math.floor(Math.min(...zs));j<=Math.max(...zs);j++) {
+      if (!found.has(key(i,j))) found.set(key(i,j),[])
+      found.get(key(i,j))!.push(k)
+    }
+  }
+  return (x,z)=>{
+    for (const k of found.get(key(Math.floor(x/cell),Math.floor(z/cell)))??[]) {
+      const [a,b,c]=[3*triangles[k],3*triangles[k+1],3*triangles[k+2]]
+      const ux=points[b]-points[a], uz=points[b+2]-points[a+2], vx=points[c]-points[a], vz=points[c+2]-points[a+2], px=x-points[a], pz=z-points[a+2]
+      const area=ux*vz-uz*vx, s=(px*vz-pz*vx)/area, t=(ux*pz-uz*px)/area
+      if (s>=-1e-6 && t>=-1e-6 && s+t<=1+1e-6) return points[a+1]+s*(points[b+1]-points[a+1])+t*(points[c+1]-points[a+1])
+    }
+    return ground(x,z)
+  }
+}
+
+/**
+ * Rests now and then, so that the page stays responsive. `dense` cells get a finer grid, `wet` ones lie under a river. Returns the height of
+ * the far ground as it is drawn.
+ */
 export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[], farPhoto:string, dense?:(x:number,z:number)=>boolean, mobile=false, wet?:(x:number,z:number)=>boolean, streets=false) {
   // From afar the thin pavements the coarse ground covers have the colour of the photograph below. A pixel of a phone
-  // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m
-  // and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
+  // is a metre at 500 m, and the error of the coarse versions is 1 m from 200 m and 4.5 m from 450 m: sectors of 320 m,
+  // squares of 640 m and then tiles of 1280 m, twice, the second time with the river banks plain. Along the banks the ground keeps the
   // shading of the full one up to 800 m, where it would show as dark outlines. The desktop keeps blocks and tiles.
   const levels:Level[]=mobile
-    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity}]
+    ? [{size:block/2,error:1,sink:1,from:200,bank:.6},{size:block,error:2.2,sink:2,from:330,bank:.6},{size:tile,error:4.5,sink:3,from:450,bank:.6},{size:tile,error:4.5,sink:3,from:800,bank:Infinity},{size:2*tile,error:7,sink:6,from:2000,bank:Infinity}]
     : [{size:block,error:1,sink:1,from:900,bank:-1},{size:tile,error:2,sink:2,from:2600,bank:Infinity}]
   for (const size of [tile,...levels.map(l=>l.size)]) coarsen[size]??=coarsener(size)
   const unit=levels.at(-1)!.size
@@ -37,9 +66,10 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
   const [left,top]=[snap(west,last.x-last.width/2),snap(north,last.z-last.depth/2)]
   const [east,south]=[Math.max(...sheets.map(({area:a})=>a.x+a.width/2)),Math.max(...sheets.map(({area:a})=>a.z+a.depth/2))]
   const edgesX=sheets.flatMap(({area:a})=>[a.x-a.width/2,a.x+a.width/2]), edgesZ=sheets.flatMap(({area:a})=>[a.z-a.depth/2,a.z+a.depth/2])
-  // The far grid is finer around the detailed sheets, so that their edges meet without gaps.
+  // The far grid is finer around the detailed sheets, so that their edges meet without gaps. On computers it is so for a kilometre, where
+  // the large roads need it.
   function wide(low:number,high:number,edges:number[],middleOfAll:number,size:number) {
-    const middle=(low+high)/2, from=Math.floor(Math.min(low-120,middle-1500)/60)*60, to=Math.ceil(Math.max(high+120,middle+1500)/60)*60
+    const middle=(low+high)/2, rim=mobile?120:1200, from=Math.floor(Math.min(low-rim,middle-1500)/60)*60, to=Math.ceil(Math.max(high+rim,middle+1500)/60)*60
     const values:number[]=[]
     for (let x=middleOfAll-size/2;x<=middleOfAll+size/2;x+=x<from || x>=to?60:30) values.push(x)
     // It has a line along every edge, also where an edge falls between two of its steps.
@@ -55,6 +85,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     const v=across?z:x, lines=across?farZ:farX, i=lines.findIndex((line,k)=>line>v || k===lines.length-1), [a,b]=[lines[i-1],lines[i]], t=(v-a)/(b-a)
     return across?ground(x,a)*(1-t)+ground(x,b)*t:ground(a,z)*(1-t)+ground(b,z)*t
   }
+  let distant=ground
   const narrow=(low:number,high:number)=>Array.from({length:(high-low)/5+1},(_,i)=>low+5*i)
   for (const close of [false,true]) {
     const xs=close?narrow(left,east):farX, zs=close?narrow(top,south):farZ
@@ -77,6 +108,29 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         out.push(j,j+m,j+1,j+1,j+m,j+m+1)
       }
     }
+    // A triangle whose sides pass through more nodes, two for each side in `chains`.
+    const emit=(a:number,b:number,c:number,chains:number[][],out:number[]):void=>{
+      for (const [p,q,r] of [[a,b,c],[b,c,a],[c,a,b]]) for (const [u,v,...line] of chains) {
+        if (p===u && q===v) { emit(p,line[0],r,chains,out); emit(line[0],line[1],r,chains,out); emit(line[1],q,r,chains,out); return }
+        if (p===v && q===u) { emit(p,line[1],r,chains,out); emit(line[1],line[0],r,chains,out); emit(line[0],q,r,chains,out); return }
+      }
+      out.push(a,b,c)
+    }
+    // The sides of a split cell: the neighbour across, the two corners and the nodes between them.
+    const sides=(i:number)=>{
+      const first=split.get(i)!, m=parts+1
+      return [[i-n,i,i+1,first+1,first+2],[i-1,i,i+n,first+m,first+2*m],[i+1,i+1,i+n+1,first+m+parts,first+2*m+parts],[i+n,i+n,i+n+1,first+parts*m+1,first+parts*m+2]]
+    }
+    // Plain ground beside a split cell takes its nodes along the common side, or the sky shows through in dots.
+    const stitch=(triangles:number[],seams:Map<number,number[]>,out:number[])=>{
+      const seam=(a:number,b:number)=>seams.get(2*Math.min(a,b)+Number(Math.abs(a-b)===n))
+      for (let k=0;k<triangles.length;k+=3) {
+        const [a,b,c]=[triangles[k],triangles[k+1],triangles[k+2]]
+        emit(a,b,c,[seam(a,b),seam(b,c),seam(c,a)].filter(s=>s!==undefined),out)
+      }
+    }
+    const seams=new Map<number,number[]>(), stitched:[number,number[]][]=[]
+    const beside=(i:number)=>split.has(i-n) || split.has(i-1) || split.has(i+1) || split.has(i+n)
     const place=(i:number,x:number,y:number,z:number)=>{
       points[3*i]=x
       points[3*i+1]=y
@@ -106,7 +160,8 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       if ((sheet>=0)!==close) continue
       const key=(Math.floor(row/span)*n+Math.floor(col/span))*8+Math.max(0,sheet)
       if (!sectors.has(key)) sectors.set(key,[])
-      cell(i,sectors.get(key)!)
+      if (!split.has(i) && beside(i)) stitched.push([i,sectors.get(key)!])
+      else cell(i,sectors.get(key)!)
       owner[i]=close?key%8+1:1
       const first=split.get(i)
       if (first===undefined) continue
@@ -119,6 +174,12 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         place(j,px,alongX?ground(x,pz)*(1-a)+ground(x+5,pz)*a:alongZ?ground(px,z)*(1-b)+ground(px,z+5)*b:ground(px,pz),pz)
       }
     }
+    const sew=(i:number,seams:Map<number,number[]>,drawn:(i:number)=>boolean)=>{
+      if (owner[i]) for (const [across,p,q,...line] of sides(i)) if (!split.has(across) && drawn(across)) seams.set(2*p+Number(q-p===n),[p,q,...line])
+    }
+    const sewn=(i:number,seams:Map<number,number[]>,out:number[])=>{ const cells:number[]=[]; plain(i,cells); stitch(cells,seams,out) }
+    for (const i of split.keys()) sew(i,seams,()=>true)
+    for (const [i,out] of stitched) sewn(i,seams,out)
     // How far a bank cell, drawn in full, lies from the same cell drawn plain. A cell drawn plain has corners of its
     // own, after the nodes of the full one, which shade as the inside of the cell does.
     const off=new Map<number,number>()
@@ -194,7 +255,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     if (!close) {
       // The far ground lies beyond the reach of the drone, and the haze softens it more and more: the farther a node is
       // from the sheets, the more metres it may be off. A pixel is worth `pixel` metres per metre of distance, and a
-      // multiple of that where the haze is thick (as in the finishing pass of daylight.ts). It sinks half as much as it
+      // multiple of that where the haze is thick (as in src/foschia.ts). It sinks half as much as it
       // rises: a house a little deeper in the ground goes unnoticed, one that floats on the skyline does not.
       const margin=250, [pixel,haze]=mobile?[100,4]:[1000,0], allow=new Float32Array(nodes)
       const across=sheets.map(({area:a})=>xs.map(x=>a.width/2-Math.abs(x-a.x))), down=sheets.map(({area:a})=>zs.map(z=>a.depth/2-Math.abs(z-a.z)))
@@ -202,7 +263,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
         let inside=-Infinity
         for (let k=0;k<sheets.length;k++) inside=Math.max(inside,Math.min(across[k][col],down[k][row]))
         const d=margin+Math.max(0,-inside)
-        allow[row*n+col]=d/pixel*(1+haze*(1-Math.exp(-d*(.000125+.000000062*d))))
+        allow[row*n+col]=d/pixel*(1+haze*(1-Math.exp(-.00016*d/(1+d/22000))))
       }
       const at=(c:number,r:number)=>r*n+c, drawn=(c:number,r:number)=>c>=0 && r>=0 && c<n-1 && r<rows-1 && owner[at(c,r)]===1
       // Two squares across, cut where the sheets leave the fewest cells to draw.
@@ -213,7 +274,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       }
       const cutX=cut(n-1,line=>{ let k=0; for (let r=0;r<rows-1;r++) k+=Number(drawn(line-1,r) || drawn(line,r)); return k })
       const cutZ=cut(rows-1,line=>{ let k=0; for (let c=0;c<n-1;c++) k+=Number(drawn(c,line-1) || drawn(c,line)); return k })
-      const side=tile+1
+      const side=tile+1, whole:number[]=[]
       // One piece on each side of the cut, so that the one out of view is not drawn.
       for (const col0 of [cutX-tile,cutX]) {
         const indices:number[]=[]
@@ -234,8 +295,15 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           coarsen[tile](heights,keep,up,down,(a,b,c)=>indices.push(node(a),node(b),node(c)),borders)
           for (let j=0;j<keep.length;j++) if (keep[j] && drawn(col0+j%tile,row0+Math.floor(j/tile))) plain(at(col0+j%tile,row0+Math.floor(j/tile)),indices)
         }
-        if (indices.length) add(0,indices,scene)
+        if (indices.length && !mobile) add(0,indices,scene)
+        for (const i of indices) whole.push(i)
       }
+      if (mobile) {
+        const parts:number[][]=[], middle=(k:number,axis:number)=>[0,1,2].reduce((sum,q)=>sum+points[3*whole[k+q]+axis],0)/3
+        for (let k=0;k<whole.length;k+=3) (parts[slice(middle(k,0),middle(k,2))]??=[]).push(whole[k],whole[k+1],whole[k+2])
+        for (const part of parts) if (part) add(0,part,scene)
+      }
+      distant=drawnGround(points,whole,ground)
       continue
     }
     // Squares of every level, nested: a square holds the finer levels inside it, which it shows up to its distance.
@@ -271,7 +339,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
     const calm=Float32Array.from(away,k=>Math.min(1,Math.max(0,(k*10-10)/80)))
     // The network of a square, kept for the levels that share it.
     const networks=new Map<string,{triangles:number[], keep:Uint8Array, mine:Uint8Array}>()
-    const simplified=(key:number,col:number,row:number,{size,error,sink,bank}:Level)=>{
+    const simplified=(key:number,col:number,row:number,{size,error,sink,bank,from}:Level)=>{
       const side=size+1, sheet=key%8, name=[size,error,col,row,sheet].join()
       const at=(j:number)=>(row+Math.floor(j/size))*n+col+j%size
       if (!networks.has(name)) {
@@ -287,6 +355,7 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
             // The other stretches of river have no bank cells, but the ground must not rise over their water: the bed is 1.2 m deep.
             up[j]=near && damp[calmRow+((col+c)>>2)] && wet!(xs[col+c],zs[z])?Math.min(bound,.7):bound
             down[j]=Math.min(bound,sink)
+            if (from===Infinity) { up[j]=under+rise; down[j]=sink }
           }
         }
         // The cells of other sheets are left empty, and those of the river banks all stay.
@@ -295,32 +364,30 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           for (let c=0;c<size;c++) {
             const i=base+c, j=r*size+c
             mine[j]=Number(col+c<n-1 && row+r<rows-1 && owner[i]===sheet+1)
-            keep[j]=Number(!mine[j] || banks[i])
+            keep[j]=Number(!mine[j] || banks[i] && from!==Infinity)
           }
         }
         coarsen[size](heights,keep,up,down,(a,b,c)=>{ triangles.push(nodeAt[a],nodeAt[b],nodeAt[c]) })
         networks.set(name,{triangles,keep,mine})
       }
-      const {triangles,keep,mine}=networks.get(name)!, indices=triangles.slice()
+      const {triangles,keep,mine}=networks.get(name)!, indices:number[]=[], seams=new Map<number,number[]>()
       const here=(i:number)=>{ const c=i%n-col, r=Math.floor(i/n)-row; return c>=0 && c<size && r>=0 && r<size && owner[i]===sheet+1 }
-      const emit=(a:number,b:number,c:number,chains:number[][]):void=>{
-        for (const [p,q,r] of [[a,b,c],[b,c,a],[c,a,b]]) for (const [u,v,...line] of chains) {
-          if (p===u && q===v) { emit(p,line[0],r,chains); emit(line[0],line[1],r,chains); emit(line[1],q,r,chains); return }
-          if (p===v && q===u) { emit(p,line[1],r,chains); emit(line[1],line[0],r,chains); emit(line[0],q,r,chains); return }
-        }
-        indices.push(a,b,c)
+      for (let r=Math.max(0,row-1);r<=Math.min(rows-2,row+size);r++) for (let c=Math.max(0,col-1);c<=Math.min(n-2,col+size);c++) {
+        const i=r*n+c
+        if (split.has(i) && (!here(i) || bank<Infinity || off.get(i)!>bank)) sew(i,seams,here)
       }
+      stitch(triangles,seams,indices)
       for (let j=0;j<keep.length;j++) {
         if (!keep[j] || !mine[j]) continue
         const i=at(j), first=split.get(i), m=parts+1
-        if (first===undefined) plain(i,indices)
+        if (first===undefined) sewn(i,seams,indices)
         else if (off.get(i)!>bank) cell(i,indices)
         else if (bank<Infinity) {
           // The plain cell with corners of its own, and the nodes of the full cell along its sides.
           const [c0,c1,c2,c3]=[0,1,3,2].map(q=>first+m*m+q)
           const chains=[[c0,c1,first+1,first+2],[c0,c3,first+m,first+2*m],[c1,c2,first+m+parts,first+2*m+parts],[c3,c2,first+parts*m+1,first+parts*m+2]]
-          emit(c0,c3,c1,chains)
-          emit(c1,c3,c2,chains)
+          emit(c0,c3,c1,chains,indices)
+          emit(c1,c3,c2,chains,indices)
         } else {
           // Plain: only the sides along the edge of the piece, where a finer one may be drawn in full, get their nodes.
           const chains:number[][]=[]
@@ -329,8 +396,8 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
           edge(i-1,i,i+n,first+m,first+2*m)
           edge(i+1,i+1,i+n+1,first+m+parts,first+2*m+parts)
           edge(i+n,i+n,i+n+1,first+parts*m+1,first+parts*m+2)
-          emit(i,i+n,i+1,chains)
-          emit(i+1,i+n,i+n+1,chains)
+          emit(i,i+n,i+1,chains,indices)
+          emit(i+1,i+n,i+n+1,chains,indices)
         }
       }
       return indices
@@ -343,10 +410,27 @@ export async function terrain(scene: THREE.Scene, ground: Ground, sheets:Sheet[]
       // The shadow map takes the full version only, which leaves no acne on the ground.
       for (const mesh of fine) {
         mesh.castShadow=true
-        mesh.userData={range:level.from,zone:bounds}
+        mesh.userData={range:level.from,zone:bounds,...mobile?{shadow:'sharp'}:{}}
+      }
+    }
+    if (mobile) {
+      const plots=new Map<string,[key:number,col:number,row:number]>()
+      for (const {key,col,row} of squares[0].values()) {
+        const [c,r]=[col,row].map(v=>Math.floor(v/shade.size)*shade.size)
+        plots.set([c,r,key%8].join(),[key,c,r])
+      }
+      for (const [key,col,row] of plots.values()) {
+        const indices=simplified(key,col,row,shade)
+        if (!indices.length) continue
+        const mesh=add(key,indices,scene)
+        mesh.position.y=-under
+        mesh.castShadow=true
+        mesh.receiveShadow=false
+        mesh.userData={beyond:Infinity,shadow:'wide'}
       }
     }
   }
+  return distant
 }
 
 export function waterways(scene: THREE.Scene, channels: Channel[]) {

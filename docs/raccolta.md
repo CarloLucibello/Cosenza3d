@@ -1,4 +1,4 @@
-# Raccolta di segnalazioni e foto
+# Raccolta delle foto
 
 Profili, segnalazioni e stati di revisione stanno in un database PostgreSQL su Supabase. Le foto stanno in un bucket privato di Cloudflare R2 e il database ne conserva i dati e i percorsi. La funzione `contributi` registra gli invii. Accesso, scheda e storico si possono provare in locale con il sito Vite. [Attività](https://github.com/CarloLucibello/Cosenza3d/issues/34)
 
@@ -9,9 +9,10 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 | Tabella | Contenuto |
 |---|---|
 | `profili` | Nome o pseudonimo e link per i crediti. L’indirizzo email resta nell’area riservata di Supabase Auth. |
-| `contributi` | Segnalazioni e proposte, con codice di conferma, luogo, vista nel gioco, stato e nota interna. Nei rilievi include misure, lacune e condizioni d’uso. |
+| `contributi` | Segnalazioni e proposte, con codice di conferma, luogo, vista nel gioco, stato e nota interna. Gli invii dal menu di pausa includono la cattura. Nei rilievi include misure, lacune e condizioni d’uso. |
 | `foto` | Dati dello scatto, crediti, consenso e percorsi dei file in R2. Nei rilievi indica anche ordine e ruolo. Negli scatti dal vivo `byte_revisione` è vuoto: il file è uno solo e fa anche da copia per la revisione. |
 | `testi_consenso` | Le versioni del testo accettato con l’invio. |
+| `accettazioni` | Le versioni che ogni account ha accettato anche per gli invii successivi, con la data. |
 | `utilizzi` | Dove ogni foto è usata nel gioco. |
 | `avvisi` | A chi abbiamo scritto che il suo contributo è nel gioco. |
 | `revisori` | Account autorizzati ad aprire i file privati. |
@@ -20,11 +21,11 @@ Lo schema è in [supabase/migrations](../supabase/migrations). Per cambiarlo agg
 - **Ospiti** non leggono e non scrivono direttamente nel database.
 - **Chi ha un account** modifica il proprio profilo e legge i propri contributi, senza la nota interna e i percorsi in R2.
 - **La funzione `contributi`** è l’unica a registrare gli invii.
-- **I responsabili** cambiano `stato` dalla [pagina di revisione](#revisionare-i-contributi) e `nota_interna` da Supabase Studio.
+- **I responsabili** cambiano `stato` dalla [Regia](regia.md) e `nota_interna` da Supabase Studio.
 
-Quando cambi il testo del consenso in `fotografa.html`, aggiungi la nuova versione a `testi_consenso` con una migrazione. Il collaudo confronta il testo `2026-12-28-serie` con la pagina.
+Quando cambi le condizioni in `fotografa.html`, aggiungi una versione a `testi_consenso` con una migrazione. Il collaudo confronta ciascun testo con la pagina e con la regola sugli scatti riservati collegata nell’informativa. La colonna `foto.consenso` identifica le condizioni della serie. Per sapere quali usi sono ammessi controlla anche `foto.ruolo` e `contributi.solo_verifica`.
 
-Per cancellare un contributo con foto, rimuovi gli eventuali utilizzi dal gioco, da `contributi-usati.json` e da `utilizzi`, nell’ordine. Rimuovi i file associati da R2, compreso un eventuale `confronti/<codice>.jpg`, poi elimina la riga da `contributi` per cancellare anche i dati in `foto`. Per cancellare anche l’account intervieni in **Authentication → Users** dopo le foto. Le eventuali segnalazioni testuali che non hai cancellato perdono il collegamento al profilo. Se il contributo compariva nell’atlante, genera di nuovo i conteggi.
+Per cancellare un contributo con foto, rimuovi gli eventuali utilizzi dal gioco, da `contributi-usati.json` e da `utilizzi`, nell’ordine. Rimuovi i file associati da R2, compreso un eventuale `confronti/<codice>.jpg`, poi elimina la riga da `contributi` per cancellare anche i dati in `foto`. Per cancellare anche l’account intervieni in **Authentication → Users** dopo le foto. Le eventuali segnalazioni testuali che non hai cancellato perdono il collegamento al profilo. La mappa rilegge i [conteggi aggiornati](#aggiornare-la-copertura-dellatlante) all’apertura. Se il contributo compariva anche nel vecchio riepilogo statico, aggiorna quel file.
 
 Per un rilievo applica la procedura all’intero gruppo. Cerca tutte le righe in `foto` filtrando per `contributo`. Elimina le chiavi definitive di ciascuna foto, anche se `caricata_il` è vuota: sono due, oppure una sola quando `byte_revisione` è vuoto (`chiave_originale` e `chiave_revisione` coincidono). Elimina anche gli eventuali file temporanei sotto `in-arrivo/<ID foto>/`. Per cancellare una sessione ancora aperta, imposta prima `respinto` e attendi la scadenza degli URL di caricamento e delle richieste già in corso. Il record della sessione conserva i percorsi finché la cancellazione dei file non è completata.
 
@@ -39,7 +40,13 @@ Per un rilievo applica la procedura all’intero gruppo. Cerca tutte le righe in
 
 La funzione sposta le foto da `in-arrivo/` alle altre due cartelle dopo averle verificate. Le regole sono in [r2/cors.json](../r2/cors.json) e [r2/scadenze.json](../r2/scadenze.json).
 
-## Come funziona l’invio
+## Segnalazioni dal gioco
+
+Dal menu **Pausa → Segnala un problema** il giocatore può inviare senza account il testo, il punto di osservazione e la cattura. `POST /functions/v1/contributi/segnalazione` registra la scheda e il JPEG fino a 240 kB nella stessa transazione e restituisce il codice di conferma. Si applicano i limiti degli ospiti. Un nuovo tentativo con lo stesso ID restituisce il codice già assegnato. Se il gioco non riesce a catturare la scena, invia il testo e il punto di osservazione con il percorso di solo testo.
+
+La Regia mostra la cattura accanto al testo e al link **Nel gioco**. Solo i revisori possono leggerla con `POST /functions/v1/contributi/revisione/cattura`. Per cancellarla basta cancellare la scheda. Prima di pubblicare il sito applica `20261230210000_segnalazioni_gioco.sql` e distribuisci la funzione `contributi`.
+
+## Invii del vecchio modulo
 
 Il codice è in [supabase/functions/contributi](../supabase/functions/contributi). Il browser sceglie l’identificativo della scheda, così può ripetere un invio interrotto senza creare doppioni.
 
@@ -52,21 +59,46 @@ Le foto richiedono un account. I limiti nelle 24 ore sono 20 schede per account,
 
 Degli ospiti si conserva un’impronta con chiave della rete di provenienza. Ogni ora il database elimina le impronte più vecchie di un giorno e le schede singole rimaste `in_attesa` da più di due.
 
-Durante l’accesso, il browser conserva il testo della segnalazione in `sessionStorage`, nella stessa scheda. **Torna alla scheda** recupera i campi e rimuove la bozza. Chiudere la scheda la elimina. Le bozze delle foto sono un’altra cosa: stanno in IndexedDB, per sette giorni, e le gestisce `fotografa.html`.
+Le bozze di testo del vecchio modulo restano nella scheda del browser fino alla chiusura. Da **I miei contributi**, **Recupera la vecchia bozza di testo** permette di scaricarla. Le bozze delle foto si conservano in IndexedDB per sette giorni.
 
 La scheda di una serie conserva luogo, modo, riferimento dell’atlante, eventuale ID EUBUCCO, misura e consenso. Ogni foto conserva il credito che aveva l’autore al momento dell’invio, anche se poi cambia il profilo.
 
+### Condizioni dell’invio
+
+Le condizioni si accettano una volta per account, con una casella inizialmente vuota che vale «per questo invio e per i prossimi». La tabella `accettazioni` conserva la versione e la data. Negli invii successivi, anche da un altro dispositivo, al posto della casella c’è una riga che ricorda di inviare solo foto proprie e permette di rileggere il testo. La casella torna quando la versione cambia o se l’accettazione non si è salvata. Le passeggiate riservate hanno un testo diverso e si accettano a parte.
+
+Il primo tentativo salva la versione nella bozza insieme a `started`. La ripresa riusa quella versione, anche per gli altri gruppi della stessa bozza. Una bozza già in invio senza versione mantiene `2026-12-28-serie`. Il database rifiuta il cambio di condizioni a parità di serie.
+
+| Versione | Uso delle foto |
+|---|---|
+| `2027-01-01-serie` | Tutte le foto sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.it). Ogni ottavo scatto ha ancora ruolo `verifica`, per controllare il risultato, ma il ruolo non ne limita gli usi. |
+| `2026-12-30-serie` | Per gli invii già iniziati. Le foto con ruolo `rilievo` sono condivise con [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/legalcode.it). Ogni ottavo scatto ha ruolo `verifica` e resta privato. |
+| `2026-12-30-verifica` | Intera passeggiata riservata al confronto privato. Richiede `solo_verifica: true` e modalità `strada`. |
+| `2026-12-28-serie` e precedenti | Restano valide le condizioni originarie. Nessuna estensione retroattiva a CC0. |
+
+Per la futura pubblicazione nell’app seleziona solo foto approvate con `solo_verifica` falso e versione `2027-01-01-serie`, oppure `2026-12-30-serie` con ruolo `rilievo`. Prima della pubblicazione prepara una copia senza metadati incorporati, controlla i diritti di terzi e oscura volti e targhe. Originali e copie per la revisione restano privati. [Informativa](../privacy.html#cc0)
+
+Per distribuire la modifica applica le migrazioni del [catalogo](../supabase/migrations/20261230160000_catalogo_foto.sql) e delle [condizioni](../supabase/migrations/20261230170000_consenso_foto.sql), poi aggiorna la funzione Edge `contributi` prima del sito. L’accettazione unica richiede `20270101090000_consenso_unico.sql`, da applicare anche prima del prossimo backup, che include la nuova tabella. Le condizioni del 1º gennaio 2027 richiedono `20270101100000_consenso_tutte_le_foto.sql` e poi la funzione `contributi`, prima del sito.
+
 ### Serie fotografiche
 
-La pagina `fotografa.html` apre la mappa in zona Loreto o, se il permesso è già concesso, vicino al telefono. Con `?riferimento=` si apre su un luogo o un settore dell’atlante, con `?view=` sul punto di una vista del gioco. In ambra ci sono i palazzi a cui mancano foto. Ogni serie parte con il `riferimento` del luogo che contiene l’edificio scelto, altrimenti del settore, così entra nei [conteggi dell’atlante](#aggiornare-la-copertura-dellatlante). Richiede l’accesso per l’invio. Il ritorno da `account.html?foto` ripristina la bozza. Si entra con un codice email o, se abilitato, Google. Il primo invio crea il profilo con lo pseudonimo proposto. Il consenso `2026-12-28-serie` copre le foto proprie di chi ha almeno 18 anni, la revisione privata, le misure e la pubblicazione di modelli e texture derivati. È una scelta per il prototipo che va verificata prima dell’apertura al pubblico.
+La pagina `fotografa.html` apre la mappa in zona Loreto o, se il permesso è già concesso, vicino al telefono. Con `?riferimento=` si apre su un luogo o un settore dell’atlante, con `?view=` sul punto di una vista del gioco. La legenda indica se le viste di base sono presenti, mancanti o da censire. Le sagome colorate hanno un riferimento al singolo edificio. I pallini mostrano la copertura di luoghi e isolati, comprese le posizioni indicative. Il tratteggio arancione indica le vie richieste dalla Regia. Ogni serie parte con il `riferimento` del luogo che contiene l’edificio scelto, altrimenti del settore, così entra nei [conteggi dell’atlante](#aggiornare-la-copertura-dellatlante). Richiede l’accesso per l’invio. Il ritorno da `account.html?foto` ripristina la bozza. Si entra con un codice email o, se abilitato, Google. Il primo invio crea il profilo con lo pseudonimo proposto. Il primo invio richiede anche di accettare le [condizioni](#condizioni-dellinvio).
 
 **Galleria** ordina per ora locale EXIF. Separa giornate diverse, intervalli oltre 3 minuti, spostamenti oltre 45 m e immagini prive di orario. Usa il fuso dello scatto solo quando è specificato. Non usa la data di modifica del file né il GPS del telefono per le foto importate. Se mancano coordinate utili, si indica un edificio per il gruppo e **Stesso palazzo per tutte** lo assegna agli altri gruppi senza luogo. Lo ZIP locale ha lo stesso formato di quello per i revisori.
 
-**Palazzo** e **Strada** propongono lo scatto automatico dopo il primo scatto manuale con segnale GPS sufficiente. **Rilievo** si sblocca dopo tre serie Palazzo complete inviate dallo stesso browser con quell’account. Per 20–60 scatti di un dettaglio offre una stima della sovrapposizione se sono note posizione e direzione, e una misura facoltativa. Il browser chiede la camera posteriore e lo zoom 1× quando può controllarlo. L’orientamento relativo da solo dà l’inclinazione. Il GPS viene spento alla chiusura della fotocamera, all’uscita dalla pagina o se il permesso è negato. Un errore passeggero non lo ferma.
+**Fotografa** tiene aperta la fotocamera per più scatti manuali. Ogni foto entra subito nella bozza. Dopo il salvataggio si aggiornano il contatore e la miniatura e si può scattare di nuovo. **Fine** torna alla bozza, **Scatta ancora** riprende la stessa serie. A 60 foto la fotocamera si chiude da sola.
+
+Le scorciatoie delle vie richieste spostano la mappa. Il browser chiede la camera posteriore e lo zoom 1× quando può controllarlo. Per ogni scatto legge di nuovo posizione e orientamento. L’orientamento relativo da solo dà l’inclinazione. Il GPS viene spento alla chiusura della fotocamera, all’uscita dalla pagina o se il permesso è negato. Un errore passeggero non lo ferma.
+
+Il formato usa `libera` per gli scatti ordinari dalla fotocamera e `strada` con `solo_verifica: true` per [Seconda passeggiata](regia.md#una-passeggiata-per-il-confronto) e le bozze già riservate. Con `?verifica=<sagoma>` la mappa si centra sul palazzo senza assegnarlo alla serie. La bozza conserva in `walk` l’ID del palazzo di partenza. Ogni link recupera solo le sue bozze. Senza link si ritrovano le bozze ordinarie e quelle precedenti. Da **Account → Torna alle foto** si può riprendere anche una verifica interrotta. La galleria è esclusa dalla seconda passeggiata.
+
+La destinazione della serie si conserva nella bozza, nello ZIP e nell’invio. Gli scatti riservati servono al confronto privato con il gioco e restano fuori dalle misure dei muri e dai conteggi pubblici della copertura. Dopo l’approvazione la Regia conserva le impronte delle copie di revisione. Gli scatti restano nell’archivio privato e non generano usi nel gioco o email di pubblicazione.
 
 La bozza locale contiene al massimo 60 foto e 600 MB in totale. Senza account si ritrova anche in una nuova scheda dello stesso browser, se non è già aperta altrove. Il browser prepara gli scatti uno per volta. Per mostrare l’elenco usa miniature con lato lungo fino a 320 pixel, conservate solo nella bozza locale in IndexedDB. Per le foto della galleria l’invio comprende l’originale e la copia di revisione fino a 4096 pixel, per gli scatti dal vivo un solo file. Il conto dei byte si riferisce ai file da inviare.
 
-**Solo con il Wi-Fi** compare quando il browser indica il tipo di connessione. L’app lo controlla prima dei trasferimenti. Un trasferimento già iniziato può finire su un’altra rete. Finché resta aperta, la pagina segue il progresso. Se la chiudi, riaprila e premi **Riprendi invio**. La bozza con invio iniziato mantiene la sequenza e il consenso iniziali.
+Le serie partono in ordine. All’interno di una serie il sito invia fino a tre scatti dal vivo in parallelo, oppure due foto della galleria con originali e copie insieme. La barra conta le foto confermate dal servizio in tutta la bozza, anche quando le risposte arrivano fuori ordine. **Solo con il Wi-Fi** compare quando il browser indica il tipo di connessione. L’app lo controlla prima dei trasferimenti. Un trasferimento già iniziato può finire su un’altra rete.
+
+Durante la preparazione dalla galleria e l’invio, la pagina chiede al browser di tenere acceso lo schermo finché è visibile. Il telefono può rifiutare la richiesta o sospendere la pagina quando lo blocchi. Se la connessione si interrompe durante la sospensione, al ritorno la pagina riprova una volta con gli stessi identificativi e chiede nuovi indirizzi per i file ancora da inviare. Se chiudi la pagina o il problema persiste, premi **Riprendi invio** nello stesso browser. La bozza mantiene la sequenza e il consenso iniziali.
 
 #### Registrazione e archivio
 
@@ -74,34 +106,35 @@ I percorsi seguenti sono richieste POST sotto `/functions/v1/contributi` con acc
 
 | Percorso | Dati e risposta |
 |---|---|
-| `/rilievo` | Registra `id`, `luogo`, `credito`, `consenso`, eventuali `descrizione`, `riferimento`, `misure`, `lacune` e `condizioni`, e l’elenco `foto`. `riferimento` è un identificativo pubblico dell’atlante (`^[a-z0-9_-]{1,140}$`). Il percorso nuovo richiede `consenso: "2026-12-28-serie"` e `modo` pari a `libera`, `palazzo`, `strada`, `galleria` o `rilievo`; `edificio` è facoltativo e contiene l’ID EUBUCCO della sagoma. In ogni foto di una serie `byte_revisione` si può omettere, ma solo con `formato: "jpg"`: il file è uno solo. Per le pagine già aperte sono ancora accettati i due file e il percorso manuale con `consenso: "2026-12-28-rilievi"`, da 2 a 60 scatti e almeno un ruolo per tipo. Ripetere l’ID restituisce il progresso del gruppo già registrato. |
+| `/rilievo` | Registra `id`, `luogo`, `credito`, `consenso`, eventuali `descrizione`, `riferimento`, `misure`, `lacune` e `condizioni`, e l’elenco `foto`. `riferimento` è un identificativo pubblico dell’atlante (`^[a-z0-9_-]{1,140}$`). Le serie richiedono la versione delle [condizioni](#condizioni-dellinvio) e `modo` pari a `libera`, `palazzo`, `strada`, `galleria` o `rilievo`; `edificio` è facoltativo e contiene l’ID EUBUCCO della sagoma. In ogni foto di una serie `byte_revisione` si può omettere, ma solo con `formato: "jpg"`: il file è uno solo. Per le pagine già aperte sono ancora accettati i due file e il percorso manuale con `consenso: "2026-12-28-rilievi"`, da 2 a 60 scatti e almeno un ruolo per tipo. Ripetere l’ID restituisce il progresso del gruppo già registrato. |
 | `/rilievo/stato` | Con `id` restituisce il codice, lo stato e l’elenco ordinato delle foto, ciascuna con `id`, `ordine`, `ruolo` e `caricata_il`. |
 | `/rilievo/carica` | Con `id` e `foto_id` restituisce lo stato e, per uno scatto ancora da archiviare, gli URL firmati di caricamento: `caricamenti.originale` e, se la foto ha due file, `caricamenti.revisione`. |
 | `/rilievo/conferma` | Con gli stessi identificativi verifica e archivia un solo scatto, poi restituisce il progresso aggiornato. Dopo l’ultimo scatto la scheda passa a `ricevuto`. |
 | `/revisione` | Solo revisori. Con `id` di una foto e `versione` (`revisione` o `originale`) restituisce un URL di lettura di cinque minuti e, per le serie, i metadati. |
-| `/revisione/elenco` | Solo revisori, altrimenti 403. Con `stati` (predefinito `ricevuto` e `in_revisione`; ammessi anche `approvato` e `respinto`) e `prima_di` (data ISO) restituisce 50 schede per pagina, dalla più recente: `contributi`, `altri` e `archivio` (`byte` usati e `limite`). Ogni scheda ha `id`, `codice`, `tipo`, `stato`, `luogo`, `descrizione`, `fonte`, `riferimento`, `modo`, `edificio`, `vista`, `a_piedi`, `creato_il`, `credito`, `foto` (gli ID archiviati, in ordine) e `usate`, il numero di foto usate nel gioco. Per ricevere la pagina successiva passa a `prima_di` il `creato_il` dell’ultima scheda. Non include email, ID dell’autore e nota interna. Per una serie `foto` resta vuoto finché non è completa. |
+| `/revisione/elenco` | Solo revisori, altrimenti 403. Con `stati` (predefinito `ricevuto` e `in_revisione`; ammessi anche `approvato` e `respinto`) e `prima_di` (data ISO) restituisce 50 schede per pagina, dalla più recente: `contributi`, `altri` e `archivio` (`byte` usati e `limite`). Ogni scheda ha `id`, `codice`, `tipo`, `stato`, `luogo`, `descrizione`, `fonte`, `riferimento`, `modo`, `edificio`, `solo_verifica`, `vista`, `a_piedi`, `creato_il`, `credito`, `foto` (gli ID archiviati, in ordine) e `usate`, il numero di foto usate nel gioco. Per ricevere la pagina successiva passa a `prima_di` il `creato_il` dell’ultima scheda. Non include email, ID dell’autore e nota interna. Per una serie `foto` resta vuoto finché non è completa. |
 | `/revisione/stato` | Solo revisori. Con `id` della scheda e `stato` (`ricevuto`, `in_revisione`, `approvato` o `respinto`) restituisce `id` e `stato`. Risponde 409 se la scheda attende ancora le foto e 404 se non esiste. |
 
 Ogni file ha un massimo di 30 MB. Originali e copie di revisione contano insieme nel limite di 600 MB per gruppo; un file unico conta una volta sola. Il rilievo manuale, ancora accettato per le pagine già aperte, mantiene il tetto di tre rilievi e 600 MB nelle 24 ore per account, oltre al limite complessivo preesistente di venti schede. Le serie nuove ammettono fino a 60 invii e 2 GB nelle 24 ore per account. Le quote si riservano alla registrazione. R2 riceve richieste firmate per il tipo e la lunghezza esatti e il servizio ricontrolla i byte prima di copiare i file. Se una copia si interrompe, i file della bozza permettono di riprendere con gli stessi identificativi. Gli scatti già confermati vengono saltati.
 
 Il tetto complessivo dell’archivio è di 50 GB e conta tutte le foto registrate, comprese quelle ancora in arrivo, con originali e copie. `registra_rilievo` e `registra_contributo` rifiutano una nuova foto che lo supererebbe: la risposta è 503 con `errore: "L’archivio delle foto è pieno per ora. La bozza resta su questo dispositivo."`. Le schede di solo testo e la ripresa di un invio già registrato non sono toccate. Il tetto è nella funzione SQL `limite_archivio()`: per cambiarlo ricrea la funzione con una nuova migrazione, in una riga. Il database serializza le registrazioni con foto, così due invii insieme non superano il tetto. I byte contano finché esiste la riga in `foto`: cancella i file in R2 insieme alla scheda, come descritto sopra.
 
-Ogni scatto della serie può includere `scattata_il` (data), `istante` (data e ora ISO con fuso), `latitudine`, `longitudine`, `gps_precisione`, `gps_origine`, `direzione`, `nord` e `inclinazione` in gradi da −90 a 90. Le coordinate richiedono origine e coppia completa; la precisione richiede le coordinate. La funzione rifiuta metadati fuori intervallo e assegna il ruolo `verifica` a ogni ottavo scatto, `rilievo` agli altri. Il browser deve inviare già quei ruoli e il server li ricontrolla.
+Ogni scatto della serie può includere `scattata_il` (data), `istante` (data e ora ISO con fuso), `latitudine`, `longitudine`, `gps_precisione`, `gps_origine`, `direzione`, `nord` e `inclinazione` in gradi da −90 a 90. Le coordinate richiedono origine e coppia completa, e la precisione richiede le coordinate. Per una serie ordinaria il browser invia il ruolo `verifica` a ogni ottavo scatto e `rilievo` agli altri. Una serie `strada` con `solo_verifica: true` invia tutti gli scatti con il ruolo `verifica`. Il servizio e il database controllano i ruoli e rifiutano le sequenze incompatibili con la scelta. La scelta rimane associata all’ID della serie anche se il browser ripete la registrazione.
 
-La revisione privata di una serie restituisce, insieme all’URL temporaneo della foto, un oggetto `metadati` con i dati della serie e dello scatto. Per il consenso `2026-12-28-serie`, `metadati.serie.scatti` contiene gli UUID di tutte le foto della stessa serie, in ordine di scatto. Il campo è disponibile solo a un revisore autenticato quando tutta la serie è archiviata; i metadati includono coordinate e restano privati. Il percorso attuale conserva gli originali. Una loro eliminazione futura richiede prima una copia derivata verificata e una procedura che la registri. La raccolta non cancella originali in automatico.
+La revisione privata di una serie restituisce, insieme all’URL temporaneo della foto, un oggetto `metadati` con i dati della serie e dello scatto. Per tutte le versioni delle serie fotografiche, `metadati.serie` contiene `solo_verifica` e `scatti`, gli UUID di tutte le foto della stessa serie in ordine di scatto. I metadati includono coordinate e sono disponibili solo a un revisore autenticato quando tutta la serie è archiviata. La raccolta conserva gli originali. Una loro eliminazione futura richiede prima una copia derivata verificata e una procedura che la registri.
+
+Il supporto per le passeggiate riservate richiede la migrazione `20261230120000_passeggiata_verifica.sql` e l’aggiornamento delle [condizioni](#condizioni-dellinvio), della funzione `contributi` e della Regia. Prima di distribuire i link controlla sul sito pubblicato che appaia **Verifica privata**. La versione precedente del sito ignora il parametro.
 
 La ripresa è disponibile per sette giorni dalla registrazione. La pulizia oraria elimina dopo otto giorni i rilievi incompleti che non hanno raggiunto il passaggio in archivio. Per gli altri filtra `rilievo = true`, `stato = in_attesa` e `creato_il < now() - interval '8 days'`, poi applica periodicamente la procedura di cancellazione. Questo filtro include anche i casi in cui una copia si è interrotta prima della conferma.
 
 ## Revisionare i contributi
 
-Si fa da `account.html?revisione`, anche dal telefono. Supabase Studio serve solo per abilitare i revisori e per la nota interna.
+Si fa dalla [Regia](regia.md), con `npm run regia`. Supabase Studio serve solo per abilitare i revisori e per la nota interna.
 
 1. **Abilita il revisore.** In Supabase Studio apri **Authentication → Users** e copia l’ID dell’account Cosenza3d. Nel **Table Editor** aggiungi una riga in `revisori` con quell’ID nel campo `utente`. Rimuovi la riga per bloccare il rilascio di nuovi link all’account. Chi non è abilitato legge «Questo account non è abilitato alla revisione.»
-2. **Apri l’elenco.** Accedi con l’account abilitato. Ogni scheda mostra luogo, tipo o modo, data, codice, stato, credito, descrizione e numero di foto, con i link **Vedi nel gioco** e **Vedi nell’atlante** quando ci sono. **Da rivedere** elenca i contributi `ricevuto` e `in_revisione`, dal più recente. **Tutti** aggiunge approvati e respinti. **Carica altri** ne mostra altri 50. In alto, «Archivio» dice quanto spazio occupano le foto rispetto al tetto di 50 GB e diventa rosso oltre l’80%.
-3. **Guarda le foto.** **Apri** mostra le copie JPEG una per volta, con **Indietro** e **Avanti**. Il sito scarica solo la foto che stai guardando e libera la precedente. **Scarica originale** salva il file con i metadati ricevuti. Per una serie di **Fotografa la città** c’è anche **Scarica serie in ZIP**, con i JPEG e `serie.json` con le coordinate disponibili. Lo ZIP esclude originali, profilo, crediti e link firmati. Conservalo in privato e oscura volti e targhe prima della [lettura assistita](serie.md). Ogni lettura usa un link firmato di cinque minuti che il sito non mostra e non conserva. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
-4. **Cambia lo stato.** **In revisione**, **Approva** e **Respingi** aggiornano la scheda senza ricaricare l’elenco. **Respingi** chiede conferma. Chi ha inviato legge lo stato e i conteggi in **I miei contributi**. Una scheda con il caricamento incompleto non compare: compare quando arriva l’ultima foto.
-5. **Quando il contributo entra nel gioco** aggiungilo all’elenco dei [contributi usati](#avvisare-chi-ha-contribuito): lo stato e le righe di `utilizzi` si aggiornano da soli. Se il contributo è respinto il job lo segnala e non scrive a nessuno. Per i crediti usa `foto.credito`, salvato al momento dell’invio.
-6. **In Studio** cerca il `codice` in `contributi` per scrivere osservazioni in `nota_interna`.
+2. **Collega la Regia.** Nella sezione **Foto** scrivi l’email dell’account abilitato e il codice ricevuto. Compaiono uno alla volta gli invii `ricevuto` e `in_revisione`, dal più recente, con luogo, modo, data, codice, credito e descrizione. **Nel gioco** apre la vista collegata, **Originale** scarica il file con i metadati ricevuti.
+3. **Approva o respingi.** Approvando, la Regia scarica le copie di revisione in una cartella privata e legge i muri. Chi ha inviato vede stato e conteggi in **I miei contributi**. Una scheda con il caricamento incompleto compare quando arriva l’ultima foto. Ogni file si legge con un link firmato di cinque minuti che la Regia non mostra e non conserva. [URL firmati R2](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)
+4. **Quando il contributo entra nel gioco** la Regia lo aggiunge all’elenco dei [contributi usati](#avvisare-chi-ha-contribuito). Fallo a mano se la modifica nasce altrove: lo stato e le righe di `utilizzi` si aggiornano da soli. Se il contributo è respinto il job lo segnala e non scrive a nessuno. Per i crediti usa `foto.credito`, salvato al momento dell’invio.
+5. **In Studio** cerca il `codice` in `contributi` per scrivere osservazioni in `nota_interna`.
 
 Per un rilievo ricevuto le foto compaiono in ordine di scatto. Tieni da parte quelle con ruolo `verifica` per confrontare il risultato finale. Misure, lacune e condizioni d’uso dei rilievi manuali già inviati stanno nella riga di `contributi`. L’elenco dei contributi usati registra un utilizzo per ogni foto di rilievo e per ogni elemento indicato. Le foto di verifica restano fuori.
 
@@ -128,26 +161,23 @@ Nella PR che usa il contributo:
      --file <confronto.jpg> --content-type image/jpeg --jurisdiction eu --remote
    ```
 
-Dopo la pubblicazione il job **avvisa** aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
+Dopo la pubblicazione il job **avvisa** del [workflow di pubblicazione](../AGENTS.md#pubblicazione) aspetta che l’elenco sia online e chiama la funzione `avvisi`. La funzione segna il contributo come approvato, registra gli utilizzi, spedisce e cancella il confronto. Legge i dati solo dall’elenco pubblicato: chi la chiama non può scegliere testo o destinatario, e la risposta contiene solo codici.
 
 - **Una sola email per contributo**, anche se in seguito viene usato altrove. Non riceve nulla chi ha disattivato gli avvisi nel profilo o ha scritto da ospite.
-- **Se manca il confronto o l’invio non riesce** il job fallisce e **Controlla la raccolta** riprova ogni sei ore.
+- **Se manca il confronto o l’invio non riesce** il job fallisce e **Controlla la raccolta** riprova ogni sei ore. I log del job sono pubblici e non riportano i codici: per vederli esegui `node scripts/raccolta/avvisa.mjs` in locale, con `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`.
 - **Se il collegamento cade dopo l’invio del testo** la riga in `avvisi` resta `in_invio` e non riparte, perché l’email potrebbe essere arrivata. Controlla la posta inviata. Per ripetere l’invio cancella la riga.
 
 ## Aggiornare la copertura dell’atlante
 
-Dopo la revisione, esegui questa richiesta nel **SQL Editor** di Supabase Studio. Copia il valore JSON della cella `conteggi` in un file nella cartella `.cache/`.
+La [Regia](regia.md#classificare-le-viste) salva l’approvazione, il soggetto e le viste nella stessa operazione. **Fotografa la città** e la graduatoria delle vie leggono i conteggi pubblici da `catalogo_raccolta()` e li uniscono al catalogo web. Alla lettura successiva si vedono anche correzioni, revoche e cancellazioni. Non occorre pubblicare di nuovo il sito.
 
-```sql
-select public.copertura_raccolta() as conteggi;
-```
+La chiave è la sagoma scelta in Regia, altrimenti un luogo o un settore riconosciuto nell’atlante. Una serie senza un riferimento riconosciuto resta nel catalogo privato finché si individua il soggetto. Le viste assegnate al solo settore aggiornano il totale della zona. Le posizioni indicative restano da verificare. Ogni foto entra una volta sola. Sono escluse le passeggiate di verifica, le singole foto di verifica e gli invii in attesa o respinti.
 
-```sh
-npm run riferimenti -- --importa-raccolta .cache/copertura-raccolta.json
-git diff -- docs/riferimenti/atlante/raccolta.json
-```
+La risposta pubblica contiene solo chiavi della mappa e conteggi per vista, per esempio `{"settore-d1":{"frontale":2,"incerta":1}}`. La funzione `approva_catalogo` richiede un account revisore e controlla che le viste corrispondano agli scatti archiviati della serie. La classificazione per foto resta privata. Per pubblicare immagini nell’app servirà preparare e controllare copie pubbliche delle sole foto idonee secondo le [condizioni dell’invio](#condizioni-dellinvio).
 
-La funzione conta le foto verificate in archivio e approvate da un revisore. Restituisce coppie come `"duomo_facciata": 2`. L’importazione ammette soltanto identificativi pubblici dell’atlante e numeri interi positivi. Conserva in Git il riepilogo `raccolta.json`. La build lo pubblica nelle schede dei luoghi e dei settori. Il riepilogo non contiene file, URL, profili, contatti, coordinate o metadati degli invii. Le conte per frontale e scorcio continuano a usare i riferimenti pubblici classificati. Ripeti l’esportazione dopo correzioni di stato o cancellazioni.
+Per attivare il catalogo applica [la migrazione](../supabase/migrations/20261230160000_catalogo_foto.sql) prima di aggiornare la Regia e il sito. Alla prima apertura della Regia collegata, gli invii già approvati vengono registrati come `incerta` senza dedurre le viste dall’ordine. La funzione Edge `contributi` già inoltra i nuovi campi dell’elenco di revisione.
+
+Senza servizio la mappa usa le fonti web e gli eventuali vecchi conteggi di `docs/riferimenti/atlante/raccolta.json`. Questi totali non classificati lasciano invariati i colori. Quando la lettura riesce, il riepilogo in linea sostituisce per intero quello statico, anche quando è vuoto.
 
 ## Provare in locale
 
@@ -231,6 +261,25 @@ Per ricreare tutto da zero servono un account Supabase e uno Cloudflare.
    ```
 7. Per gli [avvisi](#avvisare-chi-ha-contribuito) salva allo stesso modo i segreti `SITO_URL`, cioè l’indirizzo pubblico del sito con la barra finale, `SMTP_UTENTE` e `SMTP_PASSWORD`, una password per app dedicata. La funzione usa `smtp.gmail.com` sulla porta 465, perché [Supabase blocca la 25 e la 587](https://supabase.com/docs/guides/functions/limits). Per un altro servizio aggiungi `SMTP_SERVER` e `SMTP_PORTA`.
 
+### Consultare account e contributi
+
+Dalla radice del progetto, usa la CLI Supabase 3.8.0 già autenticata con accesso al database di Cosenza3d. Ogni comando esegue una sola query in produzione, in sola lettura, e restituisce il risultato JSON in `rows`.
+
+```sh
+node scripts/raccolta/consulta.mjs
+node scripts/raccolta/consulta.mjs account
+node scripts/raccolta/consulta.mjs account 00000000-0000-4000-8000-000000000001
+node scripts/raccolta/consulta.mjs contributi
+node scripts/raccolta/consulta.mjs contributi C3D-1234ABCD
+node scripts/raccolta/consulta.mjs contributi 00000000-0000-4000-8000-000000000001
+```
+
+- Il riepilogo conta le registrazioni non anonime degli account ancora presenti e indica quante sono confermate. Lo stato `in_attesa` indica un invio incompleto.
+- `account` elenca fino a 50 account dal più recente, con ID, pseudonimo quando presente, date di registrazione e conferma e numero di contributi inviati. Con un UUID cerca il singolo account.
+- `contributi` elenca fino a 50 schede dalla più recente, anche in attesa, con tipo, stato e numero di foto archiviate per scheda. Con un UUID filtra per autore. Con un codice `C3D-…` cerca la singola scheda e ne include la descrizione.
+
+Per aprire le foto e rivedere le schede usa la [Regia](regia.md#che-cosa-fai-tu).
+
 ## Limiti del piano gratuito
 
 I progetti Supabase gratuiti possono essere sospesi dopo una settimana di inattività. Quando la raccolta è attiva, un [controllo automatico](apertura.md#6-controllo-automatico) la interroga ogni sei ore. La raccolta usa un’esportazione propria per avere una copia recuperabile anche sul piano gratuito. [Copie di sicurezza Supabase](https://supabase.com/docs/guides/platform/backups) · [Prezzi R2](https://developers.cloudflare.com/r2/pricing/)
@@ -252,13 +301,27 @@ PGSERVICE=cosenza-ripristino pg_restore --exit-on-error --single-transaction \
   --data-only --no-owner --no-acl --dbname=postgres /percorso/backup/raccolta-AAAA-MM-GG.dump
 ```
 
-Controlla profili, schede, conteggi, identità e revisori. Nell’ambiente recuperato riconfigura SMTP e OAuth, collega la copia del bucket e prova un nuovo accesso e la lettura di una foto. Chi aveva una sessione deve accedere di nuovo. Abbiamo verificato il ripristino del database su un secondo stack locale con account, foto e utilizzi fittizi. [Guida Supabase al ripristino](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+Per una copia cifrata `.dump.gpg` usa invece Bash sul computer del backup. Verifica prima l’intero file e poi passa il dump a `pg_restore`. Su un altro computer sostituisci il corpo della funzione con `gpg --decrypt "$file"` e inserisci la chiave conservata separatamente alla richiesta di GnuPG.
+
+```bash
+set -eo pipefail
+file=/percorso/backup/database/raccolta-AAAA-MM-GG-043000.dump.gpg
+decifra() {
+  gpg --batch --pinentry-mode loopback --no-symkey-cache --passphrase-fd 3 --decrypt "$file" \
+    3< <(systemd-creds decrypt --user --name=cosenza3d-backup ~/.config/cosenza3d/backup.cred -)
+}
+decifra | pg_restore --exit-on-error --file=/dev/null
+decifra | PGSERVICE=cosenza-ripristino pg_restore --exit-on-error --single-transaction \
+  --data-only --no-owner --no-acl --dbname=postgres
+```
+
+Riapplica le cancellazioni prima di riattivare il servizio. Controlla profili, schede, conteggi, identità e revisori. Nell’ambiente recuperato riconfigura SMTP e OAuth, collega la copia del bucket e prova un nuovo accesso e la lettura di una foto. Chi aveva una sessione deve accedere di nuovo. Abbiamo verificato il ripristino del database su un secondo stack locale con account, foto e utilizzi fittizi. [Guida Supabase al ripristino](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
 
 ## Attivare la raccolta sul sito pubblico
 
 ### Informativa e conservazione
 
-La build pubblica usa il modulo scaricabile finché le variabili Vite della raccolta sono assenti. Quando la raccolta è online, **Segnala** e **Accedi** rimandano all’informativa di Carlo Lucibello e al contatto per esercitare i diritti. Segnalazioni, foto e relativi metadati si conservano a tempo indeterminato, finché servono al progetto o finché chi li ha inviati non ne chiede la cancellazione. [Procedura di cancellazione](#che-cosa-contiene-il-database)
+Senza le variabili Vite della raccolta, **Fotografa la città** prepara uno ZIP locale. Con la raccolta online, **Fotografa** e **Accedi** rimandano all’informativa di Carlo Lucibello e al contatto per esercitare i diritti. Le foto, le segnalazioni già ricevute e i relativi metadati si conservano a tempo indeterminato, finché servono al progetto o finché chi li ha inviati non ne chiede la cancellazione. [Procedura di cancellazione](#che-cosa-contiene-il-database)
 
 Prima di attivare il servizio, completa il testo nelle variabili della build con le condizioni effettive.
 
@@ -274,15 +337,15 @@ Vite richiede queste informazioni e un indirizzo API HTTPS per una raccolta onli
 ### Accesso e pubblicazione
 
 1. In Supabase Auth configura un servizio SMTP per le email di accesso. Copia il [modello del codice](../supabase/templates/codice.html) in **Confirm sign up** e **Magic link** e prova entrambi gli invii. Il modulo accetta codici numerici da 6 a 10 cifre. [SMTP personalizzato](https://supabase.com/docs/guides/auth/auth-smtp) · [Accesso con codice](https://supabase.com/docs/guides/auth/auth-email-passwordless)
-2. Crea un client OAuth web con Google e un’app con Facebook Login. Nei due servizi registra `https://<codice-progetto>.supabase.co/auth/v1/callback`. In **Authentication → Providers** attiva ciascun provider con il suo ID e segreto. In **URL Configuration** aggiungi gli indirizzi HTTPS completi di `account.html`, `account.html?revisione` e `account.html?foto` del sito e dell’ambiente di prova. [Procedura per Google e Facebook](apertura.md#google-e-facebook) Usa `VITE_SUPABASE_PROVIDERS=google,facebook` quando entrambi sono attivi. [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook)
+2. Crea un client OAuth web con Google e un’app con Facebook Login. Nei due servizi registra `https://<codice-progetto>.supabase.co/auth/v1/callback`. In **Authentication → Providers** attiva ciascun provider con il suo ID e segreto. In **URL Configuration** aggiungi gli indirizzi HTTPS completi di `account.html` e `account.html?foto` del sito e dell’ambiente di prova. [Procedura per Google e Facebook](apertura.md#google-e-facebook) Usa `VITE_SUPABASE_PROVIDERS=google,facebook` quando entrambi sono attivi. [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) · [Facebook](https://supabase.com/docs/guides/auth/social-sign-in/auth-facebook)
 3. Esegui il collaudo con un’origine HTTPS di prova e abilita quella origine nel CORS del bucket di prova. Applica le [migrazioni e la funzione](#servizi-online) nell’ambiente usato per il collaudo.
-4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di GitHub. Esegui **Pubblica Cosenza3d** da `main`. Il workflow mostra il link al codice in **Contribuisci** quando il repository sorgente è pubblico.
+4. Dopo il collaudo, imposta `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, i provider attivi e le quattro variabili dell’informativa nelle **Actions variables** di `cosenza3d-play`, poi [ripubblica](../AGENTS.md#pubblicazione). Indirizzo e chiave vanno anche nelle variabili di questo repository, per la Regia.
 
 ### Collaudo su Android, iPhone e servizi online
 
 Usa Chrome su un Android fisico e Safari su un iPhone fisico. Annota modello, versione del sistema e del browser, esito e codice delle sole schede fittizie.
 
-1. Apri **Contribuisci**, scegli un luogo e tocca **Segnala un errore**. Scrivi un testo, accedi con il codice ricevuto per email e controlla che luogo e testo tornino nella scheda. Ripeti l’accesso con ciascun provider social abilitato.
+1. Apri **Fotografa la città**, scegli un luogo e prepara una serie. Accedi con il codice ricevuto per email e controlla che le foto e la scelta dell’edificio tornino nella bozza. Ripeti l’accesso con ciascun provider social abilitato.
 2. Apri **Fotografa la città**. Prova la fotocamera e la selezione di immagini dalla libreria, nega la posizione, ruota lo schermo e invia una serie. Prova anche un file non supportato e controlla che l’errore permetta di scegliere un altro file.
 3. Interrompi la connessione durante un invio e riprova dalla stessa scheda. Controlla il codice e verifica in **I miei contributi** che esista una sola proposta.
 4. Sul bucket di prova verifica che gli scatti dal vivo arrivino come un solo file senza metadati e quelli dalla galleria come originale e copia. Controlla che il caricamento con lo stesso URL venga rifiutato dopo 15 minuti e che il link di lettura del revisore scada dopo 5. Riprova dal sito per ottenerne di nuovi. Tieni i link temporanei fuori dalle catture e dai rapporti. Elimina i dati di prova al termine.

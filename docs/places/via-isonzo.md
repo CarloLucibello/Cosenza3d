@@ -43,7 +43,7 @@ La posizione della fotocamera si ricava dagli spigoli dei palazzi, noti dalle sa
 | Ex clinica | gronda, spigolo est, marcapiani e finestre | circa 0,4 m sulle quote del palazzo di fronte | (−461, −657), azimut 20° |
 | Agosto, raddrizzata | 6 spigoli | circa 1 m in orizzontale, quote incerte | (−585, −620), azimut 59° |
 
-Le prime tre pose sono nel [manifesto dei confronti](../riferimenti/confronti/issue-61.json). Per ripeterle: `npm run confronti -- isonzo-ovest isonzo-inps isonzo-clinica`. Per una strada nuova usa lo [strumento per le facciate](../facciate.md), che fa gli stessi conti e conserva le decisioni.
+Le prime tre pose sono nel [manifesto dei confronti](../riferimenti/confronti/issue-61.json). Per ripeterle: `npm run confronti -- isonzo-ovest isonzo-inps isonzo-clinica`. I muri generici letti dalle foto si controllano nella [Regia](../regia.md).
 
 La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carreggiata di 9-9,5 m con sosta sui due lati, marciapiede sud di circa 3 m. Il gioco usa 9,2 m, con l'asse spostato di 1 m verso sud rispetto a OpenStreetMap. Prima la carreggiata era di 5,1 m.
 
@@ -67,6 +67,12 @@ La stessa vista dà la sezione della strada: marciapiede nord di circa 2 m, carr
 | Angolo con via Monte Santo `4cda…` | Nulla | Tutto, con piani e volumi dal LiDAR |
 
 I due angoli a est di via Monte Santo verso il Corso restano quelli di [Corso sud](corso-mazzini-sud.md) e [Corso centro](corso-mazzini-centro.md).
+
+## Il portico dell’ex INPS
+
+Le viste del [Corriere della Calabria di maggio 2026](../riferimenti/indice.md#via-isonzo) e della Gazzetta del Sud di ottobre 2023 mostrano la stessa sequenza. Fra i primi due pilastri c’è una finestra con davanzale e serranda scura. Seguono i portoni di legno a doghe verticali. Il bordo scuro in alto e la fascia a metà dell’architrave raccolgono le colature, più lunghe in corrispondenza dei giunti.
+
+Nel [modello](../../src/isonzo/inps.ts) il passo dei corsi dei pilastri è di circa 52 cm. Quello delle stecche delle serrande e dei filari di mattoni è di 7,5 cm. Sono stime anche la larghezza dei portoni (2,1 m), la profondità degli imbotti centrali (31 cm) e l’altezza delle finestre sopra il portico (1,96 m). I materiali sono disegnati nel gioco. Le foto di stampa servono solo per leggere proporzioni, tinte e disposizione. Sul telefono restano i colori, la finestra e le due fasce scure del portico. Sul computer si vedono anche le doghe, le stecche delle tapparelle e i traversi dei vetri. Lo spessore dei pilastri e la quota del cornicione restano quelli del modello precedente. La vista di scorcio tende a nascondere la parte bassa delle finestre.
 
 ## Dove si trova l’ex clinica
 
@@ -101,9 +107,17 @@ Le pose sono stimate a vista. Anche le misure degli arredi sono indicative. Il p
 
 La luce rossa altera i colori delle foto. Le tinte diurne sono stimate e la stufa è spenta. I [vetri e le insegne](../../src/isonzo/vetrine.ts) sono disegnati nel gioco. Gli interni sono piatti e le scritte che non si leggono sono omesse. Nello scatto tenuto da parte per la verifica si ritrovano la porta fra i due vasi e lo zerbino. La prospettiva e i riflessi sul vetro restano approssimativi.
 
+Nel contributo `C3D-15467C16` si vedono i fili di lampadine rosse del Foor Nada, le luci dietro il bancone e l’ingresso del Flora. Nel gioco le 36 lampadine seguono i cavi e si accendono al calare del sole. Il riflesso sullo smalto dei tavolini e sulle lastre sotto l’ombrellone è stimato. L’ottavo scatto resta riservato alla verifica.
+
 Le tre coppie mostrano il gioco prima (a sinistra) e dopo (a destra), guardando prima il locale, poi la scala e infine l’aiuola.
 
 ![Piazzetta dei Due Leoni prima e dopo, dalle stesse inquadrature](../volo/via-isonzo/piazzetta.jpg)
+
+La stessa piazzetta alle 21, vista da sotto l’ombrellone.
+
+| Prima | Dopo |
+|---|---|
+| ![La vetrina e i tavolini al buio](../volo/via-isonzo/luci-prima.jpg) | ![Le lampadine sul filo, il bancone e il riflesso rosso sulle lastre](../volo/via-isonzo/luci-dopo.jpg) |
 
 ## Costo
 
@@ -125,7 +139,7 @@ La tabella riporta il costo all’integrazione iniziale di via Isonzo. Il volo �
 
 - I ponteggi sull'ex INPS e la recinzione di cantiere, visti nel 2026, sono temporanei e non ci sono.
 - Il bugnato ha solo i giunti orizzontali. I timpani sopra le finestre sono cornici piatte. Le ringhiere curve della clinica sono dritte.
-- I mattoni dell'ex INPS non hanno corsi leggibili.
+- Il passo dei mattoni dell’ex INPS è uniforme. La foto mostra variazioni e rappezzi.
 - Le chiome generiche hanno foglie più grandi del vero da vicino.
 - Mancano condizionatori, piante sui balconi, graffiti, cartelli e grate del palazzo ocra. → [#72](https://github.com/CarloLucibello/Cosenza3d/issues/72)
 - Riguardano tutto il gioco: auto semplificate, asfalto uniforme e azzurrino, riflesso caldo sotto i balconi.

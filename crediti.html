@@ -14,12 +14,28 @@
   <header class="site-header">
     <div class="shell site-nav">
       <a class="brand" href="./index.html?sito" aria-label="Cosenza3d, home"><img src="./drone.svg" width="38" height="38" alt=""><span>Cosenza<b>3d</b></span></a>
-      <nav aria-label="Navigazione del sito"><a href="./gioca.html">Gioca</a><a href="./contribuisci.html">Contribuisci</a><a data-account-link href="./account.html" hidden>Accedi</a></nav>
+      <nav aria-label="Navigazione del sito"><a href="./gioca.html">Gioca</a><a href="./fotografa.html">Fotografa</a><a data-account-link href="./account.html" hidden>Accedi</a></nav>
     </div>
   </header>
   <main id="main" class="shell section credits-page">
-    <header class="page-heading"><div><h1>Fonti e crediti</h1><p>Cosenza3d usa dati aperti, immagini libere e software libero. Qui trovi da dove viene ogni cosa e con quale licenza. L’elenco tecnico file per file è in <a href="./data/README.txt">data/README.txt</a>.</p></div></header>
-    <nav class="credit-index" aria-label="Gruppi di fonti"><a href="#rilievi">Rilievi e terreno</a><a href="#edifici">Edifici</a><a href="#strade">Strade e fiumi</a><a href="#ortofoto">Ortofoto</a><a href="#materiali">Materiali</a><a href="#fotografie">Fotografie</a><a href="#software">Software</a></nav>
+    <header class="page-heading"><div><h1>Fonti e crediti</h1><p>Cosenza3d è un progetto di <a href="https://carlolucibello.github.io/">Carlo Lucibello</a>. Usa dati aperti, immagini libere e software libero. Qui trovi da dove viene ogni cosa e con quale licenza. L’elenco tecnico file per file è in <a href="./data/README.txt">data/README.txt</a>.</p></div></header>
+    <nav class="credit-index" aria-label="Sezioni della pagina"><a href="#modello">Usare il modello</a><a href="#rilievi">Rilievi e terreno</a><a href="#edifici">Edifici</a><a href="#strade">Strade e fiumi</a><a href="#ortofoto">Ortofoto</a><a href="#materiali">Materiali</a><a href="#fotografie">Fotografie</a><a href="#software">Software</a></nav>
+
+    <section class="credit-group" id="modello" aria-labelledby="modello-titolo">
+      <h2 id="modello-titolo">Usare il modello</h2>
+      <p>Il modello 3D della città, cioè le geometrie, le facciate e le texture create dal progetto, è a disposizione di tutti nel <a href="https://github.com/CarloLucibello/Cosenza3d">repository su GitHub</a>, con licenza <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Puoi usarlo, modificarlo e distribuirlo, anche a fini commerciali.</p>
+      <ul class="credit-list">
+        <li>
+          <strong>Cita Cosenza3d</strong>
+          <span>La licenza lo richiede. Aggiungi un link al sito e alla licenza, e di’ se hai modificato il modello. Per esempio «Modello 3D: Cosenza3d di Carlo Lucibello, https://www.cosenza3d.it/, CC BY 4.0».</span>
+        </li>
+        <li>
+          <strong>Raccontaci che cosa ne fai</strong>
+          <span>Non è obbligatorio, ma se usi il modello in un software ci fa piacere saperlo. Scrivi a <a href="mailto:cosenza3d@gmail.com">cosenza3d@gmail.com</a> o apri una <a href="https://github.com/CarloLucibello/cosenza3d-play/issues">issue su GitHub</a>.</span>
+        </li>
+      </ul>
+      <p>I dati, le foto e le texture di altri autori mantengono le licenze indicate qui sotto, anche dentro il modello. Cita anche loro.</p>
+    </section>
 
     <section class="credit-group" id="rilievi" aria-labelledby="rilievi-titolo">
       <h2 id="rilievi-titolo">Rilievi e terreno</h2>
@@ -33,19 +49,33 @@
         <li>
           <strong><a href="https://doi.org/10.13127/tinitaly/1.1">TINITALY 1.1</a></strong>
           <span>Tarquini S., Isola I., Favalli M., Battistini A., Dotta G. (2023), Istituto Nazionale di Geofisica e Vulcanologia (INGV).</span>
-          <small><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Ritaglio e ricampionamento per i rilievi lontani.</small>
+          <small><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Ritaglio e ricampionamento per i rilievi lontani e per le montagne all’orizzonte, semplificate in una maglia di triangoli.</small>
+        </li>
+        <li>
+          <strong><a href="https://registry.opendata.aws/sentinel-2-l2a-cogs/">Sentinel-2</a></strong>
+          <span>Contiene dati Copernicus Sentinel modificati, 2022–2026. Danno i colori di boschi, campi e creste oltre la valle.</span>
+          <small><a href="https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice">Uso libero con attribuzione</a> · Mediana delle riprese di maggio e inizio giugno senza nuvole, con i colori accordati a quelli del gioco.</small>
         </li>
       </ul>
     </section>
 
     <section class="credit-group" id="edifici" aria-labelledby="edifici-titolo">
       <h2 id="edifici-titolo">Edifici</h2>
-      <p>Le sagome delle case vengono da EUBUCCO. Altezze e tetti sono letti sul rilievo laser. Epoca, colori e finestre di ogni casa sono una ricostruzione del progetto.</p>
+      <p>Le sagome delle case vengono soprattutto da EUBUCCO. Dove il rilievo laser mostra gli edifici, ne ricaviamo altezze e tetti. Per le costruzioni successive usiamo ortofoto, dati di OpenStreetMap e stime. Epoca, colori e finestre sono una ricostruzione del progetto.</p>
       <ul class="credit-list">
         <li>
           <strong><a href="https://docs.eubucco.com/latest/license/">EUBUCCO v0.2</a>, Calabria</strong>
           <span>Sagome, uso, anno di costruzione e piani degli edifici.</span>
           <small><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Sagome riproiettate e semplificate. Dove il rilievo non le conferma, o dove le case sono cambiate dopo, le abbiamo corrette confrontandole con le ortofoto del 2025.</small>
+        </li>
+        <li>
+          <strong>Cartografia catastale</strong>
+          <span>© Agenzia delle Entrate. Usiamo la <a href="https://agenziaentrate.gov.it/portale/schede/fabbricatiterreni/consultazione-cartografia-catastale/servizio-consultazione-cartografia">mappa dei fabbricati</a> e le <a href="https://agenziaentrate.gov.it/portale/download-massivo-cartografia-catastale">particelle</a> per controllare le sagome del gioco.</span>
+          <small><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Confronto in pianta. Una particella può comprendere più edifici.</small>
+        </li>
+        <li>
+          <strong><a href="https://monestiroli.it/071-2/">Planetario Giovan Battista Amico</a></strong>
+          <span>Studio Monestiroli. Altezza, disegni e fotografie di riferimento per la ricostruzione.</span>
         </li>
         <li>
           <strong><a href="https://www.istat.it/notizia/basi-territoriali-e-variabili-censuarie/">Censimento ISTAT 2011</a></strong>
@@ -62,20 +92,25 @@
       <ul class="credit-list">
         <li>
           <strong><a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></strong>
-          <span>© OpenStreetMap contributors. Estratti Overpass del 26, 27 e 29 dicembre 2026.</span>
+          <span>© OpenStreetMap contributors. Estratti Overpass del 26, 27, 29 e 30 dicembre 2026.</span>
           <small><a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · Strade riproiettate, con larghezze stimate. Livello dei fiumi, briglie, muri di sponda e quote dei ponti sono misurati sul rilievo laser.</small>
+        </li>
+        <li>
+          <strong><a href="https://www.anncsu.gov.it/">Stradario e numeri civici ANNCSU</a></strong>
+          <span>Agenzia delle Entrate e Istat, Archivio nazionale dei numeri civici e delle strade urbane, dati del 1° dicembre 2026.</span>
+          <small><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Usato per correggere alcuni nomi di vie, per aggiungere le vie che mancano e per gli indirizzi sulla mappa del gioco.</small>
         </li>
       </ul>
     </section>
 
     <section class="credit-group" id="ortofoto" aria-labelledby="ortofoto-titolo">
       <h2 id="ortofoto-titolo">Ortofoto</h2>
-      <p>Dalla fotografia aerea del 2024 abbiamo ricavato i colori dei tetti, la posizione di circa 61.000 alberi, i tipi di suolo e le file di stalli. Nel gioco usiamo i dati ricavati dall’ortofoto.</p>
+      <p>Dalla fotografia aerea del 2024 abbiamo ricavato i colori dei tetti, la posizione di circa 61.000 alberi, i tipi di suolo, le file di stalli e, oltre l’area esplorabile, campi, boschi e tinte del terreno. Nel gioco usiamo i dati ricavati dall’ortofoto.</p>
       <ul class="credit-list">
         <li>
           <strong><a href="https://geoportale.agea.gov.it/">Ortofoto AGEA 2024</a></strong>
           <span>© AGEA. Voli del 23 e 29 giugno 2024.</span>
-          <small><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Alberi e auto riconosciuti con SAM 3.1. Le classi del suolo sono una lettura dell’immagine, non una copia.</small>
+          <small><a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · Alberi e auto riconosciuti con SAM 3.1. Le classi e le tinte del suolo sono una lettura dell’immagine, non una copia.</small>
         </li>
       </ul>
     </section>
@@ -99,12 +134,77 @@
 
     <section class="credit-group" id="fotografie" aria-labelledby="fotografie-titolo">
       <h2 id="fotografie-titolo">Fotografie</h2>
-      <p>Le fotografie di Cosenza servono soprattutto a confrontare il gioco con la città. Ogni foto di riferimento è elencata, con autore, data e licenza, nella <a href="./contribuisci.html#mappa">mappa dei riferimenti</a>. Solo i campioni qui sotto diventano texture, con le stesse licenze delle foto.</p>
+      <p>Le fotografie di Cosenza servono soprattutto a confrontare il gioco con la città. Le schede dei luoghi in <a href="./fotografa.html">Fotografa la città</a> riportano le fonti e le licenze disponibili. I campioni qui sotto diventano texture con le stesse licenze delle foto.</p>
       <ul class="credit-list">
         <li>
           <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_09.jpg">Duomo di Santa Maria Assunta</a></strong>
           <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
           <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Campione della pietra della facciata, ritagliato e raddrizzato, per il timpano del Duomo. La tavola derivata ha la stessa licenza.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_01.jpg">Portale del Duomo</a></strong>
+          <span>Sailko, 15 febbraio 2023, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Conci della facciata e riquadri del portone centrale. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza,_duomo,_esterno,_facciata_del_xiii_secolo,_portale_02_capitelli.jpg">Duomo, capitelli del portale di destra</a></strong>
+          <span>Sailko, 15 febbraio 2023, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Capitelli e fascia d’acanto dei tre portali. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza_-_Duomo_di_Santa_Maria_Assunta_-_01.jpg">Duomo, testata verso Corso Telesio</a></strong>
+          <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Muro in pietrame della sacrestia, del coro e del muro alto. Tasselli ricomposti in una tavola che si ripete.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_chiesa,_esterno,_01.jpg">Santa Maria delle Vergini, chiesa</a></strong>
+          <span>Sailko, 15 febbraio 2023, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Portale barocco e battenti intagliati. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_del_cortile_della_chiesa_01.jpg">Santa Maria delle Vergini, portale sulla strada</a></strong>
+          <span>Sailko, 15 febbraio 2023, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Fasce a ovoli e a foglie. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza,_santa_maria_delle_vergini,_1515-1516_ca.,_convento,_esterno,_portale_in_stile_catalano_01.jpg">Santa Maria delle Vergini, portale catalano</a></strong>
+          <span>Sailko, 15 febbraio 2023, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Ghiera, imposte e stemma. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Francesco_d'Assisi_-_01.jpg">San Francesco d’Assisi, facciata</a></strong>
+          <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Trabeazione in arenaria e cornice della finestra. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File%3ACosenza_-_Chiesa_di_San_Domenico_-_07.jpg">San Domenico, rosone</a></strong>
+          <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Fune, colonnine e corona di tondi del rosone. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Domenico_-_06.jpg">San Domenico, portale</a></strong>
+          <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Ghiera, piedritti e battenti intagliati del portale interno. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza_-_Teatro_Comunale.jpg">Teatro Alfonso Rendano</a></strong>
+          <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Stemma, mascheroni e rosoni della facciata. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Carlo_Bilotti.jpg">Piazza Carlo Bilotti</a></strong>
+          <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Lastre e cubetti della piazza e rivestimento in ceramica sul lato ovest. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Municipio_-_panoramio_%284%29.jpg">Municipio di Rende</a></strong>
+          <span>Salvatore Migliari, 25 settembre 2011, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> · Lastre della facciata. Ritaglio, rettifica e correzione di luce e colore.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Carlo_Borromeo_%28Rende%29.jpg">San Carlo Borromeo a Rende</a></strong>
+          <span>Fernando Santopaolo, foto caricata il 16 aprile 2016, Wikimedia Commons.</span>
+          <small>Dominio pubblico · Travertino e fasce grigioverdi del portico. Ritaglio, rettifica e correzione di luce e colore.</small>
         </li>
         <li>
           <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza_-_Piazza_Kennedy_-_2.jpg">Piazza Kennedy</a></strong>
@@ -117,15 +217,39 @@
           <small><a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · Intonaco della casa grigia sul Lungocrati de Seta: cinque campioni ritagliati, raddrizzati e ricomposti.</small>
         </li>
         <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_%28Cosenza%29_05.jpg">Chiesa di San Francesco di Paola, 05</a></strong>
+          <span>Superchilum, 1 maggio 2022, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Porta e lunetta. Rettifica e correzione della luce. La tavola derivata ha la stessa licenza.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_01.jpg">Chiesa di San Gaetano, 01</a>, <a href="https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_02.jpg">02</a> e <a href="https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Gaetano,_Cosenza_04.jpg">04</a></strong>
+          <span>Superchilum, 1 maggio 2022, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Portale, porta, mosaico, muri scrostati e cartello. Ritaglio, rettifica e correzione della luce. La tavola derivata ha la stessa licenza.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_36.jpg">Castello Normanno-Svevo, 36</a>, <a href="https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_120.jpg">120</a> e <a href="https://commons.wikimedia.org/wiki/File:Castello_Normanno-Svevo_Cosenza_138.jpg">138</a></strong>
+          <span>Superchilum, 1 maggio 2022, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Fronte nord, muri della corte e ruderi del Castello. Ritaglio, rettifica e correzione di luce e colore. Le tavole derivate hanno la stessa licenza.</small>
+        </li>
+        <li>
+          <strong><a href="https://commons.wikimedia.org/wiki/File:Cosenza_-_Castello_Normanno-Svevo_-_2.jpg">Castello Normanno-Svevo (Cosenza)</a></strong>
+          <span>Benjamin Smith, 8 marzo 2026, Wikimedia Commons.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Due facce della torre ottagonale. Ritaglio, rettifica e correzione di luce e colore. La tavola derivata ha la stessa licenza.</small>
+        </li>
+        <li>
           <strong>Colori di alcuni muri</strong>
-          <span>Foto di Pianopera, Sailko e Benjamin Smith su Wikimedia Commons. L’elenco è in <code>scripts/colori_muri.json</code>, nel codice del progetto.</span>
-          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · Dalle foto leggiamo solo il colore, non l’immagine.</small>
+          <span>Foto di Pianopera, Sailko, Benjamin Smith, Superchilum, M&amp;A, Sharon Hahn Darlin e Salvatore Migliari su Wikimedia Commons, tre foto di QuiCosenza e una di gianclaudio curia su Flickr. L’elenco è in <code>scripts/colori_muri.json</code>, nel codice del progetto. Le tinte degli altri muri sono stime, basate sulle frequenze contate nelle foto del catalogo.</span>
+          <small><a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a> e <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a> · Dalle foto leggiamo solo il colore, non l’immagine.</small>
         </li>
         <li>
           <strong>Facciate del centro storico</strong>
           <span>Abbiamo identificato <a href="https://www.agenziademanio.it/export/sites/demanio/download/documentigare_2019_2/190614_DRC_Lotto-6_SK_CSD0003_Fascicolo-Immobiliare-.pdf">Palazzo Valdesi</a> con il fascicolo dell’Agenzia del Demanio e
             <a href="https://catalogo.beniculturali.it/detail/ArchitecturalOrLandscapeHeritage/1800006677CS">San Gaetano</a> con il Catalogo generale dei Beni Culturali.</span>
-          <small>Trovi gli autori e le licenze delle foto nell’<a href="./contribuisci.html">atlante fotografico</a>.</small>
+          <small>Trovi gli autori e le licenze delle foto nelle schede di <a href="./fotografa.html">Fotografa la città</a>.</small>
+        </li>
+        <li>
+          <strong>Corso Mazzini all’angolo con via Adige</strong>
+          <span>Abbiamo ricostruito le facciate, le insegne e i dehors dalle foto del 31 dicembre 2026. Per completare il nome di Vanity Pizza abbiamo consultato l’<a href="https://failp.it/wp-content/uploads/2026/06/Buoni-Pasto-domande-frequenti-sul-servizio.pdf">elenco dei locali convenzionati pubblicato dalla FAILP</a>.</span>
         </li>
         <li>
           <strong>Foto di chi contribuisce</strong>
@@ -136,7 +260,7 @@
 
     <section class="credit-group" id="software" aria-labelledby="software-titolo">
       <h2 id="software-titolo">Software</h2>
-      <p>Il codice di Cosenza3d è distribuito con <a href="./LICENSE">licenza MIT</a>. Il sito usa questi componenti liberi.</p>
+      <p>Il codice di Cosenza3d è distribuito con <a href="./LICENSE">licenza MIT</a>. Il modello della città ha <a href="#modello">licenza CC BY 4.0</a>. Il sito usa questi componenti liberi.</p>
       <ul class="credit-list">
         <li>
           <strong><a href="https://threejs.org/">Three.js</a></strong>
@@ -165,7 +289,7 @@
       </ul>
     </section>
   </main>
-  <footer class="site-footer"><div class="shell"><a class="brand" href="./index.html?sito"><img src="./drone.svg" width="30" height="30" alt="">Cosenza<b>3d</b></a><a href="./crediti.html" aria-current="page">Fonti e crediti</a><span>Ricostruzione indipendente di Cosenza</span></div></footer>
+  <footer class="site-footer"><div class="shell"><a class="brand" href="./index.html?sito"><img src="./drone.svg" width="30" height="30" alt="">Cosenza<b>3d</b></a><a href="./crediti.html" aria-current="page">Fonti e crediti</a><span>Un progetto indipendente di <a href="https://carlolucibello.github.io/">Carlo Lucibello</a></span></div></footer>
   <script type="module" src="/src/site/link-account.ts"></script>
   <script type="module" src="/src/site/schermo-intero.ts"></script>
 </body>

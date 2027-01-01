@@ -1,6 +1,6 @@
 # Chiesa di San Francesco di Paola e fabbricati annessi
 
-Modulo in `src/places/san-francesco-paola/` (ingresso `src/places/san-francesco-paola.place.ts`, modello in `model.ts`).
+Modulo in `src/places/san-francesco-paola/` (ingresso `src/places/san-francesco-paola.place.ts`): chiesa, campanile e case verso il fiume in `chiesa.ts`, convento in `model.ts`.
 
 ## Fonti
 
@@ -13,26 +13,37 @@ Foto usate come riferimento visivo (copie in `.cache/claude/san-francesco-paola/
 | [Centro storico Fiume Crati](https://commons.wikimedia.org/wiki/File:Centro_storico_Fiume_Crati_-_panoramio.jpg) | Salvatore Migliari | CC BY 3.0 | volumi, falde, altezze relative |
 | [Archivio di Stato 01](https://commons.wikimedia.org/wiki/File:Archivio_di_Stato_(Cosenza)_01.jpg), [02](https://commons.wikimedia.org/wiki/File:Archivio_di_Stato_(Cosenza)_02.jpg) | Superchilum | CC BY-SA 4.0 | muro d'ingresso, SS. Salvatore |
 | [Portale](https://commons.wikimedia.org/wiki/File:Chiesa_di_San_Francesco_di_Paola_(Cosenza)_05.jpg) | Superchilum, 2022 | CC BY-SA 4.0 | intagli e lunetta |
+| [Fianco dal fiume](https://commons.wikimedia.org/wiki/File:Cosenza_-_Chiesa_di_San_Francesco_di_Paola.jpg) | Benjamin Smith, 2026 | CC BY-SA 4.0 | campanile, navata, cappella |
 | [Facciata](https://commons.wikimedia.org/wiki/File:Cosenza,_san_francesco_di_paola,_esterno,_facciata_01.jpg) | Sailko, 2023 | CC BY-SA 4.0 | proporzioni dell’ingresso |
 | Schede ICCD [chiesa](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14411791), [chiesa](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14412089), [convento](https://sigecweb.beniculturali.it/sigec/item/print/ICCD14472187) | MiC, catalogo generale | non verificata | impianto, storia, foto d'epoca |
 | Ortofoto AGEA 2012 (Geoportale Nazionale), EUBUCCO | vedi banco comune | | posizioni in pianta |
 
 Per il [Santissimo Salvatore](#chiesa-del-santissimo-salvatore) si usano anche le foto del vicolo, del fronte e del portale.
 
-## Misure
+## Pose e misure
+
+[Cinque foto](../verifica-fronti/isolati/san-francesco-paola.json) sono misurate insieme: spigoli dalle sagome, soglia a 244,85 m dal terreno, gronda della navata a 262,5 m dal LiDAR. Scarti medi fra 1,4 e 5 px su 1.280.
+
+| Foto | Posa | Verifica |
+|---|---|---|
+| `…archivio-di-stato…`, dalla strada (coppia `paola-facciata`) | incerta di 0,63 m | la gronda del Salvatore dista 0,53 m dal LiDAR, che lì si legge a ±0,5 m: appena oltre la soglia |
+| `…cosenza-05`, portale | 0,21 m | nessun punto indipendente |
+| `…di-paola-jpg` e `…cosenza-01`, dal fiume | 8 e 2 m lungo lo sguardo, da 100 e 210 m di distanza | gronda della navata entro 4 px in altezza |
+| `…facciata-01-jpg` di Sailko | cade dentro la casa di fronte: la foto è raddrizzata e non ha una camera semplice | usata solo per leggere la facciata |
+
+La facciata misura 13,4–13,5 m contro i 13,31 della sagoma. Le quattro quote annotate distano dal gioco al massimo 0,21 m. Prima la trabeazione dorica era 1 m più alta.
 
 | Grandezza | Valore | Origine |
 |---|---|---|
-| Campanile, pianta | 5,4 × 5,8 m, x 80–85,4, z −321,6…−315,8 | EUBUCCO `-3`, confermata dalla foto dal ponte |
-| Campanile, croce | circa 29 m dalla base | stimata dalla foto d'epoca della facciata e dalla foto dal ponte |
-| Facciata | 14 m, coronamento piano a circa 20 m | larghezza EUBUCCO, altezza stimata dalle proporzioni |
-| Navata | gronda 16 m, colmo 19 m circa | stimata |
-| Quote assolute | tutte alzate di 4,8 m (campanile, navata, ali e annessi) | LiDAR: scarto mediano 0,0 m, medio 1,7 m |
-| Corpo nord, ali dell'Archivio | gronde fra quota 254 e 258 m | stimate adattando una prospettiva alla foto panoramica (errore di pochi pixel sui punti noti) |
-| Pianta degli annessi | | misurata su ortofoto ed EUBUCCO |
-| Portale principale | luce modellata 2,5 m, cornice esterna 3,2 m, altezza porta 4,1 m | stima dalla foto frontale di Sailko |
+| Primo e secondo ordine, parapetto | trabeazioni a 252,02 e 262,64 m, sommità 265,8 m | foto |
+| Portale | 2,60 × 4,75 m | foto frontale |
+| Campanile | 5,2 × 6,3 m, cornici a 252,1 e 259,9 m, cella 262,2–267,2 m, cupola 268,9–271,4 m, croce a 275,2 m | sagoma e foto, cupola anche dal LiDAR |
+| Navata | gronda 262,5 e 261,6 m, colmo 265 m, fino a Z −351,2 | LiDAR |
+| Cappella, casa a gradoni, casa bassa, blocco nord | quote dalle foto, piante da LiDAR ed EUBUCCO | la casa bassa manca in EUBUCCO |
+| Muro sul fiume e ciglio della strada | 242,5–244,1 m | LiDAR: la griglia del terreno a 5 m arrotonda il ciglio fino a 4 m |
+| Sporgenze di cornici e lesene, retro, lato est | | stimati |
 
-Il campanile coincide con la sagoma `-3`: la facciata guarda a sud, il campanile è al suo angolo ovest (schede ICCD e foto concordano). Gli 8,8 m di EUBUCCO sono errati.
+Le ante e l’affresco della lunetta sono la foto `chiesa-di-san-francesco-di-paola-cosenza-05` raddrizzata, solo su computer. [Ricetta](../../scripts/materiali/portali.mjs)
 
 ## Sostituzioni
 
@@ -40,13 +51,11 @@ Il campanile coincide con la sagoma `-3`: la facciata guarda a sud, il campanile
 
 ## Limiti
 
-- Dettagli scultorei (portali, capitelli, statua, scritta CHARITAS, affreschi) ridotti a volumi e nicchie.
-- La posa `paola-ante` mostra i pannelli delle due ante e i piccoli rosoni metallici. Il disegno della lunetta e gli intagli figurati sono ridotti a motivi geometrici.
-- Forometria di ali, corpo nord e fianco ovest indicativa. Fronte est poco documentato.
-- Chiostro a portici suggerito con archi ciechi scuri. La terrazza a nord degli annessi, fuori dalle sagome sostituite, non è modellata.
-- Il sagrato è lasciato al terreno e alla strada del gioco. Ci sono solo pochi gradini sotto il campanile.
-- La foto panoramica non ha dati di ripresa: la vista di confronto corrispondente è approssimata.
-- Provato nel gioco (build di produzione, Chrome su MacBook Pro M1): modulo caricato, edifici sostituiti, test di volo e di tocco emulato superati. Nessuna prova su telefono.
+- Le vetrate, l’iscrizione della lapide e la statuetta nella nicchia del campanile sono generiche.
+- Fronte est e finestre del convento restano indicativi. Il chiostro ha archi ciechi scuri.
+- Mancano i lampioni in ferro battuto davanti alla chiesa e gli alberi sotto il muro.
+- La striscia di strada lungo il muro ha un asfalto liscio, senza le crepe di quello accanto.
+- Nessuna prova su telefono reale.
 
 ## Viste
 

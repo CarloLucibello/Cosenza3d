@@ -1,0 +1,251 @@
+{
+  "id": "piazza-bruzi",
+  "controllo": ["piazza-bruzi-2024-b"],
+  "foto": [
+    {
+      "id": "piazza-bruzi-2024-a",
+      "sha256": "ff820dc278bc68837f49cf3ec515983b6f7d056e195b8532308f2a2c4f3977d3",
+      "size": [960, 1161],
+      "posa": {  },
+      "camera": { "pose": [-206.94, 234.49, -445.27, 165.72, 10.45], "fov": 59.03, "roll": 1.1 }
+    },
+    {
+      "id": "palazzo-bruzi-storico",
+      "sha256": "241945c60563eb8a44b2d098808da1064a1cdb0e81c75bed2722ed5eeb21682a",
+      "size": [960, 734],
+      "posa": {  },
+      "camera": { "pose": [-205.44, 233.95, -469.21, 183.45, 9.19], "fov": 26.79, "roll": -1.38 }
+    },
+    {
+      "id": "comune-bruzi-panoramio",
+      "sha256": "bfe6f7dd8f66f0e1dc978752caef551422289d562029df163dd38fadd24bd843",
+      "size": [960, 720],
+      "posa": {  },
+      "camera": { "pose": [-258.03, 234.11, -466.93, 138.61, 6.87], "fov": 24, "roll": 1.94 }
+    }
+  ],
+  "muri": { "fronte": { "da": [-201, -416.7], "a": [-228.8, -407.1] }, "portici": { "da": [-196, -442.9], "a": [-183.4, -406.6] }, "bruno": { "sagoma": "2099c1cfd3744094-0:5", "lato": 1 } },
+  "punti": [
+    {
+      "nome": "cornice a sinistra",
+      "muro": "fronte",
+      "s": "inizio",
+      "y": "cornice",
+      "pixel": { "piazza-bruzi-2024-a": [529.5, 151], "palazzo-bruzi-storico": [259.5, 61.5], "comune-bruzi-panoramio": [280, 127] }
+    },
+    { "nome": "cornice a destra", "muro": "fronte", "s": "fine", "y": "cornice", "pixel": { "palazzo-bruzi-storico": [935, 140], "comune-bruzi-panoramio": [940, 77] } },
+    {
+      "nome": "fondo lastre a sinistra",
+      "muro": "fronte",
+      "s": "inizio",
+      "y": "lastre",
+      "pixel": { "piazza-bruzi-2024-a": [525, 654], "palazzo-bruzi-storico": [258.5, 509], "comune-bruzi-panoramio": [260.5, 475] }
+    },
+    { "nome": "suolo a sinistra", "muro": "fronte", "s": "inizio", "y": "suolo", "pixel": { "palazzo-bruzi-storico": [258.5, 657], "comune-bruzi-panoramio": [254.5, 590] } },
+    {
+      "nome": "loggia alto sinistra",
+      "muro": "fronte",
+      "s": "log0",
+      "y": "logTop",
+      "pixel": { "piazza-bruzi-2024-a": [682, 242.5], "palazzo-bruzi-storico": [388, 147], "comune-bruzi-panoramio": [371, 179.5] }
+    },
+    {
+      "nome": "loggia basso sinistra",
+      "muro": "fronte",
+      "s": "log0",
+      "y": "logBot",
+      "pixel": { "piazza-bruzi-2024-a": [682.5, 401.5], "palazzo-bruzi-storico": [390, 288], "comune-bruzi-panoramio": [365, 297] }
+    },
+    { "nome": "loggia alto destra", "muro": "fronte", "s": "log1", "y": "logTop", "pixel": { "palazzo-bruzi-storico": [843, 191.5], "comune-bruzi-panoramio": [817, 152] } },
+    { "nome": "loggia basso destra", "muro": "fronte", "s": "log1", "y": "logBot", "pixel": { "palazzo-bruzi-storico": [849, 316.5], "comune-bruzi-panoramio": [815, 283] } },
+    { "nome": "sfiato 1", "muro": "fronte", "s": "v1", "y": "vent", "pixel": { "piazza-bruzi-2024-a": [764.5, 207], "palazzo-bruzi-storico": [456, 118.5], "comune-bruzi-panoramio": [427.5, 145.5] } },
+    { "nome": "sfiato 2", "muro": "fronte", "s": "v2", "y": "vent", "pixel": { "piazza-bruzi-2024-a": [827.5, 211], "palazzo-bruzi-storico": [506, 124], "comune-bruzi-panoramio": [470.5, 142.5] } },
+    { "nome": "sfiato 3", "muro": "fronte", "s": "v3", "y": "vent", "pixel": { "piazza-bruzi-2024-a": [889.5, 215], "palazzo-bruzi-storico": [556, 129.5], "comune-bruzi-panoramio": [514.5, 139.5] } },
+    { "nome": "sfiato 4", "muro": "fronte", "s": "v4", "y": "vent", "pixel": { "piazza-bruzi-2024-a": [951, 219], "palazzo-bruzi-storico": [604.5, 134.5], "comune-bruzi-panoramio": [559.5, 136.5] } },
+    { "nome": "sfiato 7", "muro": "fronte", "s": "v7", "y": "vent", "pixel": { "palazzo-bruzi-storico": [741.5, 149.5], "comune-bruzi-panoramio": [700.5, 127] } },
+    {
+      "nome": "finestra 1 alto sinistra",
+      "muro": "fronte",
+      "s": "f1a",
+      "y": "finTop",
+      "pixel": { "piazza-bruzi-2024-a": [684.5, 485.5], "palazzo-bruzi-storico": [389.5, 360.5], "comune-bruzi-panoramio": [361, 355.5] }
+    },
+    {
+      "nome": "finestra 1 alto destra",
+      "muro": "fronte",
+      "s": "f1b",
+      "y": "finTop",
+      "pixel": { "piazza-bruzi-2024-a": [727, 487], "palazzo-bruzi-storico": [427, 362], "comune-bruzi-panoramio": [390, 355.5] }
+    },
+    {
+      "nome": "finestra 1 basso sinistra",
+      "muro": "fronte",
+      "s": "f1a",
+      "y": "finBot",
+      "pixel": { "piazza-bruzi-2024-a": [685.5, 628.5], "palazzo-bruzi-storico": [392.5, 485], "comune-bruzi-panoramio": [356.5, 457] }
+    },
+    {
+      "nome": "finestra 2 alto sinistra",
+      "muro": "fronte",
+      "s": "f2a",
+      "y": "finTop",
+      "pixel": { "piazza-bruzi-2024-a": [751, 488], "palazzo-bruzi-storico": [443, 363], "comune-bruzi-panoramio": [404.5, 355] }
+    },
+    {
+      "nome": "finestra 3 alto sinistra",
+      "muro": "fronte",
+      "s": "f3a",
+      "y": "finTop",
+      "pixel": { "piazza-bruzi-2024-a": [816, 490.5], "palazzo-bruzi-storico": [495.5, 365.5], "comune-bruzi-panoramio": [446.5, 354.5] }
+    },
+    {
+      "nome": "finestra 4 alto sinistra",
+      "muro": "fronte",
+      "s": "f4a",
+      "y": "finTop",
+      "pixel": { "piazza-bruzi-2024-a": [881, 493], "palazzo-bruzi-storico": [546.5, 368], "comune-bruzi-panoramio": [491.5, 354] }
+    },
+    {
+      "nome": "balcone alto sinistra",
+      "muro": "fronte",
+      "s": "ba",
+      "y": "balTop",
+      "pixel": { "piazza-bruzi-2024-a": [942, 441.5], "palazzo-bruzi-storico": [594, 324.5], "comune-bruzi-panoramio": [537.5, 311.5] }
+    },
+    { "nome": "balcone alto destra", "muro": "fronte", "s": "bb", "y": "balTop", "pixel": { "palazzo-bruzi-storico": [675, 328.5], "comune-bruzi-panoramio": [617, 309.5] } },
+    { "nome": "portici, celeste del terzo piano in fondo", "muro": "portici", "s": "fine", "y": "cel3", "pixel": { "piazza-bruzi-2024-a": [180.5, 435], "comune-bruzi-panoramio": [196, 294] } },
+    { "nome": "portici, marcapiano in fondo", "muro": "portici", "s": "fine", "y": "mar1", "pixel": { "piazza-bruzi-2024-a": [167, 671] } },
+    { "nome": "att A", "muro": "portici", "s": "aA", "y": "att", "pixel": { "piazza-bruzi-2024-a": [69, 255.5], "comune-bruzi-panoramio": [24.5, 239.5] } },
+    { "nome": "att B", "muro": "portici", "s": "aB", "y": "att", "pixel": { "piazza-bruzi-2024-a": [91, 292], "comune-bruzi-panoramio": [52, 247.5] } },
+    { "nome": "att C", "muro": "portici", "s": "aC", "y": "att", "pixel": { "piazza-bruzi-2024-a": [136.5, 365], "comune-bruzi-panoramio": [117, 269] } },
+    { "nome": "att D", "muro": "portici", "s": "aD", "y": "att", "pixel": { "piazza-bruzi-2024-a": [150.5, 387], "comune-bruzi-panoramio": [140, 276.5] } },
+    { "nome": "att E", "muro": "portici", "s": "fine", "y": "att", "pixel": { "piazza-bruzi-2024-a": [180, 436], "comune-bruzi-panoramio": [196, 291.5] } },
+    { "nome": "pilastro 1, piede", "muro": "portici", "s": "p1", "y": "suolo", "pixel": { "piazza-bruzi-2024-a": [22, 823], "comune-bruzi-panoramio": [3, 580] } },
+    { "nome": "pilastro 2, piede", "muro": "portici", "s": "p2", "y": "suolo", "pixel": { "piazza-bruzi-2024-a": [65.5, 817.5], "comune-bruzi-panoramio": [52, 577] } },
+    { "nome": "pilastro 3, piede", "muro": "portici", "s": "p3", "y": "suolo", "pixel": { "piazza-bruzi-2024-a": [102, 813], "comune-bruzi-panoramio": [98, 575.5] } },
+    { "nome": "pilastro 4, piede", "muro": "portici", "s": "p4", "y": "suolo", "pixel": { "piazza-bruzi-2024-a": [131, 809.5], "comune-bruzi-panoramio": [141.5, 574] } },
+    { "nome": "gronda dell'edificio bruno", "muro": "bruno", "s": "fine", "y": "tetto", "uso": "verifica", "pixel": { "piazza-bruzi-2024-a": [253, 493] } }
+  ],
+  "fronti": [
+    {
+      "id": "municipio-nord-2007",
+      "nome": "Municipio · fronte nord dal Corso",
+      "sagoma": "47a3687fe92647d1-1:19",
+      "lato": 1,
+      "tratto": [0, 29.41],
+      "foto": "palazzo-bruzi-storico",
+      "tolleranzaPx": 15,
+      "guide": [
+        [
+          253.65,
+          [259.5, 61.5],
+          [935, 140]
+        ],
+        [
+          237.8,
+          [258.5, 509],
+          [957, 512]
+        ]
+      ],
+      "livelli": [
+        {
+          "nome": "Fondo delle lastre",
+          "punti": [
+            { "tipo": "sporge", "pixel": [330, 509] },
+            { "tipo": "sporge", "pixel": [430, 509.5] }
+          ]
+        },
+        {
+          "nome": "Architrave delle finestre",
+          "punti": [
+            { "tipo": "sporge", "pixel": [409, 361] },
+            { "tipo": "sporge", "pixel": [461, 363.5] }
+          ]
+        },
+        {
+          "nome": "Davanzale della loggia",
+          "punti": [
+            { "tipo": "rientra", "pixel": [430, 290] },
+            { "tipo": "rientra", "pixel": [590, 299] }
+          ]
+        },
+        {
+          "nome": "Architrave della loggia",
+          "punti": [
+            { "tipo": "sporge", "pixel": [415, 149] },
+            { "tipo": "sporge", "pixel": [560, 162] }
+          ]
+        },
+        {
+          "nome": "Fondo della cornice",
+          "punti": [
+            { "tipo": "sporge", "pixel": [330, 70], "finestra": 1 },
+            { "tipo": "sporge", "pixel": [700, 112], "finestra": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "municipio-nord-2009",
+      "nome": "Municipio · fronte nord dal corso Umberto",
+      "sagoma": "47a3687fe92647d1-1:19",
+      "lato": 1,
+      "tratto": [0, 29.41],
+      "foto": "comune-bruzi-panoramio",
+      "tolleranzaPx": 15,
+      "guide": [
+        [
+          253.65,
+          [280, 127],
+          [940, 77]
+        ],
+        [
+          245.69,
+          [270.5, 300],
+          [938, 280]
+        ]
+      ],
+      "scala": {
+        "sagoma": "2099c1cfd3744094-0:2",
+        "lato": 1,
+        "pixel": [
+          [60, 222],
+          [190, 266]
+        ],
+        "tolleranzaM": 1,
+        "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa"
+      }
+    },
+    {
+      "id": "municipio-nord-2024",
+      "nome": "Municipio · fronte nord dall'Elmo",
+      "sagoma": "47a3687fe92647d1-1:19",
+      "lato": 1,
+      "tratto": [0, 10.89],
+      "foto": "piazza-bruzi-2024-a",
+      "tolleranzaPx": 15,
+      "guide": [
+        [
+          253.65,
+          [529.5, 151],
+          [876, 174.5]
+        ],
+        [
+          237.8,
+          [525, 654],
+          [884, 664.5]
+        ]
+      ],
+      "scala": {
+        "sagoma": "2099c1cfd3744094-0:5",
+        "lato": 1,
+        "pixel": [
+          [210, 491],
+          [251, 493]
+        ],
+        "tolleranzaM": 0.7,
+        "fonte": "Profilo LiDAR del tetto. Gronda esclusa dal calcolo della posa"
+      }
+    }
+  ]
+}

@@ -1,10 +1,10 @@
 import { createHash } from 'node:crypto'
-import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { city, contains } from '../src/areas.ts'
-import { render } from './galleria.mjs'
+import { indicizza, sagoma } from '../src/edifici.ts'
+import { partiCitta, registro } from './registro.mjs'
 import { atlante, griglia, griglie, settore } from './settori.mjs'
 import { coperturaPubblica, coperturaRaccoltaFile } from './copertura-raccolta.mjs'
 
@@ -14,6 +14,19 @@ const cache = resolve(root, '.cache/riferimenti')
 const json = path => JSON.parse(readFileSync(path, 'utf8'))
 const kinds = ['frontale', 'scorcio', 'alto', 'dettaglio']
 const streetView = new Set([
+  // Via Misasi: probabili fotogrammi di un panorama stradale.
+  '2e1d6317c3af5dc9e40d2038e188a5228e069865c0cbc87c48fb13bca8b4e3e5',
+  '0636683e22596cd6597db280d7508914a9940eac23b31287a5940a69f25ba7f2',
+  // Via Galluppi e piazza Kennedy: targhe o volti sfocati e resa da panorama stradale.
+  '99380c1272ec6f114d0a742803afea9239b0667195ff5736d93ec2b190e184f4',
+  '0134e6e9d2fe917a4e9668c26b9310fa432605d9a8db0126923b32dca1272723',
+  // Corso Umberto I: targhe sfocate e resa da panorama stradale.
+  '3c1313a332473789a808155ff855a31792a073acd3ff0c6d0af96897e7f3b8f7',
+  // Croce di navigazione sul selciato di piazza Kennedy.
+  '4dc659e895c9a24aad9783806b2f9bc8b8db4346159a006309bd2210007c5ff9',
+  // Filigrana di Google nel cielo.
+  'bd4065ca58317ffbe806e156f986add23991fafca9b7309a4e102aea5e62588c',
+  '113d7c2f9eb949739bfabe1e48dec75943d236798447f519ec225061b20bb470',
   '7111c0df9c87c031eaa02b846b4e599f5865d5eb21c8c14a87fbc60161555214',
   'b1b205b9148ddc56aaa683346c7c1cf392769cd3e964ea056bc4059275c085e8',
   'cd7ff9aa647005dca069eac5b0e469cd6e81b256357192a4a6dad54dc0a74490',
@@ -33,13 +46,20 @@ const date = value => typeof value === 'string' && /^\d{4}(-\d\d(-\d\d)?)?$/.tes
 const link = value => label(value) && !/[<>\s]/.test(value) && URL.canParse(value) && new URL(value).protocol === 'https:'
 const inAtlas = point => Array.isArray(point) && point.length === 2 && point.every(Number.isFinite) && !!settore(point)
 
-export function catalogo() {
+export function catalogo(indice = indicizza(registro(), partiCitta())) {
   const zones = readdirSync(directory).filter(name => name.endsWith('.json')).sort()
     .map(name => ({ ...json(resolve(directory, name)), id: name.slice(0, -5) }))
   zones.push(atlante(json(resolve(directory, 'atlante/settori.json'))))
-  const data = name => json(resolve(root, 'public/data', name + '.json'))
-  const buildings = [...data('buildings'), ...['ovest', 'collegamento', 'nord', 'est', 'rende'].flatMap(name => data(name).buildings)]
-  const ids = new Set(buildings.flatMap(b => [b.id, b.id.split(':')[0]]))
+  for (const zone of zones) for (const luogo of Object.values(zone.luoghi)) {
+    if (!('edificio' in luogo || 'complesso' in luogo)) continue
+    const id = luogo.edificio ?? luogo.complesso
+    const e = indice.edifici.get(id)
+    if (!e || e.tipo === 'provvisorio' || (e.tipo === 'complesso') !== ('complesso' in luogo) ||
+        ('edificio' in luogo && 'complesso' in luogo) || 'sagome' in luogo || luogo.puntoIndicativo)
+      throw new Error('Riferimento di edificio non valido: ' + zone.id + ' / ' + id)
+    luogo.sagome = e.componenti ? e.componenti.flatMap(c => indice.edifici.get(c).parti) : e.parti
+  }
+  const ids = new Set([...indice.perParte.keys()].flatMap(id => [id, sagoma(id)]))
   verifica(zones, ids)
   return zones
 }
@@ -108,12 +128,16 @@ export function verifica(zones, buildings) {
   }
 }
 
+/** The same shot under several names, found by scripts/facciate/doppioni.py: it counts once. */
+const doppioni = json(resolve(directory, 'confronti/doppioni.json')).filter(d => d.tipo === 'stesso scatto')
+export const scatto = (id, list = doppioni) => { const [primo] = list.find(d => d.foto.includes(id))?.foto ?? [id]; return primo }
+
 export function copertura(zone) {
   return Object.entries(zone.luoghi).map(([key, place]) => {
     const photos = zone.foto.filter(p => Object.hasOwn(p.viste, key))
     const views = Object.fromEntries(kinds.map(kind => [kind, photos.filter(p => !p.storica && p.viste[key] === kind)]))
     const shots = photos.map(p => ({ ...p, kind: p.viste[key] }))
-    const completo = views.frontale.length > 0 && views.scorcio.length > 0
+    const completo = views.frontale.some(f => views.scorcio.some(s => (scatto(f.id) ?? f) !== (scatto(s.id) ?? s)))
     return { ...place, key, id: zone.id + '_' + key, shots, views, completo }
   })
 }
@@ -125,7 +149,7 @@ function totale(places) {
   return 'Isolati con frontale e scorcio **' + complete + ' su ' + blocks.length + '** · Con una sola vista **' + partial + '** · Senza nessuna delle due **' + (blocks.length - complete - partial) + '**'
 }
 
-const gameLink = place => 'https://carlolucibello.github.io/cosenza3d-play/?view=' + place.gioco + '&hud=0'
+const gameLink = place => 'https://www.cosenza3d.it/?view=' + place.gioco + '&hud=0'
 const photoDate = p => p.data ? p.data + ' (' + p.tipoData + ')' : 'Data ignota'
 
 export function indice(catalog) {
@@ -146,8 +170,8 @@ export function indice(catalog) {
     lines.push('| Soggetto | Frontale | Scorcio | Alto | Dettaglio | Sul posto |', '|---|---|---|---|---|---|')
     for (const l of places) {
       const target = l.gioco ? '[' + l.nome + '](' + gameLink(l) + ')' : l.nome
-      const codes = l.sagome.map(s => s.slice(0, 4)).join(', ')
-      const subject = target + (l.tipo === 'isolato' ? ' (' + codes + ')' : ' · luogo')
+      const codes = l.edificio ?? l.complesso ?? l.sagome.map(s => s.slice(0, 4)).join(', ')
+      const subject = target + (l.tipo === 'isolato' || l.edificio || l.complesso ? ' (' + codes + ')' : ' · luogo')
       const cell = settore(l.punto)
       const area = cell ? ' · [' + cell.toUpperCase() + '](atlante/README.md#' + cell + ')' + (l.puntoIndicativo ? ' indicativo' : '') : ''
       const columns = kinds.map(k => l.views[k].map(p => '[' + numbers.get(p) + '][' + p.id + ']').join(', ') || '—')
@@ -234,39 +258,10 @@ export async function scarica(zones, selected, folder = cache) {
   if (errors.length) throw new Error('Immagini da verificare\n' + errors.join('\n'))
 }
 
-function galleria(zones) {
-  const photos = new Map()
-  for (const z of zones) {
-    for (const p of z.foto) {
-      const path = photoPath(z, p)
-      if (!existsSync(resolve(cache, path))) continue
-      checkImage(p, readFileSync(resolve(cache, path)))
-      photos.set(p.id, { ...p, path, date: photoDate(p) })
-    }
-  }
-  if (!photos.size) throw new Error('Nessuna copia locale. Esegui npm run riferimenti -- --scarica')
-  if (!existsSync(resolve(root, 'dist/index.html'))) throw new Error('Esegui prima npm run build')
-  const views = []
-  const groups = zones.map(z => {
-    const places = copertura(z).map(l => {
-      const shots = l.shots.filter(p => photos.has(p.id)).map(p => ({ ...photos.get(p.id), kind: p.kind }))
-      if (l.gioco && shots.length) views.push(l.id + '=' + l.gioco)
-      return { ...l, shots, game: l.gioco && gameLink(l) }
-    }).filter(l => l.shots.length)
-    return { id: z.id, name: z.zona, places }
-  }).filter(g => g.places.length)
-  if (views.length) execFileSync(process.execPath, ['scripts/views.mjs', resolve(cache, 'viste'), ...views],
-    { cwd: root, stdio: 'inherit' })
-  const file = resolve(cache, 'index.html')
-  writeFileSync(file, render(groups, photos.size))
-  console.log(photos.size + ' immagini in ' + file)
-}
-
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [command, selected, extra] = process.argv.slice(2)
   const zones = catalogo()
   if (command === '--scarica' && !extra) await scarica(zones, selected)
-  else if (command === '--galleria' && !selected) galleria(zones)
   else if (command === '--importa-raccolta' && selected && !extra) {
     const coverage = coperturaPubblica(json(selected), zones)
     writeFileSync(coperturaRaccoltaFile, JSON.stringify(coverage, null, 2) + '\n')
@@ -276,5 +271,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     writeFileSync(resolve(directory, 'indice.md'), indice(zones))
     writeFileSync(resolve(directory, 'atlante/README.md'), mappa(zones))
     console.log(totale(zones.flatMap(copertura)).replaceAll('**', ''))
-  } else throw new Error('Uso: node scripts/riferimenti.mjs [--scarica [zona|foto|settore] | --galleria | --importa-raccolta file.json]')
+  } else throw new Error('Uso: node scripts/riferimenti.mjs [--scarica [zona|foto|settore] | --importa-raccolta file.json]')
 }

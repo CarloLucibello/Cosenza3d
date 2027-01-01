@@ -182,7 +182,9 @@ const slabbed = patch('piazza-lastre', (material: THREE.MeshLambertMaterial) => 
       diffuseColor.rgb*=1.-.55*fine*sqBand(joint,.012,px);
       if (!flat_) diffuseColor.rgb*=.62+.38*smoothstep(0.,.09,mod(vSpot.y-.03,.157));
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.62,.72,.42),smoothstep(.45,.85,sqNoise(vSpot.xz*1.3+vSpot.y*2.)*.7+.3*spots)*(flat_?.25:.7));
-      diffuseColor.rgb+=vec3(.075,.072,.062)*smoothstep(.55,.95,spots)*fine*smoothstep(.3,.8,broad);`)
+      float flecks=sqNoise(vec2(at.x*48.,(flat_?at.y:vSpot.y)*71.));
+      float lip=flat_?0.:smoothstep(.12,.15,mod(vSpot.y-.03,.157));
+      diffuseColor.rgb+=vec3(.19,.178,.14)*smoothstep(.54,.9,spots*.55+.45*flecks+lip*.22)*fine*(.35+.65*broad);`)
   }
   material.customProgramCacheKey = () => 'piazza-lastre'
 })
@@ -196,13 +198,18 @@ export const drips = patch('colature', (material: THREE.MeshLambertMaterial) => 
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       {
         vec2 from=vSpot.xz-vec2(${f(ox)},${f(oz)});
-        float h=vSpot.y-${f(portalY)}, x=dot(vSpot.xz,vec2(${f(ax - ox)},${f(az - oz)}));
-        const vec4 ledges=vec4(17.2,9.05,6.92,4.92);
+        float h=vSpot.y-${f(portalY)}, x=dot(from,vec2(${f(ax - ox)},${f(az - oz)}));
+        float eave=abs(x)<6.?19.32-.35*abs(x):11.75-.32*(abs(x)-6.);
+        vec4 ledges=vec4(eave,9.05,6.92,4.92);
         float stain=0.;
         // Only on the front of the church, not on its sides.
         if (dot(from,vec2(${f(az - oz)},${f(ox - ax)}))>-.4) for (int i=0;i<4;i++) {
-          float below=ledges[i]-h, reach=.5+2.3*patches(vec2(x*2.3,float(i)*7.));
-          if (below>0. && below<reach) stain=max(stain,(1.-below/reach)*smoothstep(.45,.8,patches(vec2(x*5.5,h*.25+float(i)*3.))));
+          if ((i==2 && abs(x)>4.85) || (i==3 && abs(x-8.*sign(x))>1.6)) continue;
+          float below=ledges[i]-h, reach=.26+1.6*patches(vec2(x*2.3,float(i)*7.));
+          if (below>0. && below<reach) {
+            float streak=patches(vec2(x*5.5,h*.7+float(i)*3.))*.65+patches(vec2(x*28.,h*3.))*.35;
+            stain=max(stain,(1.-below/reach)*smoothstep(.43,.85,streak));
+          }
         }
         diffuseColor.rgb*=1.-vec3(.36,.38,.4)*stain;
       }`)

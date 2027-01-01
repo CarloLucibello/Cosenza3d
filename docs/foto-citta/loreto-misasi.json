@@ -1,0 +1,48 @@
+{
+  "Piazza Loreto": {
+    "pianta": "loreto",
+    "lati": {
+      "01": "543f4a9de3ed4555-0:4/2",
+      "02": "543f4a9de3ed4555-0:4/1",
+      "03": "543f4a9de3ed4555-0:3/0",
+      "04": "ef387dd1db3e48cd-0:2/1",
+      "05": "ef387dd1db3e48cd-0:2/2",
+      "06": "fddd45f6e98e4d9c-0/3",
+      "07": "fddd45f6e98e4d9c-0/4",
+      "08": "7d2599c1529f44d0-0:8/1"
+    },
+    "riprese": "Sul lato sud collega le estremità del 03 con scatti sovrapposti. Per 04, 05 e 08 cerca due viste intere, dalla base alla gronda. Riprendi 08 da sud.",
+    "foto": {
+      "loreto-chiesa-2025": {
+        "nota": "Dalla piazza verso est-nord-est, di fronte alla chiesa. Si leggono il portale, il mosaico e gli archi dei portici. Il fianco meridionale resta fuori inquadratura."
+      },
+      "qc-294720": {
+        "nota": "Dalla fascia della fontana occidentale probabilmente verso i palazzi a ovest della piazza. L’insegna SwipeUp al civico 33 è il riscontro più leggibile. Vasca utile come riferimento di arredo, fronti ai margini e in parte coperti. Nessun lato del tratto riconosciuto."
+      },
+      "qc-270694": {
+        "nota": "Scorcio verso la chiesa dal lato occidentale della piazza. Il campanile tra gli alberi e la chiesa a destra orientano lo sguardo. Il palazzo a sinistra chiude la piazza a nord, fuori dal tratto. La folla e le chiome coprono piano terra e pavimentazione."
+      }
+    }
+  },
+  "Via Riccardo Misasi": {
+    "pianta": "misasi",
+    "lati": {
+      "01": "a8195a151d28480c-0:12/0",
+      "02": "a8195a151d28480c-0:12/1",
+      "03": "a8195a151d28480c-0:6/3",
+      "04": "c4f40c3dcc0348d8-0:6/4",
+      "05": "a8195a151d28480c-0:6/2",
+      "06": "c4f40c3dcc0348d8-0:8/5"
+    },
+    "riprese": "Fra via Simonetta e via Tancredi riprendi la scalinata della scuola dal cordolo all’ingresso e il raccordo fra 03 e 05. Dal lato della scuola cerca due viste intere di 04 e 06 fra gli alberi.",
+    "foto": {
+      "qc-189492": {
+        "nota": "Da via Misasi verso sud, con la scuola sul lato ovest a destra. Si riconoscono la scalinata e l’ala sud. Verifica sul posto dove si dividono i due lati di quest’ala.",
+        "lati": {
+          "03": "a8195a151d28480c-0:6/3",
+          "05": "a8195a151d28480c-0:6/2"
+        }
+      }
+    }
+  }
+}

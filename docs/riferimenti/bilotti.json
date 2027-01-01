@@ -937,40 +937,6 @@
       "licenza": null,
       "nota": "Mercatini di Natale in Piazza Bilotti. Anteprima statica pubblicata da Cosenza 2.0.",
       "sha256": "cb678b7a29d2ad2de2499713007771a93942a1925d8f992128f8951f6126990d"
-    },
-    {
-      "id": "kennedy-assi-2026",
-      "viste": {
-        "kennedy": "scorcio",
-        "kennedy-mattoni": "frontale"
-      },
-      "direzione": "Da piazza Kennedy verso la torre in mattoni.",
-      "data": "2026-04-18",
-      "tipoData": "caricamento",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/wp-json/wp/v2/media/290177",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/piazza-kennedy-cosenza.jpg",
-      "licenza": null,
-      "nota": "La torre chiude l’asse della strada, con il fronte dei negozi alla base. Si vedono le due file di balconi ai lati del percorso.",
-      "sha256": "0134e6e9d2fe917a4e9668c26b9310fa432605d9a8db0126923b32dca1272723"
-    },
-    {
-      "id": "kennedy-monumento-2026",
-      "viste": {
-        "kennedy": "scorcio",
-        "kennedy-mattoni": "frontale"
-      },
-      "direzione": "Dalla scultura davanti al lato destro della torre.",
-      "data": "2026-04-20",
-      "tipoData": "pubblicazione",
-      "autore": null,
-      "fonte": "QuiCosenza",
-      "url": "https://quicosenza.it/news/cosenza-terra-piazza-kennedy-biodiversita/",
-      "immagine": "https://quicosenza.it/news/wp-content/uploads/2026/04/piazza-kennedy-cosenza-giornata-terra.jpg",
-      "licenza": null,
-      "nota": "La pavimentazione a fasce curve gira intorno alla scultura e raggiunge la base della torre. I due fronti laterali si restringono sul fondo.",
-      "sha256": "4dc659e895c9a24aad9783806b2f9bc8b8db4346159a006309bd2210007c5ff9"
     }
   ]
 }

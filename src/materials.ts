@@ -1,7 +1,7 @@
 import * as THREE from 'three'
 import { random } from './geo.ts'
 import { paintInsegne, paintPalazzi } from './facciate.ts'
-import { fragmentBody, fragmentDeclarations, reflectedSky, shadowAtOpening, vertexBody, vertexDeclarations } from './prospettoShader.ts'
+import { fragmentBody, fragmentDeclarations, reflectedSky, roomLight, shadowAtOpening, vertexBody, vertexDeclarations } from './prospettoShader.ts'
 import { patch, uniform } from './ricette.ts'
 import { freeAfterUpload, onPhone, side } from './telefono.ts'
 
@@ -58,6 +58,12 @@ const spots=`
   }
 `
 const ageing={
+  // Phones, beyond some 400 m: of all the surfaces only the large stains are left.
+  remote:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    vec2 wall=n.y>max(n.x,n.z)?vSpot.xz:vec2(n.x>n.z?vSpot.z:vSpot.x,vSpot.y);
+    float worn=patches(wall*vec2(.48,.16))*.5+patches(wall*vec2(.095,.12)+17.)*.5;
+    diffuseColor.rgb*=mix(vec3(.79,.76,.72),vec3(1.15,1.14,1.11),worn);`,
   hedge:`
     vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
     vec2 p=vSpot.xz+vSpot.y*vec2(.73,.65);
@@ -112,9 +118,22 @@ const ageing={
       float block=.88+.26*speck(floor(course))-.25*smoothstep(.43,.50,max(seam.x,seam.y));
       diffuseColor.rgb*=mix(block,1.,smoothstep(.15,.55,fwidth(course.y)));
     }`,
+  // Slabs of travertine or limestone on ground floors: courses of .52 m with staggered joints, veins along the bed, rain streaks.
+  stone:`
+    float along=dot(vSpot.xz,normalize(vec2(vFace.z,-vFace.x)));
+    vec2 course=vec2(along/.94,vSpot.y/.52);
+    course.x+=.5*mod(floor(course.y),2.)+.3*speck(vec2(floor(course.y),3.));
+    vec2 cell=fract(course), edge=min(cell,1.-cell)*vec2(.94,.52);
+    float pixel=max(fwidth(along),fwidth(vSpot.y));
+    float detail=1.-smoothstep(.06,.26,pixel);
+    float own=speck(floor(course)), vein=patches(vec2(along*1.3+own*31.,vSpot.y*11.+own*17.));
+    float joint=(1.-smoothstep(.004,.008+pixel,min(edge.x,edge.y)))*min(1.,.022/max(pixel,.001));
+    float streak=patches(vec2(along*2.3,vSpot.y*.22))*.6+patches(vec2(along*.37,vSpot.y*.3)+9.)*.4;
+    diffuseColor.rgb*=mix(vec3(.86,.85,.83),vec3(1.06),smoothstep(.2,.75,streak));
+    diffuseColor.rgb*=1.+detail*((own-.5)*.2+(vein-.5)*.13);
+    diffuseColor.rgb*=1.-.45*joint;`,
   brick:`
-    vec3 n=normalize(cross(dFdx(vSpot),dFdy(vSpot)));
-    float along=dot(vSpot.xz,normalize(vec2(n.z,-n.x)));
+    float along=dot(vSpot.xz,normalize(vec2(vFace.z,-vFace.x)));
     float row=vSpot.y/.075;
     vec2 course=vec2(along/.245+.5*mod(floor(row),2.),row);
     vec2 cell=fract(course), edge=min(cell,1.-cell);
@@ -124,6 +143,41 @@ const ageing={
     float tint=.86+.25*speck(floor(course));
     diffuseColor.rgb*=mix(1.,tint,detail);
     diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.19,1.29,1.34),.75*joint*detail);`,
+  courses:`
+    // Brick cladding in bands of 25 cm, each closed by a recessed course. A line thinner than a pixel keeps its average weight.
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    vec2 cell=vec2(n.x>n.z?vSpot.z:vSpot.x,vSpot.y)/.25, pixel=fwidth(cell);
+    vec2 half_=vec2(.025,.085), joint=1.-smoothstep(half_,half_+pixel,.5-abs(fract(cell)-.5));
+    joint=mix(joint*2.*half_/(2.*half_+pixel),2.*half_,smoothstep(.4,.9,pixel));
+    float tint=mix(.93+.14*speck(vec2(floor(cell.x*.5),floor(cell.y))),1.,smoothstep(.3,.8,pixel.y));
+    diffuseColor.rgb*=tint*(1.-vec3(.40,.43,.45)*joint.y)*(1.-.22*joint.x);`,
+  // Ashlar in courses of 27 cm where the colour is warm; dressed stone and concrete, elsewhere, only weather.
+  conci:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=n.x>n.z?vSpot.z:vSpot.x, wash=patches(vec2(along*.9,vSpot.y*.2))*.6+patches(vSpot.xz*.21+vSpot.y*.3)*.4;
+    if (diffuseColor.r>diffuseColor.b*1.6) {
+      vec2 cell=vec2(along/.56,vSpot.y/.27), pixel=fwidth(cell);
+      cell.x+=.5*mod(floor(cell.y),2.)+.4*speck(vec2(floor(cell.y),3.));
+      vec2 half_=vec2(.02,.045), joint=1.-smoothstep(half_,half_+pixel,.5-abs(fract(cell)-.5));
+      joint=mix(joint*2.*half_/(2.*half_+pixel),2.*half_,smoothstep(.4,.9,pixel));
+      float detail=1.-smoothstep(.35,.9,pixel.y), hue=speck(floor(cell)+9.);
+      diffuseColor.rgb*=mix(vec3(1.),mix(vec3(.80,.77,.74),vec3(1.17,1.14,1.08),speck(floor(cell)))*mix(vec3(1.05,.97,.92),vec3(.97,1.02,1.03),hue),detail);
+      diffuseColor.rgb*=1.-.5*max(joint.x,joint.y);
+      diffuseColor.rgb*=.86+.26*wash;
+    } else diffuseColor.rgb*=.72+.5*wash;`,
+  // Courses of travertine cut thin and laid close: faint joints, veins along the bed, grey where the rain runs.
+  travertino:`
+    vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
+    float along=n.x>n.z?vSpot.z:vSpot.x, pixel=max(fwidth(along),fwidth(vSpot.y));
+    vec2 cell=vec2(along/.72,vSpot.y/.265);
+    cell.x+=.5*mod(floor(cell.y),2.)+.6*speck(vec2(floor(cell.y),3.));
+    vec2 edge=min(fract(cell),1.-fract(cell))*vec2(.72,.265);
+    float detail=1.-smoothstep(.05,.2,pixel), own=speck(floor(cell)), vein=patches(vec2(along*1.6+own*31.,vSpot.y*17.+own*9.));
+    float joint=(1.-smoothstep(.003,.009+pixel,min(edge.x*1.6,edge.y)))*min(1.,.02/max(pixel,.001));
+    float wash=patches(vec2(along*1.1,vSpot.y*.18))*.6+patches(vec2(along*.3,vSpot.y*.25)+9.)*.4;
+    diffuseColor.rgb*=mix(vec3(.86,.87,.88),vec3(1.07,1.05,1.03),smoothstep(.2,.75,wash));
+    diffuseColor.rgb*=1.+detail*((own-.5)*vec3(.09,.085,.07)+(vein-.5)*.15);
+    diffuseColor.rgb*=1.-.2*joint;`,
   plaster:`
     vec3 n=abs(cross(dFdx(vSpot),dFdy(vSpot)));
     float along=n.x>n.z?vSpot.z:vSpot.x;
@@ -144,6 +198,9 @@ const ageing={
     #endif`,
 }
 
+/** The mean that each surface gives to its colour, over that of `remote`: what a wall seen from afar must be multiplied by to look the same. */
+export const mean:Partial<Record<keyof typeof ageing,number>>={plaster:1,render:1.02,bank:.95,stone:1,brick:1.02,conci:.97,travertino:.96,courses:.88}
+
 // What the shader of the tiles makes of white on average.
 export const plainTile=new THREE.Color(.5,.37,.28)
 /** The tint that makes tiles look, on average, of the given colour. */
@@ -151,11 +208,13 @@ export const tileTint=({r,g,b}:THREE.Color)=>new THREE.Color(r/plainTile.r,g/pla
 
 // Stains and faded areas in world space, so repeated textures do not look tiled.
 const age=patch('intemperie',(material:THREE.MeshLambertMaterial,kind:keyof typeof ageing)=>{
+  // The way along a wall comes from its normal: from the derivatives it would tremble by metres, a kilometre from the origin.
+  const face=kind==='stone' || kind==='brick'
   material.onBeforeCompile=shader=>{
-    shader.vertexShader='varying vec3 vSpot;\n'+shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;')
+    shader.vertexShader='varying vec3 vSpot;\n'+(face?'varying vec3 vFace;\n':'')+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n vSpot=(modelMatrix*vec4(position,1.)).xyz;'+(face?'\n vFace=mat3(modelMatrix)*normal;':''))
     if (kind==='plaster') shader.uniforms.patina=uniform('patina')
-    shader.fragmentShader='uniform sampler2D patina;\n'+spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
+    shader.fragmentShader='uniform sampler2D patina;\n'+(face?'varying vec3 vFace;\n':'')+spots+shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+ageing[kind])
   }
   material.customProgramCacheKey=()=>'weather-'+kind
 })
@@ -247,8 +306,110 @@ const cells=patch('celle',(material:THREE.MeshLambertMaterial,historic:boolean)=
 function glass(shader:THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.panorama=uniform('panorama')
   shader.uniforms.panoramaOffset=uniform('panorama-offset')
-  shader.fragmentShader=reflectedSky+shader.fragmentShader
+  shader.uniforms.skylight=uniform('cielo-luce')
+  shader.uniforms.night=uniform('notte')
+  shader.uniforms.awake=uniform('luci-accese')
+  shader.fragmentShader=roomLight+reflectedSky+shader.fragmentShader
 }
+
+// Which window of a wall a point belongs to, from its place in the world: storeys of 3.2 m and bays of 3.3 m.
+const windowPlace=/* glsl */`
+varying vec3 vLit;
+float litHash(vec2 p) { vec3 a=fract(vec3(p.xyx)*vec3(.1031,.103,.0973)); a+=dot(a,a.yzx+33.33); return fract((a.x+a.y)*a.z); }
+vec2 windowAt(vec3 facing) {
+  // By the axis that the wall is closer to: along the wall itself the place would tremble with its normal.
+  return vec2((abs(facing.x)>abs(facing.z)?vLit.z:vLit.x)/2.9,vLit.y/3.2);
+}
+`
+function placed(shader:THREE.WebGLProgramParametersWithUniforms,more='') {
+  shader.uniforms.night=uniform('notte')
+  shader.uniforms.awake=uniform('luci-accese')
+  shader.vertexShader='varying vec3 vLit;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLit=(modelMatrix*vec4(transformed,1.)).xyz;')
+  shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+roomLight).replace('#include <normal_pars_fragment>','#include <normal_pars_fragment>\n'+windowPlace+more)
+}
+
+/**
+ * For panes modelled one by one, triangle by triangle: which window goes out before which, in the byte that the colour of a vertex leaves free.
+ * The panes of a window follow one another within a metre, those of a shop within a few.
+ */
+export function litOrder(positions:ArrayLike<number>,colors:THREE.BufferAttribute,shop:boolean) {
+  const fourth=new Uint8Array(positions.length/3), next=random(Math.round(10*positions[0])*7919+Math.round(10*positions[2]))
+  const last=new THREE.Vector3(Infinity), here=new THREE.Vector3(), v=new THREE.Vector3()
+  let own=0
+  for (let i=0;i<fourth.length;i+=3) {
+    here.setScalar(0)
+    for (let k=0;k<3;k++) here.addScaledVector(v.fromArray(positions as number[],3*(i+k)),1/3)
+    if (!(here.distanceTo(last)<(shop?5.5:1.3))) own=255*next()
+    last.copy(here)
+    fourth.fill(own,i,i+3)
+  }
+  return Object.assign(colors,{fourth})
+}
+
+/** Panes modelled one by one: at night some have the light on, or with `shop` most of them until closing time. */
+export const litPanes=patch('vetri-accesi',(material:THREE.MeshPhongMaterial,shop:boolean)=>{
+  material.onBeforeCompile=shader=>{
+    shader.uniforms.night=uniform('notte')
+    shader.uniforms.awake=uniform('luci-accese')
+    shader.vertexShader='attribute float lit; varying float vLit;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vLit=lit;')
+    shader.fragmentShader='varying float vLit;\n'+shader.fragmentShader.replace('#include <common>','#include <common>\n'+roomLight).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if (night>0.) totalEmissiveRadiance+=roomLit(vLit,${shop?'awake.y)*diffuseColor.rgb*vec3(2.1,1.8,1.4)':'awake.x)*roomTone(fract(vLit*37.3))*.55'};`)
+  }
+  material.customProgramCacheKey=()=>'vetri-accesi-'+shop
+})
+
+/**
+ * Walls that stand for houses seen from afar: at night windows as sharp as the screen can draw them, then single dots over a faint, even glow.
+ * With `bays` the windows are those that `distantHouses` draws, and light up in their place.
+ */
+export const distantWindows=patch('finestre-lontane',(material:THREE.MeshLambertMaterial,bays:boolean=false)=>{
+  const before=material.onBeforeCompile, key=material.customProgramCacheKey()
+  material.onBeforeCompile=(shader,renderer)=>{
+    before.call(material,shader,renderer)
+    placed(shader,`
+      vec3 distantTone(vec2 who) {
+        float a=litHash(who+41.);
+        return a<.03?vec3(.5,.6,.72)*.6:roomTone(.09+.91*a);
+      }
+      // One lit window at most in a square of so many bays a side, about a pixel wide.
+      vec3 windowDot(vec2 at,vec2 wide,float side) {
+        vec2 who=floor(at/side);
+        float own=litHash(who+side);
+        vec2 off=(at-side*(who+.25+.5*vec2(litHash(who+7.),litHash(who+13.))))/wide;
+        return distantTone(who+side)*(1.-smoothstep(awake.x*1.15-.02,awake.x*1.15,own))*exp(-1.4*dot(off,off));
+      }`)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      if (night>0.) {
+        vec3 facing_=normal*mat3(viewMatrix);
+        if (${bays?'vBay.x>-1. && vBay.y>0. && vBay.x<500.':'abs(facing_.y)<.4'}) {
+          vec2 at=${bays?'vBay':'windowAt(facing_)'}, wide=max(fwidth(at),vec2(.001)), f=fract(at);
+          ${bays?'at.x+=dot(floor(vColor.rg*211.),vec2(37.,91.));':''}
+          float px=max(wide.x,wide.y), afar=smoothstep(.2,.5,px);
+          vec3 seen=vec3(1.,.66,.34)*(.05*awake.x*afar);
+          if (afar<1.) seen+=distantTone(floor(at))*((1.-afar)*(1.-smoothstep(awake.x-.02,awake.x,litHash(floor(at)+1.)))*.9*${bays?'openPane':'step(.32,f.x)*step(f.x,.68)*step(.3,f.y)*step(f.y,.75)'});
+          if (afar>0.) {
+            float level=max(1.,log2(5.*px)), low=floor(level);
+            seen+=mix(windowDot(at,wide,exp2(low)),windowDot(at,wide,exp2(low+1.)),level-low)*(.7*afar*min(1.,1.6/sqrt(px+1.)));
+          }
+          totalEmissiveRadiance+=night*seen;
+        }
+      }`)
+  }
+  material.customProgramCacheKey=()=>key+'-finestre'+bays
+})
+
+/** The same moving sky as on the generated windows, for individual glass panes. */
+export const glazing=patch('vetrata',(material:THREE.MeshLambertMaterial)=>{
+  material.onBeforeCompile=shader=>{
+    glass(shader)
+    shader.fragmentShader=shader.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      vec3 viewRay=normalize(vViewPosition);
+      vec3 skyRay=reflect(-viewRay,normal)*mat3(viewMatrix);
+      float grazing=1.-abs(dot(normal,viewRay));
+      if (skyRay.y>0.) totalEmissiveRadiance+=clouds(skyRay)*(.18+.34*grazing)*smoothstep(0.,.26,skyRay.y);`)
+  }
+  material.customProgramCacheKey=()=>'vetrata'
+})
 
 const wallFront=patch('prospetto',(material:THREE.MeshLambertMaterial,phone:boolean,relief:boolean=false)=>{
   material.onBeforeCompile=shader=>{

@@ -21,6 +21,7 @@ const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const reply = (status: number, body: Record<string, unknown>) => Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
 const refuse = (status: number, errore: string) => reply(status, { errore })
 const archiveFull = () => refuse(503, 'L’archivio delle foto è pieno per ora. La bozza resta su questo dispositivo.')
+const dailyLimit = () => refuse(429, 'Hai raggiunto il numero massimo di invii per oggi. Riprova domani.')
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
@@ -67,9 +68,23 @@ async function register(data: Record<string, unknown>, context: Context) {
   const result = await context.rpc('registra_contributo', { dati: data, autore: context.user, mittente: context.sender }) as Sent | { errore: string } | null
   if (!result) return refuse(409, 'Questa scheda è già stata inviata da un altro account.')
   if ('errore' in result) {
-    return result.errore === 'archivio' ? archiveFull() : refuse(429, 'Hai raggiunto il numero massimo di invii per oggi. Riprova domani.')
+    return result.errore === 'archivio' ? archiveFull() : dailyLimit()
   }
   return sent(result, context)
+}
+
+async function report(data: Record<string, unknown>, context: Context) {
+  const { id, descrizione, luogo, vista, a_piedi, jpeg } = clean(data)
+  if (typeof descrizione !== 'string' || descrizione.length > 4000 || typeof luogo !== 'string' || luogo.length > 160 ||
+    !Array.isArray(vista) || vista.length !== 5 || !vista.every(Number.isFinite) || Math.abs(vista[4]) > 90 ||
+    typeof a_piedi !== 'boolean' || typeof jpeg !== 'string' || jpeg.length > 320_000 || !jpeg.startsWith('/9j/')) {
+    return refuse(400, 'La segnalazione contiene dati non validi.')
+  }
+  const result = await context.rpc('registra_segnalazione', { dati: { id, descrizione, luogo, vista, a_piedi }, jpeg, mittente: context.sender }) as
+    { codice: string, stato: string } | { errore: 'limite' } | null
+  if (!result) return refuse(409, 'Questa scheda è già stata usata per un altro invio.')
+  if ('errore' in result) return dailyLimit()
+  return reply(200, result)
 }
 
 async function confirm(id: string, context: Context) {
@@ -102,21 +117,27 @@ async function copyFiles(expected: ReturnType<typeof files>, received: Upload[],
 }
 
 const expired = () => refuse(410, 'Il rilievo è scaduto. Avvia un nuovo invio.')
+const seriesTerms = ['2026-12-28-serie', '2026-12-30-serie', '2027-01-01-serie', '2026-12-30-verifica']
 const surveySent = ({ codice, stato, foto }: Survey) => ({ codice, stato, foto })
 
 async function survey(id: string, data: Record<string, unknown>, action: string, context: Context) {
   if (!context.user) return refuse(401, 'Accedi per inviare un rilievo.')
+  const checkOnly = data.solo_verifica
+  data = clean(data)
   if (action === 'registra') {
     const rawShots = data.foto
     const shots = Array.isArray(rawShots) ? rawShots.map(shot => isObject(shot) ? clean(shot) : shot) : rawShots
-    const serie = data.consenso === '2026-12-28-serie'
+    const serie = seriesTerms.includes(data.consenso as string)
     const validRoles = !serie && Array.isArray(shots) && shots.some(shot => isObject(shot) && shot.ruolo === 'rilievo') &&
       shots.some(shot => isObject(shot) && shot.ruolo === 'verifica')
     if (!Array.isArray(shots) || shots.length < (serie ? 1 : 2) || shots.length > 60 ||
+      (checkOnly !== undefined && (!serie || typeof checkOnly !== 'boolean' || checkOnly && data.modo !== 'strada')) ||
+      (data.consenso === '2026-12-30-verifica' && checkOnly !== true) ||
+      ((data.consenso === '2026-12-30-serie' || data.consenso === '2027-01-01-serie') && checkOnly === true) ||
       (serie && (!modes.includes(data.modo as string) || data.edificio !== undefined &&
         (typeof data.edificio !== 'string' || data.edificio.trim().length < 1 || data.edificio.trim().length > 80))) ||
       (!serie && data.consenso !== '2026-12-28-rilievi') ||
-      shots.some((shot, index) => !isObject(shot) || !validShot(shot, index, serie)) || (!serie && !validRoles)) {
+      shots.some((shot, index) => !isObject(shot) || !validShot(shot, serie, shotRole(index, serie, checkOnly === true))) || (!serie && !validRoles)) {
       return refuse(400, 'La serie contiene dati non validi.')
     }
     const result = await context.rpc('registra_rilievo', { dati: { ...data, foto: shots }, autore: context.user }) as Survey | { errore: string } | null
@@ -216,6 +237,13 @@ async function review(id: string, version: unknown, context: Context) {
   return reply(200, { url, nome: file.chiave.split('/').at(-1), ...(file.metadati ? { metadati: file.metadati } : {}) })
 }
 
+async function reviewCapture(id: string, context: Context) {
+  if (!context.user) return refuse(401, 'Accedi per consultare le segnalazioni.')
+  const result = await context.rpc('cattura_da_revisionare', { revisore: context.user, scheda: id }) as { jpeg: string | null } | null
+  if (!result) return refuse(403, 'Questo account non è abilitato alla revisione.')
+  return result.jpeg ? reply(200, { jpeg: result.jpeg }) : refuse(404, 'Cattura non trovata.')
+}
+
 const modes = ['libera', 'palazzo', 'strada', 'galleria', 'rilievo']
 const formats = ['jpg', 'png', 'webp', 'heic', 'avif']
 const isoInstant = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/
@@ -223,13 +251,16 @@ const dateOnly = /^\d{4}-\d{2}-\d{2}$/
 const between = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max
 const integerBetween = (value: unknown, min: number, max: number) => typeof value === 'number' && Number.isInteger(value) && between(value, min, max)
 
-function validShot(shot: Record<string, unknown>, index: number, serie: boolean) {
-  const expectedRole = serie && (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
+function shotRole(index: number, serie: boolean, checkOnly: boolean) {
+  if (serie) return checkOnly || (index + 1) % 8 === 0 ? 'verifica' : 'rilievo'
+}
+
+function validShot(shot: Record<string, unknown>, serie: boolean, expectedRole?: string) {
   if (typeof shot.id !== 'string' || !uuid.test(shot.id) || !formats.includes(shot.formato as string) ||
     !integerBetween(shot.byte_originale, 1, 30_000_000) ||
     !(shot.byte_revisione === undefined ? serie && shot.formato === 'jpg' : integerBetween(shot.byte_revisione, 1, 30_000_000)) ||
     !integerBetween(shot.larghezza, 1, 4096) || !integerBetween(shot.altezza, 1, 4096) ||
-    (serie ? shot.ruolo !== expectedRole : !['rilievo', 'verifica'].includes(shot.ruolo as string))) return false
+    (expectedRole ? shot.ruolo !== expectedRole : !['rilievo', 'verifica'].includes(shot.ruolo as string))) return false
   if (shot.scattata_il !== undefined && (typeof shot.scattata_il !== 'string' || !dateOnly.test(shot.scattata_il) ||
     Number.isNaN(Date.parse(shot.scattata_il + 'T00:00:00Z')))) return false
   if (shot.istante !== undefined && (typeof shot.istante !== 'string' || !isoInstant.test(shot.istante) || Number.isNaN(Date.parse(shot.istante)))) return false
@@ -249,13 +280,16 @@ function validShot(shot: Record<string, unknown>, index: number, serie: boolean)
 export async function handle(request: Request, context: Context) {
   if (request.method !== 'POST') return refuse(405, 'Metodo non consentito.')
   const path = new URL(request.url).pathname
-  const reviewing = /\/revisione(?:\/(elenco|stato))?$/.exec(path)
+  const reviewing = /\/revisione(?:\/(elenco|stato|cattura))?$/.exec(path)
   const action = reviewing?.[1]
+  const reporting = path.endsWith('/segnalazione')
   const surveying = /\/rilievo(?:\/(stato|carica|conferma))?$/.exec(path)
+  const limit = reporting ? 360_000 : surveying ? 64_000 : maxBody
   let data
   try {
+    if (reporting && Number(request.headers.get('content-length')) > limit) return refuse(413, 'La scheda è troppo lunga.')
     const text = await request.text()
-    if (text.length > (surveying ? 64_000 : maxBody)) return refuse(413, 'La scheda è troppo lunga.')
+    if (text.length > limit) return refuse(413, 'La scheda è troppo lunga.')
     data = JSON.parse(text)
   } catch {
     return refuse(400, 'La scheda contiene dati non validi.')
@@ -267,8 +301,10 @@ export async function handle(request: Request, context: Context) {
     if (typeof id !== 'string' || !uuid.test(id)) {
       return refuse(400, reviewing && !action ? 'Inserisci l’ID della foto da Supabase Studio.' : 'La scheda contiene dati non validi.')
     }
+    if (action === 'cattura') return await reviewCapture(id, context)
     if (reviewing) return action === 'stato' ? await reviewState(id, data.stato, context) : await review(id, data.versione, context)
-    if (surveying) return await survey(id, clean(data), surveying[1] ?? 'registra', context)
+    if (reporting) return await report(data, context)
+    if (surveying) return await survey(id, data, surveying[1] ?? 'registra', context)
     return path.endsWith('/conferma') ? await confirm(id, context) : await register(clean(data), context)
   } catch (error) {
     const code = (error as { code?: unknown }).code

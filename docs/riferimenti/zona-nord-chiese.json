@@ -6,9 +6,7 @@
     "lourdes": {
       "nome": "Chiesa della Madonna di Lourdes, Roges",
       "tipo": "isolato",
-      "sagome": [
-        "69b9fdcb54f24d55-0"
-      ],
+      "edificio": "E000035",
       "gioco": [
         -1173,
         207,
@@ -25,9 +23,7 @@
     "madre-della-chiesa": {
       "nome": "Chiesa di Santa Maria Madre della Chiesa, Torre Alta",
       "tipo": "isolato",
-      "sagome": [
-        "98b3d06b763543df-0"
-      ],
+      "edificio": "E000036",
       "gioco": [
         -991.5,
         213,
@@ -44,9 +40,7 @@
     "san-francesco-nuovo": {
       "nome": "Chiesa di San Francesco Nuovo, via Popilia",
       "tipo": "isolato",
-      "sagome": [
-        "e8294e37d69b4a0a-0"
-      ],
+      "edificio": "E000037",
       "gioco": [
         -231.8,
         198,

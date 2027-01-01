@@ -1,6 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { Scene } from 'three'
+import { Raycaster, Vector3 } from 'three'
+import block from '../src/corso/nord.ts'
+import { palazzi } from '../src/corso/palazzo.ts'
 import place from '../src/places/piazza-bilotti.place.ts'
 import { eastParapet, fenceObstacles, inside, plane } from '../src/corso/bilotti.ts'
 import { city } from '../src/areas.ts'
@@ -39,4 +41,26 @@ test('le tre isole hanno sedute senza sovrapposizioni e piante istanziate anche 
     assert.ok(Math.abs(footway(-573.8,z)-deck(-573.8,z))<.01,`passaggio lungo le isole interrotto a ${z}`)
   }
   for (const [x,,z] of trees) assert.ok(Number.isFinite(footway(x+1.5,z)),'si cammina accanto alla vasca')
+})
+
+test('Le finiture fotografiche di Bilotti si caricano solo su computer e lasciano invariati gli ostacoli', () => {
+  const west = block.palazzi.filter(p => p.name.startsWith('6c28 '))
+  const build = mobile => palazzi([{ replace: [], palazzi: west }], ground, mobile)
+  const desktop = build(false), phone = build(true)
+  assert.deepEqual(desktop.obstacles, phone.obstacles)
+  assert.equal(phone.object.getObjectByName('bilotti'), undefined)
+  const square = place.build(ground, []).object, light = place.build(ground, [], true).object
+  assert.equal(light.getObjectByName('apron').material.map, null)
+  assert.equal(light.getObjectByName('cobbles'), undefined)
+  const tiles = desktop.object.getObjectByName('bilotti')
+  const paving = square.getObjectByName('apron'), cobbles = square.getObjectByName('cobbles')
+  const ray = new Raycaster(new Vector3(-569, 250, -1382.5), new Vector3(0, -1, 0))
+  assert.deepEqual(ray.intersectObjects([paving, cobbles]).map(hit => hit.object.name), ['cobbles'])
+  for (const [mesh, name] of [[tiles, 'bilotti-ceramica'], [paving, 'bilotti-lastre'], [cobbles, 'bilotti-cubetti']]) {
+    const { map } = mesh.material, { uv, position } = mesh.geometry.attributes
+    assert.equal(map.name, name)
+    assert.equal(map.userData.local, true)
+    assert.equal(uv.count, position.count)
+    assert.ok(uv.array.every(Number.isFinite))
+  }
 })

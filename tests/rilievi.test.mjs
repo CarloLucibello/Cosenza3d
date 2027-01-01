@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { setImmediate } from 'node:timers/promises'
 import { Mesh, MeshBasicMaterial, Raycaster, Scene, Vector3 } from 'three'
-import { addBuildings, makeBatch, tri } from '../src/buildings.ts'
+import { addBuildings, bareWalls, makeBatch, tri } from '../src/buildings.ts'
 import { Blocks } from '../src/blocchi/flusso.ts'
 import { beginnings, unpack } from '../src/blocchi/formato.ts'
 import { trim, writeBlocks } from '../src/blocchi/scrivi.ts'
@@ -34,6 +34,23 @@ test('Il portone ad arco e la loggia arretrano rispetto al muro in entrambi i ve
   }
 })
 
+test('I muri nudi coprono le stesse campate con un rettangolo per ogni tratto dritto',()=>{
+  const scene=new Scene()
+  addBuildings(scene,[{id:'fronte',ring:[[0,0],[18,0],[18,12],[0,12]],h:15,source:'LiDAR',roof:[[0,0,135]],
+    profile:{era:11,use:'residential',floors:4,wall:'#ddd3bc'}}],()=>120,true)
+  const {position,color,uv,bay}=scene.getObjectByName('Prospetti').geometry.attributes, list=a=>Array.from(a.array)
+  const bare=bareWalls([{...makeBatch(),positions:list(position),colors:list(color),uv:list(uv),bay:list(bay)}])
+  const area=p=>{
+    let sum=0
+    for (let i=0;i<p.length;i+=9) sum+=new Vector3(p[i+3]-p[i],p[i+4]-p[i+1],p[i+5]-p[i+2]).cross(new Vector3(p[i+6]-p[i],p[i+7]-p[i+1],p[i+8]-p[i+2])).length()/2
+    return sum
+  }
+  assert.ok(Math.abs(area(bare.positions)-area(position.array))<.02*area(position.array))
+  assert.ok(bare.positions.length<=4*18 && bare.positions.length<position.array.length/3)
+  // Darker than the plaster, for the windows.
+  assert.ok(bare.colors[0]<color.array[0] && bare.colors[0]>.5*color.array[0])
+})
+
 test('Il prospetto piatto rimane visibile durante entrambi i passaggi ai blocchi vicini',async()=>{
   const scene=new Scene()
   addBuildings(scene,[{id:'fronte',ring:[[0,0],[18,0],[18,12],[0,12]],h:15,source:'LiDAR',roof:[[0,0,135]],
@@ -47,7 +64,8 @@ test('Il prospetto piatto rimane visibile durante entrambi i passaggi ai blocchi
   const get=file=>unpack(files.get(file),beginnings)
   for (const {file} of index.blocks) {
     const names=get(file).header.meshes.map(m=>m.name)
-    if (names.includes('Prospetti di settore')) staged.set(file,sector)
+    // The squares of 500 m come with the walls of the whole block, those of 250 m and the cells in a block of their own.
+    if (names.includes('Prospetti di settore') && !names.includes('Prospetti')) staged.set(file,sector)
     if (names.includes('Prospetti forati')) staged.set(file,opening)
   }
   assert.equal(staged.size,2)
@@ -67,11 +85,12 @@ test('Il prospetto piatto rimane visibile durante entrambi i passaggi ai blocchi
   eye.z=-3
   blocks.update(eye)
   await setImmediate()
-  assert.deepEqual(names(0),['Prospetti'])
+  // Three nested squares of flat walls, then the cell with the relief: at every step something is drawn, and never less than one version.
+  assert.deepEqual(names(0),['Prospetti di settore'])
   showSector()
   await setImmediate()
-  assert.deepEqual(names(20),['Prospetti'])
-  assert.deepEqual(names(180),['Prospetti','Prospetti di settore'])
+  assert.deepEqual(names(20),['Prospetti di settore'])
+  assert.deepEqual(names(180),['Prospetti di settore','Prospetti di settore'])
   assert.deepEqual(names(341),['Prospetti di settore'])
   showOpening()
   await setImmediate()
@@ -81,5 +100,11 @@ test('Il prospetto piatto rimane visibile durante entrambi i passaggi ai blocchi
   eye.z=-210
   blocks.update(eye)
   assert.deepEqual(names(700),['Prospetti'])
-  assert.ok(game.children.every(m=>!['Rilievi delle aperture','Prospetti forati','Prospetti di settore'].includes(m.name)))
+  assert.ok(game.children.every(m=>!['Rilievi delle aperture','Prospetti forati'].includes(m.name)))
+  // From where a window is under a pixel only the bare walls are left, which cast in the wide shadow map at every distance.
+  eye.z=-640
+  blocks.update(eye)
+  await setImmediate()
+  assert.deepEqual(names(1000),[])
+  assert.deepEqual(game.children.filter(m=>m.visible && m.name==='Muri').length,1)
 })

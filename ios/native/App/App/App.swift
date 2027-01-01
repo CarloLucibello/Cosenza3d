@@ -10,6 +10,11 @@ struct CapacitorApp: App {
             CapacitorView()
                 .ignoresSafeArea()
                 .statusBarHidden()
+                .onOpenURL { url in
+                    if url.absoluteString == "cosenza3d://gioco" {
+                        SceneDelegateProxy.shared.handle(openURL: url)
+                    }
+                }
         }
     }
 }

@@ -5,7 +5,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createCanvas, loadImage } from '@napi-rs/canvas'
 import { cercaCampioni } from './campioni.mjs'
 import { tavola } from './tavola.mjs'
-import { fotoRiservate as riserve } from '../isolati/riservate.mjs'
+import { fotoRiservate as riserve } from '../facciate/riservate.mjs'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
 const json=file=>JSON.parse(readFileSync(file,'utf8'))

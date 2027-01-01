@@ -2,12 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { muroDi, sagome } from '../scripts/facciate/citta.mjs'
 import { ottica, parete } from '../scripts/facciate/geometria.mjs'
-import { separaControlli } from '../scripts/serie.mjs'
+import { cartaSerie } from '../scripts/regia/leggi.mjs'
 import { automatizza } from '../scripts/serie/automatica.mjs'
-import { aggiungiProspetti, misuraFile, raggruppaProspetti } from '../scripts/serie/prospetti.mjs'
+import { misuraFile } from '../scripts/serie/prospetti.mjs'
 import { makeBatch } from '../src/buildings.ts'
 import { apartmentBlock, buildingLooks, houseKey } from '../src/palazzi.ts'
-import { leggiProspetti, osservato, unpack } from '../src/prospetto.ts'
+import { leggiProspetti, unpack } from '../src/prospetto.ts'
 
 const edificio = '39b755d80029423a-0:1', manifest = { id: 'serie', edificio }
 const camera = { pose: [-492.76, 237.07, -1224.61, -177.02, 2.14], fov: 36.38, roll: .42, punteggio: 28 }
@@ -43,6 +43,11 @@ test('sceglie la seconda posa senza guide e misura solo le finestre confermate s
   assert.deepEqual(g.prospetto.rows, Array(6).fill('WWWWW'))
   assert.ok(g.prospetto.bayWidths.every(w => Math.abs(w - lunghezza / 5) <= .01))
   assert.ok(r.aperture.every(a => a.foto.length === 2 && !a.foto.includes('c')))
+  assert.equal(cartaSerie(viste[1], r, g, {}).fiducia, 'alta')
+  const parziale = { ...r, aperture: r.aperture.map((a, i) => i ? a : { ...a, foto: ['b'], dubbi: ['una sola vista'], scartoCentriM: null }) }
+  const misura = misuraFile(parziale, 'b')
+  assert.equal(misura.prospetto.floors, 6)
+  assert.equal(cartaSerie(viste[1], parziale, { ...g, ...misura }, {}).fiducia, 'media')
   const deboli = r.aperture.map(a => ({ ...a, punteggio: .45 }))
   assert.equal(misuraFile({ ...r, aperture: deboli }, 'b').prospetto, undefined)
   r.aperture[0].tipo = 'B'
@@ -57,10 +62,8 @@ test('salta gli scatti isolati e le coppie deboli, riparte dopo una discontinuit
   const chiamate = []
   const { gruppi } = await automatizza(viste, legami, manifest, f => { chiamate.push(f.id); return posa })
   assert.deepEqual(chiamate, ['d'])
-  const { insufficienti, eccezioni, prospetti } = raggruppaProspetti([{ id: 'r', gruppi }])
-  assert.equal(insufficienti.length, 2)
-  assert.equal(eccezioni.length, 0)
-  assert.equal(prospetti[edificio][5].floors, 6)
+  assert.equal(gruppi.filter(g => g.insufficiente).length, 2)
+  assert.equal(gruppi.find(g => g.prospetto).prospetto.floors, 6)
   const ripetuta = await automatizza([foto('a'), foto('b')], [{ ...coppia, spostamentoRelativo: .002 }], manifest, assert.fail)
   assert.ok(ripetuta.gruppi[0].insufficiente)
 })
@@ -83,53 +86,23 @@ test('rifiuta una posa ambigua, un GPS incompatibile o punti concentrati in un a
   assert.ok(lontana.gruppi[0].motivi.includes('Posa lontana dal GPS'))
 })
 
-test('esclude i controlli in tutto il lotto e segmenta una volta sola per impronta', () => {
-  const scatto = (sha256, ruolo = 'rilievo') => ({ sha256, ruolo, esclusaStime: ruolo === 'verifica', avvisi: [] })
-  const a = scatto('x'), b = scatto('y')
-  const uniche = separaControlli([{ foto: [a, b, scatto('z')] }, { foto: [scatto('x', 'verifica'), scatto('y'), scatto('z')] },
-    { foto: [scatto('isolata')] }])
-  assert.equal(a.esclusaStime, true)
-  assert.equal(b.esclusaStime, false)
-  assert.deepEqual(uniche.map(f => f.sha256), ['y', 'z'])
-})
-
-test('il modello dedicato di Kennedy resta fuori dai prospetti generici', async () => {
-  const { muriGenerici } = await import('../scripts/serie/generici.mjs')
-  const generico = await muriGenerici()
-  const attuali = {}
-  assert.equal(aggiungiProspetti(attuali, { [edificio]: { 5: { floors: 6 } } }, generico), 0)
-  assert.deepEqual(attuali, {})
-})
-
-test('per muro unisce letture compatibili, scarta i conflitti e conserva le correzioni esistenti', () => {
-  const serie = (id, prospetto) => ({ id, gruppi: [{ gruppo: 'privato', sagoma: 'x:1', lato: 2, prospetto }] })
-  const a = serie('a', { floors: 2, bayWidths: [3, 4], rows: ['WA', 'WW'] })
-  const b = serie('b', { floors: 2, bayWidths: [3.2, 3.8] })
-  const { prospetti } = raggruppaProspetti([a, b])
-  assert.deepEqual(prospetti, raggruppaProspetti([b, a]).prospetti)
-  assert.deepEqual(prospetti['x:1'][2], { floors: 2, bayWidths: [3.1, 3.9], rows: ['WA', 'WW'] })
-  for (const c of [{ floors: 3 }, { floors: 2, bayWidths: [2.8, 4.2] }, { floors: 2, rows: ['WW', 'WW'] }]) {
-    const r = raggruppaProspetti([a, b, serie('c', c)])
-    assert.deepEqual(r.prospetti, {})
-    assert.equal(r.eccezioni.length, 1)
-  }
-  const attuali = { 'x:1': { 1: { wall: '#ccaa99' } } }
-  assert.equal(aggiungiProspetti(attuali, prospetti), 1)
-  assert.equal(aggiungiProspetti(attuali, prospetti), 0)
-  assert.equal(aggiungiProspetti({ x: { 3: { floors: 5 } } }, prospetti), 0)
-  leggiProspetti(attuali)
-  try {
-    assert.equal(osservato('x:1', 1).wall, '#ccaa99')
-    assert.equal(osservato('x:1', 2).floors, 2)
-  } finally { leggiProspetti() }
+test('esclude i modelli dedicati e lascia disponibili gli altri lati della stessa sagoma', async () => {
+  const { destinazioniMuri } = await import('../scripts/serie/generici.mjs')
+  const destinazione = await destinazioniMuri()
+  const valdesi = '1e59338205cb419e-0:2'
+  const modello = (await import('../src/places/palazzo-degli-uffici.place.ts')).default
+  assert.equal(destinazione(modello.replace[0], 0).file, 'src/places/palazzo-degli-uffici.place.ts')
+  assert.deepEqual(destinazione(valdesi, 0), { tipo: 'dedicato', file: 'src/places/fronti/valdesi.ts' })
+  assert.equal(destinazione(valdesi, 1).tipo, 'generico')
+  assert.equal(destinazione('id-inesistente:0', 0).tipo, 'sconosciuto')
 })
 
 test('il generatore rispetta piani e ordine delle campate dalla strada con entrambi i versi del contorno', () => {
-  const dati = { floors: 3, bayWidths: [3, 4, 5], rows: Array(3).fill('WDA') }
-  leggiProspetti({ casa: { 0: dati } })
   try {
-    for (const segno of [-1, 1]) {
-      const b = { id: 'casa', ring: [[0, 0], [12, 0], [12, segno * 8], [0, segno * 8]], h: 16, source: 'LiDAR' }
+    for (const floors of [0, 3]) for (const segno of [-1, 1]) {
+      const dati = { floors, bayWidths: [3, 4, 5], ground: 'PSG', rows: Array(floors).fill('WDA') }
+      leggiProspetti({ casa: { 0: dati } })
+      const b = { id: 'casa', ring: [[0, 0], [12, 0], [12, segno * 8], [0, segno * 8]], h: floors ? 16 : 4.5, source: 'LiDAR' }
       const sector = Object.fromEntries('walls roofs eaves details fixtures terraces rails parapets prospetti reliefs'.split(' ').map(k => [k, makeBatch()]))
       sector.prospetti.bay = []
       const shape = { bottom: 0, eave: b.h, planes: [[0, 0, 0]], faces: [], kind: 'flat' }
@@ -137,8 +110,9 @@ test('il generatore rispetta piani e ordine delle campate dalla strada con entra
       const lettura = [0, 24, 48].map(i => unpack(sector.prospetti.bay.slice(i, i + 4)))
       if (segno > 0) lettura.reverse()
       assert.deepEqual(lettura.map(t => t.width), [3, 4, 5])
-      assert.deepEqual(lettura.map(t => t.floors), [3, 3, 3])
-      assert.equal(lettura.map(t => t.top).join(''), 'WDA')
+      assert.deepEqual(lettura.map(t => t.floors), [floors, floors, floors])
+      assert.equal(lettura.map(t => t.ground).join(''), 'PSG')
+      if (floors) assert.equal(lettura.map(t => t.top).join(''), 'WDA')
     }
   } finally { leggiProspetti() }
 })

@@ -18,25 +18,25 @@ Le dimensioni nella tabella sono **stime di modellazione** in centimetri. La pri
 | E15 · 2001–2005 | Palazzine intonacate e complessi a fasce, toni chiari e sabbia | 4–8 / 5–8. Serramenti chiari, parapetti pieni, piani terra di servizio | Colature locali sotto le soglie, tende tra i pilastri e vani tecnici |
 | E16 · dal 2006 | Avorio e grigi chiari, corpi sfalsati e balconi profondi. Le Quattro Torri illustrano la varietà dei basamenti | 4–8 / 5–8. Grandi aperture, portici e accessi carrabili | Giunti e scarichi più scuri, schermature e impianti in posizione riparata |
 
-Le [regole delle facciate](../../src/palazzi.ts) incrociano queste famiglie con uso, area e piani. Il generatore ricava la [descrizione di ogni muro](../prospetti.md) dal seme dell'edificio e dal lato. Sui fronti di una o due campate varia gli ingressi secondo l’epoca e lo spazio disponibile. Le quattro [ripetizioni entro 100 m di strada](../prospetti.md#ripetizioni-entro-100-m-di-strada) rimaste riguardano fronti senza ingressi.
+Le [regole delle facciate](../../src/palazzi.ts) incrociano queste famiglie con uso, area e piani. Il generatore ricava la [descrizione di ogni muro](../prospetti.md) dal seme dell'edificio e dal lato. Sui fronti di una o due campate varia gli ingressi secondo l’epoca e lo spazio disponibile. Nessun fronte [ripete entro 100 m di strada](../prospetti.md#ripetizioni-entro-100-m-di-strada) aperture e larghezze di un altro.
 
-Il fronte ha asse d'ingresso, vano scale con finestrelle sfalsate, balconi e vetrine. Il fianco ha meno aperture e più tratti ciechi. Il retro ha finestre irregolari, balconi di servizio e verande. Le campate cambiano larghezza attorno al vano scale, i piani alti seguono la colonna del piano sotto con qualche eccezione, e l'ultimo piano può essere attico o loggia.
+Campate, balconi, logge e piano terra di un fronte vengono dalle [facciate contate sulle foto](../prospetti.md#campate-balconi-e-piani-terra-contati-sulle-foto) nella stessa zona ed epoca. Il fianco ha meno aperture e più tratti ciechi. Il retro ha finestre irregolari, balconi di servizio e verande. I piani alti seguono la colonna del piano sotto con qualche eccezione, e l'ultimo piano cambia dove cambiava nella foto.
 
 | Classe | Balconi | Infissi | Zoccolo e cornice | Muro |
 |---|---|---|---|---|
 | E8–E9 | pietra con ringhiera di ferro, 0,8 m | persiane verdi, marroni o grigie, spalle di 30 cm, finestre non allineate | lastre di pietra alte 0,4–1,0 m, bugnato solo su pochi fronti, cornicione | intonaco ruvido con chiazze e tratti di pietra scoperti |
 | E10 | pietra o ferro, 0,9–1 m | persiane o tapparelle | pietra o fascia, cornicione o fascia | crema, salmone, ocra |
 | E11 | sbarre sottili o ferro; pieno se continuo | tapparelle | fascia, davanzali di pietra | avorio e ocra |
-| E12–E14 | parapetto pieno di cemento o mattoni, continuo sui corpi grandi | tapparelle | fascia o niente, parapetto sul tetto | mattone spento solo sul fronte e a volte sul retro, i fianchi sono intonaco |
-| E15–E16 | vetro | tapparelle, telai chiari | niente o parapetto | bianchi e grigi chiari |
+| E12–E14 | parapetto pieno di cemento o mattoni, continuo sui corpi grandi | tapparelle | fascia o niente, parapetto sul tetto | mattone solo sul fronte e a volte sul retro, i fianchi sono intonaco |
+| E15–E16 | pieno, in parte vetro | tapparelle, telai chiari | niente o parapetto | bianchi e grigi chiari |
 
-Il colore del muro parte dalla tavolozza dell'epoca letta sulle foto, e cambia per edificio di poco: gli edifici di una stessa strada condividono una piccola deriva di tono, quelli vicini sono diversi. I mattoni sono color terra spento (sRGB intorno a #8f6c5d) e corsi di 6,5 cm.
+Il colore del muro è uno di quelli [contati sulle foto](../prospetti.md#tinte-contate-sulle-foto) nella stessa zona ed epoca. Cambia di poco per edificio, segue la piccola deriva di tono della sua strada e differisce da quello dei vicini. Le tinte delle foto sono più scure e varie dei toni chiari indicati nella prima tabella: gialli e ocra sono un terzo dei muri, salmone e rosa uno su dieci. Dal 1961 i parapetti pieni sono i più frequenti. Quelli in vetro dopo il 2000 sono una stima: nelle otto facciate contate non ce ne sono. I mattoni hanno otto tinte lette sulle foto, da #9b695f a #c49788, e corsi di 6,5 cm.
 
 Il gioco riproduce tende, serrande a diverse altezze con le lamelle, persiane aperte, chiuse o a metà (le finestre dello stesso appartamento hanno la stessa abitudine), tende alle finestre, vetri che riflettono il cielo solo su alcuni riquadri, e colature sotto i davanzali, le cornici e i balconi, umidità alla base, tinta più sbiadita sui muri a sud. Davanzali e cornici sporgono davvero entro 70 m. Le aggiunte elencate nella tabella servono anche da riferimento per [l’usura](https://github.com/CarloLucibello/Cosenza3d/issues/16) e per [i dettagli dei balconi](https://github.com/CarloLucibello/Cosenza3d/issues/72). Le singole fioriere, i condizionatori e i cavi restano da rilevare.
 
 ## Foto del catalogo
 
-- [Quartieri fra Loreto e il Busento](../riferimenti/quartieri-centro.json) · `qc-230500` e `qc-227659` mostrano via Galluppi dall’alto e dalla carreggiata. Le due foto sono state pubblicate nel 2024. [Dai balconi](https://quicosenza.it/news/cosenza-da-via-galluppi-a-via-misasi-le-lamentele-dei-cittadini-mai-visto-un-traffico-cosi/) · [Dalla strada](https://quicosenza.it/news/rivoluzione-mobilita-a-cosenza-nuove-modifiche-al-piano-viabilita-tutte-le-vie-interessate/)
+- [Quartieri fra Loreto e il Busento](../riferimenti/quartieri-centro.json) · `qc-230500` mostra via Galluppi dall’alto. La foto è stata pubblicata nel 2024. [Dai balconi](https://quicosenza.it/news/cosenza-da-via-galluppi-a-via-misasi-le-lamentele-dei-cittadini-mai-visto-un-traffico-cosi/)
 - Nello stesso catalogo, `loreto-slargo-2018` aiuta a distinguere i fronti con e senza balconi e `misasi-traffico-2018` mostra la successione dei palazzi dietro le chiome. `valdesi-botteghe` mostra nel 2004 intonaci, persiane, tende e rappezzi dei negozi. Lo stato di conservazione attuale può essere diverso.
 - [Via Popilia](../riferimenti/moderna-urbana.json) · `popilia-piazzale-residenziale` e `popilia-ultimo-lotto-2018` mostrano blocchi, rientri e accessi.
 - [Città 2000](../riferimenti/citta-2000.json) · `residenze-quartiere-archivio` mostra parapetti continui e campiture. Per via degli Stadi restano le ortofoto e le immagini ammesse della scheda, ma non le schermate Street View.
@@ -48,7 +48,6 @@ Le due colonne usano la stessa posizione, la stessa ottica e lo stesso sole. La 
 | Vista | Prima, `099aa06` | Con le schede |
 |---|---|---|
 | Via Galluppi dai balconi | ![Prima dall’alto](../volo/profili/galluppi-alto-prima.jpg) | ![Dopo dall’alto](../volo/profili/galluppi-alto-dopo.jpg) |
-| Via Galluppi dalla strada | ![Prima dalla strada](../volo/profili/galluppi-strada-prima.jpg) | ![Dopo dalla strada](../volo/profili/galluppi-strada-dopo.jpg) |
 | Piazza Loreto | ![Prima a Loreto](../volo/profili/loreto-prima.jpg) | ![Dopo a Loreto](../volo/profili/loreto-dopo.jpg) |
 
-Per affiancare le foto e il gioco, dopo la build esegui `npm run confronti -- galluppi-alto galluppi-strada loreto-palazzi`. Le tre pose sono nel [manifesto](../riferimenti/confronti/issue-61.json).
+Per affiancare le foto e il gioco, dopo la build esegui `npm run confronti -- galluppi-alto loreto-palazzi`. Le due pose sono nel [manifesto](../riferimenti/confronti/issue-61.json).

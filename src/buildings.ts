@@ -1,17 +1,19 @@
 import * as THREE from 'three'
-import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, prospetti, surface, tileTint, weather } from './materials.ts'
-import { dist, random, type Ground, type Point } from './geo.ts'
+import { cellAtlas, frenchWindow, plasterSill, plasterSpan, plasterU, prospetti, surface, tileTint, weather, distantWindows } from './materials.ts'
+import { dist, random, type Ground, type Obstacle, type Point } from './geo.ts'
+import { sagoma, type IdEdificio } from './edifici.ts'
 import { lift, planeAt, planeHeight, roofBreaks, roofPlanes, roofTriangles, type Plane, type RoofKind } from './roofs.ts'
 import { center, east, north, rende, west } from './areas.ts'
 import { apartmentBlock, blank, blockColours, buildingLooks, houseKey, type Profile } from './palazzi.ts'
 import { panelUV, parapet, railing, solidPanel } from './parapetti.ts'
 import { addContext, type Block } from './context.ts'
-import { usaEdifici, type Balcone } from './prospetto.ts'
+import { usaEdifici, type Balcone, apertura, letteraAl, unpack } from './prospetto.ts'
 import { facadeDetails, type Front } from './segni.ts'
 import { distanzaRilievi, rilievi } from './rilievi.ts'
 
-export type Building = {
+export type BuildingPart = {
   id: string
+  edificio?: IdEdificio
   ring: Point[]
   holes?: Point[][]
   h: number
@@ -21,11 +23,11 @@ export type Building = {
   over?: (number|null)[]
   // Measured planes, relative to the first corner, with absolute heights.
   roof?: Plane[]
-  // Parts with the same number belong to one house.
+  // Facade group within the source outline.
   look?: number
   y?: number
   modern?: true
-  flat?: true
+  flat?: boolean
   // Colours read on photographs and on the orthophoto by scripts/colori.py. `sheet` is a pitched roof without tiles.
   wall?: string
   cover?: string
@@ -37,8 +39,9 @@ export type Vec=[number,number,number]
 export type Batch={ positions:number[],colors:number[],uv:number[], /** Four numbers per vertex, for the walls drawn by the shader of `prospetti`. */ bay?:number[] }
 // `details` hold plain walls and boxes that stay visible from afar, `fixtures` the small relief that only shows up close.
 export type Sector=Record<'walls'|'roofs'|'eaves'|'details'|'fixtures'|'terraces'|'rails'|'parapets'|'reliefs',Batch>&{
-  x:number, z:number, prospetti:Batch&{bay:number[]}, fronts?:THREE.Object3D[], notes?:Front[]
+  x:number, z:number, prospetti:Batch&{bay:number[]}, fronts?:THREE.Object3D[], notes?:Front[], panels?:Panel[]
 }
+type Panel={corners:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness:number,hold:boolean}
 export type Shape={ bottom:number, eave:number, top:number, kind:RoofKind, planes:Plane[], faces:ReturnType<typeof roofTriangles> }
 
 const palette=(...hex:string[])=>hex.map(c=>new THREE.Color(c))
@@ -61,12 +64,12 @@ function seeded(id:string) {
   return random(state)
 }
 
-export function buildingBase(b:Building,ground:Ground) {
+export function buildingBase(b:BuildingPart,ground:Ground) {
   return b.y ?? b.ring.reduce((sum,[x,z])=>sum+ground(x,z),0)/b.ring.length
 }
 
-const shapes=new WeakMap<Building,Shape>()
-export function shapeOf(b:Building,ground:Ground):Shape {
+const shapes=new WeakMap<BuildingPart,Shape>()
+export function shapeOf(b:BuildingPart,ground:Ground):Shape {
   const known=shapes.get(b)
   if (known) return known
   if (b.roof) {
@@ -83,7 +86,8 @@ export function shapeOf(b:Building,ground:Ground):Shape {
   }
   const rand=seeded(b.id+':roof'), area=Math.abs(signedArea(b.ring)), h=THREE.MathUtils.clamp(b.h,3.2,42)
   const pick=rand(), attached=(b.party?.length??0)>1
-  const kind:RoofKind=b.flat?'flat':b.modern && pick<.47?'flat':area<62 || pick>.84?'mono':(attached?pick<.3:pick<.62)?'hip':'gable'
+  const kind:RoofKind=b.flat!==undefined ? b.flat?'flat':'hip'
+    : b.modern && pick<.47?'flat':area<62 || pick>.84?'mono':(attached?pick<.3:pick<.62)?'hip':'gable'
   const {planes,rise}=roofPlanes(b.ring,kind,b.y===undefined?.27+rand()*.11:.31,rand)
   const levels=b.ring.map(([x,z])=>ground(x,z))
   // On a slope the uphill side must still show a wall.
@@ -93,9 +97,13 @@ export function shapeOf(b:Building,ground:Ground):Shape {
   return shape
 }
 
-export function buildingTop(b:Building,ground:Ground) {
+export function buildingTop(b:BuildingPart,ground:Ground) {
   const {top,kind}=shapeOf(b,ground)
   return top+(b.modern && kind==='flat'?2.85:.95)
+}
+
+export function buildingObstacle(b:BuildingPart,ground:Ground):Obstacle {
+  return {ring:b.ring,holes:b.holes,top:buildingTop(b,ground),edificio:b.edificio,origine:{tipo:'parte',parte:b.id}}
 }
 
 export const makeBatch=():Batch=>({positions:[],colors:[],uv:[]})
@@ -150,7 +158,26 @@ export function outline(ring:Point[],hole:boolean,party:number[]) {
   })
 }
 
-export function railPanel(sector:Sector,[a,b,c,d]:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness=0) {
+export function railPanel(sector:Sector,corners:Vec[],slab:THREE.Color,facing:Vec,kind:Balcone,thickness=0,hold=false) {
+  if (sector.panels) sector.panels.push({corners,slab,facing,kind,thickness,hold})
+  else drawPanel(sector,{corners,slab,facing,kind,thickness,hold})
+}
+
+// Phones: solid and open parapets are two draws for each sector. The few of one sort take the most common look of the other.
+function settlePanels(sector:Sector) {
+  const panels=sector.panels
+  if (!panels) return
+  const solid=panels.filter(p=>solidPanel(p.kind)), open=panels.filter(p=>!solidPanel(p.kind)), [few,many]=solid.length<open.length?[solid,open]:[open,solid]
+  if (few.length<=24 && many.length && !few.some(p=>p.hold)) {
+    const counts=new Map<Balcone,number>()
+    for (const {kind} of many) counts.set(kind,(counts.get(kind)??0)+1)
+    const kind=[...counts].sort((a,b)=>b[1]-a[1])[0][0]
+    for (const p of few) p.kind=kind
+  }
+  for (const p of panels) drawPanel(sector,p)
+}
+
+function drawPanel(sector:Sector,{corners:[a,b,c,d],slab,facing,kind,thickness}:Panel) {
   const solid=solidPanel(kind), out=solid?sector.parapets:sector.rails
   if (!solid && thickness) {
     const top=(p:Vec):Vec=>[p[0],p[1]+thickness,p[2]]
@@ -216,15 +243,15 @@ export function overhang(sides:Wall[],i:number,cuts:number[],planes:Plane[],eave
   }
 }
 
-export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
+export function addBuildings(scene:THREE.Object3D,data:BuildingPart[],ground:Ground,mobile=false,area=center,shopEdges?:Set<Point>,fronts?:Record<string,Facades>) {
   const zones=new Map<number,Sector>(), district=[west,north,east,rende].includes(area), standIns=new Map<number,Block[]>()
   usaEdifici(data)
   const looks=buildingLooks(data), tones=blockColours(data), side=4, notes:Front[]=[]
   for (const b of data) {
     if (b.ring.length<3 || Math.abs(signedArea(b.ring))<3 || !b.roof && b.h<2) continue
-    const rand=seeded(b.id), tint=b.look!==undefined?seeded(b.id.split(':')[0]+':'+b.look):b.y===undefined?rand:seeded(b.id.split(':')[0]), [x0,z0]=b.ring[0]
+    const rand=seeded(b.id), tint=b.look!==undefined?seeded(sagoma(b.id)+':'+b.look):b.y===undefined?rand:seeded(sagoma(b.id)), [x0,z0]=b.ring[0]
     const x=Math.floor(x0/250), z=Math.floor(z0/250), key=x+32*z
-    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),parapets:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes})
+    if (!zones.has(key)) zones.set(key,{x,z,walls:makeBatch(),roofs:makeBatch(),eaves:makeBatch(),details:makeBatch(),fixtures:makeBatch(),terraces:makeBatch(),rails:makeBatch(),parapets:makeBatch(),prospetti:{...makeBatch(),bay:[]},reliefs:makeBatch(),notes,...mobile && {panels:[]}})
     const sector=zones.get(key)!, {walls,roofs,eaves,details,fixtures,terraces}=sector
     const shape=shapeOf(b,ground)
     const profile=b.profile
@@ -463,7 +490,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     }
   }
 
-  const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render')=>
+  const material=(map:THREE.Texture|null,kind:'tiles'|'plaster'|'render'|'remote')=>
     weather(new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide,map}),kind)
   const facade=cellAtlas(material(surface('palazzi'),'render'),!district), front=prospetti(mobile), perforated=prospetti(mobile,true)
   surface('insegne')
@@ -474,6 +501,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
   // The roofs and plain walls of a 1 km block give way to simple buildings at `afar`. Bays have a closer switch of their own.
   const blocks=new Map<number,Sector[]>()
   for (const sector of zones.values()) {
+    settlePanels(sector)
     const key=Math.floor(sector.x/side)+32*Math.floor(sector.z/side)
     if (!blocks.has(key)) blocks.set(key,[])
     blocks.get(key)!.push(sector)
@@ -487,9 +515,69 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
     parent.add(mesh)
   }
   // The relief of `fixtures` shows only within `close`, the plain boxes within `tall`, the eaves within `reach`.
-  const reach=mobile?300:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
-  const near=distanzaRilievi(mobile), sectorsAt=near+15
-  const reliefReach=mobile?{ask:45,drop:110}:{ask:100,drop:230}
+  const reach=mobile?220:700, close=mobile?district?300:180:680, tall=mobile?420:680, afar=mobile?1200:2600
+  const cells=[500,250,250/3]
+  const near=distanzaRilievi(mobile), sectorsAt=near+(mobile?12:15)
+  const bare=600, remote=distantWindows(material(null,'remote'))
+  remote.shadowSide=THREE.BackSide
+  const reliefReach=mobile?{ask:50,drop:80}:{ask:100,drop:230}
+  /**
+   * Phones: the relief costs a hundred times the flat bays, so it comes in cells of 83 m. The walls around stay flat, in the largest squares
+   * that hold no cell with relief, each with a threshold of its own. The squares of 500 m pick their bays from the vertices of the
+   * whole block, the cells from those of their square of 250 m, and are stored with them.
+   */
+  function split(flat:Bays[],whole:THREE.BufferGeometry,name:string,parent:THREE.Object3D) {
+    const {positions:p,uv,colors,bay}=join(flat)
+    const divide=(bays:number[],size:number)=>{
+      const squares=new Map<string,number[]>()
+      for (const v of bays) {
+        const where=Math.floor(p[3*v]/size)+' '+Math.floor(p[3*v+2]/size)
+        if (!squares.has(where)) squares.set(where,[])
+        squares.get(where)!.push(v)
+      }
+      return squares
+    }
+    const cut=(bays:number[]):Bays=>{
+      const take=(from:number[],n:number)=>bays.flatMap(v=>from.slice(n*v,n*v+6*n))
+      return {...makeBatch(),positions:take(p,3),colors:take(colors,3),uv:take(uv,2),bay:take(bay,4)}
+    }
+    // The six vertices of each bay, among those of `geo`.
+    const pick=(geo:THREE.BufferGeometry,starts:number[])=>{
+      const part=new THREE.BufferGeometry()
+      for (const [key,attribute] of Object.entries(geo.attributes)) part.setAttribute(key,attribute)
+      part.setIndex(starts.flatMap(v=>[v,v+1,v+2,v+3,v+4,v+5]))
+      const position=geo.getAttribute('position'), box=new THREE.Box3(), at=new THREE.Vector3()
+      for (const i of part.index!.array) box.expandByPoint(at.fromBufferAttribute(position,i))
+      part.boundingBox=box
+      part.boundingSphere=box.getBoundingSphere(new THREE.Sphere())
+      return part
+    }
+    const nest=(zone:THREE.Box3,at:number,parent:THREE.Object3D)=>{
+      const group=new THREE.Group()
+      group.userData={zone,range:at}
+      parent.add(group)
+      return group
+    }
+    const all=Array.from({length:p.length/18},(_,i)=>6*i), [large,middle,small]=cells
+    for (const [,bays] of divide(all,large)) {
+      const zone=boundsOf(cut(bays))
+      add('Prospetti di settore',pick(whole,bays),front,{block:name,zone,beyond:near+8},false,parent)
+      const quarter=nest(zone,near+8,parent)
+      for (const [where,list] of divide(bays,middle)) {
+        const square=cut(list), zone=boundsOf(square), geo=geometry([square]), block=name+' · '+where
+        add('Prospetti di settore',geo,front,{block,reach:reliefReach,zone,beyond:near+4},false,quarter)
+        const inner=nest(zone,near+4,quarter), number=new Map(list.map((v,i)=>[v,6*i]))
+        for (const [,own] of divide(list,small)) {
+          const cell=cut(own), zone=boundsOf(cell), detail=rilievi(cell)
+          add('Prospetti di settore',pick(geo,own.map(v=>number.get(v)!)),front,{block,reach:reliefReach,...detail?{zone,beyond:near}:{}},false,inner)
+          if (!detail) continue
+          const visible={zone,range:near,reach:reliefReach,square:125}
+          add('Prospetti forati',detail[0],perforated,visible,false,inner)
+          add('Rilievi delle aperture',detail[1],plain,visible,false,inner)
+        }
+      }
+    }
+  }
   for (const [key,sectors] of blocks) {
     const zone=new THREE.Box3()
     for (const {walls,roofs,terraces,prospetti} of sectors) for (const batch of [walls,roofs,terraces,prospetti]) zone.union(boundsOf(batch))
@@ -508,7 +596,7 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       const own=whole.boundingBox ?? (whole.computeBoundingBox(), whole.boundingBox!)
       if (parapets.positions.length) add('Parapetti',geometry([parapets]),parapet,{zone:own,range:close})
       if (rails.positions.length) add('Ringhiere',geometry([rails]),railing,{zone:own,range:close})
-      if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone:own,range:tall})
+      if (!fixtures.positions.length) add('Dettagli',whole,plain,{zone:own,range:tall,solid:true})
       else {
         add('Dettagli',whole,plain,{zone:own,range:close})
         if (plainCount && close<tall) add('Dettagli',share(whole,0,plainCount),plain,{zone:own,beyond:close,range:tall},false)
@@ -523,7 +611,13 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
       const versions=bays.map(flat=>({flat,detail:rilievi(flat)})), detailed=versions.some(v=>v.detail)
       const gate=district?{}:{zone,range:afar}
       // One draw for the whole block from afar, and the same walls for the shadow map at every distance.
-      add('Prospetti',geometry(bays),front,detailed?{...gate,zone,beyond:sectorsAt}:gate)
+      const whole=geometry(bays), name=`prospetti ${area.x} ${key}`
+      if (mobile) {
+        // On phones the bare walls take the wide shadow map at every distance, and the view from `bare` metres on.
+        add('Muri',geometry([bareWalls(bays)]),remote,{...gate,zone,beyond:bare,shadow:'wide'})
+        add('Prospetti',whole,front,{zone,range:bare,shadow:'sharp',...detailed?{beyond:sectorsAt,block:name}:{}})
+      }
+      else add('Prospetti',whole,front,{...gate,...detailed?{zone,beyond:sectorsAt}:{}})
       if (detailed) {
         const group=new THREE.Group()
         group.userData={zone,range:sectorsAt}
@@ -534,7 +628,8 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
           scene.add(block)
           block.add(group)
         }
-        for (const {flat,detail} of versions) {
+        if (mobile) split(bays,whole,name,group)
+        else for (const {flat,detail} of versions) {
           const cell=boundsOf(flat)
           add('Prospetti di settore',geometry([flat]),front,{reach:reliefReach,...detail?{zone:cell,beyond:near}:{}},false,group)
           if (detail) {
@@ -550,7 +645,46 @@ export function addBuildings(scene:THREE.Object3D,data:Building[],ground:Ground,
   facadeDetails(scene,notes,mobile,ground)
 }
 
-function boundsOf({positions}:Batch) {
+const pane=new THREE.Color(.1,.1,.105)
+/** Phones: the walls of the bays from where a window is under a pixel, one quad for each straight stretch, with the mean of wall and openings. */
+export function bareWalls(flat:Bays[]) {
+  const out=makeBatch()
+  type Stretch={from:number[], to:number[], low:number, high:number, color:THREE.Color, length:number, flip:boolean}
+  let open:Stretch|undefined
+  const near=(p:number[],q:number[])=>Math.hypot(p[0]-q[0],p[1]-q[1])<.02
+  const close=()=>{
+    if (!open) return
+    const {from:[ax,az],to:[bx,bz],low,high,color,length,flip}=open, c=color.multiplyScalar(1/length), side=flip?1:-1
+    quad(out,[ax,low,az],[bx,low,bz],[bx,high,bz],[ax,high,az],c,[side*(bz-az),0,side*(ax-bx)])
+    open=undefined
+  }
+  for (const {positions:p,uv,colors,bay} of flat) for (let v=0;v<p.length/3;v+=6) {
+    const foot=uv[2*v+3]===uv[2*v+1]?v+1:v+2, code=unpack(bay.slice(4*v,4*v+4)), {width,storey,floors,column,top,ground,groundHeight}=code
+    const from=[p[3*v],p[3*v+2]], to=[p[3*foot],p[3*foot+2]], ys=[0,1,2,3,4,5].map(k=>p[3*(v+k)+1]), low=Math.min(...ys), high=Math.max(...ys)
+    let dark='SAGHFX'.includes(ground)?.6*width*Math.min(2.6,groundHeight):ground==='.'?0:2.6
+    for (let j=0;j<floors;j++) { const a=apertura(letteraAl(column,top,code.exceptions,j),width,storey,j===0); if (a) dark+=a.width*(a.high-a.low) }
+    const length=Math.hypot(to[0]-from[0],to[1]-from[1]), color=new THREE.Color(colors[3*v],colors[3*v+1],colors[3*v+2]).lerp(pane,Math.min(.6,dark/Math.max(1,length*(high-low)))).multiplyScalar(length)
+    if (open) {
+      const {from:a,to:b}=open, l=Math.hypot(b[0]-a[0],b[1]-a[1]), straight=Math.abs((b[0]-a[0])*(to[1]-from[1])-(b[1]-a[1])*(to[0]-from[0]))<.03*l*length
+      if (straight && open.flip===code.flip && Math.abs(open.high-high)<.3 && (near(b,from) || near(a,to))) {
+        if (near(b,from)) open.to=to
+        else open.from=from
+        open.low=Math.min(open.low,low)
+        open.color.add(color)
+        open.length+=length
+        continue
+      }
+      close()
+    }
+    open={from,to,low,high,color,length,flip:code.flip}
+  }
+  close()
+  return out
+}
+
+type Bays=Sector['prospetti']
+const join=(list:Bays[]):Bays=>({...makeBatch(),positions:list.flatMap(b=>b.positions),colors:list.flatMap(b=>b.colors),uv:list.flatMap(b=>b.uv),bay:list.flatMap(b=>b.bay)})
+function boundsOf({positions}:Pick<Batch,'positions'>) {
   const box=new THREE.Box3(), p=new THREE.Vector3()
   for (let i=0;i<positions.length;i+=3) box.expandByPoint(p.fromArray(positions,i))
   return box

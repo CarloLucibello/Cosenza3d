@@ -27,16 +27,13 @@ QUERY = """[out:json][timeout:60][bbox:39.267,16.229,39.316,16.293];
 (way[highway];way[waterway];way[landuse];way[natural~"^(water|wood|scrub|grassland)$"];
 way[leisure~"^(park|garden|pitch)$"];way[railway=rail];way[place=square];);
 out geom;"""
-STRIP_QUERY = '[out:json][timeout:60];way[waterway=river](39.32,16.18,39.39,16.34);out geom;'
 RAIL = '[out:json][timeout:60];way["railway"](39.28,16.245,39.30,16.27);out geom;'
 project = Transformer.from_crs(4326, 32633, always_xy=True)
 rng = np.random.default_rng(87036)
-# West, north, east, south of the two detailed ground textures: `oldTownTile` and `corsoTile` in src/areas.ts.
+# West, north, east, south of the two detailed ground textures, `oldTownTile` and `corsoTile` in src/areas.ts, and of the one around them,
+# which scripts/dintorni.py draws.
 OLD, NEW, VALLEY = (-750, -750, 750, 750), (-990, -1740, 240, -450), (-6000, -10500, 6000, 6000)
 VALLEY_SCALE = 2048 / 12000  # pixels per metre
-# `uv run --script scripts/streets.py --valle` draws again only this strip of the valley, north of the first map, and
-# fades it into the rest over OVERLAP metres.
-STRIP, OVERLAP = (-6000, -10500, 6000, -5250), 750
 GRID = (-990, -1740, 349, 499)  # west, north, columns and rows of terrain.bin, 5 m apart
 CORSO = {47043785, 120667285, 169611572, 169611573, 169611574}
 # Tree-lined avenues traced by eye on the 2025 aerial view: path, spacing in metres.
@@ -415,6 +412,25 @@ def river_record(river, m):
     return out
 
 
+# Under these bridges the survey mixes deck, walls and streets: the walls of the river go straight on between the two sides.
+WALLS_UNDER_BRIDGES = [(126.5, -141.5, 20, "l"), (128.6, -129.7, 5, "r")]  # Ponte dei Pignatari: centre, reach and bank
+
+
+def straight_walls(record):
+    """Rewrites the walls of a measured river under the bridges from those just outside, in proportion to the distance."""
+    p = np.array(record["p"])
+    arcs = np.r_[0, np.cumsum(np.hypot(*np.diff(p, axis=0).T))]
+    for x, z, reach, side in WALLS_UNDER_BRIDGES:
+        inside = np.flatnonzero(np.hypot(p[:, 0] - x, p[:, 1] - z) < reach)
+        if not len(inside):
+            continue
+        a, b = inside[0] - 1, inside[-1] + 1
+        for i in inside:
+            t = (arcs[i] - arcs[a]) / (arcs[b] - arcs[a])
+            record[side][i] = [round(float(u + (v - u) * t), n) for u, v, n in zip(record[side][a], record[side][b], (1, 2))]
+    return record
+
+
 def join_river(pieces):
     """The piece through the confluence with the pieces that continue it at either end, and the indices of all of them."""
     start = next(i for i, r in enumerate(pieces) if any(np.hypot(x - CONFLUENCE[0], z - CONFLUENCE[1]) < .3 for x, z in r["p"]))
@@ -452,7 +468,7 @@ def lidar_rivers(rivers, grids):
         path, used = join_river(pieces)
         consumed |= {id(pieces[i]) for i in used}
         river = dict(name=name, p=[list(p) for p in path], w=pieces[0]["w"])
-        measured[name] = river_record(river, measure_river(river, grids))
+        measured[name] = straight_walls(river_record(river, measure_river(river, grids)))
     level = measured["Crati"]["y"][measured["Crati"]["node"]]
     busento = measured["Busento"]
     for i in (busento["node"] - 1, busento["node"]):
@@ -471,6 +487,7 @@ def lidar_rivers(rivers, grids):
     return [r for r in rivers if id(r) not in consumed] + [measured["Busento"], measured["Crati"]]
 
 
+MEASURED_WIDTHS = {120661967: 7.1}  # OSM says 5.1, the LiDAR at 1 m shows the parapets 6.7 m apart
 MAIN_BRIDGES = {36913600, 120661967, 112628063}  # Ponte Alarico, Ponte dei Pignatari, the railway bridge
 
 
@@ -596,7 +613,8 @@ def lidar_bridges(bridges, grids):
                 for target in (0, -1):
                     if np.hypot(*(axes[i][end] - axes[j][target])) < 15:
                         axes[i][end] = axes[j][target]
-    return [b if P is None else bridge_deck(b, P, grids) for b, P in zip(kept, axes)]
+    measured = [b if P is None else bridge_deck(b, P, grids) for b, P in zip(kept, axes)]
+    return [dict(b, w=MEASURED_WIDTHS.get(b["id"], b["w"])) for b in measured]
 
 
 def lidar_water():
@@ -642,10 +660,8 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     """Paint one ground texture at `scale` pixels per metre. `under` is a finished neighbour to fade into.
 
     With a LiDAR survey (`measured`) the vegetation and the relief come from the survey: the fields are those of the
-    older procedural method inside the first tens of metres from the edge of the detailed sheets, so that
-    the valley texture still matches there.
+    older procedural method inside the first tens of metres from the edge of the detailed sheets.
     """
-    close = scale > 1
     x0, z0, x1, z1 = bounds
     n = (round((x1 - x0) * scale), round((z1 - z0) * scale))
     shape = n[::-1]
@@ -668,13 +684,9 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
         return np.asarray(im.filter(ImageFilter.GaussianBlur(max(0.5, meters * scale))), np.float32) / 255
 
     # Terrain slope and aspect from the same DEM the game uses.
-    if close:
-        dem = np.fromfile(DATA / "terrain.bin", "<i2").reshape(GRID[3], GRID[2]) / 10
-        col, row = (x0 - GRID[0]) // 5, (z0 - GRID[1]) // 5
-        dem = dem[row:row + (z1 - z0) // 5 + 1, col:col + (x1 - x0) // 5 + 1]
-    else:
-        dem = np.fromfile(DATA / "valley.bin", "<i2").reshape((VALLEY[3] - VALLEY[1]) // 30 + 1, -1) / 10
-        dem = dem[(z0 - VALLEY[1]) // 30:(z1 - VALLEY[1]) // 30 + 1]
+    dem = np.fromfile(DATA / "terrain.bin", "<i2").reshape(GRID[3], GRID[2]) / 10
+    col, row = (x0 - GRID[0]) // 5, (z0 - GRID[1]) // 5
+    dem = dem[row:row + (z1 - z0) // 5 + 1, col:col + (x1 - x0) // 5 + 1]
     height = np.asarray(Image.fromarray(dem.astype(np.float32), "F").resize(
         n, Image.Resampling.BICUBIC), np.float32)
     gz, gx = np.gradient(height, 1 / scale)
@@ -695,8 +707,8 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     for ring in footprints:
         if inside(ring[0], 150):
             hdraw.polygon(xy(ring), fill=255)
-    density = blur(houses, 13 if close else 40)
-    near_houses = blur(houses, 4 if close else 12)
+    density = blur(houses, 13)
+    near_houses = blur(houses, 4)
 
     channel, cdraw = paint(n)
     flood, fdraw = paint(n)
@@ -704,8 +716,8 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
         stroke(cdraw, r["p"], 255, r["w"])
         stroke(fdraw, r["p"], 255, r["w"] + 30)
     water = blur(channel, 1.2)
-    shore = blur(channel, 9 if close else 30)
-    bank = np.clip(blur(flood, 5 if close else 16) * 1.2, 0, 1)
+    shore = blur(channel, 9)
+    bank = np.clip(blur(flood, 5) * 1.2, 0, 1)
 
     paved, pdraw = paint(n)
     road_mask, rdraw = paint(n)
@@ -717,10 +729,10 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     squares = np.asarray(paved, np.float32) / 255
 
     # Vegetation fields.
-    n_big = fbm(n, bounds, [(260, 1), (90, .7)] if close else [(2400, 1), (800, .8)])
-    n_mid = fbm(n, bounds, [(45, 1), (14, .6)] if close else [(500, 1), (170, .7)])
-    n_fine = fbm(n, bounds, [(6, 1), (2.2, .7)] if close else [(60, 1), (24, .8)])
-    n_tiny = fbm(n, bounds, [(1.3, 1), (.55, .7)] if close else [(24, 1), (12, .8)])
+    n_big = fbm(n, bounds, [(260, 1), (90, .7)])
+    n_mid = fbm(n, bounds, [(45, 1), (14, .6)])
+    n_fine = fbm(n, bounds, [(6, 1), (2.2, .7)])
+    n_tiny = fbm(n, bounds, [(1.3, 1), (.55, .7)])
     urban = np.clip(smooth(density, .1, .5) + smooth(near_houses, .08, .45) * .4
                     + cover(*URBAN) + squares, 0, 1)
     if bounds == NEW:
@@ -730,7 +742,7 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
             stroke(sdraw, r["p"], 255, r["w"] + 13)
         built = smooth(blur(houses, 45), .16, .3) * (1 - cover("park", "garden"))
         urban = np.maximum(urban, blur(streets, 1.5) * built)
-    lid = canopy.fields(measured, bounds, n, scale) if measured is not None and close else None
+    lid = canopy.fields(measured, bounds, n, scale) if measured is not None else None
     if lid is not None:
         # Distance from the edge of the intermediate sheet, measured on a canvas that extends past the texture.
         pad = round(FADE * scale) + 2
@@ -741,14 +753,14 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
         blend = lambda a, b: a + (b - a) * reach
     slope = steep + 3.2 * n_mid
     wet = np.clip(shore * 1.3, 0, 1) * smooth(-slope, -9, -3)
-    wood = (smooth(slope, 10 if close else 6, 23 if close else 15) * .95 + .3 * n_big + .12 * n_mid + cover("wood", "forest")
+    wood = (smooth(slope, 10, 23) * .95 + .3 * n_big + .12 * n_mid + cover("wood", "forest")
             + .75 * cover("scrub") + .35 * cover("park") + .15 * cover("garden"))
     wood = np.clip(wood, 0, 1) * (1 - smooth(density, .03, .3) * .85) * (1 - urban)
     wood *= 1 - .8 * wet * (1 - smooth(shore, .6, .95))
     elevation = smooth(height, 250, 340)
-    dry = smooth(.55 * south + .5 * elevation + .38 * n_big + .16 * n_mid + .2, .45 if close else .3, .95 if close else .8) * (1 - wet)
+    dry = smooth(.55 * south + .5 * elevation + .38 * n_big + .16 * n_mid + .2, .45, .95) * (1 - wet)
     dry *= 1 - .6 * cover("garden", "park", "pitch")
-    bare = smooth(slope, 13 if close else 7, 26 if close else 16) * smooth(n_mid + .5 * n_big + .6 * south, .6 if close else .15, 1.5 if close else 1.1) * (1 - wood)
+    bare = smooth(slope, 13, 26) * smooth(n_mid + .5 * n_big + .6 * south, .6, 1.5) * (1 - wood)
     grove = smooth(n_big - .15 * n_mid, .35, .95) * smooth(slope, 3, 8) * (1 - smooth(slope, 18, 26))
     grove = np.maximum(grove * (1 - wood) * (1 - urban), cover("orchard"))
     garden = smooth(density, .03, .14) * (1 - smooth(density, .3, .55)) * (1 - wood * .6)
@@ -771,7 +783,7 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     col = mix(col, P["dry"], dry)
     col = mix(col, P["straw"], dry * smooth(n_fine, .3, 1.2) * .7)
     flat = smooth(-slope, -6, -2.5) * (1 - wood) * (1 - urban) * (1 - wet * .7)
-    plots = fbm(n, bounds, [(130, 1)] if close else [(900, 1)])
+    plots = fbm(n, bounds, [(130, 1)])
     plot = (np.floor(plots * 1.7).astype(int) % 3)[..., None]
     field = np.where(plot == 0, P["grass_lush"], np.where(plot == 1, P["straw"], P["soil"]))
     col = col + (field - col) * (flat * .5 * (1 - garden))[..., None]
@@ -819,7 +831,7 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     col = mix(col, gravel, pebbles * smooth(bank, .1, .5) * .92 * (1 - squares) * (1 - urban * .5))
     col = mix(col, P["weeds"],
               smooth(bank + .3 * n_mid, .55, .9) * (1 - pebbles) * .45 * (1 - urban * .6))
-    inner = blur(channel, 2.6 if close else 9)
+    inner = blur(channel, 2.6)
     col = mix(col, mix(P["gravel_dark"], P["bed"], smooth(inner, .62, .95)), water)
 
     # Vector layer (houses, squares, roads) drawn at twice the resolution and averaged down.
@@ -852,13 +864,13 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
             ostroke(p, (172, 154, 132, 255), 1.5)
         elif paved:
             ostroke(p, (133, 129, 122, 255) if w < 6 else (115, 111, 105, 255), w)
-            if close and w >= 6.5:
+            if w >= 6.5:
                 line = LineString(p)
                 for d in np.arange(2, line.length - 4, 7):
                     ostroke([line.interpolate(m).coords[0] for m in (d, d + 3)], (197, 188, 163, 255), 0.24)
         else:
             ostroke(p, (200, 186, 162, 255) if kind != "path" else (174, 158, 121, 255), w)
-            if close and kind == "steps":
+            if kind == "steps":
                 line = LineString(p)
                 for d in np.arange(0, line.length, 1.2):
                     ostroke([line.interpolate(m).coords[0] for m in (d, d + .38)], (156, 139, 112, 255), w)
@@ -868,7 +880,7 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
     col = col * (1 - alpha) + layer[..., :3] * alpha
 
     # Fine mottle baked once, so the ground needs one texture sample per fragment.
-    grain = fbm(n, bounds, [(18, 1), (5, .8), (1.8, .6)] if close else [(120, 1), (40, .8), (14, .6)])
+    grain = fbm(n, bounds, [(18, 1), (5, .8), (1.8, .6)])
     col *= 1 + (grain[..., None] * np.array([.06, .055, .05], np.float32)) * (1 - alpha * .7)
     if under:
         image, (u0, v0, u1, v1) = under
@@ -878,13 +890,8 @@ def draw_ground(name, bounds, scale, roads, areas, rivers, footprints, under=Non
         border = np.where((across > u0) & (across < u1) & (down > v0), np.minimum(x1 - across, z1 - down), 99)
         col = mix(far, col, smooth(border, 2, 32))
     out = Image.fromarray(col.clip(0, 255).astype(np.uint8))
-    if bounds == STRIP:
-        return out, []
-    out.save(DATA / f"{name}.webp", quality=80 if close else 74, method=5)
+    out.save(DATA / f"{name}.webp", quality=80, method=5)
     out.resize((1024, 1024 * n[1] // n[0]), Image.Resampling.BILINEAR).save(ROOT / f".cache/{name}-preview.png")
-    if not close:
-        return out, []
-
     monuments, mdraw = paint(n)
     for x, z, r in [(141, 74, 37), (-75, 345, 50)]:
         mdraw.ellipse(xy([(x - r, z - r), (x + r, z + r)]), fill=255)
@@ -1050,28 +1057,9 @@ def waterside(trees, rivers, roads, footprints):
     return trees + found
 
 
-def valley_strip():
-    """The north of the valley with the houses of Rende and the Crati, over valley.webp of the first map or of the whole one."""
-    import footprints as eubucco
-    x0, z0, x1, z1 = STRIP
-    houses = [list(g.exterior.coords) for _, shape in eubucco.footprints(STRIP) for g in getattr(shape, "geoms", [shape])]
-    rivers = [dict(p=[local(p) for p in way["geometry"]], w=19) for way in download("valle.json", STRIP_QUERY)]
-    strip, _ = draw_ground("valley", STRIP, VALLEY_SCALE, [], [], rivers, houses)
-    old = Image.open(DATA / "valley.webp").convert("RGB")
-    out = Image.new("RGB", (old.width, round((VALLEY[3] - VALLEY[1]) * VALLEY_SCALE)))
-    out.paste(old, (0, out.height - old.height))
-    fade = np.clip((strip.height - np.arange(strip.height) - .5) / (OVERLAP * VALLEY_SCALE), 0, 1)
-    mask = Image.fromarray(np.repeat((smooth(fade, 0, 1) * 255).round().astype(np.uint8)[:, None], strip.width, 1), "L")
-    out.paste(strip, (0, 0), mask)
-    out.save(DATA / "valley.webp", quality=80, method=5)
-    print("valley.webp:", out.size)
-
-
 def main():
     if sys.argv[1:] == ["--acqua"]:
         return lidar_water()
-    if sys.argv[1:] == ["--valle"]:
-        return valley_strip()
     roads, areas, rivers = extract(download("cosenza.json", QUERY) + download("rail.json", RAIL))
     grids = lidar_grids()
     rivers = lidar_rivers(rivers, grids)
@@ -1086,8 +1074,6 @@ def main():
     scene = roads, areas, rivers, footprints
     measured = canopy.measure(footprints, roads, rivers, areas)
     city, data["trees"] = draw_ground("city", OLD, 4096 / 1500, *scene, measured=measured)
-    draw_ground("valley", VALLEY, VALLEY_SCALE, *scene)
-    valley_strip()
     _, trees = draw_ground("corso", NEW, 4096 / 1500, *scene, under=(city, OLD), measured=measured)
     data["trees"] += [t for t in trees if not (abs(t[0]) < 750 and t[1] > -750)]
     # Where the LiDAR leaves a gap the procedural trees stay; elsewhere the measured crowns replace them.

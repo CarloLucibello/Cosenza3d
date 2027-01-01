@@ -1,0 +1,44 @@
+{
+  "id": "cimitero-ingresso",
+  "controllo": ["cimitero-targa-2026"],
+  "foto": [
+    {
+      "id": "cimitero-ingresso-2026",
+      "sha256": "d5dd5773b0316c71c82020efb0451bfaaf5e153e69e34bd4be00e61b3767fe7f",
+      "size": [1280, 853],
+      "posa": {  },
+      "camera": { "pose": [1342.31, 355.09, -525.58, 288.57, 2.24], "fov": 24.68, "roll": 4.12 }
+    },
+    {
+      "id": "cimitero-manifesto-2025",
+      "sha256": "e837bd662ab4f442206b6f21507ce8cf61a67ccf830b9894494f57555f85f137",
+      "size": [1920, 1080],
+      "posa": {  },
+      "camera": { "pose": [1370.67, 356, -575, 236.82, 4.91], "fov": 25.59, "roll": 0.42 }
+    }
+  ],
+  "muri": {
+    "volta": { "da": [1320.79, -531.2], "a": [1316.76, -538.91] },
+    "portale": { "da": [1323.19, -524.89], "a": [1320.09, -530.82] },
+    "ala": { "sagoma": "9381f1f6fcbd43d2-0:1", "lato": 5 },
+    "sud": { "sagoma": "24f5175800684387-0:1", "lato": 3 }
+  },
+  "punti": [
+    { "nome": "volta, piede sinistro", "muro": "volta", "s": 0.07, "y": "pd", "pixel": { "cimitero-ingresso-2026": [516, 385], "cimitero-manifesto-2025": [622.3, 728.6] } },
+    { "nome": "volta, spalla sinistra", "muro": "volta", "s": 0, "y": "sp", "pixel": { "cimitero-ingresso-2026": [523, 187], "cimitero-manifesto-2025": [620, 644.5] } },
+    { "nome": "volta, colmo sinistro", "muro": "volta", "s": "c1", "y": 360.59999999999997, "pixel": { "cimitero-ingresso-2026": [602, 29], "cimitero-manifesto-2025": [655.5, 575.5] } },
+    { "nome": "volta, colmo destro", "muro": "volta", "s": "c2", "y": 360.59999999999997, "pixel": { "cimitero-ingresso-2026": [932, 141], "cimitero-manifesto-2025": [898.6, 578.6] } },
+    { "nome": "volta, spalla destra", "muro": "volta", "s": 8.7, "y": "sp", "pixel": { "cimitero-ingresso-2026": [957, 287], "cimitero-manifesto-2025": [933.6, 646.8] } },
+    { "nome": "volta, piede destro", "muro": "volta", "s": 8.549999999999999, "y": "pd", "pixel": { "cimitero-ingresso-2026": [938, 432], "cimitero-manifesto-2025": [928.2, 728.6] } },
+    { "nome": "volta, interno alto sinistro", "muro": "volta", "s": "i1", "y": "it", "pixel": { "cimitero-ingresso-2026": [628, 126], "cimitero-manifesto-2025": [676.8, 615] } },
+    { "nome": "volta, interno spalla sinistra", "muro": "volta", "s": "i0", "y": "is", "pixel": { "cimitero-ingresso-2026": [588, 212], "cimitero-manifesto-2025": [657.3, 649.1] } },
+    { "nome": "volta, interno piede destro", "muro": "volta", "s": "i3", "y": "pd", "pixel": { "cimitero-ingresso-2026": [905, 425], "cimitero-manifesto-2025": [899.5, 728.6] } },
+    { "nome": "portale sud, colmo sinistro", "muro": "portale", "s": "p1", "y": "pc", "pixel": { "cimitero-ingresso-2026": [107, 200], "cimitero-manifesto-2025": [460, 675] } },
+    { "nome": "portale sud, gradino destro", "muro": "portale", "s": "p2", "y": "pc", "pixel": { "cimitero-ingresso-2026": [452, 252] } },
+    { "nome": "portale sud, cornice", "muro": "portale", "y": "pc", "pixel": { "cimitero-ingresso-2026": [280, 226] } },
+    { "nome": "ala nord, dosso", "muro": "ala", "s": 5.6, "y": 357.7, "pixel": { "cimitero-ingresso-2026": [1196, 413] } },
+    { "nome": "ala nord, angolo", "muro": "ala", "s": 0, "pixel": { "cimitero-ingresso-2026": [1044, 437] } },
+    { "nome": "ala sud, cornice", "muro": "sud", "y": 356.84999999999997, "uso": "verifica", "pixel": { "cimitero-ingresso-2026": [40, 311] } }
+  ],
+  "fronti": []
+}

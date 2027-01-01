@@ -4,7 +4,7 @@ import type { Ground } from '../geo.ts'
 import { Kit, paint, type P2, type P3 } from '../places/kit.ts'
 import { freeAfterUpload } from '../telefono.ts'
 
-const travertino = '#c4baa2', mattone = '#87493b'
+const travertino = '#cbc1ad', mattone = '#ad5243'
 const pietra = (rustic = false) => ({ wall: travertino, brick: false, rustic })
 const mattoni = { wall: mattone, brick: true }, sopra: Side['storeys'] = [undefined, mattoni, mattoni, mattoni]
 
@@ -14,14 +14,15 @@ const mattoni = { wall: mattone, brick: true }, sopra: Side['storeys'] = [undefi
 const ring: Palazzo['ring'] = [[-489.39, -647.69], [-480.23, -621.06], [-517.28, -607.43], [-525.82, -633.77], [-519.94, -636.02], [-493.13, -646.26]]
 const holes: Palazzo['holes'] = [[[-499.31, -631.34], [-497.06, -625.29], [-491.32, -627.54], [-493.57, -633.58]], [[-505.4, -622.43], [-507.58, -628.45], [-513.62, -626.46], [-511.49, -620.47]]]
 const middle: Side = {
-  ...pietra(), storeys: sopra,
+  ...pietra(), storeys: [{ head: 2.91 }, mattoni, mattoni, mattoni], reveal: .31, frames: '#513c32', glass: '#5d7284', trim: undefined,
   shops: '........', rows: ['WWWWWWW', 'WBBBBBW', 'WWWWWWW', 'WWWWWWW'], bayWidths: [3.6, 3.9, 4, 4.3, 4.1, 4.5, 4.3],
   rollers: ['4911389', '3929883', '2060913', '5030409'],
 }
 const inps: Palazzo = {
+  edificio: 'E000024',
   name: 'Ex INPS', ring, holes,
   ground: 4.6, floor: 4.1, floors: 4, heights: [3.75, 4, 3.5, 5.15],
-  look: { wall: mattone, brick: true, trim: '#a59b88', base: travertino, shutters: null, blind: '#b45a38', rail: 'bars', railColor: '#2e2d2c', railBase: { height: .7, color: '#a99e88' } },
+  look: { wall: mattone, brick: true, trim: '#a59b88', base: travertino, shutters: null, blind: '#c87653', rail: 'bars', railColor: '#2e2d2c', railBase: { height: .7, color: '#b7ac97' } },
   sides: {
     0: { ...pietra(), trim: undefined, shops: '..W.W', rows: ['WWWWW'] },
     1: { ...pietra(), storeys: sopra, trim: undefined, shops: 'W.WW.W.', rows: ['WWWWWWW'] },
@@ -46,6 +47,7 @@ const lite: Palazzo = {
 
 // stimato: volume basso fra il fianco est e la casa salmone, con serranda; larghezza dal vuoto fra le sagome, profondità a occhio
 const annesso: Palazzo = {
+  edificio: 'E000024',
   name: 'Annesso ex INPS',
   ring: [[-489.39, -647.69], [-484.1, -649.4], [-482.11, -643.74], [-487.44, -642.02]],
   ground: 3.4, floor: 3, floors: 0,
@@ -91,25 +93,51 @@ function streakMap() {
 function courseMap() {
   if (typeof document === 'undefined') return null
   const canvas = document.createElement('canvas')
-  canvas.width = 64
-  canvas.height = 128
-  const g = canvas.getContext('2d')!, image = g.createImageData(64, 128)
+  canvas.width = 512
+  canvas.height = 256
+  const g = canvas.getContext('2d')!, image = g.createImageData(512, 256)
   let state = 7
   const random = () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 4294967296
-  const mark = (x: number, y: number, alpha: number) => { const i = 4 * ((y & 127) * 64 + (x & 63)); image.data.set([84, 74, 60, Math.max(image.data[i + 3], Math.round(alpha * 1.3))], i) }
+  const mark = (x: number, y: number, alpha: number) => {
+    const i = 4 * ((y & 255) * 512 + (x & 511))
+    image.data.set([84, 74, 60, Math.max(image.data[i + 3], alpha)], i)
+  }
   for (let course = 0; course < 4; course++) {
-    for (let x = 0; x < 64; x++) { mark(x, course * 32, 70); mark(x, course * 32 + 1, 40) }
-    for (let vein = 0; vein < 4; vein++) {
-      const y = course * 32 + 4 + Math.floor(random() * 24), from = Math.floor(random() * 64), length = 8 + Math.floor(random() * 30)
-      for (let x = from; x < from + length; x++) mark(x, y, 28 + Math.floor(random() * 18))
+    for (let x = 0; x < 512; x++) mark(x, course * 64, 56 + 34 * random())
+    for (let vein = 0; vein < 110; vein++) {
+      const y = course * 64 + 2 + Math.floor(random() * 59), from = Math.floor(random() * 512)
+      const length = 2 + Math.floor(random() ** 3 * 64), opacity = 12 + random() * 67
+      for (let x = from; x < from + length; x++) mark(x, y, opacity * random())
     }
-    const x = (course * 23 + 9) % 64
-    for (let y = course * 32 + 1; y < course * 32 + 32; y++) mark(x, y, 50)
+    const x = (course % 2) * 115
+    for (let y = course * 64 + 1; y < course * 64 + 64; y++) mark(x, y, 42)
   }
   g.putImageData(image, 0, 0)
   const map = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
   map.colorSpace = THREE.SRGBColorSpace
   map.wrapS = map.wrapT = THREE.RepeatWrapping
+  map.anisotropy = 4
+  return map
+}
+
+// Giunti chiari e variazioni del cotto su sedici filari sfalsati.
+function brickMap() {
+  if (typeof document === 'undefined') return null
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 256
+  const g = canvas.getContext('2d')!
+  g.fillStyle = 'rgba(242,211,182,.42)'
+  g.fillRect(0, 0, canvas.width, canvas.height)
+  for (let row = 0; row < 16; row++) for (let col = -1; col < 16; col++) {
+    const x = col * 32 + row % 2 * 16 + 1, y = row * 16 + 1
+    g.clearRect(x, y, 31, 14)
+    g.fillStyle = ['#76332632', '#c8735422', '#e5997338', '#5a312014', '#c54d3e2d'][(row * 17 + (col + 16) % 16 * (row + 3)) % 5]
+    g.fillRect(x, y, 31, 14)
+  }
+  const map = freeAfterUpload(new THREE.CanvasTexture(canvas), canvas)
+  map.wrapS = map.wrapT = THREE.RepeatWrapping
+  map.colorSpace = THREE.SRGBColorSpace
   map.anisotropy = 4
   return map
 }
@@ -206,31 +234,56 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
     k.face('portico', front, at(s0, .012, low(s0, 0)), at(s1, .012, low(s1, 0)), at(s1, .012, underside), at(s0, .012, underside))
   }
   // sporco dove si forma: sotto il bordo alto della fascia, con colature più lunghe di giunto in giunto
-  stain(a, b, depth + .01, top - .03, 1, [.35, .7, .25, .95, .5, .3, .65, .2, .8], .5)
+  flat('ferro', a - .05, b + .05, top, top + .16, depth + .085)
+  stain(a, b, depth + .01, top, .34, [.35, .7, .25, .95, .5, .3, .65, .2, .8], .5)
+  stain(a, b, depth + .01, top - .63, .28, [.16, .37, .1, .32, .24], .31)
+  if (!mobile) {
+    for (let x = a + .04, i = 0; x < b; x += 1.37, i++) {
+      const end = underside + [.04, .47, .28, .74, .16][i % 5]
+      const width = [.12, .05, .07, .03][i % 4]
+      flat('giunto', x, x + .024, underside, top, depth + .006)
+      dirt.streak(at(x - width, depth + .015, top), at(x + width, depth + .015, top),
+        at(x + width * .4, depth + .015, end), at(x - width * .4, depth + .015, end), front, 0, 1)
+    }
+    for (const [s0, s1] of piers) {
+      for (let y = underside - .52; y > low(s0, depth); y -= .52) {
+        flat('giunto', s0, s1, y, y + .016, depth + .006)
+        quad('giunto', east, s0 - .006, s0 - .006, 0, depth, y, y + .016)
+        quad('giunto', west, s1 + .006, s1 + .006, 0, depth, y, y + .016)
+      }
+    }
+  }
 
   // porte e serrande fra i pilastri, poi le finestre grandi del piano terra
+  const shutter = (s: number, w: number, y0: number, y1: number) => {
+    flat('rullo', s - w / 2, s + w / 2, y0, y1, .05)
+    if (!mobile) for (let y = y0 + .06; y < y1; y += .075) flat('stecca', s - w / 2, s + w / 2, y, y + .02, .06)
+  }
   const door = (m: string, s: number, w: number, y1: number) => {
     const g = low(s, 0)
     flat('vano', s - w / 2 - .12, s + w / 2 + .12, g, y1 + .1, .02)
-    quad(m, front, s - w / 2, s + w / 2, .04, .04, g + .05, y1)
-    if (mobile || m === 'rullo') return
-    const inset = m === 'legno' ? 'legnoscuro' : 'vano'
-    flat('vano', s - .02, s + .02, g + .05, y1, .05)
-    for (const [u0, u1] of [[s - w / 2 + .14, s - .1], [s + .1, s + w / 2 - .14]]) {
-      flat(inset, u0, u1, g + 1.9, y1 - .25, .05)
-      flat(inset, u0, u1, g + .3, g + 1.7, .05)
+    flat(m, s - w / 2, s + w / 2, g + .05, y1, .04)
+    if (mobile) return
+    for (let i = 0; i < 10; i += 2) {
+      const x = s + w * (i / 10 - .5)
+      flat('doga', x, x + w / 10, g + .05, y1, .06)
     }
+    flat('ferro', s - w / 2, s + w / 2, g, g + .13, .055)
+    flat('maniglia', s + w / 2 - .18, s + w / 2 - .12, g + .45, g + 1.67, .11)
   }
-  door('rullo', 9.4, 1.6, 238.05)
-  for (const s of [13.2, 17.15, 21.15]) door('legno', s, 1.7, 238.15)
-  door('legnoscuro', 25.3, 1.7, 238.15)
+  flat('vano', 8.53, 10.27, 235.7, 238.15)
+  shutter(9.4, 1.6, 235.75, 238.05)
+  flat('pietra', 8.4, 10.4, 235.65, 235.78, .12)
+  for (const s of [13.2, 17.15, 21.15]) door('legno', s, 2.1, 238.15)
+  door('legnoscuro', 25.3, 2.1, 238.15)
   for (const s of [1.9, 5.8, 30.7]) {
     const w = 1.6
     flat('pietra', s - w / 2 - .12, s + w / 2 + .12, 236.3, 236.42, .14)
     flat('vano', s - w / 2 - .06, s + w / 2 + .06, 236.4, 238.56, .02)
-    flat('rullo', s - w / 2, s + w / 2, 237.35, 238.5, .05)
+    shutter(s, w, 237.35, 238.5)
     flat('legnoscuro', s - w / 2, s + w / 2, 236.45, 237.35, .05)
     flat('vetro', s - w / 2 + .1, s + w / 2 - .1, 236.55, 237.25, .06)
+    if (!mobile) for (const x of [s - .25, s + .25]) flat('legnoscuro', x - .03, x + .03, 236.55, 237.25, .075)
   }
 
   // basamento in pietra davanti alla metà est, in leggera salita verso il portico
@@ -244,6 +297,26 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
 
   // cornici spesse e chiare alle portefinestre del secondo piano
   const bays = [5.8, 9.55, 13.5, 17.65, 21.85, 26.15, 30.55]
+  if (!mobile) for (let floor = 0; floor < inps.floors; floor++) {
+    const y = slab(floor)
+    for (const [i, s] of bays.entries()) {
+      const window = middle.rows![floor][i] === 'W'
+      const top = y + (floor === 0 ? 2.91 : 2.5), sill = y + (window ? .95 : .04)
+      if (window && floor > 0) {
+        for (const sign of [-1, 1]) {
+          const x = s + .61 * sign
+          quad('bianco', sign < 0 ? west : east, x, x, -.28, .034, sill, top)
+          flat('bianco', x - .05, x + .05, sill, top + .07, .034)
+        }
+        flat('bianco', s - .56, s + .56, top, top + .07, .034)
+      }
+      const blind = Number(middle.rollers![floor][i]) / 9
+      for (let h = top - .075; h > top - blind * (top - sill); h -= .075)
+        flat('fuga', s - .59, s + .59, h, h + .018, -.26)
+      for (let h = sill + .36; h < top - blind * (top - sill) - .04; h += .36)
+        flat('legnoscuro', s - .57, s + .57, h, h + .038, -.281)
+    }
+  }
   const french = bays.slice(1, 6), low2 = slab(1) + .04, high2 = low2 + 2.5, jamb = .28, out = .13
   const flank = (s: number, sign: number, y0: number, y1: number) =>
     k.face('bianco', sign < 0 ? east : west, at(s, 0, y0), at(s, out, y0), at(s, out, y1), at(s, 0, y1))
@@ -260,7 +333,7 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
   }
 
   // balconi del secondo piano (soletta a 1,05 m, parapetto a 0,99): bordo alto sporco e colature
-  for (const s of french) stain(s - 1.25, s + 1.25, 1.003, slab(1) + .72, .55, [.3, .12, .42, .2, .36, .16], .44)
+  for (const s of french) stain(s - 1.25, s + 1.25, 1.003, slab(1) + .72, .27, [.48, .32, .62, .2, .55, .28], .32)
   // sotto i davanzali del primo piano
   if (!mobile) for (const s of bays) for (const [c, h] of [[-.4, .55], [.35, .4]]) dirt.streak(at(s + c - .035, .01, first + .85), at(s + c + .035, .01, first + .85), at(s + c + .035, .01, first + .85 - h), at(s + c - .035, .01, first + .85 - h), front, 0, 1, .3)
 
@@ -338,7 +411,11 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
   k.band('ferro', ring, eave + attic - .28, eave + attic + .03, .1)
 
   const group = k.build({
-    portico: stone('#8a8170'),
+    portico: stone('#a99d88'),
+    giunto: smooth('#786d58'),
+    fuga: smooth('#874632'),
+    stecca: smooth('#666462'),
+    maniglia: smooth('#b8b2a5'),
     balcone: smooth('#a89e8b'),
     muro: smooth('#b8ae97'),
     bianco: stone('#d9d0bc'),
@@ -346,16 +423,17 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
     pietra: stone('#8e8570'),
     vano: new THREE.MeshLambertMaterial({ color: 0x4a443b }),
     ferro: new THREE.MeshLambertMaterial({ color: 0x2a2a2b, side: THREE.DoubleSide }),
-    legno: paint(0x6e3b28, 'smooth'),
-    legnoscuro: paint(0x4a3226, 'smooth'),
-    rullo: paint(0x4b4b49, 'smooth'),
+    doga: paint(0x7d422b, 'smooth'),
+    legno: paint(0x955134, 'smooth'),
+    legnoscuro: paint(0x623625, 'smooth'),
+    rullo: paint(0x373837, 'smooth'),
     vetro: paint(0x2b3840, 'smooth'),
   })
   if (!mobile) {
     // travertino a corsi: dove il muro è in vista, a pezzi fra le aperture
     const bottom = low(3, 0) - .3, ledge = slab(1) + .05, openings: Hole[] = []
     const pane = (s: number, width: number, y0: number, y1: number): Hole => [s - width, s + width, y0, y1]
-    const windows = (list: number[]) => list.map(s => pane(s, .85, first + .75, first + 2.75))
+    const windows = (list: number[]) => list.map(s => pane(s, .85, first + .83, first + (s === 2 || s === 35.85 ? 2.65 : 2.97)))
     const piece = ([s0, s1, y0, y1]: Hole) => courses.quad([at(s0, .012, y0), at(s1, .012, y0), at(s1, .012, y1), at(s0, .012, y1)], front, [[s0 / 4, y0 / 2.08], [s1 / 4, y0 / 2.08], [s1 / 4, y1 / 2.08], [s0 / 4, y1 / 2.08]])
     for (const hole of [...windows([2, 5.8]), pane(1.9, 1, 236.3, 238.7), pane(5.8, 1, 236.3, 238.7)]) openings.push(hole)
     pieces(0, a, bottom, ledge, openings).forEach(piece)
@@ -364,6 +442,16 @@ export function dettagli(ground: Ground, mobile = false): THREE.Object3D {
     // fronte del cornicione coperto
     for (const [s0, s1] of [[0, a], [a, b], [b, 39]]) courses.quad([at(s0, .115, first - .2), at(s1, .115, first - .2), at(s1, .115, first), at(s0, .115, first)], front, [[s0 / 4, (first - .2) / 2.08], [s1 / 4, (first - .2) / 2.08], [s1 / 4, first / 2.08], [s0 / 4, first / 2.08]])
     group.add(courses.mesh('corsi', courseMap(), 0x544a3c, .15))
+    const bricks = new Decals()
+    for (let floor = 1; floor < inps.floors; floor++) {
+      const base = slab(floor), row = middle.rows![floor]
+      const cuts = bays.map((s, i) => pane(s, .64, base + (row[i] === 'B' ? .04 : .95), base + 2.5))
+      for (const [l, r, y, h] of pieces(4, 32.7, base, slab(floor + 1), cuts)) {
+        const uv = (s: number, y: number): P2 => [s / (16 * .245), y / (16 * .075)]
+        bricks.quad([at(l, .009, y), at(r, .009, y), at(r, .009, h), at(l, .009, h)], front, [uv(l, y), uv(r, y), uv(r, h), uv(l, h)])
+      }
+    }
+    group.add(bricks.mesh('cotto', brickMap(), 0xad5243, .05))
   }
   group.add(dirt.mesh('sporco', streakMap(), 0x4a443c, .4))
   const zone = new THREE.Box3().setFromPoints(ring.flatMap(p => [new THREE.Vector3(p[0], level - 2, p[1]), new THREE.Vector3(p[0], eave + 4, p[1])]))

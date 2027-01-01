@@ -2,6 +2,7 @@ import * as THREE from 'three'
 import { box, wall, type Wall } from '../corso/sud-dettagli.ts'
 import type { Palazzo } from '../corso/types.ts'
 import { random, type Ground } from '../geo.ts'
+import { accendi } from '../lampade.ts'
 import { Kit, paint } from '../places/kit.ts'
 import { addPlants, kinds, plant, type Plant } from '../vegetation.ts'
 import nord from './nord.ts'
@@ -42,6 +43,7 @@ export function dettagli(ground: Ground, mobile = false) {
       const y = street(w, s) + 3.9, [x, , z] = w.at(s, .62, 0)
       slab('iron', w, s - .03, s + .03, 0, .62, y - .34, y - .28)
       if (!mobile) { slab('iron', w, s - .03, s + .03, 0, .06, y - .75, y - .2); slab('iron', w, s - .05, s + .05, .56, .68, y - .34, y - .2) }
+      accendi('globe', [x, y, z])
       k.add('globe', new THREE.SphereGeometry(.24, mobile ? 5 : 8, mobile ? 3 : 6), new THREE.Matrix4().makeTranslation(x, y, z))
     }
     if (!mobile) for (const s of pipes) slab('pipe', w, s - .035, s + .035, .02, .09, street(w, s), eave(p, w) - .1)
@@ -129,6 +131,7 @@ export function dettagli(ground: Ground, mobile = false) {
       k.add('iron', cable, new THREE.Matrix4().makeTranslation((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2))
     }
     k.add('lamp', new THREE.CylinderGeometry(.07, .24, .42, mobile ? 6 : 10), new THREE.Matrix4().makeTranslation(x, y + .2, z))
+    accendi('hung', [x, y - .06, z])
     k.add('globe', new THREE.SphereGeometry(.18, 6, 4), new THREE.Matrix4().makeTranslation(x, y - .06, z))
   }
 

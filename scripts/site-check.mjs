@@ -3,17 +3,20 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { unzipSync, strFromU8 } from 'fflate'
 import { launch, launchProfile } from './browser.mjs'
+import { fakeCamera, frame } from '../tests/fotocamera-browser.mjs'
 
 const host = await preview({
-  base: '/cosenza3d-play/',
+  base: '/',
   preview: { host: '127.0.0.1', port: 4192, strictPort: false, open: false },
 })
 const url = host.resolvedUrls.local[0]
 const browser = await launch()
 const errors = []
 
-const loaded = page => page.waitForFunction(() => document.body.dataset.atlasReady === 'true')
 const noOverflow = async page => assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'La pagina entra in larghezza')
+const mapBelowCapture = async page => assert.ok(await page.locator('.capture-panel').evaluate(panel =>
+  panel.getBoundingClientRect().bottom <= document.querySelector('.photo-map-panel').getBoundingClientRect().top
+), 'La mappa è sotto i comandi per le foto')
 const link = (page, name) => page.getByRole('link', { name, exact: true })
 async function open(options) {
   const page = await browser.newPage(options)
@@ -31,6 +34,8 @@ async function home(page) {
   assert.ok(await page.locator('.hero h1').isVisible())
   assert.ok(!(await page.locator('#view').count()))
   assert.equal(await page.locator('a[href*="tour"]').count(),0)
+  assert.equal(await page.locator('a[href*="contribuisci.html"], a[href*="segnala.html"]').count(), 0)
+  assert.equal(await page.getByRole('link', { name: /^Issue su GitHub/ }).getAttribute('href'), 'https://github.com/CarloLucibello/cosenza3d-play/issues')
   assert.ok(requests.every(path => !path.includes('/data/') && !path.includes('/three-') && !path.includes('/gioca-')))
   await noOverflow(page)
 }
@@ -65,100 +70,21 @@ function withExif(jpeg) {
   return Buffer.concat([jpeg.subarray(0, 2), header, app, jpeg.subarray(2)])
 }
 
-async function atlas(page, mobile = false) {
-  await page.getByRole('link', { name: /Dove servono foto/ }).click()
-  await loaded(page)
-  const mapTop = await page.locator('#mappa').evaluate(heading => heading.getBoundingClientRect().top)
-  assert.ok(mapTop >= 0 && mapTop < 60, 'Il link dalla home arriva alla mappa: ' + mapTop)
-  await link(page, 'Contribuisci').first().click()
-  await loaded(page)
-  assert.deepEqual(await page.locator('.site-nav nav a:not([data-account-link])').allTextContents(), ['Gioca', 'Contribuisci'])
-  assert.deepEqual(await page.locator('.contribution-ways a').evaluateAll(links => links.map(a => a.getAttribute('href'))),
-    ['#mappa', './fotografa.html', './segnala.html'])
-  assert.ok(await page.locator('#map-sectors').isVisible())
-  assert.equal(await page.locator('#map-sectors button').count(), 124)
-  await noOverflow(page)
-  await page.locator('#missing-only').check()
-  assert.ok((await page.locator('#map-sectors button:disabled').count()) > 0)
-  await page.locator('[data-sector="d1"]').click()
-  assert.equal(await page.locator('#sector-select').inputValue(), 'd1')
-  assert.ok(await page.locator('#map-sectors').isHidden())
-  assert.ok(await page.locator('#block-layer .coverage-0').count())
-  assert.equal(await page.locator('#building-layer path').getAttribute('fill'), '#bcc5bf')
-  const g22 = 'citta-2000_negozi-g22'
-  const marker = page.locator('#map-pins [data-place="' + g22 + '"]')
-  const mapBox = await page.locator('#map-frame').boundingBox(), markerBox = await marker.boundingBox()
-  assert.ok(markerBox.x >= mapBox.x && markerBox.y >= mapBox.y
-    && markerBox.x + markerBox.width <= mapBox.x + mapBox.width
-    && markerBox.y + markerBox.height <= mapBox.y + mapBox.height, 'Il luogo sul bordo del settore resta visibile')
-  await marker.click()
-  assert.match(await page.locator('#place-detail').innerText(), /Isolato a nord-est, G22/)
-  assert.match(await page.locator('#place-detail').innerText(), /Servono frontale e scorcio/)
-  assert.match(await page.locator('#place-detail .view-counts').innerText(), /0\s+Frontale\s+0\s+Scorcio/)
-  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
-  await page.locator('#place-detail summary', { hasText: 'Dall’alto' }).click()
-  assert.ok(await page.locator('#place-detail a.reference-title').first().isVisible())
-  await noOverflow(page)
-  if (mobile) {
-    await page.setViewportSize({ width: 844, height: 390 })
-    await noOverflow(page)
-    await page.setViewportSize({ width: 390, height: 844 })
-    await noOverflow(page)
-  }
-  await page.reload()
-  await loaded(page)
-  assert.match(await page.locator('#place-detail h3').textContent(), /G22/)
-
-  const photo = link(page, 'Fotografa qui →')
-  assert.equal(await photo.getAttribute('href'), './fotografa.html?riferimento=' + g22)
-  await link(page, 'Segnala un errore').click()
-  await page.locator('#download-report:enabled').waitFor()
-  assert.equal(await page.locator('#report-kind').inputValue(), 'ricostruzione')
-  assert.match(await page.locator('#report-place').inputValue(), /G22/)
-  assert.ok(await page.locator('#report-view').isVisible())
-  assert.match(await page.locator('#view-link').getAttribute('href'), /gioca\.html\?view=/)
-  const shoot = new URL(await page.locator('#report-photo').getAttribute('href'), page.url())
-  assert.equal(shoot.pathname, new URL('fotografa.html', url).pathname)
-  assert.equal(shoot.searchParams.get('riferimento'), g22)
-  assert.ok(shoot.searchParams.has('view'))
-  assert.ok(await page.locator('#send-report').isHidden())
-  await noOverflow(page)
-  await page.locator('#report-description').fill('Il prospetto nord è più alto del reale.')
-  const pending = page.waitForEvent('download')
-  await page.getByRole('button', { name: /Scarica segnalazione/ }).click()
-  const downloaded = await pending
-  assert.equal(downloaded.suggestedFilename(), 'cosenza3d-segnalazione.txt')
-  const report = await readFile(await downloaded.path(), 'utf8')
-  assert.match(report, /G22/)
-  assert.match(report, /Riferimento: citta-2000_negozi-g22/)
-  assert.match(report, /https:\/\/carlolucibello\.github\.io\/cosenza3d-play\/\?view=/)
-  assert.match(report, /prospetto nord/)
-  await page.getByRole('button', { name: 'Rimuovi la vista' }).click()
-  assert.ok(await page.locator('#report-view').isHidden())
-  assert.ok(!new URL(page.url()).searchParams.has('view'))
-  assert.ok(!new URL(await page.locator('#report-photo').getAttribute('href'), page.url()).searchParams.has('view'))
-  await page.goBack()
-  await loaded(page)
-  await link(page, 'Fotografa qui →').click()
-  await page.locator('#photo-map[data-ready]').waitFor()
-}
-
-// Photos are sent only from fotografa.html: the old addresses of segnala.html lead there.
 async function legacyAddresses(page) {
   const view = '75.6,242.19,-36.5,-20,58'
   const target = async address => {
-    await page.goto(new URL('contribuisci.html', url).href)
-    await loaded(page)
-    const redirected = page.waitForRequest(request => request.isNavigationRequest() && new URL(request.url()).pathname.endsWith('/fotografa.html'))
+    await page.goto(url)
     await page.goto(new URL(address, url).href)
-    const { pathname, searchParams } = new URL((await redirected).url())
-    assert.equal(pathname, new URL('fotografa.html', url).pathname)
+    await page.waitForURL(uri => uri.pathname.endsWith('/fotografa.html'))
     await page.locator('#photo-map[data-ready]').waitFor()
+    const { searchParams } = new URL(page.url())
     await page.goBack()
-    await loaded(page)
-    assert.equal(new URL(page.url()).pathname, new URL('contribuisci.html', url).pathname, 'Il rimando sostituisce la pagina')
+    await page.waitForURL(url)
     return searchParams
   }
+  assert.equal((await target('contribuisci.html?luogo=quartieri-centro_misasi#map')).get('riferimento'), 'quartieri-centro_misasi')
+  assert.equal((await target('contribuisci.html?settore=d1')).get('riferimento'), 'settore-d1')
+  assert.equal((await target('contribuisci.html?scatto=bilotti-da-sud')).get('scatto'), 'bilotti-da-sud')
   const full = await target('segnala.html?tipo=foto&riferimento=citta-2000_negozi-g22&view=' + view + '&luogo=Altro&piedi')
   assert.deepEqual([...full.keys()].sort(), ['riferimento', 'view'])
   assert.equal(full.get('riferimento'), 'citta-2000_negozi-g22')
@@ -166,54 +92,28 @@ async function legacyAddresses(page) {
   assert.deepEqual([...(await target('segnala.html?rilievo&riferimento=settore-d1')).entries()], [['riferimento', 'settore-d1']])
   assert.equal((await target('segnala.html?rilievo&riferimento=NON%20VALIDO&view=1,2,3')).size, 0)
   assert.equal((await target('segnala.html?tipo=foto&view=99999,0,0,0,0')).size, 0)
-  await page.goto(new URL('segnala.html?tipo=tecnico', url).href)
-  await page.locator('#download-report:enabled').waitFor()
-  assert.equal(await page.locator('#report-kind').inputValue(), 'tecnico')
-  assert.equal(await page.locator('#report-kind option[value=foto]').count(), 0)
-  assert.ok(await page.locator('#report-offline').isVisible())
-  assert.ok(await page.locator('#copy-report').isVisible())
-  await noOverflow(page)
-}
 
-async function shotAtlas(page, mobile = false) {
-  await page.goto(new URL('contribuisci.html', url).href)
-  await loaded(page)
-  const toggle = page.getByRole('checkbox', { name: 'Punti di scatto' })
-  const layer = page.locator('#map-shot-pins')
-  const tile = page.locator('[data-sector="f3"]')
-  assert.ok(await layer.isHidden())
-  await toggle.check()
-  assert.match(await tile.getAttribute('class'), /has-shots/)
-  await tile.click()
-  const marker = layer.locator('[data-shot="bilotti-da-sud"]')
-  assert.equal(await marker.locator('i').evaluate(arrow => arrow.style.rotate), '318deg')
-  await marker.click()
-  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
-  const detail = page.locator('#shot-detail')
-  assert.match(await detail.innerText(), /318° dal nord/)
-  assert.match(await detail.locator('a.reference-title').getAttribute('href'), /commons\.wikimedia\.org/)
-  if (mobile) {
-    await page.setViewportSize({ width: 844, height: 390 })
-    await noOverflow(page)
-    await page.setViewportSize({ width: 390, height: 844 })
-  }
-  await noOverflow(page)
-  await page.reload()
-  await loaded(page)
-  assert.equal(await marker.getAttribute('aria-pressed'), 'true')
-  await page.locator('#sector-select').selectOption('f4')
-  assert.equal(await layer.locator('[data-shot="kennedy-asse"] i').textContent(), '•')
-  await toggle.uncheck()
-  assert.ok(await layer.isHidden())
-  assert.ok(await page.locator('#map-pins').isVisible())
+  const issues = 'https://github.com/CarloLucibello/cosenza3d-play/issues'
+  await page.route(issues, route => route.fulfill({ contentType: 'text/html', body: '<title>Issue pubbliche</title>' }))
+  await page.goto(new URL('segnala.html?tipo=tecnico', url).href)
+  await page.waitForURL(issues)
+
+  await page.goto(url)
+  await page.evaluate(() => sessionStorage.setItem('cosenza3d-bozza', JSON.stringify({ place: 'Via', description: 'Bozza precedente' })))
+  await page.goto(new URL('segnala.html?riprendi', url).href)
+  assert.equal(await page.locator('#report-form').count(), 0)
+  const download = page.waitForEvent('download')
+  await link(page, 'Scarica la tua bozza').click()
+  assert.equal(await readFile(await (await download).path(), 'utf8'), 'Via\n\nBozza precedente')
 }
 
 async function referenceLocation(page) {
-  await page.goto(new URL('contribuisci.html?luogo=quartieri-centro_misasi', url).href)
-  await loaded(page)
-  assert.match(await page.locator('#place-detail .coverage-label').textContent(), /Posizione di zona/)
-  assert.ok(await page.locator('[data-place="quartieri-centro_misasi"]').isVisible())
+  await page.goto(new URL('fotografa.html?riferimento=quartieri-centro_misasi', url).href)
+  await page.locator('#photo-map[data-ready]').waitFor()
+  assert.match(await page.locator('#place-missing').textContent(), /Posizione indicativa/)
   assert.ok(new URL(await link(page, 'Vedi nel gioco ↗').getAttribute('href'), url).searchParams.has('view'))
+  assert.ok(await page.locator('#photo-legend').isVisible())
+  await noOverflow(page)
   await page.goto(new URL('privacy.html', url).href)
   assert.ok(await page.locator('#privacy-offline').isVisible())
   assert.ok(await page.locator('#privacy-online').isHidden())
@@ -252,7 +152,7 @@ async function fullscreenGame(options) {
     } finally { index.resolve() }
     await gameReady(page)
     assert.ok(await page.evaluate(isFull), 'Il gioco parte a schermo intero')
-    assert.equal(new URL(page.url()).pathname, '/cosenza3d-play/gioca.html')
+    assert.equal(new URL(page.url()).pathname, '/gioca.html')
     assert.equal(await page.title(), 'Cosenza3d')
     assert.equal(await page.locator('.site-header').count(), 0)
     assert.equal(await page.locator('link[rel=stylesheet]').count(), 1, 'Restano solo gli stili del gioco')
@@ -288,6 +188,27 @@ async function fullscreenGame(options) {
     await page.waitForURL(/gioca\.html$/)
     await gameReady(page)
     assert.ok(await page.evaluate(() => !document.fullscreenElement))
+    if (options.hasTouch) {
+      await press(page.locator('#walk'))
+      await press(page.getByRole('button', { name: 'Invia foto', exact: true }))
+    } else {
+      await press(page.locator('#pause'))
+      await press(page.getByRole('button', { name: 'Fotografa qui', exact: true }))
+    }
+    await page.waitForURL(uri => uri.pathname.endsWith('/fotografa.html') && uri.searchParams.has('view'))
+    await page.locator('#photo-map[data-ready]').waitFor()
+    if (options.hasTouch) await page.setViewportSize({ width: 390, height: 844 })
+    await noOverflow(page)
+    if (options.hasTouch) await press(link(page, 'Torna al gioco'))
+    else await page.goBack()
+    await gameReady(page)
+    if (options.hasTouch) {
+      await page.locator('#rotate[open]').waitFor()
+      await page.setViewportSize(options.viewport)
+      await page.locator('#rotate').waitFor({ state: 'hidden' })
+      await page.locator('#hud.walking').waitFor()
+    }
+    assert.ok(await page.locator('#panel').isHidden())
   } finally {
     await context.close()
   }
@@ -297,38 +218,21 @@ async function photoWalk(page, mobile) {
   await page.context().clearPermissions()
   await page.goto(new URL('fotografa.html', url).href)
   await page.locator('#photo-map[data-ready]').waitFor()
-  assert.equal(await page.locator('[aria-pressed=true]').textContent(), 'Libera')
+  await mapBelowCapture(page)
+  assert.equal(await link(page, 'Gioca').getAttribute('href'), './gioca.html')
+  assert.equal(await page.getByRole('group', { name: 'Modo di scatto' }).count(), 0)
+  const tips = await page.locator('#photo-tips').innerText()
+  assert.match(tips, /palazzo.*portone al\stetto/)
+  assert.match(tips, /vie e piazze.*da più punti/)
   assert.equal(await page.locator('#photo-account').isVisible(), false)
-  const image = await page.evaluate(() => {
-    // Chromium can send an empty hardware reading while the test is driving the compass.
-    for (const type of ['deviceorientation', 'deviceorientationabsolute']) {
-      window.addEventListener(type, event => { if (event.isTrusted) event.stopImmediatePropagation() })
-    }
-    const canvas = document.createElement('canvas')
-    canvas.width = 480
-    canvas.height = 320
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = '#dbcb94'
-    ctx.fillRect(0, 0, 480, 320)
-    ctx.fillStyle = '#284950'
-    for (let x = 20; x < 450; x += 50) ctx.fillRect(x, 100, 25, 100)
-    navigator.mediaDevices.getUserMedia = async () => {
-      const stream = canvas.captureStream(10)
-      window.fakeCamera = stream
-      window.newFrame = i => {
-        ctx.fillStyle = 'rgb(' + i * 40 + ',65,90)'
-        ctx.fillRect(0, 0, 110, 110)
-      }
-      requestAnimationFrame(() => ctx.fillRect(0, 0, 2, 2))
-      return stream
-    }
-    return canvas.toDataURL('image/jpeg').split(',')[1]
-  })
+  const image = await page.evaluate(fakeCamera, true)
   await page.locator('#open-camera').click()
   await page.locator('#shutter:enabled').waitFor()
   await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
     { absolute: true, alpha: 90, beta: 100, gamma: 0 })))
   await page.locator('#shutter').click()
+  await page.locator('#camera-count', { hasText: '1 foto in bozza' }).waitFor()
+  await page.keyboard.press('Escape')
   await page.locator('#strip img').waitFor()
   assert.equal(await page.evaluate(() => window.fakeCamera.active), false)
   await page.locator('#discard').click()
@@ -336,39 +240,38 @@ async function photoWalk(page, mobile) {
   await page.locator('#pick-photos:enabled').waitFor()
   await page.evaluate(() => {
     navigator.geolocation.watchPosition = success => {
-      const timestamp = Date.now()
-      window.setPoint = (i, speed) => success({
-        timestamp: timestamp - 3000 + 3000 * i,
-        coords: { latitude: 39.30224 + .000027 * i, longitude: 16.25223, accuracy: 3, speed },
-      })
-      window.setPoint(0, 0)
+      window.fix = accuracy => success({ timestamp: Date.now(), coords: { latitude: 39.30224, longitude: 16.25223, accuracy } })
       return 42
     }
-    navigator.geolocation.clearWatch = () => { window.setPoint = null }
+    navigator.geolocation.clearWatch = () => { window.fix = null }
   })
-  await page.locator('[data-mode=palazzo]').click()
   await page.locator('#open-camera').click()
   await page.locator('#shutter:enabled').waitFor()
-  await page.evaluate(() => window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
-    { absolute: true, alpha: 90, beta: 100, gamma: 0 })))
-  await page.locator('#shutter').click()
-  await page.locator('#camera-mode', { hasText: '1 / 4' }).waitFor()
-  await page.evaluate(() => {
-    window.newFrame(1)
-    window.setPoint(1, 0)
-    window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',
-      { absolute: true, alpha: 120, beta: 80, gamma: 0 }))
-  })
-  await page.locator('#camera-mode', { hasText: '2 / 4' }).waitFor({ timeout: 6000 })
-  assert.equal(await page.locator('#angles .taken').count(), 2)
-  await page.locator('#stop-camera').click()
-  assert.equal(await page.evaluate(() => window.setPoint), null)
-  const guided = page.waitForEvent('download')
+  for (const [i, alpha, beta] of [[1, 90, 100], [2, 120, 80]]) {
+    if (mobile && i === 2) await page.setViewportSize({ width: 844, height: 390 })
+    await frame(page, i)
+    await page.evaluate(({ i, alpha, beta }) => {
+      window.fix(i + 2)
+      window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute', { absolute: true, alpha, beta, gamma: 0 }))
+    }, { i, alpha, beta })
+    if (mobile) await page.locator('#shutter').tap()
+    else await page.keyboard.press('Space')
+    await page.locator('#camera-count', { hasText: i + ' foto in bozza' }).waitFor()
+    assert.ok(await page.evaluate(() => window.fakeCamera.active && !!window.fix))
+    assert.ok(await page.locator('#camera-preview').evaluate(async img => { await img.decode(); return img.naturalWidth === 320 }))
+  }
+  await page.getByRole('button', { name: 'Fine', exact: true }).click()
+  await page.locator('#strip img').nth(1).waitFor()
+  assert.equal(await page.locator('#strip img').count(), 2)
+  assert.ok(await page.locator('#camera').isHidden())
+  assert.equal(await page.evaluate(() => !!window.fix || window.fakeCamera.active), false)
+  if (mobile) await page.setViewportSize({ width: 390, height: 844 })
+  const download = page.waitForEvent('download')
   await page.locator('#send').click()
-  const archive = unzipSync(await readFile(await (await guided).path()))
+  const archive = unzipSync(await readFile(await (await download).path()))
   const manifest = JSON.parse(strFromU8(archive[Object.keys(archive).find(file => file.endsWith('serie.json'))]))
-  assert.equal(manifest.modo, 'palazzo')
-  assert.deepEqual(manifest.foto.map(f => [f.direzione, f.inclinazione, f.gps_precisione]), [[270, 10, 3], [240, -10, 3]])
+  assert.equal(manifest.modo, 'libera')
+  assert.deepEqual(manifest.foto.map(f => [f.direzione, f.inclinazione, f.gps_precisione]), [[270, 10, 3], [240, -10, 4]])
   assert.ok(manifest.foto.every(f => f.istante && f.gps_origine === 'attuale'))
   for (const shot of manifest.foto) {
     const file = archive[manifest.id + '/' + shot.file]
@@ -382,11 +285,13 @@ async function photoWalk(page, mobile) {
   await page.locator('#gallery').setInputFiles([one, { ...one, name: 'copia.jpg' }, { ...one, name: 'due.jpg', buffer: withExif(jpeg) }])
   await page.locator('#capture-status', { hasText: 'già presente' }).waitFor()
   assert.match(await page.locator('#group-label').textContent(), /Serie 2 di 2/)
-  assert.match(await page.locator('#capture-title').textContent(), /Quale palazzo/)
+  assert.equal(await page.locator('#capture-title').textContent(), 'Dove hai scattato?')
   await page.reload()
   await page.locator('#photo-map[data-ready]').waitFor()
   await page.locator('#next').click()
-  const [x, y] = await page.locator('#photo-map').evaluate(canvas => {
+  const map = page.locator('#photo-map')
+  await map.scrollIntoViewIfNeeded()
+  const [x, y] = await map.evaluate(canvas => {
     const r = canvas.getBoundingClientRect(), ctx = canvas.getContext('2d')
     for (let y = canvas.height * .4; y < canvas.height * .7; y += 6) {
       for (let x = canvas.width * .3; x < canvas.width * .7; x += 6) {
@@ -402,6 +307,7 @@ async function photoWalk(page, mobile) {
   await noOverflow(page)
   if (mobile) {
     await page.setViewportSize({ width: 844, height: 390 })
+    await mapBelowCapture(page)
     await noOverflow(page)
     await page.setViewportSize({ width: 390, height: 844 })
   }
@@ -423,18 +329,14 @@ async function photoWalk(page, mobile) {
 try {
   const desktop = await open({ viewport: { width: 1440, height: 900 } })
   await home(desktop)
-  await atlas(desktop)
-  await shotAtlas(desktop)
   await referenceLocation(desktop)
   await legacyAddresses(desktop)
   await photoWalk(desktop, false)
   await desktop.close()
-  console.log('Sito desktop OK · home senza WebGL, atlante, punti di scatto, segnalazione di testo, rimandi, orientamento, consensi, GPS e ZIP')
+  console.log('Sito desktop OK · home senza WebGL, fonti, copertura, rimandi a Fotografa e GitHub, GPS e ZIP')
 
   const mobile = await open({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   await home(mobile)
-  await atlas(mobile, true)
-  await shotAtlas(mobile, true)
   await photoWalk(mobile, true)
   await mobile.setViewportSize({ width: 320, height: 568 })
   await noOverflow(mobile)
@@ -446,7 +348,7 @@ try {
       fullscreenGame({ viewport: { width: 1440, height: 900 } }),
       fullscreenGame({ viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true }),
     ])
-    console.log('Gioca OK · schermo intero dal clic e dal tocco, uscita, ritorno al sito e rifiuto del browser')
+    console.log('Gioca OK · schermo intero, ritorno al sito e Fotografa qui da mouse e touch')
   }
   assert.deepEqual(errors, [])
 } finally {

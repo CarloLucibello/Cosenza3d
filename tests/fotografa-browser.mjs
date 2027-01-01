@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { strFromU8, unzipSync } from 'fflate'
 import { createServer } from 'vite'
 import { launch } from '../scripts/browser.mjs'
+import { fakeCamera, frame, shoot } from './fotocamera-browser.mjs'
+import { verificationHref } from '../src/site/links.ts'
 import { coperturaPubblica } from '../scripts/copertura-raccolta.mjs'
-import { mappaFoto } from '../scripts/atlante-web.mjs'
+import { mappaFoto, vieSullaMappa } from '../scripts/mappa-foto.mjs'
 import { catalogo } from '../scripts/riferimenti.mjs'
 
 const api = 'http://127.0.0.1:4701'
@@ -105,7 +109,7 @@ async function open(options) {
     opened.setDefaultTimeout(12_000)
     opened.on('pageerror', error => errors.push(error.message))
   })
-  const state = { series: new Map(), manifests: [], uploads: [], profile: undefined, failAt: 0 }
+  const state = { series: new Map(), manifests: [], uploads: [], profile: undefined, accepted: [], failAt: 0 }
   const headers = {
     'access-control-allow-origin': '*',
     'access-control-allow-methods': 'POST, PUT, GET, OPTIONS',
@@ -117,10 +121,23 @@ async function open(options) {
     if (url.origin === site.origin) return route.continue()
     assert.equal(url.origin, api, 'Il collaudo usa solo servizi fittizi su loopback')
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers })
+    if (url.pathname === '/rest/v1/rpc/catalogo_raccolta') {
+      assert.equal(request.headers().authorization, undefined)
+      assert.deepEqual(request.postDataJSON(), {})
+      return route.fulfill({ status: state.counts === null ? 503 : 200, headers, json: state.counts ?? {} })
+    }
     if (url.pathname === '/rest/v1/profili') {
       if (request.method() === 'POST') state.profile = request.postDataJSON()
       return route.fulfill({ status: 200, headers, json: state.profile ? [state.profile] : [] })
     }
+    if (url.pathname === '/rest/v1/accettazioni') {
+      const user = request.headers().authorization.replace('Bearer ', '')
+      if (state.acceptanceDown) return route.fulfill({ status: 503, headers, json: {} })
+      if (request.method() === 'POST') state.accepted.push({ user, ...request.postDataJSON() })
+      return route.fulfill({ status: 200, headers, json: state.accepted.filter(row => row.user === user).map(({ versione }) => ({ versione })) })
+    }
+    if (url.pathname === '/rest/v1/contributi' && request.method() === 'GET') return route.fulfill({ headers, json: [] })
+    if (url.pathname === '/rest/v1/foto' && request.method() === 'HEAD') return route.fulfill({ headers: { ...headers, 'content-range': '*/0' } })
     if (request.method() === 'PUT') {
       const [id, part] = url.pathname.split('/').slice(-2)
       state.uploads.push({ id, part, bytes: request.postDataBuffer().length })
@@ -133,18 +150,20 @@ async function open(options) {
       if (!state.series.has(data.id)) state.series.set(data.id, { payload: data, confirmed: new Set(), code: 'C3D-TEST' + String(state.series.size + 1).padStart(4, '0') })
     }
     const record = state.series.get(data.id)
+    if (action === 'conferma') record.confirmed.add(data.foto_id)
+    const foto = record.payload.foto.map((shot, index) => ({
+      id: shot.id, ordine: index + 1, ruolo: shot.ruolo, caricata_il: record.confirmed.has(shot.id) ? '2026-12-28T07:00:00Z' : null,
+    }))
+    const result = { codice: record.code, stato: foto.every(photo => photo.caricata_il) ? 'ricevuto' : 'in_attesa', foto }
     if (action === 'conferma') {
-      record.confirmed.add(data.foto_id)
+      await state.beforeConfirmation?.(result)
       if (state.failAt && record.confirmed.size === state.failAt) {
         state.failAt = 0
         return route.abort('failed')
       }
     }
-    const foto = record.payload.foto.map((shot, index) => ({
-      id: shot.id, ordine: index + 1, ruolo: shot.ruolo, caricata_il: record.confirmed.has(shot.id) ? '2026-12-28T07:00:00Z' : null,
-    }))
-    const result = { codice: record.code, stato: foto.every(photo => photo.caricata_il) ? 'ricevuto' : 'in_attesa', foto }
-    if (action === 'carica') {
+    if (action === 'carica' && !record.confirmed.has(data.foto_id)) {
+      if (state.failUpload === data.foto_id) return route.abort('failed')
       const shot = record.payload.foto.find(photo => photo.id === data.foto_id)
       const target = part => ({ url: api + '/oggetto/' + data.foto_id + '/' + part, tipo: 'image/jpeg' })
       result.caricamenti = { originale: target('originale'), ...shot.byte_revisione !== undefined && { revisione: target('revisione') } }
@@ -152,27 +171,6 @@ async function open(options) {
     return route.fulfill({ status: 200, headers, json: result })
   })
   return { context, errors, state, page: await context.newPage() }
-}
-
-// A camera that shows a canvas, so that each shot can be told apart by the draft.
-const fakeCamera = () => {
-  const canvas = document.createElement('canvas')
-  canvas.width = 480
-  canvas.height = 320
-  const ctx = canvas.getContext('2d')
-  ctx.fillStyle = '#dbcb94'
-  ctx.fillRect(0, 0, 480, 320)
-  ctx.fillStyle = '#284950'
-  for (let x = 20; x < 450; x += 50) ctx.fillRect(x, 100, 25, 100)
-  window.newFrame = i => {
-    ctx.fillStyle = 'rgb(' + i * 40 + ',65,90)'
-    ctx.fillRect(0, 0, 110, 110)
-  }
-  navigator.mediaDevices.getUserMedia = async () => {
-    const stream = canvas.captureStream(10)
-    requestAnimationFrame(() => ctx.fillRect(0, 0, 2, 2))
-    return stream
-  }
 }
 
 // The first reading is an error, as after a timeout; positions follow unless the permission is refused.
@@ -205,48 +203,44 @@ const fakeGps = () => {
   })
 }
 
-async function shoot(page, i) {
-  await page.locator('#open-camera').click()
-  await page.locator('#shutter:enabled').waitFor()
-  await page.evaluate(i => window.newFrame(i), i)
-  await page.waitForTimeout(250)
-  await page.locator('#shutter').click()
-  await page.locator('#camera:not([open])').waitFor({ state: 'attached' })
-}
-
 async function ready(page, query = '') {
   await page.goto(new URL('fotografa.html' + query, site).href)
   await page.locator('#photo-map[data-ready]').waitFor()
   await page.waitForFunction(() => !document.querySelector('#pick-photos').disabled)
 }
 
-// On a phone the map shrinks as the panel grows with the thumbnails: wait until it stays put.
-const settled = page => page.locator('#photo-map').evaluate(canvas => new Promise(resolve => {
-  const box = () => JSON.stringify(canvas.getBoundingClientRect())
-  let last = box(), frames = 0
-  const check = () => {
-    const now = box()
-    frames = now === last ? frames + 1 : 0
-    last = now
-    if (frames >= 20) resolve()
-    else requestAnimationFrame(check)
-  }
-  check()
-}))
+// The map moves as the capture panel grows with the thumbnails.
+async function settled(page) {
+  const map = page.locator('#photo-map')
+  await map.scrollIntoViewIfNeeded()
+  await map.evaluate(canvas => new Promise(resolve => {
+    const box = () => JSON.stringify(canvas.getBoundingClientRect())
+    let last = box(), frames = 0
+    const check = () => {
+      const now = box()
+      frames = now === last ? frames + 1 : 0
+      last = now
+      if (frames >= 20) resolve()
+      else requestAnimationFrame(check)
+    }
+    check()
+  }))
+}
 
-async function findBuilding(page, from = .15) {
+async function findBuilding(page, from = .15, offsets = [0]) {
   await settled(page)
-  return page.locator('#photo-map').evaluate((canvas, from) => {
+  return page.locator('#photo-map').evaluate((canvas, { from, offsets }) => {
     const r = canvas.getBoundingClientRect(), ctx = canvas.getContext('2d')
     for (let y = canvas.height * from; y < canvas.height * (1 - from); y += 6) {
       for (let x = canvas.width * from; x < canvas.width * (1 - from); x += 6) {
         const pixels = ctx.getImageData(x - 4, y - 4, 9, 9).data
         const at = [r.x + x * r.width / canvas.width, r.y + y * r.height / canvas.height]
-        if (pixels.every((v, i) => v === [194, 204, 199, 255][i % 4]) && document.elementFromPoint(...at) === canvas) return at
+        if (pixels.every((v, i) => v === [194, 204, 199, 255][i % 4])
+          && offsets.every(dy => document.elementFromPoint(at[0], at[1] + dy) === canvas)) return at
       }
     }
     throw new Error('Nessuna sagoma visibile')
-  }, from)
+  }, { from, offsets })
 }
 async function tapBuilding(page, options) {
   const [x, y] = await findBuilding(page)
@@ -314,6 +308,38 @@ async function draftsAcrossTabs(options) {
   } finally { await context.close() }
 }
 
+async function photoLogin(options) {
+  const { context, errors, page } = await open(options)
+  try {
+    const view = '-578,245,-1405,30,-5'
+    await ready(page, options.hasTouch ? '#ios=1&view=' + view : '?view=' + view + '&piedi=1&ora=21:30')
+    const photos = page.url()
+    const back = page.getByRole('link', { name: 'Torna al gioco' })
+    const href = await back.getAttribute('href')
+    if (options.hasTouch) assert.equal(href, 'cosenza3d://gioco')
+    else {
+      const target = new URL(href, site)
+      assert.equal(target.pathname, '/gioca.html')
+      assert.deepEqual(Object.fromEntries(target.searchParams), { view, piedi: '1', ora: '21:30' })
+    }
+    await page.locator('#gallery').setInputFiles(await pictures(page, ['']))
+    await waitText(page, '#capture-title', 'Dove hai scattato?')
+    await tapBuilding(page, options)
+    await page.locator('#send').click()
+    await page.waitForURL(new URL('account.html?foto', site).href)
+    await page.locator('#account-login').waitFor()
+    await login(page, owner)
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForURL(photos)
+    await waitText(page, '#send', 'Invia 1 foto')
+    await acceptPhotos(page)
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0001')
+    assert.equal(await back.getAttribute('href'), href)
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
 async function gallerySeries(options) {
   const { context, errors, page } = await open(options)
   const tap = () => tapBuilding(page, options)
@@ -322,7 +348,7 @@ async function gallerySeries(options) {
     // Ten photos a minute apart, none with a position: one series and one tap.
     const minutes = Array.from({ length: 10 }, (_, i) => at(20, i))
     await page.locator('#gallery').setInputFiles(await pictures(page, minutes))
-    await waitText(page, '#capture-title', 'Quale palazzo')
+    await waitText(page, '#capture-title', 'Dove hai scattato?')
     assert.equal(await text(page, '#group-label'), '10 foto')
     await tap()
     await waitText(page, '#tip', 'Palazzo selezionato')
@@ -344,7 +370,7 @@ async function gallerySeries(options) {
     await waitText(page, '#group-label', 'Serie 1 di 3')
     await tap()
     await waitText(page, '#group-label', 'Serie 2 di 3')
-    await waitText(page, '#capture-title', 'Quale palazzo')
+    await waitText(page, '#capture-title', 'Dove hai scattato?')
     await page.locator('#same').click()
     await waitText(page, '#tip', 'Palazzo selezionato')
     assert.equal(await page.locator('#same').isVisible(), false)
@@ -376,18 +402,28 @@ async function gpsErrors(options) {
     await page.reload()
     await page.locator('#photo-map[data-ready]').waitFor()
     await page.evaluate(() => { window.__gps.code = 3 })
-    await page.locator('[data-mode=strada]').click()
     await page.locator('#open-camera').click()
     await page.locator('#shutter:enabled').waitFor()
     await page.waitForFunction(() => window.__gps.fixes > 0)
     assert.equal(await status(), '')
-    await page.evaluate(() => window.newFrame(1))
-    await page.waitForTimeout(250)
+    await frame(page, 1)
     await page.locator('#shutter').click()
-    await page.locator('#camera-mode', { hasText: '1 foto' }).waitFor()
-    await page.locator('#stop-camera').click()
-    await page.locator('#strip img').waitFor()
+    await waitText(page, '#camera-count', '1 foto in bozza')
     assert.deepEqual((await database(page)).shots.map(s => s.located), [true])
+    assert.equal(await page.evaluate(() => __gps.cleared), 0)
+    await page.locator('#shutter').click()
+    await waitText(page, '#camera-tip', 'Foto già presente')
+    assert.equal(await text(page, '#camera-count'), '1 foto in bozza')
+    // Close before the JPEG is ready. The last shot still belongs to the draft.
+    await frame(page, 2)
+    await page.evaluate(() => {
+      document.querySelector('#shutter').click()
+      document.querySelector('#stop-camera').click()
+    })
+    await page.locator('#strip img').nth(1).waitFor()
+    assert.ok(await page.locator('#camera').isHidden())
+    assert.deepEqual(await page.evaluate(() => [__gps.watches, __gps.cleared]), [1, 1])
+    assert.deepEqual((await database(page)).shots.map(s => s.located), [true, true])
     assert.equal(await status(), '')
     await page.locator('#discard').click()
     await page.locator('button[value=discard]').click()
@@ -400,6 +436,7 @@ async function gpsErrors(options) {
     await page.waitForTimeout(500)
     assert.doesNotMatch(await status(), /posizione|negato/i)
     await page.locator('#stop-camera').click()
+    assert.equal(await page.locator('#strip img').count(), 0)
     await page.locator('#locate').click()
     await waitText(page, '#capture-status', 'negato')
     assert.ok(await page.evaluate(() => __gps.cleared) >= 2)
@@ -419,7 +456,7 @@ async function zoomGestures() {
   try {
     const { context, page } = touch
     await ready(page)
-    const [x, y] = await findBuilding(page, .3)
+    const [x, y] = await findBuilding(page, .3, [-68, 0, 68])
     const before = await pixelsPerMetre(page)
     const cdp = await context.newCDPSession(page)
     // The zoom reached when the first finger rises is the one that must remain.
@@ -434,14 +471,18 @@ async function zoomGestures() {
     assert.ok(after > before * 2, 'Il pizzico ingrandisce: ' + before + ' → ' + after)
     assert.equal(after, (await page.evaluate(() => window.risen)).at(-1), 'Alzare le dita non è un tocco')
     assert.deepEqual(await colorAt(page, x, y), plain, 'Il punto fra le dita resta fermo')
-    assert.match(await text(page, '#tip'), /Inquadra un palazzo/, 'Un pizzico non sceglie il palazzo')
-    await cdp.send('Input.synthesizePinchGesture', { x, y, scaleFactor: .5, relativePointerDistance: 120, gestureSourceType: 'touch' })
-    await page.waitForTimeout(300)
-    assert.ok(await pixelsPerMetre(page) < after * .8)
-    assert.match(await text(page, '#tip'), /Inquadra un palazzo/)
+    assert.ok(await page.locator('#unselect').isHidden(), 'Un pizzico non sceglie il palazzo')
+    const [cx, cy] = await findBuilding(page, .3, [-68, 0, 68])
+    const touchPoints = radius => [{ x: cx, y: cy - radius, id: 1 }, { x: cx, y: cy + radius, id: 2 }]
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: touchPoints(64) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touchPoints(46) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: touchPoints(32) })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.waitForFunction(limit => parseFloat(document.querySelector('#photo-scale').style.width) / parseFloat(document.querySelector('#photo-scale').textContent) < limit, after * .8)
+    assert.ok(await page.locator('#unselect').isHidden())
     // A tap afterwards still chooses.
     await tapBuilding(page, phone)
-    await waitText(page, '#tip', 'Palazzo selezionato')
+    await page.locator('#unselect').waitFor()
   } finally { await touch.context.close() }
   const mouse = await open(desktop)
   try {
@@ -462,7 +503,10 @@ async function zoomGestures() {
 // Without Web Locks nothing is held, and the drafts are still found.
 async function withoutLocks() {
   const { context, errors, page } = await open(desktop)
-  await context.addInitScript(() => Object.defineProperty(navigator, 'locks', { value: undefined }))
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator, 'locks', { value: undefined })
+    Object.defineProperty(navigator, 'wakeLock', { value: undefined })
+  })
   try {
     await ready(page)
     await page.locator('#gallery').setInputFiles(await pictures(page, [at(20, 0)]))
@@ -477,19 +521,41 @@ async function withoutLocks() {
 
 const covers = (code, id) => code.includes(':') ? code === id : id.split(':')[0] === code
 const accepted = id => Object.keys(coperturaPubblica({ [id]: 1 }, catalog)).length === 1
-const wanted = atlas.places.find(p => p.manca === 'entrambe' && p.edifici.length === 1
-  && atlas.buildings.filter(b => covers(p.edifici[0], b[0])).length === 1)
+const wanted = atlas.places.find(p => p.edificio && p.manca === 'entrambe' && p.sagome.length === 1
+  && atlas.buildings.filter(b => covers(p.sagome[0], b[0])).length === 1)
 
-async function thanks(page, count, code) {
+async function thanks(page, count, code, checkOnly = false) {
   const card = page.locator('#thanks')
   await card.waitFor()
   assert.equal(await text(page, '#thanks-title'), 'Grazie! ' + count + (count === 1 ? ' foto ricevuta' : ' foto ricevute'))
   assert.match(await text(page, '#thanks-codes'), new RegExp(code))
-  assert.match(await text(page, '#thanks'), /Una persona controlla le foto.*«I miei contributi»/s)
+  assert.match(await text(page, '#thanks-note'), checkOnly ? /riservati al confronto con il gioco/ : /Una persona controlla le foto.*«I miei contributi»/s)
   assert.equal(await page.evaluate(() => document.activeElement?.id), 'thanks')
   assert.equal(await page.getByRole('link', { name: 'I miei contributi' }).getAttribute('href'), './account.html')
   await page.waitForTimeout(700)
   assert.ok(await card.isVisible() && await page.locator('#send').isHidden(), 'La conferma resta finché non si sceglie')
+}
+
+async function acceptPhotos(page, reserved = false) {
+  const consent = page.locator('#photo-consent p:visible')
+  assert.equal(await consent.getAttribute('data-consent'), reserved ? '2026-12-30-verifica' : '2027-01-01-serie')
+  assert.equal((await consent.innerText()).includes('CC0'), !reserved)
+  assert.doesNotMatch(await consent.innerText(), /ottavo scatto|riservat/)
+  const check = page.locator('#accept-photos')
+  assert.ok(!await check.isChecked() && await page.locator('#send').isDisabled())
+  await check.check()
+  assert.ok(await page.locator('#send').isEnabled())
+}
+
+async function alreadyAccepted(page, reserved = false) {
+  await page.locator('#send:enabled').waitFor()
+  assert.ok(await page.locator('#accept-terms').isHidden())
+  const summary = page.locator('#photo-consent summary'), full = page.locator('#photo-consent p:visible')
+  assert.match(await summary.innerText(), /scattate da te.*già accettato/)
+  assert.equal(await full.count(), 0)
+  await summary.click()
+  assert.equal(await full.getAttribute('data-consent'), reserved ? '2026-12-30-verifica' : '2027-01-01-serie')
+  await summary.click()
 }
 
 async function sending(options) {
@@ -498,17 +564,37 @@ async function sending(options) {
   try {
     await ready(page)
     await login(page, owner)
+    await page.evaluate(id => localStorage.setItem('cosenza3d-palazzi-' + id, '3'), owner)
+    if (options.hasTouch) {
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.route('**/data/mappa-foto.json', route => route.fulfill({ json: { ...atlas, richieste: [] } }), { times: 1 })
+      await ready(page)
+      await page.evaluate(() => document.fonts.ready)
+      assert.ok(await page.locator('#open-camera').evaluate(b => b.getBoundingClientRect().bottom <= innerHeight))
+      await page.setViewportSize(options.viewport)
+    }
+    // A block drawn as a single outline still has its own card.
+    const block = atlas.places.find(p => p.id === 'citta-2000_negozi-g22')
+    await ready(page, '?riferimento=' + block.id)
+    await waitText(page, '#place-name', block.nome)
+    assert.ok(await page.locator('#unselect').isHidden())
     // From the atlas with a place: the card, the building already chosen, then the series carries the place.
     await ready(page, '?riferimento=' + wanted.id)
     await waitText(page, '#place-name', wanted.nome)
+    assert.equal(await page.locator('[data-mode]').count(), 0)
+    assert.equal(await page.getByText('Uso delle foto', { exact: true }).count(), 0)
+    assert.equal(await page.getByRole('checkbox', { name: /riserva la passeggiata/i }).count(), 0)
+    assert.match(await text(page, '#photo-tips'), /rendere più realistico il modello 3D di Cosenza/)
     assert.match(await text(page, '#place-missing'), /frontale e uno scorcio/)
     assert.equal(await text(page, '#place-note'), wanted.nota)
-    await waitText(page, '#tip', 'Palazzo selezionato')
+    await page.locator('#unselect').waitFor()
     await page.locator('#gallery').setInputFiles(await pictures(page, ['', '', '']))
     await waitText(page, '#send', 'Invia 3 foto')
+    await acceptPhotos(page)
     await page.locator('#send').click()
     await thanks(page, 3, 'C3D-TEST0001')
     const [series] = state.manifests
+    assert.equal(series.consenso, '2027-01-01-serie')
     assert.equal(series.riferimento, wanted.id)
     assert.equal(series.luogo, wanted.nome.slice(0, 160))
     assert.ok(series.edificio && !series.luogo.includes(series.edificio))
@@ -523,20 +609,23 @@ async function sending(options) {
 
     // Live shots are one file: not re-encoded, not stored twice, and the copy for review is not sent.
     state.uploads.length = 0
-    for (const i of [1, 2]) await shoot(page, i)
+    await shoot(page, 2)
     await waitText(page, '#group-label', '2 foto')
     const live = await database(page)
     assert.equal(live.shots.length, 2)
     assert.ok(live.shots.every(s => s.original > 0 && s.review === null))
     assert.ok(await page.locator('#strip img').first().evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
+    await page.locator('#zoom-out').click({ clickCount: 2 })
     await tapBuilding(page, options)
     await waitText(page, '#tip', 'Palazzo selezionato')
+    await alreadyAccepted(page)
     await page.locator('#send').click()
     await thanks(page, 2, 'C3D-TEST0002')
     const liveSeries = state.manifests.at(-1)
+    assert.equal(liveSeries.modo, 'libera')
     assert.ok(liveSeries.foto.every(f => !('byte_revisione' in f) && f.formato === 'jpg'))
     assert.deepEqual(state.uploads.map(u => u.part), ['originale', 'originale'])
-    assert.deepEqual(state.uploads.map(u => u.bytes), liveSeries.foto.map(f => f.byte_originale))
+    for (const shot of liveSeries.foto) assert.equal(state.uploads.find(u => u.id === shot.id)?.bytes, shot.byte_originale)
     assert.ok(accepted(liveSeries.riferimento) && !/[0-9a-f]{16}-\d/.test(liveSeries.luogo), liveSeries.riferimento + ' · ' + liveSeries.luogo)
 
     // Back from the login on a slow connection, the photos are sent before the map has loaded.
@@ -545,17 +634,258 @@ async function sending(options) {
     await waitText(page, '#send', 'Invia 1 foto')
     await page.route('**/data/mappa-foto.json', async route => { await new Promise(resolve => setTimeout(resolve, 1500)); await route.continue() })
     await page.reload()
-    await page.locator('#send:enabled').click()
+    await alreadyAccepted(page)
+    await page.locator('#send').click()
     assert.equal(await page.locator('#photo-map[data-ready]').count(), 0)
     await thanks(page, 1, 'C3D-TEST0003')
     assert.equal(state.manifests.at(-1).riferimento, wanted.id)
+    assert.ok(state.manifests.every(m => m.consenso === '2027-01-01-serie'))
+    assert.deepEqual(state.accepted, [{ user: owner, versione: '2027-01-01-serie' }])
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
 
+// Each account accepts for itself, and an acceptance that was not saved is asked again.
+async function acceptance(options) {
+  const { context, errors, page, state } = await open(options)
+  const prepare = async count => {
+    await ready(page, '?riferimento=' + wanted.id)
+    await page.locator('#gallery').setInputFiles(await pictures(page, Array(count).fill('')))
+    await waitText(page, '#send', 'Invia ' + count + ' foto')
+  }
+  try {
+    state.accepted.push({ user: other, versione: '2027-01-01-serie' }, { user: owner, versione: '2026-12-30-verifica' })
+    state.acceptanceDown = true
+    await ready(page)
+    await login(page, owner)
+    await prepare(2)
+    await acceptPhotos(page)
+    await page.locator('#strip button').first().click()
+    await waitText(page, '#send', 'Invia 1 foto')
+    assert.ok(await page.locator('#accept-photos').isChecked(), 'La scelta resta se cambiano le foto')
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0001')
+    state.acceptanceDown = false
+    await prepare(1)
+    await acceptPhotos(page)
+    await page.locator('#send').click()
+    await thanks(page, 1, 'C3D-TEST0002')
+    await prepare(1)
+    await alreadyAccepted(page)
+    assert.equal(state.accepted.length, 3)
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+// Choosing a requested street only moves the map.
+async function requests(options) {
+  const { context, errors, page } = await open(options), richieste = vieSullaMappa(['Via Popilia', 'Via Panebianco', 'Viale della Repubblica', 'Via Riccardo Misasi'])
+  await context.addInitScript(fakeCamera)
+  try {
+    await page.route('**/data/mappa-foto.json', route => route.fulfill({ json: { ...atlas, richieste } }))
+    await ready(page, '?riferimento=' + wanted.id)
+    assert.ok(await page.locator('#street-card').isHidden())
+    await ready(page)
+    assert.ok(await page.locator('#photo-legend [data-coverage=via]').isVisible())
+    const names = page.locator('#street-card button'), scale = () => text(page, '#photo-scale')
+    assert.deepEqual(await names.allTextContents(), ['Via Popilia', 'Via Panebianco', 'Viale della Repubblica'])
+    const before = await scale()
+    await (options.hasTouch ? names.first().tap() : names.first().click())
+    assert.ok(await page.locator('#photo-tips').isVisible())
+    assert.ok(await page.locator('#pick-photos').isVisible())
+    assert.equal(await names.first().getAttribute('aria-pressed'), 'true')
+    assert.notEqual(await scale(), before)
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    if (process.env.FOTOGRAFA_CATTURE) await page.screenshot({ path: `${process.env.FOTOGRAFA_CATTURE}/richieste-${options.hasTouch ? 'telefono' : 'desktop'}.png` })
+    await shoot(page)
+    await waitText(page, '#kicker', 'Fotocamera · 1 foto')
+    assert.equal((await database(page)).drafts[0].draft.groups[0].mode, 'libera')
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+async function coverage(options) {
+  const { context, errors, page, state } = await open(options)
+  const roof = (id, x) => [id, 'M' + (x - 6) + ',-1738h12v12h-12Z', x - 6, -1738, x + 6, -1726]
+  const buildings = [roof('prima', -775), roof('seconda', -752), roof('parziale', -724), roof('base', -696), roof('vuota', -668)]
+  const place = (id, sagome, manca, more = {}) => ({ id, tipo: 'isolato', nome: id, punto: null, sagome, manca, nota: '', ...more })
+  const punto = [-726, -1760]
+  const places = [
+    place('Isolato documentato', ['prima', 'seconda'], null, { punto }),
+    place('Luogo indicativo', [], 'entrambe', { punto, puntoIndicativo: true, tipo: 'luogo' }),
+    place('Una vista', ['parziale'], 'scorcio', { edificio: 'E000001' }),
+    place('Viste di base', ['base'], null, { edificio: 'E000002' }),
+    place('Viste mancanti', ['vuota'], 'entrambe', { edificio: 'E000003', fotoApprovate: 2 }),
+  ]
+  try {
+    await page.route('**/data/mappa-foto.json', route => route.fulfill({
+      json: { ...atlas, buildings, places, labels: [], rivers: [], roads: [], richieste: [] },
+    }))
+    state.counts = null
+    await ready(page)
+    await settled(page)
+    const legend = page.getByRole('button', { name: 'Come leggere la mappa' })
+    assert.ok(await legend.isVisible() && await legend.locator('[data-coverage=via]').isHidden())
+    const at = async (x, z) => {
+      const box = await page.locator('#photo-map').boundingBox(), scale = await pixelsPerMetre(page)
+      return [box.x + box.width / 2 + (x + 726) * scale, box.y + box.height / 2 + (z + 1732) * scale]
+    }
+    const click = async (x, z) => {
+      const [px, py] = await at(x, z)
+      await (options.hasTouch ? page.touchscreen.tap(px, py) : page.mouse.click(px, py))
+    }
+    const expected = [[194, 204, 199, 255], [194, 204, 199, 255], [239, 208, 120, 255], [114, 182, 173, 255], [233, 151, 120, 255]]
+    for (const [i, [, , left, , right]] of buildings.entries()) {
+      assert.deepEqual(await colorAt(page, ...await at((left + right) / 2, -1732)), expected[i])
+    }
+    await click(-775, -1732)
+    await waitText(page, '#place-missing', 'Copertura fotografica da censire')
+    await click(...punto)
+    const coverage = page.getByRole('dialog', { name: 'Copertura fotografica' })
+    await coverage.waitFor()
+    assert.match(await coverage.innerText(), /Isolato documentato.*frontale e uno scorcio.*Luogo indicativo.*Posizione indicativa/s)
+    const close = coverage.getByRole('button', { name: 'Chiudi' })
+    await (options.hasTouch ? close.tap() : close.click())
+    assert.match(await text(page, '#place-missing'), /da censire/)
+    await click(-668, -1732)
+    await waitText(page, '#place-missing', 'Servono una frontale e uno scorcio')
+    assert.deepEqual(await colorAt(page, ...await at(-668, -1732)), expected[4])
+    assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
+    const guide = page.getByRole('dialog', { name: 'Come leggere la mappa' })
+    await (options.hasTouch ? legend.getByText('Da fotografare').tap() : legend.press('Enter'))
+    await guide.waitFor()
+    assert.ok(await page.locator('#photo-counts-offline').isVisible())
+    assert.deepEqual(await guide.locator('dt').allTextContents(), [
+      'Da censire', 'Da fotografare', 'Parziale', 'Viste di base', 'Posizione indicativa', 'Luogo o isolato', 'Via richiesta',
+    ])
+    const descriptions = await guide.locator('dd').allTextContents()
+    assert.equal(descriptions.length, 7)
+    assert.ok(descriptions.every(s => s.trim()))
+    assert.match(descriptions[6], /priorità.*altre vie/)
+    if (options.hasTouch) {
+      await page.setViewportSize({ width: 320, height: 568 })
+      assert.ok(await guide.evaluate(el => {
+        el.scrollTop = el.scrollHeight
+        return el.scrollTop > 0 && el.scrollWidth === el.clientWidth
+      }))
+      await guide.getByRole('button', { name: 'Chiudi' }).tap()
+      await legend.tap()
+      assert.equal(await guide.evaluate(el => el.scrollTop), 0)
+    }
+    await page.keyboard.press('Escape')
+    assert.ok(await guide.isHidden())
+    assert.equal(await page.evaluate(() => document.activeElement?.id), 'photo-legend')
+    assert.equal(await text(page, '#place-approved'), '2 foto approvate dalla raccolta')
+    state.counts = { 'edificio-prima': { frontale: 1 }, 'edificio-parziale': { scorcio: 2 }, 'edificio-vuota': { dettaglio: 1 } }
+    if (options.hasTouch) await page.setViewportSize(options.viewport)
+    await ready(page)
+    assert.ok(await page.locator('#photo-counts-offline').evaluate(el => el.hidden))
+    await settled(page)
+    for (const [i, colore] of [2, 1, 3, 3, 4].entries()) {
+      const [, , left, , right] = buildings[i]
+      assert.deepEqual(await colorAt(page, ...await at((left + right) / 2, -1732)), expected[colore])
+    }
+    await click(-775, -1732)
+    await waitText(page, '#place-missing', 'Manca uno scorcio')
+    assert.match(await text(page, '#place-approved'), /1 foto approvata dalla raccolta · 1 frontale/)
+    await settled(page)
+    await click(-724, -1732)
+    await waitText(page, '#place-missing', 'Ha già una frontale e uno scorcio')
+    assert.match(await text(page, '#place-approved'), /2 scorci/)
+    await settled(page)
+    await click(-668, -1732)
+    await waitText(page, '#place-approved', '1 foto approvata dalla raccolta · 1 dettaglio')
+    assert.equal(await page.locator('#place-sources a').count(), 0)
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+async function screenDuringUpload() {
+  const { context, errors, page, state } = await open(phone)
+  await context.addInitScript(() => {
+    const wake = window.__wake = { held: 0, requests: 0 }
+    Object.defineProperty(navigator, 'wakeLock', { value: {
+      async request(type) {
+        if (type !== 'screen' || document.hidden) throw new Error('Schermo non disponibile')
+        wake.held++
+        wake.requests++
+        return { async release() { wake.held-- } }
+      },
+    } })
+  })
+  const visible = value => page.evaluate(value => {
+    Object.defineProperty(document, 'hidden', { value: !value, configurable: true })
+    Object.defineProperty(document, 'visibilityState', { value: value ? 'visible' : 'hidden', configurable: true })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, value)
+  const wake = () => page.evaluate(() => window.__wake)
+  const first = Promise.withResolvers()
+  try {
+    await ready(page)
+    await login(page, owner)
+    const prepare = async count => {
+      await ready(page, '?riferimento=' + wanted.id)
+      await page.locator('#gallery').setInputFiles(await pictures(page, Array(count).fill('')))
+      await waitText(page, '#send', 'Invia ' + count + ' foto')
+      await (state.accepted.length ? alreadyAccepted(page) : acceptPhotos(page))
+      assert.equal((await wake()).held, 0)
+    }
+
+    // The second shot must finish even while the reply for the first one is still on its way.
+    await prepare(2)
+    state.beforeConfirmation = result => result.stato === 'in_attesa' ? first.promise : undefined
+    await page.locator('#send').tap()
+    await waitText(page, '#sending', '2 di 2 foto')
+    assert.equal(await page.locator('#sent').evaluate(bar => bar.position), 1)
+    assert.equal((await wake()).held, 1)
+    await visible(false)
+    assert.equal((await wake()).held, 0)
+    await visible(true)
+    assert.equal((await wake()).held, 1)
+    first.resolve()
+    await page.locator('#thanks').waitFor()
+    assert.equal((await wake()).held, 0)
+    assert.equal(state.uploads.length, 4)
+
+    // The phone locked after the PUTs. The server kept the photo but its reply was lost.
+    await prepare(1)
+    state.failAt = 1
+    state.beforeConfirmation = () => visible(false)
+    const dropped = page.waitForEvent('requestfailed', r => r.url().endsWith('/rilievo/conferma'))
+    await page.locator('#send').tap()
+    await dropped
+    const asleep = await wake()
+    assert.equal(asleep.held, 0)
+    await visible(true)
+    await page.locator('#thanks').waitFor()
+    assert.equal(state.uploads.length, 6)
+    assert.deepEqual((await database(page)).drafts, [])
+    await visible(false)
+    await visible(true)
+    assert.deepEqual(await wake(), { requests: asleep.requests + 1, held: 0 })
+
+    // The failed transfer is reported after unlocking. Keep the original that arrived.
+    await prepare(1)
+    state.beforeConfirmation = undefined
+    await page.route('**/oggetto/*/revisione', async route => {
+      await visible(false)
+      await visible(true)
+      await route.abort('failed')
+    }, { times: 1 })
+    await page.locator('#send').tap()
+    await page.locator('#thanks').waitFor()
+    assert.deepEqual(state.uploads.slice(6).map(u => u.part), ['originale', 'revisione'])
+    assert.equal((await wake()).held, 0)
+    assert.deepEqual(errors, [])
+  } finally { first.resolve(); await context.close() }
+}
+
 async function resuming() {
   const { context, errors, page, state } = await open(desktop)
-  await context.addInitScript(() => Object.defineProperty(navigator.connection, 'type', { value: 'cellular', configurable: true }))
+  await context.addInitScript(() => {
+    Object.defineProperty(navigator.connection, 'type', { value: 'cellular', configurable: true })
+    Object.defineProperty(navigator, 'wakeLock', { value: { request: async () => { throw new DOMException('Risparmio energetico', 'NotAllowedError') } } })
+  })
   try {
     await ready(page)
     await login(page, owner)
@@ -564,16 +894,21 @@ async function resuming() {
     await waitText(page, '#send', 'Invia 3 foto')
     // The Wi-Fi limit holds the transfer back.
     await page.locator('#wifi').check()
+    await acceptPhotos(page)
     await page.locator('#send').click()
     await waitText(page, '#capture-status', 'Collegati al Wi-Fi')
     assert.deepEqual([state.manifests.length, state.uploads.length], [0, 0])
     await page.locator('#wifi').uncheck()
-    // The link drops after two photos are archived.
-    state.failAt = 2
+    // The third photo fails while the first two can finish in either order.
+    const third = (await database(page)).drafts[0].draft.groups[0].shots[2].id
+    state.failUpload = third
     await page.locator('#send').click()
     await waitText(page, '#capture-status', 'Impossibile contattare')
     await waitText(page, '#send', 'Riprendi invio')
+    assert.ok(await page.locator('#accept-photos').isHidden())
+    assert.equal((await database(page)).drafts[0].draft.consent, '2027-01-01-serie')
     assert.equal(state.uploads.length, 4)
+    state.failUpload = undefined
     // Another account sees a private draft and the service is not asked anything.
     const asked = state.manifests.length
     await login(page, other)
@@ -588,18 +923,155 @@ async function resuming() {
     assert.deepEqual(state.manifests.at(-1), state.manifests[0])
     assert.equal(state.manifests.length, asked + 1)
     assert.equal(state.uploads.length, 6)
+    assert.ok(state.uploads.slice(4).every(u => u.id === third))
     assert.deepEqual((await database(page)).drafts, [])
     assert.deepEqual(errors, [])
   } finally { await context.close() }
 }
 
-async function legacyDraft(options) {
+async function invitedWalk(options) {
+  const { context, errors, page, state } = await open(options)
+  await context.addInitScript(fakeCamera)
+  const click = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
+  const start = 'ef387dd1db3e48cd-0:2'
+  const invite = new URL(verificationHref(start), site)
+  try {
+    await ready(page)
+    await page.locator('#gallery').setInputFiles(await pictures(page, ['']))
+    await waitText(page, '#kicker', 'Galleria · 1 foto')
+    const [{ draft: regular }] = (await database(page)).drafts
+    await ready(page, invite.search)
+    await waitText(page, '#capture-title', 'Seconda passeggiata')
+    assert.ok(await page.locator('#pick-photos').isHidden())
+    assert.ok(await page.locator('#photo-tips').isHidden())
+    assert.ok(await page.locator('#unselect').isHidden())
+    assert.equal(await page.locator('#strip img').count(), 0)
+    assert.ok(await page.locator('#capture-status').isHidden())
+    await click('#open-camera')
+    await page.locator('#shutter:enabled').waitFor()
+    await waitText(page, '#camera-count', 'Verifica privata · 0 foto')
+    await frame(page, 1)
+    await click('#shutter')
+    await waitText(page, '#camera-count', 'Verifica privata · 1 foto')
+    await click('#stop-camera')
+    await waitText(page, '#group-label', '1 foto · Riservate alla verifica')
+    await waitText(page, '#capture-title', 'Dove hai scattato?')
+    await tapBuilding(page, options)
+    await waitText(page, '#tip', 'Palazzo selezionato')
+    await ready(page, '?verifica=palazzo-sconosciuto')
+    await waitText(page, '#capture-status', 'Le foto restano riservate')
+    assert.equal(await page.locator('#strip img').count(), 0)
+    await ready(page)
+    await waitText(page, '#kicker', 'Galleria · 1 foto')
+    await ready(page, invite.search)
+    await waitText(page, '#group-label', '1 foto · Riservate alla verifica')
+    await waitText(page, '#tip', 'Palazzo selezionato')
+    await click('#send')
+    await page.waitForURL(new URL('account.html?foto', site).href)
+    await page.locator('#account-login').waitFor()
+    await login(page, owner)
+    await page.reload({ waitUntil: 'commit' })
+    await page.waitForURL(invite.href)
+    await waitText(page, '#send', 'Invia 1 foto')
+    await acceptPhotos(page, true)
+    state.failAt = 1
+    await click('#send')
+    await waitText(page, '#capture-status', 'Impossibile contattare')
+    await click('#photo-account')
+    await click('#resume-photos')
+    await page.waitForURL(invite.href)
+    await waitText(page, '#send', 'Riprendi invio')
+    await click('#send')
+    await thanks(page, 1, 'C3D-TEST0001', true)
+    const [sent, resumed] = state.manifests
+    assert.deepEqual(resumed, sent)
+    assert.equal(sent.solo_verifica, true)
+    assert.equal(sent.consenso, '2026-12-30-verifica')
+    assert.equal(sent.modo, 'strada')
+    assert.deepEqual(sent.foto.map(f => f.ruolo), ['verifica'])
+    assert.deepEqual((await database(page)).drafts.map(row => row.draft), [regular])
+    await click('#again')
+    await waitText(page, '#open-camera', 'Fotografa per la verifica')
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+async function legacyReservedWalk(options) {
+  const { context, errors, page, state } = await open(options)
+  await context.addInitScript(fakeCamera)
+  const click = selector => options.hasTouch ? page.locator(selector).tap() : page.locator(selector).click()
+  const collectionModule = '**/src/site/raccolta.ts*'
+  await page.route(collectionModule, async route => {
+    const response = await route.fetch()
+    const body = (await response.text()).replace('const collectionEnabled = Boolean', 'const collectionEnabled = false && Boolean')
+    await route.fulfill({ response, body })
+  })
+  try {
+    await ready(page, '?riferimento=' + wanted.id)
+    await page.locator('#unselect').waitFor()
+    await shoot(page)
+    await page.locator('#strip img').first().waitFor()
+    assert.equal((await database(page)).drafts[0].draft.groups[0].mode, 'libera')
+    await page.evaluate(async () => {
+      const { drafts } = await import('/src/site/serie.ts')
+      const { draft } = await drafts.read()
+      Object.assign(draft.groups[0], { mode: 'strada', checkOnly: true })
+      await drafts.save(draft)
+    })
+    await page.reload()
+    await waitText(page, '#group-label', '1 foto · Riservate alla verifica')
+    assert.ok(await page.locator('#pick-photos').isHidden())
+
+    await click('#open-camera')
+    await page.locator('#shutter:enabled').waitFor()
+    await waitText(page, '#camera-count', 'Verifica privata · 1 foto in bozza')
+    await frame(page, 2)
+    await click('#shutter')
+    await waitText(page, '#camera-count', 'Verifica privata · 2 foto in bozza')
+    await click('#stop-camera')
+    await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
+    await page.reload()
+    await waitText(page, '#group-label', '2 foto · Riservate alla verifica')
+    assert.ok(await page.locator('#accept-photos').isHidden())
+    const [download] = await Promise.all([page.waitForEvent('download'), click('#send')])
+    const files = unzipSync(await readFile(await download.path()))
+    const path = Object.keys(files).find(key => key.endsWith('/serie.json'))
+    const saved = JSON.parse(strFromU8(files[path]))
+    assert.equal(saved.modo, 'strada')
+    assert.equal(saved.solo_verifica, true)
+    assert.deepEqual(saved.foto.map(f => f.ruolo), ['verifica', 'verifica'])
+    assert.ok(saved.foto.every(f => files[saved.id + '/' + f.file].length > 0))
+
+    await page.unroute(collectionModule)
+    await login(page, owner)
+    await page.reload()
+    state.failAt = 1
+    await waitText(page, '#send', 'Invia 2 foto')
+    await acceptPhotos(page, true)
+    await click('#send')
+    await waitText(page, '#capture-status', 'Impossibile contattare')
+    await page.reload()
+    await waitText(page, '#send', 'Riprendi invio')
+    await click('#send')
+    await thanks(page, 2, 'C3D-TEST0001', true)
+    const [sent, resumed] = state.manifests
+    assert.deepEqual(resumed, sent)
+    assert.equal(sent.id, saved.id)
+    assert.equal(sent.solo_verifica, true)
+    assert.equal(sent.consenso, '2026-12-30-verifica')
+    assert.deepEqual(sent.foto.map(f => [f.id, f.ruolo]), saved.foto.map(f => [f.id, f.ruolo]))
+    assert.deepEqual(state.uploads.map(u => u.id).sort(), saved.foto.map(f => f.id).sort())
+    assert.deepEqual(errors, [])
+  } finally { await context.close() }
+}
+
+async function legacyDraft(options, started = false, consent = undefined) {
   const { context, errors, page, state } = await open(options)
   try {
     await ready(page)
     // A draft as the previous version stored it: a live shot with a re-encoded copy of its own.
     const building = atlas.buildings[0][0]
-    await page.evaluate(async building => {
+    await page.evaluate(async ({ building, started, owner, consent }) => {
       const jpeg = async color => {
         const canvas = document.createElement('canvas')
         canvas.width = 320
@@ -618,7 +1090,8 @@ async function legacyDraft(options) {
         original: new File([await jpeg('#668066')], 'scatto.jpg', { type: 'image/jpeg' }), review: await jpeg('#668067'),
         extension: 'jpg', width: 320, height: 240, date: '2026-12-20', direction: null, north: '', gps: null,
       }
-      const draft = { id, owner: null, started: null, credit: '', wifi: false, groups: [{ id: crypto.randomUUID(), mode: 'libera', building, shots: [{ id: shot, fingerprint: 'vecchia' }] }] }
+      const series = { id: crypto.randomUUID(), mode: 'rilievo', measures: 'Ingresso largo 2 m', building, shots: [{ id: shot, fingerprint: 'vecchia' }] }
+      const draft = { id, owner: started ? owner : null, started: started ? Date.now() : null, consent, credit: started ? 'Prova' : '', wifi: false, groups: [series] }
       await new Promise(resolve => {
         const tx = db.transaction(['bozze', 'scatti'], 'readwrite')
         tx.objectStore('bozze').put({ expires: Date.now() + 86_400_000, draft }, id)
@@ -626,14 +1099,22 @@ async function legacyDraft(options) {
         tx.oncomplete = resolve
       })
       db.close()
-    }, building)
+    }, { building, started, owner, consent })
     await login(page, owner)
-    await ready(page)
-    await waitText(page, '#send', 'Invia 1 foto')
+    if (started) await page.reload()
+    else await ready(page)
+    await waitText(page, '#send', started ? 'Riprendi invio' : 'Invia 1 foto')
+    if (started) {
+      assert.ok(await page.locator('#accept-photos').isHidden())
+      assert.equal(await page.locator('#photo-consent p:visible').getAttribute('data-consent'), consent ?? '2026-12-28-serie')
+    } else await acceptPhotos(page)
     assert.ok(await page.locator('#strip img').first().evaluate(async img => { await img.decode(); return img.naturalWidth === 320 }))
     await page.locator('#send').click()
     await thanks(page, 1, 'C3D-TEST0001')
     const [series] = state.manifests
+    assert.equal(series.consenso, started ? consent ?? '2026-12-28-serie' : '2027-01-01-serie')
+    assert.equal(series.modo, 'rilievo')
+    assert.equal(series.misure, 'Ingresso largo 2 m')
     assert.ok(series.foto[0].byte_revisione > 0)
     assert.deepEqual(state.uploads.map(u => u.part).sort(), ['originale', 'revisione'])
     assert.deepEqual(errors, [])
@@ -645,14 +1126,23 @@ try {
   await withoutLocks()
   // The pointer is the only difference between the two, and it matters for the map and the camera.
   for (const options of [desktop, phone]) {
+    await coverage(options)
+    await photoLogin(options)
     await sending(options)
     await gallerySeries(options)
+    await requests(options)
+    await invitedWalk(options)
+    await legacyReservedWalk(options)
   }
+  await screenDuringUpload()
   await resuming()
+  await acceptance(phone)
   await legacyDraft(desktop)
+  await legacyDraft(desktop, true)
+  await legacyDraft(desktop, true, '2026-12-30-serie')
   await draftsAcrossTabs(desktop)
   await gpsErrors(desktop)
-  console.log('Foto desktop e touch OK · bozza fra schede, GPS, serie dalla galleria, ripresa dell’invio, zoom della mappa, luogo, conferma e un solo file per scatto')
+  console.log('Foto desktop e touch OK · copertura, legenda, bozza fra schede, GPS, scatti multipli, galleria, seconda passeggiata, vecchie bozze riservate, ripresa dell’invio, condizioni accettate una volta e conferma')
 } finally {
   await browser.close()
   await server.close()

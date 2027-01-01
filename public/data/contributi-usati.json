@@ -5,5 +5,96 @@
     "novita": "rifare il palazzo crema all’angolo con Viale Trieste, il disegno del pavimento, le vetrine e i tavoli del pub su Corso Mazzini",
     "vista": [-301.6, 233, -578.8, 84.7, -6],
     "a_piedi": true
+  },
+  {
+    "codice": "C3D-15467C16",
+    "elementi": ["via-isonzo"],
+    "novita": "ricostruire i tavolini e la vetrina del Foor Nada in cima alla scalinata dei Due Leoni e accendere le lampadine rosse della piazzetta",
+    "vista": [-689.42, 251.62, -581.83, 137, -5],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-0E06E8B8",
+    "elementi": ["corso-sud", "corso-arredo"],
+    "novita": "ridisegnare i balconi e gli ingressi della casa rosa su Corso Mazzini, la facciata del Bulldog e le vetrine accanto",
+    "vista": [-291.2, 233, -587.7, 299, 11],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-FD1F71F3",
+    "elementi": ["corso-sud", "corso-arredo"],
+    "novita": "ricostruire il portone del 104 e le vetrine di Corso Mazzini, i balconi sopra Le Plaisir e i tavolini sui due lati del Corso",
+    "vista": [-368.87, 232.8, -775.27, 68, 10],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-8B803D54",
+    "elementi": ["corso-sud", "corso-arredo"],
+    "novita": "ridisegnare le case ai due angoli di via Isonzo, le vetrine di Corso Mazzini fino a via Piave e la fascia di vetro della banca all’angolo con via Livenza",
+    "vista": [-339, 232.9, -702, 227, 14],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-434BA73C",
+    "elementi": ["corso-sud", "monte-santo-piave", "via-isonzo"],
+    "novita": "ricostruire il palazzo con le balaustre di via Piave, i balconi di via Monte Santo e il caffè all’angolo con via Isonzo",
+    "vista": [-374.05, 233.8, -627.7, 225, 12],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-78B7D206",
+    "elementi": ["corso-sud"],
+    "novita": "ricostruire il portone, le vetrine e i balconi di via Piave vicino al civico 46 e accendere le lampade a globo",
+    "vista": [-368.1, 233.7, -621.8, 313, 10],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-91C30C91",
+    "elementi": ["stazione-mancini", "parco-benessere"],
+    "novita": "ridisegnare la casa con la targa COSENZA e i balconcini in ferro, le fasce di mattoni sul piazzale e la torre con le terrazze",
+    "vista": [-202, 229.45, -862.7, 300, 5],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-EBC330D3",
+    "elementi": ["parco-benessere"],
+    "novita": "ricostruire i quattro timpani della carrozzeria, le terrazze del condominio accanto e le finestre del fabbricato color ocra di fronte",
+    "vista": [-223, 228.65, -1019.5, 283, 7],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-3DE0B9FF",
+    "elementi": ["parco-benessere"],
+    "novita": "ricostruire la vetrata curva e gli archi sulla terrazza, le logge sopra i negozi e il fronte degli uffici lungo il Parco del Benessere",
+    "vista": [-249, 228.46, -1137.6, 276, 14],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-71F8A555",
+    "elementi": ["officine-mancini"],
+    "novita": "ridisegnare il fronte delle ex officine sul viale, con i finestroni a griglia, le aperture murate e i pluviali",
+    "vista": [-256, 227.8, -1281.3, 88, -9.5],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-3EE0F3FE",
+    "elementi": ["officine-mancini"],
+    "novita": "ricostruire il cortile delle ex officine, le scale esterne, i pannelli colorati e i muri dipinti",
+    "vista": [-225.1, 225.15, -1355.8, 234, 1],
+    "a_piedi": true
+  },
+  {
+    "codice": "C3D-DE2D8446",
+    "elementi": ["ovest/citta2000"],
+    "novita": "chiudere i vuoti fra i muri e le falde dei tetti a Città 2000 e correggere i balconi sopra i corpi bassi del cortile",
+    "vista": [-1399.34966, 282.63417, -2276.23967, 231.66765, -17.48726],
+    "confronto": false
+  },
+  {
+    "codice": "C3D-79E7433A",
+    "elementi": ["corso-sud"],
+    "novita": "riportare i mattoni a vista sotto la gronda e far combaciare le tegole con la cornice del palazzo su Corso Mazzini",
+    "vista": [-330.51015, 248.34178, -669.10959, 277.02525, -2.76545],
+    "confronto": false
   }
 ]

@@ -35,47 +35,70 @@ function relief(ground:Ground,structures:Obstacle[]) {
 
 /** For each square without a value, that of the nearest one that has it: walls are lit like the street in front of them. */
 function spread(values:Float32Array,known:Uint8Array) {
-  const from=Int32Array.from(known,(k,i)=>k?i:-1), away=(i:number,j:number,s:number)=>s<0?Infinity:(s%columns-i)**2+(Math.floor(s/columns)-j)**2
-  const pass=(order:(n:number,size:number)=>number,near:[number,number][])=>{
+  const from=Int32Array.from(known,(k,i)=>k?i:-1)
+  const pass=(ahead:boolean,near:[number,number][])=>{
     for (let b=0;b<rows;b++) for (let a=0;a<columns;a++) {
-      const i=order(a,columns), j=order(b,rows), at=j*columns+i
-      for (const [di,dj] of near) {
-        const u=i+di, v=j+dj
+      const i=ahead?a:columns-1-a, j=ahead?b:rows-1-b, at=j*columns+i
+      let best=from[at]
+      if (best===at) continue
+      let least=best<0?Infinity:(best%columns-i)**2+(Math.floor(best/columns)-j)**2
+      for (let k=0;k<near.length;k++) {
+        const u=i+near[k][0], v=j+near[k][1]
         if (u<0 || v<0 || u>=columns || v>=rows) continue
         const other=from[v*columns+u]
-        if (away(i,j,other)<away(i,j,from[at])) from[at]=other
+        if (other<0) continue
+        const away=(other%columns-i)**2+(Math.floor(other/columns)-j)**2
+        if (away<least) { best=other; least=away }
       }
+      from[at]=best
     }
   }
   for (let turn=0;turn<2;turn++) {
-    pass(n=>n,[[-1,0],[0,-1],[-1,-1],[1,-1]])
-    pass((n,size)=>size-1-n,[[1,0],[0,1],[1,1],[-1,1]])
+    pass(true,[[-1,0],[0,-1],[-1,-1],[1,-1]])
+    pass(false,[[1,0],[0,1],[1,1],[-1,1]])
   }
   return values.map((v,i)=>from[i]<0?1:values[from[i]])
 }
 
+/** Keeps what depends only on `parts`, or computes it: scripts/riuso.mjs. */
+type Reuse=(parts:Uint8Array[],make:()=>Uint8Array)=>Uint8Array
+const bytesOf=({buffer,byteOffset,byteLength}:ArrayBufferView)=>new Uint8Array(buffer as ArrayBuffer,byteOffset,byteLength)
+
 /** The file read by `hideSky`: the horizon of each square in 16 directions, from the ground and the buildings of the game. */
-export function skyFile(ground:Ground,structures:Obstacle[]) {
-  const {floor,top}=relief(ground,structures), cells=columns*rows, shares:Uint8Array[]=[]
-  const rays=Array.from({length:directions},(_,k)=>{
-    const a=2*Math.PI*(k+.5)/directions
-    return reach.map(d=>[Math.round(d*Math.cos(a)/fine),Math.round(d*Math.sin(a)/fine)]).map(([i,j])=>({i,j,away:fine*Math.hypot(i,j)}))
+export function skyFile(ground:Ground,structures:Obstacle[],reuse:Reuse=(_,make)=>make()) {
+  const {floor,top}=relief(ground,structures), heights=new Uint16Array(wide*tall)
+  for (let j=0;j<tall;j++) for (let i=0;i<wide;i++) heights[j*wide+i]=Math.max(0,Math.round(2*(ground(west+i*coarse*step,north+j*coarse*step)-base)))
+  return reuse([floor,top,heights].map(bytesOf),()=>packSky(horizons(floor,top),heights))
+}
+
+function horizons(floor:Float32Array,top:Float32Array) {
+  const cells=columns*rows, near=reach.length, shares:Uint8Array[]=[]
+  const [di,dj,offset]=[0,1,2].map(()=>new Int32Array(directions*near)), away=new Float64Array(directions*near)
+  for (let k=0;k<directions;k++) reach.forEach((d,n)=>{
+    const a=2*Math.PI*(k+.5)/directions, r=k*near+n
+    di[r]=Math.round(d*Math.cos(a)/fine)
+    dj[r]=Math.round(d*Math.sin(a)/fine)
+    offset[r]=dj[r]*across+di[r]
+    away[r]=fine*Math.hypot(di[r],dj[r])
   })
+  const edge=Math.ceil(reach.at(-1)!/fine)+1
   for (const rise of [low,high]) {
     const seen=new Float32Array(cells), known=new Uint8Array(cells)
     for (let j=0;j<rows;j++) for (let i=0;i<columns;i++) {
-      const a=2*i, b=2*j, y=floor[b*across+a]+rise, at=j*columns+i
+      const a=2*i, b=2*j, here=b*across+a, y=floor[here]+rise, at=j*columns+i
       // Open when at least one of its four parts is.
-      let open=false
-      for (const [u,v] of [[0,0],[1,0],[0,1],[1,1]]) open||=top[(b+v)*across+a+u]<y
-      if (!open) continue
+      if (!(top[here]<y || top[here+1]<y || top[here+across]<y || top[here+across+1]<y)) continue
+      const inner=a>=edge && b>=edge && a<across-edge && b<down-edge
       let sum=0
-      for (const ray of rays) {
+      for (let k=0;k<directions;k++) {
         let slope=0
-        for (const {i:di,j:dj,away} of ray) {
-          const u=a+di, v=b+dj
-          if (u<0 || v<0 || u>=across || v>=down) break
-          slope=Math.max(slope,(top[v*across+u]-y)/away)
+        for (let r=k*near;r<(k+1)*near;r++) {
+          if (!inner) {
+            const u=a+di[r], v=b+dj[r]
+            if (u<0 || v<0 || u>=across || v>=down) break
+          }
+          const s=(top[here+offset[r]]-y)/away[r]
+          if (s>slope) slope=s
         }
         sum+=1/(1+slope*slope)
       }
@@ -84,7 +107,5 @@ export function skyFile(ground:Ground,structures:Obstacle[]) {
     }
     shares.push(Uint8Array.from(spread(seen,known),v=>Math.round(v*levels)))
   }
-  const heights=new Uint16Array(wide*tall)
-  for (let j=0;j<tall;j++) for (let i=0;i<wide;i++) heights[j*wide+i]=Math.max(0,Math.round(2*(ground(west+i*coarse*step,north+j*coarse*step)-base)))
-  return packSky(shares,heights)
+  return shares
 }

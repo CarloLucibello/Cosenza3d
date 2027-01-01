@@ -3,6 +3,7 @@ import type { Ground, Obstacle, Point } from '../geo.ts'
 import { random } from '../geo.ts'
 import type { Place } from '../places.ts'
 import { Kit, frame, offset, paint, type P2, type P3 } from '../places/kit.ts'
+import { elmo } from './elmo.ts'
 import { oval, pavement, ribbon, type Slab } from './paving.ts'
 
 /**
@@ -13,8 +14,9 @@ import { oval, pavement, ribbon, type Slab } from './paving.ts'
 // Paved area: the Corso from Viale Trieste to the square (setts), and the square itself (slabs).
 const corso: Point[] = [[-287.9, -541.4], [-264.9, -549.6], [-251.2, -517.3], [-250.5, -505], [-247.5, -490], [-246.5, -478], [-249, -468], [-252, -462], [-254.4, -455.4],
   [-264.4, -481], [-272.8, -502.4], [-277.7, -515], [-282.7, -527.8]]
-const square: Point[] = [[-268, -437.8], [-176, -465.9], [-176.5, -449.6], [-196, -442.9],
-  [-183.4, -406.6], [-181, -407.4], [-173.7, -387.8], [-191.8, -390.3], [-201, -416.7], [-228.8, -407.1], [-227.6, -403.9], [-233.6, -401.9], [-247.3, -436], [-265.1, -430.7]]
+// The first edge is the front of the town hall: the slabs are laid along it.
+const square: Point[] = [[-201, -416.7], [-228.8, -407.1], [-227.6, -403.9], [-233.6, -401.9], [-247.3, -436], [-265.1, -430.7], [-268, -437.8], [-176, -465.9], [-175.3, -445.9], [-190.9, -440.4],
+  [-179.7, -407.9], [-181, -407.4], [-173.7, -387.8], [-191.8, -390.3]]
 // Lawn of the garden: west kerb along the Corso, the convent on the north, the street on the east, the lane on the south.
 const garden: Point[] = [[-249, -468], [-246.5, -478], [-247.5, -490], [-250.5, -505], [-251.2, -517.3], [-241.8, -521.2], [-224.8, -481.2], [-194, -491.4], [-184, -494.6],
   [-177.7, -496.7], [-176, -482], [-176, -470], [-198, -470], [-232, -466]]
@@ -24,7 +26,7 @@ const ahead = (p: Point, d: number): Point => [p[0] - .363 * d, p[1] - .932 * d]
 function paving(ground: Ground) {
   const slabs: Slab[] = [
     { ring: corso, color: '#8f8982', kind: 'setts' },
-    { ring: square, color: '#a49f97', kind: 'plain' },
+    { ring: square, color: '#8f8a80', kind: 'plates' },
     { ring: [[-270,-445.1],[-271.8,-449],[-254.4,-455.4],[-252,-462],[-249,-468],[-232,-466],[-198,-467.1]],
       color: '#878079', kind: 'setts' },
   ]
@@ -48,24 +50,35 @@ function paving(ground: Ground) {
 
 type Make = (k: Kit, ground: Ground, obstacles: Obstacle[]) => void
 
-/** Elmo dei Bruzi (Mimmo Paladino) in its basin, in front of the portico of the town hall. */
-const fountain: Make = (k, ground, obstacles) => {
-  const f = frame(-203, -441, 341)
-  const top = Math.max(...[-3, 13].flatMap(u => [-2.4, 2.4].map(v => ground(...f.p2(u, v))))) + .05
-  const rim = top + .42, rect = (u0: number, u1: number, v0: number, v1: number) => f.rect(u0, u1, v0, v1)
-  const outer = rect(-3, 13, -2.5, 2.5), inner = rect(-2.6, 12.6, -2.1, 2.1)
-  const below = (x: number, z: number) => ground(x, z) - .4
-  k.walls('lava', outer, below, rim)
-  k.walls('stone', inner, top + .02, rim, true)
-  k.cap('stone', outer, rim, [inner])
-  k.cap('stone', inner, top + .03)
-  k.cap('water', inner, top + .3)
-  const plinth = rect(-1.1, 1.1, -1.1, 1.1)
-  k.walls('stone', plinth, top, top + .5); k.cap('stone', plinth, top + .5)
-  // helmet: a bell-shaped dome with a flared rim and a seam near the top
-  const profile = [[1.62, 0], [1.54, .1], [1.47, .4], [1.4, .85], [1.28, 1.3], [1.05, 1.75], [.72, 2.05], [.36, 2.24], [0, 2.3]].map(([r, y]) => new THREE.Vector2(r, y))
-  k.add('bronze', new THREE.LatheGeometry(profile, 36), new THREE.Matrix4().makeTranslation(...f.p3(0, top + .5, 0)))
-  obstacles.push({ ring: outer, top: rim + .05 }, { ring: oval(f.p2(0, 0), 1.6, 1.6, 0, 12), top: top + 2.9 })
+/** Elmo dei Bruzi in its basin, in front of the portico of the town hall. Position and size come from the photographs of 2007 and 2024. */
+function fountain(k: Kit, ground: Ground, obstacles: Obstacle[], mobile: boolean) {
+  // u runs from the end near the Corso to the south, v from the east side to the west one, where the helmet looks.
+  const f = frame(-205.3, -441.65, 160), L = 11.4, W = 2.8, D = .34
+  const level = Math.max(...[0, L].flatMap(u => [0, W].map(v => ground(...f.p2(u, v))))), top = level + .58, below = (x: number, z: number) => ground(x, z) - .2
+  const outer = f.rect(0, L, 0, W), rim = .42, bed = f.rect(rim, L - rim, rim, W - rim), trench = f.rect(-D, L + D, -D, W + D), kerb = f.rect(-D - .13, L + D + .13, -D - .13, W + D + .13)
+  k.walls('lava', outer, below, top); k.cap('ledge', outer, top, [bed])
+  k.walls('ledge', bed, top - .07, top, true); k.cap('silt', bed, top - .07); k.cap('water', bed, top - .025)
+  // Slabs of black granite with a rounded edge, streaked by the lime of the water.
+  const face = (a: P2, b: P2, n: number, seed: number) => {
+    const rand = random(seed), l = Math.hypot(b[0] - a[0], b[1] - a[1]), t: P2 = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], out: P2 = [t[1], -t[0]]
+    const p = (s: number, o = 0): P2 => [a[0] + t[0] * s + out[0] * o, a[1] + t[1] * s + out[1] * o]
+    for (let i = 0; i < n; i++) {
+      const s0 = l * i / n + .012, s1 = l * (i + 1) / n - .012
+      k.panel(i % 3 ? 'lava' : 'slate', p(s0), p(s1), level - .1, top - .075, out, .02)
+      k.panel('slate', p(s0), p(s1), top - .065, top + .008, out, .035)
+      k.face('slate', [0, 1, 0], [p(s0, .035)[0], top + .008, p(s0, .035)[1]], [p(s1, .035)[0], top + .008, p(s1, .035)[1]], [p(s1, -.1)[0], top + .008, p(s1, -.1)[1]], [p(s0, -.1)[0], top + .008, p(s0, -.1)[1]])
+      if (!mobile) for (let j = 0; j < 3; j++) { const s = s0 + rand() * (s1 - s0 - .1), w = .015 + rand() * .07; k.panel('lime', p(s), p(s + w), level + .02 + rand() * .2, top - .08, out, .024) }
+    }
+  }
+  const ring = [f.p2(0, 0), f.p2(L, 0), f.p2(L, W), f.p2(0, W)] as P2[]
+  face(ring[1], ring[0], 10, 5); face(ring[2], ring[1], 3, 6); face(ring[3], ring[2], 10, 7); face(ring[0], ring[3], 3, 8)
+  // A narrow channel around it, behind a low kerb.
+  const flat = Math.max(...kerb.map(p => ground(...p))) + .05
+  k.cap('lava', trench, flat - .003, [outer]); k.walls('kerb', kerb, below, flat + .085); k.walls('kerb', trench, flat - .01, flat + .085, true); k.cap('kerb', kerb, flat + .085, [trench])
+  const lip = top + .1, foot = f.rect(1.2 - .14, 1.2 + .14, 1.4 - .75, 1.4 - .5)
+  k.walls('lava', foot, top - .07, lip + .12)
+  obstacles.push({ ring: kerb, top: top + .02 }, { ring: oval(f.p2(1.16, 1.47), .94, .94, 0, 14), top: lip + 1.48 })
+  return elmo(f, 1.16, lip, 1.47, mobile)
 }
 
 /** Details the facade generator cannot draw on the front of the Carmine: arched niches, the round window and the bell gable with its two bells. */
@@ -124,18 +137,18 @@ function bench(k: Kit, x: number, z: number, azimuth: number, ground: Ground) {
 
 function build(ground: Ground, _: unknown, mobile = false) {
   const k = new Kit(), obstacles: Obstacle[] = []
-  fountain(k, ground, obstacles)
+  const helmet = fountain(k, ground, obstacles, mobile)
   chapel(k, ground, obstacles)
   const street=frame(-239.3,-450.7,73)
   for (let u=-25;u<60;u+=1.75) {
     if (Math.abs(u)<4) continue
-    const p=street.p2(u,4.35), y=ground(...p), ring=oval(p,.075,.075,0,6)
-    k.prism('bronze',ring,y-.12,y+.91,'stone')
+    const p=street.p2(u,4.35), y=ground(...p), ring=oval(p,.06,.06,0,mobile?6:10)
+    k.prism('steel',ring,y-.12,y+.91)
     obstacles.push({ring,top:y+.91})
   }
   for (let u=-15;u<50;u+=4.5) {
     const ring=street.rect(u-.37,u+.37,8.65,9.35), y=ground(...street.p2(u,9))
-    k.prism('stone',ring,y-.16,y+.48)
+    k.prism('block',ring,y-.16,y+.48)
     obstacles.push({ring,top:y+.48})
   }
   // church forecourt: cedar east of the door, tall palm to the west, fan palms in front, a holm oak and palms at the Corso edge of the lawn
@@ -149,13 +162,14 @@ function build(ground: Ground, _: unknown, mobile = false) {
     for (const [x, z, a] of [[-186, -478, 73], [-178.6, -479.6, 253], [-190.4, -475.5, 73], [-181.4, -476, 253]] as [number, number, number][]) bench(k, x, z, a, ground)
   }
   const object = k.build({
-    lava: paint(0x2c2e32, 'smooth'), stone: paint(0xd9d1bd, 'smooth'),
-    water: Object.assign(paint(0x6f8b90, 'smooth'), { transparent: true, opacity: .72 }),
+    lava: paint(0x3a3c41, 'smooth'), slate: paint(0x54575d, 'smooth'), lime: paint(0x9a9d9c, 'smooth'), kerb: paint(0xa8a59c, 'smooth'), ledge: paint(0xc6b89e, 'smooth'), silt: paint(0x75664d, 'smooth'),
+    stone: paint(0xd9d1bd, 'smooth'), steel: paint(0x9b9d9b, 'smooth'), block: paint(0x85847f, 'smooth'),
+    water: Object.assign(paint(0x4d5a5c, 'smooth'), { transparent: true, opacity: .5 }),
     bronze: paint(0x56635d, 'smooth'), trunk: paint(0x7a7064, 'smooth'),
     fronds: Object.assign(paint(0x4f6e36, 'smooth'), { side: THREE.DoubleSide }), cedar: Object.assign(paint(0x38564a, 'smooth'), { side: THREE.DoubleSide }),
   })
   const group = new THREE.Group()
-  group.add(paving(ground), object)
+  group.add(paving(ground), object, helmet)
   return { object: group, obstacles }
 }
 

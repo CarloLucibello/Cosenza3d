@@ -1,5 +1,7 @@
 # Da una foto dell’isolato alle schede dei singoli muri
 
+> I comandi e le pagine citati qui esistevano fino al [commit f2e91d0](https://github.com/CarloLucibello/Cosenza3d/tree/f2e91d0). Oggi c’è la [Regia](../../regia.md).
+
 **Usa una posa per scatto e verifica ogni tratto prima di cercare le aperture.** Una sagoma può comprendere più case e una foto può mostrare più ali. A Bilotti basta una posa per la testata rosa e la scala verde. Per il corpo centrale serve una rettifica locale. Per l’angolo dall’altra parte della piazza mancano ancora riferimenti.
 
 [Prova e tempi](#risultati-del-28-dicembre-2026) · [Larghezza e scala](../riscontri.md) · [Copertura dei 14 isolati](../copertura.md) · [Dettagli Three.js](../dettagli.md) · [Materiali](../materiali.md) · [Verifica dei centri](../verifica.md)
@@ -13,9 +15,11 @@ dir=docs/verifica-fronti/isolati
 npm run isolati -- controlla "$dir/bilotti-kennedy.json"
 ```
 
+Le camere confermate in questi manifesti sono anche le pose misurate della [scheda di strada](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/foto-citta/README.md#posa-misurata-o-indicativa). [`gaetano-valdesi.json`](gaetano-valdesi.json) ne contiene quattro, tre con una gronda di controllo, senza letture delle aperture.
+
 Leggi separatamente il metodo usato per il tratto e i due [riscontri sulla posa](../riscontri.md). **Edificio** confronta la larghezza del tratto e gli estremi in foto. **Scala** confronta la quota di una gronda di un altro edificio con il tetto da LiDAR. Se la posa sposta più file insieme, correggi prima la camera.
 
-Per la revisione servono le foto di lavoro. Per produrre le proposte serve anche [uv con SAM 3.1](../../facciate.md). La prima esecuzione può scaricare circa 1,6 GB di pesi.
+Per la revisione servono le foto di lavoro. Per produrre le proposte serve anche [uv con SAM 3.1](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/facciate.md). La prima esecuzione può scaricare circa 1,6 GB di pesi.
 
 ```sh
 npm run riferimenti -- --scarica bilotti-da-sud
@@ -26,7 +30,7 @@ npm run isolati -- prepara "$dir/bilotti-kennedy.json"
 
 1. **Rivedi.** Apri l’`index.html` indicato nel terminale. Cambia fronte e confronta il bordo proiettato con giunti, gronde e spigoli nella foto. Usa **Scala 1∶1** per lavorare sui pixel originali. Se un tratto è spostato, con **Segna quattro punti** indica i due estremi alla prima quota richiesta, poi alla seconda. Segui la sinistra e la destra del muro visto dalla strada. Puoi annullare una sequenza in corso. Scarica il manifesto e sostituisci il percorso nell’ultimo comando con quello del file corretto.
 2. **Prepara.** Una sola esecuzione di SAM tratta le foto che hanno almeno un muro utilizzabile, riprendendo i contorni dalla cache quando possibile. Il comando produce una nuova cartella in `.cache/isolati/` con una scheda per tratto utilizzabile, `rapporto.json` e la pagina locale con i centri. Le foto restano nella cache del catalogo. Non spostare la pagina da sola.
-3. **Correggi.** Le aperture suggerite sono tutte da rivedere. Per un muro nuovo copia la scheda scelta in `docs/riferimenti/facciate/` con lo stesso nome e usa `npm run facciate -- rivedi <id>`. Se il muro esiste già, confronta i file prima di integrare le proposte. A parità di tratto, il comando conserva le aperture decise, i rifiuti e gli intervalli ignoti della scheda in archivio. Il nuovo allineamento vale per la copia in cache. Verifica gli intervalli visibili piano per piano prima di [esportare](../../facciate.md).
+3. **Correggi.** Le aperture suggerite sono tutte da rivedere. Per un muro nuovo copia la scheda scelta in `docs/riferimenti/facciate/` con lo stesso nome e usa `npm run facciate -- rivedi <id>`. Se il muro esiste già, confronta i file prima di integrare le proposte. A parità di tratto, il comando conserva le aperture decise, i rifiuti e gli intervalli ignoti della scheda in archivio. Il nuovo allineamento vale per la copia in cache. Verifica gli intervalli visibili piano per piano prima di [esportare](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/facciate.md).
 4. **Misura su un altro scatto.** Per la torre usa la cartella prodotta da `prepara`. Il comando seguente proietta la scheda su una seconda foto senza chiamare SAM. Controlla che il muro coincida e che la foto sia assente dalla scheda di origine. Nella pagina puoi esaminare le coppie e i punti senza corrispondenza.
 
 ```sh
@@ -34,11 +38,11 @@ npm run riferimenti -- --scarica kennedy-torre
 npm run isolati -- misura "$dir/vista-kennedy.json" .cache/isolati/bilotti-kennedy-XXXXXX
 ```
 
-Su una foto di lavoro, **Anteprima delle file** alterna la scheda originale e la proposta di allineamento. Cambiano i centri e il conteggio degli abbinamenti. In `rapporto.json` trovi i riscontri in `controlli` e la variante in `anteprima`, quando disponibile. Le schede salvate da `prepara` conservano le quote originali. Applica le correzioni scelte in [File e campate](../../facciate.md#correggere-file-e-campate).
+Su una foto di lavoro, **Anteprima delle file** alterna la scheda originale e la proposta di allineamento. Cambiano i centri e il conteggio degli abbinamenti. In `rapporto.json` trovi i riscontri in `controlli` e la variante in `anteprima`, quando disponibile. Le schede salvate da `prepara` conservano le quote originali. Applica le correzioni scelte in [File e campate](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/facciate.md#correggere-file-e-campate).
 
 ## Descrivere un isolato
 
-Copia il [manifesto di Bilotti e Kennedy](bilotti-kennedy.json). Le distanze sono in metri e le quote assolute. Per orientare i lati e stimare la posa usa la [guida alle facciate](../../facciate.md).
+Copia il [manifesto di Bilotti e Kennedy](bilotti-kennedy.json). Le distanze sono in metri e le quote assolute. Per orientare i lati e stimare la posa usa la [guida alle facciate](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/docs/facciate.md).
 
 - **`foto`** contiene una sola voce per scatto. Usa `id` e `sha256` del catalogo, `size` in pixel originali, la `camera` se disponibile ed eventualmente `specchiata`. Per una foto senza posa servono quattro punti su ogni tratto. L’impronta lega le coordinate alla versione dell’immagine.
 - **`controllo`** elenca gli ID riservati all’ultima verifica. Registrali prima di aprire gli scatti di lavoro. I comandi per isolati, singole facciate e materiali escludono dal lavoro ID e impronte di controllo di `../fronti.json` e dei manifesti JSON in questa cartella. Sulle foto riservate usa solo `misura`, dopo aver fissato le varianti. In questo caso viene valutata solo la scheda fornita, senza anteprima. Controlla separatamente ritagli e scatti contigui della stessa serie.
@@ -70,7 +74,7 @@ jq 'del(.fronti[].solai)' "$dir/tre-fronti.json" > .cache/isolati/senza-solai.js
 npm run isolati -- prepara .cache/isolati/senza-solai.json
 ```
 
-Il [test](../../../tests/isolati.test.mjs) ripete il confronto delle proposte della #105 sui due fronti ancora riproducibili. [Punti e intervalli riutilizzabili](tre-fronti.json).
+Il [test](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/tests/isolati.test.mjs) ripete il confronto delle proposte della #105 sui due fronti ancora riproducibili. [Punti e intervalli riutilizzabili](tre-fronti.json).
 
 ### Bilotti e Kennedy
 
@@ -113,9 +117,9 @@ La torre ha sei file regolari di cinque campate. Quando si vede solo la ringhier
 | Torre, `kennedy-torre` | 75 px | 9/15 | 15/15 | 6 → 0 |
 | Scala verde, `bilotti-da-sud` | 55 px | 6/6 | 6/6 | 0 → 0 |
 
-Un passo imposto a tutte le file abbassava gli abbinamenti da 9 a 8 sulla testata rosa e da 6 a 3 a Città 2000. Per questo la [stima](../../../scripts/facciate/file.mjs) richiede almeno tre piani consecutivi con due campate ricorrenti e due aperture leggibili per piano. Sulla testata e sui tre casi della #105 lascia le quote invariate. Restano 9/9 con due spurie sulla testata e 25/29 con quattro spurie sui tre casi. Sul corpo centrale di Bilotti suggerisce 26 spostamenti, da verificare perché mancano letture dei centri.
+Un passo imposto a tutte le file abbassava gli abbinamenti da 9 a 8 sulla testata rosa e da 6 a 3 a Città 2000. Per questo la [stima](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/scripts/facciate/file.mjs) richiede almeno tre piani consecutivi con due campate ricorrenti e due aperture leggibili per piano. Sulla testata e sui tre casi della #105 lascia le quote invariate. Restano 9/9 con due spurie sulla testata e 25/29 con quattro spurie sui tre casi. Sul corpo centrale di Bilotti suggerisce 26 spostamenti, da verificare perché mancano letture dei centri.
 
-Sono misure retrospettive su foto usate per sviluppare il metodo. Il [test](../../../tests/isolati.test.mjs) verifica le due viste della torre e la separazione dalle immagini riservate. Restano da verificare tipo, profondità e dimensioni delle aperture e da misurare il tempo di revisione su fronti nuovi.
+Sono misure retrospettive su foto usate per sviluppare il metodo. Il [test](https://github.com/CarloLucibello/Cosenza3d/blob/f2e91d0/tests/isolati.test.mjs) verifica le due viste della torre e la separazione dalle immagini riservate. Restano da verificare tipo, profondità e dimensioni delle aperture e da misurare il tempo di revisione su fronti nuovi.
 
 Sul Threadripper PRO 9955WX, con i contorni SAM `cd353890` già in cache, le mediane di cinque giri dopo un avvio di prova sono 0,415 s per `controlla`, 0,836 s per `prepara` sui sei tratti di Bilotti e Kennedy e 0,564 s per `misura` sulla seconda foto della torre. Ogni comando include l’avvio di Node 26.13.1 con `--experimental-strip-types scripts/isolati.mjs`. Sono esclusi npm, inferenza e lavoro sulla scheda.
 

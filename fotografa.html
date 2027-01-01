@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#172731">
-  <meta name="description" content="Scatta o scegli le foto di un palazzo o di una strada di Cosenza e inviale per aiutare a ricostruire la città in 3D.">
+  <meta name="description" content="Invia le tue foto di palazzi e strade per rendere più realistico il modello 3D di Cosenza.">
   <link rel="icon" href="./drone.svg">
   <title>Fotografa la città — Cosenza3d</title>
   <link rel="stylesheet" href="/src/site/style.css">
@@ -14,29 +14,23 @@
   <header class="site-header">
     <div class="shell site-nav">
       <a class="brand" href="./index.html?sito" aria-label="Cosenza3d, home"><img src="./drone.svg" width="36" height="36" alt=""><span>Cosenza<b>3d</b></span></a>
-      <nav aria-label="Navigazione del sito"><a href="./gioca.html">Gioca</a><a href="./contribuisci.html#mappa">Atlante</a><a href="./account.html" id="photo-account" hidden>Accedi</a></nav>
+      <nav aria-label="Navigazione del sito"><a href="./gioca.html" id="photo-game">Gioca</a><a href="./crediti.html">Crediti</a><a href="./account.html" id="photo-account" hidden>Accedi</a></nav>
     </div>
   </header>
   <main>
-    <section class="street-map" aria-label="Scegli un palazzo">
-      <canvas id="photo-map" tabindex="0" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca un edificio oppure premi Invio per sceglierlo al centro."></canvas>
-      <span class="reticle" aria-hidden="true"></span>
-      <div class="map-north" aria-hidden="true">N<br>▲</div>
-      <button id="locate" class="button secondary" type="button">
-        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
-        <span>La mia posizione</span>
-      </button>
-      <div class="zoom"><button id="zoom-in" type="button" aria-label="Ingrandisci">+</button><button id="zoom-out" type="button" aria-label="Riduci">−</button></div>
-      <span id="photo-scale"></span>
-      <span id="map-legend"><i aria-hidden="true"></i>Servono foto</span>
-      <small><a href="./crediti.html" target="_blank" rel="noopener">EUBUCCO · © OpenStreetMap</a></small>
-    </section>
     <section class="capture-panel" aria-labelledby="capture-title">
       <div class="capture-controls" id="controls">
         <p id="kicker" class="eyebrow">Cosenza · Raccolta fotografica</p>
         <h1 id="capture-title">Fotografa la città</h1>
-        <p id="tip">Inquadra un palazzo, dal portone al tetto.</p>
-        <div id="place-card" hidden><strong id="place-name"></strong><span id="place-missing"></span><small id="place-note"></small></div>
+        <div id="photo-tips">
+          <p>Invia le tue foto per rendere più realistico il modello 3D di Cosenza.</p>
+          <p>Inquadra <strong>il palazzo</strong> dal portone al&nbsp;tetto. Scatta di fronte e poi da un lato.</p>
+          <p>Riprendi <strong>vie e piazze</strong> da più punti, con un edificio in comune tra le foto.</p>
+        </div>
+        <p id="walk-tips" hidden>Riprendi la strada da punti diversi dalla prima uscita. Includi il marciapiede e gli ingressi. <strong>Tutte le foto restano private</strong> e servono solo al confronto con il gioco.</p>
+        <p id="tip"></p>
+        <div id="place-card" hidden><strong id="place-name"></strong><span id="place-missing"></span><small id="place-approved"></small><small id="place-note"></small><div id="place-sources" hidden></div></div>
+        <div id="street-card" hidden><strong>Servono foto in queste vie</strong><div></div></div>
         <p id="capture-status" role="status"></p>
         <noscript>Attiva JavaScript per scattare e scegliere le foto.</noscript>
         <div id="groups" hidden>
@@ -47,15 +41,8 @@
           </div>
           <div id="strip" aria-label="Foto in ordine di scatto"></div>
           <button type="button" id="same" class="button secondary" hidden>Stesso palazzo per tutte</button>
-          <label id="measure-label" hidden>Misura facoltativa<input id="measure" maxlength="160" placeholder="Es. portale largo 2,40 m"></label>
         </div>
         <button type="button" id="unselect" class="text-link" hidden>Cambia palazzo</button>
-        <div id="modes" role="group" aria-label="Modo di scatto">
-          <button type="button" data-mode="libera" aria-pressed="true">Libera</button>
-          <button type="button" data-mode="palazzo" aria-pressed="false">Palazzo</button>
-          <button type="button" data-mode="strada" aria-pressed="false">Strada</button>
-          <button type="button" data-mode="rilievo" aria-pressed="false" hidden>Rilievo</button>
-        </div>
         <div class="capture-actions" id="capture-actions">
           <button id="open-camera" class="button primary" type="button" disabled>
             <svg width="23" height="23" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h4l2-3h6l2 3h4q1 0 1 1v12q0 1-1 1H3q-1 0-1-1V7q0-1 1-1Z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -68,28 +55,95 @@
           <input type="file" id="gallery" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" multiple hidden>
         </div>
         <div id="submission" hidden>
-          <p id="photo-consent">Inviando confermo di avere almeno 18 anni, di aver scattato queste foto e di autorizzarne la revisione privata, le misure e la pubblicazione di modelli e texture derivati per Cosenza3d.</p>
+          <details id="photo-consent" open>
+            <summary hidden>Invia solo foto scattate da te. Valgono le condizioni che hai già accettato.</summary>
+            <p data-consent="2027-01-01-serie" hidden>Ho almeno 18 anni, ho scattato queste foto e le condivido tutte con licenza <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.</p>
+            <p data-consent="2026-12-30-serie" hidden>Ho almeno 18 anni e ho scattato queste foto. <a href="./privacy.html#scatti-riservati" target="_blank" rel="noopener noreferrer">Alcuni scatti restano riservati alla verifica privata.</a> Per le altre foto autorizzo l’analisi e la pubblicazione, anche nell’app. Con <a href="https://creativecommons.org/publicdomain/zero/1.0/deed.it" target="_blank" rel="noopener noreferrer">CC0 1.0</a> rinuncio irrevocabilmente ai miei diritti d’autore nei limiti di legge. Chiunque può usare, modificare e ridistribuire queste foto, anche a fini commerciali, senza pagarmi né citarmi.</p>
+            <p data-consent="2026-12-30-verifica" hidden>Ho almeno 18 anni e ho scattato queste foto. Autorizzo Cosenza3d a conservare e usare l’intera passeggiata solo per il confronto privato con il gioco.</p>
+            <p data-consent="2026-12-28-serie" hidden>Inviando confermo di avere almeno 18 anni, di aver scattato queste foto e di autorizzarne la revisione privata, le misure e la pubblicazione di modelli e texture derivati per Cosenza3d.</p>
+            <p data-consent="zip" hidden>Lo ZIP contiene copie JPEG e un elenco con gli eventuali dati di posizione. Tienilo privato.</p>
+          </details>
+          <label class="check" id="accept-terms" hidden><input type="checkbox" id="accept-photos" aria-describedby="photo-consent" autocomplete="off"> Accetto queste condizioni per questo invio e per i prossimi</label>
           <div class="send-settings"><label class="check" id="wifi-label"><input type="checkbox" id="wifi"> Solo con il Wi-Fi</label><a id="credit" href="./account.html" hidden></a></div>
           <button id="send" class="button primary" type="button" aria-describedby="photo-consent">Accedi per inviare</button>
+          <div id="sending" hidden>
+            <label for="sent" role="status"></label>
+            <progress id="sent"></progress>
+            <p>Lascia la pagina in primo piano e non bloccare lo schermo.</p>
+          </div>
         </div>
         <section id="thanks" tabindex="-1" aria-labelledby="thanks-title" hidden>
           <h2 id="thanks-title"></h2>
           <p id="thanks-codes"></p>
-          <p>Una persona controlla le foto. Quando entrano nel gioco lo vedi in «I miei contributi».</p>
+          <p id="thanks-note"></p>
           <div class="actions"><button type="button" id="again" class="button primary">Fotografa ancora</button><a class="button secondary" href="./account.html">I miei contributi</a></div>
         </section>
-        <div class="capture-foot"><button type="button" id="discard" class="text-link" hidden>Scarta</button><a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy ↗</a></div>
+        <div class="capture-foot">
+          <button type="button" id="discard" class="text-link" hidden>Scarta</button>
+          <a href="./privacy.html" target="_blank" rel="noopener noreferrer">Privacy ↗</a>
+        </div>
       </div>
     </section>
+    <section class="shell photo-map-panel" aria-label="Copertura fotografica">
+      <div class="street-map">
+        <canvas id="photo-map" tabindex="0" aria-describedby="photo-legend" aria-label="Mappa di Cosenza. Trascina o usa le frecce. Tocca una sagoma per scegliere un edificio o un pallino per leggere la scheda del luogo. Con Invio scegli al centro."></canvas>
+        <span class="reticle" aria-hidden="true"></span>
+        <div class="map-north" aria-hidden="true">N<br>▲</div>
+        <button id="locate" class="button secondary" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3"/></svg>
+          <span>La mia posizione</span>
+        </button>
+        <div class="zoom"><button id="zoom-in" type="button" aria-label="Ingrandisci">+</button><button id="zoom-out" type="button" aria-label="Riduci">−</button></div>
+        <span id="photo-scale"></span>
+        <small><a href="./crediti.html" target="_blank" rel="noopener">EUBUCCO · © OpenStreetMap</a></small>
+      </div>
+      <button id="photo-legend" type="button" aria-haspopup="dialog" aria-controls="legend-guide" aria-labelledby="legend-action" hidden>
+        <span id="legend-action">Come leggere la mappa</span>
+      </button>
+    </section>
   </main>
+  <dialog id="legend-guide" aria-labelledby="legend-title">
+    <form method="dialog">
+      <h2 id="legend-title">Come leggere la mappa</h2>
+      <button class="text-link" autofocus>Chiudi</button>
+    </form>
+    <p>I colori tengono conto delle foto da terra del catalogo e dei contributi approvati. Dei contributi la mappa mostra solo i conteggi. Tocca una sagoma per scegliere l’edificio.</p>
+    <p id="photo-counts-offline" hidden>Al momento i conteggi della raccolta non sono disponibili. La mappa potrebbe indicare viste già ricevute.</p>
+    <dl>
+      <dt><span data-coverage="ignota">Da censire</span></dt>
+      <dd>Non sappiamo ancora se le foto della zona mostrano anche questo edificio.</dd>
+      <dt><span data-coverage="nessuna">Da fotografare</span></dt>
+      <dd>Mancano le foto da terra. Scatta di fronte o di scorcio, cioè da un lato.</dd>
+      <dt><span data-coverage="parziale">Parziale</span></dt>
+      <dd>Dell’edificio o dell’isolato abbiamo solo una delle due viste. La scheda indica quale manca.</dd>
+      <dt><span data-coverage="base">Viste di base</span></dt>
+      <dd>Per un luogo c’è almeno una foto da terra. Per un edificio o un isolato ci sono una frontale e uno scorcio. Dettagli, viste dall’alto e foto da classificare contano solo nel totale.</dd>
+      <dt><span data-coverage="indicativa">Posizione indicativa</span></dt>
+      <dd>Il cerchio tratteggiato indica un punto approssimativo. Una foto aiuta a confermarlo.</dd>
+      <dt><span data-coverage="luogo">Luogo o isolato</span></dt>
+      <dd>Tocca il pallino per vedere cosa manca. Il numero indica quante schede ci sono in quel punto.</dd>
+      <dt><span data-coverage="via">Via richiesta</span></dt>
+      <dd>Il tratteggio arancione indica una priorità. Sono utili anche le foto delle altre vie.</dd>
+    </dl>
+  </dialog>
+  <dialog id="map-coverage" aria-labelledby="map-coverage-title">
+    <h2 id="map-coverage-title">Copertura fotografica</h2>
+    <div id="coverage-places"></div>
+    <form method="dialog"><button class="button secondary" autofocus>Chiudi</button></form>
+  </dialog>
   <dialog id="camera" aria-label="Fotocamera">
     <video id="finder" playsinline muted autoplay></video>
-    <div class="camera-head"><span id="camera-mode"></span><button type="button" id="stop-camera">Fine</button></div>
+    <div class="camera-head">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="15" height="14" rx="2"/><path d="M2 7v12a2 2 0 0 0 2 2h13M6 13l4-4 4 4 2-2 5 5"/></svg>
+      <span id="camera-count" role="status"></span>
+    </div>
     <div class="camera-bottom">
-      <div id="angles" aria-hidden="true" hidden><span>↖</span><span>↑</span><span>↗</span><span>↓</span></div>
-      <p id="camera-tip" role="status"></p>
-      <progress id="camera-progress" hidden></progress>
-      <button id="shutter" type="button" aria-label="Scatta"></button>
+      <p id="camera-tip" role="status">Tieni il telefono dritto. Evita volti, targhe e interni privati.</p>
+      <div class="camera-actions">
+        <img id="camera-preview" alt="Ultima foto salvata" hidden>
+        <button id="shutter" type="button" aria-label="Scatta"></button>
+        <button id="stop-camera" type="button">Annulla</button>
+      </div>
     </div>
   </dialog>
   <dialog id="confirm-discard">

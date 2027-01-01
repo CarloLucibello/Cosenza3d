@@ -43,7 +43,9 @@ Questo passaggio recupera 18 letture in centro. Nell’intera scena si leggono 1
 
 **Coppi.** Lo shader dei coppi moltiplica ogni tinta per l'arancio della texture, quindi anche un grigio diventava arancio. `tileTint` in `src/materials.ts` compensa: `cover` è il colore che si deve vedere. Nei tetti poco saturi, che sono i più vecchi, il tono cambia di più da coppo a coppo. Per i tetti dei monumenti usa la finitura `tiles` di `paint` in `src/places/kit.ts`. La finitura `roof` resta per le zone non ancora lette.
 
-**Muri, dalle foto.** `scripts/colori_muri.json` contiene i muri riconosciuti in tre foto, con il colore letto (`lettura`), la luce e la certezza. `colore` è la tinta da usare nel gioco. I fattori fra i due valori sono scelti perché San Domenico, San Francesco d'Assisi e il seminario, già tarati, risultino come nella stessa foto. Delle 58 parti con colore fotografico, 42 hanno una lettura diretta, 13 la ereditano dallo stesso prospetto e tre sono stime da muri in ombra. Le altre case usano una [tavolozza per epoca](places/facciate-per-epoca.md).
+**Muri, dalle foto.** `scripts/colori_muri.json` contiene 76 muri. Per 73 di essi, riconosciuti in 18 foto, la voce riporta il colore letto (`lettura`), la luce e la certezza. `colore` è la tinta da usare nel gioco. Per le prime 45 letture i fattori fra i due valori sono scelti perché San Domenico, San Francesco d'Assisi e il seminario, già tarati, risultino come nella stessa foto. Le 28 aggiunte il 30 dicembre 2026 seguono invece il [metodo del censimento](prospetti.md#tinte-contate-sulle-foto), con cinque eccezioni. A San Gaetano (due muri) e al Santissimo Salvatore casa e chiesa hanno la stessa luce diffusa, e la lettura diretta usciva troppo scura o senza il tono crema: `colore` è la tinta già data alla chiesa, moltiplicata per il rapporto fra le due letture. La casa a fianco di Palazzo Valdesi segue la stessa regola: ha la tinta del palazzo, moltiplicata per il rapporto fra le due letture. La casa bassa accanto a San Domenico conserva `#dacab5`, la tinta che aveva prima: quella ricavata dalla foto usciva pesca al sole e due giudizi alla cieca hanno preferito la precedente. Tre muri senza una foto utilizzabile hanno solo una `nota`, «indicata dalla verifica»: chi ha confrontato gioco e foto ne ha descritto il colore a parole e la tinta è una stima. Delle 127 parti con un colore proprio, 66 sono misurate, 51 lo ereditano dallo stesso prospetto e dieci sono stime, da muri in ombra o da una nota. Le altre case usano una [tavolozza per epoca](places/facciate-per-epoca.md).
+
+Per aggiungere un muro scrivi la voce con l’ID della sagoma in `scripts/colori_muri.json` ed esegui `uv run --script scripts/colori_generati.py --letture`. Il comando copia i colori su tutte le parti della facciata, senza toccare gli altri dati e senza il parquet EUBUCCO. Se l’attribuzione alla sagoma è incerta, lascia la stima.
 
 **Limiti.** Una sagoma può contenere più case vere: il colore è quello della parte più estesa. Su dodici tetti riconosciuti anche nella foto dal colle, i coppi coincidono in otto casi su otto e le lamiere in uno su quattro: quelle piccole si perdono nella media. I muri in ombra nella foto sono stime.
 
@@ -51,7 +53,7 @@ La veduta di Smith dell’8 marzo 2026 mostra un greto in parte esposto. Nel gio
 
 ## Resa durante il volo
 
-La posizione del sole è calcolata per Cosenza in `src/sun.ts` dall’ora scelta con il cursore, dalle 8 alle 18 del 22 aprile. La partenza è alle 9: il sole a est (azimut 101°, altezza 32°) illumina il colle e le facciate viste dalla confluenza, che a mezzogiorno restano in controluce. Il cielo ruota perché il punto più luminoso del panorama abbia lo stesso azimut del sole. La sua altezza nel panorama resta di 48°.
+La posizione del sole è calcolata per Cosenza in `src/sun.ts` dall’ora scelta con il cursore, sulle 24 ore del 22 aprile. Le misure qui sotto sono alle 9: il sole a est (azimut 101°, altezza 32°) illumina il colle e le facciate viste dalla confluenza, che a mezzogiorno restano in controluce. Il cielo ruota perché il punto più luminoso del panorama abbia lo stesso azimut del sole. La sua altezza nel panorama resta di 48°.
 
 Con il sole basso la luce attraversa più aria e diventa più calda e più debole. L’esposizione compensa in parte, come farebbe una fotocamera. L’intensità del sole, la luce diffusa e la compensazione sono state scelte a occhio confrontando le facciate in ombra con le foto di Piazza Kennedy, del Duomo e di Ponte Alarico. La densità della foschia resta una stima visiva.
 
@@ -87,6 +89,14 @@ Una mappa sola per le ombre di un intero quartiere ha pixel di circa 0,3 m sul c
 Ogni materiale può usare al massimo 16 texture, il limite di molti telefoni e portatili: `npm run check:flight` lo controlla. Le mappe delle ombre e del cielo ne occupano quattro, tre sul terreno.
 
 La grana delle [strade](places/strade.md) deriva da [Asphalt 02 di Rob Tuytel](https://polyhaven.com/a/asphalt_02). La scena usa due scale della stessa trama, con un lato di 768 pixel su desktop e 384 su telefono. La segnaletica viene disegnata in metri sul terreno.
+
+### Linee scure sui lastricati
+
+L’occlusione ambientale di `src/daylight.ts` ricava la direzione delle superfici dalla profondità dei pixel vicini. Prendeva per muri i dislivelli di un centimetro fra lastre e gli scalini di profondità lungo le pieghe del terreno, e disegnava linee nere tratteggiate. Ora su ogni asse sceglie il lato in cui tre pixel stanno sullo stesso piano. Costa otto letture della profondità per pixel, prima quattro, e nessun triangolo.
+
+I lastricati di `src/superfici.ts` stanno sopra il terreno grazie a uno spostamento verso la camera di due millesimi della distanza. Non rimettere `polygonOffset`: dipende dalla pendenza e riporta gli scalini.
+
+I corsi di pietra e di mattoni di `src/materials.ts` seguono la normale del vertice. Le derivate nello shader, lontano dall’origine, oscillavano di metri e trasformavano le lastre in una grana da cemento.
 
 ## Rigenerare le texture
 

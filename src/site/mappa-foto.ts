@@ -1,38 +1,81 @@
 import { cityPosition } from '../geo.ts'
 import type { Coordinates } from './gps.ts'
-import { covers, type Place, type Sector } from './luogo.ts'
+import { photoCoverage, refersToOneBuilding, type PhotoCoverage, type Place, type Sector } from './luogo.ts'
+import { photoCatalogue, type Outline } from './catalogo-foto.ts'
+import { collectionEnabled, readPhotoCounts } from './raccolta.ts'
 
 type Point = { x: number; z: number }
+type Bounds = { left: number; top: number; right: number; bottom: number }
 type Line = { path: string; width: number }
+export type Street = { nome: string; path: string; bounds: [number, number, number, number] }
 type MapData = {
-  buildings: [string, string, number, number, number, number][]
+  buildings: Outline[]
   labels: [string, number, number][]
   roads: Line[]
   rivers: Line[]
   places: Place[]
   sectors: Sector[]
+  richieste: Street[]
+  scatti?: Record<string, [number, number]>
 }
 const lines = (data: Line[]) => data.map(({ path, width }) => ({ path: new Path2D(path), width }))
 const position = (p: Coordinates) => cityPosition(p.latitude, p.longitude)
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value))
+const extent = (shapes: Bounds[]): Bounds => ({
+  left: Math.min(...shapes.map(b => b.left)), top: Math.min(...shapes.map(b => b.top)),
+  right: Math.max(...shapes.map(b => b.right)), bottom: Math.max(...shapes.map(b => b.bottom)),
+})
 
-export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string) => void) {
-  const response = await fetch('./data/mappa-foto.json')
-  if (!response.ok) throw new Error('Mappa non disponibile.')
-  const data: MapData = await response.json()
+export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string) => void, onInspect: (places: Place[]) => void) {
+  const [data, counts] = await Promise.all([
+    fetch('./data/mappa-foto.json').then(response => {
+      if (!response.ok) throw new Error('Mappa non disponibile.')
+      return response.json() as Promise<MapData>
+    }),
+    readPhotoCounts(),
+  ])
+  const { byBuilding: buildingPlaces, ...atlas } = photoCatalogue(data, counts)
   const buildings = data.buildings.map(([id, path, left, top, right, bottom]) =>
     ({ id, path: new Path2D(path), left, top, right, bottom }))
   const byId = new Map(buildings.map(b => [b.id, b]))
-  const places = new Map(data.places.map(place => [place.id, place]))
-  const outlines = new Map(data.places.map(place =>
-    [place.id, buildings.filter(b => place.edifici.some(code => covers(code, b.id)))]))
-  const wanted = data.places.filter(place => place.manca)
-  const needed = [...new Set(wanted.flatMap(place => outlines.get(place.id)!))]
-  const marked = new Set(needed)
-  const plain = buildings.filter(b => !marked.has(b))
-  // Places without an outline are drawn as dots.
-  const dots = wanted.filter(place => place.punto && !outlines.get(place.id)!.length)
+  const places = new Map(atlas.places.map(place => [place.id, place]))
+  const shots = new Map(Object.entries(data.scatti ?? {}))
+  const parts = new Map<string, typeof buildings>()
+  for (const b of buildings) {
+    const root = b.id.split(':')[0]
+    if (!parts.has(root)) parts.set(root, [])
+    parts.get(root)!.push(b)
+  }
+  const outlines = new Map(atlas.places.map(place => [place.id, place.sagome.flatMap(code =>
+    code.includes(':') ? byId.get(code) ?? [] : parts.get(code) ?? [])]))
+  const markers = new Map<string, { point: [number, number]; places: Place[] }>()
+  for (const place of atlas.places) {
+    const shapes = outlines.get(place.id)!
+    if (!shapes.length || (!refersToOneBuilding(place) && !place.id.startsWith('edificio-'))) {
+      let point = place.punto
+      if (!point && shapes.length) {
+        const { left, top, right, bottom } = extent(shapes)
+        point = [(left + right) / 2, (top + bottom) / 2]
+      }
+      if (!point) continue
+      const key = point.join(',')
+      const marker = markers.get(key)
+      if (marker) marker.places.push(place)
+      else markers.set(key, { point, places: [place] })
+    }
+  }
+  const styles = getComputedStyle(canvas)
+  const color = (key: string) => styles.getPropertyValue('--foto-' + key).trim()
+  const strokes: Record<PhotoCoverage, string> = {
+    ignota: '#9bada8', base: '#2d7068', parziale: '#9d7414', nessuna: '#a8432d', indicativa: '#626660',
+  }
+  const groups = (Object.keys(strokes) as PhotoCoverage[]).map(level => ({
+    level, fill: color(level), stroke: strokes[level], shapes: buildings.filter(b => photoCoverage(buildingPlaces.get(b.id)) === level),
+  }))
+  const fills = new Map(groups.map(({ level, fill }) => [level, fill]))
+  const roadColor = color('via')
   const roads = lines(data.roads), rivers = lines(data.rivers)
+  const streets = data.richieste.map(street => ({ ...street, path: new Path2D(street.path) }))
   const context = canvas.getContext('2d')!
   const test = document.createElement('canvas').getContext('2d')!
   const scaleLabel = document.getElementById('photo-scale')!
@@ -40,15 +83,15 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   let scale = 2, width = 0, height = 0
   let selected: string | undefined
   let here: Point | null = null
-  let progress = 0
   let shown: { place?: Place; sector?: Sector; point?: Point } = {}
+  const markerRadius = (count: number) => (scale < .5 ? 4 : 7) + (count > 1 ? 2 : 0)
 
   function paint() {
     const ratio = canvas.width / width
     if (!ratio || !height) return
     const left = center.x - width / (2 * scale), top = center.z - height / (2 * scale)
     const right = left + width / scale, bottom = top + height / scale
-    const visible = (b: { left: number; top: number; right: number; bottom: number }) =>
+    const visible = (b: Bounds) =>
       !(b.right < left || b.left > right || b.top > bottom || b.bottom < top)
     context.setTransform(ratio, 0, 0, ratio, 0, 0)
     context.clearRect(0, 0, width, height)
@@ -63,14 +106,19 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
         context.stroke(line.path)
       }
     }
+    context.strokeStyle = roadColor
+    context.lineWidth = Math.max(6, 4 / scale)
+    context.setLineDash([12 / scale, 6 / scale])
+    for (const { path } of streets) context.stroke(path)
+    context.setLineDash([])
     context.lineWidth = .85 / scale
-    for (const [group, fill, stroke] of [[plain, '#c2ccc7', '#9bada8'], [needed, '#edbe6b', '#af721f']] as const) {
+    for (const { level, fill, stroke, shapes } of groups) {
       context.fillStyle = fill
       context.strokeStyle = stroke
-      for (const b of group) {
+      for (const b of shapes) {
         if (!visible(b)) continue
         context.fill(b.path, 'evenodd')
-        if (scale >= 1 || group !== plain) context.stroke(b.path)
+        if (scale >= 1 || level !== 'ignota') context.stroke(b.path)
       }
     }
     const place = shown.place
@@ -91,39 +139,14 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
     if (target) {
       context.lineWidth = 2.8 / scale
       context.strokeStyle = '#135b51'
-      context.fillStyle = '#86c6a9'
-      context.fill(target.path, 'evenodd')
       context.stroke(target.path)
-      const x = (target.left + target.right) / 2, z = (target.top + target.bottom) / 2
-      for (let i = 0; i < 4; i++) {
-        context.beginPath()
-        context.arc(x, z, 15 / scale, (i - 1) * Math.PI / 2 + .09, i * Math.PI / 2 - .09)
-        context.strokeStyle = i < progress ? '#ffcb39' : '#fff'
-        context.lineWidth = 4 / scale
-        context.stroke()
-      }
     }
     context.restore()
-    const radius = scale < .5 ? 3.5 : 6
     const screen = ([x, z]: [number, number]) => [(x - left) * scale, (z - top) * scale]
-    context.lineWidth = 2
-    for (const { punto } of dots) {
-      const [px, py] = screen(punto!)
-      if (px < -radius || px > width + radius || py < -radius || py > height + radius) continue
-      context.beginPath()
-      context.arc(px, py, radius, 0, 2 * Math.PI)
-      context.fillStyle = '#e0a23c'
-      context.strokeStyle = '#fff'
-      context.fill()
-      context.stroke()
-    }
-    if (place?.punto && !outlines.get(place.id)!.length) {
-      context.beginPath()
-      context.arc(...screen(place.punto) as [number, number], radius + 6, 0, 2 * Math.PI)
-      context.strokeStyle = '#8a4b0f'
-      context.lineWidth = 3
-      context.stroke()
-    }
+    const pins = [...markers.values()].map(({ point, places }) => {
+      const [px, py] = screen(point)
+      return { px, py, radius: markerRadius(places.length), places }
+    }).filter(({ px, py, radius }) => px >= -radius && px <= width + radius && py >= -radius && py <= height + radius)
     context.textAlign = 'center'
     context.font = '750 13px Manrope, sans-serif'
     context.lineWidth = 4
@@ -131,16 +154,45 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
     context.fillStyle = '#294e49'
     const labels: number[][] = []
     for (const [name, x, z] of data.labels) {
-      const px = (x - left) * scale, py = (z - top) * scale
-      if (px < 0 || px > width || py < 5 || py > height) continue
+      const px = (x - left) * scale, at = (z - top) * scale
+      if (px < 0 || px > width || at < 5 || at > height) continue
       const w = context.measureText(name).width / 2 + 5
-      if (px < w || px > width - w || labels.some(([a, b, d]) => Math.abs(py - b) < 24 && Math.abs(px - a) < w + d)) continue
+      const pin = pins.find(p => Math.abs(p.px - px) < w + p.radius && at - 12 < p.py + p.radius && at > p.py - p.radius)
+      const py = pin ? pin.py - pin.radius - 3 : at
+      if (py < 12 || px < w || px > width - w || labels.some(([a, b, d]) => Math.abs(py - b) < 24 && Math.abs(px - a) < w + d)) continue
       if (target && Math.abs(px - ((target.left + target.right) / 2 - left) * scale) < w + 20
         && Math.abs(py - ((target.top + target.bottom) / 2 - top) * scale) < 30) continue
       context.strokeText(name, px, py)
       context.fillText(name, px, py)
       labels.push([px, py, w])
     }
+    for (const { px, py, radius, places } of pins) {
+      const count = places.length
+      const level = photoCoverage(places[0])
+      context.beginPath()
+      context.arc(px, py, radius, 0, 2 * Math.PI)
+      context.fillStyle = count > 1 ? '#fff' : fills.get(level)!
+      context.strokeStyle = count > 1 ? '#40545c' : strokes[level]
+      context.lineWidth = 1.6
+      context.setLineDash(count === 1 && level === 'indicativa' ? [2, 2] : [])
+      context.fill()
+      context.stroke()
+      context.setLineDash([])
+      if (count > 1) {
+        context.fillStyle = '#172731'
+        context.font = '750 10px Manrope, sans-serif'
+        context.fillText(String(count), px, py + 3.4)
+      }
+      if (place && places.includes(place)) {
+        context.beginPath()
+        context.arc(px, py, radius + 5, 0, 2 * Math.PI)
+        context.strokeStyle = '#8a4b0f'
+        context.lineWidth = 2
+        context.stroke()
+      }
+    }
+    context.strokeStyle = '#fff'
+    context.lineWidth = 2
     for (const [point, color] of [[here, '#177aba'], [shown.point, '#135b51']] as const) {
       if (!point) continue
       context.beginPath()
@@ -160,13 +212,17 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
     scale = clamp(zoom, .12, 10)
     paint()
   }
+  function showPoint(x: number, z: number) {
+    shown = { point: { x, z } }
+    move(x, z, Math.max(scale, 3))
+  }
   const world = (px: number, py: number) => ({ x: center.x + (px - width / 2) / scale, z: center.z + (py - height / 2) / scale })
   // Zoom so that `at`, a point of the map, stays under the canvas pixel (px, py).
   function zoomAround(px: number, py: number, zoom: number, at = world(px, py)) {
     const next = clamp(zoom, .12, 10)
     move(at.x - (px - width / 2) / next, at.z - (py - height / 2) / next, next)
   }
-  function fit(box: { left: number; top: number; right: number; bottom: number }, share: number, least: number) {
+  function fit(box: Bounds, share: number, least: number) {
     const zoom = Math.min(width * share / Math.max(box.right - box.left, 1), height * share / Math.max(box.bottom - box.top, 1))
     move((box.left + box.right) / 2, (box.top + box.bottom) / 2, clamp(zoom, least, 6))
   }
@@ -184,6 +240,12 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   }
   function pick(px: number, py: number) {
     const { x, z } = world(px, py)
+    const near = [...markers.values()].filter(({ point, places }) =>
+      Math.hypot(point[0] - x, point[1] - z) * scale <= markerRadius(places.length) + 3)
+    if (near.length) {
+      onInspect(near.flatMap(m => m.places))
+      return
+    }
     const b = hit(x, z)
     if (b) onSelect(b.id)
     else move(x, z, Math.min(5, scale * 1.4))
@@ -271,9 +333,31 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
   new ResizeObserver(resize).observe(canvas)
   resize()
   void document.fonts.ready.then(paint)
+  const legend = document.getElementById('photo-legend')!
+  const guide = document.querySelector<HTMLDialogElement>('#legend-guide')!
+  document.getElementById('photo-counts-offline')!.hidden = !collectionEnabled || counts !== null
+  legend.prepend(...Array.from(guide.querySelectorAll('dt span'), key => key.cloneNode(true)))
+  legend.querySelector<HTMLElement>('[data-coverage=via]')!.hidden = !streets.length
+  legend.onclick = () => {
+    guide.showModal()
+    guide.scrollTop = 0
+  }
+  legend.hidden = false
   canvas.dataset.ready = 'true'
   return {
-    atlas: { places: data.places, sectors: data.sectors },
+    atlas,
+    buildingPlace: (id: string) => buildingPlaces.get(id),
+    /** The streets that need photos, from the closest one when the position is known. */
+    streets() {
+      const far = ({ bounds: [x0, z0, x1, z1] }: Street) => here ? Math.hypot(clamp(here.x, x0, x1) - here.x, clamp(here.z, z0, z1) - here.z) : 0
+      return [...data.richieste].sort((a, b) => far(a) - far(b)).map(street => street.nome)
+    },
+    showStreet(nome: string) {
+      const street = data.richieste.find(s => s.nome === nome)
+      if (!street) return
+      const [left, top, right, bottom] = street.bounds
+      fit({ left, top, right, bottom }, .85, .2)
+    },
     centerOf(id: string): Point | undefined {
       const b = byId.get(id)
       return b && { x: (b.left + b.right) / 2, z: (b.top + b.bottom) / 2 }
@@ -296,33 +380,30 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       if (!place) return
       shown = { place }
       const group = outlines.get(id)!
-      if (group.length) {
-        fit({
-          left: Math.min(...group.map(b => b.left)), top: Math.min(...group.map(b => b.top)),
-          right: Math.max(...group.map(b => b.right)), bottom: Math.max(...group.map(b => b.bottom)),
-        }, .6, 1)
-      } else if (place.punto) move(place.punto[0], place.punto[1], Math.max(scale, 3))
+      if (group.length) fit(extent(group), .6, 1)
+      else if (place.punto) move(place.punto[0], place.punto[1], Math.max(scale, 3))
       else paint()
       return place
     },
     showSector(key: string) {
-      const sector = data.sectors.find(s => s.key === key)
+      const sector = atlas.sectors.find(s => s.key === key)
       if (!sector) return
       shown = { sector }
       fit({ left: sector.x - sector.width / 2, right: sector.x + sector.width / 2, top: sector.z - sector.depth / 2, bottom: sector.z + sector.depth / 2 }, .9, .2)
       return sector
     },
-    showPoint(x: number, z: number) {
-      shown = { point: { x, z } }
-      move(x, z, Math.max(scale, 3))
+    showPoint,
+    showShot(id: string) {
+      const point = shots.get(id)
+      if (point) showPoint(...point)
+      return !!point
     },
     clearReference() {
       shown = {}
       paint()
     },
-    select(id: string | undefined, count: number) {
+    select(id: string | undefined) {
       selected = id
-      progress = count
       paint()
     },
     aim(gps: Coordinates | null, bearing: number | null) {
@@ -331,7 +412,7 @@ export async function photoMap(canvas: HTMLCanvasElement, onSelect: (id: string)
       const angle = bearing * Math.PI / 180
       for (let d = 2; d <= 55; d++) {
         const b = hit(point.x + d * Math.sin(angle), point.z - d * Math.cos(angle))
-        if (b) return { id: b.id, distance: d }
+        if (b) return b.id
       }
     },
   }

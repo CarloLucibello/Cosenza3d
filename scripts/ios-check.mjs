@@ -41,10 +41,31 @@ try {
     await page.setViewportSize({ width: 844, height: 390 })
     await page.locator('#rotate').waitFor({ state: 'hidden' })
     assert.ok(await page.evaluate(() => !!window.sim.flight.walker))
+    const snapshot = await page.evaluate(() => {
+      window.open = (url, target) => { window.photoLink = { url, target } }
+      return window.sim.flight.pose
+    })
+    await page.getByRole('button', { name: 'Invia foto' }).tap()
+    const { url: external, target } = await page.evaluate(() => window.photoLink)
+    const photos = new URL(external)
+    assert.equal(target, '_blank')
+    assert.equal(photos.origin + photos.pathname + photos.search, 'https://www.cosenza3d.it/fotografa.html')
+    const point = new URLSearchParams(photos.hash.slice(1))
+    assert.equal(point.get('ios'), '1')
+    assert.deepEqual(point.get('view').split(',').map(Number), [snapshot.x, snapshot.y, snapshot.z, snapshot.heading, snapshot.pitch])
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await page.locator('#panel').waitFor({ state: 'hidden' })
+    assert.deepEqual(await page.evaluate(() => window.sim.flight.pose), snapshot)
     await page.locator('#pause').tap()
-    assert.equal(await page.getByRole('button', { name: 'Segnala qui', exact: true }).count(), 0)
+    await page.getByRole('button', { name: /Fotografa qui/ }).tap()
+    // The browser is separate. Simulate iOS reclaiming the game before returning.
+    await page.reload()
+    await page.waitForFunction(() => document.body.dataset.ready === 'true')
+    assert.deepEqual(await page.evaluate(() => window.sim.flight.pose), snapshot)
+    assert.ok(await page.evaluate(() => !!window.sim.flight.walker))
+    assert.ok(await page.locator('#panel').isHidden())
     assert.deepEqual(failures, [])
-    console.log('Pacchetto iOS OK · avvio locale, mappa di Rende, passaggio a piedi e rotazione')
+    console.log('Pacchetto iOS OK · avvio locale, mappa di Rende, passeggiata, rotazione e ritorno dalle foto')
   } finally {
     await browser.close()
   }

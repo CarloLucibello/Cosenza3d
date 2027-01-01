@@ -9,6 +9,8 @@ import { Flight, neutral } from '../src/flight.ts'
 import { landscape } from '../src/geo.ts'
 import { locationName, rendeVisits } from '../src/map.ts'
 import { addPlaces } from '../src/places.ts'
+import municipio from '../src/places/rende/municipio.place.ts'
+import chiesa from '../src/places/rende/san-carlo.place.ts'
 import { streetDetails } from '../src/streets.ts'
 import { forest, trunks } from '../src/vegetation.ts'
 import { walkingSurface } from '../src/walk/surface.ts'
@@ -93,6 +95,26 @@ test('Ogni luogo di Rende sostituisce le sue sagome e ha geometria e collisioni 
     for (const attr of Object.values(mesh.geometry.attributes)) assert.ok(attr.array.every(Number.isFinite),mesh.name)
   })
   for (const {ring,top} of [...models.obstacles,...bridges]) assert.ok(ring.length>=3 && ring.flat().every(Number.isFinite) && Number.isFinite(top))
+})
+
+test('Le lastre del municipio e di San Carlo compaiono solo su computer e hanno giunti continui',()=>{
+  for (const [place,maps] of [[municipio,{dark:'rende-municipio'}],[chiesa,{stone:'rende-travertino',slate:'rende-fascia'}]]) {
+    const computer=scene.getObjectByName(place.name), phone=place.build(ground,buildings,true).object
+    for (const [name,id] of Object.entries(maps)) {
+      const {geometry,material}=computer.getObjectByName(name)
+      assert.equal(material.map.name,id)
+      assert.equal(material.map.userData.local,true)
+      assert.equal(phone.getObjectByName(name).material.map,null)
+      const {position,normal,uv}=geometry.attributes, joints=new Map()
+      for (let i=0;i<position.count;i++) {
+        const key=[position.getX(i),position.getY(i),position.getZ(i),
+          ...[normal.getX(i),normal.getY(i),normal.getZ(i)].map(n=>n.toFixed(2))].join(',')
+        const u=uv.getX(i), v=uv.getY(i), previous=joints.get(key)
+        if (previous) assert.ok(Math.hypot(u-previous[0],v-previous[1])*256<.5,id+' '+key)
+        else joints.set(key,[u,v])
+      }
+    }
+  }
 })
 
 test('Si vola fra la zona nord e Rende, ma non oltre il limite',()=>{

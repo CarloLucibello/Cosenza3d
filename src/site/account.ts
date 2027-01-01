@@ -1,7 +1,7 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
-import { hasDraft } from './bozza.ts'
+import { readLegacyReport } from './bozza.ts'
 import { drafts, modes, type Mode } from './serie.ts'
-import { gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
+import { afterPhotoLogin, gameHref, reportLabels, webLink, type ReportKind, type View } from './links.ts'
 import { captchaEnabled, CaptchaError, createCaptcha } from './captcha.ts'
 import { collectionClient, collectionEnabled, enabledProviders, placeName, readProfile, statuses, watchSession, type Profile } from './raccolta.ts'
 
@@ -11,7 +11,7 @@ const status = byId('account-status')
 const signOut = byId<HTMLButtonElement>('sign-out')
 const retry = byId<HTMLButtonElement>('retry-account')
 const resume = byId('resume-draft')
-const resumePhotos = byId('resume-photos')
+const resumePhotos = byId<HTMLAnchorElement>('resume-photos')
 const login = byId('account-login')
 const emailForm = byId<HTMLFormElement>('email-form')
 const email = byId<HTMLInputElement>('login-email')
@@ -28,15 +28,13 @@ const historyPanel = byId('account-history')
 const historyStatus = byId('history-status')
 const list = byId('contribution-list')
 const more = byId<HTMLButtonElement>('more-contributions')
-const reviewPage = new URLSearchParams(location.search).has('revisione')
-const photoLogin = !reviewPage && new URLSearchParams(location.search).has('foto')
-const accountPath = reviewPage ? './account.html?revisione' : photoLogin ? './account.html?foto' : './account.html'
+const photoLogin = new URLSearchParams(location.search).has('foto')
+const accountPath = photoLogin ? './account.html?foto' : './account.html'
 const captcha = captchaEnabled ? createCaptcha(byId('login-captcha')) : null
-let review: ((session: Session | null) => void) | null = null
-if (reviewPage) heading.textContent = 'Revisione contributi'
 if (photoLogin) {
   emailForm.querySelector('h2')!.textContent = 'Usa l’email'
-}
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[href="./fotografa.html"]')) link.href = afterPhotoLogin()
+} else resumePhotos.href = './fotografa.html?riprendi'
 
 type Contribution = {
   codice: string; tipo: ReportKind; stato: keyof typeof statuses; luogo: string | null;
@@ -142,23 +140,22 @@ async function loadAccount(client: SupabaseClient, author: string) {
 }
 
 function changeSession(client: SupabaseClient, session: Session | null) {
-  review?.(session)
   const next = session?.user.id ?? null
   if (user === next) return
   user = next
-  if (!reviewPage) heading.textContent = user ? 'I miei contributi' : 'Accedi'
+  heading.textContent = user ? 'I miei contributi' : 'Accedi'
   signOut.hidden = !user
   login.hidden = !!user
   retry.hidden = content.hidden = historyPanel.hidden = byId('photo-counts').hidden = more.hidden = true
-  resume.hidden = reviewPage || photoLogin || !hasDraft()
-  resumePhotos.hidden = reviewPage || !drafts.hasDraft()
+  resume.hidden = photoLogin || !readLegacyReport()
+  resumePhotos.hidden = !drafts.hasDraft()
   profile = null
   offset = 0
   list.replaceChildren()
   name.value = social.value = ''
   message(status, '')
   message(profileStatus, '')
-  if (!reviewPage && resumePhotos.hidden) {
+  if (resumePhotos.hidden) {
     const owner = user
     void drafts.hasAny(owner ?? undefined).then(exists => {
       if (user === owner) resumePhotos.hidden = !exists
@@ -166,14 +163,14 @@ function changeSession(client: SupabaseClient, session: Session | null) {
   }
   if (user) {
     if (photoLogin) {
-      location.replace('./fotografa.html')
+      location.replace(afterPhotoLogin())
       return
     }
     captcha?.stop()
     email.value = otp.value = ''
     otpForm.hidden = true
     requestOtp.textContent = 'Invia codice'
-    if (!reviewPage) void loadAccount(client, user)
+    void loadAccount(client, user)
   }
 }
 
@@ -306,7 +303,6 @@ if (collectionEnabled) {
   message(status, 'Caricamento dell’accesso…')
   try {
     const client = await collectionClient()
-    if (reviewPage) review = (await import('./revisione.ts')).bindReview()
     bindLogin(client)
     bindAccount(client)
     await watchSession(session => { changeSession(client, session) })

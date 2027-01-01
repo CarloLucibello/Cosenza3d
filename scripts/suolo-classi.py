@@ -5,7 +5,7 @@
 # ///
 """Classes of the ground over `cityTile`: public/data/suolo.webp, read by src/classi.ts and src/suolo.ts.
 
-uv run --script scripts/suolo-classi.py [--debug | --piazzali]
+uv run --script scripts/suolo-classi.py [--debug | --piazzali | --rilievi]
 
 One byte per square of 2 m, rows from north to south, written as a lossless grey WebP (the game keeps it as an 8-bit texture).
 Low 3 bits: the class, `groundKinds` of src/classi.ts. Bits 3 to 6: signed distance from the nearest wall (negative inside), see `wall_code`: between two corners of a straight
@@ -26,6 +26,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 from pyproj import Transformer
 from scipy import ndimage as ndi
+from shapely import Polygon, contains_xy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import colori  # noqa: E402  (tiles of the orthophoto, with their download)
@@ -49,6 +50,11 @@ COLUMNS, ROWS = -(-(X1 - X0) // CELL), -(-(Z1 - Z0) // CELL)
 
 KINDS = ["ignoto", "asfalto", "lastre", "cemento", "ghiaia", "terra", "erba", "incolto"]
 IGNOTO, ASFALTO, LASTRE, CEMENTO, GHIAIA, TERRA, ERBA, INCOLTO = range(8)
+# Ground hidden from the orthophoto or changed since, read on photographs: ditch and forecourt of the Castle, taken for asphalt.
+SOILS = [
+    (GHIAIA, [[-109, 305.4], [-111.1, 294.3], [-98, 291.7], [-97.4, 294.7], [-90.4, 293.4], [-89.1, 290], [-83.4, 288.9], [-81.4, 299], [-88.7, 299.9]]),
+    (TERRA, [[-109.8, 316.7], [-111.9, 305.9], [-88.7, 299.9], [-81.5, 299], [-80.9, 301.9], [-73.1, 301.4], [-71.7, 308.8]]),
+]
 CROWN = 255  # trees, shrubs and shade: the ground is not visible
 
 # Prototypes of the 1 m pixels in the space (3·V, 10·(g−r), 8·(g−b), 8·(r−b), 5·texture), named on crops of the orthophoto.
@@ -388,6 +394,17 @@ def wall_distance(houses):
     return ndi.map_coordinates(field, [np.clip(yy, 0, field.shape[0] - 1), np.clip(xx, 0, field.shape[1] - 1)], order=1)
 
 
+def surveyed(cells):
+    """What the photographs show wins: a square in asphalt stays so, although OpenStreetMap calls it a square and the rest are in slabs."""
+    ys, xs = np.mgrid[:ROWS, :COLUMNS] * CELL + CELL / 2
+    for kind, ring in SOILS:
+        cells = np.where(contains_xy(Polygon(ring), xs + X0, ys + Z0) & (cells != IGNOTO), kind, cells)
+    for row in json.loads((ROOT / "scripts/piazzali-rilievi.json").read_text()):
+        if row["kind"] == "asfalto":
+            cells = np.where(contains_xy(Polygon(row["ring"], row.get("holes")), xs + X0, ys + Z0) & (cells != IGNOTO), ASFALTO, cells)
+    return cells
+
+
 def wall_code(sdf):
     """0 to 4: inside, 0.2 m to 1.8 m deep in steps of 0.4 m (a cell next to a wall is at most 2 m inside). 5 to 8: outside, 0 to 0.75 m in steps of 0.25 m, then 8 stands for farther."""
     inside = np.clip(4 - np.round((-sdf - .2) / .4), 0, 4)
@@ -395,8 +412,19 @@ def wall_code(sdf):
     return np.where(sdf < 0, inside, outside).astype(np.uint8)
 
 
+def save(path, packed):
+    Image.fromarray(packed.astype(np.uint8), "L").save(path, lossless=True, quality=100, method=6, exact=True)
+
+
 def main():
     debug = "--debug" in sys.argv
+    if "--rilievi" in sys.argv:
+        path = DATA / "suolo.webp"
+        packed = np.asarray(Image.open(path).convert("L"))
+        cells = surveyed(packed & 7)
+        print(f"{(cells != packed & 7).sum()} quadrati cambiati")
+        save(path, np.where(cells == packed & 7, packed, cells | (packed & 0x78)))
+        return
     extra = ("nord", "est", "rende")
     required = ("collegamento", "cosenza", "ovest-esteso", *extra)
     if "--piazzali" in sys.argv and not all((OSM / (name + ".json")).is_file() for name in required):
@@ -423,7 +451,7 @@ def main():
     slope = terrain_slope()
     grid, town = classify(kinds, feature, masks, houses1m, osm, slope)
     clock("combined")
-    cells = drop_islands(to_cells(majority(grid, 9)), 20)
+    cells = surveyed(drop_islands(to_cells(majority(grid, 9)), 20))
     # Squares whose centre lies in a house are unknown: the shader leaves them out of the blend.
     sdf = wall_distance(houses)
     cells = np.where(sdf < 0, IGNOTO, cells).astype(np.uint8)
@@ -432,7 +460,7 @@ def main():
     flag = (turf & (cells == ERBA)).astype(np.uint8)
     packed = (cells | (steps << 3) | (flag << 7)).astype(np.uint8)
     path = DATA / "suolo.webp"
-    Image.fromarray(packed, "L").save(path, lossless=True, quality=100, method=6, exact=True)
+    save(path, packed)
     clock(f"{path.name}: {path.stat().st_size / 1024:.0f} kB, {COLUMNS}×{ROWS}")
     share = np.bincount(cells.ravel(), minlength=8) / cells.size
     print("  ".join(f"{k} {100 * s:.1f}%" for k, s in zip(KINDS, share)))

@@ -2,8 +2,8 @@ import type { GroundKind } from './classi.ts'
 import type { Point } from './geo.ts'
 import { spatialIndex } from './ostacoli.ts'
 
-const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri','ciottoli'] as const
-const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre','lastre']
+const kinds=['asfalto','cemento','lastre','masselli','cubetti','asfalto-usurato','ghiaia-compatta','riquadri','ciottoli','quindici-marzo'] as const
+const classes:GroundKind[]=['asfalto','cemento','lastre','lastre','lastre','asfalto','ghiaia','lastre','lastre','lastre']
 
 export type Paving={id:string, kind:typeof kinds[number], axis:Point, ring:Point[], holes:Point[][]}
 
@@ -30,7 +30,35 @@ export function pavingRecord(paving:Paving,box:ReturnType<typeof pavingBounds>,t
   return [...box,edges.length/4,kinds.indexOf(kind),...axis,...edges]
 }
 
-export const pavingShader=kinds.map((kind,i)=>`const int paving_${kind.replaceAll('-','_')}=${i};`).join('\n')+/* glsl */`
+/** Piazza XV Marzo: river stones, crossed by bands of basalt and lines of white pebbles around the monument to Telesio. Metres along and across the axis
+ *  of the theatre, read on the photographs straightened on the ground. See docs/places/rendano.md. */
+const quindiciMarzo=/* glsl */`
+vec3 squareOfTelesio(vec2 point, float px, float broad) {
+  vec2 d=point-vec2(280.34,326.03);
+  float u=dot(d,vec2(.78801,-.61566)), v=dot(d,vec2(.61566,.78801));
+  float oct=max(max(abs(u),abs(v)),(abs(u)+abs(v))*.70711), patchy=n2(point*.9+7.);
+  vec3 tone=sqCobbles(point,vec2(.112,.088),.9,.13,1.,vec3(.124,.128,.132),oct<5.4?vec3(.34,.332,.31):vec3(.272,.275,.272),vec3(.165,.164,.156),px);
+  tone*=.86+.22*broad+.18*patchy;
+  // Eight lines leave the corners of the octagon. The two towards the sides of the theatre are wide and edged in white.
+  float turn=mod(atan(v,u),.7853982)-.3926991, away=smoothstep(8.2,8.35,oct), spoke=length(d)*sin(turn);
+  vec2 arm=vec2(-.42262,sign(v)*.90631);
+  float along=dot(d,arm), across=u*arm.y-v*arm.x, wide=step(6.,along)*step(abs(across),2.6);
+  float dark=max(sqBand(oct-5.4,.24,px),away*(1.-wide)*sqBand(spoke,.1,px));
+  dark=max(dark,step(5.5,oct)*step(6.,along)*sqBand(across,.27,px));
+  dark=max(dark,(1.-wide)*sqBand(oct-8.27,.06,px));
+  float dash=smoothstep(.12,.3,abs(fract((abs(u)+abs(v)*1.7)*2.2)-.5)+.35*patchy);
+  float white=dash*max((1.-wide)*sqBand(oct-8.1,.075,px),step(8.,oct)*step(6.,along)*sqBand(abs(across)-2.3,.075,px));
+  vec2 tip=vec2(u+.7,v-5.75);
+  white=max(white,step(0.,tip.y)*(1.-smoothstep(-px,px,tip.y+abs(tip.x)*1.15-2.3)));
+  float row=(abs(turn)<.2?oct:u+v)*1.4;
+  vec3 basalt=vec3(.092,.093,.097)*(.86+.3*h21(vec2(floor(row),floor(oct*2.))));
+  tone=mix(tone,basalt,dark);
+  tone=mix(tone,vec3(.56,.55,.52)*(.8+.25*patchy),white);
+  squareTilt*=1.-dark;
+  return tone;
+}
+`
+export const pavingShader=quindiciMarzo+kinds.map((kind,i)=>`const int paving_${kind.replaceAll('-','_')}=${i};`).join('\n')+/* glsl */`
 vec4 pavingAt(int index, vec3 ground, vec2 point, vec2 gx, vec2 gy, float px, float luma) {
   vec4 box=texelFetch(streetData,streetAddress(index),0);
   if (any(lessThan(point,box.xy-1.)) || any(greaterThan(point,box.zw+1.))) return vec4(0.);
@@ -97,6 +125,7 @@ vec4 pavingAt(int index, vec3 ground, vec2 point, vec2 gx, vec2 gy, float px, fl
     coverage*=1.-.25*byEdge*sediment;
   }
   float light=mix(1.,clamp(luma/.24,.68,1.45),.50);
+  if (kind==paving_quindici_marzo) return vec4(squareOfTelesio(point,px,broad+.5)*(1.+.5*grit+.3*aggregate-wear),coverage);
   vec3 paving=tone*relief*light*(1.+.83*grit+.36*aggregate+.22*broad-wear);
   if (kind==paving_asfalto || kind==paving_asfalto_usurato) paving=mix(paving,ground,.32);
   return vec4(paving,coverage);
